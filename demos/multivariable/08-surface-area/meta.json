@@ -1,0 +1,20 @@
+{
+  "title": "Surface area of a sphere",
+  "series": "multivariable",
+  "order": 8,
+  "summary": "Archimedes' horizontal projection carries a sphere onto the cylinder around it without changing areas, so its area is 2πR · 2R = 4πR², four times its shadow; the surface area integral gives the same answer.",
+  "level": "intermediate",
+  "sources": [
+    {
+      "file": "_2018/sphere_area.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2018/sphere_area.py"
+    }
+  ],
+  "video": {
+    "title": "But why is a sphere's surface area four times its shadow?",
+    "url": "https://www.youtube.com/watch?v=GNcFjFmqEc8"
+  },
+  "thumbnail": {
+    "time": 34
+  }
+}
