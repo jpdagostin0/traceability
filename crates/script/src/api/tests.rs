@@ -658,8 +658,11 @@ end";
     assert_eq!(texts[1], "block (cube): $a = 1$ cm");
     assert!(texts[2].starts_with("$V = ") && texts[2].ends_with("cm³"), "{texts:?}");
     assert!(frame.callouts.iter().all(|c| c.auto && c.offset.is_some()));
-    // Anchors sit on top of each shape.
+    // Anchors sit on the surface: on top of the cube, on the tube of the torus.
     assert!((frame.callouts[1].anchor[1] - 0.5).abs() < 1e-5);
+    let [x, y, z] = frame.callouts[0].anchor.map(f64::from);
+    let tube = ((x.hypot(z) - 1.2).powi(2) + y * y).sqrt();
+    assert!((tube - 0.4).abs() < 1e-3 && y > 0.35, "{:?}", frame.callouts[0].anchor);
 
     let off = loaded(&source.replace("pl:cube(3, 0, 0, 1, { name = 'block' })", "pl:autoAnnotate(false)"))
         .frame(0.0)

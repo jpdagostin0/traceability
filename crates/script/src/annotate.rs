@@ -109,8 +109,7 @@ pub fn annotate(frame: &mut Frame, options: &AutoOptions, unit: &str) {
         let shape = &frame.shapes[index];
         let (min, max) = (Vec3::from(shape.min), Vec3::from(shape.max));
         let middle = (min + max) / 2.0;
-        let anchor = Vec3::new(middle.x, max.y, middle.z);
-        let away = Vec3::new(anchor.x - centre.x, 0.0, anchor.z - centre.z);
+        let away = Vec3::new(middle.x - centre.x, 0.0, middle.z - centre.z);
         let direction = if away.length() > radius * 0.05 {
             away.normalize()
         } else {
@@ -118,6 +117,8 @@ pub fn annotate(frame: &mut Frame, options: &AutoOptions, unit: &str) {
             let angle = 0.6 + k as f32 * 2.4;
             Vec3::new(angle.cos(), 0.0, -angle.sin())
         };
+        let anchor = surface_anchor(frame, shape, direction)
+            .unwrap_or(Vec3::new(middle.x, max.y, middle.z));
         let offset = direction * radius * 0.35 + Vec3::Y * radius * (0.3 + 0.12 * k as f32);
 
         let mut text = shape.name.clone();
@@ -152,19 +153,44 @@ pub fn annotate(frame: &mut Frame, options: &AutoOptions, unit: &str) {
     }
 
     if options.volume && frame.volume > 0.0 {
+        let top = frame
+            .mesh
+            .positions
+            .iter()
+            .map(|p| Vec3::from(*p))
+            .max_by(|a, b| a.y.total_cmp(&b.y))
+            .unwrap_or(Vec3::new(centre.x, hi.y, centre.z));
         let unit = if unit.is_empty() {
             String::new()
         } else {
             format!("{unit}³")
         };
         frame.callouts.push(Callout {
-            anchor: [centre.x, hi.y, centre.z],
-            offset: Some([0.0, radius * 0.9, 0.0]),
+            anchor: top.to_array(),
+            offset: Some([centre.x - top.x, hi.y - top.y + radius * 0.9, centre.z - top.z]),
             text: with_unit(dimension("V", frame.volume), &unit),
             color: None,
             auto: true,
         });
     }
+}
+
+/// A vertex of `shape` near its top on the side facing `direction`, so the
+/// leader line ends on the surface (a torus has nothing at its middle).
+fn surface_anchor(frame: &Frame, shape: &crate::frame::Shape, direction: Vec3) -> Option<Vec3> {
+    let (min, max) = (Vec3::from(shape.min), Vec3::from(shape.max));
+    let middle = (min + max) / 2.0;
+    let size = (max - min).length().max(1e-6);
+    let first = shape.first_triangle as usize * 3;
+    let count = shape.triangle_count as usize * 3;
+    let indices = frame.mesh.indices.get(first..first + count)?;
+    indices
+        .iter()
+        .filter_map(|&i| frame.mesh.positions.get(i as usize).map(|p| Vec3::from(*p)))
+        .max_by(|a, b| {
+            let score = |p: &Vec3| (p.y - min.y) + 0.5 * (*p - middle).dot(direction);
+            (score(a) / size).total_cmp(&(score(b) / size))
+        })
 }
 
 #[cfg(test)]
