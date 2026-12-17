@@ -17,17 +17,31 @@ import './styles/controls.css';
 import './styles/app.css';
 import './styles/mosaic.css';
 import './styles/toolbars.css';
+import './styles/share.css';
 import './theme/colorMode';
 import { App } from './App';
 import { createEngine } from './engine';
 import { EngineProvider } from './engine/react';
+import { ProjectProvider } from './project/context';
+import { createMemoryFileStore } from './project/memoryStore';
+import { openSharedProject } from './project/open';
+import { syncEngineFiles } from './project/syncFiles';
+import { ShareBanner } from './shell/ShareBanner';
 
 const engine = createEngine();
+// Files are kept in memory until the persistent store is wired up.
+const store = createMemoryFileStore();
+syncEngineFiles(engine, store);
+// A shared project replaces the editors' texts before they first render.
+const opened = await openSharedProject(engine, store);
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <EngineProvider engine={engine}>
-      <App />
+      <ProjectProvider value={{ store, opened }}>
+        <App />
+        <ShareBanner />
+      </ProjectProvider>
     </EngineProvider>
   </StrictMode>,
 );
