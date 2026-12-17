@@ -4,10 +4,10 @@ import { storageKeys } from './defaults';
 
 export type TileId = 'latex' | 'lua' | 'typeset' | 'viewport';
 
-/** Every tile: the four with a `TileBar`, plus the Files tile. */
-export type PanelId = TileId | 'files';
+/** Every tile: the four with a `TileBar`, plus the Console and Files tiles. */
+export type PanelId = TileId | 'console' | 'files';
 
-export const panelIds: PanelId[] = ['latex', 'lua', 'typeset', 'viewport', 'files'];
+export const panelIds: PanelId[] = ['latex', 'lua', 'typeset', 'viewport', 'console', 'files'];
 
 export type Layout = MosaicNode<PanelId>;
 
@@ -17,37 +17,57 @@ export const defaultLayout: Layout = {
   direction: 'row',
   splitPercentages: [44, 56],
   children: [
-    { type: 'split', direction: 'column', splitPercentages: [40, 38, 22], children: ['latex', 'lua', 'files'] },
+    {
+      type: 'split',
+      direction: 'column',
+      splitPercentages: [36, 34, 13, 17],
+      children: ['latex', 'lua', 'console', 'files'],
+    },
     { type: 'split', direction: 'column', splitPercentages: [50, 50], children: ['typeset', 'viewport'] },
   ],
 };
 
-/** Whether `layout` holds each of `ids` exactly once and nothing else. */
-function holdsExactly(layout: unknown, ids: readonly string[]): layout is Layout {
+/** Tiles added after layouts were first saved, oldest first, with the tile each goes under. */
+const additions: { id: PanelId; below: PanelId; share: number }[] = [
+  { id: 'files', below: 'lua', share: 35 },
+  { id: 'console', below: 'lua', share: 25 },
+];
+
+function leaves(layout: unknown): string[] | null {
   try {
-    const leaves = getLeaves(layout as Layout).map(String).sort();
-    return leaves.join() === [...ids].sort().join();
+    return getLeaves(layout as Layout).map(String);
   } catch {
-    return false;
+    return null;
   }
 }
 
-/** A stored layout is only used if it still holds every tile exactly once. */
-const isComplete = (layout: unknown): layout is Layout => holdsExactly(layout, panelIds);
+/** Whether `layout` holds each of `ids` exactly once and nothing else. */
+function holdsExactly(layout: unknown, ids: readonly string[]): layout is Layout {
+  return leaves(layout)?.sort().join() === [...ids].sort().join();
+}
 
-/** Layouts saved before the Files tile existed get it below the Lua editor. */
-function withFiles(layout: Layout): Layout {
-  if (layout === 'lua') return { type: 'split', direction: 'column', splitPercentages: [65, 35], children: ['lua', 'files'] };
+/** Splits the `anchor` leaf so `id` sits below it with `share` percent of the height. */
+export function insertBelow(layout: Layout, anchor: PanelId, id: PanelId, share: number): Layout {
+  if (layout === anchor) {
+    return { type: 'split', direction: 'column', splitPercentages: [100 - share, share], children: [anchor, id] };
+  }
   if (typeof layout !== 'object' || !('children' in layout)) return layout;
-  return { ...layout, children: layout.children.map(withFiles) };
+  return { ...layout, children: layout.children.map((child) => insertBelow(child, anchor, id, share)) };
+}
+
+/** A stored layout brought up to date by adding the tiles it predates; null when it is unusable. */
+export function migrate(stored: unknown): Layout | null {
+  const present = leaves(stored);
+  if (!present) return null;
+  const missing = additions.filter((a) => !present.includes(a.id));
+  const expected = panelIds.filter((id) => !missing.some((a) => a.id === id));
+  if (!holdsExactly(stored, expected)) return null;
+  return missing.reduce((layout, a) => insertBelow(layout, a.below, a.id, a.share), stored);
 }
 
 function load(): Layout {
   try {
-    const stored = JSON.parse(localStorage.getItem(storageKeys.layout) ?? 'null');
-    if (isComplete(stored)) return stored;
-    const tiles = panelIds.filter((id) => id !== 'files');
-    return holdsExactly(stored, tiles) ? withFiles(stored) : defaultLayout;
+    return migrate(JSON.parse(localStorage.getItem(storageKeys.layout) ?? 'null')) ?? defaultLayout;
   } catch {
     return defaultLayout;
   }
@@ -55,7 +75,7 @@ function load(): Layout {
 
 function save(layout: Layout | null) {
   try {
-    if (layout && isComplete(layout)) localStorage.setItem(storageKeys.layout, JSON.stringify(layout));
+    if (layout && holdsExactly(layout, panelIds)) localStorage.setItem(storageKeys.layout, JSON.stringify(layout));
   } catch {
     // Not persisting the layout is harmless.
   }
