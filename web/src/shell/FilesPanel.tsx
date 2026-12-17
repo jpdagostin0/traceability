@@ -9,7 +9,7 @@ import { openHistory } from './HistoryDialog';
 import '../styles/files.css';
 
 function icon(entry: FileEntry): string {
-  if (entry.path.endsWith('.lua')) return 'bi-filetype-lua';
+  if (entry.path.endsWith('.lua')) return 'bi-file-earmark-code';
   if (entry.path.endsWith('.tex')) return 'bi-file-earmark-text';
   if (entry.path.endsWith('.csv')) return 'bi-filetype-csv';
   if (entry.type.startsWith('image/')) return 'bi-file-earmark-image';

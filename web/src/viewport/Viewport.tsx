@@ -1,4 +1,4 @@
-import 'bootstrap-icons/font/bootstrap-icons.min.css';
+import '../styles/icons.css';
 import './viewport.css';
 import { useEffect, useRef } from 'react';
 import { insertAnnotation, removeAnnotations } from '../editors/luaCommands';
