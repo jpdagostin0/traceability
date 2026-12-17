@@ -33,18 +33,22 @@ export class StillWaiters {
   }
 }
 
+// A CPU-backed context: with some GPUs, Chromium reads GPU-backed 2D canvases
+// back as transparent black, which would encode an empty image.
+const cpuBacked: CanvasRenderingContext2DSettings = { willReadFrequently: true };
+
 /** Encodes straight-alpha RGBA rows, top row first, as a PNG. */
 export async function encodePng(width: number, height: number, rgba: Uint8Array): Promise<Blob> {
   const pixels = new ImageData(new Uint8ClampedArray(rgba), width, height);
   if (typeof OffscreenCanvas !== 'undefined') {
     const canvas = new OffscreenCanvas(width, height);
-    canvas.getContext('2d')!.putImageData(pixels, 0, 0);
+    canvas.getContext('2d', cpuBacked)!.putImageData(pixels, 0, 0);
     return canvas.convertToBlob({ type: 'image/png' });
   }
   const canvas = document.createElement('canvas');
   canvas.width = width;
   canvas.height = height;
-  canvas.getContext('2d')!.putImageData(pixels, 0, 0);
+  canvas.getContext('2d', cpuBacked)!.putImageData(pixels, 0, 0);
   return new Promise((resolve, reject) =>
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('The still could not be encoded.'))), 'image/png'),
   );
