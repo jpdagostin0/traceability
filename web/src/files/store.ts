@@ -1,7 +1,8 @@
 import { configureSingle, fs } from '@zenfs/core';
 import { IndexedDB } from '@zenfs/dom';
 import mime from 'mime/lite';
-import type { FileEntry, FileStore, ProjectFile } from './types';
+import { serial } from './serial';
+import type { FileEntry, FileStore } from './types';
 
 /** IndexedDB database the project files live in. */
 const STORE_NAME = 'traceability-files';
@@ -37,13 +38,7 @@ export function createFileStore(): FileStore {
   const listeners = new Set<() => void>();
   let entries: readonly FileEntry[] = [];
   // Operations run one after another so the index matches the disk.
-  let queue: Promise<unknown> = Promise.resolve();
-
-  const run = <T>(op: () => Promise<T>): Promise<T> => {
-    const next = queue.then(op);
-    queue = next.catch(() => {});
-    return next;
-  };
+  const run = serial();
 
   const changed = () => {
     entries = [...files.values()].map((f) => f.entry).sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
@@ -142,7 +137,7 @@ export function createFileStore(): FileStore {
       await ready;
       return entries.map((e) => ({ path: e.path, data: files.get(e.path)!.data }));
     },
-    replaceAll: (next: ProjectFile[]) =>
+    replaceAll: (next) =>
       after(async () => {
         for (const entry of await fs.promises.readdir('/')) {
           await fs.promises.rm(`/${entry}`, { recursive: true, force: true });

@@ -1,11 +1,9 @@
+// Revisions of the project's files and of the two editor documents, in an
+// IndexedDB database of their own (`traceability-history`) through
+// idb-keyval: `index:<doc>` holds a document's revision list, `data:<id>` the
+// bytes of one revision. Revisions are never pruned.
 import { createStore, del, get, set, setMany } from 'idb-keyval';
-
-/**
- * Revisions of the project's files and of the two editor documents, in an
- * IndexedDB database of their own (`traceability-history`) through
- * idb-keyval: `index:<doc>` holds a document's revision list, `data:<id>` the
- * bytes of one revision. There is no cap on the number of revisions yet.
- */
+import { serial } from './serial';
 
 /** Files above this many bytes (4 MB, as the UI counts) keep no history. */
 export const historyLimit = 4_000_000;
@@ -33,12 +31,7 @@ const dataKey = (id: string) => `data:${id}`;
 
 const listeners = new Set<(key: HistoryKey) => void>();
 // One operation at a time, so an index read-modify-write never interleaves.
-let queue: Promise<unknown> = Promise.resolve();
-const run = <T>(op: () => Promise<T>): Promise<T> => {
-  const next = queue.then(op);
-  queue = next.catch(() => {});
-  return next;
-};
+const run = serial();
 
 const changed = (key: HistoryKey) => {
   for (const listener of listeners) listener(key);
