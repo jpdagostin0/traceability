@@ -323,10 +323,12 @@ function command(command: Uint8Array): void; // ViewCommand
 - `CameraMoved` (pose, vertical field of view, `orthographic`) is sent for
   every rendered frame in which the camera moved, so overlays (callouts) can
   follow it.
-- Frames are drawn as up to four meshes (`crates/view/src/parts.rs`): model
-  and drawing, each split into opaque triangles and translucent ones (any
-  vertex alpha below 1), the translucent ones alpha-blended without depth
-  writes. Drawings use untextured materials with a depth bias, so a line on a
+- Frames are drawn as up to six meshes (`crates/view/src/parts.rs`): model,
+  lit drawing and unlit drawing (`Mesh.unlit` ranges), each split into
+  opaque triangles and translucent ones (any vertex alpha below 1), the
+  translucent ones alpha-blended without depth writes. Unlit drawings in lit
+  views get the colours tone mapping (Khronos PBR Neutral) turns back into
+  theirs, as far as it can: saturated colours top out a little darker. Drawings use untextured materials with a depth bias, so a line on a
   surface wins over it. Flat shading (`t.view.shading = 'flat'`) blends
   everything, unlit and in index order: later triangles paint over earlier
   ones as in a 2D canvas, with tone mapping off so colours stay exact.
@@ -336,7 +338,10 @@ function command(command: Uint8Array): void; // ViewCommand
   shows at its focus, so the same pose frames the same. `orbit = false` turns
   orbiting off (pan and zoom stay) and, without camera keys, faces the camera
   down `-z`. `grid` hides the ground grid; `background` replaces the theme's
-  clear colour. Stills read the same options from their frame.
+  clear colour. `frameAspect` (width / height) widens the field of view on a
+  canvas narrower than it, so a frame of that shape stays whole (the page
+  overlay projects with the field of view the view reports). Stills read the
+  same options from their frame.
 
 ### Engine (TypeScript)
 
@@ -586,7 +591,8 @@ and right of the anchor on screen) and `color`. `pl:autoAnnotate` takes the
 frame.
 
 `pl:surface` options: `u = { min, max }` and `v = { min, max }` (default
-`{ 0, 1 }`), `segments = { nu, nv }`, `name`. Mesh UVs are the parameters remapped to
+`{ 0, 1 }`), `segments = { nu, nv }`, `name`, and `color`, a function
+`(u, v, x, y, z)` giving each vertex a colour (blended across faces). Mesh UVs are the parameters remapped to
 0..1 whatever the ranges are. Normals are smooth, including across a seam
 where the surface closes on itself, and point outwards for a closed surface.
 
@@ -604,6 +610,9 @@ fills with the current colour or `fill` (`false` for none) at `fillOpacity`
 and outlines with `stroke`; points are flattened onto their best-fit plane
 and filled with lyon's non-zero rule. `pl:arrow` takes `tipLength` (0.35, at
 most `maxTipRatio` 0.25 of the arrow) and `tipWidth`; tubes get a cone tip.
+Flat drawings (ribbons, discs, polygon fills, text) are listed in
+`Mesh.unlit` and keep their exact colours in lit views; tubes, balls and
+cones are lit like the model.
 `pl:dot` takes `radius` (0.08). `pl:text` takes `size` (one em, 0.5),
 `anchor` (`'center'`, words of `left right top bottom`, or `{ ax, ay }` as
 fractions of the text box) and `billboard` (face the keyframed camera rather
@@ -668,8 +677,15 @@ with mobject queries answering for time `t`, for numbers in the text.
   `get_text`/`get_tex`). Coordinates: `NumberLine` (`n2p`, `p2n`,
   `add_numbers`), `Axes` (`c2p`, `p2c`, `plot`, `i2gp`, `get_v_line`,
   `get_axis_labels`, `get_secant_slope_group`, `get_riemann_rectangles`,
-  `get_area_under_graph`), `NumberPlane`/`ComplexPlane` (faint grid, bright
-  axes). 3D: `Surface`, `Sphere`, `Arrow3D`, `Line3D`, `ThreeDAxes`.
+  `get_area_under_graph`, `get_contours`; `plot{ clip = true }` cuts a
+  graph where it leaves the y range), `NumberPlane`/`ComplexPlane` (faint
+  grid, bright axes, `add_coordinates`, `get_vector`), `m.Contours(f,
+  levels)` (level curves by marching squares). Axes keep `x_range`,
+  `y_range` (and `z_range`). 3D: `Surface` (`set_fill_by_value(axes,
+  colorscale, axis)`, `set_color_by_function(f)` colour its vertices),
+  `Sphere`, `Arrow3D`, `Line3D`, `ThreeDAxes`. `mob[i]` is submobject `i`.
+  A `BackgroundRectangle` draws right under its mobject, over everything
+  drawn before it, whatever the order it was grouped in.
 - Methods: `shift move_to next_to to_edge to_corner align_to arrange
   arrange_in_grid scale stretch rotate flip set_width set_height
   apply_matrix apply_function apply_complex_function
@@ -688,19 +704,31 @@ with mobject queries answering for time `t`, for numbers in the text.
   `Indicate`, `Flash`, `UpdateFromFunc`, `UpdateFromAlphaFunc`,
   `ChangeValue`, `AnimationGroup`, `LaggedStart`, `LaggedStartMap`,
   `Succession`, `Wait`. Transforms resample both paths to the same number of
-  points by arc length and pad the shorter family with collapsed copies;
-  text cannot morph glyph by glyph, so it slides and cross-fades.
+  points by arc length (surfaces to the finer grid) and pad the shorter
+  family with collapsed copies; text cannot morph glyph by glyph, so it
+  slides and cross-fades. `path_arc` (and `path_arc_axis`) moves points
+  along arcs. Removing animations (`FadeOut`, `Uncreate`, ...) and
+  `scene:remove` take out the whole family, members added on their own
+  included.
 - `m.ValueTracker(v)` with `ChangeValue` and `m.always_redraw(f)` replace
   manim's updaters: the builder runs whenever the mobject is drawn, and every
   query inside it (`get_value`, `get_center`, ...) answers for the time
-  being drawn.
+  being drawn; its bounds are those of what it builds, so `next_to` works
+  against it while building.
 - Rate functions: `linear smooth rush_into rush_from slow_into double_smooth
   there_and_back there_and_back_with_pause wiggle lingering
   exponential_decay squish_rate_func`; colours: `interpolate_color`,
   `color_gradient`.
 - `m.Scene` is a 2D scene: `t.view = '2d'` style (orthographic, flat
-  shading), manim's 8 unit tall frame as a single camera key, background
-  `m.BLACK` unless `background` says otherwise (`false` keeps the theme).
+  shading), manim's 14.22 x 8 frame (`frame_width`, `frame_height`) as a
+  single camera key, background `m.BLACK` unless `background` says
+  otherwise (`false` keeps the theme). The camera keys frame the height;
+  with `fit = 'contain'` the scene also sets `t.view.frameAspect`, so a
+  canvas narrower than the frame (the reader's portrait column, 4:3
+  figures) shows more above and below instead of cropping the sides. 2D
+  scenes contain by default unless the script frames the camera itself
+  (`set_camera_orientation`, `move_camera`, or its own `t.camera`);
+  `fit = 'height'` opts out.
   `m.ThreeDScene` is perspective and orbitable, z up (manim coordinates map
   to the view's y-up world as `(x, z, -y)`), lines as tubes, text facing the
   camera; `set_camera_orientation{ phi, theta, zoom, focus }`,
@@ -708,14 +736,26 @@ with mobject queries answering for time `t`, for numbers in the text.
   `begin_ambient_camera_rotation(rate)` / `stop_ambient_camera_rotation()`
   become `t.camera` keys sampled 15 times a second where the camera moves,
   so playback, `\pview` figures and video follow the same path.
-  `scene:add_fixed_in_frame_mobjects` keeps mobjects at their place on
-  screen.
+  A stopped ambient rotation keeps the angle it turned, and later moves end
+  at the angles they give. `scene:add_fixed_in_frame_mobjects` (or
+  `mob:fix_in_frame()`) keeps mobjects on screen over the 3D content, in
+  frame coordinates at any zoom or distance (`to_edge`/`to_corner` work),
+  drawn in order (a backing under its text).
+- `m.LinearTransformationScene(opts)` follows manim's: a grey background
+  plane, a moving plane, i-hat and j-hat (`show_basis_vectors`,
+  `show_coordinates`, `leave_ghost_vectors`, plane kwargs);
+  `add_vector`, `get_vector`, `add_transformable_mobject`,
+  `add_moving_mobject` (moves without deforming), and `apply_matrix`,
+  `apply_inverse`, `apply_transposed_matrix`, `apply_function` play the
+  map on all of them (3 seconds by default, `added_anims`).
 - `scene:install()` defines `pipeline.conf` (duration = the scene's length,
   no looping, view, camera keys) and `pipeline.draw`; a `conf` or `draw` the
   script already defined runs after the scene's. `scene:configure(t)` and
   `scene:draw(pl, t)` do the same by hand.
-- Stroke widths are manim's (4 is 0.04 world units); font size 48 is 2/3 of a
-  unit per em.
+- Stroke widths are manim's (4 is 0.04 world units at zoom 1) and stay the
+  same on screen as the camera zooms, like manim's pixel widths; font size
+  48 is 2/3 of a unit per em. Text and flat shapes keep their exact colours
+  in 3D scenes (see `pl:line`); surfaces and tubes are lit.
 
 Performance: evaluating a frame looks up states and draws; with the dev
 build of the script stage, the linear map example evaluates in about 2.5 ms
