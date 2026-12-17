@@ -37,6 +37,7 @@ import type {
   Pen,
   ProjectFile,
   SceneShape,
+  ScriptInfo,
   ScriptProblem,
   StillOptions,
   Stroke,
@@ -155,6 +156,9 @@ export function createEngine(options: EngineOptions = {}): Engine {
   let evaluating = false;
   let raf = 0;
   let lastTick = 0;
+  /** Set by embeds; null lets the script's `looping` decide. */
+  let loopOverride: boolean | null = null;
+  const looping = (info: ScriptInfo) => loopOverride ?? info.looping;
 
   /** Set when the stage itself failed; good frames from the restarted worker keep the message up. */
   let stageFailed = false;
@@ -283,7 +287,7 @@ export function createEngine(options: EngineOptions = {}): Engine {
     lastTick = now;
     let time = state.time + dt;
     if (time >= info.duration) {
-      if (!info.looping) {
+      if (!looping(info)) {
         set({ time: info.duration });
         requestFrame(info.duration);
         pause();
@@ -437,12 +441,15 @@ export function createEngine(options: EngineOptions = {}): Engine {
     play() {
       const info = state.info;
       if (state.playing || !info || info.duration <= 0) return;
-      if (!info.looping && state.time >= info.duration) set({ time: 0 });
+      if (!looping(info) && state.time >= info.duration) set({ time: 0 });
       lastTick = performance.now();
       raf = requestAnimationFrame(tick);
       set({ playing: true });
     },
     pause,
+    setLoop(loop) {
+      loopOverride = loop;
+    },
     setTool(tool) {
       if (tool !== 'label') labelInput.close();
       if (tool !== 'draw') layer.endStroke(strokeToCode);
