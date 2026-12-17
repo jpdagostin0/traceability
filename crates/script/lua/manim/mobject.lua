@@ -15,7 +15,7 @@ local STATE_KEYS = {
   'kind', 'closed', 'stroke_color', 'stroke_width', 'stroke_opacity', 'fill_color',
   'fill_opacity', 'radius', 'text', 'text_width', 'text_height', 'tip_length', 'tip_width',
   'max_tip_ratio', 'dash_length', 'nu', 'nv', 'z_index', 'value', 'fixed_in_frame',
-  'billboard', 'gloss',
+  'billboard', 'gloss', 'vertex_colors',
 }
 
 -- `I.drawing` holds the scene time states are read at while drawing, nil
@@ -33,6 +33,11 @@ local function new_mobject(kind, fields)
   local m = setmetatable({ kind = kind, points = {}, submobjects = {}, z_index = 0 }, Mobject)
   for k, v in pairs(fields or {}) do m[k] = v end
   return register(m)
+end
+
+--- Whether `x` is a mobject rather than a point (a `vec` or `{ x, y, z }`).
+function I.is_mobject(x)
+  return type(x) == 'table' and type(x.get_critical_point) == 'function'
 end
 
 local function class(name, base)
@@ -93,16 +98,28 @@ function Mobject:get(i, j)
   return self.submobjects[i]
 end
 
---- A deep copy, family and all.
-function Mobject:copy()
+local function copy_family(self)
   local c = setmetatable({}, getmetatable(self))
   for k, v in pairs(self) do c[k] = v end
   c.points = copy_array(self.points)
   c.submobjects = {}
   c.version = nil
-  for i, sub in ipairs(self.submobjects) do c.submobjects[i] = sub:copy() end
+  for i, sub in ipairs(self.submobjects) do c.submobjects[i] = copy_family(sub) end
   c.target, c.saved_state = nil, nil
   return register(c)
+end
+
+--- A deep copy, family and all.
+function Mobject:copy()
+  local c = copy_family(self)
+  -- Backings copied along with what they back keep backing the copy.
+  local old, new = self:get_family(), c:get_family()
+  local copied = {}
+  for i, m in ipairs(old) do copied[m] = new[i] end
+  for _, m in ipairs(new) do
+    if m.backing and copied[m.backing] then m.backing = copied[m.backing] end
+  end
+  return c
 end
 
 --- Applies `f(x, y, z) -> x, y, z` to every point of the family.
@@ -213,8 +230,7 @@ end
 --- (a point or a mobject's matching point).
 function Mobject:move_to(target, aligned_edge)
   aligned_edge = aligned_edge or M.ORIGIN
-  local point = getmetatable(target) and target.get_critical_point and target:get_critical_point(aligned_edge)
-    or tovec(target)
+  local point = I.is_mobject(target) and target:get_critical_point(aligned_edge) or tovec(target)
   return self:shift(point - self:get_critical_point(aligned_edge))
 end
 
@@ -337,9 +353,7 @@ function Mobject:next_to(target, direction, buff, aligned_edge)
   buff = buff or M.DEFAULT_MOBJECT_TO_MOBJECT_BUFF
   aligned_edge = tovec(aligned_edge or M.ORIGIN)
   local key = aligned_edge - direction
-  local point = getmetatable(target) and target.get_critical_point
-      and target:get_critical_point(aligned_edge + direction)
-    or tovec(target)
+  local point = I.is_mobject(target) and target:get_critical_point(aligned_edge + direction) or tovec(target)
   local here = self:get_critical_point(key)
   return self:shift(point + direction * buff - here)
 end
@@ -360,7 +374,7 @@ function Mobject:to_corner(direction, buff) return self:to_edge(direction or M.D
 --- Lines up the `direction` edge with the same edge of `target`.
 function Mobject:align_to(target, direction)
   direction = tovec(direction)
-  local point = getmetatable(target) and target:get_critical_point(direction) or tovec(target)
+  local point = I.is_mobject(target) and target:get_critical_point(direction) or tovec(target)
   local here = self:get_critical_point(direction)
   local shift = vec()
   for i = 1, 3 do if direction[i] ~= 0 then shift[i] = point[i] - here[i] end end
@@ -404,6 +418,7 @@ function Mobject:set_color(color)
   return each_leaf(self, function(leaf)
     leaf.stroke_color = c
     leaf.fill_color = c
+    leaf.vertex_colors = nil
   end)
 end
 
@@ -442,7 +457,7 @@ function Mobject:set_fill(color, opacity)
     color, opacity = color.color, color.opacity
   end
   return each_leaf(self, function(leaf)
-    if color then leaf.fill_color = rgb(color) end
+    if color then leaf.fill_color, leaf.vertex_colors = rgb(color), nil end
     if opacity then leaf.fill_opacity = opacity end
   end)
 end
