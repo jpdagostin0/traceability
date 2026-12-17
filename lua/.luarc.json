@@ -1,0 +1,22 @@
+{
+  "$schema": "https://raw.githubusercontent.com/LuaLS/lua-language-server/master/setting/schema.json",
+  "runtime": {
+    "version": "Lua 5.1",
+    "builtin": {
+      "io": "disable",
+      "os": "disable"
+    }
+  },
+  "workspace": {
+    "library": ["library"],
+    "ignoreDir": ["examples"],
+    "checkThirdParty": false
+  },
+  "telemetry": {
+    "enable": false
+  },
+  "diagnostics": {
+    "globals": ["pipeline"],
+    "disable": ["lowercase-global"]
+  }
+}
