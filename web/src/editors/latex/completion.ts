@@ -55,7 +55,10 @@ const environmentOptions: readonly Completion[] = latexEnvironments.map((environ
   return { label: environment.name, detail: environment.detail, type: 'type', apply: swallowBrace(apply) };
 });
 
-// Innermost environment still open before `pos`, to close with `\end{`.
+/** How many characters before the cursor `\end{` completion searches for an open environment. */
+const environmentLookback = 20_000;
+
+/** The innermost environment still open at the end of `text`, which `\end{` completes. */
 function openEnvironment(text: string): string | null {
   const open: string[] = [];
   for (const [, kind, name] of text.matchAll(/\\(begin|end)\{([^}]*)\}/g)) {
@@ -73,7 +76,7 @@ export const latexCompletions: CompletionSource = (context: CompletionContext): 
     if (environment.text.startsWith('\\begin')) {
       return { from, options: environmentOptions, validFor: /^[\w*]*$/ };
     }
-    const name = openEnvironment(context.state.sliceDoc(Math.max(0, from - 20000), from));
+    const name = openEnvironment(context.state.sliceDoc(Math.max(0, from - environmentLookback), from));
     if (!name) return null;
     return {
       from,
