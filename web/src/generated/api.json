@@ -4,70 +4,7 @@
       "id": "lua",
       "title": "Lua API",
       "summary": "Scripts define a scene through callbacks on the global `pipeline` table.",
-      "sections": [
-        {
-          "id": "pipeline",
-          "title": "pipeline",
-          "summary": "Callbacks the pipeline calls into.",
-          "items": [
-            {
-              "id": "pipeline.draw",
-              "name": "pipeline.draw",
-              "kind": "callback",
-              "signature": "pipeline.draw(pass)",
-              "brief": "Builds the scene for the current time.",
-              "description": "Called once per evaluated frame.\n\n```lua\nfunction pipeline.draw(pass)\n  pass:sphere(0, 0, 0, 1)\nend\n```",
-              "params": [
-                {
-                  "name": "pass",
-                  "type": "Pass",
-                  "optional": false,
-                  "description": "Collects the surfaces and labels of this frame."
-                }
-              ],
-              "returns": [],
-              "source": {
-                "file": "crates/script/src/api/callbacks.rs",
-                "line": 1
-              }
-            }
-          ]
-        },
-        {
-          "id": "Pass",
-          "title": "Pass",
-          "summary": "Records what a frame draws.",
-          "items": [
-            {
-              "id": "Pass.surface",
-              "name": "pass:surface",
-              "kind": "method",
-              "signature": "pass:surface(fn, opts)",
-              "brief": "Tessellates a parametric surface.",
-              "description": "`fn` maps surface parameters to a point.",
-              "params": [
-                {
-                  "name": "fn",
-                  "type": "fun(u: number, v: number): number, number, number",
-                  "optional": false,
-                  "description": "Evaluated on the grid."
-                },
-                {
-                  "name": "opts",
-                  "type": "table",
-                  "optional": true,
-                  "description": "Ranges and tessellation."
-                }
-              ],
-              "returns": [],
-              "source": {
-                "file": "crates/script/src/api/pass.rs",
-                "line": 1
-              }
-            }
-          ]
-        }
-      ]
+      "sections": []
     },
     {
       "id": "rust",
@@ -77,32 +14,97 @@
         {
           "id": "pipeline_script",
           "title": "pipeline-script",
-          "summary": "Lua 5.1 scripting stage.",
+          "summary": "Lua 5.1 scripting stage of the pipeline.",
           "items": [
+            {
+              "id": "pipeline_script.ScriptHost",
+              "name": "ScriptHost",
+              "kind": "struct",
+              "signature": "pub struct ScriptHost {}",
+              "brief": "Owns the Lua state of one script worker.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/host.rs",
+                "line": 7
+              }
+            },
+            {
+              "id": "pipeline_script.ScriptHost.handle",
+              "name": "ScriptHost::handle",
+              "kind": "method",
+              "signature": "pub fn handle(&mut self, request: &[u8]) -> Vec<u8>",
+              "brief": "Handles one ScriptRequest buffer and returns one ScriptResponse buffer.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/host.rs",
+                "line": 17
+              }
+            },
             {
               "id": "pipeline_script.respond",
               "name": "respond",
               "kind": "function",
               "signature": "pub fn respond(request: &[u8]) -> Vec<u8>",
-              "brief": "Answers a `ScriptRequest` buffer with a `ScriptResponse` buffer.",
+              "brief": "Answers a ScriptRequest buffer with a ScriptResponse buffer.",
               "description": "",
-              "params": [
-                {
-                  "name": "request",
-                  "type": "&[u8]",
-                  "optional": false,
-                  "description": "A finished `ScriptRequest`."
-                }
-              ],
-              "returns": [
-                {
-                  "type": "Vec<u8>",
-                  "description": "A finished `ScriptResponse`."
-                }
-              ],
+              "params": [],
+              "returns": [],
               "source": {
                 "file": "crates/script/src/respond.rs",
-                "line": 1
+                "line": 11
+              }
+            }
+          ]
+        },
+        {
+          "id": "pipeline_view",
+          "title": "pipeline-view",
+          "summary": "Bevy WebGPU viewport stage of the pipeline.",
+          "items": [
+            {
+              "id": "pipeline_view.run",
+              "name": "run",
+              "kind": "function",
+              "signature": "pub fn run(canvas: &str, on_event: js_sys::Function)",
+              "brief": "Starts the view on the canvas matched by canvas (a CSS selector).",
+              "description": "`on_event` receives every `ViewEvent` buffer as a `Uint8Array`.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/lib.rs",
+                "line": 8
+              }
+            },
+            {
+              "id": "pipeline_view.frame",
+              "name": "frame",
+              "kind": "function",
+              "signature": "pub fn frame(response: &[u8])",
+              "brief": "Shows a frame: a ScriptResponse buffer whose body is a Frame.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/lib.rs",
+                "line": 14
+              }
+            },
+            {
+              "id": "pipeline_view.command",
+              "name": "command",
+              "kind": "function",
+              "signature": "pub fn command(command: &[u8])",
+              "brief": "Applies one ViewCommand buffer.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/lib.rs",
+                "line": 20
               }
             }
           ]
