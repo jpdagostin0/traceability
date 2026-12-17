@@ -21,8 +21,9 @@ rendered from HTML are drawn onto its surface.
 - R2. Top toolbar: **Playground**, **Docs**, **Code** (link to
   `https://github.com/jpdagostin0/traceability`), **Projects** (section 10),
   **Share**, **Reset layout** and a theme menu.
-- R3. Bottom toolbar: play/pause, timeline scrubber, time readout, measured
-  volume, **Export OBJ**.
+- R3. Bottom toolbar: play/pause, time readout, timeline scrubber, measured
+  volume and area, track values, **Export PNG**, **Render video**, **Export
+  OBJ**.
 - R4. Themes (Monokai Dark, Monokai Light) across Bootstrap, both editors,
   the typeset page, the viewport background and the docs. JetBrains Mono for
   UI and code, Computer Modern for the typeset page. Square corners
