@@ -44,27 +44,27 @@ out-of-line `#[cfg(test)] mod tests;` files, are skipped.
 
 ## Comment format
 
-The format is the one in `docs/ERD.md` section 5. Tags may be written with
-`@` or `\`, at the start of a doc line.
+The base format is described in `docs/ERD.md` (API reference generation).
+Tags may be written with `@` or `\`, at the start of a doc line.
 
 | Tag | Meaning |
 |---|---|
 | `@brief <text>` | One-line summary (continues until a blank line or tag). Without it, the first sentence of the first paragraph is used. |
 | `@lua <signature>` | Marks the item as Lua API. Repeat it for overloads. |
-| `@param <name> `<type>` <text>` | A parameter. `?` after the type or the name marks it optional. |
-| `@return `<type>` <text>` | A return value; repeat for several. `@returns` and `@result` work too. |
+| ``@param <name> `<type>` <text>`` | A parameter. `?` after the type or the name marks it optional. |
+| ``@return `<type>` <text>`` | A return value; repeat for several. `@returns` and `@result` work too. |
 | `@code{.lua}` ... `@endcode` | Example code; becomes a fenced `lua` block. Several are fine. Markdown fences work as well. |
 | `//! @luamodule <name>` | The rest of this module comment is the summary of section `<name>`. |
 
 Also accepted: types in braces (`{number}`), type before name
-(`@param `number` x`), `[name]` for optional, `number|nil` for optional,
+(``@param `number` x``), `[name]` for optional, `number|nil` for optional,
 Doxygen directions (`@param[in] x`), descriptions continued on the next
 lines, and `@brief` text over several lines. Other Doxygen commands
 (`@p`, `@c`, `@b`, `@note`, `@see`, ...) are converted by `doxygen-bindgen`.
 
 ### Extensions
 
-These are not in the ERD; they cover what it leaves open.
+Additions to the base format, for the cases it leaves open.
 
 **Kinds.** The kind of a Lua item comes from its signature:
 
@@ -82,7 +82,7 @@ the definitions a callback is a typed field, which still type-checks calls
 should a plain function ever be added there.
 
 **Fields.** A field is either `@lua <name>` without parentheses plus
-`@type `<type>``, or one line:
+``@type `<type>` ``, or one line:
 
 ```rust
 /// @luafield t.timeline.duration `number` Length in seconds. Defaults to 10.
@@ -101,8 +101,8 @@ definitions (`Config.timeline`).
 - Anything else is a receiver variable, and the section is a class named:
   1. by `@luaclass <Class>` on the comment, if present;
   2. else by the type of a documented parameter with the same name anywhere
-     in the Lua API: `@param pass `Pass`` on `pipeline.draw` makes `pass:x`
-     belong to `Pass`, and `@param t `Config`` on `pipeline.conf` makes
+     in the Lua API: ``@param pass `Pass` `` on `pipeline.draw` makes `pass:x`
+     belong to `Pass`, and ``@param t `Config` `` on `pipeline.conf` makes
      `t.title` belong to `Config`;
   3. else by the name itself when capitalised, or the name capitalised
      (`track:get` -> `Track`).
