@@ -3,13 +3,16 @@
 /** Output container and the codec used in it. */
 export type VideoFormat = 'mp4' | 'webm';
 
+/** Encoder quality, as mediabunny's `Quality` presets. */
 export type QualityPreset = 'low' | 'medium' | 'high' | 'very-high';
 
+/** Output size in pixels. */
 export interface VideoSize {
   width: number;
   height: number;
 }
 
+/** Everything a render needs besides the engine. */
 export interface VideoSettings {
   /** Seconds on the timeline; `end` is exclusive. */
   start: number;
@@ -22,11 +25,13 @@ export interface VideoSettings {
   annotations: boolean;
 }
 
+/** Each format's menu label, WebCodecs codec and file extension. */
 export const formats: Record<VideoFormat, { label: string; codec: 'avc' | 'vp9'; extension: string }> = {
   mp4: { label: 'MP4 (H.264)', codec: 'avc', extension: 'mp4' },
   webm: { label: 'WebM (VP9)', codec: 'vp9', extension: 'webm' },
 };
 
+/** Menu labels of the quality presets. */
 export const qualities: Record<QualityPreset, string> = {
   low: 'Low (small file)',
   medium: 'Medium',
@@ -41,7 +46,9 @@ export const sizePresets: VideoSize[] = [
   { width: 3840, height: 2160 },
 ];
 
+/** Frame rate the dialog starts with. */
 export const defaultFps = 24;
+/** Highest frame rate the dialog accepts. */
 export const maxFps = 120;
 
 /** Encoders subsample chroma 2x2, so both sides must be even. */

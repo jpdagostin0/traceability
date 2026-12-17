@@ -13,6 +13,7 @@ export interface VideoForm {
   annotations: boolean;
 }
 
+/** The `size` field value of a preset. */
 export const sizeKey = ({ width, height }: VideoSize) => `${width}x${height}`;
 
 interface Props {

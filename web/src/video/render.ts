@@ -13,16 +13,20 @@ import {
 import type { Annotations, Engine } from '../engine/types';
 import { formats, frameCount, frameTime, type QualityPreset, type VideoFormat, type VideoSettings, type VideoSize } from './settings';
 
+/** How far a render has got. */
 export interface RenderProgress {
   /** Frames encoded so far. */
   done: number;
+  /** Frames in the whole render. */
   frames: number;
   /** Milliseconds since the first frame was asked for. */
   elapsed: number;
 }
 
 export interface RenderOptions {
+  /** Cancels the render. */
   signal: AbortSignal;
+  /** Called after every encoded frame. */
   onProgress(progress: RenderProgress): void;
 }
 
