@@ -6,6 +6,7 @@ mod allocator;
 mod host;
 pub mod measure;
 mod respond;
+pub mod shapes;
 pub mod timeline;
 
 pub use respond::respond;
