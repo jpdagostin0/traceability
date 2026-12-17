@@ -61,6 +61,47 @@ pipeline = {}
 ---```
 ---@field draw? fun(pass: Pass)
 
+---Read-only access to the files uploaded to the project. Paths are
+---relative and `/`-separated; a leading `./` or `/` is ignored and `..` is
+---rejected.
+---
+---`require 'a.b'` loads the module `a/b.lua`, or `a/b/init.lua`, from the
+---same files and returns its value (`true` when it returns nothing). Each
+---module runs once per script load; errors in it name its file and line.
+---
+---```lua
+---local gear = require 'shapes.gear'   -- shapes/gear.lua
+---```
+---@class pipeline.fs
+pipeline.fs = {}
+
+---Reads a project file.
+---
+---Raises an error naming the path when the file does not exist.
+---
+---```lua
+---for x, y in pipeline.fs.read('data/profile.csv'):gmatch('([^,\n]+),([^,\n]+)') do
+---  print(tonumber(x), tonumber(y))
+---end
+---```
+---@param path string Path of the file, such as `'data/profile.csv'`.
+---@return string # The file's contents (bytes, not necessarily text).
+function pipeline.fs.read(path) end
+
+---Whether a project file exists.
+---@param path string Path of the file.
+---@return boolean # `true` when the file exists.
+function pipeline.fs.exists(path) end
+
+---Lists the project files under a folder.
+---
+---```lua
+---for _, path in ipairs(pipeline.fs.list('data')) do print(path) end
+---```
+---@param dir? string Folder to list, recursively; every file when omitted.
+---@return string[] # Sorted file paths.
+function pipeline.fs.list(dir) end
+
 ---Scalar helpers for shaping values over time and space.
 ---@class pipeline.math
 pipeline.math = {}

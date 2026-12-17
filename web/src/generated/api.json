@@ -90,6 +90,91 @@
           ]
         },
         {
+          "id": "pipeline.fs",
+          "title": "pipeline.fs",
+          "summary": "Read-only access to the files uploaded to the project. Paths are\nrelative and `/`-separated; a leading `./` or `/` is ignored and `..` is\nrejected.\n\n`require 'a.b'` loads the module `a/b.lua`, or `a/b/init.lua`, from the\nsame files and returns its value (`true` when it returns nothing). Each\nmodule runs once per script load; errors in it name its file and line.\n\n```lua\nlocal gear = require 'shapes.gear'   -- shapes/gear.lua\n```",
+          "items": [
+            {
+              "id": "pipeline.fs.read",
+              "name": "pipeline.fs.read",
+              "kind": "function",
+              "signature": "pipeline.fs.read(path)",
+              "brief": "Reads a project file.",
+              "description": "Raises an error naming the path when the file does not exist.\n\n```lua\nfor x, y in pipeline.fs.read('data/profile.csv'):gmatch('([^,\\n]+),([^,\\n]+)') do\n  print(tonumber(x), tonumber(y))\nend\n```",
+              "params": [
+                {
+                  "name": "path",
+                  "type": "string",
+                  "optional": false,
+                  "description": "Path of the file, such as `'data/profile.csv'`."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "string",
+                  "description": "The file's contents (bytes, not necessarily text)."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/fs.rs",
+                "line": 47
+              }
+            },
+            {
+              "id": "pipeline.fs.exists",
+              "name": "pipeline.fs.exists",
+              "kind": "function",
+              "signature": "pipeline.fs.exists(path)",
+              "brief": "Whether a project file exists.",
+              "description": "",
+              "params": [
+                {
+                  "name": "path",
+                  "type": "string",
+                  "optional": false,
+                  "description": "Path of the file."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "boolean",
+                  "description": "`true` when the file exists."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/fs.rs",
+                "line": 61
+              }
+            },
+            {
+              "id": "pipeline.fs.list",
+              "name": "pipeline.fs.list",
+              "kind": "function",
+              "signature": "pipeline.fs.list(dir)",
+              "brief": "Lists the project files under a folder.",
+              "description": "```lua\nfor _, path in ipairs(pipeline.fs.list('data')) do print(path) end\n```",
+              "params": [
+                {
+                  "name": "dir",
+                  "type": "string",
+                  "optional": true,
+                  "description": "Folder to list, recursively; every file when omitted."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "string[]",
+                  "description": "Sorted file paths."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/fs.rs",
+                "line": 73
+              }
+            }
+          ]
+        },
+        {
           "id": "pipeline.math",
           "title": "pipeline.math",
           "summary": "Scalar helpers for shaping values over time and space.",
@@ -982,6 +1067,118 @@
               }
             },
             {
+              "id": "pipeline_script.Files",
+              "name": "Files",
+              "kind": "struct",
+              "signature": "pub struct Files {}",
+              "brief": "Read-only files keyed by normalised path (data/points.csv).",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/files.rs",
+                "line": 8
+              }
+            },
+            {
+              "id": "pipeline_script.Files.new",
+              "name": "Files::new",
+              "kind": "method",
+              "signature": "pub fn new() -> Files",
+              "brief": "No files.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/files.rs",
+                "line": 14
+              }
+            },
+            {
+              "id": "pipeline_script.Files.insert",
+              "name": "Files::insert",
+              "kind": "method",
+              "signature": "pub fn insert(&mut self, path: &str, data: impl Into<Vec<u8>>) -> Result<(), String>",
+              "brief": "Adds or replaces a file.",
+              "description": "Returns an error for a path that leaves the\nproject (`..`) or names no file.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/files.rs",
+                "line": 20
+              }
+            },
+            {
+              "id": "pipeline_script.Files.get",
+              "name": "Files::get",
+              "kind": "method",
+              "signature": "pub fn get(&self, path: &str) -> Option<&[u8]>",
+              "brief": "The contents of the file at path, if any.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/files.rs",
+                "line": 30
+              }
+            },
+            {
+              "id": "pipeline_script.Files.list",
+              "name": "Files::list",
+              "kind": "method",
+              "signature": "pub fn list(&self, dir: &str) -> Result<Vec<&str>, String>",
+              "brief": "Sorted paths of the files under dir; every file when dir is empty.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/files.rs",
+                "line": 36
+              }
+            },
+            {
+              "id": "pipeline_script.Files.len",
+              "name": "Files::len",
+              "kind": "method",
+              "signature": "pub fn len(&self) -> usize",
+              "brief": "Number of files.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/files.rs",
+                "line": 52
+              }
+            },
+            {
+              "id": "pipeline_script.Files.is_empty",
+              "name": "Files::is_empty",
+              "kind": "method",
+              "signature": "pub fn is_empty(&self) -> bool",
+              "brief": "Whether there are no files.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/files.rs",
+                "line": 57
+              }
+            },
+            {
+              "id": "pipeline_script.normalize",
+              "name": "normalize",
+              "kind": "function",
+              "signature": "pub fn normalize(path: &str) -> Result<String, String>",
+              "brief": "./a//b/ -> a/b: no leading ./ or /, no empty or . segments.",
+              "description": "Paths with a `..` segment are rejected.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/files.rs",
+                "line": 64
+              }
+            },
+            {
               "id": "pipeline_script.Label",
               "name": "Label",
               "kind": "struct",
@@ -1608,7 +1805,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/respond.rs",
-                "line": 15
+                "line": 16
               }
             },
             {
@@ -1622,7 +1819,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/respond.rs",
-                "line": 29
+                "line": 30
               }
             },
             {
@@ -1636,7 +1833,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/respond.rs",
-                "line": 37
+                "line": 38
               }
             },
             {
@@ -1650,7 +1847,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/respond.rs",
-                "line": 43
+                "line": 44
               }
             },
             {
@@ -1664,7 +1861,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 21
+                "line": 22
               }
             },
             {
@@ -1678,7 +1875,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 25
+                "line": 26
               }
             },
             {
@@ -1692,7 +1889,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 27
+                "line": 28
               }
             },
             {
@@ -1706,7 +1903,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 29
+                "line": 30
               }
             },
             {
@@ -1720,7 +1917,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 34
+                "line": 35
               }
             },
             {
@@ -1734,7 +1931,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 36
+                "line": 37
               }
             },
             {
@@ -1748,7 +1945,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 38
+                "line": 39
               }
             },
             {
@@ -1762,7 +1959,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 40
+                "line": 41
               }
             },
             {
@@ -1776,7 +1973,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 45
+                "line": 46
               }
             },
             {
@@ -1790,7 +1987,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 47
+                "line": 48
               }
             },
             {
@@ -1804,7 +2001,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 49
+                "line": 50
               }
             },
             {
@@ -1818,7 +2015,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 65
+                "line": 66
               }
             },
             {
@@ -1832,7 +2029,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 79
+                "line": 81
               }
             },
             {
@@ -1846,7 +2043,21 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 89
+                "line": 92
+              }
+            },
+            {
+              "id": "pipeline_script.Runtime.set_files",
+              "name": "Runtime::set_files",
+              "kind": "method",
+              "signature": "pub fn set_files(&mut self, files: Files)",
+              "brief": "Replaces the project files that later loads see through require and pipeline.fs.",
+              "description": "The loaded script keeps the files it was loaded with.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/runtime.rs",
+                "line": 99
               }
             },
             {
@@ -1860,7 +2071,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 95
+                "line": 104
               }
             },
             {
@@ -1874,7 +2085,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 103
+                "line": 112
               }
             },
             {
@@ -1888,7 +2099,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 116
+                "line": 125
               }
             },
             {
@@ -1902,7 +2113,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 145
+                "line": 154
               }
             },
             {
@@ -1916,7 +2127,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 155
+                "line": 164
               }
             },
             {
