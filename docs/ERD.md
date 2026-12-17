@@ -66,6 +66,17 @@ rendered from HTML are drawn onto its surface.
   - labels placed on the model by clicking.
   Annotations live in UV space, so they follow the surface as it deforms.
 
+### Embedded views and PDF
+- R23. A `\pview` command in the LaTeX document shows the scene at a given
+  time from a given camera, rendered live from the running script, as a
+  figure image (section 10).
+- R24. An "Embed view" button inserts a figure with a `\pview` holding the
+  current time and camera at the LaTeX editor's cursor.
+- R25. Clicking an embedded view moves the playhead and the viewport camera to
+  it.
+- R26. "Download PDF" saves the typeset document, embedded views included, as
+  an A4 PDF file.
+
 ### Docs
 - R21. The Docs page is generated: Doxygen comments in the Rust sources are
   converted with `doxygen-bindgen` into the Lua and Rust API reference.
@@ -187,6 +198,13 @@ function frame(response: Uint8Array): void;  // ScriptResponse holding a Frame
 function command(command: Uint8Array): void; // ViewCommand
 ```
 
+- `SetCamera` moves the interactive camera; the view answers every settled
+  camera movement (user drags, `ResetCamera`, `SetCamera`) with
+  `CameraChanged`, and sends one right after `ViewReady`.
+- `RenderStill` renders `frame` from `camera` into an off-screen target of
+  `width` x `height` with the current texture, theme and lighting, and answers
+  with `Still`. The interactive view does not change. Stills are rendered one
+  at a time, in order.
 - `SetTexture` replaces the annotation texture: the base colour texture of the
   model, sampled with the mesh UVs. It multiplies the vertex colours.
 - `SetTool` selects what pointer input does. In `Orbit` the camera owns the
@@ -382,6 +400,43 @@ active one to `<html data-bs-theme>` and to `--mk-*` CSS variables;
 `useColorMode()` and `usePalette()` expose it to React. Bootstrap's variables
 are mapped onto `--mk-*` in CSS; CodeMirror themes and the viewport colours
 are built from the same palette objects.
+
+## 10. Embedded views
+
+A view is written in the document as
+
+```latex
+\begin{figure}
+  \centering
+  \pview[time=2.500, yaw=0.785, pitch=0.524, radius=4.20, focus={0, 0, 0}, width=0.8]
+  \caption{The torus at $t = 2.5$ s.}
+  \label{fig:torus}
+\end{figure}
+```
+
+- Keys: `time` (seconds), `yaw`, `pitch` (radians), `radius`, `focus`
+  (`{x, y, z}`) and `width` (fraction of the text width, default `0.8`).
+  Missing camera keys fall back to the view's default camera; a missing
+  `time` means 0.
+- The typesetter renders `\pview` as an image from
+  `engine.renderStill(spec, { width, height })` at 4:3 and twice the display
+  size, cached by spec, size and `state.sceneRevision`. Until the image
+  arrives a placeholder of the same size is shown; a failed render shows the
+  error in place.
+- `figure` numbers its `\caption` ("Figure 1."), `\label` + `\ref` work
+  for figures as for equations.
+- Clicking the image calls `engine.showView(spec)`.
+- "Embed view" (viewport toolbar) calls `engine.captureView()` and inserts the
+  figure above at the LaTeX editor's last cursor position, on its own lines,
+  with a fresh `fig:viewN` label. Values are written with 3 decimals.
+
+### PDF
+
+"Download PDF" (in the Typeset tile bar) builds the PDF in the browser with
+jsPDF from the typeset page: A4, 20 mm margins, the page rendered at print
+resolution and split into pages only between blocks (never through a line,
+equation or figure). Embedded views are rendered at their full still
+resolution. The file name is the slugged `\title`.
 
 ## 9. Conventions
 
