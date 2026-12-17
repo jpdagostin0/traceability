@@ -19,12 +19,14 @@ rendered from HTML are drawn onto its surface.
   Compiled (LaTeX output), Render (viewport), plus Console and Files. Layout
   survives a reload.
 - R2. Top toolbar: **Playground**, **Docs**, **Code** (link to
-  `https://github.com/jpdagostin0/traceability`), and a light/dark switch.
+  `https://github.com/jpdagostin0/traceability`), **Projects** (section 10),
+  **Share**, **Reset layout** and a theme menu.
 - R3. Bottom toolbar: play/pause, timeline scrubber, time readout, measured
   volume, **Export OBJ**.
-- R4. Monokai theme in light and dark variants across Bootstrap, both editors,
-  the typeset page and the viewport background. JetBrains Mono for UI and
-  code, Computer Modern for the typeset page.
+- R4. Themes (Monokai Dark, Monokai Light) across Bootstrap, both editors,
+  the typeset page, the viewport background and the docs. JetBrains Mono for
+  UI and code, Computer Modern for the typeset page. Square corners
+  everywhere.
 
 ### LaTeX
 - R5. CodeMirror editor with LaTeX highlighting and command completion.
@@ -495,11 +497,28 @@ completions stay on in both cases for the pipeline API snippets.
 
 ## 8. Theme
 
-`web/src/theme/monokai.ts` holds both palettes. `colorMode.ts` mirrors the
-active one to `<html data-bs-theme>` and to `--mk-*` CSS variables;
-`useColorMode()` and `usePalette()` expose it to React. Bootstrap's variables
-are mapped onto `--mk-*` in CSS; CodeMirror themes and the viewport colours
-are built from the same palette objects.
+`web/src/theme/themes.ts` is the theme registry: each theme has an id, a
+label, a mode (dark or light) and a palette from `monokai.ts`; the top bar's
+theme menu lists them all. `colorMode.ts` stores the chosen id in
+`traceability.color-mode` (the old `dark`/`light` values map to the Monokai
+themes), mirrors the theme to `<html data-theme data-bs-theme>` and to
+`--mk-*` CSS variables, and exposes `useTheme()`, `useColorMode()` and
+`usePalette()`. An inline script in `index.html` repeats each theme's id, mode
+and background so the first paint has the stored theme (a test keeps it in
+step with the registry). Bootstrap's variables are mapped onto `--mk-*` in
+CSS; CodeMirror themes are built per theme from its palette, the viewport
+follows the theme's mode.
+
+Corners are square: `--bs-border-radius*` are 0 (Bootstrap's
+`$enable-rounded: false` at runtime) and one rule in `styles/theme.css` zeroes
+the radii no variable reaches (libraries, pseudo-elements, scrollbar thumbs).
+
+Both editors show a colour swatch before colour literals; picking a colour
+rewrites the literal in its own notation. `@uiw/codemirror-extensions-color`
+only recognises CSS syntax nodes, so `editors/colorSwatches.ts` matches the
+literals itself and reuses the package's widget styles: Lua `0xRRGGBB` and
+quoted `'#rrggbb'`, LaTeX `{HTML}{RRGGBB}` and `#rrggbb`. The Docs page ends
+with the active palette (name, hex, Lua literal; a click copies).
 
 ## 9. Embedded views
 
@@ -538,7 +557,44 @@ resolution and split into pages only between blocks (never through a line,
 equation or figure). Embedded views are rendered at their full still
 resolution. The file name is the slugged `\title`.
 
-## 10. Conventions
+## 10. Workspace tiles, projects and history
+
+Tiles: LaTeX, Lua, Compiled (`typeset`), Render (`viewport`), Console and
+Files; ids stay stable across renames. A stored layout lacking a newer tile
+gets it below the Lua editor (`shell/layout.ts` `migrate`).
+
+The Console tile shows `print` output by level (lines starting `error:` or
+`warning:` are raised to that level; a level filter sits in the tile bar),
+clears the lines seen so far (until the next script run) and shows the last
+script error, which jumps to its line in the Lua editor when clicked.
+
+### Projects
+
+The Projects menu saves the work in the browser: Save (asks for a name the
+first time, defaulting to the script title), Save as, Open (name, modified
+date, size; rename, delete) and New (the example project). A saved project is
+its share payload (`Project` FlatBuffer, Brotli, base64url) stored with
+idb-keyval in IndexedDB under `traceability.project.<id>`; the index of names,
+dates and sizes lives in localStorage (`traceability.projects`), since
+localStorage holds only about 5 MB. The top bar shows the current project and
+a dot for unsaved changes (`traceability.current-project`); Open and New ask
+before discarding them.
+
+### File history
+
+Every project file and the two editor documents (`main.tex`, `main.lua`)
+keep revisions in the `traceability-history` IndexedDB database (idb-keyval:
+`index:<doc>` lists a document's revisions, `data:<id>` holds the bytes). A
+revision is taken when a document is first seen and whenever its content
+changes: files on each write, editor texts after 2 s without typing or when
+the editor loses focus. Identical content is skipped; files over 4 MB keep no
+history ("too large for history"). The number of revisions is not capped yet.
+Renaming a file carries its history along. The History view (Files row menu,
+LaTeX and Lua tile bars) lists revisions with time and size, previews them,
+shows a line diff (jsdiff) against the current content, and restores one,
+which itself becomes a new revision.
+
+## 11. Conventions
 
 - Rust 2024, TypeScript strict, React function components.
 - Build steps are `just` recipes; their shell is POSIX `sh`.
