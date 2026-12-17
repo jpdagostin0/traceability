@@ -8,6 +8,7 @@ use mlua::{AnyUserData, Lua, LuaOptions, StdLib, Table};
 
 use crate::annotate;
 use crate::api::{self, Pass, Shared};
+use crate::camera_path;
 use crate::config::{self, Config};
 use crate::error::{CHUNK, ScriptError};
 use crate::files::Files;
@@ -234,6 +235,7 @@ impl Script {
         frame.time = time;
         frame.volume = measures.volume - pass.flat_volume;
         frame.area = measures.area;
+        frame.camera = camera_path::pose_at(&self.info.config.camera, time);
         frame.values.clear();
         let tracks = self
             .shared

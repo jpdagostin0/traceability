@@ -2,6 +2,7 @@
 
 use std::rc::Rc;
 
+use crate::config::CameraKey;
 use crate::mesh::Mesh;
 use crate::timeline::Track;
 
@@ -87,4 +88,6 @@ pub struct Frame {
     pub area: f64,
     /// Every declared track with its value at `time`, in declaration order.
     pub values: Vec<(Rc<Track>, f64)>,
+    /// Where `t.camera` puts the camera at `time`; `None` without keyframes.
+    pub camera: Option<CameraKey>,
 }

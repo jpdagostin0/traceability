@@ -5,6 +5,7 @@
 import * as flatbuffers from 'flatbuffers';
 
 import { Callout, CalloutT } from './callout.js';
+import { CameraPose, CameraPoseT } from './camera-pose.js';
 import { Label, LabelT } from './label.js';
 import { Mesh, MeshT } from './mesh.js';
 import { Shape, ShapeT } from './shape.js';
@@ -119,8 +120,16 @@ valuesLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Where `t.camera` puts the camera at `time`; absent without keyframes.
+ */
+camera(obj?:CameraPose):CameraPose|null {
+  const offset = this.bb!.__offset(this.bb_pos, 22);
+  return offset ? (obj || new CameraPose()).__init(this.bb_pos + offset, this.bb!) : null;
+}
+
 static startFrame(builder:flatbuffers.Builder) {
-  builder.startObject(9);
+  builder.startObject(10);
 }
 
 static addTime(builder:flatbuffers.Builder, time:number) {
@@ -219,6 +228,10 @@ static startValuesVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addCamera(builder:flatbuffers.Builder, cameraOffset:flatbuffers.Offset) {
+  builder.addFieldStruct(9, cameraOffset, 0);
+}
+
 static endFrame(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -235,7 +248,8 @@ unpack(): FrameT {
     this.bb!.createObjList<Shape, ShapeT>(this.shapes.bind(this), this.shapesLength()),
     this.volume(),
     this.area(),
-    this.bb!.createObjList<TrackValue, TrackValueT>(this.values.bind(this), this.valuesLength())
+    this.bb!.createObjList<TrackValue, TrackValueT>(this.values.bind(this), this.valuesLength()),
+    (this.camera() !== null ? this.camera()!.unpack() : null)
   );
 }
 
@@ -250,6 +264,7 @@ unpackTo(_o: FrameT): void {
   _o.volume = this.volume();
   _o.area = this.area();
   _o.values = this.bb!.createObjList<TrackValue, TrackValueT>(this.values.bind(this), this.valuesLength());
+  _o.camera = (this.camera() !== null ? this.camera()!.unpack() : null);
 }
 }
 
@@ -263,7 +278,8 @@ constructor(
   public shapes: (ShapeT)[] = [],
   public volume: number = 0.0,
   public area: number = 0.0,
-  public values: (TrackValueT)[] = []
+  public values: (TrackValueT)[] = [],
+  public camera: CameraPoseT|null = null
 ){}
 
 
@@ -285,6 +301,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   Frame.addVolume(builder, this.volume);
   Frame.addArea(builder, this.area);
   Frame.addValues(builder, values);
+  Frame.addCamera(builder, (this.camera !== null ? this.camera!.pack(builder) : 0));
 
   return Frame.endFrame(builder);
 }

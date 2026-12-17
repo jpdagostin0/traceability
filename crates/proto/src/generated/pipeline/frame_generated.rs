@@ -29,6 +29,7 @@ impl<'a> Frame<'a> {
     pub const VT_VOLUME: ::flatbuffers::VOffsetT = 16;
     pub const VT_AREA: ::flatbuffers::VOffsetT = 18;
     pub const VT_VALUES: ::flatbuffers::VOffsetT = 20;
+    pub const VT_CAMERA: ::flatbuffers::VOffsetT = 22;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -44,6 +45,7 @@ impl<'a> Frame<'a> {
         builder.add_area(args.area);
         builder.add_volume(args.volume);
         builder.add_time(args.time);
+        if let Some(x) = args.camera { builder.add_camera(x); }
         if let Some(x) = args.values { builder.add_values(x); }
         if let Some(x) = args.shapes { builder.add_shapes(x); }
         if let Some(x) = args.callouts { builder.add_callouts(x); }
@@ -75,6 +77,9 @@ impl<'a> Frame<'a> {
         let values = self.values().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let camera = self.camera().map(|x| {
+            x.unpack()
+        });
         FrameT {
             time,
             mesh,
@@ -85,6 +90,7 @@ impl<'a> Frame<'a> {
             volume,
             area,
             values,
+            camera,
         }
     }
 
@@ -166,6 +172,15 @@ impl<'a> Frame<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<TrackValue>>>>(Frame::VT_VALUES, None)}
     }
+
+    /// Where `t.camera` puts the camera at `time`; absent without keyframes.
+    #[inline]
+    pub fn camera(&self) -> Option<&'a CameraPose> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<CameraPose>(Frame::VT_CAMERA, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for Frame<'_> {
@@ -183,6 +198,7 @@ impl ::flatbuffers::Verifiable for Frame<'_> {
             .visit_field::<f64>("volume", Self::VT_VOLUME, false)?
             .visit_field::<f64>("area", Self::VT_AREA, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<TrackValue>>>>("values", Self::VT_VALUES, false)?
+            .visit_field::<CameraPose>("camera", Self::VT_CAMERA, false)?
             .finish();
         Ok(())
     }
@@ -198,6 +214,7 @@ pub struct FrameArgs<'a> {
     pub volume: f64,
     pub area: f64,
     pub values: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<TrackValue<'a>>>>>,
+    pub camera: Option<&'a CameraPose>,
 }
 
 impl<'a> Default for FrameArgs<'a> {
@@ -213,6 +230,7 @@ impl<'a> Default for FrameArgs<'a> {
             volume: 0.0,
             area: 0.0,
             values: None,
+            camera: None,
         }
     }
 }
@@ -269,6 +287,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> FrameBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_camera(&mut self, camera: &CameraPose) {
+        self.fbb_.push_slot_always::<&CameraPose>(Frame::VT_CAMERA, camera);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> FrameBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         FrameBuilder {
@@ -296,6 +319,7 @@ impl ::core::fmt::Debug for Frame<'_> {
         ds.field("volume", &self.volume());
         ds.field("area", &self.area());
         ds.field("values", &self.values());
+        ds.field("camera", &self.camera());
         ds.finish()
     }
 }
@@ -312,6 +336,7 @@ pub struct FrameT {
     pub volume: f64,
     pub area: f64,
     pub values: Option<alloc::vec::Vec<TrackValueT>>,
+    pub camera: Option<CameraPoseT>,
 }
 
 impl Default for FrameT {
@@ -326,6 +351,7 @@ impl Default for FrameT {
             volume: 0.0,
             area: 0.0,
             values: None,
+            camera: None,
         }
     }
 }
@@ -356,6 +382,8 @@ impl FrameT {
         let values = self.values.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let camera_tmp = self.camera.as_ref().map(|x| x.pack());
+        let camera = camera_tmp.as_ref();
         Frame::create(_fbb, &FrameArgs{
             time,
             mesh,
@@ -366,6 +394,7 @@ impl FrameT {
             volume,
             area,
             values,
+            camera,
         })
     }
 }

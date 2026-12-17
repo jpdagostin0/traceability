@@ -3,6 +3,7 @@
 use pipeline_proto as proto;
 use pipeline_proto::flatbuffers::{FlatBufferBuilder, UnionWIPOffset, WIPOffset, root};
 
+use crate::config::CameraKey;
 use crate::error::ScriptError;
 use crate::files::Files;
 use crate::frame::{Callout, Frame, Label, Shape, Stroke};
@@ -178,13 +179,7 @@ fn script_info<'a>(
         .camera
         .iter()
         .map(|key| {
-            let [x, y, z] = key.focus.map(|v| v as f32);
-            let pose = proto::CameraPose::new(
-                &proto::Vec3::new(x, y, z),
-                key.yaw as f32,
-                key.pitch as f32,
-                key.radius as f32,
-            );
+            let pose = camera_pose(key);
             proto::CameraKeyframe::create(
                 b,
                 &proto::CameraKeyframeArgs {
@@ -206,6 +201,16 @@ fn script_info<'a>(
             tracks: Some(tracks),
             camera: Some(camera),
         },
+    )
+}
+
+fn camera_pose(key: &CameraKey) -> proto::CameraPose {
+    let [x, y, z] = key.focus.map(|v| v as f32);
+    proto::CameraPose::new(
+        &proto::Vec3::new(x, y, z),
+        key.yaw as f32,
+        key.pitch as f32,
+        key.radius as f32,
     )
 }
 
@@ -234,6 +239,7 @@ fn frame_table<'a>(b: &mut FlatBufferBuilder<'a>, frame: &Frame) -> WIPOffset<pr
         })
         .collect();
     let values = b.create_vector(&values);
+    let camera = frame.camera.as_ref().map(camera_pose);
     proto::Frame::create(
         b,
         &proto::FrameArgs {
@@ -246,6 +252,7 @@ fn frame_table<'a>(b: &mut FlatBufferBuilder<'a>, frame: &Frame) -> WIPOffset<pr
             volume: frame.volume,
             area: frame.area,
             values: Some(values),
+            camera: camera.as_ref(),
         },
     )
 }

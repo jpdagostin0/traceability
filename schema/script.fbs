@@ -163,6 +163,8 @@ table Frame {
   area: double;
   /// Every declared track evaluated at `time`.
   values: [TrackValue];
+  /// Where `t.camera` puts the camera at `time`; absent without keyframes.
+  camera: CameraPose;
 }
 
 table TimelineSamples {
