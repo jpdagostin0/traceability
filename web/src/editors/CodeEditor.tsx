@@ -14,7 +14,6 @@ const setup: BasicSetupOptions = {
   // Each editor brings its own completion sources and keymap.
   autocompletion: false,
   completionKeymap: false,
-  tabSize: 2,
 };
 
 const shared: Extension = [
