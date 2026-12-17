@@ -125,3 +125,17 @@ export function removeAnnotations(): boolean {
   view.dispatch({ changes, annotations: isolateHistory.of('full'), userEvent: 'delete.annotate' });
   return true;
 }
+
+/** Puts the cursor at the start of 1-based `line`, scrolls to it and focuses the editor. False without a Lua editor. */
+export function goToLuaLine(line: number): boolean {
+  const view = editable();
+  if (!view) return false;
+  const target = view.state.doc.line(Math.min(Math.max(1, line), view.state.doc.lines));
+  view.dispatch({
+    selection: { anchor: target.from, head: target.to },
+    effects: EditorView.scrollIntoView(target.from, { y: 'center' }),
+    userEvent: 'select',
+  });
+  view.focus();
+  return true;
+}
