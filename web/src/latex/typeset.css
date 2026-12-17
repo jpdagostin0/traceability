@@ -42,32 +42,6 @@
   overflow-wrap: break-word;
 }
 
-@container (max-width: 34rem) {
-  .tex-scroll {
-    padding: 0;
-  }
-
-  .tex-page {
-    min-height: 100%;
-    padding: 1.75rem 1.25rem 2rem;
-    border: 0;
-    border-radius: 0;
-    box-shadow: none;
-  }
-}
-
-@container (max-width: 22rem) {
-  .tex-page {
-    padding: 1.25rem 0.85rem 1.5rem;
-    font-size: 0.9375rem;
-    text-align: left;
-  }
-
-  .tex-abstract {
-    margin: 0 0 1.5rem;
-  }
-}
-
 .tex-page p {
   margin: 0;
 }
@@ -345,4 +319,31 @@
 .tex-flash {
   border-radius: 3px;
   animation: tex-flash 1.4s ease-out;
+}
+
+/* Narrow tiles come last so they override the rules above. */
+@container (max-width: 34rem) {
+  .tex-scroll {
+    padding: 0;
+  }
+
+  .tex-page {
+    min-height: 100%;
+    padding: 1.75rem 1.25rem 2rem;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+@container (max-width: 22rem) {
+  .tex-page {
+    padding: 1.25rem 0.85rem 1.5rem;
+    font-size: 0.9375rem;
+    text-align: left;
+  }
+
+  .tex-abstract {
+    margin: 0 0 1.5rem;
+  }
 }
