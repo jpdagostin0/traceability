@@ -280,6 +280,7 @@ fn lua_sections(
     let mut placed = Vec::new();
     let mut used = HashSet::new();
     for (index, (entry, entry_sigs)) in entries.iter().zip(sigs).enumerate() {
+        let mut first_section: Option<String> = None;
         for (n, sig) in entry_sigs.into_iter().enumerate() {
             let root = sig.root().to_owned();
             let (section, kind, base_id) = if is_module_root(&root, &modules) {
@@ -321,13 +322,17 @@ fn lua_sections(
             };
             let id = unique_id(&mut used, &base_id);
             let order = (entry.block.file.as_str(), entry.block.line, n);
+            // A signature in another section (`mat.inv(A)` and `A:inv()`)
+            // documents a second entry point, not an overload.
+            let overload = n > 0 && first_section.as_ref() == Some(&section);
+            first_section.get_or_insert_with(|| section.clone());
             placed.push(Placed {
                 entry: index,
                 sig,
                 section,
                 kind,
                 id,
-                overload: n > 0,
+                overload,
                 order,
             });
         }
@@ -704,6 +709,31 @@ mod tests {
         assert_eq!(
             diags,
             ["x.rs:1: warning: @luaoperator outside a @luamodule comment"]
+        );
+    }
+
+    #[test]
+    fn signatures_in_other_sections_keep_the_description() {
+        let (docs, diags) = build_from(
+            "//! @luamodule m\n//! M.\n\n\
+             /// @brief Inverts.\n///\n/// Fails when singular.\n///\n\
+             /// @lua m.inv(A)\n/// @lua A:inv()\n/// @lua m.inverse(A)\n\
+             /// @param A `Mat` Input.\nfn a() {}\n",
+        );
+        assert!(diags.is_empty(), "{diags:?}");
+        let items: Vec<(&str, &str)> = docs.references[0]
+            .sections
+            .iter()
+            .flat_map(|s| s.items.iter())
+            .map(|i| (i.id.as_str(), i.description.as_str()))
+            .collect();
+        assert_eq!(
+            items,
+            [
+                ("m.inv", "Fails when singular."),
+                ("m.inverse", ""),
+                ("Mat.inv", "Fails when singular.")
+            ]
         );
     }
 

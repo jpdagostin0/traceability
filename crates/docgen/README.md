@@ -122,7 +122,9 @@ Class items: class plus the rest of the name (`Pass.surface`,
 **Overloads.** Several `@lua` lines on one comment produce one item per
 signature (`Pass.setColor`, `Pass.setColor-2`), each with the parameters its
 signature names; only the first carries the description. In the definitions
-the extra signatures become `---@overload` lines.
+the extra signatures become `---@overload` lines. A signature in another
+section is not an overload: `@lua mat.inv(A)` plus `@lua A:inv()` documents
+the function and the method, both with the full description.
 
 **Operators.** `@luaoperator` lines on a `@luamodule` comment become the
 section's `operators` in `api.json` (absent when empty) and `---@operator`
