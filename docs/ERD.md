@@ -122,7 +122,7 @@ crates/docgen/     API reference generator (doxygen-bindgen)
 lua/examples/      example scripts; default.lua is the playground default
 lua/library/       generated lua-language-server definitions
 lua/.luarc.json    lua-language-server settings
-scripts/           POSIX sh build scripts
+justfile           build recipes (`just --list`)
 web/               Vite + React app
   plugins/         Vite plugins (lua-language-server bridge)
   src/proto/       generated TypeScript bindings
@@ -141,17 +141,17 @@ web/               Vite + React app
 
 | Command | Result |
 |---|---|
-| `scripts/fetch-tools.sh` | flatc, WASI SDK and lua-language-server in `.tools/` |
-| `scripts/proto.sh` | regenerates `crates/proto/src/generated`, `web/src/proto` |
-| `scripts/build-wasm.sh [dev\|release] [script\|view\|all]` | `web/src/wasm/{script,view}` |
-| `scripts/docs.sh` | `web/src/generated/api.json`, `lua/library/pipeline.lua` |
+| `just tools` | flatc, WASI SDK and lua-language-server in `.tools/` |
+| `just proto` | regenerates `crates/proto/src/generated`, `web/src/proto` |
+| `just wasm [dev\|release]`, `just wasm-script`, `just wasm-view` | `web/src/wasm/{script,view}` |
+| `just docs` | `web/src/generated/api.json`, `lua/library/pipeline.lua` |
 | `npm run dev` / `npm run build` (in `web/`) | dev server / static site in `web/dist` |
 
 Generated bindings and the API reference are committed, so the web app builds
 with only the wasm packages missing.
 
 The script stage links Lua (C) against WASI libc while targeting
-`wasm32-unknown-unknown`: `build-wasm.sh` points `cc` at the WASI SDK and adds
+`wasm32-unknown-unknown`: `just wasm-script` points `cc` at the WASI SDK and adds
 the libc link flags, Rust allocates through libc (`allocator.rs`), and the
 browser provides the WASI imports through `@bjorn3/browser_wasi_shim`
 (`web/src/engine/wasi.ts`, aliased as `wasi_snapshot_preview1`). After
@@ -441,7 +441,7 @@ resolution. The file name is the slugged `\title`.
 ## 10. Conventions
 
 - Rust 2024, TypeScript strict, React function components.
-- Shell scripts are POSIX `sh`.
+- Build steps are `just` recipes; their shell is POSIX `sh`.
 - No section-separator comments; split files instead.
 - Prefer a maintained library to hand-written code.
 - Tests: `cargo test` for the script stage on the host (the Lua API,

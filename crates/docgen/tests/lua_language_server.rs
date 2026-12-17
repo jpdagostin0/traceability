@@ -1,7 +1,7 @@
 //! Checks the generated definitions with the real lua-language-server.
 //!
 //! The server is found through `LUA_LANGUAGE_SERVER`, the repository's
-//! `.tools/` (see `scripts/fetch-tools.sh`) or `PATH`. Without one the test
+//! `.tools/` (see `just tools`) or `PATH`. Without one the test
 //! prints a note and passes.
 
 use std::collections::BTreeSet;

@@ -78,7 +78,7 @@ pub fn run(args: Args) -> ExitCode {
             continue;
         }
         if args.check {
-            eprintln!("{shown} is out of date; run scripts/docs.sh");
+            eprintln!("{shown} is out of date; run `just docs`");
             stale = true;
             continue;
         }

@@ -9,10 +9,10 @@ Generates the API reference from the Doxygen comments in the Rust sources:
 Both are written from the same model, so they cannot disagree.
 
 ```sh
-scripts/docs.sh            # regenerate both files
-scripts/docs.sh --check    # exit 1 if the committed files are stale (CI)
-scripts/docs.sh --strict   # also fail on warnings
-scripts/docs.sh --help     # --root, --crate DIR (repeatable), --json, --lua
+just docs                  # regenerate both files
+just docs --check          # exit 1 if the committed files are stale (CI)
+just docs --strict         # also fail on warnings
+just docs --help           # --root, --crate DIR (repeatable), --json, --lua
 ```
 
 By default it reads `crates/script` and `crates/view`. Errors (malformed
