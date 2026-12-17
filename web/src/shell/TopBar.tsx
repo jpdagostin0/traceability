@@ -24,8 +24,8 @@ export function TopBar({ route }: { route: Route }) {
       </a>
       <nav className="topbar-nav" aria-label="Pages">
         {link('#/', 'Playground', 'bi-grid-1x2', route.page === 'playground')}
-        {link(demosHref(), 'Demos', 'bi-easel', route.page === 'demos')}
         {link('#/docs', 'Docs', 'bi-book', route.page === 'docs')}
+        {link(demosHref(), 'Textbooks', 'bi-journal-bookmark', route.page === 'demos')}
         <a className="topbar-link" href={repository} target="_blank" rel="noopener noreferrer">
           <i className="bi bi-github" aria-hidden />
           <span className="topbar-link-label">Code</span>
