@@ -1,11 +1,9 @@
-import { useState, useSyncExternalStore, type FormEvent } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { useEngine } from '../engine/react';
 import { useProject } from '../project/context';
 import { projectLibrary, type SavedProject } from '../project/library';
 import { projectSession, useProjectSession } from '../project/session';
 import { ConfirmButton, IconButton } from './buttons';
-import { defaultLatex, defaultLua } from './defaults';
-import { editorText } from './editorText';
 import { errorMessage, formatSize } from './format';
 import { usePopover } from './usePopover';
 import '../styles/menus.css';
@@ -15,12 +13,6 @@ const storageNote =
   'because localStorage holds only about 5 MB. Clearing site data deletes them.';
 
 const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
-
-/** What waits for the user to name a project or to confirm discarding changes. */
-type Pending =
-  | { kind: 'name'; saveAs: boolean; value: string }
-  | { kind: 'discard'; action: 'new' | { open: SavedProject } }
-  | null;
 
 function ProjectRow({ project, current, onOpen }: { project: SavedProject; current: boolean; onOpen: () => void }) {
   const [editing, setEditing] = useState(false);
@@ -76,80 +68,33 @@ function ProjectRow({ project, current, onOpen }: { project: SavedProject; curre
   );
 }
 
-/** "Projects": save the work in the browser under a name, and open, rename or delete saved projects. */
+/** "Projects": open, rename or delete the projects saved in this browser; File saves them. */
 export function ProjectsMenu() {
   const engine = useEngine();
   const { store } = useProject();
   const session = useProjectSession();
   const projects = useSyncExternalStore(projectLibrary.subscribe, projectLibrary.list);
   const { open, setOpen, root } = usePopover<HTMLDivElement>();
-  const [pending, setPending] = useState<Pending>(null);
-  const [busy, setBusy] = useState(false);
+  /** The project waiting for the user to confirm discarding unsaved changes. */
+  const [pending, setPending] = useState<SavedProject | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const run = async (work: () => Promise<void>) => {
-    setBusy(true);
+  const openProject = async (project: SavedProject) => {
     setError(null);
     try {
-      await work();
-      setPending(null);
-    } catch (e) {
-      setError(errorMessage(e));
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const defaultName = () => session.name ?? engine.getState().info?.title ?? 'Untitled';
-
-  const save = (saveAs: boolean) => {
-    if (!saveAs && session.id) {
-      const id = session.id;
-      void run(async () => {
-        const saved = await projectLibrary.save(engine, store, session.name ?? defaultName(), id);
-        projectSession.saved(saved.id, saved.name);
-      });
-      return;
-    }
-    setPending({ kind: 'name', saveAs, value: defaultName() });
-  };
-
-  const submitName = (event: FormEvent) => {
-    event.preventDefault();
-    if (pending?.kind !== 'name') return;
-    const { value, saveAs } = pending;
-    void run(async () => {
-      const saved = await projectLibrary.save(engine, store, value, saveAs ? undefined : (session.id ?? undefined));
-      projectSession.saved(saved.id, saved.name);
-    });
-  };
-
-  const openProject = (project: SavedProject) =>
-    run(async () => {
       const opened = await projectSession.replacing(() => projectLibrary.open(engine, store, project.id));
       projectSession.saved(opened.id, opened.name);
+      setPending(null);
       setOpen(false);
-    });
-
-  const newProject = () =>
-    run(async () => {
-      await projectSession.replacing(async () => {
-        editorText.latex.set(defaultLatex);
-        editorText.lua.set(defaultLua);
-        await store.replaceAll([]);
-        engine.clearAnnotations();
-      });
-      projectSession.saved(null, null);
-      setOpen(false);
-    });
-
-  /** Runs `action` now, or after confirmation when it would discard unsaved changes. */
-  const guarded = (action: 'new' | { open: SavedProject }) => {
-    if (session.dirty) {
-      setPending({ kind: 'discard', action });
-      return;
+    } catch (e) {
+      setError(errorMessage(e));
     }
-    void (action === 'new' ? newProject() : openProject(action.open));
+  };
+
+  /** Opens `project` now, or after confirmation when that would discard unsaved changes. */
+  const guarded = (project: SavedProject) => {
+    if (session.dirty) setPending(project);
+    else void openProject(project);
   };
 
   const title = session.name ?? 'Untitled';
@@ -188,42 +133,7 @@ export function ProjectsMenu() {
               <h2 className="share-title">Projects</h2>
               <i className="bi bi-info-circle projects-info" title={storageNote} aria-label={storageNote} />
             </div>
-            <div className="projects-actions">
-              <button type="button" className="btn btn-sm btn-primary" onClick={() => save(false)} disabled={busy}>
-                <i className="bi bi-floppy" aria-hidden /> Save
-              </button>
-              <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => save(true)} disabled={busy}>
-                Save as…
-              </button>
-              <button
-                type="button"
-                className="btn btn-sm btn-outline-secondary"
-                onClick={() => guarded('new')}
-                disabled={busy}
-                title="Start over from the example project"
-              >
-                <i className="bi bi-file-earmark-plus" aria-hidden /> New
-              </button>
-            </div>
-            {pending?.kind === 'name' && (
-              <form className="input-group input-group-sm projects-name" onSubmit={submitName}>
-                <input
-                  className="form-control"
-                  value={pending.value}
-                  autoFocus
-                  onFocus={(e) => e.currentTarget.select()}
-                  aria-label="Project name"
-                  onChange={(e) => setPending({ ...pending, value: e.target.value })}
-                />
-                <button type="submit" className="btn btn-primary" disabled={busy || !pending.value.trim()}>
-                  {pending.saveAs ? 'Save copy' : 'Save'}
-                </button>
-                <button type="button" className="btn btn-outline-secondary" onClick={() => setPending(null)}>
-                  Cancel
-                </button>
-              </form>
-            )}
-            {pending?.kind === 'discard' && (
+            {pending && (
               <div className="alert alert-warning share-alert projects-discard" role="alertdialog">
                 <span>Discard the unsaved changes to “{title}”?</span>
                 <span className="projects-discard-actions">
@@ -231,10 +141,7 @@ export function ProjectsMenu() {
                     type="button"
                     className="btn btn-sm btn-outline-secondary"
                     data-testid="discard-confirm"
-                    onClick={() => {
-                      const { action } = pending;
-                      void (action === 'new' ? newProject() : openProject(action.open));
-                    }}
+                    onClick={() => void openProject(pending)}
                   >
                     Discard
                   </button>
@@ -246,7 +153,7 @@ export function ProjectsMenu() {
             )}
             {error && <div className="alert alert-danger share-alert">{error}</div>}
             {projects.length === 0 ? (
-              <p className="share-hint projects-empty">No saved projects yet.</p>
+              <p className="share-hint projects-empty">No saved projects yet: File &gt; Save Project saves this one.</p>
             ) : (
               <ul className="projects-list">
                 {projects.map((project) => (
@@ -254,7 +161,7 @@ export function ProjectsMenu() {
                     key={project.id}
                     project={project}
                     current={project.id === session.id}
-                    onOpen={() => guarded({ open: project })}
+                    onOpen={() => guarded(project)}
                   />
                 ))}
               </ul>
