@@ -117,7 +117,7 @@ local vel_label = m.VGroup(
   m.Tex('\\vec r(t)', { font_size = 32, color = m.GREEN }),
   m.Tex("\\vec r\\,'(t)", { font_size = 32, color = m.RED })
 ):arrange(m.RIGHT, 0.6)
-vel_label:next_to(title, m.RIGHT, m.LARGE_BUFF)
+vel_label:to_edge(m.DOWN, 0.3)
 local helix_label = m.Tex('\\vec r(t) = (2\\cos t,\\ 2\\sin t,\\ 0.3t)', { font_size = 36, color = m.YELLOW })
 helix_label:to_edge(m.UP)
 
@@ -204,7 +204,7 @@ local dot = m.Dot(P, { color = m.WHITE, radius = 0.09 })
 local arrow_labels = m.VGroup(
   m.Tex('\\vec r_t', { color = m.GREEN, font_size = 40 }):move_to(tip(rt, 0.78)),
   m.Tex('\\vec r_s', { color = m.RED, font_size = 40 }):move_to(m.vec(0.35, -0.35, 0) + tip(rs, 1.6)),
-  m.Tex('\\vec r_t \\times \\vec r_s', { color = m.YELLOW, font_size = 32 }):move_to(m.vec(-0.75, 0.75, 0) + tip(n, 0.7))
+  m.Tex('\\vec n', { color = m.YELLOW, font_size = 40 }):move_to(tip(n, 0.78))
 )
 
 scene:play(m.Create(t_line), m.Create(s_line), { run_time = 1.5 })
