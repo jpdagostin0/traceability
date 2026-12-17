@@ -33,7 +33,7 @@ export function chrome(mode: ColorMode, p: Palette): Extension {
   return EditorView.theme(
     {
       // Tooltips and panels live outside the scroller, so the font goes on the root.
-      '&': { height: '100%', fontFamily: codeFont },
+      '&': { height: '100%', fontFamily: codeFont, colorScheme: mode },
       '&.cm-focused': { outline: 'none' },
       '.cm-scroller': {
         fontFamily: 'inherit',
