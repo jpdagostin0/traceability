@@ -1,0 +1,24 @@
+{
+  "title": "Parametric curves and surfaces",
+  "series": "multivariable",
+  "order": 5,
+  "summary": "A curve is a moving point with a velocity vector; a surface is a sheet of two parameters bent into space, here rolled into a torus, with two tangent vectors whose cross product is the normal.",
+  "level": "intermediate",
+  "sources": [
+    {
+      "file": "_2015/ka_playgrounds/parametric_curves.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2015/ka_playgrounds/parametric_curves.py"
+    },
+    {
+      "file": "_2020/surface_play.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2020/surface_play.py"
+    }
+  ],
+  "video": {
+    "title": "Parametric surfaces | Multivariable calculus | Khan Academy",
+    "url": "https://www.youtube.com/watch?v=345SnWfahhY"
+  },
+  "thumbnail": {
+    "time": 36
+  }
+}
