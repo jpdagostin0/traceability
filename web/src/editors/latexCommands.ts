@@ -3,10 +3,9 @@ import { Decoration, EditorView } from '@codemirror/view';
 import type { ViewSpec } from '../engine/types';
 import { figureSource, freshViewLabel } from '../latex/view';
 
-/**
- * Lets the rest of the UI edit the LaTeX document through its CodeMirror
- * view, so changes are undoable and reach `onChange` like typing does.
- */
+// Lets the rest of the UI edit the LaTeX document through its CodeMirror view,
+// so changes are undoable and reach `onChange` like typing does.
+
 let current: EditorView | null = null;
 let hadFocus = false;
 
