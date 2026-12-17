@@ -50,6 +50,8 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
     logs: [],
     tool: 'orbit',
     pen: { color: palettes.dark.red, width: 8 },
+    camera: null,
+    sceneRevision: 0,
   };
   const listeners = new Set<() => void>();
 
@@ -302,6 +304,12 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
       if (problem) throw new Error(problem.message);
       return decodeObj(response);
     },
+    captureView: () => (state.camera ? { time: state.time, camera: state.camera } : null),
+    showView(spec) {
+      pause();
+      engine.seek(spec.time);
+    },
+    renderStill: () => Promise.reject(new Error('Rendering stills is not implemented yet.')),
   };
 
   engine.setDark(getColorMode() === 'dark');

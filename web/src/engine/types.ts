@@ -59,6 +59,26 @@ export interface Pen {
   width: number;
 }
 
+/** An orbit camera, as in `schema/common.fbs` `CameraPose`. Angles in radians. */
+export interface CameraPose {
+  focus: [number, number, number];
+  yaw: number;
+  pitch: number;
+  radius: number;
+}
+
+/** A moment of the scene as seen from a camera: what a `\pview` figure shows. */
+export interface ViewSpec {
+  time: number;
+  camera: CameraPose;
+}
+
+export interface StillOptions {
+  /** Pixels. */
+  width: number;
+  height: number;
+}
+
 export interface EngineState {
   status: EngineStatus;
   /** Why the engine is `unsupported` or `failed`. */
@@ -77,6 +97,14 @@ export interface EngineState {
   logs: string[];
   tool: Tool;
   pen: Pen;
+  /** The interactive camera, once the view has reported it. */
+  camera: CameraPose | null;
+  /**
+   * Bumped whenever a still of the same `ViewSpec` could look different: a new
+   * script loaded, the annotation texture or the theme changed. Cached stills
+   * from an older revision are stale.
+   */
+  sceneRevision: number;
 }
 
 export interface ObjExport {
@@ -109,4 +137,18 @@ export interface Engine {
 
   /** The scene at the current time as a Wavefront OBJ file. */
   exportObj(): Promise<ObjExport>;
+
+  /** The current time and camera, or null before the view reported a camera. */
+  captureView(): ViewSpec | null;
+
+  /** Seeks to `spec.time` (pausing playback) and moves the camera to `spec.camera`. */
+  showView(spec: ViewSpec): void;
+
+  /**
+   * Renders the scene at `spec` off screen as a PNG, leaving the interactive
+   * view, the playhead and `state` untouched. Requests are served one at a
+   * time in order. Rejects when the script fails at that time or WebGPU is
+   * unavailable.
+   */
+  renderStill(spec: ViewSpec, options: StillOptions): Promise<Blob>;
 }
