@@ -12,6 +12,9 @@
     "ignoreDir": ["examples"],
     "checkThirdParty": false
   },
+  "completion": {
+    "showWord": "Disable"
+  },
   "telemetry": {
     "enable": false
   },
