@@ -69,7 +69,7 @@ rendered from HTML are drawn onto its surface.
 ### Embedded views and PDF
 - R23. A `\pview` command in the LaTeX document shows the scene at a given
   time from a given camera, rendered live from the running script, as a
-  figure image (section 10).
+  figure image (section 9).
 - R24. An "Embed view" button inserts a figure with a `\pview` holding the
   current time and camera at the LaTeX editor's cursor.
 - R25. Clicking an embedded view moves the playhead and the viewport camera to
