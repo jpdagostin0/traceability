@@ -56,7 +56,11 @@ fn bands<const N: usize>(lengths: [f64; N]) -> [UvRect; N] {
     let total: f64 = lengths.iter().sum();
     let mut start = 0.0;
     lengths.map(|length| {
-        let end = if total > 0.0 { start + length / total } else { 1.0 };
+        let end = if total > 0.0 {
+            start + length / total
+        } else {
+            1.0
+        };
         let band = UvRect::band(start, end);
         start = end;
         band
@@ -88,7 +92,10 @@ fn tube(radius: f64, top: f64, bottom: f64, around: u32, uv: UvRect) -> Patch {
 fn quad(centre: DVec3, right: DVec3, down: DVec3, uv: UvRect) -> Patch {
     let normal = down.cross(right).normalize_or_zero();
     Patch::new(grid_flat(), uv, |u, v| {
-        (centre + (2.0 * u - 1.0) * right + (2.0 * v - 1.0) * down, normal)
+        (
+            centre + (2.0 * u - 1.0) * right + (2.0 * v - 1.0) * down,
+            normal,
+        )
     })
 }
 

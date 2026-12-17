@@ -224,7 +224,10 @@ end";
         .unwrap();
     let stroke = frame.strokes().unwrap().get(0);
     assert_eq!((stroke.color(), stroke.width()), (Some("#a6e22e"), 2.0));
-    assert_eq!(stroke.points().unwrap().iter().collect::<Vec<_>>(), [0.1, 0.2, 0.3, 0.4]);
+    assert_eq!(
+        stroke.points().unwrap().iter().collect::<Vec<_>>(),
+        [0.1, 0.2, 0.3, 0.4]
+    );
     assert_eq!(frame.labels().unwrap().get(0).color(), Some("#f92672"));
     let callouts = frame.callouts().unwrap();
     assert_eq!(callouts.len(), 3);
@@ -234,7 +237,10 @@ end";
     assert_eq!(callouts.get(1).text(), "can (cylinder): $r = 1$, $h = 2$");
     let shape = frame.shapes().unwrap().get(0);
     assert_eq!((shape.kind(), shape.name()), ("cylinder", "can"));
-    assert_eq!(shape.triangle_count() as usize * 3, frame.mesh().unwrap().indices().unwrap().len());
+    assert_eq!(
+        shape.triangle_count() as usize * 3,
+        frame.mesh().unwrap().indices().unwrap().len()
+    );
     assert_eq!(shape.dimensions().unwrap().get(1).name(), "h");
     assert_eq!(shape.max().unwrap().y(), 1.0);
 }

@@ -92,9 +92,12 @@ fn with_unit(text: String, unit: &str) -> String {
 /// anchored on top of its shape and floats up and away from the middle of
 /// the scene, fanned out so shapes sharing a centre do not share a spot.
 pub fn annotate(frame: &mut Frame, options: &AutoOptions, unit: &str) {
-    let Some((lo, hi)) = frame.shapes.iter().map(|s| (Vec3::from(s.min), Vec3::from(s.max))).reduce(
-        |(lo, hi), (a, b)| (lo.min(a), hi.max(b)),
-    ) else {
+    let Some((lo, hi)) = frame
+        .shapes
+        .iter()
+        .map(|s| (Vec3::from(s.min), Vec3::from(s.max)))
+        .reduce(|(lo, hi), (a, b)| (lo.min(a), hi.max(b)))
+    else {
         return;
     };
     let centre = (lo + hi) / 2.0;
@@ -117,8 +120,8 @@ pub fn annotate(frame: &mut Frame, options: &AutoOptions, unit: &str) {
             let angle = 0.6 + k as f32 * 2.4;
             Vec3::new(angle.cos(), 0.0, -angle.sin())
         };
-        let anchor = surface_anchor(frame, shape, direction)
-            .unwrap_or(Vec3::new(middle.x, max.y, middle.z));
+        let anchor =
+            surface_anchor(frame, shape, direction).unwrap_or(Vec3::new(middle.x, max.y, middle.z));
         let offset = direction * radius * 0.35 + Vec3::Y * radius * (0.3 + 0.12 * k as f32);
 
         let mut text = shape.name.clone();
@@ -167,7 +170,11 @@ pub fn annotate(frame: &mut Frame, options: &AutoOptions, unit: &str) {
         };
         frame.callouts.push(Callout {
             anchor: top.to_array(),
-            offset: Some([centre.x - top.x, hi.y - top.y + radius * 0.9, centre.z - top.z]),
+            offset: Some([
+                centre.x - top.x,
+                hi.y - top.y + radius * 0.9,
+                centre.z - top.z,
+            ]),
             text: with_unit(dimension("V", frame.volume), &unit),
             color: None,
             auto: true,

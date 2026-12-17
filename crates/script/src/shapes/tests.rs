@@ -31,7 +31,11 @@ fn cuboids_are_exact() {
     close(volume(&cuboid(1.0, 1.0, 1.0)), 1.0, 1e-12);
     close(volume(&cuboid(2.0, 0.5, 3.0)), 3.0, 1e-12);
     let m = mesh(&cuboid(2.0, 0.5, 3.0), DMat4::IDENTITY);
-    close(measure(&m.positions, &m.indices).area, 2.0 * (1.0 + 6.0 + 1.5), 1e-12);
+    close(
+        measure(&m.positions, &m.indices).area,
+        2.0 * (1.0 + 6.0 + 1.5),
+        1e-12,
+    );
 }
 
 #[test]
@@ -45,16 +49,38 @@ fn round_solids_match_analytic_volumes() {
         1e-3,
     );
     // The default tessellation is within a percent.
-    close(volume(&cylinder(r, h, Grid::DEFAULT.nu)), PI * r * r * h, 1e-2);
-    close(volume(&capsule(r, h, Grid::DEFAULT)), PI * r * r * (h + 4.0 / 3.0 * r), 1e-2);
+    close(
+        volume(&cylinder(r, h, Grid::DEFAULT.nu)),
+        PI * r * r * h,
+        1e-2,
+    );
+    close(
+        volume(&capsule(r, h, Grid::DEFAULT)),
+        PI * r * r * (h + 4.0 / 3.0 * r),
+        1e-2,
+    );
 }
 
 #[test]
 fn transforms_scale_volumes_and_mirrors_keep_them_positive() {
-    let scaled = mesh(&cylinder(1.0, 1.0, 256), DMat4::from_scale(DVec3::new(2.0, 3.0, 1.0)));
-    close(measure(&scaled.positions, &scaled.indices).volume, PI * 6.0, 1e-3);
-    let mirrored = mesh(&cuboid(1.0, 2.0, 3.0), DMat4::from_scale(DVec3::new(-1.0, 1.0, 1.0)));
-    close(measure(&mirrored.positions, &mirrored.indices).volume, 6.0, 1e-12);
+    let scaled = mesh(
+        &cylinder(1.0, 1.0, 256),
+        DMat4::from_scale(DVec3::new(2.0, 3.0, 1.0)),
+    );
+    close(
+        measure(&scaled.positions, &scaled.indices).volume,
+        PI * 6.0,
+        1e-3,
+    );
+    let mirrored = mesh(
+        &cuboid(1.0, 2.0, 3.0),
+        DMat4::from_scale(DVec3::new(-1.0, 1.0, 1.0)),
+    );
+    close(
+        measure(&mirrored.positions, &mirrored.indices).volume,
+        6.0,
+        1e-12,
+    );
 }
 
 #[test]
@@ -74,7 +100,11 @@ fn faces_point_outwards_and_text_reads_from_outside() {
         ("cuboid", cuboid(1.0, 2.0, 3.0), DVec3::ZERO),
         ("cylinder", cylinder(1.0, 2.0, 16), DVec3::ZERO),
         ("cone", cone(1.0, 2.0, 16), DVec3::Y * 0.5),
-        ("capsule", capsule(1.0, 2.0, Grid::new(16, 8).unwrap()), DVec3::ZERO),
+        (
+            "capsule",
+            capsule(1.0, 2.0, Grid::new(16, 8).unwrap()),
+            DVec3::ZERO,
+        ),
     ];
     for (name, patches, centre) in solids {
         for patch in &patches {
@@ -87,7 +117,10 @@ fn faces_point_outwards_and_text_reads_from_outside() {
                     let dv = patch.points[k + row] - p;
                     let quad_mid = (p + patch.points[k + row + 1]) / 2.0;
                     let outward = quad_mid - centre;
-                    assert!(patch.normals[k].dot(p - centre) >= -1e-9, "{name}: normal at {p}");
+                    assert!(
+                        patch.normals[k].dot(p - centre) >= -1e-9,
+                        "{name}: normal at {p}"
+                    );
                     let face = du.cross(dv);
                     if face.length() > 1e-9 {
                         assert!(face.dot(outward) < 0.0, "{name}: u right, v down at {p}");
@@ -97,7 +130,8 @@ fn faces_point_outwards_and_text_reads_from_outside() {
         }
         let m = mesh(&patches, DMat4::IDENTITY);
         for t in m.indices.chunks(3) {
-            let [a, b, c] = [t[0], t[1], t[2]].map(|i| DVec3::from(m.positions[i as usize].map(f64::from)));
+            let [a, b, c] =
+                [t[0], t[1], t[2]].map(|i| DVec3::from(m.positions[i as usize].map(f64::from)));
             let n = (b - a).cross(c - a);
             if n.length() > 1e-9 {
                 assert!(n.dot((a + b + c) / 3.0 - centre) > 0.0, "{name}: winding");
@@ -108,7 +142,11 @@ fn faces_point_outwards_and_text_reads_from_outside() {
 
 #[test]
 fn v_runs_from_the_top_down() {
-    for patches in [cylinder(1.0, 2.0, 8), cone(1.0, 2.0, 8), capsule(1.0, 2.0, Grid::new(8, 8).unwrap())] {
+    for patches in [
+        cylinder(1.0, 2.0, 8),
+        cone(1.0, 2.0, 8),
+        capsule(1.0, 2.0, Grid::new(8, 8).unwrap()),
+    ] {
         let m = mesh(&patches, DMat4::IDENTITY);
         let points: Vec<_> = m.positions.iter().zip(&m.uvs).collect();
         for (p, uv) in &points {

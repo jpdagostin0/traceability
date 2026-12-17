@@ -58,7 +58,10 @@ fn number_option(method: &str, opts: Option<&Table>, key: &str) -> mlua::Result<
 fn full(method: &str, len: usize) -> mlua::Result<()> {
     match len < MAX_LABELS {
         true => Ok(()),
-        false => Err(error(method, format!("a frame holds at most {MAX_LABELS} of these"))),
+        false => Err(error(
+            method,
+            format!("a frame holds at most {MAX_LABELS} of these"),
+        )),
     }
 }
 
@@ -160,7 +163,11 @@ fn callout(
 ) -> mlua::Result<()> {
     finite("callout", &[x, y, z])?;
     full("callout", pass.callouts.len())?;
-    let offset = match opts.as_ref().map(|o| o.get::<Value>("offset")).transpose()? {
+    let offset = match opts
+        .as_ref()
+        .map(|o| o.get::<Value>("offset"))
+        .transpose()?
+    {
         None | Some(Value::Nil) => None,
         Some(Value::Table(t)) => {
             let get = |i| as_number(&t.get::<Value>(i).unwrap_or(Value::Nil)).unwrap_or(0.0);
@@ -199,7 +206,9 @@ fn callout(
 fn auto_annotate(_: &Lua, pass: &mut Pass, opts: Option<Value>) -> mlua::Result<()> {
     pass.auto = match opts {
         Some(Value::Boolean(false)) => Some(None),
-        None | Some(Value::Nil) | Some(Value::Boolean(true)) => Some(Some(pass.auto_defaults.clone())),
+        None | Some(Value::Nil) | Some(Value::Boolean(true)) => {
+            Some(Some(pass.auto_defaults.clone()))
+        }
         Some(Value::Table(t)) => Some(Some(auto_options(
             "pl:autoAnnotate: opts",
             &t,
@@ -230,7 +239,10 @@ pub(crate) fn auto_options(
         Some(n) if n.fract() == 0.0 && (0.0..=100.0).contains(&n) => options.limit = n as u32,
         _ => return Err(fail("limit", "an integer from 0 to 100")),
     }
-    for (key, slot) in [("volume", &mut options.volume), ("bounds", &mut options.bounds)] {
+    for (key, slot) in [
+        ("volume", &mut options.volume),
+        ("bounds", &mut options.bounds),
+    ] {
         match t.get::<Value>(key)? {
             Value::Nil => {}
             Value::Boolean(b) => *slot = b,

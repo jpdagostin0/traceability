@@ -19,7 +19,9 @@ fn project_files() -> Files {
                 walk(&path, root, files);
             } else if dir != root {
                 let relative = path.strip_prefix(root).unwrap().to_string_lossy();
-                files.insert(&relative, std::fs::read(&path).unwrap()).unwrap();
+                files
+                    .insert(&relative, std::fs::read(&path).unwrap())
+                    .unwrap();
             }
         }
     }
@@ -182,14 +184,29 @@ fn vase_reads_its_profile_and_module() {
         .collect();
     let exact: f64 = points
         .windows(2)
-        .map(|w| PI * (w[1].1 - w[0].1) * (w[0].0 * w[0].0 + w[0].0 * w[1].0 + w[1].0 * w[1].0) / 3.0)
+        .map(|w| {
+            PI * (w[1].1 - w[0].1) * (w[0].0 * w[0].0 + w[0].0 * w[1].0 + w[1].0 * w[1].0) / 3.0
+        })
         .sum();
-    assert_eq!(logs, [format!("profile: {} points, rest volume {exact:.4}", points.len())]);
+    assert_eq!(
+        logs,
+        [format!(
+            "profile: {} points, rest volume {exact:.4}",
+            points.len()
+        )]
+    );
     let samples = runtime.sample(25).unwrap();
     for (time, volume) in samples.times.iter().zip(&samples.volumes) {
         let swell = runtime.frame(*time).unwrap().values[0].1;
         let target = exact * swell * swell;
-        assert!((volume - target).abs() / target < 0.01, "t = {time}: {volume} vs {target}");
+        assert!(
+            (volume - target).abs() / target < 0.01,
+            "t = {time}: {volume} vs {target}"
+        );
     }
-    assert!(Runtime::new().load(&examples().into_iter().find(|(n, _)| n == "vase").unwrap().1).is_err());
+    assert!(
+        Runtime::new()
+            .load(&examples().into_iter().find(|(n, _)| n == "vase").unwrap().1)
+            .is_err()
+    );
 }

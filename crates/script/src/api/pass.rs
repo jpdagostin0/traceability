@@ -531,6 +531,12 @@ fn torus(
     pass.add(pass.segments, |u, v| {
         centre + shapes::torus(radius, thickness, u, v)
     })?;
-    pass.record(mark, "torus", name, &[("R", radius), ("r", thickness)], false);
+    pass.record(
+        mark,
+        "torus",
+        name,
+        &[("R", radius), ("r", thickness)],
+        false,
+    );
     Ok(())
 }

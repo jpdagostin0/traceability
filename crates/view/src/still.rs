@@ -103,10 +103,7 @@ fn start(
         let fail = || events::still(request.id, request.width, request.height, &[]);
         if request.width == 0 || request.height == 0 || request.width > max || request.height > max
         {
-            warn!(
-                "cannot render a {}x{} still",
-                request.width, request.height
-            );
+            warn!("cannot render a {}x{} still", request.width, request.height);
             fail();
             continue;
         }

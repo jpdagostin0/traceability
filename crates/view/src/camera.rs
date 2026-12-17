@@ -219,8 +219,8 @@ fn report(
         return;
     }
     // Orbiting accumulates whole turns; the page gets the equivalent angle in (-pi, pi].
-    pose.yaw = (pose.yaw + std::f32::consts::PI).rem_euclid(std::f32::consts::TAU)
-        - std::f32::consts::PI;
+    pose.yaw =
+        (pose.yaw + std::f32::consts::PI).rem_euclid(std::f32::consts::TAU) - std::f32::consts::PI;
     state.force = false;
     state.last = Some(pose);
     events::camera_changed(&pose);

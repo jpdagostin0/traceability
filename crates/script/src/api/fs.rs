@@ -23,12 +23,18 @@ use super::{Shared, shared_function};
 
 pub(super) fn create(lua: &Lua, shared: &Rc<Shared>) -> mlua::Result<Table> {
     let fs = lua.create_table()?;
-    fs.set("read", shared_function(lua, shared, "pipeline.fs.read", read)?)?;
+    fs.set(
+        "read",
+        shared_function(lua, shared, "pipeline.fs.read", read)?,
+    )?;
     fs.set(
         "exists",
         shared_function(lua, shared, "pipeline.fs.exists", exists)?,
     )?;
-    fs.set("list", shared_function(lua, shared, "pipeline.fs.list", list)?)?;
+    fs.set(
+        "list",
+        shared_function(lua, shared, "pipeline.fs.list", list)?,
+    )?;
     Ok(fs)
 }
 
@@ -84,9 +90,8 @@ pub(super) fn install_require(lua: &Lua, shared: &Rc<Shared>) -> mlua::Result<()
     let loaded = lua.create_table()?;
     let loading = Rc::new(RefCell::new(HashSet::new()));
     let shared = Rc::clone(shared);
-    let require = lua.create_function(move |lua, name: String| {
-        require(lua, &shared, &loaded, &loading, name)
-    })?;
+    let require = lua
+        .create_function(move |lua, name: String| require(lua, &shared, &loaded, &loading, name))?;
     lua.globals().raw_set("require", require)
 }
 
@@ -124,7 +129,10 @@ fn require(
     };
     let chunk = lua
         .load(source)
-        .set_name(format!("@{}", crate::files::normalize(path).unwrap_or_default()))
+        .set_name(format!(
+            "@{}",
+            crate::files::normalize(path).unwrap_or_default()
+        ))
         .set_mode(ChunkMode::Text)
         .into_function()?;
     loading.borrow_mut().insert(name.clone());

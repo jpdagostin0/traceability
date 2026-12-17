@@ -79,7 +79,10 @@ fn cast(
         uv: hit.uv?,
         position: hit.point,
         normal: hit.normal.normalize_or_zero(),
-        triangle: hit.triangle_index.and_then(|i| i32::try_from(i).ok()).unwrap_or(-1),
+        triangle: hit
+            .triangle_index
+            .and_then(|i| i32::try_from(i).ok())
+            .unwrap_or(-1),
     })
 }
 
@@ -114,9 +117,8 @@ fn pick(
     let (camera, transform) = *camera;
     let pointer = pointer(&window, &buttons, &touches);
     let cast = |position| cast(position, camera, transform, &model);
-    let idle = !drag.active
-        && buttons.get_pressed().next().is_none()
-        && touches.iter().next().is_none();
+    let idle =
+        !drag.active && buttons.get_pressed().next().is_none() && touches.iter().next().is_none();
     hover(pointer.position, idle, &mut hovering, cast);
 
     if *tool == Tool::Orbit {
