@@ -1,0 +1,20 @@
+{
+  "title": "A quick trick for computing eigenvalues",
+  "series": "linear-algebra",
+  "order": 15,
+  "summary": "For a 2×2 matrix the eigenvalues are m ± √(m² − p), with m the mean of the diagonal and p the determinant; a number line and a cut-up square show why.",
+  "level": "intermediate",
+  "sources": [
+    {
+      "file": "_2021/quick_eigen.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2021/quick_eigen.py"
+    }
+  ],
+  "video": {
+    "title": "A quick trick for computing eigenvalues | Chapter 15, Essence of linear algebra",
+    "url": "https://www.youtube.com/watch?v=e50Bj7jn9IQ"
+  },
+  "thumbnail": {
+    "time": 24.5
+  }
+}
