@@ -4212,7 +4212,7 @@
               "kind": "field",
               "signature": "Config.camera",
               "brief": "Camera keyframes the view follows during playback.",
-              "description": "A list of poses such as\n`{ time = 1.5, focus = { 0, 0, 0 }, yaw = 0.6, pitch = 0.45, radius = 6 }`:\n`time` in seconds, `yaw` and `pitch` in radians (`pitch` within\nplus or minus pi/2), `radius` positive, `focus` optional (the origin).\nWhile the timeline plays or is scrubbed, the view eases between them\n(smoothstep, yaw the short way round); video export and `\\pview`\nfigures without camera keys use the same path. The playground's\nCamera menu writes them with \"Add Position to Timeline\".",
+              "description": "A list of poses such as\n`{ time = 1.5, focus = { 0, 0, 0 }, yaw = 0.6, pitch = 0.45, radius = 6 }`:\n`time` in seconds, `yaw` and `pitch` in radians (`pitch` within\nplus or minus pi/2), `radius` positive, `focus` optional (the origin).\nWhile the timeline plays or is scrubbed, the camera follows a smooth\nspline through them (yaw the short way round); video export and `\\pview`\nfigures without camera keys use the same path. The playground's\nCamera menu writes them with \"Add Position to Timeline\".",
               "params": [],
               "returns": [
                 {

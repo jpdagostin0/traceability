@@ -83,8 +83,8 @@ pub struct Config {
     /// `{ time = 1.5, focus = { 0, 0, 0 }, yaw = 0.6, pitch = 0.45, radius = 6 }`:
     /// `time` in seconds, `yaw` and `pitch` in radians (`pitch` within
     /// plus or minus pi/2), `radius` positive, `focus` optional (the origin).
-    /// While the timeline plays or is scrubbed, the view eases between them
-    /// (smoothstep, yaw the short way round); video export and `\pview`
+    /// While the timeline plays or is scrubbed, the camera follows a smooth
+    /// spline through them (yaw the short way round); video export and `\pview`
     /// figures without camera keys use the same path. The playground's
     /// Camera menu writes them with "Add Position to Timeline".
     ///
