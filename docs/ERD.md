@@ -58,13 +58,22 @@ rendered from HTML are drawn onto its surface.
 
 ### Viewport and annotations
 - R18. Bevy renders through WebGPU only. Without WebGPU the panel says so.
-- R19. Orbit, pan and zoom camera.
+- R19. Orbit, pan and zoom camera. Camera controls (orbit tool, reset, fit,
+  front / side / top / iso presets, embed view) sit in a bar along the bottom
+  of the viewport; the drawing tools stay at the top.
 - R20. An HTML layer covering the model's UV square is rasterised into the
   texture mapped on the model ("HTML texture"). It holds:
   - labels declared by the script (`pl:label`), typeset with KaTeX;
-  - freehand strokes drawn on the model with the pointer;
-  - labels placed on the model by clicking.
+  - strokes declared by the script (`pl:stroke`);
+  - freehand strokes and labels the user draws or places on the model, which
+    are written into the script as `pl:stroke` / `pl:label` calls (section 6).
   Annotations live in UV space, so they follow the surface as it deforms.
+- R20a. Callouts (`pl:callout`, automatic annotations) float beside the model
+  as HTML over the canvas: camera-facing text joined by a leader line to a
+  world-space anchor, nudged apart when they overlap.
+- R20b. Hovering the model shows a tooltip: the shape's name and dimensions,
+  the UV and world position, and the nearest label or callout, which is
+  highlighted.
 
 ### Embedded views and PDF
 - R23. A `\pview` command in the LaTeX document shows the scene at a given
@@ -196,7 +205,7 @@ response the worker posts the string `"ready"`.
 | Request | Response | Notes |
 |---|---|---|
 | `LoadScript` | `ScriptInfo` | New Lua state; runs the chunk, `conf`, `load` |
-| `Evaluate` | `Frame` | `update(time)` then `draw(pl)` |
+| `Evaluate` | `Frame` | `update(time)`, `draw(pl)`, `annotate(pl)`, automatic annotations |
 | `SampleTimeline` | `TimelineSamples` | `samples` evenly spaced times, ends included |
 | `ExportObj` | `ObjFile` | Same evaluation as `Evaluate` |
 
@@ -225,8 +234,16 @@ function command(command: Uint8Array): void; // ViewCommand
 - `SetTool` selects what pointer input does. In `Orbit` the camera owns the
   pointer. In `Draw` and `Label` the primary button reports `Pick` events and
   the camera keeps the other buttons and the wheel.
-- `Pick.uv` is interpolated from the hit triangle. `hit = false` means the ray
-  missed (reported for `Move` and `Up` so strokes can end).
+- `Pick.uv` is interpolated from the hit triangle; `Pick.triangle` is its index
+  in the frame mesh (`Frame.shapes` maps it to a shape). `hit = false` means
+  the ray missed (reported for `Move` and `Up` so strokes can end).
+- With no button held the view sends `Hover` picks whenever the pointer
+  moves, in every tool, and one `hit = false` pick when it leaves the model.
+- `ResetCamera` eases to frame the model: from `angles` (yaw, pitch) when
+  given, else from the default three-quarter view, or from the current angle
+  with `keep_angles` ("fit").
+- `CameraMoved` (pose and vertical field of view) is sent for every rendered
+  frame in which the camera moved, so overlays (callouts) can follow it.
 
 ### Engine (TypeScript)
 
@@ -242,6 +259,11 @@ else. Behaviour the UI relies on:
   than one `Evaluate`: a newer time replaces a pending one.
 - The engine owns the canvas element; `mount(host)` moves it into a panel so
   the Bevy app survives layout changes and page switches.
+- `setAnnotationSink(sink)`: finished strokes and placed labels go to `sink`
+  as Lua lines (`{ kind: 'add' }`); `clearAnnotations()` sends
+  `{ kind: 'clear' }`. The viewport connects it to the Lua editor. Without a
+  sink, or when it returns false, they stay session annotations
+  (`getAnnotations`, still carried by share links).
 
 ## 4. Lua API
 
@@ -277,6 +299,7 @@ end
 | `pipeline.load()` | Once, after `conf`. Declare tracks, precompute. |
 | `pipeline.update(time)` | Before each `draw`. `time` in seconds. |
 | `pipeline.draw(pl)` | Once per evaluated frame. Required. |
+| `pipeline.annotate(pl)` | After `draw`, with the transform and colour reset. Optional; the viewport writes into it. |
 
 Frames are evaluated in any order, so `update` and `draw` must depend only on
 the time, not on how many times they have run.
@@ -289,7 +312,16 @@ t.timeline.duration = 10      -- seconds
 t.timeline.fps = 30
 t.timeline.loop = true
 t.surface.segments = { 64, 32 } -- default tessellation (u, v)
+t.annotations.auto = false    -- automatic callouts every frame
+t.annotations.limit = 6       -- most shapes labelled, largest first
+t.annotations.volume = true   -- also a callout with the total volume
+t.annotations.bounds = false  -- add bounding box sizes
+t.annotations.unit = ''       -- '' = first track's unit without ²/³
 ```
+
+The default script turns `t.annotations.auto` on, so a new project shows its
+dimensions without writing any annotation; it stays off for scripts that do
+not ask for it.
 
 ### `pipeline.timeline`
 
@@ -338,10 +370,34 @@ once per script load, like Lua 5.1's `require` with a single loader.
 | `pl:surface(fn, opts)` | Tessellate `fn(u, v) -> x, y, z` |
 | `pl:sphere(x, y, z, radius)` | |
 | `pl:torus(x, y, z, radius, thickness)` | Ring radius and tube radius |
-| `pl:label(u, v, text)` | Annotation at a UV position; `$...$` is typeset as TeX |
+| `pl:cube(x, y, z, size)` | Centred, axis-aligned |
+| `pl:box(x, y, z, width, height, depth)` | Centred, axis-aligned |
+| `pl:cylinder(x, y, z, radius, height)` | Centred, closed, along y |
+| `pl:cone(x, y, z, radius, height)` | Base centre at `x, y, z`, apex up |
+| `pl:capsule(x, y, z, radius, length)` | `length` between the cap centres |
+| `pl:plane(x, y, z, width, depth)` | Flat, in xz, facing up; no volume |
+| `pl:rect(x, y, z, width, height)` | Flat, in xy, facing +z; no volume |
+| `pl:label(u, v, text, opts)` | Annotation at a UV position; `$...$` is typeset as TeX |
+| `pl:stroke(points, opts)` | Freehand line `{ u1, v1, u2, v2, ... }` in UV space |
+| `pl:callout(x, y, z, text, opts)` | Floating label with a leader line to a world point |
+| `pl:autoAnnotate(opts)` | Callouts with each shape's name and dimensions, and the volume |
+
+Every shape takes a trailing `opts` table with `name` (shown on hover and in
+automatic annotations). Solids are built from patches with analytic normals,
+so edges stay sharp; their UVs follow a lathe-like layout: `u` runs around the
+y axis (to the right seen from outside), `v` from the top down over the top
+cap / face, the sides and the bottom, each piece taking a band in proportion
+to its profile length, so labels read the right way round from outside.
+
+`pl:label` options: `color`. `pl:stroke` options: `color` (`0xRRGGBB` or
+`'#rrggbb'`, pink by default) and `width` (texture pixels, 8). `pl:callout`
+options: `offset = { dx, dy, dz }` (world units; without it the text sits up
+and right of the anchor on screen) and `color`. `pl:autoAnnotate` takes the
+`t.annotations` fields, or `false` to switch automatic annotation off for the
+frame.
 
 `pl:surface` options: `u = { min, max }` and `v = { min, max }` (default
-`{ 0, 1 }`), `segments = { nu, nv }`. Mesh UVs are the parameters remapped to
+`{ 0, 1 }`), `segments = { nu, nv }`, `name`. Mesh UVs are the parameters remapped to
 0..1 whatever the ranges are. Normals are smooth, including across a seam
 where the surface closes on itself, and point outwards for a closed surface.
 
@@ -351,8 +407,10 @@ files are not available.
 ### Measurements
 
 Volume is the divergence-theorem sum over all triangles (meaningful when the
-surfaces are closed); area is the sum of triangle areas. Both are reported in
-script units.
+surfaces are closed) except those of flat shapes (`pl:plane`, `pl:rect`),
+which enclose nothing; area is the sum of all triangle areas. Both are
+reported in script units. `Frame.shapes` lists every shape with its triangle
+range, dimensions, bounds and own volume.
 
 ## 5. API reference generation
 
@@ -405,8 +463,21 @@ The layer is rasterised when its content changes (labels changed, stroke
 extended, theme switched), at most once per animation frame, never on every
 timeline frame.
 
-Script labels come from `Frame.labels`. User strokes and labels are created
-from `Pick` events and kept by the engine until `clearAnnotations()`.
+Script labels and strokes come from `Frame.labels` and `Frame.strokes`.
+
+Annotations as code: finishing a stroke or placing a label inserts the
+equivalent Lua into the script, in a dedicated `pipeline.annotate(pl)`
+callback rather than inside `pipeline.draw`: it runs with a reset transform
+(so UV and world positions are absolute), keeps hand-drawn marks apart from
+the geometry, and is trivial to find (`function pipeline.annotate(` at the
+start of a line, closed by the first `end` at column 0). When missing it is
+appended to the script. Each insertion is one undo step in the Lua editor; a
+stroke becomes one `pl:stroke` line per pen-down piece, coordinates rounded to
+3 decimals and thinned to steps of at least 0.004. Until the reloaded script
+draws them, inserted marks show as pending in the layer. The eraser removes
+the `pl:stroke` / `pl:label` lines of `pipeline.annotate` (one undo step).
+When no Lua editor is mounted, marks fall back to session annotations kept by
+the engine until `clearAnnotations()`; share links still carry those.
 
 ## 7. Language server
 
