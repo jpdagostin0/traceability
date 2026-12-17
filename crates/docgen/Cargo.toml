@@ -3,6 +3,7 @@ name = "pipeline-docgen"
 description = "Generates the API reference from Doxygen comments in the Rust sources"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 publish.workspace = true
 
 [dependencies]

@@ -3,6 +3,7 @@ name = "pipeline-proto"
 description = "FlatBuffers messages shared by the script and view stages"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 publish.workspace = true
 
 [dependencies]

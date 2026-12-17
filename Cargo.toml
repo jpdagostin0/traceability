@@ -9,6 +9,7 @@ version = "0.1.0"
 edition = "2024"
 publish = false
 repository = "https://github.com/jpdagostin0/traceability"
+license = "MIT"
 
 [workspace.dependencies]
 pipeline-proto = { path = "crates/proto" }

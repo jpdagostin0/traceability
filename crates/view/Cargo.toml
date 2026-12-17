@@ -3,6 +3,7 @@ name = "pipeline-view"
 description = "Bevy WebGPU viewport stage"
 version.workspace = true
 edition.workspace = true
+license.workspace = true
 publish.workspace = true
 
 [lib]
