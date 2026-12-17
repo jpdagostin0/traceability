@@ -96,6 +96,8 @@ export function createMockEngine(): Engine {
     setPen: (pen: Partial<Pen>) => set({ pen: { ...state.pen, ...pen } }),
     clearAnnotations() {},
     resetCamera() {},
+    setCameraView() {},
+    setAnnotationSink() {},
     setDark() {},
     exportObj: async (): Promise<ObjExport> => ({ name: 'mock.obj', data: '# mock\n' }),
     captureView: () => (state.camera ? { time: state.time, camera: state.camera } : null),

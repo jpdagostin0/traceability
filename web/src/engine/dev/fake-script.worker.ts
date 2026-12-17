@@ -101,8 +101,8 @@ function frame(builder: flatbuffers.Builder, time: number) {
   const indices = Mesh.createIndicesVector(builder, mesh.indices);
   const meshOffset = Mesh.createMesh(builder, p, n, uv, c, indices);
   const labels = [
-    Label.createLabel(builder, 0.72, 0.72, builder.createString('$V = 2\\pi^2 R r^2$')),
-    Label.createLabel(builder, 0.9, 0.94, builder.createString('outer ring')),
+    Label.createLabel(builder, 0.72, 0.72, builder.createString('$V = 2\\pi^2 R r^2$'), 0),
+    Label.createLabel(builder, 0.9, 0.94, builder.createString('outer ring'), 0),
   ];
   const labelVector = Frame.createLabelsVector(builder, labels);
   const values = Frame.createValuesVector(builder, [

@@ -3,6 +3,7 @@
 import * as flatbuffers from 'flatbuffers';
 import {
   CameraChanged,
+  CameraMoved,
   CameraPose as WireCameraPose,
   ColorT,
   Easing as WireEasing,
@@ -15,7 +16,7 @@ import {
   Pick,
   PickPhase,
   RenderStill,
-  ResetCameraT,
+  ResetCamera,
   SampleTimelineT,
   ScriptError,
   ScriptInfo as WireScriptInfo,
@@ -36,8 +37,22 @@ import {
   ViewEvent,
   ViewEventBody,
   ViewReady,
+  Vec2,
 } from '../proto/pipeline';
-import type { CameraPose, Easing, FrameStats, ProjectFile, ScriptInfo, ScriptProblem, TimelineSamples, Tool } from './types';
+import type {
+  CameraPose,
+  CameraView,
+  Easing,
+  FrameStats,
+  ProjectFile,
+  SceneCallout,
+  SceneShape,
+  ScriptInfo,
+  ScriptProblem,
+  Stroke,
+  TimelineSamples,
+  Tool,
+} from './types';
 
 /** The body of a `ScriptRequest`, without its id. */
 export type ScriptCall =
@@ -123,9 +138,22 @@ export interface ScriptLabel {
   u: number;
   v: number;
   text: string;
+  color?: string;
 }
 
-export function decodeFrame(response: ScriptResponse): { stats: FrameStats; labels: ScriptLabel[] } {
+/** What a frame shows besides the mesh. */
+export interface FrameScene {
+  stats: FrameStats;
+  labels: ScriptLabel[];
+  strokes: Stroke[];
+  callouts: SceneCallout[];
+  shapes: SceneShape[];
+}
+
+type Vec3Like = { x(): number; y(): number; z(): number } | null;
+const triple = (v: Vec3Like): [number, number, number] => [v?.x() ?? 0, v?.y() ?? 0, v?.z() ?? 0];
+
+export function decodeFrame(response: ScriptResponse): FrameScene {
   const frame = response.body(new Frame()) as Frame;
   const mesh = frame.mesh();
   const values: Record<string, number> = {};
@@ -135,9 +163,44 @@ export function decodeFrame(response: ScriptResponse): { stats: FrameStats; labe
   }
   const labels = Array.from({ length: frame.labelsLength() }, (_, i) => {
     const label = frame.labels(i)!;
-    return { u: label.u(), v: label.v(), text: label.text() };
+    const color = label.color();
+    return color ? { u: label.u(), v: label.v(), text: label.text(), color } : { u: label.u(), v: label.v(), text: label.text() };
+  });
+  const strokes = Array.from({ length: frame.strokesLength() }, (_, i) => {
+    const stroke = frame.strokes(i)!;
+    return { color: stroke.color() ?? '#f92672', width: stroke.width(), points: Array.from(stroke.pointsArray() ?? []) };
+  });
+  const callouts = Array.from({ length: frame.calloutsLength() }, (_, i): SceneCallout => {
+    const callout = frame.callouts(i)!;
+    const offset = callout.offset();
+    return {
+      anchor: triple(callout.anchor()),
+      offset: offset ? triple(offset) : null,
+      text: callout.text(),
+      color: callout.color(),
+      auto: callout.auto(),
+    };
+  });
+  const shapes = Array.from({ length: frame.shapesLength() }, (_, i): SceneShape => {
+    const shape = frame.shapes(i)!;
+    return {
+      kind: shape.kind(),
+      name: shape.name(),
+      firstTriangle: shape.firstTriangle(),
+      triangleCount: shape.triangleCount(),
+      dimensions: Array.from({ length: shape.dimensionsLength() }, (_, k) => {
+        const dimension = shape.dimensions(k)!;
+        return { name: dimension.name(), value: dimension.value() };
+      }),
+      min: triple(shape.min()),
+      max: triple(shape.max()),
+      volume: shape.volume(),
+    };
   });
   return {
+    strokes,
+    callouts,
+    shapes,
     stats: {
       time: frame.time(),
       volume: frame.volume(),
@@ -196,8 +259,28 @@ export function setTool(tool: Tool): Uint8Array {
   return command(ViewCommandBody.SetTool, new SetToolT(tools[tool]));
 }
 
-export function resetCamera(): Uint8Array {
-  return command(ViewCommandBody.ResetCamera, new ResetCameraT());
+/** Yaw and pitch of each preset view, in radians (yaw 0 looks along -z). */
+const viewAngles: Partial<Record<CameraView, [number, number]>> = {
+  front: [0, 0],
+  back: [Math.PI, 0],
+  right: [Math.PI / 2, 0],
+  left: [-Math.PI / 2, 0],
+  top: [0, Math.PI / 2],
+  bottom: [0, -Math.PI / 2],
+  iso: [Math.PI / 4, Math.atan(Math.SQRT1_2)],
+};
+
+/** `ResetCamera`: the default view, a refit (`fit`) or a preset direction. */
+export function resetCamera(view: CameraView = 'reset'): Uint8Array {
+  const angles = viewAngles[view];
+  const builder = new flatbuffers.Builder(64);
+  ResetCamera.startResetCamera(builder);
+  // Structs are written inline, while the table is open.
+  if (angles) ResetCamera.addAngles(builder, Vec2.createVec2(builder, angles[0], angles[1]));
+  ResetCamera.addKeepAngles(builder, view === 'fit');
+  const body = ResetCamera.endResetCamera(builder);
+  builder.finish(ViewCommand.createViewCommand(builder, ViewCommandBody.ResetCamera, body));
+  return builder.asUint8Array();
 }
 
 function createPose(builder: flatbuffers.Builder, pose: CameraPose): flatbuffers.Offset {
@@ -232,9 +315,13 @@ export function renderStill(id: number, frame: Uint8Array, pose: CameraPose, wid
 
 /** A pointer ray tested against the model, in annotation (UV) space. */
 export interface PickEvent {
-  phase: 'down' | 'move' | 'up';
+  phase: 'down' | 'move' | 'up' | 'hover';
   /** Null when the ray missed the model. */
   uv: { u: number; v: number } | null;
+  /** World position of the hit. */
+  position: [number, number, number] | null;
+  /** Triangle hit in the frame mesh, -1 when none. */
+  triangle: number;
 }
 
 /** The answer to `RenderStill`: RGBA8 sRGB rows, top row first; empty when the render failed. */
@@ -249,13 +336,19 @@ export type ViewMessage =
   | { kind: 'ready'; adapter: string }
   | { kind: 'pick'; pick: PickEvent }
   | { kind: 'camera'; pose: CameraPose }
+  | { kind: 'moved'; pose: CameraPose; fov: number }
   | { kind: 'still'; still: StillImage };
 
 const phases: Record<PickPhase, PickEvent['phase']> = {
   [PickPhase.Down]: 'down',
   [PickPhase.Move]: 'move',
   [PickPhase.Up]: 'up',
+  [PickPhase.Hover]: 'hover',
 };
+
+function decodePose(pose: WireCameraPose): CameraPose {
+  return { focus: triple(pose.focus()), yaw: pose.yaw(), pitch: pose.pitch(), radius: pose.radius() };
+}
 
 export function decodeViewEvent(bytes: Uint8Array): ViewMessage | null {
   const event = ViewEvent.getRootAsViewEvent(new flatbuffers.ByteBuffer(bytes));
@@ -266,25 +359,27 @@ export function decodeViewEvent(bytes: Uint8Array): ViewMessage | null {
     }
     case ViewEventBody.Pick: {
       const pick = event.body(new Pick()) as Pick;
-      const uv = pick.hit() ? pick.uv() : null;
+      const hit = pick.hit();
+      const uv = hit ? pick.uv() : null;
       return {
         kind: 'pick',
-        pick: { phase: phases[pick.phase()] ?? 'move', uv: uv && { u: uv.x(), v: uv.y() } },
+        pick: {
+          phase: phases[pick.phase()] ?? 'move',
+          uv: uv && { u: uv.x(), v: uv.y() },
+          position: hit ? triple(pick.position()) : null,
+          triangle: hit ? pick.triangle() : -1,
+        },
       };
+    }
+    case ViewEventBody.CameraMoved: {
+      const moved = event.body(new CameraMoved()) as CameraMoved;
+      const pose = moved.pose();
+      return pose ? { kind: 'moved', pose: decodePose(pose), fov: moved.fov() } : null;
     }
     case ViewEventBody.CameraChanged: {
       const pose = (event.body(new CameraChanged()) as CameraChanged).pose();
       if (!pose) return null;
-      const focus = pose.focus();
-      return {
-        kind: 'camera',
-        pose: {
-          focus: [focus?.x() ?? 0, focus?.y() ?? 0, focus?.z() ?? 0],
-          yaw: pose.yaw(),
-          pitch: pose.pitch(),
-          radius: pose.radius(),
-        },
-      };
+      return { kind: 'camera', pose: decodePose(pose) };
     }
     case ViewEventBody.Still: {
       const still = event.body(new Still()) as Still;

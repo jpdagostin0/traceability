@@ -52,6 +52,39 @@ export interface ScriptProblem {
 
 export type Tool = 'orbit' | 'draw' | 'label';
 
+/** Camera moves: the default view, a refit keeping the angle, or a preset direction. */
+export type CameraView = 'reset' | 'fit' | 'front' | 'back' | 'left' | 'right' | 'top' | 'bottom' | 'iso';
+
+/** A floating label from `pl:callout` or automatic annotation. */
+export interface SceneCallout {
+  anchor: [number, number, number];
+  /** World offset of the text from the anchor; null for the viewport default. */
+  offset: [number, number, number] | null;
+  text: string;
+  color: string | null;
+  auto: boolean;
+}
+
+/** A shape the script drew, as listed in the frame. */
+export interface SceneShape {
+  kind: string;
+  name: string;
+  firstTriangle: number;
+  triangleCount: number;
+  dimensions: { name: string; value: number }[];
+  min: [number, number, number];
+  max: [number, number, number];
+  volume: number;
+}
+
+/**
+ * A change the viewport asks the script to make: add Lua lines to
+ * `pipeline.annotate`, or remove the strokes and labels there. Returns
+ * false when no Lua editor could take it.
+ */
+export type AnnotationEdit = { kind: 'add'; lines: string[] } | { kind: 'clear' };
+export type AnnotationSink = (edit: AnnotationEdit) => boolean;
+
 export interface Pen {
   /** CSS colour. */
   color: string;
@@ -101,7 +134,11 @@ export interface UserLabel {
   color: string;
 }
 
-/** What the user drew on the model. Lives for the page session only. */
+/**
+ * What the user drew on the model outside the script: only when no Lua
+ * editor could take the code (and in share links made before annotations
+ * became code). Lives for the page session only.
+ */
 export interface Annotations {
   strokes: Stroke[];
   labels: UserLabel[];
@@ -156,9 +193,16 @@ export interface Engine {
 
   setTool(tool: Tool): void;
   setPen(pen: Partial<Pen>): void;
-  /** Removes the strokes and labels drawn by the user. */
+  /** Removes the strokes and labels drawn by the user, including those written into the script. */
   clearAnnotations(): void;
   resetCamera(): void;
+  /** Moves the camera to a preset view, easing there. */
+  setCameraView(view: CameraView): void;
+  /**
+   * Where finished strokes and labels go as Lua code. Without a sink, or
+   * when it returns false, they stay session annotations.
+   */
+  setAnnotationSink(sink: AnnotationSink | null): void;
 
   /** Follows the UI colour mode. */
   setDark(dark: boolean): void;
