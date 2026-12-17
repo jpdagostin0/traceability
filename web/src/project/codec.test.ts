@@ -2,7 +2,7 @@ import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 import { fromBase64Url, toBase64Url } from './base64url';
 import { nativeBrotli, wasmBrotli, type BrotliWasmModule } from './brotli';
-import { decodePayload, encodePayload } from './codec';
+import { decodePayload, decodeProjectFile, encodePayload, encodeProjectFile } from './codec';
 import { decodeProject, encodeProject } from './flatbuffer';
 import { ProjectError, type SharedProject } from './types';
 import { Builder } from 'flatbuffers';
@@ -110,5 +110,18 @@ describe('share payload', () => {
     await expect(decodePayload('AAAAAAAAAAAA', library)).rejects.toThrow(ProjectError);
     const encoded = await encodePayload(sample(), library);
     await expect(decodePayload(encoded.payload.slice(0, -12), library)).rejects.toThrow(ProjectError);
+  });
+});
+
+describe('project file', () => {
+  it('round-trips and holds the same bytes as a share payload', async () => {
+    const bytes = await encodeProjectFile(sample(), library);
+    expectSame(await decodeProjectFile(bytes, library), sample());
+    expectSame(await decodePayload(toBase64Url(bytes), library), sample());
+  });
+
+  it('explains files that are not projects', async () => {
+    await expect(decodeProjectFile(new Uint8Array(), library)).rejects.toThrow(/empty/);
+    await expect(decodeProjectFile(new TextEncoder().encode('hello'), library)).rejects.toThrow(ProjectError);
   });
 });
