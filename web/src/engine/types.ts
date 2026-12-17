@@ -79,6 +79,34 @@ export interface StillOptions {
   height: number;
 }
 
+/** A file uploaded to the project, as `schema/common.fbs` `ProjectFile`. */
+export interface ProjectFile {
+  /** Relative, `/`-separated, no leading slash. */
+  path: string;
+  data: Uint8Array;
+}
+
+/** A freehand stroke in UV space: u, v pairs; a NaN pair lifts the pen. */
+export interface Stroke {
+  color: string;
+  width: number;
+  points: number[];
+}
+
+/** A label the user placed on the surface; `$...$` is typeset as TeX. */
+export interface UserLabel {
+  u: number;
+  v: number;
+  text: string;
+  color: string;
+}
+
+/** What the user drew on the model. Lives for the page session only. */
+export interface Annotations {
+  strokes: Stroke[];
+  labels: UserLabel[];
+}
+
 export interface EngineState {
   status: EngineStatus;
   /** Why the engine is `unsupported` or `failed`. */
@@ -151,4 +179,20 @@ export interface Engine {
    * unavailable.
    */
   renderStill(spec: ViewSpec, options: StillOptions): Promise<Blob>;
+
+  /**
+   * Gives scripts the project's files (`require`, `pipeline.fs`) and reloads
+   * the running script with them.
+   */
+  setFiles(files: ProjectFile[]): void;
+
+  /** A copy of what the user drew on the model. */
+  getAnnotations(): Annotations;
+  /** Replaces what the user drew on the model. */
+  setAnnotations(annotations: Annotations): void;
+  /** Calls `listener` after every finished change to the user's annotations. */
+  subscribeAnnotations(listener: () => void): () => void;
+
+  /** The current view (time, camera, annotations) as a PNG of the given size. */
+  exportPng(options: StillOptions): Promise<Blob>;
 }

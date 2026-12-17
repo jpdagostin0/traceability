@@ -104,6 +104,13 @@ export function createMockEngine(): Engine {
       set({ playing: false, camera: spec.camera });
       show(Math.min(Math.max(spec.time, 0), duration));
     },
+    setFiles() {},
+    getAnnotations: () => ({ strokes: [], labels: [] }),
+    setAnnotations() {},
+    subscribeAnnotations: () => () => {},
+    exportPng(options) {
+      return this.renderStill({ time: state.time, camera: state.camera! }, options);
+    },
     async renderStill(spec, { width, height }) {
       // A placeholder image: the time printed on a gradient.
       const canvas = new OffscreenCanvas(width, height);

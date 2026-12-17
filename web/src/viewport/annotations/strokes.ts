@@ -1,16 +1,12 @@
 // Freehand strokes in UV space, drawn onto the annotation canvas.
+import type { Stroke } from '../../engine/types';
+
+export type { Stroke };
 
 /** A UV coordinate, `v` running top to bottom. */
 export interface UV {
   u: number;
   v: number;
-}
-
-/** One pen-down-to-pen-up drag. `points` holds u, v pairs; a NaN pair lifts the pen. */
-export interface Stroke {
-  color: string;
-  width: number;
-  points: number[];
 }
 
 /** Moves longer than this (in UV units, after wrapping) are pointer jumps, not drawing. */

@@ -10,6 +10,7 @@ import {
   ExportObjT,
   Frame,
   LoadScriptT,
+  ProjectFileT,
   ObjFile,
   Pick,
   PickPhase,
@@ -36,11 +37,11 @@ import {
   ViewEventBody,
   ViewReady,
 } from '../proto/pipeline';
-import type { CameraPose, Easing, FrameStats, ScriptInfo, ScriptProblem, TimelineSamples, Tool } from './types';
+import type { CameraPose, Easing, FrameStats, ProjectFile, ScriptInfo, ScriptProblem, TimelineSamples, Tool } from './types';
 
 /** The body of a `ScriptRequest`, without its id. */
 export type ScriptCall =
-  | { kind: 'load'; source: string }
+  | { kind: 'load'; source: string; files: ProjectFile[] }
   | { kind: 'evaluate'; time: number }
   | { kind: 'sample'; samples: number }
   | { kind: 'export'; time: number };
@@ -49,7 +50,12 @@ export function encodeRequest(id: number, call: ScriptCall): Uint8Array {
   const request = (() => {
     switch (call.kind) {
       case 'load':
-        return new ScriptRequestT(id, ScriptRequestBody.LoadScript, new LoadScriptT(call.source));
+        return new ScriptRequestT(
+          id,
+          ScriptRequestBody.LoadScript,
+          // The generated vector writer takes a Uint8Array as well as number[].
+          new LoadScriptT(call.source, call.files.map((file) => new ProjectFileT(file.path, file.data as unknown as number[]))),
+        );
       case 'evaluate':
         return new ScriptRequestT(id, ScriptRequestBody.Evaluate, new EvaluateT(call.time));
       case 'sample':
@@ -58,7 +64,7 @@ export function encodeRequest(id: number, call: ScriptCall): Uint8Array {
         return new ScriptRequestT(id, ScriptRequestBody.ExportObj, new ExportObjT(call.time));
     }
   })();
-  const builder = new flatbuffers.Builder(256);
+  const builder = new flatbuffers.Builder(call.kind === 'load' ? 1024 + call.files.reduce((n, f) => n + f.data.length, 0) : 256);
   builder.finish(request.pack(builder));
   return builder.asUint8Array();
 }

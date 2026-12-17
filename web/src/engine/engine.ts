@@ -24,7 +24,7 @@ import {
 } from './messages';
 import { ScriptClient, ScriptFailure, spawnScriptWorker } from './script';
 import { encodePng, StillWaiters } from './still';
-import type { Engine, EngineState, ObjExport, Pen, ScriptProblem, StillOptions, ViewSpec } from './types';
+import type { Engine, EngineState, ObjExport, Pen, ProjectFile, ScriptProblem, StillOptions, ViewSpec } from './types';
 import { ViewHost, type ViewStatus } from './view';
 import type { ScriptResponse } from '../proto/pipeline';
 
@@ -120,6 +120,7 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
   let loading = false;
   let source: string | null = null;
   let pendingSource: string | null = null;
+  let files: ProjectFile[] = [];
   let wantTime: number | null = null;
   let evaluating = false;
   let raf = 0;
@@ -201,7 +202,7 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
 
   const loadNext = async (evaluate = true) => {
     if (loading || pendingSource === null) return;
-    const call: ScriptCall = { kind: 'load', source: pendingSource };
+    const call: ScriptCall = { kind: 'load', source: pendingSource, files };
     pendingSource = null;
     loading = true;
     loaded = false;
@@ -413,6 +414,23 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
       pause();
       engine.seek(spec.time);
       view.command(setCamera(spec.camera), 'camera');
+    },
+    setFiles(next) {
+      files = next;
+      // Reload the script so `require` and `pipeline.fs` see the new files.
+      const reload = pendingSource ?? source;
+      if (reload === null) return;
+      pendingSource = reload;
+      script.cancelQueued((call) => call.kind !== 'export');
+      void loadNext();
+    },
+    getAnnotations: () => layer.getUser(),
+    setAnnotations: (annotations) => layer.setUser(annotations),
+    subscribeAnnotations: (listener) => layer.subscribe(listener),
+    exportPng(options) {
+      const spec = engine.captureView();
+      if (!spec) return Promise.reject(new Error('The 3D view is not ready yet.'));
+      return engine.renderStill(spec, options);
     },
     renderStill(spec, options) {
       const still = stillQueue.then(() => renderOne(spec, options));

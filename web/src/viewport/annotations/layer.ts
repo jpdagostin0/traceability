@@ -4,7 +4,7 @@ import 'katex/dist/katex.min.css';
 import './annotations.css';
 import { palettes } from '../../theme/monokai';
 import { createRasterizer, type RasterMode, type Rasterizer } from './raster';
-import { loadAnnotations, saveAnnotations, type UserAnnotations } from './storage';
+import type { Annotations } from '../../engine/types';
 import { drawDot, drawSegment, drawStroke, setPen, type Stroke, type UV } from './strokes';
 import { typeset } from './tex';
 
@@ -37,7 +37,9 @@ export class AnnotationLayer {
   private readonly scriptLabels = document.createElement('div');
   private readonly userLabels = document.createElement('div');
   private readonly rasterizer: Rasterizer;
-  private readonly user: UserAnnotations = loadAnnotations();
+  // Session only: a reload starts with a clean model (share links restore annotations).
+  private user: Annotations = { strokes: [], labels: [] };
+  private readonly changed = new Set<() => void>();
   private scriptKey = '';
   private dark: boolean | null = null;
   private drawing: { stroke: Stroke; last: UV | null } | null = null;
@@ -115,13 +117,13 @@ export class AnnotationLayer {
   endStroke() {
     if (!this.drawing) return;
     this.drawing = null;
-    saveAnnotations(this.user);
+    this.notify();
   }
 
   addLabel(at: UV, text: string, color: string) {
     this.user.labels.push({ u: at.u, v: at.v, text, color });
     this.renderUserLabels();
-    saveAnnotations(this.user);
+    this.notify();
     this.rasterizer.invalidate(true);
   }
 
@@ -132,8 +134,39 @@ export class AnnotationLayer {
     this.user.labels = [];
     this.redrawStrokes();
     this.renderUserLabels();
-    saveAnnotations(this.user);
+    this.notify();
     this.rasterizer.invalidate();
+  }
+
+  /** A deep copy of what the user drew. */
+  getUser(): Annotations {
+    return {
+      strokes: this.user.strokes.map((stroke) => ({ ...stroke, points: [...stroke.points] })),
+      labels: this.user.labels.map((label) => ({ ...label })),
+    };
+  }
+
+  /** Replaces what the user drew. */
+  setUser(annotations: Annotations) {
+    this.drawing = null;
+    this.user = {
+      strokes: annotations.strokes.map((stroke) => ({ ...stroke, points: [...stroke.points] })),
+      labels: annotations.labels.map((label) => ({ ...label })),
+    };
+    this.redrawStrokes();
+    this.renderUserLabels();
+    this.notify();
+    this.rasterizer.invalidate(true);
+  }
+
+  /** Calls `listener` after every finished change: stroke end, label, clear, replace. */
+  subscribe(listener: () => void): () => void {
+    this.changed.add(listener);
+    return () => this.changed.delete(listener);
+  }
+
+  private notify() {
+    this.changed.forEach((listener) => listener());
   }
 
   private redrawStrokes() {
