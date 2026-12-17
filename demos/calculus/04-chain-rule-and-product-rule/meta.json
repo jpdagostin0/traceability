@@ -1,0 +1,20 @@
+{
+  "title": "Visualizing the chain rule and product rule",
+  "series": "calculus",
+  "order": 4,
+  "summary": "Sums of functions add their slopes, a product is the area of a box whose two sides change at once, and a composition is a chain of number lines that stretch a nudge one after the other.",
+  "level": "introductory",
+  "sources": [
+    {
+      "file": "_2017/eoc/chapter4.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2017/eoc/chapter4.py"
+    }
+  ],
+  "video": {
+    "title": "Visualizing the chain rule and product rule | Chapter 4, Essence of calculus",
+    "url": "https://www.youtube.com/watch?v=YG15m2VwSjA"
+  },
+  "thumbnail": {
+    "time": 8.5
+  }
+}
