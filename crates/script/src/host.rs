@@ -2,20 +2,27 @@
 
 use wasm_bindgen::prelude::*;
 
+use crate::Responder;
+
 /// Owns the Lua state of one script worker.
 #[wasm_bindgen]
-pub struct ScriptHost {}
+pub struct ScriptHost {
+    responder: Responder,
+}
 
 #[wasm_bindgen]
 impl ScriptHost {
+    /// A host with no script loaded.
     #[wasm_bindgen(constructor)]
     pub fn new() -> ScriptHost {
-        ScriptHost {}
+        ScriptHost {
+            responder: Responder::new(),
+        }
     }
 
     /// Handles one `ScriptRequest` buffer and returns one `ScriptResponse` buffer.
     pub fn handle(&mut self, request: &[u8]) -> Vec<u8> {
-        crate::respond(request)
+        self.responder.handle(request)
     }
 }
 
