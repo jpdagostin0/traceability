@@ -52,10 +52,6 @@ impl Diagnostics {
         });
     }
 
-    pub fn has_errors(&self) -> bool {
-        self.list.iter().any(|d| d.level == Level::Error)
-    }
-
     /// All diagnostics, sorted by location so output is stable.
     pub fn into_sorted(mut self) -> Vec<Diagnostic> {
         self.list.sort();
