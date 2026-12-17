@@ -39,4 +39,31 @@ describe('TexRenderer', () => {
     await tex.ready;
     expect(tex.toPaths('\\mathbb{R}')).toMatch(/\t/);
   });
+
+  it('typesets the alphabets scenes use without loading glyphs on demand', async () => {
+    await tex.ready;
+    const loads: string[] = [];
+    const warn = console.warn;
+    console.warn = (...args: unknown[]) => void loads.push(args.map(String).join(' '));
+    try {
+      for (const source of ['\\mathbb R^2 \\to \\mathbb R^3', '\\mathfrak{g} \\mathcal{L} \\mathscr{F} \\perp']) {
+        const out = tex.toPaths(source);
+        expect(out, source).not.toBeNull();
+        expect(out!.split('\n').length, source).toBeGreaterThan(2);
+      }
+    } finally {
+      console.warn = warn;
+    }
+    expect(loads).toEqual([]);
+  });
+
+  it('loads bold and sans-serif glyphs on demand', async () => {
+    await tex.ready;
+    let out = tex.toPaths('\\boldsymbol{x} + \\mathsf{A}');
+    for (let tries = 0; out === null && tries < 50; tries++) {
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      out = tex.toPaths('\\boldsymbol{x} + \\mathsf{A}');
+    }
+    expect(out!.split('\n')).toHaveLength(3);
+  });
 });

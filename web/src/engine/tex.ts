@@ -10,6 +10,7 @@ import { RegisterHTMLHandler } from '@mathjax/src/js/handlers/html.js';
 import type { LiteElement } from '@mathjax/src/js/adaptors/lite/Element.js';
 import '@mathjax/src/js/input/tex/base/BaseConfiguration.js';
 import '@mathjax/src/js/input/tex/ams/AmsConfiguration.js';
+import '@mathjax/src/js/input/tex/boldsymbol/BoldsymbolConfiguration.js';
 import '@mathjax/src/js/input/tex/color/ColorConfiguration.js';
 import '@mathjax/src/js/input/tex/textmacros/TextMacrosConfiguration.js';
 import { MathJaxNewcmFont } from '@mathjax/mathjax-newcm-font/js/svg.js';
@@ -21,7 +22,7 @@ export type Matrix = [number, number, number, number, number, number];
 const fontUnits: Matrix = [0.001, 0, 0, -0.001, 0, 0];
 
 /** Glyph ranges MathJax loads on demand, fetched up front so typesetting stays synchronous. */
-const preloaded = ['double-struck', 'calligraphic', 'script', 'fraktur', 'arrows', 'symbols', 'accents'];
+const preloaded = ['double-struck', 'calligraphic', 'script', 'fraktur', 'arrows', 'symbols', 'accents', 'math', 'marrows', 'mshapes'];
 
 const dynamicFiles = import.meta.glob('/node_modules/@mathjax/mathjax-newcm-font/mjs/svg/dynamic/*.js');
 
@@ -96,7 +97,7 @@ export class TexRenderer {
     };
     RegisterHTMLHandler(this.adaptor);
     this.doc = mathjax.document('', {
-      InputJax: new TeX({ packages: ['base', 'ams', 'textmacros', 'color'] }),
+      InputJax: new TeX({ packages: ['base', 'ams', 'boldsymbol', 'textmacros', 'color'] }),
       OutputJax: new SVG({ fontData: MathJaxNewcmFont, fontCache: 'none', linebreaks: { inline: false } }),
     });
     const font = (this.doc.outputJax as unknown as { font: MathJaxNewcmFont }).font;
