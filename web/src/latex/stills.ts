@@ -1,4 +1,5 @@
 import type { Engine, StillOptions, ViewSpec } from '../engine/types';
+import { aspect } from './view';
 
 /** Stills kept as object URLs; the oldest are revoked beyond this. */
 const capacity = 24;
@@ -69,5 +70,5 @@ export function requestStill(engine: Engine, spec: ViewSpec, size: StillOptions,
 /** Still size for a figure displayed `cssWidth` pixels wide: twice that, 4:3, capped. */
 export function stillSize(cssWidth: number): StillOptions {
   const width = Math.min(maxStillWidth, Math.max(16, Math.round(cssWidth * 2)));
-  return { width, height: Math.round((width * 3) / 4) };
+  return { width, height: Math.round(width * aspect) };
 }
