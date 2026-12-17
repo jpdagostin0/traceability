@@ -372,6 +372,54 @@ Uploaded project files are read-only to scripts.
 `require 'a.b'` loads `a/b.lua` or `a/b/init.lua` from the project files,
 once per script load, like Lua 5.1's `require` with a single loader.
 
+### `mat` and `Matrix`
+
+A global `mat` module brings dense real matrices with MATLAB semantics,
+backed by faer (`crates/script/src/api/mat/`). A `Matrix` is a userdata
+holding a column-major `faer::Mat<f64>`; every `mat` function taking a
+matrix first is also a method (`A:inv()` is `mat.inv(A)`), and anywhere a
+matrix is expected a number or a table of rows works too.
+
+- Construction: `mat{{1, 2}, {3, 4}}` (= `mat.new`; a flat list is a column,
+  tables of matrices concatenate blocks), `zeros ones eye rand randn diag
+  linspace range/colon repmat reshape horzcat vertcat meshgrid magic
+  fromPoints copy`. `rand`/`randn` are seeded identically on every load;
+  `mat.seed(n)` reseeds.
+- Indexing (1-based): `A:get(i, j)`, `A(i, j)`, `A[k]` (column-major),
+  `A:set`, `A[k] = x`, `A:row(i)`, `A:col(j)`, `A:sub(rows, cols)` /
+  `A(rows, cols)` with numbers, lists, vectors or `':'`, `A:setsub`, `size
+  rows cols numel length isempty totable tolist points`, `A.T`.
+- Operators: `+`, `-` and `%` broadcast scalars and singleton dimensions, `*` is
+  the matrix product, `A / B` solves `A * inv(B)`, `A ^ k` is the matrix
+  power, `==` compares exactly (`A:equals(B, tol)` with a tolerance). The
+  element-wise forms are `emul ediv epow mod rem atan2 map` and the scalar
+  functions `abs sqrt exp log log2 log10 sin cos tan asin acos atan sinh
+  cosh tanh floor ceil round fix sign`.
+- Reductions along `dim` (1 = down the columns by default, the first
+  non-singleton for vectors, which reduce to a number): `sum prod mean
+  median std var min max` (with indices), `cumsum cumprod any all`, plus
+  `norm dot cross trace det rank cond`.
+- Linear algebra: `solve`/`mldivide` (LU; least squares by column-pivoted
+  QR for tall systems, minimum norm for wide ones), `inv pinv lu qr chol svd
+  eig null orth expm kron`. `eig` of a symmetric matrix returns real
+  eigenvalues (ascending) and orthonormal eigenvectors; otherwise it returns
+  the real and imaginary parts of the eigenvalues and eigenvectors as four
+  matrices.
+- Utilities: `find sort unique fliplr flipud circshift trapz cumtrapz diff
+  interp1 polyfit polyval roots` (companion matrix eigenvalues, real and
+  imaginary parts).
+- `tostring(A)` prints like MATLAB's `format short`: aligned columns,
+  integers without decimals, a common `1.0e+05 *` factor for very large or
+  small values, and corners only for matrices over 20x10.
+- `mat.globals()` copies the functions into globals (`magic(4)`, `inv(A)`)
+  without replacing existing ones; off by default.
+
+Errors name the function and the sizes involved
+(`mat.mul: inner dimensions 3x2 and 3x2 do not agree`). Allocations count
+against no Lua memory limit, so constructors cap a matrix at 2^24 elements.
+faer runs single-threaded; its wasm build carries SIMD128 code paths that
+stay disabled at run time, so `just wasm-opt` enables SIMD validation.
+
 ### `Pass`
 
 | Method | Effect |
@@ -382,6 +430,7 @@ once per script load, like Lua 5.1's `require` with a single loader.
 | `pl:translate(x, y, z)` | |
 | `pl:rotate(angle, ax, ay, az)` | Radians about an axis |
 | `pl:scale(x, y, z)` | `y` and `z` default to `x` |
+| `pl:transform(M)` | Compose a 4x4 (column vectors, translation in the last column) or 3x3 matrix |
 | `pl:surface(fn, opts)` | Tessellate `fn(u, v) -> x, y, z` |
 | `pl:sphere(x, y, z, radius)` | |
 | `pl:torus(x, y, z, radius, thickness)` | Ring radius and tube radius |
