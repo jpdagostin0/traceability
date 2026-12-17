@@ -5,6 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="dark light" />
     <title>Traceability</title>
+    <meta
+      name="description"
+      content="Traceability is a browser playground for LaTeX documents with live 3D figures: write Lua scenes, see them rendered with WebGPU beside the typeset page, and read interactive math textbooks."
+    />
+    <meta property="og:title" content="Traceability" />
+    <meta
+      property="og:description"
+      content="A browser playground for LaTeX documents with live 3D figures scripted in Lua and rendered with WebGPU."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://tr.jpld001.workers.dev/" />
+    <meta name="twitter:card" content="summary" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <!-- Runs before the first paint so the stored theme never flashes. Keep the
          table in step with src/theme/themes.ts (a test checks it). -->
@@ -28,6 +40,10 @@
         root.dataset.bsTheme = theme[0];
         root.style.colorScheme = theme[0];
         root.style.backgroundColor = theme[1];
+        // The typeset font option (src/theme/dyslexicFont.ts) loads its font later; the class is set now.
+        try {
+          if (localStorage.getItem('traceability.dyslexic-font') === 'on') root.classList.add('font-dyslexic');
+        } catch (e) {}
       })();
     </script>
   </head>
