@@ -201,14 +201,6 @@ fn lua_sections(
     summaries: BTreeMap<String, String>,
     diags: &mut Diagnostics,
 ) -> Vec<ApiSection> {
-    // Lowercase @luamodule roots other than `pipeline` are globals too.
-    let modules: HashSet<String> = summaries
-        .keys()
-        .filter_map(|name| name.split(['.', ':']).next())
-        .filter(|root| root.chars().next().is_some_and(char::is_lowercase))
-        .map(str::to_owned)
-        .collect();
-
     let mut sigs: Vec<Vec<LuaSig>> = Vec::new();
     for entry in &entries {
         let mut parsed = Vec::new();
@@ -241,6 +233,30 @@ fn lua_sections(
             }
         }
     }
+
+    // `@luamodule pass` means the class of the `pass` receiver: a name
+    // typed by a parameter or used before `:` in a signature.
+    let method_roots: HashSet<&str> = sigs
+        .iter()
+        .flatten()
+        .filter(|sig| sig.method && sig.root() != GLOBAL)
+        .map(|sig| sig.root())
+        .collect();
+    let summaries: BTreeMap<String, String> = summaries
+        .into_iter()
+        .map(|(name, summary)| match receivers.get(&name) {
+            Some(class) => (class.clone(), summary),
+            None if method_roots.contains(name.as_str()) => (capitalise(&name), summary),
+            None => (name, summary),
+        })
+        .collect();
+    // Other lowercase @luamodule roots are global tables like `pipeline`.
+    let modules: HashSet<String> = summaries
+        .keys()
+        .filter_map(|name| name.split(['.', ':']).next())
+        .filter(|root| root.chars().next().is_some_and(char::is_lowercase))
+        .map(str::to_owned)
+        .collect();
 
     let mut placed = Vec::new();
     let mut used = HashSet::new();
@@ -623,6 +639,27 @@ mod tests {
     fn impl_block_docs_count() {
         let (docs, _) = build_from("/// @luamodule Pass\n/// Draws.\nimpl UserData for Pass {}\n");
         assert_eq!(docs.references[0].sections[0].summary, "Draws.");
+    }
+
+    #[test]
+    fn luamodule_on_a_receiver_names_its_class() {
+        let (docs, _) = build_from(
+            "//! @luamodule pass\n//! Draws.\n\n/// @brief A.\n/// @lua function pipeline.draw(pass)\n/// @param pass `Pass`\nfn a() {}\n/// @brief B.\n/// @lua pass:push()\nfn b() {}\n",
+        );
+        let sections: Vec<(&str, &str)> = docs.references[0]
+            .sections
+            .iter()
+            .map(|s| (s.id.as_str(), s.summary.as_str()))
+            .collect();
+        assert_eq!(sections, [("pipeline", ""), ("Pass", "Draws.")]);
+        let (docs, _) = build_from(
+            "//! @luamodule track\n//! Keyframes.\n\n/// @brief A.\n/// @lua track:get()\nfn a() {}\n",
+        );
+        let section = &docs.references[0].sections[0];
+        assert_eq!(
+            (section.id.as_str(), section.summary.as_str()),
+            ("Track", "Keyframes.")
+        );
     }
 
     #[test]

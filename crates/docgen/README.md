@@ -108,6 +108,9 @@ definitions (`Config.timeline`).
      (`track:get` -> `Track`).
 
 All of a class's fields go in that class's section, however deep the name.
+`@luamodule` takes the class name (`@luamodule Pass`) or, equivalently, the
+receiver (`@luamodule pass`, resolved by the rules above whenever `pass` is a
+typed parameter or appears before `:` in a signature).
 
 **Ids.** Module items: the name with `:` as `.` (`pipeline.timeline.track`).
 Class items: class plus the rest of the name (`Pass.surface`,
