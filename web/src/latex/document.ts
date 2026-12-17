@@ -13,6 +13,7 @@ const parser = getParser({
     parea: { signature: '' },
     ptrack: { signature: 'm' },
     pview: { signature: 'o' },
+    includegraphics: { signature: 's o m' },
     textsc: { signature: 'm' },
     textup: { signature: 'm' },
     textnormal: { signature: 'm' },

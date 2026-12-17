@@ -104,6 +104,16 @@ function caption(node: Ast.Macro) {
   return el('figcaption', { className: 'tex-caption' }, [...prefix, ...lastArg(node)]);
 }
 
+/** A placeholder the React pass turns into an image from the project files. */
+function graphic(node: Ast.Macro) {
+  const options = optionalArg(node);
+  return el('span', {
+    className: 'tex-graphic-slot',
+    'data-graphic': argText(node),
+    'data-options': options ? printRaw(options) : '',
+  });
+}
+
 /** A placeholder the React pass turns into a live still of the scene. */
 function view(node: Ast.Macro) {
   const keys = marked<ViewMark>(node) ?? parseViewKeys(optionalArg(node));
@@ -129,6 +139,7 @@ export function replacements(outline: Outline) {
     centering: nothing,
     caption,
     pview: view,
+    includegraphics: graphic,
     maketitle: titleBlock(outline),
     section: heading('h2'),
     subsection: heading('h3'),

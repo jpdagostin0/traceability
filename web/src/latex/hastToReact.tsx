@@ -2,6 +2,7 @@ import type { Element, Root } from 'hast';
 import { toJsxRuntime, type Components, type ExtraProps } from 'hast-util-to-jsx-runtime';
 import type { ComponentProps, MouseEvent, ReactNode } from 'react';
 import { Fragment, jsx, jsxs } from 'react/jsx-runtime';
+import { Graphic } from './Graphic';
 import { PView } from './PView';
 import { TexMath } from './TexMath';
 
@@ -25,6 +26,10 @@ function UnknownMacro({ name, children }: { name: string; children: ReactNode })
 
 function Span({ node, ...props }: ComponentProps<'span'> & ExtraProps) {
   const names = classes(props);
+  const graphic = (props as Record<string, unknown>)['data-graphic'];
+  if (typeof graphic === 'string') {
+    return <Graphic path={graphic} options={String((props as Record<string, unknown>)['data-options'] ?? '')} />;
+  }
   if (names.includes('inline-math')) return <TexMath tex={textOf(node)} display={false} />;
   if (names.includes('macro')) {
     const name = names.find((n) => n.startsWith('macro-'))?.slice('macro-'.length) ?? '';
