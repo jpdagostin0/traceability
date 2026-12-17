@@ -1,0 +1,141 @@
+import type * as Ast from '@unified-latex/unified-latex-types';
+import { SKIP, visit } from '@unified-latex/unified-latex-util-visit';
+import { argText, envName, isMacro, isStarred, lastArg, mark } from './ast';
+import { numberedEnvironments, numberMath, stripLabels, type Counter, type Target } from './numbering';
+
+/** What the document says about itself, gathered before it is converted to HTML. */
+export interface Outline {
+  labels: Map<string, Target>;
+  title: Ast.Node[] | null;
+  authors: Ast.Node[][];
+  /** Null when `\date` is absent, which LaTeX prints as today. */
+  date: Ast.Node[] | null;
+  footnotes: Ast.Node[][];
+}
+
+export interface HeadingMark {
+  id: string;
+  number: string | null;
+}
+
+export interface MathMark {
+  id: string;
+  tex: string;
+}
+
+export interface FootnoteMark {
+  number: number;
+}
+
+/** Environment names that cannot clash with LaTeX ones, for blocks the outline inserts. */
+export const titleBlockEnv = 'sp:maketitle';
+export const footnotesEnv = 'sp:footnotes';
+
+const headingLevels = ['section', 'subsection', 'subsubsection'];
+
+function splitAuthors(nodes: Ast.Node[]): Ast.Node[][] {
+  const authors: Ast.Node[][] = [[]];
+  for (const node of nodes) {
+    if (isMacro(node, 'and')) authors.push([]);
+    else authors[authors.length - 1].push(node);
+  }
+  return authors.filter((author) => author.some((n) => n.type !== 'whitespace'));
+}
+
+/** The document body: the `document` environment if there is one, else everything. */
+export function body(root: Ast.Root): Ast.Node[] {
+  const doc = root.content.find((n): n is Ast.Environment => n.type === 'environment' && envName(n) === 'document');
+  return doc ? doc.content : root.content;
+}
+
+/**
+ * Numbers sections, equations and footnotes in document order, resolves
+ * labels, and marks the nodes with what the HTML pass needs. The HTML pass
+ * runs afterwards, so references may point forwards.
+ */
+export function outline(root: Ast.Root): Outline {
+  const result: Outline = { labels: new Map(), title: null, authors: [], date: null, footnotes: [] };
+  const counters = [0, 0, 0];
+  const equations: Counter = { value: 0 };
+  let headings = 0;
+  let maths = 0;
+  let current: Target = { id: '', number: '' };
+  const label = (key: string, target: Target) => {
+    if (key && !result.labels.has(key)) result.labels.set(key, target);
+  };
+
+  visit(root, (node) => {
+    if (Array.isArray(node) || node.type === 'argument') return;
+    if (node.type === 'macro') {
+      const level = headingLevels.indexOf(node.content);
+      if (level >= 0) {
+        const id = `tex-sec-${++headings}`;
+        let number: string | null = null;
+        if (!isStarred(node)) {
+          counters[level]++;
+          counters.fill(0, level + 1);
+          number = counters.slice(0, level + 1).join('.');
+          current = { id, number };
+        }
+        mark<HeadingMark>(node, { id, number });
+        return;
+      }
+      switch (node.content) {
+        case 'label':
+          label(argText(node), current);
+          return;
+        case 'title':
+          result.title = lastArg(node);
+          return SKIP;
+        case 'author':
+          result.authors = splitAuthors(lastArg(node));
+          return SKIP;
+        case 'date':
+          result.date = lastArg(node);
+          return SKIP;
+        case 'footnote':
+          result.footnotes.push(structuredClone(lastArg(node)));
+          mark<FootnoteMark>(node, { number: result.footnotes.length });
+          return SKIP;
+      }
+      return;
+    }
+    if (node.type === 'mathenv' && numberedEnvironments.has(envName(node).replace(/\*$/, ''))) {
+      const id = `tex-math-${++maths}`;
+      const { tex, labels } = numberMath(node, equations);
+      for (const [key, number] of labels) label(key, { id, number });
+      mark<MathMark>(node, { id, tex });
+      return SKIP;
+    }
+    if (node.type === 'inlinemath' || node.type === 'displaymath') {
+      for (const key of stripLabels(node)) label(key, current);
+      return SKIP;
+    }
+  });
+
+  const content = body(root);
+  const at = content.findIndex((n) => isMacro(n, 'maketitle'));
+  if (at >= 0) content[at] = { type: 'environment', env: titleBlockEnv, content: [] };
+  if (result.footnotes.length > 0) content.push({ type: 'environment', env: footnotesEnv, content: [] });
+  gobbleSpaces(root);
+  return result;
+}
+
+/** Commands without arguments that print text, after which TeX skips a space. */
+const textCommands = new Set(['LaTeX', 'TeX', 'today', 'textbackslash', 'ldots', 'dots']);
+
+/** TeX ends a control word at the first non-letter and drops the spaces after it. */
+function gobbleSpaces(root: Ast.Root) {
+  visit(
+    root,
+    (nodes) => {
+      for (let i = nodes.length - 2; i >= 0; i--) {
+        const node = nodes[i];
+        if (isMacro(node) && textCommands.has(node.content) && !node.args?.length && nodes[i + 1].type === 'whitespace') {
+          nodes.splice(i + 1, 1);
+        }
+      }
+    },
+    { includeArrays: true, test: Array.isArray },
+  );
+}
