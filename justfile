@@ -87,6 +87,31 @@ wasm-view profile="release":
 # Builds both wasm stages. Profile: dev or release.
 wasm profile="release": (wasm-script profile) (wasm-view profile)
 
+# Shrinks the release wasm with wasm-opt: hosts cap static files at 25 MiB.
+wasm-opt:
+    #!/bin/sh
+    set -eu
+    opt="{{root}}/web/node_modules/.bin/wasm-opt"
+    [ -x "$opt" ] || just npm
+    for wasm in "{{root}}"/web/src/wasm/*/*_bg.wasm; do
+        "$opt" -all -Oz "$wasm" -o "$wasm.opt"
+        mv "$wasm.opt" "$wasm"
+        echo "$(basename "$wasm"): $(wc -c < "$wasm") bytes"
+    done
+
+# Builds the static site into web/dist (release wasm, optimised).
+site: (wasm "release") wasm-opt npm
+    cd web && npm run build
+    find web/dist -type f -size +25M -exec sh -c 'echo "$1 is over 25 MiB" >&2; exit 1' sh {} \;
+
+# Deploys web/dist to Cloudflare Workers static assets (wrangler.jsonc).
+deploy: site
+    cd web && npx wrangler deploy --config ../wrangler.jsonc
+
+# Deploys web/dist to a Cloudflare Pages project instead.
+deploy-pages project="traceability": site
+    cd web && npx wrangler pages deploy dist --project-name {{project}}
+
 # Regenerates web/src/generated/api.json and lua/library/pipeline.lua. `just docs --check` only checks.
 docs *args:
     cargo run -q -p pipeline-docgen -- {{args}}
