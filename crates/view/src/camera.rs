@@ -1,5 +1,7 @@
 //! The orbit camera and what the pointer buttons mean for each tool.
 
+use std::f32::consts::{FRAC_PI_4, PI, TAU};
+
 use bevy::prelude::*;
 use bevy::render::view::Tonemapping;
 use bevy::window::RequestRedraw;
@@ -73,6 +75,10 @@ pub struct CameraReport {
 const YAW: f32 = 0.6;
 const PITCH: f32 = 0.45;
 const EMPTY_SCENE_RADIUS: f32 = 2.0;
+/// Room left around the model when framing it, as a factor of its radius.
+const FRAME_MARGIN: f32 = 1.15;
+/// Steepest pitch framing turns to, just short of straight up or down.
+const MAX_PITCH: f32 = 1.55;
 
 pub fn plugin(app: &mut App) {
     app.add_plugins(PanOrbitCameraPlugin)
@@ -156,17 +162,20 @@ fn frame_model(
         _ => 0.4,
     };
     camera.target_focus = center;
-    camera.target_radius = radius.max(0.01) / half_angle.sin() * 1.15;
+    camera.target_radius = radius.max(0.01) / half_angle.sin() * FRAME_MARGIN;
     if !keep_angles {
         let (yaw, pitch) = angles.unwrap_or((YAW, PITCH));
         // Turn the short way round from wherever orbiting left the yaw.
         let current = camera.target_yaw;
-        let turn = (yaw - current + std::f32::consts::PI).rem_euclid(std::f32::consts::TAU)
-            - std::f32::consts::PI;
-        camera.target_yaw = current + turn;
-        camera.target_pitch = pitch.clamp(-1.55, 1.55);
+        camera.target_yaw = current + wrap_angle(yaw - current);
+        camera.target_pitch = pitch.clamp(-MAX_PITCH, MAX_PITCH);
     }
     camera.force_update = true;
+}
+
+/// `angle` turned into `(-pi, pi]`, give or take rounding.
+fn wrap_angle(angle: f32) -> f32 {
+    (angle + PI).rem_euclid(TAU) - PI
 }
 
 /// Moves the camera to `pose` at once, skipping the easing.
@@ -219,8 +228,7 @@ fn report(
         return;
     }
     // Orbiting accumulates whole turns; the page gets the equivalent angle in (-pi, pi].
-    pose.yaw =
-        (pose.yaw + std::f32::consts::PI).rem_euclid(std::f32::consts::TAU) - std::f32::consts::PI;
+    pose.yaw = wrap_angle(pose.yaw);
     state.force = false;
     state.last = Some(pose);
     events::camera_changed(&pose);
@@ -252,7 +260,7 @@ fn report_moves(
     last.0 = Some(pose);
     let fov = match projection {
         Projection::Perspective(perspective) => perspective.fov,
-        _ => std::f32::consts::FRAC_PI_4,
+        _ => FRAC_PI_4,
     };
     events::camera_moved(&pose, fov);
 }
