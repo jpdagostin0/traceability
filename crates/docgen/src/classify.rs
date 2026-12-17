@@ -620,6 +620,8 @@ mod tests {
             ("util", "Helpers.")
         );
         assert_eq!(section.items[0].kind, ItemKind::Function);
+        let lua = crate::meta::write(&docs);
+        assert!(lua.contains("\n---@class util\nutil = {}\n"), "{lua}");
     }
 
     #[test]

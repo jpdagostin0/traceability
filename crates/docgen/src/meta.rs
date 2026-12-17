@@ -40,7 +40,9 @@ pub fn write(docs: &ApiDocs) -> String {
         return out;
     };
 
-    let is_module = |s: &ApiSection| s.id.split(['.', ':']).next() == Some(GLOBAL);
+    // Lowercase roots (`pipeline`, `mat`) are global tables; classes are
+    // capitalised.
+    let is_module = |s: &ApiSection| s.id.chars().next().is_some_and(char::is_lowercase);
     let mut modules: BTreeMap<String, Option<&ApiSection>> = BTreeMap::new();
     for section in lua.sections.iter().filter(|s| is_module(s)) {
         let parts: Vec<&str> = section.id.split('.').collect();
