@@ -3,6 +3,7 @@
 import { getColorMode } from '../theme/colorMode';
 import { palettes } from '../theme/monokai';
 import { labelCode, strokeCode } from '../viewport/annotations/code';
+import { cameraAt } from './cameraPath';
 import { AnnotationLayer } from '../viewport/annotations/layer';
 import { LabelInput } from '../viewport/annotations/labelInput';
 import { CalloutOverlay } from '../viewport/overlay/callouts';
@@ -78,6 +79,7 @@ export function createEngine(options: EngineOptions = {}): Engine {
     tool: 'orbit',
     pen: { color: palettes.dark.red, width: 8 },
     camera: null,
+    frameTime: null,
     sceneRevision: 0,
   };
   const listeners = new Set<() => void>();
@@ -188,6 +190,7 @@ export function createEngine(options: EngineOptions = {}): Engine {
     const ofGeneration = generation;
     wantTime = null;
     evaluating = true;
+    const started = performance.now();
     try {
       const { bytes, response } = await script.request(call);
       if (ofGeneration !== generation) return;
@@ -204,7 +207,8 @@ export function createEngine(options: EngineOptions = {}): Engine {
       callouts.setCallouts(scene.callouts);
       shapes = scene.shapes;
       const stats = scene.stats;
-      set(stageFailed ? { frame: stats } : { frame: stats, problem: null });
+      const frameTime = performance.now() - started;
+      set(stageFailed ? { frame: stats, frameTime } : { frame: stats, frameTime, problem: null });
     } catch (error) {
       onFailure(error, call);
     } finally {
@@ -217,6 +221,14 @@ export function createEngine(options: EngineOptions = {}): Engine {
   const requestFrame = (time: number) => {
     wantTime = time;
     void pumpFrame();
+  };
+
+  /** Moves the camera along the script's keyframes to `time`, unless the user holds it. */
+  const followCamera = (time: number) => {
+    const pose = cameraAt(state.info?.camera ?? [], time);
+    if (!pose || view.dragging) return;
+    view.command(setCamera(pose), 'camera');
+    set({ camera: pose });
   };
 
   const requestSamples = async () => {
@@ -282,6 +294,7 @@ export function createEngine(options: EngineOptions = {}): Engine {
       if (!info.looping) {
         set({ time: info.duration });
         requestFrame(info.duration);
+        followCamera(info.duration);
         pause();
         return;
       }
@@ -289,6 +302,7 @@ export function createEngine(options: EngineOptions = {}): Engine {
     }
     set({ time });
     requestFrame(time);
+    followCamera(time);
     raf = requestAnimationFrame(tick);
   };
 
@@ -427,6 +441,7 @@ export function createEngine(options: EngineOptions = {}): Engine {
       const clamped = Math.max(0, duration === undefined ? time : Math.min(time, duration));
       set({ time: clamped });
       requestFrame(clamped);
+      followCamera(clamped);
     },
     play() {
       const info = state.info;
@@ -472,6 +487,7 @@ export function createEngine(options: EngineOptions = {}): Engine {
       return decodeObj(response);
     },
     captureView: () => (state.camera ? { time: state.time, camera: state.camera } : null),
+    keyframedCamera: (time) => cameraAt(state.info?.camera ?? [], time),
     showView(spec) {
       pause();
       engine.seek(spec.time);

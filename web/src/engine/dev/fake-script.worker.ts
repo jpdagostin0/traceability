@@ -140,7 +140,7 @@ function handle(bytes: Uint8Array): Uint8Array {
         ]);
         const track = Track.createTrack(b, b.createString('volume'), b.createString('u³'), keyframes);
         const tracks = ScriptInfo.createTracksVector(b, [track]);
-        return ScriptInfo.createScriptInfo(b, b.createString('Breathing torus'), duration, 30, true, tracks);
+        return ScriptInfo.createScriptInfo(b, b.createString('Breathing torus'), duration, 30, true, tracks, 0);
       });
     case ScriptRequestBody.Evaluate:
       return respond(id, ScriptResponseBody.Frame, (b) => frame(b, (request.body(new Evaluate()) as Evaluate).time()));

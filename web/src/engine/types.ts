@@ -20,6 +20,12 @@ export interface Track {
   keyframes: Keyframe[];
 }
 
+/** A camera pose pinned at a time by `t.camera` in `pipeline.conf`. */
+export interface CameraKeyframe {
+  time: number;
+  pose: CameraPose;
+}
+
 /** What a loaded script declares about its timeline. */
 export interface ScriptInfo {
   title: string;
@@ -28,6 +34,8 @@ export interface ScriptInfo {
   fps: number;
   looping: boolean;
   tracks: Track[];
+  /** Camera keyframes sorted by time; empty when the script sets none. */
+  camera: CameraKeyframe[];
 }
 
 /** Measurements of the frame currently on screen. */
@@ -181,8 +189,13 @@ export interface EngineState {
   logs: string[];
   tool: Tool;
   pen: Pen;
-  /** The interactive camera, once the view has reported it. */
+  /**
+   * The interactive camera, once the view has reported it, or the pose the
+   * engine moved it to along the script's camera keyframes.
+   */
   camera: CameraPose | null;
+  /** Milliseconds the script took for the last frame on screen. */
+  frameTime: number | null;
   /**
    * Bumped whenever a still of the same `ViewSpec` could look different: a new
    * script loaded, the annotation texture or the theme changed. Cached stills
@@ -234,6 +247,9 @@ export interface Engine {
 
   /** The current time and camera, or null before the view reported a camera. */
   captureView(): ViewSpec | null;
+
+  /** The camera the script's keyframes give at `time`; null when it sets none. */
+  keyframedCamera(time: number): CameraPose | null;
 
   /** Seeks to `spec.time` (pausing playback) and moves the camera to `spec.camera`. */
   showView(spec: ViewSpec): void;

@@ -23,6 +23,8 @@ export class ViewHost {
   lastPointer = { x: 0, y: 0 };
   /** Where the pointer last moved over the stage, in stage pixels. */
   pointer = { x: 0, y: 0 };
+  /** Whether a pointer button pressed on the stage is still held. */
+  dragging = false;
 
   private readonly canvas = document.createElement('canvas');
   /** Shows the frames when they are read back instead of presented (see readback.ts). */
@@ -46,7 +48,18 @@ export class ViewHost {
       const box = this.stage.getBoundingClientRect();
       return { x: event.clientX - box.left, y: event.clientY - box.top };
     };
-    this.stage.addEventListener('pointerdown', (event) => (this.lastPointer = onStage(event)), { capture: true });
+    this.stage.addEventListener(
+      'pointerdown',
+      (event) => {
+        this.lastPointer = onStage(event);
+        this.dragging = true;
+      },
+      { capture: true },
+    );
+    // The button may come up outside the stage.
+    for (const type of ['pointerup', 'pointercancel'] as const) {
+      window.addEventListener(type, () => (this.dragging = false), { capture: true });
+    }
     this.stage.addEventListener('pointermove', (event) => (this.pointer = onStage(event)), { capture: true });
     Object.assign(this.stage.style, { position: 'relative', width: '100%', height: '100%', overflow: 'hidden' });
     Object.assign(this.overlay.style, { position: 'absolute', inset: '0', pointerEvents: 'none' });

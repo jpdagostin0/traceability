@@ -40,6 +40,7 @@ import {
   Vec2,
 } from '../proto/pipeline';
 import type {
+  CameraKeyframe,
   CameraPose,
   CameraView,
   Easing,
@@ -131,12 +132,18 @@ export function decodeInfo(response: ScriptResponse): ScriptInfo {
       }),
     };
   });
+  const camera = Array.from({ length: info.cameraLength() }, (_, i) => {
+    const key = info.camera(i)!;
+    const pose = key.pose();
+    return { time: key.time(), pose: pose ? decodePose(pose) : null };
+  }).filter((key): key is CameraKeyframe => key.pose !== null);
   return {
     title: info.title() ?? 'Untitled',
     duration: info.duration(),
     fps: info.fps(),
     looping: info.looping(),
     tracks,
+    camera,
   };
 }
 
