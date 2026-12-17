@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useEngine } from '../engine/react';
 import { useProject } from '../project/context';
+import { engineLease } from '../project/lease';
 import { projectSession } from '../project/session';
 import { BottomBar } from './BottomBar';
 import { HistoryDialog } from './HistoryDialog';
@@ -14,7 +15,11 @@ import { Workspace } from './Workspace';
 /** How long (ms) the script must stay unchanged before it is sent to the engine. */
 const sourceDelay = 300;
 
-/** Sends the script to the engine once it has stopped changing for `sourceDelay`, and right away at startup. */
+/**
+ * Sends the script to the engine once it has stopped changing for
+ * `sourceDelay`, and right away at startup; not while another page holds
+ * the engine, which sends it back when done.
+ */
 function useScriptSource(source: string) {
   const engine = useEngine();
   const loaded = useRef(false);
@@ -22,7 +27,7 @@ function useScriptSource(source: string) {
     const timer = window.setTimeout(
       () => {
         loaded.current = true;
-        engine.setSource(source);
+        if (!engineLease.active()) engine.setSource(source);
       },
       loaded.current ? sourceDelay : 0,
     );
