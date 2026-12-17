@@ -3,6 +3,7 @@ import { jsPDF } from 'jspdf';
 import type { Engine, ViewSpec } from '../engine/types';
 import { aspect } from '../latex/view';
 import { maxStillWidth, requestStill } from '../latex/stills';
+import { setPaletteVariables } from '../theme/colorMode';
 import { palettes } from '../theme/monokai';
 import { slug } from './format';
 
@@ -37,12 +38,7 @@ function printHost(): HTMLElement {
   host.className = 'tex-print';
   host.dataset.bsTheme = 'light';
   host.style.width = `${layoutWidth}px`;
-  for (const [name, value] of Object.entries(palettes.light)) {
-    const variable = `--mk-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
-    const rgb = Number.parseInt(value.slice(1), 16);
-    host.style.setProperty(variable, value);
-    host.style.setProperty(`${variable}-rgb`, `${rgb >> 16}, ${(rgb >> 8) & 0xff}, ${rgb & 0xff}`);
-  }
+  setPaletteVariables(host.style, palettes.light);
   document.body.append(host);
   return host;
 }

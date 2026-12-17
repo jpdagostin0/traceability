@@ -26,17 +26,22 @@ function triplet(hex: string): string {
   return `${value >> 16}, ${(value >> 8) & 0xff}, ${value & 0xff}`;
 }
 
+/** Sets `palette` on `style` as `--mk-*` variables, each with an `--mk-*-rgb` triplet. */
+export function setPaletteVariables(style: CSSStyleDeclaration, palette: Palette) {
+  for (const [name, value] of Object.entries(palette)) {
+    const variable = `--mk-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
+    style.setProperty(variable, value);
+    style.setProperty(`${variable}-rgb`, triplet(value));
+  }
+}
+
 function apply() {
   const root = document.documentElement;
   root.dataset.bsTheme = theme.mode;
   root.dataset.theme = theme.id;
   root.style.backgroundColor = theme.palette.background;
   root.style.colorScheme = theme.mode;
-  for (const [name, value] of Object.entries(theme.palette)) {
-    const variable = `--mk-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
-    root.style.setProperty(variable, value);
-    root.style.setProperty(`${variable}-rgb`, triplet(value));
-  }
+  setPaletteVariables(root.style, theme.palette);
 }
 
 apply();
