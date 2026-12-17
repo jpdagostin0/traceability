@@ -350,3 +350,208 @@ fn three_d_scenes_draw_surfaces_and_fixed_text() {
     let config = &runtime.info().unwrap().config;
     assert!(config.camera.len() > 10);
 }
+
+#[test]
+fn background_rectangles_cover_what_was_drawn_before() {
+    let (_, logs) = load(
+        "local scene = m.Scene()
+         local plane = m.NumberPlane()
+         scene:add(plane)
+         local t = m.Text('label')
+         local back = m.BackgroundRectangle(t)
+         scene:add(m.VGroup(back, t))
+         -- The backing given after its text still goes under it.
+         local u = m.Text('other')
+         scene:add(m.VGroup(u, m.BackgroundRectangle(u)))
+         local leaves = scene.checkpoints[#scene.checkpoints].leaves
+         local at = {}
+         for i, leaf in ipairs(leaves) do at[leaf] = i end
+         local last_plane = 0
+         for _, leaf in ipairs(plane:family_leaves()) do last_plane = math.max(last_plane, at[leaf]) end
+         print(at[back] > last_plane, at[back] + 1 == at[t], at[u] - 1 == at[leaves[at[u] - 1]],
+           leaves[at[u] - 1].backing == u)",
+    );
+    assert_eq!(logs, ["true\ttrue\ttrue\ttrue"]);
+}
+
+#[test]
+fn fade_out_removes_members_added_on_their_own() {
+    let (mut runtime, _) = load(
+        "local scene = m.Scene()
+         local a, b = m.Square(), m.Circle()
+         scene:play(m.LaggedStartMap(m.FadeIn, m.VGroup(a, b)))
+         scene:add(a, b)
+         scene:play(m.FadeOut(m.VGroup(a, b)))
+         scene:wait(1)
+         scene:install()",
+    );
+    assert!(!runtime.frame(0.5).unwrap().drawing.positions.is_empty());
+    assert!(runtime.frame(2.5).unwrap().drawing.positions.is_empty());
+}
+
+#[test]
+fn axes_keep_ranges_and_points_align() {
+    let (_, logs) = load(
+        "local axes = m.Axes({ x_range = { 0, 5, 1 }, y_range = { 0, 9, 1 } })
+         print(axes.x_range[2], axes.y_range[2], m.ThreeDAxes({ z_range = { -2, 2, 1 } }).z_range[1])
+         local s = m.Square({ side_length = 1 })
+         s:align_to(axes:c2p(1, 0), m.RIGHT)
+         s:align_to({ 0, 2, 0 }, m.UP)
+         print(math.abs(s:get_right()[1] - axes:c2p(1, 0)[1]) < 1e-9, math.abs(s:get_top()[2] - 2) < 1e-9)",
+    );
+    assert_eq!(logs, ["5\t9\t-2", "true\ttrue"]);
+}
+
+#[test]
+fn clipped_plots_stop_at_the_window() {
+    let (_, logs) = load(
+        "local axes = m.Axes({ x_range = { -3, 3, 1 }, y_range = { -2, 2, 1 } })
+         local graph = axes:plot(function(x) return x ^ 3 end, { clip = true })
+         local tan = axes:plot(math.tan, { clip = { -1, 1 } })
+         local lo, hi = graph:get_bounds()
+         print(#graph.submobjects, #tan.submobjects >= 2,
+           math.abs(hi[2] - axes:c2p(0, 2)[2]) < 1e-9, math.abs(lo[2] - axes:c2p(0, -2)[2]) < 1e-9,
+           graph.underlying_function(2) == 8)",
+    );
+    assert_eq!(logs, ["1\ttrue\ttrue\ttrue\ttrue"]);
+}
+
+#[test]
+fn stopped_ambient_rotation_keeps_later_moves_absolute() {
+    let (runtime, _) = load(
+        "local scene = m.ThreeDScene()
+         scene:set_camera_orientation({ phi = 60 * m.DEGREES, theta = -90 * m.DEGREES })
+         scene:add(m.ThreeDAxes())
+         scene:begin_ambient_camera_rotation(0.5)
+         scene:wait(2)
+         scene:stop_ambient_camera_rotation()
+         scene:wait(1)
+         scene:move_camera({ theta = 0, run_time = 1 })
+         scene:install()",
+    );
+    let config = &runtime.info().unwrap().config;
+    let at = |time: f64| pipeline_script::camera_path::pose_at(&config.camera, time).unwrap();
+    // While stopped the camera stays turned by 1 radian; the move ends at theta = 0.
+    let turned = at(2.5);
+    assert!((turned.yaw - 1.0).abs() < 1e-3, "{turned:?}");
+    let end = at(4.0);
+    assert!(
+        (end.yaw - std::f64::consts::FRAC_PI_2).abs() < 1e-6,
+        "{end:?}"
+    );
+}
+
+#[test]
+fn surfaces_take_colours_by_value() {
+    let (mut runtime, _) = load(
+        "local scene = m.ThreeDScene()
+         local axes = m.ThreeDAxes()
+         local s = m.Surface(function(u, v) return { u, v, u } end,
+           { u_range = { -2, 2 }, v_range = { -2, 2 }, resolution = { 8, 8 } })
+         s:set_fill_by_value(axes, { m.BLUE, m.RED }, 3)
+         scene:add(s)
+         scene:wait(1)
+         scene:install()",
+    );
+    let colors = &runtime.frame(0.5).unwrap().mesh.colors;
+    assert_eq!(colors.len(), 81);
+    // z = u runs from -2 (bluer) to 2 (redder) across the z axis' -4..4.
+    let (first, last) = (colors[0], colors[8]);
+    assert!(
+        first[0] < last[0] && first[2] > last[2],
+        "{first:?} {last:?}"
+    );
+}
+
+#[test]
+fn linear_transformation_scenes_move_plane_vectors_and_labels() {
+    let (_, logs) = load(
+        "local scene = m.LinearTransformationScene({ show_coordinates = true })
+         local v = scene:add_vector({ 1, 2 })
+         local label = m.Text('v'):move_to({ 1, 2.4, 0 })
+         scene:add_moving_mobject(label)
+         local blob = m.Circle({ radius = 0.5 }):move_to({ 2, 0, 0 })
+         scene:add_transformable_mobject(blob)
+         scene:apply_matrix({ { 0, -1 }, { 1, 0 } })
+         local function p(q) return string.format('%.3f %.3f', q[1], q[2]) end
+         print(p(scene.i_hat:get_end()), p(scene.j_hat:get_end()), p(v:get_end()),
+           p(label:get_center()), p(blob:get_center()), scene:duration())
+         print(#scene.background_plane.coordinate_labels.submobjects, p(scene.plane:c2p(1, 0)),
+           p(scene.plane:get_vector({ 1, 1 }):get_end()))",
+    );
+    assert_eq!(
+        logs,
+        [
+            "0.000 1.000\t-1.000 0.000\t-2.000 1.000\t-2.400 1.000\t0.000 2.000\t4",
+            "2\t0.000 1.000\t-1.000 1.000",
+        ]
+    );
+}
+
+#[test]
+fn two_d_scenes_keep_their_frame_unless_the_script_frames_it() {
+    let view = |body: &str| {
+        let (runtime, _) = load(body);
+        runtime.info().unwrap().config.view.frame_aspect
+    };
+    let wide = view("local scene = m.Scene() scene:add(m.Square()) scene:install()");
+    assert!((wide.unwrap() - 16.0 / 9.0).abs() < 1e-9, "{wide:?}");
+    let zoomed =
+        "local scene = m.Scene() scene:set_camera_orientation({ zoom = 0.8 }) scene:install()";
+    assert_eq!(view(zoomed), None);
+    let own =
+        "function pipeline.conf(t) t.camera = { { time = 0, yaw = 0, pitch = 0, radius = 12 } } end
+         local scene = m.Scene() scene:install()";
+    assert_eq!(view(own), None);
+    let forced = "local scene = m.Scene({ fit = 'contain', frame_width = 6, frame_height = 8 })
+         scene:set_camera_orientation({ zoom = 0.8 }) scene:install()";
+    assert!((view(forced).unwrap() - 0.75).abs() < 1e-9);
+    assert_eq!(view("local scene = m.ThreeDScene() scene:install()"), None);
+}
+
+#[test]
+fn fixed_in_frame_mobjects_use_frame_coordinates_in_front() {
+    // A square in the frame's upper right corner lands at the same place on
+    // screen whatever the zoom, and the later of two overlapping fixed
+    // squares sits nearer the camera.
+    let corner = |zoom: f64| {
+        let (mut runtime, _) = load(&format!(
+            "local scene = m.ThreeDScene()
+             scene:set_camera_orientation({{ phi = 70 * m.DEGREES, theta = 30 * m.DEGREES, zoom = {zoom} }})
+             scene:add(m.Sphere())
+             local back = m.Square({{ side_length = 1 }}):set_fill(m.BLACK, 1):to_corner(m.UR, 0)
+             local front = m.Square({{ side_length = 0.5 }}):set_fill(m.RED, 1):move_to(back)
+             scene:add_fixed_in_frame_mobjects(back, front)
+             scene:wait(1)
+             scene:install()"
+        ));
+        let key = runtime.info().unwrap().config.camera[0];
+        let frame = runtime.frame(0.5).unwrap().clone();
+        let pose = pipeline_script::camera_path::pose_at(&[key], 0.0).unwrap();
+        let (sy, cy) = pose.yaw.sin_cos();
+        let (sp, cp) = (-pose.pitch).sin_cos();
+        let right = [cy, 0.0, -sy];
+        let up = [sy * sp, cp, cy * sp];
+        let back = [sy * cp, -sp, cy * cp];
+        let eye: Vec<f64> = (0..3)
+            .map(|i| pose.focus[i] + back[i] * pose.radius)
+            .collect();
+        let half = (std::f64::consts::PI / 8.0).tan();
+        let screen = |p: [f32; 3]| {
+            let d: Vec<f64> = (0..3).map(|i| f64::from(p[i]) - eye[i]).collect();
+            let dot = |a: [f64; 3]| a[0] * d[0] + a[1] * d[1] + a[2] * d[2];
+            let depth = -dot(back);
+            (dot(right) / depth / half, dot(up) / depth / half, depth)
+        };
+        let points: Vec<_> = frame.drawing.positions.iter().map(|&p| screen(p)).collect();
+        let top = points.iter().map(|p| p.1).fold(f64::MIN, f64::max);
+        let (first, last) = (points[0].2, points[points.len() - 1].2);
+        (top, first > last)
+    };
+    // The top edge's stroke reaches half its width past the frame.
+    let (top, ordered) = corner(1.0);
+    assert!((top - 1.0).abs() < 1e-2, "{top}");
+    assert!(ordered);
+    let (zoomed_top, _) = corner(1.5);
+    assert!((zoomed_top - top).abs() < 1e-4, "{zoomed_top}");
+}
