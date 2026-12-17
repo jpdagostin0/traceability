@@ -46,7 +46,7 @@ pub struct Model {
 }
 
 #[derive(Component)]
-struct ModelMesh;
+pub(crate) struct ModelMesh;
 
 pub fn plugin(app: &mut App) {
     app.add_systems(Startup, spawn)
@@ -169,7 +169,7 @@ fn read(mesh: Option<proto::Mesh>) -> Option<(Geometry, Vec<[f32; 4]>)> {
     ))
 }
 
-fn show_frame(
+pub(crate) fn show_frame(
     mut commands: Commands,
     mut model: ResMut<Model>,
     mut meshes: ResMut<Assets<Mesh>>,

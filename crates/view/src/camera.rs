@@ -83,7 +83,13 @@ pub fn plugin(app: &mut App) {
         .add_systems(Startup, spawn)
         .add_systems(
             Update,
-            (assign_buttons.run_if(resource_changed::<Tool>), frame_model),
+            (
+                assign_buttons.run_if(resource_changed::<Tool>),
+                // Same frame as the command, before the app goes back to sleep.
+                frame_model
+                    .after(crate::commands::apply)
+                    .after(crate::model::show_frame),
+            ),
         )
         .add_systems(
             PostUpdate,
