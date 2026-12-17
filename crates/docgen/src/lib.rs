@@ -22,6 +22,7 @@ pub mod tags;
 /// Everything one run produces.
 #[derive(Debug)]
 pub struct Outputs {
+    /// The reference both outputs are rendered from.
     pub docs: model::ApiDocs,
     /// Contents of `api.json`.
     pub json: String,

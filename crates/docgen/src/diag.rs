@@ -5,7 +5,9 @@ use std::fmt;
 /// How bad a diagnostic is. Errors make the run fail.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Level {
+    /// Reported; the run still succeeds.
     Warning,
+    /// Reported; the run fails.
     Error,
 }
 
@@ -35,10 +37,12 @@ pub struct Diagnostics {
 }
 
 impl Diagnostics {
+    /// Records an error.
     pub fn error(&mut self, file: &str, line: u32, message: impl Into<String>) {
         self.push(Level::Error, file, line, message.into());
     }
 
+    /// Records a warning.
     pub fn warn(&mut self, file: &str, line: u32, message: impl Into<String>) {
         self.push(Level::Warning, file, line, message.into());
     }
@@ -59,6 +63,7 @@ impl Diagnostics {
         self.list
     }
 
+    /// The diagnostics in the order they were recorded.
     pub fn iter(&self) -> impl Iterator<Item = &Diagnostic> {
         self.list.iter()
     }
