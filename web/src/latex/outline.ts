@@ -107,6 +107,11 @@ export function outline(root: Ast.Root): Outline {
       mark<MathMark>(node, { id, tex });
       return SKIP;
     }
+    if (node.type === 'verbatim') {
+      // The line breaks right after \begin{verbatim} and before \end{verbatim} are not content.
+      node.content = node.content.replace(/^\r?\n/, '').replace(/\r?\n$/, '');
+      return;
+    }
     if (node.type === 'inlinemath' || node.type === 'displaymath') {
       for (const key of stripLabels(node)) label(key, current);
       return SKIP;
