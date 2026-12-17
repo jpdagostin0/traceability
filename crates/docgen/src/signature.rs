@@ -5,7 +5,12 @@ use syn::{Block, Fields, FnArg, Item, ItemFn, Signature, TraitItem, Type, Visibi
 
 /// Formats one item with prettyplease.
 fn unparse(item: Item) -> String {
-    let file = syn::File { shebang: None, frontmatter: None, attrs: Vec::new(), items: vec![item] };
+    let file = syn::File {
+        shebang: None,
+        frontmatter: None,
+        attrs: Vec::new(),
+        items: vec![item],
+    };
     prettyplease::unparse(&file).trim().to_owned()
 }
 
@@ -23,10 +28,16 @@ pub fn function(vis: &Visibility, sig: &Signature) -> String {
         vis: vis.clone(),
         modifiers: Default::default(),
         sig,
-        block: Box::new(Block { brace_token: Default::default(), stmts: Vec::new() }),
+        block: Box::new(Block {
+            brace_token: Default::default(),
+            stmts: Vec::new(),
+        }),
     };
     let text = unparse(Item::Fn(item));
-    text.strip_suffix("{}").unwrap_or(&text).trim_end().to_owned()
+    text.strip_suffix("{}")
+        .unwrap_or(&text)
+        .trim_end()
+        .to_owned()
 }
 
 /// A type as source text: `&[u8]`, `Vec<u8>`.
@@ -45,7 +56,11 @@ pub fn field(field: &syn::Field) -> String {
         Visibility::Public(_) => "pub ",
         _ => "",
     };
-    let name = field.ident.as_ref().map(|i| format!("{i}: ")).unwrap_or_default();
+    let name = field
+        .ident
+        .as_ref()
+        .map(|i| format!("{i}: "))
+        .unwrap_or_default();
     format!("{vis}{name}{}", ty(&field.ty))
 }
 
@@ -127,10 +142,14 @@ mod tests {
 
     #[test]
     fn functions_lose_their_bodies() {
-        let Item::Fn(f) = parse("/// doc\npub fn respond(request: &[u8]) -> Vec<u8> { todo!() }") else {
+        let Item::Fn(f) = parse("/// doc\npub fn respond(request: &[u8]) -> Vec<u8> { todo!() }")
+        else {
             panic!()
         };
-        assert_eq!(function(&f.vis, &f.sig), "pub fn respond(request: &[u8]) -> Vec<u8>");
+        assert_eq!(
+            function(&f.vis, &f.sig),
+            "pub fn respond(request: &[u8]) -> Vec<u8>"
+        );
     }
 
     #[test]

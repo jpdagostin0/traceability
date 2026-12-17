@@ -44,7 +44,12 @@ impl Diagnostics {
     }
 
     fn push(&mut self, level: Level, file: &str, line: u32, message: String) {
-        self.list.push(Diagnostic { file: file.to_owned(), line, level, message });
+        self.list.push(Diagnostic {
+            file: file.to_owned(),
+            line,
+            level,
+            message,
+        });
     }
 
     pub fn has_errors(&self) -> bool {
