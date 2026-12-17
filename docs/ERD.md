@@ -569,7 +569,7 @@ stay disabled at run time, so `just wasm-opt` enables SIMD validation.
 | `pl:polygon(points, opts)` | Filled polygon (non-zero rule), optional outline |
 | `pl:dot(x, y, z, opts)` | Disc facing the camera (2D) or ball (3D) |
 | `pl:arrow(x1, y1, z1, x2, y2, z2, opts)` | Shaft and tip; the tip ends at the second point |
-| `pl:text(x, y, z, text, opts)` | Text with `$...$` TeX as filled glyphs in world space |
+| `pl:text(x, y, z, text, opts)` | Text with `$...$` TeX as filled glyphs in world space; `\color` and `\textcolor` colour parts |
 
 Every shape takes a trailing `opts` table with `name` (shown on hover and in
 automatic annotations). Solids are built from patches with analytic normals,

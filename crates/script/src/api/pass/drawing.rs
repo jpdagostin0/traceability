@@ -452,7 +452,8 @@ fn anchor(opts: Option<&Table>) -> mlua::Result<(f64, f64)> {
 /// @param x `number` Anchor x.
 /// @param y `number` Anchor y.
 /// @param z `number` Anchor z.
-/// @param text `string` Text with inline TeX.
+/// @param text `string` Text with inline TeX; `\color{red}{x}` and
+/// `\textcolor{#83C167}{y}` colour parts of it (keeping `opacity`).
 /// @param opts `table?` `{ size, color, opacity, anchor, billboard }`.
 /// @code{.lua}
 /// pl:text(0, 2, 0, 'Area $= \\pi r^2$', { size = 0.6, color = 0xffff00 })

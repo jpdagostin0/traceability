@@ -2159,7 +2159,7 @@ function Pass:arrow(x1, y1, z1, x2, y2, z2, opts) end
 ---@param x number Anchor x.
 ---@param y number Anchor y.
 ---@param z number Anchor z.
----@param text string Text with inline TeX.
+---@param text string Text with inline TeX; `\color{red}{x}` and `\textcolor{#83C167}{y}` colour parts of it (keeping `opacity`).
 ---@param opts? table `{ size, color, opacity, anchor, billboard }`.
 function Pass:text(x, y, z, text, opts) end
 

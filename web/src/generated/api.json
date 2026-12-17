@@ -6934,7 +6934,7 @@
                   "name": "text",
                   "type": "string",
                   "optional": false,
-                  "description": "Text with inline TeX."
+                  "description": "Text with inline TeX; `\\color{red}{x}` and\n`\\textcolor{#83C167}{y}` colour parts of it (keeping `opacity`)."
                 },
                 {
                   "name": "opts",
@@ -6946,7 +6946,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass/drawing.rs",
-                "line": 460
+                "line": 461
               }
             },
             {
@@ -7670,7 +7670,7 @@
               "id": "pipeline_script.Triangles",
               "name": "Triangles",
               "kind": "struct",
-              "signature": "pub struct Triangles {\n    pub vertices: Vec<[f32; 2]>,\n    pub indices: Vec<u32>,\n}",
+              "signature": "pub struct Triangles {\n    pub vertices: Vec<[f32; 2]>,\n    pub indices: Vec<u32>,\n    pub tints: Vec<Option<[f32; 3]>>,\n}",
               "brief": "Triangles of a 2D shape: vertices and a triangle list.",
               "description": "",
               "params": [],
@@ -7678,6 +7678,34 @@
               "source": {
                 "file": "crates/script/src/drawing/fill.rs",
                 "line": 13
+              }
+            },
+            {
+              "id": "pipeline_script.Triangles.tints",
+              "name": "Triangles::tints",
+              "kind": "field",
+              "signature": "pub tints: Vec<Option<[f32; 3]>>",
+              "brief": "Per-vertex sRGB colours that replace the placed colour (keeping its opacity), such as TeX's \\color; empty when every vertex takes it.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/drawing/fill.rs",
+                "line": 18
+              }
+            },
+            {
+              "id": "pipeline_script.Triangles.append",
+              "name": "Triangles::append",
+              "kind": "method",
+              "signature": "pub fn append(&mut self, other: Triangles, tint: Option<[f32; 3]>)",
+              "brief": "Appends other, every vertex of it tinted tint.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/drawing/fill.rs",
+                "line": 23
               }
             },
             {
@@ -7691,7 +7719,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/drawing/fill.rs",
-                "line": 20
+                "line": 38
               }
             },
             {
@@ -7705,7 +7733,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/drawing/fill.rs",
-                "line": 38
+                "line": 57
               }
             },
             {
@@ -7719,7 +7747,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/drawing/fill.rs",
-                "line": 64
+                "line": 87
               }
             },
             {
@@ -7741,13 +7769,13 @@
               "name": "Renderer",
               "kind": "type",
               "signature": "pub type Renderer = Box<dyn Fn(&str) -> Option<String>>;",
-              "brief": "Turns inline TeX into outlines, None when it cannot: one line per path, a b c d e f (an SVG matrix mapping the path into em units, y up, baseline at y = 0), a tab, and SVG path data.",
+              "brief": "Turns inline TeX into outlines, None when it cannot: one line per path, a b c d e f (an SVG matrix mapping the path into em units, y up, baseline at y = 0), a tab, and SVG path data; then, for paths that \\color coloured, a tab and the CSS colour.",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/script/src/drawing/text.rs",
-                "line": 22
+                "line": 23
               }
             },
             {
@@ -7761,7 +7789,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/drawing/text.rs",
-                "line": 31
+                "line": 32
               }
             },
             {
@@ -7775,7 +7803,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/drawing/text.rs",
-                "line": 34
+                "line": 35
               }
             },
             {
@@ -7789,7 +7817,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/drawing/text.rs",
-                "line": 36
+                "line": 37
               }
             },
             {
@@ -7803,7 +7831,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/drawing/text.rs",
-                "line": 55
+                "line": 56
               }
             },
             {
@@ -7817,7 +7845,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/drawing/text.rs",
-                "line": 62
+                "line": 63
               }
             },
             {
@@ -7831,7 +7859,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/drawing/text.rs",
-                "line": 120
+                "line": 121
               }
             },
             {
