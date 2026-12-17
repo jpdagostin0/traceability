@@ -46,3 +46,120 @@
   width: 0.5rem;
   height: 0.75rem;
 }
+
+.project-current {
+  max-width: 14rem;
+  padding-left: 0.4rem;
+  border-left: 1px solid var(--mk-border);
+  overflow: hidden;
+  color: var(--mk-foreground);
+  text-overflow: ellipsis;
+}
+
+.project-dirty {
+  margin-left: 0.2rem;
+  color: var(--mk-orange);
+}
+
+.projects-panel {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 1060;
+  width: min(28rem, calc(100vw - 1rem));
+  background: var(--mk-surface);
+  border-color: var(--mk-border);
+}
+
+.projects-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.projects-info {
+  color: var(--mk-muted);
+  cursor: help;
+}
+
+.projects-actions {
+  display: flex;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+
+.projects-name {
+  margin-bottom: 0.6rem;
+}
+
+.projects-discard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+}
+
+.projects-discard-actions {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.projects-list {
+  max-height: 50vh;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+  border-top: 1px solid var(--mk-border);
+}
+
+.project-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--mk-border);
+}
+
+.project-row.is-current .project-name {
+  color: var(--mk-green);
+}
+
+.project-open {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0.1rem 0.3rem;
+  border: 0;
+  background: none;
+  color: var(--mk-foreground);
+  font: inherit;
+  text-align: left;
+}
+
+.project-open:hover {
+  background: var(--mk-line-highlight);
+}
+
+.project-name {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.project-meta {
+  color: var(--mk-muted);
+  font-size: 0.6875rem;
+}
+
+.project-actions {
+  display: flex;
+  flex: none;
+}
+
+.projects-empty {
+  margin: 0;
+}

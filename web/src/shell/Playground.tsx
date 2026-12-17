@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useEngine } from '../engine/react';
+import { useProject } from '../project/context';
+import { projectSession } from '../project/session';
 import { BottomBar } from './BottomBar';
 import { editorText } from './editorText';
 import type { Layout } from './layout';
@@ -23,6 +25,16 @@ function useScriptSource(source: string) {
   }, [engine, source]);
 }
 
+/** Counts edits against the saved project; a share link's project belongs to no saved one. */
+function useProjectTracking() {
+  const engine = useEngine();
+  const { store, opened } = useProject();
+  useEffect(() => {
+    if (opened.kind === 'opened') projectSession.detach();
+    projectSession.track(engine, store);
+  }, [engine, store, opened]);
+}
+
 export interface PlaygroundProps {
   hidden: boolean;
   layout: Layout;
@@ -39,6 +51,7 @@ export function Playground({ hidden, layout, onLayoutChange, onLayoutRelease }: 
   const [lua, setLua] = useStoredText(editorText.lua);
   useScriptSource(lua);
   usePlaybackKeys(!hidden);
+  useProjectTracking();
 
   return (
     <main className="playground" hidden={hidden}>

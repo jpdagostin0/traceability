@@ -1,10 +1,11 @@
 import type { Route } from './route';
+import { ProjectsMenu } from './ProjectsMenu';
 import { ShareButton } from './ShareButton';
 import { ThemeMenu } from './ThemeMenu';
 
 const repository = 'https://github.com/jpdagostin0/traceability';
 
-/** Brand, page navigation, the source link, sharing and the theme menu. */
+/** Brand, page navigation, the source link, projects, sharing and the theme menu. */
 export function TopBar({ route, onResetLayout }: { route: Route; onResetLayout: () => void }) {
   const link = (href: string, label: string, icon: string, active: boolean) => (
     <a className={`topbar-link${active ? ' is-active' : ''}`} href={href} aria-current={active ? 'page' : undefined}>
@@ -31,6 +32,7 @@ export function TopBar({ route, onResetLayout }: { route: Route; onResetLayout: 
         </a>
       </nav>
       <div className="topbar-end">
+        {route.page === 'playground' && <ProjectsMenu />}
         {route.page === 'playground' && <ShareButton />}
         {route.page === 'playground' && (
           <button type="button" className="btn btn-icon" onClick={onResetLayout} title="Reset the panel layout">
