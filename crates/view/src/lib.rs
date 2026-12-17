@@ -1,22 +1,80 @@
 //! Bevy WebGPU viewport stage of the pipeline.
 
+mod bridge;
+mod camera;
+mod commands;
+mod events;
+mod model;
+mod panic;
+mod pick;
+mod scene;
+
+use std::time::Duration;
+
+use bevy::app::PanicHandlerPlugin;
+use bevy::log::{Level, LogPlugin};
+use bevy::prelude::*;
+use bevy::winit::{EventLoopProxyWrapper, UpdateMode, WinitSettings};
 use wasm_bindgen::prelude::*;
 
 /// Starts the view on the canvas matched by `canvas` (a CSS selector).
 /// `on_event` receives every `ViewEvent` buffer as a `Uint8Array`.
 #[wasm_bindgen]
 pub fn run(canvas: &str, on_event: js_sys::Function) {
-    let _ = (canvas, on_event);
+    if bridge::connected() {
+        return;
+    }
+    panic::install();
+
+    let window = Window {
+        canvas: Some(canvas.to_owned()),
+        fit_canvas_to_parent: true,
+        ..default()
+    };
+    // The view only has work to do when the page hands it something or the
+    // pointer touches the canvas, so it sleeps in between.
+    let idle = UpdateMode::reactive_low_power(Duration::MAX);
+
+    let mut app = App::new();
+    app.add_plugins(
+        DefaultPlugins
+            .build()
+            .disable::<PanicHandlerPlugin>()
+            .set(WindowPlugin {
+                primary_window: Some(window),
+                ..default()
+            })
+            .set(LogPlugin {
+                level: Level::WARN,
+                ..default()
+            }),
+    )
+    .insert_resource(WinitSettings {
+        focused_mode: idle,
+        unfocused_mode: idle,
+    })
+    .add_plugins((
+        scene::plugin,
+        model::plugin,
+        camera::plugin,
+        commands::plugin,
+        pick::plugin,
+    ))
+    .add_systems(Update, events::announce);
+
+    let proxy = (**app.world().resource::<EventLoopProxyWrapper>()).clone();
+    bridge::connect(on_event, proxy);
+    app.run();
 }
 
 /// Shows a frame: a `ScriptResponse` buffer whose body is a `Frame`.
 #[wasm_bindgen]
 pub fn frame(response: &[u8]) {
-    let _ = response;
+    bridge::push_frame(response);
 }
 
 /// Applies one `ViewCommand` buffer.
 #[wasm_bindgen]
 pub fn command(command: &[u8]) {
-    let _ = command;
+    bridge::push_command(command);
 }
