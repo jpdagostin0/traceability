@@ -1,0 +1,357 @@
+/* The top bar (navigation) and the bottom bar (playback, timeline, readouts). */
+.topbar,
+.bottombar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  height: var(--app-bar-height);
+  padding: 0 0.75rem;
+  background: var(--mk-surface);
+}
+
+.topbar {
+  border-bottom: 1px solid var(--mk-border);
+}
+
+.bottombar {
+  container-type: inline-size;
+  gap: 0.6rem;
+  border-top: 1px solid var(--mk-border);
+}
+
+.topbar-brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+  margin-right: 0.5rem;
+  color: var(--mk-foreground);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-decoration: none;
+}
+
+.topbar-brand:hover {
+  color: var(--mk-foreground);
+}
+
+.topbar-brand img {
+  border-radius: 4px;
+}
+
+.topbar-nav {
+  display: flex;
+  align-items: stretch;
+  align-self: stretch;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.topbar-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0 0.6rem;
+  color: var(--mk-muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.topbar-link:hover {
+  color: var(--mk-foreground);
+}
+
+.topbar-link.is-active {
+  color: var(--mk-foreground);
+}
+
+.topbar-link.is-active::after {
+  content: '';
+  position: absolute;
+  right: 0.5rem;
+  bottom: -1px;
+  left: 0.5rem;
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--mk-green);
+}
+
+.topbar-external {
+  font-size: 0.6rem;
+  opacity: 0.7;
+}
+
+.topbar-end {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.75rem;
+  margin-left: auto;
+}
+
+.theme-switch {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--mk-muted);
+  cursor: pointer;
+}
+
+.theme-switch .form-check-input {
+  margin: 0;
+  cursor: pointer;
+}
+
+.theme-switch .form-switch {
+  padding-left: 2.25em;
+}
+
+.theme-switch .form-switch .form-check-input {
+  margin-left: -2.25em;
+}
+
+@media (max-width: 40rem) {
+  .topbar {
+    gap: 0.4rem;
+    padding: 0 0.5rem;
+  }
+
+  .topbar-brand-name,
+  .topbar-link-label,
+  .topbar-external {
+    display: none;
+  }
+
+  .topbar-link {
+    padding: 0 0.55rem;
+  }
+
+  .topbar-link.is-active::after {
+    right: 0.25rem;
+    left: 0.25rem;
+  }
+}
+
+.btn-play {
+  --bs-btn-padding-x: 0;
+  --bs-btn-padding-y: 0;
+  --bs-btn-color: var(--mk-background);
+  --bs-btn-bg: var(--mk-green);
+  --bs-btn-border-color: transparent;
+  --bs-btn-hover-color: var(--mk-background);
+  --bs-btn-hover-bg: color-mix(in srgb, var(--mk-green) 85%, var(--mk-foreground));
+  --bs-btn-hover-border-color: transparent;
+  --bs-btn-active-color: var(--mk-background);
+  --bs-btn-active-bg: color-mix(in srgb, var(--mk-green) 72%, var(--mk-foreground));
+  --bs-btn-active-border-color: transparent;
+  --bs-btn-disabled-color: var(--mk-background);
+  --bs-btn-disabled-bg: var(--mk-comment);
+  --bs-btn-disabled-border-color: transparent;
+  flex: none;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  font-size: 1rem;
+}
+
+.readout {
+  display: inline-flex;
+  flex: none;
+  align-items: baseline;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.readout-value {
+  color: var(--mk-foreground);
+}
+
+.readout-label {
+  font-weight: 700;
+}
+
+.readout-muted {
+  color: var(--mk-muted);
+}
+
+.readouts {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.readout-problem {
+  color: var(--mk-red);
+}
+
+.btn-export {
+  flex: none;
+  height: 1.75rem;
+}
+
+.btn-export.is-failed {
+  --bs-btn-color: var(--mk-red);
+  --bs-btn-border-color: rgba(var(--mk-red-rgb), 0.6);
+}
+
+.timeline {
+  position: relative;
+  flex: 1;
+  align-self: center;
+  min-width: 6rem;
+  height: 1.875rem;
+  overflow: visible;
+  border: 1px solid var(--mk-border);
+  border-radius: 4px;
+  background: var(--mk-background);
+  cursor: pointer;
+  touch-action: none;
+  user-select: none;
+}
+
+.timeline:focus-visible {
+  outline: 2px solid rgba(var(--mk-cyan-rgb), 0.8);
+  outline-offset: 1px;
+}
+
+.timeline.is-disabled {
+  cursor: default;
+}
+
+.timeline-curve {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 3px;
+}
+
+.timeline-area {
+  fill: rgba(var(--mk-green-rgb), 0.13);
+}
+
+.timeline-line {
+  fill: none;
+  stroke: var(--mk-green);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.85;
+}
+
+.timeline-progress {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 3px 0 0 3px;
+  background: rgba(var(--mk-foreground-rgb), 0.05);
+  pointer-events: none;
+}
+
+.timeline-head {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--mk-red);
+  pointer-events: none;
+}
+
+.timeline-head::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: -3px;
+  width: 8px;
+  height: 6px;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: var(--mk-red);
+}
+
+.timeline-keys {
+  position: absolute;
+  right: 0;
+  bottom: 2px;
+  left: 0;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 1px;
+  pointer-events: none;
+}
+
+.timeline-key-row {
+  position: relative;
+  height: 5px;
+}
+
+.timeline-key {
+  position: absolute;
+  top: 0;
+  width: 5px;
+  height: 5px;
+  margin-left: -2.5px;
+  background: currentColor;
+  transform: rotate(45deg);
+  pointer-events: auto;
+}
+
+.timeline-hover {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: rgba(var(--mk-foreground-rgb), 0.3);
+  pointer-events: none;
+}
+
+.timeline-tip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--mk-border);
+  border-radius: 3px;
+  background: var(--mk-surface);
+  color: var(--mk-foreground);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.timeline-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--mk-comment);
+  font-size: 0.6875rem;
+}
+
+@container (max-width: 56rem) {
+  .readouts .readout-stat:nth-child(n + 3) {
+    display: none;
+  }
+}
+
+@container (max-width: 40rem) {
+  .readouts,
+  .readout-clock .readout-muted,
+  .btn-export-label {
+    display: none;
+  }
+
+  .btn-export {
+    --bs-btn-padding-x: 0.45rem;
+  }
+}
