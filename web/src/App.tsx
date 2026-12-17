@@ -1,18 +1,37 @@
-import { useState } from 'react';
-import { LatexEditor } from './editors/LatexEditor';
-import { LuaEditor } from './editors/LuaEditor';
-import { Viewport } from './viewport/Viewport';
+import { lazy, Suspense, useEffect } from 'react';
+import { useEngine } from './engine/react';
+import { useLayout } from './shell/layout';
+import { Playground } from './shell/Playground';
+import { useRoute } from './shell/route';
+import { TopBar } from './shell/TopBar';
+import { useColorMode } from './theme/colorMode';
+
+const DocsPage = lazy(() => import('./docs/DocsPage').then((m) => ({ default: m.DocsPage })));
 
 export function App() {
-  const [latex, setLatex] = useState('');
-  const [lua, setLua] = useState('');
+  const engine = useEngine();
+  const mode = useColorMode();
+  const route = useRoute();
+  const { layout, change, release, reset } = useLayout();
+
+  useEffect(() => {
+    engine.setDark(mode === 'dark');
+  }, [engine, mode]);
 
   return (
-    <div className="vh-100 d-grid" style={{ gridTemplate: '1fr 1fr / 1fr 1fr' }}>
-      <LatexEditor value={latex} onChange={setLatex} />
-      <div>{latex}</div>
-      <LuaEditor value={lua} onChange={setLua} />
-      <Viewport />
+    <div className="app">
+      <TopBar route={route} onResetLayout={reset} />
+      <Playground
+        hidden={route.page !== 'playground'}
+        layout={layout}
+        onLayoutChange={change}
+        onLayoutRelease={release}
+      />
+      {route.page === 'docs' && (
+        <Suspense fallback={<main className="docs" />}>
+          <DocsPage target={route.target} />
+        </Suspense>
+      )}
     </div>
   );
 }
