@@ -2,13 +2,13 @@ import { useCallback, useState } from 'react';
 import { getLeaves, type MosaicNode } from 'react-mosaic-component';
 import { storageKeys } from './defaults';
 
-export type TileId = 'latex' | 'lua' | 'typeset' | 'viewport';
+/** A workspace tile; the ids are stored in saved layouts, so they never change. */
+export type PanelId = 'latex' | 'lua' | 'typeset' | 'viewport' | 'console' | 'files';
 
-/** Every tile: the four with a `TileBar`, plus the Console and Files tiles. */
-export type PanelId = TileId | 'console' | 'files';
-
+/** Every tile, each of which a complete layout holds once. */
 export const panelIds: PanelId[] = ['latex', 'lua', 'typeset', 'viewport', 'console', 'files'];
 
+/** The tile arrangement, as react-mosaic stores it. */
 export type Layout = MosaicNode<PanelId>;
 
 /** Sources on the left, what they produce on the right. */
@@ -47,7 +47,7 @@ function holdsExactly(layout: unknown, ids: readonly string[]): layout is Layout
 }
 
 /** Splits the `anchor` leaf so `id` sits below it with `share` percent of the height. */
-export function insertBelow(layout: Layout, anchor: PanelId, id: PanelId, share: number): Layout {
+function insertBelow(layout: Layout, anchor: PanelId, id: PanelId, share: number): Layout {
   if (layout === anchor) {
     return { type: 'split', direction: 'column', splitPercentages: [100 - share, share], children: [anchor, id] };
   }
