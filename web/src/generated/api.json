@@ -1925,12 +1925,12 @@
               "kind": "function",
               "signature": "pub fn sphere(radius: f64, u: f64, v: f64) -> DVec3",
               "brief": "Point on a sphere of radius radius around the origin.",
-              "description": "`u` runs around the `y` axis, `v` from the top pole to the bottom one.",
+              "description": "`u` runs around the `y` axis, `v` from the top pole to the bottom one, so\nthe texture reads the right way round from outside.",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/script/src/shapes.rs",
-                "line": 10
+                "line": 11
               }
             },
             {
@@ -1939,12 +1939,12 @@
               "kind": "function",
               "signature": "pub fn torus(radius: f64, thickness: f64, u: f64, v: f64) -> DVec3",
               "brief": "Point on a torus around the y axis with ring radius radius and tube radius thickness.",
-              "description": "`u` runs around the ring, `v` around the tube.",
+              "description": "`u` runs around the ring. `v` runs around the tube starting at its top,\nreaching the outer equator at `0.25`, so the texture reads the right way\nround on the outer face.",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/script/src/shapes.rs",
-                "line": 20
+                "line": 23
               }
             },
             {
@@ -2151,6 +2151,104 @@
           "summary": "Bevy WebGPU viewport stage of the pipeline.",
           "items": [
             {
+              "id": "pipeline_view.wake",
+              "name": "wake",
+              "kind": "function",
+              "signature": "pub fn wake()",
+              "brief": "Asks the event loop for another update, even while the app sleeps.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/bridge.rs",
+                "line": 38
+              }
+            },
+            {
+              "id": "pipeline_view.push_frame",
+              "name": "push_frame",
+              "kind": "function",
+              "signature": "pub fn push_frame(bytes: &[u8])",
+              "brief": "Queues a frame.",
+              "description": "Only the newest one is kept: older frames are already stale.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/bridge.rs",
+                "line": 47
+              }
+            },
+            {
+              "id": "pipeline_view.emit",
+              "name": "emit",
+              "kind": "function",
+              "signature": "pub fn emit(event: &[u8])",
+              "brief": "Hands a ViewEvent buffer to the JavaScript callback.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/bridge.rs",
+                "line": 66
+              }
+            },
+            {
+              "id": "pipeline_view.Tool",
+              "name": "Tool",
+              "kind": "enum",
+              "signature": "pub enum Tool {\n    Orbit,\n    Draw,\n    Label,\n}",
+              "brief": "What the primary pointer button does.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/camera.rs",
+                "line": 12
+              }
+            },
+            {
+              "id": "pipeline_view.FrameModel",
+              "name": "FrameModel",
+              "kind": "struct",
+              "signature": "pub struct FrameModel;",
+              "brief": "Asks the camera to return to its default angle with the whole model in view.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/camera.rs",
+                "line": 21
+              }
+            },
+            {
+              "id": "pipeline_view.Hit",
+              "name": "Hit",
+              "kind": "struct",
+              "signature": "pub struct Hit {\n    pub uv: Vec2,\n    pub position: Vec3,\n    pub normal: Vec3,\n}",
+              "brief": "A point on the model under the pointer.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/events.rs",
+                "line": 27
+              }
+            },
+            {
+              "id": "pipeline_view.announce",
+              "name": "announce",
+              "kind": "function",
+              "signature": "pub fn announce(adapter: Option<Res<RenderAdapterInfo>>, mut updates: Local<u32>)",
+              "brief": "Reports the adapter once the renderer has put a first frame on screen.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/events.rs",
+                "line": 56
+              }
+            },
+            {
               "id": "pipeline_view.run",
               "name": "run",
               "kind": "function",
@@ -2161,7 +2259,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/lib.rs",
-                "line": 8
+                "line": 24
               }
             },
             {
@@ -2175,7 +2273,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/lib.rs",
-                "line": 14
+                "line": 74
               }
             },
             {
@@ -2189,7 +2287,77 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/lib.rs",
-                "line": 20
+                "line": 80
+              }
+            },
+            {
+              "id": "pipeline_view.Geometry",
+              "name": "Geometry",
+              "kind": "struct",
+              "signature": "pub struct Geometry {\n    pub positions: Vec<[f32; 3]>,\n    pub normals: Vec<[f32; 3]>,\n    pub uvs: Vec<[f32; 2]>,\n    pub indices: Vec<u32>,\n}",
+              "brief": "Vertex data of the frame on screen, kept for ray casts.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/model.rs",
+                "line": 16
+              }
+            },
+            {
+              "id": "pipeline_view.Geometry.bounds",
+              "name": "Geometry::bounds",
+              "kind": "method",
+              "signature": "pub fn bounds(&self) -> Option<(Vec3, f32)>",
+              "brief": "Centre and radius of a sphere around the model, if there is one.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/model.rs",
+                "line": 25
+              }
+            },
+            {
+              "id": "pipeline_view.Model.set_texture",
+              "name": "Model::set_texture",
+              "kind": "method",
+              "signature": "pub fn set_texture(\n    &self,\n    width: u32,\n    height: u32,\n    rgba: &[u8],\n    images: &mut Assets<Image>,\n    materials: &mut Assets<StandardMaterial>,\n)",
+              "brief": "Replaces the annotation texture with tightly packed RGBA rows, top row first.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/model.rs",
+                "line": 217
+              }
+            },
+            {
+              "id": "pipeline_view.EVENT",
+              "name": "EVENT",
+              "kind": "field",
+              "signature": "pub const EVENT: &str = \"pipeline-view-panic\";",
+              "brief": "Name of the DOM event dispatched on window when the view panics.",
+              "description": "Its `detail` is the panic message.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/panic.rs",
+                "line": 9
+              }
+            },
+            {
+              "id": "pipeline_view.Theme",
+              "name": "Theme",
+              "kind": "struct",
+              "signature": "pub struct Theme {\n    pub grid: Color,\n}",
+              "brief": "Colours taken from the page's colour mode.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/scene.rs",
+                "line": 9
               }
             }
           ]
