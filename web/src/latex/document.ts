@@ -12,6 +12,7 @@ const parser = getParser({
     pvolume: { signature: '' },
     parea: { signature: '' },
     ptrack: { signature: 'm' },
+    pview: { signature: 'o' },
     textsc: { signature: 'm' },
     textup: { signature: 'm' },
     textnormal: { signature: 'm' },

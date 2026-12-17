@@ -1,7 +1,8 @@
 import type * as Ast from '@unified-latex/unified-latex-types';
 import { SKIP, visit } from '@unified-latex/unified-latex-util-visit';
-import { argText, envName, isMacro, isStarred, lastArg, mark } from './ast';
+import { argText, envName, isMacro, isStarred, lastArg, mark, optionalArg } from './ast';
 import { numberedEnvironments, numberMath, stripLabels, type Counter, type Target } from './numbering';
+import { parseViewKeys, type ViewKeys } from './view';
 
 /** What the document says about itself, gathered before it is converted to HTML. */
 export interface Outline {
@@ -27,6 +28,18 @@ export interface FootnoteMark {
   number: number;
 }
 
+export interface FigureMark {
+  id: string;
+}
+
+export interface CaptionMark {
+  number: string;
+}
+
+export type ViewMark = ViewKeys;
+
+export const figureEnvironments = new Set(['figure', 'figure*']);
+
 /** Environment names that cannot clash with LaTeX ones, for blocks the outline inserts. */
 export const titleBlockEnv = 'sp:maketitle';
 export const footnotesEnv = 'sp:footnotes';
@@ -49,7 +62,7 @@ export function body(root: Ast.Root): Ast.Node[] {
 }
 
 /**
- * Numbers sections, equations and footnotes in document order, resolves
+ * Numbers sections, equations, figures and footnotes in document order, resolves
  * labels, and marks the nodes with what the HTML pass needs. The HTML pass
  * runs afterwards, so references may point forwards.
  */
@@ -59,6 +72,7 @@ export function outline(root: Ast.Root): Outline {
   const equations: Counter = { value: 0 };
   let headings = 0;
   let maths = 0;
+  let figures = 0;
   let current: Target = { id: '', number: '' };
   const label = (key: string, target: Target) => {
     if (key && !result.labels.has(key)) result.labels.set(key, target);
@@ -93,11 +107,28 @@ export function outline(root: Ast.Root): Outline {
         case 'date':
           result.date = lastArg(node);
           return SKIP;
+        case 'pview':
+          mark<ViewMark>(node, parseViewKeys(optionalArg(node)));
+          return SKIP;
         case 'footnote':
           result.footnotes.push(structuredClone(lastArg(node)));
           mark<FootnoteMark>(node, { number: result.footnotes.length });
           return SKIP;
       }
+      return;
+    }
+    if (node.type === 'environment' && figureEnvironments.has(envName(node))) {
+      const caption = node.content.find((n): n is Ast.Macro => isMacro(n, 'caption'));
+      if (!caption) return;
+      const target = { id: `tex-fig-${++figures}`, number: String(figures) };
+      mark<FigureMark>(node, { id: target.id });
+      mark<CaptionMark>(caption, { number: target.number });
+      // A label inside a captioned figure names the figure, not the enclosing section.
+      node.content = node.content.filter((n) => {
+        if (!isMacro(n, 'label')) return true;
+        label(argText(n), target);
+        return false;
+      });
       return;
     }
     if (node.type === 'mathenv' && numberedEnvironments.has(envName(node).replace(/\*$/, ''))) {

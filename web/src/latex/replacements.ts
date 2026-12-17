@@ -3,8 +3,9 @@ import { wrapPars } from '@unified-latex/unified-latex-to-hast';
 import { htmlLike } from '@unified-latex/unified-latex-util-html-like';
 import { printRaw } from '@unified-latex/unified-latex-util-print-raw';
 import { argText, isMacro, lastArg, marked, optionalArg, text } from './ast';
-import type { FootnoteMark, HeadingMark, MathMark, Outline } from './outline';
-import { footnotesEnv, titleBlockEnv } from './outline';
+import type { CaptionMark, FigureMark, FootnoteMark, HeadingMark, MathMark, Outline, ViewMark } from './outline';
+import { figureEnvironments, footnotesEnv, titleBlockEnv } from './outline';
+import { parseViewKeys } from './view';
 
 type Attributes = Record<string, string>;
 
@@ -90,6 +91,25 @@ function description(env: Ast.Environment) {
   return el('dl', { className: 'tex-description' }, content);
 }
 
+function figure(env: Ast.Environment) {
+  const mark = marked<FigureMark>(env);
+  const attributes: Attributes = { className: 'tex-figure' };
+  if (mark) attributes.id = mark.id;
+  return el('figure', attributes, env.content);
+}
+
+function caption(node: Ast.Macro) {
+  const number = marked<CaptionMark>(node)?.number;
+  const prefix = number ? [el('span', { className: 'tex-caption-label' }, text(`Figure ${number}.`)), text(' ')] : [];
+  return el('figcaption', { className: 'tex-caption' }, [...prefix, ...lastArg(node)]);
+}
+
+/** A placeholder the React pass turns into a live still of the scene. */
+function view(node: Ast.Macro) {
+  const keys = marked<ViewMark>(node) ?? parseViewKeys(optionalArg(node));
+  return el('div', { className: 'tex-pview', 'data-pview': JSON.stringify(keys) });
+}
+
 function block(tag: string, className: string) {
   return (env: Ast.Environment) => el(tag, { className }, wrapPars(env.content));
 }
@@ -106,6 +126,9 @@ export function replacements(outline: Outline) {
     newpage: nothing,
     clearpage: nothing,
     tableofcontents: nothing,
+    centering: nothing,
+    caption,
+    pview: view,
     maketitle: titleBlock(outline),
     section: heading('h2'),
     subsection: heading('h3'),
@@ -155,6 +178,8 @@ export function replacements(outline: Outline) {
     quotation: block('blockquote', 'tex-quote'),
     description,
   };
+
+  for (const name of figureEnvironments) environmentReplacements[name] = figure;
 
   for (const env of ['equation', 'align', 'gather', 'alignat', 'flalign', 'multline']) {
     for (const name of [env, `${env}*`]) {
