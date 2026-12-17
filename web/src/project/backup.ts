@@ -61,6 +61,7 @@ export async function loadBackup(): Promise<Backup | null> {
   return { ...text, files };
 }
 
+/** Deletes the stored backup. */
 export async function clearBackup() {
   localStorage.removeItem(textKey);
   await del(filesKey).catch(() => undefined);

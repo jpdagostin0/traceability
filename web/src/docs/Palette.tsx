@@ -4,6 +4,7 @@ import type { Palette as Colors } from '../theme/monokai';
 
 /** Element id of the palette section; `#/docs/colors` links to it. */
 export const paletteAnchor = 'doc-colors';
+/** Docs route target of the palette section. */
 export const paletteTarget = 'colors';
 
 const names: { key: keyof Colors; name: string }[] = [

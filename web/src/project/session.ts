@@ -44,6 +44,7 @@ const edited = () => {
   if (!replacing && !session.dirty) update({ ...session, dirty: true });
 };
 
+/** The current `ProjectSession`, persisted in localStorage. */
 export const projectSession = {
   get: () => session,
   subscribe(listener: () => void) {
@@ -79,6 +80,7 @@ export const projectSession = {
     update({ id, name, dirty: false });
   },
 
+  /** The saved project `id` was renamed to `name`. */
   rename(id: string, name: string) {
     if (session.id === id) update({ ...session, name });
   },
@@ -94,6 +96,7 @@ export const projectSession = {
   },
 };
 
+/** The current project session; re-renders on each change. */
 export function useProjectSession(): ProjectSession {
   return useSyncExternalStore(projectSession.subscribe, projectSession.get);
 }

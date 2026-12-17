@@ -1,6 +1,7 @@
 // The Monokai palettes every surface of the app draws from: Bootstrap variables,
 // CodeMirror themes, the typeset page and the Bevy viewport.
 
+/** The colours of one theme. */
 export interface Palette {
   background: string;
   /** Panels, toolbars and gutters. */
@@ -19,6 +20,7 @@ export interface Palette {
   purple: string;
 }
 
+/** Monokai. */
 export const dark: Palette = {
   background: '#272822',
   surface: '#1e1f1c',
@@ -36,6 +38,7 @@ export const dark: Palette = {
   purple: '#ae81ff',
 };
 
+/** A light Monokai variant on warm paper. */
 export const light: Palette = {
   background: '#fdf9f3',
   surface: '#f3efe7',

@@ -36,6 +36,7 @@ export const luaGlobals: Record<string, string> = {
   _VERSION: '"Lua 5.1"',
 };
 
+/** Members of the standard library tables, as `name: signature`. */
 export const luaLibraries: Record<string, Record<string, string>> = {
   string: {
     byte: 'string.byte(s, i, j)',

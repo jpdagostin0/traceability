@@ -5,12 +5,7 @@ import { decodePayload, encodePayload } from './codec';
 import { collectProject } from './collect';
 import { applyProject } from './open';
 
-/**
- * Projects saved in this browser. The index (names, dates, sizes) is small
- * and lives in localStorage; each project is its share payload (a Brotli
- * `Project` buffer in base64url, so a saved project opens like a share link)
- * kept in IndexedDB, because localStorage holds only about 5 MB per site.
- */
+/** An entry of the saved projects' index. */
 export interface SavedProject {
   id: string;
   name: string;
@@ -49,6 +44,12 @@ window.addEventListener('storage', (event) => {
   for (const listener of listeners) listener();
 });
 
+/**
+ * Projects saved in this browser. The index (names, dates, sizes) is small
+ * and lives in localStorage; each project is its share payload (a Brotli
+ * `Project` buffer in base64url, so a saved project opens like a share link)
+ * kept in IndexedDB, because localStorage holds only about 5 MB per site.
+ */
 export const projectLibrary = {
   /** Saved projects, most recently modified first. A stable array between changes. */
   list: (): readonly SavedProject[] => index,
@@ -86,12 +87,14 @@ export const projectLibrary = {
     return entry;
   },
 
+  /** Renames the saved project `id`; a blank name is ignored. */
   rename(id: string, name: string) {
     const trimmed = name.trim();
     if (!trimmed) return;
     write(index.map((p) => (p.id === id ? { ...p, name: trimmed } : p)));
   },
 
+  /** Deletes the saved project `id`. */
   async remove(id: string) {
     write(index.filter((p) => p.id !== id));
     await del(payloadKey(id));

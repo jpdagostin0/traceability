@@ -1,5 +1,6 @@
 import { dark, light, type Palette } from './monokai';
 
+/** Whether a theme is dark or light. */
 export type ColorMode = 'dark' | 'light';
 
 /** A UI theme: a palette and whether it is dark, which Bootstrap, CodeMirror and the viewport follow. */

@@ -44,6 +44,7 @@ function useProjectTracking() {
   }, [engine, store, opened]);
 }
 
+/** Props of `Playground`: whether it is hidden and the mosaic layout it shows. */
 export interface PlaygroundProps {
   hidden: boolean;
   layout: Layout;

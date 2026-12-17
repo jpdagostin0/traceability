@@ -16,6 +16,7 @@ interface SourceProps {
 
 const selectProblem = (s: EngineState) => s.problem;
 
+/** The LaTeX editor tile. */
 export const LatexPanel = memo(function LatexPanel({ value, onChange }: SourceProps) {
   return (
     <div className="panel panel-editor">
@@ -24,6 +25,7 @@ export const LatexPanel = memo(function LatexPanel({ value, onChange }: SourcePr
   );
 });
 
+/** The Lua editor tile, showing the script's last error. */
 export const LuaPanel = memo(function LuaPanel({ value, onChange }: SourceProps) {
   const problem = useEngineState(selectProblem);
   const problems = useMemo(() => (problem ? [problem] : []), [problem]);
@@ -34,6 +36,7 @@ export const LuaPanel = memo(function LuaPanel({ value, onChange }: SourceProps)
   );
 });
 
+/** The Compiled tile: the typeset document. */
 export const TypesetPanel = memo(function TypesetPanel({ source }: { source: string }) {
   return (
     <div className="panel">
@@ -42,6 +45,7 @@ export const TypesetPanel = memo(function TypesetPanel({ source }: { source: str
   );
 });
 
+/** The Render tile: the Bevy viewport. */
 export const ViewportPanel = memo(function ViewportPanel() {
   return (
     <div className="panel panel-viewport">

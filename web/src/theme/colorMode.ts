@@ -4,7 +4,7 @@ import { themeById, themeForMode, themes, type ColorMode, type Theme } from './t
 
 export type { ColorMode, Theme };
 
-/** Holds a theme id; the old switch stored 'light' or 'dark', which still load. */
+/** localStorage key of the theme id, or of a legacy 'light' / 'dark' value. */
 const key = 'traceability.color-mode';
 const listeners = new Set<() => void>();
 
@@ -64,6 +64,7 @@ export function setTheme(id: string) {
   listeners.forEach((listener) => listener());
 }
 
+/** Whether the active theme is dark or light. */
 export function getColorMode(): ColorMode {
   return theme.mode;
 }
@@ -83,11 +84,12 @@ export function useTheme(): Theme {
   return useSyncExternalStore(subscribeTheme, getTheme);
 }
 
-/** Whether the active theme is dark or light. */
+/** `getColorMode` as a hook. */
 export function useColorMode(): ColorMode {
   return useSyncExternalStore(subscribeTheme, getColorMode);
 }
 
+/** The active theme's palette. */
 export function usePalette(): Palette {
   return useTheme().palette;
 }

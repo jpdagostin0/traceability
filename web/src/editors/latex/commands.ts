@@ -95,6 +95,7 @@ export interface LatexEnvironment {
   args?: string;
 }
 
+/** Environments offered after `\\begin{`. */
 export const latexEnvironments: LatexEnvironment[] = [
   { name: 'document', detail: 'document body' },
   { name: 'abstract', detail: 'text' },

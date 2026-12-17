@@ -10,10 +10,12 @@ export interface ProjectContextValue {
 
 const ProjectContext = createContext<ProjectContextValue | null>(null);
 
+/** Makes the project available to `useProject` below it. */
 export function ProjectProvider({ value, children }: { value: ProjectContextValue; children: ReactNode }) {
   return <ProjectContext value={value}>{children}</ProjectContext>;
 }
 
+/** The project of the nearest `ProjectProvider`. */
 export function useProject(): ProjectContextValue {
   const project = useContext(ProjectContext);
   if (!project) throw new Error('useProject must be used inside a ProjectProvider');

@@ -3,6 +3,7 @@ import { useMosaic, useMosaicWindow } from 'react-mosaic-component';
 import { IconButton } from './buttons';
 import type { PanelId } from './layout';
 
+/** Title and Bootstrap icon of each tile. */
 export const tileInfo: Record<PanelId, { title: string; icon: string }> = {
   latex: { title: 'LaTeX', icon: 'bi-file-earmark-text' },
   lua: { title: 'Lua', icon: 'bi-braces' },

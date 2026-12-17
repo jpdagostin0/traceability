@@ -2,16 +2,19 @@ import { useSyncExternalStore } from 'react';
 import { useEngine } from '../engine/react';
 import type { Engine, ScriptProblem } from '../engine/types';
 
+/** The level of a printed line. */
 export type LogLevel = 'error' | 'warn' | 'info';
 
 /** Which levels the Console shows: everything, warnings and errors, or errors only. */
 export type LevelFilter = 'all' | 'warn' | 'error';
 
+/** A printed line and its level. */
 export interface ConsoleLine {
   text: string;
   level: LogLevel;
 }
 
+/** What the Console shows. */
 export interface ConsoleSnapshot {
   lines: ConsoleLine[];
   problem: ScriptProblem | null;
@@ -87,6 +90,7 @@ function createConsoleModel(engine: Engine) {
   };
 }
 
+/** The Console's state with its `clear` and `setFilter` actions. */
 export type ConsoleModel = ReturnType<typeof createConsoleModel>;
 
 const models = new WeakMap<Engine, ConsoleModel>();
@@ -101,6 +105,7 @@ export function consoleModel(engine: Engine): ConsoleModel {
   return model;
 }
 
+/** The Console's current snapshot and its model. */
 export function useConsole(): [ConsoleSnapshot, ConsoleModel] {
   const model = consoleModel(useEngine());
   return [useSyncExternalStore(model.subscribe, model.get), model];

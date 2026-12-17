@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
+/** A page of the app; `target` names a docs entry to scroll to. */
 export type Route = { page: 'playground' } | { page: 'docs'; target: string | null };
 
 function parse(hash: string): Route {
@@ -27,6 +28,7 @@ export function useRoute(): Route {
   return cache.route;
 }
 
+/** The hash link to the docs, or to the docs entry `target`. */
 export function docsHref(target?: string): string {
   return target ? `#/docs/${encodeURIComponent(target)}` : '#/docs';
 }

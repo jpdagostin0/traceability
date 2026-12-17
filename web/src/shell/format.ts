@@ -7,6 +7,7 @@ export function formatValue(value: number): string {
   return value.toFixed(Math.max(0, 3 - magnitude));
 }
 
+/** A time for display, `1.25 s`. */
 export function formatSeconds(seconds: number): string {
   return `${seconds.toFixed(2)} s`;
 }

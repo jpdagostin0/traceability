@@ -1,10 +1,10 @@
-// Shape of web/src/generated/api.json, written by crates/docgen.
-
+/** The shape of web/src/generated/api.json, written by crates/docgen. */
 export interface ApiDocs {
   /** One reference per language: the Lua scripting API and the Rust crates. */
   references: ApiReference[];
 }
 
+/** The reference of one language. */
 export interface ApiReference {
   id: 'lua' | 'rust';
   title: string;
@@ -22,8 +22,10 @@ export interface ApiSection {
   items: ApiItem[];
 }
 
+/** What an entry documents. */
 export type ApiItemKind = 'callback' | 'function' | 'method' | 'field' | 'struct' | 'enum' | 'trait' | 'type';
 
+/** One documented entry. */
 export interface ApiItem {
   /** Unique within the document; usable as a URL fragment. */
   id: string;
@@ -41,6 +43,7 @@ export interface ApiItem {
   source: { file: string; line: number };
 }
 
+/** A parameter of an entry. */
 export interface ApiParam {
   name: string;
   type: string;
@@ -49,6 +52,7 @@ export interface ApiParam {
   description: string;
 }
 
+/** A return value of an entry. */
 export interface ApiReturn {
   type: string;
   /** Markdown. */

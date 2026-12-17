@@ -9,6 +9,7 @@ import { LatexPanel, LuaPanel, TypesetPanel, ViewportPanel } from './panels';
 import { PdfButton } from './PdfButton';
 import { TileBar, tileInfo } from './TileBar';
 
+/** Props of `Workspace`: the layout and the two editor texts with their setters. */
 export interface WorkspaceProps {
   layout: MosaicNode<PanelId>;
   onChange: (layout: MosaicNode<PanelId> | null) => void;
