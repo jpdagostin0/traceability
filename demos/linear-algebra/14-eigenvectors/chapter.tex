@@ -1,0 +1,192 @@
+% Adapted from 3Blue1Brown's "Eigenvectors and eigenvalues" (Essence of
+% Linear Algebra, chapter 14; scenes in _2016/eola/chapter10.py of
+% github.com/3b1b/videos). CC BY-NC-SA 4.0, see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{Eigenvectors and Eigenvalues}
+\author{Essence of Linear Algebra, Chapter 14}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Most vectors are knocked off their own line by a linear transformation. The
+few that are not, the eigenvectors, are only stretched, squished or flipped,
+and the factor is the eigenvalue. This chapter watches them in the plane,
+finds a rotation axis in space as an eigenvector, turns the definition into
+the equation $\det(A - \lambda I) = 0$, and shows why a basis of
+eigenvectors makes a matrix diagonal.
+\end{abstract}
+
+\section{Vectors that stay on their line}\label{sec:stay}
+Every nonzero vector $\mathbf{v}$ spans a line through the origin, the set of
+its multiples. Apply a linear transformation $A$ and, typically, $A\mathbf{v}$
+points somewhere else entirely. Take
+\begin{equation}\label{eq:A}
+  A = \begin{bmatrix} 1 & 1 \\ 2 & 0 \end{bmatrix},
+\end{equation}
+which sends $\hat\imath$ to $(1, 2)$ and $\hat\jmath$ to $(1, 0)$. The grey
+vector $\mathbf{w} = (-1, 1)$ goes to $A\mathbf{w} = (0, -2)$, far from the
+dashed line through $\mathbf{w}$ (Figure~\ref{fig:off}).
+
+\begin{figure}
+  \centering
+  \pview[time=7.9, width=0.85]
+  \caption{Under $A$, the vector $\mathbf{w} = (-1, 1)$ lands on $(0, -2)$,
+    off the dashed line it spanned.}
+  \label{fig:off}
+\end{figure}
+
+Two directions behave differently. The vector $\mathbf{v}_1 = (1, 1)$ goes to
+$(2, 2) = 2\mathbf{v}_1$: it stays on its line, twice as long. The vector
+$\mathbf{v}_2 = (1, -2)$ goes to $(-1, 2) = -\mathbf{v}_2$: it stays on its
+line too, flipped to the other side of the origin. Since $A$ is linear, every
+multiple of $\mathbf{v}_1$ is also doubled and every multiple of
+$\mathbf{v}_2$ is also reversed, so both dashed lines are carried onto
+themselves (Figure~\ref{fig:eigen}).
+
+\paragraph{Definition.} A nonzero vector $\mathbf{v}$ is an
+\emph{eigenvector} of the square matrix $A$ if
+\begin{equation}\label{eq:def}
+  A\mathbf{v} = \lambda\mathbf{v}
+\end{equation}
+for some number $\lambda$, called the \emph{eigenvalue} belonging to
+$\mathbf{v}$.
+
+The eigenvalue is the factor by which the eigenvector is scaled. It can be
+larger than $1$ (stretching), between $0$ and $1$ (squishing), negative
+(flipping) or zero (the vector is flattened to the origin, which happens
+exactly when $A$ is not invertible). In our example $\lambda_1 = 2$ and
+$\lambda_2 = -1$.
+
+\begin{figure}
+  \centering
+  \pview[time=16.5, width=0.85]
+  \caption{The yellow eigenvector is doubled and the pink one is reversed;
+    each dashed line is carried onto itself.}
+  \label{fig:eigen}
+\end{figure}
+
+\section{An axis of rotation}\label{sec:axis}
+Eigenvectors often have a direct physical meaning. A rotation of space
+turns every vector about some axis, and the vectors on the axis do not move
+at all: they are eigenvectors with eigenvalue $1$. Finding the axis of a
+rotation given as a $3 \times 3$ matrix is an eigenvector problem.
+
+The scene uses
+\begin{equation}\label{eq:R}
+  R = \begin{bmatrix} 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix},
+\end{equation}
+which sends $\hat\imath \to \hat\jmath$, $\hat\jmath \to \hat k$ and $\hat k
+\to \hat\imath$. Applying it three times returns everything to where it
+started, and in fact it is a rotation by a third of a turn ($120^\circ$). Its
+axis is the line through $(1, 1, 1)$, because $R(1, 1, 1) = (1, 1, 1)$.
+The teal triangle with corners at the tips of the three basis vectors turns
+onto itself about that axis (Figure~\ref{fig:axis}). Describing a rotation by
+its axis and an angle is far more telling than listing nine entries, and the
+eigenvector is what supplies the axis.
+
+\begin{figure}
+  \centering
+  \pview[time=29.5, width=0.85]
+  \caption{Two thirds of a turn about $(1, 1, 1)$ have passed. The yellow
+    axis is an eigenvector of $R$ with eigenvalue $1$.}
+  \label{fig:axis}
+\end{figure}
+
+\section{Computing eigenvalues}\label{sec:compute}
+Rewrite \eqref{eq:def} with the identity matrix $I$ so that both sides are
+matrix products:
+\begin{equation}\label{eq:rewrite}
+  A\mathbf{v} = \lambda I\mathbf{v}
+  \quad\Longleftrightarrow\quad
+  (A - \lambda I)\mathbf{v} = \mathbf{0}.
+\end{equation}
+We want a \emph{nonzero} $\mathbf{v}$ sent to zero by the matrix $A -
+\lambda I$. An invertible matrix sends only $\mathbf{0}$ to $\mathbf{0}$, so
+$A - \lambda I$ must squash space into a lower dimension, which is to say
+its determinant must vanish.
+
+\paragraph{Theorem.} $\lambda$ is an eigenvalue of $A$ if and only if
+\begin{equation}\label{eq:char}
+  \det(A - \lambda I) = 0.
+\end{equation}
+For an $n \times n$ matrix the left side is a polynomial of degree $n$ in
+$\lambda$, the \emph{characteristic polynomial}.
+
+For the matrix \eqref{eq:A},
+\begin{equation}\label{eq:charA}
+  \det\begin{bmatrix} 1 - \lambda & 1 \\ 2 & -\lambda \end{bmatrix}
+  = (1 - \lambda)(-\lambda) - 2 = \lambda^2 - \lambda - 2
+  = (\lambda - 2)(\lambda + 1),
+\end{equation}
+so the eigenvalues are $2$ and $-1$. For each, the eigenvectors are the
+nonzero solutions of $(A - \lambda I)\mathbf{v} = \mathbf{0}$. With
+$\lambda = 2$ the matrix is $\begin{bmatrix} -1 & 1 \\ 2 & -2
+\end{bmatrix}$, whose rows both say $x = y$: the line through $(1, 1)$.
+With $\lambda = -1$ it is $\begin{bmatrix} 2 & 1 \\ 2 & 1 \end{bmatrix}$,
+whose rows say $y = -2x$: the line through $(1, -2)$.
+
+\section{When eigenvectors are scarce or plentiful}\label{sec:cases}
+\begin{itemize}
+  \item \textbf{None (over the reals).} A quarter turn of the plane,
+    $\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$, moves every vector off
+    its line. Its characteristic polynomial $\lambda^2 + 1$ has no real
+    roots; the roots $\pm i$ are complex, a hint that complex numbers and
+    rotations are closely related.
+  \item \textbf{Only one line.} The shear $\begin{bmatrix} 1 & 1 \\ 0 & 1
+    \end{bmatrix}$ fixes the $x$ axis and moves every other direction. Its
+    polynomial $(1 - \lambda)^2$ has the single root $1$, and its eigenvectors
+    fill just one line.
+  \item \textbf{Every vector.} The scaling $2I$ multiplies every vector by
+    $2$, so every nonzero vector is an eigenvector with eigenvalue $2$.
+\end{itemize}
+
+\section{Eigenbases}\label{sec:eigenbasis}
+In the previous chapter, the matrix of a transformation in a new basis was
+$P^{-1}AP$, where the columns of $P$ are the new basis vectors. Choose the
+eigenvectors as the basis. Each new basis vector is only scaled, so the
+columns of the new matrix are multiples of the standard basis vectors:
+\begin{equation}\label{eq:diag}
+  P = \begin{bmatrix} 1 & 1 \\ 1 & -2 \end{bmatrix},
+  \qquad
+  P^{-1}AP = \begin{bmatrix} 2 & 0 \\ 0 & -1 \end{bmatrix}.
+\end{equation}
+Matrices with zeros off the diagonal are easy to work with. In particular,
+their powers are computed entry by entry, so
+\begin{equation}\label{eq:power}
+  A^{k} = P\begin{bmatrix} 2^{k} & 0 \\ 0 & (-1)^{k} \end{bmatrix}P^{-1},
+\end{equation}
+which turns the hundredth power of $A$ into arithmetic. A basis made of
+eigenvectors is called an \emph{eigenbasis}; it exists when there are
+enough independent eigenvectors to span the space, which fails for the
+shear and (over the reals) for the rotation above.
+
+\section*{Exercises}
+\begin{enumerate}
+  \item Find the eigenvalues and eigenvectors of $\begin{bmatrix} 3 & 1 \\ 0
+    & 2 \end{bmatrix}$.
+  \item Show that if $\mathbf{v}$ is an eigenvector of $A$ with eigenvalue
+    $\lambda$, it is an eigenvector of $A^2$ with eigenvalue $\lambda^2$.
+  \item The reflection $\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$ swaps
+    the coordinates. Find its eigenvectors without computing, by asking
+    which lines it leaves in place, then check with \eqref{eq:char}.
+  \item Verify \eqref{eq:diag} by multiplying $AP$ and $P\,\mathrm{diag}(2,
+    -1)$.
+  \item Use \eqref{eq:power} to compute $A^{3}$ for the matrix
+    \eqref{eq:A}, and check against $A \cdot A \cdot A$.
+\end{enumerate}
+
+\paragraph{Answers.}
+1.~$\lambda = 3$ with $(1, 0)$; $\lambda = 2$ with $(1, -1)$.
+2.~$A^2\mathbf{v} = A(\lambda\mathbf{v}) = \lambda A\mathbf{v} =
+\lambda^2\mathbf{v}$.
+3.~The line $y = x$ stays fixed ($\lambda = 1$) and the line $y = -x$ is
+flipped ($\lambda = -1$); the characteristic polynomial is $\lambda^2 - 1$.
+4.~Both equal $\begin{bmatrix} 2 & -1 \\ 2 & 2 \end{bmatrix}$.
+5.~$P^{-1} = \tfrac13\begin{bmatrix} 2 & 1 \\ 1 & -1 \end{bmatrix}$ and
+$A^3 = \begin{bmatrix} 5 & 3 \\ 6 & 2 \end{bmatrix}$.
+
+\end{document}
