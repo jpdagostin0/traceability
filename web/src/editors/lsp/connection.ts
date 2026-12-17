@@ -35,6 +35,7 @@ async function probe(): Promise<ServerInfo | null> {
   }
 }
 
+const firstRetryDelay = 1_000;
 const maxRetryDelay = 30_000;
 // Long enough to outlive a remount, so React's strict mode does not restart the server.
 const lingerTime = 2_000;
@@ -111,7 +112,7 @@ class Connection {
 
   private retry() {
     clearTimeout(this.retryTimer);
-    const delay = Math.min(maxRetryDelay, 1000 * 2 ** this.retries++);
+    const delay = Math.min(maxRetryDelay, firstRetryDelay * 2 ** this.retries++);
     this.retryTimer = setTimeout(() => {
       if (this.listeners.size > 0 && !this.socket && !this.connecting) void this.connect();
     }, delay);
