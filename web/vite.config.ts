@@ -30,6 +30,10 @@ export default defineConfig({
   },
   // Example scripts (lua/) and demo chapters (demos/) are imported from the repository root.
   server: { fs: { allow: ['..'] } },
+  // The font's glyph ranges (src/engine/tex.ts) import its `svg.js` and
+  // MathJax by relative paths; pre-bundling either would make second copies,
+  // which the ranges register with while the renderer waits on the first.
+  optimizeDeps: { exclude: ['@mathjax/src', '@mathjax/mathjax-newcm-font'] },
   worker: { format: 'es' },
   build: { target: 'esnext' },
 });
