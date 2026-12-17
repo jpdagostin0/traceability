@@ -17,7 +17,7 @@ function describe(progress: PdfProgress): string {
     : `Rendering page ${Math.min(progress.done + 1, progress.total)}/${progress.total}`;
 }
 
-/** Saves the typeset document as an A4 PDF; lives in the Typeset tile bar. */
+/** Saves the typeset document as an A4 PDF; lives in the Compiled tile bar. */
 export function PdfButton({ source }: { source: string }) {
   const engine = useEngine();
   const [progress, setProgress] = useState<PdfProgress | null>(null);

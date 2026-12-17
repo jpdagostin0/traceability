@@ -1,12 +1,12 @@
 # Traceability: engineering requirements
 
-A browser playground with four panels. On the left you write; on the right you
+A browser playground with tiled panels. On the left you write; on the right you
 see the result.
 
 | | Left (source) | Right (output) |
 |---|---|---|
-| Top | LaTeX editor | Typeset document (KaTeX, Computer Modern) |
-| Bottom | Lua editor | Bevy WebGPU viewport |
+| Top | LaTeX editor | **Compiled**: the typeset document (KaTeX, Computer Modern) |
+| Bottom | Lua editor | **Render**: the Bevy WebGPU viewport |
 
 A Lua 5.1 script defines a 3D model parametrically. The model changes along a
 timeline, the app measures it (volume, area) at every frame, and annotations
@@ -15,8 +15,9 @@ rendered from HTML are drawn onto its surface.
 ## 1. Requirements
 
 ### Layout
-- R1. Four tiled, resizable panels (react-mosaic): LaTeX editor, Lua editor,
-  LaTeX output, viewport. Layout survives a reload.
+- R1. Tiled, resizable panels (react-mosaic): LaTeX editor, Lua editor,
+  Compiled (LaTeX output), Render (viewport), plus Console and Files. Layout
+  survives a reload.
 - R2. Top toolbar: **Playground**, **Docs**, **Code** (link to
   `https://github.com/jpdagostin0/traceability`), and a light/dark switch.
 - R3. Bottom toolbar: play/pause, timeline scrubber, time readout, measured
@@ -525,13 +526,13 @@ A view is written in the document as
 - `figure` numbers its `\caption` ("Figure 1."), `\label` + `\ref` work
   for figures as for equations.
 - Clicking the image calls `engine.showView(spec)`.
-- "Embed view" (viewport toolbar) calls `engine.captureView()` and inserts the
+- "Embed view" (Render tile toolbar) calls `engine.captureView()` and inserts the
   figure above at the LaTeX editor's last cursor position, on its own lines,
   with a fresh `fig:viewN` label. Values are written with 3 decimals.
 
 ### PDF
 
-"Download PDF" (in the Typeset tile bar) builds the PDF in the browser with
+"Download PDF" (in the Compiled tile bar) builds the PDF in the browser with
 jsPDF from the typeset page: A4, 20 mm margins, the page rendered at print
 resolution and split into pages only between blocks (never through a line,
 equation or figure). Embedded views are rendered at their full still

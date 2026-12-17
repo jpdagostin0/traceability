@@ -6,8 +6,8 @@ import type { TileId } from './layout';
 export const tileInfo: Record<TileId, { title: string; icon: string }> = {
   latex: { title: 'LaTeX', icon: 'bi-file-earmark-text' },
   lua: { title: 'Lua', icon: 'bi-braces' },
-  typeset: { title: 'Typeset', icon: 'bi-journal-text' },
-  viewport: { title: 'Viewport', icon: 'bi-box' },
+  typeset: { title: 'Compiled', icon: 'bi-journal-text' },
+  viewport: { title: 'Render', icon: 'bi-box' },
 };
 
 function ExpandButton() {
