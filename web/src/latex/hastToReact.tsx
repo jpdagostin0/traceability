@@ -26,10 +26,9 @@ function UnknownMacro({ name, children }: { name: string; children: ReactNode })
 
 function Span({ node, ...props }: ComponentProps<'span'> & ExtraProps) {
   const names = classes(props);
-  const graphic = (props as Record<string, unknown>)['data-graphic'];
-  if (typeof graphic === 'string') {
-    return <Graphic path={graphic} options={String((props as Record<string, unknown>)['data-options'] ?? '')} />;
-  }
+  const data = props as Record<string, unknown>;
+  const graphic = data['data-graphic'];
+  if (typeof graphic === 'string') return <Graphic path={graphic} options={String(data['data-options'] ?? '')} />;
   if (names.includes('inline-math')) return <TexMath tex={textOf(node)} display={false} />;
   if (names.includes('macro')) {
     const name = names.find((n) => n.startsWith('macro-'))?.slice('macro-'.length) ?? '';
