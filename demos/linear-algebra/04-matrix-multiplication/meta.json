@@ -1,0 +1,20 @@
+{
+  "title": "Matrix multiplication as composition",
+  "series": "linear-algebra",
+  "order": 4,
+  "summary": "Applying one linear transformation after another is a linear transformation too; its matrix is the product, which is why the order of the factors matters and the grouping does not.",
+  "level": "introductory",
+  "sources": [
+    {
+      "file": "_2016/eola/chapter4.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2016/eola/chapter4.py"
+    }
+  ],
+  "video": {
+    "title": "Matrix multiplication as composition | Chapter 4, Essence of linear algebra",
+    "url": "https://www.youtube.com/watch?v=XkY2DOUCWMU"
+  },
+  "thumbnail": {
+    "time": 32
+  }
+}
