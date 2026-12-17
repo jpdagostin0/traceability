@@ -455,8 +455,10 @@
 
 .palette-copied {
   position: absolute;
+  top: 0.3rem;
   right: 0.4rem;
-  bottom: 0.3rem;
+  padding: 0 0.25rem;
+  background: var(--mk-surface);
   color: var(--mk-green);
   font-size: 0.6875rem;
 }
