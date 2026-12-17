@@ -70,13 +70,31 @@ end
 
 local function lerp(a, b, t) return a + (b - a) * t end
 
---- Interpolated state between two snapshots of the same shape.
-local function interpolate_state(a, b, t)
+--- Points moving from `pa` to `pb` along arcs of `arc.angle` radians about
+--- `arc.axis` (manim's path_along_arc), at progress `t`.
+local function along_arc(pa, pb, t, arc)
+  local axis = normalize(tovec(arc.axis or M.OUT))
+  local half_tan = math.tan(arc.angle / 2)
+  local out = {}
+  for i = 1, #pa, 3 do
+    local a, b = vec(pa[i], pa[i + 1], pa[i + 2]), vec(pb[i], pb[i + 1], pb[i + 2])
+    local half = (b - a) / 2
+    local centre = a + half + I.cross(axis, half) / half_tan
+    out[i], out[i + 1], out[i + 2] = rotate_point(a, arc.angle * t, axis, centre)
+  end
+  return out
+end
+
+--- Interpolated state between two snapshots of the same shape, straight or
+--- along `arc` (`{ angle, axis }`).
+local function interpolate_state(a, b, t, arc)
   local s = {}
   for k, v in pairs(b) do s[k] = v end
   local pa, pb = a.points, b.points
   local pts = {}
-  if #pa == #pb then
+  if #pa == #pb and arc and math.abs(arc.angle) > 1e-6 then
+    pts = along_arc(pa, pb, t, arc)
+  elseif #pa == #pb then
     for i = 1, #pa do pts[i] = pa[i] + (pb[i] - pa[i]) * t end
   else
     pts = t < 0.5 and pa or pb
@@ -93,9 +111,40 @@ end
 
 local MORPHABLE = { path = true, arrow = true, dot = true, text = true, surface = true }
 
+--- A surface snapshot's grid of points resampled bilinearly to `nu` by `nv`.
+local function resample_surface(s, nu, nv)
+  if s.nu == nu and s.nv == nv then return s end
+  local c = {}
+  for k, v in pairs(s) do c[k] = v end
+  local pts, row = s.points, s.nu + 1
+  local function at(i, j, d) return pts[3 * (j * row + i) + d] end
+  local out = {}
+  for j = 0, nv do
+    local y = j / nv * s.nv
+    local j0 = min(floor(y), s.nv - 1)
+    local fy = y - j0
+    for i = 0, nu do
+      local x = i / nu * s.nu
+      local i0 = min(floor(x), s.nu - 1)
+      local fx = x - i0
+      for d = 1, 3 do
+        local bottom = at(i0, j0, d) + (at(i0 + 1, j0, d) - at(i0, j0, d)) * fx
+        local top = at(i0, j0 + 1, d) + (at(i0 + 1, j0 + 1, d) - at(i0, j0 + 1, d)) * fx
+        out[#out + 1] = bottom + (top - bottom) * fy
+      end
+    end
+  end
+  c.points, c.nu, c.nv, c.vertex_colors = out, nu, nv, nil
+  return c
+end
+
 --- Brings two snapshots to the same number of points so they can morph.
 local function align_pair(a, b)
   if not (MORPHABLE[a.kind] and MORPHABLE[b.kind]) then return a, b end
+  if a.kind == 'surface' and b.kind == 'surface' then
+    local nu, nv = max(a.nu, b.nu), max(a.nv, b.nv)
+    return resample_surface(a, nu, nv), resample_surface(b, nu, nv)
+  end
   if a.kind == 'surface' or b.kind == 'surface' then return a, b end
   local na, nb = count(a.points), count(b.points)
   if na == nb and a.closed == b.closed then return a, b end
@@ -155,13 +204,13 @@ local function align_families(from, to)
 end
 
 --- States morphing pairwise from `a` to `b` at `t`, text crossfading.
-local function morph(a, b, t, lag)
+local function morph(a, b, t, lag, arc)
   local out = {}
   for i = 1, #a do
     local ti = sub_alpha(t, i, #a, lag or 0)
     local s, e = align_pair(a[i], b[i])
     if s.kind == e.kind and (s.kind ~= 'text' or s.text == e.text) then
-      out[#out + 1] = interpolate_state(s, e, ti)
+      out[#out + 1] = interpolate_state(s, e, ti, arc)
     elseif s.kind == 'text' or e.kind == 'text' or s.kind ~= e.kind then
       local moving_s = interpolate_state(s, { points = #s.points == #e.points and e.points or s.points }, ti)
       for k, v in pairs(s) do if moving_s[k] == nil then moving_s[k] = v end end
@@ -190,7 +239,8 @@ function Animation:_claims()
   return self.start_states and self.mobject:family_leaves() or {}
 end
 
---- Morphs a mobject into a target's shape and style.
+--- Morphs a mobject into a target's shape and style; `opts.path_arc`
+--- (radians, about `opts.path_arc_axis`, OUT) moves points along arcs.
 local Transform = anim_class()
 
 function M.Transform(mob, target, opts)
@@ -223,7 +273,10 @@ function Transform:_finish()
   end
 end
 
-function Transform:_states(alpha) return morph(self.from, self.to, alpha, self.lag_ratio) end
+function Transform:_states(alpha)
+  local arc = self.opts.path_arc and { angle = self.opts.path_arc, axis = self.opts.path_arc_axis }
+  return morph(self.from, self.to, alpha, self.lag_ratio, arc)
+end
 function Transform:_claims() return self.claimed or {} end
 
 --- Morphs `mob` into `target`, which replaces it in the scene.

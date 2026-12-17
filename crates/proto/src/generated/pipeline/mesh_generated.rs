@@ -26,6 +26,7 @@ impl<'a> Mesh<'a> {
     pub const VT_UVS: ::flatbuffers::VOffsetT = 8;
     pub const VT_COLORS: ::flatbuffers::VOffsetT = 10;
     pub const VT_INDICES: ::flatbuffers::VOffsetT = 12;
+    pub const VT_UNLIT: ::flatbuffers::VOffsetT = 14;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -38,6 +39,7 @@ impl<'a> Mesh<'a> {
         args: &'args MeshArgs<'args>
     ) -> ::flatbuffers::WIPOffset<Mesh<'bldr>> {
         let mut builder = MeshBuilder::new(_fbb);
+        if let Some(x) = args.unlit { builder.add_unlit(x); }
         if let Some(x) = args.indices { builder.add_indices(x); }
         if let Some(x) = args.colors { builder.add_colors(x); }
         if let Some(x) = args.uvs { builder.add_uvs(x); }
@@ -62,12 +64,16 @@ impl<'a> Mesh<'a> {
         let indices = self.indices().map(|x| {
             x.into_iter().collect()
         });
+        let unlit = self.unlit().map(|x| {
+            x.into_iter().collect()
+        });
         MeshT {
             positions,
             normals,
             uvs,
             colors,
             indices,
+            unlit,
         }
     }
 
@@ -111,6 +117,16 @@ impl<'a> Mesh<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u32>>>(Mesh::VT_INDICES, None)}
     }
+
+    /// Ranges `[start, end)` of `indices` whose triangles ignore lighting
+    /// (text), as flat pairs in ascending order.
+    #[inline]
+    pub fn unlit(&self) -> Option<::flatbuffers::Vector<'a, u32>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, u32>>>(Mesh::VT_UNLIT, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for Mesh<'_> {
@@ -124,6 +140,7 @@ impl ::flatbuffers::Verifiable for Mesh<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, Vec2>>>("uvs", Self::VT_UVS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, Color>>>("colors", Self::VT_COLORS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u32>>>("indices", Self::VT_INDICES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, u32>>>("unlit", Self::VT_UNLIT, false)?
             .finish();
         Ok(())
     }
@@ -135,6 +152,7 @@ pub struct MeshArgs<'a> {
     pub uvs: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, Vec2>>>,
     pub colors: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, Color>>>,
     pub indices: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u32>>>,
+    pub unlit: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, u32>>>,
 }
 
 impl<'a> Default for MeshArgs<'a> {
@@ -146,6 +164,7 @@ impl<'a> Default for MeshArgs<'a> {
             uvs: None,
             colors: None,
             indices: None,
+            unlit: None,
         }
     }
 }
@@ -182,6 +201,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> MeshBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_unlit(&mut self, unlit: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , u32>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(Mesh::VT_UNLIT, unlit);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> MeshBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         MeshBuilder {
@@ -205,6 +229,7 @@ impl ::core::fmt::Debug for Mesh<'_> {
         ds.field("uvs", &self.uvs());
         ds.field("colors", &self.colors());
         ds.field("indices", &self.indices());
+        ds.field("unlit", &self.unlit());
         ds.finish()
     }
 }
@@ -217,6 +242,7 @@ pub struct MeshT {
     pub uvs: Option<alloc::vec::Vec<Vec2T>>,
     pub colors: Option<alloc::vec::Vec<ColorT>>,
     pub indices: Option<alloc::vec::Vec<u32>>,
+    pub unlit: Option<alloc::vec::Vec<u32>>,
 }
 
 impl Default for MeshT {
@@ -227,6 +253,7 @@ impl Default for MeshT {
             uvs: None,
             colors: None,
             indices: None,
+            unlit: None,
         }
     }
 }
@@ -251,12 +278,16 @@ impl MeshT {
         let indices = self.indices.as_ref().map(|x|{
             _fbb.create_vector(x)
         });
+        let unlit = self.unlit.as_ref().map(|x|{
+            _fbb.create_vector(x)
+        });
         Mesh::create(_fbb, &MeshArgs{
             positions,
             normals,
             uvs,
             colors,
             indices,
+            unlit,
         })
     }
 }

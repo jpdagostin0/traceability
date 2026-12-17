@@ -24,6 +24,8 @@
 ---@field run_time? number Seconds, 1 by default.
 ---@field rate_func? manim.RateFunc `m.smooth` by default.
 ---@field lag_ratio? number Stagger of submobjects (0 to 1).
+---@field path_arc? number Transforms: points move along arcs of this angle (radians).
+---@field path_arc_axis? manim.Point Axis of `path_arc`, `m.OUT` by default.
 
 ---Options of shapes.
 ---@class manim.StyleOpts
@@ -38,6 +40,7 @@
 ---calls chain.
 ---@class manim.Mobject
 ---@field submobjects manim.Mobject[]
+---@field [integer] manim.Mobject `mob[i]` is submobject `i`, like manim's `group[i]`.
 ---@field target? manim.Mobject Set by `generate_target`.
 local Mobject = {}
 
@@ -225,9 +228,23 @@ function Mobject:fade(darkness) end
 ---@param z integer Higher draws later (on top).
 ---@return self
 function Mobject:set_z_index(z) end
----Keeps the mobject on screen at a fixed place in 3D scenes.
+---Keeps the mobject on screen in 3D scenes, over the 3D content: its
+---coordinates are frame coordinates (`to_edge`/`to_corner` work), whatever
+---the camera's zoom, distance or angle.
 ---@return self
 function Mobject:fix_in_frame() end
+---Colours a surface's vertices `f(point)`, blended across its faces.
+---@param f fun(point: manim.Vec): manim.Color
+---@return self
+function Mobject:set_color_by_function(f) end
+---Colours a surface's vertices by their coordinate along `axis` on `axes`
+---(manim's set_fill_by_value): `colorscale` lists colours spread over the
+---axis range, or `{ color, value }` pairs.
+---@param axes manim.Axes
+---@param colorscale (manim.Color|{ [1]: manim.Color, [2]: number })[]
+---@param axis? integer 1, 2 or 3 (the default, z).
+---@return self
+function Mobject:set_fill_by_value(axes, colorscale, axis) end
 ---@return manim.Mobject
 function Mobject:generate_target() end
 ---@return self
@@ -287,6 +304,9 @@ function NumberLine:add_numbers(numbers, opts) end
 ---@field x_axis manim.NumberLine
 ---@field y_axis manim.NumberLine
 ---@field z_axis? manim.NumberLine
+---@field x_range number[] `{ min, max, step }`.
+---@field y_range number[]
+---@field z_range? number[] On `ThreeDAxes`.
 local Axes = {}
 ---@param x number|number[]
 ---@param y? number
@@ -299,18 +319,32 @@ function Axes:coords_to_point(x, y, z) end
 ---@return manim.Vec
 function Axes:c2p(x, y, z) end
 ---@param p manim.Point
----@return number x, number y
+---@return number x, number y, number? z
 function Axes:point_to_coords(p) end
 ---@param p manim.Point
----@return number x, number y
+---@return number x, number y, number? z
 function Axes:p2c(p) end
 ---@return manim.Mobject
 function Axes:get_axes() end
----The graph of `f` over `opts.x_range` (the x axis range by default).
+---The graph of `f` over `opts.x_range` (the x axis range by default). With
+---`clip` (true for the y axis range, or `{ min, max }`) the curve stops at
+---the window's edges and the graph is a group of the pieces inside.
 ---@param f fun(x: number): number
----@param opts? manim.StyleOpts|{ x_range?: number[], samples?: integer }
+---@param opts? manim.StyleOpts|{ x_range?: number[], samples?: integer, clip?: boolean|number[] }
 ---@return manim.Mobject
 function Axes:plot(f, opts) end
+---Level curves of `f(x, y)` in the axes' coordinates (see `m.Contours`),
+---over the axes' ranges by default.
+---@param f fun(x: number, y: number): number
+---@param levels number[]
+---@param opts? manim.ContourOpts
+---@return manim.Mobject
+function Axes:get_contours(f, levels, opts) end
+---@param f fun(x: number, y: number): number
+---@param levels number[]
+---@param opts? manim.ContourOpts
+---@return manim.Mobject
+function Axes:plot_contours(f, levels, opts) end
 ---@param f fun(x: number): number
 ---@param opts? manim.StyleOpts|{ x_range?: number[], samples?: integer }
 ---@return manim.Mobject
@@ -358,12 +392,41 @@ function Axes:get_area_under_graph(graph, opts) end
 ---@class manim.NumberPlane: manim.Axes
 ---@field background_lines manim.Mobject
 ---@field faded_lines manim.Mobject
+---@field coordinate_labels? manim.Mobject Set by `add_coordinates`.
 local NumberPlane = {}
 ---The point of the complex number `x + iy`.
 ---@param x number
 ---@param y? number
 ---@return manim.Vec
 function NumberPlane:n2p(x, y) end
+---An arrow from the plane's origin to the point at `coords`.
+---@param coords number[]
+---@param opts? { color?: manim.Color, stroke_width?: number, buff?: number }
+---@return manim.Mobject
+function NumberPlane:get_vector(coords, opts) end
+---Numbers along both axes (every step but zero by default), added to the
+---plane and returned.
+---@param x_values? number[]
+---@param y_values? number[]
+---@param opts? { font_size?: number, buff?: number }
+---@return manim.Mobject
+function NumberPlane:add_coordinates(x_values, y_values, opts) end
+---@param x_values? number[]
+---@param y_values? number[]
+---@param opts? { font_size?: number, buff?: number }
+---@return manim.Mobject
+function NumberPlane:add_coordinate_labels(x_values, y_values, opts) end
+
+---Options of `m.Contours` and `Axes:get_contours`.
+---@class manim.ContourOpts
+---@field x_range? number[] `{ min, max }`, -4 to 4 by default.
+---@field y_range? number[]
+---@field resolution? integer Samples a side, 64 by default.
+---@field colors? manim.Color[]|fun(level: number): manim.Color One per level.
+---@field color? manim.Color For every level, yellow by default.
+---@field stroke_width? number
+---@field lift? boolean Puts each curve at `z = level`.
+---@field to_point? fun(x: number, y: number, z: number): manim.Point
 
 ---@class manim.Brace: manim.Mobject
 local Brace = {}
@@ -432,6 +495,8 @@ function Scene:move_camera(opts) end
 ---@param rate? number Radians per second.
 ---@return self
 function Scene:begin_ambient_camera_rotation(rate) end
+---Stops the rotation; the angle turned stays, and later moves to an angle
+---end at that angle.
 ---@return self
 function Scene:stop_ambient_camera_rotation() end
 ---Fills the config: duration, view and camera keyframes.
@@ -451,6 +516,56 @@ function Scene:evaluate(t, f) end
 ---calling after it any the script already defined.
 ---@return self
 function Scene:install() end
+
+---manim's LinearTransformationScene: a faint background plane, a moving
+---plane and i-hat and j-hat; `apply_matrix` moves all of them with every
+---added vector and transformable or moving mobject.
+---@class manim.LinearTransformationScene: manim.Scene
+---@field plane? manim.NumberPlane The moving plane.
+---@field background_plane? manim.NumberPlane
+---@field i_hat? manim.Mobject
+---@field j_hat? manim.Mobject
+---@field basis_vectors? manim.Mobject
+local LinearTransformationScene = {}
+---Adds mobjects every applied matrix deforms.
+---@param ... manim.Mobject
+---@return self
+function LinearTransformationScene:add_transformable_mobject(...) end
+---Adds a mobject (a label) that moves with the plane without deforming: to
+---where the transformation takes its centre, or to `target`'s place.
+---@param mob manim.Mobject
+---@param target? manim.Mobject
+---@return self
+function LinearTransformationScene:add_moving_mobject(mob, target) end
+---A vector from the origin to `coords` (yellow).
+---@param coords manim.Point
+---@param opts? { color?: manim.Color, stroke_width?: number }
+---@return manim.Mobject
+function LinearTransformationScene:get_vector(coords, opts) end
+---Adds a vector that moves with the plane, growing it in unless
+---`opts.animate` is false.
+---@param vector manim.Mobject|manim.Point
+---@param opts? { color?: manim.Color, stroke_width?: number, animate?: boolean, run_time?: number }
+---@return manim.Mobject
+function LinearTransformationScene:add_vector(vector, opts) end
+---Plays a 2x2 (or 3x3) matrix, rows first, on everything that moves.
+---@param matrix number[][]|Matrix
+---@param opts? { run_time?: number, rate_func?: manim.RateFunc, added_anims?: manim.Animation[] }
+---@return self
+function LinearTransformationScene:apply_matrix(matrix, opts) end
+---@param matrix number[][]
+---@param opts? { run_time?: number, rate_func?: manim.RateFunc, added_anims?: manim.Animation[] }
+---@return self
+function LinearTransformationScene:apply_inverse(matrix, opts) end
+---@param matrix number[][]
+---@param opts? { run_time?: number, rate_func?: manim.RateFunc, added_anims?: manim.Animation[] }
+---@return self
+function LinearTransformationScene:apply_transposed_matrix(matrix, opts) end
+---Plays a (nonlinear) map of the plane on everything that moves.
+---@param f fun(p: manim.Vec): manim.Point
+---@param opts? { run_time?: number, rate_func?: manim.RateFunc, added_anims?: manim.Animation[] }
+---@return self
+function LinearTransformationScene:apply_function(f, opts) end
 
 ---The built-in manim library: `local m = require 'manim'`. Colours are
 ---manim's, as `0xRRGGBB` numbers.
@@ -634,12 +749,28 @@ function m.lingering(t) end
 ---@return number
 function m.exponential_decay(t, half_life) end
 
----@param opts? { background?: manim.Color|false, title?: string }
+---Options of scenes. The frame (`frame_width` 14.22 by `frame_height` 8)
+---is what `to_edge` and fixed-in-frame mobjects place against. `fit =
+---'contain'` keeps the whole frame in sight on any canvas shape, `'height'`
+---frames its height only; 2D scenes contain unless the script frames the
+---camera itself (`set_camera_orientation`, `move_camera` or its own
+---`t.camera`).
+---@class manim.SceneOpts
+---@field background? manim.Color|false
+---@field title? string
+---@field frame_width? number
+---@field frame_height? number
+---@field fit? 'contain'|'height'
+
+---@param opts? manim.SceneOpts
 ---@return manim.Scene
 function m.Scene(opts) end
----@param opts? { background?: manim.Color|false, title?: string }
+---@param opts? manim.SceneOpts
 ---@return manim.Scene
 function m.ThreeDScene(opts) end
+---@param opts? manim.SceneOpts|{ include_background_plane?: boolean, include_foreground_plane?: boolean, show_basis_vectors?: boolean, show_coordinates?: boolean, background_plane_kwargs?: table, foreground_plane_kwargs?: table, i_hat_color?: manim.Color, j_hat_color?: manim.Color, leave_ghost_vectors?: boolean }
+---@return manim.LinearTransformationScene
+function m.LinearTransformationScene(opts) end
 
 ---@param ... manim.Mobject
 ---@return manim.Mobject
@@ -719,6 +850,7 @@ function m.Square(opts) end
 ---@param opts? manim.StyleOpts|{ buff?: number }
 ---@return manim.Mobject
 function m.SurroundingRectangle(mob, opts) end
+---A dark backing drawn right under `mob`, over whatever was drawn before it.
 ---@param mob manim.Mobject
 ---@param opts? { buff?: number, fill_color?: manim.Color, fill_opacity?: number }
 ---@return manim.Mobject
@@ -773,7 +905,8 @@ function m.Brace(mob, direction, opts) end
 ---@return manim.Mobject
 function m.ValueTracker(value) end
 ---A mobject rebuilt by `f` whenever it is drawn; queries inside `f`
----(`get_center`, `get_value`, ...) answer for the time drawn.
+---(`get_center`, `get_value`, ...) answer for the time drawn. Its bounds
+---(for `next_to`, `get_center`, ...) are those of what `f` builds.
 ---@param f fun(): manim.Mobject
 ---@return manim.Mobject
 function m.always_redraw(f) end
@@ -798,6 +931,13 @@ function m.NumberPlane(opts) end
 ---@param opts? { x_range?: number[], y_range?: number[] }
 ---@return manim.NumberPlane
 function m.ComplexPlane(opts) end
+---Level curves `f(x, y) = level` by marching squares: a group of paths,
+---one per curve, each with its `level`.
+---@param f fun(x: number, y: number): number
+---@param levels number[]
+---@param opts? manim.ContourOpts
+---@return manim.Mobject
+function m.Contours(f, levels, opts) end
 ---@param opts? { x_range?: number[], y_range?: number[], z_range?: number[], x_length?: number, y_length?: number, z_length?: number, axis_config?: manim.AxisOpts }
 ---@return manim.Axes
 function m.ThreeDAxes(opts) end

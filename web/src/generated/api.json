@@ -4274,7 +4274,7 @@
               "kind": "field",
               "signature": "Config.view",
               "brief": "How the view shows the scene.",
-              "description": "Fields: `projection` (`'perspective'` or `'orthographic'`; an\northographic camera shows what a perspective one shows at its focus),\n`orbit` (`false` keeps pan and zoom but stops dragging from turning\nthe camera, which then faces down `-z` unless `t.camera` says\notherwise), `grid` (the ground grid), `background` (`0xRRGGBB`\nreplacing the theme's) and `shading` (`'lit'`, or `'flat'`: unlit\ncolours drawn in order, later over earlier, like a 2D canvas).\n`t.view = '2d'` sets an orthographic, unorbitable, gridless, flat\nview for diagrams; `'3d'` restores the defaults.",
+              "description": "Fields: `projection` (`'perspective'` or `'orthographic'`; an\northographic camera shows what a perspective one shows at its focus),\n`orbit` (`false` keeps pan and zoom but stops dragging from turning\nthe camera, which then faces down `-z` unless `t.camera` says\notherwise), `grid` (the ground grid), `background` (`0xRRGGBB`\nreplacing the theme's), `shading` (`'lit'`, or `'flat'`: unlit\ncolours drawn in order, later over earlier, like a 2D canvas) and\n`frameAspect` (width / height of a frame the camera keeps whole: the\ncamera frames its height, and a canvas narrower than the frame shows\nmore above and below instead of cropping the sides).\n`t.view = '2d'` sets an orthographic, unorbitable, gridless, flat\nview for diagrams; `'3d'` restores the defaults.",
               "params": [],
               "returns": [
                 {
@@ -4284,7 +4284,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 113
+                "line": 116
               }
             }
           ]
@@ -6448,7 +6448,7 @@
               "kind": "method",
               "signature": "pl:surface(fn, opts)",
               "brief": "Tessellates a parametric surface.",
-              "description": "`fn` is called once per grid vertex with the surface parameters and\nreturns a point. Mesh UVs are the parameters remapped to 0..1 whatever\nthe ranges are, so labels follow the surface as it deforms. Normals are\nsmooth, including across a seam where the surface closes on itself, and\npoint outwards when the surface is closed.\n\nOptions: `u = { min, max }` and `v = { min, max }` (both `{ 0, 1 }` by\ndefault), `segments = { nu, nv }` (`t.surface.segments` by default) and\n`name`, shown on hover and by automatic annotations.\n\n```lua\n-- An ellipsoid\npl:surface(function(u, v)\n  return 1.5 * math.sin(v) * math.cos(u), math.cos(v), math.sin(v) * math.sin(u)\nend, { u = { 0, 2 * math.pi }, v = { 0, math.pi } })\n```",
+              "description": "`fn` is called once per grid vertex with the surface parameters and\nreturns a point. Mesh UVs are the parameters remapped to 0..1 whatever\nthe ranges are, so labels follow the surface as it deforms. Normals are\nsmooth, including across a seam where the surface closes on itself, and\npoint outwards when the surface is closed.\n\nOptions: `u = { min, max }` and `v = { min, max }` (both `{ 0, 1 }` by\ndefault), `segments = { nu, nv }` (`t.surface.segments` by default),\n`name`, shown on hover and by automatic annotations, and `color`, a\nfunction `(u, v, x, y, z)` giving each vertex its colour (`0xRRGGBB`,\n`'#rrggbb'`, `{ r, g, b, a }` or `r, g, b, a` as numbers from 0 to 1),\nblended across the faces; hex colours keep the current opacity.\n\n```lua\n-- An ellipsoid, coloured by height\npl:surface(function(u, v)\n  return 1.5 * math.sin(v) * math.cos(u), math.cos(v), math.sin(v) * math.sin(u)\nend, { u = { 0, 2 * math.pi }, v = { 0, math.pi },\n  color = function(u, v, x, y, z) return (y + 1) / 2, 0.3, 1 - (y + 1) / 2 end })\n```",
               "params": [
                 {
                   "name": "fn",
@@ -6466,7 +6466,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 429
+                "line": 433
               }
             },
             {
@@ -6511,7 +6511,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 552
+                "line": 604
               }
             },
             {
@@ -6562,7 +6562,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 582
+                "line": 634
               }
             },
             {
@@ -6703,7 +6703,7 @@
               "kind": "method",
               "signature": "pl:line(x1, y1, z1, x2, y2, z2, opts)",
               "brief": "Draws a straight line in world space.",
-              "description": "Width is in world units, so lines scale with the camera like the model.\nLines are flat ribbons facing the camera when `t.view.orbit` is off (2D\nviews) and round tubes otherwise; `style` overrides that. Lines,\npolygons, dots, arrows and text are drawn apart from the model: they are\nnot picked, measured or exported to OBJ.\n\nOptions: `width` (0.04), `color` (`0xRRGGBB`, `'#rrggbb'` or\n`{ r, g, b, a }`; the current colour by default), `opacity` (0 to 1) and\n`style` (`'flat'` or `'tube'`).\n\n```lua\npl:line(-2, 0, 0, 2, 0, 0, { width = 0.03, color = 0x66d9ef })\n```",
+              "description": "Width is in world units, so lines scale with the camera like the model.\nLines are flat ribbons facing the camera when `t.view.orbit` is off (2D\nviews) and round tubes otherwise; `style` overrides that. Lines,\npolygons, dots, arrows and text are drawn apart from the model: they are\nnot picked, measured or exported to OBJ. Flat drawings (ribbons, discs,\npolygon fills, text) keep their exact colours in lit views; tubes, balls\nand cone tips are lit like the model.\n\nOptions: `width` (0.04), `color` (`0xRRGGBB`, `'#rrggbb'` or\n`{ r, g, b, a }`; the current colour by default), `opacity` (0 to 1) and\n`style` (`'flat'` or `'tube'`).\n\n```lua\npl:line(-2, 0, 0, 2, 0, 0, { width = 0.03, color = 0x66d9ef })\n```",
               "params": [
                 {
                   "name": "x1",
@@ -6751,7 +6751,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass/drawing.rs",
-                "line": 235
+                "line": 248
               }
             },
             {
@@ -6778,7 +6778,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass/drawing.rs",
-                "line": 266
+                "line": 282
               }
             },
             {
@@ -6805,7 +6805,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass/drawing.rs",
-                "line": 300
+                "line": 319
               }
             },
             {
@@ -6844,7 +6844,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass/drawing.rs",
-                "line": 338
+                "line": 361
               }
             },
             {
@@ -6901,7 +6901,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass/drawing.rs",
-                "line": 376
+                "line": 403
               }
             },
             {
@@ -6946,7 +6946,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass/drawing.rs",
-                "line": 461
+                "line": 491
               }
             },
             {
@@ -7488,7 +7488,7 @@
               "id": "pipeline_script.ViewOptions",
               "name": "ViewOptions",
               "kind": "struct",
-              "signature": "pub struct ViewOptions {\n    pub projection: Projection,\n    pub orbit: bool,\n    pub grid: bool,\n    pub background: Option<u32>,\n    pub shading: Shading,\n}",
+              "signature": "pub struct ViewOptions {\n    pub projection: Projection,\n    pub orbit: bool,\n    pub grid: bool,\n    pub background: Option<u32>,\n    pub shading: Shading,\n    pub frame_aspect: Option<f64>,\n}",
               "brief": "Settings of t.view.",
               "description": "",
               "params": [],
@@ -7541,6 +7541,20 @@
               }
             },
             {
+              "id": "pipeline_script.ViewOptions.frame_aspect",
+              "name": "ViewOptions::frame_aspect",
+              "kind": "field",
+              "signature": "pub frame_aspect: Option<f64>",
+              "brief": "Width:height of a frame the view keeps whole: a canvas narrower than it shows more above and below rather than cropping its sides.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/config/view.rs",
+                "line": 41
+              }
+            },
+            {
               "id": "pipeline_script.ViewOptions.FLAT_2D",
               "name": "ViewOptions::FLAT_2D",
               "kind": "field",
@@ -7551,7 +7565,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/config/view.rs",
-                "line": 55
+                "line": 59
               }
             },
             {
@@ -8958,7 +8972,7 @@
               "id": "pipeline_script.Mesh",
               "name": "Mesh",
               "kind": "struct",
-              "signature": "pub struct Mesh {\n    pub positions: Vec<[f32; 3]>,\n    pub normals: Vec<[f32; 3]>,\n    pub uvs: Vec<[f32; 2]>,\n    pub colors: Vec<[f32; 4]>,\n    pub indices: Vec<u32>,\n}",
+              "signature": "pub struct Mesh {\n    pub positions: Vec<[f32; 3]>,\n    pub normals: Vec<[f32; 3]>,\n    pub uvs: Vec<[f32; 2]>,\n    pub colors: Vec<[f32; 4]>,\n    pub indices: Vec<u32>,\n    pub unlit: Vec<[u32; 2]>,\n}",
               "brief": "Indexed triangle list with per-vertex attributes; all vertex arrays have the same length.",
               "description": "",
               "params": [],
@@ -9039,6 +9053,20 @@
               }
             },
             {
+              "id": "pipeline_script.Mesh.unlit",
+              "name": "Mesh::unlit",
+              "kind": "field",
+              "signature": "pub unlit: Vec<[u32; 2]>",
+              "brief": "Ranges [start, end) of indices drawn unlit (text), ascending.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh.rs",
+                "line": 31
+              }
+            },
+            {
               "id": "pipeline_script.Mesh.clear",
               "name": "Mesh::clear",
               "kind": "method",
@@ -9049,7 +9077,21 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 34
+                "line": 36
+              }
+            },
+            {
+              "id": "pipeline_script.Mesh.mark_unlit",
+              "name": "Mesh::mark_unlit",
+              "kind": "method",
+              "signature": "pub fn mark_unlit(&mut self, start: usize)",
+              "brief": "Marks the indices from start to the end as unlit.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh.rs",
+                "line": 46
               }
             },
             {
@@ -9063,7 +9105,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 43
+                "line": 58
               }
             },
             {
@@ -9077,7 +9119,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 48
+                "line": 63
               }
             },
             {
@@ -9091,7 +9133,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 55
+                "line": 70
               }
             },
             {
@@ -9105,7 +9147,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 57
+                "line": 72
               }
             },
             {
@@ -9119,7 +9161,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 59
+                "line": 74
               }
             },
             {
@@ -9133,7 +9175,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 64
+                "line": 79
               }
             },
             {
@@ -9147,7 +9189,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 67
+                "line": 82
               }
             },
             {
@@ -9161,7 +9203,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 73
+                "line": 88
               }
             },
             {
@@ -9175,7 +9217,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 79
+                "line": 94
               }
             },
             {
@@ -9189,7 +9231,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 88
+                "line": 103
               }
             },
             {
@@ -9203,7 +9245,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 109
+                "line": 124
               }
             },
             {
@@ -9217,7 +9259,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 130
+                "line": 145
               }
             },
             {
@@ -10428,7 +10470,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 125
+                "line": 131
               }
             },
             {
@@ -10442,7 +10484,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 146
+                "line": 152
               }
             },
             {
@@ -10456,21 +10498,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 216
-              }
-            },
-            {
-              "id": "pipeline_view.Model.materials",
-              "name": "Model::materials",
-              "kind": "method",
-              "signature": "pub fn materials(&self) -> impl Iterator<Item = &Handle<StandardMaterial>>",
-              "brief": "Every material the frame is drawn with.",
-              "description": "",
-              "params": [],
-              "returns": [],
-              "source": {
-                "file": "crates/view/src/model.rs",
-                "line": 311
+                "line": 235
               }
             },
             {
@@ -10484,7 +10512,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 316
+                "line": 330
               }
             },
             {
@@ -10498,7 +10526,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 322
+                "line": 336
               }
             },
             {
@@ -10519,7 +10547,7 @@
               "id": "pipeline_view.Geometry",
               "name": "Geometry",
               "kind": "struct",
-              "signature": "pub struct Geometry {\n    pub positions: Vec<[f32; 3]>,\n    pub normals: Vec<[f32; 3]>,\n    pub uvs: Vec<[f32; 2]>,\n    pub indices: Vec<u32>,\n}",
+              "signature": "pub struct Geometry {\n    pub positions: Vec<[f32; 3]>,\n    pub normals: Vec<[f32; 3]>,\n    pub uvs: Vec<[f32; 2]>,\n    pub indices: Vec<u32>,\n    pub unlit: Vec<[usize; 2]>,\n}",
               "brief": "Vertex data of one frame mesh.",
               "description": "",
               "params": [],
@@ -10586,6 +10614,20 @@
               }
             },
             {
+              "id": "pipeline_view.Geometry.unlit",
+              "name": "Geometry::unlit",
+              "kind": "field",
+              "signature": "pub unlit: Vec<[usize; 2]>",
+              "brief": "Ranges [start, end) of indices drawn unlit, ascending.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/parts.rs",
+                "line": 22
+              }
+            },
+            {
               "id": "pipeline_view.Geometry.bounds",
               "name": "Geometry::bounds",
               "kind": "method",
@@ -10596,35 +10638,49 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/parts.rs",
-                "line": 25
+                "line": 27
               }
             },
             {
               "id": "pipeline_view.Kind",
               "name": "Kind",
               "kind": "enum",
-              "signature": "pub enum Kind {\n    Model,\n    ModelBlend,\n    Drawing,\n    DrawingBlend,\n}",
-              "brief": "The four ways triangles are drawn, in the order of Parts::meshes.",
+              "signature": "pub enum Kind {\n    Model,\n    ModelBlend,\n    Drawing,\n    DrawingBlend,\n    Unlit,\n    UnlitBlend,\n}",
+              "brief": "The ways triangles are drawn, in the order of Parts::meshes.",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/view/src/parts.rs",
-                "line": 38
+                "line": 40
+              }
+            },
+            {
+              "id": "pipeline_view.Kind.unlit",
+              "name": "Kind::unlit",
+              "kind": "method",
+              "signature": "pub fn unlit(self) -> bool",
+              "brief": "Whether the kind's material ignores the lights.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/parts.rs",
+                "line": 61
               }
             },
             {
               "id": "pipeline_view.Parts",
               "name": "Parts",
               "kind": "struct",
-              "signature": "pub struct Parts {\n    pub meshes: [Option<Mesh>; 4],\n}",
+              "signature": "pub struct Parts {\n    pub meshes: [Option<Mesh>; 6],\n}",
               "brief": "Every part of a frame: a mesh per Kind, None where it has no triangles (an empty mesh asset is an error to the renderer).",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/view/src/parts.rs",
-                "line": 56
+                "line": 68
               }
             },
             {
@@ -10638,7 +10694,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/parts.rs",
-                "line": 94
+                "line": 179
               }
             },
             {
@@ -10750,21 +10806,21 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/style.rs",
-                "line": 16
+                "line": 17
               }
             },
             {
               "id": "pipeline_view.Style",
               "name": "Style",
               "kind": "struct",
-              "signature": "pub struct Style {\n    pub orthographic: bool,\n    pub orbit: bool,\n    pub grid: bool,\n    pub background: Option<Color>,\n    pub flat_shading: bool,\n}",
+              "signature": "pub struct Style {\n    pub orthographic: bool,\n    pub orbit: bool,\n    pub grid: bool,\n    pub background: Option<Color>,\n    pub flat_shading: bool,\n    pub frame_aspect: Option<f32>,\n}",
               "brief": "How the frame on screen asks to be shown.",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/view/src/style.rs",
-                "line": 20
+                "line": 21
               }
             },
             {
@@ -10778,7 +10834,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/style.rs",
-                "line": 23
+                "line": 24
               }
             },
             {
@@ -10792,7 +10848,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/style.rs",
-                "line": 26
+                "line": 27
               }
             },
             {
@@ -10806,7 +10862,21 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/style.rs",
-                "line": 28
+                "line": 29
+              }
+            },
+            {
+              "id": "pipeline_view.Style.frame_aspect",
+              "name": "Style::frame_aspect",
+              "kind": "field",
+              "signature": "pub frame_aspect: Option<f32>",
+              "brief": "Width:height of a frame kept whole on narrower canvases.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/style.rs",
+                "line": 31
               }
             },
             {
@@ -10820,7 +10890,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/style.rs",
-                "line": 45
+                "line": 49
               }
             },
             {
@@ -10834,21 +10904,35 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/style.rs",
-                "line": 61
+                "line": 66
+              }
+            },
+            {
+              "id": "pipeline_view.Style.fov",
+              "name": "Style::fov",
+              "kind": "method",
+              "signature": "pub fn fov(&self, aspect: f32) -> f32",
+              "brief": "The vertical field of view on a canvas of aspect (width / height): FOV, widened when the canvas is narrower than the frame to keep.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/style.rs",
+                "line": 72
               }
             },
             {
               "id": "pipeline_view.Style.projection",
               "name": "Style::projection",
               "kind": "method",
-              "signature": "pub fn projection(&self) -> Projection",
-              "brief": "The camera projection: an orthographic camera shows 2 radius tan(FOV / 2) from top to bottom (the orbit camera sets its scale to the radius), what the perspective one shows at its focus.",
+              "signature": "pub fn projection(&self, aspect: f32) -> Projection",
+              "brief": "The camera projection for a canvas of aspect: an orthographic camera shows 2 radius tan(fov / 2) from top to bottom (the orbit camera sets its scale to the radius), what the perspective one shows at its focus.",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/view/src/style.rs",
-                "line": 68
+                "line": 84
               }
             },
             {
@@ -10862,7 +10946,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/style.rs",
-                "line": 85
+                "line": 103
               }
             },
             {
@@ -10876,7 +10960,21 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/style.rs",
-                "line": 97
+                "line": 115
+              }
+            },
+            {
+              "id": "pipeline_view.projection_fov",
+              "name": "projection_fov",
+              "kind": "function",
+              "signature": "pub fn projection_fov(projection: &Projection) -> f32",
+              "brief": "The vertical field of view projection shows, as the page's overlay projects with it.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/style.rs",
+                "line": 137
               }
             }
           ]

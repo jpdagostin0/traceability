@@ -64,8 +64,17 @@ shading():Shading {
   return offset ? this.bb!.readUint8(this.bb_pos + offset) : Shading.Lit;
 }
 
+/**
+ * Width:height of a frame the camera keeps whole (0: frame the height
+ * only). A canvas narrower than it shows more above and below.
+ */
+frameAspect():number {
+  const offset = this.bb!.__offset(this.bb_pos, 14);
+  return offset ? this.bb!.readFloat32(this.bb_pos + offset) : 0.0;
+}
+
 static startViewOptions(builder:flatbuffers.Builder) {
-  builder.startObject(5);
+  builder.startObject(6);
 }
 
 static addProjection(builder:flatbuffers.Builder, projection:Projection) {
@@ -88,6 +97,10 @@ static addShading(builder:flatbuffers.Builder, shading:Shading) {
   builder.addFieldInt8(4, shading, Shading.Lit);
 }
 
+static addFrameAspect(builder:flatbuffers.Builder, frameAspect:number) {
+  builder.addFieldFloat32(5, frameAspect, 0.0);
+}
+
 static endViewOptions(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -100,7 +113,8 @@ unpack(): ViewOptionsT {
     this.orbit(),
     this.grid(),
     (this.background() !== null ? this.background()!.unpack() : null),
-    this.shading()
+    this.shading(),
+    this.frameAspect()
   );
 }
 
@@ -111,6 +125,7 @@ unpackTo(_o: ViewOptionsT): void {
   _o.grid = this.grid();
   _o.background = (this.background() !== null ? this.background()!.unpack() : null);
   _o.shading = this.shading();
+  _o.frameAspect = this.frameAspect();
 }
 }
 
@@ -120,7 +135,8 @@ constructor(
   public orbit: boolean = true,
   public grid: boolean = true,
   public background: ColorT|null = null,
-  public shading: Shading = Shading.Lit
+  public shading: Shading = Shading.Lit,
+  public frameAspect: number = 0.0
 ){}
 
 
@@ -131,6 +147,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   ViewOptions.addGrid(builder, this.grid);
   ViewOptions.addBackground(builder, (this.background !== null ? this.background!.pack(builder) : 0));
   ViewOptions.addShading(builder, this.shading);
+  ViewOptions.addFrameAspect(builder, this.frameAspect);
 
   return ViewOptions.endViewOptions(builder);
 }

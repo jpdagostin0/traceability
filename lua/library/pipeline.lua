@@ -1200,8 +1200,11 @@ function pipeline.timeline.get(name, time) end
 ---`orbit` (`false` keeps pan and zoom but stops dragging from turning
 ---the camera, which then faces down `-z` unless `t.camera` says
 ---otherwise), `grid` (the ground grid), `background` (`0xRRGGBB`
----replacing the theme's) and `shading` (`'lit'`, or `'flat'`: unlit
----colours drawn in order, later over earlier, like a 2D canvas).
+---replacing the theme's), `shading` (`'lit'`, or `'flat'`: unlit
+---colours drawn in order, later over earlier, like a 2D canvas) and
+---`frameAspect` (width / height of a frame the camera keeps whole: the
+---camera frames its height, and a canvas narrower than the frame shows
+---more above and below instead of cropping the sides).
 ---`t.view = '2d'` sets an orthographic, unorbitable, gridless, flat
 ---view for diagrams; `'3d'` restores the defaults.
 ---@field view table|string
@@ -1946,14 +1949,18 @@ function Pass:transform(M) end
 ---point outwards when the surface is closed.
 ---
 ---Options: `u = { min, max }` and `v = { min, max }` (both `{ 0, 1 }` by
----default), `segments = { nu, nv }` (`t.surface.segments` by default) and
----`name`, shown on hover and by automatic annotations.
+---default), `segments = { nu, nv }` (`t.surface.segments` by default),
+---`name`, shown on hover and by automatic annotations, and `color`, a
+---function `(u, v, x, y, z)` giving each vertex its colour (`0xRRGGBB`,
+---`'#rrggbb'`, `{ r, g, b, a }` or `r, g, b, a` as numbers from 0 to 1),
+---blended across the faces; hex colours keep the current opacity.
 ---
 ---```lua
------ An ellipsoid
+----- An ellipsoid, coloured by height
 ---pl:surface(function(u, v)
 ---  return 1.5 * math.sin(v) * math.cos(u), math.cos(v), math.sin(v) * math.sin(u)
----end, { u = { 0, 2 * math.pi }, v = { 0, math.pi } })
+---end, { u = { 0, 2 * math.pi }, v = { 0, math.pi },
+---  color = function(u, v, x, y, z) return (y + 1) / 2, 0.3, 1 - (y + 1) / 2 end })
 ---```
 ---@param fn fun(u: number, v: number): number, number, number Maps parameters to a point.
 ---@param opts? table Ranges and tessellation.
@@ -2062,7 +2069,9 @@ function Pass:autoAnnotate(opts) end
 ---Lines are flat ribbons facing the camera when `t.view.orbit` is off (2D
 ---views) and round tubes otherwise; `style` overrides that. Lines,
 ---polygons, dots, arrows and text are drawn apart from the model: they are
----not picked, measured or exported to OBJ.
+---not picked, measured or exported to OBJ. Flat drawings (ribbons, discs,
+---polygon fills, text) keep their exact colours in lit views; tubes, balls
+---and cone tips are lit like the model.
 ---
 ---Options: `width` (0.04), `color` (`0xRRGGBB`, `'#rrggbb'` or
 ---`{ r, g, b, a }`; the current colour by default), `opacity` (0 to 1) and

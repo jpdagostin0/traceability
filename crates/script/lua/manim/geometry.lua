@@ -242,14 +242,18 @@ function M.SurroundingRectangle(mob, opts)
   return M.Rectangle(opts):move_to(mob)
 end
 
---- A dark filled rectangle behind a mobject, for legibility over grids.
+--- A dark filled rectangle behind a mobject, for legibility over grids. It
+--- draws right under `mob`, over everything drawn before `mob`.
 function M.BackgroundRectangle(mob, opts)
   opts = opts or {}
   opts.buff = opts.buff or 0
   local r = M.SurroundingRectangle(mob, opts)
   r:set_stroke(M.BLACK, 0)
   r:set_fill(opts.fill_color or M.BLACK, opts.fill_opacity or 0.75)
-  r.z_index = (mob.z_index or 0) - 1
+  r.z_index = mob.z_index or 0
+  r.backing = mob
+  local first = mob:family_leaves()[1]
+  if first and first.fixed_in_frame then r.fixed_in_frame = true end
   return r
 end
 

@@ -45,7 +45,7 @@ export const supported: PackageSupport[] = [
     summary: 'Built-in structure of the article class.',
     commands: [
       '\\title \\author \\date \\maketitle \\today',
-      '\\section \\subsection \\subsubsection (and starred)',
+      '\\section \\subsection \\subsubsection (and starred), \\paragraph \\subparagraph',
       '\\label \\ref',
       'abstract, quote, quotation, description, itemize, enumerate',
       'figure with \\caption and \\centering',

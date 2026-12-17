@@ -118,7 +118,7 @@ fn start(
         let layer = RenderLayers::layer(LAYER);
         let image = images.add(target_image(request.width, request.height));
         let style = decoded.style;
-        let mut projection = style.projection();
+        let mut projection = style.projection(request.width as f32 / request.height as f32);
         if let Projection::Orthographic(orthographic) = &mut projection {
             // As `PanOrbitCamera` zooms an orthographic camera.
             orthographic.scale = request.pose.radius;

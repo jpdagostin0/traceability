@@ -7,7 +7,12 @@ use std::path::PathBuf;
 use pipeline_script::{Files, Frame, Runtime};
 
 fn examples_dir() -> PathBuf {
-    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../lua/examples")
+    // Cargo sets the variable when it runs the test too. The compile-time
+    // value names whichever checkout built the binary, which a target
+    // folder shared between worktrees reuses without rebuilding.
+    let crate_dir = std::env::var_os("CARGO_MANIFEST_DIR")
+        .map_or_else(|| PathBuf::from(env!("CARGO_MANIFEST_DIR")), PathBuf::from);
+    crate_dir.join("../../lua/examples")
 }
 
 /// The files examples expect in the project: everything in the

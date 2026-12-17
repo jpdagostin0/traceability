@@ -75,16 +75,22 @@ fn spawn(
     let layers = Kind::ALL
         .map(|kind| {
             let textured = matches!(kind, Kind::Model | Kind::ModelBlend);
+            let blend = matches!(
+                kind,
+                Kind::ModelBlend | Kind::DrawingBlend | Kind::UnlitBlend
+            );
             let material = materials.add(StandardMaterial {
                 base_color_texture: textured.then(|| texture.clone()),
                 perceptual_roughness: 0.55,
                 // Open surfaces show their inside too.
                 double_sided: true,
                 cull_mode: None::<Face>,
-                alpha_mode: match kind {
-                    Kind::ModelBlend | Kind::DrawingBlend => AlphaMode::Blend,
-                    Kind::Model | Kind::Drawing => AlphaMode::Opaque,
+                alpha_mode: if blend {
+                    AlphaMode::Blend
+                } else {
+                    AlphaMode::Opaque
                 },
+                unlit: kind.unlit(),
                 depth_bias: if textured { 0.0 } else { DRAWING_DEPTH_BIAS },
                 ..default()
             });
@@ -199,12 +205,25 @@ fn read(mesh: Option<proto::Mesh>) -> Option<(Geometry, Vec<[f32; 4]>)> {
     if !indices.len().is_multiple_of(3) || indices.iter().any(|&i| i as usize >= count) {
         return None;
     }
+    let unlit: Vec<u32> = mesh.unlit().into_iter().flatten().collect();
+    let unlit = unlit
+        .as_chunks::<2>()
+        .0
+        .iter()
+        .map(|&[start, end]| {
+            [
+                start.min(end) as usize,
+                end.min(indices.len() as u32) as usize,
+            ]
+        })
+        .collect();
     Some((
         Geometry {
             positions,
             normals,
             uvs,
             indices,
+            unlit,
         },
         colors,
     ))
@@ -307,11 +326,6 @@ fn union(a: Option<(Vec3, f32)>, b: Option<(Vec3, f32)>) -> Option<(Vec3, f32)> 
 }
 
 impl Model {
-    /// Every material the frame is drawn with.
-    pub fn materials(&self) -> impl Iterator<Item = &Handle<StandardMaterial>> {
-        self.layers.iter().map(|layer| &layer.material)
-    }
-
     /// The material of the part of kind `kind`.
     pub fn material(&self, kind: Kind) -> &Handle<StandardMaterial> {
         let index = Kind::ALL.iter().position(|k| *k == kind).unwrap_or(0);

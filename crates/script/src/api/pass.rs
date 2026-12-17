@@ -414,33 +414,49 @@ fn transform(_: &Lua, pass: &mut Pass, m: Value) -> mlua::Result<()> {
 /// point outwards when the surface is closed.
 ///
 /// Options: `u = { min, max }` and `v = { min, max }` (both `{ 0, 1 }` by
-/// default), `segments = { nu, nv }` (`t.surface.segments` by default) and
-/// `name`, shown on hover and by automatic annotations.
+/// default), `segments = { nu, nv }` (`t.surface.segments` by default),
+/// `name`, shown on hover and by automatic annotations, and `color`, a
+/// function `(u, v, x, y, z)` giving each vertex its colour (`0xRRGGBB`,
+/// `'#rrggbb'`, `{ r, g, b, a }` or `r, g, b, a` as numbers from 0 to 1),
+/// blended across the faces; hex colours keep the current opacity.
 ///
 /// @lua pl:surface(fn, opts)
 /// @param fn `fun(u: number, v: number): number, number, number` Maps parameters to a point.
 /// @param opts `table?` Ranges and tessellation.
 /// @code{.lua}
-/// -- An ellipsoid
+/// -- An ellipsoid, coloured by height
 /// pl:surface(function(u, v)
 ///   return 1.5 * math.sin(v) * math.cos(u), math.cos(v), math.sin(v) * math.sin(u)
-/// end, { u = { 0, 2 * math.pi }, v = { 0, math.pi } })
+/// end, { u = { 0, 2 * math.pi }, v = { 0, math.pi },
+///   color = function(u, v, x, y, z) return (y + 1) / 2, 0.3, 1 - (y + 1) / 2 end })
 /// @endcode
 fn surface(_: &Lua, (this, f, opts): (AnyUserData, Function, Option<Table>)) -> mlua::Result<()> {
     let (u0, u1) = range(opts.as_ref(), "u")?;
     let (v0, v1) = range(opts.as_ref(), "v")?;
     let segments = segments(opts.as_ref())?;
     let name = name_option("surface", opts.as_ref())?;
-    let (grid, transform, mut points) = {
+    let color_fn = match opts.as_ref().map(|o| o.get::<Value>("color")).transpose()? {
+        None | Some(Value::Nil) => None,
+        Some(Value::Function(f)) => Some(f),
+        Some(other) => {
+            return Err(error(
+                "surface",
+                format!("opts.color must be a function, got {}", other.type_name()),
+            ));
+        }
+    };
+    let (grid, transform, mut points, base_color) = {
         let mut pass = this.borrow_mut::<Pass>()?;
         (
             segments.unwrap_or(pass.segments),
             pass.transform,
             std::mem::take(&mut pass.points),
+            pass.color,
         )
     };
     points.clear();
     points.reserve(grid.vertex_count());
+    let mut colors = Vec::new();
     let evaluated = (|| {
         for k in 0..grid.vertex_count() {
             let (s, t) = grid.uv(k);
@@ -449,6 +465,9 @@ fn surface(_: &Lua, (this, f, opts): (AnyUserData, Function, Option<Table>)) -> 
             match (as_number(&x), as_number(&y), as_number(&z)) {
                 (Some(x), Some(y), Some(z)) if x.is_finite() && y.is_finite() && z.is_finite() => {
                     points.push(transform.transform_point3(DVec3::new(x, y, z)));
+                    if let Some(color_fn) = &color_fn {
+                        colors.push(vertex_color(color_fn, (u, v, x, y, z), base_color)?);
+                    }
                 }
                 _ => {
                     let shown = [x, y, z].map(|c| match c {
@@ -471,15 +490,48 @@ fn surface(_: &Lua, (this, f, opts): (AnyUserData, Function, Option<Table>)) -> 
     let mut pass = this.borrow_mut::<Pass>()?;
     let pass = &mut *pass;
     let mark = pass.mark();
+    let base = pass.mesh.vertex_count();
     let result = evaluated.and_then(|()| {
         pass.tessellator
             .add(grid, &points, pass.color, &mut pass.mesh)
             .map_err(mlua::Error::external)
     });
+    if result.is_ok() && !colors.is_empty() {
+        pass.mesh.colors[base..].copy_from_slice(&colors);
+    }
     pass.points = points;
     result?;
     pass.record(mark, "surface", name, &[], false);
     Ok(())
+}
+
+/// A vertex's colour from the `color` option of `pl:surface`.
+fn vertex_color(
+    f: &Function,
+    args: (f64, f64, f64, f64, f64),
+    base: [f32; 4],
+) -> mlua::Result<[f32; 4]> {
+    let values = f.call::<mlua::MultiValue>(args)?;
+    let numbers: Vec<Option<f64>> = values.iter().take(4).map(as_number).collect();
+    let color = match numbers.as_slice() {
+        [Some(r), Some(g), Some(b), rest @ ..] => {
+            let a = match rest {
+                [Some(a)] => *a,
+                _ => f64::from(base[3]),
+            };
+            [*r as f32, *g as f32, *b as f32, a as f32]
+        }
+        _ => {
+            let first = values.into_iter().next().unwrap_or(Value::Nil);
+            match drawing::color_value("surface", "color", &first)? {
+                Some([r, g, b, a]) if matches!(first, Value::Table(_)) => [r, g, b, a],
+                Some([r, g, b, _]) => [r, g, b, base[3]],
+                None => base,
+            }
+        }
+    };
+    finite("surface", &color.map(f64::from))?;
+    Ok(color)
 }
 
 /// The `name` field of a shape's options.

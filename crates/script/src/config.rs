@@ -103,8 +103,11 @@ pub struct Config {
     /// `orbit` (`false` keeps pan and zoom but stops dragging from turning
     /// the camera, which then faces down `-z` unless `t.camera` says
     /// otherwise), `grid` (the ground grid), `background` (`0xRRGGBB`
-    /// replacing the theme's) and `shading` (`'lit'`, or `'flat'`: unlit
-    /// colours drawn in order, later over earlier, like a 2D canvas).
+    /// replacing the theme's), `shading` (`'lit'`, or `'flat'`: unlit
+    /// colours drawn in order, later over earlier, like a 2D canvas) and
+    /// `frameAspect` (width / height of a frame the camera keeps whole: the
+    /// camera frames its height, and a canvas narrower than the frame shows
+    /// more above and below instead of cropping the sides).
     /// `t.view = '2d'` sets an orthographic, unorbitable, gridless, flat
     /// view for diagrams; `'3d'` restores the defaults.
     ///

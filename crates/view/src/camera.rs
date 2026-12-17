@@ -8,7 +8,7 @@ use bevy_panorbit_camera::{PanOrbitCamera, PanOrbitCameraPlugin, PanOrbitCameraS
 
 use crate::events;
 use crate::model::Model;
-use crate::style::{self, FOV};
+use crate::style;
 
 /// What the primary pointer button does.
 #[derive(Resource, Clone, Copy, PartialEq, Eq, Default)]
@@ -117,7 +117,7 @@ pub fn plugin(app: &mut App) {
 fn spawn(mut commands: Commands) {
     commands.spawn((
         Camera3d::default(),
-        style::Style::default().projection(),
+        style::Style::default().projection(1.0),
         style::Style::default().tonemapping(),
         PanOrbitCamera {
             yaw: Some(YAW),
@@ -170,7 +170,7 @@ fn frame_model(
         // Shows what a perspective camera shows at its focus.
         Projection::Orthographic(orthographic) => {
             let aspect = orthographic.area.width() / orthographic.area.height().max(1e-6);
-            let vertical = FOV / 2.0;
+            let vertical = style::projection_fov(projection) / 2.0;
             vertical.min((vertical.tan() * aspect).atan())
         }
         _ => 0.4,
@@ -272,10 +272,7 @@ fn report_moves(
         return;
     }
     last.0 = Some(pose);
-    let fov = match projection {
-        Projection::Perspective(perspective) => perspective.fov,
-        _ => FOV,
-    };
+    let fov = style::projection_fov(projection);
     let orthographic = matches!(projection, Projection::Orthographic(_));
     events::camera_moved(&pose, fov, orthographic);
 }

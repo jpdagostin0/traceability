@@ -109,6 +109,17 @@
   font-weight: 700;
 }
 
+.tex-page h6.section-paragraph,
+.tex-page h6.section-subparagraph {
+  margin: 0.9rem 0 0.3rem;
+  font-size: 1em;
+  font-weight: 700;
+}
+
+.tex-page h6.section-subparagraph {
+  margin-left: 1.5em;
+}
+
 .tex-page h4.tex-heading {
   margin: 1.1rem 0 0.5rem;
   font-size: 1em;

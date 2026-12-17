@@ -10,9 +10,10 @@ local draw_state = I.draw_state
 local Scene = {}
 Scene.__index = Scene
 
---- A 2D scene: orthographic, front facing, manim's 8 unit tall frame.
+--- A 2D scene: orthographic, front facing, manim's 14.22 x 8 unit frame.
 function M.Scene(opts)
   opts = opts or {}
+  local frame_height = opts.frame_height or M.FRAME_HEIGHT
   local s = setmetatable({
     time = 0,
     mobjects = {},
@@ -22,9 +23,12 @@ function M.Scene(opts)
     three_d = opts.three_d or false,
     background = opts.background == nil and M.BLACK or opts.background,
     title = opts.title,
+    frame_width = opts.frame_width or frame_height * M.FRAME_WIDTH / M.FRAME_HEIGHT,
+    frame_height = frame_height,
+    fit = opts.fit,
     camera_events = {},
     camera_state = {
-      phi = 0, theta = -PI / 2, focus = vec(), height = M.FRAME_HEIGHT,
+      phi = 0, theta = -PI / 2, focus = vec(), height = frame_height,
     },
     ambient = {},
   }, Scene)
@@ -67,12 +71,51 @@ function Scene:add_fixed_in_frame_mobjects(...)
   return self:add(...)
 end
 
+--- Stands for `leaf` without its submobjects in the scene's list.
+local Alone = {}
+Alone.__index = Alone
+
+local function alone(leaf)
+  return setmetatable({ kind = 'group', leaf = leaf, submobjects = {}, points = {} }, Alone)
+end
+
+function Alone:family_leaves(out)
+  out = out or {}
+  out[#out + 1] = self.leaf
+  return out
+end
+
+function Alone:get_family(out)
+  out = out or {}
+  out[#out + 1] = self
+  out[#out + 1] = self.leaf
+  return out
+end
+
+--- Takes `mobs` out of the scene, family and all: members added on their
+--- own go too, and groups holding them are broken up (manim's restructure).
 function Scene:remove(...)
+  local gone = {}
   for _, mob in ipairs({ ... }) do
-    for i = #self.mobjects, 1, -1 do
-      if self.mobjects[i] == mob then table.remove(self.mobjects, i) end
-    end
+    for _, member in ipairs(mob:get_family()) do gone[member] = true end
   end
+  local function keep(mob, out)
+    if gone[mob] then return end
+    local holds = false
+    for _, member in ipairs(mob:get_family()) do
+      if gone[member] then holds = true break end
+    end
+    if not holds then
+      out[#out + 1] = mob
+      return
+    end
+    -- A leaf with points still draws itself, without its children.
+    if mob.kind ~= 'group' then out[#out + 1] = alone(mob) end
+    for _, sub in ipairs(mob.submobjects) do keep(sub, out) end
+  end
+  local kept = {}
+  for _, mob in ipairs(self.mobjects) do keep(mob, kept) end
+  self.mobjects = kept
   self:_checkpoint()
   return self
 end
@@ -112,14 +155,31 @@ function Scene:_checkpoint()
       end
     end
   end
+  local index = {}
+  for i, leaf in ipairs(leaves) do index[leaf] = i end
   local stable = {}
-  for i, leaf in ipairs(leaves) do stable[i] = { leaf, i } end
+  for i, leaf in ipairs(leaves) do stable[i] = { leaf, leaf.z_index or 0, i } end
+  -- A backing (BackgroundRectangle) draws right before the first leaf of
+  -- the mobject it backs, above whatever was drawn before that mobject.
+  for _, entry in ipairs(stable) do
+    local backed = entry[1].backing
+    if backed then
+      local first
+      for _, leaf in ipairs(backed:family_leaves()) do
+        local i = index[leaf]
+        if i and leaf ~= entry[1] and not leaf.backing then
+          local z = leaf.z_index or 0
+          if not first or z < first[2] or (z == first[2] and i < first[3]) then first = { leaf, z, i } end
+        end
+      end
+      if first then entry[2], entry[3] = first[2], first[3] - 0.5 + entry[3] * 1e-9 end
+    end
+  end
   table.sort(stable, function(a, b)
-    local za, zb = a[1].z_index or 0, b[1].z_index or 0
-    if za ~= zb then return za < zb end
-    return a[2] < b[2]
+    if a[2] ~= b[2] then return a[2] < b[2] end
+    return a[3] < b[3]
   end)
-  for i, pair in ipairs(stable) do leaves[i] = pair[1] end
+  for i, entry in ipairs(stable) do leaves[i] = entry[1] end
   local list = self.checkpoints
   if list[#list] and list[#list].time == self.time then
     list[#list].leaves = leaves
@@ -182,7 +242,7 @@ function Scene:set_camera_orientation(opts)
   local c = self.camera_state
   if opts.phi then c.phi = opts.phi end
   if opts.theta then c.theta = opts.theta end
-  if opts.zoom then c.height = M.FRAME_HEIGHT / opts.zoom end
+  if opts.zoom then c.height = self.frame_height / opts.zoom end
   if opts.frame_center or opts.focus then c.focus = tovec(opts.frame_center or opts.focus) end
   self.camera_events[#self.camera_events + 1] = { t0 = self.time, t1 = self.time, to = camera_copy(c) }
   return self
@@ -214,15 +274,22 @@ function Scene:begin_ambient_camera_rotation(rate)
   return self
 end
 
+--- Stops the rotation; the angle it turned stays, so later moves to an
+--- angle end there.
 function Scene:stop_ambient_camera_rotation()
   local last = self.ambient[#self.ambient]
-  if last and not last.t1 then last.t1 = self.time end
+  if last and not last.t1 then
+    last.t1 = self.time
+    local c = self.camera_state
+    c.theta = c.theta + last.rate * (last.t1 - last.t0)
+    self.camera_events[#self.camera_events + 1] = { t0 = self.time, t1 = self.time, to = camera_copy(c) }
+  end
   return self
 end
 
 --- The camera (manim angles, focus and frame height) at time `t`.
 function Scene:camera_at(t)
-  local c = { phi = 0, theta = -PI / 2, focus = vec(), height = M.FRAME_HEIGHT }
+  local c = { phi = 0, theta = -PI / 2, focus = vec(), height = self.frame_height }
   for _, e in ipairs(self.camera_events) do
     if t >= e.t1 then
       c = camera_copy(e.to)
@@ -234,9 +301,9 @@ function Scene:camera_at(t)
       }
     end
   end
+  -- A stopped rotation's angle is in the keys from its stop on.
   for _, r in ipairs(self.ambient) do
-    local stop = r.t1 or math.huge
-    if t > r.t0 then c.theta = c.theta + r.rate * (min(t, stop) - r.t0) end
+    if t > r.t0 and t < (r.t1 or math.huge) then c.theta = c.theta + r.rate * (t - r.t0) end
   end
   return c
 end
@@ -277,6 +344,13 @@ function Scene:camera_keys()
   return keys
 end
 
+--- Whether the view keeps the whole frame in sight on any canvas: `fit`
+--- says, else 2D scenes do unless the script frames the camera itself.
+function Scene:_contains()
+  if self.fit then return self.fit == 'contain' end
+  return not self.three_d and #self.camera_events == 0
+end
+
 --- Fills the config table: duration, view and camera keys.
 function Scene:configure(t)
   self:_checkpoint()
@@ -290,6 +364,9 @@ function Scene:configure(t)
     t.view = { projection = 'orthographic', orbit = false, grid = false, shading = 'flat',
       background = self.background or nil }
   end
+  -- The keys frame the height; a canvas narrower than the frame widens the
+  -- view instead of cropping its sides.
+  if self:_contains() then t.view.frameAspect = self.frame_width / self.frame_height end
   t.camera = self:camera_keys()
 end
 
@@ -368,8 +445,10 @@ function Scene:draw(pl, t)
   local active = frame.active
   local previous = I.drawing
   I.drawing = frame.reader
-  local ctx = { style = self.three_d and 'tube' or 'flat', three_d = self.three_d }
-  local camera = self.three_d and self:camera_at(t)
+  local view = self:camera_at(t)
+  local ctx = { style = self.three_d and 'tube' or 'flat', three_d = self.three_d, hud = {},
+    stroke_scale = view.height / self.frame_height }
+  local camera = self.three_d and view
   pl:push()
   if self.three_d then
     pl:transform({ { 1, 0, 0 }, { 0, 0, 1 }, { 0, -1, 0 } })
@@ -401,33 +480,59 @@ function Scene:draw(pl, t)
         end
       end
     end
+    self:_draw_hud(pl, ctx.hud, camera)
   end)
   pl:pop()
   I.drawing = previous
   if not ok then error(err, 0) end
 end
 
---- Draws a state, placing fixed-in-frame ones relative to the camera.
+--- Draws a state; fixed-in-frame ones in 3D wait for `_draw_hud`.
 function Scene:_draw_one(pl, s, ctx, camera)
   if s.kind == 'value' or s.kind == 'group' then return end
   if s.fixed_in_frame and self.three_d and camera then
-    local pose = self:_pose(camera, 0)
-    local scale = camera.height / M.FRAME_HEIGHT
-    local sy, cy = sin(pose.yaw), cos(pose.yaw)
-    local sp, cp = sin(-pose.pitch), cos(-pose.pitch)
-    local right = vec(cy, 0, -sy)
-    local up = vec(sy * sp, cp, cy * sp)
-    local f = pose.focus
-    pl:push()
-    pl:origin()
-    pl:translate(f[1], f[2], f[3])
-    pl:transform({ { right[1] * scale, up[1] * scale, 0 }, { right[2] * scale, up[2] * scale, 0 },
-      { right[3] * scale, up[3] * scale, 1 } })
-    draw_state(pl, s, { style = 'flat', three_d = false })
-    pl:pop()
+    ctx.hud[#ctx.hud + 1] = s
     return
   end
   draw_state(pl, s, ctx)
+end
+
+-- Fixed-in-frame states sit this fraction of the camera distance in front
+-- of the eye, so the scene's 3D content does not cover them.
+local HUD_DEPTH = 0.25
+-- Each later state sits this much closer still (as a fraction of the HUD's
+-- distance), so a backing never covers the text drawn after it.
+local HUD_STEP = 2e-4
+
+--- Draws fixed-in-frame states over the 3D scene in their drawing order, in
+--- frame coordinates: the frame (`frame_height` tall at zoom 1) fills the
+--- view at any zoom, distance or angle.
+function Scene:_draw_hud(pl, states, camera)
+  if #states == 0 then return end
+  local pose = self:_pose(camera, 0)
+  local sy, cy = sin(pose.yaw), cos(pose.yaw)
+  local sp, cp = sin(-pose.pitch), cos(-pose.pitch)
+  local right = vec(cy, 0, -sy)
+  local up = vec(sy * sp, cp, cy * sp)
+  local back = vec(sy * cp, -sp, cy * cp)
+  local f = pose.focus
+  local eye = vec(f[1], f[2], f[3]) + back * pose.radius
+  -- The camera's view of the frame at its focus, scaled down to each depth.
+  local at_focus = camera.height / self.frame_height
+  local flat_ctx = { style = 'flat', three_d = false }
+  for k, s in ipairs(states) do
+    local depth = pose.radius * HUD_DEPTH * max(0.5, 1 - (k - 1) * HUD_STEP)
+    local scale = at_focus * depth / pose.radius
+    local o = eye - back * depth
+    pl:push()
+    pl:origin()
+    pl:translate(o[1], o[2], o[3])
+    pl:transform({ { right[1] * scale, up[1] * scale, back[1] * scale },
+      { right[2] * scale, up[2] * scale, back[2] * scale },
+      { right[3] * scale, up[3] * scale, back[3] * scale } })
+    draw_state(pl, s, flat_ctx)
+    pl:pop()
+  end
 end
 
 --- Defines `pipeline.conf` and `pipeline.draw` for this scene, keeping any
@@ -438,7 +543,12 @@ function Scene:install()
   local scene = self
   function pipeline.conf(t)
     scene:configure(t)
+    local keys, aspect = t.camera, t.view.frameAspect
     if conf then conf(t) end
+    -- A script that sets its own camera frames it for the canvas itself.
+    if t.camera ~= keys and not scene.fit and type(t.view) == 'table' and t.view.frameAspect == aspect then
+      t.view.frameAspect = nil
+    end
   end
   function pipeline.draw(pl)
     scene:draw(pl, pipeline.timeline.getTime())
@@ -446,3 +556,5 @@ function Scene:install()
   end
   return self
 end
+
+I.Scene = Scene

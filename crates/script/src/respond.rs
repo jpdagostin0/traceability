@@ -283,6 +283,7 @@ fn view_table<'a>(
                 Shading::Lit => proto::Shading::Lit,
                 Shading::Flat => proto::Shading::Flat,
             },
+            frame_aspect: view.frame_aspect.unwrap_or(0.0) as f32,
         },
     )
 }
@@ -297,6 +298,7 @@ fn mesh_table<'a>(b: &mut FlatBufferBuilder<'a>, m: &Mesh) -> WIPOffset<proto::M
             .map(|&[r, g, bl, a]| proto::Color::new(r, g, bl, a)),
     );
     let indices = b.create_vector(&m.indices);
+    let unlit = (!m.unlit.is_empty()).then(|| b.create_vector(m.unlit.as_flattened()));
     proto::Mesh::create(
         b,
         &proto::MeshArgs {
@@ -305,6 +307,7 @@ fn mesh_table<'a>(b: &mut FlatBufferBuilder<'a>, m: &Mesh) -> WIPOffset<proto::M
             uvs: Some(uvs),
             colors: Some(colors),
             indices: Some(indices),
+            unlit,
         },
     )
 }
