@@ -1,7 +1,7 @@
 import type { Route } from './route';
 import { ThemeSwitch } from './ThemeSwitch';
 
-const repository = 'https://github.com/jpdagostin0/sample-pipeline';
+const repository = 'https://github.com/jpdagostin0/traceability';
 
 /** Brand, page navigation, the source link and the colour mode switch. */
 export function TopBar({ route, onResetLayout }: { route: Route; onResetLayout: () => void }) {
@@ -15,8 +15,10 @@ export function TopBar({ route, onResetLayout }: { route: Route; onResetLayout: 
   return (
     <header className="topbar">
       <a className="topbar-brand" href="#/">
-        <img src="./favicon.svg" alt="" width={20} height={20} />
-        <span className="topbar-brand-name">Sample Pipeline</span>
+        <span className="topbar-logo" aria-hidden>
+          Tr
+        </span>
+        <span className="topbar-brand-name">Traceability</span>
       </a>
       <nav className="topbar-nav" aria-label="Pages">
         {link('#/', 'Playground', 'bi-grid-1x2', route.page === 'playground')}
