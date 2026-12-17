@@ -20,6 +20,9 @@
           stored = localStorage.getItem('traceability.color-mode');
         } catch (e) {}
         var theme = themes[legacy[stored] || stored];
+        // An embed may fix its theme (`#/embed?theme=light`) without storing it.
+        var embedded = /^#\/embed\/?\?(?:.*&)?theme=(dark|light)(&|$)/.exec(location.hash);
+        if (embedded) theme = themes['monokai-' + embedded[1]];
         if (!theme) theme = themes[matchMedia('(prefers-color-scheme: light)').matches ? 'monokai-light' : 'monokai-dark'];
         var root = document.documentElement;
         root.dataset.bsTheme = theme[0];

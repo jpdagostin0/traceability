@@ -1,5 +1,3 @@
-import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import 'bootstrap-icons/font/bootstrap-icons.min.css';
 import '@fontsource/jetbrains-mono/400.css';
@@ -19,29 +17,14 @@ import './styles/mosaic.css';
 import './styles/toolbars.css';
 import './styles/share.css';
 import './theme/colorMode';
-import { App } from './App';
-import { createEngine } from './engine';
-import { EngineProvider } from './engine/react';
-import { ProjectProvider } from './project/context';
-import { fileStore as store } from './files';
-import { openSharedProject } from './project/open';
-import { syncEngineFiles } from './project/syncFiles';
-import { ShareBanner } from './shell/ShareBanner';
+import { parseRoute } from './shell/route';
 
-const engine = createEngine();
-syncEngineFiles(engine, store);
-// A shared project replaces the editors' texts before they first render.
-const opened = await openSharedProject(engine, store);
-// Lets headless tests drive the playground; stripped from production builds.
-if (import.meta.env.DEV) Object.assign(window, { traceability: { engine, store } });
+const embedded = parseRoute(window.location.hash).page === 'embed';
+// The embed never loads the stored work (`startApp` does), so moving between it and the app takes a fresh page.
+window.addEventListener('hashchange', () => {
+  if ((parseRoute(window.location.hash).page === 'embed') !== embedded) window.location.reload();
+});
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <EngineProvider engine={engine}>
-      <ProjectProvider value={{ store, opened }}>
-        <App />
-        <ShareBanner />
-      </ProjectProvider>
-    </EngineProvider>
-  </StrictMode>,
-);
+const root = document.getElementById('root')!;
+if (embedded) await import('./embed/startEmbed').then((m) => m.startEmbed(root));
+else await import('./startApp').then((m) => m.startApp(root));

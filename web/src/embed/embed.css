@@ -1,0 +1,87 @@
+/* The embed page (`#/embed`): the Render view filling the frame, with an overlay control bar. */
+.embed {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  background: var(--mk-background);
+}
+
+.embed-view {
+  position: absolute;
+  inset: 0;
+}
+
+.embed-host {
+  position: absolute;
+  inset: 0;
+}
+
+/* Interactive orbit off: the view ignores the pointer. */
+.embed-host.is-static {
+  pointer-events: none;
+}
+
+.embed-controls {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.5rem;
+  border-top: 1px solid var(--mk-border);
+  background: rgba(var(--mk-surface-rgb), 0.9);
+  transition: opacity 0.2s;
+}
+
+.embed-controls .timeline {
+  min-width: 3rem;
+  height: 1.5rem;
+}
+
+/* While playing, the bar gets out of the way until the pointer comes back. */
+.embed.is-playing:not(:hover) .embed-controls,
+.embed:not(:hover) .embed-corner {
+  opacity: 0;
+}
+
+.embed-corner {
+  position: absolute;
+  right: 0.4rem;
+  bottom: 0.4rem;
+  padding: 0.15rem 0.4rem;
+  border: 1px solid var(--mk-border);
+  background: rgba(var(--mk-surface-rgb), 0.9);
+  transition: opacity 0.2s;
+}
+
+.embed-open {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--mk-muted);
+  font-size: 0.75rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.embed-open:hover,
+.embed-open:focus-visible {
+  color: var(--mk-foreground);
+}
+
+@container (max-width: 36rem) {
+  .embed-open-label,
+  .embed-duration {
+    display: none;
+  }
+}
+
+@container (max-height: 12rem) {
+  .embed-controls {
+    padding: 0.15rem 0.35rem;
+  }
+}

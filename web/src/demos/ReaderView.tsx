@@ -27,7 +27,11 @@ function useCanvas(host: RefObject<HTMLDivElement | null>) {
   }, [engine, host]);
 }
 
-function Status() {
+/**
+ * What keeps the render from showing: the view starting or failing, or the
+ * scene failing. `fallback` tells what still works without WebGPU.
+ */
+export function RenderStatus({ fallback }: { fallback?: string }) {
   const status = useEngineState(selectStatus);
   const message = useEngineState(selectStatusMessage);
   const problem = useEngineState(selectProblem);
@@ -46,7 +50,7 @@ function Status() {
       <div className="pl-viewport-status">
         <div className={`alert ${status === 'unsupported' ? 'alert-warning' : 'alert-danger'} small mb-0`} role="alert">
           {problem ? `The scene failed: ${problem.message}` : message}
-          {status === 'unsupported' && <div className="mt-1 text-body-secondary">The text and its live values still follow the timeline.</div>}
+          {status === 'unsupported' && fallback && <div className="mt-1 text-body-secondary">{fallback}</div>}
         </div>
       </div>
     );
@@ -68,7 +72,7 @@ export function ReaderView() {
     <div className="demos-view">
       <div className="pl-viewport demos-view-canvas" data-testid="demo-render">
         <div ref={host} className="demos-view-host" />
-        <Status />
+        <RenderStatus fallback="The text and its live values still follow the timeline." />
       </div>
       <div className="demos-view-controls">
         <button

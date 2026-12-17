@@ -59,7 +59,7 @@ export async function applyProject(engine: Engine, store: FileStore, project: Sh
   editorText.lua.set(project.lua);
   await store.replaceAll(project.files);
   engine.setAnnotations(project.annotations);
-  showWhenReady(engine, project);
+  void showWhenReady(engine, project);
 }
 
 // A script that fails to load still counts, so the playhead moves once it is fixed.
@@ -75,8 +75,11 @@ const viewSettled = (state: EngineState) =>
 /** How long the playhead waits for a view that started but has not reported a camera. */
 const viewPatience = 4000;
 
-/** Moves the playhead and camera once the script has loaded and the view has started (or failed to). */
-export function showWhenReady(engine: Engine, project: Pick<SharedProject, 'time' | 'camera'>) {
+/**
+ * Moves the playhead and camera once the script has loaded and the view has
+ * started (or failed to). Resolves once both have moved.
+ */
+export function showWhenReady(engine: Engine, project: Pick<SharedProject, 'time' | 'camera'>): Promise<void> {
   const seek = () => {
     engine.pause();
     engine.seek(project.time);
@@ -101,9 +104,16 @@ export function showWhenReady(engine: Engine, project: Pick<SharedProject, 'time
     fallback ??= window.setTimeout(seek, viewPatience);
     return false;
   };
-  if (check()) return;
-  const unsubscribe = engine.subscribe(() => {
-    if (check()) unsubscribe();
+  return new Promise((resolve) => {
+    if (check()) {
+      resolve();
+      return;
+    }
+    const unsubscribe = engine.subscribe(() => {
+      if (!check()) return;
+      unsubscribe();
+      resolve();
+    });
   });
 }
 
