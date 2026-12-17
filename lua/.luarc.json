@@ -17,6 +17,6 @@
   },
   "diagnostics": {
     "globals": ["pipeline"],
-    "disable": ["lowercase-global"]
+    "disable": ["lowercase-global", "duplicate-set-field"]
   }
 }
