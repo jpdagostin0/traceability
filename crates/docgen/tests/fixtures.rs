@@ -465,6 +465,12 @@ fn lua_definitions() {
     ] {
         assert!(lua.contains(line), "missing {line:?}");
     }
+    // Each field sits in its own `---@class` block so lua-language-server
+    // attaches the right description to it.
+    for block in lua.split("\n\n").filter(|b| b.contains("---@field")) {
+        assert!(block.starts_with("---@class "), "{block}");
+        assert_eq!(block.matches("---@field").count(), 1, "{block}");
+    }
     // Callbacks are fields, not functions, so scripts can define them.
     assert!(!lua.lines().any(|l| l.starts_with("function pipeline.draw")));
     expect_file("pipeline.lua", lua);

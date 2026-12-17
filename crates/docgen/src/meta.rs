@@ -72,7 +72,8 @@ fn comment(out: &mut String, text: &str) {
     }
 }
 
-fn item_comment(out: &mut String, item: &ApiItem) {
+/// Brief and description as one Markdown text.
+fn item_text(item: &ApiItem) -> String {
     let mut text = item.brief.clone();
     if !item.description.is_empty() {
         if !text.is_empty() {
@@ -80,7 +81,7 @@ fn item_comment(out: &mut String, item: &ApiItem) {
         }
         text.push_str(&item.description);
     }
-    comment(out, &text);
+    text
 }
 
 fn one_line(text: &str) -> String {
@@ -166,7 +167,7 @@ fn function(
     class: Option<&str>,
 ) {
     out.push('\n');
-    item_comment(out, item);
+    comment(out, &item_text(item));
     annotations(out, item);
     let self_class = class.filter(|_| item.kind == ItemKind::Method);
     for overload in overloads {
@@ -186,32 +187,40 @@ fn function(
     );
 }
 
+/// One `---@field` in a `---@class` block of its own. lua-language-server
+/// attaches the comment lines that follow a `---@field` to that field, so
+/// fields sharing a block would take their neighbour's description.
+fn field(out: &mut String, class: &str, text: &str, declaration: &str) {
+    out.push('\n');
+    let _ = writeln!(out, "---@class {class}");
+    comment(out, text);
+    let _ = writeln!(out, "---@field {declaration}");
+}
+
+fn field_type(item: &ApiItem) -> &str {
+    item.returns.first().map_or(UNKNOWN_TYPE, |r| ty(&r.ty))
+}
+
 fn module(out: &mut String, name: &str, section: Option<&ApiSection>) {
     out.push('\n');
     if let Some(section) = section {
         comment(out, &section.summary);
     }
     let _ = writeln!(out, "---@class {name}");
+    let _ = writeln!(out, "{name} = {{}}");
     let items: Vec<&ApiItem> = section
         .map(|s| s.items.iter().collect())
         .unwrap_or_default();
     // Callbacks are fields the script assigns, so defining them in user
     // code is not a duplicate definition, and `pass` gets its type.
     for item in items.iter().filter(|i| i.kind == ItemKind::Callback) {
-        item_comment(out, item);
-        let _ = writeln!(
-            out,
-            "---@field {}? {}",
-            member(&item.name),
-            fun_type(item, None)
-        );
+        let declaration = format!("{}? {}", member(&item.name), fun_type(item, None));
+        field(out, name, &item_text(item), &declaration);
     }
     for item in items.iter().filter(|i| i.kind == ItemKind::Field) {
-        item_comment(out, item);
-        let field_ty = item.returns.first().map_or(UNKNOWN_TYPE, |r| ty(&r.ty));
-        let _ = writeln!(out, "---@field {} {field_ty}", member(&item.name));
+        let declaration = format!("{} {}", member(&item.name), field_type(item));
+        field(out, name, &item_text(item), &declaration);
     }
-    let _ = writeln!(out, "{name} = {{}}");
     let callable: Vec<&ApiItem> = items
         .into_iter()
         .filter(|i| matches!(i.kind, ItemKind::Function | ItemKind::Method))
@@ -240,8 +249,6 @@ fn class(out: &mut String, section: &ApiSection) {
     out.push('\n');
     comment(out, &section.summary);
     let _ = writeln!(out, "---@class {name}");
-    let mut nested = Vec::new();
-    class_fields(out, name, &tree, &mut nested);
     let callable: Vec<&ApiItem> = section
         .items
         .iter()
@@ -258,38 +265,21 @@ fn class(out: &mut String, section: &ApiSection) {
             function(out, name, item, &overloads, Some(name));
         }
     }
-    while let Some((class_name, node)) = nested.pop() {
-        out.push('\n');
-        if let Some(item) = node.item {
-            item_comment(out, item);
-        }
-        let _ = writeln!(out, "---@class {class_name}");
-        class_fields(out, &class_name, node, &mut nested);
-    }
-}
-
-/// `---@field` lines of one class; tables with documented members become
-/// classes of their own (`Config.timeline`), queued in `nested`.
-fn class_fields<'a>(
-    out: &mut String,
-    class: &str,
-    node: &'a FieldTree<'a>,
-    nested: &mut Vec<(String, &'a FieldTree<'a>)>,
-) {
-    for (field, child) in &node.children {
-        if child.children.is_empty() {
-            if let Some(item) = child.item {
-                item_comment(out, item);
-                let field_ty = item.returns.first().map_or(UNKNOWN_TYPE, |r| ty(&r.ty));
-                let _ = writeln!(out, "---@field {field} {field_ty}");
+    let mut queue = vec![(name.to_owned(), &tree)];
+    while !queue.is_empty() {
+        let (class_name, node) = queue.remove(0);
+        for (member, child) in &node.children {
+            let text = child.item.map(item_text).unwrap_or_default();
+            if child.children.is_empty() {
+                let declaration =
+                    format!("{member} {}", child.item.map_or(UNKNOWN_TYPE, field_type));
+                field(out, &class_name, &text, &declaration);
+            } else {
+                // A table with documented members is a class of its own.
+                let child_class = format!("{class_name}.{member}");
+                field(out, &class_name, &text, &format!("{member} {child_class}"));
+                queue.push((child_class, child));
             }
-        } else {
-            let child_class = format!("{class}.{field}");
-            if let Some(item) = child.item {
-                comment(out, &item.brief);
-            }
-            let _ = writeln!(out, "---@field {field} {child_class}");
-            nested.insert(0, (child_class, child));
         }
     }
 }

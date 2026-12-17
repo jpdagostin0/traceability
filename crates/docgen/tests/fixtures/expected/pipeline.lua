@@ -5,6 +5,9 @@
 ---The global table scripts talk to. Define the callbacks below on it; the
 ---pipeline calls them, the way a LÖVR project defines `lovr.draw`.
 ---@class pipeline
+pipeline = {}
+
+---@class pipeline
 ---Fills in the configuration.
 ---
 ---Called once, before anything else.
@@ -16,15 +19,21 @@
 ---end
 ---```
 ---@field conf? fun(t: Config)
+
+---@class pipeline
 ---Called once, after conf.
 ---
 ---Declare tracks and precompute here.
 ---@field load? fun()
+
+---@class pipeline
 ---Advances the scene.
 ---
 ---Called before each `draw`. Frames are evaluated in any order, so this
 ---must depend only on `time`, not on how many times it ran.
 ---@field update? fun(time: number)
+
+---@class pipeline
 ---Builds the scene for the current time.
 ---
 ---Called once per evaluated frame. Required.
@@ -35,7 +44,6 @@
 ---end
 ---```
 ---@field draw? fun(pass: Pass)
-pipeline = {}
 
 ---Small numeric helpers missing from Lua 5.1.
 ---@class pipeline.math
@@ -119,31 +127,39 @@ function pipeline.timeline.get(name, time) end
 ---The table passed to `pipeline.conf`. Every field has a default, so a
 ---script only sets what it changes.
 ---@class Config
+
+---@class Config
 ---Title shown in the playground.
 ---
 ---Defaults to `'Untitled'`.
 ---@field title string
+
+---@class Config
 ---Timeline settings.
 ---@field timeline Config.timeline
+
+---@class Config
 ---Default tessellation of pass:surface.
 ---@field surface Config.surface
 
----Timeline settings.
 ---@class Config.timeline
 ---Length in seconds.
 ---
 ---Defaults to 10.
 ---@field duration number
+
+---@class Config.timeline
 ---Frames per second used to sample the timeline.
 ---
 ---Defaults to 30.
 ---@field fps integer
+
+---@class Config.timeline
 ---Whether playback wraps around.
 ---
 ---Defaults to `true`.
 ---@field loop boolean
 
----Default tessellation of pass:surface.
 ---@class Config.surface
 ---Grid size { nu, nv }.
 ---
