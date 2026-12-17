@@ -223,14 +223,6 @@ export function createEngine(options: EngineOptions = {}): Engine {
     void pumpFrame();
   };
 
-  /** Moves the camera along the script's keyframes to `time`, unless the user holds it. */
-  const followCamera = (time: number) => {
-    const pose = cameraAt(state.info?.camera ?? [], time);
-    if (!pose || view.dragging) return;
-    view.command(setCamera(pose), 'camera');
-    set({ camera: pose });
-  };
-
   const requestSamples = async () => {
     const call: ScriptCall = { kind: 'sample', samples: timelineSamples };
     const ofGeneration = generation;
@@ -294,7 +286,6 @@ export function createEngine(options: EngineOptions = {}): Engine {
       if (!info.looping) {
         set({ time: info.duration });
         requestFrame(info.duration);
-        followCamera(info.duration);
         pause();
         return;
       }
@@ -302,7 +293,6 @@ export function createEngine(options: EngineOptions = {}): Engine {
     }
     set({ time });
     requestFrame(time);
-    followCamera(time);
     raf = requestAnimationFrame(tick);
   };
 
@@ -443,7 +433,6 @@ export function createEngine(options: EngineOptions = {}): Engine {
       const clamped = Math.max(0, duration === undefined ? time : Math.min(time, duration));
       set({ time: clamped });
       requestFrame(clamped);
-      followCamera(clamped);
     },
     play() {
       const info = state.info;
