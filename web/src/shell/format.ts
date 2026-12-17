@@ -10,3 +10,16 @@ export function formatValue(value: number): string {
 export function formatSeconds(seconds: number): string {
   return `${seconds.toFixed(2)} s`;
 }
+
+/** `1.2 kB`-style sizes. */
+export function formatSize(bytes: number): string {
+  if (bytes < 1000) return `${bytes} B`;
+  const units = ['kB', 'MB', 'GB'];
+  let value = bytes / 1000;
+  let unit = 0;
+  while (value >= 1000 && unit < units.length - 1) {
+    value /= 1000;
+    unit++;
+  }
+  return `${value.toFixed(value < 10 ? 1 : 0)} ${units[unit]}`;
+}
