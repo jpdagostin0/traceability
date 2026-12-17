@@ -62,11 +62,13 @@ export function Typeset({ source }: { source: string }) {
   }, [result]);
 
   return (
-    <div className="tex-scroll">
-      <article className="tex-page">
-        {result.error && <Problem>Could not parse the document: {result.error}</Problem>}
-        <Boundary>{result.content ?? lastGood}</Boundary>
-      </article>
+    <div className="tex-view">
+      <div className="tex-scroll">
+        <article className="tex-page">
+          {result.error && <Problem>Could not parse the document: {result.error}</Problem>}
+          <Boundary>{result.content ?? lastGood}</Boundary>
+        </article>
+      </div>
     </div>
   );
 }
