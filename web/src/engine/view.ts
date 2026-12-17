@@ -1,5 +1,6 @@
 // The Bevy view: owns the one canvas it renders into for the whole page
 // lifetime and moves it between panels without restarting the app.
+import { presentByReadback, wantsReadback } from './readback';
 
 export type ViewStatus =
   | { status: 'loading' }
@@ -20,6 +21,8 @@ export class ViewHost {
   lastPointer = { x: 0, y: 0 };
 
   private readonly canvas = document.createElement('canvas');
+  /** Shows the frames when they are read back instead of presented (see readback.ts). */
+  private readonly screen = document.createElement('canvas');
   private readonly parking = document.createElement('div');
   private module: ViewModule | null = null;
   private pendingFrame: Uint8Array | null = null;
@@ -71,7 +74,7 @@ export class ViewHost {
   }
 
   async start() {
-    const gpu = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<unknown | null> } }).gpu;
+    const gpu = (navigator as Navigator & { gpu?: GPU }).gpu;
     if (!gpu) {
       this.onStatus({
         status: 'unsupported',
@@ -80,13 +83,20 @@ export class ViewHost {
       });
       return;
     }
-    const adapter = await gpu.requestAdapter().catch(() => null);
+    // The adapter Bevy will pick too (it asks for high performance).
+    const adapter = await gpu.requestAdapter({ powerPreference: 'high-performance' }).catch(() => null);
     if (!adapter) {
       this.onStatus({
         status: 'unsupported',
         message: 'WebGPU is available but no GPU adapter was found. It may be disabled or blocklisted for this GPU.',
       });
       return;
+    }
+
+    if (wantsReadback(adapter)) {
+      Object.assign(this.screen.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', pointerEvents: 'none' });
+      this.canvas.after(this.screen);
+      presentByReadback(this.canvas, this.screen);
     }
 
     window.addEventListener(panicEvent, (event) => {
