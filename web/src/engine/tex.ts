@@ -1,7 +1,7 @@
 // TeX to glyph outlines for `pl:text`, in the script worker. MathJax
 // typesets to SVG; every path (and rule) goes to the script stage with the
-// transform that places it, and lyon fills them there
-// (crates/script/src/drawing/text.rs has the format).
+// transform that places it and the colour `\color` gave it, and lyon fills
+// them there (crates/script/src/drawing/text.rs has the format).
 import { mathjax } from '@mathjax/src/js/mathjax.js';
 import { TeX } from '@mathjax/src/js/input/tex.js';
 import { SVG } from '@mathjax/src/js/output/svg.js';
@@ -10,6 +10,7 @@ import { RegisterHTMLHandler } from '@mathjax/src/js/handlers/html.js';
 import type { LiteElement } from '@mathjax/src/js/adaptors/lite/Element.js';
 import '@mathjax/src/js/input/tex/base/BaseConfiguration.js';
 import '@mathjax/src/js/input/tex/ams/AmsConfiguration.js';
+import '@mathjax/src/js/input/tex/color/ColorConfiguration.js';
 import '@mathjax/src/js/input/tex/textmacros/TextMacrosConfiguration.js';
 import { MathJaxNewcmFont } from '@mathjax/mathjax-newcm-font/js/svg.js';
 
@@ -53,25 +54,30 @@ export function parseTransform(transform: string): Matrix {
   return m;
 }
 
-/** One output line per path: the matrix, a tab, the path data. */
+/**
+ * One output line per path: the matrix, a tab, the path data, and when
+ * `\color` set one, a tab and the CSS colour the path inherits.
+ */
 export function collectPaths(root: LiteElement, base: Matrix = fontUnits): string {
   const lines: string[] = [];
-  const walk = (node: LiteElement, m: Matrix) => {
+  const walk = (node: LiteElement, m: Matrix, inherited: string) => {
     const attrs = node.attributes ?? {};
     let here = m;
     if (node.kind === 'svg' && node !== root) here = multiply(here, [1, 0, 0, 1, Number(attrs.x ?? 0), Number(attrs.y ?? 0)]);
     if (typeof attrs.transform === 'string') here = multiply(here, parseTransform(attrs.transform));
+    const fill = typeof attrs.fill === 'string' && attrs.fill !== 'currentColor' && attrs.fill !== 'none' ? attrs.fill : inherited;
+    const color = fill ? `\t${fill}` : '';
     if (node.kind === 'path' && typeof attrs.d === 'string') {
-      lines.push(`${here.join(' ')}\t${attrs.d}`);
+      lines.push(`${here.join(' ')}\t${attrs.d}${color}`);
     } else if (node.kind === 'rect') {
       const [x, y, w, h] = ['x', 'y', 'width', 'height'].map((k) => Number(attrs[k] ?? 0)) as [number, number, number, number];
-      lines.push(`${here.join(' ')}\tM${x} ${y}H${x + w}V${y + h}H${x}Z`);
+      lines.push(`${here.join(' ')}\tM${x} ${y}H${x + w}V${y + h}H${x}Z${color}`);
     }
     for (const child of node.children ?? []) {
-      if ((child as LiteElement).kind && (child as LiteElement).kind !== '#text') walk(child as LiteElement, here);
+      if ((child as LiteElement).kind && (child as LiteElement).kind !== '#text') walk(child as LiteElement, here, fill);
     }
   };
-  walk(root, base);
+  walk(root, base, '');
   return lines.join('\n');
 }
 
@@ -90,7 +96,7 @@ export class TexRenderer {
     };
     RegisterHTMLHandler(this.adaptor);
     this.doc = mathjax.document('', {
-      InputJax: new TeX({ packages: ['base', 'ams', 'textmacros'] }),
+      InputJax: new TeX({ packages: ['base', 'ams', 'textmacros', 'color'] }),
       OutputJax: new SVG({ fontData: MathJaxNewcmFont, fontCache: 'none', linebreaks: { inline: false } }),
     });
     const font = (this.doc.outputJax as unknown as { font: MathJaxNewcmFont }).font;

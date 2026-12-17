@@ -29,6 +29,12 @@ describe('TexRenderer', () => {
     expect(out.split('\n').some((line) => /\tM[\d.-]+ [\d.-]+H[\d.-]+V[\d.-]+H[\d.-]+Z$/.test(line))).toBe(true);
   });
 
+  it('passes \\color on to the paths it colours', async () => {
+    await tex.ready;
+    const lines = tex.toPaths('a\\textcolor{#83C167}{b}')!.split('\n');
+    expect(lines.map((line) => line.split('\t')[2] ?? null)).toEqual([null, '#83C167']);
+  });
+
   it('has the preloaded glyph ranges', async () => {
     await tex.ready;
     expect(tex.toPaths('\\mathbb{R}')).toMatch(/\t/);
