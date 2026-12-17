@@ -492,3 +492,6 @@ fn text(
     )
     .map_err(|e| mesh_error("text", e))
 }
+
+#[cfg(test)]
+mod tests;
