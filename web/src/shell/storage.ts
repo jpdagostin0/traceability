@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 
 /** A string kept in localStorage, falling back to `initial` when nothing is stored. */
 export function useStoredText(key: string, initial: string): [string, (value: string) => void] {
@@ -10,18 +10,16 @@ export function useStoredText(key: string, initial: string): [string, (value: st
     }
   });
 
+  // Written on every change, so nothing is lost when the page closes right after an edit.
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      try {
-        // An unedited text is not stored, so a newer default reaches the user.
-        if (value === initial) localStorage.removeItem(key);
-        else localStorage.setItem(key, value);
-      } catch {
-        // Storage may be full or disabled; the text still lives in memory.
-      }
-    }, 250);
-    return () => window.clearTimeout(timer);
+    try {
+      // An unedited text is not stored, so a newer default reaches the user.
+      if (value === initial) localStorage.removeItem(key);
+      else localStorage.setItem(key, value);
+    } catch {
+      // Storage may be full or disabled; the text still lives in memory.
+    }
   }, [key, value, initial]);
 
-  return [value, useCallback((next: string) => setValue(next), [])];
+  return [value, setValue];
 }
