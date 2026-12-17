@@ -49,11 +49,16 @@ export interface EngineOptions {
   spawnScript?: () => Worker;
   /** Milliseconds a script request may run before the worker is replaced. */
   timeout?: number;
+  /** How the annotation layer is rasterised; `auto` prefers HTML-in-Canvas. */
   raster?: RasterMode | 'auto';
 }
 
 const maxLogs = 500;
 const timelineSamples = 128;
+/** Default for `EngineOptions.timeout`. */
+const scriptTimeout = 5000;
+/** Longest playback step in seconds, so a stall (hidden tab, breakpoint) resumes instead of skipping ahead. */
+const maxTickStep = 0.25;
 /** Quiet milliseconds after the last annotation texture before stills count as stale. */
 const textureSettle = 300;
 
@@ -88,13 +93,12 @@ export function createEngine(options: EngineOptions = {}): Engine {
 
   /** Replaces the state only when a field actually changed, so selectors stay stable. */
   const set = (patch: Partial<EngineState>) => {
-    const changed = (Object.keys(patch) as (keyof EngineState)[]).some((key) => !Object.is(state[key], patch[key]));
-    if (!changed) return;
+    const differs = (Object.keys(patch) as (keyof EngineState)[]).some((key) => !Object.is(state[key], patch[key]));
+    if (!differs) return;
     state = { ...state, ...patch };
     listeners.forEach((listener) => listener());
     wake();
   };
-
 
   const bumpScene = () => set({ sceneRevision: state.sceneRevision + 1 });
   /** Strokes and labels send a texture per change; stills go stale once they settle. */
@@ -133,7 +137,7 @@ export function createEngine(options: EngineOptions = {}): Engine {
   let sink: AnnotationSink | null = null;
   /** Writes a finished stroke into the script; false keeps it a session annotation. */
   const strokeToCode = (stroke: Stroke) => sink?.({ kind: 'add', lines: strokeCode(stroke) }) ?? false;
-  const script = new ScriptClient({ spawn: options.spawnScript ?? spawnScriptWorker, timeout: options.timeout ?? 5000 });
+  const script = new ScriptClient({ spawn: options.spawnScript ?? spawnScriptWorker, timeout: options.timeout ?? scriptTimeout });
 
   let dark: boolean | null = null;
   /** Bumped by every load, so answers meant for an older script are dropped. */
@@ -141,7 +145,7 @@ export function createEngine(options: EngineOptions = {}): Engine {
   let loaded = false;
   let loading = false;
   let source: string | null = null;
-  // The newest text handed to setSource, loaded or not.
+  /** The newest text handed to setSource, loaded or not. */
   let requested: string | null = null;
   let pendingSource: string | null = null;
   let files: ProjectFile[] = [];
@@ -166,8 +170,10 @@ export function createEngine(options: EngineOptions = {}): Engine {
     reloadAfterRestart(call);
   };
 
-  /** The fresh worker has no script. Reload it unless loading is what hung,
-   * so the scrubber works again for the times that do return. */
+  /**
+   * The fresh worker has no script. Reload it unless loading is what hung,
+   * so the scrubber works again for the times that do return.
+   */
   const reloadAfterRestart = (call: ScriptCall) => {
     loaded = false;
     if (call.kind !== 'load' && source !== null && pendingSource === null) {
@@ -269,8 +275,7 @@ export function createEngine(options: EngineOptions = {}): Engine {
       pause();
       return;
     }
-    // A long stall (hidden tab, breakpoint) resumes instead of skipping ahead.
-    const dt = Math.min((now - lastTick) / 1000, 0.25);
+    const dt = Math.min((now - lastTick) / 1000, maxTickStep);
     lastTick = now;
     let time = state.time + dt;
     if (time >= info.duration) {
