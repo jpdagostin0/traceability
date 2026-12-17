@@ -3551,14 +3551,14 @@
               "id": "pipeline_view.FrameModel",
               "name": "FrameModel",
               "kind": "struct",
-              "signature": "pub struct FrameModel;",
-              "brief": "Asks the camera to return to its default angle with the whole model in view.",
+              "signature": "pub struct FrameModel {\n    pub angles: Option<(f32, f32)>,\n    pub keep_angles: bool,\n}",
+              "brief": "Asks the camera to bring the whole model into view, from angles (yaw, pitch) or the default angle, or from where it is with keep_angles.",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 22
+                "line": 23
               }
             },
             {
@@ -3572,7 +3572,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 28
+                "line": 32
               }
             },
             {
@@ -3586,7 +3586,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 37
+                "line": 41
               }
             },
             {
@@ -3600,7 +3600,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 57
+                "line": 65
               }
             },
             {
@@ -3614,7 +3614,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 60
+                "line": 68
               }
             },
             {
@@ -3628,7 +3628,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 62
+                "line": 70
               }
             },
             {
@@ -3642,7 +3642,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 150
+                "line": 167
               }
             },
             {
@@ -3677,7 +3677,7 @@
               "id": "pipeline_view.Hit",
               "name": "Hit",
               "kind": "struct",
-              "signature": "pub struct Hit {\n    pub uv: Vec2,\n    pub position: Vec3,\n    pub normal: Vec3,\n}",
+              "signature": "pub struct Hit {\n    pub uv: Vec2,\n    pub position: Vec3,\n    pub normal: Vec3,\n    pub triangle: i32,\n}",
               "brief": "A point on the model under the pointer.",
               "description": "",
               "params": [],
@@ -3685,6 +3685,34 @@
               "source": {
                 "file": "crates/view/src/events.rs",
                 "line": 28
+              }
+            },
+            {
+              "id": "pipeline_view.Hit.triangle",
+              "name": "Hit::triangle",
+              "kind": "field",
+              "signature": "pub triangle: i32",
+              "brief": "Index of the triangle hit, -1 when unknown.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/events.rs",
+                "line": 33
+              }
+            },
+            {
+              "id": "pipeline_view.camera_moved",
+              "name": "camera_moved",
+              "kind": "function",
+              "signature": "pub fn camera_moved(pose: &Pose, fov: f32)",
+              "brief": "Tells overlays where the camera is this frame.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/events.rs",
+                "line": 80
               }
             },
             {
@@ -3698,7 +3726,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/events.rs",
-                "line": 76
+                "line": 98
               }
             },
             {
@@ -3712,7 +3740,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/events.rs",
-                "line": 92
+                "line": 114
               }
             },
             {
