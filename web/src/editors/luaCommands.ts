@@ -1,3 +1,5 @@
+import { isolateHistory } from '@codemirror/commands';
+import type { EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 
 /**
@@ -47,5 +49,79 @@ export function insertRequire(path: string): boolean {
     effects: EditorView.scrollIntoView(at, { y: 'center' }),
     userEvent: 'input.require',
   });
+  return true;
+}
+
+/** Opens the callback the viewport writes annotations into. */
+const annotateHeader = /^function\s+pipeline\.annotate\s*\(/;
+/** The calls the viewport writes, which clearing removes. */
+const annotationCall = /^\s*pl:(stroke|label)\(/;
+
+/** Lines (1-based) of `function pipeline.annotate(...)` and of its closing `end` at column 0. */
+function annotateBlock(state: EditorState): { header: number; end: number } | null {
+  const doc = state.doc;
+  for (let line = 1; line <= doc.lines; line++) {
+    if (!annotateHeader.test(doc.line(line).text)) continue;
+    for (let end = line + 1; end <= doc.lines; end++) {
+      if (/^end\b/.test(doc.line(end).text)) return { header: line, end };
+    }
+    return null;
+  }
+  return null;
+}
+
+function editable(): EditorView | null {
+  const view = current;
+  return view?.dom.isConnected ? view : null;
+}
+
+/**
+ * Appends `lines` to the end of `pipeline.annotate`, creating the function at
+ * the end of the script when it is missing. One undo step per call. False
+ * when there is no Lua editor or the function has no `end` at column 0.
+ */
+export function insertAnnotation(lines: string[]): boolean {
+  const view = editable();
+  if (!view || lines.length === 0) return false;
+  const doc = view.state.doc;
+  const body = lines.map((line) => `  ${line}\n`).join('');
+  const block = annotateBlock(view.state);
+  let at: number;
+  let insert: string;
+  if (block) {
+    at = doc.line(block.end).from;
+    insert = body;
+  } else {
+    if ([...Array(doc.lines).keys()].some((i) => annotateHeader.test(doc.line(i + 1).text))) return false;
+    at = doc.length;
+    const text = doc.toString();
+    const gap = text.length === 0 ? '' : text.endsWith('\n\n') ? '' : text.endsWith('\n') ? '\n' : '\n\n';
+    insert = `${gap}-- Strokes and labels drawn on the model in the viewport are added here.\nfunction pipeline.annotate(pl)\n${body}end\n`;
+  }
+  view.dispatch({
+    changes: { from: at, insert },
+    effects: EditorView.scrollIntoView(at + insert.length - 1, { y: 'nearest' }),
+    annotations: isolateHistory.of('full'),
+    userEvent: 'input.annotate',
+  });
+  return true;
+}
+
+/**
+ * Removes the `pl:stroke` and `pl:label` lines of `pipeline.annotate` in one
+ * undo step. False when there is no Lua editor or nothing to remove.
+ */
+export function removeAnnotations(): boolean {
+  const view = editable();
+  const block = view && annotateBlock(view.state);
+  if (!view || !block) return false;
+  const doc = view.state.doc;
+  const changes = [];
+  for (let line = block.header + 1; line < block.end; line++) {
+    const { from, to, text } = doc.line(line);
+    if (annotationCall.test(text)) changes.push({ from, to: Math.min(to + 1, doc.length) });
+  }
+  if (changes.length === 0) return false;
+  view.dispatch({ changes, annotations: isolateHistory.of('full'), userEvent: 'delete.annotate' });
   return true;
 }
