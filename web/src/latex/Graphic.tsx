@@ -1,12 +1,19 @@
-import { useMemo, useState, type CSSProperties } from 'react';
+import { createContext, useContext, useMemo, useState, type CSSProperties } from 'react';
 import { fileStore, useFiles } from '../files';
 import { parseGraphicOptions } from './graphics';
+
+/**
+ * Where `\includegraphics` finds images: the project's files, unless a page
+ * typesetting another document (a demo chapter) provides its own.
+ */
+export const GraphicSource = createContext<(path: string) => string | null>((path) => fileStore.url(path));
 
 /** An `\includegraphics` image from the project files; follows changes to the file. */
 export function Graphic({ path, options }: { path: string; options: string }) {
   const files = useFiles();
+  const source = useContext(GraphicSource);
   // The list changes identity on every change; a changed file gets a new URL.
-  const url = useMemo(() => fileStore.url(path), [files, path]);
+  const url = useMemo(() => source(path), [files, source, path]);
   const size = useMemo(() => parseGraphicOptions(options), [options]);
   const [natural, setNatural] = useState<{ url: string; width: number } | null>(null);
 
