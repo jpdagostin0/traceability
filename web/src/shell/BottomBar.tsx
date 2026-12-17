@@ -1,5 +1,6 @@
 import { useEngine, useEngineState } from '../engine/react';
 import type { EngineState } from '../engine/types';
+import { RenderVideoButton } from '../video/RenderVideoButton';
 import { ExportButton } from './ExportButton';
 import { ExportPngButton } from './ExportPngButton';
 import { formatSeconds, formatValue } from './format';
@@ -100,6 +101,7 @@ export function BottomBar() {
       <Timeline />
       <Measurements />
       <ExportPngButton />
+      <RenderVideoButton />
       <ExportButton />
     </footer>
   );
