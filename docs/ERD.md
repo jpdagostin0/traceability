@@ -103,6 +103,10 @@ rendered from HTML are drawn onto its surface.
 - R30. "Export PNG" saves the current view, annotations included.
 - R31. The site is static: `npm run build` output deploys as-is to Cloudflare
   Pages or Workers static assets (every file under 25 MiB).
+- R32. "Render video" renders the timeline as seen in the viewport to an MP4
+  (H.264) or WebM (VP9) file in the browser, at a chosen range, frame rate
+  (default 24 fps), resolution and quality, with or without annotations,
+  showing progress and allowing cancel (section 9).
 
 ### Docs
 - R21. The Docs page is generated: Doxygen comments in the Rust sources are
@@ -556,6 +560,30 @@ jsPDF from the typeset page: A4, 20 mm margins, the page rendered at print
 resolution and split into pages only between blocks (never through a line,
 equation or figure). Embedded views are rendered at their full still
 resolution. The file name is the slugged `\title`.
+
+### Video
+
+"Render video" (bottom bar, `web/src/video/`) opens a dialog: range (whole
+timeline or start/end seconds, end exclusive), frame rate (default 24),
+resolution (1280 x 720, 1920 x 1080 by default, 3840 x 2160, or the viewport
+tile in device pixels, rounded to even sides), format (MP4/H.264 or
+WebM/VP9; formats `VideoEncoder.isConfigSupported` rejects at that size are
+disabled), quality preset and "Include annotations".
+
+- Frames are taken at exactly `start + i / fps`, `i < round((end - start) *
+  fps)`, independent of how long each takes, from the camera on screen when
+  the render starts.
+- Each frame comes from `engine.renderStillPixels(spec, size)`: the same
+  off-screen path as `renderStill`, returning the read-back RGBA as
+  `ImageData` instead of a PNG, so nothing is PNG-encoded per frame. The
+  next frame renders while the previous one encodes.
+- WebCodecs encodes; mediabunny muxes into an in-memory MP4 (fast start) or
+  WebM. The download is the slugged script title.
+- Without annotations, the user's strokes and labels are taken off the
+  texture for the render and put back afterwards; script labels stay as they
+  are at the start. Playback pauses; the playhead ends where it was.
+- The dialog shows the frame count, a progress bar and the time left;
+  Cancel stops after the frame in flight and discards the file.
 
 ## 10. Workspace tiles, projects and history
 
