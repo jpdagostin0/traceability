@@ -345,12 +345,13 @@ fn lua_item(entry: &Entry<'_>, placed: &Placed<'_>, diags: &mut Diagnostics) -> 
 
     let mut brief_text = doc.brief.clone();
     let mut body = doc.body.clone();
-    if let Some(field) = &doc.lua_field {
-        if brief_text.is_none() && !field.description.is_empty() {
-            let (sentence, rest) = markdown::first_sentence(&field.description);
-            brief_text = Some(sentence);
-            body.insert(0, rest);
-        }
+    if let Some(field) = &doc.lua_field
+        && brief_text.is_none()
+        && !field.description.is_empty()
+    {
+        let (sentence, rest) = markdown::first_sentence(&field.description);
+        brief_text = Some(sentence);
+        body.splice(0..0, [rest, String::new()]);
     }
     let (brief, description) =
         brief_and_description(brief_text.as_deref(), &body, "lua", block, diags);
