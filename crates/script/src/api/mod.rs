@@ -1,6 +1,7 @@
 //! The Lua API: the `pipeline` global and the objects scripts receive.
 
 mod math;
+mod pass;
 mod sandbox;
 mod timeline;
 mod track;
@@ -12,6 +13,8 @@ use mlua::{FromLuaMulti, Function, IntoLuaMulti, Lua, MultiValue, Table};
 
 use crate::logs::Logs;
 use crate::timeline::Track;
+
+pub(crate) use pass::Pass;
 
 /// State the Lua functions share with the runtime.
 #[derive(Debug, Default)]
