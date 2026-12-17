@@ -28,7 +28,8 @@ rendered from HTML are drawn onto its surface.
   area with track values; frame stats).
 - R4. Themes (Monokai Dark, Monokai Light) across Bootstrap, both editors,
   the typeset page, the viewport background and the docs. JetBrains Mono for
-  UI and code, Computer Modern for the typeset page. Square corners
+  UI and code, Computer Modern for the typeset page, or OpenDyslexic when the
+  theme menu's dyslexia-friendly font switch is on (section 8). Square corners
   everywhere.
 
 ### LaTeX
@@ -892,6 +893,15 @@ and background so the first paint has the stored theme (a test keeps it in
 step with the registry). Bootstrap's variables are mapped onto `--mk-*` in
 CSS; CodeMirror themes are built per theme from its palette, the viewport
 follows the theme's mode.
+
+Under the themes, the menu's **Dyslexia-friendly font** switch
+(`theme/dyslexicFont.ts`, stored as `on` in `traceability.dyslexic-font`)
+puts `font-dyslexic` on `<html>`; the `index.html` script sets it before the
+first paint too. Turning it on (or starting with it on) imports
+`styles/dyslexia.css`, a separate chunk with `@fontsource/opendyslexic`, which
+sets `.tex-page` text in OpenDyslexic with a little more leading and ragged
+lines. Math keeps its KaTeX/MathJax glyphs and code its monospace font. The
+PDF export rasterises a clone of the page, so it follows the switch.
 
 Corners are square: `--bs-border-radius*` are 0 (Bootstrap's
 `$enable-rounded: false` at runtime) and one rule in `styles/theme.css` zeroes

@@ -17,6 +17,14 @@ picked up by the build on their own. They adapt
 [3b1b/videos](https://github.com/3b1b/videos) and are licensed
 [CC BY-NC-SA 4.0](demos/LICENSE); the rest of the repository is MIT.
 
+## Dyslexia-friendly font
+
+The theme menu's **Dyslexia-friendly font** switch sets the typeset text (the
+Compiled tile, textbook chapters, PDF export) in
+[OpenDyslexic](https://github.com/antijingoist/opendyslexic) (OFL 1.1); math
+keeps its own glyphs and code stays monospace. The font is downloaded only
+once the switch is on.
+
 ## Embedding
 
 Share > Embed copies an `<iframe>` that shows the project's Render view on
