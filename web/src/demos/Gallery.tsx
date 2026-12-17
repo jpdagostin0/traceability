@@ -3,7 +3,7 @@ import { chapters, series } from './catalog';
 import { ChapterCard } from './ChapterCard';
 import { license } from './types';
 
-/** `#/demos`: every series in order with its chapter cards. */
+/** `#/textbooks`: every series in order with its chapter cards. */
 export function Gallery() {
   // Thumbnails still queued when the gallery closes are not rendered.
   const [signal, setSignal] = useState<AbortSignal | null>(null);
@@ -16,7 +16,7 @@ export function Gallery() {
   return (
     <div className="demos-gallery">
       <header className="demos-intro">
-        <h1>Demos</h1>
+        <h1>Textbooks</h1>
         <p>
           Textbook chapters with live scenes, adapted from{' '}
           <a href="https://www.3blue1brown.com/" target="_blank" rel="noopener noreferrer">

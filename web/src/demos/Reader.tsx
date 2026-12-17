@@ -80,7 +80,7 @@ function useContent(chapter: Chapter): { content: ChapterContent | null; error: 
 }
 
 /**
- * `#/demos/<series>/<slug>`: the typeset chapter beside its live render.
+ * `#/textbooks/<series>/<slug>`: the typeset chapter beside its live render.
  * The scene runs in the shared engine through `engineLease`, so the
  * playground's texts and files are never touched.
  */
@@ -108,7 +108,7 @@ export function Reader({ chapter }: { chapter: Chapter }) {
       <div className="demos-reader-text" ref={text}>
         <div className="demos-reader-head">
           <nav className="demos-crumbs" aria-label="Breadcrumb">
-            <a href={demosHref()}>Demos</a>
+            <a href={demosHref()}>Textbooks</a>
             <i className="bi bi-chevron-right" aria-hidden />
             <span>{seriesTitle}</span>
             <i className="bi bi-chevron-right" aria-hidden />

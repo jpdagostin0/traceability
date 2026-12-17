@@ -11,7 +11,7 @@ import { useColorMode } from './theme/colorMode';
 const DocsPage = lazy(() => import('./docs/DocsPage').then((m) => ({ default: m.DocsPage })));
 const DemosPage = lazy(() => import('./demos/DemosPage').then((m) => ({ default: m.DemosPage })));
 
-/** The page: top bar, the playground tiles and, on their routes, the API docs or the demos. */
+/** The page: top bar, the playground tiles and, on their routes, the API docs or the textbooks. */
 export function App() {
   const engine = useEngine();
   const { store } = useProject();

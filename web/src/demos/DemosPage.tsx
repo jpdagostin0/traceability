@@ -15,7 +15,7 @@ export function DemosPage({ chapter: ref }: { chapter: ChapterRef | null }) {
       ) : ref ? (
         <div className="demos-gallery">
           <div className="alert alert-warning small" role="alert">
-            There is no chapter <code>{`${ref.series}/${ref.slug}`}</code>. <a href={demosHref()}>See all demos</a>.
+            There is no chapter <code>{`${ref.series}/${ref.slug}`}</code>. <a href={demosHref()}>See all textbooks</a>.
           </div>
         </div>
       ) : (
