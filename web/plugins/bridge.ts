@@ -5,7 +5,7 @@ import { StreamMessageReader, StreamMessageWriter, type Message } from 'vscode-j
 import type { WebSocket } from 'ws';
 
 // Kept out of the server's install directory, which may be read-only.
-const scratch = path.join(tmpdir(), 'sample-pipeline-lua-ls');
+const scratch = path.join(tmpdir(), 'traceability-lua-ls');
 
 const running = new Set<ChildProcess>();
 

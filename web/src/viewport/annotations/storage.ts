@@ -13,7 +13,7 @@ export interface UserAnnotations {
   labels: UserLabel[];
 }
 
-const key = 'sample-pipeline.annotations';
+const key = 'traceability.annotations';
 
 export function loadAnnotations(): UserAnnotations {
   try {

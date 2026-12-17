@@ -3,7 +3,7 @@ import { palettes, type Palette } from './monokai';
 
 export type ColorMode = 'dark' | 'light';
 
-const key = 'sample-pipeline.color-mode';
+const key = 'traceability.color-mode';
 const listeners = new Set<() => void>();
 
 function initial(): ColorMode {

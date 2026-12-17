@@ -1,4 +1,4 @@
-# Sample Pipeline
+# Traceability
 
 A browser playground: write LaTeX and Lua on the left, see the typeset page and
 a Bevy WebGPU viewport on the right. The Lua script defines a 3D model

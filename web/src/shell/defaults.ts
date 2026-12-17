@@ -5,8 +5,8 @@ export { defaultLatex, defaultLua };
 
 /** localStorage keys of everything the playground persists. */
 export const storageKeys = {
-  latex: 'sample-pipeline.latex',
-  lua: 'sample-pipeline.lua',
-  layout: 'sample-pipeline.layout',
-  console: 'sample-pipeline.console-open',
+  latex: 'traceability.latex',
+  lua: 'traceability.lua',
+  layout: 'traceability.layout',
+  console: 'traceability.console-open',
 } as const;

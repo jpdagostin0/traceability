@@ -1,4 +1,4 @@
-# Sample Pipeline: engineering requirements
+# Traceability: engineering requirements
 
 A browser playground with four panels. On the left you write; on the right you
 see the result.
@@ -18,7 +18,7 @@ rendered from HTML are drawn onto its surface.
 - R1. Four tiled, resizable panels (react-mosaic): LaTeX editor, Lua editor,
   LaTeX output, viewport. Layout survives a reload.
 - R2. Top toolbar: **Playground**, **Docs**, **Code** (link to
-  `https://github.com/jpdagostin0/sample-pipeline`), and a light/dark switch.
+  `https://github.com/jpdagostin0/traceability`), and a light/dark switch.
 - R3. Bottom toolbar: play/pause, timeline scrubber, time readout, measured
   volume, **Export OBJ**.
 - R4. Monokai theme in light and dark variants across Bootstrap, both editors,

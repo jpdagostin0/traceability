@@ -5,7 +5,7 @@ import { Markdown } from './Markdown';
 import { anchor } from './search';
 import type { ApiItem, ApiParam, ApiReturn } from './types';
 
-const repository = 'https://github.com/jpdagostin0/sample-pipeline/blob/main';
+const repository = 'https://github.com/jpdagostin0/traceability/blob/main';
 
 function Type({ type, language }: { type: string; language: string }) {
   return <code className="doc-type">{highlight(type, language) ?? type}</code>;
