@@ -554,8 +554,8 @@ A view is written in the document as
 - `figure` numbers its `\caption` ("Figure 1."), `\label` + `\ref` work
   for figures as for equations.
 - Clicking the image calls `engine.showView(spec)`.
-- "Embed view" (Render tile toolbar) calls `engine.captureView()` and inserts the
-  figure above at the LaTeX editor's last cursor position, on its own lines,
+- "Embed view" (the Render tile's camera bar) calls `engine.captureView()` and
+  inserts the figure above at the LaTeX editor's last cursor position, on its own lines,
   with a fresh `fig:viewN` label. Values are written with 3 decimals.
 
 ### PDF
