@@ -154,7 +154,7 @@ export function replacements(outline: Outline) {
       environmentReplacements[name] = (node) => {
         const mark = marked<MathMark>(node);
         const tex = mark?.tex ?? printRaw(node);
-        const attributes: Attributes = { className: 'tex-display', 'data-tex': tex };
+        const attributes: Attributes = { className: 'tex-display', 'data-tex': tex, 'data-source': printRaw(node) };
         if (mark) attributes.id = mark.id;
         return el('div', attributes);
       };

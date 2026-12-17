@@ -34,8 +34,11 @@ function Span({ node, ...props }: ComponentProps<'span'> & ExtraProps) {
 }
 
 function Div({ node, ...props }: ComponentProps<'div'> & ExtraProps) {
-  const tex = (props as Record<string, unknown>)['data-tex'];
-  if (typeof tex === 'string') return <TexMath tex={tex} display id={props.id} />;
+  const data = props as Record<string, unknown>;
+  const tex = data['data-tex'];
+  if (typeof tex === 'string') {
+    return <TexMath tex={tex} display id={props.id} source={String(data['data-source'] ?? tex)} />;
+  }
   if (classes(props).includes('display-math')) return <TexMath tex={textOf(node)} display />;
   return <div {...props} />;
 }

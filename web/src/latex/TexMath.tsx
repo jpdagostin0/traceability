@@ -7,19 +7,21 @@ interface MathProps {
   tex: string;
   display: boolean;
   id?: string;
+  /** What the author wrote, shown on errors when `tex` was rewritten for KaTeX. */
+  source?: string;
 }
 
-function Output({ tex, display, id, rendered }: MathProps & { rendered: Rendered }) {
+function Output({ tex, display, id, source = tex, rendered }: MathProps & { rendered: Rendered }) {
   const Tag = display ? 'div' : 'span';
   if (rendered.error !== undefined) {
     return display ? (
       <div id={id} className="tex-math-error" role="note">
-        <code>{tex}</code>
+        <code>{source}</code>
         <span>{rendered.error}</span>
       </div>
     ) : (
       <span className="tex-math-error-inline" title={rendered.error}>
-        {tex}
+        {source}
       </span>
     );
   }
