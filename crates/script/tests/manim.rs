@@ -555,3 +555,78 @@ fn fixed_in_frame_mobjects_use_frame_coordinates_in_front() {
     let (zoomed_top, _) = corner(1.5);
     assert!((zoomed_top - top).abs() < 1e-4, "{zoomed_top}");
 }
+
+#[test]
+fn contours_follow_level_curves() {
+    let (_, logs) = load(
+        "local axes = m.Axes({ x_range = { -2, 2, 1 }, y_range = { -2, 2, 1 }, x_length = 4, y_length = 4 })
+         local rings = axes:get_contours(function(x, y) return x * x + y * y end, { 1, 2.25 },
+           { colors = { m.RED, m.BLUE } })
+         local worst = 0
+         for _, ring in ipairs(rings.submobjects) do
+           for _, p in ipairs(ring:get_all_points()) do
+             local x, y = axes:p2c(p)
+             worst = math.max(worst, math.abs(math.sqrt(x * x + y * y) - math.sqrt(ring.level)))
+           end
+         end
+         print(#rings.submobjects, worst < 0.02, rings[1]:get_color() == m.RED and 'red' or rings[1]:get_color())",
+    );
+    assert_eq!(logs, ["2\ttrue\tred"]);
+}
+
+#[test]
+fn groups_index_and_redrawn_mobjects_have_bounds() {
+    let (_, logs) = load(
+        "local a, b = m.Square(), m.Circle()
+         local g = m.VGroup(a, b)
+         local x = m.ValueTracker(3)
+         local dot = m.always_redraw(function() return m.Dot({ x:get_value(), 0, 0 }) end)
+         local label = m.Square({ side_length = 0.5 }):next_to(dot, m.UP, 0)
+         print(g[1] == a, g[2] == b, g[3] == nil, string.format('%.2f', label:get_center()[1]))",
+    );
+    assert_eq!(logs, ["true\ttrue\ttrue\t3.00"]);
+}
+
+#[test]
+fn surfaces_morph_under_transform() {
+    let (_, logs) = load(
+        "local scene = m.ThreeDScene()
+         local flat = m.Surface(function(u, v) return { u, v, 0 } end, { resolution = { 4, 4 } })
+         local raised = m.Surface(function(u, v) return { u, v, 2 } end, { resolution = { 8, 6 } })
+         scene:add(flat)
+         scene:play(m.Transform(flat, raised), { rate_func = m.linear })
+         local z = scene:evaluate(0.5, function() return flat:get_center()[3] end)
+         print(string.format('%.2f %.2f', z, flat:get_center()[3]))",
+    );
+    assert_eq!(logs, ["1.00 2.00"]);
+}
+
+#[test]
+fn stroke_widths_stay_the_same_on_screen_as_the_camera_zooms() {
+    let width = |zoom: f64| {
+        let (mut runtime, _) = load(&format!(
+            "local scene = m.Scene()
+             scene:set_camera_orientation({{ zoom = {zoom} }})
+             scene:add(m.Line({{ -1, 0, 0 }}, {{ 1, 0, 0 }}, {{ stroke_width = 4 }}))
+             scene:wait(1)
+             scene:install()"
+        ));
+        let (lo, hi) = bounds(runtime.frame(0.5).unwrap());
+        f64::from(hi[1] - lo[1])
+    };
+    assert!((width(1.0) - 0.04).abs() < 1e-4);
+    assert!((width(2.0) - 0.02).abs() < 1e-4);
+}
+
+#[test]
+fn transforms_follow_path_arcs() {
+    let (_, logs) = load(
+        "local scene = m.Scene()
+         local d = m.Dot({ 1, 0, 0 })
+         scene:add(d)
+         scene:play(m.Transform(d, m.Dot({ -1, 0, 0 }), { path_arc = math.pi, rate_func = m.linear }))
+         local p = scene:evaluate(0.5, function() return d:get_center() end)
+         print(string.format('%.3f %.3f', p[1], p[2]))",
+    );
+    assert_eq!(logs, ["0.000 1.000"]);
+}
