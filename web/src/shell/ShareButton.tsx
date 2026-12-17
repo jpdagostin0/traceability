@@ -14,14 +14,6 @@ const hugeLink = 2 * 1024 * 1024;
 
 interface Built {
   url: string;
-  rawSize: number;
-  compressedSize: number;
-}
-
-function formatBytes(bytes: number): string {
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
-  return `${(bytes / 1024 / 1024).toFixed(2)} MB`;
 }
 
 /** "Share": builds a link holding the whole project and copies it. */
@@ -43,8 +35,8 @@ export function ShareButton() {
     setCopied(false);
     (async () => {
       const project = await collectProject(engine, store, options);
-      const encoded = await encodePayload(project);
-      if (!cancelled) setBuilt({ ...encoded, url: shareUrl(encoded.payload) });
+      const { payload } = await encodePayload(project);
+      if (!cancelled) setBuilt({ url: shareUrl(payload) });
     })().catch((e: unknown) => {
       if (!cancelled) setError(errorMessage(e));
     });
@@ -96,7 +88,7 @@ export function ShareButton() {
                 onChange={() => toggle('files')}
               />
               <label className="form-check-label" htmlFor="share-files">
-                Files ({store.list().length})
+                Files
               </label>
             </div>
             <div className="form-check">
@@ -125,21 +117,13 @@ export function ShareButton() {
                 <i className={`bi ${copied ? 'bi-check2' : 'bi-clipboard'}`} aria-hidden /> {copied ? 'Copied' : 'Copy link'}
               </button>
             </div>
-            {built && (
-              <p className="share-size" data-testid="share-size">
-                Link {formatBytes(length)} · project {formatBytes(built.rawSize)}, {formatBytes(built.compressedSize)}{' '}
-                compressed
-              </p>
-            )}
             {built && length > hugeLink && (
               <div className="alert alert-danger share-alert">
-                This link is over 2 MB: browsers may refuse to open it. Leave out files to shorten it.
+                This link is too long for some browsers to open. Leave out files to shorten it, or use File &gt; Export.
               </div>
             )}
             {built && length > longLink && length <= hugeLink && (
-              <div className="alert alert-warning share-alert">
-                This link is long: some chat apps and mail clients cut links over 8 KB.
-              </div>
+              <div className="alert alert-warning share-alert">This link is long: some chat apps and mail clients cut long links.</div>
             )}
             {error && <div className="alert alert-danger share-alert">{error}</div>}
           </div>
