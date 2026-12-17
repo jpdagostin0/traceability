@@ -1,4 +1,5 @@
-//! Every script in `lua/examples` loads and evaluates across its timeline.
+//! Every script in `lua/examples` (and `lua/examples/manim`) loads and
+//! evaluates across its timeline.
 
 use std::f64::consts::PI;
 use std::path::PathBuf;
@@ -224,4 +225,93 @@ fn normal_modes_match_the_closed_form() {
     assert!(logs.iter().any(|l| l.starts_with("   0.3129")), "{logs:?}");
     // Nine masses, two walls and the springs.
     assert_eq!(runtime.frame(1.0).unwrap().shapes.len(), 12);
+}
+
+fn manim_examples() -> Vec<(String, String)> {
+    let dir = examples_dir().join("manim");
+    let mut scripts: Vec<_> = std::fs::read_dir(&dir)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .filter(|path| path.extension().is_some_and(|e| e == "lua"))
+        .map(|path| {
+            let name = path.file_stem().unwrap().to_string_lossy().into_owned();
+            (name, std::fs::read_to_string(&path).unwrap())
+        })
+        .collect();
+    scripts.sort();
+    scripts
+}
+
+fn check_drawing(name: &str, frame: &Frame) {
+    let d = &frame.drawing;
+    let n = d.vertex_count();
+    assert_eq!(
+        (d.normals.len(), d.uvs.len(), d.colors.len()),
+        (n, n, n),
+        "{name}"
+    );
+    assert!(d.indices.iter().all(|&i| (i as usize) < n), "{name}");
+    assert!(
+        d.positions.iter().flatten().all(|c| c.is_finite()),
+        "{name}: position"
+    );
+    assert!(
+        d.colors.iter().flatten().all(|c| (0.0..=1.0).contains(c)),
+        "{name}: colour"
+    );
+}
+
+#[test]
+fn every_manim_example_runs_across_its_timeline() {
+    let scripts = manim_examples();
+    assert_eq!(scripts.len(), 3, "{scripts:?}");
+    for (name, source) in scripts {
+        let mut runtime = runtime();
+        let info = runtime
+            .load(&source)
+            .unwrap_or_else(|e| panic!("{name}: {e}"))
+            .clone();
+        assert_ne!(info.config.title, "Untitled", "{name}");
+        assert!(info.config.duration > 5.0, "{name}: {}", info.config.duration);
+        assert!(!info.config.camera.is_empty(), "{name}");
+        let frames = 60;
+        let mut drawn = 0;
+        for i in 0..=frames {
+            let time = info.config.duration * f64::from(i) / f64::from(frames);
+            let frame = runtime
+                .frame(time)
+                .unwrap_or_else(|e| panic!("{name} at {time}: {e}"));
+            check_drawing(&name, frame);
+            if frame.drawing.triangle_count() > 0 {
+                drawn += 1;
+            }
+        }
+        assert!(drawn > frames / 2, "{name}: {drawn} frames drew something");
+    }
+}
+
+#[test]
+fn the_linear_transformation_moves_the_basis_vectors() {
+    let (_, source) = manim_examples()
+        .into_iter()
+        .find(|(n, _)| n == "linear-transformation")
+        .unwrap();
+    let mut runtime = runtime();
+    let info = runtime.load(&source).unwrap().clone();
+    let view = info.config.view;
+    assert_eq!(
+        (view.projection, view.orbit, view.background),
+        (pipeline_script::config::Projection::Orthographic, false, Some(0))
+    );
+    // At the end i-hat points at (1, -2): some green vertex lies near there.
+    let frame = runtime.frame(info.config.duration).unwrap();
+    let green = [0x83 as f32 / 255.0, 0xc1 as f32 / 255.0, 0x67 as f32 / 255.0];
+    let near = frame
+        .drawing
+        .positions
+        .iter()
+        .zip(&frame.drawing.colors)
+        .filter(|(_, c)| (0..3).all(|k| (c[k] - green[k]).abs() < 0.01))
+        .any(|(p, _)| (p[0] - 1.0).abs() < 0.05 && (p[1] + 2.0).abs() < 0.05);
+    assert!(near);
 }
