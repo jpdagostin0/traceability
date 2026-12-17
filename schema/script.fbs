@@ -1,0 +1,139 @@
+// Messages between the JS engine and the Lua script worker.
+// Requests go in as `ScriptRequest`, each answered by one `ScriptResponse`.
+
+include "common.fbs";
+
+namespace pipeline;
+
+/// Compiles a script and runs `pipeline.conf` and `pipeline.load`.
+/// Answered with `ScriptInfo`.
+table LoadScript {
+  source: string (required);
+}
+
+/// Evaluates the scene at a point on the timeline. Answered with `Frame`.
+table Evaluate {
+  time: double;
+}
+
+/// Measures the scene at evenly spaced times across the whole timeline.
+/// Answered with `TimelineSamples`.
+table SampleTimeline {
+  samples: uint32 = 128;
+}
+
+/// Serialises the scene at `time` as Wavefront OBJ. Answered with `ObjFile`.
+table ExportObj {
+  time: double;
+}
+
+union ScriptRequestBody {
+  LoadScript,
+  Evaluate,
+  SampleTimeline,
+  ExportObj,
+}
+
+table ScriptRequest {
+  /// Echoed back in the matching `ScriptResponse`.
+  id: uint32;
+  body: ScriptRequestBody (required);
+}
+
+
+enum Easing: ubyte {
+  Linear,
+  Step,
+  Smooth,
+  EaseIn,
+  EaseOut,
+}
+
+table Keyframe {
+  time: double;
+  value: double;
+  easing: Easing;
+}
+
+/// A named scalar animated over the timeline, declared by the script.
+table Track {
+  name: string (required);
+  unit: string;
+  keyframes: [Keyframe];
+}
+
+table ScriptInfo {
+  title: string;
+  /// Timeline length in seconds.
+  duration: double;
+  fps: double;
+  looping: bool;
+  tracks: [Track];
+}
+
+/// Indexed triangle list. All vertex arrays have the same length.
+table Mesh {
+  positions: [Vec3];
+  normals: [Vec3];
+  /// Surface parameters remapped to [0, 1]; also the annotation texture coordinates.
+  uvs: [Vec2];
+  colors: [Color];
+  indices: [uint32];
+}
+
+/// An annotation pinned to the surface at a point in UV space.
+table Label {
+  u: float;
+  v: float;
+  /// Text with inline TeX between dollar signs.
+  text: string (required);
+}
+
+table TrackValue {
+  name: string (required);
+  value: double;
+}
+
+table Frame {
+  time: double;
+  mesh: Mesh;
+  labels: [Label];
+  /// Enclosed volume in cubic units (divergence theorem over the mesh).
+  volume: double;
+  /// Surface area in square units.
+  area: double;
+  /// Every declared track evaluated at `time`.
+  values: [TrackValue];
+}
+
+table TimelineSamples {
+  times: [double];
+  volumes: [double];
+  areas: [double];
+}
+
+table ObjFile {
+  name: string;
+  data: string;
+}
+
+table ScriptError {
+  message: string (required);
+  /// 1-based line in the script, or -1 when unknown.
+  line: int32 = -1;
+}
+
+union ScriptResponseBody {
+  ScriptInfo,
+  Frame,
+  TimelineSamples,
+  ObjFile,
+  ScriptError,
+}
+
+table ScriptResponse {
+  id: uint32;
+  /// Lines printed by the script while handling the request.
+  logs: [string];
+  body: ScriptResponseBody (required);
+}

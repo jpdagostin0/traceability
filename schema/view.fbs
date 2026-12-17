@@ -1,0 +1,78 @@
+// Messages between the JS engine and the Bevy view.
+// `ViewCommand` goes in, `ViewEvent` comes out. Frames are handed to the view
+// as the `ScriptResponse` buffer the script worker produced.
+
+include "common.fbs";
+
+namespace pipeline;
+
+/// Replaces the annotation texture mapped over the mesh UVs. Row-major, top row
+/// first, 8-bit sRGB with straight alpha.
+table SetTexture {
+  width: uint32;
+  height: uint32;
+  rgba: [ubyte];
+}
+
+table SetTheme {
+  dark: bool;
+  background: Color;
+  grid: Color;
+  accent: Color;
+}
+
+enum Tool: ubyte {
+  /// Pointer drags orbit the camera.
+  Orbit,
+  /// Pointer drags over the model emit `Pick` events for freehand strokes.
+  Draw,
+  /// Clicks on the model emit `Pick` events for placing a label.
+  Label,
+}
+
+table SetTool {
+  tool: Tool;
+}
+
+table ResetCamera {}
+
+union ViewCommandBody {
+  SetTexture,
+  SetTheme,
+  SetTool,
+  ResetCamera,
+}
+
+table ViewCommand {
+  body: ViewCommandBody (required);
+}
+
+
+enum PickPhase: ubyte {
+  Down,
+  Move,
+  Up,
+}
+
+/// The pointer ray tested against the model.
+table Pick {
+  phase: PickPhase;
+  hit: bool;
+  uv: Vec2;
+  position: Vec3;
+  normal: Vec3;
+}
+
+table ViewReady {
+  /// Name of the WebGPU adapter in use.
+  adapter: string;
+}
+
+union ViewEventBody {
+  ViewReady,
+  Pick,
+}
+
+table ViewEvent {
+  body: ViewEventBody (required);
+}

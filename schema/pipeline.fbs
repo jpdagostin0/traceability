@@ -1,0 +1,4 @@
+// Entry point for code generation: pulls in every message of the pipeline.
+
+include "script.fbs";
+include "view.fbs";
