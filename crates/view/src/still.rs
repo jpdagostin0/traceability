@@ -80,11 +80,9 @@ pub fn plugin(app: &mut App) {
         .add_systems(Update, (start, advance).chain().after(commands::apply));
 }
 
+/// Kept in the main world too: cameras size themselves from the image asset there.
 fn target_image(width: u32, height: u32) -> Image {
-    let mut image = Image::new_target_texture(width, height, TextureFormat::Rgba8UnormSrgb, None);
-    // Read back through a screenshot, so the main world never needs the pixels.
-    image.asset_usage = RenderAssetUsages::RENDER_WORLD;
-    image
+    Image::new_target_texture(width, height, TextureFormat::Rgba8UnormSrgb, None)
 }
 
 /// Sets up the camera and mesh for the next queued still.
