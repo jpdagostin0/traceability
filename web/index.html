@@ -6,25 +6,27 @@
     <meta name="color-scheme" content="dark light" />
     <title>Traceability</title>
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <!-- Runs before the first paint so the stored colour mode never flashes. -->
+    <!-- Runs before the first paint so the stored theme never flashes. Keep the
+         table in step with src/theme/themes.ts (a test checks it). -->
     <script>
       (function () {
-        var stored = localStorage.getItem('traceability.color-mode');
-        var light =
-          stored === 'light' || (stored !== 'dark' && matchMedia('(prefers-color-scheme: light)').matches);
-        document.documentElement.dataset.bsTheme = light ? 'light' : 'dark';
+        var themes = {
+          'monokai-dark': ['dark', '#272822'],
+          'monokai-light': ['light', '#fdf9f3'],
+        };
+        var legacy = { dark: 'monokai-dark', light: 'monokai-light' };
+        var stored = null;
+        try {
+          stored = localStorage.getItem('traceability.color-mode');
+        } catch (e) {}
+        var theme = themes[legacy[stored] || stored];
+        if (!theme) theme = themes[matchMedia('(prefers-color-scheme: light)').matches ? 'monokai-light' : 'monokai-dark'];
+        var root = document.documentElement;
+        root.dataset.bsTheme = theme[0];
+        root.style.colorScheme = theme[0];
+        root.style.backgroundColor = theme[1];
       })();
     </script>
-    <style>
-      html[data-bs-theme='dark'] {
-        background: #272822;
-        color-scheme: dark;
-      }
-      html[data-bs-theme='light'] {
-        background: #fdf9f3;
-        color-scheme: light;
-      }
-    </style>
   </head>
   <body>
     <div id="root"></div>
