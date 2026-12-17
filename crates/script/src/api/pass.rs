@@ -9,7 +9,7 @@ mod solids;
 use glam::{DMat3, DMat4, DVec3};
 use mlua::{AnyUserData, Function, Lua, MetaMethod, Table, UserData, UserDataMethods, Value};
 
-use crate::config::as_number;
+use crate::config::{as_number, segment_count};
 use crate::frame::{Callout, Label, Shape, Stroke};
 use crate::measure::measure;
 use crate::mesh::{Grid, MAX_SEGMENTS, Mesh, Patch, Tessellator};
@@ -462,18 +462,10 @@ fn segments(opts: Option<&Table>) -> mlua::Result<Option<Grid>> {
     };
     match opts.get::<Value>("segments")? {
         Value::Nil => Ok(None),
-        Value::Table(t) => {
-            let count = |v: Value| {
-                as_number(&v)
-                    .filter(|n| n.fract() == 0.0 && *n >= 1.0 && *n <= f64::from(MAX_SEGMENTS))
-            };
-            match (count(t.get(1)?), count(t.get(2)?)) {
-                (Some(nu), Some(nv)) => Grid::new(nu as u32, nv as u32)
-                    .map(Some)
-                    .ok_or_else(invalid),
-                _ => Err(invalid()),
-            }
-        }
+        Value::Table(t) => match (segment_count(&t.get(1)?), segment_count(&t.get(2)?)) {
+            (Some(nu), Some(nv)) => Ok(Some(Grid { nu, nv })),
+            _ => Err(invalid()),
+        },
         _ => Err(invalid()),
     }
 }

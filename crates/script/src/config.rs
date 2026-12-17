@@ -115,20 +115,19 @@ impl Config {
             Value::Boolean(b) => b,
             other => return Err(invalid("t.timeline.loop", "a boolean", &other)),
         };
-        let count = |value: Value| match as_number(&value) {
-            Some(n) if n.fract() == 0.0 && (1.0..=f64::from(MAX_SEGMENTS)).contains(&n) => {
-                Ok(n as u32)
-            }
-            _ => Err(invalid(
-                "t.surface.segments",
-                &format!("two integers from 1 to {MAX_SEGMENTS}"),
-                &value,
-            )),
+        let count = |value: Value| {
+            segment_count(&value).ok_or_else(|| {
+                invalid(
+                    "t.surface.segments",
+                    &format!("two integers from 1 to {MAX_SEGMENTS}"),
+                    &value,
+                )
+            })
         };
-        let nu = count(segments.get(1)?)?;
-        let nv = count(segments.get(2)?)?;
-        let segments =
-            Grid::new(nu, nv).ok_or_else(|| mlua::Error::runtime("invalid t.surface.segments"))?;
+        let segments = Grid {
+            nu: count(segments.get(1)?)?,
+            nv: count(segments.get(2)?)?,
+        };
         let annotations: Table = field(t.get("annotations")?, "t.annotations", "table")?;
         let auto_annotate = match annotations.get::<Value>("auto")? {
             Value::Boolean(b) => b,
@@ -155,6 +154,14 @@ pub(crate) fn as_number(value: &Value) -> Option<f64> {
         Value::Number(n) => Some(n),
         _ => None,
     }
+}
+
+/// A Lua number that is a valid segment count, an integer from 1 to
+/// [`MAX_SEGMENTS`].
+pub(crate) fn segment_count(value: &Value) -> Option<u32> {
+    as_number(value)
+        .filter(|n| n.fract() == 0.0 && (1.0..=f64::from(MAX_SEGMENTS)).contains(n))
+        .map(|n| n as u32)
 }
 
 fn field(value: Value, name: &str, kind: &str) -> mlua::Result<Table> {
