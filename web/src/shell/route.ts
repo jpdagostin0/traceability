@@ -22,7 +22,8 @@ export function parseRoute(hash: string): Route {
     const target = decodeURIComponent(path.slice('docs/'.length));
     return { page: 'docs', target: target || null };
   }
-  if (path === 'demos' || path.startsWith('demos/')) {
+  // `#/demos` was the page's first address; old links still open it.
+  if (/^(textbooks|demos)(\/|$)/.test(path)) {
     const [series, slug] = path.split('/').slice(1).map(decodeURIComponent);
     return { page: 'demos', chapter: series && slug ? { series, slug } : null };
   }
@@ -40,8 +41,8 @@ let cache: { hash: string; route: Route } | null = null;
 
 /**
  * The page addressed by the location hash: `#/` is the playground,
- * `#/docs/<id>` a docs entry, `#/demos` the gallery and
- * `#/demos/<series>/<slug>` a chapter.
+ * `#/docs/<id>` a docs entry, `#/textbooks` the textbook gallery and
+ * `#/textbooks/<series>/<slug>` a chapter.
  */
 export function useRoute(): Route {
   const hash = useSyncExternalStore(subscribe, getHash);
@@ -54,7 +55,7 @@ export function docsHref(target?: string): string {
   return target ? `#/docs/${encodeURIComponent(target)}` : '#/docs';
 }
 
-/** The hash link to the demos gallery, or to `chapter`. */
+/** The hash link to the textbook gallery, or to `chapter`. */
 export function demosHref(chapter?: ChapterRef): string {
-  return chapter ? `#/demos/${encodeURIComponent(chapter.series)}/${encodeURIComponent(chapter.slug)}` : '#/demos';
+  return chapter ? `#/textbooks/${encodeURIComponent(chapter.series)}/${encodeURIComponent(chapter.slug)}` : '#/textbooks';
 }

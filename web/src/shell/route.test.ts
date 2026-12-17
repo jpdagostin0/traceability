@@ -14,6 +14,15 @@ describe('parseRoute', () => {
     });
   });
 
+  it('reads the textbooks routes', () => {
+    expect(parseRoute('#/textbooks')).toEqual({ page: 'demos', chapter: null });
+    expect(parseRoute('#/textbooks/calculus/02-derivative')).toEqual({
+      page: 'demos',
+      chapter: { series: 'calculus', slug: '02-derivative' },
+    });
+    expect(parseRoute('#/textbooksx')).toEqual({ page: 'playground' });
+  });
+
   it('round-trips chapter links', () => {
     const chapter = { series: 'calculus', slug: '01-the-essence' };
     expect(parseRoute(demosHref(chapter))).toEqual({ page: 'demos', chapter });
