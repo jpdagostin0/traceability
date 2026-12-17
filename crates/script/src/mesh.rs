@@ -2,6 +2,10 @@
 
 use glam::DVec3;
 
+mod patch;
+
+pub use patch::{Patch, UvRect};
+
 /// Most vertices one frame may hold, to keep a runaway script from
 /// exhausting memory.
 pub const MAX_VERTICES: usize = 1 << 21;
