@@ -4,6 +4,7 @@
 mod allocator;
 pub mod config;
 mod error;
+pub mod frame;
 #[cfg(target_arch = "wasm32")]
 mod host;
 mod logs;
