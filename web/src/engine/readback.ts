@@ -33,6 +33,8 @@ export function presentByReadback(source: HTMLCanvasElement, target: HTMLCanvasE
   let staging: Staging | null = null;
   let busy = false;
   let scheduled = false;
+  // A frame finished while the previous one was still being copied.
+  let missed = false;
 
   const ensureTexture = () => {
     const width = Math.max(1, source.width);
@@ -63,7 +65,11 @@ export function presentByReadback(source: HTMLCanvasElement, target: HTMLCanvasE
 
   const copyOut = async () => {
     scheduled = false;
-    if (busy || !config || !texture) return;
+    if (!config || !texture) return;
+    if (busy) {
+      missed = true;
+      return;
+    }
     busy = true;
     const { device } = config;
     const frame = texture;
@@ -103,6 +109,11 @@ export function presentByReadback(source: HTMLCanvasElement, target: HTMLCanvasE
       if (staging?.buffer.mapState === 'mapped') staging.buffer.unmap();
     } finally {
       busy = false;
+      // Copy the newest frame too, or the last one before the view sleeps never shows.
+      if (missed) {
+        missed = false;
+        void copyOut();
+      }
     }
   };
 
