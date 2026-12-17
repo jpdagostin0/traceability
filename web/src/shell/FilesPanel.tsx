@@ -1,9 +1,11 @@
 import { memo, useRef, useState, type ChangeEvent, type DragEvent, type KeyboardEvent } from 'react';
 import { insertGraphic } from '../editors/latexCommands';
 import { insertRequire, moduleName } from '../editors/luaCommands';
-import { fileStore, totalSize, useFiles, type FileEntry } from '../files';
+import { fileStore, normalizePath, totalSize, useFiles, type FileEntry } from '../files';
+import { fileHistory, fileKey, historyLimit } from '../files/history';
 import { ConfirmButton, IconButton } from './buttons';
 import { formatSize } from './format';
+import { openHistory } from './HistoryDialog';
 import '../styles/files.css';
 
 function icon(entry: FileEntry): string {
@@ -37,7 +39,15 @@ function FileRow({ entry }: { entry: FileEntry }) {
     setEditing(false);
     if (name === entry.path) return;
     try {
-      await fileStore.rename(entry.path, name);
+      const target = normalizePath(name);
+      if (fileStore.list().some((f) => f.path === target)) throw new Error(`'${target}' already exists`);
+      // The history moves first, so the renamed file's content is not recorded as a new revision.
+      const moved = fileHistory.move(fileKey(entry.path), fileKey(target));
+      await fileStore.rename(entry.path, target).catch(async (e: unknown) => {
+        await moved;
+        await fileHistory.move(fileKey(target), fileKey(entry.path));
+        throw e;
+      });
       setError(null);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -85,6 +95,11 @@ function FileRow({ entry }: { entry: FileEntry }) {
           <IconButton icon="bi-box-arrow-in-down-right" label="Insert require" onClick={() => insertRequire(entry.path)} />
         )}
         <IconButton icon="bi-clipboard" label="Copy path" onClick={() => void navigator.clipboard?.writeText(entry.path)} />
+        <IconButton
+          icon="bi-clock-history"
+          label={entry.size > historyLimit ? 'History (too large for history)' : 'History'}
+          onClick={() => openHistory(fileKey(entry.path))}
+        />
         <IconButton icon="bi-pencil" label="Rename" onClick={() => setEditing(true)} />
         <ConfirmButton
           icon="bi-trash"

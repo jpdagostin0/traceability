@@ -1,8 +1,9 @@
 import { Mosaic, MosaicWindow, type MosaicNode, type MosaicPath } from 'react-mosaic-component';
-import { ConfirmButton } from './buttons';
+import { ConfirmButton, IconButton } from './buttons';
 import { defaultLatex, defaultLua } from './defaults';
 import { ConsoleControls, ConsolePanel } from './Console';
 import { FilesPanel } from './FilesPanel';
+import { openHistory } from './HistoryDialog';
 import type { PanelId } from './layout';
 import { LatexPanel, LuaPanel, TypesetPanel, ViewportPanel } from './panels';
 import { PdfButton } from './PdfButton';
@@ -60,9 +61,27 @@ export function Workspace({ layout, onChange, onRelease, latex, setLatex, lua, s
     }
   };
 
+  const historyButton = (name: 'main.tex' | 'main.lua') => (
+    <IconButton icon="bi-clock-history" label={`History of ${name}`} onClick={() => openHistory(`editor:${name}`)} />
+  );
+
   const controls = (id: PanelId) => {
-    if (id === 'latex') return resetButton('the document', defaultLatex, setLatex);
-    if (id === 'lua') return resetButton('the script', defaultLua, setLua);
+    if (id === 'latex') {
+      return (
+        <>
+          {historyButton('main.tex')}
+          {resetButton('the document', defaultLatex, setLatex)}
+        </>
+      );
+    }
+    if (id === 'lua') {
+      return (
+        <>
+          {historyButton('main.lua')}
+          {resetButton('the script', defaultLua, setLua)}
+        </>
+      );
+    }
     if (id === 'typeset') return <PdfButton source={latex} />;
     if (id === 'console') return <ConsoleControls />;
     return null;

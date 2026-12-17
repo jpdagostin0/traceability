@@ -3,6 +3,8 @@ import { useEngine } from '../engine/react';
 import { useProject } from '../project/context';
 import { projectSession } from '../project/session';
 import { BottomBar } from './BottomBar';
+import { HistoryDialog } from './HistoryDialog';
+import { startHistory } from './historyRecorder';
 import { editorText } from './editorText';
 import type { Layout } from './layout';
 import { useStoredText } from './storage';
@@ -25,13 +27,17 @@ function useScriptSource(source: string) {
   }, [engine, source]);
 }
 
-/** Counts edits against the saved project; a share link's project belongs to no saved one. */
+/**
+ * Counts edits against the saved project (a share link's project belongs to
+ * no saved one) and keeps the revision history of the texts and files.
+ */
 function useProjectTracking() {
   const engine = useEngine();
   const { store, opened } = useProject();
   useEffect(() => {
     if (opened.kind === 'opened') projectSession.detach();
     projectSession.track(engine, store);
+    startHistory(store);
   }, [engine, store, opened]);
 }
 
@@ -67,6 +73,7 @@ export function Playground({ hidden, layout, onLayoutChange, onLayoutRelease }: 
         />
       </div>
       <BottomBar />
+      <HistoryDialog />
     </main>
   );
 }
