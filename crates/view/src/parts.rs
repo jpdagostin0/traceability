@@ -107,23 +107,55 @@ fn lit_and_unlit(geometry: &Geometry) -> (Vec<u32>, Vec<u32>) {
 
 /// Where Khronos PBR Neutral tone mapping starts to compress highlights.
 const NEUTRAL_START: f32 = 0.8 - 0.04;
+/// Its desaturation of compressed highlights.
+const NEUTRAL_DESATURATION: f32 = 0.15;
 /// Brightest peak (after tone mapping) [`untonemapped`] aims for.
 const NEUTRAL_MAX: f32 = 0.995;
 
-/// The colour that Khronos PBR Neutral (the lit views' tone mapping) maps
-/// back to about `color`, so unlit drawings show their own colours in lit
-/// views. Inverts the highlight compression and ignores its slight
-/// desaturation.
+/// The colour Khronos PBR Neutral (the lit views' tone mapping, see Bevy's
+/// `tonemapping_pbr_neutral`) maps to `color`, so unlit drawings show their
+/// own colours in lit views.
+///
+/// The tone mapper first darkens by a small offset, then compresses peaks
+/// above [`NEUTRAL_START`] and pulls them towards grey, so a saturated colour
+/// can only come out exactly up to some brightness; brighter ones keep their
+/// hue and come out at that brightness.
 fn untonemapped([r, g, b, a]: [f32; 4]) -> [f32; 4] {
     let peak = r.max(g).max(b);
-    if peak <= NEUTRAL_START {
-        return [r, g, b, a];
-    }
-    let d = 1.0 - NEUTRAL_START;
-    let wanted = peak.min(NEUTRAL_MAX);
-    let input = d * d / (1.0 - wanted) - d + NEUTRAL_START;
-    let scale = input / peak;
-    [r * scale, g * scale, b * scale, a]
+    let offset_color = if peak <= NEUTRAL_START {
+        [r, g, b]
+    } else {
+        let d = 1.0 - NEUTRAL_START;
+        // Peak `p` becomes `q = 1 - d^2 / (p + d - start)`, and the scaled
+        // colour is mixed with grey `q` by `1 - 1 / (k (p - q) + 1)`; the mix
+        // may lift the smallest channel to at most its share of the peak.
+        let share = r.min(g).min(b).max(0.0) / peak;
+        let brightest = if share >= 1.0 {
+            1.0
+        } else {
+            // The largest q with k (p - q) <= share / (1 - share):
+            // x = 1 - q solves x^2 - (room + 2d) x + d^2 = 0.
+            let room = share / (1.0 - share) / NEUTRAL_DESATURATION;
+            let sum = room + 2.0 * d;
+            1.0 - (sum - (sum * sum - 4.0 * d * d).max(0.0).sqrt()) / 2.0
+        };
+        let q = peak.min(brightest).min(NEUTRAL_MAX);
+        let p = d * d / (1.0 - q) - d + NEUTRAL_START;
+        let mix = 1.0 - 1.0 / (NEUTRAL_DESATURATION * (p - q) + 1.0);
+        [r, g, b].map(|c| ((c * q / peak - mix * q) / (1.0 - mix)).max(0.0) * p / q)
+    };
+    // The offset is 0.04, or `x - 6.25 x^2` below a smallest channel of 0.08.
+    let low = offset_color[0]
+        .min(offset_color[1])
+        .min(offset_color[2])
+        .max(0.0);
+    let offset = if low >= 0.04 {
+        0.04
+    } else {
+        0.4 * low.sqrt() - low
+    };
+    let [r, g, b] = offset_color.map(|c| c + offset);
+    [r, g, b, a]
 }
 
 fn mesh(geometry: &Geometry, colors: &[[f32; 4]], indices: Vec<u32>) -> Option<Mesh> {
