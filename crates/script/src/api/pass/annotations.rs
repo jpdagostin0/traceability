@@ -3,7 +3,7 @@
 use glam::{DMat3, DVec3};
 use mlua::{Lua, Table, UserDataMethods, Value};
 
-use super::{MAX_LABELS, Pass, error, finite};
+use super::{MAX_LABELS, Pass, error, finite, hex_color};
 use crate::config::as_number;
 use crate::frame::{Callout, Label, Stroke};
 
@@ -28,11 +28,8 @@ fn color(method: &str, opts: Option<&Table>) -> mlua::Result<Option<String>> {
     if value.is_nil() {
         return Ok(None);
     }
-    if let Some(n) = as_number(&value)
-        && n.fract() == 0.0
-        && (0.0..=f64::from(0xff_ff_ffu32)).contains(&n)
-    {
-        return Ok(Some(format!("#{:06x}", n as u32)));
+    if let Some(hex) = as_number(&value).and_then(hex_color) {
+        return Ok(Some(format!("#{hex:06x}")));
     }
     if let Value::String(s) = &value {
         let s = s.to_str()?;
@@ -56,12 +53,13 @@ fn number_option(method: &str, opts: Option<&Table>, key: &str) -> mlua::Result<
 }
 
 fn full(method: &str, len: usize) -> mlua::Result<()> {
-    match len < MAX_LABELS {
-        true => Ok(()),
-        false => Err(error(
+    if len < MAX_LABELS {
+        Ok(())
+    } else {
+        Err(error(
             method,
             format!("a frame holds at most {MAX_LABELS} of these"),
-        )),
+        ))
     }
 }
 

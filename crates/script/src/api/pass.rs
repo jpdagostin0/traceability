@@ -187,10 +187,16 @@ fn error(method: &str, message: impl std::fmt::Display) -> mlua::Error {
 }
 
 fn finite(method: &str, values: &[f64]) -> mlua::Result<()> {
-    match values.iter().all(|v| v.is_finite()) {
-        true => Ok(()),
-        false => Err(error(method, "arguments must be finite numbers")),
+    if values.iter().all(|v| v.is_finite()) {
+        Ok(())
+    } else {
+        Err(error(method, "arguments must be finite numbers"))
     }
+}
+
+/// `n` as a `0xRRGGBB` colour, if it is one.
+fn hex_color(n: f64) -> Option<u32> {
+    (n.fract() == 0.0 && (0.0..=f64::from(0xff_ff_ffu32)).contains(&n)).then_some(n as u32)
 }
 
 /// @brief Sets the colour of what is drawn next.
@@ -216,13 +222,12 @@ fn set_color(
 ) -> mlua::Result<()> {
     let color = match (g, b) {
         (alpha, None) => {
-            if r.fract() != 0.0 || !(0.0..=f64::from(0xff_ff_ffu32)).contains(&r) {
+            let Some(hex) = hex_color(r) else {
                 return Err(error(
                     "setColor",
                     "a single colour must be a 0xRRGGBB number",
                 ));
-            }
-            let hex = r as u32;
+            };
             let channel = |shift: u32| f64::from((hex >> shift) & 0xff) / 255.0;
             [channel(16), channel(8), channel(0), alpha.unwrap_or(1.0)]
         }
