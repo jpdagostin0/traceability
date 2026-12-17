@@ -4,6 +4,7 @@ pub mod classify;
 pub mod diag;
 pub mod lua_sig;
 pub mod markdown;
+pub mod meta;
 pub mod model;
 pub mod parse;
 pub mod signature;
