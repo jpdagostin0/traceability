@@ -995,6 +995,8 @@ pipeline = {}
 ---`require 'a.b'` loads the module `a/b.lua`, or `a/b/init.lua`, from the
 ---same files and returns its value (`true` when it returns nothing). Each
 ---module runs once per script load; errors in it name its file and line.
+---Modules not found in the project come from the built-in library:
+---`require 'manim'` loads manim-lite, a port of the manim animation library.
 ---
 ---```lua
 ---local gear = require 'shapes.gear'   -- shapes/gear.lua
@@ -1081,6 +1083,25 @@ function pipeline.math.smoothstep(lo, hi, x) end
 ---@param d number End of the target range.
 ---@return number # `c + (x - a) * (d - c) / (b - a)`.
 function pipeline.math.remap(x, a, b, c, d) end
+
+---Text as `pl:text` draws it, for layouts computed before drawing.
+---@class pipeline.text
+pipeline.text = {}
+
+---Measures text as pl:text draws it.
+---
+---Returns the width and height of the text's bounding box for a `size`
+---em (0.5 by default), so layouts can be computed before drawing. Without
+---a TeX renderer (outside the browser) the size is estimated.
+---
+---```lua
+---local w, h = pipeline.text.measure('$e^{i\\pi} = -1$', 0.6)
+---```
+---@param text string Text with inline TeX between dollar signs.
+---@param size? number One em in world units, as `pl:text`'s `size`.
+---@return number # Width in world units.
+---@return number # Height in world units.
+function pipeline.text.measure(text, size) end
 
 ---Time and keyframed tracks. Frames are evaluated in any order, so read the
 ---time from here rather than counting frames.
@@ -1170,6 +1191,20 @@ function pipeline.timeline.get(name, time) end
 ---figures without camera keys use the same path. The playground's
 ---Camera menu writes them with "Add Position to Timeline".
 ---@field camera table[]
+
+---@class Config
+---How the view shows the scene.
+---
+---Fields: `projection` (`'perspective'` or `'orthographic'`; an
+---orthographic camera shows what a perspective one shows at its focus),
+---`orbit` (`false` keeps pan and zoom but stops dragging from turning
+---the camera, which then faces down `-z` unless `t.camera` says
+---otherwise), `grid` (the ground grid), `background` (`0xRRGGBB`
+---replacing the theme's) and `shading` (`'lit'`, or `'flat'`: unlit
+---colours drawn in order, later over earlier, like a 2D canvas).
+---`t.view = '2d'` sets an orthographic, unorbitable, gridless, flat
+---view for diagrams; `'3d'` restores the defaults.
+---@field view table|string
 
 ---@class Config.annotations
 ---Most shapes automatic annotation labels, largest first.
@@ -2020,6 +2055,113 @@ function Pass:callout(x, y, z, text, opts) end
 ---```
 ---@param opts? table|boolean `{ limit = 6, volume = true, bounds = false, unit = '' }`, or `false`.
 function Pass:autoAnnotate(opts) end
+
+---Draws a straight line in world space.
+---
+---Width is in world units, so lines scale with the camera like the model.
+---Lines are flat ribbons facing the camera when `t.view.orbit` is off (2D
+---views) and round tubes otherwise; `style` overrides that. Lines,
+---polygons, dots, arrows and text are drawn apart from the model: they are
+---not picked, measured or exported to OBJ.
+---
+---Options: `width` (0.04), `color` (`0xRRGGBB`, `'#rrggbb'` or
+---`{ r, g, b, a }`; the current colour by default), `opacity` (0 to 1) and
+---`style` (`'flat'` or `'tube'`).
+---
+---```lua
+---pl:line(-2, 0, 0, 2, 0, 0, { width = 0.03, color = 0x66d9ef })
+---```
+---@param x1 number Start x.
+---@param y1 number Start y.
+---@param z1 number Start z.
+---@param x2 number End x.
+---@param y2 number End y.
+---@param z2 number End z.
+---@param opts? table `{ width, color, opacity, style }`.
+function Pass:line(x1, y1, z1, x2, y2, z2, opts) end
+
+---Draws a thick line through points.
+---
+---Joins are mitred. Takes the options of `pl:line` plus `closed`, which
+---joins the last point back to the first.
+---
+---```lua
+---local pts = {}
+---for i = 0, 64 do
+---  local x = -3 + 6 * i / 64
+---  pts[#pts + 1] = { x, math.sin(2 * x), 0 }
+---end
+---pl:polyline(pts, { color = 0xe6db74 })
+---```
+---@param points number[]|number[][]|Matrix `{ x1, y1, z1, x2, ... }`, `{ { x, y, z }, ... }` or an n x 3 matrix.
+---@param opts? table `{ width, color, opacity, style, closed }`.
+function Pass:polyline(points, opts) end
+
+---Fills a polygon, optionally with an outline.
+---
+---The polygon is flattened onto its best-fit plane and filled with the
+---non-zero rule, so it may be concave or self-intersecting. The fill takes
+---the current colour unless `fill` gives one (`false` leaves it out);
+---`stroke` adds an outline of `width` (`pl:line` options apply to it).
+---
+---```lua
+---pl:polygon({ { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 1 } },
+---  { fill = 0xf4d345, fillOpacity = 0.5, stroke = 0xffff00 })
+---```
+---@param points number[]|number[][]|Matrix Corners, as for `pl:polyline`.
+---@param opts? table `{ fill, fillOpacity, stroke, width, opacity, style }`.
+function Pass:polygon(points, opts) end
+
+---Draws a dot: a disc facing the camera in 2D views, a ball in 3D.
+---
+---```lua
+---pl:dot(1, 2, 0, { color = 0xfc6255 })
+---```
+---@param x number Centre x.
+---@param y number Centre y.
+---@param z number Centre z.
+---@param opts? table `{ radius = 0.08, color, opacity, style }`.
+function Pass:dot(x, y, z, opts) end
+
+---Draws an arrow from one point to another.
+---
+---The tip ends exactly at the second point. Its length is `tipLength`
+---(0.35) but at most `maxTipRatio` (0.25) of the arrow, and its width
+---`tipWidth` (the tip length). Takes the options of `pl:line` too: in
+---tube style the tip is a cone.
+---
+---```lua
+---pl:arrow(0, 0, 0, 1, 2, 0, { color = 0x83c167, width = 0.05 })
+---```
+---@param x1 number Tail x.
+---@param y1 number Tail y.
+---@param z1 number Tail z.
+---@param x2 number Tip x.
+---@param y2 number Tip y.
+---@param z2 number Tip z.
+---@param opts? table `{ width, color, opacity, style, tipLength, tipWidth, maxTipRatio }`.
+function Pass:arrow(x1, y1, z1, x2, y2, z2, opts) end
+
+---Draws text at a point in world space.
+---
+---`$...$` is typeset as TeX (MathJax, in the browser), the rest as text.
+---The glyphs are filled outlines in the drawing mesh, so they scale with
+---the camera and appear in stills, PDF figures and video. `size` is one
+---em in world units (0.5). The text box is placed so that `anchor` (the
+---centre by default; `'left'`, `'top right'`, ... or `{ ax, ay }` as
+---fractions of the box) sits at the point. It lies in the xy plane of the
+---current transform, or faces the keyframed camera of the frame with
+---`billboard` (the default while the camera can orbit).
+---
+---```lua
+---pl:text(0, 2, 0, 'Area $= \\pi r^2$', { size = 0.6, color = 0xffff00 })
+---```
+---@param x number Anchor x.
+---@param y number Anchor y.
+---@param z number Anchor z.
+---@param text string Text with inline TeX.
+---@param opts? table `{ size, color, opacity, anchor, billboard }`.
+function Pass:text(x, y, z, text, opts) end
 
 ---Draws a cube.
 ---

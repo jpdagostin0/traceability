@@ -3624,7 +3624,7 @@
         {
           "id": "pipeline.fs",
           "title": "pipeline.fs",
-          "summary": "Read-only access to the files uploaded to the project. Paths are\nrelative and `/`-separated; a leading `./` or `/` is ignored and `..` is\nrejected.\n\n`require 'a.b'` loads the module `a/b.lua`, or `a/b/init.lua`, from the\nsame files and returns its value (`true` when it returns nothing). Each\nmodule runs once per script load; errors in it name its file and line.\n\n```lua\nlocal gear = require 'shapes.gear'   -- shapes/gear.lua\n```",
+          "summary": "Read-only access to the files uploaded to the project. Paths are\nrelative and `/`-separated; a leading `./` or `/` is ignored and `..` is\nrejected.\n\n`require 'a.b'` loads the module `a/b.lua`, or `a/b/init.lua`, from the\nsame files and returns its value (`true` when it returns nothing). Each\nmodule runs once per script load; errors in it name its file and line.\nModules not found in the project come from the built-in library:\n`require 'manim'` loads manim-lite, a port of the manim animation library.\n\n```lua\nlocal gear = require 'shapes.gear'   -- shapes/gear.lua\n```",
           "items": [
             {
               "id": "pipeline.fs.read",
@@ -3649,7 +3649,7 @@
               ],
               "source": {
                 "file": "crates/script/src/api/fs.rs",
-                "line": 53
+                "line": 55
               }
             },
             {
@@ -3675,7 +3675,7 @@
               ],
               "source": {
                 "file": "crates/script/src/api/fs.rs",
-                "line": 67
+                "line": 69
               }
             },
             {
@@ -3701,7 +3701,7 @@
               ],
               "source": {
                 "file": "crates/script/src/api/fs.rs",
-                "line": 79
+                "line": 81
               }
             }
           ]
@@ -3873,6 +3873,49 @@
               "source": {
                 "file": "crates/script/src/api/math.rs",
                 "line": 89
+              }
+            }
+          ]
+        },
+        {
+          "id": "pipeline.text",
+          "title": "pipeline.text",
+          "summary": "Text as `pl:text` draws it, for layouts computed before drawing.",
+          "items": [
+            {
+              "id": "pipeline.text.measure",
+              "name": "pipeline.text.measure",
+              "kind": "function",
+              "signature": "pipeline.text.measure(text, size)",
+              "brief": "Measures text as pl:text draws it.",
+              "description": "Returns the width and height of the text's bounding box for a `size`\nem (0.5 by default), so layouts can be computed before drawing. Without\na TeX renderer (outside the browser) the size is estimated.\n\n```lua\nlocal w, h = pipeline.text.measure('$e^{i\\\\pi} = -1$', 0.6)\n```",
+              "params": [
+                {
+                  "name": "text",
+                  "type": "string",
+                  "optional": false,
+                  "description": "Text with inline TeX between dollar signs."
+                },
+                {
+                  "name": "size",
+                  "type": "number",
+                  "optional": true,
+                  "description": "One em in world units, as `pl:text`'s `size`."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": "Width in world units."
+                },
+                {
+                  "type": "number",
+                  "description": "Height in world units."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/text.rs",
+                "line": 30
               }
             }
           ]
@@ -4108,7 +4151,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 38
+                "line": 42
               }
             },
             {
@@ -4127,7 +4170,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 44
+                "line": 48
               }
             },
             {
@@ -4146,7 +4189,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 50
+                "line": 54
               }
             },
             {
@@ -4165,7 +4208,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 56
+                "line": 60
               }
             },
             {
@@ -4184,7 +4227,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 65
+                "line": 69
               }
             },
             {
@@ -4203,7 +4246,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 75
+                "line": 79
               }
             },
             {
@@ -4222,7 +4265,26 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 93
+                "line": 97
+              }
+            },
+            {
+              "id": "Config.view",
+              "name": "Config.view",
+              "kind": "field",
+              "signature": "Config.view",
+              "brief": "How the view shows the scene.",
+              "description": "Fields: `projection` (`'perspective'` or `'orthographic'`; an\northographic camera shows what a perspective one shows at its focus),\n`orbit` (`false` keeps pan and zoom but stops dragging from turning\nthe camera, which then faces down `-z` unless `t.camera` says\notherwise), `grid` (the ground grid), `background` (`0xRRGGBB`\nreplacing the theme's) and `shading` (`'lit'`, or `'flat'`: unlit\ncolours drawn in order, later over earlier, like a 2D canvas).\n`t.view = '2d'` sets an orthographic, unorbitable, gridless, flat\nview for diagrams; `'3d'` restores the defaults.",
+              "params": [],
+              "returns": [
+                {
+                  "type": "table|string",
+                  "description": "Defaults to `{ projection = 'perspective', orbit = true, grid = true, shading = 'lit' }`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/config.rs",
+                "line": 113
               }
             }
           ]
@@ -6209,7 +6271,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 220
+                "line": 245
               }
             },
             {
@@ -6223,7 +6285,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 255
+                "line": 280
               }
             },
             {
@@ -6237,7 +6299,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 269
+                "line": 294
               }
             },
             {
@@ -6251,7 +6313,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 282
+                "line": 307
               }
             },
             {
@@ -6284,7 +6346,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 293
+                "line": 318
               }
             },
             {
@@ -6323,7 +6385,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 314
+                "line": 339
               }
             },
             {
@@ -6356,7 +6418,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 340
+                "line": 365
               }
             },
             {
@@ -6377,7 +6439,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 360
+                "line": 385
               }
             },
             {
@@ -6404,7 +6466,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 404
+                "line": 429
               }
             },
             {
@@ -6449,7 +6511,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 527
+                "line": 552
               }
             },
             {
@@ -6500,7 +6562,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 557
+                "line": 582
               }
             },
             {
@@ -6633,6 +6695,258 @@
               "source": {
                 "file": "crates/script/src/api/pass/annotations.rs",
                 "line": 204
+              }
+            },
+            {
+              "id": "Pass.line",
+              "name": "pl:line",
+              "kind": "method",
+              "signature": "pl:line(x1, y1, z1, x2, y2, z2, opts)",
+              "brief": "Draws a straight line in world space.",
+              "description": "Width is in world units, so lines scale with the camera like the model.\nLines are flat ribbons facing the camera when `t.view.orbit` is off (2D\nviews) and round tubes otherwise; `style` overrides that. Lines,\npolygons, dots, arrows and text are drawn apart from the model: they are\nnot picked, measured or exported to OBJ.\n\nOptions: `width` (0.04), `color` (`0xRRGGBB`, `'#rrggbb'` or\n`{ r, g, b, a }`; the current colour by default), `opacity` (0 to 1) and\n`style` (`'flat'` or `'tube'`).\n\n```lua\npl:line(-2, 0, 0, 2, 0, 0, { width = 0.03, color = 0x66d9ef })\n```",
+              "params": [
+                {
+                  "name": "x1",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Start x."
+                },
+                {
+                  "name": "y1",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Start y."
+                },
+                {
+                  "name": "z1",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Start z."
+                },
+                {
+                  "name": "x2",
+                  "type": "number",
+                  "optional": false,
+                  "description": "End x."
+                },
+                {
+                  "name": "y2",
+                  "type": "number",
+                  "optional": false,
+                  "description": "End y."
+                },
+                {
+                  "name": "z2",
+                  "type": "number",
+                  "optional": false,
+                  "description": "End z."
+                },
+                {
+                  "name": "opts",
+                  "type": "table",
+                  "optional": true,
+                  "description": "`{ width, color, opacity, style }`."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass/drawing.rs",
+                "line": 235
+              }
+            },
+            {
+              "id": "Pass.polyline",
+              "name": "pl:polyline",
+              "kind": "method",
+              "signature": "pl:polyline(points, opts)",
+              "brief": "Draws a thick line through points.",
+              "description": "Joins are mitred. Takes the options of `pl:line` plus `closed`, which\njoins the last point back to the first.\n\n```lua\nlocal pts = {}\nfor i = 0, 64 do\n  local x = -3 + 6 * i / 64\n  pts[#pts + 1] = { x, math.sin(2 * x), 0 }\nend\npl:polyline(pts, { color = 0xe6db74 })\n```",
+              "params": [
+                {
+                  "name": "points",
+                  "type": "number[]|number[][]|Matrix",
+                  "optional": false,
+                  "description": "`{ x1, y1, z1, x2, ... }`, `{ { x, y, z }, ... }` or an n x 3 matrix."
+                },
+                {
+                  "name": "opts",
+                  "type": "table",
+                  "optional": true,
+                  "description": "`{ width, color, opacity, style, closed }`."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass/drawing.rs",
+                "line": 266
+              }
+            },
+            {
+              "id": "Pass.polygon",
+              "name": "pl:polygon",
+              "kind": "method",
+              "signature": "pl:polygon(points, opts)",
+              "brief": "Fills a polygon, optionally with an outline.",
+              "description": "The polygon is flattened onto its best-fit plane and filled with the\nnon-zero rule, so it may be concave or self-intersecting. The fill takes\nthe current colour unless `fill` gives one (`false` leaves it out);\n`stroke` adds an outline of `width` (`pl:line` options apply to it).\n\n```lua\npl:polygon({ { 0, 0 }, { 1, 0 }, { 1, 1 }, { 0, 1 } },\n  { fill = 0xf4d345, fillOpacity = 0.5, stroke = 0xffff00 })\n```",
+              "params": [
+                {
+                  "name": "points",
+                  "type": "number[]|number[][]|Matrix",
+                  "optional": false,
+                  "description": "Corners, as for `pl:polyline`."
+                },
+                {
+                  "name": "opts",
+                  "type": "table",
+                  "optional": true,
+                  "description": "`{ fill, fillOpacity, stroke, width, opacity, style }`."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass/drawing.rs",
+                "line": 300
+              }
+            },
+            {
+              "id": "Pass.dot",
+              "name": "pl:dot",
+              "kind": "method",
+              "signature": "pl:dot(x, y, z, opts)",
+              "brief": "Draws a dot: a disc facing the camera in 2D views, a ball in 3D.",
+              "description": "```lua\npl:dot(1, 2, 0, { color = 0xfc6255 })\n```",
+              "params": [
+                {
+                  "name": "x",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Centre x."
+                },
+                {
+                  "name": "y",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Centre y."
+                },
+                {
+                  "name": "z",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Centre z."
+                },
+                {
+                  "name": "opts",
+                  "type": "table",
+                  "optional": true,
+                  "description": "`{ radius = 0.08, color, opacity, style }`."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass/drawing.rs",
+                "line": 338
+              }
+            },
+            {
+              "id": "Pass.arrow",
+              "name": "pl:arrow",
+              "kind": "method",
+              "signature": "pl:arrow(x1, y1, z1, x2, y2, z2, opts)",
+              "brief": "Draws an arrow from one point to another.",
+              "description": "The tip ends exactly at the second point. Its length is `tipLength`\n(0.35) but at most `maxTipRatio` (0.25) of the arrow, and its width\n`tipWidth` (the tip length). Takes the options of `pl:line` too: in\ntube style the tip is a cone.\n\n```lua\npl:arrow(0, 0, 0, 1, 2, 0, { color = 0x83c167, width = 0.05 })\n```",
+              "params": [
+                {
+                  "name": "x1",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Tail x."
+                },
+                {
+                  "name": "y1",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Tail y."
+                },
+                {
+                  "name": "z1",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Tail z."
+                },
+                {
+                  "name": "x2",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Tip x."
+                },
+                {
+                  "name": "y2",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Tip y."
+                },
+                {
+                  "name": "z2",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Tip z."
+                },
+                {
+                  "name": "opts",
+                  "type": "table",
+                  "optional": true,
+                  "description": "`{ width, color, opacity, style, tipLength, tipWidth, maxTipRatio }`."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass/drawing.rs",
+                "line": 376
+              }
+            },
+            {
+              "id": "Pass.text",
+              "name": "pl:text",
+              "kind": "method",
+              "signature": "pl:text(x, y, z, text, opts)",
+              "brief": "Draws text at a point in world space.",
+              "description": "`$...$` is typeset as TeX (MathJax, in the browser), the rest as text.\nThe glyphs are filled outlines in the drawing mesh, so they scale with\nthe camera and appear in stills, PDF figures and video. `size` is one\nem in world units (0.5). The text box is placed so that `anchor` (the\ncentre by default; `'left'`, `'top right'`, ... or `{ ax, ay }` as\nfractions of the box) sits at the point. It lies in the xy plane of the\ncurrent transform, or faces the keyframed camera of the frame with\n`billboard` (the default while the camera can orbit).\n\n```lua\npl:text(0, 2, 0, 'Area $= \\\\pi r^2$', { size = 0.6, color = 0xffff00 })\n```",
+              "params": [
+                {
+                  "name": "x",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Anchor x."
+                },
+                {
+                  "name": "y",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Anchor y."
+                },
+                {
+                  "name": "z",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Anchor z."
+                },
+                {
+                  "name": "text",
+                  "type": "string",
+                  "optional": false,
+                  "description": "Text with inline TeX."
+                },
+                {
+                  "name": "opts",
+                  "type": "table",
+                  "optional": true,
+                  "description": "`{ size, color, opacity, anchor, billboard }`."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass/drawing.rs",
+                "line": 460
               }
             },
             {
@@ -7104,14 +7418,14 @@
               "id": "pipeline_script.Pass.reset",
               "name": "Pass::reset",
               "kind": "method",
-              "signature": "pub fn reset(&mut self)",
-              "brief": "Clears the recorded frame and restores the default state.",
+              "signature": "pub fn reset(&mut self, camera: Option<&CameraKey>)",
+              "brief": "Clears the recorded frame and restores the default state, for a frame seen from camera (the keyframed one, if any).",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 73
+                "line": 84
               }
             },
             {
@@ -7125,7 +7439,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 88
+                "line": 101
               }
             },
             {
@@ -7143,6 +7457,104 @@
               }
             },
             {
+              "id": "pipeline_script.Projection",
+              "name": "Projection",
+              "kind": "enum",
+              "signature": "pub enum Projection {\n    Perspective,\n    Orthographic,\n}",
+              "brief": "The camera's projection.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/config/view.rs",
+                "line": 9
+              }
+            },
+            {
+              "id": "pipeline_script.Shading",
+              "name": "Shading",
+              "kind": "enum",
+              "signature": "pub enum Shading {\n    Lit,\n    Flat,\n}",
+              "brief": "How triangles are coloured.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/config/view.rs",
+                "line": 19
+              }
+            },
+            {
+              "id": "pipeline_script.ViewOptions",
+              "name": "ViewOptions",
+              "kind": "struct",
+              "signature": "pub struct ViewOptions {\n    pub projection: Projection,\n    pub orbit: bool,\n    pub grid: bool,\n    pub background: Option<u32>,\n    pub shading: Shading,\n}",
+              "brief": "Settings of t.view.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/config/view.rs",
+                "line": 30
+              }
+            },
+            {
+              "id": "pipeline_script.ViewOptions.orbit",
+              "name": "ViewOptions::orbit",
+              "kind": "field",
+              "signature": "pub orbit: bool",
+              "brief": "Whether dragging orbits the camera; pan and zoom stay either way.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/config/view.rs",
+                "line": 33
+              }
+            },
+            {
+              "id": "pipeline_script.ViewOptions.grid",
+              "name": "ViewOptions::grid",
+              "kind": "field",
+              "signature": "pub grid: bool",
+              "brief": "Whether the ground grid shows.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/config/view.rs",
+                "line": 35
+              }
+            },
+            {
+              "id": "pipeline_script.ViewOptions.background",
+              "name": "ViewOptions::background",
+              "kind": "field",
+              "signature": "pub background: Option<u32>",
+              "brief": "0xRRGGBB replacing the theme background.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/config/view.rs",
+                "line": 37
+              }
+            },
+            {
+              "id": "pipeline_script.ViewOptions.FLAT_2D",
+              "name": "ViewOptions::FLAT_2D",
+              "kind": "field",
+              "signature": "pub const FLAT_2D: ViewOptions",
+              "brief": "t.view = '2d': a flat front view for diagrams.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/config/view.rs",
+                "line": 55
+              }
+            },
+            {
               "id": "pipeline_script.CameraKey",
               "name": "CameraKey",
               "kind": "struct",
@@ -7153,7 +7565,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 16
+                "line": 20
               }
             },
             {
@@ -7167,7 +7579,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 18
+                "line": 22
               }
             },
             {
@@ -7181,7 +7593,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 20
+                "line": 24
               }
             },
             {
@@ -7195,7 +7607,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 22
+                "line": 26
               }
             },
             {
@@ -7209,7 +7621,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 24
+                "line": 28
               }
             },
             {
@@ -7223,21 +7635,21 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 26
+                "line": 30
               }
             },
             {
               "id": "pipeline_script.Config",
               "name": "Config",
               "kind": "struct",
-              "signature": "pub struct Config {\n    pub title: String,\n    pub duration: f64,\n    pub fps: f64,\n    pub looping: bool,\n    pub segments: Grid,\n    pub auto_annotate: bool,\n    pub annotations: AutoOptions,\n    pub camera: Vec<CameraKey>,\n}",
+              "signature": "pub struct Config {\n    pub title: String,\n    pub duration: f64,\n    pub fps: f64,\n    pub looping: bool,\n    pub segments: Grid,\n    pub auto_annotate: bool,\n    pub annotations: AutoOptions,\n    pub camera: Vec<CameraKey>,\n    pub view: ViewOptions,\n}",
               "brief": "Script settings gathered by pipeline.conf.",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 31
+                "line": 35
               }
             },
             {
@@ -7251,7 +7663,245 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 78
+                "line": 82
+              }
+            },
+            {
+              "id": "pipeline_script.Triangles",
+              "name": "Triangles",
+              "kind": "struct",
+              "signature": "pub struct Triangles {\n    pub vertices: Vec<[f32; 2]>,\n    pub indices: Vec<u32>,\n}",
+              "brief": "Triangles of a 2D shape: vertices and a triangle list.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/drawing/fill.rs",
+                "line": 13
+              }
+            },
+            {
+              "id": "pipeline_script.fill_path",
+              "name": "fill_path",
+              "kind": "function",
+              "signature": "pub fn fill_path(path: &Path, tolerance: f32) -> Triangles",
+              "brief": "Tessellates path with the non-zero rule; tolerance bounds the error of flattened curves.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/drawing/fill.rs",
+                "line": 20
+              }
+            },
+            {
+              "id": "pipeline_script.place",
+              "name": "place",
+              "kind": "function",
+              "signature": "pub fn place(\n    mesh: &mut Mesh,\n    triangles: &Triangles,\n    origin: DVec3,\n    right: DVec3,\n    up: DVec3,\n    color: [f32; 4],\n) -> Result<(), MeshError>",
+              "brief": "Appends 2D triangles placed by origin + x * right + y * up.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/drawing/fill.rs",
+                "line": 38
+              }
+            },
+            {
+              "id": "pipeline_script.polygon",
+              "name": "polygon",
+              "kind": "function",
+              "signature": "pub fn polygon(\n    mesh: &mut Mesh,\n    points: &[DVec3],\n    color: [f32; 4],\n) -> Result<(), MeshError>",
+              "brief": "Fills the polygon through points.",
+              "description": "Points off its best-fit plane are\nflattened onto it; self-intersections follow the non-zero rule.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/drawing/fill.rs",
+                "line": 64
+              }
+            },
+            {
+              "id": "pipeline_script.polyline",
+              "name": "polyline",
+              "kind": "function",
+              "signature": "pub fn polyline(\n    mesh: &mut Mesh,\n    points: &[DVec3],\n    width: f64,\n    style: LineStyle,\n    closed: bool,\n    color: [f32; 4],\n) -> Result<(), MeshError>",
+              "brief": "Appends a polyline of width through points (a loop when closed).",
+              "description": "Repeated points are skipped; fewer than two distinct points draw nothing.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/drawing/stroke.rs",
+                "line": 13
+              }
+            },
+            {
+              "id": "pipeline_script.Renderer",
+              "name": "Renderer",
+              "kind": "type",
+              "signature": "pub type Renderer = Box<dyn Fn(&str) -> Option<String>>;",
+              "brief": "Turns inline TeX into outlines, None when it cannot: one line per path, a b c d e f (an SVG matrix mapping the path into em units, y up, baseline at y = 0), a tab, and SVG path data.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/drawing/text.rs",
+                "line": 22
+              }
+            },
+            {
+              "id": "pipeline_script.TextShape",
+              "name": "TextShape",
+              "kind": "struct",
+              "signature": "pub struct TextShape {\n    pub triangles: Triangles,\n    pub min: [f64; 2],\n    pub max: [f64; 2],\n}",
+              "brief": "The outlines of one text, in em units with the baseline at y = 0.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/drawing/text.rs",
+                "line": 31
+              }
+            },
+            {
+              "id": "pipeline_script.TextShape.min",
+              "name": "TextShape::min",
+              "kind": "field",
+              "signature": "pub min: [f64; 2]",
+              "brief": "Lower-left corner of the bounding box.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/drawing/text.rs",
+                "line": 34
+              }
+            },
+            {
+              "id": "pipeline_script.TextShape.max",
+              "name": "TextShape::max",
+              "kind": "field",
+              "signature": "pub max: [f64; 2]",
+              "brief": "Upper-right corner of the bounding box.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/drawing/text.rs",
+                "line": 36
+              }
+            },
+            {
+              "id": "pipeline_script.set_renderer",
+              "name": "set_renderer",
+              "kind": "function",
+              "signature": "pub fn set_renderer(renderer: Option<Renderer>)",
+              "brief": "Installs the TeX renderer, dropping every cached text.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/drawing/text.rs",
+                "line": 55
+              }
+            },
+            {
+              "id": "pipeline_script.to_tex",
+              "name": "to_tex",
+              "kind": "function",
+              "signature": "pub fn to_tex(text: &str) -> String",
+              "brief": "text as inline TeX: $...$ runs are math, the rest is \\text, with TeX's special characters escaped.",
+              "description": "`\\$` is a literal dollar.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/drawing/text.rs",
+                "line": 62
+              }
+            },
+            {
+              "id": "pipeline_script.shape",
+              "name": "shape",
+              "kind": "function",
+              "signature": "pub fn shape(text: &str) -> Rc<TextShape>",
+              "brief": "The outlines of text (with $...$ TeX), tessellated once and cached.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/drawing/text.rs",
+                "line": 120
+              }
+            },
+            {
+              "id": "pipeline_script.LineStyle",
+              "name": "LineStyle",
+              "kind": "enum",
+              "signature": "pub enum LineStyle {\n    Flat { facing: DVec3 },\n    Tube,\n}",
+              "brief": "How lines are given thickness.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/drawing.rs",
+                "line": 21
+              }
+            },
+            {
+              "id": "pipeline_script.disc",
+              "name": "disc",
+              "kind": "function",
+              "signature": "pub fn disc(\n    mesh: &mut Mesh,\n    centre: DVec3,\n    radius: f64,\n    facing: DVec3,\n    color: [f32; 4],\n) -> Result<(), MeshError>",
+              "brief": "A filled disc of radius around centre, facing facing.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/drawing.rs",
+                "line": 63
+              }
+            },
+            {
+              "id": "pipeline_script.ball",
+              "name": "ball",
+              "kind": "function",
+              "signature": "pub fn ball(\n    mesh: &mut Mesh,\n    centre: DVec3,\n    radius: f64,\n    color: [f32; 4],\n) -> Result<(), MeshError>",
+              "brief": "A small UV sphere, for dots in 3D.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/drawing.rs",
+                "line": 89
+              }
+            },
+            {
+              "id": "pipeline_script.cone",
+              "name": "cone",
+              "kind": "function",
+              "signature": "pub fn cone(\n    mesh: &mut Mesh,\n    base: DVec3,\n    apex: DVec3,\n    radius: f64,\n    color: [f32; 4],\n) -> Result<(), MeshError>",
+              "brief": "A cone from the centre of its base to apex, closed by the base.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/drawing.rs",
+                "line": 118
+              }
+            },
+            {
+              "id": "pipeline_script.arrow",
+              "name": "arrow",
+              "kind": "function",
+              "signature": "pub fn arrow(\n    mesh: &mut Mesh,\n    from: DVec3,\n    to: DVec3,\n    width: f64,\n    tip_length: f64,\n    tip_width: f64,\n    style: LineStyle,\n    color: [f32; 4],\n) -> Result<(), MeshError>",
+              "brief": "An arrow from from to to: a shaft of width ending in a tip of tip_length by tip_width (a triangle or a cone).",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/drawing.rs",
+                "line": 164
               }
             },
             {
@@ -7734,7 +8384,7 @@
               "id": "pipeline_script.Frame",
               "name": "Frame",
               "kind": "struct",
-              "signature": "pub struct Frame {\n    pub time: f64,\n    pub mesh: Mesh,\n    pub labels: Vec<Label>,\n    pub strokes: Vec<Stroke>,\n    pub callouts: Vec<Callout>,\n    pub shapes: Vec<Shape>,\n    pub volume: f64,\n    pub area: f64,\n    pub values: Vec<(Rc<Track>, f64)>,\n    pub camera: Option<CameraKey>,\n}",
+              "signature": "pub struct Frame {\n    pub time: f64,\n    pub mesh: Mesh,\n    pub labels: Vec<Label>,\n    pub strokes: Vec<Stroke>,\n    pub callouts: Vec<Callout>,\n    pub shapes: Vec<Shape>,\n    pub volume: f64,\n    pub area: f64,\n    pub values: Vec<(Rc<Track>, f64)>,\n    pub camera: Option<CameraKey>,\n    pub drawing: Mesh,\n    pub view: ViewOptions,\n}",
               "brief": "The scene at one point on the timeline.",
               "description": "",
               "params": [],
@@ -7885,6 +8535,34 @@
               }
             },
             {
+              "id": "pipeline_script.Frame.drawing",
+              "name": "Frame::drawing",
+              "kind": "field",
+              "signature": "pub drawing: Mesh",
+              "brief": "Lines, polygons and text, drawn untextured and left out of picking, measurements and OBJ export.",
+              "description": "UVs are all zero.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 95
+              }
+            },
+            {
+              "id": "pipeline_script.Frame.view",
+              "name": "Frame::view",
+              "kind": "field",
+              "signature": "pub view: ViewOptions",
+              "brief": "t.view.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 97
+              }
+            },
+            {
               "id": "pipeline_script.ScriptHost",
               "name": "ScriptHost",
               "kind": "struct",
@@ -7895,7 +8573,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/host.rs",
-                "line": 9
+                "line": 18
               }
             },
             {
@@ -7909,7 +8587,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/host.rs",
-                "line": 17
+                "line": 26
               }
             },
             {
@@ -7923,7 +8601,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/host.rs",
-                "line": 24
+                "line": 34
               }
             },
             {
@@ -8935,7 +9613,7 @@
               }
             },
             {
-              "id": "pipeline_script.cone",
+              "id": "pipeline_script.cone-2",
               "name": "cone",
               "kind": "function",
               "signature": "pub fn cone(radius: f64, height: f64, around: u32) -> Vec<Patch>",
@@ -9379,14 +10057,14 @@
               "id": "pipeline_view.Pose.transform",
               "name": "Pose::transform",
               "kind": "method",
-              "signature": "pub fn transform(&self) -> Transform",
-              "brief": "The camera transform, computed the way PanOrbitCamera places its camera.",
+              "signature": "pub fn transform(&self, orthographic: bool) -> Transform",
+              "brief": "The camera transform, computed the way PanOrbitCamera places its camera: an orthographic one stands halfway between its clip planes.",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 48
+                "line": 49
               }
             },
             {
@@ -9400,7 +10078,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 72
+                "line": 78
               }
             },
             {
@@ -9414,7 +10092,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 75
+                "line": 81
               }
             },
             {
@@ -9428,7 +10106,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 77
+                "line": 83
               }
             },
             {
@@ -9442,7 +10120,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 187
+                "line": 196
               }
             },
             {
@@ -9463,7 +10141,7 @@
               "id": "pipeline_view.apply",
               "name": "apply",
               "kind": "function",
-              "signature": "pub fn apply(\n    model: Res<Model>,\n    mut images: ResMut<Assets<Image>>,\n    mut materials: ResMut<Assets<StandardMaterial>>,\n    mut clear: ResMut<ClearColor>,\n    mut theme: ResMut<Theme>,\n    mut tool: ResMut<Tool>,\n    mut frame_model: MessageWriter<FrameModel>,\n    mut orbit: Single<&mut PanOrbitCamera>,\n    mut report: ResMut<CameraReport>,\n    mut stills: ResMut<Stills>,\n)",
+              "signature": "pub fn apply(\n    model: Res<Model>,\n    mut images: ResMut<Assets<Image>>,\n    mut materials: ResMut<Assets<StandardMaterial>>,\n    mut theme: ResMut<Theme>,\n    mut tool: ResMut<Tool>,\n    mut frame_model: MessageWriter<FrameModel>,\n    mut orbit: Single<&mut PanOrbitCamera>,\n    mut report: ResMut<CameraReport>,\n    mut stills: ResMut<Stills>,\n)",
               "brief": "Applies every command queued since the last update.",
               "description": "",
               "params": [],
@@ -9575,7 +10253,7 @@
               "id": "pipeline_view.camera_moved",
               "name": "camera_moved",
               "kind": "function",
-              "signature": "pub fn camera_moved(pose: &Pose, fov: f32)",
+              "signature": "pub fn camera_moved(pose: &Pose, fov: f32, orthographic: bool)",
               "brief": "Tells overlays where the camera is this frame.",
               "description": "",
               "params": [],
@@ -9596,7 +10274,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/events.rs",
-                "line": 106
+                "line": 107
               }
             },
             {
@@ -9610,7 +10288,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/events.rs",
-                "line": 122
+                "line": 123
               }
             },
             {
@@ -9624,7 +10302,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/lib.rs",
-                "line": 25
+                "line": 27
               }
             },
             {
@@ -9638,7 +10316,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/lib.rs",
-                "line": 76
+                "line": 79
               }
             },
             {
@@ -9652,119 +10330,21 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/lib.rs",
-                "line": 82
-              }
-            },
-            {
-              "id": "pipeline_view.Geometry",
-              "name": "Geometry",
-              "kind": "struct",
-              "signature": "pub struct Geometry {\n    pub positions: Vec<[f32; 3]>,\n    pub normals: Vec<[f32; 3]>,\n    pub uvs: Vec<[f32; 2]>,\n    pub indices: Vec<u32>,\n}",
-              "brief": "Vertex data of the frame on screen, kept for ray casts.",
-              "description": "",
-              "params": [],
-              "returns": [],
-              "source": {
-                "file": "crates/view/src/model.rs",
-                "line": 18
-              }
-            },
-            {
-              "id": "pipeline_view.Geometry.positions",
-              "name": "Geometry::positions",
-              "kind": "field",
-              "signature": "pub positions: Vec<[f32; 3]>",
-              "brief": "World-space vertex positions.",
-              "description": "",
-              "params": [],
-              "returns": [],
-              "source": {
-                "file": "crates/view/src/model.rs",
-                "line": 20
-              }
-            },
-            {
-              "id": "pipeline_view.Geometry.normals",
-              "name": "Geometry::normals",
-              "kind": "field",
-              "signature": "pub normals: Vec<[f32; 3]>",
-              "brief": "One normal per vertex.",
-              "description": "",
-              "params": [],
-              "returns": [],
-              "source": {
-                "file": "crates/view/src/model.rs",
-                "line": 22
-              }
-            },
-            {
-              "id": "pipeline_view.Geometry.uvs",
-              "name": "Geometry::uvs",
-              "kind": "field",
-              "signature": "pub uvs: Vec<[f32; 2]>",
-              "brief": "One UV per vertex.",
-              "description": "",
-              "params": [],
-              "returns": [],
-              "source": {
-                "file": "crates/view/src/model.rs",
-                "line": 24
-              }
-            },
-            {
-              "id": "pipeline_view.Geometry.indices",
-              "name": "Geometry::indices",
-              "kind": "field",
-              "signature": "pub indices: Vec<u32>",
-              "brief": "Triangle list into the vertices.",
-              "description": "",
-              "params": [],
-              "returns": [],
-              "source": {
-                "file": "crates/view/src/model.rs",
-                "line": 26
-              }
-            },
-            {
-              "id": "pipeline_view.Geometry.bounds",
-              "name": "Geometry::bounds",
-              "kind": "method",
-              "signature": "pub fn bounds(&self) -> Option<(Vec3, f32)>",
-              "brief": "Centre and radius of a sphere around the model, if there is one.",
-              "description": "",
-              "params": [],
-              "returns": [],
-              "source": {
-                "file": "crates/view/src/model.rs",
-                "line": 31
+                "line": 85
               }
             },
             {
               "id": "pipeline_view.Model",
               "name": "Model",
               "kind": "struct",
-              "signature": "pub struct Model {\n    pub material: Handle<StandardMaterial>,\n    pub geometry: Geometry,\n}",
-              "brief": "The model entity and the assets it is drawn with.",
+              "signature": "pub struct Model {\n    pub geometry: Geometry,\n    pub bounds: Option<(Vec3, f32)>,\n}",
+              "brief": "The model entities and the assets they are drawn with.",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 44
-              }
-            },
-            {
-              "id": "pipeline_view.Model.material",
-              "name": "Model::material",
-              "kind": "field",
-              "signature": "pub material: Handle<StandardMaterial>",
-              "brief": "The annotation-textured material, shared with off-screen stills.",
-              "description": "",
-              "params": [],
-              "returns": [],
-              "source": {
-                "file": "crates/view/src/model.rs",
-                "line": 49
+                "line": 33
               }
             },
             {
@@ -9772,13 +10352,27 @@
               "name": "Model::geometry",
               "kind": "field",
               "signature": "pub geometry: Geometry",
-              "brief": "The frame on screen.",
+              "brief": "The model mesh of the frame on screen, for picking (drawings are not picked).",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 52
+                "line": 38
+              }
+            },
+            {
+              "id": "pipeline_view.Model.bounds",
+              "name": "Model::bounds",
+              "kind": "field",
+              "signature": "pub bounds: Option<(Vec3, f32)>",
+              "brief": "Centre and radius of a sphere around the model and its drawings.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/model.rs",
+                "line": 40
               }
             },
             {
@@ -9786,55 +10380,83 @@
               "name": "ModelMesh",
               "kind": "struct",
               "signature": "pub struct ModelMesh;",
-              "brief": "Marks the entity that shows the model.",
+              "brief": "Marks the entities that show the model and its drawings.",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 60
+                "line": 48
+              }
+            },
+            {
+              "id": "pipeline_view.Decoded",
+              "name": "Decoded",
+              "kind": "struct",
+              "signature": "pub struct Decoded {\n    pub model: Geometry,\n    pub model_colors: Vec<[f32; 4]>,\n    pub drawing: Geometry,\n    pub drawing_colors: Vec<[f32; 4]>,\n    pub style: Style,\n}",
+              "brief": "A decoded frame: its model and drawing meshes and how to show them.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/model.rs",
+                "line": 125
               }
             },
             {
               "id": "pipeline_view.decode",
               "name": "decode",
               "kind": "function",
-              "signature": "pub fn decode(bytes: &[u8]) -> Result<(Geometry, Vec<[f32; 4]>), &'static str>",
-              "brief": "Vertex data and colours of a ScriptResponse buffer holding a frame.",
+              "signature": "pub fn decode(bytes: &[u8]) -> Result<Decoded, &'static str>",
+              "brief": "The meshes and style of a ScriptResponse buffer holding a frame.",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 123
-              }
-            },
-            {
-              "id": "pipeline_view.fill",
-              "name": "fill",
-              "kind": "function",
-              "signature": "pub fn fill(mesh: &mut Mesh, geometry: &Geometry, colors: Vec<[f32; 4]>)",
-              "brief": "Writes the vertex attributes and indices of a frame into mesh.",
-              "description": "",
-              "params": [],
-              "returns": [],
-              "source": {
-                "file": "crates/view/src/model.rs",
-                "line": 138
+                "line": 146
               }
             },
             {
               "id": "pipeline_view.show_frame",
               "name": "show_frame",
               "kind": "function",
-              "signature": "pub fn show_frame(\n    mut commands: Commands,\n    mut model: ResMut<Model>,\n    mut meshes: ResMut<Assets<Mesh>>,\n    mut visibility: Single<&mut Visibility, With<ModelMesh>>,\n    mut frame_model: MessageWriter<FrameModel>,\n    mut orbit: Single<&mut PanOrbitCamera>,\n    buttons: Res<ButtonInput<MouseButton>>,\n    mut report: ResMut<CameraReport>,\n)",
+              "signature": "pub fn show_frame(\n    mut commands: Commands,\n    mut model: ResMut<Model>,\n    mut meshes: ResMut<Assets<Mesh>>,\n    mut visibility: Query<&mut Visibility, With<ModelMesh>>,\n    mut frame_model: MessageWriter<FrameModel>,\n    mut orbit: Single<&mut PanOrbitCamera>,\n    buttons: Res<ButtonInput<MouseButton>>,\n    mut report: ResMut<CameraReport>,\n    mut style: ResMut<Style>,\n)",
               "brief": "Puts the newest queued frame on screen, and moves the camera along the script's keyframes when the frame's time changed and no button holds it.",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 193
+                "line": 216
+              }
+            },
+            {
+              "id": "pipeline_view.Model.materials",
+              "name": "Model::materials",
+              "kind": "method",
+              "signature": "pub fn materials(&self) -> impl Iterator<Item = &Handle<StandardMaterial>>",
+              "brief": "Every material the frame is drawn with.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/model.rs",
+                "line": 311
+              }
+            },
+            {
+              "id": "pipeline_view.Model.material",
+              "name": "Model::material",
+              "kind": "method",
+              "signature": "pub fn material(&self, kind: Kind) -> &Handle<StandardMaterial>",
+              "brief": "The material of the part of kind kind.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/model.rs",
+                "line": 316
               }
             },
             {
@@ -9848,7 +10470,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 261
+                "line": 322
               }
             },
             {
@@ -9863,6 +10485,132 @@
               "source": {
                 "file": "crates/view/src/panic.rs",
                 "line": 12
+              }
+            },
+            {
+              "id": "pipeline_view.Geometry",
+              "name": "Geometry",
+              "kind": "struct",
+              "signature": "pub struct Geometry {\n    pub positions: Vec<[f32; 3]>,\n    pub normals: Vec<[f32; 3]>,\n    pub uvs: Vec<[f32; 2]>,\n    pub indices: Vec<u32>,\n}",
+              "brief": "Vertex data of one frame mesh.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/parts.rs",
+                "line": 12
+              }
+            },
+            {
+              "id": "pipeline_view.Geometry.positions",
+              "name": "Geometry::positions",
+              "kind": "field",
+              "signature": "pub positions: Vec<[f32; 3]>",
+              "brief": "World-space vertex positions.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/parts.rs",
+                "line": 14
+              }
+            },
+            {
+              "id": "pipeline_view.Geometry.normals",
+              "name": "Geometry::normals",
+              "kind": "field",
+              "signature": "pub normals: Vec<[f32; 3]>",
+              "brief": "One normal per vertex.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/parts.rs",
+                "line": 16
+              }
+            },
+            {
+              "id": "pipeline_view.Geometry.uvs",
+              "name": "Geometry::uvs",
+              "kind": "field",
+              "signature": "pub uvs: Vec<[f32; 2]>",
+              "brief": "One UV per vertex.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/parts.rs",
+                "line": 18
+              }
+            },
+            {
+              "id": "pipeline_view.Geometry.indices",
+              "name": "Geometry::indices",
+              "kind": "field",
+              "signature": "pub indices: Vec<u32>",
+              "brief": "Triangle list into the vertices.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/parts.rs",
+                "line": 20
+              }
+            },
+            {
+              "id": "pipeline_view.Geometry.bounds",
+              "name": "Geometry::bounds",
+              "kind": "method",
+              "signature": "pub fn bounds(&self) -> Option<(Vec3, f32)>",
+              "brief": "Centre and radius of a sphere around the vertices, if there are any.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/parts.rs",
+                "line": 25
+              }
+            },
+            {
+              "id": "pipeline_view.Kind",
+              "name": "Kind",
+              "kind": "enum",
+              "signature": "pub enum Kind {\n    Model,\n    ModelBlend,\n    Drawing,\n    DrawingBlend,\n}",
+              "brief": "The four ways triangles are drawn, in the order of Parts::meshes.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/parts.rs",
+                "line": 38
+              }
+            },
+            {
+              "id": "pipeline_view.Parts",
+              "name": "Parts",
+              "kind": "struct",
+              "signature": "pub struct Parts {\n    pub meshes: [Option<Mesh>; 4],\n}",
+              "brief": "Every part of a frame: a mesh per Kind, None where it has no triangles (an empty mesh asset is an error to the renderer).",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/parts.rs",
+                "line": 56
+              }
+            },
+            {
+              "id": "pipeline_view.Parts.new",
+              "name": "Parts::new",
+              "kind": "method",
+              "signature": "pub fn new(\n    model: &Geometry,\n    model_colors: &[[f32; 4]],\n    drawing: &Geometry,\n    drawing_colors: &[[f32; 4]],\n    style: &Style,\n) -> Parts",
+              "brief": "The parts of a frame's model and drawing meshes.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/parts.rs",
+                "line": 94
               }
             },
             {
@@ -9883,14 +10631,28 @@
               "id": "pipeline_view.Theme",
               "name": "Theme",
               "kind": "struct",
-              "signature": "pub struct Theme {\n    pub grid: Color,\n}",
+              "signature": "pub struct Theme {\n    pub background: Color,\n    pub grid: Color,\n}",
               "brief": "Colours taken from the page's colour mode.",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/view/src/scene.rs",
-                "line": 12
+                "line": 13
+              }
+            },
+            {
+              "id": "pipeline_view.Theme.background",
+              "name": "Theme::background",
+              "kind": "field",
+              "signature": "pub background: Color",
+              "brief": "Clear colour, unless the frame's t.view.background replaces it.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/scene.rs",
+                "line": 15
               }
             },
             {
@@ -9904,7 +10666,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/scene.rs",
-                "line": 14
+                "line": 17
               }
             },
             {
@@ -9918,7 +10680,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/still.rs",
-                "line": 27
+                "line": 26
               }
             },
             {
@@ -9932,7 +10694,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/still.rs",
-                "line": 55
+                "line": 54
               }
             },
             {
@@ -9946,7 +10708,147 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/still.rs",
-                "line": 63
+                "line": 62
+              }
+            },
+            {
+              "id": "pipeline_view.FOV",
+              "name": "FOV",
+              "kind": "field",
+              "signature": "pub const FOV: f32 = FRAC_PI_4;",
+              "brief": "Vertical field of view of the perspective camera.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/style.rs",
+                "line": 16
+              }
+            },
+            {
+              "id": "pipeline_view.Style",
+              "name": "Style",
+              "kind": "struct",
+              "signature": "pub struct Style {\n    pub orthographic: bool,\n    pub orbit: bool,\n    pub grid: bool,\n    pub background: Option<Color>,\n    pub flat_shading: bool,\n}",
+              "brief": "How the frame on screen asks to be shown.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/style.rs",
+                "line": 20
+              }
+            },
+            {
+              "id": "pipeline_view.Style.orbit",
+              "name": "Style::orbit",
+              "kind": "field",
+              "signature": "pub orbit: bool",
+              "brief": "Whether dragging turns the camera.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/style.rs",
+                "line": 23
+              }
+            },
+            {
+              "id": "pipeline_view.Style.background",
+              "name": "Style::background",
+              "kind": "field",
+              "signature": "pub background: Option<Color>",
+              "brief": "Replaces the theme background.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/style.rs",
+                "line": 26
+              }
+            },
+            {
+              "id": "pipeline_view.Style.flat_shading",
+              "name": "Style::flat_shading",
+              "kind": "field",
+              "signature": "pub flat_shading: bool",
+              "brief": "Unlit colours painted in order rather than lit and depth tested.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/style.rs",
+                "line": 28
+              }
+            },
+            {
+              "id": "pipeline_view.Style.of",
+              "name": "Style::of",
+              "kind": "method",
+              "signature": "pub fn of(frame: &proto::Frame) -> Style",
+              "brief": "The style a frame carries; frames without one get the default.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/style.rs",
+                "line": 45
+              }
+            },
+            {
+              "id": "pipeline_view.Style.flat",
+              "name": "Style::flat",
+              "kind": "method",
+              "signature": "pub fn flat(&self) -> bool",
+              "brief": "Whether every triangle is blended and painted in order.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/style.rs",
+                "line": 61
+              }
+            },
+            {
+              "id": "pipeline_view.Style.projection",
+              "name": "Style::projection",
+              "kind": "method",
+              "signature": "pub fn projection(&self) -> Projection",
+              "brief": "The camera projection: an orthographic camera shows 2 radius tan(FOV / 2) from top to bottom (the orbit camera sets its scale to the radius), what the perspective one shows at its focus.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/style.rs",
+                "line": 68
+              }
+            },
+            {
+              "id": "pipeline_view.Style.tonemapping",
+              "name": "Style::tonemapping",
+              "kind": "method",
+              "signature": "pub fn tonemapping(&self) -> Tonemapping",
+              "brief": "Flat colours go to the screen as given; lit ones are tone mapped.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/style.rs",
+                "line": 85
+              }
+            },
+            {
+              "id": "pipeline_view.orthographic_distance",
+              "name": "orthographic_distance",
+              "kind": "function",
+              "signature": "pub fn orthographic_distance() -> f32",
+              "brief": "Where an orthographic camera sits along its view direction, as PanOrbitCamera places it: halfway between the clip planes.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/style.rs",
+                "line": 97
               }
             }
           ]
