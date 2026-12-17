@@ -379,6 +379,34 @@
   font-weight: bold;
 }
 
+/* The print copy "Download PDF" lays out off screen, always on white paper. */
+.tex-print {
+  --tex-paper: #ffffff;
+  --tex-ink: #1f1a21;
+  position: fixed;
+  top: 0;
+  left: -100000px;
+  pointer-events: none;
+}
+
+.tex-page.tex-page-print {
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--tex-paper);
+  box-shadow: none;
+}
+
+/* Paper does not scroll: a display a hair too tall must not grow a scrollbar. */
+.tex-page.tex-page-print div.tex-display,
+.tex-page.tex-page-print .display-math,
+.tex-page.tex-page-print .katex-display {
+  overflow: visible;
+}
+
 @keyframes tex-flash {
   from {
     background: rgba(var(--mk-yellow-rgb), 0.35);

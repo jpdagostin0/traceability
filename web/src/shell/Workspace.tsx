@@ -3,6 +3,7 @@ import { ConfirmButton } from './buttons';
 import { defaultLatex, defaultLua } from './defaults';
 import type { TileId } from './layout';
 import { LatexPanel, LuaPanel, TypesetPanel, ViewportPanel } from './panels';
+import { PdfButton } from './PdfButton';
 import { TileBar, tileInfo } from './TileBar';
 
 export interface WorkspaceProps {
@@ -56,6 +57,7 @@ export function Workspace({ layout, onChange, onRelease, latex, setLatex, lua, s
   const controls = (id: TileId) => {
     if (id === 'latex') return resetButton('the document', defaultLatex, setLatex);
     if (id === 'lua') return resetButton('the script', defaultLua, setLua);
+    if (id === 'typeset') return <PdfButton source={latex} />;
     return null;
   };
 
