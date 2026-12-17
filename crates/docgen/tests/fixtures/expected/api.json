@@ -1,0 +1,1177 @@
+{
+  "references": [
+    {
+      "id": "lua",
+      "title": "Lua API",
+      "summary": "Scripts define a scene through callbacks on the global `pipeline` table.",
+      "sections": [
+        {
+          "id": "pipeline",
+          "title": "pipeline",
+          "summary": "The global table scripts talk to. Define the callbacks below on it; the\npipeline calls them, the way a LÖVR project defines `lovr.draw`.",
+          "items": [
+            {
+              "id": "pipeline.conf",
+              "name": "pipeline.conf",
+              "kind": "callback",
+              "signature": "pipeline.conf(t)",
+              "brief": "Fills in the configuration.",
+              "description": "Called once, before anything else.\n\n```lua\nfunction pipeline.conf(t)\n  t.title = 'Breathing torus'\n  t.timeline.duration = 8\nend\n```",
+              "params": [
+                {
+                  "name": "t",
+                  "type": "Config",
+                  "optional": false,
+                  "description": "The configuration table, pre-filled with defaults."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/callbacks.rs",
+                "line": 17
+              }
+            },
+            {
+              "id": "pipeline.load",
+              "name": "pipeline.load",
+              "kind": "callback",
+              "signature": "pipeline.load()",
+              "brief": "Called once, after conf.",
+              "description": "Declare tracks and precompute here.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/callbacks.rs",
+                "line": 25
+              }
+            },
+            {
+              "id": "pipeline.update",
+              "name": "pipeline.update",
+              "kind": "callback",
+              "signature": "pipeline.update(time)",
+              "brief": "Advances the scene.",
+              "description": "Called before each `draw`. Frames are evaluated in any order, so this\nmust depend only on `time`, not on how many times it ran.",
+              "params": [
+                {
+                  "name": "time",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Seconds from the start of\nthe timeline."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/callbacks.rs",
+                "line": 37
+              }
+            },
+            {
+              "id": "pipeline.draw",
+              "name": "pipeline.draw",
+              "kind": "callback",
+              "signature": "pipeline.draw(pass)",
+              "brief": "Builds the scene for the current time.",
+              "description": "Called once per evaluated frame. Required.\n\n```lua\nfunction pipeline.draw(pass)\n  pass:sphere(0, 0, 0, 1)\nend\n```",
+              "params": [
+                {
+                  "name": "pass",
+                  "type": "Pass",
+                  "optional": false,
+                  "description": "Collects the surfaces and labels of this frame."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/callbacks.rs",
+                "line": 52
+              }
+            }
+          ]
+        },
+        {
+          "id": "pipeline.math",
+          "title": "pipeline.math",
+          "summary": "Small numeric helpers missing from Lua 5.1.",
+          "items": [
+            {
+              "id": "pipeline.math.lerp",
+              "name": "pipeline.math.lerp",
+              "kind": "function",
+              "signature": "pipeline.math.lerp(a, b, t)",
+              "brief": "Linear interpolation.",
+              "description": "",
+              "params": [
+                {
+                  "name": "a",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Value at `t = 0`."
+                },
+                {
+                  "name": "b",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Value at `t = 1`."
+                },
+                {
+                  "name": "t",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Interpolation factor, not clamped."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/math.rs",
+                "line": 11
+              }
+            },
+            {
+              "id": "pipeline.math.clamp",
+              "name": "pipeline.math.clamp",
+              "kind": "function",
+              "signature": "pipeline.math.clamp(x, lo, hi)",
+              "brief": "Limits x to [lo, hi].",
+              "description": "",
+              "params": [
+                {
+                  "name": "x",
+                  "type": "number",
+                  "optional": false,
+                  "description": ""
+                },
+                {
+                  "name": "lo",
+                  "type": "number",
+                  "optional": false,
+                  "description": ""
+                },
+                {
+                  "name": "hi",
+                  "type": "number",
+                  "optional": false,
+                  "description": ""
+                }
+              ],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/math.rs",
+                "line": 21
+              }
+            },
+            {
+              "id": "pipeline.math.smoothstep",
+              "name": "pipeline.math.smoothstep",
+              "kind": "function",
+              "signature": "pipeline.math.smoothstep(lo, hi, x)",
+              "brief": "Hermite step between two edges.",
+              "description": "",
+              "params": [
+                {
+                  "name": "lo",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Lower edge."
+                },
+                {
+                  "name": "hi",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Upper edge."
+                },
+                {
+                  "name": "x",
+                  "type": "number",
+                  "optional": false,
+                  "description": ""
+                }
+              ],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": "0 below `lo`, 1 above `hi`, smooth in between."
+                }
+              ],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/math.rs",
+                "line": 31
+              }
+            },
+            {
+              "id": "pipeline.math.remap",
+              "name": "pipeline.math.remap",
+              "kind": "function",
+              "signature": "pipeline.math.remap(x, a, b, c, d)",
+              "brief": "Maps x from [a, b] to [c, d].",
+              "description": "",
+              "params": [
+                {
+                  "name": "x",
+                  "type": "number",
+                  "optional": false,
+                  "description": ""
+                },
+                {
+                  "name": "a",
+                  "type": "number",
+                  "optional": false,
+                  "description": ""
+                },
+                {
+                  "name": "b",
+                  "type": "number",
+                  "optional": false,
+                  "description": ""
+                },
+                {
+                  "name": "c",
+                  "type": "number",
+                  "optional": false,
+                  "description": ""
+                },
+                {
+                  "name": "d",
+                  "type": "number",
+                  "optional": false,
+                  "description": ""
+                }
+              ],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/math.rs",
+                "line": 44
+              }
+            }
+          ]
+        },
+        {
+          "id": "pipeline.timeline",
+          "title": "pipeline.timeline",
+          "summary": "The timeline is random access: any time can be evaluated directly.",
+          "items": [
+            {
+              "id": "pipeline.timeline.getTime",
+              "name": "pipeline.timeline.getTime",
+              "kind": "function",
+              "signature": "pipeline.timeline.getTime()",
+              "brief": "",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": "Current time in seconds."
+                }
+              ],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/timeline.rs",
+                "line": 10
+              }
+            },
+            {
+              "id": "pipeline.timeline.getDuration",
+              "name": "pipeline.timeline.getDuration",
+              "kind": "function",
+              "signature": "pipeline.timeline.getDuration()",
+              "brief": "Returns the timeline length.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": "Length in seconds."
+                }
+              ],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/timeline.rs",
+                "line": 15
+              }
+            },
+            {
+              "id": "pipeline.timeline.getProgress",
+              "name": "pipeline.timeline.getProgress",
+              "kind": "function",
+              "signature": "pipeline.timeline.getProgress()",
+              "brief": "How far through the timeline the current time is.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": "`time / duration`, from 0 to 1."
+                }
+              ],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/timeline.rs",
+                "line": 20
+              }
+            },
+            {
+              "id": "pipeline.timeline.track",
+              "name": "pipeline.timeline.track",
+              "kind": "function",
+              "signature": "pipeline.timeline.track(name, keyframes, opts)",
+              "brief": "Declares a keyframed track.",
+              "description": "Easing names describe how a keyframe is approached from the previous\none: `'linear'` (default), `'step'`, `'smooth'`, `'in'`, `'out'`.\nBefore the first and after the last keyframe the track holds its end\nvalue.\n\n```lua\nvolume = pipeline.timeline.track('volume', {\n  { 0, 1.5 }, { 4, 4.0, 'smooth' }, { 8, 1.5, 'smooth' },\n}, { unit = 'u³' })\n```\n\nRead it back while drawing:\n\n```lua\nlocal v = volume:get()\n```",
+              "params": [
+                {
+                  "name": "name",
+                  "type": "string",
+                  "optional": false,
+                  "description": "Unique track name, also used by `\\ptrack{name}`."
+                },
+                {
+                  "name": "keyframes",
+                  "type": "{ [1]: number, [2]: number, [3]: string? }[]",
+                  "optional": false,
+                  "description": "List of\n`{ time, value, easing }`."
+                },
+                {
+                  "name": "opts",
+                  "type": "{ unit: string? }",
+                  "optional": true,
+                  "description": "Display options; `opts.unit` is shown\nnext to values."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Track",
+                  "description": "The new track."
+                }
+              ],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/timeline.rs",
+                "line": 45
+              }
+            },
+            {
+              "id": "pipeline.timeline.get",
+              "name": "pipeline.timeline.get",
+              "kind": "function",
+              "signature": "pipeline.timeline.get(name, time)",
+              "brief": "Value of a track by name.",
+              "description": "",
+              "params": [
+                {
+                  "name": "name",
+                  "type": "string",
+                  "optional": false,
+                  "description": "Track name."
+                },
+                {
+                  "name": "time",
+                  "type": "number",
+                  "optional": true,
+                  "description": "Defaults to the current time."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/timeline.rs",
+                "line": 52
+              }
+            }
+          ]
+        },
+        {
+          "id": "Config",
+          "title": "Config",
+          "summary": "The table passed to `pipeline.conf`. Every field has a default, so a\nscript only sets what it changes.",
+          "items": [
+            {
+              "id": "Config.title",
+              "name": "t.title",
+              "kind": "field",
+              "signature": "t.title",
+              "brief": "Title shown in the playground.",
+              "description": "Defaults to `'Untitled'`.",
+              "params": [],
+              "returns": [
+                {
+                  "type": "string",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/config.rs",
+                "line": 10
+              }
+            },
+            {
+              "id": "Config.timeline",
+              "name": "t.timeline",
+              "kind": "field",
+              "signature": "t.timeline",
+              "brief": "Timeline settings.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "table",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/config.rs",
+                "line": 14
+              }
+            },
+            {
+              "id": "Config.surface",
+              "name": "t.surface",
+              "kind": "field",
+              "signature": "t.surface",
+              "brief": "Default tessellation of pass:surface.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "table",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/config.rs",
+                "line": 18
+              }
+            },
+            {
+              "id": "Config.timeline.duration",
+              "name": "t.timeline.duration",
+              "kind": "field",
+              "signature": "t.timeline.duration",
+              "brief": "Length in seconds.",
+              "description": "Defaults to 10.",
+              "params": [],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/config.rs",
+                "line": 23
+              }
+            },
+            {
+              "id": "Config.timeline.fps",
+              "name": "t.timeline.fps",
+              "kind": "field",
+              "signature": "t.timeline.fps",
+              "brief": "Frames per second used to sample the timeline.",
+              "description": "Defaults to 30.",
+              "params": [],
+              "returns": [
+                {
+                  "type": "integer",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/config.rs",
+                "line": 26
+              }
+            },
+            {
+              "id": "Config.timeline.loop",
+              "name": "t.timeline.loop",
+              "kind": "field",
+              "signature": "t.timeline.loop",
+              "brief": "Whether playback wraps around.",
+              "description": "Defaults to `true`.",
+              "params": [],
+              "returns": [
+                {
+                  "type": "boolean",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/config.rs",
+                "line": 29
+              }
+            },
+            {
+              "id": "Config.surface.segments",
+              "name": "t.surface.segments",
+              "kind": "field",
+              "signature": "t.surface.segments",
+              "brief": "Grid size { nu, nv }.",
+              "description": "Defaults to `{ 64, 32 }`.",
+              "params": [],
+              "returns": [
+                {
+                  "type": "integer[]",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/config.rs",
+                "line": 37
+              }
+            }
+          ]
+        },
+        {
+          "id": "Pass",
+          "title": "Pass",
+          "summary": "Records what a frame draws: surfaces, colours, transforms and labels.",
+          "items": [
+            {
+              "id": "Pass.setColor",
+              "name": "pass:setColor",
+              "kind": "method",
+              "signature": "pass:setColor(r, g, b, a)",
+              "brief": "Sets the colour of what follows.",
+              "description": "Components are 0 to 1, or a single `0xRRGGBB` number.\n\n```lua\npass:setColor(0xa6e22e)\npass:setColor(1, 0.5, 0)\n```",
+              "params": [
+                {
+                  "name": "r",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Red."
+                },
+                {
+                  "name": "g",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Green."
+                },
+                {
+                  "name": "b",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Blue."
+                },
+                {
+                  "name": "a",
+                  "type": "number",
+                  "optional": true,
+                  "description": "Alpha, defaults to 1."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/pass.rs",
+                "line": 27
+              }
+            },
+            {
+              "id": "Pass.setColor-2",
+              "name": "pass:setColor",
+              "kind": "method",
+              "signature": "pass:setColor(hex)",
+              "brief": "Sets the colour of what follows.",
+              "description": "",
+              "params": [
+                {
+                  "name": "hex",
+                  "type": "integer",
+                  "optional": false,
+                  "description": "Colour as `0xRRGGBB`."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/pass.rs",
+                "line": 27
+              }
+            },
+            {
+              "id": "Pass.push",
+              "name": "pass:push",
+              "kind": "method",
+              "signature": "pass:push()",
+              "brief": "Saves the transform.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/pass.rs",
+                "line": 31
+              }
+            },
+            {
+              "id": "Pass.pop",
+              "name": "pass:pop",
+              "kind": "method",
+              "signature": "pass:pop()",
+              "brief": "Restores the transform saved by pass:push.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/pass.rs",
+                "line": 35
+              }
+            },
+            {
+              "id": "Pass.origin",
+              "name": "pass:origin",
+              "kind": "method",
+              "signature": "pass:origin()",
+              "brief": "Resets the transform.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/pass.rs",
+                "line": 39
+              }
+            },
+            {
+              "id": "Pass.translate",
+              "name": "pass:translate",
+              "kind": "method",
+              "signature": "pass:translate(x, y, z)",
+              "brief": "Moves what follows.",
+              "description": "",
+              "params": [
+                {
+                  "name": "x",
+                  "type": "number",
+                  "optional": false,
+                  "description": ""
+                },
+                {
+                  "name": "y",
+                  "type": "number",
+                  "optional": false,
+                  "description": ""
+                },
+                {
+                  "name": "z",
+                  "type": "number",
+                  "optional": false,
+                  "description": ""
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/pass.rs",
+                "line": 46
+              }
+            },
+            {
+              "id": "Pass.rotate",
+              "name": "pass:rotate",
+              "kind": "method",
+              "signature": "pass:rotate(angle, ax, ay, az)",
+              "brief": "Rotates what follows by angle radians about an axis.",
+              "description": "",
+              "params": [
+                {
+                  "name": "angle",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Radians."
+                },
+                {
+                  "name": "ax",
+                  "type": "number",
+                  "optional": false,
+                  "description": ""
+                },
+                {
+                  "name": "ay",
+                  "type": "number",
+                  "optional": false,
+                  "description": ""
+                },
+                {
+                  "name": "az",
+                  "type": "number",
+                  "optional": false,
+                  "description": ""
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/pass.rs",
+                "line": 54
+              }
+            },
+            {
+              "id": "Pass.scale",
+              "name": "pass:scale",
+              "kind": "method",
+              "signature": "pass:scale(x, y, z)",
+              "brief": "Scales what follows.",
+              "description": "",
+              "params": [
+                {
+                  "name": "x",
+                  "type": "number",
+                  "optional": false,
+                  "description": ""
+                },
+                {
+                  "name": "y",
+                  "type": "number",
+                  "optional": true,
+                  "description": "Defaults to `x`."
+                },
+                {
+                  "name": "z",
+                  "type": "number",
+                  "optional": true,
+                  "description": "Defaults to `x`."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/pass.rs",
+                "line": 61
+              }
+            },
+            {
+              "id": "Pass.surface",
+              "name": "pass:surface",
+              "kind": "method",
+              "signature": "pass:surface(fn, opts)",
+              "brief": "Tessellates a parametric surface.",
+              "description": "The function is called once per grid vertex. Mesh UVs are the\nparameters remapped to 0..1 whatever the ranges are. Normals are\nsmooth, including across a seam where the surface closes on\nitself.\n\n```lua\npass:surface(function(u, v) return u, v, 0 end)\n```",
+              "params": [
+                {
+                  "name": "fn",
+                  "type": "fun(u: number, v: number): number, number, number",
+                  "optional": false,
+                  "description": "Maps parameters to a point."
+                },
+                {
+                  "name": "opts",
+                  "type": "{ u: number[]?, v: number[]?, segments: integer[]? }",
+                  "optional": true,
+                  "description": "Ranges\n(default `{ 0, 1 }`) and tessellation `{ nu, nv }`."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/pass.rs",
+                "line": 77
+              }
+            },
+            {
+              "id": "Pass.sphere",
+              "name": "pass:sphere",
+              "kind": "method",
+              "signature": "pass:sphere(x, y, z, radius)",
+              "brief": "Draws a sphere.",
+              "description": "",
+              "params": [
+                {
+                  "name": "x",
+                  "type": "number",
+                  "optional": false,
+                  "description": ""
+                },
+                {
+                  "name": "y",
+                  "type": "number",
+                  "optional": false,
+                  "description": ""
+                },
+                {
+                  "name": "z",
+                  "type": "number",
+                  "optional": false,
+                  "description": ""
+                },
+                {
+                  "name": "radius",
+                  "type": "number",
+                  "optional": false,
+                  "description": ""
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/pass.rs",
+                "line": 85
+              }
+            },
+            {
+              "id": "Pass.torus",
+              "name": "pass:torus",
+              "kind": "method",
+              "signature": "pass:torus(x, y, z, radius, thickness)",
+              "brief": "Draws a torus around the y axis.",
+              "description": "",
+              "params": [
+                {
+                  "name": "x",
+                  "type": "number",
+                  "optional": false,
+                  "description": ""
+                },
+                {
+                  "name": "y",
+                  "type": "number",
+                  "optional": false,
+                  "description": ""
+                },
+                {
+                  "name": "z",
+                  "type": "number",
+                  "optional": false,
+                  "description": ""
+                },
+                {
+                  "name": "radius",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Ring radius."
+                },
+                {
+                  "name": "thickness",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Tube radius."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/pass.rs",
+                "line": 94
+              }
+            },
+            {
+              "id": "Pass.label",
+              "name": "pass:label",
+              "kind": "method",
+              "signature": "pass:label(u, v, text)",
+              "brief": "Places an annotation on the model.",
+              "description": "`$...$` in the text is typeset as TeX with KaTeX.\n\n```lua\npass:label(0.25, 0.5, '$V = 2\\\\pi^2 R r^2$')\n```",
+              "params": [
+                {
+                  "name": "u",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Horizontal UV coordinate."
+                },
+                {
+                  "name": "v",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Vertical UV coordinate, top to bottom."
+                },
+                {
+                  "name": "text",
+                  "type": "string",
+                  "optional": false,
+                  "description": "Label text."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/pass.rs",
+                "line": 107
+              }
+            }
+          ]
+        },
+        {
+          "id": "Track",
+          "title": "Track",
+          "summary": "A keyframed value returned by `pipeline.timeline.track`.",
+          "items": [
+            {
+              "id": "Track.get",
+              "name": "track:get",
+              "kind": "method",
+              "signature": "track:get(time)",
+              "brief": "Value of the track at a time.",
+              "description": "",
+              "params": [
+                {
+                  "name": "time",
+                  "type": "number",
+                  "optional": true,
+                  "description": "Defaults to the current time."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": "The interpolated value."
+                }
+              ],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/track.rs",
+                "line": 18
+              }
+            },
+            {
+              "id": "Track.getName",
+              "name": "track:getName",
+              "kind": "method",
+              "signature": "track:getName()",
+              "brief": "Name given to pipeline.timeline.track.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "string",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/api/track.rs",
+                "line": 23
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rust",
+      "title": "Rust API",
+      "summary": "The crates behind the two wasm stages.",
+      "sections": [
+        {
+          "id": "pipeline_script",
+          "title": "pipeline-script",
+          "summary": "Lua 5.1 scripting stage of the pipeline.\n\nTurns a script and a time into a mesh, labels and measurements.",
+          "items": [
+            {
+              "id": "pipeline_script.respond",
+              "name": "respond",
+              "kind": "function",
+              "signature": "pub fn respond(request: &[u8]) -> Vec<u8>",
+              "brief": "Answers a ScriptRequest buffer with a ScriptResponse buffer.",
+              "description": "",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "&[u8]",
+                  "optional": false,
+                  "description": "A finished `ScriptRequest`."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Vec<u8>",
+                  "description": "A finished `ScriptResponse`."
+                }
+              ],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/lib.rs",
+                "line": 16
+              }
+            },
+            {
+              "id": "pipeline_script.MAX_KEYFRAMES",
+              "name": "MAX_KEYFRAMES",
+              "kind": "field",
+              "signature": "pub const MAX_KEYFRAMES: usize = 4096;",
+              "brief": "Maximum number of keyframes in one track.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/runtime.rs",
+                "line": 6
+              }
+            },
+            {
+              "id": "pipeline_script.Runtime",
+              "name": "Runtime",
+              "kind": "struct",
+              "signature": "pub struct Runtime {\n    pub duration: f64,\n}",
+              "brief": "A loaded script.",
+              "description": "Frames are evaluated in any order, so nothing here depends on how many\ntimes `Runtime::evaluate` ran. See the frame type.\n\n#### Examples\n\n```rust\nlet mut runtime = Runtime::default();\nlet frame = runtime.evaluate(0.5);\n```",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/runtime.rs",
+                "line": 21
+              }
+            },
+            {
+              "id": "pipeline_script.Runtime.duration",
+              "name": "Runtime::duration",
+              "kind": "field",
+              "signature": "pub duration: f64",
+              "brief": "Length of the timeline in seconds.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/runtime.rs",
+                "line": 23
+              }
+            },
+            {
+              "id": "pipeline_script.ScriptError",
+              "name": "ScriptError",
+              "kind": "enum",
+              "signature": "pub enum ScriptError {\n    Syntax { line: u32, message: String },\n    Runtime(String),\n}",
+              "brief": "Errors raised while running a script.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/runtime.rs",
+                "line": 29
+              }
+            },
+            {
+              "id": "pipeline_script.Result",
+              "name": "Result",
+              "kind": "type",
+              "signature": "pub type Result<T> = std::result::Result<T, ScriptError>;",
+              "brief": "Result of a script call.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/runtime.rs",
+                "line": 37
+              }
+            },
+            {
+              "id": "pipeline_script.Measure",
+              "name": "Measure",
+              "kind": "trait",
+              "signature": "pub trait Measure {\n    fn volume(&self) -> f64;\n    fn area(&self) -> f64;\n}",
+              "brief": "Something that can be measured.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/runtime.rs",
+                "line": 40
+              }
+            },
+            {
+              "id": "pipeline_script.Measure.volume",
+              "name": "Measure::volume",
+              "kind": "method",
+              "signature": "fn volume(&self) -> f64",
+              "brief": "Enclosed volume, meaningful for closed surfaces.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/runtime.rs",
+                "line": 42
+              }
+            },
+            {
+              "id": "pipeline_script.Measure.area",
+              "name": "Measure::area",
+              "kind": "method",
+              "signature": "fn area(&self) -> f64",
+              "brief": "Total surface area.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/runtime.rs",
+                "line": 45
+              }
+            },
+            {
+              "id": "pipeline_script.Runtime.evaluate",
+              "name": "Runtime::evaluate",
+              "kind": "method",
+              "signature": "pub fn evaluate(&mut self, time: f64) -> Result<Vec<u8>>",
+              "brief": "Evaluates the scene at time.",
+              "description": "Runs `pipeline.update(time)` and then `pipeline.draw(pass)`.",
+              "params": [
+                {
+                  "name": "time",
+                  "type": "f64",
+                  "optional": false,
+                  "description": "Seconds from the start of the timeline."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Result<Vec<u8>>",
+                  "description": "The encoded `Frame`, or the script's error."
+                }
+              ],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/runtime.rs",
+                "line": 57
+              }
+            },
+            {
+              "id": "pipeline_script.Runtime.handle",
+              "name": "Runtime::handle",
+              "kind": "method",
+              "signature": "pub fn handle(&mut self, request: &[u8]) -> Vec<u8>",
+              "brief": "Handles one request buffer.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "tests/fixtures/pipeline-script/src/runtime.rs",
+                "line": 63
+              }
+            }
+          ]
+        },
+        {
+          "id": "pipeline_view",
+          "title": "pipeline-view",
+          "summary": "Bevy WebGPU viewport stage of the pipeline.",
+          "items": [
+            {
+              "id": "pipeline_view.run",
+              "name": "run",
+              "kind": "function",
+              "signature": "pub fn run(canvas: &str, on_event: js_sys::Function)",
+              "brief": "Starts the view on the canvas matched by canvas (a CSS selector).",
+              "description": "`on_event` receives every `ViewEvent` buffer as a `Uint8Array`.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "tests/fixtures/pipeline-view/src/lib.rs",
+                "line": 5
+              }
+            },
+            {
+              "id": "pipeline_view.frame",
+              "name": "frame",
+              "kind": "function",
+              "signature": "pub fn frame(response: &[u8])",
+              "brief": "Shows a frame: a ScriptResponse buffer whose body is a Frame.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "tests/fixtures/pipeline-view/src/lib.rs",
+                "line": 10
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
