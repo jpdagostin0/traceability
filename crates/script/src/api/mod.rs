@@ -1,5 +1,6 @@
 //! The Lua API: the `pipeline` global and the objects scripts receive.
 
+mod callbacks;
 mod math;
 mod pass;
 mod sandbox;
@@ -14,6 +15,7 @@ use mlua::{FromLuaMulti, Function, IntoLuaMulti, Lua, MultiValue, Table};
 use crate::logs::Logs;
 use crate::timeline::Track;
 
+pub(crate) use callbacks::{check, conf, draw, load, update};
 pub(crate) use pass::Pass;
 
 /// State the Lua functions share with the runtime.
