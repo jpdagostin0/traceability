@@ -57,24 +57,47 @@ export async function openSharedProject(engine: Engine, store: FileStore): Promi
 }
 
 // A script that fails to load still counts, so the playhead moves once it is fixed.
-const settled = (state: EngineState) => (state.info !== null || state.problem !== null) && state.status !== 'loading';
+const scriptSettled = (state: EngineState) => state.info !== null || state.problem !== null;
+
+/**
+ * The view takes a camera only after reporting its own: a pose sent right at
+ * `ready` is overwritten by the view's initial one.
+ */
+const viewSettled = (state: EngineState) =>
+  state.status === 'failed' || state.status === 'unsupported' || (state.status === 'ready' && state.camera !== null);
+
+/** How long the playhead waits for a view that started but has not reported a camera. */
+const viewPatience = 4000;
 
 /** Moves the playhead and camera once the script has loaded and the view has started (or failed to). */
 function showWhenReady(engine: Engine, project: SharedProject) {
+  const seek = () => {
+    engine.pause();
+    engine.seek(project.time);
+  };
   const apply = () => {
-    const state = engine.getState();
-    if (project.camera && state.status === 'ready') {
+    if (project.camera && engine.getState().status === 'ready') {
       engine.showView({ time: project.time, camera: project.camera });
     } else {
-      engine.pause();
-      engine.seek(project.time);
+      seek();
     }
   };
-  if (settled(engine.getState())) return apply();
+  let fallback: number | undefined;
+  const check = () => {
+    const state = engine.getState();
+    if (!scriptSettled(state)) return false;
+    if (viewSettled(state)) {
+      window.clearTimeout(fallback);
+      apply();
+      return true;
+    }
+    // A view that never reports a camera must not hold the playhead back; the camera still follows if it does.
+    fallback ??= window.setTimeout(seek, viewPatience);
+    return false;
+  };
+  if (check()) return;
   const unsubscribe = engine.subscribe(() => {
-    if (!settled(engine.getState())) return;
-    unsubscribe();
-    apply();
+    if (check()) unsubscribe();
   });
 }
 
