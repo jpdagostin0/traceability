@@ -29,10 +29,13 @@ pub struct Hit {
     pub uv: Vec2,
     pub position: Vec3,
     pub normal: Vec3,
+    /// Index of the triangle hit, -1 when unknown.
+    pub triangle: i32,
 }
 
 pub fn pick(phase: proto::PickPhase, hit: Option<Hit>) {
     let mut builder = FlatBufferBuilder::new();
+    let triangle = hit.as_ref().map_or(-1, |hit| hit.triangle);
     let structs = hit.map(|hit| {
         (
             proto::Vec2::new(hit.uv.x, hit.uv.y),
@@ -48,6 +51,7 @@ pub fn pick(phase: proto::PickPhase, hit: Option<Hit>) {
             uv: structs.as_ref().map(|s| &s.0),
             position: structs.as_ref().map(|s| &s.1),
             normal: structs.as_ref().map(|s| &s.2),
+            triangle,
         },
     );
     send(builder, proto::ViewEventBody::Pick, pick.as_union_value());
@@ -69,6 +73,24 @@ pub fn camera_changed(pose: &Pose) {
         builder,
         proto::ViewEventBody::CameraChanged,
         changed.as_union_value(),
+    );
+}
+
+/// Tells overlays where the camera is this frame.
+pub fn camera_moved(pose: &Pose, fov: f32) {
+    let mut builder = FlatBufferBuilder::new();
+    let pose = wire_pose(pose);
+    let moved = proto::CameraMoved::create(
+        &mut builder,
+        &proto::CameraMovedArgs {
+            pose: Some(&pose),
+            fov,
+        },
+    );
+    send(
+        builder,
+        proto::ViewEventBody::CameraMoved,
+        moved.as_union_value(),
     );
 }
 

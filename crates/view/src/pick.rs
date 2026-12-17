@@ -1,4 +1,5 @@
-//! Turns primary-button drags into `Pick` events for the annotation tools.
+//! Turns primary-button drags into `Pick` events for the annotation tools,
+//! and pointer moves with no button held into `Hover` picks for tooltips.
 
 use bevy::math::Affine3A;
 use bevy::picking::mesh_picking::ray_cast::{Backfaces, ray_mesh_intersection};
@@ -22,6 +23,13 @@ struct Pointer {
 struct Drag {
     active: bool,
     last: Option<Vec2>,
+}
+
+/// What the last `Hover` pick reported.
+#[derive(Default)]
+struct Hovering {
+    position: Option<Vec2>,
+    hit: bool,
 }
 
 pub fn plugin(app: &mut App) {
@@ -71,7 +79,26 @@ fn cast(
         uv: hit.uv?,
         position: hit.point,
         normal: hit.normal.normalize_or_zero(),
+        triangle: hit.triangle_index.and_then(|i| i32::try_from(i).ok()).unwrap_or(-1),
     })
+}
+
+/// Reports what lies under a free-moving pointer, once per move.
+fn hover(
+    position: Option<Vec2>,
+    idle: bool,
+    state: &mut Hovering,
+    cast: impl Fn(Option<Vec2>) -> Option<Hit>,
+) {
+    if !idle || position == state.position {
+        return;
+    }
+    state.position = position;
+    let hit = cast(position);
+    if hit.is_some() || state.hit {
+        state.hit = hit.is_some();
+        events::pick(PickPhase::Hover, hit);
+    }
 }
 
 fn pick(
@@ -82,10 +109,15 @@ fn pick(
     camera: Single<(&Camera, &GlobalTransform), With<PanOrbitCamera>>,
     model: Res<Model>,
     mut drag: Local<Drag>,
+    mut hovering: Local<Hovering>,
 ) {
     let (camera, transform) = *camera;
     let pointer = pointer(&window, &buttons, &touches);
     let cast = |position| cast(position, camera, transform, &model);
+    let idle = !drag.active
+        && buttons.get_pressed().next().is_none()
+        && touches.iter().next().is_none();
+    hover(pointer.position, idle, &mut hovering, cast);
 
     if *tool == Tool::Orbit {
         if std::mem::take(&mut drag.active) {
