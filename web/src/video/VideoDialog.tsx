@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useEngine } from '../engine/react';
 import type { ScriptInfo } from '../engine/types';
-import { encodableFormats, renderVideo, type RenderProgress } from './render';
+import type { RenderProgress } from './render';
 import { defaultFps, evenSize, fileName, frameCount, validate, type VideoSettings, type VideoSize } from './settings';
 import { sizeKey, VideoFields, type VideoForm } from './VideoFields';
 
@@ -12,6 +12,9 @@ type Phase =
   | { kind: 'failed'; message: string };
 
 const defaultSize = { width: 1920, height: 1080 };
+
+/** The encoder and muxer load with the first dialog, not with the page. */
+const loadRender = () => import('./render');
 
 /** The viewport tile's size in device pixels, or 1920 x 1080 when it is not on screen. */
 function viewportSize(): VideoSize {
@@ -112,11 +115,14 @@ export function VideoDialog({ info, onClose }: { info: ScriptInfo; onClose(): vo
   useEffect(() => {
     let current = true;
     setEncodable(null);
-    void encodableFormats({ width, height }, quality).then((list) => {
-      if (!current) return;
-      setEncodable(list);
-      setForm((form) => (list.length > 0 && !list.includes(form.format) ? { ...form, format: list[0] } : form));
-    });
+    void loadRender()
+      .then(({ encodableFormats }) => encodableFormats({ width, height }, quality))
+      .then((list) => {
+        if (!current) return;
+        setEncodable(list);
+        setForm((form) => (list.length > 0 && !list.includes(form.format) ? { ...form, format: list[0] } : form));
+      })
+      .catch(() => current && setEncodable([]));
     return () => {
       current = false;
     };
@@ -131,6 +137,7 @@ export function VideoDialog({ info, onClose }: { info: ScriptInfo; onClose(): vo
     setPhase({ kind: 'rendering', progress: null });
     const started = performance.now();
     try {
+      const { renderVideo } = await loadRender();
       const blob = await renderVideo(engine, settings, {
         signal: controller.signal,
         onProgress: (progress) => setPhase({ kind: 'rendering', progress }),
