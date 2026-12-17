@@ -1,0 +1,86 @@
+/* Dialogs opened from the menus. */
+.app-modal {
+  width: min(30rem, calc(100vw - 1rem));
+  padding: 0.9rem 1.1rem 1rem;
+  border: 1px solid var(--mk-border);
+  background: var(--mk-surface);
+  color: var(--mk-foreground);
+  box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.35);
+}
+
+.app-modal::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.app-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.7rem;
+}
+
+.app-modal-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.app-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.4rem;
+  margin-top: 0.8rem;
+}
+
+.app-modal-note {
+  color: var(--mk-muted);
+  font-size: 0.75rem;
+}
+
+.packages-dialog {
+  width: min(40rem, calc(100vw - 1rem));
+}
+
+.packages-list {
+  max-height: 60vh;
+  margin: 0.6rem 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  border-top: 1px solid var(--mk-border);
+}
+
+.packages-entry {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--mk-border);
+}
+
+.packages-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.packages-name {
+  color: var(--mk-green);
+  font-weight: 600;
+}
+
+.packages-summary {
+  margin: 0.2rem 0;
+  color: var(--mk-muted);
+  font-size: 0.75rem;
+}
+
+.packages-commands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.6rem;
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+.packages-commands code {
+  color: var(--mk-orange);
+}

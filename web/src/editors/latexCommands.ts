@@ -1,7 +1,9 @@
 import { StateEffect, StateField, type Extension } from '@codemirror/state';
 import { Decoration, EditorView } from '@codemirror/view';
 import type { ViewSpec } from '../engine/types';
+import { loadsPackage, packageEdit } from '../latex/packages';
 import { figureSource, freshViewLabel } from '../latex/view';
+import { editorText } from '../shell/editorText';
 
 // Lets the rest of the UI edit the LaTeX document through its CodeMirror view,
 // so changes are undoable and reach `onChange` like typing does.
@@ -89,6 +91,30 @@ export function embedView(spec: ViewSpec): boolean {
   if (!view) return false;
   const label = freshViewLabel(view.state.doc.toString());
   return insertBlock(view, figureSource(spec, label));
+}
+
+/**
+ * Adds `\usepackage{name}` to the preamble, through the LaTeX editor when it
+ * is open, else to the stored text. False when the document loads it already.
+ */
+export function insertPackage(name: string): boolean {
+  const view = current?.dom.isConnected ? current : null;
+  const source = view ? view.state.doc.toString() : editorText.latex.get();
+  if (loadsPackage(source, name)) return false;
+  const edit = packageEdit(source, name);
+  if (!view) {
+    editorText.latex.set(source.slice(0, edit.from) + edit.insert + source.slice(edit.from));
+    return true;
+  }
+  view.dispatch({
+    changes: edit,
+    effects: [flash.of({ from: edit.from, to: edit.from + edit.insert.length }), EditorView.scrollIntoView(edit.from, { y: 'center' })],
+    userEvent: 'input.package',
+  });
+  window.setTimeout(() => {
+    if (view.dom.isConnected) view.dispatch({ effects: flash.of(null) });
+  }, flashTime);
+  return true;
 }
 
 /** Inserts an `\includegraphics` of the project image `path`. False when no LaTeX editor is open. */
