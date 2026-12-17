@@ -1,0 +1,144 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEngine } from '../engine/react';
+import { GraphicSource } from '../latex/Graphic';
+import { Typeset } from '../latex/Typeset';
+import { engineLease } from '../project/lease';
+import { errorMessage } from '../shell/format';
+import { demosHref } from '../shell/route';
+import { usePlaybackKeys } from '../shell/usePlaybackKeys';
+import { loadChapter, neighbours, series } from './catalog';
+import { OpenInPlayground } from './OpenInPlayground';
+import { ReaderView } from './ReaderView';
+import { chapterScene } from './scene';
+import { license, type Chapter, type ChapterContent } from './types';
+
+const external = { target: '_blank', rel: 'noopener noreferrer' } as const;
+
+/** "Adapted from …": the video, the source files and the licence, under every chapter. */
+function Attribution({ chapter }: { chapter: Chapter }) {
+  const { video, sources } = chapter.meta;
+  return (
+    <footer className="demos-attribution" data-testid="demo-attribution">
+      <p>
+        Adapted from 3Blue1Brown's{' '}
+        <a href={video.url} {...external}>
+          {video.title}
+        </a>{' '}
+        (
+        <a href={license.url} {...external}>
+          {license.name}
+        </a>
+        ) by Grant Sanderson. Scene code:{' '}
+        {sources.map((source, i) => (
+          <span key={source.file}>
+            {i > 0 && ', '}
+            <a href={source.url} {...external}>
+              <code>{source.file}</code>
+            </a>
+          </span>
+        ))}{' '}
+        in 3b1b/videos. Text and scene rewritten for Traceability.
+      </p>
+    </footer>
+  );
+}
+
+function Neighbours({ chapter }: { chapter: Chapter }) {
+  const { previous, next } = neighbours(chapter);
+  return (
+    <nav className="demos-neighbours" aria-label="Chapters">
+      {previous ? (
+        <a href={demosHref(previous)} rel="prev">
+          <i className="bi bi-arrow-left" aria-hidden /> {previous.meta.title}
+        </a>
+      ) : (
+        <span />
+      )}
+      {next && (
+        <a href={demosHref(next)} rel="next">
+          {next.meta.title} <i className="bi bi-arrow-right" aria-hidden />
+        </a>
+      )}
+    </nav>
+  );
+}
+
+/** The chapter's files once fetched, or why they could not be. */
+function useContent(chapter: Chapter): { content: ChapterContent | null; error: string | null } {
+  const [state, setState] = useState<{ chapter: Chapter; content: ChapterContent | null; error: string | null }>({ chapter, content: null, error: null });
+  useEffect(() => {
+    let live = true;
+    loadChapter(chapter).then(
+      (content) => live && setState({ chapter, content, error: null }),
+      (error: unknown) => live && setState({ chapter, content: null, error: errorMessage(error) }),
+    );
+    return () => {
+      live = false;
+    };
+  }, [chapter]);
+  return state.chapter === chapter ? state : { content: null, error: null };
+}
+
+/**
+ * `#/demos/<series>/<slug>`: the typeset chapter beside its live render.
+ * The scene runs in the shared engine through `engineLease`, so the
+ * playground's texts and files are never touched.
+ */
+export function Reader({ chapter }: { chapter: Chapter }) {
+  const engine = useEngine();
+  const { content, error } = useContent(chapter);
+  const text = useRef<HTMLDivElement>(null);
+  usePlaybackKeys(true);
+
+  useEffect(() => {
+    if (!content) return;
+    engineLease.show(engine, chapterScene(chapter, content)).catch((e: unknown) => console.warn(`demos/${chapter.slug}:`, errorMessage(e)));
+  }, [engine, chapter, content]);
+
+  useEffect(() => {
+    text.current?.scrollTo({ top: 0 });
+  }, [chapter]);
+
+  const images = content?.images;
+  const resolveImage = useMemo(() => (path: string) => images?.get(path.replace(/^\.\//, '')) ?? null, [images]);
+  const seriesTitle = series.find((s) => s.id === chapter.series)?.title ?? chapter.series;
+
+  return (
+    <div className="demos-reader">
+      <div className="demos-reader-text" ref={text}>
+        <div className="demos-reader-head">
+          <nav className="demos-crumbs" aria-label="Breadcrumb">
+            <a href={demosHref()}>Demos</a>
+            <i className="bi bi-chevron-right" aria-hidden />
+            <span>{seriesTitle}</span>
+            <i className="bi bi-chevron-right" aria-hidden />
+            <span>Chapter {chapter.meta.order}</span>
+            {chapter.meta.draft && <span className="demos-badge">Draft</span>}
+          </nav>
+          <OpenInPlayground chapter={chapter} />
+        </div>
+        {error && (
+          <div className="alert alert-danger small m-3" role="alert">
+            The chapter could not be loaded: {error}
+          </div>
+        )}
+        {content ? (
+          <GraphicSource value={resolveImage}>
+            <Typeset source={content.tex} />
+          </GraphicSource>
+        ) : (
+          !error && (
+            <div className="demos-reader-loading">
+              <span className="spinner-border spinner-border-sm" aria-hidden /> Loading the chapter…
+            </div>
+          )
+        )}
+        <Attribution chapter={chapter} />
+        <Neighbours chapter={chapter} />
+      </div>
+      <aside className="demos-reader-render" aria-label="Live render">
+        <ReaderView />
+      </aside>
+    </div>
+  );
+}
