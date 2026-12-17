@@ -5,5 +5,6 @@ mod allocator;
 #[cfg(target_arch = "wasm32")]
 mod host;
 mod respond;
+pub mod timeline;
 
 pub use respond::respond;
