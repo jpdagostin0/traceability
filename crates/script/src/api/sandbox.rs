@@ -1,8 +1,9 @@
 //! Restricts the standard library and captures `print`.
 //!
-//! Only the base, `string`, `table` and `math` libraries are opened. Real files
-//! cannot be read (`require` only sees project files), and `load`/`loadstring` accept source text only:
-//! precompiled bytecode is not verified by Lua 5.1 and could corrupt the VM.
+//! Only the base, `string`, `table` and `math` libraries are opened. Real
+//! files cannot be read (`require` only sees project files), and
+//! `load`/`loadstring` accept source text only: Lua 5.1 does not verify
+//! precompiled bytecode, which could corrupt the VM.
 
 use std::rc::Rc;
 

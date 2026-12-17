@@ -95,11 +95,9 @@ pub(super) fn install_require(lua: &Lua, shared: &Rc<Shared>) -> mlua::Result<()
     lua.globals().raw_set("require", require)
 }
 
-/// Lua's `require` over the project files (documented in the module comment,
-/// as the reference has no section for globals): `require 'a.b'` runs `a/b.lua`, or `a/b/init.lua` when that does not
-/// exist, with the module name as its argument, and returns what it returns
-/// (`true` when that is `nil`). Each module runs once per script load; later
-/// calls return the same value. Errors in a module report its file and line.
+/// Lua's `require` over the project files, as the module docs describe it
+/// (the reference has no section for globals). The module runs with its
+/// name as argument; a module required while it is still loading fails.
 fn require(
     lua: &Lua,
     shared: &Shared,
