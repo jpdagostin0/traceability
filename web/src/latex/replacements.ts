@@ -1,0 +1,165 @@
+import type * as Ast from '@unified-latex/unified-latex-types';
+import { wrapPars } from '@unified-latex/unified-latex-to-hast';
+import { htmlLike } from '@unified-latex/unified-latex-util-html-like';
+import { printRaw } from '@unified-latex/unified-latex-util-print-raw';
+import { argText, isMacro, lastArg, marked, optionalArg, text } from './ast';
+import type { FootnoteMark, HeadingMark, MathMark, Outline } from './outline';
+import { footnotesEnv, titleBlockEnv } from './outline';
+
+type Attributes = Record<string, string>;
+
+const el = (tag: string, attributes: Attributes, content: Ast.Node | Ast.Node[] = []) =>
+  htmlLike({ tag, attributes, content });
+
+const nothing = () => text('');
+
+const today = () =>
+  new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+
+function heading(tag: string) {
+  return (node: Ast.Macro) => {
+    const mark = marked<HeadingMark>(node);
+    const number = mark?.number ? [el('span', { className: 'tex-secnum' }, text(mark.number))] : [];
+    const attributes: Attributes = { className: 'tex-heading' };
+    if (mark) attributes.id = mark.id;
+    return el(tag, attributes, [...number, ...lastArg(node)]);
+  };
+}
+
+function reference(outline: Outline, parenthesised: boolean) {
+  return (node: Ast.Macro) => {
+    const key = argText(node);
+    const target = outline.labels.get(key);
+    if (!target?.number) {
+      return el('span', { className: 'tex-ref tex-ref-missing', title: `Undefined reference: ${key}` }, text('??'));
+    }
+    const label = parenthesised ? `(${target.number})` : target.number;
+    return el('a', { className: 'tex-ref', href: `#${target.id}` }, text(label));
+  };
+}
+
+/** Scene macros typeset as math wherever they are written. */
+function sceneValue(node: Ast.Macro): Ast.InlineMath {
+  return { type: 'inlinemath', content: [node] };
+}
+
+function titleBlock(outline: Outline) {
+  return () => {
+    const parts: Ast.Node[] = [];
+    if (outline.title) parts.push(el('h1', { className: 'tex-title' }, structuredClone(outline.title)));
+    if (outline.authors.length > 0) {
+      const authors = outline.authors.map((a) => el('span', { className: 'tex-author' }, structuredClone(a)));
+      parts.push(el('div', { className: 'tex-authors' }, authors));
+    }
+    const date = outline.date ? structuredClone(outline.date) : [text(today())];
+    if (date.length > 0) parts.push(el('div', { className: 'tex-date' }, date));
+    return el('header', { className: 'tex-titleblock' }, parts);
+  };
+}
+
+function footnotes(outline: Outline) {
+  return () =>
+    el('section', { className: 'tex-footnotes' }, [
+      el(
+        'ol',
+        {},
+        outline.footnotes.map((note, i) =>
+          el('li', { id: `tex-fn-${i + 1}` }, [
+            ...note,
+            text(' '),
+            el('a', { className: 'tex-fnback', href: `#tex-fnref-${i + 1}`, title: 'Back to the text' }, text('↩')),
+          ]),
+        ),
+      ),
+    ]);
+}
+
+function description(env: Ast.Environment) {
+  const items = env.content.filter((n): n is Ast.Macro => isMacro(n, 'item'));
+  const content = items.flatMap((item) => [
+    el('dt', {}, optionalArg(item) ?? []),
+    el('dd', {}, wrapPars(lastArg(item))),
+  ]);
+  return el('dl', { className: 'tex-description' }, content);
+}
+
+function block(tag: string, className: string) {
+  return (env: Ast.Environment) => el(tag, { className }, wrapPars(env.content));
+}
+
+/** Custom HTML for the commands and environments this typesetter supports beyond unified-latex's defaults. */
+export function replacements(outline: Outline) {
+  const macroReplacements: Record<string, (node: Ast.Macro) => Ast.Node> = {
+    documentclass: nothing,
+    usepackage: nothing,
+    title: nothing,
+    author: nothing,
+    date: nothing,
+    label: nothing,
+    newpage: nothing,
+    clearpage: nothing,
+    tableofcontents: nothing,
+    maketitle: titleBlock(outline),
+    section: heading('h2'),
+    subsection: heading('h3'),
+    subsubsection: heading('h4'),
+    ref: reference(outline, false),
+    eqref: reference(outline, true),
+    footnote: (node) => {
+      const number = marked<FootnoteMark>(node)?.number ?? 0;
+      return el('sup', { className: 'tex-fnref', id: `tex-fnref-${number}` }, [
+        el('a', { href: `#tex-fn-${number}` }, text(String(number))),
+      ]);
+    },
+    textsc: (node) => el('span', { className: 'textsc' }, lastArg(node)),
+    textup: (node) => el('span', { className: 'textup' }, lastArg(node)),
+    textnormal: (node) => el('span', { className: 'textnormal' }, lastArg(node)),
+    today: () => text(today()),
+    ldots: () => text('…'),
+    dots: () => text('…'),
+    textbackslash: () => text('\\'),
+    LaTeX: () => el('span', { className: 'tex-logo', 'aria-label': 'LaTeX' }, [
+      text('L'),
+      el('span', { className: 'tex-logo-a' }, text('a')),
+      text('T'),
+      el('span', { className: 'tex-logo-e' }, text('e')),
+      text('X'),
+    ]),
+    TeX: () => el('span', { className: 'tex-logo', 'aria-label': 'TeX' }, [
+      text('T'),
+      el('span', { className: 'tex-logo-e' }, text('e')),
+      text('X'),
+    ]),
+    ptime: sceneValue,
+    pvolume: sceneValue,
+    parea: sceneValue,
+    ptrack: sceneValue,
+  };
+
+  const environmentReplacements: Record<string, (env: Ast.Environment) => Ast.Macro | Ast.String | Ast.Environment> = {
+    [titleBlockEnv]: titleBlock(outline),
+    [footnotesEnv]: footnotes(outline),
+    abstract: (env) =>
+      el('div', { className: 'tex-abstract' }, [
+        el('div', { className: 'tex-abstract-title' }, text('Abstract')),
+        ...wrapPars(env.content),
+      ]),
+    quote: block('blockquote', 'tex-quote'),
+    quotation: block('blockquote', 'tex-quote'),
+    description,
+  };
+
+  for (const env of ['equation', 'align', 'gather', 'alignat', 'flalign', 'multline']) {
+    for (const name of [env, `${env}*`]) {
+      environmentReplacements[name] = (node) => {
+        const mark = marked<MathMark>(node);
+        const tex = mark?.tex ?? printRaw(node);
+        const attributes: Attributes = { className: 'tex-display', 'data-tex': tex };
+        if (mark) attributes.id = mark.id;
+        return el('div', attributes);
+      };
+    }
+  }
+
+  return { macroReplacements, environmentReplacements };
+}
