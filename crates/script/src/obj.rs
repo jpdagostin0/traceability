@@ -47,9 +47,9 @@ fn write_into(out: &mut impl ObjWriter<f32>, title: &str, mesh: &Mesh) -> std::i
     for &[x, y, z] in &mesh.normals {
         out.write_normal(x, y, z)?;
     }
-    for t in mesh.indices.chunks_exact(3) {
-        let corner = |i: u32| (i as usize + 1, Some(i as usize + 1), Some(i as usize + 1));
-        out.write_face(&[corner(t[0]), corner(t[1]), corner(t[2])])?;
+    let corner = |i: u32| (i as usize + 1, Some(i as usize + 1), Some(i as usize + 1));
+    for &[i, j, k] in mesh.indices.as_chunks::<3>().0 {
+        out.write_face(&[corner(i), corner(j), corner(k)])?;
     }
     Ok(())
 }

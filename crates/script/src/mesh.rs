@@ -137,7 +137,7 @@ impl Tessellator {
         self.triangulate(grid, points, base as u32, mesh);
         self.weld(grid, points);
         if self.is_closed(grid) && signed_volume(points, &mesh.indices[first_index..], base) < 0.0 {
-            for t in mesh.indices[first_index..].chunks_exact_mut(3) {
+            for t in mesh.indices[first_index..].as_chunks_mut::<3>().0 {
                 t.swap(1, 2);
             }
             for normal in &mut self.normals {
@@ -286,8 +286,10 @@ fn union(parent: &mut [u32], a: u32, b: u32) {
 fn signed_volume(points: &[DVec3], indices: &[u32], base: usize) -> f64 {
     let at = |i: u32| points[i as usize - base];
     indices
-        .chunks_exact(3)
-        .map(|t| at(t[0]).dot(at(t[1]).cross(at(t[2]))))
+        .as_chunks::<3>()
+        .0
+        .iter()
+        .map(|&[i, j, k]| at(i).dot(at(j).cross(at(k))))
         .sum::<f64>()
         / 6.0
 }

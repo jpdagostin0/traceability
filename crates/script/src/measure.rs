@@ -26,8 +26,8 @@ pub fn measure(positions: &[[f32; 3]], indices: &[u32]) -> Measures {
     };
     let mut volume = 0.0;
     let mut area = 0.0;
-    for t in indices.chunks_exact(3) {
-        let (a, b, c) = (at(t[0]), at(t[1]), at(t[2]));
+    for &[i, j, k] in indices.as_chunks::<3>().0 {
+        let (a, b, c) = (at(i), at(j), at(k));
         volume += a.dot(b.cross(c));
         area += (b - a).cross(c - a).length();
     }
