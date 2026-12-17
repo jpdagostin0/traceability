@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { defaultEmbedOptions } from '../embed/options';
 import { demosHref, parseRoute } from './route';
 
 describe('parseRoute', () => {
@@ -21,6 +22,16 @@ describe('parseRoute', () => {
       chapter: { series: 'calculus', slug: '02-derivative' },
     });
     expect(parseRoute('#/textbooksx')).toEqual({ page: 'playground' });
+  });
+
+  it('reads the embed route and its options', () => {
+    expect(parseRoute('#/embed')).toEqual({ page: 'embed', options: defaultEmbedOptions });
+    expect(parseRoute('#/embed/')).toEqual({ page: 'embed', options: defaultEmbedOptions });
+    expect(parseRoute('#/embed?autoplay=0&loop=off&controls=false&t=2.5&theme=light&interactive=0')).toEqual({
+      page: 'embed',
+      options: { autoplay: false, loop: false, controls: false, start: 2.5, theme: 'light', interactive: false },
+    });
+    expect(parseRoute('#/embedded')).toEqual({ page: 'playground' });
   });
 
   it('round-trips chapter links', () => {

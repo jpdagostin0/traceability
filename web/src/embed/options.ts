@@ -1,0 +1,67 @@
+/** Colours of an embed: `auto` keeps the viewer's theme (stored or system), else Monokai Dark or Light. */
+export type EmbedTheme = 'auto' | 'dark' | 'light';
+
+/** What an embed URL (`#/embed?...`) can set; everything else comes from the share payload. */
+export interface EmbedOptions {
+  /** Starts playing once the scene has loaded. */
+  autoplay: boolean;
+  /** Wraps at the end of the timeline, whatever the script declares. */
+  loop: boolean;
+  /** Shows the play button, time and scrubber. */
+  controls: boolean;
+  /** Seconds into the timeline the embed opens at. */
+  start: number;
+  theme: EmbedTheme;
+  /** Lets the viewer orbit and zoom the camera. */
+  interactive: boolean;
+}
+
+export const defaultEmbedOptions: EmbedOptions = {
+  autoplay: true,
+  loop: true,
+  controls: true,
+  start: 0,
+  theme: 'auto',
+  interactive: true,
+};
+
+const embedThemes: readonly EmbedTheme[] = ['auto', 'dark', 'light'];
+
+/** A flag parameter: `0`/`false`/`off`/`no` and `1`/`true`/`on`/`yes`; anything else keeps `fallback`. */
+function flag(value: string | null, fallback: boolean): boolean {
+  if (value === null) return fallback;
+  const v = value.trim().toLowerCase();
+  if (['0', 'false', 'off', 'no'].includes(v)) return false;
+  if (['1', 'true', 'on', 'yes', ''].includes(v)) return true;
+  return fallback;
+}
+
+/** Reads the query of an embed route (`autoplay=0&t=2.5&theme=light`); unknown or bad values fall back to the defaults. */
+export function parseEmbedOptions(query: string): EmbedOptions {
+  const params = new URLSearchParams(query);
+  const d = defaultEmbedOptions;
+  const start = Number(params.get('t'));
+  const theme = params.get('theme') as EmbedTheme | null;
+  return {
+    autoplay: flag(params.get('autoplay'), d.autoplay),
+    loop: flag(params.get('loop'), d.loop),
+    controls: flag(params.get('controls'), d.controls),
+    start: Number.isFinite(start) && start > 0 ? start : d.start,
+    theme: theme && embedThemes.includes(theme) ? theme : d.theme,
+    interactive: flag(params.get('interactive'), d.interactive),
+  };
+}
+
+/** The embed route for `options`, writing only what differs from the defaults: `#/embed?loop=0`. */
+export function embedHash(options: EmbedOptions): string {
+  const d = defaultEmbedOptions;
+  const params = new URLSearchParams();
+  for (const key of ['autoplay', 'loop', 'controls'] as const) {
+    if (options[key] !== d[key]) params.set(key, options[key] ? '1' : '0');
+  }
+  if (options.start > 0) params.set('t', String(Math.round(options.start * 1000) / 1000));
+  if (options.theme !== d.theme) params.set('theme', options.theme);
+  if (options.interactive !== d.interactive) params.set('interactive', options.interactive ? '1' : '0');
+  const query = params.toString();
+  return query ? `#/embed?${query}` : '#/embed';
+}

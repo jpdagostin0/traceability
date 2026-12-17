@@ -1,13 +1,16 @@
 import { useSyncExternalStore } from 'react';
+import { parseEmbedOptions, type EmbedOptions } from '../embed/options';
 
 /**
  * A page of the app; `target` names a docs entry to scroll to. On the demos
- * page, `chapter` is the chapter being read, else the gallery shows.
+ * page, `chapter` is the chapter being read, else the gallery shows. The
+ * embed page shows only the Render view of the `?s=` share payload.
  */
 export type Route =
   | { page: 'playground' }
   | { page: 'docs'; target: string | null }
-  | { page: 'demos'; chapter: ChapterRef | null };
+  | { page: 'demos'; chapter: ChapterRef | null }
+  | { page: 'embed'; options: EmbedOptions };
 
 /** A demo chapter by its folder: `demos/<series>/<slug>/`. */
 export interface ChapterRef {
@@ -27,6 +30,8 @@ export function parseRoute(hash: string): Route {
     const [series, slug] = path.split('/').slice(1).map(decodeURIComponent);
     return { page: 'demos', chapter: series && slug ? { series, slug } : null };
   }
+  const embed = /^embed\/?(?:\?(.*))?$/.exec(path);
+  if (embed) return { page: 'embed', options: parseEmbedOptions(embed[1] ?? '') };
   return { page: 'playground' };
 }
 
@@ -41,8 +46,8 @@ let cache: { hash: string; route: Route } | null = null;
 
 /**
  * The page addressed by the location hash: `#/` is the playground,
- * `#/docs/<id>` a docs entry, `#/textbooks` the textbook gallery and
- * `#/textbooks/<series>/<slug>` a chapter.
+ * `#/docs/<id>` a docs entry, `#/textbooks` the textbook gallery,
+ * `#/textbooks/<series>/<slug>` a chapter and `#/embed?<options>` the embed.
  */
 export function useRoute(): Route {
   const hash = useSyncExternalStore(subscribe, getHash);
