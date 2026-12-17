@@ -99,7 +99,7 @@ function frame(builder: flatbuffers.Builder, time: number) {
   const uv = vectorOfStructs(builder, mesh.uvs, 2, (k) => Vec2.createVec2(builder, mesh.uvs[k]!, mesh.uvs[k + 1]!));
   const c = vectorOfStructs(builder, mesh.uvs, 2, () => Color.createColor(builder, 0xa6 / 255, 0xe2 / 255, 0x2e / 255, 1));
   const indices = Mesh.createIndicesVector(builder, mesh.indices);
-  const meshOffset = Mesh.createMesh(builder, p, n, uv, c, indices);
+  const meshOffset = Mesh.createMesh(builder, p, n, uv, c, indices, 0);
   const labels = [
     Label.createLabel(builder, 0.72, 0.72, builder.createString('$V = 2\\pi^2 R r^2$'), 0),
     Label.createLabel(builder, 0.9, 0.94, builder.createString('outer ring'), 0),
