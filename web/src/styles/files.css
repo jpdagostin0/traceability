@@ -1,0 +1,141 @@
+/* The Files tile. Colours come from the Monokai variables in theme.css. */
+
+.panel-files {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--mk-background);
+  color: var(--mk-foreground);
+  font-size: 0.85rem;
+}
+
+.panel-files.is-drop-target {
+  outline: 2px dashed var(--mk-yellow);
+  outline-offset: -4px;
+  background: rgba(var(--mk-yellow-rgb), 0.08);
+}
+
+.files-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.35rem 0.5rem;
+  border-bottom: 1px solid var(--mk-border);
+  background: var(--mk-surface);
+}
+
+.btn-files-import {
+  color: var(--mk-foreground);
+  border: 1px solid var(--mk-border);
+  background: var(--mk-background);
+}
+
+.btn-files-import:hover {
+  color: var(--mk-background);
+  background: var(--mk-green);
+  border-color: var(--mk-green);
+}
+
+.files-total {
+  margin-left: auto;
+  color: var(--mk-comment);
+  font-variant-numeric: tabular-nums;
+}
+
+.files-empty {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 1rem;
+  text-align: center;
+  color: var(--mk-comment);
+}
+
+.files-empty .bi {
+  font-size: 1.8rem;
+}
+
+.files-empty p {
+  margin: 0;
+}
+
+.files-hint code {
+  color: var(--mk-orange);
+}
+
+.files-list {
+  flex: 1;
+  overflow: auto;
+  margin: 0;
+  padding: 0.25rem 0;
+  list-style: none;
+}
+
+.file-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.15rem 0.5rem;
+  min-height: 2rem;
+}
+
+.file-row:hover {
+  background: var(--mk-surface);
+}
+
+.file-thumb {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  color: var(--mk-blue);
+}
+
+.file-thumb img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 2px;
+}
+
+.file-path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono, monospace);
+  cursor: text;
+}
+
+.file-path.is-invalid {
+  color: var(--mk-red);
+}
+
+.file-rename {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono, monospace);
+}
+
+.file-size {
+  flex: none;
+  color: var(--mk-comment);
+  font-variant-numeric: tabular-nums;
+}
+
+.file-actions {
+  flex: none;
+  display: flex;
+  opacity: 0.35;
+}
+
+.file-row:hover .file-actions,
+.file-row:focus-within .file-actions {
+  opacity: 1;
+}
