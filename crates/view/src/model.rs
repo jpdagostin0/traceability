@@ -35,7 +35,9 @@ impl Geometry {
 
 #[derive(Resource)]
 pub struct Model {
-    mesh: Handle<Mesh>,
+    entity: Entity,
+    /// Created with the first frame: an empty mesh asset is an error to the renderer.
+    mesh: Option<Handle<Mesh>>,
     material: Handle<StandardMaterial>,
     texture: Handle<Image>,
     pub geometry: Geometry,
@@ -66,14 +68,9 @@ fn annotation_image(width: u32, height: u32, rgba: Vec<u8>) -> Image {
 
 fn spawn(
     mut commands: Commands,
-    mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut images: ResMut<Assets<Image>>,
 ) {
-    let mesh = meshes.add(Mesh::new(
-        PrimitiveTopology::TriangleList,
-        RenderAssetUsages::default(),
-    ));
     let texture = images.add(annotation_image(1, 1, vec![255; 4]));
     let material = materials.add(StandardMaterial {
         base_color_texture: Some(texture.clone()),
@@ -83,16 +80,18 @@ fn spawn(
         cull_mode: None::<Face>,
         ..default()
     });
-    commands.spawn((
-        ModelMesh,
-        Mesh3d(mesh.clone()),
-        MeshMaterial3d(material.clone()),
-        // The bounds change with every frame; culling a single mesh saves nothing.
-        NoFrustumCulling,
-        Visibility::Hidden,
-    ));
+    let entity = commands
+        .spawn((
+            ModelMesh,
+            MeshMaterial3d(material.clone()),
+            // The bounds change with every frame; culling a single mesh saves nothing.
+            NoFrustumCulling,
+            Visibility::Hidden,
+        ))
+        .id();
     commands.insert_resource(Model {
-        mesh,
+        entity,
+        mesh: None,
         material,
         texture,
         geometry: Geometry::default(),
@@ -152,6 +151,7 @@ fn read(mesh: Option<proto::Mesh>) -> Option<(Geometry, Vec<[f32; 4]>)> {
 }
 
 fn show_frame(
+    mut commands: Commands,
     mut model: ResMut<Model>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut visibility: Single<&mut Visibility, With<ModelMesh>>,
@@ -171,17 +171,34 @@ fn show_frame(
         warn!("ignored a frame whose indices do not match its vertices");
         return;
     };
-    let Some(mut mesh) = meshes.get_mut(&model.mesh) else {
-        return;
-    };
-
-    mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, geometry.positions.clone());
-    mesh.insert_attribute(Mesh::ATTRIBUTE_NORMAL, geometry.normals.clone());
-    mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, geometry.uvs.clone());
-    mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colors);
-    mesh.insert_indices(Indices::U32(geometry.indices.clone()));
-
     let empty = geometry.indices.is_empty();
+    let fill = |mesh: &mut Mesh| {
+        mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, geometry.positions.clone());
+        mesh.insert_attribute(Mesh::ATTRIBUTE_NORMAL, geometry.normals.clone());
+        mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, geometry.uvs.clone());
+        mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colors);
+        mesh.insert_indices(Indices::U32(geometry.indices.clone()));
+    };
+    match &model.mesh {
+        // Updating the asset in place keeps its GPU buffers and the entity as they are.
+        Some(handle) => {
+            if let Some(mut mesh) = meshes.get_mut(handle) {
+                fill(&mut mesh);
+            }
+        }
+        None if !empty => {
+            let mut mesh = Mesh::new(
+                PrimitiveTopology::TriangleList,
+                RenderAssetUsages::default(),
+            );
+            fill(&mut mesh);
+            let handle = meshes.add(mesh);
+            commands.entity(model.entity).insert(Mesh3d(handle.clone()));
+            model.mesh = Some(handle);
+        }
+        None => {}
+    }
+
     **visibility = if empty {
         Visibility::Hidden
     } else {
