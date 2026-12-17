@@ -79,6 +79,12 @@ rendered from HTML are drawn onto its surface.
   the UV and world position, and the nearest label or callout, which is
   highlighted.
 
+### Docs
+- R21. The Docs page is generated: Doxygen comments in the Rust sources are
+  converted with `doxygen-bindgen` into the Lua and Rust API reference.
+- R22. The same data feeds editor completion and the lua-language-server
+  definition file, so the three cannot drift apart.
+
 ### Embedded views and PDF
 - R23. A `\pview` command in the LaTeX document shows the scene at a given
   time from a given camera, rendered live from the running script, as a
@@ -108,12 +114,6 @@ rendered from HTML are drawn onto its surface.
   (H.264) or WebM (VP9) file in the browser, at a chosen range, frame rate
   (default 24 fps), resolution and quality, with or without annotations,
   showing progress and allowing cancel (section 9).
-
-### Docs
-- R21. The Docs page is generated: Doxygen comments in the Rust sources are
-  converted with `doxygen-bindgen` into the Lua and Rust API reference.
-- R22. The same data feeds editor completion and the lua-language-server
-  definition file, so the three cannot drift apart.
 
 ## 2. Architecture
 
