@@ -18,7 +18,7 @@ local scene = m.Scene({ title = 'The paradox of the derivative' })
 
 -- Everything stays inside x = -5.3 .. 5.3, the part of the frame a 4:3 figure shows.
 local road = m.NumberLine({ x_range = { 0, 12, 1 }, length = 9.0, include_tip = false, color = m.GREY_B })
-road:move_to(m.vec(0, 3.0, 0))
+road:move_to(m.vec(-0.45, 3.0, 0))
 road:add_numbers({ 0, 2, 4, 6, 8, 10, 12 }, { font_size = 22 })
 local road_label = m.Tex('s\\ (\\text{m})', { font_size = 30 }):next_to(road, m.RIGHT, m.SMALL_BUFF)
 
