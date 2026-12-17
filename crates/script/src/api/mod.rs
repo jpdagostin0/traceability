@@ -1,5 +1,6 @@
 //! The Lua API: the `pipeline` global and the objects scripts receive.
 
+mod builtin;
 mod callbacks;
 mod fs;
 mod mat;

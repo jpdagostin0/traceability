@@ -7,6 +7,8 @@
 //! `require 'a.b'` loads the module `a/b.lua`, or `a/b/init.lua`, from the
 //! same files and returns its value (`true` when it returns nothing). Each
 //! module runs once per script load; errors in it name its file and line.
+//! Modules not found in the project come from the built-in library:
+//! `require 'manim'` loads manim-lite, a port of the manim animation library.
 //!
 //! ```lua
 //! local gear = require 'shapes.gear'   -- shapes/gear.lua
@@ -19,7 +21,7 @@ use std::rc::Rc;
 use mlua::chunk::ChunkMode;
 use mlua::{Lua, LuaString, Table, Value};
 
-use super::{Shared, shared_function};
+use super::{Shared, builtin, shared_function};
 
 pub(super) fn create(lua: &Lua, shared: &Rc<Shared>) -> mlua::Result<Table> {
     let fs = lua.create_table()?;
@@ -116,10 +118,19 @@ fn require(
     }
     let base = name.replace('.', "/");
     let candidates = [format!("{base}.lua"), format!("{base}/init.lua")];
-    let Some((path, source)) = candidates
+    // Project files come first, so a project can carry its own copy of a
+    // built-in module.
+    let found = candidates
         .iter()
-        .find_map(|path| Some((path, shared.files.get(path)?)))
-    else {
+        .find_map(|path| {
+            let source = shared.files.get(path)?;
+            Some((crate::files::normalize(path).unwrap_or_default(), source))
+        })
+        .or_else(|| {
+            let (path, source) = builtin::module(&name)?;
+            Some((format!("<builtin>/{path}"), source.as_bytes()))
+        });
+    let Some((path, source)) = found else {
         return Err(mlua::Error::runtime(format!(
             "module '{name}' not found:\n\tno file '{}'\n\tno file '{}'",
             candidates[0], candidates[1]
@@ -127,10 +138,7 @@ fn require(
     };
     let chunk = lua
         .load(source)
-        .set_name(format!(
-            "@{}",
-            crate::files::normalize(path).unwrap_or_default()
-        ))
+        .set_name(format!("@{path}"))
         .set_mode(ChunkMode::Text)
         .into_function()?;
     loading.borrow_mut().insert(name.clone());
