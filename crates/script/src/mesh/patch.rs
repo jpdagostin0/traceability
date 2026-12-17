@@ -8,9 +8,13 @@ use super::{Grid, MAX_VERTICES, Mesh, MeshError, unit_normal};
 /// and `u1, v1` where `(1, 1)` lands.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct UvRect {
+    /// `u` at grid parameter 0.
     pub u0: f64,
+    /// `v` at grid parameter 0.
     pub v0: f64,
+    /// `u` at grid parameter 1.
     pub u1: f64,
+    /// `v` at grid parameter 1.
     pub v1: f64,
 }
 
@@ -42,9 +46,13 @@ impl UvRect {
 /// Faces are wound counter-clockwise from that side.
 #[derive(Clone, Debug)]
 pub struct Patch {
+    /// Tessellation of the piece.
     pub grid: Grid,
+    /// One point per grid vertex.
     pub points: Vec<DVec3>,
+    /// Outward normal at each point.
     pub normals: Vec<DVec3>,
+    /// Where the piece lands in UV space.
     pub uv: UvRect,
 }
 

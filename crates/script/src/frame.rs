@@ -54,11 +54,13 @@ pub struct Shape {
     pub name: String,
     /// First triangle of the shape in the frame mesh.
     pub first_triangle: u32,
+    /// Number of triangles of the shape.
     pub triangle_count: u32,
     /// Key dimensions as given, times the transform's mean scale.
     pub dimensions: Vec<(&'static str, f64)>,
-    /// World-space bounds.
+    /// World-space lower bound.
     pub min: [f32; 3],
+    /// World-space upper bound.
     pub max: [f32; 3],
     /// Enclosed volume; 0 for flat shapes, which the frame volume leaves out.
     pub volume: f64,
