@@ -104,6 +104,7 @@ fn hover(
     }
 }
 
+#[allow(clippy::too_many_arguments)]
 fn pick(
     tool: Res<Tool>,
     buttons: Res<ButtonInput<MouseButton>>,

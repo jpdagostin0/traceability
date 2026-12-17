@@ -155,7 +155,7 @@ fn read(mesh: Option<proto::Mesh>) -> Option<(Geometry, Vec<[f32; 4]>)> {
     colors.resize(count, [1.0; 4]);
 
     let indices: Vec<u32> = mesh.indices().into_iter().flatten().collect();
-    if indices.len() % 3 != 0 || indices.iter().any(|&i| i as usize >= count) {
+    if !indices.len().is_multiple_of(3) || indices.iter().any(|&i| i as usize >= count) {
         return None;
     }
     Some((

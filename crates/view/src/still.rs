@@ -86,7 +86,6 @@ fn target_image(width: u32, height: u32) -> Image {
 }
 
 /// Sets up the camera and mesh for the next queued still.
-#[allow(clippy::too_many_arguments)]
 fn start(
     mut commands: Commands,
     mut stills: ResMut<Stills>,
