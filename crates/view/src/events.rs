@@ -1,0 +1,82 @@
+//! Encoding of the `ViewEvent` messages sent to the page.
+
+use bevy::prelude::*;
+use bevy::render::renderer::RenderAdapterInfo;
+use pipeline_proto as proto;
+use pipeline_proto::flatbuffers::{FlatBufferBuilder, UnionWIPOffset, WIPOffset};
+
+use crate::bridge;
+
+fn send(
+    mut builder: FlatBufferBuilder,
+    body_type: proto::ViewEventBody,
+    body: WIPOffset<UnionWIPOffset>,
+) {
+    let event = proto::ViewEvent::create(
+        &mut builder,
+        &proto::ViewEventArgs {
+            body_type,
+            body: Some(body),
+        },
+    );
+    builder.finish(event, None);
+    bridge::emit(builder.finished_data());
+}
+
+/// A point on the model under the pointer.
+pub struct Hit {
+    pub uv: Vec2,
+    pub position: Vec3,
+    pub normal: Vec3,
+}
+
+pub fn pick(phase: proto::PickPhase, hit: Option<Hit>) {
+    let mut builder = FlatBufferBuilder::new();
+    let structs = hit.map(|hit| {
+        (
+            proto::Vec2::new(hit.uv.x, hit.uv.y),
+            proto::Vec3::new(hit.position.x, hit.position.y, hit.position.z),
+            proto::Vec3::new(hit.normal.x, hit.normal.y, hit.normal.z),
+        )
+    });
+    let pick = proto::Pick::create(
+        &mut builder,
+        &proto::PickArgs {
+            phase,
+            hit: structs.is_some(),
+            uv: structs.as_ref().map(|s| &s.0),
+            position: structs.as_ref().map(|s| &s.1),
+            normal: structs.as_ref().map(|s| &s.2),
+        },
+    );
+    send(builder, proto::ViewEventBody::Pick, pick.as_union_value());
+}
+
+/// Reports the adapter once the renderer has put a first frame on screen.
+pub fn announce(adapter: Option<Res<RenderAdapterInfo>>, mut updates: Local<u32>) {
+    let Some(adapter) = adapter else {
+        return;
+    };
+    *updates += 1;
+    if *updates != 2 {
+        return;
+    }
+    let name = if adapter.name.is_empty() {
+        "WebGPU"
+    } else {
+        adapter.name.as_str()
+    };
+    let mut builder = FlatBufferBuilder::new();
+    let name = builder.create_string(name);
+    let ready = proto::ViewReady::create(
+        &mut builder,
+        &proto::ViewReadyArgs {
+            adapter: Some(name),
+        },
+    );
+    send(
+        builder,
+        proto::ViewEventBody::ViewReady,
+        ready.as_union_value(),
+    );
+}
