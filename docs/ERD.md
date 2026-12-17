@@ -50,6 +50,9 @@ rendered from HTML are drawn onto its surface.
   `conf` step, and a `pl` object (a `Pass`) that records what to draw (section 4).
 - R12. Runtime errors show in the editor on the offending line and never take
   the page down. A runaway script can be stopped.
+- R12a. A built-in `manim` library (`require 'manim'`, section 4) ports the
+  manim animation library: scenes of mobjects and animations evaluated at any
+  time, for turning 3Blue1Brown scenes into textbook figures.
 
 ### Model and timeline
 - R13. The model is a set of parametric surfaces `(u, v) -> (x, y, z)`
@@ -85,6 +88,11 @@ rendered from HTML are drawn onto its surface.
 - R20b. Hovering the model shows a tooltip: the shape's name and dimensions,
   the UV and world position, and the nearest label or callout, which is
   highlighted.
+- R20c. World-space drawings: thick lines, filled polygons, dots, arrows and
+  text with TeX, sized in world units, translucent where asked, and part of
+  stills, PDF figures and video. `t.view = '2d'` gives a flat orthographic
+  front view (pan and zoom, no orbit, no grid) with unlit colours painted in
+  order, for diagrams; `t.view.background` replaces the theme background.
 
 ### Docs
 - R21. The Docs page is generated: Doxygen comments in the Rust sources are
@@ -164,7 +172,10 @@ crates/script/     script stage: Lua runtime, tessellation, measurements, OBJ
 crates/view/       view stage: Bevy app
 crates/docgen/     API reference generator (doxygen-bindgen)
 lua/examples/      example scripts; default.lua is the playground default
-lua/library/       generated lua-language-server definitions
+lua/examples/manim/ manim library examples
+lua/library/       lua-language-server definitions: pipeline.lua generated,
+                   manim.lua written by hand
+crates/script/lua/ built-in Lua modules (the manim library)
 lua/.luarc.json    lua-language-server settings
 justfile           build recipes (`just --list`)
 web/               Vite + React app
@@ -193,6 +204,7 @@ web/               Vite + React app
 | `just proto` | regenerates `crates/proto/src/generated`, `web/src/proto` |
 | `just wasm [dev\|release]`, `just wasm-script`, `just wasm-view` | `web/src/wasm/{script,view}` |
 | `just docs` | `web/src/generated/api.json`, `lua/library/pipeline.lua` |
+| `cargo run --release -p pipeline-script --example bench [script]` | Evaluate timings of a script |
 | `just dev` | dev server with the lua-language-server bridge |
 | `just check` | `cargo test`, `just docs --check`, web typecheck |
 | `just site` / `just deploy` | release static site in `web/dist` / deployed to Cloudflare |
@@ -239,6 +251,25 @@ response the worker posts the string `"ready"`.
 Any request can be answered with `ScriptError`. `logs` carries what the script
 printed while the request ran.
 
+A `Frame` carries two meshes: `mesh`, the model (surfaces and solids: picked,
+measured, textured with the annotations, exported to OBJ), and `drawing`
+(lines, polygons, dots, arrows and text from `pl:line` and friends: none of
+that, UVs all zero). `Frame.view` is `t.view`, so the view and stills render
+every frame the way its script asks.
+
+`pl:text` needs TeX outlines while Lua runs, synchronously: the worker puts a
+MathJax 4 typesetter (`web/src/engine/tex.ts`, SVG output with the New
+Computer Modern font) on its global scope as `pipelineTex`, and the script
+stage calls `pipelineTex.toPaths(tex)` through a wasm-bindgen import
+(`crates/script/src/host.rs`). It answers one line per glyph or rule, an SVG
+matrix into em units (y up, baseline at 0), a tab and the path data; lyon
+fills them with the non-zero rule and the shapes are cached per text. MathJax
+loads rarer glyph ranges on demand; the worker preloads the usual ones
+(double-struck, calligraphic, script, fraktur, arrows, symbols, accents)
+before it reports ready, and a text that hits another range is drawn once
+its glyphs arrived, at the next evaluation. Outside the browser (`cargo
+test`) there is no renderer: text measures by an estimate and draws nothing.
+
 ### View stage
 
 wasm-bindgen surface:
@@ -270,8 +301,23 @@ function command(command: Uint8Array): void; // ViewCommand
 - `ResetCamera` eases to frame the model: from `angles` (yaw, pitch) when
   given, else from the default three-quarter view, or from the current angle
   with `keep_angles` ("fit").
-- `CameraMoved` (pose and vertical field of view) is sent for every rendered
-  frame in which the camera moved, so overlays (callouts) can follow it.
+- `CameraMoved` (pose, vertical field of view, `orthographic`) is sent for
+  every rendered frame in which the camera moved, so overlays (callouts) can
+  follow it.
+- Frames are drawn as up to four meshes (`crates/view/src/parts.rs`): model
+  and drawing, each split into opaque triangles and translucent ones (any
+  vertex alpha below 1), the translucent ones alpha-blended without depth
+  writes. Drawings use untextured materials with a depth bias, so a line on a
+  surface wins over it. Flat shading (`t.view.shading = 'flat'`) blends
+  everything, unlit and in index order: later triangles paint over earlier
+  ones as in a 2D canvas, with tone mapping off so colours stay exact.
+- `t.view` (`crates/view/src/style.rs`) switches the camera projection: an
+  orthographic camera shows `2 radius tan(fov / 2)` from top to bottom (the
+  orbit camera sets its scale to the radius), what the perspective camera
+  shows at its focus, so the same pose frames the same. `orbit = false` turns
+  orbiting off (pan and zoom stay) and, without camera keys, faces the camera
+  down `-z`. `grid` hides the ground grid; `background` replaces the theme's
+  clear colour. Stills read the same options from their frame.
 
 ### Engine (TypeScript)
 
@@ -363,6 +409,9 @@ t.annotations.volume = true   -- also a callout with the total volume
 t.annotations.bounds = false  -- add bounding box sizes
 t.annotations.unit = ''       -- '' = first track's unit without ²/³
 t.camera = {}                 -- camera keyframes, see below
+t.view = { projection = 'perspective', orbit = true, grid = true, shading = 'lit' }
+-- t.view = '2d': orthographic, no orbit, no grid, flat shading
+-- t.view.background = 0x000000 replaces the theme background
 ```
 
 `t.camera` lists camera poses pinned at times, one table per keyframe:
@@ -411,7 +460,17 @@ Uploaded project files are read-only to scripts.
 | `pipeline.fs.list(dir)` | Sorted paths of the files under `dir` (default: all) |
 
 `require 'a.b'` loads `a/b.lua` or `a/b/init.lua` from the project files,
-once per script load, like Lua 5.1's `require` with a single loader.
+once per script load, like Lua 5.1's `require` with a single loader. A module
+the project does not have comes from the built-in modules
+(`crates/script/src/api/builtin.rs`, sources in `crates/script/lua/`): today
+`manim` and its parts `manim.*`. Project files come first, so a project can
+carry a modified copy of a built-in module under the same name.
+
+### `pipeline.text`
+
+`pipeline.text.measure(text, size)` returns the width and height of the text
+`pl:text` would draw at `size` (one em in world units, 0.5 by default), for
+layouts computed before drawing.
 
 ### `mat` and `Matrix`
 
@@ -486,6 +545,12 @@ stay disabled at run time, so `just wasm-opt` enables SIMD validation.
 | `pl:stroke(points, opts)` | Freehand line `{ u1, v1, u2, v2, ... }` in UV space |
 | `pl:callout(x, y, z, text, opts)` | Floating label with a leader line to a world point |
 | `pl:autoAnnotate(opts)` | Callouts with each shape's name and dimensions, and the volume |
+| `pl:line(x1, y1, z1, x2, y2, z2, opts)` | Thick line in world space |
+| `pl:polyline(points, opts)` | Thick line through points (`closed` joins the ends) |
+| `pl:polygon(points, opts)` | Filled polygon (non-zero rule), optional outline |
+| `pl:dot(x, y, z, opts)` | Disc facing the camera (2D) or ball (3D) |
+| `pl:arrow(x1, y1, z1, x2, y2, z2, opts)` | Shaft and tip; the tip ends at the second point |
+| `pl:text(x, y, z, text, opts)` | Text with `$...$` TeX as filled glyphs in world space |
 
 Every shape takes a trailing `opts` table with `name` (shown on hover and in
 automatic annotations). Solids are built from patches with analytic normals,
@@ -506,6 +571,27 @@ frame.
 0..1 whatever the ranges are. Normals are smooth, including across a seam
 where the surface closes on itself, and point outwards for a closed surface.
 
+Drawings (`pl:line`, `pl:polyline`, `pl:polygon`, `pl:dot`, `pl:arrow`,
+`pl:text`; `crates/script/src/drawing/`) go into `Frame.drawing`, apart from
+the model: they are not picked, measured, annotated or exported to OBJ, and
+take no annotation texture. Sizes are world units and follow the transform
+(scaled by its mean scale). Options: `width` (0.04), `color` (`0xRRGGBB`,
+`'#rrggbb'` or `{ r, g, b, a }`; the current colour by default), `opacity`
+(multiplies alpha; below 1 the triangles blend), and `style`: `'flat'`
+ribbons with mitred joins facing the keyframed camera (down `-z` without
+keys), or `'tube'`s (octagonal, capped) that read from every side. The
+default is flat when `t.view.orbit` is off and tubes otherwise. `pl:polygon`
+fills with the current colour or `fill` (`false` for none) at `fillOpacity`
+and outlines with `stroke`; points are flattened onto their best-fit plane
+and filled with lyon's non-zero rule. `pl:arrow` takes `tipLength` (0.35, at
+most `maxTipRatio` 0.25 of the arrow) and `tipWidth`; tubes get a cone tip.
+`pl:dot` takes `radius` (0.08). `pl:text` takes `size` (one em, 0.5),
+`anchor` (`'center'`, words of `left right top bottom`, or `{ ax, ay }` as
+fractions of the text box) and `billboard` (face the keyframed camera rather
+than lie in the transform's xy plane; on by default while the camera can
+orbit). Points are `{ x1, y1, z1, ... }`, `{ { x, y, z }, ... }` (z optional)
+or an n x 3 (or n x 2) `Matrix`.
+
 `print` is captured and shown in the Console. `io` and `os` are not
 available; files come from the project through `pipeline.fs` and `require`.
 
@@ -515,7 +601,107 @@ Volume is the divergence-theorem sum over all triangles (meaningful when the
 surfaces are closed) except those of flat shapes (`pl:plane`, `pl:rect`),
 which enclose nothing; area is the sum of all triangle areas. Both are
 reported in script units. `Frame.shapes` lists every shape with its triangle
-range, dimensions, bounds and own volume.
+range, dimensions, bounds and own volume. Drawings are not part of either.
+
+### The `manim` library
+
+`local m = require 'manim'` loads manim-lite, a reimplementation of the manim
+animation library (https://github.com/3b1b/manim, MIT) in Lua, MIT like the
+rest of the code (`crates/script/lua/manim/`, LuaLS definitions in
+`lua/library/manim.lua`). Names, colours (`m.BLUE` is `0x58C4DD`, `m.BLUE_E`,
+..., `m.GREY`/`m.GRAY`), directions (`m.UP`, `m.DL`, `m.OUT`, ...), buffers,
+rate functions and defaults follow manimgl; methods keep manim's snake_case
+names. Examples: `lua/examples/manim/` (a linear map of the plane, the
+derivative as a slope, a surface with its gradient and a camera move).
+
+```lua
+local m = require 'manim'
+local scene = m.Scene()                -- or m.ThreeDScene()
+local plane = m.NumberPlane()
+local v = m.Vector({ 1, 2 }, { color = m.YELLOW })
+scene:play(m.Create(plane), m.GrowArrow(v))
+scene:play(m.ApplyMatrix({ { 0, -1 }, { 1, 0 } }, plane), m.ApplyMatrix({ { 0, -1 }, { 1, 0 } }, v),
+  { run_time = 2 })
+scene:wait()
+scene:install()                        -- defines pipeline.conf and pipeline.draw
+```
+
+Model. A scene is described once, at chunk level, like manim's `construct`:
+`scene:add`, `scene:play(anim, ..., { run_time, rate_func, lag_ratio })`,
+`scene:wait(s)`, `scene:remove`. Each `play` lets its animations capture the
+start (and end) states of their mobjects, then sets the mobjects to their end
+states, as manim does, and advances the scene clock. Every play, wait, add and
+remove is a checkpoint: the scene records which mobjects are on screen and a
+snapshot of every mobject that changed since the last one. Drawing at time
+`t` then reads the checkpoint in effect at `t`, takes each mobject's snapshot
+at `t`, and lets the animations running at `t` draw their mobjects from their
+captured states at their progress. Nothing replays, so frames evaluate in any
+order and a frame costs the same at any time. `scene:evaluate(t, f)` runs `f`
+with mobject queries answering for time `t`, for numbers in the text.
+
+- Mobjects are polylines (flat point arrays, curves sampled finely), dots,
+  arrows, text boxes and surfaces, grouped with `m.VGroup`. Shapes: `Dot`,
+  `Line`, `DashedLine`, `Arrow`, `Vector`, `DoubleArrow`, `Arc`, `Circle`,
+  `Ellipse`, `Annulus`, `Square`, `Rectangle`, `Polygon`, `RegularPolygon`,
+  `Triangle`, `SurroundingRectangle`, `BackgroundRectangle`, `VMobject`,
+  `FunctionGraph`, `ParametricCurve`. Text: `Text`/`TexText` (with `$...$`),
+  `Tex`/`MathTex`, `Matrix`, `DecimalNumber`, `Integer`, `Brace` (with
+  `get_text`/`get_tex`). Coordinates: `NumberLine` (`n2p`, `p2n`,
+  `add_numbers`), `Axes` (`c2p`, `p2c`, `plot`, `i2gp`, `get_v_line`,
+  `get_axis_labels`, `get_secant_slope_group`, `get_riemann_rectangles`,
+  `get_area_under_graph`), `NumberPlane`/`ComplexPlane` (faint grid, bright
+  axes). 3D: `Surface`, `Sphere`, `Arrow3D`, `Line3D`, `ThreeDAxes`.
+- Methods: `shift move_to next_to to_edge to_corner align_to arrange
+  arrange_in_grid scale stretch rotate flip set_width set_height
+  apply_matrix apply_function apply_complex_function
+  prepare_for_nonlinear_transform set_color set_stroke set_fill set_opacity
+  fade set_z_index copy generate_target save_state restore
+  put_start_and_end_on`, queries `get_center get_top ... get_width
+  get_start get_end point_from_proportion`, and `mob:animate()`, which
+  records chained calls into an animation.
+- Animations: `Create`/`ShowCreation` (stroke drawn along its length, fill
+  fading in), `Write`, `Uncreate`, `DrawBorderThenFill`, `FadeIn`/`FadeOut`
+  (`shift`, `scale`), `Transform`, `ReplacementTransform`,
+  `TransformFromCopy`, `MoveToTarget`, `Restore`, `ApplyMethod`,
+  `ApplyMatrix`, `ApplyFunction`, `ApplyPointwiseFunction`,
+  `ApplyComplexFunction`, `Rotate` (along arcs), `GrowArrow`,
+  `GrowFromCenter`, `GrowFromPoint`, `GrowFromEdge`, `SpinInFromNothing`,
+  `Indicate`, `Flash`, `UpdateFromFunc`, `UpdateFromAlphaFunc`,
+  `ChangeValue`, `AnimationGroup`, `LaggedStart`, `LaggedStartMap`,
+  `Succession`, `Wait`. Transforms resample both paths to the same number of
+  points by arc length and pad the shorter family with collapsed copies;
+  text cannot morph glyph by glyph, so it slides and cross-fades.
+- `m.ValueTracker(v)` with `ChangeValue` and `m.always_redraw(f)` replace
+  manim's updaters: the builder runs whenever the mobject is drawn, and every
+  query inside it (`get_value`, `get_center`, ...) answers for the time
+  being drawn.
+- Rate functions: `linear smooth rush_into rush_from slow_into double_smooth
+  there_and_back there_and_back_with_pause wiggle lingering
+  exponential_decay squish_rate_func`; colours: `interpolate_color`,
+  `color_gradient`.
+- `m.Scene` is a 2D scene: `t.view = '2d'` style (orthographic, flat
+  shading), manim's 8 unit tall frame as a single camera key, background
+  `m.BLACK` unless `background` says otherwise (`false` keeps the theme).
+  `m.ThreeDScene` is perspective and orbitable, z up (manim coordinates map
+  to the view's y-up world as `(x, z, -y)`), lines as tubes, text facing the
+  camera; `set_camera_orientation{ phi, theta, zoom, focus }`,
+  `move_camera{ ..., run_time, added_anims }` and
+  `begin_ambient_camera_rotation(rate)` / `stop_ambient_camera_rotation()`
+  become `t.camera` keys sampled 15 times a second where the camera moves,
+  so playback, `\pview` figures and video follow the same path.
+  `scene:add_fixed_in_frame_mobjects` keeps mobjects at their place on
+  screen.
+- `scene:install()` defines `pipeline.conf` (duration = the scene's length,
+  no looping, view, camera keys) and `pipeline.draw`; a `conf` or `draw` the
+  script already defined runs after the scene's. `scene:configure(t)` and
+  `scene:draw(pl, t)` do the same by hand.
+- Stroke widths are manim's (4 is 0.04 world units); font size 48 is 2/3 of a
+  unit per em.
+
+Performance: evaluating a frame looks up states and draws; with the dev
+build of the script stage, the linear map example evaluates in about 2.5 ms
+per frame, the derivative one in 2.4 ms and the 3D surface in 8.4 ms (40 x 40
+surface, 49 tube arrows) in headless Chromium.
 
 ## 5. API reference generation
 
