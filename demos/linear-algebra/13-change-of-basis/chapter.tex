@@ -1,0 +1,187 @@
+% Adapted from 3Blue1Brown's "Change of basis" (Essence of Linear Algebra,
+% chapter 13; scenes in _2016/eola/chapter9.py of github.com/3b1b/videos).
+% CC BY-NC-SA 4.0, see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{Change of Basis}
+\author{Essence of Linear Algebra, Chapter 13}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A list of coordinates means nothing until we agree on the basis vectors it
+scales. This chapter sets up a second coordinate system next to the usual
+one, finds the matrix that translates coordinates from one to the other and
+explains why it seems to point the ``wrong way'', and then translates a
+whole transformation: the expression $P^{-1}MP$ describes the transformation
+$M$ in the language of the new basis.
+\end{abstract}
+
+\section{Coordinates depend on a choice}\label{sec:choice}
+When we write $\mathbf{v} = (4, 1)$ we are giving instructions: take $4$
+copies of $\hat\imath$ and $1$ copy of $\hat\jmath$ and add them. The pair
+of numbers encodes the vector only relative to the pair $\hat\imath,
+\hat\jmath$, which the standard grid makes look inevitable. It is not.
+Any two vectors that do not lie on a common line span the plane and can serve
+as a basis.
+
+For the whole chapter fix the alternative basis
+\begin{equation}\label{eq:basis}
+  \mathbf{b}_1 = \begin{bmatrix} 1 \\ 1 \end{bmatrix}, \qquad
+  \mathbf{b}_2 = \begin{bmatrix} -1 \\ 2 \end{bmatrix},
+\end{equation}
+written, as everything here, in our standard coordinates. Someone who works in
+this basis draws a different grid: its lines run parallel to $\mathbf{b}_1$
+and $\mathbf{b}_2$ and are spaced by their lengths (Figure~\ref{fig:grids}).
+The origin is shared, because both systems agree that the zero vector is zero
+copies of anything, but the directions and the unit lengths are not.
+
+\begin{figure}
+  \centering
+  \pview[time=8, width=0.85]
+  \caption{Our grid (faded blue) and the grid of the basis $\mathbf{b}_1$
+    (green), $\mathbf{b}_2$ (red), drawn in teal. The second grid is the
+    first one after the linear map that sends $\hat\imath \mapsto
+    \mathbf{b}_1$ and $\hat\jmath \mapsto \mathbf{b}_2$.}
+  \label{fig:grids}
+\end{figure}
+
+\section{From their coordinates to ours}\label{sec:to-ours}
+Suppose someone using the new basis describes a vector as $(3, -1)$. They
+mean $3\mathbf{b}_1 - \mathbf{b}_2$, and we can carry out that instruction in
+our own coordinates:
+\begin{equation}\label{eq:to-ours}
+  3\begin{bmatrix} 1 \\ 1 \end{bmatrix} - 1\begin{bmatrix} -1 \\ 2 \end{bmatrix}
+  = \begin{bmatrix} 4 \\ 1 \end{bmatrix}.
+\end{equation}
+A linear combination of columns is exactly what a matrix-vector product
+computes, so this is
+\begin{equation}\label{eq:P}
+  \underbrace{\begin{bmatrix} 1 & -1 \\ 1 & 2 \end{bmatrix}}_{P}
+  \begin{bmatrix} 3 \\ -1 \end{bmatrix} = \begin{bmatrix} 4 \\ 1 \end{bmatrix}.
+\end{equation}
+
+\paragraph{Definition.} The \emph{change of basis matrix} of a basis
+$\mathbf{b}_1, \ldots, \mathbf{b}_n$ is the matrix $P$ whose columns are the
+$\mathbf{b}_i$ written in standard coordinates. If $[\mathbf{v}]_B$ denotes the
+coordinates of $\mathbf{v}$ in that basis, then
+$\mathbf{v} = P\,[\mathbf{v}]_B$.
+
+Two descriptions of $P$ seem to contradict each other. Geometrically, $P$ is
+the transformation that moves \emph{our} grid onto \emph{theirs}: it sends
+$\hat\imath$ to $\mathbf{b}_1$ and $\hat\jmath$ to $\mathbf{b}_2$. Numerically,
+it converts \emph{their} coordinates into \emph{ours}. Both are right. Feed
+$P$ the numbers $(3, -1)$ read as our coordinates, the vector
+$3\hat\imath - \hat\jmath$; the transformation drags it along with the grid to
+$3\mathbf{b}_1 - \mathbf{b}_2$, which is the vector they meant
+(Figure~\ref{fig:translate}).
+
+\begin{figure}
+  \centering
+  \pview[time=14.5, width=0.85]
+  \caption{The yellow vector is $(4, 1)$ in our coordinates and $(3, -1)$ in
+    the new ones: three steps along $\mathbf{b}_1$, then one step back along
+    $\mathbf{b}_2$.}
+  \label{fig:translate}
+\end{figure}
+
+\section{From our coordinates to theirs}\label{sec:to-theirs}
+To go the other way we undo $P$. Since $\det P = 1\cdot 2 - (-1)\cdot 1 = 3
+\neq 0$, the inverse exists:
+\begin{equation}\label{eq:Pinv}
+  P^{-1} = \frac{1}{3}\begin{bmatrix} 2 & 1 \\ -1 & 1 \end{bmatrix},
+  \qquad
+  [\mathbf{v}]_B = P^{-1}\mathbf{v}.
+\end{equation}
+For example $P^{-1}(4, 1) = \tfrac13(8 + 1, -4 + 1) = (3, -1)$, recovering
+the coordinates we started from. In general, the basis vectors of a system
+are the columns of $P$, and converting \emph{into} that system costs an
+inversion; this is the same reason solving a linear system is harder than
+evaluating one.
+
+\section{Translating a transformation}\label{sec:translate}
+Vectors are not the only things described in coordinates. A matrix records
+where the basis vectors land, so it too depends on the basis. Take the quarter
+turn counterclockwise. In our coordinates it is
+\begin{equation}\label{eq:M}
+  M = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix},
+\end{equation}
+because $\hat\imath$ lands on $(0, 1)$ and $\hat\jmath$ on $(-1, 0)$. How would
+someone working in the basis $\mathbf{b}_1, \mathbf{b}_2$ write the same
+rotation? Their matrix must take their coordinates of a vector to their
+coordinates of its image. We can build it from steps we already know: start
+with their coordinates, translate them into ours with $P$, rotate with $M$,
+and translate the result back with $P^{-1}$. Reading right to left,
+\begin{equation}\label{eq:conj}
+  P^{-1} M P
+  = \frac13\begin{bmatrix} 2 & 1 \\ -1 & 1 \end{bmatrix}
+    \begin{bmatrix} -1 & -2 \\ 1 & -1 \end{bmatrix}
+  = \frac13\begin{bmatrix} -1 & -5 \\ 2 & 1 \end{bmatrix},
+\end{equation}
+where the middle factor is $MP$. The columns are worth reading. The first says
+that the rotation carries $\mathbf{b}_1$ to $-\tfrac13\mathbf{b}_1 +
+\tfrac23\mathbf{b}_2$; in our coordinates that is $(-1, 1)$, which is indeed
+$(1, 1)$ turned by a quarter. The second says $M\mathbf{b}_2 =
+-\tfrac53\mathbf{b}_1 + \tfrac13\mathbf{b}_2 = (-2, -1)$. The scene zooms in
+for this step: the gold grid is the teal grid after the turn, and the two thin
+arrows decompose $M\mathbf{b}_1$ along the unturned teal grid
+(Figure~\ref{fig:conj}).
+
+\begin{figure}
+  \centering
+  \pview[time=29, width=0.85]
+  \caption{The quarter turn applied to the new grid. The image of
+    $\mathbf{b}_1$ is $-\tfrac13\mathbf{b}_1 + \tfrac23\mathbf{b}_2$, the
+    first column of $P^{-1}MP$.}
+  \label{fig:conj}
+\end{figure}
+
+\paragraph{Theorem.} If a linear map has matrix $M$ in standard coordinates
+and $P$ is the change of basis matrix of a basis $B$, then its matrix in $B$
+is $P^{-1} M P$.
+
+Matrices related this way, $A' = P^{-1}AP$ for some invertible $P$, are
+called \emph{similar}. They are one transformation seen through two
+coordinate systems, so everything intrinsic to the transformation agrees
+between them: the determinant (how areas scale), the trace, the eigenvalues
+of the next chapter. Here $\det\bigl(\tfrac13\begin{bmatrix} -1 & -5 \\ 2 &
+1 \end{bmatrix}\bigr) = \tfrac19(-1 + 10) = 1$, as a rotation must have.
+Entries, on the other hand, are a matter of viewpoint: in the new basis the
+rotation looks nothing like a rotation matrix. Much of what follows is the
+search for a basis in which a given transformation looks as simple as
+possible.
+
+\section*{Exercises}
+\begin{enumerate}
+  \item In the basis \eqref{eq:basis}, what are the coordinates of $(0, 3)$?
+    Check by forming the combination.
+  \item A vector has coordinates $(2, 1)$ in the basis
+    $\mathbf{c}_1 = (2, 0)$, $\mathbf{c}_2 = (1, 1)$. Write it in standard
+    coordinates.
+  \item Translate the shear $S = \begin{bmatrix} 1 & 1 \\ 0 & 1
+    \end{bmatrix}$ into the basis \eqref{eq:basis}, and check that its
+    determinant is still $1$.
+  \item Show that similar matrices have the same determinant, using
+    $\det(XY) = \det X \det Y$.
+  \item In the basis $\mathbf{d}_1 = (1, 1)$, $\mathbf{d}_2 = (1, -1)$,
+    find the matrix of $A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$.
+    What is special about the answer?
+\end{enumerate}
+
+\paragraph{Answers.}
+1.~$P^{-1}(0, 3) = \tfrac13(3, 3) = (1, 1)$, and $\mathbf{b}_1 + \mathbf{b}_2 =
+(0, 3)$.
+2.~$2(2, 0) + (1, 1) = (5, 1)$.
+3.~$SP = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$ and
+$P^{-1}SP = \tfrac13\begin{bmatrix} 5 & 4 \\ -1 & 1 \end{bmatrix}$, with
+determinant $\tfrac19(5 + 4) = 1$.
+4.~$\det(P^{-1}AP) = \det P^{-1}\det A\det P = \det A$, since $\det P^{-1} =
+1/\det P$.
+5.~$\begin{bmatrix} 3 & 0 \\ 0 & 1 \end{bmatrix}$: it is diagonal, because
+$A\mathbf{d}_1 = 3\mathbf{d}_1$ and $A\mathbf{d}_2 = \mathbf{d}_2$. The next
+chapter is about such vectors.
+
+\end{document}

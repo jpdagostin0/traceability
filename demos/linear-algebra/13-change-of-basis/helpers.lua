@@ -1,0 +1,59 @@
+-- Small helpers for the chapter's scene (manim port workarounds).
+--
+-- Part of an adaptation of 3Blue1Brown's "Change of basis".
+-- CC BY-NC-SA 4.0, see demos/LICENSE.
+
+local m = require 'manim'
+
+local H = {}
+
+--- A bracketed matrix whose columns have their own colours. TeX `\color`
+--- does not typeset in the port, so each column is its own Tex and the
+--- brackets are drawn as lines.
+function H.colmatrix(columns, colors, opts)
+  opts = opts or {}
+  local size = opts.font_size or 36
+  local cols = m.VGroup()
+  for k, col in ipairs(columns) do
+    local cells = {}
+    for _, v in ipairs(col) do cells[#cells + 1] = tostring(v) end
+    cols:add(m.Tex('\\begin{matrix}' .. table.concat(cells, ' \\\\ ') .. '\\end{matrix}',
+      { font_size = size, color = colors[k] or m.WHITE }))
+  end
+  cols:arrange(m.RIGHT, opts.buff or 0.3)
+  local lo, hi = cols:get_bounds()
+  local pad, arm = 0.1, 0.1
+  local y0, y1 = lo[2] - pad, hi[2] + pad
+  local x0, x1 = lo[1] - 0.12, hi[1] + 0.12
+  local w = opts.stroke_width or 2.5
+  local left = m.VMobject({ { x0 + arm, y1 }, { x0, y1 }, { x0, y0 }, { x0 + arm, y0 } },
+    { color = m.WHITE, stroke_width = w })
+  local right = m.VMobject({ { x1 - arm, y1 }, { x1, y1 }, { x1, y0 }, { x1 - arm, y0 } },
+    { color = m.WHITE, stroke_width = w })
+  return m.VGroup(left, cols, right)
+end
+
+--- Pieces (mobjects or TeX strings) side by side on one line.
+function H.row(pieces, opts)
+  opts = opts or {}
+  local g = m.VGroup()
+  for _, p in ipairs(pieces) do
+    if type(p) == 'string' then
+      p = m.Tex(p, { font_size = opts.font_size or 36, color = opts.color })
+    end
+    g:add(p)
+  end
+  return g:arrange(m.RIGHT, opts.buff or 0.12)
+end
+
+--- A mobject on a dark box, for legibility over the grid.
+--- Both draw above the grid: a BackgroundRectangle alone sits one z level
+--- under its mobject, which is under the plane drawn later.
+function H.boxed(mob, buff)
+  local box = m.BackgroundRectangle(mob, { buff = buff or 0.15, fill_opacity = 0.85 })
+  box:set_z_index(10)
+  mob:set_z_index(11)
+  return m.VGroup(box, mob)
+end
+
+return H

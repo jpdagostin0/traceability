@@ -1,0 +1,20 @@
+{
+  "title": "Change of basis",
+  "series": "linear-algebra",
+  "order": 13,
+  "summary": "Coordinates depend on the basis they scale. The matrix of a new basis translates its coordinates into ours, and P⁻¹MP describes a transformation M in the new language.",
+  "level": "intermediate",
+  "sources": [
+    {
+      "file": "_2016/eola/chapter9.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2016/eola/chapter9.py"
+    }
+  ],
+  "video": {
+    "title": "Change of basis | Chapter 13, Essence of linear algebra",
+    "url": "https://www.youtube.com/watch?v=P2LTAUO1TdA"
+  },
+  "thumbnail": {
+    "time": 14.5
+  }
+}
