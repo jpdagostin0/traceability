@@ -1,0 +1,20 @@
+{
+  "title": "Three-dimensional linear transformations",
+  "series": "linear-algebra",
+  "order": 5,
+  "summary": "In space a linear transformation is fixed by where i-hat, j-hat and k-hat land; those are the columns of a 3x3 matrix, and products of such matrices compose the motions.",
+  "level": "introductory",
+  "sources": [
+    {
+      "file": "_2016/eola/footnote.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2016/eola/footnote.py"
+    }
+  ],
+  "video": {
+    "title": "Three-dimensional linear transformations | Chapter 5, Essence of linear algebra",
+    "url": "https://www.youtube.com/watch?v=rHLEWRxRGiM"
+  },
+  "thumbnail": {
+    "time": 13
+  }
+}

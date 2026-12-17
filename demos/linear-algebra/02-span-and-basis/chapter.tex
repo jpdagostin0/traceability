@@ -1,0 +1,197 @@
+% Adapted from 3Blue1Brown's "Linear combinations, span, and basis vectors"
+% (Essence of Linear Algebra, chapter 2, by Grant Sanderson).
+% CC BY-NC-SA 4.0, see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{Linear combinations, span, and basis vectors}
+\author{Essence of Linear Algebra, Chapter 2}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The coordinates of a vector are not just labels: each one scales a fixed
+vector, and the vector is the sum of the scaled pieces. Taking that idea
+further, any two vectors can be scaled and added in every possible way. The
+set of results is their \emph{span}, which is either the whole plane, a line,
+or a single point. This chapter introduces linear combinations, span, linear
+independence and bases, the vocabulary used in every later chapter.
+\end{abstract}
+
+\section{Coordinates scale the basis vectors}\label{sec:basis}
+The plane comes with two special vectors of length one: $\hat\imath$
+(``i-hat''), pointing one unit to the right along the $x$-axis, and
+$\hat\jmath$ (``j-hat''), pointing one unit up along the $y$-axis. In the
+scene they are green and red.
+
+Read the vector $(3, -2)$ with these two in mind. Its first coordinate
+stretches $\hat\imath$ to three times its length; its second flips
+$\hat\jmath$ and doubles it. Adding the two scaled vectors tip to tail, as in
+Chapter~1, lands exactly on the point $(3, -2)$:
+\begin{equation}\label{eq:coords}
+  \begin{bmatrix} 3 \\ -2 \end{bmatrix}
+  = 3\,\hat\imath + (-2)\,\hat\jmath
+  = 3 \begin{bmatrix} 1 \\ 0 \end{bmatrix} + (-2) \begin{bmatrix} 0 \\ 1 \end{bmatrix}.
+\end{equation}
+So a pair of coordinates is a pair of scalars, and the vector is what you get
+by scaling $\hat\imath$ and $\hat\jmath$ by them and adding
+(Figure~\ref{fig:coords}). Together, $\hat\imath$ and $\hat\jmath$ are called
+the \emph{basis} of the standard coordinate system.
+
+\begin{figure}
+  \centering
+  \pview[time=9.5, width=0.9]
+  \caption{$(3, -2)$ as $3\hat\imath$ (green) followed by $-2\hat\jmath$
+    (red).}
+  \label{fig:coords}
+\end{figure}
+
+Nothing forces that choice. Any two vectors could serve as the ``units''
+that coordinates scale. With other basis vectors the same pair of numbers
+names a different vector, which is why coordinates only mean something once
+the basis is fixed. Chapter~13 of the series is about translating between
+such choices.
+
+\section{Linear combinations}\label{sec:combinations}
+\begin{quote}
+\textbf{Definition (linear combination).} For vectors $\vec v$ and $\vec w$
+and scalars $a$ and $b$, the vector
+\[
+  a\,\vec v + b\,\vec w
+\]
+is a \emph{linear combination} of $\vec v$ and $\vec w$. The same word is
+used for any number of vectors: $a_1 \vec v_1 + a_2 \vec v_2 + \cdots + a_k
+\vec v_k$.
+\end{quote}
+
+The name fits a simple experiment. Fix $b$ and let $a$ vary: the tip of
+$a\vec v + b\vec w$ moves along a straight line parallel to $\vec v$. Each
+scalar on its own moves the tip along a line, and that is where ``linear''
+comes from.
+
+\textbf{Example.} Take $\vec v = (2, 1)$ and $\vec w = (-1, 1)$. To reach the
+point $(1, 5)$ we need $a$ and $b$ with
+\begin{equation}\label{eq:solve}
+  a \begin{bmatrix} 2 \\ 1 \end{bmatrix} + b \begin{bmatrix} -1 \\ 1 \end{bmatrix}
+  = \begin{bmatrix} 1 \\ 5 \end{bmatrix},
+  \quad\text{that is}\quad
+  \begin{aligned} 2a - b &= 1, \\ a + b &= 5. \end{aligned}
+\end{equation}
+Adding the two equations gives $3a = 6$, so $a = 2$ and $b = 3$. Check:
+$2(2, 1) + 3(-1, 1) = (4 - 3, 2 + 3) = (1, 5)$.
+
+In the second part of the scene the two scalars change continuously. The
+yellow arrow is $a\vec v$, the pink arrow $b\vec w$ starts at its tip, and the
+white arrow is their sum; the readout at the top shows $a$ and $b$, and dots
+mark where the tip has been (Figure~\ref{fig:free}).
+
+\begin{figure}
+  \centering
+  \pview[time=20, width=0.9]
+  \caption{A linear combination $a\vec v + b\vec w$ with both scalars
+    changing. The dots trace where its tip has been.}
+  \label{fig:free}
+\end{figure}
+
+\section{Span}\label{sec:span}
+\begin{quote}
+\textbf{Definition (span).} The \emph{span} of a set of vectors is the set
+of all their linear combinations.
+\end{quote}
+
+For $\vec v = (2, 1)$ and $\vec w = (-1, 1)$ the span is the whole plane:
+the computation in \eqref{eq:solve} works for any target $(x, y)$, giving
+$a = (x + y)/3$ and $b = (2y - x)/3$. The scene shows the combinations with
+$a$ and $b$ in steps of $\tfrac12$ as a lattice of dots
+(Figure~\ref{fig:lattice}); finer steps fill the gaps, and all real
+scalars fill the plane.
+
+\begin{figure}
+  \centering
+  \pview[time=27.5, width=0.9]
+  \caption{The combinations $a\vec v + b\vec w$ with $a$ and $b$ multiples
+    of $\tfrac12$.}
+  \label{fig:lattice}
+\end{figure}
+
+Now replace $\vec w$ by $(-1, -\tfrac12) = -\tfrac12 \vec v$, which lies on the
+line through $\vec v$. Every combination is then
+\[
+  a\,\vec v + b\left(-\tfrac12 \vec v\right) = \left(a - \tfrac b2\right)\vec v,
+\]
+a multiple of $\vec v$, so however $a$ and $b$ move, the tip never leaves
+that line (Figure~\ref{fig:line}). If both vectors are zero, the span is just
+the origin. Those are the only three possibilities in the plane: a point, a
+line through the origin, or everything.
+
+\begin{figure}
+  \centering
+  \pview[time=38, width=0.9]
+  \caption{When $\vec w$ is a multiple of $\vec v$, every combination stays
+    on one line: the span is that line.}
+  \label{fig:line}
+\end{figure}
+
+When we think about many vectors at once, it helps to picture each one as the
+point at its tip rather than as an arrow. A span is then a set of points: the
+plane, a line or the origin.
+
+\textbf{Three dimensions.} Two vectors in space that do not lie on one line
+span a plane through the origin. A third vector either lies in that plane,
+and adds nothing, or points out of it, and then its multiples slide the plane
+through all of space, so the three span everything.
+
+\section{Linear independence and bases}\label{sec:independence}
+A vector that is already a combination of the others contributes nothing new
+to their span. This is the idea of dependence.
+
+\begin{quote}
+\textbf{Definition (linear dependence).} Vectors $\vec v_1, \ldots, \vec v_k$
+are \emph{linearly dependent} if one of them is a linear combination of the
+others; equivalently, if
+$a_1 \vec v_1 + \cdots + a_k \vec v_k = \vec 0$ for some scalars that are not
+all zero. Otherwise they are \emph{linearly independent}.
+\end{quote}
+
+$(2, 1)$ and $(-1, -\tfrac12)$ are dependent, because
+$1\cdot(2, 1) + 2\cdot(-1, -\tfrac12) = \vec 0$. $(2, 1)$ and $(-1, 1)$ are
+independent: $a(2, 1) + b(-1, 1) = \vec 0$ forces $2a = b$ and $a = -b$,
+hence $a = b = 0$.
+
+\begin{quote}
+\textbf{Definition (basis).} A \emph{basis} of a space is a set of linearly
+independent vectors that spans it.
+\end{quote}
+
+Spanning means every vector can be written as a combination; independence
+means it can be written in only one way, since two different ways would
+subtract to a combination equal to $\vec 0$ with scalars not all zero. A basis
+therefore gives every vector a unique list of coordinates. In the plane every
+basis has exactly two vectors, and in space exactly three; that number is the
+\emph{dimension}.
+
+\section*{Exercises}
+\begin{enumerate}
+  \item Write $(7, 4)$ as a linear combination of $(2, 1)$ and $(-1, 1)$.
+  \item Do $(1, 3)$ and $(-2, -6)$ span the plane? Describe their span.
+  \item Find $c$ so that $(3, c)$ and $(6, 4)$ are linearly dependent.
+  \item In space, is $(1, 2, 3)$ in the span of $(1, 0, 1)$ and $(0, 1, 1)$?
+  \item In the Playground, change \texttt{w2} in the third segment of the
+    scene to $(-1, 1)$, which is not on the line through $\vec v$, and watch
+    the dots leave the teal line.
+\end{enumerate}
+
+\subsection*{Answers}
+\begin{enumerate}
+  \item From $a = (x + y)/3$ and $b = (2y - x)/3$: $a = \tfrac{11}{3}$,
+    $b = \tfrac13$. Check: $\tfrac{11}{3}(2, 1) + \tfrac13(-1, 1) = (7, 4)$.
+  \item No. $(-2, -6) = -2\,(1, 3)$, so the span is the line $y = 3x$.
+  \item $c = 2$, making $(3, 2) = \tfrac12 (6, 4)$.
+  \item Yes: $a(1, 0, 1) + b(0, 1, 1) = (a, b, a + b)$, and $a = 1$, $b = 2$
+    gives $(1, 2, 3)$.
+  \item The dots spread over the plane, since $(2, 1)$ and $(-1, 1)$ span it.
+\end{enumerate}
+
+\end{document}

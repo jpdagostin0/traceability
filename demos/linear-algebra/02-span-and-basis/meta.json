@@ -1,0 +1,20 @@
+{
+  "title": "Linear combinations, span, and basis vectors",
+  "series": "linear-algebra",
+  "order": 2,
+  "summary": "Coordinates scale the basis vectors; scaling and adding two vectors in every way sweeps out their span, a plane or, when they line up, just a line.",
+  "level": "introductory",
+  "sources": [
+    {
+      "file": "_2016/eola/chapter2.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2016/eola/chapter2.py"
+    }
+  ],
+  "video": {
+    "title": "Linear combinations, span, and basis vectors | Chapter 2, Essence of linear algebra",
+    "url": "https://www.youtube.com/watch?v=k7RM-ot2NWY"
+  },
+  "thumbnail": {
+    "time": 20
+  }
+}

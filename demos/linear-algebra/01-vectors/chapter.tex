@@ -1,0 +1,184 @@
+% Adapted from 3Blue1Brown's "Vectors" (Essence of Linear Algebra,
+% chapter 1, by Grant Sanderson). CC BY-NC-SA 4.0, see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{Vectors}
+\author{Essence of Linear Algebra, Chapter 1}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Linear algebra is built on two operations: adding vectors and multiplying
+them by numbers. This chapter fixes what a vector is for the rest of the
+series, an arrow rooted at the origin that is recorded by a list of
+coordinates, and shows both operations twice, once as a picture and once as
+arithmetic on the coordinates. The scene beside the text plays the three
+examples the sections discuss.
+\end{abstract}
+
+\section{Three ways to look at a vector}\label{sec:views}
+The word \emph{vector} is used in at least three ways, and it helps to know
+which one is meant.
+
+\begin{itemize}
+  \item In physics a vector is an arrow: something with a length and a
+    direction, such as a velocity or a force. Sliding the arrow around
+    without turning or stretching it does not change the vector.
+  \item In data work a vector is an ordered list of numbers. A house
+    described by its floor area and its price is the list
+    $(120, 310\,000)$; the order of the entries matters, and the length of
+    the list is the dimension.
+  \item In mathematics a vector is anything that can be added to another
+    of its kind and scaled by a number, in a way that obeys a few sensible
+    rules. Chapter~16 of the series returns to this view.
+\end{itemize}
+
+The two concrete views meet once we fix a coordinate system. From now on a
+vector in the plane is an arrow whose tail sits at the origin, and its two
+coordinates say where its tip is. Every arrow then has exactly one list of
+numbers and every list exactly one arrow, so we can think with the picture
+and compute with the numbers.
+
+\section{Coordinates}\label{sec:coordinates}
+Draw a horizontal $x$-axis and a vertical $y$-axis meeting at the
+\emph{origin}, and mark the same unit length on both. A pair of numbers,
+written as a column, is a set of instructions for reaching the tip of the
+arrow from the origin:
+\begin{equation}\label{eq:coords}
+  \vec v = \begin{bmatrix} -2 \\ 3 \end{bmatrix}:
+  \quad \text{walk $2$ units left (the sign says which way), then $3$ units up.}
+\end{equation}
+The first entry is the step parallel to the $x$-axis and the second the step
+parallel to the $y$-axis. Figure~\ref{fig:coords} shows the two steps in
+green and red and the vector they produce in yellow. Writing vectors as
+columns keeps them apart from points $(x, y)$, although the two carry the
+same information.
+
+\begin{figure}
+  \centering
+  \pview[time=8, width=0.9]
+  \caption{The vector $\vec v = (-2, 3)$: two units along the $x$-axis
+    (green), three along the $y$-axis (red).}
+  \label{fig:coords}
+\end{figure}
+
+In three dimensions a third axis, the $z$-axis, stands perpendicular to the
+other two, and a vector is a column of three numbers. Everything below works
+the same way with one more entry.
+
+\section{Adding vectors}\label{sec:addition}
+\begin{quote}
+\textbf{Definition (vector sum).} To add $\vec w$ to $\vec v$, move $\vec w$
+without turning it so that its tail sits on the tip of $\vec v$. The arrow
+from the origin to the new tip of $\vec w$ is $\vec v + \vec w$.
+\end{quote}
+
+Why tip to tail? Think of each vector as a movement. Making the movement
+$\vec v$ and then the movement $\vec w$ ends in the same place as making the
+single movement $\vec v + \vec w$. The same picture describes adding numbers
+on a number line: $2 + 5$ is a step of $2$ followed by a step of $5$.
+
+In coordinates the steps simply pile up. The $x$-steps of the two vectors
+add to give the $x$-step of the sum, and likewise for $y$:
+\begin{equation}\label{eq:sum}
+  \begin{bmatrix} x_1 \\ y_1 \end{bmatrix} +
+  \begin{bmatrix} x_2 \\ y_2 \end{bmatrix} =
+  \begin{bmatrix} x_1 + x_2 \\ y_1 + y_2 \end{bmatrix}.
+\end{equation}
+\textbf{Example.} The scene adds $\vec v = (1, 2)$ and $\vec w = (2, -1)$
+(Figure~\ref{fig:sum}). Placing $\vec w$ at the tip of $\vec v$ lands it at
+$(1 + 2, 2 - 1) = (3, 1)$, and the pink arrow from the origin to that point is
+the sum. Adding in the other order, $\vec w + \vec v$, follows the other two
+sides of a parallelogram to the same corner, which is why the sum does not
+depend on the order.
+
+\begin{figure}
+  \centering
+  \pview[time=17.5, width=0.9]
+  \caption{$\vec v + \vec w$: the arrow $\vec w$ starts where $\vec v$
+    ends.}
+  \label{fig:sum}
+\end{figure}
+
+\section{Scaling vectors}\label{sec:scaling}
+\begin{quote}
+\textbf{Definition (scalar multiple).} For a number $c$, the vector
+$c\,\vec v$ points along the same line as $\vec v$ and is $|c|$ times as
+long; it points the same way when $c > 0$ and the opposite way when $c < 0$.
+\end{quote}
+
+Numbers used this way are called \emph{scalars}, because what they do to a
+vector is scale it. Multiplying by $2$ doubles the length, multiplying by
+$\tfrac13$ shrinks it to a third, multiplying by $1.5$ stretches it by half
+again, and multiplying by $-1.5$ does the same and also flips the arrow
+round. In coordinates every entry is
+multiplied by the scalar:
+\begin{equation}\label{eq:scale}
+  c \begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} c\,x \\ c\,y \end{bmatrix},
+  \qquad
+  1.5 \begin{bmatrix} 2 \\ 1 \end{bmatrix} = \begin{bmatrix} 3 \\ 1.5 \end{bmatrix},
+  \qquad
+  -1.5 \begin{bmatrix} 2 \\ 1 \end{bmatrix} = \begin{bmatrix} -3 \\ -1.5 \end{bmatrix}.
+\end{equation}
+The scene first stretches $\vec v = (2, 1)$ to $1.5\,\vec v$ and then
+swings it through the origin to $-1.5\,\vec v$; Figure~\ref{fig:scale}
+shows the result next to the faded original, on the same line.
+
+\begin{figure}
+  \centering
+  \pview[time=27.5, width=0.9]
+  \caption{Scaling $\vec v = (2, 1)$ (faded) by $-1.5$ reverses it and
+    makes it one and a half times as long.}
+  \label{fig:scale}
+\end{figure}
+
+\section{Why these two operations}\label{sec:why}
+Addition and scaling are all of linear algebra's raw material. A
+combination such as $3\vec v - 2\vec w$ uses nothing else, and the rest of the
+series is, in one way or another, about such combinations and about the
+functions that preserve them. The benefit of keeping both views of a vector
+in mind is that each one helps the other: the arrows let us \emph{see} a
+pattern in a list of numbers, and the numbers let us compute, or hand the
+work to a computer, once the picture has told us what to compute.
+
+Two rules follow at once from \eqref{eq:sum} and \eqref{eq:scale}, because
+they hold for each coordinate separately:
+\begin{equation}\label{eq:rules}
+  \vec v + \vec w = \vec w + \vec v,
+  \qquad
+  c\,(\vec v + \vec w) = c\,\vec v + c\,\vec w.
+\end{equation}
+The second rule says that scaling the whole tip-to-tail triangle of
+Figure~\ref{fig:sum} by $c$ scales each of its sides by $c$.
+
+\section*{Exercises}
+\begin{enumerate}
+  \item Compute $\begin{bmatrix} 2 \\ -1 \end{bmatrix} + \begin{bmatrix} -5 \\ 4 \end{bmatrix}$
+    and draw the tip-to-tail picture.
+  \item Compute $3\begin{bmatrix} 1 \\ -2 \end{bmatrix} - 2\begin{bmatrix} 0 \\ 3 \end{bmatrix}$.
+  \item Which scalar $c$ makes $c \begin{bmatrix} 4 \\ -6 \end{bmatrix} = \begin{bmatrix} -2 \\ 3 \end{bmatrix}$?
+    Is there a $c$ with $c \begin{bmatrix} 4 \\ -6 \end{bmatrix} = \begin{bmatrix} 2 \\ 2 \end{bmatrix}$?
+  \item Find $\vec w$ with $\begin{bmatrix} 1 \\ 2 \end{bmatrix} + \vec w = \begin{bmatrix} 4 \\ 1 \end{bmatrix}$.
+    What is $\vec w$ in the picture?
+  \item In the Playground, change the vectors \texttt{a} and \texttt{b} of
+    the scene's second segment to $(2, 1)$ and $(-1, 2)$, and the sum to
+    match. Check your answer against the arrows.
+\end{enumerate}
+
+\subsection*{Answers}
+\begin{enumerate}
+  \item $(-3, 3)$.
+  \item $(3, -6) - (0, 6) = (3, -12)$.
+  \item $c = -\tfrac12$. No: the entries would need $c = \tfrac12$ and
+    $c = -\tfrac13$ at once, so $(2, 2)$ is not on the line through
+    $(4, -6)$.
+  \item $\vec w = (3, -1)$, the arrow from the tip of $(1, 2)$ to the tip of
+    $(4, 1)$: the difference of two vectors runs from the tip of one to the
+    tip of the other.
+  \item The sum is $(1, 3)$.
+\end{enumerate}
+
+\end{document}

@@ -2,7 +2,7 @@
   "title": "Linear transformations and matrices",
   "series": "linear-algebra",
   "order": 3,
-  "summary": "A matrix records where the two basis vectors land; that alone fixes where every vector goes, and matrix-vector multiplication follows.",
+  "summary": "A linear transformation keeps grid lines straight, parallel and evenly spaced; where it sends the two basis vectors fixes everything, and those landing spots are the columns of its matrix.",
   "level": "introductory",
   "sources": [
     {
@@ -15,7 +15,6 @@
     "url": "https://www.youtube.com/watch?v=kYB8IZa5AuE"
   },
   "thumbnail": {
-    "time": 7
-  },
-  "draft": true
+    "time": 17.5
+  }
 }

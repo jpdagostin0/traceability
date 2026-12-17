@@ -1,10 +1,10 @@
 % Adapted from 3Blue1Brown's "Linear transformations and matrices"
-% (Essence of Linear Algebra, chapter 3). CC BY-NC-SA 4.0, see demos/LICENSE.
+% (Essence of Linear Algebra, chapter 3, by Grant Sanderson).
+% CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
-\usepackage{graphicx}
 
-\title{Linear Transformations and Matrices}
+\title{Linear transformations and matrices}
 \author{Essence of Linear Algebra, Chapter 3}
 \date{}
 
@@ -12,95 +12,204 @@
 \maketitle
 
 \begin{abstract}
-A matrix is a compact record of a motion of the plane. This chapter defines
-linear transformations by what they do to a grid, shows that two vectors
-determine one completely, and reads matrix--vector multiplication off that
-fact. The scene on the right plays the transformation used throughout.
+A transformation is a function that takes a vector in and gives a vector
+out. Picturing it as a motion of the whole plane, the linear transformations
+are those that keep grid lines straight, parallel and evenly spaced and leave
+the origin where it is. Such a transformation is completely determined by
+where it sends the two basis vectors $\hat\imath$ and $\hat\jmath$, and
+writing those two landing spots side by side gives its matrix. Multiplying a
+matrix by a vector is then nothing more than the linear combination of
+Chapter~2.
 \end{abstract}
 
-\section{Functions that move the plane}\label{sec:motion}
-A \emph{transformation} of the plane is a function $T$ that assigns to every
-vector $\mathbf{v}$ an output vector $T(\mathbf{v})$. Rather than drawing its
-graph, which would need four dimensions, we picture every point of the plane
-travelling to its image at the same time. A grid of points makes the motion
-readable: we watch where the grid lines go.
+\section{Transformations as motion}\label{sec:motion}
+A \emph{transformation} of the plane is a rule $T$ that assigns to every
+input vector $\vec v$ an output vector $T(\vec v)$. It is a function, but the
+word ``transformation'' suggests a way to picture it: think of every point of
+the plane moving to its output, all at once. Watching a grid of points, or
+the grid lines through them, move tells us how the transformation behaves
+everywhere.
+
+Most transformations are complicated. The one at the start of the scene
+moves each point $(x, y)$ to
+\[
+  \bigl(x + 0.45\sin(0.8\,y),\; y + 0.45\sin(0.8\,x)\bigr).
+\]
+It keeps the origin fixed, yet the grid lines come out wavy
+(Figure~\ref{fig:warp}). Linear algebra is about the much tamer
+transformations that never do this.
+
+\begin{figure}
+  \centering
+  \pview[time=5, width=0.9]
+  \caption{A transformation that is not linear: the grid lines curve.}
+  \label{fig:warp}
+\end{figure}
 
 \section{What makes a transformation linear}\label{sec:linear}
-A transformation is \emph{linear} when it respects sums and scaling:
+\begin{quote}
+\textbf{Definition (linear transformation, geometric).} A transformation of
+the plane is \emph{linear} if all lines stay lines and the origin stays
+fixed. Equivalently, grid lines remain parallel and evenly spaced.
+\end{quote}
+
+Rotations about the origin, stretches along an axis, reflections and shears
+are all linear. A shift of the whole plane by a fixed vector keeps lines
+straight but moves the origin, so it is not linear. The algebraic form of the
+definition is the one used in proofs: $T$ is linear when
 \begin{equation}\label{eq:linear}
-  T(\mathbf{u} + \mathbf{w}) = T(\mathbf{u}) + T(\mathbf{w}),
-  \qquad
-  T(c\,\mathbf{v}) = c\,T(\mathbf{v}).
+  T(\vec v + \vec w) = T(\vec v) + T(\vec w)
+  \quad\text{and}\quad
+  T(c\,\vec v) = c\,T(\vec v)
 \end{equation}
-Seen on the grid, the origin stays where it is and grid lines stay straight,
-parallel and evenly spaced, although they may turn and stretch.
-Figure~\ref{fig:before} shows the grid before the motion and
-Figure~\ref{fig:after} after it; click either to move the scene there.
+for all vectors $\vec v, \vec w$ and all scalars $c$. In words: it does not
+matter whether we add and scale before or after transforming. Taking $c = 0$
+shows $T(\vec 0) = \vec 0$, so the origin cannot move.
 
-\begin{figure}
-  \centering
-  \pview[time=0, width=0.8]
-  \caption{The standard grid with $\hat\imath$, $\hat\jmath$ and
-    $\mathbf{v} = -\hat\imath + 2\hat\jmath$.}
-  \label{fig:before}
-\end{figure}
-
-\section{Follow the basis vectors}\label{sec:basis}
-The basis vectors $\hat\imath = (1, 0)$ and $\hat\jmath = (0, 1)$ of
-Figure~\ref{fig:basis} combine to give every vector:
-$\mathbf{v} = x\,\hat\imath + y\,\hat\jmath$. Applying \eqref{eq:linear}
-twice,
+\section{Following the basis vectors}\label{sec:basis}
+The rules \eqref{eq:linear} have a striking consequence. Any vector is a
+combination $\vec v = x\,\hat\imath + y\,\hat\jmath$, so
 \begin{equation}\label{eq:follow}
-  T(\mathbf{v}) = x\,T(\hat\imath) + y\,T(\hat\jmath),
+  T(\vec v) = T(x\,\hat\imath + y\,\hat\jmath) = x\,T(\hat\imath) + y\,T(\hat\jmath).
 \end{equation}
-so a linear transformation is known as soon as we know where $\hat\imath$ and
-$\hat\jmath$ land. In the scene they land on $(1, 1)$ and $(-1, 2)$, and the
-vector $\mathbf{v} = (-1, 2)$ lands on
-$-1\cdot(1, 1) + 2\cdot(-1, 2) = (-3, 3)$, without our having to watch it move.
+Once we know the two vectors $T(\hat\imath)$ and $T(\hat\jmath)$, we know
+where \emph{every} vector goes: a vector that was $x$ copies of
+$\hat\imath$ plus $y$ copies of $\hat\jmath$ becomes $x$ copies of the new
+$\hat\imath$ plus $y$ copies of the new $\hat\jmath$. Geometrically, the
+grid lines stay evenly spaced, so a point keeps its position relative to the
+moved grid.
+
+\textbf{Example.} In the second part of the scene a transformation sends
+$\hat\imath$ to $(1, 1)$ and $\hat\jmath$ to $(-1, 2)$. The yellow vector
+$\vec v = (-1, 2) = -\hat\imath + 2\hat\jmath$ must therefore land on
+\[
+  -1\begin{bmatrix} 1 \\ 1 \end{bmatrix} + 2\begin{bmatrix} -1 \\ 2 \end{bmatrix}
+  = \begin{bmatrix} -1 - 2 \\ -1 + 4 \end{bmatrix}
+  = \begin{bmatrix} -3 \\ 3 \end{bmatrix},
+\]
+which is exactly where the arrow ends up after the motion
+(Figure~\ref{fig:follow}).
 
 \begin{figure}
   \centering
-  \includegraphics[width=0.45\textwidth]{basis.svg}
-  \caption{The standard basis of the plane.}
-  \label{fig:basis}
+  \pview[time=17.5, width=0.9]
+  \caption{After the transformation: $\hat\imath$ lands on $(1, 1)$,
+    $\hat\jmath$ on $(-1, 2)$, and $\vec v = -\hat\imath + 2\hat\jmath$ on
+    $(-3, 3)$. The faded grid is where the plane started.}
+  \label{fig:follow}
 \end{figure}
 
-\section{Matrices record transformations}\label{sec:matrix}
-Writing the two landing spots as the columns of a matrix keeps all four
-numbers together:
-\begin{equation}\label{eq:matrix}
-  A = \begin{bmatrix} T(\hat\imath) & T(\hat\jmath) \end{bmatrix}
-    = \begin{bmatrix} 1 & -1 \\ 1 & 2 \end{bmatrix}.
-\end{equation}
-Equation~\eqref{eq:follow} then \emph{is} matrix--vector multiplication: the
-coordinates of $\mathbf{v}$ weight the columns of $A$,
+\section{Matrices}\label{sec:matrices}
+Four numbers, the coordinates of $T(\hat\imath)$ and $T(\hat\jmath)$, describe
+a linear transformation of the plane completely. We record them as the
+columns of a $2 \times 2$ grid of numbers, the \emph{matrix} of $T$.
+
+\begin{quote}
+\textbf{Definition (matrix of a transformation).} The matrix of a linear
+transformation $T$ of the plane has $T(\hat\imath)$ as its first column and
+$T(\hat\jmath)$ as its second:
+\[
+  T(\hat\imath) = \begin{bmatrix} a \\ c \end{bmatrix},\;
+  T(\hat\jmath) = \begin{bmatrix} b \\ d \end{bmatrix}
+  \quad\Longrightarrow\quad
+  \begin{bmatrix} a & b \\ c & d \end{bmatrix}.
+\]
+\end{quote}
+
+Equation \eqref{eq:follow} then tells us how to apply a matrix to a vector:
+scale the first column by $x$, the second by $y$, and add.
+
+\begin{quote}
+\textbf{Matrix-vector product.}
 \begin{equation}\label{eq:product}
   \begin{bmatrix} a & b \\ c & d \end{bmatrix}
   \begin{bmatrix} x \\ y \end{bmatrix}
   = x \begin{bmatrix} a \\ c \end{bmatrix} + y \begin{bmatrix} b \\ d \end{bmatrix}
-  = \begin{bmatrix} ax + by \\ cx + dy \end{bmatrix}.
+  = \begin{bmatrix} a x + b y \\ c x + d y \end{bmatrix}.
 \end{equation}
+\end{quote}
 
-The scene blends the identity into $A$: at time $t$ it shows
-$(1 - s)\,I + s\,A$, where right now $t = \ptime$ and $s = \ptrack{s}$.
+The formula on the right is the one usually memorised. The middle form says
+what it means: the output is a linear combination of the columns, with the
+input's coordinates as the scalars. For the example above,
+\[
+  \begin{bmatrix} 1 & -1 \\ 1 & 2 \end{bmatrix}
+  \begin{bmatrix} -1 \\ 2 \end{bmatrix}
+  = \begin{bmatrix} 1\cdot(-1) + (-1)\cdot 2 \\ 1\cdot(-1) + 2\cdot 2 \end{bmatrix}
+  = \begin{bmatrix} -3 \\ 3 \end{bmatrix}.
+\]
+
+\section{Two examples}\label{sec:examples}
+\textbf{Rotation.} Turning the plane a quarter turn counterclockwise moves
+$\hat\imath$ up to $(0, 1)$ and $\hat\jmath$ left to $(-1, 0)$. Those are the
+columns of its matrix, so the rotation sends $(x, y)$ to
+\[
+  \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}
+  \begin{bmatrix} x \\ y \end{bmatrix}
+  = \begin{bmatrix} -y \\ x \end{bmatrix}.
+\]
+Figure~\ref{fig:rotation} shows the grid during the turn.
 
 \begin{figure}
   \centering
-  \pview[time=7, width=0.8]
-  \caption{The grid after $A$: the columns of $A$ are where $\hat\imath$
-    and $\hat\jmath$ landed.}
-  \label{fig:after}
+  \pview[time=26, width=0.9]
+  \caption{A quarter turn: $\hat\imath$ moves to $(0, 1)$ and $\hat\jmath$
+    to $(-1, 0)$.}
+  \label{fig:rotation}
 \end{figure}
+
+\textbf{Shear.} A shear keeps $\hat\imath$ fixed and tips $\hat\jmath$ over to
+$(1, 1)$. Horizontal lines slide along themselves, each by its height, so
+squares become parallelograms (Figure~\ref{fig:shear}):
+\[
+  \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}
+  \begin{bmatrix} x \\ y \end{bmatrix}
+  = \begin{bmatrix} x + y \\ y \end{bmatrix}.
+\]
+
+\begin{figure}
+  \centering
+  \pview[time=34, width=0.9]
+  \caption{The shear $\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$.}
+  \label{fig:shear}
+\end{figure}
+
+Going the other way is just as easy: to see what a matrix such as
+$\begin{bmatrix} 3 & 2 \\ -2 & 1 \end{bmatrix}$ does, picture $\hat\imath$
+moving to $(3, -2)$, $\hat\jmath$ moving to $(2, 1)$, and the rest of the
+plane following along. If the two columns are dependent, for instance
+$\begin{bmatrix} 2 & -1 \\ 4 & -2 \end{bmatrix}$, both basis vectors land on
+one line and the whole plane is squashed onto it.
+
+From now on, reading a matrix should call up this picture: a linear
+transformation, described by where it sends the basis vectors.
 
 \section*{Exercises}
 \begin{enumerate}
-  \item Which matrix rotates the plane a quarter turn counterclockwise?
-    Follow $\hat\imath$ and $\hat\jmath$.
-  \item Open this chapter in the Playground and replace $A$ in
-    \texttt{scene.lua} by the shear $\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$.
-    Which grid lines keep their direction?
-  \item What happens to the plane when the two columns of $A$ point along
-    the same line?
+  \item Write the matrix of the linear transformation with
+    $T(\hat\imath) = (2, -1)$ and $T(\hat\jmath) = (0, 3)$, and find $T(4, 1)$.
+  \item Compute $\begin{bmatrix} 3 & 1 \\ -2 & 4 \end{bmatrix}\begin{bmatrix} 2 \\ -1 \end{bmatrix}$
+    both as a combination of columns and with the row formula.
+  \item Which of these are linear: $T(x, y) = (x + 1, y)$;
+    $T(x, y) = (2y, x - y)$; $T(x, y) = (xy, y)$?
+  \item Find the matrix of the clockwise quarter turn.
+  \item In the Playground, change \texttt{A} in the scene to
+    $\begin{bmatrix} 2 & -1 \\ 4 & -2 \end{bmatrix}$ (Lua lists the rows)
+    and describe what happens to the grid.
+\end{enumerate}
+
+\subsection*{Answers}
+\begin{enumerate}
+  \item $\begin{bmatrix} 2 & 0 \\ -1 & 3 \end{bmatrix}$;
+    $T(4, 1) = 4(2, -1) + 1(0, 3) = (8, -1)$.
+  \item $2(3, -2) - 1(1, 4) = (5, -8)$; rows: $(6 - 1, -4 - 4)$.
+  \item Only the second, with matrix $\begin{bmatrix} 0 & 2 \\ 1 & -1 \end{bmatrix}$.
+    The first moves the origin. The third fails scaling: $T(2, 2) = (4, 2)$
+    but $2\,T(1, 1) = (2, 2)$.
+  \item $\hat\imath \mapsto (0, -1)$ and $\hat\jmath \mapsto (1, 0)$, so
+    $\begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix}$.
+  \item The columns $(2, 4)$ and $(-1, -2)$ lie on the line $y = 2x$, and the
+    whole grid collapses onto that line.
 \end{enumerate}
 
 \end{document}
