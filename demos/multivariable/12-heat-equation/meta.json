@@ -1,0 +1,20 @@
+{
+  "title": "The heat equation",
+  "series": "multivariable",
+  "order": 12,
+  "summary": "Temperature in a rod is a function of place and time; its partial derivatives are tied by the heat equation, solved by decaying cosine waves, in a rod and on a plate.",
+  "level": "intermediate",
+  "sources": [
+    {
+      "file": "_2019/diffyq/part2/heat_equation.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part2/heat_equation.py"
+    }
+  ],
+  "video": {
+    "title": "But what is a partial differential equation? | DE2",
+    "url": "https://www.youtube.com/watch?v=ly4S0oi3Yz8"
+  },
+  "thumbnail": {
+    "time": 22
+  }
+}
