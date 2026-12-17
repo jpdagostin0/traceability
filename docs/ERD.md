@@ -621,9 +621,9 @@ keep revisions in the `traceability-history` IndexedDB database (idb-keyval:
 revision is taken when a document is first seen and whenever its content
 changes: files on each write, editor texts after 2 s without typing or when
 the editor loses focus. Identical content is skipped; files over 4 MB keep no
-history ("too large for history"). The number of revisions is not capped yet.
-Renaming a file carries its history along. The History view (Files row menu,
-LaTeX and Lua tile bars) lists revisions with time and size, previews them,
+history ("too large for history"). The number of revisions is not capped.
+Renaming a file carries its history along. The History view (a Files row
+action, LaTeX and Lua tile bars) lists revisions with time and size, previews them,
 shows a line diff (jsdiff) against the current content, and restores one,
 which itself becomes a new revision.
 
