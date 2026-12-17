@@ -24,14 +24,14 @@ local scene = m.Scene({ title = 'Change of basis' })
 scene:set_camera_orientation({ focus = focus, zoom = 0.95 })
 
 local function corner(mob, dir)
-  return mob:to_corner(dir, 0.35):shift(focus + m.LEFT * 0.35)
+  return H.corner(mob, dir, { focus = focus, zoom = 0.95 })
 end
 
 -- The closer frame of the second half.
 local near = { focus = m.vec(-0.4, 0.5, 0), zoom = 1.7 }
 local function near_corner(mob, dir)
-  mob:to_corner(dir, 0.3)
-  return mob:scale(1 / near.zoom, { about_point = m.ORIGIN }):shift(near.focus)
+  mob:scale(1 / near.zoom)
+  return H.corner(mob, dir, near)
 end
 
 local function grid(color, opacity)

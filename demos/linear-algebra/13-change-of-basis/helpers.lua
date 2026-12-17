@@ -56,4 +56,22 @@ function H.boxed(mob, buff)
   return m.VGroup(box, mob)
 end
 
+--- Places `mob` at a corner (or edge) of the 4:3 area every view shows.
+--- The text's figures are 4:3 while the frame is 16:9, so labels at the
+--- frame's corners would be cut off there. `view` is { focus, zoom }.
+function H.corner(mob, dir, view, buff)
+  view = view or {}
+  local z = view.zoom or 1
+  local f = m.tovec(view.focus or m.ORIGIN)
+  local hh = m.FRAME_HEIGHT / 2 / z
+  local hw = hh * 4 / 3
+  buff = (buff or 0.3) / z
+  local x, y = f[1], f[2]
+  if dir[1] > 0 then x = f[1] + hw - buff - mob:get_width() / 2 end
+  if dir[1] < 0 then x = f[1] - hw + buff + mob:get_width() / 2 end
+  if dir[2] > 0 then y = f[2] + hh - buff - mob:get_height() / 2 end
+  if dir[2] < 0 then y = f[2] - hh + buff + mob:get_height() / 2 end
+  return mob:move_to(m.vec(x, y, 0))
+end
+
 return H

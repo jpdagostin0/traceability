@@ -21,11 +21,11 @@ local INPUT, OUTPUT = m.YELLOW, m.PINK
 local focus = m.vec(2.4, 1.3, 0)
 
 local scene = m.Scene({ title = "Cramer's rule" })
-scene:set_camera_orientation({ focus = focus, zoom = 0.92 })
+scene:set_camera_orientation({ focus = focus, zoom = 0.92 })  -- = view below
 
---- Places a mobject at a corner of the (shifted) frame.
+local view = { focus = focus, zoom = 0.92 }
 local function corner(mob, dir)
-  return mob:to_corner(dir):shift(focus + m.LEFT * 1.4)
+  return H.corner(mob, dir, view)
 end
 
 local boxed = H.boxed
@@ -64,7 +64,7 @@ local solve_y = boxed(m.VGroup(
   m.Tex('y = \\frac{\\text{area after } A}{\\det(A)}', { font_size = 36 }),
   H.row({ '=', '\\det', H.colmatrix({ { 2, 1 }, { 3, 3 } }, { m.GREEN, OUTPUT }), '/ \\, 3 = 3/3 = 1' })
 ):arrange(m.DOWN, 0.25, { aligned_edge = m.LEFT }))
-solve_y:move_to(m.vec(7.7, -0.5, 0))
+corner(solve_y, m.DR)
 
 -- The parallelogram whose signed area is x.
 local para_x = m.Polygon({ 0, 0 }, { 2, 1 }, { 2, 2 }, { 0, 1 },
@@ -77,7 +77,7 @@ local solve_x = boxed(m.VGroup(
   m.Tex('x = \\frac{\\text{area after } A}{\\det(A)}', { font_size = 36 }),
   H.row({ '=', '\\det', H.colmatrix({ { 3, 3 }, { -1, 1 } }, { OUTPUT, m.RED }), '/ \\, 3 = 6/3 = 2' })
 ):arrange(m.DOWN, 0.25, { aligned_edge = m.LEFT }))
-solve_x:move_to(m.vec(7.7, -0.5, 0))
+corner(solve_x, m.DR)
 
 local function output_tag(dir)
   local tag = boxed(m.Tex('\\begin{bmatrix} 3 \\\\ 3 \\end{bmatrix}', { color = OUTPUT, font_size = 36 }), 0.06)
