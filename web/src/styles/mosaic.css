@@ -41,7 +41,6 @@
 .mosaic-monokai .mosaic-window,
 .mosaic-monokai .mosaic-preview {
   border: 1px solid var(--mk-border);
-  border-radius: 5px;
   box-shadow: none;
   background: var(--mk-background);
 }
@@ -69,7 +68,6 @@
 
 .mosaic-monokai .drop-target-container .drop-target {
   border: 2px dashed var(--mk-cyan);
-  border-radius: 4px;
   background: rgba(var(--mk-cyan-rgb), 0.16);
 }
 

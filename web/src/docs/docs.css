@@ -51,7 +51,6 @@
   display: block;
   overflow: hidden;
   padding: 0.12rem 0.5rem;
-  border-radius: 3px;
   color: var(--mk-muted);
   text-decoration: none;
   text-overflow: ellipsis;
@@ -148,7 +147,6 @@
   margin-top: 1rem;
   padding: 0.9rem 1rem 0.6rem;
   border: 1px solid var(--mk-border);
-  border-radius: 5px;
   background: var(--mk-background);
   scroll-margin-top: 1rem;
 }
@@ -177,7 +175,6 @@
 .doc-kind {
   padding: 0 0.4rem;
   border: 1px solid var(--mk-border);
-  border-radius: 999px;
   color: var(--mk-muted);
   font-size: 0.65rem;
   letter-spacing: 0.04em;
@@ -211,7 +208,6 @@
   margin: 0 0 0.75rem;
   padding: 0.55rem 0.75rem;
   border: 1px solid var(--mk-border);
-  border-radius: 4px;
   background: var(--mk-surface);
   color: var(--mk-foreground);
   font-size: 0.78rem;
@@ -291,7 +287,6 @@
 
 .md :not(pre) > code {
   padding: 0.05rem 0.3rem;
-  border-radius: 3px;
   background: var(--mk-surface);
   color: var(--mk-purple);
   font-size: 0.85em;

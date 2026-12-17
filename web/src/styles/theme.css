@@ -68,15 +68,30 @@
 
   --bs-border-color: var(--mk-border);
   --bs-border-color-translucent: var(--mk-border);
-  --bs-border-radius: 4px;
-  --bs-border-radius-sm: 3px;
-  --bs-border-radius-lg: 6px;
+  /* Square corners everywhere: Bootstrap's $enable-rounded: false, at runtime. */
+  --bs-border-radius: 0;
+  --bs-border-radius-sm: 0;
+  --bs-border-radius-lg: 0;
+  --bs-border-radius-xl: 0;
+  --bs-border-radius-xxl: 0;
+  --bs-border-radius-2xl: 0;
+  --bs-border-radius-pill: 0;
   --bs-focus-ring-color: rgba(var(--mk-cyan-rgb), 0.35);
   --bs-focus-ring-width: 2px;
   --bs-form-invalid-color: var(--mk-red);
   --bs-form-invalid-border-color: var(--mk-red);
   --bs-form-valid-color: var(--mk-green);
   --bs-form-valid-border-color: var(--mk-green);
+}
+
+/* Covers corners no variable reaches: hard-coded radii in Bootstrap
+   components and libraries (CodeMirror, react-mosaic), pseudo-elements and
+   scrollbar thumbs. */
+*,
+*::before,
+*::after,
+::-webkit-scrollbar-thumb {
+  border-radius: 0 !important;
 }
 
 html,
@@ -109,7 +124,6 @@ samp {
 kbd {
   padding: 0.05rem 0.35rem;
   border: 1px solid var(--mk-border);
-  border-radius: 3px;
   background: var(--mk-surface);
   color: var(--mk-foreground);
   font-size: 0.85em;
@@ -137,7 +151,6 @@ kbd {
 
 ::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
-  border-radius: 6px;
   background: var(--mk-selection);
   background-clip: content-box;
 }

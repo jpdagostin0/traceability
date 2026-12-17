@@ -26,7 +26,6 @@ export function chrome(mode: ColorMode, p: Palette): Extension {
     backgroundColor: p.background,
     color: p.foreground,
     border: `1px solid ${p.border}`,
-    borderRadius: '3px',
     font: 'inherit',
   };
 
@@ -63,7 +62,6 @@ export function chrome(mode: ColorMode, p: Palette): Extension {
         backgroundColor: p.surface,
         color: p.foreground,
         border: `1px solid ${p.border}`,
-        borderRadius: '4px',
         boxShadow: `0 4px 12px ${mode === 'dark' ? '#00000066' : '#00000022'}`,
         fontFamily: 'inherit',
         scrollbarColor: `${p.border} transparent`,
@@ -95,7 +93,6 @@ export function chrome(mode: ColorMode, p: Palette): Extension {
         margin: '4px 0',
         padding: '4px 6px',
         backgroundColor: p.background,
-        borderRadius: '3px',
       },
       '.cm-completionInfo pre code, .cm-lsp-documentation pre code': { color: 'inherit' },
       '.cm-lsp-documentation hr': { borderColor: p.border, opacity: '1', margin: '4px 0' },
@@ -121,7 +118,7 @@ export function chrome(mode: ColorMode, p: Palette): Extension {
         content: svg(`<path fill="${severity.warning}" stroke-linejoin="round" d="M20 6L36 34L4 34Z"/>`),
       },
       '.cm-lint-marker-info': {
-        content: svg(`<rect x="7" y="7" width="26" height="26" rx="3" fill="${severity.info}"/>`),
+        content: svg(`<rect x="7" y="7" width="26" height="26" fill="${severity.info}"/>`),
       },
 
       '.cm-panels': { backgroundColor: p.surface, color: p.foreground },
