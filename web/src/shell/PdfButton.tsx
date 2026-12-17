@@ -1,6 +1,7 @@
 import { useState, type MouseEvent } from 'react';
 import { useEngine } from '../engine/react';
 import { download } from './download';
+import { errorMessage } from './format';
 import { pdfFileName, typesetPdf, type PdfProgress } from './pdf';
 
 function describe(progress: PdfProgress): string {
@@ -23,7 +24,7 @@ export function PdfButton({ source }: { source: string }) {
     try {
       download(pdfFileName(source), await typesetPdf(engine, article, setProgress));
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorMessage(e));
     } finally {
       setProgress(null);
     }

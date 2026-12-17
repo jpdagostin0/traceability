@@ -3,6 +3,7 @@ import { useEngine } from '../engine/react';
 import { useProject } from '../project/context';
 import { forgetSharedPayload } from '../project/link';
 import { restorePreviousWork } from '../project/open';
+import { errorMessage } from './format';
 
 /** Tells the user a share link replaced their work and offers it back, or why the link failed. */
 export function ShareBanner() {
@@ -18,7 +19,7 @@ export function ShareBanner() {
       if (await restorePreviousWork(engine, store)) setHidden(true);
       else setRestoreError('Your previous work is no longer stored.');
     } catch (e) {
-      setRestoreError(e instanceof Error ? e.message : String(e));
+      setRestoreError(errorMessage(e));
     }
   };
 

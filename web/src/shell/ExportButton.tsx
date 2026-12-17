@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useEngine, useEngineState } from '../engine/react';
 import type { EngineState } from '../engine/types';
 import { download } from './download';
+import { errorMessage } from './format';
 
 const selectReady = (s: EngineState) => s.status === 'ready' && s.frame !== null;
 
@@ -19,7 +20,7 @@ export function ExportButton() {
       const { name, data } = await engine.exportObj();
       download(name, new Blob([data], { type: 'model/obj' }));
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }

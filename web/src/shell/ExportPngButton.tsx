@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useEngine, useEngineState } from '../engine/react';
 import type { EngineState } from '../engine/types';
 import { download } from './download';
+import { errorMessage } from './format';
 
 const selectReady = (s: EngineState) => s.status === 'ready' && s.frame !== null && s.camera !== null;
 const selectTitle = (s: EngineState) => s.info?.title ?? 'view';
@@ -33,7 +34,7 @@ export function ExportPngButton() {
       const blob = await engine.exportPng(size);
       download(`${slug(title)}-t${engine.getState().time.toFixed(2)}.png`, blob);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }

@@ -4,6 +4,7 @@ import { encodePayload } from '../project/codec';
 import { collectProject, type ShareOptions } from '../project/collect';
 import { useProject } from '../project/context';
 import { shareUrl } from '../project/link';
+import { errorMessage } from './format';
 
 /** Above this, some chat apps and mail clients truncate links. */
 const longLink = 8 * 1024;
@@ -45,7 +46,7 @@ export function ShareButton() {
       const encoded = await encodePayload(project);
       if (!cancelled) setBuilt({ ...encoded, url: shareUrl(encoded.payload) });
     })().catch((e: unknown) => {
-      if (!cancelled) setError(e instanceof Error ? e.message : String(e));
+      if (!cancelled) setError(errorMessage(e));
     });
     return () => {
       cancelled = true;

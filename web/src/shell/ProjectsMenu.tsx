@@ -6,7 +6,7 @@ import { projectSession, useProjectSession } from '../project/session';
 import { ConfirmButton, IconButton } from './buttons';
 import { defaultLatex, defaultLua } from './defaults';
 import { editorText } from './editorText';
-import { formatSize } from './format';
+import { errorMessage, formatSize } from './format';
 import { usePopover } from './usePopover';
 import '../styles/menus.css';
 
@@ -94,7 +94,7 @@ export function ProjectsMenu() {
       await work();
       setPending(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorMessage(e));
     } finally {
       setBusy(false);
     }

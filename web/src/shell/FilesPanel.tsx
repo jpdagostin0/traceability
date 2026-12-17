@@ -4,7 +4,7 @@ import { insertRequire, moduleName } from '../editors/luaCommands';
 import { fileStore, normalizePath, totalSize, useFiles, type FileEntry } from '../files';
 import { fileHistory, fileKey, historyLimit } from '../files/history';
 import { ConfirmButton, IconButton } from './buttons';
-import { formatSize } from './format';
+import { errorMessage, formatSize } from './format';
 import { openHistory } from './HistoryDialog';
 import '../styles/files.css';
 
@@ -50,7 +50,7 @@ function FileRow({ entry }: { entry: FileEntry }) {
       });
       setError(null);
     } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+      setError(errorMessage(e));
       setName(entry.path);
     }
   };
