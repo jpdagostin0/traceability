@@ -401,7 +401,7 @@ active one to `<html data-bs-theme>` and to `--mk-*` CSS variables;
 are mapped onto `--mk-*` in CSS; CodeMirror themes and the viewport colours
 are built from the same palette objects.
 
-## 10. Embedded views
+## 9. Embedded views
 
 A view is written in the document as
 
@@ -438,7 +438,7 @@ resolution and split into pages only between blocks (never through a line,
 equation or figure). Embedded views are rendered at their full still
 resolution. The file name is the slugged `\title`.
 
-## 9. Conventions
+## 10. Conventions
 
 - Rust 2024, TypeScript strict, React function components.
 - Shell scripts are POSIX `sh`.
