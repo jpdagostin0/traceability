@@ -4,13 +4,14 @@
 //! placed by the current transform and painted in the current colour.
 
 mod annotations;
+mod drawing;
 mod solids;
 
 use glam::{DMat3, DMat4, DVec3};
 use mlua::{AnyUserData, Function, Lua, MetaMethod, Table, UserData, UserDataMethods, Value};
 
 use super::mat::to_mat;
-use crate::config::{as_number, segment_count};
+use crate::config::{CameraKey, ViewOptions, as_number, segment_count};
 use crate::frame::{Callout, Label, Shape, Stroke};
 use crate::measure::measure;
 use crate::mesh::{Grid, MAX_SEGMENTS, Mesh, Patch, Tessellator};
@@ -32,6 +33,8 @@ pub(crate) struct Pass {
     pub strokes: Vec<Stroke>,
     pub callouts: Vec<Callout>,
     pub shapes: Vec<Shape>,
+    /// Lines, polygons and text of `pl:line`, `pl:polygon`, `pl:text`, ...
+    pub drawing: Mesh,
     /// Signed volume of flat shapes, which the frame volume leaves out.
     pub flat_volume: f64,
     /// Set by `pl:autoAnnotate` for this frame: `Some(None)` turns
@@ -46,16 +49,21 @@ pub(crate) struct Pass {
     stack: Vec<DMat4>,
     color: [f32; 4],
     segments: Grid,
+    view: ViewOptions,
+    /// Right, up and back axes of the keyframed camera at this frame's time,
+    /// or of a camera facing down `-z`.
+    eye: [DVec3; 3],
 }
 
 impl Pass {
-    pub fn new(segments: Grid, auto_defaults: AutoOptions) -> Pass {
+    pub fn new(segments: Grid, auto_defaults: AutoOptions, view: ViewOptions) -> Pass {
         Pass {
             mesh: Mesh::default(),
             labels: Vec::new(),
             strokes: Vec::new(),
             callouts: Vec::new(),
             shapes: Vec::new(),
+            drawing: Mesh::default(),
             flat_volume: 0.0,
             auto: None,
             auto_defaults,
@@ -66,12 +74,17 @@ impl Pass {
             stack: Vec::new(),
             color: [1.0; 4],
             segments,
+            view,
+            eye: [DVec3::X, DVec3::Y, DVec3::Z],
         }
     }
 
-    /// Clears the recorded frame and restores the default state.
-    pub fn reset(&mut self) {
+    /// Clears the recorded frame and restores the default state, for a frame
+    /// seen from `camera` (the keyframed one, if any).
+    pub fn reset(&mut self, camera: Option<&CameraKey>) {
+        self.eye = camera.map_or([DVec3::X, DVec3::Y, DVec3::Z], camera_axes);
         self.mesh.clear();
+        self.drawing.clear();
         self.labels.clear();
         self.strokes.clear();
         self.callouts.clear();
@@ -165,6 +178,17 @@ impl Pass {
     }
 }
 
+/// Right, up and back axes of an orbit camera, as the view places it.
+fn camera_axes(key: &CameraKey) -> [DVec3; 3] {
+    let (sy, cy) = key.yaw.sin_cos();
+    let (sp, cp) = (-key.pitch).sin_cos();
+    [
+        DVec3::new(cy, 0.0, -sy),
+        DVec3::new(sy * sp, cp, cy * sp),
+        DVec3::new(sy * cp, -sp, cy * cp),
+    ]
+}
+
 impl UserData for Pass {
     fn add_methods<M: UserDataMethods<Self>>(methods: &mut M) {
         methods.add_method_mut("setColor", set_color);
@@ -180,6 +204,7 @@ impl UserData for Pass {
         methods.add_method_mut("torus", torus);
         solids::add_methods(methods);
         annotations::add_methods(methods);
+        drawing::add_methods(methods);
         methods.add_meta_method(MetaMethod::ToString, |_, _, ()| Ok("Pass"));
     }
 }

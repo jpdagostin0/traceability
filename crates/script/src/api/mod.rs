@@ -6,6 +6,7 @@ mod mat;
 mod math;
 mod pass;
 mod sandbox;
+mod text;
 mod timeline;
 mod track;
 
@@ -44,6 +45,10 @@ pub(crate) fn install(lua: &Lua, shared: &Rc<Shared>) -> mlua::Result<Table> {
     pipeline.set("timeline", timeline::create(lua, shared)?)?;
     pipeline.set("math", math::create(lua)?)?;
     pipeline.set("fs", fs::create(lua, shared)?)?;
+    pipeline.set(
+        "measureText",
+        function(lua, "pipeline.measureText", text::measure)?,
+    )?;
     lua.globals().set("pipeline", &pipeline)?;
     lua.globals().set("mat", mat::create(lua)?)?;
     Ok(pipeline)

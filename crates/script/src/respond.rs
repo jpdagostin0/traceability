@@ -3,7 +3,7 @@
 use pipeline_proto as proto;
 use pipeline_proto::flatbuffers::{FlatBufferBuilder, UnionWIPOffset, WIPOffset, root};
 
-use crate::config::CameraKey;
+use crate::config::{CameraKey, Projection, Shading, ViewOptions};
 use crate::error::ScriptError;
 use crate::files::Files;
 use crate::frame::{Callout, Frame, Label, Shape, Stroke};
@@ -240,6 +240,8 @@ fn frame_table<'a>(b: &mut FlatBufferBuilder<'a>, frame: &Frame) -> WIPOffset<pr
         .collect();
     let values = b.create_vector(&values);
     let camera = frame.camera.as_ref().map(camera_pose);
+    let drawing = mesh_table(b, &frame.drawing);
+    let view = view_table(b, &frame.view);
     proto::Frame::create(
         b,
         &proto::FrameArgs {
@@ -253,6 +255,34 @@ fn frame_table<'a>(b: &mut FlatBufferBuilder<'a>, frame: &Frame) -> WIPOffset<pr
             area: frame.area,
             values: Some(values),
             camera: camera.as_ref(),
+            drawing: Some(drawing),
+            view: Some(view),
+        },
+    )
+}
+
+fn view_table<'a>(
+    b: &mut FlatBufferBuilder<'a>,
+    view: &ViewOptions,
+) -> WIPOffset<proto::ViewOptions<'a>> {
+    let background = view.background.map(|hex| {
+        let channel = |shift: u32| ((hex >> shift) & 0xff) as f32 / 255.0;
+        proto::Color::new(channel(16), channel(8), channel(0), 1.0)
+    });
+    proto::ViewOptions::create(
+        b,
+        &proto::ViewOptionsArgs {
+            projection: match view.projection {
+                Projection::Perspective => proto::Projection::Perspective,
+                Projection::Orthographic => proto::Projection::Orthographic,
+            },
+            orbit: view.orbit,
+            grid: view.grid,
+            background: background.as_ref(),
+            shading: match view.shading {
+                Shading::Lit => proto::Shading::Lit,
+                Shading::Flat => proto::Shading::Flat,
+            },
         },
     )
 }

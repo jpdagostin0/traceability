@@ -2,7 +2,7 @@
 
 use std::rc::Rc;
 
-use crate::config::CameraKey;
+use crate::config::{CameraKey, ViewOptions};
 use crate::mesh::Mesh;
 use crate::timeline::Track;
 
@@ -90,4 +90,9 @@ pub struct Frame {
     pub values: Vec<(Rc<Track>, f64)>,
     /// Where `t.camera` puts the camera at `time`; `None` without keyframes.
     pub camera: Option<CameraKey>,
+    /// Lines, polygons and text, drawn untextured and left out of picking,
+    /// measurements and OBJ export. UVs are all zero.
+    pub drawing: Mesh,
+    /// `t.view`.
+    pub view: ViewOptions,
 }

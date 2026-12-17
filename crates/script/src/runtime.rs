@@ -206,7 +206,11 @@ impl Script {
         api::load(&pipeline)?;
         api::check(&pipeline)?;
 
-        let pass = lua.create_userdata(Pass::new(config.segments, config.annotations.clone()))?;
+        let pass = lua.create_userdata(Pass::new(
+            config.segments,
+            config.annotations.clone(),
+            config.view,
+        ))?;
         let tracks = shared.tracks.borrow().clone();
         Ok(Script {
             pipeline,
@@ -219,7 +223,8 @@ impl Script {
 
     fn evaluate(&self, time: f64, frame: &mut Frame) -> Result<(), ScriptError> {
         self.shared.time.set(time);
-        self.pass.borrow_mut::<Pass>()?.reset();
+        let camera = camera_path::pose_at(&self.info.config.camera, time);
+        self.pass.borrow_mut::<Pass>()?.reset(camera.as_ref());
         api::update(&self.pipeline, time)?;
         api::draw(&self.pipeline, &self.pass)?;
         self.pass.borrow_mut::<Pass>()?.reset_state();
@@ -231,11 +236,13 @@ impl Script {
         std::mem::swap(&mut frame.strokes, &mut pass.strokes);
         std::mem::swap(&mut frame.callouts, &mut pass.callouts);
         std::mem::swap(&mut frame.shapes, &mut pass.shapes);
+        std::mem::swap(&mut frame.drawing, &mut pass.drawing);
         let measures = measure(&frame.mesh.positions, &frame.mesh.indices);
         frame.time = time;
         frame.volume = measures.volume - pass.flat_volume;
         frame.area = measures.area;
-        frame.camera = camera_path::pose_at(&self.info.config.camera, time);
+        frame.camera = camera;
+        frame.view = self.info.config.view;
         frame.values.clear();
         let tracks = self
             .shared
