@@ -42,11 +42,14 @@ local function draw_state(pl, s, ctx)
     local p = s.points
     local n = count(p)
     local tip = s.tip_length or 0.35
-    if n >= 2 and (s.stroke_opacity or 1) > 0 and tip > 1e-6 then
+    local opacity = s.stroke_opacity or 1
+    if n >= 2 and opacity > 0 and tip > 1e-6 then
       local a, b = point_at(p, 1), point_at(p, n)
+      -- 3D tips keep their size on screen under zoom, as strokes do.
+      if ctx.three_d then tip = tip * (ctx.stroke_scale or 1) end
       pl:arrow(a[1], a[2], a[3], b[1], b[2], b[3], {
         width = (s.stroke_width or 6) * STROKE_UNIT * (ctx.stroke_scale or 1), color = s.stroke_color,
-        opacity = s.stroke_opacity or 1, tipLength = tip,
+        opacity = opacity, tipLength = tip,
         maxTipRatio = s.max_tip_ratio or 0.25,
         style = s.tube and 'tube' or ctx.style,
       })

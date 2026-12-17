@@ -709,3 +709,23 @@ fn zoomed_displays_pop_out_of_the_frame() {
     assert!((rows[4][1] - 3.0).abs() < 1e-9 && (rows[4][2] - 2.0).abs() < 1e-9);
     assert_eq!(logs[5], "3");
 }
+
+#[test]
+fn arrow_tips_in_3d_keep_their_size_on_screen_as_the_camera_zooms() {
+    // An Arrow3D along x: its cone is the widest part, half its tip length
+    // across, which shrinks in world units as the camera zooms in.
+    let mut radius = |zoom: f64| {
+        let (mut runtime, _) = load(&format!(
+            "local scene = m.ThreeDScene()
+             scene:set_camera_orientation({{ phi = 70 * m.DEGREES, theta = 30 * m.DEGREES, zoom = {zoom} }})
+             scene:add(m.Arrow3D({{ 0, 0, 0 }}, {{ 2, 0, 0 }}))
+             scene:wait(1)
+             scene:install()"
+        ));
+        let (lo, hi) = bounds(runtime.frame(0.5).unwrap());
+        (hi[1] - lo[1]) / 2.0
+    };
+    let (one, four) = (radius(1.0), radius(4.0));
+    assert!((one - 0.175).abs() < 1e-3, "{one}");
+    assert!((four - 0.175 / 4.0).abs() < 1e-3, "{four}");
+}

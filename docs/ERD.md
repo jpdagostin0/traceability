@@ -772,7 +772,8 @@ with mobject queries answering for time `t`, for numbers in the text.
   script already defined runs after the scene's. `scene:configure(t)` and
   `scene:draw(pl, t)` do the same by hand.
 - Stroke widths are manim's (4 is 0.04 world units at zoom 1) and stay the
-  same on screen as the camera zooms, like manim's pixel widths; font size
+  same on screen as the camera zooms, like manim's pixel widths; so do arrow
+  tips in 3D scenes (`Arrow3D`, vectors: `tip_length` holds at zoom 1); font size
   48 is 2/3 of a unit per em. Text and flat shapes keep their exact colours
   in 3D scenes (see `pl:line`); surfaces and tubes are lit.
 

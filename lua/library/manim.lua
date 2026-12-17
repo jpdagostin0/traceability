@@ -1014,6 +1014,8 @@ function m.ParametricSurface(f, opts) end
 function m.Sphere(opts) end
 ---@param start manim.Point
 ---@param end_ manim.Point
+---A tube arrow with a cone tip. In 3D scenes arrow tips (`tip_length` at
+---zoom 1) keep their size on screen as the camera zooms, like strokes.
 ---@param opts? { color?: manim.Color, stroke_width?: number, tip_length?: number }
 ---@return manim.Mobject
 function m.Arrow3D(start, end_, opts) end
