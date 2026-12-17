@@ -1,0 +1,4 @@
+//! Generates the API reference from Doxygen comments in the Rust sources.
+
+pub mod diag;
+pub mod model;
