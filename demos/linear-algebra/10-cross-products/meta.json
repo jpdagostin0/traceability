@@ -1,0 +1,20 @@
+{
+  "title": "Cross products",
+  "series": "linear-algebra",
+  "order": 10,
+  "summary": "In the plane, the cross product of two vectors is the signed area of their parallelogram. In space it is a vector perpendicular to both, as long as that area, pointing by the right-hand rule.",
+  "level": "introductory",
+  "sources": [
+    {
+      "file": "_2016/eola/chapter8.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2016/eola/chapter8.py"
+    }
+  ],
+  "video": {
+    "title": "Cross products | Chapter 10, Essence of linear algebra",
+    "url": "https://www.youtube.com/watch?v=eu6i7WJeinw"
+  },
+  "thumbnail": {
+    "time": 21
+  }
+}
