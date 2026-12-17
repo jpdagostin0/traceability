@@ -1,0 +1,206 @@
+use pipeline_proto as proto;
+use pipeline_proto::flatbuffers::{FlatBufferBuilder, root};
+
+use super::Responder;
+
+const SCRIPT: &str = "
+function pipeline.conf(t)
+  t.title = 'Ring'
+  t.timeline.duration = 2
+  t.timeline.loop = false
+end
+
+function pipeline.load()
+  print('loaded')
+  size = pipeline.timeline.track('size', { { 0, 0.2 }, { 2, 0.4, 'out' } }, { unit = 'u' })
+end
+
+function pipeline.draw(pass)
+  pass:setColor(0x66d9ef)
+  pass:torus(0, 0, 0, 1, size:get())
+  pass:label(0.5, 0.25, 'ring')
+end
+";
+
+enum Body<'a> {
+    Load(&'a str),
+    Evaluate(f64),
+    Sample(u32),
+    Export(f64),
+}
+
+fn request(id: u32, body: Body) -> Vec<u8> {
+    let mut b = FlatBufferBuilder::new();
+    let (body_type, body) = match body {
+        Body::Load(source) => {
+            let source = b.create_string(source);
+            let load = proto::LoadScript::create(
+                &mut b,
+                &proto::LoadScriptArgs {
+                    source: Some(source),
+                },
+            );
+            (proto::ScriptRequestBody::LoadScript, load.as_union_value())
+        }
+        Body::Evaluate(time) => {
+            let evaluate = proto::Evaluate::create(&mut b, &proto::EvaluateArgs { time });
+            (
+                proto::ScriptRequestBody::Evaluate,
+                evaluate.as_union_value(),
+            )
+        }
+        Body::Sample(samples) => {
+            let sample =
+                proto::SampleTimeline::create(&mut b, &proto::SampleTimelineArgs { samples });
+            (
+                proto::ScriptRequestBody::SampleTimeline,
+                sample.as_union_value(),
+            )
+        }
+        Body::Export(time) => {
+            let export = proto::ExportObj::create(&mut b, &proto::ExportObjArgs { time });
+            (proto::ScriptRequestBody::ExportObj, export.as_union_value())
+        }
+    };
+    let request = proto::ScriptRequest::create(
+        &mut b,
+        &proto::ScriptRequestArgs {
+            id,
+            body_type,
+            body: Some(body),
+        },
+    );
+    b.finish(request, None);
+    b.finished_data().to_vec()
+}
+
+fn logs(response: &proto::ScriptResponse) -> Vec<String> {
+    response
+        .logs()
+        .map(|l| l.iter().map(str::to_owned).collect())
+        .unwrap_or_default()
+}
+
+#[test]
+fn answers_every_request() {
+    let mut responder = Responder::new();
+
+    let bytes = responder.handle(&request(1, Body::Load(SCRIPT)));
+    let response = root::<proto::ScriptResponse>(&bytes).unwrap();
+    assert_eq!(response.id(), 1);
+    assert_eq!(logs(&response), ["loaded"]);
+    let info = response.body_as_script_info().unwrap();
+    assert_eq!(info.title(), Some("Ring"));
+    assert_eq!(
+        (info.duration(), info.fps(), info.looping()),
+        (2.0, 30.0, false)
+    );
+    let track = info.tracks().unwrap().get(0);
+    assert_eq!((track.name(), track.unit()), ("size", Some("u")));
+    let keyframes = track.keyframes().unwrap();
+    assert_eq!(keyframes.len(), 2);
+    assert_eq!(keyframes.get(1).easing(), proto::Easing::EaseOut);
+    assert_eq!(
+        (keyframes.get(1).time(), keyframes.get(1).value()),
+        (2.0, 0.4)
+    );
+
+    let bytes = responder.handle(&request(2, Body::Evaluate(2.0)));
+    let response = root::<proto::ScriptResponse>(&bytes).unwrap();
+    assert_eq!(response.id(), 2);
+    assert!(response.logs().is_none());
+    let frame = response.body_as_frame().unwrap();
+    assert_eq!(frame.time(), 2.0);
+    let mesh = frame.mesh().unwrap();
+    let n = mesh.positions().unwrap().len();
+    assert_eq!(n, 65 * 33);
+    assert_eq!(mesh.normals().unwrap().len(), n);
+    assert_eq!(mesh.uvs().unwrap().len(), n);
+    assert_eq!(mesh.colors().unwrap().len(), n);
+    assert_eq!(mesh.indices().unwrap().len(), 64 * 32 * 6);
+    let color = mesh.colors().unwrap().get(0);
+    let expected = (
+        0x66 as f32 / 255.0,
+        0xd9 as f32 / 255.0,
+        0xef as f32 / 255.0,
+        1.0,
+    );
+    assert_eq!((color.r(), color.g(), color.b(), color.a()), expected);
+    let exact = 2.0 * std::f64::consts::PI.powi(2) * 0.4 * 0.4;
+    assert!(
+        (frame.volume() - exact).abs() / exact < 0.01,
+        "{}",
+        frame.volume()
+    );
+    assert!(frame.area() > 0.0);
+    let label = frame.labels().unwrap().get(0);
+    assert_eq!((label.u(), label.v(), label.text()), (0.5, 0.25, "ring"));
+    let value = frame.values().unwrap().get(0);
+    assert_eq!((value.name(), value.value()), ("size", 0.4));
+
+    let bytes = responder.handle(&request(3, Body::Sample(5)));
+    let response = root::<proto::ScriptResponse>(&bytes).unwrap();
+    let samples = response.body_as_timeline_samples().unwrap();
+    let times: Vec<f64> = samples.times().unwrap().iter().collect();
+    assert_eq!(times, [0.0, 0.5, 1.0, 1.5, 2.0]);
+    assert_eq!(samples.volumes().unwrap().len(), 5);
+    assert_eq!(samples.areas().unwrap().len(), 5);
+
+    let bytes = responder.handle(&request(4, Body::Export(1.0)));
+    let response = root::<proto::ScriptResponse>(&bytes).unwrap();
+    let obj = response.body_as_obj_file().unwrap();
+    assert_eq!(obj.name(), Some("ring.obj"));
+    assert!(obj.data().unwrap().starts_with("# Ring\no ring\n"));
+}
+
+#[test]
+fn reports_errors_with_lines_and_recovers() {
+    let mut responder = Responder::new();
+    let bytes = responder.handle(&request(7, Body::Evaluate(0.0)));
+    let response = root::<proto::ScriptResponse>(&bytes).unwrap();
+    assert_eq!(response.id(), 7);
+    let error = response.body_as_script_error().unwrap();
+    assert_eq!((error.message(), error.line()), ("no script is loaded", -1));
+
+    let source = "function pipeline.draw(pass)
+  print('drawing')
+  if pipeline.timeline.getTime() > 1 then error('too late') end
+  pass:sphere(0, 0, 0, 1)
+end";
+    responder.handle(&request(8, Body::Load(source)));
+    for _ in 0..3 {
+        let bytes = responder.handle(&request(9, Body::Evaluate(2.0)));
+        let response = root::<proto::ScriptResponse>(&bytes).unwrap();
+        let error = response.body_as_script_error().unwrap();
+        assert_eq!((error.message(), error.line()), ("script:3: too late", 3));
+        assert_eq!(logs(&response), ["drawing"]);
+        let bytes = responder.handle(&request(10, Body::Evaluate(0.5)));
+        assert!(
+            root::<proto::ScriptResponse>(&bytes)
+                .unwrap()
+                .body_as_frame()
+                .is_some()
+        );
+    }
+
+    let bytes = responder.handle(&request(11, Body::Load("local = 1")));
+    let error = root::<proto::ScriptResponse>(&bytes)
+        .unwrap()
+        .body_as_script_error()
+        .unwrap();
+    assert_eq!(error.line(), 1);
+}
+
+#[test]
+fn rejects_garbage() {
+    let bytes = Responder::new().handle(&[1, 2, 3]);
+    let response = root::<proto::ScriptResponse>(&bytes).unwrap();
+    assert_eq!(response.id(), 0);
+    assert!(
+        response
+            .body_as_script_error()
+            .unwrap()
+            .message()
+            .starts_with("invalid request")
+    );
+}

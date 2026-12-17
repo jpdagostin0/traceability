@@ -1,43 +1,277 @@
-//! Placeholder request handler: proves the Lua and FlatBuffers plumbing.
+//! The FlatBuffers protocol of `schema/script.fbs` around a [`Runtime`].
 
-use pipeline_proto::flatbuffers::FlatBufferBuilder;
-use pipeline_proto::flatbuffers::root;
-use pipeline_proto::{
-    ScriptError, ScriptErrorArgs, ScriptRequest, ScriptResponse, ScriptResponseArgs,
-    ScriptResponseBody,
-};
+use pipeline_proto as proto;
+use pipeline_proto::flatbuffers::{FlatBufferBuilder, UnionWIPOffset, WIPOffset, root};
 
-/// Answers a `ScriptRequest` buffer with a `ScriptResponse` buffer.
-pub fn respond(request: &[u8]) -> Vec<u8> {
-    let id = root::<ScriptRequest>(request).map(|r| r.id()).unwrap_or(0);
-    let lua = mlua::Lua::new();
-    let version: String = lua.load("return _VERSION").eval().unwrap_or_default();
+use crate::error::ScriptError;
+use crate::frame::Frame;
+use crate::runtime::{ObjFile, Runtime, ScriptInfo, TimelineSamples};
+use crate::timeline::Easing;
 
-    let mut builder = FlatBufferBuilder::new();
-    let message = builder.create_string(&format!("{version}: runtime not implemented"));
-    let error = ScriptError::create(&mut builder, &ScriptErrorArgs { message: Some(message), line: -1 });
-    let response = ScriptResponse::create(
-        &mut builder,
-        &ScriptResponseArgs {
-            id,
-            logs: None,
-            body_type: ScriptResponseBody::ScriptError,
-            body: Some(error.as_union_value()),
+/// Answers `ScriptRequest` buffers with `ScriptResponse` buffers.
+///
+/// Keeps one [`Runtime`] across requests and reuses its builder, so steady
+/// evaluation does not reallocate.
+pub struct Responder {
+    runtime: Runtime,
+    builder: FlatBufferBuilder<'static>,
+}
+
+impl Default for Responder {
+    fn default() -> Responder {
+        Responder::new()
+    }
+}
+
+impl Responder {
+    /// A responder with no script loaded; until a `LoadScript` succeeds every
+    /// other request is answered with `ScriptError`.
+    pub fn new() -> Responder {
+        Responder {
+            runtime: Runtime::new(),
+            builder: FlatBufferBuilder::with_capacity(64 << 10),
+        }
+    }
+
+    /// The runtime requests are executed on.
+    pub fn runtime(&mut self) -> &mut Runtime {
+        &mut self.runtime
+    }
+
+    /// Executes one finished `ScriptRequest` and returns the finished
+    /// `ScriptResponse`, with the same `id` and the lines the script printed.
+    pub fn handle(&mut self, request: &[u8]) -> Vec<u8> {
+        let b = &mut self.builder;
+        b.reset();
+        let (id, body) = match root::<proto::ScriptRequest>(request) {
+            Ok(request) => (request.id(), execute(&mut self.runtime, b, request)),
+            Err(e) => (0, Err(ScriptError::new(format!("invalid request: {e}")))),
+        };
+        let (body_type, body) = match body {
+            Ok(body) => body,
+            Err(error) => {
+                let message = b.create_string(&error.message);
+                let line = error.line.and_then(|l| i32::try_from(l).ok()).unwrap_or(-1);
+                let error = proto::ScriptError::create(
+                    b,
+                    &proto::ScriptErrorArgs {
+                        message: Some(message),
+                        line,
+                    },
+                );
+                (
+                    proto::ScriptResponseBody::ScriptError,
+                    error.as_union_value(),
+                )
+            }
+        };
+        let logs = self.runtime.take_logs();
+        let logs = (!logs.is_empty()).then(|| {
+            let lines: Vec<_> = logs.iter().map(|l| b.create_string(l)).collect();
+            b.create_vector(&lines)
+        });
+        let response = proto::ScriptResponse::create(
+            b,
+            &proto::ScriptResponseArgs {
+                id,
+                logs,
+                body_type,
+                body: Some(body),
+            },
+        );
+        b.finish(response, None);
+        b.finished_data().to_vec()
+    }
+}
+
+type Body = (proto::ScriptResponseBody, WIPOffset<UnionWIPOffset>);
+
+fn execute(
+    runtime: &mut Runtime,
+    b: &mut FlatBufferBuilder<'static>,
+    request: proto::ScriptRequest,
+) -> Result<Body, ScriptError> {
+    use proto::ScriptResponseBody as R;
+    if let Some(load) = request.body_as_load_script() {
+        let info = runtime.load(load.source())?;
+        Ok((R::ScriptInfo, script_info(b, info).as_union_value()))
+    } else if let Some(evaluate) = request.body_as_evaluate() {
+        let frame = runtime.frame(evaluate.time())?;
+        Ok((R::Frame, frame_table(b, frame).as_union_value()))
+    } else if let Some(sample) = request.body_as_sample_timeline() {
+        let samples = runtime.sample(sample.samples())?;
+        Ok((
+            R::TimelineSamples,
+            timeline_samples(b, &samples).as_union_value(),
+        ))
+    } else if let Some(export) = request.body_as_export_obj() {
+        let file = runtime.export_obj(export.time())?;
+        Ok((R::ObjFile, obj_file(b, &file).as_union_value()))
+    } else {
+        Err(ScriptError::new(format!(
+            "unsupported request {:?}",
+            request.body_type()
+        )))
+    }
+}
+
+fn easing(easing: Easing) -> proto::Easing {
+    match easing {
+        Easing::Linear => proto::Easing::Linear,
+        Easing::Step => proto::Easing::Step,
+        Easing::Smooth => proto::Easing::Smooth,
+        Easing::In => proto::Easing::EaseIn,
+        Easing::Out => proto::Easing::EaseOut,
+    }
+}
+
+fn script_info<'a>(
+    b: &mut FlatBufferBuilder<'a>,
+    info: &ScriptInfo,
+) -> WIPOffset<proto::ScriptInfo<'a>> {
+    let tracks: Vec<_> = info
+        .tracks
+        .iter()
+        .map(|track| {
+            let keyframes: Vec<_> = track
+                .keyframes()
+                .iter()
+                .map(|k| {
+                    proto::Keyframe::create(
+                        b,
+                        &proto::KeyframeArgs {
+                            time: k.time,
+                            value: k.value,
+                            easing: easing(k.easing),
+                        },
+                    )
+                })
+                .collect();
+            let keyframes = b.create_vector(&keyframes);
+            let name = b.create_string(&track.name);
+            let unit = b.create_string(&track.unit);
+            proto::Track::create(
+                b,
+                &proto::TrackArgs {
+                    name: Some(name),
+                    unit: Some(unit),
+                    keyframes: Some(keyframes),
+                },
+            )
+        })
+        .collect();
+    let tracks = b.create_vector(&tracks);
+    let title = b.create_string(&info.config.title);
+    proto::ScriptInfo::create(
+        b,
+        &proto::ScriptInfoArgs {
+            title: Some(title),
+            duration: info.config.duration,
+            fps: info.config.fps,
+            looping: info.config.looping,
+            tracks: Some(tracks),
+        },
+    )
+}
+
+fn frame_table<'a>(b: &mut FlatBufferBuilder<'a>, frame: &Frame) -> WIPOffset<proto::Frame<'a>> {
+    let m = &frame.mesh;
+    let positions = b.create_vector_from_iter(
+        m.positions
+            .iter()
+            .map(|&[x, y, z]| proto::Vec3::new(x, y, z)),
+    );
+    let normals =
+        b.create_vector_from_iter(m.normals.iter().map(|&[x, y, z]| proto::Vec3::new(x, y, z)));
+    let uvs = b.create_vector_from_iter(m.uvs.iter().map(|&[u, v]| proto::Vec2::new(u, v)));
+    let colors = b.create_vector_from_iter(
+        m.colors
+            .iter()
+            .map(|&[r, g, bl, a]| proto::Color::new(r, g, bl, a)),
+    );
+    let indices = b.create_vector(&m.indices);
+    let mesh = proto::Mesh::create(
+        b,
+        &proto::MeshArgs {
+            positions: Some(positions),
+            normals: Some(normals),
+            uvs: Some(uvs),
+            colors: Some(colors),
+            indices: Some(indices),
         },
     );
-    builder.finish(response, None);
-    builder.finished_data().to_vec()
+    let labels: Vec<_> = frame
+        .labels
+        .iter()
+        .map(|l| {
+            let text = b.create_string(&l.text);
+            proto::Label::create(
+                b,
+                &proto::LabelArgs {
+                    u: l.u,
+                    v: l.v,
+                    text: Some(text),
+                },
+            )
+        })
+        .collect();
+    let labels = b.create_vector(&labels);
+    let values: Vec<_> = frame
+        .values
+        .iter()
+        .map(|(track, value)| {
+            let name = b.create_string(&track.name);
+            proto::TrackValue::create(
+                b,
+                &proto::TrackValueArgs {
+                    name: Some(name),
+                    value: *value,
+                },
+            )
+        })
+        .collect();
+    let values = b.create_vector(&values);
+    proto::Frame::create(
+        b,
+        &proto::FrameArgs {
+            time: frame.time,
+            mesh: Some(mesh),
+            labels: Some(labels),
+            volume: frame.volume,
+            area: frame.area,
+            values: Some(values),
+        },
+    )
+}
+
+fn timeline_samples<'a>(
+    b: &mut FlatBufferBuilder<'a>,
+    s: &TimelineSamples,
+) -> WIPOffset<proto::TimelineSamples<'a>> {
+    let times = b.create_vector(&s.times);
+    let volumes = b.create_vector(&s.volumes);
+    let areas = b.create_vector(&s.areas);
+    proto::TimelineSamples::create(
+        b,
+        &proto::TimelineSamplesArgs {
+            times: Some(times),
+            volumes: Some(volumes),
+            areas: Some(areas),
+        },
+    )
+}
+
+fn obj_file<'a>(b: &mut FlatBufferBuilder<'a>, file: &ObjFile) -> WIPOffset<proto::ObjFile<'a>> {
+    let name = b.create_string(&file.name);
+    let data = b.create_string(&file.data);
+    proto::ObjFile::create(
+        b,
+        &proto::ObjFileArgs {
+            name: Some(name),
+            data: Some(data),
+        },
+    )
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn answers_with_an_error() {
-        let bytes = respond(&[]);
-        let response = root::<ScriptResponse>(&bytes).unwrap();
-        let error = response.body_as_script_error().unwrap();
-        assert!(error.message().starts_with("Lua 5.1"));
-    }
-}
+mod tests;

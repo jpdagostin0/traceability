@@ -27,5 +27,5 @@ pub mod timeline;
 pub use config::Config;
 pub use error::ScriptError;
 pub use frame::{Frame, Label};
-pub use respond::respond;
+pub use respond::Responder;
 pub use runtime::{MAX_SAMPLES, ObjFile, Runtime, ScriptInfo, TimelineSamples};
