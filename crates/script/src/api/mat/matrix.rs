@@ -26,7 +26,7 @@
 //! @luaoperator pow(number): Matrix
 //! @luaoperator unm: Matrix
 //! @luaoperator len: integer
-//! @luaoperator call(integer|integer[]|Matrix|string, (integer|integer[]|Matrix|string)?): number|Matrix
+//! @luaoperator call(integer|integer[]|Matrix|string): number|Matrix
 
 use std::fmt::Display;
 

@@ -404,6 +404,8 @@ fn points(lua: &Lua, a: Arg) -> mlua::Result<Table> {
 }
 
 /// `A[k]`, `A.T` and methods.
+///
+/// @luafield A.T `Matrix` The transpose, like `A:t()`.
 pub(super) fn meta_index(lua: &Lua, (ud, key): (AnyUserData, Value)) -> mlua::Result<Value> {
     if let Some(k) = as_number(&key) {
         let a = ud.borrow::<Matrix>()?;
