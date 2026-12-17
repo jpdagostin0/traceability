@@ -7,8 +7,17 @@ local dot, norm, normalize, tovec, vec, rgb = I.dot, I.norm, I.normalize, I.tove
 local to_hex, copy_array, count, point_at, proportion_point, resample = I.to_hex, I.copy_array, I.count, I.point_at, I.proportion_point, I.resample
 
 local Mobject = {}
-Mobject.__index = Mobject
 M.Mobject = Mobject
+
+--- The `__index` of a mobject class: `mob[i]` is submobject `i` (manim's
+--- `group[i]`), any other key a method of `class`.
+local function indexer(class_table)
+  return function(m, key)
+    if type(key) == 'number' then return rawget(m, 'submobjects')[key] end
+    return class_table[key]
+  end
+end
+Mobject.__index = indexer(Mobject)
 
 --- Fields of a leaf that make up its state, copied by snapshots.
 local STATE_KEYS = {
@@ -42,7 +51,7 @@ end
 
 local function class(name, base)
   local c = setmetatable({}, { __index = base or Mobject })
-  c.__index = c
+  c.__index = indexer(c)
   c.__name = name
   return c
 end
@@ -136,8 +145,13 @@ end
 function Mobject:get_all_points()
   local out = {}
   for _, leaf in ipairs(self:family_leaves()) do
-    local p = current(leaf).points
-    for i = 1, #p, 3 do out[#out + 1] = vec(p[i], p[i + 1], p[i + 2]) end
+    if leaf.kind == 'dynamic' then
+      local built = leaf.builder()
+      for _, p in ipairs(built and built:get_all_points() or {}) do out[#out + 1] = p end
+    else
+      local p = current(leaf).points
+      for i = 1, #p, 3 do out[#out + 1] = vec(p[i], p[i + 1], p[i + 2]) end
+    end
   end
   return out
 end
@@ -146,10 +160,20 @@ end
 function Mobject:get_bounds()
   local lo, hi = vec(math.huge, math.huge, math.huge), vec(-math.huge, -math.huge, -math.huge)
   local any = false
+  local function include(a, b)
+    any = true
+    for d = 1, 3 do
+      if a[d] < lo[d] then lo[d] = a[d] end
+      if b[d] > hi[d] then hi[d] = b[d] end
+    end
+  end
   for _, leaf in ipairs(self:family_leaves()) do
     local s = current(leaf)
     local p = s.points
     local r = s.kind == 'dot' and (s.radius or 0) or 0
+    -- A redrawn mobject's bounds are those of what it builds now.
+    local built = s.kind == 'dynamic' and leaf.builder()
+    if built and #built:family_leaves() > 0 then include(built:get_bounds()) end
     for i = 1, #p, 3 do
       any = true
       for d = 1, 3 do
