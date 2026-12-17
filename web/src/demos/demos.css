@@ -1,0 +1,321 @@
+/* The Demos tab: a gallery of chapter cards, and a reader with the typeset
+   chapter beside its live render. */
+.demos {
+  display: grid;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--mk-background);
+}
+
+.demos-badge {
+  padding: 0 0.35rem;
+  border: 1px solid rgba(var(--mk-orange-rgb), 0.6);
+  color: var(--mk-orange);
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.demos-gallery {
+  min-height: 0;
+  overflow: auto;
+  padding: 2rem clamp(1rem, 4vw, 3rem) 3rem;
+}
+
+.demos-intro,
+.demos-series,
+.demos-license {
+  max-width: 72rem;
+  margin: 0 auto;
+}
+
+.demos-intro h1,
+.demos-series h2 {
+  font-family: var(--app-font-serif);
+  font-weight: 500;
+}
+
+.demos-intro h1 {
+  margin-bottom: 0.5rem;
+  font-size: 2.25rem;
+}
+
+.demos-intro p {
+  max-width: 44rem;
+  color: var(--mk-muted);
+}
+
+.demos-series {
+  margin-top: 2.25rem;
+}
+
+.demos-series-head {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  border-bottom: 1px solid var(--mk-border);
+}
+
+.demos-series h2 {
+  margin: 0 0 0.35rem;
+  font-size: 1.5rem;
+}
+
+.demos-series-link {
+  color: var(--mk-muted);
+  font-size: 0.75rem;
+  text-decoration: none;
+}
+
+.demos-series-link:hover {
+  color: var(--mk-foreground);
+}
+
+.demos-series-description {
+  margin: 0.5rem 0 1rem;
+  color: var(--mk-muted);
+}
+
+.demos-empty {
+  color: var(--mk-comment);
+  font-style: italic;
+}
+
+.demos-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  gap: 1rem;
+}
+
+.demos-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--mk-border);
+  background: var(--mk-surface);
+  color: inherit;
+  text-decoration: none;
+}
+
+.demos-card:hover,
+.demos-card:focus-visible {
+  border-color: var(--app-accent);
+  color: inherit;
+}
+
+.demos-card-picture {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-bottom: 1px solid var(--mk-border);
+  /* A faint grid behind the placeholder, the motif of the series. */
+  background:
+    repeating-linear-gradient(0deg, transparent 0 23px, rgba(var(--mk-comment-rgb), 0.18) 23px 24px),
+    repeating-linear-gradient(90deg, transparent 0 23px, rgba(var(--mk-comment-rgb), 0.18) 23px 24px),
+    var(--mk-background);
+}
+
+.demos-card-picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.demos-card-placeholder {
+  color: var(--mk-comment);
+  font-family: var(--app-font-serif);
+  font-size: 3rem;
+}
+
+.demos-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.75rem 0.85rem 0.85rem;
+}
+
+.demos-card-kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--mk-muted);
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.demos-card-level {
+  color: var(--mk-cyan);
+}
+
+.demos-card-title {
+  margin: 0;
+  font-family: var(--app-font-serif);
+  font-size: 1.2rem;
+  font-weight: 500;
+}
+
+.demos-card-summary {
+  flex: 1;
+  margin: 0;
+  color: var(--mk-muted);
+  font-size: 0.75rem;
+}
+
+.demos-card-source {
+  margin: 0.25rem 0 0;
+  color: var(--mk-comment);
+  font-size: 0.6875rem;
+}
+
+.demos-license {
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--mk-border);
+  color: var(--mk-comment);
+  font-size: 0.6875rem;
+}
+
+.demos-reader {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(22rem, 42%);
+  min-height: 0;
+}
+
+.demos-reader-text {
+  min-height: 0;
+  overflow: auto;
+  background: var(--mk-surface);
+}
+
+/* The typeset page scrolls with the column, under the sticky head. */
+.demos-reader-text .tex-view,
+.demos-reader-text .tex-scroll {
+  height: auto;
+  overflow: visible;
+}
+
+.demos-reader-text .tex-scroll {
+  padding-top: 1rem;
+  padding-bottom: 1rem;
+}
+
+.demos-reader-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 1.25rem;
+  border-bottom: 1px solid var(--mk-border);
+  background: var(--mk-background);
+}
+
+.demos-crumbs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  min-width: 0;
+  color: var(--mk-muted);
+  font-size: 0.75rem;
+}
+
+.demos-crumbs a {
+  color: var(--mk-cyan);
+  text-decoration: none;
+}
+
+.demos-crumbs .bi {
+  color: var(--mk-comment);
+  font-size: 0.625rem;
+}
+
+.demos-open {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.demos-reader-loading {
+  padding: 3rem;
+  color: var(--mk-muted);
+  text-align: center;
+}
+
+.demos-attribution,
+.demos-neighbours {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.demos-attribution p {
+  margin: 0;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--mk-border);
+  color: var(--mk-muted);
+  font-size: 0.6875rem;
+}
+
+.demos-neighbours {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 2rem;
+  font-size: 0.75rem;
+}
+
+.demos-neighbours a {
+  color: var(--mk-cyan);
+  text-decoration: none;
+}
+
+.demos-reader-render {
+  min-height: 0;
+  border-left: 1px solid var(--mk-border);
+}
+
+.demos-view {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.demos-view-canvas {
+  flex: 1;
+}
+
+.demos-view-host {
+  position: absolute;
+  inset: 0;
+}
+
+.demos-view-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 0.6rem;
+  border-top: 1px solid var(--mk-border);
+  background: var(--mk-surface);
+}
+
+@media (max-width: 900px) {
+  .demos-reader {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) minmax(15rem, 42vh);
+  }
+
+  .demos-reader-render {
+    border-top: 1px solid var(--mk-border);
+    border-left: 0;
+  }
+
+  .demos-reader-head {
+    padding: 0.5rem 0.75rem;
+  }
+}
