@@ -210,3 +210,18 @@ fn vase_reads_its_profile_and_module() {
             .is_err()
     );
 }
+
+#[test]
+fn normal_modes_match_the_closed_form() {
+    let mut runtime = load("normal-modes");
+    let logs = runtime.take_logs();
+    let error: f64 = logs
+        .last()
+        .and_then(|line| line.rsplit('\t').next())
+        .and_then(|n| n.parse().ok())
+        .unwrap_or_else(|| panic!("{logs:?}"));
+    assert!(error < 1e-12, "{logs:?}");
+    assert!(logs.iter().any(|l| l.starts_with("   0.3129")), "{logs:?}");
+    // Nine masses, two walls and the springs.
+    assert_eq!(runtime.frame(1.0).unwrap().shapes.len(), 12);
+}
