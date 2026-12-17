@@ -173,7 +173,7 @@ fn frame_model(
     camera.force_update = true;
 }
 
-/// `angle` turned into `(-pi, pi]`, give or take rounding.
+/// The angle equivalent to `angle` in `[-pi, pi)`.
 fn wrap_angle(angle: f32) -> f32 {
     (angle + PI).rem_euclid(TAU) - PI
 }
@@ -227,7 +227,7 @@ fn report(
     if !state.force && state.last.is_some_and(|last| last.close_to(&pose)) {
         return;
     }
-    // Orbiting accumulates whole turns; the page gets the equivalent angle in (-pi, pi].
+    // Orbiting accumulates whole turns; the page gets the equivalent angle.
     pose.yaw = wrap_angle(pose.yaw);
     state.force = false;
     state.last = Some(pose);
