@@ -45,6 +45,18 @@ function Curve({ samples, duration }: { samples: TimelineSamples | null; duratio
   );
 }
 
+/** A round time step that puts at most about a dozen grid lines on the timeline. */
+function gridStep(duration: number): number {
+  const rough = duration / 12;
+  const power = 10 ** Math.floor(Math.log10(rough));
+  return [1, 2, 5, 10].map((m) => m * power).find((step) => step >= rough) ?? 10 * power;
+}
+
+function Grid({ duration }: { duration: number }) {
+  const step = gridStep(duration);
+  return <div className="timeline-grid" style={{ backgroundSize: `${(step / duration) * 100}% 100%` }} aria-hidden />;
+}
+
 const trackColors = ['orange', 'cyan', 'purple', 'yellow', 'red', 'green'];
 
 const Keyframes = memo(function Keyframes({ info }: { info: ScriptInfo }) {
@@ -140,6 +152,7 @@ export function Timeline() {
       onPointerCancel={up}
       onPointerLeave={() => setHover(null)}
     >
+      {enabled && <Grid duration={duration} />}
       <Curve samples={samples} duration={duration} />
       {info && info.duration > 0 && <Keyframes info={info} />}
       <div className="timeline-progress" style={{ width: `${progress}%` }} />
