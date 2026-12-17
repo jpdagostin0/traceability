@@ -1,0 +1,60 @@
+// Only the Bootstrap parts the app uses (bootstrap.min.css is ~230 KB, most
+// of it unused). Colours come from the --mk-* palette at run time
+// (theme.css), so only switches and sizes are set here.
+@import 'bootstrap/scss/functions';
+
+$enable-rounded: false;
+$enable-shadows: false;
+$enable-gradients: false;
+$enable-smooth-scroll: false;
+$enable-negative-margins: false;
+$enable-dark-mode: true;
+$color-mode-type: data;
+
+@import 'bootstrap/scss/variables';
+@import 'bootstrap/scss/variables-dark';
+@import 'bootstrap/scss/maps';
+@import 'bootstrap/scss/mixins';
+@import 'bootstrap/scss/utilities';
+
+// The utility classes the markup uses, without responsive or print variants.
+$utilities: (
+  'align-items': (property: align-items, class: align-items, values: (center: center)),
+  'display': (property: display, class: d, values: flex),
+  'flex-direction': (property: flex-direction, class: flex, values: column),
+  'flex-wrap': (property: flex-wrap, class: flex, values: wrap),
+  'font-weight': (property: font-weight, class: fw, values: (semibold: $font-weight-semibold)),
+  'gap': (property: gap, class: gap, values: (2: map-get($spacers, 2))),
+  'height': (property: height, class: h, values: (100: 100%)),
+  'viewport-height': (property: height, class: vh, values: (100: 100vh)),
+  'margin': (property: margin, class: m, values: (3: map-get($spacers, 3))),
+  'margin-top': (property: margin-top, class: mt, values: (1: map-get($spacers, 1))),
+  'margin-bottom': (property: margin-bottom, class: mb, values: (0: 0, 1: map-get($spacers, 1))),
+  'margin-end': (property: margin-right, class: me, values: (2: map-get($spacers, 2))),
+  'margin-start': (property: margin-left, class: ms, values: (auto: auto)),
+  'overflow': (property: overflow, values: hidden),
+  'padding': (property: padding, class: p, values: (2: map-get($spacers, 2))),
+  'shadow': (property: box-shadow, class: shadow, values: (null: var(--bs-box-shadow))),
+  'color': (
+    property: color,
+    class: text,
+    values: (
+      danger: var(--mk-red-text),
+      body-secondary: var(--bs-secondary-color),
+    ),
+  ),
+);
+
+@import 'bootstrap/scss/root';
+@import 'bootstrap/scss/reboot';
+@import 'bootstrap/scss/tables';
+@import 'bootstrap/scss/forms';
+@import 'bootstrap/scss/buttons';
+@import 'bootstrap/scss/dropdown';
+@import 'bootstrap/scss/button-group';
+@import 'bootstrap/scss/card';
+@import 'bootstrap/scss/alert';
+@import 'bootstrap/scss/progress';
+@import 'bootstrap/scss/close';
+@import 'bootstrap/scss/spinners';
+@import 'bootstrap/scss/utilities/api';
