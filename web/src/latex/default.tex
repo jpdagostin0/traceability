@@ -51,6 +51,16 @@ The track has three keyframes over the eight-second timeline:
   \item $V = 1.5$ again at $t = 8\,\mathrm{s}$, so the loop closes without a jump.
 \end{itemize}
 Before the first and after the last keyframe a track holds its end value.
+Figure~\ref{fig:peak} shows the torus at $t = 4\,\mathrm{s}$, where the
+volume peaks and the tube is at its fattest; click it to move the playhead
+and the camera there.
+
+\begin{figure}
+  \centering
+  \pview[time=4.000, yaw=0.700, pitch=0.550, radius=4.500, focus={0, 0, 0}, width=0.800]
+  \caption{The torus at $t = 4$ s, with its largest volume $V = 4$.}
+  \label{fig:peak}
+\end{figure}
 
 \section{Live measurements}\label{sec:live}
 The pipeline does not trust the formulas above: it measures every frame from
