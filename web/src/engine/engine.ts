@@ -95,6 +95,9 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
   let raf = 0;
   let lastTick = 0;
 
+  /** Set when the stage itself failed; good frames from the restarted worker keep the message up. */
+  let stageFailed = false;
+
   const report = (problem: ScriptProblem) => set({ problem });
 
   /** A request got no answer: the worker either crashed, timed out, or never started. */
@@ -102,6 +105,7 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
     if (!(error instanceof ScriptFailure)) throw error;
     if (error.message === 'cancelled') return;
     report({ message: error.message, line: null });
+    stageFailed = true;
     if (!error.restarted) return;
     pause();
     loaded = false;
@@ -131,7 +135,7 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
       view.frame(bytes);
       const { stats, labels } = decodeFrame(response);
       layer.setScriptLabels(labels);
-      set({ frame: stats, problem: null });
+      set(stageFailed ? { frame: stats } : { frame: stats, problem: null });
     } catch (error) {
       onFailure(error, call);
     } finally {
@@ -251,6 +255,7 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
     },
     mount: (host) => view.mount(host),
     setSource(lua) {
+      stageFailed = false;
       pendingSource = lua;
       // Requests for the old script that have not been sent are pointless now.
       script.cancelQueued((call) => call.kind !== 'export');
