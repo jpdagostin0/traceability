@@ -5,7 +5,8 @@ use pipeline_proto::flatbuffers::{FlatBufferBuilder, UnionWIPOffset, WIPOffset, 
 
 use crate::error::ScriptError;
 use crate::files::Files;
-use crate::frame::Frame;
+use crate::frame::{Callout, Frame, Label, Shape, Stroke};
+use crate::mesh::Mesh;
 use crate::runtime::{ObjFile, Runtime, ScriptInfo, TimelineSamples};
 use crate::timeline::Easing;
 
@@ -186,124 +187,14 @@ fn script_info<'a>(
 }
 
 fn frame_table<'a>(b: &mut FlatBufferBuilder<'a>, frame: &Frame) -> WIPOffset<proto::Frame<'a>> {
-    let m = &frame.mesh;
-    let positions = b.create_vector_from_iter(
-        m.positions
-            .iter()
-            .map(|&[x, y, z]| proto::Vec3::new(x, y, z)),
-    );
-    let normals =
-        b.create_vector_from_iter(m.normals.iter().map(|&[x, y, z]| proto::Vec3::new(x, y, z)));
-    let uvs = b.create_vector_from_iter(m.uvs.iter().map(|&[u, v]| proto::Vec2::new(u, v)));
-    let colors = b.create_vector_from_iter(
-        m.colors
-            .iter()
-            .map(|&[r, g, bl, a]| proto::Color::new(r, g, bl, a)),
-    );
-    let indices = b.create_vector(&m.indices);
-    let mesh = proto::Mesh::create(
-        b,
-        &proto::MeshArgs {
-            positions: Some(positions),
-            normals: Some(normals),
-            uvs: Some(uvs),
-            colors: Some(colors),
-            indices: Some(indices),
-        },
-    );
-    let labels: Vec<_> = frame
-        .labels
-        .iter()
-        .map(|l| {
-            let text = b.create_string(&l.text);
-            let color = l.color.as_deref().map(|c| b.create_string(c));
-            proto::Label::create(
-                b,
-                &proto::LabelArgs {
-                    u: l.u,
-                    v: l.v,
-                    text: Some(text),
-                    color,
-                },
-            )
-        })
-        .collect();
+    let mesh = mesh_table(b, &frame.mesh);
+    let labels: Vec<_> = frame.labels.iter().map(|l| label_table(b, l)).collect();
     let labels = b.create_vector(&labels);
-    let strokes: Vec<_> = frame
-        .strokes
-        .iter()
-        .map(|s| {
-            let color = b.create_string(&s.color);
-            let points = b.create_vector(&s.points);
-            proto::Stroke::create(
-                b,
-                &proto::StrokeArgs {
-                    color: Some(color),
-                    width: s.width,
-                    points: Some(points),
-                },
-            )
-        })
-        .collect();
+    let strokes: Vec<_> = frame.strokes.iter().map(|s| stroke_table(b, s)).collect();
     let strokes = b.create_vector(&strokes);
-    let callouts: Vec<_> = frame
-        .callouts
-        .iter()
-        .map(|c| {
-            let text = b.create_string(&c.text);
-            let color = c.color.as_deref().map(|c| b.create_string(c));
-            let anchor = vec3(c.anchor);
-            let offset = c.offset.map(vec3);
-            proto::Callout::create(
-                b,
-                &proto::CalloutArgs {
-                    anchor: Some(&anchor),
-                    offset: offset.as_ref(),
-                    text: Some(text),
-                    color,
-                    auto: c.auto,
-                },
-            )
-        })
-        .collect();
+    let callouts: Vec<_> = frame.callouts.iter().map(|c| callout_table(b, c)).collect();
     let callouts = b.create_vector(&callouts);
-    let shapes: Vec<_> = frame
-        .shapes
-        .iter()
-        .map(|s| {
-            let dimensions: Vec<_> = s
-                .dimensions
-                .iter()
-                .map(|&(name, value)| {
-                    let name = b.create_string(name);
-                    proto::Dimension::create(
-                        b,
-                        &proto::DimensionArgs {
-                            name: Some(name),
-                            value,
-                        },
-                    )
-                })
-                .collect();
-            let dimensions = b.create_vector(&dimensions);
-            let kind = b.create_string(s.kind);
-            let name = b.create_string(&s.name);
-            let (min, max) = (vec3(s.min), vec3(s.max));
-            proto::Shape::create(
-                b,
-                &proto::ShapeArgs {
-                    kind: Some(kind),
-                    name: Some(name),
-                    first_triangle: s.first_triangle,
-                    triangle_count: s.triangle_count,
-                    dimensions: Some(dimensions),
-                    min: Some(&min),
-                    max: Some(&max),
-                    volume: s.volume,
-                },
-            )
-        })
-        .collect();
+    let shapes: Vec<_> = frame.shapes.iter().map(|s| shape_table(b, s)).collect();
     let shapes = b.create_vector(&shapes);
     let values: Vec<_> = frame
         .values
@@ -332,6 +223,106 @@ fn frame_table<'a>(b: &mut FlatBufferBuilder<'a>, frame: &Frame) -> WIPOffset<pr
             volume: frame.volume,
             area: frame.area,
             values: Some(values),
+        },
+    )
+}
+
+fn mesh_table<'a>(b: &mut FlatBufferBuilder<'a>, m: &Mesh) -> WIPOffset<proto::Mesh<'a>> {
+    let positions = b.create_vector_from_iter(m.positions.iter().copied().map(vec3));
+    let normals = b.create_vector_from_iter(m.normals.iter().copied().map(vec3));
+    let uvs = b.create_vector_from_iter(m.uvs.iter().map(|&[u, v]| proto::Vec2::new(u, v)));
+    let colors = b.create_vector_from_iter(
+        m.colors
+            .iter()
+            .map(|&[r, g, bl, a]| proto::Color::new(r, g, bl, a)),
+    );
+    let indices = b.create_vector(&m.indices);
+    proto::Mesh::create(
+        b,
+        &proto::MeshArgs {
+            positions: Some(positions),
+            normals: Some(normals),
+            uvs: Some(uvs),
+            colors: Some(colors),
+            indices: Some(indices),
+        },
+    )
+}
+
+fn label_table<'a>(b: &mut FlatBufferBuilder<'a>, l: &Label) -> WIPOffset<proto::Label<'a>> {
+    let text = b.create_string(&l.text);
+    let color = l.color.as_deref().map(|c| b.create_string(c));
+    proto::Label::create(
+        b,
+        &proto::LabelArgs {
+            u: l.u,
+            v: l.v,
+            text: Some(text),
+            color,
+        },
+    )
+}
+
+fn stroke_table<'a>(b: &mut FlatBufferBuilder<'a>, s: &Stroke) -> WIPOffset<proto::Stroke<'a>> {
+    let color = b.create_string(&s.color);
+    let points = b.create_vector(&s.points);
+    proto::Stroke::create(
+        b,
+        &proto::StrokeArgs {
+            color: Some(color),
+            width: s.width,
+            points: Some(points),
+        },
+    )
+}
+
+fn callout_table<'a>(b: &mut FlatBufferBuilder<'a>, c: &Callout) -> WIPOffset<proto::Callout<'a>> {
+    let text = b.create_string(&c.text);
+    let color = c.color.as_deref().map(|c| b.create_string(c));
+    let anchor = vec3(c.anchor);
+    let offset = c.offset.map(vec3);
+    proto::Callout::create(
+        b,
+        &proto::CalloutArgs {
+            anchor: Some(&anchor),
+            offset: offset.as_ref(),
+            text: Some(text),
+            color,
+            auto: c.auto,
+        },
+    )
+}
+
+fn shape_table<'a>(b: &mut FlatBufferBuilder<'a>, s: &Shape) -> WIPOffset<proto::Shape<'a>> {
+    let dimensions: Vec<_> = s
+        .dimensions
+        .iter()
+        .map(|&(name, value)| {
+            let name = b.create_string(name);
+            proto::Dimension::create(
+                b,
+                &proto::DimensionArgs {
+                    name: Some(name),
+                    value,
+                },
+            )
+        })
+        .collect();
+    let dimensions = b.create_vector(&dimensions);
+    let kind = b.create_string(s.kind);
+    let name = b.create_string(&s.name);
+    let (min, max) = (vec3(s.min), vec3(s.max));
+    proto::Shape::create(
+        b,
+        &proto::ShapeArgs {
+            kind: Some(kind),
+            name: Some(name),
+            first_triangle: s.first_triangle,
+            triangle_count: s.triangle_count,
+            dimensions: Some(dimensions),
+            min: Some(&min),
+            max: Some(&max),
+            volume: s.volume,
         },
     )
 }
