@@ -111,6 +111,3517 @@
           ]
         },
         {
+          "id": "mat",
+          "title": "mat",
+          "summary": "Dense real matrices and linear algebra with MATLAB semantics, backed by\nfaer: 1-based indices, column vectors from plain lists, scalars that\nbroadcast, dimension 1 (down the columns) as the default for reductions,\nand sizes in error messages. See `Matrix` for the operators and methods.\n\nConstruct with `mat{{1, 2}, {3, 4}}` (or `mat.new`), `mat.zeros`,\n`mat.eye`, `mat.linspace`, `mat.range` (MATLAB's `a:step:b`) and the\nother constructors. Every function that takes a matrix also takes a\nnumber or a table of rows. Reductions of a vector, and other 1x1\nresults, come back as plain numbers.\n\n`mat.globals()` adds the functions as globals for plain MATLAB style:\n`local A = magic(4); print(inv(A) * A)`.",
+          "items": [
+            {
+              "id": "mat.globals",
+              "name": "mat.globals",
+              "kind": "function",
+              "signature": "mat.globals()",
+              "brief": "Adds the mat functions as globals, for MATLAB-style scripts.",
+              "description": "Existing globals are kept, so Lua's own functions win. Off by default.\n\n```lua\nmat.globals()\nlocal A = magic(4)\nprint(det(A), rank(A))\n```",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/mat.rs",
+                "line": 104
+              }
+            },
+            {
+              "id": "mat.plus",
+              "name": "mat.plus",
+              "kind": "function",
+              "signature": "mat.plus(A, B)",
+              "brief": "Adds element-wise, broadcasting scalars: A + B.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Left operand."
+                },
+                {
+                  "name": "B",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Right operand."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 50
+              }
+            },
+            {
+              "id": "mat.minus",
+              "name": "mat.minus",
+              "kind": "function",
+              "signature": "mat.minus(A, B)",
+              "brief": "Subtracts element-wise, broadcasting scalars: A - B.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Left operand."
+                },
+                {
+                  "name": "B",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Right operand."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 61
+              }
+            },
+            {
+              "id": "mat.mul",
+              "name": "mat.mul",
+              "kind": "function",
+              "signature": "mat.mul(A, B)",
+              "brief": "Matrix product A * B; with a scalar operand, scales.",
+              "description": "```lua\nlocal y = mat{{1, 2}, {3, 4}} * mat{1, 1} -- { 3; 7 }\n```",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Left operand, `m x k`."
+                },
+                {
+                  "name": "B",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Right operand, `k x n`."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "`m x n`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 75
+              }
+            },
+            {
+              "id": "mat.div",
+              "name": "mat.div",
+              "kind": "function",
+              "signature": "mat.div(A, B)",
+              "brief": "Right division A / B = A * inv(B), solved without the inverse.",
+              "description": "With a scalar `B` it divides every element.",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Dividend."
+                },
+                {
+                  "name": "B",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Divisor."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 102
+              }
+            },
+            {
+              "id": "mat.mpower",
+              "name": "mat.mpower",
+              "kind": "function",
+              "signature": "mat.mpower(A, k)",
+              "brief": "Matrix power A ^ k for a square A and an integer k.",
+              "description": "Negative powers invert first. A 1x1 `A` takes any exponent.",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Square matrix."
+                },
+                {
+                  "name": "k",
+                  "type": "integer",
+                  "optional": false,
+                  "description": "Exponent."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 131
+              }
+            },
+            {
+              "id": "mat.emul",
+              "name": "mat.emul",
+              "kind": "function",
+              "signature": "mat.emul(A, B)",
+              "brief": "Element-wise product (MATLAB A .* B).",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Left operand."
+                },
+                {
+                  "name": "B",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Right operand."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 175
+              }
+            },
+            {
+              "id": "mat.ediv",
+              "name": "mat.ediv",
+              "kind": "function",
+              "signature": "mat.ediv(A, B)",
+              "brief": "Element-wise quotient (MATLAB A ./ B).",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Dividend."
+                },
+                {
+                  "name": "B",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Divisor."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 186
+              }
+            },
+            {
+              "id": "mat.epow",
+              "name": "mat.epow",
+              "kind": "function",
+              "signature": "mat.epow(A, p)",
+              "brief": "Element-wise power (MATLAB A .^ p).",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Bases."
+                },
+                {
+                  "name": "p",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Exponents."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 197
+              }
+            },
+            {
+              "id": "mat.mod",
+              "name": "mat.mod",
+              "kind": "function",
+              "signature": "mat.mod(A, B)",
+              "brief": "Remainder after floored division, with the sign of B; mod(a, 0) = a.",
+              "description": "`A % B` calls it.",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Dividend."
+                },
+                {
+                  "name": "B",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Divisor."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 210
+              }
+            },
+            {
+              "id": "mat.rem",
+              "name": "mat.rem",
+              "kind": "function",
+              "signature": "mat.rem(A, B)",
+              "brief": "Remainder after truncated division, with the sign of A.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Dividend."
+                },
+                {
+                  "name": "B",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Divisor."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 224
+              }
+            },
+            {
+              "id": "mat.atan2",
+              "name": "mat.atan2",
+              "kind": "function",
+              "signature": "mat.atan2(Y, X)",
+              "brief": "Four-quadrant arc tangent of Y ./ X, element-wise.",
+              "description": "",
+              "params": [
+                {
+                  "name": "Y",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Ordinates."
+                },
+                {
+                  "name": "X",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Abscissas."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 234
+              }
+            },
+            {
+              "id": "mat.map",
+              "name": "mat.map",
+              "kind": "function",
+              "signature": "mat.map(A, fn)",
+              "brief": "Calls fn(x, i, j) for every element and collects the results.",
+              "description": "```lua\nlocal B = A:map(function(x) return x > 0 and x or 0 end)\n```",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                },
+                {
+                  "name": "fn",
+                  "type": "fun(x: number, i: integer, j: integer): number",
+                  "optional": false,
+                  "description": "Maps an element."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 248
+              }
+            },
+            {
+              "id": "mat.abs",
+              "name": "mat.abs",
+              "kind": "function",
+              "signature": "mat.abs(A)",
+              "brief": "Applies a scalar function to every element.",
+              "description": "`abs sqrt exp log log2 log10 sin cos tan asin acos atan sinh cosh tanh\nfloor ceil round fix sign`. `round` rounds halves away from zero, `fix`\ntowards zero; `sqrt` and `log` of negative numbers give NaN. A number\nargument gives a number back.\n\n```lua\nlocal y = mat.sin(mat.linspace(0, math.pi, 5))\n```",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 338
+              }
+            },
+            {
+              "id": "mat.sqrt",
+              "name": "mat.sqrt",
+              "kind": "function",
+              "signature": "mat.sqrt(A)",
+              "brief": "Applies a scalar function to every element.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 338
+              }
+            },
+            {
+              "id": "mat.exp",
+              "name": "mat.exp",
+              "kind": "function",
+              "signature": "mat.exp(A)",
+              "brief": "Applies a scalar function to every element.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 338
+              }
+            },
+            {
+              "id": "mat.log",
+              "name": "mat.log",
+              "kind": "function",
+              "signature": "mat.log(A)",
+              "brief": "Applies a scalar function to every element.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 338
+              }
+            },
+            {
+              "id": "mat.log2",
+              "name": "mat.log2",
+              "kind": "function",
+              "signature": "mat.log2(A)",
+              "brief": "Applies a scalar function to every element.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 338
+              }
+            },
+            {
+              "id": "mat.log10",
+              "name": "mat.log10",
+              "kind": "function",
+              "signature": "mat.log10(A)",
+              "brief": "Applies a scalar function to every element.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 338
+              }
+            },
+            {
+              "id": "mat.sin",
+              "name": "mat.sin",
+              "kind": "function",
+              "signature": "mat.sin(A)",
+              "brief": "Applies a scalar function to every element.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 338
+              }
+            },
+            {
+              "id": "mat.cos",
+              "name": "mat.cos",
+              "kind": "function",
+              "signature": "mat.cos(A)",
+              "brief": "Applies a scalar function to every element.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 338
+              }
+            },
+            {
+              "id": "mat.tan",
+              "name": "mat.tan",
+              "kind": "function",
+              "signature": "mat.tan(A)",
+              "brief": "Applies a scalar function to every element.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 338
+              }
+            },
+            {
+              "id": "mat.asin",
+              "name": "mat.asin",
+              "kind": "function",
+              "signature": "mat.asin(A)",
+              "brief": "Applies a scalar function to every element.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 338
+              }
+            },
+            {
+              "id": "mat.acos",
+              "name": "mat.acos",
+              "kind": "function",
+              "signature": "mat.acos(A)",
+              "brief": "Applies a scalar function to every element.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 338
+              }
+            },
+            {
+              "id": "mat.atan",
+              "name": "mat.atan",
+              "kind": "function",
+              "signature": "mat.atan(A)",
+              "brief": "Applies a scalar function to every element.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 338
+              }
+            },
+            {
+              "id": "mat.sinh",
+              "name": "mat.sinh",
+              "kind": "function",
+              "signature": "mat.sinh(A)",
+              "brief": "Applies a scalar function to every element.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 338
+              }
+            },
+            {
+              "id": "mat.cosh",
+              "name": "mat.cosh",
+              "kind": "function",
+              "signature": "mat.cosh(A)",
+              "brief": "Applies a scalar function to every element.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 338
+              }
+            },
+            {
+              "id": "mat.tanh",
+              "name": "mat.tanh",
+              "kind": "function",
+              "signature": "mat.tanh(A)",
+              "brief": "Applies a scalar function to every element.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 338
+              }
+            },
+            {
+              "id": "mat.floor",
+              "name": "mat.floor",
+              "kind": "function",
+              "signature": "mat.floor(A)",
+              "brief": "Applies a scalar function to every element.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 338
+              }
+            },
+            {
+              "id": "mat.ceil",
+              "name": "mat.ceil",
+              "kind": "function",
+              "signature": "mat.ceil(A)",
+              "brief": "Applies a scalar function to every element.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 338
+              }
+            },
+            {
+              "id": "mat.round",
+              "name": "mat.round",
+              "kind": "function",
+              "signature": "mat.round(A)",
+              "brief": "Applies a scalar function to every element.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 338
+              }
+            },
+            {
+              "id": "mat.fix",
+              "name": "mat.fix",
+              "kind": "function",
+              "signature": "mat.fix(A)",
+              "brief": "Applies a scalar function to every element.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 338
+              }
+            },
+            {
+              "id": "mat.sign",
+              "name": "mat.sign",
+              "kind": "function",
+              "signature": "mat.sign(A)",
+              "brief": "Applies a scalar function to every element.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 338
+              }
+            },
+            {
+              "id": "mat.new",
+              "name": "mat.new",
+              "kind": "function",
+              "signature": "mat.new(rows)",
+              "brief": "Builds a matrix from a table of rows.",
+              "description": "Each entry of `rows` is a row: a table of numbers, or of matrices to\nplace side by side. A plain list of numbers makes a column vector, and\nmatrices in the list are stacked, so `{ A, B }` is MATLAB's `[A; B]` and\n`{ { A, B } }` is `[A, B]`. Calling the module itself, `mat{...}`, is the\nsame. Given a matrix it returns a copy.\n\n```lua\nlocal A = mat.new{{1, 2}, {3, 4}}\nlocal v = mat{1, 2, 3}    -- 3x1\nlocal B = mat{{A, v:sub({1, 2}, 1)}} -- 2x3\n```",
+              "params": [
+                {
+                  "name": "rows",
+                  "type": "table|Matrix|number",
+                  "optional": false,
+                  "description": "Rows, a list, a matrix or a number."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/build.rs",
+                "line": 75
+              }
+            },
+            {
+              "id": "mat.zeros",
+              "name": "mat.zeros",
+              "kind": "function",
+              "signature": "mat.zeros(m, n)",
+              "brief": "A matrix of zeros: m x n, or m x m without n.",
+              "description": "",
+              "params": [
+                {
+                  "name": "m",
+                  "type": "integer",
+                  "optional": false,
+                  "description": "Rows."
+                },
+                {
+                  "name": "n",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "Columns, `m` by default."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/build.rs",
+                "line": 85
+              }
+            },
+            {
+              "id": "mat.ones",
+              "name": "mat.ones",
+              "kind": "function",
+              "signature": "mat.ones(m, n)",
+              "brief": "A matrix of ones: m x n, or m x m without n.",
+              "description": "",
+              "params": [
+                {
+                  "name": "m",
+                  "type": "integer",
+                  "optional": false,
+                  "description": "Rows."
+                },
+                {
+                  "name": "n",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "Columns, `m` by default."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/build.rs",
+                "line": 96
+              }
+            },
+            {
+              "id": "mat.eye",
+              "name": "mat.eye",
+              "kind": "function",
+              "signature": "mat.eye(m, n)",
+              "brief": "An identity matrix: m x n, or m x m without n.",
+              "description": "",
+              "params": [
+                {
+                  "name": "m",
+                  "type": "integer",
+                  "optional": false,
+                  "description": "Rows."
+                },
+                {
+                  "name": "n",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "Columns, `m` by default."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/build.rs",
+                "line": 107
+              }
+            },
+            {
+              "id": "mat.rand",
+              "name": "mat.rand",
+              "kind": "function",
+              "signature": "mat.rand(m, n)",
+              "brief": "Uniform random numbers in [0, 1).",
+              "description": "Without arguments it returns one number. The generator is seeded the\nsame way every time the script loads, so results are reproducible; but\nframes may be evaluated in any order, so draw random values in\n`pipeline.load` (or reseed with `mat.seed` in `pipeline.draw`).",
+              "params": [
+                {
+                  "name": "m",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "Rows."
+                },
+                {
+                  "name": "n",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "Columns, `m` by default."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/build.rs",
+                "line": 142
+              }
+            },
+            {
+              "id": "mat.randn",
+              "name": "mat.randn",
+              "kind": "function",
+              "signature": "mat.randn(m, n)",
+              "brief": "Standard normal random numbers (mean 0, deviation 1).",
+              "description": "Uses the same generator as `mat.rand`.",
+              "params": [
+                {
+                  "name": "m",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "Rows."
+                },
+                {
+                  "name": "n",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "Columns, `m` by default."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/build.rs",
+                "line": 154
+              }
+            },
+            {
+              "id": "mat.seed",
+              "name": "mat.seed",
+              "kind": "function",
+              "signature": "mat.seed(n)",
+              "brief": "Reseeds the generator behind mat.rand and mat.randn.",
+              "description": "",
+              "params": [
+                {
+                  "name": "n",
+                  "type": "integer",
+                  "optional": false,
+                  "description": "Any integer."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/mat/build.rs",
+                "line": 166
+              }
+            },
+            {
+              "id": "mat.diag",
+              "name": "mat.diag",
+              "kind": "function",
+              "signature": "mat.diag(v, k)",
+              "brief": "A diagonal matrix from a vector, or the diagonal of a matrix.",
+              "description": "`k` selects a diagonal: 0 the main one, positive above, negative below.",
+              "params": [
+                {
+                  "name": "v",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Vector (builds a matrix) or matrix (extracts)."
+                },
+                {
+                  "name": "k",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "Diagonal offset, 0 by default."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/build.rs",
+                "line": 183
+              }
+            },
+            {
+              "id": "mat.linspace",
+              "name": "mat.linspace",
+              "kind": "function",
+              "signature": "mat.linspace(a, b, n)",
+              "brief": "n evenly spaced points from a to b, as a row vector.",
+              "description": "",
+              "params": [
+                {
+                  "name": "a",
+                  "type": "number",
+                  "optional": false,
+                  "description": "First value."
+                },
+                {
+                  "name": "b",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Last value."
+                },
+                {
+                  "name": "n",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "Number of points, 100 by default."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "`1 x n`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/build.rs",
+                "line": 214
+              }
+            },
+            {
+              "id": "mat.range",
+              "name": "mat.range",
+              "kind": "function",
+              "signature": "mat.range(a, step, b)",
+              "brief": "The row vector a, a + step, ... up to b (MATLAB a:step:b).",
+              "description": "With two arguments the step is 1 (`a:b`). An empty `1x0` matrix when\nthe step points away from `b`.\n\n```lua\nlocal r = mat.range(1, 5)         -- 1 2 3 4 5\nlocal e = mat.range(0, 0.25, 1)   -- 0 0.25 0.5 0.75 1\nlocal A2 = A:sub(mat.range(2, 3), ':')\n```",
+              "params": [
+                {
+                  "name": "a",
+                  "type": "number",
+                  "optional": false,
+                  "description": "First value."
+                },
+                {
+                  "name": "step",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Increment, or the end when `b` is omitted."
+                },
+                {
+                  "name": "b",
+                  "type": "number",
+                  "optional": true,
+                  "description": "Bound, never exceeded."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "Row vector."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/build.rs",
+                "line": 241
+              }
+            },
+            {
+              "id": "mat.colon",
+              "name": "mat.colon",
+              "kind": "function",
+              "signature": "mat.colon(a, step, b)",
+              "brief": "The row vector a, a + step, ... up to b (MATLAB a:step:b).",
+              "description": "",
+              "params": [
+                {
+                  "name": "a",
+                  "type": "number",
+                  "optional": false,
+                  "description": "First value."
+                },
+                {
+                  "name": "step",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Increment, or the end when `b` is omitted."
+                },
+                {
+                  "name": "b",
+                  "type": "number",
+                  "optional": true,
+                  "description": "Bound, never exceeded."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "Row vector."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/build.rs",
+                "line": 241
+              }
+            },
+            {
+              "id": "mat.repmat",
+              "name": "mat.repmat",
+              "kind": "function",
+              "signature": "mat.repmat(A, m, n)",
+              "brief": "Tiles a matrix m times vertically and n times horizontally.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Tile."
+                },
+                {
+                  "name": "m",
+                  "type": "integer",
+                  "optional": false,
+                  "description": "Vertical copies."
+                },
+                {
+                  "name": "n",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "Horizontal copies, `m` by default."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/build.rs",
+                "line": 267
+              }
+            },
+            {
+              "id": "mat.reshape",
+              "name": "mat.reshape",
+              "kind": "function",
+              "signature": "mat.reshape(A, m, n)",
+              "brief": "The same elements in column-major order, as m x n.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                },
+                {
+                  "name": "m",
+                  "type": "integer",
+                  "optional": false,
+                  "description": "Rows."
+                },
+                {
+                  "name": "n",
+                  "type": "integer",
+                  "optional": false,
+                  "description": "Columns."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/build.rs",
+                "line": 285
+              }
+            },
+            {
+              "id": "mat.horzcat",
+              "name": "mat.horzcat",
+              "kind": "function",
+              "signature": "mat.horzcat(...)",
+              "brief": "Places matrices side by side (MATLAB [A, B]).",
+              "description": "Row counts must agree; empty matrices are skipped.",
+              "params": [
+                {
+                  "name": "...",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Blocks, left to right."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/build.rs",
+                "line": 317
+              }
+            },
+            {
+              "id": "mat.vertcat",
+              "name": "mat.vertcat",
+              "kind": "function",
+              "signature": "mat.vertcat(...)",
+              "brief": "Stacks matrices (MATLAB [A; B]).",
+              "description": "Column counts must agree; empty matrices are skipped.",
+              "params": [
+                {
+                  "name": "...",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Blocks, top to bottom."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/build.rs",
+                "line": 329
+              }
+            },
+            {
+              "id": "mat.meshgrid",
+              "name": "mat.meshgrid",
+              "kind": "function",
+              "signature": "mat.meshgrid(x, y)",
+              "brief": "Grid coordinates: X repeats x as rows, Y repeats y as columns.",
+              "description": "Both are `numel(y) x numel(x)`.\n\n```lua\nlocal X, Y = mat.meshgrid(mat.linspace(-1, 1, 5))\nlocal Z = X:emul(X) + Y:emul(Y)\n```",
+              "params": [
+                {
+                  "name": "x",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Grid abscissas."
+                },
+                {
+                  "name": "y",
+                  "type": "(Matrix|number|number[]|number[][])",
+                  "optional": true,
+                  "description": "Grid ordinates, `x` by default."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "`X`."
+                },
+                {
+                  "type": "Matrix",
+                  "description": "`Y`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/build.rs",
+                "line": 346
+              }
+            },
+            {
+              "id": "mat.magic",
+              "name": "mat.magic",
+              "kind": "function",
+              "signature": "mat.magic(n)",
+              "brief": "A magic square: rows, columns and diagonals have equal sums.",
+              "description": "The same squares as MATLAB's `magic(n)`.",
+              "params": [
+                {
+                  "name": "n",
+                  "type": "integer",
+                  "optional": false,
+                  "description": "Order, at least 3 (1 gives `1`; there is none of order 2)."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "`n x n`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/build.rs",
+                "line": 363
+              }
+            },
+            {
+              "id": "mat.fromPoints",
+              "name": "mat.fromPoints",
+              "kind": "function",
+              "signature": "mat.fromPoints(points, dim)",
+              "brief": "Points as rows: a flat list { x1, y1, x2, y2, ... } with dim coordinates per point, or a list of points { { x, y }, ... }.",
+              "description": "`A:points()` turns it back into a flat list, e.g. for `pl:stroke`.",
+              "params": [
+                {
+                  "name": "points",
+                  "type": "number[]|number[][]",
+                  "optional": false,
+                  "description": "Coordinates."
+                },
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "Coordinates per point for a flat list, 2 by default."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "`n x dim`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/build.rs",
+                "line": 430
+              }
+            },
+            {
+              "id": "mat.copy",
+              "name": "mat.copy",
+              "kind": "function",
+              "signature": "mat.copy(A)",
+              "brief": "An independent copy: changes to it do not affect A.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/build.rs",
+                "line": 461
+              }
+            },
+            {
+              "id": "mat.get",
+              "name": "mat.get",
+              "kind": "function",
+              "signature": "mat.get(A, i, j)",
+              "brief": "One element, by row and column or by linear (column-major) index.",
+              "description": "`A(i, j)` does the same.",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix",
+                  "optional": false,
+                  "description": "The matrix."
+                },
+                {
+                  "name": "i",
+                  "type": "integer",
+                  "optional": false,
+                  "description": "Row, or the linear index when `j` is omitted."
+                },
+                {
+                  "name": "j",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "Column."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 85
+              }
+            },
+            {
+              "id": "mat.set",
+              "name": "mat.set",
+              "kind": "function",
+              "signature": "mat.set(A, i, j, x)",
+              "brief": "Sets one element in place, by row and column or linear index.",
+              "description": "```lua\nA:set(2, 3, 7)\nv:set(4, 1.5) -- linear index\n```",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix",
+                  "optional": false,
+                  "description": "The matrix."
+                },
+                {
+                  "name": "i",
+                  "type": "integer",
+                  "optional": false,
+                  "description": "Row, or the linear index with two arguments."
+                },
+                {
+                  "name": "j",
+                  "type": "integer",
+                  "optional": false,
+                  "description": "Column, or the value with two arguments."
+                },
+                {
+                  "name": "x",
+                  "type": "number",
+                  "optional": true,
+                  "description": "Value."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 101
+              }
+            },
+            {
+              "id": "mat.row",
+              "name": "mat.row",
+              "kind": "function",
+              "signature": "mat.row(A, i)",
+              "brief": "Row i as a 1 x n matrix.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix",
+                  "optional": false,
+                  "description": "The matrix."
+                },
+                {
+                  "name": "i",
+                  "type": "integer",
+                  "optional": false,
+                  "description": "Row."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 130
+              }
+            },
+            {
+              "id": "mat.col",
+              "name": "mat.col",
+              "kind": "function",
+              "signature": "mat.col(A, j)",
+              "brief": "Column j as an m x 1 matrix.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix",
+                  "optional": false,
+                  "description": "The matrix."
+                },
+                {
+                  "name": "j",
+                  "type": "integer",
+                  "optional": false,
+                  "description": "Column."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 143
+              }
+            },
+            {
+              "id": "mat.sub",
+              "name": "mat.sub",
+              "kind": "function",
+              "signature": "mat.sub(A, rows, cols)",
+              "brief": "A submatrix, like MATLAB's A(rows, cols).",
+              "description": "`rows` and `cols` are each a number, a list `{ 1, 3 }`, a vector such\nas `mat.range(2, 3)`, or `':'` for all. With only `rows`, it is a list\nof linear indices and the result is a vector. `A(rows, cols)` does the\nsame.\n\n```lua\nlocal B = A:sub(mat.range(2, 3), ':') -- MATLAB A(2:3, :)\nlocal c = A:sub(':', A:cols())        -- the last column\n```",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix",
+                  "optional": false,
+                  "description": "The matrix."
+                },
+                {
+                  "name": "rows",
+                  "type": "integer|integer[]|Matrix|string",
+                  "optional": false,
+                  "description": "Rows (or linear indices)."
+                },
+                {
+                  "name": "cols",
+                  "type": "(integer|integer[]|Matrix|string)",
+                  "optional": true,
+                  "description": "Columns."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 181
+              }
+            },
+            {
+              "id": "mat.setsub",
+              "name": "mat.setsub",
+              "kind": "function",
+              "signature": "mat.setsub(A, rows, cols, B)",
+              "brief": "Assigns a block in place, like MATLAB's A(rows, cols) = B.",
+              "description": "Takes the same index forms as `A:sub`. `B` is a number (assigned to\nevery selected element) or has the selected size; with linear indices,\nany shape with that many elements.\n\n```lua\nA:setsub(1, ':', 0)                  -- clear the first row\nA:setsub({1, 2}, {1, 2}, mat.eye(2)) -- top-left block\n```",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix",
+                  "optional": false,
+                  "description": "The matrix."
+                },
+                {
+                  "name": "rows",
+                  "type": "integer|integer[]|Matrix|string",
+                  "optional": false,
+                  "description": "Rows (or linear indices, then `cols` is the value)."
+                },
+                {
+                  "name": "cols",
+                  "type": "integer|integer[]|Matrix|string|number",
+                  "optional": false,
+                  "description": "Columns."
+                },
+                {
+                  "name": "B",
+                  "type": "(Matrix|number|number[]|number[][])",
+                  "optional": true,
+                  "description": "Values."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 202
+              }
+            },
+            {
+              "id": "mat.size",
+              "name": "mat.size",
+              "kind": "function",
+              "signature": "mat.size(A, dim)",
+              "brief": "Number of rows and columns; with dim, just that one.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                },
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 for rows, 2 for columns."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "integer",
+                  "description": "Rows (or the size along `dim`)."
+                },
+                {
+                  "type": "integer?",
+                  "description": "Columns."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 256
+              }
+            },
+            {
+              "id": "mat.rows",
+              "name": "mat.rows",
+              "kind": "function",
+              "signature": "mat.rows(A)",
+              "brief": "Number of rows, MATLAB's end in the first index.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix",
+                  "optional": false,
+                  "description": "The matrix."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "integer",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 272
+              }
+            },
+            {
+              "id": "mat.cols",
+              "name": "mat.cols",
+              "kind": "function",
+              "signature": "mat.cols(A)",
+              "brief": "Number of columns, MATLAB's end in the second index.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix",
+                  "optional": false,
+                  "description": "The matrix."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "integer",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 282
+              }
+            },
+            {
+              "id": "mat.numel",
+              "name": "mat.numel",
+              "kind": "function",
+              "signature": "mat.numel(A)",
+              "brief": "Number of elements, also #A.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "integer",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 292
+              }
+            },
+            {
+              "id": "mat.length",
+              "name": "mat.length",
+              "kind": "function",
+              "signature": "mat.length(A)",
+              "brief": "The larger dimension, or 0 when empty.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "integer",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 302
+              }
+            },
+            {
+              "id": "mat.isempty",
+              "name": "mat.isempty",
+              "kind": "function",
+              "signature": "mat.isempty(A)",
+              "brief": "Whether the matrix has no elements.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "boolean",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 317
+              }
+            },
+            {
+              "id": "mat.transpose",
+              "name": "mat.transpose",
+              "kind": "function",
+              "signature": "mat.transpose(A)",
+              "brief": "The transpose; A.T is the same.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 328
+              }
+            },
+            {
+              "id": "mat.equals",
+              "name": "mat.equals",
+              "kind": "function",
+              "signature": "mat.equals(A, B, tol)",
+              "brief": "Whether two matrices have the same size and elements within tol.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Left operand."
+                },
+                {
+                  "name": "B",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Right operand."
+                },
+                {
+                  "name": "tol",
+                  "type": "number",
+                  "optional": true,
+                  "description": "Largest allowed absolute difference, 0 by default."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "boolean",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 340
+              }
+            },
+            {
+              "id": "mat.totable",
+              "name": "mat.totable",
+              "kind": "function",
+              "signature": "mat.totable(A)",
+              "brief": "The rows as nested Lua tables, { { a11, a12 }, { a21, a22 } }.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "number[][]",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 357
+              }
+            },
+            {
+              "id": "mat.tolist",
+              "name": "mat.tolist",
+              "kind": "function",
+              "signature": "mat.tolist(v)",
+              "brief": "The elements of a vector as a flat Lua list.",
+              "description": "",
+              "params": [
+                {
+                  "name": "v",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "A row or column vector."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "number[]",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 372
+              }
+            },
+            {
+              "id": "mat.points",
+              "name": "mat.points",
+              "kind": "function",
+              "signature": "mat.points(A)",
+              "brief": "The rows one after another as a flat list { x1, y1, x2, y2, ... }.",
+              "description": "The inverse of `mat.fromPoints`; an `n x 2` matrix of UV points feeds\n`pl:stroke` directly.\n\n```lua\nlocal t = mat.linspace(0, 2 * math.pi, 64).T\nlocal uv = mat.hcat(0.5 + 0.2 * mat.cos(t), 0.5 + 0.2 * mat.sin(t))\npl:stroke(uv:points())\n```",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "One point per row."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "number[]",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 397
+              }
+            },
+            {
+              "id": "mat.solve",
+              "name": "mat.solve",
+              "kind": "function",
+              "signature": "mat.solve(A, b)",
+              "brief": "Solves A x = b (MATLAB A \\ b).",
+              "description": "Square `A` uses an LU decomposition with partial pivoting and fails when\n`A` is singular. A tall `A` gives the least-squares solution (QR with\ncolumn pivoting), a wide one the minimum-norm solution.\n\n```lua\nlocal x = mat{{2, 1}, {1, 3}}:solve{3, 5} -- { 0.8; 1.4 }\n```",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Coefficients, `m x n`."
+                },
+                {
+                  "name": "b",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Right-hand sides, `m x k`."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "`n x k`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 100
+              }
+            },
+            {
+              "id": "mat.mldivide",
+              "name": "mat.mldivide",
+              "kind": "function",
+              "signature": "mat.mldivide(A, b)",
+              "brief": "Solves A x = b (MATLAB A \\ b).",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Coefficients, `m x n`."
+                },
+                {
+                  "name": "b",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Right-hand sides, `m x k`."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "`n x k`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 100
+              }
+            },
+            {
+              "id": "mat.inv",
+              "name": "mat.inv",
+              "kind": "function",
+              "signature": "mat.inv(A)",
+              "brief": "The inverse of a square matrix; fails when it is singular.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Square matrix."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 110
+              }
+            },
+            {
+              "id": "mat.pinv",
+              "name": "mat.pinv",
+              "kind": "function",
+              "signature": "mat.pinv(A)",
+              "brief": "Moore-Penrose pseudoinverse, from the SVD.",
+              "description": "Singular values below `max(m, n) * eps * max(s)` count as zero.",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Any matrix, `m x n`."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "`n x m`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 126
+              }
+            },
+            {
+              "id": "mat.det",
+              "name": "mat.det",
+              "kind": "function",
+              "signature": "mat.det(A)",
+              "brief": "Determinant of a square matrix.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Square matrix."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 136
+              }
+            },
+            {
+              "id": "mat.trace",
+              "name": "mat.trace",
+              "kind": "function",
+              "signature": "mat.trace(A)",
+              "brief": "Sum of the diagonal.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Any matrix."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 151
+              }
+            },
+            {
+              "id": "mat.rank",
+              "name": "mat.rank",
+              "kind": "function",
+              "signature": "mat.rank(A, tol)",
+              "brief": "Rank: the number of singular values above a tolerance.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Any matrix."
+                },
+                {
+                  "name": "tol",
+                  "type": "number",
+                  "optional": true,
+                  "description": "Defaults to `max(m, n) * eps * max(s)`."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "integer",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 170
+              }
+            },
+            {
+              "id": "mat.cond",
+              "name": "mat.cond",
+              "kind": "function",
+              "signature": "mat.cond(A)",
+              "brief": "Condition number in the 2-norm, max(s) / min(s).",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Any matrix."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": "`inf` for a singular matrix."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 183
+              }
+            },
+            {
+              "id": "mat.norm",
+              "name": "mat.norm",
+              "kind": "function",
+              "signature": "mat.norm(A, p)",
+              "brief": "Vector or matrix norm.",
+              "description": "Vectors: `p` = any number (`sum(abs(v)^p)^(1/p)`), `math.huge` or\n`'inf'` (largest magnitude), `-math.huge` (smallest), `'fro'` (2-norm).\nMatrices: `1` (largest column sum), `2` (largest singular value),\n`math.huge` or `'inf'` (largest row sum), `'fro'` (Frobenius).",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Vector or matrix."
+                },
+                {
+                  "name": "p",
+                  "type": "number|string",
+                  "optional": true,
+                  "description": "Which norm, 2 by default."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 230
+              }
+            },
+            {
+              "id": "mat.dot",
+              "name": "mat.dot",
+              "kind": "function",
+              "signature": "mat.dot(a, b)",
+              "brief": "Dot product of two vectors of the same length.",
+              "description": "",
+              "params": [
+                {
+                  "name": "a",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Vector."
+                },
+                {
+                  "name": "b",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Vector."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 280
+              }
+            },
+            {
+              "id": "mat.cross",
+              "name": "mat.cross",
+              "kind": "function",
+              "signature": "mat.cross(a, b)",
+              "brief": "Cross product of two 3-vectors, shaped like a.",
+              "description": "",
+              "params": [
+                {
+                  "name": "a",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "3-vector."
+                },
+                {
+                  "name": "b",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "3-vector."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 302
+              }
+            },
+            {
+              "id": "mat.kron",
+              "name": "mat.kron",
+              "kind": "function",
+              "signature": "mat.kron(A, B)",
+              "brief": "Kronecker product.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "`m x n`."
+                },
+                {
+                  "name": "B",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "`p x q`."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "`mp x nq`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 326
+              }
+            },
+            {
+              "id": "mat.lu",
+              "name": "mat.lu",
+              "kind": "function",
+              "signature": "mat.lu(A)",
+              "brief": "LU decomposition with partial pivoting: P * A = L * U.",
+              "description": "```lua\nlocal L, U, P = A:lu()\n```",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "`m x n`."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "`L`, unit lower triangular, `m x min(m, n)`."
+                },
+                {
+                  "type": "Matrix",
+                  "description": "`U`, upper triangular, `min(m, n) x n`."
+                },
+                {
+                  "type": "Matrix",
+                  "description": "`P`, the row permutation, `m x m`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 341
+              }
+            },
+            {
+              "id": "mat.qr",
+              "name": "mat.qr",
+              "kind": "function",
+              "signature": "mat.qr(A, mode)",
+              "brief": "QR decomposition A = Q * R.",
+              "description": "`Q` is orthogonal (`m x m`) and `R` upper triangular (`m x n`). With\n`'econ'` (or `0`) and `m > n`, `Q` is `m x n` and `R` is `n x n`.",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "`m x n`."
+                },
+                {
+                  "name": "mode",
+                  "type": "string",
+                  "optional": true,
+                  "description": "`'econ'` for the economy size."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "`Q`."
+                },
+                {
+                  "type": "Matrix",
+                  "description": "`R`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 373
+              }
+            },
+            {
+              "id": "mat.chol",
+              "name": "mat.chol",
+              "kind": "function",
+              "signature": "mat.chol(A)",
+              "brief": "Cholesky factor: upper triangular R with R' * R = A.",
+              "description": "Fails unless `A` is symmetric positive definite (only its lower\ntriangle is read).",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Symmetric positive definite matrix."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "`R`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 396
+              }
+            },
+            {
+              "id": "mat.svd",
+              "name": "mat.svd",
+              "kind": "function",
+              "signature": "mat.svd(A, mode)",
+              "brief": "Singular value decomposition A = U * S * V'.",
+              "description": "`S` is `m x n` with the singular values on its diagonal in decreasing\norder; the fourth result has them as a column vector. With `'econ'`\nthe factors are thin: `U` is `m x k`, `S` `k x k`, `V` `n x k` for\n`k = min(m, n)`.\n\n```lua\nlocal U, S, V, s = A:svd()\nprint(s) -- singular values\n```",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "`m x n`."
+                },
+                {
+                  "name": "mode",
+                  "type": "string",
+                  "optional": true,
+                  "description": "`'econ'` for the thin decomposition."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "`U`."
+                },
+                {
+                  "type": "Matrix",
+                  "description": "`S`."
+                },
+                {
+                  "type": "Matrix",
+                  "description": "`V`."
+                },
+                {
+                  "type": "Matrix",
+                  "description": "`s`, the singular values."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 424
+              }
+            },
+            {
+              "id": "mat.eig",
+              "name": "mat.eig",
+              "kind": "function",
+              "signature": "mat.eig(A)",
+              "brief": "Eigenvalues and eigenvectors.",
+              "description": "For a symmetric `A` (to `1e-12` relative): the real eigenvalues in\nincreasing order as a column `d` and the orthonormal eigenvectors as the\ncolumns of `V`, so `A * V = V * diag(d)`. For any other square `A` the\neigenvalues may be complex: the results are their real parts, imaginary\nparts (columns), then the real and imaginary parts of the eigenvectors;\na symmetric `A` has zero imaginary parts.\n\n```lua\nlocal d, V = mat{{2, 1}, {1, 2}}:eig() -- d = { 1; 3 }\nlocal re, V, im = mat{{0, -1}, {1, 0}}:eig() -- im = { 1; -1 }\n```",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Square matrix."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "`d`, eigenvalues (real parts)."
+                },
+                {
+                  "type": "Matrix",
+                  "description": "`V`, eigenvectors as columns (real parts)."
+                },
+                {
+                  "type": "Matrix",
+                  "description": "Imaginary parts of the eigenvalues."
+                },
+                {
+                  "type": "Matrix",
+                  "description": "Imaginary parts of the eigenvectors."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 471
+              }
+            },
+            {
+              "id": "mat.null",
+              "name": "mat.null",
+              "kind": "function",
+              "signature": "mat.null(A)",
+              "brief": "Orthonormal basis of the null space: A * Z is zero.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "`m x n`."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "`n x (n - rank)`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 521
+              }
+            },
+            {
+              "id": "mat.orth",
+              "name": "mat.orth",
+              "kind": "function",
+              "signature": "mat.orth(A)",
+              "brief": "Orthonormal basis of the range (column space).",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "`m x n`."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "`m x rank`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 531
+              }
+            },
+            {
+              "id": "mat.expm",
+              "name": "mat.expm",
+              "kind": "function",
+              "signature": "mat.expm(A)",
+              "brief": "Matrix exponential.",
+              "description": "Scaling and squaring with a degree 6 Padé approximant, like MATLAB's\n`expm` before 2009.",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Square matrix."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 544
+              }
+            },
+            {
+              "id": "mat.sum",
+              "name": "mat.sum",
+              "kind": "function",
+              "signature": "mat.sum(A, dim)",
+              "brief": "Sum of elements.",
+              "description": "A vector sums to a number; a matrix sums its columns into a row, or\nits rows into a column with `dim = 2`.\n\n```lua\nlocal A = mat{{1, 2}, {3, 4}}\nprint(A:sum(), A:sum(2), A:sum():sum()) -- [4 6], [3; 7], 10\n```",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                },
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 (down the columns) or 2 (along the rows)."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/reduce.rs",
+                "line": 104
+              }
+            },
+            {
+              "id": "mat.prod",
+              "name": "mat.prod",
+              "kind": "function",
+              "signature": "mat.prod(A, dim)",
+              "brief": "Product of elements, along dim like mat.sum.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                },
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 or 2."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/reduce.rs",
+                "line": 115
+              }
+            },
+            {
+              "id": "mat.mean",
+              "name": "mat.mean",
+              "kind": "function",
+              "signature": "mat.mean(A, dim)",
+              "brief": "Mean, along dim like mat.sum.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                },
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 or 2."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/reduce.rs",
+                "line": 126
+              }
+            },
+            {
+              "id": "mat.median",
+              "name": "mat.median",
+              "kind": "function",
+              "signature": "mat.median(A, dim)",
+              "brief": "Median, along dim like mat.sum.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                },
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 or 2."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/reduce.rs",
+                "line": 137
+              }
+            },
+            {
+              "id": "mat.var",
+              "name": "mat.var",
+              "kind": "function",
+              "signature": "mat.var(A, w, dim)",
+              "brief": "Variance, along dim like mat.sum.",
+              "description": "`w = 0` (default) normalises by `n - 1`, `w = 1` by `n`.",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                },
+                {
+                  "name": "w",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "Normalisation, 0 or 1."
+                },
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 or 2."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/reduce.rs",
+                "line": 158
+              }
+            },
+            {
+              "id": "mat.std",
+              "name": "mat.std",
+              "kind": "function",
+              "signature": "mat.std(A, w, dim)",
+              "brief": "Standard deviation, the square root of mat.var.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                },
+                {
+                  "name": "w",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "Normalisation: 0 for `n - 1` (default), 1 for `n`."
+                },
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 or 2."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/reduce.rs",
+                "line": 171
+              }
+            },
+            {
+              "id": "mat.max",
+              "name": "mat.max",
+              "kind": "function",
+              "signature": "mat.max(A, B, dim)",
+              "brief": "Largest elements and their indices, or the element-wise maximum.",
+              "description": "`mat.max(A)` reduces along `dim` like `mat.sum` and also returns the\n(first) index of each maximum; NaN is ignored. `mat.max(A, B)` is the\nelement-wise maximum, broadcasting scalars. Use `mat.max(A, nil, 2)` for\nthe row maxima.\n\n```lua\nlocal m, i = mat{3, 9, 4}:max() -- 9, 2\nlocal relu = mat.max(A, 0)\n```",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                },
+                {
+                  "name": "B",
+                  "type": "(Matrix|number|number[]|number[][])",
+                  "optional": true,
+                  "description": "Second operand for the element-wise form."
+                },
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 or 2."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Maxima."
+                },
+                {
+                  "type": "Matrix|integer",
+                  "description": "Their indices (reduction only)."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/reduce.rs",
+                "line": 229
+              }
+            },
+            {
+              "id": "mat.min",
+              "name": "mat.min",
+              "kind": "function",
+              "signature": "mat.min(A, B, dim)",
+              "brief": "Smallest elements and their indices, or the element-wise minimum.",
+              "description": "Like `mat.max`.",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                },
+                {
+                  "name": "B",
+                  "type": "(Matrix|number|number[]|number[][])",
+                  "optional": true,
+                  "description": "Second operand for the element-wise form."
+                },
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 or 2."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Minima."
+                },
+                {
+                  "type": "Matrix|integer",
+                  "description": "Their indices (reduction only)."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/reduce.rs",
+                "line": 244
+              }
+            },
+            {
+              "id": "mat.cumsum",
+              "name": "mat.cumsum",
+              "kind": "function",
+              "signature": "mat.cumsum(A, dim)",
+              "brief": "Cumulative sum along dim (default: the first that is not 1).",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                },
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 or 2."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/reduce.rs",
+                "line": 271
+              }
+            },
+            {
+              "id": "mat.cumprod",
+              "name": "mat.cumprod",
+              "kind": "function",
+              "signature": "mat.cumprod(A, dim)",
+              "brief": "Cumulative product along dim, like mat.cumsum.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                },
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 or 2."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/reduce.rs",
+                "line": 282
+              }
+            },
+            {
+              "id": "mat.any",
+              "name": "mat.any",
+              "kind": "function",
+              "signature": "mat.any(A, dim)",
+              "brief": "Whether any element is nonzero, along dim like mat.sum.",
+              "description": "A vector gives a boolean; a matrix gives a row (or column) of 0 and 1.",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                },
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 or 2."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "boolean|Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/reduce.rs",
+                "line": 308
+              }
+            },
+            {
+              "id": "mat.all",
+              "name": "mat.all",
+              "kind": "function",
+              "signature": "mat.all(A, dim)",
+              "brief": "Whether all elements are nonzero, along dim like mat.any.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                },
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 or 2."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "boolean|Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/reduce.rs",
+                "line": 321
+              }
+            },
+            {
+              "id": "mat.find",
+              "name": "mat.find",
+              "kind": "function",
+              "signature": "mat.find(A, k)",
+              "brief": "Linear indices of the nonzero elements.",
+              "description": "A row vector gives a row, anything else a column. `k` keeps the first\n`k`.",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input; NaN counts as nonzero."
+                },
+                {
+                  "name": "k",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "Most indices to return."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/util.rs",
+                "line": 24
+              }
+            },
+            {
+              "id": "mat.sort",
+              "name": "mat.sort",
+              "kind": "function",
+              "signature": "mat.sort(A, dim, mode)",
+              "brief": "Sorts along dim (default: the first that is not 1).",
+              "description": "The sort is stable and puts NaN last.\n\n```lua\nlocal s, i = mat{3, 1, 2}:sort() -- s = { 1; 2; 3 }, i = { 2; 3; 1 }\n```",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                },
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 or 2."
+                },
+                {
+                  "name": "mode",
+                  "type": "string",
+                  "optional": true,
+                  "description": "`'ascend'` (default) or `'descend'`."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "Sorted values."
+                },
+                {
+                  "type": "Matrix",
+                  "description": "Their original indices along `dim`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/util.rs",
+                "line": 62
+              }
+            },
+            {
+              "id": "mat.unique",
+              "name": "mat.unique",
+              "kind": "function",
+              "signature": "mat.unique(A)",
+              "brief": "The distinct values, sorted.",
+              "description": "A row vector gives a row, anything else a column.",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/util.rs",
+                "line": 100
+              }
+            },
+            {
+              "id": "mat.fliplr",
+              "name": "mat.fliplr",
+              "kind": "function",
+              "signature": "mat.fliplr(A)",
+              "brief": "Reverses the order of the columns.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/util.rs",
+                "line": 114
+              }
+            },
+            {
+              "id": "mat.flipud",
+              "name": "mat.flipud",
+              "kind": "function",
+              "signature": "mat.flipud(A)",
+              "brief": "Reverses the order of the rows.",
+              "description": "",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/util.rs",
+                "line": 126
+              }
+            },
+            {
+              "id": "mat.circshift",
+              "name": "mat.circshift",
+              "kind": "function",
+              "signature": "mat.circshift(A, k, dim)",
+              "brief": "Shifts elements circularly by k along dim.",
+              "description": "Positive `k` moves elements towards higher indices.",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                },
+                {
+                  "name": "k",
+                  "type": "integer",
+                  "optional": false,
+                  "description": "Shift."
+                },
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 or 2; the first that is not 1 by default."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/util.rs",
+                "line": 142
+              }
+            },
+            {
+              "id": "mat.trapz",
+              "name": "mat.trapz",
+              "kind": "function",
+              "signature": "mat.trapz(x, y)",
+              "brief": "Integral by the trapezoidal rule: trapz(y) (unit spacing) or trapz(x, y).",
+              "description": "A vector `y` gives a number; a matrix integrates each column.\n\n```lua\nlocal x = mat.linspace(0, math.pi, 101)\nprint(mat.trapz(x, mat.sin(x))) -- ~2\n```",
+              "params": [
+                {
+                  "name": "x",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Sample points, or `y` when `y` is omitted."
+                },
+                {
+                  "name": "y",
+                  "type": "(Matrix|number|number[]|number[][])",
+                  "optional": true,
+                  "description": "Samples."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "number|Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/util.rs",
+                "line": 201
+              }
+            },
+            {
+              "id": "mat.cumtrapz",
+              "name": "mat.cumtrapz",
+              "kind": "function",
+              "signature": "mat.cumtrapz(x, y)",
+              "brief": "Cumulative trapezoidal integral, starting at 0.",
+              "description": "",
+              "params": [
+                {
+                  "name": "x",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Sample points, or `y` when `y` is omitted."
+                },
+                {
+                  "name": "y",
+                  "type": "(Matrix|number|number[]|number[][])",
+                  "optional": true,
+                  "description": "Samples."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "Same size as `y`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/util.rs",
+                "line": 220
+              }
+            },
+            {
+              "id": "mat.diff",
+              "name": "mat.diff",
+              "kind": "function",
+              "signature": "mat.diff(A, n, dim)",
+              "brief": "Differences between neighbours, applied n times.",
+              "description": "Along a vector's length, or down the columns of a matrix (`dim` 2 for\nthe rows).",
+              "params": [
+                {
+                  "name": "A",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Input."
+                },
+                {
+                  "name": "n",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "Order, 1 by default."
+                },
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 or 2."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/util.rs",
+                "line": 243
+              }
+            },
+            {
+              "id": "mat.interp1",
+              "name": "mat.interp1",
+              "kind": "function",
+              "signature": "mat.interp1(x, y, xq)",
+              "brief": "Linear interpolation of the samples (x, y) at xq.",
+              "description": "`x` must be strictly monotonic. Points outside its range give NaN.\nThe result has the shape of `xq`; a number gives a number.\n\n```lua\nprint(mat.interp1({0, 1, 2}, {0, 10, 0}, 0.25)) -- 2.5\n```",
+              "params": [
+                {
+                  "name": "x",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Sample points."
+                },
+                {
+                  "name": "y",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Sample values."
+                },
+                {
+                  "name": "xq",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Query points."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/util.rs",
+                "line": 297
+              }
+            },
+            {
+              "id": "mat.polyfit",
+              "name": "mat.polyfit",
+              "kind": "function",
+              "signature": "mat.polyfit(x, y, n)",
+              "brief": "Least-squares polynomial fit of degree n.",
+              "description": "```lua\nlocal p = mat.polyfit({0, 1, 2, 3}, {1, 3, 7, 13}, 2) -- [1 1 1]\n```",
+              "params": [
+                {
+                  "name": "x",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Sample points."
+                },
+                {
+                  "name": "y",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Sample values."
+                },
+                {
+                  "name": "n",
+                  "type": "integer",
+                  "optional": false,
+                  "description": "Degree."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "Coefficients as a row, highest power first."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/util.rs",
+                "line": 344
+              }
+            },
+            {
+              "id": "mat.polyval",
+              "name": "mat.polyval",
+              "kind": "function",
+              "signature": "mat.polyval(p, x)",
+              "brief": "Evaluates the polynomial p (highest power first) at x.",
+              "description": "The result has the shape of `x`; a number gives a number.",
+              "params": [
+                {
+                  "name": "p",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Coefficients."
+                },
+                {
+                  "name": "x",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Points."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/util.rs",
+                "line": 377
+              }
+            },
+            {
+              "id": "mat.roots",
+              "name": "mat.roots",
+              "kind": "function",
+              "signature": "mat.roots(p)",
+              "brief": "Roots of the polynomial p (highest power first).",
+              "description": "The eigenvalues of the companion matrix, as MATLAB computes them; roots\ncan be complex, so this returns their real and imaginary parts as two\ncolumns.\n\n```lua\nlocal re, im = mat.roots{1, -3, 2} -- re = { 2; 1 }, im = { 0; 0 }\n```",
+              "params": [
+                {
+                  "name": "p",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Coefficients."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "Real parts."
+                },
+                {
+                  "type": "Matrix",
+                  "description": "Imaginary parts."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/util.rs",
+                "line": 401
+              }
+            }
+          ],
+          "operators": [
+            "call(number[]|number[][]|Matrix|number): Matrix"
+          ]
+        },
+        {
           "id": "pipeline.fs",
           "title": "pipeline.fs",
           "summary": "Read-only access to the files uploaded to the project. Paths are\nrelative and `/`-separated; a leading `./` or `/` is ignored and `..` is\nrejected.\n\n`require 'a.b'` loads the module `a/b.lua`, or `a/b/init.lua`, from the\nsame files and returns its value (`true` when it returns nothing). Each\nmodule runs once per script load; errors in it name its file and line.\n\n```lua\nlocal gear = require 'shapes.gear'   -- shapes/gear.lua\n```",
@@ -717,6 +4228,1947 @@
           ]
         },
         {
+          "id": "Matrix",
+          "title": "Matrix",
+          "summary": "A dense real matrix, stored column-major. Matrices come from the `mat`\nmodule; every `mat` function that takes a matrix first is also a method,\nso `A:inv()` is `mat.inv(A)`. Wherever a matrix is expected, a number\n(a 1x1 matrix) or a table of rows works too.\n\nOperators follow MATLAB: `A + B`, `A - B` and `-A` work element-wise and\nbroadcast scalars and singleton dimensions; `A * B` is the matrix product\n(element-wise with a scalar); `A / B` is `A * inv(B)`, solved without the\ninverse; `A % B` is `mat.mod`; `A ^ k` is the matrix power for an integer\n`k`; `A == B` holds when both have the same size and elements. `#A` is\nthe number of elements, `A[k]` reads and `A[k] = x` writes the `k`-th\nelement in column-major order, and `A(i, j)` is `A:get(i, j)` or, with\nindex lists or `':'`, `A:sub(rows, cols)`. `A.T` is the transpose.\n`print(A)` shows the matrix the way MATLAB does.\n\nMatrices are references: `B = A` shares one matrix, so `B:set(...)` also\nchanges `A`. Use `A:copy()` for an independent copy.",
+          "items": [
+            {
+              "id": "Matrix.plus",
+              "name": "A:plus",
+              "kind": "method",
+              "signature": "A:plus(B)",
+              "brief": "Adds element-wise, broadcasting scalars: A + B.",
+              "description": "",
+              "params": [
+                {
+                  "name": "B",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Right operand."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 50
+              }
+            },
+            {
+              "id": "Matrix.minus",
+              "name": "A:minus",
+              "kind": "method",
+              "signature": "A:minus(B)",
+              "brief": "Subtracts element-wise, broadcasting scalars: A - B.",
+              "description": "",
+              "params": [
+                {
+                  "name": "B",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Right operand."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 61
+              }
+            },
+            {
+              "id": "Matrix.mul",
+              "name": "A:mul",
+              "kind": "method",
+              "signature": "A:mul(B)",
+              "brief": "Matrix product A * B; with a scalar operand, scales.",
+              "description": "```lua\nlocal y = mat{{1, 2}, {3, 4}} * mat{1, 1} -- { 3; 7 }\n```",
+              "params": [
+                {
+                  "name": "B",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Right operand, `k x n`."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "`m x n`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 75
+              }
+            },
+            {
+              "id": "Matrix.div",
+              "name": "A:div",
+              "kind": "method",
+              "signature": "A:div(B)",
+              "brief": "Right division A / B = A * inv(B), solved without the inverse.",
+              "description": "With a scalar `B` it divides every element.",
+              "params": [
+                {
+                  "name": "B",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Divisor."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 102
+              }
+            },
+            {
+              "id": "Matrix.mpower",
+              "name": "A:mpower",
+              "kind": "method",
+              "signature": "A:mpower(k)",
+              "brief": "Matrix power A ^ k for a square A and an integer k.",
+              "description": "Negative powers invert first. A 1x1 `A` takes any exponent.",
+              "params": [
+                {
+                  "name": "k",
+                  "type": "integer",
+                  "optional": false,
+                  "description": "Exponent."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 131
+              }
+            },
+            {
+              "id": "Matrix.emul",
+              "name": "A:emul",
+              "kind": "method",
+              "signature": "A:emul(B)",
+              "brief": "Element-wise product (MATLAB A .* B).",
+              "description": "",
+              "params": [
+                {
+                  "name": "B",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Right operand."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 175
+              }
+            },
+            {
+              "id": "Matrix.ediv",
+              "name": "A:ediv",
+              "kind": "method",
+              "signature": "A:ediv(B)",
+              "brief": "Element-wise quotient (MATLAB A ./ B).",
+              "description": "",
+              "params": [
+                {
+                  "name": "B",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Divisor."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 186
+              }
+            },
+            {
+              "id": "Matrix.epow",
+              "name": "A:epow",
+              "kind": "method",
+              "signature": "A:epow(p)",
+              "brief": "Element-wise power (MATLAB A .^ p).",
+              "description": "",
+              "params": [
+                {
+                  "name": "p",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Exponents."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 197
+              }
+            },
+            {
+              "id": "Matrix.mod",
+              "name": "A:mod",
+              "kind": "method",
+              "signature": "A:mod(B)",
+              "brief": "Remainder after floored division, with the sign of B; mod(a, 0) = a.",
+              "description": "`A % B` calls it.",
+              "params": [
+                {
+                  "name": "B",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Divisor."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 210
+              }
+            },
+            {
+              "id": "Matrix.rem",
+              "name": "A:rem",
+              "kind": "method",
+              "signature": "A:rem(B)",
+              "brief": "Remainder after truncated division, with the sign of A.",
+              "description": "",
+              "params": [
+                {
+                  "name": "B",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Divisor."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 224
+              }
+            },
+            {
+              "id": "Matrix.map",
+              "name": "A:map",
+              "kind": "method",
+              "signature": "A:map(fn)",
+              "brief": "Calls fn(x, i, j) for every element and collects the results.",
+              "description": "```lua\nlocal B = A:map(function(x) return x > 0 and x or 0 end)\n```",
+              "params": [
+                {
+                  "name": "fn",
+                  "type": "fun(x: number, i: integer, j: integer): number",
+                  "optional": false,
+                  "description": "Maps an element."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 248
+              }
+            },
+            {
+              "id": "Matrix.abs",
+              "name": "A:abs",
+              "kind": "method",
+              "signature": "A:abs()",
+              "brief": "Applies a scalar function to every element.",
+              "description": "`abs sqrt exp log log2 log10 sin cos tan asin acos atan sinh cosh tanh\nfloor ceil round fix sign`. `round` rounds halves away from zero, `fix`\ntowards zero; `sqrt` and `log` of negative numbers give NaN. A number\nargument gives a number back.\n\n```lua\nlocal y = mat.sin(mat.linspace(0, math.pi, 5))\n```",
+              "params": [],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 338
+              }
+            },
+            {
+              "id": "Matrix.sqrt",
+              "name": "A:sqrt",
+              "kind": "method",
+              "signature": "A:sqrt()",
+              "brief": "Applies a scalar function to every element.",
+              "description": "`abs sqrt exp log log2 log10 sin cos tan asin acos atan sinh cosh tanh\nfloor ceil round fix sign`. `round` rounds halves away from zero, `fix`\ntowards zero; `sqrt` and `log` of negative numbers give NaN. A number\nargument gives a number back.\n\n```lua\nlocal y = mat.sin(mat.linspace(0, math.pi, 5))\n```",
+              "params": [],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 338
+              }
+            },
+            {
+              "id": "Matrix.exp",
+              "name": "A:exp",
+              "kind": "method",
+              "signature": "A:exp()",
+              "brief": "Applies a scalar function to every element.",
+              "description": "`abs sqrt exp log log2 log10 sin cos tan asin acos atan sinh cosh tanh\nfloor ceil round fix sign`. `round` rounds halves away from zero, `fix`\ntowards zero; `sqrt` and `log` of negative numbers give NaN. A number\nargument gives a number back.\n\n```lua\nlocal y = mat.sin(mat.linspace(0, math.pi, 5))\n```",
+              "params": [],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 338
+              }
+            },
+            {
+              "id": "Matrix.log",
+              "name": "A:log",
+              "kind": "method",
+              "signature": "A:log()",
+              "brief": "Applies a scalar function to every element.",
+              "description": "`abs sqrt exp log log2 log10 sin cos tan asin acos atan sinh cosh tanh\nfloor ceil round fix sign`. `round` rounds halves away from zero, `fix`\ntowards zero; `sqrt` and `log` of negative numbers give NaN. A number\nargument gives a number back.\n\n```lua\nlocal y = mat.sin(mat.linspace(0, math.pi, 5))\n```",
+              "params": [],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 338
+              }
+            },
+            {
+              "id": "Matrix.round",
+              "name": "A:round",
+              "kind": "method",
+              "signature": "A:round()",
+              "brief": "Applies a scalar function to every element.",
+              "description": "`abs sqrt exp log log2 log10 sin cos tan asin acos atan sinh cosh tanh\nfloor ceil round fix sign`. `round` rounds halves away from zero, `fix`\ntowards zero; `sqrt` and `log` of negative numbers give NaN. A number\nargument gives a number back.\n\n```lua\nlocal y = mat.sin(mat.linspace(0, math.pi, 5))\n```",
+              "params": [],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/arith.rs",
+                "line": 338
+              }
+            },
+            {
+              "id": "Matrix.diag",
+              "name": "A:diag",
+              "kind": "method",
+              "signature": "A:diag(k)",
+              "brief": "A diagonal matrix from a vector, or the diagonal of a matrix.",
+              "description": "`k` selects a diagonal: 0 the main one, positive above, negative below.",
+              "params": [
+                {
+                  "name": "k",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "Diagonal offset, 0 by default."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/build.rs",
+                "line": 183
+              }
+            },
+            {
+              "id": "Matrix.repmat",
+              "name": "A:repmat",
+              "kind": "method",
+              "signature": "A:repmat(m, n)",
+              "brief": "Tiles a matrix m times vertically and n times horizontally.",
+              "description": "",
+              "params": [
+                {
+                  "name": "m",
+                  "type": "integer",
+                  "optional": false,
+                  "description": "Vertical copies."
+                },
+                {
+                  "name": "n",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "Horizontal copies, `m` by default."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/build.rs",
+                "line": 267
+              }
+            },
+            {
+              "id": "Matrix.reshape",
+              "name": "A:reshape",
+              "kind": "method",
+              "signature": "A:reshape(m, n)",
+              "brief": "The same elements in column-major order, as m x n.",
+              "description": "",
+              "params": [
+                {
+                  "name": "m",
+                  "type": "integer",
+                  "optional": false,
+                  "description": "Rows."
+                },
+                {
+                  "name": "n",
+                  "type": "integer",
+                  "optional": false,
+                  "description": "Columns."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/build.rs",
+                "line": 285
+              }
+            },
+            {
+              "id": "Matrix.hcat",
+              "name": "A:hcat",
+              "kind": "method",
+              "signature": "A:hcat(...)",
+              "brief": "Places matrices side by side (MATLAB [A, B]).",
+              "description": "Row counts must agree; empty matrices are skipped.",
+              "params": [
+                {
+                  "name": "...",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Blocks, left to right."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/build.rs",
+                "line": 317
+              }
+            },
+            {
+              "id": "Matrix.vcat",
+              "name": "A:vcat",
+              "kind": "method",
+              "signature": "A:vcat(...)",
+              "brief": "Stacks matrices (MATLAB [A; B]).",
+              "description": "Column counts must agree; empty matrices are skipped.",
+              "params": [
+                {
+                  "name": "...",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Blocks, top to bottom."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/build.rs",
+                "line": 329
+              }
+            },
+            {
+              "id": "Matrix.copy",
+              "name": "A:copy",
+              "kind": "method",
+              "signature": "A:copy()",
+              "brief": "An independent copy: changes to it do not affect A.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/build.rs",
+                "line": 461
+              }
+            },
+            {
+              "id": "Matrix.get",
+              "name": "A:get",
+              "kind": "method",
+              "signature": "A:get(i, j)",
+              "brief": "One element, by row and column or by linear (column-major) index.",
+              "description": "`A(i, j)` does the same.",
+              "params": [
+                {
+                  "name": "i",
+                  "type": "integer",
+                  "optional": false,
+                  "description": "Row, or the linear index when `j` is omitted."
+                },
+                {
+                  "name": "j",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "Column."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 85
+              }
+            },
+            {
+              "id": "Matrix.set",
+              "name": "A:set",
+              "kind": "method",
+              "signature": "A:set(i, j, x)",
+              "brief": "Sets one element in place, by row and column or linear index.",
+              "description": "```lua\nA:set(2, 3, 7)\nv:set(4, 1.5) -- linear index\n```",
+              "params": [
+                {
+                  "name": "i",
+                  "type": "integer",
+                  "optional": false,
+                  "description": "Row, or the linear index with two arguments."
+                },
+                {
+                  "name": "j",
+                  "type": "integer",
+                  "optional": false,
+                  "description": "Column, or the value with two arguments."
+                },
+                {
+                  "name": "x",
+                  "type": "number",
+                  "optional": true,
+                  "description": "Value."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 101
+              }
+            },
+            {
+              "id": "Matrix.row",
+              "name": "A:row",
+              "kind": "method",
+              "signature": "A:row(i)",
+              "brief": "Row i as a 1 x n matrix.",
+              "description": "",
+              "params": [
+                {
+                  "name": "i",
+                  "type": "integer",
+                  "optional": false,
+                  "description": "Row."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 130
+              }
+            },
+            {
+              "id": "Matrix.col",
+              "name": "A:col",
+              "kind": "method",
+              "signature": "A:col(j)",
+              "brief": "Column j as an m x 1 matrix.",
+              "description": "",
+              "params": [
+                {
+                  "name": "j",
+                  "type": "integer",
+                  "optional": false,
+                  "description": "Column."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 143
+              }
+            },
+            {
+              "id": "Matrix.sub",
+              "name": "A:sub",
+              "kind": "method",
+              "signature": "A:sub(rows, cols)",
+              "brief": "A submatrix, like MATLAB's A(rows, cols).",
+              "description": "`rows` and `cols` are each a number, a list `{ 1, 3 }`, a vector such\nas `mat.range(2, 3)`, or `':'` for all. With only `rows`, it is a list\nof linear indices and the result is a vector. `A(rows, cols)` does the\nsame.\n\n```lua\nlocal B = A:sub(mat.range(2, 3), ':') -- MATLAB A(2:3, :)\nlocal c = A:sub(':', A:cols())        -- the last column\n```",
+              "params": [
+                {
+                  "name": "rows",
+                  "type": "integer|integer[]|Matrix|string",
+                  "optional": false,
+                  "description": "Rows (or linear indices)."
+                },
+                {
+                  "name": "cols",
+                  "type": "(integer|integer[]|Matrix|string)",
+                  "optional": true,
+                  "description": "Columns."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 181
+              }
+            },
+            {
+              "id": "Matrix.setsub",
+              "name": "A:setsub",
+              "kind": "method",
+              "signature": "A:setsub(rows, cols, B)",
+              "brief": "Assigns a block in place, like MATLAB's A(rows, cols) = B.",
+              "description": "Takes the same index forms as `A:sub`. `B` is a number (assigned to\nevery selected element) or has the selected size; with linear indices,\nany shape with that many elements.\n\n```lua\nA:setsub(1, ':', 0)                  -- clear the first row\nA:setsub({1, 2}, {1, 2}, mat.eye(2)) -- top-left block\n```",
+              "params": [
+                {
+                  "name": "rows",
+                  "type": "integer|integer[]|Matrix|string",
+                  "optional": false,
+                  "description": "Rows (or linear indices, then `cols` is the value)."
+                },
+                {
+                  "name": "cols",
+                  "type": "integer|integer[]|Matrix|string|number",
+                  "optional": false,
+                  "description": "Columns."
+                },
+                {
+                  "name": "B",
+                  "type": "(Matrix|number|number[]|number[][])",
+                  "optional": true,
+                  "description": "Values."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 202
+              }
+            },
+            {
+              "id": "Matrix.size",
+              "name": "A:size",
+              "kind": "method",
+              "signature": "A:size(dim)",
+              "brief": "Number of rows and columns; with dim, just that one.",
+              "description": "",
+              "params": [
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 for rows, 2 for columns."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "integer",
+                  "description": "Rows (or the size along `dim`)."
+                },
+                {
+                  "type": "integer?",
+                  "description": "Columns."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 256
+              }
+            },
+            {
+              "id": "Matrix.rows",
+              "name": "A:rows",
+              "kind": "method",
+              "signature": "A:rows()",
+              "brief": "Number of rows, MATLAB's end in the first index.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "integer",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 272
+              }
+            },
+            {
+              "id": "Matrix.cols",
+              "name": "A:cols",
+              "kind": "method",
+              "signature": "A:cols()",
+              "brief": "Number of columns, MATLAB's end in the second index.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "integer",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 282
+              }
+            },
+            {
+              "id": "Matrix.numel",
+              "name": "A:numel",
+              "kind": "method",
+              "signature": "A:numel()",
+              "brief": "Number of elements, also #A.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "integer",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 292
+              }
+            },
+            {
+              "id": "Matrix.length",
+              "name": "A:length",
+              "kind": "method",
+              "signature": "A:length()",
+              "brief": "The larger dimension, or 0 when empty.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "integer",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 302
+              }
+            },
+            {
+              "id": "Matrix.isempty",
+              "name": "A:isempty",
+              "kind": "method",
+              "signature": "A:isempty()",
+              "brief": "Whether the matrix has no elements.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "boolean",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 317
+              }
+            },
+            {
+              "id": "Matrix.transpose",
+              "name": "A:transpose",
+              "kind": "method",
+              "signature": "A:transpose()",
+              "brief": "The transpose; A.T is the same.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 328
+              }
+            },
+            {
+              "id": "Matrix.t",
+              "name": "A:t",
+              "kind": "method",
+              "signature": "A:t()",
+              "brief": "The transpose; A.T is the same.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 328
+              }
+            },
+            {
+              "id": "Matrix.equals",
+              "name": "A:equals",
+              "kind": "method",
+              "signature": "A:equals(B, tol)",
+              "brief": "Whether two matrices have the same size and elements within tol.",
+              "description": "",
+              "params": [
+                {
+                  "name": "B",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Right operand."
+                },
+                {
+                  "name": "tol",
+                  "type": "number",
+                  "optional": true,
+                  "description": "Largest allowed absolute difference, 0 by default."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "boolean",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 340
+              }
+            },
+            {
+              "id": "Matrix.totable",
+              "name": "A:totable",
+              "kind": "method",
+              "signature": "A:totable()",
+              "brief": "The rows as nested Lua tables, { { a11, a12 }, { a21, a22 } }.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "number[][]",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 357
+              }
+            },
+            {
+              "id": "Matrix.tolist",
+              "name": "A:tolist",
+              "kind": "method",
+              "signature": "A:tolist()",
+              "brief": "The elements of a vector as a flat Lua list.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "number[]",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 372
+              }
+            },
+            {
+              "id": "Matrix.points",
+              "name": "A:points",
+              "kind": "method",
+              "signature": "A:points()",
+              "brief": "The rows one after another as a flat list { x1, y1, x2, y2, ... }.",
+              "description": "The inverse of `mat.fromPoints`; an `n x 2` matrix of UV points feeds\n`pl:stroke` directly.\n\n```lua\nlocal t = mat.linspace(0, 2 * math.pi, 64).T\nlocal uv = mat.hcat(0.5 + 0.2 * mat.cos(t), 0.5 + 0.2 * mat.sin(t))\npl:stroke(uv:points())\n```",
+              "params": [],
+              "returns": [
+                {
+                  "type": "number[]",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 397
+              }
+            },
+            {
+              "id": "Matrix.T",
+              "name": "A.T",
+              "kind": "field",
+              "signature": "A.T",
+              "brief": "The transpose, like A:t().",
+              "description": "`A[k]`, `A.T` and methods.",
+              "params": [],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/index.rs",
+                "line": 409
+              }
+            },
+            {
+              "id": "Matrix.solve",
+              "name": "A:solve",
+              "kind": "method",
+              "signature": "A:solve(b)",
+              "brief": "Solves A x = b (MATLAB A \\ b).",
+              "description": "Square `A` uses an LU decomposition with partial pivoting and fails when\n`A` is singular. A tall `A` gives the least-squares solution (QR with\ncolumn pivoting), a wide one the minimum-norm solution.\n\n```lua\nlocal x = mat{{2, 1}, {1, 3}}:solve{3, 5} -- { 0.8; 1.4 }\n```",
+              "params": [
+                {
+                  "name": "b",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "Right-hand sides, `m x k`."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "`n x k`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 100
+              }
+            },
+            {
+              "id": "Matrix.inv",
+              "name": "A:inv",
+              "kind": "method",
+              "signature": "A:inv()",
+              "brief": "The inverse of a square matrix; fails when it is singular.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 110
+              }
+            },
+            {
+              "id": "Matrix.pinv",
+              "name": "A:pinv",
+              "kind": "method",
+              "signature": "A:pinv()",
+              "brief": "Moore-Penrose pseudoinverse, from the SVD.",
+              "description": "Singular values below `max(m, n) * eps * max(s)` count as zero.",
+              "params": [],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "`n x m`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 126
+              }
+            },
+            {
+              "id": "Matrix.det",
+              "name": "A:det",
+              "kind": "method",
+              "signature": "A:det()",
+              "brief": "Determinant of a square matrix.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 136
+              }
+            },
+            {
+              "id": "Matrix.trace",
+              "name": "A:trace",
+              "kind": "method",
+              "signature": "A:trace()",
+              "brief": "Sum of the diagonal.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 151
+              }
+            },
+            {
+              "id": "Matrix.rank",
+              "name": "A:rank",
+              "kind": "method",
+              "signature": "A:rank(tol)",
+              "brief": "Rank: the number of singular values above a tolerance.",
+              "description": "",
+              "params": [
+                {
+                  "name": "tol",
+                  "type": "number",
+                  "optional": true,
+                  "description": "Defaults to `max(m, n) * eps * max(s)`."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "integer",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 170
+              }
+            },
+            {
+              "id": "Matrix.cond",
+              "name": "A:cond",
+              "kind": "method",
+              "signature": "A:cond()",
+              "brief": "Condition number in the 2-norm, max(s) / min(s).",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": "`inf` for a singular matrix."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 183
+              }
+            },
+            {
+              "id": "Matrix.norm",
+              "name": "A:norm",
+              "kind": "method",
+              "signature": "A:norm(p)",
+              "brief": "Vector or matrix norm.",
+              "description": "Vectors: `p` = any number (`sum(abs(v)^p)^(1/p)`), `math.huge` or\n`'inf'` (largest magnitude), `-math.huge` (smallest), `'fro'` (2-norm).\nMatrices: `1` (largest column sum), `2` (largest singular value),\n`math.huge` or `'inf'` (largest row sum), `'fro'` (Frobenius).",
+              "params": [
+                {
+                  "name": "p",
+                  "type": "number|string",
+                  "optional": true,
+                  "description": "Which norm, 2 by default."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 230
+              }
+            },
+            {
+              "id": "Matrix.kron",
+              "name": "A:kron",
+              "kind": "method",
+              "signature": "A:kron(B)",
+              "brief": "Kronecker product.",
+              "description": "",
+              "params": [
+                {
+                  "name": "B",
+                  "type": "Matrix|number|number[]|number[][]",
+                  "optional": false,
+                  "description": "`p x q`."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "`mp x nq`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 326
+              }
+            },
+            {
+              "id": "Matrix.lu",
+              "name": "A:lu",
+              "kind": "method",
+              "signature": "A:lu()",
+              "brief": "LU decomposition with partial pivoting: P * A = L * U.",
+              "description": "```lua\nlocal L, U, P = A:lu()\n```",
+              "params": [],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "`L`, unit lower triangular, `m x min(m, n)`."
+                },
+                {
+                  "type": "Matrix",
+                  "description": "`U`, upper triangular, `min(m, n) x n`."
+                },
+                {
+                  "type": "Matrix",
+                  "description": "`P`, the row permutation, `m x m`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 341
+              }
+            },
+            {
+              "id": "Matrix.qr",
+              "name": "A:qr",
+              "kind": "method",
+              "signature": "A:qr(mode)",
+              "brief": "QR decomposition A = Q * R.",
+              "description": "`Q` is orthogonal (`m x m`) and `R` upper triangular (`m x n`). With\n`'econ'` (or `0`) and `m > n`, `Q` is `m x n` and `R` is `n x n`.",
+              "params": [
+                {
+                  "name": "mode",
+                  "type": "string",
+                  "optional": true,
+                  "description": "`'econ'` for the economy size."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "`Q`."
+                },
+                {
+                  "type": "Matrix",
+                  "description": "`R`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 373
+              }
+            },
+            {
+              "id": "Matrix.chol",
+              "name": "A:chol",
+              "kind": "method",
+              "signature": "A:chol()",
+              "brief": "Cholesky factor: upper triangular R with R' * R = A.",
+              "description": "Fails unless `A` is symmetric positive definite (only its lower\ntriangle is read).",
+              "params": [],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "`R`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 396
+              }
+            },
+            {
+              "id": "Matrix.svd",
+              "name": "A:svd",
+              "kind": "method",
+              "signature": "A:svd(mode)",
+              "brief": "Singular value decomposition A = U * S * V'.",
+              "description": "`S` is `m x n` with the singular values on its diagonal in decreasing\norder; the fourth result has them as a column vector. With `'econ'`\nthe factors are thin: `U` is `m x k`, `S` `k x k`, `V` `n x k` for\n`k = min(m, n)`.\n\n```lua\nlocal U, S, V, s = A:svd()\nprint(s) -- singular values\n```",
+              "params": [
+                {
+                  "name": "mode",
+                  "type": "string",
+                  "optional": true,
+                  "description": "`'econ'` for the thin decomposition."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "`U`."
+                },
+                {
+                  "type": "Matrix",
+                  "description": "`S`."
+                },
+                {
+                  "type": "Matrix",
+                  "description": "`V`."
+                },
+                {
+                  "type": "Matrix",
+                  "description": "`s`, the singular values."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 424
+              }
+            },
+            {
+              "id": "Matrix.eig",
+              "name": "A:eig",
+              "kind": "method",
+              "signature": "A:eig()",
+              "brief": "Eigenvalues and eigenvectors.",
+              "description": "For a symmetric `A` (to `1e-12` relative): the real eigenvalues in\nincreasing order as a column `d` and the orthonormal eigenvectors as the\ncolumns of `V`, so `A * V = V * diag(d)`. For any other square `A` the\neigenvalues may be complex: the results are their real parts, imaginary\nparts (columns), then the real and imaginary parts of the eigenvectors;\na symmetric `A` has zero imaginary parts.\n\n```lua\nlocal d, V = mat{{2, 1}, {1, 2}}:eig() -- d = { 1; 3 }\nlocal re, V, im = mat{{0, -1}, {1, 0}}:eig() -- im = { 1; -1 }\n```",
+              "params": [],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "`d`, eigenvalues (real parts)."
+                },
+                {
+                  "type": "Matrix",
+                  "description": "`V`, eigenvectors as columns (real parts)."
+                },
+                {
+                  "type": "Matrix",
+                  "description": "Imaginary parts of the eigenvalues."
+                },
+                {
+                  "type": "Matrix",
+                  "description": "Imaginary parts of the eigenvectors."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 471
+              }
+            },
+            {
+              "id": "Matrix.null",
+              "name": "A:null",
+              "kind": "method",
+              "signature": "A:null()",
+              "brief": "Orthonormal basis of the null space: A * Z is zero.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "`n x (n - rank)`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 521
+              }
+            },
+            {
+              "id": "Matrix.orth",
+              "name": "A:orth",
+              "kind": "method",
+              "signature": "A:orth()",
+              "brief": "Orthonormal basis of the range (column space).",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "`m x rank`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 531
+              }
+            },
+            {
+              "id": "Matrix.expm",
+              "name": "A:expm",
+              "kind": "method",
+              "signature": "A:expm()",
+              "brief": "Matrix exponential.",
+              "description": "Scaling and squaring with a degree 6 Padé approximant, like MATLAB's\n`expm` before 2009.",
+              "params": [],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/linalg.rs",
+                "line": 544
+              }
+            },
+            {
+              "id": "Matrix.sum",
+              "name": "A:sum",
+              "kind": "method",
+              "signature": "A:sum(dim)",
+              "brief": "Sum of elements.",
+              "description": "A vector sums to a number; a matrix sums its columns into a row, or\nits rows into a column with `dim = 2`.\n\n```lua\nlocal A = mat{{1, 2}, {3, 4}}\nprint(A:sum(), A:sum(2), A:sum():sum()) -- [4 6], [3; 7], 10\n```",
+              "params": [
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 (down the columns) or 2 (along the rows)."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/reduce.rs",
+                "line": 104
+              }
+            },
+            {
+              "id": "Matrix.prod",
+              "name": "A:prod",
+              "kind": "method",
+              "signature": "A:prod(dim)",
+              "brief": "Product of elements, along dim like mat.sum.",
+              "description": "",
+              "params": [
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 or 2."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/reduce.rs",
+                "line": 115
+              }
+            },
+            {
+              "id": "Matrix.mean",
+              "name": "A:mean",
+              "kind": "method",
+              "signature": "A:mean(dim)",
+              "brief": "Mean, along dim like mat.sum.",
+              "description": "",
+              "params": [
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 or 2."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/reduce.rs",
+                "line": 126
+              }
+            },
+            {
+              "id": "Matrix.median",
+              "name": "A:median",
+              "kind": "method",
+              "signature": "A:median(dim)",
+              "brief": "Median, along dim like mat.sum.",
+              "description": "",
+              "params": [
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 or 2."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/reduce.rs",
+                "line": 137
+              }
+            },
+            {
+              "id": "Matrix.var",
+              "name": "A:var",
+              "kind": "method",
+              "signature": "A:var(w, dim)",
+              "brief": "Variance, along dim like mat.sum.",
+              "description": "`w = 0` (default) normalises by `n - 1`, `w = 1` by `n`.",
+              "params": [
+                {
+                  "name": "w",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "Normalisation, 0 or 1."
+                },
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 or 2."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/reduce.rs",
+                "line": 158
+              }
+            },
+            {
+              "id": "Matrix.std",
+              "name": "A:std",
+              "kind": "method",
+              "signature": "A:std(w, dim)",
+              "brief": "Standard deviation, the square root of mat.var.",
+              "description": "",
+              "params": [
+                {
+                  "name": "w",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "Normalisation: 0 for `n - 1` (default), 1 for `n`."
+                },
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 or 2."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/reduce.rs",
+                "line": 171
+              }
+            },
+            {
+              "id": "Matrix.max",
+              "name": "A:max",
+              "kind": "method",
+              "signature": "A:max(B, dim)",
+              "brief": "Largest elements and their indices, or the element-wise maximum.",
+              "description": "`mat.max(A)` reduces along `dim` like `mat.sum` and also returns the\n(first) index of each maximum; NaN is ignored. `mat.max(A, B)` is the\nelement-wise maximum, broadcasting scalars. Use `mat.max(A, nil, 2)` for\nthe row maxima.\n\n```lua\nlocal m, i = mat{3, 9, 4}:max() -- 9, 2\nlocal relu = mat.max(A, 0)\n```",
+              "params": [
+                {
+                  "name": "B",
+                  "type": "(Matrix|number|number[]|number[][])",
+                  "optional": true,
+                  "description": "Second operand for the element-wise form."
+                },
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 or 2."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Maxima."
+                },
+                {
+                  "type": "Matrix|integer",
+                  "description": "Their indices (reduction only)."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/reduce.rs",
+                "line": 229
+              }
+            },
+            {
+              "id": "Matrix.min",
+              "name": "A:min",
+              "kind": "method",
+              "signature": "A:min(B, dim)",
+              "brief": "Smallest elements and their indices, or the element-wise minimum.",
+              "description": "Like `mat.max`.",
+              "params": [
+                {
+                  "name": "B",
+                  "type": "(Matrix|number|number[]|number[][])",
+                  "optional": true,
+                  "description": "Second operand for the element-wise form."
+                },
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 or 2."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix|number",
+                  "description": "Minima."
+                },
+                {
+                  "type": "Matrix|integer",
+                  "description": "Their indices (reduction only)."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/reduce.rs",
+                "line": 244
+              }
+            },
+            {
+              "id": "Matrix.cumsum",
+              "name": "A:cumsum",
+              "kind": "method",
+              "signature": "A:cumsum(dim)",
+              "brief": "Cumulative sum along dim (default: the first that is not 1).",
+              "description": "",
+              "params": [
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 or 2."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/reduce.rs",
+                "line": 271
+              }
+            },
+            {
+              "id": "Matrix.cumprod",
+              "name": "A:cumprod",
+              "kind": "method",
+              "signature": "A:cumprod(dim)",
+              "brief": "Cumulative product along dim, like mat.cumsum.",
+              "description": "",
+              "params": [
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 or 2."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "Same size as `A`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/reduce.rs",
+                "line": 282
+              }
+            },
+            {
+              "id": "Matrix.any",
+              "name": "A:any",
+              "kind": "method",
+              "signature": "A:any(dim)",
+              "brief": "Whether any element is nonzero, along dim like mat.sum.",
+              "description": "A vector gives a boolean; a matrix gives a row (or column) of 0 and 1.",
+              "params": [
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 or 2."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "boolean|Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/reduce.rs",
+                "line": 308
+              }
+            },
+            {
+              "id": "Matrix.all",
+              "name": "A:all",
+              "kind": "method",
+              "signature": "A:all(dim)",
+              "brief": "Whether all elements are nonzero, along dim like mat.any.",
+              "description": "",
+              "params": [
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 or 2."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "boolean|Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/reduce.rs",
+                "line": 321
+              }
+            },
+            {
+              "id": "Matrix.find",
+              "name": "A:find",
+              "kind": "method",
+              "signature": "A:find(k)",
+              "brief": "Linear indices of the nonzero elements.",
+              "description": "A row vector gives a row, anything else a column. `k` keeps the first\n`k`.",
+              "params": [
+                {
+                  "name": "k",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "Most indices to return."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/util.rs",
+                "line": 24
+              }
+            },
+            {
+              "id": "Matrix.sort",
+              "name": "A:sort",
+              "kind": "method",
+              "signature": "A:sort(dim, mode)",
+              "brief": "Sorts along dim (default: the first that is not 1).",
+              "description": "The sort is stable and puts NaN last.\n\n```lua\nlocal s, i = mat{3, 1, 2}:sort() -- s = { 1; 2; 3 }, i = { 2; 3; 1 }\n```",
+              "params": [
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 or 2."
+                },
+                {
+                  "name": "mode",
+                  "type": "string",
+                  "optional": true,
+                  "description": "`'ascend'` (default) or `'descend'`."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": "Sorted values."
+                },
+                {
+                  "type": "Matrix",
+                  "description": "Their original indices along `dim`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/util.rs",
+                "line": 62
+              }
+            },
+            {
+              "id": "Matrix.unique",
+              "name": "A:unique",
+              "kind": "method",
+              "signature": "A:unique()",
+              "brief": "The distinct values, sorted.",
+              "description": "A row vector gives a row, anything else a column.",
+              "params": [],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/util.rs",
+                "line": 100
+              }
+            },
+            {
+              "id": "Matrix.fliplr",
+              "name": "A:fliplr",
+              "kind": "method",
+              "signature": "A:fliplr()",
+              "brief": "Reverses the order of the columns.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/util.rs",
+                "line": 114
+              }
+            },
+            {
+              "id": "Matrix.flipud",
+              "name": "A:flipud",
+              "kind": "method",
+              "signature": "A:flipud()",
+              "brief": "Reverses the order of the rows.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/util.rs",
+                "line": 126
+              }
+            },
+            {
+              "id": "Matrix.circshift",
+              "name": "A:circshift",
+              "kind": "method",
+              "signature": "A:circshift(k, dim)",
+              "brief": "Shifts elements circularly by k along dim.",
+              "description": "Positive `k` moves elements towards higher indices.",
+              "params": [
+                {
+                  "name": "k",
+                  "type": "integer",
+                  "optional": false,
+                  "description": "Shift."
+                },
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 or 2; the first that is not 1 by default."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/util.rs",
+                "line": 142
+              }
+            },
+            {
+              "id": "Matrix.diff",
+              "name": "A:diff",
+              "kind": "method",
+              "signature": "A:diff(n, dim)",
+              "brief": "Differences between neighbours, applied n times.",
+              "description": "Along a vector's length, or down the columns of a matrix (`dim` 2 for\nthe rows).",
+              "params": [
+                {
+                  "name": "n",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "Order, 1 by default."
+                },
+                {
+                  "name": "dim",
+                  "type": "integer",
+                  "optional": true,
+                  "description": "1 or 2."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Matrix",
+                  "description": ""
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/mat/util.rs",
+                "line": 243
+              }
+            }
+          ],
+          "operators": [
+            "add(Matrix|number): Matrix",
+            "sub(Matrix|number): Matrix",
+            "mul(Matrix|number): Matrix",
+            "div(Matrix|number): Matrix",
+            "mod(Matrix|number): Matrix",
+            "pow(number): Matrix",
+            "unm: Matrix",
+            "len: integer",
+            "call(integer|integer[]|Matrix|string): number|Matrix"
+          ]
+        },
+        {
           "id": "Pass",
           "title": "Pass",
           "summary": "Records what a frame draws. `pipeline.draw` receives one; every shape is\nplaced by the current transform and painted in the current colour.",
@@ -757,7 +6209,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 218
+                "line": 220
               }
             },
             {
@@ -771,7 +6223,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 253
+                "line": 255
               }
             },
             {
@@ -785,7 +6237,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 267
+                "line": 269
               }
             },
             {
@@ -799,7 +6251,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 280
+                "line": 282
               }
             },
             {
@@ -832,7 +6284,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 291
+                "line": 293
               }
             },
             {
@@ -871,7 +6323,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 312
+                "line": 314
               }
             },
             {
@@ -904,7 +6356,28 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 338
+                "line": 340
+              }
+            },
+            {
+              "id": "Pass.transform",
+              "name": "pl:transform",
+              "kind": "method",
+              "signature": "pl:transform(M)",
+              "brief": "Applies a matrix to what is drawn next.",
+              "description": "A 4x4 matrix acts on column vectors `(x, y, z, 1)`, so its last column\nholds the translation; a 3x3 matrix is a linear map (rotation, scale,\nshear). Like `pl:translate`, it composes with the current transform.\n\n```lua\nlocal shear = mat.eye(4)\nshear:set(1, 2, 0.5) -- x += 0.5 y\npl:transform(shear)\n```",
+              "params": [
+                {
+                  "name": "M",
+                  "type": "Matrix|number[][]",
+                  "optional": false,
+                  "description": "A 4x4 or 3x3 matrix, or a table of its rows."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass.rs",
+                "line": 360
               }
             },
             {
@@ -931,7 +6404,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 366
+                "line": 404
               }
             },
             {
@@ -976,7 +6449,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 489
+                "line": 527
               }
             },
             {
@@ -1027,7 +6500,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 519
+                "line": 557
               }
             },
             {
@@ -1638,7 +7111,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 72
+                "line": 73
               }
             },
             {
@@ -1652,7 +7125,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 87
+                "line": 88
               }
             },
             {
