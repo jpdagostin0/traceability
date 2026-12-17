@@ -14,8 +14,8 @@ default:
     @just --list
 
 # Downloads flatc, the WASI SDK and lua-language-server into .tools/.
+[script('sh')]
 tools:
-    #!/bin/sh
     set -eu
     tools="{{tools}}"
     mkdir -p "$tools/bin"
@@ -50,8 +50,8 @@ tools:
     echo "tools ready in $tools"
 
 # Regenerates the FlatBuffers bindings for Rust and TypeScript from schema/.
+[script('sh')]
 proto:
-    #!/bin/sh
     set -eu
     flatc="${FLATC:-{{tools}}/bin/flatc}"
     [ -x "$flatc" ] || just tools
@@ -62,8 +62,8 @@ proto:
     "$flatc" --ts --gen-all --gen-object-api -o "$ts_out" "{{root}}/schema/pipeline.fbs"
 
 # Builds the script stage (Lua 5.1) into web/src/wasm/script. Profile: dev or release.
+[script('sh')]
 wasm-script profile="release":
-    #!/bin/sh
     set -eu
     # Lua is C: compile it with the WASI SDK and link WASI libc into the module.
     # The browser supplies the WASI imports (web/src/engine/wasi.ts).
@@ -89,8 +89,8 @@ wasm-view profile="release":
 wasm profile="release": (wasm-script profile) (wasm-view profile)
 
 # Shrinks the release wasm with wasm-opt: hosts cap static files at 25 MiB.
+[script('sh')]
 wasm-opt:
-    #!/bin/sh
     set -eu
     opt="{{root}}/web/node_modules/.bin/wasm-opt"
     [ -x "$opt" ] || just npm
