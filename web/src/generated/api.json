@@ -138,7 +138,7 @@
               ],
               "source": {
                 "file": "crates/script/src/api/fs.rs",
-                "line": 47
+                "line": 53
               }
             },
             {
@@ -164,7 +164,7 @@
               ],
               "source": {
                 "file": "crates/script/src/api/fs.rs",
-                "line": 61
+                "line": 67
               }
             },
             {
@@ -190,7 +190,7 @@
               ],
               "source": {
                 "file": "crates/script/src/api/fs.rs",
-                "line": 73
+                "line": 79
               }
             }
           ]
@@ -738,7 +738,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 212
+                "line": 218
               }
             },
             {
@@ -752,7 +752,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 248
+                "line": 253
               }
             },
             {
@@ -766,7 +766,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 262
+                "line": 267
               }
             },
             {
@@ -780,7 +780,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 275
+                "line": 280
               }
             },
             {
@@ -813,7 +813,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 286
+                "line": 291
               }
             },
             {
@@ -852,7 +852,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 307
+                "line": 312
               }
             },
             {
@@ -885,7 +885,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 333
+                "line": 338
               }
             },
             {
@@ -912,7 +912,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 361
+                "line": 366
               }
             },
             {
@@ -957,7 +957,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 492
+                "line": 489
               }
             },
             {
@@ -1008,7 +1008,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 522
+                "line": 519
               }
             },
             {
@@ -1047,7 +1047,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass/annotations.rs",
-                "line": 81
+                "line": 82
               }
             },
             {
@@ -1074,7 +1074,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass/annotations.rs",
-                "line": 111
+                "line": 112
               }
             },
             {
@@ -1119,7 +1119,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass/annotations.rs",
-                "line": 156
+                "line": 157
               }
             },
             {
@@ -1140,7 +1140,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass/annotations.rs",
-                "line": 199
+                "line": 204
               }
             },
             {
@@ -1595,20 +1595,6 @@
               }
             },
             {
-              "id": "pipeline_script.number",
-              "name": "number",
-              "kind": "function",
-              "signature": "pub fn number(x: f64) -> String",
-              "brief": "x with three significant digits and no trailing zeros.",
-              "description": "",
-              "params": [],
-              "returns": [],
-              "source": {
-                "file": "crates/script/src/annotate.rs",
-                "line": 63
-              }
-            },
-            {
               "id": "pipeline_script.annotate",
               "name": "annotate",
               "kind": "function",
@@ -1805,34 +1791,6 @@
               }
             },
             {
-              "id": "pipeline_script.Files.len",
-              "name": "Files::len",
-              "kind": "method",
-              "signature": "pub fn len(&self) -> usize",
-              "brief": "Number of files.",
-              "description": "",
-              "params": [],
-              "returns": [],
-              "source": {
-                "file": "crates/script/src/files.rs",
-                "line": 52
-              }
-            },
-            {
-              "id": "pipeline_script.Files.is_empty",
-              "name": "Files::is_empty",
-              "kind": "method",
-              "signature": "pub fn is_empty(&self) -> bool",
-              "brief": "Whether there are no files.",
-              "description": "",
-              "params": [],
-              "returns": [],
-              "source": {
-                "file": "crates/script/src/files.rs",
-                "line": 57
-              }
-            },
-            {
               "id": "pipeline_script.normalize",
               "name": "normalize",
               "kind": "function",
@@ -1843,7 +1801,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/files.rs",
-                "line": 64
+                "line": 54
               }
             },
             {
@@ -2113,6 +2071,20 @@
               }
             },
             {
+              "id": "pipeline_script.Shape.triangle_count",
+              "name": "Shape::triangle_count",
+              "kind": "field",
+              "signature": "pub triangle_count: u32",
+              "brief": "Number of triangles of the shape.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 58
+              }
+            },
+            {
               "id": "pipeline_script.Shape.dimensions",
               "name": "Shape::dimensions",
               "kind": "field",
@@ -2123,7 +2095,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 59
+                "line": 60
               }
             },
             {
@@ -2131,13 +2103,27 @@
               "name": "Shape::min",
               "kind": "field",
               "signature": "pub min: [f32; 3]",
-              "brief": "World-space bounds.",
+              "brief": "World-space lower bound.",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 61
+                "line": 62
+              }
+            },
+            {
+              "id": "pipeline_script.Shape.max",
+              "name": "Shape::max",
+              "kind": "field",
+              "signature": "pub max: [f32; 3]",
+              "brief": "World-space upper bound.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 64
               }
             },
             {
@@ -2151,7 +2137,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 64
+                "line": 66
               }
             },
             {
@@ -2165,7 +2151,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 69
+                "line": 71
               }
             },
             {
@@ -2179,7 +2165,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 71
+                "line": 73
               }
             },
             {
@@ -2193,7 +2179,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 73
+                "line": 75
               }
             },
             {
@@ -2207,7 +2193,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 75
+                "line": 77
               }
             },
             {
@@ -2221,7 +2207,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 77
+                "line": 79
               }
             },
             {
@@ -2235,7 +2221,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 79
+                "line": 81
               }
             },
             {
@@ -2249,7 +2235,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 81
+                "line": 83
               }
             },
             {
@@ -2263,7 +2249,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 83
+                "line": 85
               }
             },
             {
@@ -2277,7 +2263,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 85
+                "line": 87
               }
             },
             {
@@ -2291,7 +2277,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 87
+                "line": 89
               }
             },
             {
@@ -2449,6 +2435,62 @@
               }
             },
             {
+              "id": "pipeline_script.UvRect.u0",
+              "name": "UvRect::u0",
+              "kind": "field",
+              "signature": "pub u0: f64",
+              "brief": "u at grid parameter 0.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh/patch.rs",
+                "line": 12
+              }
+            },
+            {
+              "id": "pipeline_script.UvRect.v0",
+              "name": "UvRect::v0",
+              "kind": "field",
+              "signature": "pub v0: f64",
+              "brief": "v at grid parameter 0.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh/patch.rs",
+                "line": 14
+              }
+            },
+            {
+              "id": "pipeline_script.UvRect.u1",
+              "name": "UvRect::u1",
+              "kind": "field",
+              "signature": "pub u1: f64",
+              "brief": "u at grid parameter 1.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh/patch.rs",
+                "line": 16
+              }
+            },
+            {
+              "id": "pipeline_script.UvRect.v1",
+              "name": "UvRect::v1",
+              "kind": "field",
+              "signature": "pub v1: f64",
+              "brief": "v at grid parameter 1.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh/patch.rs",
+                "line": 18
+              }
+            },
+            {
               "id": "pipeline_script.UvRect.FULL",
               "name": "UvRect::FULL",
               "kind": "field",
@@ -2459,7 +2501,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh/patch.rs",
-                "line": 19
+                "line": 23
               }
             },
             {
@@ -2473,7 +2515,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh/patch.rs",
-                "line": 27
+                "line": 31
               }
             },
             {
@@ -2487,7 +2529,63 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh/patch.rs",
-                "line": 44
+                "line": 48
+              }
+            },
+            {
+              "id": "pipeline_script.Patch.grid",
+              "name": "Patch::grid",
+              "kind": "field",
+              "signature": "pub grid: Grid",
+              "brief": "Tessellation of the piece.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh/patch.rs",
+                "line": 50
+              }
+            },
+            {
+              "id": "pipeline_script.Patch.points",
+              "name": "Patch::points",
+              "kind": "field",
+              "signature": "pub points: Vec<DVec3>",
+              "brief": "One point per grid vertex.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh/patch.rs",
+                "line": 52
+              }
+            },
+            {
+              "id": "pipeline_script.Patch.normals",
+              "name": "Patch::normals",
+              "kind": "field",
+              "signature": "pub normals: Vec<DVec3>",
+              "brief": "Outward normal at each point.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh/patch.rs",
+                "line": 54
+              }
+            },
+            {
+              "id": "pipeline_script.Patch.uv",
+              "name": "Patch::uv",
+              "kind": "field",
+              "signature": "pub uv: UvRect",
+              "brief": "Where the piece lands in UV space.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh/patch.rs",
+                "line": 56
               }
             },
             {
@@ -2501,7 +2599,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh/patch.rs",
-                "line": 53
+                "line": 61
               }
             },
             {
@@ -2515,7 +2613,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh/patch.rs",
-                "line": 74
+                "line": 82
               }
             },
             {
@@ -2851,7 +2949,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/respond.rs",
-                "line": 16
+                "line": 17
               }
             },
             {
@@ -2865,7 +2963,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/respond.rs",
-                "line": 30
+                "line": 31
               }
             },
             {
@@ -2879,7 +2977,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/respond.rs",
-                "line": 38
+                "line": 39
               }
             },
             {
@@ -2893,7 +2991,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/respond.rs",
-                "line": 44
+                "line": 45
               }
             },
             {
@@ -3215,7 +3313,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/shapes.rs",
-                "line": 100
+                "line": 107
               }
             },
             {
@@ -3229,7 +3327,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/shapes.rs",
-                "line": 121
+                "line": 128
               }
             },
             {
@@ -3243,7 +3341,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/shapes.rs",
-                "line": 133
+                "line": 140
               }
             },
             {
@@ -3257,7 +3355,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/shapes.rs",
-                "line": 146
+                "line": 153
               }
             },
             {
@@ -3271,7 +3369,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/shapes.rs",
-                "line": 166
+                "line": 173
               }
             },
             {
@@ -3285,7 +3383,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/shapes.rs",
-                "line": 177
+                "line": 184
               }
             },
             {
@@ -3492,6 +3590,34 @@
           "summary": "Bevy WebGPU viewport stage of the pipeline.",
           "items": [
             {
+              "id": "pipeline_view.connected",
+              "name": "connected",
+              "kind": "function",
+              "signature": "pub fn connected() -> bool",
+              "brief": "Whether connect has run.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/bridge.rs",
+                "line": 30
+              }
+            },
+            {
+              "id": "pipeline_view.connect",
+              "name": "connect",
+              "kind": "function",
+              "signature": "pub fn connect(on_event: Function, proxy: EventLoopProxy<WinitUserEvent>)",
+              "brief": "Links the page callback and the event loop that wake nudges.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/bridge.rs",
+                "line": 35
+              }
+            },
+            {
               "id": "pipeline_view.wake",
               "name": "wake",
               "kind": "function",
@@ -3502,7 +3628,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/bridge.rs",
-                "line": 38
+                "line": 40
               }
             },
             {
@@ -3516,7 +3642,49 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/bridge.rs",
-                "line": 47
+                "line": 49
+              }
+            },
+            {
+              "id": "pipeline_view.push_command",
+              "name": "push_command",
+              "kind": "function",
+              "signature": "pub fn push_command(bytes: &[u8])",
+              "brief": "Queues a command; every one is applied, in order.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/bridge.rs",
+                "line": 55
+              }
+            },
+            {
+              "id": "pipeline_view.take_frame",
+              "name": "take_frame",
+              "kind": "function",
+              "signature": "pub fn take_frame() -> Option<Vec<u8>>",
+              "brief": "The newest queued frame, if any.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/bridge.rs",
+                "line": 61
+              }
+            },
+            {
+              "id": "pipeline_view.take_commands",
+              "name": "take_commands",
+              "kind": "function",
+              "signature": "pub fn take_commands() -> Vec<Vec<u8>>",
+              "brief": "The commands queued since the last call.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/bridge.rs",
+                "line": 66
               }
             },
             {
@@ -3530,7 +3698,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/bridge.rs",
-                "line": 66
+                "line": 71
               }
             },
             {
@@ -3544,7 +3712,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 13
+                "line": 15
               }
             },
             {
@@ -3558,7 +3726,35 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 23
+                "line": 28
+              }
+            },
+            {
+              "id": "pipeline_view.FrameModel.angles",
+              "name": "FrameModel::angles",
+              "kind": "field",
+              "signature": "pub angles: Option<(f32, f32)>",
+              "brief": "Yaw and pitch to frame from.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/camera.rs",
+                "line": 30
+              }
+            },
+            {
+              "id": "pipeline_view.FrameModel.keep_angles",
+              "name": "FrameModel::keep_angles",
+              "kind": "field",
+              "signature": "pub keep_angles: bool",
+              "brief": "Keep the current angles and only refocus.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/camera.rs",
+                "line": 32
               }
             },
             {
@@ -3572,7 +3768,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 32
+                "line": 39
               }
             },
             {
@@ -3586,7 +3782,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 41
+                "line": 48
               }
             },
             {
@@ -3600,7 +3796,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 65
+                "line": 72
               }
             },
             {
@@ -3614,7 +3810,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 68
+                "line": 75
               }
             },
             {
@@ -3628,7 +3824,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 70
+                "line": 77
               }
             },
             {
@@ -3642,7 +3838,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 167
+                "line": 187
               }
             },
             {
@@ -3688,6 +3884,48 @@
               }
             },
             {
+              "id": "pipeline_view.Hit.uv",
+              "name": "Hit::uv",
+              "kind": "field",
+              "signature": "pub uv: Vec2",
+              "brief": "Surface parameters at the hit.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/events.rs",
+                "line": 30
+              }
+            },
+            {
+              "id": "pipeline_view.Hit.position",
+              "name": "Hit::position",
+              "kind": "field",
+              "signature": "pub position: Vec3",
+              "brief": "World-space point.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/events.rs",
+                "line": 32
+              }
+            },
+            {
+              "id": "pipeline_view.Hit.normal",
+              "name": "Hit::normal",
+              "kind": "field",
+              "signature": "pub normal: Vec3",
+              "brief": "Unit surface normal.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/events.rs",
+                "line": 34
+              }
+            },
+            {
               "id": "pipeline_view.Hit.triangle",
               "name": "Hit::triangle",
               "kind": "field",
@@ -3698,7 +3936,35 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/events.rs",
-                "line": 33
+                "line": 36
+              }
+            },
+            {
+              "id": "pipeline_view.pick",
+              "name": "pick",
+              "kind": "function",
+              "signature": "pub fn pick(phase: proto::PickPhase, hit: Option<Hit>)",
+              "brief": "Sends a Pick; hit is None when the pointer is off the model.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/events.rs",
+                "line": 40
+              }
+            },
+            {
+              "id": "pipeline_view.camera_changed",
+              "name": "camera_changed",
+              "kind": "function",
+              "signature": "pub fn camera_changed(pose: &Pose)",
+              "brief": "Tells the page where the camera came to rest.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/events.rs",
+                "line": 73
               }
             },
             {
@@ -3712,7 +3978,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/events.rs",
-                "line": 80
+                "line": 88
               }
             },
             {
@@ -3726,7 +3992,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/events.rs",
-                "line": 98
+                "line": 106
               }
             },
             {
@@ -3740,7 +4006,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/events.rs",
-                "line": 114
+                "line": 122
               }
             },
             {
@@ -3800,6 +4066,62 @@
               }
             },
             {
+              "id": "pipeline_view.Geometry.positions",
+              "name": "Geometry::positions",
+              "kind": "field",
+              "signature": "pub positions: Vec<[f32; 3]>",
+              "brief": "World-space vertex positions.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/model.rs",
+                "line": 18
+              }
+            },
+            {
+              "id": "pipeline_view.Geometry.normals",
+              "name": "Geometry::normals",
+              "kind": "field",
+              "signature": "pub normals: Vec<[f32; 3]>",
+              "brief": "One normal per vertex.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/model.rs",
+                "line": 20
+              }
+            },
+            {
+              "id": "pipeline_view.Geometry.uvs",
+              "name": "Geometry::uvs",
+              "kind": "field",
+              "signature": "pub uvs: Vec<[f32; 2]>",
+              "brief": "One UV per vertex.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/model.rs",
+                "line": 22
+              }
+            },
+            {
+              "id": "pipeline_view.Geometry.indices",
+              "name": "Geometry::indices",
+              "kind": "field",
+              "signature": "pub indices: Vec<u32>",
+              "brief": "Triangle list into the vertices.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/model.rs",
+                "line": 24
+              }
+            },
+            {
               "id": "pipeline_view.Geometry.bounds",
               "name": "Geometry::bounds",
               "kind": "method",
@@ -3810,7 +4132,21 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 25
+                "line": 29
+              }
+            },
+            {
+              "id": "pipeline_view.Model",
+              "name": "Model",
+              "kind": "struct",
+              "signature": "pub struct Model {\n    pub material: Handle<StandardMaterial>,\n    pub geometry: Geometry,\n}",
+              "brief": "The model entity and the assets it is drawn with.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/model.rs",
+                "line": 42
               }
             },
             {
@@ -3824,7 +4160,35 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 42
+                "line": 47
+              }
+            },
+            {
+              "id": "pipeline_view.Model.geometry",
+              "name": "Model::geometry",
+              "kind": "field",
+              "signature": "pub geometry: Geometry",
+              "brief": "The frame on screen.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/model.rs",
+                "line": 50
+              }
+            },
+            {
+              "id": "pipeline_view.ModelMesh",
+              "name": "ModelMesh",
+              "kind": "struct",
+              "signature": "pub struct ModelMesh;",
+              "brief": "Marks the entity that shows the model.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/model.rs",
+                "line": 56
               }
             },
             {
@@ -3838,7 +4202,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 111
+                "line": 118
               }
             },
             {
@@ -3852,7 +4216,21 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 120
+                "line": 127
+              }
+            },
+            {
+              "id": "pipeline_view.show_frame",
+              "name": "show_frame",
+              "kind": "function",
+              "signature": "pub fn show_frame(\n    mut commands: Commands,\n    mut model: ResMut<Model>,\n    mut meshes: ResMut<Assets<Mesh>>,\n    mut visibility: Single<&mut Visibility, With<ModelMesh>>,\n    mut frame_model: MessageWriter<FrameModel>,\n)",
+              "brief": "Puts the newest queued frame on screen.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/model.rs",
+                "line": 180
               }
             },
             {
@@ -3866,21 +4244,21 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 225
+                "line": 233
               }
             },
             {
-              "id": "pipeline_view.EVENT",
-              "name": "EVENT",
-              "kind": "field",
-              "signature": "pub const EVENT: &str = \"pipeline-view-panic\";",
-              "brief": "Name of the DOM event dispatched on window when the view panics.",
-              "description": "Its `detail` is the panic message.",
+              "id": "pipeline_view.install",
+              "name": "install",
+              "kind": "function",
+              "signature": "pub fn install()",
+              "brief": "Reports panics to the console and the page.",
+              "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/view/src/panic.rs",
-                "line": 9
+                "line": 12
               }
             },
             {
@@ -3909,6 +4287,20 @@
               "source": {
                 "file": "crates/view/src/scene.rs",
                 "line": 12
+              }
+            },
+            {
+              "id": "pipeline_view.Theme.grid",
+              "name": "Theme::grid",
+              "kind": "field",
+              "signature": "pub grid: Color",
+              "brief": "Ground grid lines.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/scene.rs",
+                "line": 14
               }
             },
             {
