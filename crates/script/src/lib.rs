@@ -5,6 +5,7 @@ mod allocator;
 mod error;
 #[cfg(target_arch = "wasm32")]
 mod host;
+mod logs;
 pub mod measure;
 pub mod mesh;
 pub mod obj;
