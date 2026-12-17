@@ -2,6 +2,7 @@ import { EditorView } from '@codemirror/view';
 import type { Extension } from '@codemirror/state';
 import type { ColorMode } from '../theme/colorMode';
 import type { Palette } from '../theme/monokai';
+import { codeFont } from './font';
 
 function svg(content: string, attrs = 'viewBox="0 0 40 40"'): string {
   return `url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" ${attrs}>${encodeURIComponent(content)}</svg>')`;
@@ -31,7 +32,8 @@ export function chrome(mode: ColorMode, p: Palette): Extension {
 
   return EditorView.theme(
     {
-      '&': { height: '100%' },
+      // Tooltips and panels live outside the scroller, so the font goes on the root.
+      '&': { height: '100%', fontFamily: codeFont },
       '&.cm-focused': { outline: 'none' },
       '.cm-scroller': {
         fontFamily: 'inherit',

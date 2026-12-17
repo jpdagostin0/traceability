@@ -4,9 +4,7 @@ import type { Extension } from '@codemirror/state';
 import { useColorMode, type ColorMode } from '../theme/colorMode';
 import { palettes, type Palette } from '../theme/monokai';
 import { chrome } from './chrome';
-
-/** The editor font, shared with the rest of the UI. */
-export const codeFont = "'JetBrains Mono', ui-monospace, monospace";
+import { codeFont } from './font';
 
 function monokai(mode: ColorMode, p: Palette): Extension {
   return [
