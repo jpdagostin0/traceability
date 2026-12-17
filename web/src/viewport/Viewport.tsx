@@ -23,7 +23,7 @@ export function Viewport() {
 
   // Strokes and labels drawn here become Lua in the script's `pipeline.annotate`.
   useEffect(() => {
-    engine.setAnnotationSink((edit) => (edit.kind === 'add' ? insertAnnotation(edit.lines) : removeAnnotations()));
+    engine.setAnnotationSink((edit) => (edit.kind === 'add' ? insertAnnotation(edit.lines, edit.select) : removeAnnotations()));
     return () => engine.setAnnotationSink(null);
   }, [engine]);
 

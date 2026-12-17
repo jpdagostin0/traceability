@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { labelCode, luaString, strokeCode, strokePieces } from './code';
+import { calloutCode, labelCode, luaString, strokeCode, strokePieces } from './code';
 
 describe('annotation code', () => {
   it('rounds and thins stroke points, keeping both ends', () => {
@@ -23,5 +23,9 @@ describe('annotation code', () => {
   it('quotes label text as a Lua string', () => {
     expect(luaString("it's $2\\pi$\n")).toBe("'it\\'s $2\\\\pi$\\n'");
     expect(labelCode(0.12345, 0.5, '$V$', '#a6e22e')).toBe("pl:label(0.123, 0.5, '$V$', { color = 0xa6e22e })");
+  });
+
+  it('anchors a text callout at the picked world point', () => {
+    expect(calloutCode([1.23456, -0.5, 2], '#66d9ef')).toBe("pl:callout(1.235, -0.5, 2, 'Text', { color = 0x66d9ef })");
   });
 });

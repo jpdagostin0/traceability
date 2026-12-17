@@ -63,8 +63,8 @@ export interface ScriptProblem {
   line: number | null;
 }
 
-/** What pointer drags on the view do. */
-export type Tool = 'orbit' | 'draw' | 'label';
+/** What pointer drags on the view do; `text` places a `pl:callout` where the model is clicked. */
+export type Tool = 'orbit' | 'draw' | 'label' | 'text';
 
 /** Camera moves: the default view, a refit keeping the angle, or a preset direction. */
 export type CameraView = 'reset' | 'fit' | 'front' | 'back' | 'left' | 'right' | 'top' | 'bottom' | 'iso';
@@ -101,9 +101,10 @@ export interface SceneShape {
 
 /**
  * A change the viewport asks the script to make: add Lua lines to
- * `pipeline.annotate`, or remove the strokes and labels there.
+ * `pipeline.annotate` (selecting `select` in the last one for typing), or
+ * remove the strokes, labels and callouts there.
  */
-export type AnnotationEdit = { kind: 'add'; lines: string[] } | { kind: 'clear' };
+export type AnnotationEdit = { kind: 'add'; lines: string[]; select?: string } | { kind: 'clear' };
 /** Applies an `AnnotationEdit` to the script; false when no Lua editor could take it. */
 export type AnnotationSink = (edit: AnnotationEdit) => boolean;
 

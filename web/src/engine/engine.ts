@@ -2,7 +2,7 @@
 // and annotation layer, exposed to React as one store.
 import { getColorMode } from '../theme/colorMode';
 import { palettes } from '../theme/monokai';
-import { labelCode, strokeCode } from '../viewport/annotations/code';
+import { calloutCode, calloutPlaceholder, labelCode, strokeCode } from '../viewport/annotations/code';
 import { cameraAt } from './cameraPath';
 import { AnnotationLayer } from '../viewport/annotations/layer';
 import { LabelInput } from '../viewport/annotations/labelInput';
@@ -335,6 +335,8 @@ export function createEngine(options: EngineOptions = {}): Engine {
         stroking = false;
         textureChanged();
       }
+    } else if (state.tool === 'text' && pick.phase === 'down' && pick.position) {
+      sink?.({ kind: 'add', lines: [calloutCode(pick.position, state.pen.color)], select: calloutPlaceholder });
     } else if (state.tool === 'label' && pick.phase === 'down' && pick.uv) {
       const at = pick.uv;
       const color = state.pen.color;

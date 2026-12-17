@@ -54,7 +54,7 @@ export function insertRequire(path: string): boolean {
 /** Opens the callback the viewport writes annotations into. */
 const annotateHeader = /^function\s+pipeline\.annotate\s*\(/;
 /** The calls the viewport writes, which clearing removes. */
-const annotationCall = /^\s*pl:(stroke|label)\(/;
+const annotationCall = /^\s*pl:(stroke|label|callout)\(/;
 
 /**
  * Lines (1-based) of `function pipeline.annotate(...)` and of its closing
@@ -79,10 +79,12 @@ function editable(): EditorView | null {
 
 /**
  * Appends `lines` to the end of `pipeline.annotate`, creating the function at
- * the end of the script when it is missing. One undo step per call. False
- * when there is no Lua editor or the function has no `end` at column 0.
+ * the end of the script when it is missing. One undo step per call. With
+ * `select`, its last occurrence in the inserted text is selected and the
+ * editor focused, so the user can type over it. False when there is no Lua
+ * editor or the function has no `end` at column 0.
  */
-export function insertAnnotation(lines: string[]): boolean {
+export function insertAnnotation(lines: string[], select?: string): boolean {
   const view = editable();
   if (!view || lines.length === 0) return false;
   const doc = view.state.doc;
@@ -100,12 +102,16 @@ export function insertAnnotation(lines: string[]): boolean {
     const gap = text.length === 0 ? '' : text.endsWith('\n\n') ? '' : text.endsWith('\n') ? '\n' : '\n\n';
     insert = `${gap}-- Strokes and labels drawn on the model in the viewport are added here.\nfunction pipeline.annotate(pl)\n${body}end\n`;
   }
+  const found = select ? insert.lastIndexOf(select) : -1;
+  const selection = found >= 0 ? { anchor: at + found, head: at + found + select!.length } : undefined;
   view.dispatch({
     changes: { from: at, insert },
-    effects: EditorView.scrollIntoView(at + insert.length - 1, { y: 'nearest' }),
+    selection,
+    effects: EditorView.scrollIntoView(selection?.anchor ?? at + insert.length - 1, { y: selection ? 'center' : 'nearest' }),
     annotations: isolateHistory.of('full'),
     userEvent: 'input.annotate',
   });
+  if (selection) view.focus();
   return true;
 }
 

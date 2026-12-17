@@ -266,7 +266,8 @@ export function setTheme(dark: boolean, background: string, grid: string, accent
   return command(ViewCommandBody.SetTheme, new SetThemeT(dark, color(background), color(grid), color(accent)));
 }
 
-const tools: Record<Tool, WireTool> = { orbit: WireTool.Orbit, draw: WireTool.Draw, label: WireTool.Label };
+// Placing a text callout picks points like placing a label does.
+const tools: Record<Tool, WireTool> = { orbit: WireTool.Orbit, draw: WireTool.Draw, label: WireTool.Label, text: WireTool.Label };
 
 /** `SetTool`: what pointer drags on the view do. */
 export function setTool(tool: Tool): Uint8Array {

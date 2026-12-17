@@ -1,4 +1,4 @@
-// Lua for what the user drew on the model: `pl:stroke` and `pl:label` calls
+// Lua for what the user drew on the model: `pl:stroke`, `pl:label` and `pl:callout` calls
 // written into `pipeline.annotate` (ERD section 6).
 import type { Stroke } from '../../engine/types';
 
@@ -49,6 +49,15 @@ export function strokePieces(points: number[]): number[][] {
 export function strokeCode(stroke: Stroke): string[] {
   const options = `{ color = ${luaColor(stroke.color)}, width = ${round(stroke.width)} }`;
   return strokePieces(stroke.points).map((piece) => `pl:stroke({ ${piece.join(', ')} }, ${options})`);
+}
+
+/** The text a new callout starts with, selected in the editor for typing over. */
+export const calloutPlaceholder = 'Text';
+
+/** The `pl:callout` line for a floating text anchored at the world point `at`. */
+export function calloutCode(at: [number, number, number], color: string): string {
+  const [x, y, z] = at.map(round);
+  return `pl:callout(${x}, ${y}, ${z}, ${luaString(calloutPlaceholder)}, { color = ${luaColor(color)} })`;
 }
 
 /** The `pl:label` line for a label placed at `u`, `v`. */
