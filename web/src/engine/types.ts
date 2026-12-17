@@ -1,9 +1,12 @@
 // The contract between the UI and the pipeline engine (script worker + Bevy view).
 
+/** Whether the 3D view is up; scripts run in every state. */
 export type EngineStatus = 'loading' | 'ready' | 'unsupported' | 'failed';
 
+/** How a track moves from one keyframe to the next. */
 export type Easing = 'linear' | 'step' | 'smooth' | 'in' | 'out';
 
+/** A track value pinned at a time. */
 export interface Keyframe {
   time: number;
   value: number;
@@ -17,6 +20,7 @@ export interface Track {
   keyframes: Keyframe[];
 }
 
+/** What a loaded script declares about its timeline. */
 export interface ScriptInfo {
   title: string;
   /** Timeline length in seconds. */
@@ -44,12 +48,14 @@ export interface TimelineSamples {
   areas: Float64Array;
 }
 
+/** A script error, or a failure of the script stage itself. */
 export interface ScriptProblem {
   message: string;
   /** 1-based line in the script, when known. */
   line: number | null;
 }
 
+/** What pointer drags on the view do. */
 export type Tool = 'orbit' | 'draw' | 'label';
 
 /** Camera moves: the default view, a refit keeping the angle, or a preset direction. */
@@ -87,12 +93,13 @@ export interface SceneShape {
 
 /**
  * A change the viewport asks the script to make: add Lua lines to
- * `pipeline.annotate`, or remove the strokes and labels there. Returns
- * false when no Lua editor could take it.
+ * `pipeline.annotate`, or remove the strokes and labels there.
  */
 export type AnnotationEdit = { kind: 'add'; lines: string[] } | { kind: 'clear' };
+/** Applies an `AnnotationEdit` to the script; false when no Lua editor could take it. */
 export type AnnotationSink = (edit: AnnotationEdit) => boolean;
 
+/** The colour and width new strokes and labels get. */
 export interface Pen {
   /** CSS colour. */
   color: string;
@@ -114,8 +121,8 @@ export interface ViewSpec {
   camera: CameraPose;
 }
 
+/** The size of a rendered still, in pixels. */
 export interface StillOptions {
-  /** Pixels. */
   width: number;
   height: number;
 }
@@ -143,15 +150,16 @@ export interface UserLabel {
 }
 
 /**
- * What the user drew on the model outside the script: only when no Lua
- * editor could take the code (and in share links made before annotations
- * became code). Lives for the page session only.
+ * What the user drew on the model outside the script: kept when no Lua
+ * editor could take the code, and restored from share links that carry
+ * annotations. Lives for the page session only.
  */
 export interface Annotations {
   strokes: Stroke[];
   labels: UserLabel[];
 }
 
+/** Everything the UI renders from the engine; replaced, never mutated. */
 export interface EngineState {
   status: EngineStatus;
   /** Why the engine is `unsupported` or `failed`. */
@@ -164,7 +172,10 @@ export interface EngineState {
   playing: boolean;
   frame: FrameStats | null;
   samples: TimelineSamples | null;
-  /** The last script error, cleared by the next successful evaluation. */
+  /**
+   * The last script error, cleared by the next successful evaluation. A
+   * failure of the script stage stays until the next `setSource`.
+   */
   problem: ScriptProblem | null;
   /** Output of `print`, most recent last. */
   logs: string[];
@@ -180,13 +191,16 @@ export interface EngineState {
   sceneRevision: number;
 }
 
+/** A Wavefront OBJ file ready to download. */
 export interface ObjExport {
   name: string;
   data: string;
 }
 
+/** The pipeline engine as the UI sees it: a store of `EngineState` plus commands. */
 export interface Engine {
   getState(): EngineState;
+  /** Calls `listener` after every state change; returns the unsubscribe function. */
   subscribe(listener: () => void): () => void;
 
   /** Moves the view canvas into `host`. Returns a function that detaches it. */

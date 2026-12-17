@@ -3,10 +3,12 @@ import type { Engine, EngineState } from './types';
 
 const EngineContext = createContext<Engine | null>(null);
 
+/** Makes `engine` available to `useEngine` and `useEngineState` below. */
 export function EngineProvider({ engine, children }: { engine: Engine; children: ReactNode }) {
   return <EngineContext value={engine}>{children}</EngineContext>;
 }
 
+/** The engine of the nearest `EngineProvider`. */
 export function useEngine(): Engine {
   const engine = useContext(EngineContext);
   if (!engine) throw new Error('useEngine must be used inside an EngineProvider');

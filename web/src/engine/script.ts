@@ -23,15 +23,18 @@ interface Pending {
 }
 
 export interface ScriptClientOptions {
+  /** Creates a fresh worker, at start and after every restart. */
   spawn: () => Worker;
   /** Milliseconds a request may run before the worker is replaced. */
   timeout: number;
 }
 
+/** The worker running the real script stage (`script.worker.ts`). */
 export function spawnScriptWorker(): Worker {
   return new Worker(new URL('./script.worker.ts', import.meta.url), { type: 'module' });
 }
 
+/** Sends script requests to the worker one at a time and restarts it when it hangs or crashes. */
 export class ScriptClient {
   private worker: Worker | null = null;
   private ready = false;

@@ -2,6 +2,7 @@
 // lifetime and moves it between panels without restarting the app.
 import { presentByReadback, wantsReadback } from './readback';
 
+/** How far the view got in starting, as reported to the engine. */
 export type ViewStatus =
   | { status: 'loading' }
   | { status: 'ready'; adapter: string }
@@ -12,6 +13,7 @@ type ViewModule = typeof import('../wasm/view/pipeline_view.js');
 /** Name of the DOM event the view dispatches on `window` when it panics. */
 const panicEvent = 'pipeline-view-panic';
 
+/** Loads the view module and owns its canvas, queueing what is sent before it runs. */
 export class ViewHost {
   /** What `mount` moves into a panel: the canvas and the overlays drawn above it. */
   readonly stage = document.createElement('div');
@@ -83,6 +85,7 @@ export class ViewHost {
     };
   }
 
+  /** Checks for WebGPU, then loads and runs the view; reports the outcome through `onStatus`. */
   async start() {
     const gpu = (navigator as Navigator & { gpu?: GPU }).gpu;
     if (!gpu) {
