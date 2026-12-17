@@ -1,0 +1,20 @@
+{
+  "title": "Cramer's rule, explained geometrically",
+  "series": "linear-algebra",
+  "order": 12,
+  "summary": "A coordinate of the unknown input is the area of a parallelogram; a matrix scales every area by its determinant, so each coordinate is a ratio of two determinants.",
+  "level": "intermediate",
+  "sources": [
+    {
+      "file": "_2018/cramer.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2018/cramer.py"
+    }
+  ],
+  "video": {
+    "title": "Cramer's rule, explained geometrically | Chapter 12, Essence of linear algebra",
+    "url": "https://www.youtube.com/watch?v=jBsC34PxzoM"
+  },
+  "thumbnail": {
+    "time": 15.5
+  }
+}
