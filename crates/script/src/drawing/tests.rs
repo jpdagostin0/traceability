@@ -200,7 +200,12 @@ fn text_outlines_come_from_the_renderer() {
     // A renderer drawing a unit square with a square hole for any text.
     text::set_renderer(Some(Box::new(|tex: &str| {
         assert!(tex.starts_with("\\text{"));
-        Some("M0 0 H1 V1 H0 Z M0.25 0.25 V0.75 H0.75 V0.25 Z".to_owned())
+        // Font units scaled by 1/1000 and flipped, as MathJax's SVG holds them.
+        Some(
+            "0.001 0 0 -0.001 0 0\tM0 0 H1000 V-1000 H0 Z\n\
+             0.001 0 0 -0.001 0 0\tM250 -250 V-750 H750 V-250 Z"
+                .to_owned(),
+        )
     })));
     let shape = text::shape("square");
     assert_eq!((shape.min, shape.max), ([0.0, 0.0], [1.0, 1.0]));

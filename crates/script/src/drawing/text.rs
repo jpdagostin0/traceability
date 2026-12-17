@@ -9,14 +9,16 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 
-use lyon_tessellation::math::point;
+use lyon_tessellation::math::{Point, point};
 use lyon_tessellation::path::Path;
+use lyon_tessellation::path::path::Builder;
 use svgtypes::{SimplePathSegment, SimplifyingPathParser};
 
 use super::fill::{Triangles, fill_path};
 
-/// Turns inline TeX into SVG path data in em units, y up, the baseline at
-/// `y = 0` and the text starting at `x = 0`; `None` when it cannot.
+/// Turns inline TeX into outlines, `None` when it cannot: one line per
+/// path, `a b c d e f` (an SVG `matrix` mapping the path into em units, y
+/// up, baseline at `y = 0`), a tab, and SVG path data.
 pub type Renderer = Box<dyn Fn(&str) -> Option<String>>;
 
 /// Most distinct texts kept tessellated; the cache starts over beyond.
@@ -120,10 +122,11 @@ pub fn shape(text: &str) -> Rc<TextShape> {
         return found;
     }
     let data = RENDERER.with(|r| r.borrow().as_ref().and_then(|render| render(&to_tex(text))));
-    let shape = Rc::new(
-        data.and_then(|d| outlines(&d))
-            .unwrap_or_else(|| estimate(text)),
-    );
+    // Without outlines the text may still be waiting for glyphs: ask again next time.
+    let Some(shape) = data.and_then(|d| outlines(&d)) else {
+        return Rc::new(estimate(text));
+    };
+    let shape = Rc::new(shape);
     CACHE.with(|c| {
         let mut cache = c.borrow_mut();
         if cache.len() >= CACHE_LIMIT {
@@ -134,13 +137,46 @@ pub fn shape(text: &str) -> Rc<TextShape> {
     shape
 }
 
-/// Tessellates SVG path data; `None` when it holds no area.
+/// Tessellates the renderer's transformed paths; `None` when they hold no
+/// area or do not parse.
 fn outlines(data: &str) -> Option<TextShape> {
     let mut builder = Path::builder();
+    for line in data.lines().filter(|l| !l.trim().is_empty()) {
+        let (matrix, d) = line.split_once('\t')?;
+        let m: Vec<f64> = matrix
+            .split_whitespace()
+            .map(str::parse)
+            .collect::<Result<_, _>>()
+            .ok()?;
+        let &[a, b, c, dd, e, f] = m.as_slice() else {
+            return None;
+        };
+        let at = |x: f64, y: f64| point((a * x + c * y + e) as f32, (b * x + dd * y + f) as f32);
+        add_path(&mut builder, d, at)?;
+    }
+    let triangles = fill_path(&builder.build(), TOLERANCE);
+    let first = *triangles.vertices.first()?;
+    let (min, max) = triangles
+        .vertices
+        .iter()
+        .fold((first, first), |(lo, hi), p| {
+            (
+                [lo[0].min(p[0]), lo[1].min(p[1])],
+                [hi[0].max(p[0]), hi[1].max(p[1])],
+            )
+        });
+    Some(TextShape {
+        min: min.map(f64::from),
+        max: max.map(f64::from),
+        triangles,
+    })
+}
+
+/// Adds SVG path data to `builder`, mapping every point through `at`.
+fn add_path(builder: &mut Builder, data: &str, at: impl Fn(f64, f64) -> Point) -> Option<()> {
     let mut open = false;
-    let mut start = point(0.0, 0.0);
+    let mut start = at(0.0, 0.0);
     for segment in SimplifyingPathParser::from(data) {
-        let at = |x: f64, y: f64| point(x as f32, y as f32);
         let segment = segment.ok()?;
         match segment {
             SimplePathSegment::MoveTo { x, y } => {
@@ -189,22 +225,7 @@ fn outlines(data: &str) -> Option<TextShape> {
     if open {
         builder.end(true);
     }
-    let triangles = fill_path(&builder.build(), TOLERANCE);
-    let first = *triangles.vertices.first()?;
-    let (min, max) = triangles
-        .vertices
-        .iter()
-        .fold((first, first), |(lo, hi), p| {
-            (
-                [lo[0].min(p[0]), lo[1].min(p[1])],
-                [hi[0].max(p[0]), hi[1].max(p[1])],
-            )
-        });
-    Some(TextShape {
-        min: min.map(f64::from),
-        max: max.map(f64::from),
-        triangles,
-    })
+    Some(())
 }
 
 /// A box of roughly the text's size, for layout without outlines.
