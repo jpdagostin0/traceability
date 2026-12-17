@@ -164,9 +164,13 @@ web/               Vite + React app
   src/viewport/    viewport panel, annotation layer, HTML texture
   src/editors/     CodeMirror editors, completion, LSP client
   src/latex/       LaTeX to HTML typesetter
+  src/files/       project files (ZenFS) and their history
+  src/project/     share links, saved projects
+  src/video/       video export
   src/docs/        Docs page
-  src/theme/       Monokai palettes, colour mode
-  src/shell/       toolbars, mosaic layout, timeline
+  src/theme/       Monokai palettes, themes
+  src/styles/      app CSS
+  src/shell/       toolbars, mosaic layout, tiles, timeline, PDF export
 ```
 
 ### Build
