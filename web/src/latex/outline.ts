@@ -14,30 +14,37 @@ export interface Outline {
   footnotes: Ast.Node[][];
 }
 
+/** On a sectioning command: its anchor and number (null when starred). */
 export interface HeadingMark {
   id: string;
   number: string | null;
 }
 
+/** On a numbered math environment: its anchor and the TeX rewritten with `\tag`s. */
 export interface MathMark {
   id: string;
   tex: string;
 }
 
+/** On a `\footnote`: its number. */
 export interface FootnoteMark {
   number: number;
 }
 
+/** On a captioned figure: its anchor. */
 export interface FigureMark {
   id: string;
 }
 
+/** On a figure's `\caption`: the figure number. */
 export interface CaptionMark {
   number: string;
 }
 
+/** On a `\pview`: its parsed keys. */
 export type ViewMark = ViewKeys;
 
+/** Environments numbered as figures when they have a caption. */
 export const figureEnvironments = new Set(['figure', 'figure*']);
 
 /** Environment names that cannot clash with LaTeX ones, for blocks the outline inserts. */
@@ -56,7 +63,7 @@ function splitAuthors(nodes: Ast.Node[]): Ast.Node[][] {
 }
 
 /** The document body: the `document` environment if there is one, else everything. */
-export function body(root: Ast.Root): Ast.Node[] {
+function body(root: Ast.Root): Ast.Node[] {
   const doc = root.content.find((n): n is Ast.Environment => n.type === 'environment' && envName(n) === 'document');
   return doc ? doc.content : root.content;
 }

@@ -1,5 +1,6 @@
 import katex from 'katex';
 
+/** KaTeX's HTML, or the message of the error that stopped it. */
 export type Rendered = { html: string; error?: undefined } | { html?: undefined; error: string };
 
 type Macros = Record<string, unknown>;

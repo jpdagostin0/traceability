@@ -14,6 +14,7 @@ export interface Target {
   number: string;
 }
 
+/** The running equation number, shared by every environment of a document. */
 export interface Counter {
   value: number;
 }
@@ -21,6 +22,7 @@ export interface Counter {
 export interface NumberedMath {
   /** TeX for KaTeX: a starred environment with explicit `\tag`s. */
   tex: string;
+  /** Each `\label` key with the number of its row. */
   labels: Map<string, string>;
 }
 
