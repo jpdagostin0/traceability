@@ -180,10 +180,9 @@ fn errors_without_position_use_the_traceback() {
 fn errors_from_rust_name_the_function_and_line() {
     let error = draw_error("\npass:torus(0, 0, 0, 1)");
     assert_eq!(error.line, Some(3), "{error:?}");
-    assert!(error.message.contains("pass:torus"), "{error:?}");
-    assert!(
-        error.message.contains("number expected, got nil"),
-        "{error:?}"
+    assert_eq!(
+        error.message,
+        "script:3: bad argument #5 to 'pass:torus' (number expected, got nil)"
     );
 
     let error = draw_error("pipeline.math.lerp(1, 2)");

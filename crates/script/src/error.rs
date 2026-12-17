@@ -82,6 +82,9 @@ fn describe(error: &mlua::Error, line: &mut Option<u32>) -> String {
             name,
             cause,
         } => {
+            // Methods count `self` as argument 1; scripts do not see it.
+            let method = to.as_deref().is_some_and(|to| lua_name(to).contains(':'));
+            let pos = if method { pos.saturating_sub(1) } else { *pos };
             let mut text = match name {
                 Some(name) => format!("bad argument '{name}'"),
                 None => format!("bad argument #{pos}"),
@@ -93,7 +96,8 @@ fn describe(error: &mlua::Error, line: &mut Option<u32>) -> String {
         }
         E::FromLuaConversionError { from, to, message } => {
             let mut text = format!("{} expected, got {from}", lua_type(to));
-            if let Some(message) = message {
+            // mlua's detail repeats the expectation for plain type mismatches.
+            if let Some(message) = message.as_deref().filter(|m| !m.starts_with("expected ")) {
                 text.push_str(&format!(" ({message})"));
             }
             text
