@@ -5,7 +5,10 @@ import { serial } from './serial';
 import type { FileEntry, FileStore } from './types';
 
 /** IndexedDB database the project files live in. */
-const STORE_NAME = 'traceability-files';
+const storeName = 'traceability-files';
+
+/** Text types `mime` does not know, so the editors can open these files. */
+const extraTypes: Record<string, string> = { lua: 'text/x-lua', tex: 'text/x-tex', csv: 'text/csv' };
 
 interface Stored {
   entry: FileEntry;
@@ -23,9 +26,7 @@ export function normalizePath(path: string): string {
 /** The MIME type of `path` from its extension, or `fallback`. */
 export function guessType(path: string, fallback = ''): string {
   const ext = path.slice(path.lastIndexOf('.') + 1).toLowerCase();
-  // `mime` has no entries for these, and they are text the editors can open.
-  const extra: Record<string, string> = { lua: 'text/x-lua', tex: 'text/x-tex', csv: 'text/csv' };
-  return extra[ext] ?? mime.getType(path) ?? (fallback || 'application/octet-stream');
+  return extraTypes[ext] ?? mime.getType(path) ?? (fallback || 'application/octet-stream');
 }
 
 /**
@@ -51,11 +52,13 @@ export function createFileStore(): FileStore {
     urls.delete(path);
   };
 
-  const parentDir = (path: string) => path.slice(0, path.lastIndexOf('/') + 1);
+  async function makeParent(path: string) {
+    const dir = path.slice(0, path.lastIndexOf('/') + 1);
+    if (dir) await fs.promises.mkdir(`/${dir}`, { recursive: true });
+  }
 
   async function writeDisk(path: string, data: Uint8Array) {
-    const dir = parentDir(path);
-    if (dir) await fs.promises.mkdir(`/${dir}`, { recursive: true });
+    await makeParent(path);
     await fs.promises.writeFile(`/${path}`, data);
   }
 
@@ -73,7 +76,7 @@ export function createFileStore(): FileStore {
   }
 
   const ready = (async () => {
-    await configureSingle({ backend: IndexedDB, storeName: STORE_NAME });
+    await configureSingle({ backend: IndexedDB, storeName });
     const paths: string[] = [];
     await walk('', paths);
     for (const path of paths) {
@@ -83,10 +86,12 @@ export function createFileStore(): FileStore {
     changed();
   })();
 
-  const after = <T>(op: () => Promise<T>) => run(async () => {
-    await ready;
-    return op();
-  });
+  /** Queues `op` behind the mount and every earlier operation. */
+  const after = <T>(op: () => Promise<T>) =>
+    run(async () => {
+      await ready;
+      return op();
+    });
 
   return {
     ready,
@@ -125,8 +130,7 @@ export function createFileStore(): FileStore {
         if (!file) throw new Error(`no file '${from}'`);
         if (source === target) return;
         if (files.has(target)) throw new Error(`'${target}' already exists`);
-        const dir = parentDir(target);
-        if (dir) await fs.promises.mkdir(`/${dir}`, { recursive: true });
+        await makeParent(target);
         await fs.promises.rename(`/${source}`, `/${target}`);
         revoke(source);
         files.delete(source);
