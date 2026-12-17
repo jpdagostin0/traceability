@@ -6,6 +6,7 @@ mod allocator;
 mod host;
 pub mod measure;
 pub mod mesh;
+pub mod obj;
 mod respond;
 pub mod shapes;
 pub mod timeline;
