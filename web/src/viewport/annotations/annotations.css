@@ -34,3 +34,8 @@
 .pl-annotations-label .katex {
   font-size: 1.1em;
 }
+
+.pl-annotations-label.highlight {
+  outline: 0.14em solid var(--pl-label-highlight, #e6db74);
+  outline-offset: 0.08em;
+}

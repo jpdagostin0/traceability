@@ -1,5 +1,8 @@
 // The annotation layer: a square element standing for the model's UV square,
-// holding user strokes and typeset labels, rasterised into the model texture.
+// holding strokes and typeset labels, rasterised into the model texture.
+// Script strokes and labels come from the frame; what the user draws is
+// written into the script as code and shown as pending until the reloaded
+// script draws it, or kept as a session annotation when no editor takes it.
 import 'katex/dist/katex.min.css';
 import './annotations.css';
 import { palettes } from '../../theme/monokai';
@@ -15,6 +18,7 @@ export interface LayerLabel {
   u: number;
   v: number;
   text: string;
+  color?: string;
 }
 
 export interface AnnotationLayerOptions {
@@ -32,6 +36,8 @@ export class AnnotationLayer {
   readonly size: number;
   readonly mode: RasterMode;
   private readonly surface = document.createElement('div');
+  private readonly scriptStrokeCanvas = document.createElement('canvas');
+  private readonly scriptStrokeCtx: CanvasRenderingContext2D;
   private readonly strokeCanvas = document.createElement('canvas');
   private readonly strokeCtx: CanvasRenderingContext2D;
   private readonly scriptLabels = document.createElement('div');
@@ -41,6 +47,15 @@ export class AnnotationLayer {
   private user: Annotations = { strokes: [], labels: [] };
   private readonly changed = new Set<() => void>();
   private scriptKey = '';
+  private scriptStrokesKey = '';
+  private scriptLabelList: LayerLabel[] = [];
+  private highlighted: number | null = null;
+  /** Whether the pending raster only moved the hover highlight. */
+  private transient = false;
+  /** A raster has been asked for since the last `takeTransient`. */
+  private dirty = false;
+  /** Written into the script, shown until the reloaded script draws them. */
+  private pending: Annotations = { strokes: [], labels: [] };
   private dark: boolean | null = null;
   private drawing: { stroke: Stroke; last: UV | null } | null = null;
 
@@ -49,13 +64,16 @@ export class AnnotationLayer {
     const px = `${this.size}px`;
     this.surface.className = 'pl-annotations';
     Object.assign(this.surface.style, { width: px, height: px });
-    this.strokeCanvas.className = 'pl-annotations-strokes';
-    this.strokeCanvas.width = this.size;
-    this.strokeCanvas.height = this.size;
+    for (const canvas of [this.scriptStrokeCanvas, this.strokeCanvas]) {
+      canvas.className = 'pl-annotations-strokes';
+      canvas.width = this.size;
+      canvas.height = this.size;
+    }
     // A GPU-backed canvas inside an HTML-in-Canvas subtree stays blank in
     // Chrome and blanks the snapshot around it; a CPU-backed one draws.
+    this.scriptStrokeCtx = this.scriptStrokeCanvas.getContext('2d', { willReadFrequently: true })!;
     this.strokeCtx = this.strokeCanvas.getContext('2d', { willReadFrequently: true })!;
-    this.surface.append(this.strokeCanvas, this.scriptLabels, this.userLabels);
+    this.surface.append(this.scriptStrokeCanvas, this.strokeCanvas, this.scriptLabels, this.userLabels);
     this.setDark(true);
 
     this.rasterizer = createRasterizer(this.surface, this.size, options.raster ?? 'auto', (rgba) =>
@@ -64,7 +82,7 @@ export class AnnotationLayer {
     this.mode = this.rasterizer.mode;
     this.redrawStrokes();
     this.renderUserLabels();
-    this.rasterizer.invalidate(true);
+    this.invalidate(true);
   }
 
   setDark(dark: boolean) {
@@ -76,6 +94,7 @@ export class AnnotationLayer {
     this.surface.style.setProperty('--pl-label-color', palette.foreground);
     this.surface.style.setProperty('--pl-label-border', palette.border);
     this.rasterizer?.invalidate();
+    this.transient = false;
   }
 
   /** Replaces the labels declared by the script; a no-op when they did not change. */
@@ -83,8 +102,41 @@ export class AnnotationLayer {
     const key = JSON.stringify(labels);
     if (key === this.scriptKey) return;
     this.scriptKey = key;
+    this.scriptLabelList = labels;
+    this.highlighted = null;
     this.renderLabels(this.scriptLabels, labels);
-    this.rasterizer.invalidate(true);
+    if (this.pending.labels.length) {
+      this.pending.labels = [];
+      this.renderUserLabels();
+    }
+    this.invalidate(true);
+  }
+
+  /** Replaces the strokes drawn by the script; a no-op when they did not change. */
+  setScriptStrokes(strokes: Stroke[]) {
+    const key = JSON.stringify(strokes);
+    if (key === this.scriptStrokesKey) return;
+    this.scriptStrokesKey = key;
+    this.scriptStrokeCtx.clearRect(0, 0, this.size, this.size);
+    for (const stroke of strokes) drawStroke(this.scriptStrokeCtx, this.size, stroke);
+    if (this.pending.strokes.length) {
+      this.pending.strokes = [];
+      this.redrawStrokes();
+    }
+    this.invalidate();
+  }
+
+  /** The script labels, in frame order. */
+  getScriptLabels(): readonly LayerLabel[] {
+    return this.scriptLabelList;
+  }
+
+  /** Emphasises script label `index` (hovered), or none. */
+  highlightScriptLabel(index: number | null) {
+    if (index === this.highlighted) return;
+    this.highlighted = index;
+    this.renderLabels(this.scriptLabels, this.scriptLabelList, index);
+    this.invalidate(false, true);
   }
 
   beginStroke(at: UV, pen: { color: string; width: number }) {
@@ -93,7 +145,7 @@ export class AnnotationLayer {
     this.drawing = { stroke, last: at };
     setPen(this.strokeCtx, stroke);
     drawDot(this.strokeCtx, this.size, at);
-    this.rasterizer.invalidate();
+    this.invalidate();
   }
 
   /** Extends the current stroke; `null` means the pointer left the model. */
@@ -111,31 +163,44 @@ export class AnnotationLayer {
       drawDot(this.strokeCtx, this.size, at);
     }
     drawing.last = at;
-    this.rasterizer.invalidate();
+    this.invalidate();
   }
 
-  endStroke() {
-    if (!this.drawing) return;
+  /**
+   * Finishes the current stroke and returns it. `toCode` decides whether it
+   * went into the script (then it shows as pending) or stays a session
+   * annotation.
+   */
+  endStroke(toCode?: (stroke: Stroke) => boolean): Stroke | null {
+    const drawing = this.drawing;
+    if (!drawing) return null;
     this.drawing = null;
-    this.notify();
+    if (toCode?.(drawing.stroke)) {
+      this.user.strokes = this.user.strokes.filter((stroke) => stroke !== drawing.stroke);
+      this.pending.strokes.push(drawing.stroke);
+    } else {
+      this.notify();
+    }
+    return drawing.stroke;
   }
 
-  addLabel(at: UV, text: string, color: string) {
-    this.user.labels.push({ u: at.u, v: at.v, text, color });
+  addLabel(at: UV, text: string, color: string, inScript = false) {
+    (inScript ? this.pending : this.user).labels.push({ u: at.u, v: at.v, text, color });
     this.renderUserLabels();
-    this.notify();
-    this.rasterizer.invalidate(true);
+    if (!inScript) this.notify();
+    this.invalidate(true);
   }
 
-  /** Removes everything the user drew; script labels stay. */
+  /** Removes everything the user drew outside the script; script annotations stay. */
   clear() {
     this.drawing = null;
     this.user.strokes = [];
     this.user.labels = [];
+    this.pending = { strokes: [], labels: [] };
     this.redrawStrokes();
     this.renderUserLabels();
     this.notify();
-    this.rasterizer.invalidate();
+    this.invalidate();
   }
 
   /** A deep copy of what the user drew. */
@@ -156,7 +221,24 @@ export class AnnotationLayer {
     this.redrawStrokes();
     this.renderUserLabels();
     this.notify();
-    this.rasterizer.invalidate(true);
+    this.invalidate(true);
+  }
+
+  /**
+   * True when the rasters since the last call only changed a hover
+   * highlight, which does not make cached stills stale.
+   */
+  takeTransient(): boolean {
+    const transient = this.transient;
+    this.transient = false;
+    this.dirty = false;
+    return transient;
+  }
+
+  private invalidate(fonts = false, transient = false) {
+    this.transient = transient && (this.transient || !this.dirty);
+    this.dirty = true;
+    this.rasterizer.invalidate(fonts);
   }
 
   /** Calls `listener` after every finished change: stroke end, label, clear, replace. */
@@ -171,22 +253,22 @@ export class AnnotationLayer {
 
   private redrawStrokes() {
     this.strokeCtx.clearRect(0, 0, this.size, this.size);
-    for (const stroke of this.user.strokes) drawStroke(this.strokeCtx, this.size, stroke);
+    for (const stroke of [...this.user.strokes, ...this.pending.strokes]) drawStroke(this.strokeCtx, this.size, stroke);
   }
 
   private renderUserLabels() {
-    this.renderLabels(this.userLabels, this.user.labels);
+    this.renderLabels(this.userLabels, [...this.user.labels, ...this.pending.labels]);
   }
 
-  private renderLabels(container: HTMLElement, labels: (LayerLabel & { color?: string })[]) {
+  private renderLabels(container: HTMLElement, labels: LayerLabel[], highlight: number | null = null) {
     container.replaceChildren();
-    for (const label of labels) {
+    for (const [index, label] of labels.entries()) {
       const shifts = [0];
       if (label.u < wrapMargin) shifts.push(1);
       if (label.u > 1 - wrapMargin) shifts.push(-1);
       for (const shift of shifts) {
         const element = document.createElement('div');
-        element.className = 'pl-annotations-label';
+        element.className = index === highlight ? 'pl-annotations-label highlight' : 'pl-annotations-label';
         element.style.left = `${(label.u + shift) * 100}%`;
         element.style.top = `${label.v * 100}%`;
         if (label.color) element.style.borderColor = label.color;
