@@ -1,19 +1,21 @@
-//! Times the requests the playground sends most often, on `default.lua`.
+//! Times the requests the playground sends most often, on `default.lua` or
+//! the script given (project files are read from `lua/examples`).
 //!
-//! cargo run --release -p pipeline-script --example bench
+//! cargo run --release -p pipeline-script --example bench [script.lua]
 
 use std::time::Instant;
 
 use pipeline_script::Runtime;
 
 fn main() {
-    let path = concat!(
+    let default = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/../../lua/examples/default.lua"
     );
-    let source = std::fs::read_to_string(path).expect("default.lua");
+    let path = std::env::args().nth(1).unwrap_or_else(|| default.to_owned());
+    let source = std::fs::read_to_string(&path).expect("the script");
     let mut runtime = Runtime::new();
-    runtime.load(&source).expect("default.lua loads");
+    runtime.load(&source).expect("the script loads");
     let duration = runtime.info().map_or(1.0, |i| i.config.duration);
 
     let evaluations = 2000;
@@ -38,7 +40,7 @@ fn main() {
     responder
         .runtime()
         .load(&source)
-        .expect("default.lua loads");
+        .expect("the script loads");
     let request = evaluate_request(duration / 2.0);
     let start = Instant::now();
     for _ in 0..evaluations {
