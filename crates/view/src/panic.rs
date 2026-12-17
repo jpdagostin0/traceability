@@ -6,8 +6,9 @@ use web_sys::{CustomEvent, CustomEventInit};
 
 /// Name of the DOM event dispatched on `window` when the view panics.
 /// Its `detail` is the panic message.
-pub const EVENT: &str = "pipeline-view-panic";
+const EVENT: &str = "pipeline-view-panic";
 
+/// Reports panics to the console and the page.
 pub fn install() {
     std::panic::set_hook(Box::new(hook));
 }

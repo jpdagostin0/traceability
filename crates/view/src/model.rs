@@ -45,8 +45,9 @@ pub struct Model {
     seen: bool,
 }
 
+/// Marks the entity that shows the model.
 #[derive(Component)]
-pub(crate) struct ModelMesh;
+pub struct ModelMesh;
 
 pub fn plugin(app: &mut App) {
     app.add_systems(Startup, spawn)
@@ -169,7 +170,8 @@ fn read(mesh: Option<proto::Mesh>) -> Option<(Geometry, Vec<[f32; 4]>)> {
     ))
 }
 
-pub(crate) fn show_frame(
+/// Puts the newest queued frame on screen.
+pub fn show_frame(
     mut commands: Commands,
     mut model: ResMut<Model>,
     mut meshes: ResMut<Assets<Mesh>>,
