@@ -1,0 +1,148 @@
+/* Bootstrap's variables, driven by the --mk-* palette set on <html>. One
+   block serves both colour modes because the palette itself switches. */
+:root[data-bs-theme] {
+  --app-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  --app-font-serif: 'CMU Serif', 'Latin Modern Roman', 'Computer Modern', Georgia, serif;
+  --app-accent: var(--mk-green);
+  --app-accent-rgb: var(--mk-green-rgb);
+  --app-bar-height: 2.5rem;
+
+  --bs-font-monospace: var(--app-font-mono);
+  --bs-font-sans-serif: var(--app-font-mono);
+  --bs-body-font-family: var(--app-font-mono);
+  --bs-body-font-size: 0.8125rem;
+  --bs-body-line-height: 1.5;
+
+  --bs-body-color: var(--mk-foreground);
+  --bs-body-color-rgb: var(--mk-foreground-rgb);
+  --bs-body-bg: var(--mk-background);
+  --bs-body-bg-rgb: var(--mk-background-rgb);
+  --bs-emphasis-color: var(--mk-foreground);
+  --bs-emphasis-color-rgb: var(--mk-foreground-rgb);
+  --bs-secondary-color: var(--mk-muted);
+  --bs-secondary-color-rgb: var(--mk-muted-rgb);
+  --bs-secondary-bg: var(--mk-selection);
+  --bs-secondary-bg-rgb: var(--mk-selection-rgb);
+  --bs-tertiary-color: var(--mk-comment);
+  --bs-tertiary-color-rgb: var(--mk-comment-rgb);
+  --bs-tertiary-bg: var(--mk-surface);
+  --bs-tertiary-bg-rgb: var(--mk-surface-rgb);
+  --bs-heading-color: inherit;
+
+  --bs-primary: var(--mk-green);
+  --bs-primary-rgb: var(--mk-green-rgb);
+  --bs-secondary: var(--mk-muted);
+  --bs-secondary-rgb: var(--mk-muted-rgb);
+  --bs-success: var(--mk-green);
+  --bs-success-rgb: var(--mk-green-rgb);
+  --bs-info: var(--mk-cyan);
+  --bs-info-rgb: var(--mk-cyan-rgb);
+  --bs-warning: var(--mk-orange);
+  --bs-warning-rgb: var(--mk-orange-rgb);
+  --bs-danger: var(--mk-red);
+  --bs-danger-rgb: var(--mk-red-rgb);
+
+  --bs-primary-text-emphasis: var(--mk-green);
+  --bs-success-text-emphasis: var(--mk-green);
+  --bs-info-text-emphasis: var(--mk-cyan);
+  --bs-warning-text-emphasis: var(--mk-orange);
+  --bs-danger-text-emphasis: var(--mk-red);
+  --bs-primary-bg-subtle: rgba(var(--mk-green-rgb), 0.14);
+  --bs-success-bg-subtle: rgba(var(--mk-green-rgb), 0.14);
+  --bs-info-bg-subtle: rgba(var(--mk-cyan-rgb), 0.14);
+  --bs-warning-bg-subtle: rgba(var(--mk-orange-rgb), 0.14);
+  --bs-danger-bg-subtle: rgba(var(--mk-red-rgb), 0.14);
+  --bs-primary-border-subtle: rgba(var(--mk-green-rgb), 0.4);
+  --bs-success-border-subtle: rgba(var(--mk-green-rgb), 0.4);
+  --bs-info-border-subtle: rgba(var(--mk-cyan-rgb), 0.4);
+  --bs-warning-border-subtle: rgba(var(--mk-orange-rgb), 0.4);
+  --bs-danger-border-subtle: rgba(var(--mk-red-rgb), 0.4);
+
+  --bs-link-color: var(--mk-cyan);
+  --bs-link-color-rgb: var(--mk-cyan-rgb);
+  --bs-link-hover-color: var(--mk-cyan);
+  --bs-link-hover-color-rgb: var(--mk-cyan-rgb);
+  --bs-code-color: var(--mk-purple);
+  --bs-highlight-color: var(--mk-foreground);
+  --bs-highlight-bg: rgba(var(--mk-yellow-rgb), 0.28);
+
+  --bs-border-color: var(--mk-border);
+  --bs-border-color-translucent: var(--mk-border);
+  --bs-border-radius: 4px;
+  --bs-border-radius-sm: 3px;
+  --bs-border-radius-lg: 6px;
+  --bs-focus-ring-color: rgba(var(--mk-cyan-rgb), 0.35);
+  --bs-focus-ring-width: 2px;
+  --bs-form-invalid-color: var(--mk-red);
+  --bs-form-invalid-border-color: var(--mk-red);
+  --bs-form-valid-color: var(--mk-green);
+  --bs-form-valid-border-color: var(--mk-green);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  overflow: hidden;
+  font-feature-settings: 'calt' 0;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--mk-selection);
+}
+
+a {
+  text-underline-offset: 0.2em;
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--app-font-mono);
+}
+
+kbd {
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--mk-border);
+  border-radius: 3px;
+  background: var(--mk-surface);
+  color: var(--mk-foreground);
+  font-size: 0.85em;
+}
+
+:focus-visible {
+  outline: 2px solid rgba(var(--mk-cyan-rgb), 0.8);
+  outline-offset: 1px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--mk-selection) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: var(--mk-selection);
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--mk-comment);
+  background-clip: content-box;
+}
