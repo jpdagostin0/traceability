@@ -533,3 +533,97 @@ fn rust_section(
         items: out,
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::parse;
+
+    fn build_from(src: &str) -> (ApiDocs, Vec<String>) {
+        let blocks = parse::file_docs("x.rs", src, true).unwrap();
+        let krate = CrateDocs {
+            name: "pipeline-x".into(),
+            blocks,
+        };
+        let mut diags = Diagnostics::default();
+        let docs = build(&[krate], &mut diags);
+        (
+            docs,
+            diags
+                .into_sorted()
+                .iter()
+                .map(ToString::to_string)
+                .collect(),
+        )
+    }
+
+    fn lua_ids(docs: &ApiDocs) -> Vec<(String, String)> {
+        docs.references[0]
+            .sections
+            .iter()
+            .flat_map(|s| s.items.iter().map(move |i| (s.id.clone(), i.id.clone())))
+            .collect()
+    }
+
+    #[test]
+    fn receivers_resolve_to_classes() {
+        let (docs, diags) = build_from(
+            "/// @brief A.\n/// @lua function pipeline.draw(p)\n/// @param p `Pass` P.\nfn a() {}\n\
+             /// @brief B.\n/// @lua p:push()\nfn b() {}\n\
+             /// @brief C.\n/// @lua mesh:clear()\n/// @luaclass Model\nfn c() {}\n\
+             /// @brief D.\n/// @lua track:get()\nfn d() {}\n",
+        );
+        assert!(diags.is_empty(), "{diags:?}");
+        let ids = lua_ids(&docs);
+        let pairs: Vec<(&str, &str)> = ids.iter().map(|(s, i)| (s.as_str(), i.as_str())).collect();
+        assert_eq!(
+            pairs,
+            [
+                ("pipeline", "pipeline.draw"),
+                ("Model", "Model.clear"),
+                ("Pass", "Pass.push"),
+                ("Track", "Track.get")
+            ]
+        );
+    }
+
+    #[test]
+    fn lowercase_luamodule_roots_are_globals() {
+        let (docs, _) = build_from(
+            "//! @luamodule util\n//! Helpers.\n\n/// @brief A.\n/// @lua util.f()\nfn a() {}\n",
+        );
+        let section = &docs.references[0].sections[0];
+        assert_eq!(
+            (section.id.as_str(), section.summary.as_str()),
+            ("util", "Helpers.")
+        );
+        assert_eq!(section.items[0].kind, ItemKind::Function);
+    }
+
+    #[test]
+    fn names_need_a_member() {
+        let (_, diags) = build_from("/// @lua pipeline\nfn a() {}\n");
+        assert_eq!(diags, ["x.rs:1: error: `pipeline` names no member"]);
+    }
+
+    #[test]
+    fn undocumented_parameters_are_reported() {
+        let (_, diags) = build_from(
+            "/// @brief A.\n/// @lua pass:a(x)\n/// @param x `number`\n/// @param y `number`\nfn a() {}\n",
+        );
+        assert_eq!(diags, ["x.rs:4: warning: `pass:a` has no parameter `y`"]);
+    }
+
+    #[test]
+    fn lua_items_stay_out_of_the_rust_reference() {
+        let (docs, _) = build_from(
+            "/// @brief A.\n/// @lua pass:a()\npub fn a() {}\n/// Plain.\npub fn b() {}\n",
+        );
+        let rust: Vec<&str> = docs.references[1].sections[0]
+            .items
+            .iter()
+            .map(|i| i.name.as_str())
+            .collect();
+        assert_eq!(rust, ["b"]);
+    }
+}
