@@ -1,0 +1,197 @@
+% Adapted from 3Blue1Brown's "Differential equations, a tourist's guide |
+% DE1". CC BY-NC-SA 4.0, see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{Differential Equations and Phase Space}
+\author{Multivariable Calculus, Chapter 11}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A differential equation describes how a system changes rather than what it
+is. Most such equations, including the one for a swinging pendulum, have no
+solution in closed form. This chapter shows how to understand them anyway:
+by collecting everything the equation needs into a \emph{state}, turning the
+equation into a vector field on the space of states, and reading the motion
+off the flow of that field, exactly as in Chapter~9. An energy function then
+explains, in a single picture, why every damped pendulum comes to rest.
+\end{abstract}
+
+\section{The pendulum equation}\label{sec:pendulum}
+A pendulum of length $L$ swings at angle $\theta(t)$ from straight down. Its
+bob moves along a circle, so the distance it has travelled along the arc is
+$L\theta$ and its acceleration along the arc is $L\ddot\theta$ (a dot means
+$d/dt$). Gravity $mg$ points down; only its component along the arc,
+$-mg\sin\theta$, changes the motion. Add air resistance proportional to the
+velocity, divide by $mL$, and Newton's second law becomes
+\begin{equation}\label{eq:pendulum}
+  \ddot\theta = -\mu\,\dot\theta - \frac{g}{L}\sin\theta .
+\end{equation}
+This is a \emph{second-order} equation: it relates the second derivative of
+the unknown function to the function and its first derivative.
+
+For small swings $\sin\theta \approx \theta$, and without damping the
+equation becomes $\ddot\theta = -(g/L)\theta$, solved by
+$\theta(t) = \theta_0 \cos\bigl(\sqrt{g/L}\,t\bigr)$, with period
+$T = 2\pi\sqrt{L/g}$. A pendulum of length $1\,$m has $T = 2\pi/\sqrt{9.8}
+\approx 2.01\,$s. For large angles this approximation fails and no
+elementary formula replaces it. The scene uses $g/L = 1$ and $\mu = 0.3$,
+and gives the pendulum a hard push: it starts at $\theta = -1.5$ (almost
+horizontal) with angular velocity $\dot\theta = 2.8$
+(Figure~\ref{fig:pendulum}).
+
+\begin{figure}
+  \centering
+  \pview[time=9, width=0.85]
+  \caption{The pendulum and, below it, its state $(\theta, \dot\theta)$
+    tracing a path through the phase plane. The push carries it over the top
+    ($\theta = \pi$) before it settles at $\theta = 2\pi$.}
+  \label{fig:pendulum}
+\end{figure}
+
+\section{States and phase space}\label{sec:phase}
+To predict the pendulum's future we need two numbers now: where it is,
+$\theta$, and how fast it turns, $\omega = \dot\theta$. Knowing both,
+\eqref{eq:pendulum} gives $\dot\omega$, so we know how both numbers are
+about to change. Naming the second one turns one second-order equation into
+two first-order ones:
+\begin{equation}\label{eq:system}
+  \begin{bmatrix} \dot\theta \\ \dot\omega \end{bmatrix} =
+  \begin{bmatrix} \omega \\ -\mu\,\omega - \tfrac{g}{L}\sin\theta \end{bmatrix}.
+\end{equation}
+
+\textbf{Definition.} The \emph{state} of a system is the list of numbers
+that, together with the equation, determines its future. The set of all
+states is its \emph{phase space}; for the pendulum it is the
+$(\theta, \omega)$-plane.
+
+The right-hand side of \eqref{eq:system} assigns a vector to every point of
+the phase plane: it is a vector field, and a solution of the equation is a
+curve whose velocity always equals the arrow under it, a trajectory in the
+sense of Chapter~9. For instance at $(\theta, \omega) = (\pi/2, 1)$, with
+the scene's constants, the arrow is $(1, -0.3 - 1) = (1, -1.3)$: the angle
+grows while the angular velocity drops, because gravity is pulling the bob
+back down.
+
+Each point of the trace in Figure~\ref{fig:pendulum} is one instant of the
+swing. The trace starts high (fast), dips almost to the axis as the bob
+creeps over the top at $\theta = \pi$, speeds up again on the way down, and
+then spirals into $(2\pi, 0)$: hanging straight down again, one full turn
+later.
+
+\section{The flow}\label{sec:flow}
+Drawing the whole field and releasing many particles shows every possible
+motion of the pendulum at once (Figure~\ref{fig:flow}). Three features
+stand out.
+\begin{itemize}
+  \item Above the $\theta$-axis ($\omega > 0$) the flow moves right, below
+    it left, since $\dot\theta = \omega$.
+  \item Around $(0, 0)$ and $(2\pi, 0)$ particles spiral inward: the
+    pendulum hanging down, losing a little energy every swing.
+  \item At $(\pi, 0)$, the pendulum balanced upside down, particles come in
+    along one direction and leave along another: a saddle.
+\end{itemize}
+Those three points are the \emph{equilibria}, the zeros of the field:
+$\omega = 0$ and $\sin\theta = 0$, so $\theta = k\pi$. Since
+$\theta$ and $\theta + 2\pi$ are the same position, the picture repeats
+every $2\pi$ along the axis.
+
+The linear approximation near each equilibrium (Chapter~9, Section~4)
+confirms what the particles show. Near $(0, 0)$, \eqref{eq:system} is
+approximately $(\dot\theta, \dot\omega) = (\omega, -\theta - 0.3\,\omega)$,
+whose matrix $\begin{bmatrix} 0 & 1 \\ -1 & -0.3 \end{bmatrix}$ has
+eigenvalues $-0.15 \pm 0.989\,i$: rotation with decay. Near $(\pi, 0)$,
+$\sin(\pi + u) \approx -u$ gives $\begin{bmatrix} 0 & 1 \\ 1 & -0.3
+\end{bmatrix}$ with eigenvalues $0.861$ and $-1.161$: one direction grows,
+one shrinks, the signature of a saddle.
+
+\begin{figure}
+  \centering
+  \pview[time=27, width=0.85]
+  \caption{The vector field \eqref{eq:system} with $g/L = 1$,
+    $\mu = 0.3$, and particles following it. Spirals at $0$ and $2\pi$,
+    saddles at $\pm\pi$ and $3\pi$.}
+  \label{fig:flow}
+\end{figure}
+
+\section{Taking many tiny steps}\label{sec:euler}
+The flow picture also tells us how to compute a solution. From a state
+$\mathbf{s}_0$, move a short time $\Delta t$ along the arrow there, look at
+the arrow at the new point, and repeat:
+\begin{equation}\label{eq:euler}
+  \mathbf{s}_{k+1} = \mathbf{s}_k + \Delta t\, \vec F(\mathbf{s}_k).
+\end{equation}
+This is \emph{Euler's method}. With $\Delta t = 0.1$, starting at rest at
+$\theta = \pi/3$: the arrow at $(1.0472, 0)$ is $(0, -0.866)$, so
+$\mathbf{s}_1 = (1.0472, -0.0866)$. The arrow there is
+$(-0.0866, 0.0260 - 0.8660) = (-0.0866, -0.8400)$, so
+$\mathbf{s}_2 = (1.0385, -0.1706)$. As $\Delta t \to 0$ the polygon
+approaches the true trajectory. The scene uses a refinement, the
+fourth-order Runge--Kutta method, which samples the field four times per
+step and is far more accurate for the same step size.
+
+\section{Energy: the landscape under the flow}\label{sec:energy}
+Why does every damped trajectory end at a spiral and never at the saddle?
+Measure the pendulum's energy per unit $mL^2$, with $g/L = 1$:
+\begin{equation}\label{eq:energy}
+  E(\theta, \omega) = \tfrac12 \omega^2 + 1 - \cos\theta ,
+\end{equation}
+kinetic plus potential. Along a solution, by the chain rule and
+\eqref{eq:system},
+\begin{equation}\label{eq:decay}
+  \frac{dE}{dt} = \omega\,\dot\omega + \sin\theta\,\dot\theta
+  = \omega(-\mu\omega - \sin\theta) + \omega\sin\theta = -\mu\,\omega^2 \le 0 .
+\end{equation}
+
+\textbf{Theorem.} Along every solution of the damped pendulum
+($\mu > 0$), the energy decreases whenever the pendulum moves.
+Without damping ($\mu = 0$) it is constant, and trajectories run along the
+level curves of $E$.
+
+The last segment of the scene tilts the camera and raises the graph of
+$E$ over the phase plane (Figure~\ref{fig:energy}). The bottoms of the bowls
+are the resting states, where $E = 0$; the passes between them are the
+saddles, at height $E = 2$. The scene's trajectory starts at
+$E = \tfrac12 (2.8)^2 + 1 - \cos 1.5 \approx 4.85$, well above the pass, so
+it crosses into the next bowl; by the time it has lost enough energy to be
+trapped it is circling $(2\pi, 0)$, and it spirals down to the bottom.
+
+\begin{figure}
+  \centering
+  \pview[time=40, width=0.85]
+  \caption{The energy \eqref{eq:energy} as a surface (heights scaled by
+    $0.42$), with level curves at $E = 0.5, 1.2, 2, 3$. The trajectory of
+    Figure~\ref{fig:pendulum}, lifted onto the surface, slides down into a
+    bowl.}
+  \label{fig:energy}
+\end{figure}
+
+\section*{Exercises}
+\begin{enumerate}
+  \item Rewrite $\ddot x + 4\dot x + 3x = 0$ as a system like
+    \eqref{eq:system} and find its equilibrium.
+  \item Use one step of Euler's method with $\Delta t = 0.5$ to approximate
+    the pendulum ($g/L = 1$, $\mu = 0.3$) starting at
+    $(\theta, \omega) = (0, 2)$.
+  \item Undamped ($\mu = 0$), what is the smallest initial angular velocity
+    at $\theta = 0$ that carries the pendulum over the top?
+  \item How long does a $2\,$m pendulum take for one small swing back and
+    forth? ($g = 9.8\,\mathrm{m/s^2}$.)
+\end{enumerate}
+
+\subsection*{Answers}
+\begin{enumerate}
+  \item With $v = \dot x$: $(\dot x, \dot v) = (v, -3x - 4v)$; the only
+    equilibrium is $(0, 0)$.
+  \item The arrow at $(0, 2)$ is $(2, -0.6)$, so the next state is
+    $(1, 1.7)$.
+  \item It must reach the pass: $\tfrac12\omega_0^2 \ge 2$, so
+    $\omega_0 \ge 2$ (strictly, $\omega_0 = 2$ approaches the top forever
+    without crossing).
+  \item $T = 2\pi\sqrt{2/9.8} \approx 2.84\,$s.
+\end{enumerate}
+
+\end{document}

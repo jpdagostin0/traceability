@@ -1,0 +1,193 @@
+% Adapted from 3Blue1Brown's "But what is a partial differential
+% equation? | DE2". CC BY-NC-SA 4.0, see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{The Heat Equation}
+\author{Multivariable Calculus, Chapter 12}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The pendulum of Chapter~11 had a state of two numbers. A metal rod has a
+temperature at every point, so its state is a whole function, and the law
+that moves it forward relates partial derivatives: it is a \emph{partial}
+differential equation. We derive the heat equation from a rule about
+neighbours, read it as ``temperature moves toward the average of its
+surroundings'', see its solutions as surfaces over the $(x, t)$-plane, solve
+it with decaying cosine waves, and end on a plate, where the second
+derivative becomes the divergence of the gradient.
+\end{abstract}
+
+\section{Temperature as a function of two variables}\label{sec:setup}
+Lay a thin rod along $[0, L]$ and write $T(x, t)$ for the temperature at
+position $x$ and time $t$. At each moment $x \mapsto T(x, t)$ is a graph
+over the rod; as time passes that graph changes. The scene starts with two
+rods of temperature $1$ and $-1$ (in some units, relative to a reference)
+pressed together, so that $T(x, 0)$ is a step, and with the ends
+insulated, so no heat leaves the rod (Figure~\ref{fig:rod}).
+
+The function has two partial derivatives with different meanings.
+$\partial T / \partial x$ is the slope of the graph at one instant: how
+temperature varies along the rod. $\partial T / \partial t$ is how fast the
+temperature at one fixed point is changing. A law of heat flow has to say
+how the second is determined by the shape of the graph.
+
+\section{From neighbours to the heat equation}\label{sec:derivation}
+Start with three small pieces of the rod at temperatures $T_1, T_2, T_3$.
+Newton's law of cooling says heat flows from hot to cold at a rate
+proportional to the difference, so the middle piece changes at the rate
+\begin{equation}\label{eq:discrete}
+  \frac{dT_2}{dt} = \kappa\bigl((T_1 - T_2) + (T_3 - T_2)\bigr)
+  = \kappa\,(T_1 - 2T_2 + T_3).
+\end{equation}
+With $T_1 = 20$, $T_2 = 50$ and $T_3 = 40$, the bracket is
+$20 - 100 + 40 = -40$: the middle cools, because it is hotter than the
+average $30$ of its neighbours. The quantity $T_1 - 2T_2 + T_3$ is a
+\emph{second difference}, the difference of the two differences $T_3 - T_2$
+and $T_2 - T_1$. If the pieces are $\Delta x$ apart, dividing it by
+$(\Delta x)^2$ approximates the second derivative, and letting
+$\Delta x \to 0$ (with the constant rescaled to $\alpha$) gives:
+
+\textbf{The heat equation.}
+\begin{equation}\label{eq:heat}
+  \frac{\partial T}{\partial t} = \alpha \, \frac{\partial^2 T}{\partial x^2},
+\end{equation}
+where $\alpha > 0$, the \emph{thermal diffusivity}, depends on the material.
+Insulated ends add the \emph{boundary conditions}
+$\partial T / \partial x = 0$ at $x = 0$ and $x = L$: no slope, so no flow
+through the ends.
+
+The equation has a geometric reading. Where the graph is concave up
+($T_{xx} > 0$) the point is colder than the average around it and warms;
+where it is concave down it cools. The arrows in Figure~\ref{fig:rod} show
+$\partial T / \partial t$ at fifteen points, proportional to the curvature:
+blue arrows push the hot side down, red ones push the cold side up, and the
+corners of the step, where the curvature is largest, change fastest.
+
+\begin{figure}
+  \centering
+  \pview[time=5, width=0.85]
+  \caption{The rod at $t = 0.08$ (with $\alpha = 1$, $L = \pi$): the graph
+    of $T$, arrows showing $\partial T / \partial t$, and the rod coloured
+    by temperature.}
+  \label{fig:rod}
+\end{figure}
+
+\section{The solution as a surface}\label{sec:surface}
+Since $T$ depends on two variables, its full history is a single surface:
+the graph of $T$ over the $(x, t)$-plane. The scene tilts the camera to show
+it (Figure~\ref{fig:surface}). Each slice $t = \text{const}$ is the rod's
+temperature at one moment, the curve the yellow line sweeps; each slice
+$x = \text{const}$ is the temperature history of one point. In these terms,
+\eqref{eq:heat} says that the slope of the surface in the $t$-direction is
+$\alpha$ times its curvature in the $x$-direction. The cliff at $t = 0$
+collapses quickly and the surface flattens toward the average temperature,
+which here is $0$.
+
+\begin{figure}
+  \centering
+  \pview[time=22, width=0.85]
+  \caption{$T(x, t)$ for $0 \le t \le 2$ as a surface, with the current
+    slice in yellow.}
+  \label{fig:surface}
+\end{figure}
+
+\section{Solving with cosine waves}\label{sec:fourier}
+Try a cosine that keeps its shape and only shrinks,
+$T(x, t) = \cos(kx)\, e^{-\alpha k^2 t}$. Then
+\[
+  \frac{\partial T}{\partial t} = -\alpha k^2 \cos(kx)\, e^{-\alpha k^2 t},
+  \qquad
+  \frac{\partial^2 T}{\partial x^2} = -k^2 \cos(kx)\, e^{-\alpha k^2 t},
+\]
+so \eqref{eq:heat} holds for every $k$. The boundary condition
+$T_x = -k\sin(kx)e^{-\alpha k^2 t} = 0$ at $x = L$ requires
+$k = n\pi / L$. Because the equation is linear, sums of solutions are
+solutions, and so is any series
+\begin{equation}\label{eq:series}
+  T(x, t) = a_0 + \sum_{n=1}^{\infty} a_n \cos\!\left(\frac{n\pi x}{L}\right)
+  e^{-\alpha (n\pi/L)^2 t}.
+\end{equation}
+\textbf{Theorem (Fourier).} Every reasonable initial temperature $T(x, 0)$
+on $[0, L]$ is a cosine series, with $a_0$ its average and
+$a_n = \frac{2}{L}\int_0^L T(x, 0)\cos(n\pi x / L)\,dx$; then
+\eqref{eq:series} is the solution.
+
+\textbf{Worked example.} For the step on $[0, \pi]$ ($T = 1$ on the left
+half, $-1$ on the right), $a_0 = 0$ and $a_n = \frac{4}{n\pi}\sin\frac{n\pi}{2}$,
+so with $\alpha = 1$,
+\begin{equation}\label{eq:step}
+  T(x, t) = \frac{4}{\pi}\left(\cos x \, e^{-t} - \frac{\cos 3x}{3}\, e^{-9t}
+  + \frac{\cos 5x}{5}\, e^{-25t} - \cdots\right).
+\end{equation}
+The scene sums the first $21$ terms. A wave with $n = 3$ fades nine times as
+fast as the $n = 1$ wave, so sharp features vanish first and the slowest
+wave soon dominates. At the left end, at $t = 1$:
+$T(0, 1) \approx \frac{4}{\pi}e^{-1} = 1.273 \times 0.368 \approx 0.468$,
+and the other terms change only the fourth decimal.
+
+Insulated ends conserve heat: $\frac{d}{dt}\int_0^L T\,dx =
+\alpha\int_0^L T_{xx}\,dx = \alpha\,[T_x]_0^L = 0$, which is why the
+average $a_0$ never changes.
+
+\section{A plate: the Laplacian}\label{sec:plate}
+On a plate the temperature is $T(x, y, t)$, and the same neighbour argument
+in both directions gives
+\begin{equation}\label{eq:heat2}
+  \frac{\partial T}{\partial t} =
+  \alpha\left(\frac{\partial^2 T}{\partial x^2} + \frac{\partial^2 T}{\partial y^2}\right)
+  = \alpha\, \nabla \cdot (\nabla T).
+\end{equation}
+The operator $\nabla \cdot \nabla = \nabla^2$ is the \emph{Laplacian}. The
+second form connects the last three chapters: heat flows down the gradient,
+as a vector field $-\nabla T$ (Chapter~9), and the temperature at a point
+rises when that flow converges there, i.e.\ by minus its divergence
+(Chapter~10).
+
+On the square $[0, \pi]^2$ with insulated edges, the products
+$\cos(mx)\cos(ny)\,e^{-\alpha(m^2 + n^2)t}$ solve \eqref{eq:heat2}; the scene
+adds ten of them with $(m, n)$ from $(1, 0)$ to $(4, 1)$, draws $T$ as a
+surface coloured from blue (cold) to red (hot), and lets it evolve
+(Figure~\ref{fig:plate}). The $(4, 1)$ wave decays at rate $17$, the
+$(1, 0)$ and $(0, 1)$ waves at rate $1$, so the ripples melt away and a
+gentle tilt remains.
+
+\begin{figure}
+  \centering
+  \pview[time=34, width=0.85]
+  \caption{The temperature of an insulated square plate, a sum of ten
+    cosine modes, early in its evolution.}
+  \label{fig:plate}
+\end{figure}
+
+\section*{Exercises}
+\begin{enumerate}
+  \item Verify that $T(x, t) = e^{-4\alpha t}\cos 2x$ solves
+    \eqref{eq:heat}. By what factor has it shrunk when $\alpha t = 0.5$?
+  \item Five pieces of a rod have temperatures $10, 30, 30, 60, 20$. Using
+    \eqref{eq:discrete}, which of the three inner pieces warm, cool, or stay
+    put?
+  \item A rod on $[0, \pi]$ with insulated ends starts at
+    $T(x, 0) = 3 + 2\cos x - \cos 4x$. Write $T(x, t)$ and its limit as
+    $t \to \infty$.
+  \item Show that $T(x, y, t) = e^{-5\alpha t}\cos x \cos 2y$ solves
+    \eqref{eq:heat2}.
+\end{enumerate}
+
+\subsection*{Answers}
+\begin{enumerate}
+  \item $T_t = -4\alpha T$ and $T_{xx} = -4T$. The factor is $e^{-2}
+    \approx 0.135$.
+  \item Second differences: $10 - 60 + 30 = -20$ (the second piece cools),
+    $30 - 60 + 60 = 30$ (the third warms), $30 - 120 + 20 = -70$ (the fourth
+    cools fastest).
+  \item $T = 3 + 2e^{-\alpha t}\cos x - e^{-16\alpha t}\cos 4x$, which tends
+    to the average $3$.
+  \item $T_t = -5\alpha T$, $T_{xx} = -T$, $T_{yy} = -4T$, and
+    $\alpha(-T - 4T) = -5\alpha T$.
+\end{enumerate}
+
+\end{document}
