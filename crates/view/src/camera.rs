@@ -13,9 +13,12 @@ use crate::model::Model;
 /// What the primary pointer button does.
 #[derive(Resource, Clone, Copy, PartialEq, Eq, Default)]
 pub enum Tool {
+    /// Turns the camera.
     #[default]
     Orbit,
+    /// Draws strokes on the model.
     Draw,
+    /// Places labels on the model.
     Label,
 }
 
@@ -23,7 +26,9 @@ pub enum Tool {
 /// pitch) or the default angle, or from where it is with `keep_angles`.
 #[derive(Message, Default)]
 pub struct FrameModel {
+    /// Yaw and pitch to frame from.
     pub angles: Option<(f32, f32)>,
+    /// Keep the current angles and only refocus.
     pub keep_angles: bool,
 }
 

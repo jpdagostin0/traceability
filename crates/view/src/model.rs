@@ -14,9 +14,13 @@ use crate::camera::FrameModel;
 /// Vertex data of the frame on screen, kept for ray casts.
 #[derive(Default)]
 pub struct Geometry {
+    /// World-space vertex positions.
     pub positions: Vec<[f32; 3]>,
+    /// One normal per vertex.
     pub normals: Vec<[f32; 3]>,
+    /// One UV per vertex.
     pub uvs: Vec<[f32; 2]>,
+    /// Triangle list into the vertices.
     pub indices: Vec<u32>,
 }
 
@@ -33,6 +37,7 @@ impl Geometry {
     }
 }
 
+/// The model entity and the assets it is drawn with.
 #[derive(Resource)]
 pub struct Model {
     entity: Entity,
@@ -41,6 +46,7 @@ pub struct Model {
     /// The annotation-textured material, shared with off-screen stills.
     pub material: Handle<StandardMaterial>,
     texture: Handle<Image>,
+    /// The frame on screen.
     pub geometry: Geometry,
     seen: bool,
 }

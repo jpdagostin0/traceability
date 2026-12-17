@@ -26,13 +26,17 @@ fn send(
 
 /// A point on the model under the pointer.
 pub struct Hit {
+    /// Surface parameters at the hit.
     pub uv: Vec2,
+    /// World-space point.
     pub position: Vec3,
+    /// Unit surface normal.
     pub normal: Vec3,
     /// Index of the triangle hit, -1 when unknown.
     pub triangle: i32,
 }
 
+/// Sends a `Pick`; `hit` is `None` when the pointer is off the model.
 pub fn pick(phase: proto::PickPhase, hit: Option<Hit>) {
     let mut builder = FlatBufferBuilder::new();
     let triangle = hit.as_ref().map_or(-1, |hit| hit.triangle);
@@ -65,6 +69,7 @@ fn wire_pose(pose: &Pose) -> proto::CameraPose {
     proto::CameraPose::new(&vec3(pose.focus), pose.yaw, pose.pitch, pose.radius)
 }
 
+/// Tells the page where the camera came to rest.
 pub fn camera_changed(pose: &Pose) {
     let mut builder = FlatBufferBuilder::new();
     let pose = wire_pose(pose);

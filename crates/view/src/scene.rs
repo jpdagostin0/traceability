@@ -10,6 +10,7 @@ use crate::still;
 /// Colours taken from the page's colour mode.
 #[derive(Resource)]
 pub struct Theme {
+    /// Ground grid lines.
     pub grid: Color,
 }
 

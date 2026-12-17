@@ -26,10 +26,12 @@ thread_local! {
     static INBOX: RefCell<Inbox> = RefCell::new(Inbox::default());
 }
 
+/// Whether `connect` has run.
 pub fn connected() -> bool {
     LINK.with_borrow(Option::is_some)
 }
 
+/// Links the page callback and the event loop that `wake` nudges.
 pub fn connect(on_event: Function, proxy: EventLoopProxy<WinitUserEvent>) {
     LINK.set(Some(Link { on_event, proxy }));
 }
@@ -49,22 +51,25 @@ pub fn push_frame(bytes: &[u8]) {
     wake();
 }
 
+/// Queues a command; every one is applied, in order.
 pub fn push_command(bytes: &[u8]) {
     INBOX.with_borrow_mut(|inbox| inbox.commands.push(bytes.to_vec()));
     wake();
 }
 
+/// The newest queued frame, if any.
 pub fn take_frame() -> Option<Vec<u8>> {
     INBOX.with_borrow_mut(|inbox| inbox.frame.take())
 }
 
+/// The commands queued since the last call.
 pub fn take_commands() -> Vec<Vec<u8>> {
     INBOX.with_borrow_mut(|inbox| std::mem::take(&mut inbox.commands))
 }
 
 /// Hands a `ViewEvent` buffer to the JavaScript callback.
 pub fn emit(event: &[u8]) {
-    // The callback may call back into `frame` or `command`, so no borrow is held across it.
+    // The callback may call `frame` or `command`, so no borrow is held across it.
     let Some(on_event) = LINK.with_borrow(|link| link.as_ref().map(|link| link.on_event.clone()))
     else {
         return;
