@@ -19,6 +19,15 @@ local B = { { -1, 1 }, { 1, 1 } }   -- det -2
 local B_inv = { { -1 / 2, 1 / 2 }, { 1 / 2, 1 / 2 } }
 local C = { { 1, 1, 0 }, { 0, 1, 1 }, { 1, 0, 1 } } -- det 2
 
+-- Text fixed in the frame stays within x = +-2.9 of the centre: the Demos
+-- reader's render is narrower than manim's 16:9 frame (8 units tall, about 6
+-- wide there), so manim's corners would fall off its sides.
+local SAFE_X = 2.9
+local function top_left(mob)
+  mob:to_edge(m.UP, 0.3)
+  return mob:set_x(-SAFE_X + mob:get_width() / 2)
+end
+
 local scene = m.ThreeDScene({ title = 'The determinant' })
 scene:set_camera_orientation({ phi = 0, theta = -90 * m.DEGREES, zoom = 1.05, focus = { 0.6, 0.6, 0 } })
 
@@ -49,12 +58,12 @@ local cube = m.VGroup(
   face({ 1, 0, 0 }, { 1, 1, 0 }, { 1, 1, 1 }, { 1, 0, 1 }, 0.3)
 )
 
-local z_axis = m.Line({ 0, 0, -0.01 }, { 0, 0, 3.5 }, { color = m.WHITE, stroke_width = 2 })
+local z_axis = m.Line({ 0, 0, -0.01 }, { 0, 0, 2.4 }, { color = m.WHITE, stroke_width = 2 })
 
 local function label(vector, tex, color, dir)
   return m.always_redraw(function()
     local e = vector:get_end()
-    return m.Tex(tex, { color = color, font_size = 40 }):move_to(e + m.tovec(dir) * 0.35)
+    return m.Tex(tex, { color = color, font_size = 36 }):move_to(e + m.tovec(dir) * 0.35)
   end)
 end
 local i_label = label(i_hat, '\\hat\\imath', m.GREEN, { 0.3, -0.6, 0 })
@@ -69,24 +78,24 @@ local readout = m.always_redraw(function()
   local d = m.dot(m.cross(i, j), k)
   local what = pipeline.timeline.getTime() >= cube_time and '\\text{volume}' or '\\text{area}'
   local color = d < -1e-3 and m.RED_B or m.YELLOW
-  local t = m.Tex(string.format('%s = %.2f', what, d), { color = color, font_size = 40 })
-  t:to_corner(m.UR):shift(m.DOWN * 0.1)
+  local t = m.Tex(string.format('%s = %.2f', what, d), { color = color, font_size = 36 })
+  t:to_edge(m.DOWN, 0.35)
   t:fix_in_frame()
   return t
 end)
 
 local function matrix_card(rows, name)
-  local mx = m.Matrix(rows, { font_size = 40 })
-  local lhs = m.Tex(name .. ' =', { font_size = 40 })
-  local g = m.VGroup(lhs, mx):arrange(m.RIGHT, 0.15):to_corner(m.UL)
+  local mx = m.Matrix(rows, { font_size = 36 })
+  local lhs = m.Tex(name .. ' =', { font_size = 36 })
+  local g = top_left(m.VGroup(lhs, mx):arrange(m.RIGHT, 0.15))
   return g
 end
 local card_A = matrix_card(A, 'A')
 local card_B = matrix_card(B, 'B')
 local card_C = matrix_card(C, 'C')
-local det_A = m.Tex('\\det A = 3', { font_size = 40, color = m.YELLOW }):next_to(card_A, m.DOWN, 0.25):align_to(card_A, m.LEFT)
-local det_B = m.Tex('\\det B = -2', { font_size = 40, color = m.RED_B }):next_to(card_B, m.DOWN, 0.25):align_to(card_B, m.LEFT)
-local det_C = m.Tex('\\det C = 2', { font_size = 40, color = m.YELLOW }):next_to(card_C, m.DOWN, 0.25):align_to(card_C, m.LEFT)
+local det_A = m.Tex('\\det A = 3', { font_size = 36, color = m.YELLOW }):next_to(card_A, m.DOWN, 0.25):align_to(card_A, m.LEFT)
+local det_B = m.Tex('\\det B = -2', { font_size = 36, color = m.RED_B }):next_to(card_B, m.DOWN, 0.25):align_to(card_B, m.LEFT)
+local det_C = m.Tex('\\det C = 2', { font_size = 36, color = m.YELLOW }):next_to(card_C, m.DOWN, 0.25):align_to(card_C, m.LEFT)
 
 local function apply_all(matrix, opts, extra)
   local list = {
@@ -123,7 +132,7 @@ scene:remove(card_B, det_B)
 
 -- Volume in 3D.
 scene:move_camera({
-  phi = 62 * m.DEGREES, theta = -50 * m.DEGREES, zoom = 1.7, focus = { 0.8, 0.7, 0.8 }, run_time = 3,
+  phi = 62 * m.DEGREES, theta = -50 * m.DEGREES, zoom = 1.25, focus = { 0.8, 0.7, 1.3 }, run_time = 3,
   added_anims = { m.FadeOut(square), m.FadeOut(plane) },
 })
 scene:remove(square, plane)
