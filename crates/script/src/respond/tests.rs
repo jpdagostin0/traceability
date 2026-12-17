@@ -288,3 +288,30 @@ end";
     assert_eq!(shape.dimensions().unwrap().get(1).name(), "h");
     assert_eq!(shape.max().unwrap().y(), 1.0);
 }
+
+#[test]
+fn frames_carry_the_drawing_and_the_view() {
+    let mut responder = Responder::new();
+    let source = "function pipeline.conf(t)
+  t.view = { projection = 'orthographic', orbit = false, grid = false, shading = 'flat',
+    background = 0xff0000 }
+end
+function pipeline.draw(pl) pl:line(0, 0, 0, 1, 0, 0) end";
+    responder.handle(&request(1, Body::Load(source)));
+    let bytes = responder.handle(&request(2, Body::Evaluate(0.0)));
+    let frame = root::<proto::ScriptResponse>(&bytes)
+        .unwrap()
+        .body_as_frame()
+        .unwrap();
+    assert_eq!(frame.mesh().unwrap().indices().unwrap().len(), 0);
+    assert_eq!(frame.drawing().unwrap().indices().unwrap().len(), 6);
+    let view = frame.view().unwrap();
+    assert_eq!(view.projection(), proto::Projection::Orthographic);
+    assert_eq!(view.shading(), proto::Shading::Flat);
+    assert!(!view.orbit() && !view.grid());
+    let background = view.background().unwrap();
+    assert_eq!(
+        (background.r(), background.g(), background.a()),
+        (1.0, 0.0, 1.0)
+    );
+}
