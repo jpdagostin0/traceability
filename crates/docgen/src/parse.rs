@@ -439,7 +439,11 @@ impl<'ast> Visit<'ast> for Collector {
                 let make = Self::simple(ItemKind::Field, s.ident.to_string(), item);
                 self.item(&s.attrs, line_of(s.ident.span()), is_public(&s.vis), make);
             }
-            Item::Impl(i) => self.impl_block(i),
+            Item::Impl(i) => {
+                let lines = doc_lines(&i.attrs, false);
+                self.push(line_of(i.impl_token.span), lines, Target::Other);
+                self.impl_block(i);
+            }
             Item::Mod(m) => {
                 let mut lines = doc_lines(&m.attrs, false);
                 if let Some((_, items)) = &m.content {
