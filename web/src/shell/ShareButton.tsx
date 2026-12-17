@@ -101,10 +101,7 @@ export function ShareButton() {
         <div className="share-panel card shadow" role="dialog" aria-label="Share this project">
           <div className="card-body">
             <h2 className="share-title">Share this project</h2>
-            <p className="share-hint">
-              The link holds the LaTeX, the Lua script, the time and the camera
-              {options.files || options.annotations ? ', plus the selected extras below' : ''}.
-            </p>
+            <p className="share-hint">The link always holds the LaTeX, the Lua script, the time and the camera.</p>
             <div className="form-check">
               <input
                 className="form-check-input"
