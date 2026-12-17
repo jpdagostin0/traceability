@@ -5,12 +5,14 @@
 //! camera like everything else. Lines are flat ribbons facing a given
 //! direction (2D views, where the camera does not turn) or tubes (3D).
 
+mod clip;
 mod fill;
 mod stroke;
 pub mod text;
 
 use glam::DVec3;
 
+pub use clip::{ClipRect, clip};
 pub use fill::{Triangles, fill_path, place, polygon};
 pub use stroke::polyline;
 

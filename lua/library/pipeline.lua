@@ -1879,7 +1879,7 @@ local Pass = {}
 ---@param a? number Alpha, 1 by default.
 function Pass:setColor(r, g, b, a) end
 
----Saves the current transform on a stack.
+---Saves the current transform (and clip) on a stack.
 ---
 ---Pair every `push` with a `pop`. The stack holds up to 64 transforms.
 ---
@@ -1892,6 +1892,8 @@ function Pass:setColor(r, g, b, a) end
 function Pass:push() end
 
 ---Restores the transform saved by the matching pl:push.
+---
+---Clip rectangles set since that `push` end too.
 function Pass:pop() end
 
 ---Resets the transform to the identity.
@@ -2150,6 +2152,26 @@ function Pass:dot(x, y, z, opts) end
 ---@param z2 number Tip z.
 ---@param opts? table `{ width, color, opacity, style, tipLength, tipWidth, maxTipRatio }`.
 function Pass:arrow(x1, y1, z1, x2, y2, z2, opts) end
+
+---Clips later drawings to a rectangle.
+---
+---The rectangle runs from `x0, y0` to `x1, y1` in the xy plane of the
+---current transform; lines, polygons, dots, arrows and text drawn after it
+---keep only their part over the rectangle (at any z). A second clip cuts to
+---the overlap of both. `pl:pop` ends the clips set since its `pl:push`.
+---Surfaces and solids are not clipped.
+---
+---```lua
+---pl:push()
+---pl:clip(-1, -1, 1, 1)
+---pl:line(-3, 0, 0, 3, 0, 0) -- drawn from -1 to 1
+---pl:pop()
+---```
+---@param x0 number Left edge.
+---@param y0 number Bottom edge.
+---@param x1 number Right edge.
+---@param y1 number Top edge.
+function Pass:clip(x0, y0, x1, y1) end
 
 ---Draws text at a point in world space.
 ---

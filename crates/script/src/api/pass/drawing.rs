@@ -3,12 +3,12 @@
 //! These go into the frame's drawing mesh rather than the model: they are
 //! not picked, measured or exported, and take no annotation texture.
 
-use glam::{DMat3, DVec3};
+use glam::{DMat3, DVec2, DVec3};
 use mlua::{Lua, Table, UserDataMethods, Value};
 
 use super::{Pass, error, finite, hex_color};
 use crate::config::as_number;
-use crate::drawing::{self, LineStyle, text};
+use crate::drawing::{self, ClipRect, LineStyle, text};
 use crate::mesh::MeshError;
 
 /// Line width when `opts.width` is left out, in world units.
@@ -27,6 +27,7 @@ pub(super) fn add_methods<M: UserDataMethods<Pass>>(methods: &mut M) {
     methods.add_method_mut("dot", dot);
     methods.add_method_mut("arrow", arrow);
     methods.add_method_mut("text", text);
+    methods.add_method_mut("clip", clip);
 }
 
 fn mesh_error(method: &str, e: MeshError) -> mlua::Error {
@@ -95,11 +96,14 @@ pub(super) fn color_value(
 }
 
 impl Pass {
-    /// Marks what was drawn since index `start` unlit unless it is a tube.
-    fn unlit_if_flat(&mut self, start: usize, style: LineStyle) {
-        if matches!(style, LineStyle::Flat { .. }) {
+    /// Clips what was drawn since index `start` to the clip rectangles and
+    /// marks it unlit if `unlit`.
+    fn drawn(&mut self, method: &str, start: usize, unlit: bool) -> mlua::Result<()> {
+        drawing::clip(&mut self.drawing, start, &self.clips).map_err(|e| mesh_error(method, e))?;
+        if unlit {
             self.drawing.mark_unlit(start);
         }
+        Ok(())
     }
 
     /// `opts[key]` as a colour, the current colour when absent, with its
@@ -259,7 +263,7 @@ fn line(
     let start = pass.drawing.indices.len();
     drawing::polyline(&mut pass.drawing, &ends, width, style, false, color)
         .map_err(|e| mesh_error("line", e))?;
-    pass.unlit_if_flat(start, style);
+    pass.drawn("line", start, matches!(style, LineStyle::Flat { .. }))?;
     Ok(())
 }
 
@@ -289,7 +293,7 @@ fn polyline(_: &Lua, pass: &mut Pass, (value, opts): (Value, Option<Table>)) -> 
     let start = pass.drawing.indices.len();
     drawing::polyline(&mut pass.drawing, &path, width, style, closed, color)
         .map_err(|e| mesh_error("polyline", e))?;
-    pass.unlit_if_flat(start, style);
+    pass.drawn("polyline", start, matches!(style, LineStyle::Flat { .. }))?;
     Ok(())
 }
 
@@ -329,7 +333,7 @@ fn polygon(_: &Lua, pass: &mut Pass, (value, opts): (Value, Option<Table>)) -> m
             let start = pass.drawing.indices.len();
             drawing::polygon(&mut pass.drawing, &corners, fill)
                 .map_err(|e| mesh_error("polygon", e))?;
-            pass.drawing.mark_unlit(start);
+            pass.drawn("polygon", start, true)?;
         }
     }
     let stroke = match opts {
@@ -343,7 +347,7 @@ fn polygon(_: &Lua, pass: &mut Pass, (value, opts): (Value, Option<Table>)) -> m
         let start = pass.drawing.indices.len();
         drawing::polyline(&mut pass.drawing, &corners, width, style, true, color)
             .map_err(|e| mesh_error("polygon", e))?;
-        pass.unlit_if_flat(start, style);
+        pass.drawn("polygon", start, matches!(style, LineStyle::Flat { .. }))?;
     }
     Ok(())
 }
@@ -377,7 +381,7 @@ fn dot(
         LineStyle::Tube => drawing::ball(&mut pass.drawing, centre, radius, color),
     }
     .map_err(|e| mesh_error("dot", e))?;
-    pass.unlit_if_flat(start, style);
+    pass.drawn("dot", start, matches!(style, LineStyle::Flat { .. }))?;
     Ok(())
 }
 
@@ -428,7 +432,39 @@ fn arrow(
         color,
     )
     .map_err(|e| mesh_error("arrow", e))?;
-    pass.unlit_if_flat(start, style);
+    pass.drawn("arrow", start, matches!(style, LineStyle::Flat { .. }))?;
+    Ok(())
+}
+
+/// @brief Clips later drawings to a rectangle.
+///
+/// The rectangle runs from `x0, y0` to `x1, y1` in the xy plane of the
+/// current transform; lines, polygons, dots, arrows and text drawn after it
+/// keep only their part over the rectangle (at any z). A second clip cuts to
+/// the overlap of both. `pl:pop` ends the clips set since its `pl:push`.
+/// Surfaces and solids are not clipped.
+///
+/// @lua pl:clip(x0, y0, x1, y1)
+/// @param x0 `number` Left edge.
+/// @param y0 `number` Bottom edge.
+/// @param x1 `number` Right edge.
+/// @param y1 `number` Top edge.
+/// @code{.lua}
+/// pl:push()
+/// pl:clip(-1, -1, 1, 1)
+/// pl:line(-3, 0, 0, 3, 0, 0) -- drawn from -1 to 1
+/// pl:pop()
+/// @endcode
+fn clip(_: &Lua, pass: &mut Pass, (x0, y0, x1, y1): (f64, f64, f64, f64)) -> mlua::Result<()> {
+    finite("clip", &[x0, y0, x1, y1])?;
+    if pass.transform.determinant().abs() < 1e-300 {
+        return Err(error("clip", "the transform is flat (a zero scale)"));
+    }
+    pass.clips.push(ClipRect {
+        to_local: pass.transform.inverse(),
+        min: DVec2::new(x0.min(x1), y0.min(y1)),
+        max: DVec2::new(x0.max(x1), y0.max(y1)),
+    });
     Ok(())
 }
 
@@ -524,7 +560,7 @@ fn text(
     )
     .map_err(|e| mesh_error("text", e))?;
     // Glyphs keep their exact colours in lit scenes too.
-    pass.drawing.mark_unlit(start);
+    pass.drawn("text", start, true)?;
     Ok(())
 }
 

@@ -6271,7 +6271,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 245
+                "line": 252
               }
             },
             {
@@ -6279,13 +6279,13 @@
               "name": "pl:push",
               "kind": "method",
               "signature": "pl:push()",
-              "brief": "Saves the current transform on a stack.",
+              "brief": "Saves the current transform (and clip) on a stack.",
               "description": "Pair every `push` with a `pop`. The stack holds up to 64 transforms.\n\n```lua\npl:push()\npl:translate(2, 0, 0)\npl:sphere(0, 0, 0, 0.5)\npl:pop()\n```",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 280
+                "line": 287
               }
             },
             {
@@ -6294,12 +6294,12 @@
               "kind": "method",
               "signature": "pl:pop()",
               "brief": "Restores the transform saved by the matching pl:push.",
-              "description": "",
+              "description": "Clip rectangles set since that `push` end too.",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 294
+                "line": 303
               }
             },
             {
@@ -6313,7 +6313,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 307
+                "line": 318
               }
             },
             {
@@ -6346,7 +6346,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 318
+                "line": 329
               }
             },
             {
@@ -6385,7 +6385,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 339
+                "line": 350
               }
             },
             {
@@ -6418,7 +6418,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 365
+                "line": 376
               }
             },
             {
@@ -6439,7 +6439,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 385
+                "line": 396
               }
             },
             {
@@ -6466,7 +6466,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 433
+                "line": 444
               }
             },
             {
@@ -6511,7 +6511,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 604
+                "line": 615
               }
             },
             {
@@ -6562,7 +6562,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 634
+                "line": 645
               }
             },
             {
@@ -6751,7 +6751,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass/drawing.rs",
-                "line": 248
+                "line": 252
               }
             },
             {
@@ -6778,7 +6778,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass/drawing.rs",
-                "line": 282
+                "line": 286
               }
             },
             {
@@ -6805,7 +6805,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass/drawing.rs",
-                "line": 319
+                "line": 323
               }
             },
             {
@@ -6844,7 +6844,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass/drawing.rs",
-                "line": 361
+                "line": 365
               }
             },
             {
@@ -6901,7 +6901,46 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass/drawing.rs",
-                "line": 403
+                "line": 407
+              }
+            },
+            {
+              "id": "Pass.clip",
+              "name": "pl:clip",
+              "kind": "method",
+              "signature": "pl:clip(x0, y0, x1, y1)",
+              "brief": "Clips later drawings to a rectangle.",
+              "description": "The rectangle runs from `x0, y0` to `x1, y1` in the xy plane of the\ncurrent transform; lines, polygons, dots, arrows and text drawn after it\nkeep only their part over the rectangle (at any z). A second clip cuts to\nthe overlap of both. `pl:pop` ends the clips set since its `pl:push`.\nSurfaces and solids are not clipped.\n\n```lua\npl:push()\npl:clip(-1, -1, 1, 1)\npl:line(-3, 0, 0, 3, 0, 0) -- drawn from -1 to 1\npl:pop()\n```",
+              "params": [
+                {
+                  "name": "x0",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Left edge."
+                },
+                {
+                  "name": "y0",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Bottom edge."
+                },
+                {
+                  "name": "x1",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Right edge."
+                },
+                {
+                  "name": "y1",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Top edge."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass/drawing.rs",
+                "line": 458
               }
             },
             {
@@ -6946,7 +6985,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass/drawing.rs",
-                "line": 491
+                "line": 527
               }
             },
             {
@@ -7425,7 +7464,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 84
+                "line": 89
               }
             },
             {
@@ -7439,7 +7478,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 101
+                "line": 107
               }
             },
             {
@@ -7681,6 +7720,48 @@
               }
             },
             {
+              "id": "pipeline_script.ClipRect",
+              "name": "ClipRect",
+              "kind": "struct",
+              "signature": "pub struct ClipRect {\n    pub to_local: DMat4,\n    pub min: DVec2,\n    pub max: DVec2,\n}",
+              "brief": "An axis-aligned rectangle in the xy plane of some transform: a slab that keeps what lies over the rectangle at any depth.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/drawing/clip.rs",
+                "line": 17
+              }
+            },
+            {
+              "id": "pipeline_script.ClipRect.to_local",
+              "name": "ClipRect::to_local",
+              "kind": "field",
+              "signature": "pub to_local: DMat4",
+              "brief": "World to rectangle coordinates.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/drawing/clip.rs",
+                "line": 19
+              }
+            },
+            {
+              "id": "pipeline_script.clip",
+              "name": "clip",
+              "kind": "function",
+              "signature": "pub fn clip(mesh: &mut Mesh, start: usize, rects: &[ClipRect]) -> Result<(), MeshError>",
+              "brief": "Cuts the triangles of mesh from index start on to the inside of every rectangle in rects.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/drawing/clip.rs",
+                "line": 38
+              }
+            },
+            {
               "id": "pipeline_script.Triangles",
               "name": "Triangles",
               "kind": "struct",
@@ -7887,7 +7968,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/drawing.rs",
-                "line": 21
+                "line": 23
               }
             },
             {
@@ -7901,7 +7982,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/drawing.rs",
-                "line": 63
+                "line": 65
               }
             },
             {
@@ -7915,7 +7996,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/drawing.rs",
-                "line": 89
+                "line": 91
               }
             },
             {
@@ -7929,7 +8010,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/drawing.rs",
-                "line": 118
+                "line": 120
               }
             },
             {
@@ -7943,7 +8024,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/drawing.rs",
-                "line": 164
+                "line": 166
               }
             },
             {

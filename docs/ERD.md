@@ -575,6 +575,7 @@ stay disabled at run time, so `just wasm-opt` enables SIMD validation.
 | `pl:dot(x, y, z, opts)` | Disc facing the camera (2D) or ball (3D) |
 | `pl:arrow(x1, y1, z1, x2, y2, z2, opts)` | Shaft and tip; the tip ends at the second point |
 | `pl:text(x, y, z, text, opts)` | Text with `$...$` TeX as filled glyphs in world space; `\color` and `\textcolor` colour parts |
+| `pl:clip(x0, y0, x1, y1)` | Clips later drawings to a rectangle in the transform's xy plane until `pl:pop` |
 
 Every shape takes a trailing `opts` table with `name` (shown on hover and in
 automatic annotations). Solids are built from patches with analytic normals,
@@ -619,6 +620,11 @@ fractions of the text box) and `billboard` (face the keyframed camera rather
 than lie in the transform's xy plane; on by default while the camera can
 orbit). Points are `{ x1, y1, z1, ... }`, `{ { x, y, z }, ... }` (z optional)
 or an n x 3 (or n x 2) `Matrix`.
+`pl:clip` cuts the finished triangles of every later drawing (Sutherland-
+Hodgman per triangle, attributes interpolated, `drawing/clip.rs`) to the
+rectangle, a slab through any z of the current transform's xy plane; nested
+clips keep the overlap and `pl:pop` ends those set since its `pl:push`.
+Surfaces and solids are not clipped.
 
 `print` is captured and shown in the Console. `io` and `os` are not
 available; files come from the project through `pipeline.fs` and `require`.

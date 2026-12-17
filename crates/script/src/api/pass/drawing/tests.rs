@@ -189,3 +189,48 @@ fn drawing_options_are_checked() {
         assert!(message.contains(needle), "{body}: {message}");
     }
 }
+
+#[test]
+fn clips_cut_drawings_to_their_rectangle_until_pop() {
+    let f = frame(
+        "t.view = '2d'",
+        "pl:push()
+         pl:translate(1, 0, 0)
+         pl:clip(-1, -1, 1, 1)
+         pl:line(-3, 0, 0, 3, 0, 0, { width = 0.2 })
+         pl:polygon({ { 5, 5 }, { 6, 5 }, { 6, 6 } })
+         pl:dot(1, 1, 0, { radius = 0.5 })
+         pl:pop()
+         pl:line(10, 0, 0, 12, 0, 0)",
+    );
+    let (lo, hi) = bounds(&f);
+    assert!(lo[0].abs() < 1e-6 && hi[0] == 12.0);
+    let clipped: Vec<_> = f.drawing.positions.iter().filter(|p| p[0] < 5.0).collect();
+    let inside = |p: &&[f32; 3]| p[0] > -1e-6 && p[0] < 2.0 + 1e-6 && p[1] < 1.0 + 1e-6;
+    assert!(clipped.iter().all(inside));
+    // The dot keeps its lower left quarter, as a fan with the cut corners.
+    let dot_top = clipped.iter().map(|p| p[1]).fold(f32::MIN, f32::max);
+    assert!((dot_top - 1.0).abs() < 1e-6);
+    let n = f.drawing.positions.len();
+    assert!(f.drawing.indices.iter().all(|&i| (i as usize) < n));
+    assert_eq!(f.drawing.colors.len(), n);
+    // The ribbon is cut where it leaves the rectangle: area 2 x 0.2.
+    let line = frame(
+        "t.view = '2d'",
+        "pl:clip(-1, -1, 1, 1) pl:line(-3, 0, 0, 3, 0, 0, { width = 0.2 })",
+    );
+    let area = crate::measure::measure(&line.drawing.positions, &line.drawing.indices).area;
+    assert!((area - 0.4).abs() < 1e-6, "{area}");
+}
+
+#[test]
+fn nested_clips_keep_their_overlap() {
+    let f = frame(
+        "t.view = '2d'",
+        "pl:clip(0, 0, 2, 2) pl:clip(1, -5, 5, 5)
+         pl:polygon({ { -4, -4 }, { 4, -4 }, { 4, 4 }, { -4, 4 } })",
+    );
+    let (lo, hi) = bounds(&f);
+    assert_eq!((lo[0], lo[1], hi[0], hi[1]), (1.0, 0.0, 2.0, 2.0));
+    assert!(error("pl:scale(0) pl:clip(0, 0, 1, 1)").contains("clip"));
+}

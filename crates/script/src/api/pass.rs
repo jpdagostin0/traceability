@@ -12,6 +12,7 @@ use mlua::{AnyUserData, Function, Lua, MetaMethod, Table, UserData, UserDataMeth
 
 use super::mat::to_mat;
 use crate::config::{CameraKey, ViewOptions, as_number, segment_count};
+use crate::drawing::ClipRect;
 use crate::frame::{Callout, Label, Shape, Stroke};
 use crate::measure::measure;
 use crate::mesh::{Grid, MAX_SEGMENTS, Mesh, Patch, Tessellator};
@@ -46,7 +47,10 @@ pub(crate) struct Pass {
     tessellator: Tessellator,
     points: Vec<DVec3>,
     transform: DMat4,
-    stack: Vec<DMat4>,
+    /// Saved transforms and how many clip rectangles each had.
+    stack: Vec<(DMat4, usize)>,
+    /// Rectangles of `pl:clip` that cut drawings, innermost last.
+    clips: Vec<ClipRect>,
     color: [f32; 4],
     segments: Grid,
     view: ViewOptions,
@@ -72,6 +76,7 @@ impl Pass {
             points: Vec::new(),
             transform: DMat4::IDENTITY,
             stack: Vec::new(),
+            clips: Vec::new(),
             color: [1.0; 4],
             segments,
             view,
@@ -94,6 +99,7 @@ impl Pass {
         self.stroke_points = 0;
         self.transform = DMat4::IDENTITY;
         self.stack.clear();
+        self.clips.clear();
         self.color = [1.0; 4];
     }
 
@@ -101,6 +107,7 @@ impl Pass {
     pub fn reset_state(&mut self) {
         self.transform = DMat4::IDENTITY;
         self.stack.clear();
+        self.clips.clear();
         self.color = [1.0; 4];
     }
 
@@ -266,7 +273,7 @@ fn set_color(
     Ok(())
 }
 
-/// @brief Saves the current transform on a stack.
+/// @brief Saves the current transform (and clip) on a stack.
 ///
 /// Pair every `push` with a `pop`. The stack holds up to 64 transforms.
 ///
@@ -284,18 +291,22 @@ fn push(_: &Lua, pass: &mut Pass, _: ()) -> mlua::Result<()> {
             format!("the transform stack is full ({MAX_DEPTH} entries)"),
         ));
     }
-    pass.stack.push(pass.transform);
+    pass.stack.push((pass.transform, pass.clips.len()));
     Ok(())
 }
 
 /// @brief Restores the transform saved by the matching `pl:push`.
 ///
+/// Clip rectangles set since that `push` end too.
+///
 /// @lua pl:pop()
 fn pop(_: &Lua, pass: &mut Pass, _: ()) -> mlua::Result<()> {
-    pass.transform = pass
+    let (transform, clips) = pass
         .stack
         .pop()
         .ok_or_else(|| error("pop", "no matching pl:push"))?;
+    pass.transform = transform;
+    pass.clips.truncate(clips);
     Ok(())
 }
 
