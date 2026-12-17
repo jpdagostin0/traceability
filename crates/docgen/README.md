@@ -25,8 +25,9 @@ are printed and the files are still written.
 Every `.rs` file under each crate's `src/`, parsed with `syn`. Doc comments
 are collected from functions, methods in `impl` blocks, structs and their
 fields, enums and variants, traits and their methods, type aliases, consts,
-statics, macros, `impl` blocks, modules (`//!`), and also from statements inside function
-bodies, so a comment can sit on the line that registers a Lua function:
+statics, macros, `impl` blocks, modules (`//!`), and also from statements
+inside function bodies, so a comment can sit on the line that registers a Lua
+function:
 
 ```rust
 impl UserData for Pass {
@@ -128,9 +129,9 @@ Rust sections follow the `--crate` order; items are in source order.
 
 ## Rust reference
 
-Public items (`pub`, not `pub(crate)`) with doc comments and no Lua tags,
-one section per crate titled with the package name; the crate root's `//!`
-comment is the section summary. Methods are listed as `Type::method` from
+Items declared `pub` (not `pub(crate)`), in any module, with doc comments
+and no Lua tags, one section per crate titled with the package name; the
+crate root's `//!` comment is the section summary. Methods are listed as `Type::method` from
 inherent impls and `Trait::method` from public traits; public fields of
 public structs as `Type::field`. Consts and statics use the `field` kind.
 Signatures are rendered from the syntax tree without bodies, attributes or
