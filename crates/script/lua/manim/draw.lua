@@ -6,9 +6,11 @@ local floor, max = math.floor, math.max
 local STROKE_UNIT, cross, dot, norm, normalize, arc_lengths = I.STROKE_UNIT, I.cross, I.dot, I.norm, I.normalize, I.arc_lengths
 local count, partial_path, point_at = I.count, I.partial_path, I.point_at
 
-local function stroke_opts(s, opacity)
+--- Stroke widths are in manim's units at zoom 1; `ctx.stroke_scale` keeps
+--- them the same on screen as the camera zooms, as manim's pixel widths do.
+local function stroke_opts(s, opacity, ctx)
   return {
-    color = s.stroke_color, width = (s.stroke_width or 0) * STROKE_UNIT,
+    color = s.stroke_color, width = (s.stroke_width or 0) * STROKE_UNIT * (ctx.stroke_scale or 1),
     opacity = (s.stroke_opacity or 1) * opacity, closed = s.closed,
   }
 end
@@ -23,7 +25,7 @@ local function draw_state(pl, s, ctx)
       pl:polygon(s.fill_points or pts, { fill = s.fill_color, fillOpacity = fill, style = ctx.style })
     end
     if (s.stroke_width or 0) > 0 and (s.stroke_opacity or 1) > 0 and count(pts) >= 2 then
-      local o = stroke_opts(s, 1)
+      local o = stroke_opts(s, 1, ctx)
       o.style = ctx.style
       if s.dash_length then
         local _, total = arc_lengths(pts, s.closed)
@@ -43,7 +45,7 @@ local function draw_state(pl, s, ctx)
     if n >= 2 and (s.stroke_opacity or 1) > 0 and tip > 1e-6 then
       local a, b = point_at(p, 1), point_at(p, n)
       pl:arrow(a[1], a[2], a[3], b[1], b[2], b[3], {
-        width = (s.stroke_width or 6) * STROKE_UNIT, color = s.stroke_color,
+        width = (s.stroke_width or 6) * STROKE_UNIT * (ctx.stroke_scale or 1), color = s.stroke_color,
         opacity = s.stroke_opacity or 1, tipLength = tip,
         maxTipRatio = s.max_tip_ratio or 0.25,
         style = s.tube and 'tube' or ctx.style,

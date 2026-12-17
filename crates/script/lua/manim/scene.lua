@@ -445,8 +445,10 @@ function Scene:draw(pl, t)
   local active = frame.active
   local previous = I.drawing
   I.drawing = frame.reader
-  local ctx = { style = self.three_d and 'tube' or 'flat', three_d = self.three_d, hud = {} }
-  local camera = self.three_d and self:camera_at(t)
+  local view = self:camera_at(t)
+  local ctx = { style = self.three_d and 'tube' or 'flat', three_d = self.three_d, hud = {},
+    stroke_scale = view.height / self.frame_height }
+  local camera = self.three_d and view
   pl:push()
   if self.three_d then
     pl:transform({ { 1, 0, 0 }, { 0, 0, 1 }, { 0, -1, 0 } })
