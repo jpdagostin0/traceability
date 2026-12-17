@@ -34,6 +34,8 @@ const store = createMemoryFileStore();
 syncEngineFiles(engine, store);
 // A shared project replaces the editors' texts before they first render.
 const opened = await openSharedProject(engine, store);
+// Lets headless tests drive the playground; stripped from production builds.
+if (import.meta.env.DEV) Object.assign(window, { traceability: { engine, store } });
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
