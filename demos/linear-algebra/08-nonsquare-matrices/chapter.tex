@@ -1,0 +1,177 @@
+% Adapted from 3Blue1Brown's "Nonsquare matrices as transformations between
+% dimensions" (Essence of Linear Algebra, chapter 8). CC BY-NC-SA 4.0, see
+% demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+\title{Nonsquare Matrices as Transformations Between Dimensions}
+\author{Essence of Linear Algebra, Chapter 8}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+So far every matrix has been square and every transformation has taken a
+space to itself. Nothing in the definition of a linear transformation
+requires that. A map may take two-dimensional vectors to three-dimensional
+ones, or the other way round, and the same bookkeeping applies: record where
+each basis vector of the input lands, in the coordinates of the output. The
+result is a rectangular matrix, and its shape tells you which dimensions it
+connects.
+\end{abstract}
+
+\section{Reading the shape of a matrix}\label{sec:shape}
+A linear transformation $T$ from $\mathbb R^n$ to $\mathbb R^m$ is still
+determined by what it does to the input's basis vectors: if
+$\vec x = x_1\hat e_1 + \dots + x_n\hat e_n$, then
+$T(\vec x) = x_1 T(\hat e_1) + \dots + x_n T(\hat e_n)$. Each $T(\hat e_k)$
+is a vector of the output space, with $m$ coordinates. Writing those images
+side by side as columns gives a matrix with $m$ rows, one per output
+coordinate, and $n$ columns, one per input basis vector:
+\begin{equation}\label{eq:shape}
+  \underbrace{A}_{m\times n}\colon\ \mathbb R^n \to \mathbb R^m.
+\end{equation}
+Multiplying the matrix by the column of coordinates of $\vec x$ computes
+exactly that combination of columns, so matrix--vector multiplication works
+unchanged. The only new rule is that the product $A\vec x$ is defined when
+the number of columns of $A$ matches the length of $\vec x$.
+
+\section{From the plane into space}\label{sec:up}
+Take
+\begin{equation}\label{eq:M}
+  M = \begin{bmatrix} 2 & 0 \\ -1 & 1 \\ -2 & 1 \end{bmatrix}.
+\end{equation}
+It has two columns, so its inputs are vectors of the plane, and three rows,
+so its outputs live in space: $\hat\imath$ goes to $(2, -1, -2)$ and
+$\hat\jmath$ to $(0, 1, 1)$. Every input $(x, y)$ lands on
+$x(2, -1, -2) + y(0, 1, 1)$. The first part of the scene draws the input
+plane flat on the floor and then lifts it: the grid lines stay parallel and
+evenly spaced, but they now lie in a tilted plane through the origin
+(Figure~\ref{fig:up}).
+
+\begin{figure}
+  \centering
+  \pview[time=9, width=0.85]
+  \caption{$M$ lifts the plane into space. The images of $\hat\imath$ and
+    $\hat\jmath$ span a tilted plane through the origin.}
+  \label{fig:up}
+\end{figure}
+
+That tilted plane is the column space of $M$. You can find its equation from
+the two columns: a normal vector is $(1, -2, 2)$, since
+$2 + 2 - 4 = 0$ and $0 - 2 + 2 = 0$, so the plane is $x - 2y + 2z = 0$. The
+whole of space is not reached, and cannot be: two columns span at most a
+plane. The rank of $M$ is $2$, which equals its number of columns, so it is
+\emph{full rank} as a map; it loses nothing from its input, but it cannot fill
+its output. In particular the equation $M\vec x = \vec v$ has a solution only
+for targets $\vec v$ on that plane.
+
+\section{From space onto a plane}\label{sec:down}
+In the other direction, a $2\times 3$ matrix takes three-dimensional inputs
+to two-dimensional outputs. The second part of the scene plays
+\begin{equation}\label{eq:N}
+  N = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & -1 \end{bmatrix},
+\end{equation}
+which sends $\hat\imath$ to $(1, 0)$, $\hat\jmath$ to $(0, 1)$ and
+$\hat k$ to $(1, -1)$. The scene draws the output plane as the floor, so
+the lattice of space is pressed flat into it (Figure~\ref{fig:down}); the
+camera then looks straight down, and all that remains is a two-dimensional
+picture with three arrows in it (Figure~\ref{fig:top}).
+
+\begin{figure}
+  \centering
+  \pview[time=17, width=0.85]
+  \caption{$N$ presses the lattice of space into the plane. The blue
+    $\hat k$ lands on $(1, -1)$.}
+  \label{fig:down}
+\end{figure}
+
+\begin{figure}
+  \centering
+  \pview[time=22, width=0.85]
+  \caption{Seen from above, the output of $N$ is an ordinary plane holding
+    the images of three basis vectors.}
+  \label{fig:top}
+\end{figure}
+
+Three vectors in a plane are always linearly dependent, so a map from
+$\mathbb R^3$ to $\mathbb R^2$ always sends some line to the origin. Here
+$N(-1, 1, 1)^{\mathsf T} = (-1 + 0 + 1,\ 0 + 1 - 1) = (0, 0)$, so the null
+space contains the line through $(-1, 1, 1)$; since $N$ has rank $2$, that
+line is the whole null space. In general, for an $m\times n$ matrix,
+\begin{equation}\label{eq:ranknullity}
+  \operatorname{rank} + \dim(\text{null space}) = n,
+\end{equation}
+the number of input dimensions: whatever does not survive into the column
+space is accounted for by the null space.
+
+\section{From the plane onto a line}\label{sec:line}
+The smallest interesting case is a $1\times 2$ matrix, a map from the plane
+to the number line. Its two entries are simply the numbers that
+$\hat\imath$ and $\hat\jmath$ land on. For
+$\begin{bmatrix} 1 & 2 \end{bmatrix}$,
+\begin{equation}\label{eq:row}
+  \begin{bmatrix} 1 & 2 \end{bmatrix}\begin{bmatrix} x \\ y \end{bmatrix} = x + 2y.
+\end{equation}
+The last part of the scene places a row of yellow dots along a line in the
+plane, evenly spaced, and applies the map. The whole plane collapses onto
+the number line, and the dots, at $(s, -\tfrac12 + \tfrac14 s)$ for $s = -3, \dots, 3$, land at
+$-1 + \tfrac32 s$, that is $-5.5, -4, -2.5, -1, 0.5, 2, 3.5$:
+still evenly spaced (Figure~\ref{fig:line}). This is what linearity looks
+like for a map to one dimension. A nonlinear function of the plane, such as
+$x^2 + y$, would scatter evenly spaced inputs unevenly.
+
+\begin{figure}
+  \centering
+  \pview[time=32, width=0.85]
+  \caption{$\begin{bmatrix} 1 & 2\end{bmatrix}$ sends the plane onto the
+    number line; evenly spaced dots stay evenly spaced.}
+  \label{fig:line}
+\end{figure}
+
+Maps from a space to the number line are so common that they have their own
+name, \emph{linear functionals}, and their own chapter. The next chapter
+shows that applying a $1\times 2$ matrix is the same computation as taking a
+dot product, and builds a geometric reading of the dot product on that fact.
+
+\section{Composition and shapes}\label{sec:composition}
+Composing maps between different spaces works as before, with one
+constraint: the output space of the first map has to be the input space of
+the second. In matrix terms, the product $AB$ is defined when the number of
+columns of $A$ equals the number of rows of $B$, and an $m\times k$ matrix
+times a $k\times n$ matrix is $m\times n$. For instance
+\begin{equation}\label{eq:NM}
+  NM = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & -1 \end{bmatrix}
+       \begin{bmatrix} 2 & 0 \\ -1 & 1 \\ -2 & 1 \end{bmatrix}
+     = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix},
+\end{equation}
+a map of the plane to itself: lifting the plane by $M$ and pressing it back
+by $N$ happens to swap $\hat\imath$ and $\hat\jmath$. The other order, $MN$,
+is a $3\times 3$ matrix; it presses space onto a plane and lifts the result
+into space again, so its rank is at most $2$ and its determinant is $0$.
+
+\section*{Exercises}
+\begin{enumerate}
+  \item Which input and output dimensions does a $4\times 3$ matrix
+    connect? What is the largest its rank can be?
+  \item Write the matrix of the map $\mathbb R^3\to\mathbb R^2$ that drops
+    the third coordinate, $(x, y, z)\mapsto(x, y)$. What is its null space?
+  \item Compute $MN$ for \eqref{eq:M} and \eqref{eq:N} and check that its
+    determinant is $0$.
+  \item Find the null space of $\begin{bmatrix} 1 & 2 \end{bmatrix}$ and
+    describe it geometrically.
+\end{enumerate}
+
+\paragraph{Answers.}
+1.~From $\mathbb R^3$ to $\mathbb R^4$; the rank is at most $3$.
+2.~$\begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0\end{bmatrix}$; its null space is
+the $z$ axis.
+3.~$MN = \begin{bmatrix} 2 & 0 & 2 \\ -1 & 1 & -2 \\ -2 & 1 & -3\end{bmatrix}$;
+its third column is the first minus the second, so the columns are
+dependent and the determinant is $0$.
+4.~The line $x + 2y = 0$, the multiples of $(-2, 1)$: all the points that
+land on $0$.
+
+\end{document}

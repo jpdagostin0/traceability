@@ -1,0 +1,20 @@
+{
+  "title": "The determinant",
+  "series": "linear-algebra",
+  "order": 6,
+  "summary": "The determinant is the factor by which a linear transformation scales areas and volumes, negative when it turns space over: a unit square becomes a parallelogram, a unit cube a parallelepiped.",
+  "level": "introductory",
+  "sources": [
+    {
+      "file": "_2016/eola/chapter5.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2016/eola/chapter5.py"
+    }
+  ],
+  "video": {
+    "title": "The determinant | Chapter 6, Essence of linear algebra",
+    "url": "https://www.youtube.com/watch?v=Ip3X9LOh2dk"
+  },
+  "thumbnail": {
+    "time": 28
+  }
+}

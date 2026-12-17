@@ -1,0 +1,20 @@
+{
+  "title": "Nonsquare matrices as transformations between dimensions",
+  "series": "linear-algebra",
+  "order": 8,
+  "summary": "A matrix with m rows and n columns is a linear map from n-dimensional space to m-dimensional space: a 3x2 matrix lifts the plane into space, a 2x3 matrix presses space onto a plane, and a 1x2 matrix sends the plane onto the number line.",
+  "level": "introductory",
+  "sources": [
+    {
+      "file": "_2016/eola/footnote2.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2016/eola/footnote2.py"
+    }
+  ],
+  "video": {
+    "title": "Nonsquare matrices as transformations between dimensions | Chapter 8, Essence of linear algebra",
+    "url": "https://www.youtube.com/watch?v=v8VSDg_WQlA"
+  },
+  "thumbnail": {
+    "time": 9
+  }
+}

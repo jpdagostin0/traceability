@@ -1,0 +1,188 @@
+% Adapted from 3Blue1Brown's "Dot products and duality"
+% (Essence of Linear Algebra, chapter 9). CC BY-NC-SA 4.0, see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{Dot Products and Duality}
+\author{Essence of Linear Algebra, Chapter 9}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The dot product is usually taught early, as a recipe (multiply matching
+coordinates and add) and a picture (project one vector onto the other).
+Why these two descriptions agree is not obvious. This chapter explains the
+agreement with the language of linear transformations: every linear map
+from the plane to the number line is given by a $1\times 2$ matrix, a
+$1\times 2$ matrix is a vector lying on its side, and projecting onto a
+line is one of those maps. That correspondence between vectors and linear
+maps to numbers is called \emph{duality}.
+\end{abstract}
+
+\section{Two descriptions of the dot product}\label{sec:two}
+\paragraph{Definition.} The \textbf{dot product} of two vectors with the
+same number of coordinates is
+\begin{equation}\label{eq:numeric}
+  \vec v\cdot\vec w = v_1w_1 + v_2w_2 + \dots + v_nw_n .
+\end{equation}
+For example $(3, 1)\cdot(-1, 2) = -3 + 2 = -1$ and
+$(1, 2, 3)\cdot(4, 5, 6) = 4 + 10 + 18 = 32$.
+
+Geometrically, drop a perpendicular from the tip of $\vec w$ onto the line
+through $\vec v$. The foot of that perpendicular is the \emph{projection} of
+$\vec w$ onto $\vec v$. Then
+\begin{equation}\label{eq:geometric}
+  \vec v\cdot\vec w = \pm\,\bigl(\text{length of the projection of } \vec w\bigr)
+  \cdot \|\vec v\|,
+\end{equation}
+with the sign $+$ when the projection points the same way as $\vec v$ and
+$-$ when it points the opposite way. Equivalently,
+$\vec v\cdot\vec w = \|\vec v\|\,\|\vec w\|\cos\theta$, where $\theta$ is the
+angle between them.
+
+The opening of the scene fixes $\vec v = (3, 1)$ and turns a vector
+$\vec w$ of length $2$ around the origin. The dashed segment is the
+perpendicular, the thick segment is the projection, green when it points
+along $\vec v$ and red when it points against it, and the readout shows
+$\vec v\cdot\vec w$ computed by~\eqref{eq:numeric}. At an angle of $70^\circ$
+the product is $2(3\cos 70^\circ + \sin 70^\circ)\approx 3.93$
+(Figure~\ref{fig:positive}); at $150^\circ$ it is about $-4.20$
+(Figure~\ref{fig:negative}). It passes through zero exactly when $\vec w$ is
+perpendicular to $\vec v$, at $108.4^\circ$.
+
+\begin{figure}
+  \centering
+  \pview[time=2, width=0.85]
+  \caption{$\vec w$ roughly along $\vec v$: the projection points the same
+    way and the dot product is positive.}
+  \label{fig:positive}
+\end{figure}
+
+\begin{figure}
+  \centering
+  \pview[time=7, width=0.85]
+  \caption{$\vec w$ turned past the perpendicular: the projection points
+    against $\vec v$ and the dot product is negative.}
+  \label{fig:negative}
+\end{figure}
+
+So the sign of a dot product is a quick test of direction: positive when
+the vectors point generally the same way, zero when they are perpendicular,
+negative when they point generally apart.
+
+The geometric description looks lopsided, since it treats $\vec v$ and
+$\vec w$ differently, but it is symmetric. When the two vectors have the
+same length, reflecting across the line that bisects the angle between them
+swaps them, so projecting $\vec w$ onto $\vec v$ gives the same length as
+projecting $\vec v$ onto $\vec w$. Scaling one of them by $c$ scales both
+readings by $c$. So the order does not matter.
+
+\section{Linear maps to the number line}\label{sec:functionals}
+The previous chapter met maps from the plane to the number line. A
+$1\times 2$ matrix $\begin{bmatrix} a & b\end{bmatrix}$ records where
+$\hat\imath$ and $\hat\jmath$ land, the numbers $a$ and $b$, and it sends
+$(x, y)$ to $ax + by$. Now compare:
+\begin{equation}\label{eq:compare}
+  \begin{bmatrix} a & b \end{bmatrix}\begin{bmatrix} x \\ y \end{bmatrix}
+  = ax + by =
+  \begin{bmatrix} a \\ b \end{bmatrix}\cdot\begin{bmatrix} x \\ y \end{bmatrix}.
+\end{equation}
+Numerically, applying a $1\times 2$ matrix and taking a dot product with
+the vector made from its entries are the same computation. Tipping the
+matrix on its side turns it into a vector and back. What is still missing
+is a geometric reason why that should mean anything.
+
+\section{Projection is such a map}\label{sec:projection}
+Lay a copy of the number line diagonally through the plane, with $0$ at the
+origin and $1$ at the tip of a unit vector $\hat u = (u_x, u_y)$. The scene
+uses $\hat u = (2, 1)/\sqrt5$. Every vector of the plane can be projected
+onto this line, giving a number: the coordinate of the foot of its
+perpendicular. That projection is linear, since the projection of a sum is
+the sum of the projections and scaling a vector scales its projection; a
+row of evenly spaced dots stays evenly spaced on the line, as in the last
+part of the scene (Figure~\ref{fig:collapse}).
+
+So projection onto the line is given by some $1\times 2$ matrix, and to find
+it we only need the numbers where $\hat\imath$ and $\hat\jmath$ land
+(Figure~\ref{fig:basis}). Here the symmetry argument comes back. The line of
+$\hat u$ and the $x$ axis are mirror images across the line bisecting the
+angle between them, and the mirror swaps $\hat u$ with $\hat\imath$. So the
+projection of $\hat\imath$ onto the $\hat u$ line has the same length as the
+projection of $\hat u$ onto the $x$ axis, which is $u_x$. Likewise
+$\hat\jmath$ lands on $u_y$.
+
+\begin{figure}
+  \centering
+  \pview[time=23, width=0.85]
+  \caption{Projected onto the line through $\hat u$, $\hat\imath$ lands on
+    $u_x$ and $\hat\jmath$ on $u_y$, so the projection's matrix is
+    $\begin{bmatrix} u_x & u_y\end{bmatrix}$.}
+  \label{fig:basis}
+\end{figure}
+
+\paragraph{Result.} Projection onto the line through a unit vector
+$\hat u$ is the linear map with matrix
+$\begin{bmatrix} u_x & u_y\end{bmatrix}$, so for every $\vec w$
+\begin{equation}\label{eq:projection}
+  \text{(coordinate of the projection of } \vec w) =
+  \begin{bmatrix} u_x & u_y \end{bmatrix}\vec w = \hat u\cdot\vec w .
+\end{equation}
+
+That is the geometric description~\eqref{eq:geometric} for unit vectors.
+For a vector $\vec v = c\,\hat u$ of length $c$, the matrix
+$\begin{bmatrix} cu_x & cu_y\end{bmatrix}$ is the projection followed by
+scaling by $c$, which gives the factor $\|\vec v\|$
+in~\eqref{eq:geometric}. The two descriptions of the dot product agree
+because they describe the same linear map.
+
+\begin{figure}
+  \centering
+  \pview[time=34, width=0.85]
+  \caption{Applying $\begin{bmatrix} u_x & u_y\end{bmatrix}$ to the whole
+    plane collapses it onto the line; the yellow dots, evenly spaced before,
+    are evenly spaced after.}
+  \label{fig:collapse}
+\end{figure}
+
+\section{Duality}\label{sec:duality}
+The argument shows more than an identity between formulas. Every linear
+map $L$ from the plane to the number line has a $1\times 2$ matrix, so there
+is exactly one vector $\vec v$ with
+\begin{equation}\label{eq:dual}
+  L(\vec w) = \vec v\cdot\vec w \quad\text{for every } \vec w,
+\end{equation}
+namely the vector of the matrix's two entries. Conversely each vector
+defines such a map, ``take the dot product with me''. This one-to-one
+correspondence between vectors and linear maps to numbers is the
+\textbf{dual} relationship, and the vector $\vec v$ is called the
+\emph{dual vector} of $L$. The same holds in any dimension: linear maps
+from $\mathbb{R}^n$ to the number line correspond to vectors in
+$\mathbb{R}^n$.
+
+Duality is a useful habit of thought. A vector can be read as an arrow,
+and also as the linear map that projects onto its direction and scales by
+its length. Chapter 11 uses this reading to explain the cross product.
+
+\section*{Exercises}
+\begin{enumerate}
+  \item Compute $(2, -1, 4)\cdot(3, 5, 1)$. Are the vectors closer to
+    pointing together or apart?
+  \item Find the angle between $(1, 1)$ and $(1, 0)$ from the dot product.
+  \item Write the $1\times 2$ matrix of projection onto the line through
+    $(3, 4)$, and use it to project $(5, 0)$.
+  \item Which vector is dual to the linear map $L(x, y) = 4x - 7y$? Draw the
+    line of inputs that $L$ sends to $0$. How is it related to that vector?
+\end{enumerate}
+
+\paragraph{Answers.}
+1.~$6 - 5 + 4 = 5 > 0$: generally together.
+2.~$\cos\theta = 1/\sqrt2$, so $\theta = 45^\circ$.
+3.~$\hat u = (3, 4)/5$, so the matrix is
+$\begin{bmatrix} 0.6 & 0.8\end{bmatrix}$ and $(5, 0)$ projects to
+coordinate $3$, the point $(1.8, 2.4)$.
+4.~$(4, -7)$. The inputs sent to $0$ form the line $4x - 7y = 0$, which is
+perpendicular to $(4, -7)$.
+
+\end{document}

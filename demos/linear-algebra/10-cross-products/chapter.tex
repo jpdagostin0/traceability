@@ -1,0 +1,181 @@
+% Adapted from 3Blue1Brown's "Cross products"
+% (Essence of Linear Algebra, chapter 10). CC BY-NC-SA 4.0, see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{Cross Products}
+\author{Essence of Linear Algebra, Chapter 10}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Two vectors span a parallelogram. In the plane, its area with a sign for
+orientation is a number we already know, the determinant. In space the same
+parallelogram also has a direction, the one perpendicular to it, and
+combining the area with that direction gives a vector: the cross product.
+This chapter introduces both versions geometrically and then states the
+formula. The next chapter explains why the formula produces this geometry.
+\end{abstract}
+
+\section{The plane: a signed area}\label{sec:plane}
+Let $\vec v$ and $\vec w$ be vectors in the plane. Copy each one to start
+at the tip of the other and you get a parallelogram with one corner at the
+origin. Its area carries a sign:
+
+\paragraph{Definition.} The \textbf{two-dimensional cross product}
+$\vec v\times\vec w$ is the area of the parallelogram spanned by $\vec v$
+and $\vec w$, positive if $\vec w$ lies counterclockwise from $\vec v$ (less
+than half a turn away) and negative if it lies clockwise.
+
+The order matters: $\hat\imath\times\hat\jmath = +1$, and swapping the
+factors reverses the sign, so $\hat\jmath\times\hat\imath = -1$. This is
+exactly the determinant of Chapter 6. The matrix whose columns are $\vec v$
+and $\vec w$ sends $\hat\imath$ to $\vec v$ and $\hat\jmath$ to $\vec w$, so
+it sends the unit square to our parallelogram, and its determinant is the
+signed area:
+\begin{equation}\label{eq:det2}
+  \vec v\times\vec w = \det\begin{bmatrix} v_1 & w_1 \\ v_2 & w_2 \end{bmatrix}
+  = v_1w_2 - v_2w_1 .
+\end{equation}
+
+The scene starts with $\vec v = (3, 1)$ and $\vec w = (1, 2)$, which gives
+$\vec v\times\vec w = 3\cdot 2 - 1\cdot 1 = 5$ (Figure~\ref{fig:pos}). Then
+$\vec w$ swings clockwise. The area shrinks to zero as $\vec w$ lines up
+with $\vec v$ and then grows again with a negative sign, reaching
+$-5.68$ when $\vec w$ is $35^\circ$ below the $x$ axis
+(Figure~\ref{fig:neg}).
+
+\begin{figure}
+  \centering
+  \pview[time=2, width=0.85]
+  \caption{$\vec w$ counterclockwise from $\vec v$: the parallelogram has
+    area $5$, so $\vec v\times\vec w = 5$.}
+  \label{fig:pos}
+\end{figure}
+
+\begin{figure}
+  \centering
+  \pview[time=7, width=0.85]
+  \caption{$\vec w$ swung clockwise past $\vec v$: the area is counted
+    negative.}
+  \label{fig:neg}
+\end{figure}
+
+Two things can be read off the picture. The product is largest, for given
+lengths, when the vectors are perpendicular, and it is zero when they are
+parallel. And scaling either vector scales the area by the same factor:
+$(3\vec v)\times\vec w = 3(\vec v\times\vec w)$.
+
+\section{Space: a vector}\label{sec:space}
+The cross product most courses mean is the one in three dimensions, and it
+is a vector, not a number.
+
+\paragraph{Definition.} For vectors $\vec v$ and $\vec w$ in space,
+$\vec v\times\vec w$ is the vector
+\begin{itemize}
+  \item whose length is the area of the parallelogram spanned by $\vec v$
+    and $\vec w$,
+  \item which is perpendicular to that parallelogram, and
+  \item which points the way given by the \emph{right-hand rule}: with the
+    index finger of your right hand along $\vec v$ and the middle finger
+    along $\vec w$, the thumb points along $\vec v\times\vec w$.
+\end{itemize}
+
+There are two directions perpendicular to a parallelogram, and the
+right-hand rule picks one. It is the same orientation convention as in
+Chapter 6, and it makes $\hat\imath\times\hat\jmath = \hat k$.
+
+In the scene, $\vec v = (\tfrac32, 0, \tfrac12)$ and
+$\vec w = (0, \tfrac32, \tfrac12)$. The yellow arrow grows out of their
+parallelogram at right angles to it (Figure~\ref{fig:space}), and the
+readout shows its length, $2.49$.
+
+\begin{figure}
+  \centering
+  \pview[time=21, width=0.85]
+  \caption{$\vec v\times\vec w$ stands perpendicular to the parallelogram of
+    $\vec v$ and $\vec w$, and its length is the parallelogram's area.}
+  \label{fig:space}
+\end{figure}
+
+Then $\vec w$ turns. As it passes $\vec v$ the parallelogram flattens and
+the cross product shrinks to zero. Once $\vec w$ is on the other side, the
+right hand has to turn over and the cross product points down
+(Figure~\ref{fig:flip}). That is the three-dimensional version of the sign
+change in the plane, and it gives
+\begin{equation}\label{eq:anti}
+  \vec w\times\vec v = -\,\vec v\times\vec w .
+\end{equation}
+
+\begin{figure}
+  \centering
+  \pview[time=29, width=0.85]
+  \caption{With $\vec w$ turned past $\vec v$, the cross product points to
+    the other side of the parallelogram.}
+  \label{fig:flip}
+\end{figure}
+
+\section{The formula}\label{sec:formula}
+In coordinates,
+\begin{equation}\label{eq:formula}
+  \begin{bmatrix} v_1 \\ v_2 \\ v_3 \end{bmatrix}\times
+  \begin{bmatrix} w_1 \\ w_2 \\ w_3 \end{bmatrix}
+  = \begin{bmatrix} v_2w_3 - v_3w_2 \\ v_3w_1 - v_1w_3 \\ v_1w_2 - v_2w_1 \end{bmatrix}.
+\end{equation}
+Each entry is a $2\times 2$ determinant, so a common way to remember the
+formula is to expand a $3\times 3$ ``determinant'' whose first row holds the
+basis vectors themselves:
+\begin{equation}\label{eq:trick}
+  \vec v\times\vec w = \det\begin{bmatrix}
+    \hat\imath & v_1 & w_1 \\ \hat\jmath & v_2 & w_2 \\ \hat k & v_3 & w_3
+  \end{bmatrix}
+  = \hat\imath\,(v_2w_3 - v_3w_2) - \hat\jmath\,(v_1w_3 - v_3w_1)
+    + \hat k\,(v_1w_2 - v_2w_1).
+\end{equation}
+Putting vectors in a matrix entry is not a legitimate determinant, and it
+is not obvious that the result should be perpendicular to $\vec v$ and
+$\vec w$ with the right length. Chapter 11 explains why it is.
+
+For the scene's vectors,
+\begin{equation}\label{eq:example}
+  \begin{bmatrix} 3/2 \\ 0 \\ 1/2 \end{bmatrix}\times
+  \begin{bmatrix} 0 \\ 3/2 \\ 1/2 \end{bmatrix}
+  = \begin{bmatrix} 0 - \tfrac34 \\ 0 - \tfrac34 \\ \tfrac94 - 0 \end{bmatrix}
+  = \begin{bmatrix} -3/4 \\ -3/4 \\ 9/4 \end{bmatrix},
+\end{equation}
+whose length is $\tfrac34\sqrt{1 + 1 + 9} = \tfrac34\sqrt{11}\approx 2.49$.
+It is perpendicular to both factors, since
+$(\tfrac32)(-\tfrac34) + 0 + (\tfrac12)(\tfrac94) = 0$, and similarly for
+$\vec w$.
+
+\paragraph{Properties.} For all vectors and numbers $c$:
+$\vec w\times\vec v = -\vec v\times\vec w$;
+$(c\vec v)\times\vec w = c\,(\vec v\times\vec w)$;
+$\vec v\times(\vec w + \vec u) = \vec v\times\vec w + \vec v\times\vec u$;
+$\vec v\times\vec w = \vec 0$ exactly when $\vec v$ and $\vec w$ are
+parallel; and $\|\vec v\times\vec w\| = \|\vec v\|\,\|\vec w\|\sin\theta$.
+
+\section*{Exercises}
+\begin{enumerate}
+  \item Compute $(2, -1)\times(1, 4)$ in the plane. Which way does the
+    second vector lie from the first?
+  \item Compute $(1, 2, 3)\times(4, 5, 6)$ and check that the result is
+    perpendicular to both vectors.
+  \item Find the area of the triangle with corners $(0,0,0)$, $(1,0,2)$ and
+    $(0,3,1)$.
+  \item Use the right-hand rule to find $\hat\jmath\times\hat k$ and
+    $\hat k\times\hat\jmath$.
+\end{enumerate}
+
+\paragraph{Answers.}
+1.~$2\cdot 4 - (-1)\cdot 1 = 9 > 0$: counterclockwise.
+2.~$(2\cdot6 - 3\cdot5,\ 3\cdot4 - 1\cdot6,\ 1\cdot5 - 2\cdot4) = (-3, 6, -3)$;
+$-3 + 12 - 9 = 0$ and $-12 + 30 - 18 = 0$.
+3.~$(1,0,2)\times(0,3,1) = (-6, -1, 3)$, of length $\sqrt{46}$; the
+triangle is half the parallelogram, $\tfrac12\sqrt{46}\approx 3.39$.
+4.~$\hat\jmath\times\hat k = \hat\imath$ and
+$\hat k\times\hat\jmath = -\hat\imath$.
+
+\end{document}

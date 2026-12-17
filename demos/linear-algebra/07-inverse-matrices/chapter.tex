@@ -1,0 +1,193 @@
+% Adapted from 3Blue1Brown's "Inverse matrices, column space and null space"
+% (Essence of Linear Algebra, chapter 7). CC BY-NC-SA 4.0, see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{Inverse Matrices, Column Space and Null Space}
+\author{Essence of Linear Algebra, Chapter 7}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A system of linear equations asks which vector a linear transformation sends
+to a given target. Read that way, the questions every course asks about
+systems (is there a solution? is it unique? what do all solutions look
+like?) become questions about how the transformation moves space. When it
+keeps all dimensions it can be undone, and the inverse matrix solves the
+system. When it flattens space, the column space tells us which targets can
+be reached and the null space tells us how many inputs reach each one.
+\end{abstract}
+
+\section{Systems of equations as transformations}\label{sec:systems}
+Consider the system
+\begin{equation}\label{eq:system}
+  \begin{aligned}
+    2x + \phantom{3}y &= 3, \\
+    x + 3y &= 4.
+  \end{aligned}
+\end{equation}
+Collecting the coefficients into a matrix and the unknowns into a vector
+writes it as one equation,
+\begin{equation}\label{eq:Axv}
+  \underbrace{\begin{bmatrix} 2 & 1 \\ 1 & 3 \end{bmatrix}}_{A}
+  \underbrace{\begin{bmatrix} x \\ y \end{bmatrix}}_{\vec x}
+  = \underbrace{\begin{bmatrix} 3 \\ 4 \end{bmatrix}}_{\vec v}.
+\end{equation}
+Every system of linear equations has this form $A\vec x = \vec v$, with as
+many rows as equations and as many columns as unknowns. The matrix is a
+linear transformation, so the system asks: \emph{which vector $\vec x$ lands
+on $\vec v$ when space is moved by $A$?} In the opening of the scene the
+yellow vector is the answer, and Figure~\ref{fig:lands} shows it arriving on
+the pink target.
+
+\begin{figure}
+  \centering
+  \pview[time=5, width=0.85]
+  \caption{Under $A$ the solution $\vec x = (1, 1)$ lands exactly on
+    $\vec v = (3, 4)$.}
+  \label{fig:lands}
+\end{figure}
+
+\section{Playing the transformation backwards}\label{sec:inverse}
+Here $\det A = 2\cdot 3 - 1\cdot 1 = 5 \neq 0$, so $A$ does not flatten the
+plane. Such a transformation can be run in reverse: every point of the plane
+is the image of exactly one point, and the map that sends each image back to
+where it came from is again linear.
+
+\paragraph{Definition.} The \textbf{inverse} of a square matrix $A$ is the
+matrix $A^{-1}$ with
+\begin{equation}\label{eq:inverse}
+  A^{-1}A = I = AA^{-1},
+\end{equation}
+where $I$ is the identity, the transformation that leaves every vector where
+it is. It exists exactly when $\det A \neq 0$.
+
+Undoing a counterclockwise quarter turn is a clockwise quarter turn;
+undoing a shear that pushes $\hat\jmath$ one unit right is a shear that
+pushes it one unit left. For $2\times 2$ matrices there is a short formula,
+\begin{equation}\label{eq:inv2}
+  \begin{bmatrix} a & b \\ c & d \end{bmatrix}^{-1}
+  = \frac{1}{ad - bc}\begin{bmatrix} d & -b \\ -c & a \end{bmatrix},
+\end{equation}
+which shows plainly why a zero determinant forbids an inverse. For our
+system,
+\begin{equation}\label{eq:solve}
+  \vec x = A^{-1}\vec v
+  = \frac15\begin{bmatrix} 3 & -1 \\ -1 & 2 \end{bmatrix}
+    \begin{bmatrix} 3 \\ 4 \end{bmatrix}
+  = \frac15\begin{bmatrix} 5 \\ 5 \end{bmatrix}
+  = \begin{bmatrix} 1 \\ 1 \end{bmatrix}.
+\end{equation}
+In the scene, after $A$ has played, $A^{-1}$ plays and carries the grid,
+and $\vec v$ with it, back to the start; the vector that ends on $(1, 1)$ is
+the solution. The same reasoning holds for $n$ equations in $n$ unknowns:
+if $\det A \neq 0$ the system has exactly one solution,
+$\vec x = A^{-1}\vec v$. (In practice one solves by elimination rather than
+by forming $A^{-1}$, but the picture is the same.)
+
+\section{When space is flattened: column space and rank}\label{sec:column}
+If $\det A = 0$, the transformation squashes space into something lower
+dimensional and no inverse can exist: a function cannot send one point of a
+line back to a whole line of points. The system may still have solutions,
+but only if the target lies in the flattened image.
+
+\paragraph{Definition.} The \textbf{column space} of $A$ is the set of all
+outputs $A\vec x$. Since $A\vec x = x_1\vec a_1 + \dots + x_n\vec a_n$ for
+the columns $\vec a_k$, it is the span of the columns. The \textbf{rank} of
+$A$ is the dimension of its column space. A matrix whose rank equals its
+number of columns is said to have \textbf{full rank}.
+
+So $A\vec x = \vec v$ has a solution exactly when $\vec v$ lies in the column
+space. The rank says how severe the flattening is. The scene moves into
+space with
+\begin{equation}\label{eq:P}
+  P = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ \tfrac12 & \tfrac12 & 1 \end{bmatrix}.
+\end{equation}
+Its third column is the sum of the first two, so all three lie in one plane,
+$z = \tfrac12(x + y)$, and the lattice of space collapses onto it
+(Figure~\ref{fig:rank2}): $\det P = 0$ and $\operatorname{rank} P = 2$. A
+$3\times 3$ system with this matrix is solvable for targets on that plane
+and for no others.
+
+\begin{figure}
+  \centering
+  \pview[time=22, width=0.85]
+  \caption{$P$ flattens space onto its column space, the teal plane. The
+    faint yellow line is the set of vectors that were sent to the origin.}
+  \label{fig:rank2}
+\end{figure}
+
+\section{The null space}\label{sec:null}
+Flattening a dimension means that many vectors share each output. The
+origin is the clearest case: for a full-rank matrix only $\vec 0$ lands on
+$\vec 0$, but $P$ sends the whole line through $(1, 1, -1)$ there, since
+$P(1, 1, -1)^{\mathsf T} = (1 + 0 - 1,\ 0 + 1 - 1,\ \tfrac12 + \tfrac12 - 1)
+= \vec 0$. Figure~\ref{fig:before} shows the line just before it collapses.
+
+\begin{figure}
+  \centering
+  \pview[time=16, width=0.85]
+  \caption{The lattice of space with the null space of $P$ in yellow, just
+    before $P$ plays.}
+  \label{fig:before}
+\end{figure}
+
+\paragraph{Definition.} The \textbf{null space} (or \textbf{kernel}) of $A$
+is the set of vectors $\vec x$ with $A\vec x = \vec 0$. It always contains
+$\vec 0$ and is closed under sums and scaling, so it is a line, a plane, and
+so on, through the origin.
+
+The null space describes every solution set, not just that of
+$A\vec x = \vec 0$. If $\vec x_p$ is one solution of $A\vec x = \vec v$, then
+$A(\vec x_p + \vec n) = \vec v + \vec 0$ for every $\vec n$ in the null
+space, and every solution arises this way. So the solutions form a copy of
+the null space shifted to pass through $\vec x_p$.
+
+The more space is flattened, the larger the null space. The last part of the
+scene plays a rank-one matrix,
+\begin{equation}\label{eq:Q}
+  Q = \begin{bmatrix} 1 & 1 & 0 \\ 1 & 1 & 0 \\ \tfrac12 & \tfrac12 & 0 \end{bmatrix},
+  \qquad
+  Q\begin{bmatrix} x \\ y \\ z \end{bmatrix} = (x + y)\begin{bmatrix} 1 \\ 1 \\ \tfrac12 \end{bmatrix}.
+\end{equation}
+Everything lands on the line through $(2, 2, 1)$, and the whole plane
+$x + y = 0$ (in yellow) lands on the origin (Figure~\ref{fig:rank1}). For
+$n\times n$ matrices the two dimensions always add up:
+\begin{equation}\label{eq:ranknullity}
+  \operatorname{rank} A + \dim(\text{null space of } A) = n,
+\end{equation}
+as in $2 + 1 = 3$ for $P$ and $1 + 2 = 3$ for $Q$.
+
+\begin{figure}
+  \centering
+  \pview[time=33, width=0.85]
+  \caption{$Q$ flattens space onto a line (rank 1); the yellow plane
+    $x + y = 0$ is its null space.}
+  \label{fig:rank1}
+\end{figure}
+
+\section*{Exercises}
+\begin{enumerate}
+  \item Find the inverse of $\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}$
+    and check that the product with the original is $I$.
+  \item Is $\vec v = (1, 2, \tfrac32)$ in the column space of $P$? If so,
+    describe all solutions of $P\vec x = \vec v$.
+  \item Find the rank and the null space of
+    $\begin{bmatrix} 1 & 2 & 3 \\ 2 & 4 & 6 \\ 1 & 2 & 3 \end{bmatrix}$.
+  \item Explain why a square matrix whose null space contains a nonzero
+    vector cannot have an inverse.
+\end{enumerate}
+
+\paragraph{Answers.}
+1.~$\det = -2$, so the inverse is
+$\begin{bmatrix} -2 & 1 \\ \tfrac32 & -\tfrac12 \end{bmatrix}$.
+2.~Yes, since $\tfrac12(1 + 2) = \tfrac32$. One solution is $(1, 2, 0)$, and
+all of them are $(1, 2, 0) + t\,(1, 1, -1)$.
+3.~Every column is a multiple of $(1, 2, 1)$, so the rank is $1$; the null
+space is the plane $x + 2y + 3z = 0$.
+4.~Both $\vec n$ and $\vec 0$ land on $\vec 0$, so no function can send
+$\vec 0$ back to both.
+
+\end{document}

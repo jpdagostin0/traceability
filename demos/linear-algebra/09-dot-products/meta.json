@@ -1,0 +1,20 @@
+{
+  "title": "Dot products and duality",
+  "series": "linear-algebra",
+  "order": 9,
+  "summary": "The dot product as projection, and why it equals multiplying coordinates: projecting onto a line is a linear map to the number line, its 1x2 matrix is a vector on its side, and every such map has a dual vector.",
+  "level": "introductory",
+  "sources": [
+    {
+      "file": "_2016/eola/chapter7.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2016/eola/chapter7.py"
+    }
+  ],
+  "video": {
+    "title": "Dot products and duality | Chapter 9, Essence of linear algebra",
+    "url": "https://www.youtube.com/watch?v=LyGKycYT2v0"
+  },
+  "thumbnail": {
+    "time": 7
+  }
+}

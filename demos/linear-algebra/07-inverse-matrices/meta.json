@@ -1,0 +1,20 @@
+{
+  "title": "Inverse matrices, column space and null space",
+  "series": "linear-algebra",
+  "order": 7,
+  "summary": "A system of equations asks which vector lands on a target. Invertible matrices can be played backwards; matrices that flatten space have a column space of reachable targets and a null space of vectors sent to zero.",
+  "level": "introductory",
+  "sources": [
+    {
+      "file": "_2016/eola/chapter6.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2016/eola/chapter6.py"
+    }
+  ],
+  "video": {
+    "title": "Inverse matrices, column space and null space | Chapter 7, Essence of linear algebra",
+    "url": "https://www.youtube.com/watch?v=uQhTuRlWMxw"
+  },
+  "thumbnail": {
+    "time": 22
+  }
+}

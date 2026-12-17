@@ -1,0 +1,183 @@
+% Adapted from 3Blue1Brown's "Cross products in the light of linear
+% transformations" (Essence of Linear Algebra, chapter 11). CC BY-NC-SA 4.0,
+% see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{Cross Products in the Light of Linear Transformations}
+\author{Essence of Linear Algebra, Chapter 11}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Chapter 10 gave two descriptions of the cross product: a geometric one (a
+vector perpendicular to the parallelogram of $\vec v$ and $\vec w$, as long
+as its area, pointing by the right-hand rule) and a formula, remembered as
+a determinant with $\hat\imath$, $\hat\jmath$, $\hat k$ in it. This chapter
+shows why they agree. The argument uses two earlier ideas together: a
+determinant measures volume, and every linear map from space to the number
+line is a dot product with some vector.
+\end{abstract}
+
+\section{The plan}\label{sec:plan}
+The argument has three steps.
+\begin{enumerate}
+  \item Use $\vec v$ and $\vec w$ to define a linear map $f$ from space to
+    the number line.
+  \item By duality (Chapter 9) there is exactly one vector $\vec p$ with
+    $f(\vec x) = \vec p\cdot\vec x$ for every $\vec x$. Compute $\vec p$
+    and find the cross product formula.
+  \item Describe $f$ geometrically, and read off what $\vec p$ must be:
+    perpendicular, of length equal to the area, by the right-hand rule.
+\end{enumerate}
+
+\section{A volume that depends on one vector}\label{sec:function}
+Fix $\vec v$ and $\vec w$ and let a third vector $\vec x = (x, y, z)$ vary.
+The three span a parallelepiped, and by Chapter 6 its signed volume is a
+determinant. Define
+\begin{equation}\label{eq:f}
+  f(\vec x) = \det\begin{bmatrix} x & v_1 & w_1 \\ y & v_2 & w_2 \\ z & v_3 & w_3 \end{bmatrix},
+\end{equation}
+the matrix with columns $\vec x$, $\vec v$, $\vec w$. The scene draws the
+parallelepiped and shows $f(\vec x)$ in the corner (Figure~\ref{fig:solid}).
+
+\begin{figure}
+  \centering
+  \pview[time=4, width=0.85]
+  \caption{The parallelepiped on $\vec x$ (orange), $\vec v$ and $\vec w$,
+    with its signed volume $f(\vec x)$.}
+  \label{fig:solid}
+\end{figure}
+
+The function $f$ is linear. Algebraically, a determinant is linear in each
+column. Geometrically the reason is visible in the scene. The volume is the
+area of the base, the parallelogram of $\vec v$ and $\vec w$, times the
+height of $\vec x$ above it, counted negative below it. Sliding $\vec x$
+parallel to the base does not change the height, and the readout does not
+change. Moving $\vec x$ through the base makes the height, and the volume,
+pass through zero and turn negative (Figure~\ref{fig:negative}). The height
+of a sum is the sum of the heights, and scaling $\vec x$ scales its height,
+so $f$ is linear.
+
+\begin{figure}
+  \centering
+  \pview[time=11, width=0.85]
+  \caption{With $\vec x$ below the parallelogram the orientation of
+    $(\vec x, \vec v, \vec w)$ is reversed and the volume is negative.}
+  \label{fig:negative}
+\end{figure}
+
+\section{The dual vector and the formula}\label{sec:formula}
+A linear map from space to the number line is given by a $1\times 3$
+matrix, and by duality it is a dot product with a fixed vector $\vec p$:
+\begin{equation}\label{eq:dual}
+  f(\vec x) = \vec p\cdot\vec x \qquad\text{for every } \vec x .
+\end{equation}
+To find $\vec p$, expand the determinant~\eqref{eq:f} along its first
+column:
+\begin{equation}\label{eq:expand}
+  f(\vec x) = x\,(v_2w_3 - v_3w_2) + y\,(v_3w_1 - v_1w_3) + z\,(v_1w_2 - v_2w_1).
+\end{equation}
+The coefficients of $x$, $y$ and $z$ are the coordinates of $\vec p$:
+\begin{equation}\label{eq:p}
+  \vec p = \begin{bmatrix} v_2w_3 - v_3w_2 \\ v_3w_1 - v_1w_3 \\ v_1w_2 - v_2w_1 \end{bmatrix},
+\end{equation}
+which is exactly the cross product formula of Chapter 10. This also
+explains the determinant with $\hat\imath$, $\hat\jmath$ and $\hat k$ in its
+first column. Writing the basis vectors where $x$, $y$ and $z$ stood is a
+way of saying ``collect the coefficients of $x$, $y$ and $z$ as the
+coordinates of a vector''. That vector is $\vec p$.
+
+So the formula computes the dual vector of $f$. What remains is to see why
+that dual vector has the geometric properties of the cross product.
+
+\section{What the dual vector must be}\label{sec:geometry}
+Two descriptions of the same number $f(\vec x)$ are now available.
+
+\paragraph{As a volume.} $f(\vec x)$ is the area $A$ of the parallelogram
+of $\vec v$ and $\vec w$, times the signed height of $\vec x$ above it,
+which is the component of $\vec x$ along a unit vector $\hat n$
+perpendicular to the parallelogram. The sign is positive on the side where
+$(\vec x, \vec v, \vec w)$ is right-handed, which is the side where
+$(\vec v, \vec w, \vec x)$ is right-handed: moving the first column to the
+end is two column swaps and does not change the sign. That is the side
+$\hat n$ points to when it is chosen by the right-hand rule from $\vec v$ to
+$\vec w$. So $f(\vec x) = A\,(\hat n\cdot\vec x)$.
+
+\paragraph{As a dot product.} $\vec p\cdot\vec x$ is the length of
+$\vec p$ times the component of $\vec x$ along the direction of $\vec p$.
+
+These agree for every $\vec x$, and a linear map has only one dual vector,
+so $\vec p = A\,\hat n$. Thus $\vec p$ is perpendicular to $\vec v$ and
+$\vec w$, its length is the area $A$, and it points by the right-hand rule.
+That is the geometric definition of $\vec v\times\vec w$, so
+\begin{equation}\label{eq:result}
+  \det\bigl[\,\vec x\ \ \vec v\ \ \vec w\,\bigr] = (\vec v\times\vec w)\cdot\vec x
+  \qquad\text{for every } \vec x,
+\end{equation}
+and the formula and the picture describe the same vector.
+
+The scene checks this numerically. For $\vec v = (2, 0, 0.4)$ and
+$\vec w = (0.4, 1.6, 0.3)$, formula~\eqref{eq:p} gives
+$\vec p = (-0.64, -0.44, 3.2)$, of length
+$\sqrt{10.8432}\approx 3.29$, the area of the parallelogram. When the
+dashed height and $\vec p$ appear, a second readout computes
+$\vec p\cdot\vec x$, and as $\vec x$ moves the two readouts agree
+(Figures~\ref{fig:dual} and~\ref{fig:wander}). Placing $\vec x$ at height
+$1$ gives volume $3.29$, the area times $1$.
+
+\begin{figure}
+  \centering
+  \pview[time=19, width=0.85]
+  \caption{The height of $\vec x$ above the parallelogram (dashed) and the
+    dual vector $\vec p = \vec v\times\vec w$: the volume equals
+    $\vec p\cdot\vec x$.}
+  \label{fig:dual}
+\end{figure}
+
+\begin{figure}
+  \centering
+  \pview[time=25, width=0.85]
+  \caption{Wherever $\vec x$ goes, $\det[\vec x\ \vec v\ \vec w]$ and
+    $\vec p\cdot\vec x$ agree.}
+  \label{fig:wander}
+\end{figure}
+
+\section{Consequences}\label{sec:consequences}
+Identity~\eqref{eq:result} makes several facts immediate. Taking
+$\vec x = \vec v$ gives a determinant with two equal columns, which is
+zero, so $(\vec v\times\vec w)\cdot\vec v = 0$; likewise for $\vec w$. The
+volume of the parallelepiped on any three vectors is the \emph{scalar triple
+product} $\vec x\cdot(\vec v\times\vec w)$. And because a determinant
+changes sign when two columns are swapped,
+$\vec w\times\vec v = -\vec v\times\vec w$.
+
+\section*{Exercises}
+\begin{enumerate}
+  \item With $\vec v = \hat\imath$ and $\vec w = \hat\jmath$, compute
+    $f(\vec x) = \det[\vec x\ \hat\imath\ \hat\jmath]$. Which vector is
+    dual to $f$?
+  \item Find the volume of the parallelepiped on $\vec x = (1, 2, 3)$,
+    $\vec v = (2, 0, 0)$ and $\vec w = (0, 1, 1)$ in two ways: as a
+    determinant and as $(\vec v\times\vec w)\cdot\vec x$.
+  \item For which $\vec x$ is $\det[\vec x\ \vec v\ \vec w] = 0$? Describe
+    the set geometrically.
+  \item Explain using~\eqref{eq:result} why $\vec v\times\vec w = \vec 0$
+    when $\vec v$ and $\vec w$ are parallel.
+\end{enumerate}
+
+\paragraph{Answers.}
+1.~Expanding gives $f(x, y, z) = z$, so the dual vector is $(0, 0, 1) =
+\hat k = \hat\imath\times\hat\jmath$.
+2.~$\vec v\times\vec w = (0, -2, 2)$ and $(0, -2, 2)\cdot(1, 2, 3) = 2$;
+the determinant with columns $\vec x, \vec v, \vec w$ is also $2$.
+3.~The $\vec x$ lying in the plane spanned by $\vec v$ and $\vec w$ (if
+they are not parallel): those are the $\vec x$ perpendicular to
+$\vec v\times\vec w$.
+4.~Then $\vec x$, $\vec v$, $\vec w$ always lie in one plane, so every
+volume is $0$. The only vector whose dot product with every $\vec x$ is $0$
+is $\vec 0$.
+
+\end{document}
