@@ -68,34 +68,34 @@ export function presentByReadback(source: HTMLCanvasElement, target: HTMLCanvasE
     const { device } = config;
     const frame = texture;
     const swapRedBlue = config.format.startsWith('bgra');
-    const target = ensureStaging(frame.width, frame.height);
+    const stage = ensureStaging(frame.width, frame.height);
     try {
       const encoder = device.createCommandEncoder();
-      encoder.copyTextureToBuffer({ texture: frame }, { buffer: target.buffer, bytesPerRow: target.bytesPerRow }, [
-        target.width,
-        target.height,
+      encoder.copyTextureToBuffer({ texture: frame }, { buffer: stage.buffer, bytesPerRow: stage.bytesPerRow }, [
+        stage.width,
+        stage.height,
       ]);
       device.queue.submit([encoder.finish()]);
-      await target.buffer.mapAsync(mapRead);
-      const rows = new Uint8Array(target.buffer.getMappedRange());
-      const image = new ImageData(target.width, target.height);
+      await stage.buffer.mapAsync(mapRead);
+      const rows = new Uint8Array(stage.buffer.getMappedRange());
+      const image = new ImageData(stage.width, stage.height);
       const pixels = new Uint32Array(image.data.buffer);
-      for (let y = 0; y < target.height; y++) {
-        const row = new Uint32Array(rows.buffer, rows.byteOffset + y * target.bytesPerRow, target.width);
-        const out = y * target.width;
+      for (let y = 0; y < stage.height; y++) {
+        const row = new Uint32Array(rows.buffer, rows.byteOffset + y * stage.bytesPerRow, stage.width);
+        const out = y * stage.width;
         if (swapRedBlue) {
-          for (let x = 0; x < target.width; x++) {
+          for (let x = 0; x < stage.width; x++) {
             const p = row[x]!;
             pixels[out + x] = (p & 0xff00ff00) | ((p >>> 16) & 0xff) | ((p & 0xff) << 16) | 0xff000000;
           }
         } else {
-          for (let x = 0; x < target.width; x++) pixels[out + x] = row[x]! | 0xff000000;
+          for (let x = 0; x < stage.width; x++) pixels[out + x] = row[x]! | 0xff000000;
         }
       }
-      target.buffer.unmap();
-      if (output.canvas.width !== target.width || output.canvas.height !== target.height) {
-        output.canvas.width = target.width;
-        output.canvas.height = target.height;
+      stage.buffer.unmap();
+      if (output.canvas.width !== stage.width || output.canvas.height !== stage.height) {
+        output.canvas.width = stage.width;
+        output.canvas.height = stage.height;
       }
       output.putImageData(image, 0, 0);
     } catch {
