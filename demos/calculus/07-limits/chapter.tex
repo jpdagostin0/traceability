@@ -1,0 +1,166 @@
+% Adapted from 3Blue1Brown's "Limits, L'Hôpital's rule, and epsilon delta
+% definitions" (Essence of Calculus, chapter 7). CC BY-NC-SA 4.0, see
+% demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{Limits, L'H\^opital's Rule and $\varepsilon$--$\delta$}
+\author{Essence of Calculus, Chapter 7}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The earlier chapters spoke of ``tiny nudges'' $dx$ and treated $df/dx$ as a
+ratio of small numbers. Limits make that precise without ever dividing by an
+infinitely small quantity. This chapter defines the derivative as a limit,
+states the $\varepsilon$--$\delta$ definition of a limit and plays it on a
+graph, and then turns the derivative back on limits: L'H\^opital's rule
+evaluates a quotient that tends to $0/0$ by comparing how fast its two parts
+vanish.
+\end{abstract}
+
+\section{The derivative as a limit}\label{sec:derivative}
+For the cube function at $x = 2$, nudge the input by a genuine, finite
+amount $h$ and compare the change of output with the nudge:
+\begin{equation}\label{eq:quotient}
+  q(h) = \frac{(2 + h)^3 - 2^3}{h} = 12 + 6h + h^2 \qquad (h \neq 0).
+\end{equation}
+This is the slope of the secant through $(2, 8)$ and $(2 + h, (2+h)^3)$. The
+formula has a meaning for every $h$ except $h = 0$, where it reads $0/0$. Its
+graph is a parabola with a single point missing, the hole the scene draws at
+$(0, 12)$. As $h$ approaches 0 from either side the values close in on 12:
+at $h = \pm 0.02$ they are $11.8804$ and $12.1204$ (Figure~\ref{fig:hole}).
+
+\begin{quote}
+\textbf{Definition (derivative).}
+\[
+  \frac{df}{dx}(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}.
+\]
+\end{quote}
+
+So $\frac{d}{dx}x^3 = 12$ at $x = 2$, in agreement with $3x^2$. The notation
+$dx$ in earlier chapters can be read as a stand-in for a small but ordinary
+$h$, with the tacit understanding that we report the value the ratio
+approaches. Nothing is ever infinitely small; the limit is a statement about
+what happens for all sufficiently small, ordinary nudges.
+
+\begin{figure}
+  \centering
+  \pview[time=9.5, width=0.6]
+  \caption{The difference quotient of $x^3$ at 2 is undefined at $h = 0$, but
+    approaches 12 from both sides.}
+  \label{fig:hole}
+\end{figure}
+
+\section{The $\varepsilon$--$\delta$ definition}\label{sec:epsdelta}
+``Approaches'' needs a definition that does not itself appeal to motion.
+The standard one is phrased as a game. A challenger names a tolerance
+$\varepsilon > 0$ around the proposed limit $L$; you must answer with a
+distance $\delta > 0$ around the input $a$ such that every input within
+$\delta$ of $a$ (other than $a$ itself) has its output within $\varepsilon$
+of $L$.
+
+\begin{quote}
+\textbf{Definition (limit).} $\lim_{x \to a} f(x) = L$ means: for every
+$\varepsilon > 0$ there is a $\delta > 0$ such that
+\[
+  0 < |x - a| < \delta \quad\Longrightarrow\quad |f(x) - L| < \varepsilon .
+\]
+\end{quote}
+
+In the scene the red band is the output range $(12 - \varepsilon,
+12 + \varepsilon)$ and the green band the input range $(-\delta, \delta)$;
+the part of the graph above the green band, drawn in yellow, stays inside the
+red one (Figure~\ref{fig:epsdelta}). For $q$ we can name $\delta$ exactly.
+Since $q(h) - 12 = 6h + h^2$, which increases with $h$ for $h > -3$, the
+binding side is $h > 0$, and solving $6h + h^2 = \varepsilon$ gives
+\begin{equation}\label{eq:delta}
+  \delta(\varepsilon) = \sqrt{9 + \varepsilon} - 3 .
+\end{equation}
+For $h < 0$ the error $6|h| - h^2$ is smaller still. With $\varepsilon = 1$
+this gives $\delta = \sqrt{10} - 3 \approx 0.162$; with $\varepsilon = 0.3$,
+$\delta \approx 0.0496$. However small the challenge, an answer exists, which
+is exactly what $\lim_{h \to 0} q(h) = 12$ asserts.
+
+\begin{figure}
+  \centering
+  \pview[time=16, width=0.6]
+  \caption{Every $\varepsilon$-band around 12 (red) has a $\delta$-band around
+    0 (green) whose part of the graph stays inside it.}
+  \label{fig:epsdelta}
+\end{figure}
+
+\textbf{A limit that does not exist.} Let $s(x) = 1$ for $x > 0$ and
+$s(x) = -1$ for $x < 0$. Propose any $L$ and take $\varepsilon = \tfrac12$.
+Every interval around 0, however short, contains inputs with output 1 and
+inputs with output $-1$, two numbers 2 apart, so they cannot both be within
+$\tfrac12$ of $L$. No $\delta$ answers, and $\lim_{x \to 0} s(x)$ does not
+exist.
+
+\section{L'H\^opital's rule}\label{sec:lhopital}
+Consider
+\begin{equation*}
+  \lim_{x \to 1} \frac{\sin(\pi x)}{x^2 - 1}.
+\end{equation*}
+At $x = 1$ both numerator and denominator are 0, so plugging in tells us
+nothing. The scene draws $\sin(\pi x)$ in green, $x^2 - 1$ in red, and their
+quotient in yellow, with a hole at $x = 1$. Both green and red graphs cross
+zero at $x = 1$; what matters is how steeply. A small step $dx$ away from 1
+changes the numerator by about its derivative times $dx$,
+$\pi\cos(\pi)\,dx = -\pi\,dx$, and the denominator by about $2x\,dx = 2\,dx$.
+Near $x = 1$ the quotient is therefore close to
+\begin{equation}\label{eq:lhopital-example}
+  \frac{-\pi\,dx}{2\,dx} = -\frac{\pi}{2} \approx -1.5708 ,
+\end{equation}
+and the approximation improves as $dx$ shrinks. At $x = 1.002$ the scene
+shows $-0.0062831 / 0.004004 \approx -1.5692$ (Figure~\ref{fig:lhopital}).
+
+\begin{quote}
+\textbf{Theorem (L'H\^opital's rule).} Let $f$ and $g$ be differentiable near
+$a$ with $f(a) = g(a) = 0$ and $g'(x) \neq 0$ for $x \neq a$ near $a$. If
+$\lim_{x \to a} f'(x)/g'(x)$ exists, then
+\[
+  \lim_{x \to a} \frac{f(x)}{g(x)} = \lim_{x \to a} \frac{f'(x)}{g'(x)} .
+\]
+In particular, if $f'$ and $g'$ are continuous at $a$ and $g'(a) \neq 0$, the
+limit is $f'(a)/g'(a)$.
+\end{quote}
+
+\begin{figure}
+  \centering
+  \pview[time=29, width=0.6]
+  \caption{Numerator and denominator both vanish at $x = 1$; their ratio near
+    1 is the ratio of their slopes, $-\pi/2$.}
+  \label{fig:lhopital}
+\end{figure}
+
+There is a pleasant reciprocity here. Derivatives are defined by limits of
+the form $0/0$, and L'H\^opital's rule uses derivatives to compute such
+limits. The rule cannot, however, be used to evaluate the very limits that
+define the derivatives it relies on: computing $\lim_{x\to0} \sin(x)/x$ with
+L'H\^opital presupposes $\frac{d}{dx}\sin x = \cos x$, which is usually
+proved from that limit.
+
+\section*{Exercises}
+\begin{enumerate}
+  \item Evaluate $\lim_{x \to 0} \dfrac{e^x - 1 - x}{x^2}$.
+  \item In the $\varepsilon$--$\delta$ game for $q$, what $\delta$ answers
+    $\varepsilon = 0.01$?
+  \item Use the definition to show $\lim_{x \to 3}(2x + 1) = 7$: given
+    $\varepsilon$, which $\delta$ works?
+  \item Evaluate $\lim_{x \to 2} \dfrac{x^3 - 8}{x^2 - 4}$ both by factoring
+    and by L'H\^opital's rule.
+\end{enumerate}
+
+\subsection*{Answers}
+\begin{enumerate}
+  \item Apply the rule twice: $\frac{e^x - 1}{2x} \to \frac{e^x}{2} \to \frac12$.
+  \item $\delta = \sqrt{9.01} - 3 \approx 0.00167$.
+  \item $|2x + 1 - 7| = 2|x - 3|$, so $\delta = \varepsilon/2$.
+  \item $\frac{(x-2)(x^2 + 2x + 4)}{(x-2)(x+2)} \to \frac{12}{4} = 3$; by the
+    rule, $\frac{3x^2}{2x} = \frac{12}{4} = 3$.
+\end{enumerate}
+
+\end{document}
