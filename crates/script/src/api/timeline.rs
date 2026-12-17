@@ -99,67 +99,17 @@ fn track(
     shared: &Rc<Shared>,
     (name, keys, opts): (String, Table, Option<Table>),
 ) -> mlua::Result<AnyUserData> {
-    let error =
-        |message: String| mlua::Error::runtime(format!("pipeline.timeline.track: {message}"));
-    let mut keyframes = Vec::with_capacity(keys.raw_len());
-    for (i, key) in keys.sequence_values::<Value>().enumerate() {
-        let Value::Table(key) = key? else {
-            return Err(error(format!(
-                "keyframe {} must be a table {{ time, value, easing }}",
-                i + 1
-            )));
-        };
-        let number = |index: usize, field: &str| -> mlua::Result<Option<f64>> {
-            let value = match key.raw_get::<Value>(index)? {
-                Value::Nil => key.raw_get::<Value>(field)?,
-                value => value,
-            };
-            Ok(as_number(&value).filter(|n| n.is_finite()))
-        };
-        let (Some(time), Some(value)) = (number(1, "time")?, number(2, "value")?) else {
-            return Err(error(format!(
-                "keyframe {} needs a numeric time and value",
-                i + 1
-            )));
-        };
-        let easing = match key.raw_get::<Value>(3)? {
-            Value::Nil => key.raw_get::<Value>("easing")?,
-            value => value,
-        };
-        let easing = match easing {
-            Value::Nil => Easing::Linear,
-            Value::String(s) => Easing::from_name(&s.to_str()?).ok_or_else(|| {
-                let names: Vec<_> = Easing::NAMES
-                    .iter()
-                    .map(|(n, _)| format!("'{n}'"))
-                    .collect();
-                error(format!(
-                    "keyframe {} has unknown easing '{}' (use {})",
-                    i + 1,
-                    s.display(),
-                    names.join(", ")
-                ))
-            })?,
-            other => {
-                return Err(error(format!(
-                    "keyframe {} easing must be a string, got {}",
-                    i + 1,
-                    other.type_name()
-                )));
-            }
-        };
-        keyframes.push(Keyframe {
-            time,
-            value,
-            easing,
-        });
-    }
+    let keyframes = keys
+        .sequence_values::<Value>()
+        .enumerate()
+        .map(|(i, key)| keyframe(i + 1, key?))
+        .collect::<mlua::Result<Vec<_>>>()?;
     let unit = match opts {
         Some(opts) => match opts.get::<Value>("unit")? {
             Value::Nil => String::new(),
             Value::String(s) => s.to_str()?.to_owned(),
             other => {
-                return Err(error(format!(
+                return Err(track_error(format!(
                     "opts.unit must be a string, got {}",
                     other.type_name()
                 )));
@@ -168,7 +118,7 @@ fn track(
         None => String::new(),
     };
     let track = Track::new(name, unit, keyframes)
-        .ok_or_else(|| error("a track needs at least one keyframe".to_owned()))?;
+        .ok_or_else(|| track_error("a track needs at least one keyframe".to_owned()))?;
     let track = Rc::new(track);
     {
         let mut tracks = shared
@@ -183,6 +133,56 @@ fn track(
     lua.create_userdata(TrackHandle {
         track,
         shared: Rc::clone(shared),
+    })
+}
+
+fn track_error(message: String) -> mlua::Error {
+    mlua::Error::runtime(format!("pipeline.timeline.track: {message}"))
+}
+
+/// Reads keyframe number `n`, `{ time, value, easing }` by position or by name.
+fn keyframe(n: usize, key: Value) -> mlua::Result<Keyframe> {
+    let Value::Table(key) = key else {
+        return Err(track_error(format!(
+            "keyframe {n} must be a table {{ time, value, easing }}"
+        )));
+    };
+    let field = |index: usize, name: &str| match key.raw_get::<Value>(index)? {
+        Value::Nil => key.raw_get::<Value>(name),
+        value => Ok(value),
+    };
+    let number = |index, name| -> mlua::Result<Option<f64>> {
+        Ok(as_number(&field(index, name)?).filter(|n| n.is_finite()))
+    };
+    let (Some(time), Some(value)) = (number(1, "time")?, number(2, "value")?) else {
+        return Err(track_error(format!(
+            "keyframe {n} needs a numeric time and value"
+        )));
+    };
+    let easing = match field(3, "easing")? {
+        Value::Nil => Easing::Linear,
+        Value::String(s) => Easing::from_name(&s.to_str()?).ok_or_else(|| {
+            let names: Vec<_> = Easing::NAMES
+                .iter()
+                .map(|(n, _)| format!("'{n}'"))
+                .collect();
+            track_error(format!(
+                "keyframe {n} has unknown easing '{}' (use {})",
+                s.display(),
+                names.join(", ")
+            ))
+        })?,
+        other => {
+            return Err(track_error(format!(
+                "keyframe {n} easing must be a string, got {}",
+                other.type_name()
+            )));
+        }
+    };
+    Ok(Keyframe {
+        time,
+        value,
+        easing,
     })
 }
 
