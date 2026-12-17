@@ -2,7 +2,7 @@
 import katex from 'katex';
 
 /** Splits `text` into plain and `$...$` math runs; `\$` is a literal dollar. */
-export function splitTex(text: string): { math: boolean; text: string }[] {
+function splitTex(text: string): { math: boolean; text: string }[] {
   const runs: { math: boolean; text: string }[] = [];
   let current = '';
   let math = false;

@@ -1,8 +1,6 @@
 // Freehand strokes in UV space, drawn onto the annotation canvas.
 import type { Stroke } from '../../engine/types';
 
-export type { Stroke };
-
 /** A UV coordinate, `v` running top to bottom. */
 export interface UV {
   u: number;
@@ -40,12 +38,14 @@ export function drawSegment(ctx: CanvasRenderingContext2D, size: number, a: UV, 
   return true;
 }
 
+/** Draws a round dot the width of the current pen. */
 export function drawDot(ctx: CanvasRenderingContext2D, size: number, at: UV) {
   ctx.beginPath();
   ctx.arc(at.u * size, at.v * size, ctx.lineWidth / 2, 0, Math.PI * 2);
   ctx.fill();
 }
 
+/** Sets the context's colour and width to the stroke's, with round ends. */
 export function setPen(ctx: CanvasRenderingContext2D, stroke: Pick<Stroke, 'color' | 'width'>) {
   ctx.strokeStyle = stroke.color;
   ctx.fillStyle = stroke.color;
@@ -54,6 +54,7 @@ export function setPen(ctx: CanvasRenderingContext2D, stroke: Pick<Stroke, 'colo
   ctx.lineJoin = 'round';
 }
 
+/** Draws a whole stroke, lifting the pen at NaN pairs and jumps. */
 export function drawStroke(ctx: CanvasRenderingContext2D, size: number, stroke: Stroke) {
   setPen(ctx, stroke);
   let last: UV | null = null;

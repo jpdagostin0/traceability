@@ -18,7 +18,7 @@ interface ElementDrawingContext extends CanvasRenderingContext2D {
   drawElementImage(element: Element, dx: number, dy: number, dw: number, dh: number): void;
 }
 
-export function supportsHtmlInCanvas(): boolean {
+function supportsHtmlInCanvas(): boolean {
   return (
     typeof CanvasRenderingContext2D !== 'undefined' &&
     'drawElementImage' in CanvasRenderingContext2D.prototype &&
@@ -107,6 +107,11 @@ function htmlToImage(surface: HTMLElement, size: number, onPixels: (rgba: Uint8C
   };
 }
 
+/**
+ * Keeps `surface` laid out off screen and hands its pixels to `onPixels`
+ * after every `invalidate`, using HTML-in-Canvas unless `prefer` rules it out
+ * or the browser lacks it.
+ */
 export function createRasterizer(
   surface: HTMLElement,
   size: number,

@@ -8,6 +8,7 @@ const labelReach = 0.06;
 /** Fraction of the shape's size within which a callout anchor counts as hovered. */
 const calloutReach = 0.15;
 
+/** The tooltip for a hovered point and the annotation it emphasises. */
 export interface HoverResult {
   tooltip: HoverDetails;
   /** Index of the hovered script label, if any. */
@@ -38,6 +39,7 @@ function uvDistance(a: { u: number; v: number }, b: { u: number; v: number }): n
 
 const fixed = (x: number) => Number(x.toFixed(3)).toString();
 
+/** What to show for a hover pick at `pointer`; null when the pointer is off the model. */
 export function describeHover(
   pick: PickEvent,
   pointer: { x: number; y: number },

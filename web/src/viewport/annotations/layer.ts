@@ -7,8 +7,8 @@ import 'katex/dist/katex.min.css';
 import './annotations.css';
 import { palettes } from '../../theme/monokai';
 import { createRasterizer, type RasterMode, type Rasterizer } from './raster';
-import type { Annotations, Pen, SceneLabel } from '../../engine/types';
-import { drawDot, drawSegment, drawStroke, setPen, type Stroke, type UV } from './strokes';
+import type { Annotations, Pen, SceneLabel, Stroke } from '../../engine/types';
+import { drawDot, drawSegment, drawStroke, setPen, type UV } from './strokes';
 import { typeset } from './tex';
 
 export interface AnnotationLayerOptions {
