@@ -11,9 +11,11 @@ import {
   decodeObj,
   decodeSamples,
   decodeViewEvent,
+  renderStill as renderStillCommand,
   resetCamera,
   responseError,
   responseLogs,
+  setCamera,
   setTexture,
   setTheme,
   setTool,
@@ -21,7 +23,8 @@ import {
   type ScriptCall,
 } from './messages';
 import { ScriptClient, ScriptFailure, spawnScriptWorker } from './script';
-import type { Engine, EngineState, ObjExport, Pen, ScriptProblem } from './types';
+import { encodePng, StillWaiters } from './still';
+import type { Engine, EngineState, ObjExport, Pen, ScriptProblem, StillOptions, ViewSpec } from './types';
 import { ViewHost, type ViewStatus } from './view';
 import type { ScriptResponse } from '../proto/pipeline';
 
@@ -35,6 +38,8 @@ export interface EngineOptions {
 
 const maxLogs = 500;
 const timelineSamples = 128;
+/** Quiet milliseconds after the last annotation texture before stills count as stale. */
+const textureSettle = 300;
 
 export function createPipelineEngine(options: EngineOptions = {}): Engine {
   let state: EngineState = {
@@ -55,12 +60,32 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
   };
   const listeners = new Set<() => void>();
 
+  /** Resolved on the next change of state or of the script stage; stills wait on it. */
+  let wakeups: (() => void)[] = [];
+  const changed = () => new Promise<void>((resolve) => wakeups.push(resolve));
+  function wake() {
+    const due = wakeups;
+    wakeups = [];
+    due.forEach((resolve) => resolve());
+  }
+
   /** Replaces the state only when a field actually changed, so selectors stay stable. */
   const set = (patch: Partial<EngineState>) => {
     const changed = (Object.keys(patch) as (keyof EngineState)[]).some((key) => !Object.is(state[key], patch[key]));
     if (!changed) return;
     state = { ...state, ...patch };
     listeners.forEach((listener) => listener());
+    wake();
+  };
+
+
+  const bumpScene = () => set({ sceneRevision: state.sceneRevision + 1 });
+  /** Strokes and labels send a texture per change; stills go stale once they settle. */
+  let textureTimer = 0;
+  let stroking = false;
+  const textureChanged = () => {
+    clearTimeout(textureTimer);
+    if (!stroking) textureTimer = window.setTimeout(bumpScene, textureSettle);
   };
 
   const appendLogs = (response: ScriptResponse, reset = false) => {
@@ -80,7 +105,10 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
   );
   const layer = new AnnotationLayer({
     raster: options.raster,
-    onRaster: (size, rgba) => view.command(setTexture(size, size, rgba), 'texture'),
+    onRaster: (size, rgba) => {
+      view.command(setTexture(size, size, rgba), 'texture');
+      textureChanged();
+    },
   });
   const labelInput = new LabelInput(view.overlay);
   const script = new ScriptClient({ spawn: options.spawnScript ?? spawnScriptWorker, timeout: options.timeout ?? 5000 });
@@ -110,9 +138,13 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
     stageFailed = true;
     if (!error.restarted) return;
     pause();
+    reloadAfterRestart(call);
+  };
+
+  /** The fresh worker has no script. Reload it unless loading is what hung,
+   * so the scrubber works again for the times that do return. */
+  const reloadAfterRestart = (call: ScriptCall) => {
     loaded = false;
-    // The fresh worker has no script. Reload it unless loading is what hung,
-    // so the scrubber works again for the times that do return.
     if (call.kind !== 'load' && source !== null && pendingSource === null) {
       pendingSource = source;
       void loadNext(false);
@@ -182,11 +214,13 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
         report(problem);
         return;
       }
+      const reloaded = source === call.source;
       source = call.source;
       loaded = true;
       const info = decodeInfo(response);
       const time = Math.min(Math.max(state.time, 0), info.duration);
-      set({ info, time });
+      // Reloading the same source after a worker restart changes nothing a still shows.
+      set({ info, time, ...(reloaded && !evaluate ? {} : { sceneRevision: state.sceneRevision + 1 }) });
       if (!evaluate || ofGeneration !== generation || pendingSource !== null) return;
       requestFrame(time);
       void requestSamples();
@@ -194,6 +228,7 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
       onFailure(error, call);
     } finally {
       loading = false;
+      wake();
       if (pendingSource !== null) void loadNext();
       else void pumpFrame();
     }
@@ -230,11 +265,15 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
 
   const onPick = (pick: PickEvent) => {
     if (state.tool === 'draw') {
-      if (pick.phase === 'down' && pick.uv) layer.beginStroke(pick.uv, state.pen);
-      else if (pick.phase === 'move') layer.extendStroke(pick.uv);
+      if (pick.phase === 'down' && pick.uv) {
+        stroking = true;
+        layer.beginStroke(pick.uv, state.pen);
+      } else if (pick.phase === 'move') layer.extendStroke(pick.uv);
       else if (pick.phase === 'up') {
         if (pick.uv) layer.extendStroke(pick.uv);
         layer.endStroke();
+        stroking = false;
+        textureChanged();
       }
     } else if (state.tool === 'label' && pick.phase === 'down' && pick.uv) {
       const at = pick.uv;
@@ -243,11 +282,75 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
     }
   };
 
+  const stills = new StillWaiters();
+
   function onViewEvent(bytes: Uint8Array) {
     const event = decodeViewEvent(bytes);
     if (event?.kind === 'ready') set({ status: 'ready', statusMessage: null, adapter: event.adapter });
     else if (event?.kind === 'pick') onPick(event.pick);
+    else if (event?.kind === 'camera') set({ camera: event.pose });
+    else if (event?.kind === 'still') stills.receive(event.still);
   }
+
+  /**
+   * Stills asked for while the view starts or a script loads wait for them
+   * instead of failing, so figures typeset at page load still render.
+   */
+  const whenRenderable = async () => {
+    for (;;) {
+      if (state.status === 'unsupported' || state.status === 'failed') {
+        throw new Error(state.statusMessage ?? 'WebGPU is not available, so views cannot be rendered.');
+      }
+      const scriptBusy = loading || pendingSource !== null;
+      if (state.status === 'ready' && !scriptBusy) {
+        if (!loaded) throw new Error('No script is loaded, so the view cannot be rendered.');
+        return;
+      }
+      await changed();
+    }
+  };
+
+  /** The frame at `time` for a still, without touching the playhead or `state`. */
+  const stillFrame = async (time: number): Promise<Uint8Array> => {
+    for (;;) {
+      await whenRenderable();
+      const call: ScriptCall = { kind: 'evaluate', time };
+      try {
+        const { bytes, response } = await script.request(call);
+        const problem = responseError(response);
+        if (problem) {
+          const line = problem.line === null ? '' : ` (line ${problem.line})`;
+          throw new Error(`The script failed at t = ${time.toFixed(3)} s${line}: ${problem.message}`);
+        }
+        return bytes;
+      } catch (error) {
+        if (!(error instanceof ScriptFailure)) throw error;
+        // A new script replaced the queued request: render from that one instead.
+        if (error.message === 'cancelled') continue;
+        if (error.restarted) reloadAfterRestart(call);
+        throw new Error(error.message);
+      }
+    }
+  };
+
+  const renderOne = async (spec: ViewSpec, options: StillOptions): Promise<Blob> => {
+    const width = Math.max(1, Math.round(options.width));
+    const height = Math.max(1, Math.round(options.height));
+    const frame = await stillFrame(spec.time);
+    // The view may have failed while the script ran.
+    await whenRenderable();
+    const { id, answer } = stills.next();
+    view.command(renderStillCommand(id, frame, spec.camera, width, height), `still-${id}`);
+    const still = await answer;
+    if (!still) throw new Error('The 3D view did not answer in time.');
+    if (still.rgba.length !== still.width * still.height * 4 || still.rgba.length === 0) {
+      throw new Error('The 3D view could not render this view.');
+    }
+    return encodePng(still.width, still.height, still.rgba);
+  };
+
+  /** Stills are served one at a time, in the order they were asked for. */
+  let stillQueue: Promise<unknown> = Promise.resolve();
 
   const engine: Engine = {
     getState: () => state,
@@ -292,6 +395,7 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
     resetCamera: () => view.command(resetCamera(), 'camera'),
     setDark(next) {
       if (next === dark) return;
+      if (dark !== null) bumpScene();
       dark = next;
       const palette = next ? palettes.dark : palettes.light;
       view.command(setTheme(next, palette.background, palette.comment, palette.cyan), 'theme');
@@ -308,8 +412,13 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
     showView(spec) {
       pause();
       engine.seek(spec.time);
+      view.command(setCamera(spec.camera), 'camera');
     },
-    renderStill: () => Promise.reject(new Error('Rendering stills is not implemented yet.')),
+    renderStill(spec, options) {
+      const still = stillQueue.then(() => renderOne(spec, options));
+      stillQueue = still.catch(() => undefined);
+      return still;
+    },
   };
 
   engine.setDark(getColorMode() === 'dark');
