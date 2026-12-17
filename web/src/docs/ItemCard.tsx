@@ -81,7 +81,11 @@ export const ItemCard = memo(function ItemCard({ item, language }: { item: ApiIt
           <code>{highlight(item.signature, language) ?? item.signature}</code>
         </pre>
       )}
-      {item.brief && <p className="doc-brief">{item.brief}</p>}
+      {item.brief && (
+        <div className="doc-brief">
+          <Markdown inline>{item.brief}</Markdown>
+        </div>
+      )}
       {item.params.length > 0 && <Params params={item.params} language={language} />}
       {item.returns.length > 0 && <Returns returns={item.returns} language={language} />}
       <Markdown>{item.description}</Markdown>
