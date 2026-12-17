@@ -7,6 +7,7 @@ import type { PanelId } from './layout';
 import { LatexPanel, LuaPanel, TypesetPanel, ViewportPanel } from './panels';
 import { PdfButton } from './PdfButton';
 import { TileBar, tileInfo } from './TileBar';
+import { useEngineFiles } from './useEngineFiles';
 
 export interface WorkspaceProps {
   layout: MosaicNode<PanelId>;
@@ -34,6 +35,7 @@ function preview(title: string) {
 
 /** The resizable, rearrangeable panels of the playground. */
 export function Workspace({ layout, onChange, onRelease, latex, setLatex, lua, setLua }: WorkspaceProps) {
+  useEngineFiles(lua);
   const resetButton = (label: string, value: string, set: (v: string) => void) => (
     <ConfirmButton
       icon="bi-arrow-counterclockwise"
