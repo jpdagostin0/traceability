@@ -1,0 +1,106 @@
+# Build recipes. `just --list` shows them all.
+
+set shell := ["sh", "-eu", "-c"]
+
+root := justfile_directory()
+tools := root / ".tools"
+target := "wasm32-unknown-unknown"
+flatc_version := "26.12.11"
+wasi_sdk_version := "34"
+lua_ls_version := "3.19.4"
+
+# Lists the recipes.
+default:
+    @just --list
+
+# Downloads flatc, the WASI SDK and lua-language-server into .tools/.
+tools:
+    #!/bin/sh
+    set -eu
+    tools="{{tools}}"
+    mkdir -p "$tools/bin"
+    case "$(uname -m)" in
+        x86_64) wasi_arch=x86_64; luals_arch=x64 ;;
+        aarch64 | arm64) wasi_arch=arm64; luals_arch=arm64 ;;
+        *) echo "unsupported architecture: $(uname -m)" >&2; exit 1 ;;
+    esac
+    fetch() { curl -fsSL --retry 3 -o "$2" "$1"; }
+    if [ ! -x "$tools/bin/flatc" ]; then
+        echo "fetching flatc {{flatc_version}}"
+        fetch "https://github.com/google/flatbuffers/releases/download/v{{flatc_version}}/Linux.flatc.binary.clang%2B%2B-18.zip" "$tools/flatc.zip"
+        unzip -o -q "$tools/flatc.zip" -d "$tools/bin"
+        chmod +x "$tools/bin/flatc"
+        rm "$tools/flatc.zip"
+    fi
+    if [ -z "${WASI_SDK_PATH:-}" ] && [ ! -d "$tools/wasi-sdk" ]; then
+        echo "fetching wasi-sdk {{wasi_sdk_version}}"
+        name="wasi-sdk-{{wasi_sdk_version}}.0-$wasi_arch-linux"
+        fetch "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-{{wasi_sdk_version}}/$name.tar.gz" "$tools/wasi-sdk.tar.gz"
+        tar -xzf "$tools/wasi-sdk.tar.gz" -C "$tools"
+        mv "$tools/$name" "$tools/wasi-sdk"
+        rm "$tools/wasi-sdk.tar.gz"
+    fi
+    if [ ! -x "$tools/lua-language-server/bin/lua-language-server" ]; then
+        echo "fetching lua-language-server {{lua_ls_version}}"
+        mkdir -p "$tools/lua-language-server"
+        fetch "https://github.com/LuaLS/lua-language-server/releases/download/{{lua_ls_version}}/lua-language-server-{{lua_ls_version}}-linux-$luals_arch.tar.gz" "$tools/luals.tar.gz"
+        tar -xzf "$tools/luals.tar.gz" -C "$tools/lua-language-server"
+        rm "$tools/luals.tar.gz"
+    fi
+    echo "tools ready in $tools"
+
+# Regenerates the FlatBuffers bindings for Rust and TypeScript from schema/.
+proto:
+    #!/bin/sh
+    set -eu
+    flatc="${FLATC:-{{tools}}/bin/flatc}"
+    [ -x "$flatc" ] || just tools
+    rust_out="{{root}}/crates/proto/src/generated"
+    ts_out="{{root}}/web/src/proto"
+    rm -rf "$rust_out" "$ts_out"
+    "$flatc" --rust --gen-all --gen-object-api --rust-module-root-file -o "$rust_out" "{{root}}/schema/pipeline.fbs"
+    "$flatc" --ts --gen-all --gen-object-api -o "$ts_out" "{{root}}/schema/pipeline.fbs"
+
+# Builds the script stage (Lua 5.1) into web/src/wasm/script. Profile: dev or release.
+wasm-script profile="release":
+    #!/bin/sh
+    set -eu
+    # Lua is C: compile it with the WASI SDK and link WASI libc into the module.
+    # The browser supplies the WASI imports (web/src/engine/wasi.ts).
+    sdk="${WASI_SDK_PATH:-{{tools}}/wasi-sdk}"
+    [ -x "$sdk/bin/clang" ] || just tools
+    lib="$sdk/share/wasi-sysroot/lib/wasm32-wasip1"
+    CC_wasm32_unknown_unknown="$sdk/bin/clang" \
+    AR_wasm32_unknown_unknown="$sdk/bin/llvm-ar" \
+    CFLAGS_wasm32_unknown_unknown="--target=wasm32-wasip1" \
+    CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS="-Lnative=$lib/eh -Lnative=$lib -lstatic=c++abi -lstatic=unwind -lstatic=wasi-emulated-process-clocks -lstatic=c" \
+        cargo build -p pipeline-script --lib --target {{target}} --target-dir "{{root}}/target/script" {{ if profile == "release" { "--release" } else { "" } }}
+    wasm-bindgen --target web --out-dir "{{root}}/web/src/wasm/script" \
+        "{{root}}/target/script/{{target}}/{{ if profile == "release" { "release" } else { "debug" } }}/pipeline_script.wasm"
+
+# Builds the Bevy view into web/src/wasm/view. Profile: dev or release.
+wasm-view profile="release":
+    cargo build -p pipeline-view --lib --target {{target}} --target-dir "{{root}}/target/view" {{ if profile == "release" { "--release" } else { "" } }}
+    wasm-bindgen --target web --out-dir "{{root}}/web/src/wasm/view" \
+        "{{root}}/target/view/{{target}}/{{ if profile == "release" { "release" } else { "debug" } }}/pipeline_view.wasm"
+
+# Builds both wasm stages. Profile: dev or release.
+wasm profile="release": (wasm-script profile) (wasm-view profile)
+
+# Regenerates web/src/generated/api.json and lua/library/pipeline.lua. `just docs --check` only checks.
+docs *args:
+    cargo run -q -p pipeline-docgen -- {{args}}
+
+# Installs the web dependencies.
+npm:
+    cd web && npm ci
+
+# Runs the dev server (with the lua-language-server bridge).
+dev: npm
+    cd web && npm run dev
+
+# Runs the Rust tests, the docs check and the web typecheck.
+check:
+    cargo test
+    just docs --check
+    cd web && npm run typecheck
