@@ -2,8 +2,11 @@
 // and annotation layer, exposed to React as one store.
 import { getColorMode } from '../theme/colorMode';
 import { palettes } from '../theme/monokai';
+import { labelCode, strokeCode } from '../viewport/annotations/code';
 import { AnnotationLayer } from '../viewport/annotations/layer';
 import { LabelInput } from '../viewport/annotations/labelInput';
+import { CalloutOverlay } from '../viewport/overlay/callouts';
+import { describeHover } from '../viewport/overlay/hover';
 import type { RasterMode } from '../viewport/annotations/raster';
 import {
   decodeFrame,
@@ -24,7 +27,19 @@ import {
 } from './messages';
 import { ScriptClient, ScriptFailure, spawnScriptWorker } from './script';
 import { encodePng, StillWaiters } from './still';
-import type { Engine, EngineState, ObjExport, Pen, ProjectFile, ScriptProblem, StillOptions, ViewSpec } from './types';
+import type {
+  AnnotationSink,
+  Engine,
+  EngineState,
+  ObjExport,
+  Pen,
+  ProjectFile,
+  SceneShape,
+  ScriptProblem,
+  StillOptions,
+  Stroke,
+  ViewSpec,
+} from './types';
 import { ViewHost, type ViewStatus } from './view';
 import type { ScriptResponse } from '../proto/pipeline';
 
@@ -107,10 +122,15 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
     raster: options.raster,
     onRaster: (size, rgba) => {
       view.command(setTexture(size, size, rgba), 'texture');
-      textureChanged();
+      if (!layer.takeTransient()) textureChanged();
     },
   });
   const labelInput = new LabelInput(view.overlay);
+  const callouts = new CalloutOverlay(view.overlay);
+  let shapes: SceneShape[] = [];
+  let sink: AnnotationSink | null = null;
+  /** Writes a finished stroke into the script; false keeps it a session annotation. */
+  const strokeToCode = (stroke: Stroke) => sink?.({ kind: 'add', lines: strokeCode(stroke) }) ?? false;
   const script = new ScriptClient({ spawn: options.spawnScript ?? spawnScriptWorker, timeout: options.timeout ?? 5000 });
 
   let dark: boolean | null = null;
@@ -170,8 +190,12 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
         return;
       }
       view.frame(bytes);
-      const { stats, labels } = decodeFrame(response);
-      layer.setScriptLabels(labels);
+      const scene = decodeFrame(response);
+      layer.setScriptLabels(scene.labels);
+      layer.setScriptStrokes(scene.strokes);
+      callouts.setCallouts(scene.callouts);
+      shapes = scene.shapes;
+      const stats = scene.stats;
       set(stageFailed ? { frame: stats } : { frame: stats, problem: null });
     } catch (error) {
       onFailure(error, call);
@@ -266,7 +290,19 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
     set({ playing: false });
   }
 
+  const onHover = (pick: PickEvent) => {
+    const details = describeHover(pick, view.pointer, shapes, layer.getScriptLabels(), callouts.getCallouts());
+    callouts.showTooltip(details?.tooltip ?? null);
+    layer.highlightScriptLabel(details?.label ?? null);
+    callouts.highlight(details?.callout ?? null);
+  };
+
   const onPick = (pick: PickEvent) => {
+    if (pick.phase === 'hover') {
+      onHover(pick);
+      return;
+    }
+    callouts.showTooltip(null);
     if (state.tool === 'draw') {
       if (pick.phase === 'down' && pick.uv) {
         stroking = true;
@@ -274,14 +310,17 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
       } else if (pick.phase === 'move') layer.extendStroke(pick.uv);
       else if (pick.phase === 'up') {
         if (pick.uv) layer.extendStroke(pick.uv);
-        layer.endStroke();
+        layer.endStroke(strokeToCode);
         stroking = false;
         textureChanged();
       }
     } else if (state.tool === 'label' && pick.phase === 'down' && pick.uv) {
       const at = pick.uv;
       const color = state.pen.color;
-      labelInput.open(view.lastPointer.x, view.lastPointer.y, (text) => layer.addLabel(at, text, color));
+      labelInput.open(view.lastPointer.x, view.lastPointer.y, (text) => {
+        const inScript = sink?.({ kind: 'add', lines: [labelCode(at.u, at.v, text, color)] }) ?? false;
+        layer.addLabel(at, text, color, inScript);
+      });
     }
   };
 
@@ -292,6 +331,7 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
     if (event?.kind === 'ready') set({ status: 'ready', statusMessage: null, adapter: event.adapter });
     else if (event?.kind === 'pick') onPick(event.pick);
     else if (event?.kind === 'camera') set({ camera: event.pose });
+    else if (event?.kind === 'moved') callouts.setCamera({ pose: event.pose, fov: event.fov });
     else if (event?.kind === 'still') stills.receive(event.still);
   }
 
@@ -387,7 +427,7 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
     pause,
     setTool(tool) {
       if (tool !== 'label') labelInput.close();
-      if (tool !== 'draw') layer.endStroke();
+      if (tool !== 'draw') layer.endStroke(strokeToCode);
       view.command(setTool(tool), 'tool');
       set({ tool });
     },
@@ -395,8 +435,15 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
       const next = { ...state.pen, ...pen };
       if (next.color !== state.pen.color || next.width !== state.pen.width) set({ pen: next });
     },
-    clearAnnotations: () => layer.clear(),
+    clearAnnotations() {
+      layer.clear();
+      sink?.({ kind: 'clear' });
+    },
     resetCamera: () => view.command(resetCamera(), 'camera'),
+    setCameraView: (preset) => view.command(resetCamera(preset), 'camera'),
+    setAnnotationSink(next) {
+      sink = next;
+    },
     setDark(next) {
       if (next === dark) return;
       if (dark !== null) bumpScene();

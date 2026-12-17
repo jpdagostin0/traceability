@@ -19,6 +19,8 @@ export class ViewHost {
   readonly overlay = document.createElement('div');
   /** Last pointer press over the canvas, in stage pixels. */
   lastPointer = { x: 0, y: 0 };
+  /** Where the pointer last moved over the stage, in stage pixels. */
+  pointer = { x: 0, y: 0 };
 
   private readonly canvas = document.createElement('canvas');
   /** Shows the frames when they are read back instead of presented (see readback.ts). */
@@ -43,6 +45,14 @@ export class ViewHost {
       (event) => {
         const box = this.stage.getBoundingClientRect();
         this.lastPointer = { x: event.clientX - box.left, y: event.clientY - box.top };
+      },
+      { capture: true },
+    );
+    this.stage.addEventListener(
+      'pointermove',
+      (event) => {
+        const box = this.stage.getBoundingClientRect();
+        this.pointer = { x: event.clientX - box.left, y: event.clientY - box.top };
       },
       { capture: true },
     );
