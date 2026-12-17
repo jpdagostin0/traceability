@@ -24,7 +24,7 @@ function flushEditor(key: HistoryKey) {
 }
 
 /** Records every pending editor text, for example when focus leaves an editor. */
-export function flushEditorHistory() {
+function flushEditorHistory() {
   for (const key of [...timers.keys()]) flushEditor(key);
 }
 

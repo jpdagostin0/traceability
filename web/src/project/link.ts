@@ -1,5 +1,5 @@
 /** The query parameter holding a share payload. */
-export const shareParam = 's';
+const shareParam = 's';
 
 /** The link that opens `payload`: this page, its hash route kept. */
 export function shareUrl(payload: string, location: Location = window.location): string {

@@ -21,7 +21,7 @@ export interface ConsoleSnapshot {
 }
 
 /** `print('warning: ...')` and `print('error: ...')` are the script's way to raise a level. */
-export function logLevel(line: string): LogLevel {
+function logLevel(line: string): LogLevel {
   if (/^\s*(error|err|fatal)\b[:\s]/i.test(line)) return 'error';
   if (/^\s*(warning|warn)\b[:\s]/i.test(line)) return 'warn';
   return 'info';

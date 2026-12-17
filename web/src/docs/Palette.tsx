@@ -19,7 +19,7 @@ const names: { key: keyof Colors; name: string }[] = [
 ];
 
 /** `#a6e22e` -> `0xa6e22e`, the integer `pass:setColor` takes. */
-export const luaLiteral = (hex: string) => `0x${hex.slice(1).toLowerCase()}`;
+const luaLiteral = (hex: string) => `0x${hex.slice(1).toLowerCase()}`;
 
 /** The active theme's colours as swatches; a click copies the Lua literal or the hex code. */
 export function Palette() {

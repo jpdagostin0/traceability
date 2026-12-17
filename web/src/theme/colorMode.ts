@@ -46,7 +46,7 @@ function apply() {
 
 apply();
 
-export function getTheme(): Theme {
+function getTheme(): Theme {
   return theme;
 }
 
@@ -73,7 +73,7 @@ export function setColorMode(mode: ColorMode) {
   setTheme(themeForMode(mode).id);
 }
 
-export function subscribeTheme(listener: () => void): () => void {
+function subscribeTheme(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
