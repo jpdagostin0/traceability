@@ -4,6 +4,7 @@
 mod allocator;
 #[cfg(target_arch = "wasm32")]
 mod host;
+pub mod measure;
 mod respond;
 pub mod timeline;
 
