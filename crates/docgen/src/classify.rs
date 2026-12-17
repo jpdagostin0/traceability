@@ -249,7 +249,13 @@ fn lua_sections(
             let root = sig.root().to_owned();
             let (section, kind, base_id) = if is_module_root(&root, &modules) {
                 let section = sig.path[..sig.path.len() - 1].join(".");
-                let kind = if entry.doc.callback || sig.function_keyword {
+                // Functions directly on the global table are the script's
+                // callbacks; library functions live in sub-tables.
+                let direct = root == GLOBAL && sig.path.len() == 2 && !sig.method;
+                let kind = if entry.doc.callback
+                    || sig.function_keyword
+                    || (direct && sig.params.is_some())
+                {
                     ItemKind::Callback
                 } else if sig.params.is_none() {
                     ItemKind::Field
@@ -598,6 +604,25 @@ mod tests {
             ("util", "Helpers.")
         );
         assert_eq!(section.items[0].kind, ItemKind::Function);
+    }
+
+    #[test]
+    fn global_functions_are_callbacks() {
+        let (docs, _) = build_from(
+            "/// @brief A.\n/// @lua pipeline.draw(pass)\nfn a() {}\n/// @brief B.\n/// @lua pipeline.math.f()\nfn b() {}\n",
+        );
+        let kinds: Vec<ItemKind> = docs.references[0]
+            .sections
+            .iter()
+            .flat_map(|s| s.items.iter().map(|i| i.kind))
+            .collect();
+        assert_eq!(kinds, [ItemKind::Callback, ItemKind::Function]);
+    }
+
+    #[test]
+    fn impl_block_docs_count() {
+        let (docs, _) = build_from("/// @luamodule Pass\n/// Draws.\nimpl UserData for Pass {}\n");
+        assert_eq!(docs.references[0].sections[0].summary, "Draws.");
     }
 
     #[test]

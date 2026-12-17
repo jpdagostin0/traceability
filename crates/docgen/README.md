@@ -25,7 +25,7 @@ are printed and the files are still written.
 Every `.rs` file under each crate's `src/`, parsed with `syn`. Doc comments
 are collected from functions, methods in `impl` blocks, structs and their
 fields, enums and variants, traits and their methods, type aliases, consts,
-statics, macros, modules (`//!`), and also from statements inside function
+statics, macros, `impl` blocks, modules (`//!`), and also from statements inside function
 bodies, so a comment can sit on the line that registers a Lua function:
 
 ```rust
@@ -70,12 +70,16 @@ These are not in the ERD; they cover what it leaves open.
 
 | Signature | Kind |
 |---|---|
-| `function pipeline.draw(pass)`, or any signature plus `@callback` | `callback` |
+| `function pipeline.draw(pass)`, `pipeline.draw(pass)` (a function directly on `pipeline`), or any signature plus `@callback` | `callback` |
 | `pipeline.timeline.track(name, keyframes, opts)` | `function` |
 | `pass:surface(fn, opts)` | `method` |
 | `t.timeline.duration` (no parentheses) | `field` |
 
-The JSON `signature` of a callback drops the `function` keyword.
+The JSON `signature` of a callback drops the `function` keyword. Library
+functions live in sub-tables (`pipeline.timeline`, `pipeline.math`), so
+anything called directly on `pipeline` is a callback the script defines. In
+the definitions a callback is a typed field, which still type-checks calls
+should a plain function ever be added there.
 
 **Fields.** A field is either `@lua <name>` without parentheses plus
 `@type `<type>``, or one line:
