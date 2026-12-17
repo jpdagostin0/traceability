@@ -10,6 +10,7 @@ use bevy_panorbit_camera::PanOrbitCamera;
 use pipeline_proto as proto;
 
 use crate::model::Model;
+use crate::parts::Kind;
 use crate::scene::Theme;
 
 /// Vertical field of view of the perspective camera.
@@ -26,6 +27,8 @@ pub struct Style {
     pub background: Option<Color>,
     /// Unlit colours painted in order rather than lit and depth tested.
     pub flat_shading: bool,
+    /// Width:height of a frame kept whole on narrower canvases.
+    pub frame_aspect: Option<f32>,
 }
 
 impl Default for Style {
@@ -36,6 +39,7 @@ impl Default for Style {
             grid: true,
             background: None,
             flat_shading: false,
+            frame_aspect: None,
         }
     }
 }
@@ -54,6 +58,7 @@ impl Style {
                 .background()
                 .map(|c| Color::srgba(c.r(), c.g(), c.b(), c.a())),
             flat_shading: view.shading() == proto::Shading::Flat,
+            frame_aspect: (view.frame_aspect() > 0.0).then_some(view.frame_aspect()),
         }
     }
 
@@ -62,20 +67,33 @@ impl Style {
         self.flat_shading
     }
 
-    /// The camera projection: an orthographic camera shows
-    /// `2 radius tan(FOV / 2)` from top to bottom (the orbit camera sets its
-    /// scale to the radius), what the perspective one shows at its focus.
-    pub fn projection(&self) -> Projection {
+    /// The vertical field of view on a canvas of `aspect` (width / height):
+    /// [`FOV`], widened when the canvas is narrower than the frame to keep.
+    pub fn fov(&self, aspect: f32) -> f32 {
+        let widen = match self.frame_aspect {
+            Some(frame) if aspect > 0.0 => (frame / aspect).max(1.0),
+            _ => 1.0,
+        };
+        2.0 * ((FOV / 2.0).tan() * widen).atan()
+    }
+
+    /// The camera projection for a canvas of `aspect`: an orthographic
+    /// camera shows `2 radius tan(fov / 2)` from top to bottom (the orbit
+    /// camera sets its scale to the radius), what the perspective one shows
+    /// at its focus.
+    pub fn projection(&self, aspect: f32) -> Projection {
+        let fov = self.fov(aspect);
         if self.orthographic {
             Projection::Orthographic(OrthographicProjection {
                 scaling_mode: ScalingMode::FixedVertical {
-                    viewport_height: 2.0 * (FOV / 2.0).tan(),
+                    viewport_height: 2.0 * (fov / 2.0).tan(),
                 },
                 ..OrthographicProjection::default_3d()
             })
         } else {
             Projection::Perspective(PerspectiveProjection {
-                fov: FOV,
+                fov,
+                aspect_ratio: aspect,
                 ..default()
             })
         }
@@ -102,13 +120,53 @@ pub fn orthographic_distance() -> f32 {
 pub fn plugin(app: &mut App) {
     app.init_resource::<Style>().add_systems(
         Update,
-        apply
-            .after(crate::model::show_frame)
-            .after(crate::commands::apply)
-            .run_if(|style: Res<Style>, theme: Res<Theme>| {
-                style.is_changed() || theme.is_changed()
-            }),
+        (
+            apply
+                .after(crate::model::show_frame)
+                .after(crate::commands::apply)
+                .run_if(|style: Res<Style>, theme: Res<Theme>| {
+                    style.is_changed() || theme.is_changed()
+                }),
+            fit_frame.after(apply),
+        ),
     );
+}
+
+/// The vertical field of view `projection` shows, as the page's overlay
+/// projects with it.
+pub fn projection_fov(projection: &Projection) -> f32 {
+    match projection {
+        Projection::Perspective(perspective) => perspective.fov,
+        Projection::Orthographic(OrthographicProjection {
+            scaling_mode: ScalingMode::FixedVertical { viewport_height },
+            ..
+        }) => 2.0 * (viewport_height / 2.0).atan(),
+        _ => FOV,
+    }
+}
+
+/// Keeps the field of view fitting the frame as the canvas changes shape.
+fn fit_frame(
+    style: Res<Style>,
+    mut camera: Single<(&Camera, &mut Projection), With<PanOrbitCamera>>,
+) {
+    let (camera, projection) = &mut *camera;
+    let Some(size) = camera.logical_viewport_size() else {
+        return;
+    };
+    let fov = style.fov(size.x / size.y.max(1.0));
+    if (projection_fov(projection.bypass_change_detection()) - fov).abs() < 1e-5 {
+        return;
+    }
+    match &mut **projection {
+        Projection::Perspective(perspective) => perspective.fov = fov,
+        Projection::Orthographic(orthographic) => {
+            orthographic.scaling_mode = ScalingMode::FixedVertical {
+                viewport_height: 2.0 * (fov / 2.0).tan(),
+            };
+        }
+        _ => {}
+    }
 }
 
 /// Applies the style to the interactive camera, the background and the
@@ -123,16 +181,17 @@ fn apply(
 ) {
     clear.0 = style.background.unwrap_or(theme.background);
     let (orbit, projection, tonemapping) = &mut *camera;
-    let wanted = style.projection();
+    // `fit_frame` sets the field of view for the canvas.
+    let wanted = style.projection(1.0);
     if std::mem::discriminant(&**projection) != std::mem::discriminant(&wanted) {
         **projection = wanted;
         orbit.force_update = true;
     }
     **tonemapping = style.tonemapping();
     orbit.orbit_sensitivity = if style.orbit { 1.0 } else { 0.0 };
-    for handle in model.materials() {
-        if let Some(mut material) = materials.get_mut(handle) {
-            material.unlit = style.flat_shading;
+    for kind in Kind::ALL {
+        if let Some(mut material) = materials.get_mut(model.material(kind)) {
+            material.unlit = style.flat_shading || kind.unlit();
         }
     }
 }
