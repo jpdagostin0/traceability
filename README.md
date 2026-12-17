@@ -7,9 +7,9 @@ parametrically, animates it along a timeline, and annotates its surface.
 Live at <https://tr.jpld001.workers.dev>. See [docs/ERD.md](docs/ERD.md) for
 the design.
 
-## Demos
+## Textbooks
 
-The **Demos** tab turns 3Blue1Brown's videos into textbook chapters, each
+The **Textbooks** tab turns 3Blue1Brown's videos into textbook chapters, each
 with its scene running live beside the text; any chapter opens in the
 Playground as a project. Chapters live in [demos/](demos/README.md), one
 folder each (`meta.json`, `chapter.tex`, `scene.lua`, extra files), and are

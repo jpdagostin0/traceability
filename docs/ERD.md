@@ -18,7 +18,7 @@ rendered from HTML are drawn onto its surface.
 - R1. Tiled, resizable panels (react-mosaic): LaTeX editor, Lua editor,
   Compiled (LaTeX output) and Render (viewport) by default, plus Console,
   Files and Timeline shown from the Windows menu. Layout survives a reload.
-- R2. Top toolbar: **Playground**, **Demos** (section 11), **Docs**, **Code**
+- R2. Top toolbar: **Playground**, **Docs**, **Textbooks** (section 11), **Code**
   (link to `https://github.com/jpdagostin0/traceability`), **Projects** (open,
   rename, delete; section 10), **Share** and a theme menu.
 - R3. Bottom toolbar: a bar of drop-up menus (**Windows**, **File**,
@@ -135,8 +135,8 @@ rendered from HTML are drawn onto its surface.
   (default 24 fps), resolution and quality, with or without annotations,
   showing progress and allowing cancel (section 9).
 
-### Demos
-- R33. A **Demos** page (`#/demos`) lists textbook chapters adapted from
+### Textbooks
+- R33. A **Textbooks** page (`#/textbooks`; `#/demos` still opens it) lists textbook chapters adapted from
   3Blue1Brown's videos by series (Essence of Linear Algebra, Essence of
   Calculus, Multivariable Calculus), each card with a still of its scene,
   its number, title, summary, a draft label and the source it adapts.
@@ -961,7 +961,7 @@ action, LaTeX and Lua tile bars) lists revisions with time and size, previews th
 shows a line diff (jsdiff) against the current content, and restores one,
 which itself becomes a new revision.
 
-## 11. Demos
+## 11. Textbooks
 
 Chapters adapt 3Blue1Brown's videos (Grant Sanderson; scene code in
 [3b1b/videos](https://github.com/3b1b/videos), CC BY-NC-SA 4.0). The text is

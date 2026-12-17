@@ -1,7 +1,7 @@
-# Demos
+# Textbooks
 
-Textbook chapters with live scenes, shown in the app's **Demos** tab
-(`#/demos`). Each chapter is a typeset text next to a running Lua scene; the
+Textbook chapters with live scenes, shown in the app's **Textbooks** tab
+(`#/textbooks`). Each chapter is a typeset text next to a running Lua scene; the
 figures in the text are views of that scene, and the whole chapter opens in
 the Playground as a project.
 
