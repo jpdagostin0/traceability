@@ -16,14 +16,16 @@ rendered from HTML are drawn onto its surface.
 
 ### Layout
 - R1. Tiled, resizable panels (react-mosaic): LaTeX editor, Lua editor,
-  Compiled (LaTeX output), Render (viewport), plus Console and Files. Layout
-  survives a reload.
+  Compiled (LaTeX output) and Render (viewport) by default, plus Console,
+  Files and Timeline shown from the Windows menu. Layout survives a reload.
 - R2. Top toolbar: **Playground**, **Docs**, **Code** (link to
-  `https://github.com/jpdagostin0/traceability`), **Projects** (section 10),
-  **Share**, **Reset layout** and a theme menu.
-- R3. Bottom toolbar: play/pause, time readout, timeline scrubber, measured
-  volume and area, track values, **Export PNG**, **Render video**, **Export
-  OBJ**.
+  `https://github.com/jpdagostin0/traceability`), **Projects** (open, rename,
+  delete; section 10), **Share** and a theme menu.
+- R3. Bottom toolbar: a bar of drop-up menus (**Windows**, **File**,
+  **Render**, **Compiled**, **LaTeX**, **Camera**, **Annotate**,
+  **Stats/Timeline**; section 10), play/pause, time readout, the timeline
+  scrubber, and the readouts Stats/Timeline turns on (measured volume and
+  area with track values; frame stats).
 - R4. Themes (Monokai Dark, Monokai Light) across Bootstrap, both editors,
   the typeset page, the viewport background and the docs. JetBrains Mono for
   UI and code, Computer Modern for the typeset page. Square corners
@@ -62,15 +64,20 @@ rendered from HTML are drawn onto its surface.
 
 ### Viewport and annotations
 - R18. Bevy renders through WebGPU only. Without WebGPU the panel says so.
-- R19. Orbit, pan and zoom camera. Camera controls (orbit tool, reset, fit,
-  front / side / top / iso presets, embed view) sit in a bar along the bottom
-  of the viewport; the drawing tools stay at the top.
+- R19. Orbit, pan and zoom camera. The Camera menu holds reset, front / side
+  / top / isometric presets, fit, and "Add Position to Timeline", which
+  writes the pose as a `t.camera` keyframe; the view follows those keyframes
+  during playback and scrubbing. The drawing tools (Text, Draw, Label,
+  Eraser, pen colour) are in the Annotate menu; the Render tile has no
+  toolbars of its own.
 - R20. An HTML layer covering the model's UV square is rasterised into the
   texture mapped on the model ("HTML texture"). It holds:
   - labels declared by the script (`pl:label`), typeset with KaTeX;
   - strokes declared by the script (`pl:stroke`);
   - freehand strokes and labels the user draws or places on the model, which
     are written into the script as `pl:stroke` / `pl:label` calls (section 6).
+  The Text tool writes a `pl:callout` at the clicked world point instead and
+  selects its text in the Lua editor for typing.
   Annotations live in UV space, so they follow the surface as it deforms.
 - R20a. Callouts (`pl:callout`, automatic annotations) float beside the model
   as HTML over the canvas: camera-facing text joined by a leader line to a
@@ -106,7 +113,12 @@ rendered from HTML are drawn onto its surface.
 - R29. "Share" copies a link holding the whole project: LaTeX, Lua, files,
   annotations, time and camera. The payload is a `schema/project.fbs`
   `Project`, Brotli-compressed, unpadded base64url, in the `s` query
-  parameter.
+  parameter. The panel shows the link, Copy, the files / annotations options
+  and a plain warning for long links, no sizes.
+- R29a. File > Export downloads the same `Project` buffer, Brotli-compressed
+  (the payload's bytes before base64url), as a `.trace` file; File > Import
+  opens one through the share link's apply path, asking before discarding
+  unsaved changes.
 - R30. "Export PNG" saves the current view, annotations included.
 - R31. The site is static: `npm run build` output deploys as-is to Cloudflare
   Pages or Workers static assets (every file under 25 MiB).
@@ -170,7 +182,7 @@ web/               Vite + React app
   src/docs/        Docs page
   src/theme/       Monokai palettes, themes
   src/styles/      app CSS
-  src/shell/       toolbars, mosaic layout, tiles, timeline, PDF export
+  src/shell/       bars and menus, mosaic layout, tiles, timeline, PDF export
 ```
 
 ### Build
@@ -219,7 +231,7 @@ response the worker posts the string `"ready"`.
 
 | Request | Response | Notes |
 |---|---|---|
-| `LoadScript` | `ScriptInfo` | New Lua state; runs the chunk, `conf`, `load` |
+| `LoadScript` | `ScriptInfo` | New Lua state; runs the chunk, `conf`, `load`; carries tracks and `t.camera` keyframes |
 | `Evaluate` | `Frame` | `update(time)`, `draw(pl)`, `annotate(pl)`, automatic annotations |
 | `SampleTimeline` | `TimelineSamples` | `samples` evenly spaced times, ends included |
 | `ExportObj` | `ObjFile` | Same evaluation as `Evaluate` |
@@ -248,7 +260,8 @@ function command(command: Uint8Array): void; // ViewCommand
   model, sampled with the mesh UVs. It multiplies the vertex colours.
 - `SetTool` selects what pointer input does. In `Orbit` the camera owns the
   pointer. In `Draw` and `Label` the primary button reports `Pick` events and
-  the camera keeps the other buttons and the wheel.
+  the camera keeps the other buttons and the wheel. The page's Text tool
+  sends `Label` and uses `Pick.position`.
 - `Pick.uv` is interpolated from the hit triangle; `Pick.triangle` is its index
   in the frame mesh (`Frame.shapes` maps it to a shape). `hit = false` means
   the ray missed (reported for `Move` and `Up` so strokes can end).
@@ -274,11 +287,23 @@ else. Behaviour the UI relies on:
   than one `Evaluate`: a newer time replaces a pending one.
 - The engine owns the canvas element; `mount(host)` moves it into a panel so
   the Bevy app survives layout changes and page switches.
-- `setAnnotationSink(sink)`: finished strokes and placed labels go to `sink`
-  as Lua lines (`{ kind: 'add' }`); `clearAnnotations()` sends
-  `{ kind: 'clear' }`. The viewport connects it to the Lua editor. Without a
+- `setAnnotationSink(sink)`: finished strokes, placed labels and Text-tool
+  callouts go to `sink` as Lua lines (`{ kind: 'add', select? }`; `select`
+  is the text to select for typing); `clearAnnotations()` sends
+  `{ kind: 'clear' }`, which removes the `pl:stroke`, `pl:label` and
+  `pl:callout` lines of `pipeline.annotate`. The viewport connects it to the Lua editor. Without a
   sink, or when it returns false, they stay session annotations
   (`getAnnotations`, still carried by share links).
+- Camera keyframes (`ScriptInfo.camera`, from `t.camera`): every `seek` and
+  playback tick moves the interactive camera to `keyframedCamera(time)` with
+  `SetCamera` and sets `state.camera` to it, unless a pointer button pressed
+  on the view is still held. `web/src/engine/cameraPath.ts` eases between
+  neighbouring keyframes with smoothstep on yaw, pitch, radius and focus,
+  yaw the short way round, and holds the end poses. The user may orbit
+  freely while paused; the next seek or tick takes the camera back to the
+  path.
+- `state.frameTime` is the script time of the last frame on screen, for the
+  frame stats.
 
 ## 4. Lua API
 
@@ -332,7 +357,18 @@ t.annotations.limit = 6       -- most shapes labelled, largest first
 t.annotations.volume = true   -- also a callout with the total volume
 t.annotations.bounds = false  -- add bounding box sizes
 t.annotations.unit = ''       -- '' = first track's unit without ²/³
+t.camera = {}                 -- camera keyframes, see below
 ```
+
+`t.camera` lists camera poses pinned at times, one table per keyframe:
+`{ time = 1.5, focus = { 0, 0, 0 }, yaw = 0.6, pitch = 0.45, radius = 6 }`
+(`focus` optional, `pitch` within plus or minus pi/2, `radius` positive). They
+are validated and sorted by time when `pipeline.conf` returns; errors in any
+config field are reported on the line of `function pipeline.conf`, since the
+table is read after the function has run. Camera > Add Position to Timeline
+writes the current pose at the current time into this list, one keyframe per
+line, replacing one at the same time (to 1 ms) and keeping the list sorted;
+it creates the list, or `pipeline.conf` itself, when missing.
 
 The default script turns `t.annotations.auto` on, so a new project shows its
 dimensions without writing any annotation; it stays off for scripts that do
@@ -597,8 +633,9 @@ A view is written in the document as
 
 - Keys: `time` (seconds), `yaw`, `pitch` (radians), `radius`, `focus`
   (`{x, y, z}`) and `width` (fraction of the text width, default `0.8`).
-  Missing camera keys fall back to the view's default camera; a missing
-  `time` means 0.
+  Missing camera keys come from the script's camera keyframes at that time
+  when it has any (`engine.keyframedCamera`), else from the view's camera
+  when the figure was laid out; a missing `time` means 0.
 - The typesetter renders `\pview` as an image from
   `engine.renderStill(spec, { width, height })` at 4:3 and twice the display
   size, cached by spec, size and `state.sceneRevision`. Until the image
@@ -607,21 +644,21 @@ A view is written in the document as
 - `figure` numbers its `\caption` ("Figure 1."), `\label` + `\ref` work
   for figures as for equations.
 - Clicking the image calls `engine.showView(spec)`.
-- "Embed view" (the Render tile's camera bar) calls `engine.captureView()` and
+- LaTeX > Embed View calls `engine.captureView()` and
   inserts the figure above at the LaTeX editor's last cursor position, on its own lines,
   with a fresh `fig:viewN` label. Values are written with 3 decimals.
 
 ### PDF
 
-"Download PDF" (in the Compiled tile bar) builds the PDF in the browser with
-jsPDF from the typeset page: A4, 20 mm margins, the page rendered at print
-resolution and split into pages only between blocks (never through a line,
-equation or figure). Embedded views are rendered at their full still
+"Download PDF" (Compiled > Export PDF, and the Compiled tile bar) builds the
+PDF in the browser with jsPDF from the typeset page: A4, 20 mm margins, the
+page rendered at print resolution and split into pages only between blocks
+(never through a line, equation or figure). Embedded views are rendered at their full still
 resolution. The file name is the slugged `\title`.
 
 ### Video
 
-"Render video" (bottom bar, `web/src/video/`) opens a dialog: range (whole
+Render > Export Video (`web/src/video/`) opens a dialog: range (whole
 timeline or start/end seconds, end exclusive), frame rate (default 24),
 resolution (1280 x 720, 1920 x 1080 by default, 3840 x 2160, or the viewport
 tile in device pixels, rounded to even sides), format (MP4/H.264 or
@@ -629,8 +666,9 @@ WebM/VP9; formats `VideoEncoder.isConfigSupported` rejects at that size are
 disabled), quality preset and "Include annotations".
 
 - Frames are taken at exactly `start + i / fps`, `i < round((end - start) *
-  fps)`, independent of how long each takes, from the camera on screen when
-  the render starts.
+  fps)`, independent of how long each takes, from the script's keyframed
+  camera at each frame's time when it has camera keyframes, else from the
+  camera on screen when the render starts.
 - Each frame comes from `engine.renderStillPixels(spec, size)`: the same
   off-screen path as `renderStill`, returning the read-back RGBA as
   `ImageData` instead of a PNG, so nothing is PNG-encoded per frame. The
@@ -645,9 +683,42 @@ disabled), quality preset and "Include annotations".
 
 ## 10. Workspace tiles, projects and history
 
-Tiles: LaTeX, Lua, Compiled (`typeset`), Render (`viewport`), Console and
-Files; ids stay stable across renames. A stored layout lacking a newer tile
-gets it below the Lua editor (`shell/layout.ts` `migrate`).
+Tiles: LaTeX, Lua, Compiled (`typeset`), Render (`viewport`), Console,
+Files and Timeline; ids stay stable across renames. The default layout shows
+LaTeX over Lua on the left and Compiled over Render on the right; the others
+start hidden.
+
+The layout (`shell/layout.ts`) holds the shown tiles only. It is stored in
+localStorage (`traceability.layout`) as `{ version: 2, layout }`. Version 1
+was the bare mosaic tree, and tiles it lacked were added back on load; now a
+tile absent from a stored layout stays hidden, and a version 1 tree is read
+as is (its tiles shown, the rest hidden). Unknown or duplicated tiles make a
+stored layout unusable, which falls back to the default.
+
+The Timeline tile charts every track, the volume and the area over the whole
+timeline (each scaled to its own range) with the camera keyframes and the
+playhead; clicking or dragging seeks.
+
+### Bottom menu bar
+
+Bootstrap drop-ups (`shell/menus/`), opening upward; arrow keys move between
+items and, left and right, between menus; Escape, Tab, an outside click or
+choosing an item close them. Items that cannot run are disabled (no view
+yet, tile hidden). Outcomes and progress of menu actions show as a short
+notice at the end of the bar.
+
+| Menu | Items |
+|---|---|
+| Windows | a check item per tile (hiding removes it from the mosaic, showing puts it back beside its usual neighbour, e.g. Console below Lua); Reset layout |
+| File | Export… (`.trace`), Import…, Save Project (asks for a name the first time), Copy Project… (save as a new project under a new name and continue in it), New Project |
+| Render | Export PNG (1920 x 1440), Export OBJ, Export Video… |
+| Compiled | Export PDF |
+| LaTeX | Packages… (what the KaTeX-based typesetter supports, with buttons adding `\usepackage` for amsmath, amssymb, graphicx), Embed View |
+| Camera | Add Position to Timeline, Reset, Front, Side, Top, Isometric, Fit |
+| Annotate | Text, Draw, Label (checked when active; choosing it again returns to orbit), Eraser (clears the viewport's lines in `pipeline.annotate`), pen colour swatches |
+| Stats/Timeline | Measurements, Timeline curve (behind the scrubber), Frame stats (fps, script ms per frame, triangles), Timeline tile; persisted in `traceability.bar` |
+
+The scrubber marks camera keyframes with cyan ticks along its top.
 
 The Console tile shows `print` output by level (lines starting `error:` or
 `warning:` are raised to that level; a level filter sits in the tile bar),
@@ -656,15 +727,15 @@ script error, which jumps to its line in the Lua editor when clicked.
 
 ### Projects
 
-The Projects menu saves the work in the browser: Save (asks for a name the
-first time, defaulting to the script title), Save as, Open (name, modified
-date, size; rename, delete) and New (the example project). A saved project is
+File > Save Project, Copy Project and New Project, and the top bar's
+Projects menu (Open with name, modified date and size; rename, delete), keep
+the work in the browser. A saved project is
 its share payload (`Project` FlatBuffer, Brotli, base64url) stored with
 idb-keyval in IndexedDB under `traceability.project.<id>`; the index of names,
 dates and sizes lives in localStorage (`traceability.projects`), since
 localStorage holds only about 5 MB. The top bar shows the current project and
-a dot for unsaved changes (`traceability.current-project`); Open and New ask
-before discarding them.
+a dot for unsaved changes (`traceability.current-project`); Open, New and
+Import ask before discarding them.
 
 ### File history
 
