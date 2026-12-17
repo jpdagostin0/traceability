@@ -1,0 +1,20 @@
+{
+  "title": "Taylor series",
+  "series": "calculus",
+  "order": 11,
+  "summary": "Polynomials that match a function's derivatives at a point, the Lagrange bound on their error, and what happens when the degree grows without end: the series for sin x and eˣ converge everywhere, the one for ln(1 + x) only on (−1, 1].",
+  "level": "intermediate",
+  "sources": [
+    {
+      "file": "_2017/eoc/chapter10.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2017/eoc/chapter10.py"
+    }
+  ],
+  "video": {
+    "title": "Taylor series | Chapter 11, Essence of calculus",
+    "url": "https://www.youtube.com/watch?v=3d6DsjIBzJ4"
+  },
+  "thumbnail": {
+    "time": 21
+  }
+}

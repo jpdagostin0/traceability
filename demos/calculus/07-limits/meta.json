@@ -1,0 +1,20 @@
+{
+  "title": "Limits, L'Hôpital's rule and epsilon-delta",
+  "series": "calculus",
+  "order": 7,
+  "summary": "The derivative as a limit of difference quotients, the epsilon-delta definition played as a game on a graph, and L'Hôpital's rule for quotients that tend to 0/0.",
+  "level": "intermediate",
+  "sources": [
+    {
+      "file": "_2017/eoc/chapter7.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2017/eoc/chapter7.py"
+    }
+  ],
+  "video": {
+    "title": "Limits, L'Hôpital's rule, and epsilon delta definitions | Chapter 7, Essence of calculus",
+    "url": "https://www.youtube.com/watch?v=kfF40MiS7zA"
+  },
+  "thumbnail": {
+    "time": 16
+  }
+}
