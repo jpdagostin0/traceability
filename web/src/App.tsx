@@ -13,7 +13,7 @@ export function App() {
   const engine = useEngine();
   const mode = useColorMode();
   const route = useRoute();
-  const { layout, change, release, reset } = useLayout();
+  const { layout, change, release, reset, toggle } = useLayout();
 
   useEffect(() => {
     engine.setDark(mode === 'dark');
@@ -21,12 +21,14 @@ export function App() {
 
   return (
     <div className="app">
-      <TopBar route={route} onResetLayout={reset} />
+      <TopBar route={route} />
       <Playground
         hidden={route.page !== 'playground'}
         layout={layout}
         onLayoutChange={change}
         onLayoutRelease={release}
+        onToggleTile={toggle}
+        onResetLayout={reset}
       />
       {route.page === 'docs' && (
         <Suspense fallback={<main className="docs" />}>

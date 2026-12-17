@@ -6,7 +6,7 @@ import { BottomBar } from './BottomBar';
 import { HistoryDialog } from './HistoryDialog';
 import { startHistory } from './historyRecorder';
 import { editorText } from './editorText';
-import type { Layout } from './layout';
+import type { Layout, PanelId } from './layout';
 import { useStoredText } from './storage';
 import { usePlaybackKeys } from './usePlaybackKeys';
 import { Workspace } from './Workspace';
@@ -50,13 +50,15 @@ export interface PlaygroundProps {
   layout: Layout;
   onLayoutChange: (layout: Layout | null) => void;
   onLayoutRelease: (layout: Layout | null) => void;
+  onToggleTile: (id: PanelId) => void;
+  onResetLayout: () => void;
 }
 
 /**
  * The editors, outputs and timeline. It stays mounted while another page is
  * shown so the viewport and editors keep their state.
  */
-export function Playground({ hidden, layout, onLayoutChange, onLayoutRelease }: PlaygroundProps) {
+export function Playground({ hidden, layout, onLayoutChange, onLayoutRelease, onToggleTile, onResetLayout }: PlaygroundProps) {
   const [latex, setLatex] = useStoredText(editorText.latex);
   const [lua, setLua] = useStoredText(editorText.lua);
   useScriptSource(lua);
@@ -76,7 +78,7 @@ export function Playground({ hidden, layout, onLayoutChange, onLayoutRelease }: 
           setLua={setLua}
         />
       </div>
-      <BottomBar />
+      <BottomBar layout={layout} onToggleTile={onToggleTile} onResetLayout={onResetLayout} />
       <HistoryDialog />
     </main>
   );

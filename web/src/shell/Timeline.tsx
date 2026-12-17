@@ -83,6 +83,22 @@ const Keyframes = memo(function Keyframes({ info }: { info: ScriptInfo }) {
   );
 });
 
+/** Camera keyframes of `t.camera` as ticks along the top of the scrubber. */
+const CameraKeys = memo(function CameraKeys({ info }: { info: ScriptInfo }) {
+  return (
+    <div className="timeline-camera" aria-hidden>
+      {info.camera.map((key) => (
+        <span
+          key={key.time}
+          className="timeline-camera-key"
+          style={{ left: `${(key.time / info.duration) * 100}%` }}
+          title={`Camera keyframe at ${formatSeconds(key.time)}`}
+        />
+      ))}
+    </div>
+  );
+});
+
 /** The value of the sampled curve nearest to `time`. */
 function sampleAt(samples: TimelineSamples | null, time: number): number | null {
   if (!samples || samples.times.length === 0) return null;
@@ -94,10 +110,11 @@ function sampleAt(samples: TimelineSamples | null, time: number): number | null 
 }
 
 /**
- * The scrubber: the volume sampled across the script's duration, the
- * keyframes of every track, and a playhead. Dragging seeks continuously.
+ * The scrubber: the volume sampled across the script's duration (unless
+ * `curve` is off), the keyframes of every track and of the camera, and a
+ * playhead. Dragging seeks continuously.
  */
-export function Timeline() {
+export function Timeline({ curve = true }: { curve?: boolean }) {
   const engine = useEngine();
   const info = useEngineState(selectInfo);
   const time = useEngineState(selectTime);
@@ -158,8 +175,9 @@ export function Timeline() {
       onPointerLeave={() => setHover(null)}
     >
       {enabled && <Grid duration={duration} />}
-      <Curve samples={samples} duration={duration} />
+      {curve && <Curve samples={samples} duration={duration} />}
       {info && info.duration > 0 && <Keyframes info={info} />}
+      {info && info.duration > 0 && <CameraKeys info={info} />}
       {enabled && <div className="timeline-progress" style={{ width: `${progress}%` }} />}
       {enabled && <div className="timeline-head" style={{ left: `${progress}%` }} />}
       {hover !== null && (

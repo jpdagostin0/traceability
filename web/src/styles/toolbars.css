@@ -183,16 +183,6 @@
   color: var(--mk-red);
 }
 
-.btn-export {
-  flex: none;
-  height: 1.75rem;
-}
-
-.btn-export.is-failed {
-  --bs-btn-color: var(--mk-red);
-  --bs-btn-border-color: rgba(var(--mk-red-rgb), 0.6);
-}
-
 .timeline {
   position: relative;
   flex: 1;
@@ -299,6 +289,27 @@
   pointer-events: auto;
 }
 
+.timeline-camera {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.timeline-camera-key {
+  position: absolute;
+  top: 0;
+  width: 0;
+  height: 0;
+  margin-left: -4px;
+  border-top: 6px solid var(--mk-cyan);
+  border-right: 4px solid transparent;
+  border-left: 4px solid transparent;
+  pointer-events: auto;
+}
+
 .timeline-hover {
   position: absolute;
   top: 0;
@@ -341,11 +352,7 @@
 @container (max-width: 40rem) {
   .readouts,
   .readout-clock .readout-muted,
-  .btn-export-label {
+  .bar-notice {
     display: none;
-  }
-
-  .btn-export {
-    --bs-btn-padding-x: 0.45rem;
   }
 }

@@ -5,19 +5,15 @@ import { insertAnnotation, removeAnnotations } from '../editors/luaCommands';
 import { useEngine, useEngineState } from '../engine/react';
 import { useColorMode } from '../theme/colorMode';
 import { palettes } from '../theme/monokai';
-import { CameraBar } from './CameraBar';
-import { penColors, Toolbar } from './Toolbar';
+import { penColors } from './penColors';
 
-/** The Bevy viewport with its annotation tools. */
+/** The Bevy viewport; its tools live in the Camera and Annotate menus. */
 export function Viewport() {
   const engine = useEngine();
   const host = useRef<HTMLDivElement>(null);
   const status = useEngineState((state) => state.status);
   const statusMessage = useEngineState((state) => state.statusMessage);
-  const tool = useEngineState((state) => state.tool);
-  const penColor = useEngineState((state) => state.pen.color);
   const mode = useColorMode();
-  const palette = palettes[mode];
 
   useEffect(() => engine.mount(host.current!), [engine]);
 
@@ -38,12 +34,6 @@ export function Viewport() {
   return (
     <div className="pl-viewport">
       <div ref={host} className="pl-viewport-host" />
-      {status !== 'unsupported' && status !== 'failed' && (
-        <>
-          <Toolbar engine={engine} tool={tool} penColor={penColor} palette={palette} />
-          <CameraBar engine={engine} tool={tool} />
-        </>
-      )}
       {status === 'loading' && (
         <div className="pl-viewport-status">
           <div className="d-flex align-items-center gap-2 text-body-secondary small">
