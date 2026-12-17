@@ -1,5 +1,13 @@
-// The small inline editor that asks for a label's text where the user clicked.
+/** Widest the label editor gets, in pixels. */
+const maxWidth = 240;
+/** Space kept between the editor and the overlay's edges, in pixels. */
+const margin = 4;
+/** How far below the click the editor opens, in pixels. */
+const drop = 8;
+/** Height reserved for the editor when keeping it inside the overlay, in pixels. */
+const height = 36;
 
+/** The small inline editor that asks for a label's text where the user clicked. */
 export class LabelInput {
   private input: HTMLInputElement | null = null;
 
@@ -13,12 +21,12 @@ export class LabelInput {
     input.className = 'form-control form-control-sm shadow';
     input.placeholder = 'Label, $\\TeX$ allowed';
     input.setAttribute('aria-label', 'Label text');
-    const width = Math.min(240, this.overlay.clientWidth - 8);
+    const width = Math.min(maxWidth, this.overlay.clientWidth - 2 * margin);
     Object.assign(input.style, {
       position: 'absolute',
       width: `${width}px`,
-      left: `${Math.max(4, Math.min(x, this.overlay.clientWidth - width - 4))}px`,
-      top: `${Math.max(4, Math.min(y + 8, this.overlay.clientHeight - 36))}px`,
+      left: `${Math.max(margin, Math.min(x, this.overlay.clientWidth - width - margin))}px`,
+      top: `${Math.max(margin, Math.min(y + drop, this.overlay.clientHeight - height))}px`,
       pointerEvents: 'auto',
     });
 
@@ -42,6 +50,7 @@ export class LabelInput {
     requestAnimationFrame(() => input.focus());
   }
 
+  /** Removes the editor without committing. */
   close() {
     const input = this.input;
     this.input = null;

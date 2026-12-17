@@ -10,6 +10,8 @@ import { project, type CameraFrame } from './projection';
 const defaultOffset = { x: 36, y: -44 };
 /** Gap kept between callout boxes when nudging them apart, in pixels. */
 const gap = 4;
+/** Distance of the tooltip from the pointer, in pixels. */
+const tooltipOffset = 14;
 const svgNs = 'http://www.w3.org/2000/svg';
 
 interface Placed {
@@ -30,6 +32,7 @@ export interface HoverDetails {
   note: string | null;
 }
 
+/** The callouts and the hover tooltip over the view. */
 export class CalloutOverlay {
   private readonly root = document.createElement('div');
   private readonly svg = document.createElementNS(svgNs, 'svg');
@@ -73,12 +76,13 @@ export class CalloutOverlay {
     this.schedule();
   }
 
+  /** Re-projects the callouts for a camera move. */
   setCamera(camera: CameraFrame) {
     this.camera = camera;
     this.schedule();
   }
 
-  /** The callouts as placed, for hit tests: index, anchor and text. */
+  /** The callouts in frame order, for hover hit tests. */
   getCallouts(): readonly SceneCallout[] {
     return this.placed.map((p) => p.callout);
   }
@@ -91,6 +95,7 @@ export class CalloutOverlay {
     if (index !== null) this.placed[index]?.box.classList.add('highlight');
   }
 
+  /** Shows the tooltip next to the pointer, or hides it for null. */
   showTooltip(details: HoverDetails | null) {
     if (!details) {
       this.tooltip.hidden = true;
@@ -116,8 +121,9 @@ export class CalloutOverlay {
     const width = this.host.clientWidth;
     const height = this.host.clientHeight;
     const box = this.tooltip.getBoundingClientRect();
-    const x = details.x + 14 + box.width > width ? details.x - 14 - box.width : details.x + 14;
-    const y = Math.min(Math.max(4, details.y + 14), Math.max(4, height - box.height - 4));
+    const x =
+      details.x + tooltipOffset + box.width > width ? details.x - tooltipOffset - box.width : details.x + tooltipOffset;
+    const y = Math.min(Math.max(4, details.y + tooltipOffset), Math.max(4, height - box.height - 4));
     this.tooltip.style.transform = `translate(${Math.max(4, x)}px, ${y}px)`;
   }
 
