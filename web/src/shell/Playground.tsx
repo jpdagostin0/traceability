@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useEngine } from '../engine/react';
 import { BottomBar } from './BottomBar';
-import { defaultLatex, defaultLua, storageKeys } from './defaults';
+import { editorText } from './editorText';
 import type { Layout } from './layout';
 import { useStoredText } from './storage';
 import { usePlaybackKeys } from './usePlaybackKeys';
@@ -35,8 +35,8 @@ export interface PlaygroundProps {
  * shown so the viewport and editors keep their state.
  */
 export function Playground({ hidden, layout, onLayoutChange, onLayoutRelease }: PlaygroundProps) {
-  const [latex, setLatex] = useStoredText(storageKeys.latex, defaultLatex);
-  const [lua, setLua] = useStoredText(storageKeys.lua, defaultLua);
+  const [latex, setLatex] = useStoredText(editorText.latex);
+  const [lua, setLua] = useStoredText(editorText.lua);
   useScriptSource(lua);
   usePlaybackKeys(!hidden);
 

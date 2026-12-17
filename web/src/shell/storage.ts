@@ -1,25 +1,50 @@
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
 /** A string kept in localStorage, falling back to `initial` when nothing is stored. */
-export function useStoredText(key: string, initial: string): [string, (value: string) => void] {
-  const [value, setValue] = useState(() => {
-    try {
-      return localStorage.getItem(key) ?? initial;
-    } catch {
-      return initial;
-    }
-  });
+export class StoredText {
+  private value: string;
+  private readonly listeners = new Set<() => void>();
 
-  // Written on every change, so nothing is lost when the page closes right after an edit.
-  useEffect(() => {
+  constructor(
+    readonly key: string,
+    readonly initial: string,
+  ) {
+    this.value = this.load();
+  }
+
+  private load(): string {
+    try {
+      return localStorage.getItem(this.key) ?? this.initial;
+    } catch {
+      return this.initial;
+    }
+  }
+
+  get = (): string => this.value;
+
+  /** Replaces the text; written right away, so nothing is lost when the page closes after an edit. */
+  set = (value: string) => {
+    if (value === this.value) return;
+    this.value = value;
     try {
       // An unedited text is not stored, so a newer default reaches the user.
-      if (value === initial) localStorage.removeItem(key);
-      else localStorage.setItem(key, value);
+      if (value === this.initial) localStorage.removeItem(this.key);
+      else localStorage.setItem(this.key, value);
     } catch {
       // Storage may be full or disabled; the text still lives in memory.
     }
-  }, [key, value, initial]);
+    for (const listener of this.listeners) listener();
+  };
 
-  return [value, setValue];
+  subscribe = (listener: () => void) => {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  };
+}
+
+/** The current text of `store` and its setter. */
+export function useStoredText(store: StoredText): [string, (value: string) => void] {
+  return [useSyncExternalStore(store.subscribe, store.get), store.set];
 }
