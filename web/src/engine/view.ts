@@ -1,0 +1,125 @@
+// The Bevy view: owns the one canvas it renders into for the whole page
+// lifetime and moves it between panels without restarting the app.
+
+export type ViewStatus =
+  | { status: 'loading' }
+  | { status: 'ready'; adapter: string }
+  | { status: 'unsupported' | 'failed'; message: string };
+
+type ViewModule = typeof import('../wasm/view/pipeline_view.js');
+
+/** Name of the DOM event the view dispatches on `window` when it panics. */
+const panicEvent = 'pipeline-view-panic';
+
+export class ViewHost {
+  /** What `mount` moves into a panel: the canvas and the overlays drawn above it. */
+  readonly stage = document.createElement('div');
+  /** Absolutely positioned layer above the canvas for inline editors. */
+  readonly overlay = document.createElement('div');
+  /** Last pointer press over the canvas, in stage pixels. */
+  lastPointer = { x: 0, y: 0 };
+
+  private readonly canvas = document.createElement('canvas');
+  private readonly parking = document.createElement('div');
+  private module: ViewModule | null = null;
+  private pendingFrame: Uint8Array | null = null;
+  /** Commands sent before the view started, by kind: only the latest of each matters. */
+  private pendingCommands = new Map<string, Uint8Array>();
+
+  constructor(
+    private readonly onEvent: (bytes: Uint8Array) => void,
+    private readonly onStatus: (status: ViewStatus) => void,
+  ) {
+    this.canvas.id = 'pipeline-view-canvas';
+    this.canvas.style.display = 'block';
+    this.canvas.style.outline = 'none';
+    this.canvas.style.touchAction = 'none';
+    this.canvas.addEventListener('contextmenu', (event) => event.preventDefault());
+    this.stage.addEventListener(
+      'pointerdown',
+      (event) => {
+        const box = this.stage.getBoundingClientRect();
+        this.lastPointer = { x: event.clientX - box.left, y: event.clientY - box.top };
+      },
+      { capture: true },
+    );
+    Object.assign(this.stage.style, { position: 'relative', width: '100%', height: '100%', overflow: 'hidden' });
+    Object.assign(this.overlay.style, { position: 'absolute', inset: '0', pointerEvents: 'none' });
+    this.stage.append(this.canvas, this.overlay);
+
+    // Bevy sizes the canvas from its parent, so the parked stage keeps a real size.
+    Object.assign(this.parking.style, {
+      position: 'fixed',
+      left: '-10000px',
+      top: '0',
+      width: '320px',
+      height: '240px',
+      visibility: 'hidden',
+      pointerEvents: 'none',
+    });
+    this.parking.setAttribute('aria-hidden', 'true');
+    this.parking.append(this.stage);
+    document.body.append(this.parking);
+  }
+
+  /** Moves the stage into `host`; the returned function parks it again. */
+  mount(host: HTMLElement): () => void {
+    host.append(this.stage);
+    return () => {
+      if (this.stage.parentElement === host) this.parking.append(this.stage);
+    };
+  }
+
+  async start() {
+    const gpu = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<unknown | null> } }).gpu;
+    if (!gpu) {
+      this.onStatus({
+        status: 'unsupported',
+        message:
+          'This browser does not support WebGPU. Use a recent Chrome or Edge, or a browser with WebGPU enabled, to see the 3D view.',
+      });
+      return;
+    }
+    const adapter = await gpu.requestAdapter().catch(() => null);
+    if (!adapter) {
+      this.onStatus({
+        status: 'unsupported',
+        message: 'WebGPU is available but no GPU adapter was found. It may be disabled or blocklisted for this GPU.',
+      });
+      return;
+    }
+
+    window.addEventListener(panicEvent, (event) => {
+      this.onStatus({ status: 'failed', message: `The 3D view crashed: ${(event as CustomEvent<string>).detail}` });
+    });
+    try {
+      const module = await import('../wasm/view/pipeline_view.js');
+      await module.default();
+      module.run(`#${this.canvas.id}`, (bytes: Uint8Array) => this.onEvent(bytes));
+      this.module = module;
+    } catch (error) {
+      this.onStatus({ status: 'failed', message: `The 3D view could not start: ${String(error)}` });
+      return;
+    }
+    for (const command of this.pendingCommands.values()) this.module.command(command);
+    this.pendingCommands.clear();
+    if (this.pendingFrame) this.module.frame(this.pendingFrame);
+    this.pendingFrame = null;
+  }
+
+  /** Shows a `ScriptResponse` holding a `Frame`. */
+  frame(bytes: Uint8Array) {
+    if (this.module) this.module.frame(bytes);
+    else this.pendingFrame = bytes;
+  }
+
+  /** Applies a `ViewCommand`; `kind` names what it replaces while the view is starting. */
+  command(bytes: Uint8Array, kind: string) {
+    if (this.module) {
+      this.module.command(bytes);
+    } else {
+      this.pendingCommands.delete(kind);
+      this.pendingCommands.set(kind, bytes);
+    }
+  }
+}
