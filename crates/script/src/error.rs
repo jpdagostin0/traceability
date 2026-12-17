@@ -135,10 +135,11 @@ fn script_line(text: &str) -> Option<u32> {
     None
 }
 
-/// `Pass.torus` as scripts write it: `pass:torus`.
+/// `Pass.torus` as scripts write it: `pl:torus`.
 fn lua_name(name: &str) -> String {
     match name.split_once('.') {
-        Some((class @ ("Pass" | "Track"), method)) => format!("{}:{method}", class.to_lowercase()),
+        Some(("Pass", method)) => format!("pl:{method}"),
+        Some(("Track", method)) => format!("track:{method}"),
         _ => name.to_owned(),
     }
 }
@@ -172,7 +173,7 @@ mod tests {
 
     #[test]
     fn names_methods_like_scripts_do() {
-        assert_eq!(lua_name("Pass.torus"), "pass:torus");
+        assert_eq!(lua_name("Pass.torus"), "pl:torus");
         assert_eq!(lua_name("pipeline.math.lerp"), "pipeline.math.lerp");
     }
 }

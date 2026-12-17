@@ -106,7 +106,7 @@ impl Runtime {
     }
 
     /// Evaluates the scene at `time`: `pipeline.update(time)`, then
-    /// `pipeline.draw(pass)`, then the measurements.
+    /// `pipeline.draw(pl)`, then the measurements.
     ///
     /// The returned frame is reused by the next call.
     pub fn frame(&mut self, time: f64) -> Result<&Frame, ScriptError> {

@@ -55,11 +55,11 @@ pipeline = {}
 ---Called once per evaluated frame, after `pipeline.update`. Required.
 ---
 ---```lua
----function pipeline.draw(pass)
----  pass:sphere(0, 0, 0, 1)
+---function pipeline.draw(pl)
+---  pl:sphere(0, 0, 0, 1)
 ---end
 ---```
----@field draw? fun(pass: Pass)
+---@field draw? fun(pl: Pass)
 
 ---Read-only access to the files uploaded to the project. Paths are
 ---relative and `/`-separated; a leading `./` or `/` is ignored and `..` is
@@ -243,7 +243,7 @@ function pipeline.timeline.get(name, time) end
 ---@class Config.surface
 ---Default tessellation of surfaces as { nu, nv } quads.
 ---
----Used by `pass:sphere`, `pass:torus` and `pass:surface` without
+---Used by `pl:sphere`, `pl:torus` and `pl:surface` without
 ---`segments`. Each count is between 1 and 1024.
 ---@field segments integer[]
 
@@ -259,9 +259,9 @@ local Pass = {}
 ---out white at the beginning of every frame.
 ---
 ---```lua
----pass:setColor(0xa6e22e)
----pass:setColor(1, 0.4, 0.2)
----pass:setColor(0x66d9ef, 0.5)
+---pl:setColor(0xa6e22e)
+---pl:setColor(1, 0.4, 0.2)
+---pl:setColor(0x66d9ef, 0.5)
 ---```
 ---@param r number Red, or the whole colour as `0xRRGGBB` when `b` is omitted.
 ---@param g? number Green; alpha when `r` is a hex colour.
@@ -274,14 +274,14 @@ function Pass:setColor(r, g, b, a) end
 ---Pair every `push` with a `pop`. The stack holds up to 64 transforms.
 ---
 ---```lua
----pass:push()
----pass:translate(2, 0, 0)
----pass:sphere(0, 0, 0, 0.5)
----pass:pop()
+---pl:push()
+---pl:translate(2, 0, 0)
+---pl:sphere(0, 0, 0, 0.5)
+---pl:pop()
 ---```
 function Pass:push() end
 
----Restores the transform saved by the matching pass:push.
+---Restores the transform saved by the matching pl:push.
 function Pass:pop() end
 
 ---Resets the transform to the identity.
@@ -298,7 +298,7 @@ function Pass:translate(x, y, z) end
 ---Rotates what is drawn next about an axis through the origin.
 ---
 ---```lua
----pass:rotate(math.pi / 2, 1, 0, 0)
+---pl:rotate(math.pi / 2, 1, 0, 0)
 ---```
 ---@param angle number Radians, counter-clockwise looking down the axis.
 ---@param ax? number Axis x; the axis defaults to `0, 1, 0` (up).
@@ -309,7 +309,7 @@ function Pass:rotate(angle, ax, ay, az) end
 ---Scales what is drawn next.
 ---
 ---```lua
----pass:scale(1, 0.6, 1) -- squash vertically
+---pl:scale(1, 0.6, 1) -- squash vertically
 ---```
 ---@param x number Factor along x.
 ---@param y? number Factor along y, `x` by default.
@@ -329,7 +329,7 @@ function Pass:scale(x, y, z) end
 ---
 ---```lua
 ----- An ellipsoid
----pass:surface(function(u, v)
+---pl:surface(function(u, v)
 ---  return 1.5 * math.sin(v) * math.cos(u), math.cos(v), math.sin(v) * math.sin(u)
 ---end, { u = { 0, 2 * math.pi }, v = { 0, math.pi } })
 ---```
@@ -343,7 +343,7 @@ function Pass:surface(fn, opts) end
 ---to the bottom one. Tessellated with `t.surface.segments`.
 ---
 ---```lua
----pass:sphere(0, 1, 0, 0.5)
+---pl:sphere(0, 1, 0, 0.5)
 ---```
 ---@param x number Centre x.
 ---@param y number Centre y.
@@ -358,7 +358,7 @@ function Pass:sphere(x, y, z, radius) end
 ---`t.surface.segments`.
 ---
 ---```lua
----pass:torus(0, 0, 0, 1.2, 0.4)
+---pl:torus(0, 0, 0, 1.2, 0.4)
 ---```
 ---@param x number Centre x.
 ---@param y number Centre y.
@@ -374,7 +374,7 @@ function Pass:torus(x, y, z, radius, thickness) end
 ---is typeset as TeX.
 ---
 ---```lua
----pass:label(0.25, 0.5, '$V = 2\\pi^2 R r^2$')
+---pl:label(0.25, 0.5, '$V = 2\\pi^2 R r^2$')
 ---```
 ---@param u number Horizontal position, 0 to 1.
 ---@param v number Vertical position, 0 to 1.

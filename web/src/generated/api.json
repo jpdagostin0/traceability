@@ -70,12 +70,12 @@
               "id": "pipeline.draw",
               "name": "pipeline.draw",
               "kind": "callback",
-              "signature": "pipeline.draw(pass)",
+              "signature": "pipeline.draw(pl)",
               "brief": "Builds the scene for the current time.",
-              "description": "Called once per evaluated frame, after `pipeline.update`. Required.\n\n```lua\nfunction pipeline.draw(pass)\n  pass:sphere(0, 0, 0, 1)\nend\n```",
+              "description": "Called once per evaluated frame, after `pipeline.update`. Required.\n\n```lua\nfunction pipeline.draw(pl)\n  pl:sphere(0, 0, 0, 1)\nend\n```",
               "params": [
                 {
-                  "name": "pass",
+                  "name": "pl",
                   "type": "Pass",
                   "optional": false,
                   "description": "Collects the surfaces and labels of this frame."
@@ -566,7 +566,7 @@
               "kind": "field",
               "signature": "Config.surface.segments",
               "brief": "Default tessellation of surfaces as { nu, nv } quads.",
-              "description": "Used by `pass:sphere`, `pass:torus` and `pass:surface` without\n`segments`. Each count is between 1 and 1024.",
+              "description": "Used by `pl:sphere`, `pl:torus` and `pl:surface` without\n`segments`. Each count is between 1 and 1024.",
               "params": [],
               "returns": [
                 {
@@ -588,11 +588,11 @@
           "items": [
             {
               "id": "Pass.setColor",
-              "name": "pass:setColor",
+              "name": "pl:setColor",
               "kind": "method",
-              "signature": "pass:setColor(r, g, b, a)",
+              "signature": "pl:setColor(r, g, b, a)",
               "brief": "Sets the colour of what is drawn next.",
-              "description": "Takes red, green, blue and optional alpha components from 0 to 1, or a\nsingle `0xRRGGBB` number optionally followed by alpha. The colour starts\nout white at the beginning of every frame.\n\n```lua\npass:setColor(0xa6e22e)\npass:setColor(1, 0.4, 0.2)\npass:setColor(0x66d9ef, 0.5)\n```",
+              "description": "Takes red, green, blue and optional alpha components from 0 to 1, or a\nsingle `0xRRGGBB` number optionally followed by alpha. The colour starts\nout white at the beginning of every frame.\n\n```lua\npl:setColor(0xa6e22e)\npl:setColor(1, 0.4, 0.2)\npl:setColor(0x66d9ef, 0.5)\n```",
               "params": [
                 {
                   "name": "r",
@@ -627,11 +627,11 @@
             },
             {
               "id": "Pass.push",
-              "name": "pass:push",
+              "name": "pl:push",
               "kind": "method",
-              "signature": "pass:push()",
+              "signature": "pl:push()",
               "brief": "Saves the current transform on a stack.",
-              "description": "Pair every `push` with a `pop`. The stack holds up to 64 transforms.\n\n```lua\npass:push()\npass:translate(2, 0, 0)\npass:sphere(0, 0, 0, 0.5)\npass:pop()\n```",
+              "description": "Pair every `push` with a `pop`. The stack holds up to 64 transforms.\n\n```lua\npl:push()\npl:translate(2, 0, 0)\npl:sphere(0, 0, 0, 0.5)\npl:pop()\n```",
               "params": [],
               "returns": [],
               "source": {
@@ -641,10 +641,10 @@
             },
             {
               "id": "Pass.pop",
-              "name": "pass:pop",
+              "name": "pl:pop",
               "kind": "method",
-              "signature": "pass:pop()",
-              "brief": "Restores the transform saved by the matching pass:push.",
+              "signature": "pl:pop()",
+              "brief": "Restores the transform saved by the matching pl:push.",
               "description": "",
               "params": [],
               "returns": [],
@@ -655,9 +655,9 @@
             },
             {
               "id": "Pass.origin",
-              "name": "pass:origin",
+              "name": "pl:origin",
               "kind": "method",
-              "signature": "pass:origin()",
+              "signature": "pl:origin()",
               "brief": "Resets the transform to the identity.",
               "description": "The saved stack is left alone.",
               "params": [],
@@ -669,9 +669,9 @@
             },
             {
               "id": "Pass.translate",
-              "name": "pass:translate",
+              "name": "pl:translate",
               "kind": "method",
-              "signature": "pass:translate(x, y, z)",
+              "signature": "pl:translate(x, y, z)",
               "brief": "Moves what is drawn next.",
               "description": "",
               "params": [
@@ -702,11 +702,11 @@
             },
             {
               "id": "Pass.rotate",
-              "name": "pass:rotate",
+              "name": "pl:rotate",
               "kind": "method",
-              "signature": "pass:rotate(angle, ax, ay, az)",
+              "signature": "pl:rotate(angle, ax, ay, az)",
               "brief": "Rotates what is drawn next about an axis through the origin.",
-              "description": "```lua\npass:rotate(math.pi / 2, 1, 0, 0)\n```",
+              "description": "```lua\npl:rotate(math.pi / 2, 1, 0, 0)\n```",
               "params": [
                 {
                   "name": "angle",
@@ -741,11 +741,11 @@
             },
             {
               "id": "Pass.scale",
-              "name": "pass:scale",
+              "name": "pl:scale",
               "kind": "method",
-              "signature": "pass:scale(x, y, z)",
+              "signature": "pl:scale(x, y, z)",
               "brief": "Scales what is drawn next.",
-              "description": "```lua\npass:scale(1, 0.6, 1) -- squash vertically\n```",
+              "description": "```lua\npl:scale(1, 0.6, 1) -- squash vertically\n```",
               "params": [
                 {
                   "name": "x",
@@ -774,11 +774,11 @@
             },
             {
               "id": "Pass.surface",
-              "name": "pass:surface",
+              "name": "pl:surface",
               "kind": "method",
-              "signature": "pass:surface(fn, opts)",
+              "signature": "pl:surface(fn, opts)",
               "brief": "Tessellates a parametric surface.",
-              "description": "`fn` is called once per grid vertex with the surface parameters and\nreturns a point. Mesh UVs are the parameters remapped to 0..1 whatever\nthe ranges are, so labels follow the surface as it deforms. Normals are\nsmooth, including across a seam where the surface closes on itself, and\npoint outwards when the surface is closed.\n\nOptions: `u = { min, max }` and `v = { min, max }` (both `{ 0, 1 }` by\ndefault) and `segments = { nu, nv }` (`t.surface.segments` by default).\n\n```lua\n-- An ellipsoid\npass:surface(function(u, v)\n  return 1.5 * math.sin(v) * math.cos(u), math.cos(v), math.sin(v) * math.sin(u)\nend, { u = { 0, 2 * math.pi }, v = { 0, math.pi } })\n```",
+              "description": "`fn` is called once per grid vertex with the surface parameters and\nreturns a point. Mesh UVs are the parameters remapped to 0..1 whatever\nthe ranges are, so labels follow the surface as it deforms. Normals are\nsmooth, including across a seam where the surface closes on itself, and\npoint outwards when the surface is closed.\n\nOptions: `u = { min, max }` and `v = { min, max }` (both `{ 0, 1 }` by\ndefault) and `segments = { nu, nv }` (`t.surface.segments` by default).\n\n```lua\n-- An ellipsoid\npl:surface(function(u, v)\n  return 1.5 * math.sin(v) * math.cos(u), math.cos(v), math.sin(v) * math.sin(u)\nend, { u = { 0, 2 * math.pi }, v = { 0, math.pi } })\n```",
               "params": [
                 {
                   "name": "fn",
@@ -801,11 +801,11 @@
             },
             {
               "id": "Pass.sphere",
-              "name": "pass:sphere",
+              "name": "pl:sphere",
               "kind": "method",
-              "signature": "pass:sphere(x, y, z, radius)",
+              "signature": "pl:sphere(x, y, z, radius)",
               "brief": "Draws a sphere.",
-              "description": "Its poles lie on the y axis; `u` runs around it and `v` from the top pole\nto the bottom one. Tessellated with `t.surface.segments`.\n\n```lua\npass:sphere(0, 1, 0, 0.5)\n```",
+              "description": "Its poles lie on the y axis; `u` runs around it and `v` from the top pole\nto the bottom one. Tessellated with `t.surface.segments`.\n\n```lua\npl:sphere(0, 1, 0, 0.5)\n```",
               "params": [
                 {
                   "name": "x",
@@ -840,11 +840,11 @@
             },
             {
               "id": "Pass.torus",
-              "name": "pass:torus",
+              "name": "pl:torus",
               "kind": "method",
-              "signature": "pass:torus(x, y, z, radius, thickness)",
+              "signature": "pl:torus(x, y, z, radius, thickness)",
               "brief": "Draws a torus lying in the xz plane.",
-              "description": "`u` runs around the ring and `v` around the tube. Its volume is\n`2 pi^2 R r^2` for ring radius `R` and tube radius `r`. Tessellated with\n`t.surface.segments`.\n\n```lua\npass:torus(0, 0, 0, 1.2, 0.4)\n```",
+              "description": "`u` runs around the ring and `v` around the tube. Its volume is\n`2 pi^2 R r^2` for ring radius `R` and tube radius `r`. Tessellated with\n`t.surface.segments`.\n\n```lua\npl:torus(0, 0, 0, 1.2, 0.4)\n```",
               "params": [
                 {
                   "name": "x",
@@ -885,11 +885,11 @@
             },
             {
               "id": "Pass.label",
-              "name": "pass:label",
+              "name": "pl:label",
               "kind": "method",
-              "signature": "pass:label(u, v, text)",
+              "signature": "pl:label(u, v, text)",
               "brief": "Pins an annotation to the surface.",
-              "description": "The position is in UV space, `v` running from top to bottom, so the label\nstays on the same spot as the surface deforms. Text between dollar signs\nis typeset as TeX.\n\n```lua\npass:label(0.25, 0.5, '$V = 2\\\\pi^2 R r^2$')\n```",
+              "description": "The position is in UV space, `v` running from top to bottom, so the label\nstays on the same spot as the surface deforms. Text between dollar signs\nis typeset as TeX.\n\n```lua\npl:label(0.25, 0.5, '$V = 2\\\\pi^2 R r^2$')\n```",
               "params": [
                 {
                   "name": "u",
@@ -2079,7 +2079,7 @@
               "name": "Runtime::frame",
               "kind": "method",
               "signature": "pub fn frame(&mut self, time: f64) -> Result<&Frame, ScriptError>",
-              "brief": "Evaluates the scene at time: pipeline.update(time), then pipeline.draw(pass), then the measurements.",
+              "brief": "Evaluates the scene at time: pipeline.update(time), then pipeline.draw(pl), then the measurements.",
               "description": "The returned frame is reused by the next call.",
               "params": [],
               "returns": [],

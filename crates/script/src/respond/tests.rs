@@ -15,10 +15,10 @@ function pipeline.load()
   size = pipeline.timeline.track('size', { { 0, 0.2 }, { 2, 0.4, 'out' } }, { unit = 'u' })
 end
 
-function pipeline.draw(pass)
-  pass:setColor(0x66d9ef)
-  pass:torus(0, 0, 0, 1, size:get())
-  pass:label(0.5, 0.25, 'ring')
+function pipeline.draw(pl)
+  pl:setColor(0x66d9ef)
+  pl:torus(0, 0, 0, 1, size:get())
+  pl:label(0.5, 0.25, 'ring')
 end
 ";
 
@@ -163,10 +163,10 @@ fn reports_errors_with_lines_and_recovers() {
     let error = response.body_as_script_error().unwrap();
     assert_eq!((error.message(), error.line()), ("no script is loaded", -1));
 
-    let source = "function pipeline.draw(pass)
+    let source = "function pipeline.draw(pl)
   print('drawing')
   if pipeline.timeline.getTime() > 1 then error('too late') end
-  pass:sphere(0, 0, 0, 1)
+  pl:sphere(0, 0, 0, 1)
 end";
     responder.handle(&request(8, Body::Load(source)));
     for _ in 0..3 {

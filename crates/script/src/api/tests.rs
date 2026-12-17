@@ -14,12 +14,12 @@ function pipeline.load()
   }, { unit = 'u³' })
 end
 
-function pipeline.draw(pass)
+function pipeline.draw(pl)
   local R = 1.2
   local r = math.sqrt(volume:get() / (2 * math.pi ^ 2 * R))
-  pass:setColor(0xa6e22e)
-  pass:torus(0, 0, 0, R, r)
-  pass:label(0.25, 0.5, '$V = 2\\pi^2 R r^2$')
+  pl:setColor(0xa6e22e)
+  pl:torus(0, 0, 0, R, r)
+  pl:label(0.25, 0.5, '$V = 2\\pi^2 R r^2$')
 end
 "#;
 
@@ -33,7 +33,7 @@ fn loaded(source: &str) -> Runtime {
 
 /// A runtime whose `pipeline.draw` body is `body`; its first line is line 2.
 fn eval(body: &str) -> Runtime {
-    loaded(&format!("function pipeline.draw(pass)\n{body}\nend"))
+    loaded(&format!("function pipeline.draw(pl)\n{body}\nend"))
 }
 
 fn load_error(source: &str) -> ScriptError {
@@ -118,7 +118,7 @@ fn config_defaults_apply_without_conf() {
 fn segments_config_drives_builtin_shapes() {
     let mut runtime = loaded(
         "function pipeline.conf(t) t.surface.segments = { 8, 4 } end
-         function pipeline.draw(pass) pass:sphere(0, 0, 0, 1) end",
+         function pipeline.draw(pl) pl:sphere(0, 0, 0, 1) end",
     );
     assert_eq!(runtime.frame(0.0).unwrap().mesh.vertex_count(), 9 * 5);
 }
@@ -145,7 +145,7 @@ fn failed_loads_keep_the_previous_script() {
     let mut runtime = loaded(TORUS);
     assert!(
         runtime
-            .load("function pipeline.draw(pass) pass:sphere(")
+            .load("function pipeline.draw(pl) pl:sphere(")
             .is_err()
     );
     assert_eq!(runtime.info().unwrap().config.title, "Breathing torus");
@@ -178,31 +178,31 @@ fn errors_without_position_use_the_traceback() {
 
 #[test]
 fn errors_from_rust_name_the_function_and_line() {
-    let error = draw_error("\npass:torus(0, 0, 0, 1)");
+    let error = draw_error("\npl:torus(0, 0, 0, 1)");
     assert_eq!(error.line, Some(3), "{error:?}");
     assert_eq!(
         error.message,
-        "script:3: bad argument #5 to 'pass:torus' (number expected, got nil)"
+        "script:3: bad argument #5 to 'pl:torus' (number expected, got nil)"
     );
 
     let error = draw_error("pipeline.math.lerp(1, 2)");
     assert!(error.message.contains("pipeline.math.lerp"), "{error:?}");
     assert_eq!(error.line, Some(2));
 
-    let error = draw_error("pass:pop()");
-    assert_eq!(error.message, "script:2: pass:pop: no matching pass:push");
+    let error = draw_error("pl:pop()");
+    assert_eq!(error.message, "script:2: pl:pop: no matching pl:push");
 }
 
 #[test]
 fn errors_inside_surface_functions_point_into_them() {
     let error = draw_error(
-        "pass:surface(function(u, v)
+        "pl:surface(function(u, v)
            if v > 0.5 then error('deep') end
            return u, v, 0
          end)",
     );
     assert_eq!(error.line, Some(3), "{error:?}");
-    let error = draw_error("pass:surface(function(u, v) return u, v end)");
+    let error = draw_error("pl:surface(function(u, v) return u, v end)");
     assert!(
         error
             .message
@@ -210,7 +210,7 @@ fn errors_inside_surface_functions_point_into_them() {
         "{error:?}"
     );
     let error =
-        draw_error("pass:surface(function(u, v) pass:sphere(0, 0, 0, 1) return u, v, 0 end)");
+        draw_error("pl:surface(function(u, v) pl:sphere(0, 0, 0, 1) return u, v, 0 end)");
     assert!(
         error.message.contains("more than 2097152 vertices"),
         "{error:?}"
@@ -221,8 +221,8 @@ fn errors_inside_surface_functions_point_into_them() {
 fn errors_do_not_poison_the_state() {
     let mut runtime = eval(
         "if pipeline.timeline.getTime() > 5 then error('late') end
-         pass:push()
-         pass:sphere(0, 0, 0, 1)",
+         pl:push()
+         pl:sphere(0, 0, 0, 1)",
     );
     for _ in 0..3 {
         assert!(runtime.frame(6.0).is_err());
@@ -236,7 +236,7 @@ fn runaway_allocation_fails_cleanly() {
     let mut runtime = eval("local t = {} while true do t[#t + 1] = ('x'):rep(1000000) .. #t end");
     let error = runtime.frame(0.0).unwrap_err();
     assert!(error.message.contains("not enough memory"), "{error:?}");
-    let mut runtime = eval("pass:sphere(0, 0, 0, 1)");
+    let mut runtime = eval("pl:sphere(0, 0, 0, 1)");
     assert!(runtime.frame(0.0).is_ok());
 }
 
@@ -263,7 +263,7 @@ fn the_state_is_sandboxed() {
 fn print_is_captured() {
     let mut runtime = loaded(
         "print('loading', 1, nil, true)
-         function pipeline.draw(pass) print('t =', pipeline.timeline.getTime()) end",
+         function pipeline.draw(pl) print('t =', pipeline.timeline.getTime()) end",
     );
     assert_eq!(runtime.take_logs(), ["loading\t1\tnil\ttrue"]);
     runtime.frame(0.5).unwrap();
@@ -281,7 +281,7 @@ fn timeline_functions() {
            speed = pipeline.timeline.track('speed', { { 0, 0 }, { 2, 10, 'step' } })
            pipeline.timeline.track('size', { { time = 0, value = 1 }, { time = 4, value = 3, easing = 'in' } })
          end
-         function pipeline.draw(pass)
+         function pipeline.draw(pl)
            print(pipeline.timeline.getTime(), pipeline.timeline.getDuration(), pipeline.timeline.getProgress())
            print(speed:get(), speed:get(3), speed:getName(), tostring(speed))
            print(pipeline.timeline.get('size'), pipeline.timeline.get('size', 4))
@@ -368,10 +368,10 @@ fn math_helpers() {
 #[test]
 fn colours() {
     let mut runtime = eval(
-        "pass:setColor(0xff8000) pass:sphere(0, 0, 0, 1)
-         pass:setColor(0.1, 0.2, 0.3) pass:sphere(0, 0, 0, 1)
-         pass:setColor(0x0000ff, 0.5) pass:sphere(0, 0, 0, 1)
-         pass:setColor(1, 1, 1, 0.25) pass:sphere(0, 0, 0, 1)",
+        "pl:setColor(0xff8000) pl:sphere(0, 0, 0, 1)
+         pl:setColor(0.1, 0.2, 0.3) pl:sphere(0, 0, 0, 1)
+         pl:setColor(0x0000ff, 0.5) pl:sphere(0, 0, 0, 1)
+         pl:setColor(1, 1, 1, 0.25) pl:sphere(0, 0, 0, 1)",
     );
     let frame = runtime.frame(0.0).unwrap();
     let n = frame.mesh.vertex_count() / 4;
@@ -386,17 +386,17 @@ fn colours() {
         ]
     );
     assert!(
-        draw_error("pass:setColor(0x1000000)")
+        draw_error("pl:setColor(0x1000000)")
             .message
             .contains("0xRRGGBB")
     );
     assert!(
-        draw_error("pass:setColor(0.5)")
+        draw_error("pl:setColor(0.5)")
             .message
             .contains("0xRRGGBB")
     );
     assert!(
-        draw_error("pass:setColor(1, nil, 1)")
+        draw_error("pl:setColor(1, nil, 1)")
             .message
             .contains("green is missing")
     );
@@ -418,20 +418,20 @@ fn centre(positions: &[[f32; 3]]) -> [f64; 3] {
 #[test]
 fn transforms_place_shapes() {
     let mut runtime = eval(
-        "pass:push()
-           pass:translate(3, 0, 0)
-           pass:scale(2)
-           pass:sphere(0, 0, 0, 1)
-         pass:pop()
-         pass:push()
-           pass:rotate(math.pi / 2, 0, 0, 1)
-           pass:translate(2, 0, 0)
-           pass:sphere(0, 0, 0, 1)
-         pass:pop()
-         pass:translate(0, 0, 5)
-         pass:origin()
-         pass:scale(1, 2, 3)
-         pass:sphere(0, 0, 0, 1)",
+        "pl:push()
+           pl:translate(3, 0, 0)
+           pl:scale(2)
+           pl:sphere(0, 0, 0, 1)
+         pl:pop()
+         pl:push()
+           pl:rotate(math.pi / 2, 0, 0, 1)
+           pl:translate(2, 0, 0)
+           pl:sphere(0, 0, 0, 1)
+         pl:pop()
+         pl:translate(0, 0, 5)
+         pl:origin()
+         pl:scale(1, 2, 3)
+         pl:sphere(0, 0, 0, 1)",
     );
     let frame = runtime.frame(0.0).unwrap();
     let n = frame.mesh.vertex_count() / 3;
@@ -446,12 +446,12 @@ fn transforms_place_shapes() {
         frame.volume
     );
     assert!(
-        draw_error("pass:rotate(1, 0, 0, 0)")
+        draw_error("pl:rotate(1, 0, 0, 0)")
             .message
             .contains("axis must not be zero")
     );
     assert!(
-        draw_error("for i = 1, 65 do pass:push() end")
+        draw_error("for i = 1, 65 do pl:push() end")
             .message
             .contains("stack is full")
     );
@@ -459,7 +459,7 @@ fn transforms_place_shapes() {
 
 #[test]
 fn mirrored_closed_surfaces_still_face_outwards() {
-    let mut runtime = eval("pass:scale(-1, 1, 1) pass:torus(0, 0, 0, 1, 0.25)");
+    let mut runtime = eval("pl:scale(-1, 1, 1) pl:torus(0, 0, 0, 1, 0.25)");
     let frame = runtime.frame(0.0).unwrap();
     assert!(
         close(frame.volume, 2.0 * PI * PI * 0.0625, 0.01),
@@ -471,7 +471,7 @@ fn mirrored_closed_surfaces_still_face_outwards() {
 #[test]
 fn custom_surfaces() {
     let mut runtime = eval(
-        "pass:surface(function(u, v)
+        "pl:surface(function(u, v)
            return 2 * math.sin(v) * math.cos(u), math.cos(v), math.sin(v) * math.sin(u)
          end, { u = { 0, 2 * math.pi }, v = { 0, math.pi }, segments = { 96, 48 } })",
     );
@@ -498,7 +498,7 @@ fn custom_surfaces() {
         ),
     ] {
         let error = draw_error(&format!(
-            "pass:surface(function(u, v) return u, v, 0 end, {opts})"
+            "pl:surface(function(u, v) return u, v, 0 end, {opts})"
         ));
         assert!(error.message.contains(needle), "{opts}: {error:?}");
     }
@@ -506,7 +506,7 @@ fn custom_surfaces() {
 
 #[test]
 fn labels() {
-    let mut runtime = eval("pass:label(0.1, 0.9, 'a') pass:label(0.5, 0.5, 42)");
+    let mut runtime = eval("pl:label(0.1, 0.9, 'a') pl:label(0.5, 0.5, 42)");
     let frame = runtime.frame(0.0).unwrap();
     assert_eq!(frame.labels.len(), 2);
     assert_eq!(
@@ -524,7 +524,7 @@ fn labels() {
 fn update_runs_before_draw() {
     let mut runtime = loaded(
         "function pipeline.update(time) radius = 1 + time end
-         function pipeline.draw(pass) pass:sphere(0, 0, 0, radius) end",
+         function pipeline.draw(pl) pl:sphere(0, 0, 0, radius) end",
     );
     let frame = runtime.frame(1.0).unwrap();
     assert!(close(frame.volume, 4.0 / 3.0 * PI * 8.0, 0.01));

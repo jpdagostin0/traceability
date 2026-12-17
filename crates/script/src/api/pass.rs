@@ -11,7 +11,7 @@ use crate::frame::Label;
 use crate::mesh::{Grid, MAX_SEGMENTS, Mesh, Tessellator};
 use crate::shapes;
 
-/// Deepest transform stack `pass:push` allows.
+/// Deepest transform stack `pl:push` allows.
 const MAX_DEPTH: usize = 64;
 /// Most labels one frame may hold.
 const MAX_LABELS: usize = 10_000;
@@ -88,7 +88,7 @@ impl UserData for Pass {
 }
 
 fn error(method: &str, message: impl std::fmt::Display) -> mlua::Error {
-    mlua::Error::runtime(format!("pass:{method}: {message}"))
+    mlua::Error::runtime(format!("pl:{method}: {message}"))
 }
 
 fn finite(method: &str, values: &[f64]) -> mlua::Result<()> {
@@ -104,15 +104,15 @@ fn finite(method: &str, values: &[f64]) -> mlua::Result<()> {
 /// single `0xRRGGBB` number optionally followed by alpha. The colour starts
 /// out white at the beginning of every frame.
 ///
-/// @lua pass:setColor(r, g, b, a)
+/// @lua pl:setColor(r, g, b, a)
 /// @param r `number` Red, or the whole colour as `0xRRGGBB` when `b` is omitted.
 /// @param g `number?` Green; alpha when `r` is a hex colour.
 /// @param b `number?` Blue.
 /// @param a `number?` Alpha, 1 by default.
 /// @code{.lua}
-/// pass:setColor(0xa6e22e)
-/// pass:setColor(1, 0.4, 0.2)
-/// pass:setColor(0x66d9ef, 0.5)
+/// pl:setColor(0xa6e22e)
+/// pl:setColor(1, 0.4, 0.2)
+/// pl:setColor(0x66d9ef, 0.5)
 /// @endcode
 fn set_color(
     _: &Lua,
@@ -143,12 +143,12 @@ fn set_color(
 ///
 /// Pair every `push` with a `pop`. The stack holds up to 64 transforms.
 ///
-/// @lua pass:push()
+/// @lua pl:push()
 /// @code{.lua}
-/// pass:push()
-/// pass:translate(2, 0, 0)
-/// pass:sphere(0, 0, 0, 0.5)
-/// pass:pop()
+/// pl:push()
+/// pl:translate(2, 0, 0)
+/// pl:sphere(0, 0, 0, 0.5)
+/// pl:pop()
 /// @endcode
 fn push(_: &Lua, pass: &mut Pass, _: ()) -> mlua::Result<()> {
     if pass.stack.len() >= MAX_DEPTH {
@@ -161,14 +161,14 @@ fn push(_: &Lua, pass: &mut Pass, _: ()) -> mlua::Result<()> {
     Ok(())
 }
 
-/// @brief Restores the transform saved by the matching `pass:push`.
+/// @brief Restores the transform saved by the matching `pl:push`.
 ///
-/// @lua pass:pop()
+/// @lua pl:pop()
 fn pop(_: &Lua, pass: &mut Pass, _: ()) -> mlua::Result<()> {
     pass.transform = pass
         .stack
         .pop()
-        .ok_or_else(|| error("pop", "no matching pass:push"))?;
+        .ok_or_else(|| error("pop", "no matching pl:push"))?;
     Ok(())
 }
 
@@ -176,7 +176,7 @@ fn pop(_: &Lua, pass: &mut Pass, _: ()) -> mlua::Result<()> {
 ///
 /// The saved stack is left alone.
 ///
-/// @lua pass:origin()
+/// @lua pl:origin()
 fn origin(_: &Lua, pass: &mut Pass, _: ()) -> mlua::Result<()> {
     pass.transform = DMat4::IDENTITY;
     Ok(())
@@ -184,7 +184,7 @@ fn origin(_: &Lua, pass: &mut Pass, _: ()) -> mlua::Result<()> {
 
 /// @brief Moves what is drawn next.
 ///
-/// @lua pass:translate(x, y, z)
+/// @lua pl:translate(x, y, z)
 /// @param x `number` Offset along x.
 /// @param y `number?` Offset along y, 0 by default.
 /// @param z `number?` Offset along z, 0 by default.
@@ -201,13 +201,13 @@ fn translate(
 
 /// @brief Rotates what is drawn next about an axis through the origin.
 ///
-/// @lua pass:rotate(angle, ax, ay, az)
+/// @lua pl:rotate(angle, ax, ay, az)
 /// @param angle `number` Radians, counter-clockwise looking down the axis.
 /// @param ax `number?` Axis x; the axis defaults to `0, 1, 0` (up).
 /// @param ay `number?` Axis y.
 /// @param az `number?` Axis z.
 /// @code{.lua}
-/// pass:rotate(math.pi / 2, 1, 0, 0)
+/// pl:rotate(math.pi / 2, 1, 0, 0)
 /// @endcode
 fn rotate(
     _: &Lua,
@@ -228,12 +228,12 @@ fn rotate(
 
 /// @brief Scales what is drawn next.
 ///
-/// @lua pass:scale(x, y, z)
+/// @lua pl:scale(x, y, z)
 /// @param x `number` Factor along x.
 /// @param y `number?` Factor along y, `x` by default.
 /// @param z `number?` Factor along z, `x` by default.
 /// @code{.lua}
-/// pass:scale(1, 0.6, 1) -- squash vertically
+/// pl:scale(1, 0.6, 1) -- squash vertically
 /// @endcode
 fn scale(_: &Lua, pass: &mut Pass, (x, y, z): (f64, Option<f64>, Option<f64>)) -> mlua::Result<()> {
     let factor = DVec3::new(x, y.unwrap_or(x), z.unwrap_or(x));
@@ -253,12 +253,12 @@ fn scale(_: &Lua, pass: &mut Pass, (x, y, z): (f64, Option<f64>, Option<f64>)) -
 /// Options: `u = { min, max }` and `v = { min, max }` (both `{ 0, 1 }` by
 /// default) and `segments = { nu, nv }` (`t.surface.segments` by default).
 ///
-/// @lua pass:surface(fn, opts)
+/// @lua pl:surface(fn, opts)
 /// @param fn `fun(u: number, v: number): number, number, number` Maps parameters to a point.
 /// @param opts `table?` Ranges and tessellation.
 /// @code{.lua}
 /// -- An ellipsoid
-/// pass:surface(function(u, v)
+/// pl:surface(function(u, v)
 ///   return 1.5 * math.sin(v) * math.cos(u), math.cos(v), math.sin(v) * math.sin(u)
 /// end, { u = { 0, 2 * math.pi }, v = { 0, math.pi } })
 /// @endcode
@@ -365,13 +365,13 @@ fn segments(opts: Option<&Table>) -> mlua::Result<Option<Grid>> {
 /// Its poles lie on the y axis; `u` runs around it and `v` from the top pole
 /// to the bottom one. Tessellated with `t.surface.segments`.
 ///
-/// @lua pass:sphere(x, y, z, radius)
+/// @lua pl:sphere(x, y, z, radius)
 /// @param x `number` Centre x.
 /// @param y `number` Centre y.
 /// @param z `number` Centre z.
 /// @param radius `number` Radius.
 /// @code{.lua}
-/// pass:sphere(0, 1, 0, 0.5)
+/// pl:sphere(0, 1, 0, 0.5)
 /// @endcode
 fn sphere(_: &Lua, pass: &mut Pass, (x, y, z, radius): (f64, f64, f64, f64)) -> mlua::Result<()> {
     finite("sphere", &[x, y, z, radius])?;
@@ -385,14 +385,14 @@ fn sphere(_: &Lua, pass: &mut Pass, (x, y, z, radius): (f64, f64, f64, f64)) -> 
 /// `2 pi^2 R r^2` for ring radius `R` and tube radius `r`. Tessellated with
 /// `t.surface.segments`.
 ///
-/// @lua pass:torus(x, y, z, radius, thickness)
+/// @lua pl:torus(x, y, z, radius, thickness)
 /// @param x `number` Centre x.
 /// @param y `number` Centre y.
 /// @param z `number` Centre z.
 /// @param radius `number` Ring radius, from the centre to the middle of the tube.
 /// @param thickness `number` Tube radius.
 /// @code{.lua}
-/// pass:torus(0, 0, 0, 1.2, 0.4)
+/// pl:torus(0, 0, 0, 1.2, 0.4)
 /// @endcode
 fn torus(
     _: &Lua,
@@ -412,12 +412,12 @@ fn torus(
 /// stays on the same spot as the surface deforms. Text between dollar signs
 /// is typeset as TeX.
 ///
-/// @lua pass:label(u, v, text)
+/// @lua pl:label(u, v, text)
 /// @param u `number` Horizontal position, 0 to 1.
 /// @param v `number` Vertical position, 0 to 1.
 /// @param text `string` Label text with inline TeX.
 /// @code{.lua}
-/// pass:label(0.25, 0.5, '$V = 2\\pi^2 R r^2$')
+/// pl:label(0.25, 0.5, '$V = 2\\pi^2 R r^2$')
 /// @endcode
 fn label(_: &Lua, pass: &mut Pass, (u, v, text): (f64, f64, String)) -> mlua::Result<()> {
     finite("label", &[u, v])?;

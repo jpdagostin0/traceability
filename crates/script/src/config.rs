@@ -38,7 +38,7 @@ pub struct Config {
 
     /// @brief Default tessellation of surfaces as `{ nu, nv }` quads.
     ///
-    /// Used by `pass:sphere`, `pass:torus` and `pass:surface` without
+    /// Used by `pl:sphere`, `pl:torus` and `pl:surface` without
     /// `segments`. Each count is between 1 and 1024.
     ///
     /// @lua Config.surface.segments

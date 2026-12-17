@@ -18,7 +18,7 @@ fn load(entries: &[(&str, &str)], source: &str) -> Result<Runtime, ScriptError> 
 /// Loads `body` as the chunk of a script that draws a unit sphere and
 /// returns the lines it printed.
 fn logs(entries: &[(&str, &str)], body: &str) -> Vec<String> {
-    let source = format!("{body}\nfunction pipeline.draw(pass) pass:sphere(0, 0, 0, 1) end");
+    let source = format!("{body}\nfunction pipeline.draw(pl) pl:sphere(0, 0, 0, 1) end");
     let mut runtime = load(entries, &source).unwrap_or_else(|e| panic!("{e}"));
     runtime.take_logs()
 }

@@ -80,11 +80,11 @@ pub(crate) fn update(pipeline: &Table, time: f64) -> mlua::Result<()> {
 ///
 /// Called once per evaluated frame, after `pipeline.update`. Required.
 ///
-/// @lua pipeline.draw(pass)
-/// @param pass `Pass` Collects the surfaces and labels of this frame.
+/// @lua pipeline.draw(pl)
+/// @param pl `Pass` Collects the surfaces and labels of this frame.
 /// @code{.lua}
-/// function pipeline.draw(pass)
-///   pass:sphere(0, 0, 0, 1)
+/// function pipeline.draw(pl)
+///   pl:sphere(0, 0, 0, 1)
 /// end
 /// @endcode
 pub(crate) fn draw(pipeline: &Table, pass: &AnyUserData) -> mlua::Result<()> {
