@@ -1,0 +1,262 @@
+% Adapted from 3Blue1Brown's "The other way to visualize derivatives"
+% (Essence of Calculus, chapter 12). CC BY-NC-SA 4.0, see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{The Other Way to Visualize Derivatives}
+\author{Essence of Calculus, Chapter 12}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The usual picture of a derivative is the slope of a graph. That picture is
+hard to carry over to functions whose inputs and outputs are not single
+numbers, so this chapter develops a second one. Draw the inputs on one
+number line, the outputs on another, and watch the function move every point
+of the first line to its image on the second. The derivative at a point then
+measures how much the function stretches or squishes a small neighbourhood of
+that point, and its sign says whether the neighbourhood is flipped. As an
+application, the stretch factor explains why applying $f(x) = 1 + 1/x$ over
+and over drives almost every starting value to the golden ratio and away
+from its twin $-1/\varphi$.
+\end{abstract}
+
+\section{A function as a transformation}\label{sec:transformation}
+A graph places inputs and outputs on two perpendicular axes. Instead, put
+both on horizontal number lines, inputs above and outputs below, and think of
+a function as \emph{moving} each input to its output. For $f(x) = x^2$ the
+point $1$ stays at $1$, the point $2$ goes to $4$ and $3$ to $9$; the scene
+draws these as arrows from the upper line to the lower one.
+
+One arrow per input quickly becomes unreadable, so the scene drops a dot on
+every input from $0$ to $3$ in steps of $0.1$ and moves all of them at once
+(Figure~\ref{fig:stretch} shows the end state with faint copies left at the
+inputs). Evenly spaced inputs do not stay evenly spaced. Near $0$ the dots
+crowd together: $0.1$ and $0.2$ land on $0.01$ and $0.04$, only $0.03$
+apart. Near $3$ they spread out: $2.9$ and $3.0$ land on $8.41$ and $9$,
+$0.59$ apart. The function stretches some regions of the line and squishes
+others, by an amount that depends on where you look.
+
+\section{The derivative as a stretch factor}\label{sec:stretch}
+To make ``how much'' precise, take a short interval $[x, x + h]$ and
+compare the length of its image with its own length:
+\begin{equation}\label{eq:ratio}
+  \frac{f(x + h) - f(x)}{h}.
+\end{equation}
+This is the same difference quotient that defines the slope of a secant
+line, now read as a ratio of lengths. For $f(x) = x^2$ and $h = 0.1$ it is
+\begin{equation*}
+  \frac{(x + 0.1)^2 - x^2}{0.1} = 2x + 0.1 ,
+\end{equation*}
+which the scene displays as a yellow interval slides along the input line:
+at $x = 1$ the image is $[1, 1.21]$, $2.1$ times as long as $[1, 1.1]$. As
+$h$ shrinks the ratio tends to $2x$, and that limit is the derivative.
+
+\begin{quote}
+\textbf{Derivative as stretch factor.} For a function $f$ differentiable at
+$a$, an interval of small length $h$ around $a$ is mapped to an interval of
+length approximately $|f'(a)|\,h$. If $f'(a) > 0$ the image keeps its
+orientation, if $f'(a) < 0$ it is flipped. Equivalently, near $a$,
+\[
+  f(a + \varepsilon) \approx f(a) + f'(a)\,\varepsilon :
+\]
+seen up close, $f$ moves the neighbourhood of $a$ to the neighbourhood of
+$f(a)$ by multiplying offsets by the number $f'(a)$.
+\end{quote}
+
+\begin{figure}
+  \centering
+  \pview[time=20, width=0.6]
+  \caption{The interval $[1, 1.1]$ and its image $[1, 1.21]$: a stretch by
+    $2.1$, close to $f'(1) = 2$.}
+  \label{fig:stretch}
+\end{figure}
+
+\section{Zooming in}\label{sec:zoom}
+The approximation becomes exact in the limit, which is easiest to see by
+zooming in. The panel at the bottom of the scene magnifies a window of
+half-width $0.1$ around the input $1$ and, at the same magnification, the
+window around the output $f(1) = 1$. Under that magnification the map looks
+like a uniform stretch: the dots stay evenly spaced, twice as far apart, and
+those that started in the outer halves of the window leave it
+(Figure~\ref{fig:zoom}). The interval $[0.9, 1.1]$ of length $0.2$ goes to
+$[0.81, 1.21]$ of length $0.4$.
+
+Near $x = \tfrac14$, where $f'(\tfrac14) = \tfrac12$, the same view shows a
+squish: $[0.15, 0.35]$ goes to $[0.0225, 0.1225]$, half as long. For $x^2$
+these factors are even exact, because
+$b^2 - a^2 = (b + a)(b - a)$ and $a + b$ is twice the midpoint. For a
+general function they are exact only in the limit, and the more you zoom in,
+the more uniform the stretch looks. A function whose zoomed-in view becomes
+a uniform scaling in this way is exactly a differentiable one.
+
+Two special cases look like this in the new picture. At $x = 0$, $f'(0) = 0$: a neighbourhood is squished to
+(almost) a point. At a negative input such as $x = -1$, $f'(-1) = -2$: the
+neighbourhood is stretched by $2$ and flipped end over end, since larger
+inputs give smaller outputs.
+
+\begin{figure}
+  \centering
+  \pview[time=26, width=0.6]
+  \caption{Zoomed in near $x = 1$: $x^2$ looks like a stretch by $2$.}
+  \label{fig:zoom}
+\end{figure}
+
+This view also explains the chain rule from Chapter 4 in one sentence. If
+$f$ stretches the neighbourhood of $x$ by $f'(x)$ and $g$ then stretches the
+neighbourhood of $f(x)$ by $g'(f(x))$, the composite stretches by the
+product:
+\begin{equation}\label{eq:chain}
+  (g \circ f)'(x) = g'(f(x))\,f'(x).
+\end{equation}
+
+\section{Fixed points and the golden ratio}\label{sec:fixed}
+Here is a problem where this view earns its keep. The infinite continued
+fraction
+\begin{equation*}
+  1 + \cfrac{1}{1 + \cfrac{1}{1 + \cfrac{1}{1 + \cdots}}}
+\end{equation*}
+is what you get by starting from some number and applying
+$f(x) = 1 + 1/x$ again and again. If the process settles on a value $x$, that
+value must satisfy $x = 1 + 1/x$, that is $x^2 = x + 1$, whose solutions are
+\begin{equation}\label{eq:fixed}
+  \varphi = \frac{1 + \sqrt5}{2} \approx 1.618
+  \qquad\text{and}\qquad
+  -\frac{1}{\varphi} = \frac{1 - \sqrt5}{2} \approx -0.618 .
+\end{equation}
+
+\begin{quote}
+\textbf{Definition.} A \emph{fixed point} of $f$ is a number $x^*$ with
+$f(x^*) = x^*$. In the transformation picture, it is a point that the map
+sends straight down to the same number on the output line.
+\end{quote}
+
+Both numbers are fixed points, yet starting from $1$ the iterates
+\begin{equation*}
+  1,\ 2,\ 1.5,\ 1.6667,\ 1.6,\ 1.625,\ 1.6154,\ 1.6190,\ \dots
+\end{equation*}
+(ratios of consecutive Fibonacci numbers) home in on $\varphi$, never on
+$-1/\varphi$. The scene does the same with a dot at every nonzero multiple of
+$0.05$ between $-3$ and $3$: apply $f$, carry the outputs back up to the input line,
+apply $f$ again. After six rounds nearly every dot sits on top of $\varphi$
+(Figure~\ref{fig:cluster}). Even dots that start right next to $-1/\varphi$
+drift away from it.
+
+\begin{figure}
+  \centering
+  \pview[time=46, width=0.6]
+  \caption{After six applications of $1 + 1/x$, the dots that started all
+    over $[-3, 3]$ have gathered at $\varphi \approx 1.618$.}
+  \label{fig:cluster}
+\end{figure}
+
+\section{Stretching decides stability}\label{sec:stability}
+The derivative $f'(x) = -1/x^2$ tells the two fixed points apart. Using
+$\varphi^2 = \varphi + 1 \approx 2.618$,
+\begin{equation}\label{eq:derivs}
+  f'(\varphi) = -\frac{1}{\varphi^2} \approx -0.382 ,
+  \qquad
+  f'\!\left(-\frac{1}{\varphi}\right) = -\varphi^2 \approx -2.618 .
+\end{equation}
+Zoomed in around $\varphi$, every application of $f$ fixes $\varphi$ and
+multiplies the offsets of the neighbouring dots by about $-0.382$: they flip
+to the other side and come in to $38\%$ of their distance
+(Figure~\ref{fig:phi}). After $n$ rounds an offset $\varepsilon$ has become
+about $(-0.382)^n \varepsilon$, which goes to $0$. By the chain
+rule~\eqref{eq:chain} this is the derivative of the $n$-fold composite,
+$f'(\varphi)^n$. The data agree: the errors of the iterates from $1$ above
+are $-0.618$, $0.382$, $-0.118$, $0.049$, $-0.018$, $0.007$, and the ratio of
+successive errors settles at $-0.382$. In fact
+$f(\varphi + \varepsilon) - \varphi = -\varepsilon / (\varphi(\varphi +
+\varepsilon))$ exactly.
+
+Around $-1/\varphi$ the same zoom shows offsets multiplied by about
+$-2.618$: the neighbourhood is flung apart, and any dot not exactly at the
+fixed point is pushed out of the window within a few rounds.
+
+\begin{quote}
+\textbf{Theorem (attracting and repelling fixed points).} Let $x^*$ be a
+fixed point of $f$ with $f'$ continuous near $x^*$. If $|f'(x^*)| < 1$, then
+for every starting value close enough to $x^*$ the iterates
+$x_{n+1} = f(x_n)$ converge to $x^*$, the distance shrinking by a factor of
+about $|f'(x^*)|$ per step. If $|f'(x^*)| > 1$, every starting value
+$x_0 \neq x^*$ near $x^*$ is eventually pushed away.
+\end{quote}
+
+The proof is the stretch-factor picture made exact. By the mean value
+theorem, $f(x) - x^* = f(x) - f(x^*) = f'(\xi)(x - x^*)$ for some $\xi$
+between $x$ and $x^*$. If $|f'| \le L < 1$ on an interval around $x^*$, each
+step multiplies the distance by at most $L$, so after $n$ steps it is at
+most $L^n |x_0 - x^*|$.
+
+For $1 + 1/x$ almost every start converges to $\varphi$. The exceptions are
+$-1/\varphi$ itself and the starting values that eventually land on $0$,
+where $f$ is undefined: $-1, -\tfrac12, -\tfrac23, -\tfrac35, \dots$, which
+crowd in on $-1/\varphi$.
+
+\begin{figure}
+  \centering
+  \pview[time=52.2, width=0.6]
+  \caption{Zoomed in near $\varphi$, one application later: the faint dots
+    are the inputs, the bright ones their images, flipped (red end now on
+    the right) and squished by $1/\varphi^2 \approx 0.382$.}
+  \label{fig:phi}
+\end{figure}
+
+The same iteration on the ordinary graph is a \emph{cobweb}: from
+$(x_0, 0)$ go up to the graph, across to the diagonal $y = x$, up or down to
+the graph again, and so on. Starting at $x_0 = 0.5$ the values are
+$3$, $1.3333$, $1.75$, $1.5714$, $1.6364$, $1.6111$, $1.6207$, \dots, and the
+path spirals into the crossing $(\varphi, \varphi)$
+(Figure~\ref{fig:cobweb}). It spirals rather than staircases because the
+slope there is negative, and it closes in because that slope is less than $1$
+in size: the graph is flatter than the diagonal at the crossing.
+
+\begin{figure}
+  \centering
+  \pview[time=77, width=0.6]
+  \caption{The cobweb of $x_{n+1} = 1 + 1/x_n$ from $x_0 = 0.5$ spirals
+    into $(\varphi, \varphi)$.}
+  \label{fig:cobweb}
+\end{figure}
+
+The transformational view generalizes where slopes do not: for a function
+from the plane to the plane, the derivative at a point is the linear map
+that the function looks like when you zoom in there, and fixed points are
+again attracting when that linear map shrinks everything.
+
+\section*{Exercises}
+\begin{enumerate}
+  \item For $f(x) = x^3$, by what factor is a small neighbourhood of
+    $x = 2$ stretched? Check with the image of $[1.9, 2.1]$.
+  \item For $f(x) = \sqrt{x}$, what happens to a small neighbourhood of
+    $x = 4$? Check with $[3.9, 4.1]$.
+  \item Press the cosine key of a calculator (in radians) over and over.
+    The values converge to the number $x^*$ with $\cos x^* = x^*$, about
+    $0.7391$. Explain with $f'(x^*)$ why they converge, and why they
+    alternate above and below $x^*$.
+  \item The fixed points of $f(x) = x^2$ are $0$ and $1$. Which is
+    attracting? What happens when you iterate from $0.9$, and from $1.1$?
+  \item For $f(x) = 1 + 1/x$, use the chain rule to find the derivative of
+    $f(f(x))$ at $\varphi$. Why is it positive?
+\end{enumerate}
+
+\subsection*{Answers}
+\begin{enumerate}
+  \item $f'(2) = 12$. The image is $[6.859, 9.261]$, of length $2.402$, which
+    is $12.01$ times $0.2$.
+  \item It is squished by $f'(4) = 1/(2\sqrt4) = \tfrac14$:
+    $\sqrt{4.1} - \sqrt{3.9} \approx 2.02485 - 1.97484 = 0.05001$.
+  \item $f'(x^*) = -\sin x^* \approx -0.674$; its size is below $1$, so the
+    fixed point attracts, the error shrinking by about $0.674$ per press, and
+    the negative sign flips the error from one side to the other each time.
+  \item $f'(0) = 0$, so $0$ attracts (very fast: the error is squared each
+    step); $f'(1) = 2$, so $1$ repels. From $0.9$: $0.81, 0.656, 0.430,
+    \dots \to 0$. From $1.1$: $1.21, 1.464, 2.144, \dots \to \infty$.
+  \item $f'(f(\varphi))\,f'(\varphi) = f'(\varphi)^2 = 1/\varphi^4 \approx
+    0.146$. It is positive because two flips restore the orientation.
+\end{enumerate}
+
+\end{document}

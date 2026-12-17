@@ -1,0 +1,20 @@
+{
+  "title": "The other way to visualize derivatives",
+  "series": "calculus",
+  "order": 12,
+  "summary": "A function as a map from one number line to another: the derivative is how much it stretches or squishes a neighbourhood. That view explains why iterating 1 + 1/x homes in on the golden ratio and runs away from its twin, −1/φ.",
+  "level": "intermediate",
+  "sources": [
+    {
+      "file": "_2018/alt_calc.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2018/alt_calc.py"
+    }
+  ],
+  "video": {
+    "title": "The other way to visualize derivatives | Chapter 12, Essence of calculus",
+    "url": "https://www.youtube.com/watch?v=CfW845LNObM"
+  },
+  "thumbnail": {
+    "time": 52.2
+  }
+}
