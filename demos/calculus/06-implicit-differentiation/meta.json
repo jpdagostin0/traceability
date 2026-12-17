@@ -1,0 +1,20 @@
+{
+  "title": "Implicit differentiation",
+  "series": "calculus",
+  "order": 6,
+  "summary": "Differentiating both sides of an equation like x² + y² = 25 asks how each side changes under a small step; a step stays on the curve when the changes agree. Applied to a sliding ladder, a circle's tangent and the logarithm.",
+  "level": "introductory",
+  "sources": [
+    {
+      "file": "_2017/eoc/chapter6.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2017/eoc/chapter6.py"
+    }
+  ],
+  "video": {
+    "title": "Implicit differentiation, what's going on here? | Chapter 6, Essence of calculus",
+    "url": "https://www.youtube.com/watch?v=qb40J4N1fa4"
+  },
+  "thumbnail": {
+    "time": 33
+  }
+}
