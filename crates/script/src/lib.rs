@@ -11,6 +11,7 @@
 mod allocator;
 pub mod annotate;
 mod api;
+pub mod camera_path;
 pub mod config;
 mod error;
 pub mod files;
