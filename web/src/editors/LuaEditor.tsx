@@ -1,6 +1,7 @@
 import { autocompletion } from '@codemirror/autocomplete';
 import type { EditorView } from '@codemirror/view';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { colorSwatches, luaColors } from './colorSwatches';
 import { CodeEditor } from './CodeEditor';
 import { report } from './diagnostics';
 import { luaLanguage } from './languages';
@@ -10,7 +11,11 @@ import { serverCompletions } from './lsp/completion';
 import { useLuaServer } from './lsp/useLuaServer';
 import type { EditorProps } from './types';
 
-const base = [luaLanguage, autocompletion({ override: [luaCompletions, serverCompletions] })];
+const base = [
+  luaLanguage,
+  autocompletion({ override: [luaCompletions, serverCompletions] }),
+  colorSwatches(luaColors),
+];
 
 /** Lua source editor, backed by lua-language-server when the dev server provides one. */
 export function LuaEditor(props: EditorProps) {
