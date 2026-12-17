@@ -11,8 +11,8 @@ import {
   ExportObjT,
   Frame,
   LoadScriptT,
-  ProjectFileT,
   ObjFile,
+  ProjectFileT,
   Pick,
   PickPhase,
   RenderStill,
@@ -44,6 +44,7 @@ import type {
   CameraView,
   Easing,
   FrameStats,
+  ObjExport,
   ProjectFile,
   SceneCallout,
   SceneLabel,
@@ -62,6 +63,7 @@ export type ScriptCall =
   | { kind: 'sample'; samples: number }
   | { kind: 'export'; time: number };
 
+/** A `ScriptRequest` with the given id, ready to post to the worker. */
 export function encodeRequest(id: number, call: ScriptCall): Uint8Array {
   const request = (() => {
     switch (call.kind) {
@@ -85,14 +87,17 @@ export function encodeRequest(id: number, call: ScriptCall): Uint8Array {
   return builder.asUint8Array();
 }
 
+/** Reads a `ScriptResponse` in place, without copying. */
 export function readResponse(bytes: Uint8Array): ScriptResponse {
   return ScriptResponse.getRootAsScriptResponse(new flatbuffers.ByteBuffer(bytes));
 }
 
+/** The `print` output that came with a response. */
 export function responseLogs(response: ScriptResponse): string[] {
   return Array.from({ length: response.logsLength() }, (_, i) => response.logs(i));
 }
 
+/** The script error a response carries, or null when it carries a result. */
 export function responseError(response: ScriptResponse): ScriptProblem | null {
   if (response.bodyType() !== ScriptResponseBody.ScriptError) return null;
   const error = response.body(new ScriptError()) as ScriptError;
@@ -108,6 +113,7 @@ const easings: Record<WireEasing, Easing> = {
   [WireEasing.EaseOut]: 'out',
 };
 
+/** The `ScriptInfo` answer to a `LoadScript`. */
 export function decodeInfo(response: ScriptResponse): ScriptInfo {
   const info = response.body(new WireScriptInfo()) as WireScriptInfo;
   const tracks = Array.from({ length: info.tracksLength() }, (_, i) => {
@@ -143,9 +149,13 @@ export interface FrameScene {
   shapes: SceneShape[];
 }
 
+/** Stroke colour when the script gave none. */
+const defaultStrokeColor = '#f92672';
+
 type Vec3Like = { x(): number; y(): number; z(): number } | null;
 const triple = (v: Vec3Like): [number, number, number] => [v?.x() ?? 0, v?.y() ?? 0, v?.z() ?? 0];
 
+/** The `Frame` answer to an `Evaluate`. */
 export function decodeFrame(response: ScriptResponse): FrameScene {
   const frame = response.body(new Frame()) as Frame;
   const mesh = frame.mesh();
@@ -161,7 +171,7 @@ export function decodeFrame(response: ScriptResponse): FrameScene {
   });
   const strokes = Array.from({ length: frame.strokesLength() }, (_, i) => {
     const stroke = frame.strokes(i)!;
-    return { color: stroke.color() ?? '#f92672', width: stroke.width(), points: Array.from(stroke.pointsArray() ?? []) };
+    return { color: stroke.color() ?? defaultStrokeColor, width: stroke.width(), points: Array.from(stroke.pointsArray() ?? []) };
   });
   const callouts = Array.from({ length: frame.calloutsLength() }, (_, i): SceneCallout => {
     const callout = frame.callouts(i)!;
@@ -191,9 +201,6 @@ export function decodeFrame(response: ScriptResponse): FrameScene {
     };
   });
   return {
-    strokes,
-    callouts,
-    shapes,
     stats: {
       time: frame.time(),
       volume: frame.volume(),
@@ -203,9 +210,13 @@ export function decodeFrame(response: ScriptResponse): FrameScene {
       values,
     },
     labels,
+    strokes,
+    callouts,
+    shapes,
   };
 }
 
+/** The `TimelineSamples` answer to a `SampleTimeline`. */
 export function decodeSamples(response: ScriptResponse): TimelineSamples {
   const samples = response.body(new WireTimelineSamples()) as WireTimelineSamples;
   // Copies, so the arrays do not keep the whole response buffer alive.
@@ -216,7 +227,8 @@ export function decodeSamples(response: ScriptResponse): TimelineSamples {
   };
 }
 
-export function decodeObj(response: ScriptResponse): { name: string; data: string } {
+/** The `ObjFile` answer to an `ExportObj`. */
+export function decodeObj(response: ScriptResponse): ObjExport {
   const obj = response.body(new ObjFile()) as ObjFile;
   return { name: obj.name() ?? 'model.obj', data: obj.data() ?? '' };
 }
@@ -242,12 +254,14 @@ function color(css: string, alpha = 1): ColorT {
   return new ColorT(((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255, alpha);
 }
 
+/** `SetTheme`: the colour mode and the view's background, grid and accent colours. */
 export function setTheme(dark: boolean, background: string, grid: string, accent: string): Uint8Array {
   return command(ViewCommandBody.SetTheme, new SetThemeT(dark, color(background), color(grid), color(accent)));
 }
 
 const tools: Record<Tool, WireTool> = { orbit: WireTool.Orbit, draw: WireTool.Draw, label: WireTool.Label };
 
+/** `SetTool`: what pointer drags on the view do. */
 export function setTool(tool: Tool): Uint8Array {
   return command(ViewCommandBody.SetTool, new SetToolT(tools[tool]));
 }
@@ -281,6 +295,7 @@ function createPose(builder: flatbuffers.Builder, pose: CameraPose): flatbuffers
   return WireCameraPose.createCameraPose(builder, x, y, z, pose.yaw, pose.pitch, pose.radius);
 }
 
+/** `SetCamera`: jumps the interactive camera to `pose`. */
 export function setCamera(pose: CameraPose): Uint8Array {
   const builder = new flatbuffers.Builder(64);
   SetCamera.startSetCamera(builder);
@@ -325,6 +340,7 @@ export interface StillImage {
   rgba: Uint8Array;
 }
 
+/** A decoded `ViewEvent`. */
 export type ViewMessage =
   | { kind: 'ready'; adapter: string }
   | { kind: 'pick'; pick: PickEvent }
@@ -343,6 +359,7 @@ function decodePose(pose: WireCameraPose): CameraPose {
   return { focus: triple(pose.focus()), yaw: pose.yaw(), pitch: pose.pitch(), radius: pose.radius() };
 }
 
+/** Decodes an event from the view; null for kinds the engine does not handle. */
 export function decodeViewEvent(bytes: Uint8Array): ViewMessage | null {
   const event = ViewEvent.getRootAsViewEvent(new flatbuffers.ByteBuffer(bytes));
   switch (event.bodyType()) {
@@ -371,8 +388,7 @@ export function decodeViewEvent(bytes: Uint8Array): ViewMessage | null {
     }
     case ViewEventBody.CameraChanged: {
       const pose = (event.body(new CameraChanged()) as CameraChanged).pose();
-      if (!pose) return null;
-      return { kind: 'camera', pose: decodePose(pose) };
+      return pose ? { kind: 'camera', pose: decodePose(pose) } : null;
     }
     case ViewEventBody.Still: {
       const still = event.body(new Still()) as Still;
