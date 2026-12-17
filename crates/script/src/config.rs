@@ -11,6 +11,10 @@ use crate::annotate::AutoOptions;
 use crate::error::{CHUNK, ScriptError};
 use crate::mesh::{Grid, MAX_SEGMENTS};
 
+mod view;
+
+pub use view::{Projection, Shading, ViewOptions};
+
 /// An orbit camera pinned at a time on the timeline (`t.camera`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct CameraKey {
@@ -91,6 +95,22 @@ pub struct Config {
     /// @lua Config.camera
     /// @return `table[]` Defaults to `{}`, sorted by time when read.
     pub camera: Vec<CameraKey>,
+
+    /// @brief How the view shows the scene.
+    ///
+    /// Fields: `projection` (`'perspective'` or `'orthographic'`; an
+    /// orthographic camera shows what a perspective one shows at its focus),
+    /// `orbit` (`false` keeps pan and zoom but stops dragging from turning
+    /// the camera, which then faces down `-z` unless `t.camera` says
+    /// otherwise), `grid` (the ground grid), `background` (`0xRRGGBB`
+    /// replacing the theme's) and `shading` (`'lit'`, or `'flat'`: unlit
+    /// colours drawn in order, later over earlier, like a 2D canvas).
+    /// `t.view = '2d'` sets an orthographic, unorbitable, gridless, flat
+    /// view for diagrams; `'3d'` restores the defaults.
+    ///
+    /// @lua Config.view
+    /// @return `table|string` Defaults to `{ projection = 'perspective', orbit = true, grid = true, shading = 'lit' }`.
+    pub view: ViewOptions,
 }
 
 impl Default for Config {
@@ -104,6 +124,7 @@ impl Default for Config {
             auto_annotate: false,
             annotations: AutoOptions::default(),
             camera: Vec::new(),
+            view: ViewOptions::default(),
         }
     }
 }
@@ -137,6 +158,7 @@ impl Config {
             .map(|key| key.to_table(lua))
             .collect::<mlua::Result<Vec<_>>>()?;
         t.set("camera", lua.create_sequence_from(camera)?)?;
+        t.set("view", self.view.to_table(lua)?)?;
         Ok(t)
     }
 
@@ -184,6 +206,7 @@ impl Config {
             auto_annotate,
             annotations: options,
             camera: camera_keys(t)?,
+            view: ViewOptions::from_value(t.get("view")?)?,
         })
     }
 }
@@ -398,6 +421,16 @@ mod tests {
                 "t.camera = { { time = 0, yaw = 0, pitch = 0, radius = 0 } }",
                 "t.camera[1].radius must be a positive number, got 0",
             ),
+            ("t.view = 'flat'", "t.view must be '2d', '3d' or a table"),
+            (
+                "t.view.projection = 'fisheye'",
+                "t.view.projection must be 'perspective' or 'orthographic'",
+            ),
+            ("t.view.grid = 1", "t.view.grid must be a boolean, got 1"),
+            (
+                "t.view.background = -1",
+                "t.view.background must be a 0xRRGGBB number",
+            ),
             (
                 "t.camera = { { time = 0, yaw = 0, pitch = 0, radius = 1, focus = { 1, 2 } } }",
                 "t.camera[1].focus must be three finite numbers, got table",
@@ -410,6 +443,27 @@ mod tests {
             let err = Config::from_table(&t).unwrap_err().to_string();
             assert!(err.contains(needle), "{code}: {err}");
         }
+    }
+
+    #[test]
+    fn reads_the_view() {
+        let lua = Lua::new();
+        let t = Config::default().to_table(&lua).unwrap();
+        lua.load("local t = ... t.view = '2d'")
+            .call::<()>(&t)
+            .unwrap();
+        let c = Config::from_table(&t).unwrap();
+        assert_eq!(c.view, ViewOptions::FLAT_2D);
+        lua.load("local t = ... t.view = { projection = 'orthographic', background = 0x101010 }")
+            .call::<()>(&t)
+            .unwrap();
+        let c = Config::from_table(&t).unwrap();
+        assert_eq!(
+            (c.view.projection, c.view.background, c.view.orbit),
+            (Projection::Orthographic, Some(0x101010), true)
+        );
+        let again = Config::from_table(&c.to_table(&lua).unwrap()).unwrap();
+        assert_eq!(again, c);
     }
 
     #[test]
