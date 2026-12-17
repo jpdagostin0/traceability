@@ -225,3 +225,39 @@ fn text_outlines_come_from_the_renderer() {
     let estimated: std::rc::Rc<TextShape> = text::shape("square");
     assert!(estimated.triangles.vertices.is_empty() && estimated.width() > 0.0);
 }
+
+#[test]
+fn colored_tex_tints_its_glyphs() {
+    // Two unit squares side by side; the second one `\color{red}`.
+    text::set_renderer(Some(Box::new(|_: &str| {
+        Some(
+            "0.001 0 0 -0.001 0 0\tM0 0 H1000 V-1000 H0 Z\n\
+             0.001 0 0 -0.001 0 0\tM2000 0 H3000 V-1000 H2000 Z\tred"
+                .to_owned(),
+        )
+    })));
+    let shape = text::shape("tinted");
+    let mut mesh = Mesh::default();
+    let half = [0.5, 0.5, 0.5, 0.25];
+    place(
+        &mut mesh,
+        &shape.triangles,
+        DVec3::ZERO,
+        DVec3::X,
+        DVec3::Y,
+        half,
+    )
+    .unwrap();
+    text::set_renderer(None);
+    let left: Vec<_> = (0..mesh.positions.len())
+        .filter(|&i| mesh.positions[i][0] < 1.5)
+        .map(|i| mesh.colors[i])
+        .collect();
+    let right: Vec<_> = (0..mesh.positions.len())
+        .filter(|&i| mesh.positions[i][0] > 1.5)
+        .map(|i| mesh.colors[i])
+        .collect();
+    assert!(!left.is_empty() && left.iter().all(|&c| c == half));
+    // The tint replaces the colour but keeps the placed opacity.
+    assert!(!right.is_empty() && right.iter().all(|&c| c == [1.0, 0.0, 0.0, 0.25]));
+}

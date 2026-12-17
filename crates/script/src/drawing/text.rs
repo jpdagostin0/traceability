@@ -18,7 +18,8 @@ use super::fill::{Triangles, fill_path};
 
 /// Turns inline TeX into outlines, `None` when it cannot: one line per
 /// path, `a b c d e f` (an SVG `matrix` mapping the path into em units, y
-/// up, baseline at `y = 0`), a tab, and SVG path data.
+/// up, baseline at `y = 0`), a tab, and SVG path data; then, for paths that
+/// `\color` coloured, a tab and the CSS colour.
 pub type Renderer = Box<dyn Fn(&str) -> Option<String>>;
 
 /// Most distinct texts kept tessellated; the cache starts over beyond.
@@ -138,11 +139,14 @@ pub fn shape(text: &str) -> Rc<TextShape> {
 }
 
 /// Tessellates the renderer's transformed paths; `None` when they hold no
-/// area or do not parse.
+/// area or do not parse. Paths of one colour fill together, so the non-zero
+/// rule still cuts the holes of their glyphs.
 fn outlines(data: &str) -> Option<TextShape> {
-    let mut builder = Path::builder();
+    let mut groups: Vec<(Option<[f32; 3]>, Builder)> = Vec::new();
     for line in data.lines().filter(|l| !l.trim().is_empty()) {
-        let (matrix, d) = line.split_once('\t')?;
+        let mut fields = line.split('\t');
+        let (matrix, d) = (fields.next()?, fields.next()?);
+        let tint = fields.next().and_then(css_color);
         let m: Vec<f64> = matrix
             .split_whitespace()
             .map(str::parse)
@@ -152,9 +156,19 @@ fn outlines(data: &str) -> Option<TextShape> {
             return None;
         };
         let at = |x: f64, y: f64| point((a * x + c * y + e) as f32, (b * x + dd * y + f) as f32);
-        add_path(&mut builder, d, at)?;
+        let group = match groups.iter().position(|(t, _)| *t == tint) {
+            Some(i) => i,
+            None => {
+                groups.push((tint, Path::builder()));
+                groups.len() - 1
+            }
+        };
+        add_path(&mut groups[group].1, d, at)?;
     }
-    let triangles = fill_path(&builder.build(), TOLERANCE);
+    let mut triangles = Triangles::default();
+    for (tint, builder) in groups {
+        triangles.append(fill_path(&builder.build(), TOLERANCE), tint);
+    }
     let first = *triangles.vertices.first()?;
     let (min, max) = triangles
         .vertices
@@ -170,6 +184,12 @@ fn outlines(data: &str) -> Option<TextShape> {
         max: max.map(f64::from),
         triangles,
     })
+}
+
+/// A CSS colour as sRGB components; `None` for anything else.
+fn css_color(text: &str) -> Option<[f32; 3]> {
+    let color: svgtypes::Color = text.trim().parse().ok()?;
+    Some([color.red, color.green, color.blue].map(|v| f32::from(v) / 255.0))
 }
 
 /// Adds SVG path data to `builder`, mapping every point through `at`.

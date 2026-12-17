@@ -13,6 +13,24 @@ use crate::mesh::{Mesh, MeshError};
 pub struct Triangles {
     pub vertices: Vec<[f32; 2]>,
     pub indices: Vec<u32>,
+    /// Per-vertex sRGB colours that replace the placed colour (keeping its
+    /// opacity), such as TeX's `\color`; empty when every vertex takes it.
+    pub tints: Vec<Option<[f32; 3]>>,
+}
+
+impl Triangles {
+    /// Appends `other`, every vertex of it tinted `tint`.
+    pub fn append(&mut self, other: Triangles, tint: Option<[f32; 3]>) {
+        let first = self.vertices.len() as u32;
+        if tint.is_some() || !self.tints.is_empty() {
+            self.tints.resize(self.vertices.len(), None);
+            self.tints
+                .extend(std::iter::repeat_n(tint, other.vertices.len()));
+        }
+        self.vertices.extend(other.vertices);
+        self.indices
+            .extend(other.indices.iter().map(|&i| first + i));
+    }
 }
 
 /// Tessellates `path` with the non-zero rule; `tolerance` bounds the error
@@ -31,6 +49,7 @@ pub fn fill_path(path: &Path, tolerance: f32) -> Triangles {
     Triangles {
         vertices: buffers.vertices,
         indices: buffers.indices,
+        tints: Vec::new(),
     }
 }
 
@@ -46,7 +65,11 @@ pub fn place(
     reserve(mesh, triangles.vertices.len())?;
     let normal = right.cross(up);
     let first = mesh.positions.len() as u32;
-    for &[x, y] in &triangles.vertices {
+    for (i, &[x, y]) in triangles.vertices.iter().enumerate() {
+        let color = match triangles.tints.get(i).copied().flatten() {
+            Some([r, g, b]) => [r, g, b, color[3]],
+            None => color,
+        };
         vertex(
             mesh,
             origin + f64::from(x) * right + f64::from(y) * up,
