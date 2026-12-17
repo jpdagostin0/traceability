@@ -19,7 +19,12 @@ const pxPerMm = layoutWidth / textWidth;
 const dpi = 200;
 const pixelRatio = ((textWidth / 25.4) * dpi) / layoutWidth;
 
-export type PdfProgress = { phase: 'views'; done: number; total: number } | { phase: 'pages'; done: number; total: number };
+/** How far `typesetPdf` is: rendering the figures' stills, then rasterising pages. */
+export interface PdfProgress {
+  phase: 'views' | 'pages';
+  done: number;
+  total: number;
+}
 
 /** A file name from the document's `\title`, or `document.pdf`. */
 export function pdfFileName(source: string): string {
@@ -86,12 +91,12 @@ function pageBreaks(page: HTMLElement): number[] {
       return { top: box.top - origin, bottom: box.bottom - origin, heading: headings.has(element.tagName) };
     })
     .filter((b) => b.bottom > b.top);
+  // Halfway through the gap above block `i`, so no edge of either neighbour bleeds across.
+  const gap = (i: number) => (i > 0 ? (blocks[i - 1].bottom + blocks[i].top) / 2 : blocks[i].top);
   const breaks = [0];
   let start = 0;
   blocks.forEach((block, i) => {
     while (block.bottom - start > height) {
-      // Break halfway through the gap above the block so no edge of either neighbour bleeds across.
-      const gap = (i: number) => (i > 0 ? (blocks[i - 1].bottom + blocks[i].top) / 2 : blocks[i].top);
       let at = gap(i);
       if (i > 0 && blocks[i - 1].heading && blocks[i - 1].top > start) at = gap(i - 1);
       if (at <= start) at = start + height;
