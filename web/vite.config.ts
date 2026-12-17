@@ -21,6 +21,22 @@ function watchDemos(): Plugin {
   };
 }
 
+/**
+ * bootstrap-icons and KaTeX declare `font-display: block`, which hides text
+ * until their fonts arrive; swap shows it right away (Lighthouse
+ * font-display). Rewritten at build time because their CSS ships that way.
+ */
+const fontDisplaySwap = {
+  postcssPlugin: 'font-display-swap',
+  AtRule: {
+    'font-face': (rule: { walkDecls: (prop: string, visit: (decl: { value: string }) => void) => void }) => {
+      rule.walkDecls('font-display', (decl) => {
+        if (decl.value === 'block') decl.value = 'swap';
+      });
+    },
+  },
+};
+
 export default defineConfig({
   base: './',
   plugins: [react(), luaLanguageServer(), watchDemos()],
@@ -35,5 +51,7 @@ export default defineConfig({
   // which the ranges register with while the renderer waits on the first.
   optimizeDeps: { exclude: ['@mathjax/src', '@mathjax/mathjax-newcm-font'] },
   worker: { format: 'es' },
-  build: { target: 'esnext' },
+  css: { postcss: { plugins: [fontDisplaySwap] } },
+  // The repository is public; maps let tools and Lighthouse resolve the bundles to sources.
+  build: { target: 'esnext', sourcemap: true },
 });
