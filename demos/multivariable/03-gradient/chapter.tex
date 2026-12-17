@@ -1,0 +1,226 @@
+% Adapted from 3Blue1Brown's multivariable calculus lessons for Khan Academy
+% ("Gradient", "Gradient and graphs", "Gradient and contour maps"; scenes in
+% _2017/gradient.py of github.com/3b1b/videos). CC BY-NC-SA 4.0, see
+% demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+\title{The Gradient and Directional Derivatives}
+\author{Multivariable Calculus, Chapter 3}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The two partial derivatives of a function of two variables are more useful
+together than apart. Stacked into a vector they form the gradient, which
+answers every question about rates of change at a point: how fast the
+function changes in any direction, which direction is the steepest, and
+which directions leave it unchanged. This chapter defines the gradient,
+derives the directional derivative from the tangent plane of Chapter~2, and
+reads the gradient off a contour map and off a graph, using the function
+$f(x, y) = e^{-x^2 + \cos 2y}$.
+\end{abstract}
+
+\section{The gradient}\label{sec:gradient}
+\begin{quote}
+\textbf{Definition.} The \emph{gradient} of a differentiable function
+$f(x, y)$ is the vector of its partial derivatives,
+\begin{equation}\label{eq:gradient}
+  \nabla f(x, y) = \begin{bmatrix} \dfrac{\partial f}{\partial x}(x, y) \\[1.2ex]
+    \dfrac{\partial f}{\partial y}(x, y) \end{bmatrix}.
+\end{equation}
+For $n$ variables it has $n$ entries, one partial derivative each. The
+symbol $\nabla$ is read ``nabla'' or ``del''.
+\end{quote}
+
+Notice the change of type: $f$ takes a point to a number, but $\nabla f$
+takes a point to a \emph{vector}. That makes $\nabla f$ a vector field, and
+the natural picture is the one in Figure~\ref{fig:field}: an arrow attached
+to each point of the plane, drawn over the contour map of $f$.
+
+For our function the chain rule gives
+\begin{equation}\label{eq:example-gradient}
+  \nabla f(x, y) = e^{-x^2 + \cos 2y}
+  \begin{bmatrix} -2x \\ -2 \sin 2y \end{bmatrix}.
+\end{equation}
+The map has a peak at the origin, where $f(0, 0) = e \approx 2.72$, and the
+arrows all lean towards it. They are long where the contour lines crowd
+together and short where the map is nearly flat. (In the scene the arrow
+lengths are compressed so the long ones do not swamp the picture; the
+directions are exact.)
+
+\begin{figure}
+  \centering
+  \pview[time=8, width=0.8]
+  \caption{The contour map of $f(x, y) = e^{-x^2 + \cos 2y}$ with its
+    gradient field.}
+  \label{fig:field}
+\end{figure}
+
+\textbf{At a point.} Take $P = (1, 0.5)$. There $-x^2 + \cos 2y =
+-1 + \cos 1 \approx -0.4597$, so $f(P) \approx 0.6315$ and
+\begin{equation}\label{eq:at-p}
+  \nabla f(P) \approx 0.6315 \begin{bmatrix} -2 \\ -2 \sin 1 \end{bmatrix}
+  \approx \begin{bmatrix} -1.263 \\ -1.063 \end{bmatrix},
+  \qquad \lvert \nabla f(P) \rvert \approx 1.651 .
+\end{equation}
+The green and red arrows of Figure~\ref{fig:at-p} are the two components:
+$f$ decreases as $x$ grows, and decreases as $y$ grows, at the rates
+$1.263$ and $1.063$.
+
+\begin{figure}
+  \centering
+  \pview[time=13, width=0.8]
+  \caption{The gradient at $P = (1, 0.5)$ (yellow) and its components
+    $\partial f/\partial x$ (green) and $\partial f/\partial y$ (red), drawn
+    at $0.6$ of their length.}
+  \label{fig:at-p}
+\end{figure}
+
+\section{Directional derivatives}\label{sec:directional}
+The partial derivatives measure change along the two axes. To measure it
+along any direction, take a unit vector $\mathbf u = (u_1, u_2)$ and walk
+from $\mathbf a$ in that direction.
+
+\begin{quote}
+\textbf{Definition.} The \emph{directional derivative} of $f$ at
+$\mathbf a$ in the direction of the unit vector $\mathbf u$ is
+\begin{equation}\label{eq:directional}
+  D_{\mathbf u} f(\mathbf a) = \lim_{h \to 0}
+    \frac{f(\mathbf a + h \mathbf u) - f(\mathbf a)}{h}.
+\end{equation}
+\end{quote}
+
+With $\mathbf u = (1, 0)$ this is $\partial f / \partial x$, and with
+$\mathbf u = (0, 1)$ it is $\partial f / \partial y$. The tangent plane
+computes it for every other direction at once. Near $\mathbf a$, $f$ agrees
+with its linear approximation up to an error that shrinks faster than the
+step, so
+\begin{equation*}
+  f(\mathbf a + h\mathbf u) \approx f(\mathbf a) + f_x(\mathbf a)\, h u_1
+    + f_y(\mathbf a)\, h u_2 ,
+\end{equation*}
+and dividing by $h$ and letting $h \to 0$ gives the key formula.
+
+\begin{quote}
+\textbf{Theorem.} For differentiable $f$ and a unit vector $\mathbf u$,
+\begin{equation}\label{eq:dot}
+  D_{\mathbf u} f(\mathbf a) = \nabla f(\mathbf a) \cdot \mathbf u
+  = \lvert \nabla f(\mathbf a) \rvert \cos\theta ,
+\end{equation}
+where $\theta$ is the angle between $\nabla f(\mathbf a)$ and $\mathbf u$.
+\end{quote}
+
+Geometrically, $\nabla f \cdot \mathbf u$ is the signed length of the shadow
+that the gradient casts on the line of $\mathbf u$. The scene turns
+$\mathbf u$ once around $P$ and draws that shadow, yellow when it is
+positive and red when negative, with its value underneath.
+
+\textbf{Worked example.} At $P$, with \eqref{eq:at-p}:
+\begin{itemize}
+  \item east, $\mathbf u = (1, 0)$: $D_{\mathbf u} f \approx -1.263$;
+  \item west, $\mathbf u = (-1, 0)$: $D_{\mathbf u} f \approx 1.263$;
+  \item south-west, $\mathbf u = (-1, -1)/\sqrt2$:
+    $D_{\mathbf u} f \approx (1.263 + 1.063)/1.414 \approx 1.645$.
+\end{itemize}
+The last direction is close to the gradient's own, and the value is close
+to $\lvert \nabla f(P) \rvert \approx 1.651$.
+
+\section{Steepest ascent and level curves}\label{sec:steepest}
+Formula \eqref{eq:dot} has three immediate consequences, since
+$\cos\theta$ runs between $-1$ and $1$.
+\begin{enumerate}
+  \item \textbf{The gradient points uphill, as steeply as possible.} The
+    directional derivative is largest when $\theta = 0$, that is when
+    $\mathbf u = \nabla f / \lvert\nabla f\rvert$, and its largest value is
+    $\lvert \nabla f \rvert$ (Figure~\ref{fig:max}).
+  \item \textbf{The opposite direction is steepest descent}, at the rate
+    $-\lvert \nabla f \rvert$. This is why minimising a function by
+    ``gradient descent'' steps along $-\nabla f$.
+  \item \textbf{The gradient is perpendicular to the level curve.} When
+    $\theta = 90^\circ$ the rate is $0$: to first order $f$ does not change,
+    which is exactly what moving along the level curve through the point
+    means (Figure~\ref{fig:level}).
+\end{enumerate}
+
+\begin{figure}
+  \centering
+  \pview[time=20.5, width=0.8]
+  \caption{With $\mathbf u$ along the gradient, the shadow is the whole
+    gradient: $D_{\mathbf u} f = \lvert \nabla f(P) \rvert \approx 1.65$.}
+  \label{fig:max}
+\end{figure}
+
+\begin{figure}
+  \centering
+  \pview[time=27, width=0.8]
+  \caption{Turned a quarter further, $\mathbf u$ is tangent to the level
+    curve $f = f(P)$ (white) and $D_{\mathbf u} f = 0$.}
+  \label{fig:level}
+\end{figure}
+
+The length $\lvert\nabla f\rvert$ also has a contour-map meaning. If
+neighbouring contour lines differ in height by $\Delta h$ and lie a
+distance $\Delta s$ apart, then walking straight across them changes $f$ at
+the rate of about $\Delta h / \Delta s$, so
+\begin{equation}\label{eq:spacing}
+  \lvert \nabla f \rvert \approx \frac{\Delta h}{\Delta s}.
+\end{equation}
+Tightly packed contours mean a long gradient, which is the ``spacing is
+steepness'' rule of Chapter~1 made precise.
+
+\section{The gradient on the graph}\label{sec:graph}
+The gradient lives in the plane of inputs, not on the surface, but it tells
+us how to climb the surface. Stepping a short distance $\epsilon$ in the
+direction $\nabla f / \lvert \nabla f\rvert$ raises the height by about
+$\epsilon \lvert \nabla f \rvert$, so the steepest uphill direction
+\emph{on the graph} is the 3D vector
+\begin{equation*}
+  \Bigl( \tfrac{\nabla f}{\lvert\nabla f\rvert},\ \lvert \nabla f \rvert \Bigr),
+\end{equation*}
+the yellow arrow carried by the climbing point in the scene. Following the
+gradient field from a starting point (here $(1.75, -1.45)$) traces a curve
+in the plane that crosses every contour line at a right angle; lifted onto
+the graph, it is the path a careful hiker takes who always heads up the
+steepest way, and it ends at the summit $(0, 0, e)$
+(Figure~\ref{fig:ascent}).
+
+\begin{figure}
+  \centering
+  \pview[time=42, width=0.8]
+  \caption{The path of steepest ascent, in the plane (below) and on the
+    graph (above).}
+  \label{fig:ascent}
+\end{figure}
+
+\section*{Exercises}
+\begin{enumerate}
+  \item Compute $\nabla g(1, 0)$ for $g(x, y) = x^2 y + e^y$.
+  \item For $h(x, y) = x^2 + 2y^2$ at $(1, 1)$, find the directional
+    derivative in the direction of $(3, 4)$, the largest possible
+    directional derivative, and its direction.
+  \item Check that $\nabla h(1, 1)$ is perpendicular to the ellipse
+    $x^2 + 2y^2 = 3$ at $(1, 1)$.
+  \item On a hiking map the contour lines are $10$\,m apart in height and,
+    at your position, $25$\,m apart on the ground. Estimate the length of
+    the gradient of the height there.
+\end{enumerate}
+
+\subsection*{Answers}
+\begin{enumerate}
+  \item $g_x = 2xy = 0$ and $g_y = x^2 + e^y = 2$, so $\nabla g(1, 0) =
+    (0, 2)$.
+  \item $\nabla h(1, 1) = (2, 4)$. With $\mathbf u = (3, 4)/5$,
+    $D_{\mathbf u} h = (6 + 16)/5 = 4.4$. The largest value is
+    $\lvert(2, 4)\rvert = 2\sqrt5 \approx 4.47$, in the direction
+    $(1, 2)/\sqrt5$.
+  \item Differentiating $x^2 + 2y^2 = 3$ implicitly gives
+    $dy/dx = -x/(2y) = -\tfrac12$, so $(2, -1)$ is tangent to the ellipse,
+    and $(2, 4) \cdot (2, -1) = 0$.
+  \item About $10/25 = 0.4$ (metres of height per metre on the ground).
+\end{enumerate}
+
+\end{document}

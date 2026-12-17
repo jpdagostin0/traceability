@@ -1,0 +1,20 @@
+{
+  "title": "The gradient and directional derivatives",
+  "series": "multivariable",
+  "order": 3,
+  "summary": "Packing the partial derivatives into one vector gives the gradient: it predicts the rate of change in every direction, points straight uphill, stands perpendicular to the contour lines and traces the path of steepest ascent on the graph.",
+  "level": "intermediate",
+  "sources": [
+    {
+      "file": "_2017/gradient.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2017/gradient.py"
+    }
+  ],
+  "video": {
+    "title": "Gradient and graphs | Khan Academy",
+    "url": "https://www.youtube.com/watch?v=_-02ze7tf08"
+  },
+  "thumbnail": {
+    "time": 42
+  }
+}
