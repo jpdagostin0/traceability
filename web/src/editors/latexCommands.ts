@@ -89,3 +89,10 @@ export function embedView(spec: ViewSpec): boolean {
   const label = freshViewLabel(view.state.doc.toString());
   return insertBlock(view, figureSource(spec, label));
 }
+
+/** Inserts an `\includegraphics` of the project image `path`. False when no LaTeX editor is open. */
+export function insertGraphic(path: string): boolean {
+  const view = current;
+  if (!view) return false;
+  return insertBlock(view, `\\includegraphics[width=0.6\\textwidth]{${path}}`);
+}
