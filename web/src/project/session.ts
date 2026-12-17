@@ -16,6 +16,8 @@ let session: ProjectSession = load();
 /** Set while a project replaces the work, so its own changes do not count as edits. */
 let replacing = 0;
 let tracking = false;
+/** Annotation and file listeners may fire this long (ms) after a replacement settles. */
+const settleTime = 300;
 
 function load(): ProjectSession {
   try {
@@ -68,8 +70,7 @@ export const projectSession = {
     try {
       return await work();
     } finally {
-      // Annotation and file listeners may fire a moment after the work settles.
-      window.setTimeout(() => replacing--, 300);
+      window.setTimeout(() => replacing--, settleTime);
     }
   },
 

@@ -13,6 +13,8 @@ let hadFocus = false;
 const flash = StateEffect.define<{ from: number; to: number } | null>();
 
 const flashMark = Decoration.mark({ class: 'cm-inserted-flash' });
+/** How long (ms) an inserted block stays highlighted. */
+const flashTime = 1600;
 
 const flashField = StateField.define({
   create: () => Decoration.none,
@@ -78,7 +80,7 @@ function insertBlock(view: EditorView, block: string): boolean {
   });
   window.setTimeout(() => {
     if (view.dom.isConnected) view.dispatch({ effects: flash.of(null) });
-  }, 1600);
+  }, flashTime);
   return true;
 }
 

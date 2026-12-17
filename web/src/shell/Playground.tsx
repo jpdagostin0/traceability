@@ -11,7 +11,10 @@ import { useStoredText } from './storage';
 import { usePlaybackKeys } from './usePlaybackKeys';
 import { Workspace } from './Workspace';
 
-/** Sends the script to the engine once it has stopped changing for a moment, and right away at startup. */
+/** How long (ms) the script must stay unchanged before it is sent to the engine. */
+const sourceDelay = 300;
+
+/** Sends the script to the engine once it has stopped changing for `sourceDelay`, and right away at startup. */
 function useScriptSource(source: string) {
   const engine = useEngine();
   const loaded = useRef(false);
@@ -21,7 +24,7 @@ function useScriptSource(source: string) {
         loaded.current = true;
         engine.setSource(source);
       },
-      loaded.current ? 300 : 0,
+      loaded.current ? sourceDelay : 0,
     );
     return () => window.clearTimeout(timer);
   }, [engine, source]);

@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
+/** How long an armed `ConfirmButton` waits for the confirming click, in milliseconds. */
+const armedTime = 3000;
+
 /**
  * A toolbar button for destructive actions: the first click arms it, a
- * second click within a few seconds confirms.
+ * second click within `armedTime` confirms.
  */
 export function ConfirmButton({
   icon,
@@ -28,7 +31,7 @@ export function ConfirmButton({
       return;
     }
     setArmed(true);
-    timer.current = window.setTimeout(() => setArmed(false), 3000);
+    timer.current = window.setTimeout(() => setArmed(false), armedTime);
   };
 
   return (

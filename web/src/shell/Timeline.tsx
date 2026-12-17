@@ -10,6 +10,8 @@ const selectPlaying = (s: EngineState) => s.playing;
 
 const width = 1000;
 const height = 100;
+/** Room above and below the curve inside the box. */
+const padding = { top: 12, bottom: 10 };
 
 /** The sampled volume as SVG paths in a 1000 x 100 box, stretched to the timeline. */
 function curvePaths(samples: TimelineSamples, duration: number) {
@@ -26,7 +28,10 @@ function curvePaths(samples: TimelineSamples, duration: number) {
   const span = max - min || 1;
   const points = Array.from(times, (t, i) => {
     const x = (t / duration) * width;
-    const y = max === min ? height / 2 : height - 10 - ((volumes[i] - min) / span) * (height - 22);
+    const y =
+      max === min
+        ? height / 2
+        : height - padding.bottom - ((volumes[i] - min) / span) * (height - padding.top - padding.bottom);
     return `${x.toFixed(1)},${y.toFixed(1)}`;
   });
   const line = `M${points.join('L')}`;
