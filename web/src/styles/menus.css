@@ -1,0 +1,48 @@
+/* Top bar drop-downs: the theme picker and the Projects menu. */
+.theme-menu,
+.projects {
+  position: relative;
+}
+
+.topbar-caret {
+  font-size: 0.6rem;
+}
+
+.dropdown-menu {
+  --bs-dropdown-bg: var(--mk-surface);
+  --bs-dropdown-border-color: var(--mk-border);
+  --bs-dropdown-color: var(--mk-foreground);
+  --bs-dropdown-link-color: var(--mk-foreground);
+  --bs-dropdown-link-hover-color: var(--mk-foreground);
+  --bs-dropdown-link-hover-bg: var(--mk-line-highlight);
+  --bs-dropdown-link-active-color: var(--mk-foreground);
+  --bs-dropdown-link-active-bg: var(--mk-selection);
+  --bs-dropdown-font-size: 0.8125rem;
+  --bs-dropdown-divider-bg: var(--mk-border);
+  --bs-dropdown-header-color: var(--mk-muted);
+}
+
+.theme-list {
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 1060;
+  min-width: 13rem;
+}
+
+.theme-list .dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.theme-swatch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid;
+}
+
+.theme-swatch > span {
+  width: 0.5rem;
+  height: 0.75rem;
+}

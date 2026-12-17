@@ -1,10 +1,10 @@
 import type { Route } from './route';
 import { ShareButton } from './ShareButton';
-import { ThemeSwitch } from './ThemeSwitch';
+import { ThemeMenu } from './ThemeMenu';
 
 const repository = 'https://github.com/jpdagostin0/traceability';
 
-/** Brand, page navigation, the source link, sharing and the colour mode switch. */
+/** Brand, page navigation, the source link, sharing and the theme menu. */
 export function TopBar({ route, onResetLayout }: { route: Route; onResetLayout: () => void }) {
   const link = (href: string, label: string, icon: string, active: boolean) => (
     <a className={`topbar-link${active ? ' is-active' : ''}`} href={href} aria-current={active ? 'page' : undefined}>
@@ -38,7 +38,7 @@ export function TopBar({ route, onResetLayout }: { route: Route; onResetLayout: 
             <span className="topbar-link-label">Reset layout</span>
           </button>
         )}
-        <ThemeSwitch />
+        <ThemeMenu />
       </div>
     </header>
   );
