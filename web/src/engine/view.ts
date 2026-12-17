@@ -71,7 +71,7 @@ export class ViewHost {
   }
 
   async start() {
-    const gpu = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<unknown | null> } }).gpu;
+    const gpu = (navigator as Navigator & { gpu?: { requestAdapter(options?: { powerPreference?: string }): Promise<unknown | null> } }).gpu;
     if (!gpu) {
       this.onStatus({
         status: 'unsupported',
@@ -80,7 +80,7 @@ export class ViewHost {
       });
       return;
     }
-    const adapter = await gpu.requestAdapter().catch(() => null);
+    const adapter = await gpu.requestAdapter({ powerPreference: 'low-power' }).catch(() => null);
     if (!adapter) {
       this.onStatus({
         status: 'unsupported',

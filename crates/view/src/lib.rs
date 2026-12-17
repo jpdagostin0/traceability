@@ -15,6 +15,8 @@ use std::time::Duration;
 use bevy::app::PanicHandlerPlugin;
 use bevy::log::{Level, LogPlugin};
 use bevy::prelude::*;
+use bevy::render::RenderPlugin;
+use bevy::render::settings::{PowerPreference, WgpuSettings};
 use bevy::winit::{EventLoopProxyWrapper, UpdateMode, WinitSettings};
 use wasm_bindgen::prelude::*;
 
@@ -47,6 +49,18 @@ pub fn run(canvas: &str, on_event: js_sys::Function) {
             })
             .set(LogPlugin {
                 level: Level::WARN,
+                ..default()
+            })
+            .set(RenderPlugin {
+                // On hybrid laptops the browser composites on the integrated
+                // GPU; rendering on the discrete one makes the canvas come out
+                // black in Chromium. The scene is small, so the integrated GPU
+                // is also the better choice for battery life.
+                render_creation: WgpuSettings {
+                    power_preference: PowerPreference::LowPower,
+                    ..default()
+                }
+                .into(),
                 ..default()
             }),
     )
