@@ -5,7 +5,6 @@ import { useEngineState } from '../engine/react';
 import type { EngineState } from '../engine/types';
 import { Typeset } from '../latex/Typeset';
 import { Viewport } from '../viewport/Viewport';
-import { Console } from './Console';
 
 // Each panel is memoised: the mosaic re-renders every tile on each resize
 // step, and the panels only need to when their own props change.
@@ -29,11 +28,8 @@ export const LuaPanel = memo(function LuaPanel({ value, onChange }: SourceProps)
   const problem = useEngineState(selectProblem);
   const problems = useMemo(() => (problem ? [problem] : []), [problem]);
   return (
-    <div className="panel panel-lua">
-      <div className="panel-editor">
-        <LuaEditor value={value} onChange={onChange} problems={problems} />
-      </div>
-      <Console />
+    <div className="panel panel-editor">
+      <LuaEditor value={value} onChange={onChange} problems={problems} />
     </div>
   );
 });

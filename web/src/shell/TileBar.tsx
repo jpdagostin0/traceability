@@ -1,17 +1,19 @@
 import type { ReactNode } from 'react';
 import { useMosaic, useMosaicWindow } from 'react-mosaic-component';
 import { IconButton } from './buttons';
-import type { TileId } from './layout';
+import type { PanelId } from './layout';
 
-export const tileInfo: Record<TileId, { title: string; icon: string }> = {
+export const tileInfo: Record<PanelId, { title: string; icon: string }> = {
   latex: { title: 'LaTeX', icon: 'bi-file-earmark-text' },
   lua: { title: 'Lua', icon: 'bi-braces' },
   typeset: { title: 'Compiled', icon: 'bi-journal-text' },
   viewport: { title: 'Render', icon: 'bi-box' },
+  console: { title: 'Console', icon: 'bi-terminal' },
+  files: { title: 'Files', icon: 'bi-folder2-open' },
 };
 
 function ExpandButton() {
-  const { mosaicActions } = useMosaic<TileId>();
+  const { mosaicActions } = useMosaic<PanelId>();
   const { mosaicWindowActions } = useMosaicWindow();
   return (
     <IconButton
@@ -23,7 +25,7 @@ function ExpandButton() {
 }
 
 /** The contents of a tile's title bar: icon, title, and the tile's own actions. */
-export function TileBar({ id, controls }: { id: TileId; controls?: ReactNode }) {
+export function TileBar({ id, controls }: { id: PanelId; controls?: ReactNode }) {
   const { title, icon } = tileInfo[id];
   return (
     <>

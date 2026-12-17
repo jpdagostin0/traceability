@@ -8,5 +8,4 @@ export const storageKeys = {
   latex: 'traceability.latex',
   lua: 'traceability.lua',
   layout: 'traceability.layout',
-  console: 'traceability.console-open',
 } as const;

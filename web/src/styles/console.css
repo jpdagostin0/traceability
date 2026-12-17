@@ -1,0 +1,69 @@
+/* The Console tile: print() output by level and the last script error. */
+.console {
+  background: var(--mk-surface);
+  font-size: 0.75rem;
+}
+
+.console-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0.3rem 0.6rem 0.5rem;
+  line-height: 1.5;
+}
+
+.console-line {
+  display: flex;
+  gap: 0.45rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.console-level {
+  flex: none;
+  font-size: 0.65rem;
+  line-height: 1.85;
+  color: var(--mk-comment);
+}
+
+.console-line.is-quiet {
+  color: var(--mk-comment);
+}
+
+.console-line.is-warn,
+.console-line.is-warn .console-level {
+  color: var(--mk-orange);
+}
+
+.console-line.is-error,
+.console-line.is-error .console-level {
+  color: var(--mk-red);
+}
+
+.console-jump {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.console-jump:hover {
+  text-decoration-style: solid;
+}
+
+.tile-console .tile-icon {
+  color: var(--mk-purple);
+}
+
+.console-filter {
+  width: auto;
+  height: 1.375rem;
+  padding: 0 1.6rem 0 0.4rem;
+  background-position: right 0.35rem center;
+  font-size: 0.6875rem;
+}

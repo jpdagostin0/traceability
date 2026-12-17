@@ -1,62 +1,83 @@
-import { useEffect, useRef, useState } from 'react';
-import { useEngineState } from '../engine/react';
-import type { EngineState } from '../engine/types';
-import { storageKeys } from './defaults';
+import { memo, useEffect, useRef } from 'react';
+import { goToLuaLine } from '../editors/luaCommands';
+import { IconButton } from './buttons';
+import { useConsole, type LevelFilter, type LogLevel } from './consoleModel';
+import '../styles/console.css';
 
-const selectLogs = (s: EngineState) => s.logs;
-const selectProblem = (s: EngineState) => s.problem;
+const levelIcon: Record<LogLevel, string> = {
+  error: 'bi-x-circle-fill',
+  warn: 'bi-exclamation-triangle-fill',
+  info: 'bi-chevron-right',
+};
 
-/** Script output and the last error, in a strip that folds under the Lua editor. */
-export function Console() {
-  const logs = useEngineState(selectLogs);
-  const problem = useEngineState(selectProblem);
-  const [open, setOpen] = useState(() => localStorage.getItem(storageKeys.console) === 'open');
+const filters: { value: LevelFilter; label: string }[] = [
+  { value: 'all', label: 'All levels' },
+  { value: 'warn', label: 'Warnings and errors' },
+  { value: 'error', label: 'Errors only' },
+];
+
+/** Console tile bar controls: level filter and clear. */
+export function ConsoleControls() {
+  const [{ filter, total }, model] = useConsole();
+  return (
+    <>
+      <select
+        className="form-select form-select-sm console-filter"
+        value={filter}
+        aria-label="Log levels to show"
+        title="Log levels to show"
+        onChange={(e) => model.setFilter(e.target.value as LevelFilter)}
+      >
+        {filters.map((f) => (
+          <option key={f.value} value={f.value}>
+            {f.label}
+          </option>
+        ))}
+      </select>
+      <IconButton icon="bi-slash-circle" label="Clear the console" onClick={model.clear} disabled={total === 0} />
+    </>
+  );
+}
+
+/** Output of `print` and the last script error; the error jumps to its line in the Lua editor. */
+export const ConsolePanel = memo(function ConsolePanel() {
+  const [{ lines, problem }] = useConsole();
   const body = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    localStorage.setItem(storageKeys.console, open ? 'open' : 'closed');
-  }, [open]);
-
-  useEffect(() => {
-    if (open && body.current) body.current.scrollTop = body.current.scrollHeight;
-  }, [open, logs, problem]);
+    if (body.current) body.current.scrollTop = body.current.scrollHeight;
+  }, [lines, problem]);
 
   const where = problem?.line ? `line ${problem.line}: ` : '';
-  const summary = problem ? (
-    <span className="console-summary is-error">
-      <i className="bi bi-x-circle-fill" aria-hidden /> {where}
-      {problem.message}
-    </span>
-  ) : logs.length > 0 ? (
-    <span className="console-summary">{logs[logs.length - 1]}</span>
-  ) : (
-    <span className="console-summary is-quiet">No output</span>
-  );
-
   return (
-    <section className={`console${open ? ' is-open' : ''}${problem ? ' has-error' : ''}`}>
-      <button type="button" className="console-bar" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <i className={`bi ${open ? 'bi-chevron-down' : 'bi-chevron-right'}`} aria-hidden />
-        <span className="console-title">Console</span>
-        {logs.length > 0 && <span className="console-count">{logs.length}</span>}
-        {!open && summary}
-      </button>
-      {open && (
-        <div className="console-body" ref={body} role="log">
-          {logs.length === 0 && !problem && <div className="console-line is-quiet">print() output appears here.</div>}
-          {logs.map((line, i) => (
-            <div key={i} className="console-line">
-              {line}
-            </div>
-          ))}
-          {problem && (
-            <div className="console-line is-error">
-              {where}
-              {problem.message}
-            </div>
-          )}
-        </div>
-      )}
-    </section>
+    <div className={`panel console${problem ? ' has-error' : ''}`}>
+      <div className="console-body" ref={body} role="log" data-testid="console">
+        {lines.length === 0 && !problem && <div className="console-line is-quiet">print() output appears here.</div>}
+        {lines.map((line, i) => (
+          <div key={i} className={`console-line is-${line.level}`}>
+            <i className={`bi ${levelIcon[line.level]} console-level`} aria-label={line.level} />
+            <span>{line.text}</span>
+          </div>
+        ))}
+        {problem && (
+          <div className="console-line is-error">
+            <i className={`bi ${levelIcon.error} console-level`} aria-label="error" />
+            {problem.line ? (
+              <button
+                type="button"
+                className="console-jump"
+                title={`Go to line ${problem.line} in the Lua editor`}
+                onClick={() => goToLuaLine(problem.line!)}
+              >
+                {where}
+                {problem.message}
+              </button>
+            ) : (
+              <span>{problem.message}</span>
+            )}
+          </div>
+        )}
+      </div>
+    </div>
   );
-}
+});

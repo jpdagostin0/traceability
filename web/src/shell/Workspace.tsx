@@ -1,8 +1,8 @@
 import { Mosaic, MosaicWindow, type MosaicNode, type MosaicPath } from 'react-mosaic-component';
 import { ConfirmButton } from './buttons';
 import { defaultLatex, defaultLua } from './defaults';
+import { ConsoleControls, ConsolePanel } from './Console';
 import { FilesPanel } from './FilesPanel';
-import { FilesTileBar } from './FilesTileBar';
 import type { PanelId } from './layout';
 import { LatexPanel, LuaPanel, TypesetPanel, ViewportPanel } from './panels';
 import { PdfButton } from './PdfButton';
@@ -53,19 +53,22 @@ export function Workspace({ layout, onChange, onRelease, latex, setLatex, lua, s
         return <TypesetPanel source={latex} />;
       case 'viewport':
         return <ViewportPanel />;
+      case 'console':
+        return <ConsolePanel />;
       case 'files':
         return <FilesPanel />;
     }
   };
 
-  const controls = (id: Exclude<PanelId, 'files'>) => {
+  const controls = (id: PanelId) => {
     if (id === 'latex') return resetButton('the document', defaultLatex, setLatex);
     if (id === 'lua') return resetButton('the script', defaultLua, setLua);
     if (id === 'typeset') return <PdfButton source={latex} />;
+    if (id === 'console') return <ConsoleControls />;
     return null;
   };
 
-  const title = (id: PanelId) => (id === 'files' ? 'Files' : tileInfo[id].title);
+  const title = (id: PanelId) => tileInfo[id].title;
 
   const renderTile = (id: PanelId, path: MosaicPath) => (
     <MosaicWindow<PanelId>
@@ -75,7 +78,7 @@ export function Workspace({ layout, onChange, onRelease, latex, setLatex, lua, s
       // react-dnd connects the drag source to this element, so it must be a plain DOM node.
       renderToolbar={() => (
         <div className="tile-bar">
-          {id === 'files' ? <FilesTileBar /> : <TileBar id={id} controls={controls(id)} />}
+          <TileBar id={id} controls={controls(id)} />
         </div>
       )}
       renderPreview={() => preview(title(id))}
