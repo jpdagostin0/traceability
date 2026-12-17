@@ -1,4 +1,5 @@
 import { docsHref } from '../shell/route';
+import { paletteTarget } from './Palette';
 import type { ApiReference } from './types';
 
 interface SidebarProps {
@@ -57,6 +58,7 @@ export function Sidebar({ references, query, onQuery, active, onNavigate, open, 
             ))}
           </div>
         ))}
+        <div className="docs-toc-ref">{link(paletteTarget, 'Colours', 'docs-toc-ref-title')}</div>
       </nav>
     </aside>
   );

@@ -2,6 +2,7 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } f
 import api from '../generated/api.json';
 import { ItemCard } from './ItemCard';
 import { Markdown } from './Markdown';
+import { Palette, paletteAnchor, paletteTarget } from './Palette';
 import { anchor, filterDocs, resolveTarget, sectionAnchor } from './search';
 import { Sidebar } from './Sidebar';
 import type { ApiDocs, ApiReference } from './types';
@@ -40,7 +41,7 @@ export function DocsPage({ target }: { target: string | null }) {
   const main = useRef<HTMLDivElement>(null);
 
   const reveal = useCallback((next: string | null) => {
-    const id = next ? resolveTarget(docs, next) : null;
+    const id = next === paletteTarget ? paletteAnchor : next ? resolveTarget(docs, next) : null;
     const element = id ? document.getElementById(id) : null;
     if (!element) {
       if (!next) main.current?.scrollTo({ top: 0 });
@@ -80,6 +81,7 @@ export function DocsPage({ target }: { target: string | null }) {
           {docs.references.length > 0 && references.length === 0 && (
             <p className="docs-muted">Nothing matches “{query}”.</p>
           )}
+          <Palette />
         </div>
       </div>
     </main>
