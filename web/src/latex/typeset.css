@@ -1,0 +1,332 @@
+/* The typeset page: a sheet of paper in Computer Modern on the panel's desk. */
+.tex-scroll {
+  container-type: inline-size;
+  height: 100%;
+  overflow: auto;
+  padding: 1.5rem 1.25rem 2.5rem;
+  background: var(--mk-surface);
+}
+
+:root[data-bs-theme='light'] {
+  --tex-paper: color-mix(in srgb, var(--mk-background) 35%, #ffffff);
+  --tex-ink: #231c25;
+  --tex-shadow: 0 1px 2px rgba(60, 40, 20, 0.08), 0 6px 24px rgba(60, 40, 20, 0.08);
+}
+
+:root[data-bs-theme='dark'] {
+  --tex-paper: var(--mk-background);
+  --tex-ink: #ecebe3;
+  --tex-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 28px rgba(0, 0, 0, 0.28);
+}
+
+.tex-page {
+  max-width: 40rem;
+  min-height: calc(100% - 1rem);
+  margin: 0 auto;
+  padding: 3rem 3.5rem 3.5rem;
+  border: 1px solid var(--mk-border);
+  border-radius: 3px;
+  background: var(--tex-paper);
+  box-shadow: var(--tex-shadow);
+  color: var(--tex-ink);
+  font-family: var(--app-font-serif);
+  font-size: 1.0625rem;
+  font-feature-settings: normal;
+  line-height: 1.5;
+  text-align: justify;
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+
+@container (max-width: 34rem) {
+  .tex-scroll {
+    padding: 0;
+  }
+
+  .tex-page {
+    min-height: 100%;
+    padding: 1.75rem 1.25rem 2rem;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+.tex-page p {
+  margin: 0;
+}
+
+.tex-page p + p {
+  text-indent: 1.5em;
+}
+
+.tex-page h1,
+.tex-page h2,
+.tex-page h3,
+.tex-page h4 {
+  color: inherit;
+  font-family: inherit;
+  line-height: 1.25;
+  text-align: left;
+  hyphens: manual;
+}
+
+.tex-titleblock {
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.tex-page .tex-title {
+  margin: 0 0 0.9rem;
+  font-size: 1.75em;
+  font-weight: 400;
+  text-align: center;
+}
+
+.tex-authors {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 2.5rem;
+  font-size: 1.1em;
+}
+
+.tex-date {
+  margin-top: 0.35rem;
+  font-size: 1.05em;
+}
+
+.tex-abstract {
+  margin: 0 2.5em 1.75rem;
+  font-size: 0.92em;
+}
+
+.tex-abstract-title {
+  margin-bottom: 0.35rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+.tex-page h2.tex-heading {
+  margin: 1.9rem 0 0.75rem;
+  font-size: 1.3em;
+  font-weight: 700;
+}
+
+.tex-page h3.tex-heading {
+  margin: 1.4rem 0 0.6rem;
+  font-size: 1.12em;
+  font-weight: 700;
+}
+
+.tex-page h4.tex-heading {
+  margin: 1.1rem 0 0.5rem;
+  font-size: 1em;
+  font-weight: 700;
+}
+
+.tex-secnum {
+  display: inline-block;
+  margin-right: 0.9em;
+}
+
+.tex-page ul,
+.tex-page ol {
+  margin: 0.6rem 0;
+  padding-left: 1.75em;
+}
+
+.tex-page li + li {
+  margin-top: 0.2rem;
+}
+
+.tex-page li > p + p {
+  text-indent: 0;
+  margin-top: 0.35rem;
+}
+
+.tex-description {
+  margin: 0.6rem 0;
+}
+
+.tex-description dt {
+  float: left;
+  clear: left;
+  margin-right: 0.6em;
+  font-weight: 700;
+}
+
+.tex-description dd {
+  margin: 0 0 0.3rem 1.5em;
+}
+
+.tex-quote {
+  margin: 0.75rem 2.5em;
+}
+
+.tex-page .display-math,
+.tex-page div.tex-display {
+  margin: 0.85rem 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  text-align: center;
+}
+
+.tex-page .katex-display {
+  margin: 0;
+  padding: 0.1rem 0;
+}
+
+.tex-page .katex {
+  font-size: 1.12em;
+  text-indent: 0;
+}
+
+.tex-page pre.verbatim {
+  margin: 0.85rem 0;
+  padding: 0.65rem 0.85rem;
+  border-left: 2px solid var(--mk-border);
+  background: rgba(var(--mk-foreground-rgb), 0.04);
+  color: inherit;
+  font-size: 0.82em;
+  line-height: 1.45;
+  text-align: left;
+  white-space: pre;
+}
+
+.tex-page code,
+.tex-page .texttt {
+  color: inherit;
+  font-family: var(--app-font-mono);
+  font-size: 0.86em;
+}
+
+.tex-page .textsc {
+  font-variant: small-caps;
+}
+
+.tex-page a {
+  color: var(--mk-cyan);
+  text-decoration: none;
+}
+
+.tex-page a:hover {
+  text-decoration: underline;
+}
+
+.tex-ref-missing {
+  color: var(--mk-red);
+  font-weight: 700;
+}
+
+.tex-fnref {
+  margin-left: 0.05em;
+  line-height: 0;
+}
+
+.tex-footnotes {
+  margin-top: 2.5rem;
+  font-size: 0.85em;
+}
+
+.tex-footnotes::before {
+  content: '';
+  display: block;
+  width: 30%;
+  margin-bottom: 0.6rem;
+  border-top: 1px solid currentColor;
+  opacity: 0.5;
+}
+
+.tex-footnotes ol {
+  padding-left: 1.4em;
+}
+
+.tex-fnback {
+  font-family: var(--app-font-mono);
+  font-size: 0.85em;
+}
+
+.tex-logo-a {
+  margin: 0 -0.15em 0 -0.32em;
+  font-size: 0.75em;
+  line-height: 0;
+  text-transform: uppercase;
+  vertical-align: 0.28em;
+}
+
+.tex-logo-e {
+  margin: 0 -0.12em 0 -0.16em;
+  line-height: 0;
+  text-transform: uppercase;
+  vertical-align: -0.5ex;
+}
+
+.tex-unknown {
+  color: var(--mk-red);
+}
+
+.tex-unknown > code {
+  padding: 0 0.15em;
+  border-radius: 2px;
+  background: rgba(var(--mk-red-rgb), 0.1);
+}
+
+.tex-math-error-inline {
+  color: var(--mk-red);
+  font-family: var(--app-font-mono);
+  font-size: 0.86em;
+  text-decoration: underline wavy rgba(var(--mk-red-rgb), 0.6);
+  cursor: help;
+}
+
+.tex-math-error,
+.tex-doc-error {
+  margin: 0.85rem 0;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid rgba(var(--mk-red-rgb), 0.45);
+  border-left-width: 3px;
+  border-radius: 3px;
+  background: rgba(var(--mk-red-rgb), 0.07);
+  font-family: var(--app-font-mono);
+  font-size: 0.78rem;
+  line-height: 1.45;
+  text-align: left;
+}
+
+.tex-math-error {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.tex-math-error code {
+  color: inherit;
+  font-size: inherit;
+  white-space: pre-wrap;
+}
+
+.tex-math-error span {
+  color: var(--mk-red);
+}
+
+.tex-doc-error {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0;
+  color: var(--mk-red);
+}
+
+@keyframes tex-flash {
+  from {
+    background: rgba(var(--mk-yellow-rgb), 0.35);
+  }
+  to {
+    background: transparent;
+  }
+}
+
+.tex-flash {
+  border-radius: 3px;
+  animation: tex-flash 1.4s ease-out;
+}
