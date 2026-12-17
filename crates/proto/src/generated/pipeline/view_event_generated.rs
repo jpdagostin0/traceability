@@ -52,6 +52,16 @@ impl<'a> ViewEvent<'a> {
                     .expect("Invalid union table, expected `ViewEventBody::Pick`.")
                     .unpack()
             )),
+            ViewEventBody::CameraChanged => ViewEventBodyT::CameraChanged(alloc::boxed::Box::new(
+                self.body_as_camera_changed()
+                    .expect("Invalid union table, expected `ViewEventBody::CameraChanged`.")
+                    .unpack()
+            )),
+            ViewEventBody::Still => ViewEventBodyT::Still(alloc::boxed::Box::new(
+                self.body_as_still()
+                    .expect("Invalid union table, expected `ViewEventBody::Still`.")
+                    .unpack()
+            )),
             _ => ViewEventBodyT::NONE,
         };
         ViewEventT {
@@ -102,6 +112,34 @@ impl<'a> ViewEvent<'a> {
             None
         }
     }
+
+    #[inline]
+    #[allow(non_snake_case)]
+    pub fn body_as_camera_changed(&self) -> Option<CameraChanged<'a>> {
+        if self.body_type() == ViewEventBody::CameraChanged {
+            let u = self.body();
+            // Safety:
+            // Created from a valid Table for this object
+            // Which contains a valid union in this slot
+        Some(unsafe { CameraChanged::init_from_table(u) })
+        } else {
+            None
+        }
+    }
+
+    #[inline]
+    #[allow(non_snake_case)]
+    pub fn body_as_still(&self) -> Option<Still<'a>> {
+        if self.body_type() == ViewEventBody::Still {
+            let u = self.body();
+            // Safety:
+            // Created from a valid Table for this object
+            // Which contains a valid union in this slot
+        Some(unsafe { Still::init_from_table(u) })
+        } else {
+            None
+        }
+    }
 }
 
 impl ::flatbuffers::Verifiable for ViewEvent<'_> {
@@ -114,6 +152,8 @@ impl ::flatbuffers::Verifiable for ViewEvent<'_> {
                 match key {
                     ViewEventBody::ViewReady => v.verify_union_variant::<::flatbuffers::ForwardsUOffset<ViewReady>>("ViewEventBody::ViewReady", pos),
                     ViewEventBody::Pick => v.verify_union_variant::<::flatbuffers::ForwardsUOffset<Pick>>("ViewEventBody::Pick", pos),
+                    ViewEventBody::CameraChanged => v.verify_union_variant::<::flatbuffers::ForwardsUOffset<CameraChanged>>("ViewEventBody::CameraChanged", pos),
+                    ViewEventBody::Still => v.verify_union_variant::<::flatbuffers::ForwardsUOffset<Still>>("ViewEventBody::Still", pos),
                     _ => Ok(()),
                 }
             })?
@@ -184,6 +224,20 @@ impl ::core::fmt::Debug for ViewEvent<'_> {
             },
             ViewEventBody::Pick => {
                 if let Some(x) = self.body_as_pick() {
+                    ds.field("body", &x)
+                } else {
+                    ds.field("body", &"InvalidFlatbuffer: Union discriminant does not match value.")
+                }
+            },
+            ViewEventBody::CameraChanged => {
+                if let Some(x) = self.body_as_camera_changed() {
+                    ds.field("body", &x)
+                } else {
+                    ds.field("body", &"InvalidFlatbuffer: Union discriminant does not match value.")
+                }
+            },
+            ViewEventBody::Still => {
+                if let Some(x) = self.body_as_still() {
                     ds.field("body", &x)
                 } else {
                     ds.field("body", &"InvalidFlatbuffer: Union discriminant does not match value.")

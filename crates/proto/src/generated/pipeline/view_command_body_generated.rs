@@ -7,16 +7,18 @@ use super::*;
 pub const ENUM_MIN_VIEW_COMMAND_BODY: u8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_VIEW_COMMAND_BODY: u8 = 4;
+pub const ENUM_MAX_VIEW_COMMAND_BODY: u8 = 6;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_VIEW_COMMAND_BODY: [ViewCommandBody; 5] = [
+pub const ENUM_VALUES_VIEW_COMMAND_BODY: [ViewCommandBody; 7] = [
     ViewCommandBody::NONE,
     ViewCommandBody::SetTexture,
     ViewCommandBody::SetTheme,
     ViewCommandBody::SetTool,
     ViewCommandBody::ResetCamera,
+    ViewCommandBody::SetCamera,
+    ViewCommandBody::RenderStill,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -30,15 +32,19 @@ impl ViewCommandBody {
     pub const SetTheme: Self = Self(2);
     pub const SetTool: Self = Self(3);
     pub const ResetCamera: Self = Self(4);
+    pub const SetCamera: Self = Self(5);
+    pub const RenderStill: Self = Self(6);
 
     pub const ENUM_MIN: u8 = 0;
-    pub const ENUM_MAX: u8 = 4;
+    pub const ENUM_MAX: u8 = 6;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::NONE,
         Self::SetTexture,
         Self::SetTheme,
         Self::SetTool,
         Self::ResetCamera,
+        Self::SetCamera,
+        Self::RenderStill,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -49,6 +55,8 @@ impl ViewCommandBody {
             Self::SetTheme => Some("SetTheme"),
             Self::SetTool => Some("SetTool"),
             Self::ResetCamera => Some("ResetCamera"),
+            Self::SetCamera => Some("SetCamera"),
+            Self::RenderStill => Some("RenderStill"),
             _ => None,
         }
     }
@@ -121,6 +129,8 @@ pub enum ViewCommandBodyT {
     SetTheme(alloc::boxed::Box<SetThemeT>),
     SetTool(alloc::boxed::Box<SetToolT>),
     ResetCamera(alloc::boxed::Box<ResetCameraT>),
+    SetCamera(alloc::boxed::Box<SetCameraT>),
+    RenderStill(alloc::boxed::Box<RenderStillT>),
 }
 
 impl Default for ViewCommandBodyT {
@@ -137,6 +147,8 @@ impl ViewCommandBodyT {
             Self::SetTheme(_) => ViewCommandBody::SetTheme,
             Self::SetTool(_) => ViewCommandBody::SetTool,
             Self::ResetCamera(_) => ViewCommandBody::ResetCamera,
+            Self::SetCamera(_) => ViewCommandBody::SetCamera,
+            Self::RenderStill(_) => ViewCommandBody::RenderStill,
         }
     }
 
@@ -147,6 +159,8 @@ impl ViewCommandBodyT {
             Self::SetTheme(v) => Some(v.pack(fbb).as_union_value()),
             Self::SetTool(v) => Some(v.pack(fbb).as_union_value()),
             Self::ResetCamera(v) => Some(v.pack(fbb).as_union_value()),
+            Self::SetCamera(v) => Some(v.pack(fbb).as_union_value()),
+            Self::RenderStill(v) => Some(v.pack(fbb).as_union_value()),
         }
     }
 
@@ -244,6 +258,54 @@ impl ViewCommandBodyT {
     /// If the union variant matches, return a mutable reference to the ResetCameraT.
     pub fn as_reset_camera_mut(&mut self) -> Option<&mut ResetCameraT> {
         if let Self::ResetCamera(v) = self { Some(v.as_mut()) } else { None }
+    }
+
+    /// If the union variant matches, return the owned SetCameraT, setting the union to NONE.
+    pub fn take_set_camera(&mut self) -> Option<alloc::boxed::Box<SetCameraT>> {
+        if let Self::SetCamera(_) = self {
+            let v = ::core::mem::replace(self, Self::NONE);
+            if let Self::SetCamera(w) = v {
+                Some(w)
+            } else {
+                unreachable!()
+            }
+        } else {
+            None
+        }
+    }
+
+    /// If the union variant matches, return a reference to the SetCameraT.
+    pub fn as_set_camera(&self) -> Option<&SetCameraT> {
+        if let Self::SetCamera(v) = self { Some(v.as_ref()) } else { None }
+    }
+
+    /// If the union variant matches, return a mutable reference to the SetCameraT.
+    pub fn as_set_camera_mut(&mut self) -> Option<&mut SetCameraT> {
+        if let Self::SetCamera(v) = self { Some(v.as_mut()) } else { None }
+    }
+
+    /// If the union variant matches, return the owned RenderStillT, setting the union to NONE.
+    pub fn take_render_still(&mut self) -> Option<alloc::boxed::Box<RenderStillT>> {
+        if let Self::RenderStill(_) = self {
+            let v = ::core::mem::replace(self, Self::NONE);
+            if let Self::RenderStill(w) = v {
+                Some(w)
+            } else {
+                unreachable!()
+            }
+        } else {
+            None
+        }
+    }
+
+    /// If the union variant matches, return a reference to the RenderStillT.
+    pub fn as_render_still(&self) -> Option<&RenderStillT> {
+        if let Self::RenderStill(v) = self { Some(v.as_ref()) } else { None }
+    }
+
+    /// If the union variant matches, return a mutable reference to the RenderStillT.
+    pub fn as_render_still_mut(&mut self) -> Option<&mut RenderStillT> {
+        if let Self::RenderStill(v) = self { Some(v.as_mut()) } else { None }
     }
 }
 

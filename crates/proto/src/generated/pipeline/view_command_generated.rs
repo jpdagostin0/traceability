@@ -62,6 +62,16 @@ impl<'a> ViewCommand<'a> {
                     .expect("Invalid union table, expected `ViewCommandBody::ResetCamera`.")
                     .unpack()
             )),
+            ViewCommandBody::SetCamera => ViewCommandBodyT::SetCamera(alloc::boxed::Box::new(
+                self.body_as_set_camera()
+                    .expect("Invalid union table, expected `ViewCommandBody::SetCamera`.")
+                    .unpack()
+            )),
+            ViewCommandBody::RenderStill => ViewCommandBodyT::RenderStill(alloc::boxed::Box::new(
+                self.body_as_render_still()
+                    .expect("Invalid union table, expected `ViewCommandBody::RenderStill`.")
+                    .unpack()
+            )),
             _ => ViewCommandBodyT::NONE,
         };
         ViewCommandT {
@@ -140,6 +150,34 @@ impl<'a> ViewCommand<'a> {
             None
         }
     }
+
+    #[inline]
+    #[allow(non_snake_case)]
+    pub fn body_as_set_camera(&self) -> Option<SetCamera<'a>> {
+        if self.body_type() == ViewCommandBody::SetCamera {
+            let u = self.body();
+            // Safety:
+            // Created from a valid Table for this object
+            // Which contains a valid union in this slot
+        Some(unsafe { SetCamera::init_from_table(u) })
+        } else {
+            None
+        }
+    }
+
+    #[inline]
+    #[allow(non_snake_case)]
+    pub fn body_as_render_still(&self) -> Option<RenderStill<'a>> {
+        if self.body_type() == ViewCommandBody::RenderStill {
+            let u = self.body();
+            // Safety:
+            // Created from a valid Table for this object
+            // Which contains a valid union in this slot
+        Some(unsafe { RenderStill::init_from_table(u) })
+        } else {
+            None
+        }
+    }
 }
 
 impl ::flatbuffers::Verifiable for ViewCommand<'_> {
@@ -154,6 +192,8 @@ impl ::flatbuffers::Verifiable for ViewCommand<'_> {
                     ViewCommandBody::SetTheme => v.verify_union_variant::<::flatbuffers::ForwardsUOffset<SetTheme>>("ViewCommandBody::SetTheme", pos),
                     ViewCommandBody::SetTool => v.verify_union_variant::<::flatbuffers::ForwardsUOffset<SetTool>>("ViewCommandBody::SetTool", pos),
                     ViewCommandBody::ResetCamera => v.verify_union_variant::<::flatbuffers::ForwardsUOffset<ResetCamera>>("ViewCommandBody::ResetCamera", pos),
+                    ViewCommandBody::SetCamera => v.verify_union_variant::<::flatbuffers::ForwardsUOffset<SetCamera>>("ViewCommandBody::SetCamera", pos),
+                    ViewCommandBody::RenderStill => v.verify_union_variant::<::flatbuffers::ForwardsUOffset<RenderStill>>("ViewCommandBody::RenderStill", pos),
                     _ => Ok(()),
                 }
             })?
@@ -238,6 +278,20 @@ impl ::core::fmt::Debug for ViewCommand<'_> {
             },
             ViewCommandBody::ResetCamera => {
                 if let Some(x) = self.body_as_reset_camera() {
+                    ds.field("body", &x)
+                } else {
+                    ds.field("body", &"InvalidFlatbuffer: Union discriminant does not match value.")
+                }
+            },
+            ViewCommandBody::SetCamera => {
+                if let Some(x) = self.body_as_set_camera() {
+                    ds.field("body", &x)
+                } else {
+                    ds.field("body", &"InvalidFlatbuffer: Union discriminant does not match value.")
+                }
+            },
+            ViewCommandBody::RenderStill => {
+                if let Some(x) = self.body_as_render_still() {
                     ds.field("body", &x)
                 } else {
                     ds.field("body", &"InvalidFlatbuffer: Union discriminant does not match value.")

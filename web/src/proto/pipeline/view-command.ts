@@ -4,7 +4,9 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { RenderStill, RenderStillT } from './render-still.js';
 import { ResetCamera, ResetCameraT } from './reset-camera.js';
+import { SetCamera, SetCameraT } from './set-camera.js';
 import { SetTexture, SetTextureT } from './set-texture.js';
 import { SetTheme, SetThemeT } from './set-theme.js';
 import { SetTool, SetToolT } from './set-tool.js';
@@ -89,7 +91,7 @@ unpackTo(_o: ViewCommandT): void {
 export class ViewCommandT implements flatbuffers.IGeneratedObject {
 constructor(
   public bodyType: ViewCommandBody = ViewCommandBody.NONE,
-  public body: ResetCameraT|SetTextureT|SetThemeT|SetToolT|null = null
+  public body: RenderStillT|ResetCameraT|SetCameraT|SetTextureT|SetThemeT|SetToolT|null = null
 ){}
 
 

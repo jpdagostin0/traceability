@@ -22,6 +22,8 @@ pub mod pipeline {
     pub use self::vec_3_generated::*;
     mod color_generated;
     pub use self::color_generated::*;
+    mod camera_pose_generated;
+    pub use self::camera_pose_generated::*;
     mod load_script_generated;
     pub use self::load_script_generated::*;
     mod evaluate_generated;
@@ -62,12 +64,20 @@ pub mod pipeline {
     pub use self::set_tool_generated::*;
     mod reset_camera_generated;
     pub use self::reset_camera_generated::*;
+    mod set_camera_generated;
+    pub use self::set_camera_generated::*;
+    mod render_still_generated;
+    pub use self::render_still_generated::*;
     mod view_command_generated;
     pub use self::view_command_generated::*;
     mod pick_generated;
     pub use self::pick_generated::*;
     mod view_ready_generated;
     pub use self::view_ready_generated::*;
+    mod camera_changed_generated;
+    pub use self::camera_changed_generated::*;
+    mod still_generated;
+    pub use self::still_generated::*;
     mod view_event_generated;
     pub use self::view_event_generated::*;
 } // pipeline

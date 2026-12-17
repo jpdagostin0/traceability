@@ -2,7 +2,9 @@
 
 /* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any, @typescript-eslint/no-non-null-assertion */
 
+import { RenderStill, RenderStillT } from './render-still.js';
 import { ResetCamera, ResetCameraT } from './reset-camera.js';
+import { SetCamera, SetCameraT } from './set-camera.js';
 import { SetTexture, SetTextureT } from './set-texture.js';
 import { SetTheme, SetThemeT } from './set-theme.js';
 import { SetTool, SetToolT } from './set-tool.js';
@@ -13,34 +15,40 @@ export enum ViewCommandBody {
   SetTexture = 1,
   SetTheme = 2,
   SetTool = 3,
-  ResetCamera = 4
+  ResetCamera = 4,
+  SetCamera = 5,
+  RenderStill = 6
 }
 
 export function unionToViewCommandBody(
   type: ViewCommandBody,
-  accessor: (obj:ResetCamera|SetTexture|SetTheme|SetTool) => ResetCamera|SetTexture|SetTheme|SetTool|null
-): ResetCamera|SetTexture|SetTheme|SetTool|null {
+  accessor: (obj:RenderStill|ResetCamera|SetCamera|SetTexture|SetTheme|SetTool) => RenderStill|ResetCamera|SetCamera|SetTexture|SetTheme|SetTool|null
+): RenderStill|ResetCamera|SetCamera|SetTexture|SetTheme|SetTool|null {
   switch(ViewCommandBody[type]) {
     case 'NONE': return null; 
     case 'SetTexture': return accessor(new SetTexture())! as SetTexture;
     case 'SetTheme': return accessor(new SetTheme())! as SetTheme;
     case 'SetTool': return accessor(new SetTool())! as SetTool;
     case 'ResetCamera': return accessor(new ResetCamera())! as ResetCamera;
+    case 'SetCamera': return accessor(new SetCamera())! as SetCamera;
+    case 'RenderStill': return accessor(new RenderStill())! as RenderStill;
     default: return null;
   }
 }
 
 export function unionListToViewCommandBody(
   type: ViewCommandBody, 
-  accessor: (index: number, obj:ResetCamera|SetTexture|SetTheme|SetTool) => ResetCamera|SetTexture|SetTheme|SetTool|null, 
+  accessor: (index: number, obj:RenderStill|ResetCamera|SetCamera|SetTexture|SetTheme|SetTool) => RenderStill|ResetCamera|SetCamera|SetTexture|SetTheme|SetTool|null, 
   index: number
-): ResetCamera|SetTexture|SetTheme|SetTool|null {
+): RenderStill|ResetCamera|SetCamera|SetTexture|SetTheme|SetTool|null {
   switch(ViewCommandBody[type]) {
     case 'NONE': return null; 
     case 'SetTexture': return accessor(index, new SetTexture())! as SetTexture;
     case 'SetTheme': return accessor(index, new SetTheme())! as SetTheme;
     case 'SetTool': return accessor(index, new SetTool())! as SetTool;
     case 'ResetCamera': return accessor(index, new ResetCamera())! as ResetCamera;
+    case 'SetCamera': return accessor(index, new SetCamera())! as SetCamera;
+    case 'RenderStill': return accessor(index, new RenderStill())! as RenderStill;
     default: return null;
   }
 }

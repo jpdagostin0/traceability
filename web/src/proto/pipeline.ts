@@ -2,6 +2,8 @@
 
 /* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any, @typescript-eslint/no-non-null-assertion */
 
+export { CameraChanged, CameraChangedT } from './pipeline/camera-changed.js';
+export { CameraPose, CameraPoseT } from './pipeline/camera-pose.js';
 export { Color, ColorT } from './pipeline/color.js';
 export { Easing } from './pipeline/easing.js';
 export { Evaluate, EvaluateT } from './pipeline/evaluate.js';
@@ -14,6 +16,7 @@ export { Mesh, MeshT } from './pipeline/mesh.js';
 export { ObjFile, ObjFileT } from './pipeline/obj-file.js';
 export { Pick, PickT } from './pipeline/pick.js';
 export { PickPhase } from './pipeline/pick-phase.js';
+export { RenderStill, RenderStillT } from './pipeline/render-still.js';
 export { ResetCamera, ResetCameraT } from './pipeline/reset-camera.js';
 export { SampleTimeline, SampleTimelineT } from './pipeline/sample-timeline.js';
 export { ScriptError, ScriptErrorT } from './pipeline/script-error.js';
@@ -22,9 +25,11 @@ export { ScriptRequest, ScriptRequestT } from './pipeline/script-request.js';
 export { ScriptRequestBody } from './pipeline/script-request-body.js';
 export { ScriptResponse, ScriptResponseT } from './pipeline/script-response.js';
 export { ScriptResponseBody } from './pipeline/script-response-body.js';
+export { SetCamera, SetCameraT } from './pipeline/set-camera.js';
 export { SetTexture, SetTextureT } from './pipeline/set-texture.js';
 export { SetTheme, SetThemeT } from './pipeline/set-theme.js';
 export { SetTool, SetToolT } from './pipeline/set-tool.js';
+export { Still, StillT } from './pipeline/still.js';
 export { TimelineSamples, TimelineSamplesT } from './pipeline/timeline-samples.js';
 export { Tool } from './pipeline/tool.js';
 export { Track, TrackT } from './pipeline/track.js';

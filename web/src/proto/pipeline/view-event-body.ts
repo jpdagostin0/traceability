@@ -2,37 +2,45 @@
 
 /* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any, @typescript-eslint/no-non-null-assertion */
 
+import { CameraChanged, CameraChangedT } from './camera-changed.js';
 import { Pick, PickT } from './pick.js';
+import { Still, StillT } from './still.js';
 import { ViewReady, ViewReadyT } from './view-ready.js';
 
 
 export enum ViewEventBody {
   NONE = 0,
   ViewReady = 1,
-  Pick = 2
+  Pick = 2,
+  CameraChanged = 3,
+  Still = 4
 }
 
 export function unionToViewEventBody(
   type: ViewEventBody,
-  accessor: (obj:Pick|ViewReady) => Pick|ViewReady|null
-): Pick|ViewReady|null {
+  accessor: (obj:CameraChanged|Pick|Still|ViewReady) => CameraChanged|Pick|Still|ViewReady|null
+): CameraChanged|Pick|Still|ViewReady|null {
   switch(ViewEventBody[type]) {
     case 'NONE': return null; 
     case 'ViewReady': return accessor(new ViewReady())! as ViewReady;
     case 'Pick': return accessor(new Pick())! as Pick;
+    case 'CameraChanged': return accessor(new CameraChanged())! as CameraChanged;
+    case 'Still': return accessor(new Still())! as Still;
     default: return null;
   }
 }
 
 export function unionListToViewEventBody(
   type: ViewEventBody, 
-  accessor: (index: number, obj:Pick|ViewReady) => Pick|ViewReady|null, 
+  accessor: (index: number, obj:CameraChanged|Pick|Still|ViewReady) => CameraChanged|Pick|Still|ViewReady|null, 
   index: number
-): Pick|ViewReady|null {
+): CameraChanged|Pick|Still|ViewReady|null {
   switch(ViewEventBody[type]) {
     case 'NONE': return null; 
     case 'ViewReady': return accessor(index, new ViewReady())! as ViewReady;
     case 'Pick': return accessor(index, new Pick())! as Pick;
+    case 'CameraChanged': return accessor(index, new CameraChanged())! as CameraChanged;
+    case 'Still': return accessor(index, new Still())! as Still;
     default: return null;
   }
 }

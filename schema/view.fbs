@@ -36,11 +36,31 @@ table SetTool {
 
 table ResetCamera {}
 
+/// Moves the interactive camera, without animation.
+table SetCamera {
+  pose: CameraPose (required);
+}
+
+/// Renders one image off screen without touching the interactive view:
+/// `frame` (a `ScriptResponse` holding a `Frame`) seen from `camera`, with the
+/// current annotation texture and theme. Answered with a `Still` event.
+table RenderStill {
+  /// Echoed back in the `Still` event.
+  id: uint32;
+  /// A finished `ScriptResponse` buffer holding a `Frame`, as the script worker sent it.
+  frame: [ubyte] (required);
+  camera: CameraPose (required);
+  width: uint32;
+  height: uint32;
+}
+
 union ViewCommandBody {
   SetTexture,
   SetTheme,
   SetTool,
   ResetCamera,
+  SetCamera,
+  RenderStill,
 }
 
 table ViewCommand {
@@ -68,9 +88,25 @@ table ViewReady {
   adapter: string;
 }
 
+/// The interactive camera moved. Sent when a movement settles, not every frame.
+table CameraChanged {
+  pose: CameraPose (required);
+}
+
+/// The image asked for by `RenderStill`. Row-major, top row first, 8-bit sRGB
+/// with straight alpha. An empty `rgba` means the render failed.
+table Still {
+  id: uint32;
+  width: uint32;
+  height: uint32;
+  rgba: [ubyte];
+}
+
 union ViewEventBody {
   ViewReady,
   Pick,
+  CameraChanged,
+  Still,
 }
 
 table ViewEvent {
