@@ -1,0 +1,211 @@
+% Adapted from 3Blue1Brown's "Taylor series" (Essence of Calculus,
+% chapter 11). CC BY-NC-SA 4.0, see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{Taylor Series}
+\author{Essence of Calculus, Chapter 11}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Polynomials are the functions we can actually compute: only multiplication
+and addition. Taylor polynomials approximate other functions near a point by
+matching their value, slope, curvature and all higher derivatives there,
+one term per derivative. This chapter builds them for $\cos x$, derives the
+general formula, bounds the error with Taylor's theorem, and then lets the
+degree grow without end. For $\sin x$ and $e^x$ the resulting series
+converge everywhere; for $\ln(1 + x)$ they converge only for
+$-1 < x \le 1$, and outside that interval more terms make matters worse.
+\end{abstract}
+
+\section{Matching derivatives}\label{sec:matching}
+Suppose we want a polynomial that behaves like $\cos x$ near $x = 0$. The
+constant $P_0(x) = 1$ has the right value at 0 and nothing else. A quadratic
+$P(x) = c_0 + c_1 x + c_2 x^2$ can do better: we can choose its three
+coefficients so that it has the same value, slope and second derivative as
+$\cos x$ at 0. Since
+\begin{equation*}
+  P(0) = c_0, \qquad P'(0) = c_1, \qquad P''(0) = 2c_2 ,
+\end{equation*}
+and $\cos 0 = 1$, $\cos'(0) = -\sin 0 = 0$, $\cos''(0) = -\cos 0 = -1$, we
+need $c_0 = 1$, $c_1 = 0$, $c_2 = -\tfrac12$:
+\begin{equation}\label{eq:p2}
+  \cos x \approx P_2(x) = 1 - \frac{x^2}{2}.
+\end{equation}
+At $x = 1$ this gives $0.5$, against $\cos 1 = 0.5403$. Matching two more
+derivatives adds $x^4/24$ and gives $P_4(1) = 0.54167$, with an error of
+$0.0014$. The scene morphs the approximation from degree 0 through 2 to 4
+(Figure~\ref{fig:cos}); each step hugs the cosine over a wider stretch.
+
+\begin{figure}
+  \centering
+  \pview[time=9, width=0.6]
+  \caption{$P_4(x) = 1 - x^2/2! + x^4/4!$ (yellow) against $\cos x$ (blue).}
+  \label{fig:cos}
+\end{figure}
+
+Two features of this construction make it work. First, adding the term
+$c_n x^n$ does not disturb the derivatives already matched: every derivative
+of $x^n$ of order less than $n$ vanishes at $0$, and every derivative of
+order more than $n$ vanishes everywhere. Each term controls exactly one
+derivative at the point. Second, the $n$-th derivative of $x^n$ is
+$n(n - 1) \cdots 1 = n!$, so to make the $n$-th derivative of $c_n x^n$
+equal $f^{(n)}(0)$ we must divide by $n!$.
+
+\begin{quote}
+\textbf{Definition (Taylor polynomial).} The Taylor polynomial of degree $n$
+of $f$ at $a$ is
+\[
+  P_n(x) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}\,(x - a)^k
+  = f(a) + f'(a)(x - a) + \frac{f''(a)}{2!}(x - a)^2 + \cdots .
+\]
+It is the only polynomial of degree at most $n$ whose value and first $n$
+derivatives at $a$ agree with those of $f$.
+\end{quote}
+
+The first two terms are the tangent line; the quadratic term adds the
+curvature, which is how $f''$ entered the previous chapter's picture.
+Centring at a point $a \neq 0$ is useful when we care about $x$
+near $a$: for $\sqrt{x}$ near $4$,
+$P_2(x) = 2 + \frac{x - 4}{4} - \frac{(x - 4)^2}{64}$ gives
+$\sqrt{4.1} \approx 2.024844$, correct to six digits.
+
+\section{How large is the error?}\label{sec:error}
+An approximation is only useful with a bound on its error. The standard one
+expresses the error through the next derivative.
+
+\begin{quote}
+\textbf{Theorem (Taylor, Lagrange form of the remainder).} If $f$ has
+$n + 1$ continuous derivatives between $a$ and $x$, then
+\[
+  f(x) - P_n(x) = \frac{f^{(n+1)}(c)}{(n + 1)!}\,(x - a)^{n+1}
+\]
+for some $c$ between $a$ and $x$. Hence, if $|f^{(n+1)}| \le M$ there,
+$|f(x) - P_n(x)| \le M\,|x - a|^{n+1} / (n + 1)!$.
+\end{quote}
+
+The error looks like the first omitted term, with the derivative evaluated
+at an unknown point instead of at $a$. For $n = 0$ this is the mean value
+theorem of the previous chapters. Two examples:
+\begin{itemize}
+  \item $\cos 1$ with $P_4$: every derivative of $\cos$ is at most 1 in size,
+    so the error is at most $1/5! \cdot 1^5$; better, since the degree-5 term
+    of the cosine is zero, $P_4 = P_5$ and the bound is
+    $1/6! = 0.00139$. The actual error is $0.00136$.
+  \item $e^2$ with $P_n$ at $a = 0$: on $[0, 2]$ every derivative of $e^x$ is
+    at most $e^2$, so the error is at most $e^2\,2^{n+1}/(n + 1)!$. The scene
+    shows both side by side (Figure~\ref{fig:exp}): for $n = 6$ the error is
+    $0.0335$ and the bound $0.188$; for $n = 10$, $0.00006$ and $0.0004$.
+\end{itemize}
+
+The factorial in the denominator eventually beats any power $2^{n+1}$, so
+the bound for $e^x$ shrinks to 0 as $n$ grows, at every $x$.
+
+\begin{figure}
+  \centering
+  \pview[time=33.5, width=0.6]
+  \caption{The degree-10 Taylor polynomial of $e^x$ at $x = 2$, its error and
+    the Lagrange bound.}
+  \label{fig:exp}
+\end{figure}
+
+\section{Taylor series}\label{sec:series}
+Letting the degree grow without end gives an infinite sum, the \emph{Taylor
+series} of $f$ at $a$. ``Sum'' here means the limit of the partial sums
+$P_n(x)$, which may or may not exist. Where the remainder tends to 0 the
+series converges to $f(x)$. For the three examples of the scene:
+\begin{align}
+  \sin x &= x - \frac{x^3}{3!} + \frac{x^5}{5!} - \frac{x^7}{7!} + \cdots
+    &&\text{for all } x, \label{eq:sin}\\
+  e^x &= 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots
+    &&\text{for all } x, \label{eq:exp}\\
+  \ln(1 + x) &= x - \frac{x^2}{2} + \frac{x^3}{3} - \frac{x^4}{4} + \cdots
+    &&\text{for } -1 < x \le 1. \label{eq:ln}
+\end{align}
+
+For the sine, all derivatives are bounded by 1 and the remainder bound
+$|x|^{n+1}/(n + 1)!$ tends to 0 for every $x$. But ``eventually'' can take a
+while. The scene raises the degree of the sine's partial sums from 1 to 17;
+each new term makes the polynomial follow the wave a little further before
+it shoots off (Figure~\ref{fig:sin}). At $x = 6$ the partial sums swing
+wildly before settling:
+\begin{equation*}
+  P_3(6) = -30, \quad P_5(6) = 34.8, \quad P_7(6) = -20.7, \quad
+  P_9(6) = 7.03, \quad \ldots, \quad P_{17}(6) = -0.2748 ,
+\end{equation*}
+approaching $\sin 6 = -0.2794$. The terms $6^n/n!$ grow until $n = 6$ and
+only then shrink, and they must shrink a long way before their partial sums
+settle. At $x = \pi$, closer to the centre, $P_{11}$ is already within
+$0.0005$ of 0.
+
+\begin{figure}
+  \centering
+  \pview[time=21, width=0.6]
+  \caption{The degree-17 partial sum of the sine series follows the wave
+    across almost the whole window.}
+  \label{fig:sin}
+\end{figure}
+
+\section{Radius of convergence}\label{sec:radius}
+The logarithm behaves differently. Its derivatives at 0 are
+$f^{(n)}(0) = (-1)^{n+1}(n - 1)!$, so the coefficients are
+$(-1)^{n+1}/n$: no factorial to tame the powers. For $|x| > 1$ the terms
+$x^n/n$ grow without bound, and a series whose terms do not tend to 0
+cannot converge. In the scene the partial sums up to degree 20 settle down
+on the green band $-1 < x \le 1$ and fly apart past $x = 1$
+(Figure~\ref{fig:ln}). At $x = 0.5$, $P_{20}(0.5) = 0.405465$, agreeing with
+$\ln 1.5$ to six digits; at $x = 1.5$, $P_{10}(1.5) = -2.40$ and
+$P_{20}(1.5) = -96.8$, while $\ln 2.5 = 0.916$. At the edge $x = 1$ the
+series is the alternating harmonic series $1 - \tfrac12 + \tfrac13 - \cdots$,
+which does converge to $\ln 2 = 0.6931$, but slowly: $P_{20}(1) = 0.6688$.
+
+\begin{quote}
+\textbf{Radius of convergence.} For every power series
+$\sum c_n (x - a)^n$ there is an $R$ with $0 \le R \le \infty$ such that the
+series converges for $|x - a| < R$ and diverges for $|x - a| > R$; at
+$|x - a| = R$ anything can happen. When the limit exists,
+$R = \lim_{n\to\infty} |c_n / c_{n+1}|$.
+\end{quote}
+
+For $\ln(1 + x)$, $|c_n/c_{n+1}| = (n + 1)/n \to 1$, so $R = 1$. For
+$\sin x$ and $e^x$ the ratio grows without bound and $R = \infty$. Why 1 for
+the logarithm? The function blows up at $x = -1$, at distance 1 from the
+centre, and the series, built only from information at 0, cannot reach past
+that distance in \emph{any} direction, even to the right, where
+$\ln(1 + x)$ is perfectly smooth. The interval of convergence is a symmetric
+statement about distance from the centre.
+
+\begin{figure}
+  \centering
+  \pview[time=48.5, width=0.6]
+  \caption{Partial sums of the series for $\ln(1 + x)$ up to degree 20:
+    convergent on $(-1, 1]$ (green), divergent beyond.}
+  \label{fig:ln}
+\end{figure}
+
+\section*{Exercises}
+\begin{enumerate}
+  \item Use the degree-3 Taylor polynomial of $e^x$ at 0 to estimate
+    $e^{0.1}$, and bound the error.
+  \item Differentiate the sine series term by term. Which series do you get?
+  \item How many terms of the series for $e$ ($x = 1$) guarantee an error
+    below $10^{-6}$ by the Lagrange bound?
+  \item Find the radius of convergence of $1 + x + x^2 + x^3 + \cdots$ and
+    the function it sums to.
+\end{enumerate}
+
+\subsection*{Answers}
+\begin{enumerate}
+  \item $1 + 0.1 + 0.005 + 0.000167 = 1.105167$; the error is at most
+    $e^{0.1}\,0.1^4/4! \approx 4.6 \times 10^{-6}$ (true value $1.105171$).
+  \item $1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \cdots$, the series of
+    $\cos x$.
+  \item The bound $e/(n + 1)!$ is below $10^{-6}$ once $(n+1)! > 2.72 \times
+    10^6$, i.e.\ $n + 1 = 10$: the terms up to $x^9/9!$ (ten terms).
+  \item $R = 1$; it sums to $\frac{1}{1 - x}$, which blows up at $x = 1$.
+\end{enumerate}
+
+\end{document}
