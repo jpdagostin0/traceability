@@ -1,0 +1,176 @@
+% Adapted from 3Blue1Brown's "How (and why) to raise e to the power of a
+% matrix" (scenes in _2021/matrix_exp.py of github.com/3b1b/videos).
+% CC BY-NC-SA 4.0, see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{Matrix Exponentials}
+\author{Essence of Linear Algebra, Chapter 17}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The expression $e^{At}$, with $A$ a matrix, looks like nonsense if
+exponentiation means repeated multiplication. It becomes meaningful once the
+exponential is defined by its power series, and it becomes useful because it
+solves the linear differential equation $\tfrac{d}{dt}\vec v = A\vec v$. This
+chapter defines the matrix exponential, explains why it solves that equation,
+and watches two of its flows: a rotation and an inward spiral.
+\end{abstract}
+
+\section{A definition by series}\label{sec:series}
+For real numbers, the exponential has the expansion
+\begin{equation}\label{eq:real}
+  e^{x} = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots,
+\end{equation}
+and only operations that also exist for square matrices appear on the
+right: powers, scaling by numbers and addition. That suggests the definition.
+
+\paragraph{Definition.} For a square matrix $A$,
+\begin{equation}\label{eq:def}
+  e^{A} = I + A + \frac{1}{2!}A^2 + \frac{1}{3!}A^3 + \cdots
+  = \sum_{k = 0}^{\infty} \frac{A^k}{k!}.
+\end{equation}
+
+The factorials grow faster than the entries of $A^k$ can, so the series
+converges for every square matrix, and the result is a matrix of the same
+size. Some cases are easy. If $A = \mathrm{diag}(a, d)$, every power is
+diagonal and $e^{A} = \mathrm{diag}(e^{a}, e^{d})$. If $A$ is the quarter turn
+$J = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$, its powers cycle with
+period four, $J^2 = -I$, $J^3 = -J$, $J^4 = I$, and grouping terms gives
+\begin{equation}\label{eq:rot}
+  e^{Jt} = \Bigl(1 - \frac{t^2}{2!} + \frac{t^4}{4!} - \cdots\Bigr) I
+         + \Bigl(t - \frac{t^3}{3!} + \cdots\Bigr) J
+  = \begin{bmatrix} \cos t & -\sin t \\ \sin t & \cos t \end{bmatrix},
+\end{equation}
+the rotation by angle $t$. This is the matrix version of $e^{it} = \cos t +
+i\sin t$, with $J$ playing the role of $i$.
+
+\section{The equation it solves}\label{sec:ode}
+Many systems change at a rate that depends linearly on their current state:
+populations that feed on each other, coupled springs, currents in a circuit,
+the state of a quantum system. Gathering the state into a vector $\vec v(t)$,
+such a system reads
+\begin{equation}\label{eq:ode}
+  \frac{d}{dt}\vec v(t) = A\,\vec v(t).
+\end{equation}
+Picture it as a vector field: attach to each point $\vec v$ of the plane
+the arrow $A\vec v$. A solution is the path of a particle that always moves
+with the velocity of the arrow it sits on.
+
+\paragraph{Theorem.} The solution of \eqref{eq:ode} with initial state
+$\vec v(0)$ is
+\begin{equation}\label{eq:sol}
+  \vec v(t) = e^{At}\,\vec v(0).
+\end{equation}
+
+To see why, differentiate the series for $e^{At}$ term by term:
+\begin{equation}\label{eq:deriv}
+  \frac{d}{dt}\Bigl(I + At + \frac{A^2t^2}{2!} + \frac{A^3t^3}{3!} + \cdots\Bigr)
+  = A + A^2 t + \frac{A^3 t^2}{2!} + \cdots
+  = A\,e^{At}.
+\end{equation}
+Each term turns into $A$ times the term before it, exactly as for $e^{at}$
+with a number $a$. So $\tfrac{d}{dt}\bigl(e^{At}\vec v(0)\bigr) =
+A\bigl(e^{At}\vec v(0)\bigr)$, and at $t = 0$ the series is $I$, so the
+initial state is right. The matrix $e^{At}$ is therefore the map that
+carries every starting point to where the flow takes it after time $t$.
+
+\section{A rotation flow}\label{sec:rotation}
+Take $A = J$, the quarter turn. The arrow at $\vec v$ is $\vec v$ turned by
+$90^\circ$, always perpendicular to the position (Figure~\ref{fig:field}).
+A particle moving perpendicular to its position vector does not get closer
+to or farther from the origin; it circles it at angular speed equal to its
+speed divided by its radius, here $1$. So the flow should rotate the plane,
+one radian per unit of time, and \eqref{eq:rot} confirms that $e^{Jt}$ is
+exactly the rotation by $t$. After $t = 2\pi$ every particle is back where it
+started: $e^{2\pi J} = I$ (Figure~\ref{fig:rotation}).
+
+\begin{figure}
+  \centering
+  \pview[time=4.5, width=0.85]
+  \caption{The field $\vec v \mapsto J\vec v$. At the white position vector
+    the velocity (pink) is the same vector turned a quarter turn.}
+  \label{fig:field}
+\end{figure}
+
+\begin{figure}
+  \centering
+  \pview[time=9, width=0.85]
+  \caption{Particles carried by the flow move on circles: $e^{Jt}$ is the
+    rotation by angle $t$.}
+  \label{fig:rotation}
+\end{figure}
+
+\section{A spiral flow}\label{sec:spiral}
+Now add a little damping:
+\begin{equation}\label{eq:spiralA}
+  A = \begin{bmatrix} -\tfrac14 & -1 \\ 1 & -\tfrac14 \end{bmatrix}
+    = -\tfrac14 I + J.
+\end{equation}
+For numbers $e^{a + b} = e^{a}e^{b}$. For matrices the same rule holds when
+the two matrices commute ($XY = YX$), because then the binomial theorem
+applies to $(X + Y)^k$. The identity commutes with everything, so
+\begin{equation}\label{eq:spiral}
+  e^{At} = e^{-t/4}\, e^{Jt}
+  = e^{-t/4}\begin{bmatrix} \cos t & -\sin t \\ \sin t & \cos t \end{bmatrix}.
+\end{equation}
+Every particle still turns one radian per unit of time, but its distance
+from the origin shrinks by the factor $e^{-t/4}$: after one full turn it is
+at $e^{-\pi/2} \approx 0.21$ of its starting distance (Figure~\ref{fig:spiral}).
+The rule does fail for non-commuting matrices, which is one reason matrix
+exponentials need care.
+
+\begin{figure}
+  \centering
+  \pview[time=24.5, width=0.85]
+  \caption{The flow of $A = -\tfrac14 I + J$ after one full turn. Each
+    particle has turned once and shrunk toward the origin by $e^{-\pi/2}$.}
+  \label{fig:spiral}
+\end{figure}
+
+\section{Eigenvectors make it computable}\label{sec:eigen}
+Computing the series directly is rarely practical. Eigenvectors make it
+easy. If $A\vec v = \lambda\vec v$, then $A^k\vec v = \lambda^k\vec v$, and
+the series gives
+\begin{equation}\label{eq:eigen}
+  e^{At}\vec v = e^{\lambda t}\vec v.
+\end{equation}
+Along an eigenvector the flow is plain exponential growth or decay. With an
+eigenbasis, $A = PDP^{-1}$ with $D$ diagonal, and then $e^{At} = P\,e^{Dt}
+P^{-1}$, which only needs the exponentials of the eigenvalues. The quarter
+turn has the complex eigenvalues $\pm i$, and $e^{\pm it}$ is pure
+oscillation, which is why its flow rotates; the spiral has eigenvalues
+$-\tfrac14 \pm i$, a decay combined with an oscillation.
+
+\section*{Exercises}
+\begin{enumerate}
+  \item Compute $e^{At}$ for $A = \begin{bmatrix} 2 & 0 \\ 0 & -1
+    \end{bmatrix}$ and describe the flow.
+  \item For $N = \begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}$, show that
+    the series stops after two terms and find $e^{Nt}$. What kind of
+    transformation is it?
+  \item Check that $\vec v(t) = (\cos t, \sin t)$ satisfies $\vec v' = J\vec
+    v$ with $\vec v(0) = (1, 0)$.
+  \item Show that $\det e^{Jt} = 1$ and $\det\bigl(e^{-t/4}e^{Jt}\bigr) =
+    e^{-t/2}$. Compare with $e^{t\,\mathrm{tr}A}$.
+  \item Use the eigenvectors $(1, 1)$ and $(1, -1)$ of $A =
+    \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$ to find the solution of
+    $\vec v' = A\vec v$ with $\vec v(0) = (2, 0)$.
+\end{enumerate}
+
+\paragraph{Answers.}
+1.~$\mathrm{diag}(e^{2t}, e^{-t})$: points stretch away along the $x$ axis
+and collapse toward it vertically.
+2.~$N^2 = 0$, so $e^{Nt} = I + Nt = \begin{bmatrix} 1 & t \\ 0 & 1
+\end{bmatrix}$, a shear.
+3.~$\vec v'(t) = (-\sin t, \cos t) = J(\cos t, \sin t)$.
+4.~$\det e^{Jt} = \cos^2 t + \sin^2 t = 1 = e^{t\cdot 0}$; the spiral has
+$\det = e^{-t/2}$ and $\mathrm{tr}A = -\tfrac12$. In general $\det e^{At} =
+e^{t\,\mathrm{tr} A}$.
+5.~$(2, 0) = (1, 1) + (1, -1)$, eigenvalues $1$ and $-1$, so $\vec v(t) =
+e^{t}(1, 1) + e^{-t}(1, -1) = (2\cosh t, 2\sinh t)$.
+
+\end{document}
