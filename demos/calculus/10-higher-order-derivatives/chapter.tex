@@ -1,0 +1,161 @@
+% Adapted from 3Blue1Brown's "Higher order derivatives" (Essence of
+% Calculus, chapter 10). CC BY-NC-SA 4.0, see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{Higher Order Derivatives}
+\author{Essence of Calculus, Chapter 10}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The derivative of a function is itself a function, so it can be
+differentiated again. The second derivative measures how the slope changes:
+geometrically it is the bending of the graph, physically it is acceleration.
+This chapter reads $d^2f/dx^2$ as a ratio of tiny quantities, the change in
+the change $d(df)$ over the square of the step $dx$, checks that reading
+numerically, and then follows one function as the position of a moving
+point, with its velocity and acceleration beside it.
+\end{abstract}
+
+\section{The derivative of the derivative}\label{sec:second}
+Our example throughout is the cubic
+\begin{equation}\label{eq:f}
+  f(x) = 0.1\,x(x - 4)(x - 8) + 4 = 0.1x^3 - 1.2x^2 + 3.2x + 4 .
+\end{equation}
+Its derivative is $f'(x) = 0.3x^2 - 2.4x + 3.2$. As the tangent line slides
+along the graph in the scene, its slope starts at $3.2$, falls to zero at the
+top of the hump ($x \approx 1.69$), keeps falling until $x = 4$, where the
+graph is steepest downhill with slope $-1.6$, and then rises again through
+zero at the bottom of the trough ($x \approx 6.31$). The slope is a function
+of $x$ in its own right, and its rate of change is the \emph{second
+derivative}:
+\begin{equation}\label{eq:f2}
+  f''(x) = \frac{d}{dx}\Bigl(\frac{df}{dx}\Bigr) = 0.6x - 2.4 .
+\end{equation}
+
+Where $f'' > 0$ the slope increases and the graph bends upward like a cup
+(concave up, as for $x > 4$); where $f'' < 0$ it bends downward like a cap
+(concave down, $x < 4$). At $x = 4$ the bending changes direction: an
+\emph{inflection point}. In Figure~\ref{fig:tangent}, at $x \approx 6.1$,
+the slope is slightly negative but already increasing.
+
+\begin{figure}
+  \centering
+  \pview[time=6, width=0.6]
+  \caption{The tangent to $f$; the readout gives its slope $f'$ and the rate
+    $f''$ at which the slope changes.}
+  \label{fig:tangent}
+\end{figure}
+
+\section{Reading $d^2f/dx^2$}\label{sec:notation}
+Leibniz' notation for the second derivative,
+\begin{equation*}
+  \frac{d^2 f}{dx^2},
+\end{equation*}
+looks odd until we unpack it as a ratio of small quantities, in the spirit of
+the earlier chapters. Start at $x_0 = 6$ and take two successive steps of the
+same size $dx$. The first step raises $f$ by $df_1 = f(x_0 + dx) - f(x_0)$,
+the second by $df_2 = f(x_0 + 2dx) - f(x_0 + dx)$. If the slope did not
+change, the two rises would be equal and the dashed line in the scene would
+hit the graph. The difference
+\begin{equation}\label{eq:ddf}
+  d(df) = df_2 - df_1 = f(x_0 + 2\,dx) - 2f(x_0 + dx) + f(x_0)
+\end{equation}
+is the green gap between where the dashed line ends and where the graph
+actually is: the change in the change. Each rise is roughly proportional to
+$dx$, and so is the change of the slope between the two steps, so $d(df)$ is
+proportional to $dx^2$. The second derivative is the constant of
+proportionality:
+
+\begin{quote}
+\textbf{The second derivative as a ratio.}
+\[
+  f''(x) = \lim_{dx \to 0} \frac{f(x + 2\,dx) - 2f(x + dx) + f(x)}{dx^2},
+  \qquad \text{written} \qquad \frac{d^2 f}{dx^2} = \frac{d(df)}{(dx)^2}.
+\]
+\end{quote}
+
+The ``$d^2 f$'' on top abbreviates $d(df)$; the ``$dx^2$'' below means
+$(dx)^2$, not $d(x^2)$.
+
+\textbf{Example.} With $dx = 1$: $f(6) = 1.6$, $f(7) = 1.9$, $f(8) = 4$, so
+$df_1 = 0.3$, $df_2 = 2.1$ and $d(df)/dx^2 = 1.8$. With $dx = 0.12$ the scene
+shows $d(df) = 0.0183$ and a ratio of $1.272$, close to $f''(6) = 1.2$
+(Figure~\ref{fig:steps}). For this cubic the ratio is in fact exactly
+$f''(x_0 + dx) = 1.2 + 0.6\,dx$, so the error shrinks in proportion to $dx$.
+
+\begin{figure}
+  \centering
+  \pview[time=12, width=0.6]
+  \caption{Two steps of size $dx = 1$ from $x = 6$. The second rise exceeds
+    the first by $d(df) = 1.8$ (green).}
+  \label{fig:steps}
+\end{figure}
+
+Nothing stops us from continuing. $f'''(x) = 0.6$ for our cubic, and every
+derivative after that is zero; a polynomial of degree $n$ has $n + 1$
+nonzero derivatives at most, counting itself. The next chapter uses exactly
+this to build polynomial approximations of other functions.
+
+\section{Position, velocity, acceleration}\label{sec:motion}
+The most familiar second derivative is acceleration. Let $s(t) = f(t)$ be the
+position of a point on a track at time $t$. Then
+\begin{equation*}
+  v(t) = \frac{ds}{dt} = f'(t), \qquad
+  a(t) = \frac{dv}{dt} = \frac{d^2 s}{dt^2} = f''(t).
+\end{equation*}
+The scene stacks the three graphs and moves the point along a track above
+them: the yellow arrow is its velocity and the green arrow its acceleration
+(Figure~\ref{fig:motion}). The point sets off to the right at $3.2$ units per
+second, but the acceleration is negative, so it slows, stops at
+$t \approx 1.69$ at position $6.46$, and returns. At $t = 4$ the acceleration
+is zero and the backward speed is greatest, $1.6$; after that the
+acceleration is positive, braking the backward motion, so the point stops
+again at $t \approx 6.31$ (position $1.54$) and heads right, reaching $8.5$
+at $t = 9$.
+
+\begin{figure}
+  \centering
+  \pview[time=34, width=0.6]
+  \caption{At $t = 4$, the inflection point, the velocity is at its most
+    negative and the acceleration is zero.}
+  \label{fig:motion}
+\end{figure}
+
+Several things can be read off the stacks at a glance. The zeros of $v$ are
+the turning points of $s$. The zero of $a$ is the inflection point of $s$
+and the extremum of $v$. And the sign of $a$ is the concavity of $s$: a
+positive acceleration bends the position graph upward. Acceleration is what
+you feel in a car: constant velocity, however large, is undetectable from
+inside, but a change of velocity presses you into your seat. The third
+derivative, the rate of change of acceleration, is called \emph{jerk}, a fair
+description of what a sudden change of acceleration feels like.
+
+\section*{Exercises}
+\begin{enumerate}
+  \item Find $f''$ for $f(x) = x^3$ and the inflection point of its graph.
+  \item Show that $\frac{d^2}{dx^2}\sin x = -\sin x$. What does this say about
+    the concavity of the sine wave where it is positive?
+  \item A ball is thrown upward: $s(t) = 2 + 20t - 4.9t^2$ metres. Find its
+    velocity and acceleration, and when it reaches the top.
+  \item Estimate the second derivative of $e^x$ at $0$ with the ratio
+    \eqref{eq:ddf}$/dx^2$ and $dx = 0.1$.
+\end{enumerate}
+
+\subsection*{Answers}
+\begin{enumerate}
+  \item $f''(x) = 6x$, which changes sign at $x = 0$: the inflection point is
+    the origin.
+  \item $\frac{d}{dx}\sin x = \cos x$, $\frac{d}{dx}\cos x = -\sin x$. Where
+    $\sin x > 0$, $f'' < 0$: the arches bend downward.
+  \item $v = 20 - 9.8t$, $a = -9.8$\,m/s$^2$; the top is at
+    $t = 20/9.8 \approx 2.04$\,s.
+  \item $\frac{e^{0.2} - 2e^{0.1} + 1}{0.01} = \frac{1.221403 - 2.210342 + 1}{0.01}
+    \approx 1.106$, near the true value 1 (and closer still to
+    $f''(0.1) = e^{0.1} \approx 1.105$).
+\end{enumerate}
+
+\end{document}

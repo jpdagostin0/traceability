@@ -1,0 +1,20 @@
+{
+  "title": "Higher order derivatives",
+  "series": "calculus",
+  "order": 10,
+  "summary": "The second derivative as the change in the change: two equal steps dx, the gap d(df) between their rises, and d²f/dx² as its ratio to dx². Then one function as position, with velocity and acceleration stacked below.",
+  "level": "introductory",
+  "sources": [
+    {
+      "file": "_2017/eoc/footnote.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2017/eoc/footnote.py"
+    }
+  ],
+  "video": {
+    "title": "Higher order derivatives | Chapter 10, Essence of calculus",
+    "url": "https://www.youtube.com/watch?v=BLkz5LGWihw"
+  },
+  "thumbnail": {
+    "time": 28
+  }
+}
