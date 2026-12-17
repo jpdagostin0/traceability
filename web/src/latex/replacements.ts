@@ -34,8 +34,15 @@ function reference(outline: Outline, parenthesised: boolean) {
       return el('span', { className: 'tex-ref tex-ref-missing', title: `Undefined reference: ${key}` }, text('??'));
     }
     const label = parenthesised ? `(${target.number})` : target.number;
-    return el('a', { className: 'tex-ref', href: `#${target.id}` }, text(label));
+    return el('a', { className: 'tex-ref', href: `#${target.id}` }, withMath(label));
   };
+}
+
+/** A manual `\tag` may hold `$...$`; keep that part as math. */
+function withMath(label: string): Ast.Node[] {
+  return label
+    .split('$')
+    .map((part, i): Ast.Node => (i % 2 === 1 ? { type: 'inlinemath', content: [text(part)] } : text(part)));
 }
 
 /** Scene macros typeset as math wherever they are written. */
