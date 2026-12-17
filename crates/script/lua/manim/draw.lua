@@ -15,6 +15,18 @@ local function stroke_opts(s, opacity, ctx)
   }
 end
 
+--- Opacity of an axis tip from `a` to `b` seen from `eye`: pointing
+--- (nearly) at or away from the eye it would show as a blob, so it fades
+--- out as the angle closes (cosine 0.9 to 0.97).
+local function axis_tip_fade(a, b, eye)
+  local along, sight = b - a, b - eye
+  local la, ls = norm(along), norm(sight)
+  if la <= 1e-12 or ls <= 1e-12 then return 0 end
+  local c = math.abs(dot(along, sight)) / (la * ls)
+  local x = math.max(0, math.min(1, (c - 0.9) / 0.07))
+  return 1 - x * x * (3 - 2 * x)
+end
+
 --- Draws one leaf state with the pass.
 local function draw_state(pl, s, ctx)
   local kind = s.kind
@@ -45,6 +57,8 @@ local function draw_state(pl, s, ctx)
     local opacity = s.stroke_opacity or 1
     if n >= 2 and opacity > 0 and tip > 1e-6 then
       local a, b = point_at(p, 1), point_at(p, n)
+      if s.role == 'axis_tip' and ctx.eye then opacity = opacity * axis_tip_fade(a, b, ctx.eye) end
+      if opacity <= 0 then return end
       -- 3D tips keep their size on screen under zoom, as strokes do.
       if ctx.three_d then tip = tip * (ctx.stroke_scale or 1) end
       pl:arrow(a[1], a[2], a[3], b[1], b[2], b[3], {

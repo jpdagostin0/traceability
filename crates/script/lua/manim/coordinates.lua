@@ -36,6 +36,8 @@ function M.NumberLine(opts)
   if opts.include_tip then
     local tip = M.Arrow(vec(length / 2 - 0.2, 0, 0), vec(length / 2 + 0.1, 0, 0),
       { buff = 0, color = color, stroke_width = 2, tip_length = 0.25, max_tip_length_to_length_ratio = 1 })
+    -- Fades when seen end-on in 3D (see draw.lua).
+    tip.role = 'axis_tip'
     line:add(tip)
   end
   if opts.include_numbers then line:add_numbers(nil, opts.decimal_number_config) end

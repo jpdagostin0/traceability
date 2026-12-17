@@ -746,7 +746,10 @@ with mobject queries answering for time `t`, for numbers in the text.
   at the angles they give. `scene:add_fixed_in_frame_mobjects` (or
   `mob:fix_in_frame()`) keeps mobjects on screen over the 3D content, in
   frame coordinates at any zoom or distance (`to_edge`/`to_corner` work),
-  drawn in order (a backing under its text).
+  drawn in order (a backing under its text). Axis tips (`Axes`,
+  `ThreeDAxes`) fade out where they point (nearly) at or away from the eye
+  (cosine 0.9 to 0.97), so a top-down view shows no blob over the z axis;
+  user arrows and vectors always draw.
 - `m.LinearTransformationScene(opts)` follows manim's: a grey background
   plane, a moving plane, i-hat and j-hat (`show_basis_vectors`,
   `show_coordinates`, `leave_ghost_vectors`, plane kwargs);

@@ -729,3 +729,24 @@ fn arrow_tips_in_3d_keep_their_size_on_screen_as_the_camera_zooms() {
     assert!((one - 0.175).abs() < 1e-3, "{one}");
     assert!((four - 0.175 / 4.0).abs() < 1e-3, "{four}");
 }
+
+#[test]
+fn axis_tips_seen_end_on_fade_out_but_vectors_stay() {
+    // The z axis ends at 4 with its tip reaching 4.1 (world y); looking
+    // straight down, the tip goes, an upright user vector stays.
+    let top = |phi: f64, vector: bool| {
+        let (mut runtime, _) = load(&format!(
+            "local scene = m.ThreeDScene()
+             scene:set_camera_orientation({{ phi = {phi} * m.DEGREES, theta = -90 * m.DEGREES }})
+             scene:add(m.ThreeDAxes())
+             if {vector} then scene:add(m.Arrow3D({{ 1, 1, 0 }}, {{ 1, 1, 4.1 }})) end
+             scene:wait(1)
+             scene:install()"
+        ));
+        let (_, hi) = bounds(runtime.frame(0.5).unwrap());
+        hi[1]
+    };
+    assert!((top(70.0, false) - 4.1).abs() < 1e-3);
+    assert!(top(0.0, false) < 4.05, "{}", top(0.0, false));
+    assert!((top(0.0, true) - 4.1).abs() < 1e-3);
+}

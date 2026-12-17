@@ -450,6 +450,8 @@ function Scene:draw(pl, t)
   pl:push()
   if self.three_d then
     pl:transform({ { 1, 0, 0 }, { 0, 0, 1 }, { 0, -1, 0 } })
+    local e = select(4, self:_eye(camera))
+    ctx.eye = vec(e[1], -e[3], e[2])
   end
   local ok, err = pcall(function()
     self:_draw_states(pl, ctx, camera)
@@ -502,6 +504,17 @@ function Scene:_draw_one(pl, s, ctx, camera)
   draw_state(pl, s, ctx)
 end
 
+--- The camera's right, up and back axes and eye position in world
+--- coordinates (y up), and its pose.
+function Scene:_eye(camera)
+  local pose = self:_pose(camera, 0)
+  local sy, cy = sin(pose.yaw), cos(pose.yaw)
+  local sp, cp = sin(-pose.pitch), cos(-pose.pitch)
+  local back = vec(sy * cp, -sp, cy * cp)
+  local f = pose.focus
+  return vec(cy, 0, -sy), vec(sy * sp, cp, cy * sp), back, vec(f[1], f[2], f[3]) + back * pose.radius, pose
+end
+
 -- Fixed-in-frame states sit this fraction of the camera distance in front
 -- of the eye, so the scene's 3D content does not cover them.
 local HUD_DEPTH = 0.25
@@ -514,14 +527,7 @@ local HUD_STEP = 2e-4
 --- view at any zoom, distance or angle.
 function Scene:_draw_hud(pl, states, camera)
   if #states == 0 then return end
-  local pose = self:_pose(camera, 0)
-  local sy, cy = sin(pose.yaw), cos(pose.yaw)
-  local sp, cp = sin(-pose.pitch), cos(-pose.pitch)
-  local right = vec(cy, 0, -sy)
-  local up = vec(sy * sp, cp, cy * sp)
-  local back = vec(sy * cp, -sp, cy * cp)
-  local f = pose.focus
-  local eye = vec(f[1], f[2], f[3]) + back * pose.radius
+  local right, up, back, eye, pose = self:_eye(camera)
   -- The camera's view of the frame at its focus, scaled down to each depth.
   local at_focus = camera.height / self.frame_height
   local flat_ctx = { style = 'flat', three_d = false }

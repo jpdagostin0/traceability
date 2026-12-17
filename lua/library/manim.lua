@@ -998,6 +998,8 @@ function m.ComplexPlane(opts) end
 ---@param opts? manim.ContourOpts
 ---@return manim.Mobject
 function m.Contours(f, levels, opts) end
+---x, y and z axes, z up. An axis tip seen end-on (the z tip looking
+---straight down) fades out instead of showing as a blob.
 ---@param opts? { x_range?: number[], y_range?: number[], z_range?: number[], x_length?: number, y_length?: number, z_length?: number, axis_config?: manim.AxisOpts }
 ---@return manim.Axes
 function m.ThreeDAxes(opts) end
