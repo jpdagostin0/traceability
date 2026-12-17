@@ -1,0 +1,24 @@
+{
+  "title": "Vector fields and flow",
+  "series": "multivariable",
+  "order": 9,
+  "summary": "A vector field attaches an arrow to every point; dropping particles into it turns the arrows into a flow, in the plane and in space.",
+  "level": "intermediate",
+  "sources": [
+    {
+      "file": "_2015/ka_playgrounds/fluid_flow.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2015/ka_playgrounds/fluid_flow.py"
+    },
+    {
+      "file": "_2018/div_curl.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2018/div_curl.py"
+    }
+  ],
+  "video": {
+    "title": "Vector fields, introduction | Multivariable calculus | Khan Academy",
+    "url": "https://www.youtube.com/watch?v=5FWAVmwMXWg"
+  },
+  "thumbnail": {
+    "time": 33
+  }
+}

@@ -1,0 +1,189 @@
+% Adapted from 3Blue1Brown's vector field lessons: "Vector fields,
+% introduction" (made for Khan Academy) and the opening of "Divergence and
+% curl". CC BY-NC-SA 4.0, see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{Vector Fields and Flow}
+\author{Multivariable Calculus, Chapter 9}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Some functions take a point and return a vector of the same dimension: the
+velocity of a fluid, the force on a test charge, the wind at each place on a
+map. Their graphs would need four or six dimensions, so we draw them instead
+as a field of arrows living in the input space. This chapter sets up that
+picture, explains the conventions behind it, and then lets the arrows move
+things: dropping particles into the field turns it into a flow, and the paths
+the particles follow are solutions of a differential equation. The scene ends
+with a field in three dimensions.
+\end{abstract}
+
+\section{Functions from points to vectors}\label{sec:fields}
+A function such as
+\begin{equation}\label{eq:field}
+  \vec F(x, y) = \begin{bmatrix} y^3 - 9y \\ x^3 - 9x \end{bmatrix}
+\end{equation}
+has a two-dimensional input and a two-dimensional output. Plotting the pairs
+$(x, y, \vec F(x, y))$ would need four axes. The way out is to stay in the
+input plane and to attach to every point the vector the function returns
+there, drawn with its tail at the point.
+
+\textbf{Definition.} A \emph{vector field} on a region of $\mathbb{R}^n$ is
+a function $\vec F$ that assigns to each point $\mathbf{p}$ of the region a
+vector $\vec F(\mathbf{p})$ in $\mathbb{R}^n$. We picture it by drawing
+$\vec F(\mathbf{p})$ as an arrow based at $\mathbf{p}$, for $\mathbf{p}$ on a
+grid.
+
+Take the point $(1, 2)$. Substituting $x = 1$ and $y = 2$,
+\begin{equation}\label{eq:probe}
+  \vec F(1, 2) = \begin{bmatrix} 2^3 - 9 \cdot 2 \\ 1^3 - 9 \cdot 1 \end{bmatrix}
+  = \begin{bmatrix} -10 \\ -8 \end{bmatrix}.
+\end{equation}
+Drawn at its true size this arrow is more than twelve units long, far longer
+than the region we look at (Figure~\ref{fig:probe}). Its tail sits at
+$(1, 2)$, not at the origin: a vector field is a statement about each place
+separately.
+
+\begin{figure}
+  \centering
+  \pview[time=7.6, width=0.85]
+  \caption{The field \eqref{eq:field} on a grid, and the true-size vector
+    $\vec F(1, 2) = (-10, -8)$ in yellow before it is scaled down.}
+  \label{fig:probe}
+\end{figure}
+
+\section{Conventions for drawing a field}\label{sec:drawing}
+If every arrow were drawn to scale the picture would be a tangle of long
+arrows crossing each other. Two conventions keep it readable, and both are
+small lies worth knowing about.
+\begin{itemize}
+  \item \textbf{Lengths are compressed.} Long vectors are shortened, often
+    all the way to a common length. In the scene, the arrow at $(1, 2)$
+    shrinks to $4.5\%$ of its true length; every other arrow gets a length
+    that grows with the magnitude but never exceeds half a grid step.
+  \item \textbf{Colour carries the magnitude.} The lost information returns
+    as colour, here running from dark blue (slow) through green and yellow to
+    red (fast). In the field \eqref{eq:field}, the magnitude grows like the
+    cube of the distance, so the rim of the picture is yellow and red while
+    the inside is green.
+\end{itemize}
+The direction of each arrow is always exact. When reading a field picture,
+trust the directions and treat the lengths as a rough guide.
+
+\section{Flow: following the arrows}\label{sec:flow}
+A field becomes much easier to understand once we imagine it as the
+velocity of a fluid. A particle dropped at $\mathbf{r}_0$ moves so that its
+velocity always equals the arrow under it:
+\begin{equation}\label{eq:ode}
+  \mathbf{r}'(t) = \vec F\bigl(\mathbf{r}(t)\bigr), \qquad \mathbf{r}(0) = \mathbf{r}_0.
+\end{equation}
+\textbf{Definition.} A curve $\mathbf{r}(t)$ solving \eqref{eq:ode} is a
+\emph{trajectory} (also \emph{flow line} or \emph{streamline}) of $\vec F$.
+The map sending every starting point to where it has drifted after time $t$
+is the \emph{flow} of the field.
+
+A field we can solve by hand is the rotation field $\vec G(x, y) = (-y, x)$.
+The curve $\mathbf{r}(t) = (\cos t, \sin t)$ has velocity
+$(-\sin t, \cos t)$, which is exactly $\vec G$ evaluated at
+$(\cos t, \sin t)$, so the particles of this fluid travel around circles,
+one radian per unit of time.
+
+For \eqref{eq:field} no such formula is at hand, and the scene integrates
+\eqref{eq:ode} numerically instead: each particle takes many small steps
+(a fourth-order Runge--Kutta step every $1/30$ of a second, with $\vec F$
+divided by $10$ so the motion is watchable), leaving a short tail behind it
+(Figure~\ref{fig:flow}). Four eddies appear, turning around the points
+$(\pm 3, 0)$ and $(0, \pm 3)$, separated by streams that crash together and
+split apart at the origin and at the four corners $(\pm 3, \pm 3)$.
+
+\begin{figure}
+  \centering
+  \pview[time=16, width=0.85]
+  \caption{Particles carried by the flow of \eqref{eq:field}, coloured by
+    speed. The eddies circle the points where one coordinate is $\pm 3$ and
+    the other is $0$.}
+  \label{fig:flow}
+\end{figure}
+
+\section{Where the flow stands still}\label{sec:fixed}
+Points where $\vec F = \mathbf{0}$ are the \emph{equilibria} of the flow: a
+particle placed there never moves. For \eqref{eq:field} both
+$y^3 - 9y = y(y - 3)(y + 3)$ and $x^3 - 9x$ must vanish, so
+$x, y \in \{-3, 0, 3\}$: nine equilibria. They are not all alike. Near
+$(3, 0)$ write $x = 3 + u$, $y = v$ with $u, v$ small; dropping the
+higher powers of $u$ and $v$,
+\begin{equation}\label{eq:center}
+  \begin{bmatrix} u \\ v \end{bmatrix}' \approx
+  \begin{bmatrix} -9v \\ 18u \end{bmatrix},
+\end{equation}
+and $18u^2 + 9v^2$ stays constant along this motion (its derivative is
+$36u(-9v) + 18v(18u) = 0$). Nearby particles circle on small ellipses: a
+\emph{center}. Near the origin instead
+$(u, v)' \approx (-9v, -9u)$, which pulls points in along the line $u = v$
+and pushes them out along $u = -v$: a \emph{saddle}. The linear
+approximation of a field near an equilibrium decides what the flow does
+there, an idea that returns with phase space in Chapter~11.
+
+\section{Fields in three dimensions}\label{sec:three}
+Nothing changes in space except the bookkeeping. The field
+\begin{equation}\label{eq:field3}
+  \vec F(x, y, z) = \begin{bmatrix} yz \\ xz \\ xy \end{bmatrix}
+\end{equation}
+attaches an arrow to every point of $\mathbb{R}^3$; in the scene the camera
+rises off the plane to show a $5 \times 5 \times 5$ lattice of them
+(Figure~\ref{fig:space}). This field happens to be a gradient,
+$\vec F = \nabla(xyz)$, so its particles always climb the function $xyz$ as
+steeply as possible: out of the octants where $xyz > 0$ they fly away from
+the origin, and the whole coordinate axes, where two coordinates are zero,
+stand still.
+
+On the diagonal $x = y = z = s$ the equation \eqref{eq:ode} reduces to
+$s' = s^2$. Starting at $s(0) = 1$ the solution is
+\begin{equation}\label{eq:blowup}
+  s(t) = \frac{1}{1 - t},
+\end{equation}
+which reaches infinity at $t = 1$: a trajectory can leave every bounded
+region in finite time, one reason the particles in the scene are given short
+lifetimes.
+
+\begin{figure}
+  \centering
+  \pview[time=33, width=0.85]
+  \caption{The field $(yz, xz, xy)$ in space with particles flowing along
+    it, while the camera turns.}
+  \label{fig:space}
+\end{figure}
+
+\section*{Exercises}
+\begin{enumerate}
+  \item Evaluate the field \eqref{eq:field} at $(2, -1)$ and at $(-3, 3)$.
+    Which way does a particle at $(2, -1)$ start to move?
+  \item Check that $H(x, y) = \tfrac14 y^4 - \tfrac92 y^2 - \tfrac14 x^4 +
+    \tfrac92 x^2$ is constant along every trajectory of \eqref{eq:field}.
+    What does that say about the shape of the eddies?
+  \item Find the trajectory of $\vec G(x, y) = (x, -y)$ starting at
+    $(1, 1)$, and the curve it traces.
+  \item Show that the field \eqref{eq:field} is not the gradient of any
+    function. (Compare $\partial P / \partial y$ with
+    $\partial Q / \partial x$.)
+\end{enumerate}
+
+\subsection*{Answers}
+\begin{enumerate}
+  \item $\vec F(2, -1) = (8, -10)$: right and down. $\vec F(-3, 3) = (0, 0)$,
+    an equilibrium (a saddle).
+  \item $\tfrac{d}{dt}H = H_x x' + H_y y' = (-x^3 + 9x)(y^3 - 9y) +
+    (y^3 - 9y)(x^3 - 9x) = 0$. Trajectories run along level curves of $H$,
+    which are closed loops around the centers.
+  \item $\mathbf{r}(t) = (e^t, e^{-t})$, which runs along the hyperbola
+    $xy = 1$.
+  \item A gradient $(f_x, f_y)$ has $f_{xy} = f_{yx}$, but here
+    $\partial P / \partial y = 3y^2 - 9$ and $\partial Q / \partial x =
+    3x^2 - 9$ differ.
+\end{enumerate}
+
+\end{document}
