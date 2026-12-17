@@ -3,10 +3,40 @@
 use std::f64::consts::PI;
 use std::path::PathBuf;
 
-use pipeline_script::{Frame, Runtime};
+use pipeline_script::{Files, Frame, Runtime};
+
+fn examples_dir() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../lua/examples")
+}
+
+/// The files examples expect in the project: everything in the
+/// subfolders of `lua/examples`, by path relative to it.
+fn project_files() -> Files {
+    fn walk(dir: &std::path::Path, root: &std::path::Path, files: &mut Files) {
+        for entry in std::fs::read_dir(dir).unwrap() {
+            let path = entry.unwrap().path();
+            if path.is_dir() {
+                walk(&path, root, files);
+            } else if dir != root {
+                let relative = path.strip_prefix(root).unwrap().to_string_lossy();
+                files.insert(&relative, std::fs::read(&path).unwrap()).unwrap();
+            }
+        }
+    }
+    let root = examples_dir();
+    let mut files = Files::new();
+    walk(&root, &root, &mut files);
+    files
+}
+
+fn runtime() -> Runtime {
+    let mut runtime = Runtime::new();
+    runtime.set_files(project_files());
+    runtime
+}
 
 fn examples() -> Vec<(String, String)> {
-    let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../lua/examples");
+    let dir = examples_dir();
     let mut scripts: Vec<_> = std::fs::read_dir(&dir)
         .unwrap()
         .map(|entry| entry.unwrap().path())
@@ -22,7 +52,7 @@ fn examples() -> Vec<(String, String)> {
 
 fn load(name: &str) -> Runtime {
     let (_, source) = examples().into_iter().find(|(n, _)| n == name).unwrap();
-    let mut runtime = Runtime::new();
+    let mut runtime = runtime();
     runtime
         .load(&source)
         .unwrap_or_else(|e| panic!("{name}: {e}"));
@@ -66,7 +96,7 @@ fn every_example_runs_across_its_timeline() {
     assert!(scripts.len() >= 5, "{scripts:?}");
     assert!(scripts.iter().any(|(name, _)| name == "default"));
     for (name, source) in scripts {
-        let mut runtime = Runtime::new();
+        let mut runtime = runtime();
         let info = runtime
             .load(&source)
             .unwrap_or_else(|e| panic!("{name}: {e}"))
@@ -135,4 +165,31 @@ fn twisted_torus_keeps_its_volume() {
     for volume in samples.volumes {
         assert!((volume - exact).abs() / exact < 0.01, "{volume} vs {exact}");
     }
+}
+
+#[test]
+fn vase_reads_its_profile_and_module() {
+    let mut runtime = load("vase");
+    let logs = runtime.take_logs();
+    // Frustums of the profile in lua/examples/data/vase.csv.
+    let csv = std::fs::read_to_string(examples_dir().join("data/vase.csv")).unwrap();
+    let points: Vec<(f64, f64)> = csv
+        .lines()
+        .filter_map(|line| {
+            let (r, y) = line.split_once(',')?;
+            Some((r.parse().ok()?, y.parse().ok()?))
+        })
+        .collect();
+    let exact: f64 = points
+        .windows(2)
+        .map(|w| PI * (w[1].1 - w[0].1) * (w[0].0 * w[0].0 + w[0].0 * w[1].0 + w[1].0 * w[1].0) / 3.0)
+        .sum();
+    assert_eq!(logs, [format!("profile: {} points, rest volume {exact:.4}", points.len())]);
+    let samples = runtime.sample(25).unwrap();
+    for (time, volume) in samples.times.iter().zip(&samples.volumes) {
+        let swell = runtime.frame(*time).unwrap().values[0].1;
+        let target = exact * swell * swell;
+        assert!((volume - target).abs() / target < 0.01, "t = {time}: {volume} vs {target}");
+    }
+    assert!(Runtime::new().load(&examples().into_iter().find(|(n, _)| n == "vase").unwrap().1).is_err());
 }
