@@ -17,7 +17,7 @@ function M.NumberLine(opts)
   local x0, x1, step = range_of(opts.x_range, { -8, 8, 1 })
   local length = opts.length or (x1 - x0) * (opts.unit_size or 1)
   local color = opts.color or M.GREY_B
-  local line = M.NumberLine_class(opts, x0, x1, step, length)
+  local line = I.number_line(opts, x0, x1, step, length)
   local axis = M.Line(vec(-length / 2, 0, 0), vec(length / 2, 0, 0),
     { color = color, stroke_width = opts.stroke_width or 2 })
   line:add(axis)
@@ -43,9 +43,9 @@ function M.NumberLine(opts)
 end
 
 local NumberLine = class('NumberLine')
-M.NumberLineClass = NumberLine
+I.NumberLine = NumberLine
 
-function M.NumberLine_class(opts, x0, x1, step, length)
+function I.number_line(opts, x0, x1, step, length)
   local line = setmetatable(new_mobject('group'), NumberLine)
   line.x_min, line.x_max, line.x_step, line.length = x0, x1, step, length
   line.origin, line.unit = vec(-length / 2, 0, 0), vec(length / (x1 - x0), 0, 0)
@@ -110,7 +110,7 @@ function M.Axes(opts)
   end
   local xl = opts.x_length or opts.width or (x1 - x0)
   local yl = opts.y_length or opts.height or (y1 - y0)
-  local axes = setmetatable(new_mobject('group'), M.AxesClass)
+  local axes = setmetatable(new_mobject('group'), I.Axes)
   local x_axis = M.NumberLine(axis_opts(opts.x_axis_config, { x0, x1, xs }, xl))
   local y_axis = M.NumberLine(axis_opts(opts.y_axis_config, { y0, y1, ys }, yl))
   y_axis:rotate(PI / 2, { about_point = M.ORIGIN })
@@ -130,7 +130,7 @@ function M.Axes(opts)
 end
 
 local Axes = class('Axes')
-M.AxesClass = Axes
+I.Axes = Axes
 
 function Axes:get_axes() return M.VGroup(self.x_axis, self.y_axis, self.z_axis) end
 
@@ -294,7 +294,7 @@ function M.NumberPlane(opts)
   }
   for k, v in pairs(opts.axis_config or {}) do axes_opts.axis_config[k] = v end
   local plane = M.Axes(axes_opts)
-  setmetatable(plane, M.NumberPlaneClass)
+  setmetatable(plane, I.NumberPlane)
   local style = opts.background_line_style or {}
   local color = style.stroke_color or M.BLUE_D
   local width = style.stroke_width or 2
@@ -331,10 +331,10 @@ function M.NumberPlane(opts)
   return plane
 end
 
-M.NumberPlaneClass = class('NumberPlane', Axes)
+I.NumberPlane = class('NumberPlane', Axes)
 
 --- The plane's point of the complex number `x + iy`.
-function M.NumberPlaneClass:n2p(x, y) return self:c2p(x, y or 0) end
+function I.NumberPlane:n2p(x, y) return self:c2p(x, y or 0) end
 
 function M.ComplexPlane(opts) return M.NumberPlane(opts) end
 

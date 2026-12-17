@@ -192,7 +192,6 @@ end
 
 --- Morphs a mobject into a target's shape and style.
 local Transform = anim_class()
-M.TransformClass = Transform
 
 function M.Transform(mob, target, opts)
   local a = animation(Transform, mob, opts)

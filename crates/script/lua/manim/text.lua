@@ -104,19 +104,19 @@ function M.Brace(mob, direction, opts)
   local brace = vmobject(pts, opts, { stroke_width = 3 })
   brace:rotate(angle, { about_point = M.ORIGIN })
   brace.brace_direction = direction
-  return setmetatable(brace, M.BraceClass)
+  return setmetatable(brace, I.Brace)
 end
 
-M.BraceClass = class('Brace', VMobject)
+I.Brace = class('Brace', VMobject)
 
 --- Text placed at the tip of the brace.
-function M.BraceClass:get_text(text, opts)
+function I.Brace:get_text(text, opts)
   local label = M.Text(text, opts)
   label:next_to(self, self.brace_direction, M.SMALL_BUFF)
   return label
 end
 
-function M.BraceClass:get_tex(...)
+function I.Brace:get_tex(...)
   local label = M.Tex(...)
   label:next_to(self, self.brace_direction, M.SMALL_BUFF)
   return label

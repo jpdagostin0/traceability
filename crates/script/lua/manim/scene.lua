@@ -9,7 +9,6 @@ local draw_state = I.draw_state
 
 local Scene = {}
 Scene.__index = Scene
-M.SceneClass = Scene
 
 --- A 2D scene: orthographic, front facing, manim's 8 unit tall frame.
 function M.Scene(opts)
