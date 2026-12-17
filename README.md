@@ -17,6 +17,13 @@ picked up by the build on their own. They adapt
 [3b1b/videos](https://github.com/3b1b/videos) and are licensed
 [CC BY-NC-SA 4.0](demos/LICENSE); the rest of the repository is MIT.
 
+## Embedding
+
+Share > Embed copies an `<iframe>` that shows the project's Render view on
+any page, with play, scrubber and an "Open in Traceability" link. Options
+(autoplay, loop, controls, start time, theme, orbit) are URL parameters of
+the `#/embed` route; see [docs/ERD.md](docs/ERD.md) section 12.
+
 ## Build
 
 Requires Rust with the `wasm32-unknown-unknown` target, `wasm-bindgen-cli`
