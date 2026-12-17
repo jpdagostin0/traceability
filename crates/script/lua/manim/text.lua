@@ -10,7 +10,7 @@ local new_mobject, touch, VMobject, vmobject = I.new_mobject, I.touch, I.VMobjec
 function M.Text(text, opts)
   opts = opts or {}
   local size = (opts.font_size or 48) * FONT_UNIT
-  local w, h = pipeline.measureText(text, size)
+  local w, h = pipeline.text.measure(text, size)
   w, h = max(w, 1e-3), max(h, 1e-3)
   local color = rgb(opts.color or M.WHITE)
   local m = new_mobject('text', {

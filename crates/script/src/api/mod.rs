@@ -46,10 +46,7 @@ pub(crate) fn install(lua: &Lua, shared: &Rc<Shared>) -> mlua::Result<Table> {
     pipeline.set("timeline", timeline::create(lua, shared)?)?;
     pipeline.set("math", math::create(lua)?)?;
     pipeline.set("fs", fs::create(lua, shared)?)?;
-    pipeline.set(
-        "measureText",
-        function(lua, "pipeline.measureText", text::measure)?,
-    )?;
+    pipeline.set("text", text::create(lua)?)?;
     lua.globals().set("pipeline", &pipeline)?;
     lua.globals().set("mat", mat::create(lua)?)?;
     Ok(pipeline)

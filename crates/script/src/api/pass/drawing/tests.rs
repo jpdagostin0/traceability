@@ -153,7 +153,7 @@ fn text_without_a_renderer_draws_nothing_but_measures() {
     let mut runtime = Runtime::new();
     runtime
         .load(
-            "local w, h = pipeline.measureText('abcd', 2) print(w, h) function pipeline.draw() end",
+            "local w, h = pipeline.text.measure('abcd', 2) print(w, h) function pipeline.draw() end",
         )
         .unwrap();
     assert_eq!(runtime.take_logs(), ["4\t1.4"]);
