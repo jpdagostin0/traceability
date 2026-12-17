@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
+import { EmbedShare } from '../embed/EmbedShare';
 import { useEngine } from '../engine/react';
 import { encodePayload } from '../project/codec';
 import { collectProject, type ShareOptions } from '../project/collect';
 import { useProject } from '../project/context';
 import { shareUrl } from '../project/link';
+import { copyOrSelect } from './clipboard';
 import { errorMessage } from './format';
 import { usePopover } from './usePopover';
 
@@ -13,14 +15,23 @@ const longLink = 8 * 1024;
 const hugeLink = 2 * 1024 * 1024;
 
 interface Built {
+  payload: string;
   url: string;
 }
 
-/** "Share": builds a link holding the whole project and copies it. */
+type Tab = 'link' | 'embed';
+
+const tabs: readonly { id: Tab; label: string; icon: string }[] = [
+  { id: 'link', label: 'Link', icon: 'bi-link-45deg' },
+  { id: 'embed', label: 'Embed', icon: 'bi-code-slash' },
+];
+
+/** "Share": builds a link holding the whole project and copies it, or the code embedding its Render view. */
 export function ShareButton() {
   const engine = useEngine();
   const { store } = useProject();
   const { open, setOpen, root } = usePopover<HTMLDivElement>();
+  const [tab, setTab] = useState<Tab>('link');
   const [options, setOptions] = useState<ShareOptions>({ files: true, annotations: true });
   const [built, setBuilt] = useState<Built | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -36,7 +47,7 @@ export function ShareButton() {
     (async () => {
       const project = await collectProject(engine, store, options);
       const { payload } = await encodePayload(project);
-      if (!cancelled) setBuilt({ url: shareUrl(payload) });
+      if (!cancelled) setBuilt({ payload, url: shareUrl(payload) });
     })().catch((e: unknown) => {
       if (!cancelled) setError(errorMessage(e));
     });
@@ -47,14 +58,8 @@ export function ShareButton() {
 
   const copy = async () => {
     if (!built) return;
-    try {
-      await navigator.clipboard.writeText(built.url);
-      setCopied(true);
-    } catch {
-      // Clipboard access can be denied; leave the link selected for Ctrl+C.
-      field.current?.select();
-      setError('Copying was blocked by the browser: press Ctrl+C to copy the selected link.');
-    }
+    if (await copyOrSelect(built.url, field.current)) setCopied(true);
+    else setError('Copying was blocked by the browser: press Ctrl+C to copy the selected link.');
   };
 
   const toggle = (key: keyof ShareOptions) => setOptions((current) => ({ ...current, [key]: !current[key] }));
@@ -78,7 +83,26 @@ export function ShareButton() {
         <div className="share-panel card shadow" role="dialog" aria-label="Share this project">
           <div className="card-body">
             <h2 className="share-title">Share this project</h2>
-            <p className="share-hint">The link always holds the LaTeX, the Lua script, the time and the camera.</p>
+            <div className="share-tabs" role="tablist" aria-label="Share as">
+              {tabs.map(({ id, label, icon }) => (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  aria-selected={tab === id}
+                  className={`share-tab${tab === id ? ' is-active' : ''}`}
+                  onClick={() => setTab(id)}
+                  data-testid={`share-tab-${id}`}
+                >
+                  <i className={`bi ${icon}`} aria-hidden /> {label}
+                </button>
+              ))}
+            </div>
+            <p className="share-hint">
+              {tab === 'link'
+                ? 'The link always holds the LaTeX, the Lua script, the time and the camera.'
+                : 'The embed shows only the Render view of this project, from its camera, with play and scrubber.'}
+            </p>
             <div className="form-check">
               <input
                 className="form-check-input"
@@ -103,28 +127,36 @@ export function ShareButton() {
                 Drawings and labels
               </label>
             </div>
-            <div className="input-group input-group-sm share-link">
-              <input
-                ref={field}
-                className="form-control"
-                readOnly
-                value={built?.url ?? ''}
-                placeholder={error ? '' : 'Building the link…'}
-                aria-label="Share link"
-                onFocus={(event) => event.currentTarget.select()}
-              />
-              <button type="button" className="btn btn-primary" onClick={copy} disabled={!built}>
-                <i className={`bi ${copied ? 'bi-check2' : 'bi-clipboard'}`} aria-hidden /> {copied ? 'Copied' : 'Copy link'}
-              </button>
+            {tab === 'link' && (
+              <>
+                <div className="input-group input-group-sm share-link">
+                  <input
+                    ref={field}
+                    className="form-control"
+                    readOnly
+                    value={built?.url ?? ''}
+                    placeholder={error ? '' : 'Building the link…'}
+                    aria-label="Share link"
+                    onFocus={(event) => event.currentTarget.select()}
+                  />
+                  <button type="button" className="btn btn-primary" onClick={copy} disabled={!built}>
+                    <i className={`bi ${copied ? 'bi-check2' : 'bi-clipboard'}`} aria-hidden /> {copied ? 'Copied' : 'Copy link'}
+                  </button>
+                </div>
+                {built && length > hugeLink && (
+                  <div className="alert alert-danger share-alert">
+                    This link is too long for some browsers to open. Leave out files to shorten it, or use File &gt; Export.
+                  </div>
+                )}
+                {built && length > longLink && length <= hugeLink && (
+                  <div className="alert alert-warning share-alert">This link is long: some chat apps and mail clients cut long links.</div>
+                )}
+              </>
+            )}
+            {/* Stays mounted on the Link tab, so its settings survive a look at the link. */}
+            <div hidden={tab !== 'embed'}>
+              <EmbedShare payload={built?.payload ?? null} />
             </div>
-            {built && length > hugeLink && (
-              <div className="alert alert-danger share-alert">
-                This link is too long for some browsers to open. Leave out files to shorten it, or use File &gt; Export.
-              </div>
-            )}
-            {built && length > longLink && length <= hugeLink && (
-              <div className="alert alert-warning share-alert">This link is long: some chat apps and mail clients cut long links.</div>
-            )}
             {error && <div className="alert alert-danger share-alert">{error}</div>}
           </div>
         </div>

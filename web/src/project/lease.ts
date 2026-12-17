@@ -108,6 +108,6 @@ export const engineLease = {
     if (saved) return;
     engine.setSource(editorText.lua.get());
     engine.setFiles(files);
-    if (restoreView && previous.view) showWhenReady(engine, previous.view);
+    if (restoreView && previous.view) void showWhenReady(engine, previous.view);
   },
 };

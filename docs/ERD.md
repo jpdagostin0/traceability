@@ -127,6 +127,13 @@ rendered from HTML are drawn onto its surface.
   (the payload's bytes before base64url), as a `.trace` file; File > Import
   opens one through the share link's apply path, asking before discarding
   unsaved changes.
+- R29b. Share > Embed gives the `<iframe>` code for an embed of the project
+  (`?s=<payload>#/embed?<options>`, section 12): only the Render view,
+  annotations included, with a play / clock / scrubber overlay and an "Open
+  in Traceability" link, at a chosen width and shape (16:9, 4:3, 1:1). Its
+  options are autoplay, loop, controls, start time, theme and orbit. An embed
+  never reads or writes the visitor's saved work, and other sites may frame
+  the page.
 - R30. "Export PNG" saves the current view, annotations included.
 - R31. The site is static: `npm run build` output deploys as-is to Cloudflare
   Pages or Workers static assets (every file under 25 MiB).
@@ -207,6 +214,7 @@ web/               Vite + React app
   src/latex/       LaTeX to HTML typesetter
   src/files/       project files (ZenFS) and their history
   src/project/     share links, saved projects
+  src/embed/       embed page (`#/embed`) and Share > Embed
   src/video/       video export
   src/docs/        Docs page
   src/demos/       Demos page: gallery, chapter reader, thumbnails
@@ -353,8 +361,9 @@ else. Behaviour the UI relies on:
   and a `SampleTimeline`. On error `state.problem` is set and the last good
   frame stays on screen.
 - While playing, the engine advances `time` from `requestAnimationFrame`,
-  wraps or stops at `duration` according to `looping`, and never queues more
-  than one `Evaluate`: a newer time replaces a pending one.
+  wraps or stops at `duration` according to `looping` (or `setLoop(loop)`,
+  which embeds use to override it; `null` follows the script again), and
+  never queues more than one `Evaluate`: a newer time replaces a pending one.
 - The engine owns the canvas element; `mount(host)` moves it into a panel so
   the Bevy app survives layout changes and page switches.
 - `setAnnotationSink(sink)`: finished strokes, placed labels and Text-tool
@@ -1113,7 +1122,43 @@ on every page. `project/lease.ts` lends it to the demos:
   view. After "Open in Playground" (`handOver`) the old annotations and view
   are dropped, since the work they belonged to was replaced.
 
-## 12. Conventions
+## 12. Embedding
+
+`?s=<payload>#/embed?<options>` shows a shared project's Render view filling
+the page, for `<iframe>`s on other sites. The payload is a share link's
+(R29), decoded by the same `decodePayload`; old share links are unchanged.
+`main.tsx` picks the page before anything loads: the embed
+(`embed/startEmbed.tsx`) creates an engine and nothing else, so the file
+store, the editor texts, history, backups and the project session are never
+touched, no IndexedDB database is opened and the "Restore my previous work"
+banner cannot appear. Changing the hash between the embed and the app
+reloads the page.
+
+The project goes straight into the engine (`setSource`, `setFiles`,
+`setAnnotations`); `showWhenReady` moves to the start time and the shared
+camera, then playback starts if `autoplay` is on. The overlay bar holds
+play/pause, the clock, the scrubber and "Open in Traceability" (the share
+link with `#/`, new tab); it fades while playing until the pointer returns,
+and drops the duration and the link's label in narrow frames.
+
+| Parameter | Default | Values |
+|---|---|---|
+| `autoplay` | on | `1`/`0` (also `true`/`false`, `on`/`off`, `yes`/`no`) |
+| `loop` | on | wraps at the end whatever the script's `looping` (`Engine.setLoop`) |
+| `controls` | on | off hides the bar; a small "Open in Traceability" corner link shows on hover |
+| `t` | 0 | start time in seconds |
+| `theme` | `auto` | `auto` (the visitor's stored theme or system preference), `dark`, `light`; not stored |
+| `interactive` | on | off ignores the pointer (no orbit or zoom) |
+
+Unknown or malformed values fall back to the defaults; `embedHash` writes
+only the parameters that differ from them. Share > Embed
+(`embed/EmbedShare.tsx`) edits these, the width and the shape, and shows the
+live `<iframe src=... width=... height=... style="border:0"
+allow="fullscreen" loading="lazy">` code with Copy; the Files and Drawings
+options of the panel apply to its payload too. Workers static assets send
+no `X-Frame-Options` or `frame-ancestors`, so no `_headers` file is needed.
+
+## 13. Conventions
 
 - Rust 2024, TypeScript strict, React function components.
 - Build steps are `just` recipes; their shell is POSIX `sh`.

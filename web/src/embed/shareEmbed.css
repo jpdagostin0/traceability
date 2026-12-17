@@ -1,0 +1,67 @@
+/* Share > Link | Embed tabs and the Embed tab's settings and code. */
+.share-tabs {
+  display: flex;
+  gap: 0.25rem;
+  margin-bottom: 0.5rem;
+  border-bottom: 1px solid var(--mk-border);
+}
+
+.share-tab {
+  margin-bottom: -1px;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid transparent;
+  border-bottom: 0;
+  background: none;
+  color: var(--mk-muted);
+  font-size: 0.8rem;
+}
+
+.share-tab:hover {
+  color: var(--mk-foreground);
+}
+
+.share-tab.is-active {
+  border-color: var(--mk-border);
+  background: var(--mk-surface);
+  color: var(--mk-foreground);
+}
+
+.share-embed {
+  margin-top: 0.5rem;
+}
+
+.share-embed-flags .form-check-inline {
+  margin-right: 0.8rem;
+}
+
+.share-embed-fields {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.share-embed-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  color: var(--mk-muted);
+  font-size: 0.72rem;
+}
+
+.share-embed-size {
+  margin: 0.3rem 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.share-embed-code {
+  font-family: var(--app-font-mono);
+  font-size: 0.7rem;
+  resize: none;
+  word-break: break-all;
+}
+
+.share-embed-copy {
+  margin-top: 0.4rem;
+}

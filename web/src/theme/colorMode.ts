@@ -50,13 +50,13 @@ function getTheme(): Theme {
   return theme;
 }
 
-/** Switches to the theme `id` (an unknown id is ignored) and remembers it. */
-export function setTheme(id: string) {
+/** Switches to the theme `id` (an unknown id is ignored); `remember` keeps it for later visits. */
+export function setTheme(id: string, remember = true) {
   const next = themeById(id);
   if (!next) return;
   theme = next;
   try {
-    localStorage.setItem(key, next.id);
+    if (remember) localStorage.setItem(key, next.id);
   } catch {
     // The choice then lasts for this page only.
   }

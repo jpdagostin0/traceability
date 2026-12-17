@@ -226,6 +226,8 @@ export interface Engine {
   seek(time: number): void;
   play(): void;
   pause(): void;
+  /** Whether playback wraps at the end: `null` follows the script's `looping`. */
+  setLoop(loop: boolean | null): void;
 
   setTool(tool: Tool): void;
   setPen(pen: Partial<Pen>): void;
