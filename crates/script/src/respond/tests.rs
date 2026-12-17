@@ -205,3 +205,36 @@ fn rejects_garbage() {
             .starts_with("invalid request")
     );
 }
+
+#[test]
+fn frames_carry_strokes_callouts_and_shapes() {
+    let mut responder = Responder::new();
+    let source = "function pipeline.conf(t) t.annotations.auto = true end
+function pipeline.draw(pl) pl:cylinder(0, 0, 0, 1, 2, { name = 'can' }) end
+function pipeline.annotate(pl)
+  pl:stroke({ 0.1, 0.2, 0.3, 0.4 }, { color = 0xa6e22e, width = 2 })
+  pl:label(0.5, 0.5, 'side', { color = 0xf92672 })
+  pl:callout(0, 1, 0, 'top')
+end";
+    responder.handle(&request(1, Body::Load(source)));
+    let bytes = responder.handle(&request(2, Body::Evaluate(0.0)));
+    let frame = root::<proto::ScriptResponse>(&bytes)
+        .unwrap()
+        .body_as_frame()
+        .unwrap();
+    let stroke = frame.strokes().unwrap().get(0);
+    assert_eq!((stroke.color(), stroke.width()), (Some("#a6e22e"), 2.0));
+    assert_eq!(stroke.points().unwrap().iter().collect::<Vec<_>>(), [0.1, 0.2, 0.3, 0.4]);
+    assert_eq!(frame.labels().unwrap().get(0).color(), Some("#f92672"));
+    let callouts = frame.callouts().unwrap();
+    assert_eq!(callouts.len(), 3);
+    assert_eq!(callouts.get(0).text(), "top");
+    assert!(callouts.get(0).offset().is_none() && !callouts.get(0).auto());
+    assert!(callouts.get(1).auto() && callouts.get(1).offset().is_some());
+    assert_eq!(callouts.get(1).text(), "can (cylinder): $r = 1$, $h = 2$");
+    let shape = frame.shapes().unwrap().get(0);
+    assert_eq!((shape.kind(), shape.name()), ("cylinder", "can"));
+    assert_eq!(shape.triangle_count() as usize * 3, frame.mesh().unwrap().indices().unwrap().len());
+    assert_eq!(shape.dimensions().unwrap().get(1).name(), "h");
+    assert_eq!(shape.max().unwrap().y(), 1.0);
+}
