@@ -9,7 +9,7 @@ export interface GraphicSize {
 const units = new Set(['cm', 'mm', 'pt', 'in', 'px', 'em', 'ex', 'pc']);
 
 /** `0.6\textwidth` -> `60%`, `3cm` -> `3cm`; null for what CSS cannot express. */
-export function cssLength(value: string): string | null {
+function cssLength(value: string): string | null {
   const v = value.replace(/\s+/g, '');
   const relative = /^([0-9.]*)\\(textwidth|linewidth|columnwidth|hsize)$/.exec(v);
   if (relative) {
@@ -17,8 +17,7 @@ export function cssLength(value: string): string | null {
     return Number.isFinite(factor) ? `${+(factor * 100).toFixed(4)}%` : null;
   }
   const absolute = /^([0-9]*\.?[0-9]+)([a-z]+)$/.exec(v);
-  if (absolute && units.has(absolute[2])) return `${absolute[1]}${absolute[2] === 'pc' ? 'pc' : absolute[2]}`;
-  return null;
+  return absolute && units.has(absolute[2]) ? v : null;
 }
 
 /** Parses `width=0.6\textwidth, scale=0.5`; unknown keys are ignored. */
