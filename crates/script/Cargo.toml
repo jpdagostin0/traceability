@@ -10,6 +10,8 @@ publish.workspace = true
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
+faer = { version = "0.24", default-features = false, features = ["std", "linalg"] }
+fastrand = { version = "2.5.0", default-features = false }
 glam = "0.33"
 mlua.workspace = true
 pipeline-proto.workspace = true
