@@ -4,7 +4,7 @@ use std::fmt::Write;
 
 use glam::Vec3;
 
-use crate::frame::{Callout, Frame};
+use crate::frame::{Callout, Frame, Shape};
 
 /// What automatic annotation shows (`t.annotations`, `pl:autoAnnotate`).
 #[derive(Clone, Debug, PartialEq)]
@@ -60,7 +60,7 @@ pub fn length_unit(unit: &str) -> &str {
 }
 
 /// `x` with three significant digits and no trailing zeros.
-pub fn number(x: f64) -> String {
+fn number(x: f64) -> String {
     if x == 0.0 || !x.is_finite() {
         return format!("{x}");
     }
@@ -102,7 +102,7 @@ pub fn annotate(frame: &mut Frame, options: &AutoOptions, unit: &str) {
     };
     let centre = (lo + hi) / 2.0;
     let radius = ((hi - lo).length() / 2.0).max(1e-3);
-    let size = |s: &crate::frame::Shape| (Vec3::from(s.max) - Vec3::from(s.min)).length();
+    let size = |s: &Shape| (Vec3::from(s.max) - Vec3::from(s.min)).length();
     let mut order: Vec<usize> = (0..frame.shapes.len()).collect();
     order.sort_by(|&a, &b| size(&frame.shapes[b]).total_cmp(&size(&frame.shapes[a])));
     order.truncate(options.limit as usize);
@@ -184,7 +184,7 @@ pub fn annotate(frame: &mut Frame, options: &AutoOptions, unit: &str) {
 
 /// A vertex of `shape` near its top on the side facing `direction`, so the
 /// leader line ends on the surface (a torus has nothing at its middle).
-fn surface_anchor(frame: &Frame, shape: &crate::frame::Shape, direction: Vec3) -> Option<Vec3> {
+fn surface_anchor(frame: &Frame, shape: &Shape, direction: Vec3) -> Option<Vec3> {
     let (min, max) = (Vec3::from(shape.min), Vec3::from(shape.max));
     let middle = (min + max) / 2.0;
     let size = (max - min).length().max(1e-6);
