@@ -2203,7 +2203,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 12
+                "line": 13
               }
             },
             {
@@ -2217,7 +2217,119 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 21
+                "line": 22
+              }
+            },
+            {
+              "id": "pipeline_view.Pose",
+              "name": "Pose",
+              "kind": "struct",
+              "signature": "pub struct Pose {\n    pub focus: Vec3,\n    pub yaw: f32,\n    pub pitch: f32,\n    pub radius: f32,\n}",
+              "brief": "An orbit camera as in the wire CameraPose: it looks at focus from radius away, turned by yaw about the world y axis and tilted up from the horizon by pitch.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/camera.rs",
+                "line": 28
+              }
+            },
+            {
+              "id": "pipeline_view.Pose.transform",
+              "name": "Pose::transform",
+              "kind": "method",
+              "signature": "pub fn transform(&self) -> Transform",
+              "brief": "The camera transform, computed the way PanOrbitCamera places its camera.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/camera.rs",
+                "line": 37
+              }
+            },
+            {
+              "id": "pipeline_view.CameraReport",
+              "name": "CameraReport",
+              "kind": "struct",
+              "signature": "pub struct CameraReport {\n    pub ready: bool,\n    pub force: bool,\n}",
+              "brief": "What the page last heard about the interactive camera.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/camera.rs",
+                "line": 57
+              }
+            },
+            {
+              "id": "pipeline_view.CameraReport.ready",
+              "name": "CameraReport::ready",
+              "kind": "field",
+              "signature": "pub ready: bool",
+              "brief": "Set once the page has been told the view is ready.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/camera.rs",
+                "line": 60
+              }
+            },
+            {
+              "id": "pipeline_view.CameraReport.force",
+              "name": "CameraReport::force",
+              "kind": "field",
+              "signature": "pub force: bool",
+              "brief": "Report the next settled pose even if it equals the last one.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/camera.rs",
+                "line": 62
+              }
+            },
+            {
+              "id": "pipeline_view.set_pose",
+              "name": "set_pose",
+              "kind": "function",
+              "signature": "pub fn set_pose(camera: &mut PanOrbitCamera, pose: &Pose)",
+              "brief": "Moves the camera to pose at once, skipping the easing.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/camera.rs",
+                "line": 150
+              }
+            },
+            {
+              "id": "pipeline_view.pose",
+              "name": "pose",
+              "kind": "function",
+              "signature": "pub fn pose(pose: &proto::CameraPose) -> Option<Pose>",
+              "brief": "Converts a wire pose; non-finite or degenerate values give None.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/commands.rs",
+                "line": 23
+              }
+            },
+            {
+              "id": "pipeline_view.apply",
+              "name": "apply",
+              "kind": "function",
+              "signature": "pub fn apply(\n    model: Res<Model>,\n    mut images: ResMut<Assets<Image>>,\n    mut materials: ResMut<Assets<StandardMaterial>>,\n    mut clear: ResMut<ClearColor>,\n    mut theme: ResMut<Theme>,\n    mut tool: ResMut<Tool>,\n    mut frame_model: MessageWriter<FrameModel>,\n    mut orbit: Single<&mut PanOrbitCamera>,\n    mut report: ResMut<CameraReport>,\n    mut stills: ResMut<Stills>,\n)",
+              "brief": "Applies every command queued since the last update.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/commands.rs",
+                "line": 40
               }
             },
             {
@@ -2231,21 +2343,35 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/events.rs",
-                "line": 27
+                "line": 28
+              }
+            },
+            {
+              "id": "pipeline_view.still",
+              "name": "still",
+              "kind": "function",
+              "signature": "pub fn still(id: u32, width: u32, height: u32, rgba: &[u8])",
+              "brief": "Answers RenderStill; rgba is empty when the render failed.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/events.rs",
+                "line": 76
               }
             },
             {
               "id": "pipeline_view.announce",
               "name": "announce",
               "kind": "function",
-              "signature": "pub fn announce(adapter: Option<Res<RenderAdapterInfo>>, mut updates: Local<u32>)",
+              "signature": "pub fn announce(\n    adapter: Option<Res<RenderAdapterInfo>>,\n    mut report: ResMut<CameraReport>,\n    mut updates: Local<u32>,\n)",
               "brief": "Reports the adapter once the renderer has put a first frame on screen.",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/view/src/events.rs",
-                "line": 56
+                "line": 92
               }
             },
             {
@@ -2259,7 +2385,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/lib.rs",
-                "line": 24
+                "line": 25
               }
             },
             {
@@ -2273,7 +2399,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/lib.rs",
-                "line": 74
+                "line": 76
               }
             },
             {
@@ -2287,7 +2413,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/lib.rs",
-                "line": 80
+                "line": 82
               }
             },
             {
@@ -2319,6 +2445,48 @@
               }
             },
             {
+              "id": "pipeline_view.Model.material",
+              "name": "Model::material",
+              "kind": "field",
+              "signature": "pub material: Handle<StandardMaterial>",
+              "brief": "The annotation-textured material, shared with off-screen stills.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/model.rs",
+                "line": 42
+              }
+            },
+            {
+              "id": "pipeline_view.decode",
+              "name": "decode",
+              "kind": "function",
+              "signature": "pub fn decode(bytes: &[u8]) -> Result<(Geometry, Vec<[f32; 4]>), &'static str>",
+              "brief": "Vertex data and colours of a ScriptResponse buffer holding a frame.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/model.rs",
+                "line": 111
+              }
+            },
+            {
+              "id": "pipeline_view.fill",
+              "name": "fill",
+              "kind": "function",
+              "signature": "pub fn fill(mesh: &mut Mesh, geometry: &Geometry, colors: Vec<[f32; 4]>)",
+              "brief": "Writes the vertex attributes and indices of a frame into mesh.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/model.rs",
+                "line": 120
+              }
+            },
+            {
               "id": "pipeline_view.Model.set_texture",
               "name": "Model::set_texture",
               "kind": "method",
@@ -2329,7 +2497,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 217
+                "line": 225
               }
             },
             {
@@ -2347,6 +2515,20 @@
               }
             },
             {
+              "id": "pipeline_view.COMPILING",
+              "name": "COMPILING",
+              "kind": "field",
+              "signature": "pub static COMPILING: AtomicBool = AtomicBool::new(false);",
+              "brief": "Whether the renderer was still compiling pipelines at the end of its last frame.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/redraw.rs",
+                "line": 18
+              }
+            },
+            {
               "id": "pipeline_view.Theme",
               "name": "Theme",
               "kind": "struct",
@@ -2357,7 +2539,49 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/scene.rs",
-                "line": 9
+                "line": 12
+              }
+            },
+            {
+              "id": "pipeline_view.LAYER",
+              "name": "LAYER",
+              "kind": "field",
+              "signature": "pub const LAYER: usize = 1;",
+              "brief": "The render layer only still cameras and still meshes live on.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/still.rs",
+                "line": 27
+              }
+            },
+            {
+              "id": "pipeline_view.Stills",
+              "name": "Stills",
+              "kind": "struct",
+              "signature": "pub struct Stills {}",
+              "brief": "RenderStill commands waiting to be served, one at a time in order.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/still.rs",
+                "line": 55
+              }
+            },
+            {
+              "id": "pipeline_view.Stills.push",
+              "name": "Stills::push",
+              "kind": "method",
+              "signature": "pub fn push(&mut self, still: &proto::RenderStill)",
+              "brief": "Queues a RenderStill command; an invalid camera fails it at once.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/still.rs",
+                "line": 63
               }
             }
           ]
