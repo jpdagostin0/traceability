@@ -1,0 +1,141 @@
+/* react-mosaic chrome in the Monokai palette: flat tiles, thin gutters, compact title bars. */
+.mosaic-monokai {
+  background: var(--mk-surface);
+}
+
+.mosaic-monokai .mosaic-root {
+  top: 4px;
+  right: 4px;
+  bottom: 4px;
+  left: 4px;
+}
+
+.mosaic-monokai .mosaic-tile {
+  margin: 2px;
+}
+
+.mosaic-monokai .mosaic-split:hover,
+.mosaic-monokai .mosaic-split.-preview {
+  background: transparent;
+}
+
+.mosaic-monokai .mosaic-split .mosaic-split-line {
+  transition: background-color 0.12s;
+}
+
+.mosaic-monokai .mosaic-split.-row .mosaic-split-line {
+  left: 2px;
+  right: 2px;
+}
+
+.mosaic-monokai .mosaic-split.-column .mosaic-split-line {
+  top: 2px;
+  bottom: 2px;
+}
+
+.mosaic-monokai .mosaic-split:hover .mosaic-split-line,
+.mosaic-monokai .mosaic-split.-preview .mosaic-split-line {
+  background: rgba(var(--mk-cyan-rgb), 0.55);
+}
+
+.mosaic-monokai .mosaic-window,
+.mosaic-monokai .mosaic-preview {
+  border: 1px solid var(--mk-border);
+  border-radius: 5px;
+  box-shadow: none;
+  background: var(--mk-background);
+}
+
+.mosaic-monokai .mosaic-window .mosaic-window-toolbar,
+.mosaic-monokai .mosaic-preview .mosaic-window-toolbar {
+  height: 1.875rem;
+  border-bottom: 1px solid var(--mk-border);
+  background: var(--mk-surface);
+  box-shadow: none;
+}
+
+.mosaic-monokai .mosaic-window-body {
+  background: var(--mk-background);
+}
+
+.mosaic-monokai .mosaic-preview {
+  border-color: var(--mk-cyan);
+  opacity: 0.9;
+}
+
+.mosaic-monokai .mosaic-window .mosaic-window-body-overlay {
+  background: var(--mk-background);
+}
+
+.mosaic-monokai .drop-target-container .drop-target {
+  border: 2px dashed var(--mk-cyan);
+  border-radius: 4px;
+  background: rgba(var(--mk-cyan-rgb), 0.16);
+}
+
+.mosaic-monokai .mosaic-zero-state {
+  color: var(--mk-muted);
+}
+
+.tile-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 0 0.25rem 0 0.65rem;
+  color: var(--mk-muted);
+  font-size: 0.75rem;
+  user-select: none;
+}
+
+.tile-icon {
+  font-size: 0.8rem;
+}
+
+.tile-latex .tile-icon {
+  color: var(--mk-yellow);
+}
+
+.tile-lua .tile-icon {
+  color: var(--mk-cyan);
+}
+
+.tile-typeset .tile-icon {
+  color: var(--mk-orange);
+}
+
+.tile-viewport .tile-icon {
+  color: var(--mk-green);
+}
+
+.tile-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--mk-foreground);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tile-controls {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.1rem;
+  cursor: default;
+}
+
+.tile-controls .btn-icon {
+  --bs-btn-font-size: 0.75rem;
+  min-width: 1.5rem;
+  height: 1.375rem;
+}
+
+.btn-icon-text {
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
