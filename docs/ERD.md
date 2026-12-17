@@ -181,6 +181,9 @@ web/               Vite + React app
 | `just proto` | regenerates `crates/proto/src/generated`, `web/src/proto` |
 | `just wasm [dev\|release]`, `just wasm-script`, `just wasm-view` | `web/src/wasm/{script,view}` |
 | `just docs` | `web/src/generated/api.json`, `lua/library/pipeline.lua` |
+| `just dev` | dev server with the lua-language-server bridge |
+| `just check` | `cargo test`, `just docs --check`, web typecheck |
+| `just site` / `just deploy` | release static site in `web/dist` / deployed to Cloudflare |
 | `npm run dev` / `npm run build` (in `web/`) | dev server / static site in `web/dist` |
 
 Generated bindings and the API reference are committed, so the web app builds
@@ -635,5 +638,5 @@ which itself becomes a new revision.
 - No section-separator comments; split files instead.
 - Prefer a maintained library to hand-written code.
 - Tests: `cargo test` for the script stage on the host (the Lua API,
-  tessellation, measurements, OBJ); `npm run typecheck` and `npm run build`
-  for the web app.
+  tessellation, measurements, OBJ); `npm test` (Vitest), `npm run typecheck`
+  and `npm run build` for the web app.
