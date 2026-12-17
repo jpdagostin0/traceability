@@ -15,11 +15,12 @@ export interface ViewKeys {
 }
 
 /** Used for missing camera keys until the view has reported its camera. */
-export const defaultCamera: CameraPose = { focus: [0, 0, 0], yaw: 0.6, pitch: 0.45, radius: 6 };
+const defaultCamera: CameraPose = { focus: [0, 0, 0], yaw: 0.6, pitch: 0.45, radius: 6 };
 
-export const defaultWidth = 0.8;
+/** Width of a figure that gives none, as a fraction of the text width. */
+const defaultWidth = 0.8;
 
-/** Figures are 4:3. */
+/** Height over width of every figure: they are 4:3. */
 export const aspect = 3 / 4;
 
 function number(nodes: Ast.Node[] | undefined): number | undefined {
