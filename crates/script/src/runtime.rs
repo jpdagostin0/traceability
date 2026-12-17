@@ -23,6 +23,7 @@ pub const MAX_SAMPLES: u32 = 4096;
 /// What a successfully loaded script declared.
 #[derive(Clone, Debug)]
 pub struct ScriptInfo {
+    /// Settings after `pipeline.conf`.
     pub config: Config,
     /// Tracks declared by `pipeline.conf` and `pipeline.load`.
     pub tracks: Vec<Rc<Track>>,
@@ -31,8 +32,11 @@ pub struct ScriptInfo {
 /// Volume and area measured at evenly spaced times.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct TimelineSamples {
+    /// Sample times in seconds, from 0 to the duration.
     pub times: Vec<f64>,
+    /// Volume at each time.
     pub volumes: Vec<f64>,
+    /// Area at each time.
     pub areas: Vec<f64>,
 }
 
@@ -41,6 +45,7 @@ pub struct TimelineSamples {
 pub struct ObjFile {
     /// Suggested file name, `<slug of the title>.obj`.
     pub name: String,
+    /// The OBJ text.
     pub data: String,
 }
 

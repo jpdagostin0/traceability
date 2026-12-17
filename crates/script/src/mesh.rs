@@ -13,6 +13,7 @@ pub const MAX_SEGMENTS: u32 = 1024;
 /// the same length.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Mesh {
+    /// Vertex positions after the pass transform.
     pub positions: Vec<[f32; 3]>,
     /// Unit length, pointing outwards on closed surfaces.
     pub normals: Vec<[f32; 3]>,
@@ -34,10 +35,12 @@ impl Mesh {
         self.indices.clear();
     }
 
+    /// Number of vertices.
     pub fn vertex_count(&self) -> usize {
         self.positions.len()
     }
 
+    /// Number of triangles.
     pub fn triangle_count(&self) -> usize {
         self.indices.len() / 3
     }
@@ -46,7 +49,9 @@ impl Mesh {
 /// Tessellation density: `nu` by `nv` quads, `(nu + 1) * (nv + 1)` vertices.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Grid {
+    /// Quads along `u`.
     pub nu: u32,
+    /// Quads along `v`.
     pub nv: u32,
 }
 
@@ -60,6 +65,7 @@ impl Grid {
         (ok(nu) && ok(nv)).then_some(Grid { nu, nv })
     }
 
+    /// Number of grid vertices.
     pub fn vertex_count(self) -> usize {
         (self.nu as usize + 1) * (self.nv as usize + 1)
     }

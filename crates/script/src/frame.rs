@@ -8,7 +8,9 @@ use crate::timeline::Track;
 /// An annotation pinned to the surface at a point in UV space.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Label {
+    /// Horizontal position in `[0, 1]`.
     pub u: f32,
+    /// Vertical position in `[0, 1]`, top to bottom.
     pub v: f32,
     /// Text with inline TeX between dollar signs.
     pub text: String,
@@ -19,7 +21,9 @@ pub struct Label {
 pub struct Frame {
     /// Seconds from the start of the timeline.
     pub time: f64,
+    /// Every surface drawn, in one indexed triangle list.
     pub mesh: Mesh,
+    /// Annotations in draw order.
     pub labels: Vec<Label>,
     /// Enclosed volume (divergence theorem over the mesh).
     pub volume: f64,

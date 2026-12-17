@@ -57,6 +57,7 @@ impl Easing {
 pub struct Keyframe {
     /// Seconds from the start of the timeline.
     pub time: f64,
+    /// Value the track reaches at `time`.
     pub value: f64,
     /// How this keyframe is approached from the previous one.
     pub easing: Easing,
@@ -65,6 +66,7 @@ pub struct Keyframe {
 /// A named scalar animated over the timeline.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Track {
+    /// Unique among the script's tracks.
     pub name: String,
     /// Display unit, possibly empty.
     pub unit: String,
