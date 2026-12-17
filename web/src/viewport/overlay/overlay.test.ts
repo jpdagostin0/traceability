@@ -24,6 +24,14 @@ describe('projection', () => {
     expect(project(above, [0, 0, 1], 200, 100)!.y).toBeGreaterThan(50);
   });
 
+  it('keeps sizes constant with depth when orthographic', () => {
+    // 2 * 5 * tan(pi / 4) = 10 units from top to bottom.
+    const flat = { ...camera, orthographic: true };
+    expect(project(flat, [0, 5, 0], 200, 100)!.y).toBeCloseTo(0);
+    expect(project(flat, [0, 5, -40], 200, 100)!.y).toBeCloseTo(0);
+    expect(project(flat, [10, 0, 0], 200, 100)!.x).toBeCloseTo(200);
+  });
+
   it('hides points behind the camera', () => {
     expect(project(camera, [0, 0, 6], 200, 100)).toBeNull();
   });

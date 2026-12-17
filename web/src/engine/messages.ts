@@ -353,7 +353,7 @@ export type ViewMessage =
   | { kind: 'ready'; adapter: string }
   | { kind: 'pick'; pick: PickEvent }
   | { kind: 'camera'; pose: CameraPose }
-  | { kind: 'moved'; pose: CameraPose; fov: number }
+  | { kind: 'moved'; pose: CameraPose; fov: number; orthographic: boolean }
   | { kind: 'still'; still: StillImage };
 
 const phases: Record<PickPhase, PickEvent['phase']> = {
@@ -392,7 +392,9 @@ export function decodeViewEvent(bytes: Uint8Array): ViewMessage | null {
     case ViewEventBody.CameraMoved: {
       const moved = event.body(new CameraMoved()) as CameraMoved;
       const pose = moved.pose();
-      return pose ? { kind: 'moved', pose: decodePose(pose), fov: moved.fov() } : null;
+      return pose
+        ? { kind: 'moved', pose: decodePose(pose), fov: moved.fov(), orthographic: moved.orthographic() }
+        : null;
     }
     case ViewEventBody.CameraChanged: {
       const pose = (event.body(new CameraChanged()) as CameraChanged).pose();

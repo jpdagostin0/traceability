@@ -344,7 +344,7 @@ export function createEngine(options: EngineOptions = {}): Engine {
     if (event?.kind === 'ready') set({ status: 'ready', statusMessage: null, adapter: event.adapter });
     else if (event?.kind === 'pick') onPick(event.pick);
     else if (event?.kind === 'camera') set({ camera: event.pose });
-    else if (event?.kind === 'moved') callouts.setCamera({ pose: event.pose, fov: event.fov });
+    else if (event?.kind === 'moved') callouts.setCamera({ pose: event.pose, fov: event.fov, orthographic: event.orthographic });
     else if (event?.kind === 'still') stills.receive(event.still);
   }
 
