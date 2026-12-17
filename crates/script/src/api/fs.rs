@@ -2,8 +2,15 @@
 //!
 //! Read-only access to the files uploaded to the project. Paths are
 //! relative and `/`-separated; a leading `./` or `/` is ignored and `..` is
-//! rejected. `require 'a.b'` loads the module `a/b.lua` or `a/b/init.lua`
-//! from the same files, once per script load.
+//! rejected.
+//!
+//! `require 'a.b'` loads the module `a/b.lua`, or `a/b/init.lua`, from the
+//! same files and returns its value (`true` when it returns nothing). Each
+//! module runs once per script load; errors in it name its file and line.
+//!
+//! ```lua
+//! local gear = require 'shapes.gear'   -- shapes/gear.lua
+//! ```
 
 use std::cell::RefCell;
 use std::collections::HashSet;
@@ -83,19 +90,11 @@ pub(super) fn install_require(lua: &Lua, shared: &Rc<Shared>) -> mlua::Result<()
     lua.globals().raw_set("require", require)
 }
 
-/// @brief Loads a Lua module from the project files.
-///
-/// `require 'a.b'` runs `a/b.lua`, or `a/b/init.lua` when that does not
+/// Lua's `require` over the project files (documented in the module comment,
+/// as the reference has no section for globals): `require 'a.b'` runs `a/b.lua`, or `a/b/init.lua` when that does not
 /// exist, with the module name as its argument, and returns what it returns
 /// (`true` when that is `nil`). Each module runs once per script load; later
 /// calls return the same value. Errors in a module report its file and line.
-///
-/// @lua require(name)
-/// @param name `string` Module name, dot-separated: `'shapes.gear'`.
-/// @return `any` The module's value.
-/// @code{.lua}
-/// local gear = require 'shapes.gear'
-/// @endcode
 fn require(
     lua: &Lua,
     shared: &Shared,
