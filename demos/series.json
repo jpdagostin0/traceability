@@ -1,0 +1,19 @@
+[
+  {
+    "id": "linear-algebra",
+    "title": "Essence of Linear Algebra",
+    "description": "Vectors, linear transformations and matrices, determinants, change of basis and eigenvectors, seen as motions of space.",
+    "playlist": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"
+  },
+  {
+    "id": "calculus",
+    "title": "Essence of Calculus",
+    "description": "Derivatives, integrals, limits and Taylor series, built from pictures of areas, slopes and approximations.",
+    "playlist": "https://www.youtube.com/playlist?list=PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr"
+  },
+  {
+    "id": "multivariable",
+    "title": "Multivariable Calculus",
+    "description": "Surfaces, gradients, divergence and curl, Jacobians and differential equations, in three dimensions."
+  }
+]
