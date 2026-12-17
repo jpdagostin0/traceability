@@ -163,9 +163,13 @@ export function VideoDialog({ info, onClose }: { info: ScriptInfo; onClose(): vo
         e.preventDefault();
         if (!rendering) onClose();
       }}
+      onClose={() => {
+        // The browser may close a modal anyway after repeated Escapes.
+        abort.current?.abort();
+        onClose();
+      }}
     >
       <form
-        method="dialog"
         onSubmit={(e) => {
           e.preventDefault();
           if (!rendering && !problem && !unsupported) void start();
