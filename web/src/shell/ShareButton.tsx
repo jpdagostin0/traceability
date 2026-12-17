@@ -5,6 +5,7 @@ import { collectProject, type ShareOptions } from '../project/collect';
 import { useProject } from '../project/context';
 import { shareUrl } from '../project/link';
 import { errorMessage } from './format';
+import { usePopover } from './usePopover';
 
 /** Above this, some chat apps and mail clients truncate links. */
 const longLink = 8 * 1024;
@@ -27,12 +28,11 @@ function formatBytes(bytes: number): string {
 export function ShareButton() {
   const engine = useEngine();
   const { store } = useProject();
-  const [open, setOpen] = useState(false);
+  const { open, setOpen, root } = usePopover<HTMLDivElement>();
   const [options, setOptions] = useState<ShareOptions>({ files: true, annotations: true });
   const [built, setBuilt] = useState<Built | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
-  const root = useRef<HTMLDivElement>(null);
   const field = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -52,22 +52,6 @@ export function ShareButton() {
       cancelled = true;
     };
   }, [open, options, engine, store]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onPointer = (event: PointerEvent) => {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setOpen(false);
-    };
-    document.addEventListener('pointerdown', onPointer);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('pointerdown', onPointer);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
 
   const copy = async () => {
     if (!built) return;
