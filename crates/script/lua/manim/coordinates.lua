@@ -341,6 +341,138 @@ function Axes:get_area_under_graph(graph, opts)
   return area
 end
 
+-- Level curves by marching squares: cell edges crossed by the level, by
+-- corner pattern (bit 1 bottom left, 2 bottom right, 4 top right, 8 top left
+-- above the level), as pairs of sides: 0 bottom, 1 right, 2 top, 3 left.
+local CONTOUR_CASES = {
+  [1] = { 3, 0 }, [2] = { 0, 1 }, [3] = { 3, 1 }, [4] = { 1, 2 }, [5] = { 3, 0, 1, 2 },
+  [6] = { 0, 2 }, [7] = { 3, 2 }, [8] = { 2, 3 }, [9] = { 0, 2 }, [10] = { 0, 1, 2, 3 },
+  [11] = { 1, 2 }, [12] = { 1, 3 }, [13] = { 0, 1 }, [14] = { 0, 3 },
+}
+
+--- The curves where the sampled grid `g` crosses `level`, each a list of
+--- `{ x, y }` (a closed one repeats its first point).
+local function level_curves(g, level)
+  local n, xs, ys, v = g.n, g.xs, g.ys, g.v
+  local point_of, segs, adj = {}, {}, {}
+  -- The horizontal edge from lattice point (i, j) is 2k, the vertical one
+  -- 2k + 1, with k = j (n + 1) + i.
+  local function edge(i, j, side)
+    if side == 0 then return 2 * (j * (n + 1) + i) end
+    if side == 2 then return 2 * ((j + 1) * (n + 1) + i) end
+    if side == 3 then return 2 * (j * (n + 1) + i) + 1 end
+    return 2 * (j * (n + 1) + i + 1) + 1
+  end
+  local function crossing(id)
+    local p = point_of[id]
+    if p then return p end
+    local k = floor(id / 2)
+    local i, j = k % (n + 1), floor(k / (n + 1))
+    local i2, j2 = i, j
+    if id % 2 == 0 then i2 = i + 1 else j2 = j + 1 end
+    local a, b = v[j][i], v[j2][i2]
+    local t = (level - a) / (b - a)
+    p = { xs[i] + (xs[i2] - xs[i]) * t, ys[j] + (ys[j2] - ys[j]) * t }
+    point_of[id] = p
+    return p
+  end
+  for j = 0, n - 1 do
+    local row, up = v[j], v[j + 1]
+    for i = 0, n - 1 do
+      local c = (row[i] > level and 1 or 0) + (row[i + 1] > level and 2 or 0)
+        + (up[i + 1] > level and 4 or 0) + (up[i] > level and 8 or 0)
+      local sides = CONTOUR_CASES[c]
+      if sides then
+        for s = 1, #sides, 2 do
+          local e1, e2 = edge(i, j, sides[s]), edge(i, j, sides[s + 1])
+          segs[#segs + 1] = { e1, e2 }
+          adj[e1] = adj[e1] or {}
+          adj[e2] = adj[e2] or {}
+          adj[e1][#adj[e1] + 1] = #segs
+          adj[e2][#adj[e2] + 1] = #segs
+        end
+      end
+    end
+  end
+  -- Chains segments sharing edges, growing each curve both ways.
+  local used, curves = {}, {}
+  for s = 1, #segs do
+    if not used[s] then
+      used[s] = true
+      local ends = { { segs[s][2] }, { segs[s][1] } }
+      for _, chain in ipairs(ends) do
+        while true do
+          local e = chain[#chain]
+          local nxt
+          for _, t in ipairs(adj[e]) do
+            if not used[t] then nxt = t break end
+          end
+          if not nxt then break end
+          used[nxt] = true
+          chain[#chain + 1] = segs[nxt][1] == e and segs[nxt][2] or segs[nxt][1]
+        end
+      end
+      local pts = {}
+      for k = #ends[2], 1, -1 do pts[#pts + 1] = crossing(ends[2][k]) end
+      for _, id in ipairs(ends[1]) do pts[#pts + 1] = crossing(id) end
+      curves[#curves + 1] = pts
+    end
+  end
+  return curves
+end
+
+--- Level curves `f(x, y) = level` for each of `levels`, found by marching
+--- squares over `x_range` and `y_range` (`{ -4, 4 }`) sampled
+--- `resolution` (64) times a side. A group of paths, one per curve, each
+--- with its `level`; `opts.colors` (a list matching `levels`, or a function
+--- of the level) colours them, `opts.lift` puts each at `z = level`, and
+--- `opts.to_point(x, y, z)` maps coordinates to points (identity).
+function M.Contours(f, levels, opts)
+  opts = opts or {}
+  local x0, x1 = (opts.x_range or { -4, 4 })[1], (opts.x_range or { -4, 4 })[2]
+  local y0, y1 = (opts.y_range or { -4, 4 })[1], (opts.y_range or { -4, 4 })[2]
+  local n = opts.resolution or 64
+  local to_point = opts.to_point or function(x, y, z) return vec(x, y, z) end
+  local g = { n = n, xs = {}, ys = {}, v = {} }
+  for i = 0, n do
+    g.xs[i] = x0 + (x1 - x0) * i / n
+    g.ys[i] = y0 + (y1 - y0) * i / n
+  end
+  for j = 0, n do
+    g.v[j] = {}
+    for i = 0, n do g.v[j][i] = f(g.xs[i], g.ys[j]) end
+  end
+  local group = M.VGroup()
+  for k, level in ipairs(levels) do
+    local colors = opts.colors
+    local color = type(colors) == 'function' and colors(level) or type(colors) == 'table' and colors[k]
+      or opts.color or M.YELLOW
+    for _, curve in ipairs(level_curves(g, level)) do
+      local pts = {}
+      for _, p in ipairs(curve) do pts[#pts + 1] = to_point(p[1], p[2], opts.lift and level or 0) end
+      local path = M.VMobject(pts, { color = color, stroke_width = opts.stroke_width })
+      path.level = level
+      group:add(path)
+    end
+  end
+  return group
+end
+
+--- Level curves of `f(x, y)` in the axes' coordinates (see `m.Contours`),
+--- over the axes' ranges by default; on 3D axes `lift` raises each curve to
+--- its level.
+function Axes:get_contours(f, levels, opts)
+  opts = opts or {}
+  local o = {}
+  for key, value in pairs(opts) do o[key] = value end
+  o.x_range = o.x_range or self.x_range
+  o.y_range = o.y_range or self.y_range
+  local axes = self
+  o.to_point = function(x, y, z) return axes:c2p(x, y, z) end
+  return M.Contours(f, levels, o)
+end
+Axes.plot_contours = Axes.get_contours
+
 --- A grid of faint lines with bright axes, as in the linear algebra series.
 function M.NumberPlane(opts)
   opts = opts or {}
