@@ -1,0 +1,98 @@
+-- Drawing leaf states with the Pass primitives.
+
+local shared = require 'manim.shared'
+local M, I = shared.M, shared.I
+local floor, max = math.floor, math.max
+local STROKE_UNIT, cross, dot, norm, normalize, arc_lengths = I.STROKE_UNIT, I.cross, I.dot, I.norm, I.normalize, I.arc_lengths
+local count, partial_path, point_at = I.count, I.partial_path, I.point_at
+
+local function stroke_opts(s, opacity)
+  return {
+    color = s.stroke_color, width = (s.stroke_width or 0) * STROKE_UNIT,
+    opacity = (s.stroke_opacity or 1) * opacity, closed = s.closed,
+  }
+end
+
+--- Draws one leaf state with the pass.
+local function draw_state(pl, s, ctx)
+  local kind = s.kind
+  if kind == 'path' then
+    local pts = s.points
+    local fill = s.fill_opacity or 0
+    if fill > 0 and count(s.fill_points or pts) >= 3 then
+      pl:polygon(s.fill_points or pts, { fill = s.fill_color, fillOpacity = fill, style = ctx.style })
+    end
+    if (s.stroke_width or 0) > 0 and (s.stroke_opacity or 1) > 0 and count(pts) >= 2 then
+      local o = stroke_opts(s, 1)
+      o.style = ctx.style
+      if s.dash_length then
+        local _, total = arc_lengths(pts, s.closed)
+        local dashes = max(1, floor(total / (2 * s.dash_length)))
+        for k = 0, dashes - 1 do
+          local seg = partial_path(pts, s.closed, k / dashes, (k + 0.5) / dashes)
+          if #seg >= 6 then pl:polyline(seg, o) end
+        end
+      else
+        pl:polyline(pts, o)
+      end
+    end
+  elseif kind == 'arrow' then
+    local p = s.points
+    local n = count(p)
+    local tip = s.tip_length or 0.35
+    if n >= 2 and (s.stroke_opacity or 1) > 0 and tip > 1e-6 then
+      local a, b = point_at(p, 1), point_at(p, n)
+      pl:arrow(a[1], a[2], a[3], b[1], b[2], b[3], {
+        width = (s.stroke_width or 6) * STROKE_UNIT, color = s.stroke_color,
+        opacity = s.stroke_opacity or 1, tipLength = tip,
+        maxTipRatio = s.max_tip_ratio or 0.25,
+        style = s.tube and 'tube' or ctx.style,
+      })
+    end
+  elseif kind == 'dot' then
+    local p = s.points
+    if #p >= 3 and (s.radius or 0) > 0 and (s.fill_opacity or 1) > 0 then
+      pl:dot(p[1], p[2], p[3], { radius = s.radius, color = s.fill_color, opacity = s.fill_opacity or 1,
+        style = ctx.style })
+    end
+  elseif kind == 'text' then
+    local p = s.points
+    if #p < 12 or (s.fill_opacity or 1) <= 0 then return end
+    local bl, br, tl = point_at(p, 1), point_at(p, 2), point_at(p, 4)
+    local center = (point_at(p, 1) + point_at(p, 3)) / 2
+    local right = (br - bl) / s.text_width
+    local up = (tl - bl) / s.text_height
+    local h = norm(up)
+    if h <= 1e-9 or norm(right) <= 1e-9 then return end
+    local opts = { size = 1, color = s.fill_color, opacity = s.fill_opacity or 1 }
+    if ctx.three_d and (s.billboard ~= false) then
+      opts.size = h
+      opts.billboard = true
+      pl:text(center[1], center[2], center[3], s.text, opts)
+      return
+    end
+    local n = cross(right, up)
+    if norm(n) <= 1e-12 then return end
+    n = normalize(n)
+    pl:push()
+    pl:translate(center[1], center[2], center[3])
+    pl:transform({ { right[1], up[1], n[1] }, { right[2], up[2], n[2] }, { right[3], up[3], n[3] } })
+    opts.billboard = false
+    pl:text(0, 0, 0, s.text, opts)
+    pl:pop()
+  elseif kind == 'surface' then
+    local pts, nu, nv = s.points, s.nu, s.nv
+    local row = nu + 1
+    local c = s.fill_color
+    pl:setColor(c[1], c[2], c[3], s.fill_opacity or 1)
+    pl:surface(function(u, v)
+      local i = floor(u * nu + 0.5)
+      local j = floor(v * nv + 0.5)
+      local k = 3 * (j * row + i)
+      return pts[k + 1], pts[k + 2], pts[k + 3]
+    end, { segments = { nu, nv }, name = s.name or 'surface' })
+    pl:setColor(1, 1, 1, 1)
+  end
+end
+
+I.draw_state = draw_state

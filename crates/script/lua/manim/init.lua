@@ -1,0 +1,26 @@
+-- manim-lite: a port of the manim animation library to Traceability.
+--
+-- MIT License. Modelled on manim by 3Blue1Brown (https://github.com/3b1b/manim,
+-- MIT, Copyright (c) 2020-2024 3Blue1Brown LLC) and its community edition; the
+-- names, colours, rate functions and defaults follow manimgl. This is a
+-- reimplementation, not a copy: mobjects are polylines drawn with Pass
+-- primitives, and a scene is a timeline evaluated at any time t.
+--
+-- A scene is described once (at chunk level) with add / play / wait. Every
+-- play records the animation and snapshots what changed, so drawing at time t
+-- looks up states instead of replaying anything: frames can be evaluated in
+-- any order, as the playground requires.
+--
+-- The library is split into parts (manim/*.lua) that fill in one module
+-- table; `require 'manim'` loads them all and returns it.
+
+local shared = require 'manim.shared'
+
+for _, part in ipairs({
+  'vector', 'color', 'rate', 'path', 'mobject', 'geometry', 'text', 'coordinates',
+  'three_d', 'animation', 'draw', 'scene',
+}) do
+  require('manim.' .. part)
+end
+
+return shared.M
