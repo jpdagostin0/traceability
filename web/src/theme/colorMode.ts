@@ -14,11 +14,19 @@ function initial(): ColorMode {
 
 let mode: ColorMode = initial();
 
+/** `#rrggbb` as the `r, g, b` triplet Bootstrap's `*-rgb` variables expect. */
+function triplet(hex: string): string {
+  const value = Number.parseInt(hex.slice(1), 16);
+  return `${value >> 16}, ${(value >> 8) & 0xff}, ${value & 0xff}`;
+}
+
 function apply() {
   const root = document.documentElement;
   root.dataset.bsTheme = mode;
   for (const [name, value] of Object.entries(palettes[mode])) {
-    root.style.setProperty(`--mk-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`, value);
+    const variable = `--mk-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
+    root.style.setProperty(variable, value);
+    root.style.setProperty(`${variable}-rgb`, triplet(value));
   }
 }
 
@@ -33,6 +41,10 @@ export function setColorMode(next: ColorMode) {
   localStorage.setItem(key, next);
   apply();
   listeners.forEach((listener) => listener());
+}
+
+export function toggleColorMode() {
+  setColorMode(mode === 'dark' ? 'light' : 'dark');
 }
 
 export function subscribeColorMode(listener: () => void): () => void {
