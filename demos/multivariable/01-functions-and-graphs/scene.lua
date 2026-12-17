@@ -124,7 +124,7 @@ end
 -- The scene.
 
 local scene = m.ThreeDScene({ title = 'Functions of two variables' })
-scene:set_camera_orientation({ phi = 66 * DEG, theta = -62 * DEG, zoom = 0.78, focus = { 0, 0, -0.7 } })
+scene:set_camera_orientation({ phi = 66 * DEG, theta = -62 * DEG, zoom = 0.68, focus = { 0, 0, -0.7 } })
 
 local axes = m.ThreeDAxes({
   x_range = { -R, R, 1 }, y_range = { -R, R, 1 }, z_range = { -1.6, 1.6, 1 },
@@ -158,7 +158,7 @@ local lift = m.Line({ x0, y0, 0 }, { x0, y0, z0 }, { color = m.YELLOW, stroke_wi
 local output_dot = m.Dot({ x0, y0, z0 }, { color = m.YELLOW, radius = 0.07 })
 local input_label = m.Tex('(1,\\, 0.5)', { font_size = 32, color = m.YELLOW }):move_to({ x0 + 0.4, y0 - 1.0, 0 })
 local output_label = m.Tex('f(1, 0.5) \\approx 0.74', { font_size = 32, color = m.YELLOW })
-  :move_to({ x0 + 2.4, y0 - 0.3, z0 + 0.35 })
+  :move_to({ 0, 2.95, 0 }):fix_in_frame()
 
 scene:play(m.GrowFromCenter(input_dot), m.Write(input_label))
 scene:play(m.Create(lift), m.TransformFromCopy(input_dot, output_dot), { run_time = 1.2 })
@@ -264,7 +264,7 @@ scene:wait(2)
 
 -- And back to the graph above its map.
 scene:move_camera({
-  phi = 64 * DEG, theta = -50 * DEG, zoom = 0.78, focus = { 0, 0, -0.7 }, run_time = 3,
+  phi = 64 * DEG, theta = -50 * DEG, zoom = 0.68, focus = { 0, 0, -0.7 }, run_time = 3,
   added_anims = { m.FadeIn(surface), m.FadeIn(mesh), m.FadeIn(axes), m.FadeIn(labels), m.FadeIn(input_grid), m.FadeOut(map_label) },
 })
 scene:begin_ambient_camera_rotation(0.15)
