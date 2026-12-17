@@ -1,4 +1,11 @@
+-- Breathing torus
+--
 -- A torus whose tube radius is solved from a keyframed target volume.
+-- A torus with ring radius R and tube radius r encloses V = 2 pi^2 R r^2,
+-- so r = sqrt(V / (2 pi^2 R)). The volume measured from the mesh follows
+-- the track, a little under it because the tessellation is inscribed.
+
+local R = 1.2 -- ring radius
 
 function pipeline.conf(t)
   t.title = 'Breathing torus'
@@ -14,10 +21,13 @@ function pipeline.load()
 end
 
 function pipeline.draw(pass)
-  local R = 1.2
   local r = math.sqrt(volume:get() / (2 * math.pi ^ 2 * R))
 
   pass:setColor(0xa6e22e)
   pass:torus(0, 0, 0, R, r)
-  pass:label(0.25, 0.5, '$V = 2\\pi^2 R r^2$')
+
+  -- v = 0.25 runs along the top of the tube. Labels are fixed text: the
+  -- annotation texture is only redrawn when they change.
+  pass:label(0.125, 0.25, '$V = 2\\pi^2 R r^2$')
+  pass:label(0.625, 0.25, '$r = \\sqrt{V / 2\\pi^2 R}$')
 end
