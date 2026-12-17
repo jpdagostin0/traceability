@@ -4,6 +4,7 @@ import type { Engine, ViewSpec } from '../engine/types';
 import { aspect } from '../latex/view';
 import { maxStillWidth, requestStill } from '../latex/stills';
 import { palettes } from '../theme/monokai';
+import { slug } from './format';
 
 /** A4 portrait with 20 mm margins. */
 const paper = { width: 210, height: 297, margin: 20 };
@@ -22,15 +23,12 @@ export type PdfProgress = { phase: 'views'; done: number; total: number } | { ph
 /** A file name from the document's `\title`, or `document.pdf`. */
 export function pdfFileName(source: string): string {
   const title = /\\title\s*\{((?:[^{}]|\{[^{}]*\})*)\}/.exec(source)?.[1] ?? '';
-  const slug = title
+  const plain = title
     .replace(/\\[A-Za-z]+\s*/g, ' ')
     .replace(/[{}$\\~]/g, ' ')
     .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-+|-+$/g, '');
-  return `${slug || 'document'}.pdf`;
+    .replace(/[\u0300-\u036f]/g, '');
+  return `${slug(plain) || 'document'}.pdf`;
 }
 
 /** Off-screen host for the print copy, in the light theme whatever the UI shows. */

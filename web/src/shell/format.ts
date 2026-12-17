@@ -24,6 +24,14 @@ export function formatSize(bytes: number): string {
   return `${value.toFixed(value < 10 ? 1 : 0)} ${units[unit]}`;
 }
 
+/** `text` lower-cased with every run of other characters than `a-z0-9` as one `-`, for file names. */
+export function slug(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
+
 /** The message of a caught value, for showing to the user. */
 export function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);

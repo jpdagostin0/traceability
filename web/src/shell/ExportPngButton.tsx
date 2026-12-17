@@ -2,22 +2,13 @@ import { useState } from 'react';
 import { useEngine, useEngineState } from '../engine/react';
 import type { EngineState } from '../engine/types';
 import { download } from './download';
-import { errorMessage } from './format';
+import { errorMessage, slug } from './format';
 
 const selectReady = (s: EngineState) => s.status === 'ready' && s.frame !== null && s.camera !== null;
 const selectTitle = (s: EngineState) => s.info?.title ?? 'view';
 
 /** Pixels of the exported image: 1920 x 1440, the stills' 4:3. */
 const size = { width: 1920, height: 1440 };
-
-function slug(text: string): string {
-  return (
-    text
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/^-|-$/g, '') || 'view'
-  );
-}
 
 /** Saves the current view (time, camera and annotations) as a PNG image. */
 export function ExportPngButton() {
@@ -32,7 +23,7 @@ export function ExportPngButton() {
     setError(null);
     try {
       const blob = await engine.exportPng(size);
-      download(`${slug(title)}-t${engine.getState().time.toFixed(2)}.png`, blob);
+      download(`${slug(title) || 'view'}-t${engine.getState().time.toFixed(2)}.png`, blob);
     } catch (e) {
       setError(errorMessage(e));
     } finally {
