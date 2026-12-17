@@ -1,0 +1,225 @@
+// FlatBuffer encoding of the messages the engine sends, and decoding of the
+// ones it receives, into the plain objects of ./types.
+import * as flatbuffers from 'flatbuffers';
+import {
+  ColorT,
+  Easing as WireEasing,
+  EvaluateT,
+  ExportObjT,
+  Frame,
+  LoadScriptT,
+  ObjFile,
+  Pick,
+  PickPhase,
+  ResetCameraT,
+  SampleTimelineT,
+  ScriptError,
+  ScriptInfo as WireScriptInfo,
+  ScriptRequestBody,
+  ScriptRequestT,
+  ScriptResponse,
+  ScriptResponseBody,
+  SetTexture,
+  SetThemeT,
+  SetToolT,
+  TimelineSamples as WireTimelineSamples,
+  Tool as WireTool,
+  ViewCommand,
+  ViewCommandBody,
+  ViewCommandT,
+  ViewEvent,
+  ViewEventBody,
+  ViewReady,
+} from '../proto/pipeline';
+import type { Easing, FrameStats, ScriptInfo, ScriptProblem, TimelineSamples, Tool } from './types';
+
+/** The body of a `ScriptRequest`, without its id. */
+export type ScriptCall =
+  | { kind: 'load'; source: string }
+  | { kind: 'evaluate'; time: number }
+  | { kind: 'sample'; samples: number }
+  | { kind: 'export'; time: number };
+
+export function encodeRequest(id: number, call: ScriptCall): Uint8Array {
+  const request = (() => {
+    switch (call.kind) {
+      case 'load':
+        return new ScriptRequestT(id, ScriptRequestBody.LoadScript, new LoadScriptT(call.source));
+      case 'evaluate':
+        return new ScriptRequestT(id, ScriptRequestBody.Evaluate, new EvaluateT(call.time));
+      case 'sample':
+        return new ScriptRequestT(id, ScriptRequestBody.SampleTimeline, new SampleTimelineT(call.samples));
+      case 'export':
+        return new ScriptRequestT(id, ScriptRequestBody.ExportObj, new ExportObjT(call.time));
+    }
+  })();
+  const builder = new flatbuffers.Builder(256);
+  builder.finish(request.pack(builder));
+  return builder.asUint8Array();
+}
+
+export function readResponse(bytes: Uint8Array): ScriptResponse {
+  return ScriptResponse.getRootAsScriptResponse(new flatbuffers.ByteBuffer(bytes));
+}
+
+export function responseLogs(response: ScriptResponse): string[] {
+  return Array.from({ length: response.logsLength() }, (_, i) => response.logs(i));
+}
+
+export function responseError(response: ScriptResponse): ScriptProblem | null {
+  if (response.bodyType() !== ScriptResponseBody.ScriptError) return null;
+  const error = response.body(new ScriptError()) as ScriptError;
+  const line = error.line();
+  return { message: error.message(), line: line > 0 ? line : null };
+}
+
+const easings: Record<WireEasing, Easing> = {
+  [WireEasing.Linear]: 'linear',
+  [WireEasing.Step]: 'step',
+  [WireEasing.Smooth]: 'smooth',
+  [WireEasing.EaseIn]: 'in',
+  [WireEasing.EaseOut]: 'out',
+};
+
+export function decodeInfo(response: ScriptResponse): ScriptInfo {
+  const info = response.body(new WireScriptInfo()) as WireScriptInfo;
+  const tracks = Array.from({ length: info.tracksLength() }, (_, i) => {
+    const track = info.tracks(i)!;
+    return {
+      name: track.name(),
+      unit: track.unit() ?? '',
+      keyframes: Array.from({ length: track.keyframesLength() }, (_, k) => {
+        const keyframe = track.keyframes(k)!;
+        return {
+          time: keyframe.time(),
+          value: keyframe.value(),
+          easing: easings[keyframe.easing()] ?? 'linear',
+        };
+      }),
+    };
+  });
+  return {
+    title: info.title() ?? 'Untitled',
+    duration: info.duration(),
+    fps: info.fps(),
+    looping: info.looping(),
+    tracks,
+  };
+}
+
+/** A label declared by the script with `pass:label`. */
+export interface ScriptLabel {
+  u: number;
+  v: number;
+  text: string;
+}
+
+export function decodeFrame(response: ScriptResponse): { stats: FrameStats; labels: ScriptLabel[] } {
+  const frame = response.body(new Frame()) as Frame;
+  const mesh = frame.mesh();
+  const values: Record<string, number> = {};
+  for (let i = 0; i < frame.valuesLength(); i++) {
+    const value = frame.values(i)!;
+    values[value.name()] = value.value();
+  }
+  const labels = Array.from({ length: frame.labelsLength() }, (_, i) => {
+    const label = frame.labels(i)!;
+    return { u: label.u(), v: label.v(), text: label.text() };
+  });
+  return {
+    stats: {
+      time: frame.time(),
+      volume: frame.volume(),
+      area: frame.area(),
+      vertices: mesh?.positionsLength() ?? 0,
+      triangles: Math.floor((mesh?.indicesLength() ?? 0) / 3),
+      values,
+    },
+    labels,
+  };
+}
+
+export function decodeSamples(response: ScriptResponse): TimelineSamples {
+  const samples = response.body(new WireTimelineSamples()) as WireTimelineSamples;
+  // Copies, so the arrays do not keep the whole response buffer alive.
+  return {
+    times: new Float64Array(samples.timesArray() ?? []),
+    volumes: new Float64Array(samples.volumesArray() ?? []),
+    areas: new Float64Array(samples.areasArray() ?? []),
+  };
+}
+
+export function decodeObj(response: ScriptResponse): { name: string; data: string } {
+  const obj = response.body(new ObjFile()) as ObjFile;
+  return { name: obj.name() ?? 'model.obj', data: obj.data() ?? '' };
+}
+
+function command(bodyType: ViewCommandBody, body: ViewCommandT['body']): Uint8Array {
+  const builder = new flatbuffers.Builder(64);
+  builder.finish(new ViewCommandT(bodyType, body).pack(builder));
+  return builder.asUint8Array();
+}
+
+/** `SetTexture` built by hand: the object API would copy the pixels one by one. */
+export function setTexture(width: number, height: number, rgba: Uint8Array | Uint8ClampedArray): Uint8Array {
+  const builder = new flatbuffers.Builder(rgba.length + 128);
+  const pixels = builder.createByteVector(new Uint8Array(rgba.buffer, rgba.byteOffset, rgba.byteLength));
+  const body = SetTexture.createSetTexture(builder, width, height, pixels);
+  builder.finish(ViewCommand.createViewCommand(builder, ViewCommandBody.SetTexture, body));
+  return builder.asUint8Array();
+}
+
+/** Parses `#rrggbb` into sRGB components between 0 and 1. */
+function color(css: string, alpha = 1): ColorT {
+  const hex = Number.parseInt(css.replace('#', ''), 16);
+  return new ColorT(((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255, alpha);
+}
+
+export function setTheme(dark: boolean, background: string, grid: string, accent: string): Uint8Array {
+  return command(ViewCommandBody.SetTheme, new SetThemeT(dark, color(background), color(grid), color(accent)));
+}
+
+const tools: Record<Tool, WireTool> = { orbit: WireTool.Orbit, draw: WireTool.Draw, label: WireTool.Label };
+
+export function setTool(tool: Tool): Uint8Array {
+  return command(ViewCommandBody.SetTool, new SetToolT(tools[tool]));
+}
+
+export function resetCamera(): Uint8Array {
+  return command(ViewCommandBody.ResetCamera, new ResetCameraT());
+}
+
+/** A pointer ray tested against the model, in annotation (UV) space. */
+export interface PickEvent {
+  phase: 'down' | 'move' | 'up';
+  /** Null when the ray missed the model. */
+  uv: { u: number; v: number } | null;
+}
+
+export type ViewMessage = { kind: 'ready'; adapter: string } | { kind: 'pick'; pick: PickEvent };
+
+const phases: Record<PickPhase, PickEvent['phase']> = {
+  [PickPhase.Down]: 'down',
+  [PickPhase.Move]: 'move',
+  [PickPhase.Up]: 'up',
+};
+
+export function decodeViewEvent(bytes: Uint8Array): ViewMessage | null {
+  const event = ViewEvent.getRootAsViewEvent(new flatbuffers.ByteBuffer(bytes));
+  switch (event.bodyType()) {
+    case ViewEventBody.ViewReady: {
+      const ready = event.body(new ViewReady()) as ViewReady;
+      return { kind: 'ready', adapter: ready.adapter() ?? 'WebGPU' };
+    }
+    case ViewEventBody.Pick: {
+      const pick = event.body(new Pick()) as Pick;
+      const uv = pick.hit() ? pick.uv() : null;
+      return {
+        kind: 'pick',
+        pick: { phase: phases[pick.phase()] ?? 'move', uv: uv && { u: uv.x(), v: uv.y() } },
+      };
+    }
+    default:
+      return null;
+  }
+}
