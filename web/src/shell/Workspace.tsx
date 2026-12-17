@@ -8,6 +8,7 @@ import type { PanelId } from './layout';
 import { LatexPanel, LuaPanel, TypesetPanel, ViewportPanel } from './panels';
 import { PdfButton } from './PdfButton';
 import { TileBar, tileInfo } from './TileBar';
+import { TimelinePanel } from './TimelinePanel';
 
 /** Props of `Workspace`: the layout and the two editor texts with their setters. */
 export interface WorkspaceProps {
@@ -59,6 +60,8 @@ export function Workspace({ layout, onChange, onRelease, latex, setLatex, lua, s
         return <ConsolePanel />;
       case 'files':
         return <FilesPanel />;
+      case 'timeline':
+        return <TimelinePanel />;
     }
   };
 

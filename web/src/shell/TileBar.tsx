@@ -11,6 +11,7 @@ export const tileInfo: Record<PanelId, { title: string; icon: string }> = {
   viewport: { title: 'Render', icon: 'bi-box' },
   console: { title: 'Console', icon: 'bi-terminal' },
   files: { title: 'Files', icon: 'bi-folder2-open' },
+  timeline: { title: 'Timeline', icon: 'bi-graph-up' },
 };
 
 /** Percent of the parent split an enlarged tile takes. */
