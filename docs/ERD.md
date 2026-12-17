@@ -18,9 +18,9 @@ rendered from HTML are drawn onto its surface.
 - R1. Tiled, resizable panels (react-mosaic): LaTeX editor, Lua editor,
   Compiled (LaTeX output) and Render (viewport) by default, plus Console,
   Files and Timeline shown from the Windows menu. Layout survives a reload.
-- R2. Top toolbar: **Playground**, **Docs**, **Code** (link to
-  `https://github.com/jpdagostin0/traceability`), **Projects** (open, rename,
-  delete; section 10), **Share** and a theme menu.
+- R2. Top toolbar: **Playground**, **Demos** (section 11), **Docs**, **Code**
+  (link to `https://github.com/jpdagostin0/traceability`), **Projects** (open,
+  rename, delete; section 10), **Share** and a theme menu.
 - R3. Bottom toolbar: a bar of drop-up menus (**Windows**, **File**,
   **Render**, **Compiled**, **LaTeX**, **Camera**, **Annotate**,
   **Stats/Timeline**; section 10), play/pause, time readout, the timeline
@@ -135,6 +135,23 @@ rendered from HTML are drawn onto its surface.
   (default 24 fps), resolution and quality, with or without annotations,
   showing progress and allowing cancel (section 9).
 
+### Demos
+- R33. A **Demos** page (`#/demos`) lists textbook chapters adapted from
+  3Blue1Brown's videos by series (Essence of Linear Algebra, Essence of
+  Calculus, Multivariable Calculus), each card with a still of its scene,
+  its number, title, summary, a draft label and the source it adapts.
+- R34. A chapter (`#/demos/<series>/<slug>`) reads like a textbook: the
+  typeset chapter beside its scene running live in the Render view, with play,
+  time and scrubber; `\pview` figures jump the render to their view; the
+  previous and next chapters are linked; an attribution footer names the
+  video, the source scene files and the licence.
+- R35. Reading a chapter never changes the playground's work (texts, files,
+  annotations, view). "Open in Playground" replaces the work with the chapter
+  as a new project, asking before discarding unsaved changes.
+- R36. Chapters are folders under `demos/` (CC BY-NC-SA 4.0, separate from the
+  MIT code), bundled into the static site; `cargo test` runs every scene and
+  `npm test` checks every chapter's files and attribution.
+
 ## 2. Architecture
 
 ```
@@ -176,6 +193,7 @@ lua/examples/manim/ manim library examples
 lua/library/       lua-language-server definitions: pipeline.lua generated,
                    manim.lua written by hand
 crates/script/lua/ built-in Lua modules (the manim library)
+demos/             Demos chapters (CC BY-NC-SA 4.0; demos/README.md)
 lua/.luarc.json    lua-language-server settings
 justfile           build recipes (`just --list`)
 web/               Vite + React app
@@ -191,6 +209,7 @@ web/               Vite + React app
   src/project/     share links, saved projects
   src/video/       video export
   src/docs/        Docs page
+  src/demos/       Demos page: gallery, chapter reader, thumbnails
   src/theme/       Monokai palettes, themes
   src/styles/      app CSS
   src/shell/       bars and menus, mosaic layout, tiles, timeline, PDF export
@@ -942,7 +961,92 @@ action, LaTeX and Lua tile bars) lists revisions with time and size, previews th
 shows a line diff (jsdiff) against the current content, and restores one,
 which itself becomes a new revision.
 
-## 11. Conventions
+## 11. Demos
+
+Chapters adapt 3Blue1Brown's videos (Grant Sanderson; scene code in
+[3b1b/videos](https://github.com/3b1b/videos), CC BY-NC-SA 4.0). The text is
+written anew in a textbook voice and the scenes are reimplemented for the
+current Lua API, but they are adaptations, so `demos/` carries its own
+`LICENSE` (CC BY-NC-SA 4.0) and every chapter its attribution; the rest of
+the repository is MIT. `demos/README.md` is the authors' guide.
+
+### Chapter format
+
+```
+demos/series.json                 [{ id, title, description, playlist? }] in order
+demos/<series>/<nn-slug>/
+  meta.json                       title, series, order, summary, level,
+                                  sources [{ file, url }], video { title, url },
+                                  thumbnail { time, camera? }, draft?
+  chapter.tex                     the text (the dialect LaTeX > Packages lists)
+  scene.lua                       the scene
+  ...                             modules, images, data: project files
+```
+
+Series ids: `linear-algebra`, `calculus`, `multivariable`. The folder's two
+digits are `order`. `chapter.tex` and `scene.lua` begin with an attribution
+comment, so it travels with a chapter opened as a project. Other files in the
+folder are the scene's project files by their path relative to it (`require
+'plane'` loads `plane.lua`); `\includegraphics` finds images there.
+
+`web/src/demos/types.ts` holds the `meta.json` and `series.json` schemas
+(zod). `crates/script/tests/demos.rs` loads every `scene.lua` with its folder
+as project files and evaluates it across its timeline;
+`web/src/demos/content.test.ts` checks the licence, every folder's metadata
+against the schema and the folder name, the two files and their attribution,
+and that the bundle lists exactly the folders on disk.
+
+### Bundling
+
+`web/src/demos/catalog.ts` reads `demos/` with Vite's `import.meta.glob`:
+`meta.json` files eagerly (the gallery needs them all), every other file
+lazily, text as `?raw` and images as `?url`, so each chapter is its own small
+chunk of the Demos page, which itself is a lazy chunk. A chapter folder that
+fails the schema is left out of the gallery with a console error rather than
+breaking the page. Adding a chapter needs no registration.
+
+### Gallery and reader
+
+`#/demos` shows the series in `series.json` order with their cards. A card's
+picture is a still of the chapter's scene at `meta.thumbnail.time`, from
+`meta.thumbnail.camera` or else the scene's camera keyframes at that time,
+rendered with `Engine.renderStill` once the card scrolls near the viewport.
+Stills render one at a time and are cached in IndexedDB
+(`traceability-demos`/`thumbnails`, idb-keyval) under a SHA-256 of the scene,
+its files, the thumbnail spec, the size and the colour mode; a card without
+WebGPU, or whose scene fails, keeps its placeholder.
+
+`#/demos/<series>/<slug>` shows the chapter with the Compiled renderer
+(`Typeset`, a 40 rem page in Computer Modern) in a scrolling column beside
+the Render view, which takes the engine's canvas while the reader is open and
+puts it back into the playground's Render tile on leaving. Below the render:
+play/pause, the clock, the scrubber and a camera reset; Space and the arrow
+keys work as in the playground. Under 900 px wide the text sits above the
+render. "Open in Playground" builds a project from the chapter (text, scene,
+other files, time 0) and opens it through `openProject`, the path File >
+Import takes, after the same unsaved-changes question, then switches to the
+playground.
+
+### Sharing the engine
+
+There is one engine (worker, view, canvas) and the playground stays mounted
+on every page. `project/lease.ts` lends it to the demos:
+
+- `engineLease.acquire` (on entering `#/demos`) pauses, remembers the tool,
+  the session annotations and the view, switches to orbit so no drawing tool
+  writes into the playground's script, and clears the annotations.
+- While held, the playground does not send its script (`Playground.tsx`) or
+  its files (`syncFiles.ts`) to the engine. The editor texts and the project
+  files themselves are never written, so nothing counts as an edit.
+- `engineLease.show(scene)` loads a chapter's scene and files (skipped when
+  that scene is already shown); it resolves once the newest load has
+  evaluated a frame, which thumbnails wait for before rendering.
+- `engineLease.release` (on leaving `#/demos`) sends the playground's script
+  and current files again and restores the tool, the annotations and the
+  view. After "Open in Playground" (`handOver`) the old annotations and view
+  are dropped, since the work they belonged to was replaced.
+
+## 12. Conventions
 
 - Rust 2024, TypeScript strict, React function components.
 - Build steps are `just` recipes; their shell is POSIX `sh`.
