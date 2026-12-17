@@ -119,6 +119,8 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
   let loaded = false;
   let loading = false;
   let source: string | null = null;
+  // The newest text handed to setSource, loaded or not.
+  let requested: string | null = null;
   let pendingSource: string | null = null;
   let files: ProjectFile[] = [];
   let wantTime: number | null = null;
@@ -362,6 +364,7 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
     mount: (host) => view.mount(host),
     setSource(lua) {
       stageFailed = false;
+      requested = lua;
       pendingSource = lua;
       // Requests for the old script that have not been sent are pointless now.
       script.cancelQueued((call) => call.kind !== 'export');
@@ -417,8 +420,9 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
     },
     setFiles(next) {
       files = next;
-      // Reload the script so `require` and `pipeline.fs` see the new files.
-      const reload = pendingSource ?? source;
+      // Reload so `require` and `pipeline.fs` see the new files. Uses the
+      // newest source, which may have failed because a file was missing.
+      const reload = pendingSource ?? requested;
       if (reload === null) return;
       pendingSource = reload;
       script.cancelQueued((call) => call.kind !== 'export');
