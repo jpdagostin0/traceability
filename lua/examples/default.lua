@@ -20,14 +20,14 @@ function pipeline.load()
   }, { unit = 'u³' })
 end
 
-function pipeline.draw(pass)
+function pipeline.draw(pl)
   local r = math.sqrt(volume:get() / (2 * math.pi ^ 2 * R))
 
-  pass:setColor(0xa6e22e)
-  pass:torus(0, 0, 0, R, r)
+  pl:setColor(0xa6e22e)
+  pl:torus(0, 0, 0, R, r)
 
   -- v = 0.25 runs along the top of the tube. Labels are fixed text: the
   -- annotation texture is only redrawn when they change.
-  pass:label(0.125, 0.25, '$V = 2\\pi^2 R r^2$')
-  pass:label(0.625, 0.25, '$r = \\sqrt{V / 2\\pi^2 R}$')
+  pl:label(0.125, 0.25, '$V = 2\\pi^2 R r^2$')
+  pl:label(0.625, 0.25, '$r = \\sqrt{V / 2\\pi^2 R}$')
 end

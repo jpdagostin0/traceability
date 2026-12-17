@@ -25,7 +25,7 @@ function lathe.volume(points)
   return math.abs(v)
 end
 
---- `fn(u, v)` for pass:surface: u is the angle, v runs from 0 to #points - 1
+--- `fn(u, v)` for pl:surface: u is the angle, v runs from 0 to #points - 1
 --- along the profile, linearly between points. `scale` widens the radius.
 function lathe.surface(points, scale)
   return function(u, v)

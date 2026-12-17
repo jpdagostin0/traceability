@@ -26,13 +26,13 @@ end
 
 local sin, cos, pi = math.sin, math.cos, math.pi
 
-function pipeline.draw(pass)
+function pipeline.draw(pl)
   local a = math.sqrt(AB * aspect:get())
   local b = AB / a
   local spin = 2 * pi * pipeline.timeline.getProgress()
 
-  pass:setColor(0xae81ff)
-  pass:surface(function(u, v)
+  pl:setColor(0xae81ff)
+  pl:surface(function(u, v)
     -- Turn the section by 1.5 turns around the ring, plus a spin over time.
     local twist = 1.5 * u + spin
     local x0, y0 = a * cos(v), b * sin(v)
@@ -41,5 +41,5 @@ function pipeline.draw(pass)
     return (R + x) * cos(u), y, (R + x) * sin(u)
   end, { u = { 0, 2 * pi }, v = { 0, 2 * pi } })
 
-  pass:label(0.25, 0.25, '$V = 2\\pi^2 R\\,ab$')
+  pl:label(0.25, 0.25, '$V = 2\\pi^2 R\\,ab$')
 end

@@ -1,6 +1,6 @@
 -- Squashed sphere
 --
--- A sphere stretched into an ellipsoid and back with pass:surface. The
+-- A sphere stretched into an ellipsoid and back with pl:surface. The
 -- semi-axes are a = s and b = c = 1 / sqrt(s), so the volume
 -- V = 4/3 pi a b c stays 4/3 pi while the area changes.
 
@@ -27,16 +27,16 @@ local function ellipsoid(a, b, c)
   end
 end
 
-function pipeline.draw(pass)
+function pipeline.draw(pl)
   local s = stretch:get()
   local b = 1 / math.sqrt(s)
 
   -- Blend from orange to blue as the sphere stretches.
   local k = pipeline.math.smoothstep(0.6, 2.2, s)
-  pass:setColor(pipeline.math.lerp(0.99, 0.4, k), pipeline.math.lerp(0.59, 0.85, k), pipeline.math.lerp(0.12, 0.94, k))
+  pl:setColor(pipeline.math.lerp(0.99, 0.4, k), pipeline.math.lerp(0.59, 0.85, k), pipeline.math.lerp(0.12, 0.94, k))
 
   -- u around the y axis, v from pole to pole: UVs still span 0..1.
-  pass:surface(ellipsoid(s, b, b), { u = { 0, 2 * math.pi }, v = { 0, math.pi } })
+  pl:surface(ellipsoid(s, b, b), { u = { 0, 2 * math.pi }, v = { 0, math.pi } })
 
-  pass:label(0.5, 0.45, '$V = \\frac{4}{3}\\pi abc$')
+  pl:label(0.5, 0.45, '$V = \\frac{4}{3}\\pi abc$')
 end

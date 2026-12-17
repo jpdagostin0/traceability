@@ -1,6 +1,6 @@
 -- Seashell
 --
--- A logarithmic spiral swept by a growing circle, built with pass:surface
+-- A logarithmic spiral swept by a growing circle, built with pl:surface
 -- over custom parameter ranges. The shell grows from one turn to three by
 -- animating the end of the u range; the UVs still span 0..1, so the label
 -- slides along the shell as it grows. The surface is open, so the measured
@@ -31,12 +31,12 @@ local function shell(u, v)
   return x, y, z
 end
 
-function pipeline.draw(pass)
-  pass:setColor(0xe6db74)
-  pass:translate(0, 1.5, 0)
-  pass:rotate(2 * pi * pipeline.timeline.getProgress())
-  pass:scale(0.45)
-  pass:surface(shell, { u = { 0, 2 * pi * turns:get() }, v = { 0, 2 * pi } })
+function pipeline.draw(pl)
+  pl:setColor(0xe6db74)
+  pl:translate(0, 1.5, 0)
+  pl:rotate(2 * pi * pipeline.timeline.getProgress())
+  pl:scale(0.45)
+  pl:surface(shell, { u = { 0, 2 * pi * turns:get() }, v = { 0, 2 * pi } })
 
-  pass:label(0.9, 0.3, 'aperture')
+  pl:label(0.9, 0.3, 'aperture')
 end

@@ -25,9 +25,9 @@ function pipeline.load()
   print(('profile: %d points, rest volume %.4f'):format(#profile, rest))
 end
 
-function pipeline.draw(pass)
+function pipeline.draw(pl)
   local s = swell:get()
-  pass:setColor(0x66d9ef)
-  pass:surface(lathe.surface(profile, s), { u = { 0, 2 * math.pi }, v = { 0, #profile - 1 } })
-  pass:label(0.25, 0.5, ('$V = %.3f$'):format(rest * s * s))
+  pl:setColor(0x66d9ef)
+  pl:surface(lathe.surface(profile, s), { u = { 0, 2 * math.pi }, v = { 0, #profile - 1 } })
+  pl:label(0.25, 0.5, ('$V = %.3f$'):format(rest * s * s))
 end
