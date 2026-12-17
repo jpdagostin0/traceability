@@ -9,11 +9,11 @@ export interface ApiCompletions {
   fields: Map<string, Completion[]>;
   /** The same members, completing a callback definition after `function <path>.`. */
   definitions: Map<string, Completion[]>;
-  /** Methods after `<object>:`, keyed by the lowercased class name (`pass`, `track`). */
+  /** Methods after `<object>:`, keyed by the lowercased class name (`pl`, `track`). */
   methods: Map<string, Completion[]>;
   /** Global names the API defines (`pipeline`). */
   globals: Completion[];
-  /** Whole callback definitions, `function pipeline.draw(pass) ... end`. */
+  /** Whole callback definitions, `function pipeline.draw(pl) ... end`. */
   callbacks: Completion[];
 }
 

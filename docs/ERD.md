@@ -41,7 +41,7 @@ rendered from HTML are drawn onto its surface.
 - R10. Scripts run on real Lua 5.1 (PUC-Rio, through mlua) compiled to wasm.
   Anything valid in 5.1 runs unchanged.
 - R11. The script API is modelled on LÖVR: callbacks on a global table, a
-  `conf` step, and a `pass` object that records what to draw (section 4).
+  `conf` step, and a `pl` object (a `Pass`) that records what to draw (section 4).
 - R12. Runtime errors show in the editor on the offending line and never take
   the page down. A runaway script can be stopped.
 
@@ -61,7 +61,7 @@ rendered from HTML are drawn onto its surface.
 - R19. Orbit, pan and zoom camera.
 - R20. An HTML layer covering the model's UV square is rasterised into the
   texture mapped on the model ("HTML texture"). It holds:
-  - labels declared by the script (`pass:label`), typeset with KaTeX;
+  - labels declared by the script (`pl:label`), typeset with KaTeX;
   - freehand strokes drawn on the model with the pointer;
   - labels placed on the model by clicking.
   Annotations live in UV space, so they follow the surface as it deforms.
@@ -196,7 +196,7 @@ response the worker posts the string `"ready"`.
 | Request | Response | Notes |
 |---|---|---|
 | `LoadScript` | `ScriptInfo` | New Lua state; runs the chunk, `conf`, `load` |
-| `Evaluate` | `Frame` | `update(time)` then `draw(pass)` |
+| `Evaluate` | `Frame` | `update(time)` then `draw(pl)` |
 | `SampleTimeline` | `TimelineSamples` | `samples` evenly spaced times, ends included |
 | `ExportObj` | `ObjFile` | Same evaluation as `Evaluate` |
 
@@ -260,12 +260,12 @@ function pipeline.load()
   }, { unit = 'u³' })
 end
 
-function pipeline.draw(pass)
+function pipeline.draw(pl)
   local R = 1.2
   local r = math.sqrt(volume:get() / (2 * math.pi ^ 2 * R))
-  pass:setColor(0xa6e22e)
-  pass:torus(0, 0, 0, R, r)
-  pass:label(0.25, 0.5, '$V = 2\\pi^2 R r^2$')
+  pl:setColor(0xa6e22e)
+  pl:torus(0, 0, 0, R, r)
+  pl:label(0.25, 0.5, '$V = 2\\pi^2 R r^2$')
 end
 ```
 
@@ -276,7 +276,7 @@ end
 | `pipeline.conf(t)` | Once, before anything else. Fill in the config table. |
 | `pipeline.load()` | Once, after `conf`. Declare tracks, precompute. |
 | `pipeline.update(time)` | Before each `draw`. `time` in seconds. |
-| `pipeline.draw(pass)` | Once per evaluated frame. Required. |
+| `pipeline.draw(pl)` | Once per evaluated frame. Required. |
 
 Frames are evaluated in any order, so `update` and `draw` must depend only on
 the time, not on how many times they have run.
@@ -329,18 +329,18 @@ once per script load, like Lua 5.1's `require` with a single loader.
 
 | Method | Effect |
 |---|---|
-| `pass:setColor(r, g, b, a)` / `pass:setColor(hex)` | Colour of what follows; components 0 to 1, or `0xRRGGBB` |
-| `pass:push()` / `pass:pop()` | Save / restore the transform |
-| `pass:origin()` | Reset the transform |
-| `pass:translate(x, y, z)` | |
-| `pass:rotate(angle, ax, ay, az)` | Radians about an axis |
-| `pass:scale(x, y, z)` | `y` and `z` default to `x` |
-| `pass:surface(fn, opts)` | Tessellate `fn(u, v) -> x, y, z` |
-| `pass:sphere(x, y, z, radius)` | |
-| `pass:torus(x, y, z, radius, thickness)` | Ring radius and tube radius |
-| `pass:label(u, v, text)` | Annotation at a UV position; `$...$` is typeset as TeX |
+| `pl:setColor(r, g, b, a)` / `pl:setColor(hex)` | Colour of what follows; components 0 to 1, or `0xRRGGBB` |
+| `pl:push()` / `pl:pop()` | Save / restore the transform |
+| `pl:origin()` | Reset the transform |
+| `pl:translate(x, y, z)` | |
+| `pl:rotate(angle, ax, ay, az)` | Radians about an axis |
+| `pl:scale(x, y, z)` | `y` and `z` default to `x` |
+| `pl:surface(fn, opts)` | Tessellate `fn(u, v) -> x, y, z` |
+| `pl:sphere(x, y, z, radius)` | |
+| `pl:torus(x, y, z, radius, thickness)` | Ring radius and tube radius |
+| `pl:label(u, v, text)` | Annotation at a UV position; `$...$` is typeset as TeX |
 
-`pass:surface` options: `u = { min, max }` and `v = { min, max }` (default
+`pl:surface` options: `u = { min, max }` and `v = { min, max }` (default
 `{ 0, 1 }`), `segments = { nu, nv }`. Mesh UVs are the parameters remapped to
 0..1 whatever the ranges are. Normals are smooth, including across a seam
 where the surface closes on itself, and point outwards for a closed surface.
@@ -364,11 +364,11 @@ Rust items that implement each Lua entry point:
 ///
 /// The function is called once per grid vertex.
 ///
-/// @lua pass:surface(fn, opts)
+/// @lua pl:surface(fn, opts)
 /// @param fn `fun(u: number, v: number): number, number, number` Maps parameters to a point.
 /// @param opts `table?` Ranges and tessellation.
 /// @code{.lua}
-/// pass:surface(function(u, v) return u, v, 0 end)
+/// pl:surface(function(u, v) return u, v, 0 end)
 /// @endcode
 ```
 

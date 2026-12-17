@@ -118,7 +118,7 @@ export function decodeInfo(response: ScriptResponse): ScriptInfo {
   };
 }
 
-/** A label declared by the script with `pass:label`. */
+/** A label declared by the script with `pl:label`. */
 export interface ScriptLabel {
   u: number;
   v: number;
