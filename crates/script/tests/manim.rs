@@ -714,7 +714,7 @@ fn zoomed_displays_pop_out_of_the_frame() {
 fn arrow_tips_in_3d_keep_their_size_on_screen_as_the_camera_zooms() {
     // An Arrow3D along x: its cone is the widest part, half its tip length
     // across, which shrinks in world units as the camera zooms in.
-    let mut radius = |zoom: f64| {
+    let radius = |zoom: f64| {
         let (mut runtime, _) = load(&format!(
             "local scene = m.ThreeDScene()
              scene:set_camera_orientation({{ phi = 70 * m.DEGREES, theta = 30 * m.DEGREES, zoom = {zoom} }})
