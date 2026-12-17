@@ -57,7 +57,8 @@ const timelineSamples = 128;
 /** Quiet milliseconds after the last annotation texture before stills count as stale. */
 const textureSettle = 300;
 
-export function createPipelineEngine(options: EngineOptions = {}): Engine {
+/** Creates the engine and starts its script worker and view. */
+export function createEngine(options: EngineOptions = {}): Engine {
   let state: EngineState = {
     status: 'loading',
     statusMessage: null,
