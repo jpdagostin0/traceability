@@ -5,3 +5,4 @@ pub mod model;
 pub mod parse;
 pub mod signature;
 pub mod source;
+pub mod tags;
