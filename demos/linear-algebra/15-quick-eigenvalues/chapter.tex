@@ -1,0 +1,158 @@
+% Adapted from 3Blue1Brown's "A quick trick for computing eigenvalues"
+% (Essence of Linear Algebra, chapter 15; scenes in _2021/quick_eigen.py of
+% github.com/3b1b/videos). CC BY-NC-SA 4.0, see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{A Quick Trick for Computing Eigenvalues}
+\author{Essence of Linear Algebra, Chapter 15}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a $2 \times 2$ matrix, the usual route to eigenvalues expands
+$\det(A - \lambda I)$ into a quadratic and solves it. A shorter route reads
+two numbers straight off the matrix, the mean of the diagonal and the
+determinant, and writes the eigenvalues down in one line. This chapter
+explains the three facts behind the shortcut, shows on a number line and
+with a cut-up square why it works, and applies it to a few matrices.
+\end{abstract}
+
+\section{Two facts read off the matrix}\label{sec:facts}
+Let $A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$ have eigenvalues
+$\lambda_1$ and $\lambda_2$, real or complex. Two of their combinations are
+visible in $A$ without any solving.
+
+\paragraph{Fact 1 (the trace).} The sum of the eigenvalues equals the sum of
+the diagonal entries: $\lambda_1 + \lambda_2 = a + d$. Equivalently, the
+\emph{mean} of the eigenvalues is the mean of the diagonal,
+\begin{equation}\label{eq:mean}
+  m = \frac{a + d}{2} = \frac{\lambda_1 + \lambda_2}{2}.
+\end{equation}
+
+\paragraph{Fact 2 (the determinant).} The product of the eigenvalues is the
+determinant: $\lambda_1\lambda_2 = ad - bc =: p$.
+
+Both come from comparing coefficients. The characteristic polynomial is
+\begin{equation}\label{eq:char}
+  \begin{aligned}
+  \det(A - \lambda I) &= (a - \lambda)(d - \lambda) - bc \\
+  &= \lambda^2 - (a + d)\lambda + (ad - bc),
+  \end{aligned}
+\end{equation}
+and a monic quadratic with roots $\lambda_1, \lambda_2$ is
+$(\lambda - \lambda_1)(\lambda - \lambda_2) = \lambda^2 - (\lambda_1 +
+\lambda_2)\lambda + \lambda_1\lambda_2$. Matching the two expressions gives
+both facts at once. Fact 2 also has a geometric reading: in an eigenbasis the
+transformation scales one direction by $\lambda_1$ and the other by
+$\lambda_2$, so areas scale by $\lambda_1\lambda_2$, which is what the
+determinant measures.
+
+For the running example
+\begin{equation}\label{eq:A}
+  A = \begin{bmatrix} 8 & 4 \\ 2 & 6 \end{bmatrix},
+  \qquad m = \frac{8 + 6}{2} = 7, \qquad p = 8\cdot 6 - 4 \cdot 2 = 40.
+\end{equation}
+
+\section{From mean and product to the eigenvalues}\label{sec:from}
+Knowing the mean, write the two eigenvalues as equally far from it on either
+side: $\lambda_1 = m - d$ and $\lambda_2 = m + d$ for some distance $d$ (not to be confused
+with the matrix entry; we will not need the entry again). Then the product
+is a difference of squares:
+\begin{equation}\label{eq:dos}
+  p = \lambda_1\lambda_2 = (m - d)(m + d) = m^2 - d^2,
+  \qquad\text{so}\qquad d^2 = m^2 - p.
+\end{equation}
+In the example $d^2 = 49 - 40 = 9$, $d = 3$, and the eigenvalues are $7 - 3
+= 4$ and $7 + 3 = 10$ (Figure~\ref{fig:line}).
+
+\begin{figure}
+  \centering
+  \pview[time=10.5, width=0.85]
+  \caption{The eigenvalues sit symmetrically about their mean $m = 7$, at
+    distance $d$ on each side.}
+  \label{fig:line}
+\end{figure}
+
+\paragraph{The quick formula.} The eigenvalues of a $2 \times 2$ matrix with
+diagonal mean $m$ and determinant $p$ are
+\begin{equation}\label{eq:quick}
+  \lambda_{1,2} = m \pm \sqrt{m^2 - p}.
+\end{equation}
+
+This is the quadratic formula applied to \eqref{eq:char}, but in a form
+compact enough to use mentally: the halving, the minus signs and the factor
+of $4$ are already absorbed into $m$ and $p$.
+
+\section{A picture of $m^2 = p + d^2$}\label{sec:square}
+The identity \eqref{eq:dos} has a classical picture. Draw a square of side
+$m$. Cut a $d \times d$ square from one corner. What remains is an L shape
+made of an $m \times (m - d)$ block and an $(m - d) \times d$ strip. Move the
+strip to the side of the block, turned a quarter turn, and the L becomes a
+rectangle of width $m + d$ and height $m - d$, whose area is
+$\lambda_1\lambda_2 = p$ (Figure~\ref{fig:square}). The original square is
+therefore $p$ plus the small corner square: $m^2 = p + d^2$. With our
+numbers, $49 = 40 + 9$, the rectangle being $10 \times 4$ and the corner $3
+\times 3$.
+
+\begin{figure}
+  \centering
+  \pview[time=24.5, width=0.85]
+  \caption{The square of side $m = 7$, cut and rearranged: a $10 \times 4$
+    rectangle of area $p = 40$ and a corner square of area $d^2 = 9$.}
+  \label{fig:square}
+\end{figure}
+
+\section{Examples}\label{sec:examples}
+\begin{itemize}
+  \item $\begin{bmatrix} 3 & 1 \\ 4 & 1 \end{bmatrix}$: $m = 2$, $p = 3 - 4
+    = -1$, so $\lambda = 2 \pm \sqrt{4 + 1} = 2 \pm \sqrt 5$.
+  \item $\begin{bmatrix} 2 & 7 \\ 1 & 8 \end{bmatrix}$: $m = 5$, $p = 16 - 7 =
+    9$, so $\lambda = 5 \pm \sqrt{25 - 9} = 5 \pm 4$, that is $1$ and $9$.
+  \item $\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$ (a quarter turn):
+    $m = 0$, $p = 1$, so $\lambda = \pm\sqrt{-1} = \pm i$. A negative
+    $m^2 - p$ means complex eigenvalues, and here it confirms that a rotation
+    leaves no real direction in place.
+  \item $\begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}$ and the other two
+    Pauli matrices of quantum mechanics, $\begin{bmatrix} 0 & 1 \\ 1 & 0
+    \end{bmatrix}$ and $\begin{bmatrix} 0 & -i \\ i & 0 \end{bmatrix}$: each
+    has $m = 0$ and $p = -1$, so each has eigenvalues $\pm 1$, the two
+    possible outcomes of a spin measurement.
+\end{itemize}
+
+The shortcut is specific to the $2 \times 2$ case. For larger matrices the
+trace still gives the sum of the eigenvalues and the determinant still gives
+their product, but these two numbers no longer pin the eigenvalues down.
+Even so, the habit of checking a computed set of eigenvalues against the
+trace and the determinant catches many arithmetic slips.
+
+\section*{Exercises}
+\begin{enumerate}
+  \item Find the eigenvalues of $\begin{bmatrix} 6 & 2 \\ 2 & 3
+    \end{bmatrix}$ with the quick formula.
+  \item Find the eigenvalues of $\begin{bmatrix} 5 & -3 \\ 3 & 5
+    \end{bmatrix}$. What does the answer suggest the matrix does to the
+    plane?
+  \item Show that a $2 \times 2$ matrix has a repeated eigenvalue exactly
+    when $m^2 = p$, and give an example that is not a multiple of $I$.
+  \item A matrix has trace $10$ and determinant $21$. What are its
+    eigenvalues?
+  \item Check Fact 1 for a triangular matrix
+    $\begin{bmatrix} a & b \\ 0 & d \end{bmatrix}$ directly, by finding its
+    eigenvalues from $\det(A - \lambda I)$.
+\end{enumerate}
+
+\paragraph{Answers.}
+1.~$m = 4.5$, $p = 14$, $\lambda = 4.5 \pm \sqrt{20.25 - 14} = 4.5 \pm 2.5$:
+$2$ and $7$.
+2.~$m = 5$, $p = 34$, $\lambda = 5 \pm \sqrt{-9} = 5 \pm 3i$: complex, so no
+real eigenvectors; the matrix rotates (and scales by $\sqrt{34}$).
+3.~$d = 0$ exactly when $m^2 - p = 0$; for example $\begin{bmatrix} 1 & 1
+\\ 0 & 1 \end{bmatrix}$ with $m = p = 1$.
+4.~$m = 5$, $\lambda = 5 \pm \sqrt{25 - 21}$: $3$ and $7$.
+5.~$(a - \lambda)(d - \lambda) = 0$ gives $\lambda = a, d$, whose sum is the
+trace.
+
+\end{document}

@@ -1,0 +1,20 @@
+{
+  "title": "Abstract vector spaces",
+  "series": "linear-algebra",
+  "order": 16,
+  "summary": "Functions add and scale like arrows, so they are vectors too. The derivative is a linear operator, a matrix on polynomials, and the vector space axioms say what all these objects share.",
+  "level": "intermediate",
+  "sources": [
+    {
+      "file": "_2016/eola/chapter11.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2016/eola/chapter11.py"
+    }
+  ],
+  "video": {
+    "title": "Abstract vector spaces | Chapter 16, Essence of linear algebra",
+    "url": "https://www.youtube.com/watch?v=TgKwz5Ikpc8"
+  },
+  "thumbnail": {
+    "time": 22
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "title": "Eigenvectors and eigenvalues",
+  "series": "linear-algebra",
+  "order": 14,
+  "summary": "The vectors a transformation only stretches or flips, how to find them with det(A − λI) = 0, a rotation axis as an eigenvector, and why an eigenbasis makes a matrix diagonal.",
+  "level": "intermediate",
+  "sources": [
+    {
+      "file": "_2016/eola/chapter10.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2016/eola/chapter10.py"
+    }
+  ],
+  "video": {
+    "title": "Eigenvectors and eigenvalues | Chapter 14, Essence of linear algebra",
+    "url": "https://www.youtube.com/watch?v=PFDu9oVAE-g"
+  },
+  "thumbnail": {
+    "time": 16.5
+  }
+}
