@@ -1,0 +1,15 @@
+/* OpenDyslexic for typeset text, loaded only when the option is on (theme/dyslexicFont.ts).
+   Math keeps its KaTeX/MathJax glyphs and code its monospace font: both set their own families. */
+@import '@fontsource/opendyslexic/400.css';
+@import '@fontsource/opendyslexic/400-italic.css';
+@import '@fontsource/opendyslexic/700.css';
+@import '@fontsource/opendyslexic/700-italic.css';
+
+/* OpenDyslexic is wide and tall: a smaller size, more leading and ragged lines read easier. */
+:root.font-dyslexic .tex-page {
+  font-family: 'OpenDyslexic', var(--app-font-serif);
+  font-size: 0.95rem;
+  line-height: 1.7;
+  text-align: left;
+  hyphens: manual;
+}
