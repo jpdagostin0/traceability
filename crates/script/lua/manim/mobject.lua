@@ -19,6 +19,13 @@ local function indexer(class_table)
 end
 Mobject.__index = indexer(Mobject)
 
+--- Number of submobjects (manim's `len(group)`). Lua 5.1 ignores `__len`
+--- on tables, so `#group` is the array length of the mobject table (0);
+--- use `group:len()` or `#group.submobjects`. `__len` is set for a future
+--- Lua that honours it.
+function Mobject:len() return #self.submobjects end
+Mobject.__len = Mobject.len
+
 --- Fields of a leaf that make up its state, copied by snapshots.
 local STATE_KEYS = {
   'kind', 'closed', 'stroke_color', 'stroke_width', 'stroke_opacity', 'fill_color',
@@ -52,6 +59,7 @@ end
 local function class(name, base)
   local c = setmetatable({}, { __index = base or Mobject })
   c.__index = indexer(c)
+  c.__len = Mobject.len
   c.__name = name
   return c
 end

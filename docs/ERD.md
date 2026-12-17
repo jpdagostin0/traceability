@@ -689,7 +689,11 @@ with mobject queries answering for time `t`, for numbers in the text.
   levels)` (level curves by marching squares). Axes keep `x_range`,
   `y_range` (and `z_range`). 3D: `Surface` (`set_fill_by_value(axes,
   colorscale, axis)`, `set_color_by_function(f)` colour its vertices),
-  `Sphere`, `Arrow3D`, `Line3D`, `ThreeDAxes`. `mob[i]` is submobject `i`.
+  `Sphere`, `Arrow3D`, `Line3D`, `ThreeDAxes`. `mob[i]` is submobject `i`;
+  `mob:len()` counts them (manim's `len`). `#mob` cannot: Lua 5.1 takes a
+  table's array length without asking `__len` (only userdata get it, and
+  mobjects stay tables for `pairs`, `rawget` and fields), so it is 0; use
+  `mob:len()` or `#mob.submobjects`. `__len` is set for a later Lua.
   A `BackgroundRectangle` draws right under its mobject, over everything
   drawn before it, whatever the order it was grouped in.
 - Methods: `shift move_to next_to to_edge to_corner align_to arrange

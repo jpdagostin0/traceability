@@ -156,6 +156,10 @@ function Mobject:stretch_to_fit_height(height) end
 ---@param stretch? boolean
 ---@return self
 function Mobject:replace(mob, dim_to_match, stretch) end
+---Number of submobjects (manim's `len(group)`). `#group` is always 0: Lua
+---5.1 ignores `__len` on tables; use this or `#group.submobjects`.
+---@return integer
+function Mobject:len() end
 ---@param other manim.Mobject
 ---@return self
 function Mobject:match_width(other) end

@@ -750,3 +750,18 @@ fn axis_tips_seen_end_on_fade_out_but_vectors_stay() {
     assert!(top(0.0, false) < 4.05, "{}", top(0.0, false));
     assert!((top(0.0, true) - 4.1).abs() < 1e-3);
 }
+
+#[test]
+fn groups_count_their_submobjects_with_len() {
+    // Lua 5.1 takes `#` of a table as its array length and never asks
+    // `__len` (lvm.c OP_LEN), so `#group` stays 0; `group:len()` counts.
+    // `newproxy` userdata do get `__len`, but mobjects are tables.
+    let (_, logs) = load(
+        "local g = m.VGroup(m.Square(), m.Circle(), m.Dot())
+         local axes = m.Axes()
+         local p = newproxy(true)
+         getmetatable(p).__len = function() return 7 end
+         print(g:len(), #g.submobjects, #g, axes:len(), #p)",
+    );
+    assert_eq!(logs, ["3\t3\t0\t2\t7"]);
+}
