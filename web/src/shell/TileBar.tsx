@@ -13,6 +13,9 @@ export const tileInfo: Record<PanelId, { title: string; icon: string }> = {
   files: { title: 'Files', icon: 'bi-folder2-open' },
 };
 
+/** Percent of the parent split an enlarged tile takes. */
+const enlargedShare = 75;
+
 function ExpandButton() {
   const { mosaicActions } = useMosaic<PanelId>();
   const { mosaicWindowActions } = useMosaicWindow();
@@ -20,7 +23,7 @@ function ExpandButton() {
     <IconButton
       icon="bi-arrows-angle-expand"
       label="Enlarge this panel"
-      onClick={() => mosaicActions.expand(mosaicWindowActions.getPath(), 75)}
+      onClick={() => mosaicActions.expand(mosaicWindowActions.getPath(), enlargedShare)}
     />
   );
 }
