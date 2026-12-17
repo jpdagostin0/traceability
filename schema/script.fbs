@@ -90,6 +90,9 @@ table Mesh {
   uvs: [Vec2];
   colors: [Color];
   indices: [uint32];
+  /// Ranges `[start, end)` of `indices` whose triangles ignore lighting
+  /// (text), as flat pairs in ascending order.
+  unlit: [uint32];
 }
 
 /// An annotation pinned to the surface at a point in UV space.
@@ -168,6 +171,9 @@ table ViewOptions {
   /// Replaces the theme background when present.
   background: Color;
   shading: Shading;
+  /// Width:height of a frame the camera keeps whole (0: frame the height
+  /// only). A canvas narrower than it shows more above and below.
+  frame_aspect: float;
 }
 
 table Frame {

@@ -26,6 +26,7 @@ impl<'a> ViewOptions<'a> {
     pub const VT_GRID: ::flatbuffers::VOffsetT = 8;
     pub const VT_BACKGROUND: ::flatbuffers::VOffsetT = 10;
     pub const VT_SHADING: ::flatbuffers::VOffsetT = 12;
+    pub const VT_FRAME_ASPECT: ::flatbuffers::VOffsetT = 14;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -38,6 +39,7 @@ impl<'a> ViewOptions<'a> {
         args: &'args ViewOptionsArgs<'args>
     ) -> ::flatbuffers::WIPOffset<ViewOptions<'bldr>> {
         let mut builder = ViewOptionsBuilder::new(_fbb);
+        builder.add_frame_aspect(args.frame_aspect);
         if let Some(x) = args.background { builder.add_background(x); }
         builder.add_shading(args.shading);
         builder.add_grid(args.grid);
@@ -54,12 +56,14 @@ impl<'a> ViewOptions<'a> {
             x.unpack()
         });
         let shading = self.shading();
+        let frame_aspect = self.frame_aspect();
         ViewOptionsT {
             projection,
             orbit,
             grid,
             background,
             shading,
+            frame_aspect,
         }
     }
 
@@ -105,6 +109,16 @@ impl<'a> ViewOptions<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<Shading>(ViewOptions::VT_SHADING, Some(Shading::Lit)).unwrap()}
     }
+
+    /// Width:height of a frame the camera keeps whole (0: frame the height
+    /// only). A canvas narrower than it shows more above and below.
+    #[inline]
+    pub fn frame_aspect(&self) -> f32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<f32>(ViewOptions::VT_FRAME_ASPECT, Some(0.0)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ViewOptions<'_> {
@@ -118,6 +132,7 @@ impl ::flatbuffers::Verifiable for ViewOptions<'_> {
             .visit_field::<bool>("grid", Self::VT_GRID, false)?
             .visit_field::<Color>("background", Self::VT_BACKGROUND, false)?
             .visit_field::<Shading>("shading", Self::VT_SHADING, false)?
+            .visit_field::<f32>("frame_aspect", Self::VT_FRAME_ASPECT, false)?
             .finish();
         Ok(())
     }
@@ -129,6 +144,7 @@ pub struct ViewOptionsArgs<'a> {
     pub grid: bool,
     pub background: Option<&'a Color>,
     pub shading: Shading,
+    pub frame_aspect: f32,
 }
 
 impl<'a> Default for ViewOptionsArgs<'a> {
@@ -140,6 +156,7 @@ impl<'a> Default for ViewOptionsArgs<'a> {
             grid: true,
             background: None,
             shading: Shading::Lit,
+            frame_aspect: 0.0,
         }
     }
 }
@@ -176,6 +193,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ViewOptionsBuilder<'a, 'b, A>
     }
 
     #[inline]
+    pub fn add_frame_aspect(&mut self, frame_aspect: f32) {
+        self.fbb_.push_slot::<f32>(ViewOptions::VT_FRAME_ASPECT, frame_aspect, 0.0);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ViewOptionsBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ViewOptionsBuilder {
@@ -199,6 +221,7 @@ impl ::core::fmt::Debug for ViewOptions<'_> {
         ds.field("grid", &self.grid());
         ds.field("background", &self.background());
         ds.field("shading", &self.shading());
+        ds.field("frame_aspect", &self.frame_aspect());
         ds.finish()
     }
 }
@@ -211,6 +234,7 @@ pub struct ViewOptionsT {
     pub grid: bool,
     pub background: Option<ColorT>,
     pub shading: Shading,
+    pub frame_aspect: f32,
 }
 
 impl Default for ViewOptionsT {
@@ -221,6 +245,7 @@ impl Default for ViewOptionsT {
             grid: true,
             background: None,
             shading: Shading::Lit,
+            frame_aspect: 0.0,
         }
     }
 }
@@ -236,12 +261,14 @@ impl ViewOptionsT {
         let background_tmp = self.background.as_ref().map(|x| x.pack());
         let background = background_tmp.as_ref();
         let shading = self.shading;
+        let frame_aspect = self.frame_aspect;
         ViewOptions::create(_fbb, &ViewOptionsArgs{
             projection,
             orbit,
             grid,
             background,
             shading,
+            frame_aspect,
         })
     }
 }

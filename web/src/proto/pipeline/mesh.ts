@@ -88,8 +88,27 @@ indicesArray():Uint32Array|null {
   return offset ? new Uint32Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
 }
 
+/**
+ * Ranges `[start, end)` of `indices` whose triangles ignore lighting
+ * (text), as flat pairs in ascending order.
+ */
+unlit(index: number):number|null {
+  const offset = this.bb!.__offset(this.bb_pos, 14);
+  return offset ? this.bb!.readUint32(this.bb!.__vector(this.bb_pos + offset) + index * 4) : 0;
+}
+
+unlitLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 14);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+unlitArray():Uint32Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 14);
+  return offset ? new Uint32Array(this.bb!.bytes().buffer, this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset), this.bb!.__vector_len(this.bb_pos + offset)) : null;
+}
+
 static startMesh(builder:flatbuffers.Builder) {
-  builder.startObject(5);
+  builder.startObject(6);
 }
 
 static addPositions(builder:flatbuffers.Builder, positionsOffset:flatbuffers.Offset) {
@@ -145,18 +164,40 @@ static startIndicesVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addUnlit(builder:flatbuffers.Builder, unlitOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(5, unlitOffset, 0);
+}
+
+static createUnlitVector(builder:flatbuffers.Builder, data:number[]|Uint32Array):flatbuffers.Offset;
+/**
+ * @deprecated This Uint8Array overload will be removed in the future.
+ */
+static createUnlitVector(builder:flatbuffers.Builder, data:number[]|Uint8Array):flatbuffers.Offset;
+static createUnlitVector(builder:flatbuffers.Builder, data:number[]|Uint32Array|Uint8Array):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addInt32(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startUnlitVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endMesh(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createMesh(builder:flatbuffers.Builder, positionsOffset:flatbuffers.Offset, normalsOffset:flatbuffers.Offset, uvsOffset:flatbuffers.Offset, colorsOffset:flatbuffers.Offset, indicesOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createMesh(builder:flatbuffers.Builder, positionsOffset:flatbuffers.Offset, normalsOffset:flatbuffers.Offset, uvsOffset:flatbuffers.Offset, colorsOffset:flatbuffers.Offset, indicesOffset:flatbuffers.Offset, unlitOffset:flatbuffers.Offset):flatbuffers.Offset {
   Mesh.startMesh(builder);
   Mesh.addPositions(builder, positionsOffset);
   Mesh.addNormals(builder, normalsOffset);
   Mesh.addUvs(builder, uvsOffset);
   Mesh.addColors(builder, colorsOffset);
   Mesh.addIndices(builder, indicesOffset);
+  Mesh.addUnlit(builder, unlitOffset);
   return Mesh.endMesh(builder);
 }
 
@@ -166,7 +207,8 @@ unpack(): MeshT {
     this.bb!.createObjList<Vec3, Vec3T>(this.normals.bind(this), this.normalsLength()),
     this.bb!.createObjList<Vec2, Vec2T>(this.uvs.bind(this), this.uvsLength()),
     this.bb!.createObjList<Color, ColorT>(this.colors.bind(this), this.colorsLength()),
-    this.bb!.createScalarList<number>(this.indices.bind(this), this.indicesLength())
+    this.bb!.createScalarList<number>(this.indices.bind(this), this.indicesLength()),
+    this.bb!.createScalarList<number>(this.unlit.bind(this), this.unlitLength())
   );
 }
 
@@ -177,6 +219,7 @@ unpackTo(_o: MeshT): void {
   _o.uvs = this.bb!.createObjList<Vec2, Vec2T>(this.uvs.bind(this), this.uvsLength());
   _o.colors = this.bb!.createObjList<Color, ColorT>(this.colors.bind(this), this.colorsLength());
   _o.indices = this.bb!.createScalarList<number>(this.indices.bind(this), this.indicesLength());
+  _o.unlit = this.bb!.createScalarList<number>(this.unlit.bind(this), this.unlitLength());
 }
 }
 
@@ -186,7 +229,8 @@ constructor(
   public normals: (Vec3T)[] = [],
   public uvs: (Vec2T)[] = [],
   public colors: (ColorT)[] = [],
-  public indices: (number)[] = []
+  public indices: (number)[] = [],
+  public unlit: (number)[] = []
 ){}
 
 
@@ -196,13 +240,15 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const uvs = builder.createStructOffsetList(this.uvs, Mesh.startUvsVector);
   const colors = builder.createStructOffsetList(this.colors, Mesh.startColorsVector);
   const indices = Mesh.createIndicesVector(builder, this.indices);
+  const unlit = Mesh.createUnlitVector(builder, this.unlit);
 
   return Mesh.createMesh(builder,
     positions,
     normals,
     uvs,
     colors,
-    indices
+    indices,
+    unlit
   );
 }
 }
