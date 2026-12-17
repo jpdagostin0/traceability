@@ -1,0 +1,196 @@
+% Adapted from 3Blue1Brown's multivariable calculus lessons for Khan Academy
+% ("Multivariable chain rule intuition", "Vector form of the multivariable
+% chain rule"; scenes in _2018/mvcr.py and _2017/gradient.py of
+% github.com/3b1b/videos). CC BY-NC-SA 4.0, see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+\title{The Multivariable Chain Rule}
+\author{Multivariable Calculus, Chapter 4}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+In one variable, the chain rule says that rates of change multiply along a
+chain of functions. With several variables there are several routes by
+which a change can travel, and the rule becomes: multiply along each route,
+then add the routes. This chapter derives the rule for a function evaluated
+along a moving point, $h(t) = f(x(t), y(t))$, writes it as the gradient
+dotted with the velocity, follows it on the graph of $f(x, y) = x^2 y$ above
+the unit circle, and ends with the same rule applied to a small network of
+functions, the setting in which it runs every neural network.
+\end{abstract}
+
+\section{Inputs that move}\label{sec:setup}
+Suppose a point travels through the plane along a path
+$\mathbf r(t) = (x(t), y(t))$, and $f(x, y)$ is some quantity defined at
+every point, such as a temperature. As the point moves, the value it sees,
+\begin{equation}\label{eq:h}
+  h(t) = f\bigl(x(t), y(t)\bigr) = f(\mathbf r(t)),
+\end{equation}
+is an ordinary function of the single variable $t$. The question of this
+chapter is how to compute $h'(t)$ from the derivatives of $f$ and of the
+path, without first writing out $h$.
+
+On the graph of $f$ the picture is a curve on the surface: lift each point
+of the path to the height $f(\mathbf r(t))$, and $h(t)$ is the height of
+the lifted point. The scene uses
+\begin{equation}\label{eq:example}
+  f(x, y) = x^2 y, \qquad \mathbf r(t) = (\cos t, \sin t),
+  \qquad h(t) = \cos^2 t \, \sin t .
+\end{equation}
+The scene draws the plane of inputs as a grey floor below the graph, so
+that the path and the vectors in it stay visible, and shows $f$ over the
+disk of radius $1.25$. As the white point goes once around the unit circle, its yellow lift rides
+over two humps (while $y > 0$) and through two dips (while $y < 0$), and the
+panel below plots its height against $t$ (Figure~\ref{fig:moving}).
+
+\begin{figure}
+  \centering
+  \pview[time=13, width=0.8]
+  \caption{A point on the unit circle (white), its lift onto the graph of
+    $x^2 y$ (yellow), and the height $h(t)$ plotted below.}
+  \label{fig:moving}
+\end{figure}
+
+\section{Adding up the nudges}\label{sec:nudges}
+Advance time by a small amount $dt$. The point moves by
+\begin{equation*}
+  dx \approx x'(t)\, dt, \qquad dy \approx y'(t)\, dt ,
+\end{equation*}
+the green and red components of the velocity in Figure~\ref{fig:velocity}.
+Each of these nudges changes $f$, and Chapter~2's tangent plane says how
+much: to first order the two effects simply add,
+\begin{equation}\label{eq:df}
+  df \approx \frac{\partial f}{\partial x}\, dx + \frac{\partial f}{\partial y}\, dy .
+\end{equation}
+Substituting $dx$ and $dy$ and dividing by $dt$ gives the rule.
+
+\begin{quote}
+\textbf{Theorem (multivariable chain rule).} If $f$ is differentiable and
+$x(t)$, $y(t)$ are differentiable, then $h(t) = f(x(t), y(t))$ is
+differentiable and
+\begin{equation}\label{eq:chain}
+  \frac{dh}{dt} = \frac{\partial f}{\partial x}\,\frac{dx}{dt}
+    + \frac{\partial f}{\partial y}\,\frac{dy}{dt},
+\end{equation}
+with the partial derivatives evaluated at $(x(t), y(t))$.
+\end{quote}
+
+Read \eqref{eq:chain} as two routes from $t$ to $f$: one through $x$, one
+through $y$. Along each route the rates multiply, exactly as in the
+one-variable chain rule; then the routes add. The tempting ``cancellation''
+of $dx$ and $\partial x$ does not apply, which is one reason for the
+different symbols: $\partial f / \partial x$ measures $f$ changing with
+$y$ held still, while $y$ is in fact moving too.
+
+\begin{figure}
+  \centering
+  \pview[time=22.5, width=0.8]
+  \caption{At $t = \pi/4$ the velocity $\mathbf r'$ (white) splits into
+    $dx/dt$ (green) and $dy/dt$ (red).}
+  \label{fig:velocity}
+\end{figure}
+
+\section{Vector form}\label{sec:vector}
+The right side of \eqref{eq:chain} is a dot product. With the gradient of
+Chapter~3 and the velocity $\mathbf r'(t) = (x'(t), y'(t))$,
+\begin{equation}\label{eq:vector}
+  \frac{d}{dt} f(\mathbf r(t)) = \nabla f(\mathbf r(t)) \cdot \mathbf r'(t).
+\end{equation}
+In this form it holds unchanged for any number of variables. It also
+explains itself: $\mathbf r'(t) = \lvert \mathbf r'(t) \rvert\, \mathbf u$
+with $\mathbf u$ the unit direction of motion, so
+$h'(t) = \lvert \mathbf r'(t) \rvert\, D_{\mathbf u} f$: the rate of change
+of $f$ in the direction of travel, times the speed of travel.
+
+\textbf{Worked example.} For \eqref{eq:example}, $\nabla f = (2xy,\ x^2)$
+and $\mathbf r'(t) = (-\sin t, \cos t)$. At $t = \pi/4$ the point is
+$(\tfrac{\sqrt2}{2}, \tfrac{\sqrt2}{2})$, so
+\begin{equation*}
+  \nabla f = \bigl(1,\ \tfrac12\bigr), \qquad
+  \mathbf r' = \bigl(-\tfrac{\sqrt2}{2},\ \tfrac{\sqrt2}{2}\bigr), \qquad
+  h'(\tfrac{\pi}{4}) = -\frac{\sqrt2}{2} + \frac{\sqrt2}{4}
+    = -\frac{\sqrt2}{4} \approx -0.354 .
+\end{equation*}
+As a check, differentiate $h(t) = \cos^2 t \sin t$ directly:
+$h'(t) = -2 \cos t \sin^2 t + \cos^3 t$, and at $\pi/4$ this is
+$-2 (\tfrac{\sqrt2}{2})^3 + (\tfrac{\sqrt2}{2})^3 = -(\tfrac{\sqrt2}{2})^3
+= -\tfrac{\sqrt2}{4}$. The route through $x$ contributes $-0.707$, the
+route through $y$ wins back $+0.354$, and the net effect is a slow descent.
+In the scene this is the slope of the yellow tangent arrow on the graph and
+of the white tangent line in the panel (Figure~\ref{fig:slope}).
+
+\begin{figure}
+  \centering
+  \pview[time=29, width=0.8]
+  \caption{The gradient (yellow, on the floor) dotted with the velocity
+    gives the slope $-\sqrt2/4$ of the lifted path and of $h$.}
+  \label{fig:slope}
+\end{figure}
+
+\textbf{Why the gradient is perpendicular to level curves.} If the path
+runs along a level curve, $h$ is constant, so \eqref{eq:vector} gives
+$\nabla f \cdot \mathbf r' = 0$: the gradient is perpendicular to every
+velocity tangent to the level curve. This is the fact Chapter~3 read off
+the directional derivative, now with a one-line proof.
+
+\section{Networks of functions}\label{sec:network}
+The same rule handles any arrangement of intermediate quantities. In the
+network
+\begin{equation*}
+  x \;\longrightarrow\; \begin{cases} f = x^2 \\ g = \cos(\pi x) \end{cases}
+    \;\longrightarrow\; h = f^2 g,
+\end{equation*}
+a nudge to $x$ reaches $h$ by two routes, through $f$ and through $g$.
+Multiplying along each route and adding,
+\begin{equation}\label{eq:network}
+  \frac{dh}{dx} = \frac{\partial h}{\partial f}\frac{df}{dx}
+    + \frac{\partial h}{\partial g}\frac{dg}{dx}
+  = (2fg)(2x) + (f^2)\bigl(-\pi \sin \pi x\bigr).
+\end{equation}
+At $x = \tfrac13$: $f = \tfrac19$, $g = \tfrac12$, so the first route gives
+$\tfrac19 \cdot \tfrac23 = \tfrac{2}{27} \approx 0.0741$ and the second
+$\tfrac{1}{81} \cdot (-\tfrac{\sqrt3}{2}\pi) \approx -0.0336$, for a total of
+about $0.0405$. Writing $h = x^4 \cos \pi x$ and differentiating directly
+gives $4x^3 \cos \pi x - \pi x^4 \sin \pi x$, the same two terms.
+
+Large networks are handled the same way: every path from an input to the
+output contributes the product of the derivatives along it, and the paths
+add. Organising that sum efficiently, by working backwards from the output,
+is the backpropagation algorithm that trains neural networks.
+
+\section*{Exercises}
+\begin{enumerate}
+  \item For $f(x, y) = xy$ and $\mathbf r(t) = (t^2, t^3)$, compute
+    $\frac{d}{dt} f(\mathbf r(t))$ with \eqref{eq:chain}, then check it by
+    substituting first.
+  \item The temperature on a plate is $T(x, y) = 20 + x^2 - y$. A bug
+    crawls along $\mathbf r(t) = (1 + t,\ 2t)$. How fast does the
+    temperature it feels change at $t = 0$ and at $t = 1$?
+  \item In the scene's example, at which times $t$ in $[0, 2\pi)$ is
+    $h'(t) = 0$? Interpret them on the graph.
+  \item Compute $dh/dx$ at $x = \tfrac12$ for the network of
+    Section~\ref{sec:network}, by both routes.
+\end{enumerate}
+
+\subsection*{Answers}
+\begin{enumerate}
+  \item $f_x x' + f_y y' = t^3 \cdot 2t + t^2 \cdot 3t^2 = 5t^4$, and
+    indeed $f(\mathbf r(t)) = t^5$.
+  \item $\nabla T = (2x, -1)$ and $\mathbf r' = (1, 2)$. At $t = 0$ the bug
+    is at $(1, 0)$: $(2, -1) \cdot (1, 2) = 0$. At $t = 1$ it is at
+    $(2, 2)$: $(4, -1) \cdot (1, 2) = 2$ degrees per unit time.
+  \item $h'(t) = \cos t\,(\cos^2 t - 2 \sin^2 t) = 0$ when $\cos t = 0$
+    ($t = \pi/2, 3\pi/2$) or $\tan^2 t = \tfrac12$ (four times, starting
+    with $t \approx 0.615$). These are the highest and lowest points of the
+    lifted path and the two places where it levels off at height $0$.
+  \item $f = \tfrac14$, $g = 0$: the route through $f$ gives
+    $2fg \cdot 2x = 0$, the route through $g$ gives
+    $f^2 \cdot (-\pi) = -\tfrac{\pi}{16} \approx -0.196$.
+\end{enumerate}
+
+\end{document}

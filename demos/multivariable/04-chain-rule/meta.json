@@ -1,0 +1,24 @@
+{
+  "title": "The multivariable chain rule",
+  "series": "multivariable",
+  "order": 4,
+  "summary": "When the inputs of a function move along a path, the output changes at the rate of the gradient dotted with the velocity: each input's nudge contributes its partial derivative times its own rate, and the contributions add.",
+  "level": "intermediate",
+  "sources": [
+    {
+      "file": "_2018/mvcr.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2018/mvcr.py"
+    },
+    {
+      "file": "_2017/gradient.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2017/gradient.py"
+    }
+  ],
+  "video": {
+    "title": "Multivariable chain rule intuition | Khan Academy",
+    "url": "https://www.youtube.com/watch?v=hFvBZf-Jx28"
+  },
+  "thumbnail": {
+    "time": 29
+  }
+}
