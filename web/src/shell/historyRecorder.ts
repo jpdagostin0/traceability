@@ -1,5 +1,5 @@
 import type { FileEntry, FileStore } from '../files/types';
-import { fileHistory, fileKey, type HistoryKey } from '../files/history';
+import { fileHistory, fileKey, historyName, type HistoryKey } from '../files/history';
 import { editorText } from './editorText';
 import type { StoredText } from './storage';
 
@@ -73,6 +73,6 @@ export async function restoreRevision(store: FileStore, key: HistoryKey, data: U
     editor[1].set(new TextDecoder().decode(data));
     flushEditor(key);
   } else {
-    await store.write(key.slice('file:'.length), data);
+    await store.write(historyName(key), data);
   }
 }

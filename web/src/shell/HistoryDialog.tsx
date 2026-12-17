@@ -47,7 +47,7 @@ function useCurrent(key: HistoryKey): Uint8Array | null {
   const latex = useSyncExternalStore(editorText.latex.subscribe, editorText.latex.get);
   const lua = useSyncExternalStore(editorText.lua.subscribe, editorText.lua.get);
   const [data, setData] = useState<Uint8Array | null>(null);
-  const path = key.startsWith('file:') ? key.slice('file:'.length) : null;
+  const path = key.startsWith('file:') ? historyName(key) : null;
   const entry = path ? files.find((f) => f.path === path) : undefined;
 
   useEffect(() => {
