@@ -49,6 +49,7 @@ export function DocsPage({ target }: { target: string | null }) {
     }
     element.scrollIntoView({ block: 'start' });
     element.classList.remove('doc-flash');
+    // A reflow between removing and adding the class restarts the animation.
     void element.offsetWidth;
     element.classList.add('doc-flash');
   }, []);
