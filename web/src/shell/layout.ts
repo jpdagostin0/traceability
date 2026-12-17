@@ -4,9 +4,12 @@ import { storageKeys } from './defaults';
 
 export type TileId = 'latex' | 'lua' | 'typeset' | 'viewport';
 
-export const tileIds: TileId[] = ['latex', 'lua', 'typeset', 'viewport'];
+/** Every tile: the four with a `TileBar`, plus the Files tile. */
+export type PanelId = TileId | 'files';
 
-export type Layout = MosaicNode<TileId>;
+export const panelIds: PanelId[] = ['latex', 'lua', 'typeset', 'viewport', 'files'];
+
+export type Layout = MosaicNode<PanelId>;
 
 /** Sources on the left, what they produce on the right. */
 export const defaultLayout: Layout = {
@@ -14,25 +17,37 @@ export const defaultLayout: Layout = {
   direction: 'row',
   splitPercentages: [44, 56],
   children: [
-    { type: 'split', direction: 'column', splitPercentages: [45, 55], children: ['latex', 'lua'] },
+    { type: 'split', direction: 'column', splitPercentages: [40, 38, 22], children: ['latex', 'lua', 'files'] },
     { type: 'split', direction: 'column', splitPercentages: [50, 50], children: ['typeset', 'viewport'] },
   ],
 };
 
-/** A stored layout is only used if it still holds every tile exactly once. */
-function isComplete(layout: unknown): layout is Layout {
+/** Whether `layout` holds each of `ids` exactly once and nothing else. */
+function holdsExactly(layout: unknown, ids: readonly string[]): layout is Layout {
   try {
     const leaves = getLeaves(layout as Layout).map(String).sort();
-    return leaves.join() === [...tileIds].sort().join();
+    return leaves.join() === [...ids].sort().join();
   } catch {
     return false;
   }
 }
 
+/** A stored layout is only used if it still holds every tile exactly once. */
+const isComplete = (layout: unknown): layout is Layout => holdsExactly(layout, panelIds);
+
+/** Layouts saved before the Files tile existed get it below the Lua editor. */
+function withFiles(layout: Layout): Layout {
+  if (layout === 'lua') return { type: 'split', direction: 'column', splitPercentages: [65, 35], children: ['lua', 'files'] };
+  if (typeof layout !== 'object' || !('children' in layout)) return layout;
+  return { ...layout, children: layout.children.map(withFiles) };
+}
+
 function load(): Layout {
   try {
     const stored = JSON.parse(localStorage.getItem(storageKeys.layout) ?? 'null');
-    return isComplete(stored) ? stored : defaultLayout;
+    if (isComplete(stored)) return stored;
+    const tiles = panelIds.filter((id) => id !== 'files');
+    return holdsExactly(stored, tiles) ? withFiles(stored) : defaultLayout;
   } catch {
     return defaultLayout;
   }

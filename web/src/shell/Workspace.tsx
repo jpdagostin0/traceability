@@ -1,15 +1,17 @@
 import { Mosaic, MosaicWindow, type MosaicNode, type MosaicPath } from 'react-mosaic-component';
 import { ConfirmButton } from './buttons';
 import { defaultLatex, defaultLua } from './defaults';
-import type { TileId } from './layout';
+import { FilesPanel } from './FilesPanel';
+import { FilesTileBar } from './FilesTileBar';
+import type { PanelId } from './layout';
 import { LatexPanel, LuaPanel, TypesetPanel, ViewportPanel } from './panels';
 import { PdfButton } from './PdfButton';
 import { TileBar, tileInfo } from './TileBar';
 
 export interface WorkspaceProps {
-  layout: MosaicNode<TileId>;
-  onChange: (layout: MosaicNode<TileId> | null) => void;
-  onRelease: (layout: MosaicNode<TileId> | null) => void;
+  layout: MosaicNode<PanelId>;
+  onChange: (layout: MosaicNode<PanelId> | null) => void;
+  onRelease: (layout: MosaicNode<PanelId> | null) => void;
   latex: string;
   setLatex: (value: string) => void;
   lua: string;
@@ -30,7 +32,7 @@ function preview(title: string) {
   );
 }
 
-/** The four resizable, rearrangeable panels of the playground. */
+/** The resizable, rearrangeable panels of the playground. */
 export function Workspace({ layout, onChange, onRelease, latex, setLatex, lua, setLua }: WorkspaceProps) {
   const resetButton = (label: string, value: string, set: (v: string) => void) => (
     <ConfirmButton
@@ -41,7 +43,7 @@ export function Workspace({ layout, onChange, onRelease, latex, setLatex, lua, s
     />
   );
 
-  const content = (id: TileId) => {
+  const content = (id: PanelId) => {
     switch (id) {
       case 'latex':
         return <LatexPanel value={latex} onChange={setLatex} />;
@@ -51,35 +53,39 @@ export function Workspace({ layout, onChange, onRelease, latex, setLatex, lua, s
         return <TypesetPanel source={latex} />;
       case 'viewport':
         return <ViewportPanel />;
+      case 'files':
+        return <FilesPanel />;
     }
   };
 
-  const controls = (id: TileId) => {
+  const controls = (id: Exclude<PanelId, 'files'>) => {
     if (id === 'latex') return resetButton('the document', defaultLatex, setLatex);
     if (id === 'lua') return resetButton('the script', defaultLua, setLua);
     if (id === 'typeset') return <PdfButton source={latex} />;
     return null;
   };
 
-  const renderTile = (id: TileId, path: MosaicPath) => (
-    <MosaicWindow<TileId>
+  const title = (id: PanelId) => (id === 'files' ? 'Files' : tileInfo[id].title);
+
+  const renderTile = (id: PanelId, path: MosaicPath) => (
+    <MosaicWindow<PanelId>
       path={path}
-      title={tileInfo[id].title}
+      title={title(id)}
       className={`tile tile-${id}`}
       // react-dnd connects the drag source to this element, so it must be a plain DOM node.
       renderToolbar={() => (
         <div className="tile-bar">
-          <TileBar id={id} controls={controls(id)} />
+          {id === 'files' ? <FilesTileBar /> : <TileBar id={id} controls={controls(id)} />}
         </div>
       )}
-      renderPreview={() => preview(tileInfo[id].title)}
+      renderPreview={() => preview(title(id))}
     >
       {content(id)}
     </MosaicWindow>
   );
 
   return (
-    <Mosaic<TileId>
+    <Mosaic<PanelId>
       className="mosaic-monokai"
       value={layout}
       onChange={onChange}
