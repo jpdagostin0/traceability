@@ -47,8 +47,18 @@ text(optionalEncoding?:any):string|Uint8Array {
   return this.bb!.__string(this.bb_pos + offset, optionalEncoding);
 }
 
+/**
+ * Border colour, `#rrggbb`; absent for the default.
+ */
+color():string|null
+color(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+color(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 10);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startLabel(builder:flatbuffers.Builder) {
-  builder.startObject(3);
+  builder.startObject(4);
 }
 
 static addU(builder:flatbuffers.Builder, u:number) {
@@ -63,17 +73,22 @@ static addText(builder:flatbuffers.Builder, textOffset:flatbuffers.Offset) {
   builder.addFieldOffset(2, textOffset, 0);
 }
 
+static addColor(builder:flatbuffers.Builder, colorOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(3, colorOffset, 0);
+}
+
 static endLabel(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 8) // text
   return offset;
 }
 
-static createLabel(builder:flatbuffers.Builder, u:number, v:number, textOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createLabel(builder:flatbuffers.Builder, u:number, v:number, textOffset:flatbuffers.Offset, colorOffset:flatbuffers.Offset):flatbuffers.Offset {
   Label.startLabel(builder);
   Label.addU(builder, u);
   Label.addV(builder, v);
   Label.addText(builder, textOffset);
+  Label.addColor(builder, colorOffset);
   return Label.endLabel(builder);
 }
 
@@ -81,7 +96,8 @@ unpack(): LabelT {
   return new LabelT(
     this.u(),
     this.v(),
-    this.text()
+    this.text(),
+    this.color()
   );
 }
 
@@ -90,6 +106,7 @@ unpackTo(_o: LabelT): void {
   _o.u = this.u();
   _o.v = this.v();
   _o.text = this.text();
+  _o.color = this.color();
 }
 }
 
@@ -97,17 +114,20 @@ export class LabelT implements flatbuffers.IGeneratedObject {
 constructor(
   public u: number = 0.0,
   public v: number = 0.0,
-  public text: string|Uint8Array|null = null
+  public text: string|Uint8Array|null = null,
+  public color: string|Uint8Array|null = null
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const text = (this.text !== null ? builder.createString(this.text!) : 0);
+  const color = (this.color !== null ? builder.createString(this.color!) : 0);
 
   return Label.createLabel(builder,
     this.u,
     this.v,
-    text
+    text,
+    color
   );
 }
 }

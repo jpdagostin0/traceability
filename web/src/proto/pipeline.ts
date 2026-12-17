@@ -2,9 +2,12 @@
 
 /* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any, @typescript-eslint/no-non-null-assertion */
 
+export { Callout, CalloutT } from './pipeline/callout.js';
 export { CameraChanged, CameraChangedT } from './pipeline/camera-changed.js';
+export { CameraMoved, CameraMovedT } from './pipeline/camera-moved.js';
 export { CameraPose, CameraPoseT } from './pipeline/camera-pose.js';
 export { Color, ColorT } from './pipeline/color.js';
+export { Dimension, DimensionT } from './pipeline/dimension.js';
 export { Easing } from './pipeline/easing.js';
 export { Evaluate, EvaluateT } from './pipeline/evaluate.js';
 export { ExportObj, ExportObjT } from './pipeline/export-obj.js';
@@ -31,6 +34,7 @@ export { SetCamera, SetCameraT } from './pipeline/set-camera.js';
 export { SetTexture, SetTextureT } from './pipeline/set-texture.js';
 export { SetTheme, SetThemeT } from './pipeline/set-theme.js';
 export { SetTool, SetToolT } from './pipeline/set-tool.js';
+export { Shape, ShapeT } from './pipeline/shape.js';
 export { Still, StillT } from './pipeline/still.js';
 export { Stroke, StrokeT } from './pipeline/stroke.js';
 export { TimelineSamples, TimelineSamplesT } from './pipeline/timeline-samples.js';

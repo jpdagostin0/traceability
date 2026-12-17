@@ -5,14 +5,6 @@ include "common.fbs";
 
 namespace pipeline;
 
-/// A freehand stroke in UV space. `points` holds u, v pairs; a NaN pair lifts
-/// the pen.
-table Stroke {
-  color: string;
-  width: float;
-  points: [float];
-}
-
 /// A label the user placed on the surface. `text` may contain `$...$` TeX.
 table UserLabel {
   u: float;

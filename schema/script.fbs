@@ -90,6 +90,47 @@ table Label {
   v: float;
   /// Text with inline TeX between dollar signs.
   text: string (required);
+  /// Border colour, `#rrggbb`; absent for the default.
+  color: string;
+}
+
+/// A label floating beside the model with a leader line to its anchor.
+table Callout {
+  /// World position the leader line points at.
+  anchor: Vec3 (required);
+  /// Where the text sits relative to the anchor, in world units; absent
+  /// leaves the placement to the viewport.
+  offset: Vec3;
+  /// Text with inline TeX between dollar signs.
+  text: string (required);
+  /// Border and leader colour, `#rrggbb`; absent for the default.
+  color: string;
+  /// Made by automatic annotation rather than by the script.
+  auto: bool;
+}
+
+table Dimension {
+  name: string (required);
+  value: double;
+}
+
+/// One shape drawn by the script: a built-in solid or a `pl:surface`.
+table Shape {
+  /// `sphere`, `box`, `surface`, ...
+  kind: string (required);
+  /// The shape's `name` option, or its kind.
+  name: string (required);
+  /// Its triangles are `first_triangle` up to `first_triangle + triangle_count`
+  /// of the frame mesh.
+  first_triangle: uint32;
+  triangle_count: uint32;
+  /// Key dimensions (`r`, `h`, ...) in world units.
+  dimensions: [Dimension];
+  /// World-space bounding box.
+  min: Vec3;
+  max: Vec3;
+  /// Enclosed volume; 0 for flat shapes.
+  volume: double;
 }
 
 table TrackValue {
@@ -101,7 +142,14 @@ table Frame {
   time: double;
   mesh: Mesh;
   labels: [Label];
-  /// Enclosed volume in cubic units (divergence theorem over the mesh).
+  /// Freehand strokes from `pl:stroke`, drawn into the annotation texture.
+  strokes: [Stroke];
+  /// Floating labels: `pl:callout` and automatic annotations.
+  callouts: [Callout];
+  /// What was drawn, in draw order.
+  shapes: [Shape];
+  /// Enclosed volume in cubic units (divergence theorem over the mesh),
+  /// leaving out flat shapes.
   volume: double;
   /// Surface area in square units.
   area: double;

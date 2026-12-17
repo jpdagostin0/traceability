@@ -5,6 +5,7 @@
 import * as flatbuffers from 'flatbuffers';
 
 import { CameraChanged, CameraChangedT } from './camera-changed.js';
+import { CameraMoved, CameraMovedT } from './camera-moved.js';
 import { Pick, PickT } from './pick.js';
 import { Still, StillT } from './still.js';
 import { ViewEventBody, unionToViewEventBody, unionListToViewEventBody } from './view-event-body.js';
@@ -89,7 +90,7 @@ unpackTo(_o: ViewEventT): void {
 export class ViewEventT implements flatbuffers.IGeneratedObject {
 constructor(
   public bodyType: ViewEventBody = ViewEventBody.NONE,
-  public body: CameraChangedT|PickT|StillT|ViewReadyT|null = null
+  public body: CameraChangedT|CameraMovedT|PickT|StillT|ViewReadyT|null = null
 ){}
 
 

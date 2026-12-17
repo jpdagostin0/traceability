@@ -5,5 +5,11 @@
 export enum PickPhase {
   Down = 0,
   Move = 1,
-  Up = 2
+  Up = 2,
+
+  /**
+   * The pointer moved with no button held; sent whenever what is under it
+   * changes, `hit = false` once it leaves the model.
+   */
+  Hover = 3
 }

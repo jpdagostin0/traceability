@@ -24,6 +24,8 @@ pub mod pipeline {
     pub use self::color_generated::*;
     mod project_file_generated;
     pub use self::project_file_generated::*;
+    mod stroke_generated;
+    pub use self::stroke_generated::*;
     mod camera_pose_generated;
     pub use self::camera_pose_generated::*;
     mod load_script_generated;
@@ -46,6 +48,12 @@ pub mod pipeline {
     pub use self::mesh_generated::*;
     mod label_generated;
     pub use self::label_generated::*;
+    mod callout_generated;
+    pub use self::callout_generated::*;
+    mod dimension_generated;
+    pub use self::dimension_generated::*;
+    mod shape_generated;
+    pub use self::shape_generated::*;
     mod track_value_generated;
     pub use self::track_value_generated::*;
     mod frame_generated;
@@ -80,10 +88,10 @@ pub mod pipeline {
     pub use self::camera_changed_generated::*;
     mod still_generated;
     pub use self::still_generated::*;
+    mod camera_moved_generated;
+    pub use self::camera_moved_generated::*;
     mod view_event_generated;
     pub use self::view_event_generated::*;
-    mod stroke_generated;
-    pub use self::stroke_generated::*;
     mod user_label_generated;
     pub use self::user_label_generated::*;
     mod project_generated;

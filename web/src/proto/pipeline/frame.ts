@@ -4,8 +4,11 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { Callout, CalloutT } from './callout.js';
 import { Label, LabelT } from './label.js';
 import { Mesh, MeshT } from './mesh.js';
+import { Shape, ShapeT } from './shape.js';
+import { Stroke, StrokeT } from './stroke.js';
 import { TrackValue, TrackValueT } from './track-value.js';
 
 
@@ -48,10 +51,50 @@ labelsLength():number {
 }
 
 /**
- * Enclosed volume in cubic units (divergence theorem over the mesh).
+ * Freehand strokes from `pl:stroke`, drawn into the annotation texture.
+ */
+strokes(index: number, obj?:Stroke):Stroke|null {
+  const offset = this.bb!.__offset(this.bb_pos, 10);
+  return offset ? (obj || new Stroke()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+strokesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 10);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Floating labels: `pl:callout` and automatic annotations.
+ */
+callouts(index: number, obj?:Callout):Callout|null {
+  const offset = this.bb!.__offset(this.bb_pos, 12);
+  return offset ? (obj || new Callout()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+calloutsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 12);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * What was drawn, in draw order.
+ */
+shapes(index: number, obj?:Shape):Shape|null {
+  const offset = this.bb!.__offset(this.bb_pos, 14);
+  return offset ? (obj || new Shape()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+shapesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 14);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
+/**
+ * Enclosed volume in cubic units (divergence theorem over the mesh),
+ * leaving out flat shapes.
  */
 volume():number {
-  const offset = this.bb!.__offset(this.bb_pos, 10);
+  const offset = this.bb!.__offset(this.bb_pos, 16);
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
 }
 
@@ -59,7 +102,7 @@ volume():number {
  * Surface area in square units.
  */
 area():number {
-  const offset = this.bb!.__offset(this.bb_pos, 12);
+  const offset = this.bb!.__offset(this.bb_pos, 18);
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
 }
 
@@ -67,17 +110,17 @@ area():number {
  * Every declared track evaluated at `time`.
  */
 values(index: number, obj?:TrackValue):TrackValue|null {
-  const offset = this.bb!.__offset(this.bb_pos, 14);
+  const offset = this.bb!.__offset(this.bb_pos, 20);
   return offset ? (obj || new TrackValue()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
 }
 
 valuesLength():number {
-  const offset = this.bb!.__offset(this.bb_pos, 14);
+  const offset = this.bb!.__offset(this.bb_pos, 20);
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
 static startFrame(builder:flatbuffers.Builder) {
-  builder.startObject(6);
+  builder.startObject(9);
 }
 
 static addTime(builder:flatbuffers.Builder, time:number) {
@@ -104,16 +147,64 @@ static startLabelsVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addStrokes(builder:flatbuffers.Builder, strokesOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(3, strokesOffset, 0);
+}
+
+static createStrokesVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startStrokesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addCallouts(builder:flatbuffers.Builder, calloutsOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(4, calloutsOffset, 0);
+}
+
+static createCalloutsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startCalloutsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
+static addShapes(builder:flatbuffers.Builder, shapesOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(5, shapesOffset, 0);
+}
+
+static createShapesVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startShapesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static addVolume(builder:flatbuffers.Builder, volume:number) {
-  builder.addFieldFloat64(3, volume, 0.0);
+  builder.addFieldFloat64(6, volume, 0.0);
 }
 
 static addArea(builder:flatbuffers.Builder, area:number) {
-  builder.addFieldFloat64(4, area, 0.0);
+  builder.addFieldFloat64(7, area, 0.0);
 }
 
 static addValues(builder:flatbuffers.Builder, valuesOffset:flatbuffers.Offset) {
-  builder.addFieldOffset(5, valuesOffset, 0);
+  builder.addFieldOffset(8, valuesOffset, 0);
 }
 
 static createValuesVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
@@ -139,6 +230,9 @@ unpack(): FrameT {
     this.time(),
     (this.mesh() !== null ? this.mesh()!.unpack() : null),
     this.bb!.createObjList<Label, LabelT>(this.labels.bind(this), this.labelsLength()),
+    this.bb!.createObjList<Stroke, StrokeT>(this.strokes.bind(this), this.strokesLength()),
+    this.bb!.createObjList<Callout, CalloutT>(this.callouts.bind(this), this.calloutsLength()),
+    this.bb!.createObjList<Shape, ShapeT>(this.shapes.bind(this), this.shapesLength()),
     this.volume(),
     this.area(),
     this.bb!.createObjList<TrackValue, TrackValueT>(this.values.bind(this), this.valuesLength())
@@ -150,6 +244,9 @@ unpackTo(_o: FrameT): void {
   _o.time = this.time();
   _o.mesh = (this.mesh() !== null ? this.mesh()!.unpack() : null);
   _o.labels = this.bb!.createObjList<Label, LabelT>(this.labels.bind(this), this.labelsLength());
+  _o.strokes = this.bb!.createObjList<Stroke, StrokeT>(this.strokes.bind(this), this.strokesLength());
+  _o.callouts = this.bb!.createObjList<Callout, CalloutT>(this.callouts.bind(this), this.calloutsLength());
+  _o.shapes = this.bb!.createObjList<Shape, ShapeT>(this.shapes.bind(this), this.shapesLength());
   _o.volume = this.volume();
   _o.area = this.area();
   _o.values = this.bb!.createObjList<TrackValue, TrackValueT>(this.values.bind(this), this.valuesLength());
@@ -161,6 +258,9 @@ constructor(
   public time: number = 0.0,
   public mesh: MeshT|null = null,
   public labels: (LabelT)[] = [],
+  public strokes: (StrokeT)[] = [],
+  public callouts: (CalloutT)[] = [],
+  public shapes: (ShapeT)[] = [],
   public volume: number = 0.0,
   public area: number = 0.0,
   public values: (TrackValueT)[] = []
@@ -170,12 +270,18 @@ constructor(
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const mesh = (this.mesh !== null ? this.mesh!.pack(builder) : 0);
   const labels = Frame.createLabelsVector(builder, builder.createObjectOffsetList(this.labels));
+  const strokes = Frame.createStrokesVector(builder, builder.createObjectOffsetList(this.strokes));
+  const callouts = Frame.createCalloutsVector(builder, builder.createObjectOffsetList(this.callouts));
+  const shapes = Frame.createShapesVector(builder, builder.createObjectOffsetList(this.shapes));
   const values = Frame.createValuesVector(builder, builder.createObjectOffsetList(this.values));
 
   Frame.startFrame(builder);
   Frame.addTime(builder, this.time);
   Frame.addMesh(builder, mesh);
   Frame.addLabels(builder, labels);
+  Frame.addStrokes(builder, strokes);
+  Frame.addCallouts(builder, callouts);
+  Frame.addShapes(builder, shapes);
   Frame.addVolume(builder, this.volume);
   Frame.addArea(builder, this.area);
   Frame.addValues(builder, values);

@@ -7,14 +7,15 @@ use super::*;
 pub const ENUM_MIN_PICK_PHASE: u8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_PICK_PHASE: u8 = 2;
+pub const ENUM_MAX_PICK_PHASE: u8 = 3;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_PICK_PHASE: [PickPhase; 3] = [
+pub const ENUM_VALUES_PICK_PHASE: [PickPhase; 4] = [
     PickPhase::Down,
     PickPhase::Move,
     PickPhase::Up,
+    PickPhase::Hover,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -26,13 +27,17 @@ impl PickPhase {
     pub const Down: Self = Self(0);
     pub const Move: Self = Self(1);
     pub const Up: Self = Self(2);
+    /// The pointer moved with no button held; sent whenever what is under it
+    /// changes, `hit = false` once it leaves the model.
+    pub const Hover: Self = Self(3);
 
     pub const ENUM_MIN: u8 = 0;
-    pub const ENUM_MAX: u8 = 2;
+    pub const ENUM_MAX: u8 = 3;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::Down,
         Self::Move,
         Self::Up,
+        Self::Hover,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -41,6 +46,7 @@ impl PickPhase {
             Self::Down => Some("Down"),
             Self::Move => Some("Move"),
             Self::Up => Some("Up"),
+            Self::Hover => Some("Hover"),
             _ => None,
         }
     }

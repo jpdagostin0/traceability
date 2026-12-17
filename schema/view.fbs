@@ -34,7 +34,13 @@ table SetTool {
   tool: Tool;
 }
 
-table ResetCamera {}
+/// Frames the whole model, easing there. Without `angles` (yaw, pitch in
+/// radians) the camera returns to its default three-quarter view, unless
+/// `keep_angles` asks to only refit the distance and focus.
+table ResetCamera {
+  angles: Vec2;
+  keep_angles: bool;
+}
 
 /// Moves the interactive camera, without animation.
 table SetCamera {
@@ -72,6 +78,9 @@ enum PickPhase: ubyte {
   Down,
   Move,
   Up,
+  /// The pointer moved with no button held; sent whenever what is under it
+  /// changes, `hit = false` once it leaves the model.
+  Hover,
 }
 
 /// The pointer ray tested against the model.
@@ -81,6 +90,8 @@ table Pick {
   uv: Vec2;
   position: Vec3;
   normal: Vec3;
+  /// Index of the triangle hit in the frame mesh, -1 without a hit.
+  triangle: int32 = -1;
 }
 
 table ViewReady {
@@ -102,11 +113,20 @@ table Still {
   rgba: [ubyte];
 }
 
+/// The interactive camera moved this frame, for overlays that follow the
+/// model (callouts). Sent at most once per rendered frame while it moves.
+table CameraMoved {
+  pose: CameraPose (required);
+  /// Vertical field of view in radians.
+  fov: float;
+}
+
 union ViewEventBody {
   ViewReady,
   Pick,
   CameraChanged,
   Still,
+  CameraMoved,
 }
 
 table ViewEvent {

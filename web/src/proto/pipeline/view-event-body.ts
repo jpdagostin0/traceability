@@ -3,6 +3,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any, @typescript-eslint/no-non-null-assertion */
 
 import { CameraChanged, CameraChangedT } from './camera-changed.js';
+import { CameraMoved, CameraMovedT } from './camera-moved.js';
 import { Pick, PickT } from './pick.js';
 import { Still, StillT } from './still.js';
 import { ViewReady, ViewReadyT } from './view-ready.js';
@@ -13,34 +14,37 @@ export enum ViewEventBody {
   ViewReady = 1,
   Pick = 2,
   CameraChanged = 3,
-  Still = 4
+  Still = 4,
+  CameraMoved = 5
 }
 
 export function unionToViewEventBody(
   type: ViewEventBody,
-  accessor: (obj:CameraChanged|Pick|Still|ViewReady) => CameraChanged|Pick|Still|ViewReady|null
-): CameraChanged|Pick|Still|ViewReady|null {
+  accessor: (obj:CameraChanged|CameraMoved|Pick|Still|ViewReady) => CameraChanged|CameraMoved|Pick|Still|ViewReady|null
+): CameraChanged|CameraMoved|Pick|Still|ViewReady|null {
   switch(ViewEventBody[type]) {
     case 'NONE': return null; 
     case 'ViewReady': return accessor(new ViewReady())! as ViewReady;
     case 'Pick': return accessor(new Pick())! as Pick;
     case 'CameraChanged': return accessor(new CameraChanged())! as CameraChanged;
     case 'Still': return accessor(new Still())! as Still;
+    case 'CameraMoved': return accessor(new CameraMoved())! as CameraMoved;
     default: return null;
   }
 }
 
 export function unionListToViewEventBody(
   type: ViewEventBody, 
-  accessor: (index: number, obj:CameraChanged|Pick|Still|ViewReady) => CameraChanged|Pick|Still|ViewReady|null, 
+  accessor: (index: number, obj:CameraChanged|CameraMoved|Pick|Still|ViewReady) => CameraChanged|CameraMoved|Pick|Still|ViewReady|null, 
   index: number
-): CameraChanged|Pick|Still|ViewReady|null {
+): CameraChanged|CameraMoved|Pick|Still|ViewReady|null {
   switch(ViewEventBody[type]) {
     case 'NONE': return null; 
     case 'ViewReady': return accessor(index, new ViewReady())! as ViewReady;
     case 'Pick': return accessor(index, new Pick())! as Pick;
     case 'CameraChanged': return accessor(index, new CameraChanged())! as CameraChanged;
     case 'Still': return accessor(index, new Still())! as Still;
+    case 'CameraMoved': return accessor(index, new CameraMoved())! as CameraMoved;
     default: return null;
   }
 }

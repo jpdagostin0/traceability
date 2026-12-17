@@ -23,9 +23,12 @@ impl<'a> Frame<'a> {
     pub const VT_TIME: ::flatbuffers::VOffsetT = 4;
     pub const VT_MESH: ::flatbuffers::VOffsetT = 6;
     pub const VT_LABELS: ::flatbuffers::VOffsetT = 8;
-    pub const VT_VOLUME: ::flatbuffers::VOffsetT = 10;
-    pub const VT_AREA: ::flatbuffers::VOffsetT = 12;
-    pub const VT_VALUES: ::flatbuffers::VOffsetT = 14;
+    pub const VT_STROKES: ::flatbuffers::VOffsetT = 10;
+    pub const VT_CALLOUTS: ::flatbuffers::VOffsetT = 12;
+    pub const VT_SHAPES: ::flatbuffers::VOffsetT = 14;
+    pub const VT_VOLUME: ::flatbuffers::VOffsetT = 16;
+    pub const VT_AREA: ::flatbuffers::VOffsetT = 18;
+    pub const VT_VALUES: ::flatbuffers::VOffsetT = 20;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -42,6 +45,9 @@ impl<'a> Frame<'a> {
         builder.add_volume(args.volume);
         builder.add_time(args.time);
         if let Some(x) = args.values { builder.add_values(x); }
+        if let Some(x) = args.shapes { builder.add_shapes(x); }
+        if let Some(x) = args.callouts { builder.add_callouts(x); }
+        if let Some(x) = args.strokes { builder.add_strokes(x); }
         if let Some(x) = args.labels { builder.add_labels(x); }
         if let Some(x) = args.mesh { builder.add_mesh(x); }
         builder.finish()
@@ -55,6 +61,15 @@ impl<'a> Frame<'a> {
         let labels = self.labels().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let strokes = self.strokes().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let callouts = self.callouts().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
+        let shapes = self.shapes().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         let volume = self.volume();
         let area = self.area();
         let values = self.values().map(|x| {
@@ -64,6 +79,9 @@ impl<'a> Frame<'a> {
             time,
             mesh,
             labels,
+            strokes,
+            callouts,
+            shapes,
             volume,
             area,
             values,
@@ -94,7 +112,35 @@ impl<'a> Frame<'a> {
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<Label>>>>(Frame::VT_LABELS, None)}
     }
 
-    /// Enclosed volume in cubic units (divergence theorem over the mesh).
+    /// Freehand strokes from `pl:stroke`, drawn into the annotation texture.
+    #[inline]
+    pub fn strokes(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<Stroke<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<Stroke>>>>(Frame::VT_STROKES, None)}
+    }
+
+    /// Floating labels: `pl:callout` and automatic annotations.
+    #[inline]
+    pub fn callouts(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<Callout<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<Callout>>>>(Frame::VT_CALLOUTS, None)}
+    }
+
+    /// What was drawn, in draw order.
+    #[inline]
+    pub fn shapes(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<Shape<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<Shape>>>>(Frame::VT_SHAPES, None)}
+    }
+
+    /// Enclosed volume in cubic units (divergence theorem over the mesh),
+    /// leaving out flat shapes.
     #[inline]
     pub fn volume(&self) -> f64 {
         // Safety:
@@ -131,6 +177,9 @@ impl ::flatbuffers::Verifiable for Frame<'_> {
             .visit_field::<f64>("time", Self::VT_TIME, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<Mesh>>("mesh", Self::VT_MESH, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<Label>>>>("labels", Self::VT_LABELS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<Stroke>>>>("strokes", Self::VT_STROKES, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<Callout>>>>("callouts", Self::VT_CALLOUTS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<Shape>>>>("shapes", Self::VT_SHAPES, false)?
             .visit_field::<f64>("volume", Self::VT_VOLUME, false)?
             .visit_field::<f64>("area", Self::VT_AREA, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<TrackValue>>>>("values", Self::VT_VALUES, false)?
@@ -143,6 +192,9 @@ pub struct FrameArgs<'a> {
     pub time: f64,
     pub mesh: Option<::flatbuffers::WIPOffset<Mesh<'a>>>,
     pub labels: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<Label<'a>>>>>,
+    pub strokes: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<Stroke<'a>>>>>,
+    pub callouts: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<Callout<'a>>>>>,
+    pub shapes: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<Shape<'a>>>>>,
     pub volume: f64,
     pub area: f64,
     pub values: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<TrackValue<'a>>>>>,
@@ -155,6 +207,9 @@ impl<'a> Default for FrameArgs<'a> {
             time: 0.0,
             mesh: None,
             labels: None,
+            strokes: None,
+            callouts: None,
+            shapes: None,
             volume: 0.0,
             area: 0.0,
             values: None,
@@ -181,6 +236,21 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> FrameBuilder<'a, 'b, A> {
     #[inline]
     pub fn add_labels(&mut self, labels: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<Label<'b >>>>) {
         self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(Frame::VT_LABELS, labels);
+    }
+
+    #[inline]
+    pub fn add_strokes(&mut self, strokes: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<Stroke<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(Frame::VT_STROKES, strokes);
+    }
+
+    #[inline]
+    pub fn add_callouts(&mut self, callouts: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<Callout<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(Frame::VT_CALLOUTS, callouts);
+    }
+
+    #[inline]
+    pub fn add_shapes(&mut self, shapes: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<Shape<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(Frame::VT_SHAPES, shapes);
     }
 
     #[inline]
@@ -220,6 +290,9 @@ impl ::core::fmt::Debug for Frame<'_> {
         ds.field("time", &self.time());
         ds.field("mesh", &self.mesh());
         ds.field("labels", &self.labels());
+        ds.field("strokes", &self.strokes());
+        ds.field("callouts", &self.callouts());
+        ds.field("shapes", &self.shapes());
         ds.field("volume", &self.volume());
         ds.field("area", &self.area());
         ds.field("values", &self.values());
@@ -233,6 +306,9 @@ pub struct FrameT {
     pub time: f64,
     pub mesh: Option<alloc::boxed::Box<MeshT>>,
     pub labels: Option<alloc::vec::Vec<LabelT>>,
+    pub strokes: Option<alloc::vec::Vec<StrokeT>>,
+    pub callouts: Option<alloc::vec::Vec<CalloutT>>,
+    pub shapes: Option<alloc::vec::Vec<ShapeT>>,
     pub volume: f64,
     pub area: f64,
     pub values: Option<alloc::vec::Vec<TrackValueT>>,
@@ -244,6 +320,9 @@ impl Default for FrameT {
             time: 0.0,
             mesh: None,
             labels: None,
+            strokes: None,
+            callouts: None,
+            shapes: None,
             volume: 0.0,
             area: 0.0,
             values: None,
@@ -263,6 +342,15 @@ impl FrameT {
         let labels = self.labels.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let strokes = self.strokes.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let callouts = self.callouts.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
+        let shapes = self.shapes.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         let volume = self.volume;
         let area = self.area;
         let values = self.values.as_ref().map(|x|{
@@ -272,6 +360,9 @@ impl FrameT {
             time,
             mesh,
             labels,
+            strokes,
+            callouts,
+            shapes,
             volume,
             area,
             values,

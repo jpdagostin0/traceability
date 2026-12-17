@@ -55,8 +55,16 @@ normal(obj?:Vec3):Vec3|null {
   return offset ? (obj || new Vec3()).__init(this.bb_pos + offset, this.bb!) : null;
 }
 
+/**
+ * Index of the triangle hit in the frame mesh, -1 without a hit.
+ */
+triangle():number {
+  const offset = this.bb!.__offset(this.bb_pos, 14);
+  return offset ? this.bb!.readInt32(this.bb_pos + offset) : -1;
+}
+
 static startPick(builder:flatbuffers.Builder) {
-  builder.startObject(5);
+  builder.startObject(6);
 }
 
 static addPhase(builder:flatbuffers.Builder, phase:PickPhase) {
@@ -79,6 +87,10 @@ static addNormal(builder:flatbuffers.Builder, normalOffset:flatbuffers.Offset) {
   builder.addFieldStruct(4, normalOffset, 0);
 }
 
+static addTriangle(builder:flatbuffers.Builder, triangle:number) {
+  builder.addFieldInt32(5, triangle, -1);
+}
+
 static endPick(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -91,7 +103,8 @@ unpack(): PickT {
     this.hit(),
     (this.uv() !== null ? this.uv()!.unpack() : null),
     (this.position() !== null ? this.position()!.unpack() : null),
-    (this.normal() !== null ? this.normal()!.unpack() : null)
+    (this.normal() !== null ? this.normal()!.unpack() : null),
+    this.triangle()
   );
 }
 
@@ -102,6 +115,7 @@ unpackTo(_o: PickT): void {
   _o.uv = (this.uv() !== null ? this.uv()!.unpack() : null);
   _o.position = (this.position() !== null ? this.position()!.unpack() : null);
   _o.normal = (this.normal() !== null ? this.normal()!.unpack() : null);
+  _o.triangle = this.triangle();
 }
 }
 
@@ -111,7 +125,8 @@ constructor(
   public hit: boolean = false,
   public uv: Vec2T|null = null,
   public position: Vec3T|null = null,
-  public normal: Vec3T|null = null
+  public normal: Vec3T|null = null,
+  public triangle: number = -1
 ){}
 
 
@@ -122,6 +137,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   Pick.addUv(builder, (this.uv !== null ? this.uv!.pack(builder) : 0));
   Pick.addPosition(builder, (this.position !== null ? this.position!.pack(builder) : 0));
   Pick.addNormal(builder, (this.normal !== null ? this.normal!.pack(builder) : 0));
+  Pick.addTriangle(builder, this.triangle);
 
   return Pick.endPick(builder);
 }

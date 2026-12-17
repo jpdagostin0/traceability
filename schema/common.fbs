@@ -27,6 +27,16 @@ table ProjectFile {
   data: [ubyte];
 }
 
+/// A freehand stroke in UV space. `points` holds u, v pairs; a NaN pair lifts
+/// the pen (only in share links: scripts write one stroke per pen-down).
+table Stroke {
+  /// CSS colour, `#rrggbb` from scripts.
+  color: string;
+  /// Line width in annotation texture pixels.
+  width: float;
+  points: [float];
+}
+
 /// An orbit camera: it looks at `focus` from `radius` away. `yaw` turns about
 /// the world `y` axis and `pitch` tilts up from the horizon, both in radians.
 /// The vertical field of view is fixed by the view.

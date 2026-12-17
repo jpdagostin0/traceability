@@ -7,16 +7,17 @@ use super::*;
 pub const ENUM_MIN_VIEW_EVENT_BODY: u8 = 0;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
-pub const ENUM_MAX_VIEW_EVENT_BODY: u8 = 4;
+pub const ENUM_MAX_VIEW_EVENT_BODY: u8 = 5;
 
 #[deprecated(since = "2.0.0", note = "Use associated constants instead. This will no longer be generated in 2021.")]
 #[allow(non_camel_case_types)]
-pub const ENUM_VALUES_VIEW_EVENT_BODY: [ViewEventBody; 5] = [
+pub const ENUM_VALUES_VIEW_EVENT_BODY: [ViewEventBody; 6] = [
     ViewEventBody::NONE,
     ViewEventBody::ViewReady,
     ViewEventBody::Pick,
     ViewEventBody::CameraChanged,
     ViewEventBody::Still,
+    ViewEventBody::CameraMoved,
 ];
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
@@ -30,15 +31,17 @@ impl ViewEventBody {
     pub const Pick: Self = Self(2);
     pub const CameraChanged: Self = Self(3);
     pub const Still: Self = Self(4);
+    pub const CameraMoved: Self = Self(5);
 
     pub const ENUM_MIN: u8 = 0;
-    pub const ENUM_MAX: u8 = 4;
+    pub const ENUM_MAX: u8 = 5;
     pub const ENUM_VALUES: &'static [Self] = &[
         Self::NONE,
         Self::ViewReady,
         Self::Pick,
         Self::CameraChanged,
         Self::Still,
+        Self::CameraMoved,
     ];
 
     /// Returns the variant's name or "" if unknown.
@@ -49,6 +52,7 @@ impl ViewEventBody {
             Self::Pick => Some("Pick"),
             Self::CameraChanged => Some("CameraChanged"),
             Self::Still => Some("Still"),
+            Self::CameraMoved => Some("CameraMoved"),
             _ => None,
         }
     }
@@ -121,6 +125,7 @@ pub enum ViewEventBodyT {
     Pick(alloc::boxed::Box<PickT>),
     CameraChanged(alloc::boxed::Box<CameraChangedT>),
     Still(alloc::boxed::Box<StillT>),
+    CameraMoved(alloc::boxed::Box<CameraMovedT>),
 }
 
 impl Default for ViewEventBodyT {
@@ -137,6 +142,7 @@ impl ViewEventBodyT {
             Self::Pick(_) => ViewEventBody::Pick,
             Self::CameraChanged(_) => ViewEventBody::CameraChanged,
             Self::Still(_) => ViewEventBody::Still,
+            Self::CameraMoved(_) => ViewEventBody::CameraMoved,
         }
     }
 
@@ -147,6 +153,7 @@ impl ViewEventBodyT {
             Self::Pick(v) => Some(v.pack(fbb).as_union_value()),
             Self::CameraChanged(v) => Some(v.pack(fbb).as_union_value()),
             Self::Still(v) => Some(v.pack(fbb).as_union_value()),
+            Self::CameraMoved(v) => Some(v.pack(fbb).as_union_value()),
         }
     }
 
@@ -244,6 +251,30 @@ impl ViewEventBodyT {
     /// If the union variant matches, return a mutable reference to the StillT.
     pub fn as_still_mut(&mut self) -> Option<&mut StillT> {
         if let Self::Still(v) = self { Some(v.as_mut()) } else { None }
+    }
+
+    /// If the union variant matches, return the owned CameraMovedT, setting the union to NONE.
+    pub fn take_camera_moved(&mut self) -> Option<alloc::boxed::Box<CameraMovedT>> {
+        if let Self::CameraMoved(_) = self {
+            let v = ::core::mem::replace(self, Self::NONE);
+            if let Self::CameraMoved(w) = v {
+                Some(w)
+            } else {
+                unreachable!()
+            }
+        } else {
+            None
+        }
+    }
+
+    /// If the union variant matches, return a reference to the CameraMovedT.
+    pub fn as_camera_moved(&self) -> Option<&CameraMovedT> {
+        if let Self::CameraMoved(v) = self { Some(v.as_ref()) } else { None }
+    }
+
+    /// If the union variant matches, return a mutable reference to the CameraMovedT.
+    pub fn as_camera_moved_mut(&mut self) -> Option<&mut CameraMovedT> {
+        if let Self::CameraMoved(v) = self { Some(v.as_mut()) } else { None }
     }
 }
 

@@ -6,7 +6,7 @@ use super::*;
 pub enum StrokeOffset {}
 
 /// A freehand stroke in UV space. `points` holds u, v pairs; a NaN pair lifts
-/// the pen.
+/// the pen (only in share links: scripts write one stroke per pen-down).
 #[derive(Copy, Clone, PartialEq)]
 pub struct Stroke<'a> {
     pub _tab: ::flatbuffers::Table<'a>,
@@ -58,6 +58,7 @@ impl<'a> Stroke<'a> {
         }
     }
 
+    /// CSS colour, `#rrggbb` from scripts.
     #[inline]
     pub fn color(&self) -> Option<&'a str> {
         // Safety:
@@ -66,6 +67,7 @@ impl<'a> Stroke<'a> {
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(Stroke::VT_COLOR, None)}
     }
 
+    /// Line width in annotation texture pixels.
     #[inline]
     pub fn width(&self) -> f32 {
         // Safety:

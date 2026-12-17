@@ -24,6 +24,7 @@ impl<'a> Label<'a> {
     pub const VT_U: ::flatbuffers::VOffsetT = 4;
     pub const VT_V: ::flatbuffers::VOffsetT = 6;
     pub const VT_TEXT: ::flatbuffers::VOffsetT = 8;
+    pub const VT_COLOR: ::flatbuffers::VOffsetT = 10;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -36,6 +37,7 @@ impl<'a> Label<'a> {
         args: &'args LabelArgs<'args>
     ) -> ::flatbuffers::WIPOffset<Label<'bldr>> {
         let mut builder = LabelBuilder::new(_fbb);
+        if let Some(x) = args.color { builder.add_color(x); }
         if let Some(x) = args.text { builder.add_text(x); }
         builder.add_v(args.v);
         builder.add_u(args.u);
@@ -49,10 +51,14 @@ impl<'a> Label<'a> {
             let x = self.text();
             alloc::string::ToString::to_string(x)
         };
+        let color = self.color().map(|x| {
+            alloc::string::ToString::to_string(x)
+        });
         LabelT {
             u,
             v,
             text,
+            color,
         }
     }
 
@@ -80,6 +86,15 @@ impl<'a> Label<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(Label::VT_TEXT, None).unwrap()}
     }
+
+    /// Border colour, `#rrggbb`; absent for the default.
+    #[inline]
+    pub fn color(&self) -> Option<&'a str> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(Label::VT_COLOR, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for Label<'_> {
@@ -91,6 +106,7 @@ impl ::flatbuffers::Verifiable for Label<'_> {
             .visit_field::<f32>("u", Self::VT_U, false)?
             .visit_field::<f32>("v", Self::VT_V, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("text", Self::VT_TEXT, true)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("color", Self::VT_COLOR, false)?
             .finish();
         Ok(())
     }
@@ -100,6 +116,7 @@ pub struct LabelArgs<'a> {
     pub u: f32,
     pub v: f32,
     pub text: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub color: Option<::flatbuffers::WIPOffset<&'a str>>,
 }
 
 impl<'a> Default for LabelArgs<'a> {
@@ -109,6 +126,7 @@ impl<'a> Default for LabelArgs<'a> {
             u: 0.0,
             v: 0.0,
             text: None, // required field
+            color: None,
         }
     }
 }
@@ -135,6 +153,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> LabelBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_color(&mut self, color: ::flatbuffers::WIPOffset<&'b  str>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(Label::VT_COLOR, color);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> LabelBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         LabelBuilder {
@@ -157,6 +180,7 @@ impl ::core::fmt::Debug for Label<'_> {
         ds.field("u", &self.u());
         ds.field("v", &self.v());
         ds.field("text", &self.text());
+        ds.field("color", &self.color());
         ds.finish()
     }
 }
@@ -167,6 +191,7 @@ pub struct LabelT {
     pub u: f32,
     pub v: f32,
     pub text: alloc::string::String,
+    pub color: Option<alloc::string::String>,
 }
 
 impl Default for LabelT {
@@ -175,6 +200,7 @@ impl Default for LabelT {
             u: 0.0,
             v: 0.0,
             text: alloc::string::ToString::to_string(""),
+            color: None,
         }
     }
 }
@@ -190,10 +216,14 @@ impl LabelT {
             let x = &self.text;
             _fbb.create_string(x)
         });
+        let color = self.color.as_ref().map(|x|{
+            _fbb.create_string(x)
+        });
         Label::create(_fbb, &LabelArgs{
             u,
             v,
             text,
+            color,
         })
     }
 }

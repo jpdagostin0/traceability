@@ -26,6 +26,7 @@ impl<'a> Pick<'a> {
     pub const VT_UV: ::flatbuffers::VOffsetT = 8;
     pub const VT_POSITION: ::flatbuffers::VOffsetT = 10;
     pub const VT_NORMAL: ::flatbuffers::VOffsetT = 12;
+    pub const VT_TRIANGLE: ::flatbuffers::VOffsetT = 14;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -38,6 +39,7 @@ impl<'a> Pick<'a> {
         args: &'args PickArgs<'args>
     ) -> ::flatbuffers::WIPOffset<Pick<'bldr>> {
         let mut builder = PickBuilder::new(_fbb);
+        builder.add_triangle(args.triangle);
         if let Some(x) = args.normal { builder.add_normal(x); }
         if let Some(x) = args.position { builder.add_position(x); }
         if let Some(x) = args.uv { builder.add_uv(x); }
@@ -58,12 +60,14 @@ impl<'a> Pick<'a> {
         let normal = self.normal().map(|x| {
             x.unpack()
         });
+        let triangle = self.triangle();
         PickT {
             phase,
             hit,
             uv,
             position,
             normal,
+            triangle,
         }
     }
 
@@ -106,6 +110,15 @@ impl<'a> Pick<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<Vec3>(Pick::VT_NORMAL, None)}
     }
+
+    /// Index of the triangle hit in the frame mesh, -1 without a hit.
+    #[inline]
+    pub fn triangle(&self) -> i32 {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<i32>(Pick::VT_TRIANGLE, Some(-1)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for Pick<'_> {
@@ -119,6 +132,7 @@ impl ::flatbuffers::Verifiable for Pick<'_> {
             .visit_field::<Vec2>("uv", Self::VT_UV, false)?
             .visit_field::<Vec3>("position", Self::VT_POSITION, false)?
             .visit_field::<Vec3>("normal", Self::VT_NORMAL, false)?
+            .visit_field::<i32>("triangle", Self::VT_TRIANGLE, false)?
             .finish();
         Ok(())
     }
@@ -130,6 +144,7 @@ pub struct PickArgs<'a> {
     pub uv: Option<&'a Vec2>,
     pub position: Option<&'a Vec3>,
     pub normal: Option<&'a Vec3>,
+    pub triangle: i32,
 }
 
 impl<'a> Default for PickArgs<'a> {
@@ -141,6 +156,7 @@ impl<'a> Default for PickArgs<'a> {
             uv: None,
             position: None,
             normal: None,
+            triangle: -1,
         }
     }
 }
@@ -177,6 +193,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PickBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_triangle(&mut self, triangle: i32) {
+        self.fbb_.push_slot::<i32>(Pick::VT_TRIANGLE, triangle, -1);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> PickBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         PickBuilder {
@@ -200,6 +221,7 @@ impl ::core::fmt::Debug for Pick<'_> {
         ds.field("uv", &self.uv());
         ds.field("position", &self.position());
         ds.field("normal", &self.normal());
+        ds.field("triangle", &self.triangle());
         ds.finish()
     }
 }
@@ -212,6 +234,7 @@ pub struct PickT {
     pub uv: Option<Vec2T>,
     pub position: Option<Vec3T>,
     pub normal: Option<Vec3T>,
+    pub triangle: i32,
 }
 
 impl Default for PickT {
@@ -222,6 +245,7 @@ impl Default for PickT {
             uv: None,
             position: None,
             normal: None,
+            triangle: -1,
         }
     }
 }
@@ -239,12 +263,14 @@ impl PickT {
         let position = position_tmp.as_ref();
         let normal_tmp = self.normal.as_ref().map(|x| x.pack());
         let normal = normal_tmp.as_ref();
+        let triangle = self.triangle;
         Pick::create(_fbb, &PickArgs{
             phase,
             hit,
             uv,
             position,
             normal,
+            triangle,
         })
     }
 }

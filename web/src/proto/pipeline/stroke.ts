@@ -8,7 +8,7 @@ import * as flatbuffers from 'flatbuffers';
 
 /**
  * A freehand stroke in UV space. `points` holds u, v pairs; a NaN pair lifts
- * the pen.
+ * the pen (only in share links: scripts write one stroke per pen-down).
  */
 export class Stroke implements flatbuffers.IUnpackableObject<StrokeT> {
   bb: flatbuffers.ByteBuffer|null = null;
@@ -28,6 +28,9 @@ static getSizePrefixedRootAsStroke(bb:flatbuffers.ByteBuffer, obj?:Stroke):Strok
   return (obj || new Stroke()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
 }
 
+/**
+ * CSS colour, `#rrggbb` from scripts.
+ */
 color():string|null
 color(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
 color(optionalEncoding?:any):string|Uint8Array|null {
@@ -35,6 +38,9 @@ color(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Line width in annotation texture pixels.
+ */
 width():number {
   const offset = this.bb!.__offset(this.bb_pos, 6);
   return offset ? this.bb!.readFloat32(this.bb_pos + offset) : 0.0;
