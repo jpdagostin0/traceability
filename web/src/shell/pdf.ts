@@ -1,4 +1,4 @@
-import { getFontEmbedCSS, toCanvas } from 'html-to-image';
+import { getFontEmbedCSS, toSvg } from 'html-to-image';
 import { jsPDF } from 'jspdf';
 import type { Engine, ViewSpec } from '../engine/types';
 import { aspect } from '../latex/view';
@@ -111,6 +111,31 @@ function pageBreaks(page: HTMLElement): number[] {
 }
 
 /**
+ * Rasterises `height` CSS pixels of `page` from `top`. html-to-image only
+ * builds the SVG: its own canvas is GPU-backed, and some GPU drivers read
+ * those back blank, so the pixels go through a CPU canvas instead.
+ */
+async function rasterise(page: HTMLElement, top: number, height: number, fontEmbedCSS: string) {
+  const svg = await toSvg(page, {
+    width: layoutWidth,
+    height,
+    fontEmbedCSS,
+    style: { transform: `translateY(${-top}px)`, margin: '0' },
+  });
+  const image = new Image();
+  image.src = svg;
+  await image.decode();
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(layoutWidth * pixelRatio);
+  canvas.height = Math.round(height * pixelRatio);
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  return canvas;
+}
+
+/**
  * Builds an A4 PDF of the typeset page: the page is laid out again in the
  * light theme at print width, figures get stills at print resolution, and
  * each PDF page is rasterised at about 200 dpi.
@@ -137,14 +162,7 @@ export async function typesetPdf(
       onProgress({ phase: 'pages', done: i, total });
       const top = breaks[i];
       const height = Math.ceil(breaks[i + 1] - top);
-      const canvas = await toCanvas(page, {
-        width: layoutWidth,
-        height,
-        pixelRatio,
-        backgroundColor: '#ffffff',
-        fontEmbedCSS,
-        style: { transform: `translateY(${-top}px)`, margin: '0' },
-      });
+      const canvas = await rasterise(page, top, height, fontEmbedCSS);
       if (i > 0) pdf.addPage('a4', 'portrait');
       pdf.addImage(canvas, 'PNG', paper.margin, paper.margin, textWidth, height / pxPerMm, undefined, 'FAST');
     }
