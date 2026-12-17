@@ -60,11 +60,10 @@ formula_curl:to_edge(m.UP, 0.25)
 -- A source and a sink, circled.
 local source_ring = m.Circle({ radius = 0.75, color = m.GREEN, stroke_width = 4 }):move_to({ 0, 0, 0 })
 local sink_ring = m.Circle({ radius = 0.75, color = m.RED, stroke_width = 4 }):move_to({ PI, PI, 0 })
--- The labels sit beside the plane, fixed in the frame, where no arrows cross them.
-local source_label = m.Tex('\\text{source: } \\nabla \\cdot \\vec F > 0', { color = m.GREEN, font_size = 38 })
-source_label:move_to({ -4.6, 0, 0 })
-local sink_label = m.Tex('\\text{sink: } \\nabla \\cdot \\vec F < 0', { color = m.RED, font_size = 38 })
-sink_label:move_to({ 4.6, 1.6, 0 })
+-- The labels sit under the plane, fixed in the frame, where no arrows cross them.
+local source_label = m.Tex('\\text{source: } \\nabla \\cdot \\vec F > 0', { color = m.GREEN, font_size = 28 })
+local sink_label = m.Tex('\\text{sink: } \\nabla \\cdot \\vec F < 0', { color = m.RED, font_size = 28 })
+m.VGroup(source_label, sink_label):arrange(m.RIGHT, 0.5):to_edge(m.DOWN, 0.12)
 
 -- The divergence as a surface over the plane.
 local DIV_SCALE = 0.7
@@ -120,7 +119,7 @@ scene:wait(4)
 -- Tilt up and raise the divergence.
 scene:play(m.ChangeValue(flow_div, 0), m.FadeOut(source_ring), m.FadeOut(source_label), m.FadeOut(sink_ring),
   m.FadeOut(sink_label), m.FadeOut(formula_div), { run_time = 1 })
-scene:move_camera({ phi = 62 * m.DEGREES, theta = -60 * m.DEGREES, zoom = 0.72, focus = { 0, 0, 0.2 }, run_time = 2.5 })
+scene:move_camera({ phi = 62 * m.DEGREES, theta = -60 * m.DEGREES, zoom = 0.6, focus = { 0, 0, 0.2 }, run_time = 2.5 })
 scene:add_fixed_in_frame_mobjects(div_formula)
 scene:remove(div_formula)
 scene:play(m.Create(div_surface), m.Create(div_mesh, { lag_ratio = 0.02 }), m.Write(div_formula), { run_time = 2 })
@@ -143,7 +142,7 @@ scene:wait(7)
 scene:play(m.ChangeValue(flow_curl, 0.35), m.FadeOut(formula_curl), { run_time = 1 })
 scene:add_fixed_in_frame_mobjects(curl_formula)
 scene:remove(curl_formula)
-scene:move_camera({ phi = 64 * m.DEGREES, theta = -50 * m.DEGREES - turned, zoom = 0.72, focus = { 0, 0, 0.2 }, run_time = 2.5,
+scene:move_camera({ phi = 64 * m.DEGREES, theta = -50 * m.DEGREES - turned, zoom = 0.56, focus = { 0, 0, 0.2 }, run_time = 2.5,
   added_anims = { m.LaggedStartMap(m.GrowArrow, curl_vectors, { lag_ratio = 0.01 }), m.Write(curl_formula) } })
 adopt(curl_vectors)
 scene:begin_ambient_camera_rotation(0.15)
