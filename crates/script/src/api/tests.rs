@@ -557,3 +557,126 @@ fn rejects_non_finite_times() {
     assert!(runtime.frame(f64::NAN).is_err());
     assert!(runtime.frame(f64::INFINITY).is_err());
 }
+
+#[test]
+fn solids_measure_their_analytic_volumes() {
+    let r = 0.5;
+    for (call, exact, tolerance) in [
+        ("pl:cube(1, 2, 3, 2)", 8.0, 1e-9),
+        ("pl:box(0, 0, 0, 1, 2, 3)", 6.0, 1e-9),
+        ("pl:cylinder(0, 0, 0, 0.5, 2)", PI * r * r * 2.0, 1e-2),
+        ("pl:cone(0, 0, 0, 0.5, 2)", PI * r * r * 2.0 / 3.0, 1e-2),
+        ("pl:capsule(0, 0, 0, 0.5, 2)", PI * r * r * (2.0 + 4.0 / 3.0 * r), 1e-2),
+        ("pl:plane(0, 3, 0, 2, 2)", 0.0, 0.0),
+        ("pl:rect(0, 0, 3, 2, 2)", 0.0, 0.0),
+        ("pl:plane(0, 3, 0, 2, 2) pl:cube(0, 0, 0, 1)", 1.0, 1e-9),
+    ] {
+        let mut runtime = eval(call);
+        let frame = runtime.frame(0.0).unwrap();
+        assert!((frame.volume - exact).abs() <= tolerance * exact.max(1e-12) + 1e-12, "{call}: {}", frame.volume);
+        assert!(frame.area > 0.0, "{call}");
+    }
+}
+
+#[test]
+fn shapes_are_recorded_with_names_and_dimensions() {
+    let mut runtime = eval(
+        "pl:sphere(0, 0, 0, 1)\npl:translate(2, 0, 0)\npl:scale(2)\npl:cylinder(0, 0, 0, 0.5, 1, { name = 'post' })\npl:plane(0, -1, 0, 4, 4)",
+    );
+    let frame = runtime.frame(0.0).unwrap();
+    let shapes = &frame.shapes;
+    assert_eq!(shapes.len(), 3);
+    assert_eq!((shapes[0].kind, shapes[0].name.as_str()), ("sphere", "sphere"));
+    assert_eq!(shapes[0].first_triangle, 0);
+    assert_eq!(shapes[1].first_triangle, shapes[0].triangle_count);
+    assert_eq!((shapes[1].kind, shapes[1].name.as_str()), ("cylinder", "post"));
+    assert_eq!(shapes[1].dimensions, [("r", 1.0), ("h", 2.0)]);
+    assert!((shapes[1].min[0] - 1.0).abs() < 1e-4 && (shapes[1].max[1] - 1.0).abs() < 1e-4, "{:?}", shapes[1]);
+    assert_eq!(shapes[2].volume, 0.0);
+    let total = shapes.iter().map(|s| s.triangle_count).sum::<u32>() as usize;
+    assert_eq!(total, frame.mesh.triangle_count());
+}
+
+#[test]
+fn annotate_runs_after_draw_with_a_fresh_transform() {
+    let mut runtime = loaded(
+        "function pipeline.draw(pl) pl:translate(5, 0, 0) pl:setColor(0xff0000) pl:sphere(0, 0, 0, 1) end
+function pipeline.annotate(pl)
+  pl:label(0.5, 0.5, 'x', { color = 0xa6e22e })
+  pl:stroke({ 0.1, 0.2, 0.3, 0.4 }, { width = 3, color = '#66D9EF' })
+  pl:stroke({ 0.5, 0.5 })
+  pl:callout(1, 0, 0, 'tip', { offset = { 0, 1, 0 } })
+  pl:callout(0, 0, 0, 'plain')
+end",
+    );
+    let frame = runtime.frame(0.0).unwrap();
+    assert_eq!(frame.labels[0].color.as_deref(), Some("#a6e22e"));
+    assert_eq!(frame.strokes.len(), 2);
+    assert_eq!(frame.strokes[0].points, [0.1, 0.2, 0.3, 0.4]);
+    assert_eq!((frame.strokes[0].color.as_str(), frame.strokes[0].width), ("#66d9ef", 3.0));
+    assert_eq!((frame.strokes[1].color.as_str(), frame.strokes[1].width), ("#f92672", 8.0));
+    assert_eq!(frame.callouts.len(), 2);
+    assert_eq!(frame.callouts[0].anchor, [1.0, 0.0, 0.0]);
+    assert_eq!(frame.callouts[0].offset, Some([0.0, 1.0, 0.0]));
+    assert_eq!(frame.callouts[1].offset, None);
+    assert!(!frame.callouts[0].auto);
+}
+
+#[test]
+fn annotation_arguments_are_checked() {
+    for (body, needle) in [
+        ("pl:stroke({ 0.1 })", "pl:stroke: points must hold u, v pairs"),
+        ("pl:stroke({ 0.1, 'a' })", "pl:stroke: points must be finite numbers"),
+        ("pl:stroke({ 0.1, 0.2 }, { color = 'red' })", "opts.color must be 0xRRGGBB"),
+        ("pl:label(0, 0, 'a', { color = 0x1000000 })", "opts.color"),
+        ("pl:callout(0, 0, 0, 'a', { offset = 3 })", "opts.offset must be"),
+        ("pl:cube(0, 0, 0, -1)", "pl:cube: a must not be negative"),
+        ("pl:box(0, 0, 0, 1, 1)", "bad argument #6 to 'pl:box'"),
+        ("pl:sphere(0, 0, 0, 1, { name = 3 })", "opts.name must be a string"),
+        ("pl:autoAnnotate({ limit = 1.5 })", "pl:autoAnnotate: opts.limit must be"),
+        ("pl:autoAnnotate(3)", "expected a table or boolean"),
+    ] {
+        let message = draw_error(body).message;
+        assert!(message.contains(needle), "{body}: {message}");
+    }
+}
+
+#[test]
+fn auto_annotation_labels_shapes_with_units_from_tracks() {
+    let source = "
+function pipeline.conf(t) t.annotations.auto = true end
+function pipeline.load() pipeline.timeline.track('volume', { { 0, 1 } }, { unit = 'cm³' }) end
+function pipeline.draw(pl)
+  pl:torus(0, 0, 0, 1.2, 0.4)
+  pl:cube(3, 0, 0, 1, { name = 'block' })
+end";
+    let mut runtime = loaded(source);
+    let frame = runtime.frame(0.0).unwrap();
+    let texts: Vec<_> = frame.callouts.iter().map(|c| c.text.as_str()).collect();
+    assert_eq!(texts.len(), 3, "{texts:?}");
+    assert_eq!(texts[0], "torus: $R = 1.2$, $r = 0.4$ cm");
+    assert_eq!(texts[1], "block (cube): $a = 1$ cm");
+    assert!(texts[2].starts_with("$V = ") && texts[2].ends_with("cm³"), "{texts:?}");
+    assert!(frame.callouts.iter().all(|c| c.auto && c.offset.is_some()));
+    // Anchors sit on top of each shape.
+    assert!((frame.callouts[1].anchor[1] - 0.5).abs() < 1e-5);
+
+    let off = loaded(&source.replace("pl:cube(3, 0, 0, 1, { name = 'block' })", "pl:autoAnnotate(false)"))
+        .frame(0.0)
+        .unwrap()
+        .callouts
+        .len();
+    assert_eq!(off, 0);
+    let mut runtime = eval("pl:sphere(0, 0, 0, 1) pl:sphere(3, 0, 0, 0.5) pl:autoAnnotate({ limit = 1, volume = false, bounds = true, unit = 'm' })");
+    let frame = runtime.frame(0.0).unwrap();
+    assert_eq!(frame.callouts.len(), 1);
+    assert!(frame.callouts[0].text.starts_with("sphere: $r = 1$ m; $2 \\times 2 \\times 2$ m"), "{}", frame.callouts[0].text);
+}
+
+#[test]
+fn annotation_config_is_validated() {
+    let error = load_error("function pipeline.conf(t) t.annotations.limit = -1 end function pipeline.draw(pl) end");
+    assert!(error.message.contains("t.annotations.limit must be an integer"), "{}", error.message);
+    let error = load_error("function pipeline.conf(t) t.annotations.auto = 1 end function pipeline.draw(pl) end");
+    assert!(error.message.contains("t.annotations.auto must be a boolean"), "{}", error.message);
+}
