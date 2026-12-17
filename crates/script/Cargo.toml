@@ -13,8 +13,10 @@ crate-type = ["cdylib", "rlib"]
 faer = { version = "0.24", default-features = false, features = ["std", "linalg"] }
 fastrand = { version = "2.5.0", default-features = false }
 glam = "0.33"
+lyon_tessellation = "1.0.23"
 mlua.workspace = true
 pipeline-proto.workspace = true
+svgtypes = "0.16.2"
 wavefront-obj-io = "0.3.1"
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]

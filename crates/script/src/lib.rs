@@ -13,6 +13,7 @@ pub mod annotate;
 mod api;
 pub mod camera_path;
 pub mod config;
+pub mod drawing;
 mod error;
 pub mod files;
 pub mod frame;
