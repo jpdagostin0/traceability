@@ -77,6 +77,21 @@ rendered from HTML are drawn onto its surface.
 - R26. "Download PDF" saves the typeset document, embedded views included, as
   an A4 PDF file.
 
+### Files, sharing and export
+- R27. A Files panel imports files into the project (drag and drop or a file
+  picker): images, data, Lua modules, TeX fragments. They live in a ZenFS file
+  system on IndexedDB and survive reloads. Scripts read them with `require`
+  and `pipeline.fs`; the document shows images with `\includegraphics`.
+- R28. A reload starts with clean annotations. Opening a share link restores
+  the shared project.
+- R29. "Share" copies a link holding the whole project: LaTeX, Lua, files,
+  annotations, time and camera. The payload is a `schema/project.fbs`
+  `Project`, Brotli-compressed, unpadded base64url, in the `s` query
+  parameter.
+- R30. "Export PNG" saves the current view, annotations included.
+- R31. The site is static: `npm run build` output deploys as-is to Cloudflare
+  Pages or Workers static assets (every file under 25 MiB).
+
 ### Docs
 - R21. The Docs page is generated: Doxygen comments in the Rust sources are
   converted with `doxygen-bindgen` into the Lua and Rust API reference.
@@ -296,6 +311,19 @@ and after the last keyframe the track holds its end value.
 
 `lerp(a, b, t)`, `clamp(x, lo, hi)`, `smoothstep(lo, hi, x)`,
 `remap(x, a, b, c, d)`.
+
+### `pipeline.fs` and `require`
+
+Uploaded project files are read-only to scripts.
+
+| Function | Returns |
+|---|---|
+| `pipeline.fs.read(path)` | The file's contents as a string; errors when missing |
+| `pipeline.fs.exists(path)` | Whether the file exists |
+| `pipeline.fs.list(dir)` | Sorted paths of the files under `dir` (default: all) |
+
+`require 'a.b'` loads `a/b.lua` or `a/b/init.lua` from the project files,
+once per script load, like Lua 5.1's `require` with a single loader.
 
 ### `Pass`
 
