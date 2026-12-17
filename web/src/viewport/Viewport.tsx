@@ -1,9 +1,11 @@
 import 'bootstrap-icons/font/bootstrap-icons.min.css';
 import './viewport.css';
 import { useEffect, useRef } from 'react';
+import { insertAnnotation, removeAnnotations } from '../editors/luaCommands';
 import { useEngine, useEngineState } from '../engine/react';
 import { useColorMode } from '../theme/colorMode';
 import { palettes } from '../theme/monokai';
+import { CameraBar } from './CameraBar';
 import { penColors, Toolbar } from './Toolbar';
 
 /** The Bevy viewport with its annotation tools. */
@@ -19,6 +21,12 @@ export function Viewport() {
 
   useEffect(() => engine.mount(host.current!), [engine]);
 
+  // Strokes and labels drawn here become Lua in the script's `pipeline.annotate`.
+  useEffect(() => {
+    engine.setAnnotationSink((edit) => (edit.kind === 'add' ? insertAnnotation(edit.lines) : removeAnnotations()));
+    return () => engine.setAnnotationSink(null);
+  }, [engine]);
+
   useEffect(() => {
     engine.setDark(mode === 'dark');
     // Keep the pen on the same palette entry when the palette changes.
@@ -31,7 +39,10 @@ export function Viewport() {
     <div className="pl-viewport">
       <div ref={host} className="pl-viewport-host" />
       {status !== 'unsupported' && status !== 'failed' && (
-        <Toolbar engine={engine} tool={tool} penColor={penColor} palette={palette} />
+        <>
+          <Toolbar engine={engine} tool={tool} penColor={penColor} palette={palette} />
+          <CameraBar engine={engine} tool={tool} />
+        </>
       )}
       {status === 'loading' && (
         <div className="pl-viewport-status">

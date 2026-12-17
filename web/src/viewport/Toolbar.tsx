@@ -1,18 +1,13 @@
-import { embedView } from '../editors/latexCommands';
-import { useEngineState } from '../engine/react';
-import type { Engine, EngineState, Tool } from '../engine/types';
+import type { Engine, Tool } from '../engine/types';
 import type { Palette } from '../theme/monokai';
 
-const tools: { tool: Tool; icon: string; label: string }[] = [
-  { tool: 'orbit', icon: 'bi-arrows-move', label: 'Orbit: drag to rotate, right-drag to pan, scroll to zoom' },
-  { tool: 'draw', icon: 'bi-pencil', label: 'Draw on the model' },
-  { tool: 'label', icon: 'bi-fonts', label: 'Place a label on the model' },
+const tools: { tool: Exclude<Tool, 'orbit'>; icon: string; label: string }[] = [
+  { tool: 'draw', icon: 'bi-pencil', label: 'Draw on the model: strokes are written into pipeline.annotate' },
+  { tool: 'label', icon: 'bi-fonts', label: 'Place a label on the model: written into pipeline.annotate' },
 ];
 
 /** Palette entries offered as pen colours. */
 export const penColors = ['red', 'orange', 'yellow', 'green', 'cyan', 'purple', 'foreground'] as const satisfies readonly (keyof Palette)[];
-
-const selectCameraKnown = (s: EngineState) => s.camera !== null;
 
 interface ToolbarProps {
   engine: Engine;
@@ -21,17 +16,11 @@ interface ToolbarProps {
   palette: Palette;
 }
 
-/** The compact tool strip floating over the viewport. */
+/** The drawing tools floating over the top of the viewport. */
 export function Toolbar({ engine, tool, penColor, palette }: ToolbarProps) {
-  // `captureView` returns null exactly until the view has reported a camera.
-  const canCapture = useEngineState(selectCameraKnown);
-  const embed = () => {
-    const spec = engine.captureView();
-    if (spec) embedView(spec);
-  };
   return (
-    <div className="pl-viewport-toolbar d-flex flex-wrap align-items-center gap-1 p-1">
-      <div className="btn-group btn-group-sm" role="group" aria-label="Pointer tool">
+    <div className="pl-viewport-toolbar pl-viewport-toolbar-top d-flex flex-wrap align-items-center gap-1 p-1">
+      <div className="btn-group btn-group-sm" role="group" aria-label="Annotation tool">
         {tools.map(({ tool: value, icon, label }) => (
           <button
             key={value}
@@ -40,7 +29,8 @@ export function Toolbar({ engine, tool, penColor, palette }: ToolbarProps) {
             title={label}
             aria-label={label}
             aria-pressed={tool === value}
-            onClick={() => engine.setTool(value)}
+            // A second click on the active tool goes back to orbiting.
+            onClick={() => engine.setTool(tool === value ? 'orbit' : value)}
           >
             <i className={`bi ${icon}`} />
           </button>
@@ -62,34 +52,15 @@ export function Toolbar({ engine, tool, penColor, palette }: ToolbarProps) {
           ))}
         </div>
       )}
-      <div className="btn-group btn-group-sm" role="group" aria-label="View actions">
+      <div className="btn-group btn-group-sm" role="group" aria-label="Annotation actions">
         <button
           type="button"
           className="btn btn-outline-secondary"
-          title="Clear your strokes and labels"
+          title="Remove the strokes and labels in pipeline.annotate (undo in the Lua editor brings them back)"
           aria-label="Clear annotations"
           onClick={() => engine.clearAnnotations()}
         >
           <i className="bi bi-eraser" />
-        </button>
-        <button
-          type="button"
-          className="btn btn-outline-secondary"
-          title="Reset the camera"
-          aria-label="Reset camera"
-          onClick={() => engine.resetCamera()}
-        >
-          <i className="bi bi-bullseye" />
-        </button>
-        <button
-          type="button"
-          className="btn btn-outline-secondary"
-          title="Embed this view in the document"
-          aria-label="Embed this view in the document"
-          onClick={embed}
-          disabled={!canCapture}
-        >
-          <i className="bi bi-camera" />
         </button>
       </div>
     </div>
