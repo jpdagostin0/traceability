@@ -3,6 +3,9 @@ import { latexToHast } from './document';
 import { hastToReact } from './hastToReact';
 import './typeset.css';
 
+/** Milliseconds of quiet typing before the document is parsed again. */
+const debounce = 200;
+
 type Result = { content: ReactNode; error: null } | { content: null; error: string };
 
 function typeset(source: string): Result {
@@ -53,7 +56,7 @@ class Boundary extends Component<{ children: ReactNode }, { error: string | null
  * (debounced) edit; formulas bound to the scene update on their own.
  */
 export function Typeset({ source }: { source: string }) {
-  const settled = useDebounced(source, 200);
+  const settled = useDebounced(source, debounce);
   const result = useMemo(() => typeset(settled), [settled]);
   const [lastGood, setLastGood] = useState<ReactNode>(null);
 
