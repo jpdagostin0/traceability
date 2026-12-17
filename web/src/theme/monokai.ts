@@ -53,4 +53,5 @@ export const light: Palette = {
   purple: '#6851a2',
 };
 
+/** By colour mode, for code that only distinguishes dark from light (the viewport, PDF export). */
 export const palettes = { dark, light };

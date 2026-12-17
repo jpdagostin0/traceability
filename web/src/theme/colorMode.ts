@@ -1,18 +1,24 @@
 import { useSyncExternalStore } from 'react';
-import { palettes, type Palette } from './monokai';
+import type { Palette } from './monokai';
+import { themeById, themeForMode, themes, type ColorMode, type Theme } from './themes';
 
-export type ColorMode = 'dark' | 'light';
+export type { ColorMode, Theme };
 
+/** Holds a theme id; the old switch stored 'light' or 'dark', which still load. */
 const key = 'traceability.color-mode';
 const listeners = new Set<() => void>();
 
-function initial(): ColorMode {
-  const stored = localStorage.getItem(key);
-  if (stored === 'dark' || stored === 'light') return stored;
-  return matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+function initial(): Theme {
+  let stored: string | null = null;
+  try {
+    stored = localStorage.getItem(key);
+  } catch {
+    // Storage may be disabled; fall back to the system preference.
+  }
+  return themeById(stored) ?? themeForMode(matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
 }
 
-let mode: ColorMode = initial();
+let theme: Theme = initial();
 
 /** `#rrggbb` as the `r, g, b` triplet Bootstrap's `*-rgb` variables expect. */
 function triplet(hex: string): string {
@@ -22,8 +28,11 @@ function triplet(hex: string): string {
 
 function apply() {
   const root = document.documentElement;
-  root.dataset.bsTheme = mode;
-  for (const [name, value] of Object.entries(palettes[mode])) {
+  root.dataset.bsTheme = theme.mode;
+  root.dataset.theme = theme.id;
+  root.style.backgroundColor = theme.palette.background;
+  root.style.colorScheme = theme.mode;
+  for (const [name, value] of Object.entries(theme.palette)) {
     const variable = `--mk-${name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`;
     root.style.setProperty(variable, value);
     root.style.setProperty(`${variable}-rgb`, triplet(value));
@@ -32,31 +41,50 @@ function apply() {
 
 apply();
 
-export function getColorMode(): ColorMode {
-  return mode;
+export function getTheme(): Theme {
+  return theme;
 }
 
-export function setColorMode(next: ColorMode) {
-  mode = next;
-  localStorage.setItem(key, next);
+/** Switches to the theme `id` (an unknown id is ignored) and remembers it. */
+export function setTheme(id: string) {
+  const next = themeById(id);
+  if (!next) return;
+  theme = next;
+  try {
+    localStorage.setItem(key, next.id);
+  } catch {
+    // The choice then lasts for this page only.
+  }
   apply();
   listeners.forEach((listener) => listener());
 }
 
-export function toggleColorMode() {
-  setColorMode(mode === 'dark' ? 'light' : 'dark');
+export function getColorMode(): ColorMode {
+  return theme.mode;
 }
 
-export function subscribeColorMode(listener: () => void): () => void {
+/** Switches to the first theme of `mode`. */
+export function setColorMode(mode: ColorMode) {
+  setTheme(themeForMode(mode).id);
+}
+
+export function subscribeTheme(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
 }
 
-/** The active colour mode; also mirrored on `<html data-bs-theme>` and `--mk-*` CSS variables. */
+/** The active theme; also mirrored on `<html data-theme data-bs-theme>` and `--mk-*` CSS variables. */
+export function useTheme(): Theme {
+  return useSyncExternalStore(subscribeTheme, getTheme);
+}
+
+/** Whether the active theme is dark or light. */
 export function useColorMode(): ColorMode {
-  return useSyncExternalStore(subscribeColorMode, getColorMode);
+  return useSyncExternalStore(subscribeTheme, getColorMode);
 }
 
 export function usePalette(): Palette {
-  return palettes[useColorMode()];
+  return useTheme().palette;
 }
+
+export { themes };

@@ -1,8 +1,8 @@
 import { createTheme } from '@uiw/codemirror-themes';
 import { tags as t } from '@lezer/highlight';
 import type { Extension } from '@codemirror/state';
-import { useColorMode, type ColorMode } from '../theme/colorMode';
-import { palettes, type Palette } from '../theme/monokai';
+import { useTheme, type ColorMode, type Theme } from '../theme/colorMode';
+import type { Palette } from '../theme/monokai';
 import { chrome } from './chrome';
 import { codeFont } from './font';
 
@@ -46,12 +46,18 @@ function monokai(mode: ColorMode, p: Palette): Extension {
   ];
 }
 
-const themes: Record<ColorMode, Extension> = {
-  dark: monokai('dark', palettes.dark),
-  light: monokai('light', palettes.light),
-};
+const built = new Map<string, Extension>();
 
-/** The Monokai editor theme for the active colour mode. */
+function editorTheme(theme: Theme): Extension {
+  let extension = built.get(theme.id);
+  if (!extension) {
+    extension = monokai(theme.mode, theme.palette);
+    built.set(theme.id, extension);
+  }
+  return extension;
+}
+
+/** The editor theme built from the active UI theme's palette. */
 export function useEditorTheme(): Extension {
-  return themes[useColorMode()];
+  return editorTheme(useTheme());
 }
