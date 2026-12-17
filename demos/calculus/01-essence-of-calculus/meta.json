@@ -1,0 +1,20 @@
+{
+  "title": "The essence of calculus",
+  "series": "calculus",
+  "order": 1,
+  "summary": "Slicing a disc into thin rings and unrolling them turns its area into the area of a triangle, pi R squared, and shows the two ideas calculus is built on: sums of many small pieces, and rates of change of accumulated area.",
+  "level": "introductory",
+  "sources": [
+    {
+      "file": "_2017/eoc/chapter1.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2017/eoc/chapter1.py"
+    }
+  ],
+  "video": {
+    "title": "The essence of calculus | Chapter 1, Essence of calculus",
+    "url": "https://www.youtube.com/watch?v=WUvTyaaNkzM"
+  },
+  "thumbnail": {
+    "time": 13
+  }
+}
