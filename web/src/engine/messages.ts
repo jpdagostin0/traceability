@@ -2,6 +2,8 @@
 // ones it receives, into the plain objects of ./types.
 import * as flatbuffers from 'flatbuffers';
 import {
+  CameraChanged,
+  CameraPose as WireCameraPose,
   ColorT,
   Easing as WireEasing,
   EvaluateT,
@@ -11,6 +13,7 @@ import {
   ObjFile,
   Pick,
   PickPhase,
+  RenderStill,
   ResetCameraT,
   SampleTimelineT,
   ScriptError,
@@ -19,9 +22,11 @@ import {
   ScriptRequestT,
   ScriptResponse,
   ScriptResponseBody,
+  SetCamera,
   SetTexture,
   SetThemeT,
   SetToolT,
+  Still,
   TimelineSamples as WireTimelineSamples,
   Tool as WireTool,
   ViewCommand,
@@ -31,7 +36,7 @@ import {
   ViewEventBody,
   ViewReady,
 } from '../proto/pipeline';
-import type { Easing, FrameStats, ScriptInfo, ScriptProblem, TimelineSamples, Tool } from './types';
+import type { CameraPose, Easing, FrameStats, ScriptInfo, ScriptProblem, TimelineSamples, Tool } from './types';
 
 /** The body of a `ScriptRequest`, without its id. */
 export type ScriptCall =
@@ -189,6 +194,36 @@ export function resetCamera(): Uint8Array {
   return command(ViewCommandBody.ResetCamera, new ResetCameraT());
 }
 
+function createPose(builder: flatbuffers.Builder, pose: CameraPose): flatbuffers.Offset {
+  const [x, y, z] = pose.focus;
+  return WireCameraPose.createCameraPose(builder, x, y, z, pose.yaw, pose.pitch, pose.radius);
+}
+
+export function setCamera(pose: CameraPose): Uint8Array {
+  const builder = new flatbuffers.Builder(64);
+  SetCamera.startSetCamera(builder);
+  SetCamera.addPose(builder, createPose(builder, pose));
+  const body = SetCamera.endSetCamera(builder);
+  builder.finish(ViewCommand.createViewCommand(builder, ViewCommandBody.SetCamera, body));
+  return builder.asUint8Array();
+}
+
+/** `RenderStill` around a `ScriptResponse` buffer holding a `Frame`, copied as is. */
+export function renderStill(id: number, frame: Uint8Array, pose: CameraPose, width: number, height: number): Uint8Array {
+  const builder = new flatbuffers.Builder(frame.length + 128);
+  const bytes = builder.createByteVector(frame);
+  RenderStill.startRenderStill(builder);
+  RenderStill.addId(builder, id);
+  RenderStill.addFrame(builder, bytes);
+  // Structs are written inline, so the pose goes in while the table is open.
+  RenderStill.addCamera(builder, createPose(builder, pose));
+  RenderStill.addWidth(builder, width);
+  RenderStill.addHeight(builder, height);
+  const body = RenderStill.endRenderStill(builder);
+  builder.finish(ViewCommand.createViewCommand(builder, ViewCommandBody.RenderStill, body));
+  return builder.asUint8Array();
+}
+
 /** A pointer ray tested against the model, in annotation (UV) space. */
 export interface PickEvent {
   phase: 'down' | 'move' | 'up';
@@ -196,7 +231,19 @@ export interface PickEvent {
   uv: { u: number; v: number } | null;
 }
 
-export type ViewMessage = { kind: 'ready'; adapter: string } | { kind: 'pick'; pick: PickEvent };
+/** The answer to `RenderStill`: RGBA8 sRGB rows, top row first; empty when the render failed. */
+export interface StillImage {
+  id: number;
+  width: number;
+  height: number;
+  rgba: Uint8Array;
+}
+
+export type ViewMessage =
+  | { kind: 'ready'; adapter: string }
+  | { kind: 'pick'; pick: PickEvent }
+  | { kind: 'camera'; pose: CameraPose }
+  | { kind: 'still'; still: StillImage };
 
 const phases: Record<PickPhase, PickEvent['phase']> = {
   [PickPhase.Down]: 'down',
@@ -217,6 +264,28 @@ export function decodeViewEvent(bytes: Uint8Array): ViewMessage | null {
       return {
         kind: 'pick',
         pick: { phase: phases[pick.phase()] ?? 'move', uv: uv && { u: uv.x(), v: uv.y() } },
+      };
+    }
+    case ViewEventBody.CameraChanged: {
+      const pose = (event.body(new CameraChanged()) as CameraChanged).pose();
+      if (!pose) return null;
+      const focus = pose.focus();
+      return {
+        kind: 'camera',
+        pose: {
+          focus: [focus?.x() ?? 0, focus?.y() ?? 0, focus?.z() ?? 0],
+          yaw: pose.yaw(),
+          pitch: pose.pitch(),
+          radius: pose.radius(),
+        },
+      };
+    }
+    case ViewEventBody.Still: {
+      const still = event.body(new Still()) as Still;
+      return {
+        kind: 'still',
+        // A copy: the event buffer belongs to the view.
+        still: { id: still.id(), width: still.width(), height: still.height(), rgba: (still.rgbaArray() ?? new Uint8Array()).slice() },
       };
     }
     default:
