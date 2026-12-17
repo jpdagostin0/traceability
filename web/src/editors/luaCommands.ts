@@ -2,10 +2,9 @@ import { isolateHistory } from '@codemirror/commands';
 import type { EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 
-/**
- * Lets the rest of the UI edit the Lua script through its CodeMirror view,
- * so changes are undoable and reach `onChange` like typing does.
- */
+// Lets the rest of the UI edit the Lua script through its CodeMirror view, so
+// changes are undoable and reach `onChange` like typing does.
+
 let current: EditorView | null = null;
 
 /** Called by the Lua editor with each view it creates. */
@@ -57,15 +56,18 @@ const annotateHeader = /^function\s+pipeline\.annotate\s*\(/;
 /** The calls the viewport writes, which clearing removes. */
 const annotationCall = /^\s*pl:(stroke|label)\(/;
 
-/** Lines (1-based) of `function pipeline.annotate(...)` and of its closing `end` at column 0. */
-function annotateBlock(state: EditorState): { header: number; end: number } | null {
+/**
+ * Lines (1-based) of `function pipeline.annotate(...)` and of its closing
+ * `end` at column 0 (null when unclosed); null when the function is missing.
+ */
+function annotateBlock(state: EditorState): { header: number; end: number | null } | null {
   const doc = state.doc;
   for (let line = 1; line <= doc.lines; line++) {
     if (!annotateHeader.test(doc.line(line).text)) continue;
     for (let end = line + 1; end <= doc.lines; end++) {
       if (/^end\b/.test(doc.line(end).text)) return { header: line, end };
     }
-    return null;
+    return { header: line, end: null };
   }
   return null;
 }
@@ -88,11 +90,11 @@ export function insertAnnotation(lines: string[]): boolean {
   const block = annotateBlock(view.state);
   let at: number;
   let insert: string;
+  if (block?.end === null) return false;
   if (block) {
     at = doc.line(block.end).from;
     insert = body;
   } else {
-    if ([...Array(doc.lines).keys()].some((i) => annotateHeader.test(doc.line(i + 1).text))) return false;
     at = doc.length;
     const text = doc.toString();
     const gap = text.length === 0 ? '' : text.endsWith('\n\n') ? '' : text.endsWith('\n') ? '\n' : '\n\n';
@@ -114,7 +116,7 @@ export function insertAnnotation(lines: string[]): boolean {
 export function removeAnnotations(): boolean {
   const view = editable();
   const block = view && annotateBlock(view.state);
-  if (!view || !block) return false;
+  if (!view || !block?.end) return false;
   const doc = view.state.doc;
   const changes = [];
   for (let line = block.header + 1; line < block.end; line++) {
