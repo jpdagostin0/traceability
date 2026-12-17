@@ -1,0 +1,222 @@
+//! The script runtime: one Lua state per loaded script.
+
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use mlua::chunk::ChunkMode;
+use mlua::{AnyUserData, Lua, LuaOptions, StdLib, Table};
+
+use crate::api::{self, Pass, Shared};
+use crate::config::Config;
+use crate::error::{CHUNK, ScriptError};
+use crate::frame::Frame;
+use crate::logs::Logs;
+use crate::measure::measure;
+use crate::obj;
+use crate::timeline::Track;
+
+/// Memory the Lua heap may use, so runaway allocation fails with an error.
+const MEMORY_LIMIT: usize = 256 << 20;
+/// Most frames one `sample` call evaluates.
+pub const MAX_SAMPLES: u32 = 4096;
+
+/// What a successfully loaded script declared.
+#[derive(Clone, Debug)]
+pub struct ScriptInfo {
+    pub config: Config,
+    /// Tracks declared by `pipeline.conf` and `pipeline.load`.
+    pub tracks: Vec<Rc<Track>>,
+}
+
+/// Volume and area measured at evenly spaced times.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct TimelineSamples {
+    pub times: Vec<f64>,
+    pub volumes: Vec<f64>,
+    pub areas: Vec<f64>,
+}
+
+/// An exported Wavefront OBJ file.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ObjFile {
+    /// Suggested file name, `<slug of the title>.obj`.
+    pub name: String,
+    pub data: String,
+}
+
+struct Script {
+    // Declared before `lua` so the handles are released first.
+    pipeline: Table,
+    pass: AnyUserData,
+    shared: Rc<Shared>,
+    info: ScriptInfo,
+    _lua: Lua,
+}
+
+/// Runs one script at a time and evaluates it at any time on its timeline.
+///
+/// A failed [`Runtime::load`] keeps the previously loaded script, so the
+/// scene stays usable while the source is being edited.
+pub struct Runtime {
+    logs: Rc<RefCell<Logs>>,
+    script: Option<Script>,
+    frame: Frame,
+}
+
+impl Default for Runtime {
+    fn default() -> Runtime {
+        Runtime::new()
+    }
+}
+
+impl Runtime {
+    /// A runtime with no script loaded.
+    pub fn new() -> Runtime {
+        Runtime {
+            logs: Rc::default(),
+            script: None,
+            frame: Frame::default(),
+        }
+    }
+
+    /// Compiles `source` in a fresh Lua state and runs the chunk,
+    /// `pipeline.conf` and `pipeline.load`.
+    pub fn load(&mut self, source: &str) -> Result<&ScriptInfo, ScriptError> {
+        let script = Script::new(source, &self.logs)?;
+        Ok(&self.script.insert(script).info)
+    }
+
+    /// The loaded script's configuration and tracks.
+    pub fn info(&self) -> Option<&ScriptInfo> {
+        self.script.as_ref().map(|s| &s.info)
+    }
+
+    /// Evaluates the scene at `time`: `pipeline.update(time)`, then
+    /// `pipeline.draw(pass)`, then the measurements.
+    ///
+    /// The returned frame is reused by the next call.
+    pub fn frame(&mut self, time: f64) -> Result<&Frame, ScriptError> {
+        let script = self.script.as_ref().ok_or_else(not_loaded)?;
+        if !time.is_finite() {
+            return Err(ScriptError::new(format!(
+                "time must be a finite number, got {time}"
+            )));
+        }
+        script.evaluate(time, &mut self.frame)?;
+        Ok(&self.frame)
+    }
+
+    /// Measures the scene at `samples` evenly spaced times from 0 to the
+    /// duration, both ends included.
+    pub fn sample(&mut self, samples: u32) -> Result<TimelineSamples, ScriptError> {
+        let script = self.script.as_ref().ok_or_else(not_loaded)?;
+        if samples > MAX_SAMPLES {
+            return Err(ScriptError::new(format!(
+                "at most {MAX_SAMPLES} samples, got {samples}"
+            )));
+        }
+        let n = samples as usize;
+        let duration = script.info.config.duration;
+        let mut out = TimelineSamples {
+            times: Vec::with_capacity(n),
+            volumes: Vec::with_capacity(n),
+            areas: Vec::with_capacity(n),
+        };
+        for i in 0..n {
+            let time = if n > 1 {
+                duration * i as f64 / (n - 1) as f64
+            } else {
+                0.0
+            };
+            script.evaluate(time, &mut self.frame)?;
+            out.times.push(time);
+            out.volumes.push(self.frame.volume);
+            out.areas.push(self.frame.area);
+        }
+        Ok(out)
+    }
+
+    /// Evaluates the scene at `time` and serialises its mesh as OBJ.
+    pub fn export_obj(&mut self, time: f64) -> Result<ObjFile, ScriptError> {
+        self.frame(time)?;
+        let title = self.info().map_or("model", |i| i.config.title.as_str());
+        Ok(ObjFile {
+            name: format!("{}.obj", obj::slug(title)),
+            data: obj::write(title, &self.frame.mesh),
+        })
+    }
+
+    /// Lines printed since the last call.
+    pub fn take_logs(&mut self) -> Vec<String> {
+        self.logs
+            .try_borrow_mut()
+            .map(|mut l| l.take())
+            .unwrap_or_default()
+    }
+}
+
+fn not_loaded() -> ScriptError {
+    ScriptError::new("no script is loaded")
+}
+
+impl Script {
+    fn new(source: &str, logs: &Rc<RefCell<Logs>>) -> Result<Script, ScriptError> {
+        let lua = Lua::new_with(
+            StdLib::TABLE | StdLib::STRING | StdLib::MATH,
+            LuaOptions::default(),
+        )?;
+        lua.set_memory_limit(MEMORY_LIMIT)?;
+        let shared = Rc::new(Shared {
+            duration: Config::default().duration.into(),
+            logs: Rc::clone(logs),
+            ..Shared::default()
+        });
+        let pipeline = api::install(&lua, &shared)?;
+        lua.load(source)
+            .set_name(format!("={CHUNK}"))
+            .set_mode(ChunkMode::Text)
+            .exec()?;
+
+        let t = Config::default().to_table(&lua)?;
+        api::conf(&pipeline, &t)?;
+        let config = Config::from_table(&t)?;
+        shared.duration.set(config.duration);
+        api::load(&pipeline)?;
+        api::check(&pipeline)?;
+
+        let pass = lua.create_userdata(Pass::new(config.segments))?;
+        let tracks = shared.tracks.borrow().clone();
+        Ok(Script {
+            pipeline,
+            pass,
+            shared,
+            info: ScriptInfo { config, tracks },
+            _lua: lua,
+        })
+    }
+
+    fn evaluate(&self, time: f64, frame: &mut Frame) -> Result<(), ScriptError> {
+        self.shared.time.set(time);
+        self.pass.borrow_mut::<Pass>()?.reset();
+        api::update(&self.pipeline, time)?;
+        api::draw(&self.pipeline, &self.pass)?;
+
+        let mut pass = self.pass.borrow_mut::<Pass>()?;
+        std::mem::swap(&mut frame.mesh, &mut pass.mesh);
+        std::mem::swap(&mut frame.labels, &mut pass.labels);
+        let measures = measure(&frame.mesh.positions, &frame.mesh.indices);
+        frame.time = time;
+        frame.volume = measures.volume;
+        frame.area = measures.area;
+        frame.values.clear();
+        let tracks = self
+            .shared
+            .tracks
+            .try_borrow()
+            .map_err(|e| ScriptError::new(e.to_string()))?;
+        frame
+            .values
+            .extend(tracks.iter().map(|t| (Rc::clone(t), t.value(time))));
+        Ok(())
+    }
+}

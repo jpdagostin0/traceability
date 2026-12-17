@@ -71,3 +71,6 @@ where
         f(lua, &shared, A::from_lua_args(args, 1, Some(name), lua)?)
     })
 }
+
+#[cfg(test)]
+mod tests;
