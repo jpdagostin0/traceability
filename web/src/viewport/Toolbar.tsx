@@ -1,4 +1,6 @@
-import type { Engine, Tool } from '../engine/types';
+import { embedView } from '../editors/latexCommands';
+import { useEngineState } from '../engine/react';
+import type { Engine, EngineState, Tool } from '../engine/types';
 import type { Palette } from '../theme/monokai';
 
 const tools: { tool: Tool; icon: string; label: string }[] = [
@@ -10,6 +12,8 @@ const tools: { tool: Tool; icon: string; label: string }[] = [
 /** Palette entries offered as pen colours. */
 export const penColors = ['red', 'orange', 'yellow', 'green', 'cyan', 'purple', 'foreground'] as const satisfies readonly (keyof Palette)[];
 
+const selectCameraKnown = (s: EngineState) => s.camera !== null;
+
 interface ToolbarProps {
   engine: Engine;
   tool: Tool;
@@ -19,6 +23,12 @@ interface ToolbarProps {
 
 /** The compact tool strip floating over the viewport. */
 export function Toolbar({ engine, tool, penColor, palette }: ToolbarProps) {
+  // `captureView` returns null exactly until the view has reported a camera.
+  const canCapture = useEngineState(selectCameraKnown);
+  const embed = () => {
+    const spec = engine.captureView();
+    if (spec) embedView(spec);
+  };
   return (
     <div className="pl-viewport-toolbar d-flex flex-wrap align-items-center gap-1 p-1">
       <div className="btn-group btn-group-sm" role="group" aria-label="Pointer tool">
@@ -70,6 +80,16 @@ export function Toolbar({ engine, tool, penColor, palette }: ToolbarProps) {
           onClick={() => engine.resetCamera()}
         >
           <i className="bi bi-bullseye" />
+        </button>
+        <button
+          type="button"
+          className="btn btn-outline-secondary"
+          title="Embed this view in the document"
+          aria-label="Embed this view in the document"
+          onClick={embed}
+          disabled={!canCapture}
+        >
+          <i className="bi bi-camera" />
         </button>
       </div>
     </div>
