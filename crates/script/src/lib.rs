@@ -2,6 +2,7 @@
 
 #[cfg(target_arch = "wasm32")]
 mod allocator;
+mod api;
 pub mod config;
 mod error;
 pub mod frame;
