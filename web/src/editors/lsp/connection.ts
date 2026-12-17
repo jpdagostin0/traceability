@@ -19,8 +19,9 @@ function endpoint(path: string): URL {
   return new URL(path, document.baseURI);
 }
 
-// A static build has no endpoint; its host answers 404 or with the app's HTML.
+// Only the dev server hosts the bridge. Other hosts answer 404 or with the app's HTML.
 async function probe(): Promise<ServerInfo | null> {
+  if (!import.meta.env.DEV) return null;
   try {
     const response = await fetch(endpoint('lua-ls/info'), { cache: 'no-store' });
     if (!response.ok || !response.headers.get('content-type')?.includes('application/json')) return null;
