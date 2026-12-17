@@ -1,0 +1,20 @@
+{
+  "title": "Matrix exponentials",
+  "series": "linear-algebra",
+  "order": 17,
+  "summary": "e raised to a matrix, defined by its power series, solves the system v′ = Av: a skew-symmetric matrix gives a rotation flow, adding damping gives a spiral.",
+  "level": "advanced",
+  "sources": [
+    {
+      "file": "_2021/matrix_exp.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2021/matrix_exp.py"
+    }
+  ],
+  "video": {
+    "title": "How (and why) to raise e to the power of a matrix | DE6",
+    "url": "https://www.youtube.com/watch?v=O85OWBJ2ayo"
+  },
+  "thumbnail": {
+    "time": 9
+  }
+}
