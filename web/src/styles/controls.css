@@ -110,7 +110,3 @@
   --bs-table-striped-bg: rgba(var(--mk-foreground-rgb), 0.03);
   --bs-table-hover-bg: var(--mk-line-highlight);
 }
-
-.badge {
-  font-weight: 500;
-}
