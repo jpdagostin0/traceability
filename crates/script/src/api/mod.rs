@@ -1,5 +1,6 @@
 //! The Lua API: the `pipeline` global and the objects scripts receive.
 
+mod math;
 mod sandbox;
 
 use std::cell::{Cell, RefCell};
@@ -26,6 +27,7 @@ pub(crate) struct Shared {
 pub(crate) fn install(lua: &Lua, shared: &Rc<Shared>) -> mlua::Result<Table> {
     sandbox::install(lua, shared)?;
     let pipeline = lua.create_table()?;
+    pipeline.set("math", math::create(lua)?)?;
     lua.globals().set("pipeline", &pipeline)?;
     Ok(pipeline)
 }
