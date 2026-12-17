@@ -15,7 +15,8 @@ export interface ChapterRef {
   slug: string;
 }
 
-function parse(hash: string): Route {
+/** The route a location hash addresses. */
+export function parseRoute(hash: string): Route {
   const path = hash.replace(/^#\/?/, '');
   if (path === 'docs' || path.startsWith('docs/')) {
     const target = decodeURIComponent(path.slice('docs/'.length));
@@ -44,7 +45,7 @@ let cache: { hash: string; route: Route } | null = null;
  */
 export function useRoute(): Route {
   const hash = useSyncExternalStore(subscribe, getHash);
-  if (cache?.hash !== hash) cache = { hash, route: parse(hash) };
+  if (cache?.hash !== hash) cache = { hash, route: parseRoute(hash) };
   return cache.route;
 }
 
