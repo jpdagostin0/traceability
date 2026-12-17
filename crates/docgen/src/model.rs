@@ -35,6 +35,10 @@ pub struct ApiSection {
     pub title: String,
     pub summary: String,
     pub items: Vec<ApiItem>,
+    /// lua-language-server operator annotations of a Lua class,
+    /// `add(Matrix): Matrix`; absent when empty.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub operators: Vec<String>,
 }
 
 /// `ApiItemKind` in TypeScript.

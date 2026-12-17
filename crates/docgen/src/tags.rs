@@ -52,6 +52,8 @@ pub struct Doc {
     pub field_type: Option<Tagged>,
     pub lua_class: Option<Tagged>,
     pub lua_module: Option<Tagged>,
+    /// `@luaoperator add(Matrix): Matrix`, for the class of `lua_module`.
+    pub lua_operators: Vec<Tagged>,
     pub callback: bool,
 }
 
@@ -168,6 +170,21 @@ pub fn split(file: &str, lines: &[DocLine], diags: &mut Diagnostics) -> Doc {
                         } else {
                             doc.lua_module = tagged;
                         }
+                    }
+                    target = Continue::Body;
+                }
+                "luaoperator" => {
+                    if rest.is_empty() {
+                        diags.error(
+                            file,
+                            line,
+                            "@luaoperator needs an operator, e.g. `@luaoperator add(Vec): Vec`",
+                        );
+                    } else {
+                        doc.lua_operators.push(Tagged {
+                            line,
+                            value: rest.to_owned(),
+                        });
                     }
                     target = Continue::Body;
                 }
@@ -556,6 +573,10 @@ mod tests {
             ("t.title", Some("string"))
         );
         assert_eq!(doc.field_type.unwrap().value, "number");
+        let doc = split_ok("@luamodule Vec\n@luaoperator add(Vec): Vec\n@luaoperator unm: Vec");
+        let operators: Vec<&str> = doc.lua_operators.iter().map(|t| t.value.as_str()).collect();
+        assert_eq!(operators, ["add(Vec): Vec", "unm: Vec"]);
+        assert!(doc.body.is_empty());
     }
 
     #[test]

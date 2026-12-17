@@ -209,6 +209,9 @@ fn module(out: &mut String, name: &str, section: Option<&ApiSection>) {
         comment(out, &section.summary);
     }
     let _ = writeln!(out, "---@class {name}");
+    for op in section.iter().flat_map(|s| &s.operators) {
+        let _ = writeln!(out, "---@operator {op}");
+    }
     let _ = writeln!(out, "{name} = {{}}");
     let items: Vec<&ApiItem> = section
         .map(|s| s.items.iter().collect())
@@ -251,6 +254,9 @@ fn class(out: &mut String, section: &ApiSection) {
     out.push('\n');
     comment(out, &section.summary);
     let _ = writeln!(out, "---@class {name}");
+    for op in &section.operators {
+        let _ = writeln!(out, "---@operator {op}");
+    }
     let callable: Vec<&ApiItem> = section
         .items
         .iter()

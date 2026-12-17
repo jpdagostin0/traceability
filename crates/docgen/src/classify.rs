@@ -43,6 +43,7 @@ struct Entry<'a> {
 pub fn build(crates: &[CrateDocs], diags: &mut Diagnostics) -> ApiDocs {
     let mut lua = Vec::new();
     let mut summaries: BTreeMap<String, String> = BTreeMap::new();
+    let mut operators: BTreeMap<String, Vec<String>> = BTreeMap::new();
     let mut rust_sections = Vec::new();
 
     for krate in crates {
@@ -50,7 +51,19 @@ pub fn build(crates: &[CrateDocs], diags: &mut Diagnostics) -> ApiDocs {
         let mut rust_items = Vec::new();
         for block in &krate.blocks {
             let doc = tags::split(&block.file, &block.lines, diags);
+            if let (Some(first), None) = (doc.lua_operators.first(), &doc.lua_module) {
+                diags.warn(
+                    &block.file,
+                    first.line,
+                    "@luaoperator outside a @luamodule comment",
+                );
+            }
             if let Some(module) = &doc.lua_module {
+                let ops = doc.lua_operators.iter().map(|t| t.value.clone());
+                operators
+                    .entry(module.value.clone())
+                    .or_default()
+                    .extend(ops);
                 let text = with_brief(&doc);
                 let summary = convert(&text, "lua", block, diags);
                 if summaries.insert(module.value.clone(), summary).is_some() {
@@ -86,7 +99,7 @@ pub fn build(crates: &[CrateDocs], diags: &mut Diagnostics) -> ApiDocs {
                 id: ReferenceId::Lua,
                 title: LUA_TITLE.to_owned(),
                 summary: LUA_SUMMARY.to_owned(),
-                sections: lua_sections(lua, summaries, diags),
+                sections: lua_sections(lua, summaries, operators, diags),
             },
             ApiReference {
                 id: ReferenceId::Rust,
@@ -199,6 +212,7 @@ struct Placed<'a> {
 fn lua_sections(
     entries: Vec<Entry<'_>>,
     summaries: BTreeMap<String, String>,
+    operators: BTreeMap<String, Vec<String>>,
     diags: &mut Diagnostics,
 ) -> Vec<ApiSection> {
     let mut sigs: Vec<Vec<LuaSig>> = Vec::new();
@@ -242,13 +256,18 @@ fn lua_sections(
         .filter(|sig| sig.method && sig.root() != GLOBAL)
         .map(|sig| sig.root())
         .collect();
+    let section_of = |name: String| match receivers.get(&name) {
+        Some(class) => class.clone(),
+        None if method_roots.contains(name.as_str()) => capitalise(&name),
+        None => name,
+    };
+    let operators: BTreeMap<String, Vec<String>> = operators
+        .into_iter()
+        .map(|(name, ops)| (section_of(name), ops))
+        .collect();
     let summaries: BTreeMap<String, String> = summaries
         .into_iter()
-        .map(|(name, summary)| match receivers.get(&name) {
-            Some(class) => (class.clone(), summary),
-            None if method_roots.contains(name.as_str()) => (capitalise(&name), summary),
-            None => (name, summary),
-        })
+        .map(|(name, summary)| (section_of(name), summary))
         .collect();
     // Other lowercase @luamodule roots are global tables like `pipeline`.
     let modules: HashSet<String> = summaries
@@ -338,9 +357,10 @@ fn lua_sections(
         let summary = summaries.get(&name).cloned().unwrap_or_default();
         out.push(ApiSection {
             id: name.clone(),
-            title: name,
+            title: name.clone(),
             summary,
             items,
+            operators: operators.get(&name).cloned().unwrap_or_default(),
         });
     }
     out
@@ -553,6 +573,7 @@ fn rust_section(
         title: crate_name.to_owned(),
         summary,
         items: out,
+        operators: Vec::new(),
     }
 }
 
@@ -661,6 +682,28 @@ mod tests {
         assert_eq!(
             (section.id.as_str(), section.summary.as_str()),
             ("Track", "Keyframes.")
+        );
+    }
+
+    #[test]
+    fn operators_annotate_their_class() {
+        let (docs, diags) = build_from(
+            "//! @luamodule Vec\n//! Vectors.\n//! @luaoperator add(Vec): Vec\n\n\
+             /// @brief A.\n/// @lua v:len()\n/// @luaclass Vec\nfn a() {}\n",
+        );
+        assert!(diags.is_empty(), "{diags:?}");
+        let section = &docs.references[0].sections[0];
+        assert_eq!(section.operators, ["add(Vec): Vec"]);
+        assert_eq!(section.summary, "Vectors.");
+        let lua = crate::meta::write(&docs);
+        assert!(
+            lua.contains("---@class Vec\n---@operator add(Vec): Vec\n"),
+            "{lua}"
+        );
+        let (_, diags) = build_from("/// @luaoperator add(Vec): Vec\nfn a() {}\n");
+        assert_eq!(
+            diags,
+            ["x.rs:1: warning: @luaoperator outside a @luamodule comment"]
         );
     }
 

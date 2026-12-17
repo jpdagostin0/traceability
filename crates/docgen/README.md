@@ -56,6 +56,7 @@ Tags may be written with `@` or `\`, at the start of a doc line.
 | ``@return `<type>` <text>`` | A return value; repeat for several. `@returns` and `@result` work too. |
 | `@code{.lua}` ... `@endcode` | Example code; becomes a fenced `lua` block. Several are fine. Markdown fences work as well. |
 | `//! @luamodule <name>` | The rest of this module comment is the summary of section `<name>`. |
+| `@luaoperator <op>` | On a `@luamodule` comment: an operator of that class, as lua-language-server writes it (`add(Matrix\|number): Matrix`, `unm: Matrix`, `call(integer): number`). Repeat for each. |
 
 Also accepted: types in braces (`{number}`), type before name
 (``@param `number` x``), `[name]` for optional, `number|nil` for optional,
@@ -123,6 +124,10 @@ signature (`Pass.setColor`, `Pass.setColor-2`), each with the parameters its
 signature names; only the first carries the description. In the definitions
 the extra signatures become `---@overload` lines.
 
+**Operators.** `@luaoperator` lines on a `@luamodule` comment become the
+section's `operators` in `api.json` (absent when empty) and `---@operator`
+lines after its `---@class` in the definitions.
+
 **Order.** Sections: `pipeline`, then other global tables, then classes, each
 alphabetical. Items: callbacks first, then source order (file path, line).
 Rust sections follow the `--crate` order; items are in source order.
@@ -151,7 +156,8 @@ one line.
 ## Definitions file
 
 - Global tables are `---@class pipeline` / `pipeline = {}` and
-  `---@class pipeline.timeline` / `pipeline.timeline = {}`.
+  `---@class pipeline.timeline` / `pipeline.timeline = {}`; any section
+  with a lowercase name (`mat`) is one.
 - Callbacks are optional fields, `---@field draw? fun(pass: Pass)`, so a
   script's `function pipeline.draw(pass)` is not a duplicate definition and
   `pass` is typed `Pass`.

@@ -20,6 +20,8 @@ export interface ApiSection {
   /** Markdown. */
   summary: string;
   items: ApiItem[];
+  /** lua-language-server operator annotations of a class, e.g. `add(Matrix): Matrix`. */
+  operators?: string[];
 }
 
 /** What an entry documents. */
