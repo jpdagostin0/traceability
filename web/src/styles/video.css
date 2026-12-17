@@ -1,0 +1,78 @@
+/* The Render video dialog. */
+.video-dialog {
+  width: min(28rem, calc(100vw - 1rem));
+  padding: 1rem 1.1rem;
+  color: var(--mk-foreground);
+  background: var(--mk-surface);
+  border: 1px solid var(--mk-border);
+  border-radius: var(--bs-border-radius-lg);
+  box-shadow: 0 0.5rem 2rem rgba(0, 0, 0, 0.35);
+}
+
+.video-dialog::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.video-dialog-title {
+  margin-bottom: 0.8rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.video-fields {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+}
+
+.video-fields .form-label {
+  margin: 0;
+  color: var(--mk-muted);
+}
+
+.video-range-label {
+  align-self: start;
+  padding-top: 0.1rem;
+}
+
+.video-range-custom {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.video-range-custom .form-control {
+  width: 5.5rem;
+}
+
+.video-annotations {
+  grid-column: 2;
+}
+
+.video-summary {
+  margin-top: 0.8rem;
+  color: var(--mk-muted);
+  font-size: 0.8rem;
+}
+
+.video-progress-text {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.video-alert {
+  margin: 0.6rem 0 0;
+  padding: 0.4rem 0.6rem;
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+
+.video-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
