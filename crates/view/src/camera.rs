@@ -17,9 +17,13 @@ pub enum Tool {
     Label,
 }
 
-/// Asks the camera to return to its default angle with the whole model in view.
-#[derive(Message)]
-pub struct FrameModel;
+/// Asks the camera to bring the whole model into view, from `angles` (yaw,
+/// pitch) or the default angle, or from where it is with `keep_angles`.
+#[derive(Message, Default)]
+pub struct FrameModel {
+    pub angles: Option<(f32, f32)>,
+    pub keep_angles: bool,
+}
 
 /// An orbit camera as in the wire `CameraPose`: it looks at `focus` from
 /// `radius` away, turned by `yaw` about the world `y` axis and tilted up from
@@ -52,6 +56,10 @@ impl Pose {
     }
 }
 
+/// The pose last sent as `CameraMoved`.
+#[derive(Resource, Default)]
+struct MovedReport(Option<Pose>);
+
 /// What the page last heard about the interactive camera.
 #[derive(Resource, Default)]
 pub struct CameraReport {
@@ -70,6 +78,7 @@ pub fn plugin(app: &mut App) {
     app.add_plugins(PanOrbitCameraPlugin)
         .init_resource::<Tool>()
         .init_resource::<CameraReport>()
+        .init_resource::<MovedReport>()
         .add_message::<FrameModel>()
         .add_systems(Startup, spawn)
         .add_systems(
@@ -78,7 +87,7 @@ pub fn plugin(app: &mut App) {
         )
         .add_systems(
             PostUpdate,
-            (keep_moving, report).after(PanOrbitCameraSystemSet),
+            (keep_moving, report, report_moves).after(PanOrbitCameraSystemSet),
         );
 }
 
@@ -120,9 +129,10 @@ fn frame_model(
     mut camera: Single<(&mut PanOrbitCamera, &Projection)>,
     mut report: ResMut<CameraReport>,
 ) {
-    if requests.read().count() == 0 {
+    let Some(request) = requests.read().last() else {
         return;
-    }
+    };
+    let (angles, keep_angles) = (request.angles, request.keep_angles);
     // Reported once the camera arrives, even where it already was.
     report.force = true;
     let (center, radius) = model
@@ -141,8 +151,15 @@ fn frame_model(
     };
     camera.target_focus = center;
     camera.target_radius = radius.max(0.01) / half_angle.sin() * 1.15;
-    camera.target_yaw = YAW;
-    camera.target_pitch = PITCH;
+    if !keep_angles {
+        let (yaw, pitch) = angles.unwrap_or((YAW, PITCH));
+        // Turn the short way round from wherever orbiting left the yaw.
+        let current = camera.target_yaw;
+        let turn = (yaw - current + std::f32::consts::PI).rem_euclid(std::f32::consts::TAU)
+            - std::f32::consts::PI;
+        camera.target_yaw = current + turn;
+        camera.target_pitch = pitch.clamp(-1.55, 1.55);
+    }
     camera.force_update = true;
 }
 
@@ -201,6 +218,37 @@ fn report(
     state.force = false;
     state.last = Some(pose);
     events::camera_changed(&pose);
+}
+
+/// Sends `CameraMoved` for every frame in which the camera pose changed, so
+/// page overlays can follow the model.
+fn report_moves(
+    camera: Single<(&PanOrbitCamera, &Projection)>,
+    state: Res<CameraReport>,
+    mut last: ResMut<MovedReport>,
+) {
+    let (camera, projection) = *camera;
+    if !state.ready || !camera.initialized {
+        return;
+    }
+    let (Some(yaw), Some(pitch), Some(radius)) = (camera.yaw, camera.pitch, camera.radius) else {
+        return;
+    };
+    let pose = Pose {
+        focus: camera.focus,
+        yaw,
+        pitch,
+        radius,
+    };
+    if last.0 == Some(pose) {
+        return;
+    }
+    last.0 = Some(pose);
+    let fov = match projection {
+        Projection::Perspective(perspective) => perspective.fov,
+        _ => std::f32::consts::FRAC_PI_4,
+    };
+    events::camera_moved(&pose, fov);
 }
 
 /// The app sleeps between events, so a camera still easing towards its target

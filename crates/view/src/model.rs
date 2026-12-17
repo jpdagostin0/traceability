@@ -216,7 +216,7 @@ fn show_frame(
 
     if !empty && !model.seen {
         model.seen = true;
-        frame_model.write(FrameModel);
+        frame_model.write(FrameModel::default());
     }
 }
 

@@ -76,8 +76,14 @@ pub fn apply(
                 proto::Tool::Label => Tool::Label,
                 _ => Tool::Orbit,
             };
-        } else if command.body_as_reset_camera().is_some() {
-            frame_model.write(FrameModel);
+        } else if let Some(reset) = command.body_as_reset_camera() {
+            frame_model.write(FrameModel {
+                angles: reset
+                    .angles()
+                    .map(|a| (a.x(), a.y()))
+                    .filter(|(yaw, pitch)| yaw.is_finite() && pitch.is_finite()),
+                keep_angles: reset.keep_angles(),
+            });
         } else if let Some(set) = command.body_as_set_camera() {
             match pose(set.pose()) {
                 Some(pose) => {
