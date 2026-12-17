@@ -441,50 +441,55 @@ end
 function Scene:draw(pl, t)
   t = t or pipeline.timeline.getTime()
   local frame = self:_prepare(t)
-  local claimed_by, states_of = frame.claimed_by, frame.states_of
-  local active = frame.active
   local previous = I.drawing
   I.drawing = frame.reader
   local view = self:camera_at(t)
   local ctx = { style = self.three_d and 'tube' or 'flat', three_d = self.three_d, hud = {},
-    stroke_scale = view.height / self.frame_height }
+    stroke_scale = view.height / self.frame_height, frame = frame }
   local camera = self.three_d and view
   pl:push()
   if self.three_d then
     pl:transform({ { 1, 0, 0 }, { 0, 0, 1 }, { 0, -1, 0 } })
   end
-  local drawn = {}
   local ok, err = pcall(function()
-    for _, leaf in ipairs(frame.leaves) do
-      local owner = claimed_by[leaf]
-      if owner then
-        if not drawn[owner] then
-          drawn[owner] = true
-          for _, s in ipairs(states_of[owner]) do self:_draw_one(pl, s, ctx, camera) end
-        end
-      elseif leaf.kind == 'dynamic' then
-        local built = leaf.builder()
-        if built then
-          for _, sub in ipairs(built:family_leaves()) do self:_draw_one(pl, snapshot(sub), ctx, camera) end
-        end
-      else
-        local s = self:_history_state(leaf, t)
-        if s then self:_draw_one(pl, s, ctx, camera) end
-      end
-    end
-    -- Animations of mobjects not in the scene (flashes) draw last.
-    for _, seg in ipairs(active) do
-      for _, a in ipairs(seg.animations) do
-        if not drawn[a] and #a:_claims() == 0 then
-          for _, s in ipairs(states_of[a]) do self:_draw_one(pl, s, ctx, camera) end
-        end
-      end
-    end
+    self:_draw_states(pl, ctx, camera)
     self:_draw_hud(pl, ctx.hud, camera)
   end)
   pl:pop()
   I.drawing = previous
   if not ok then error(err, 0) end
+end
+
+--- Draws what is on screen in `ctx.frame` (see `_prepare`) in order.
+function Scene:_draw_states(pl, ctx, camera)
+  local frame = ctx.frame
+  local claimed_by, states_of = frame.claimed_by, frame.states_of
+  local drawn = {}
+  for _, leaf in ipairs(frame.leaves) do
+    local owner = claimed_by[leaf]
+    if owner then
+      if not drawn[owner] then
+        drawn[owner] = true
+        for _, s in ipairs(states_of[owner]) do self:_draw_one(pl, s, ctx, camera) end
+      end
+    elseif leaf.kind == 'dynamic' then
+      local built = leaf.builder()
+      if built then
+        for _, sub in ipairs(built:family_leaves()) do self:_draw_one(pl, snapshot(sub), ctx, camera) end
+      end
+    else
+      local s = self:_history_state(leaf, frame.reader.time)
+      if s then self:_draw_one(pl, s, ctx, camera) end
+    end
+  end
+  -- Animations of mobjects not in the scene (flashes) draw last.
+  for _, seg in ipairs(frame.active) do
+    for _, a in ipairs(seg.animations) do
+      if not drawn[a] and #a:_claims() == 0 then
+        for _, s in ipairs(states_of[a]) do self:_draw_one(pl, s, ctx, camera) end
+      end
+    end
+  end
 end
 
 --- Draws a state; fixed-in-frame ones in 3D wait for `_draw_hud`.

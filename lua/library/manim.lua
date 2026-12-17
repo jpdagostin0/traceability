@@ -143,6 +143,19 @@ function Mobject:set_width(width, stretch) end
 ---@param stretch? boolean
 ---@return self
 function Mobject:set_height(height, stretch) end
+---@param width number
+---@return self
+function Mobject:stretch_to_fit_width(width) end
+---@param height number
+---@return self
+function Mobject:stretch_to_fit_height(height) end
+---Takes `mob`'s place: scaled to its width (`dim_to_match` 1, the default)
+---or height (2), or `stretch`ed to both, and centred on it.
+---@param mob manim.Mobject
+---@param dim_to_match? integer
+---@param stretch? boolean
+---@return self
+function Mobject:replace(mob, dim_to_match, stretch) end
 ---@param other manim.Mobject
 ---@return self
 function Mobject:match_width(other) end
@@ -567,6 +580,50 @@ function LinearTransformationScene:apply_transposed_matrix(matrix, opts) end
 ---@return self
 function LinearTransformationScene:apply_function(f, opts) end
 
+---manim's ZoomedScene: a 2D scene whose zoomed camera frame marks a region
+---that the zoomed display shows magnified (stretched onto it, clipped to
+---it). Both join the scene with `activate_zooming`.
+---@class manim.ZoomedScene: manim.Scene
+---@field zoomed_camera { frame: manim.Mobject } `frame` is a rectangle in the scene; move, scale or animate it.
+---@field zoomed_display manim.ZoomedDisplay
+---@field zoom_factor number
+---@field zoom_activated boolean
+local ZoomedScene = {}
+---Shows the display and the frame from now on; with `animate`, the frame
+---first shrinks onto its region from the whole screen, then the display
+---pops out of it.
+---@param opts? boolean|{ animate?: boolean }
+---@return self
+function ZoomedScene:activate_zooming(opts) end
+---The frame shrinking from the whole screen to where it is (2 s).
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function ZoomedScene:get_zoom_in_animation(opts) end
+---The display growing out of the frame to where it is.
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function ZoomedScene:get_zoomed_display_pop_out_animation(opts) end
+---Frame height over display height.
+---@return number
+function ZoomedScene:get_zoom_factor() end
+
+---The zoomed display: an opaque backing (`display`) the magnified view is
+---drawn on, and its border (`display_frame`).
+---@class manim.ZoomedDisplay: manim.Mobject
+---@field display manim.Mobject
+---@field display_frame manim.Mobject
+
+---@class manim.ZoomedSceneOpts: manim.SceneOpts
+---@field zoom_factor? number Frame size over display size (0.15).
+---@field zoomed_display_height? number 3.
+---@field zoomed_display_width? number 3.
+---@field zoomed_display_center? manim.Point
+---@field zoomed_display_corner? manim.Point `m.UR` unless a centre is given.
+---@field zoomed_display_corner_buff? number
+---@field zoomed_camera_frame_starting_position? manim.Point
+---@field image_frame_stroke_width? number The display border (3).
+---@field zoomed_camera_config? { default_frame_stroke_width?: number, default_frame_stroke_color?: manim.Color }
+
 ---The built-in manim library: `local m = require 'manim'`. Colours are
 ---manim's, as `0xRRGGBB` numbers.
 ---@class manim
@@ -771,6 +828,9 @@ function m.ThreeDScene(opts) end
 ---@param opts? manim.SceneOpts|{ include_background_plane?: boolean, include_foreground_plane?: boolean, show_basis_vectors?: boolean, show_coordinates?: boolean, background_plane_kwargs?: table, foreground_plane_kwargs?: table, i_hat_color?: manim.Color, j_hat_color?: manim.Color, leave_ghost_vectors?: boolean }
 ---@return manim.LinearTransformationScene
 function m.LinearTransformationScene(opts) end
+---@param opts? manim.ZoomedSceneOpts
+---@return manim.ZoomedScene
+function m.ZoomedScene(opts) end
 
 ---@param ... manim.Mobject
 ---@return manim.Mobject

@@ -630,3 +630,82 @@ fn transforms_follow_path_arcs() {
     );
     assert_eq!(logs, ["0.000 1.000"]);
 }
+
+#[test]
+fn zoomed_scenes_show_the_frame_magnified_in_the_display() {
+    // A line through the origin under the zoomed frame shows in the display
+    // (3 x 3 in the upper right corner) 3 / 0.45 times thicker, cut at the
+    // display's sides.
+    let (mut runtime, logs) = load(
+        "local scene = m.ZoomedScene()
+         scene:add(m.Line({ -1, 0, 0 }, { 1, 0, 0 }, { stroke_width = 4 }))
+         scene:activate_zooming()
+         scene:play(scene.zoomed_camera.frame:animate():shift({ 0, 0.1, 0 }))
+         local c = scene.zoomed_display:get_center()
+         print(string.format('%.4f %.4f %.4f', scene:get_zoom_factor(), c[1], c[2]))
+         scene:install()",
+    );
+    let v = numbers(&logs[0]);
+    assert!((v[0] - 0.15).abs() < 1e-9);
+    let (cx, cy) = (v[1], v[2]);
+    assert!((cx - (64.0 / 9.0 - 2.0)).abs() < 1e-3 && (cy - 2.0).abs() < 1e-9);
+    let mut inset = |t: f64| -> Vec<[f32; 3]> {
+        let frame = runtime.frame(t).unwrap();
+        let used: std::collections::BTreeSet<u32> = frame.drawing.indices.iter().copied().collect();
+        used.iter()
+            .map(|&i| frame.drawing.positions[i as usize])
+            .filter(|p| f64::from(p[0]) > cx - 1.6)
+            .collect()
+    };
+    let half = 0.04 * 3.0 / 0.45 / 2.0;
+    let start = inset(0.0);
+    let (lo, hi) = start.iter().fold((f64::MAX, f64::MIN), |(lo, hi), p| {
+        (lo.min(f64::from(p[0])), hi.max(f64::from(p[0])))
+    });
+    // The backing and border span the display; the line inside it too.
+    assert!((lo - (cx - 1.5 - 0.015)).abs() < 1e-3, "{lo}");
+    assert!((hi - (cx + 1.5 + 0.015)).abs() < 1e-3, "{hi}");
+    let ribbon: Vec<_> = start
+        .iter()
+        .filter(|p| (f64::from(p[1]) - cy).abs() < 0.5)
+        .map(|p| f64::from(p[1]) - cy)
+        .collect();
+    assert!(
+        ribbon.iter().any(|y| (y.abs() - half).abs() < 1e-4),
+        "{ribbon:?}"
+    );
+    // Raising the frame by 0.1 lowers the line in the display by 0.1 x 3 / 0.45.
+    let end = inset(1.0);
+    let shifted = end
+        .iter()
+        .any(|p| (f64::from(p[1]) - (cy - 0.1 * 3.0 / 0.45 + half)).abs() < 1e-3);
+    assert!(shifted);
+}
+
+#[test]
+fn zoomed_displays_pop_out_of_the_frame() {
+    let (_, logs) = load(
+        "local scene = m.ZoomedScene({ zoom_factor = 0.5, zoomed_display_center = { 3, 0, 0 },
+           zoomed_display_width = 2, zoomed_display_height = 2 })
+         scene.zoomed_camera.frame:move_to({ -3, 0, 0 })
+         scene:activate_zooming({ animate = true })
+         for _, t in ipairs({ 0, 1, 2, 2.5, 3 }) do
+           scene:evaluate(t, function()
+             local frame, display = scene.zoomed_camera.frame, scene.zoomed_display
+             print(string.format('%.3f %.3f %.3f', frame:get_width(), display:get_center()[1],
+               display.display:get_width()))
+           end)
+         end
+         print(scene:duration())",
+    );
+    let rows: Vec<Vec<f64>> = logs[..5].iter().map(|l| numbers(l)).collect();
+    // The frame shrinks from the whole frame width over 2 seconds.
+    assert!((rows[0][0] - 128.0 / 9.0).abs() < 1e-3, "{rows:?}");
+    assert!(rows[1][0] < rows[0][0] && rows[1][0] > 1.0);
+    assert!((rows[2][0] - 1.0).abs() < 1e-9);
+    // Then the display grows out of it, from x = -3 to 3.
+    assert!((rows[2][1] + 3.0).abs() < 1e-9 && (rows[2][2] - 1.0).abs() < 1e-9);
+    assert!(rows[3][1] > -3.0 && rows[3][1] < 3.0);
+    assert!((rows[4][1] - 3.0).abs() < 1e-9 && (rows[4][2] - 2.0).abs() < 1e-9);
+    assert_eq!(logs[5], "3");
+}

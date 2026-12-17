@@ -24,7 +24,7 @@ local STATE_KEYS = {
   'kind', 'closed', 'stroke_color', 'stroke_width', 'stroke_opacity', 'fill_color',
   'fill_opacity', 'radius', 'text', 'text_width', 'text_height', 'tip_length', 'tip_width',
   'max_tip_ratio', 'dash_length', 'nu', 'nv', 'z_index', 'value', 'fixed_in_frame',
-  'billboard', 'gloss', 'vertex_colors',
+  'billboard', 'gloss', 'vertex_colors', 'role',
 }
 
 -- `I.drawing` holds the scene time states are read at while drawing, nil
@@ -300,6 +300,24 @@ function Mobject:set_height(height, stretch)
   if h == 0 then return self end
   if stretch then return self:stretch(height / h, 2) end
   return self:scale(height / h)
+end
+
+function Mobject:stretch_to_fit_width(width) return self:set_width(width, true) end
+function Mobject:stretch_to_fit_height(height) return self:set_height(height, true) end
+
+--- Takes the place of `mob`: scaled to its size along `dim_to_match` (1,
+--- the width, by default) or `stretch`ed to its width and height, and
+--- centred on it.
+function Mobject:replace(mob, dim_to_match, stretch)
+  if stretch then
+    self:stretch_to_fit_width(mob:get_width())
+    self:stretch_to_fit_height(mob:get_height())
+  elseif (dim_to_match or 1) == 2 then
+    self:set_height(mob:get_height())
+  else
+    self:set_width(mob:get_width())
+  end
+  return self:move_to(mob:get_center())
 end
 
 function Mobject:match_width(other) return self:set_width(other:get_width()) end

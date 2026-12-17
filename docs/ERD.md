@@ -754,6 +754,19 @@ with mobject queries answering for time `t`, for numbers in the text.
   `add_moving_mobject` (moves without deforming), and `apply_matrix`,
   `apply_inverse`, `apply_transposed_matrix`, `apply_function` play the
   map on all of them (3 seconds by default, `added_anims`).
+- `m.ZoomedScene(opts)` follows manim's: `scene.zoomed_camera.frame` is a
+  rectangle in the scene marking the zoomed region (move, scale or animate
+  it), `scene.zoomed_display` the inset (an opaque backing in the scene's
+  background plus `display_frame`, its border) at `zoomed_display_center` or
+  `zoomed_display_corner` (UR), `zoomed_display_width`/`height` 3, frame
+  `zoom_factor` (0.15) times the display's size, starting at
+  `zoomed_camera_frame_starting_position`. `activate_zooming{ animate }`
+  adds both (in the foreground; animated, the frame shrinks from the whole
+  screen and the display pops out of it); `get_zoom_in_animation`,
+  `get_zoomed_display_pop_out_animation` and `get_zoom_factor` are manim's.
+  The display draws the scene a second time, mapped from the frame onto the
+  display (stretched if their aspects differ, strokes and dots magnified)
+  and cut to it with `pl:clip`; the display and frame leave themselves out.
 - `scene:install()` defines `pipeline.conf` (duration = the scene's length,
   no looping, view, camera keys) and `pipeline.draw`; a `conf` or `draw` the
   script already defined runs after the scene's. `scene:configure(t)` and
