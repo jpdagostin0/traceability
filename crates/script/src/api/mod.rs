@@ -17,8 +17,8 @@ use crate::files::Files;
 use crate::logs::Logs;
 use crate::timeline::Track;
 
-pub(crate) use callbacks::{check, conf, draw, load, update};
-pub(crate) use pass::Pass;
+pub(crate) use callbacks::{annotate, check, conf, draw, load, update};
+pub(crate) use pass::{Pass, auto_options};
 
 /// State the Lua functions share with the runtime.
 #[derive(Debug, Default)]

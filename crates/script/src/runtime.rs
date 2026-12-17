@@ -6,6 +6,7 @@ use std::rc::Rc;
 use mlua::chunk::ChunkMode;
 use mlua::{AnyUserData, Lua, LuaOptions, StdLib, Table};
 
+use crate::annotate;
 use crate::api::{self, Pass, Shared};
 use crate::config::Config;
 use crate::error::{CHUNK, ScriptError};
@@ -106,7 +107,8 @@ impl Runtime {
     }
 
     /// Evaluates the scene at `time`: `pipeline.update(time)`, then
-    /// `pipeline.draw(pl)`, then the measurements.
+    /// `pipeline.draw(pl)` and `pipeline.annotate(pl)`, then the
+    /// measurements and automatic annotations.
     ///
     /// The returned frame is reused by the next call.
     pub fn frame(&mut self, time: f64) -> Result<&Frame, ScriptError> {
@@ -203,7 +205,7 @@ impl Script {
         api::load(&pipeline)?;
         api::check(&pipeline)?;
 
-        let pass = lua.create_userdata(Pass::new(config.segments))?;
+        let pass = lua.create_userdata(Pass::new(config.segments, config.annotations.clone()))?;
         let tracks = shared.tracks.borrow().clone();
         Ok(Script {
             pipeline,
@@ -219,13 +221,18 @@ impl Script {
         self.pass.borrow_mut::<Pass>()?.reset();
         api::update(&self.pipeline, time)?;
         api::draw(&self.pipeline, &self.pass)?;
+        self.pass.borrow_mut::<Pass>()?.reset_state();
+        api::annotate(&self.pipeline, &self.pass)?;
 
         let mut pass = self.pass.borrow_mut::<Pass>()?;
         std::mem::swap(&mut frame.mesh, &mut pass.mesh);
         std::mem::swap(&mut frame.labels, &mut pass.labels);
+        std::mem::swap(&mut frame.strokes, &mut pass.strokes);
+        std::mem::swap(&mut frame.callouts, &mut pass.callouts);
+        std::mem::swap(&mut frame.shapes, &mut pass.shapes);
         let measures = measure(&frame.mesh.positions, &frame.mesh.indices);
         frame.time = time;
-        frame.volume = measures.volume;
+        frame.volume = measures.volume - pass.flat_volume;
         frame.area = measures.area;
         frame.values.clear();
         let tracks = self
@@ -236,6 +243,24 @@ impl Script {
         frame
             .values
             .extend(tracks.iter().map(|t| (Rc::clone(t), t.value(time))));
+
+        let config = &self.info.config;
+        let auto = match pass.auto.take() {
+            Some(choice) => choice,
+            None => config.auto_annotate.then(|| config.annotations.clone()),
+        };
+        if let Some(options) = auto {
+            let unit = if options.unit.is_empty() {
+                tracks
+                    .iter()
+                    .map(|t| annotate::length_unit(&t.unit))
+                    .find(|u| !u.is_empty())
+                    .unwrap_or("")
+            } else {
+                options.unit.as_str()
+            };
+            annotate::annotate(frame, &options, unit);
+        }
         Ok(())
     }
 }

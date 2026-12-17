@@ -9,6 +9,7 @@
 
 #[cfg(target_arch = "wasm32")]
 mod allocator;
+pub mod annotate;
 mod api;
 pub mod config;
 mod error;
@@ -28,6 +29,6 @@ pub mod timeline;
 pub use config::Config;
 pub use error::ScriptError;
 pub use files::Files;
-pub use frame::{Frame, Label};
+pub use frame::{Callout, Frame, Label, Shape, Stroke};
 pub use respond::Responder;
 pub use runtime::{MAX_SAMPLES, ObjFile, Runtime, ScriptInfo, TimelineSamples};

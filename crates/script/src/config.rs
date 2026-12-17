@@ -5,6 +5,7 @@
 
 use mlua::{Lua, Table, Value};
 
+use crate::annotate::AutoOptions;
 use crate::mesh::{Grid, MAX_SEGMENTS};
 
 /// Script settings gathered by `pipeline.conf`.
@@ -44,6 +45,19 @@ pub struct Config {
     /// @lua Config.surface.segments
     /// @return `integer[]` Defaults to `{ 64, 32 }`.
     pub segments: Grid,
+
+    /// @brief Labels every frame's shapes automatically.
+    ///
+    /// Each shape gets a callout with its name and key dimensions, plus one
+    /// for the total volume, as `pl:autoAnnotate` adds them; the other
+    /// `t.annotations` fields tune it.
+    ///
+    /// @lua Config.annotations.auto
+    /// @return `boolean` Defaults to `false`.
+    pub auto_annotate: bool,
+
+    /// Options of automatic annotation (`t.annotations`).
+    pub annotations: AutoOptions,
 }
 
 impl Default for Config {
@@ -54,6 +68,8 @@ impl Default for Config {
             fps: 30.0,
             looping: true,
             segments: Grid::DEFAULT,
+            auto_annotate: false,
+            annotations: AutoOptions::default(),
         }
     }
 }
@@ -70,10 +86,17 @@ impl Config {
             "segments",
             lua.create_sequence_from([self.segments.nu, self.segments.nv])?,
         )?;
+        let annotations = lua.create_table()?;
+        annotations.set("auto", self.auto_annotate)?;
+        annotations.set("limit", self.annotations.limit)?;
+        annotations.set("volume", self.annotations.volume)?;
+        annotations.set("bounds", self.annotations.bounds)?;
+        annotations.set("unit", self.annotations.unit.as_str())?;
         let t = lua.create_table()?;
         t.set("title", self.title.as_str())?;
         t.set("timeline", timeline)?;
         t.set("surface", surface)?;
+        t.set("annotations", annotations)?;
         Ok(t)
     }
 
@@ -106,12 +129,21 @@ impl Config {
         let nv = count(segments.get(2)?)?;
         let segments =
             Grid::new(nu, nv).ok_or_else(|| mlua::Error::runtime("invalid t.surface.segments"))?;
+        let annotations: Table = field(t.get("annotations")?, "t.annotations", "table")?;
+        let auto_annotate = match annotations.get::<Value>("auto")? {
+            Value::Boolean(b) => b,
+            other => return Err(invalid("t.annotations.auto", "a boolean", &other)),
+        };
+        let options =
+            crate::api::auto_options("t.annotations", &annotations, AutoOptions::default())?;
         Ok(Config {
             title,
             duration,
             fps,
             looping,
             segments,
+            auto_annotate,
+            annotations: options,
         })
     }
 }

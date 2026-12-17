@@ -91,10 +91,34 @@ pub(crate) fn draw(pipeline: &Table, pass: &AnyUserData) -> mlua::Result<()> {
     ensure_draw(pipeline)?.call(pass)
 }
 
-/// Fails unless the script defines `pipeline.draw` and `pipeline.update` is
-/// a function if set.
+/// @brief Annotates the frame, after `pipeline.draw`.
+///
+/// Optional. Called with the same `pl`, its transform and colour reset, so
+/// UV and world positions here are absolute. The viewport writes strokes
+/// and labels drawn on the model into this function, creating it at the end
+/// of the script when missing; keep hand-written annotations here too so
+/// they stay apart from the geometry.
+///
+/// @lua pipeline.annotate(pl)
+/// @param pl `Pass` The pass `pipeline.draw` filled.
+/// @code{.lua}
+/// function pipeline.annotate(pl)
+///   pl:label(0.25, 0.5, 'outer equator')
+///   pl:stroke({ 0.1, 0.5, 0.2, 0.45 }, { color = 0xa6e22e, width = 8 })
+/// end
+/// @endcode
+pub(crate) fn annotate(pipeline: &Table, pass: &AnyUserData) -> mlua::Result<()> {
+    match callback(pipeline, "annotate")? {
+        Some(f) => f.call(pass),
+        None => Ok(()),
+    }
+}
+
+/// Fails unless the script defines `pipeline.draw` and the other callbacks
+/// it sets are functions.
 pub(crate) fn check(pipeline: &Table) -> mlua::Result<()> {
     callback(pipeline, "update")?;
+    callback(pipeline, "annotate")?;
     ensure_draw(pipeline).map(drop)
 }
 

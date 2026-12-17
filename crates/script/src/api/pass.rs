@@ -3,17 +3,23 @@
 //! Records what a frame draws. `pipeline.draw` receives one; every shape is
 //! placed by the current transform and painted in the current colour.
 
-use glam::{DMat4, DVec3};
+mod annotations;
+mod solids;
+
+use glam::{DMat3, DMat4, DVec3};
 use mlua::{AnyUserData, Function, Lua, MetaMethod, Table, UserData, UserDataMethods, Value};
 
 use crate::config::as_number;
-use crate::frame::Label;
-use crate::mesh::{Grid, MAX_SEGMENTS, Mesh, Tessellator};
+use crate::frame::{Callout, Label, Shape, Stroke};
+use crate::measure::measure;
+use crate::mesh::{Grid, MAX_SEGMENTS, Mesh, Patch, Tessellator};
 use crate::shapes;
+
+pub(crate) use annotations::{AutoOptions, auto_options};
 
 /// Deepest transform stack `pl:push` allows.
 const MAX_DEPTH: usize = 64;
-/// Most labels one frame may hold.
+/// Most labels, strokes or callouts one frame may hold, each.
 const MAX_LABELS: usize = 10_000;
 
 /// Frame recorder behind the `Pass` userdata. One lives as long as the Lua
@@ -22,6 +28,17 @@ const MAX_LABELS: usize = 10_000;
 pub(crate) struct Pass {
     pub mesh: Mesh,
     pub labels: Vec<Label>,
+    pub strokes: Vec<Stroke>,
+    pub callouts: Vec<Callout>,
+    pub shapes: Vec<Shape>,
+    /// Signed volume of flat shapes, which the frame volume leaves out.
+    pub flat_volume: f64,
+    /// Set by `pl:autoAnnotate` for this frame: `Some(None)` turns
+    /// automatic annotation off, `None` leaves it to the configuration.
+    pub auto: Option<Option<AutoOptions>>,
+    /// `t.annotations`, the defaults of `pl:autoAnnotate`.
+    auto_defaults: AutoOptions,
+    stroke_points: usize,
     tessellator: Tessellator,
     points: Vec<DVec3>,
     transform: DMat4,
@@ -31,10 +48,17 @@ pub(crate) struct Pass {
 }
 
 impl Pass {
-    pub fn new(segments: Grid) -> Pass {
+    pub fn new(segments: Grid, auto_defaults: AutoOptions) -> Pass {
         Pass {
             mesh: Mesh::default(),
             labels: Vec::new(),
+            strokes: Vec::new(),
+            callouts: Vec::new(),
+            shapes: Vec::new(),
+            flat_volume: 0.0,
+            auto: None,
+            auto_defaults,
+            stroke_points: 0,
             tessellator: Tessellator::default(),
             points: Vec::new(),
             transform: DMat4::IDENTITY,
@@ -48,9 +72,79 @@ impl Pass {
     pub fn reset(&mut self) {
         self.mesh.clear();
         self.labels.clear();
+        self.strokes.clear();
+        self.callouts.clear();
+        self.shapes.clear();
+        self.flat_volume = 0.0;
+        self.auto = None;
+        self.stroke_points = 0;
         self.transform = DMat4::IDENTITY;
         self.stack.clear();
         self.color = [1.0; 4];
+    }
+
+    /// Restores the default transform and colour, keeping what was drawn.
+    pub fn reset_state(&mut self) {
+        self.transform = DMat4::IDENTITY;
+        self.stack.clear();
+        self.color = [1.0; 4];
+    }
+
+    /// Mean scale of the current transform, for reporting dimensions.
+    fn scale_factor(&self) -> f64 {
+        DMat3::from_mat4(self.transform).determinant().abs().cbrt()
+    }
+
+    /// Where the mesh ends, to measure what is added next.
+    fn mark(&self) -> (usize, usize) {
+        (self.mesh.positions.len(), self.mesh.indices.len())
+    }
+
+    /// Records the shape added since `mark`.
+    fn record(
+        &mut self,
+        mark: (usize, usize),
+        kind: &'static str,
+        name: Option<String>,
+        dimensions: &[(&'static str, f64)],
+        flat: bool,
+    ) {
+        let (first_vertex, first_index) = mark;
+        let positions = &self.mesh.positions[first_vertex..];
+        let Some(first) = positions.first() else {
+            return;
+        };
+        let (min, max) = positions.iter().fold((*first, *first), |(lo, hi), p| {
+            (
+                [lo[0].min(p[0]), lo[1].min(p[1]), lo[2].min(p[2])],
+                [hi[0].max(p[0]), hi[1].max(p[1]), hi[2].max(p[2])],
+            )
+        });
+        let volume = measure(&self.mesh.positions, &self.mesh.indices[first_index..]).volume;
+        if flat {
+            self.flat_volume += volume;
+        }
+        let scale = self.scale_factor();
+        self.shapes.push(Shape {
+            kind,
+            name: name.unwrap_or_else(|| kind.to_owned()),
+            first_triangle: (first_index / 3) as u32,
+            triangle_count: ((self.mesh.indices.len() - first_index) / 3) as u32,
+            dimensions: dimensions.iter().map(|&(k, v)| (k, v * scale)).collect(),
+            min,
+            max,
+            volume: if flat { 0.0 } else { volume },
+        });
+    }
+
+    /// Adds `patches` through the current transform.
+    fn add_patches(&mut self, patches: &[Patch]) -> mlua::Result<()> {
+        for patch in patches {
+            self.mesh
+                .push_patch(patch, &self.transform, self.color)
+                .map_err(mlua::Error::external)?;
+        }
+        Ok(())
     }
 
     /// Tessellates `f` over the unit parameter square through the current
@@ -82,7 +176,8 @@ impl UserData for Pass {
         methods.add_function("surface", surface);
         methods.add_method_mut("sphere", sphere);
         methods.add_method_mut("torus", torus);
-        methods.add_method_mut("label", label);
+        solids::add_methods(methods);
+        annotations::add_methods(methods);
         methods.add_meta_method(MetaMethod::ToString, |_, _, ()| Ok("Pass"));
     }
 }
@@ -251,7 +346,8 @@ fn scale(_: &Lua, pass: &mut Pass, (x, y, z): (f64, Option<f64>, Option<f64>)) -
 /// point outwards when the surface is closed.
 ///
 /// Options: `u = { min, max }` and `v = { min, max }` (both `{ 0, 1 }` by
-/// default) and `segments = { nu, nv }` (`t.surface.segments` by default).
+/// default), `segments = { nu, nv }` (`t.surface.segments` by default) and
+/// `name`, shown on hover and by automatic annotations.
 ///
 /// @lua pl:surface(fn, opts)
 /// @param fn `fun(u: number, v: number): number, number, number` Maps parameters to a point.
@@ -266,6 +362,7 @@ fn surface(_: &Lua, (this, f, opts): (AnyUserData, Function, Option<Table>)) -> 
     let (u0, u1) = range(opts.as_ref(), "u")?;
     let (v0, v1) = range(opts.as_ref(), "v")?;
     let segments = segments(opts.as_ref())?;
+    let name = name_option("surface", opts.as_ref())?;
     let (grid, transform, mut points) = {
         let mut pass = this.borrow_mut::<Pass>()?;
         (
@@ -305,13 +402,29 @@ fn surface(_: &Lua, (this, f, opts): (AnyUserData, Function, Option<Table>)) -> 
     })();
     let mut pass = this.borrow_mut::<Pass>()?;
     let pass = &mut *pass;
+    let mark = pass.mark();
     let result = evaluated.and_then(|()| {
         pass.tessellator
             .add(grid, &points, pass.color, &mut pass.mesh)
             .map_err(mlua::Error::external)
     });
     pass.points = points;
-    result
+    result?;
+    pass.record(mark, "surface", name, &[], false);
+    Ok(())
+}
+
+/// The `name` field of a shape's options.
+fn name_option(method: &str, opts: Option<&Table>) -> mlua::Result<Option<String>> {
+    let Some(opts) = opts else { return Ok(None) };
+    match opts.get::<Value>("name")? {
+        Value::Nil => Ok(None),
+        Value::String(s) => Ok(Some(s.to_str()?.to_owned())),
+        other => Err(error(
+            method,
+            format!("opts.name must be a string, got {}", other.type_name()),
+        )),
+    }
 }
 
 fn range(opts: Option<&Table>, key: &str) -> mlua::Result<(f64, f64)> {
@@ -363,20 +476,31 @@ fn segments(opts: Option<&Table>) -> mlua::Result<Option<Grid>> {
 /// @brief Draws a sphere.
 ///
 /// Its poles lie on the y axis; `u` runs around it and `v` from the top pole
-/// to the bottom one. Tessellated with `t.surface.segments`.
+/// to the bottom one. Tessellated with `t.surface.segments`. Like every
+/// shape it takes an optional `{ name = '...' }`, shown on hover and by
+/// automatic annotations.
 ///
-/// @lua pl:sphere(x, y, z, radius)
+/// @lua pl:sphere(x, y, z, radius, opts)
 /// @param x `number` Centre x.
 /// @param y `number` Centre y.
 /// @param z `number` Centre z.
 /// @param radius `number` Radius.
+/// @param opts `table?` `{ name = string }`.
 /// @code{.lua}
-/// pl:sphere(0, 1, 0, 0.5)
+/// pl:sphere(0, 1, 0, 0.5, { name = 'head' })
 /// @endcode
-fn sphere(_: &Lua, pass: &mut Pass, (x, y, z, radius): (f64, f64, f64, f64)) -> mlua::Result<()> {
+fn sphere(
+    _: &Lua,
+    pass: &mut Pass,
+    (x, y, z, radius, opts): (f64, f64, f64, f64, Option<Table>),
+) -> mlua::Result<()> {
     finite("sphere", &[x, y, z, radius])?;
+    let name = name_option("sphere", opts.as_ref())?;
     let centre = DVec3::new(x, y, z);
-    pass.add(pass.segments, |u, v| centre + shapes::sphere(radius, u, v))
+    let mark = pass.mark();
+    pass.add(pass.segments, |u, v| centre + shapes::sphere(radius, u, v))?;
+    pass.record(mark, "sphere", name, &[("r", radius)], false);
+    Ok(())
 }
 
 /// @brief Draws a torus lying in the xz plane.
@@ -385,52 +509,28 @@ fn sphere(_: &Lua, pass: &mut Pass, (x, y, z, radius): (f64, f64, f64, f64)) -> 
 /// `2 pi^2 R r^2` for ring radius `R` and tube radius `r`. Tessellated with
 /// `t.surface.segments`.
 ///
-/// @lua pl:torus(x, y, z, radius, thickness)
+/// @lua pl:torus(x, y, z, radius, thickness, opts)
 /// @param x `number` Centre x.
 /// @param y `number` Centre y.
 /// @param z `number` Centre z.
 /// @param radius `number` Ring radius, from the centre to the middle of the tube.
 /// @param thickness `number` Tube radius.
+/// @param opts `table?` `{ name = string }`.
 /// @code{.lua}
 /// pl:torus(0, 0, 0, 1.2, 0.4)
 /// @endcode
 fn torus(
     _: &Lua,
     pass: &mut Pass,
-    (x, y, z, radius, thickness): (f64, f64, f64, f64, f64),
+    (x, y, z, radius, thickness, opts): (f64, f64, f64, f64, f64, Option<Table>),
 ) -> mlua::Result<()> {
     finite("torus", &[x, y, z, radius, thickness])?;
+    let name = name_option("torus", opts.as_ref())?;
     let centre = DVec3::new(x, y, z);
+    let mark = pass.mark();
     pass.add(pass.segments, |u, v| {
         centre + shapes::torus(radius, thickness, u, v)
-    })
-}
-
-/// @brief Pins an annotation to the surface.
-///
-/// The position is in UV space, `v` running from top to bottom, so the label
-/// stays on the same spot as the surface deforms. Text between dollar signs
-/// is typeset as TeX.
-///
-/// @lua pl:label(u, v, text)
-/// @param u `number` Horizontal position, 0 to 1.
-/// @param v `number` Vertical position, 0 to 1.
-/// @param text `string` Label text with inline TeX.
-/// @code{.lua}
-/// pl:label(0.25, 0.5, '$V = 2\\pi^2 R r^2$')
-/// @endcode
-fn label(_: &Lua, pass: &mut Pass, (u, v, text): (f64, f64, String)) -> mlua::Result<()> {
-    finite("label", &[u, v])?;
-    if pass.labels.len() >= MAX_LABELS {
-        return Err(error(
-            "label",
-            format!("a frame holds at most {MAX_LABELS} labels"),
-        ));
-    }
-    pass.labels.push(Label {
-        u: u as f32,
-        v: v as f32,
-        text,
-    });
+    })?;
+    pass.record(mark, "torus", name, &[("R", radius), ("r", thickness)], false);
     Ok(())
 }
