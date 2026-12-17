@@ -7,26 +7,25 @@ import 'katex/dist/katex.min.css';
 import './annotations.css';
 import { palettes } from '../../theme/monokai';
 import { createRasterizer, type RasterMode, type Rasterizer } from './raster';
-import type { Annotations, SceneLabel } from '../../engine/types';
+import type { Annotations, Pen, SceneLabel } from '../../engine/types';
 import { drawDot, drawSegment, drawStroke, setPen, type Stroke, type UV } from './strokes';
 import { typeset } from './tex';
 
-export type { UV } from './strokes';
-
 export interface AnnotationLayerOptions {
-  /** Side of the square in CSS and texture pixels. */
-  size?: number;
+  /** The rasteriser to use; `auto` prefers HTML-in-Canvas. */
   raster?: RasterMode | 'auto';
   /** Receives every new raster: `size` x `size` RGBA rows, top row first. */
   onRaster(size: number, rgba: Uint8ClampedArray): void;
 }
 
+/** Side of the square in CSS and texture pixels. */
+const textureSize = 1024;
 /** Labels this close to a vertical edge are repeated past it, for surfaces closing in `u`. */
 const wrapMargin = 0.2;
 
+/** Strokes and labels on the model, rasterised into its texture on every change. */
 export class AnnotationLayer {
-  readonly size: number;
-  readonly mode: RasterMode;
+  private readonly size = textureSize;
   private readonly surface = document.createElement('div');
   private readonly scriptStrokeCanvas = document.createElement('canvas');
   private readonly scriptStrokeCtx: CanvasRenderingContext2D;
@@ -52,7 +51,6 @@ export class AnnotationLayer {
   private drawing: { stroke: Stroke; last: UV | null } | null = null;
 
   constructor(options: AnnotationLayerOptions) {
-    this.size = options.size ?? 1024;
     const px = `${this.size}px`;
     this.surface.className = 'pl-annotations';
     Object.assign(this.surface.style, { width: px, height: px });
@@ -71,12 +69,12 @@ export class AnnotationLayer {
     this.rasterizer = createRasterizer(this.surface, this.size, options.raster ?? 'auto', (rgba) =>
       options.onRaster(this.size, rgba),
     );
-    this.mode = this.rasterizer.mode;
     this.redrawStrokes();
     this.renderUserLabels();
     this.invalidate(true);
   }
 
+  /** Restyles the labels for the colour mode. */
   setDark(dark: boolean) {
     if (dark === this.dark) return;
     this.dark = dark;
@@ -85,6 +83,7 @@ export class AnnotationLayer {
     this.surface.style.setProperty('--pl-label-background', `${palette.background}e6`);
     this.surface.style.setProperty('--pl-label-color', palette.foreground);
     this.surface.style.setProperty('--pl-label-border', palette.border);
+    // Unset while the constructor applies the first mode.
     this.rasterizer?.invalidate();
     this.transient = false;
   }
@@ -131,7 +130,8 @@ export class AnnotationLayer {
     this.invalidate(false, true);
   }
 
-  beginStroke(at: UV, pen: { color: string; width: number }) {
+  /** Starts a user stroke at `at` with `pen`. */
+  beginStroke(at: UV, pen: Pen) {
     const stroke: Stroke = { color: pen.color, width: pen.width, points: [at.u, at.v] };
     this.user.strokes.push(stroke);
     this.drawing = { stroke, last: at };
@@ -159,24 +159,23 @@ export class AnnotationLayer {
   }
 
   /**
-   * Finishes the current stroke and returns it. `toCode` decides whether it
-   * went into the script (then it shows as pending) or stays a session
-   * annotation.
+   * Finishes the current stroke. `toCode` decides whether it went into the
+   * script (then it shows as pending) or stays a session annotation.
    */
-  endStroke(toCode?: (stroke: Stroke) => boolean): Stroke | null {
+  endStroke(toCode: (stroke: Stroke) => boolean) {
     const drawing = this.drawing;
-    if (!drawing) return null;
+    if (!drawing) return;
     this.drawing = null;
-    if (toCode?.(drawing.stroke)) {
+    if (toCode(drawing.stroke)) {
       this.user.strokes = this.user.strokes.filter((stroke) => stroke !== drawing.stroke);
       this.pending.strokes.push(drawing.stroke);
     } else {
       this.notify();
     }
-    return drawing.stroke;
   }
 
-  addLabel(at: UV, text: string, color: string, inScript = false) {
+  /** Adds a user label; `inScript` when its code went into the script, so it shows as pending. */
+  addLabel(at: UV, text: string, color: string, inScript: boolean) {
     (inScript ? this.pending : this.user).labels.push({ u: at.u, v: at.v, text, color });
     this.renderUserLabels();
     if (!inScript) this.notify();
@@ -227,16 +226,16 @@ export class AnnotationLayer {
     return transient;
   }
 
-  private invalidate(fonts = false, transient = false) {
-    this.transient = transient && (this.transient || !this.dirty);
-    this.dirty = true;
-    this.rasterizer.invalidate(fonts);
-  }
-
   /** Calls `listener` after every finished change: stroke end, label, clear, replace. */
   subscribe(listener: () => void): () => void {
     this.changed.add(listener);
     return () => this.changed.delete(listener);
+  }
+
+  private invalidate(fonts = false, transient = false) {
+    this.transient = transient && (this.transient || !this.dirty);
+    this.dirty = true;
+    this.rasterizer.invalidate(fonts);
   }
 
   private notify() {
