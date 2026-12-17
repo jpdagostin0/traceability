@@ -1,0 +1,93 @@
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{A Breathing Torus}
+\author{Sample Pipeline}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The default scene is a torus whose ring radius is fixed and whose tube radius
+is solved, frame by frame, from a keyframed target volume. This page is
+typeset live: the numbers in Section~\ref{sec:live} are read from the running
+scene. Edit the \LaTeX{} on the left, or the Lua script below it, and both
+sides follow.
+\end{abstract}
+
+\section{The model}\label{sec:model}
+A torus with ring radius $R$, the distance from its centre to the centre of
+the tube, and tube radius $r < R$ is the surface
+\begin{equation}\label{eq:torus}
+  \mathbf{x}(u, v) =
+  \begin{pmatrix}
+    (R + r\cos v)\cos u \\
+    (R + r\cos v)\sin u \\
+    r\sin v
+  \end{pmatrix},
+  \qquad u, v \in [0, 2\pi).
+\end{equation}
+By Pappus's centroid theorems\footnote{The volume
+is the area of the cross-section, $\pi r^2$, times the distance its centroid
+travels around the axis, $2\pi R$; the area is the perimeter $2\pi r$ times
+the same distance.} its volume and surface area are
+\begin{align}
+  V &= 2\pi^2 R r^2, \label{eq:volume}\\
+  A &= 4\pi^2 R r. \label{eq:area}
+\end{align}
+
+\section{Solving for the tube}\label{sec:solve}
+The script in \texttt{lua/examples/default.lua} fixes $R = 1.2$ and declares
+a track named \texttt{volume} holding the target $V(t)$. Inverting
+\eqref{eq:volume} gives the tube radius it draws at every frame:
+\begin{equation}\label{eq:radius}
+  r(t) = \sqrt{\frac{V(t)}{2\pi^2 R}}.
+\end{equation}
+The track has three keyframes over the eight-second timeline:
+\begin{itemize}
+  \item $V = 1.5$ at $t = 0$;
+  \item $V = 4.0$ at $t = 4\,\mathrm{s}$, approached with \emph{smooth} easing;
+  \item $V = 1.5$ again at $t = 8\,\mathrm{s}$, so the loop closes without a jump.
+\end{itemize}
+Before the first and after the last keyframe a track holds its end value.
+
+\section{Live measurements}\label{sec:live}
+The pipeline does not trust the formulas above: it measures every frame from
+the tessellated mesh. The volume is a divergence-theorem sum over the
+triangles and the area is the sum of their areas. Right now, at
+$t = \ptime\,\mathrm{s}$, the target is $V = \ptrack{volume}$ and the mesh
+measures
+\[
+  V_{\text{mesh}} = \pvolume, \qquad A_{\text{mesh}} = \parea.
+\]
+The mesh is a polyhedral approximation of the surface, so $V_{\text{mesh}}$
+differs slightly from the target; a finer grid closes the gap. Substituting
+\eqref{eq:radius} into \eqref{eq:area},
+\begin{equation}\label{eq:area-volume}
+  A = 4\pi^2 R \sqrt{\frac{V}{2\pi^2 R}} = 2\pi\sqrt{2RV},
+\end{equation}
+so the area only grows with the square root of the volume: doubling $V$
+multiplies $A$ by $\sqrt{2}$.
+
+\subsection*{Scene macros}
+These commands expand, inside math, to values of the frame on screen:
+\begin{description}
+  \item[\texttt{\textbackslash ptime}] the current time in seconds;
+  \item[\texttt{\textbackslash pvolume}] the measured volume;
+  \item[\texttt{\textbackslash parea}] the measured surface area;
+  \item[\texttt{\textbackslash ptrack\{name\}}] the value of a declared track.
+\end{description}
+
+\section{Things to try}
+\begin{enumerate}
+  \item Press \textbf{Space} or scrub the timeline under the panels; the
+    arrow keys step one frame.
+  \item Change the keyframes in \texttt{pipeline.load} and watch
+    \eqref{eq:radius} at work in the viewport.
+  \item Declare a track of your own and print its value here with
+    \texttt{\textbackslash ptrack\{name\}}.
+  \item Export the current frame as Wavefront OBJ from the bottom bar.
+\end{enumerate}
+
+\end{document}
