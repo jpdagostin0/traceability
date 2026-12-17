@@ -42,8 +42,17 @@ fov():number {
   return offset ? this.bb!.readFloat32(this.bb_pos + offset) : 0.0;
 }
 
+/**
+ * An orthographic camera shows `2 radius tan(fov / 2)` units from top to
+ * bottom, the extent a perspective one has at its focus.
+ */
+orthographic():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 8);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
 static startCameraMoved(builder:flatbuffers.Builder) {
-  builder.startObject(2);
+  builder.startObject(3);
 }
 
 static addPose(builder:flatbuffers.Builder, poseOffset:flatbuffers.Offset) {
@@ -54,23 +63,29 @@ static addFov(builder:flatbuffers.Builder, fov:number) {
   builder.addFieldFloat32(1, fov, 0.0);
 }
 
+static addOrthographic(builder:flatbuffers.Builder, orthographic:boolean) {
+  builder.addFieldInt8(2, +orthographic, +false);
+}
+
 static endCameraMoved(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   builder.requiredField(offset, 4) // pose
   return offset;
 }
 
-static createCameraMoved(builder:flatbuffers.Builder, poseOffset:flatbuffers.Offset, fov:number):flatbuffers.Offset {
+static createCameraMoved(builder:flatbuffers.Builder, poseOffset:flatbuffers.Offset, fov:number, orthographic:boolean):flatbuffers.Offset {
   CameraMoved.startCameraMoved(builder);
   CameraMoved.addPose(builder, poseOffset);
   CameraMoved.addFov(builder, fov);
+  CameraMoved.addOrthographic(builder, orthographic);
   return CameraMoved.endCameraMoved(builder);
 }
 
 unpack(): CameraMovedT {
   return new CameraMovedT(
     (this.pose() !== null ? this.pose()!.unpack() : null),
-    this.fov()
+    this.fov(),
+    this.orthographic()
   );
 }
 
@@ -78,20 +93,23 @@ unpack(): CameraMovedT {
 unpackTo(_o: CameraMovedT): void {
   _o.pose = (this.pose() !== null ? this.pose()!.unpack() : null);
   _o.fov = this.fov();
+  _o.orthographic = this.orthographic();
 }
 }
 
 export class CameraMovedT implements flatbuffers.IGeneratedObject {
 constructor(
   public pose: CameraPoseT|null = null,
-  public fov: number = 0.0
+  public fov: number = 0.0,
+  public orthographic: boolean = false
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   return CameraMoved.createCameraMoved(builder,
     (this.pose !== null ? this.pose!.pack(builder) : 0),
-    this.fov
+    this.fov,
+    this.orthographic
   );
 }
 }

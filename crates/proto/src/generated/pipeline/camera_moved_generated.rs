@@ -24,6 +24,7 @@ impl<'a> ::flatbuffers::Follow<'a> for CameraMoved<'a> {
 impl<'a> CameraMoved<'a> {
     pub const VT_POSE: ::flatbuffers::VOffsetT = 4;
     pub const VT_FOV: ::flatbuffers::VOffsetT = 6;
+    pub const VT_ORTHOGRAPHIC: ::flatbuffers::VOffsetT = 8;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -38,6 +39,7 @@ impl<'a> CameraMoved<'a> {
         let mut builder = CameraMovedBuilder::new(_fbb);
         builder.add_fov(args.fov);
         if let Some(x) = args.pose { builder.add_pose(x); }
+        builder.add_orthographic(args.orthographic);
         builder.finish()
     }
 
@@ -47,9 +49,11 @@ impl<'a> CameraMoved<'a> {
             x.unpack()
         };
         let fov = self.fov();
+        let orthographic = self.orthographic();
         CameraMovedT {
             pose,
             fov,
+            orthographic,
         }
     }
 
@@ -69,6 +73,16 @@ impl<'a> CameraMoved<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f32>(CameraMoved::VT_FOV, Some(0.0)).unwrap()}
     }
+
+    /// An orthographic camera shows `2 radius tan(fov / 2)` units from top to
+    /// bottom, the extent a perspective one has at its focus.
+    #[inline]
+    pub fn orthographic(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(CameraMoved::VT_ORTHOGRAPHIC, Some(false)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for CameraMoved<'_> {
@@ -79,6 +93,7 @@ impl ::flatbuffers::Verifiable for CameraMoved<'_> {
         v.visit_table(pos)?
             .visit_field::<CameraPose>("pose", Self::VT_POSE, true)?
             .visit_field::<f32>("fov", Self::VT_FOV, false)?
+            .visit_field::<bool>("orthographic", Self::VT_ORTHOGRAPHIC, false)?
             .finish();
         Ok(())
     }
@@ -87,6 +102,7 @@ impl ::flatbuffers::Verifiable for CameraMoved<'_> {
 pub struct CameraMovedArgs<'a> {
     pub pose: Option<&'a CameraPose>,
     pub fov: f32,
+    pub orthographic: bool,
 }
 
 impl<'a> Default for CameraMovedArgs<'a> {
@@ -95,6 +111,7 @@ impl<'a> Default for CameraMovedArgs<'a> {
         CameraMovedArgs {
             pose: None, // required field
             fov: 0.0,
+            orthographic: false,
         }
     }
 }
@@ -113,6 +130,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> CameraMovedBuilder<'a, 'b, A>
     #[inline]
     pub fn add_fov(&mut self, fov: f32) {
         self.fbb_.push_slot::<f32>(CameraMoved::VT_FOV, fov, 0.0);
+    }
+
+    #[inline]
+    pub fn add_orthographic(&mut self, orthographic: bool) {
+        self.fbb_.push_slot::<bool>(CameraMoved::VT_ORTHOGRAPHIC, orthographic, false);
     }
 
     #[inline]
@@ -137,6 +159,7 @@ impl ::core::fmt::Debug for CameraMoved<'_> {
         let mut ds = f.debug_struct("CameraMoved");
         ds.field("pose", &self.pose());
         ds.field("fov", &self.fov());
+        ds.field("orthographic", &self.orthographic());
         ds.finish()
     }
 }
@@ -146,6 +169,7 @@ impl ::core::fmt::Debug for CameraMoved<'_> {
 pub struct CameraMovedT {
     pub pose: CameraPoseT,
     pub fov: f32,
+    pub orthographic: bool,
 }
 
 impl Default for CameraMovedT {
@@ -153,6 +177,7 @@ impl Default for CameraMovedT {
         Self {
             pose: Default::default(),
             fov: 0.0,
+            orthographic: false,
         }
     }
 }
@@ -165,9 +190,11 @@ impl CameraMovedT {
         let pose_tmp = Some(self.pose.pack());
         let pose = pose_tmp.as_ref();
         let fov = self.fov;
+        let orthographic = self.orthographic;
         CameraMoved::create(_fbb, &CameraMovedArgs{
             pose,
             fov,
+            orthographic,
         })
     }
 }

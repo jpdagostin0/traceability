@@ -146,6 +146,30 @@ table TrackValue {
   value: double;
 }
 
+enum Projection: ubyte {
+  Perspective,
+  Orthographic,
+}
+
+enum Shading: ubyte {
+  /// Lit by the scene lights, depth tested.
+  Lit,
+  /// Unlit colours drawn in order, later triangles over earlier ones (2D).
+  Flat,
+}
+
+/// How the view shows the scene, from `t.view`.
+table ViewOptions {
+  projection: Projection;
+  /// False leaves pan and zoom but no orbiting.
+  orbit: bool = true;
+  /// The ground grid.
+  grid: bool = true;
+  /// Replaces the theme background when present.
+  background: Color;
+  shading: Shading;
+}
+
 table Frame {
   time: double;
   mesh: Mesh;
@@ -165,6 +189,10 @@ table Frame {
   values: [TrackValue];
   /// Where `t.camera` puts the camera at `time`; absent without keyframes.
   camera: CameraPose;
+  /// Lines, polygons and text (`pl:line`, `pl:polygon`, `pl:text`, ...):
+  /// drawn untextured, left out of picking, measurements and OBJ export.
+  drawing: Mesh;
+  view: ViewOptions;
 }
 
 table TimelineSamples {

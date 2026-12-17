@@ -119,6 +119,9 @@ table CameraMoved {
   pose: CameraPose (required);
   /// Vertical field of view in radians.
   fov: float;
+  /// An orthographic camera shows `2 radius tan(fov / 2)` units from top to
+  /// bottom, the extent a perspective one has at its focus.
+  orthographic: bool;
 }
 
 union ViewEventBody {

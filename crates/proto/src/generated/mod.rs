@@ -6,6 +6,10 @@ pub mod pipeline {
     pub use self::script_request_body_generated::*;
     mod easing_generated;
     pub use self::easing_generated::*;
+    mod projection_generated;
+    pub use self::projection_generated::*;
+    mod shading_generated;
+    pub use self::shading_generated::*;
     mod script_response_body_generated;
     pub use self::script_response_body_generated::*;
     mod tool_generated;
@@ -58,6 +62,8 @@ pub mod pipeline {
     pub use self::shape_generated::*;
     mod track_value_generated;
     pub use self::track_value_generated::*;
+    mod view_options_generated;
+    pub use self::view_options_generated::*;
     mod frame_generated;
     pub use self::frame_generated::*;
     mod timeline_samples_generated;

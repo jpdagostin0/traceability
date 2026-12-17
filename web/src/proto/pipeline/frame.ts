@@ -11,6 +11,7 @@ import { Mesh, MeshT } from './mesh.js';
 import { Shape, ShapeT } from './shape.js';
 import { Stroke, StrokeT } from './stroke.js';
 import { TrackValue, TrackValueT } from './track-value.js';
+import { ViewOptions, ViewOptionsT } from './view-options.js';
 
 
 export class Frame implements flatbuffers.IUnpackableObject<FrameT> {
@@ -128,8 +129,22 @@ camera(obj?:CameraPose):CameraPose|null {
   return offset ? (obj || new CameraPose()).__init(this.bb_pos + offset, this.bb!) : null;
 }
 
+/**
+ * Lines, polygons and text (`pl:line`, `pl:polygon`, `pl:text`, ...):
+ * drawn untextured, left out of picking, measurements and OBJ export.
+ */
+drawing(obj?:Mesh):Mesh|null {
+  const offset = this.bb!.__offset(this.bb_pos, 24);
+  return offset ? (obj || new Mesh()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
+view(obj?:ViewOptions):ViewOptions|null {
+  const offset = this.bb!.__offset(this.bb_pos, 26);
+  return offset ? (obj || new ViewOptions()).__init(this.bb!.__indirect(this.bb_pos + offset), this.bb!) : null;
+}
+
 static startFrame(builder:flatbuffers.Builder) {
-  builder.startObject(10);
+  builder.startObject(12);
 }
 
 static addTime(builder:flatbuffers.Builder, time:number) {
@@ -232,6 +247,14 @@ static addCamera(builder:flatbuffers.Builder, cameraOffset:flatbuffers.Offset) {
   builder.addFieldStruct(9, cameraOffset, 0);
 }
 
+static addDrawing(builder:flatbuffers.Builder, drawingOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(10, drawingOffset, 0);
+}
+
+static addView(builder:flatbuffers.Builder, viewOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(11, viewOffset, 0);
+}
+
 static endFrame(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -249,7 +272,9 @@ unpack(): FrameT {
     this.volume(),
     this.area(),
     this.bb!.createObjList<TrackValue, TrackValueT>(this.values.bind(this), this.valuesLength()),
-    (this.camera() !== null ? this.camera()!.unpack() : null)
+    (this.camera() !== null ? this.camera()!.unpack() : null),
+    (this.drawing() !== null ? this.drawing()!.unpack() : null),
+    (this.view() !== null ? this.view()!.unpack() : null)
   );
 }
 
@@ -265,6 +290,8 @@ unpackTo(_o: FrameT): void {
   _o.area = this.area();
   _o.values = this.bb!.createObjList<TrackValue, TrackValueT>(this.values.bind(this), this.valuesLength());
   _o.camera = (this.camera() !== null ? this.camera()!.unpack() : null);
+  _o.drawing = (this.drawing() !== null ? this.drawing()!.unpack() : null);
+  _o.view = (this.view() !== null ? this.view()!.unpack() : null);
 }
 }
 
@@ -279,7 +306,9 @@ constructor(
   public volume: number = 0.0,
   public area: number = 0.0,
   public values: (TrackValueT)[] = [],
-  public camera: CameraPoseT|null = null
+  public camera: CameraPoseT|null = null,
+  public drawing: MeshT|null = null,
+  public view: ViewOptionsT|null = null
 ){}
 
 
@@ -290,6 +319,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const callouts = Frame.createCalloutsVector(builder, builder.createObjectOffsetList(this.callouts));
   const shapes = Frame.createShapesVector(builder, builder.createObjectOffsetList(this.shapes));
   const values = Frame.createValuesVector(builder, builder.createObjectOffsetList(this.values));
+  const drawing = (this.drawing !== null ? this.drawing!.pack(builder) : 0);
+  const view = (this.view !== null ? this.view!.pack(builder) : 0);
 
   Frame.startFrame(builder);
   Frame.addTime(builder, this.time);
@@ -302,6 +333,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   Frame.addArea(builder, this.area);
   Frame.addValues(builder, values);
   Frame.addCamera(builder, (this.camera !== null ? this.camera!.pack(builder) : 0));
+  Frame.addDrawing(builder, drawing);
+  Frame.addView(builder, view);
 
   return Frame.endFrame(builder);
 }

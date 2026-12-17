@@ -30,6 +30,8 @@ impl<'a> Frame<'a> {
     pub const VT_AREA: ::flatbuffers::VOffsetT = 18;
     pub const VT_VALUES: ::flatbuffers::VOffsetT = 20;
     pub const VT_CAMERA: ::flatbuffers::VOffsetT = 22;
+    pub const VT_DRAWING: ::flatbuffers::VOffsetT = 24;
+    pub const VT_VIEW: ::flatbuffers::VOffsetT = 26;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -45,6 +47,8 @@ impl<'a> Frame<'a> {
         builder.add_area(args.area);
         builder.add_volume(args.volume);
         builder.add_time(args.time);
+        if let Some(x) = args.view { builder.add_view(x); }
+        if let Some(x) = args.drawing { builder.add_drawing(x); }
         if let Some(x) = args.camera { builder.add_camera(x); }
         if let Some(x) = args.values { builder.add_values(x); }
         if let Some(x) = args.shapes { builder.add_shapes(x); }
@@ -80,6 +84,12 @@ impl<'a> Frame<'a> {
         let camera = self.camera().map(|x| {
             x.unpack()
         });
+        let drawing = self.drawing().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
+        let view = self.view().map(|x| {
+            alloc::boxed::Box::new(x.unpack())
+        });
         FrameT {
             time,
             mesh,
@@ -91,6 +101,8 @@ impl<'a> Frame<'a> {
             area,
             values,
             camera,
+            drawing,
+            view,
         }
     }
 
@@ -181,6 +193,24 @@ impl<'a> Frame<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<CameraPose>(Frame::VT_CAMERA, None)}
     }
+
+    /// Lines, polygons and text (`pl:line`, `pl:polygon`, `pl:text`, ...):
+    /// drawn untextured, left out of picking, measurements and OBJ export.
+    #[inline]
+    pub fn drawing(&self) -> Option<Mesh<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<Mesh>>(Frame::VT_DRAWING, None)}
+    }
+
+    #[inline]
+    pub fn view(&self) -> Option<ViewOptions<'a>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<ViewOptions>>(Frame::VT_VIEW, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for Frame<'_> {
@@ -199,6 +229,8 @@ impl ::flatbuffers::Verifiable for Frame<'_> {
             .visit_field::<f64>("area", Self::VT_AREA, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<TrackValue>>>>("values", Self::VT_VALUES, false)?
             .visit_field::<CameraPose>("camera", Self::VT_CAMERA, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<Mesh>>("drawing", Self::VT_DRAWING, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<ViewOptions>>("view", Self::VT_VIEW, false)?
             .finish();
         Ok(())
     }
@@ -215,6 +247,8 @@ pub struct FrameArgs<'a> {
     pub area: f64,
     pub values: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<TrackValue<'a>>>>>,
     pub camera: Option<&'a CameraPose>,
+    pub drawing: Option<::flatbuffers::WIPOffset<Mesh<'a>>>,
+    pub view: Option<::flatbuffers::WIPOffset<ViewOptions<'a>>>,
 }
 
 impl<'a> Default for FrameArgs<'a> {
@@ -231,6 +265,8 @@ impl<'a> Default for FrameArgs<'a> {
             area: 0.0,
             values: None,
             camera: None,
+            drawing: None,
+            view: None,
         }
     }
 }
@@ -292,6 +328,16 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> FrameBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_drawing(&mut self, drawing: ::flatbuffers::WIPOffset<Mesh<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<Mesh>>(Frame::VT_DRAWING, drawing);
+    }
+
+    #[inline]
+    pub fn add_view(&mut self, view: ::flatbuffers::WIPOffset<ViewOptions<'b >>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<ViewOptions>>(Frame::VT_VIEW, view);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> FrameBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         FrameBuilder {
@@ -320,6 +366,8 @@ impl ::core::fmt::Debug for Frame<'_> {
         ds.field("area", &self.area());
         ds.field("values", &self.values());
         ds.field("camera", &self.camera());
+        ds.field("drawing", &self.drawing());
+        ds.field("view", &self.view());
         ds.finish()
     }
 }
@@ -337,6 +385,8 @@ pub struct FrameT {
     pub area: f64,
     pub values: Option<alloc::vec::Vec<TrackValueT>>,
     pub camera: Option<CameraPoseT>,
+    pub drawing: Option<alloc::boxed::Box<MeshT>>,
+    pub view: Option<alloc::boxed::Box<ViewOptionsT>>,
 }
 
 impl Default for FrameT {
@@ -352,6 +402,8 @@ impl Default for FrameT {
             area: 0.0,
             values: None,
             camera: None,
+            drawing: None,
+            view: None,
         }
     }
 }
@@ -384,6 +436,12 @@ impl FrameT {
         });
         let camera_tmp = self.camera.as_ref().map(|x| x.pack());
         let camera = camera_tmp.as_ref();
+        let drawing = self.drawing.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
+        let view = self.view.as_ref().map(|x|{
+            x.pack(_fbb)
+        });
         Frame::create(_fbb, &FrameArgs{
             time,
             mesh,
@@ -395,6 +453,8 @@ impl FrameT {
             area,
             values,
             camera,
+            drawing,
+            view,
         })
     }
 }
