@@ -1,0 +1,210 @@
+% Adapted from 3Blue1Brown's multivariable calculus lessons for Khan Academy
+% ("Introduction to 3d graphs", "Contour plots"; scenes in _2017/gradient.py
+% and _2020/surface_play.py of github.com/3b1b/videos). CC BY-NC-SA 4.0,
+% see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+\title{Functions of Several Variables and Their Graphs}
+\author{Multivariable Calculus, Chapter 1}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Single-variable calculus studies functions that take one number to another,
+and pictures them as curves. Most quantities in the world depend on more
+than one thing at once. This chapter introduces functions of two variables,
+pictures them as surfaces floating over a plane, and develops the two tools
+used to read such surfaces: vertical slices, which turn a surface back into
+ordinary graphs, and horizontal slices, which give level curves and the
+contour map. One function, $f(x, y) = \sin x \cos y$, runs through the
+whole chapter and the scene beside it.
+\end{abstract}
+
+\section{Two inputs, one output}\label{sec:inputs}
+The temperature in a room depends on where you stand; the cost of a
+shipment depends on its weight and on the distance it travels; the height of
+a landscape depends on the latitude and the longitude. Each of these is a
+\emph{function of several variables}: a rule that takes a list of numbers
+and returns one number.
+
+\begin{quote}
+\textbf{Definition.} A function of two variables $f$ assigns to every point
+$(x, y)$ of a region $D$ of the plane, its \emph{domain}, a single real
+number $f(x, y)$. More generally, a function of $n$ variables takes points
+$(x_1, \ldots, x_n)$ of $\mathbb{R}^n$ to real numbers.
+\end{quote}
+
+Throughout this chapter we use
+\begin{equation}\label{eq:f}
+  f(x, y) = \sin x \, \cos y, \qquad -3 \le x \le 3, \quad -3 \le y \le 3.
+\end{equation}
+To evaluate it, plug in both numbers. At the point $(1, 0.5)$,
+\begin{equation*}
+  f(1, 0.5) = \sin 1 \cdot \cos 0.5 \approx 0.8415 \times 0.8776 \approx 0.74 .
+\end{equation*}
+At $(\pi/2, 0)$ both factors are as large as they can be and
+$f(\pi/2, 0) = 1$, the largest value $f$ ever takes; at $(-\pi/2, 0)$ it
+reaches its smallest, $-1$. Notice the asymmetry with one-variable
+functions: the input is now a point of a plane, a two-dimensional object,
+and the output is still a single number.
+
+\section{The graph is a surface}\label{sec:graph}
+For a function of one variable we draw the input on a horizontal axis and
+the output vertically. With two inputs the inputs fill a horizontal
+\emph{plane}, the $xy$-plane, and the output becomes a third coordinate $z$
+measured straight up from it. Each input point $(x, y)$ is lifted to the
+height $z = f(x, y)$, or lowered when the value is negative.
+
+\begin{quote}
+\textbf{Definition.} The \emph{graph} of $f$ is the set of points
+\begin{equation*}
+  \{\, (x, y, z) \in \mathbb{R}^3 : (x, y) \in D,\ z = f(x, y) \,\}.
+\end{equation*}
+For a reasonable (continuous) $f$ it is a surface lying over the domain.
+\end{quote}
+
+Figure~\ref{fig:lift} shows a single input point and its lifted copy at height
+$0.74$. The scene then raises a whole lattice of inputs, each on a pillar
+of its own height (blue for positive values, red for negative), and lets the
+surface fill in between them. For our function the surface is an
+``egg crate'': a hill over $(\pi/2, 0)$, a pit over $(-\pi/2, 0)$, and
+their echoes near the edges of the square.
+
+\begin{figure}
+  \centering
+  \pview[time=7, width=0.8]
+  \caption{The input $(1, 0.5)$ on the $xy$-plane and the point above it at
+    height $f(1, 0.5) \approx 0.74$.}
+  \label{fig:lift}
+\end{figure}
+
+A graph is the most faithful picture of a two-variable function, but it is
+also the hardest to read: a flat page shows a surface only through
+perspective and shading, and parts of it hide other parts. That is why the
+scene keeps turning the camera; with the Render view you can orbit it
+yourself. The next two sections give ways to extract exact information.
+
+\section{Vertical slices}\label{sec:slices}
+Fix one input and let the other vary. Holding $y$ at a constant $c$ leaves
+a function of $x$ alone,
+\begin{equation}\label{eq:slice}
+  x \mapsto f(x, c) = (\cos c) \, \sin x ,
+\end{equation}
+and its graph is exactly the curve in which the vertical plane $y = c$ cuts
+the surface. For our $f$ every such slice is a sine wave whose amplitude is
+$\lvert \cos c \rvert$: at $c = 0$ it is the full wave $\sin x$; at
+$c = \pi/3$ it is $\tfrac12 \sin x$; at $c = \pm \pi/2$ it is flat; and for
+$c > \pi/2$ it is flipped upside down, since $\cos c < 0$. Holding $x$
+fixed instead gives the slices $y \mapsto (\sin c) \cos y$ in the planes
+$x = c$.
+
+Slicing reduces a question about a surface to many questions about ordinary
+curves. This is the idea behind the partial derivatives of the next
+chapter, which are nothing but slopes of such slices.
+
+\begin{figure}
+  \centering
+  \pview[time=19.5, width=0.8]
+  \caption{The plane $y = 0$ cuts the graph in the curve $z = \sin x$.}
+  \label{fig:slice}
+\end{figure}
+
+\section{Level curves and contour maps}\label{sec:level}
+Now slice horizontally. The plane $z = h$ meets the surface where
+$f(x, y) = h$; dropping that intersection straight down onto the
+$xy$-plane gives a curve in the plane of inputs.
+
+\begin{quote}
+\textbf{Definition.} The \emph{level set} of $f$ at height $h$ is
+$\{(x, y) \in D : f(x, y) = h\}$. For two variables it is usually a curve,
+a \emph{level curve}. A \emph{contour map} of $f$ draws the level curves
+for a list of equally spaced heights $h$, often labelled or coloured by
+their height.
+\end{quote}
+
+Every point of the plane lies on exactly one level set, the one of its own
+value, so level sets never cross. For $\sin x \cos y$ the level set at
+$h = 0$ is where one factor vanishes: the line $x = 0$ and the lines
+$y = \pm \pi/2$. They cut the square into cells, each containing one hill
+or one pit. Near the top of the hill at $(\pi/2, 0)$ both factors are close
+to $1$, and with $u = x - \pi/2$,
+\begin{equation}\label{eq:near-peak}
+  f(x, y) = \cos u \cos y \approx \Bigl(1 - \frac{u^2}{2}\Bigr)
+    \Bigl(1 - \frac{y^2}{2}\Bigr) \approx 1 - \frac{u^2 + y^2}{2},
+\end{equation}
+so the level curves there are nearly circles of radius
+$r = \sqrt{2(1 - h)}$ around the peak; for $h = 0.8$ the radius is about
+$0.63$. Farther from the peak they turn into the rounded squares of
+Figure~\ref{fig:map}.
+
+\begin{figure}
+  \centering
+  \pview[time=30, width=0.8]
+  \caption{The plane $z = 0.5$ cuts the hill and the far corners in level
+    curves; their shadows lie on the floor below.}
+  \label{fig:cut}
+\end{figure}
+
+A contour map turns the surface into a flat picture without losing
+information about heights. Two habits make it readable:
+\begin{itemize}
+  \item \textbf{Closed rings around a point} mark a hill top or a pit
+    bottom; the colours (yellow high, blue low in the scene) tell which.
+  \item \textbf{Spacing is steepness.} Since neighbouring curves differ by
+    the same height, curves packed close together mean the height changes
+    quickly with distance: the surface is steep there. Widely spaced curves
+    mean gentle ground.
+\end{itemize}
+The second rule is the bridge to the gradient of Chapter~3, which measures
+exactly how tightly the level curves are packed and in which direction.
+
+\begin{figure}
+  \centering
+  \pview[time=41, width=0.8]
+  \caption{The contour map of $\sin x \cos y$ seen from straight above;
+    each ring is a level curve, coloured by its height.}
+  \label{fig:map}
+\end{figure}
+
+\section{More than two variables}\label{sec:more}
+For three inputs, such as the temperature $T(x, y, z)$ at a point of a room,
+a graph would need four dimensions and cannot be drawn. Level sets survive:
+$\{T = 20\}$ is a \emph{level surface} in space, and a stack of them plays
+the role of the contour map. This is the main reason level sets matter as
+much as graphs do: they live in the space of inputs, which we can always
+draw when there are at most three of them.
+
+\section*{Exercises}
+\begin{enumerate}
+  \item Compute $f(\pi/2, \pi/3)$ and $f(\pi/6, \pi/4)$ for
+    $f(x, y) = \sin x \cos y$.
+  \item Describe the level curves of $g(x, y) = x^2 + y^2$ and of
+    $p(x, y) = x^2 - y^2$. What does the level set $p = 0$ look like?
+  \item Which vertical slices $y = c$ and $x = c$ of $\sin x \cos y$ inside
+    the square $[-3, 3]^2$ are identically zero?
+  \item Use \eqref{eq:near-peak} to estimate the radii of the level curves
+    $h = 0.8$, $0.6$ and $0.4$ around the peak. Are the gaps between them
+    growing or shrinking, and what does that say about the slope?
+\end{enumerate}
+
+\subsection*{Answers}
+\begin{enumerate}
+  \item $f(\pi/2, \pi/3) = 1 \cdot \tfrac12 = \tfrac12$ and
+    $f(\pi/6, \pi/4) = \tfrac12 \cdot \tfrac{\sqrt2}{2} = \tfrac{\sqrt2}{4}
+    \approx 0.354$.
+  \item $g = h$ is a circle of radius $\sqrt h$ for $h > 0$ (the origin for
+    $h = 0$, empty for $h < 0$). $p = h$ is a hyperbola, opening left and
+    right for $h > 0$ and up and down for $h < 0$; $p = 0$ is the pair of
+    lines $y = x$ and $y = -x$, which cross at the saddle point $(0, 0)$.
+  \item $y = \pm\pi/2$ (where $\cos y = 0$) and $x = 0$ (where
+    $\sin x = 0$); $x = \pm\pi$ lies outside the square.
+  \item $r = \sqrt{2(1 - h)}$ gives about $0.63$, $0.89$ and $1.10$. The
+    gaps ($0.26$, then $0.20$) shrink: the hill gets steeper away from its
+    top, as $1 - r^2/2$ falls faster for larger $r$.
+\end{enumerate}
+
+\end{document}

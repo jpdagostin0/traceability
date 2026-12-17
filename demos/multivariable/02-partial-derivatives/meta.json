@@ -1,0 +1,20 @@
+{
+  "title": "Partial derivatives and tangent planes",
+  "series": "multivariable",
+  "order": 2,
+  "summary": "Hold one input fixed and a surface becomes an ordinary curve with an ordinary slope: that slope is a partial derivative. Two of them, one per direction, pin down the tangent plane that the surface flattens onto up close.",
+  "level": "intermediate",
+  "sources": [
+    {
+      "file": "_2017/gradient.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2017/gradient.py"
+    }
+  ],
+  "video": {
+    "title": "Partial derivatives and graphs | Khan Academy",
+    "url": "https://www.youtube.com/watch?v=dfvnCHqzK54"
+  },
+  "thumbnail": {
+    "time": 33
+  }
+}
