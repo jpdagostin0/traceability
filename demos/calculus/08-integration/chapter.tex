@@ -1,0 +1,182 @@
+% Adapted from 3Blue1Brown's "Integration and the fundamental theorem of
+% calculus" (Essence of Calculus, chapter 8). CC BY-NC-SA 4.0, see
+% demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{Integration and the Fundamental Theorem of Calculus}
+\author{Essence of Calculus, Chapter 8}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Differentiation turns a distance function into a velocity. This chapter runs
+the other way: given a car's velocity at every moment, how far has it
+travelled? For constant velocity the answer is a rectangle's area; for a
+changing velocity we approximate by many thin rectangles, a Riemann sum, and
+the integral is the limit of those sums. The fundamental theorem of calculus
+then explains why such limits can be computed without summing anything: the
+area up to time $T$, viewed as a function of $T$, has the velocity as its
+derivative.
+\end{abstract}
+
+\section{Distance from velocity}\label{sec:problem}
+A car starts at rest, speeds up and brakes to a stop eight seconds later. Its
+velocity in metres per second is
+\begin{equation}\label{eq:v}
+  v(t) = t(8 - t), \qquad 0 \le t \le 8 ,
+\end{equation}
+a parabola that peaks at $v(4) = 16$\,m/s. If $s(t)$ is the distance
+travelled by time $t$, then $ds/dt = v(t)$ by the meaning of velocity. We want
+$s(8)$: the question is which function has $t(8 - t)$ as its derivative,
+the inverse of the question the previous chapters answered.
+
+Before guessing, a picture. Were the velocity a constant $v_0$, the distance
+after time $\Delta t$ would be $v_0\,\Delta t$: the area of a rectangle of
+height $v_0$ and width $\Delta t$ under the graph of the velocity. Distance is
+\emph{area under the velocity graph}, and that remains true when the velocity
+changes, as the next section shows.
+
+\section{Riemann sums}\label{sec:riemann}
+Cut the eight seconds into pieces of length $dt$ and pretend that the
+velocity is constant on each piece, equal to its value $v(t_k)$ at the start
+$t_k = k\,dt$ of the piece. On that piece the car covers about
+$v(t_k)\,dt$, the area of a thin rectangle, and in total
+\begin{equation}\label{eq:riemann}
+  s(8) \approx \sum_{k=0}^{8/dt - 1} v(t_k)\,dt .
+\end{equation}
+With $dt = 1$ the heights are $v(0), \ldots, v(7) = 0, 7, 12, 15, 16, 15,
+12, 7$, and the sum is 84. The scene halves $dt$ four times
+(Figure~\ref{fig:riemann}), giving
+\begin{equation*}
+  84, \quad 85, \quad 85.25, \quad 85.3125, \quad 85.328125
+  \qquad (dt = 1, \tfrac12, \tfrac14, \tfrac18, \tfrac1{16}).
+\end{equation*}
+The sums climb towards $256/3 = 85.33\ldots$. The error of each sum is the
+set of slivers between the rectangles and the curve. Each sliver has area of
+order $dt^2$ and there are $8/dt$ of them, so one would expect the error to
+halve when $dt$ halves. Here it does better: the errors are
+$\tfrac43, \tfrac13, \tfrac1{12}, \ldots$, exactly $\tfrac43\,dt^2$,
+shrinking four-fold. On the rising half the left-endpoint rectangles fall
+short of the curve, on the falling half they overshoot, and since
+$v(0) = v(8)$ these first-order errors cancel, leaving a smaller one.
+
+\begin{figure}
+  \centering
+  \pview[time=14.5, width=0.6]
+  \caption{With $dt = 1/16$ the rectangles nearly fill the area; their total
+    is 85.3281.}
+  \label{fig:riemann}
+\end{figure}
+
+\begin{quote}
+\textbf{Definition (definite integral).} For a function $f$ on $[a, b]$,
+\[
+  \int_a^b f(t)\,dt = \lim_{dt \to 0} \sum_{k} f(t_k)\,dt ,
+\]
+where the interval is cut into pieces of width $dt$ and $t_k$ is a point of
+the $k$-th piece. For continuous $f$ the limit exists and does not depend on
+which point of each piece is chosen.
+\end{quote}
+
+The notation records the construction: $\int$ is a stretched S for ``sum'',
+$f(t)\,dt$ is the area of one thin rectangle, and the limits $a$ and $b$ say
+where the pieces begin and end. For the car, the distance is
+$\int_0^8 t(8 - t)\,dt$.
+
+\section{The area function and its derivative}\label{sec:area-function}
+Instead of the area up to 8 seconds, consider the area up to an arbitrary end
+time $T$:
+\begin{equation*}
+  s(T) = \int_0^T v(t)\,dt .
+\end{equation*}
+In the scene $T$ sweeps from left to right and the shaded area grows. How
+fast? Increase $T$ by a small $dT$. The new area is a thin strip at the right
+edge, of width $dT$ and height very nearly $v(T)$, drawn in yellow. So
+\begin{equation}\label{eq:ds}
+  ds \approx v(T)\,dT
+  \qquad\Longrightarrow\qquad
+  \frac{ds}{dT} = v(T) .
+\end{equation}
+The area grows fastest at $T = 4$, where the curve is highest, and hardly at
+all near $T = 8$, where the car has nearly stopped (Figure~\ref{fig:sweep}).
+The approximation in \eqref{eq:ds} is that the strip is a rectangle; the
+error is a sliver whose area is small compared with $dT$, so the derivative
+is exact.
+
+\begin{figure}
+  \centering
+  \pview[time=20.2, width=0.6]
+  \caption{The area up to $T$ grows by a strip of width $dT$ and height
+    $v(T)$. Here $T \approx 4$, $v(T) \approx 16$ and the area is about
+    43.5.}
+  \label{fig:sweep}
+\end{figure}
+
+\section{The fundamental theorem}\label{sec:ftc}
+Equation~\eqref{eq:ds} says that the area function is an antiderivative of
+$v$. Finding an antiderivative is often easy: the power rule run backwards
+gives $\frac{d}{dT}\bigl(4T^2 - \tfrac13 T^3\bigr) = 8T - T^2 = v(T)$. Any
+other antiderivative differs from this one by a constant, since its
+difference from it has derivative 0. The area function is the one with
+$s(0) = 0$, which this one already satisfies, so
+\begin{equation*}
+  s(T) = 4T^2 - \tfrac13 T^3, \qquad
+  \int_0^8 t(8 - t)\,dt = s(8) = 256 - \tfrac{512}{3} = \tfrac{256}{3}
+  \approx 85.33 .
+\end{equation*}
+
+\begin{quote}
+\textbf{Theorem (fundamental theorem of calculus).} If $f$ is continuous on
+$[a, b]$ and $F$ is any function with $F' = f$, then
+\[
+  \int_a^b f(x)\,dx = F(b) - F(a) .
+\]
+\end{quote}
+
+The subtraction takes care of the unknown constant: adding $C$ to $F$ adds it
+to both $F(b)$ and $F(a)$. It also hides a sign convention. Where $f$ is
+negative the rectangles $f(t_k)\,dt$ count negatively, so the integral is a
+\emph{signed} area. For velocity this is exactly right: time spent reversing
+reduces the net distance.
+
+\begin{figure}
+  \centering
+  \pview[time=31.5, width=0.6]
+  \caption{At $T = 8$ the antiderivative gives the total distance, $256/3$\,m.}
+  \label{fig:ftc}
+\end{figure}
+
+What makes the theorem remarkable is the change of question. A limit of sums
+of ever more, ever thinner rectangles is replaced by one antiderivative and
+two evaluations. Everything the derivative chapters built (the power rule,
+the chain rule, the derivatives of $e^x$, $\sin x$ and $\ln x$) becomes a
+tool for computing areas.
+
+\section*{Exercises}
+\begin{enumerate}
+  \item Compute the left Riemann sum of $v(t) = t(8 - t)$ with $dt = 2$, and
+    the right sum with $dt = 1$. How do they compare with $256/3$?
+  \item Evaluate $\int_0^{\pi} \sin x\,dx$.
+  \item How far has the car gone after 4 seconds, half its trip time? Is it
+    half the distance?
+  \item Evaluate $\int_{-1}^{2} (x^2 - 1)\,dx$ and explain its sign using the
+    graph.
+\end{enumerate}
+
+\subsection*{Answers}
+\begin{enumerate}
+  \item $dt = 2$: $2\,(0 + 12 + 16 + 12) = 80$. Right sum with $dt = 1$:
+    $7 + 12 + 15 + 16 + 15 + 12 + 7 + 0 = 84$, the same as the left sum,
+    since the graph is symmetric about $t = 4$. Both are below $256/3$.
+  \item $-\cos\pi + \cos 0 = 2$.
+  \item $s(4) = 64 - \tfrac{64}{3} = \tfrac{128}{3}$, exactly half, by the
+    symmetry of the velocity.
+  \item $\bigl[\tfrac{x^3}{3} - x\bigr]_{-1}^{2} = \tfrac23 - \tfrac23 = 0$:
+    the negative area between $-1$ and $1$ ($-\tfrac43$) cancels the
+    positive area between $1$ and $2$ ($\tfrac43$).
+\end{enumerate}
+
+\end{document}

@@ -1,0 +1,20 @@
+{
+  "title": "Integration and the fundamental theorem of calculus",
+  "series": "calculus",
+  "order": 8,
+  "summary": "Distance is the area under a velocity graph: Riemann sums of thinner and thinner rectangles converge to the integral, and because the area up to T grows at the rate v(T), an antiderivative computes it.",
+  "level": "introductory",
+  "sources": [
+    {
+      "file": "_2017/eoc/chapter8.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2017/eoc/chapter8.py"
+    }
+  ],
+  "video": {
+    "title": "Integration and the fundamental theorem of calculus | Chapter 8, Essence of calculus",
+    "url": "https://www.youtube.com/watch?v=rfG8ce4nNh0"
+  },
+  "thumbnail": {
+    "time": 20.2
+  }
+}
