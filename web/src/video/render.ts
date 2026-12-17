@@ -44,8 +44,9 @@ export async function encodableFormats(size: VideoSize, quality: QualityPreset):
 }
 
 /**
- * Renders `settings` from the camera on screen now and returns the encoded
- * file. Frames are taken at exact steps of 1/fps, however long each takes.
+ * Renders `settings` and returns the encoded file. The camera follows the
+ * script's camera keyframes when it has any, else stays where it is on
+ * screen now. Frames are taken at exact steps of 1/fps, however long each takes.
  * Leaves the playhead where it was; rejects with an `AbortError` when
  * `signal` fires.
  */
@@ -70,7 +71,8 @@ export async function renderVideo(engine: Engine, settings: VideoSettings, optio
     await output.start();
     const started = performance.now();
     const render = (index: number) => {
-      const pixels = engine.renderStillPixels({ time: frameTime(start, fps, index), camera }, size);
+      const time = frameTime(start, fps, index);
+      const pixels = engine.renderStillPixels({ time, camera: engine.keyframedCamera(time) ?? camera }, size);
       // Rejections surface when the frame is awaited; until then, keep them quiet.
       pixels.catch(() => undefined);
       return pixels;

@@ -49,11 +49,20 @@ export function parseViewKeys(arg: Ast.Node[] | null): ViewKeys {
   };
 }
 
-/** The full view a figure shows: missing camera keys come from `camera`, a missing time is 0. */
-export function resolveView(keys: ViewKeys, camera: CameraPose | null): ViewSpec {
-  const base = camera ?? defaultCamera;
+/**
+ * The full view a figure shows: a missing time is 0, missing camera keys come
+ * from `keyframed` (the script's camera keyframes at that time), else from
+ * `camera`.
+ */
+export function resolveView(
+  keys: ViewKeys,
+  camera: CameraPose | null,
+  keyframed: (time: number) => CameraPose | null = () => null,
+): ViewSpec {
+  const time = keys.time ?? 0;
+  const base = keyframed(time) ?? camera ?? defaultCamera;
   return {
-    time: keys.time ?? 0,
+    time,
     camera: {
       focus: keys.focus ?? base.focus,
       yaw: keys.yaw ?? base.yaw,

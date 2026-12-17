@@ -11,6 +11,7 @@ type Shown = { key: string; url: string; error?: undefined } | { key: string; er
 
 const selectCameraKnown = (s: EngineState) => s.camera !== null;
 const selectRevision = (s: EngineState) => s.sceneRevision;
+const selectCameraKeys = (s: EngineState) => s.info?.camera;
 
 /** The displayed width of `ref`, rounded to 8 px so small resizes do not ask for new stills. */
 function useWidth(ref: RefObject<HTMLElement | null>): number {
@@ -91,8 +92,13 @@ export const PView = memo(function PView({ keys: source }: { keys: string }) {
   const cameraKnown = useEngineState(selectCameraKnown);
   const revision = useEngineState(selectRevision);
   const keys = useMemo(() => JSON.parse(source) as ViewKeys, [source]);
-  // Missing camera keys take the camera the view had when the figure was laid out, not every later move.
-  const spec = useMemo(() => resolveView(keys, engine.getState().camera), [keys, engine, cameraKnown]);
+  const cameraKeys = useEngineState(selectCameraKeys);
+  // Missing camera keys follow the script's camera keyframes, else take the
+  // camera the view had when the figure was laid out, not every later move.
+  const spec = useMemo(
+    () => resolveView(keys, engine.getState().camera, engine.keyframedCamera),
+    [keys, engine, cameraKnown, cameraKeys],
+  );
   const box = useRef<HTMLDivElement>(null);
   const width = useWidth(box);
   const size = width > 0 ? stillSize(width) : null;
