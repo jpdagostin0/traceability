@@ -225,6 +225,13 @@ export interface Engine {
   renderStill(spec: ViewSpec, options: StillOptions): Promise<Blob>;
 
   /**
+   * `renderStill` without the PNG: the RGBA pixels as the view read them
+   * back, for callers rendering many frames (video export). Shares the queue
+   * with `renderStill`.
+   */
+  renderStillPixels(spec: ViewSpec, options: StillOptions): Promise<ImageData>;
+
+  /**
    * Gives scripts the project's files (`require`, `pipeline.fs`) and reloads
    * the running script with them.
    */

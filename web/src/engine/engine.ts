@@ -24,6 +24,7 @@ import {
   setTool,
   type PickEvent,
   type ScriptCall,
+  type StillImage,
 } from './messages';
 import { ScriptClient, ScriptFailure, spawnScriptWorker } from './script';
 import { encodePng, StillWaiters } from './still';
@@ -376,7 +377,7 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
     }
   };
 
-  const renderOne = async (spec: ViewSpec, options: StillOptions): Promise<Blob> => {
+  const renderOne = async (spec: ViewSpec, options: StillOptions): Promise<StillImage> => {
     const width = Math.max(1, Math.round(options.width));
     const height = Math.max(1, Math.round(options.height));
     const frame = await stillFrame(spec.time);
@@ -389,11 +390,16 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
     if (still.rgba.length !== still.width * still.height * 4 || still.rgba.length === 0) {
       throw new Error('The 3D view could not render this view.');
     }
-    return encodePng(still.width, still.height, still.rgba);
+    return still;
   };
 
   /** Stills are served one at a time, in the order they were asked for. */
   let stillQueue: Promise<unknown> = Promise.resolve();
+  const queueStill = <T>(render: () => Promise<T>): Promise<T> => {
+    const still = stillQueue.then(render);
+    stillQueue = still.catch(() => undefined);
+    return still;
+  };
 
   const engine: Engine = {
     getState: () => state,
@@ -483,11 +489,16 @@ export function createPipelineEngine(options: EngineOptions = {}): Engine {
       if (!spec) return Promise.reject(new Error('The 3D view is not ready yet.'));
       return engine.renderStill(spec, options);
     },
-    renderStill(spec, options) {
-      const still = stillQueue.then(() => renderOne(spec, options));
-      stillQueue = still.catch(() => undefined);
-      return still;
-    },
+    renderStill: (spec, options) =>
+      queueStill(async () => {
+        const still = await renderOne(spec, options);
+        return encodePng(still.width, still.height, still.rgba);
+      }),
+    renderStillPixels: (spec, options) =>
+      queueStill(async () => {
+        const still = await renderOne(spec, options);
+        return new ImageData(new Uint8ClampedArray(still.rgba), still.width, still.height);
+      }),
   };
 
   engine.setDark(getColorMode() === 'dark');

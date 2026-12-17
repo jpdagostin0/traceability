@@ -1,5 +1,5 @@
 // A stand-in engine with no wasm behind it: a clock and a made-up volume curve.
-import type { Engine, EngineState, ObjExport, Pen, Tool, ViewSpec } from './types';
+import type { Engine, EngineState, ObjExport, Pen, StillOptions, Tool, ViewSpec } from './types';
 
 const duration = 8;
 const volumeAt = (time: number) => 2 + Math.sin((time / duration) * Math.PI * 2);
@@ -113,19 +113,28 @@ export function createMockEngine(): Engine {
     exportPng(options) {
       return this.renderStill({ time: state.time, camera: state.camera! }, options);
     },
-    async renderStill(spec, { width, height }) {
-      // A placeholder image: the time printed on a gradient.
-      const canvas = new OffscreenCanvas(width, height);
-      const ctx = canvas.getContext('2d')!;
-      const gradient = ctx.createLinearGradient(0, 0, width, height);
-      gradient.addColorStop(0, '#272822');
-      gradient.addColorStop(1, '#3e3d32');
-      ctx.fillStyle = gradient;
-      ctx.fillRect(0, 0, width, height);
-      ctx.fillStyle = '#a6e22e';
-      ctx.font = `${Math.round(height / 8)}px monospace`;
-      ctx.fillText(`t = ${spec.time.toFixed(2)} s`, width / 10, height / 2);
-      return canvas.convertToBlob({ type: 'image/png' });
+    async renderStill(spec, options) {
+      return placeholder(spec, options).convertToBlob({ type: 'image/png' });
+    },
+    async renderStillPixels(spec, options) {
+      return placeholder(spec, options)
+        .getContext('2d')!
+        .getImageData(0, 0, options.width, options.height);
     },
   };
+}
+
+/** A placeholder still: the time printed on a gradient. */
+function placeholder(spec: ViewSpec, { width, height }: StillOptions): OffscreenCanvas {
+  const canvas = new OffscreenCanvas(width, height);
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+  const gradient = ctx.createLinearGradient(0, 0, width, height);
+  gradient.addColorStop(0, '#272822');
+  gradient.addColorStop(1, '#3e3d32');
+  ctx.fillStyle = gradient;
+  ctx.fillRect(0, 0, width, height);
+  ctx.fillStyle = '#a6e22e';
+  ctx.font = `${Math.round(height / 8)}px monospace`;
+  ctx.fillText(`t = ${spec.time.toFixed(2)} s`, width / 10, height / 2);
+  return canvas;
 }
