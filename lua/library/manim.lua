@@ -1,0 +1,1007 @@
+---@meta manim
+
+-- lua-language-server definitions for the built-in `manim` library
+-- (crates/script/lua/manim), written by hand. `local m = require 'manim'`.
+
+---A 3-vector; `+`, `-`, `*` (by a number or element-wise) and `/` work.
+---Anywhere a point is expected, a plain `{ x, y, z }` (or `{ x, y }`) works too.
+---@class manim.Vec
+---@operator add(manim.Point): manim.Vec
+---@operator sub(manim.Point): manim.Vec
+---@operator mul(number|manim.Point): manim.Vec
+---@operator div(number): manim.Vec
+---@operator unm: manim.Vec
+---@field [1] number
+---@field [2] number
+---@field [3] number
+
+---@alias manim.Point manim.Vec|number[]
+---@alias manim.Color integer|string|number[] `0xRRGGBB`, `'#rrggbb'` or `{ r, g, b }`.
+---@alias manim.RateFunc fun(t: number): number
+
+---Options every animation takes.
+---@class manim.AnimationOpts
+---@field run_time? number Seconds, 1 by default.
+---@field rate_func? manim.RateFunc `m.smooth` by default.
+---@field lag_ratio? number Stagger of submobjects (0 to 1).
+
+---Options of shapes.
+---@class manim.StyleOpts
+---@field color? manim.Color
+---@field stroke_color? manim.Color
+---@field stroke_width? number manim units: 4 is 0.04 world units.
+---@field stroke_opacity? number
+---@field fill_color? manim.Color
+---@field fill_opacity? number
+
+---A mobject: a shape, text or group. Methods that change it return it, so
+---calls chain.
+---@class manim.Mobject
+---@field submobjects manim.Mobject[]
+---@field target? manim.Mobject Set by `generate_target`.
+local Mobject = {}
+
+---@param ... manim.Mobject
+---@return self
+function Mobject:add(...) end
+---@param ... manim.Mobject
+---@return self
+function Mobject:remove(...) end
+---Submobject `i`, or a group of submobjects `i` to `j`.
+---@param i integer
+---@param j? integer
+---@return manim.Mobject
+function Mobject:get(i, j) end
+---@return self
+function Mobject:copy() end
+---@return manim.Mobject[]
+function Mobject:get_family() end
+---@return manim.Vec lo, manim.Vec hi
+function Mobject:get_bounds() end
+---The bounding box point in `direction` (`m.UP`, `m.DL`, `m.ORIGIN`, ...).
+---@param direction manim.Point
+---@return manim.Vec
+function Mobject:get_critical_point(direction) end
+---@return manim.Vec
+function Mobject:get_center() end
+---@return manim.Vec
+function Mobject:get_top() end
+---@return manim.Vec
+function Mobject:get_bottom() end
+---@return manim.Vec
+function Mobject:get_left() end
+---@return manim.Vec
+function Mobject:get_right() end
+---@param direction manim.Point
+---@return manim.Vec
+function Mobject:get_corner(direction) end
+---@return number
+function Mobject:get_width() end
+---@return number
+function Mobject:get_height() end
+---@return number
+function Mobject:get_depth() end
+---@return number
+function Mobject:get_x() end
+---@return number
+function Mobject:get_y() end
+---@return number
+function Mobject:get_z() end
+---@return manim.Vec
+function Mobject:get_start() end
+---@return manim.Vec
+function Mobject:get_end() end
+---@return manim.Vec start, manim.Vec end_
+function Mobject:get_start_and_end() end
+---@return manim.Vec
+function Mobject:get_vector() end
+---@return number
+function Mobject:get_length() end
+---@return number
+function Mobject:get_angle() end
+---The point a fraction `t` along the path.
+---@param t number
+---@return manim.Vec
+function Mobject:point_from_proportion(t) end
+---@return manim.Vec[]
+function Mobject:get_all_points() end
+---@param ... manim.Point
+---@return self
+function Mobject:shift(...) end
+---@param target manim.Point|manim.Mobject
+---@param aligned_edge? manim.Point
+---@return self
+function Mobject:move_to(target, aligned_edge) end
+---@param x number
+---@return self
+function Mobject:set_x(x) end
+---@param y number
+---@return self
+function Mobject:set_y(y) end
+---@param z number
+---@return self
+function Mobject:set_z(z) end
+---@return self
+function Mobject:center() end
+---@param factor number|manim.Point
+---@param opts? { about_point?: manim.Point, about_edge?: manim.Point }
+---@return self
+function Mobject:scale(factor, opts) end
+---@param factor number
+---@param dim integer 1, 2 or 3.
+---@param opts? { about_point?: manim.Point, about_edge?: manim.Point }
+---@return self
+function Mobject:stretch(factor, dim, opts) end
+---@param width number
+---@param stretch? boolean
+---@return self
+function Mobject:set_width(width, stretch) end
+---@param height number
+---@param stretch? boolean
+---@return self
+function Mobject:set_height(height, stretch) end
+---@param other manim.Mobject
+---@return self
+function Mobject:match_width(other) end
+---@param other manim.Mobject
+---@return self
+function Mobject:match_height(other) end
+---Rotates by `angle` radians about `opts.axis` (`m.OUT`) through the centre.
+---@param angle number
+---@param opts? { axis?: manim.Point, about_point?: manim.Point, about_edge?: manim.Point }
+---@return self
+function Mobject:rotate(angle, opts) end
+---@param axis? manim.Point
+---@param opts? { about_point?: manim.Point }
+---@return self
+function Mobject:flip(axis, opts) end
+---Applies a 2x2 or 3x3 matrix (rows, or a `mat` Matrix).
+---@param matrix number[][]|Matrix
+---@param opts? { about_point?: manim.Point }
+---@return self
+function Mobject:apply_matrix(matrix, opts) end
+---@param f fun(p: manim.Vec): manim.Point
+---@return self
+function Mobject:apply_function(f) end
+---@param f fun(x: number, y: number): number, number Real and imaginary parts.
+---@return self
+function Mobject:apply_complex_function(f) end
+---@param f fun(x: number, y: number, z: number): number, number, number
+---@return self
+function Mobject:apply_points(f) end
+---Adds points along straight segments so curving maps bend them.
+---@param n? integer 50 by default.
+---@return self
+function Mobject:prepare_for_nonlinear_transform(n) end
+---@param target manim.Point|manim.Mobject
+---@param direction? manim.Point `m.RIGHT` by default.
+---@param buff? number
+---@param aligned_edge? manim.Point
+---@return self
+function Mobject:next_to(target, direction, buff, aligned_edge) end
+---@param direction? manim.Point
+---@param buff? number
+---@return self
+function Mobject:to_edge(direction, buff) end
+---@param direction? manim.Point
+---@param buff? number
+---@return self
+function Mobject:to_corner(direction, buff) end
+---@param target manim.Point|manim.Mobject
+---@param direction manim.Point
+---@return self
+function Mobject:align_to(target, direction) end
+---@param direction? manim.Point
+---@param buff? number
+---@param opts? { aligned_edge?: manim.Point, center?: boolean }
+---@return self
+function Mobject:arrange(direction, buff, opts) end
+---@param opts? { rows?: integer, cols?: integer, buff?: number }
+---@return self
+function Mobject:arrange_in_grid(opts) end
+---@param color manim.Color
+---@return self
+function Mobject:set_color(color) end
+---@return integer
+function Mobject:get_color() end
+---@param ... manim.Color
+---@return self
+function Mobject:set_color_by_gradient(...) end
+---@param color? manim.Color|{ color?: manim.Color, width?: number, opacity?: number }
+---@param width? number
+---@param opacity? number
+---@return self
+function Mobject:set_stroke(color, width, opacity) end
+---@param color? manim.Color|{ color?: manim.Color, opacity?: number }
+---@param opacity? number
+---@return self
+function Mobject:set_fill(color, opacity) end
+---@param opacity number
+---@return self
+function Mobject:set_opacity(opacity) end
+---@param darkness? number 0.5 by default.
+---@return self
+function Mobject:fade(darkness) end
+---@param z integer Higher draws later (on top).
+---@return self
+function Mobject:set_z_index(z) end
+---Keeps the mobject on screen at a fixed place in 3D scenes.
+---@return self
+function Mobject:fix_in_frame() end
+---@return manim.Mobject
+function Mobject:generate_target() end
+---@return self
+function Mobject:save_state() end
+---@return self
+function Mobject:restore() end
+---@param start manim.Point
+---@param end_ manim.Point
+---@return self
+function Mobject:put_start_and_end_on(start, end_) end
+---An animation to the result of the method calls chained on it:
+---`scene:play(sq:animate():shift(m.RIGHT):set_color(m.RED))`.
+---@param opts? manim.AnimationOpts
+---@return manim.Animate
+function Mobject:animate(opts) end
+---The value of a `ValueTracker` (at the drawing time while drawing).
+---@return number
+function Mobject:get_value() end
+---@param value number
+---@return self
+function Mobject:set_value(value) end
+---@param d number
+---@return self
+function Mobject:increment_value(d) end
+---Smooths a path through its points.
+---@param samples? integer
+---@return self
+function Mobject:make_smooth(samples) end
+
+---@class manim.NumberLine: manim.Mobject
+---@field x_min number
+---@field x_max number
+---@field x_step number
+---@field ticks manim.Mobject
+---@field numbers? manim.Mobject
+local NumberLine = {}
+---@param x number
+---@return manim.Vec
+function NumberLine:number_to_point(x) end
+---@param x number
+---@return manim.Vec
+function NumberLine:n2p(x) end
+---@param p manim.Point
+---@return number
+function NumberLine:point_to_number(p) end
+---@param p manim.Point
+---@return number
+function NumberLine:p2n(p) end
+---@return number
+function NumberLine:get_unit_size() end
+---@param numbers? number[]
+---@param opts? { font_size?: number, direction?: manim.Point, buff?: number, num_decimal_places?: integer, include_zero?: boolean }
+---@return manim.Mobject
+function NumberLine:add_numbers(numbers, opts) end
+
+---@class manim.Axes: manim.Mobject
+---@field x_axis manim.NumberLine
+---@field y_axis manim.NumberLine
+---@field z_axis? manim.NumberLine
+local Axes = {}
+---@param x number|number[]
+---@param y? number
+---@param z? number
+---@return manim.Vec
+function Axes:coords_to_point(x, y, z) end
+---@param x number|number[]
+---@param y? number
+---@param z? number
+---@return manim.Vec
+function Axes:c2p(x, y, z) end
+---@param p manim.Point
+---@return number x, number y
+function Axes:point_to_coords(p) end
+---@param p manim.Point
+---@return number x, number y
+function Axes:p2c(p) end
+---@return manim.Mobject
+function Axes:get_axes() end
+---The graph of `f` over `opts.x_range` (the x axis range by default).
+---@param f fun(x: number): number
+---@param opts? manim.StyleOpts|{ x_range?: number[], samples?: integer }
+---@return manim.Mobject
+function Axes:plot(f, opts) end
+---@param f fun(x: number): number
+---@param opts? manim.StyleOpts|{ x_range?: number[], samples?: integer }
+---@return manim.Mobject
+function Axes:get_graph(f, opts) end
+---@param f fun(t: number): number[]
+---@param opts? manim.StyleOpts|{ t_range?: number[], samples?: integer }
+---@return manim.Mobject
+function Axes:plot_parametric_curve(f, opts) end
+---@param x number
+---@param graph manim.Mobject A graph from `plot`.
+---@return manim.Vec
+function Axes:input_to_graph_point(x, graph) end
+---@param x number
+---@param graph manim.Mobject
+---@return manim.Vec
+function Axes:i2gp(x, graph) end
+---@param point manim.Point
+---@param opts? { color?: manim.Color, stroke_width?: number }
+---@return manim.Mobject
+function Axes:get_v_line(point, opts) end
+---@param point manim.Point
+---@param opts? { color?: manim.Color, stroke_width?: number }
+---@return manim.Mobject
+function Axes:get_h_line(point, opts) end
+---@param x_label? string TeX.
+---@param y_label? string TeX.
+---@return manim.Mobject
+function Axes:get_axis_labels(x_label, y_label) end
+---A secant through the graph at `x` and `x + dx` with its `dx_line`,
+---`df_line` and `secant_line`.
+---@param x number
+---@param graph manim.Mobject
+---@param opts? { dx?: number, dx_line_color?: manim.Color, df_line_color?: manim.Color, secant_line_color?: manim.Color, secant_line_length?: number }
+---@return manim.Mobject
+function Axes:get_secant_slope_group(x, graph, opts) end
+---@param graph manim.Mobject
+---@param opts? { x_range?: number[], dx?: number, input_sample_type?: 'left'|'right'|'center', colors?: manim.Color[], fill_opacity?: number, stroke_width?: number, stroke_color?: manim.Color }
+---@return manim.Mobject
+function Axes:get_riemann_rectangles(graph, opts) end
+---@param graph manim.Mobject
+---@param opts? { x_range?: number[], color?: manim.Color, fill_opacity?: number }
+---@return manim.Mobject
+function Axes:get_area_under_graph(graph, opts) end
+
+---@class manim.NumberPlane: manim.Axes
+---@field background_lines manim.Mobject
+---@field faded_lines manim.Mobject
+local NumberPlane = {}
+---The point of the complex number `x + iy`.
+---@param x number
+---@param y? number
+---@return manim.Vec
+function NumberPlane:n2p(x, y) end
+
+---@class manim.Brace: manim.Mobject
+local Brace = {}
+---@param text string Text with inline TeX.
+---@param opts? { font_size?: number, color?: manim.Color }
+---@return manim.Mobject
+function Brace:get_text(text, opts) end
+---@param ... string|table TeX, then options.
+---@return manim.Mobject
+function Brace:get_tex(...) end
+
+---An animation, played with `scene:play`.
+---@class manim.Animation
+---@field run_time number
+---@field rate_func manim.RateFunc
+---@field lag_ratio number
+
+---What `mob:animate()` returns: chain mobject methods, then play it.
+---@class manim.Animate: manim.Animation, manim.Mobject
+
+---Camera settings of a 3D scene, angles in radians.
+---@class manim.CameraOpts
+---@field phi? number Angle from the z axis (0 looks straight down).
+---@field theta? number Angle about the z axis; -90 degrees looks along +y.
+---@field zoom? number 1 shows manim's 8 unit tall frame.
+---@field focus? manim.Point
+---@field frame_center? manim.Point
+---@field run_time? number For `move_camera`.
+---@field rate_func? manim.RateFunc For `move_camera`.
+---@field added_anims? manim.Animation[] Played during `move_camera`.
+
+---A timeline of mobjects and animations, drawn at any time.
+---@class manim.Scene
+local Scene = {}
+---Adds mobjects from now on (and moves them to the top if already there).
+---@param ... manim.Mobject
+---@return self
+function Scene:add(...) end
+---@param ... manim.Mobject
+---@return self
+function Scene:remove(...) end
+---@return self
+function Scene:clear() end
+---@param ... manim.Mobject
+---@return self
+function Scene:add_foreground_mobjects(...) end
+---@param ... manim.Mobject
+---@return self
+function Scene:add_fixed_in_frame_mobjects(...) end
+---Plays animations together; the last argument may be animation options
+---applied to all of them. (`mob:animate()` chains type as mobjects.)
+---@param ... manim.Animation|manim.Mobject|manim.AnimationOpts
+---@return self
+function Scene:play(...) end
+---@param duration? number Seconds, 1 by default.
+---@return self
+function Scene:wait(duration) end
+---@return number
+function Scene:duration() end
+---@param opts manim.CameraOpts
+---@return self
+function Scene:set_camera_orientation(opts) end
+---@param opts manim.CameraOpts
+---@return self
+function Scene:move_camera(opts) end
+---@param rate? number Radians per second.
+---@return self
+function Scene:begin_ambient_camera_rotation(rate) end
+---@return self
+function Scene:stop_ambient_camera_rotation() end
+---Fills the config: duration, view and camera keyframes.
+---@param t Config
+function Scene:configure(t) end
+---Draws the scene at time `t` (the timeline's time by default).
+---@param pl Pass
+---@param t? number
+function Scene:draw(pl, t) end
+---Runs `f` with mobject queries answering for time `t`.
+---@generic T
+---@param t number
+---@param f fun(): T
+---@return T
+function Scene:evaluate(t, f) end
+---Defines `pipeline.conf` and `pipeline.draw` for the scene, keeping and
+---calling after it any the script already defined.
+---@return self
+function Scene:install() end
+
+---The built-in manim library: `local m = require 'manim'`. Colours are
+---manim's, as `0xRRGGBB` numbers.
+---@class manim
+---@field ORIGIN manim.Vec
+---@field UP manim.Vec
+---@field DOWN manim.Vec
+---@field LEFT manim.Vec
+---@field RIGHT manim.Vec
+---@field IN manim.Vec
+---@field OUT manim.Vec
+---@field UL manim.Vec
+---@field UR manim.Vec
+---@field DL manim.Vec
+---@field DR manim.Vec
+---@field X_AXIS manim.Vec
+---@field Y_AXIS manim.Vec
+---@field Z_AXIS manim.Vec
+---@field FRAME_HEIGHT number
+---@field FRAME_WIDTH number
+---@field FRAME_X_RADIUS number
+---@field FRAME_Y_RADIUS number
+---@field SMALL_BUFF number
+---@field MED_SMALL_BUFF number
+---@field MED_LARGE_BUFF number
+---@field LARGE_BUFF number
+---@field DEFAULT_MOBJECT_TO_EDGE_BUFF number
+---@field DEFAULT_MOBJECT_TO_MOBJECT_BUFF number
+---@field DEFAULT_STROKE_WIDTH number
+---@field DEGREES number
+---@field PI number
+---@field TAU number
+---@field BLUE_E integer
+---@field BLUE_D integer
+---@field BLUE_C integer
+---@field BLUE_B integer
+---@field BLUE_A integer
+---@field BLUE integer
+---@field TEAL_E integer
+---@field TEAL_D integer
+---@field TEAL_C integer
+---@field TEAL_B integer
+---@field TEAL_A integer
+---@field TEAL integer
+---@field GREEN_E integer
+---@field GREEN_D integer
+---@field GREEN_C integer
+---@field GREEN_B integer
+---@field GREEN_A integer
+---@field GREEN integer
+---@field YELLOW_E integer
+---@field YELLOW_D integer
+---@field YELLOW_C integer
+---@field YELLOW_B integer
+---@field YELLOW_A integer
+---@field YELLOW integer
+---@field GOLD_E integer
+---@field GOLD_D integer
+---@field GOLD_C integer
+---@field GOLD_B integer
+---@field GOLD_A integer
+---@field GOLD integer
+---@field RED_E integer
+---@field RED_D integer
+---@field RED_C integer
+---@field RED_B integer
+---@field RED_A integer
+---@field RED integer
+---@field MAROON_E integer
+---@field MAROON_D integer
+---@field MAROON_C integer
+---@field MAROON_B integer
+---@field MAROON_A integer
+---@field MAROON integer
+---@field PURPLE_E integer
+---@field PURPLE_D integer
+---@field PURPLE_C integer
+---@field PURPLE_B integer
+---@field PURPLE_A integer
+---@field PURPLE integer
+---@field GREY_E integer
+---@field GREY_D integer
+---@field GREY_C integer
+---@field GREY_B integer
+---@field GREY_A integer
+---@field GREY integer
+---@field GRAY_E integer
+---@field GRAY_D integer
+---@field GRAY_C integer
+---@field GRAY_B integer
+---@field GRAY_A integer
+---@field GRAY integer
+---@field WHITE integer
+---@field BLACK integer
+---@field GREY_BROWN integer
+---@field GRAY_BROWN integer
+---@field DARK_BROWN integer
+---@field LIGHT_BROWN integer
+---@field PINK integer
+---@field LIGHT_PINK integer
+---@field GREEN_SCREEN integer
+---@field ORANGE integer
+---@field PURE_RED integer
+---@field PURE_GREEN integer
+---@field PURE_BLUE integer
+local m = {}
+
+---@param x? number
+---@param y? number
+---@param z? number
+---@return manim.Vec
+function m.vec(x, y, z) end
+---@param p manim.Point|number
+---@return manim.Vec
+function m.tovec(p) end
+---@param a manim.Point
+---@param b manim.Point
+---@return number
+function m.dot(a, b) end
+---@param a manim.Point
+---@param b manim.Point
+---@return manim.Vec
+function m.cross(a, b) end
+---@param a manim.Point
+---@return number
+function m.norm(a) end
+---@param a manim.Point
+---@return manim.Vec
+function m.normalize(a) end
+---@param c manim.Color
+---@return number[] rgb Components 0 to 1.
+function m.rgb(c) end
+---@param a manim.Color
+---@param b manim.Color
+---@param alpha number
+---@return integer
+function m.interpolate_color(a, b, alpha) end
+---@param colors manim.Color[]
+---@param n integer
+---@return integer[]
+function m.color_gradient(colors, n) end
+---@param matrix number[][]|Matrix
+---@return number[][]
+function m.matrix3(matrix) end
+---@param v number
+---@param places? integer
+---@return string
+function m.format_number(v, places) end
+
+---@type manim.RateFunc
+function m.linear(t) end
+---@type manim.RateFunc
+function m.smooth(t) end
+---@type manim.RateFunc
+function m.rush_into(t) end
+---@type manim.RateFunc
+function m.rush_from(t) end
+---@type manim.RateFunc
+function m.slow_into(t) end
+---@type manim.RateFunc
+function m.double_smooth(t) end
+---@type manim.RateFunc
+function m.there_and_back(t) end
+---@param t number
+---@param pause_ratio? number
+---@return number
+function m.there_and_back_with_pause(t, pause_ratio) end
+---@param t number
+---@param wiggles? number
+---@return number
+function m.wiggle(t, wiggles) end
+---@param f manim.RateFunc
+---@param a? number
+---@param b? number
+---@return manim.RateFunc
+function m.squish_rate_func(f, a, b) end
+---@type manim.RateFunc
+function m.lingering(t) end
+---@param t number
+---@param half_life? number
+---@return number
+function m.exponential_decay(t, half_life) end
+
+---@param opts? { background?: manim.Color|false, title?: string }
+---@return manim.Scene
+function m.Scene(opts) end
+---@param opts? { background?: manim.Color|false, title?: string }
+---@return manim.Scene
+function m.ThreeDScene(opts) end
+
+---@param ... manim.Mobject
+---@return manim.Mobject
+function m.VGroup(...) end
+---@param ... manim.Mobject
+---@return manim.Mobject
+function m.Group(...) end
+---@param points manim.Point[]
+---@param opts? manim.StyleOpts|{ closed?: boolean }
+---@return manim.Mobject
+function m.VMobject(points, opts) end
+---@param point? manim.Point
+---@return manim.Mobject
+function m.VectorizedPoint(point) end
+---@param point? manim.Point
+---@param opts? { radius?: number, color?: manim.Color, fill_opacity?: number }
+---@return manim.Mobject
+function m.Dot(point, opts) end
+---@param point? manim.Point
+---@param opts? { radius?: number, color?: manim.Color }
+---@return manim.Mobject
+function m.SmallDot(point, opts) end
+---@param start? manim.Point
+---@param end_? manim.Point
+---@param opts? manim.StyleOpts|{ buff?: number }
+---@return manim.Mobject
+function m.Line(start, end_, opts) end
+---@param start? manim.Point
+---@param end_? manim.Point
+---@param opts? manim.StyleOpts|{ buff?: number, dash_length?: number }
+---@return manim.Mobject
+function m.DashedLine(start, end_, opts) end
+---@param start? manim.Point
+---@param end_? manim.Point
+---@param opts? { buff?: number, color?: manim.Color, stroke_width?: number, opacity?: number, tip_length?: number, max_tip_length_to_length_ratio?: number }
+---@return manim.Mobject
+function m.Arrow(start, end_, opts) end
+---An arrow from the origin (or `opts.start`) to `direction`.
+---@param direction? manim.Point
+---@param opts? { start?: manim.Point, color?: manim.Color, stroke_width?: number, tip_length?: number }
+---@return manim.Mobject
+function m.Vector(direction, opts) end
+---@param start manim.Point
+---@param end_ manim.Point
+---@return manim.Mobject
+function m.DoubleArrow(start, end_) end
+---@param opts? manim.StyleOpts|{ radius?: number, angle?: number, start_angle?: number, arc_center?: manim.Point }
+---@return manim.Mobject
+function m.Arc(opts) end
+---@param opts? manim.StyleOpts|{ radius?: number, arc_center?: manim.Point }
+---@return manim.Mobject
+function m.Circle(opts) end
+---@param opts? manim.StyleOpts|{ width?: number, height?: number }
+---@return manim.Mobject
+function m.Ellipse(opts) end
+---@param opts? manim.StyleOpts|{ inner_radius?: number, outer_radius?: number }
+---@return manim.Mobject
+function m.Annulus(opts) end
+---Corners, optionally followed by style options.
+---@param ... manim.Point|manim.StyleOpts
+---@return manim.Mobject
+function m.Polygon(...) end
+---@param n integer
+---@param opts? { radius?: number, start_angle?: number, color?: manim.Color }
+---@return manim.Mobject
+function m.RegularPolygon(n, opts) end
+---@param opts? { radius?: number, color?: manim.Color }
+---@return manim.Mobject
+function m.Triangle(opts) end
+---@param opts? manim.StyleOpts|{ width?: number, height?: number }
+---@return manim.Mobject
+function m.Rectangle(opts) end
+---@param opts? manim.StyleOpts|{ side_length?: number }
+---@return manim.Mobject
+function m.Square(opts) end
+---@param mob manim.Mobject
+---@param opts? manim.StyleOpts|{ buff?: number }
+---@return manim.Mobject
+function m.SurroundingRectangle(mob, opts) end
+---@param mob manim.Mobject
+---@param opts? { buff?: number, fill_color?: manim.Color, fill_opacity?: number }
+---@return manim.Mobject
+function m.BackgroundRectangle(mob, opts) end
+---@param f fun(x: number): number
+---@param opts? manim.StyleOpts|{ x_range?: number[], samples?: integer }
+---@return manim.Mobject
+function m.FunctionGraph(f, opts) end
+---@param f fun(t: number): number[]
+---@param opts? manim.StyleOpts|{ t_range?: number[], samples?: integer }
+---@return manim.Mobject
+function m.ParametricCurve(f, opts) end
+---@param f fun(t: number): number[]
+---@param opts? manim.StyleOpts|{ t_range?: number[], samples?: integer }
+---@return manim.Mobject
+function m.ParametricFunction(f, opts) end
+
+---Text with inline TeX between dollar signs.
+---@param text string
+---@param opts? { font_size?: number, color?: manim.Color, opacity?: number }
+---@return manim.Mobject
+function m.Text(text, opts) end
+---@param text string
+---@param opts? { font_size?: number, color?: manim.Color, opacity?: number }
+---@return manim.Mobject
+function m.TexText(text, opts) end
+---TeX math; string arguments are joined, a trailing table holds options.
+---@param ... string|{ font_size?: number, color?: manim.Color, opacity?: number }
+---@return manim.Mobject
+function m.Tex(...) end
+---@param ... string|{ font_size?: number, color?: manim.Color, opacity?: number }
+---@return manim.Mobject
+function m.MathTex(...) end
+---@param rows (number|string)[][]
+---@param opts? { bracket?: string, num_decimal_places?: integer, font_size?: number, color?: manim.Color }
+---@return manim.Mobject
+function m.Matrix(rows, opts) end
+---@param value number
+---@param opts? { num_decimal_places?: integer, include_sign?: boolean, font_size?: number, color?: manim.Color }
+---@return manim.Mobject
+function m.DecimalNumber(value, opts) end
+---@param value integer
+---@param opts? { font_size?: number, color?: manim.Color }
+---@return manim.Mobject
+function m.Integer(value, opts) end
+---@param mob manim.Mobject
+---@param direction? manim.Point `m.DOWN` by default.
+---@param opts? manim.StyleOpts
+---@return manim.Brace
+function m.Brace(mob, direction, opts) end
+---@param value? number
+---@return manim.Mobject
+function m.ValueTracker(value) end
+---A mobject rebuilt by `f` whenever it is drawn; queries inside `f`
+---(`get_center`, `get_value`, ...) answer for the time drawn.
+---@param f fun(): manim.Mobject
+---@return manim.Mobject
+function m.always_redraw(f) end
+
+---@class manim.AxisOpts
+---@field include_tip? boolean
+---@field include_numbers? boolean
+---@field color? manim.Color
+---@field stroke_width? number
+---@field tick_size? number
+---@field font_size? number
+
+---@param opts? { x_range?: number[], length?: number, unit_size?: number, color?: manim.Color, stroke_width?: number, include_ticks?: boolean, tick_size?: number, include_tip?: boolean, include_numbers?: boolean }
+---@return manim.NumberLine
+function m.NumberLine(opts) end
+---@param opts? { x_range?: number[], y_range?: number[], x_length?: number, y_length?: number, axis_config?: manim.AxisOpts, x_axis_config?: manim.AxisOpts, y_axis_config?: manim.AxisOpts, include_numbers?: boolean }
+---@return manim.Axes
+function m.Axes(opts) end
+---@param opts? { x_range?: number[], y_range?: number[], x_length?: number, y_length?: number, axis_config?: manim.AxisOpts, background_line_style?: { stroke_color?: manim.Color, stroke_width?: number, stroke_opacity?: number }, faded_line_ratio?: integer }
+---@return manim.NumberPlane
+function m.NumberPlane(opts) end
+---@param opts? { x_range?: number[], y_range?: number[] }
+---@return manim.NumberPlane
+function m.ComplexPlane(opts) end
+---@param opts? { x_range?: number[], y_range?: number[], z_range?: number[], x_length?: number, y_length?: number, z_length?: number, axis_config?: manim.AxisOpts }
+---@return manim.Axes
+function m.ThreeDAxes(opts) end
+---@param f fun(u: number, v: number): number[]
+---@param opts? { u_range?: number[], v_range?: number[], resolution?: integer|integer[], color?: manim.Color, fill_color?: manim.Color, opacity?: number, fill_opacity?: number }
+---@return manim.Mobject
+function m.Surface(f, opts) end
+---@param f fun(u: number, v: number): number[]
+---@param opts? { u_range?: number[], v_range?: number[], resolution?: integer|integer[], color?: manim.Color, opacity?: number }
+---@return manim.Mobject
+function m.ParametricSurface(f, opts) end
+---@param opts? { radius?: number, center?: manim.Point, resolution?: integer[], color?: manim.Color, opacity?: number }
+---@return manim.Mobject
+function m.Sphere(opts) end
+---@param start manim.Point
+---@param end_ manim.Point
+---@param opts? { color?: manim.Color, stroke_width?: number, tip_length?: number }
+---@return manim.Mobject
+function m.Arrow3D(start, end_, opts) end
+---@param start manim.Point
+---@param end_ manim.Point
+---@param opts? manim.StyleOpts
+---@return manim.Mobject
+function m.Line3D(start, end_, opts) end
+
+---@param mob manim.Mobject
+---@param target manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.Transform(mob, target, opts) end
+---@param mob manim.Mobject
+---@param target manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.ReplacementTransform(mob, target, opts) end
+---@param mob manim.Mobject
+---@param target manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.TransformFromCopy(mob, target, opts) end
+---@param mob manim.Mobject
+---@param target manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.FadeTransform(mob, target, opts) end
+---@param mob manim.Mobject
+---@param target manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.TransformMatchingTex(mob, target, opts) end
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.MoveToTarget(mob, opts) end
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.Restore(mob, opts) end
+---Transform to a copy changed by `f(copy)`.
+---@param mob manim.Mobject
+---@param f fun(copy: manim.Mobject)
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.ApplyMethod(mob, f, opts) end
+---@param matrix number[][]|Matrix
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts|{ about_point?: manim.Point }
+---@return manim.Animation
+function m.ApplyMatrix(matrix, mob, opts) end
+---@param f fun(copy: manim.Mobject): manim.Mobject?
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.ApplyFunction(f, mob, opts) end
+---@param f fun(p: manim.Vec): manim.Point
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.ApplyPointwiseFunction(f, mob, opts) end
+---@param f fun(x: number, y: number): number, number
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.ApplyComplexFunction(f, mob, opts) end
+---Rotates along arcs.
+---@param mob manim.Mobject
+---@param angle number
+---@param opts? manim.AnimationOpts|{ axis?: manim.Point, about_point?: manim.Point }
+---@return manim.Animation
+function m.Rotate(mob, angle, opts) end
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.Create(mob, opts) end
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.ShowCreation(mob, opts) end
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.Uncreate(mob, opts) end
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.Write(mob, opts) end
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.Unwrite(mob, opts) end
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.DrawBorderThenFill(mob, opts) end
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts|{ shift?: manim.Point, scale?: number }
+---@return manim.Animation
+function m.FadeIn(mob, opts) end
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts|{ shift?: manim.Point, scale?: number }
+---@return manim.Animation
+function m.FadeOut(mob, opts) end
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.FadeInFromDown(mob, opts) end
+---@param mob manim.Mobject
+---@param direction? manim.Point
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.FadeOutAndShift(mob, direction, opts) end
+---@param mob manim.Mobject
+---@param point? manim.Point
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.GrowFromPoint(mob, point, opts) end
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.GrowFromCenter(mob, opts) end
+---@param mob manim.Mobject
+---@param edge manim.Point
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.GrowFromEdge(mob, edge, opts) end
+---@param arrow manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.GrowArrow(arrow, opts) end
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.SpinInFromNothing(mob, opts) end
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts|{ color?: manim.Color, scale_factor?: number }
+---@return manim.Animation
+function m.Indicate(mob, opts) end
+---@param point manim.Point|manim.Mobject
+---@param opts? manim.AnimationOpts|{ color?: manim.Color, num_lines?: integer, flash_radius?: number, line_length?: number }
+---@return manim.Animation
+function m.Flash(point, opts) end
+---Calls `f` on a fresh copy of `mob` every frame.
+---@param mob manim.Mobject
+---@param f fun(copy: manim.Mobject)
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.UpdateFromFunc(mob, f, opts) end
+---@param mob manim.Mobject
+---@param f fun(copy: manim.Mobject, alpha: number)
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.UpdateFromAlphaFunc(mob, f, opts) end
+---@param tracker manim.Mobject
+---@param value number
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.ChangeValue(tracker, value, opts) end
+---Animations together; a trailing table holds options (`lag_ratio`).
+---@param ... manim.Animation|manim.AnimationOpts
+---@return manim.Animation
+function m.AnimationGroup(...) end
+---@param ... manim.Animation|manim.AnimationOpts
+---@return manim.Animation
+function m.LaggedStart(...) end
+---@param anim fun(mob: manim.Mobject, opts?: manim.AnimationOpts): manim.Animation
+---@param group manim.Mobject
+---@param opts? manim.AnimationOpts|{ sub_run_time?: number }
+---@return manim.Animation
+function m.LaggedStartMap(anim, group, opts) end
+---@param ... manim.Animation|manim.AnimationOpts
+---@return manim.Animation
+function m.Succession(...) end
+---@param run_time? number
+---@return manim.Animation
+function m.Wait(run_time) end
+
+m.OldTex = m.Tex
+m.OldTexText = m.TexText
+m.Rotating = m.Rotate
+m.FocusOn = m.Indicate
+m.WiggleOutThenIn = m.Indicate
+m.TransformMatchingShapes = m.ReplacementTransform
+
+---The base of every mobject, for adding methods.
+m.Mobject = Mobject
+
+return m
