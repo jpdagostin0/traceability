@@ -48,12 +48,17 @@ export async function openSharedProject(engine: Engine, store: FileStore): Promi
     }
   }
 
+  await applyProject(engine, store, project);
+  return { kind: 'opened', hasBackup };
+}
+
+/** Replaces texts, files and annotations with `project`'s and moves the view to its time and camera. */
+export async function applyProject(engine: Engine, store: FileStore, project: SharedProject) {
   editorText.latex.set(project.latex);
   editorText.lua.set(project.lua);
   await store.replaceAll(project.files);
   engine.setAnnotations(project.annotations);
   showWhenReady(engine, project);
-  return { kind: 'opened', hasBackup };
 }
 
 // A script that fails to load still counts, so the playhead moves once it is fixed.
