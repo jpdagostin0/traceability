@@ -12,7 +12,7 @@ export default defineConfig({
     // The script stage links WASI libc; its imports resolve to a browser shim.
     alias: { wasi_snapshot_preview1: wasi },
   },
-  // Example scripts are imported from lua/ at the repository root.
+  // Example scripts (lua/) and demo chapters (demos/) are imported from the repository root.
   server: { fs: { allow: ['..'] } },
   worker: { format: 'es' },
   build: { target: 'esnext' },
