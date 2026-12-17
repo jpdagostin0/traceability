@@ -4,6 +4,7 @@ import type { ProjectFile } from '../engine/types';
 
 export type { ProjectFile };
 
+/** One project file as listed, without its contents. */
 export interface FileEntry {
   /** Relative, `/`-separated, no leading slash. */
   path: string;
@@ -25,10 +26,13 @@ export interface FileStore {
   list(): readonly FileEntry[];
   /** Calls `listener` after every change. */
   subscribe(listener: () => void): () => void;
+  /** The file's bytes; rejects when there is no such file. */
   read(path: string): Promise<Uint8Array>;
   /** Creates or replaces a file; missing folders are created. */
   write(path: string, data: Uint8Array, type?: string): Promise<void>;
+  /** Deletes a file; a no-op when it is missing. */
   remove(path: string): Promise<void>;
+  /** Moves a file; rejects when the source is missing or the target exists. */
   rename(from: string, to: string): Promise<void>;
   /** Every file with its contents. */
   snapshot(): Promise<ProjectFile[]>;

@@ -11,11 +11,13 @@ export const historyLimit = 4_000_000;
 /** A document with a history: `editor:main.tex`, `editor:main.lua` or `file:<path>`. */
 export type HistoryKey = `editor:${'main.tex' | 'main.lua'}` | `file:${string}`;
 
+/** The history key of the project file at `path`. */
 export const fileKey = (path: string): HistoryKey => `file:${path}`;
 
 /** The name the history view shows for `key`. */
 export const historyName = (key: HistoryKey) => key.slice(key.indexOf(':') + 1);
 
+/** One stored version of a document. */
 export interface Revision {
   id: string;
   /** Milliseconds since the epoch. */
@@ -23,6 +25,7 @@ export interface Revision {
   size: number;
 }
 
+/** What `fileHistory.record` did with the data. */
 export type RecordResult = 'recorded' | 'unchanged' | 'too-large';
 
 const db = createStore('traceability-history', 'revisions');
@@ -43,10 +46,12 @@ async function index(key: HistoryKey): Promise<Revision[]> {
   return (await get<Revision[]>(indexKey(key), db)) ?? [];
 }
 
+/** The revision store; operations run one at a time. */
 export const fileHistory = {
   /** Revisions of `key`, oldest first. */
   list: (key: HistoryKey) => run(() => index(key)),
 
+  /** The bytes of revision `id`; empty when it is gone. */
   read: (id: string) => run(async () => (await get<Uint8Array>(dataKey(id), db)) ?? new Uint8Array()),
 
   /** Adds `data` as the newest revision unless it equals the newest one or is too large. */
@@ -78,6 +83,7 @@ export const fileHistory = {
       changed(to);
     }),
 
+  /** Calls `listener` with the key of every document whose history changed. */
   subscribe(listener: (key: HistoryKey) => void) {
     listeners.add(listener);
     return () => {
