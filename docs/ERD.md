@@ -408,8 +408,8 @@ frame.
 0..1 whatever the ranges are. Normals are smooth, including across a seam
 where the surface closes on itself, and point outwards for a closed surface.
 
-`print` is captured and shown in the playground. `io`, `os` and `require` of
-files are not available.
+`print` is captured and shown in the Console. `io` and `os` are not
+available; files come from the project through `pipeline.fs` and `require`.
 
 ### Measurements
 
