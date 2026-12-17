@@ -294,14 +294,19 @@ else. Behaviour the UI relies on:
   `pl:callout` lines of `pipeline.annotate`. The viewport connects it to the Lua editor. Without a
   sink, or when it returns false, they stay session annotations
   (`getAnnotations`, still carried by share links).
-- Camera keyframes (`ScriptInfo.camera`, from `t.camera`): every `seek` and
-  playback tick moves the interactive camera to `keyframedCamera(time)` with
-  `SetCamera` and sets `state.camera` to it, unless a pointer button pressed
-  on the view is still held. `web/src/engine/cameraPath.ts` eases between
-  neighbouring keyframes with smoothstep on yaw, pitch, radius and focus,
-  yaw the short way round, and holds the end poses. The user may orbit
-  freely while paused; the next seek or tick takes the camera back to the
-  path.
+- Camera keyframes (`ScriptInfo.camera`, from `t.camera`): the script stage
+  puts the pose for each frame's time in `Frame.camera`
+  (`crates/script/src/camera_path.rs`): a cubic Hermite spline through every
+  key with Catmull-Rom tangents on yaw, pitch, radius and focus, zero
+  tangents at the end keys (easing in and out), yaw the short way round, end
+  poses held outside the keys. The view moves the camera there whenever a
+  frame's time differs from the last one's and no pointer button holds the
+  camera, so playback and scrubbing follow the path while a reload at the
+  same time leaves an orbited camera alone; it reports the pose back as
+  `CameraChanged`. Sending `SetCamera` from the playback tick stalled the
+  view's rendering, which is why the path travels with the frames.
+  `web/src/engine/cameraPath.ts` mirrors the spline for stills and video
+  (`keyframedCamera(time)`).
 - `state.frameTime` is the script time of the last frame on screen, for the
   frame stats.
 
