@@ -2,6 +2,7 @@
 
 #[cfg(target_arch = "wasm32")]
 mod allocator;
+mod error;
 #[cfg(target_arch = "wasm32")]
 mod host;
 pub mod measure;
