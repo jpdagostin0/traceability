@@ -2,7 +2,7 @@
 
 use glam::{DMat3, DMat4, DVec3};
 
-use super::{Grid, MAX_VERTICES, Mesh, MeshError};
+use super::{Grid, MAX_VERTICES, Mesh, MeshError, unit_normal};
 
 /// A rectangle of UV space: `u0, v0` is where grid parameter `(0, 0)` lands
 /// and `u1, v1` where `(1, 1)` lands.
@@ -95,14 +95,12 @@ impl Mesh {
                 .iter()
                 .map(|p| transform.transform_point3(*p).as_vec3().to_array()),
         );
-        self.normals.extend(patch.normals.iter().map(|n| {
-            let n = (normal_matrix * *n).normalize_or_zero();
-            if n == DVec3::ZERO {
-                [0.0, 1.0, 0.0]
-            } else {
-                n.as_vec3().to_array()
-            }
-        }));
+        self.normals.extend(
+            patch
+                .normals
+                .iter()
+                .map(|&n| unit_normal(normal_matrix * n)),
+        );
         let UvRect { u0, v0, u1, v1 } = patch.uv;
         self.uvs.extend((0..n).map(|k| {
             let (s, t) = patch.grid.uv(k);

@@ -159,14 +159,8 @@ impl Tessellator {
         let (du, dv) = (1.0 / grid.nu as f32, 1.0 / grid.nv as f32);
         mesh.positions
             .extend(points.iter().map(|p| p.as_vec3().to_array()));
-        mesh.normals.extend(self.normals.iter().map(|n| {
-            let n = n.normalize_or_zero();
-            if n == DVec3::ZERO {
-                [0.0, 1.0, 0.0]
-            } else {
-                n.as_vec3().to_array()
-            }
-        }));
+        mesh.normals
+            .extend(self.normals.iter().map(|&n| unit_normal(n)));
         mesh.uvs
             .extend((0..n).map(|k| [(k % row) as f32 * du, (k / row) as f32 * dv]));
         mesh.colors.extend(std::iter::repeat_n(color, n));
@@ -275,6 +269,11 @@ impl Tessellator {
         self.edges.sort_unstable();
         self.edges.chunk_by(|a, b| a == b).all(|run| run.len() >= 2)
     }
+}
+
+/// `n` normalised, or `+y` where it vanishes (degenerate faces, poles).
+fn unit_normal(n: DVec3) -> [f32; 3] {
+    n.try_normalize().unwrap_or(DVec3::Y).as_vec3().to_array()
 }
 
 fn find(parent: &mut [u32], mut x: u32) -> u32 {
