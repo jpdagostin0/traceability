@@ -2,6 +2,8 @@
 
 mod math;
 mod sandbox;
+mod timeline;
+mod track;
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -27,6 +29,7 @@ pub(crate) struct Shared {
 pub(crate) fn install(lua: &Lua, shared: &Rc<Shared>) -> mlua::Result<Table> {
     sandbox::install(lua, shared)?;
     let pipeline = lua.create_table()?;
+    pipeline.set("timeline", timeline::create(lua, shared)?)?;
     pipeline.set("math", math::create(lua)?)?;
     lua.globals().set("pipeline", &pipeline)?;
     Ok(pipeline)
