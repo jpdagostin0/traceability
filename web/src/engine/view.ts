@@ -42,22 +42,12 @@ export class ViewHost {
     this.canvas.style.outline = 'none';
     this.canvas.style.touchAction = 'none';
     this.canvas.addEventListener('contextmenu', (event) => event.preventDefault());
-    this.stage.addEventListener(
-      'pointerdown',
-      (event) => {
-        const box = this.stage.getBoundingClientRect();
-        this.lastPointer = { x: event.clientX - box.left, y: event.clientY - box.top };
-      },
-      { capture: true },
-    );
-    this.stage.addEventListener(
-      'pointermove',
-      (event) => {
-        const box = this.stage.getBoundingClientRect();
-        this.pointer = { x: event.clientX - box.left, y: event.clientY - box.top };
-      },
-      { capture: true },
-    );
+    const onStage = (event: PointerEvent) => {
+      const box = this.stage.getBoundingClientRect();
+      return { x: event.clientX - box.left, y: event.clientY - box.top };
+    };
+    this.stage.addEventListener('pointerdown', (event) => (this.lastPointer = onStage(event)), { capture: true });
+    this.stage.addEventListener('pointermove', (event) => (this.pointer = onStage(event)), { capture: true });
     Object.assign(this.stage.style, { position: 'relative', width: '100%', height: '100%', overflow: 'hidden' });
     Object.assign(this.overlay.style, { position: 'absolute', inset: '0', pointerEvents: 'none' });
     this.stage.append(this.canvas, this.overlay);
