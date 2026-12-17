@@ -1,0 +1,305 @@
+// The engine behind the playground: script worker, Bevy view, playback clock
+// and annotation layer, exposed to React as one store.
+import { getColorMode } from '../theme/colorMode';
+import { palettes } from '../theme/monokai';
+import { AnnotationLayer } from '../viewport/annotations/layer';
+import { LabelInput } from '../viewport/annotations/labelInput';
+import type { RasterMode } from '../viewport/annotations/raster';
+import {
+  decodeFrame,
+  decodeInfo,
+  decodeObj,
+  decodeSamples,
+  decodeViewEvent,
+  resetCamera,
+  responseError,
+  responseLogs,
+  setTexture,
+  setTheme,
+  setTool,
+  type PickEvent,
+  type ScriptCall,
+} from './messages';
+import { ScriptClient, ScriptFailure, spawnScriptWorker } from './script';
+import type { Engine, EngineState, ObjExport, Pen, ScriptProblem } from './types';
+import { ViewHost, type ViewStatus } from './view';
+import type { ScriptResponse } from '../proto/pipeline';
+
+export interface EngineOptions {
+  /** Creates the script worker; replaceable for development without the script stage. */
+  spawnScript?: () => Worker;
+  /** Milliseconds a script request may run before the worker is replaced. */
+  timeout?: number;
+  raster?: RasterMode | 'auto';
+}
+
+const maxLogs = 500;
+const timelineSamples = 128;
+
+export function createPipelineEngine(options: EngineOptions = {}): Engine {
+  let state: EngineState = {
+    status: 'loading',
+    statusMessage: null,
+    adapter: null,
+    info: null,
+    time: 0,
+    playing: false,
+    frame: null,
+    samples: null,
+    problem: null,
+    logs: [],
+    tool: 'orbit',
+    pen: { color: palettes.dark.red, width: 8 },
+  };
+  const listeners = new Set<() => void>();
+
+  /** Replaces the state only when a field actually changed, so selectors stay stable. */
+  const set = (patch: Partial<EngineState>) => {
+    const changed = (Object.keys(patch) as (keyof EngineState)[]).some((key) => !Object.is(state[key], patch[key]));
+    if (!changed) return;
+    state = { ...state, ...patch };
+    listeners.forEach((listener) => listener());
+  };
+
+  const appendLogs = (response: ScriptResponse, reset = false) => {
+    const lines = responseLogs(response);
+    if (lines.length === 0 && !reset) return;
+    if (reset && lines.length === 0 && state.logs.length === 0) return;
+    set({ logs: (reset ? lines : [...state.logs, ...lines]).slice(-maxLogs) });
+  };
+
+  const view = new ViewHost(
+    (bytes) => onViewEvent(bytes),
+    (status: ViewStatus) => {
+      if (status.status === 'ready') set({ status: 'ready', statusMessage: null, adapter: status.adapter });
+      else if (status.status === 'loading') set({ status: 'loading', statusMessage: null });
+      else set({ status: status.status, statusMessage: status.message });
+    },
+  );
+  const layer = new AnnotationLayer({
+    raster: options.raster,
+    onRaster: (size, rgba) => view.command(setTexture(size, size, rgba), 'texture'),
+  });
+  const labelInput = new LabelInput(view.overlay);
+  const script = new ScriptClient({ spawn: options.spawnScript ?? spawnScriptWorker, timeout: options.timeout ?? 5000 });
+
+  let dark: boolean | null = null;
+  /** Bumped by every load, so answers meant for an older script are dropped. */
+  let generation = 0;
+  let loaded = false;
+  let loading = false;
+  let source: string | null = null;
+  let pendingSource: string | null = null;
+  let wantTime: number | null = null;
+  let evaluating = false;
+  let raf = 0;
+  let lastTick = 0;
+
+  const report = (problem: ScriptProblem) => set({ problem });
+
+  /** A request got no answer: the worker either crashed, timed out, or never started. */
+  const onFailure = (error: unknown, call: ScriptCall) => {
+    if (!(error instanceof ScriptFailure)) throw error;
+    if (error.message === 'cancelled') return;
+    report({ message: error.message, line: null });
+    if (!error.restarted) return;
+    pause();
+    loaded = false;
+    // The fresh worker has no script. Reload it unless loading is what hung,
+    // so the scrubber works again for the times that do return.
+    if (call.kind !== 'load' && source !== null && pendingSource === null) {
+      pendingSource = source;
+      void loadNext(false);
+    }
+  };
+
+  const pumpFrame = async () => {
+    if (evaluating || loading || !loaded || wantTime === null) return;
+    const call: ScriptCall = { kind: 'evaluate', time: wantTime };
+    const ofGeneration = generation;
+    wantTime = null;
+    evaluating = true;
+    try {
+      const { bytes, response } = await script.request(call);
+      if (ofGeneration !== generation) return;
+      appendLogs(response);
+      const problem = responseError(response);
+      if (problem) {
+        report(problem);
+        return;
+      }
+      view.frame(bytes);
+      const { stats, labels } = decodeFrame(response);
+      layer.setScriptLabels(labels);
+      set({ frame: stats, problem: null });
+    } catch (error) {
+      onFailure(error, call);
+    } finally {
+      evaluating = false;
+      void pumpFrame();
+    }
+  };
+
+  /** Asks for the frame at `time`; a newer time replaces one not yet sent. */
+  const requestFrame = (time: number) => {
+    wantTime = time;
+    void pumpFrame();
+  };
+
+  const requestSamples = async () => {
+    const call: ScriptCall = { kind: 'sample', samples: timelineSamples };
+    const ofGeneration = generation;
+    try {
+      const { response } = await script.request(call);
+      if (ofGeneration !== generation) return;
+      appendLogs(response);
+      const problem = responseError(response);
+      if (problem) report(problem);
+      else set({ samples: decodeSamples(response) });
+    } catch (error) {
+      onFailure(error, call);
+    }
+  };
+
+  const loadNext = async (evaluate = true) => {
+    if (loading || pendingSource === null) return;
+    const call: ScriptCall = { kind: 'load', source: pendingSource };
+    pendingSource = null;
+    loading = true;
+    loaded = false;
+    const ofGeneration = ++generation;
+    try {
+      const { response } = await script.request(call);
+      appendLogs(response, evaluate);
+      const problem = responseError(response);
+      if (problem) {
+        report(problem);
+        return;
+      }
+      source = call.source;
+      loaded = true;
+      const info = decodeInfo(response);
+      const time = Math.min(Math.max(state.time, 0), info.duration);
+      set({ info, time });
+      if (!evaluate || ofGeneration !== generation || pendingSource !== null) return;
+      requestFrame(time);
+      void requestSamples();
+    } catch (error) {
+      onFailure(error, call);
+    } finally {
+      loading = false;
+      if (pendingSource !== null) void loadNext();
+      else void pumpFrame();
+    }
+  };
+
+  const tick = (now: number) => {
+    const info = state.info;
+    if (!info || info.duration <= 0) {
+      pause();
+      return;
+    }
+    // A long stall (hidden tab, breakpoint) resumes instead of skipping ahead.
+    const dt = Math.min((now - lastTick) / 1000, 0.25);
+    lastTick = now;
+    let time = state.time + dt;
+    if (time >= info.duration) {
+      if (!info.looping) {
+        set({ time: info.duration });
+        requestFrame(info.duration);
+        pause();
+        return;
+      }
+      time %= info.duration;
+    }
+    set({ time });
+    requestFrame(time);
+    raf = requestAnimationFrame(tick);
+  };
+
+  function pause() {
+    cancelAnimationFrame(raf);
+    set({ playing: false });
+  }
+
+  const onPick = (pick: PickEvent) => {
+    if (state.tool === 'draw') {
+      if (pick.phase === 'down' && pick.uv) layer.beginStroke(pick.uv, state.pen);
+      else if (pick.phase === 'move') layer.extendStroke(pick.uv);
+      else if (pick.phase === 'up') {
+        if (pick.uv) layer.extendStroke(pick.uv);
+        layer.endStroke();
+      }
+    } else if (state.tool === 'label' && pick.phase === 'down' && pick.uv) {
+      const at = pick.uv;
+      const color = state.pen.color;
+      labelInput.open(view.lastPointer.x, view.lastPointer.y, (text) => layer.addLabel(at, text, color));
+    }
+  };
+
+  function onViewEvent(bytes: Uint8Array) {
+    const event = decodeViewEvent(bytes);
+    if (event?.kind === 'ready') set({ status: 'ready', statusMessage: null, adapter: event.adapter });
+    else if (event?.kind === 'pick') onPick(event.pick);
+  }
+
+  const engine: Engine = {
+    getState: () => state,
+    subscribe(listener) {
+      listeners.add(listener);
+      return () => listeners.delete(listener);
+    },
+    mount: (host) => view.mount(host),
+    setSource(lua) {
+      pendingSource = lua;
+      // Requests for the old script that have not been sent are pointless now.
+      script.cancelQueued((call) => call.kind !== 'export');
+      void loadNext();
+    },
+    seek(time) {
+      const duration = state.info?.duration;
+      const clamped = Math.max(0, duration === undefined ? time : Math.min(time, duration));
+      set({ time: clamped });
+      requestFrame(clamped);
+    },
+    play() {
+      const info = state.info;
+      if (state.playing || !info || info.duration <= 0) return;
+      if (!info.looping && state.time >= info.duration) set({ time: 0 });
+      lastTick = performance.now();
+      raf = requestAnimationFrame(tick);
+      set({ playing: true });
+    },
+    pause,
+    setTool(tool) {
+      if (tool !== 'label') labelInput.close();
+      if (tool !== 'draw') layer.endStroke();
+      view.command(setTool(tool), 'tool');
+      set({ tool });
+    },
+    setPen(pen: Partial<Pen>) {
+      const next = { ...state.pen, ...pen };
+      if (next.color !== state.pen.color || next.width !== state.pen.width) set({ pen: next });
+    },
+    clearAnnotations: () => layer.clear(),
+    resetCamera: () => view.command(resetCamera(), 'camera'),
+    setDark(next) {
+      if (next === dark) return;
+      dark = next;
+      const palette = next ? palettes.dark : palettes.light;
+      view.command(setTheme(next, palette.background, palette.comment, palette.cyan), 'theme');
+      layer.setDark(next);
+    },
+    async exportObj(): Promise<ObjExport> {
+      if (!loaded) throw new Error('No script is loaded.');
+      const { response } = await script.request({ kind: 'export', time: state.time });
+      const problem = responseError(response);
+      if (problem) throw new Error(problem.message);
+      return decodeObj(response);
+    },
+  };
+
+  engine.setDark(getColorMode() === 'dark');
+  void view.start();
+  return engine;
+}
