@@ -4,7 +4,888 @@
       "id": "lua",
       "title": "Lua API",
       "summary": "Scripts define a scene through callbacks on the global `pipeline` table.",
-      "sections": []
+      "sections": [
+        {
+          "id": "pipeline",
+          "title": "pipeline",
+          "summary": "The global table a script talks to the pipeline through. Define the\ncallbacks below on it; only `pipeline.draw` is required.",
+          "items": [
+            {
+              "id": "pipeline.conf",
+              "name": "pipeline.conf",
+              "kind": "callback",
+              "signature": "pipeline.conf(t)",
+              "brief": "Configures the script before anything else runs.",
+              "description": "Called once, right after the script is loaded. `t` arrives filled with\ndefaults; change the fields you need.\n\n```lua\nfunction pipeline.conf(t)\n  t.title = 'Breathing torus'\n  t.timeline.duration = 8\n  t.surface.segments = { 96, 48 }\nend\n```",
+              "params": [
+                {
+                  "name": "t",
+                  "type": "Config",
+                  "optional": false,
+                  "description": "The configuration table."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/callbacks.rs",
+                "line": 34
+              }
+            },
+            {
+              "id": "pipeline.load",
+              "name": "pipeline.load",
+              "kind": "callback",
+              "signature": "pipeline.load()",
+              "brief": "Sets the scene up.",
+              "description": "Called once, after `pipeline.conf`. Declare tracks and precompute\nanything that does not depend on time here.\n\n```lua\nfunction pipeline.load()\n  radius = pipeline.timeline.track('radius', { { 0, 1 }, { 5, 2, 'smooth' } })\nend\n```",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/callbacks.rs",
+                "line": 52
+              }
+            },
+            {
+              "id": "pipeline.update",
+              "name": "pipeline.update",
+              "kind": "callback",
+              "signature": "pipeline.update(time)",
+              "brief": "Advances the scene to a point on the timeline.",
+              "description": "Called before every `pipeline.draw`. Frames are evaluated in any order\n(the scrubber jumps, the timeline is sampled for the volume graph), so\ncompute everything from `time` rather than from previous calls.\n\n```lua\nfunction pipeline.update(time)\n  angle = time * math.pi / 4\nend\n```",
+              "params": [
+                {
+                  "name": "time",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Seconds from the start of the timeline."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/callbacks.rs",
+                "line": 72
+              }
+            },
+            {
+              "id": "pipeline.draw",
+              "name": "pipeline.draw",
+              "kind": "callback",
+              "signature": "pipeline.draw(pass)",
+              "brief": "Builds the scene for the current time.",
+              "description": "Called once per evaluated frame, after `pipeline.update`. Required.\n\n```lua\nfunction pipeline.draw(pass)\n  pass:sphere(0, 0, 0, 1)\nend\n```",
+              "params": [
+                {
+                  "name": "pass",
+                  "type": "Pass",
+                  "optional": false,
+                  "description": "Collects the surfaces and labels of this frame."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/callbacks.rs",
+                "line": 90
+              }
+            }
+          ]
+        },
+        {
+          "id": "pipeline.math",
+          "title": "pipeline.math",
+          "summary": "Scalar helpers for shaping values over time and space.",
+          "items": [
+            {
+              "id": "pipeline.math.lerp",
+              "name": "pipeline.math.lerp",
+              "kind": "function",
+              "signature": "pipeline.math.lerp(a, b, t)",
+              "brief": "Interpolates linearly between two numbers.",
+              "description": "`t` is not clamped, so values outside `[0, 1]` extrapolate.\n\n```lua\nlocal r = pipeline.math.lerp(0.5, 1.5, pipeline.timeline.getProgress())\n```",
+              "params": [
+                {
+                  "name": "a",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Value at `t = 0`."
+                },
+                {
+                  "name": "b",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Value at `t = 1`."
+                },
+                {
+                  "name": "t",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Interpolation factor."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": "`a + (b - a) * t`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/math.rs",
+                "line": 33
+              }
+            },
+            {
+              "id": "pipeline.math.clamp",
+              "name": "pipeline.math.clamp",
+              "kind": "function",
+              "signature": "pipeline.math.clamp(x, lo, hi)",
+              "brief": "Limits a number to a range.",
+              "description": "",
+              "params": [
+                {
+                  "name": "x",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Value to limit."
+                },
+                {
+                  "name": "lo",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Lower bound."
+                },
+                {
+                  "name": "hi",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Upper bound."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": "`lo` if `x < lo`, `hi` if `x > hi`, `x` otherwise."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/math.rs",
+                "line": 44
+              }
+            },
+            {
+              "id": "pipeline.math.smoothstep",
+              "name": "pipeline.math.smoothstep",
+              "kind": "function",
+              "signature": "pipeline.math.smoothstep(lo, hi, x)",
+              "brief": "Smooth Hermite step from 0 to 1 as x goes from lo to hi.",
+              "description": "Flat at both ends, so it is a good way to ease a value in and out.\nWhen `lo == hi` the result jumps from 0 to 1 at that point.\n\n```lua\nlocal fade = pipeline.math.smoothstep(2, 4, pipeline.timeline.getTime())\n```",
+              "params": [
+                {
+                  "name": "lo",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Where the step starts."
+                },
+                {
+                  "name": "hi",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Where the step ends."
+                },
+                {
+                  "name": "x",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Input value."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": "A value in `[0, 1]`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/math.rs",
+                "line": 67
+              }
+            },
+            {
+              "id": "pipeline.math.remap",
+              "name": "pipeline.math.remap",
+              "kind": "function",
+              "signature": "pipeline.math.remap(x, a, b, c, d)",
+              "brief": "Maps a number from one range onto another.",
+              "description": "The input is not clamped. When `a == b` the result is `c`.\n\n```lua\nlocal angle = pipeline.math.remap(u, 0, 1, 0, 2 * math.pi)\n```",
+              "params": [
+                {
+                  "name": "x",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Value in the source range."
+                },
+                {
+                  "name": "a",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Start of the source range."
+                },
+                {
+                  "name": "b",
+                  "type": "number",
+                  "optional": false,
+                  "description": "End of the source range."
+                },
+                {
+                  "name": "c",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Start of the target range."
+                },
+                {
+                  "name": "d",
+                  "type": "number",
+                  "optional": false,
+                  "description": "End of the target range."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": "`c + (x - a) * (d - c) / (b - a)`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/math.rs",
+                "line": 89
+              }
+            }
+          ]
+        },
+        {
+          "id": "pipeline.timeline",
+          "title": "pipeline.timeline",
+          "summary": "Time and keyframed tracks. Frames are evaluated in any order, so read the\ntime from here rather than counting frames.",
+          "items": [
+            {
+              "id": "pipeline.timeline.getTime",
+              "name": "pipeline.timeline.getTime",
+              "kind": "function",
+              "signature": "pipeline.timeline.getTime()",
+              "brief": "Time of the frame being evaluated.",
+              "description": "0 while `pipeline.conf` and `pipeline.load` run.",
+              "params": [],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": "Seconds from the start of the timeline."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/timeline.rs",
+                "line": 46
+              }
+            },
+            {
+              "id": "pipeline.timeline.getDuration",
+              "name": "pipeline.timeline.getDuration",
+              "kind": "function",
+              "signature": "pipeline.timeline.getDuration()",
+              "brief": "Length of the timeline.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": "Seconds, as set by `t.timeline.duration` in `pipeline.conf`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/timeline.rs",
+                "line": 54
+              }
+            },
+            {
+              "id": "pipeline.timeline.getProgress",
+              "name": "pipeline.timeline.getProgress",
+              "kind": "function",
+              "signature": "pipeline.timeline.getProgress()",
+              "brief": "How far through the timeline the current frame is.",
+              "description": "```lua\nlocal angle = 2 * math.pi * pipeline.timeline.getProgress()\n```",
+              "params": [],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": "`time / duration`, clamped to `[0, 1]`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/timeline.rs",
+                "line": 65
+              }
+            },
+            {
+              "id": "pipeline.timeline.track",
+              "name": "pipeline.timeline.track",
+              "kind": "function",
+              "signature": "pipeline.timeline.track(name, keyframes, opts)",
+              "brief": "Declares a keyframed track.",
+              "description": "Each keyframe is `{ time, value, easing }`; the easing says how the\nkeyframe is approached from the previous one: `'linear'` (default),\n`'step'`, `'smooth'`, `'in'` or `'out'`. Before the first and after the\nlast keyframe the track holds its end value. Declaring a track again\nunder the same name replaces it.\n\nTracks declared in `pipeline.load` are listed by the playground, which\nshows their values next to the timeline and in the document.\n\n```lua\nfunction pipeline.load()\n  volume = pipeline.timeline.track('volume', {\n    { 0, 1.5 }, { 4, 4.0, 'smooth' }, { 8, 1.5, 'smooth' },\n  }, { unit = 'u³' })\nend\n```",
+              "params": [
+                {
+                  "name": "name",
+                  "type": "string",
+                  "optional": false,
+                  "description": "Unique name of the track."
+                },
+                {
+                  "name": "keyframes",
+                  "type": "table",
+                  "optional": false,
+                  "description": "List of `{ time, value, easing? }`, in any order."
+                },
+                {
+                  "name": "opts",
+                  "type": "table",
+                  "optional": true,
+                  "description": "`unit`: a display string such as `'u³'`."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Track",
+                  "description": "The declared track."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/timeline.rs",
+                "line": 97
+              }
+            },
+            {
+              "id": "pipeline.timeline.get",
+              "name": "pipeline.timeline.get",
+              "kind": "function",
+              "signature": "pipeline.timeline.get(name, time)",
+              "brief": "Value of a track by name.",
+              "description": "```lua\nlocal v = pipeline.timeline.get('volume')\n```",
+              "params": [
+                {
+                  "name": "name",
+                  "type": "string",
+                  "optional": false,
+                  "description": "Name the track was declared with."
+                },
+                {
+                  "name": "time",
+                  "type": "number",
+                  "optional": true,
+                  "description": "Seconds; defaults to the current time."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": "The track's value at `time`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/timeline.rs",
+                "line": 198
+              }
+            }
+          ]
+        },
+        {
+          "id": "Config",
+          "title": "Config",
+          "summary": "The table `pipeline.conf(t)` receives. It arrives filled with the defaults\nbelow; set the fields you want to change.",
+          "items": [
+            {
+              "id": "Config.title",
+              "name": "Config.title",
+              "kind": "field",
+              "signature": "Config.title",
+              "brief": "Name of the model.",
+              "description": "Shown in the playground and used to name exported files.",
+              "params": [],
+              "returns": [
+                {
+                  "type": "string",
+                  "description": "Defaults to `'Untitled'`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/config.rs",
+                "line": 19
+              }
+            },
+            {
+              "id": "Config.timeline.duration",
+              "name": "Config.timeline.duration",
+              "kind": "field",
+              "signature": "Config.timeline.duration",
+              "brief": "Length of the timeline in seconds.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": "Defaults to `10`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/config.rs",
+                "line": 25
+              }
+            },
+            {
+              "id": "Config.timeline.fps",
+              "name": "Config.timeline.fps",
+              "kind": "field",
+              "signature": "Config.timeline.fps",
+              "brief": "Playback rate in frames per second.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": "Defaults to `30`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/config.rs",
+                "line": 31
+              }
+            },
+            {
+              "id": "Config.timeline.loop",
+              "name": "Config.timeline.loop",
+              "kind": "field",
+              "signature": "Config.timeline.loop",
+              "brief": "Whether playback starts over at the end of the timeline.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "boolean",
+                  "description": "Defaults to `true`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/config.rs",
+                "line": 37
+              }
+            },
+            {
+              "id": "Config.surface.segments",
+              "name": "Config.surface.segments",
+              "kind": "field",
+              "signature": "Config.surface.segments",
+              "brief": "Default tessellation of surfaces as { nu, nv } quads.",
+              "description": "Used by `pass:sphere`, `pass:torus` and `pass:surface` without\n`segments`. Each count is between 1 and 1024.",
+              "params": [],
+              "returns": [
+                {
+                  "type": "integer[]",
+                  "description": "Defaults to `{ 64, 32 }`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/config.rs",
+                "line": 46
+              }
+            }
+          ]
+        },
+        {
+          "id": "Pass",
+          "title": "Pass",
+          "summary": "Records what a frame draws. `pipeline.draw` receives one; every shape is\nplaced by the current transform and painted in the current colour.",
+          "items": [
+            {
+              "id": "Pass.setColor",
+              "name": "pass:setColor",
+              "kind": "method",
+              "signature": "pass:setColor(r, g, b, a)",
+              "brief": "Sets the colour of what is drawn next.",
+              "description": "Takes red, green, blue and optional alpha components from 0 to 1, or a\nsingle `0xRRGGBB` number optionally followed by alpha. The colour starts\nout white at the beginning of every frame.\n\n```lua\npass:setColor(0xa6e22e)\npass:setColor(1, 0.4, 0.2)\npass:setColor(0x66d9ef, 0.5)\n```",
+              "params": [
+                {
+                  "name": "r",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Red, or the whole colour as `0xRRGGBB` when `b` is omitted."
+                },
+                {
+                  "name": "g",
+                  "type": "number",
+                  "optional": true,
+                  "description": "Green; alpha when `r` is a hex colour."
+                },
+                {
+                  "name": "b",
+                  "type": "number",
+                  "optional": true,
+                  "description": "Blue."
+                },
+                {
+                  "name": "a",
+                  "type": "number",
+                  "optional": true,
+                  "description": "Alpha, 1 by default."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass.rs",
+                "line": 117
+              }
+            },
+            {
+              "id": "Pass.push",
+              "name": "pass:push",
+              "kind": "method",
+              "signature": "pass:push()",
+              "brief": "Saves the current transform on a stack.",
+              "description": "Pair every `push` with a `pop`. The stack holds up to 64 transforms.\n\n```lua\npass:push()\npass:translate(2, 0, 0)\npass:sphere(0, 0, 0, 0.5)\npass:pop()\n```",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass.rs",
+                "line": 153
+              }
+            },
+            {
+              "id": "Pass.pop",
+              "name": "pass:pop",
+              "kind": "method",
+              "signature": "pass:pop()",
+              "brief": "Restores the transform saved by the matching pass:push.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass.rs",
+                "line": 167
+              }
+            },
+            {
+              "id": "Pass.origin",
+              "name": "pass:origin",
+              "kind": "method",
+              "signature": "pass:origin()",
+              "brief": "Resets the transform to the identity.",
+              "description": "The saved stack is left alone.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass.rs",
+                "line": 180
+              }
+            },
+            {
+              "id": "Pass.translate",
+              "name": "pass:translate",
+              "kind": "method",
+              "signature": "pass:translate(x, y, z)",
+              "brief": "Moves what is drawn next.",
+              "description": "",
+              "params": [
+                {
+                  "name": "x",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Offset along x."
+                },
+                {
+                  "name": "y",
+                  "type": "number",
+                  "optional": true,
+                  "description": "Offset along y, 0 by default."
+                },
+                {
+                  "name": "z",
+                  "type": "number",
+                  "optional": true,
+                  "description": "Offset along z, 0 by default."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass.rs",
+                "line": 191
+              }
+            },
+            {
+              "id": "Pass.rotate",
+              "name": "pass:rotate",
+              "kind": "method",
+              "signature": "pass:rotate(angle, ax, ay, az)",
+              "brief": "Rotates what is drawn next about an axis through the origin.",
+              "description": "```lua\npass:rotate(math.pi / 2, 1, 0, 0)\n```",
+              "params": [
+                {
+                  "name": "angle",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Radians, counter-clockwise looking down the axis."
+                },
+                {
+                  "name": "ax",
+                  "type": "number",
+                  "optional": true,
+                  "description": "Axis x; the axis defaults to `0, 1, 0` (up)."
+                },
+                {
+                  "name": "ay",
+                  "type": "number",
+                  "optional": true,
+                  "description": "Axis y."
+                },
+                {
+                  "name": "az",
+                  "type": "number",
+                  "optional": true,
+                  "description": "Axis z."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass.rs",
+                "line": 212
+              }
+            },
+            {
+              "id": "Pass.scale",
+              "name": "pass:scale",
+              "kind": "method",
+              "signature": "pass:scale(x, y, z)",
+              "brief": "Scales what is drawn next.",
+              "description": "```lua\npass:scale(1, 0.6, 1) -- squash vertically\n```",
+              "params": [
+                {
+                  "name": "x",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Factor along x."
+                },
+                {
+                  "name": "y",
+                  "type": "number",
+                  "optional": true,
+                  "description": "Factor along y, `x` by default."
+                },
+                {
+                  "name": "z",
+                  "type": "number",
+                  "optional": true,
+                  "description": "Factor along z, `x` by default."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass.rs",
+                "line": 238
+              }
+            },
+            {
+              "id": "Pass.surface",
+              "name": "pass:surface",
+              "kind": "method",
+              "signature": "pass:surface(fn, opts)",
+              "brief": "Tessellates a parametric surface.",
+              "description": "`fn` is called once per grid vertex with the surface parameters and\nreturns a point. Mesh UVs are the parameters remapped to 0..1 whatever\nthe ranges are, so labels follow the surface as it deforms. Normals are\nsmooth, including across a seam where the surface closes on itself, and\npoint outwards when the surface is closed.\n\nOptions: `u = { min, max }` and `v = { min, max }` (both `{ 0, 1 }` by\ndefault) and `segments = { nu, nv }` (`t.surface.segments` by default).\n\n```lua\n-- An ellipsoid\npass:surface(function(u, v)\n  return 1.5 * math.sin(v) * math.cos(u), math.cos(v), math.sin(v) * math.sin(u)\nend, { u = { 0, 2 * math.pi }, v = { 0, math.pi } })\n```",
+              "params": [
+                {
+                  "name": "fn",
+                  "type": "fun(u: number, v: number): number, number, number",
+                  "optional": false,
+                  "description": "Maps parameters to a point."
+                },
+                {
+                  "name": "opts",
+                  "type": "table",
+                  "optional": true,
+                  "description": "Ranges and tessellation."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass.rs",
+                "line": 265
+              }
+            },
+            {
+              "id": "Pass.sphere",
+              "name": "pass:sphere",
+              "kind": "method",
+              "signature": "pass:sphere(x, y, z, radius)",
+              "brief": "Draws a sphere.",
+              "description": "Its poles lie on the y axis; `u` runs around it and `v` from the top pole\nto the bottom one. Tessellated with `t.surface.segments`.\n\n```lua\npass:sphere(0, 1, 0, 0.5)\n```",
+              "params": [
+                {
+                  "name": "x",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Centre x."
+                },
+                {
+                  "name": "y",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Centre y."
+                },
+                {
+                  "name": "z",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Centre z."
+                },
+                {
+                  "name": "radius",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Radius."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass.rs",
+                "line": 376
+              }
+            },
+            {
+              "id": "Pass.torus",
+              "name": "pass:torus",
+              "kind": "method",
+              "signature": "pass:torus(x, y, z, radius, thickness)",
+              "brief": "Draws a torus lying in the xz plane.",
+              "description": "`u` runs around the ring and `v` around the tube. Its volume is\n`2 pi^2 R r^2` for ring radius `R` and tube radius `r`. Tessellated with\n`t.surface.segments`.\n\n```lua\npass:torus(0, 0, 0, 1.2, 0.4)\n```",
+              "params": [
+                {
+                  "name": "x",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Centre x."
+                },
+                {
+                  "name": "y",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Centre y."
+                },
+                {
+                  "name": "z",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Centre z."
+                },
+                {
+                  "name": "radius",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Ring radius, from the centre to the middle of the tube."
+                },
+                {
+                  "name": "thickness",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Tube radius."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass.rs",
+                "line": 397
+              }
+            },
+            {
+              "id": "Pass.label",
+              "name": "pass:label",
+              "kind": "method",
+              "signature": "pass:label(u, v, text)",
+              "brief": "Pins an annotation to the surface.",
+              "description": "The position is in UV space, `v` running from top to bottom, so the label\nstays on the same spot as the surface deforms. Text between dollar signs\nis typeset as TeX.\n\n```lua\npass:label(0.25, 0.5, '$V = 2\\\\pi^2 R r^2$')\n```",
+              "params": [
+                {
+                  "name": "u",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Horizontal position, 0 to 1."
+                },
+                {
+                  "name": "v",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Vertical position, 0 to 1."
+                },
+                {
+                  "name": "text",
+                  "type": "string",
+                  "optional": false,
+                  "description": "Label text with inline TeX."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass.rs",
+                "line": 422
+              }
+            }
+          ]
+        },
+        {
+          "id": "Track",
+          "title": "Track",
+          "summary": "A keyframed value returned by `pipeline.timeline.track`.",
+          "items": [
+            {
+              "id": "Track.get",
+              "name": "track:get",
+              "kind": "method",
+              "signature": "track:get(time)",
+              "brief": "Value of the track.",
+              "description": "```lua\nlocal r = math.sqrt(volume:get() / (2 * math.pi ^ 2 * R))\n```",
+              "params": [
+                {
+                  "name": "time",
+                  "type": "number",
+                  "optional": true,
+                  "description": "Seconds; defaults to the current time."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": "The interpolated value."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/track.rs",
+                "line": 36
+              }
+            },
+            {
+              "id": "Track.getName",
+              "name": "track:getName",
+              "kind": "method",
+              "signature": "track:getName()",
+              "brief": "Name the track was declared with.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "string",
+                  "description": "The name."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/track.rs",
+                "line": 46
+              }
+            }
+          ]
+        }
+      ]
     },
     {
       "id": "rust",
@@ -14,8 +895,246 @@
         {
           "id": "pipeline_script",
           "title": "pipeline-script",
-          "summary": "Lua 5.1 scripting stage of the pipeline.",
+          "summary": "Lua 5.1 scripting stage of the pipeline.\n\nA script is a Lua chunk that fills in callbacks on the global `pipeline`\ntable. `Runtime` loads it into a sandboxed Lua state and evaluates it\nat any time on its timeline into a [`Frame`]: a tessellated mesh, labels\npinned in UV space, the measured volume and area, and track values.\n`Responder` wraps the runtime in the FlatBuffers protocol of\n`schema/script.fbs`; in the browser it is exposed as `ScriptHost`.",
           "items": [
+            {
+              "id": "pipeline_script.Pass.reset",
+              "name": "Pass::reset",
+              "kind": "method",
+              "signature": "pub fn reset(&mut self)",
+              "brief": "Clears the recorded frame and restores the default state.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass.rs",
+                "line": 48
+              }
+            },
+            {
+              "id": "pipeline_script.Config",
+              "name": "Config",
+              "kind": "struct",
+              "signature": "pub struct Config {\n    pub title: String,\n    pub duration: f64,\n    pub fps: f64,\n    pub looping: bool,\n    pub segments: Grid,\n}",
+              "brief": "Script settings gathered by pipeline.conf.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/config.rs",
+                "line": 12
+              }
+            },
+            {
+              "id": "pipeline_script.ScriptError",
+              "name": "ScriptError",
+              "kind": "struct",
+              "signature": "pub struct ScriptError {\n    pub message: String,\n    pub line: Option<u32>,\n}",
+              "brief": "An error raised while loading or running a script.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/error.rs",
+                "line": 10
+              }
+            },
+            {
+              "id": "pipeline_script.ScriptError.message",
+              "name": "ScriptError::message",
+              "kind": "field",
+              "signature": "pub message: String",
+              "brief": "Lua-style message, script:12: attempt to call a nil value when the line is known.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/error.rs",
+                "line": 13
+              }
+            },
+            {
+              "id": "pipeline_script.ScriptError.line",
+              "name": "ScriptError::line",
+              "kind": "field",
+              "signature": "pub line: Option<u32>",
+              "brief": "1-based line in the script.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/error.rs",
+                "line": 15
+              }
+            },
+            {
+              "id": "pipeline_script.ScriptError.new",
+              "name": "ScriptError::new",
+              "kind": "method",
+              "signature": "pub fn new(message: impl Into<String>) -> ScriptError",
+              "brief": "An error that is not tied to a line of the script.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/error.rs",
+                "line": 20
+              }
+            },
+            {
+              "id": "pipeline_script.Label",
+              "name": "Label",
+              "kind": "struct",
+              "signature": "pub struct Label {\n    pub u: f32,\n    pub v: f32,\n    pub text: String,\n}",
+              "brief": "An annotation pinned to the surface at a point in UV space.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 10
+              }
+            },
+            {
+              "id": "pipeline_script.Label.u",
+              "name": "Label::u",
+              "kind": "field",
+              "signature": "pub u: f32",
+              "brief": "Horizontal position in [0, 1].",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 12
+              }
+            },
+            {
+              "id": "pipeline_script.Label.v",
+              "name": "Label::v",
+              "kind": "field",
+              "signature": "pub v: f32",
+              "brief": "Vertical position in [0, 1], top to bottom.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 14
+              }
+            },
+            {
+              "id": "pipeline_script.Label.text",
+              "name": "Label::text",
+              "kind": "field",
+              "signature": "pub text: String",
+              "brief": "Text with inline TeX between dollar signs.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 16
+              }
+            },
+            {
+              "id": "pipeline_script.Frame",
+              "name": "Frame",
+              "kind": "struct",
+              "signature": "pub struct Frame {\n    pub time: f64,\n    pub mesh: Mesh,\n    pub labels: Vec<Label>,\n    pub volume: f64,\n    pub area: f64,\n    pub values: Vec<(Rc<Track>, f64)>,\n}",
+              "brief": "The scene at one point on the timeline.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 21
+              }
+            },
+            {
+              "id": "pipeline_script.Frame.time",
+              "name": "Frame::time",
+              "kind": "field",
+              "signature": "pub time: f64",
+              "brief": "Seconds from the start of the timeline.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 23
+              }
+            },
+            {
+              "id": "pipeline_script.Frame.mesh",
+              "name": "Frame::mesh",
+              "kind": "field",
+              "signature": "pub mesh: Mesh",
+              "brief": "Every surface drawn, in one indexed triangle list.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 25
+              }
+            },
+            {
+              "id": "pipeline_script.Frame.labels",
+              "name": "Frame::labels",
+              "kind": "field",
+              "signature": "pub labels: Vec<Label>",
+              "brief": "Annotations in draw order.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 27
+              }
+            },
+            {
+              "id": "pipeline_script.Frame.volume",
+              "name": "Frame::volume",
+              "kind": "field",
+              "signature": "pub volume: f64",
+              "brief": "Enclosed volume (divergence theorem over the mesh).",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 29
+              }
+            },
+            {
+              "id": "pipeline_script.Frame.area",
+              "name": "Frame::area",
+              "kind": "field",
+              "signature": "pub area: f64",
+              "brief": "Surface area.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 31
+              }
+            },
+            {
+              "id": "pipeline_script.Frame.values",
+              "name": "Frame::values",
+              "kind": "field",
+              "signature": "pub values: Vec<(Rc<Track>, f64)>",
+              "brief": "Every declared track with its value at time, in declaration order.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 33
+              }
+            },
             {
               "id": "pipeline_script.ScriptHost",
               "name": "ScriptHost",
@@ -27,7 +1146,21 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/host.rs",
-                "line": 7
+                "line": 9
+              }
+            },
+            {
+              "id": "pipeline_script.ScriptHost.new",
+              "name": "ScriptHost::new",
+              "kind": "method",
+              "signature": "pub fn new() -> ScriptHost",
+              "brief": "A host with no script loaded.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/host.rs",
+                "line": 17
               }
             },
             {
@@ -41,21 +1174,973 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/host.rs",
+                "line": 24
+              }
+            },
+            {
+              "id": "pipeline_script.Logs",
+              "name": "Logs",
+              "kind": "struct",
+              "signature": "pub struct Logs {}",
+              "brief": "Lines printed by the script while one request runs.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/logs.rs",
+                "line": 10
+              }
+            },
+            {
+              "id": "pipeline_script.Logs.push",
+              "name": "Logs::push",
+              "kind": "method",
+              "signature": "pub fn push(&mut self, mut line: String)",
+              "brief": "Records one printed line, truncating floods.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/logs.rs",
                 "line": 17
               }
             },
             {
-              "id": "pipeline_script.respond",
-              "name": "respond",
+              "id": "pipeline_script.Logs.take",
+              "name": "Logs::take",
+              "kind": "method",
+              "signature": "pub fn take(&mut self) -> Vec<String>",
+              "brief": "Hands out the lines logged so far and starts over.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/logs.rs",
+                "line": 34
+              }
+            },
+            {
+              "id": "pipeline_script.Measures",
+              "name": "Measures",
+              "kind": "struct",
+              "signature": "pub struct Measures {\n    pub volume: f64,\n    pub area: f64,\n}",
+              "brief": "Volume and surface area of a mesh, in script units.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/measure.rs",
+                "line": 7
+              }
+            },
+            {
+              "id": "pipeline_script.Measures.volume",
+              "name": "Measures::volume",
+              "kind": "field",
+              "signature": "pub volume: f64",
+              "brief": "Signed volume enclosed by the triangles (divergence theorem).",
+              "description": "Positive for closed, outward-facing surfaces; meaningless for open ones.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/measure.rs",
+                "line": 11
+              }
+            },
+            {
+              "id": "pipeline_script.Measures.area",
+              "name": "Measures::area",
+              "kind": "field",
+              "signature": "pub area: f64",
+              "brief": "Sum of the triangle areas.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/measure.rs",
+                "line": 13
+              }
+            },
+            {
+              "id": "pipeline_script.measure",
+              "name": "measure",
               "kind": "function",
-              "signature": "pub fn respond(request: &[u8]) -> Vec<u8>",
-              "brief": "Answers a ScriptRequest buffer with a ScriptResponse buffer.",
+              "signature": "pub fn measure(positions: &[[f32; 3]], indices: &[u32]) -> Measures",
+              "brief": "Measures an indexed triangle list.",
+              "description": "Each triangle contributes the signed volume of the tetrahedron it spans\nwith the origin, `p0 · (p1 × p2) / 6`; on a closed surface the origin\nterms cancel and the sum is the enclosed volume.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/measure.rs",
+                "line": 21
+              }
+            },
+            {
+              "id": "pipeline_script.MAX_VERTICES",
+              "name": "MAX_VERTICES",
+              "kind": "field",
+              "signature": "pub const MAX_VERTICES: usize = 1 << 21;",
+              "brief": "Most vertices one frame may hold, to keep a runaway script from exhausting memory.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh.rs",
+                "line": 7
+              }
+            },
+            {
+              "id": "pipeline_script.MAX_SEGMENTS",
+              "name": "MAX_SEGMENTS",
+              "kind": "field",
+              "signature": "pub const MAX_SEGMENTS: u32 = 1024;",
+              "brief": "Largest segment count along one parameter.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh.rs",
+                "line": 10
+              }
+            },
+            {
+              "id": "pipeline_script.Mesh",
+              "name": "Mesh",
+              "kind": "struct",
+              "signature": "pub struct Mesh {\n    pub positions: Vec<[f32; 3]>,\n    pub normals: Vec<[f32; 3]>,\n    pub uvs: Vec<[f32; 2]>,\n    pub colors: Vec<[f32; 4]>,\n    pub indices: Vec<u32>,\n}",
+              "brief": "Indexed triangle list with per-vertex attributes; all vertex arrays have the same length.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh.rs",
+                "line": 15
+              }
+            },
+            {
+              "id": "pipeline_script.Mesh.positions",
+              "name": "Mesh::positions",
+              "kind": "field",
+              "signature": "pub positions: Vec<[f32; 3]>",
+              "brief": "Vertex positions after the pass transform.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh.rs",
+                "line": 17
+              }
+            },
+            {
+              "id": "pipeline_script.Mesh.normals",
+              "name": "Mesh::normals",
+              "kind": "field",
+              "signature": "pub normals: Vec<[f32; 3]>",
+              "brief": "Unit length, pointing outwards on closed surfaces.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh.rs",
+                "line": 19
+              }
+            },
+            {
+              "id": "pipeline_script.Mesh.uvs",
+              "name": "Mesh::uvs",
+              "kind": "field",
+              "signature": "pub uvs: Vec<[f32; 2]>",
+              "brief": "Surface parameters remapped to [0, 1].",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh.rs",
+                "line": 21
+              }
+            },
+            {
+              "id": "pipeline_script.Mesh.colors",
+              "name": "Mesh::colors",
+              "kind": "field",
+              "signature": "pub colors: Vec<[f32; 4]>",
+              "brief": "Linear RGBA as given by the script.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh.rs",
+                "line": 23
+              }
+            },
+            {
+              "id": "pipeline_script.Mesh.indices",
+              "name": "Mesh::indices",
+              "kind": "field",
+              "signature": "pub indices: Vec<u32>",
+              "brief": "Counter-clockwise triangles seen from the side the normals face.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh.rs",
+                "line": 25
+              }
+            },
+            {
+              "id": "pipeline_script.Mesh.clear",
+              "name": "Mesh::clear",
+              "kind": "method",
+              "signature": "pub fn clear(&mut self)",
+              "brief": "Empties the mesh, keeping its allocations.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh.rs",
+                "line": 30
+              }
+            },
+            {
+              "id": "pipeline_script.Mesh.vertex_count",
+              "name": "Mesh::vertex_count",
+              "kind": "method",
+              "signature": "pub fn vertex_count(&self) -> usize",
+              "brief": "Number of vertices.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh.rs",
+                "line": 39
+              }
+            },
+            {
+              "id": "pipeline_script.Mesh.triangle_count",
+              "name": "Mesh::triangle_count",
+              "kind": "method",
+              "signature": "pub fn triangle_count(&self) -> usize",
+              "brief": "Number of triangles.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh.rs",
+                "line": 44
+              }
+            },
+            {
+              "id": "pipeline_script.Grid",
+              "name": "Grid",
+              "kind": "struct",
+              "signature": "pub struct Grid {\n    pub nu: u32,\n    pub nv: u32,\n}",
+              "brief": "Tessellation density: nu by nv quads, (nu + 1) * (nv + 1) vertices.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh.rs",
+                "line": 51
+              }
+            },
+            {
+              "id": "pipeline_script.Grid.nu",
+              "name": "Grid::nu",
+              "kind": "field",
+              "signature": "pub nu: u32",
+              "brief": "Quads along u.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh.rs",
+                "line": 53
+              }
+            },
+            {
+              "id": "pipeline_script.Grid.nv",
+              "name": "Grid::nv",
+              "kind": "field",
+              "signature": "pub nv: u32",
+              "brief": "Quads along v.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh.rs",
+                "line": 55
+              }
+            },
+            {
+              "id": "pipeline_script.Grid.DEFAULT",
+              "name": "Grid::DEFAULT",
+              "kind": "field",
+              "signature": "pub const DEFAULT: Grid",
+              "brief": "The default density of t.surface.segments.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh.rs",
+                "line": 60
+              }
+            },
+            {
+              "id": "pipeline_script.Grid.new",
+              "name": "Grid::new",
+              "kind": "method",
+              "signature": "pub fn new(nu: u32, nv: u32) -> Option<Grid>",
+              "brief": "Validates a segment count pair.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh.rs",
+                "line": 63
+              }
+            },
+            {
+              "id": "pipeline_script.Grid.vertex_count",
+              "name": "Grid::vertex_count",
+              "kind": "method",
+              "signature": "pub fn vertex_count(self) -> usize",
+              "brief": "Number of grid vertices.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh.rs",
+                "line": 69
+              }
+            },
+            {
+              "id": "pipeline_script.Grid.uv",
+              "name": "Grid::uv",
+              "kind": "method",
+              "signature": "pub fn uv(self, index: usize) -> (f64, f64)",
+              "brief": "Grid parameters of vertex index (row-major, u varying fastest), each in [0, 1].",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh.rs",
+                "line": 75
+              }
+            },
+            {
+              "id": "pipeline_script.MeshError",
+              "name": "MeshError",
+              "kind": "enum",
+              "signature": "pub enum MeshError {\n    TooLarge,\n    PointCount,\n}",
+              "brief": "Why a surface could not be added.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh.rs",
+                "line": 84
+              }
+            },
+            {
+              "id": "pipeline_script.Tessellator",
+              "name": "Tessellator",
+              "kind": "struct",
+              "signature": "pub struct Tessellator {}",
+              "brief": "Turns grids of points into mesh triangles.",
+              "description": "Holds scratch buffers so that\nsteady-state tessellation does not allocate.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh.rs",
+                "line": 105
+              }
+            },
+            {
+              "id": "pipeline_script.Tessellator.add",
+              "name": "Tessellator::add",
+              "kind": "method",
+              "signature": "pub fn add(\n    &mut self,\n    grid: Grid,\n    points: &[DVec3],\n    color: [f32; 4],\n    mesh: &mut Mesh,\n) -> Result<(), MeshError>",
+              "brief": "Appends the surface through points (grid order, u fastest) to mesh in color.",
+              "description": "Boundary vertices that coincide (a seam where the surface closes, or a\npole) share one normal, so shading is continuous across them. When\nevery boundary edge is matched by another, the surface is closed and\nits triangles are oriented to give a positive volume.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh.rs",
+                "line": 126
+              }
+            },
+            {
+              "id": "pipeline_script.slug",
+              "name": "slug",
+              "kind": "function",
+              "signature": "pub fn slug(title: &str) -> String",
+              "brief": "A file name stem derived from a title: lowercase words joined by -, model when nothing usable is left.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/obj.rs",
+                "line": 9
+              }
+            },
+            {
+              "id": "pipeline_script.write",
+              "name": "write",
+              "kind": "function",
+              "signature": "pub fn write(title: &str, mesh: &Mesh) -> String",
+              "brief": "Serialises mesh as one OBJ object named after title.",
+              "description": "Positions, texture coordinates and normals share indices, so every face\ncorner reads `i/i/i` (1-based). OBJ puts the texture origin bottom left\nwhile mesh UVs run top to bottom, so `v` is flipped.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/obj.rs",
+                "line": 31
+              }
+            },
+            {
+              "id": "pipeline_script.Responder",
+              "name": "Responder",
+              "kind": "struct",
+              "signature": "pub struct Responder {}",
+              "brief": "Answers ScriptRequest buffers with ScriptResponse buffers.",
+              "description": "Keeps one `Runtime` across requests and reuses its builder, so steady\nevaluation does not reallocate.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/respond.rs",
+                "line": 15
+              }
+            },
+            {
+              "id": "pipeline_script.Responder.new",
+              "name": "Responder::new",
+              "kind": "method",
+              "signature": "pub fn new() -> Responder",
+              "brief": "A responder with no script loaded; until a LoadScript succeeds every other request is answered with ScriptError.",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/script/src/respond.rs",
-                "line": 11
+                "line": 29
+              }
+            },
+            {
+              "id": "pipeline_script.Responder.runtime",
+              "name": "Responder::runtime",
+              "kind": "method",
+              "signature": "pub fn runtime(&mut self) -> &mut Runtime",
+              "brief": "The runtime requests are executed on.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/respond.rs",
+                "line": 37
+              }
+            },
+            {
+              "id": "pipeline_script.Responder.handle",
+              "name": "Responder::handle",
+              "kind": "method",
+              "signature": "pub fn handle(&mut self, request: &[u8]) -> Vec<u8>",
+              "brief": "Executes one finished ScriptRequest and returns the finished ScriptResponse, with the same id and the lines the script printed.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/respond.rs",
+                "line": 43
+              }
+            },
+            {
+              "id": "pipeline_script.MAX_SAMPLES",
+              "name": "MAX_SAMPLES",
+              "kind": "field",
+              "signature": "pub const MAX_SAMPLES: u32 = 4096;",
+              "brief": "Most frames one sample call evaluates.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/runtime.rs",
+                "line": 21
+              }
+            },
+            {
+              "id": "pipeline_script.ScriptInfo",
+              "name": "ScriptInfo",
+              "kind": "struct",
+              "signature": "pub struct ScriptInfo {\n    pub config: Config,\n    pub tracks: Vec<Rc<Track>>,\n}",
+              "brief": "What a successfully loaded script declared.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/runtime.rs",
+                "line": 25
+              }
+            },
+            {
+              "id": "pipeline_script.ScriptInfo.config",
+              "name": "ScriptInfo::config",
+              "kind": "field",
+              "signature": "pub config: Config",
+              "brief": "Settings after pipeline.conf.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/runtime.rs",
+                "line": 27
+              }
+            },
+            {
+              "id": "pipeline_script.ScriptInfo.tracks",
+              "name": "ScriptInfo::tracks",
+              "kind": "field",
+              "signature": "pub tracks: Vec<Rc<Track>>",
+              "brief": "Tracks declared by pipeline.conf and pipeline.load.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/runtime.rs",
+                "line": 29
+              }
+            },
+            {
+              "id": "pipeline_script.TimelineSamples",
+              "name": "TimelineSamples",
+              "kind": "struct",
+              "signature": "pub struct TimelineSamples {\n    pub times: Vec<f64>,\n    pub volumes: Vec<f64>,\n    pub areas: Vec<f64>,\n}",
+              "brief": "Volume and area measured at evenly spaced times.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/runtime.rs",
+                "line": 34
+              }
+            },
+            {
+              "id": "pipeline_script.TimelineSamples.times",
+              "name": "TimelineSamples::times",
+              "kind": "field",
+              "signature": "pub times: Vec<f64>",
+              "brief": "Sample times in seconds, from 0 to the duration.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/runtime.rs",
+                "line": 36
+              }
+            },
+            {
+              "id": "pipeline_script.TimelineSamples.volumes",
+              "name": "TimelineSamples::volumes",
+              "kind": "field",
+              "signature": "pub volumes: Vec<f64>",
+              "brief": "Volume at each time.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/runtime.rs",
+                "line": 38
+              }
+            },
+            {
+              "id": "pipeline_script.TimelineSamples.areas",
+              "name": "TimelineSamples::areas",
+              "kind": "field",
+              "signature": "pub areas: Vec<f64>",
+              "brief": "Area at each time.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/runtime.rs",
+                "line": 40
+              }
+            },
+            {
+              "id": "pipeline_script.ObjFile",
+              "name": "ObjFile",
+              "kind": "struct",
+              "signature": "pub struct ObjFile {\n    pub name: String,\n    pub data: String,\n}",
+              "brief": "An exported Wavefront OBJ file.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/runtime.rs",
+                "line": 45
+              }
+            },
+            {
+              "id": "pipeline_script.ObjFile.name",
+              "name": "ObjFile::name",
+              "kind": "field",
+              "signature": "pub name: String",
+              "brief": "Suggested file name, <slug of the title>.obj.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/runtime.rs",
+                "line": 47
+              }
+            },
+            {
+              "id": "pipeline_script.ObjFile.data",
+              "name": "ObjFile::data",
+              "kind": "field",
+              "signature": "pub data: String",
+              "brief": "The OBJ text.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/runtime.rs",
+                "line": 49
+              }
+            },
+            {
+              "id": "pipeline_script.Runtime",
+              "name": "Runtime",
+              "kind": "struct",
+              "signature": "pub struct Runtime {}",
+              "brief": "Runs one script at a time and evaluates it at any time on its timeline.",
+              "description": "A failed `Runtime::load` keeps the previously loaded script, so the\nscene stays usable while the source is being edited.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/runtime.rs",
+                "line": 65
+              }
+            },
+            {
+              "id": "pipeline_script.Runtime.new",
+              "name": "Runtime::new",
+              "kind": "method",
+              "signature": "pub fn new() -> Runtime",
+              "brief": "A runtime with no script loaded.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/runtime.rs",
+                "line": 79
+              }
+            },
+            {
+              "id": "pipeline_script.Runtime.load",
+              "name": "Runtime::load",
+              "kind": "method",
+              "signature": "pub fn load(&mut self, source: &str) -> Result<&ScriptInfo, ScriptError>",
+              "brief": "Compiles source in a fresh Lua state and runs the chunk, pipeline.conf and pipeline.load.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/runtime.rs",
+                "line": 89
+              }
+            },
+            {
+              "id": "pipeline_script.Runtime.info",
+              "name": "Runtime::info",
+              "kind": "method",
+              "signature": "pub fn info(&self) -> Option<&ScriptInfo>",
+              "brief": "The loaded script's configuration and tracks.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/runtime.rs",
+                "line": 95
+              }
+            },
+            {
+              "id": "pipeline_script.Runtime.frame",
+              "name": "Runtime::frame",
+              "kind": "method",
+              "signature": "pub fn frame(&mut self, time: f64) -> Result<&Frame, ScriptError>",
+              "brief": "Evaluates the scene at time: pipeline.update(time), then pipeline.draw(pass), then the measurements.",
+              "description": "The returned frame is reused by the next call.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/runtime.rs",
+                "line": 103
+              }
+            },
+            {
+              "id": "pipeline_script.Runtime.sample",
+              "name": "Runtime::sample",
+              "kind": "method",
+              "signature": "pub fn sample(&mut self, samples: u32) -> Result<TimelineSamples, ScriptError>",
+              "brief": "Measures the scene at samples evenly spaced times from 0 to the duration, both ends included.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/runtime.rs",
+                "line": 116
+              }
+            },
+            {
+              "id": "pipeline_script.Runtime.export_obj",
+              "name": "Runtime::export_obj",
+              "kind": "method",
+              "signature": "pub fn export_obj(&mut self, time: f64) -> Result<ObjFile, ScriptError>",
+              "brief": "Evaluates the scene at time and serialises its mesh as OBJ.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/runtime.rs",
+                "line": 145
+              }
+            },
+            {
+              "id": "pipeline_script.Runtime.take_logs",
+              "name": "Runtime::take_logs",
+              "kind": "method",
+              "signature": "pub fn take_logs(&mut self) -> Vec<String>",
+              "brief": "Lines printed since the last call.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/runtime.rs",
+                "line": 155
+              }
+            },
+            {
+              "id": "pipeline_script.sphere",
+              "name": "sphere",
+              "kind": "function",
+              "signature": "pub fn sphere(radius: f64, u: f64, v: f64) -> DVec3",
+              "brief": "Point on a sphere of radius radius around the origin.",
+              "description": "`u` runs around the `y` axis, `v` from the top pole to the bottom one.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/shapes.rs",
+                "line": 10
+              }
+            },
+            {
+              "id": "pipeline_script.torus",
+              "name": "torus",
+              "kind": "function",
+              "signature": "pub fn torus(radius: f64, thickness: f64, u: f64, v: f64) -> DVec3",
+              "brief": "Point on a torus around the y axis with ring radius radius and tube radius thickness.",
+              "description": "`u` runs around the ring, `v` around the tube.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/shapes.rs",
+                "line": 20
+              }
+            },
+            {
+              "id": "pipeline_script.Easing",
+              "name": "Easing",
+              "kind": "enum",
+              "signature": "pub enum Easing {\n    Linear,\n    Step,\n    Smooth,\n    In,\n    Out,\n}",
+              "brief": "How a keyframe is approached from the previous one.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/timeline.rs",
+                "line": 5
+              }
+            },
+            {
+              "id": "pipeline_script.Easing.NAMES",
+              "name": "Easing::NAMES",
+              "kind": "field",
+              "signature": "pub const NAMES: [(&'static str, Easing); 5]",
+              "brief": "Every easing with the name scripts use for it.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/timeline.rs",
+                "line": 21
+              }
+            },
+            {
+              "id": "pipeline_script.Easing.from_name",
+              "name": "Easing::from_name",
+              "kind": "method",
+              "signature": "pub fn from_name(name: &str) -> Option<Easing>",
+              "brief": "Looks an easing up by its script name.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/timeline.rs",
+                "line": 30
+              }
+            },
+            {
+              "id": "pipeline_script.Easing.apply",
+              "name": "Easing::apply",
+              "kind": "method",
+              "signature": "pub fn apply(self, s: f64) -> f64",
+              "brief": "Maps linear progress s in [0, 1] to eased progress.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/timeline.rs",
+                "line": 38
+              }
+            },
+            {
+              "id": "pipeline_script.Keyframe",
+              "name": "Keyframe",
+              "kind": "struct",
+              "signature": "pub struct Keyframe {\n    pub time: f64,\n    pub value: f64,\n    pub easing: Easing,\n}",
+              "brief": "One point of a track.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/timeline.rs",
+                "line": 57
+              }
+            },
+            {
+              "id": "pipeline_script.Keyframe.time",
+              "name": "Keyframe::time",
+              "kind": "field",
+              "signature": "pub time: f64",
+              "brief": "Seconds from the start of the timeline.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/timeline.rs",
+                "line": 59
+              }
+            },
+            {
+              "id": "pipeline_script.Keyframe.value",
+              "name": "Keyframe::value",
+              "kind": "field",
+              "signature": "pub value: f64",
+              "brief": "Value the track reaches at time.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/timeline.rs",
+                "line": 61
+              }
+            },
+            {
+              "id": "pipeline_script.Keyframe.easing",
+              "name": "Keyframe::easing",
+              "kind": "field",
+              "signature": "pub easing: Easing",
+              "brief": "How this keyframe is approached from the previous one.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/timeline.rs",
+                "line": 63
+              }
+            },
+            {
+              "id": "pipeline_script.Track",
+              "name": "Track",
+              "kind": "struct",
+              "signature": "pub struct Track {\n    pub name: String,\n    pub unit: String,\n}",
+              "brief": "A named scalar animated over the timeline.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/timeline.rs",
+                "line": 68
+              }
+            },
+            {
+              "id": "pipeline_script.Track.name",
+              "name": "Track::name",
+              "kind": "field",
+              "signature": "pub name: String",
+              "brief": "Unique among the script's tracks.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/timeline.rs",
+                "line": 70
+              }
+            },
+            {
+              "id": "pipeline_script.Track.unit",
+              "name": "Track::unit",
+              "kind": "field",
+              "signature": "pub unit: String",
+              "brief": "Display unit, possibly empty.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/timeline.rs",
+                "line": 72
+              }
+            },
+            {
+              "id": "pipeline_script.Track.new",
+              "name": "Track::new",
+              "kind": "method",
+              "signature": "pub fn new(name: String, unit: String, mut keyframes: Vec<Keyframe>) -> Option<Track>",
+              "brief": "Builds a track; keyframes are sorted by time, ties keep their order.",
+              "description": "Returns `None` when `keyframes` is empty.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/timeline.rs",
+                "line": 81
+              }
+            },
+            {
+              "id": "pipeline_script.Track.keyframes",
+              "name": "Track::keyframes",
+              "kind": "method",
+              "signature": "pub fn keyframes(&self) -> &[Keyframe]",
+              "brief": "The keyframes in time order.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/timeline.rs",
+                "line": 94
+              }
+            },
+            {
+              "id": "pipeline_script.Track.value",
+              "name": "Track::value",
+              "kind": "method",
+              "signature": "pub fn value(&self, time: f64) -> f64",
+              "brief": "Value at time; holds the end values outside the keyframe range.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/timeline.rs",
+                "line": 99
               }
             }
           ]
