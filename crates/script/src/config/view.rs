@@ -36,6 +36,9 @@ pub struct ViewOptions {
     /// `0xRRGGBB` replacing the theme background.
     pub background: Option<u32>,
     pub shading: Shading,
+    /// Width:height of a frame the view keeps whole: a canvas narrower than
+    /// it shows more above and below rather than cropping its sides.
+    pub frame_aspect: Option<f64>,
 }
 
 impl Default for ViewOptions {
@@ -46,6 +49,7 @@ impl Default for ViewOptions {
             grid: true,
             background: None,
             shading: Shading::Lit,
+            frame_aspect: None,
         }
     }
 }
@@ -58,6 +62,7 @@ impl ViewOptions {
         grid: false,
         background: None,
         shading: Shading::Flat,
+        frame_aspect: None,
     };
 
     pub(super) fn to_table(self, lua: &Lua) -> mlua::Result<Table> {
@@ -79,6 +84,7 @@ impl ViewOptions {
                 Shading::Flat => "flat",
             },
         )?;
+        t.set("frameAspect", self.frame_aspect)?;
         Ok(t)
     }
 
@@ -141,6 +147,13 @@ impl ViewOptions {
                     Some(n as u32)
                 }
                 _ => return Err(invalid("t.view.background", "a 0xRRGGBB number", &value)),
+            },
+        };
+        view.frame_aspect = match t.get::<Value>("frameAspect")? {
+            Value::Nil => None,
+            value => match as_number(&value) {
+                Some(n) if n.is_finite() && n > 0.0 => Some(n),
+                _ => return Err(invalid("t.view.frameAspect", "a positive number", &value)),
             },
         };
         Ok(view)
