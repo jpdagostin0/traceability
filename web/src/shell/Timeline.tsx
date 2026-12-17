@@ -155,8 +155,8 @@ export function Timeline() {
       {enabled && <Grid duration={duration} />}
       <Curve samples={samples} duration={duration} />
       {info && info.duration > 0 && <Keyframes info={info} />}
-      <div className="timeline-progress" style={{ width: `${progress}%` }} />
-      <div className="timeline-head" style={{ left: `${progress}%` }} />
+      {enabled && <div className="timeline-progress" style={{ width: `${progress}%` }} />}
+      {enabled && <div className="timeline-head" style={{ left: `${progress}%` }} />}
       {hover !== null && (
         <div className="timeline-hover" style={{ left: `${(hover / duration) * 100}%` }}>
           <span className="timeline-tip">
