@@ -7,6 +7,16 @@ parametrically, animates it along a timeline, and annotates its surface.
 Live at <https://tr.jpld001.workers.dev>. See [docs/ERD.md](docs/ERD.md) for
 the design.
 
+## Demos
+
+The **Demos** tab turns 3Blue1Brown's videos into textbook chapters, each
+with its scene running live beside the text; any chapter opens in the
+Playground as a project. Chapters live in [demos/](demos/README.md), one
+folder each (`meta.json`, `chapter.tex`, `scene.lua`, extra files), and are
+picked up by the build on their own. They adapt
+[3b1b/videos](https://github.com/3b1b/videos) and are licensed
+[CC BY-NC-SA 4.0](demos/LICENSE); the rest of the repository is MIT.
+
 ## Build
 
 Requires Rust with the `wasm32-unknown-unknown` target, `wasm-bindgen-cli`
