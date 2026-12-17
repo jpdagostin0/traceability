@@ -10,6 +10,8 @@ local R = 1.2 -- ring radius
 function pipeline.conf(t)
   t.title = 'Breathing torus'
   t.timeline.duration = 8
+  -- Callouts with each shape's dimensions and the total volume.
+  t.annotations.auto = true
 end
 
 function pipeline.load()
@@ -25,7 +27,10 @@ function pipeline.draw(pl)
 
   pl:setColor(0xa6e22e)
   pl:torus(0, 0, 0, R, r)
+end
 
+-- Strokes and labels drawn on the model in the viewport are added here.
+function pipeline.annotate(pl)
   -- v = 0.25 runs along the top of the tube. Labels are fixed text: the
   -- annotation texture is only redrawn when they change.
   pl:label(0.125, 0.25, '$V = 2\\pi^2 R r^2$')
