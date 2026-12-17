@@ -5,11 +5,13 @@ use bevy::camera::visibility::NoFrustumCulling;
 use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, Face, TextureDimension, TextureFormat};
+use bevy_panorbit_camera::PanOrbitCamera;
 use pipeline_proto as proto;
 use pipeline_proto::flatbuffers::root;
 
 use crate::bridge;
-use crate::camera::FrameModel;
+use crate::camera::{self, CameraReport, FrameModel, Pose};
+use crate::commands;
 
 /// Vertex data of the frame on screen, kept for ray casts.
 #[derive(Default)]
@@ -49,6 +51,8 @@ pub struct Model {
     /// The frame on screen.
     pub geometry: Geometry,
     seen: bool,
+    /// Time of the last frame that carried a keyframed camera.
+    camera_time: Option<f64>,
 }
 
 /// Marks the entity that shows the model.
@@ -104,6 +108,7 @@ fn spawn(
         texture,
         geometry: Geometry::default(),
         seen: false,
+        camera_time: None,
     });
 }
 
@@ -121,6 +126,12 @@ pub fn decode(bytes: &[u8]) -> Result<(Geometry, Vec<[f32; 4]>), &'static str> {
         .and_then(|r| r.body_as_frame())
         .ok_or("a buffer that does not hold a frame")?;
     read(frame.mesh()).ok_or("a frame whose indices do not match its vertices")
+}
+
+/// The frame's time and the camera `t.camera` gives for it, if the script has keyframes.
+fn frame_camera(bytes: &[u8]) -> Option<(f64, Pose)> {
+    let frame = root::<proto::ScriptResponse>(bytes).ok()?.body_as_frame()?;
+    Some((frame.time(), commands::pose(frame.camera()?)?))
 }
 
 /// Writes the vertex attributes and indices of a frame into `mesh`.
@@ -176,17 +187,32 @@ fn read(mesh: Option<proto::Mesh>) -> Option<(Geometry, Vec<[f32; 4]>)> {
     ))
 }
 
-/// Puts the newest queued frame on screen.
+/// Puts the newest queued frame on screen, and moves the camera along the
+/// script's keyframes when the frame's time changed and no button holds it.
+#[allow(clippy::too_many_arguments)]
 pub fn show_frame(
     mut commands: Commands,
     mut model: ResMut<Model>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut visibility: Single<&mut Visibility, With<ModelMesh>>,
     mut frame_model: MessageWriter<FrameModel>,
+    mut orbit: Single<&mut PanOrbitCamera>,
+    buttons: Res<ButtonInput<MouseButton>>,
+    mut report: ResMut<CameraReport>,
 ) {
     let Some(bytes) = bridge::take_frame() else {
         return;
     };
+    let keyed = frame_camera(&bytes);
+    if let Some((time, pose)) = keyed {
+        let held = buttons.pressed(orbit.button_orbit) || buttons.pressed(orbit.button_pan);
+        // Reloading the script at the same time leaves an orbited camera alone.
+        if !held && model.camera_time != Some(time) {
+            camera::set_pose(&mut orbit, &pose);
+            report.force = true;
+        }
+    }
+    model.camera_time = keyed.map(|(time, _)| time);
     let (geometry, colors) = match decode(&bytes) {
         Ok(decoded) => decoded,
         Err(problem) => {
@@ -224,7 +250,9 @@ pub fn show_frame(
 
     if !empty && !model.seen {
         model.seen = true;
-        frame_model.write(FrameModel::default());
+        if keyed.is_none() {
+            frame_model.write(FrameModel::default());
+        }
     }
 }
 
