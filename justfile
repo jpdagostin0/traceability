@@ -102,7 +102,7 @@ wasm-opt:
 # Builds the static site into web/dist (release wasm, optimised).
 site: (wasm "release") wasm-opt npm
     cd web && npm run build
-    find web/dist -type f -size +25M -exec sh -c 'echo "$1 is over 25 MiB" >&2; exit 1' sh {} \;
+    big=$(find web/dist -type f -size +25M); [ -z "$big" ] || { echo "over 25 MiB: $big" >&2; exit 1; }
 
 # Deploys web/dist to Cloudflare Workers static assets (wrangler.jsonc).
 deploy: site
