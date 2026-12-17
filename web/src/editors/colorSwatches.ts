@@ -76,8 +76,9 @@ class SwatchWidget extends WidgetType {
     return true;
   }
 
+  /** The picker's `input` events must reach the plugin's handler. */
   ignoreEvent() {
-    return true;
+    return false;
   }
 }
 
