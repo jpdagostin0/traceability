@@ -307,6 +307,78 @@
   color: var(--mk-red);
 }
 
+.tex-page .tex-figure {
+  margin: 1.5rem 0;
+  text-align: center;
+}
+
+.tex-pview-box {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--tex-ink) 6%, transparent);
+  cursor: pointer;
+  vertical-align: top;
+}
+
+.tex-pview-box:focus-visible {
+  outline: 2px solid var(--mk-blue);
+  outline-offset: 2px;
+}
+
+.tex-pview-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity 0.2s;
+}
+
+.tex-pview-image.is-stale {
+  opacity: 0.7;
+}
+
+.tex-pview-placeholder,
+.tex-pview-error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  font-family: var(--bs-font-sans-serif);
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.tex-pview-placeholder {
+  color: color-mix(in srgb, var(--tex-ink) 45%, transparent);
+}
+
+.tex-pview-error {
+  border: 1px solid rgba(var(--mk-red-rgb), 0.5);
+  border-radius: 2px;
+  background: rgba(var(--mk-red-rgb), 0.08);
+  color: var(--mk-red);
+  cursor: default;
+}
+
+.tex-page .tex-caption {
+  margin: 0.6rem auto 0;
+  max-width: 90%;
+  font-size: 0.94em;
+  text-align: center;
+}
+
+.tex-caption-label {
+  font-weight: bold;
+}
+
 @keyframes tex-flash {
   from {
     background: rgba(var(--mk-yellow-rgb), 0.35);

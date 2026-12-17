@@ -2,6 +2,7 @@ import type { Element, Root } from 'hast';
 import { toJsxRuntime, type Components, type ExtraProps } from 'hast-util-to-jsx-runtime';
 import type { ComponentProps, MouseEvent, ReactNode } from 'react';
 import { Fragment, jsx, jsxs } from 'react/jsx-runtime';
+import { PView } from './PView';
 import { TexMath } from './TexMath';
 
 function textOf(node: Element | undefined): string {
@@ -39,6 +40,8 @@ function Div({ node, ...props }: ComponentProps<'div'> & ExtraProps) {
   if (typeof tex === 'string') {
     return <TexMath tex={tex} display id={props.id} source={String(data['data-source'] ?? tex)} />;
   }
+  const view = data['data-pview'];
+  if (typeof view === 'string') return <PView keys={view} />;
   if (classes(props).includes('display-math')) return <TexMath tex={textOf(node)} display />;
   return <div {...props} />;
 }
