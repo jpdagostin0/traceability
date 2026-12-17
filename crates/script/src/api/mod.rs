@@ -2,6 +2,7 @@
 
 mod callbacks;
 mod fs;
+mod mat;
 mod math;
 mod pass;
 mod sandbox;
@@ -44,6 +45,7 @@ pub(crate) fn install(lua: &Lua, shared: &Rc<Shared>) -> mlua::Result<Table> {
     pipeline.set("math", math::create(lua)?)?;
     pipeline.set("fs", fs::create(lua, shared)?)?;
     lua.globals().set("pipeline", &pipeline)?;
+    lua.globals().set("mat", mat::create(lua)?)?;
     Ok(pipeline)
 }
 
