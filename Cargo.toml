@@ -1,0 +1,19 @@
+[workspace]
+resolver = "3"
+members = ["crates/proto", "crates/script", "crates/view", "crates/docgen"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+repository = "https://github.com/jpdagostin0/sample-pipeline"
+
+[workspace.dependencies]
+pipeline-proto = { path = "crates/proto" }
+flatbuffers = "26.12.11"
+js-sys = "0.3"
+mlua = { version = "0.12.3", features = ["lua51", "vendored"] }
+wasm-bindgen = "=0.2.130"
+
+[profile.dev.package."*"]
+opt-level = 2
