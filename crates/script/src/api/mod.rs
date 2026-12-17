@@ -29,6 +29,7 @@ pub(crate) struct Shared {
     pub duration: Cell<f64>,
     /// Declared tracks in declaration order.
     pub tracks: RefCell<Vec<Rc<Track>>>,
+    /// Where `print` writes.
     pub logs: Rc<RefCell<Logs>>,
     /// The project files `require` and `pipeline.fs` read.
     pub files: Rc<Files>,
