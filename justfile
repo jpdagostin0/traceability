@@ -96,9 +96,10 @@ wasm-opt:
     [ -x "$opt" ] || just npm
     for wasm in "{{root}}"/web/src/wasm/*/*_bg.wasm; do
         # Only the features the modules use (Lua's C++ unwinder needs exception
-        # handling); `-all` also enables proposals browsers can't load yet.
+        # handling, faer carries SIMD paths it only takes when enabled); `-all`
+        # also enables proposals browsers can't load yet.
         "$opt" -Oz --enable-bulk-memory --enable-nontrapping-float-to-int --enable-sign-ext \
-            --enable-mutable-globals --enable-reference-types --enable-multivalue --enable-exception-handling \
+            --enable-mutable-globals --enable-reference-types --enable-multivalue --enable-exception-handling --enable-simd \
             "$wasm" -o "$wasm.opt"
         mv "$wasm.opt" "$wasm"
         echo "$(basename "$wasm"): $(wc -c < "$wasm") bytes"
