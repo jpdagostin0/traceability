@@ -50,7 +50,9 @@ export class AnnotationLayer {
     this.strokeCanvas.className = 'pl-annotations-strokes';
     this.strokeCanvas.width = this.size;
     this.strokeCanvas.height = this.size;
-    this.strokeCtx = this.strokeCanvas.getContext('2d')!;
+    // A GPU-backed canvas inside an HTML-in-Canvas subtree stays blank in
+    // Chrome and blanks the snapshot around it; a CPU-backed one draws.
+    this.strokeCtx = this.strokeCanvas.getContext('2d', { willReadFrequently: true })!;
     this.surface.append(this.strokeCanvas, this.scriptLabels, this.userLabels);
     this.setDark(true);
 
