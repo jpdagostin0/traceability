@@ -255,3 +255,98 @@ fn project_files_shadow_the_built_in_library() {
         .load("assert(require('manim').mine) function pipeline.draw() end")
         .unwrap();
 }
+
+#[test]
+fn the_wider_api_runs_across_a_timeline() {
+    let (mut runtime, _) = load(
+        "local scene = m.Scene()
+         local plane = m.NumberPlane({ x_range = { -4, 4, 1 }, y_range = { -3, 3, 1 } })
+         plane:prepare_for_nonlinear_transform()
+         local axes = m.Axes({ x_range = { 0, 4, 1 }, y_range = { 0, 3, 1 }, include_numbers = true })
+         local graph = axes:plot(function(x) return math.sqrt(x) end)
+         local rects = axes:get_riemann_rectangles(graph, { dx = 0.5 })
+         local area = axes:get_area_under_graph(graph, { x_range = { 1, 3 } })
+         local square = m.Square():set_fill(m.BLUE, 0.5)
+         local circle = m.Circle():shift(m.LEFT * 2)
+         local group = m.VGroup(m.Dot(), m.Dot(), m.Dot()):arrange(m.RIGHT, 0.5)
+         local brace = m.Brace(group, m.DOWN)
+         local label = brace:get_text('three dots')
+         local matrix = m.Matrix({ { 1, 2 }, { 3, 4 } }):to_corner(m.UR)
+         local number = m.DecimalNumber(3.14159, { num_decimal_places = 3 }):next_to(matrix, m.DOWN)
+         local box = m.SurroundingRectangle(number)
+         local dashed = m.DashedLine(m.LEFT, m.RIGHT):shift(m.DOWN * 3)
+         local ring = m.Annulus({ inner_radius = 0.3, outer_radius = 0.5 }):to_edge(m.LEFT)
+         local hexagon = m.RegularPolygon(6):scale(0.5):to_edge(m.RIGHT)
+         local arc = m.Arc({ angle = math.pi })
+         local curve = m.ParametricCurve(function(t) return { math.cos(t), math.sin(2 * t) } end,
+           { t_range = { 0, 2 * math.pi } })
+         scene:play(m.Create(plane), m.Write(matrix))
+         scene:play(m.ApplyPointwiseFunction(function(p)
+           return m.vec(p[1] + 0.1 * math.sin(p[2]), p[2] + 0.1 * math.sin(p[1]), 0)
+         end, plane))
+         scene:play(m.FadeOut(plane), m.Create(axes), m.Create(graph))
+         scene:play(m.LaggedStartMap(m.FadeIn, rects), m.DrawBorderThenFill(area))
+         scene:play(m.Uncreate(rects), m.FadeOut(area), m.FadeOut(axes), m.FadeOut(graph))
+         scene:play(m.GrowFromCenter(square), m.SpinInFromNothing(hexagon), m.GrowFromEdge(ring, m.LEFT))
+         scene:play(m.ReplacementTransform(square, group), m.TransformFromCopy(circle, arc))
+         scene:play(m.GrowFromCenter(brace), m.Write(label), m.Write(number), m.Create(box))
+         scene:play(m.Rotate(hexagon, math.pi), m.Indicate(number), m.Flash(m.ORIGIN))
+         scene:play(m.Succession(m.Create(dashed), m.Create(curve)), m.Wait(0.5))
+         scene:play(m.UpdateFromAlphaFunc(ring, function(mob, a) mob:set_opacity(1 - a) end))
+         scene:play(m.AnimationGroup(m.FadeOut(group, { shift = m.DOWN }), m.FadeOut(brace),
+           m.FadeOut(label), { lag_ratio = 0.3 }))
+         number:generate_target()
+         number.target:scale(2):set_color(m.YELLOW)
+         scene:play(m.MoveToTarget(number))
+         scene:play(m.Transform(matrix, m.Tex('x^2', { font_size = 72 })))
+         scene:play(curve:animate():rotate(math.pi / 2):set_stroke(m.RED, 8))
+         scene:wait()
+         scene:install()",
+    );
+    let duration = runtime.info().unwrap().config.duration;
+    assert!(duration > 14.0, "{duration}");
+    for i in 0..=200 {
+        let t = duration * f64::from(i) / 200.0;
+        let frame = runtime.frame(t).unwrap_or_else(|e| panic!("t = {t}: {e}"));
+        assert!(
+            frame
+                .drawing
+                .positions
+                .iter()
+                .flatten()
+                .all(|c| c.is_finite()),
+            "t = {t}"
+        );
+    }
+}
+
+#[test]
+fn three_d_scenes_draw_surfaces_and_fixed_text() {
+    let (mut runtime, _) = load(
+        "local scene = m.ThreeDScene()
+         scene:set_camera_orientation({ phi = 70 * m.DEGREES, theta = 30 * m.DEGREES })
+         local axes = m.ThreeDAxes()
+         local sphere = m.Sphere({ radius = 1.5, opacity = 0.5 })
+         local title = m.Text('A sphere')
+         scene:add_fixed_in_frame_mobjects(title:to_corner(m.UL))
+         scene:play(m.Create(axes), m.Create(sphere))
+         scene:play(m.Rotate(sphere, math.pi, { axis = m.OUT }))
+         scene:begin_ambient_camera_rotation(0.3)
+         scene:play(m.FadeOut(sphere))
+         scene:install()",
+    );
+    let frame = runtime.frame(1.5).unwrap().clone();
+    // The sphere is model geometry (translucent), the axes are drawings.
+    assert!(!frame.mesh.positions.is_empty() && !frame.drawing.positions.is_empty());
+    assert!(frame.mesh.colors.iter().all(|c| (c[3] - 0.5).abs() < 1e-6));
+    // z up: the sphere reaches world y = 1.5.
+    let top = frame
+        .mesh
+        .positions
+        .iter()
+        .map(|p| p[1])
+        .fold(f32::MIN, f32::max);
+    assert!((top - 1.5).abs() < 1e-3, "{top}");
+    let config = &runtime.info().unwrap().config;
+    assert!(config.camera.len() > 10);
+}
