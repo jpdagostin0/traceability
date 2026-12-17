@@ -1,6 +1,9 @@
 import { isolateHistory } from '@codemirror/commands';
 import type { EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
+import type { CameraPose } from '../engine/types';
+import { editorText } from '../shell/editorText';
+import { cameraKeyEdit } from './cameraKeys';
 
 // Lets the rest of the UI edit the Lua script through its CodeMirror view, so
 // changes are undoable and reach `onChange` like typing does.
@@ -132,6 +135,29 @@ export function removeAnnotations(): boolean {
   if (changes.length === 0) return false;
   view.dispatch({ changes, annotations: isolateHistory.of('full'), userEvent: 'delete.annotate' });
   return true;
+}
+
+/**
+ * Writes a `t.camera` keyframe at `time` into `pipeline.conf` (see
+ * `cameraKeyEdit`), as one undo step in the Lua editor, or straight into the
+ * stored script when the Lua tile is hidden. Throws with a message for the
+ * user when the script cannot be edited safely.
+ */
+export function insertCameraKey(time: number, pose: CameraPose) {
+  const view = editable();
+  if (!view) {
+    const source = editorText.lua.get();
+    const edit = cameraKeyEdit(source, time, pose);
+    editorText.lua.set(source.slice(0, edit.from) + edit.insert + source.slice(edit.to));
+    return;
+  }
+  const edit = cameraKeyEdit(view.state.doc.toString(), time, pose);
+  view.dispatch({
+    changes: edit,
+    effects: EditorView.scrollIntoView(edit.from, { y: 'center' }),
+    annotations: isolateHistory.of('full'),
+    userEvent: 'input.camera',
+  });
 }
 
 /** Puts the cursor at the start of 1-based `line`, scrolls to it and focuses the editor. False without a Lua editor. */
