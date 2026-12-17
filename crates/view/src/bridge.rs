@@ -34,7 +34,8 @@ pub fn connect(on_event: Function, proxy: EventLoopProxy<WinitUserEvent>) {
     LINK.set(Some(Link { on_event, proxy }));
 }
 
-fn wake() {
+/// Asks the event loop for another update, even while the app sleeps.
+pub fn wake() {
     LINK.with_borrow(|link| {
         if let Some(link) = link {
             let _ = link.proxy.send_event(WinitUserEvent::WakeUp);
