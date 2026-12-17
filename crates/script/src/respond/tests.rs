@@ -38,6 +38,7 @@ fn request(id: u32, body: Body) -> Vec<u8> {
                 &mut b,
                 &proto::LoadScriptArgs {
                     source: Some(source),
+                    ..Default::default()
                 },
             );
             (proto::ScriptRequestBody::LoadScript, load.as_union_value())

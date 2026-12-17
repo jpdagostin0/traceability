@@ -9,6 +9,7 @@ use mlua::{AnyUserData, Lua, LuaOptions, StdLib, Table};
 use crate::api::{self, Pass, Shared};
 use crate::config::Config;
 use crate::error::{CHUNK, ScriptError};
+use crate::files::Files;
 use crate::frame::Frame;
 use crate::logs::Logs;
 use crate::measure::measure;
@@ -64,6 +65,7 @@ struct Script {
 /// scene stays usable while the source is being edited.
 pub struct Runtime {
     logs: Rc<RefCell<Logs>>,
+    files: Rc<Files>,
     script: Option<Script>,
     frame: Frame,
 }
@@ -79,6 +81,7 @@ impl Runtime {
     pub fn new() -> Runtime {
         Runtime {
             logs: Rc::default(),
+            files: Rc::default(),
             script: None,
             frame: Frame::default(),
         }
@@ -87,8 +90,14 @@ impl Runtime {
     /// Compiles `source` in a fresh Lua state and runs the chunk,
     /// `pipeline.conf` and `pipeline.load`.
     pub fn load(&mut self, source: &str) -> Result<&ScriptInfo, ScriptError> {
-        let script = Script::new(source, &self.logs)?;
+        let script = Script::new(source, &self.logs, &self.files)?;
         Ok(&self.script.insert(script).info)
+    }
+
+    /// Replaces the project files that later loads see through `require` and
+    /// `pipeline.fs`. The loaded script keeps the files it was loaded with.
+    pub fn set_files(&mut self, files: Files) {
+        self.files = Rc::new(files);
     }
 
     /// The loaded script's configuration and tracks.
@@ -165,7 +174,11 @@ fn not_loaded() -> ScriptError {
 }
 
 impl Script {
-    fn new(source: &str, logs: &Rc<RefCell<Logs>>) -> Result<Script, ScriptError> {
+    fn new(
+        source: &str,
+        logs: &Rc<RefCell<Logs>>,
+        files: &Rc<Files>,
+    ) -> Result<Script, ScriptError> {
         let lua = Lua::new_with(
             StdLib::TABLE | StdLib::STRING | StdLib::MATH,
             LuaOptions::default(),
@@ -174,6 +187,7 @@ impl Script {
         let shared = Rc::new(Shared {
             duration: Config::default().duration.into(),
             logs: Rc::clone(logs),
+            files: Rc::clone(files),
             ..Shared::default()
         });
         let pipeline = api::install(&lua, &shared)?;

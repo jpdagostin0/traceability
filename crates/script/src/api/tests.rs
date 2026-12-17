@@ -243,10 +243,11 @@ fn runaway_allocation_fails_cleanly() {
 #[test]
 fn the_state_is_sandboxed() {
     let mut runtime = eval(
-        "for _, name in ipairs({ 'io', 'os', 'debug', 'package', 'require', 'dofile', 'loadfile', 'module' }) do
+        "for _, name in ipairs({ 'io', 'os', 'debug', 'package', 'dofile', 'loadfile', 'module' }) do
            if _G[name] ~= nil then error(name .. ' is available') end
          end
          assert(string and table and math and coroutine)
+         assert(not pcall(require, 'missing'))
          local f = assert(loadstring('return 1 + 1'))
          assert(f() == 2)
          local g, message = loadstring(string.dump(f))

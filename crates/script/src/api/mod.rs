@@ -1,6 +1,7 @@
 //! The Lua API: the `pipeline` global and the objects scripts receive.
 
 mod callbacks;
+mod fs;
 mod math;
 mod pass;
 mod sandbox;
@@ -12,6 +13,7 @@ use std::rc::Rc;
 
 use mlua::{FromLuaMulti, Function, IntoLuaMulti, Lua, MultiValue, Table};
 
+use crate::files::Files;
 use crate::logs::Logs;
 use crate::timeline::Track;
 
@@ -28,14 +30,18 @@ pub(crate) struct Shared {
     /// Declared tracks in declaration order.
     pub tracks: RefCell<Vec<Rc<Track>>>,
     pub logs: Rc<RefCell<Logs>>,
+    /// The project files `require` and `pipeline.fs` read.
+    pub files: Rc<Files>,
 }
 
 /// Sandboxes the state and installs the `pipeline` global, which it returns.
 pub(crate) fn install(lua: &Lua, shared: &Rc<Shared>) -> mlua::Result<Table> {
     sandbox::install(lua, shared)?;
+    fs::install_require(lua, shared)?;
     let pipeline = lua.create_table()?;
     pipeline.set("timeline", timeline::create(lua, shared)?)?;
     pipeline.set("math", math::create(lua)?)?;
+    pipeline.set("fs", fs::create(lua, shared)?)?;
     lua.globals().set("pipeline", &pipeline)?;
     Ok(pipeline)
 }

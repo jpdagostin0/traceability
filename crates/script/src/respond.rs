@@ -4,6 +4,7 @@ use pipeline_proto as proto;
 use pipeline_proto::flatbuffers::{FlatBufferBuilder, UnionWIPOffset, WIPOffset, root};
 
 use crate::error::ScriptError;
+use crate::files::Files;
 use crate::frame::Frame;
 use crate::runtime::{ObjFile, Runtime, ScriptInfo, TimelineSamples};
 use crate::timeline::Easing;
@@ -93,6 +94,7 @@ fn execute(
 ) -> Result<Body, ScriptError> {
     use proto::ScriptResponseBody as R;
     if let Some(load) = request.body_as_load_script() {
+        runtime.set_files(project_files(load)?);
         let info = runtime.load(load.source())?;
         Ok((R::ScriptInfo, script_info(b, info).as_union_value()))
     } else if let Some(evaluate) = request.body_as_evaluate() {
@@ -113,6 +115,15 @@ fn execute(
             request.body_type()
         )))
     }
+}
+
+fn project_files(load: proto::LoadScript) -> Result<Files, ScriptError> {
+    let mut files = Files::new();
+    for file in load.files().iter().flatten() {
+        let data = file.data().map(|d| d.bytes()).unwrap_or_default();
+        files.insert(file.path(), data).map_err(ScriptError::new)?;
+    }
+    Ok(files)
 }
 
 fn easing(easing: Easing) -> proto::Easing {
