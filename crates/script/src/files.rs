@@ -47,16 +47,6 @@ impl Files {
             .map(String::as_str)
             .collect())
     }
-
-    /// Number of files.
-    pub fn len(&self) -> usize {
-        self.entries.len()
-    }
-
-    /// Whether there are no files.
-    pub fn is_empty(&self) -> bool {
-        self.entries.is_empty()
-    }
 }
 
 /// `./a//b/` -> `a/b`: no leading `./` or `/`, no empty or `.` segments.
