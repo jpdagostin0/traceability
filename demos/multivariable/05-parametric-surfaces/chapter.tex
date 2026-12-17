@@ -1,0 +1,202 @@
+% Adapted from 3Blue1Brown's (Grant Sanderson's) multivariable calculus videos
+% for Khan Academy, "Parametric surfaces" and the parametric curve playground.
+% CC BY-NC-SA 4.0, see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{Parametric Curves and Surfaces}
+\author{Multivariable Calculus, Chapter 5}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A graph $z = f(x, y)$ can only draw shapes that pass the vertical line test.
+Parametric functions remove that restriction: a curve is the path of a
+moving point, described by one parameter, and a surface is a flexible sheet
+of parameters bent into space, described by two. This chapter builds both
+pictures, computes velocity vectors along curves, and finds the two tangent
+vectors of a surface, whose cross product is the key to surface area.
+\end{abstract}
+
+\section{A curve is a moving point}\label{sec:curves}
+A \emph{parametric curve} in the plane is a function that takes one number
+$t$, the parameter, and returns a point (or the vector to it from the origin):
+\begin{equation}\label{eq:spiral}
+  \vec r(t) = \tfrac12\,\big(t\cos t,\ t\sin t\big), \qquad 0 \le t \le 10 .
+\end{equation}
+Think of $t$ as time. Rather than drawing inputs against outputs, which would
+need three dimensions, we draw only the output and watch it move: the green
+vector $\vec r(t)$ in the scene swings around the origin while its tip traces
+the yellow path. Here the distance from the origin is $\tfrac12 t$, growing
+steadily while the angle $t$ turns, so the path is a spiral. A few values
+fix it in mind: $\vec r(0) = (0, 0)$, $\vec r(\pi) = (-\tfrac{\pi}{2}, 0)$ and
+$\vec r(2\pi) = (\pi, 0)$, one full turn later and twice as far out.
+
+The same set of points can be traced by many different functions. The curve
+is the shape; the parametrization is a particular way of moving along it,
+with a particular speed and starting point.
+
+\section{Velocity}\label{sec:velocity}
+Differentiating each coordinate gives the \emph{velocity vector}.
+\begin{quote}
+\textbf{Definition.} For $\vec r(t) = (x(t), y(t))$, the derivative is
+$\vec r\,'(t) = (x'(t), y'(t)) = \lim_{h\to 0} \frac{\vec r(t+h) - \vec r(t)}{h}$.
+Drawn with its tail at $\vec r(t)$ it is tangent to the curve, and its length
+$|\vec r\,'(t)|$ is the speed.
+\end{quote}
+The limit says why: $\vec r(t+h) - \vec r(t)$ is a short chord of the curve,
+and dividing by $h$ rescales it to a rate. For the spiral, the product rule
+gives
+\begin{equation}\label{eq:spiral-velocity}
+  \vec r\,'(t) = \tfrac12\,\big(\cos t - t\sin t,\ \sin t + t\cos t\big),
+  \qquad |\vec r\,'(t)| = \tfrac12\sqrt{1 + t^2}.
+\end{equation}
+At $t = 2\pi$ this is $\vec r\,'(2\pi) = (\tfrac12, \pi)$: the point at
+$(\pi, 0)$ is moving mostly upward, with a small outward drift, at speed
+$\tfrac12\sqrt{1 + 4\pi^2} \approx 3.18$. The speed grows with $t$, which is
+why the outer turns of the spiral are drawn faster. In the scene the red
+arrow is $\vec r\,'(t)$ at $60\%$ of its length (Figure~\ref{fig:spiral}).
+
+\begin{figure}
+  \centering
+  \pview[time=8.8, width=0.8]
+  \caption{The finished spiral \eqref{eq:spiral}: position $\vec r(t)$ in
+    green, velocity $\vec r\,'(t)$ in red, at $t = 10$.}
+  \label{fig:spiral}
+\end{figure}
+
+\section{Curves in space}\label{sec:space}
+Nothing changes in three dimensions except the number of coordinates. As the
+camera tilts, the spiral lifts into the helix
+\begin{equation}\label{eq:helix}
+  \vec r(t) = \big(2\cos t,\ 2\sin t,\ 0.3\,t\big), \qquad 0 \le t \le 4\pi,
+\end{equation}
+which circles the $z$-axis at radius $2$ while climbing $0.3$ units per
+radian. Its velocity
+$\vec r\,'(t) = (-2\sin t,\ 2\cos t,\ 0.3)$ has constant length
+$\sqrt{4 + 0.09} \approx 2.022$, so the length of the two turns shown is
+\begin{equation}\label{eq:arclength}
+  L = \int_0^{4\pi} |\vec r\,'(t)|\,dt = 4\pi\sqrt{4.09} \approx 25.41 .
+\end{equation}
+Arc length is always this integral of speed: distance is speed times time,
+added up over short stretches.
+
+\begin{figure}
+  \centering
+  \pview[time=16.5, width=0.8]
+  \caption{The helix \eqref{eq:helix} with the moving point partway along:
+    the velocity is tangent to the helix and always climbs at the same
+    rate.}
+  \label{fig:helix}
+\end{figure}
+
+\section{Surfaces: two parameters}\label{sec:surfaces}
+A \emph{parametric surface} takes two parameters and returns a point in
+space. Our example is the doughnut, or \emph{torus},
+\begin{equation}\label{eq:torus}
+  \vec r(t, s) = \big((R + r\cos s)\cos t,\ (R + r\cos s)\sin t,\ r\sin s\big),
+  \qquad R = 2,\ r = 1 .
+\end{equation}
+Evaluating at single points is a start: $\vec r(0, \pi) = (1, 0, 0)$ and
+$\vec r(\tfrac{\pi}{2}, 0) = (0, 3, 0)$. A better way to read the formula is
+to freeze one parameter. Holding $s$ fixed leaves $(R + r\cos s)$ and
+$r\sin s$ constant, so as $t$ runs we get a horizontal circle of radius
+$R + r\cos s$ at height $r\sin s$; for $s = \tfrac{\pi}{2}$ it is the circle
+of radius $2$ at height $1$ around the top of the doughnut. Holding $t$
+fixed instead gives a circle of radius $r = 1$ standing in the vertical
+half-plane at angle $t$, centred on $(R\cos t, R\sin t, 0)$. These two
+families of circles are the green and red lines drawn on the surface.
+
+Another way to see \eqref{eq:torus} is as a deformation of its domain. The
+scene starts with the rectangle of parameters, $0 \le t \le 2\pi$ and
+$-\tfrac{\pi}{2} \le s \le \tfrac{3\pi}{2}$, lying flat with its grid. First
+it rolls up across $s$ until the two long edges meet, making a tube
+(Figure~\ref{fig:tube}); then the tube bends around the $z$-axis until its
+ends meet. Since $\cos$ and $\sin$ repeat every $2\pi$, the edges that meet
+carry the same points, and the rolled-up rectangle is exactly the torus.
+
+\begin{figure}
+  \centering
+  \pview[time=22.8, width=0.8]
+  \caption{The rectangle of parameters halfway through rolling into a tube;
+    green lines are $t$-curves ($s$ fixed), red lines $s$-curves ($t$ fixed).}
+  \label{fig:tube}
+\end{figure}
+
+\section{Tangent vectors and the normal}\label{sec:tangents}
+Along a $t$-curve the point moves with velocity $\vec r_t = \partial \vec
+r / \partial t$, and along an $s$-curve with $\vec r_s = \partial \vec r /
+\partial s$. Both are tangent to the surface, so their cross product is
+perpendicular to it.
+\begin{quote}
+\textbf{Result.} At a point where $\vec r_t \times \vec r_s \ne \vec 0$, the
+surface has the tangent plane spanned by $\vec r_t$ and $\vec r_s$ and the
+normal vector $\vec r_t \times \vec r_s$. A small parameter rectangle of
+sides $\Delta t$, $\Delta s$ is carried onto a patch of area approximately
+$|\vec r_t \times \vec r_s|\,\Delta t\,\Delta s$.
+\end{quote}
+For the torus,
+\begin{equation}\label{eq:partials}
+  \vec r_t = \big(-(R + r\cos s)\sin t,\ (R + r\cos s)\cos t,\ 0\big), \qquad
+  \vec r_s = \big(-r\sin s\cos t,\ -r\sin s\sin t,\ r\cos s\big).
+\end{equation}
+At the marked point $(t, s) = (\tfrac{\pi}{4}, \tfrac{\pi}{3})$ we have
+$R + r\cos s = 2.5$, so $\vec r_t \approx (-1.768,\ 1.768,\ 0)$,
+$\vec r_s \approx (-0.612,\ -0.612,\ 0.5)$ and
+\begin{equation}\label{eq:normal}
+  \vec r_t \times \vec r_s \approx (0.884,\ 0.884,\ 2.165),
+  \qquad |\vec r_t \times \vec r_s| = 2.5 .
+\end{equation}
+It points up and away from the hole, as an outward normal should. In general
+$|\vec r_t \times \vec r_s| = r\,(R + r\cos s)$: patches on the outside of
+the doughnut ($s$ near $0$) are stretched, those near the hole squeezed.
+Adding up the patches gives the surface area,
+\begin{equation}\label{eq:torus-area}
+  A = \int_0^{2\pi}\!\!\int_{-\pi/2}^{3\pi/2} r\,(R + r\cos s)\,ds\,dt
+    = 4\pi^2 R r = 8\pi^2 \approx 78.96,
+\end{equation}
+a preview of Chapter~8. In Figure~\ref{fig:tangents} the green and red
+arrows are $\vec r_t$ (at $60\%$ of its length) and $\vec r_s$ (at $150\%$),
+the yellow one the normal $\vec n = \vec r_t \times \vec r_s$ (at $60\%$).
+
+\begin{figure}
+  \centering
+  \pview[time=36, width=0.8]
+  \caption{The torus with one $t$-curve (green) and one $s$-curve (red)
+    through $(\tfrac{\pi}{4}, \tfrac{\pi}{3})$, their tangent vectors and
+    the normal $\vec r_t \times \vec r_s$.}
+  \label{fig:tangents}
+\end{figure}
+
+\section*{Exercises}
+\begin{enumerate}
+  \item Verify the speed in \eqref{eq:spiral-velocity}: expand
+    $(\cos t - t\sin t)^2 + (\sin t + t\cos t)^2$.
+  \item How long is one full turn of the helix \eqref{eq:helix}? How much
+    does it climb in that turn?
+  \item Parametrize the sphere of radius $2$ centred at the origin with
+    longitude $t$ and angle $s$ down from the north pole. Which curves are
+    the $t$-curves and the $s$-curves?
+  \item Where on the torus \eqref{eq:torus} is the normal vector vertical?
+  \item Compute $|\vec r_t \times \vec r_s|$ for the torus in general and
+    check \eqref{eq:torus-area}.
+\end{enumerate}
+
+\subsection*{Answers and hints}
+\begin{enumerate}
+  \item The cross terms $\mp 2t\sin t\cos t$ cancel, leaving
+    $\cos^2 t + \sin^2 t + t^2(\sin^2 t + \cos^2 t) = 1 + t^2$.
+  \item $2\pi\sqrt{4.09} \approx 12.71$; it climbs $0.3 \cdot 2\pi \approx 1.88$.
+  \item $\vec r(t, s) = (2\sin s\cos t,\ 2\sin s\sin t,\ 2\cos s)$ with
+    $0 \le t \le 2\pi$, $0 \le s \le \pi$; $t$-curves are circles of
+    latitude, $s$-curves are meridians.
+  \item The normal is a positive multiple of $(\cos s\cos t,\ \cos s\sin t,\
+    \sin s)$, vertical when $\cos s = 0$: on the top and bottom circles.
+  \item $\vec r_t \times \vec r_s = (R + r\cos s)\,r\,(\cos s\cos t,\ \cos s
+    \sin t,\ \sin s)$, a unit vector times $r(R + r\cos s)$; the $\cos s$
+    term integrates to $0$ over a full period.
+\end{enumerate}
+
+\end{document}

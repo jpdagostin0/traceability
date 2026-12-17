@@ -1,0 +1,20 @@
+{
+  "title": "Multiple integrals and change of variables",
+  "series": "multivariable",
+  "order": 7,
+  "summary": "Volumes as double integrals, computed by slicing and by polar coordinates with dA = r dr dθ; the two together show that the area under e^(-x²) is √π.",
+  "level": "intermediate",
+  "sources": [
+    {
+      "file": "_2023/gauss_int/integral.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2023/gauss_int/integral.py"
+    }
+  ],
+  "video": {
+    "title": "Why π is in the normal distribution (beyond integral tricks)",
+    "url": "https://www.youtube.com/watch?v=cy8r7WSuT1I"
+  },
+  "thumbnail": {
+    "time": 24
+  }
+}
