@@ -85,6 +85,7 @@ wasm-view profile="release":
         "{{root}}/target/view/{{target}}/{{ if profile == "release" { "release" } else { "debug" } }}/pipeline_view.wasm"
 
 # Builds both wasm stages. Profile: dev or release.
+[parallel]
 wasm profile="release": (wasm-script profile) (wasm-view profile)
 
 # Shrinks the release wasm with wasm-opt: hosts cap static files at 25 MiB.
