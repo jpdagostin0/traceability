@@ -4,6 +4,7 @@ use bevy::math::Affine3A;
 use bevy::picking::mesh_picking::ray_cast::{Backfaces, ray_mesh_intersection};
 use bevy::prelude::*;
 use bevy::window::PrimaryWindow;
+use bevy_panorbit_camera::PanOrbitCamera;
 use pipeline_proto::PickPhase;
 
 use crate::camera::Tool;
@@ -78,7 +79,7 @@ fn pick(
     buttons: Res<ButtonInput<MouseButton>>,
     touches: Res<Touches>,
     window: Single<&Window, With<PrimaryWindow>>,
-    camera: Single<(&Camera, &GlobalTransform)>,
+    camera: Single<(&Camera, &GlobalTransform), With<PanOrbitCamera>>,
     model: Res<Model>,
     mut drag: Local<Drag>,
 ) {

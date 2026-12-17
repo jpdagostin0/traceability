@@ -1,11 +1,12 @@
 //! Applies the `ViewCommand` buffers queued by the page.
 
 use bevy::prelude::*;
+use bevy_panorbit_camera::PanOrbitCamera;
 use pipeline_proto as proto;
 use pipeline_proto::flatbuffers::root;
 
 use crate::bridge;
-use crate::camera::{FrameModel, Tool};
+use crate::camera::{self, CameraReport, FrameModel, Pose, Tool};
 use crate::model::Model;
 use crate::scene::Theme;
 
@@ -17,7 +18,24 @@ fn color(color: &proto::Color) -> Color {
     Color::srgba(color.r(), color.g(), color.b(), color.a())
 }
 
-fn apply(
+/// Converts a wire pose; non-finite or degenerate values give `None`.
+pub fn pose(pose: &proto::CameraPose) -> Option<Pose> {
+    let focus = pose.focus();
+    let pose = Pose {
+        focus: Vec3::new(focus.x(), focus.y(), focus.z()),
+        yaw: pose.yaw(),
+        pitch: pose.pitch(),
+        radius: pose.radius(),
+    };
+    let finite = pose.focus.is_finite()
+        && pose.yaw.is_finite()
+        && pose.pitch.is_finite()
+        && pose.radius.is_finite();
+    (finite && pose.radius > 0.0).then_some(pose)
+}
+
+/// Applies every command queued since the last update.
+pub fn apply(
     model: Res<Model>,
     mut images: ResMut<Assets<Image>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
@@ -25,6 +43,8 @@ fn apply(
     mut theme: ResMut<Theme>,
     mut tool: ResMut<Tool>,
     mut frame_model: MessageWriter<FrameModel>,
+    mut orbit: Single<&mut PanOrbitCamera>,
+    mut report: ResMut<CameraReport>,
 ) {
     for bytes in bridge::take_commands() {
         let Ok(command) = root::<proto::ViewCommand>(&bytes) else {
@@ -55,6 +75,14 @@ fn apply(
             };
         } else if command.body_as_reset_camera().is_some() {
             frame_model.write(FrameModel);
+        } else if let Some(set) = command.body_as_set_camera() {
+            match pose(set.pose()) {
+                Some(pose) => {
+                    camera::set_pose(&mut orbit, &pose);
+                    report.force = true;
+                }
+                None => warn!("ignored an invalid camera pose"),
+            }
         }
     }
 }

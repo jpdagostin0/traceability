@@ -6,6 +6,7 @@ use pipeline_proto as proto;
 use pipeline_proto::flatbuffers::{FlatBufferBuilder, UnionWIPOffset, WIPOffset};
 
 use crate::bridge;
+use crate::camera::{CameraReport, Pose};
 
 fn send(
     mut builder: FlatBufferBuilder,
@@ -52,8 +53,31 @@ pub fn pick(phase: proto::PickPhase, hit: Option<Hit>) {
     send(builder, proto::ViewEventBody::Pick, pick.as_union_value());
 }
 
+fn wire_pose(pose: &Pose) -> proto::CameraPose {
+    let focus = proto::Vec3::new(pose.focus.x, pose.focus.y, pose.focus.z);
+    proto::CameraPose::new(&focus, pose.yaw, pose.pitch, pose.radius)
+}
+
+pub fn camera_changed(pose: &Pose) {
+    let mut builder = FlatBufferBuilder::new();
+    let pose = wire_pose(pose);
+    let changed = proto::CameraChanged::create(
+        &mut builder,
+        &proto::CameraChangedArgs { pose: Some(&pose) },
+    );
+    send(
+        builder,
+        proto::ViewEventBody::CameraChanged,
+        changed.as_union_value(),
+    );
+}
+
 /// Reports the adapter once the renderer has put a first frame on screen.
-pub fn announce(adapter: Option<Res<RenderAdapterInfo>>, mut updates: Local<u32>) {
+pub fn announce(
+    adapter: Option<Res<RenderAdapterInfo>>,
+    mut report: ResMut<CameraReport>,
+    mut updates: Local<u32>,
+) {
     let Some(adapter) = adapter else {
         return;
     };
@@ -79,4 +103,6 @@ pub fn announce(adapter: Option<Res<RenderAdapterInfo>>, mut updates: Local<u32>
         proto::ViewEventBody::ViewReady,
         ready.as_union_value(),
     );
+    report.ready = true;
+    report.force = true;
 }

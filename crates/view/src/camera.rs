@@ -5,6 +5,7 @@ use bevy::render::view::Tonemapping;
 use bevy::window::RequestRedraw;
 use bevy_panorbit_camera::{PanOrbitCamera, PanOrbitCameraPlugin, PanOrbitCameraSystemSet};
 
+use crate::events;
 use crate::model::Model;
 
 /// What the primary pointer button does.
@@ -20,6 +21,47 @@ pub enum Tool {
 #[derive(Message)]
 pub struct FrameModel;
 
+/// An orbit camera as in the wire `CameraPose`: it looks at `focus` from
+/// `radius` away, turned by `yaw` about the world `y` axis and tilted up from
+/// the horizon by `pitch`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Pose {
+    pub focus: Vec3,
+    pub yaw: f32,
+    pub pitch: f32,
+    pub radius: f32,
+}
+
+impl Pose {
+    /// The camera transform, computed the way `PanOrbitCamera` places its camera.
+    pub fn transform(&self) -> Transform {
+        let rotation = Quat::from_rotation_y(self.yaw) * Quat::from_rotation_x(-self.pitch);
+        Transform {
+            translation: self.focus + rotation * Vec3::new(0.0, 0.0, self.radius),
+            rotation,
+            ..default()
+        }
+    }
+
+    fn close_to(&self, other: &Pose) -> bool {
+        const EPSILON: f32 = 1e-4;
+        self.focus.distance(other.focus) < EPSILON
+            && (self.yaw - other.yaw).abs() < EPSILON
+            && (self.pitch - other.pitch).abs() < EPSILON
+            && (self.radius - other.radius).abs() < EPSILON
+    }
+}
+
+/// What the page last heard about the interactive camera.
+#[derive(Resource, Default)]
+pub struct CameraReport {
+    last: Option<Pose>,
+    /// Set once the page has been told the view is ready.
+    pub ready: bool,
+    /// Report the next settled pose even if it equals the last one.
+    pub force: bool,
+}
+
 const YAW: f32 = 0.6;
 const PITCH: f32 = 0.45;
 const EMPTY_SCENE_RADIUS: f32 = 2.0;
@@ -27,13 +69,17 @@ const EMPTY_SCENE_RADIUS: f32 = 2.0;
 pub fn plugin(app: &mut App) {
     app.add_plugins(PanOrbitCameraPlugin)
         .init_resource::<Tool>()
+        .init_resource::<CameraReport>()
         .add_message::<FrameModel>()
         .add_systems(Startup, spawn)
         .add_systems(
             Update,
             (assign_buttons.run_if(resource_changed::<Tool>), frame_model),
         )
-        .add_systems(PostUpdate, keep_moving.after(PanOrbitCameraSystemSet));
+        .add_systems(
+            PostUpdate,
+            (keep_moving, report).after(PanOrbitCameraSystemSet),
+        );
 }
 
 fn spawn(mut commands: Commands) {
@@ -72,10 +118,13 @@ fn frame_model(
     mut requests: MessageReader<FrameModel>,
     model: Res<Model>,
     mut camera: Single<(&mut PanOrbitCamera, &Projection)>,
+    mut report: ResMut<CameraReport>,
 ) {
     if requests.read().count() == 0 {
         return;
     }
+    // Reported once the camera arrives, even where it already was.
+    report.force = true;
     let (center, radius) = model
         .geometry
         .bounds()
@@ -95,6 +144,63 @@ fn frame_model(
     camera.target_yaw = YAW;
     camera.target_pitch = PITCH;
     camera.force_update = true;
+}
+
+/// Moves the camera to `pose` at once, skipping the easing.
+pub fn set_pose(camera: &mut PanOrbitCamera, pose: &Pose) {
+    camera.focus = pose.focus;
+    camera.target_focus = pose.focus;
+    camera.yaw = Some(pose.yaw);
+    camera.target_yaw = pose.yaw;
+    camera.pitch = Some(pose.pitch);
+    camera.target_pitch = pose.pitch;
+    camera.radius = Some(pose.radius);
+    camera.target_radius = pose.radius;
+    camera.force_update = true;
+}
+
+fn settled(camera: &PanOrbitCamera) -> Option<Pose> {
+    let pose = Pose {
+        focus: camera.focus,
+        yaw: camera.yaw?,
+        pitch: camera.pitch?,
+        radius: camera.radius?,
+    };
+    let target = Pose {
+        focus: camera.target_focus,
+        yaw: camera.target_yaw,
+        pitch: camera.target_pitch,
+        radius: camera.target_radius,
+    };
+    pose.close_to(&target).then_some(pose)
+}
+
+/// Sends `CameraChanged` once a movement has come to rest and no button or
+/// finger still holds the camera, so a drag is reported once, not per frame.
+fn report(
+    camera: Single<&PanOrbitCamera>,
+    buttons: Res<ButtonInput<MouseButton>>,
+    touches: Res<Touches>,
+    mut state: ResMut<CameraReport>,
+) {
+    if !state.ready || !camera.initialized || camera.force_update {
+        return;
+    }
+    let held = buttons.pressed(camera.button_orbit)
+        || buttons.pressed(camera.button_pan)
+        || touches.iter().next().is_some();
+    let Some(mut pose) = settled(&camera).filter(|_| !held) else {
+        return;
+    };
+    if !state.force && state.last.is_some_and(|last| last.close_to(&pose)) {
+        return;
+    }
+    // Orbiting accumulates whole turns; the page gets the equivalent angle in (-pi, pi].
+    pose.yaw = (pose.yaw + std::f32::consts::PI).rem_euclid(std::f32::consts::TAU)
+        - std::f32::consts::PI;
+    state.force = false;
+    state.last = Some(pose);
+    events::camera_changed(&pose);
 }
 
 /// The app sleeps between events, so a camera still easing towards its target
