@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { usePopover } from '../usePopover';
 
 const MenuClose = createContext<() => void>(() => undefined);
@@ -66,6 +66,9 @@ export function DropUp({ label, icon, testId, children }: { label: string; icon:
       const toggles = togglesOf(event.currentTarget);
       const step = event.key === 'ArrowRight' ? 1 : -1;
       toggles[(toggles.indexOf(event.currentTarget) + step + toggles.length) % toggles.length]?.focus();
+    } else if (event.key === 'Home' || event.key === 'End') {
+      const toggles = togglesOf(event.currentTarget);
+      toggles[event.key === 'Home' ? 0 : toggles.length - 1]?.focus();
     } else {
       return;
     }
@@ -111,10 +114,11 @@ export function DropUp({ label, icon, testId, children }: { label: string; icon:
   };
 
   return (
-    <div className="dropup menubar-menu" ref={root}>
+    <div className="dropup menubar-menu" role="none" ref={root}>
       <button
         ref={toggle}
         type="button"
+        role="menuitem"
         className={`btn btn-icon menubar-toggle${open ? ' active' : ''}`}
         aria-haspopup="menu"
         aria-expanded={open}
@@ -199,10 +203,30 @@ export function MenuHeader({ children }: { children: ReactNode }) {
   );
 }
 
-/** The bar of drop-ups; its role lets the arrow keys walk from menu to menu. */
+/** Makes `current` (or the first toggle) the bar's only Tab stop; the arrow keys reach the others. */
+function rove(bar: HTMLElement, current?: Element) {
+  const toggles = Array.from(bar.querySelectorAll<HTMLElement>('.menubar-toggle'));
+  const active = current && toggles.includes(current as HTMLElement) ? current : toggles[0];
+  for (const toggle of toggles) toggle.tabIndex = toggle === active ? 0 : -1;
+}
+
+/**
+ * The bar of drop-ups (an ARIA menubar): one Tab stop, the last menu
+ * focused; the arrow keys walk from menu to menu.
+ */
 export function MenuBar({ children }: { children: ReactNode }) {
+  const bar = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => rove(bar.current!), []);
   return (
-    <div className="menubar" role="menubar" aria-label="Menus">
+    <div
+      ref={bar}
+      className="menubar"
+      role="menubar"
+      aria-label="Menus"
+      onFocus={(event: FocusEvent<HTMLDivElement>) => {
+        if (event.target.classList.contains('menubar-toggle')) rove(event.currentTarget, event.target);
+      }}
+    >
       {children}
     </div>
   );
