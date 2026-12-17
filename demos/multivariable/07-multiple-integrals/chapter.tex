@@ -1,0 +1,186 @@
+% Adapted from 3Blue1Brown's (Grant Sanderson's) "Why pi is in the normal
+% distribution (beyond integral tricks)". CC BY-NC-SA 4.0, see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{Multiple Integrals and Change of Variables}
+\author{Multivariable Calculus, Chapter 7}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A double integral adds up a function over a region of the plane; when the
+function is positive, it is the volume under its graph. This chapter
+computes such volumes in two ways, by slicing and by changing to polar
+coordinates, where the Jacobian of Chapter~6 supplies the extra factor $r$.
+Applied to the bell-shaped surface $z = e^{-(x^2 + y^2)}$, the two
+computations together prove the famous result
+$\int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}$.
+\end{abstract}
+
+\section{Volume as a double integral}\label{sec:double}
+Chop a region $D$ of the plane into small rectangles of area $\Delta A$,
+pick a point $(x_i, y_i)$ in each, and stand a thin column of height
+$f(x_i, y_i)$ on each rectangle. The total volume of the columns,
+$\sum f(x_i, y_i)\,\Delta A$, approaches a limit as the rectangles shrink.
+\begin{quote}
+\textbf{Definition.} The \emph{double integral} of $f$ over $D$ is
+$\iint_D f\,dA = \lim \sum_i f(x_i, y_i)\,\Delta A_i$. For $f \ge 0$ it is
+the volume between the region $D$ and the graph $z = f(x, y)$.
+\end{quote}
+In practice one never computes this limit directly. Instead, slice. Cut the
+solid with the plane $y = c$: the cross-section is a region whose area is
+$A(c) = \int f(x, c)\,dx$, an ordinary integral in $x$. The volume is the
+sum of thin slabs $A(y)\,dy$:
+\begin{equation}\label{eq:fubini}
+  \iint_D f\,dA = \int \Big( \int f(x, y)\,dx \Big)\,dy .
+\end{equation}
+This is \emph{Fubini's theorem}, and the order of the two integrals can be
+swapped. For example, over the rectangle $0 \le x \le 2$, $0 \le y \le 1$,
+\[
+  \iint (x + y^2)\,dA = \int_0^2 \!\! \int_0^1 (x + y^2)\,dy\,dx
+  = \int_0^2 \Big(x + \frac13\Big)\,dx = 2 + \frac23 = \frac83 .
+\]
+
+\section{Slicing the bell}\label{sec:slices}
+Our surface is $z = f(x, y) = e^{-(x^2 + y^2)}$, a smooth bump of height
+$1$ at the origin falling off in every direction (the scene stretches the
+vertical axis by $2.5$ to make it easier to see). Since $e^{-(x^2 + y^2)} =
+e^{-x^2} e^{-y^2}$, the slice at height $y$ is
+\[
+  A(y) = \int_{-\infty}^{\infty} e^{-x^2} e^{-y^2}\,dx = e^{-y^2}\, I,
+  \qquad I = \int_{-\infty}^{\infty} e^{-x^2}\,dx .
+\]
+Every slice is the bell curve $e^{-x^2}$ scaled down by the factor
+$e^{-y^2}$, the teal sheet sweeping through the solid
+(Figure~\ref{fig:slice}). At $y = 0.5$, for instance, the slice has area
+$e^{-0.25}\,I \approx 0.779\,I$. Adding the slices with \eqref{eq:fubini},
+\begin{equation}\label{eq:I2}
+  V = \int_{-\infty}^{\infty} e^{-y^2}\, I\,dy = I \cdot I = I^2 .
+\end{equation}
+So the volume under the surface is the square of the area under the bell
+curve. The trouble is that $e^{-x^2}$ has no elementary antiderivative, so
+$I$ cannot be computed directly. We need another way to find $V$.
+
+\begin{figure}
+  \centering
+  \pview[time=11.5, width=0.8]
+  \caption{The slice $y = 0.5$ of the solid under $e^{-(x^2 + y^2)}$: a
+    bell curve scaled by $e^{-0.25}$. (The label uses $I = \sqrt\pi$, proved
+    below.)}
+  \label{fig:slice}
+\end{figure}
+
+\section{Polar coordinates}\label{sec:polar}
+The surface depends only on the distance $r = \sqrt{x^2 + y^2}$ from the
+origin: $f = e^{-r^2}$. It is round, and a round grid suits it better than
+a square one. Describe points by $(r, \theta)$, with $x = r\cos\theta$ and
+$y = r\sin\theta$, and cut the plane by circles $r = $ const and rays
+$\theta = $ const. A patch between radii $r$ and $r + dr$ and angles
+$\theta$ and $\theta + d\theta$ is nearly a rectangle with sides $dr$
+(radially) and $r\,d\theta$ (along the arc), so
+\begin{equation}\label{eq:dA}
+  dA = r\,dr\,d\theta .
+\end{equation}
+The factor $r$ says that patches far from the origin are bigger than
+patches near it with the same $dr$ and $d\theta$. It is exactly the Jacobian
+determinant of the map $(r, \theta) \mapsto (r\cos\theta, r\sin\theta)$
+from Exercise~4 of Chapter~6. Check with real numbers: the patch $1 \le r
+\le 1.2$, $0 \le \theta \le 0.3$ has exact area $\tfrac12(1.2^2 - 1^2)(0.3)
+= 0.066$, and $r\,dr\,d\theta$ evaluated at the middle radius gives
+$1.1 \cdot 0.2 \cdot 0.3 = 0.066$.
+\begin{quote}
+\textbf{Theorem (change of variables).} If a map $T(u, v) = (x, y)$ carries
+a region $S$ one-to-one onto $D$ and has continuous partial derivatives,
+then $\iint_D f(x, y)\,dA = \iint_S f(T(u, v))\, |\det J_T(u, v)|\,du\,dv$.
+For polar coordinates, $\iint_D f\,dA = \iint_S f(r\cos\theta, r\sin\theta)\,
+r\,dr\,d\theta$.
+\end{quote}
+
+\begin{figure}
+  \centering
+  \pview[time=17, width=0.8]
+  \caption{The polar grid seen from above. A patch has sides $dr$ and
+    $r\,d\theta$, so its area is $r\,dr\,d\theta$.}
+  \label{fig:polar}
+\end{figure}
+
+\section{Shells, and why $\pi$ appears}\label{sec:shells}
+In polar coordinates the volume is
+\begin{equation}\label{eq:pi}
+  V = \int_0^{2\pi} \!\! \int_0^{\infty} e^{-r^2}\, r\,dr\,d\theta
+    = 2\pi \int_0^{\infty} r e^{-r^2}\,dr
+    = 2\pi \Big[ -\tfrac12 e^{-r^2} \Big]_0^{\infty} = \pi .
+\end{equation}
+The factor $r$ from \eqref{eq:dA} is what makes this work: $r e^{-r^2}$ has
+the antiderivative $-\tfrac12 e^{-r^2}$, while $e^{-r^2}$ alone has none.
+Geometrically, integrating over $\theta$ first gathers all the patches at
+radius $r$ into a thin cylindrical shell of circumference $2\pi r$,
+thickness $dr$ and height $e^{-r^2}$, with volume $2\pi r e^{-r^2}\,dr$. The
+scene sweeps such a shell outward and keeps a running total: the shells
+out to radius $R$ hold $\pi(1 - e^{-R^2})$, which is already about $3.00$ of
+the total $\pi \approx 3.142$ at $R \approx 1.77$ (Figure~\ref{fig:shell}).
+
+\begin{figure}
+  \centering
+  \pview[time=24, width=0.8]
+  \caption{A cylindrical shell of radius $r$ and height $e^{-r^2}$, and the
+    volume inside it.}
+  \label{fig:shell}
+\end{figure}
+
+Comparing with \eqref{eq:I2}, $I^2 = \pi$, and since $I > 0$,
+\begin{equation}\label{eq:gauss}
+  \int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi} \approx 1.7725 .
+\end{equation}
+This is where the $\sqrt{\pi}$ in the normal distribution $\frac{1}{\sqrt{2\pi}}
+e^{-x^2/2}$ comes from: the circle hides in the rotational symmetry of
+$e^{-x^2} e^{-y^2}$. Up to constants, functions $e^{-a(x^2 + y^2)}$ are the
+only (continuous) functions that both split into a product $g(x)g(y)$ and
+depend only on the distance from the origin, which is one way to see why
+the bell curve is so special.
+
+\begin{figure}
+  \centering
+  \pview[time=33, width=0.8]
+  \caption{The solid as a stack of nested shells: their volumes add up to
+    $\pi$.}
+  \label{fig:shells}
+\end{figure}
+
+\textbf{A worked comparison.} Over the disc $r \le 1$ the same
+computation gives $\pi(1 - e^{-1}) \approx 1.986$, and over the disc $r \le
+\sqrt2$ it gives $\pi(1 - e^{-2}) \approx 2.716$. The square $-1 \le x, y
+\le 1$ lies between these two discs, and by slicing its volume is
+$\big(\int_{-1}^{1} e^{-x^2}\,dx\big)^2 \approx 1.4936^2 \approx 2.231$,
+which indeed falls between $1.986$ and $2.716$.
+
+\section*{Exercises}
+\begin{enumerate}
+  \item Compute $\iint xy\,dA$ over the rectangle $0 \le x \le 1$, $0 \le
+    y \le 2$ in both orders.
+  \item Use polar coordinates to show that a disc of radius $R$ has area
+    $\pi R^2$.
+  \item Evaluate $\iint (x^2 + y^2)\,dA$ over the disc $x^2 + y^2 \le 4$.
+  \item Substitute $x = \sqrt2\,u$ in \eqref{eq:gauss} to find $\int_{-
+    \infty}^{\infty} e^{-x^2/2}\,dx$.
+  \item How much of the volume under $e^{-(x^2+y^2)}$ lies outside the disc
+    of radius $2$?
+\end{enumerate}
+
+\subsection*{Answers and hints}
+\begin{enumerate}
+  \item $\int_0^1 \int_0^2 xy\,dy\,dx = \int_0^1 2x\,dx = 1$; the other
+    order gives $\int_0^2 \tfrac{y}{2}\,dy = 1$ as well.
+  \item $\int_0^{2\pi}\int_0^R r\,dr\,d\theta = 2\pi \cdot \tfrac{R^2}{2}$.
+  \item $\int_0^{2\pi}\int_0^2 r^2 \cdot r\,dr\,d\theta = 2\pi \cdot 4 =
+    8\pi$.
+  \item $dx = \sqrt2\,du$ gives $\sqrt2 \int e^{-u^2}\,du = \sqrt{2\pi}
+    \approx 2.507$.
+  \item $\pi - \pi(1 - e^{-4}) = \pi e^{-4} \approx 0.058$, under $2\%$ of
+    the total.
+\end{enumerate}
+
+\end{document}
