@@ -185,7 +185,10 @@ fn rgba(image: &Image) -> Option<Vec<u8>> {
     match image.texture_descriptor.format {
         TextureFormat::Rgba8UnormSrgb | TextureFormat::Rgba8Unorm => {}
         TextureFormat::Bgra8UnormSrgb | TextureFormat::Bgra8Unorm => {
-            data.chunks_exact_mut(4).for_each(|pixel| pixel.swap(0, 2));
+            data.as_chunks_mut::<4>()
+                .0
+                .iter_mut()
+                .for_each(|pixel| pixel.swap(0, 2));
         }
         format => {
             warn!("cannot read back a still in {format:?}");

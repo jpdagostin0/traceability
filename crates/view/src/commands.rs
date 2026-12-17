@@ -36,6 +36,7 @@ pub fn pose(pose: &proto::CameraPose) -> Option<Pose> {
 }
 
 /// Applies every command queued since the last update.
+#[allow(clippy::too_many_arguments)]
 pub fn apply(
     model: Res<Model>,
     mut images: ResMut<Assets<Image>>,
