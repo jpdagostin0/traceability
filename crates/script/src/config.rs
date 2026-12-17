@@ -3,10 +3,28 @@
 //! The table `pipeline.conf(t)` receives. It arrives filled with the defaults
 //! below; set the fields you want to change.
 
+use std::f64::consts::FRAC_PI_2;
+
 use mlua::{Lua, Table, Value};
 
 use crate::annotate::AutoOptions;
+use crate::error::{CHUNK, ScriptError};
 use crate::mesh::{Grid, MAX_SEGMENTS};
+
+/// An orbit camera pinned at a time on the timeline (`t.camera`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CameraKey {
+    /// Seconds from the start of the timeline.
+    pub time: f64,
+    /// The point the camera looks at.
+    pub focus: [f64; 3],
+    /// Turn about the world `y` axis in radians.
+    pub yaw: f64,
+    /// Tilt up from the horizon in radians, within plus or minus pi/2.
+    pub pitch: f64,
+    /// Distance from `focus`.
+    pub radius: f64,
+}
 
 /// Script settings gathered by `pipeline.conf`.
 #[derive(Clone, Debug, PartialEq)]
@@ -58,6 +76,21 @@ pub struct Config {
 
     /// Options of automatic annotation (`t.annotations`).
     pub annotations: AutoOptions,
+
+    /// @brief Camera keyframes the view follows during playback.
+    ///
+    /// A list of poses such as
+    /// `{ time = 1.5, focus = { 0, 0, 0 }, yaw = 0.6, pitch = 0.45, radius = 6 }`:
+    /// `time` in seconds, `yaw` and `pitch` in radians (`pitch` within
+    /// plus or minus pi/2), `radius` positive, `focus` optional (the origin).
+    /// While the timeline plays or is scrubbed, the view eases between them
+    /// (smoothstep, yaw the short way round); video export and `\pview`
+    /// figures without camera keys use the same path. The playground's
+    /// Camera menu writes them with "Add Position to Timeline".
+    ///
+    /// @lua Config.camera
+    /// @return `table[]` Defaults to `{}`, sorted by time when read.
+    pub camera: Vec<CameraKey>,
 }
 
 impl Default for Config {
@@ -70,6 +103,7 @@ impl Default for Config {
             segments: Grid::DEFAULT,
             auto_annotate: false,
             annotations: AutoOptions::default(),
+            camera: Vec::new(),
         }
     }
 }
@@ -97,6 +131,12 @@ impl Config {
         t.set("timeline", timeline)?;
         t.set("surface", surface)?;
         t.set("annotations", annotations)?;
+        let camera = self
+            .camera
+            .iter()
+            .map(|key| key.to_table(lua))
+            .collect::<mlua::Result<Vec<_>>>()?;
+        t.set("camera", lua.create_sequence_from(camera)?)?;
         Ok(t)
     }
 
@@ -143,8 +183,114 @@ impl Config {
             segments,
             auto_annotate,
             annotations: options,
+            camera: camera_keys(t)?,
         })
     }
+}
+
+impl CameraKey {
+    fn to_table(self, lua: &Lua) -> mlua::Result<Table> {
+        let t = lua.create_table()?;
+        t.set("time", self.time)?;
+        t.set("focus", lua.create_sequence_from(self.focus)?)?;
+        t.set("yaw", self.yaw)?;
+        t.set("pitch", self.pitch)?;
+        t.set("radius", self.radius)?;
+        Ok(t)
+    }
+
+    fn from_table(t: &Table, name: &str) -> mlua::Result<CameraKey> {
+        let number = |key: &str| -> mlua::Result<(f64, Value)> {
+            let value: Value = t.get(key)?;
+            match as_number(&value) {
+                Some(n) if n.is_finite() => Ok((n, value)),
+                _ => Err(invalid(&format!("{name}.{key}"), "a finite number", &value)),
+            }
+        };
+        let (time, value) = number("time")?;
+        if time < 0.0 {
+            return Err(invalid(&format!("{name}.time"), "at least 0", &value));
+        }
+        let (yaw, _) = number("yaw")?;
+        let (pitch, value) = number("pitch")?;
+        if pitch.abs() > FRAC_PI_2 + 1e-9 {
+            return Err(invalid(
+                &format!("{name}.pitch"),
+                "between -pi/2 and pi/2",
+                &value,
+            ));
+        }
+        let (radius, value) = number("radius")?;
+        if radius <= 0.0 {
+            return Err(invalid(
+                &format!("{name}.radius"),
+                "a positive number",
+                &value,
+            ));
+        }
+        let focus = match t.get::<Value>("focus")? {
+            Value::Nil => [0.0; 3],
+            value => point(&value)
+                .ok_or_else(|| invalid(&format!("{name}.focus"), "three finite numbers", &value))?,
+        };
+        Ok(CameraKey {
+            time,
+            focus,
+            yaw,
+            pitch,
+            radius,
+        })
+    }
+}
+
+/// `t.camera`, validated and sorted by time; ties keep their order.
+fn camera_keys(t: &Table) -> mlua::Result<Vec<CameraKey>> {
+    let list = field(t.get("camera")?, "t.camera", "table")?;
+    let mut keys = list
+        .sequence_values::<Value>()
+        .enumerate()
+        .map(|(i, entry)| {
+            let name = format!("t.camera[{}]", i + 1);
+            CameraKey::from_table(&field(entry?, &name, "table")?, &name)
+        })
+        .collect::<mlua::Result<Vec<_>>>()?;
+    keys.sort_by(|a, b| a.time.total_cmp(&b.time));
+    Ok(keys)
+}
+
+/// A `{ x, y, z }` table of finite numbers.
+fn point(value: &Value) -> Option<[f64; 3]> {
+    let Value::Table(t) = value else {
+        return None;
+    };
+    let mut xyz = [0.0; 3];
+    for (i, slot) in xyz.iter_mut().enumerate() {
+        *slot = as_number(&t.get::<Value>(i + 1).ok()?).filter(|n| n.is_finite())?;
+    }
+    Some(xyz)
+}
+
+/// `error` from reading the config table, placed on the line that defines
+/// `pipeline.conf` when it carries no line of its own, so the editor can
+/// mark it.
+pub(crate) fn conf_error(error: mlua::Error, pipeline: &Table) -> ScriptError {
+    let mut error = ScriptError::from(error);
+    if error.line.is_some() {
+        return error;
+    }
+    let Ok(Value::Function(conf)) = pipeline.get::<Value>("conf") else {
+        return error;
+    };
+    let info = conf.info();
+    // A `pipeline.conf` from a required module has its lines in another file.
+    if info.source.as_deref() != Some(&format!("={CHUNK}")) {
+        return error;
+    }
+    if let Some(line) = info.line_defined.and_then(|l| u32::try_from(l).ok()) {
+        error.message = format!("{CHUNK}:{line}: {}", error.message);
+        error.line = Some(line);
+    }
+    error
 }
 
 /// A Lua number as `f64`, whichever way mlua represents it.
@@ -234,6 +380,28 @@ mod tests {
             ),
             ("t.surface.segments = { 2.5, 4 }", "t.surface.segments"),
             ("t.timeline = 3", "t.timeline must be a table"),
+            ("t.camera = 1", "t.camera must be a table, got 1"),
+            ("t.camera = { 5 }", "t.camera[1] must be a table, got 5"),
+            (
+                "t.camera = { { time = 0, yaw = 0, pitch = 0 } }",
+                "t.camera[1].radius must be a finite number, got nil",
+            ),
+            (
+                "t.camera = { { time = -1, yaw = 0, pitch = 0, radius = 1 } }",
+                "t.camera[1].time must be at least 0, got -1",
+            ),
+            (
+                "t.camera = { { time = 0, yaw = 0, pitch = 2, radius = 1 } }",
+                "t.camera[1].pitch must be between -pi/2 and pi/2, got 2",
+            ),
+            (
+                "t.camera = { { time = 0, yaw = 0, pitch = 0, radius = 0 } }",
+                "t.camera[1].radius must be a positive number, got 0",
+            ),
+            (
+                "t.camera = { { time = 0, yaw = 0, pitch = 0, radius = 1, focus = { 1, 2 } } }",
+                "t.camera[1].focus must be three finite numbers, got table",
+            ),
         ] {
             let t = Config::default().to_table(&lua).unwrap();
             lua.load(format!("local t = ... {code}"))
@@ -242,5 +410,41 @@ mod tests {
             let err = Config::from_table(&t).unwrap_err().to_string();
             assert!(err.contains(needle), "{code}: {err}");
         }
+    }
+
+    #[test]
+    fn reads_camera_keys_sorted() {
+        let lua = Lua::new();
+        let t = Config::default().to_table(&lua).unwrap();
+        lua.load(
+            "local t = ... t.camera = {
+               { time = 2, focus = { 1, 2, 3 }, yaw = -0.5, pitch = 0.25, radius = 4 },
+               { time = 0.5, yaw = 0.6, pitch = 0.45, radius = 6 },
+             }",
+        )
+        .call::<()>(&t)
+        .unwrap();
+        let c = Config::from_table(&t).unwrap();
+        assert_eq!(
+            c.camera,
+            vec![
+                CameraKey {
+                    time: 0.5,
+                    focus: [0.0; 3],
+                    yaw: 0.6,
+                    pitch: 0.45,
+                    radius: 6.0,
+                },
+                CameraKey {
+                    time: 2.0,
+                    focus: [1.0, 2.0, 3.0],
+                    yaw: -0.5,
+                    pitch: 0.25,
+                    radius: 4.0,
+                },
+            ]
+        );
+        let again = Config::from_table(&c.to_table(&lua).unwrap()).unwrap();
+        assert_eq!(again, c);
     }
 }

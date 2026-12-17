@@ -173,6 +173,28 @@ fn script_info<'a>(
         })
         .collect();
     let tracks = b.create_vector(&tracks);
+    let camera: Vec<_> = info
+        .config
+        .camera
+        .iter()
+        .map(|key| {
+            let [x, y, z] = key.focus.map(|v| v as f32);
+            let pose = proto::CameraPose::new(
+                &proto::Vec3::new(x, y, z),
+                key.yaw as f32,
+                key.pitch as f32,
+                key.radius as f32,
+            );
+            proto::CameraKeyframe::create(
+                b,
+                &proto::CameraKeyframeArgs {
+                    time: key.time,
+                    pose: Some(&pose),
+                },
+            )
+        })
+        .collect();
+    let camera = b.create_vector(&camera);
     let title = b.create_string(&info.config.title);
     proto::ScriptInfo::create(
         b,
@@ -182,6 +204,7 @@ fn script_info<'a>(
             fps: info.config.fps,
             looping: info.config.looping,
             tracks: Some(tracks),
+            camera: Some(camera),
         },
     )
 }

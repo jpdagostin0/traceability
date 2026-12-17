@@ -193,6 +193,50 @@ end";
 }
 
 #[test]
+fn info_carries_camera_keyframes() {
+    let source = "function pipeline.conf(t)
+  t.camera = {
+    { time = 1.5, focus = { 0, 1, 0 }, yaw = 0.6, pitch = 0.45, radius = 6 },
+    { time = 0, yaw = 0, pitch = 0, radius = 4 },
+  }
+end
+function pipeline.draw(pl) end";
+    let bytes = Responder::new().handle(&request(1, Body::Load(source)));
+    let response = root::<proto::ScriptResponse>(&bytes).unwrap();
+    let camera = response.body_as_script_info().unwrap().camera().unwrap();
+    assert_eq!(camera.len(), 2);
+    assert_eq!(camera.get(0).time(), 0.0);
+    let key = camera.get(1);
+    let pose = key.pose().unwrap();
+    assert_eq!(key.time(), 1.5);
+    assert_eq!(
+        (pose.focus().y(), pose.yaw(), pose.pitch(), pose.radius()),
+        (1.0, 0.6, 0.45, 6.0)
+    );
+}
+
+#[test]
+fn config_errors_point_at_conf() {
+    let source = "-- camera
+function pipeline.conf(t)
+  t.camera = { { time = 0, yaw = 0, pitch = 0, radius = -1 } }
+end
+function pipeline.draw(pl) end";
+    let bytes = Responder::new().handle(&request(1, Body::Load(source)));
+    let error = root::<proto::ScriptResponse>(&bytes)
+        .unwrap()
+        .body_as_script_error()
+        .unwrap();
+    assert_eq!(
+        (error.message(), error.line()),
+        (
+            "script:2: t.camera[1].radius must be a positive number, got -1",
+            2
+        )
+    );
+}
+
+#[test]
 fn rejects_garbage() {
     let bytes = Responder::new().handle(&[1, 2, 3]);
     let response = root::<proto::ScriptResponse>(&bytes).unwrap();

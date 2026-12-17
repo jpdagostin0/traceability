@@ -8,7 +8,7 @@ use mlua::{AnyUserData, Lua, LuaOptions, StdLib, Table};
 
 use crate::annotate;
 use crate::api::{self, Pass, Shared};
-use crate::config::Config;
+use crate::config::{self, Config};
 use crate::error::{CHUNK, ScriptError};
 use crate::files::Files;
 use crate::frame::Frame;
@@ -200,7 +200,7 @@ impl Script {
 
         let t = Config::default().to_table(&lua)?;
         api::conf(&pipeline, &t)?;
-        let config = Config::from_table(&t)?;
+        let config = Config::from_table(&t).map_err(|e| config::conf_error(e, &pipeline))?;
         shared.duration.set(config.duration);
         api::load(&pipeline)?;
         api::check(&pipeline)?;

@@ -597,7 +597,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 20
+                "line": 38
               }
             },
             {
@@ -616,7 +616,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 26
+                "line": 44
               }
             },
             {
@@ -635,7 +635,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 32
+                "line": 50
               }
             },
             {
@@ -654,7 +654,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 38
+                "line": 56
               }
             },
             {
@@ -673,7 +673,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 47
+                "line": 65
               }
             },
             {
@@ -692,7 +692,26 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 57
+                "line": 75
+              }
+            },
+            {
+              "id": "Config.camera",
+              "name": "Config.camera",
+              "kind": "field",
+              "signature": "Config.camera",
+              "brief": "Camera keyframes the view follows during playback.",
+              "description": "A list of poses such as\n`{ time = 1.5, focus = { 0, 0, 0 }, yaw = 0.6, pitch = 0.45, radius = 6 }`:\n`time` in seconds, `yaw` and `pitch` in radians (`pitch` within\nplus or minus pi/2), `radius` positive, `focus` optional (the origin).\nWhile the timeline plays or is scrubbed, the view eases between them\n(smoothstep, yaw the short way round); video export and `\\pview`\nfigures without camera keys use the same path. The playground's\nCamera menu writes them with \"Add Position to Timeline\".",
+              "params": [],
+              "returns": [
+                {
+                  "type": "table[]",
+                  "description": "Defaults to `{}`, sorted by time when read."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/config.rs",
+                "line": 93
               }
             }
           ]
@@ -1637,17 +1656,101 @@
               }
             },
             {
+              "id": "pipeline_script.CameraKey",
+              "name": "CameraKey",
+              "kind": "struct",
+              "signature": "pub struct CameraKey {\n    pub time: f64,\n    pub focus: [f64; 3],\n    pub yaw: f64,\n    pub pitch: f64,\n    pub radius: f64,\n}",
+              "brief": "An orbit camera pinned at a time on the timeline (t.camera).",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/config.rs",
+                "line": 16
+              }
+            },
+            {
+              "id": "pipeline_script.CameraKey.time",
+              "name": "CameraKey::time",
+              "kind": "field",
+              "signature": "pub time: f64",
+              "brief": "Seconds from the start of the timeline.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/config.rs",
+                "line": 18
+              }
+            },
+            {
+              "id": "pipeline_script.CameraKey.focus",
+              "name": "CameraKey::focus",
+              "kind": "field",
+              "signature": "pub focus: [f64; 3]",
+              "brief": "The point the camera looks at.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/config.rs",
+                "line": 20
+              }
+            },
+            {
+              "id": "pipeline_script.CameraKey.yaw",
+              "name": "CameraKey::yaw",
+              "kind": "field",
+              "signature": "pub yaw: f64",
+              "brief": "Turn about the world y axis in radians.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/config.rs",
+                "line": 22
+              }
+            },
+            {
+              "id": "pipeline_script.CameraKey.pitch",
+              "name": "CameraKey::pitch",
+              "kind": "field",
+              "signature": "pub pitch: f64",
+              "brief": "Tilt up from the horizon in radians, within plus or minus pi/2.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/config.rs",
+                "line": 24
+              }
+            },
+            {
+              "id": "pipeline_script.CameraKey.radius",
+              "name": "CameraKey::radius",
+              "kind": "field",
+              "signature": "pub radius: f64",
+              "brief": "Distance from focus.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/config.rs",
+                "line": 26
+              }
+            },
+            {
               "id": "pipeline_script.Config",
               "name": "Config",
               "kind": "struct",
-              "signature": "pub struct Config {\n    pub title: String,\n    pub duration: f64,\n    pub fps: f64,\n    pub looping: bool,\n    pub segments: Grid,\n    pub auto_annotate: bool,\n    pub annotations: AutoOptions,\n}",
+              "signature": "pub struct Config {\n    pub title: String,\n    pub duration: f64,\n    pub fps: f64,\n    pub looping: bool,\n    pub segments: Grid,\n    pub auto_annotate: bool,\n    pub annotations: AutoOptions,\n    pub camera: Vec<CameraKey>,\n}",
               "brief": "Script settings gathered by pipeline.conf.",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 13
+                "line": 31
               }
             },
             {
@@ -1661,7 +1764,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 60
+                "line": 78
               }
             },
             {
