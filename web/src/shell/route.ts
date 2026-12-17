@@ -1,13 +1,29 @@
 import { useSyncExternalStore } from 'react';
 
-/** A page of the app; `target` names a docs entry to scroll to. */
-export type Route = { page: 'playground' } | { page: 'docs'; target: string | null };
+/**
+ * A page of the app; `target` names a docs entry to scroll to. On the demos
+ * page, `chapter` is the chapter being read, else the gallery shows.
+ */
+export type Route =
+  | { page: 'playground' }
+  | { page: 'docs'; target: string | null }
+  | { page: 'demos'; chapter: ChapterRef | null };
+
+/** A demo chapter by its folder: `demos/<series>/<slug>/`. */
+export interface ChapterRef {
+  series: string;
+  slug: string;
+}
 
 function parse(hash: string): Route {
   const path = hash.replace(/^#\/?/, '');
   if (path === 'docs' || path.startsWith('docs/')) {
     const target = decodeURIComponent(path.slice('docs/'.length));
     return { page: 'docs', target: target || null };
+  }
+  if (path === 'demos' || path.startsWith('demos/')) {
+    const [series, slug] = path.split('/').slice(1).map(decodeURIComponent);
+    return { page: 'demos', chapter: series && slug ? { series, slug } : null };
   }
   return { page: 'playground' };
 }
@@ -21,7 +37,11 @@ const getHash = () => window.location.hash;
 
 let cache: { hash: string; route: Route } | null = null;
 
-/** The page addressed by the location hash: `#/` is the playground, `#/docs/<id>` a docs entry. */
+/**
+ * The page addressed by the location hash: `#/` is the playground,
+ * `#/docs/<id>` a docs entry, `#/demos` the gallery and
+ * `#/demos/<series>/<slug>` a chapter.
+ */
 export function useRoute(): Route {
   const hash = useSyncExternalStore(subscribe, getHash);
   if (cache?.hash !== hash) cache = { hash, route: parse(hash) };
@@ -31,4 +51,9 @@ export function useRoute(): Route {
 /** The hash link to the docs, or to the docs entry `target`. */
 export function docsHref(target?: string): string {
   return target ? `#/docs/${encodeURIComponent(target)}` : '#/docs';
+}
+
+/** The hash link to the demos gallery, or to `chapter`. */
+export function demosHref(chapter?: ChapterRef): string {
+  return chapter ? `#/demos/${encodeURIComponent(chapter.series)}/${encodeURIComponent(chapter.slug)}` : '#/demos';
 }

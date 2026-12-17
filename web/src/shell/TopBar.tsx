@@ -1,4 +1,4 @@
-import type { Route } from './route';
+import { demosHref, type Route } from './route';
 import { ProjectsMenu } from './ProjectsMenu';
 import { ShareButton } from './ShareButton';
 import { ThemeMenu } from './ThemeMenu';
@@ -24,6 +24,7 @@ export function TopBar({ route }: { route: Route }) {
       </a>
       <nav className="topbar-nav" aria-label="Pages">
         {link('#/', 'Playground', 'bi-grid-1x2', route.page === 'playground')}
+        {link(demosHref(), 'Demos', 'bi-easel', route.page === 'demos')}
         {link('#/docs', 'Docs', 'bi-book', route.page === 'docs')}
         <a className="topbar-link" href={repository} target="_blank" rel="noopener noreferrer">
           <i className="bi bi-github" aria-hidden />
