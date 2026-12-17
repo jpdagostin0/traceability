@@ -109,7 +109,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-family: var(--font-mono, monospace);
+  font-family: var(--app-font-mono);
   cursor: text;
 }
 
@@ -120,7 +120,7 @@
 .file-rename {
   flex: 1;
   min-width: 0;
-  font-family: var(--font-mono, monospace);
+  font-family: var(--app-font-mono);
 }
 
 .file-size {
