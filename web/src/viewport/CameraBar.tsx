@@ -9,6 +9,8 @@ const presets: { view: CameraView; label: string; text: string }[] = [
   { view: 'iso', label: 'Isometric view', text: 'Iso' },
 ];
 
+const orbitLabel = 'Orbit: drag to rotate, right-drag to pan, scroll to zoom';
+
 const selectCameraKnown = (s: EngineState) => s.camera !== null;
 
 interface CameraBarProps {
@@ -24,7 +26,6 @@ export function CameraBar({ engine, tool }: CameraBarProps) {
     const spec = engine.captureView();
     if (spec) embedView(spec);
   };
-  const orbitLabel = 'Orbit: drag to rotate, right-drag to pan, scroll to zoom';
   return (
     <div className="pl-viewport-toolbar pl-viewport-toolbar-bottom d-flex flex-wrap align-items-center gap-1 p-1" aria-label="Camera">
       <div className="btn-group btn-group-sm" role="group" aria-label="Camera actions">
