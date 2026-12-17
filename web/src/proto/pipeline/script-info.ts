@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { CameraKeyframe, CameraKeyframeT } from './camera-keyframe.js';
 import { Track, TrackT } from './track.js';
 
 
@@ -60,8 +61,21 @@ tracksLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * Camera keyframes sorted by time; empty when the script sets none.
+ */
+camera(index: number, obj?:CameraKeyframe):CameraKeyframe|null {
+  const offset = this.bb!.__offset(this.bb_pos, 14);
+  return offset ? (obj || new CameraKeyframe()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+cameraLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 14);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startScriptInfo(builder:flatbuffers.Builder) {
-  builder.startObject(5);
+  builder.startObject(6);
 }
 
 static addTitle(builder:flatbuffers.Builder, titleOffset:flatbuffers.Offset) {
@@ -96,18 +110,35 @@ static startTracksVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addCamera(builder:flatbuffers.Builder, cameraOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(5, cameraOffset, 0);
+}
+
+static createCameraVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startCameraVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endScriptInfo(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createScriptInfo(builder:flatbuffers.Builder, titleOffset:flatbuffers.Offset, duration:number, fps:number, looping:boolean, tracksOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createScriptInfo(builder:flatbuffers.Builder, titleOffset:flatbuffers.Offset, duration:number, fps:number, looping:boolean, tracksOffset:flatbuffers.Offset, cameraOffset:flatbuffers.Offset):flatbuffers.Offset {
   ScriptInfo.startScriptInfo(builder);
   ScriptInfo.addTitle(builder, titleOffset);
   ScriptInfo.addDuration(builder, duration);
   ScriptInfo.addFps(builder, fps);
   ScriptInfo.addLooping(builder, looping);
   ScriptInfo.addTracks(builder, tracksOffset);
+  ScriptInfo.addCamera(builder, cameraOffset);
   return ScriptInfo.endScriptInfo(builder);
 }
 
@@ -117,7 +148,8 @@ unpack(): ScriptInfoT {
     this.duration(),
     this.fps(),
     this.looping(),
-    this.bb!.createObjList<Track, TrackT>(this.tracks.bind(this), this.tracksLength())
+    this.bb!.createObjList<Track, TrackT>(this.tracks.bind(this), this.tracksLength()),
+    this.bb!.createObjList<CameraKeyframe, CameraKeyframeT>(this.camera.bind(this), this.cameraLength())
   );
 }
 
@@ -128,6 +160,7 @@ unpackTo(_o: ScriptInfoT): void {
   _o.fps = this.fps();
   _o.looping = this.looping();
   _o.tracks = this.bb!.createObjList<Track, TrackT>(this.tracks.bind(this), this.tracksLength());
+  _o.camera = this.bb!.createObjList<CameraKeyframe, CameraKeyframeT>(this.camera.bind(this), this.cameraLength());
 }
 }
 
@@ -137,20 +170,23 @@ constructor(
   public duration: number = 0.0,
   public fps: number = 0.0,
   public looping: boolean = false,
-  public tracks: (TrackT)[] = []
+  public tracks: (TrackT)[] = [],
+  public camera: (CameraKeyframeT)[] = []
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const title = (this.title !== null ? builder.createString(this.title!) : 0);
   const tracks = ScriptInfo.createTracksVector(builder, builder.createObjectOffsetList(this.tracks));
+  const camera = ScriptInfo.createCameraVector(builder, builder.createObjectOffsetList(this.camera));
 
   return ScriptInfo.createScriptInfo(builder,
     title,
     this.duration,
     this.fps,
     this.looping,
-    tracks
+    tracks,
+    camera
   );
 }
 }

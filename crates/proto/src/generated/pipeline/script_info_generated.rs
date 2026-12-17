@@ -25,6 +25,7 @@ impl<'a> ScriptInfo<'a> {
     pub const VT_FPS: ::flatbuffers::VOffsetT = 8;
     pub const VT_LOOPING: ::flatbuffers::VOffsetT = 10;
     pub const VT_TRACKS: ::flatbuffers::VOffsetT = 12;
+    pub const VT_CAMERA: ::flatbuffers::VOffsetT = 14;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -39,6 +40,7 @@ impl<'a> ScriptInfo<'a> {
         let mut builder = ScriptInfoBuilder::new(_fbb);
         builder.add_fps(args.fps);
         builder.add_duration(args.duration);
+        if let Some(x) = args.camera { builder.add_camera(x); }
         if let Some(x) = args.tracks { builder.add_tracks(x); }
         if let Some(x) = args.title { builder.add_title(x); }
         builder.add_looping(args.looping);
@@ -55,12 +57,16 @@ impl<'a> ScriptInfo<'a> {
         let tracks = self.tracks().map(|x| {
             x.iter().map(|t| t.unpack()).collect()
         });
+        let camera = self.camera().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         ScriptInfoT {
             title,
             duration,
             fps,
             looping,
             tracks,
+            camera,
         }
     }
 
@@ -104,6 +110,15 @@ impl<'a> ScriptInfo<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<Track>>>>(ScriptInfo::VT_TRACKS, None)}
     }
+
+    /// Camera keyframes sorted by time; empty when the script sets none.
+    #[inline]
+    pub fn camera(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<CameraKeyframe<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<CameraKeyframe>>>>(ScriptInfo::VT_CAMERA, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ScriptInfo<'_> {
@@ -117,6 +132,7 @@ impl ::flatbuffers::Verifiable for ScriptInfo<'_> {
             .visit_field::<f64>("fps", Self::VT_FPS, false)?
             .visit_field::<bool>("looping", Self::VT_LOOPING, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<Track>>>>("tracks", Self::VT_TRACKS, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<CameraKeyframe>>>>("camera", Self::VT_CAMERA, false)?
             .finish();
         Ok(())
     }
@@ -128,6 +144,7 @@ pub struct ScriptInfoArgs<'a> {
     pub fps: f64,
     pub looping: bool,
     pub tracks: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<Track<'a>>>>>,
+    pub camera: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<CameraKeyframe<'a>>>>>,
 }
 
 impl<'a> Default for ScriptInfoArgs<'a> {
@@ -139,6 +156,7 @@ impl<'a> Default for ScriptInfoArgs<'a> {
             fps: 0.0,
             looping: false,
             tracks: None,
+            camera: None,
         }
     }
 }
@@ -175,6 +193,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ScriptInfoBuilder<'a, 'b, A> 
     }
 
     #[inline]
+    pub fn add_camera(&mut self, camera: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<CameraKeyframe<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ScriptInfo::VT_CAMERA, camera);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ScriptInfoBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ScriptInfoBuilder {
@@ -198,6 +221,7 @@ impl ::core::fmt::Debug for ScriptInfo<'_> {
         ds.field("fps", &self.fps());
         ds.field("looping", &self.looping());
         ds.field("tracks", &self.tracks());
+        ds.field("camera", &self.camera());
         ds.finish()
     }
 }
@@ -210,6 +234,7 @@ pub struct ScriptInfoT {
     pub fps: f64,
     pub looping: bool,
     pub tracks: Option<alloc::vec::Vec<TrackT>>,
+    pub camera: Option<alloc::vec::Vec<CameraKeyframeT>>,
 }
 
 impl Default for ScriptInfoT {
@@ -220,6 +245,7 @@ impl Default for ScriptInfoT {
             fps: 0.0,
             looping: false,
             tracks: None,
+            camera: None,
         }
     }
 }
@@ -238,12 +264,16 @@ impl ScriptInfoT {
         let tracks = self.tracks.as_ref().map(|x|{
             let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
         });
+        let camera = self.camera.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         ScriptInfo::create(_fbb, &ScriptInfoArgs{
             title,
             duration,
             fps,
             looping,
             tracks,
+            camera,
         })
     }
 }

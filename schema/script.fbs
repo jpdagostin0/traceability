@@ -65,6 +65,12 @@ table Track {
   keyframes: [Keyframe];
 }
 
+/// A camera pose pinned at a time by `t.camera` in `pipeline.conf`.
+table CameraKeyframe {
+  time: double;
+  pose: CameraPose;
+}
+
 table ScriptInfo {
   title: string;
   /// Timeline length in seconds.
@@ -72,6 +78,8 @@ table ScriptInfo {
   fps: double;
   looping: bool;
   tracks: [Track];
+  /// Camera keyframes sorted by time; empty when the script sets none.
+  camera: [CameraKeyframe];
 }
 
 /// Indexed triangle list. All vertex arrays have the same length.

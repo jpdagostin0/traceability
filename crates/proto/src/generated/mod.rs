@@ -42,6 +42,8 @@ pub mod pipeline {
     pub use self::keyframe_generated::*;
     mod track_generated;
     pub use self::track_generated::*;
+    mod camera_keyframe_generated;
+    pub use self::camera_keyframe_generated::*;
     mod script_info_generated;
     pub use self::script_info_generated::*;
     mod mesh_generated;

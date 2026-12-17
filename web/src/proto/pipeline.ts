@@ -4,6 +4,7 @@
 
 export { Callout, CalloutT } from './pipeline/callout.js';
 export { CameraChanged, CameraChangedT } from './pipeline/camera-changed.js';
+export { CameraKeyframe, CameraKeyframeT } from './pipeline/camera-keyframe.js';
 export { CameraMoved, CameraMovedT } from './pipeline/camera-moved.js';
 export { CameraPose, CameraPoseT } from './pipeline/camera-pose.js';
 export { Color, ColorT } from './pipeline/color.js';
