@@ -1,15 +1,7 @@
 import { useState, type MouseEvent } from 'react';
 import { useEngine } from '../engine/react';
+import { download } from './download';
 import { pdfFileName, typesetPdf, type PdfProgress } from './pdf';
-
-function save(name: string, blob: Blob) {
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 function describe(progress: PdfProgress): string {
   return progress.phase === 'views'
@@ -29,7 +21,7 @@ export function PdfButton({ source }: { source: string }) {
     setError(null);
     setProgress({ phase: 'views', done: 0, total: 0 });
     try {
-      save(pdfFileName(source), await typesetPdf(engine, article, setProgress));
+      download(pdfFileName(source), await typesetPdf(engine, article, setProgress));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {

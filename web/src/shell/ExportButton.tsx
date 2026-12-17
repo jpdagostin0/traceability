@@ -1,17 +1,9 @@
 import { useState } from 'react';
 import { useEngine, useEngineState } from '../engine/react';
 import type { EngineState } from '../engine/types';
+import { download } from './download';
 
 const selectReady = (s: EngineState) => s.status === 'ready' && s.frame !== null;
-
-function download(name: string, data: string) {
-  const url = URL.createObjectURL(new Blob([data], { type: 'model/obj' }));
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = name;
-  link.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
 
 /** Saves the frame on screen as a Wavefront OBJ file. */
 export function ExportButton() {
@@ -25,7 +17,7 @@ export function ExportButton() {
     setError(null);
     try {
       const { name, data } = await engine.exportObj();
-      download(name, data);
+      download(name, new Blob([data], { type: 'model/obj' }));
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
