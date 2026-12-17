@@ -1,0 +1,219 @@
+% Adapted from 3Blue1Brown's "Divergence and curl: The language of
+% Maxwell's equations, fluid flow, and more". CC BY-NC-SA 4.0, see
+% demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{Divergence and Curl}
+\author{Multivariable Calculus, Chapter 10}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A vector field has two derivatives that every physicist reads at a glance.
+The divergence says whether fluid is being created or destroyed near a
+point; the curl says how fast, and which way, the fluid turns there. We
+build both from the flow picture of the previous chapter, compute them for
+two fields the scene animates, raise them as a surface and as a field of
+their own, and end with the four equations of electromagnetism, which are
+written in exactly this language.
+\end{abstract}
+
+\section{Sources and sinks}\label{sec:sources}
+Think of a planar field $\vec F = (P, Q)$ as the velocity of a fluid, as in
+Chapter~9. Draw a small circle around a point and watch the fluid for an
+instant. If more fluid leaves the circle than enters it, something inside is
+pouring fluid out: the point is a \emph{source}. If more enters than leaves,
+the point is a \emph{sink}.
+
+The field
+\begin{equation}\label{eq:div-field}
+  \vec F(x, y) = \begin{bmatrix} \sin x \\ \sin y \end{bmatrix}
+\end{equation}
+shows both (Figure~\ref{fig:sources}). Near the origin $\sin x \approx x$
+and $\sin y \approx y$, so the arrows point straight away from the origin
+and the particles stream outward. Near $(\pi, \pi)$, $\sin x \approx
+-(x - \pi)$ and the arrows all point back in; the particles pile up there.
+The same happens at each of the four points $(\pm\pi, \pm\pi)$.
+
+\begin{figure}
+  \centering
+  \pview[time=9, width=0.85]
+  \caption{The field \eqref{eq:div-field}. Particles spring out of the
+    source at the origin (green) and collect in the sinks at
+    $(\pm\pi, \pm\pi)$, one of them circled in red.}
+  \label{fig:sources}
+\end{figure}
+
+\section{Divergence}\label{sec:divergence}
+The net outflow through a closed curve $C$ is the \emph{flux}
+$\oint_C \vec F \cdot \mathbf{n}\, ds$, where $\mathbf{n}$ is the outward
+unit normal. Shrinking the curve onto a point and dividing by the enclosed
+area gives a density of outflow, and that density has a simple formula.
+
+\textbf{Definition.} The \emph{divergence} of $\vec F = (P, Q)$ at a point
+$\mathbf{p}$ is the outward flux per unit area around $\mathbf{p}$,
+\begin{equation}\label{eq:div-def}
+  \nabla \cdot \vec F(\mathbf{p}) = \lim_{A \to 0} \frac{1}{A}
+  \oint_{C} \vec F \cdot \mathbf{n}\, ds
+  = \frac{\partial P}{\partial x} + \frac{\partial Q}{\partial y}.
+\end{equation}
+In three dimensions the curve becomes a closed surface, the area a volume,
+and the formula gains the term $\partial R / \partial z$.
+
+\textbf{Worked example.} Take the square $[-h, h]^2$ around the origin for
+the field \eqref{eq:div-field}. On the right edge $x = h$ the outward normal
+is $(1, 0)$ and $\vec F \cdot \mathbf{n} = \sin h$, so that edge (of length
+$2h$) contributes $2h \sin h$. On the left edge $\mathbf{n} = (-1, 0)$ and
+$\vec F \cdot \mathbf{n} = -\sin(-h) = \sin h$, another $2h \sin h$; the top
+and bottom edges give the same by symmetry. The flux is $8h \sin h$ and the
+area $4h^2$, so
+\[
+  \frac{8h \sin h}{4h^2} = \frac{2 \sin h}{h} \longrightarrow 2
+  \quad (h \to 0).
+\]
+The formula agrees: $\nabla \cdot \vec F = \cos x + \cos y$, which is $2$ at
+the origin, $-2$ at the sinks $(\pm\pi, \pm\pi)$, and $0$ at points such as
+$(\pi, 0)$, where as much fluid arrives along one axis as leaves along the
+other.
+
+A divergence is a scalar function, so it can be drawn as a graph. The scene
+tilts the camera and raises $z = \cos x + \cos y$ over the field
+(Figure~\ref{fig:surface}): the peak sits on the source, the four valleys on
+the sinks.
+
+\begin{figure}
+  \centering
+  \pview[time=19, width=0.85]
+  \caption{The divergence $\cos x + \cos y$ of \eqref{eq:div-field} as a
+    surface over the plane (vertically scaled by $0.7$).}
+  \label{fig:surface}
+\end{figure}
+
+\section{Curl}\label{sec:curl}
+Now place a tiny paddle wheel in the fluid, pinned at its centre but free to
+turn. If the fluid moves faster on one side of the wheel than on the other,
+the wheel spins. The rate measures the local rotation of the flow.
+
+The circulation $\oint_C \vec F \cdot d\mathbf{r}$ adds up the component of
+$\vec F$ along a closed curve, counterclockwise. Its density is the curl.
+
+\textbf{Definition.} The \emph{curl} of a planar field $\vec F = (P, Q)$ is
+the counterclockwise circulation per unit area,
+\begin{equation}\label{eq:curl-def}
+  \operatorname{curl} \vec F(\mathbf{p}) = \lim_{A \to 0} \frac{1}{A}
+  \oint_{C} \vec F \cdot d\mathbf{r}
+  = \frac{\partial Q}{\partial x} - \frac{\partial P}{\partial y}.
+\end{equation}
+A paddle wheel at $\mathbf{p}$ turns at angular velocity
+$\tfrac12 \operatorname{curl} \vec F(\mathbf{p})$; positive means
+counterclockwise.
+
+The scene turns the arrows into the field
+\begin{equation}\label{eq:curl-field}
+  \vec G(x, y) = \begin{bmatrix} -\sin y \\ \sin x \end{bmatrix},
+\end{equation}
+which is \eqref{eq:div-field} rotated by a quarter turn at every point. Its
+curl is $\cos x + \cos y$ again. Around the square $[-h, h]^2$ each edge
+contributes $2h \sin h$ in the counterclockwise direction (on the bottom edge,
+for instance, $\vec G \cdot (1, 0) = -\sin(-h) = \sin h$), so the circulation
+per area is $2 \sin h / h \to 2$, matching the formula. In
+Figure~\ref{fig:wheels} the wheel at the origin (yellow) turns
+counterclockwise, the wheels at $(\pi, \pi)$ and $(-\pi, -\pi)$ (purple),
+where the curl is $-2$, turn clockwise, and the white wheel at $(\pi, 0)$,
+where the curl is $0$, does not turn, although the fluid around it moves.
+
+\begin{figure}
+  \centering
+  \pview[time=30, width=0.85]
+  \caption{The rotating field \eqref{eq:curl-field} with paddle wheels.
+    Each wheel turns at half the curl at its centre.}
+  \label{fig:wheels}
+\end{figure}
+
+Rotation in the plane happens about an axis perpendicular to it, which is
+why curl in space is a vector:
+\begin{equation}\label{eq:curl-3d}
+  \nabla \times \vec F =
+  \begin{bmatrix}
+    \partial R / \partial y - \partial Q / \partial z \\
+    \partial P / \partial z - \partial R / \partial x \\
+    \partial Q / \partial x - \partial P / \partial y
+  \end{bmatrix}.
+\end{equation}
+For a planar field ($R = 0$, no $z$-dependence) only the last entry is left,
+and it is \eqref{eq:curl-def}. The scene's last segment
+(Figure~\ref{fig:curl-vectors}) draws $\nabla \times \vec G =
+(\cos x + \cos y)\,\hat k$ as arrows standing on the plane: up over the
+counterclockwise eddies, down over the clockwise ones, by the right-hand
+rule.
+
+\begin{figure}
+  \centering
+  \pview[time=40, width=0.85]
+  \caption{The curl of \eqref{eq:curl-field} as vectors along $z$.}
+  \label{fig:curl-vectors}
+\end{figure}
+
+\section{Two cautions}\label{sec:cautions}
+Both quantities are local, and both can surprise.
+\begin{itemize}
+  \item \textbf{Straight flow can have curl.} The shear field $(y, 0)$ moves
+    along straight horizontal lines, yet its curl is $0 - 1 = -1$
+    everywhere: the fluid above a wheel moves faster to the right than the
+    fluid below, so every wheel turns clockwise.
+  \item \textbf{Swirling flow can be curl-free.} The vortex
+    $(-y, x)/(x^2 + y^2)$ circles the origin, but away from the origin its
+    curl is $0$; the faster inner fluid and the slower outer fluid exactly
+    balance on a small wheel.
+\end{itemize}
+Likewise the field $(yz, xz, xy)$ of Chapter~9 has divergence
+$0 + 0 + 0 = 0$ and curl $(x - x, y - y, z - z) = \mathbf{0}$, though its
+particles race away to infinity.
+
+\section{Maxwell's equations}\label{sec:maxwell}
+Electromagnetism is the standard place where both operators appear
+together. With $\vec E$ the electric field, $\vec B$ the magnetic field,
+$\rho$ the charge density and $\vec J$ the current density, in a vacuum,
+\begin{align}
+  \nabla \cdot \vec E &= \frac{\rho}{\varepsilon_0}, &
+  \nabla \cdot \vec B &= 0, \label{eq:maxwell-div}\\
+  \nabla \times \vec E &= -\frac{\partial \vec B}{\partial t}, &
+  \nabla \times \vec B &= \mu_0 \vec J + \mu_0 \varepsilon_0
+    \frac{\partial \vec E}{\partial t}. \label{eq:maxwell-curl}
+\end{align}
+Read with this chapter's pictures: positive charges are sources of
+$\vec E$ and negative charges sinks; the magnetic field has neither sources
+nor sinks; a changing magnetic field makes the electric field swirl, and
+currents and changing electric fields make the magnetic field swirl.
+
+\section*{Exercises}
+\begin{enumerate}
+  \item Compute the divergence and curl of $\vec F = (x^2, xy)$ at $(1, 2)$.
+  \item Check the flux part of \eqref{eq:div-def} for $\vec F = (x, y)$ on
+    the circle of radius $r$ about the origin: compute the flux and divide by
+    the area.
+  \item Explain with a paddle wheel why the shear field $(0, x)$ has curl
+    $+1$.
+  \item Show that $\nabla \cdot (\nabla \times \vec F) = 0$ for every field
+    with continuous second partial derivatives. Which of Maxwell's equations
+    does this make consistent with the second one in \eqref{eq:maxwell-div}?
+\end{enumerate}
+
+\subsection*{Answers}
+\begin{enumerate}
+  \item $\nabla \cdot \vec F = 2x + x = 3$ and $\operatorname{curl} \vec F =
+    y - 0 = 2$.
+  \item $\vec F \cdot \mathbf{n} = r$ on the circle, so the flux is
+    $2\pi r \cdot r = 2\pi r^2$; divided by $\pi r^2$ it is $2 = 1 + 1$.
+  \item The fluid on the right of a wheel moves up faster than on the left,
+    pushing it counterclockwise; $\partial Q / \partial x = 1$.
+  \item Expanding, the mixed partials cancel in pairs ($R_{yx} - R_{xy}$ and
+    so on). Taking the divergence of Faraday's law $\nabla \times \vec E =
+    -\partial \vec B / \partial t$ gives $\partial (\nabla \cdot \vec B) /
+    \partial t = 0$: if $\vec B$ starts without sources it stays that way.
+\end{enumerate}
+
+\end{document}

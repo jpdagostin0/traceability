@@ -1,0 +1,24 @@
+{
+  "title": "Divergence and curl",
+  "series": "multivariable",
+  "order": 10,
+  "summary": "Two derivatives of a vector field: divergence measures how much fluid springs from a point, curl how fast it spins there.",
+  "level": "intermediate",
+  "sources": [
+    {
+      "file": "_2018/div_curl.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2018/div_curl.py"
+    },
+    {
+      "file": "_2015/ka_playgrounds/fluid_flow.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2015/ka_playgrounds/fluid_flow.py"
+    }
+  ],
+  "video": {
+    "title": "Divergence and curl: The language of Maxwell's equations, fluid flow, and more",
+    "url": "https://www.youtube.com/watch?v=rB83DpBJQsE"
+  },
+  "thumbnail": {
+    "time": 19
+  }
+}
