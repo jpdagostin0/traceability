@@ -997,11 +997,14 @@ playhead; clicking or dragging seeks.
 
 ### Bottom menu bar
 
-Bootstrap drop-ups (`shell/menus/`), opening upward; arrow keys move between
-items and, left and right, between menus; Escape, Tab, an outside click or
-choosing an item close them. Items that cannot run are disabled (no view
-yet, tile hidden). Outcomes and progress of menu actions show as a short
-notice at the end of the bar.
+Bootstrap drop-ups (`shell/menus/`), opening upward, in the ARIA menubar
+pattern (menubar > menuitem toggles with `aria-haspopup`/`aria-expanded` >
+menu > menuitem/menuitemcheckbox/menuitemradio). The bar is one Tab stop
+(roving tabindex on the last menu focused); arrow keys move between items
+and, left and right, between menus, Home/End to the first/last; Escape, Tab,
+an outside click or choosing an item close them. Items that cannot run are
+disabled (no view yet, tile hidden). Outcomes and progress of menu actions
+show as a short notice at the end of the bar.
 
 | Menu | Items |
 |---|---|
