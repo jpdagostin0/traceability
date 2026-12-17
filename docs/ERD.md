@@ -1,0 +1,394 @@
+# Sample Pipeline: engineering requirements
+
+A browser playground with four panels. On the left you write; on the right you
+see the result.
+
+| | Left (source) | Right (output) |
+|---|---|---|
+| Top | LaTeX editor | Typeset document (KaTeX, Computer Modern) |
+| Bottom | Lua editor | Bevy WebGPU viewport |
+
+A Lua 5.1 script defines a 3D model parametrically. The model changes along a
+timeline, the app measures it (volume, area) at every frame, and annotations
+rendered from HTML are drawn onto its surface.
+
+## 1. Requirements
+
+### Layout
+- R1. Four tiled, resizable panels (react-mosaic): LaTeX editor, Lua editor,
+  LaTeX output, viewport. Layout survives a reload.
+- R2. Top toolbar: **Playground**, **Docs**, **Code** (link to
+  `https://github.com/jpdagostin0/sample-pipeline`), and a light/dark switch.
+- R3. Bottom toolbar: play/pause, timeline scrubber, time readout, measured
+  volume, **Export OBJ**.
+- R4. Monokai theme in light and dark variants across Bootstrap, both editors,
+  the typeset page and the viewport background. JetBrains Mono for UI and
+  code, Computer Modern for the typeset page.
+
+### LaTeX
+- R5. CodeMirror editor with LaTeX highlighting and command completion.
+- R6. Live typeset output: document structure (title, sections, lists,
+  emphasis, equations, `align`) through unified-latex, math through KaTeX.
+- R7. A default document that reads well: title block, numbered sections and
+  equations, and an explanation of the default model.
+- R8. Math macros bound to the running scene: `\ptime`, `\pvolume`, `\parea`
+  and `\ptrack{name}` expand to the current values.
+
+### Lua
+- R9. CodeMirror editor with Lua highlighting, `@codemirror/autocomplete`
+  completions for the pipeline API, and `@codemirror/lsp-client` connected to
+  lua-language-server when the dev server provides it.
+- R10. Scripts run on real Lua 5.1 (PUC-Rio, through mlua) compiled to wasm.
+  Anything valid in 5.1 runs unchanged.
+- R11. The script API is modelled on LÖVR: callbacks on a global table, a
+  `conf` step, and a `pass` object that records what to draw (section 4).
+- R12. Runtime errors show in the editor on the offending line and never take
+  the page down. A runaway script can be stopped.
+
+### Model and timeline
+- R13. The model is a set of parametric surfaces `(u, v) -> (x, y, z)`
+  tessellated on a grid.
+- R14. The timeline is random access: any time can be evaluated directly, so
+  the scrubber can jump anywhere.
+- R15. Scripts declare keyframed tracks (for example a target volume) and read
+  them back while drawing.
+- R16. The enclosed volume and the surface area are measured from the mesh for
+  every frame, and sampled across the whole timeline for the scrubber.
+- R17. Export of the current frame as Wavefront OBJ (positions, UVs, normals).
+
+### Viewport and annotations
+- R18. Bevy renders through WebGPU only. Without WebGPU the panel says so.
+- R19. Orbit, pan and zoom camera.
+- R20. An HTML layer covering the model's UV square is rasterised into the
+  texture mapped on the model ("HTML texture"). It holds:
+  - labels declared by the script (`pass:label`), typeset with KaTeX;
+  - freehand strokes drawn on the model with the pointer;
+  - labels placed on the model by clicking.
+  Annotations live in UV space, so they follow the surface as it deforms.
+
+### Docs
+- R21. The Docs page is generated: Doxygen comments in the Rust sources are
+  converted with `doxygen-bindgen` into the Lua and Rust API reference.
+- R22. The same data feeds editor completion and the lua-language-server
+  definition file, so the three cannot drift apart.
+
+## 2. Architecture
+
+```
+            ScriptRequest                    ViewCommand / Frame
+  +--------+ ----------> +---------------+ ----------> +-------------+
+  | React  |             | script worker |             |  Bevy view  |
+  | engine | <---------- | Lua 5.1 wasm  |             |  WebGPU     |
+  +--------+ ScriptResponse +------------+ <---------- +-------------+
+       ^                                    ViewEvent         |
+       |  HTML layer -> RGBA -> SetTexture -------------------+
+```
+
+Two wasm modules, one schema:
+
+- **Script stage** (`crates/script`, runs in a Web Worker). Owns the Lua
+  state. Turns a script and a time into a mesh, labels and measurements.
+  Running in a worker keeps the UI responsive and lets the engine terminate
+  a script that never returns.
+- **View stage** (`crates/view`, main thread). A Bevy app drawing into a
+  canvas. Receives frames and the annotation texture, reports pointer hits on
+  the model in UV space.
+- **Engine** (`web/src/engine`). TypeScript glue: owns the worker, the view,
+  the playback clock and the annotation layer, and exposes one store to React.
+
+Every message that crosses a wasm boundary is a FlatBuffer defined in
+`schema/` (section 3). The `Frame` produced by the worker is passed to the
+view as the same bytes, without re-encoding.
+
+### Repository layout
+
+```
+schema/            FlatBuffers schemas (the contract)
+crates/proto/      generated Rust bindings
+crates/script/     script stage: Lua runtime, tessellation, measurements, OBJ
+crates/view/       view stage: Bevy app
+crates/docgen/     API reference generator (doxygen-bindgen)
+lua/examples/      example scripts; default.lua is the playground default
+lua/library/       generated lua-language-server definitions
+lua/.luarc.json    lua-language-server settings
+scripts/           POSIX sh build scripts
+web/               Vite + React app
+  plugins/         Vite plugins (lua-language-server bridge)
+  src/proto/       generated TypeScript bindings
+  src/wasm/        wasm-bindgen output (not committed)
+  src/generated/   generated API reference (api.json)
+  src/engine/      engine, worker, WASI shim
+  src/viewport/    viewport panel, annotation layer, HTML texture
+  src/editors/     CodeMirror editors, completion, LSP client
+  src/latex/       LaTeX to HTML typesetter
+  src/docs/        Docs page
+  src/theme/       Monokai palettes, colour mode
+  src/shell/       toolbars, mosaic layout, timeline
+```
+
+### Build
+
+| Command | Result |
+|---|---|
+| `scripts/fetch-tools.sh` | flatc, WASI SDK and lua-language-server in `.tools/` |
+| `scripts/proto.sh` | regenerates `crates/proto/src/generated`, `web/src/proto` |
+| `scripts/build-wasm.sh [dev\|release] [script\|view\|all]` | `web/src/wasm/{script,view}` |
+| `scripts/docs.sh` | `web/src/generated/api.json`, `lua/library/pipeline.lua` |
+| `npm run dev` / `npm run build` (in `web/`) | dev server / static site in `web/dist` |
+
+Generated bindings and the API reference are committed, so the web app builds
+with only the wasm packages missing.
+
+The script stage links Lua (C) against WASI libc while targeting
+`wasm32-unknown-unknown`: `build-wasm.sh` points `cc` at the WASI SDK and adds
+the libc link flags, Rust allocates through libc (`allocator.rs`), and the
+browser provides the WASI imports through `@bjorn3/browser_wasi_shim`
+(`web/src/engine/wasi.ts`, aliased as `wasi_snapshot_preview1`). After
+instantiating the module the worker must set `wasi.inst = { exports }` so the
+shim can reach linear memory. Lua errors unwind with wasm exceptions.
+
+## 3. Wire contract
+
+`schema/script.fbs` and `schema/view.fbs` are the source of truth; read them
+alongside this section.
+
+### Script stage
+
+wasm-bindgen surface:
+
+```ts
+class ScriptHost {
+  constructor();
+  handle(request: Uint8Array): Uint8Array; // ScriptRequest -> ScriptResponse
+}
+```
+
+The worker protocol is the same bytes: `postMessage(Uint8Array)` in, one
+`postMessage(Uint8Array)` out per request, matched by `id`. Before the first
+response the worker posts the string `"ready"`.
+
+| Request | Response | Notes |
+|---|---|---|
+| `LoadScript` | `ScriptInfo` | New Lua state; runs the chunk, `conf`, `load` |
+| `Evaluate` | `Frame` | `update(time)` then `draw(pass)` |
+| `SampleTimeline` | `TimelineSamples` | `samples` evenly spaced times, ends included |
+| `ExportObj` | `ObjFile` | Same evaluation as `Evaluate` |
+
+Any request can be answered with `ScriptError`. `logs` carries what the script
+printed while the request ran.
+
+### View stage
+
+wasm-bindgen surface:
+
+```ts
+function run(canvas: string, onEvent: (event: Uint8Array) => void): void;
+function frame(response: Uint8Array): void;  // ScriptResponse holding a Frame
+function command(command: Uint8Array): void; // ViewCommand
+```
+
+- `SetTexture` replaces the annotation texture: the base colour texture of the
+  model, sampled with the mesh UVs. It multiplies the vertex colours.
+- `SetTool` selects what pointer input does. In `Orbit` the camera owns the
+  pointer. In `Draw` and `Label` the primary button reports `Pick` events and
+  the camera keeps the other buttons and the wheel.
+- `Pick.uv` is interpolated from the hit triangle. `hit = false` means the ray
+  missed (reported for `Move` and `Up` so strokes can end).
+
+### Engine (TypeScript)
+
+`web/src/engine/types.ts` defines `Engine` and `EngineState`; React reads them
+through `useEngine()` and `useEngineState(select)`. The UI talks to nothing
+else. Behaviour the UI relies on:
+
+- `setSource` loads the script, then requests the frame at the current time
+  and a `SampleTimeline`. On error `state.problem` is set and the last good
+  frame stays on screen.
+- While playing, the engine advances `time` from `requestAnimationFrame`,
+  wraps or stops at `duration` according to `looping`, and never queues more
+  than one `Evaluate`: a newer time replaces a pending one.
+- The engine owns the canvas element; `mount(host)` moves it into a panel so
+  the Bevy app survives layout changes and page switches.
+
+## 4. Lua API
+
+A script is a Lua 5.1 chunk. It talks to the pipeline through the global table
+`pipeline`, the way a LÖVR project talks to `lovr`.
+
+```lua
+function pipeline.conf(t)
+  t.title = 'Breathing torus'
+  t.timeline.duration = 8
+end
+
+function pipeline.load()
+  volume = pipeline.timeline.track('volume', {
+    { 0, 1.5 }, { 4, 4.0, 'smooth' }, { 8, 1.5, 'smooth' },
+  }, { unit = 'u³' })
+end
+
+function pipeline.draw(pass)
+  local R = 1.2
+  local r = math.sqrt(volume:get() / (2 * math.pi ^ 2 * R))
+  pass:setColor(0xa6e22e)
+  pass:torus(0, 0, 0, R, r)
+  pass:label(0.25, 0.5, '$V = 2\\pi^2 R r^2$')
+end
+```
+
+### Callbacks
+
+| Callback | When |
+|---|---|
+| `pipeline.conf(t)` | Once, before anything else. Fill in the config table. |
+| `pipeline.load()` | Once, after `conf`. Declare tracks, precompute. |
+| `pipeline.update(time)` | Before each `draw`. `time` in seconds. |
+| `pipeline.draw(pass)` | Once per evaluated frame. Required. |
+
+Frames are evaluated in any order, so `update` and `draw` must depend only on
+the time, not on how many times they have run.
+
+Config table defaults:
+
+```lua
+t.title = 'Untitled'
+t.timeline.duration = 10      -- seconds
+t.timeline.fps = 30
+t.timeline.loop = true
+t.surface.segments = { 64, 32 } -- default tessellation (u, v)
+```
+
+### `pipeline.timeline`
+
+| Function | Returns |
+|---|---|
+| `getTime()` | Current time in seconds |
+| `getDuration()` | Timeline length in seconds |
+| `getProgress()` | `time / duration`, 0 to 1 |
+| `track(name, keyframes, opts)` | A `Track`. `keyframes` is a list of `{ time, value, easing }`; `opts.unit` is a display string |
+| `get(name, time)` | Value of a track; `time` defaults to the current time |
+
+`Track` methods: `track:get(time)`, `track:getName()`.
+
+Easing names describe how a keyframe is approached from the previous one:
+`'linear'` (default), `'step'`, `'smooth'`, `'in'`, `'out'`. Before the first
+and after the last keyframe the track holds its end value.
+
+### `pipeline.math`
+
+`lerp(a, b, t)`, `clamp(x, lo, hi)`, `smoothstep(lo, hi, x)`,
+`remap(x, a, b, c, d)`.
+
+### `Pass`
+
+| Method | Effect |
+|---|---|
+| `pass:setColor(r, g, b, a)` / `pass:setColor(hex)` | Colour of what follows; components 0 to 1, or `0xRRGGBB` |
+| `pass:push()` / `pass:pop()` | Save / restore the transform |
+| `pass:origin()` | Reset the transform |
+| `pass:translate(x, y, z)` | |
+| `pass:rotate(angle, ax, ay, az)` | Radians about an axis |
+| `pass:scale(x, y, z)` | `y` and `z` default to `x` |
+| `pass:surface(fn, opts)` | Tessellate `fn(u, v) -> x, y, z` |
+| `pass:sphere(x, y, z, radius)` | |
+| `pass:torus(x, y, z, radius, thickness)` | Ring radius and tube radius |
+| `pass:label(u, v, text)` | Annotation at a UV position; `$...$` is typeset as TeX |
+
+`pass:surface` options: `u = { min, max }` and `v = { min, max }` (default
+`{ 0, 1 }`), `segments = { nu, nv }`. Mesh UVs are the parameters remapped to
+0..1 whatever the ranges are. Normals are smooth, including across a seam
+where the surface closes on itself, and point outwards for a closed surface.
+
+`print` is captured and shown in the playground. `io`, `os` and `require` of
+files are not available.
+
+### Measurements
+
+Volume is the divergence-theorem sum over all triangles (meaningful when the
+surfaces are closed); area is the sum of triangle areas. Both are reported in
+script units.
+
+## 5. API reference generation
+
+Documentation lives in Rust doc comments written with Doxygen commands, on the
+Rust items that implement each Lua entry point:
+
+```rust
+/// @brief Tessellates a parametric surface.
+///
+/// The function is called once per grid vertex.
+///
+/// @lua pass:surface(fn, opts)
+/// @param fn `fun(u: number, v: number): number, number, number` Maps parameters to a point.
+/// @param opts `table?` Ranges and tessellation.
+/// @code{.lua}
+/// pass:surface(function(u, v) return u, v, 0 end)
+/// @endcode
+```
+
+- `@lua <signature>` marks an item as part of the Lua API and gives its
+  signature. The part before `.` or `:` in the name selects the section
+  (`pipeline`, `pipeline.timeline`, `pipeline.math`, `Pass`, `Track`).
+- `@param <name> `<type>` <text>`: the type is a lua-language-server type
+  between backticks; a trailing `?` marks the parameter optional.
+- `@return `<type>` <text>` likewise.
+- `//! @luamodule <name>` in a module doc comment gives a section its summary.
+- Public Rust items with doc comments and no `@lua` tag form the Rust
+  reference, one section per crate.
+
+`crates/docgen` parses the sources with `syn`, splits out the tags above, and
+passes the remaining Doxygen text through `doxygen_bindgen::transform` to get
+Markdown. It writes:
+
+- `web/src/generated/api.json` (`web/src/docs/types.ts` describes the shape);
+- `lua/library/pipeline.lua`, a `---@meta` definition file for
+  lua-language-server.
+
+## 6. Annotation layer
+
+The layer is a square HTML element (default 1024 px) standing for the UV
+square, `v` running top to bottom. It contains a `<canvas>` for strokes and
+absolutely positioned labels typeset with KaTeX.
+
+Rasterising: where the browser has HTML-in-Canvas
+(`CanvasRenderingContext2D.drawElementImage`, the layer inside a
+`<canvas layoutsubtree>`), draw the element directly. Elsewhere fall back to
+`html-to-image`. The pixels are read back and sent with `SetTexture`.
+
+The layer is rasterised when its content changes (labels changed, stroke
+extended, theme switched), at most once per animation frame, never on every
+timeline frame.
+
+Script labels come from `Frame.labels`. User strokes and labels are created
+from `Pick` events and kept by the engine until `clearAnnotations()`.
+
+## 7. Language server
+
+`web/plugins/luaLanguageServer.ts` is a Vite plugin for the dev and preview
+servers. On a WebSocket upgrade at `/lua-ls` it spawns `lua-language-server`
+(from `LUA_LANGUAGE_SERVER`, `.tools/lua-language-server/bin/`, or `PATH`) with
+`lua/` as the workspace, and relays JSON-RPC between the socket (one message
+per frame) and the process (Content-Length framing, `vscode-jsonrpc`).
+
+The editor probes `/lua-ls`. With a server it uses `@codemirror/lsp-client`
+for completion, hover, signature help and diagnostics. Without one (a static
+build) it falls back to `@codemirror/autocomplete` over `api.json`. The static
+completions stay on in both cases for the pipeline API snippets.
+
+## 8. Theme
+
+`web/src/theme/monokai.ts` holds both palettes. `colorMode.ts` mirrors the
+active one to `<html data-bs-theme>` and to `--mk-*` CSS variables;
+`useColorMode()` and `usePalette()` expose it to React. Bootstrap's variables
+are mapped onto `--mk-*` in CSS; CodeMirror themes and the viewport colours
+are built from the same palette objects.
+
+## 9. Conventions
+
+- Rust 2024, TypeScript strict, React function components.
+- Shell scripts are POSIX `sh`.
+- No section-separator comments; split files instead.
+- Prefer a maintained library to hand-written code.
+- Tests: `cargo test` for the script stage on the host (the Lua API,
+  tessellation, measurements, OBJ); `npm run typecheck` and `npm run build`
+  for the web app.
