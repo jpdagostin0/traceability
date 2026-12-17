@@ -1,0 +1,66 @@
+import type { Element, Root } from 'hast';
+import { toJsxRuntime, type Components, type ExtraProps } from 'hast-util-to-jsx-runtime';
+import type { ComponentProps, MouseEvent, ReactNode } from 'react';
+import { Fragment, jsx, jsxs } from 'react/jsx-runtime';
+import { TexMath } from './TexMath';
+
+function textOf(node: Element | undefined): string {
+  return (node?.children ?? []).map((child) => (child.type === 'text' ? child.value : '')).join('');
+}
+
+function classes(props: { className?: string }): string[] {
+  return props.className?.split(/\s+/) ?? [];
+}
+
+/** Commands unified-latex does not know come out as `span.macro.macro-name`; show them as source. */
+function UnknownMacro({ name, children }: { name: string; children: ReactNode }) {
+  return (
+    <span className="tex-unknown" title={`Unknown command \\${name}`}>
+      <code>\{name}</code>
+      {children}
+    </span>
+  );
+}
+
+function Span({ node, ...props }: ComponentProps<'span'> & ExtraProps) {
+  const names = classes(props);
+  if (names.includes('inline-math')) return <TexMath tex={textOf(node)} display={false} />;
+  if (names.includes('macro')) {
+    const name = names.find((n) => n.startsWith('macro-'))?.slice('macro-'.length) ?? '';
+    return <UnknownMacro name={name}>{props.children}</UnknownMacro>;
+  }
+  if (names.includes('argument')) return <span className="tex-unknown-arg">{props.children}</span>;
+  return <span {...props} />;
+}
+
+function Div({ node, ...props }: ComponentProps<'div'> & ExtraProps) {
+  const tex = (props as Record<string, unknown>)['data-tex'];
+  if (typeof tex === 'string') return <TexMath tex={tex} display id={props.id} />;
+  if (classes(props).includes('display-math')) return <TexMath tex={textOf(node)} display />;
+  return <div {...props} />;
+}
+
+/** In-page references scroll within the page instead of touching the location hash, which the router owns. */
+function follow(event: MouseEvent<HTMLAnchorElement>) {
+  const id = event.currentTarget.getAttribute('href')!.slice(1);
+  event.preventDefault();
+  const page = event.currentTarget.closest('.tex-page');
+  const target = page?.querySelector<HTMLElement>(`#${CSS.escape(id)}`);
+  if (!target) return;
+  target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  target.classList.remove('tex-flash');
+  void target.offsetWidth;
+  target.classList.add('tex-flash');
+}
+
+function Link({ node: _node, href, ...props }: ComponentProps<'a'> & ExtraProps) {
+  if (href?.startsWith('#')) return <a href={href} onClick={follow} {...props} />;
+  return <a href={href} target="_blank" rel="noopener noreferrer" {...props} />;
+}
+
+const components: Partial<Components> = { span: Span, div: Div, a: Link };
+
+/** Turns the typesetter's HTML tree into React elements, with KaTeX for the math. */
+export function hastToReact(tree: Root): ReactNode {
+  return toJsxRuntime(tree, { Fragment, jsx, jsxs, components, passNode: true });
+}
