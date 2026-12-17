@@ -1,0 +1,24 @@
+{
+  "title": "Functions of several variables and their graphs",
+  "series": "multivariable",
+  "order": 1,
+  "summary": "A function of two variables turns every point of the plane into a height; the heights make a surface, and slicing that surface vertically and horizontally gives the curves and the contour map used to read it.",
+  "level": "introductory",
+  "sources": [
+    {
+      "file": "_2017/gradient.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2017/gradient.py"
+    },
+    {
+      "file": "_2020/surface_play.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2020/surface_play.py"
+    }
+  ],
+  "video": {
+    "title": "Introduction to 3d graphs | Multivariable calculus | Khan Academy",
+    "url": "https://www.youtube.com/watch?v=2DRmfxkH_VI"
+  },
+  "thumbnail": {
+    "time": 36
+  }
+}
