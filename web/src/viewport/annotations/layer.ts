@@ -7,19 +7,11 @@ import 'katex/dist/katex.min.css';
 import './annotations.css';
 import { palettes } from '../../theme/monokai';
 import { createRasterizer, type RasterMode, type Rasterizer } from './raster';
-import type { Annotations } from '../../engine/types';
+import type { Annotations, SceneLabel } from '../../engine/types';
 import { drawDot, drawSegment, drawStroke, setPen, type Stroke, type UV } from './strokes';
 import { typeset } from './tex';
 
 export type { UV } from './strokes';
-
-/** A label pinned at a UV position; `$...$` is typeset as TeX. */
-export interface LayerLabel {
-  u: number;
-  v: number;
-  text: string;
-  color?: string;
-}
 
 export interface AnnotationLayerOptions {
   /** Side of the square in CSS and texture pixels. */
@@ -48,7 +40,7 @@ export class AnnotationLayer {
   private readonly changed = new Set<() => void>();
   private scriptKey = '';
   private scriptStrokesKey = '';
-  private scriptLabelList: LayerLabel[] = [];
+  private scriptLabelList: SceneLabel[] = [];
   private highlighted: number | null = null;
   /** Whether the pending raster only moved the hover highlight. */
   private transient = false;
@@ -98,7 +90,7 @@ export class AnnotationLayer {
   }
 
   /** Replaces the labels declared by the script; a no-op when they did not change. */
-  setScriptLabels(labels: LayerLabel[]) {
+  setScriptLabels(labels: SceneLabel[]) {
     const key = JSON.stringify(labels);
     if (key === this.scriptKey) return;
     this.scriptKey = key;
@@ -127,7 +119,7 @@ export class AnnotationLayer {
   }
 
   /** The script labels, in frame order. */
-  getScriptLabels(): readonly LayerLabel[] {
+  getScriptLabels(): readonly SceneLabel[] {
     return this.scriptLabelList;
   }
 
@@ -260,7 +252,7 @@ export class AnnotationLayer {
     this.renderLabels(this.userLabels, [...this.user.labels, ...this.pending.labels]);
   }
 
-  private renderLabels(container: HTMLElement, labels: LayerLabel[], highlight: number | null = null) {
+  private renderLabels(container: HTMLElement, labels: SceneLabel[], highlight: number | null = null) {
     container.replaceChildren();
     for (const [index, label] of labels.entries()) {
       const shifts = [0];

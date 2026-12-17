@@ -55,6 +55,14 @@ export type Tool = 'orbit' | 'draw' | 'label';
 /** Camera moves: the default view, a refit keeping the angle, or a preset direction. */
 export type CameraView = 'reset' | 'fit' | 'front' | 'back' | 'left' | 'right' | 'top' | 'bottom' | 'iso';
 
+/** A label pinned at a UV position by `pl:label`; `$...$` is typeset as TeX. */
+export interface SceneLabel {
+  u: number;
+  v: number;
+  text: string;
+  color?: string;
+}
+
 /** A floating label from `pl:callout` or automatic annotation. */
 export interface SceneCallout {
   anchor: [number, number, number];

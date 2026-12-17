@@ -1,7 +1,6 @@
 // What the hover tooltip says about the point under the pointer.
 import type { PickEvent } from '../../engine/messages';
-import type { SceneCallout, SceneShape } from '../../engine/types';
-import type { LayerLabel } from '../annotations/layer';
+import type { SceneCallout, SceneLabel, SceneShape } from '../../engine/types';
 import type { HoverDetails } from './callouts';
 
 /** UV distance within which a label counts as the hovered annotation. */
@@ -43,7 +42,7 @@ export function describeHover(
   pick: PickEvent,
   pointer: { x: number; y: number },
   shapes: readonly SceneShape[],
-  labels: readonly LayerLabel[],
+  labels: readonly SceneLabel[],
   callouts: readonly SceneCallout[],
 ): HoverResult | null {
   const { uv, position } = pick;

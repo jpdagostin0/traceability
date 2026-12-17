@@ -46,6 +46,7 @@ import type {
   FrameStats,
   ProjectFile,
   SceneCallout,
+  SceneLabel,
   SceneShape,
   ScriptInfo,
   ScriptProblem,
@@ -133,18 +134,10 @@ export function decodeInfo(response: ScriptResponse): ScriptInfo {
   };
 }
 
-/** A label declared by the script with `pl:label`. */
-export interface ScriptLabel {
-  u: number;
-  v: number;
-  text: string;
-  color?: string;
-}
-
 /** What a frame shows besides the mesh. */
 export interface FrameScene {
   stats: FrameStats;
-  labels: ScriptLabel[];
+  labels: SceneLabel[];
   strokes: Stroke[];
   callouts: SceneCallout[];
   shapes: SceneShape[];
