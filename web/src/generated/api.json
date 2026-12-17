@@ -7129,6 +7129,20 @@
               }
             },
             {
+              "id": "pipeline_script.pose_at",
+              "name": "pose_at",
+              "kind": "function",
+              "signature": "pub fn pose_at(keys: &[CameraKey], time: f64) -> Option<CameraKey>",
+              "brief": "The camera at time along keys (sorted by time), or None without keys.",
+              "description": "Each of focus, yaw, pitch and radius follows a cubic Hermite spline\nthrough the keys with Catmull-Rom tangents, so the camera passes every key\nwithout stopping. The first and last keys have zero tangents, so the path\neases in and out, and the end poses hold outside the keys. Yaw turns the\nshort way round between neighbouring keys.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/camera_path.rs",
+                "line": 24
+              }
+            },
+            {
               "id": "pipeline_script.CameraKey",
               "name": "CameraKey",
               "kind": "struct",
@@ -7391,7 +7405,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 10
+                "line": 11
               }
             },
             {
@@ -7405,7 +7419,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 12
+                "line": 13
               }
             },
             {
@@ -7419,7 +7433,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 14
+                "line": 15
               }
             },
             {
@@ -7433,7 +7447,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 16
+                "line": 17
               }
             },
             {
@@ -7447,7 +7461,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 18
+                "line": 19
               }
             },
             {
@@ -7461,7 +7475,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 23
+                "line": 24
               }
             },
             {
@@ -7475,7 +7489,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 25
+                "line": 26
               }
             },
             {
@@ -7489,7 +7503,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 27
+                "line": 28
               }
             },
             {
@@ -7503,7 +7517,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 29
+                "line": 30
               }
             },
             {
@@ -7517,7 +7531,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 34
+                "line": 35
               }
             },
             {
@@ -7531,7 +7545,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 36
+                "line": 37
               }
             },
             {
@@ -7545,7 +7559,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 39
+                "line": 40
               }
             },
             {
@@ -7559,7 +7573,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 41
+                "line": 42
               }
             },
             {
@@ -7573,7 +7587,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 43
+                "line": 44
               }
             },
             {
@@ -7587,7 +7601,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 45
+                "line": 46
               }
             },
             {
@@ -7601,7 +7615,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 50
+                "line": 51
               }
             },
             {
@@ -7615,7 +7629,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 52
+                "line": 53
               }
             },
             {
@@ -7629,7 +7643,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 54
+                "line": 55
               }
             },
             {
@@ -7643,7 +7657,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 56
+                "line": 57
               }
             },
             {
@@ -7657,7 +7671,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 58
+                "line": 59
               }
             },
             {
@@ -7671,7 +7685,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 60
+                "line": 61
               }
             },
             {
@@ -7685,7 +7699,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 62
+                "line": 63
               }
             },
             {
@@ -7699,7 +7713,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 64
+                "line": 65
               }
             },
             {
@@ -7713,21 +7727,21 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 66
+                "line": 67
               }
             },
             {
               "id": "pipeline_script.Frame",
               "name": "Frame",
               "kind": "struct",
-              "signature": "pub struct Frame {\n    pub time: f64,\n    pub mesh: Mesh,\n    pub labels: Vec<Label>,\n    pub strokes: Vec<Stroke>,\n    pub callouts: Vec<Callout>,\n    pub shapes: Vec<Shape>,\n    pub volume: f64,\n    pub area: f64,\n    pub values: Vec<(Rc<Track>, f64)>,\n}",
+              "signature": "pub struct Frame {\n    pub time: f64,\n    pub mesh: Mesh,\n    pub labels: Vec<Label>,\n    pub strokes: Vec<Stroke>,\n    pub callouts: Vec<Callout>,\n    pub shapes: Vec<Shape>,\n    pub volume: f64,\n    pub area: f64,\n    pub values: Vec<(Rc<Track>, f64)>,\n    pub camera: Option<CameraKey>,\n}",
               "brief": "The scene at one point on the timeline.",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 71
+                "line": 72
               }
             },
             {
@@ -7741,7 +7755,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 73
+                "line": 74
               }
             },
             {
@@ -7755,7 +7769,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 75
+                "line": 76
               }
             },
             {
@@ -7769,7 +7783,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 77
+                "line": 78
               }
             },
             {
@@ -7783,7 +7797,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 79
+                "line": 80
               }
             },
             {
@@ -7797,7 +7811,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 81
+                "line": 82
               }
             },
             {
@@ -7811,7 +7825,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 83
+                "line": 84
               }
             },
             {
@@ -7825,7 +7839,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 85
+                "line": 86
               }
             },
             {
@@ -7839,7 +7853,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 87
+                "line": 88
               }
             },
             {
@@ -7853,7 +7867,21 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 89
+                "line": 90
+              }
+            },
+            {
+              "id": "pipeline_script.Frame.camera",
+              "name": "Frame::camera",
+              "kind": "field",
+              "signature": "pub camera: Option<CameraKey>",
+              "brief": "Where t.camera puts the camera at time; None without keyframes.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 92
               }
             },
             {
@@ -8525,7 +8553,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/respond.rs",
-                "line": 17
+                "line": 18
               }
             },
             {
@@ -8539,7 +8567,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/respond.rs",
-                "line": 31
+                "line": 32
               }
             },
             {
@@ -8553,7 +8581,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/respond.rs",
-                "line": 39
+                "line": 40
               }
             },
             {
@@ -8567,7 +8595,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/respond.rs",
-                "line": 45
+                "line": 46
               }
             },
             {
@@ -8581,7 +8609,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 23
+                "line": 24
               }
             },
             {
@@ -8595,7 +8623,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 27
+                "line": 28
               }
             },
             {
@@ -8609,7 +8637,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 29
+                "line": 30
               }
             },
             {
@@ -8623,7 +8651,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 31
+                "line": 32
               }
             },
             {
@@ -8637,7 +8665,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 36
+                "line": 37
               }
             },
             {
@@ -8651,7 +8679,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 38
+                "line": 39
               }
             },
             {
@@ -8665,7 +8693,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 40
+                "line": 41
               }
             },
             {
@@ -8679,7 +8707,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 42
+                "line": 43
               }
             },
             {
@@ -8693,7 +8721,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 47
+                "line": 48
               }
             },
             {
@@ -8707,7 +8735,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 49
+                "line": 50
               }
             },
             {
@@ -8721,7 +8749,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 51
+                "line": 52
               }
             },
             {
@@ -8735,7 +8763,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 67
+                "line": 68
               }
             },
             {
@@ -8749,7 +8777,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 82
+                "line": 83
               }
             },
             {
@@ -8763,7 +8791,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 93
+                "line": 94
               }
             },
             {
@@ -8777,7 +8805,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 100
+                "line": 101
               }
             },
             {
@@ -8791,7 +8819,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 105
+                "line": 106
               }
             },
             {
@@ -8805,7 +8833,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 114
+                "line": 115
               }
             },
             {
@@ -8819,7 +8847,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 127
+                "line": 128
               }
             },
             {
@@ -8833,7 +8861,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 156
+                "line": 157
               }
             },
             {
@@ -8847,7 +8875,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 166
+                "line": 167
               }
             },
             {
@@ -9638,7 +9666,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 16
+                "line": 18
               }
             },
             {
@@ -9652,7 +9680,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 18
+                "line": 20
               }
             },
             {
@@ -9666,7 +9694,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 20
+                "line": 22
               }
             },
             {
@@ -9680,7 +9708,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 22
+                "line": 24
               }
             },
             {
@@ -9694,7 +9722,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 24
+                "line": 26
               }
             },
             {
@@ -9708,7 +9736,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 29
+                "line": 31
               }
             },
             {
@@ -9722,7 +9750,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 42
+                "line": 44
               }
             },
             {
@@ -9736,7 +9764,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 47
+                "line": 49
               }
             },
             {
@@ -9750,7 +9778,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 50
+                "line": 52
               }
             },
             {
@@ -9764,7 +9792,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 56
+                "line": 60
               }
             },
             {
@@ -9778,7 +9806,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 118
+                "line": 123
               }
             },
             {
@@ -9792,21 +9820,21 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 127
+                "line": 138
               }
             },
             {
               "id": "pipeline_view.show_frame",
               "name": "show_frame",
               "kind": "function",
-              "signature": "pub fn show_frame(\n    mut commands: Commands,\n    mut model: ResMut<Model>,\n    mut meshes: ResMut<Assets<Mesh>>,\n    mut visibility: Single<&mut Visibility, With<ModelMesh>>,\n    mut frame_model: MessageWriter<FrameModel>,\n)",
-              "brief": "Puts the newest queued frame on screen.",
+              "signature": "pub fn show_frame(\n    mut commands: Commands,\n    mut model: ResMut<Model>,\n    mut meshes: ResMut<Assets<Mesh>>,\n    mut visibility: Single<&mut Visibility, With<ModelMesh>>,\n    mut frame_model: MessageWriter<FrameModel>,\n    mut orbit: Single<&mut PanOrbitCamera>,\n    buttons: Res<ButtonInput<MouseButton>>,\n    mut report: ResMut<CameraReport>,\n)",
+              "brief": "Puts the newest queued frame on screen, and moves the camera along the script's keyframes when the frame's time changed and no button holds it.",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 180
+                "line": 193
               }
             },
             {
@@ -9820,7 +9848,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 233
+                "line": 261
               }
             },
             {
