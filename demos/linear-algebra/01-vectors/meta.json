@@ -1,0 +1,20 @@
+{
+  "title": "Vectors",
+  "series": "linear-algebra",
+  "order": 1,
+  "summary": "A vector is an arrow from the origin recorded by its coordinates; adding vectors chains the arrows tip to tail and scaling stretches or flips them.",
+  "level": "introductory",
+  "sources": [
+    {
+      "file": "_2016/eola/chapter1.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2016/eola/chapter1.py"
+    }
+  ],
+  "video": {
+    "title": "Vectors | Chapter 1, Essence of linear algebra",
+    "url": "https://www.youtube.com/watch?v=fNk_zzaMoSs"
+  },
+  "thumbnail": {
+    "time": 17.5
+  }
+}
