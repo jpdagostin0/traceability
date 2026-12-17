@@ -1,0 +1,24 @@
+{
+  "title": "Transformations and the Jacobian",
+  "series": "multivariable",
+  "order": 6,
+  "summary": "Functions from the plane to the plane as motions of a grid: up close a bent grid looks linear, the Jacobian matrix is that linear map, and its determinant is the local area scaling factor.",
+  "level": "intermediate",
+  "sources": [
+    {
+      "file": "_2015/ka_playgrounds/jacobian_animations.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2015/ka_playgrounds/jacobian_animations.py"
+    },
+    {
+      "file": "_2015/ka_playgrounds/transform_article.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2015/ka_playgrounds/transform_article.py"
+    }
+  ],
+  "video": {
+    "title": "The Jacobian Determinant | Multivariable calculus | Khan Academy",
+    "url": "https://www.youtube.com/watch?v=p46QWyHQE6M"
+  },
+  "thumbnail": {
+    "time": 40
+  }
+}

@@ -1,0 +1,196 @@
+% Adapted from 3Blue1Brown's (Grant Sanderson's) multivariable calculus videos
+% for Khan Academy, "The Jacobian determinant" and the local linearity videos
+% before it. CC BY-NC-SA 4.0, see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{Transformations and the Jacobian}
+\author{Multivariable Calculus, Chapter 6}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A function from the plane to the plane can be pictured as a motion: every
+point slides to its output, dragging a grid along with it. Linear maps keep
+grid lines straight and scale every area by the same factor, the
+determinant. Most maps bend the grid, but up close they look linear again,
+and the linear map they resemble is the Jacobian matrix. Its determinant
+measures how much the function stretches or squeezes area near each point.
+\end{abstract}
+
+\section{Functions as transformations}\label{sec:motion}
+A function $f(x, y) = (f_1(x, y), f_2(x, y))$ has two inputs and two
+outputs, so its graph would live in four dimensions. Instead we draw the
+input plane and let each point move to where $f$ sends it. A grid of
+horizontal and vertical lines makes the motion visible: wherever the grid
+ends up stretched, sheared, rotated or folded, $f$ is doing that to the
+plane.
+
+The simplest case is a linear map, $f(\vec v) = A\vec v$. In the scene,
+\begin{equation}\label{eq:A}
+  A = \begin{bmatrix} 3 & 1 \\ 0 & 2 \end{bmatrix}
+\end{equation}
+sends $\hat\imath = (1, 0)$ to its first column $(3, 0)$ (green) and
+$\hat\jmath = (0, 1)$ to its second column $(1, 2)$ (red). Grid lines stay
+straight, parallel and evenly spaced, so every unit square of the grid goes
+to the same parallelogram, the one spanned by the columns
+(Figure~\ref{fig:linear}). Its area is the determinant,
+$\det A = 3 \cdot 2 - 1 \cdot 0 = 6$. Since any region is approximately a
+union of small grid squares, every area is multiplied by exactly $6$.
+
+\begin{figure}
+  \centering
+  \pview[time=5.5, width=0.8]
+  \caption{The linear map \eqref{eq:A}: the unit square becomes the
+    parallelogram spanned by $(3, 0)$ and $(1, 2)$, of area $6$.}
+  \label{fig:linear}
+\end{figure}
+
+\section{A nonlinear example}\label{sec:nonlinear}
+Our running example is
+\begin{equation}\label{eq:f}
+  f(x, y) = \big(x + \sin y,\ \ y + \sin x\big).
+\end{equation}
+Each point is nudged sideways by $\sin y$ and up or down by $\sin x$, never
+by more than $1$, but the nudges vary from place to place, so the grid lines
+come out wavy (Figure~\ref{fig:warp}). For instance $f(0, 0) = (0, 0)$
+stays put while $f(-2, 1) = (-2 + \sin 1,\ 1 + \sin(-2)) \approx (-1.159,\
+0.091)$. Nothing like a single matrix describes this motion, and areas are
+clearly not scaled uniformly: some cells of the grid swell while others
+are crushed thin.
+
+\begin{figure}
+  \centering
+  \pview[time=11.8, width=0.8]
+  \caption{The plane after $f(x, y) = (x + \sin y, y + \sin x)$. The fine
+    grid around $(-2, 1)$ is about to be magnified.}
+  \label{fig:warp}
+\end{figure}
+
+\section{Local linearity}\label{sec:local}
+Now zoom in on the image of the point $(-2, 1)$. Around it, the scene has
+drawn a fine grid of spacing $0.1$ before the transformation. After it, the
+fine grid is still bent when seen from afar, but under magnification its
+lines are nearly straight, nearly parallel and nearly evenly spaced: the
+neighbourhood has undergone what looks like a linear transformation. This
+is \emph{local linearity}, the two-dimensional version of a graph looking
+like its tangent line under a microscope.
+
+Which linear map? A small step $(dx, 0)$ to the right changes the output by
+about $(\partial f_1/\partial x,\ \partial f_2/\partial x)\,dx$, and a small
+step $(0, dy)$ up by $(\partial f_1/\partial y,\ \partial f_2/\partial y)\,dy$.
+So these two vectors play the roles of where $\hat\imath$ and $\hat\jmath$
+land, and they are the columns of the matrix.
+\begin{quote}
+\textbf{Definition.} The \emph{Jacobian matrix} of $f = (f_1, f_2)$ at
+$(x, y)$ is
+\[
+  J(x, y) = \begin{bmatrix}
+    \partial f_1/\partial x & \partial f_1/\partial y \\
+    \partial f_2/\partial x & \partial f_2/\partial y
+  \end{bmatrix},
+\]
+and near the point $f(\vec p + \vec h) \approx f(\vec p) + J(\vec p)\,\vec h$.
+\end{quote}
+For \eqref{eq:f},
+\begin{equation}\label{eq:J}
+  J(x, y) = \begin{bmatrix} 1 & \cos y \\ \cos x & 1 \end{bmatrix},
+  \qquad
+  J(-2, 1) \approx \begin{bmatrix} 1 & 0.540 \\ -0.416 & 1 \end{bmatrix}.
+\end{equation}
+Test the approximation with the step $\vec h = (0.1, 0.05)$: it predicts
+$f(-1.9, 1.05) \approx (-1.1585, 0.0907) + (0.1270, 0.0084) = (-1.0315,
+0.0991)$, while the exact value is $(-1.0326, 0.1037)$. The error is about
+$0.005$, small compared to the step, and it shrinks faster than the step
+does. In the scene the green and red arrows are the columns of $J(-2, 1)$
+scaled by the side $0.3$ of the yellow square, and they run along the edges
+of the square's image (Figure~\ref{fig:zoom}).
+
+\begin{figure}
+  \centering
+  \pview[time=17, width=0.8]
+  \caption{Zoomed in on $f(-2, 1)$: the fine grid looks linear, and the
+    yellow square has become a near-parallelogram spanned by the columns
+    of $J(-2, 1)$.}
+  \label{fig:zoom}
+\end{figure}
+
+\section{The Jacobian determinant}\label{sec:det}
+A linear map scales areas by its determinant, so near a point $f$ scales
+small areas by the determinant of its Jacobian.
+\begin{quote}
+\textbf{Result.} If $f$ has continuous partial derivatives, a small region
+of area $\Delta A$ near $\vec p$ is carried to a region of area
+approximately $|\det J(\vec p)|\,\Delta A$, with relative error going to
+$0$ as the region shrinks. The sign of $\det J$ tells whether $f$ keeps
+($+$) or reverses ($-$) orientation there.
+\end{quote}
+For our example,
+\begin{equation}\label{eq:detJ}
+  \det J(x, y) = 1 \cdot 1 - \cos y \cos x = 1 - \cos x \cos y .
+\end{equation}
+At $(-2, 1)$ this is $1 - (-0.416)(0.540) \approx 1.225$: small areas grow
+by about $22\%$. At $(0, 1)$, where the scene zooms in next, it is $1 -
+\cos 1 \approx 0.460$: areas shrink to less than half, and the yellow square
+is squashed into a thin sliver (Figure~\ref{fig:squash}), because the
+columns $(1, 1)$ and $(0.540, 1)$ of $J(0, 1)$ point in nearly the same
+direction.
+
+\begin{figure}
+  \centering
+  \pview[time=29.5, width=0.8]
+  \caption{At $(0, 1)$ the columns of $J$ nearly line up, so the square is
+    crushed to $46\%$ of its area.}
+  \label{fig:squash}
+\end{figure}
+
+Finally the scene undoes the warp and draws \eqref{eq:detJ} as a surface
+over the input plane. Because $|\cos x\cos y| \le 1$, the determinant stays
+between $0$ and $2$: this $f$ never flips orientation. It reaches $2$ where
+$\cos x\cos y = -1$, such as $(\pi, 0)$, and $0$ where $\cos x \cos y = 1$,
+such as the origin, where $J(0, 0)$ has two equal columns and $f$ crushes a
+neighbourhood onto nearly a line. Along the yellow lines $x = \pm\pi/2$ and
+$y = \pm\pi/2$ the factor is exactly $1$: there $f$ moves small regions
+without changing their area (Figure~\ref{fig:surface}).
+
+\begin{figure}
+  \centering
+  \pview[time=40, width=0.8]
+  \caption{The area factor $\det J(x, y) = 1 - \cos x\cos y$ as a height,
+    with the two values computed above marked. Yellow: $\det J = 1$.}
+  \label{fig:surface}
+\end{figure}
+
+This is the factor that will let us change variables in double integrals
+in Chapter~7: when $f$ carries a region $D$ onto a region $f(D)$, its area
+is $\iint_D |\det J|\,dA$.
+
+\section*{Exercises}
+\begin{enumerate}
+  \item A linear map sends $\hat\imath$ to $(2, 1)$ and $\hat\jmath$ to
+    $(-1, 3)$. What does it do to the area of a disc of radius $2$?
+  \item Compute the Jacobian matrix and determinant of
+    $g(x, y) = (x^2 - y^2,\ 2xy)$. By what factor does $g$ scale small
+    areas near $(1, 1)$?
+  \item Use $J(0, 1)$ to estimate $f(0.1, 1)$ for the example \eqref{eq:f},
+    and compare with the exact value.
+  \item Polar coordinates are the map $P(r, \theta) = (r\cos\theta,\
+    r\sin\theta)$. Show that $\det J_P = r$.
+\end{enumerate}
+
+\subsection*{Answers and hints}
+\begin{enumerate}
+  \item $\det = 2 \cdot 3 - (-1) \cdot 1 = 7$, so the area $4\pi$ becomes
+    $28\pi$ (the disc becomes an ellipse).
+  \item $J = \begin{bmatrix} 2x & -2y \\ 2y & 2x \end{bmatrix}$,
+    $\det J = 4(x^2 + y^2)$, which is $8$ at $(1, 1)$.
+  \item $f(0, 1) + J(0, 1)\,(0.1, 0) = (0.841, 1) + (0.1, 0.1) = (0.941,
+    1.1)$; exactly $f(0.1, 1) = (0.941, 1.0998)$.
+  \item $J_P = \begin{bmatrix} \cos\theta & -r\sin\theta \\ \sin\theta &
+    r\cos\theta \end{bmatrix}$, with determinant $r\cos^2\theta +
+    r\sin^2\theta = r$.
+\end{enumerate}
+
+\end{document}
