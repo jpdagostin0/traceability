@@ -53,7 +53,11 @@ fn positive(method: &str, opts: Option<&Table>, key: &str, default: f64) -> mlua
 }
 
 /// A colour from `value`: `0xRRGGBB`, `'#rrggbb'` or `{ r, g, b, a }`.
-fn color_value(method: &str, key: &str, value: &Value) -> mlua::Result<Option<[f32; 4]>> {
+pub(super) fn color_value(
+    method: &str,
+    key: &str,
+    value: &Value,
+) -> mlua::Result<Option<[f32; 4]>> {
     let invalid = || {
         error(
             method,
@@ -91,6 +95,13 @@ fn color_value(method: &str, key: &str, value: &Value) -> mlua::Result<Option<[f
 }
 
 impl Pass {
+    /// Marks what was drawn since index `start` unlit unless it is a tube.
+    fn unlit_if_flat(&mut self, start: usize, style: LineStyle) {
+        if matches!(style, LineStyle::Flat { .. }) {
+            self.drawing.mark_unlit(start);
+        }
+    }
+
     /// `opts[key]` as a colour, the current colour when absent, with its
     /// alpha multiplied by `opts[opacity]`.
     fn paint(
@@ -214,7 +225,9 @@ fn points(method: &str, pass: &Pass, value: &Value) -> mlua::Result<Vec<DVec3>> 
 /// Lines are flat ribbons facing the camera when `t.view.orbit` is off (2D
 /// views) and round tubes otherwise; `style` overrides that. Lines,
 /// polygons, dots, arrows and text are drawn apart from the model: they are
-/// not picked, measured or exported to OBJ.
+/// not picked, measured or exported to OBJ. Flat drawings (ribbons, discs,
+/// polygon fills, text) keep their exact colours in lit views; tubes, balls
+/// and cone tips are lit like the model.
 ///
 /// Options: `width` (0.04), `color` (`0xRRGGBB`, `'#rrggbb'` or
 /// `{ r, g, b, a }`; the current colour by default), `opacity` (0 to 1) and
@@ -243,8 +256,11 @@ fn line(
     let color = pass.paint("line", opts, "color", "opacity")?;
     let style = pass.line_style("line", opts)?;
     let ends = [pass.point(x1, y1, z1), pass.point(x2, y2, z2)];
+    let start = pass.drawing.indices.len();
     drawing::polyline(&mut pass.drawing, &ends, width, style, false, color)
-        .map_err(|e| mesh_error("line", e))
+        .map_err(|e| mesh_error("line", e))?;
+    pass.unlit_if_flat(start, style);
+    Ok(())
 }
 
 /// @brief Draws a thick line through points.
@@ -270,8 +286,11 @@ fn polyline(_: &Lua, pass: &mut Pass, (value, opts): (Value, Option<Table>)) -> 
     let color = pass.paint("polyline", opts, "color", "opacity")?;
     let style = pass.line_style("polyline", opts)?;
     let closed = flag("polyline", opts, "closed")?.unwrap_or(false);
+    let start = pass.drawing.indices.len();
     drawing::polyline(&mut pass.drawing, &path, width, style, closed, color)
-        .map_err(|e| mesh_error("polyline", e))
+        .map_err(|e| mesh_error("polyline", e))?;
+    pass.unlit_if_flat(start, style);
+    Ok(())
 }
 
 fn flag(method: &str, opts: Option<&Table>, key: &str) -> mlua::Result<Option<bool>> {
@@ -307,8 +326,10 @@ fn polygon(_: &Lua, pass: &mut Pass, (value, opts): (Value, Option<Table>)) -> m
     if !no_fill {
         let fill = pass.paint("polygon", opts, "fill", "fillOpacity")?;
         if fill[3] > 0.0 {
+            let start = pass.drawing.indices.len();
             drawing::polygon(&mut pass.drawing, &corners, fill)
                 .map_err(|e| mesh_error("polygon", e))?;
+            pass.drawing.mark_unlit(start);
         }
     }
     let stroke = match opts {
@@ -319,8 +340,10 @@ fn polygon(_: &Lua, pass: &mut Pass, (value, opts): (Value, Option<Table>)) -> m
         let color = pass.paint("polygon", opts, "stroke", "opacity")?;
         let width = positive("polygon", opts, "width", DEFAULT_WIDTH)? * pass.width_scale();
         let style = pass.line_style("polygon", opts)?;
+        let start = pass.drawing.indices.len();
         drawing::polyline(&mut pass.drawing, &corners, width, style, true, color)
             .map_err(|e| mesh_error("polygon", e))?;
+        pass.unlit_if_flat(start, style);
     }
     Ok(())
 }
@@ -345,13 +368,17 @@ fn dot(
     let radius = positive("dot", opts, "radius", DEFAULT_DOT_RADIUS)? * pass.width_scale();
     let color = pass.paint("dot", opts, "color", "opacity")?;
     let centre = pass.point(x, y, z);
-    match pass.line_style("dot", opts)? {
+    let style = pass.line_style("dot", opts)?;
+    let start = pass.drawing.indices.len();
+    match style {
         LineStyle::Flat { facing } => {
             drawing::disc(&mut pass.drawing, centre, radius, facing, color)
         }
         LineStyle::Tube => drawing::ball(&mut pass.drawing, centre, radius, color),
     }
-    .map_err(|e| mesh_error("dot", e))
+    .map_err(|e| mesh_error("dot", e))?;
+    pass.unlit_if_flat(start, style);
+    Ok(())
 }
 
 /// @brief Draws an arrow from one point to another.
@@ -389,6 +416,7 @@ fn arrow(
     let tip =
         (positive("arrow", opts, "tipLength", DEFAULT_TIP)? * scale).min(ratio * from.distance(to));
     let tip_width = number("arrow", opts, "tipWidth")?.map_or(tip, |w| w * scale);
+    let start = pass.drawing.indices.len();
     drawing::arrow(
         &mut pass.drawing,
         from,
@@ -399,7 +427,9 @@ fn arrow(
         style,
         color,
     )
-    .map_err(|e| mesh_error("arrow", e))
+    .map_err(|e| mesh_error("arrow", e))?;
+    pass.unlit_if_flat(start, style);
+    Ok(())
 }
 
 /// Fractions of the text box at the anchor point: 0 left / bottom, 1 right / top.
@@ -483,6 +513,7 @@ fn text(
         shape.min[1] + ay * shape.height(),
     ];
     let origin = pass.point(x, y, z) - corner[0] * right - corner[1] * up;
+    let start = pass.drawing.indices.len();
     drawing::place(
         &mut pass.drawing,
         &shape.triangles,
@@ -491,7 +522,10 @@ fn text(
         up,
         color,
     )
-    .map_err(|e| mesh_error("text", e))
+    .map_err(|e| mesh_error("text", e))?;
+    // Glyphs keep their exact colours in lit scenes too.
+    pass.drawing.mark_unlit(start);
+    Ok(())
 }
 
 #[cfg(test)]

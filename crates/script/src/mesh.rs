@@ -27,6 +27,8 @@ pub struct Mesh {
     pub colors: Vec<[f32; 4]>,
     /// Counter-clockwise triangles seen from the side the normals face.
     pub indices: Vec<u32>,
+    /// Ranges `[start, end)` of `indices` drawn unlit (text), ascending.
+    pub unlit: Vec<[u32; 2]>,
 }
 
 impl Mesh {
@@ -37,6 +39,19 @@ impl Mesh {
         self.uvs.clear();
         self.colors.clear();
         self.indices.clear();
+        self.unlit.clear();
+    }
+
+    /// Marks the indices from `start` to the end as unlit.
+    pub fn mark_unlit(&mut self, start: usize) {
+        let (start, end) = (start as u32, self.indices.len() as u32);
+        if start == end {
+            return;
+        }
+        match self.unlit.last_mut() {
+            Some(last) if last[1] == start => last[1] = end,
+            _ => self.unlit.push([start, end]),
+        }
     }
 
     /// Number of vertices.

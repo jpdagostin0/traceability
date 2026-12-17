@@ -74,6 +74,7 @@ mod tests {
             uvs: vec![[0.0, 0.0], [1.0, 0.0], [0.0, 0.25]],
             colors: vec![[1.0; 4]; 3],
             indices: vec![0, 1, 2],
+            unlit: Vec::new(),
         };
         let obj = write("Tri angle", &mesh);
         let lines: Vec<&str> = obj.lines().collect();
