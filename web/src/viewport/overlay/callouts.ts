@@ -175,8 +175,10 @@ export class CalloutOverlay {
       if (!text) return null;
       const w = p.box.offsetWidth;
       const h = p.box.offsetHeight;
-      // The box hangs off the side of the text point facing away from the anchor.
-      const left = text.x >= anchor.x ? text.x : text.x - w;
+      // The box hangs off the side of the text point facing away from the
+      // anchor, kept inside the overlay.
+      const hang = text.x >= anchor.x ? text.x : text.x - w;
+      const left = Math.min(Math.max(hang, 2), Math.max(2, width - w - 2));
       return { anchor, left, top: text.y - h / 2, w, h, text };
     });
 
@@ -200,7 +202,8 @@ export class CalloutOverlay {
       p.dot.style.display = visible ? '' : 'none';
       if (!spot || !visible) return;
       p.box.style.transform = `translate(${Math.round(spot.left)}px, ${Math.round(spot.top)}px)`;
-      const endX = spot.left + (spot.text.x >= spot.anchor.x ? 0 : spot.w);
+      // The leader meets the box edge nearer the anchor.
+      const endX = Math.min(Math.max(spot.anchor.x, spot.left), spot.left + spot.w);
       const endY = spot.top + spot.h / 2;
       p.line.setAttribute('x1', String(spot.anchor.x));
       p.line.setAttribute('y1', String(spot.anchor.y));
