@@ -1,13 +1,29 @@
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import { luaLanguageServer } from './plugins/luaLanguageServer.ts';
 
 const wasi = fileURLToPath(new URL('./src/engine/wasi.ts', import.meta.url));
+const demos = fileURLToPath(new URL('../demos', import.meta.url));
+
+/**
+ * Vite watches only its root and the files it has loaded, so a chapter
+ * folder created under demos/ (outside the root) would not reach the globs
+ * in src/demos/catalog.ts until a restart. Watching the folder lets the
+ * glob plugin see new files.
+ */
+function watchDemos(): Plugin {
+  return {
+    name: 'watch-demos',
+    configureServer(server) {
+      server.watcher.add(demos);
+    },
+  };
+}
 
 export default defineConfig({
   base: './',
-  plugins: [react(), luaLanguageServer()],
+  plugins: [react(), luaLanguageServer(), watchDemos()],
   resolve: {
     // The script stage links WASI libc; its imports resolve to a browser shim.
     alias: { wasi_snapshot_preview1: wasi },
