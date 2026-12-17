@@ -39,8 +39,8 @@ pub fn pick(phase: proto::PickPhase, hit: Option<Hit>) {
     let structs = hit.map(|hit| {
         (
             proto::Vec2::new(hit.uv.x, hit.uv.y),
-            proto::Vec3::new(hit.position.x, hit.position.y, hit.position.z),
-            proto::Vec3::new(hit.normal.x, hit.normal.y, hit.normal.z),
+            vec3(hit.position),
+            vec3(hit.normal),
         )
     });
     let pick = proto::Pick::create(
@@ -57,9 +57,12 @@ pub fn pick(phase: proto::PickPhase, hit: Option<Hit>) {
     send(builder, proto::ViewEventBody::Pick, pick.as_union_value());
 }
 
+fn vec3(v: Vec3) -> proto::Vec3 {
+    proto::Vec3::new(v.x, v.y, v.z)
+}
+
 fn wire_pose(pose: &Pose) -> proto::CameraPose {
-    let focus = proto::Vec3::new(pose.focus.x, pose.focus.y, pose.focus.z);
-    proto::CameraPose::new(&focus, pose.yaw, pose.pitch, pose.radius)
+    proto::CameraPose::new(&vec3(pose.focus), pose.yaw, pose.pitch, pose.radius)
 }
 
 pub fn camera_changed(pose: &Pose) {
