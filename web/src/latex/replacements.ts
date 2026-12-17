@@ -4,6 +4,7 @@ import { htmlLike } from '@unified-latex/unified-latex-util-html-like';
 import { printRaw } from '@unified-latex/unified-latex-util-print-raw';
 import { argText, isMacro, lastArg, marked, optionalArg, text } from './ast';
 import type { CaptionMark, FigureMark, FootnoteMark, HeadingMark, MathMark, Outline, ViewMark } from './outline';
+import { numberedEnvironments } from './numbering';
 import { figureEnvironments, footnotesEnv, titleBlockEnv } from './outline';
 import { parseViewKeys } from './view';
 
@@ -192,7 +193,7 @@ export function replacements(outline: Outline) {
 
   for (const name of figureEnvironments) environmentReplacements[name] = figure;
 
-  for (const env of ['equation', 'align', 'gather', 'alignat', 'flalign', 'multline']) {
+  for (const env of numberedEnvironments) {
     for (const name of [env, `${env}*`]) {
       environmentReplacements[name] = (node) => {
         const mark = marked<MathMark>(node);
