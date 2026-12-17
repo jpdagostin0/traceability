@@ -8,6 +8,7 @@ import { useColorMode } from './theme/colorMode';
 
 const DocsPage = lazy(() => import('./docs/DocsPage').then((m) => ({ default: m.DocsPage })));
 
+/** The page: top bar, the playground tiles and, on its route, the API docs. */
 export function App() {
   const engine = useEngine();
   const mode = useColorMode();

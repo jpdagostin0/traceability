@@ -2,6 +2,7 @@
 // The script worker assigns the instance once the module is instantiated.
 import { ConsoleStdout, File, OpenFile, WASI } from '@bjorn3/browser_wasi_shim';
 
+/** The shim instance; stdout goes to `console.log`, stderr to `console.warn`. */
 export const wasi = new WASI(
   [],
   [],

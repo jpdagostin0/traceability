@@ -22,6 +22,7 @@ export class StillWaiters {
     return { id, answer };
   }
 
+  /** Hands a `Still` event to the command waiting for it. */
   receive(still: StillImage) {
     this.settle(still.id, still);
   }
