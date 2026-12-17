@@ -1,0 +1,113 @@
+{
+  "references": [
+    {
+      "id": "lua",
+      "title": "Lua API",
+      "summary": "Scripts define a scene through callbacks on the global `pipeline` table.",
+      "sections": [
+        {
+          "id": "pipeline",
+          "title": "pipeline",
+          "summary": "Callbacks the pipeline calls into.",
+          "items": [
+            {
+              "id": "pipeline.draw",
+              "name": "pipeline.draw",
+              "kind": "callback",
+              "signature": "pipeline.draw(pass)",
+              "brief": "Builds the scene for the current time.",
+              "description": "Called once per evaluated frame.\n\n```lua\nfunction pipeline.draw(pass)\n  pass:sphere(0, 0, 0, 1)\nend\n```",
+              "params": [
+                {
+                  "name": "pass",
+                  "type": "Pass",
+                  "optional": false,
+                  "description": "Collects the surfaces and labels of this frame."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/callbacks.rs",
+                "line": 1
+              }
+            }
+          ]
+        },
+        {
+          "id": "Pass",
+          "title": "Pass",
+          "summary": "Records what a frame draws.",
+          "items": [
+            {
+              "id": "Pass.surface",
+              "name": "pass:surface",
+              "kind": "method",
+              "signature": "pass:surface(fn, opts)",
+              "brief": "Tessellates a parametric surface.",
+              "description": "`fn` maps surface parameters to a point.",
+              "params": [
+                {
+                  "name": "fn",
+                  "type": "fun(u: number, v: number): number, number, number",
+                  "optional": false,
+                  "description": "Evaluated on the grid."
+                },
+                {
+                  "name": "opts",
+                  "type": "table",
+                  "optional": true,
+                  "description": "Ranges and tessellation."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass.rs",
+                "line": 1
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rust",
+      "title": "Rust API",
+      "summary": "The crates behind the two wasm stages.",
+      "sections": [
+        {
+          "id": "pipeline_script",
+          "title": "pipeline-script",
+          "summary": "Lua 5.1 scripting stage.",
+          "items": [
+            {
+              "id": "pipeline_script.respond",
+              "name": "respond",
+              "kind": "function",
+              "signature": "pub fn respond(request: &[u8]) -> Vec<u8>",
+              "brief": "Answers a `ScriptRequest` buffer with a `ScriptResponse` buffer.",
+              "description": "",
+              "params": [
+                {
+                  "name": "request",
+                  "type": "&[u8]",
+                  "optional": false,
+                  "description": "A finished `ScriptRequest`."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "Vec<u8>",
+                  "description": "A finished `ScriptResponse`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/respond.rs",
+                "line": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
