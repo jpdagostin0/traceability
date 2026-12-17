@@ -499,10 +499,11 @@ servers. On a WebSocket upgrade at `/lua-ls` it spawns `lua-language-server`
 `lua/` as the workspace, and relays JSON-RPC between the socket (one message
 per frame) and the process (Content-Length framing, `vscode-jsonrpc`).
 
-The editor probes `/lua-ls`. With a server it uses `@codemirror/lsp-client`
-for completion, hover, signature help and diagnostics. Without one (a static
-build) it falls back to `@codemirror/autocomplete` over `api.json`. The static
-completions stay on in both cases for the pipeline API snippets.
+In dev builds the editor asks `/lua-ls/info` whether a server is there. With
+one it uses `@codemirror/lsp-client` for completion, hover, signature help and
+diagnostics. Without one (a static build) it falls back to
+`@codemirror/autocomplete` over `api.json`. The static completions stay on in
+both cases for the pipeline API snippets.
 
 ## 8. Theme
 
