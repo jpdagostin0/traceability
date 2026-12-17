@@ -1,0 +1,168 @@
+% Adapted from 3Blue1Brown's "What does area have to do with slope?"
+% (Essence of Calculus, chapter 9). CC BY-NC-SA 4.0, see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{What Does Area Have to Do with Slope?}
+\author{Essence of Calculus, Chapter 9}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The fundamental theorem says that an integral is undone by a derivative, but
+it can feel like a coincidence that areas under one graph are computed from
+slopes of another. This chapter approaches it through a concrete question,
+the average value of a function on an interval. Averaging infinitely many
+values leads to an integral; reading the same integral through an
+antiderivative turns the average of $f$ into the slope of a secant line of
+$F$. The average of all the slopes of a graph between two points is the
+slope of the straight line joining them.
+\end{abstract}
+
+\section{Averaging infinitely many values}\label{sec:average}
+What is the average height of the arch $y = \sin x$ between $x = 0$ and
+$x = \pi$? For finitely many numbers, an average is a sum divided by a count.
+A function on an interval has infinitely many values, one for every $x$, so
+we cannot add them all; but we can sample. Cut $[0, \pi]$ into $N$ equal
+pieces, take the value at the midpoint $x_k$ of each piece and average:
+\begin{equation}\label{eq:sample}
+  \frac{1}{N} \sum_{k=1}^{N} \sin x_k .
+\end{equation}
+The scene draws the samples as yellow lines with their mean as a dashed red
+line (Figure~\ref{fig:samples}). As $N$ grows the means settle down:
+\begin{equation*}
+  0.6533 \ (N = 4), \quad 0.6407 \ (N = 8), \quad 0.6376 \ (N = 16), \quad
+  0.6368 \ (N = 40).
+\end{equation*}
+The value they approach is the natural definition of the average.
+
+\begin{figure}
+  \centering
+  \pview[time=7.8, width=0.6]
+  \caption{Sixteen evenly spaced samples of $\sin x$ and their mean, 0.6376.}
+  \label{fig:samples}
+\end{figure}
+
+\section{From sums to an integral}\label{sec:integral}
+The key is to write $1/N$ in terms of the width of a piece,
+$dx = \pi/N$, so that $1/N = dx/\pi$:
+\begin{equation}\label{eq:sum-to-integral}
+  \frac{1}{N} \sum_{k=1}^{N} \sin x_k
+  = \frac{1}{\pi} \sum_{k=1}^{N} \sin(x_k)\,dx
+  \;\xrightarrow{\;N \to \infty\;}\;
+  \frac{1}{\pi} \int_0^{\pi} \sin x\,dx .
+\end{equation}
+The sum on the right is a Riemann sum, from the previous chapter. Each term
+$\sin(x_k)\,dx$ is a thin rectangle, and the sum approaches the area under
+the arch. So the average is the area divided by the width of the interval.
+
+\begin{quote}
+\textbf{Definition (average value).} The average of a continuous function
+$f$ on $[a, b]$ is
+\[
+  \bar f = \frac{1}{b - a} \int_a^b f(x)\,dx .
+\]
+Equivalently, $\bar f$ is the height of the rectangle on $[a, b]$ with the
+same area as the region under the graph.
+\end{quote}
+
+The area under the arch is $\int_0^\pi \sin x\,dx = [-\cos x]_0^\pi =
+1 - (-1) = 2$, so
+\begin{equation}\label{eq:avg-sin}
+  \overline{\sin} = \frac{2}{\pi} \approx 0.6366 .
+\end{equation}
+The scene reshapes the area into a rectangle of height $2/\pi$ and width
+$\pi$ (Figure~\ref{fig:rectangle}): the parts of the arch above the red line
+exactly fill the gaps below it. Note also how close the sample means came
+for modest $N$. Midpoint samples are accurate because the error over each
+piece is of second order in $dx$: for $N = 40$ the mean is off by only
+$1.6 \times 10^{-4}$.
+
+\begin{figure}
+  \centering
+  \pview[time=16.5, width=0.6]
+  \caption{The area 2 under the arch equals that of a rectangle of width
+    $\pi$ and height $2/\pi$.}
+  \label{fig:rectangle}
+\end{figure}
+
+\section{The average of slopes is the slope of the secant}\label{sec:slope}
+Now read the computation through the antiderivative $F(x) = -\cos x$, which
+the scene draws below the arch in green. The fundamental theorem rewrote the
+average as
+\begin{equation}\label{eq:secant}
+  \bar f = \frac{1}{b - a}\int_a^b f(x)\,dx = \frac{F(b) - F(a)}{b - a} ,
+\end{equation}
+and the right-hand side is the slope of the secant line through
+$(a, F(a))$ and $(b, F(b))$. For the arch, that is the line from $(0, -1)$
+to $(\pi, 1)$, of slope $2/\pi$.
+
+Why should these agree? Because $f = F'$: the value of $\sin x$ at each
+point \emph{is} the slope of $-\cos x$ there. The yellow tangent line in the
+scene runs along the green graph, and its slope rises from 0 at $x = 0$ to 1
+at $x = \pi/2$ and falls back to 0 at $\pi$, exactly tracing the arch above
+it. Averaging $f$ therefore means averaging all the slopes of $F$ over the
+interval. And the average slope of a curve between two points is the slope
+of the line between them: a walk whose steepness averages $2/\pi$ over a
+horizontal distance $\pi$ climbs $\pi \cdot 2/\pi = 2$, the rise from $-1$
+to $1$.
+
+\begin{quote}
+\textbf{Two readings of one formula.} For $F' = f$,
+\[
+  \underbrace{\frac{1}{b - a}\int_a^b f(x)\,dx}_{\text{average height of } f}
+  \;=\;
+  \underbrace{\frac{F(b) - F(a)}{b - a}}_{\text{slope of the secant of } F} .
+\]
+\end{quote}
+
+The scene ends with the tangent at the point where its slope equals the
+average, $\sin x = 2/\pi$, at $x = \arcsin(2/\pi) \approx 0.690$; the
+tangent there is parallel to the secant (Figure~\ref{fig:parallel}). The
+other such point is $\pi - 0.690 \approx 2.451$. That at least one such point
+always exists is the mean value theorem, which this picture makes plausible:
+a smooth curve cannot get from one end of a chord to the other without being
+parallel to the chord somewhere.
+
+\begin{figure}
+  \centering
+  \pview[time=30.5, width=0.6]
+  \caption{At $x \approx 0.690$ the tangent of $-\cos x$ (yellow) is
+    parallel to the secant (red); both have slope $2/\pi$.}
+  \label{fig:parallel}
+\end{figure}
+
+This is the sense in which area and slope belong together. Integrals add up
+infinitely many small contributions $f(x)\,dx$; if each contribution is the
+rise of $F$ over a step $dx$, the sum of all the rises is the total rise
+$F(b) - F(a)$. Differentiating and integrating are the same relation read in
+two directions.
+
+\section*{Exercises}
+\begin{enumerate}
+  \item Find the average of $f(x) = x^2$ on $[0, 3]$, and the point in
+    $[0, 3]$ where $f$ takes its average value.
+  \item Find the average of $e^x$ on $[0, 1]$. Which secant line has that
+    slope?
+  \item What is the average of $\sin x$ on $[0, 2\pi]$? Explain with the
+    graph of $-\cos x$.
+  \item A car's position is $s(t)$. Show that its average velocity over
+    $[t_1, t_2]$ in the sense of the definition above equals total distance
+    over total time.
+\end{enumerate}
+
+\subsection*{Answers}
+\begin{enumerate}
+  \item $\frac13 \int_0^3 x^2\,dx = \frac13 \cdot 9 = 3$, attained at
+    $x = \sqrt 3 \approx 1.732$.
+  \item $\int_0^1 e^x\,dx = e - 1 \approx 1.718$; it is the slope of the
+    secant of $e^x$ (its own antiderivative) from $(0, 1)$ to $(1, e)$.
+  \item $0$: $-\cos x$ starts and ends at $-1$, so the secant is horizontal;
+    positive and negative halves of the sine wave cancel.
+  \item $\frac{1}{t_2 - t_1}\int_{t_1}^{t_2} s'(t)\,dt =
+    \frac{s(t_2) - s(t_1)}{t_2 - t_1}$.
+\end{enumerate}
+
+\end{document}

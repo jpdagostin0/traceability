@@ -1,0 +1,20 @@
+{
+  "title": "What does area have to do with slope?",
+  "series": "calculus",
+  "order": 9,
+  "summary": "The average value of sin x on [0, π] as a limit of sample means, an integral and a rectangle of equal area; through the antiderivative it becomes the slope of a secant line, the average of all the tangent slopes.",
+  "level": "introductory",
+  "sources": [
+    {
+      "file": "_2017/eoc/chapter9.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2017/eoc/chapter9.py"
+    }
+  ],
+  "video": {
+    "title": "What does area have to do with slope? | Chapter 9, Essence of calculus",
+    "url": "https://www.youtube.com/watch?v=FnJqaIESC2s"
+  },
+  "thumbnail": {
+    "time": 30.5
+  }
+}
