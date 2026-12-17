@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import type { Palette } from './monokai';
 import { themeById, themeForMode, themes, type ColorMode, type Theme } from './themes';
 
-export type { ColorMode, Theme };
+export { themes, type ColorMode, type Theme };
 
 /** localStorage key of the theme id, or of a legacy 'light' / 'dark' value. */
 const key = 'traceability.color-mode';
@@ -93,5 +93,3 @@ export function useColorMode(): ColorMode {
 export function usePalette(): Palette {
   return useTheme().palette;
 }
-
-export { themes };
