@@ -1,0 +1,113 @@
+//! A frame's triangles split by how they are drawn: the textured model and
+//! the untextured drawing (lines, polygons, text), each opaque or blended.
+
+use bevy::asset::RenderAssetUsages;
+use bevy::mesh::{Indices, PrimitiveTopology};
+use bevy::prelude::*;
+
+use crate::style::Style;
+
+/// Vertex data of one frame mesh.
+#[derive(Default)]
+pub struct Geometry {
+    /// World-space vertex positions.
+    pub positions: Vec<[f32; 3]>,
+    /// One normal per vertex.
+    pub normals: Vec<[f32; 3]>,
+    /// One UV per vertex.
+    pub uvs: Vec<[f32; 2]>,
+    /// Triangle list into the vertices.
+    pub indices: Vec<u32>,
+}
+
+impl Geometry {
+    /// Centre and radius of a sphere around the vertices, if there are any.
+    pub fn bounds(&self) -> Option<(Vec3, f32)> {
+        let first = Vec3::from(*self.positions.first()?);
+        let (min, max) = self
+            .positions
+            .iter()
+            .map(|p| Vec3::from(*p))
+            .fold((first, first), |(min, max), p| (min.min(p), max.max(p)));
+        Some(((min + max) / 2.0, (max - min).length() / 2.0))
+    }
+}
+
+/// The four ways triangles are drawn, in the order of [`Parts::meshes`].
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Kind {
+    Model,
+    ModelBlend,
+    Drawing,
+    DrawingBlend,
+}
+
+impl Kind {
+    pub const ALL: [Kind; 4] = [
+        Kind::Model,
+        Kind::ModelBlend,
+        Kind::Drawing,
+        Kind::DrawingBlend,
+    ];
+}
+
+/// Every part of a frame: a mesh per [`Kind`], `None` where it has no
+/// triangles (an empty mesh asset is an error to the renderer).
+pub struct Parts {
+    pub meshes: [Option<Mesh>; 4],
+}
+
+/// Splits `geometry`'s triangles into opaque and blended ones: translucent
+/// triangles blend, and with flat shading everything does, so triangles
+/// paint over each other in order.
+fn split(geometry: &Geometry, colors: &[[f32; 4]], blend_all: bool) -> (Vec<u32>, Vec<u32>) {
+    if blend_all {
+        return (Vec::new(), geometry.indices.clone());
+    }
+    let mut opaque = Vec::with_capacity(geometry.indices.len());
+    let mut blend = Vec::new();
+    for t in geometry.indices.as_chunks::<3>().0 {
+        let translucent = t.iter().any(|&i| colors[i as usize][3] < 0.999);
+        if translucent { &mut blend } else { &mut opaque }.extend_from_slice(t);
+    }
+    (opaque, blend)
+}
+
+fn mesh(geometry: &Geometry, colors: &[[f32; 4]], indices: Vec<u32>) -> Option<Mesh> {
+    if indices.is_empty() {
+        return None;
+    }
+    let mut mesh = Mesh::new(
+        PrimitiveTopology::TriangleList,
+        RenderAssetUsages::default(),
+    );
+    mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, geometry.positions.clone());
+    mesh.insert_attribute(Mesh::ATTRIBUTE_NORMAL, geometry.normals.clone());
+    mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, geometry.uvs.clone());
+    mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colors.to_vec());
+    mesh.insert_indices(Indices::U32(indices));
+    Some(mesh)
+}
+
+impl Parts {
+    /// The parts of a frame's model and drawing meshes.
+    pub fn new(
+        model: &Geometry,
+        model_colors: &[[f32; 4]],
+        drawing: &Geometry,
+        drawing_colors: &[[f32; 4]],
+        style: &Style,
+    ) -> Parts {
+        let flat = style.flat();
+        let (model_opaque, model_blend) = split(model, model_colors, flat);
+        let (drawing_opaque, drawing_blend) = split(drawing, drawing_colors, flat);
+        Parts {
+            meshes: [
+                mesh(model, model_colors, model_opaque),
+                mesh(model, model_colors, model_blend),
+                mesh(drawing, drawing_colors, drawing_opaque),
+                mesh(drawing, drawing_colors, drawing_blend),
+            ],
+        }
+    }
+}

@@ -85,7 +85,7 @@ pub fn camera_changed(pose: &Pose) {
 }
 
 /// Tells overlays where the camera is this frame.
-pub fn camera_moved(pose: &Pose, fov: f32) {
+pub fn camera_moved(pose: &Pose, fov: f32, orthographic: bool) {
     let mut builder = FlatBufferBuilder::new();
     let pose = wire_pose(pose);
     let moved = proto::CameraMoved::create(
@@ -93,6 +93,7 @@ pub fn camera_moved(pose: &Pose, fov: f32) {
         &proto::CameraMovedArgs {
             pose: Some(&pose),
             fov,
+            orthographic,
         },
     );
     send(

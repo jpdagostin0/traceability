@@ -1,0 +1,138 @@
+//! `t.view` of the frame on screen: projection, orbiting, grid, background
+//! and shading, applied to the camera, the clear colour and the materials.
+
+use std::f32::consts::FRAC_PI_4;
+
+use bevy::camera::ScalingMode;
+use bevy::prelude::*;
+use bevy::render::view::Tonemapping;
+use bevy_panorbit_camera::PanOrbitCamera;
+use pipeline_proto as proto;
+
+use crate::model::Model;
+use crate::scene::Theme;
+
+/// Vertical field of view of the perspective camera.
+pub const FOV: f32 = FRAC_PI_4;
+
+/// How the frame on screen asks to be shown.
+#[derive(Resource, Clone, Copy, PartialEq, Debug)]
+pub struct Style {
+    pub orthographic: bool,
+    /// Whether dragging turns the camera.
+    pub orbit: bool,
+    pub grid: bool,
+    /// Replaces the theme background.
+    pub background: Option<Color>,
+    /// Unlit colours painted in order rather than lit and depth tested.
+    pub flat_shading: bool,
+}
+
+impl Default for Style {
+    fn default() -> Style {
+        Style {
+            orthographic: false,
+            orbit: true,
+            grid: true,
+            background: None,
+            flat_shading: false,
+        }
+    }
+}
+
+impl Style {
+    /// The style a frame carries; frames without one get the default.
+    pub fn of(frame: &proto::Frame) -> Style {
+        let Some(view) = frame.view() else {
+            return Style::default();
+        };
+        Style {
+            orthographic: view.projection() == proto::Projection::Orthographic,
+            orbit: view.orbit(),
+            grid: view.grid(),
+            background: view
+                .background()
+                .map(|c| Color::srgba(c.r(), c.g(), c.b(), c.a())),
+            flat_shading: view.shading() == proto::Shading::Flat,
+        }
+    }
+
+    /// Whether every triangle is blended and painted in order.
+    pub fn flat(&self) -> bool {
+        self.flat_shading
+    }
+
+    /// The camera projection: an orthographic camera shows
+    /// `2 radius tan(FOV / 2)` from top to bottom (the orbit camera sets its
+    /// scale to the radius), what the perspective one shows at its focus.
+    pub fn projection(&self) -> Projection {
+        if self.orthographic {
+            Projection::Orthographic(OrthographicProjection {
+                scaling_mode: ScalingMode::FixedVertical {
+                    viewport_height: 2.0 * (FOV / 2.0).tan(),
+                },
+                ..OrthographicProjection::default_3d()
+            })
+        } else {
+            Projection::Perspective(PerspectiveProjection {
+                fov: FOV,
+                ..default()
+            })
+        }
+    }
+
+    /// Flat colours go to the screen as given; lit ones are tone mapped.
+    pub fn tonemapping(&self) -> Tonemapping {
+        if self.flat_shading {
+            Tonemapping::None
+        } else {
+            // Keeps hue and saturation of the base colours, unlike the filmic curves.
+            Tonemapping::KhronosPbrNeutral
+        }
+    }
+}
+
+/// Where an orthographic camera sits along its view direction, as
+/// `PanOrbitCamera` places it: halfway between the clip planes.
+pub fn orthographic_distance() -> f32 {
+    let p = OrthographicProjection::default_3d();
+    (p.near + p.far) / 2.0
+}
+
+pub fn plugin(app: &mut App) {
+    app.init_resource::<Style>().add_systems(
+        Update,
+        apply
+            .after(crate::model::show_frame)
+            .after(crate::commands::apply)
+            .run_if(|style: Res<Style>, theme: Res<Theme>| {
+                style.is_changed() || theme.is_changed()
+            }),
+    );
+}
+
+/// Applies the style to the interactive camera, the background and the
+/// model's materials.
+fn apply(
+    style: Res<Style>,
+    theme: Res<Theme>,
+    model: Res<Model>,
+    mut clear: ResMut<ClearColor>,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+    mut camera: Single<(&mut PanOrbitCamera, &mut Projection, &mut Tonemapping)>,
+) {
+    clear.0 = style.background.unwrap_or(theme.background);
+    let (orbit, projection, tonemapping) = &mut *camera;
+    let wanted = style.projection();
+    if std::mem::discriminant(&**projection) != std::mem::discriminant(&wanted) {
+        **projection = wanted;
+        orbit.force_update = true;
+    }
+    **tonemapping = style.tonemapping();
+    orbit.orbit_sensitivity = if style.orbit { 1.0 } else { 0.0 };
+    for handle in model.materials() {
+        if let Some(mut material) = materials.get_mut(handle) {
+            material.unlit = style.flat_shading;
+        }
+    }
+}

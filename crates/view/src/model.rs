@@ -1,8 +1,7 @@
-//! The model: one mesh and one material, updated in place for every frame.
+//! The model: the frame's meshes, updated in place for every frame.
 
 use bevy::asset::RenderAssetUsages;
 use bevy::camera::visibility::NoFrustumCulling;
-use bevy::mesh::{Indices, PrimitiveTopology};
 use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, Face, TextureDimension, TextureFormat};
 use bevy_panorbit_camera::PanOrbitCamera;
@@ -12,50 +11,39 @@ use pipeline_proto::flatbuffers::root;
 use crate::bridge;
 use crate::camera::{self, CameraReport, FrameModel, Pose};
 use crate::commands;
+use crate::parts::{Kind, Parts};
+use crate::style::Style;
 
-/// Vertex data of the frame on screen, kept for ray casts.
-#[derive(Default)]
-pub struct Geometry {
-    /// World-space vertex positions.
-    pub positions: Vec<[f32; 3]>,
-    /// One normal per vertex.
-    pub normals: Vec<[f32; 3]>,
-    /// One UV per vertex.
-    pub uvs: Vec<[f32; 2]>,
-    /// Triangle list into the vertices.
-    pub indices: Vec<u32>,
+pub use crate::parts::Geometry;
+
+/// Drawings render this much closer than surfaces at the same depth, so a
+/// line drawn on a surface does not fight with it.
+const DRAWING_DEPTH_BIAS: f32 = 16.0;
+
+/// One of the meshes a frame is drawn with.
+struct Layer {
+    entity: Entity,
+    /// Created with the first frame that has triangles for it.
+    mesh: Option<Handle<Mesh>>,
+    material: Handle<StandardMaterial>,
 }
 
-impl Geometry {
-    /// Centre and radius of a sphere around the model, if there is one.
-    pub fn bounds(&self) -> Option<(Vec3, f32)> {
-        let first = Vec3::from(*self.positions.first()?);
-        let (min, max) = self
-            .positions
-            .iter()
-            .map(|p| Vec3::from(*p))
-            .fold((first, first), |(min, max), p| (min.min(p), max.max(p)));
-        Some(((min + max) / 2.0, (max - min).length() / 2.0))
-    }
-}
-
-/// The model entity and the assets it is drawn with.
+/// The model entities and the assets they are drawn with.
 #[derive(Resource)]
 pub struct Model {
-    entity: Entity,
-    /// Created with the first frame: an empty mesh asset is an error to the renderer.
-    mesh: Option<Handle<Mesh>>,
-    /// The annotation-textured material, shared with off-screen stills.
-    pub material: Handle<StandardMaterial>,
+    /// In [`Kind::ALL`] order.
+    layers: Vec<Layer>,
     texture: Handle<Image>,
-    /// The frame on screen.
+    /// The model mesh of the frame on screen, for picking (drawings are not picked).
     pub geometry: Geometry,
+    /// Centre and radius of a sphere around the model and its drawings.
+    pub bounds: Option<(Vec3, f32)>,
     seen: bool,
     /// Time of the last frame that carried a keyframed camera.
     camera_time: Option<f64>,
 }
 
-/// Marks the entity that shows the model.
+/// Marks the entities that show the model and its drawings.
 #[derive(Component)]
 pub struct ModelMesh;
 
@@ -84,29 +72,43 @@ fn spawn(
     mut images: ResMut<Assets<Image>>,
 ) {
     let texture = images.add(annotation_image(1, 1, vec![255; 4]));
-    let material = materials.add(StandardMaterial {
-        base_color_texture: Some(texture.clone()),
-        perceptual_roughness: 0.55,
-        // Open surfaces show their inside too.
-        double_sided: true,
-        cull_mode: None::<Face>,
-        ..default()
-    });
-    let entity = commands
-        .spawn((
-            ModelMesh,
-            MeshMaterial3d(material.clone()),
-            // The bounds change with every frame; culling a single mesh saves nothing.
-            NoFrustumCulling,
-            Visibility::Hidden,
-        ))
-        .id();
+    let layers = Kind::ALL
+        .map(|kind| {
+            let textured = matches!(kind, Kind::Model | Kind::ModelBlend);
+            let material = materials.add(StandardMaterial {
+                base_color_texture: textured.then(|| texture.clone()),
+                perceptual_roughness: 0.55,
+                // Open surfaces show their inside too.
+                double_sided: true,
+                cull_mode: None::<Face>,
+                alpha_mode: match kind {
+                    Kind::ModelBlend | Kind::DrawingBlend => AlphaMode::Blend,
+                    Kind::Model | Kind::Drawing => AlphaMode::Opaque,
+                },
+                depth_bias: if textured { 0.0 } else { DRAWING_DEPTH_BIAS },
+                ..default()
+            });
+            let entity = commands
+                .spawn((
+                    ModelMesh,
+                    MeshMaterial3d(material.clone()),
+                    // The bounds change with every frame; culling saves nothing.
+                    NoFrustumCulling,
+                    Visibility::Hidden,
+                ))
+                .id();
+            Layer {
+                entity,
+                mesh: None,
+                material,
+            }
+        })
+        .into();
     commands.insert_resource(Model {
-        entity,
-        mesh: None,
-        material,
+        layers,
         texture,
         geometry: Geometry::default(),
+        bounds: None,
         seen: false,
         camera_time: None,
     });
@@ -119,28 +121,49 @@ fn linear(color: &proto::Color) -> [f32; 4] {
         .to_f32_array()
 }
 
-/// Vertex data and colours of a `ScriptResponse` buffer holding a frame.
-pub fn decode(bytes: &[u8]) -> Result<(Geometry, Vec<[f32; 4]>), &'static str> {
+/// A decoded frame: its model and drawing meshes and how to show them.
+pub struct Decoded {
+    pub model: Geometry,
+    pub model_colors: Vec<[f32; 4]>,
+    pub drawing: Geometry,
+    pub drawing_colors: Vec<[f32; 4]>,
+    pub style: Style,
+}
+
+impl Decoded {
+    pub fn parts(&self) -> Parts {
+        Parts::new(
+            &self.model,
+            &self.model_colors,
+            &self.drawing,
+            &self.drawing_colors,
+            &self.style,
+        )
+    }
+}
+
+/// The meshes and style of a `ScriptResponse` buffer holding a frame.
+pub fn decode(bytes: &[u8]) -> Result<Decoded, &'static str> {
     let frame = root::<proto::ScriptResponse>(bytes)
         .ok()
         .and_then(|r| r.body_as_frame())
         .ok_or("a buffer that does not hold a frame")?;
-    read(frame.mesh()).ok_or("a frame whose indices do not match its vertices")
+    let invalid = "a frame whose indices do not match its vertices";
+    let (model, model_colors) = read(frame.mesh()).ok_or(invalid)?;
+    let (drawing, drawing_colors) = read(frame.drawing()).ok_or(invalid)?;
+    Ok(Decoded {
+        model,
+        model_colors,
+        drawing,
+        drawing_colors,
+        style: Style::of(&frame),
+    })
 }
 
 /// The frame's time and the camera `t.camera` gives for it, if the script has keyframes.
 fn frame_camera(bytes: &[u8]) -> Option<(f64, Pose)> {
     let frame = root::<proto::ScriptResponse>(bytes).ok()?.body_as_frame()?;
     Some((frame.time(), commands::pose(frame.camera()?)?))
-}
-
-/// Writes the vertex attributes and indices of a frame into `mesh`.
-pub fn fill(mesh: &mut Mesh, geometry: &Geometry, colors: Vec<[f32; 4]>) {
-    mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, geometry.positions.clone());
-    mesh.insert_attribute(Mesh::ATTRIBUTE_NORMAL, geometry.normals.clone());
-    mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, geometry.uvs.clone());
-    mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colors);
-    mesh.insert_indices(Indices::U32(geometry.indices.clone()));
 }
 
 fn read(mesh: Option<proto::Mesh>) -> Option<(Geometry, Vec<[f32; 4]>)> {
@@ -194,11 +217,12 @@ pub fn show_frame(
     mut commands: Commands,
     mut model: ResMut<Model>,
     mut meshes: ResMut<Assets<Mesh>>,
-    mut visibility: Single<&mut Visibility, With<ModelMesh>>,
+    mut visibility: Query<&mut Visibility, With<ModelMesh>>,
     mut frame_model: MessageWriter<FrameModel>,
     mut orbit: Single<&mut PanOrbitCamera>,
     buttons: Res<ButtonInput<MouseButton>>,
     mut report: ResMut<CameraReport>,
+    mut style: ResMut<Style>,
 ) {
     let Some(bytes) = bridge::take_frame() else {
         return;
@@ -213,50 +237,87 @@ pub fn show_frame(
         }
     }
     model.camera_time = keyed.map(|(time, _)| time);
-    let (geometry, colors) = match decode(&bytes) {
+    let decoded = match decode(&bytes) {
         Ok(decoded) => decoded,
         Err(problem) => {
             warn!("ignored {problem}");
             return;
         }
     };
-    let empty = geometry.indices.is_empty();
-    match &model.mesh {
-        // Updating the asset in place keeps its GPU buffers and the entity as they are.
-        Some(handle) => {
-            if let Some(mut mesh) = meshes.get_mut(handle) {
-                fill(&mut mesh, &geometry, colors);
+    // A view that cannot orbit faces the xy plane unless keys place the camera.
+    let turned_flat = style.orbit && !decoded.style.orbit;
+    style.set_if_neq(decoded.style);
+
+    let parts = decoded.parts();
+    for (layer, part) in model.layers.iter_mut().zip(parts.meshes) {
+        let shown = part.is_some();
+        match (part, &layer.mesh) {
+            // Updating the asset in place keeps the entity as it is.
+            (Some(part), Some(handle)) => {
+                if let Some(mut mesh) = meshes.get_mut(handle) {
+                    *mesh = part;
+                }
             }
+            (Some(part), None) => {
+                let handle = meshes.add(part);
+                commands.entity(layer.entity).insert(Mesh3d(handle.clone()));
+                layer.mesh = Some(handle);
+            }
+            (None, _) => {}
         }
-        None if !empty => {
-            let mut mesh = Mesh::new(
-                PrimitiveTopology::TriangleList,
-                RenderAssetUsages::default(),
-            );
-            fill(&mut mesh, &geometry, colors);
-            let handle = meshes.add(mesh);
-            commands.entity(model.entity).insert(Mesh3d(handle.clone()));
-            model.mesh = Some(handle);
+        if let Ok(mut visibility) = visibility.get_mut(layer.entity) {
+            *visibility = if shown {
+                Visibility::Visible
+            } else {
+                Visibility::Hidden
+            };
         }
-        None => {}
     }
 
-    **visibility = if empty {
-        Visibility::Hidden
-    } else {
-        Visibility::Visible
-    };
-    model.geometry = geometry;
-
-    if !empty && !model.seen {
+    let empty = decoded.model.indices.is_empty() && decoded.drawing.indices.is_empty();
+    model.bounds = union(decoded.model.bounds(), decoded.drawing.bounds());
+    model.geometry = decoded.model;
+    if keyed.is_none() && (turned_flat || (!empty && !model.seen)) {
+        frame_model.write(FrameModel {
+            angles: (!decoded.style.orbit).then_some((0.0, 0.0)),
+            keep_angles: false,
+        });
+    }
+    if !empty {
         model.seen = true;
-        if keyed.is_none() {
-            frame_model.write(FrameModel::default());
+    }
+}
+
+/// A sphere around both spheres.
+fn union(a: Option<(Vec3, f32)>, b: Option<(Vec3, f32)>) -> Option<(Vec3, f32)> {
+    match (a, b) {
+        (Some((ca, ra)), Some((cb, rb))) => {
+            let d = ca.distance(cb);
+            if d + rb <= ra {
+                Some((ca, ra))
+            } else if d + ra <= rb {
+                Some((cb, rb))
+            } else {
+                let r = (d + ra + rb) / 2.0;
+                Some((ca + (cb - ca).normalize_or_zero() * (r - ra), r))
+            }
         }
+        (a, b) => a.or(b),
     }
 }
 
 impl Model {
+    /// Every material the frame is drawn with.
+    pub fn materials(&self) -> impl Iterator<Item = &Handle<StandardMaterial>> {
+        self.layers.iter().map(|layer| &layer.material)
+    }
+
+    /// The material of the part of kind `kind`.
+    pub fn material(&self, kind: Kind) -> &Handle<StandardMaterial> {
+        let index = Kind::ALL.iter().position(|k| *k == kind).unwrap_or(0);
+        &self.layers[index].material
+    }
+
     /// Replaces the annotation texture with tightly packed RGBA rows, top row first.
     pub fn set_texture(
         &self,
@@ -277,7 +338,9 @@ impl Model {
             return;
         };
         *image = annotation_image(width, height, rgba.to_vec());
-        // A resized image gets a new GPU texture; touching the material rebinds it.
-        let _ = materials.get_mut(&self.material);
+        // A resized image gets a new GPU texture; touching the materials rebinds it.
+        for kind in [Kind::Model, Kind::ModelBlend] {
+            let _ = materials.get_mut(self.material(kind));
+        }
     }
 }

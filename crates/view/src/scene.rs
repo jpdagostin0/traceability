@@ -6,10 +6,13 @@ use bevy::camera::visibility::RenderLayers;
 use bevy::prelude::*;
 
 use crate::still;
+use crate::style::Style;
 
 /// Colours taken from the page's colour mode.
 #[derive(Resource)]
 pub struct Theme {
+    /// Clear colour, unless the frame's `t.view.background` replaces it.
+    pub background: Color,
     /// Ground grid lines.
     pub grid: Color,
 }
@@ -18,6 +21,7 @@ pub fn plugin(app: &mut App) {
     let background = Color::srgb_u8(0x27, 0x28, 0x22);
     app.insert_resource(ClearColor(background))
         .insert_resource(Theme {
+            background,
             grid: Color::srgb_u8(0x75, 0x71, 0x5e),
         })
         .insert_resource(GlobalAmbientLight {
@@ -62,7 +66,10 @@ fn thin_lines(mut store: ResMut<GizmoConfigStore>) {
 const CELLS: u32 = 20;
 const SPACING: f32 = 0.5;
 
-fn grid(mut gizmos: Gizmos, theme: Res<Theme>) {
+fn grid(mut gizmos: Gizmos, theme: Res<Theme>, style: Res<Style>) {
+    if !style.grid {
+        return;
+    }
     let ground = Isometry3d::from_rotation(Quat::from_rotation_x(FRAC_PI_2));
     gizmos
         .grid(

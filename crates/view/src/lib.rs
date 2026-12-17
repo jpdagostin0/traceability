@@ -6,10 +6,12 @@ mod commands;
 mod events;
 mod model;
 mod panic;
+mod parts;
 mod pick;
 mod redraw;
 mod scene;
 mod still;
+mod style;
 
 use std::time::Duration;
 
@@ -63,6 +65,7 @@ pub fn run(canvas: &str, on_event: js_sys::Function) {
         pick::plugin,
         redraw::plugin,
         still::plugin,
+        style::plugin,
     ))
     .add_systems(Update, events::announce);
 

@@ -5,14 +5,11 @@
 use std::collections::VecDeque;
 use std::sync::atomic::Ordering;
 
-use bevy::asset::RenderAssetUsages;
 use bevy::camera::RenderTarget;
 use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
-use bevy::mesh::PrimitiveTopology;
 use bevy::prelude::*;
 use bevy::render::render_resource::TextureFormat;
 use bevy::render::renderer::RenderDevice;
-use bevy::render::view::Tonemapping;
 use bevy::render::view::screenshot::{Screenshot, ScreenshotCaptured};
 use bevy::window::RequestRedraw;
 use pipeline_proto as proto;
@@ -21,7 +18,9 @@ use crate::camera::Pose;
 use crate::commands;
 use crate::events;
 use crate::model::{self, Model};
+use crate::parts::Kind;
 use crate::redraw;
+use crate::scene::Theme;
 
 /// The render layer only still cameras and still meshes live on.
 pub const LAYER: usize = 1;
@@ -45,7 +44,7 @@ struct Active {
     height: u32,
     entities: Vec<Entity>,
     image: Handle<Image>,
-    mesh: Option<Handle<Mesh>>,
+    meshes: Vec<Handle<Mesh>>,
     updates: u32,
     shot: bool,
 }
@@ -90,6 +89,7 @@ fn start(
     mut commands: Commands,
     mut stills: ResMut<Stills>,
     model: Res<Model>,
+    theme: Res<Theme>,
     device: Option<Res<RenderDevice>>,
     mut images: ResMut<Assets<Image>>,
     mut meshes: ResMut<Assets<Mesh>>,
@@ -106,7 +106,7 @@ fn start(
             fail();
             continue;
         }
-        let (geometry, colors) = match model::decode(&request.frame) {
+        let decoded = match model::decode(&request.frame) {
             Ok(decoded) => decoded,
             Err(problem) => {
                 warn!("cannot render a still of {problem}");
@@ -117,43 +117,49 @@ fn start(
 
         let layer = RenderLayers::layer(LAYER);
         let image = images.add(target_image(request.width, request.height));
+        let style = decoded.style;
+        let mut projection = style.projection();
+        if let Projection::Orthographic(orthographic) = &mut projection {
+            // As `PanOrbitCamera` zooms an orthographic camera.
+            orthographic.scale = request.pose.radius;
+        }
         let camera = commands
             .spawn((
                 Camera3d::default(),
                 Camera {
                     // Before the window camera, so the view on screen is drawn last.
                     order: -1,
+                    clear_color: ClearColorConfig::Custom(
+                        style.background.unwrap_or(theme.background),
+                    ),
                     ..default()
                 },
                 RenderTarget::Image(image.clone().into()),
-                Tonemapping::KhronosPbrNeutral,
-                request.pose.transform(),
+                projection,
+                style.tonemapping(),
+                request.pose.transform(style.orthographic),
                 layer.clone(),
             ))
             .id();
         let mut entities = vec![camera];
 
-        // An empty mesh asset is an error to the renderer: an empty frame is just the background.
-        let mesh = (!geometry.indices.is_empty()).then(|| {
-            let mut mesh = Mesh::new(
-                PrimitiveTopology::TriangleList,
-                RenderAssetUsages::RENDER_WORLD,
-            );
-            model::fill(&mut mesh, &geometry, colors);
-            meshes.add(mesh)
-        });
-        if let Some(mesh) = &mesh {
+        // An empty frame is just the background.
+        let mut handles = Vec::new();
+        for (kind, part) in Kind::ALL.into_iter().zip(decoded.parts().meshes) {
+            let Some(part) = part else { continue };
+            let handle = meshes.add(part);
             entities.push(
                 commands
                     .spawn((
-                        Mesh3d(mesh.clone()),
-                        MeshMaterial3d(model.material.clone()),
+                        Mesh3d(handle.clone()),
+                        MeshMaterial3d(model.material(kind).clone()),
                         NoFrustumCulling,
                         Pickable::IGNORE,
-                        layer,
+                        layer.clone(),
                     ))
                     .id(),
             );
+            handles.push(handle);
         }
 
         stills.captured = None;
@@ -163,7 +169,7 @@ fn start(
             height: request.height,
             entities,
             image,
-            mesh,
+            meshes: handles,
             updates: 0,
             shot: false,
         });
@@ -236,7 +242,7 @@ fn advance(
         commands.entity(entity).despawn();
     }
     images.remove(&active.image);
-    if let Some(mesh) = &active.mesh {
+    for mesh in &active.meshes {
         meshes.remove(mesh);
     }
     events::still(active.id, active.width, active.height, &pixels);

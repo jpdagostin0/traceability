@@ -41,7 +41,6 @@ pub fn apply(
     model: Res<Model>,
     mut images: ResMut<Assets<Image>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
-    mut clear: ResMut<ClearColor>,
     mut theme: ResMut<Theme>,
     mut tool: ResMut<Tool>,
     mut frame_model: MessageWriter<FrameModel>,
@@ -65,7 +64,7 @@ pub fn apply(
             );
         } else if let Some(set) = command.body_as_set_theme() {
             if let Some(background) = set.background() {
-                clear.0 = color(background);
+                theme.background = color(background);
             }
             if let Some(grid) = set.grid() {
                 theme.grid = color(grid);

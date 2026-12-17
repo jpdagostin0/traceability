@@ -1,14 +1,14 @@
 //! The orbit camera and what the pointer buttons mean for each tool.
 
-use std::f32::consts::{FRAC_PI_4, PI, TAU};
+use std::f32::consts::{PI, TAU};
 
 use bevy::prelude::*;
-use bevy::render::view::Tonemapping;
 use bevy::window::RequestRedraw;
 use bevy_panorbit_camera::{PanOrbitCamera, PanOrbitCameraPlugin, PanOrbitCameraSystemSet};
 
 use crate::events;
 use crate::model::Model;
+use crate::style::{self, FOV};
 
 /// What the primary pointer button does.
 #[derive(Resource, Clone, Copy, PartialEq, Eq, Default)]
@@ -44,11 +44,17 @@ pub struct Pose {
 }
 
 impl Pose {
-    /// The camera transform, computed the way `PanOrbitCamera` places its camera.
-    pub fn transform(&self) -> Transform {
+    /// The camera transform, computed the way `PanOrbitCamera` places its
+    /// camera: an orthographic one stands halfway between its clip planes.
+    pub fn transform(&self, orthographic: bool) -> Transform {
         let rotation = Quat::from_rotation_y(self.yaw) * Quat::from_rotation_x(-self.pitch);
+        let distance = if orthographic {
+            style::orthographic_distance()
+        } else {
+            self.radius
+        };
         Transform {
-            translation: self.focus + rotation * Vec3::new(0.0, 0.0, self.radius),
+            translation: self.focus + rotation * Vec3::new(0.0, 0.0, distance),
             rotation,
             ..default()
         }
@@ -111,8 +117,8 @@ pub fn plugin(app: &mut App) {
 fn spawn(mut commands: Commands) {
     commands.spawn((
         Camera3d::default(),
-        // Keeps hue and saturation of the base colours, unlike the filmic curves.
-        Tonemapping::KhronosPbrNeutral,
+        style::Style::default().projection(),
+        style::Style::default().tonemapping(),
         PanOrbitCamera {
             yaw: Some(YAW),
             pitch: Some(PITCH),
@@ -152,10 +158,7 @@ fn frame_model(
     let (angles, keep_angles) = (request.angles, request.keep_angles);
     // Reported once the camera arrives, even where it already was.
     report.force = true;
-    let (center, radius) = model
-        .geometry
-        .bounds()
-        .unwrap_or((Vec3::ZERO, EMPTY_SCENE_RADIUS));
+    let (center, radius) = model.bounds.unwrap_or((Vec3::ZERO, EMPTY_SCENE_RADIUS));
     let (camera, projection) = &mut *camera;
 
     let half_angle = match projection {
@@ -163,6 +166,12 @@ fn frame_model(
             let vertical = perspective.fov / 2.0;
             let horizontal = (vertical.tan() * perspective.aspect_ratio).atan();
             vertical.min(horizontal)
+        }
+        // Shows what a perspective camera shows at its focus.
+        Projection::Orthographic(orthographic) => {
+            let aspect = orthographic.area.width() / orthographic.area.height().max(1e-6);
+            let vertical = FOV / 2.0;
+            vertical.min((vertical.tan() * aspect).atan())
         }
         _ => 0.4,
     };
@@ -265,9 +274,10 @@ fn report_moves(
     last.0 = Some(pose);
     let fov = match projection {
         Projection::Perspective(perspective) => perspective.fov,
-        _ => FRAC_PI_4,
+        _ => FOV,
     };
-    events::camera_moved(&pose, fov);
+    let orthographic = matches!(projection, Projection::Orthographic(_));
+    events::camera_moved(&pose, fov, orthographic);
 }
 
 /// The app sleeps between events, so a camera still easing towards its target
