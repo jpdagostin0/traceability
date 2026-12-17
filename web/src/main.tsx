@@ -23,14 +23,12 @@ import { App } from './App';
 import { createEngine } from './engine';
 import { EngineProvider } from './engine/react';
 import { ProjectProvider } from './project/context';
-import { createMemoryFileStore } from './project/memoryStore';
+import { fileStore as store } from './files';
 import { openSharedProject } from './project/open';
 import { syncEngineFiles } from './project/syncFiles';
 import { ShareBanner } from './shell/ShareBanner';
 
 const engine = createEngine();
-// Files are kept in memory until the persistent store is wired up.
-const store = createMemoryFileStore();
 syncEngineFiles(engine, store);
 // A shared project replaces the editors' texts before they first render.
 const opened = await openSharedProject(engine, store);
