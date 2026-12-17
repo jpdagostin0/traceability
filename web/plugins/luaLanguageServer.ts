@@ -48,7 +48,7 @@ function attach({ config, middlewares, httpServer }: Host): void {
   middlewares.use((request, response, next) => {
     if (pathname(request) !== `${route}/info`) return next();
     const available = locateServer(repository) !== null;
-    response.statusCode = available ? 200 : 404;
+    // A 200 either way keeps the probe out of the browser console.
     response.setHeader('Content-Type', 'application/json');
     response.setHeader('Cache-Control', 'no-store');
     response.end(JSON.stringify(available ? info : { available: false }));
