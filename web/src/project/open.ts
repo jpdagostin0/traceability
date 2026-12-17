@@ -4,6 +4,7 @@ import { editorText } from '../shell/editorText';
 import { backupOwner, clearBackup, fingerprint, loadBackup, saveBackup } from './backup';
 import { decodePayload } from './codec';
 import { forgetSharedPayload, sharedPayload } from './link';
+import { projectSession } from './session';
 import { ProjectError, type SharedProject } from './types';
 
 /** What happened to the `?s=` payload at startup. */
@@ -75,7 +76,7 @@ const viewSettled = (state: EngineState) =>
 const viewPatience = 4000;
 
 /** Moves the playhead and camera once the script has loaded and the view has started (or failed to). */
-function showWhenReady(engine: Engine, project: SharedProject) {
+export function showWhenReady(engine: Engine, project: Pick<SharedProject, 'time' | 'camera'>) {
   const seek = () => {
     engine.pause();
     engine.seek(project.time);
@@ -104,6 +105,15 @@ function showWhenReady(engine: Engine, project: SharedProject) {
   const unsubscribe = engine.subscribe(() => {
     if (check()) unsubscribe();
   });
+}
+
+/**
+ * Replaces the work with `project`, the way File > Import does: the
+ * replacement is no edit, and the work then belongs to no saved project.
+ */
+export async function openProject(engine: Engine, store: FileStore, project: SharedProject) {
+  await projectSession.replacing(() => applyProject(engine, store, project));
+  projectSession.detach();
 }
 
 /** Puts back the work the shared project replaced and drops the link from the URL. */

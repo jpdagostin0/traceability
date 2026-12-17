@@ -3,7 +3,7 @@ import type { FileStore } from '../files/types';
 import { decodeProjectFile, encodeProjectFile, projectExtension } from '../project/codec';
 import { collectProject } from '../project/collect';
 import { projectLibrary } from '../project/library';
-import { applyProject } from '../project/open';
+import { openProject } from '../project/open';
 import { projectSession } from '../project/session';
 import { defaultLatex, defaultLua } from './defaults';
 import { download } from './download';
@@ -41,7 +41,5 @@ export async function exportProjectFile(engine: Engine, store: FileStore) {
  */
 export async function importProjectFile(engine: Engine, store: FileStore, file: Blob) {
   const project = await decodeProjectFile(new Uint8Array(await file.arrayBuffer()));
-  await projectSession.replacing(() => applyProject(engine, store, project));
-  // An imported project belongs to no saved one until it is saved.
-  projectSession.detach();
+  await openProject(engine, store, project);
 }
