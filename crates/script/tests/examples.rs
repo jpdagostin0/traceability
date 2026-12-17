@@ -272,7 +272,11 @@ fn every_manim_example_runs_across_its_timeline() {
             .unwrap_or_else(|e| panic!("{name}: {e}"))
             .clone();
         assert_ne!(info.config.title, "Untitled", "{name}");
-        assert!(info.config.duration > 5.0, "{name}: {}", info.config.duration);
+        assert!(
+            info.config.duration > 5.0,
+            "{name}: {}",
+            info.config.duration
+        );
         assert!(!info.config.camera.is_empty(), "{name}");
         let frames = 60;
         let mut drawn = 0;
@@ -301,11 +305,19 @@ fn the_linear_transformation_moves_the_basis_vectors() {
     let view = info.config.view;
     assert_eq!(
         (view.projection, view.orbit, view.background),
-        (pipeline_script::config::Projection::Orthographic, false, Some(0))
+        (
+            pipeline_script::config::Projection::Orthographic,
+            false,
+            Some(0)
+        )
     );
     // At the end i-hat points at (1, -2): some green vertex lies near there.
     let frame = runtime.frame(info.config.duration).unwrap();
-    let green = [0x83 as f32 / 255.0, 0xc1 as f32 / 255.0, 0x67 as f32 / 255.0];
+    let green = [
+        0x83 as f32 / 255.0,
+        0xc1 as f32 / 255.0,
+        0x67 as f32 / 255.0,
+    ];
     let near = frame
         .drawing
         .positions

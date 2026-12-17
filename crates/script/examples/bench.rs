@@ -12,7 +12,9 @@ fn main() {
         env!("CARGO_MANIFEST_DIR"),
         "/../../lua/examples/default.lua"
     );
-    let path = std::env::args().nth(1).unwrap_or_else(|| default.to_owned());
+    let path = std::env::args()
+        .nth(1)
+        .unwrap_or_else(|| default.to_owned());
     let source = std::fs::read_to_string(&path).expect("the script");
     let mut runtime = Runtime::new();
     runtime.load(&source).expect("the script loads");
@@ -37,10 +39,7 @@ fn main() {
     println!("SampleTimeline(128): {per_sample:.3} ms");
 
     let mut responder = pipeline_script::Responder::new();
-    responder
-        .runtime()
-        .load(&source)
-        .expect("the script loads");
+    responder.runtime().load(&source).expect("the script loads");
     let request = evaluate_request(duration / 2.0);
     let start = Instant::now();
     for _ in 0..evaluations {
