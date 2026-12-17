@@ -1,0 +1,202 @@
+% Adapted from 3Blue1Brown's "The essence of calculus"
+% (Essence of Calculus, chapter 1; scenes in _2017/eoc/chapter1.py of
+% github.com/3b1b/videos). CC BY-NC-SA 4.0, see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{The Essence of Calculus}
+\author{Essence of Calculus, Chapter 1}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Calculus is the art of answering a hard question about a whole by cutting it
+into many small pieces, each of which is easy, and then asking what happens as
+the pieces shrink. This chapter works through one example from start to
+finish: the area of a disc. Along the way the two central ideas of the subject
+appear on their own. Adding up many thin slices leads to the \emph{integral},
+and asking how fast an accumulated area grows leads to the \emph{derivative}.
+The scene beside the text plays the whole argument.
+\end{abstract}
+
+\section{Cutting a disc into rings}\label{sec:rings}
+Everybody knows that a disc of radius $R$ has area $\pi R^2$. Imagine that you
+did not, and had to work it out. What makes the problem hard is that a disc is
+round, and the only areas we can compute directly are those of straight-edged
+shapes such as rectangles and triangles.
+
+So we cut the disc into concentric rings, each of the same small thickness
+$dr$. In the scene $R = 2$ and there are ten rings of thickness $dr = 0.2$.
+Take one of them, with inner radius $r$. Unrolled, it is almost a thin
+rectangle: one side is the circumference $2\pi r$ and the other is the
+thickness $dr$. So
+\begin{equation}\label{eq:ring}
+  \text{area of the ring} \approx 2\pi r \, dr .
+\end{equation}
+The approximation is not exact. A ring with radii $r$ and $r + dr$ has area
+exactly $\pi (r + dr)^2 - \pi r^2 = 2\pi r\,dr + \pi\,dr^2$: its outer edge is a
+little longer than its inner one. The error term $\pi\,dr^2$ is what makes the
+picture interesting. It is small even compared to $dr$, so when $dr$ is tiny,
+it barely matters.
+
+\begin{figure}
+  \centering
+  \pview[time=7, width=0.8]
+  \caption{The disc of radius $R = 2$ cut into ten rings; the ring with inner
+    radius $r = 1.2$ is outlined.}
+  \label{fig:rings}
+\end{figure}
+
+\section{From rings to a triangle}\label{sec:triangle}
+Now unroll every ring and stand it upright on an axis that records its radius:
+the ring with inner radius $r$ becomes a bar of width $dr$ standing at $r$,
+with height $2\pi r$. The total area of the bars approximates the area of the
+disc. Their tops follow the straight line $y = 2\pi r$, because circumference
+grows in proportion to the radius (Figure~\ref{fig:bars}).
+
+\begin{figure}
+  \centering
+  \pview[time=17, width=0.8]
+  \caption{The ten rings unrolled into bars of width $0.2$ under the line
+    $y = 2\pi r$.}
+  \label{fig:bars}
+\end{figure}
+
+\textbf{Worked example.} With $R = 2$ and $dr = 0.2$ the bars stand at
+$r = 0, 0.2, 0.4, \ldots, 1.8$, so their total area is
+\begin{equation*}
+  \sum_{k=0}^{9} 2\pi (0.2k)(0.2)
+  = 2\pi (0.2)(0.2)(0 + 1 + \cdots + 9) = 0.08\pi \cdot 45 = 3.6\pi \approx 11.31 .
+\end{equation*}
+The true area is $4\pi \approx 12.57$. The gap is exactly the ten error terms
+$\pi\,dr^2$ from Section~\ref{sec:rings}: $10 \cdot \pi (0.2)^2 = 0.4\pi$.
+With forty rings of thickness $dr = 0.05$ the same computation gives
+$2\pi (0.05)^2 (0 + 1 + \cdots + 39) = 0.005\pi \cdot 780 = 3.9\pi \approx 12.25$,
+and the gap shrinks to $0.1\pi$. In general $N$ rings of thickness
+$dr = R/N$ miss the area by $N\pi\,dr^2 = \pi R\,dr$, which goes to zero
+with $dr$. Each individual error shrinks like $dr^2$, while the number of
+rings grows only like $1/dr$.
+
+As $dr$ shrinks the staircase of bars fills out the triangle under the line,
+with base $R$ and height $2\pi R$ (Figure~\ref{fig:triangle}). That triangle
+we can measure:
+\begin{equation}\label{eq:area}
+  \text{area of the disc} = \tfrac12 \cdot R \cdot 2\pi R = \pi R^2 .
+\end{equation}
+
+\begin{figure}
+  \centering
+  \pview[time=25, width=0.8]
+  \caption{In the limit the bars fill the triangle under $y = 2\pi r$, whose
+    area $\tfrac12 \cdot R \cdot 2\pi R$ is the area of the disc.}
+  \label{fig:triangle}
+\end{figure}
+
+\section{Integrals: sums of thin slices}\label{sec:integral}
+Look again at what we did. The question ``what is the area of the disc?''
+became the question ``what is the area under the graph of $2\pi r$ between
+$0$ and $R$?'', and we answered it by approximating that area with thin
+rectangles and letting their width go to zero. This is the pattern of a great
+many problems in mathematics and physics: distance travelled from a varying
+speed, work done by a varying force, mass from a varying density. Each is a
+sum of products ``rate times small step'', in the limit of small steps.
+
+\begin{quote}
+\textbf{Definition (integral, informal).} For a function $f$ on an interval
+$[a, b]$, cut the interval into $N$ steps of width $dx = (b - a)/N$ at points
+$x_0, x_1, \ldots, x_{N-1}$. The \emph{integral} of $f$ from $a$ to $b$ is the
+limit of the sums
+\begin{equation*}
+  \int_a^b f(x)\,dx = \lim_{N \to \infty} \sum_{k=0}^{N-1} f(x_k)\,dx ,
+\end{equation*}
+the signed area between the graph of $f$ and the $x$-axis.
+\end{quote}
+
+The elongated S stands for \emph{sum}, and $dx$ reminds us of the width of
+the slices. In this notation the disc calculation reads
+$\int_0^R 2\pi r\,dr = \pi R^2$. Sums like the ones above are called
+\emph{Riemann sums}; Chapter~8 of this series examines when and how fast they
+converge.
+
+\section{Area as a function, and its rate of change}\label{sec:rate}
+The triangle was lucky: its area has a formula. What about the area under a
+parabola $y = x^2$? Here no familiar shape comes to the rescue. The trick is
+to stop asking about one area and to study all of them at once. Let $A(x)$ be
+the area under $y = x^2$ between $0$ and $x$. Push $x$ a little to the right,
+to $x + dx$. The area grows by a thin sliver, $dA$, which is very nearly a
+rectangle of width $dx$ and height $x^2$:
+\begin{equation}\label{eq:dA}
+  dA \approx x^2\,dx, \qquad\text{that is}\qquad \frac{dA}{dx} \approx x^2 .
+\end{equation}
+The approximation gets better as $dx$ shrinks, and in the limit it becomes
+exact: \emph{the rate at which the area grows equals the height of the graph}.
+The ratio $dA/dx$ in the limit is the \emph{derivative} of $A$, the subject
+of the next chapter.
+
+\textbf{Worked example.} Take $x = 1.5$, where $x^2 = 2.25$. Using the
+value $A(x) = x^3/3$ (which we justify below), the sliver for $dx = 0.4$ has area
+$(1.9^3 - 1.5^3)/3 = (6.859 - 3.375)/3 \approx 1.1613$, and the ratio
+$dA/dx \approx 2.903$, well above $2.25$ because the graph rises across the
+wide sliver. For $dx = 0.01$ the sliver has area
+$(1.51^3 - 1.5^3)/3 \approx 0.022650$ and $dA/dx \approx 2.2650$, within
+$0.015$ of $x^2$. The scene shows the same ratio as $dx$ shrinks, then moves
+$x$ to show that the ratio tracks $x^2$ wherever we stand
+(Figure~\ref{fig:dA}).
+
+\begin{figure}
+  \centering
+  \pview[time=35, width=0.8]
+  \caption{The area $A(x)$ under $y = x^2$ and the sliver $dA$ added when
+    $x$ grows by $dx$; the readout compares $dA/dx$ with $x^2$.}
+  \label{fig:dA}
+\end{figure}
+
+Equation \eqref{eq:dA} turns the area problem around. Instead of computing
+$A$ directly, we look for a function whose rate of change is $x^2$. Rates of
+change of powers are the subject of Chapter~3: there we will see that $x^3/3$
+grows at rate $x^2$, and since $A(0) = 0$ this pins down $A(x) = x^3/3$. For
+example, the area under the parabola from $0$ to $3$ is $27/3 = 9$.
+
+\section{The two halves of calculus}\label{sec:halves}
+The disc and the parabola show the two halves of calculus and the bridge
+between them. Integrals add up infinitely many infinitely thin pieces;
+derivatives measure instantaneous rates of change. The \emph{fundamental
+theorem of calculus}, the subject of Chapter~8, says that they undo each
+other: the rate of change of an accumulated area is the height of the graph.
+Everything in between, the paradox of the instantaneous rate, the rules for
+derivatives, and the special role of the number $e$, is about making those two
+ideas precise and learning to compute with them.
+
+\section*{Exercises}
+\begin{enumerate}
+  \item Repeat the worked example of Section~\ref{sec:triangle} with twenty
+    rings ($dr = 0.1$, $R = 2$). What is the sum of the bars, and how far is
+    it from $4\pi$?
+  \item Use the \emph{outer} radius $r + dr$ of each ring instead of the inner
+    one, again with $R = 2$ and $dr = 0.2$. Is the result too large or too
+    small? Together with the worked example, what does that say about $\pi R^2$?
+  \item Let $A(x)$ be the area under the line $y = x$ from $0$ to $x$. Find
+    $A(x)$ from the shape of the region and check that $dA/dx = x$.
+  \item Estimate the area under $y = x^2$ from $0$ to $2$ with four
+    rectangles of width $0.5$, once with left endpoints and once with right
+    endpoints. Compare with $8/3$.
+  \item Explain in a sentence why the total error in the ring sum shrinks
+    even though the number of rings grows.
+\end{enumerate}
+
+\textbf{Answers.}
+(1) $2\pi(0.1)^2(0 + 1 + \cdots + 19) = 0.02\pi \cdot 190 = 3.8\pi \approx 11.94$;
+the gap is $0.2\pi = \pi R\,dr$.
+(2) $2\pi(0.2)^2(1 + 2 + \cdots + 10) = 0.08\pi \cdot 55 = 4.4\pi$, too large;
+so $3.6\pi < \text{area} < 4.4\pi$, and both bounds close in on $4\pi$.
+(3) The region is a right triangle with legs $x$ and $x$, so $A(x) = x^2/2$;
+growing $x$ by $dx$ adds a sliver of area about $x\,dx$.
+(4) Left: $0.5(0 + 0.25 + 1 + 2.25) = 1.75$; right:
+$0.5(0.25 + 1 + 2.25 + 4) = 3.75$; the exact value $8/3 \approx 2.667$ lies
+between them.
+(5) Each ring's error is $\pi\,dr^2$ and there are $R/dr$ rings, so the total
+is $\pi R\,dr$: one factor of $dr$ survives.
+
+\end{document}

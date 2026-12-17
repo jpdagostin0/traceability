@@ -1,0 +1,173 @@
+% Adapted from 3Blue1Brown's "Visualizing the chain rule and product rule"
+% (Essence of Calculus, chapter 4; scenes in _2017/eoc/chapter4.py of
+% github.com/3b1b/videos). CC BY-NC-SA 4.0, see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{Visualizing the Chain Rule and Product Rule}
+\author{Essence of Calculus, Chapter 4}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The last chapter found the derivatives of a few basic functions. Most
+functions met in practice are built from those by adding, multiplying and
+composing them, and three rules say how derivatives behave under these
+operations. Each rule has a picture that makes it obvious. Sums stack graphs
+on top of each other; products are areas of boxes whose width and height
+both change; compositions are chains of number lines, each of which stretches
+a small nudge by its own factor.
+\end{abstract}
+
+\section{Sums}\label{sec:sum}
+Let $f(x) = g(x) + h(x)$, for example $\sin x + x^2$. Draw the graph of $f$ by
+stacking, above each $x$, a bar of height $h(x)$ on top of a bar of height
+$g(x)$. Nudge $x$ by $dx$: the lower bar changes by $dg$, the upper bar by
+$dh$, and the total height by $df = dg + dh$. Dividing by $dx$,
+\begin{equation}\label{eq:sum}
+  \frac{d}{dx}\bigl(g + h\bigr) = \frac{dg}{dx} + \frac{dh}{dx} .
+\end{equation}
+For $\sin x + x^2$ the derivative is $\cos x + 2x$; at $x = 1$ that is
+$0.5403 + 2 = 2.5403$. In the same way a constant factor scales every change by
+the same factor: $\frac{d}{dx}\,c\,g(x) = c\,\frac{dg}{dx}$.
+
+\section{Products as areas}\label{sec:product}
+For a product, the right picture is no longer a graph but an area. Let
+$f(x) = \sin(x)\,x^2$ be the area of a box of width $\sin x$ and height $x^2$
+(Figure~\ref{fig:product}). Increasing $x$ by $dx$ changes both sides at once:
+the width grows by $d(\sin x)$ and the height by $d(x^2)$. The box gains
+\begin{itemize}
+  \item a strip along the top, of area $\sin(x)\,d(x^2)$;
+  \item a strip along the side, of area $x^2\,d(\sin x)$;
+  \item a corner of area $d(\sin x)\,d(x^2)$, a product of two small
+    changes, hence negligible.
+\end{itemize}
+
+\begin{figure}
+  \centering
+  \pview[time=8.5, width=0.8]
+  \caption{The box of width $\sin x$ and height $x^2$ at $x = 1$, nudged by
+    $dx = 0.15$: the top strip (red), the side strip (green) and the corner.}
+  \label{fig:product}
+\end{figure}
+
+\begin{quote}
+\textbf{Product rule.} If $f = g\,h$, then $df = g\,dh + h\,dg$, that is
+\begin{equation*}
+  \frac{d}{dx}\bigl(g(x)\,h(x)\bigr) = g(x)\,h'(x) + h(x)\,g'(x) .
+\end{equation*}
+Mnemonic: \emph{left d-right plus right d-left}.
+\end{quote}
+
+For our box, $\frac{d}{dx}\sin(x)\,x^2 = \sin(x)\cdot 2x + x^2\cos(x)$.
+
+\textbf{Worked example.} At $x = 1$, $\sin 1 = 0.8415$ and $\cos 1 = 0.5403$,
+so the rule gives $f'(1) = 0.8415 \cdot 2 + 1 \cdot 0.5403 = 2.2232$. With the
+exaggerated nudge $dx = 0.15$ in the scene, the top strip has area
+$0.8415 \cdot (1.15^2 - 1) = 0.2714$, the side strip
+$1 \cdot (\sin 1.15 - \sin 1) = 0.0713$, and the box grows in total by
+$0.3657$; the corner, $0.0230$, is still visible. With $dx = 0.02$ the strips
+are $0.0340$ and $0.0106$, the total is $0.0451$, and the corner has shrunk to
+$0.0004$. The ratio $0.0451 / 0.02 = 2.253$ is close to $2.2232$
+(Figure~\ref{fig:product-small}).
+
+\begin{figure}
+  \centering
+  \pview[time=13, width=0.8]
+  \caption{With $dx = 0.02$ the strips are thin and the corner is invisible.}
+  \label{fig:product-small}
+\end{figure}
+
+\section{Compositions as chains of number lines}\label{sec:chain}
+Now consider $f(x) = \sin(x^2)$: first square, then take the sine. A graph
+does not show the two steps separately, so draw three number lines instead,
+one for $x$, one for $u = x^2$, and one for $\sin(u)$ (Figure~\ref{fig:chain}).
+A point $x$ on the first line goes to $u = x^2$ on the second and to
+$\sin(u)$ on the third.
+
+Nudge $x$ by $dx$. On the second line the image moves by
+$d(x^2) \approx 2x\,dx$: the squaring step stretches every small nudge by the
+factor $2x$. On the third line the image moves by
+$d(\sin u) \approx \cos(u)\,du$: the sine step stretches nudges near $u$ by
+the factor $\cos u$. Stretching twice multiplies the factors:
+\begin{equation*}
+  d\bigl(\sin(x^2)\bigr) \approx \cos(x^2)\, d(x^2) \approx \cos(x^2) \cdot 2x\, dx .
+\end{equation*}
+
+\begin{figure}
+  \centering
+  \pview[time=24, width=0.8]
+  \caption{The nudge $dx = 0.1$ at $x = 1.5$ (yellow) becomes $d(x^2) = 0.31$
+    (red) and then $d\sin(x^2) = -0.229$ (green).}
+  \label{fig:chain}
+\end{figure}
+
+\begin{quote}
+\textbf{Chain rule.} If $f(x) = g(h(x))$, then
+\begin{equation*}
+  \frac{df}{dx} = g'\bigl(h(x)\bigr) \cdot h'(x),
+  \qquad\text{or, with } u = h(x),\qquad
+  \frac{df}{dx} = \frac{dg}{du}\,\frac{du}{dx} .
+\end{equation*}
+The outer derivative is evaluated \emph{at the inner value} $u = h(x)$.
+\end{quote}
+
+The Leibniz form $\frac{dg}{du}\frac{du}{dx}$ looks like a fraction in which
+$du$ cancels, and the number lines show why that is a good guide: $du$ really
+is the same small nudge, produced by the first step and fed to the second.
+
+\textbf{Worked example.} At $x = 1.5$, $u = 2.25$ and $\cos 2.25 = -0.6282$, so
+the chain rule gives $f'(1.5) = -0.6282 \cdot 3 = -1.885$. The negative sign
+means the third point moves \emph{left} when $x$ moves right: near $u = 2.25$
+the sine is decreasing. In the scene, $dx = 0.1$ moves $u$ by exactly
+$1.6^2 - 2.25 = 0.31$, against the estimate $2x\,dx = 0.3$, and moves
+$\sin u$ by $\sin 2.56 - \sin 2.25 = -0.2287$. The ratio $-2.287$ approaches
+$-1.885$ as $dx$ shrinks: $-1.926$ for $dx = 0.01$, $-1.905$ for
+$dx = 0.005$. At $x = 0.8$ the rule gives $\cos(0.64) \cdot 1.6 = 1.283$
+(Figure~\ref{fig:chain-small}).
+
+\begin{figure}
+  \centering
+  \pview[time=32, width=0.8]
+  \caption{At $x = 0.8$ with $dx = 0.005$: the measured ratio $1.284$ against
+    $\cos(x^2)\,2x = 1.283$.}
+  \label{fig:chain-small}
+\end{figure}
+
+\section{Using the rules together}\label{sec:together}
+The three rules, with the derivatives of Chapter~3, handle any expression
+built from powers and trigonometric functions. The main skill is reading the
+structure of an expression from the outside in. For example,
+$\sqrt{1 + x^2}$ is a square root applied to $1 + x^2$, so
+\begin{equation*}
+  \frac{d}{dx}\sqrt{1 + x^2} = \frac{1}{2\sqrt{1 + x^2}} \cdot 2x = \frac{x}{\sqrt{1 + x^2}},
+\end{equation*}
+which is $2/\sqrt5 \approx 0.894$ at $x = 2$. Mistakes usually come from
+forgetting the inner derivative, the $2x$ above, or from evaluating the outer
+derivative at $x$ instead of at the inner value.
+
+\section*{Exercises}
+\begin{enumerate}
+  \item Differentiate $x^3 \sin x$ and evaluate at $x = \pi/2$.
+  \item Differentiate $\sin(x)^2$ in two ways: as the product
+    $\sin x \cdot \sin x$ and with the chain rule. Do the answers agree?
+  \item Differentiate $\cos(3x)$ and $(1 + 2x)^5$.
+  \item Using the box picture, explain why $\frac{d}{dx}\bigl(g(x)\bigr)^2 =
+    2g(x)\,g'(x)$.
+  \item In the number-line picture for $\sin(x^2)$, at which $x > 0$ does a
+    nudge $dx$ produce no first-order change on the third line? Give the
+    smallest such $x$.
+\end{enumerate}
+
+\textbf{Answers.}
+(1) $3x^2 \sin x + x^3 \cos x$; at $\pi/2$: $3(\pi/2)^2 \approx 7.402$.
+(2) Both give $2\sin x \cos x$.
+(3) $-3\sin(3x)$ and $10(1 + 2x)^4$.
+(4) A square of side $g$ gains two strips $g\,dg$ (Chapter~3), and
+$dg = g'(x)\,dx$.
+(5) Where $\cos(x^2) = 0$, first at $x^2 = \pi/2$, so $x = \sqrt{\pi/2}
+\approx 1.2533$.
+
+\end{document}

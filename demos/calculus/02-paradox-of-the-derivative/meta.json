@@ -1,0 +1,20 @@
+{
+  "title": "The paradox of the derivative",
+  "series": "calculus",
+  "order": 2,
+  "summary": "An instantaneous speed seems to need two moments but is defined at one. Shrinking the interval of a secant line turns average rates into the derivative, the slope of the tangent, here for s(t) = t cubed.",
+  "level": "introductory",
+  "sources": [
+    {
+      "file": "_2017/eoc/chapter2.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2017/eoc/chapter2.py"
+    }
+  ],
+  "video": {
+    "title": "The paradox of the derivative | Chapter 2, Essence of calculus",
+    "url": "https://www.youtube.com/watch?v=9vKqVkMQHKk"
+  },
+  "thumbnail": {
+    "time": 12
+  }
+}

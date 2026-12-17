@@ -1,0 +1,20 @@
+{
+  "title": "Derivative formulas through geometry",
+  "series": "calculus",
+  "order": 3,
+  "summary": "Nudge a square, a cube, a rectangle of fixed area and a point on the unit circle, and the derivatives of x squared, x cubed, 1/x and sin come straight out of the pictures.",
+  "level": "introductory",
+  "sources": [
+    {
+      "file": "_2017/eoc/chapter3.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2017/eoc/chapter3.py"
+    }
+  ],
+  "video": {
+    "title": "Derivative formulas through geometry | Chapter 3, Essence of calculus",
+    "url": "https://www.youtube.com/watch?v=S0_qX4VJhMQ"
+  },
+  "thumbnail": {
+    "time": 19
+  }
+}

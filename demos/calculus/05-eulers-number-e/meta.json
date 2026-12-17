@@ -1,0 +1,20 @@
+{
+  "title": "What's so special about Euler's number e?",
+  "series": "calculus",
+  "order": 5,
+  "summary": "Every exponential a^t grows at a rate proportional to its own size. The constant depends on the base, and e is the one base for which it is exactly 1, which is why every exponential is best written as e to a multiple of t.",
+  "level": "introductory",
+  "sources": [
+    {
+      "file": "_2017/eoc/chapter5.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2017/eoc/chapter5.py"
+    }
+  ],
+  "video": {
+    "title": "What's so special about Euler's number e? | Chapter 5, Essence of calculus",
+    "url": "https://www.youtube.com/watch?v=m2MIpDrF7Es"
+  },
+  "thumbnail": {
+    "time": 29
+  }
+}
