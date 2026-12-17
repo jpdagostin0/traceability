@@ -1,22 +1,34 @@
 //! Times the requests the playground sends most often, on `default.lua` or
-//! the script given (project files are read from `lua/examples`).
+//! the script given. Every file under the script's folder (or `--files
+//! <dir>`) is a project file, by path relative to that folder, so `require`
+//! finds a chapter's modules as the app does.
 //!
-//! cargo run --release -p pipeline-script --example bench [script.lua]
+//! cargo run --release -p pipeline-script --example bench [--files <dir>] [script.lua]
 
+use std::path::{Path, PathBuf};
 use std::time::Instant;
 
-use pipeline_script::Runtime;
+use pipeline_script::{Files, Runtime};
 
 fn main() {
-    let default = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/../../lua/examples/default.lua"
-    );
-    let path = std::env::args()
-        .nth(1)
-        .unwrap_or_else(|| default.to_owned());
+    let mut script = None;
+    let mut root = None;
+    let mut args = std::env::args().skip(1);
+    while let Some(arg) = args.next() {
+        if arg == "--files" {
+            root = Some(PathBuf::from(args.next().expect("a folder after --files")));
+        } else {
+            script = Some(PathBuf::from(arg));
+        }
+    }
+    let path = script.unwrap_or_else(|| {
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../lua/examples/default.lua")
+    });
+    let root = root.unwrap_or_else(|| path.parent().unwrap_or(Path::new(".")).to_path_buf());
     let source = std::fs::read_to_string(&path).expect("the script");
+    let files = project_files(&root);
     let mut runtime = Runtime::new();
+    runtime.set_files(files.clone());
     runtime.load(&source).expect("the script loads");
     let duration = runtime.info().map_or(1.0, |i| i.config.duration);
 
@@ -39,6 +51,7 @@ fn main() {
     println!("SampleTimeline(128): {per_sample:.3} ms");
 
     let mut responder = pipeline_script::Responder::new();
+    responder.runtime().set_files(files);
     responder.runtime().load(&source).expect("the script loads");
     let request = evaluate_request(duration / 2.0);
     let start = Instant::now();
@@ -47,6 +60,27 @@ fn main() {
     }
     let per_request = start.elapsed().as_secs_f64() * 1e3 / f64::from(evaluations);
     println!("Evaluate request with encoding: {per_request:.3} ms");
+}
+
+/// Every file under `root`, by path relative to it.
+fn project_files(root: &Path) -> Files {
+    fn walk(dir: &Path, root: &Path, files: &mut Files) {
+        for entry in std::fs::read_dir(dir).expect("the files folder") {
+            let path = entry.expect("a folder entry").path();
+            if path.is_dir() {
+                walk(&path, root, files);
+            } else {
+                let relative = path.strip_prefix(root).expect("under the root");
+                let bytes = std::fs::read(&path).expect("a project file");
+                files
+                    .insert(&relative.to_string_lossy(), bytes)
+                    .expect("a project file path");
+            }
+        }
+    }
+    let mut files = Files::new();
+    walk(root, root, &mut files);
+    files
 }
 
 fn evaluate_request(time: f64) -> Vec<u8> {
