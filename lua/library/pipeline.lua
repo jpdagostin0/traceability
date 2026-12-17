@@ -61,6 +61,23 @@ pipeline = {}
 ---```
 ---@field draw? fun(pl: Pass)
 
+---@class pipeline
+---Annotates the frame, after pipeline.draw.
+---
+---Optional. Called with the same `pl`, its transform and colour reset, so
+---UV and world positions here are absolute. The viewport writes strokes
+---and labels drawn on the model into this function, creating it at the end
+---of the script when missing; keep hand-written annotations here too so
+---they stay apart from the geometry.
+---
+---```lua
+---function pipeline.annotate(pl)
+---  pl:label(0.25, 0.5, 'outer equator')
+---  pl:stroke({ 0.1, 0.5, 0.2, 0.45 }, { color = 0xa6e22e, width = 8 })
+---end
+---```
+---@field annotate? fun(pl: Pass)
+
 ---Read-only access to the files uploaded to the project. Paths are
 ---relative and `/`-separated; a leading `./` or `/` is ignored and `..` is
 ---rejected.
@@ -217,6 +234,9 @@ function pipeline.timeline.get(name, time) end
 ---@class Config
 
 ---@class Config
+---@field annotations Config.annotations
+
+---@class Config
 ---Name of the model.
 ---
 ---Shown in the playground and used to name exported files.
@@ -227,6 +247,33 @@ function pipeline.timeline.get(name, time) end
 
 ---@class Config
 ---@field surface Config.surface
+
+---@class Config.annotations
+---Most shapes automatic annotation labels, largest first.
+---@field limit integer
+
+---@class Config.annotations
+---Whether automatic annotation adds the total volume.
+---@field volume boolean
+
+---@class Config.annotations
+---Whether automatic annotation adds each shape's bounding box size.
+---@field bounds boolean
+
+---@class Config.annotations
+---Length unit of automatic annotations.
+---
+---Empty means the first track's unit with any `²` or `³` removed, so a
+---`volume` track in `cm³` gives `cm`.
+---@field unit string
+
+---@class Config.annotations
+---Labels every frame's shapes automatically.
+---
+---Each shape gets a callout with its name and key dimensions, plus one
+---for the total volume, as `pl:autoAnnotate` adds them; the other
+---`t.annotations` fields tune it.
+---@field auto boolean
 
 ---@class Config.timeline
 ---Length of the timeline in seconds.
@@ -325,7 +372,8 @@ function Pass:scale(x, y, z) end
 ---point outwards when the surface is closed.
 ---
 ---Options: `u = { min, max }` and `v = { min, max }` (both `{ 0, 1 }` by
----default) and `segments = { nu, nv }` (`t.surface.segments` by default).
+---default), `segments = { nu, nv }` (`t.surface.segments` by default) and
+---`name`, shown on hover and by automatic annotations.
 ---
 ---```lua
 ----- An ellipsoid
@@ -340,16 +388,19 @@ function Pass:surface(fn, opts) end
 ---Draws a sphere.
 ---
 ---Its poles lie on the y axis; `u` runs around it and `v` from the top pole
----to the bottom one. Tessellated with `t.surface.segments`.
+---to the bottom one. Tessellated with `t.surface.segments`. Like every
+---shape it takes an optional `{ name = '...' }`, shown on hover and by
+---automatic annotations.
 ---
 ---```lua
----pl:sphere(0, 1, 0, 0.5)
+---pl:sphere(0, 1, 0, 0.5, { name = 'head' })
 ---```
 ---@param x number Centre x.
 ---@param y number Centre y.
 ---@param z number Centre z.
 ---@param radius number Radius.
-function Pass:sphere(x, y, z, radius) end
+---@param opts? table `{ name = string }`.
+function Pass:sphere(x, y, z, radius, opts) end
 
 ---Draws a torus lying in the xz plane.
 ---
@@ -365,21 +416,194 @@ function Pass:sphere(x, y, z, radius) end
 ---@param z number Centre z.
 ---@param radius number Ring radius, from the centre to the middle of the tube.
 ---@param thickness number Tube radius.
-function Pass:torus(x, y, z, radius, thickness) end
+---@param opts? table `{ name = string }`.
+function Pass:torus(x, y, z, radius, thickness, opts) end
 
 ---Pins an annotation to the surface.
 ---
 ---The position is in UV space, `v` running from top to bottom, so the label
 ---stays on the same spot as the surface deforms. Text between dollar signs
----is typeset as TeX.
+---is typeset as TeX. Labels placed with the viewport's label tool are
+---written as this call into `pipeline.annotate`.
 ---
 ---```lua
 ---pl:label(0.25, 0.5, '$V = 2\\pi^2 R r^2$')
+---pl:label(0.6, 0.3, 'seam', { color = 0xf92672 })
 ---```
 ---@param u number Horizontal position, 0 to 1.
 ---@param v number Vertical position, 0 to 1.
 ---@param text string Label text with inline TeX.
-function Pass:label(u, v, text) end
+---@param opts? table `{ color = 0xRRGGBB }` for the border.
+function Pass:label(u, v, text, opts) end
+
+---Draws a freehand line on the surface.
+---
+---`points` holds `u, v` pairs in UV space like `pl:label`; neighbours
+---further apart than a quarter of the texture are not joined. Strokes
+---drawn with the viewport's pen are written as this call into
+---`pipeline.annotate`.
+---
+---```lua
+---pl:stroke({ 0.1, 0.5, 0.2, 0.45, 0.3, 0.5 }, { color = 0xa6e22e, width = 4 })
+---```
+---@param points number[] `{ u1, v1, u2, v2, ... }`.
+---@param opts? table `{ color = 0xRRGGBB, width = pixels }`, pink and 8 by default.
+function Pass:stroke(points, opts) end
+
+---Floats a label beside the model.
+---
+---The text faces the camera and is joined to the anchor point by a leader
+---line; it follows the current transform. `$...$` is typeset as TeX.
+---Without `offset` the text sits up and to the right of the anchor on
+---screen.
+---
+---```lua
+---pl:callout(1.2, 0, 0, 'outer equator', { offset = { 0.6, 0.4, 0 } })
+---```
+---@param x number Anchor x.
+---@param y number Anchor y.
+---@param z number Anchor z.
+---@param text string Text with inline TeX.
+---@param opts? table `{ offset = { dx, dy, dz }, color = 0xRRGGBB }`.
+function Pass:callout(x, y, z, text, opts) end
+
+---Labels the shapes of this frame automatically.
+---
+---Adds a callout per shape with its name and key dimensions (largest
+---shapes first, at most `limit`), and one with the total volume. Units
+---come from `unit`, or else the first track's unit (`u³` gives `u`).
+---`t.annotations.auto = true` does the same for every frame; pass `false`
+---to turn that off for this frame. Options left out take their values
+---from `t.annotations`.
+---
+---```lua
+---pl:autoAnnotate({ bounds = true, unit = 'cm' })
+---```
+---@param opts? table|boolean `{ limit = 6, volume = true, bounds = false, unit = '' }`, or `false`.
+function Pass:autoAnnotate(opts) end
+
+---Draws a cube.
+---
+---Axis-aligned before the transform, centred on `x, y, z`. Its UVs wrap
+---like a box's: the top face, then the four sides from the front (`+z`)
+---round to the right, then the bottom face, each band reading upright
+---from outside. Volume `size^3`.
+---
+---```lua
+---pl:cube(0, 0.5, 0, 1)
+---```
+---@param x number Centre x.
+---@param y number Centre y.
+---@param z number Centre z.
+---@param size number Edge length.
+---@param opts? table `{ name = string }`.
+function Pass:cube(x, y, z, size, opts) end
+
+---Draws a box.
+---
+---Axis-aligned before the transform, centred on `x, y, z`. UVs as for
+---`pl:cube`. Volume `width * height * depth`.
+---
+---```lua
+---pl:box(0, 0.25, 0, 2, 0.5, 1, { name = 'slab' })
+---```
+---@param x number Centre x.
+---@param y number Centre y.
+---@param z number Centre z.
+---@param width number Size along x.
+---@param height number Size along y.
+---@param depth number Size along z.
+---@param opts? table `{ name = string }`.
+function Pass:box(x, y, z, width, height, depth, opts) end
+
+---Draws a closed cylinder standing on the y axis.
+---
+---Centred on `x, y, z`. `u` runs around it; `v` runs over the top cap
+---from its centre, down the side, then over the bottom cap to its centre.
+---Uses `t.surface.segments[1]` segments around. Volume `pi r^2 h` (of the
+---inscribed prism, so slightly less).
+---
+---```lua
+---pl:cylinder(0, 1, 0, 0.5, 2)
+---```
+---@param x number Centre x.
+---@param y number Centre y.
+---@param z number Centre z.
+---@param radius number Radius.
+---@param height number Length along y.
+---@param opts? table `{ name = string }`.
+function Pass:cylinder(x, y, z, radius, height, opts) end
+
+---Draws a closed cone pointing up.
+---
+---The centre of its base is `x, y, z`; the apex is `height` above it. `v`
+---runs from the apex down the side, then over the base to its centre.
+---Volume `pi r^2 h / 3`.
+---
+---```lua
+---pl:cone(0, 0, 0, 0.6, 1.5)
+---```
+---@param x number Base centre x.
+---@param y number Base centre y.
+---@param z number Base centre z.
+---@param radius number Base radius.
+---@param height number From the base to the apex.
+---@param opts? table `{ name = string }`.
+function Pass:cone(x, y, z, radius, height, opts) end
+
+---Draws a capsule standing on the y axis.
+---
+---A cylinder with hemispherical caps, centred on `x, y, z`; `length` is
+---the distance between the centres of the caps, so it is `length + 2 r`
+---tall. Smooth all over; `v` runs from the top pole to the bottom one.
+---Volume `pi r^2 (length + 4 r / 3)`.
+---
+---```lua
+---pl:capsule(0, 0, 0, 0.4, 1)
+---```
+---@param x number Centre x.
+---@param y number Centre y.
+---@param z number Centre z.
+---@param radius number Radius of the tube and caps.
+---@param length number Length of the straight part.
+---@param opts? table `{ name = string }`.
+function Pass:capsule(x, y, z, radius, length, opts) end
+
+---Draws a flat rectangle lying in the xz plane, facing up.
+---
+---Centred on `x, y, z`. Seen from above, `u` runs along `+x` and `v`
+---along `+z`. Both sides are drawn. A plane encloses nothing, so it adds
+---no volume (its area still counts).
+---
+---```lua
+---pl:setColor(0x75715e)
+---pl:plane(0, -1, 0, 4, 4, { name = 'floor' })
+---```
+---@param x number Centre x.
+---@param y number Centre y.
+---@param z number Centre z.
+---@param width number Size along x.
+---@param depth number Size along z.
+---@param opts? table `{ name = string }`.
+function Pass:plane(x, y, z, width, depth, opts) end
+
+---Draws a flat rectangle standing in the xy plane, facing +z.
+---
+---Centred on `x, y, z`; `u` runs left to right and `v` top to bottom seen
+---from `+z`, so a label on it reads like a sign. Adds no volume, like
+---`pl:plane`.
+---
+---```lua
+---pl:rect(0, 1, -1, 2, 1)
+---pl:label(0.5, 0.5, 'Sign')
+---```
+---@param x number Centre x.
+---@param y number Centre y.
+---@param z number Centre z.
+---@param width number Size along x.
+---@param height number Size along y.
+---@param opts? table `{ name = string }`.
+function Pass:rect(x, y, z, width, height, opts) end
 
 ---A keyframed value returned by `pipeline.timeline.track`.
 ---@class Track

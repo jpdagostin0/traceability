@@ -86,6 +86,27 @@
                 "file": "crates/script/src/api/callbacks.rs",
                 "line": 90
               }
+            },
+            {
+              "id": "pipeline.annotate",
+              "name": "pipeline.annotate",
+              "kind": "callback",
+              "signature": "pipeline.annotate(pl)",
+              "brief": "Annotates the frame, after pipeline.draw.",
+              "description": "Optional. Called with the same `pl`, its transform and colour reset, so\nUV and world positions here are absolute. The viewport writes strokes\nand labels drawn on the model into this function, creating it at the end\nof the script when missing; keep hand-written annotations here too so\nthey stay apart from the geometry.\n\n```lua\nfunction pipeline.annotate(pl)\n  pl:label(0.25, 0.5, 'outer equator')\n  pl:stroke({ 0.1, 0.5, 0.2, 0.45 }, { color = 0xa6e22e, width = 8 })\nend\n```",
+              "params": [
+                {
+                  "name": "pl",
+                  "type": "Pass",
+                  "optional": false,
+                  "description": "The pass `pipeline.draw` filled."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/callbacks.rs",
+                "line": 110
+              }
             }
           ]
         },
@@ -485,6 +506,82 @@
           "summary": "The table `pipeline.conf(t)` receives. It arrives filled with the defaults\nbelow; set the fields you want to change.",
           "items": [
             {
+              "id": "Config.annotations.limit",
+              "name": "Config.annotations.limit",
+              "kind": "field",
+              "signature": "Config.annotations.limit",
+              "brief": "Most shapes automatic annotation labels, largest first.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "integer",
+                  "description": "Defaults to `6`; at most 100."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/annotate.rs",
+                "line": 16
+              }
+            },
+            {
+              "id": "Config.annotations.volume",
+              "name": "Config.annotations.volume",
+              "kind": "field",
+              "signature": "Config.annotations.volume",
+              "brief": "Whether automatic annotation adds the total volume.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "boolean",
+                  "description": "Defaults to `true`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/annotate.rs",
+                "line": 22
+              }
+            },
+            {
+              "id": "Config.annotations.bounds",
+              "name": "Config.annotations.bounds",
+              "kind": "field",
+              "signature": "Config.annotations.bounds",
+              "brief": "Whether automatic annotation adds each shape's bounding box size.",
+              "description": "",
+              "params": [],
+              "returns": [
+                {
+                  "type": "boolean",
+                  "description": "Defaults to `false`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/annotate.rs",
+                "line": 28
+              }
+            },
+            {
+              "id": "Config.annotations.unit",
+              "name": "Config.annotations.unit",
+              "kind": "field",
+              "signature": "Config.annotations.unit",
+              "brief": "Length unit of automatic annotations.",
+              "description": "Empty means the first track's unit with any `²` or `³` removed, so a\n`volume` track in `cm³` gives `cm`.",
+              "params": [],
+              "returns": [
+                {
+                  "type": "string",
+                  "description": "Defaults to `''`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/annotate.rs",
+                "line": 37
+              }
+            },
+            {
               "id": "Config.title",
               "name": "Config.title",
               "kind": "field",
@@ -500,7 +597,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 19
+                "line": 20
               }
             },
             {
@@ -519,7 +616,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 25
+                "line": 26
               }
             },
             {
@@ -538,7 +635,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 31
+                "line": 32
               }
             },
             {
@@ -557,7 +654,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 37
+                "line": 38
               }
             },
             {
@@ -576,7 +673,26 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 46
+                "line": 47
+              }
+            },
+            {
+              "id": "Config.annotations.auto",
+              "name": "Config.annotations.auto",
+              "kind": "field",
+              "signature": "Config.annotations.auto",
+              "brief": "Labels every frame's shapes automatically.",
+              "description": "Each shape gets a callout with its name and key dimensions, plus one\nfor the total volume, as `pl:autoAnnotate` adds them; the other\n`t.annotations` fields tune it.",
+              "params": [],
+              "returns": [
+                {
+                  "type": "boolean",
+                  "description": "Defaults to `false`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/config.rs",
+                "line": 57
               }
             }
           ]
@@ -622,7 +738,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 117
+                "line": 212
               }
             },
             {
@@ -636,7 +752,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 153
+                "line": 248
               }
             },
             {
@@ -650,7 +766,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 167
+                "line": 262
               }
             },
             {
@@ -664,7 +780,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 180
+                "line": 275
               }
             },
             {
@@ -697,7 +813,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 191
+                "line": 286
               }
             },
             {
@@ -736,7 +852,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 212
+                "line": 307
               }
             },
             {
@@ -769,7 +885,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 238
+                "line": 333
               }
             },
             {
@@ -778,7 +894,7 @@
               "kind": "method",
               "signature": "pl:surface(fn, opts)",
               "brief": "Tessellates a parametric surface.",
-              "description": "`fn` is called once per grid vertex with the surface parameters and\nreturns a point. Mesh UVs are the parameters remapped to 0..1 whatever\nthe ranges are, so labels follow the surface as it deforms. Normals are\nsmooth, including across a seam where the surface closes on itself, and\npoint outwards when the surface is closed.\n\nOptions: `u = { min, max }` and `v = { min, max }` (both `{ 0, 1 }` by\ndefault) and `segments = { nu, nv }` (`t.surface.segments` by default).\n\n```lua\n-- An ellipsoid\npl:surface(function(u, v)\n  return 1.5 * math.sin(v) * math.cos(u), math.cos(v), math.sin(v) * math.sin(u)\nend, { u = { 0, 2 * math.pi }, v = { 0, math.pi } })\n```",
+              "description": "`fn` is called once per grid vertex with the surface parameters and\nreturns a point. Mesh UVs are the parameters remapped to 0..1 whatever\nthe ranges are, so labels follow the surface as it deforms. Normals are\nsmooth, including across a seam where the surface closes on itself, and\npoint outwards when the surface is closed.\n\nOptions: `u = { min, max }` and `v = { min, max }` (both `{ 0, 1 }` by\ndefault), `segments = { nu, nv }` (`t.surface.segments` by default) and\n`name`, shown on hover and by automatic annotations.\n\n```lua\n-- An ellipsoid\npl:surface(function(u, v)\n  return 1.5 * math.sin(v) * math.cos(u), math.cos(v), math.sin(v) * math.sin(u)\nend, { u = { 0, 2 * math.pi }, v = { 0, math.pi } })\n```",
               "params": [
                 {
                   "name": "fn",
@@ -796,16 +912,16 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 265
+                "line": 361
               }
             },
             {
               "id": "Pass.sphere",
               "name": "pl:sphere",
               "kind": "method",
-              "signature": "pl:sphere(x, y, z, radius)",
+              "signature": "pl:sphere(x, y, z, radius, opts)",
               "brief": "Draws a sphere.",
-              "description": "Its poles lie on the y axis; `u` runs around it and `v` from the top pole\nto the bottom one. Tessellated with `t.surface.segments`.\n\n```lua\npl:sphere(0, 1, 0, 0.5)\n```",
+              "description": "Its poles lie on the y axis; `u` runs around it and `v` from the top pole\nto the bottom one. Tessellated with `t.surface.segments`. Like every\nshape it takes an optional `{ name = '...' }`, shown on hover and by\nautomatic annotations.\n\n```lua\npl:sphere(0, 1, 0, 0.5, { name = 'head' })\n```",
               "params": [
                 {
                   "name": "x",
@@ -830,19 +946,25 @@
                   "type": "number",
                   "optional": false,
                   "description": "Radius."
+                },
+                {
+                  "name": "opts",
+                  "type": "table",
+                  "optional": true,
+                  "description": "`{ name = string }`."
                 }
               ],
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 376
+                "line": 492
               }
             },
             {
               "id": "Pass.torus",
               "name": "pl:torus",
               "kind": "method",
-              "signature": "pl:torus(x, y, z, radius, thickness)",
+              "signature": "pl:torus(x, y, z, radius, thickness, opts)",
               "brief": "Draws a torus lying in the xz plane.",
               "description": "`u` runs around the ring and `v` around the tube. Its volume is\n`2 pi^2 R r^2` for ring radius `R` and tube radius `r`. Tessellated with\n`t.surface.segments`.\n\n```lua\npl:torus(0, 0, 0, 1.2, 0.4)\n```",
               "params": [
@@ -875,21 +997,27 @@
                   "type": "number",
                   "optional": false,
                   "description": "Tube radius."
+                },
+                {
+                  "name": "opts",
+                  "type": "table",
+                  "optional": true,
+                  "description": "`{ name = string }`."
                 }
               ],
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 397
+                "line": 522
               }
             },
             {
               "id": "Pass.label",
               "name": "pl:label",
               "kind": "method",
-              "signature": "pl:label(u, v, text)",
+              "signature": "pl:label(u, v, text, opts)",
               "brief": "Pins an annotation to the surface.",
-              "description": "The position is in UV space, `v` running from top to bottom, so the label\nstays on the same spot as the surface deforms. Text between dollar signs\nis typeset as TeX.\n\n```lua\npl:label(0.25, 0.5, '$V = 2\\\\pi^2 R r^2$')\n```",
+              "description": "The position is in UV space, `v` running from top to bottom, so the label\nstays on the same spot as the surface deforms. Text between dollar signs\nis typeset as TeX. Labels placed with the viewport's label tool are\nwritten as this call into `pipeline.annotate`.\n\n```lua\npl:label(0.25, 0.5, '$V = 2\\\\pi^2 R r^2$')\npl:label(0.6, 0.3, 'seam', { color = 0xf92672 })\n```",
               "params": [
                 {
                   "name": "u",
@@ -908,12 +1036,468 @@
                   "type": "string",
                   "optional": false,
                   "description": "Label text with inline TeX."
+                },
+                {
+                  "name": "opts",
+                  "type": "table",
+                  "optional": true,
+                  "description": "`{ color = 0xRRGGBB }` for the border."
                 }
               ],
               "returns": [],
               "source": {
-                "file": "crates/script/src/api/pass.rs",
-                "line": 422
+                "file": "crates/script/src/api/pass/annotations.rs",
+                "line": 81
+              }
+            },
+            {
+              "id": "Pass.stroke",
+              "name": "pl:stroke",
+              "kind": "method",
+              "signature": "pl:stroke(points, opts)",
+              "brief": "Draws a freehand line on the surface.",
+              "description": "`points` holds `u, v` pairs in UV space like `pl:label`; neighbours\nfurther apart than a quarter of the texture are not joined. Strokes\ndrawn with the viewport's pen are written as this call into\n`pipeline.annotate`.\n\n```lua\npl:stroke({ 0.1, 0.5, 0.2, 0.45, 0.3, 0.5 }, { color = 0xa6e22e, width = 4 })\n```",
+              "params": [
+                {
+                  "name": "points",
+                  "type": "number[]",
+                  "optional": false,
+                  "description": "`{ u1, v1, u2, v2, ... }`."
+                },
+                {
+                  "name": "opts",
+                  "type": "table",
+                  "optional": true,
+                  "description": "`{ color = 0xRRGGBB, width = pixels }`, pink and 8 by default."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass/annotations.rs",
+                "line": 111
+              }
+            },
+            {
+              "id": "Pass.callout",
+              "name": "pl:callout",
+              "kind": "method",
+              "signature": "pl:callout(x, y, z, text, opts)",
+              "brief": "Floats a label beside the model.",
+              "description": "The text faces the camera and is joined to the anchor point by a leader\nline; it follows the current transform. `$...$` is typeset as TeX.\nWithout `offset` the text sits up and to the right of the anchor on\nscreen.\n\n```lua\npl:callout(1.2, 0, 0, 'outer equator', { offset = { 0.6, 0.4, 0 } })\n```",
+              "params": [
+                {
+                  "name": "x",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Anchor x."
+                },
+                {
+                  "name": "y",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Anchor y."
+                },
+                {
+                  "name": "z",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Anchor z."
+                },
+                {
+                  "name": "text",
+                  "type": "string",
+                  "optional": false,
+                  "description": "Text with inline TeX."
+                },
+                {
+                  "name": "opts",
+                  "type": "table",
+                  "optional": true,
+                  "description": "`{ offset = { dx, dy, dz }, color = 0xRRGGBB }`."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass/annotations.rs",
+                "line": 156
+              }
+            },
+            {
+              "id": "Pass.autoAnnotate",
+              "name": "pl:autoAnnotate",
+              "kind": "method",
+              "signature": "pl:autoAnnotate(opts)",
+              "brief": "Labels the shapes of this frame automatically.",
+              "description": "Adds a callout per shape with its name and key dimensions (largest\nshapes first, at most `limit`), and one with the total volume. Units\ncome from `unit`, or else the first track's unit (`u³` gives `u`).\n`t.annotations.auto = true` does the same for every frame; pass `false`\nto turn that off for this frame. Options left out take their values\nfrom `t.annotations`.\n\n```lua\npl:autoAnnotate({ bounds = true, unit = 'cm' })\n```",
+              "params": [
+                {
+                  "name": "opts",
+                  "type": "table|boolean",
+                  "optional": true,
+                  "description": "`{ limit = 6, volume = true, bounds = false, unit = '' }`, or `false`."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass/annotations.rs",
+                "line": 199
+              }
+            },
+            {
+              "id": "Pass.cube",
+              "name": "pl:cube",
+              "kind": "method",
+              "signature": "pl:cube(x, y, z, size, opts)",
+              "brief": "Draws a cube.",
+              "description": "Axis-aligned before the transform, centred on `x, y, z`. Its UVs wrap\nlike a box's: the top face, then the four sides from the front (`+z`)\nround to the right, then the bottom face, each band reading upright\nfrom outside. Volume `size^3`.\n\n```lua\npl:cube(0, 0.5, 0, 1)\n```",
+              "params": [
+                {
+                  "name": "x",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Centre x."
+                },
+                {
+                  "name": "y",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Centre y."
+                },
+                {
+                  "name": "z",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Centre z."
+                },
+                {
+                  "name": "size",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Edge length."
+                },
+                {
+                  "name": "opts",
+                  "type": "table",
+                  "optional": true,
+                  "description": "`{ name = string }`."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass/solids.rs",
+                "line": 78
+              }
+            },
+            {
+              "id": "Pass.box",
+              "name": "pl:box",
+              "kind": "method",
+              "signature": "pl:box(x, y, z, width, height, depth, opts)",
+              "brief": "Draws a box.",
+              "description": "Axis-aligned before the transform, centred on `x, y, z`. UVs as for\n`pl:cube`. Volume `width * height * depth`.\n\n```lua\npl:box(0, 0.25, 0, 2, 0.5, 1, { name = 'slab' })\n```",
+              "params": [
+                {
+                  "name": "x",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Centre x."
+                },
+                {
+                  "name": "y",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Centre y."
+                },
+                {
+                  "name": "z",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Centre z."
+                },
+                {
+                  "name": "width",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Size along x."
+                },
+                {
+                  "name": "height",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Size along y."
+                },
+                {
+                  "name": "depth",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Size along z."
+                },
+                {
+                  "name": "opts",
+                  "type": "table",
+                  "optional": true,
+                  "description": "`{ name = string }`."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass/solids.rs",
+                "line": 109
+              }
+            },
+            {
+              "id": "Pass.cylinder",
+              "name": "pl:cylinder",
+              "kind": "method",
+              "signature": "pl:cylinder(x, y, z, radius, height, opts)",
+              "brief": "Draws a closed cylinder standing on the y axis.",
+              "description": "Centred on `x, y, z`. `u` runs around it; `v` runs over the top cap\nfrom its centre, down the side, then over the bottom cap to its centre.\nUses `t.surface.segments[1]` segments around. Volume `pi r^2 h` (of the\ninscribed prism, so slightly less).\n\n```lua\npl:cylinder(0, 1, 0, 0.5, 2)\n```",
+              "params": [
+                {
+                  "name": "x",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Centre x."
+                },
+                {
+                  "name": "y",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Centre y."
+                },
+                {
+                  "name": "z",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Centre z."
+                },
+                {
+                  "name": "radius",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Radius."
+                },
+                {
+                  "name": "height",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Length along y."
+                },
+                {
+                  "name": "opts",
+                  "type": "table",
+                  "optional": true,
+                  "description": "`{ name = string }`."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass/solids.rs",
+                "line": 141
+              }
+            },
+            {
+              "id": "Pass.cone",
+              "name": "pl:cone",
+              "kind": "method",
+              "signature": "pl:cone(x, y, z, radius, height, opts)",
+              "brief": "Draws a closed cone pointing up.",
+              "description": "The centre of its base is `x, y, z`; the apex is `height` above it. `v`\nruns from the apex down the side, then over the base to its centre.\nVolume `pi r^2 h / 3`.\n\n```lua\npl:cone(0, 0, 0, 0.6, 1.5)\n```",
+              "params": [
+                {
+                  "name": "x",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Base centre x."
+                },
+                {
+                  "name": "y",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Base centre y."
+                },
+                {
+                  "name": "z",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Base centre z."
+                },
+                {
+                  "name": "radius",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Base radius."
+                },
+                {
+                  "name": "height",
+                  "type": "number",
+                  "optional": false,
+                  "description": "From the base to the apex."
+                },
+                {
+                  "name": "opts",
+                  "type": "table",
+                  "optional": true,
+                  "description": "`{ name = string }`."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass/solids.rs",
+                "line": 173
+              }
+            },
+            {
+              "id": "Pass.capsule",
+              "name": "pl:capsule",
+              "kind": "method",
+              "signature": "pl:capsule(x, y, z, radius, length, opts)",
+              "brief": "Draws a capsule standing on the y axis.",
+              "description": "A cylinder with hemispherical caps, centred on `x, y, z`; `length` is\nthe distance between the centres of the caps, so it is `length + 2 r`\ntall. Smooth all over; `v` runs from the top pole to the bottom one.\nVolume `pi r^2 (length + 4 r / 3)`.\n\n```lua\npl:capsule(0, 0, 0, 0.4, 1)\n```",
+              "params": [
+                {
+                  "name": "x",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Centre x."
+                },
+                {
+                  "name": "y",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Centre y."
+                },
+                {
+                  "name": "z",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Centre z."
+                },
+                {
+                  "name": "radius",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Radius of the tube and caps."
+                },
+                {
+                  "name": "length",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Length of the straight part."
+                },
+                {
+                  "name": "opts",
+                  "type": "table",
+                  "optional": true,
+                  "description": "`{ name = string }`."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass/solids.rs",
+                "line": 206
+              }
+            },
+            {
+              "id": "Pass.plane",
+              "name": "pl:plane",
+              "kind": "method",
+              "signature": "pl:plane(x, y, z, width, depth, opts)",
+              "brief": "Draws a flat rectangle lying in the xz plane, facing up.",
+              "description": "Centred on `x, y, z`. Seen from above, `u` runs along `+x` and `v`\nalong `+z`. Both sides are drawn. A plane encloses nothing, so it adds\nno volume (its area still counts).\n\n```lua\npl:setColor(0x75715e)\npl:plane(0, -1, 0, 4, 4, { name = 'floor' })\n```",
+              "params": [
+                {
+                  "name": "x",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Centre x."
+                },
+                {
+                  "name": "y",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Centre y."
+                },
+                {
+                  "name": "z",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Centre z."
+                },
+                {
+                  "name": "width",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Size along x."
+                },
+                {
+                  "name": "depth",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Size along z."
+                },
+                {
+                  "name": "opts",
+                  "type": "table",
+                  "optional": true,
+                  "description": "`{ name = string }`."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass/solids.rs",
+                "line": 239
+              }
+            },
+            {
+              "id": "Pass.rect",
+              "name": "pl:rect",
+              "kind": "method",
+              "signature": "pl:rect(x, y, z, width, height, opts)",
+              "brief": "Draws a flat rectangle standing in the xy plane, facing +z.",
+              "description": "Centred on `x, y, z`; `u` runs left to right and `v` top to bottom seen\nfrom `+z`, so a label on it reads like a sign. Adds no volume, like\n`pl:plane`.\n\n```lua\npl:rect(0, 1, -1, 2, 1)\npl:label(0.5, 0.5, 'Sign')\n```",
+              "params": [
+                {
+                  "name": "x",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Centre x."
+                },
+                {
+                  "name": "y",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Centre y."
+                },
+                {
+                  "name": "z",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Centre z."
+                },
+                {
+                  "name": "width",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Size along x."
+                },
+                {
+                  "name": "height",
+                  "type": "number",
+                  "optional": false,
+                  "description": "Size along y."
+                },
+                {
+                  "name": "opts",
+                  "type": "table",
+                  "optional": true,
+                  "description": "`{ name = string }`."
+                }
+              ],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass/solids.rs",
+                "line": 271
               }
             }
           ]
@@ -983,6 +1567,62 @@
           "summary": "Lua 5.1 scripting stage of the pipeline.\n\nA script is a Lua chunk that fills in callbacks on the global `pipeline`\ntable. `Runtime` loads it into a sandboxed Lua state and evaluates it\nat any time on its timeline into a [`Frame`]: a tessellated mesh, labels\npinned in UV space, the measured volume and area, and track values.\n`Responder` wraps the runtime in the FlatBuffers protocol of\n`schema/script.fbs`; in the browser it is exposed as `ScriptHost`.",
           "items": [
             {
+              "id": "pipeline_script.AutoOptions",
+              "name": "AutoOptions",
+              "kind": "struct",
+              "signature": "pub struct AutoOptions {\n    pub limit: u32,\n    pub volume: bool,\n    pub bounds: bool,\n    pub unit: String,\n}",
+              "brief": "What automatic annotation shows (t.annotations, pl:autoAnnotate).",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/annotate.rs",
+                "line": 11
+              }
+            },
+            {
+              "id": "pipeline_script.length_unit",
+              "name": "length_unit",
+              "kind": "function",
+              "signature": "pub fn length_unit(unit: &str) -> &str",
+              "brief": "The length unit a track unit implies: cm³ -> cm, u^2 -> u.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/annotate.rs",
+                "line": 52
+              }
+            },
+            {
+              "id": "pipeline_script.number",
+              "name": "number",
+              "kind": "function",
+              "signature": "pub fn number(x: f64) -> String",
+              "brief": "x with three significant digits and no trailing zeros.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/annotate.rs",
+                "line": 63
+              }
+            },
+            {
+              "id": "pipeline_script.annotate",
+              "name": "annotate",
+              "kind": "function",
+              "signature": "pub fn annotate(frame: &mut Frame, options: &AutoOptions, unit: &str)",
+              "brief": "Appends callouts for the shapes of frame to its callouts.",
+              "description": "Shapes are taken largest first, up to `options.limit`. Each callout is\nanchored on top of its shape and floats up and away from the middle of\nthe scene, fanned out so shapes sharing a centre do not share a spot.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/annotate.rs",
+                "line": 94
+              }
+            },
+            {
               "id": "pipeline_script.Pass.reset",
               "name": "Pass::reset",
               "kind": "method",
@@ -993,21 +1633,49 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/pass.rs",
-                "line": 48
+                "line": 72
+              }
+            },
+            {
+              "id": "pipeline_script.Pass.reset_state",
+              "name": "Pass::reset_state",
+              "kind": "method",
+              "signature": "pub fn reset_state(&mut self)",
+              "brief": "Restores the default transform and colour, keeping what was drawn.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/api/pass.rs",
+                "line": 87
               }
             },
             {
               "id": "pipeline_script.Config",
               "name": "Config",
               "kind": "struct",
-              "signature": "pub struct Config {\n    pub title: String,\n    pub duration: f64,\n    pub fps: f64,\n    pub looping: bool,\n    pub segments: Grid,\n}",
+              "signature": "pub struct Config {\n    pub title: String,\n    pub duration: f64,\n    pub fps: f64,\n    pub looping: bool,\n    pub segments: Grid,\n    pub auto_annotate: bool,\n    pub annotations: AutoOptions,\n}",
               "brief": "Script settings gathered by pipeline.conf.",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 12
+                "line": 13
+              }
+            },
+            {
+              "id": "pipeline_script.Config.annotations",
+              "name": "Config::annotations",
+              "kind": "field",
+              "signature": "pub annotations: AutoOptions",
+              "brief": "Options of automatic annotation (t.annotations).",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/config.rs",
+                "line": 60
               }
             },
             {
@@ -1182,7 +1850,7 @@
               "id": "pipeline_script.Label",
               "name": "Label",
               "kind": "struct",
-              "signature": "pub struct Label {\n    pub u: f32,\n    pub v: f32,\n    pub text: String,\n}",
+              "signature": "pub struct Label {\n    pub u: f32,\n    pub v: f32,\n    pub text: String,\n    pub color: Option<String>,\n}",
               "brief": "An annotation pinned to the surface at a point in UV space.",
               "description": "",
               "params": [],
@@ -1235,17 +1903,269 @@
               }
             },
             {
+              "id": "pipeline_script.Label.color",
+              "name": "Label::color",
+              "kind": "field",
+              "signature": "pub color: Option<String>",
+              "brief": "Border colour as #rrggbb, if set.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 18
+              }
+            },
+            {
+              "id": "pipeline_script.Stroke",
+              "name": "Stroke",
+              "kind": "struct",
+              "signature": "pub struct Stroke {\n    pub color: String,\n    pub width: f32,\n    pub points: Vec<f32>,\n}",
+              "brief": "A freehand stroke in UV space, drawn into the annotation texture.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 23
+              }
+            },
+            {
+              "id": "pipeline_script.Stroke.color",
+              "name": "Stroke::color",
+              "kind": "field",
+              "signature": "pub color: String",
+              "brief": "#rrggbb.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 25
+              }
+            },
+            {
+              "id": "pipeline_script.Stroke.width",
+              "name": "Stroke::width",
+              "kind": "field",
+              "signature": "pub width: f32",
+              "brief": "Line width in annotation texture pixels (the texture is 1024 wide).",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 27
+              }
+            },
+            {
+              "id": "pipeline_script.Stroke.points",
+              "name": "Stroke::points",
+              "kind": "field",
+              "signature": "pub points: Vec<f32>",
+              "brief": "u, v pairs.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 29
+              }
+            },
+            {
+              "id": "pipeline_script.Callout",
+              "name": "Callout",
+              "kind": "struct",
+              "signature": "pub struct Callout {\n    pub anchor: [f32; 3],\n    pub offset: Option<[f32; 3]>,\n    pub text: String,\n    pub color: Option<String>,\n    pub auto: bool,\n}",
+              "brief": "A label floating beside the model, joined to its anchor by a leader line.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 34
+              }
+            },
+            {
+              "id": "pipeline_script.Callout.anchor",
+              "name": "Callout::anchor",
+              "kind": "field",
+              "signature": "pub anchor: [f32; 3]",
+              "brief": "The anchor in world space.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 36
+              }
+            },
+            {
+              "id": "pipeline_script.Callout.offset",
+              "name": "Callout::offset",
+              "kind": "field",
+              "signature": "pub offset: Option<[f32; 3]>",
+              "brief": "Where the text floats, relative to the anchor, in world units; None leaves it to the viewport (up and to the right on screen).",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 39
+              }
+            },
+            {
+              "id": "pipeline_script.Callout.text",
+              "name": "Callout::text",
+              "kind": "field",
+              "signature": "pub text: String",
+              "brief": "Text with inline TeX between dollar signs.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 41
+              }
+            },
+            {
+              "id": "pipeline_script.Callout.color",
+              "name": "Callout::color",
+              "kind": "field",
+              "signature": "pub color: Option<String>",
+              "brief": "Border and leader colour as #rrggbb, if set.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 43
+              }
+            },
+            {
+              "id": "pipeline_script.Callout.auto",
+              "name": "Callout::auto",
+              "kind": "field",
+              "signature": "pub auto: bool",
+              "brief": "Made by automatic annotation rather than by the script.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 45
+              }
+            },
+            {
+              "id": "pipeline_script.Shape",
+              "name": "Shape",
+              "kind": "struct",
+              "signature": "pub struct Shape {\n    pub kind: &'static str,\n    pub name: String,\n    pub first_triangle: u32,\n    pub triangle_count: u32,\n    pub dimensions: Vec<(&'static str, f64)>,\n    pub min: [f32; 3],\n    pub max: [f32; 3],\n    pub volume: f64,\n}",
+              "brief": "One built-in shape or surface of a frame.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 50
+              }
+            },
+            {
+              "id": "pipeline_script.Shape.kind",
+              "name": "Shape::kind",
+              "kind": "field",
+              "signature": "pub kind: &'static str",
+              "brief": "sphere, box, surface, ...",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 52
+              }
+            },
+            {
+              "id": "pipeline_script.Shape.name",
+              "name": "Shape::name",
+              "kind": "field",
+              "signature": "pub name: String",
+              "brief": "The name option, or the kind.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 54
+              }
+            },
+            {
+              "id": "pipeline_script.Shape.first_triangle",
+              "name": "Shape::first_triangle",
+              "kind": "field",
+              "signature": "pub first_triangle: u32",
+              "brief": "First triangle of the shape in the frame mesh.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 56
+              }
+            },
+            {
+              "id": "pipeline_script.Shape.dimensions",
+              "name": "Shape::dimensions",
+              "kind": "field",
+              "signature": "pub dimensions: Vec<(&'static str, f64)>",
+              "brief": "Key dimensions as given, times the transform's mean scale.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 59
+              }
+            },
+            {
+              "id": "pipeline_script.Shape.min",
+              "name": "Shape::min",
+              "kind": "field",
+              "signature": "pub min: [f32; 3]",
+              "brief": "World-space bounds.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 61
+              }
+            },
+            {
+              "id": "pipeline_script.Shape.volume",
+              "name": "Shape::volume",
+              "kind": "field",
+              "signature": "pub volume: f64",
+              "brief": "Enclosed volume; 0 for flat shapes, which the frame volume leaves out.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 64
+              }
+            },
+            {
               "id": "pipeline_script.Frame",
               "name": "Frame",
               "kind": "struct",
-              "signature": "pub struct Frame {\n    pub time: f64,\n    pub mesh: Mesh,\n    pub labels: Vec<Label>,\n    pub volume: f64,\n    pub area: f64,\n    pub values: Vec<(Rc<Track>, f64)>,\n}",
+              "signature": "pub struct Frame {\n    pub time: f64,\n    pub mesh: Mesh,\n    pub labels: Vec<Label>,\n    pub strokes: Vec<Stroke>,\n    pub callouts: Vec<Callout>,\n    pub shapes: Vec<Shape>,\n    pub volume: f64,\n    pub area: f64,\n    pub values: Vec<(Rc<Track>, f64)>,\n}",
               "brief": "The scene at one point on the timeline.",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 21
+                "line": 69
               }
             },
             {
@@ -1259,7 +2179,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 23
+                "line": 71
               }
             },
             {
@@ -1273,7 +2193,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 25
+                "line": 73
               }
             },
             {
@@ -1287,7 +2207,49 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 27
+                "line": 75
+              }
+            },
+            {
+              "id": "pipeline_script.Frame.strokes",
+              "name": "Frame::strokes",
+              "kind": "field",
+              "signature": "pub strokes: Vec<Stroke>",
+              "brief": "Strokes from pl:stroke, in draw order.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 77
+              }
+            },
+            {
+              "id": "pipeline_script.Frame.callouts",
+              "name": "Frame::callouts",
+              "kind": "field",
+              "signature": "pub callouts: Vec<Callout>",
+              "brief": "Floating labels: pl:callout and automatic annotations.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 79
+              }
+            },
+            {
+              "id": "pipeline_script.Frame.shapes",
+              "name": "Frame::shapes",
+              "kind": "field",
+              "signature": "pub shapes: Vec<Shape>",
+              "brief": "What was drawn, in draw order.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/frame.rs",
+                "line": 81
               }
             },
             {
@@ -1295,13 +2257,13 @@
               "name": "Frame::volume",
               "kind": "field",
               "signature": "pub volume: f64",
-              "brief": "Enclosed volume (divergence theorem over the mesh).",
+              "brief": "Enclosed volume (divergence theorem over the mesh), without flat shapes.",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 29
+                "line": 83
               }
             },
             {
@@ -1315,7 +2277,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 31
+                "line": 85
               }
             },
             {
@@ -1329,7 +2291,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/frame.rs",
-                "line": 33
+                "line": 87
               }
             },
             {
@@ -1473,6 +2435,90 @@
               }
             },
             {
+              "id": "pipeline_script.UvRect",
+              "name": "UvRect",
+              "kind": "struct",
+              "signature": "pub struct UvRect {\n    pub u0: f64,\n    pub v0: f64,\n    pub u1: f64,\n    pub v1: f64,\n}",
+              "brief": "A rectangle of UV space: u0, v0 is where grid parameter (0, 0) lands and u1, v1 where (1, 1) lands.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh/patch.rs",
+                "line": 10
+              }
+            },
+            {
+              "id": "pipeline_script.UvRect.FULL",
+              "name": "UvRect::FULL",
+              "kind": "field",
+              "signature": "pub const FULL: UvRect",
+              "brief": "The whole unit square.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh/patch.rs",
+                "line": 19
+              }
+            },
+            {
+              "id": "pipeline_script.UvRect.band",
+              "name": "UvRect::band",
+              "kind": "method",
+              "signature": "pub fn band(v0: f64, v1: f64) -> UvRect",
+              "brief": "The full width of UV space between v0 and v1.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh/patch.rs",
+                "line": 27
+              }
+            },
+            {
+              "id": "pipeline_script.Patch",
+              "name": "Patch",
+              "kind": "struct",
+              "signature": "pub struct Patch {\n    pub grid: Grid,\n    pub points: Vec<DVec3>,\n    pub normals: Vec<DVec3>,\n    pub uv: UvRect,\n}",
+              "brief": "One smooth piece of a solid: a grid of points (u fastest) with their normals, in the shape's local frame.",
+              "description": "Seen from the side the normals face, `u` runs to the right and `v`\ndownwards, so text in the annotation texture reads the right way round.\nFaces are wound counter-clockwise from that side.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh/patch.rs",
+                "line": 44
+              }
+            },
+            {
+              "id": "pipeline_script.Patch.new",
+              "name": "Patch::new",
+              "kind": "method",
+              "signature": "pub fn new(grid: Grid, uv: UvRect, f: impl Fn(f64, f64) -> (DVec3, DVec3)) -> Patch",
+              "brief": "Samples f(u, v) -> (point, normal) over grid.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh/patch.rs",
+                "line": 53
+              }
+            },
+            {
+              "id": "pipeline_script.Mesh.push_patch",
+              "name": "Mesh::push_patch",
+              "kind": "method",
+              "signature": "pub fn push_patch(\n    &mut self,\n    patch: &Patch,\n    transform: &DMat4,\n    color: [f32; 4],\n) -> Result<(), MeshError>",
+              "brief": "Appends patch placed by transform in color.",
+              "description": "Normals go through the inverse transpose, and a mirroring transform\nreverses the winding so faces keep facing outwards.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/mesh/patch.rs",
+                "line": 74
+              }
+            },
+            {
               "id": "pipeline_script.MAX_VERTICES",
               "name": "MAX_VERTICES",
               "kind": "field",
@@ -1483,7 +2529,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 7
+                "line": 11
               }
             },
             {
@@ -1497,7 +2543,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 10
+                "line": 14
               }
             },
             {
@@ -1511,7 +2557,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 15
+                "line": 19
               }
             },
             {
@@ -1525,7 +2571,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 17
+                "line": 21
               }
             },
             {
@@ -1539,7 +2585,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 19
+                "line": 23
               }
             },
             {
@@ -1553,7 +2599,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 21
+                "line": 25
               }
             },
             {
@@ -1567,7 +2613,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 23
+                "line": 27
               }
             },
             {
@@ -1581,7 +2627,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 25
+                "line": 29
               }
             },
             {
@@ -1595,7 +2641,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 30
+                "line": 34
               }
             },
             {
@@ -1609,7 +2655,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 39
+                "line": 43
               }
             },
             {
@@ -1623,7 +2669,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 44
+                "line": 48
               }
             },
             {
@@ -1637,7 +2683,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 51
+                "line": 55
               }
             },
             {
@@ -1651,7 +2697,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 53
+                "line": 57
               }
             },
             {
@@ -1665,7 +2711,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 55
+                "line": 59
               }
             },
             {
@@ -1679,7 +2725,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 60
+                "line": 64
               }
             },
             {
@@ -1693,7 +2739,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 63
+                "line": 67
               }
             },
             {
@@ -1707,7 +2753,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 69
+                "line": 73
               }
             },
             {
@@ -1721,7 +2767,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 75
+                "line": 79
               }
             },
             {
@@ -1735,7 +2781,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 84
+                "line": 88
               }
             },
             {
@@ -1749,7 +2795,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 105
+                "line": 109
               }
             },
             {
@@ -1763,7 +2809,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/mesh.rs",
-                "line": 126
+                "line": 130
               }
             },
             {
@@ -1861,7 +2907,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 22
+                "line": 23
               }
             },
             {
@@ -1875,7 +2921,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 26
+                "line": 27
               }
             },
             {
@@ -1889,7 +2935,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 28
+                "line": 29
               }
             },
             {
@@ -1903,7 +2949,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 30
+                "line": 31
               }
             },
             {
@@ -1917,7 +2963,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 35
+                "line": 36
               }
             },
             {
@@ -1931,7 +2977,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 37
+                "line": 38
               }
             },
             {
@@ -1945,7 +2991,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 39
+                "line": 40
               }
             },
             {
@@ -1959,7 +3005,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 41
+                "line": 42
               }
             },
             {
@@ -1973,7 +3019,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 46
+                "line": 47
               }
             },
             {
@@ -1987,7 +3033,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 48
+                "line": 49
               }
             },
             {
@@ -2001,7 +3047,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 50
+                "line": 51
               }
             },
             {
@@ -2015,7 +3061,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 66
+                "line": 67
               }
             },
             {
@@ -2029,7 +3075,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 81
+                "line": 82
               }
             },
             {
@@ -2043,7 +3089,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 92
+                "line": 93
               }
             },
             {
@@ -2057,7 +3103,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 99
+                "line": 100
               }
             },
             {
@@ -2071,7 +3117,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 104
+                "line": 105
               }
             },
             {
@@ -2079,13 +3125,13 @@
               "name": "Runtime::frame",
               "kind": "method",
               "signature": "pub fn frame(&mut self, time: f64) -> Result<&Frame, ScriptError>",
-              "brief": "Evaluates the scene at time: pipeline.update(time), then pipeline.draw(pl), then the measurements.",
+              "brief": "Evaluates the scene at time: pipeline.update(time), then pipeline.draw(pl) and pipeline.annotate(pl), then the measurements and automatic annotations.",
               "description": "The returned frame is reused by the next call.",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 112
+                "line": 114
               }
             },
             {
@@ -2099,7 +3145,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 125
+                "line": 127
               }
             },
             {
@@ -2113,7 +3159,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 154
+                "line": 156
               }
             },
             {
@@ -2127,7 +3173,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 164
+                "line": 166
               }
             },
             {
@@ -2141,7 +3187,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/shapes.rs",
-                "line": 11
+                "line": 18
               }
             },
             {
@@ -2155,7 +3201,91 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/shapes.rs",
-                "line": 23
+                "line": 30
+              }
+            },
+            {
+              "id": "pipeline_script.cuboid",
+              "name": "cuboid",
+              "kind": "function",
+              "signature": "pub fn cuboid(width: f64, height: f64, depth: f64) -> Vec<Patch>",
+              "brief": "A box of width (x), height (y) and depth (z) centred on the origin.",
+              "description": "The top face takes the top band of UV space, the four sides share the\nmiddle band in proportion to their widths (front `+z`, right, back,\nleft) and the bottom face the last band.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/shapes.rs",
+                "line": 100
+              }
+            },
+            {
+              "id": "pipeline_script.cylinder",
+              "name": "cylinder",
+              "kind": "function",
+              "signature": "pub fn cylinder(radius: f64, height: f64, around: u32) -> Vec<Patch>",
+              "brief": "A closed cylinder of radius around the y axis, height tall, centred on the origin, with around segments.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/shapes.rs",
+                "line": 121
+              }
+            },
+            {
+              "id": "pipeline_script.cone",
+              "name": "cone",
+              "kind": "function",
+              "signature": "pub fn cone(radius: f64, height: f64, around: u32) -> Vec<Patch>",
+              "brief": "A closed cone standing on its base: the base disc of radius lies in the xz plane through the origin and the apex is height above it.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/shapes.rs",
+                "line": 133
+              }
+            },
+            {
+              "id": "pipeline_script.capsule",
+              "name": "capsule",
+              "kind": "function",
+              "signature": "pub fn capsule(radius: f64, length: f64, segments: Grid) -> Vec<Patch>",
+              "brief": "A capsule around the y axis centred on the origin: a cylinder of radius with length between the centres of its two hemispherical caps.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/shapes.rs",
+                "line": 146
+              }
+            },
+            {
+              "id": "pipeline_script.plane",
+              "name": "plane",
+              "kind": "function",
+              "signature": "pub fn plane(width: f64, depth: f64) -> Patch",
+              "brief": "A flat rectangle width by depth in the xz plane through the origin, facing up.",
+              "description": "Seen from above `u` runs along `+x` and `v` along `+z`.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/shapes.rs",
+                "line": 166
+              }
+            },
+            {
+              "id": "pipeline_script.rect",
+              "name": "rect",
+              "kind": "function",
+              "signature": "pub fn rect(width: f64, height: f64) -> Patch",
+              "brief": "A flat rectangle width by height in the xy plane through the origin, facing +z, v running from its top edge down.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/shapes.rs",
+                "line": 177
               }
             },
             {
