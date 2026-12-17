@@ -38,7 +38,8 @@ pub struct Model {
     entity: Entity,
     /// Created with the first frame: an empty mesh asset is an error to the renderer.
     mesh: Option<Handle<Mesh>>,
-    material: Handle<StandardMaterial>,
+    /// The annotation-textured material, shared with off-screen stills.
+    pub material: Handle<StandardMaterial>,
     texture: Handle<Image>,
     pub geometry: Geometry,
     seen: bool,
@@ -106,6 +107,24 @@ fn linear(color: &proto::Color) -> [f32; 4] {
         .to_f32_array()
 }
 
+/// Vertex data and colours of a `ScriptResponse` buffer holding a frame.
+pub fn decode(bytes: &[u8]) -> Result<(Geometry, Vec<[f32; 4]>), &'static str> {
+    let frame = root::<proto::ScriptResponse>(bytes)
+        .ok()
+        .and_then(|r| r.body_as_frame())
+        .ok_or("a buffer that does not hold a frame")?;
+    read(frame.mesh()).ok_or("a frame whose indices do not match its vertices")
+}
+
+/// Writes the vertex attributes and indices of a frame into `mesh`.
+pub fn fill(mesh: &mut Mesh, geometry: &Geometry, colors: Vec<[f32; 4]>) {
+    mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, geometry.positions.clone());
+    mesh.insert_attribute(Mesh::ATTRIBUTE_NORMAL, geometry.normals.clone());
+    mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, geometry.uvs.clone());
+    mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colors);
+    mesh.insert_indices(Indices::U32(geometry.indices.clone()));
+}
+
 fn read(mesh: Option<proto::Mesh>) -> Option<(Geometry, Vec<[f32; 4]>)> {
     let Some(mesh) = mesh else {
         return Some(Default::default());
@@ -160,30 +179,19 @@ fn show_frame(
     let Some(bytes) = bridge::take_frame() else {
         return;
     };
-    let Some(frame) = root::<proto::ScriptResponse>(&bytes)
-        .ok()
-        .and_then(|r| r.body_as_frame())
-    else {
-        warn!("ignored a buffer that does not hold a frame");
-        return;
-    };
-    let Some((geometry, colors)) = read(frame.mesh()) else {
-        warn!("ignored a frame whose indices do not match its vertices");
-        return;
+    let (geometry, colors) = match decode(&bytes) {
+        Ok(decoded) => decoded,
+        Err(problem) => {
+            warn!("ignored {problem}");
+            return;
+        }
     };
     let empty = geometry.indices.is_empty();
-    let fill = |mesh: &mut Mesh| {
-        mesh.insert_attribute(Mesh::ATTRIBUTE_POSITION, geometry.positions.clone());
-        mesh.insert_attribute(Mesh::ATTRIBUTE_NORMAL, geometry.normals.clone());
-        mesh.insert_attribute(Mesh::ATTRIBUTE_UV_0, geometry.uvs.clone());
-        mesh.insert_attribute(Mesh::ATTRIBUTE_COLOR, colors);
-        mesh.insert_indices(Indices::U32(geometry.indices.clone()));
-    };
     match &model.mesh {
         // Updating the asset in place keeps its GPU buffers and the entity as they are.
         Some(handle) => {
             if let Some(mut mesh) = meshes.get_mut(handle) {
-                fill(&mut mesh);
+                fill(&mut mesh, &geometry, colors);
             }
         }
         None if !empty => {
@@ -191,7 +199,7 @@ fn show_frame(
                 PrimitiveTopology::TriangleList,
                 RenderAssetUsages::default(),
             );
-            fill(&mut mesh);
+            fill(&mut mesh, &geometry, colors);
             let handle = meshes.add(mesh);
             commands.entity(model.entity).insert(Mesh3d(handle.clone()));
             model.mesh = Some(handle);
