@@ -453,6 +453,55 @@ fn transforms_place_shapes() {
 }
 
 #[test]
+fn matrices_transform_shapes() {
+    let mut runtime = eval(
+        "local M = mat.eye(4)
+         M:setsub({1, 2, 3}, 4, mat{3, 0, 0})
+         pl:push()
+           pl:transform(M * mat.diag{2, 2, 2, 1})
+           pl:sphere(0, 0, 0, 1)
+         pl:pop()
+         local c, s = math.cos(math.pi / 2), math.sin(math.pi / 2)
+         pl:transform{{c, -s, 0}, {s, c, 0}, {0, 0, 1}}
+         pl:translate(2, 0, 0)
+         pl:sphere(0, 0, 0, 1)",
+    );
+    let frame = runtime.frame(0.0).unwrap();
+    let n = frame.mesh.vertex_count() / 2;
+    let [a, b] = [0, 1].map(|i| centre(&frame.mesh.positions[i * n..(i + 1) * n]));
+    assert!(close(a[0], 3.0, 1e-3) && a[1].abs() < 1e-3, "{a:?}");
+    assert!(b[0].abs() < 1e-3 && close(b[1], 2.0, 1e-3), "{b:?}");
+    assert!(
+        close(frame.volume, 9.0 * 4.0 / 3.0 * PI, 0.01),
+        "{}",
+        frame.volume
+    );
+    assert!(
+        draw_error("pl:transform(mat.eye(2))")
+            .message
+            .contains("pl:transform: expected a 4x4 or 3x3 matrix, got 2x2")
+    );
+}
+
+#[test]
+fn mat_feeds_strokes_and_prints() {
+    let mut runtime = loaded(
+        "function pipeline.load()
+           print(mat{{1, 2}, {3, 4}})
+         end
+         function pipeline.draw(pl)
+           local t = mat.linspace(0, 2 * math.pi, 16).T
+           local uv = mat.hcat(0.5 + 0.2 * mat.cos(t), 0.5 + 0.2 * mat.sin(t))
+           pl:stroke(uv:points())
+           pl:sphere(0, 0, 0, 1)
+         end",
+    );
+    assert_eq!(runtime.take_logs(), ["   1   2\n   3   4"]);
+    let frame = runtime.frame(0.0).unwrap();
+    assert_eq!(frame.strokes[0].points.len(), 32);
+}
+
+#[test]
 fn mirrored_closed_surfaces_still_face_outwards() {
     let mut runtime = eval("pl:scale(-1, 1, 1) pl:torus(0, 0, 0, 1, 0.25)");
     let frame = runtime.frame(0.0).unwrap();

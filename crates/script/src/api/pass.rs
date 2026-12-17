@@ -9,6 +9,7 @@ mod solids;
 use glam::{DMat3, DMat4, DVec3};
 use mlua::{AnyUserData, Function, Lua, MetaMethod, Table, UserData, UserDataMethods, Value};
 
+use super::mat::to_mat;
 use crate::config::{as_number, segment_count};
 use crate::frame::{Callout, Label, Shape, Stroke};
 use crate::measure::measure;
@@ -173,6 +174,7 @@ impl UserData for Pass {
         methods.add_method_mut("translate", translate);
         methods.add_method_mut("rotate", rotate);
         methods.add_method_mut("scale", scale);
+        methods.add_method_mut("transform", transform);
         methods.add_function("surface", surface);
         methods.add_method_mut("sphere", sphere);
         methods.add_method_mut("torus", torus);
@@ -339,6 +341,42 @@ fn scale(_: &Lua, pass: &mut Pass, (x, y, z): (f64, Option<f64>, Option<f64>)) -
     let factor = DVec3::new(x, y.unwrap_or(x), z.unwrap_or(x));
     finite("scale", &factor.to_array())?;
     pass.transform *= DMat4::from_scale(factor);
+    Ok(())
+}
+
+/// @brief Applies a matrix to what is drawn next.
+///
+/// A 4x4 matrix acts on column vectors `(x, y, z, 1)`, so its last column
+/// holds the translation; a 3x3 matrix is a linear map (rotation, scale,
+/// shear). Like `pl:translate`, it composes with the current transform.
+///
+/// @lua pl:transform(M)
+/// @param M `Matrix|number[][]` A 4x4 or 3x3 matrix, or a table of its rows.
+/// @code{.lua}
+/// local shear = mat.eye(4)
+/// shear:set(1, 2, 0.5) -- x += 0.5 y
+/// pl:transform(shear)
+/// @endcode
+fn transform(_: &Lua, pass: &mut Pass, m: Value) -> mlua::Result<()> {
+    let m = to_mat(&m).map_err(|e| error("transform", e))?;
+    let (rows, cols) = (m.nrows(), m.ncols());
+    let at = |i: usize, j: usize| m[(i, j)];
+    let matrix = match (rows, cols) {
+        (4, 4) => {
+            DMat4::from_cols_array_2d(&std::array::from_fn(|j| std::array::from_fn(|i| at(i, j))))
+        }
+        (3, 3) => DMat4::from_mat3(DMat3::from_cols_array_2d(&std::array::from_fn(|j| {
+            std::array::from_fn(|i| at(i, j))
+        }))),
+        _ => {
+            return Err(error(
+                "transform",
+                format!("expected a 4x4 or 3x3 matrix, got {rows}x{cols}"),
+            ));
+        }
+    };
+    finite("transform", &matrix.to_cols_array())?;
+    pass.transform *= matrix;
     Ok(())
 }
 
