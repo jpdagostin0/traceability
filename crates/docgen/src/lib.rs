@@ -4,3 +4,4 @@ pub mod diag;
 pub mod model;
 pub mod parse;
 pub mod signature;
+pub mod source;

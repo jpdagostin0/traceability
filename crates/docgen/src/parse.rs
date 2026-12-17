@@ -52,7 +52,11 @@ pub struct RustItem {
 
 /// Parses `text` and returns every doc comment in it.
 pub fn file_docs(file: &str, text: &str, crate_root: bool) -> syn::Result<Vec<DocBlock>> {
-    let ast = syn::parse_file(text)?;
+    Ok(ast_docs(file, &syn::parse_file(text)?, crate_root))
+}
+
+/// Every doc comment of an already parsed file.
+pub fn ast_docs(file: &str, ast: &syn::File, crate_root: bool) -> Vec<DocBlock> {
     let mut collector = Collector {
         file: file.to_owned(),
         blocks: Vec::new(),
@@ -63,7 +67,20 @@ pub fn file_docs(file: &str, text: &str, crate_root: bool) -> syn::Result<Vec<Do
     for item in &ast.items {
         collector.visit_item(item);
     }
-    Ok(collector.blocks)
+    collector.blocks
+}
+
+/// Names of the out-of-line modules declared `#[cfg(test)] mod name;`.
+pub fn test_modules(ast: &syn::File) -> Vec<String> {
+    ast.items
+        .iter()
+        .filter_map(|item| match item {
+            Item::Mod(m) if m.content.is_none() && is_test_only(&m.attrs) => {
+                Some(m.ident.to_string())
+            }
+            _ => None,
+        })
+        .collect()
 }
 
 /// Joins `#[doc]` attributes into unindented lines with line numbers.
