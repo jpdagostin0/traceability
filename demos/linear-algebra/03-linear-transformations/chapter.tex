@@ -1,0 +1,106 @@
+% Adapted from 3Blue1Brown's "Linear transformations and matrices"
+% (Essence of Linear Algebra, chapter 3). CC BY-NC-SA 4.0, see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{graphicx}
+
+\title{Linear Transformations and Matrices}
+\author{Essence of Linear Algebra, Chapter 3}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A matrix is a compact record of a motion of the plane. This chapter defines
+linear transformations by what they do to a grid, shows that two vectors
+determine one completely, and reads matrix--vector multiplication off that
+fact. The scene on the right plays the transformation used throughout.
+\end{abstract}
+
+\section{Functions that move the plane}\label{sec:motion}
+A \emph{transformation} of the plane is a function $T$ that assigns to every
+vector $\mathbf{v}$ an output vector $T(\mathbf{v})$. Rather than drawing its
+graph, which would need four dimensions, we picture every point of the plane
+travelling to its image at the same time. A grid of points makes the motion
+readable: we watch where the grid lines go.
+
+\section{What makes a transformation linear}\label{sec:linear}
+A transformation is \emph{linear} when it respects sums and scaling:
+\begin{equation}\label{eq:linear}
+  T(\mathbf{u} + \mathbf{w}) = T(\mathbf{u}) + T(\mathbf{w}),
+  \qquad
+  T(c\,\mathbf{v}) = c\,T(\mathbf{v}).
+\end{equation}
+Seen on the grid, the origin stays where it is and grid lines stay straight,
+parallel and evenly spaced, although they may turn and stretch.
+Figure~\ref{fig:before} shows the grid before the motion and
+Figure~\ref{fig:after} after it; click either to move the scene there.
+
+\begin{figure}
+  \centering
+  \pview[time=0, width=0.8]
+  \caption{The standard grid with $\hat\imath$, $\hat\jmath$ and
+    $\mathbf{v} = -\hat\imath + 2\hat\jmath$.}
+  \label{fig:before}
+\end{figure}
+
+\section{Follow the basis vectors}\label{sec:basis}
+The basis vectors $\hat\imath = (1, 0)$ and $\hat\jmath = (0, 1)$ of
+Figure~\ref{fig:basis} combine to give every vector:
+$\mathbf{v} = x\,\hat\imath + y\,\hat\jmath$. Applying \eqref{eq:linear}
+twice,
+\begin{equation}\label{eq:follow}
+  T(\mathbf{v}) = x\,T(\hat\imath) + y\,T(\hat\jmath),
+\end{equation}
+so a linear transformation is known as soon as we know where $\hat\imath$ and
+$\hat\jmath$ land. In the scene they land on $(1, 1)$ and $(-1, 2)$, and the
+vector $\mathbf{v} = (-1, 2)$ lands on
+$-1\cdot(1, 1) + 2\cdot(-1, 2) = (-3, 3)$, without our having to watch it move.
+
+\begin{figure}
+  \centering
+  \includegraphics[width=0.45\textwidth]{basis.svg}
+  \caption{The standard basis of the plane.}
+  \label{fig:basis}
+\end{figure}
+
+\section{Matrices record transformations}\label{sec:matrix}
+Writing the two landing spots as the columns of a matrix keeps all four
+numbers together:
+\begin{equation}\label{eq:matrix}
+  A = \begin{bmatrix} T(\hat\imath) & T(\hat\jmath) \end{bmatrix}
+    = \begin{bmatrix} 1 & -1 \\ 1 & 2 \end{bmatrix}.
+\end{equation}
+Equation~\eqref{eq:follow} then \emph{is} matrix--vector multiplication: the
+coordinates of $\mathbf{v}$ weight the columns of $A$,
+\begin{equation}\label{eq:product}
+  \begin{bmatrix} a & b \\ c & d \end{bmatrix}
+  \begin{bmatrix} x \\ y \end{bmatrix}
+  = x \begin{bmatrix} a \\ c \end{bmatrix} + y \begin{bmatrix} b \\ d \end{bmatrix}
+  = \begin{bmatrix} ax + by \\ cx + dy \end{bmatrix}.
+\end{equation}
+
+The scene blends the identity into $A$: at time $t$ it shows
+$(1 - s)\,I + s\,A$, where right now $t = \ptime$ and $s = \ptrack{s}$.
+
+\begin{figure}
+  \centering
+  \pview[time=7, width=0.8]
+  \caption{The grid after $A$: the columns of $A$ are where $\hat\imath$
+    and $\hat\jmath$ landed.}
+  \label{fig:after}
+\end{figure}
+
+\section*{Exercises}
+\begin{enumerate}
+  \item Which matrix rotates the plane a quarter turn counterclockwise?
+    Follow $\hat\imath$ and $\hat\jmath$.
+  \item Open this chapter in the Playground and replace $A$ in
+    \texttt{scene.lua} by the shear $\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$.
+    Which grid lines keep their direction?
+  \item What happens to the plane when the two columns of $A$ point along
+    the same line?
+\end{enumerate}
+
+\end{document}

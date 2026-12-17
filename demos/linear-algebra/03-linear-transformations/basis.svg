@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -150 200 180" width="200" height="180" font-family="serif" font-size="18">
+  <defs>
+    <marker id="green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#a6e22e"/>
+    </marker>
+    <marker id="pink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M0 0L10 5L0 10Z" fill="#f92672"/>
+    </marker>
+  </defs>
+  <g stroke="#75715e" stroke-width="1">
+    <path d="M-20 0H160M0 20V-140"/>
+    <path d="M100 -4V4M-4 -100H4"/>
+  </g>
+  <path d="M0 0H96" stroke="#a6e22e" stroke-width="4" marker-end="url(#green)"/>
+  <path d="M0 0V-96" stroke="#f92672" stroke-width="4" marker-end="url(#pink)"/>
+  <text x="104" y="-10" fill="#a6e22e" font-style="italic">î</text>
+  <text x="10" y="-104" fill="#f92672" font-style="italic">ĵ</text>
+</svg>
