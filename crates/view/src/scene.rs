@@ -2,7 +2,10 @@
 
 use std::f32::consts::FRAC_PI_2;
 
+use bevy::camera::visibility::RenderLayers;
 use bevy::prelude::*;
+
+use crate::still;
 
 /// Colours taken from the page's colour mode.
 #[derive(Resource)]
@@ -24,6 +27,11 @@ pub fn plugin(app: &mut App) {
         .add_systems(Update, grid);
 }
 
+/// The interactive view and off-screen stills share lights and grid.
+fn shared_layers() -> RenderLayers {
+    RenderLayers::layer(0).with(still::LAYER)
+}
+
 fn light(mut commands: Commands) {
     // Key light from over the viewer's shoulder, a weaker fill from the other side.
     commands.spawn((
@@ -32,6 +40,7 @@ fn light(mut commands: Commands) {
             ..default()
         },
         Transform::from_xyz(3.0, 6.0, 4.0).looking_at(Vec3::ZERO, Vec3::Y),
+        shared_layers(),
     ));
     commands.spawn((
         DirectionalLight {
@@ -39,12 +48,14 @@ fn light(mut commands: Commands) {
             ..default()
         },
         Transform::from_xyz(-4.0, -1.0, -3.0).looking_at(Vec3::ZERO, Vec3::Y),
+        shared_layers(),
     ));
 }
 
 fn thin_lines(mut store: ResMut<GizmoConfigStore>) {
     let (config, _) = store.config_mut::<DefaultGizmoConfigGroup>();
     config.line.width = 1.5;
+    config.render_layers = shared_layers();
 }
 
 const CELLS: u32 = 20;

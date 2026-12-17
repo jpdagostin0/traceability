@@ -9,6 +9,7 @@ use crate::bridge;
 use crate::camera::{self, CameraReport, FrameModel, Pose, Tool};
 use crate::model::Model;
 use crate::scene::Theme;
+use crate::still::Stills;
 
 pub fn plugin(app: &mut App) {
     app.add_systems(Update, apply);
@@ -45,6 +46,7 @@ pub fn apply(
     mut frame_model: MessageWriter<FrameModel>,
     mut orbit: Single<&mut PanOrbitCamera>,
     mut report: ResMut<CameraReport>,
+    mut stills: ResMut<Stills>,
 ) {
     for bytes in bridge::take_commands() {
         let Ok(command) = root::<proto::ViewCommand>(&bytes) else {
@@ -83,6 +85,8 @@ pub fn apply(
                 }
                 None => warn!("ignored an invalid camera pose"),
             }
+        } else if let Some(still) = command.body_as_render_still() {
+            stills.push(&still);
         }
     }
 }

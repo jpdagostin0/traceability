@@ -72,6 +72,22 @@ pub fn camera_changed(pose: &Pose) {
     );
 }
 
+/// Answers `RenderStill`; `rgba` is empty when the render failed.
+pub fn still(id: u32, width: u32, height: u32, rgba: &[u8]) {
+    let mut builder = FlatBufferBuilder::with_capacity(rgba.len() + 64);
+    let rgba = builder.create_vector(rgba);
+    let still = proto::Still::create(
+        &mut builder,
+        &proto::StillArgs {
+            id,
+            width,
+            height,
+            rgba: Some(rgba),
+        },
+    );
+    send(builder, proto::ViewEventBody::Still, still.as_union_value());
+}
+
 /// Reports the adapter once the renderer has put a first frame on screen.
 pub fn announce(
     adapter: Option<Res<RenderAdapterInfo>>,
