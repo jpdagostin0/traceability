@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { ProjectFile, ProjectFileT } from './project-file.js';
 
 
 /**
@@ -35,12 +36,42 @@ source(optionalEncoding?:any):string|Uint8Array {
   return this.bb!.__string(this.bb_pos + offset, optionalEncoding);
 }
 
+/**
+ * The project's uploaded files. Scripts reach them through `require` and
+ * `pipeline.fs`; they replace the files of any earlier `LoadScript`.
+ */
+files(index: number, obj?:ProjectFile):ProjectFile|null {
+  const offset = this.bb!.__offset(this.bb_pos, 6);
+  return offset ? (obj || new ProjectFile()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+filesLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 6);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startLoadScript(builder:flatbuffers.Builder) {
-  builder.startObject(1);
+  builder.startObject(2);
 }
 
 static addSource(builder:flatbuffers.Builder, sourceOffset:flatbuffers.Offset) {
   builder.addFieldOffset(0, sourceOffset, 0);
+}
+
+static addFiles(builder:flatbuffers.Builder, filesOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(1, filesOffset, 0);
+}
+
+static createFilesVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startFilesVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
 }
 
 static endLoadScript(builder:flatbuffers.Builder):flatbuffers.Offset {
@@ -49,35 +80,41 @@ static endLoadScript(builder:flatbuffers.Builder):flatbuffers.Offset {
   return offset;
 }
 
-static createLoadScript(builder:flatbuffers.Builder, sourceOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createLoadScript(builder:flatbuffers.Builder, sourceOffset:flatbuffers.Offset, filesOffset:flatbuffers.Offset):flatbuffers.Offset {
   LoadScript.startLoadScript(builder);
   LoadScript.addSource(builder, sourceOffset);
+  LoadScript.addFiles(builder, filesOffset);
   return LoadScript.endLoadScript(builder);
 }
 
 unpack(): LoadScriptT {
   return new LoadScriptT(
-    this.source()
+    this.source(),
+    this.bb!.createObjList<ProjectFile, ProjectFileT>(this.files.bind(this), this.filesLength())
   );
 }
 
 
 unpackTo(_o: LoadScriptT): void {
   _o.source = this.source();
+  _o.files = this.bb!.createObjList<ProjectFile, ProjectFileT>(this.files.bind(this), this.filesLength());
 }
 }
 
 export class LoadScriptT implements flatbuffers.IGeneratedObject {
 constructor(
-  public source: string|Uint8Array|null = null
+  public source: string|Uint8Array|null = null,
+  public files: (ProjectFileT)[] = []
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const source = (this.source !== null ? builder.createString(this.source!) : 0);
+  const files = LoadScript.createFilesVector(builder, builder.createObjectOffsetList(this.files));
 
   return LoadScript.createLoadScript(builder,
-    source
+    source,
+    files
   );
 }
 }

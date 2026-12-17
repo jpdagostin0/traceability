@@ -9,6 +9,9 @@ namespace pipeline;
 /// Answered with `ScriptInfo`.
 table LoadScript {
   source: string (required);
+  /// The project's uploaded files. Scripts reach them through `require` and
+  /// `pipeline.fs`; they replace the files of any earlier `LoadScript`.
+  files: [ProjectFile];
 }
 
 /// Evaluates the scene at a point on the timeline. Answered with `Frame`.

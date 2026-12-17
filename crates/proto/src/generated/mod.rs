@@ -22,6 +22,8 @@ pub mod pipeline {
     pub use self::vec_3_generated::*;
     mod color_generated;
     pub use self::color_generated::*;
+    mod project_file_generated;
+    pub use self::project_file_generated::*;
     mod camera_pose_generated;
     pub use self::camera_pose_generated::*;
     mod load_script_generated;
@@ -80,4 +82,10 @@ pub mod pipeline {
     pub use self::still_generated::*;
     mod view_event_generated;
     pub use self::view_event_generated::*;
+    mod stroke_generated;
+    pub use self::stroke_generated::*;
+    mod user_label_generated;
+    pub use self::user_label_generated::*;
+    mod project_generated;
+    pub use self::project_generated::*;
 } // pipeline

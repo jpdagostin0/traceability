@@ -2,3 +2,4 @@
 
 include "script.fbs";
 include "view.fbs";
+include "project.fbs";

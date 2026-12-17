@@ -23,6 +23,7 @@ impl<'a> ::flatbuffers::Follow<'a> for LoadScript<'a> {
 
 impl<'a> LoadScript<'a> {
     pub const VT_SOURCE: ::flatbuffers::VOffsetT = 4;
+    pub const VT_FILES: ::flatbuffers::VOffsetT = 6;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -35,6 +36,7 @@ impl<'a> LoadScript<'a> {
         args: &'args LoadScriptArgs<'args>
     ) -> ::flatbuffers::WIPOffset<LoadScript<'bldr>> {
         let mut builder = LoadScriptBuilder::new(_fbb);
+        if let Some(x) = args.files { builder.add_files(x); }
         if let Some(x) = args.source { builder.add_source(x); }
         builder.finish()
     }
@@ -44,8 +46,12 @@ impl<'a> LoadScript<'a> {
             let x = self.source();
             alloc::string::ToString::to_string(x)
         };
+        let files = self.files().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         LoadScriptT {
             source,
+            files,
         }
     }
 
@@ -56,6 +62,16 @@ impl<'a> LoadScript<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(LoadScript::VT_SOURCE, None).unwrap()}
     }
+
+    /// The project's uploaded files. Scripts reach them through `require` and
+    /// `pipeline.fs`; they replace the files of any earlier `LoadScript`.
+    #[inline]
+    pub fn files(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ProjectFile<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ProjectFile>>>>(LoadScript::VT_FILES, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for LoadScript<'_> {
@@ -65,6 +81,7 @@ impl ::flatbuffers::Verifiable for LoadScript<'_> {
     ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
         v.visit_table(pos)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("source", Self::VT_SOURCE, true)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ProjectFile>>>>("files", Self::VT_FILES, false)?
             .finish();
         Ok(())
     }
@@ -72,6 +89,7 @@ impl ::flatbuffers::Verifiable for LoadScript<'_> {
 
 pub struct LoadScriptArgs<'a> {
     pub source: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub files: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ProjectFile<'a>>>>>,
 }
 
 impl<'a> Default for LoadScriptArgs<'a> {
@@ -79,6 +97,7 @@ impl<'a> Default for LoadScriptArgs<'a> {
     fn default() -> Self {
         LoadScriptArgs {
             source: None, // required field
+            files: None,
         }
     }
 }
@@ -92,6 +111,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> LoadScriptBuilder<'a, 'b, A> 
     #[inline]
     pub fn add_source(&mut self, source: ::flatbuffers::WIPOffset<&'b  str>) {
         self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LoadScript::VT_SOURCE, source);
+    }
+
+    #[inline]
+    pub fn add_files(&mut self, files: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<ProjectFile<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(LoadScript::VT_FILES, files);
     }
 
     #[inline]
@@ -115,6 +139,7 @@ impl ::core::fmt::Debug for LoadScript<'_> {
     fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
         let mut ds = f.debug_struct("LoadScript");
         ds.field("source", &self.source());
+        ds.field("files", &self.files());
         ds.finish()
     }
 }
@@ -123,12 +148,14 @@ impl ::core::fmt::Debug for LoadScript<'_> {
 #[derive(Debug, Clone, PartialEq)]
 pub struct LoadScriptT {
     pub source: alloc::string::String,
+    pub files: Option<alloc::vec::Vec<ProjectFileT>>,
 }
 
 impl Default for LoadScriptT {
     fn default() -> Self {
         Self {
             source: alloc::string::ToString::to_string(""),
+            files: None,
         }
     }
 }
@@ -142,8 +169,12 @@ impl LoadScriptT {
             let x = &self.source;
             _fbb.create_string(x)
         });
+        let files = self.files.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         LoadScript::create(_fbb, &LoadScriptArgs{
             source,
+            files,
         })
     }
 }

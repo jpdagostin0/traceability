@@ -20,6 +20,13 @@ struct Color {
   a: float;
 }
 
+/// A file uploaded to the project. `path` is relative, `/`-separated, without
+/// a leading slash (`data/points.csv`, `shapes/gear.lua`).
+table ProjectFile {
+  path: string (required);
+  data: [ubyte];
+}
+
 /// An orbit camera: it looks at `focus` from `radius` away. `yaw` turns about
 /// the world `y` axis and `pitch` tilts up from the horizon, both in radians.
 /// The vertical field of view is fixed by the view.

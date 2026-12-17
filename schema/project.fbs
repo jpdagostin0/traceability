@@ -1,0 +1,35 @@
+// A whole project, as carried by a share link: the share link's payload is a
+// finished `Project` buffer, Brotli-compressed, in unpadded base64url.
+
+include "common.fbs";
+
+namespace pipeline;
+
+/// A freehand stroke in UV space. `points` holds u, v pairs; a NaN pair lifts
+/// the pen.
+table Stroke {
+  color: string;
+  width: float;
+  points: [float];
+}
+
+/// A label the user placed on the surface. `text` may contain `$...$` TeX.
+table UserLabel {
+  u: float;
+  v: float;
+  text: string;
+  color: string;
+}
+
+table Project {
+  /// Bumped when the meaning of a field changes; readers reject newer versions.
+  version: uint16 = 1;
+  latex: string;
+  lua: string;
+  files: [ProjectFile];
+  strokes: [Stroke];
+  labels: [UserLabel];
+  time: double;
+  /// The viewport camera; absent when the view never reported one.
+  camera: CameraPose;
+}
