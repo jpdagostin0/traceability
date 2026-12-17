@@ -85,12 +85,21 @@ local function draw_state(pl, s, ctx)
     local row = nu + 1
     local c = s.fill_color
     pl:setColor(c[1], c[2], c[3], s.fill_opacity or 1)
+    local opts = { segments = { nu, nv }, name = s.name or 'surface' }
+    local colors = s.vertex_colors
+    if colors then
+      local opacity = s.fill_opacity or 1
+      opts.color = function(u, v)
+        local vc = colors[floor(v * nv + 0.5) * row + floor(u * nu + 0.5) + 1] or c
+        return vc[1], vc[2], vc[3], opacity
+      end
+    end
     pl:surface(function(u, v)
       local i = floor(u * nu + 0.5)
       local j = floor(v * nv + 0.5)
       local k = 3 * (j * row + i)
       return pts[k + 1], pts[k + 2], pts[k + 3]
-    end, { segments = { nu, nv }, name = s.name or 'surface' })
+    end, opts)
     pl:setColor(1, 1, 1, 1)
   end
 end

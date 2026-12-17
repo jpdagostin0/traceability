@@ -29,6 +29,46 @@ function M.Surface(f, opts)
 end
 M.ParametricSurface = M.Surface
 
+
+--- Colours every vertex `f(point)` (a colour), blended across the faces.
+function I.Mobject:set_color_by_function(f)
+  for _, leaf in ipairs(self:family_leaves()) do
+    if leaf.kind == 'surface' then
+      local colors, p = {}, leaf.points
+      for i = 1, #p, 3 do colors[#colors + 1] = rgb(f(M.vec(p[i], p[i + 1], p[i + 2]))) end
+      leaf.vertex_colors = colors
+    end
+  end
+  I.touch(self)
+  return self
+end
+
+--- Colours vertices by their coordinate along `axis` (3, z, by default) on
+--- `axes`: `colorscale` is a list of colours spread over that axis's range,
+--- or of `{ color, value }` pairs (manim's set_fill_by_value).
+function I.Mobject:set_fill_by_value(axes, colorscale, axis)
+  axis = axis or 3
+  local stops = {}
+  local range = ({ axes.x_range, axes.y_range, axes.z_range })[axis] or { 0, 1 }
+  for i, entry in ipairs(colorscale) do
+    if type(entry) == 'table' and getmetatable(entry) == nil and entry[2] and type(entry[2]) == 'number' and entry[3] == nil then
+      stops[i] = { rgb(entry[1]), entry[2] }
+    else
+      local t = #colorscale > 1 and (i - 1) / (#colorscale - 1) or 0
+      stops[i] = { rgb(entry), range[1] + (range[2] - range[1]) * t }
+    end
+  end
+  return self:set_color_by_function(function(p)
+    local value = select(axis, axes:p2c(p))
+    if value <= stops[1][2] then return stops[1][1] end
+    for i = 2, #stops do
+      local a, b = stops[i - 1], stops[i]
+      if value <= b[2] then return I.lerp_rgb(a[1], b[1], (value - a[2]) / (b[2] - a[2])) end
+    end
+    return stops[#stops][1]
+  end)
+end
+
 function M.Sphere(opts)
   opts = opts or {}
   local r = opts.radius or 1
@@ -66,6 +106,7 @@ function M.ThreeDAxes(opts)
   local o = axes:c2p(0, 0)
   z_axis:shift(o - z_axis:n2p(0))
   axes.z_axis = z_axis
+  axes.z_range = { z0, z1, zs }
   axes:add(z_axis)
   return axes
 end

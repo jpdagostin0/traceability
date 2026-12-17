@@ -111,6 +111,7 @@ function M.Axes(opts)
   local xl = opts.x_length or opts.width or (x1 - x0)
   local yl = opts.y_length or opts.height or (y1 - y0)
   local axes = setmetatable(new_mobject('group'), I.Axes)
+  axes.x_range, axes.y_range = { x0, x1, xs }, { y0, y1, ys }
   local x_axis = M.NumberLine(axis_opts(opts.x_axis_config, { x0, x1, xs }, xl))
   local y_axis = M.NumberLine(axis_opts(opts.y_axis_config, { y0, y1, ys }, yl))
   y_axis:rotate(PI / 2, { about_point = M.ORIGIN })
@@ -145,16 +146,74 @@ function Axes:coords_to_point(x, y, z)
 end
 Axes.c2p = Axes.coords_to_point
 
+--- The coordinates of point `p`: x, y (and z on 3D axes).
 function Axes:point_to_coords(p)
+  if self.z_axis then return self.x_axis:p2n(p), self.y_axis:p2n(p), self.z_axis:p2n(p) end
   return self.x_axis:p2n(p), self.y_axis:p2n(p)
 end
 Axes.p2c = Axes.point_to_coords
 
---- The graph of `f` over `x_range` (the x axis range by default).
+--- The graph of `f` cut where it leaves `y_lo..y_hi`: a group of paths,
+--- each ending on the edge it crosses.
+local function clipped_plot(self, f, range, n, y_lo, y_hi, opts)
+  local group = M.VGroup()
+  local current
+  local function finish()
+    if current and #current >= 6 then group:add(vmobject(current, opts, { color = M.YELLOW })) end
+    current = nil
+  end
+  local function push(x, y)
+    local p = self:c2p(x, y)
+    current[#current + 1], current[#current + 2], current[#current + 3] = p[1], p[2], p[3]
+  end
+  -- Where the segment from (px, py) to (x, y) crosses the edge `edge`.
+  local function crossing(px, py, x, y, edge)
+    local s = (edge - py) / (y - py)
+    if s >= 0 and s <= 1 then return px + (x - px) * s end
+  end
+  local px, py
+  for i = 0, n do
+    local x = range[1] + (range[2] - range[1]) * i / n
+    local y = f(x)
+    local inside = y == y and y >= y_lo and y <= y_hi
+    if inside then
+      if not current then
+        current = {}
+        if py and py == py then
+          local edge = py > y_hi and y_hi or y_lo
+          local cx = crossing(px, py, x, y, edge)
+          if cx then push(cx, edge) end
+        end
+      end
+      push(x, y)
+    elseif current then
+      if y == y then
+        local edge = y > y_hi and y_hi or y_lo
+        local cx = crossing(px, py, x, y, edge)
+        if cx then push(cx, edge) end
+      end
+      finish()
+    end
+    px, py = x, y
+  end
+  finish()
+  return group
+end
+
+--- The graph of `f` over `x_range` (the x axis range by default). With
+--- `clip` (true for the y axis range, or `{ min, max }`) the curve stops at
+--- the window's edges and the graph is a group of the pieces inside.
 function Axes:plot(f, opts)
   opts = opts or {}
   local range = opts.x_range or { self.x_axis.x_min, self.x_axis.x_max }
   local n = opts.samples or max(64, math.ceil((range[2] - range[1]) * 32))
+  if opts.clip then
+    local window = type(opts.clip) == 'table' and opts.clip or { self.y_axis.x_min, self.y_axis.x_max }
+    local graph = clipped_plot(self, f, range, n, window[1], window[2], opts)
+    graph.underlying_function = f
+    graph.x_range = range
+    return graph
+  end
   local pts = {}
   local y_lo, y_hi = self.y_axis.x_min, self.y_axis.x_max
   local pad = (y_hi - y_lo) * 0.5
@@ -331,10 +390,30 @@ function M.NumberPlane(opts)
   return plane
 end
 
-I.NumberPlane = class('NumberPlane', Axes)
+local NumberPlane = class('NumberPlane', Axes)
+I.NumberPlane = NumberPlane
 
 --- The plane's point of the complex number `x + iy`.
-function I.NumberPlane:n2p(x, y) return self:c2p(x, y or 0) end
+function NumberPlane:n2p(x, y) return self:c2p(x, y or 0) end
+
+--- An arrow from the plane's origin to the point at `coords`.
+function NumberPlane:get_vector(coords, opts)
+  opts = opts or {}
+  opts.buff = opts.buff or 0
+  return M.Arrow(self:c2p(0, 0), self:c2p(coords[1], coords[2]), opts)
+end
+
+--- Numbers along both axes (every step but zero by default), added to the
+--- plane and returned as a group.
+function NumberPlane:add_coordinates(x_values, y_values, opts)
+  opts = opts or {}
+  local font_size = opts.font_size or 24
+  local x_labels = self.x_axis:add_numbers(x_values, { font_size = font_size, buff = opts.buff })
+  local y_labels = self.y_axis:add_numbers(y_values, { font_size = font_size, buff = opts.buff, direction = M.LEFT })
+  self.coordinate_labels = M.VGroup(x_labels, y_labels)
+  return self.coordinate_labels
+end
+NumberPlane.add_coordinate_labels = NumberPlane.add_coordinates
 
 function M.ComplexPlane(opts) return M.NumberPlane(opts) end
 
