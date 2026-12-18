@@ -1,0 +1,36 @@
+## Adapted from 3Blue1Brown's "The paradox of the derivative" (Essence of
+## Calculus, chapter 2). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->are(t => 'Real', dt => 'Real');
+$avg = Formula("2t + dt");
+$deriv = Formula("2t");
+$err = Formula("dt");
+
+BEGIN_PGML
+Find the derivative of [`s(t) = t^2`] by expanding [`(t + dt)^2`], as in
+"Computing a derivative exactly". Answer with formulas in [`t`] and [`dt`]
+(type [|dt|]).
+
+[`\dfrac{s(t + dt) - s(t)}{dt} =`] [_]{$avg}{12}
+
+[`\dfrac{ds}{dt} =`] [_]{$deriv}{12} (the limit as [`dt \to 0`])
+
+The error of the average speed, average minus derivative: [_]{$err}{12}
+END_PGML
+
+BEGIN_PGML_HINT
+[`(t + dt)^2 = t^2 + 2t\,dt + dt^2`]. Subtract [`t^2`] and divide by [`dt`]
+before letting [`dt`] go to zero.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`(t + dt)^2 - t^2 = 2t\,dt + dt^2`], so the average speed is
+[`2t + dt`], exactly, for every [`dt \ne 0`]. As [`dt \to 0`] it tends to
+[`ds/dt = 2t`]; the error is exactly [`dt`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

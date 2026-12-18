@@ -1,0 +1,37 @@
+## Adapted from 3Blue1Brown's "What's so special about Euler's number e?"
+## (Essence of Calculus, chapter 5). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->are(a => 'Real');
+$p = random(-2, 3, 1);
+$slope = Compute("e^$p");
+$cross = Real($p - 1);
+$general = Formula("a - 1");
+
+BEGIN_PGML
+Draw the tangent to the graph of [`e^t`] at the point where [`t = [$p]`].
+
+Its slope: [_]{$slope}{10}
+
+It crosses the [`t`]-axis at [`t =`] [_]{$cross}{6}
+
+For the tangent at [`t = a`], the crossing is at [`t =`] [_]{$general}{8} (a
+formula in [`a`])
+END_PGML
+
+BEGIN_PGML_HINT
+The slope of [`e^t`] equals its height. Going back along a line of slope
+[`m`] by [`\Delta t`] lowers it by [`m\,\Delta t`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+At [`t = [$p]`] the height is [`e^{[$p]}`] and the slope is the same,
+[`e^{[$p]} \approx [$slope]`]. Going back one unit along the tangent lowers it
+by exactly its height, to [`0`], so it crosses at [`t = [$cross]`]; at any
+point [`a`] the crossing is at [`a - 1`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

@@ -1,0 +1,33 @@
+## Adapted from 3Blue1Brown's "Implicit differentiation, what's going on here?"
+## (Essence of Calculus, chapter 6). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$a = list_random(0.5, 0.6, 0.8);
+$cosy = Formula("sqrt(1 - x^2)");
+$d = Compute("1/sqrt(1 - $a^2)");
+
+BEGIN_PGML
+Write [`y = \arcsin x`] as [`\sin y = x`], with [`-\pi/2 \le y \le \pi/2`], and
+differentiate implicitly: [`\cos y\,dy = dx`]. To show
+[`\frac{dy}{dx} = \frac{1}{\sqrt{1 - x^2}}`], express [`\cos y`] in terms of [`x`].
+
+[`\cos y =`] [_]{$cosy}{14}
+
+So the slope of [`\arcsin`] at [`x = [$a]`] is [_]{$d}{10}
+END_PGML
+
+BEGIN_PGML_HINT
+[`\cos^2 y + \sin^2 y = 1`]; which sign of the square root does the range of
+[`y`] allow?
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\cos y = \sqrt{1 - \sin^2 y} = \sqrt{1 - x^2}`], positive because
+[`-\pi/2 \le y \le \pi/2`]. So [`dy/dx = 1/\sqrt{1 - x^2}`], and at
+[`x = [$a]`] it is [`1/\sqrt{[@ 1 - $a**2 @]} \approx [$d]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

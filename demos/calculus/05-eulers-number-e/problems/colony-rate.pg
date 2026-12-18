@@ -1,0 +1,33 @@
+## Adapted from 3Blue1Brown's "What's so special about Euler's number e?"
+## (Essence of Calculus, chapter 5). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$M0 = list_random(2, 3, 5);
+$k = random(2, 4, 1);
+$M = $M0 * 2**$k;
+$T = Real($k);
+$rate = Compute("ln(2) * $M");
+$ln2 = Compute("ln(2)");
+
+BEGIN_PGML
+A colony grows as [`M(t) = [$M0] \cdot 2^t`].
+
+It reaches [`M = [$M]`] at [`t =`] [_]{$T}{6}
+
+At that moment it grows at a rate of [_]{$rate}{10} per unit time.
+END_PGML
+
+BEGIN_PGML_HINT
+[`\frac{d}{dt}\,2^t = (\ln 2)\,2^t`], so the rate is proportional to the
+size.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`[$M0] \cdot 2^t = [$M]`] gives [`2^t = [@ 2**$k @]`], so [`t = [$k]`]. The rate is
+[`M'(t) = (\ln 2)\,M(t) = [$ln2] \cdot [$M] \approx [$rate]`] per unit time.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

@@ -1,0 +1,32 @@
+## Adapted from 3Blue1Brown's "Visualizing the chain rule and product rule"
+## (Essence of Calculus, chapter 4). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$n = random(3, 5, 1);
+$n1 = $n - 1;
+$d = Formula("$n x^$n1 sin(x) + x^$n cos(x)");
+$v = Compute("$n (pi/2)^$n1");
+
+BEGIN_PGML
+Differentiate [`f(x) = x^{[$n]} \sin x`] and evaluate the derivative at
+[`x = \pi/2`].
+
+[`f'(x) =`] [_]{$d}{20}
+
+[`f'(\pi/2) =`] [_]{$v}{10}
+END_PGML
+
+BEGIN_PGML_HINT
+Think of [`f`] as the area of a rectangle with sides [`x^{[$n]}`] and [`\sin x`]:
+a nudge adds one strip along each side. "Left d(right) plus right d(left)".
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`f'(x) = [$n]x^{[$n1]} \sin x + x^{[$n]} \cos x`]. At [`\pi/2`],
+[`\sin = 1`] and [`\cos = 0`], so [`f'(\pi/2) = [$n](\pi/2)^{[$n1]} \approx [$v]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

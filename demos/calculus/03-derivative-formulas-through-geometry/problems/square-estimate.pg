@@ -1,0 +1,36 @@
+## Adapted from 3Blue1Brown's "Derivative formulas through geometry" (Essence
+## of Calculus, chapter 3). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$x = random(3, 9, 1);
+$h = list_random(0.01, 0.02, 0.03);
+$y = $x + $h;
+$x2 = $x**2;
+$strips = 2 * $x * $h;
+$est = Real($x2 + $strips);
+$corner = Real($h**2);
+
+BEGIN_PGML
+Use the square picture to estimate [`[$y]^2`]: a square of side [`[$x]`] grows
+by [`dx = [$h]`] on two sides. Then compare with the exact value.
+
+Estimate (square plus the two strips): [_]{$est}{10}
+
+How much does the exact value exceed the estimate? [_]{$corner}{10}
+END_PGML
+
+BEGIN_PGML_HINT
+The new square is the old one, two strips of size [`[$x] \times [$h]`] and a
+tiny corner square of side [`[$h]`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`[$x]^2 + 2 \cdot [$x] \cdot [$h] = [$x2] + [$strips] = [@ $x2 + $strips @]`].
+Exactly [`[$y]^2 = [@ $y**2 @]`]: the estimate misses only the corner
+[`dx^2 = [@ $h**2 @]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

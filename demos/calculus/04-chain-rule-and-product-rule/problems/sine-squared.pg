@@ -1,0 +1,33 @@
+## Adapted from 3Blue1Brown's "Visualizing the chain rule and product rule"
+## (Essence of Calculus, chapter 4). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$a = list_random('pi/6', 'pi/4', 'pi/3');
+$af = Formula($a);
+$d = Formula("2 sin(x) cos(x)");
+$v = Compute("2 sin($a) cos($a)");
+
+BEGIN_PGML
+Differentiate [`\sin(x)^2`] in two ways.
+
+As the product [`\sin x \cdot \sin x`], with the product rule: [_]{$d}{18}
+
+With the chain rule, as [`u^2`] with [`u = \sin x`]: [_]{$d}{18}
+
+Do they agree? Evaluate the derivative at [`x = [$af]`]: [_]{$v}{10}
+END_PGML
+
+BEGIN_PGML_HINT
+Product rule: [`\sin x \cdot \cos x + \sin x \cdot \cos x`]. Chain rule: the
+derivative of [`u^2`] is [`2u`], times [`du/dx`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+Both give [`2\sin x \cos x`] (which is also [`\sin 2x`]). At [`x = [$af]`] that is
+[`2\sin([$af])\cos([$af]) \approx [$v]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

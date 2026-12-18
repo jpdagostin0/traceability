@@ -1,0 +1,37 @@
+## Adapted from 3Blue1Brown's "The paradox of the derivative" (Essence of
+## Calculus, chapter 2). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$a = random(2, 5, 1);
+$h = list_random(0.01, 0.02, 0.03);
+$x = $a + $h;
+$a3 = $a**3;
+$slope = 3 * $a**2;
+$est = Real($a3 + $slope * $h);
+$err = Real(3 * $a * $h**2 + $h**3);
+$exact = Real($x**3);
+
+BEGIN_PGML
+Use [`s(t + dt) \approx s(t) + s'(t)\,dt`] for [`s(t) = t^3`] to estimate
+[`[$x]^3`], then compare with the exact value.
+
+Estimate: [`[$x]^3 \approx`] [_]{$est}{10}
+
+How much does the exact value exceed the estimate? [_]{$err}{10}
+END_PGML
+
+BEGIN_PGML_HINT
+Take [`t = [$a]`] and [`dt = [$h]`], with [`s'(t) = 3t^2`]. The leftover is
+[`3t\,dt^2 + dt^3`] from the expansion of [`(t + dt)^3`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`[$a]^3 + 3 \cdot [$a]^2 \cdot [$h] = [$a3] + [@ $slope * $h @] = [@ $a3 + $slope * $h @]`].
+Exactly, [`[$x]^3 = [@ $x**3 @]`], larger by
+[`3 \cdot [$a] \cdot [$h]^2 + [$h]^3 = [@ 3 * $a * $h**2 + $h**3 @]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

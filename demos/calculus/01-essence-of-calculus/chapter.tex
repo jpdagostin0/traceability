@@ -170,33 +170,10 @@ derivatives, and the special role of the number $e$, is about making those two
 ideas precise and learning to compute with them.
 
 \section*{Exercises}
-\begin{enumerate}
-  \item Repeat the worked example of Section~\ref{sec:triangle} with twenty
-    rings ($dr = 0.1$, $R = 2$). What is the sum of the bars, and how far is
-    it from $4\pi$?
-  \item Use the \emph{outer} radius $r + dr$ of each ring instead of the inner
-    one, again with $R = 2$ and $dr = 0.2$. Is the result too large or too
-    small? Together with the worked example, what does that say about $\pi R^2$?
-  \item Let $A(x)$ be the area under the line $y = x$ from $0$ to $x$. Find
-    $A(x)$ from the shape of the region and check that $dA/dx = x$.
-  \item Estimate the area under $y = x^2$ from $0$ to $2$ with four
-    rectangles of width $0.5$, once with left endpoints and once with right
-    endpoints. Compare with $8/3$.
-  \item Explain in a sentence why the total error in the ring sum shrinks
-    even though the number of rings grows.
-\end{enumerate}
-
-\textbf{Answers.}
-(1) $2\pi(0.1)^2(0 + 1 + \cdots + 19) = 0.02\pi \cdot 190 = 3.8\pi \approx 11.94$;
-the gap is $0.2\pi = \pi R\,dr$.
-(2) $2\pi(0.2)^2(1 + 2 + \cdots + 10) = 0.08\pi \cdot 55 = 4.4\pi$, too large;
-so $3.6\pi < \text{area} < 4.4\pi$, and both bounds close in on $4\pi$.
-(3) The region is a right triangle with legs $x$ and $x$, so $A(x) = x^2/2$;
-growing $x$ by $dx$ adds a sliver of area about $x\,dx$.
-(4) Left: $0.5(0 + 0.25 + 1 + 2.25) = 1.75$; right:
-$0.5(0.25 + 1 + 2.25 + 4) = 3.75$; the exact value $8/3 \approx 2.667$ lies
-between them.
-(5) Each ring's error is $\pi\,dr^2$ and there are $R/dr$ rings, so the total
-is $\pi R\,dr$: one factor of $dr$ survives.
+\pgproblem{ring-sum}
+\pgproblem{outer-radius}
+\pgproblem{area-under-line}
+\pgproblem{rectangles-x-squared}
+\pgproblem{ring-error}
 
 \end{document}

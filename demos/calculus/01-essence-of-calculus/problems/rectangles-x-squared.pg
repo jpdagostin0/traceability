@@ -1,0 +1,42 @@
+## Adapted from 3Blue1Brown's "The essence of calculus" (Essence of Calculus,
+## chapter 1). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$b = list_random(2, 4, 5);
+$w = $b / 4;
+$y1 = $w**2;
+$y2 = 4 * $w**2;
+$y3 = 9 * $w**2;
+$y4 = 16 * $w**2;
+$left = Real(14 * $w**3);
+$right = Real(30 * $w**3);
+$exact = Compute("$b^3/3");
+
+BEGIN_PGML
+Estimate the area under [`y = x^2`] from [`0`] to [`[$b]`] with four rectangles of
+width [`[$w]`].
+
+With left endpoints: [_]{$left}{10}
+
+With right endpoints: [_]{$right}{10}
+
+Compare both with the exact area [`[@ $b**3 @]/3`].
+END_PGML
+
+BEGIN_PGML_HINT
+The rectangles stand on [`[0, [$w]], [[$w], [@ 2 * $w @]], \ldots`]. Left
+endpoints use the heights at [`0, [$w], [@ 2 * $w @], [@ 3 * $w @]`], right
+endpoints the heights at [`[$w], \ldots, [$b]`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+Left: [`[$w]\,(0 + [$y1] + [$y2] + [$y3]) = [@ 14 * $w**3 @]`]. Right:
+[`[$w]\,([$y1] + [$y2] + [$y3] + [$y4]) = [@ 30 * $w**3 @]`]. The exact value
+[`[@ $b**3 @]/3 \approx [$exact]`] lies between them: the left rectangles stay
+under the rising curve, the right ones poke above it.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

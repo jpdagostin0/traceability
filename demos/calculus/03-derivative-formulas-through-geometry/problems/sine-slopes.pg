@@ -1,0 +1,41 @@
+## Adapted from 3Blue1Brown's "Derivative formulas through geometry" (Essence
+## of Calculus, chapter 3). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$th = list_random('pi/6', 'pi/3', '2pi/3', '5pi/6');
+$thf = Formula($th);
+$s0 = Real(1);
+$s1 = Real(0);
+$s2 = Real(-1);
+$s3 = Compute("cos($th)");
+
+BEGIN_PGML
+Give the slope of the graph of [`\sin\theta`] at each angle, and explain it
+with the point moving around the unit circle.
+
+At [`\theta = 0`]: [_]{$s0}{6}
+
+At [`\theta = \pi/2`]: [_]{$s1}{6}
+
+At [`\theta = \pi`]: [_]{$s2}{6}
+
+At [`\theta = [$thf]`]: [_]{$s3}{10}
+END_PGML
+
+BEGIN_PGML_HINT
+When [`\theta`] grows by [`d\theta`], the point on the unit circle moves
+[`d\theta`] along the circle, at right angles to the radius. The change in its
+height is that step times the cosine of [`\theta`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+The slope is [`\cos\theta`]: [`1`], [`0`], [`-1`], and [`\cos([$thf]) = [$s3]`]. At
+[`\theta = 0`] the point moves straight up, so the height grows as fast as
+the angle; at [`\pi/2`] it moves sideways and the height does not change; at
+[`\pi`] it moves straight down.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

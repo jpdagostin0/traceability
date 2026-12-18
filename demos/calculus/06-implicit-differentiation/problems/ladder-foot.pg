@@ -1,0 +1,34 @@
+## Adapted from 3Blue1Brown's "Implicit differentiation, what's going on here?"
+## (Essence of Calculus, chapter 6). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$k = random(1, 2, 1);
+$L = 5 * $k;
+$y = 3 * $k;
+$v = list_random(0.5, 1, 1.5, 2);
+$X = Real(4 * $k);
+$rate = Real(3 * $v / 4);
+
+BEGIN_PGML
+A ladder [`[$L]`] m long slides down a wall as in "Related rates: the sliding
+ladder". At the moment its top is [`[$y]`] m high it is falling at [`[$v]`] m/s.
+
+The foot is then [_]{$X}{6} m from the wall,
+
+and moves away from the wall at [_]{$rate}{8} m/s.
+END_PGML
+
+BEGIN_PGML_HINT
+[`x^2 + y^2 = [$L]^2`] at all times; differentiate it with respect to [`t`]. The
+top falling means [`dy/dt = -[$v]`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`x = \sqrt{[$L]^2 - [$y]^2} = [$X]`]. From [`2x\,\frac{dx}{dt} + 2y\,\frac{dy}{dt} = 0`],
+[`\frac{dx}{dt} = -\frac{y}{x}\,\frac{dy}{dt} = -\frac{[$y]}{[$X]} \cdot (-[$v]) = [$rate]`] m/s.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

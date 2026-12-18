@@ -1,0 +1,34 @@
+## Adapted from 3Blue1Brown's "What's so special about Euler's number e?"
+## (Essence of Calculus, chapter 5). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->flags->set(tolerance => 0.0001, tolType => 'absolute');
+$b = list_random(2, 3, 5, 7, 10);
+$q = Compute("($b^0.001 - 1)/0.001");
+$ln = Compute("ln($b)");
+$diff = Compute("($b^0.001 - 1)/0.001 - ln($b)");
+
+BEGIN_PGML
+For [`M(t) = [$b]^t`] the rate of growth is [`M(t)`] times the constant
+[`\dfrac{[$b]^{dt} - 1}{dt}`] in the limit [`dt \to 0`]. Compute that ratio for
+[`dt = 0.001`] and compare it with [`\ln [$b]`], both to four decimal places.
+
+[`\dfrac{[$b]^{0.001} - 1}{0.001} \approx`] [_]{$q}{10}
+
+[`\ln [$b] \approx`] [_]{$ln}{10}
+END_PGML
+
+BEGIN_PGML_HINT
+Use a calculator for [`[$b]^{0.001}`] and keep enough digits: the
+difference from [`1`] is small, so rounding too early loses everything.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`([$b]^{0.001} - 1)/0.001 \approx [$q]`], against [`\ln [$b] \approx [$ln]`]: they
+differ by only about [`[$diff]`], and the ratio tends to [`\ln [$b]`] as [`dt \to 0`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

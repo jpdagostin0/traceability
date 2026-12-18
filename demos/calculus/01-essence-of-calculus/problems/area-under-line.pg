@@ -1,0 +1,37 @@
+## Adapted from 3Blue1Brown's "The essence of calculus" (Essence of Calculus,
+## chapter 1). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$a = random(2, 9, 1);
+$A = Formula("x^2/2");
+$dA = Formula("x");
+$Aa = Compute("$a^2/2");
+
+BEGIN_PGML
+Let [`A(x)`] be the area under the line [`y = x`] from [`0`] to [`x`] (for
+[`x > 0`]). Find [`A(x)`] from the shape of the region, then check its rate of
+change.
+
+[`A(x) =`] [_]{$A}{12}
+
+[`A([$a]) =`] [_]{$Aa}{8}
+
+[`\dfrac{dA}{dx} =`] [_]{$dA}{12}
+END_PGML
+
+BEGIN_PGML_HINT
+The region is a triangle. For the rate, picture the thin sliver added when
+[`x`] grows by [`dx`]: how tall is it?
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+The region is a right triangle with legs [`x`] and [`x`], so
+[`A(x) = x^2/2`] and [`A([$a]) = [$Aa]`]. Growing [`x`] by [`dx`] adds a sliver of
+height [`x`] and width [`dx`], area about [`x\,dx`], so [`dA/dx = x`]: the
+height of the graph.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
