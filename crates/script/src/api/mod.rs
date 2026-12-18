@@ -5,6 +5,7 @@ mod callbacks;
 mod fs;
 mod mat;
 mod math;
+mod params;
 mod pass;
 mod sandbox;
 mod text;
@@ -21,6 +22,7 @@ use crate::logs::Logs;
 use crate::timeline::Track;
 
 pub(crate) use callbacks::{annotate, check, conf, draw, load, update};
+pub(crate) use params::assign as assign_params;
 pub(crate) use pass::{Pass, auto_options};
 
 /// State the Lua functions share with the runtime.
@@ -47,6 +49,7 @@ pub(crate) fn install(lua: &Lua, shared: &Rc<Shared>) -> mlua::Result<Table> {
     pipeline.set("math", math::create(lua)?)?;
     pipeline.set("fs", fs::create(lua, shared)?)?;
     pipeline.set("text", text::create(lua)?)?;
+    pipeline.set("params", params::create(lua)?)?;
     lua.globals().set("pipeline", &pipeline)?;
     lua.globals().set("mat", mat::create(lua)?)?;
     Ok(pipeline)

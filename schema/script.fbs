@@ -17,17 +17,24 @@ table LoadScript {
 /// Evaluates the scene at a point on the timeline. Answered with `Frame`.
 table Evaluate {
   time: double;
+  /// Scene parameter values set on the page; parameters left out (or given
+  /// a value they do not accept) take their defaults.
+  params: [ParamValue];
 }
 
 /// Measures the scene at evenly spaced times across the whole timeline.
 /// Answered with `TimelineSamples`.
 table SampleTimeline {
   samples: uint32 = 128;
+  /// As in `Evaluate`.
+  params: [ParamValue];
 }
 
 /// Serialises the scene at `time` as Wavefront OBJ. Answered with `ObjFile`.
 table ExportObj {
   time: double;
+  /// As in `Evaluate`.
+  params: [ParamValue];
 }
 
 union ScriptRequestBody {
@@ -71,6 +78,23 @@ table CameraKeyframe {
   pose: CameraPose;
 }
 
+/// A scene parameter declared in `t.params`, shown on the page as a slider
+/// (`Number`), a checkbox (`Boolean`) or a choice (`Choice`).
+table Param {
+  name: string (required);
+  label: string;
+  /// Also the kind of `default`.
+  kind: ParamKind;
+  /// Range and step of a `Number`.
+  min: double;
+  max: double;
+  step: double;
+  /// The options of a `Choice`.
+  choices: [string];
+  /// The value it starts with.
+  default: ParamValue (required);
+}
+
 table ScriptInfo {
   title: string;
   /// Timeline length in seconds.
@@ -80,6 +104,8 @@ table ScriptInfo {
   tracks: [Track];
   /// Camera keyframes sorted by time; empty when the script sets none.
   camera: [CameraKeyframe];
+  /// Scene parameters in the order the script declares them.
+  params: [Param];
 }
 
 /// Indexed triangle list. All vertex arrays have the same length.

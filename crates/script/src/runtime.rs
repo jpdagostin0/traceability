@@ -9,7 +9,7 @@ use mlua::{AnyUserData, Lua, LuaOptions, StdLib, Table};
 use crate::annotate;
 use crate::api::{self, Pass, Shared};
 use crate::camera_path;
-use crate::config::{self, Config};
+use crate::config::{self, Config, ParamValue};
 use crate::error::{CHUNK, ScriptError};
 use crate::files::Files;
 use crate::frame::Frame;
@@ -55,6 +55,8 @@ pub struct ObjFile {
 struct Script {
     // Declared before `lua` so the handles are released first.
     pipeline: Table,
+    /// `pipeline.params`.
+    params: Table,
     pass: AnyUserData,
     shared: Rc<Shared>,
     info: ScriptInfo,
@@ -70,6 +72,8 @@ pub struct Runtime {
     files: Rc<Files>,
     script: Option<Script>,
     frame: Frame,
+    /// Parameter values set by the page, by name; see [`Runtime::set_params`].
+    params: Vec<(String, ParamValue)>,
 }
 
 impl Default for Runtime {
@@ -86,6 +90,7 @@ impl Runtime {
             files: Rc::default(),
             script: None,
             frame: Frame::default(),
+            params: Vec::new(),
         }
     }
 
@@ -100,6 +105,23 @@ impl Runtime {
     /// `pipeline.fs`. The loaded script keeps the files it was loaded with.
     pub fn set_files(&mut self, files: Files) {
         self.files = Rc::new(files);
+    }
+
+    /// Sets the scene parameters later frames are evaluated with. Every
+    /// parameter the script declares takes its value from `values` when it
+    /// names it with a value of the right kind (numbers clamped to the range
+    /// and snapped to the step), else its default; other names are ignored,
+    /// so values from an older version of the script are harmless.
+    pub fn set_params(&mut self, values: Vec<(String, ParamValue)>) {
+        self.params = values;
+    }
+
+    /// The values the loaded script's parameters take under
+    /// [`Runtime::set_params`], in declaration order.
+    pub fn param_values(&self) -> Vec<ParamValue> {
+        self.info()
+            .map(|info| resolve(&info.config.params, &self.params))
+            .unwrap_or_default()
     }
 
     /// The loaded script's configuration and tracks.
@@ -119,7 +141,7 @@ impl Runtime {
                 "time must be a finite number, got {time}"
             )));
         }
-        script.evaluate(time, &mut self.frame)?;
+        script.evaluate(time, &self.params, &mut self.frame)?;
         Ok(&self.frame)
     }
 
@@ -145,7 +167,7 @@ impl Runtime {
             } else {
                 0.0
             };
-            script.evaluate(time, &mut self.frame)?;
+            script.evaluate(time, &self.params, &mut self.frame)?;
             out.times.push(time);
             out.volumes.push(self.frame.volume);
             out.areas.push(self.frame.area);
@@ -172,6 +194,20 @@ impl Runtime {
     }
 }
 
+/// The value of each of `params` under the page's `values`.
+fn resolve(params: &[config::Param], values: &[(String, ParamValue)]) -> Vec<ParamValue> {
+    params
+        .iter()
+        .map(|param| {
+            values
+                .iter()
+                .find(|(name, _)| *name == param.name)
+                .and_then(|(_, value)| param.accept(value))
+                .unwrap_or_else(|| param.default_value())
+        })
+        .collect()
+}
+
 fn not_loaded() -> ScriptError {
     ScriptError::new("no script is loaded")
 }
@@ -194,6 +230,7 @@ impl Script {
             ..Shared::default()
         });
         let pipeline = api::install(&lua, &shared)?;
+        let params: Table = pipeline.get("params")?;
         lua.load(source)
             .set_name(format!("={CHUNK}"))
             .set_mode(ChunkMode::Text)
@@ -203,6 +240,8 @@ impl Script {
         api::conf(&pipeline, &t)?;
         let config = Config::from_table(&t).map_err(|e| config::conf_error(e, &pipeline))?;
         shared.duration.set(config.duration);
+        let defaults: Vec<_> = config.params.iter().map(|p| p.default_value()).collect();
+        api::assign_params(&params, &config.params, &defaults)?;
         api::load(&pipeline)?;
         api::check(&pipeline)?;
 
@@ -214,6 +253,7 @@ impl Script {
         let tracks = shared.tracks.borrow().clone();
         Ok(Script {
             pipeline,
+            params,
             pass,
             shared,
             info: ScriptInfo { config, tracks },
@@ -221,7 +261,14 @@ impl Script {
         })
     }
 
-    fn evaluate(&self, time: f64, frame: &mut Frame) -> Result<(), ScriptError> {
+    fn evaluate(
+        &self,
+        time: f64,
+        params: &[(String, ParamValue)],
+        frame: &mut Frame,
+    ) -> Result<(), ScriptError> {
+        let declared = &self.info.config.params;
+        api::assign_params(&self.params, declared, &resolve(declared, params))?;
         self.shared.time.set(time);
         let camera = camera_path::pose_at(&self.info.config.camera, time);
         self.pass.borrow_mut::<Pass>()?.reset(camera.as_ref());

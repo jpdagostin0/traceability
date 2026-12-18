@@ -86,7 +86,13 @@ fn project_files(root: &Path) -> Files {
 fn evaluate_request(time: f64) -> Vec<u8> {
     use pipeline_proto as proto;
     let mut b = proto::flatbuffers::FlatBufferBuilder::new();
-    let evaluate = proto::Evaluate::create(&mut b, &proto::EvaluateArgs { time });
+    let evaluate = proto::Evaluate::create(
+        &mut b,
+        &proto::EvaluateArgs {
+            time,
+            ..Default::default()
+        },
+    );
     let request = proto::ScriptRequest::create(
         &mut b,
         &proto::ScriptRequestArgs {
