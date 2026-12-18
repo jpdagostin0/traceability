@@ -78,15 +78,23 @@ function closing(text: string, from: number, marker: string, what: string, line:
   return end;
 }
 
-/** Substitutions inside math: `[$name]` and `[@ expr @]`. */
+/** `[$name]` or `[$name[index]]` (an array element), with PGML's optional trailing stars. */
+const substitution = /\[\$(\w+)(\[[^\]]*\])?\](\*{0,3})/g;
+
+function substitute(name: string, index: string | undefined, line: number, host: PgmlHost, math: boolean): string {
+  if (index) return host.evaluate(`$${name}${index}`, line, math);
+  return math ? host.tex(name, line) : host.text(name, line);
+}
+
+/** Substitutions inside math: `[$name]`, `[$name[i]]` and `[@ expr @]`. */
 function substituteMath(tex: string, line: number, host: PgmlHost): string {
   return tex
     .replace(/\[@([\s\S]*?)@\]\*{0,3}/g, (_, source: string) => host.evaluate(source, line, true))
-    .replace(/\[\$(\w+)\]\*{0,3}/g, (_, name: string) => host.tex(name, line));
+    .replace(substitution, (_, name: string, index?: string) => substitute(name, index, line, host, true));
 }
 
 function substituteText(source: string, line: number, host: PgmlHost): string {
-  return source.replace(/\[\$(\w+)\]\*{0,3}/g, (_, name: string) => host.text(name, line));
+  return source.replace(substitution, (_, name: string, index?: string) => substitute(name, index, line, host, false));
 }
 
 /** The balanced `{...}` starting at `from`, or null when there is none. */
@@ -155,9 +163,9 @@ function inline(text: string, line: number, host: PgmlHost): Inline[] {
       i = end + 2;
       while (text[i] === '*') i++;
     } else if (rest.startsWith('[$')) {
-      const match = /^\[\$(\w+)\](\*{0,3})/.exec(rest);
-      if (!match) throw new PGError(`unsupported substitution ${rest.slice(0, 12)}… (only [$name] is supported)`, at);
-      push({ type: 'text', text: host.text(match[1], at) });
+      const match = new RegExp(`^${substitution.source}`).exec(rest);
+      if (!match) throw new PGError(`unsupported substitution ${rest.slice(0, 12)}… (only [$name] and [$name[i]] are supported)`, at);
+      push({ type: 'text', text: substitute(match[1], match[2], at, host, false) });
       i += match[0].length;
     } else if (/^\[_+\]/.test(rest)) {
       const underscores = /^\[(_+)\]/.exec(rest)![1].length;

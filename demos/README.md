@@ -159,14 +159,20 @@ at most one `BEGIN_PGML_HINT` ... `END_PGML_HINT` and one
 `BEGIN_PGML_SOLUTION` ... `END_PGML_SOLUTION`; each marker on its own line.
 At least one answer blank, and blanks only in `BEGIN_PGML`.
 
-**Perl.** Statements end with `;`. `$name = expr;` (optionally `my $name`),
-`#` comments. Expressions: numbers, `'single'` and `"double"` strings
-(`$name` and `${name}` interpolate; `\n`, `\t`, `\$`, `\\` escapes),
-scalars, parentheses, `+ - * / % **` and string `.`. Arithmetic on plain
-numbers is Perl's; with a Real or Formula operand the result is a MathObject
-(`2 * $f` is a Formula). Not supported: arrays and hashes (`@a`, `%h`,
-`$a[0]`, `[...]`, `{...}`), `if`/loops/`sub`, string repetition, comparison
-and logical operators, regexes, heredocs.
+**Perl.** Statements end with `;`. `$name = expr;` and `@name = (list);`
+(optionally with `my`), `$name[i] = expr;`, `#` comments, and
+`if (cond) { ... } elsif (cond) { ... } else { ... }`. Expressions: numbers,
+`'single'` and `"double"` strings (`$name`, `${name}` and `$name[i]` with a
+number or scalar index interpolate; `\n`, `\t`, `\$`, `\\` escapes),
+scalars, array elements `$a[1]` (`$a[-1]` from the end), `scalar(@a)`,
+`$#a`, lists `(1, 2, 3)` and ranges `(1..5)`, parentheses, `+ - * / % **`,
+string `.`, comparisons `== != < > <= >=` (fuzzy, with the context's
+tolerance, when a Real takes part, as MathObjects overloads them) and
+`eq ne lt gt le ge`, `&& || !`, `and or not`, `cond ? a : b`. Arrays flatten
+in calls (`list_random(@a)`). Arithmetic on plain numbers is Perl's; with a
+Real or Formula operand the result is a MathObject (`2 * $f` is a Formula).
+Not supported: hashes (`%h`, `$h{a}`), loops and `sub`, `@a` inside strings,
+string repetition, regexes, heredocs.
 
 **Functions.**
 
@@ -174,7 +180,8 @@ and logical operators, regexes, heredocs.
 | --- | --- |
 | `random(a, b, step = 1)` | one of a, a + step, ..., up to b |
 | `non_zero_random(a, b, step = 1)` | the same, never 0 |
-| `list_random(x, y, ...)` | one of the arguments |
+| `list_random(x, y, ...)`, `list_random(@a)` | one of the arguments |
+| `scalar(@a)`, `join(', ', @a)` | Perl's: the number of elements, the elements joined |
 | `Context('Numeric' \| 'Interval' \| 'Vector')` | switch to a fresh context; `Context()` is the current one |
 | `Context()->variables->add(t => 'Real', ...)`, `->are(...)` | add or replace variables (Real only) |
 | `Context()->flags->set(tolerance => 0.01, tolType => 'absolute', ...)` | flags `tolerance`, `tolType`, `zeroLevel`, `zeroLevelTol`, `num_points` |
@@ -215,7 +222,7 @@ join with spaces.
 | `` [`...`] `` | inline TeX math (KaTeX) |
 | ``` [``...``] ``` | display TeX math |
 | `[: ... :]`, `[:: ... ::]` | a formula in calculator notation, typeset (inline, display) |
-| `[$name]` | a variable: as text, or as TeX inside math (formulas, vectors, intervals typeset) |
+| `[$name]`, `[$a[1]]` | a variable or array element: as text, or as TeX inside math (formulas, vectors, intervals typeset) |
 | `[@ expr @]` | a Perl expression of the subset, same rules |
 | `[_]{$ans}`, `[_____]{$ans}`, `[_]{$ans}{10}` | answer blank: width = underscores (at least 5) or the second argument |
 | `*bold*`, `_italic_` | emphasis |
@@ -226,8 +233,8 @@ join with spaces.
 
 Not supported (each an error): lists (`* `, `- `, `1. `), headings (`#`),
 rules (`---`), indented or preformatted blocks (four spaces, `: `, code
-fences), right-aligned `>>` without `<<`, `[$a[0]]` and other substitutions
-than `[$name]`, tables, images.
+fences), right-aligned `>>` without `<<`, other substitutions than
+`[$name]` and `[$a[i]]` (use `[@ ... @]`), tables, images.
 
 **Answer checking**, as MathObjects does it: numbers within a relative
 tolerance of 0.001 of the correct value (absolute 1e-12 near zero; values

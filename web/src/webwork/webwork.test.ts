@@ -285,6 +285,28 @@ END_PGML_SOLUTION
     expect(problem.statement[0].children[0]).toEqual({ type: 'math', tex: '1 x+0 = x', display: false });
   });
 
+  it('runs if/elsif/else, comparisons and arrays', () => {
+    const run = (code: string, seed = 1) => {
+      const problem = runProblem(pg(`${code}\nBEGIN_PGML\n[_]{$r}\nEND_PGML`), seed);
+      return valueText(problem.blanks[0].answer);
+    };
+    expect(run('$a = 3;\nif ($a > 2) { $r = 1; } elsif ($a > 1) { $r = 2; } else { $r = 3; }')).toBe('1');
+    expect(run('$a = 2;\nif ($a > 2) { $r = 1; } elsif ($a > 1) { $r = 2; } else { $r = 3; }')).toBe('2');
+    expect(run('$a = 0;\nif ($a > 2) { $r = 1; } elsif ($a > 1) { $r = 2; } else { $r = 3; }')).toBe('3');
+    expect(run('$s = "a";\n$r = ($s eq "a" && !($s ne "a")) ? 5 : 6;')).toBe('5');
+    expect(run('$a = 0;\n$r = $a || 7;')).toBe('7');
+    expect(run('$x = Real(1);\n$r = ($x == 1.0000001) ? 1 : 0;')).toBe('1');
+    expect(run('@a = (1, 2, 3);\n$a[1] = 5;\n$r = $a[1] + $a[-1] + scalar(@a) + $#a;')).toBe('13');
+    expect(run('my @a = (4..6);\n$r = Compute("$a[0] + $a[2]");')).toBe('10');
+    expect(run('@a = (2, 3);\n$r = join(", ", @a, 4);\n$r = List($r);')).toBe('2, 3, 4');
+    const picks = new Set([1, 2, 3, 4, 5, 6, 7, 8].map((seed) => run('@a = (3, 5, 7);\n$r = list_random(@a);', seed)));
+    expect([...picks].every((p) => ['3', '5', '7'].includes(p))).toBe(true);
+    expect(picks.size).toBeGreaterThan(1);
+    const problem = runProblem(pg('@c = (Formula("x^2"), 3);\n$i = 0;\nBEGIN_PGML\n[`[$c[0]] + [$c[1]]`] is [$c[$i]] [_]{$c[1]}\nEND_PGML'), 1);
+    expect(problem.statement[0].children[0]).toEqual({ type: 'math', tex: '{x}^{2} + 3', display: false });
+    expect(problem.statement[0].children[1]).toEqual({ type: 'text', text: ' is x^2 ' });
+  });
+
   it('reads implicit products in author formulas', () => {
     const problem = runProblem(pg('$a = 4;\n$f = Formula("$a x(x^2 + 3)");\n$g = Compute("2 $a");\nBEGIN_PGML\n[_]{$f} [_]{$g}\nEND_PGML'), 1);
     expect(checkAnswer(problem.blanks[0].answer, '4x^3 + 12x').score).toBe(1);
@@ -302,7 +324,11 @@ END_PGML_SOLUTION
     };
     const blank = '\nBEGIN_PGML\n[_]{1}\nEND_PGML';
     expect(error(pg(`ANS($a->cmp);${blank}`))).toBe('line 4: ANS is not supported: use PGML answer blanks [_]{$answer} instead of ANS()');
-    expect(error(pg(`@a = (1, 2);${blank}`))).toMatch(/line 4: unexpected '@' \(arrays are not supported\)/);
+    expect(error(pg(`%h = (a => 1);${blank}`))).toMatch(/line 4: unexpected '%'/);
+    expect(error(pg(`$h{a} = 1;${blank}`))).toMatch(/line 4: hashes are not supported/);
+    expect(error(pg(`foreach $i (1..3) { $a = $i; }${blank}`))).toMatch(/line 4: 'foreach' is not supported/);
+    expect(error(pg(`@a = (1, 2);\n$b = $a[2];${blank}`))).toMatch(/line 5: \$a\[...\] is past the end of @a \(2 elements\)/);
+    expect(error(pg(`if (1) { $a = 1;${blank}`))).toMatch(/not closed with '}'/);
     expect(error(pg(`$a = $b;${blank}`))).toBe('line 4: $b is not defined');
     expect(error(pg(`loadMacros('parserPopUp.pl');${blank}`))).toMatch(/macro file parserPopUp.pl is not supported/);
     expect(error(pg(`Context('Fraction');${blank}`))).toMatch(/context Fraction is not supported/);
@@ -310,10 +336,11 @@ END_PGML_SOLUTION
     expect(error(pg('BEGIN_PGML\n* item\nEND_PGML'))).toBe('line 5: PGML lists are not supported');
     expect(error(pg('BEGIN_PGML\n[_]\nEND_PGML'))).toMatch(/needs its answer/);
     expect(error(pg('BEGIN_PGML\n[_]{1} [!alt!]{x.png}\nEND_PGML'))).toBe('line 5: PGML images are not supported');
-    expect(error(pg('BEGIN_PGML\n[_]{1} [$f->eval(x => 1)]\nEND_PGML'))).toMatch(/only \[\$name\] is supported/);
+    expect(error(pg('BEGIN_PGML\n[_]{1} [$f->eval(x => 1)]\nEND_PGML'))).toMatch(/only \[\$name\] and \[\$name\[i\]\] are supported/);
     expect(error(pg('BEGIN_PGML\n[`x\nEND_PGML'))).toMatch(/not closed/);
     expect(error(pg('$f = Formula("y + 1");' + blank))).toBe("line 4: Variable 'y' is not defined in this context");
-    expect(error(pg(`$a = "$b[0]";${blank}`))).toMatch(/array or hash element/);
+    expect(error(pg(`$a = "$b{x}";${blank}`))).toMatch(/hash element/);
+    expect(error(pg(`$a = "$b[0]";${blank}`))).toMatch(/@b is not defined/);
     expect(error(pg(`$x = 1;${blank}`).replace('DOCUMENT();\n', ''))).toMatch(/must start with DOCUMENT/);
     expect(error(`${header}BEGIN_PGML\n[_]{1}\nEND_PGML\n`)).toMatch(/must end with ENDDOCUMENT/);
     expect(error(pg('BEGIN_PGML\nNo blanks.\nEND_PGML'))).toMatch(/no answer blanks/);

@@ -1231,10 +1231,13 @@ order, `Exercise <chapter>.<n>` in the reader and `Exercise <n>` in the
 playground. The engine and math.js load as a lazy chunk only when a page
 shows a problem.
 
-- `perl.ts` tokenizes and parses the Perl subset (scalar assignments with
-  optional `my`, numbers, `'...'`/`"..."` strings with `$name`/`${name}`
-  interpolation, `+ - * / % ** .`, calls with positional and `key => value`
-  arguments, `->` method chains); `interpreter.ts` runs it.
+- `perl.ts` tokenizes and parses the Perl subset (scalar and array
+  assignments with optional `my`, element assignment, `if`/`elsif`/`else`
+  blocks, numbers, `'...'`/`"..."` strings with `$name`/`${name}`/`$a[i]`
+  interpolation, `+ - * / % ** .`, comparisons, `&& || ! ?:`, lists, ranges,
+  `[...]` array references, calls with positional and `key => value`
+  arguments, `->` method chains); `interpreter.ts` runs it (scalars and arrays
+  in separate maps, list context flattening arrays in calls).
 - `pgml.ts` parses PGML blocks into paragraphs; `problem.ts` splits a file into
   code and `BEGIN_PGML`/`BEGIN_PGML_HINT`/`BEGIN_PGML_SOLUTION` blocks, runs
   them in order with a seeded mulberry32 generator and returns the text, hint,

@@ -1,5 +1,6 @@
 // Runs the statements of a problem: PG's randomisation, the MathObjects
 // constructors and the context methods of the supported subset.
+import { equalNumbers } from './check';
 import { evaluate, FormulaError } from './math';
 import { parseExpression, PGError, type Arg, type Expr, type Statement } from './perl';
 import { pgListRandom, pgNonZeroRandom, pgRandom } from './random';
@@ -23,8 +24,14 @@ import {
 /** Handles for `Context()`, `Context()->variables` and `Context()->flags`. */
 type Handle = { kind: 'context' | 'variables' | 'flags'; context: Context } | { kind: 'beginproblem' };
 
+/** A reference to an anonymous array, `[1, 2]`: what `Matrix([[1, 2], [3, 4]])` takes. */
+export interface ArrayRef {
+  kind: 'arrayRef';
+  items: Scalar[];
+}
+
 /** A Perl scalar of the subset. */
-export type Scalar = number | string | MathValue | Handle;
+export type Scalar = number | string | MathValue | Handle | ArrayRef;
 
 /** The macro files a problem may load; everything they provide that the subset supports is built in. */
 export const macroFiles = new Set(['PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl']);
@@ -48,6 +55,31 @@ const perlMath: Record<string, (x: number) => number> = {
   int: Math.trunc,
 };
 
+/** Perl's truth: 0, '', '0' are false; a Real is false when it is 0. */
+function truthy(value: Scalar): boolean {
+  if (typeof value === 'number') return value !== 0;
+  if (typeof value === 'string') return value !== '' && value !== '0';
+  return value.kind !== 'Real' || value.value !== 0;
+}
+
+/** Comparison operators by what they make of the sign of left - right. */
+const numberComparisons: Record<string, (sign: number) => boolean> = {
+  '==': (s) => s === 0,
+  '!=': (s) => s !== 0,
+  '<': (s) => s < 0,
+  '>': (s) => s > 0,
+  '<=': (s) => s <= 0,
+  '>=': (s) => s >= 0,
+};
+const stringComparisons: Record<string, (sign: number) => boolean> = {
+  eq: numberComparisons['=='],
+  ne: numberComparisons['!='],
+  lt: numberComparisons['<'],
+  gt: numberComparisons['>'],
+  le: numberComparisons['<='],
+  ge: numberComparisons['>='],
+};
+
 const isMath = (value: Scalar): value is MathValue =>
   typeof value === 'object' && ['Real', 'Formula', 'List', 'Interval', 'Vector', 'Point'].includes(value.kind);
 
@@ -59,6 +91,7 @@ export function perlNumber(value: number): string {
 /** The interpreter state of one run of a problem. */
 export class Interpreter {
   readonly variables = new Map<string, Scalar>();
+  readonly arrays = new Map<string, Scalar[]>();
   context: Context = createContext('Numeric');
   documentStarted = false;
   documentEnded = false;
@@ -68,11 +101,39 @@ export class Interpreter {
   run(statements: Statement[]) {
     for (const statement of statements) {
       if (this.documentEnded) throw new PGError('code after ENDDOCUMENT()', statement.line);
-      if (!this.documentStarted && !(statement.value.type === 'call' && statement.value.name === 'DOCUMENT')) {
+      if (!this.documentStarted && !(statement.type === 'expr' && statement.value.type === 'call' && statement.value.name === 'DOCUMENT')) {
         throw new PGError('the problem must start with DOCUMENT();', statement.line);
       }
-      const value = this.evaluate(statement.value);
-      if (statement.type === 'assign') this.variables.set(statement.name, value);
+      this.execute(statement);
+    }
+  }
+
+  private execute(statement: Statement) {
+    switch (statement.type) {
+      case 'assign':
+        this.variables.set(statement.name, this.evaluate(statement.value));
+        break;
+      case 'assignArray':
+        this.arrays.set(statement.name, this.evaluateList(statement.value));
+        break;
+      case 'assignElement': {
+        const items = this.arrays.get(statement.name) ?? [];
+        const index = this.index(items, statement.index, statement.line);
+        if (index < 0) throw new PGError(`$${statement.name}[...] is before the start of @${statement.name}`, statement.line);
+        const value = this.evaluate(statement.value);
+        // Perl grows the array; the gap would be undef, which the subset has not got.
+        if (index > items.length) throw new PGError(`@${statement.name} has no element ${items.length} yet`, statement.line);
+        items[index] = value;
+        this.arrays.set(statement.name, items);
+        break;
+      }
+      case 'if': {
+        const branch = statement.branches.find((b) => truthy(this.evaluate(b.test)));
+        for (const inner of branch?.body ?? statement.otherwise ?? []) this.execute(inner);
+        break;
+      }
+      case 'expr':
+        this.evaluate(statement.value);
     }
   }
 
@@ -124,13 +185,55 @@ export class Interpreter {
     throw new PGError('expected a number', line);
   }
 
+  private array(name: string, line: number): Scalar[] {
+    const items = this.arrays.get(name);
+    if (items === undefined) throw new PGError(`@${name} is not defined`, line);
+    return items;
+  }
+
+  /** The position `index` selects in `items`, counting negative indices from the end as Perl does. */
+  private index(items: Scalar[], index: Expr, line: number): number {
+    const at = this.number(this.evaluate(index), line);
+    if (!Number.isInteger(at)) throw new PGError('an array index must be a whole number', line);
+    return at < 0 ? items.length + at : at;
+  }
+
+  element(name: string, index: Expr, line: number): Scalar {
+    const items = this.array(name, line);
+    const value = items[this.index(items, index, line)];
+    if (value === undefined) throw new PGError(`$${name}[...] is past the end of @${name} (${items.length} elements)`, line);
+    return value;
+  }
+
+  /** Double-quoted strings: `$name`, `${name}`, `$name[i]` with a number or scalar index, `\n` and `\t`. */
   private interpolate(text: string, line: number): string {
     const escapes: Record<string, string> = { n: '\n', t: '\t' };
-    return text.replace(/\\(.)|\$\{(\w+)\}|\$(\w+)(\[|\{)?/g, (_, escaped: string, braced: string, name: string, index: string) => {
-      if (escaped !== undefined) return escapes[escaped] ?? escaped;
-      if (index) throw new PGError(`"$${name}${index}" reads an array or hash element, which is not supported; write \${${name}}${index}`, line);
-      return this.text(this.variable(braced ?? name, line), line);
-    });
+    return text.replace(
+      /\\(.)|\$\{(\w+)\}|\$(\w+)(?:\[(-?\d+|\$\w+)\]|(\{))?/g,
+      (_, escaped: string, braced: string, name: string, index: string, hash: string) => {
+        if (escaped !== undefined) return escapes[escaped] ?? escaped;
+        if (hash) throw new PGError(`"$${name}{" reads a hash element, which is not supported; write \${${name}}{`, line);
+        if (index !== undefined) return this.text(this.element(name, parseExpression(index, line), line), line);
+        return this.text(this.variable(braced ?? name, line), line);
+      },
+    );
+  }
+
+  /** `expr` in list context: arrays, lists and ranges flatten into their elements. */
+  evaluateList(expr: Expr): Scalar[] {
+    switch (expr.type) {
+      case 'array':
+        return [...this.array(expr.name, expr.line)];
+      case 'list':
+        return expr.items.flatMap((item) => this.evaluateList(item));
+      case 'range': {
+        const [from, to] = [expr.from, expr.to].map((e) => this.number(this.evaluate(e), expr.line));
+        if (!Number.isInteger(from) || !Number.isInteger(to)) throw new PGError('a range a..b needs whole numbers', expr.line);
+        return Array.from({ length: Math.max(0, to - from + 1) }, (_, n) => from + n);
+      }
+      default:
+        return [this.evaluate(expr)];
+    }
   }
 
   evaluate(expr: Expr): Scalar {
@@ -141,12 +244,41 @@ export class Interpreter {
         return expr.interpolate ? this.interpolate(expr.value, expr.line) : expr.value.replace(/\\([\\'])/g, '$1');
       case 'variable':
         return this.variable(expr.name, expr.line);
+      case 'array':
+        return this.array(expr.name, expr.line).length;
+      case 'lastIndex':
+        return this.array(expr.name, expr.line).length - 1;
+      case 'element':
+        return this.element(expr.name, expr.index, expr.line);
+      case 'list': {
+        // Perl's comma operator: a list in scalar context is its last item.
+        const items = this.evaluateList(expr);
+        if (items.length === 0) throw new PGError('an empty list has no value here', expr.line);
+        return items[items.length - 1];
+      }
+      case 'range':
+        throw new PGError('a range a..b only makes sense in a list', expr.line);
+      case 'arrayRef':
+        return { kind: 'arrayRef', items: expr.items.flatMap((item) => this.evaluateList(item)) };
       case 'negate':
         return this.arithmetic('-', 0, this.evaluate(expr.operand), expr.line);
+      case 'not':
+        return truthy(this.evaluate(expr.operand)) ? '' : 1;
+      case 'logical': {
+        const left = this.evaluate(expr.left);
+        return truthy(left) === (expr.op === '||') ? left : this.evaluate(expr.right);
+      }
+      case 'conditional':
+        return this.evaluate(truthy(this.evaluate(expr.test)) ? expr.then : expr.otherwise);
       case 'binary': {
         const left = this.evaluate(expr.left);
         const right = this.evaluate(expr.right);
         if (expr.op === '.') return this.text(left, expr.line) + this.text(right, expr.line);
+        if (expr.op in stringComparisons) {
+          const [a, b] = [this.text(left, expr.line), this.text(right, expr.line)];
+          return stringComparisons[expr.op](a < b ? -1 : a > b ? 1 : 0) ? 1 : '';
+        }
+        if (expr.op in numberComparisons) return this.compare(expr.op, left, right, expr.line) ? 1 : '';
         return this.arithmetic(expr.op, left, right, expr.line);
       }
       case 'call':
@@ -154,6 +286,16 @@ export class Interpreter {
       case 'method':
         return this.method(this.evaluate(expr.target), expr.name, expr.args, expr.line);
     }
+  }
+
+  /** `==`, `<`, ...: exact on Perl numbers, fuzzy (the context's tolerance) when a Real takes part, as MathObjects overloads them. */
+  private compare(op: string, left: Scalar, right: Scalar, line: number): boolean {
+    const real = (value: Scalar) => typeof value === 'object' && value.kind === 'Real';
+    const a = this.number(left, line);
+    const b = this.number(right, line);
+    const context = [left, right].find(real) as Real | undefined;
+    const sign = context && equalNumbers(b, a, context.context) ? 0 : Math.sign(a - b);
+    return numberComparisons[op](sign);
   }
 
   /** Numbers combine as numbers; a MathObject operand makes the result a MathObject, as MathObjects overloads do. */
@@ -194,9 +336,10 @@ export class Interpreter {
     return this.parse(() => makeScalar(text, context, formula), line);
   }
 
+  /** Positional arguments in list context: arrays flatten, as in `list_random(@a)`. */
   private positional(args: Arg[], name: string, line: number): Scalar[] {
     if (args.some((a) => a.key !== undefined)) throw new PGError(`${name}() takes no named arguments`, line);
-    return args.map((a) => this.evaluate(a.value));
+    return args.flatMap((a) => this.evaluateList(a.value));
   }
 
   private call(name: string, args: Arg[], line: number): Scalar {
@@ -249,7 +392,16 @@ export class Interpreter {
         return this.parse(() => pgNonZeroRandom(this.random, begin, end, step), line);
       }
       case 'list_random':
-        return pgListRandom(this.random, values());
+        return this.parse(() => pgListRandom(this.random, values()), line);
+      case 'scalar': {
+        if (args.length !== 1 || args[0].key !== undefined) throw new PGError('scalar() takes one argument', line);
+        return this.evaluate(args[0].value);
+      }
+      case 'join': {
+        const [separator, ...items] = values();
+        if (separator === undefined) throw new PGError('join() needs a separator', line);
+        return items.map((item) => this.text(item, line)).join(this.text(separator, line));
+      }
       case 'Compute':
         return this.toMath(one(), line);
       case 'Real': {
