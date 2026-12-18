@@ -10456,7 +10456,7 @@
               "id": "pipeline_view.apply",
               "name": "apply",
               "kind": "function",
-              "signature": "pub fn apply(\n    model: Res<Model>,\n    mut images: ResMut<Assets<Image>>,\n    mut materials: ResMut<Assets<StandardMaterial>>,\n    mut theme: ResMut<Theme>,\n    mut tool: ResMut<Tool>,\n    mut frame_model: MessageWriter<FrameModel>,\n    mut orbit: Single<&mut PanOrbitCamera>,\n    mut report: ResMut<CameraReport>,\n    mut stills: ResMut<Stills>,\n)",
+              "signature": "pub fn apply(\n    mut model: ResMut<Model>,\n    mut images: ResMut<Assets<Image>>,\n    mut materials: ResMut<Assets<StandardMaterial>>,\n    mut theme: ResMut<Theme>,\n    mut tool: ResMut<Tool>,\n    mut frame_model: MessageWriter<FrameModel>,\n    mut orbit: Single<&mut PanOrbitCamera>,\n    mut report: ResMut<CameraReport>,\n    mut stills: ResMut<Stills>,\n)",
               "brief": "Applies every command queued since the last update.",
               "description": "",
               "params": [],
@@ -10701,7 +10701,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 48
+                "line": 50
               }
             },
             {
@@ -10715,7 +10715,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 131
+                "line": 133
               }
             },
             {
@@ -10729,7 +10729,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 152
+                "line": 154
               }
             },
             {
@@ -10743,7 +10743,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 235
+                "line": 237
               }
             },
             {
@@ -10757,7 +10757,21 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 330
+                "line": 332
+              }
+            },
+            {
+              "id": "pipeline_view.Model.keep_pose",
+              "name": "Model::keep_pose",
+              "kind": "method",
+              "signature": "pub fn keep_pose(&mut self)",
+              "brief": "Keeps a pose set before the first model arrives: that frame must not reframe the camera away from it.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/model.rs",
+                "line": 339
               }
             },
             {
@@ -10771,7 +10785,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 336
+                "line": 344
               }
             },
             {
