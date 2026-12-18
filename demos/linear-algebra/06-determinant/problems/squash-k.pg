@@ -1,0 +1,31 @@
+## Adapted from 3Blue1Brown's "The determinant" (Essence of linear
+## algebra, chapter 6). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$p = random(1, 5, 1);
+$q = random(2, 5, 1);
+$pq = $p * $q;
+$ks = Compute("sqrt($pq), -sqrt($pq)");
+
+BEGIN_PGML
+For which [`k`] does [`\begin{bmatrix} k & [$p] \\ [$q] & k \end{bmatrix}`] squash the
+plane onto a line?
+
+[`k =`] [_]{$ks}{20}
+
+Enter all the values, separated by commas. Square roots such as [|sqrt(2)|] are fine.
+END_PGML
+
+BEGIN_PGML_HINT
+The plane is squashed onto a line (or a point) exactly when the determinant is
+zero.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\det = k^2 - [$pq] = 0`], so [`k = \pm\sqrt{[$pq]}`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
