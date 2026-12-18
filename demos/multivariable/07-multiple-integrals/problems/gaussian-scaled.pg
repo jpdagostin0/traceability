@@ -13,7 +13,7 @@ BEGIN_PGML
 Starting from [`\int_{-\infty}^{\infty} e^{-u^2}\,du = \sqrt{\pi}`], substitute
 [`x = \sqrt{[$k]}\,u`] to find [`\int_{-\infty}^{\infty} e^{-x^2/[$k]}\,dx`].
 
-The substitution gives [`dx =`] [_]{$factor}{8} [`du`], and
+The substitution gives [`dx = c\,du`] with [`c =`] [_]{$factor}{8}, and
 
 [`\int_{-\infty}^{\infty} e^{-x^2/[$k]}\,dx =`] [_]{$ans}{12}
 

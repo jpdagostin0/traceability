@@ -11,7 +11,7 @@ $R = Compute("sqrt($A/(4 pi))");
 BEGIN_PGML
 A sphere has surface area [`[$A]\ \mathrm{cm}^2`]. What is its radius?
 
-[`R \approx`] [_]{$R}{10} cm
+In centimetres, [`R \approx`] [_]{$R}{10}
 
 Give at least four significant digits, or an exact expression such as
 [|sqrt(10/pi)|].

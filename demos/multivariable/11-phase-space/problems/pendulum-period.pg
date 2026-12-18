@@ -12,7 +12,7 @@ BEGIN_PGML
 How long does a [`[$L]\,`]m pendulum take for one small swing back and
 forth? Use [`g = 9.8\,\mathrm{m/s^2}`].
 
-[`T \approx`] [_]{$T}{10} s
+In seconds, [`T \approx`] [_]{$T}{10}
 
 Give at least four significant digits.
 END_PGML

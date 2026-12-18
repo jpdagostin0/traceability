@@ -14,9 +14,9 @@ BEGIN_PGML
 Use polar coordinates to find the area of a disc of radius [`R`] (type [|R|]
 for [`R`] and [|r|] for [`r`]).
 
-In polar coordinates the area element is [`dA =`] [_]{$dA}{6} [`dr\,d\theta`].
+In polar coordinates the area element is [`dA = g\,dr\,d\theta`] with [`g =`] [_]{$dA}{6}
 
-The inner integral of that factor over [`0 \le r \le R`] is [_]{$inner}{10}
+The inner integral of [`g`] over [`0 \le r \le R`] is [_]{$inner}{10}
 
 The area is [`\int_0^{2\pi}\int_0^R \cdots\,dr\,d\theta =`] [_]{$area}{10}
 END_PGML
