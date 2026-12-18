@@ -1,0 +1,48 @@
+## Adapted from 3Blue1Brown's (Grant Sanderson's) multivariable calculus videos
+## for Khan Academy, "The Jacobian determinant" and the local linearity videos
+## before it. CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+Context()->variables->are(r => 'Real', theta => 'Real');
+$r0 = random(2, 6, 1);
+$dr = list_random(0.1, 0.2);
+$dt = list_random(0.05, 0.1);
+$row1 = Compute("<cos(theta), -r sin(theta)>");
+$row2 = Compute("<sin(theta), r cos(theta)>");
+$det = Formula("r");
+$rl = $r0 - $dr / 2;
+$ru = $r0 + $dr / 2;
+$area = Real($r0 * $dr * $dt);
+
+BEGIN_PGML
+Polar coordinates are the map [`P(r, \theta) = (r\cos\theta,\ r\sin\theta)`].
+Enter the rows of [`J_P`] as vectors (type [|theta|] for [`\theta`]).
+
+First row [`\bigl(\frac{\partial P_1}{\partial r}, \frac{\partial P_1}{\partial \theta}\bigr) =`] [_]{$row1}{22}
+
+Second row [`\bigl(\frac{\partial P_2}{\partial r}, \frac{\partial P_2}{\partial \theta}\bigr) =`] [_]{$row2}{22}
+
+[`\det J_P =`] [_]{$det}{10}
+
+So the small polar rectangle [`[$rl] \le r \le [$ru]`],
+[`0 \le \theta \le [$dt]`] has area approximately [_]{$area}{10}
+END_PGML
+
+BEGIN_PGML_HINT
+Differentiate [`r\cos\theta`] and [`r\sin\theta`] in [`r`] (holding [`\theta`]
+fixed) and in [`\theta`] (holding [`r`] fixed). Then use
+[`\cos^2\theta + \sin^2\theta = 1`]. A small rectangle of sides
+[`\Delta r`], [`\Delta\theta`] maps to area about [`|\det J_P|\,\Delta r\,\Delta\theta`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`J_P = \begin{bmatrix} \cos\theta & -r\sin\theta \\ \sin\theta & r\cos\theta \end{bmatrix}`],
+with determinant [`r\cos^2\theta + r\sin^2\theta = r`]. The polar rectangle
+around [`r = [$r0]`] therefore has area about [`[$r0] \cdot [$dr] \cdot [$dt] = [$area]`]
+(exactly, in fact: [`\tfrac12([$ru]^2 - [$rl]^2) \cdot [$dt] = [$area]`]).
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

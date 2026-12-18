@@ -168,29 +168,9 @@ in Chapter~7: when $f$ carries a region $D$ onto a region $f(D)$, its area
 is $\iint_D |\det J|\,dA$.
 
 \section*{Exercises}
-\begin{enumerate}
-  \item A linear map sends $\hat\imath$ to $(2, 1)$ and $\hat\jmath$ to
-    $(-1, 3)$. What does it do to the area of a disc of radius $2$?
-  \item Compute the Jacobian matrix and determinant of
-    $g(x, y) = (x^2 - y^2,\ 2xy)$. By what factor does $g$ scale small
-    areas near $(1, 1)$?
-  \item Use $J(0, 1)$ to estimate $f(0.1, 1)$ for the example \eqref{eq:f},
-    and compare with the exact value.
-  \item Polar coordinates are the map $P(r, \theta) = (r\cos\theta,\
-    r\sin\theta)$. Show that $\det J_P = r$.
-\end{enumerate}
-
-\subsection*{Answers and hints}
-\begin{enumerate}
-  \item $\det = 2 \cdot 3 - (-1) \cdot 1 = 7$, so the area $4\pi$ becomes
-    $28\pi$ (the disc becomes an ellipse).
-  \item $J = \begin{bmatrix} 2x & -2y \\ 2y & 2x \end{bmatrix}$,
-    $\det J = 4(x^2 + y^2)$, which is $8$ at $(1, 1)$.
-  \item $f(0, 1) + J(0, 1)\,(0.1, 0) = (0.841, 1) + (0.1, 0.1) = (0.941,
-    1.1)$; exactly $f(0.1, 1) = (0.941, 1.0998)$.
-  \item $J_P = \begin{bmatrix} \cos\theta & -r\sin\theta \\ \sin\theta &
-    r\cos\theta \end{bmatrix}$, with determinant $r\cos^2\theta +
-    r\sin^2\theta = r$.
-\end{enumerate}
+\pgproblem{linear-area}
+\pgproblem{jacobian-square}
+\pgproblem{linear-approx}
+\pgproblem{polar-jacobian}
 
 \end{document}
