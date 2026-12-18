@@ -73,6 +73,7 @@ just tools      # flatc, WASI SDK, lua-language-server -> .tools/
 just wasm       # both wasm stages -> web/src/wasm/
 just dev        # dev server with the lua-language-server bridge
 just check      # Rust tests, API docs check, web typecheck
+just check-stills  # stills on software WebGPU, against a running dev server
 just deploy     # static site -> Cloudflare (wrangler.jsonc)
 ```
 

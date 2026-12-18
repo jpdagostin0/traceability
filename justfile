@@ -130,6 +130,10 @@ npm:
 dev: npm
     cd web && npm run dev
 
+# Renders stills on software WebGPU (SwiftShader) in headless Chromium, against a running dev server.
+check-stills url="http://127.0.0.1:5173/":
+    cd web && node scripts/check-stills.mjs --url {{url}}
+
 # Runs the Rust tests, the docs check and the web typecheck.
 check:
     cargo test
