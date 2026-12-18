@@ -7,6 +7,7 @@ import { copyOrSelect } from '../shell/clipboard';
 import { download } from '../shell/download';
 import { runWithNotice } from '../shell/notice';
 import { StartTimeInput } from '../shell/StartTimeInput';
+import { posterPng, renderPoster, svgBlob } from '../poster';
 import { getColorMode } from '../theme/colorMode';
 import { defaultEmbedOptions, type EmbedOptions, type EmbedTheme } from './options';
 import { isXmlId, pretextSnippet, previewFileName, xmlIdFrom } from './pretext';
@@ -35,6 +36,10 @@ const maxWidth = 3840;
 
 const selectCanRender = (s: EngineState) => s.status === 'ready' && s.frame !== null && s.camera !== null;
 const selectTitle = (s: EngineState) => s.info?.title ?? null;
+const selectHasScript = (s: EngineState) => s.info !== null;
+
+/** Formats of the preview download: a vector poster, or a PNG (PreTeXt's print and PDF output). */
+type PreviewFormat = 'svg' | 'png';
 
 /** The PreTeXt id last used for each project (saved id, or the untitled work), for this page only. */
 const rememberedIds = new Map<string, string>();
@@ -52,10 +57,24 @@ async function renderPreview(engine: Engine, theme: EmbedTheme, spec: ViewSpec, 
   }
 }
 
+/**
+ * The preview at the start time from the current camera: SVG always from the
+ * poster renderer; PNG from the 3D view when it runs (lighting, textures and
+ * labels exactly as the embed shows them), else the poster rasterised.
+ */
+async function preview(engine: Engine, format: PreviewFormat, theme: EmbedTheme, time: number, size: StillOptions): Promise<Blob> {
+  const view = engine.captureView();
+  if (format === 'png' && view && engine.getState().status === 'ready') return renderPreview(engine, theme, { time, camera: view.camera }, size);
+  const mode = theme === 'auto' ? getColorMode() : theme;
+  const poster = await renderPoster(engine, { time, camera: view?.camera ?? null, ...size, mode, strokes: engine.getAnnotations().strokes });
+  return format === 'svg' ? svgBlob(poster.svg) : posterPng(poster.svg, size.width, size.height);
+}
+
 /** Share > Embed: the embed's settings and size, and the `<iframe>` or PreTeXt code for them. */
 export function EmbedShare({ payload }: { payload: string | null }) {
   const engine = useEngine();
   const canRender = useEngineState(selectCanRender);
+  const hasScript = useEngineState(selectHasScript);
   const scriptTitle = useEngineState(selectTitle);
   const session = useProjectSession();
   const projectKey = session.id ?? 'untitled';
@@ -98,12 +117,10 @@ export function EmbedShare({ payload }: { payload: string | null }) {
 
   const copy = async () => setCopied(await copyOrSelect(snippet, field.current));
 
-  const savePreview = () =>
+  const savePreview = (format: PreviewFormat) =>
     runWithNotice('Rendering the preview', async () => {
-      const view = engine.captureView();
-      if (!view) throw new Error('The 3D view is not ready yet.');
-      const blob = await renderPreview(engine, options.theme, { time: options.start, camera: view.camera }, { width: frameWidth, height: frameHeight });
-      download(previewFileName(id), blob);
+      const blob = await preview(engine, format, options.theme, options.start, { width: frameWidth, height: frameHeight });
+      download(format === 'svg' ? `${id}.svg` : previewFileName(id), blob);
     });
 
   const idValid = isXmlId(idText);
@@ -246,16 +263,23 @@ export function EmbedShare({ payload }: { payload: string | null }) {
         <button type="button" className="btn btn-sm btn-primary" onClick={copy} disabled={!snippet} data-testid="embed-copy">
           <i className={`bi ${copied ? 'bi-check2' : 'bi-clipboard'}`} aria-hidden /> {copied ? 'Copied' : 'Copy code'}
         </button>
-        <button
-          type="button"
-          className="btn btn-sm btn-outline-secondary"
-          onClick={() => void savePreview()}
-          disabled={!canRender}
-          title={canRender ? `The view at the start time, ${frameWidth} × ${frameHeight}, as ${previewFileName(id)}` : 'The 3D view is not ready yet'}
-          data-testid="embed-preview"
-        >
-          <i className="bi bi-image" aria-hidden /> Download preview PNG
-        </button>
+        {(['svg', 'png'] as const).map((kind) => (
+          <button
+            key={kind}
+            type="button"
+            className="btn btn-sm btn-outline-secondary"
+            onClick={() => void savePreview(kind)}
+            disabled={!hasScript}
+            title={
+              hasScript
+                ? `The view at the start time, ${frameWidth} × ${frameHeight}, as ${kind === 'svg' ? `${id}.svg` : previewFileName(id)}${kind === 'png' && !canRender ? ' (drawn without the 3D view)' : ''}`
+                : 'The scene has not loaded'
+            }
+            data-testid={`embed-preview-${kind}`}
+          >
+            <i className="bi bi-image" aria-hidden /> Preview {kind.toUpperCase()}
+          </button>
+        ))}
       </div>
       {format === 'pretext' && <p className="share-hint share-embed-note">Put the PNG in your project&apos;s external images folder.</p>}
       {copied === false && <div className="alert alert-danger share-alert">Copying was blocked by the browser: press Ctrl+C to copy the selected code.</div>}
