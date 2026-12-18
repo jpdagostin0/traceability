@@ -1,7 +1,7 @@
 // The contract between the UI and the pipeline engine (script worker + Bevy view).
 
-/** Whether the 3D view is up; scripts run in every state. */
-export type EngineStatus = 'loading' | 'ready' | 'unsupported' | 'failed';
+/** Whether the 3D view is up; scripts run in every state. `idle`: not started yet (`Engine.startView`). */
+export type EngineStatus = 'idle' | 'loading' | 'ready' | 'unsupported' | 'failed';
 
 /** How far the 3D view got in starting, while the status is `loading`. */
 export interface ViewProgress {
@@ -289,6 +289,16 @@ export interface Engine {
    * the running script with them.
    */
   setFiles(files: ProjectFile[]): void;
+
+  /**
+   * The script's `Frame` at `time` as `ScriptResponse` bytes, for drawing it
+   * without the view (posters). Waits for a loading script; rejects on a
+   * script error. Leaves the playhead and `state` alone.
+   */
+  scriptFrame(time: number): Promise<Uint8Array>;
+
+  /** Starts the view of an engine created with `deferView`; a no-op once started. */
+  startView(): void;
 
   /** A copy of what the user drew on the model. */
   getAnnotations(): Annotations;

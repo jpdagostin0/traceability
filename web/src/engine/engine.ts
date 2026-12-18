@@ -43,7 +43,7 @@ import type {
   Stroke,
   ViewSpec,
 } from './types';
-import { ViewHost, type ViewStatus } from './view';
+import { ViewHost, viewUnsupported, type ViewStatus } from './view';
 import type { ScriptResponse } from '../proto/pipeline';
 
 export interface EngineOptions {
@@ -53,6 +53,12 @@ export interface EngineOptions {
   timeout?: number;
   /** How the annotation layer is rasterised; `auto` prefers HTML-in-Canvas. */
   raster?: RasterMode | 'auto';
+  /**
+   * Leaves the view (its 5 MB wasm and the GPU) alone until `startView`;
+   * scripts run meanwhile. Status is `idle`, or `unsupported` at once on a
+   * page that cannot run the view.
+   */
+  deferView?: boolean;
 }
 
 const maxLogs = 500;
@@ -66,10 +72,11 @@ const textureSettle = 300;
 
 /** Creates the engine and starts its script worker and view. */
 export function createEngine(options: EngineOptions = {}): Engine {
+  const deferredProblem = options.deferView ? viewUnsupported() : null;
   let state: EngineState = {
-    status: 'loading',
-    statusMessage: null,
-    progress: { stage: 'download', loaded: 0, total: null },
+    status: options.deferView ? (deferredProblem ? 'unsupported' : 'idle') : 'loading',
+    statusMessage: deferredProblem,
+    progress: options.deferView ? null : { stage: 'download', loaded: 0, total: null },
     adapter: null,
     info: null,
     time: 0,
@@ -342,6 +349,7 @@ export function createEngine(options: EngineOptions = {}): Engine {
   };
 
   const stills = new StillWaiters();
+  let viewStarted = false;
 
   function onViewEvent(bytes: Uint8Array) {
     const event = decodeViewEvent(bytes);
@@ -386,6 +394,31 @@ export function createEngine(options: EngineOptions = {}): Engine {
       } catch (error) {
         if (!(error instanceof ScriptFailure)) throw error;
         // A new script replaced the queued request: render from that one instead.
+        if (error.message === 'cancelled') continue;
+        if (error.restarted) reloadAfterRestart(call);
+        throw new Error(error.message);
+      }
+    }
+  };
+
+  /** Waits until no script is loading; rejects when none loaded. */
+  const whenScriptLoaded = async () => {
+    while (loading || pendingSource !== null) await changed();
+    if (!loaded) throw new Error(state.problem?.message ?? 'No script is loaded.');
+  };
+
+  /** The frame bytes at `time`, without the view, the playhead or `state`. */
+  const scriptFrame = async (time: number): Promise<Uint8Array> => {
+    for (;;) {
+      await whenScriptLoaded();
+      const call: ScriptCall = { kind: 'evaluate', time };
+      try {
+        const { bytes, response } = await script.request(call);
+        const problem = responseError(response);
+        if (problem) throw new Error(problem.message);
+        return bytes;
+      } catch (error) {
+        if (!(error instanceof ScriptFailure)) throw error;
         if (error.message === 'cancelled') continue;
         if (error.restarted) reloadAfterRestart(call);
         throw new Error(error.message);
@@ -501,6 +534,13 @@ export function createEngine(options: EngineOptions = {}): Engine {
       script.cancelQueued((call) => call.kind !== 'export');
       void loadNext();
     },
+    scriptFrame,
+    startView() {
+      if (viewStarted) return;
+      viewStarted = true;
+      if (state.status === 'idle') set({ status: 'loading', progress: { stage: 'download', loaded: 0, total: null } });
+      void view.start();
+    },
     getAnnotations: () => layer.getUser(),
     setAnnotations: (annotations) => layer.setUser(annotations),
     subscribeAnnotations: (listener) => layer.subscribe(listener),
@@ -522,6 +562,6 @@ export function createEngine(options: EngineOptions = {}): Engine {
   };
 
   engine.setDark(getColorMode() === 'dark');
-  void view.start();
+  if (!options.deferView) engine.startView();
   return engine;
 }
