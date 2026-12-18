@@ -144,6 +144,9 @@ function inline(text: string, line: number, host: PgmlHost): Inline[] {
       push({ type: 'code', text: text.slice(i + 2, end) });
       i = end + 2;
       while (text[i] === '*') i++;
+    } else if (/^\[[#!<]/.test(rest)) {
+      const what = { '#': 'tables', '!': 'images', '<': 'links' }[rest[1]];
+      throw new PGError(`PGML ${what} are not supported`, at);
     } else if (rest.startsWith('[%')) {
       i = closing(text, i + 2, '%]', 'comment [%', at) + 2;
     } else if (rest.startsWith('[@')) {

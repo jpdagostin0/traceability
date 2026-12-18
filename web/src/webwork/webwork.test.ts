@@ -204,6 +204,8 @@ END_PGML_SOLUTION
     expect(error(pg('BEGIN_TEXT\nhi\nEND_TEXT'))).toMatch(/line 4: BEGIN_TEXT is not supported/);
     expect(error(pg('BEGIN_PGML\n* item\nEND_PGML'))).toBe('line 5: PGML lists are not supported');
     expect(error(pg('BEGIN_PGML\n[_]\nEND_PGML'))).toMatch(/needs its answer/);
+    expect(error(pg('BEGIN_PGML\n[_]{1} [!alt!]{x.png}\nEND_PGML'))).toBe('line 5: PGML images are not supported');
+    expect(error(pg('BEGIN_PGML\n[_]{1} [$f->eval(x => 1)]\nEND_PGML'))).toMatch(/only \[\$name\] is supported/);
     expect(error(pg('BEGIN_PGML\n[`x\nEND_PGML'))).toMatch(/not closed/);
     expect(error(pg('$f = Formula("y + 1");' + blank))).toBe("line 4: Variable 'y' is not defined in this context");
     expect(error(pg(`$a = "$b[0]";${blank}`))).toMatch(/array or hash element/);
