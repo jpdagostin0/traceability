@@ -56,8 +56,10 @@ export async function openSharedProject(engine: Engine, store: FileStore): Promi
   return { kind: 'opened', hasBackup };
 }
 
-/** Replaces texts, files and annotations with `project`'s and moves the view to its time and camera. */
+/** Replaces texts, files, annotations and parameter values with `project`'s and moves the view to its time and camera. */
 export async function applyProject(engine: Engine, store: FileStore, project: SharedProject) {
+  // Before the script reloads, so its first frame already uses them.
+  engine.setParams(project.params);
   editorText.latex.set(project.latex);
   editorText.lua.set(project.lua);
   await store.replaceAll(project.files);

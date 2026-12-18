@@ -9,7 +9,7 @@ export interface ShareOptions {
   annotations: boolean;
 }
 
-/** The project as it is now: editor texts, files, annotations, time and camera. */
+/** The project as it is now: editor texts, files, annotations, time, camera and scene parameters. */
 export async function collectProject(engine: Engine, store: FileStore, options: ShareOptions): Promise<SharedProject> {
   const view = engine.captureView();
   return {
@@ -19,5 +19,6 @@ export async function collectProject(engine: Engine, store: FileStore, options: 
     annotations: options.annotations ? engine.getAnnotations() : { strokes: [], labels: [] },
     time: view?.time ?? engine.getState().time,
     camera: view?.camera ?? null,
+    params: engine.getState().params,
   };
 }
