@@ -1,0 +1,40 @@
+## Adapted from 3Blue1Brown's "Matrix multiplication as composition" (Essence of linear
+## algebra, chapter 4). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$a = random(1, 3, 1);
+$b = random(1, 2, 1);
+$c = random(0, 2, 1);
+$d = random(2, 4, 1);
+$e = random(1, 2, 1);
+$f = random(-2, -1, 1);
+$g = random(2, 4, 1);
+$h = random(1, 3, 1);
+$col1 = Vector($a * $e + $b * $g, $c * $e + $d * $g);
+$col2 = Vector($a * $f + $b * $h, $c * $f + $d * $h);
+
+BEGIN_PGML
+Compute [`\begin{bmatrix} [$a] & [$b] \\ [$c] & [$d] \end{bmatrix}\begin{bmatrix} [$e] & [$f] \\ [$g] & [$h] \end{bmatrix}`]
+column by column.
+
+First column: [_]{$col1}{10}
+
+Second column: [_]{$col2}{10}
+
+Enter the columns as vectors with angle brackets, like [|<1, 2>|].
+END_PGML
+
+BEGIN_PGML_HINT
+Each column of the product is the left matrix applied to the corresponding
+column of the right matrix: a combination of the left matrix's columns.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+First column: [`[$e]\,([$a], [$c]) + [$g]\,([$b], [$d]) = [$col1]`]; second column:
+[`([$f])\,([$a], [$c]) + [$h]\,([$b], [$d]) = [$col2]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

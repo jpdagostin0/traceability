@@ -1,0 +1,34 @@
+## Adapted from 3Blue1Brown's "Matrix multiplication as composition" (Essence of linear
+## algebra, chapter 4). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$i = Vector(-2, 0);
+$j = Vector(2, 2);
+
+BEGIN_PGML
+The scene's third segment applies [`M_1 = \begin{bmatrix} 1 & -2 \\ 1 & 0 \end{bmatrix}`]
+first and then [`M_2 = \begin{bmatrix} 0 & 2 \\ 1 & 0 \end{bmatrix}`]. In the
+Playground, swap [|M1|] and [|M2|] there, so that [`M_2`] comes first. Where do
+[`\hat\imath`] and [`\hat\jmath`] end up now?
+
+[`\hat\imath`] ends at [_]{$i}{10} and [`\hat\jmath`] at [_]{$j}{10}
+
+Enter vectors with angle brackets, like [|<1, 2>|].
+END_PGML
+
+BEGIN_PGML_HINT
+Applying [`M_2`] first and then [`M_1`] is the product [`M_1 M_2`] (read right to
+left). Its columns are where [`\hat\imath`] and [`\hat\jmath`] land.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`M_2`] sends [`\hat\imath`] to [`(0, 1)`] and [`\hat\jmath`] to [`(2, 0)`]; then
+[`M_1(0, 1) = (-2, 0)`] and [`M_1(2, 0) = (2, 2)`]. So
+[`M_1 M_2 = \begin{bmatrix} -2 & 2 \\ 0 & 2 \end{bmatrix}`]: [`\hat\imath`] ends at
+[`(-2, 0)`] and [`\hat\jmath`] at [`(2, 2)`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

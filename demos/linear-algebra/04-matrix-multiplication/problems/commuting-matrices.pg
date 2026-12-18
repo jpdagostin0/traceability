@@ -1,0 +1,41 @@
+## Adapted from 3Blue1Brown's "Matrix multiplication as composition" (Essence of linear
+## algebra, chapter 4). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->add(a => 'Real', b => 'Real', c => 'Real', d => 'Real');
+$c0 = Real(0);
+$da = Formula("a");
+$bc = Formula("-c");
+$scale = Formula("a");
+
+BEGIN_PGML
+Which [`2 \times 2`] matrices [`A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}`]
+satisfy [`AB = BA`] for every [`B`]? Try the shear
+[`S = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}`] and the quarter turn
+[`R = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}`].
+
+[`AS = SA`] exactly when [`c =`] [_]{$c0}{6} and [`d =`] [_]{$da}{8} (in terms of [`a`]).
+
+[`AR = RA`] exactly when [`d = a`] and [`b =`] [_]{$bc}{8} (in terms of [`c`]).
+
+So a matrix that commutes with every [`B`] is [`A =`] [_]{$scale}{6} [`\cdot I`].
+END_PGML
+
+BEGIN_PGML_HINT
+Multiply out both sides with the letters [`a, b, c, d`] and compare entries.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`AS = \begin{bmatrix} a & a + b \\ c & c + d \end{bmatrix}`] and
+[`SA = \begin{bmatrix} a + c & b + d \\ c & d \end{bmatrix}`], equal exactly when
+[`c = 0`] and [`d = a`]. [`AR = \begin{bmatrix} b & -a \\ d & -c \end{bmatrix}`] and
+[`RA = \begin{bmatrix} -c & -d \\ a & b \end{bmatrix}`], equal exactly when
+[`b = -c`] and [`d = a`]. Together [`b = c = 0`] and [`d = a`]: [`A = aI`], a
+multiple of the identity, which scales the whole plane evenly. These do commute
+with every [`B`], since [`(aI)B = aB = B(aI)`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
