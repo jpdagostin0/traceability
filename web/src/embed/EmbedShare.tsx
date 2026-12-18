@@ -141,6 +141,19 @@ export function EmbedShare({ payload }: { payload: string | null }) {
             </label>
           </div>
         ))}
+        <div className="form-check form-check-inline">
+          <input
+            className="form-check-input"
+            type="checkbox"
+            id="embed-launch"
+            checked={options.launch === 'click'}
+            onChange={() => change({ launch: options.launch === 'click' ? 'auto' : 'click' })}
+            data-testid="embed-launch"
+          />
+          <label className="form-check-label" htmlFor="embed-launch" title="Shows a still of the start time with a play button; the 3D view loads when it is clicked">
+            Show a preview until clicked
+          </label>
+        </div>
       </div>
       <div className="share-embed-fields">
         <div className="share-embed-field">
