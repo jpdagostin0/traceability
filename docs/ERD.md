@@ -1247,6 +1247,8 @@ shows a problem.
   variables, evaluates the tree itself and makes TeX with math.js `toTex`
   (always valid TeX: a space after every control word that precedes a letter;
   variables italic as in WeBWorK, `{dr}`, `x_{1}`, Greek names as letters).
+- `reduce.ts` is `->reduce`: WeBWorK's common reduction rules on the math.js
+  tree (`0*x`, `1*x`, `x^1`, `x+0`, `x + -y`, `x - -y`, `-1*x`, ...).
 - `values.ts` holds the MathObjects (Real, Formula, List, Interval, Vector)
   and contexts (Numeric: `x`; Interval: `x`; Vector: `x, y, z`).
 - `check.ts` grades like MathObjects: reals with relative tolerance 0.001

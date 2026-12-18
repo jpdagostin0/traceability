@@ -10,6 +10,7 @@ import {
   makeInterval,
   makeScalar,
   makeVector,
+  reduceValue,
   valueTex,
   valueText,
   type Context,
@@ -333,6 +334,11 @@ export class Interpreter {
       case 'Formula':
       case 'Real':
         if (name === 'eval') return this.evalAt(target, named(), line);
+        if (name === 'reduce') return reduceValue(target);
+        break;
+      case 'List':
+      case 'Vector':
+        if (name === 'reduce') return reduceValue(target);
         break;
     }
     throw new PGError(`->${name} is not supported here`, line);

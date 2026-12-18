@@ -4,7 +4,7 @@
 import { create, parseDependencies } from 'mathjs/number';
 import type { MathNode } from 'mathjs';
 
-const math = create({ parseDependencies }, {});
+export const math = create({ parseDependencies }, {});
 
 /** A formula the student or the author wrote that WeBWorK would also reject. */
 export class FormulaError extends Error {}

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { renderTex } from '../latex/katex';
 import { checkAnswer, previewTex } from './check';
 import { runProblem } from './problem';
-import { compute, createContext, type MathValue } from './values';
+import { compute, createContext, valueText, type MathValue } from './values';
 
 const numeric = createContext('Numeric');
 const answer = (text: string, context = numeric): MathValue => compute(text, context);
@@ -220,6 +220,25 @@ END_PGML_SOLUTION
     expect(checkAnswer(problem.blanks[0].answer, '10').score).toBe(1);
     expect(checkAnswer(problem.blanks[1].answer, '2x^2+2').score).toBe(1);
     expect(checkAnswer(problem.blanks[2].answer, '6').score).toBe(1);
+  });
+
+  it('reduces formulas with ->reduce, as WeBWorK does', () => {
+    const text = (formula: string) => {
+      const problem = runProblem(pg(`Context()->variables->are(x => 'Real', y => 'Real', z => 'Real', s => 'Real');\n$f = Formula("${formula}")->reduce;\nBEGIN_PGML\n[_]{$f}\nEND_PGML`), 1);
+      return valueText(problem.blanks[0].answer);
+    };
+    expect(text('0 y + 1 z')).toBe('z');
+    expect(text('1 cos(s)')).toBe('cos(s)');
+    expect(text('x + -3')).toBe('x - 3');
+    expect(text('x - -3 y')).toBe('x + 3 y');
+    expect(text('-1 x + 2 y')).toBe('-x + 2 y');
+    expect(text('2 x + -1 y')).toBe('2 x - y');
+    expect(text('x^1 + y^0 + 0/z')).toBe('x + 1');
+    expect(text('0 - x + 0')).toBe('-x');
+    expect(text('x / 1 - (-y)')).toBe('x + y');
+    expect(text('x*(-y)')).toBe('-(x * y)');
+    const problem = runProblem(pg('$f = Formula("1 x + 0");\n$g = $f->reduce;\nBEGIN_PGML\n[`[$f] = [$g]`] [_]{$g}\nEND_PGML'), 1);
+    expect(problem.statement[0].children[0]).toEqual({ type: 'math', tex: '1 x+0 = x', display: false });
   });
 
   it('reads implicit products in author formulas', () => {

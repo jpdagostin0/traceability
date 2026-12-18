@@ -185,11 +185,12 @@ and logical operators, regexes, heredocs.
 | `Interval("(a, b]")` | Interval context; `inf`/`infinity` endpoints must be open |
 | `Vector(a, b, ...)`, `Vector("<a, b>")` | Vector context; coordinates numbers or formulas |
 | `$f->eval(x => 2, ...)` | the formula's value as a Real |
+| `$f->reduce` | the formula (or the formulas in a vector or list) with WeBWorK's reduction rules: `0*x`, `1*x`, `x^1`, `x^0`, `x+0`, `x/1`, `0/x`, `x + -y` → `x - y`, `x - -y` → `x + y`, `-1*x` → `-x`; so `Formula("$a y + $b z")->reduce` shows `z` when `$a = 0`, `$b = 1` |
 | `sqrt abs sin cos exp log int` | Perl's numeric functions on numbers |
 
 Not supported (each an error): `ANS`, `NAMED_ANS`, `ans_rule`, `BEGIN_TEXT`,
 `SOLUTION`, `HINT`, other macro files and contexts (`Fraction`, `Point`,
-`Complex`, ...), `->cmp`, `->D`, `->reduce`, `->substitute` and other
+`Complex`, ...), `->cmp`, `->D`, `->substitute` and other
 methods, custom answer checkers.
 
 **Formulas** (in `Formula`, `Compute`, `[: :]` and students' answers):

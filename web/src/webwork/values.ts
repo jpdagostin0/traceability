@@ -1,6 +1,7 @@
 // The MathObjects subset: Real, Formula, List, Interval and Vector values in
 // a context (variables and tolerance flags), with WeBWorK's text and TeX forms.
 import { evaluate, FormulaError, formulaTex, formulaText, parseFormula, type Formula } from './math';
+import { reduce } from './reduce';
 
 /** The contexts a problem may select with `Context('...')`. */
 export const contextNames = ['Numeric', 'Interval', 'Vector'] as const;
@@ -107,6 +108,21 @@ export function valueTex(value: MathValue): string {
     case 'Vector':
       return `\\left\\langle ${value.items.map(valueTex).join(', ')}\\right\\rangle`;
   }
+}
+
+/** `->reduce`: formulas, also inside vectors and lists, with WeBWorK's reduction rules applied. */
+export function reduceValue<T extends MathValue>(value: T): T {
+  switch (value.kind) {
+    case 'Formula': {
+      const node = reduce(value.formula.node);
+      const names = new Set(node.filter((n) => n.type === 'SymbolNode').map((n) => (n as typeof n & { name: string }).name));
+      return { ...value, formula: { node, variables: value.formula.variables.filter((v) => names.has(v)) } };
+    }
+    case 'List':
+    case 'Vector':
+      return { ...value, items: value.items.map(reduceValue) };
+  }
+  return value;
 }
 
 const opening = '([{<';
