@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it, vi } from 'vitest';
 import { EventTracker, handleMessage, parseCommand, playerApiVersion, timeUpdateInterval, type PlayerState, type PlayerTarget } from './playerApi';
 
@@ -117,5 +118,20 @@ describe('EventTracker', () => {
     tracker.update(state(), 0);
     expect(events(tracker.update(state({ time: 3 }), 5))).toEqual(['timeupdate']);
     expect(events(tracker.update(state({ time: 4 }), 6))).toEqual(['timeupdate']);
+  });
+});
+
+describe('embed.js', () => {
+  const source = readFileSync(new URL('../../public/embed.js', import.meta.url), 'utf8');
+
+  it('speaks this version of the API and every command', () => {
+    expect(source).toContain(`var VERSION = ${playerApiVersion};`);
+    for (const command of ['play', 'pause', 'seek', 'setTheme', 'setCamera', 'setParam', 'getState']) expect(source).toContain(`send('${command}'`);
+  });
+
+  it('stays plain ES2017 without imports', () => {
+    expect(source).not.toMatch(/^\s*(import|export)\s/m);
+    // Optional chaining and nullish coalescing are ES2020.
+    expect(source).not.toMatch(/\?\.|\?\?/);
   });
 });

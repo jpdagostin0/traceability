@@ -28,3 +28,8 @@ export const escapeAttribute = (value: string) => value.replace(/&/g, '&amp;').r
 export function embedSnippet(src: string, width: number, height: number): string {
   return `<iframe src="${escapeAttribute(src)}" width="${width}" height="${height}" style="border:0" allow="fullscreen" loading="lazy"></iframe>`;
 }
+
+/** The `<script>` tag for embed.js (web/public/embed.js), served next to the app. */
+export function hostScriptTag(location: Location = window.location): string {
+  return `<script src="${escapeAttribute(new URL('embed.js', location.href).href)}" defer></script>`;
+}

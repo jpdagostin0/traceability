@@ -86,3 +86,13 @@
 .share-embed-note {
   margin: var(--space-1) 0 0;
 }
+
+.share-embed-script {
+  margin-top: var(--space-2);
+}
+
+.share-embed-script-row {
+  display: flex;
+  gap: var(--space-1);
+  margin-top: var(--space-1);
+}

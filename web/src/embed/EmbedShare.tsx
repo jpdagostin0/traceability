@@ -10,6 +10,7 @@ import { StartTimeInput } from '../shell/StartTimeInput';
 import { posterPng, renderPoster, svgBlob } from '../poster';
 import { getColorMode } from '../theme/colorMode';
 import { defaultEmbedOptions, type EmbedOptions, type EmbedTheme } from './options';
+import { HostScript } from './HostScript';
 import { isXmlId, pretextSnippet, previewFileName, xmlIdFrom } from './pretext';
 import { aspectHeight, aspects, embedSnippet, embedUrl, type Aspect } from './snippet';
 
@@ -282,6 +283,7 @@ export function EmbedShare({ payload }: { payload: string | null }) {
         ))}
       </div>
       {format === 'pretext' && <p className="share-hint share-embed-note">Put the PNG in your project&apos;s external images folder.</p>}
+      <HostScript />
       {copied === false && <div className="alert alert-danger share-alert">Copying was blocked by the browser: press Ctrl+C to copy the selected code.</div>}
     </div>
   );

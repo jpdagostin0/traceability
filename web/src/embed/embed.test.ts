@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { parseRoute } from '../shell/route';
 import { defaultEmbedOptions, embedHash, parseEmbedOptions, type EmbedOptions } from './options';
-import { aspectHeight, embedSnippet, embedUrl } from './snippet';
+import { aspectHeight, embedSnippet, embedUrl, hostScriptTag } from './snippet';
 
 const at = (href: string) => new URL(href) as unknown as Location;
 
@@ -65,5 +65,11 @@ describe('embed snippet', () => {
     expect(aspectHeight(640, '4:3')).toBe(480);
     expect(aspectHeight(500, '1:1')).toBe(500);
     expect(aspectHeight(1000, '16:9')).toBe(563);
+  });
+});
+
+describe('hostScriptTag', () => {
+  it('loads embed.js from the folder the app is served from', () => {
+    expect(hostScriptTag(at('https://tr.example.dev/app/?s=x#/embed'))).toBe('<script src="https://tr.example.dev/app/embed.js" defer></script>');
   });
 });
