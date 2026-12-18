@@ -5,29 +5,26 @@
   z-index: 1070;
   display: grid;
   place-items: center;
-  background: rgba(0, 0, 0, 0.45);
 }
 
 .history-dialog {
   display: flex;
   flex-direction: column;
-  width: min(64rem, calc(100vw - 2rem));
-  height: min(40rem, calc(100vh - 2rem));
-  border-color: var(--mk-border);
-  background: var(--mk-surface);
+  width: min(64rem, calc(100vw - var(--space-6)));
+  height: min(40rem, calc(100vh - var(--space-6)));
 }
 
 .history-head {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 0.5rem 0.5rem 0.9rem;
-  border-bottom: 1px solid var(--mk-border);
+  gap: var(--space-2);
+  height: var(--bar-h);
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border-bottom: var(--border);
 }
 
-.history-title {
+.history-head .history-title {
   margin: 0;
-  font-size: 0.95rem;
 }
 
 .history-body {
@@ -42,16 +39,16 @@
   padding: 0;
   overflow: auto;
   list-style: none;
-  border-right: 1px solid var(--mk-border);
+  border-right: var(--border);
 }
 
 .history-revision {
   display: flex;
   flex-direction: column;
   width: 100%;
-  padding: 0.35rem 0.75rem;
+  padding: var(--space-1) var(--space-3);
   border: 0;
-  border-bottom: 1px solid var(--mk-border);
+  border-bottom: var(--border);
   background: none;
   color: var(--mk-foreground);
   font: inherit;
@@ -68,7 +65,7 @@
 
 .history-size {
   color: var(--mk-muted);
-  font-size: 0.6875rem;
+  font-size: var(--text-xs);
 }
 
 .history-detail {
@@ -81,31 +78,33 @@
 .history-toolbar {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem;
-  border-bottom: 1px solid var(--mk-border);
+  gap: var(--space-2);
+  height: var(--tilebar-h);
+  padding: 0 var(--space-2);
+  border-bottom: var(--border);
+  background: var(--mk-surface);
 }
 
 .history-diff,
 .history-text {
   flex: 1;
   margin: 0;
-  padding: 0.5rem 0.75rem;
+  padding: var(--space-2) var(--space-3);
   overflow: auto;
-  font-size: 0.75rem;
+  font-size: var(--text-sm);
   white-space: pre-wrap;
 }
 
 .history-diff .is-added {
   display: block;
   background: rgba(var(--mk-green-rgb), 0.16);
-  color: var(--mk-green);
+  color: var(--mk-green-text);
 }
 
 .history-diff .is-removed {
   display: block;
   background: rgba(var(--mk-red-rgb), 0.14);
-  color: var(--mk-red);
+  color: var(--mk-red-text);
   text-decoration: line-through;
   text-decoration-color: rgba(var(--mk-red-rgb), 0.5);
 }
@@ -123,6 +122,6 @@
 }
 
 .history-note {
-  padding: 0.75rem;
+  padding: var(--space-3);
   color: var(--mk-muted);
 }

@@ -12,6 +12,7 @@ import 'katex/dist/katex.min.css';
 import 'react-mosaic-component/react-mosaic-component.css';
 import './styles/theme.css';
 import './styles/controls.css';
+import './styles/surfaces.css';
 import './styles/app.css';
 import './styles/mosaic.css';
 import './styles/toolbars.css';

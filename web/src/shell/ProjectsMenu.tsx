@@ -127,7 +127,7 @@ export function ProjectsMenu() {
         <i className="bi bi-chevron-down topbar-caret" aria-hidden />
       </button>
       {open && (
-        <div className="projects-panel card shadow" role="dialog" aria-label="Projects">
+        <div className="projects-panel card" role="dialog" aria-label="Projects">
           <div className="card-body">
             <div className="projects-head">
               <h2 className="share-title">Projects</h2>

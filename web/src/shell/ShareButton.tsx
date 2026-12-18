@@ -80,7 +80,7 @@ export function ShareButton() {
         <span className="topbar-link-label">Share</span>
       </button>
       {open && (
-        <div className="share-panel card shadow" role="dialog" aria-label="Share this project">
+        <div className="share-panel card" role="dialog" aria-label="Share this project">
           <div className="card-body">
             <h2 className="share-title">Share this project</h2>
             <div className="share-tabs" role="tablist" aria-label="Share as">

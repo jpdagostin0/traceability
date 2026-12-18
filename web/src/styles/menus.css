@@ -1,44 +1,21 @@
-/* Top bar drop-downs: the theme picker and the Projects menu. */
+/* Top bar drop-downs: the theme picker and the Projects menu (surfaces.css draws the panels). */
 .theme-menu,
 .projects {
   position: relative;
 }
 
 .topbar-caret {
-  font-size: 0.6rem;
-}
-
-.dropdown-menu {
-  --bs-dropdown-bg: var(--mk-surface);
-  --bs-dropdown-border-color: var(--mk-border);
-  --bs-dropdown-color: var(--mk-foreground);
-  --bs-dropdown-link-color: var(--mk-foreground);
-  --bs-dropdown-link-hover-color: var(--mk-foreground);
-  --bs-dropdown-link-hover-bg: var(--mk-line-highlight);
-  --bs-dropdown-link-active-color: var(--mk-foreground);
-  --bs-dropdown-link-active-bg: var(--mk-selection);
-  --bs-dropdown-font-size: 0.8125rem;
-  --bs-dropdown-divider-bg: var(--mk-border);
-  --bs-dropdown-header-color: var(--mk-muted);
+  font-size: var(--text-xs);
 }
 
 .theme-list {
-  top: calc(100% + 0.4rem);
-  right: 0;
-  z-index: 1060;
   min-width: 13rem;
-}
-
-.theme-list .dropdown-item {
-  display: flex;
-  align-items: center;
-  gap: 0.55rem;
 }
 
 .theme-swatch {
   display: inline-flex;
-  gap: 2px;
-  padding: 3px;
+  gap: var(--space-0);
+  padding: var(--space-0);
   border: 1px solid;
 }
 
@@ -49,32 +26,26 @@
 
 .project-current {
   max-width: 14rem;
-  padding-left: 0.4rem;
-  border-left: 1px solid var(--mk-border);
+  padding-left: var(--space-2);
+  border-left: var(--border);
   overflow: hidden;
   color: var(--mk-foreground);
   text-overflow: ellipsis;
 }
 
 .project-dirty {
-  margin-left: 0.2rem;
-  color: var(--mk-orange);
+  margin-left: var(--space-1);
+  color: var(--mk-orange-text);
 }
 
 .projects-panel {
-  position: absolute;
-  top: calc(100% + 0.4rem);
-  right: 0;
-  z-index: 1060;
-  width: min(28rem, calc(100vw - 1rem));
-  background: var(--mk-surface);
-  border-color: var(--mk-border);
+  width: min(28rem, calc(100vw - var(--space-4)));
 }
 
 .projects-head {
   display: flex;
   align-items: baseline;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .projects-info {
@@ -87,12 +58,12 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.4rem;
+  gap: var(--space-2);
 }
 
 .projects-discard-actions {
   display: flex;
-  gap: 0.3rem;
+  gap: var(--space-1);
 }
 
 .projects-list {
@@ -101,19 +72,19 @@
   padding: 0;
   overflow: auto;
   list-style: none;
-  border-top: 1px solid var(--mk-border);
+  border-top: var(--border);
 }
 
 .project-row {
   display: flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.25rem 0;
-  border-bottom: 1px solid var(--mk-border);
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+  border-bottom: var(--border);
 }
 
 .project-row.is-current .project-name {
-  color: var(--mk-green);
+  color: var(--mk-green-text);
 }
 
 .project-open {
@@ -121,7 +92,7 @@
   flex: 1;
   flex-direction: column;
   min-width: 0;
-  padding: 0.1rem 0.3rem;
+  padding: var(--space-0) var(--space-1);
   border: 0;
   background: none;
   color: var(--mk-foreground);
@@ -142,7 +113,7 @@
 
 .project-meta {
   color: var(--mk-muted);
-  font-size: 0.6875rem;
+  font-size: var(--text-xs);
 }
 
 .project-actions {

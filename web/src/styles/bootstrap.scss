@@ -34,7 +34,6 @@ $utilities: (
   'margin-start': (property: margin-left, class: ms, values: (auto: auto)),
   'overflow': (property: overflow, values: hidden),
   'padding': (property: padding, class: p, values: (2: map-get($spacers, 2))),
-  'shadow': (property: box-shadow, class: shadow, values: (null: var(--bs-box-shadow))),
   'color': (
     property: color,
     class: text,
