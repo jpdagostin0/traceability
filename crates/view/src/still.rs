@@ -46,7 +46,8 @@ struct Active {
     image: Handle<Image>,
     meshes: Vec<Handle<Mesh>>,
     updates: u32,
-    shot: bool,
+    /// The `Screenshot` entity, once the capture was asked for.
+    shot: Option<Entity>,
 }
 
 /// `RenderStill` commands waiting to be served, one at a time in order.
@@ -54,7 +55,8 @@ struct Active {
 pub struct Stills {
     queue: VecDeque<Request>,
     active: Option<Active>,
-    captured: Option<Image>,
+    /// The newest capture and the `Screenshot` entity it answers.
+    captured: Option<(Entity, Image)>,
 }
 
 impl Stills {
@@ -171,14 +173,14 @@ fn start(
             image,
             meshes: handles,
             updates: 0,
-            shot: false,
+            shot: None,
         });
         return;
     }
 }
 
 fn capture(captured: On<ScreenshotCaptured>, mut stills: ResMut<Stills>) {
-    stills.captured = Some(captured.image.clone());
+    stills.captured = Some((captured.entity, captured.image.clone()));
 }
 
 /// Tightly packed RGBA8 sRGB rows, top row first, as `Still` carries them.
@@ -217,21 +219,24 @@ fn advance(
     redraw.write(RequestRedraw);
     active.updates += 1;
 
-    let pixels = match captured {
+    // A capture of an earlier still that gave up is not this one.
+    let image = captured.and_then(|(shot, image)| (active.shot == Some(shot)).then_some(image));
+    let pixels = match image {
         Some(image) => rgba(&image).unwrap_or_default(),
         None if active.updates > GIVE_UP => {
             warn!("a still was not captured in time");
             Vec::new()
         }
         None => {
-            if !active.shot
+            if active.shot.is_none()
                 && active.updates >= WARM_UP
                 && !redraw::COMPILING.load(Ordering::Relaxed)
             {
-                active.shot = true;
-                commands
+                let shot = commands
                     .spawn(Screenshot::image(active.image.clone()))
-                    .observe(capture);
+                    .observe(capture)
+                    .id();
+                active.shot = Some(shot);
             }
             return;
         }
