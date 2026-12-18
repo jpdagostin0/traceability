@@ -36,6 +36,13 @@ parameters of the `#/embed` route; see [docs/ERD.md](docs/ERD.md) section
 button and loads the 3D view only when clicked. Share links carry the theme
 too, and optionally a start time (`t`).
 
+Embeds are accessible: the iframe has a `title`, the scene's description
+(`t.description` in `pipeline.conf`, editable in Share > Embed) is read by
+screen readers, and the PreTeXt code carries it as `<description>` with
+`<instructions>`. The focused render takes the keyboard (arrows orbit,
+Shift+arrows pan, +/- zoom, 1-7 camera presets, Space, `,` `.` `[` `]` for
+playback); the Keyboard button lists the keys.
+
 Host pages can drive embeds through a postMessage API, or add the helper
 script once before `</body>`:
 
