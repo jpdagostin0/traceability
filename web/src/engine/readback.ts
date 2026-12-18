@@ -149,12 +149,15 @@ export function presentByReadback(source: HTMLCanvasElement, target: HTMLCanvasE
 
 /**
  * Whether frames should be read back rather than presented. `?present=native`
- * or `?present=readback` in the page URL overrides the guess.
+ * or `?present=readback` in the page URL overrides the guess. Software
+ * adapters (SwiftShader) read back too: headless Chromium has no shared-image
+ * backing for their WebGPU swap chain, so presenting loses the device, and
+ * their frames are on the CPU already.
  */
 export function wantsReadback(adapter: GPUAdapter): boolean {
   const forced = new URLSearchParams(location.search).get('present');
   if (forced === 'native') return false;
   if (forced === 'readback') return true;
   const software = adapter.info.isFallbackAdapter || adapter.info.vendor === 'google';
-  return /Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent) && !software;
+  return software || (/Linux/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent));
 }
