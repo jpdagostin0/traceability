@@ -1,0 +1,45 @@
+## Adapted from 3Blue1Brown's multivariable calculus lessons for Khan Academy
+## ("Introduction to 3d graphs", "Contour plots"). CC BY-NC-SA 4.0, see
+## demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$c = random(2, 10, 1);
+$k = random(1, 9, 1);
+$r = Compute("sqrt($c)");
+$xs = Compute("sqrt($k), -sqrt($k)");
+$slopes = Compute("1, -1");
+
+BEGIN_PGML
+Level curves of [`g(x, y) = x^2 + y^2`] and [`p(x, y) = x^2 - y^2`]:
+
+The level curve [`g = [$c]`] is a circle about the origin of radius [_]{$r}{8}.
+
+The level curve [`p = [$k]`] is a hyperbola. It crosses the [`x`]-axis at
+[`x =`] [_]{$xs}{12} and never crosses the [`y`]-axis; [`p = -[$k]`] does the
+opposite, opening up and down.
+
+The level set [`p = 0`] is a pair of lines [`y = mx`] through the origin, with
+slopes [`m =`] [_]{$slopes}{8}
+
+Separate several values with commas.
+END_PGML
+
+BEGIN_PGML_HINT
+[`x^2 + y^2`] is the squared distance from the origin. For [`p`], set [`y = 0`]
+(or [`x = 0`]) and solve; and [`x^2 - y^2 = (x - y)(x + y)`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`g = h`] says the distance from the origin is [`\sqrt h`]: a circle of radius
+[`\sqrt{[$c]} \approx [$r]`] (the origin alone for [`h = 0`], nothing for
+[`h < 0`]). On the [`x`]-axis [`p = x^2 = [$k]`] gives [`x = \pm\sqrt{[$k]}`],
+while on the [`y`]-axis [`p = -y^2 \le 0`], so [`p = [$k]`] is a hyperbola opening
+left and right, and [`p = -[$k]`] one opening up and down. Finally
+[`p = (x - y)(x + y) = 0`] is the pair of lines [`y = x`] and [`y = -x`], slopes
+[`1`] and [`-1`], which cross at the saddle point [`(0, 0)`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

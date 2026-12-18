@@ -179,32 +179,9 @@ much as graphs do: they live in the space of inputs, which we can always
 draw when there are at most three of them.
 
 \section*{Exercises}
-\begin{enumerate}
-  \item Compute $f(\pi/2, \pi/3)$ and $f(\pi/6, \pi/4)$ for
-    $f(x, y) = \sin x \cos y$.
-  \item Describe the level curves of $g(x, y) = x^2 + y^2$ and of
-    $p(x, y) = x^2 - y^2$. What does the level set $p = 0$ look like?
-  \item Which vertical slices $y = c$ and $x = c$ of $\sin x \cos y$ inside
-    the square $[-3, 3]^2$ are identically zero?
-  \item Use \eqref{eq:near-peak} to estimate the radii of the level curves
-    $h = 0.8$, $0.6$ and $0.4$ around the peak. Are the gaps between them
-    growing or shrinking, and what does that say about the slope?
-\end{enumerate}
-
-\subsection*{Answers}
-\begin{enumerate}
-  \item $f(\pi/2, \pi/3) = 1 \cdot \tfrac12 = \tfrac12$ and
-    $f(\pi/6, \pi/4) = \tfrac12 \cdot \tfrac{\sqrt2}{2} = \tfrac{\sqrt2}{4}
-    \approx 0.354$.
-  \item $g = h$ is a circle of radius $\sqrt h$ for $h > 0$ (the origin for
-    $h = 0$, empty for $h < 0$). $p = h$ is a hyperbola, opening left and
-    right for $h > 0$ and up and down for $h < 0$; $p = 0$ is the pair of
-    lines $y = x$ and $y = -x$, which cross at the saddle point $(0, 0)$.
-  \item $y = \pm\pi/2$ (where $\cos y = 0$) and $x = 0$ (where
-    $\sin x = 0$); $x = \pm\pi$ lies outside the square.
-  \item $r = \sqrt{2(1 - h)}$ gives about $0.63$, $0.89$ and $1.10$. The
-    gaps ($0.26$, then $0.20$) shrink: the hill gets steeper away from its
-    top, as $1 - r^2/2$ falls faster for larger $r$.
-\end{enumerate}
+\pgproblem{sin-cos-values}
+\pgproblem{level-curves}
+\pgproblem{zero-slices}
+\pgproblem{peak-radii}
 
 \end{document}
