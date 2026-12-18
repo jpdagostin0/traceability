@@ -243,6 +243,10 @@
   content: '\f444';
 }
 
+.bi-keyboard::before {
+  content: '\f451';
+}
+
 .bi-layout-split::before {
   content: '\f460';
 }

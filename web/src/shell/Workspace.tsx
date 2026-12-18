@@ -1,4 +1,5 @@
 import { Mosaic, MosaicWindow, type MosaicNode, type MosaicPath } from 'react-mosaic-component';
+import { KeyboardHelp } from '../viewport/access/KeyboardHelp';
 import { ConfirmButton, IconButton } from './buttons';
 import { defaultLatex, defaultLua } from './defaults';
 import { ConsoleControls, ConsolePanel } from './Console';
@@ -88,6 +89,7 @@ export function Workspace({ layout, onChange, onRelease, latex, setLatex, lua, s
     }
     if (id === 'typeset') return <PdfButton source={latex} />;
     if (id === 'console') return <ConsoleControls />;
+    if (id === 'viewport') return <KeyboardHelp tools placement="below" />;
     return null;
   };
 

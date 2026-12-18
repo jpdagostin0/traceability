@@ -3,6 +3,8 @@ import { useEngine, useEngineState } from '../engine/react';
 import type { EngineState } from '../engine/types';
 import { formatSeconds } from '../shell/format';
 import { Timeline } from '../shell/Timeline';
+import { KeyboardHelp } from '../viewport/access/KeyboardHelp';
+import { RenderRegion } from '../viewport/access/RenderRegion';
 import { ParamsPanel } from '../viewport/ParamsPanel';
 import { RenderStatus } from '../viewport/RenderStatus';
 
@@ -26,8 +28,11 @@ function useCanvas(host: RefObject<HTMLDivElement | null>) {
   }, [engine, host]);
 }
 
-/** The chapter's live render with play, time and scrubber below it. */
-export function ReaderView() {
+/**
+ * The chapter's live render with play, time and scrubber below it; `title`
+ * and `description` (the chapter's) label it for screen readers.
+ */
+export function ReaderView({ title, description }: { title: string; description: string | null }) {
   const engine = useEngine();
   const host = useRef<HTMLDivElement>(null);
   const playing = useEngineState(selectPlaying);
@@ -39,7 +44,7 @@ export function ReaderView() {
   return (
     <div className="demos-view">
       <div className="pl-viewport demos-view-canvas" data-testid="demo-render">
-        <div ref={host} className="demos-view-host" />
+        <RenderRegion hostRef={host} className="demos-view-host" title={title} description={description} testId="render-region" />
         <RenderStatus fallback="The text and its live values still follow the timeline." problems />
         <ParamsPanel />
       </div>
@@ -63,6 +68,7 @@ export function ReaderView() {
         <button type="button" className="btn btn-icon" onClick={() => engine.resetCamera()} title="Reset the camera" aria-label="Reset the camera">
           <i className="bi bi-arrow-counterclockwise" aria-hidden />
         </button>
+        <KeyboardHelp placement="above" />
       </div>
     </div>
   );

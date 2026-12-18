@@ -6,6 +6,7 @@ import { useEngine } from '../engine/react';
 import { useColorMode } from '../theme/colorMode';
 import { palettes } from '../theme/monokai';
 import { ParamsPanel } from './ParamsPanel';
+import { RenderRegion } from './access/RenderRegion';
 import { penColors } from './penColors';
 import { RenderStatus } from './RenderStatus';
 
@@ -33,7 +34,7 @@ export function Viewport() {
 
   return (
     <div className="pl-viewport">
-      <div ref={host} className="pl-viewport-host" />
+      <RenderRegion hostRef={host} className="pl-viewport-host" tools testId="render-region" />
       <RenderStatus fallback="Scripts still run: measurements and the timeline keep working." />
       <ParamsPanel />
     </div>
