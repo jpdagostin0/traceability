@@ -1,0 +1,38 @@
+## Adapted from 3Blue1Brown's "The paradox of the derivative" (Essence of
+## Calculus, chapter 2). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$t = random(2, 4, 1);
+$v1 = Real(3 * $t**2 + 3 * $t * 0.1 + 0.01);
+$v2 = Real(3 * $t**2 + 3 * $t * 0.01 + 0.0001);
+$lim = Real(3 * $t**2);
+$t1 = $t + 0.1;
+$t2 = $t + 0.01;
+
+BEGIN_PGML
+The car of this chapter covers [`s(t) = t^3`] metres in [`t`] seconds.
+Compute its average speed over the intervals [`[[$t], [$t1]]`] and [`[[$t], [$t2]]`], and the value these
+averages approach as the interval shrinks.
+
+Over [`[[$t], [$t1]]`]: [_]{$v1}{10}
+
+Over [`[[$t], [$t2]]`]: [_]{$v2}{10}
+
+They approach: [_]{$lim}{10}
+END_PGML
+
+BEGIN_PGML_HINT
+The average speed is [`\dfrac{s(t + dt) - s(t)}{dt} = 3t^2 + 3t\,dt + dt^2`]
+(see "Computing a derivative exactly"); put in [`t = [$t]`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+With [`t = [$t]`] the average is [`[@ 3 * $t**2 @] + [@ 3 * $t @]\,dt + dt^2`]:
+[`[$v1]`] for [`dt = 0.1`] and [`[$v2]`] for [`dt = 0.01`]. As [`dt \to 0`]
+they approach [`s'([$t]) = 3 \cdot [$t]^2 = [$lim]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

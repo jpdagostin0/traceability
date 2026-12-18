@@ -144,27 +144,10 @@ positive at every later moment.
 \end{figure}
 
 \section*{Exercises}
-\begin{enumerate}
-  \item For $s(t) = t^3$ compute the average speed over $[2, 2.1]$ and over
-    $[2, 2.01]$. What do they approach?
-  \item Find the derivative of $s(t) = t^2$ by expanding $(t + dt)^2$, as in
-    Section~\ref{sec:exact}. What is the error term of the average speed?
-  \item A ball dropped from rest falls $s(t) = 4.9t^2$ metres in $t$ seconds.
-    What is its speed after $2$ seconds?
-  \item Use $s(t + dt) \approx s(t) + s'(t)\,dt$ to estimate $2.01^3$, and
-    compare with the exact value.
-  \item Find a function whose derivative at $0$ is zero, which is zero at
-    $0$, but is negative for small negative $t$ and positive for small positive
-    $t$.
-\end{enumerate}
-
-\textbf{Answers.}
-(1) From \eqref{eq:ratio} with $t = 2$: $12 + 6\,dt + dt^2$, so $12.61$ and
-$12.0601$; they approach $s'(2) = 12$.
-(2) $(t + dt)^2 - t^2 = 2t\,dt + dt^2$, so $ds/dt = 2t + dt \to 2t$; the error
-is exactly $dt$.
-(3) $s'(t) = 4.9 \cdot 2t = 9.8t$, so $19.6$\,m/s.
-(4) $8 + 12 \cdot 0.01 = 8.12$; exactly $2.01^3 = 8.120601$.
-(5) $s(t) = t^3$ itself.
+\pgproblem{average-speed}
+\pgproblem{t-squared-derivative}
+\pgproblem{falling-ball}
+\pgproblem{cube-estimate}
+\pgproblem{flat-at-zero}
 
 \end{document}

@@ -1,0 +1,30 @@
+## Adapted from 3Blue1Brown's "The paradox of the derivative" (Essence of
+## Calculus, chapter 2). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->are(t => 'Real');
+$T = random(1, 5, 1);
+$speed = Formula("9.8t");
+$v = Real(9.8 * $T);
+
+BEGIN_PGML
+A ball dropped from rest falls [`s(t) = 4.9t^2`] metres in [`t`] seconds.
+
+Its speed after [`t`] seconds, [`s'(t) =`] [_]{$speed}{10} m/s
+
+Its speed after [`[$T]`] seconds: [_]{$v}{8} m/s
+END_PGML
+
+BEGIN_PGML_HINT
+The derivative of [`t^2`] is [`2t`], and a constant factor stays in front.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`s'(t) = 4.9 \cdot 2t = 9.8t`], so after [`[$T]`] seconds the ball falls at
+[`9.8 \cdot [$T] = [$v]`] m/s.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

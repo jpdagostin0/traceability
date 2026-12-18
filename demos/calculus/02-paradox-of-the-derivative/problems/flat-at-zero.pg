@@ -1,0 +1,35 @@
+## Adapted from 3Blue1Brown's "The paradox of the derivative" (Essence of
+## Calculus, chapter 2). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->are(t => 'Real');
+$n = Real(3);
+$ds = Formula("3t^2");
+$h = list_random(0.1, 0.2, 0.5);
+$m = Real(-$h**3);
+
+BEGIN_PGML
+Find a function [`s`] with [`s(0) = 0`] and [`s'(0) = 0`] that is
+nonetheless negative for small negative [`t`] and positive for small positive
+[`t`]. Look among the powers [`s(t) = t^n`].
+
+The smallest whole number [`n`] that works: [_]{$n}{4}
+
+For it, [`s'(t) =`] [_]{$ds}{8} and [`s(-[$h]) =`] [_]{$m}{8}
+END_PGML
+
+BEGIN_PGML_HINT
+[`t`] has slope 1 at 0, and [`t^2`] is never negative. Use the power rule
+[`\frac{d}{dt}\,t^n = n t^{n-1}`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`s(t) = t^3`]: [`s'(t) = 3t^2`] is [`0`] at [`t = 0`], yet [`t^3`] has the sign of
+[`t`], so [`s(-[$h]) = [$m]`]. A zero derivative says the function is
+momentarily not changing to first order, not that it is stopped.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
