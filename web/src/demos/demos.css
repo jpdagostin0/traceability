@@ -235,13 +235,11 @@
 }
 
 .demos-reader {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(22rem, 42%);
   min-height: 0;
 }
 
 .demos-reader-text {
-  min-height: 0;
+  height: 100%;
   overflow: auto;
   background: var(--mk-surface);
 }
@@ -353,8 +351,63 @@
 }
 
 .demos-reader-render {
-  min-height: 0;
-  border-left: var(--border);
+  height: 100%;
+}
+
+/* The divider: a bar the width of a border's neighbourhood, with a grip in the
+   middle; the library widens its hit area for touch. */
+.demos-split {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: var(--mk-border);
+  outline: none;
+}
+
+.demos-split[aria-orientation='vertical'] {
+  width: 1px;
+}
+
+.demos-split[aria-orientation='horizontal'] {
+  height: 1px;
+}
+
+.demos-split-grip {
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  border: var(--border);
+  background: var(--mk-background);
+  color: var(--mk-comment-text);
+  font-size: var(--text-sm);
+  pointer-events: none;
+}
+
+.demos-split[aria-orientation='vertical'] .demos-split-grip {
+  width: var(--space-3);
+  height: var(--space-6);
+}
+
+.demos-split[aria-orientation='horizontal'] .demos-split-grip {
+  width: var(--space-6);
+  height: var(--space-3);
+}
+
+.demos-split[data-separator='hover'],
+.demos-split[data-separator='active'],
+.demos-split[data-separator='focus'] {
+  background: var(--app-accent);
+}
+
+.demos-split[data-separator='hover'] .demos-split-grip,
+.demos-split[data-separator='active'] .demos-split-grip {
+  border-color: var(--app-accent);
+  color: var(--mk-foreground);
+}
+
+.demos-split[data-separator='focus'] .demos-split-grip {
+  outline: var(--focus-ring);
+  color: var(--mk-foreground);
 }
 
 .demos-view {
@@ -372,15 +425,12 @@
   inset: 0;
 }
 
-@media (max-width: 900px) {
-  .demos-reader {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) minmax(15rem, 42vh);
-  }
-
-  .demos-reader-render {
-    border-top: var(--border);
-    border-left: 0;
+/* ReaderSplit stacks the panes at the same width; the head bar keeps to one
+   line by dropping the chapter title (the page shows it) and the button label. */
+@media (max-width: 800px) {
+  .demos-crumb-title,
+  .demos-open-label {
+    display: none;
   }
 
   .demos-reader-head {

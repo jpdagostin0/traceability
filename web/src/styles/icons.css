@@ -219,6 +219,14 @@
   content: '\f3f4';
 }
 
+.bi-grip-horizontal::before {
+  content: '\f3fd';
+}
+
+.bi-grip-vertical::before {
+  content: '\f3fe';
+}
+
 .bi-image::before {
   content: '\f42a';
 }

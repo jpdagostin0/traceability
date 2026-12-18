@@ -9,6 +9,7 @@ import { usePlaybackKeys } from '../shell/usePlaybackKeys';
 import { Breadcrumbs } from './Breadcrumbs';
 import { findSeries, loadChapter, neighbours } from './catalog';
 import { OpenInPlayground } from './OpenInPlayground';
+import { ReaderSplit } from './ReaderSplit';
 import { ReaderView } from './ReaderView';
 import { chapterScene } from './scene';
 import { license, type Chapter, type ChapterContent } from './types';
@@ -105,35 +106,39 @@ export function Reader({ chapter }: { chapter: Chapter }) {
   const book = findSeries(chapter.series)!;
 
   return (
-    <div className="demos-reader">
-      <div className="demos-reader-text" ref={text}>
-        <div className="demos-reader-head">
-          <Breadcrumbs book={book} chapter={chapter} />
-          {chapter.meta.draft && <span className="demos-badge">Draft</span>}
-          <OpenInPlayground chapter={chapter} />
-        </div>
-        {error && (
-          <div className="alert alert-danger small m-3" role="alert">
-            The chapter could not be loaded: {error}
+    <ReaderSplit
+      text={
+        <div className="demos-reader-text" ref={text}>
+          <div className="demos-reader-head">
+            <Breadcrumbs book={book} chapter={chapter} />
+            {chapter.meta.draft && <span className="demos-badge">Draft</span>}
+            <OpenInPlayground chapter={chapter} />
           </div>
-        )}
-        {content ? (
-          <GraphicSource value={resolveImage}>
-            <Typeset source={content.tex} />
-          </GraphicSource>
-        ) : (
-          !error && (
-            <div className="demos-reader-loading">
-              <span className="spinner-border spinner-border-sm" aria-hidden /> Loading the chapter…
+          {error && (
+            <div className="alert alert-danger small m-3" role="alert">
+              The chapter could not be loaded: {error}
             </div>
-          )
-        )}
-        <Attribution chapter={chapter} />
-        <Neighbours chapter={chapter} />
-      </div>
-      <aside className="demos-reader-render" aria-label="Live render">
-        <ReaderView />
-      </aside>
-    </div>
+          )}
+          {content ? (
+            <GraphicSource value={resolveImage}>
+              <Typeset source={content.tex} />
+            </GraphicSource>
+          ) : (
+            !error && (
+              <div className="demos-reader-loading">
+                <span className="spinner-border spinner-border-sm" aria-hidden /> Loading the chapter…
+              </div>
+            )
+          )}
+          <Attribution chapter={chapter} />
+          <Neighbours chapter={chapter} />
+        </div>
+      }
+      render={
+        <aside className="demos-reader-render" aria-label="Live render">
+          <ReaderView />
+        </aside>
+      }
+    />
   );
 }

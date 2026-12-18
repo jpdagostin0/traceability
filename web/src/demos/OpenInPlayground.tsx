@@ -49,9 +49,11 @@ export function OpenInPlayground({ chapter }: { chapter: Chapter }) {
         className="btn btn-sm btn-primary demos-open"
         disabled={busy}
         onClick={() => (projectSession.get().dirty ? setAsking(true) : void open())}
+        title="Open in Playground"
+        aria-label="Open in Playground"
         data-testid="demo-open"
       >
-        <i className="bi bi-box-arrow-in-up-right" aria-hidden /> Open in Playground
+        <i className="bi bi-box-arrow-in-up-right" aria-hidden /> <span className="demos-open-label">Open in Playground</span>
       </button>
       {asking && (
         <Modal title="Open in Playground" icon="bi-exclamation-triangle" onClose={() => setAsking(false)}>
