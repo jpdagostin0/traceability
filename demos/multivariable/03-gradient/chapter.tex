@@ -197,30 +197,9 @@ steepest way, and it ends at the summit $(0, 0, e)$
 \end{figure}
 
 \section*{Exercises}
-\begin{enumerate}
-  \item Compute $\nabla g(1, 0)$ for $g(x, y) = x^2 y + e^y$.
-  \item For $h(x, y) = x^2 + 2y^2$ at $(1, 1)$, find the directional
-    derivative in the direction of $(3, 4)$, the largest possible
-    directional derivative, and its direction.
-  \item Check that $\nabla h(1, 1)$ is perpendicular to the ellipse
-    $x^2 + 2y^2 = 3$ at $(1, 1)$.
-  \item On a hiking map the contour lines are $10$\,m apart in height and,
-    at your position, $25$\,m apart on the ground. Estimate the length of
-    the gradient of the height there.
-\end{enumerate}
-
-\subsection*{Answers}
-\begin{enumerate}
-  \item $g_x = 2xy = 0$ and $g_y = x^2 + e^y = 2$, so $\nabla g(1, 0) =
-    (0, 2)$.
-  \item $\nabla h(1, 1) = (2, 4)$. With $\mathbf u = (3, 4)/5$,
-    $D_{\mathbf u} h = (6 + 16)/5 = 4.4$. The largest value is
-    $\lvert(2, 4)\rvert = 2\sqrt5 \approx 4.47$, in the direction
-    $(1, 2)/\sqrt5$.
-  \item Differentiating $x^2 + 2y^2 = 3$ implicitly gives
-    $dy/dx = -x/(2y) = -\tfrac12$, so $(2, -1)$ is tangent to the ellipse,
-    and $(2, 4) \cdot (2, -1) = 0$.
-  \item About $10/25 = 0.4$ (metres of height per metre on the ground).
-\end{enumerate}
+\pgproblem{gradient-at-point}
+\pgproblem{directional-derivative}
+\pgproblem{gradient-normal}
+\pgproblem{contour-map}
 
 \end{document}

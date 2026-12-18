@@ -1,0 +1,37 @@
+## Adapted from 3Blue1Brown's multivariable calculus lessons for Khan Academy
+## ("Gradient", "Gradient and contour maps"). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$k = random(2, 4, 1);
+$c = $k + 1;
+$grad = Vector(2, 2 * $k);
+$slope = Compute("-1/$k");
+$dot = Real(0);
+
+BEGIN_PGML
+The ellipse [`x^2 + [$k]y^2 = [$c]`] passes through [`(1, 1)`], a point on the
+level curve of [`h(x, y) = x^2 + [$k]y^2`].
+
+[`\nabla h(1, 1) =`] [_]{$grad}{10}
+
+The slope [`dy/dx`] of the ellipse at [`(1, 1)`] is [_]{$slope}{8}, so
+[`(1, dy/dx)`] is tangent to it there.
+
+[`\nabla h(1, 1) \cdot (1, dy/dx) =`] [_]{$dot}{6}
+END_PGML
+
+BEGIN_PGML_HINT
+Differentiate [`x^2 + [$k]y^2 = [$c]`] implicitly with respect to [`x`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\nabla h = (2x, [@ 2 * $k @]y)`], which is [`[$grad]`] at [`(1, 1)`]. Implicitly,
+[`2x + [@ 2 * $k @]y\,dy/dx = 0`], so [`dy/dx = -x/([$k]y) = -\tfrac{1}{[$k]}`] at
+[`(1, 1)`], and [`2 \cdot 1 + [@ 2 * $k @] \cdot \bigl(-\tfrac{1}{[$k]}\bigr) = 0`]: the gradient
+is perpendicular to the level curve.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
