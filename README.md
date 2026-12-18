@@ -27,10 +27,18 @@ once the switch is on.
 
 ## Embedding
 
-Share > Embed copies an `<iframe>` that shows the project's Render view on
-any page, with play, scrubber and an "Open in Traceability" link. Options
-(autoplay, loop, controls, start time, theme, orbit) are URL parameters of
-the `#/embed` route; see [docs/ERD.md](docs/ERD.md) section 12.
+Share > Embed copies an `<iframe>`, or a PreTeXt `<interactive>` with a
+downloadable preview PNG, that shows the project's Render view on any page,
+with play, scrubber and an "Open in Traceability" link. Options (autoplay,
+loop, controls, start time, theme, orbit) are URL parameters of the
+`#/embed` route; see [docs/ERD.md](docs/ERD.md) section 12. Share links
+carry the theme too, and optionally a start time (`t`).
+
+WebGPU only works in secure contexts: the page embedding the iframe must be
+served over https (or localhost), else the embed says so instead of
+rendering. Headless screenshot tools: launch Chromium with
+`--enable-unsafe-webgpu --enable-unsafe-swiftshader
+--use-webgpu-adapter=swiftshader` to render the 3D view in software.
 
 ## Build
 

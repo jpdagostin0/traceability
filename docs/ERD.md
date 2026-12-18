@@ -123,16 +123,21 @@ rendered from HTML are drawn onto its surface.
   annotations, time and camera. The payload is a `schema/project.fbs`
   `Project`, Brotli-compressed, unpadded base64url, in the `s` query
   parameter. The panel shows the link, Copy, the files / annotations options
-  and a plain warning for long links, no sizes.
+  and a plain warning for long links, no sizes. The link also carries the
+  sharer's theme (`theme=dark|light`, shown without being stored) and, with
+  "Start at", a `t` (seconds) the playground opens at, paused, over the
+  payload's own time; both leave the address bar with the payload.
 - R29a. File > Export downloads the same `Project` buffer, Brotli-compressed
   (the payload's bytes before base64url), as a `.trace` file; File > Import
   opens one through the share link's apply path, asking before discarding
   unsaved changes.
-- R29b. Share > Embed gives the `<iframe>` code for an embed of the project
+- R29b. Share > Embed gives the `<iframe>` code, or a PreTeXt
+  `<interactive>`, for an embed of the project
   (`?s=<payload>#/embed?<options>`, section 12): only the Render view,
   annotations included, with a play / clock / scrubber overlay and an "Open
   in Traceability" link, at a chosen width and shape (16:9, 4:3, 1:1). Its
-  options are autoplay, loop, controls, start time, theme and orbit. An embed
+  options are autoplay, loop, controls, start time, theme and orbit; a
+  preview PNG of the view at the start time can be downloaded. An embed
   never reads or writes the visitor's saved work, and other sites may frame
   the page.
 - R30. "Export PNG" saves the current view, annotations included.
@@ -1151,8 +1156,9 @@ The project goes straight into the engine (`setSource`, `setFiles`,
 `setAnnotations`); `showWhenReady` moves to the start time and the shared
 camera, then playback starts if `autoplay` is on. The overlay bar holds
 play/pause, the clock, the scrubber and "Open in Traceability" (the share
-link with `#/`, new tab); it fades while playing until the pointer returns,
-and drops the duration and the link's label in narrow frames.
+link with `#/` and the theme the embed shows, new tab); it fades while
+playing until the pointer returns, and drops the duration and the link's
+label in narrow frames.
 
 | Parameter | Default | Values |
 |---|---|---|
@@ -1164,12 +1170,64 @@ and drops the duration and the link's label in narrow frames.
 | `interactive` | on | off ignores the pointer (no orbit or zoom) |
 
 Unknown or malformed values fall back to the defaults; `embedHash` writes
-only the parameters that differ from them. Share > Embed
-(`embed/EmbedShare.tsx`) edits these, the width and the shape, and shows the
-live `<iframe src=... width=... height=... style="border:0"
-allow="fullscreen" loading="lazy">` code with Copy; the Files and Drawings
-options of the panel apply to its payload too. Workers static assets send
-no `X-Frame-Options` or `frame-ancestors`, so no `_headers` file is needed.
+`theme` always and the other parameters only where they differ from the
+defaults. Share > Embed (`embed/EmbedShare.tsx`) edits these, the width and
+the shape (Start has a "Use current time" button; Theme defaults to Auto,
+which follows each reader, with Dark and Light to fix it), and shows the
+live code with Copy; the Files
+and Drawings options of the panel apply to its payload too. Workers static
+assets send no `X-Frame-Options` or `frame-ancestors`, so no `_headers` file
+is needed.
+
+The code comes in two formats:
+
+- HTML: `<iframe src=... width=... height=... style="border:0"
+  allow="fullscreen" loading="lazy">`.
+- PreTeXt (`embed/pretext.ts`): `<interactive xml:id="<id>"
+  iframe="<embed URL, &amp;-escaped>" width="100%" aspect="16:9"
+  preview="images/<id>.png"/>`, PreTeXt's server-iframe interactive. `@aspect`
+  follows the shape; `@preview` is the static image PreTeXt prints in PDF
+  and print output instead of taking its own headless screenshot. The ID
+  field starts as the slug of the project name (or script title), must be
+  an XML NCName (a letter or `_`, then letters, digits, `-`, `_`, `.`); an
+  invalid entry is flagged and the code keeps the last valid id. The last id
+  per project is remembered for the page session.
+
+"Download preview PNG" renders the view at the start time from the current
+camera (`Engine.renderStill`) at the preview width and shape, in the
+embed's theme (switching the view's colours for the still and back), and
+saves it as `<id>.png`, to go into the book's external images folder.
+
+The 3D view needs WebGPU, which exists only in secure contexts; an iframe
+is secure only when every ancestor page is (https, or localhost). In an
+insecure context `ViewHost.start` reports "3D needs a secure page: the page
+embedding this must be served over https (or localhost)." (top level: "open
+Traceability over https") before checking `navigator.gpu`, and the embed
+puts its "Open in Traceability" link under the message.
+
+### Loading screen
+
+While the view starts, `viewport/RenderStatus.tsx` covers the render area
+(Playground Render tile, Textbooks reader, embed) with the Tr mark, a stage
+label and a bar: "Downloading renderer (x.x of y.y MB)" while
+`compileView` counts the wasm's bytes through a `TransformStream` into
+`WebAssembly.compileStreaming`, then "Compiling" and "Starting the GPU"
+(indeterminate) until the view reports `ready`, i.e. its first frame on
+screen, when it fades out. The total is the response's `Content-Length`
+when it is not compressed, else the wasm size Vite reads at build time
+(`__VIEW_WASM_BYTES__`); without either the bar is indeterminate.
+`EngineState.progress` carries the stage. The screen appears only after
+150 ms (cached loads never show it), and drops its fades under
+`prefers-reduced-motion`. Failures (no WebGPU, insecure page, crash) show
+in the same panel.
+
+Headless browsers: Chromium launched with `--enable-unsafe-webgpu
+--enable-unsafe-swiftshader --use-webgpu-adapter=swiftshader` gets a
+SwiftShader adapter and renders embeds and the playground. Software
+adapters present by readback (`engine/readback.ts`): presenting their
+WebGPU canvas lost the device in headless Chromium ("Could not find
+SharedImageBackingFactory ... WebgpuSwapChainTexture"). Off-screen stills
+(Export PNG, the preview PNG, `\pview` figures) still time out there.
 
 ## 13. Conventions
 
