@@ -1,0 +1,38 @@
+## Adapted from 3Blue1Brown's "But what is a partial differential equation?"
+## (DE2). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$k = random(2, 3, 1);
+$k2 = $k**2;
+$s = list_random(0.1, 0.25, 0.5);
+$ct = Real(-$k2);
+$cxx = Real(-$k2);
+$factor = Compute("e^(-$k2 * $s)");
+
+BEGIN_PGML
+Verify that [`T(x, t) = e^{-[$k2]\alpha t}\cos [$k]x`] solves the heat equation
+[`T_t = \alpha\,T_{xx}`].
+
+[`T_t / (\alpha T) =`] [_]{$ct}{6} and [`T_{xx} / T =`] [_]{$cxx}{6}
+
+By what factor has it shrunk when [`\alpha t = [$s]`]? [_]{$factor}{12}
+
+Enter an exact expression such as [|e^(-3)|], or a decimal with at least four
+significant digits.
+END_PGML
+
+BEGIN_PGML_HINT
+Differentiate the exponential in [`t`] and the cosine twice in [`x`]; the other
+factor is a constant each time.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`T_t = -[$k2]\alpha\,T`] and [`T_{xx} = -[$k2]\,T`], so [`T_t = \alpha T_{xx}`].
+The amplitude is [`e^{-[$k2]\alpha t}`], which at [`\alpha t = [$s]`] is
+[`e^{-[@ $k2 * $s @]} \approx [$factor]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

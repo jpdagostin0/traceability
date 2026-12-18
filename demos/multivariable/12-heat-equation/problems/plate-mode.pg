@@ -1,0 +1,34 @@
+## Adapted from 3Blue1Brown's "But what is a partial differential equation?"
+## (DE2). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$n = random(2, 4, 1);
+$n2 = $n**2;
+$lam = 1 + $n2;
+$ct = Real(-$lam);
+$cxx = Real(-1);
+$cyy = Real(-$n2);
+
+BEGIN_PGML
+Show that [`T(x, y, t) = e^{-[$lam]\alpha t}\cos x \cos [$n]y`] solves the heat
+equation on a plate, [`T_t = \alpha\,(T_{xx} + T_{yy})`], by writing each
+derivative as a multiple of [`T`].
+
+[`T_t / (\alpha T) =`] [_]{$ct}{6}
+
+[`T_{xx} / T =`] [_]{$cxx}{6} and [`T_{yy} / T =`] [_]{$cyy}{6}
+END_PGML
+
+BEGIN_PGML_HINT
+Each second derivative of [`\cos ky`] brings out a factor [`-k^2`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`T_t = -[$lam]\alpha T`], [`T_{xx} = -T`], [`T_{yy} = -[$n2]T`], and
+[`\alpha(-T - [$n2]T) = -[$lam]\alpha T = T_t`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

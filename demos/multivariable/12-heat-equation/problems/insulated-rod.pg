@@ -1,0 +1,42 @@
+## Adapted from 3Blue1Brown's "But what is a partial differential equation?"
+## (DE2). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->are(t => 'Real', alpha => 'Real');
+$A = random(2, 5, 1);
+$B = random(2, 4, 1);
+$n = random(2, 4, 1);
+$n2 = $n**2;
+$c1 = Formula("$B e^(-alpha t)");
+$cn = Formula("-e^(-$n2 alpha t)");
+$limit = Real($A);
+
+BEGIN_PGML
+A rod on [`[0, \pi]`] with insulated ends starts at
+[`T(x, 0) = [$A] + [$B]\cos x - \cos [$n]x`]. Its temperature has the form
+[`T(x, t) = a_0 + a_1(t)\cos x + a_{[$n]}(t)\cos [$n]x`]. Type [|alpha|] for
+[`\alpha`].
+
+[`a_1(t) =`] [_]{$c1}{16}
+
+[`a_{[$n]}(t) =`] [_]{$cn}{16}
+
+[`\lim_{t \to \infty} T(x, t) =`] [_]{$limit}{6}
+END_PGML
+
+BEGIN_PGML_HINT
+Each wave [`\cos kx`] solves the heat equation once multiplied by
+[`e^{-\alpha k^2 t}`], and the insulated ends keep the average [`a_0`] fixed.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+Each cosine decays at its own rate:
+[`T(x, t) = [$A] + [$B]e^{-\alpha t}\cos x - e^{-[$n2]\alpha t}\cos [$n]x`], so
+[`a_1 = [$c1]`] and [`a_{[$n]} = [$cn]`]. Both waves die out and [`T`] tends to
+the average [`[$limit]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
