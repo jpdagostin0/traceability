@@ -6,7 +6,8 @@ import { engineLease } from '../project/lease';
 import { errorMessage } from '../shell/format';
 import { demosHref } from '../shell/route';
 import { usePlaybackKeys } from '../shell/usePlaybackKeys';
-import { loadChapter, neighbours, series } from './catalog';
+import { Breadcrumbs } from './Breadcrumbs';
+import { findSeries, loadChapter, neighbours } from './catalog';
 import { OpenInPlayground } from './OpenInPlayground';
 import { ReaderView } from './ReaderView';
 import { chapterScene } from './scene';
@@ -101,20 +102,14 @@ export function Reader({ chapter }: { chapter: Chapter }) {
 
   const images = content?.images;
   const resolveImage = useMemo(() => (path: string) => images?.get(path.replace(/^\.\//, '')) ?? null, [images]);
-  const seriesTitle = series.find((s) => s.id === chapter.series)?.title ?? chapter.series;
+  const book = findSeries(chapter.series)!;
 
   return (
     <div className="demos-reader">
       <div className="demos-reader-text" ref={text}>
         <div className="demos-reader-head">
-          <nav className="demos-crumbs" aria-label="Breadcrumb">
-            <a href={demosHref()}>Textbooks</a>
-            <i className="bi bi-chevron-right" aria-hidden />
-            <span>{seriesTitle}</span>
-            <i className="bi bi-chevron-right" aria-hidden />
-            <span>Chapter {chapter.meta.order}</span>
-            {chapter.meta.draft && <span className="demos-badge">Draft</span>}
-          </nav>
+          <Breadcrumbs book={book} chapter={chapter} />
+          {chapter.meta.draft && <span className="demos-badge">Draft</span>}
           <OpenInPlayground chapter={chapter} />
         </div>
         {error && (

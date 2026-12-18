@@ -1,17 +1,14 @@
-import { useEffect, useState } from 'react';
-import { chapters, series } from './catalog';
-import { ChapterCard } from './ChapterCard';
+import { demosHref, seriesHref } from '../shell/route';
+import { BookCard } from './BookCard';
+import { chaptersOf, series } from './catalog';
+import { usePageSignal } from './ChapterPicture';
 import { license } from './types';
 
-/** `#/textbooks`: every series in order with its chapter cards. */
+const external = { target: '_blank', rel: 'noopener noreferrer' } as const;
+
+/** `#/textbooks`: one card per book, then a compact list of every chapter. */
 export function Gallery() {
-  // Thumbnails still queued when the gallery closes are not rendered.
-  const [signal, setSignal] = useState<AbortSignal | null>(null);
-  useEffect(() => {
-    const controller = new AbortController();
-    setSignal(controller.signal);
-    return () => controller.abort();
-  }, []);
+  const signal = usePageSignal();
 
   return (
     <div className="demos-gallery">
@@ -19,43 +16,44 @@ export function Gallery() {
         <h1>Textbooks</h1>
         <p>
           Textbook chapters with live scenes, adapted from{' '}
-          <a href="https://www.3blue1brown.com/" target="_blank" rel="noopener noreferrer">
+          <a href="https://www.3blue1brown.com/" {...external}>
             3Blue1Brown
           </a>
           's videos. Read a chapter next to its running scene, click a figure to jump there, or open the chapter in the
           Playground to change it.
         </p>
       </header>
-      {series.map((s) => {
-        const inSeries = chapters.filter((c) => c.series === s.id);
-        return (
-          <section key={s.id} className="demos-series" id={`demos-${s.id}`} aria-labelledby={`demos-${s.id}-title`}>
-            <div className="demos-series-head">
-              <h2 id={`demos-${s.id}-title`}>{s.title}</h2>
-              {s.playlist && (
-                <a className="demos-series-link" href={s.playlist} target="_blank" rel="noopener noreferrer">
-                  <i className="bi bi-youtube" aria-hidden /> Videos
-                </a>
-              )}
-            </div>
-            <p className="demos-series-description">{s.description}</p>
-            {inSeries.length > 0 ? (
-              <div className="demos-cards">
-                {signal && inSeries.map((chapter) => <ChapterCard key={chapter.slug} chapter={chapter} signal={signal} />)}
-              </div>
-            ) : (
-              <p className="demos-empty">Chapters are on their way.</p>
-            )}
-          </section>
-        );
-      })}
+      <section className="demos-series" aria-label="Books">
+        <div className="demos-cards demos-books">{signal && series.map((book) => <BookCard key={book.id} book={book} signal={signal} />)}</div>
+      </section>
+      <section className="demos-series demos-index" aria-labelledby="demos-index-title">
+        <div className="demos-series-head">
+          <h2 id="demos-index-title">All chapters</h2>
+        </div>
+        <div className="demos-index-books">
+          {series.map((book) => (
+            <section key={book.id} aria-labelledby={`demos-index-${book.id}`}>
+              <h3 id={`demos-index-${book.id}`}>
+                <a href={seriesHref(book.id)}>{book.title}</a>
+              </h3>
+              <ol>
+                {chaptersOf(book.id).map((chapter) => (
+                  <li key={chapter.slug} value={chapter.meta.order}>
+                    <a href={demosHref(chapter)}>{chapter.meta.title}</a>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))}
+        </div>
+      </section>
       <footer className="demos-license">
         The chapters adapt 3Blue1Brown's videos by Grant Sanderson and the scene code in{' '}
-        <a href="https://github.com/3b1b/videos" target="_blank" rel="noopener noreferrer">
+        <a href="https://github.com/3b1b/videos" {...external}>
           3b1b/videos
         </a>
         , and are licensed{' '}
-        <a href={license.url} target="_blank" rel="noopener noreferrer">
+        <a href={license.url} {...external}>
           {license.name}
         </a>
         ; the app's code is MIT.
