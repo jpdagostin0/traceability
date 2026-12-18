@@ -1,0 +1,40 @@
+## Adapted from 3Blue1Brown's "Cross products in the light of linear transformations"
+## (Essence of linear algebra, chapter 11). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$a = non_zero_random(-3, 3, 1);
+$b = non_zero_random(-3, 3, 1);
+$ra = Real($a);
+$rb = Real($b);
+$na = -$a;
+$nb = -$b;
+$cross = Vector($na, $nb, 1);
+
+BEGIN_PGML
+Let [`\vec v = (1, 0, [$a])`] and [`\vec w = (0, 1, [$b])`]. For which [`\vec x = (x, y, z)`]
+is [`\det\bigl[\,\vec x\ \ \vec v\ \ \vec w\,\bigr] = 0`]?
+
+Since [`\det[\vec x\ \vec v\ \vec w] = (\vec v\times\vec w)\cdot\vec x`], first compute
+[`\vec v\times\vec w =`] [_]{$cross}{12}
+
+The [`\vec x`] with determinant [`0`] are those perpendicular to it. They form the plane
+[`z =`] [_]{$ra}{5} [`x\ +`] [_]{$rb}{5} [`y`], the plane spanned by [`\vec v`]
+and [`\vec w`].
+END_PGML
+
+BEGIN_PGML_HINT
+The determinant is the signed volume of the parallelepiped on [`\vec x`], [`\vec v`],
+[`\vec w`]; it is [`0`] exactly when the three vectors lie in one plane.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\vec v\times\vec w = (0\cdot([$b]) - ([$a])\cdot 1,\ ([$a])\cdot 0 - 1\cdot([$b]),\ 1\cdot 1 - 0\cdot 0) = ([$na], [$nb], 1)`],
+so the condition is [`([$na])\,x + ([$nb])\,y + z = 0`], that is [`z = ([$a])\,x + ([$b])\,y`]: the
+[`\vec x`] lying in the plane spanned by [`\vec v`] and [`\vec w`] (which are not
+parallel), the vectors perpendicular to [`\vec v\times\vec w`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
