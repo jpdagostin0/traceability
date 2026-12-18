@@ -13,11 +13,13 @@ import { EmbedPoster } from './EmbedPoster';
 import { defaultEmbedOptions } from './options';
 import { useSharedProject } from './sharedProject';
 import { useEmbedPlayer } from './useEmbedPlayer';
+import { usePlayerApi } from './usePlayerApi';
 import { usePoster } from './usePoster';
 
 const selectPlaying = (s: EngineState) => s.playing;
 const selectStatus = (s: EngineState) => s.status;
 const selectStatusMessage = (s: EngineState) => s.statusMessage;
+const selectLoaded = (s: EngineState) => s.info !== null || s.problem !== null;
 /** The script's title, unless it set none. */
 const selectTitle = (s: EngineState) => (s.info && s.info.title !== 'Untitled' ? s.info.title : null);
 
@@ -38,6 +40,7 @@ export function EmbedPage({ payload }: { payload: string | null }) {
   const status = useEngineState(selectStatus);
   const statusMessage = useEngineState(selectStatusMessage);
   const title = useEngineState(selectTitle);
+  const loaded = useEngineState(selectLoaded);
   const { project, error } = useSharedProject(payload);
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<HTMLDivElement>(null);
@@ -60,6 +63,9 @@ export function EmbedPage({ payload }: { payload: string | null }) {
     },
     [engine],
   );
+
+  // A host page drives the player through postMessage (and embed.js).
+  usePlayerApi(engine, { started, start, loaded: project !== null && loaded });
 
   useEffect(() => {
     if (!shown || !playWhenShown) return;
