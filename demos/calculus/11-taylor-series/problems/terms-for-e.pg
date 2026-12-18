@@ -1,0 +1,33 @@
+## Adapted from 3Blue1Brown's "Taylor series" (Essence of Calculus, chapter 11).
+## CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$k = random(4, 8, 1);
+$n = $k + 3;
+$terms = $k + 4;
+
+BEGIN_PGML
+Approximate [`e = e^1`] by the Taylor polynomial [`P_n(1) = \sum_{j=0}^{n} \frac{1}{j!}`]
+of [`e^x`] at [`0`]. How large must [`n`] be for the Lagrange bound to guarantee an
+error below [`10^{-[$k]}`]?
+
+The smallest degree is [`n =`] [_]{$n}{6}, that is [_]{$terms}{6} terms.
+END_PGML
+
+BEGIN_PGML_HINT
+On [`[0, 1]`] every derivative of [`e^x`] is at most [`e`], so the error is at most
+[`e/(n + 1)!`]. Find the first factorial larger than [`e \cdot 10^{[$k]}`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+The bound [`e/(n + 1)!`] is below [`10^{-[$k]}`] once
+[`(n + 1)! > e \cdot 10^{[$k]} \approx [@ 2.718281828 * 10**$k @]`]. Since
+[`[@ $k + 3 @]! < e \cdot 10^{[$k]} < [$terms]!`], that first happens at
+[`n + 1 = [$terms]`]: the terms up to [`x^{[$n]}/[$n]!`], which are [$terms] terms.
+(The same holds with the cruder bound [`3/(n + 1)!`].)
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
