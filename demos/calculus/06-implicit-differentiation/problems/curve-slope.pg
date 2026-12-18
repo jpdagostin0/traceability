@@ -1,0 +1,35 @@
+## Adapted from 3Blue1Brown's "Implicit differentiation, what's going on here?"
+## (Essence of Calculus, chapter 6). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->add(y => 'Real');
+$a = random(1, 4, 1);
+$a2 = 2 * $a;
+$dydx = Formula("($a2 y - 3x^2)/(3y^2 - $a2 x)");
+$slope = Real(-1);
+
+BEGIN_PGML
+The curve [`x^3 + y^3 = [$a2]xy`] passes through [`([$a], [$a])`].
+Differentiate both sides implicitly and give [`dy/dx`] as a formula in [`x`] and
+[`y`].
+
+[`\dfrac{dy}{dx} =`] [_]{$dydx}{20}
+
+The slope of the curve at [`([$a], [$a])`]: [_]{$slope}{6}
+END_PGML
+
+BEGIN_PGML_HINT
+[`d(x^3 + y^3) = 3x^2\,dx + 3y^2\,dy`] and [`d([$a2]xy) = [$a2]y\,dx + [$a2]x\,dy`] (product
+rule). Set them equal and solve for [`dy/dx`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`3x^2\,dx + 3y^2\,dy = [$a2]y\,dx + [$a2]x\,dy`], so
+[``\frac{dy}{dx} = \frac{[$a2]y - 3x^2}{3y^2 - [$a2]x}.``]
+At [`([$a], [$a])`]: [`\frac{[@ 2 * $a**2 @] - [@ 3 * $a**2 @]}{[@ 3 * $a**2 @] - [@ 2 * $a**2 @]} = -1`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

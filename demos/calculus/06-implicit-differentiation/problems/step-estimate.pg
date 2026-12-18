@@ -1,0 +1,39 @@
+## Adapted from 3Blue1Brown's "Implicit differentiation, what's going on here?"
+## (Essence of Calculus, chapter 6). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->flags->set(tolerance => 0.0001);
+$x = random(1, 5, 1);
+$y = random(1, 5, 1);
+$dx = list_random(0.01, 0.02);
+$dy = list_random(0.01, 0.02, 0.03);
+$x1 = $x + $dx;
+$y1 = $y + $dy;
+$est = Real(2 * $x * $dx + 2 * $y * $dy);
+$exact = Real(2 * $x * $dx + 2 * $y * $dy + $dx**2 + $dy**2);
+
+BEGIN_PGML
+From [`([$x], [$y])`] take the step [`dx = [$dx]`], [`dy = [$dy]`]. Estimate the
+change of [`S = x^2 + y^2`] with [`dS = 2x\,dx + 2y\,dy`], then compute the exact
+change.
+
+Estimate [`dS`]: [_]{$est}{10}
+
+Exact change [`[$x1]^2 + [$y1]^2 - ([$x]^2 + [$y]^2)`]: [_]{$exact}{10}
+END_PGML
+
+BEGIN_PGML_HINT
+Put [`x = [$x]`], [`y = [$y]`] into [`2x\,dx + 2y\,dy`]. The exact change differs by
+[`dx^2 + dy^2`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`dS \approx [@ 2 * $x @]([$dx]) + [@ 2 * $y @]([$dy]) = [@ 2 * $x * $dx + 2 * $y * $dy @]`]; exactly,
+[`[$x1]^2 + [$y1]^2 - [@ $x**2 + $y**2 @] = [$exact]`], larger by
+[`dx^2 + dy^2 = [@ $dx**2 + $dy**2 @]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
