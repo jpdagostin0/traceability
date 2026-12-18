@@ -1,0 +1,37 @@
+## Adapted from 3Blue1Brown's "Dot products and duality"
+## (Essence of linear algebra, chapter 9). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$a = random(2, 6, 1);
+$b = random(3, 9, 2);
+$dual = Vector($a, -$b);
+$line = Formula("$a x/$b");
+$dir = Real($a);
+$dot = Real(0);
+
+BEGIN_PGML
+The linear map [`L(x, y) = [$a]x - [$b]y`] takes the plane to the number line.
+
+The vector dual to [`L`] (with [`L(\vec x) = \vec d\cdot\vec x`]) is
+[`\vec d =`] [_]{$dual}{10}
+
+The inputs that [`L`] sends to [`0`] form the line [`y =`] [_]{$line}{10} (a formula in
+[`x`]). A direction vector of that line is [`([$b], c)`] with [`c =`] [_]{$dir}{5}, and its
+dot product with [`\vec d`] is [_]{$dot}{5}
+END_PGML
+
+BEGIN_PGML_HINT
+The coefficients of [`x`] and [`y`] in [`L`] are the coordinates of the dual vector.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\vec d = ([$a], -[$b])`]. The inputs sent to [`0`] satisfy [`[$a]x - [$b]y = 0`], the line
+[`y = [$a]x/[$b]`], with direction [`([$b], [$a])`]. Since
+[`([$a], -[$b])\cdot([$b], [$a]) = [@ $a*$b @] - [@ $a*$b @] = 0`], the line is
+perpendicular to the dual vector.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
