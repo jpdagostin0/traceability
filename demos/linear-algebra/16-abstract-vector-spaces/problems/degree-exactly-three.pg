@@ -1,0 +1,34 @@
+## Adapted from 3Blue1Brown's "Abstract vector spaces" (Essence of Linear
+## Algebra, chapter 16). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$k = random(1, 5, 1);
+$c = random(2, 5, 1);
+$sum = Formula("$c x + $k");
+$deg = Real(1);
+$zero = Formula('0');
+
+BEGIN_PGML
+Do the polynomials of degree _exactly_ [`3`] form a vector space? Test the axioms on
+[`f(x) = x^3 + [$k]`] and [`g(x) = -x^3 + [$c]x`], both of degree [`3`].
+
+[`f + g =`] [_]{$sum}{12}, a polynomial of degree [_]{$deg}{4}
+
+[`0 \cdot f =`] [_]{$zero}{8}
+END_PGML
+
+BEGIN_PGML_HINT
+A vector space must be closed under addition and scaling, and contain a zero
+vector. What is the degree of the zero polynomial?
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`f + g = [$c]x + [$k]`] has degree [`1`], so the set is not closed under addition.
+Nor does it contain a zero vector: [`0\cdot f = 0`] is not of degree [`3`]. So it is
+not a vector space (the polynomials of degree _at most_ [`3`] are).
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

@@ -149,31 +149,10 @@ $\tfrac{d}{dx}f = \lambda f$, and the exponentials $e^{\lambda x}$ are
 exactly those. The next chapter makes heavy use of that.
 
 \section*{Exercises}
-\begin{enumerate}
-  \item Write the matrix of $\tfrac{d}{dx}$ on polynomials of degree at most
-    $2$ in the basis $1, x, x^2$, and use it to differentiate $4 - 5x +
-    x^2$.
-  \item Which of these maps of functions are linear? (a) $f \mapsto f(3)$;
-    (b) $f \mapsto f + 1$; (c) $f \mapsto x f(x)$; (d) $f \mapsto f^2$.
-  \item In the basis $1, x, x^2, x^3$, write the matrix of the operator
-    $f(x) \mapsto f(x + 1)$ restricted to cubics. (Expand $(x + 1)^k$.)
-  \item Compute $D^2$ for the matrix \eqref{eq:D}, and say which operator
-    it represents.
-  \item Does the set of polynomials of degree \emph{exactly} $3$ form a
-    vector space? Check the axioms.
-\end{enumerate}
-
-\paragraph{Answers.}
-1.~$\begin{bmatrix} 0 & 1 & 0 \\ 0 & 0 & 2 \\ 0 & 0 & 0 \end{bmatrix}$;
-$(4, -5, 1) \mapsto (-5, 2, 0)$, that is $-5 + 2x$.
-2.~(a) and (c) are linear; (b) fails $L(0) = 0$; (d) fails scaling, since
-$(2f)^2 = 4f^2$.
-3.~Columns $(1, 0, 0, 0)$, $(1, 1, 0, 0)$, $(1, 2, 1, 0)$, $(1, 3, 3, 1)$:
-the binomial coefficients.
-4.~$D^2$ has entries $2$ at row $1$, column $3$ and $6$ at row $2$, column
-$4$, zeros elsewhere: the second derivative, $x^2 \mapsto 2$, $x^3 \mapsto
-6x$.
-5.~No: it has no zero vector, and $x^3 + (-x^3 + x)$ has degree $1$, so it
-is not closed under addition.
+\pgproblem{derivative-matrix}
+\pgproblem{which-linear}
+\pgproblem{shift-matrix}
+\pgproblem{second-derivative-matrix}
+\pgproblem{degree-exactly-three}
 
 \end{document}

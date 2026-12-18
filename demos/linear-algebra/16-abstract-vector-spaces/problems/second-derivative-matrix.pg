@@ -1,0 +1,44 @@
+## Adapted from 3Blue1Brown's "Abstract vector spaces" (Essence of Linear
+## Algebra, chapter 16). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$q0 = random(-5, 5, 1);
+$q1 = random(-5, 5, 1);
+$q2 = non_zero_random(-3, 3, 1);
+$q3 = non_zero_random(-3, 3, 1);
+$zero = Vector(0, 0, 0, 0);
+$col3 = Vector(2, 0, 0, 0);
+$col4 = Vector(0, 6, 0, 0);
+$dd = Vector(2 * $q2, 6 * $q3, 0, 0);
+$cube = Formula('6x');
+
+BEGIN_PGML
+Compute [`D^2`] for the matrix of the derivative on cubics from this chapter,
+[``D = \begin{bmatrix} 0 & 1 & 0 & 0 \\ 0 & 0 & 2 & 0 \\ 0 & 0 & 0 & 3 \\ 0 & 0 & 0 & 0 \end{bmatrix},``]
+and find out which operator it represents.
+
+The columns of [`D^2`]: [_]{$zero}{12}, [_]{$zero}{12}, [_]{$col3}{12}, [_]{$col4}{12}
+
+[`D^2`] applied to the coordinates [`([$q0], [$q1], [$q2], [$q3])`]: [_]{$dd}{14}
+
+[`D^2`] sends [`x^3`] to the polynomial [_]{$cube}{8}
+
+Enter vectors like [|<1, 2, 3, 4>|].
+END_PGML
+
+BEGIN_PGML_HINT
+The columns of [`D^2`] are [`D`] applied to the columns of [`D`]. Or think about what
+applying [`\tfrac{d}{dx}`] twice does to each basis polynomial.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[``D^2 = \begin{bmatrix} 0 & 0 & 2 & 0 \\ 0 & 0 & 0 & 6 \\ 0 & 0 & 0 & 0 \\ 0 & 0 & 0 & 0 \end{bmatrix}:``]
+the entries are [`2`] at row 1, column 3 and [`6`] at row 2, column 4. It is the
+second derivative: [`1, x \mapsto 0`], [`x^2 \mapsto 2`], [`x^3 \mapsto 6x`]. So the
+coordinates go to [`(2\cdot([$q2]), 6\cdot([$q3]), 0, 0) = ([@ 2 * $q2 @], [@ 6 * $q3 @], 0, 0)`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
