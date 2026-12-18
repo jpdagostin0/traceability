@@ -1,0 +1,35 @@
+## Adapted from 3Blue1Brown's "Visualizing the chain rule and product rule"
+## (Essence of Calculus, chapter 4). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$k = random(2, 5, 1);
+$b = random(2, 3, 1);
+$p = random(3, 6, 1);
+$p1 = $p - 1;
+$bp = $b * $p;
+$dc = Formula("-$k sin($k x)");
+$dq = Formula("$bp (1 + $b x)^$p1");
+
+BEGIN_PGML
+Differentiate with the chain rule.
+
+[`\dfrac{d}{dx}\cos([$k]x) =`] [_]{$dc}{16}
+
+[`\dfrac{d}{dx}(1 + [$b]x)^{[$p]} =`] [_]{$dq}{16}
+END_PGML
+
+BEGIN_PGML_HINT
+Outer derivative at the inner function, times the inner derivative: the
+inner functions [`[$k]x`] and [`1 + [$b]x`] stretch every nudge by [`[$k]`] and
+[`[$b]`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\frac{d}{dx}\cos([$k]x) = -\sin([$k]x) \cdot [$k] = -[$k]\sin([$k]x)`] and
+[`\frac{d}{dx}(1 + [$b]x)^{[$p]} = [$p](1 + [$b]x)^{[$p1]} \cdot [$b] = [$bp](1 + [$b]x)^{[$p1]}`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

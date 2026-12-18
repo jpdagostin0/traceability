@@ -1,0 +1,39 @@
+## Adapted from 3Blue1Brown's "Visualizing the chain rule and product rule"
+## (Essence of Calculus, chapter 4). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$G = random(2, 6, 1);
+$Gp = list_random(-3, -2, 2, 3);
+$v = Real(2 * $G * $Gp);
+$c = random(1, 5, 1);
+$d = Formula("4x*(x^2 + $c)");
+
+BEGIN_PGML
+In the box picture, [`g(x)^2`] is the area of a square of side [`g(x)`]. When
+[`x`] moves by [`dx`], the side changes by [`dg = g'(x)\,dx`]. Use the picture
+to find [`\frac{d}{dx}\bigl(g(x)\bigr)^2`].
+
+If [`g(2) = [$G]`] and [`g'(2) = [$Gp]`], then
+[`\dfrac{d}{dx}\bigl(g(x)\bigr)^2`] at [`x = 2`] is [_]{$v}{8}
+
+For [`g(x) = x^2 + [$c]`]: [`\dfrac{d}{dx}\bigl(x^2 + [$c]\bigr)^2 =`] [_]{$d}{16}
+
+Write a product with a parenthesis using [|*|], like [|2x*(x + 1)|].
+END_PGML
+
+BEGIN_PGML_HINT
+The square gains two strips of length [`g`] and width [`dg`], plus a tiny
+corner [`dg^2`] that does not matter to first order.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+The area grows by about [`2g\,dg = 2g(x)\,g'(x)\,dx`] (two strips, as in
+Chapter 3), so [`\frac{d}{dx}g^2 = 2g\,g'`]. At [`x = 2`]:
+[`2 \cdot [$G] \cdot ([$Gp]) = [$v]`]. For [`g = x^2 + [$c]`], [`g' = 2x`], so the
+derivative is [`2(x^2 + [$c]) \cdot 2x = 4x(x^2 + [$c])`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
