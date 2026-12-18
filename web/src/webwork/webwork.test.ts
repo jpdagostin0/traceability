@@ -114,6 +114,7 @@ describe('checkAnswer', () => {
     expect(score('<3, -2, 1>', '3i - 2j', context)).toBe(0);
     expect(score('<x, 0, 2>', 'x i + 2k', context)).toBe(1);
     expect(score('<3, -2>', '3i - 2j', context)).toBe(1);
+    expect(previewTex(answer('<3, -2>', context), '3i - 2j')).toBe('\\left\\langle 3, -2\\right\\rangle');
     expect(score('(1, 2)', '(1, 4/2)', context)).toBe(1);
     expect(checkAnswer(answer('(1, 2)', context), '<1, 2>').message).toBe("Your answer isn't a point (it looks like a vector)");
     expect(checkAnswer(answer('<1, 2, 3>', context), 'i j').message).toMatch(/linearly/);

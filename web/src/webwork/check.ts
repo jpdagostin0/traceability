@@ -109,7 +109,7 @@ const shapes: Record<MathValue['kind'], string> = {
 
 /** `ai + bj + ck` always has 3 coordinates: drop a zero k coordinate to fit a 2-D vector. */
 function fitUnits(items: Scalar[], length: number): Scalar[] {
-  const zero = (item: Scalar) => item.kind === 'Real' && item.value === 0;
+  const zero = (item: Scalar) => (item.kind === 'Real' ? item.value === 0 : item.formula.variables.length === 0 && evaluate(item.formula.node, {}) === 0);
   if (items.length > length && items.slice(length).every(zero)) return items.slice(0, length);
   return items;
 }
@@ -148,7 +148,9 @@ export function parseAnswer(correct: MathValue, input: string): MathValue {
 
 /** TeX of what the student typed, as typed (not evaluated), for the live preview. */
 export function previewTex(correct: MathValue, input: string): string {
-  return valueTex(compute(input, correct.context, true));
+  const typed = compute(input, correct.context, true);
+  if (typed.kind === 'Vector' && typed.units && correct.kind === 'Vector') return valueTex({ ...typed, items: fitUnits(typed.items, correct.items.length) });
+  return valueTex(typed);
 }
 
 /** Grades `input` against `correct`. */
