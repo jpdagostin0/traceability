@@ -1,0 +1,101 @@
+/* One surface for everything that floats: the drop-up menus, the top bar
+   drop-downs and panels (Theme, Projects, Share), dialogs and History. */
+.dropdown-menu {
+  --bs-dropdown-bg: var(--mk-surface);
+  --bs-dropdown-border-color: var(--mk-border);
+  --bs-dropdown-color: var(--mk-foreground);
+  --bs-dropdown-font-size: var(--text-md);
+  --bs-dropdown-padding-y: var(--space-1);
+  --bs-dropdown-spacer: var(--space-1);
+  --bs-dropdown-item-padding-x: var(--space-3);
+  --bs-dropdown-item-padding-y: 0;
+  --bs-dropdown-link-color: var(--mk-foreground);
+  --bs-dropdown-link-hover-color: var(--mk-foreground);
+  --bs-dropdown-link-hover-bg: var(--mk-line-highlight);
+  --bs-dropdown-link-active-color: var(--mk-foreground);
+  --bs-dropdown-link-active-bg: var(--mk-selection);
+  --bs-dropdown-link-disabled-color: var(--mk-comment-text);
+  --bs-dropdown-divider-bg: var(--mk-border);
+  --bs-dropdown-divider-margin-y: var(--space-1);
+  --bs-dropdown-header-color: var(--mk-muted);
+  --bs-dropdown-header-padding-x: var(--space-3);
+  --bs-dropdown-header-padding-y: var(--space-1);
+  --bs-dropdown-box-shadow: none;
+}
+
+.dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-h);
+}
+
+.dropdown-menu,
+.share-panel,
+.projects-panel,
+.app-modal,
+.video-dialog,
+.history-dialog {
+  border: var(--border);
+  background: var(--mk-surface);
+  color: var(--mk-foreground);
+  box-shadow: none;
+}
+
+/* Top bar drop-downs open below their button, right-aligned. */
+.theme-list,
+.share-panel,
+.projects-panel {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  z-index: 1060;
+}
+
+.share-panel > .card-body,
+.projects-panel > .card-body {
+  padding: var(--space-3);
+}
+
+.app-modal,
+.video-dialog {
+  width: min(30rem, calc(100vw - var(--space-4)));
+  padding: var(--space-3) var(--space-4) var(--space-4);
+}
+
+.share-title,
+.app-modal-title,
+.video-dialog-title,
+.history-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: 600;
+}
+
+.share-hint,
+.app-modal-note,
+.video-summary {
+  margin-bottom: var(--space-2);
+  color: var(--mk-muted);
+  font-size: var(--text-sm);
+}
+
+.share-alert,
+.video-alert {
+  margin: var(--space-2) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.app-modal-actions,
+.video-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.app-modal::backdrop,
+.video-dialog::backdrop,
+.history-backdrop {
+  background: var(--backdrop);
+}

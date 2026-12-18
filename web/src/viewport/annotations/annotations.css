@@ -1,6 +1,7 @@
 .pl-annotations {
   position: relative;
   overflow: hidden;
+  /* Rasterised into the model texture: white paper in both themes. */
   background-color: #ffffff;
   /* A faint UV grid, so the surface reads as something to draw on. */
   background-image:
@@ -22,7 +23,6 @@
   transform: translate(-50%, -50%);
   white-space: nowrap;
   padding: 0.12em 0.45em;
-  border-radius: 0.35em;
   border: 0.08em solid var(--pl-label-border);
   background: var(--pl-label-background);
   color: var(--pl-label-color);
@@ -36,6 +36,6 @@
 }
 
 .pl-annotations-label.highlight {
-  outline: 0.14em solid var(--pl-label-highlight, #e6db74);
+  outline: 0.14em solid var(--mk-yellow);
   outline-offset: 0.08em;
 }

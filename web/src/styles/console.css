@@ -1,43 +1,43 @@
 /* The Console tile: print() output by level and the last script error. */
 .console {
   background: var(--mk-surface);
-  font-size: 0.75rem;
+  font-size: var(--text-sm);
 }
 
 .console-body {
   flex: 1;
   min-height: 0;
   overflow: auto;
-  padding: 0.3rem 0.6rem 0.5rem;
+  padding: var(--space-1) var(--space-2) var(--space-2);
   line-height: 1.5;
 }
 
 .console-line {
   display: flex;
-  gap: 0.45rem;
+  gap: var(--space-2);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
 .console-level {
   flex: none;
-  font-size: 0.65rem;
-  line-height: 1.85;
-  color: var(--mk-comment);
+  color: var(--mk-comment-text);
+  font-size: var(--text-xs);
+  line-height: 1.65;
 }
 
 .console-line.is-quiet {
-  color: var(--mk-comment);
+  color: var(--mk-comment-text);
 }
 
 .console-line.is-warn,
 .console-line.is-warn .console-level {
-  color: var(--mk-orange);
+  color: var(--mk-orange-text);
 }
 
 .console-line.is-error,
 .console-line.is-error .console-level {
-  color: var(--mk-red);
+  color: var(--mk-red-text);
 }
 
 .console-jump {
@@ -57,13 +57,11 @@
 }
 
 .tile-console .tile-icon {
-  color: var(--mk-purple);
+  color: var(--mk-purple-text);
 }
 
 .console-filter {
   width: auto;
-  height: 1.375rem;
-  padding: 0 1.6rem 0 0.4rem;
-  background-position: right 0.35rem center;
-  font-size: 0.6875rem;
+  padding-right: var(--space-5);
+  background-position: right var(--space-1) center;
 }

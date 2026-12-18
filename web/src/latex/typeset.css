@@ -11,16 +11,9 @@
   background: var(--mk-surface);
 }
 
-:root[data-bs-theme='light'] {
-  --tex-paper: color-mix(in srgb, var(--mk-background) 35%, #ffffff);
-  --tex-ink: #231c25;
-  --tex-shadow: 0 1px 2px rgba(60, 40, 20, 0.08), 0 6px 24px rgba(60, 40, 20, 0.08);
-}
-
-:root[data-bs-theme='dark'] {
+:root {
   --tex-paper: var(--mk-background);
-  --tex-ink: #ecebe3;
-  --tex-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 28px rgba(0, 0, 0, 0.28);
+  --tex-ink: var(--mk-foreground);
 }
 
 .tex-page {
@@ -28,10 +21,8 @@
   min-height: calc(100% - 1rem);
   margin: 0 auto;
   padding: 3rem 3.5rem 3.5rem;
-  border: 1px solid var(--mk-border);
-  border-radius: 3px;
+  border: var(--border);
   background: var(--tex-paper);
-  box-shadow: var(--tex-shadow);
   color: var(--tex-ink);
   font-family: var(--app-font-serif);
   font-size: 1.0625rem;
@@ -206,17 +197,21 @@
   font-variant: small-caps;
 }
 
+/* Underlined, not told apart by colour alone (WCAG link-in-text-block). */
 .tex-page a {
-  color: var(--mk-cyan);
-  text-decoration: none;
+  color: var(--mk-cyan-text);
+  text-decoration: underline;
+  text-decoration-color: rgba(var(--mk-cyan-rgb), 0.45);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
 }
 
 .tex-page a:hover {
-  text-decoration: underline;
+  text-decoration-color: currentColor;
 }
 
 .tex-ref-missing {
-  color: var(--mk-red);
+  color: var(--mk-red-text);
   font-weight: 700;
 }
 
@@ -264,17 +259,16 @@
 }
 
 .tex-unknown {
-  color: var(--mk-red);
+  color: var(--mk-red-text);
 }
 
 .tex-unknown > code {
   padding: 0 0.15em;
-  border-radius: 2px;
   background: rgba(var(--mk-red-rgb), 0.1);
 }
 
 .tex-math-error-inline {
-  color: var(--mk-red);
+  color: var(--mk-red-text);
   font-family: var(--app-font-mono);
   font-size: 0.86em;
   text-decoration: underline wavy rgba(var(--mk-red-rgb), 0.6);
@@ -287,7 +281,6 @@
   padding: 0.55rem 0.75rem;
   border: 1px solid rgba(var(--mk-red-rgb), 0.45);
   border-left-width: 3px;
-  border-radius: 3px;
   background: rgba(var(--mk-red-rgb), 0.07);
   font-family: var(--app-font-mono);
   font-size: 0.78rem;
@@ -308,14 +301,14 @@
 }
 
 .tex-math-error span {
-  color: var(--mk-red);
+  color: var(--mk-red-text);
 }
 
 .tex-doc-error {
   display: flex;
   gap: 0.6rem;
   margin-top: 0;
-  color: var(--mk-red);
+  color: var(--mk-red-text);
 }
 
 .tex-page .tex-figure {
@@ -329,14 +322,13 @@
   max-width: 100%;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  border-radius: 2px;
   background: color-mix(in srgb, var(--tex-ink) 6%, transparent);
   cursor: pointer;
   vertical-align: top;
 }
 
 .tex-pview-box:focus-visible {
-  outline: 2px solid var(--mk-blue);
+  outline: var(--focus-ring);
   outline-offset: 2px;
 }
 
@@ -373,9 +365,8 @@
 
 .tex-pview-error {
   border: 1px solid rgba(var(--mk-red-rgb), 0.5);
-  border-radius: 2px;
   background: rgba(var(--mk-red-rgb), 0.08);
-  color: var(--mk-red);
+  color: var(--mk-red-text);
   cursor: default;
 }
 
@@ -390,7 +381,7 @@
   font-weight: bold;
 }
 
-/* The print copy "Download PDF" lays out off screen, always on white paper. */
+/* The print copy "Download PDF" lays out off screen, always black on white paper whatever the theme. */
 .tex-print {
   --tex-paper: #ffffff;
   --tex-ink: #1f1a21;
@@ -406,9 +397,7 @@
   margin: 0;
   padding: 0;
   border: 0;
-  border-radius: 0;
   background: var(--tex-paper);
-  box-shadow: none;
 }
 
 /* Paper does not scroll: a display a hair too tall must not grow a scrollbar. */
@@ -428,7 +417,6 @@
 }
 
 .tex-flash {
-  border-radius: 3px;
   animation: tex-flash 1.4s ease-out;
 }
 
@@ -442,8 +430,6 @@
     min-height: 100%;
     padding: 1.75rem 1.25rem 2rem;
     border: 0;
-    border-radius: 0;
-    box-shadow: none;
   }
 }
 
@@ -472,9 +458,8 @@
 .tex-graphic-missing {
   display: inline-block;
   padding: 0.3em 0.6em;
-  border: 1px dashed var(--mk-red, #f92672);
-  border-radius: 4px;
-  color: var(--mk-red, #f92672);
-  font-family: var(--font-ui, sans-serif);
+  border: 1px dashed var(--mk-red);
+  color: var(--mk-red-text);
+  font-family: var(--app-font-mono);
   font-size: 0.85em;
 }

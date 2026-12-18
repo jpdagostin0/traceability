@@ -4,7 +4,7 @@
   height: 100%;
   min-height: 0;
   overflow: hidden;
-  background: var(--mk-background, #272822);
+  background: var(--mk-background);
 }
 
 .pl-viewport-host {
@@ -18,7 +18,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
+  padding: var(--space-4);
   pointer-events: none;
 }
 

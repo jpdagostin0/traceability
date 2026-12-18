@@ -1,60 +1,33 @@
-/* The Share button's panel and the banner shown after opening a share link. */
+/* The Share button's panel (surfaces.css draws it) and the banner shown after opening a share link. */
 .share {
   position: relative;
 }
 
 .share-panel {
-  position: absolute;
-  top: calc(100% + 0.4rem);
-  right: 0;
-  z-index: 1060;
-  width: min(26rem, calc(100vw - 1rem));
-  background: var(--mk-surface);
-  border-color: var(--mk-border);
-}
-
-.share-title {
-  margin-bottom: 0.4rem;
-  font-size: 0.95rem;
-  font-weight: 600;
-}
-
-.share-hint {
-  margin-bottom: 0.5rem;
-  color: var(--mk-muted);
-  font-size: 0.8rem;
+  width: min(26rem, calc(100vw - var(--space-4)));
 }
 
 .share-link {
-  margin-top: 0.6rem;
-  margin-bottom: 0.4rem;
+  margin: var(--space-2) 0;
 }
 
 .share-link .form-control {
-  font-family: var(--app-font-mono);
-  font-size: 0.75rem;
-}
-
-.share-alert {
-  margin: 0.4rem 0 0;
-  padding: 0.4rem 0.6rem;
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
 }
 
 .share-banner {
   position: fixed;
-  top: calc(var(--app-bar-height) + 0.5rem);
+  top: calc(var(--bar-h) + var(--space-2));
   left: 50%;
   z-index: 1050;
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  max-width: calc(100vw - 1rem);
+  gap: var(--space-2);
+  max-width: calc(100vw - var(--space-4));
   margin: 0;
-  padding: 0.45rem 0.75rem;
-  font-size: 0.85rem;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-md);
   /* The themed alert colours are translucent; lay them over an opaque surface. */
   background: linear-gradient(var(--bs-alert-bg), var(--bs-alert-bg)), var(--mk-surface);
   transform: translateX(-50%);
-  box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.25);
 }

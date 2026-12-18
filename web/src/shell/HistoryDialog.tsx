@@ -219,7 +219,7 @@ export function HistoryDialog() {
   if (!key) return null;
   return (
     <div className="history-backdrop" onPointerDown={(e) => e.target === e.currentTarget && close()}>
-      <div className="history-dialog card shadow" role="dialog" aria-modal="true" aria-label={`History of ${historyName(key)}`}>
+      <div className="history-dialog card" role="dialog" aria-modal="true" aria-label={`History of ${historyName(key)}`}>
         <div className="history-head">
           <i className="bi bi-clock-history" aria-hidden />
           <h2 className="history-title">

@@ -1,7 +1,7 @@
 // Development page for the viewport: the real engine and Bevy view fed by the
 // fake script worker. Open /src/engine/dev/harness.html on the dev server;
 // `?raster=html-to-image` forces the fallback rasteriser.
-import 'bootstrap/dist/css/bootstrap.min.css';
+import '../../styles/bootstrap.scss';
 import { useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { setColorMode, useColorMode } from '../../theme/colorMode';

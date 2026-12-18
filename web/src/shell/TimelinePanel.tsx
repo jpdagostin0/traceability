@@ -77,7 +77,7 @@ const Curves = memo(function Curves({ state }: { state: Pick<EngineState, 'info'
       </svg>
       <ul className="timeline-panel-legend">
         {curves.map((curve) => (
-          <li key={curve.name} style={{ color: `var(--mk-${curve.color})` }}>
+          <li key={curve.name} style={{ color: `var(--mk-${curve.color}-text)` }}>
             {curve.name}
           </li>
         ))}

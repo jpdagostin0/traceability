@@ -4,14 +4,11 @@
 }
 
 .mosaic-monokai .mosaic-root {
-  top: 4px;
-  right: 4px;
-  bottom: 4px;
-  left: 4px;
+  inset: var(--space-1);
 }
 
 .mosaic-monokai .mosaic-tile {
-  margin: 2px;
+  margin: var(--space-0);
 }
 
 .mosaic-monokai .mosaic-split:hover,
@@ -24,13 +21,13 @@
 }
 
 .mosaic-monokai .mosaic-split.-row .mosaic-split-line {
-  left: 2px;
-  right: 2px;
+  right: var(--space-0);
+  left: var(--space-0);
 }
 
 .mosaic-monokai .mosaic-split.-column .mosaic-split-line {
-  top: 2px;
-  bottom: 2px;
+  top: var(--space-0);
+  bottom: var(--space-0);
 }
 
 .mosaic-monokai .mosaic-split:hover .mosaic-split-line,
@@ -40,30 +37,27 @@
 
 .mosaic-monokai .mosaic-window,
 .mosaic-monokai .mosaic-preview {
-  border: 1px solid var(--mk-border);
+  border: var(--border);
   box-shadow: none;
   background: var(--mk-background);
 }
 
 .mosaic-monokai .mosaic-window .mosaic-window-toolbar,
 .mosaic-monokai .mosaic-preview .mosaic-window-toolbar {
-  height: 1.875rem;
-  border-bottom: 1px solid var(--mk-border);
+  height: var(--tilebar-h);
+  border-bottom: var(--border);
   background: var(--mk-surface);
   box-shadow: none;
 }
 
-.mosaic-monokai .mosaic-window-body {
+.mosaic-monokai .mosaic-window-body,
+.mosaic-monokai .mosaic-window .mosaic-window-body-overlay {
   background: var(--mk-background);
 }
 
 .mosaic-monokai .mosaic-preview {
   border-color: var(--mk-cyan);
   opacity: 0.9;
-}
-
-.mosaic-monokai .mosaic-window .mosaic-window-body-overlay {
-  background: var(--mk-background);
 }
 
 .mosaic-monokai .drop-target-container .drop-target {
@@ -78,34 +72,30 @@
 .tile-bar {
   display: flex;
   align-items: center;
-  gap: 0.45rem;
+  gap: var(--space-2);
   width: 100%;
   height: 100%;
   min-width: 0;
-  padding: 0 0.25rem 0 0.65rem;
+  padding: 0 var(--space-1) 0 var(--space-3);
   color: var(--mk-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-sm);
   user-select: none;
 }
 
-.tile-icon {
-  font-size: 0.8rem;
-}
-
 .tile-latex .tile-icon {
-  color: var(--mk-yellow);
+  color: var(--mk-yellow-text);
 }
 
 .tile-lua .tile-icon {
-  color: var(--mk-cyan);
+  color: var(--mk-cyan-text);
 }
 
 .tile-typeset .tile-icon {
-  color: var(--mk-orange);
+  color: var(--mk-orange-text);
 }
 
 .tile-viewport .tile-icon {
-  color: var(--mk-green);
+  color: var(--mk-green-text);
 }
 
 .tile-title {
@@ -123,17 +113,20 @@
   display: flex;
   flex: none;
   align-items: center;
-  gap: 0.1rem;
+  gap: var(--space-0);
   cursor: default;
 }
 
+.tile-controls .btn {
+  --bs-btn-font-size: var(--text-sm);
+  height: var(--control-h-sm);
+}
+
 .tile-controls .btn-icon {
-  --bs-btn-font-size: 0.75rem;
-  min-width: 1.5rem;
-  height: 1.375rem;
+  min-width: var(--control-h-sm);
 }
 
 .btn-icon-text {
-  font-size: 0.6875rem;
+  font-size: var(--text-xs);
   font-weight: 500;
 }

@@ -9,7 +9,7 @@ import { openHistory } from './HistoryDialog';
 import '../styles/files.css';
 
 function icon(entry: FileEntry): string {
-  if (entry.path.endsWith('.lua')) return 'bi-filetype-lua';
+  if (entry.path.endsWith('.lua')) return 'bi-file-earmark-code';
   if (entry.path.endsWith('.tex')) return 'bi-file-earmark-text';
   if (entry.path.endsWith('.csv')) return 'bi-filetype-csv';
   if (entry.type.startsWith('image/')) return 'bi-file-earmark-image';
@@ -150,7 +150,7 @@ export const FilesPanel = memo(function FilesPanel() {
       onDrop={drop}
     >
       <div className="files-toolbar">
-        <button type="button" className="btn btn-sm btn-files-import" onClick={() => input.current?.click()} disabled={busy}>
+        <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => input.current?.click()} disabled={busy}>
           <i className="bi bi-upload" aria-hidden /> Import
         </button>
         <input ref={input} type="file" multiple hidden onChange={picked} data-testid="files-input" />

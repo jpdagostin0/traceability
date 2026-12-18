@@ -1,15 +1,24 @@
-/* Bootstrap components re-pointed at the palette: buttons, forms, navbar. */
+/* Bootstrap controls on the palette and the shared scale: buttons, fields, tables. */
 .btn {
-  --bs-btn-font-size: 0.8125rem;
+  --bs-btn-font-size: var(--text-md);
   --bs-btn-font-weight: 500;
-  --bs-btn-padding-x: 0.625rem;
-  --bs-btn-padding-y: 0.2rem;
-  --bs-btn-border-radius: var(--bs-border-radius);
-  --bs-btn-focus-shadow-rgb: var(--mk-cyan-rgb);
+  --bs-btn-line-height: 1;
+  --bs-btn-padding-x: var(--space-2);
+  --bs-btn-padding-y: 0;
+  --bs-btn-focus-box-shadow: none;
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: var(--space-2);
+  height: var(--control-h);
   white-space: nowrap;
+}
+
+.btn-sm,
+.btn-group-sm > .btn {
+  --bs-btn-font-size: var(--text-sm);
+  --bs-btn-padding-x: var(--space-2);
+  --bs-btn-padding-y: 0;
+  height: var(--control-h-sm);
 }
 
 .btn-primary {
@@ -37,47 +46,62 @@
   --bs-btn-active-color: var(--mk-foreground);
   --bs-btn-active-bg: var(--mk-selection);
   --bs-btn-active-border-color: var(--mk-comment);
-  --bs-btn-disabled-color: var(--mk-comment);
+  --bs-btn-disabled-color: var(--mk-comment-text);
   --bs-btn-disabled-border-color: var(--mk-border);
 }
 
-/* A borderless square button for toolbars. */
+/* A borderless square button for bars; `.active` while its popover is open. */
 .btn-icon {
   --bs-btn-color: var(--mk-muted);
   --bs-btn-bg: transparent;
   --bs-btn-border-color: transparent;
   --bs-btn-hover-color: var(--mk-foreground);
-  --bs-btn-hover-bg: var(--mk-selection);
+  --bs-btn-hover-bg: var(--mk-line-highlight);
   --bs-btn-hover-border-color: transparent;
   --bs-btn-active-color: var(--mk-foreground);
   --bs-btn-active-bg: var(--mk-selection);
   --bs-btn-active-border-color: transparent;
-  --bs-btn-disabled-color: var(--mk-comment);
+  --bs-btn-disabled-color: var(--mk-comment-text);
   --bs-btn-disabled-border-color: transparent;
-  --bs-btn-padding-x: 0.35rem;
-  --bs-btn-padding-y: 0.1rem;
-  min-width: 1.625rem;
+  --bs-btn-padding-x: var(--space-1);
   justify-content: center;
-  line-height: 1.35;
+  min-width: var(--control-h);
 }
 
 .btn-icon.is-armed {
-  --bs-btn-color: var(--mk-red);
-  --bs-btn-hover-color: var(--mk-red);
+  --bs-btn-color: var(--mk-red-text);
+  --bs-btn-hover-color: var(--mk-red-text);
   --bs-btn-bg: rgba(var(--mk-red-rgb), 0.12);
   --bs-btn-hover-bg: rgba(var(--mk-red-rgb), 0.2);
 }
 
 .form-control,
 .form-select {
+  min-height: var(--control-h);
+  padding-block: 0;
+  padding-left: var(--space-2);
   border-color: var(--mk-border);
   background-color: var(--mk-surface);
   color: var(--mk-foreground);
-  font-size: 0.8125rem;
+  font-size: var(--text-md);
+}
+
+.form-control {
+  padding-right: var(--space-2);
+}
+
+.form-control-sm,
+.form-select-sm {
+  min-height: var(--control-h-sm);
+  font-size: var(--text-sm);
+}
+
+textarea.form-control {
+  padding-block: var(--space-1);
 }
 
 .form-control::placeholder {
-  color: var(--mk-comment);
+  color: var(--mk-comment-text);
 }
 
 .form-control:focus,
@@ -85,7 +109,7 @@
   border-color: var(--mk-cyan);
   background-color: var(--mk-surface);
   color: var(--mk-foreground);
-  box-shadow: 0 0 0 2px rgba(var(--mk-cyan-rgb), 0.25);
+  box-shadow: none;
 }
 
 .form-check-input {
@@ -100,7 +124,15 @@
 
 .form-check-input:focus {
   border-color: var(--mk-cyan);
-  box-shadow: 0 0 0 2px rgba(var(--mk-cyan-rgb), 0.25);
+  box-shadow: none;
+}
+
+.input-group-text {
+  padding: 0 var(--space-2);
+  border-color: var(--mk-border);
+  background: var(--mk-background);
+  color: var(--mk-muted);
+  font-size: var(--text-sm);
 }
 
 .table {
@@ -109,4 +141,11 @@
   --bs-table-border-color: var(--mk-border);
   --bs-table-striped-bg: rgba(var(--mk-foreground-rgb), 0.03);
   --bs-table-hover-bg: var(--mk-line-highlight);
+}
+
+.alert {
+  --bs-alert-padding-x: var(--space-3);
+  --bs-alert-padding-y: var(--space-2);
+  --bs-alert-margin-bottom: 0;
+  font-size: var(--text-sm);
 }

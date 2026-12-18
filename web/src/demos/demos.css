@@ -8,10 +8,10 @@
 }
 
 .demos-badge {
-  padding: 0 0.35rem;
+  padding: 0 var(--space-1);
   border: 1px solid rgba(var(--mk-orange-rgb), 0.6);
-  color: var(--mk-orange);
-  font-size: 0.6875rem;
+  color: var(--mk-orange-text);
+  font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
@@ -19,13 +19,13 @@
 .demos-gallery {
   min-height: 0;
   overflow: auto;
-  padding: 2rem clamp(1rem, 4vw, 3rem) 3rem;
+  padding: var(--page-pad);
 }
 
 .demos-intro,
 .demos-series,
 .demos-license {
-  max-width: 72rem;
+  max-width: var(--page-w);
   margin: 0 auto;
 }
 
@@ -36,8 +36,8 @@
 }
 
 .demos-intro h1 {
-  margin-bottom: 0.5rem;
-  font-size: 2.25rem;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-3xl);
 }
 
 .demos-intro p {
@@ -46,24 +46,24 @@
 }
 
 .demos-series {
-  margin-top: 2.25rem;
+  margin-top: var(--space-6);
 }
 
 .demos-series-head {
   display: flex;
   align-items: baseline;
-  gap: 1rem;
-  border-bottom: 1px solid var(--mk-border);
+  gap: var(--space-4);
+  border-bottom: var(--border);
 }
 
 .demos-series h2 {
-  margin: 0 0 0.35rem;
-  font-size: 1.5rem;
+  margin: 0 0 var(--space-1);
+  font-size: var(--text-2xl);
 }
 
 .demos-series-link {
   color: var(--mk-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-sm);
   text-decoration: none;
 }
 
@@ -72,25 +72,25 @@
 }
 
 .demos-series-description {
-  margin: 0.5rem 0 1rem;
+  margin: var(--space-2) 0 var(--space-4);
   color: var(--mk-muted);
 }
 
 .demos-empty {
-  color: var(--mk-comment);
+  color: var(--mk-comment-text);
   font-style: italic;
 }
 
 .demos-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
-  gap: 1rem;
+  gap: var(--space-4);
 }
 
 .demos-card {
   display: flex;
   flex-direction: column;
-  border: 1px solid var(--mk-border);
+  border: var(--border);
   background: var(--mk-surface);
   color: inherit;
   text-decoration: none;
@@ -107,7 +107,7 @@
   place-items: center;
   aspect-ratio: 16 / 9;
   overflow: hidden;
-  border-bottom: 1px solid var(--mk-border);
+  border-bottom: var(--border);
   /* A faint grid behind the placeholder, the motif of the series. */
   background:
     repeating-linear-gradient(0deg, transparent 0 23px, rgba(var(--mk-comment-rgb), 0.18) 23px 24px),
@@ -122,7 +122,7 @@
 }
 
 .demos-card-placeholder {
-  color: var(--mk-comment);
+  color: var(--mk-comment-text);
   font-family: var(--app-font-serif);
   font-size: 3rem;
 }
@@ -131,28 +131,28 @@
   display: flex;
   flex: 1;
   flex-direction: column;
-  gap: 0.35rem;
-  padding: 0.75rem 0.85rem 0.85rem;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-3) var(--space-3);
 }
 
 .demos-card-kicker {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: var(--space-2);
   color: var(--mk-muted);
-  font-size: 0.6875rem;
+  font-size: var(--text-xs);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
 .demos-card-level {
-  color: var(--mk-cyan);
+  color: var(--mk-cyan-text);
 }
 
 .demos-card-title {
   margin: 0;
   font-family: var(--app-font-serif);
-  font-size: 1.2rem;
+  font-size: var(--text-xl);
   font-weight: 500;
 }
 
@@ -160,21 +160,21 @@
   flex: 1;
   margin: 0;
   color: var(--mk-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-sm);
 }
 
 .demos-card-source {
-  margin: 0.25rem 0 0;
-  color: var(--mk-comment);
-  font-size: 0.6875rem;
+  margin: var(--space-1) 0 0;
+  color: var(--mk-comment-text);
+  font-size: var(--text-xs);
 }
 
 .demos-license {
-  margin-top: 3rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--mk-border);
-  color: var(--mk-comment);
-  font-size: 0.6875rem;
+  margin-top: var(--space-7);
+  padding-top: var(--space-4);
+  border-top: var(--border);
+  color: var(--mk-comment-text);
+  font-size: var(--text-xs);
 }
 
 .demos-reader {
@@ -197,8 +197,8 @@
 }
 
 .demos-reader-text .tex-scroll {
-  padding-top: 1rem;
-  padding-bottom: 1rem;
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-4);
 }
 
 .demos-reader-head {
@@ -208,9 +208,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
-  padding: 0.5rem 1.25rem;
-  border-bottom: 1px solid var(--mk-border);
+  gap: var(--space-3);
+  height: var(--bar-h);
+  padding: 0 var(--space-4);
+  border-bottom: var(--border);
   background: var(--mk-background);
 }
 
@@ -218,31 +219,31 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.4rem;
+  gap: var(--space-2);
   min-width: 0;
   color: var(--mk-muted);
-  font-size: 0.75rem;
+  font-size: var(--text-sm);
 }
 
 .demos-crumbs a {
-  color: var(--mk-cyan);
+  color: var(--mk-cyan-text);
   text-decoration: none;
 }
 
 .demos-crumbs .bi {
-  color: var(--mk-comment);
-  font-size: 0.625rem;
+  color: var(--mk-comment-text);
+  font-size: var(--text-xs);
 }
 
 .demos-open {
   flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: var(--space-2);
 }
 
 .demos-reader-loading {
-  padding: 3rem;
+  padding: var(--space-7);
   color: var(--mk-muted);
   text-align: center;
 }
@@ -251,33 +252,33 @@
 .demos-neighbours {
   max-width: 40rem;
   margin: 0 auto;
-  padding: 0 1.25rem;
+  padding: 0 var(--space-4);
 }
 
 .demos-attribution p {
   margin: 0;
-  padding: 0.75rem 0;
-  border-top: 1px solid var(--mk-border);
+  padding: var(--space-3) 0;
+  border-top: var(--border);
   color: var(--mk-muted);
-  font-size: 0.6875rem;
+  font-size: var(--text-xs);
 }
 
 .demos-neighbours {
   display: flex;
   justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 2rem;
-  font-size: 0.75rem;
+  gap: var(--space-4);
+  padding-bottom: var(--space-6);
+  font-size: var(--text-sm);
 }
 
 .demos-neighbours a {
-  color: var(--mk-cyan);
+  color: var(--mk-cyan-text);
   text-decoration: none;
 }
 
 .demos-reader-render {
   min-height: 0;
-  border-left: 1px solid var(--mk-border);
+  border-left: var(--border);
 }
 
 .demos-view {
@@ -295,15 +296,6 @@
   inset: 0;
 }
 
-.demos-view-controls {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.4rem 0.6rem;
-  border-top: 1px solid var(--mk-border);
-  background: var(--mk-surface);
-}
-
 @media (max-width: 900px) {
   .demos-reader {
     grid-template-columns: minmax(0, 1fr);
@@ -311,11 +303,11 @@
   }
 
   .demos-reader-render {
-    border-top: 1px solid var(--mk-border);
+    border-top: var(--border);
     border-left: 0;
   }
 
   .demos-reader-head {
-    padding: 0.5rem 0.75rem;
+    padding: var(--space-2) var(--space-3);
   }
 }

@@ -50,7 +50,7 @@ function Clock() {
 function Stat({ label, value, unit, title, tone }: { label: string; value: string; unit?: string; title: string; tone: string }) {
   return (
     <span className="readout readout-stat" title={title}>
-      <span className="readout-label" style={{ color: `var(--mk-${tone})` }}>
+      <span className="readout-label" style={{ color: `var(--mk-${tone}-text)` }}>
         {label}
       </span>
       <span className="readout-value">{value}</span>

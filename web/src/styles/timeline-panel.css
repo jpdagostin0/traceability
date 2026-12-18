@@ -2,22 +2,22 @@
 .timeline-panel {
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: var(--space-1);
   height: 100%;
-  padding: 0.4rem 0.6rem;
+  padding: var(--space-2);
 }
 
 .timeline-panel-empty {
   align-items: center;
   justify-content: center;
-  color: var(--mk-comment);
+  color: var(--mk-comment-text);
 }
 
 .timeline-panel-plot {
   position: relative;
   flex: 1;
   min-height: 3rem;
-  border: 1px solid var(--mk-border);
+  border: var(--border);
   background: var(--mk-background);
   cursor: pointer;
   touch-action: none;
@@ -38,20 +38,20 @@
 
 .timeline-panel-legend {
   position: absolute;
-  top: 0.2rem;
-  left: 0.3rem;
+  top: var(--space-1);
+  left: var(--space-1);
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  gap: var(--space-2);
   margin: 0;
   padding: 0;
-  font-size: 0.6875rem;
+  font-size: var(--text-xs);
   list-style: none;
   pointer-events: none;
 }
 
 .timeline-panel-camera-legend {
-  color: var(--mk-cyan);
+  color: var(--mk-cyan-text);
 }
 
 .timeline-panel-camera {
@@ -76,8 +76,8 @@
 .timeline-panel-axis {
   display: flex;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: var(--space-2);
   color: var(--mk-muted);
-  font-size: 0.6875rem;
+  font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
 }

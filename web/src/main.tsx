@@ -1,5 +1,5 @@
-import 'bootstrap/dist/css/bootstrap.min.css';
-import 'bootstrap-icons/font/bootstrap-icons.min.css';
+import './styles/bootstrap.scss';
+import './styles/icons.css';
 import '@fontsource/jetbrains-mono/400.css';
 import '@fontsource/jetbrains-mono/500.css';
 import '@fontsource/jetbrains-mono/700.css';
@@ -12,6 +12,7 @@ import 'katex/dist/katex.min.css';
 import 'react-mosaic-component/react-mosaic-component.css';
 import './styles/theme.css';
 import './styles/controls.css';
+import './styles/surfaces.css';
 import './styles/app.css';
 import './styles/mosaic.css';
 import './styles/toolbars.css';
