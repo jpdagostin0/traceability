@@ -4,13 +4,40 @@
   --app-font-mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --app-font-serif: 'CMU Serif', 'Latin Modern Roman', 'Computer Modern', Georgia, serif;
   --app-accent: var(--mk-green);
-  --app-accent-rgb: var(--mk-green-rgb);
-  --app-bar-height: 2.5rem;
+
+  /* One spacing scale and one type scale for every surface. */
+  --space-0: 0.125rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --text-xs: 0.6875rem;
+  --text-sm: 0.75rem;
+  --text-md: 0.8125rem;
+  --text-lg: 0.9375rem;
+  --text-xl: 1.125rem;
+  --text-2xl: 1.5rem;
+  --text-3xl: 2.25rem;
+
+  /* Bars and controls: the top and bottom bars, tile and page bars, and what sits in them. */
+  --bar-h: 2.5rem;
+  --tilebar-h: 1.875rem;
+  --control-h: 1.75rem;
+  --control-h-sm: 1.375rem;
+  --border: 1px solid var(--mk-border);
+  --focus-ring: 2px solid rgba(var(--mk-cyan-rgb), 0.8);
+  --backdrop: rgba(var(--mk-surface-rgb), 0.7);
+  /* Docs and Textbooks: one column width and one page padding. */
+  --page-w: 64rem;
+  --page-pad: var(--space-6) clamp(var(--space-4), 4vw, var(--space-7)) var(--space-7);
 
   --bs-font-monospace: var(--app-font-mono);
   --bs-font-sans-serif: var(--app-font-mono);
   --bs-body-font-family: var(--app-font-mono);
-  --bs-body-font-size: 0.8125rem;
+  --bs-body-font-size: var(--text-md);
   --bs-body-line-height: 1.5;
 
   --bs-body-color: var(--mk-foreground);
@@ -23,8 +50,8 @@
   --bs-secondary-color-rgb: var(--mk-muted-rgb);
   --bs-secondary-bg: var(--mk-selection);
   --bs-secondary-bg-rgb: var(--mk-selection-rgb);
-  --bs-tertiary-color: var(--mk-comment);
-  --bs-tertiary-color-rgb: var(--mk-comment-rgb);
+  --bs-tertiary-color: var(--mk-comment-text);
+  --bs-tertiary-color-rgb: var(--mk-comment-text-rgb);
   --bs-tertiary-bg: var(--mk-surface);
   --bs-tertiary-bg-rgb: var(--mk-surface-rgb);
   --bs-heading-color: inherit;
@@ -42,11 +69,11 @@
   --bs-danger: var(--mk-red);
   --bs-danger-rgb: var(--mk-red-rgb);
 
-  --bs-primary-text-emphasis: var(--mk-green);
-  --bs-success-text-emphasis: var(--mk-green);
-  --bs-info-text-emphasis: var(--mk-cyan);
-  --bs-warning-text-emphasis: var(--mk-orange);
-  --bs-danger-text-emphasis: var(--mk-red);
+  --bs-primary-text-emphasis: var(--mk-green-text);
+  --bs-success-text-emphasis: var(--mk-green-text);
+  --bs-info-text-emphasis: var(--mk-cyan-text);
+  --bs-warning-text-emphasis: var(--mk-orange-text);
+  --bs-danger-text-emphasis: var(--mk-red-text);
   --bs-primary-bg-subtle: rgba(var(--mk-green-rgb), 0.14);
   --bs-success-bg-subtle: rgba(var(--mk-green-rgb), 0.14);
   --bs-info-bg-subtle: rgba(var(--mk-cyan-rgb), 0.14);
@@ -58,34 +85,22 @@
   --bs-warning-border-subtle: rgba(var(--mk-orange-rgb), 0.4);
   --bs-danger-border-subtle: rgba(var(--mk-red-rgb), 0.4);
 
-  --bs-link-color: var(--mk-cyan);
-  --bs-link-color-rgb: var(--mk-cyan-rgb);
-  --bs-link-hover-color: var(--mk-cyan);
-  --bs-link-hover-color-rgb: var(--mk-cyan-rgb);
-  --bs-code-color: var(--mk-purple);
+  --bs-link-color: var(--mk-cyan-text);
+  --bs-link-color-rgb: var(--mk-cyan-text-rgb);
+  --bs-link-hover-color: var(--mk-cyan-text);
+  --bs-link-hover-color-rgb: var(--mk-cyan-text-rgb);
+  --bs-code-color: var(--mk-purple-text);
   --bs-highlight-color: var(--mk-foreground);
   --bs-highlight-bg: rgba(var(--mk-yellow-rgb), 0.28);
 
   --bs-border-color: var(--mk-border);
   --bs-border-color-translucent: var(--mk-border);
-  /* Square corners everywhere: Bootstrap's $enable-rounded: false, at runtime. */
-  --bs-border-radius: 0;
-  --bs-border-radius-sm: 0;
-  --bs-border-radius-lg: 0;
-  --bs-border-radius-xl: 0;
-  --bs-border-radius-xxl: 0;
-  --bs-border-radius-2xl: 0;
-  --bs-border-radius-pill: 0;
   --bs-focus-ring-color: rgba(var(--mk-cyan-rgb), 0.35);
   --bs-focus-ring-width: 2px;
-  --bs-form-invalid-color: var(--mk-red);
-  --bs-form-invalid-border-color: var(--mk-red);
-  --bs-form-valid-color: var(--mk-green);
-  --bs-form-valid-border-color: var(--mk-green);
 }
 
-/* Covers corners no variable reaches: hard-coded radii in Bootstrap
-   components and libraries (CodeMirror, react-mosaic), pseudo-elements and
+/* Square corners everywhere, also where Bootstrap's $enable-rounded does
+   not reach: libraries (CodeMirror, react-mosaic, KaTeX), pseudo-elements and
    scrollbar thumbs. */
 *,
 *::before,
@@ -122,15 +137,16 @@ samp {
 }
 
 kbd {
-  padding: 0.05rem 0.35rem;
-  border: 1px solid var(--mk-border);
+  padding: 0 var(--space-1);
+  border: var(--border);
   background: var(--mk-surface);
   color: var(--mk-foreground);
   font-size: 0.85em;
 }
 
+/* Keyboard focus only; Bootstrap's focus shadows are turned off in controls.css. */
 :focus-visible {
-  outline: 2px solid rgba(var(--mk-cyan-rgb), 0.8);
+  outline: var(--focus-ring);
   outline-offset: 1px;
 }
 
