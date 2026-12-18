@@ -78,6 +78,26 @@ describe('checkAnswer', () => {
     expect(checkAnswer(answer('<0, 2>', context), '2').message).toMatch(/isn't a vector/);
   });
 
+  it('reads juxtaposition as WeBWorK does', () => {
+    expect(score('x^2 + x', 'x(x+1)')).toBe(1);
+    expect(score('x^2 + x', 'x (x+1)')).toBe(1);
+    expect(score('4x^3 + 12x', '4x(x^2+3)')).toBe(1);
+    expect(score('2 pi', 'pi(1+1)')).toBe(1);
+    expect(score('2', '4 0.5')).toBe(1);
+    expect(score('6', '2 3')).toBe(1);
+    expect(score('x sin(x)', 'xsin(x)')).toBe(1);
+    const context = createContext('Numeric');
+    context.variables = ['x', 'y', 'R', 'phi'];
+    expect(score('x y', 'xy', context)).toBe(1);
+    expect(score('R - R cos(phi)', 'R(1-cos(phi))', context)).toBe(1);
+    expect(score('R - R cos(phi)', 'R (1 - cos(phi))', context)).toBe(1);
+    expect(checkAnswer(answer('x'), 'xy').message).toBe("Variable 'xy' is not defined in this context");
+    context.variables = ['x', 'y', 'xy'];
+    expect(score('xy', 'xy', context)).toBe(1);
+    expect(score('xy', 'x y', context)).toBe(0);
+    expect(checkAnswer(answer('x'), 'x(1, 2)').message).toBe("Function 'x' is not defined in this context");
+  });
+
   it('explains what it cannot read', () => {
     const message = (input: string) => checkAnswer(answer('x'), input).message;
     expect(message('2y')).toBe("Variable 'y' is not defined in this context");
@@ -184,6 +204,12 @@ END_PGML_SOLUTION
     expect(checkAnswer(problem.blanks[0].answer, '10').score).toBe(1);
     expect(checkAnswer(problem.blanks[1].answer, '2x^2+2').score).toBe(1);
     expect(checkAnswer(problem.blanks[2].answer, '6').score).toBe(1);
+  });
+
+  it('reads implicit products in author formulas', () => {
+    const problem = runProblem(pg('$a = 4;\n$f = Formula("$a x(x^2 + 3)");\n$g = Compute("2 $a");\nBEGIN_PGML\n[_]{$f} [_]{$g}\nEND_PGML'), 1);
+    expect(checkAnswer(problem.blanks[0].answer, '4x^3 + 12x').score).toBe(1);
+    expect(checkAnswer(problem.blanks[1].answer, '8').score).toBe(1);
   });
 
   it('rejects what is outside the subset with the line', () => {

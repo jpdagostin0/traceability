@@ -195,7 +195,11 @@ methods, custom answer checkers.
 **Formulas** (in `Formula`, `Compute`, `[: :]` and students' answers):
 numbers, the context's variables (Numeric and Interval `x`, Vector `x, y,
 z`, plus those added), `+ - * / ^` and `**`, implicit multiplication (`2x`,
-`3(x+1)`, `x y`), parentheses, `pi`, `e`, and the functions `sin cos tan
+`3(x+1)`, `x y`, `x(x+1)`, `R (1 - cos(phi))`, `pi(2)`, `4 0.5`: a name that
+is not a function, followed by parentheses, is a product, and so are numbers
+side by side; `xy` is `x y` when `x` and `y` are variables and `xy` is not,
+otherwise "Variable 'xy' is not defined"), parentheses, `pi`, `e`, and the
+functions `sin cos tan
 sec csc cot asin acos atan arcsin arccos arctan sinh cosh tanh exp ln log
 log10 sqrt abs` (`log` is the natural log, as in WeBWorK), arguments in
 parentheses. Not supported: `|x|` bars (use `abs(x)`), `[ ]` as

@@ -57,8 +57,8 @@ function check(node: MathNode, variables: readonly string[], used: Set<string>):
     case 'SymbolNode': {
       const name = (node as MathNode & { name: string }).name;
       if (variables.includes(name)) used.add(name);
-      else if (name in functions) return `'${name}' is a function and needs an argument in parentheses, like ${name}(x)`;
-      else if (!(name in constants)) return `Variable '${name}' is not defined in this context`;
+      else if (Object.hasOwn(functions, name)) return `'${name}' is a function and needs an argument in parentheses, like ${name}(x)`;
+      else if (!Object.hasOwn(constants, name)) return `Variable '${name}' is not defined in this context`;
       return null;
     }
     case 'ParenthesisNode':
@@ -75,7 +75,7 @@ function check(node: MathNode, variables: readonly string[], used: Set<string>):
     case 'FunctionNode': {
       const call = node as MathNode & { fn: MathNode & { name?: string }; args: MathNode[] };
       const name = call.fn.name ?? '';
-      if (!(name in functions)) return `Function '${name}' is not defined in this context`;
+      if (!Object.hasOwn(functions, name)) return `Function '${name}' is not defined in this context`;
       if (call.args.length !== 1) return `Function '${name}' takes one argument`;
       return check(call.args[0], variables, used);
     }
@@ -89,9 +89,63 @@ function check(node: MathNode, variables: readonly string[], used: Set<string>):
   }
 }
 
-/** WeBWorK accepts Perl's `**` for powers as well as `^`. */
+/**
+ * WeBWorK accepts Perl's `**` for powers as well as `^`, and reads numbers
+ * side by side (`4 0.5`, `2 3`) as a product, which math.js rejects.
+ */
 function normalise(text: string): string {
-  return text.replace(/\*\*/g, '^');
+  return text.replace(/\*\*/g, '^').replace(/(\d\.?)\s+(?=\.?\d)/g, '$1*');
+}
+
+const isFunction = (name: string, variables: readonly string[]) => Object.hasOwn(functions, name) && !variables.includes(name);
+
+/**
+ * Reads an unknown name as a product of known ones, longest names first, the
+ * way WeBWorK's tokenizer reads `xy` as `x y` when `x` and `y` are variables.
+ * A function name may only come last (`xsin` before an argument); null when
+ * some part is unknown.
+ */
+function splitName(name: string, variables: readonly string[], call: boolean): string[] | null {
+  const names = [...variables, ...Object.keys(constants), ...(call ? Object.keys(functions) : [])].sort((a, b) => b.length - a.length);
+  const pieces: string[] = [];
+  for (let at = 0; at < name.length; ) {
+    const piece = names.find((n) => name.startsWith(n, at));
+    if (!piece || (isFunction(piece, variables) && at + piece.length < name.length)) return null;
+    pieces.push(piece);
+    at += piece.length;
+  }
+  return pieces;
+}
+
+const product = (factors: MathNode[]) => factors.reduce((a, b) => new math.OperatorNode('*', 'multiply', [a, b], true));
+
+/**
+ * Rewrites math.js's reading of juxtaposition into WeBWorK's: a name that is
+ * not a function followed by parentheses is a product (`x(x+1)`,
+ * `R (1 - cos(phi))`, `pi(2)`), and an unknown name made of known ones is
+ * their product (`xy`). Anything else is left for `check` to report.
+ */
+function resolve(node: MathNode, variables: readonly string[]): MathNode {
+  if (node.type === 'FunctionNode') {
+    const call = node as MathNode & { fn: MathNode & { name?: string }; args: MathNode[] };
+    const args = call.args.map((arg) => resolve(arg, variables));
+    const name = call.fn.name;
+    const same = () => new math.FunctionNode(call.fn, args);
+    if (name === undefined || isFunction(name, variables)) return same();
+    const pieces = splitName(name, variables, true);
+    if (!pieces) return same();
+    const last = pieces[pieces.length - 1];
+    if (isFunction(last, variables)) return product([...pieces.slice(0, -1).map((p) => new math.SymbolNode(p)), new math.FunctionNode(new math.SymbolNode(last), args)]);
+    if (args.length !== 1) return same();
+    return product([...pieces.map((p) => new math.SymbolNode(p)), new math.ParenthesisNode(args[0])]);
+  }
+  if (node.type === 'SymbolNode') {
+    const name = (node as MathNode & { name: string }).name;
+    if (variables.includes(name) || Object.hasOwn(constants, name) || Object.hasOwn(functions, name)) return node;
+    const pieces = splitName(name, variables, false);
+    return pieces ? product(pieces.map((p) => new math.SymbolNode(p))) : node;
+  }
+  return node.map((child) => resolve(child, variables));
 }
 
 /** Parses `text` in the given variables, with WeBWorK-style error messages. */
@@ -100,7 +154,7 @@ export function parseFormula(text: string, variables: readonly string[]): Formul
   if (!source) throw new FormulaError('The answer is empty');
   let node: MathNode;
   try {
-    node = math.parse(source);
+    node = resolve(math.parse(source), variables);
   } catch (error) {
     throw new FormulaError(syntaxMessage(error));
   }
@@ -167,7 +221,7 @@ function symbolTex(node: MathNode): string | undefined {
   const name = (node as MathNode & { name: string }).name;
   if (name === 'epsilon') return '\\varepsilon';
   if (name === 'pi' || greek.has(name)) return `\\${name}`;
-  return name.length > 1 && !(name in functions) ? `\\mathrm{${name}}` : name;
+  return name.length > 1 && !Object.hasOwn(functions, name) ? `\\mathrm{${name}}` : name;
 }
 
 const namedFunctions = /\\mathrm\{(ln|arcsin|arccos|arctan|sec|csc|cot|sinh|cosh|tanh|exp)\}/g;

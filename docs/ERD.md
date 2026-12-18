@@ -1240,7 +1240,10 @@ shows a problem.
   them in order with a seeded mulberry32 generator and returns the text, hint,
   solution and answer blanks.
 - `math.ts` parses formulas with math.js (`mathjs/number`: no units,
-  matrices or complex numbers), whitelists node types, functions and context
+  matrices or complex numbers), rewrites juxtaposition the way WeBWorK reads
+  it (a non-function name before parentheses is a product, `x(x+1)`; an
+  unknown name made of known ones is their product, `xy`; numbers side by side
+  multiply), whitelists node types, functions and context
   variables, evaluates the tree itself and makes TeX with math.js `toTex`.
 - `values.ts` holds the MathObjects (Real, Formula, List, Interval, Vector)
   and contexts (Numeric: `x`; Interval: `x`; Vector: `x, y, z`).
