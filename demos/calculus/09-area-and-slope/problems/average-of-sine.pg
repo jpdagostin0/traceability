@@ -1,0 +1,30 @@
+## Adapted from 3Blue1Brown's "What does area have to do with slope?"
+## (Essence of Calculus, chapter 9). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$avg = Real(0);
+$end = Real(-1);
+
+BEGIN_PGML
+The average of [`\sin x`] on [`[0, 2\pi]`] is [_]{$avg}{8}
+
+To see it with the graph of the antiderivative [`F(x) = -\cos x`]: [`F`] has the
+same value at both ends of the interval, [`F(0) = F(2\pi) =`] [_]{$end}{8}, so the
+secant line between them is horizontal.
+END_PGML
+
+BEGIN_PGML_HINT
+The average of [`f`] on [`[a, b]`] is the slope of the secant of an antiderivative,
+[`\frac{F(b) - F(a)}{b - a}`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\frac{1}{2\pi}\bigl[-\cos x\bigr]_0^{2\pi} = \frac{-1 - (-1)}{2\pi} = 0`]: [`-\cos x`]
+starts and ends at [`-1`], so the secant is horizontal. The positive and the negative
+half of the sine wave have the same area and cancel.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

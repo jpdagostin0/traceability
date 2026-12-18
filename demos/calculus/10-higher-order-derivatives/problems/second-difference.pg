@@ -1,0 +1,38 @@
+## Adapted from 3Blue1Brown's "Higher order derivatives" (Essence of Calculus,
+## chapter 10). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$dx = list_random(0.05, 0.1, 0.2);
+$dx2 = 2 * $dx;
+$sq = $dx**2;
+$est = Compute("(e^$dx2 - 2e^$dx + 1)/$sq");
+$exact = Real(1);
+
+BEGIN_PGML
+Estimate the second derivative of [`f(x) = e^x`] at [`x_0 = 0`] with the ratio
+[``\frac{d(df)}{dx^2} = \frac{f(x_0 + 2\,dx) - 2f(x_0 + dx) + f(x_0)}{dx^2}``]
+and [`dx = [$dx]`].
+
+Estimate: [_]{$est}{12}
+
+The exact value is [`f''(0) =`] [_]{$exact}{6}
+
+The numerator is a small difference of nearly equal numbers: enter the expression
+itself (for example [|(e^0.4 - 2e^0.2 + 1)/0.04|]) or keep at least seven digits in
+every step.
+END_PGML
+
+BEGIN_PGML_HINT
+Compute [`e^{[$dx2]}`] and [`e^{[$dx]}`] to many digits before subtracting.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[``\frac{e^{[$dx2]} - 2e^{[$dx]} + 1}{[$sq]} \approx [$est],``]
+near the true value [`f''(0) = e^0 = 1`], and closer still to
+[`f''([$dx]) = e^{[$dx]}`]: the ratio measures the bending around [`x_0 + dx`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

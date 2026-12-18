@@ -187,25 +187,9 @@ statement about distance from the centre.
 \end{figure}
 
 \section*{Exercises}
-\begin{enumerate}
-  \item Use the degree-3 Taylor polynomial of $e^x$ at 0 to estimate
-    $e^{0.1}$, and bound the error.
-  \item Differentiate the sine series term by term. Which series do you get?
-  \item How many terms of the series for $e$ ($x = 1$) guarantee an error
-    below $10^{-6}$ by the Lagrange bound?
-  \item Find the radius of convergence of $1 + x + x^2 + x^3 + \cdots$ and
-    the function it sums to.
-\end{enumerate}
-
-\subsection*{Answers}
-\begin{enumerate}
-  \item $1 + 0.1 + 0.005 + 0.000167 = 1.105167$; the error is at most
-    $e^{0.1}\,0.1^4/4! \approx 4.6 \times 10^{-6}$ (true value $1.105171$).
-  \item $1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \cdots$, the series of
-    $\cos x$.
-  \item The bound $e/(n + 1)!$ is below $10^{-6}$ once $(n+1)! > 2.72 \times
-    10^6$, i.e.\ $n + 1 = 10$: the terms up to $x^9/9!$ (ten terms).
-  \item $R = 1$; it sums to $\frac{1}{1 - x}$, which blows up at $x = 1$.
-\end{enumerate}
+\pgproblem{taylor-estimate}
+\pgproblem{sine-series-derivative}
+\pgproblem{terms-for-e}
+\pgproblem{geometric-series}
 
 \end{document}

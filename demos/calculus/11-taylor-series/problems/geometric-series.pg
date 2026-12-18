@@ -1,0 +1,35 @@
+## Adapted from 3Blue1Brown's "Taylor series" (Essence of Calculus, chapter 11).
+## CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$a = random(2, 4, 1);
+$a2 = $a**2;
+$a3 = $a**3;
+$R = Real($a);
+$sum = Formula("$a/($a - x)");
+
+BEGIN_PGML
+Consider the power series
+[``1 + \frac{x}{[$a]} + \frac{x^2}{[$a2]} + \frac{x^3}{[$a3]} + \cdots = \sum_{n=0}^{\infty} \Bigl(\frac{x}{[$a]}\Bigr)^n.``]
+
+Its radius of convergence is [`R =`] [_]{$R}{6}
+
+Inside that radius it sums to the function [_]{$sum}{16}
+END_PGML
+
+BEGIN_PGML_HINT
+It is a geometric series with ratio [`q = x/[$a]`]: [`1 + q + q^2 + \cdots = \frac{1}{1 - q}`]
+when [`|q| < 1`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+The ratio is [`q = x/[$a]`], so the series converges exactly when [`|x| < [$a]`]:
+[`R = [$a]`]. Its sum is [`\frac{1}{1 - x/[$a]} = \frac{[$a]}{[$a] - x}`], which
+blows up at [`x = [$a]`], the edge of the interval. (With [`[$a]`] replaced by 1 this is
+[`1 + x + x^2 + \cdots = \frac{1}{1 - x}`] with [`R = 1`].)
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

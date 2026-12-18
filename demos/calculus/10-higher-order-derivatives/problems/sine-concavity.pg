@@ -1,0 +1,33 @@
+## Adapted from 3Blue1Brown's "Higher order derivatives" (Essence of Calculus,
+## chapter 10). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$x0 = list_random(0.5, 1, 1.5, 2, 2.5, 3);
+$f2 = Formula("-sin(x)");
+$val = Compute("-sin($x0)");
+
+BEGIN_PGML
+For [`f(x) = \sin x`]:
+
+[`f''(x) =`] [_]{$f2}{12}
+
+At [`x = [$x0]`], where [`\sin x > 0`], [`f''([$x0]) =`] [_]{$val}{10}
+
+Its sign tells which way the sine wave bends there.
+END_PGML
+
+BEGIN_PGML_HINT
+[`\frac{d}{dx}\sin x = \cos x`] and [`\frac{d}{dx}\cos x = -\sin x`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`f'(x) = \cos x`] and [`f''(x) = -\sin x`], so
+[`f''([$x0]) = -\sin [$x0] \approx [$val]`]. Wherever [`\sin x > 0`] the second
+derivative is negative: the arches above the axis bend downward (and the ones below bend
+upward).
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

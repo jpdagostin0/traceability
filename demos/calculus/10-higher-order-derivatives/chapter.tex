@@ -135,27 +135,9 @@ derivative, the rate of change of acceleration, is called \emph{jerk}, a fair
 description of what a sudden change of acceleration feels like.
 
 \section*{Exercises}
-\begin{enumerate}
-  \item Find $f''$ for $f(x) = x^3$ and the inflection point of its graph.
-  \item Show that $\frac{d^2}{dx^2}\sin x = -\sin x$. What does this say about
-    the concavity of the sine wave where it is positive?
-  \item A ball is thrown upward: $s(t) = 2 + 20t - 4.9t^2$ metres. Find its
-    velocity and acceleration, and when it reaches the top.
-  \item Estimate the second derivative of $e^x$ at $0$ with the ratio
-    \eqref{eq:ddf}$/dx^2$ and $dx = 0.1$.
-\end{enumerate}
-
-\subsection*{Answers}
-\begin{enumerate}
-  \item $f''(x) = 6x$, which changes sign at $x = 0$: the inflection point is
-    the origin.
-  \item $\frac{d}{dx}\sin x = \cos x$, $\frac{d}{dx}\cos x = -\sin x$. Where
-    $\sin x > 0$, $f'' < 0$: the arches bend downward.
-  \item $v = 20 - 9.8t$, $a = -9.8$\,m/s$^2$; the top is at
-    $t = 20/9.8 \approx 2.04$\,s.
-  \item $\frac{e^{0.2} - 2e^{0.1} + 1}{0.01} = \frac{1.221403 - 2.210342 + 1}{0.01}
-    \approx 1.106$, near the true value 1 (and closer still to
-    $f''(0.1) = e^{0.1} \approx 1.105$).
-\end{enumerate}
+\pgproblem{cubic-inflection}
+\pgproblem{sine-concavity}
+\pgproblem{thrown-ball}
+\pgproblem{second-difference}
 
 \end{document}

@@ -141,28 +141,9 @@ $F(b) - F(a)$. Differentiating and integrating are the same relation read in
 two directions.
 
 \section*{Exercises}
-\begin{enumerate}
-  \item Find the average of $f(x) = x^2$ on $[0, 3]$, and the point in
-    $[0, 3]$ where $f$ takes its average value.
-  \item Find the average of $e^x$ on $[0, 1]$. Which secant line has that
-    slope?
-  \item What is the average of $\sin x$ on $[0, 2\pi]$? Explain with the
-    graph of $-\cos x$.
-  \item A car's position is $s(t)$. Show that its average velocity over
-    $[t_1, t_2]$ in the sense of the definition above equals total distance
-    over total time.
-\end{enumerate}
-
-\subsection*{Answers}
-\begin{enumerate}
-  \item $\frac13 \int_0^3 x^2\,dx = \frac13 \cdot 9 = 3$, attained at
-    $x = \sqrt 3 \approx 1.732$.
-  \item $\int_0^1 e^x\,dx = e - 1 \approx 1.718$; it is the slope of the
-    secant of $e^x$ (its own antiderivative) from $(0, 1)$ to $(1, e)$.
-  \item $0$: $-\cos x$ starts and ends at $-1$, so the secant is horizontal;
-    positive and negative halves of the sine wave cancel.
-  \item $\frac{1}{t_2 - t_1}\int_{t_1}^{t_2} s'(t)\,dt =
-    \frac{s(t_2) - s(t_1)}{t_2 - t_1}$.
-\end{enumerate}
+\pgproblem{average-of-square}
+\pgproblem{average-of-exp}
+\pgproblem{average-of-sine}
+\pgproblem{average-velocity}
 
 \end{document}

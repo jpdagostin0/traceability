@@ -1,0 +1,35 @@
+## Adapted from 3Blue1Brown's "What does area have to do with slope?"
+## (Essence of Calculus, chapter 9). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$b = random(1, 3, 1);
+$avg = Compute("(e^$b - 1)/$b");
+$eb = Compute("e^$b");
+$line = Formula("1 + ((e^$b - 1)/$b) x");
+
+BEGIN_PGML
+The average of [`e^x`] on [`[0, [$b]]`] is [_]{$avg}{10}
+
+That average is the slope of a secant line of an antiderivative [`F`] of [`e^x`]
+with [`F(0) = 1`], the one through the points of its graph at [`x = 0`] and
+[`x = [$b]`]. Its equation is [`y =`] [_]{$line}{20}
+
+Enter exact expressions (type [|e^2|] for [`e^2`]) or decimals with at least four
+significant digits.
+END_PGML
+
+BEGIN_PGML_HINT
+[`e^x`] is its own antiderivative, and the average is
+[`\frac{F([$b]) - F(0)}{[$b] - 0}`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\frac{1}{[$b]}\int_0^{[$b]} e^x\,dx = \frac{e^{[$b]} - 1}{[$b]} \approx [$avg]`]. With
+[`F(x) = e^x`], this is the slope of the secant from [`(0, 1)`] to
+[`([$b], e^{[$b]}) \approx ([$b], [$eb])`], the line [`y = 1 + \frac{e^{[$b]} - 1}{[$b]}\,x`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

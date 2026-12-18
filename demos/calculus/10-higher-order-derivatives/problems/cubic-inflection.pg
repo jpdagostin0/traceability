@@ -1,0 +1,33 @@
+## Adapted from 3Blue1Brown's "Higher order derivatives" (Essence of Calculus,
+## chapter 10). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$b = list_random(3, 6, 9);
+$b2 = 2 * $b;
+$c = $b / 3;
+$f2 = Formula("6x - $b2");
+$xi = Real($c);
+
+BEGIN_PGML
+Let [`f(x) = x^3 - [$b]x^2`].
+
+[`f''(x) =`] [_]{$f2}{12}
+
+The graph has an inflection point at [`x =`] [_]{$xi}{6}
+END_PGML
+
+BEGIN_PGML_HINT
+Differentiate twice. An inflection point is where [`f''`] changes sign.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`f'(x) = 3x^2 - [$b2]x`] and [`f''(x) = 6x - [$b2]`]. It is negative for
+[`x < [$c]`] and positive for [`x > [$c]`], so the graph switches from bending down to
+bending up at [`x = [$c]`]. (For [`f(x) = x^3`] the same steps give [`f''(x) = 6x`] and
+the inflection point at the origin.)
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

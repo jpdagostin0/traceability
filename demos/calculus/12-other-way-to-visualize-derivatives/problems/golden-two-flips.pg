@@ -1,0 +1,35 @@
+## Adapted from 3Blue1Brown's "The other way to visualize derivatives"
+## (Essence of Calculus, chapter 12). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$phi = Compute("(1 + sqrt(5))/2");
+$d = Compute("-1/((1 + sqrt(5))/2)^2");
+$dd = Compute("1/((1 + sqrt(5))/2)^4");
+
+BEGIN_PGML
+Let [`f(x) = 1 + 1/x`], whose fixed point is [`\varphi = \frac{1 + \sqrt5}{2}`].
+
+[`f'(\varphi) =`] [_]{$d}{12}
+
+By the chain rule, the derivative of [`f(f(x))`] at [`\varphi`] is [_]{$dd}{12}
+
+Enter exact expressions (type [|(1 + sqrt(5))/2|] for [`\varphi`]) or decimals with
+at least four significant digits.
+END_PGML
+
+BEGIN_PGML_HINT
+[`f'(x) = -1/x^2`], and [`(f \circ f)'(x) = f'(f(x))\,f'(x)`]. What is
+[`f(\varphi)`]?
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`f'(\varphi) = -1/\varphi^2 \approx [$d]`]. Since [`f(\varphi) = \varphi`],
+[`(f \circ f)'(\varphi) = f'(\varphi)\,f'(\varphi) = 1/\varphi^4 \approx [$dd]`]. It is
+positive because each application of [`f`] flips the orientation near [`\varphi`]
+(negative derivative), and two flips restore it.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

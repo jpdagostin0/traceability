@@ -1,0 +1,42 @@
+## Adapted from 3Blue1Brown's "Taylor series" (Essence of Calculus, chapter 11).
+## CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$x0 = list_random(0.1, 0.2, 0.3);
+$p3 = Compute("1 + $x0 + $x0^2/2 + $x0^3/6");
+$true = Compute("e^$x0");
+$err = Compute("e^$x0 - (1 + $x0 + $x0^2/2 + $x0^3/6)");
+$bound = Compute("e^$x0 * $x0^4/24");
+
+BEGIN_PGML
+Use the degree-3 Taylor polynomial [`P_3`] of [`e^x`] at [`0`] to estimate
+[`e^{[$x0]}`], and bound the error.
+
+[`P_3([$x0]) =`] [_]{$p3}{16}
+
+The Lagrange bound on the error, with [`M = e^{[$x0]}`] as the largest value of the
+fourth derivative on [`[0, [$x0]]`], is [_]{$bound}{16}
+
+Compare it with the actual error [`e^{[$x0]} - P_3([$x0]) =`] [_]{$err}{16}
+
+Enter exact expressions (like [|e^0.5 * 0.5^4/24|]) or decimals with at least four
+significant digits.
+END_PGML
+
+BEGIN_PGML_HINT
+[`P_3(x) = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!}`], and the error is at most
+[`M\,|x|^4/4!`]. The actual error is a difference of two nearly equal numbers: type it
+as an expression.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`P_3([$x0]) = 1 + [$x0] + \frac{[$x0]^2}{2} + \frac{[$x0]^3}{6} \approx [$p3]`]. The
+error is at most [`e^{[$x0]}\,\frac{[$x0]^4}{4!} \approx [$bound]`]. The true value
+is [`e^{[$x0]} \approx [$true]`], so the actual error, [`\approx [$err]`], is indeed
+below the bound (and close to it: it is mostly the first omitted term).
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

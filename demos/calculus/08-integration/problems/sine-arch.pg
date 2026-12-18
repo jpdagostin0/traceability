@@ -1,0 +1,28 @@
+## Adapted from 3Blue1Brown's "Integration and the fundamental theorem of
+## calculus" (Essence of Calculus, chapter 8). CC BY-NC-SA 4.0, see
+## demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$b = list_random('pi', 'pi/3', '2pi/3');
+$B = Formula("$b");
+$cosb = Compute("cos($b)");
+$ans = Compute("1 - cos($b)");
+
+BEGIN_PGML
+Evaluate [`\displaystyle \int_0^{[$B]} \sin x\,dx`] = [_]{$ans}{8}
+END_PGML
+
+BEGIN_PGML_HINT
+Find a function whose derivative is [`\sin x`], then take the difference of its
+values at the ends.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+An antiderivative of [`\sin x`] is [`-\cos x`], so
+[``\int_0^{[$B]} \sin x\,dx = -\cos\bigl([$B]\bigr) + \cos 0 = -([$cosb]) + 1 = [$ans].``]
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

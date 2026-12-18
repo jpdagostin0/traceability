@@ -1,0 +1,41 @@
+## Adapted from 3Blue1Brown's "Integration and the fundamental theorem of
+## calculus" (Essence of Calculus, chapter 8). CC BY-NC-SA 4.0, see
+## demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$m = list_random(4, 5, 7);
+$N = 2 * $m;
+$left = Real(4 * ($m**3 - $m) / 3);
+$right = Real(($N**3 - $N) / 6);
+$exact = Compute("$N^3/6");
+$gap = Compute("$N/6");
+
+BEGIN_PGML
+A car's velocity is [`v(t) = t([$N] - t)`] m/s for [`0 \le t \le [$N]`], so the
+distance it covers is [`\int_0^{[$N]} v(t)\,dt = \tfrac{[@ 4 * $m**3 @]}{3}`] m.
+
+The left Riemann sum with [`dt = 2`] is [_]{$left}{8}
+
+The right Riemann sum with [`dt = 1`] is [_]{$right}{8}
+
+The exact distance minus the right sum with [`dt = 1`] is [_]{$gap}{8}
+END_PGML
+
+BEGIN_PGML_HINT
+The left sum with [`dt = 2`] samples [`v`] at [`t = 0, 2, \ldots, [@ $N - 2 @]`], the
+right sum with [`dt = 1`] at [`t = 1, 2, \ldots, [$N]`]; multiply each sum of heights
+by [`dt`]. The graph is symmetric about [`t = [$m]`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+With [`dt = 2`]: [`2\,\bigl(v(0) + v(2) + \cdots + v([@ $N - 2 @])\bigr) = [$left]`].
+With [`dt = 1`]: [`v(1) + v(2) + \cdots + v([$N]) = [$right]`], the same as the left sum
+with [`dt = 1`] because [`v`] is symmetric about [`t = [$m]`] and [`v([$N]) = v(0) = 0`].
+Both are below the exact [`\tfrac{[@ 4 * $m**3 @]}{3} \approx [$exact]`]; the [`dt = 1`] sum misses it
+by [`[$gap]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

@@ -1,0 +1,39 @@
+## Adapted from 3Blue1Brown's "The other way to visualize derivatives"
+## (Essence of Calculus, chapter 12). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$a = list_random(1, 4, 9, 16, 25);
+$r = sqrt($a);
+$lo = $a - 0.1;
+$hi = $a + 0.1;
+$k = Compute("1/(2 sqrt($a))");
+$len = Compute("sqrt($hi) - sqrt($lo)");
+$shi = Compute("sqrt($hi)");
+$slo = Compute("sqrt($lo)");
+
+BEGIN_PGML
+The map [`f(x) = \sqrt{x}`] near [`x = [$a]`]: by what factor does it stretch (or
+squish) a small neighbourhood of [`[$a]`]? [_]{$k}{8}
+
+Check with [`[[$lo], [$hi]]`]: the length of its image is [_]{$len}{14}
+
+Enter an exact expression such as [|sqrt(2.1) - sqrt(1.9)|], or a decimal with at
+least four significant digits.
+END_PGML
+
+BEGIN_PGML_HINT
+The factor is [`f'([$a])`], with [`f'(x) = \frac{1}{2\sqrt x}`]. A factor below 1
+squishes.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`f'([$a]) = \frac{1}{2\sqrt{[$a]}} = \frac{1}{[@ 2 * $r @]} = [$k]`]: the
+neighbourhood is squished. Indeed
+[`\sqrt{[$hi]} - \sqrt{[$lo]} \approx [$len]`] (from [`\sqrt{[$hi]} \approx [$shi]`] and
+[`\sqrt{[$lo]} \approx [$slo]`]), about [`[$k]`] times [`0.2`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

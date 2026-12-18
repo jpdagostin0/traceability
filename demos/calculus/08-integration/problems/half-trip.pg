@@ -1,0 +1,31 @@
+## Adapted from 3Blue1Brown's "Integration and the fundamental theorem of
+## calculus" (Essence of Calculus, chapter 8). CC BY-NC-SA 4.0, see
+## demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$half = Compute("128/3");
+$ratio = Real(0.5);
+
+BEGIN_PGML
+The car of this chapter has velocity [`v(t) = t(8 - t)`] m/s and covers
+[`s(8) = 256/3`] m in its 8-second trip.
+
+How far has it gone after 4 seconds, half its trip time? [`s(4) =`] [_]{$half}{8} m
+
+What fraction of the whole distance is that? [_]{$ratio}{8}
+END_PGML
+
+BEGIN_PGML_HINT
+[`s(t) = 4t^2 - t^3/3`] is the antiderivative of [`v`] with [`s(0) = 0`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`s(4) = 64 - \tfrac{64}{3} = \tfrac{128}{3} \approx [$half]`] m, exactly half of
+[`256/3`]: the velocity graph is symmetric about [`t = 4`], so the areas under it on
+[`[0, 4]`] and [`[4, 8]`] are equal.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

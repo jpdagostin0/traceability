@@ -1,0 +1,40 @@
+## Adapted from 3Blue1Brown's "The other way to visualize derivatives"
+## (Essence of Calculus, chapter 12). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$a = random(1, 3, 1);
+$lo = $a - 0.1;
+$hi = $a + 0.1;
+$k = Real(3 * $a**2);
+$len = Real($hi**3 - $lo**3);
+$ratio = Real(($hi**3 - $lo**3) / 0.2);
+Context('Interval');
+$image = Interval("[" . $lo**3 . ", " . $hi**3 . "]");
+
+BEGIN_PGML
+The map [`f(x) = x^3`] stretches a small neighbourhood of [`x = [$a]`] by the factor
+[_]{$k}{8}
+
+Check with the interval [`[[$lo], [$hi]]`], of length [`0.2`]. Its image is the
+interval [_]{$image}{24}
+
+Its length is [_]{$len}{10}, which is [_]{$ratio}{10} times [`0.2`].
+
+Enter the interval with brackets, like [|[1.5, 2.5]|].
+END_PGML
+
+BEGIN_PGML_HINT
+The stretch factor at a point is the derivative there. [`f`] is increasing, so it
+maps the ends of the interval to the ends of the image.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`f'(x) = 3x^2`], so [`f'([$a]) = [$k]`]. The image of [`[[$lo], [$hi]]`] is
+[`[[$lo]^3, [$hi]^3] = [$image]`], of length [`[$len]`], and
+[`[$len]/0.2 = [$ratio] \approx [$k]`]: up close, [`f`] stretches by [`f'([$a])`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

@@ -1,0 +1,30 @@
+## Adapted from 3Blue1Brown's "Taylor series" (Essence of Calculus, chapter 11).
+## CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$deriv = Formula("1 - x^2/2 + x^4/24 - x^6/720");
+$f = Formula("cos(x)");
+
+BEGIN_PGML
+Differentiate the sine series term by term:
+[``\frac{d}{dx}\Bigl(x - \frac{x^3}{3!} + \frac{x^5}{5!} - \frac{x^7}{7!} + \cdots\Bigr).``]
+
+The derivative of the four terms shown is the polynomial [_]{$deriv}{30}
+
+The whole new series is the Taylor series of the function [_]{$f}{12}
+END_PGML
+
+BEGIN_PGML_HINT
+[`\frac{d}{dx}\frac{x^n}{n!} = \frac{x^{n-1}}{(n-1)!}`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+Each term [`x^n/n!`] becomes [`x^{n-1}/(n-1)!`], so the series becomes
+[`1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \frac{x^6}{6!} + \cdots`], the series of
+[`\cos x`], as it should be since [`\frac{d}{dx}\sin x = \cos x`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

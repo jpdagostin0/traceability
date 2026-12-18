@@ -1,0 +1,39 @@
+## Adapted from 3Blue1Brown's "Integration and the fundamental theorem of
+## calculus" (Essence of Calculus, chapter 8). CC BY-NC-SA 4.0, see
+## demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$a = list_random(1, 2, 4);
+$a2 = $a**2;
+$b = 2 * $a;
+$neg = Compute("-4*$a^3/3");
+$pos = Compute("4*$a^3/3");
+$total = Real(0);
+
+BEGIN_PGML
+Let [`f(x) = x^2 - [$a2]`].
+
+[`\displaystyle \int_{-[$a]}^{[$b]} f(x)\,dx =`] [_]{$total}{8}
+
+To explain that value with the graph, split the interval where [`f`] changes sign:
+
+[`\displaystyle \int_{-[$a]}^{[$a]} f(x)\,dx =`] [_]{$neg}{8} and
+[`\displaystyle \int_{[$a]}^{[$b]} f(x)\,dx =`] [_]{$pos}{8}
+END_PGML
+
+BEGIN_PGML_HINT
+An antiderivative is [`F(x) = x\,(x^2/3 - [$a2])`]. The integral counts area below the
+axis as negative.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\bigl[x\,(x^2/3 - [$a2])\bigr]_{-[$a]}^{[$b]} = \tfrac{[@ 2 * $a**3 @]}{3} - \tfrac{[@ 2 * $a**3 @]}{3} = 0`].
+The graph is below the axis on [`(-[$a], [$a])`], where the integral is
+[`-\tfrac{[@ 4 * $a**3 @]}{3}`], and above it on [`([$a], [$b])`], where it is
+[`\tfrac{[@ 4 * $a**3 @]}{3}`]: the two areas are equal, so they cancel.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
