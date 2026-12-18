@@ -1,3 +1,4 @@
+import '../styles/playback.css';
 import { memo, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { useEngine, useEngineState } from '../engine/react';
 import type { EngineState, ScriptInfo, TimelineSamples } from '../engine/types';
