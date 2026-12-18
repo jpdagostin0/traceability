@@ -1244,7 +1244,9 @@ shows a problem.
   it (a non-function name before parentheses is a product, `x(x+1)`; an
   unknown name made of known ones is their product, `xy`; numbers side by side
   multiply), whitelists node types, functions and context
-  variables, evaluates the tree itself and makes TeX with math.js `toTex`.
+  variables, evaluates the tree itself and makes TeX with math.js `toTex`
+  (always valid TeX: a space after every control word that precedes a letter;
+  variables italic as in WeBWorK, `{dr}`, `x_{1}`, Greek names as letters).
 - `values.ts` holds the MathObjects (Real, Formula, List, Interval, Vector)
   and contexts (Numeric: `x`; Interval: `x`; Vector: `x, y, z`).
 - `check.ts` grades like MathObjects: reals with relative tolerance 0.001
@@ -1262,7 +1264,8 @@ shows a problem.
 The exact subset (and what it rejects) is specified in `demos/README.md`.
 `web/src/webwork/content.test.ts` runs every `.pg` under `demos/` with 25
 seeds, requires a hint and a solution, grades each answer against its own
-text form, and checks that every `\pgproblem` names an existing file.
+text form, renders every piece of math and every answer's TeX with KaTeX, and
+checks that every `\pgproblem` names an existing file.
 
 ### Sharing the engine
 

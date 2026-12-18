@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { renderTex } from '../latex/katex';
 import { checkAnswer, previewTex } from './check';
 import { runProblem } from './problem';
 import { compute, createContext, type MathValue } from './values';
@@ -115,6 +116,21 @@ describe('checkAnswer', () => {
     expect(previewTex(answer('x'), 'sqrt(x)/2')).toBe('\\frac{\\sqrt{x}}{2}');
     expect(previewTex(answer('x'), 'ln(x) + 2x')).toBe('\\ln\\left(x\\right)+2 x');
     expect(previewTex(answer('1'), 'sqrt(9.05) - 3')).toBe('\\sqrt{9.05}-3');
+  });
+
+  it('always typesets valid TeX, with variables in italics', () => {
+    const context = createContext('Numeric');
+    context.variables = ['x', 'y', 'dr', 'theta', 'x1', 'phi'];
+    const tex = (text: string) => previewTex(answer('x', context), text);
+    expect(tex('3 * x')).toBe('3\\cdot x');
+    expect(tex('x*y*dr')).toBe('x\\cdot y\\cdot{dr}');
+    expect(tex('2 dr')).toBe('2{dr}');
+    expect(tex('x1 + theta*phi')).toBe('{x}_{1}+\\theta\\cdot\\phi');
+    expect(tex('pi*x')).toBe('\\pi\\cdot x');
+    expect(tex('x(x+1)')).toBe('x\\left(x+1\\right)');
+    for (const text of ['3 * x', 'x*y*dr', 'pi*x', 'theta x', 'x^2*sin(x)/(3*y)', 'e^(-x*y)', '2 3', 'log10(x)*x', 'xy*dr']) {
+      expect(renderTex(tex(text), false).error, text).toBeUndefined();
+    }
   });
 });
 

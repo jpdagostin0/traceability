@@ -4,9 +4,11 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { renderTex } from '../latex/katex';
 import { checkAnswer } from './check';
+import type { Inline, Paragraph } from './pgml';
 import { runProblem } from './problem';
-import { valueText } from './values';
+import { valueTex, valueText } from './values';
 
 const demos = join(import.meta.dirname, '../../../demos');
 
@@ -21,6 +23,15 @@ const files = walk(demos);
 const problems = files.filter((f) => f.endsWith('.pg'));
 const chapters = files.filter((f) => f.endsWith('chapter.tex'));
 
+type Math = Extract<Inline, { type: 'math' }>;
+
+/** Every piece of math in some paragraphs, substitutions done. */
+function mathIn(paragraphs: Paragraph[]): Math[] {
+  const walkInline = (nodes: Inline[]): Math[] =>
+    nodes.flatMap((node) => (node.type === 'math' ? [node] : node.type === 'strong' || node.type === 'em' ? walkInline(node.children) : []));
+  return paragraphs.flatMap((p) => walkInline(p.children));
+}
+
 describe('WeBWorK problems in demos/', () => {
   it('lives in problems/ folders of chapters', () => {
     expect(problems.length).toBeGreaterThan(0);
@@ -34,9 +45,13 @@ describe('WeBWorK problems in demos/', () => {
         const problem = runProblem(source, seed);
         expect(problem.hint, 'a hint').not.toBeNull();
         expect(problem.solution, 'a solution').not.toBeNull();
+        for (const math of [problem.statement, problem.hint!, problem.solution!].flatMap(mathIn)) {
+          expect(renderTex(math.tex, math.display).error, `seed ${seed}: ${math.tex}`).toBeUndefined();
+        }
         for (const blank of problem.blanks) {
           const typed = valueText(blank.answer);
           expect(checkAnswer(blank.answer, typed), `seed ${seed}: ${typed}`).toEqual({ score: 1 });
+          expect(renderTex(valueTex(blank.answer), false).error, `seed ${seed}: TeX of ${typed}`).toBeUndefined();
         }
       }
     });

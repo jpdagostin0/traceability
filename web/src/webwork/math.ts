@@ -215,18 +215,28 @@ const greek = new Set(
   'alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi rho sigma tau upsilon phi chi psi omega'.split(' '),
 );
 
-/** Variables as TeX: Greek names as letters, other names upright when longer than a letter. */
+/**
+ * Variables as TeX, italic as WeBWorK sets them: Greek names as letters,
+ * `x1`/`x_1` subscripted, longer names grouped (`{dr}`). Single letters get a
+ * leading space so they never run into a control word (`\cdot x`).
+ */
 function symbolTex(node: MathNode): string | undefined {
   if (node.type !== 'SymbolNode') return undefined;
   const name = (node as MathNode & { name: string }).name;
-  if (name === 'epsilon') return '\\varepsilon';
-  if (name === 'pi' || greek.has(name)) return `\\${name}`;
-  return name.length > 1 && !Object.hasOwn(functions, name) ? `\\mathrm{${name}}` : name;
+  if (Object.hasOwn(functions, name)) return undefined;
+  const letters = (base: string) => (base === 'epsilon' ? '\\varepsilon' : base === 'pi' || greek.has(base) ? `\\${base}` : undefined);
+  const subscript = /^([A-Za-z]+)_?(\d+)$/.exec(name);
+  if (subscript) return `${letters(subscript[1]) ?? `{${subscript[1]}}`}_{${subscript[2]}}`;
+  return letters(name) ?? (name.length > 1 ? `{${name}}` : ` ${name}`);
 }
 
 const namedFunctions = /\\mathrm\{(ln|arcsin|arccos|arctan|sec|csc|cot|sinh|cosh|tanh|exp)\}/g;
 
-/** The formula as TeX, the way WeBWorK typesets it (juxtaposition for implicit products). */
+/**
+ * The formula as TeX, the way WeBWorK typesets it (juxtaposition for implicit
+ * products). Spaces are kept only between letters and digits, where a control
+ * word could otherwise swallow what follows.
+ */
 export function formulaTex(node: MathNode): string {
   return node
     .toTex({ parenthesis: 'auto', implicit: 'hide', handler: symbolTex })
@@ -235,6 +245,7 @@ export function formulaTex(node: MathNode): string {
     .replace(/(\d)\s*~\s*(?=\d)/g, '$1\\cdot ')
     .replace(/~/g, ' ')
     .replace(/\s+/g, ' ')
+    .replace(/ (?=[^A-Za-z0-9])|(?<=[^A-Za-z0-9]) /g, '')
     .trim();
 }
 
