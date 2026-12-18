@@ -19,12 +19,16 @@ export interface PosterRequest {
   mode: ColorMode;
   /** The user's strokes on the model, drawn with the script's. */
   strokes?: Stroke[];
+  /** Replaces the script's `t.description` in the SVG's `<desc>`. */
+  description?: string | null;
 }
 
 /** The engine's scene at `request.time` as an SVG poster. Rejects when the script fails there. */
 export async function renderPoster(engine: Engine, request: PosterRequest): Promise<Poster> {
   const frame = decodePosterFrame(await engine.scriptFrame(request.time));
   const palette = palettes[request.mode];
+  // The frame waited for the script to load, so its info is the one drawn.
+  const info = engine.getState().info;
   return renderPosterSvg(frame, {
     width: Math.max(1, Math.round(request.width)),
     height: Math.max(1, Math.round(request.height)),
@@ -32,6 +36,8 @@ export async function renderPoster(engine: Engine, request: PosterRequest): Prom
     background: palette.background,
     grid: palette.comment,
     strokes: request.strokes,
+    title: info && info.title !== 'Untitled' ? info.title : null,
+    description: request.description || info?.description,
   });
 }
 

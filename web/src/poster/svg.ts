@@ -19,6 +19,9 @@ export interface PosterOptions {
   grid: string;
   /** Strokes drawn on the model besides the frame's own (the user's annotations). */
   strokes?: Stroke[];
+  /** The scene's title and description, as the SVG's `<title>` and `<desc>` for screen readers. */
+  title?: string | null;
+  description?: string | null;
 }
 
 /** A finished poster. */
@@ -327,6 +330,15 @@ function emit(items: Item[]): string {
   return out;
 }
 
+const escapeXml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+/** The poster's `<title>` and `<desc>`, its text alternative wherever the SVG goes. */
+function accessibleText({ title, description }: PosterOptions): string {
+  const name = title?.trim() || 'Scene preview';
+  const desc = description?.trim();
+  return `<title>${escapeXml(name)}</title>${desc ? `<desc>${escapeXml(desc)}</desc>` : ''}`;
+}
+
 /**
  * Draws `frame` as an SVG of `options.width` x `options.height`, from the
  * frame's keyframed camera, else `options.camera`, else the framing the view
@@ -359,7 +371,8 @@ export function renderPosterSvg(frame: PosterFrame, options: PosterOptions): Pos
 
   const background = style.background ? hex(style.background.slice(0, 3), 1) : options.background;
   const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" role="img">` +
+    accessibleText(options) +
     `<rect width="${width}" height="${height}" fill="${background}"/>${emit(scene)}</svg>`;
   return { svg, camera: pose };
 }
