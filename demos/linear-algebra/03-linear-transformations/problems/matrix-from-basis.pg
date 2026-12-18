@@ -1,0 +1,43 @@
+## Adapted from 3Blue1Brown's "Linear transformations and matrices" (Essence of linear
+## algebra, chapter 3). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$p = random(1, 3, 1);
+$q = random(-3, -1, 1);
+$r = random(-1, 2, 1);
+$s = random(1, 4, 1);
+$x = random(2, 5, 1);
+$y = non_zero_random(-2, 2, 1);
+$row1 = Vector($p, $r);
+$row2 = Vector($q, $s);
+$image = Vector($x * $p + $y * $r, $x * $q + $y * $s);
+
+BEGIN_PGML
+A linear transformation [`T`] of the plane has [`T(\hat\imath) = ([$p], [$q])`] and
+[`T(\hat\jmath) = ([$r], [$s])`]. Write its matrix, one row per blank, and find
+[`T([$x], [$y])`].
+
+First row: [_]{$row1}{10}
+
+Second row: [_]{$row2}{10}
+
+[`T([$x], [$y]) =`] [_]{$image}{12}
+
+Enter rows and vectors with angle brackets, like [|<1, 2>|].
+END_PGML
+
+BEGIN_PGML_HINT
+The columns of the matrix are where [`\hat\imath`] and [`\hat\jmath`] land, and
+[`T(x, y) = x\,T(\hat\imath) + y\,T(\hat\jmath)`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+The columns are [`([$p], [$q])`] and [`([$r], [$s])`]:
+[``\begin{bmatrix} [$p] & [$r] \\ [$q] & [$s] \end{bmatrix},
+\qquad T([$x], [$y]) = [$x]\,([$p], [$q]) + ([$y])\,([$r], [$s]) = [$image].``]
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

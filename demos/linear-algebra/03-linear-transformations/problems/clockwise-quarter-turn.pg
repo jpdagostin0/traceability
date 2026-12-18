@@ -1,0 +1,37 @@
+## Adapted from 3Blue1Brown's "Linear transformations and matrices" (Essence of linear
+## algebra, chapter 3). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$a = non_zero_random(-5, 5, 1);
+$b = non_zero_random(-5, 5, 1);
+$i = Vector(0, -1);
+$j = Vector(1, 0);
+$image = Vector($b, -$a);
+
+BEGIN_PGML
+Find the matrix of the clockwise quarter turn of the plane: give its columns.
+
+First column (where [`\hat\imath`] lands): [_]{$i}{10}
+
+Second column (where [`\hat\jmath`] lands): [_]{$j}{10}
+
+The turn sends [`([$a], [$b])`] to [_]{$image}{10}
+
+Enter vectors with angle brackets, like [|<1, 2>|].
+END_PGML
+
+BEGIN_PGML_HINT
+Turn [`\hat\imath`] and [`\hat\jmath`] a quarter turn clockwise and read off
+where they land; then use [`T(x, y) = x\,T(\hat\imath) + y\,T(\hat\jmath)`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\hat\imath \mapsto (0, -1)`] and [`\hat\jmath \mapsto (1, 0)`], so the matrix is
+[`\begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix}`], and
+[`([$a], [$b]) \mapsto [$a]\,(0, -1) + ([$b])\,(1, 0) = [$image]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
