@@ -11,7 +11,6 @@
 -- by hand (proj.lua) with a slowly circling viewpoint.
 
 local m = require 'manim'
-local H = require 'helpers'
 local P = require 'proj'
 
 local A = { { 1, 1 }, { 2, 0 } }
@@ -20,13 +19,14 @@ local E1, E2, OFF = m.YELLOW, m.PINK, m.GREY_B
 
 local scene = m.Scene({ title = 'Eigenvectors and eigenvalues' })
 
+--- `mob` on a dark backing at a corner of the frame.
 local function corner(mob, dir)
-  return H.corner(H.boxed(mob), dir)
+  return mob:add_background_rectangle({ buff = 0.15, fill_opacity = 0.85 }):to_corner(dir, 0.3)
 end
 
 --- A label in the plane next to a point.
 local function tag(tex, color, at, dir)
-  local g = H.boxed(m.Tex(tex, { color = color, font_size = 34 }), 0.05)
+  local g = m.Tex(tex, { color = color, font_size = 34 }):add_background_rectangle({ buff = 0.05, fill_opacity = 0.85 })
   return g:next_to(at, dir, 0.1)
 end
 
@@ -34,10 +34,10 @@ local plane = m.NumberPlane({ x_range = { -12, 12, 1 }, y_range = { -8, 8, 1 } }
 local i_hat = m.Vector({ 1, 0 }, { color = m.GREEN })
 local j_hat = m.Vector({ 0, 1 }, { color = m.RED })
 
-local matrix = corner(H.row({
-  'A =',
-  H.colmatrix({ { 1, 2 }, { 1, 0 } }, { m.GREEN, m.RED }, { font_size = 38 }),
-}), m.UL)
+local matrix = corner(m.VGroup(
+  m.Tex('A =', { font_size = 36 }),
+  m.Matrix(A, { font_size = 38 }):set_column_colors(m.GREEN, m.RED)
+):arrange(m.RIGHT, 0.12), m.UL)
 
 --- The dashed line a direction spans.
 local function span(dir, color)

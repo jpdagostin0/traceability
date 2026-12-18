@@ -10,8 +10,10 @@
 -- A = [[-0.25, -1], [1, -0.25]]: e^{At} = e^{-t/4} R(t), a spiral.
 
 local m = require 'manim'
-local H = require 'helpers'
-local boxed = H.boxed
+--- `mob` on a dark backing, drawn over the plots and grids added later.
+local function boxed(mob, buff)
+  return mob:add_background_rectangle({ buff = buff or 0.15, fill_opacity = 0.85 }):set_z_index(10)
+end
 
 local scene = m.Scene({ title = 'Matrix exponentials' })
 
@@ -91,23 +93,23 @@ local system = boxed(m.VGroup(
   m.Tex("\\frac{d}{dt}\\vec v(t) = A\\,\\vec v(t)", { font_size = 36 }),
   m.Tex('A = \\begin{bmatrix} 0 & -1 \\\\ 1 & 0 \\end{bmatrix}', { font_size = 36 })
 ):arrange(m.DOWN, 0.2, { aligned_edge = m.LEFT }))
-H.corner(system, m.UL)
+system:to_corner(m.UL, 0.3)
 local perp = boxed(m.Tex('\\text{velocity } A\\vec v \\text{ is perpendicular to } \\vec v', { font_size = 30, color = m.PINK }), 0.08)
-H.corner(perp, m.DL)
+perp:to_corner(m.DL, 0.3)
 local solution = boxed(m.VGroup(
   m.Tex('\\vec v(t) = e^{At}\\,\\vec v(0)', { font_size = 36 }),
   m.Tex('e^{At} = \\begin{bmatrix} \\cos t & -\\sin t \\\\ \\sin t & \\cos t \\end{bmatrix}', { font_size = 34 })
 ):arrange(m.DOWN, 0.2, { aligned_edge = m.LEFT }))
-H.corner(solution, m.UR)
+solution:to_corner(m.UR, 0.3)
 
 local system2 = boxed(m.VGroup(
   m.Tex("\\frac{d}{dt}\\vec v(t) = A\\,\\vec v(t)", { font_size = 36 }),
   m.Tex('A = \\begin{bmatrix} -\\tfrac14 & -1 \\\\ 1 & -\\tfrac14 \\end{bmatrix}', { font_size = 36 })
 ):arrange(m.DOWN, 0.2, { aligned_edge = m.LEFT }))
-H.corner(system2, m.UL)
+system2:to_corner(m.UL, 0.3)
 local solution2 = boxed(m.Tex('e^{At} = e^{-t/4}\\begin{bmatrix} \\cos t & -\\sin t \\\\ \\sin t & \\cos t \\end{bmatrix}',
   { font_size = 34 }))
-H.corner(solution2, m.UR)
+solution2:to_corner(m.UR, 0.3)
 
 -- 0-4: the plane, the system and its field.
 scene:play(m.Create(plane, { run_time = 1, lag_ratio = 0.05 }))

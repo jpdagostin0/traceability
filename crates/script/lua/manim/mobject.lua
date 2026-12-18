@@ -531,6 +531,15 @@ function Mobject:fade(darkness)
   end)
 end
 
+--- Puts a BackgroundRectangle (`opts` as for it) behind the mobject, as its
+--- first submobject; kept in `background_rectangle`.
+function Mobject:add_background_rectangle(opts)
+  local back = M.BackgroundRectangle(self, opts)
+  table.insert(self.submobjects, 1, back)
+  self.background_rectangle = back
+  return self
+end
+
 function Mobject:set_z_index(z)
   return each_leaf(self, function(leaf) leaf.z_index = z end)
 end

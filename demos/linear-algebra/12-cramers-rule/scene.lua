@@ -10,7 +10,6 @@
 -- y = det([a1 | b]) / det(A). The same with j-hat gives x.
 
 local m = require 'manim'
-local H = require 'helpers'
 
 local A = { { 2, -1 }, { 1, 1 } }
 local Ainv = { { 1 / 3, 1 / 3 }, { -1 / 3, 2 / 3 } }
@@ -20,15 +19,22 @@ local b = { 3, 3 }   -- where it lands
 local INPUT, OUTPUT = m.YELLOW, m.PINK
 local focus = m.vec(2.4, 1.3, 0)
 
-local scene = m.Scene({ title = "Cramer's rule" })
-scene:set_camera_orientation({ focus = focus, zoom = 0.92 })  -- = view below
+-- The whole frame stays in sight on any canvas; the panels are fixed in the
+-- frame, at its corners, whatever the camera looks at.
+local scene = m.Scene({ title = "Cramer's rule", fit = 'contain' })
+scene:set_camera_orientation({ focus = focus, zoom = 0.92 })
 
-local view = { focus = focus, zoom = 0.92 }
-local function corner(mob, dir)
-  return H.corner(mob, dir, view)
+--- `mob` on a dark backing, for legibility over the grid.
+local function boxed(mob, buff)
+  return mob:add_background_rectangle({ buff = buff or 0.15, fill_opacity = 0.85 })
 end
 
-local boxed = H.boxed
+--- A matrix whose columns have their own colours.
+local function colored(rows, ...)
+  return m.Matrix(rows, { font_size = 40 }):set_column_colors(...)
+end
+
+local function tex(s) return m.Tex(s, { font_size = 36 }) end
 
 local background = m.NumberPlane({ x_range = { -10, 14, 1 }, y_range = { -7, 10, 1 } })
 background:fade(0.8)
@@ -39,14 +45,14 @@ local input = m.Vector(v, { color = INPUT })
 
 -- The system and its matrix form, top left.
 local system = m.Tex('\\begin{aligned} 2x - y &= 3 \\\\ x + y &= 3 \\end{aligned}', { font_size = 40 })
-local matrix_form = H.row({
-  H.colmatrix({ { 2, 1 }, { -1, 1 } }, { m.GREEN, m.RED }, { font_size = 40 }),
+local matrix_form = m.VGroup(
+  colored(A, m.GREEN, m.RED),
   m.Tex('\\begin{bmatrix} x \\\\ y \\end{bmatrix}', { font_size = 40, color = INPUT }),
   m.Tex('=', { font_size = 40 }),
-  m.Tex('\\begin{bmatrix} 3 \\\\ 3 \\end{bmatrix}', { font_size = 40, color = OUTPUT }),
-})
+  m.Tex('\\begin{bmatrix} 3 \\\\ 3 \\end{bmatrix}', { font_size = 40, color = OUTPUT })
+):arrange(m.RIGHT, 0.12)
 local left = boxed(m.VGroup(system, matrix_form):arrange(m.DOWN, 0.35, { aligned_edge = m.LEFT }))
-corner(left, m.UL)
+left:fix_in_frame():to_corner(m.UL, 0.3)
 
 local input_label = boxed(m.Tex('\\begin{bmatrix} x \\\\ y \\end{bmatrix}', { color = INPUT, font_size = 36 }), 0.08)
 input_label:next_to(m.vec(2, 1, 0), m.DR, 0.08)
@@ -62,9 +68,10 @@ local area_y_after = boxed(m.Text('Area $= \\det(A)\\, y$', { font_size = 36, co
 area_y_after:move_to(m.vec(5.0, 1.6, 0))
 local solve_y = boxed(m.VGroup(
   m.Tex('y = \\frac{\\text{area after } A}{\\det(A)}', { font_size = 36 }),
-  H.row({ '=', '\\det', H.colmatrix({ { 2, 1 }, { 3, 3 } }, { m.GREEN, OUTPUT }), '/ \\, 3 = 3/3 = 1' })
+  m.VGroup(tex('='), tex('\\det'), colored({ { 2, 3 }, { 1, 3 } }, m.GREEN, OUTPUT), tex('/ \\, 3 = 3/3 = 1'))
+    :arrange(m.RIGHT, 0.12)
 ):arrange(m.DOWN, 0.25, { aligned_edge = m.LEFT }))
-corner(solve_y, m.DR)
+solve_y:fix_in_frame():to_corner(m.DR, 0.3)
 
 -- The parallelogram whose signed area is x.
 local para_x = m.Polygon({ 0, 0 }, { 2, 1 }, { 2, 2 }, { 0, 1 },
@@ -75,9 +82,10 @@ local area_x_after = boxed(m.Text('Area $= \\det(A)\\, x$', { font_size = 36, co
 area_x_after:move_to(m.vec(5.4, 1.1, 0))
 local solve_x = boxed(m.VGroup(
   m.Tex('x = \\frac{\\text{area after } A}{\\det(A)}', { font_size = 36 }),
-  H.row({ '=', '\\det', H.colmatrix({ { 3, 3 }, { -1, 1 } }, { OUTPUT, m.RED }), '/ \\, 3 = 6/3 = 2' })
+  m.VGroup(tex('='), tex('\\det'), colored({ { 3, -1 }, { 3, 1 } }, OUTPUT, m.RED), tex('/ \\, 3 = 6/3 = 2'))
+    :arrange(m.RIGHT, 0.12)
 ):arrange(m.DOWN, 0.25, { aligned_edge = m.LEFT }))
-corner(solve_x, m.DR)
+solve_x:fix_in_frame():to_corner(m.DR, 0.3)
 
 local function output_tag(dir)
   local tag = boxed(m.Tex('\\begin{bmatrix} 3 \\\\ 3 \\end{bmatrix}', { color = OUTPUT, font_size = 36 }), 0.06)

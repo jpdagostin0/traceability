@@ -10,20 +10,24 @@
 -- m cut and rearranged shows m^2 = p + d^2.
 
 local m = require 'manim'
-local H = require 'helpers'
-local boxed = H.boxed
+--- `mob` on a dark backing, drawn over the plots and grids added later.
+local function boxed(mob, buff)
+  return mob:add_background_rectangle({ buff = buff or 0.15, fill_opacity = 0.85 }):set_z_index(10)
+end
 
 local MEAN, PROD, DIST = m.YELLOW, m.TEAL, m.PINK
 local scene = m.Scene({ title = 'A quick trick for eigenvalues' })
 
 -- The matrix with its diagonal highlighted, and the two facts.
-local matrix, cells = H.grid({ { 8, 4 }, { 2, 6 } }, function(i, j) return i == j and MEAN or nil end,
-  { font_size = 40 })
-local mat_row = H.row({ 'A =', matrix }, { font_size = 40 })
+local matrix = m.Matrix({ { 8, 4 }, { 2, 6 } }, { font_size = 40, h_buff = 1 })
+local cells = matrix:get_mob_matrix()
+cells[1][1]:set_color(MEAN)
+cells[2][2]:set_color(MEAN)
+local mat_row = m.VGroup(m.Tex('A =', { font_size = 40 }), matrix):arrange(m.RIGHT, 0.12)
 local fact_m = m.Tex('m = \\frac{8 + 6}{2} = 7', { font_size = 38, color = MEAN })
 local fact_p = m.Tex('p = \\det A = 48 - 8 = 40', { font_size = 38, color = PROD })
 local facts = boxed(m.VGroup(mat_row, fact_m, fact_p):arrange(m.DOWN, 0.3, { aligned_edge = m.LEFT }))
-H.corner(facts, m.UL)
+facts:to_corner(m.UL, 0.3)
 
 -- A number line from 0 to 12.
 local unit = 0.72
@@ -78,11 +82,11 @@ local formula = boxed(m.VGroup(
   m.Tex('\\lambda = m \\pm \\sqrt{m^2 - p}', { font_size = 44 }),
   m.Tex('= 7 \\pm \\sqrt{49 - 40} = 7 \\pm 3', { font_size = 38 })
 ):arrange(m.DOWN, 0.25, { aligned_edge = m.LEFT }))
-H.corner(formula, m.UR)
+formula:to_corner(m.UR, 0.3)
 
 -- 0-5: the matrix, its mean and product of eigenvalues.
 scene:play(m.FadeIn(facts:get(1), { run_time = 0.5 }), m.Write(mat_row, { run_time = 1.5 }))
-scene:play(m.Indicate(cells:get(1):get(1), { color = MEAN }), m.Indicate(cells:get(2):get(2), { color = MEAN }))
+scene:play(m.Indicate(cells[1][1], { color = MEAN }), m.Indicate(cells[2][2], { color = MEAN }))
 scene:play(m.Write(fact_m))
 scene:play(m.Write(fact_p))
 scene:wait(0.5)

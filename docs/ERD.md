@@ -764,8 +764,13 @@ with mobject queries answering for time `t`, for numbers in the text.
   `Ellipse`, `Annulus`, `Square`, `Rectangle`, `Polygon`, `RegularPolygon`,
   `Triangle`, `SurroundingRectangle`, `BackgroundRectangle`, `VMobject`,
   `FunctionGraph`, `ParametricCurve`. Text: `Text`/`TexText` (with `$...$`),
-  `Tex`/`MathTex`, `Matrix`, `DecimalNumber`, `Integer`, `Brace` (with
-  `get_text`/`get_tex`). Coordinates: `NumberLine` (`n2p`, `p2n`,
+  `Tex`/`MathTex`, `DecimalNumber`, `Integer`, `Brace` (with
+  `get_text`/`get_tex`). Matrices: `Matrix`, `IntegerMatrix`,
+  `DecimalMatrix`, `MobjectMatrix` (entries made by `element_to_mobject`
+  with `element_to_mobject_config`, at manim's `v_buff`/`h_buff` pitches
+  widened for wide entries, between drawn brackets; `get_columns`,
+  `get_rows`, `set_column_colors`, `set_row_colors`, `get_entries`,
+  `get_mob_matrix`, `get_brackets`; `font_size` scales the whole matrix). Coordinates: `NumberLine` (`n2p`, `p2n`,
   `add_numbers`), `Axes` (`c2p`, `p2c`, `plot`, `i2gp`, `get_v_line`,
   `get_axis_labels`, `get_secant_slope_group`, `get_riemann_rectangles`,
   `get_area_under_graph`, `get_contours`; `plot{ clip = true }` cuts a
@@ -780,7 +785,8 @@ with mobject queries answering for time `t`, for numbers in the text.
   mobjects stay tables for `pairs`, `rawget` and fields), so it is 0; use
   `mob:len()` or `#mob.submobjects`. `__len` is set for a later Lua.
   A `BackgroundRectangle` draws right under its mobject, over everything
-  drawn before it, whatever the order it was grouped in.
+  drawn before it, whatever the order it was grouped in;
+  `mob:add_background_rectangle(opts)` adds one as the first submobject.
 - Methods: `shift move_to next_to to_edge to_corner align_to arrange
   arrange_in_grid scale stretch rotate flip set_width set_height
   apply_matrix apply_function apply_complex_function
@@ -841,7 +847,9 @@ with mobject queries answering for time `t`, for numbers in the text.
   at the angles they give. `scene:add_fixed_in_frame_mobjects` (or
   `mob:fix_in_frame()`) keeps mobjects on screen over the 3D content, in
   frame coordinates at any zoom or distance (`to_edge`/`to_corner` work),
-  drawn in order (a backing under its text). Axis tips (`Axes`,
+  drawn in order (a backing under its text). In 2D scenes fixed mobjects
+  follow the camera's focus and zoom, so HUD panels stay put while
+  `move_camera` pans or zooms. Axis tips (`Axes`,
   `ThreeDAxes`) fade out where they point (nearly) at or away from the eye
   (cosine 0.9 to 0.97), so a top-down view shows no blob over the z axis;
   user arrows and vectors always draw.

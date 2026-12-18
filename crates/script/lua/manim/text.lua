@@ -1,4 +1,4 @@
--- Text and TeX, matrices, numbers, braces, value trackers and redrawn mobjects.
+-- Text and TeX, numbers, braces, value trackers and redrawn mobjects.
 
 local shared = require 'manim.shared'
 local M, I = shared.M, shared.I
@@ -42,21 +42,7 @@ M.OldTex = M.Tex
 M.TexText = M.Text
 M.OldTexText = M.Text
 
---- A matrix of entries (numbers or TeX strings), typeset with brackets.
-function M.Matrix(rows, opts)
-  opts = opts or {}
-  local lines = {}
-  for _, row in ipairs(rows) do
-    local cells = {}
-    for _, v in ipairs(row) do
-      cells[#cells + 1] = type(v) == 'number' and M.format_number(v, opts.num_decimal_places) or tostring(v)
-    end
-    lines[#lines + 1] = table.concat(cells, ' & ')
-  end
-  local env = opts.bracket or 'bmatrix'
-  return M.Tex('\\begin{' .. env .. '}' .. table.concat(lines, ' \\\\ ') .. '\\end{' .. env .. '}', opts)
-end
-
+--- `v` with `places` decimals (none for integers, else 2 by default).
 function M.format_number(v, places)
   places = places or (v == floor(v) and 0 or 2)
   local s = string.format('%.' .. places .. 'f', v)

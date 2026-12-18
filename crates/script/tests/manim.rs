@@ -855,3 +855,79 @@ fn groups_count_their_submobjects_with_len() {
     );
     assert_eq!(logs, ["3\t3\t0\t2\t7"]);
 }
+
+#[test]
+fn matrices_lay_out_entries_between_brackets_like_manim() {
+    let (_, logs) = load(
+        "local A = m.Matrix({ { 1, 2 }, { 3, 4 } }):set_column_colors(m.GREEN, m.RED)
+         local cols, rows = A:get_columns(), A:get_rows()
+         local e = A:get_mob_matrix()
+         print(A:get_entries():len(), cols:len(), cols[1]:len(), rows:len(), A[1] == A:get_entries(),
+           A[2] == A:get_brackets())
+         print(e[2][1]:get_color() == m.GREEN, e[1][2]:get_color() == m.RED)
+         local l, r = A:get_brackets()[1], A:get_brackets()[2]
+         print(l:get_right()[1] <= e[1][1]:get_left()[1], r:get_left()[1] >= e[1][2]:get_right()[1],
+           l:get_top()[2] > e[1][1]:get_top()[2], l:get_bottom()[2] < e[2][1]:get_bottom()[2])
+         -- Entries align on their lower right corners at manim's pitches.
+         print(string.format('%.3f %.3f', e[1][2]:get_right()[1] - e[1][1]:get_right()[1],
+           e[1][1]:get_bottom()[2] - e[2][1]:get_bottom()[2]))
+         local c = A:get_center()
+         print(string.format('%.3f %.3f', c[1], c[2]))
+         -- A flat list is one column; wide entries widen the pitch.
+         local v = m.Matrix({ 'x', 'y', 'z' })
+         print(#v:get_mob_matrix(), #v:get_mob_matrix()[1])
+         local w = m.Matrix({ { '\\\\cos\\\\theta + \\\\sin\\\\theta', 0 } }):get_mob_matrix()[1]
+         print(w[1]:get_right()[1] < w[2]:get_left()[1])
+         local I = m.IntegerMatrix({ { 2, -1 } })
+         local D = m.DecimalMatrix({ { 0.25 } })
+         local dot = m.Dot()
+         local O = m.MobjectMatrix({ { dot } })
+         print(I:get_mob_matrix()[1][2].value, I:get_mob_matrix()[1][2].text,
+           D:get_mob_matrix()[1][1].text, O:get_mob_matrix()[1][1] == dot)
+         local copy = A:copy()
+         print(copy:get_mob_matrix()[1][1] ~= e[1][1], copy:get_entries()[1] == copy:get_mob_matrix()[1][1])
+         local small = m.Matrix({ { 1, 2 }, { 3, 4 } }, { font_size = 24 })
+         print(string.format('%.3f', small:get_width() / m.Matrix({ { 1, 2 }, { 3, 4 } }):get_width()))",
+    );
+    assert_eq!(logs[0], "4\t2\t2\t2\ttrue\ttrue");
+    assert_eq!(logs[1], "true\ttrue");
+    assert_eq!(logs[2], "true\ttrue\ttrue\ttrue");
+    assert_eq!(logs[3], "1.300 0.800");
+    assert_eq!(logs[4], "0.000 0.000");
+    assert_eq!(logs[5], "3\t1");
+    assert_eq!(logs[6], "true");
+    assert_eq!(logs[7], "-1\t$-1$\t$0.2$\ttrue");
+    assert_eq!(logs[8], "true\ttrue");
+    assert_eq!(logs[9], "0.500");
+}
+
+#[test]
+fn background_rectangles_go_behind_their_mobject() {
+    let (_, logs) = load(
+        "local t = m.Tex('x'):add_background_rectangle({ buff = 0.1 })
+         local back = t.background_rectangle
+         print(t[1] == back, back.backing == t, back.fill_opacity,
+           string.format('%.2f', back:get_width() - t:get_width()) == '0.00')",
+    );
+    assert_eq!(logs, ["true\ttrue\t0.75\ttrue"]);
+}
+
+#[test]
+fn fixed_in_frame_mobjects_follow_a_2d_camera() {
+    // Focus (2, 1) at zoom 2 shows half the frame height: frame point
+    // (1, 0) lands at (2.5, 1), and a 0.2 radius dot draws 0.1 wide.
+    let (mut runtime, _) = load(
+        "local scene = m.Scene()
+         scene:set_camera_orientation({ focus = { 2, 1, 0 }, zoom = 2 })
+         scene:add(m.Dot({ 1, 0, 0 }, { radius = 0.2 }):fix_in_frame())
+         scene:wait(1)
+         scene:install()",
+    );
+    let (lo, hi) = bounds(runtime.frame(0.5).unwrap());
+    let center = [(lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0];
+    assert!(
+        (center[0] - 2.5).abs() < 1e-3 && (center[1] - 1.0).abs() < 1e-3,
+        "{lo:?} {hi:?}"
+    );
+    assert!((hi[0] - lo[0] - 0.2).abs() < 0.02, "{lo:?} {hi:?}");
+}

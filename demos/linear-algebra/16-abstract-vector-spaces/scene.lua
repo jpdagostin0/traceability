@@ -10,8 +10,10 @@
 -- p = 2 + x + 3x^2 - x^3 to those of p' = 1 + 6x - 3x^2.
 
 local m = require 'manim'
-local H = require 'helpers'
-local boxed = H.boxed
+--- `mob` on a dark backing, drawn over the plots and grids added later.
+local function boxed(mob, buff)
+  return mob:add_background_rectangle({ buff = buff or 0.15, fill_opacity = 0.85 }):set_z_index(10)
+end
 
 local F, G, SUM = m.BLUE, m.YELLOW, m.GREEN
 local scene = m.Scene({ title = 'Abstract vector spaces' })
@@ -42,9 +44,9 @@ local bars = m.always_redraw(function()
 end)
 local gsum = axes:plot(function(x) return f(x) + g(x) end, { color = SUM, x_range = { -4, 4 } })
 local sum_tag = boxed(m.Tex('(f + g)(x) = f(x) + g(x)', { color = SUM, font_size = 36 }))
-H.corner(sum_tag, m.UL)
+sum_tag:to_corner(m.UL, 0.3)
 local scale_tag = boxed(m.Tex('(2f)(x) = 2 f(x)', { color = F, font_size = 36 }))
-H.corner(scale_tag, m.UR)
+scale_tag:to_corner(m.UR, 0.3)
 local g2f = axes:plot(function(x) return 2 * f(x) end, { color = F, x_range = { -4, 4 } })
 
 -- Part 2: the derivative on polynomials as a matrix.
@@ -58,28 +60,29 @@ local gdp = paxes:plot(dp, { color = D_COLOR, x_range = { -1, 3.2 } })
 local p_tag = m.Tex('p(x) = 2 + x + 3x^2 - x^3', { color = P_COLOR, font_size = 32 })
 local dp_tag = m.Tex("p'(x) = 1 + 6x - 3x^2", { color = D_COLOR, font_size = 32 })
 local tags = boxed(m.VGroup(p_tag, dp_tag):arrange(m.DOWN, 0.15, { aligned_edge = m.LEFT }))
-H.corner(tags, m.UL)
+tags:to_corner(m.UL, 0.3)
 
 local basis = boxed(m.VGroup(
   m.Text('basis', { font_size = 30, color = m.GREY_A }),
   m.Tex('1,\\; x,\\; x^2,\\; x^3', { font_size = 34 })
 ):arrange(m.RIGHT, 0.25))
-H.corner(basis, m.UR)
-local dmat, dcells = H.grid({ { 0, 1, 0, 0 }, { 0, 0, 2, 0 }, { 0, 0, 0, 3 }, { 0, 0, 0, 0 } },
-  function(i, j) return j == i + 1 and D_COLOR or nil end, { font_size = 34, buff = 0.3, row_buff = 0.2 })
-local vin = H.grid({ { 2 }, { 1 }, { 3 }, { -1 } }, function() return P_COLOR end, { font_size = 34, row_buff = 0.2 })
-local vout = H.grid({ { 1 }, { 6 }, { -3 }, { 0 } }, function() return D_COLOR end, { font_size = 34, row_buff = 0.2 })
-local eq = H.row({ m.Tex('\\frac{d}{dx}', { font_size = 36 }), dmat, vin, m.Tex('=', { font_size = 36 }), vout },
-  { buff = 0.15 })
+basis:to_corner(m.UR, 0.3)
+local COMPACT = { font_size = 34, h_buff = 0.8, v_buff = 0.75 }
+local dmat = m.Matrix({ { 0, 1, 0, 0 }, { 0, 0, 2, 0 }, { 0, 0, 0, 3 }, { 0, 0, 0, 0 } }, COMPACT)
+for i = 1, 3 do dmat:get_mob_matrix()[i][i + 1]:set_color(D_COLOR) end
+local vin = m.Matrix({ 2, 1, 3, -1 }, COMPACT):set_column_colors(P_COLOR)
+local vout = m.Matrix({ 1, 6, -3, 0 }, COMPACT):set_column_colors(D_COLOR)
+local eq = m.VGroup(m.Tex('\\frac{d}{dx}', { font_size = 36 }), dmat, vin, m.Tex('=', { font_size = 36 }), vout)
+  :arrange(m.RIGHT, 0.15)
 local avail = 5.1 - (-1.4)
 if eq:get_width() > avail then eq:scale(avail / eq:get_width()) end
 eq:move_to(m.vec((5.1 + -1.4) / 2, -0.4, 0))
 -- One column read out: the derivative of x^2.
-local col_box = m.SurroundingRectangle(dcells:get(3), { color = m.YELLOW, buff = 0.08 })
+local col_box = m.SurroundingRectangle(dmat:get_columns()[3], { color = m.YELLOW, buff = 0.08 })
 local head = m.Tex("\\tfrac{d}{dx} x^2", { font_size = 28, color = m.YELLOW })
 head:next_to(col_box, m.UP, 0.12)
 local note = boxed(m.Tex('\\tfrac{d}{dx} x^2 = 2x = 0\\cdot 1 + 2\\cdot x + 0\\cdot x^2 + 0\\cdot x^3', { font_size = 30 }))
-H.corner(note, m.DR)
+note:to_corner(m.DR, 0.3)
 
 -- 0-4: two functions.
 scene:play(m.Create(axes, { run_time = 1 }))

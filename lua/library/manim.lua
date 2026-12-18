@@ -245,11 +245,16 @@ function Mobject:fade(darkness) end
 ---@param z integer Higher draws later (on top).
 ---@return self
 function Mobject:set_z_index(z) end
----Keeps the mobject on screen in 3D scenes, over the 3D content: its
----coordinates are frame coordinates (`to_edge`/`to_corner` work), whatever
----the camera's zoom, distance or angle.
+---Keeps the mobject on screen: its coordinates are frame coordinates
+---(`to_edge`/`to_corner` work), whatever the camera's zoom, focus, distance
+---or angle; in 3D scenes it draws over the 3D content.
 ---@return self
 function Mobject:fix_in_frame() end
+---Puts a BackgroundRectangle behind the mobject as its first submobject
+---(kept in `background_rectangle`).
+---@param opts? { buff?: number, fill_color?: manim.Color, fill_opacity?: number }
+---@return self
+function Mobject:add_background_rectangle(opts) end
 ---Colours a surface's vertices `f(point)`, blended across its faces.
 ---@param f fun(point: manim.Vec): manim.Color
 ---@return self
@@ -983,10 +988,64 @@ function m.Tex(...) end
 ---@param ... string|{ font_size?: number, color?: manim.Color, opacity?: number }
 ---@return manim.Mobject
 function m.MathTex(...) end
----@param rows (number|string)[][]
----@param opts? { bracket?: string, num_decimal_places?: integer, font_size?: number, color?: manim.Color }
+---@class manim.MatrixOpts
+---@field v_buff? number Row pitch (0.8).
+---@field h_buff? number Column pitch (1.3), widened for wide entries.
+---@field bracket_h_buff? number Gap between entries and brackets (MED_SMALL_BUFF).
+---@field bracket_v_buff? number Bracket overhang above and below (MED_SMALL_BUFF).
+---@field element_to_mobject? fun(entry: any, config: table): manim.Mobject Makes an entry (Tex).
+---@field element_to_mobject_config? table Options for each entry, e.g. `{ color = m.BLUE }`.
+---@field element_alignment_corner? manim.Vec Corner entries align on (DR).
+---@field bracket_config? manim.StyleOpts Style of the brackets.
+---@field add_background_rectangles_to_entries? boolean
+---@field include_background_rectangle? boolean
+---@field font_size? number Scales the whole matrix from font size 48 (port extension).
+
+---A matrix: `mob[1]` the entries, `mob[2]` the brackets.
+---@class manim.Matrix: manim.Mobject
+local MatrixMob = {}
+---@return manim.Mobject[][]
+function MatrixMob:get_mob_matrix() end
 ---@return manim.Mobject
-function m.Matrix(rows, opts) end
+function MatrixMob:get_entries() end
+---@return manim.Mobject
+function MatrixMob:get_brackets() end
+---A group per column, each a group of its entries.
+---@return manim.Mobject
+function MatrixMob:get_columns() end
+---A group per row, each a group of its entries.
+---@return manim.Mobject
+function MatrixMob:get_rows() end
+---Colours column k with the k-th colour.
+---@param ... manim.Color
+---@return self
+function MatrixMob:set_column_colors(...) end
+---Colours row k with the k-th colour.
+---@param ... manim.Color
+---@return self
+function MatrixMob:set_row_colors(...) end
+---@return self
+function MatrixMob:add_background_to_entries() end
+
+---A matrix of entries (numbers or TeX strings) between brackets; a flat list
+---is one column. Entries are Tex unless `element_to_mobject` says otherwise.
+---@param matrix any[][]|any[]|Matrix
+---@param opts? manim.MatrixOpts
+---@return manim.Matrix
+function m.Matrix(matrix, opts) end
+---@param matrix integer[][]|integer[]
+---@param opts? manim.MatrixOpts
+---@return manim.Matrix
+function m.IntegerMatrix(matrix, opts) end
+---Entries with `element_to_mobject_config.num_decimal_places` (1) decimals.
+---@param matrix number[][]|number[]
+---@param opts? manim.MatrixOpts
+---@return manim.Matrix
+function m.DecimalMatrix(matrix, opts) end
+---@param matrix manim.Mobject[][]|manim.Mobject[]
+---@param opts? manim.MatrixOpts
+---@return manim.Matrix
+function m.MobjectMatrix(matrix, opts) end
 ---@param value number
 ---@param opts? { num_decimal_places?: integer, include_sign?: boolean, font_size?: number, color?: manim.Color }
 ---@return manim.Mobject

@@ -10,7 +10,6 @@
 -- partial sums for ln(1 + x), which converge only on (-1, 1] and fly apart
 -- beyond x = 1.
 local m = require 'manim'
-local clip = require 'clip'
 
 local scene = m.Scene({ title = 'Taylor series' })
 local sin, cos, exp, log, floor, abs = math.sin, math.cos, math.exp, math.log, math.floor, math.abs
@@ -52,8 +51,8 @@ local function morphing(axes, partial, tracker, opts)
     local k = floor(v)
     local a = v - k
     local fn = function(x) return (1 - a) * partial(k, x) + a * partial(k + 1, x) end
-    return clip.plot(axes, fn, axes.xr[1], axes.xr[2], axes.yr[1], axes.yr[2],
-      { color = m.YELLOW, stroke_width = 4, samples = opts and opts.samples or 160 })
+    return axes:plot(fn, { x_range = axes.xr, clip = axes.yr, color = m.YELLOW, stroke_width = 4,
+      samples = opts and opts.samples or 160 })
   end)
 end
 
