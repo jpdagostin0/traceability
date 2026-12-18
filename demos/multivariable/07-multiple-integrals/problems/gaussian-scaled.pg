@@ -1,0 +1,34 @@
+## Adapted from 3Blue1Brown's "Why pi is in the normal distribution (beyond
+## integral tricks)". CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$k = random(2, 6, 1);
+$factor = Compute("sqrt($k)");
+$ans = Compute("sqrt($k pi)");
+
+BEGIN_PGML
+Starting from [`\int_{-\infty}^{\infty} e^{-u^2}\,du = \sqrt{\pi}`], substitute
+[`x = \sqrt{[$k]}\,u`] to find [`\int_{-\infty}^{\infty} e^{-x^2/[$k]}\,dx`].
+
+The substitution gives [`dx =`] [_]{$factor}{8} [`du`], and
+
+[`\int_{-\infty}^{\infty} e^{-x^2/[$k]}\,dx =`] [_]{$ans}{12}
+
+Enter exact answers such as [|sqrt(7pi)|], or decimals with at least four
+significant digits.
+END_PGML
+
+BEGIN_PGML_HINT
+With [`x = \sqrt{[$k]}\,u`], [`x^2/[$k] = u^2`], and the limits stay
+[`\pm\infty`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`dx = \sqrt{[$k]}\,du`] and [`e^{-x^2/[$k]} = e^{-u^2}`], so the integral is
+[`\sqrt{[$k]}\int_{-\infty}^{\infty} e^{-u^2}\,du = \sqrt{[$k]}\sqrt{\pi} = \sqrt{[$k]\pi} \approx [$ans]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

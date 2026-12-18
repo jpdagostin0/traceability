@@ -1,0 +1,39 @@
+## Adapted from 3Blue1Brown's "Why pi is in the normal distribution (beyond
+## integral tricks)". CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->add(y => 'Real');
+$a = random(1, 3, 1);
+$b = random(2, 4, 1);
+$cy = $b**2 / 2;
+$cx = $a**2 / 2;
+$inner1 = Formula("$cy x");
+$inner2 = Formula("$cx y");
+$ans = Real($a**2 * $b**2 / 4);
+
+BEGIN_PGML
+Compute [`\iint_R xy\,dA`] over the rectangle [`R`]: [`0 \le x \le [$a]`],
+[`0 \le y \le [$b]`], in both orders. Type products with a star or a space,
+like [|x*y|].
+
+With [`y`] inside: [`\int_0^{[$b]} xy\,dy =`] [_]{$inner1}{10}, and integrating
+that over [`0 \le x \le [$a]`] gives [_]{$ans}{8}
+
+With [`x`] inside: [`\int_0^{[$a]} xy\,dx =`] [_]{$inner2}{10}, and integrating
+that over [`0 \le y \le [$b]`] gives [_]{$ans}{8}
+END_PGML
+
+BEGIN_PGML_HINT
+In the inner integral the other variable is a constant: [`\int_0^{[$b]} xy\,dy = x \int_0^{[$b]} y\,dy`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\int_0^{[$a]}\int_0^{[$b]} xy\,dy\,dx = \int_0^{[$a]} [$inner1]\,dx = [$cy] \cdot \tfrac{[@ $a**2 @]}{2} = [$ans]`].
+The other order gives [`\int_0^{[$b]} [$inner2]\,dy = [$cx] \cdot \tfrac{[@ $b**2 @]}{2} = [$ans]`]
+as well, as Fubini's theorem promises.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

@@ -1,0 +1,31 @@
+## Adapted from 3Blue1Brown's "Why pi is in the normal distribution (beyond
+## integral tricks)". CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$a = random(1, 4, 1);
+$a2 = $a**2;
+$c = $a**4 / 4;
+$ans = Compute("2 pi * $c");
+
+BEGIN_PGML
+Evaluate [`\iint_D (x^2 + y^2)\,dA`] over the disc [`D: x^2 + y^2 \le [$a2]`].
+
+[`\iint_D (x^2 + y^2)\,dA =`] [_]{$ans}{10}
+
+Enter an exact answer such as [|3pi|], or a decimal with at least four
+significant digits.
+END_PGML
+
+BEGIN_PGML_HINT
+In polar coordinates [`x^2 + y^2 = r^2`] and [`dA = r\,dr\,d\theta`]; the disc
+is [`0 \le r \le [$a]`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\int_0^{2\pi}\int_0^{[$a]} r^2 \cdot r\,dr\,d\theta = 2\pi \cdot \tfrac{[$a]^4}{4} = 2\pi \cdot [$c] = [@ 2 * $c @]\pi \approx [$ans]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

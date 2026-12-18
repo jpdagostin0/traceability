@@ -158,29 +158,10 @@ $\big(\int_{-1}^{1} e^{-x^2}\,dx\big)^2 \approx 1.4936^2 \approx 2.231$,
 which indeed falls between $1.986$ and $2.716$.
 
 \section*{Exercises}
-\begin{enumerate}
-  \item Compute $\iint xy\,dA$ over the rectangle $0 \le x \le 1$, $0 \le
-    y \le 2$ in both orders.
-  \item Use polar coordinates to show that a disc of radius $R$ has area
-    $\pi R^2$.
-  \item Evaluate $\iint (x^2 + y^2)\,dA$ over the disc $x^2 + y^2 \le 4$.
-  \item Substitute $x = \sqrt2\,u$ in \eqref{eq:gauss} to find $\int_{-
-    \infty}^{\infty} e^{-x^2/2}\,dx$.
-  \item How much of the volume under $e^{-(x^2+y^2)}$ lies outside the disc
-    of radius $2$?
-\end{enumerate}
-
-\subsection*{Answers and hints}
-\begin{enumerate}
-  \item $\int_0^1 \int_0^2 xy\,dy\,dx = \int_0^1 2x\,dx = 1$; the other
-    order gives $\int_0^2 \tfrac{y}{2}\,dy = 1$ as well.
-  \item $\int_0^{2\pi}\int_0^R r\,dr\,d\theta = 2\pi \cdot \tfrac{R^2}{2}$.
-  \item $\int_0^{2\pi}\int_0^2 r^2 \cdot r\,dr\,d\theta = 2\pi \cdot 4 =
-    8\pi$.
-  \item $dx = \sqrt2\,du$ gives $\sqrt2 \int e^{-u^2}\,du = \sqrt{2\pi}
-    \approx 2.507$.
-  \item $\pi - \pi(1 - e^{-4}) = \pi e^{-4} \approx 0.058$, under $2\%$ of
-    the total.
-\end{enumerate}
+\pgproblem{rectangle-both-orders}
+\pgproblem{disc-area-polar}
+\pgproblem{polar-moment}
+\pgproblem{gaussian-scaled}
+\pgproblem{gaussian-tail}
 
 \end{document}
