@@ -1,0 +1,39 @@
+## Adapted from 3Blue1Brown's multivariable calculus lessons for Khan Academy
+## ("Partial derivatives and graphs"). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->add(y => 'Real');
+$fx = Formula("x/2");
+$fy = Formula("-y/2");
+$x0 = Real(0);
+$y0 = Real(0);
+$z0 = Real(1);
+
+BEGIN_PGML
+At which points is the tangent plane of the saddle
+[`f(x, y) = 1 + \tfrac14(x^2 - y^2)`] horizontal?
+
+[`f_x =`] [_]{$fx}{10}
+
+[`f_y =`] [_]{$fy}{10}
+
+The plane is horizontal only at the point with [`x =`] [_]{$x0}{5} and
+[`y =`] [_]{$y0}{5}
+
+There it is the plane [`z =`] [_]{$z0}{5}
+END_PGML
+
+BEGIN_PGML_HINT
+A plane [`z = c + p(x - a) + q(y - b)`] is horizontal when both slopes [`p`] and
+[`q`] are zero.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`f_x = x/2`] and [`f_y = -y/2`] both vanish only at the origin, the saddle
+point, where the tangent plane is [`z = f(0, 0) = 1`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
