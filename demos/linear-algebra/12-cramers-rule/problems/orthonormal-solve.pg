@@ -1,0 +1,35 @@
+## Adapted from 3Blue1Brown's "Cramer's rule, explained geometrically"
+## (Essence of linear algebra, chapter 12). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$p = non_zero_random(-4, 4, 1);
+$q = random(1, 5, 1);
+$np = -$p;
+$x = Real($q);
+$y = Real($np);
+$det = Real(1);
+
+BEGIN_PGML
+The rotation [`R = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}`] is orthonormal. Solve
+[`R\mathbf{v} = ([$p], [$q])`] for [`\mathbf{v} = (x, y)`] by taking dot products with the
+columns, then again with Cramer's rule.
+
+[`x =`] [_]{$x}{6}, [`y =`] [_]{$y}{6}, and [`\det R =`] [_]{$det}{6}
+END_PGML
+
+BEGIN_PGML_HINT
+For an orthonormal matrix, [`x = \mathbf{a}_1\cdot\mathbf{b}`] and
+[`y = \mathbf{a}_2\cdot\mathbf{b}`], with [`\mathbf{a}_1`], [`\mathbf{a}_2`] the columns.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`x = (0, 1)\cdot([$p], [$q]) = [$q]`] and [`y = (-1, 0)\cdot([$p], [$q]) = [$np]`]. Cramer
+gives the same: [`\det R = 1`],
+[`x = \det\begin{bmatrix} [$p] & -1 \\ [$q] & 0 \end{bmatrix} = [$q]`] and
+[`y = \det\begin{bmatrix} 0 & [$p] \\ 1 & [$q] \end{bmatrix} = [$np]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
