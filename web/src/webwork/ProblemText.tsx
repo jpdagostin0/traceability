@@ -6,8 +6,8 @@ import type { Inline, Paragraph } from './pgml';
 /** How a problem's answer blanks render: the inline input, and its preview and verdict under the paragraph. */
 export interface BlankRenderer {
   input(index: number, width: number): ReactNode;
-  /** `numbered` when the paragraph has several blanks, so the notes say which is which. */
-  notes(index: number, numbered: boolean): ReactNode;
+  /** `numbered` when the paragraph has several blanks, so the notes say which is which. Paper has none. */
+  notes?(index: number, numbered: boolean): ReactNode;
 }
 
 // Punctuation that must stay on the line of the math or blank before it.
@@ -55,14 +55,15 @@ export function Paragraphs({ paragraphs, blank }: { paragraphs: Paragraph[]; bla
     }
     return out;
   };
+  const notes = blank?.notes;
   return paragraphs.map((p, i) => {
-    const blanks = blank ? blanksIn(p.children) : [];
+    const blanks = notes ? blanksIn(p.children) : [];
     return (
       <Fragment key={i}>
         <div className={`pg-par${p.center ? ' pg-center' : ''}`}>{render(p.children)}</div>
-        {blank && blanks.length > 0 && (
+        {notes && blanks.length > 0 && (
           <div className={`pg-notes${p.center ? ' pg-center' : ''}`}>{blanks.map((index) => (
-              <Fragment key={index}>{blank.notes(index, blanks.length > 1)}</Fragment>
+              <Fragment key={index}>{notes(index, blanks.length > 1)}</Fragment>
             ))}</div>
         )}
       </Fragment>
