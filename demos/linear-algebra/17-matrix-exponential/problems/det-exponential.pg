@@ -1,0 +1,43 @@
+## Adapted from 3Blue1Brown's "How (and why) to raise e to the power of a
+## matrix". CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->are(t => 'Real');
+# t tr(A) as a string, so the exponent reads -t/2 rather than -2t/4.
+$ex = list_random('-t', '-2t/3', '-t/2', '-2t/5');
+$tr = Formula($ex)->eval(t => 1);
+$n = -2 / $tr;
+$detJ = Real(1);
+$det = Formula("e^($ex)");
+
+BEGIN_PGML
+Let [`J = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}`] and
+[`A = -\tfrac{1}{[$n]}I + J`], so that
+[`e^{Jt} = \begin{bmatrix} \cos t & -\sin t \\ \sin t & \cos t \end{bmatrix}`] and
+[`e^{At} = e^{-t/[$n]}e^{Jt}`].
+
+[`\det e^{Jt} =`] [_]{$detJ}{8}
+
+[`\mathrm{tr}\,A =`] [_]{$tr}{8}
+
+[`\det e^{At} =`] [_]{$det}{14}
+
+Compare the last answer with [`e^{t\,\mathrm{tr}A}`]. Type [|t|] for the time;
+fractions such as [|-1/2|] are fine.
+END_PGML
+
+BEGIN_PGML_HINT
+Scaling a [`2 \times 2`] matrix by [`c`] scales its determinant by [`c^2`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\det e^{Jt} = \cos^2 t + \sin^2 t = 1 = e^{t\cdot 0}`], and [`\mathrm{tr}\,J = 0`].
+The spiral has [`\det e^{At} = \bigl(e^{-t/[$n]}\bigr)^2 \cdot 1 = [$det]`] and
+[`\mathrm{tr}\,A = -\tfrac{1}{[$n]} - \tfrac{1}{[$n]} = [$tr]`]. In both cases
+[`\det e^{At} = e^{t\,\mathrm{tr}A}`], which holds for every square matrix.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

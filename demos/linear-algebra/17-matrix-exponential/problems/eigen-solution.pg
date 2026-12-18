@@ -1,0 +1,43 @@
+## Adapted from 3Blue1Brown's "How (and why) to raise e to the power of a
+## matrix". CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+Context()->variables->add(t => 'Real');
+# The two modes as strings, so a coefficient of 1 is not written out.
+$pe = list_random('e^t', '2e^t', '3e^t');
+$qe = list_random('e^(-t)', '2e^(-t)', '3e^(-t)');
+$p = Formula($pe)->eval(t => 0);
+$q = Formula($qe)->eval(t => 0);
+$x0 = $p + $q;
+$y0 = $p - $q;
+$sol = Compute("<$pe + $qe, $pe - $qe>");
+
+BEGIN_PGML
+Use the eigenvectors [`(1, 1)`] and [`(1, -1)`] of
+[`A = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}`] to solve [`\vec v' = A\vec v`] with
+[`\vec v(0) = ([$x0], [$y0])`].
+
+[`\vec v(0) =`] [_]{$p}{6} [`(1, 1) \,+`] [_]{$q}{6} [`(1, -1)`]
+
+[`\vec v(t) =`] [_]{$sol}{24}
+
+Type [|t|] for the time and [|e^(-t)|] for [`e^{-t}`]; enter vectors like [|<1, 2>|].
+END_PGML
+
+BEGIN_PGML_HINT
+Along an eigenvector with eigenvalue [`\lambda`] the flow is
+[`e^{At}\vec w = e^{\lambda t}\vec w`]. Find the eigenvalues, split [`\vec v(0)`] along
+the eigenvectors, and let each part grow or decay on its own.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`A(1, 1) = (1, 1)`] and [`A(1, -1) = -(1, -1)`]: the eigenvalues are [`1`] and
+[`-1`]. Since [`([$x0], [$y0]) = [$p]\,(1, 1) + [$q]\,(1, -1)`],
+[``\vec v(t) = e^{t}\cdot [$p]\,(1, 1) + e^{-t}\cdot [$q]\,(1, -1) = [$sol].``]
+For [`\vec v(0) = (2, 0)`] this is [`(e^t + e^{-t}, e^t - e^{-t}) = (2\cosh t, 2\sinh t)`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

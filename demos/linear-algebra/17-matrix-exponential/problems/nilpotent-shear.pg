@@ -1,0 +1,39 @@
+## Adapted from 3Blue1Brown's "How (and why) to raise e to the power of a
+## matrix". CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+Context()->variables->add(t => 'Real');
+# The corner entry of e^(Nt) as a string, so 1t reads as t.
+$kt = list_random('t', '-t', '2t', '-2t', '3t', '-3t');
+$k = Formula($kt)->eval(t => 1);
+$terms = Real(2);
+$col1 = Vector(1, 0);
+$col2 = Compute("<$kt, 1>");
+
+BEGIN_PGML
+For [`N = \begin{bmatrix} 0 & [$k] \\ 0 & 0 \end{bmatrix}`], the series
+[`e^{Nt} = I + Nt + \tfrac{1}{2!}N^2t^2 + \cdots`] stops early. How many of its terms
+are nonzero? [_]{$terms}{4}
+
+First column of [`e^{Nt}`]: [_]{$col1}{12}
+
+Second column of [`e^{Nt}`]: [_]{$col2}{12}
+
+Type [|t|] for the time; enter vectors like [|<1, 2>|].
+END_PGML
+
+BEGIN_PGML_HINT
+Compute [`N^2`]. What kind of transformation fixes [`\hat\imath`] and slides
+[`\hat\jmath`] sideways?
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`N^2 = 0`], so every term from [`N^2`] on vanishes and
+[`e^{Nt} = I + Nt = \begin{bmatrix} 1 & [$kt] \\ 0 & 1 \end{bmatrix}`]: a shear. It
+keeps the [`x`] axis fixed and moves [`(x, y)`] to [`(x + ([$kt])\,y, y)`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

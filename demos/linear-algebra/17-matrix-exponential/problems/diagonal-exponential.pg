@@ -1,0 +1,43 @@
+## Adapted from 3Blue1Brown's "How (and why) to raise e to the power of a
+## matrix". CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+Context()->variables->add(t => 'Real');
+# The exponents as strings, so 1t and -1t read as t and -t.
+$at = list_random('t', '2t', '3t');
+$dt = list_random('-t', '-2t', '-3t');
+$a = Formula($at)->eval(t => 1);
+$d = Formula($dt)->eval(t => 1);
+$col1 = Compute("<e^($at), 0>");
+$col2 = Compute("<0, e^($dt)>");
+$point = Compute("<e^($a), e^($d)>");
+
+BEGIN_PGML
+Compute [`e^{At}`] for [`A = \begin{bmatrix} [$a] & 0 \\ 0 & [$d] \end{bmatrix}`] and
+describe the flow of [`\tfrac{d}{dt}\vec v = A\vec v`].
+
+First column of [`e^{At}`]: [_]{$col1}{16}
+
+Second column of [`e^{At}`]: [_]{$col2}{16}
+
+The flow carries the point [`(1, 1)`] in time [`t = 1`] to [_]{$point}{16}
+
+Type [|t|] for the time and [|e^(2t)|] for [`e^{2t}`]; enter vectors like [|<1, 2>|].
+END_PGML
+
+BEGIN_PGML_HINT
+Every power of a diagonal matrix is diagonal, with the powers of the diagonal
+entries, so the series acts entry by entry.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`e^{At} = \mathrm{diag}(e^{[$at]}, e^{[$dt]})`], so [`(1, 1)`] moves to
+[`(e^{[$at]}, e^{[$dt]})`], which is [`(e^{[$a]}, e^{[$d]}) \approx [$point]`] at
+[`t = 1`]. Points stretch away along the [`x`] axis and collapse toward it
+vertically.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
