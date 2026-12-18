@@ -14,9 +14,17 @@
 -- on the graph.
 local m = require 'manim'
 
+-- The zoomed views (see below): two displays at the bottom, input above
+-- output, MAG display units per number.
+local MAG, H = 41, 0.1
+local DISP_W, DISP_H = 9.4, 1.4
+local ZIN_C, ZOUT_C = m.vec(0, -2.35, 0), m.vec(0, -3.95, 0)
 -- A square 10 x 10 frame: the reader's tall column shows it full width and
 -- the 4:3 figures full height.
-local scene = m.Scene({ title = 'The other way to visualize derivatives', frame_width = 10, frame_height = 10 })
+local scene = m.ZoomedScene({ title = 'The other way to visualize derivatives', frame_width = 10, frame_height = 10,
+  zoom_factor = 1 / MAG, zoomed_display_width = DISP_W, zoomed_display_height = DISP_H,
+  zoomed_display_center = ZIN_C, image_frame_stroke_width = 2,
+  zoomed_camera_config = { default_frame_stroke_color = m.YELLOW, default_frame_stroke_width = 3 } })
 local floor, sqrt, max, min = math.floor, math.sqrt, math.max, math.min
 local PHI = (1 + sqrt(5)) / 2
 local PSI = (1 - sqrt(5)) / 2 -- = -1/phi
@@ -48,7 +56,8 @@ end
 --- means the k-th application, first down to the output (a < 0.6), then back
 --- up to the input line, where the output becomes the next input. Without
 --- it the tracker runs 0 to 1, input to output. Dots outside a line's window
---- (`ok_in`, `ok_out`) fade out, clamped near its edge.
+--- (`ok_in`, `ok_out`) fade out, clamped near its edge. `place`, if given,
+--- moves each point and may hide it (nil).
 local DOWN_SHARE = 0.6
 local function orbit_dots(orbits, colors, s_tracker, lines, radius, iterate)
   local pin, pout, ok_in, ok_out, clamp = lines.pin, lines.pout, lines.ok_in, lines.ok_out, lines.clamp
@@ -77,8 +86,10 @@ local function orbit_dots(orbits, colors, s_tracker, lines, radius, iterate)
       elseif oa then opacity = max(0, 1 - 2 * t)
       elseif ob then opacity = max(0, 2 * t - 1)
       else opacity = 0 end
-      if opacity > 0.02 then
-        g:add(m.Dot(lerp(p, q, t), { radius = radius, color = colors[i], fill_opacity = opacity }))
+      local at = lerp(p, q, t)
+      if lines.place then at = lines.place(at) end
+      if opacity > 0.02 and at then
+        g:add(m.Dot(at, { radius = radius, color = colors[i], fill_opacity = opacity }))
       end
     end
     return g
@@ -108,53 +119,115 @@ local function main_lines(input, output)
   }
 end
 
--- The zoomed view: a panel at the bottom with two magnified number lines,
--- windows of half-width h around c (input) and fc (output) at the same
--- magnification, and yellow boxes on the main lines marking the windows.
-local ZIN_Y, ZOUT_Y, ZHALF = -2.35, -3.95, 4.1
-local panel = m.Rectangle({ width = 9.7, height = 3.3 }):move_to({ 0, -3.15, 0 })
-  :set_stroke(m.GREY_B, 2):set_fill(m.BLACK, 1)
+-- The scene's zoomed camera looks at a window on the input line, an added
+-- one at the same magnification at a window on the output line: MAG
+-- display units per number, whatever the lines' unit size. What the
+-- displays show is drawn into the windows that much smaller than it reads:
+-- fine rulers, sample dots and opaque backings that hide the main lines
+-- (and their dots) under the frames, as 3b1b's alt_calc scenes do.
+-- Heights of the magnified lines in the displays, near the gap between them.
+local ZIN_Y, ZOUT_Y = -2.6, -3.7
+-- How far either side of its centre a display sees, in numbers.
+local SEEN = DISP_W / 2 / MAG
 
-local function zoom_view(main_in, main_out, c, fc, h)
-  local function pin(x) return m.vec((x - c) / h * ZHALF, ZIN_Y, 0) end
-  local function pout(y) return m.vec((y - fc) / h * ZHALF, ZOUT_Y, 0) end
-  local g = m.VGroup()
-  local function mini(center, at, y, color, dir)
-    g:add(m.Line(at(center - h), at(center + h), { color = color, stroke_width = 3 }))
-    local step = h / 2
-    for k = math.ceil((center - h) / step - 1e-9), floor((center + h) / step + 1e-9) do
-      local v = k * step
-      local p = at(v)
-      g:add(m.Line(p + m.vec(0, -0.1, 0), p + m.vec(0, 0.1, 0), { color = color, stroke_width = 2 }))
-      if k % 2 == 0 then
-        if math.abs(v) < 1e-9 then v = 0 end
-        g:add(m.Tex(fmt(v, 1), { font_size = 22 }):next_to(p, dir, 0.18))
-      end
-    end
+local cam_in, disp_in = scene.zoomed_camera, scene.zoomed_display
+local cam_out, disp_out = scene:add_zoomed_camera({ zoomed_display_center = ZOUT_C })
+disp_in.display_frame:set_stroke(m.GREY_B)
+disp_out.display_frame:set_stroke(m.GREY_B)
+
+local function backing()
+  return m.Rectangle({ width = DISP_W, height = DISP_H }):set_stroke(nil, 0):set_fill(m.BLACK, 1)
+end
+local back_in, back_out = backing(), backing()
+
+--- How many times the displays magnify `line`.
+local function zoom_of(line) return MAG / line:get_unit_size() end
+
+--- Points the cameras (and backings) at number `c` on `main_in` and `fc` on
+--- `main_out`, each window shown at its line's height in its display: at
+--- once, sized for the lines, or as animations to play.
+local function aim(main_in, main_out, c, fc, animate)
+  local z = zoom_of(main_in)
+  local p = main_in:n2p(c) + m.vec(0, (ZIN_C[2] - ZIN_Y) / z, 0)
+  local q = main_out:n2p(fc) + m.vec(0, (ZOUT_C[2] - ZOUT_Y) / z, 0)
+  if animate then
+    return cam_in.frame:animate():move_to(p), back_in:animate():move_to(p),
+      cam_out.frame:animate():move_to(q), back_out:animate():move_to(q)
   end
-  mini(c, pin, ZIN_Y, m.BLUE, m.UP)
-  mini(fc, pout, ZOUT_Y, m.GREY_B, m.DOWN)
-  local function window(line, at)
-    local w = 2 * h * line:get_unit_size()
-    return m.Rectangle({ width = w, height = 0.45 }):move_to(line:n2p(at)):set_stroke(m.YELLOW, 3)
-  end
-  g:add(window(main_in, c), window(main_out, fc))
-  local lines = {
-    pin = pin, pout = pout,
-    ok_in = function(x) return math.abs(x - c) <= h + 1e-9 end,
-    ok_out = function(x) return math.abs(x - fc) <= h + 1e-9 end,
-    clamp = function(x) return max(min(c, fc) - 1.15 * h, min(max(c, fc) + 1.15 * h, x)) end,
-  }
-  return g, lines
+  for _, mob in ipairs({ cam_in.frame, back_in, cam_out.frame, back_out }) do mob:set_width(DISP_W / z) end
+  for _, mob in ipairs({ cam_in.frame, back_in }) do mob:move_to(p) end
+  for _, mob in ipairs({ cam_out.frame, back_out }) do mob:move_to(q) end
 end
 
-local function zoom_dots(f, c, h, n_side, tracker, lines, iterations)
+--- A fine ruler along `line` from `a` to `b` (ticks every H/2, numbers every
+--- H), as small as the displays magnify.
+local function fine_ruler(line, a, b, color, dir)
+  local z = zoom_of(line)
+  local g = m.VGroup(m.Line(line:n2p(a), line:n2p(b), { color = color, stroke_width = 3 / z }))
+  local step = H / 2
+  for k = math.ceil(a / step - 1e-9), floor(b / step + 1e-9) do
+    local v = k * step
+    local p = line:n2p(v)
+    g:add(m.Line(p + m.vec(0, -0.1 / z, 0), p + m.vec(0, 0.1 / z, 0), { color = color, stroke_width = 2 / z }))
+    if k % 2 == 0 then
+      if math.abs(v) < 1e-9 then v = 0 end
+      g:add(m.Tex(fmt(v, 1), { font_size = 22 }):scale(1 / z):next_to(p, dir, 0.18 / z))
+    end
+  end
+  return g
+end
+local function fine_rulers(main_in, main_out, a, b)
+  return m.VGroup(fine_ruler(main_in, a, b, m.BLUE, m.UP),
+    fine_ruler(main_out, max(a, main_out.x_min), b, m.GREY_B, m.DOWN))
+end
+
+--- `orbit_dots` lines for dots around `c` on `main_in` and `fc` on
+--- `main_out`, laid out as they show in the displays (dots fall straight
+--- from one display into the other) and placed back into the windows.
+local function zoom_lines(main_in, main_out, c, fc)
+  local z = zoom_of(main_in)
+  local a_in, a_out = main_in:n2p(c), main_out:n2p(fc)
+  return {
+    pin = function(x) return m.vec((x - c) * MAG, ZIN_Y, 0) end,
+    pout = function(y) return m.vec((y - fc) * MAG, ZOUT_Y, 0) end,
+    ok_in = function(x) return math.abs(x - c) <= SEEN end,
+    ok_out = function(y) return math.abs(y - fc) <= SEEN end,
+    clamp = function(x) return max(min(c, fc) - 1.15 * SEEN, min(max(c, fc) + 1.15 * SEEN, x)) end,
+    place = function(p)
+      if math.abs(p[2] - ZIN_C[2]) <= DISP_H / 2 then return a_in + (p - m.vec(0, ZIN_Y, 0)) / z end
+      if math.abs(p[2] - ZOUT_C[2]) <= DISP_H / 2 then return a_out + (p - m.vec(0, ZOUT_Y, 0)) / z end
+    end,
+    z = z,
+  }
+end
+
+local function zoom_dots(f, c, n_side, tracker, lines, iterations)
   local xs = {}
-  for i = -n_side, n_side do xs[#xs + 1] = c + h * i / n_side end
+  for i = -n_side, n_side do xs[#xs + 1] = c + H * i / n_side end
   local colors = m.color_gradient({ m.RED, m.YELLOW }, #xs)
   local ghosts = m.VGroup()
-  for i, x in ipairs(xs) do ghosts:add(m.Dot(lines.pin(x), { radius = 0.05, color = colors[i], fill_opacity = 0.3 })) end
-  return m.VGroup(ghosts, orbit_dots(orbits_of(f, xs, iterations or 1), colors, tracker, lines, 0.05, iterations ~= nil))
+  for i, x in ipairs(xs) do
+    ghosts:add(m.Dot(lines.place(lines.pin(x)), { radius = 0.05 / lines.z, color = colors[i], fill_opacity = 0.3 }))
+  end
+  return m.VGroup(ghosts, orbit_dots(orbits_of(f, xs, iterations or 1), colors, tracker, lines, 0.05 / lines.z,
+    iterations ~= nil))
+end
+
+--- Plays the displays popping out of the frames (with `anims`) and keeps
+--- them on screen.
+local function pop_out(...)
+  scene:add(back_in, back_out)
+  scene:play(scene:get_zoomed_display_pop_out_animation({ camera = cam_in }),
+    scene:get_zoomed_display_pop_out_animation({ camera = cam_out }), ...)
+  scene:activate_zooming({ camera = cam_in })
+  scene:activate_zooming({ camera = cam_out })
+end
+
+--- Fades the zoomed views out with `list`.
+local function zoom_out(list)
+  for _, mob in ipairs({ cam_in.frame, cam_out.frame, disp_in, disp_out }) do list[#list + 1] = mob end
+  fade_out(list)
+  scene:remove(back_in, back_out)
 end
 
 -------------------------------------------------------------------------------
@@ -221,27 +294,30 @@ scene:play(m.ChangeValue(xb, 1, { run_time = 1.5 }))
 scene:wait(1)
 
 -- Part 1c: zoomed views near x = 1 (stretch by 2) and x = 1/4 (squish by 1/2).
-local H = 0.1
-local zoom1, zlines1 = zoom_view(in1, out1, 1, 1, H)
+local ruler1 = fine_rulers(in1, out1, 0, 1.15)
 local zmap1 = m.ValueTracker(0)
-local zdots1 = zoom_dots(square, 1, H, 12, zmap1, zlines1)
+local zdots1 = zoom_dots(square, 1, 12, zmap1, zoom_lines(in1, out1, 1, 1))
 local sub1d = tex('\\text{zoomed in near } x = 1', 3.55, { font_size = 30 })
 local word1 = tex('\\text{stretched by } 2 = \\tfrac{df}{dx}(1)', 3.55, { font_size = 30, color = m.YELLOW })
-fade_out({ stretch, deriv1, sub1c })
-scene:play(m.FadeIn(panel), m.FadeIn(zoom1), m.FadeIn(zdots1), m.FadeIn(sub1d))
+aim(in1, out1, 1, 1)
+scene:play(m.FadeOut(stretch), m.FadeOut(deriv1), m.FadeOut(sub1c),
+  scene:get_zoom_in_animation({ camera = cam_in, run_time = 1 }),
+  scene:get_zoom_in_animation({ camera = cam_out, run_time = 1 }))
+pop_out(m.FadeIn(ruler1), m.FadeIn(zdots1), m.FadeIn(sub1d))
 scene:play(m.ChangeValue(zmap1, 1, { run_time = 2.5 }), m.FadeOut(sub1d), m.FadeIn(word1))
 scene:wait(1.5)
 
-local zoom2, zlines2 = zoom_view(in1, out1, 0.25, 0.0625, H)
+-- The cameras pan to x = 1/4 and its image 1/16.
 local zmap2 = m.ValueTracker(0)
-local zdots2 = zoom_dots(square, 0.25, H, 12, zmap2, zlines2)
+local zdots2 = zoom_dots(square, 0.25, 12, zmap2, zoom_lines(in1, out1, 0.25, 0.0625))
 local sub1e = tex('\\text{zoomed in near } x = \\tfrac14', 3.55, { font_size = 30 })
 local word2 = tex('\\text{squished by } \\tfrac12 = \\tfrac{df}{dx}(\\tfrac14)', 3.55, { font_size = 30, color = m.YELLOW })
-scene:play(m.FadeOut(zoom1), m.FadeOut(zdots1), m.FadeOut(word1), m.FadeIn(zoom2), m.FadeIn(zdots2), m.FadeIn(sub1e))
+scene:play(m.FadeOut(zdots1), m.FadeOut(word1), m.FadeIn(zdots2), m.FadeIn(sub1e),
+  aim(in1, out1, 0.25, 0.0625, true))
 scene:play(m.ChangeValue(zmap2, 1, { run_time = 2.5 }), m.FadeOut(sub1e), m.FadeIn(word2))
 scene:wait(1.5)
 
-fade_out({ zoom2, zdots2, word2, panel, dots1, ghosts1, title1, in1, out1, tags1 })
+zoom_out({ zdots2, word2, ruler1, dots1, ghosts1, title1, in1, out1, tags1 })
 
 -------------------------------------------------------------------------------
 -- Part 2: f(x) = 1 + 1/x, applied again and again.
@@ -288,24 +364,25 @@ scene:play(m.FadeIn(phi_mark), m.FadeIn(psi_mark))
 scene:wait(1.5)
 
 -- Zoomed in on phi: neighbours are squished by 1/phi^2 and flipped, each time.
-local zoom3, zlines3 = zoom_view(in2, out2, PHI, PHI, H)
+local ruler2 = fine_rulers(in2, out2, -0.75, 1.75)
 local ziter3 = m.ValueTracker(0)
-local zdots3 = zoom_dots(g, PHI, H, 16, ziter3, zlines3, 4)
+local zdots3 = zoom_dots(g, PHI, 16, ziter3, zoom_lines(in2, out2, PHI, PHI), 4)
 local sub2a = tex("f'(\\varphi) = -\\tfrac{1}{\\varphi^2} \\approx -0.382", 3.5, { font_size = 30, color = m.YELLOW })
-scene:play(m.FadeOut(fixed_text), m.FadeIn(sub2a), m.FadeIn(panel), m.FadeIn(zoom3), m.FadeIn(zdots3))
+aim(in2, out2, PHI, PHI)
+pop_out(m.FadeOut(fixed_text), m.FadeIn(sub2a), m.FadeIn(cam_in.frame), m.FadeIn(cam_out.frame),
+  m.FadeIn(ruler2), m.FadeIn(zdots3))
 scene:play(m.ChangeValue(ziter3, 3, { run_time = 6, rate_func = m.linear }))
 scene:wait(1)
 
--- Zoomed in on -1/phi: neighbours are stretched by phi^2 and flipped.
-local zoom4, zlines4 = zoom_view(in2, out2, PSI, PSI, H)
+-- The cameras pan to -1/phi: neighbours are stretched by phi^2 and flipped.
 local ziter4 = m.ValueTracker(0)
-local zdots4 = zoom_dots(g, PSI, H, 20, ziter4, zlines4, 3)
+local zdots4 = zoom_dots(g, PSI, 20, ziter4, zoom_lines(in2, out2, PSI, PSI), 3)
 local sub2b = tex("f'(-\\tfrac{1}{\\varphi}) = -\\varphi^2 \\approx -2.618", 3.5, { font_size = 30, color = m.RED })
-scene:play(m.FadeOut(sub2a), m.FadeOut(zoom3), m.FadeOut(zdots3), m.FadeIn(sub2b), m.FadeIn(zoom4), m.FadeIn(zdots4))
+scene:play(m.FadeOut(sub2a), m.FadeOut(zdots3), m.FadeIn(sub2b), m.FadeIn(zdots4), aim(in2, out2, PSI, PSI, true))
 scene:play(m.ChangeValue(ziter4, 2, { run_time = 4, rate_func = m.linear }))
 scene:wait(1)
 
-fade_out({ sub2b, zoom4, zdots4, panel, phi_mark, psi_mark, in2, out2, tags2 })
+zoom_out({ sub2b, zdots4, ruler2, phi_mark, psi_mark, in2, out2, tags2 })
 
 -------------------------------------------------------------------------------
 -- Part 3: the same iteration as a cobweb on the graph of f.

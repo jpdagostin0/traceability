@@ -864,7 +864,14 @@ with mobject queries answering for time `t`, for numbers in the text.
   `get_zoomed_display_pop_out_animation` and `get_zoom_factor` are manim's.
   The display draws the scene a second time, mapped from the frame onto the
   display (stretched if their aspects differ, strokes and dots magnified)
-  and cut to it with `pl:clip`; the display and frame leave themselves out.
+  and cut to it with `pl:clip`; displays and frames leave themselves out.
+  Extension (manim has one zoomed camera): `scene:add_zoomed_camera(opts)`
+  returns another `camera, display` pair, its options defaulting to the
+  scene's; `activate_zooming`, `get_zoom_in_animation` and
+  `get_zoomed_display_pop_out_animation` take it as `{ camera = c }`,
+  `get_zoom_factor(c)` as an argument, and `display.camera` names it.
+  `scene.zoomed_cameras` lists every camera. Calculus chapter 12 shows an
+  input window above its image this way.
 - `scene:install()` defines `pipeline.conf` (duration = the scene's length,
   no looping, view, camera keys) and `pipeline.draw`; a `conf` or `draw` the
   script already defined runs after the scene's. `scene:configure(t)` and
