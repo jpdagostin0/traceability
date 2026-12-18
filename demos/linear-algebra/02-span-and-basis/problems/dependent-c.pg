@@ -1,0 +1,31 @@
+## Adapted from 3Blue1Brown's "Linear combinations, span, and basis vectors" (Essence of linear
+## algebra, chapter 2). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$p = random(1, 5, 1);
+$k = random(2, 3, 1);
+$s = non_zero_random(-4, 4, 1);
+$q = $k * $p;
+$r = $k * $s;
+$c = Real($s);
+
+BEGIN_PGML
+Find [`c`] so that [`([$p], c)`] and [`([$q], [$r])`] are linearly dependent.
+
+[`c =`] [_]{$c}{8}
+END_PGML
+
+BEGIN_PGML_HINT
+Two vectors in the plane are dependent when one is a multiple of the other.
+Which multiple of [`([$p], c)`] has first entry [`[$q]`]?
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`([$q], [$r]) = [$k]\,([$p], c)`] needs [`[$k]c = [$r]`], so [`c = [$c]`], making
+[`([$p], [$c]) = \tfrac{1}{[$k]}([$q], [$r])`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

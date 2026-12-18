@@ -1,0 +1,33 @@
+## Adapted from 3Blue1Brown's "Linear combinations, span, and basis vectors" (Essence of linear
+## algebra, chapter 2). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$m = random(2, 4, 1);
+$k = list_random(-3, -2, 2, 3);
+$v1 = $k;
+$v2 = $k * $m;
+$line = Formula("$m x");
+
+BEGIN_PGML
+Do [`(1, [$m])`] and [`([$v1], [$v2])`] span the plane? Describe their span.
+
+[`([$v1], [$v2]) =`] [_]{$k}{6} [`\cdot (1, [$m])`]
+
+Their span is the line [`y =`] [_]{$line}{10}
+END_PGML
+
+BEGIN_PGML_HINT
+Is one vector a multiple of the other? Every combination of the two is then a
+multiple of one of them.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+No. [`([$v1], [$v2]) = [$k]\,(1, [$m])`], so every combination
+[`a(1, [$m]) + b([$v1], [$v2]) = (a + ([$k])b)\,(1, [$m])`] is a multiple of
+[`(1, [$m])`]: the span is the line [`y = [$m]x`], not the plane.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
