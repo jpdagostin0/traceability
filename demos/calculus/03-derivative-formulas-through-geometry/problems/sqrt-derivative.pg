@@ -1,0 +1,37 @@
+## Adapted from 3Blue1Brown's "Derivative formulas through geometry" (Essence
+## of Calculus, chapter 3). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$k = random(3, 9, 1);
+$A = $k**2;
+$dx = list_random(0.01, 0.02);
+$d = Formula("1/(2 sqrt(x))");
+$ds = Real($dx / (2 * $k));
+
+BEGIN_PGML
+Let [`f(x) = \sqrt{x}`] be the side of a square of area [`x`]. Grow the area
+by [`dx`]: the side grows by some [`ds`], and the new area is the old square
+plus two thin strips (and a negligible corner). Use that picture to find the
+derivative, the power rule for [`n = \tfrac12`].
+
+[`\dfrac{d\sqrt{x}}{dx} =`] [_]{$d}{14}
+
+When the area of a [`[$k] \times [$k]`] square grows by [`[$dx]`], its side
+grows by about [_]{$ds}{10}
+END_PGML
+
+BEGIN_PGML_HINT
+Each strip is [`s`] long and [`ds`] wide, where [`s = \sqrt{x}`]. Write [`dx`]
+in terms of [`ds`], then divide.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+With side [`s = \sqrt{x}`], [`dx \approx 2s\,ds`] (two strips), so
+[`ds/dx = 1/(2s) = 1/(2\sqrt{x})`], which is [`\tfrac12 x^{-1/2}`]. For
+[`x = [$A]`], [`s = [$k]`] and [`ds \approx [$dx]/(2 \cdot [$k]) = [$ds]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

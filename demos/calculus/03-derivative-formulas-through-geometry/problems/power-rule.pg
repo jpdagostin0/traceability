@@ -1,0 +1,41 @@
+## Adapted from 3Blue1Brown's "Derivative formulas through geometry" (Essence
+## of Calculus, chapter 3). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$n = random(3, 6, 1);
+$m = random(2, 3, 1);
+$a = random(1, 2, 1);
+$n1 = $n - 1;
+$m1 = $m + 1;
+$dp = Formula("$n x^$n1");
+$dq = Formula("-$m x^(-$m1)");
+$vp = Real($n * $a**$n1);
+$vq = Real(-$m * $a**(-$m1));
+
+BEGIN_PGML
+Use the power rule [`\frac{d}{dx}\,x^n = n x^{n-1}`].
+
+[`\dfrac{d}{dx}\,x^{[$n]} =`] [_]{$dp}{12}
+
+Its value at [`x = [$a]`]: [_]{$vp}{8}
+
+[`\dfrac{d}{dx}\,x^{-[$m]} =`] [_]{$dq}{12}
+
+Its value at [`x = [$a]`]: [_]{$vq}{8}
+END_PGML
+
+BEGIN_PGML_HINT
+The rule also holds for negative exponents: bring the exponent down and
+lower it by one, so [`-[$m]`] becomes [`-[$m1]`]. Type negative powers with
+parentheses, like [|x^(-7)|].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\frac{d}{dx}\,x^{[$n]} = [$n]x^{[$n1]}`], which is [`[$vp]`] at [`x = [$a]`];
+[`\frac{d}{dx}\,x^{-[$m]} = -[$m]x^{-[$m1]}`], which is [`[$vq]`] there.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

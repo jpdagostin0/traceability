@@ -1,0 +1,42 @@
+## Adapted from 3Blue1Brown's "Derivative formulas through geometry" (Essence
+## of Calculus, chapter 3). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$x = random(2, 4, 1);
+$h = list_random(0.1, 0.2);
+$y = $x + $h;
+$x2 = $x**2;
+$slabs = Real(3 * $x2 * $h);
+$rods = Real(3 * $x * $h**2);
+$corner = Real($h**3);
+$total = Real($y**3 - $x**3);
+
+BEGIN_PGML
+Using the cube picture, [`([$y])^3 - [$x]^3`] is made of three slabs, three
+rods and a corner cube. Compute each part.
+
+The three slabs together: [_]{$slabs}{8}
+
+The three rods together: [_]{$rods}{8}
+
+The corner: [_]{$corner}{8}
+
+Total: [`([$y])^3 - [$x]^3 =`] [_]{$total}{8}
+END_PGML
+
+BEGIN_PGML_HINT
+A slab is [`x \times x \times dx`], a rod [`x \times dx \times dx`], the corner
+[`dx \times dx \times dx`], with [`x = [$x]`] and [`dx = [$h]`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+Slabs [`3 \cdot [$x2] \cdot [$h] = [@ 3 * $x2 * $h @]`], rods
+[`3 \cdot [$x] \cdot [@ $h**2 @] = [@ 3 * $x * $h**2 @]`], corner
+[`[@ $h**3 @]`]; total
+[`[@ 3 * $x2 * $h + 3 * $x * $h**2 + $h**3 @] = [@ $y**3 @] - [@ $x**3 @]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
