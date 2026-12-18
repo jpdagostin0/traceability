@@ -2,11 +2,17 @@
 // lifetime and moves it between panels without restarting the app.
 import viewWasm from '../wasm/view/pipeline_view_bg.wasm?url';
 import { presentByReadback, wantsReadback } from './readback';
+import type { ViewProgress } from './types';
 
-/** How far the view got in starting, as reported to the engine. */
+/**
+ * Size of the view's wasm in bytes, read at build time (vite.config.ts); 0
+ * when it was missing. Compressed responses carry no usable Content-Length.
+ */
+declare const __VIEW_WASM_BYTES__: number;
+
+/** How far the view got in starting, as reported to the engine; it says when it is ready itself. */
 export type ViewStatus =
-  | { status: 'loading' }
-  | { status: 'ready'; adapter: string }
+  | { status: 'loading'; progress: ViewProgress }
   | { status: 'unsupported' | 'failed'; message: string };
 
 type ViewModule = typeof import('../wasm/view/pipeline_view.js');
@@ -14,14 +20,40 @@ type ViewModule = typeof import('../wasm/view/pipeline_view.js');
 /** Name of the DOM event the view dispatches on `window` when it panics. */
 const panicEvent = 'pipeline-view-panic';
 
+/** Download progress is reported in steps of this many bytes (0.1 MB, what the label shows). */
+const progressStep = 100_000;
+
+/** The wasm's size: the response's when it is not compressed, else the one read at build time. */
+function expectedSize(response: Response): number | null {
+  const length = Number(response.headers.get('Content-Length'));
+  if (!response.headers.get('Content-Encoding') && length > 0) return length;
+  return __VIEW_WASM_BYTES__ > 0 ? __VIEW_WASM_BYTES__ : null;
+}
+
 /**
- * Downloads and compiles the view's wasm; compiling streams off the main
- * thread. Undefined when streaming fails (e.g. a server without the wasm
- * MIME type): the module's own loader then fetches it again.
+ * Downloads and compiles the view's wasm, counting the bytes as they
+ * arrive; compiling streams off the main thread. Undefined when that fails
+ * (bad response, network error): the module's own loader then tries again.
  */
-async function compileView(signal: AbortSignal): Promise<WebAssembly.Module | undefined> {
+async function compileView(signal: AbortSignal, onProgress: (progress: ViewProgress) => void): Promise<WebAssembly.Module | undefined> {
   try {
-    return await WebAssembly.compileStreaming(fetch(viewWasm, { signal }));
+    const response = await fetch(viewWasm, { signal });
+    if (!response.ok || !response.body) return undefined;
+    const total = expectedSize(response);
+    let loaded = 0;
+    const counted = response.body.pipeThrough(
+      new TransformStream<Uint8Array, Uint8Array>({
+        transform(chunk, controller) {
+          const before = Math.floor(loaded / progressStep);
+          loaded += chunk.byteLength;
+          if (Math.floor(loaded / progressStep) !== before) onProgress({ stage: 'download', loaded, total });
+          controller.enqueue(chunk);
+        },
+        flush: () => onProgress({ stage: 'compile', loaded, total }),
+      }),
+    );
+    // A fresh response: the server's may lack the MIME type compileStreaming insists on.
+    return await WebAssembly.compileStreaming(new Response(counted, { headers: { 'Content-Type': 'application/wasm' } }));
   } catch (error) {
     if (signal.aborted) throw error;
     return undefined;
@@ -116,7 +148,10 @@ export class ViewHost {
     }
     // The view's code downloads and compiles while the adapter is checked and the editors start.
     const download = new AbortController();
-    const loading = Promise.all([import('../wasm/view/pipeline_view.js'), compileView(download.signal)]);
+    const report = (progress: ViewProgress) => {
+      if (!download.signal.aborted) this.onStatus({ status: 'loading', progress });
+    };
+    const loading = Promise.all([import('../wasm/view/pipeline_view.js'), compileView(download.signal, report)]);
     loading.catch(() => undefined);
     // The adapter Bevy will pick too (it asks for high performance).
     const adapter = await gpu.requestAdapter({ powerPreference: 'high-performance' }).catch(() => null);
@@ -142,6 +177,7 @@ export class ViewHost {
       // Instantiated right away: the editors have mounted by the time the
       // module arrives, and waiting for an idle period only added blocking time.
       const [module, compiled] = await loading;
+      report({ stage: 'gpu', loaded: 0, total: null });
       await module.default(compiled && { module_or_path: compiled });
       module.run(`#${this.canvas.id}`, (bytes: Uint8Array) => this.onEvent(bytes));
       this.module = module;

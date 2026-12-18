@@ -69,6 +69,7 @@ export function createEngine(options: EngineOptions = {}): Engine {
   let state: EngineState = {
     status: 'loading',
     statusMessage: null,
+    progress: { stage: 'download', loaded: 0, total: null },
     adapter: null,
     info: null,
     time: 0,
@@ -122,9 +123,8 @@ export function createEngine(options: EngineOptions = {}): Engine {
   const view = new ViewHost(
     (bytes) => onViewEvent(bytes),
     (status: ViewStatus) => {
-      if (status.status === 'ready') set({ status: 'ready', statusMessage: null, adapter: status.adapter });
-      else if (status.status === 'loading') set({ status: 'loading', statusMessage: null });
-      else set({ status: status.status, statusMessage: status.message });
+      if (status.status === 'loading') set({ status: 'loading', statusMessage: null, progress: status.progress });
+      else set({ status: status.status, statusMessage: status.message, progress: null });
     },
   );
   const layer = new AnnotationLayer({
@@ -345,7 +345,7 @@ export function createEngine(options: EngineOptions = {}): Engine {
 
   function onViewEvent(bytes: Uint8Array) {
     const event = decodeViewEvent(bytes);
-    if (event?.kind === 'ready') set({ status: 'ready', statusMessage: null, adapter: event.adapter });
+    if (event?.kind === 'ready') set({ status: 'ready', statusMessage: null, progress: null, adapter: event.adapter });
     else if (event?.kind === 'pick') onPick(event.pick);
     else if (event?.kind === 'camera') set({ camera: event.pose });
     else if (event?.kind === 'moved') callouts.setCamera({ pose: event.pose, fov: event.fov, orthographic: event.orthographic });

@@ -1,3 +1,4 @@
+import { statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
@@ -5,6 +6,14 @@ import { luaLanguageServer } from "./plugins/luaLanguageServer.ts";
 
 const wasi = fileURLToPath(new URL("./src/engine/wasi.ts", import.meta.url));
 const demos = fileURLToPath(new URL("../demos", import.meta.url));
+const viewWasm = fileURLToPath(new URL("./src/wasm/view/pipeline_view_bg.wasm", import.meta.url));
+
+/**
+ * The view's wasm size, for the loading screen's progress bar: served
+ * compressed, the response's Content-Length is not the byte count the page
+ * reads. 0 when the wasm has not been built.
+ */
+const viewWasmBytes = statSync(viewWasm, { throwIfNoEntry: false })?.size ?? 0;
 
 /**
  * Vite watches only its root and the files it has loaded, so a chapter
@@ -45,6 +54,7 @@ const fontDisplaySwap = {
 export default defineConfig({
   base: "./",
   plugins: [react(), luaLanguageServer(), watchDemos()],
+  define: { __VIEW_WASM_BYTES__: JSON.stringify(viewWasmBytes) },
   resolve: {
     // The script stage links WASI libc; its imports resolve to a browser shim.
     alias: { wasi_snapshot_preview1: wasi },

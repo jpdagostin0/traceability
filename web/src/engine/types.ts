@@ -3,6 +3,16 @@
 /** Whether the 3D view is up; scripts run in every state. */
 export type EngineStatus = 'loading' | 'ready' | 'unsupported' | 'failed';
 
+/** How far the 3D view got in starting, while the status is `loading`. */
+export interface ViewProgress {
+  /** Downloading the view's wasm, compiling what is left of it, or waiting for the first frame. */
+  stage: 'download' | 'compile' | 'gpu';
+  /** Bytes of the wasm downloaded so far. */
+  loaded: number;
+  /** The wasm's size in bytes; null when it is not known. */
+  total: number | null;
+}
+
 /** How a track moves from one keyframe to the next. */
 export type Easing = 'linear' | 'step' | 'smooth' | 'in' | 'out';
 
@@ -173,6 +183,8 @@ export interface EngineState {
   status: EngineStatus;
   /** Why the engine is `unsupported` or `failed`. */
   statusMessage: string | null;
+  /** Where the view's start-up is; null once it is no longer `loading`. */
+  progress: ViewProgress | null;
   /** WebGPU adapter name once the view is up. */
   adapter: string | null;
   /** Null until a script has loaded successfully. */
