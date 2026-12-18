@@ -118,7 +118,9 @@ in `chapter.tex` with `\pgproblem{<name>}`, usually after
 ```
 
 The reader numbers them Exercise 7.1, 7.2, ... and shows answer blanks with
-a live preview, Check, Show hint, Show answer and New version. They are
+a live preview, Check, Show hint, Show answer and New version (the PDF
+export prints the version on screen with blank lines, and Compiled > Include
+answers adds the answers and solutions at the end; hints never print). They are
 written in a **subset of PG and PGML** that a real WeBWorK server accepts as
 it is, so a problem can be copied into a WeBWorK course or a PreTeXt book.
 Anything outside the subset is an error naming the line (shown in the page

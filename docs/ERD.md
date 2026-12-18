@@ -191,7 +191,8 @@ rendered from HTML are drawn onto its surface.
   `\pgproblem{name}`: answer blanks with a live typeset preview, Check (per
   blank correct, incorrect, partial or the parse error), Show hint, Show
   answer and New version (new random numbers). The same works in the
-  Playground from the project files. Anything outside the subset is an error
+  Playground from the project files. The PDF prints them as a hardcopy of
+  the version on screen, optionally with an answer key at the end. Anything outside the subset is an error
   naming the line, and `npm test` runs every problem with many seeds.
 
 ## 2. Architecture
@@ -1032,6 +1033,16 @@ page rendered at print resolution and split into pages only between blocks
 (never through a line, equation or figure). Embedded views are rendered at their full still
 resolution. The file name is the slugged `\title`.
 
+WeBWorK problems print like a WeBWorK hardcopy (`web/src/webwork/print.tsx`,
+styles in `print.css`): the statement in the version on screen (each shown
+problem registers its seeded run under the `data-pg-shown` id of its section,
+`webwork/shown.ts`), every answer blank a line as wide as its input (numbered
+when the problem has several), and no inputs, buttons, previews, verdicts or
+hint. Compiled > Include answers (a check item, off on every page load, not
+stored; the tile-bar button follows it and says so in its tooltip) ends the
+document with an "Answers" section: per exercise, by its number, the correct
+answers in blank order and the solution. Hints never print.
+
 ### Video
 
 Render > Export Video (`web/src/video/`) opens a dialog: range (whole
@@ -1091,7 +1102,7 @@ show as a short notice at the end of the bar.
 | Windows | a check item per tile (hiding removes it from the mosaic, showing puts it back beside its usual neighbour, e.g. Console below Lua); Reset layout |
 | File | Export… (`.trace`), Import…, Save Project (asks for a name the first time), Copy Project… (save as a new project under a new name and continue in it), New Project |
 | Render | Export PNG (1920 x 1440), Export OBJ, Export Video… |
-| Compiled | Export PDF |
+| Compiled | Export PDF, Include answers (WeBWorK answer key at the end of the PDF; off by default, not stored) |
 | LaTeX | Packages… (what the KaTeX-based typesetter supports, with buttons adding `\usepackage` for amsmath, amssymb, graphicx), Embed View |
 | Camera | Add Position to Timeline, Reset, Front, Side, Top, Isometric, Fit |
 | Annotate | Text, Draw, Label (checked when active; choosing it again returns to orbit), Eraser (clears the viewport's lines in `pipeline.annotate`), pen colour swatches |

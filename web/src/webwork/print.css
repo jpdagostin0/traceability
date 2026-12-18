@@ -1,0 +1,46 @@
+/* WeBWorK problems in the PDF export's print copy (.tex-print, always black on white). */
+.pg-problem.pg-print {
+  border-color: color-mix(in srgb, var(--tex-ink) 25%, transparent);
+  border-left-color: var(--tex-ink);
+}
+
+/* An answer blank on paper: a line as wide as the input it stands for. */
+.pg-print-blank {
+  display: inline-block;
+  position: relative;
+  max-width: 100%;
+  height: 1.2em;
+  margin: 0 var(--space-1);
+  border-bottom: 1px solid var(--tex-ink);
+  vertical-align: baseline;
+}
+
+.pg-print-blank-number {
+  position: absolute;
+  bottom: 0;
+  left: var(--space-0);
+  color: var(--tex-ink);
+  font-size: var(--text-sm);
+  line-height: 1.2;
+}
+
+.tex-page .pg-key-title {
+  margin-bottom: var(--space-2);
+}
+
+.pg-key-entry {
+  margin: var(--space-3) 0;
+  break-inside: avoid;
+}
+
+.pg-key-entry .pg-answers {
+  margin: var(--space-1) 0;
+}
+
+.pg-key-entry .pg-answers > li {
+  margin: var(--space-1) 0;
+}
+
+.pg-key-solution {
+  margin-top: var(--space-2);
+}
