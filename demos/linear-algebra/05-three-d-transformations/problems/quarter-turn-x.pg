@@ -1,0 +1,43 @@
+## Adapted from 3Blue1Brown's "Three-dimensional linear transformations" (Essence of linear
+## algebra, chapter 5). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$a = non_zero_random(-4, 4, 1);
+$b = non_zero_random(-4, 4, 1);
+$c = non_zero_random(-4, 4, 1);
+$col1 = Vector(1, 0, 0);
+$col2 = Vector(0, 0, 1);
+$col3 = Vector(0, -1, 0);
+$image = Vector($a, -$c, $b);
+
+BEGIN_PGML
+Find the matrix of the quarter turn about the [`x`]-axis that takes
+[`\hat\jmath`] to [`\hat k`]: give its columns.
+
+First column: [_]{$col1}{12}
+
+Second column: [_]{$col2}{12}
+
+Third column: [_]{$col3}{12}
+
+The turn sends [`([$a], [$b], [$c])`] to [_]{$image}{12}
+
+Enter vectors with angle brackets, like [|<1, 2, 3>|].
+END_PGML
+
+BEGIN_PGML_HINT
+Points on the axis stay put. In the [`yz`]-plane the turn acts like the
+quarter turn of the plane: [`\hat\jmath \mapsto \hat k`], and [`\hat k`] goes a
+further quarter turn on.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\hat\imath`] stays, [`\hat\jmath \mapsto \hat k`] and [`\hat k \mapsto -\hat\jmath`]:
+[``\begin{bmatrix} 1 & 0 & 0 \\ 0 & 0 & -1 \\ 0 & 1 & 0 \end{bmatrix},
+\qquad ([$a], [$b], [$c]) \mapsto [$a]\,\hat\imath + ([$b])\,\hat k + ([$c])\,(-\hat\jmath) = [$image].``]
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

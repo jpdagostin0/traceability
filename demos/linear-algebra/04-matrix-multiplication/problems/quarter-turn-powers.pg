@@ -1,0 +1,39 @@
+## Adapted from 3Blue1Brown's "Matrix multiplication as composition" (Essence of linear
+## algebra, chapter 4). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$n = random(4, 11, 1);
+$m = $n % 4;
+# cos and sin of m quarter turns, exactly.
+$c = (1 - $m % 2) * (1 - $m);
+$s = ($m % 2) * (2 - $m);
+$sq1 = Vector(-1, 0);
+$sq2 = Vector(0, -1);
+$pw1 = Vector($c, $s);
+$pw2 = Vector(-$s, $c);
+
+BEGIN_PGML
+Let [`R = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}`], the quarter turn.
+
+[`R^2 = RR`]: first column [_]{$sq1}{10}, second column [_]{$sq2}{10}
+
+Now find [`R^{[$n]}`] without multiplying: first column [_]{$pw1}{10}, second
+column [_]{$pw2}{10}
+
+Enter the columns as vectors with angle brackets, like [|<1, 2>|].
+END_PGML
+
+BEGIN_PGML_HINT
+[`R^n`] turns the plane by [`n`] quarter turns. Four quarter turns are a full turn.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`R^2 = \begin{bmatrix} -1 & 0 \\ 0 & -1 \end{bmatrix}`], a half turn. Four quarter
+turns are a full turn, so [`R^4 = I`], and [`R^{[$n]} = R^{[$m]}`]
+([`[$n] = 4 \cdot [@ ($n - $m) / 4 @] + [$m]`]) [`= \begin{bmatrix} [$c] & [@ -$s @] \\ [$s] & [$c] \end{bmatrix}`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

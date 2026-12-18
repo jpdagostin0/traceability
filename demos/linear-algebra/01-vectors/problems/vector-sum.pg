@@ -1,0 +1,35 @@
+## Adapted from 3Blue1Brown's "Vectors" (Essence of linear
+## algebra, chapter 1). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$a1 = non_zero_random(-5, 5, 1);
+$a2 = non_zero_random(-5, 5, 1);
+$b1 = non_zero_random(-5, 5, 1);
+$b2 = non_zero_random(-5, 5, 1);
+$sum = Vector($a1 + $b1, $a2 + $b2);
+
+BEGIN_PGML
+Compute [`\begin{bmatrix} [$a1] \\ [$a2] \end{bmatrix} + \begin{bmatrix} [$b1] \\ [$b2] \end{bmatrix}`]
+and draw the tip-to-tail picture.
+
+Sum: [_]{$sum}{12}
+
+Enter a vector with angle brackets, like [|<1, 2>|].
+END_PGML
+
+BEGIN_PGML_HINT
+Add the vectors entry by entry: the [`x`]-coordinates together and the
+[`y`]-coordinates together. In the picture, that is walking along the first arrow
+and then along the second.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[``\begin{bmatrix} [$a1] + ([$b1]) \\ [$a2] + ([$b2]) \end{bmatrix} = [$sum].``]
+Tip to tail: move the second arrow so that its tail sits at the tip of the first;
+the sum is the arrow from the origin to its new tip.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

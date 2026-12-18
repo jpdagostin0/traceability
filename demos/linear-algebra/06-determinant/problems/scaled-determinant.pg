@@ -1,0 +1,31 @@
+## Adapted from 3Blue1Brown's "The determinant" (Essence of linear
+## algebra, chapter 6). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$c = random(2, 4, 1);
+$cube = Real($c ** 3);
+$square = Real($c ** 2);
+
+BEGIN_PGML
+If [`M`] is [`3 \times 3`], how does [`\det([$c]M)`] compare with [`\det M`]?
+
+[`\det([$c]M) =`] [_]{$cube}{6} [`\cdot \det M`]
+
+And for a [`2 \times 2`] matrix [`N`]: [`\det([$c]N) =`] [_]{$square}{6} [`\cdot \det N`]
+END_PGML
+
+BEGIN_PGML_HINT
+[`[$c]M`] does what [`M`] does and then scales every edge by [`[$c]`]. How does
+that change volumes (or, in the plane, areas)?
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+Each of the three edges is multiplied by [`[$c]`], so volumes grow by
+[`[$c]^3`]: [`\det([$c]M) = [$cube]\det M`]. In the plane only two edges scale:
+[`\det([$c]N) = [$square]\det N`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

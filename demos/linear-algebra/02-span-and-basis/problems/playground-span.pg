@@ -1,0 +1,35 @@
+## Adapted from 3Blue1Brown's "Linear combinations, span, and basis vectors" (Essence of linear
+## algebra, chapter 2). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$a = random(1, 3, 1);
+$b = random(1, 3, 1);
+$x = 2 * $a - $b;
+$y = $a + $b;
+$ra = Real($a);
+$rb = Real($b);
+
+BEGIN_PGML
+In the Playground, change [|w2|] in the third segment of the scene to
+[`(-1, 1)`], which is not on the line through [`\vec v = (2, 1)`], and watch the dots
+leave the teal line: [`\vec v`] and the new [`\vec w_2`] span the whole plane. For
+example, reach the point [`([$x], [$y])`]:
+
+[`([$x], [$y]) = a\,\vec v + b\,\vec w_2`] with [`a =`] [_]{$ra}{6} and
+[`b =`] [_]{$rb}{6}.
+END_PGML
+
+BEGIN_PGML_HINT
+Entry by entry, [`2a - b = [$x]`] and [`a + b = [$y]`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+Adding the equations, [`3a = [@ $x + $y @]`], so [`a = [$a]`] and [`b = [$y] - [$a] = [$b]`].
+Since [`(2, 1)`] and [`(-1, 1)`] are not multiples of each other, every point can be
+reached this way, and the dots spread over the whole plane.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

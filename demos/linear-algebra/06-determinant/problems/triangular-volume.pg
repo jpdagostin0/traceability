@@ -1,0 +1,44 @@
+## Adapted from 3Blue1Brown's "The determinant" (Essence of linear
+## algebra, chapter 6). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->add(p => 'Real', q => 'Real', r => 'Real', s => 'Real', t => 'Real', u => 'Real');
+$a = random(1, 3, 1);
+$b = random(1, 3, 1);
+$c = random(2, 4, 1);
+$s = non_zero_random(-5, 5, 1);
+$t = non_zero_random(-5, 5, 1);
+$u = non_zero_random(-5, 5, 1);
+$vol = Real($a * $b * $c);
+$general = Formula("p q r");
+
+BEGIN_PGML
+What is the volume of the parallelepiped spanned by [`([$a], 0, 0)`],
+[`([$s], [$b], 0)`] and [`([$t], [$u], [$c])`]?
+
+Volume: [_]{$vol}{8}
+
+Why do the entries above the diagonal of the matrix with these columns not
+matter? For [`p, q, r > 0`], the parallelepiped spanned by [`(p, 0, 0)`],
+[`(s, q, 0)`] and [`(t, u, r)`] has volume [_]{$general}{12} (type products
+with [|*|], like [|p*q|]).
+END_PGML
+
+BEGIN_PGML_HINT
+The matrix with these columns is triangular. Sliding an edge parallel to the
+earlier edges is a shear, which changes no volume.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+The matrix
+[`\begin{bmatrix} [$a] & [$s] & [$t] \\ 0 & [$b] & [$u] \\ 0 & 0 & [$c] \end{bmatrix}`]
+is triangular. Shearing the second edge along the first and the third along the
+first two changes no volume and removes the entries above the diagonal, leaving a
+box with edges [`[$a]`], [`[$b]`], [`[$c]`]: volume [`[$a]\cdot [$b]\cdot [$c] = [$vol]`].
+In general the volume is [`pqr`], whatever [`s, t, u`] are.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

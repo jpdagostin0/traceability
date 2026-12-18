@@ -1,0 +1,43 @@
+## Adapted from 3Blue1Brown's "Three-dimensional linear transformations" (Essence of linear
+## algebra, chapter 5). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$col1 = Vector(-1, 1, 0);
+$col2 = Vector(-1, 0, 1);
+$col3 = Vector(1, 0, 1);
+$ari = Vector(0, 1, 1);
+
+BEGIN_PGML
+The chapter's composition section used
+[`A = \begin{bmatrix} 1 & 0 & 0 \\ 1 & 1 & -1 \\ 0 & 1 & 1 \end{bmatrix}`] and the
+quarter turn about the [`z`]-axis
+[`R = \begin{bmatrix} 0 & -1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1 \end{bmatrix}`], with
+[`AR = \begin{bmatrix} 0 & -1 & 0 \\ 1 & -1 & -1 \\ 1 & 0 & 1 \end{bmatrix}`].
+Compute [`RA`] ([`A`] first, then [`R`]) and compare.
+
+[`RA`]: first column [_]{$col1}{12}, second column [_]{$col2}{12}, third
+column [_]{$col3}{12}
+
+So [`RA`] sends [`\hat\imath`] to the first column above, while [`AR`] sends it to
+[_]{$ari}{12}
+
+Enter the columns as vectors with angle brackets, like [|<1, 2, 3>|].
+END_PGML
+
+BEGIN_PGML_HINT
+The columns of [`RA`] are [`R`] applied to the columns of [`A`]. [`R`] sends
+[`(x, y, z)`] to [`(-y, x, z)`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+The columns of [`RA`] are [`R(1, 1, 0) = (-1, 1, 0)`], [`R(0, 1, 1) = (-1, 0, 1)`] and
+[`R(0, -1, 1) = (1, 0, 1)`]:
+[``RA = \begin{bmatrix} -1 & -1 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 1 \end{bmatrix},``]
+which differs from [`AR`]: already [`AR\,\hat\imath = (0, 1, 1)`]. Order matters in
+space too.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

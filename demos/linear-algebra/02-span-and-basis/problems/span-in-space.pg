@@ -1,0 +1,35 @@
+## Adapted from 3Blue1Brown's "Linear combinations, span, and basis vectors" (Essence of linear
+## algebra, chapter 2). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->add(y => 'Real');
+$a = non_zero_random(-3, 4, 1);
+$b = non_zero_random(-3, 4, 1);
+$z = $a + $b;
+$plane = Formula("x + y");
+$ra = Real($a);
+$rb = Real($b);
+
+BEGIN_PGML
+In space, the combinations [`a(1, 0, 1) + b(0, 1, 1)`] fill a plane through the
+origin. A point [`(x, y, z)`] lies in it exactly when [`z =`] [_]{$plane}{10}
+(a formula in [`x`] and [`y`]).
+
+Is [`([$a], [$b], [$z])`] in the span of [`(1, 0, 1)`] and [`(0, 1, 1)`]? It is
+[`a(1, 0, 1) + b(0, 1, 1)`] with [`a =`] [_]{$ra}{6} and [`b =`] [_]{$rb}{6}.
+END_PGML
+
+BEGIN_PGML_HINT
+Work out [`a(1, 0, 1) + b(0, 1, 1)`] entry by entry.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`a(1, 0, 1) + b(0, 1, 1) = (a, b, a + b)`]: the third entry is the sum of the first
+two, so the span is the plane [`z = x + y`]. For [`([$a], [$b], [$z])`] the first two
+entries force [`a = [$a]`] and [`b = [$b]`], and [`[$a] + ([$b]) = [$z]`], so yes.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

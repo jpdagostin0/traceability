@@ -1,0 +1,35 @@
+## Adapted from 3Blue1Brown's "Linear transformations and matrices" (Essence of linear
+## algebra, chapter 3). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$line = Formula("2x");
+Context('Vector');
+$kernel = Vector(0, 0);
+
+BEGIN_PGML
+In the Playground, change [|A|] in the scene to
+[`\begin{bmatrix} 2 & -1 \\ 4 & -2 \end{bmatrix}`] (Lua lists the rows) and watch the
+grid.
+
+The whole grid collapses onto the line [`y =`] [_]{$line}{10}
+
+The vector [`(1, 2)`] lands on [_]{$kernel}{10} (enter a vector like [|<1, 2>|]).
+END_PGML
+
+BEGIN_PGML_HINT
+Where do [`\hat\imath`] and [`\hat\jmath`] land? Every output is a combination of
+those two columns.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+The columns [`(2, 4)`] and [`(-1, -2)`] both lie on the line [`y = 2x`], so every
+combination of them does too: the grid collapses onto that line. Since
+[`(-1, -2)`] is [`-\tfrac12`] of [`(2, 4)`],
+[`A(1, 2) = (2, 4) + 2\,(-1, -2) = (0, 0)`]: a whole line of vectors is squashed
+onto the origin.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

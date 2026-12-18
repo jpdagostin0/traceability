@@ -185,31 +185,10 @@ From now on, reading a matrix should call up this picture: a linear
 transformation, described by where it sends the basis vectors.
 
 \section*{Exercises}
-\begin{enumerate}
-  \item Write the matrix of the linear transformation with
-    $T(\hat\imath) = (2, -1)$ and $T(\hat\jmath) = (0, 3)$, and find $T(4, 1)$.
-  \item Compute $\begin{bmatrix} 3 & 1 \\ -2 & 4 \end{bmatrix}\begin{bmatrix} 2 \\ -1 \end{bmatrix}$
-    both as a combination of columns and with the row formula.
-  \item Which of these are linear: $T(x, y) = (x + 1, y)$;
-    $T(x, y) = (2y, x - y)$; $T(x, y) = (xy, y)$?
-  \item Find the matrix of the clockwise quarter turn.
-  \item In the Playground, change \texttt{A} in the scene to
-    $\begin{bmatrix} 2 & -1 \\ 4 & -2 \end{bmatrix}$ (Lua lists the rows)
-    and describe what happens to the grid.
-\end{enumerate}
-
-\subsection*{Answers}
-\begin{enumerate}
-  \item $\begin{bmatrix} 2 & 0 \\ -1 & 3 \end{bmatrix}$;
-    $T(4, 1) = 4(2, -1) + 1(0, 3) = (8, -1)$.
-  \item $2(3, -2) - 1(1, 4) = (5, -8)$; rows: $(6 - 1, -4 - 4)$.
-  \item Only the second, with matrix $\begin{bmatrix} 0 & 2 \\ 1 & -1 \end{bmatrix}$.
-    The first moves the origin. The third fails scaling: $T(2, 2) = (4, 2)$
-    but $2\,T(1, 1) = (2, 2)$.
-  \item $\hat\imath \mapsto (0, -1)$ and $\hat\jmath \mapsto (1, 0)$, so
-    $\begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix}$.
-  \item The columns $(2, 4)$ and $(-1, -2)$ lie on the line $y = 2x$, and the
-    whole grid collapses onto that line.
-\end{enumerate}
+\pgproblem{matrix-from-basis}
+\pgproblem{matrix-times-vector}
+\pgproblem{which-linear}
+\pgproblem{clockwise-quarter-turn}
+\pgproblem{playground-collapse}
 
 \end{document}

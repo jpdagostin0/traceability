@@ -1,0 +1,37 @@
+## Adapted from 3Blue1Brown's "Matrix multiplication as composition" (Essence of linear
+## algebra, chapter 4). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$k = random(2, 4, 1);
+$dr1 = Vector(0, $k);
+$dr2 = Vector(-1, 0);
+$rd1 = Vector(0, 1);
+$rd2 = Vector(-$k, 0);
+
+BEGIN_PGML
+Let [`D = \begin{bmatrix} 1 & 0 \\ 0 & [$k] \end{bmatrix}`], a vertical stretch, and
+[`R = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}`], the quarter turn. Compute
+[`DR`] and [`RD`] and describe each as "first ..., then ...".
+
+[`DR`]: first column [_]{$dr1}{10}, second column [_]{$dr2}{10}
+
+[`RD`]: first column [_]{$rd1}{10}, second column [_]{$rd2}{10}
+
+Enter the columns as vectors with angle brackets, like [|<1, 2>|].
+END_PGML
+
+BEGIN_PGML_HINT
+[`DR`] applies [`R`] first, so its first column is [`D`] applied to
+[`R\hat\imath = (0, 1)`]. Follow [`\hat\imath`] and [`\hat\jmath`] through both steps.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`DR = \begin{bmatrix} 0 & -1 \\ [$k] & 0 \end{bmatrix}`]: rotate, then stretch.
+[`RD = \begin{bmatrix} 0 & -[$k] \\ 1 & 0 \end{bmatrix}`]: stretch, then rotate.
+They differ, so the order matters.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

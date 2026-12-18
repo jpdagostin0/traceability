@@ -1,0 +1,42 @@
+## Adapted from 3Blue1Brown's "Three-dimensional linear transformations" (Essence of linear
+## algebra, chapter 5). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$row1 = Vector(1, 0, 1);
+$row2 = Vector(1, 1, 1);
+$row3 = Vector(0, 1, 0);
+$zero = Vector(0, 0, 0);
+
+BEGIN_PGML
+The scene's matrix is
+[`A = \begin{bmatrix} 1 & 0 & 0 \\ 1 & 1 & -1 \\ 0 & 1 & 1 \end{bmatrix}`]. In the
+Playground, change [|A|] so that [`\hat k`] lands on [`(1, 1, 0)`], the same place
+as [`\hat\imath`]. What are the new rows (Lua lists the rows)?
+
+First row: [_]{$row1}{12}
+
+Second row: [_]{$row2}{12}
+
+Third row: [_]{$row3}{12}
+
+What happens to the cube? The new [`A`] sends [`(1, 0, -1)`] to [_]{$zero}{12}
+
+Enter rows and vectors with angle brackets, like [|<1, 2, 3>|].
+END_PGML
+
+BEGIN_PGML_HINT
+Only the third column changes. For the last part, [`(1, 0, -1) = \hat\imath - \hat k`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+The columns become [`(1, 1, 0)`], [`(0, 1, 1)`] and [`(1, 1, 0)`], so the rows are
+[|{ 1, 0, 1 }, { 1, 1, 1 }, { 0, 1, 0 }|]. Then
+[`A(1, 0, -1) = (1, 1, 0) - (1, 1, 0) = (0, 0, 0)`]: a whole line goes to the
+origin, the three edges of the cube now lie in one plane, and the cube is squashed
+flat.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

@@ -163,24 +163,10 @@ multiplies areas first by $\det B$ and then by $\det A$, so
 \end{equation}
 
 \section*{Exercises}
-\begin{enumerate}
-  \item Find the area of the parallelogram spanned by $(3, 2)$ and $(1, 4)$.
-  \item Compute $AB$ for the matrices \eqref{eq:A} and \eqref{eq:B} and
-    check \eqref{eq:product} numerically.
-  \item For which $k$ does $\begin{bmatrix} k & 2 \\ 3 & k \end{bmatrix}$
-    squash the plane onto a line?
-  \item What is the volume of the parallelepiped spanned by $(1, 0, 0)$,
-    $(4, 2, 0)$ and $(2, 5, 3)$? Why do the entries above the diagonal not
-    matter?
-  \item If $M$ is $3\times 3$, how does $\det(2M)$ compare with $\det M$?
-\end{enumerate}
-
-\paragraph{Answers.} 1.~$3\cdot 4 - 1\cdot 2 = 10$.
-2.~$AB = \begin{bmatrix} -1 & 3 \\ 2 & 0 \end{bmatrix}$, whose determinant
-$-6$ equals $3\cdot(-2)$.
-3.~$k^2 - 6 = 0$, so $k = \pm\sqrt6$.
-4.~$6$: the matrix with these columns is triangular, and shearing parallel to
-the earlier edges changes no volume, so only $1\cdot 2\cdot 3$ remains.
-5.~Each of the three edges doubles, so $\det(2M) = 8\det M$.
+\pgproblem{parallelogram-area}
+\pgproblem{product-determinant}
+\pgproblem{squash-k}
+\pgproblem{triangular-volume}
+\pgproblem{scaled-determinant}
 
 \end{document}

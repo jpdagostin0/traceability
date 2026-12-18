@@ -1,0 +1,32 @@
+## Adapted from 3Blue1Brown's "The determinant" (Essence of linear
+## algebra, chapter 6). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$a = random(3, 5, 1);
+$b = random(0, 2, 1);
+$c = random(0, 2, 1);
+$d = random(3, 6, 1);
+$ad = $a * $d;
+$cb = $c * $b;
+$area = Real($ad - $cb);
+
+BEGIN_PGML
+Find the area of the parallelogram spanned by [`([$a], [$b])`] and [`([$c], [$d])`].
+
+Area: [_]{$area}{8}
+END_PGML
+
+BEGIN_PGML_HINT
+The area is the absolute value of the determinant of the matrix with these
+vectors as columns.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\det \begin{bmatrix} [$a] & [$c] \\ [$b] & [$d] \end{bmatrix} = [$a]\cdot [$d] - [$c]\cdot [$b] = [$area]`],
+which is positive, so the area is [`[$area]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
