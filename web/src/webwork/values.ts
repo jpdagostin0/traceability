@@ -5,7 +5,7 @@ import type { MathNode } from 'mathjs';
 import { reduce } from './reduce';
 
 /** The contexts a problem may select with `Context('...')`. */
-export const contextNames = ['Numeric', 'Interval', 'Vector'] as const;
+export const contextNames = ['Numeric', 'Interval', 'Vector', 'Matrix'] as const;
 export type ContextName = (typeof contextNames)[number];
 
 /** Answer-checking flags, with WeBWorK's defaults. */
@@ -32,7 +32,7 @@ const defaultFlags: Flags = { tolerance: 0.001, tolType: 'relative', zeroLevel: 
 export function createContext(name: ContextName): Context {
   return {
     name,
-    variables: name === 'Vector' ? ['x', 'y', 'z'] : ['x'],
+    variables: name === 'Vector' || name === 'Matrix' ? ['x', 'y', 'z'] : ['x'],
     flags: { ...defaultFlags, limits: [...defaultFlags.limits] },
   };
 }
@@ -73,8 +73,14 @@ export interface Point {
   items: (Real | FormulaValue)[];
   context: Context;
 }
+/** A matrix in the Matrix context, row by row; `[1, 2, 3]` is one row. */
+export interface Matrix {
+  kind: 'Matrix';
+  rows: (Real | FormulaValue)[][];
+  context: Context;
+}
 /** A MathObject. */
-export type MathValue = Real | FormulaValue | List | Interval | Vector | Point;
+export type MathValue = Real | FormulaValue | List | Interval | Vector | Point | Matrix;
 
 /**
  * Significant digits for showing `value`: WeBWorK's six (`%g`), or more when
@@ -115,6 +121,8 @@ export function valueText(value: MathValue): string {
       return `<${value.items.map(valueText).join(', ')}>`;
     case 'Point':
       return `(${value.items.map(valueText).join(', ')})`;
+    case 'Matrix':
+      return `[${value.rows.map((row) => `[${row.map(valueText).join(', ')}]`).join(', ')}]`;
   }
 }
 
@@ -133,6 +141,8 @@ export function valueTex(value: MathValue): string {
       return `\\left\\langle ${value.items.map(valueTex).join(', ')}\\right\\rangle`;
     case 'Point':
       return `\\left(${value.items.map(valueTex).join(', ')}\\right)`;
+    case 'Matrix':
+      return `\\begin{bmatrix}${value.rows.map((row) => row.map(valueTex).join('&')).join('\\\\')}\\end{bmatrix}`;
   }
 }
 
@@ -152,6 +162,8 @@ export function reduceValue<T extends MathValue>(value: T): T {
     case 'Vector':
     case 'Point':
       return { ...value, items: value.items.map(reduceValue) };
+    case 'Matrix':
+      return { ...value, rows: value.rows.map((row) => row.map(reduceValue)) };
   }
   return value;
 }
@@ -233,7 +245,24 @@ export function makeScalar(text: string, context: Context, formula = false): Rea
 }
 
 /** Whether the context has vectors and points (WeBWorK's Vector context and those built on it). */
-const hasVectors = (context: Context) => context.name === 'Vector';
+const hasVectors = (context: Context) => context.name === 'Vector' || context.name === 'Matrix';
+
+/** A matrix from its rows, which must be equally long. */
+export function makeMatrix(rows: (Real | FormulaValue)[][], context: Context): Matrix {
+  if (context.name !== 'Matrix') throw new FormulaError("Matrices need Context('Matrix')");
+  if (rows.length === 0 || rows[0].length === 0) throw new FormulaError('A matrix needs at least one entry');
+  if (rows.some((row) => row.length !== rows[0].length)) throw new FormulaError('The rows of a matrix must have the same length');
+  return { kind: 'Matrix', rows, context };
+}
+
+/** `[[1, 2], [3, 4]]` (rows) or `[1, 2, 3]` (one row), as WeBWorK's Matrix context reads them. */
+function parseMatrix(text: string, context: Context, asTyped: boolean): Matrix {
+  const parts = scan(text.slice(1, -1)).parts.map((p) => p.trim());
+  const nested = parts.map((p) => p.startsWith('[') && p.endsWith(']') && scan(p).wraps);
+  if (nested.some((n) => n !== nested[0])) throw new FormulaError('Write a matrix as rows, like [[1, 2], [3, 4]]');
+  const rows = nested[0] ? parts.map((p) => scan(p.slice(1, -1)).parts) : [parts];
+  return makeMatrix(rows.map((row) => row.map((entry) => makeScalar(entry, context, asTyped))), context);
+}
 
 export function makeVector(items: (Real | FormulaValue)[], context: Context): Vector {
   if (!hasVectors(context)) throw new FormulaError("Vectors need Context('Vector')");
@@ -287,12 +316,13 @@ export function compute(text: string, context: Context, asTyped = false): MathVa
   if (!t) throw new FormulaError('The answer is empty');
   const { parts, wraps } = scan(t);
   if (t.startsWith('<') && t.endsWith('>') && wraps) {
-    if (context.name !== 'Vector') throw new FormulaError("'<' is not allowed here (vectors need the Vector context)");
+    if (!hasVectors(context)) throw new FormulaError("'<' is not allowed here (vectors need the Vector context)");
     return makeVector(scan(t.slice(1, -1)).parts.map((p) => makeScalar(p, context, asTyped)), context);
   }
   if (context.name === 'Interval' && /^[[(]/.test(t) && /[\])]$/.test(t) && wraps && scan(t.slice(1, -1)).parts.length === 2) {
     return makeInterval(t, context);
   }
+  if (context.name === 'Matrix' && t.startsWith('[') && t.endsWith(']') && wraps) return parseMatrix(t, context, asTyped);
   if (hasVectors(context) && t.startsWith('(') && t.endsWith(')') && wraps) {
     const coordinates = scan(t.slice(1, -1)).parts;
     if (coordinates.length > 1) return { kind: 'Point', items: coordinates.map((p) => makeScalar(p, context, asTyped)), context };

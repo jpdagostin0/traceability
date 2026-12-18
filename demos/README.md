@@ -182,7 +182,7 @@ string repetition, regexes, heredocs.
 | `non_zero_random(a, b, step = 1)` | the same, never 0 |
 | `list_random(x, y, ...)`, `list_random(@a)` | one of the arguments |
 | `scalar(@a)`, `join(', ', @a)` | Perl's: the number of elements, the elements joined |
-| `Context('Numeric' \| 'Interval' \| 'Vector')` | switch to a fresh context; `Context()` is the current one |
+| `Context('Numeric' \| 'Interval' \| 'Vector' \| 'Matrix')` | switch to a fresh context; `Context()` is the current one (Matrix has everything Vector has) |
 | `Context()->variables->add(t => 'Real', ...)`, `->are(...)` | add or replace variables (Real only) |
 | `Context()->flags->set(tolerance => 0.01, tolType => 'absolute', ...)` | flags `tolerance`, `tolType`, `zeroLevel`, `zeroLevelTol`, `num_points` |
 | `Compute("...")` | parse in the current context: a vector `<...>` or `3i - 2j + k` (Vector context; `i j k` are the unit vectors unless declared as variables), a point `(a, b)` (Vector context), an interval (Interval context), a list (top-level commas), a formula, or a Real when it has no variables |
@@ -191,6 +191,8 @@ string repetition, regexes, heredocs.
 | `List(a, b, ...)`, `List("a, b")` | a list (checked in any order) |
 | `Interval("(a, b]")` | Interval context; `inf`/`infinity` endpoints must be open |
 | `Vector(a, b, ...)`, `Vector("<a, b>")` | Vector context; coordinates numbers or formulas |
+| `Matrix([[1, 2], [3, 4]])`, `Matrix([1, 2], [3, 4])`, `Matrix("[[1, 2], [3, 4]]")` | Matrix context; entries numbers or formulas; `[1, 2]` alone is one row |
+| `$A + $B`, `$A - $B`, `$A * $B`, `2 * $A`, `-$A`, `$A->transpose`, `$A->det`, `$A->inverse`, `$A->element(i, j)` | matrix arithmetic on numeric matrices (`element` counts from 1) |
 | `$f->eval(x => 2, ...)` | the formula's value as a Real |
 | `$f->reduce` | the formula (or the formulas in a vector or list) with WeBWorK's reduction rules: `0*x`, `1*x`, `x^1`, `x^0`, `x+0`, `x/1`, `0/x`, `x + -y` → `x - y`, `x - -y` → `x + y`, `-1*x` → `-x`; so `Formula("$a y + $b z")->reduce` shows `z` when `$a = 0`, `$b = 1` |
 | `sqrt abs sin cos exp log int` | Perl's numeric functions on numbers |
@@ -201,8 +203,8 @@ Not supported (each an error): `ANS`, `NAMED_ANS`, `ans_rule`, `BEGIN_TEXT`,
 methods, custom answer checkers.
 
 **Formulas** (in `Formula`, `Compute`, `[: :]` and students' answers):
-numbers, the context's variables (Numeric and Interval `x`, Vector `x, y,
-z`, plus those added), `+ - * / ^` and `**`, implicit multiplication (`2x`,
+numbers, the context's variables (Numeric and Interval `x`, Vector and
+Matrix `x, y, z`, plus those added), `+ - * / ^` and `**`, implicit multiplication (`2x`,
 `3(x+1)`, `x y`, `x(x+1)`, `R (1 - cos(phi))`, `pi(2)`, `4 0.5`: a name that
 is not a function, followed by parentheses, is a product, and so are numbers
 side by side; `xy` is `x y` when `x` and `y` are variables and `xy` is not,
@@ -241,8 +243,9 @@ tolerance of 0.001 of the correct value (absolute 1e-12 near zero; values
 below `zeroLevelTol`, 1e-12, such as `cos(pi/2)`, count and show as 0);
 formulas agreeing at 5 random points in [-2, 2] per variable, skipping
 points where the correct formula is undefined; lists in any order with
-partial credit; intervals by brackets and endpoints; vectors coordinate by
-coordinate (`3i - 2j + k` is `<3, -2, 1>`, and fits a 2-D vector when there
+partial credit; intervals by brackets and endpoints; matrices, typed
+`[[1, 2], [3, 4]]`, by size and entry by entry (shown as a `bmatrix`); vectors
+coordinate by coordinate (`3i - 2j + k` is `<3, -2, 1>`, and fits a 2-D vector when there
 is no k). A Real answer rejects a formula ("Your answer isn't a number
 (it looks like a formula)"), a vector a point typed with round brackets
 ("Your answer isn't a vector (it looks like a point)"); a student's syntax

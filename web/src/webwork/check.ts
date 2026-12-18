@@ -73,6 +73,12 @@ function same(correct: MathValue, student: MathValue): boolean {
         student.items.length === correct.items.length &&
         correct.items.every((item, i) => equalFormulas(item, student.items[i], context))
       );
+    case 'Matrix':
+      return (
+        student.kind === 'Matrix' &&
+        student.rows.length === correct.rows.length &&
+        correct.rows.every((row, i) => student.rows[i].length === row.length && row.every((entry, j) => equalFormulas(entry, student.rows[i][j], context)))
+      );
     case 'List':
       return student.kind === 'List' && listScore(correct.items, student.items) === 1;
   }
@@ -98,6 +104,7 @@ const shapes: Record<MathValue['kind'], string> = {
   Interval: 'an interval',
   Vector: 'a vector',
   Point: 'a point',
+  Matrix: 'a matrix',
 };
 
 /** `ai + bj + ck` always has 3 coordinates: drop a zero k coordinate to fit a 2-D vector. */
@@ -129,6 +136,12 @@ export function parseAnswer(correct: MathValue, input: string): MathValue {
         if (items.length !== correct.items.length) throw new FormulaError(`The ${correct.kind.toLowerCase()} should have ${correct.items.length} coordinates`);
         return { ...student, items };
       }
+      break;
+    case 'Matrix': {
+      if (student.kind !== 'Matrix') throw new FormulaError(`Your answer isn't a matrix (${looks})`);
+      const size = (m: typeof student) => `${m.rows.length} by ${m.rows[0].length}`;
+      if (size(student) !== size(correct)) throw new FormulaError(`The matrix should be ${size(correct)}, not ${size(student)}`);
+    }
   }
   return student;
 }

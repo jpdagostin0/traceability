@@ -2,6 +2,7 @@
 // constructors and the context methods of the supported subset.
 import { equalNumbers } from './check';
 import { evaluate, FormulaError } from './math';
+import { addMatrices, determinant, inverse, multiplyMatrices, scaleMatrix, transpose } from './matrix';
 import { parseExpression, PGError, type Arg, type Expr, type Statement } from './perl';
 import { pgListRandom, pgNonZeroRandom, pgRandom } from './random';
 import {
@@ -9,6 +10,7 @@ import {
   contextNames,
   createContext,
   makeInterval,
+  makeMatrix,
   makeScalar,
   makeVector,
   reduceValue,
@@ -17,6 +19,7 @@ import {
   type Context,
   type ContextName,
   type FormulaValue,
+  type Matrix,
   type MathValue,
   type Real,
 } from './values';
@@ -81,7 +84,7 @@ const stringComparisons: Record<string, (sign: number) => boolean> = {
 };
 
 const isMath = (value: Scalar): value is MathValue =>
-  typeof value === 'object' && ['Real', 'Formula', 'List', 'Interval', 'Vector', 'Point'].includes(value.kind);
+  typeof value === 'object' && ['Real', 'Formula', 'List', 'Interval', 'Vector', 'Point', 'Matrix'].includes(value.kind);
 
 /** Perl's number formatting (15 significant digits). */
 export function perlNumber(value: number): string {
@@ -300,6 +303,8 @@ export class Interpreter {
 
   /** Numbers combine as numbers; a MathObject operand makes the result a MathObject, as MathObjects overloads do. */
   private arithmetic(op: string, left: Scalar, right: Scalar, line: number): Scalar {
+    const matrix = (value: Scalar): value is Matrix => typeof value === 'object' && value.kind === 'Matrix';
+    if (matrix(left) || matrix(right)) return this.parse(() => this.matrixArithmetic(op, left, right, line), line);
     if (!isMath(left) && !isMath(right)) {
       const a = this.number(left, line);
       const b = this.number(right, line);
@@ -337,6 +342,23 @@ export class Interpreter {
   }
 
   /** Positional arguments in list context: arrays flatten, as in `list_random(@a)`. */
+  /** `A + B`, `A - B`, `A * B`, `k * A`, `A * k`, `A / k` on numeric matrices. */
+  private matrixArithmetic(op: string, left: Scalar, right: Scalar, line: number): Matrix {
+    const asMatrix = (value: Scalar) => (typeof value === 'object' && value.kind === 'Matrix' ? value : null);
+    const [a, b] = [asMatrix(left), asMatrix(right)];
+    if (a && b && (op === '+' || op === '-')) return addMatrices(a, b, op === '+' ? 1 : -1);
+    if (a && b && op === '*') return multiplyMatrices(a, b);
+    if (a && !b && (op === '*' || op === '/')) {
+      const k = this.number(right, line);
+      if (op === '/' && k === 0) throw new PGError('division by zero', line);
+      return scaleMatrix(a, op === '*' ? k : 1 / k);
+    }
+    if (b && !a && op === '*') return scaleMatrix(b, this.number(left, line));
+    // Unary minus arrives as 0 - A.
+    if (b && left === 0 && op === '-') return scaleMatrix(b, -1);
+    throw new PGError(`cannot use '${op}' on these matrix operands`, line);
+  }
+
   private positional(args: Arg[], name: string, line: number): Scalar[] {
     if (args.some((a) => a.key !== undefined)) throw new PGError(`${name}() takes no named arguments`, line);
     return args.flatMap((a) => this.evaluateList(a.value));
@@ -440,6 +462,25 @@ export class Interpreter {
         });
         return this.parse(() => makeVector(items, this.context), line);
       }
+      case 'Matrix': {
+        const all = values();
+        if (all.length === 1 && typeof all[0] === 'string') {
+          const parsed = this.toMath(all[0], line);
+          if (parsed.kind !== 'Matrix') throw new PGError("Matrix() takes rows or a string like '[[1, 2], [3, 4]]'", line);
+          return parsed;
+        }
+        // Matrix([[1, 2], [3, 4]]) and Matrix([1, 2], [3, 4]) are the same matrix; Matrix([1, 2]) is one row.
+        const rows = all.length === 1 && typeof all[0] === 'object' && all[0].kind === 'arrayRef' && all[0].items.every((r) => typeof r === 'object' && r.kind === 'arrayRef') ? all[0].items : all;
+        const entries = rows.map((row) => {
+          if (typeof row !== 'object' || row.kind !== 'arrayRef') throw new PGError('Matrix() takes rows like [1, 2]', line);
+          return row.items.map((v) => {
+            const entry = this.toMath(v, line);
+            if (entry.kind !== 'Real' && entry.kind !== 'Formula') throw new PGError('matrix entries must be numbers or formulas', line);
+            return entry;
+          });
+        });
+        return this.parse(() => makeMatrix(entries, this.context), line);
+      }
     }
     if (name in perlMath) {
       const [x] = numbers();
@@ -493,8 +534,31 @@ export class Interpreter {
       case 'Point':
         if (name === 'reduce') return reduceValue(target);
         break;
+      case 'Matrix':
+        return this.parse(() => this.matrixMethod(target, name, args, line), line);
     }
     throw new PGError(`->${name} is not supported here`, line);
+  }
+
+  private matrixMethod(target: Matrix, name: string, args: Arg[], line: number): Scalar {
+    switch (name) {
+      case 'reduce':
+        return reduceValue(target);
+      case 'transpose':
+        return transpose(target);
+      case 'det':
+        return { kind: 'Real', value: determinant(target), context: target.context };
+      case 'inverse':
+        return inverse(target);
+      case 'element': {
+        // MathObjects numbers rows and columns from 1.
+        const [i, j] = this.positional(args, '->element', line).map((v) => this.number(v, line));
+        const entry = target.rows[i - 1]?.[j - 1];
+        if (entry === undefined) throw new PGError(`->element(${i}, ${j}) is outside the ${target.rows.length} by ${target.rows[0].length} matrix`, line);
+        return entry;
+      }
+    }
+    throw new PGError(`->${name} is not supported on a matrix (only reduce, transpose, det, inverse, element)`, line);
   }
 
   private evalAt(target: Real | FormulaValue, values: (readonly [string, Scalar])[], line: number): Real {

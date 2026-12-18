@@ -123,6 +123,20 @@ describe('checkAnswer', () => {
     expect(compute('2k', ijk).kind).toBe('Formula');
   });
 
+  it('checks matrices entry by entry', () => {
+    const context = createContext('Matrix');
+    expect(score('[[1, 2], [3, 4]]', '[[1, 4/2], [3, 2+2]]', context)).toBe(1);
+    expect(score('[[1, 2], [3, 4]]', '[[1, 2], [4, 3]]', context)).toBe(0);
+    expect(score('[[x, 0], [0, 2x]]', '[[x, 0], [0, x+x]]', context)).toBe(1);
+    expect(score('[1, 2, 3]', '[[1, 2, 3]]', context)).toBe(1);
+    expect(checkAnswer(answer('[[1, 2], [3, 4]]', context), '[[1, 2, 3], [3, 4, 5]]').message).toBe('The matrix should be 2 by 2, not 2 by 3');
+    expect(checkAnswer(answer('[[1, 2], [3, 4]]', context), '<1, 2>').message).toBe("Your answer isn't a matrix (it looks like a vector)");
+    expect(checkAnswer(answer('[[1, 2], [3, 4]]', context), '[[1, 2], [3]]').message).toMatch(/same length/);
+    expect(valueTex(answer('[[1, 2], [3, 4]]', context))).toBe('\\begin{bmatrix}1&2\\\\3&4\\end{bmatrix}');
+    expect(renderTex(valueTex(answer('[[1, x], [3, 4]]', context)), false).error).toBeUndefined();
+    expect(score('<1, 2>', '<1, 2>', context)).toBe(1);
+  });
+
   it('reads juxtaposition as WeBWorK does', () => {
     expect(score('x^2 + x', 'x(x+1)')).toBe(1);
     expect(score('x^2 + x', 'x (x+1)')).toBe(1);
@@ -305,6 +319,31 @@ END_PGML_SOLUTION
     const problem = runProblem(pg('@c = (Formula("x^2"), 3);\n$i = 0;\nBEGIN_PGML\n[`[$c[0]] + [$c[1]]`] is [$c[$i]] [_]{$c[1]}\nEND_PGML'), 1);
     expect(problem.statement[0].children[0]).toEqual({ type: 'math', tex: '{x}^{2} + 3', display: false });
     expect(problem.statement[0].children[1]).toEqual({ type: 'text', text: ' is x^2 ' });
+  });
+
+  it('builds matrices and computes with them', () => {
+    const problem = runProblem(
+      pg(`Context('Matrix');
+$A = Matrix([[1, 2], [3, 4]]);
+$B = Matrix([0, 1], [1, 0]);
+$C = $A * $B - 2 * $A->transpose;
+$d = $A->det;
+$I = $A->inverse;
+$e = $A->element(2, 1);
+$N = -$A;
+BEGIN_PGML
+[\`A = [$A]\`] [_]{$C} [_]{$d} [_]{$I} [_]{$e} [_]{$N} [_]{Matrix("[[1, x]]")}
+END_PGML`),
+      1,
+    );
+    const [C, d, I, e, N, F] = problem.blanks.map((b) => b.answer);
+    expect(problem.statement[0].children[0]).toEqual({ type: 'math', tex: 'A = \\begin{bmatrix}1&2\\\\3&4\\end{bmatrix}', display: false });
+    expect(valueText(C)).toBe('[[0, -5], [0, -5]]');
+    expect(checkAnswer(d, '-2').score).toBe(1);
+    expect(checkAnswer(I, '[[-2, 1], [1.5, -0.5]]').score).toBe(1);
+    expect(checkAnswer(e, '3').score).toBe(1);
+    expect(checkAnswer(N, '[[-1, -2], [-3, -4]]').score).toBe(1);
+    expect(checkAnswer(F, '[[1, x]]').score).toBe(1);
   });
 
   it('reads implicit products in author formulas', () => {

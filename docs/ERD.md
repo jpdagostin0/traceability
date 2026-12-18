@@ -1253,7 +1253,11 @@ shows a problem.
 - `reduce.ts` is `->reduce`: WeBWorK's common reduction rules on the math.js
   tree (`0*x`, `1*x`, `x^1`, `x+0`, `x + -y`, `x - -y`, `-1*x`, ...).
 - `values.ts` holds the MathObjects (Real, Formula, List, Interval, Vector,
-  Point) and contexts (Numeric: `x`; Interval: `x`; Vector: `x, y, z`). In
+  Point, Matrix) and contexts (Numeric: `x`; Interval: `x`; Vector and
+  Matrix: `x, y, z`). Matrices are typed `[[1, 2], [3, 4]]` (or `[1, 2]`, one
+  row), checked entry by entry and typeset as `bmatrix`; `matrix.ts` has the
+  numeric arithmetic the Perl side offers (sums, products, transpose, det,
+  inverse). In
   the Vector context `(a, b)` is a Point (so a vector typed with round
   brackets gets "Your answer isn't a vector (it looks like a point)") and
   `3i - 2j + k` is a Vector (i, j, k unless declared; checked to be linear).
