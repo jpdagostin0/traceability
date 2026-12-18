@@ -1,0 +1,45 @@
+## Adapted from 3Blue1Brown's (Grant Sanderson's) multivariable calculus videos
+## for Khan Academy, "Parametric surfaces" and the parametric curve playground.
+## CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+Context()->variables->are(t => 'Real', s => 'Real');
+$R = random(2, 5, 1);
+$n = Compute("<($R + cos(s)) cos(s) cos(t), ($R + cos(s)) cos(s) sin(t), ($R + cos(s)) sin(s)>");
+$len = Formula("$R + cos(s)");
+$area = Compute("4 pi^2*$R");
+
+BEGIN_PGML
+For the torus
+[`\vec r(t, s) = \big(([$R] + \cos s)\cos t,\ ([$R] + \cos s)\sin t,\ \sin s\big)`]
+(tube radius [`1`], [`R = [$R]`]):
+
+[`\vec r_t \times \vec r_s =`] [_]{$n}{40}
+
+[`|\vec r_t \times \vec r_s| =`] [_]{$len}{20}
+
+Adding up the patches, the surface area
+[`\int_0^{2\pi}\!\int_{-\pi/2}^{3\pi/2} |\vec r_t \times \vec r_s|\,ds\,dt`] is
+[_]{$area}{12}
+
+Enter the vector with angle brackets.
+END_PGML
+
+BEGIN_PGML_HINT
+[`\vec r_t = \big(-([$R] + \cos s)\sin t,\ ([$R] + \cos s)\cos t,\ 0\big)`] and
+[`\vec r_s = (-\sin s\cos t,\ -\sin s\sin t,\ \cos s)`]. Factor
+[`[$R] + \cos s`] out of their cross product.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+With [`A = [$R] + \cos s`],
+[`\vec r_t \times \vec r_s = A\,(\cos s\cos t,\ \cos s\sin t,\ \sin s)`], a
+unit vector times [`[$R] + \cos s`], which is its length. Over a full
+period of [`s`] the [`\cos s`] term integrates to [`0`], so the area is
+[`2\pi \cdot 2\pi \cdot [$R] = 4\pi^2 \cdot [$R] \approx [$area]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

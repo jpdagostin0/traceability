@@ -1,0 +1,48 @@
+## Adapted from 3Blue1Brown's (Grant Sanderson's) multivariable calculus videos
+## for Khan Academy, "Parametric surfaces" and the parametric curve playground.
+## CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+Context()->variables->are(t => 'Real', s => 'Real');
+$R = random(2, 5, 1);
+$k = list_random(3, 4, 6);
+$r = Compute("<$R sin(s) cos(t), $R sin(s) sin(t), $R cos(s)>");
+$rad = Compute("$R sin(pi/$k)");
+$z = Compute("$R cos(pi/$k)");
+$len = Compute("$R pi");
+
+BEGIN_PGML
+Parametrize the sphere of radius [`[$R]`] centred at the origin with the
+longitude [`t`] (the angle around the [`z`]-axis, from the positive [`x`]-axis
+toward the positive [`y`]-axis) and the angle [`s`] down from the north pole
+[`(0, 0, [$R])`].
+
+[`\vec r(t, s) =`] [_]{$r}{36}
+
+The [`t`]-curve [`s = \pi/[$k]`] is a circle of radius [_]{$rad}{10} at height
+[`z =`] [_]{$z}{10}
+
+Each [`s`]-curve, with [`0 \le s \le \pi`], has length [_]{$len}{10}
+
+Enter the vector with angle brackets, like [|<sin(s), 0, cos(t)>|].
+END_PGML
+
+BEGIN_PGML_HINT
+A point at angle [`s`] from the north pole has height [`[$R]\cos s`] and lies
+at distance [`[$R]\sin s`] from the [`z`]-axis; going around that circle by the
+angle [`t`] is polar coordinates.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\vec r(t, s) = ([$R]\sin s\cos t,\ [$R]\sin s\sin t,\ [$R]\cos s)`] with
+[`0 \le t \le 2\pi`] and [`0 \le s \le \pi`]. Holding [`s`] fixed gives a circle
+of latitude, of radius [`[$R]\sin s`] at height [`[$R]\cos s`]: for
+[`s = \pi/[$k]`] that is [`[$rad]`] at height [`[$z]`]. Holding [`t`] fixed gives
+a meridian, half a great circle from pole to pole, of length
+[`[$R]\pi \approx [$len]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

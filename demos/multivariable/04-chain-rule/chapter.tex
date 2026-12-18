@@ -164,33 +164,9 @@ add. Organising that sum efficiently, by working backwards from the output,
 is the backpropagation algorithm that trains neural networks.
 
 \section*{Exercises}
-\begin{enumerate}
-  \item For $f(x, y) = xy$ and $\mathbf r(t) = (t^2, t^3)$, compute
-    $\frac{d}{dt} f(\mathbf r(t))$ with \eqref{eq:chain}, then check it by
-    substituting first.
-  \item The temperature on a plate is $T(x, y) = 20 + x^2 - y$. A bug
-    crawls along $\mathbf r(t) = (1 + t,\ 2t)$. How fast does the
-    temperature it feels change at $t = 0$ and at $t = 1$?
-  \item In the scene's example, at which times $t$ in $[0, 2\pi)$ is
-    $h'(t) = 0$? Interpret them on the graph.
-  \item Compute $dh/dx$ at $x = \tfrac12$ for the network of
-    Section~\ref{sec:network}, by both routes.
-\end{enumerate}
-
-\subsection*{Answers}
-\begin{enumerate}
-  \item $f_x x' + f_y y' = t^3 \cdot 2t + t^2 \cdot 3t^2 = 5t^4$, and
-    indeed $f(\mathbf r(t)) = t^5$.
-  \item $\nabla T = (2x, -1)$ and $\mathbf r' = (1, 2)$. At $t = 0$ the bug
-    is at $(1, 0)$: $(2, -1) \cdot (1, 2) = 0$. At $t = 1$ it is at
-    $(2, 2)$: $(4, -1) \cdot (1, 2) = 2$ degrees per unit time.
-  \item $h'(t) = \cos t\,(\cos^2 t - 2 \sin^2 t) = 0$ when $\cos t = 0$
-    ($t = \pi/2, 3\pi/2$) or $\tan^2 t = \tfrac12$ (four times, starting
-    with $t \approx 0.615$). These are the highest and lowest points of the
-    lifted path and the two places where it levels off at height $0$.
-  \item $f = \tfrac14$, $g = 0$: the route through $f$ gives
-    $2fg \cdot 2x = 0$, the route through $g$ gives
-    $f^2 \cdot (-\pi) = -\tfrac{\pi}{16} \approx -0.196$.
-\end{enumerate}
+\pgproblem{chain-rule-path}
+\pgproblem{bug-temperature}
+\pgproblem{level-off-times}
+\pgproblem{network-two-routes}
 
 \end{document}

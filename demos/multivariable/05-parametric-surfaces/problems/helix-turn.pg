@@ -1,0 +1,40 @@
+## Adapted from 3Blue1Brown's (Grant Sanderson's) multivariable calculus videos
+## for Khan Academy, "Parametric surfaces" and the parametric curve playground.
+## CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$a = random(2, 4, 1);
+$c = list_random(0.2, 0.3, 0.4, 0.5);
+$a2 = $a**2;
+$c2 = $c**2;
+$speed = Compute("sqrt($a^2 + $c^2)");
+$len = Compute("2 pi sqrt($a^2 + $c^2)");
+$climb = Compute("2 pi $c");
+
+BEGIN_PGML
+The helix [`\vec r(t) = ([$a]\cos t,\ [$a]\sin t,\ [$c]\,t)`] circles the
+[`z`]-axis. Give at least four significant digits, or exact expressions.
+
+Its speed is [`|\vec r\,'(t)| =`] [_]{$speed}{10}
+
+One full turn has length [_]{$len}{10}
+
+In one turn it climbs [_]{$climb}{10}
+END_PGML
+
+BEGIN_PGML_HINT
+One turn takes [`t`] from [`0`] to [`2\pi`]. Arc length is the integral of the
+speed, and here the speed is constant.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\vec r\,'(t) = (-[$a]\sin t,\ [$a]\cos t,\ [$c])`] has constant length
+[`\sqrt{[$a2] + [$c2]} \approx [$speed]`], so one turn has length
+[`2\pi\sqrt{[@ $a2 + $c2 @]} \approx [$len]`]. Meanwhile [`z`] grows by
+[`[$c] \cdot 2\pi \approx [$climb]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

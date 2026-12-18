@@ -1,0 +1,40 @@
+## Adapted from 3Blue1Brown's (Grant Sanderson's) multivariable calculus videos
+## for Khan Academy, "The Jacobian determinant" and the local linearity videos
+## before it. CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$a = random(1, 3, 1);
+$b = random(0, 2, 1);
+$c = random(-2, 0, 1);
+$d = random(1, 3, 1);
+$rho = random(1, 3, 1);
+$det = Real($a * $d - $c * $b);
+$new = Compute("($a*$d - ($c)*$b)*pi*$rho^2");
+
+BEGIN_PGML
+A linear map sends [`\hat\imath`] to [`([$a], [$b])`] and [`\hat\jmath`] to
+[`([$c], [$d])`].
+
+Its determinant is [_]{$det}{8}
+
+A disc of radius [`[$rho]`] (area [`\pi \cdot [$rho]^2`]) becomes a region of area
+[_]{$new}{12}
+
+Exact expressions with [|pi|] are fine.
+END_PGML
+
+BEGIN_PGML_HINT
+The determinant of [`\begin{bmatrix} a & c \\ b & d \end{bmatrix}`] is
+[`ad - cb`], and a linear map multiplies every area by its absolute value.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\det = [$a] \cdot [$d] - ([$c]) \cdot [$b] = [$det]`], so the disc's area
+[`\pi \cdot [$rho]^2`] becomes [`[$det] \cdot [@ $rho**2 @]\pi \approx [$new]`]
+(the disc becomes an ellipse, or stays a disc in special cases).
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

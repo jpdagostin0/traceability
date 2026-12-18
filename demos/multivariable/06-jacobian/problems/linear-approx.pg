@@ -1,0 +1,43 @@
+## Adapted from 3Blue1Brown's (Grant Sanderson's) multivariable calculus videos
+## for Khan Academy, "The Jacobian determinant" and the local linearity videos
+## before it. CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$h = list_random(0.05, 0.1, 0.15, 0.2);
+$step = Compute("<$h, $h>");
+$est = Compute("<sin(1) + $h, 1 + $h>");
+$exact = Compute("<$h + sin(1), 1 + sin($h)>");
+$err = Compute("<0, sin($h) - $h>");
+
+BEGIN_PGML
+For [`f(x, y) = (x + \sin y,\ y + \sin x)`], use the Jacobian
+[`J(0, 1)`] to estimate [`f([$h], 1)`]. Enter vectors with angle brackets; give
+four decimals or exact expressions like [|sin(1)|].
+
+[`J(0, 1)\begin{bmatrix} [$h] \\ 0 \end{bmatrix} =`] [_]{$step}{14}
+
+The estimate [`f(0, 1) + J(0, 1)([$h], 0) =`] [_]{$est}{20}
+
+The exact value [`f([$h], 1) =`] [_]{$exact}{20}
+
+The error, exact minus estimate, is [_]{$err}{24}
+END_PGML
+
+BEGIN_PGML_HINT
+[`J = \begin{bmatrix} 1 & \cos y \\ \cos x & 1 \end{bmatrix}`]; evaluate it at
+[`(0, 1)`]. The error is small, so type it exactly, e.g. as a difference of sines.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`J(0, 1) = \begin{bmatrix} 1 & \cos 1 \\ 1 & 1 \end{bmatrix}`], so
+[`J(0, 1)([$h], 0) = ([$h], [$h])`] and the estimate is
+[`(\sin 1, 1) + ([$h], [$h]) \approx [$est]`]. Exactly,
+[`f([$h], 1) = ([$h] + \sin 1,\ 1 + \sin [$h]) \approx [$exact]`]. The first
+coordinate is linear in [`x`] and comes out exact; the second is off by
+[`\sin [$h] - [$h] \approx -[$h]^3/6`], tiny because the step is small.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

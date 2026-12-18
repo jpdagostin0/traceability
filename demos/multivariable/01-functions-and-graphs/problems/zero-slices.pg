@@ -1,0 +1,35 @@
+## Adapted from 3Blue1Brown's multivariable calculus lessons for Khan Academy
+## ("Introduction to 3d graphs", "Contour plots"). CC BY-NC-SA 4.0, see
+## demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$ys = Compute("pi/2, -pi/2");
+$xs = List(0);
+
+BEGIN_PGML
+Which vertical slices of the graph of [`f(x, y) = \sin x \cos y`] inside the
+square [`[-3, 3]^2`] are identically zero?
+
+The slices [`y = c`] for [`c =`] [_]{$ys}{14}
+
+The slices [`x = c`] for [`c =`] [_]{$xs}{14}
+
+Separate several values with commas; [|pi|] is allowed.
+END_PGML
+
+BEGIN_PGML_HINT
+A slice [`y = c`] is the curve [`x \mapsto \sin x \cos c`]: it is zero for every
+[`x`] exactly when [`\cos c = 0`]. Only keep values between [`-3`] and [`3`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`f(x, c) = \cos c \cdot \sin x`] vanishes for all [`x`] when [`\cos c = 0`],
+that is [`c = \pm\pi/2 \approx \pm 1.571`] in the square. Likewise
+[`f(c, y) = \sin c \cdot \cos y`] needs [`\sin c = 0`]: [`c = 0`], since
+[`x = \pm\pi`] lies outside the square.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

@@ -1,0 +1,41 @@
+## Adapted from 3Blue1Brown's multivariable calculus lessons for Khan Academy
+## ("Introduction to 3d graphs", "Contour plots"). CC BY-NC-SA 4.0, see
+## demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$b = list_random(3, 4, 6);
+$c = list_random(6, 3);
+$d = list_random(4, 3, 6);
+$v1 = Compute("cos(pi/$b)");
+$v2 = Compute("sin(pi/$c) cos(pi/$d)");
+
+BEGIN_PGML
+Let [`f(x, y) = \sin x \cos y`].
+
+[`f\bigl(\tfrac{\pi}{2}, \tfrac{\pi}{[$b]}\bigr) =`] [_]{$v1}{10}
+
+[`f\bigl(\tfrac{\pi}{[$c]}, \tfrac{\pi}{[$d]}\bigr) =`] [_]{$v2}{10}
+
+Enter exact values such as [|sqrt(2)/4|], or decimals with at least four
+significant digits.
+END_PGML
+
+BEGIN_PGML_HINT
+Plug the two inputs in and multiply the values of one-variable sine and
+cosine: [`\sin\frac{\pi}{6} = \cos\frac{\pi}{3} = \frac12`], [`\sin\frac{\pi}{3} = \cos\frac{\pi}{6} = \frac{\sqrt3}{2}`],
+[`\sin\frac{\pi}{4} = \cos\frac{\pi}{4} = \frac{\sqrt2}{2}`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+Since [`\sin\frac{\pi}{2} = 1`],
+[`f\bigl(\tfrac{\pi}{2}, \tfrac{\pi}{[$b]}\bigr) = \cos\frac{\pi}{[$b]} \approx [$v1]`].
+Likewise
+[`f\bigl(\tfrac{\pi}{[$c]}, \tfrac{\pi}{[$d]}\bigr) = \sin\frac{\pi}{[$c]}\cos\frac{\pi}{[$d]} \approx [$v2]`],
+the product of the two exact values from the hint (for instance
+[`f\bigl(\tfrac{\pi}{6}, \tfrac{\pi}{4}\bigr) = \tfrac12 \cdot \tfrac{\sqrt2}{2} = \tfrac{\sqrt2}{4}`]).
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

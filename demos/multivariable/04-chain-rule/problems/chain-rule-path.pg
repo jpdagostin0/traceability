@@ -1,0 +1,45 @@
+## Adapted from 3Blue1Brown's multivariable calculus lessons for Khan Academy
+## ("Multivariable chain rule intuition", "Vector form of the multivariable
+## chain rule"). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->are(t => 'Real');
+$m = random(2, 3, 1);
+$n = random(3, 5, 1);
+$s = $m + $n;
+$s1 = $s - 1;
+$tx = Formula("$m t^$s1");
+$ty = Formula("$n t^$s1");
+$dh = Formula("$s t^$s1");
+$h = Formula("t^$s");
+
+BEGIN_PGML
+Let [`f(x, y) = xy`] and [`\mathbf r(t) = (t^{[$m]}, t^{[$n]})`]. Compute
+[`\frac{d}{dt} f(\mathbf r(t))`] with the chain rule
+[`\frac{d}{dt} f = f_x\,x'(t) + f_y\,y'(t)`]:
+
+[`f_x\,x'(t) =`] [_]{$tx}{12}
+
+[`f_y\,y'(t) =`] [_]{$ty}{12}
+
+[`\frac{d}{dt} f(\mathbf r(t)) =`] [_]{$dh}{12}
+
+Check it by substituting first: [`f(\mathbf r(t)) =`] [_]{$h}{12}
+END_PGML
+
+BEGIN_PGML_HINT
+[`f_x = y`] and [`f_y = x`], evaluated on the path: [`y = t^{[$n]}`],
+[`x = t^{[$m]}`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`f_x\,x' = t^{[$n]} \cdot \frac{d}{dt}t^{[$m]} = [$m]t^{[$s1]}`] and
+[`f_y\,y' = t^{[$m]} \cdot \frac{d}{dt}t^{[$n]} = [$n]t^{[$s1]}`], which add to
+[`[$s]t^{[$s1]}`]. Indeed [`f(\mathbf r(t)) = t^{[$m]}t^{[$n]} = t^{[$s]}`], whose
+derivative is the same.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

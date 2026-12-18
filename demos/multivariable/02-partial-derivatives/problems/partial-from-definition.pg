@@ -1,0 +1,37 @@
+## Adapted from 3Blue1Brown's multivariable calculus lessons for Khan Academy
+## ("Partial derivatives and graphs"). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->are(h => 'Real');
+$a = random(-3, 3, 1);
+$b = random(-3, 3, 1);
+$diff = Formula("$b h");
+$q = Real($b);
+$fx = Real($b);
+
+BEGIN_PGML
+Use the definition [``\frac{\partial f}{\partial x}(a, b) = \lim_{h \to 0} \frac{f(a + h, b) - f(a, b)}{h}``]
+directly (no rules) for [`f(x, y) = xy`] at [`(a, b) = ([$a], [$b])`].
+
+[`f([$a] + h, [$b]) - f([$a], [$b]) =`] [_]{$diff}{12} (a formula in [`h`])
+
+For [`h \ne 0`] the difference quotient is [_]{$q}{8}
+
+[`\frac{\partial f}{\partial x}([$a], [$b]) =`] [_]{$fx}{8}
+END_PGML
+
+BEGIN_PGML_HINT
+Expand [`f([$a] + h, [$b]) = ([$a] + h)([$b])`]: everything except the [`h`] term cancels.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`f([$a] + h, [$b]) - f([$a], [$b]) = ([$a] + h)([$b]) - ([$a])([$b]) = [$diff]`], so the
+difference quotient is [`[$b]`] for every [`h \ne 0`], and so is its limit:
+[`\frac{\partial f}{\partial x}([$a], [$b]) = [$b]`]. At the origin the difference
+is [`0`] for every [`h`], which gives [`\frac{\partial f}{\partial x}(0, 0) = 0`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

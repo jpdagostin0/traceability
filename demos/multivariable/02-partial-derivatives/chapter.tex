@@ -179,26 +179,9 @@ definition, rules such examples out; such functions are called
 \emph{differentiable}, and all functions in these chapters are.
 
 \section*{Exercises}
-\begin{enumerate}
-  \item Compute $f_x$ and $f_y$ for $f(x, y) = x^3 y + \sin(xy)$.
-  \item Find the tangent plane to $z = x^2 + y^2$ at $(1, 2, 5)$, and use it
-    to estimate $1.1^2 + 1.9^2$. What is the error?
-  \item For the saddle \eqref{eq:saddle}, at which points is the tangent
-    plane horizontal?
-  \item Using \eqref{eq:fx} directly (no rules), show that
-    $\partial f / \partial x (0, 0) = 0$ for $f(x, y) = x y$.
-\end{enumerate}
-
-\subsection*{Answers}
-\begin{enumerate}
-  \item $f_x = 3x^2 y + y \cos(xy)$ and $f_y = x^3 + x \cos(xy)$.
-  \item $f_x = 2x = 2$, $f_y = 2y = 4$, so $z = 5 + 2(x - 1) + 4(y - 2)$.
-    At $(1.1, 1.9)$ it gives $5 + 0.2 - 0.4 = 4.8$, while the true value is
-    $1.21 + 3.61 = 4.82$: an error of $0.02 = 0.1^2 + 0.1^2$.
-  \item Where $f_x = x/2 = 0$ and $f_y = -y/2 = 0$: only at the origin,
-    where the plane is $z = 1$.
-  \item $f(h, 0) - f(0, 0) = 0$ for every $h$, so the difference quotient
-    is $0$ and so is its limit.
-\end{enumerate}
+\pgproblem{partials-formula}
+\pgproblem{tangent-plane}
+\pgproblem{saddle-flat}
+\pgproblem{partial-from-definition}
 
 \end{document}

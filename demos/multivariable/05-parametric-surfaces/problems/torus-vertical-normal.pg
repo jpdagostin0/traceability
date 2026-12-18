@@ -1,0 +1,40 @@
+## Adapted from 3Blue1Brown's (Grant Sanderson's) multivariable calculus videos
+## for Khan Academy, "Parametric surfaces" and the parametric curve playground.
+## CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$R = random(3, 5, 1);
+$r = random(2, $R - 1, 1);
+$ss = Compute("pi/2, 3 pi/2");
+$rad = Real($R);
+$hs = Compute("$r, -$r");
+
+BEGIN_PGML
+On the torus
+[`\vec r(t, s) = \big(([$R] + [$r]\cos s)\cos t,\ ([$R] + [$r]\cos s)\sin t,\ [$r]\sin s\big)`],
+where is the normal vector [`\vec r_t \times \vec r_s`] vertical?
+
+The values of [`s`] in [`[0, 2\pi)`]: [_]{$ss}{14}
+
+These points form circles of radius [_]{$rad}{6} about the [`z`]-axis, at the
+heights [`z =`] [_]{$hs}{10}
+
+Separate several values with commas.
+END_PGML
+
+BEGIN_PGML_HINT
+The cross product is a positive multiple of
+[`(\cos s\cos t,\ \cos s\sin t,\ \sin s)`]. When is its horizontal part zero?
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\vec r_t \times \vec r_s = [$r]([$R] + [$r]\cos s)\,(\cos s\cos t,\ \cos s\sin t,\ \sin s)`],
+vertical exactly when [`\cos s = 0`]: [`s = \pi/2`] or [`3\pi/2`]. There
+[`\vec r = ([$R]\cos t,\ [$R]\sin t,\ \pm[$r])`]: the top and bottom circles of the
+torus, of radius [`[$R]`] at heights [`\pm[$r]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

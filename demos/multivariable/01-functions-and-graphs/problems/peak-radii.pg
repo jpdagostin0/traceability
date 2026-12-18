@@ -1,0 +1,49 @@
+## Adapted from 3Blue1Brown's multivariable calculus lessons for Khan Academy
+## ("Introduction to 3d graphs", "Contour plots"). CC BY-NC-SA 4.0, see
+## demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$d = list_random(0.1, 0.15, 0.2);
+$h1 = 1 - $d;
+$h2 = 1 - 2 * $d;
+$h3 = 1 - 3 * $d;
+$r1 = Compute("sqrt(2*$d)");
+$r2 = Compute("sqrt(4*$d)");
+$r3 = Compute("sqrt(6*$d)");
+$g1 = Compute("sqrt(4*$d) - sqrt(2*$d)");
+$g2 = Compute("sqrt(6*$d) - sqrt(4*$d)");
+
+BEGIN_PGML
+Near the top of the hill at [`(\pi/2, 0)`] of [`f(x, y) = \sin x \cos y`], the
+chapter's approximation is [`f \approx 1 - \frac{u^2 + y^2}{2}`] with
+[`u = x - \pi/2`]. Use it to estimate the radii of the level curves around the
+peak (at least four significant digits):
+
+[`f = [$h1]`]: radius [_]{$r1}{10}
+
+[`f = [$h2]`]: radius [_]{$r2}{10}
+
+[`f = [$h3]`]: radius [_]{$r3}{10}
+
+The gap between the first two circles is [_]{$g1}{10} and between the last two
+[_]{$g2}{10}. Are the gaps growing or shrinking, and what does that say about
+the slope?
+END_PGML
+
+BEGIN_PGML_HINT
+The approximation depends only on [`r^2 = u^2 + y^2`]: solve
+[`1 - r^2/2 = h`] for [`r`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`1 - r^2/2 = h`] gives [`r = \sqrt{2(1 - h)}`], so the radii are
+[`\sqrt{[@ 2 * $d @]} \approx [$r1]`], [`\sqrt{[@ 4 * $d @]} \approx [$r2]`] and
+[`\sqrt{[@ 6 * $d @]} \approx [$r3]`]. The gaps, [`[$g1]`] and then [`[$g2]`],
+shrink: equal drops in height take less and less ground, because
+[`1 - r^2/2`] falls faster for larger [`r`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
