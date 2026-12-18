@@ -68,6 +68,7 @@ One entry per book, in the order the Textbooks home shows them:
   "series": "linear-algebra",
   "order": 3,
   "summary": "One or two sentences for the gallery card.",
+  "description": "One sentence on what the render shows, for screen readers.",
   "level": "introductory",
   "sources": [
     { "file": "_2016/eola/chapter3.py", "url": "https://github.com/3b1b/videos/blob/master/_2016/eola/chapter3.py" }
@@ -78,6 +79,9 @@ One entry per book, in the order the Textbooks home shows them:
 }
 ```
 
+- `description`: what the render shows, in one sentence of at most 240
+  characters: its text alternative, read by screen readers with the title.
+  Describe what is on screen and how it changes, not the chapter's argument.
 - `level`: `introductory`, `intermediate` or `advanced`.
 - `sources`: the 3b1b/videos files the scene adapts, with links into the
   repository. At least one.

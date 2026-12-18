@@ -3,6 +3,7 @@
   "series": "calculus",
   "order": 11,
   "summary": "Polynomials that match a function's derivatives at a point, the Lagrange bound on their error, and what happens when the degree grows without end: the series for sin x and eˣ converge everywhere, the one for ln(1 + x) only on (−1, 1].",
+  "description": "Polynomials of growing degree are drawn over cos x, sin x, e to the x and ln(1 + x): they hug the first three further and further out, and for ln(1 + x) they fly apart beyond x = 1.",
   "level": "intermediate",
   "sources": [
     {

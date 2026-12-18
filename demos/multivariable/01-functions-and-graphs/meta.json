@@ -3,6 +3,7 @@
   "series": "multivariable",
   "order": 1,
   "summary": "A function of two variables turns every point of the plane into a height; the heights make a surface, and slicing that surface vertically and horizontally gives the curves and the contour map used to read it.",
+  "description": "A wavy surface z = sin x cos y rises over a square of inputs; a vertical plane slices out a curve, a horizontal plane cuts level curves that drop onto a floor map, finally seen from straight above.",
   "level": "introductory",
   "sources": [
     {

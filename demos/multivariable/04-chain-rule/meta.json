@@ -3,6 +3,7 @@
   "series": "multivariable",
   "order": 4,
   "summary": "When the inputs of a function move along a path, the output changes at the rate of the gradient dotted with the velocity: each input's nudge contributes its partial derivative times its own rate, and the contributions add.",
+  "description": "A point runs round the unit circle on a floor while its lift runs along the surface z = x squared y above, and a graph below plots its height over time, with velocity and gradient arrows shown.",
   "level": "intermediate",
   "sources": [
     {

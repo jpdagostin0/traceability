@@ -3,6 +3,7 @@
   "series": "linear-algebra",
   "order": 12,
   "summary": "A coordinate of the unknown input is the area of a parallelogram; a matrix scales every area by its determinant, so each coordinate is a ratio of two determinants.",
+  "description": "On a grid, a matrix sends an unknown input to (3, 3); parallelograms built from a basis vector and the input change area by the determinant, giving the input's coordinates as ratios of determinants.",
   "level": "intermediate",
   "sources": [
     {

@@ -3,6 +3,7 @@
   "series": "linear-algebra",
   "order": 14,
   "summary": "The vectors a transformation only stretches or flips, how to find them with det(A − λI) = 0, a rotation axis as an eigenvector, and why an eigenbasis makes a matrix diagonal.",
+  "description": "A matrix moves most vectors off their lines while two lines of vectors are only stretched or flipped; then in 3D a rotation by 120 degrees turns the axes into each other around a fixed axis.",
   "level": "intermediate",
   "sources": [
     {

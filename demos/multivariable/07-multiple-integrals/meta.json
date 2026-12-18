@@ -3,6 +3,7 @@
   "series": "multivariable",
   "order": 7,
   "summary": "Volumes as double integrals, computed by slicing and by polar coordinates with dA = r dr dθ; the two together show that the area under e^(-x²) is √π.",
+  "description": "The bell-shaped surface z = e to the minus (x squared + y squared) is sliced into scaled bell curves, then built again from thin cylindrical shells around its centre.",
   "level": "intermediate",
   "sources": [
     {

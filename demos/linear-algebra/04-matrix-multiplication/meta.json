@@ -3,6 +3,7 @@
   "series": "linear-algebra",
   "order": 4,
   "summary": "Applying one linear transformation after another is a linear transformation too; its matrix is the product, which is why the order of the factors matters and the grouping does not.",
+  "description": "The plane's grid is rotated and then sheared, then moved by the composite matrix in one motion, and finally the two maps are applied in the opposite order, ending in a different place.",
   "level": "introductory",
   "sources": [
     {

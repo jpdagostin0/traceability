@@ -3,6 +3,7 @@
   "series": "calculus",
   "order": 8,
   "summary": "Distance is the area under a velocity graph: Riemann sums of thinner and thinner rectangles converge to the integral, and because the area up to T grows at the rate v(T), an antiderivative computes it.",
+  "description": "The velocity graph v = t(8 - t) over eight seconds is filled with ever thinner rectangles approaching the area beneath it; then the area up to a moving end time grows and its rate is compared with v.",
   "level": "introductory",
   "sources": [
     {

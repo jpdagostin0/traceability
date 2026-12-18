@@ -3,6 +3,7 @@
   "series": "calculus",
   "order": 7,
   "summary": "The derivative as a limit of difference quotients, the epsilon-delta definition played as a game on a graph, and L'Hôpital's rule for quotients that tend to 0/0.",
+  "description": "The graph of the difference quotient of x cubed at 2, with a hole at h = 0; an epsilon band and a shrinking delta band around it; then sin(pi x) over x squared minus 1 near x = 1.",
   "level": "intermediate",
   "sources": [
     {

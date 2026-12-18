@@ -3,6 +3,7 @@
   "series": "linear-algebra",
   "order": 17,
   "summary": "e raised to a matrix, defined by its power series, solves the system v′ = Av: a skew-symmetric matrix gives a rotation flow, adding damping gives a spiral.",
+  "description": "A vector field of arrows in the plane with a point flowing along it: first circling the origin under a rotation field, then spiralling inward under a damped one, with the matrix exponential beside it.",
   "level": "advanced",
   "sources": [
     {

@@ -3,6 +3,7 @@
   "series": "calculus",
   "order": 3,
   "summary": "Nudge a square, a cube, a rectangle of fixed area and a point on the unit circle, and the derivatives of x squared, x cubed, 1/x and sin come straight out of the pictures.",
+  "description": "Four shapes are nudged in turn: a square and a cube grow thin strips and slabs, a rectangle of area 1 trades a side strip for a top strip, and a point on the unit circle rises as its angle grows.",
   "level": "introductory",
   "sources": [
     {

@@ -3,6 +3,7 @@
   "series": "multivariable",
   "order": 3,
   "summary": "Packing the partial derivatives into one vector gives the gradient: it predicts the rate of change in every direction, points straight uphill, stands perpendicular to the contour lines and traces the path of steepest ascent on the graph.",
+  "description": "From above, a contour map with gradient arrows and a unit vector turning around a point; then the surface rises out of the map and a point climbs it along the steepest path.",
   "level": "intermediate",
   "sources": [
     {
