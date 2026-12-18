@@ -1510,7 +1510,16 @@ SwiftShader adapter and renders embeds and the playground. Software
 adapters present by readback (`engine/readback.ts`): presenting their
 WebGPU canvas lost the device in headless Chromium ("Could not find
 SharedImageBackingFactory ... WebgpuSwapChainTexture"). Off-screen stills
-(Export PNG, the preview PNG, `\pview` figures) still time out there.
+(Export PNG, the preview PNG, `\pview` figures, Textbooks covers) render
+there too: while a still is in progress the view asks for its next update
+when the GPU has finished the previous frame (`onSubmittedWorkDone`), not on
+every animation frame. SwiftShader draws a few frames a second, so updating
+at 60 Hz queued seconds of frames ahead of the still's buffer mapping, which
+then never resolved in time. Live interaction is not paced: after a few
+seconds of playback on SwiftShader the queue still takes longer than a
+still's 15 s timeout to drain. `just check-stills [url]` (against a running
+dev server, default port 5173) renders two stills under SwiftShader in
+headless Chromium and fails unless they come back sized right and not blank.
 
 ## 13. Conventions
 
