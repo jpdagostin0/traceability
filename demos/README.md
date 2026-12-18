@@ -178,7 +178,7 @@ and logical operators, regexes, heredocs.
 | `Context('Numeric' \| 'Interval' \| 'Vector')` | switch to a fresh context; `Context()` is the current one |
 | `Context()->variables->add(t => 'Real', ...)`, `->are(...)` | add or replace variables (Real only) |
 | `Context()->flags->set(tolerance => 0.01, tolType => 'absolute', ...)` | flags `tolerance`, `tolType`, `zeroLevel`, `zeroLevelTol`, `num_points` |
-| `Compute("...")` | parse in the current context: a vector `<...>` (Vector context), an interval (Interval context), a list (top-level commas), a formula, or a Real when it has no variables |
+| `Compute("...")` | parse in the current context: a vector `<...>` or `3i - 2j + k` (Vector context; `i j k` are the unit vectors unless declared as variables), a point `(a, b)` (Vector context), an interval (Interval context), a list (top-level commas), a formula, or a Real when it has no variables |
 | `Formula("...")` | a formula (even without variables) |
 | `Real(x)` | a number; `x` a number or a constant expression string |
 | `List(a, b, ...)`, `List("a, b")` | a list (checked in any order) |
@@ -205,7 +205,7 @@ sec csc cot asin acos atan arcsin arccos arctan sinh cosh tanh exp ln log
 log10 sqrt abs` (`log` is the natural log, as in WeBWorK), arguments in
 parentheses. Not supported: `|x|` bars (use `abs(x)`), `[ ]` as
 parentheses, `!`, unknown names (a clear "Variable 'y' is not defined in
-this context" error), `i j k` vector notation, interval unions `U`.
+this context" error), interval unions `U`.
 
 **PGML.** Paragraphs are separated by blank lines; lines of a paragraph
 join with spaces.
@@ -234,8 +234,10 @@ tolerance of 0.001 of the correct value (absolute 1e-12 near zero);
 formulas agreeing at 5 random points in [-2, 2] per variable, skipping
 points where the correct formula is undefined; lists in any order with
 partial credit; intervals by brackets and endpoints; vectors coordinate by
-coordinate. A Real answer rejects a formula ("Your answer isn't a number
-(it looks like a formula)"); a student's syntax error is shown, not graded.
+coordinate (`3i - 2j + k` is `<3, -2, 1>`, and fits a 2-D vector when there
+is no k). A Real answer rejects a formula ("Your answer isn't a number
+(it looks like a formula)"), a vector a point typed with round brackets
+("Your answer isn't a vector (it looks like a point)"); a student's syntax error is shown, not graded.
 Ask for enough significant digits, or allow an exact expression, when an
 answer is irrational.
 

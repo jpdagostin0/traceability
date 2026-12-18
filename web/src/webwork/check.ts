@@ -63,8 +63,9 @@ function same(correct: MathValue, student: MathValue): boolean {
         equalNumbers(correct.right, student.right, context)
       );
     case 'Vector':
+    case 'Point':
       return (
-        student.kind === 'Vector' &&
+        student.kind === correct.kind &&
         student.items.length === correct.items.length &&
         correct.items.every((item, i) => equalFormulas(item, student.items[i], context))
       );
@@ -92,7 +93,15 @@ const shapes: Record<MathValue['kind'], string> = {
   List: 'a list',
   Interval: 'an interval',
   Vector: 'a vector',
+  Point: 'a point',
 };
+
+/** `ai + bj + ck` always has 3 coordinates: drop a zero k coordinate to fit a 2-D vector. */
+function fitUnits(items: Scalar[], length: number): Scalar[] {
+  const zero = (item: Scalar) => item.kind === 'Real' && item.value === 0;
+  if (items.length > length && items.slice(length).every(zero)) return items.slice(0, length);
+  return items;
+}
 
 /** Parses a student's answer for the blank whose answer is `correct`, rejecting the wrong kind of answer. */
 export function parseAnswer(correct: MathValue, input: string): MathValue {
@@ -109,9 +118,12 @@ export function parseAnswer(correct: MathValue, input: string): MathValue {
       return student.kind === 'List' ? student : { kind: 'List', items: [student], context: correct.context };
     case 'Interval':
     case 'Vector':
+    case 'Point':
       if (student.kind !== correct.kind) throw new FormulaError(`Your answer isn't ${shapes[correct.kind]} (${looks})`);
-      if (student.kind === 'Vector' && correct.kind === 'Vector' && student.items.length !== correct.items.length) {
-        throw new FormulaError(`The vector should have ${correct.items.length} coordinates`);
+      if ((student.kind === 'Vector' || student.kind === 'Point') && (correct.kind === 'Vector' || correct.kind === 'Point')) {
+        const items = student.kind === 'Vector' && student.units ? fitUnits(student.items, correct.items.length) : student.items;
+        if (items.length !== correct.items.length) throw new FormulaError(`The ${correct.kind.toLowerCase()} should have ${correct.items.length} coordinates`);
+        return { ...student, items };
       }
   }
   return student;

@@ -1,6 +1,7 @@
 // The MathObjects subset: Real, Formula, List, Interval and Vector values in
 // a context (variables and tolerance flags), with WeBWorK's text and TeX forms.
-import { evaluate, FormulaError, formulaTex, formulaText, parseFormula, type Formula } from './math';
+import { evaluate, FormulaError, formulaTex, formulaText, math, parseFormula, type Formula } from './math';
+import type { MathNode } from 'mathjs';
 import { reduce } from './reduce';
 
 /** The contexts a problem may select with `Context('...')`. */
@@ -61,9 +62,17 @@ export interface Vector {
   kind: 'Vector';
   items: (Real | FormulaValue)[];
   context: Context;
+  /** Typed as `ai + bj + ck`: always 3 coordinates, so a check may drop zero ones. */
+  units?: boolean;
+}
+/** A point `(a, b)`: in the Vector context, mostly a student's vector typed with the wrong brackets. */
+export interface Point {
+  kind: 'Point';
+  items: (Real | FormulaValue)[];
+  context: Context;
 }
 /** A MathObject. */
-export type MathValue = Real | FormulaValue | List | Interval | Vector;
+export type MathValue = Real | FormulaValue | List | Interval | Vector | Point;
 
 /** Numbers as WeBWorK prints them (`%g`: six significant digits). */
 export function formatNumber(value: number): string {
@@ -91,6 +100,8 @@ export function valueText(value: MathValue): string {
       return `${value.leftOpen ? '(' : '['}${formatNumber(value.left)}, ${formatNumber(value.right)}${value.rightOpen ? ')' : ']'}`;
     case 'Vector':
       return `<${value.items.map(valueText).join(', ')}>`;
+    case 'Point':
+      return `(${value.items.map(valueText).join(', ')})`;
   }
 }
 
@@ -107,19 +118,26 @@ export function valueTex(value: MathValue): string {
       return `\\left${value.leftOpen ? '(' : '['}${numberTex(value.left)}, ${numberTex(value.right)}\\right${value.rightOpen ? ')' : ']'}`;
     case 'Vector':
       return `\\left\\langle ${value.items.map(valueTex).join(', ')}\\right\\rangle`;
+    case 'Point':
+      return `\\left(${value.items.map(valueTex).join(', ')}\\right)`;
   }
+}
+
+/** `node` as a Formula in those of `variables` it still uses. */
+function formulaOf(node: MathNode, variables: readonly string[]): Formula {
+  const names = new Set(node.filter((n) => n.type === 'SymbolNode').map((n) => (n as MathNode & { name: string }).name));
+  return { node, variables: variables.filter((v) => names.has(v)) };
 }
 
 /** `->reduce`: formulas, also inside vectors and lists, with WeBWorK's reduction rules applied. */
 export function reduceValue<T extends MathValue>(value: T): T {
   switch (value.kind) {
     case 'Formula': {
-      const node = reduce(value.formula.node);
-      const names = new Set(node.filter((n) => n.type === 'SymbolNode').map((n) => (n as typeof n & { name: string }).name));
-      return { ...value, formula: { node, variables: value.formula.variables.filter((v) => names.has(v)) } };
+      return { ...value, formula: formulaOf(reduce(value.formula.node), value.formula.variables) };
     }
     case 'List':
     case 'Vector':
+    case 'Point':
       return { ...value, items: value.items.map(reduceValue) };
   }
   return value;
@@ -188,19 +206,63 @@ export function makeInterval(text: string, context: Context): Interval {
   return interval;
 }
 
-/** A number or formula; a formula without variables becomes a Real unless `formula` is set. */
-export function makeScalar(text: string, context: Context, formula = false): Real | FormulaValue {
-  const parsed = parseFormula(text, context.variables);
+/** A parsed formula as a MathObject: a Real when it has no variables, unless `formula` is set. */
+function scalar(parsed: Formula, text: string, context: Context, formula: boolean): Real | FormulaValue {
   if (formula || parsed.variables.length > 0) return { kind: 'Formula', formula: parsed, context };
   const value = evaluate(parsed.node, {});
   if (!Number.isFinite(value)) throw new FormulaError(`'${text.trim()}' is not defined`);
   return { kind: 'Real', value, context };
 }
 
+/** A number or formula; a formula without variables becomes a Real unless `formula` is set. */
+export function makeScalar(text: string, context: Context, formula = false): Real | FormulaValue {
+  return scalar(parseFormula(text, context.variables), text, context, formula);
+}
+
+/** Whether the context has vectors and points (WeBWorK's Vector context and those built on it). */
+const hasVectors = (context: Context) => context.name === 'Vector';
+
 export function makeVector(items: (Real | FormulaValue)[], context: Context): Vector {
-  if (context.name !== 'Vector') throw new FormulaError("Vectors need Context('Vector')");
+  if (!hasVectors(context)) throw new FormulaError("Vectors need Context('Vector')");
   if (items.length === 0) throw new FormulaError('A vector needs at least one coordinate');
   return { kind: 'Vector', items, context };
+}
+
+const units = ['i', 'j', 'k'];
+
+/**
+ * `3i - 2j + k` in the Vector context, as WeBWorK reads it: i, j and k (when
+ * not declared as variables) are the unit vectors, combined linearly. Null
+ * when the text uses none of them.
+ */
+function unitVector(text: string, context: Context, asTyped: boolean): Vector | null {
+  const free = units.filter((u) => !context.variables.includes(u));
+  if (free.length === 0 || !free.some((u) => text.includes(u))) return null;
+  const parsed = parseFormula(text, [...context.variables, ...free]);
+  if (!free.some((u) => parsed.variables.includes(u))) return null;
+  const variables = parsed.variables.filter((v) => !free.includes(v));
+  const at = (coefficients: number[], base: number) => {
+    const scope = Object.fromEntries(variables.map((v, n) => [v, base + n / 7]));
+    free.forEach((u) => (scope[u] = coefficients[units.indexOf(u)]));
+    return evaluate(parsed.node, scope);
+  };
+  // A linear combination of i, j, k is additive and homogeneous; anything else (i*j, i^2, sin(i)) is not a vector.
+  for (const base of [0.37, 1.21]) {
+    const axes = [0, 1, 2].map((axis) => at([0, 1, 2].map((n) => (n === axis ? 1 : 0)), base));
+    const linear =
+      Math.abs(at([0, 0, 0], base)) < 1e-9 &&
+      axes.every((value, axis) => Math.abs(at([0, 1, 2].map((n) => (n === axis ? 2 : 0)), base) - 2 * value) <= 1e-9 * (1 + Math.abs(value))) &&
+      Math.abs(at([1, 1, 1], base) - axes.reduce((a, b) => a + b, 0)) <= 1e-9 * (1 + axes.reduce((a, b) => a + Math.abs(b), 0));
+    if (!linear && axes.every(Number.isFinite)) throw new FormulaError('i, j and k can only be combined linearly, like 3i - 2j + k');
+  }
+  const items = [0, 1, 2].map((axis) => {
+    const node = reduce(parsed.node.transform((n) => {
+      const name = (n as typeof n & { name?: string }).name;
+      return n.type === 'SymbolNode' && name !== undefined && free.includes(name) ? new math.ConstantNode(units.indexOf(name) === axis ? 1 : 0) : n;
+    }));
+    return scalar(formulaOf(node, variables), text, context, asTyped);
+  });
+  return { ...makeVector(items, context), units: true };
 }
 
 /**
@@ -218,6 +280,10 @@ export function compute(text: string, context: Context, asTyped = false): MathVa
   if (context.name === 'Interval' && /^[[(]/.test(t) && /[\])]$/.test(t) && wraps && scan(t.slice(1, -1)).parts.length === 2) {
     return makeInterval(t, context);
   }
+  if (hasVectors(context) && t.startsWith('(') && t.endsWith(')') && wraps) {
+    const coordinates = scan(t.slice(1, -1)).parts;
+    if (coordinates.length > 1) return { kind: 'Point', items: coordinates.map((p) => makeScalar(p, context, asTyped)), context };
+  }
   if (parts.length > 1) return { kind: 'List', items: parts.map((p) => compute(p, context, asTyped)), context };
-  return makeScalar(t, context, asTyped);
+  return (hasVectors(context) && unitVector(t, context, asTyped)) || makeScalar(t, context, asTyped);
 }

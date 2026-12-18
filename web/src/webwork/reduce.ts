@@ -3,7 +3,11 @@
 import type { MathNode } from 'mathjs';
 import { math } from './math';
 
-type Operator = MathNode & { fn: string; op: string; args: MathNode[] };
+type Operator = MathNode & { fn: string; args: MathNode[] };
+
+/** The binary operators formulas may contain. */
+const symbols = { add: '+', subtract: '-', multiply: '*', divide: '/', pow: '^' } as const;
+type Binary = keyof typeof symbols;
 
 const unwrap = (node: MathNode): MathNode => (node.type === 'ParenthesisNode' ? unwrap((node as MathNode & { content: MathNode }).content) : node);
 
@@ -24,7 +28,7 @@ const negated = (node: MathNode) => operator(node, 'unaryMinus')?.args[0];
 
 const constant = (value: number) => new math.ConstantNode(value);
 const negate = (node: MathNode) => new math.OperatorNode('-', 'unaryMinus', [node]);
-const binary = (op: string, fn: string, a: MathNode, b: MathNode, implicit = false) => new math.OperatorNode(op, fn, [a, b], implicit);
+const binary = (fn: Binary, a: MathNode, b: MathNode, implicit = false) => new math.OperatorNode(symbols[fn], fn, [a, b], implicit);
 
 /**
  * Applies WeBWorK's default reduction rules bottom-up: `0*x`, `1*x`, `x^1`,
@@ -37,7 +41,7 @@ export function reduce(node: MathNode): MathNode {
     return inner.type === 'OperatorNode' ? new math.ParenthesisNode(inner) : inner;
   }
   if (node.type !== 'OperatorNode') return node.map(reduce);
-  const { fn, op, args, implicit } = node as Operator & { implicit: boolean };
+  const { fn, args, implicit } = node as Operator & { implicit: boolean };
   const [a, b] = args.map(reduce);
   switch (fn) {
     case 'unaryPlus':
@@ -48,30 +52,30 @@ export function reduce(node: MathNode): MathNode {
     case 'add':
       if (isNumber(a, 0)) return b;
       if (isNumber(b, 0)) return a;
-      if (negated(b)) return binary('-', 'subtract', a, negated(b)!);
-      return binary(op, fn, a, b);
+      if (negated(b)) return binary('subtract', a, negated(b)!);
+      return binary(fn, a, b);
     case 'subtract':
       if (isNumber(b, 0)) return a;
       if (isNumber(a, 0)) return reduce(negate(b));
-      if (negated(b)) return binary('+', 'add', a, negated(b)!);
-      return binary(op, fn, a, b);
+      if (negated(b)) return binary('add', a, negated(b)!);
+      return binary(fn, a, b);
     case 'multiply':
       if (isNumber(a, 0) || isNumber(b, 0)) return constant(0);
       if (isNumber(a, 1)) return b;
       if (isNumber(b, 1)) return a;
       if (isNumber(a, -1)) return reduce(negate(b));
       if (isNumber(b, -1)) return reduce(negate(a));
-      if (negated(a)) return negate(reduce(binary(op, fn, negated(a)!, b, implicit)));
-      if (negated(b)) return negate(reduce(binary(op, fn, a, negated(b)!, implicit)));
-      return binary(op, fn, a, b, implicit);
+      if (negated(a)) return negate(reduce(binary(fn, negated(a)!, b, implicit)));
+      if (negated(b)) return negate(reduce(binary(fn, a, negated(b)!, implicit)));
+      return binary(fn, a, b, implicit);
     case 'divide':
       if (isNumber(a, 0) && !isNumber(b, 0)) return constant(0);
       if (isNumber(b, 1)) return a;
-      return binary(op, fn, a, b);
+      return binary(fn, a, b);
     case 'pow':
       if (isNumber(b, 1)) return a;
       if (isNumber(b, 0) || isNumber(a, 1)) return constant(1);
-      return binary(op, fn, a, b);
+      return binary(fn, a, b);
   }
   return node;
 }

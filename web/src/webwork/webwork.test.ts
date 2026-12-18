@@ -79,6 +79,27 @@ describe('checkAnswer', () => {
     expect(checkAnswer(answer('<0, 2>', context), '2').message).toMatch(/isn't a vector/);
   });
 
+  it('tells a point from a vector and reads i, j, k', () => {
+    const context = createContext('Vector');
+    expect(checkAnswer(answer('<13, -14>', context), '(13, -14)')).toEqual({
+      score: 0,
+      parseError: true,
+      message: "Your answer isn't a vector (it looks like a point)",
+    });
+    expect(score('<13, -14>', '<13, -14>', context)).toBe(1);
+    expect(score('<3, -2, 1>', '3i - 2j + k', context)).toBe(1);
+    expect(score('<3, -2, 1>', '3i - 2j', context)).toBe(0);
+    expect(score('<x, 0, 2>', 'x i + 2k', context)).toBe(1);
+    expect(score('<3, -2>', '3i - 2j', context)).toBe(1);
+    expect(score('(1, 2)', '(1, 4/2)', context)).toBe(1);
+    expect(checkAnswer(answer('(1, 2)', context), '<1, 2>').message).toBe("Your answer isn't a point (it looks like a vector)");
+    expect(checkAnswer(answer('<1, 2, 3>', context), 'i j').message).toMatch(/linearly/);
+    expect(compute('2i + j', context)).toMatchObject({ kind: 'Vector', items: [{ value: 2 }, { value: 1 }, { value: 0 }] });
+    const ijk = createContext('Vector');
+    ijk.variables = ['x', 'k'];
+    expect(compute('2k', ijk).kind).toBe('Formula');
+  });
+
   it('reads juxtaposition as WeBWorK does', () => {
     expect(score('x^2 + x', 'x(x+1)')).toBe(1);
     expect(score('x^2 + x', 'x (x+1)')).toBe(1);

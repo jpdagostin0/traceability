@@ -49,7 +49,7 @@ const perlMath: Record<string, (x: number) => number> = {
 };
 
 const isMath = (value: Scalar): value is MathValue =>
-  typeof value === 'object' && ['Real', 'Formula', 'List', 'Interval', 'Vector'].includes(value.kind);
+  typeof value === 'object' && ['Real', 'Formula', 'List', 'Interval', 'Vector', 'Point'].includes(value.kind);
 
 /** Perl's number formatting (15 significant digits). */
 export function perlNumber(value: number): string {
@@ -338,6 +338,7 @@ export class Interpreter {
         break;
       case 'List':
       case 'Vector':
+      case 'Point':
         if (name === 'reduce') return reduceValue(target);
         break;
     }

@@ -1249,8 +1249,11 @@ shows a problem.
   variables italic as in WeBWorK, `{dr}`, `x_{1}`, Greek names as letters).
 - `reduce.ts` is `->reduce`: WeBWorK's common reduction rules on the math.js
   tree (`0*x`, `1*x`, `x^1`, `x+0`, `x + -y`, `x - -y`, `-1*x`, ...).
-- `values.ts` holds the MathObjects (Real, Formula, List, Interval, Vector)
-  and contexts (Numeric: `x`; Interval: `x`; Vector: `x, y, z`).
+- `values.ts` holds the MathObjects (Real, Formula, List, Interval, Vector,
+  Point) and contexts (Numeric: `x`; Interval: `x`; Vector: `x, y, z`). In
+  the Vector context `(a, b)` is a Point (so a vector typed with round
+  brackets gets "Your answer isn't a vector (it looks like a point)") and
+  `3i - 2j + k` is a Vector (i, j, k unless declared; checked to be linear).
 - `check.ts` grades like MathObjects: reals with relative tolerance 0.001
   (absolute 1e-12 below 1e-14; `tolType => 'absolute'` supported); formulas
   at 5 random points per variable in [-2, 2], skipping points where the
