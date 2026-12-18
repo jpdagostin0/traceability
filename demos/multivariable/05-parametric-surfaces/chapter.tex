@@ -171,32 +171,10 @@ the yellow one the normal $\vec n = \vec r_t \times \vec r_s$ (at $60\%$).
 \end{figure}
 
 \section*{Exercises}
-\begin{enumerate}
-  \item Verify the speed in \eqref{eq:spiral-velocity}: expand
-    $(\cos t - t\sin t)^2 + (\sin t + t\cos t)^2$.
-  \item How long is one full turn of the helix \eqref{eq:helix}? How much
-    does it climb in that turn?
-  \item Parametrize the sphere of radius $2$ centred at the origin with
-    longitude $t$ and angle $s$ down from the north pole. Which curves are
-    the $t$-curves and the $s$-curves?
-  \item Where on the torus \eqref{eq:torus} is the normal vector vertical?
-  \item Compute $|\vec r_t \times \vec r_s|$ for the torus in general and
-    check \eqref{eq:torus-area}.
-\end{enumerate}
-
-\subsection*{Answers and hints}
-\begin{enumerate}
-  \item The cross terms $\mp 2t\sin t\cos t$ cancel, leaving
-    $\cos^2 t + \sin^2 t + t^2(\sin^2 t + \cos^2 t) = 1 + t^2$.
-  \item $2\pi\sqrt{4.09} \approx 12.71$; it climbs $0.3 \cdot 2\pi \approx 1.88$.
-  \item $\vec r(t, s) = (2\sin s\cos t,\ 2\sin s\sin t,\ 2\cos s)$ with
-    $0 \le t \le 2\pi$, $0 \le s \le \pi$; $t$-curves are circles of
-    latitude, $s$-curves are meridians.
-  \item The normal is a positive multiple of $(\cos s\cos t,\ \cos s\sin t,\
-    \sin s)$, vertical when $\cos s = 0$: on the top and bottom circles.
-  \item $\vec r_t \times \vec r_s = (R + r\cos s)\,r\,(\cos s\cos t,\ \cos s
-    \sin t,\ \sin s)$, a unit vector times $r(R + r\cos s)$; the $\cos s$
-    term integrates to $0$ over a full period.
-\end{enumerate}
+\pgproblem{spiral-speed}
+\pgproblem{helix-turn}
+\pgproblem{sphere-parametrization}
+\pgproblem{torus-vertical-normal}
+\pgproblem{torus-area-element}
 
 \end{document}

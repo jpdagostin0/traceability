@@ -1,0 +1,40 @@
+## Adapted from 3Blue1Brown's (Grant Sanderson's) multivariable calculus videos
+## for Khan Academy, "Parametric surfaces" and the parametric curve playground.
+## CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->are(t => 'Real');
+$t0 = random(1, 6, 1);
+$sum = Formula("1 + t^2");
+$speed = Formula("sqrt(1 + t^2)/2");
+$v0 = Compute("sqrt(1 + $t0^2)/2");
+
+BEGIN_PGML
+The spiral [`\vec r(t) = \tfrac12(t\cos t,\ t\sin t)`] has velocity
+[`\vec r\,'(t) = \tfrac12(\cos t - t\sin t,\ \sin t + t\cos t)`].
+
+Expand and simplify [`(\cos t - t\sin t)^2 + (\sin t + t\cos t)^2 =`] [_]{$sum}{14}
+
+So the speed is [`|\vec r\,'(t)| =`] [_]{$speed}{14}
+
+At [`t = [$t0]`] the point moves at speed [_]{$v0}{10} (at least four
+significant digits).
+END_PGML
+
+BEGIN_PGML_HINT
+Expand both squares. The cross terms [`\mp 2t\sin t\cos t`] have opposite signs;
+group the rest with [`\sin^2 t + \cos^2 t = 1`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+The cross terms [`-2t\sin t\cos t`] and [`+2t\sin t\cos t`] cancel, leaving
+[`\cos^2 t + \sin^2 t + t^2(\sin^2 t + \cos^2 t) = 1 + t^2`]. With the factor
+[`\tfrac12`] in front, [`|\vec r\,'(t)| = \tfrac12\sqrt{1 + t^2}`], which at
+[`t = [$t0]`] is [`\tfrac12\sqrt{[@ 1 + $t0**2 @]} \approx [$v0]`]: the spiral
+speeds up as it winds outward.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
