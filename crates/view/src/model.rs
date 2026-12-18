@@ -38,6 +38,8 @@ pub struct Model {
     pub geometry: Geometry,
     /// Centre and radius of a sphere around the model and its drawings.
     pub bounds: Option<(Vec3, f32)>,
+    /// Set once a model was framed or a camera pose was given: later frames
+    /// leave the camera where it is.
     seen: bool,
     /// Time of the last frame that carried a keyframed camera.
     camera_time: Option<f64>,
@@ -330,6 +332,12 @@ impl Model {
     pub fn material(&self, kind: Kind) -> &Handle<StandardMaterial> {
         let index = Kind::ALL.iter().position(|k| *k == kind).unwrap_or(0);
         &self.layers[index].material
+    }
+
+    /// Keeps a pose set before the first model arrives: that frame must not
+    /// reframe the camera away from it.
+    pub fn keep_pose(&mut self) {
+        self.seen = true;
     }
 
     /// Replaces the annotation texture with tightly packed RGBA rows, top row first.

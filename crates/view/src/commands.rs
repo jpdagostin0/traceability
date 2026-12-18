@@ -38,7 +38,7 @@ pub fn pose(pose: &proto::CameraPose) -> Option<Pose> {
 /// Applies every command queued since the last update.
 #[allow(clippy::too_many_arguments)]
 pub fn apply(
-    model: Res<Model>,
+    mut model: ResMut<Model>,
     mut images: ResMut<Assets<Image>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut theme: ResMut<Theme>,
@@ -87,6 +87,7 @@ pub fn apply(
             match pose(set.pose()) {
                 Some(pose) => {
                     camera::set_pose(&mut orbit, &pose);
+                    model.keep_pose();
                     report.force = true;
                 }
                 None => warn!("ignored an invalid camera pose"),
