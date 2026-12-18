@@ -1,0 +1,32 @@
+## Adapted from 3Blue1Brown's "Cross products"
+## (Essence of linear algebra, chapter 10). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$jk = Vector(1, 0, 0);
+$kj = Vector(-1, 0, 0);
+
+BEGIN_PGML
+Use the right-hand rule to find [`\hat\jmath\times\hat k`] and [`\hat k\times\hat\jmath`]
+(as vectors like [|<0, 1, 0>|]).
+
+[`\hat\jmath\times\hat k =`] [_]{$jk}{12}
+
+[`\hat k\times\hat\jmath =`] [_]{$kj}{12}
+END_PGML
+
+BEGIN_PGML_HINT
+Point your right index finger along the first vector and your middle finger along the
+second; your thumb gives the direction. Both have length [`1`] and are perpendicular, so the
+product has length [`1`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+Index finger along [`y`], middle finger along [`z`]: the thumb points along [`x`], so
+[`\hat\jmath\times\hat k = \hat\imath = (1, 0, 0)`]. Swapping the order flips the sign:
+[`\hat k\times\hat\jmath = -\hat\imath = (-1, 0, 0)`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

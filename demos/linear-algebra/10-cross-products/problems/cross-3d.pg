@@ -1,0 +1,41 @@
+## Adapted from 3Blue1Brown's "Cross products"
+## (Essence of linear algebra, chapter 10). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$b = random(2, 3, 1);
+$c = random(1, 4, 1);
+$d = random(2, 5, 1);
+$t = non_zero_random(-3, 3, 1);
+$e = $d * $b + $t;
+$f = random(1, 6, 1);
+$x1 = $b * $f - $c * $e;
+$x2 = $c * $d - $f;
+$x3 = $e - $b * $d;
+$cross = Vector($x1, $x2, $x3);
+$zero = Real(0);
+
+BEGIN_PGML
+Compute [`(1, [$b], [$c]) \times ([$d], [$e], [$f])`] and check that the result is
+perpendicular to both vectors.
+
+[`(1, [$b], [$c]) \times ([$d], [$e], [$f]) =`] [_]{$cross}{14}
+
+Its dot product with [`(1, [$b], [$c])`] is [_]{$zero}{5} and with [`([$d], [$e], [$f])`]
+is [_]{$zero}{5}
+END_PGML
+
+BEGIN_PGML_HINT
+[`\vec v\times\vec w = (v_2w_3 - v_3w_2,\ v_3w_1 - v_1w_3,\ v_1w_2 - v_2w_1)`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`([$b]\cdot[$f] - [$c]\cdot[$e],\ [$c]\cdot[$d] - 1\cdot[$f],\ 1\cdot[$e] - [$b]\cdot[$d]) = ([$x1], [$x2], [$x3])`].
+Then [`[$x1] + [$b]\cdot([$x2]) + [$c]\cdot([$x3]) = 0`] and
+[`[$d]\cdot([$x1]) + [$e]\cdot([$x2]) + [$f]\cdot([$x3]) = 0`]: the cross product is
+perpendicular to both.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
