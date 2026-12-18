@@ -1,0 +1,38 @@
+## Adapted from 3Blue1Brown's "Vectors" (Essence of linear
+## algebra, chapter 1). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$s = random(2, 4, 1);
+$t = random(2, 4, 1);
+$u1 = random(1, 3, 1);
+$u2 = random(-3, -1, 1);
+$w1 = random(0, 2, 1);
+$w2 = random(1, 4, 1);
+$su1 = $s * $u1;
+$su2 = $s * $u2;
+$tw1 = $t * $w1;
+$tw2 = $t * $w2;
+$ans = Vector($su1 - $tw1, $su2 - $tw2);
+
+BEGIN_PGML
+Compute [`[$s]\begin{bmatrix} [$u1] \\ [$u2] \end{bmatrix} - [$t]\begin{bmatrix} [$w1] \\ [$w2] \end{bmatrix}`].
+
+[_]{$ans}{12}
+
+Enter a vector with angle brackets, like [|<1, 2>|].
+END_PGML
+
+BEGIN_PGML_HINT
+Scale each vector first (multiply every entry by the scalar), then subtract
+entry by entry.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[``[$s]\begin{bmatrix} [$u1] \\ [$u2] \end{bmatrix} - [$t]\begin{bmatrix} [$w1] \\ [$w2] \end{bmatrix}
+= \begin{bmatrix} [$su1] \\ [$su2] \end{bmatrix} - \begin{bmatrix} [$tw1] \\ [$tw2] \end{bmatrix} = [$ans].``]
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

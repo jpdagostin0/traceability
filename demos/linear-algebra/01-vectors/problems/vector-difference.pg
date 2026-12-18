@@ -1,0 +1,39 @@
+## Adapted from 3Blue1Brown's "Vectors" (Essence of linear
+## algebra, chapter 1). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$u1 = random(-3, 3, 1);
+$u2 = random(-3, 3, 1);
+$t1 = random(-4, 4, 1);
+$t2 = non_zero_random(-4, 4, 1);
+$u = Vector($u1, $u2);
+$t = Vector($t1, $t2);
+$w = Vector($t1 - $u1, $t2 - $u2);
+
+BEGIN_PGML
+Find [`\vec w`] with [`\begin{bmatrix} [$u1] \\ [$u2] \end{bmatrix} + \vec w = \begin{bmatrix} [$t1] \\ [$t2] \end{bmatrix}`].
+
+[`\vec w =`] [_]{$w}{12}
+
+Drawn with its tail at the tip of [`([$u1], [$u2])`], the arrow [`\vec w`] ends at
+the point [_]{$t}{12}.
+
+Enter vectors and points with angle brackets, like [|<1, 2>|].
+END_PGML
+
+BEGIN_PGML_HINT
+Subtract [`([$u1], [$u2])`] from both sides. For the picture, think of the sum
+tip to tail.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\vec w = ([$t1], [$t2]) - ([$u1], [$u2]) = [$w]`]. Tip to tail, [`([$u1], [$u2]) + \vec w`]
+ends at the tip of [`([$t1], [$t2])`], so [`\vec w`] is the arrow from the tip of
+[`([$u1], [$u2])`] to the tip of [`([$t1], [$t2])`]: the difference of two
+vectors runs from the tip of one to the tip of the other.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
