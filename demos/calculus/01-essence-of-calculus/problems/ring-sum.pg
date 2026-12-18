@@ -1,0 +1,40 @@
+## Adapted from 3Blue1Brown's "The essence of calculus" (Essence of Calculus,
+## chapter 1). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$N = list_random(16, 20, 25, 50);
+$dr = 2 / $N;
+$last = $N - 1;
+$count = $N * $last / 2;
+$c = 4 * $last / $N;
+$g = 4 / $N;
+$sum = Compute("$c*pi");
+$gap = Compute("$g*pi");
+
+BEGIN_PGML
+Repeat the worked example of "From rings to a triangle" (a disc of radius
+[`R = 2`]) with [$N] rings, so [`dr = [$dr]`]. What is the total area of the
+bars, and how far is it below the true area [`4\pi`]? Answers such as
+[|3.5pi|] are fine.
+
+Sum of the bars: [_]{$sum}{10}
+
+[`4\pi - \text{sum} =`] [_]{$gap}{10}
+END_PGML
+
+BEGIN_PGML_HINT
+The bars stand at [`r = 0, dr, 2\,dr, \ldots`]; the one at [`r = k\,dr`] has
+area [`2\pi (k\,dr)\,dr`]. Add up [`0 + 1 + \cdots + (N - 1) = N(N - 1)/2`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[``\sum_{k=0}^{[$last]} 2\pi ([$dr]k)([$dr]) = 2\pi([$dr])^2(0 + 1 + \cdots + [$last])
+= [@ 2 * $dr**2 @]\pi \cdot [$count] = [$c]\pi \approx [$sum].``]
+The gap is [`4\pi - [$c]\pi = [$g]\pi = \pi R\,dr`]: [$N] ring errors of
+[`\pi\,dr^2`] each.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

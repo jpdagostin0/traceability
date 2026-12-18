@@ -1,0 +1,39 @@
+## Adapted from 3Blue1Brown's "The essence of calculus" (Essence of Calculus,
+## chapter 1). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->are(dr => 'Real');
+$R = random(2, 5, 1);
+$h = list_random(0.1, 0.05, 0.01);
+$rings = Formula("$R/dr");
+$total = Formula("pi*$R*dr");
+$at = Compute("pi*$R*$h");
+
+BEGIN_PGML
+Why does the total error of the ring sum shrink even though the number of
+rings grows? Cut a disc of radius [`R = [$R]`] into rings of thickness
+[`dr`]; each ring's area differs from [`2\pi r\,dr`] by [`\pi\,dr^2`]. Answer
+as formulas in [`dr`] (type [|dr|]).
+
+Number of rings: [_]{$rings}{10}
+
+Total error: [_]{$total}{12}
+
+Total error for [`dr = [$h]`]: [_]{$at}{10}
+END_PGML
+
+BEGIN_PGML_HINT
+Multiply the error of one ring by the number of rings, and see how many
+factors of [`dr`] are left.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+There are [`R/dr = [$R]/dr`] rings, each off by [`\pi\,dr^2`], so the total is
+[`\pi R\,dr = [$R]\pi\,dr`]: one factor of [`dr`] survives, so the error goes to
+zero with [`dr`]. For [`dr = [$h]`] it is [`[@ $R * $h @]\pi \approx [$at]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

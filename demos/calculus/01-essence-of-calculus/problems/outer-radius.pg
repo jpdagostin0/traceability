@@ -1,0 +1,44 @@
+## Adapted from 3Blue1Brown's "The essence of calculus" (Essence of Calculus,
+## chapter 1). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Interval');
+$R = random(2, 5, 1);
+$R2 = $R**2;
+$dr = $R / 10;
+$lc = 0.9 * $R2;
+$hc = 1.1 * $R2;
+$outer = Compute("$hc*pi");
+$bounds = Interval("($lc*pi, $hc*pi)");
+
+BEGIN_PGML
+Cut a disc of radius [`R = [$R]`] into ten rings of thickness [`dr = [$dr]`],
+but this time give each ring the area [`2\pi (r + dr)\,dr`] of its _outer_
+radius. What is the sum? Answers such as [|3.5pi|] are fine.
+
+Outer sum: [_]{$outer}{10}
+
+Is that too large or too small? Together with the sum over the _inner_ radii
+(as in the worked example), it traps the area of the disc in an open interval.
+Enter it, like [|(2pi, 3pi)|].
+
+Area of the disc [`\in`] [_]{$bounds}{16}
+END_PGML
+
+BEGIN_PGML_HINT
+The outer radii are [`dr, 2\,dr, \ldots, 10\,dr`]. Each outer-radius bar
+covers its ring with room to spare, each inner-radius bar falls short.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`2\pi([$dr])^2(1 + 2 + \cdots + 10) = [@ 2 * $dr**2 @]\pi \cdot 55 = [$hc]\pi`],
+too large, since the area of each ring lies between [`2\pi r\,dr`] and
+[`2\pi (r + dr)\,dr`]. The inner sum is
+[`2\pi([$dr])^2(0 + 1 + \cdots + 9) = [$lc]\pi`], so
+[`[$lc]\pi < \text{area} < [$hc]\pi`]; both bounds close in on
+[`\pi R^2 = [$R2]\pi`] as [`dr`] shrinks.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
