@@ -25,6 +25,11 @@ export interface EmbedOptions {
   params: boolean;
   /** URL parameter `start`; `autoplay` applies once the view has started. */
   launch: EmbedLaunch;
+  /**
+   * URL parameter `desc`: the scene description screen readers get, when the
+   * embed's author replaced the script's `t.description`; empty keeps it.
+   */
+  description: string;
 }
 
 export const defaultEmbedOptions: EmbedOptions = {
@@ -36,6 +41,7 @@ export const defaultEmbedOptions: EmbedOptions = {
   interactive: true,
   params: true,
   launch: "click",
+  description: "",
 };
 
 const embedThemes: readonly EmbedTheme[] = ["auto", "dark", "light"];
@@ -66,6 +72,7 @@ export function parseEmbedOptions(query: string): EmbedOptions {
     interactive: flag(params.get("interactive"), d.interactive),
     params: flag(params.get("params"), d.params),
     launch: launch && launches.includes(launch) ? launch : d.launch,
+    description: params.get("desc")?.trim() ?? d.description,
   };
 }
 
@@ -88,5 +95,7 @@ export function embedHash(options: EmbedOptions): string {
   if (options.params !== d.params)
     params.set("params", options.params ? "1" : "0");
   if (options.launch !== d.launch) params.set("start", options.launch);
+  const description = options.description.trim();
+  if (description) params.set("desc", description);
   return `#/embed?${params.toString()}`;
 }

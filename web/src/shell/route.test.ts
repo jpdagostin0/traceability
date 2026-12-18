@@ -69,7 +69,7 @@ describe("parseRoute", () => {
     });
     expect(
       parseRoute(
-        "#/embed?autoplay=0&loop=off&controls=false&t=2.5&theme=light&interactive=0&params=0&start=auto"
+        "#/embed?autoplay=0&loop=off&controls=false&t=2.5&theme=light&interactive=0&params=0&start=auto&desc=A%20ring"
       )
     ).toEqual({
       page: "embed",
@@ -82,6 +82,7 @@ describe("parseRoute", () => {
         interactive: false,
         params: false,
         launch: "auto",
+        description: "A ring",
       },
     });
     expect(parseRoute("#/embedded")).toEqual({ page: "playground" });
