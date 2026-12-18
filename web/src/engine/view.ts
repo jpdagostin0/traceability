@@ -137,6 +137,18 @@ export class ViewHost {
 
   /** Checks for WebGPU, then loads and runs the view; reports the outcome through `onStatus`. */
   async start() {
+    // WebGPU exists only in secure contexts, and a frame is secure only if
+    // every page around it is: an embed on an http:// page has no WebGPU.
+    if (!window.isSecureContext) {
+      this.onStatus({
+        status: 'unsupported',
+        message:
+          window.self === window.top
+            ? '3D needs a secure page: open Traceability over https (or localhost).'
+            : '3D needs a secure page: the page embedding this must be served over https (or localhost).',
+      });
+      return;
+    }
     const gpu = (navigator as Navigator & { gpu?: GPU }).gpu;
     if (!gpu) {
       this.onStatus({
