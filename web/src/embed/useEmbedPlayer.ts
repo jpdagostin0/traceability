@@ -9,10 +9,12 @@ import type { EmbedOptions } from './options';
 /**
  * Plays `project` in `engine` as `options` say: theme and loop follow the
  * options as they change; the start time and autoplay apply once, when the
- * project loads. The project lives in the engine only.
+ * project loads and the view has started. The project lives in the engine
+ * only. `shown` turns true once the view shows the start time.
  */
-export function useEmbedPlayer(engine: Engine, project: SharedProject | null, options: EmbedOptions) {
+export function useEmbedPlayer(engine: Engine, project: SharedProject | null, options: EmbedOptions): { shown: boolean } {
   const [initial] = useState(options);
+  const [shown, setShown] = useState(false);
   const mode = useColorMode();
 
   // The viewer's own theme choice stays stored as it was.
@@ -35,10 +37,13 @@ export function useEmbedPlayer(engine: Engine, project: SharedProject | null, op
     engine.setFiles(project.files);
     engine.setAnnotations(project.annotations);
     void showWhenReady(engine, { time: initial.start, camera: project.camera }).then(() => {
-      if (live && initial.autoplay) engine.play();
+      if (!live) return;
+      setShown(true);
+      if (initial.autoplay) engine.play();
     });
     return () => {
       live = false;
     };
   }, [engine, project, initial]);
+  return { shown };
 }

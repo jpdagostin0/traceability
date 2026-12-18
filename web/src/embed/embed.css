@@ -67,6 +67,86 @@
   color: var(--mk-foreground);
 }
 
+/* The poster of the start time over the (not yet started or unavailable) view. */
+.embed-poster {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: var(--mk-background);
+}
+
+.embed-poster-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.embed-poster-title {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: 100%;
+  padding: var(--space-1) var(--space-2);
+  overflow: hidden;
+  background: rgba(var(--mk-surface-rgb), 0.85);
+  color: var(--mk-foreground);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.embed-poster-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  width: 4.5rem;
+  height: 4.5rem;
+  place-items: center;
+  border: var(--border);
+  border-radius: 0;
+  background: rgba(var(--mk-surface-rgb), 0.9);
+  color: var(--mk-foreground);
+  font-size: 2.5rem;
+  transform: translate(-50%, -50%);
+  transition: background-color 0.15s;
+}
+
+.embed-poster-play:hover,
+.embed-poster-play:focus-visible {
+  background: var(--mk-surface);
+  color: var(--mk-green-text);
+}
+
+.embed-poster-play:focus-visible {
+  outline: var(--focus-ring);
+}
+
+.embed-poster-caption {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  background: rgba(var(--mk-surface-rgb), 0.92);
+  color: var(--mk-foreground);
+  font-size: var(--text-sm);
+}
+
+@container (max-height: 12rem) {
+  .embed-poster-play {
+    width: 3rem;
+    height: 3rem;
+    font-size: 1.75rem;
+  }
+}
+
 @container (max-width: 36rem) {
   .embed-open-label,
   .embed-duration {

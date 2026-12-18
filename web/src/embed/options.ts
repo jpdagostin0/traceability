@@ -1,6 +1,13 @@
 /** Colours of an embed: `auto` keeps the viewer's theme (stored or system), else Monokai Dark or Light. */
 export type EmbedTheme = 'auto' | 'dark' | 'light';
 
+/**
+ * How an embed starts: `click` shows a poster of the start time with a play
+ * button and loads the 3D view only when it is pressed; `auto` loads the
+ * view at once.
+ */
+export type EmbedLaunch = 'click' | 'auto';
+
 /** What an embed URL (`#/embed?...`) can set; everything else comes from the share payload. */
 export interface EmbedOptions {
   /** Starts playing once the scene has loaded. */
@@ -14,6 +21,8 @@ export interface EmbedOptions {
   theme: EmbedTheme;
   /** Lets the viewer orbit and zoom the camera. */
   interactive: boolean;
+  /** URL parameter `start`; `autoplay` applies once the view has started. */
+  launch: EmbedLaunch;
 }
 
 export const defaultEmbedOptions: EmbedOptions = {
@@ -23,9 +32,11 @@ export const defaultEmbedOptions: EmbedOptions = {
   start: 0,
   theme: 'auto',
   interactive: true,
+  launch: 'click',
 };
 
 const embedThemes: readonly EmbedTheme[] = ['auto', 'dark', 'light'];
+const launches: readonly EmbedLaunch[] = ['click', 'auto'];
 
 /** A flag parameter: `0`/`false`/`off`/`no` and `1`/`true`/`on`/`yes`; anything else keeps `fallback`. */
 function flag(value: string | null, fallback: boolean): boolean {
@@ -42,6 +53,7 @@ export function parseEmbedOptions(query: string): EmbedOptions {
   const d = defaultEmbedOptions;
   const start = Number(params.get('t'));
   const theme = params.get('theme') as EmbedTheme | null;
+  const launch = params.get('start') as EmbedLaunch | null;
   return {
     autoplay: flag(params.get('autoplay'), d.autoplay),
     loop: flag(params.get('loop'), d.loop),
@@ -49,6 +61,7 @@ export function parseEmbedOptions(query: string): EmbedOptions {
     start: Number.isFinite(start) && start > 0 ? start : d.start,
     theme: theme && embedThemes.includes(theme) ? theme : d.theme,
     interactive: flag(params.get('interactive'), d.interactive),
+    launch: launch && launches.includes(launch) ? launch : d.launch,
   };
 }
 
@@ -66,5 +79,6 @@ export function embedHash(options: EmbedOptions): string {
   if (options.start > 0) params.set('t', String(Math.round(options.start * 1000) / 1000));
   params.set('theme', options.theme);
   if (options.interactive !== d.interactive) params.set('interactive', options.interactive ? '1' : '0');
+  if (options.launch !== d.launch) params.set('start', options.launch);
   return `#/embed?${params.toString()}`;
 }
