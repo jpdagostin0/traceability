@@ -1,0 +1,34 @@
+## Adapted from 3Blue1Brown's "Nonsquare matrices as transformations between dimensions"
+## (Essence of linear algebra, chapter 8). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$n = random(3, 5, 1);
+$m = $n + list_random(-1, 1, 2);
+$in = Real($n);
+$out = Real($m);
+$rank = Real(($m + $n - abs($m - $n)) / 2);
+
+BEGIN_PGML
+A [`[$m]\times [$n]`] matrix is a linear map [`\mathbb R^p \to \mathbb R^q`].
+
+The input dimension is [`p =`] [_]{$in}{5}, the output dimension is
+[`q =`] [_]{$out}{5}, and the largest the rank of such a matrix can be is
+[_]{$rank}{5}
+END_PGML
+
+BEGIN_PGML_HINT
+Each column is where one basis vector of the input space lands, and each column has
+one entry per output coordinate. The rank is the dimension of the span of the columns.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+There are [`[$n]`] columns, one per input basis vector, so the inputs live in
+[`\mathbb R^{[$n]}`]; each column has [`[$m]`] entries, so the outputs live in
+[`\mathbb R^{[$m]}`]. The column space is spanned by [`[$n]`] vectors and sits inside
+[`\mathbb R^{[$m]}`], so its dimension is at most the smaller of the two, [`[$rank]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

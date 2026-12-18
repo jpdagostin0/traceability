@@ -1,0 +1,37 @@
+## Adapted from 3Blue1Brown's "Nonsquare matrices as transformations between dimensions"
+## (Essence of linear algebra, chapter 8). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$row1 = Vector(1, 0, 0);
+$row2 = Vector(0, 1, 0);
+$null = Vector(0, 0, 1);
+
+BEGIN_PGML
+Write the matrix of the map [`\mathbb R^3 \to \mathbb R^2`] that drops the third
+coordinate, [`(x, y, z) \mapsto (x, y)`], row by row (as vectors with angle brackets,
+like [|<1, 2, 3>|]).
+
+First row: [_]{$row1}{12}
+
+Second row: [_]{$row2}{12}
+
+Its null space is a line through the origin. The vector on it with third coordinate
+[`1`] is [_]{$null}{12}
+END_PGML
+
+BEGIN_PGML_HINT
+The columns are where [`\hat\imath`], [`\hat\jmath`] and [`\hat k`] land. Which inputs
+land on [`(0, 0)`]?
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\hat\imath \mapsto (1, 0)`], [`\hat\jmath \mapsto (0, 1)`] and [`\hat k \mapsto (0, 0)`], so
+the matrix is [`\begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix}`]. A vector
+[`(x, y, z)`] lands on [`(0, 0)`] exactly when [`x = y = 0`]: the null space is the
+[`z`] axis, the multiples of [`(0, 0, 1)`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

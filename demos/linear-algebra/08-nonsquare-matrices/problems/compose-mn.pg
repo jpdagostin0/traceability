@@ -1,0 +1,44 @@
+## Adapted from 3Blue1Brown's "Nonsquare matrices as transformations between dimensions"
+## (Essence of linear algebra, chapter 8). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$row1 = Vector(2, 0, 2);
+$row2 = Vector(-1, 1, -2);
+$row3 = Vector(-2, 1, -3);
+$det = Real(0);
+$a = Real(1);
+$b = Real(-1);
+
+BEGIN_PGML
+Compute [`MN`] for the matrices of the chapter,
+[``M = \begin{bmatrix} 2 & 0 \\ -1 & 1 \\ -2 & 1 \end{bmatrix}, \qquad
+N = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & -1 \end{bmatrix},``]
+row by row (as vectors with angle brackets, like [|<1, 2, 3>|]).
+
+First row: [_]{$row1}{12}
+
+Second row: [_]{$row2}{12}
+
+Third row: [_]{$row3}{12}
+
+The third column of [`MN`] is [`a`] times the first plus [`b`] times the second, with
+[`a =`] [_]{$a}{5} and [`b =`] [_]{$b}{5}, so [`\det(MN) =`] [_]{$det}{5}
+END_PGML
+
+BEGIN_PGML_HINT
+Entry [`(i, j)`] of [`MN`] is row [`i`] of [`M`] dotted with column [`j`] of [`N`].
+Geometrically, [`MN`] passes through the plane [`\mathbb R^2`] on its way from
+[`\mathbb R^3`] to [`\mathbb R^3`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[``MN = \begin{bmatrix} 2 & 0 & 2 \\ -1 & 1 & -2 \\ -2 & 1 & -3 \end{bmatrix}.``]
+Its third column [`(2, -2, -3)`] is the first [`(2, -1, -2)`] minus the second
+[`(0, 1, 1)`], so the columns are dependent and the determinant is [`0`]: all of space
+is squashed through the plane, so no volume survives.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
