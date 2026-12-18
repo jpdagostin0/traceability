@@ -1,0 +1,37 @@
+## Adapted from 3Blue1Brown's "A quick trick for computing eigenvalues"
+## (Essence of Linear Algebra, chapter 15). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$a = random(1, 4, 1);
+$j = random(-2, 2, 1);
+$e = $a + 2 * $j;
+$c = Real(-$j**2);
+$lam = Real($a + $j);
+
+BEGIN_PGML
+A [`2 \times 2`] matrix has a repeated eigenvalue exactly when the distance
+[`\sqrt{m^2 - p}`] is [`0`], that is, when [`m^2 = p`]. For which number [`c`] does
+[`A = \begin{bmatrix} [$a] & 1 \\ c & [$e] \end{bmatrix}`] have a repeated
+eigenvalue? Because of the [`1`], that [`A`] is not a multiple of [`I`].
+
+[`c =`] [_]{$c}{6}
+
+The repeated eigenvalue: [_]{$lam}{6}
+END_PGML
+
+BEGIN_PGML_HINT
+Write [`m`] and [`p`] for this matrix; [`p`] depends on [`c`]. Solve [`m^2 = p`]
+for [`c`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+The diagonal sums to [`[@ $a + $e @]`], so [`m = [$lam]`], and [`p = [@ $a * $e @] - c`]. The eigenvalues
+[`m \pm \sqrt{m^2 - p}`] coincide exactly when [`m^2 - p = 0`]:
+[`[@ ($a + $j)**2 @] = [@ $a * $e @] - c`], so [`c = [$c]`], and the eigenvalue is
+[`m = [$lam]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

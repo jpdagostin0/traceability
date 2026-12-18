@@ -1,0 +1,46 @@
+## Adapted from 3Blue1Brown's "A quick trick for computing eigenvalues"
+## (Essence of Linear Algebra, chapter 15). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$a = random(2, 6, 1);
+$b = random(1, 4, 1);
+$m = Real($a);
+$p = Real($a**2 + $b**2);
+$im = Real($b);
+$scale = Compute("sqrt($a^2 + $b^2)");
+$angle = Compute("atan($b/$a)");
+
+BEGIN_PGML
+Find the eigenvalues of [`A = \begin{bmatrix} [$a] & [@ -$b @] \\ [$b] & [$a] \end{bmatrix}`]
+and read off what the matrix does to the plane.
+
+[`m =`] [_]{$m}{6} and [`p =`] [_]{$p}{6}
+
+The eigenvalues are [`m \pm r\,i`] with [`r =`] [_]{$im}{6}: complex, so no real
+eigenvectors.
+
+[`A`] rotates the plane and scales every length by the factor [_]{$scale}{12};
+the angle of the rotation, in radians, is [_]{$angle}{12}.
+
+Exact expressions such as [|sqrt(2)|] and [|atan(1/2)|] are fine.
+END_PGML
+
+BEGIN_PGML_HINT
+A negative [`m^2 - p`] makes [`\sqrt{m^2 - p}`] imaginary. Look at where [`A`] sends
+[`(1, 0)`]: its length is the scale factor and its direction gives the angle.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`m = [$a]`], [`p = [@ $a**2 @] + [@ $b**2 @] = [$p]`], so
+[`\lambda = [$a] \pm \sqrt{[@ $a**2 @] - [$p]} = [$a] \pm \sqrt{[@ -$b**2 @]} = [$a] \pm [$b]i`].
+No real eigenvalue means no line stays in place: [`A`] rotates. It sends [`(1, 0)`] to
+[`([$a], [$b])`], of length [`\sqrt{[$p]} \approx [$scale]`] at angle
+[`\arctan([$b]/[$a]) \approx [$angle]`]; in fact
+[`A = \sqrt{[$p]}\,\begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}`]
+with that angle [`\theta`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

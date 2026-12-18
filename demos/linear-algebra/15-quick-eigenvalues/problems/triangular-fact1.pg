@@ -1,0 +1,37 @@
+## Adapted from 3Blue1Brown's "A quick trick for computing eigenvalues"
+## (Essence of Linear Algebra, chapter 15). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->are(a => 'Real', b => 'Real', d => 'Real', lambda => 'Real');
+$char = Formula('(a - lambda)(d - lambda)');
+$vals = List(Formula('a'), Formula('d'));
+$sum = Formula('a + d');
+
+BEGIN_PGML
+Check Fact 1 directly for a triangular matrix
+[`A = \begin{bmatrix} a & b \\ 0 & d \end{bmatrix}`], by finding its eigenvalues
+from [`\det(A - \lambda I)`]. Answer in terms of [|a|], [|b|], [|d|] and
+[|lambda|]; write products with [|*|], like [|a*d|].
+
+[`\det(A - \lambda I) =`] [_]{$char}{20}
+
+The eigenvalues: [_]{$vals}{10}
+
+Their sum: [_]{$sum}{10}
+END_PGML
+
+BEGIN_PGML_HINT
+[`A - \lambda I`] is still triangular, so its determinant is the product of its
+diagonal entries.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\det\begin{bmatrix} a - \lambda & b \\ 0 & d - \lambda \end{bmatrix} = (a - \lambda)(d - \lambda) - 0\cdot b = (a - \lambda)(d - \lambda)`],
+which vanishes for [`\lambda = a`] and [`\lambda = d`]. Their sum [`a + d`] is the
+trace, as Fact 1 says; [`b`] plays no role.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
