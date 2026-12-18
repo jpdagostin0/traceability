@@ -5,6 +5,7 @@ import { encodePayload } from '../project/codec';
 import { collectProject, type ShareOptions } from '../project/collect';
 import { useProject } from '../project/context';
 import { shareUrl } from '../project/link';
+import { useColorMode } from '../theme/colorMode';
 import { copyOrSelect } from './clipboard';
 import { errorMessage } from './format';
 import { usePopover } from './usePopover';
@@ -30,6 +31,8 @@ const tabs: readonly { id: Tab; label: string; icon: string }[] = [
 export function ShareButton() {
   const engine = useEngine();
   const { store } = useProject();
+  // Links open in the sharer's theme.
+  const mode = useColorMode();
   const { open, setOpen, root } = usePopover<HTMLDivElement>();
   const [tab, setTab] = useState<Tab>('link');
   const [options, setOptions] = useState<ShareOptions>({ files: true, annotations: true });
@@ -47,14 +50,14 @@ export function ShareButton() {
     (async () => {
       const project = await collectProject(engine, store, options);
       const { payload } = await encodePayload(project);
-      if (!cancelled) setBuilt({ payload, url: shareUrl(payload) });
+      if (!cancelled) setBuilt({ payload, url: shareUrl(payload, window.location, window.location.hash, mode) });
     })().catch((e: unknown) => {
       if (!cancelled) setError(errorMessage(e));
     });
     return () => {
       cancelled = true;
     };
-  }, [open, options, engine, store]);
+  }, [open, options, engine, store, mode]);
 
   const copy = async () => {
     if (!built) return;

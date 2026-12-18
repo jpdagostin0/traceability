@@ -52,7 +52,11 @@ export function parseEmbedOptions(query: string): EmbedOptions {
   };
 }
 
-/** The embed route for `options`, writing only what differs from the defaults: `#/embed?loop=0`. */
+/**
+ * The embed route for `options`: the theme always (so the embed looks as it
+ * did when it was made), the rest only where it differs from the defaults,
+ * `#/embed?loop=0&theme=dark`.
+ */
 export function embedHash(options: EmbedOptions): string {
   const d = defaultEmbedOptions;
   const params = new URLSearchParams();
@@ -60,8 +64,7 @@ export function embedHash(options: EmbedOptions): string {
     if (options[key] !== d[key]) params.set(key, options[key] ? '1' : '0');
   }
   if (options.start > 0) params.set('t', String(Math.round(options.start * 1000) / 1000));
-  if (options.theme !== d.theme) params.set('theme', options.theme);
+  params.set('theme', options.theme);
   if (options.interactive !== d.interactive) params.set('interactive', options.interactive ? '1' : '0');
-  const query = params.toString();
-  return query ? `#/embed?${query}` : '#/embed';
+  return `#/embed?${params.toString()}`;
 }

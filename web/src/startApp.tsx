@@ -5,12 +5,17 @@ import { createEngine } from './engine';
 import { EngineProvider } from './engine/react';
 import { ProjectProvider } from './project/context';
 import { fileStore as store } from './files';
+import { sharedTheme } from './project/link';
 import { openSharedProject } from './project/open';
 import { syncEngineFiles } from './project/syncFiles';
 import { ShareBanner } from './shell/ShareBanner';
+import { setTheme } from './theme/colorMode';
 
 /** Starts the full app (playground, docs, textbooks) in `root`, with the stored work and the `?s=` project. */
 export async function startApp(root: HTMLElement) {
+  // A link's theme shows this visit only; the viewer's own choice stays stored.
+  const theme = sharedTheme();
+  if (theme) setTheme(theme, false);
   const engine = createEngine();
   syncEngineFiles(engine, store);
   // A shared project replaces the editors' texts before they first render.

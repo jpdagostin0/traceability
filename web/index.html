@@ -32,6 +32,9 @@
           stored = localStorage.getItem('traceability.color-mode');
         } catch (e) {}
         var theme = themes[legacy[stored] || stored];
+        // A share link may carry the sharer's theme (`?theme=dark`), shown without storing it.
+        var linked = new URLSearchParams(location.search).get('theme');
+        if (linked && themes[legacy[linked] || linked]) theme = themes[legacy[linked] || linked];
         // An embed may fix its theme (`#/embed?theme=light`) without storing it.
         var embedded = /^#\/embed\/?\?(?:.*&)?theme=(dark|light)(&|$)/.exec(location.hash);
         if (embedded) theme = themes['monokai-' + embedded[1]];

@@ -24,8 +24,9 @@ describe('parseEmbedOptions', () => {
 });
 
 describe('embedHash', () => {
-  it('writes only what differs from the defaults', () => {
-    expect(embedHash(defaultEmbedOptions)).toBe('#/embed');
+  it('writes the theme always, the rest only where it differs from the defaults', () => {
+    expect(embedHash(defaultEmbedOptions)).toBe('#/embed?theme=auto');
+    expect(embedHash({ ...defaultEmbedOptions, theme: 'dark' })).toBe('#/embed?theme=dark');
     expect(embedHash({ ...defaultEmbedOptions, loop: false, start: 1.5, theme: 'light' })).toBe('#/embed?loop=0&t=1.5&theme=light');
   });
 
@@ -33,13 +34,16 @@ describe('embedHash', () => {
     const options: EmbedOptions = { autoplay: false, loop: false, controls: false, start: 3, theme: 'dark', interactive: false };
     expect(parseRoute(embedHash(options))).toEqual({ page: 'embed', options });
     expect(parseRoute(embedHash(defaultEmbedOptions))).toEqual({ page: 'embed', options: defaultEmbedOptions });
+    for (const theme of ['auto', 'dark', 'light'] as const) {
+      expect(parseRoute(embedHash({ ...defaultEmbedOptions, theme }))).toEqual({ page: 'embed', options: { ...defaultEmbedOptions, theme } });
+    }
   });
 });
 
 describe('embed snippet', () => {
   it('puts the share payload before the embed route, whatever page the menu is on', () => {
-    const url = embedUrl('AbC_-9', { ...defaultEmbedOptions, autoplay: false }, at('https://tr.example.dev/app/?x=1#/docs'));
-    expect(url).toBe('https://tr.example.dev/app/?s=AbC_-9#/embed?autoplay=0');
+    const url = embedUrl('AbC_-9', { ...defaultEmbedOptions, autoplay: false, theme: 'light' }, at('https://tr.example.dev/app/?x=1#/docs'));
+    expect(url).toBe('https://tr.example.dev/app/?s=AbC_-9#/embed?autoplay=0&theme=light');
   });
 
   it('builds the iframe with escaped attributes', () => {

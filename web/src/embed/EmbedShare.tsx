@@ -1,6 +1,7 @@
 import './shareEmbed.css';
 import { useMemo, useRef, useState } from 'react';
 import { copyOrSelect } from '../shell/clipboard';
+import { getColorMode } from '../theme/colorMode';
 import { defaultEmbedOptions, type EmbedOptions, type EmbedTheme } from './options';
 import { aspectHeight, aspects, embedSnippet, embedUrl, type Aspect } from './snippet';
 
@@ -19,7 +20,8 @@ const maxWidth = 3840;
 
 /** Share > Embed: the embed's settings and size, and the `<iframe>` code for them. */
 export function EmbedShare({ payload }: { payload: string | null }) {
-  const [options, setOptions] = useState<EmbedOptions>(defaultEmbedOptions);
+  // The embed starts in the theme the project is being made in; Auto follows each viewer.
+  const [options, setOptions] = useState<EmbedOptions>(() => ({ ...defaultEmbedOptions, theme: getColorMode() }));
   const [width, setWidth] = useState(640);
   const [aspect, setAspect] = useState<Aspect>('16:9');
   const [copied, setCopied] = useState<boolean | null>(null);
