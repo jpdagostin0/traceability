@@ -188,7 +188,8 @@ interface BlankProps {
 /** An answer input with WeBWorK's typeset preview of what was typed and its verdict. */
 function AnswerBlank({ id, label, width, value, preview, feedback, onChange, onSubmit }: BlankProps) {
   let shown: { tex: string } | { error: string } | null = null;
-  if (value.trim()) {
+  // After a check, a syntax error shows once, as the verdict.
+  if (value.trim() && !feedback?.parseError) {
     try {
       shown = { tex: preview() };
     } catch (error) {
