@@ -1,5 +1,6 @@
-/* The Demos tab: a gallery of chapter cards, and a reader with the typeset
-   chapter beside its live render. */
+/* The Textbooks tab: the home with a card per book, a landing page per book
+   with its chapter cards, and a reader with the typeset chapter beside its
+   live render. */
 .demos {
   display: grid;
   min-height: 0;
@@ -43,6 +44,62 @@
 .demos-intro p {
   max-width: 44rem;
   color: var(--mk-muted);
+}
+
+.demos-intro .demos-crumbs {
+  margin-bottom: var(--space-3);
+}
+
+.demos-book-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+.demos-book-count {
+  color: var(--mk-muted);
+  font-size: var(--text-sm);
+}
+
+.demos-books {
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+}
+
+.demos-index-books {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: var(--space-4) var(--space-6);
+  margin-top: var(--space-3);
+}
+
+.demos-index h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-lg);
+  font-weight: 500;
+}
+
+.demos-index ol {
+  margin: 0;
+  padding-left: var(--space-5);
+  color: var(--mk-comment-text);
+  font-size: var(--text-sm);
+}
+
+.demos-index li {
+  padding: var(--space-0) 0;
+}
+
+.demos-index a,
+.demos-crumbs a {
+  color: var(--mk-cyan-text);
+  text-decoration: none;
+}
+
+.demos-index a:hover,
+.demos-crumbs a:hover {
+  text-decoration: underline;
 }
 
 .demos-series {
@@ -178,13 +235,11 @@
 }
 
 .demos-reader {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(22rem, 42%);
   min-height: 0;
 }
 
 .demos-reader-text {
-  min-height: 0;
+  height: 100%;
   overflow: auto;
   background: var(--mk-surface);
 }
@@ -216,23 +271,42 @@
 }
 
 .demos-crumbs {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2);
+  flex: 1;
   min-width: 0;
   color: var(--mk-muted);
   font-size: var(--text-sm);
 }
 
-.demos-crumbs a {
-  color: var(--mk-cyan-text);
-  text-decoration: none;
+.demos-crumbs ol {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.demos-crumbs .bi {
+.demos-crumbs li {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* The current page gives way first when the bar is narrow. */
+.demos-crumbs li[aria-current] {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--mk-foreground);
+  text-overflow: ellipsis;
+}
+
+/* bi-chevron-right between levels; the empty alt text keeps screen readers off it. */
+.demos-crumbs li + li::before {
+  content: '\f285' / '';
+  margin: 0 var(--space-2);
   color: var(--mk-comment-text);
+  font-family: bootstrap-icons;
   font-size: var(--text-xs);
+  vertical-align: -0.0625em;
 }
 
 .demos-open {
@@ -277,8 +351,63 @@
 }
 
 .demos-reader-render {
-  min-height: 0;
-  border-left: var(--border);
+  height: 100%;
+}
+
+/* The divider: a bar the width of a border's neighbourhood, with a grip in the
+   middle; the library widens its hit area for touch. */
+.demos-split {
+  position: relative;
+  display: grid;
+  place-items: center;
+  background: var(--mk-border);
+  outline: none;
+}
+
+.demos-split[aria-orientation='vertical'] {
+  width: 1px;
+}
+
+.demos-split[aria-orientation='horizontal'] {
+  height: 1px;
+}
+
+.demos-split-grip {
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  border: var(--border);
+  background: var(--mk-background);
+  color: var(--mk-comment-text);
+  font-size: var(--text-sm);
+  pointer-events: none;
+}
+
+.demos-split[aria-orientation='vertical'] .demos-split-grip {
+  width: var(--space-3);
+  height: var(--space-6);
+}
+
+.demos-split[aria-orientation='horizontal'] .demos-split-grip {
+  width: var(--space-6);
+  height: var(--space-3);
+}
+
+.demos-split[data-separator='hover'],
+.demos-split[data-separator='active'],
+.demos-split[data-separator='focus'] {
+  background: var(--app-accent);
+}
+
+.demos-split[data-separator='hover'] .demos-split-grip,
+.demos-split[data-separator='active'] .demos-split-grip {
+  border-color: var(--app-accent);
+  color: var(--mk-foreground);
+}
+
+.demos-split[data-separator='focus'] .demos-split-grip {
+  outline: var(--focus-ring);
+  color: var(--mk-foreground);
 }
 
 .demos-view {
@@ -296,15 +425,12 @@
   inset: 0;
 }
 
-@media (max-width: 900px) {
-  .demos-reader {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) minmax(15rem, 42vh);
-  }
-
-  .demos-reader-render {
-    border-top: var(--border);
-    border-left: 0;
+/* ReaderSplit stacks the panes at the same width; the head bar keeps to one
+   line by dropping the chapter title (the page shows it) and the button label. */
+@media (max-width: 800px) {
+  .demos-crumb-title,
+  .demos-open-label {
+    display: none;
   }
 
   .demos-reader-head {

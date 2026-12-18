@@ -48,7 +48,7 @@ export function App() {
       )}
       {route.page === 'demos' && (
         <Suspense fallback={<main className="demos" />}>
-          <DemosPage chapter={route.chapter} />
+          <DemosPage series={route.series} chapter={route.chapter} />
         </Suspense>
       )}
     </div>

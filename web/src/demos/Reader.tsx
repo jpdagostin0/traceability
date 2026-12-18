@@ -1,19 +1,21 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { useEngine } from '../engine/react';
-import { GraphicSource } from '../latex/Graphic';
-import { Typeset } from '../latex/Typeset';
-import { engineLease } from '../project/lease';
-import { errorMessage } from '../shell/format';
-import { demosHref } from '../shell/route';
-import { usePlaybackKeys } from '../shell/usePlaybackKeys';
-import { problemsIn, ProblemSource } from '../webwork/source';
-import { chapterId, loadChapter, neighbours, series } from './catalog';
-import { OpenInPlayground } from './OpenInPlayground';
-import { ReaderView } from './ReaderView';
-import { chapterScene } from './scene';
-import { license, type Chapter, type ChapterContent } from './types';
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useEngine } from "../engine/react";
+import { GraphicSource } from "../latex/Graphic";
+import { Typeset } from "../latex/Typeset";
+import { engineLease } from "../project/lease";
+import { errorMessage } from "../shell/format";
+import { demosHref } from "../shell/route";
+import { usePlaybackKeys } from "../shell/usePlaybackKeys";
+import { problemsIn, ProblemSource } from "../webwork/source";
+import { Breadcrumbs } from "./Breadcrumbs";
+import { chapterId, findSeries, loadChapter, neighbours } from "./catalog";
+import { OpenInPlayground } from "./OpenInPlayground";
+import { ReaderSplit } from "./ReaderSplit";
+import { ReaderView } from "./ReaderView";
+import { chapterScene } from "./scene";
+import { license, type Chapter, type ChapterContent } from "./types";
 
-const external = { target: '_blank', rel: 'noopener noreferrer' } as const;
+const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 
 /** "Adapted from …": the video, the source files and the licence, under every chapter. */
 function Attribution({ chapter }: { chapter: Chapter }) {
@@ -21,23 +23,23 @@ function Attribution({ chapter }: { chapter: Chapter }) {
   return (
     <footer className="demos-attribution" data-testid="demo-attribution">
       <p>
-        Adapted from 3Blue1Brown's{' '}
+        Adapted from 3Blue1Brown's{" "}
         <a href={video.url} {...external}>
           {video.title}
-        </a>{' '}
+        </a>{" "}
         (
         <a href={license.url} {...external}>
           {license.name}
         </a>
-        ) by Grant Sanderson. Scene code:{' '}
+        ) by Grant Sanderson. Scene code:{" "}
         {sources.map((source, i) => (
           <span key={source.file}>
-            {i > 0 && ', '}
+            {i > 0 && ", "}
             <a href={source.url} {...external}>
               <code>{source.file}</code>
             </a>
           </span>
-        ))}{' '}
+        ))}{" "}
         in 3b1b/videos. Text and scene rewritten for Traceability.
       </p>
     </footer>
@@ -65,13 +67,21 @@ function Neighbours({ chapter }: { chapter: Chapter }) {
 }
 
 /** The chapter's files once fetched, or why they could not be. */
-function useContent(chapter: Chapter): { content: ChapterContent | null; error: string | null } {
-  const [state, setState] = useState<{ chapter: Chapter; content: ChapterContent | null; error: string | null }>({ chapter, content: null, error: null });
+function useContent(chapter: Chapter): {
+  content: ChapterContent | null;
+  error: string | null;
+} {
+  const [state, setState] = useState<{
+    chapter: Chapter;
+    content: ChapterContent | null;
+    error: string | null;
+  }>({ chapter, content: null, error: null });
   useEffect(() => {
     let live = true;
     loadChapter(chapter).then(
       (content) => live && setState({ chapter, content, error: null }),
-      (error: unknown) => live && setState({ chapter, content: null, error: errorMessage(error) }),
+      (error: unknown) =>
+        live && setState({ chapter, content: null, error: errorMessage(error) })
     );
     return () => {
       live = false;
@@ -93,7 +103,11 @@ export function Reader({ chapter }: { chapter: Chapter }) {
 
   useEffect(() => {
     if (!content) return;
-    engineLease.show(engine, chapterScene(chapter, content)).catch((e: unknown) => console.warn(`demos/${chapter.slug}:`, errorMessage(e)));
+    engineLease
+      .show(engine, chapterScene(chapter, content))
+      .catch((e: unknown) =>
+        console.warn(`demos/${chapter.slug}:`, errorMessage(e))
+      );
   }, [engine, chapter, content]);
 
   useEffect(() => {
@@ -101,48 +115,61 @@ export function Reader({ chapter }: { chapter: Chapter }) {
   }, [chapter]);
 
   const images = content?.images;
-  const resolveImage = useMemo(() => (path: string) => images?.get(path.replace(/^\.\//, '')) ?? null, [images]);
-  const problems = useMemo(() => problemsIn(content?.files ?? [], String(chapter.meta.order), chapterId(chapter)), [content, chapter]);
-  const seriesTitle = series.find((s) => s.id === chapter.series)?.title ?? chapter.series;
+  const resolveImage = useMemo(
+    () => (path: string) => images?.get(path.replace(/^\.\//, "")) ?? null,
+    [images]
+  );
+  const problems = useMemo(
+    () =>
+      problemsIn(
+        content?.files ?? [],
+        String(chapter.meta.order),
+        chapterId(chapter)
+      ),
+    [content, chapter]
+  );
+  const book = findSeries(chapter.series)!;
 
   return (
-    <div className="demos-reader">
-      <div className="demos-reader-text" ref={text}>
-        <div className="demos-reader-head">
-          <nav className="demos-crumbs" aria-label="Breadcrumb">
-            <a href={demosHref()}>Textbooks</a>
-            <i className="bi bi-chevron-right" aria-hidden />
-            <span>{seriesTitle}</span>
-            <i className="bi bi-chevron-right" aria-hidden />
-            <span>Chapter {chapter.meta.order}</span>
+    <ReaderSplit
+      text={
+        <div className="demos-reader-text" ref={text}>
+          <div className="demos-reader-head">
+            <Breadcrumbs book={book} chapter={chapter} />
             {chapter.meta.draft && <span className="demos-badge">Draft</span>}
-          </nav>
-          <OpenInPlayground chapter={chapter} />
-        </div>
-        {error && (
-          <div className="alert alert-danger small m-3" role="alert">
-            The chapter could not be loaded: {error}
+            <OpenInPlayground chapter={chapter} />
           </div>
-        )}
-        {content ? (
-          <GraphicSource value={resolveImage}>
-            <ProblemSource value={problems}>
-              <Typeset source={content.tex} />
-            </ProblemSource>
-          </GraphicSource>
-        ) : (
-          !error && (
-            <div className="demos-reader-loading">
-              <span className="spinner-border spinner-border-sm" aria-hidden /> Loading the chapter…
+          {error && (
+            <div className="alert alert-danger small m-3" role="alert">
+              The chapter could not be loaded: {error}
             </div>
-          )
-        )}
-        <Attribution chapter={chapter} />
-        <Neighbours chapter={chapter} />
-      </div>
-      <aside className="demos-reader-render" aria-label="Live render">
-        <ReaderView />
-      </aside>
-    </div>
+          )}
+          {content ? (
+            <GraphicSource value={resolveImage}>
+              <ProblemSource value={problems}>
+                <Typeset source={content.tex} />
+              </ProblemSource>
+            </GraphicSource>
+          ) : (
+            !error && (
+              <div className="demos-reader-loading">
+                <span
+                  className="spinner-border spinner-border-sm"
+                  aria-hidden
+                />{" "}
+                Loading the chapter…
+              </div>
+            )
+          )}
+          <Attribution chapter={chapter} />
+          <Neighbours chapter={chapter} />
+        </div>
+      }
+      render={
+        <aside className="demos-reader-render" aria-label="Live render">
+          <ReaderView />
+        </aside>
+      }
+    />
   );
 }

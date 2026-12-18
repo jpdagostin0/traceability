@@ -33,12 +33,22 @@ export const chapterMeta = z.object({
 });
 export type ChapterMeta = z.infer<typeof chapterMeta>;
 
-/** The schema of `demos/series.json`: the series, in order. */
+/** Chapter folder names: two digits (the order), a dash, a lowercase slug. */
+export const slugPattern = /^(\d{2})-[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** The schema of `demos/series.json`: the series (the books), in order. */
 export const seriesList = z.array(
   z.object({
     id: text,
     title: text,
+    /** One line for the book's card on the textbooks home. */
     description: text,
+    /** Two or three sentences for the book's landing page. */
+    intro: text,
+    /** What the book adapts, completing "Adapted from …, by Grant Sanderson". */
+    credit: text,
+    /** The folder of the chapter whose thumbnail is the book's cover; the first chapter's without it. */
+    cover: z.string().regex(slugPattern).optional(),
     /** The YouTube playlist the series follows. */
     playlist: link('https://www.youtube.com/').optional(),
   }),
@@ -65,6 +75,3 @@ export interface ChapterContent {
 
 /** The licence of every chapter, as named in the attribution. */
 export const license = { name: 'CC BY-NC-SA 4.0', url: 'https://creativecommons.org/licenses/by-nc-sa/4.0/' };
-
-/** Chapter folder names: two digits (the order), a dash, a lowercase slug. */
-export const slugPattern = /^(\d{2})-[a-z0-9]+(?:-[a-z0-9]+)*$/;

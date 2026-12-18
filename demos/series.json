@@ -3,17 +3,26 @@
     "id": "linear-algebra",
     "title": "Essence of Linear Algebra",
     "description": "Vectors, linear transformations and matrices, determinants, change of basis and eigenvectors, seen as motions of space.",
+    "intro": "Linear algebra is often taught as rules for pushing numbers around a grid. This book starts from the picture instead: a matrix is a motion of space, and determinants, inverses, dot and cross products, change of basis and eigenvectors each say something about that motion. The transformations run live beside the text, so you can watch the grid move while you read.",
+    "credit": "3Blue1Brown's Essence of linear algebra series",
+    "cover": "03-linear-transformations",
     "playlist": "https://www.youtube.com/playlist?list=PLZHQObOWTQDPD3MizzM2xVFitgF8hE_ab"
   },
   {
     "id": "calculus",
     "title": "Essence of Calculus",
     "description": "Derivatives, integrals, limits and Taylor series, built from pictures of areas, slopes and approximations.",
+    "intro": "Calculus grows out of two geometric questions: how to add up an area made of thin slices, and how fast a quantity changes at a single instant. Starting from the area of a circle, this book builds derivatives and the rules for computing them, limits, integrals and the fundamental theorem that ties them together, and ends with Taylor series. The scenes let you watch each approximation tighten as the pieces get smaller.",
+    "credit": "3Blue1Brown's Essence of calculus series",
+    "cover": "01-essence-of-calculus",
     "playlist": "https://www.youtube.com/playlist?list=PLZHQObOWTQDMsr9K-rj53DwVRMYO3t5Yr"
   },
   {
     "id": "multivariable",
     "title": "Multivariable Calculus",
-    "description": "Surfaces, gradients, divergence and curl, Jacobians and differential equations, in three dimensions."
+    "description": "Surfaces, gradients, divergence and curl, Jacobians and differential equations, in three dimensions.",
+    "intro": "Once a function takes more than one input, its graph becomes a surface and its derivative becomes a family of slopes. This book covers graphs and contour maps, partial derivatives and the gradient, the multivariable chain rule, parametric surfaces and Jacobians, multiple integrals, and vector fields with their divergence and curl, and closes with differential equations and the heat equation. Most scenes are three-dimensional, so turn them around as you read.",
+    "credit": "3Blue1Brown's multivariable calculus lessons for Khan Academy and related videos",
+    "cover": "03-gradient"
   }
 ]

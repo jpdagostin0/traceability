@@ -59,6 +59,22 @@ export function findChapter(seriesId: string, slug: string): Chapter | null {
   return chapters.find((c) => c.series === seriesId && c.slug === slug) ?? null;
 }
 
+/** The series (book) `id`, if there is one. */
+export function findSeries(id: string): Series | null {
+  return series.find((s) => s.id === id) ?? null;
+}
+
+/** The chapters of the series `id`, in order. */
+export function chaptersOf(id: string): Chapter[] {
+  return chapters.filter((c) => c.series === id);
+}
+
+/** The chapter whose thumbnail is the book's cover: `cover`, else its first chapter. */
+export function coverChapter(book: Series): Chapter | null {
+  const inBook = chaptersOf(book.id);
+  return inBook.find((c) => c.slug === book.cover) ?? inBook[0] ?? null;
+}
+
 /** The chapters before and after `chapter` in reading order, across series. */
 export function neighbours(chapter: Chapter): { previous: Chapter | null; next: Chapter | null } {
   const index = chapters.indexOf(chapter);
