@@ -1,0 +1,39 @@
+## Adapted from 3Blue1Brown's "Three-dimensional linear transformations" (Essence of linear
+## algebra, chapter 5). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$a = non_zero_random(-5, 5, 1);
+$b = non_zero_random(-5, 5, 1);
+$c = non_zero_random(-5, 5, 1);
+$image = Vector($a, $b, 0);
+$area = Real(1);
+
+BEGIN_PGML
+Let [`P = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 0 \end{bmatrix}`].
+What does [`P`] do to space and to the unit cube?
+
+[`P([$a], [$b], [$c]) =`] [_]{$image}{12}
+
+The unit cube becomes a square of area [_]{$area}{6}
+
+Without multiplying matrices: [`P^2([$a], [$b], [$c]) = P(P([$a], [$b], [$c])) =`] [_]{$image}{12}
+
+Enter vectors with angle brackets, like [|<1, 2, 3>|].
+END_PGML
+
+BEGIN_PGML_HINT
+The columns say [`\hat\imath`] and [`\hat\jmath`] stay and [`\hat k`] goes to
+[`\vec 0`]. What happens to a point that is already on the floor [`z = 0`]?
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`P(x, y, z) = (x, y, 0)`]: it flattens space onto the floor, dropping each point
+straight down, so the cube becomes the unit square, of area 1. Points on the floor
+stay where they are, so flattening twice is the same as flattening once:
+[`P^2 = P`], and [`P^2([$a], [$b], [$c]) = [$image]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

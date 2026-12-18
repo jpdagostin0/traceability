@@ -157,36 +157,10 @@ matrices to place objects, the camera and the screen relative to each other;
 a robot arm's pose is likewise a product of one rotation per joint.
 
 \section*{Exercises}
-\begin{enumerate}
-  \item A linear transformation sends $\hat\imath \mapsto (2, 0, 0)$,
-    $\hat\jmath \mapsto (0, 1, 1)$ and $\hat k \mapsto (0, 0, 3)$. Write its
-    matrix and find where $(1, -1, 2)$ goes.
-  \item Find the matrix of the quarter turn about the $x$-axis that takes
-    $\hat\jmath$ to $\hat k$.
-  \item Compute $RA$ for the matrices of Section~\ref{sec:composition} and
-    compare it with $AR$.
-  \item Let $P = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 0 \end{bmatrix}$.
-    What does $P$ do to space and to the unit cube? Compute $P^2$ and
-    explain the result without multiplying.
-  \item In the Playground, change \texttt{A} in the scene so that
-    $\hat k$ lands on $(1, 1, 0)$, the same place as $\hat\imath$. What
-    happens to the cube?
-\end{enumerate}
-
-\subsection*{Answers}
-\begin{enumerate}
-  \item $\begin{bmatrix} 2 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 1 & 3 \end{bmatrix}$;
-    $1\,(2, 0, 0) - 1\,(0, 1, 1) + 2\,(0, 0, 3) = (2, -1, 5)$.
-  \item $\hat\imath$ stays and $\hat k \mapsto -\hat\jmath$:
-    $\begin{bmatrix} 1 & 0 & 0 \\ 0 & 0 & -1 \\ 0 & 1 & 0 \end{bmatrix}$.
-  \item $RA = \begin{bmatrix} -1 & -1 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 1 \end{bmatrix}$
-    (columns $R(1, 1, 0)$, $R(0, 1, 1)$, $R(0, -1, 1)$), which differs from
-    $AR$.
-  \item It flattens space onto the floor, dropping each point straight
-    down; the cube becomes the unit square. Flattening twice is the same as
-    flattening once, so $P^2 = P$.
-  \item The rows become \texttt{\{ 1, 0, 1 \}, \{ 1, 1, 1 \}, \{ 0, 1, 0 \}}.
-    The three edges now lie in one plane, and the cube is squashed flat.
-\end{enumerate}
+\pgproblem{matrix-3d}
+\pgproblem{quarter-turn-x}
+\pgproblem{rotation-after-a}
+\pgproblem{projection-floor}
+\pgproblem{playground-flat-cube}
 
 \end{document}
