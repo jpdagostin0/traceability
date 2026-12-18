@@ -3,17 +3,19 @@
 //! carries on untouched.
 
 use std::collections::VecDeque;
-use std::sync::atomic::Ordering;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::Duration;
 
 use bevy::camera::RenderTarget;
 use bevy::camera::visibility::{NoFrustumCulling, RenderLayers};
 use bevy::prelude::*;
 use bevy::render::render_resource::TextureFormat;
-use bevy::render::renderer::RenderDevice;
+use bevy::render::renderer::{RenderDevice, RenderQueue};
 use bevy::render::view::screenshot::{Screenshot, ScreenshotCaptured};
-use bevy::window::RequestRedraw;
+use bevy::render::{Render, RenderApp, RenderSystems};
 use pipeline_proto as proto;
 
+use crate::bridge;
 use crate::camera::Pose;
 use crate::commands;
 use crate::events;
@@ -27,8 +29,12 @@ pub const LAYER: usize = 1;
 
 /// Updates to let a new camera and mesh reach the renderer before capturing.
 const WARM_UP: u32 = 3;
-/// Updates after which a still that never came back counts as failed.
-const GIVE_UP: u32 = 600;
+/// Time after which a still that never came back counts as failed; a little
+/// under the page's own timeout, so the next still is not stuck behind it.
+const GIVE_UP: Duration = Duration::from_secs(12);
+
+/// Whether a still is in progress, so the renderer keeps waking the app.
+static IN_PROGRESS: AtomicBool = AtomicBool::new(false);
 
 struct Request {
     id: u32,
@@ -45,6 +51,8 @@ struct Active {
     entities: Vec<Entity>,
     image: Handle<Image>,
     meshes: Vec<Handle<Mesh>>,
+    /// When `advance` first saw it.
+    started: Option<Duration>,
     updates: u32,
     /// The `Screenshot` entity, once the capture was asked for.
     shot: Option<Entity>,
@@ -79,6 +87,24 @@ impl Stills {
 pub fn plugin(app: &mut App) {
     app.init_resource::<Stills>()
         .add_systems(Update, (start, advance).chain().after(commands::apply));
+    if let Some(render_app) = app.get_sub_app_mut(RenderApp) {
+        render_app.add_systems(Render, wake_when_done.in_set(RenderSystems::Cleanup));
+    }
+}
+
+/// Asks for the next update once the GPU finished this frame, while a still
+/// is in progress.
+///
+/// The app sleeps between events, so a still has to keep it updating until
+/// the readback arrives. Updating on every animation frame instead outruns a
+/// software adapter (SwiftShader draws a few frames a second): the queue
+/// fills with seconds of frames, and the still's buffer, mapped behind them,
+/// never comes back in time. Waking on completed work paces the still's
+/// frames to what the GPU manages, on any adapter.
+fn wake_when_done(queue: Res<RenderQueue>) {
+    if IN_PROGRESS.load(Ordering::Relaxed) {
+        queue.on_submitted_work_done(bridge::wake);
+    }
 }
 
 /// Kept in the main world too: cameras size themselves from the image asset there.
@@ -172,6 +198,7 @@ fn start(
             entities,
             image,
             meshes: handles,
+            started: None,
             updates: 0,
             shot: None,
         });
@@ -209,29 +236,32 @@ fn advance(
     mut stills: ResMut<Stills>,
     mut images: ResMut<Assets<Image>>,
     mut meshes: ResMut<Assets<Mesh>>,
-    mut redraw: MessageWriter<RequestRedraw>,
+    mut cameras: Query<&mut Camera>,
+    time: Res<Time<Real>>,
 ) {
     let captured = stills.captured.take();
+    IN_PROGRESS.store(stills.active.is_some(), Ordering::Relaxed);
     let Some(active) = &mut stills.active else {
         return;
     };
-    // The app sleeps between events: keep it updating until the still is done.
-    redraw.write(RequestRedraw);
     active.updates += 1;
+    let started = *active.started.get_or_insert(time.elapsed());
 
     // A capture of an earlier still that gave up is not this one.
     let image = captured.and_then(|(shot, image)| (active.shot == Some(shot)).then_some(image));
     let pixels = match image {
         Some(image) => rgba(&image).unwrap_or_default(),
-        None if active.updates > GIVE_UP => {
+        None if time.elapsed() - started > GIVE_UP => {
             warn!("a still was not captured in time");
             Vec::new()
         }
         None => {
-            if active.shot.is_none()
-                && active.updates >= WARM_UP
-                && !redraw::COMPILING.load(Ordering::Relaxed)
-            {
+            if active.shot.is_some() {
+                // The capture copied the image last frame; only the readback is left.
+                if let Ok(mut camera) = cameras.get_mut(active.entities[0]) {
+                    camera.is_active = false;
+                }
+            } else if active.updates >= WARM_UP && !redraw::COMPILING.load(Ordering::Relaxed) {
                 let shot = commands
                     .spawn(Screenshot::image(active.image.clone()))
                     .observe(capture)
@@ -242,6 +272,8 @@ fn advance(
         }
     };
 
+    // The next queued still starts on the next update.
+    IN_PROGRESS.store(!stills.queue.is_empty(), Ordering::Relaxed);
     let active = stills.active.take().expect("checked above");
     for entity in active.entities {
         commands.entity(entity).despawn();
