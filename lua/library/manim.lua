@@ -600,38 +600,57 @@ function LinearTransformationScene:apply_function(f, opts) end
 
 ---manim's ZoomedScene: a 2D scene whose zoomed camera frame marks a region
 ---that the zoomed display shows magnified (stretched onto it, clipped to
----it). Both join the scene with `activate_zooming`.
+---it). Both join the scene with `activate_zooming`. `add_zoomed_camera`
+---adds more camera/display pairs (an extension; manim has one).
 ---@class manim.ZoomedScene: manim.Scene
----@field zoomed_camera { frame: manim.Mobject } `frame` is a rectangle in the scene; move, scale or animate it.
+---@field zoomed_camera manim.ZoomedCamera
 ---@field zoomed_display manim.ZoomedDisplay
+---@field zoomed_cameras manim.ZoomedCamera[] The scene's camera, then the added ones.
 ---@field zoom_factor number
 ---@field zoom_activated boolean
 local ZoomedScene = {}
+---Adds another zoomed camera and its display (an extension: manim's
+---ZoomedScene has one). Options default to the scene's. Pass the camera as
+---`camera` to the zooming methods.
+---@param opts? manim.ZoomedCameraOpts
+---@return manim.ZoomedCamera camera
+---@return manim.ZoomedDisplay display
+function ZoomedScene:add_zoomed_camera(opts) end
 ---Shows the display and the frame from now on; with `animate`, the frame
 ---first shrinks onto its region from the whole screen, then the display
----pops out of it.
----@param opts? boolean|{ animate?: boolean }
+---pops out of it. `camera` picks one from `add_zoomed_camera`.
+---@param opts? boolean|{ animate?: boolean, camera?: manim.ZoomedCamera }
 ---@return self
 function ZoomedScene:activate_zooming(opts) end
 ---The frame shrinking from the whole screen to where it is (2 s).
----@param opts? manim.AnimationOpts
+---@param opts? manim.ZoomedAnimationOpts
 ---@return manim.Animation
 function ZoomedScene:get_zoom_in_animation(opts) end
 ---The display growing out of the frame to where it is.
----@param opts? manim.AnimationOpts
+---@param opts? manim.ZoomedAnimationOpts
 ---@return manim.Animation
 function ZoomedScene:get_zoomed_display_pop_out_animation(opts) end
----Frame height over display height.
+---Frame height over display height, for the scene's camera or `camera`.
+---@param camera? manim.ZoomedCamera
 ---@return number
-function ZoomedScene:get_zoom_factor() end
+function ZoomedScene:get_zoom_factor(camera) end
+
+---A zoomed camera: `frame` is a rectangle in the scene; move, scale or
+---animate it.
+---@class manim.ZoomedCamera
+---@field frame manim.Mobject
 
 ---The zoomed display: an opaque backing (`display`) the magnified view is
 ---drawn on, and its border (`display_frame`).
 ---@class manim.ZoomedDisplay: manim.Mobject
 ---@field display manim.Mobject
 ---@field display_frame manim.Mobject
+---@field camera manim.ZoomedCamera The camera it shows.
 
----@class manim.ZoomedSceneOpts: manim.SceneOpts
+---@class manim.ZoomedAnimationOpts: manim.AnimationOpts
+---@field camera? manim.ZoomedCamera One from `add_zoomed_camera` (the scene's by default).
+
+---@class manim.ZoomedCameraOpts
 ---@field zoom_factor? number Frame size over display size (0.15).
 ---@field zoomed_display_height? number 3.
 ---@field zoomed_display_width? number 3.
@@ -641,6 +660,8 @@ function ZoomedScene:get_zoom_factor() end
 ---@field zoomed_camera_frame_starting_position? manim.Point
 ---@field image_frame_stroke_width? number The display border (3).
 ---@field zoomed_camera_config? { default_frame_stroke_width?: number, default_frame_stroke_color?: manim.Color }
+
+---@class manim.ZoomedSceneOpts: manim.SceneOpts, manim.ZoomedCameraOpts
 
 ---The built-in manim library: `local m = require 'manim'`. Colours are
 ---manim's, as `0xRRGGBB` numbers.
