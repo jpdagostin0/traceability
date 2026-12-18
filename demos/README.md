@@ -209,9 +209,8 @@ Matrix `x, y, z`, plus those added), `+ - * / ^` and `**`, implicit multiplicati
 is not a function, followed by parentheses, is a product, and so are numbers
 side by side; `xy` is `x y` when `x` and `y` are variables and `xy` is not,
 otherwise "Variable 'xy' is not defined"), parentheses, `pi`, `e`, and the
-functions `sin cos tan
-sec csc cot asin acos atan arcsin arccos arctan sinh cosh tanh exp ln log
-log10 sqrt abs` (`log` is the natural log, as in WeBWorK), arguments in
+functions `sin cos tan sec csc cot asin acos atan arcsin arccos arctan sinh
+cosh tanh exp ln log log10 sqrt abs` (`log` is the natural log, as in WeBWorK), arguments in
 parentheses. Not supported: `|x|` bars (use `abs(x)`), `[ ]` as
 parentheses, `!`, unknown names (a clear "Variable 'y' is not defined in
 this context" error), interval unions `U`.
