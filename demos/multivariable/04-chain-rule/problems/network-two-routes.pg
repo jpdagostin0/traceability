@@ -1,0 +1,42 @@
+## Adapted from 3Blue1Brown's multivariable calculus lessons for Khan Academy
+## ("Multivariable chain rule intuition", "Vector form of the multivariable
+## chain rule"). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$x = list_random(0.5, 0.25, 0.75);
+$f = $x**2;
+$g = Compute("sin(pi*(0.5 - $x))");
+$viaf = Compute("4*$x^3*sin(pi*(0.5 - $x))");
+$viag = Compute("-pi*$x^4*sin(pi*$x)");
+$total = Compute("4*$x^3*sin(pi*(0.5 - $x)) - pi*$x^4*sin(pi*$x)");
+
+BEGIN_PGML
+In the network
+[``x \longrightarrow \begin{cases} f = x^2 \\ g = \cos(\pi x) \end{cases} \longrightarrow h = f^2 g``]
+compute [`dh/dx`] at [`x = [$x]`] by both routes (at least four significant
+digits, or exact expressions with [|pi|] and [|sqrt|]).
+
+Through [`f`]: [`\frac{\partial h}{\partial f}\frac{df}{dx} =`] [_]{$viaf}{12}
+
+Through [`g`]: [`\frac{\partial h}{\partial g}\frac{dg}{dx} =`] [_]{$viag}{12}
+
+In total [`\frac{dh}{dx} =`] [_]{$total}{12}
+END_PGML
+
+BEGIN_PGML_HINT
+[`\partial h/\partial f = 2fg`], [`df/dx = 2x`], [`\partial h/\partial g = f^2`],
+[`dg/dx = -\pi\sin(\pi x)`]. Evaluate [`f`] and [`g`] at [`x = [$x]`] first.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+At [`x = [$x]`], [`f = [$f]`] and [`g = \cos([$x]\pi) = [$g]`]. The route
+through [`f`] gives [`2fg \cdot 2x = [$viaf]`], the route through [`g`] gives
+[`f^2 \cdot (-\pi\sin([$x]\pi)) = [$viag]`], and [`dh/dx`] is their sum,
+[`[$total]`]. (Directly: [`h = x^4\cos\pi x`] has
+[`h' = 4x^3\cos\pi x - \pi x^4\sin\pi x`], the same two terms.)
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

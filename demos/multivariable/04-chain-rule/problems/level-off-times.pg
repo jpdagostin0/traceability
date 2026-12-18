@@ -1,0 +1,42 @@
+## Adapted from 3Blue1Brown's multivariable calculus lessons for Khan Academy
+## ("Multivariable chain rule intuition", "Vector form of the multivariable
+## chain rule"). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->are(t => 'Real');
+$dh = Formula("cos(t) (cos(t)^2 - 2 sin(t)^2)");
+$times = Compute("pi/2, 3 pi/2, atan(1/sqrt(2)), pi - atan(1/sqrt(2)), pi + atan(1/sqrt(2)), 2 pi - atan(1/sqrt(2))");
+$top = Compute("2/(3 sqrt(3))");
+
+BEGIN_PGML
+The scene lifts the circle [`\mathbf r(t) = (\cos t, \sin t)`] onto the graph of
+[`f(x, y) = x^2 y`], at height [`h(t) = \cos^2 t \, \sin t`].
+
+[`h'(t) =`] [_]{$dh}{24}
+
+All times [`t`] in [`[0, 2\pi)`] with [`h'(t) = 0`] (separate them with commas;
+decimals need four significant digits): [_]{$times}{40}
+
+The highest point of the lifted path is at height [_]{$top}{10}
+END_PGML
+
+BEGIN_PGML_HINT
+Use the chain rule (or the product rule), then factor out [`\cos t`]. In the
+other factor replace [`\cos^2 t`] by [`1 - \sin^2 t`], or divide by
+[`\cos^2 t`] to get an equation in [`\tan t`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`h'(t) = -2\cos t \sin^2 t + \cos^3 t = \cos t\,(\cos^2 t - 2\sin^2 t)`]. It is
+[`0`] when [`\cos t = 0`], at [`t = \pi/2`] and [`3\pi/2`], or when
+[`\tan^2 t = \tfrac12`], four times:
+[`t \approx 0.6155,\ 2.5261,\ 3.7571,\ 5.6677`]. At the last four the lifted path
+reaches its highest and lowest points, [`h = \pm\tfrac23 \cdot \tfrac{1}{\sqrt3} = \pm[$top]`];
+at [`\pi/2`] and [`3\pi/2`] it levels off at height [`0`], where it touches
+the floor without crossing it.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
