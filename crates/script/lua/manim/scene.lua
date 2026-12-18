@@ -460,7 +460,7 @@ function Scene:draw(pl, t)
   I.drawing = frame.reader
   local view = self:camera_at(t)
   local ctx = { style = self.three_d and 'tube' or 'flat', three_d = self.three_d, hud = {},
-    stroke_scale = view.height / self.frame_height, frame = frame }
+    stroke_scale = view.height / self.frame_height, frame = frame, view = view }
   local camera = self.three_d and view
   pl:push()
   if self.three_d then
@@ -477,6 +477,35 @@ function Scene:draw(pl, t)
   if not ok then error(err, 0) end
 end
 
+--- An animation's states with each backing moved right before the first
+--- state of what it backs: a Tex's backing is its submobject, so the family
+--- order would draw it over the text.
+local function backings_first(states)
+  local index, order = {}, {}
+  for i, s in ipairs(states) do
+    if s.source then index[s.source] = i end
+    order[i] = { s, i }
+  end
+  local moved = false
+  for _, entry in ipairs(order) do
+    local backed = entry[1].source and entry[1].source.backing
+    if backed then
+      for _, leaf in ipairs(backed:family_leaves()) do
+        local i = index[leaf]
+        if i and not leaf.backing then
+          if i < entry[2] then entry[2], moved = i - 0.5 + entry[2] * 1e-9, true end
+          break
+        end
+      end
+    end
+  end
+  if not moved then return states end
+  table.sort(order, function(a, b) return a[2] < b[2] end)
+  local out = {}
+  for i, entry in ipairs(order) do out[i] = entry[1] end
+  return out
+end
+
 --- Draws what is on screen in `ctx.frame` (see `_prepare`) in order.
 function Scene:_draw_states(pl, ctx, camera)
   local frame = ctx.frame
@@ -487,7 +516,7 @@ function Scene:_draw_states(pl, ctx, camera)
     if owner then
       if not drawn[owner] then
         drawn[owner] = true
-        for _, s in ipairs(states_of[owner]) do self:_draw_one(pl, s, ctx, camera) end
+        for _, s in ipairs(backings_first(states_of[owner])) do self:_draw_one(pl, s, ctx, camera) end
       end
     elseif leaf.kind == 'dynamic' then
       local built = leaf.builder()
@@ -509,12 +538,37 @@ function Scene:_draw_states(pl, ctx, camera)
   end
 end
 
+--- A fixed-in-frame state of a 2D scene where the camera `view` shows it:
+--- frame coordinates follow the camera's focus and zoom, so the state keeps
+--- its place and size on screen.
+local function in_view(s, view, frame_height)
+  local k, f = view.height / frame_height, tovec(view.focus)
+  if k == 1 and f[1] == 0 and f[2] == 0 and f[3] == 0 then return s end
+  local function map(points)
+    local out = {}
+    for i = 1, #points, 3 do
+      out[i], out[i + 1], out[i + 2] = f[1] + points[i] * k, f[2] + points[i + 1] * k, f[3] + points[i + 2] * k
+    end
+    return out
+  end
+  local c = {}
+  for key, v in pairs(s) do c[key] = v end
+  c.points = map(s.points)
+  if s.fill_points then c.fill_points = map(s.fill_points) end
+  if s.radius then c.radius = s.radius * k end
+  if s.tip_length then c.tip_length = s.tip_length * k end
+  return c
+end
+
 --- Draws a state; fixed-in-frame ones in 3D wait for `_draw_hud`.
 function Scene:_draw_one(pl, s, ctx, camera)
   if s.kind == 'value' or s.kind == 'group' then return end
-  if s.fixed_in_frame and self.three_d and camera then
-    ctx.hud[#ctx.hud + 1] = s
-    return
+  if s.fixed_in_frame then
+    if self.three_d and camera then
+      ctx.hud[#ctx.hud + 1] = s
+      return
+    end
+    if not self.three_d and ctx.view then s = in_view(s, ctx.view, self.frame_height) end
   end
   draw_state(pl, s, ctx)
 end
