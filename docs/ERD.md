@@ -1255,12 +1255,15 @@ shows a problem.
   brackets gets "Your answer isn't a vector (it looks like a point)") and
   `3i - 2j + k` is a Vector (i, j, k unless declared; checked to be linear).
 - `check.ts` grades like MathObjects: reals with relative tolerance 0.001
-  (absolute 1e-12 below 1e-14; `tolType => 'absolute'` supported); formulas
+  (absolute 1e-12 below 1e-14; `tolType => 'absolute'` supported; values
+  below `zeroLevelTol` are 0, also when shown); formulas
   at 5 random points per variable in [-2, 2], skipping points where the
   correct formula is undefined, the same points on every check; lists in any
   order with partial credit (matched / larger length); intervals by brackets
   and endpoints; vectors by dimension and coordinates. Answers of the wrong
   kind get WeBWorK's "Your answer isn't a number (it looks like a formula)".
+  Shown numbers have WeBWorK's six significant digits, or as many as the
+  context's tolerance needs for the shown answer to check correct.
 - `ProblemView.tsx` shows the problem with KaTeX, inputs (Enter checks),
   the live preview of what was typed, per-blank feedback and a score. The
   seed lives in `sessionStorage` per document and problem, so a reload keeps

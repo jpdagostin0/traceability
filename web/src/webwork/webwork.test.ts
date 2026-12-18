@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { renderTex } from '../latex/katex';
 import { checkAnswer, previewTex } from './check';
 import { runProblem } from './problem';
-import { compute, createContext, valueText, type MathValue } from './values';
+import { compute, createContext, valueTex, valueText, type MathValue } from './values';
 
 const numeric = createContext('Numeric');
 const answer = (text: string, context = numeric): MathValue => compute(text, context);
@@ -21,6 +21,29 @@ describe('checkAnswer', () => {
   it('compares near zero absolutely', () => {
     expect(score('0', '1e-13')).toBe(1);
     expect(score('0', '0.001')).toBe(0);
+  });
+
+  it('treats values below zeroLevelTol as 0, in display and in checks', () => {
+    expect(valueText(answer('cos(pi/2)'))).toBe('0');
+    expect(valueTex(answer('1000 sin(pi)'))).toBe('0');
+    expect(score('1000 sin(pi)', '0')).toBe(1);
+    expect(score('0', '1000 sin(pi)')).toBe(1);
+    expect(score('1000 sin(pi)', '0.001')).toBe(0);
+  });
+
+  it('shows enough digits for the tolerance', () => {
+    expect(valueText(answer('sqrt(2)'))).toBe('1.41421');
+    const tight = createContext('Numeric');
+    tight.flags.tolerance = 1e-7;
+    const root = answer('sqrt(2)', tight);
+    expect(valueText(root)).toBe('1.41421356');
+    expect(checkAnswer(root, valueText(root)).score).toBe(1);
+    expect(checkAnswer(root, '1.41421').score).toBe(0);
+    const absolute = createContext('Numeric');
+    absolute.flags.tolType = 'absolute';
+    absolute.flags.tolerance = 1e-6;
+    const big = answer('1000 pi', absolute);
+    expect(checkAnswer(big, valueText(big)).score).toBe(1);
   });
 
   it('honours an absolute tolerance flag', () => {

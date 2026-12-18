@@ -27,11 +27,13 @@ export interface Context {
   flags: Flags;
 }
 
+const defaultFlags: Flags = { tolerance: 0.001, tolType: 'relative', zeroLevel: 1e-14, zeroLevelTol: 1e-12, limits: [-2, 2], num_points: 5 };
+
 export function createContext(name: ContextName): Context {
   return {
     name,
     variables: name === 'Vector' ? ['x', 'y', 'z'] : ['x'],
-    flags: { tolerance: 0.001, tolType: 'relative', zeroLevel: 1e-14, zeroLevelTol: 1e-12, limits: [-2, 2], num_points: 5 },
+    flags: { ...defaultFlags, limits: [...defaultFlags.limits] },
   };
 }
 
@@ -74,30 +76,41 @@ export interface Point {
 /** A MathObject. */
 export type MathValue = Real | FormulaValue | List | Interval | Vector | Point;
 
-/** Numbers as WeBWorK prints them (`%g`: six significant digits). */
-export function formatNumber(value: number): string {
+/**
+ * Significant digits for showing `value`: WeBWorK's six (`%g`), or more when
+ * the context's tolerance is tighter, so a shown answer still checks correct
+ * against the exact value.
+ */
+function significantDigits(value: number, flags: Flags): number {
+  const relative = flags.tolType === 'absolute' ? flags.tolerance / Math.abs(value) : flags.tolerance;
+  return Math.min(15, Math.max(6, Math.ceil(-Math.log10(relative)) + 2));
+}
+
+/** Numbers as WeBWorK prints them; values below `zeroLevelTol` (float noise like `cos(pi/2)`) as 0. */
+export function formatNumber(value: number, flags: Flags = defaultFlags): string {
   if (value === Infinity) return 'inf';
   if (value === -Infinity) return '-inf';
-  const rounded = Number(value.toPrecision(6));
+  if (Math.abs(value) < flags.zeroLevelTol) return '0';
+  const rounded = Number(value.toPrecision(significantDigits(value, flags)));
   return Object.is(rounded, -0) ? '0' : String(rounded);
 }
 
-function numberTex(value: number): string {
+function numberTex(value: number, flags: Flags): string {
   if (!Number.isFinite(value)) return value > 0 ? '\\infty' : '-\\infty';
-  return formatNumber(value).replace(/e\+?(-?)(\d+)$/, '\\times 10^{$1$2}');
+  return formatNumber(value, flags).replace(/e\+?(-?)(\d+)$/, '\\times 10^{$1$2}');
 }
 
 /** The value in calculator syntax, as a correct answer is shown and as Perl interpolates it. */
 export function valueText(value: MathValue): string {
   switch (value.kind) {
     case 'Real':
-      return formatNumber(value.value);
+      return formatNumber(value.value, value.context.flags);
     case 'Formula':
       return formulaText(value.formula.node);
     case 'List':
       return value.items.map(valueText).join(', ');
     case 'Interval':
-      return `${value.leftOpen ? '(' : '['}${formatNumber(value.left)}, ${formatNumber(value.right)}${value.rightOpen ? ')' : ']'}`;
+      return `${value.leftOpen ? '(' : '['}${formatNumber(value.left, value.context.flags)}, ${formatNumber(value.right, value.context.flags)}${value.rightOpen ? ')' : ']'}`;
     case 'Vector':
       return `<${value.items.map(valueText).join(', ')}>`;
     case 'Point':
@@ -109,13 +122,13 @@ export function valueText(value: MathValue): string {
 export function valueTex(value: MathValue): string {
   switch (value.kind) {
     case 'Real':
-      return numberTex(value.value);
+      return numberTex(value.value, value.context.flags);
     case 'Formula':
       return formulaTex(value.formula.node);
     case 'List':
       return value.items.map(valueTex).join(', ');
     case 'Interval':
-      return `\\left${value.leftOpen ? '(' : '['}${numberTex(value.left)}, ${numberTex(value.right)}\\right${value.rightOpen ? ')' : ']'}`;
+      return `\\left${value.leftOpen ? '(' : '['}${numberTex(value.left, value.context.flags)}, ${numberTex(value.right, value.context.flags)}\\right${value.rightOpen ? ')' : ']'}`;
     case 'Vector':
       return `\\left\\langle ${value.items.map(valueTex).join(', ')}\\right\\rangle`;
     case 'Point':

@@ -14,10 +14,14 @@ export interface Feedback {
   parseError?: boolean;
 }
 
-/** WeBWorK's fuzzy equality: relative to the correct value, absolute near zero. */
-export function equalNumbers(correct: number, student: number, context: Context): boolean {
-  if (!Number.isFinite(correct) || !Number.isFinite(student)) return correct === student;
+/**
+ * WeBWorK's fuzzy equality: relative to the correct value, absolute near zero.
+ * Values below `zeroLevelTol` are float noise (`cos(pi/2)`) and count as 0.
+ */
+export function equalNumbers(correctValue: number, studentValue: number, context: Context): boolean {
+  if (!Number.isFinite(correctValue) || !Number.isFinite(studentValue)) return correctValue === studentValue;
   const { tolerance, tolType, zeroLevel, zeroLevelTol } = context.flags;
+  const [correct, student] = [correctValue, studentValue].map((v) => (Math.abs(v) < zeroLevelTol ? 0 : v));
   if (tolType === 'absolute') return Math.abs(correct - student) <= tolerance;
   if (Math.abs(correct) < zeroLevel || Math.abs(student) < zeroLevel) return Math.abs(correct - student) <= zeroLevelTol;
   return Math.abs(correct - student) <= tolerance * Math.abs(correct);

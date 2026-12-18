@@ -230,16 +230,20 @@ fences), right-aligned `>>` without `<<`, `[$a[0]]` and other substitutions
 than `[$name]`, tables, images.
 
 **Answer checking**, as MathObjects does it: numbers within a relative
-tolerance of 0.001 of the correct value (absolute 1e-12 near zero);
+tolerance of 0.001 of the correct value (absolute 1e-12 near zero; values
+below `zeroLevelTol`, 1e-12, such as `cos(pi/2)`, count and show as 0);
 formulas agreeing at 5 random points in [-2, 2] per variable, skipping
 points where the correct formula is undefined; lists in any order with
 partial credit; intervals by brackets and endpoints; vectors coordinate by
 coordinate (`3i - 2j + k` is `<3, -2, 1>`, and fits a 2-D vector when there
 is no k). A Real answer rejects a formula ("Your answer isn't a number
 (it looks like a formula)"), a vector a point typed with round brackets
-("Your answer isn't a vector (it looks like a point)"); a student's syntax error is shown, not graded.
-Ask for enough significant digits, or allow an exact expression, when an
-answer is irrational.
+("Your answer isn't a vector (it looks like a point)"); a student's syntax
+error is shown, not graded. Answers are compared with the exact value; shown
+answers have six significant digits, or more when a tightened `tolerance`
+needs them (so `Show answer` always checks correct). Ask for enough
+significant digits, or allow an exact expression, when an answer is
+irrational.
 
 ## Adding a chapter
 
