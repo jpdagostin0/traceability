@@ -1,0 +1,44 @@
+## Adapted from 3Blue1Brown's "Inverse matrices, column space and null space"
+## (Essence of linear algebra, chapter 7). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$p = random(1, 4, 1);
+$q = random(1, 4, 1);
+$c = ($p + $q) / 2;
+$plane = Formula("(x + y)/2");
+$x0 = Vector($p, $q, 0);
+$dir = Real(-1);
+
+BEGIN_PGML
+Take the matrix of the chapter,
+[``P = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ \tfrac12 & \tfrac12 & 1 \end{bmatrix},``]
+and [`\vec v = ([$p], [$q], [$c])`].
+
+The column space of [`P`] is the plane [`z =`] [_]{$plane}{12} (a formula in [`x`] and
+[`y`]), and [`\vec v`] lies on it.
+
+The solution of [`P\vec x = \vec v`] whose third coordinate is [`0`] is
+[`\vec x =`] [_]{$x0}{12}
+
+Every solution is that one plus [`t\,(1, 1, s)`] for a number [`t`], where
+[`s =`] [_]{$dir}{5}
+END_PGML
+
+BEGIN_PGML_HINT
+The third column of [`P`] is the sum of the first two. Look at the third row of
+[`P\vec x`] next to the first two rows.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+Every column of [`P`] has third coordinate half the sum of the first two, so the
+column space is the plane [`z = \tfrac12(x + y)`], and
+[`\tfrac12([$p] + [$q]) = [$c]`] puts [`\vec v`] on it. With [`x_3 = 0`] the first two
+rows give [`x_1 = [$p]`], [`x_2 = [$q]`], so [`\vec x = ([$p], [$q], 0)`]. The third
+column minus the first two is [`\vec 0`], so [`P\,(1, 1, -1) = \vec 0`], and all solutions
+are [`([$p], [$q], 0) + t\,(1, 1, -1)`]: [`s = -1`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

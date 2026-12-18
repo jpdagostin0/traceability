@@ -1,0 +1,36 @@
+## Adapted from 3Blue1Brown's "Inverse matrices, column space and null space"
+## (Essence of linear algebra, chapter 7). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$k = random(2, 3, 1);
+$m = random(2, 4, 1);
+$n = random(2, 4, 1);
+$km = $k * $m;
+$kn = $k * $n;
+$rank = Real(1);
+$plane = Formula("-(x + $m y)/$n");
+
+BEGIN_PGML
+Find the rank and the null space of
+[``A = \begin{bmatrix} 1 & [$m] & [$n] \\ [$k] & [$km] & [$kn] \\ 1 & [$m] & [$n] \end{bmatrix}.``]
+
+[`\operatorname{rank} A =`] [_]{$rank}{5}
+
+The null space is the plane [`z =`] [_]{$plane}{14} (a formula in [`x`] and [`y`]).
+END_PGML
+
+BEGIN_PGML_HINT
+Compare the columns: are they multiples of one vector? For the null space, write out
+[`A(x, y, z) = \vec 0`] row by row.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+The columns are [`1`], [`[$m]`] and [`[$n]`] times [`(1, [$k], 1)`], so the column space is
+a line and the rank is [`1`]. Every row of [`A(x, y, z) = \vec 0`] says
+[`x + [$m]y + [$n]z = 0`], so the null space is that plane, [`z = -(x + [$m]y)/[$n]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
