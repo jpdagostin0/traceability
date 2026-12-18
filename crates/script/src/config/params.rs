@@ -7,6 +7,8 @@ use super::{as_number, field, invalid};
 
 /// Steps across the range of a number parameter that declares no `step`.
 const DEFAULT_STEPS: f64 = 100.0;
+/// Snapped numbers are rounded to this, as `web/src/engine/params.ts` does.
+const PRECISION: f64 = 1e9;
 
 /// What a parameter holds and the values it accepts.
 #[derive(Clone, Debug, PartialEq)]
@@ -64,7 +66,9 @@ impl Param {
                 if n.is_finite() =>
             {
                 let snapped = min + ((n - min) / step).round() * step;
-                Some(ParamValue::Number(snapped.clamp(min, max)))
+                // Rounded like the page does, so 0.05 steps from 0.6 give 1.45, not 1.4500000000000002.
+                let tidy = (snapped.clamp(min, max) * PRECISION).round() / PRECISION;
+                Some(ParamValue::Number(tidy))
             }
             (ParamKind::Boolean { .. }, &ParamValue::Boolean(b)) => Some(ParamValue::Boolean(b)),
             (ParamKind::Choice { choices, .. }, ParamValue::Choice(c)) if choices.contains(c) => {
@@ -321,6 +325,20 @@ mod tests {
         assert_eq!(n(9.0), Some(ParamValue::Number(3.0)));
         assert_eq!(n(-2.0), Some(ParamValue::Number(0.0)));
         assert_eq!(n(f64::NAN), None);
+        let fine = Param {
+            name: "f".into(),
+            label: "f".into(),
+            kind: ParamKind::Number {
+                min: 0.6,
+                max: 2.0,
+                step: 0.05,
+                default: 1.2,
+            },
+        };
+        assert_eq!(
+            fine.accept(&ParamValue::Number(1.45)),
+            Some(ParamValue::Number(1.45))
+        );
         assert_eq!(list[0].accept(&ParamValue::Boolean(true)), None);
         assert_eq!(
             list[1].accept(&ParamValue::Boolean(true)),
