@@ -28,15 +28,37 @@ once the switch is on.
 ## Embedding
 
 Share > Embed copies an `<iframe>`, or a PreTeXt `<interactive>` with a
-downloadable preview PNG, that shows the project's Render view on any page,
-with play, scrubber and an "Open in Traceability" link. Options (autoplay,
-loop, controls, start time, theme, orbit) are URL parameters of the
-`#/embed` route; see [docs/ERD.md](docs/ERD.md) section 12. Share links
-carry the theme too, and optionally a start time (`t`).
+downloadable preview (SVG or PNG), that shows the project's Render view on
+any page, with play, scrubber and an "Open in Traceability" link. Options
+(autoplay, loop, controls, start time, theme, orbit, click-to-start) are URL
+parameters of the `#/embed` route; see [docs/ERD.md](docs/ERD.md) section
+12. By default an embed shows an SVG poster of its start time with a play
+button and loads the 3D view only when clicked. Share links carry the theme
+too, and optionally a start time (`t`).
+
+Host pages can drive embeds through a postMessage API, or add the helper
+script once before `</body>`:
+
+```html
+<script src="https://tr.jpld001.workers.dev/embed.js" defer></script>
+<script>
+  // Called with each embed's player once it is ready (or name a function in data-listeners).
+  window.traceabilityListeners = function (player) {
+    player.on('timeupdate', function (e) { console.log(player.id, e.time); });
+    player.seek(2);
+  };
+</script>
+```
+
+It lazy-loads iframes given as `data-src`, pauses embeds scrolled out of
+view, keeps `theme=auto` embeds in the page's light or dark mode (PreTeXt's
+included), and `Traceability.get('my-iframe-id')` returns a player
+(`play`, `pause`, `seek`, `setTheme`, `setCamera`, `setParam`, `getState`,
+`on`).
 
 WebGPU only works in secure contexts: the page embedding the iframe must be
-served over https (or localhost), else the embed says so instead of
-rendering. Headless screenshot tools: launch Chromium with
+served over https (or localhost), else the embed shows its poster with a
+note saying so. Headless screenshot tools: launch Chromium with
 `--enable-unsafe-webgpu --enable-unsafe-swiftshader
 --use-webgpu-adapter=swiftshader` to render the 3D view in software.
 
