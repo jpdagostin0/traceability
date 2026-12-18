@@ -1062,7 +1062,8 @@ the repository is MIT. `demos/README.md` is the authors' guide.
 ### Chapter format
 
 ```
-demos/series.json                 [{ id, title, description, playlist? }] in order
+demos/series.json                 the books in order: [{ id, title, description,
+                                  intro, credit, cover?, playlist? }]
 demos/<series>/<nn-slug>/
   meta.json                       title, series, order, summary, level,
                                   sources [{ file, url }], video { title, url },
@@ -1083,7 +1084,9 @@ folder are the scene's project files by their path relative to it (`require
 as project files and evaluates it across its timeline;
 `web/src/demos/content.test.ts` checks the licence, every folder's metadata
 against the schema and the folder name, the two files and their attribution,
-and that the bundle lists exactly the folders on disk.
+that the bundle lists exactly the folders on disk, and that every book has
+chapters, a two- or three-sentence `intro` and a `cover` naming one of its
+chapters.
 
 ### Bundling
 
@@ -1094,10 +1097,18 @@ chunk of the Demos page, which itself is a lazy chunk. A chapter folder that
 fails the schema is left out of the gallery with a console error rather than
 breaking the page. Adding a chapter needs no registration.
 
-### Gallery and reader
+### Home, book pages and reader
 
-`#/demos` shows the series in `series.json` order with their cards. A card's
-picture is a still of the chapter's scene at `meta.thumbnail.time`, from
+Each series is a book. `#/textbooks` (the home) shows one card per book in
+`series.json` order (cover, title, chapter count, `description`), then a
+compact list of every chapter by book. `#/textbooks/<series>` is the book's
+landing page: breadcrumbs, title, `intro`, "Start reading" (chapter 1), the
+chapter count and playlist, the chapter cards (number, level, title, summary,
+sources) and an attribution line built from `credit` and the licence. The old
+`#/demos/...` addresses still open the same pages.
+
+A card's picture (a book's cover is the thumbnail of its `cover` chapter, or
+of its first) is a still of the chapter's scene at `meta.thumbnail.time`, from
 `meta.thumbnail.camera` or else the scene's camera keyframes at that time,
 rendered with `Engine.renderStill` once the card scrolls near the viewport.
 Stills render one at a time and are cached in IndexedDB
@@ -1105,13 +1116,24 @@ Stills render one at a time and are cached in IndexedDB
 its files, the thumbnail spec, the size and the colour mode; a card without
 WebGPU, or whose scene fails, keeps its placeholder.
 
-`#/demos/<series>/<slug>` shows the chapter with the Compiled renderer
+`#/textbooks/<series>/<slug>` shows the chapter with the Compiled renderer
 (`Typeset`, a 40 rem page in Computer Modern) in a scrolling column beside
 the Render view, which takes the engine's canvas while the reader is open and
 puts it back into the playground's Render tile on leaving. Below the render:
 play/pause, the clock, the scrubber and a camera reset; Space and the arrow
-keys work as in the playground. Under 900 px wide the text sits above the
-render. "Open in Playground" builds a project from the chapter (text, scene,
+keys work as in the playground. The head bar holds breadcrumbs (Textbooks ›
+book › Chapter N: title, a `nav` labelled Breadcrumb with links to the home
+and the book page and `aria-current` on the chapter); the chapter's foot links
+the previous and next chapters in reading order.
+
+Text and render are panes of a react-resizable-panels group: a divider with a
+grip that takes the mouse, touch and the arrow keys (it is a focusable ARIA
+separator), with minimum sizes for both panes; a double-click resets it to
+58/42. The ratio is kept in localStorage per orientation
+(`react-resizable-panels:traceability-reader-horizontal|vertical`), saved only
+on the user's own moves. Up to 800 px wide the panes stack, text above
+render, with the same divider between them, and the head bar drops the
+chapter title and the button label to stay on one line. "Open in Playground" builds a project from the chapter (text, scene,
 other files, time 0) and opens it through `openProject`, the path File >
 Import takes, after the same unsaved-changes question, then switches to the
 playground.

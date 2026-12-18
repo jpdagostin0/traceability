@@ -23,7 +23,7 @@ gallery card.
 ```
 demos/
   LICENSE                      CC BY-NC-SA 4.0 legal code
-  series.json                  the series, in order
+  series.json                  the books (series), in order
   <series>/<nn-slug>/
     meta.json                  title, order, attribution, thumbnail
     chapter.tex                the text, in the app's LaTeX dialect
@@ -35,6 +35,29 @@ Series: `linear-algebra` (Essence of Linear Algebra), `calculus` (Essence of
 Calculus), `multivariable` (Multivariable Calculus). The folder name is the
 two-digit chapter number and a slug; the number matches `order` in
 `meta.json`.
+
+### `series.json`
+
+One entry per book, in the order the Textbooks home shows them:
+
+```json
+{
+  "id": "linear-algebra",
+  "title": "Essence of Linear Algebra",
+  "description": "One line for the book's card on the Textbooks home.",
+  "intro": "Two or three sentences for the book's landing page.",
+  "credit": "3Blue1Brown's Essence of linear algebra series",
+  "cover": "03-linear-transformations",
+  "playlist": "https://www.youtube.com/playlist?list=..."
+}
+```
+
+- `id`: the folder name under `demos/`.
+- `credit`: what the book adapts; the landing page reads "Adapted from
+  <credit> by Grant Sanderson ...".
+- `cover`: optional; the chapter folder whose thumbnail is the book's cover
+  (the first chapter's without it).
+- `playlist`: optional.
 
 ### `meta.json`
 
@@ -89,7 +112,7 @@ gallery thumbnail without an explicit camera follow them.
 3. Run `cargo test -p pipeline-script --test demos` (every scene loads and
    evaluates across its timeline) and `npm test` in `web/` (every chapter's
    files and metadata are valid).
-4. Open `#/demos/<series>/<nn-slug>` in the dev server to read it.
+4. Open `#/textbooks/<series>/<nn-slug>` in the dev server to read it.
 
 The Vite build picks new folders up on its own; nothing else needs
 registering.
