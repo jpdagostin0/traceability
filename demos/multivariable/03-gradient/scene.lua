@@ -15,7 +15,6 @@
 -- "Rotate u" parameter turns u further by hand while it is on screen.
 
 local m = require 'manim'
-local contours = require 'contours'
 
 local DEG = m.DEGREES
 local exp, cos, sin, sqrt, atan2, PI = math.exp, math.cos, math.sin, math.sqrt, math.atan2, math.pi
@@ -50,17 +49,13 @@ local labels = m.VGroup(
 )
 
 -- The contour map.
-local grid = contours.grid(f, -R, R, -R, R, 64)
 local levels = { 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5 }
 local colors = m.color_gradient({ m.BLUE_E, m.TEAL, m.GREEN, m.YELLOW }, #levels)
+--- The level curves f = level at height z.
 local function level_group(level, z, opts)
-  local g = m.VGroup()
-  for _, c in ipairs(contours.curves(grid, level)) do
-    local pts = {}
-    for k, p in ipairs(c) do pts[k] = { p[1], p[2], z } end
-    if #pts >= 2 then g:add(m.VMobject(pts, opts)) end
-  end
-  return g
+  return m.Contours(f, { level }, { x_range = { -R, R }, y_range = { -R, R }, resolution = 64,
+    color = opts.color, stroke_width = opts.stroke_width,
+    to_point = function(x, y) return m.vec(x, y, z) end })
 end
 local map = m.VGroup()
 for k, lv in ipairs(levels) do map:add(level_group(lv, 0, { color = colors[k], stroke_width = 3 })) end
