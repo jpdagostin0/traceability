@@ -1,49 +1,80 @@
-import './shareEmbed.css';
-import { useMemo, useRef, useState } from 'react';
-import { useEngine, useEngineState } from '../engine/react';
-import type { Engine, EngineState, StillOptions, ViewSpec } from '../engine/types';
-import { useProjectSession } from '../project/session';
-import { copyOrSelect } from '../shell/clipboard';
-import { download } from '../shell/download';
-import { runWithNotice } from '../shell/notice';
-import { StartTimeInput } from '../shell/StartTimeInput';
-import { getColorMode } from '../theme/colorMode';
-import { defaultEmbedOptions, type EmbedOptions, type EmbedTheme } from './options';
-import { isXmlId, pretextSnippet, previewFileName, xmlIdFrom } from './pretext';
-import { aspectHeight, aspects, embedSnippet, embedUrl, type Aspect } from './snippet';
+import "./shareEmbed.css";
+import { useMemo, useRef, useState } from "react";
+import { useEngine, useEngineState } from "../engine/react";
+import type {
+  Engine,
+  EngineState,
+  StillOptions,
+  ViewSpec,
+} from "../engine/types";
+import { useProjectSession } from "../project/session";
+import { copyOrSelect } from "../shell/clipboard";
+import { download } from "../shell/download";
+import { runWithNotice } from "../shell/notice";
+import { StartTimeInput } from "../shell/StartTimeInput";
+import { posterPng, renderPoster, svgBlob } from "../poster";
+import { getColorMode } from "../theme/colorMode";
+import {
+  defaultEmbedOptions,
+  type EmbedOptions,
+  type EmbedTheme,
+} from "./options";
+import { HostScript } from "./HostScript";
+import { isXmlId, pretextSnippet, previewFileName, xmlIdFrom } from "./pretext";
+import {
+  aspectHeight,
+  aspects,
+  embedSnippet,
+  embedUrl,
+  type Aspect,
+} from "./snippet";
 
 const flags = [
-  ['autoplay', 'Autoplay'],
-  ['loop', 'Loop'],
-  ['controls', 'Controls'],
-  ['interactive', 'Orbit'],
-  ['params', 'Parameters'],
+  ["autoplay", "Autoplay"],
+  ["loop", "Loop"],
+  ["controls", "Controls"],
+  ["interactive", "Orbit"],
+  ["params", "Parameters"],
 ] as const satisfies readonly (readonly [keyof EmbedOptions, string])[];
 
 /** `auto` is whatever the viewer picked (or their system's preference). */
-const themeLabels: Record<EmbedTheme, string> = { auto: 'Auto', dark: 'Dark', light: 'Light' };
+const themeLabels: Record<EmbedTheme, string> = {
+  auto: "Auto",
+  dark: "Dark",
+  light: "Light",
+};
 
 /** What the code is for: a web page, or a PreTeXt book's `<interactive>`. */
-type Format = 'html' | 'pretext';
+type Format = "html" | "pretext";
 
 const formats: readonly { id: Format; label: string }[] = [
-  { id: 'html', label: 'HTML' },
-  { id: 'pretext', label: 'PreTeXt' },
+  { id: "html", label: "HTML" },
+  { id: "pretext", label: "PreTeXt" },
 ];
 
 const minWidth = 160;
 const maxWidth = 3840;
 
-const selectCanRender = (s: EngineState) => s.status === 'ready' && s.frame !== null && s.camera !== null;
+const selectCanRender = (s: EngineState) =>
+  s.status === "ready" && s.frame !== null && s.camera !== null;
 const selectTitle = (s: EngineState) => s.info?.title ?? null;
+const selectHasScript = (s: EngineState) => s.info !== null;
+
+/** Formats of the preview download: a vector poster, or a PNG (PreTeXt's print and PDF output). */
+type PreviewFormat = "svg" | "png";
 
 /** The PreTeXt id last used for each project (saved id, or the untitled work), for this page only. */
 const rememberedIds = new Map<string, string>();
 
 /** Renders `spec` as the embed would show it: in `theme`, which may differ from the app's. */
-async function renderPreview(engine: Engine, theme: EmbedTheme, spec: ViewSpec, size: StillOptions): Promise<Blob> {
-  const appDark = getColorMode() === 'dark';
-  const dark = theme === 'auto' ? appDark : theme === 'dark';
+async function renderPreview(
+  engine: Engine,
+  theme: EmbedTheme,
+  spec: ViewSpec,
+  size: StillOptions
+): Promise<Blob> {
+  const appDark = getColorMode() === "dark";
+  const dark = theme === "auto" ? appDark : theme === "dark";
   if (dark === appDark) return engine.renderStill(spec, size);
   engine.setDark(dark);
   try {
@@ -53,29 +84,68 @@ async function renderPreview(engine: Engine, theme: EmbedTheme, spec: ViewSpec, 
   }
 }
 
+/**
+ * The preview at the start time from the current camera: SVG always from the
+ * poster renderer; PNG from the 3D view when it runs (lighting, textures and
+ * labels exactly as the embed shows them), else the poster rasterised.
+ */
+async function preview(
+  engine: Engine,
+  format: PreviewFormat,
+  theme: EmbedTheme,
+  time: number,
+  size: StillOptions
+): Promise<Blob> {
+  const view = engine.captureView();
+  if (format === "png" && view && engine.getState().status === "ready")
+    return renderPreview(engine, theme, { time, camera: view.camera }, size);
+  const mode = theme === "auto" ? getColorMode() : theme;
+  const poster = await renderPoster(engine, {
+    time,
+    camera: view?.camera ?? null,
+    ...size,
+    mode,
+    strokes: engine.getAnnotations().strokes,
+  });
+  return format === "svg"
+    ? svgBlob(poster.svg)
+    : posterPng(poster.svg, size.width, size.height);
+}
+
 /** Share > Embed: the embed's settings and size, and the `<iframe>` or PreTeXt code for them. */
 export function EmbedShare({ payload }: { payload: string | null }) {
   const engine = useEngine();
   const canRender = useEngineState(selectCanRender);
+  const hasScript = useEngineState(selectHasScript);
   const scriptTitle = useEngineState(selectTitle);
   const session = useProjectSession();
-  const projectKey = session.id ?? 'untitled';
+  const projectKey = session.id ?? "untitled";
   // Auto follows each reader's own theme (or the host's colour scheme); the URL still names it.
   const [options, setOptions] = useState<EmbedOptions>(defaultEmbedOptions);
-  const [format, setFormat] = useState<Format>('html');
+  const [format, setFormat] = useState<Format>("html");
   const [width, setWidth] = useState(640);
-  const [aspect, setAspect] = useState<Aspect>('16:9');
-  const [idText, setIdText] = useState(() => rememberedIds.get(projectKey) ?? xmlIdFrom(session.name ?? scriptTitle));
-  const [id, setId] = useState(() => (isXmlId(idText) ? idText : xmlIdFrom(null)));
+  const [aspect, setAspect] = useState<Aspect>("16:9");
+  const [idText, setIdText] = useState(
+    () =>
+      rememberedIds.get(projectKey) ?? xmlIdFrom(session.name ?? scriptTitle)
+  );
+  const [id, setId] = useState(() =>
+    isXmlId(idText) ? idText : xmlIdFrom(null)
+  );
   const [copied, setCopied] = useState<boolean | null>(null);
   const field = useRef<HTMLTextAreaElement>(null);
 
-  const frameWidth = Math.min(Math.max(Math.round(width) || minWidth, minWidth), maxWidth);
+  const frameWidth = Math.min(
+    Math.max(Math.round(width) || minWidth, minWidth),
+    maxWidth
+  );
   const frameHeight = aspectHeight(frameWidth, aspect);
   const snippet = useMemo(() => {
-    if (payload === null) return '';
+    if (payload === null) return "";
     const src = embedUrl(payload, options);
-    return format === 'pretext' ? pretextSnippet(id, src, aspect) : embedSnippet(src, frameWidth, frameHeight);
+    return format === "pretext"
+      ? pretextSnippet(id, src, aspect)
+      : embedSnippet(src, frameWidth, frameHeight);
   }, [payload, options, format, id, aspect, frameWidth, frameHeight]);
 
   const change = (patch: Partial<EmbedOptions>) => {
@@ -97,23 +167,34 @@ export function EmbedShare({ payload }: { payload: string | null }) {
     setCopied(null);
   };
 
-  const copy = async () => setCopied(await copyOrSelect(snippet, field.current));
+  const copy = async () =>
+    setCopied(await copyOrSelect(snippet, field.current));
 
-  const savePreview = () =>
-    runWithNotice('Rendering the preview', async () => {
-      const view = engine.captureView();
-      if (!view) throw new Error('The 3D view is not ready yet.');
-      const blob = await renderPreview(engine, options.theme, { time: options.start, camera: view.camera }, { width: frameWidth, height: frameHeight });
-      download(previewFileName(id), blob);
+  const savePreview = (format: PreviewFormat) =>
+    runWithNotice("Rendering the preview", async () => {
+      const blob = await preview(engine, format, options.theme, options.start, {
+        width: frameWidth,
+        height: frameHeight,
+      });
+      download(format === "svg" ? `${id}.svg` : previewFileName(id), blob);
     });
 
   const idValid = isXmlId(idText);
 
   return (
     <div className="share-embed" data-testid="share-embed">
-      <div className="btn-group btn-group-sm share-embed-format" role="radiogroup" aria-label="Code format">
+      <div
+        className="btn-group btn-group-sm share-embed-format"
+        role="radiogroup"
+        aria-label="Code format"
+      >
         {formats.map(({ id: value, label }) => (
-          <label key={value} className={`btn btn-outline-secondary${format === value ? ' active' : ''}`}>
+          <label
+            key={value}
+            className={`btn btn-outline-secondary${
+              format === value ? " active" : ""
+            }`}
+          >
             <input
               type="radio"
               className="btn-check"
@@ -142,18 +223,44 @@ export function EmbedShare({ payload }: { payload: string | null }) {
             </label>
           </div>
         ))}
+        <div className="form-check form-check-inline">
+          <input
+            className="form-check-input"
+            type="checkbox"
+            id="embed-launch"
+            checked={options.launch === "click"}
+            onChange={() =>
+              change({ launch: options.launch === "click" ? "auto" : "click" })
+            }
+            data-testid="embed-launch"
+          />
+          <label
+            className="form-check-label"
+            htmlFor="embed-launch"
+            title="Shows a still of the start time with a play button; the 3D view loads when it is clicked"
+          >
+            Show a preview until clicked
+          </label>
+        </div>
       </div>
       <div className="share-embed-fields">
         <div className="share-embed-field">
           <span>Start (s)</span>
-          <StartTimeInput value={options.start} onChange={(start) => change({ start })} label="Start (s)" testId="embed-start" />
+          <StartTimeInput
+            value={options.start}
+            onChange={(start) => change({ start })}
+            label="Start (s)"
+            testId="embed-start"
+          />
         </div>
         <label className="share-embed-field">
           <span>Theme</span>
           <select
             className="form-select form-select-sm"
             value={options.theme}
-            onChange={(event) => change({ theme: event.currentTarget.value as EmbedTheme })}
+            onChange={(event) =>
+              change({ theme: event.currentTarget.value as EmbedTheme })
+            }
             data-testid="embed-theme"
           >
             {Object.entries(themeLabels).map(([value, label]) => (
@@ -164,14 +271,14 @@ export function EmbedShare({ payload }: { payload: string | null }) {
           </select>
         </label>
         <label className="share-embed-field">
-          <span>{format === 'pretext' ? 'Preview width' : 'Width'}</span>
+          <span>{format === "pretext" ? "Preview width" : "Width"}</span>
           <input
             className="form-control form-control-sm"
             type="number"
             min={minWidth}
             max={maxWidth}
             step={10}
-            value={Number.isNaN(width) ? '' : width}
+            value={Number.isNaN(width) ? "" : width}
             onChange={(event) => {
               setWidth(event.currentTarget.valueAsNumber);
               setCopied(null);
@@ -198,11 +305,13 @@ export function EmbedShare({ payload }: { payload: string | null }) {
           </select>
         </label>
       </div>
-      {format === 'pretext' && (
+      {format === "pretext" && (
         <label className="share-embed-field share-embed-id">
           <span>ID</span>
           <input
-            className={`form-control form-control-sm${idValid ? '' : ' is-invalid'}`}
+            className={`form-control form-control-sm${
+              idValid ? "" : " is-invalid"
+            }`}
             value={idText}
             spellCheck={false}
             onChange={(event) => editId(event.currentTarget.value)}
@@ -210,13 +319,19 @@ export function EmbedShare({ payload }: { payload: string | null }) {
             aria-describedby="embed-id-hint"
             data-testid="embed-id"
           />
-          <span id="embed-id-hint" className={idValid ? 'share-hint' : 'invalid-feedback d-block'} data-testid="embed-id-hint">
-            {idValid ? 'Must be unique in your book.' : 'Start with a letter or _, then letters, digits, - _ or . (no spaces or colons).'}
+          <span
+            id="embed-id-hint"
+            className={idValid ? "share-hint" : "invalid-feedback d-block"}
+            data-testid="embed-id-hint"
+          >
+            {idValid
+              ? "Must be unique in your book."
+              : "Start with a letter or _, then letters, digits, - _ or . (no spaces or colons)."}
           </span>
         </label>
       )}
       <p className="share-hint share-embed-size">
-        {format === 'pretext' ? 'Preview ' : ''}
+        {format === "pretext" ? "Preview " : ""}
         {frameWidth} × {frameHeight} px
       </p>
       <textarea
@@ -231,22 +346,56 @@ export function EmbedShare({ payload }: { payload: string | null }) {
         data-testid="embed-code"
       />
       <div className="share-embed-actions">
-        <button type="button" className="btn btn-sm btn-primary" onClick={copy} disabled={!snippet} data-testid="embed-copy">
-          <i className={`bi ${copied ? 'bi-check2' : 'bi-clipboard'}`} aria-hidden /> {copied ? 'Copied' : 'Copy code'}
-        </button>
         <button
           type="button"
-          className="btn btn-sm btn-outline-secondary"
-          onClick={() => void savePreview()}
-          disabled={!canRender}
-          title={canRender ? `The view at the start time, ${frameWidth} × ${frameHeight}, as ${previewFileName(id)}` : 'The 3D view is not ready yet'}
-          data-testid="embed-preview"
+          className="btn btn-sm btn-primary"
+          onClick={copy}
+          disabled={!snippet}
+          data-testid="embed-copy"
         >
-          <i className="bi bi-image" aria-hidden /> Download preview PNG
+          <i
+            className={`bi ${copied ? "bi-check2" : "bi-clipboard"}`}
+            aria-hidden
+          />{" "}
+          {copied ? "Copied" : "Copy code"}
         </button>
+        {(["svg", "png"] as const).map((kind) => (
+          <button
+            key={kind}
+            type="button"
+            className="btn btn-sm btn-outline-secondary"
+            onClick={() => void savePreview(kind)}
+            disabled={!hasScript}
+            title={
+              hasScript
+                ? `The view at the start time, ${frameWidth} × ${frameHeight}, as ${
+                    kind === "svg" ? `${id}.svg` : previewFileName(id)
+                  }${
+                    kind === "png" && !canRender
+                      ? " (drawn without the 3D view)"
+                      : ""
+                  }`
+                : "The scene has not loaded"
+            }
+            data-testid={`embed-preview-${kind}`}
+          >
+            <i className="bi bi-image" aria-hidden /> Preview{" "}
+            {kind.toUpperCase()}
+          </button>
+        ))}
       </div>
-      {format === 'pretext' && <p className="share-hint share-embed-note">Put the PNG in your project&apos;s external images folder.</p>}
-      {copied === false && <div className="alert alert-danger share-alert">Copying was blocked by the browser: press Ctrl+C to copy the selected code.</div>}
+      {format === "pretext" && (
+        <p className="share-hint share-embed-note">
+          Put the PNG in your project&apos;s external images folder.
+        </p>
+      )}
+      <HostScript />
+      {copied === false && (
+        <div className="alert alert-danger share-alert">
+          Copying was blocked by the browser: press Ctrl+C to copy the selected
+          code.
+        </div>
+      )}
     </div>
   );
 }

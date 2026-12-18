@@ -151,10 +151,17 @@ rendered from HTML are drawn onto its surface.
   (`?s=<payload>#/embed?<options>`, section 12): only the Render view,
   annotations included, with a play / clock / scrubber overlay and an "Open
   in Traceability" link, at a chosen width and shape (16:9, 4:3, 1:1). Its
-  options are autoplay, loop, controls, start time, theme and orbit; a
-  preview PNG of the view at the start time can be downloaded. An embed
-  never reads or writes the visitor's saved work, and other sites may frame
-  the page.
+  options are autoplay, loop, controls, start time, theme, orbit and
+  click-to-start; a preview (SVG or PNG) of the view at the start time can
+  be downloaded. An embed never reads or writes the visitor's saved work,
+  and other sites may frame the page.
+- R29c. Scene posters: the scene at a time can be drawn as an SVG without
+  the 3D view or a GPU (section 12, Posters), framed like the view. Embeds
+  show one until clicked (default) and in place of a view that cannot run;
+  Textbooks thumbnails use them without WebGPU.
+- R29d. Embeds answer a versioned postMessage player API from their parent
+  page, and `embed.js`, a script host pages add once, gives them lazy
+  loading, pausing out of view, theme sync and GeoGebra-style listeners.
 - R30. "Export PNG" saves the current view, annotations included.
 - R31. The site is static: `npm run build` output deploys as-is to Cloudflare
   Pages or Workers static assets (every file under 25 MiB).
@@ -243,7 +250,9 @@ web/               Vite + React app
   src/webwork/     WeBWorK problems (`\pgproblem`): PG/PGML subset, checker
   src/files/       project files (ZenFS) and their history
   src/project/     share links, saved projects
-  src/embed/       embed page (`#/embed`) and Share > Embed
+  src/embed/       embed page (`#/embed`), its player API and Share > Embed
+  src/poster/      SVG scene posters drawn without the view
+  public/embed.js  host-page script for embeds (served as-is)
   src/video/       video export
   src/docs/        Docs page
   src/demos/       Demos page: gallery, chapter reader, thumbnails
@@ -1283,10 +1292,13 @@ touched, no IndexedDB database is opened and the "Restore my previous work"
 banner cannot appear. Changing the hash between the embed and the app
 reloads the page.
 
-Modules: `options.ts` parses and writes the route's options,
+Modules: `options.ts` parses and writes the route's options (`start` is
+`EmbedOptions.launch`, since `start` there is the time),
 `sharedProject.ts` decodes the payload, `useEmbedPlayer.ts` drives the
 engine (theme, loop, start, autoplay), `EmbedControls.tsx` is the overlay
-bar and the Open link, `EmbedPage.tsx` puts them together; `snippet.ts` and
+bar and the Open link, `EmbedPoster.tsx` / `usePoster.ts` the poster,
+`playerApi.ts` / `usePlayerApi.ts` the postMessage API, `EmbedPage.tsx`
+puts them together; `snippet.ts` and
 `pretext.ts` build the share code, `EmbedShare.tsx` is the Share tab.
 
 The project goes straight into the engine (`setSource`, `setFiles`,
@@ -1306,6 +1318,7 @@ label in narrow frames.
 | `theme` | `auto` | `auto` (the visitor's stored theme or system preference), `dark`, `light`; not stored |
 | `interactive` | on | off ignores the pointer (no orbit or zoom) |
 | `params` | on | off hides the Parameters panel; the payload's values still apply |
+| `start` | `click` | `click` shows the poster of `t` with a play button and the title, and loads the 3D view only when pressed; `auto` loads it at once. `autoplay` applies once the view has started |
 
 Unknown or malformed values fall back to the defaults; `embedHash` writes
 `theme` always and the other parameters only where they differ from the
@@ -1331,17 +1344,123 @@ The code comes in two formats:
   invalid entry is flagged and the code keeps the last valid id. The last id
   per project is remembered for the page session.
 
-"Download preview PNG" renders the view at the start time from the current
-camera (`Engine.renderStill`) at the preview width and shape, in the
-embed's theme (switching the view's colours for the still and back), and
-saves it as `<id>.png`, to go into the book's external images folder.
+"Preview SVG" and "Preview PNG" save the view at the start time from the
+current camera at the preview width and shape, in the embed's theme, as
+`<id>.svg` / `<id>.png` (the PNG goes into the book's external images
+folder). The SVG is always a poster; the PNG is rendered by the 3D view
+when it runs (`Engine.renderStill`, switching the view's colours for the
+still and back: exact lighting, annotation texture and labels), else it is
+the poster rasterised. Share > Embed also shows the `embed.js` script tag
+with Copy and the note "Optional: add this before </body> for lazy loading,
+theme sync and scripting."
+
+### Posters
+
+`web/src/poster/` draws a frame as SVG with no GPU: `Engine.scriptFrame(t)`
+returns the script stage's `Frame` bytes at `t` (waiting for a loading
+script, leaving the playhead alone), `frame.ts` decodes the meshes, shapes,
+strokes, keyframed camera and `t.view`, and `svg.ts` draws them:
+
+- Camera: the frame's keyframed pose, else the given one (an embed's shared
+  camera, Share's current camera), else the pose `camera::frame_model`
+  picks (bounding sphere of model and drawing, yaw 0.6, pitch 0.45, margin
+  1.15). Projection as `viewport/overlay/projection.ts` with the view's
+  field of view (`style::fov`: 45 degrees, widened for `frameAspect`),
+  perspective or orthographic; triangles nearer than the near plane (0.1)
+  are dropped. A real-GPU blend of poster and live view at the same camera
+  lines up exactly.
+- Triangles of closed shapes (a volume) facing away are culled; the rest
+  are painted back to front in 48 depth slabs, sorted by colour within a
+  slab so runs of one colour share a `<path>` (relative coordinates, one
+  decimal). Drawings count slightly nearer, for the view's depth bias.
+  Flat views (`t.view.shading = 'flat'`) paint in index order, unlit.
+- Shading per triangle mirrors the lit material: Bevy's Burley diffuse and
+  GGX specular (roughness 0.55) under the key and fill lights and the
+  ambient light of `scene.rs` at the default exposure, Khronos PBR Neutral
+  tone mapping, sRGB; unlit drawings (text, flat shapes) keep their
+  colours. Colours are rounded to steps of 3/255.
+- Opaque triangles grow 0.4 px at their edges to hide anti-aliasing seams.
+  The ground grid is drawn under the scene; `pl:stroke` lines and the
+  user's strokes are mapped from UV onto every shape holding the UV (the
+  annotation texture is shared) and drawn on the faces that face the
+  camera. Labels and callouts (HTML in the view) are not drawn.
+
+The default torus is about 90 KB at 640 x 360 (seashell 150 KB, orrery
+130 KB), drawn in 50-300 ms. `posterPng` rasterises one through an `<img>`
+and a canvas.
+
+An engine created with `deferView` leaves the view's wasm alone (status
+`idle`, or `unsupported` at once where `isSecureContext` or `navigator.gpu`
+is missing) until `startView()`. A click-to-start embed creates its engine
+that way: before the click it loads only the script stage and draws the
+poster (`embed/usePoster.ts`, redrawn when the frame is resized or the theme
+changes). After the click the loading screen and the live view follow.
+Without WebGPU (or when the view fails) any embed shows the poster with the
+reason and "Open in Traceability" as a caption instead of an empty panel.
+
+### Player API
+
+An embed listens to `message` events from `window.parent` only (any
+origin: embeds are public) and posts replies and events to it with target
+`*` (`embed/playerApi.ts`, wired by `embed/usePlayerApi.ts`). Every message
+carries `traceability: 1`.
+
+Commands: `{ traceability: 1, id?, command, ...args }`, answered with
+`{ traceability: 1, type: 'reply', id, ok: true, result? }` or
+`{ ..., ok: false, error }`.
+
+| Command | Arguments | Does |
+|---|---|---|
+| `play` | | plays; a click-to-start embed starts its view and plays once it shows the start time |
+| `pause` | | pauses |
+| `start` | | starts the view of a click-to-start embed without playing |
+| `seek` | `time` (s) | moves the playhead |
+| `setTheme` | `theme`: `auto`, `dark`, `light` | switches the colours (not stored) |
+| `setCamera` | `view`: `reset`, `fit`, `front`, `back`, `left`, `right`, `top`, `bottom`, `iso` | camera preset |
+| `setParam` | `name`, `value` | sets a script parameter; `unsupported` while embeds have none |
+| `getState` | | `result`: `{ time, duration, playing, started, status, title, theme }` |
+
+Events: `{ traceability: 1, type: 'event', event, data }`: `ready` (the
+script loaded, with the state), `play`, `pause`, `timeupdate` (`{ time,
+duration }`, at most every 250 ms while playing and once when the time
+settles), `ended`, `paramchange` (`{ name, value }`), `resize` (`{ width,
+height }` of the embed's document) and `error` (`{ message, line }` for
+script errors, `{ message, status }` when the view is unavailable).
+
+### Host script
+
+`web/public/embed.js` is served as-is at `/embed.js` (plain ES2017, no
+build step, no dependencies). Site owners add `<script
+src="https://tr.jpld001.workers.dev/embed.js" defer></script>` once before
+`</body>`. It finds Traceability iframes (`data-traceability`, or a `src` /
+`data-src` on the script's own origin with an `#/embed` hash, also ones
+added later) and:
+
+- loads `data-src` into `src` when the frame comes within 300 px of the
+  viewport;
+- pauses players that scroll out of view and resumes them when they come
+  back (`data-keep-playing` opts out);
+- for embeds with `theme=auto`, follows the page: `data-darkmode="disabled"`
+  or `dark-mode` / `dark` classes and `data-theme` / `data-bs-theme` on
+  `<html>` (PreTeXt toggles `dark-mode` and is light without it), else
+  `prefers-color-scheme`, live (`data-theme-sync="off"` opts out);
+- calls `window[iframe.dataset.listeners]`, else
+  `window.traceabilityListeners`, with a player once the embed is ready
+  (GeoGebra's `appletOnLoad` pattern). A player has `id` (the iframe's id
+  or `traceability-<n>`), `element`, `play()`, `pause()`, `seek(t)`,
+  `setTheme(mode)`, `setCamera(view)`, `setParam(name, value)` and
+  `getState()` (Promises of the replies) and `on(event, fn)` / `off`.
+  `Traceability.get(idOrElement)` and `Traceability.players()` find them.
+  Commands sent before the embed is ready wait for it; a frame that was
+  ready before the script ran is found by polling `getState`.
 
 The 3D view needs WebGPU, which exists only in secure contexts; an iframe
 is secure only when every ancestor page is (https, or localhost). In an
 insecure context `ViewHost.start` reports "3D needs a secure page: the page
 embedding this must be served over https (or localhost)." (top level: "open
 Traceability over https") before checking `navigator.gpu`, and the embed
-puts its "Open in Traceability" link under the message.
+puts its "Open in Traceability" link under the message, over the scene's
+poster when the script could draw one.
 
 ### Loading screen
 

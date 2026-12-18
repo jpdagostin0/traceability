@@ -1,5 +1,5 @@
-import { slug } from '../shell/format';
-import { aspects, escapeAttribute, type Aspect } from './snippet';
+import { slug } from "../shell/format";
+import { aspects, escapeAttribute, type Aspect } from "./snippet";
 
 /**
  * An XML NCName as PreTeXt takes for `@xml:id`: a letter or underscore, then
@@ -9,7 +9,7 @@ import { aspects, escapeAttribute, type Aspect } from './snippet';
 const xmlIdPattern = /^[A-Za-z_][A-Za-z0-9._-]*$/;
 
 /** Used when a title gives nothing to slug. */
-const fallbackId = 'traceability';
+const fallbackId = "traceability";
 
 /** Whether `id` can be a PreTeXt `@xml:id`. */
 export function isXmlId(id: string): boolean {
@@ -18,7 +18,7 @@ export function isXmlId(id: string): boolean {
 
 /** A PreTeXt `@xml:id` from a title: its slug, prefixed when it would start with a digit. */
 export function xmlIdFrom(title: string | null | undefined): string {
-  const base = slug(title ?? '');
+  const base = slug(title ?? "");
   if (!base) return fallbackId;
   return isXmlId(base) ? base : `tr-${base}`;
 }
@@ -32,7 +32,15 @@ export function previewFileName(id: string): string {
  * The PreTeXt server-iframe interactive embedding `src`: full text width at
  * `aspect`, with `images/<id>.png` as its static preview.
  */
-export function pretextSnippet(id: string, src: string, aspect: Aspect): string {
+export function pretextSnippet(
+  id: string,
+  src: string,
+  aspect: Aspect
+): string {
   const [w, h] = aspects[aspect];
-  return `<interactive xml:id="${id}" iframe="${escapeAttribute(src)}" width="100%" aspect="${w}:${h}" preview="images/${previewFileName(id)}"/>`;
+  return `<interactive xml:id="${id}" iframe="${escapeAttribute(
+    src
+  )}" width="100%" aspect="${w}:${h}" preview="images/${previewFileName(
+    id
+  )}"/>`;
 }

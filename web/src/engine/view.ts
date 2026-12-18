@@ -60,6 +60,24 @@ async function compileView(signal: AbortSignal, onProgress: (progress: ViewProgr
   }
 }
 
+/**
+ * Why this page cannot run the view at all, checked without loading it; null
+ * when it may (the adapter can still be missing).
+ */
+export function viewUnsupported(): string | null {
+  // WebGPU exists only in secure contexts, and a frame is secure only if
+  // every page around it is: an embed on an http:// page has no WebGPU.
+  if (!window.isSecureContext) {
+    return window.self === window.top
+      ? '3D needs a secure page: open Traceability over https (or localhost).'
+      : '3D needs a secure page: the page embedding this must be served over https (or localhost).';
+  }
+  if (!(navigator as Navigator & { gpu?: GPU }).gpu) {
+    return 'This browser does not support WebGPU. Use a recent Chrome or Edge, or a browser with WebGPU enabled, to see the 3D view.';
+  }
+  return null;
+}
+
 /** Loads the view module and owns its canvas, queueing what is sent before it runs. */
 export class ViewHost {
   /** What `mount` moves into a panel: the canvas and the overlays drawn above it. */
@@ -137,27 +155,13 @@ export class ViewHost {
 
   /** Checks for WebGPU, then loads and runs the view; reports the outcome through `onStatus`. */
   async start() {
-    // WebGPU exists only in secure contexts, and a frame is secure only if
-    // every page around it is: an embed on an http:// page has no WebGPU.
-    if (!window.isSecureContext) {
-      this.onStatus({
-        status: 'unsupported',
-        message:
-          window.self === window.top
-            ? '3D needs a secure page: open Traceability over https (or localhost).'
-            : '3D needs a secure page: the page embedding this must be served over https (or localhost).',
-      });
+    const unsupported = viewUnsupported();
+    if (unsupported) {
+      this.onStatus({ status: 'unsupported', message: unsupported });
       return;
     }
-    const gpu = (navigator as Navigator & { gpu?: GPU }).gpu;
-    if (!gpu) {
-      this.onStatus({
-        status: 'unsupported',
-        message:
-          'This browser does not support WebGPU. Use a recent Chrome or Edge, or a browser with WebGPU enabled, to see the 3D view.',
-      });
-      return;
-    }
+    const gpu = (navigator as Navigator & { gpu: GPU }).gpu;
+
     // The view's code downloads and compiles while the adapter is checked and the editors start.
     const download = new AbortController();
     const report = (progress: ViewProgress) => {

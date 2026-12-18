@@ -1,5 +1,12 @@
 /** Colours of an embed: `auto` keeps the viewer's theme (stored or system), else Monokai Dark or Light. */
-export type EmbedTheme = 'auto' | 'dark' | 'light';
+export type EmbedTheme = "auto" | "dark" | "light";
+
+/**
+ * How an embed starts: `click` shows a poster of the start time with a play
+ * button and loads the 3D view only when it is pressed; `auto` loads the
+ * view at once.
+ */
+export type EmbedLaunch = "click" | "auto";
 
 /** What an embed URL (`#/embed?...`) can set; everything else comes from the share payload. */
 export interface EmbedOptions {
@@ -16,6 +23,8 @@ export interface EmbedOptions {
   interactive: boolean;
   /** Shows the scene's parameters (`t.params`) as controls over the render. */
   params: boolean;
+  /** URL parameter `start`; `autoplay` applies once the view has started. */
+  launch: EmbedLaunch;
 }
 
 export const defaultEmbedOptions: EmbedOptions = {
@@ -23,19 +32,21 @@ export const defaultEmbedOptions: EmbedOptions = {
   loop: true,
   controls: true,
   start: 0,
-  theme: 'auto',
+  theme: "auto",
   interactive: true,
   params: true,
+  launch: "click",
 };
 
-const embedThemes: readonly EmbedTheme[] = ['auto', 'dark', 'light'];
+const embedThemes: readonly EmbedTheme[] = ["auto", "dark", "light"];
+const launches: readonly EmbedLaunch[] = ["click", "auto"];
 
 /** A flag parameter: `0`/`false`/`off`/`no` and `1`/`true`/`on`/`yes`; anything else keeps `fallback`. */
 function flag(value: string | null, fallback: boolean): boolean {
   if (value === null) return fallback;
   const v = value.trim().toLowerCase();
-  if (['0', 'false', 'off', 'no'].includes(v)) return false;
-  if (['1', 'true', 'on', 'yes', ''].includes(v)) return true;
+  if (["0", "false", "off", "no"].includes(v)) return false;
+  if (["1", "true", "on", "yes", ""].includes(v)) return true;
   return fallback;
 }
 
@@ -43,16 +54,18 @@ function flag(value: string | null, fallback: boolean): boolean {
 export function parseEmbedOptions(query: string): EmbedOptions {
   const params = new URLSearchParams(query);
   const d = defaultEmbedOptions;
-  const start = Number(params.get('t'));
-  const theme = params.get('theme') as EmbedTheme | null;
+  const start = Number(params.get("t"));
+  const theme = params.get("theme") as EmbedTheme | null;
+  const launch = params.get("start") as EmbedLaunch | null;
   return {
-    autoplay: flag(params.get('autoplay'), d.autoplay),
-    loop: flag(params.get('loop'), d.loop),
-    controls: flag(params.get('controls'), d.controls),
+    autoplay: flag(params.get("autoplay"), d.autoplay),
+    loop: flag(params.get("loop"), d.loop),
+    controls: flag(params.get("controls"), d.controls),
     start: Number.isFinite(start) && start > 0 ? start : d.start,
     theme: theme && embedThemes.includes(theme) ? theme : d.theme,
-    interactive: flag(params.get('interactive'), d.interactive),
-    params: flag(params.get('params'), d.params),
+    interactive: flag(params.get("interactive"), d.interactive),
+    params: flag(params.get("params"), d.params),
+    launch: launch && launches.includes(launch) ? launch : d.launch,
   };
 }
 
@@ -64,12 +77,16 @@ export function parseEmbedOptions(query: string): EmbedOptions {
 export function embedHash(options: EmbedOptions): string {
   const d = defaultEmbedOptions;
   const params = new URLSearchParams();
-  for (const key of ['autoplay', 'loop', 'controls'] as const) {
-    if (options[key] !== d[key]) params.set(key, options[key] ? '1' : '0');
+  for (const key of ["autoplay", "loop", "controls"] as const) {
+    if (options[key] !== d[key]) params.set(key, options[key] ? "1" : "0");
   }
-  if (options.start > 0) params.set('t', String(Math.round(options.start * 1000) / 1000));
-  params.set('theme', options.theme);
-  if (options.interactive !== d.interactive) params.set('interactive', options.interactive ? '1' : '0');
-  if (options.params !== d.params) params.set('params', options.params ? '1' : '0');
+  if (options.start > 0)
+    params.set("t", String(Math.round(options.start * 1000) / 1000));
+  params.set("theme", options.theme);
+  if (options.interactive !== d.interactive)
+    params.set("interactive", options.interactive ? "1" : "0");
+  if (options.params !== d.params)
+    params.set("params", options.params ? "1" : "0");
+  if (options.launch !== d.launch) params.set("start", options.launch);
   return `#/embed?${params.toString()}`;
 }

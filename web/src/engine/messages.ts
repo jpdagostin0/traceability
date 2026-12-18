@@ -408,7 +408,8 @@ const phases: Record<PickPhase, PickEvent['phase']> = {
   [PickPhase.Hover]: 'hover',
 };
 
-function decodePose(pose: WireCameraPose): CameraPose {
+/** A wire `CameraPose` as a plain object. */
+export function decodePose(pose: WireCameraPose): CameraPose {
   return { focus: triple(pose.focus()), yaw: pose.yaw(), pitch: pose.pitch(), radius: pose.radius() };
 }
 
