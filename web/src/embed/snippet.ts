@@ -18,10 +18,11 @@ export function aspectHeight(width: number, aspect: Aspect): number {
 
 /** The page showing `payload` as an embed: the share link's `?s=` payload with the embed route. */
 export function embedUrl(payload: string, options: EmbedOptions, location: Location = window.location): string {
-  return shareUrl(payload, location, embedHash(options));
+  return shareUrl(payload, { location, hash: embedHash(options) });
 }
 
-const escapeAttribute = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+/** `value` escaped for a double-quoted HTML or XML attribute. */
+export const escapeAttribute = (value: string) => value.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
 /** The HTML that embeds `src` in a `width` x `height` frame. */
 export function embedSnippet(src: string, width: number, height: number): string {

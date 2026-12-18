@@ -3,7 +3,7 @@ import type { FileStore } from '../files/types';
 import { editorText } from '../shell/editorText';
 import { backupOwner, clearBackup, fingerprint, loadBackup, saveBackup } from './backup';
 import { decodePayload } from './codec';
-import { forgetSharedPayload, sharedPayload } from './link';
+import { forgetSharedPayload, sharedPayload, sharedStart } from './link';
 import { projectSession } from './session';
 import { ProjectError, type SharedProject } from './types';
 
@@ -25,6 +25,9 @@ export async function openSharedProject(engine: Engine, store: FileStore): Promi
   let project: SharedProject;
   try {
     project = await decodePayload(payload);
+    // A link's `t` picks where it opens, over the time the payload was made at.
+    const start = sharedStart();
+    if (start !== null) project = { ...project, time: start };
   } catch (error) {
     const message = error instanceof ProjectError ? error.message : 'The share link could not be opened.';
     console.error('share link:', error);

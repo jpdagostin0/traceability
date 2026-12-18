@@ -127,7 +127,7 @@ export function EmbedPage({ payload }: { payload: string | null }) {
   }, [engine, project, initial]);
 
   // The full app opens in the theme the embed shows.
-  const openHref = shareUrl(payload, window.location, '#/', mode);
+  const openHref = shareUrl(payload, { hash: '#/', theme: mode });
 
   return (
     <div className={`embed${playing ? ' is-playing' : ''}`} data-testid="embed">

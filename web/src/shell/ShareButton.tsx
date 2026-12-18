@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { EmbedShare } from '../embed/EmbedShare';
 import { useEngine } from '../engine/react';
 import { encodePayload } from '../project/codec';
@@ -8,6 +8,7 @@ import { shareUrl } from '../project/link';
 import { useColorMode } from '../theme/colorMode';
 import { copyOrSelect } from './clipboard';
 import { errorMessage } from './format';
+import { StartTimeInput } from './StartTimeInput';
 import { usePopover } from './usePopover';
 
 /** Above this, some chat apps and mail clients truncate links. */
@@ -15,10 +16,6 @@ const longLink = 8 * 1024;
 /** Above this, browsers may refuse to open the link. */
 const hugeLink = 2 * 1024 * 1024;
 
-interface Built {
-  payload: string;
-  url: string;
-}
 
 type Tab = 'link' | 'embed';
 
@@ -36,7 +33,9 @@ export function ShareButton() {
   const { open, setOpen, root } = usePopover<HTMLDivElement>();
   const [tab, setTab] = useState<Tab>('link');
   const [options, setOptions] = useState<ShareOptions>({ files: true, annotations: true });
-  const [built, setBuilt] = useState<Built | null>(null);
+  const [payload, setPayload] = useState<string | null>(null);
+  // Off: the link opens at the time the project is at when it is shared.
+  const [startAt, setStartAt] = useState({ on: false, time: 0 });
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const field = useRef<HTMLInputElement>(null);
@@ -44,30 +43,35 @@ export function ShareButton() {
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
-    setBuilt(null);
+    setPayload(null);
     setError(null);
     setCopied(false);
     (async () => {
       const project = await collectProject(engine, store, options);
       const { payload } = await encodePayload(project);
-      if (!cancelled) setBuilt({ payload, url: shareUrl(payload, window.location, window.location.hash, mode) });
+      if (!cancelled) setPayload(payload);
     })().catch((e: unknown) => {
       if (!cancelled) setError(errorMessage(e));
     });
     return () => {
       cancelled = true;
     };
-  }, [open, options, engine, store, mode]);
+  }, [open, options, engine, store]);
+
+  const url = useMemo(
+    () => (payload === null ? null : shareUrl(payload, { theme: mode, start: startAt.on ? startAt.time : undefined })),
+    [payload, mode, startAt],
+  );
 
   const copy = async () => {
-    if (!built) return;
-    if (await copyOrSelect(built.url, field.current)) setCopied(true);
+    if (!url) return;
+    if (await copyOrSelect(url, field.current)) setCopied(true);
     else setError('Copying was blocked by the browser: press Ctrl+C to copy the selected link.');
   };
 
   const toggle = (key: keyof ShareOptions) => setOptions((current) => ({ ...current, [key]: !current[key] }));
 
-  const length = built?.url.length ?? 0;
+  const length = url?.length ?? 0;
 
   return (
     <div className="share" ref={root}>
@@ -132,33 +136,61 @@ export function ShareButton() {
             </div>
             {tab === 'link' && (
               <>
+                <div className="share-start">
+                  <div className="form-check">
+                    <input
+                      className="form-check-input"
+                      type="checkbox"
+                      id="share-start"
+                      checked={startAt.on}
+                      onChange={() => {
+                        setStartAt((current) => ({ ...current, on: !current.on }));
+                        setCopied(false);
+                      }}
+                      data-testid="share-start-on"
+                    />
+                    <label className="form-check-label" htmlFor="share-start">
+                      Start at (s)
+                    </label>
+                  </div>
+                  <StartTimeInput
+                    value={startAt.time}
+                    disabled={!startAt.on}
+                    onChange={(time) => {
+                      setStartAt({ on: true, time });
+                      setCopied(false);
+                    }}
+                    label="Start at (s)"
+                    testId="share-start"
+                  />
+                </div>
                 <div className="input-group input-group-sm share-link">
                   <input
                     ref={field}
                     className="form-control"
                     readOnly
-                    value={built?.url ?? ''}
+                    value={url ?? ''}
                     placeholder={error ? '' : 'Building the link…'}
                     aria-label="Share link"
                     onFocus={(event) => event.currentTarget.select()}
                   />
-                  <button type="button" className="btn btn-primary" onClick={copy} disabled={!built}>
+                  <button type="button" className="btn btn-primary" onClick={copy} disabled={!url}>
                     <i className={`bi ${copied ? 'bi-check2' : 'bi-clipboard'}`} aria-hidden /> {copied ? 'Copied' : 'Copy link'}
                   </button>
                 </div>
-                {built && length > hugeLink && (
+                {url && length > hugeLink && (
                   <div className="alert alert-danger share-alert">
                     This link is too long for some browsers to open. Leave out files to shorten it, or use File &gt; Export.
                   </div>
                 )}
-                {built && length > longLink && length <= hugeLink && (
+                {url && length > longLink && length <= hugeLink && (
                   <div className="alert alert-warning share-alert">This link is long: some chat apps and mail clients cut long links.</div>
                 )}
               </>
             )}
             {/* Stays mounted on the Link tab, so its settings survive a look at the link. */}
             <div hidden={tab !== 'embed'}>
-              <EmbedShare payload={built?.payload ?? null} />
+              <EmbedShare payload={payload} />
             </div>
             {error && <div className="alert alert-danger share-alert">{error}</div>}
           </div>
