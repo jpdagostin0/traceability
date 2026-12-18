@@ -92,6 +92,7 @@ export function createEngine(options: EngineOptions = {}): Engine {
     tool: 'orbit',
     pen: { color: palettes.dark.red, width: 8 },
     camera: null,
+    orbit: true,
     frameTime: null,
     sceneRevision: 0,
     params: {},
@@ -237,7 +238,8 @@ export function createEngine(options: EngineOptions = {}): Engine {
       shapes = scene.shapes;
       const stats = scene.stats;
       const frameTime = performance.now() - started;
-      set(stageFailed ? { frame: stats, frameTime } : { frame: stats, frameTime, problem: null });
+      const orbit = scene.orbit;
+      set(stageFailed ? { frame: stats, frameTime, orbit } : { frame: stats, frameTime, orbit, problem: null });
     } catch (error) {
       onFailure(error, call);
     } finally {
@@ -517,7 +519,12 @@ export function createEngine(options: EngineOptions = {}): Engine {
       sink?.({ kind: 'clear' });
     },
     resetCamera: () => view.command(resetCamera(), 'camera'),
-    setCameraView: (preset) => view.command(resetCamera(preset), 'camera'),
+    setCameraView: (preset, smooth = true) => view.command(resetCamera(preset, !smooth), 'camera'),
+    setCamera(pose, smooth) {
+      view.command(setCamera(pose, smooth), 'camera');
+      // Moves made in a row build on this pose, not on the last settled one.
+      set({ camera: pose });
+    },
     setAnnotationSink(next) {
       sink = next;
     },
