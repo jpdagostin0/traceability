@@ -11,7 +11,8 @@
 -- gradient and its components, a unit vector u turning round P with the
 -- directional derivative grad f . u read off as a projection, largest along
 -- the gradient and zero along the level curve. Then the graph rises out of
--- the map and a point climbs it along the path of steepest ascent.
+-- the map and a point climbs it along the path of steepest ascent. The
+-- "Rotate u" parameter turns u further by hand while it is on screen.
 
 local m = require 'manim'
 local contours = require 'contours'
@@ -111,8 +112,9 @@ scene:wait(1.5)
 -- A unit vector u turning round P; grad f . u is the shadow of the
 -- gradient on u.
 local angle = m.ValueTracker(0)
+local turn = scene:param('turn', { label = 'Rotate u by (degrees)', min = -180, max = 180, step = 5, default = 0 })
 local turning = m.always_redraw(function()
-  local a = angle:get_value()
+  local a = angle:get_value() + turn:get_value() * DEG
   local ux, uy = cos(a), sin(a)
   local d = GX * ux + GY * uy
   if math.abs(d) < 0.005 then d = 0 end
