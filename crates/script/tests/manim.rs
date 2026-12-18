@@ -750,6 +750,57 @@ fn zoomed_displays_pop_out_of_the_frame() {
 }
 
 #[test]
+fn added_zoomed_cameras_show_their_own_frames() {
+    // The scene's camera looks at a line through the origin; an added one
+    // (zoom factor 0.3, display below the first) at empty space, until its
+    // frame moves onto the line.
+    let (mut runtime, logs) = load(
+        "local scene = m.ZoomedScene({ zoomed_display_center = { 3, 2, 0 } })
+         scene:add(m.Line({ -1, 0, 0 }, { 1, 0, 0 }, { stroke_width = 4 }))
+         local cam, display = scene:add_zoomed_camera({ zoom_factor = 0.3,
+           zoomed_display_center = { 3, -2, 0 }, zoomed_camera_frame_starting_position = { 0, 2, 0 } })
+         scene:activate_zooming()
+         scene:activate_zooming({ camera = cam })
+         scene:play(cam.frame:animate():move_to({ 0, 0, 0 }))
+         local d = display:get_center()
+         print(string.format('%.4f %.4f %.4f %.4f %.4f', scene:get_zoom_factor(),
+           scene:get_zoom_factor(cam), d[1], d[2], cam.frame:get_width()))
+         scene:install()",
+    );
+    assert_eq!(logs[0], "0.1500 0.3000 3.0000 -2.0000 0.9000");
+    let mut ribbon = |t: f64, cy: f64| -> Vec<f64> {
+        let frame = runtime.frame(t).unwrap();
+        let used: std::collections::BTreeSet<u32> = frame.drawing.indices.iter().copied().collect();
+        used.iter()
+            .map(|&i| frame.drawing.positions[i as usize])
+            .filter(|p| f64::from(p[0]) > 1.4 && (f64::from(p[1]) - cy).abs() < 1.0)
+            .map(|p| (f64::from(p[1]) - cy).abs())
+            .collect()
+    };
+    // Stroke width 4 is 0.04 wide, magnified 1 / 0.15 and 1 / 0.3 times.
+    let has = |ys: &[f64], half: f64| ys.iter().any(|y| (y - half).abs() < 1e-4);
+    assert!(has(&ribbon(0.0, 2.0), 0.04 / 0.15 / 2.0));
+    assert!(ribbon(0.0, -2.0).is_empty());
+    let below = ribbon(1.0, -2.0);
+    assert!(has(&below, 0.04 / 0.3 / 2.0), "{below:?}");
+}
+
+#[test]
+fn added_zoomed_displays_pop_out_of_their_frames() {
+    let (_, logs) = load(
+        "local scene = m.ZoomedScene()
+         local cam, display = scene:add_zoomed_camera({ zoomed_display_center = { 3, 0, 0 },
+           zoomed_camera_frame_starting_position = { -3, 0, 0 } })
+         scene:play(scene:get_zoomed_display_pop_out_animation({ camera = cam, run_time = 2 }))
+         for _, t in ipairs({ 0, 2 }) do
+           scene:evaluate(t, function() print(string.format('%.3f', display:get_center()[1])) end)
+         end
+         print(string.format('%g %s', scene:duration(), tostring(scene.zoomed_display:get_center()[1] > 0)))",
+    );
+    assert_eq!(logs, ["-3.000", "3.000", "2 true"]);
+}
+
+#[test]
 fn arrow_tips_in_3d_keep_their_size_on_screen_as_the_camera_zooms() {
     // An Arrow3D along x: its cone is the widest part, half its tip length
     // across, which shrinks in world units as the camera zooms in.
