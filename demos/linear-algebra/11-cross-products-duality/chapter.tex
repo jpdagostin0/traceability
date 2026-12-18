@@ -155,29 +155,9 @@ changes sign when two columns are swapped,
 $\vec w\times\vec v = -\vec v\times\vec w$.
 
 \section*{Exercises}
-\begin{enumerate}
-  \item With $\vec v = \hat\imath$ and $\vec w = \hat\jmath$, compute
-    $f(\vec x) = \det[\vec x\ \hat\imath\ \hat\jmath]$. Which vector is
-    dual to $f$?
-  \item Find the volume of the parallelepiped on $\vec x = (1, 2, 3)$,
-    $\vec v = (2, 0, 0)$ and $\vec w = (0, 1, 1)$ in two ways: as a
-    determinant and as $(\vec v\times\vec w)\cdot\vec x$.
-  \item For which $\vec x$ is $\det[\vec x\ \vec v\ \vec w] = 0$? Describe
-    the set geometrically.
-  \item Explain using~\eqref{eq:result} why $\vec v\times\vec w = \vec 0$
-    when $\vec v$ and $\vec w$ are parallel.
-\end{enumerate}
-
-\paragraph{Answers.}
-1.~Expanding gives $f(x, y, z) = z$, so the dual vector is $(0, 0, 1) =
-\hat k = \hat\imath\times\hat\jmath$.
-2.~$\vec v\times\vec w = (0, -2, 2)$ and $(0, -2, 2)\cdot(1, 2, 3) = 2$;
-the determinant with columns $\vec x, \vec v, \vec w$ is also $2$.
-3.~The $\vec x$ lying in the plane spanned by $\vec v$ and $\vec w$ (if
-they are not parallel): those are the $\vec x$ perpendicular to
-$\vec v\times\vec w$.
-4.~Then $\vec x$, $\vec v$, $\vec w$ always lie in one plane, so every
-volume is $0$. The only vector whose dot product with every $\vec x$ is $0$
-is $\vec 0$.
+\pgproblem{dual-of-det}
+\pgproblem{parallelepiped-volume}
+\pgproblem{coplanar-x}
+\pgproblem{parallel-cross-zero}
 
 \end{document}

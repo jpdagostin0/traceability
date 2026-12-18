@@ -1,0 +1,42 @@
+## Adapted from 3Blue1Brown's "Dot products and duality"
+## (Essence of linear algebra, chapter 9). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$k = random(0, 1, 1);
+$t = list_random(1, -1);
+$p = 3 + $k;
+$q = (4 - $k) * $t;
+$m = random(1, 6, 1);
+$n = random(-3, 3, 1);
+$row = Vector($p / 5, $q / 5);
+$coord = Real(($p * $m + $q * $n) / 5);
+$point = Vector(($p * $m + $q * $n) * $p / 25, ($p * $m + $q * $n) * $q / 25);
+
+BEGIN_PGML
+Write the [`1\times 2`] matrix of the projection onto the line through [`([$p], [$q])`]
+(the map that sends a vector to its coordinate along the unit vector of that line),
+and use it to project [`([$m], [$n])`].
+
+The matrix, as a row [|<a, b>|]: [_]{$row}{12}
+
+The coordinate of [`([$m], [$n])`] along the line: [_]{$coord}{8}
+
+The projected point in the plane: [_]{$point}{14}
+END_PGML
+
+BEGIN_PGML_HINT
+The unit vector is [`\hat u = ([$p], [$q])/5`]. Projecting onto the line is taking the dot
+product with [`\hat u`], so the matrix's entries are the coordinates of [`\hat u`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\hat u = ([$p], [$q])/5`], so the matrix is [`\begin{bmatrix} [@ $p/5 @] & [@ $q/5 @] \end{bmatrix}`].
+It sends [`([$m], [$n])`] to [`([$p]\cdot [$m] + [$q]\cdot([$n]))/5 = [$coord]`], and that
+coordinate times [`\hat u`] is the point
+[`([@ ($p * $m + $q * $n) * $p / 25 @], [@ ($p * $m + $q * $n) * $q / 25 @])`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

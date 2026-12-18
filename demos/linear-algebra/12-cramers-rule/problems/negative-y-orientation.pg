@@ -1,0 +1,38 @@
+## Adapted from 3Blue1Brown's "Cramer's rule, explained geometrically"
+## (Essence of linear algebra, chapter 12). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$x = random(-3, 3, 1);
+$y = random(-4, -1, 1);
+$area = Real($y);
+$plain = Real(-$y);
+$turn = Real(-1);
+
+BEGIN_PGML
+Let [`\mathbf{v} = ([$x], [$y])`], with a negative [`y`] coordinate.
+
+The signed area [`\det\begin{bmatrix} 1 & [$x] \\ 0 & [$y] \end{bmatrix}`] of the parallelogram
+spanned by [`\hat\imath`] and [`\mathbf{v}`] (in that order) is [_]{$area}{5}, while its
+ordinary area is [_]{$plain}{5}
+
+Enter [`1`] if the turn from [`\hat\imath`] to [`\mathbf{v}`] (less than a half turn) is
+counterclockwise, [`-1`] if it is clockwise: [_]{$turn}{5}
+END_PGML
+
+BEGIN_PGML_HINT
+[`\mathbf{v}`] lies below the [`x`] axis. Determinants count area as negative when the
+second vector is clockwise from the first.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+The determinant is [`1\cdot([$y]) - [$x]\cdot 0 = [$y]`]. The parallelogram has base
+[`1`] and height [`[$plain]`], so its area is [`[$plain]`]; but going from
+[`\hat\imath`] to [`\mathbf{v}`] is a clockwise turn, the orientation that determinants
+count as negative area, so the signed area is [`y = [$y] < 0`] and
+[`\det\begin{bmatrix} 1 & x \\ 0 & y \end{bmatrix} = y`] holds anyway.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

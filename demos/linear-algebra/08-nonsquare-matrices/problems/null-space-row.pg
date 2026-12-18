@@ -1,0 +1,34 @@
+## Adapted from 3Blue1Brown's "Nonsquare matrices as transformations between dimensions"
+## (Essence of linear algebra, chapter 8). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$a = random(1, 3, 1);
+$k = random(2, 4, 1);
+$b = $a * $k;
+$v = Vector(-$k, 1);
+$line = Formula("-x/$k");
+
+BEGIN_PGML
+Find the null space of the [`1\times 2`] matrix [`\begin{bmatrix} [$a] & [$b] \end{bmatrix}`]
+and describe it geometrically.
+
+It is a line through the origin; the vector on it with second coordinate [`1`] is
+[_]{$v}{12}
+
+As a graph, the line is [`y =`] [_]{$line}{12} (a formula in [`x`]).
+END_PGML
+
+BEGIN_PGML_HINT
+The matrix sends [`(x, y)`] to the number [`[$a]x + [$b]y`]. Which inputs give [`0`]?
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+The null space is the line [`[$a]x + [$b]y = 0`], that is [`x + [$k]y = 0`]: all the
+points that land on [`0`]. With [`y = 1`], [`x = -[$k]`], so it consists of the
+multiples of [`(-[$k], 1)`], and solving for [`y`] gives [`y = -x/[$k]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

@@ -1,0 +1,41 @@
+## Adapted from 3Blue1Brown's "Cross products in the light of linear transformations"
+## (Essence of linear algebra, chapter 11). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$a = random(1, 3, 1);
+$b = non_zero_random(-3, 3, 1);
+$c = random(1, 4, 1);
+$k = list_random(-2, -1, 2, 3);
+$ka = $k * $a;
+$kb = $k * $b;
+$kc = $k * $c;
+$f = Formula("0");
+$zero = Vector(0, 0, 0);
+
+BEGIN_PGML
+Why is [`\vec v\times\vec w = \vec 0`] when [`\vec v`] and [`\vec w`] are parallel? Take
+[`\vec v = ([$a], [$b], [$c])`] and [`\vec w = ([$ka], [$kb], [$kc]) = [$k]\vec v`].
+
+The function [`f(\vec x) = \det\bigl[\,\vec x\ \ \vec v\ \ \vec w\,\bigr]`], for
+[`\vec x = (x, y, z)`], is [`f(x, y, z) =`] [_]{$f}{10}
+
+The dual vector of [`f`], [`\vec v\times\vec w =`] [_]{$zero}{12}
+END_PGML
+
+BEGIN_PGML_HINT
+Two columns of the matrix are multiples of each other. What does that say about the
+volume of the parallelepiped on [`\vec x`], [`\vec v`], [`\vec w`]?
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+Since [`\vec w = [$k]\vec v`], the vectors [`\vec x`], [`\vec v`], [`\vec w`] always lie in
+one plane, so every volume is [`0`]: [`f(\vec x) = 0`] for every [`\vec x`]. By
+[`\det[\vec x\ \vec v\ \vec w] = (\vec v\times\vec w)\cdot\vec x`], the vector
+[`\vec v\times\vec w`] has dot product [`0`] with every [`\vec x`], and the only such
+vector is [`\vec 0`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

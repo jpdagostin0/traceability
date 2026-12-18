@@ -1,0 +1,45 @@
+## Adapted from 3Blue1Brown's "Cramer's rule, explained geometrically"
+## (Essence of linear algebra, chapter 12). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$a = random(2, 4, 1);
+$d = random(2, 4, 1);
+$x0 = random(-2, 4, 1);
+$y0 = random(-2, 4, 1);
+$r1 = $a * $x0 + $y0;
+$r2 = $x0 + $d * $y0;
+$detA = $a * $d - 1;
+$det1 = $r1 * $d - $r2;
+$det2 = $a * $r2 - $r1;
+$D = Real($detA);
+$x = Real($x0);
+$y = Real($y0);
+
+BEGIN_PGML
+Solve [`[$a]x + y = [$r1]`], [`x + [$d]y = [$r2]`] with Cramer's rule, and check your
+answer by substituting it back.
+
+[`\det A =`] [_]{$D}{6}
+
+[`x =`] [_]{$x}{6}
+
+[`y =`] [_]{$y}{6}
+END_PGML
+
+BEGIN_PGML_HINT
+[`x = \det A_1/\det A`] and [`y = \det A_2/\det A`], where [`A_i`] is [`A`] with its
+[`i`]-th column replaced by the right-hand side [`([$r1], [$r2]).`]
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`A = \begin{bmatrix} [$a] & 1 \\ 1 & [$d] \end{bmatrix}`], so
+[`\det A = [$a]\cdot[$d] - 1 = [$detA]`]. Then
+[``x = \frac{1}{[$detA]}\det\begin{bmatrix} [$r1] & 1 \\ [$r2] & [$d] \end{bmatrix} = \frac{[$det1]}{[$detA]} = [$x0],``]
+[``y = \frac{1}{[$detA]}\det\begin{bmatrix} [$a] & [$r1] \\ 1 & [$r2] \end{bmatrix} = \frac{[$det2]}{[$detA]} = [$y0].``]
+Check: [`[$a]\cdot([$x0]) + ([$y0]) = [$r1]`] and [`([$x0]) + [$d]\cdot([$y0]) = [$r2]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

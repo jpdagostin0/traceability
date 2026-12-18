@@ -1,0 +1,47 @@
+## Adapted from 3Blue1Brown's "Inverse matrices, column space and null space"
+## (Essence of linear algebra, chapter 7). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$a = random(1, 4, 1);
+$s = list_random(1, 2, -1);
+$m = random(2, 3, 1);
+$b = $a + $s;
+$c = $a + $m;
+$d = $b + $m;
+$nb = -$b;
+$nc = -$c;
+$det = $a * $d - $b * $c;
+$detA = Real($det);
+$row1 = Vector($d / $det, -$b / $det);
+$row2 = Vector(-$c / $det, $a / $det);
+
+BEGIN_PGML
+Find the inverse of [`A = \begin{bmatrix} [$a] & [$b] \\ [$c] & [$d] \end{bmatrix}`]
+and check that its product with [`A`] is [`I`].
+
+[`\det A =`] [_]{$detA}{6}
+
+First row of [`A^{-1}`]: [_]{$row1}{16}
+
+Second row of [`A^{-1}`]: [_]{$row2}{16}
+
+Enter each row as a vector with angle brackets; fractions are fine, like [|<1/2, -3/4>|].
+END_PGML
+
+BEGIN_PGML_HINT
+For [`\begin{bmatrix} a & b \\ c & d \end{bmatrix}`] with [`ad - bc \ne 0`], the inverse is
+[`\frac{1}{ad - bc}\begin{bmatrix} d & -b \\ -c & a \end{bmatrix}`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\det A = [$a] \cdot [$d] - [$b] \cdot [$c] = [$det]`], which is not [`0`], so [`A`] is
+invertible and
+[``A^{-1} = \frac{1}{[$det]}\begin{bmatrix} [$d] & [$nb] \\ [$nc] & [$a] \end{bmatrix}.``]
+Its rows are the rows of that matrix divided by [`[$det]`]. Multiplying,
+[`A A^{-1} = \frac{1}{[$det]}\begin{bmatrix} [$det] & 0 \\ 0 & [$det] \end{bmatrix} = I`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

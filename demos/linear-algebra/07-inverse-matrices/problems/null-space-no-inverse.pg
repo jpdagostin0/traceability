@@ -1,0 +1,37 @@
+## Adapted from 3Blue1Brown's "Inverse matrices, column space and null space"
+## (Essence of linear algebra, chapter 7). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$k = random(2, 4, 1);
+$m = random(2, 3, 1);
+$mk = $m * $k;
+$r = Real(-$k);
+$image = Vector(0, 0);
+$det = Real(0);
+
+BEGIN_PGML
+A square matrix whose null space contains a nonzero vector cannot have an inverse.
+See why with [`A = \begin{bmatrix} 1 & [$k] \\ [$m] & [$mk] \end{bmatrix}`].
+
+The vector [`\vec n = (r, 1)`] is in the null space of [`A`] for [`r =`] [_]{$r}{5}
+
+[`A\vec n =`] [_]{$image}{10}, and [`A\vec 0`] is the same vector, so an inverse would
+have to send it back to two different vectors.
+
+Accordingly, [`\det A =`] [_]{$det}{5}
+END_PGML
+
+BEGIN_PGML_HINT
+The first row of [`A\vec n = \vec 0`] reads [`r + [$k] = 0`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`r = -[$k]`]: then [`A(-[$k], 1) = (-[$k] + [$k], -[$mk] + [$mk]) = (0, 0)`]. Both
+[`\vec n`] and [`\vec 0`] land on [`\vec 0`], so no function can send [`\vec 0`] back to
+both, and [`A`] has no inverse; [`\det A = [$mk] - [$k] \cdot [$m] = 0`] says the same.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
