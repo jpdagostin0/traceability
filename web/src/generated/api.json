@@ -118,8 +118,8 @@
               "params": [],
               "returns": [
                 {
-                  "type": "table<string, number|boolean|string>",
-                  "description": "One entry per parameter."
+                  "type": "table<string, any>",
+                  "description": "One entry per parameter: a number, boolean or string."
                 }
               ],
               "source": {

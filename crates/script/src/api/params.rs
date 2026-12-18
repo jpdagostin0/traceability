@@ -13,7 +13,7 @@ use crate::config::{Param, ParamValue};
 /// evaluates the frame again without loading the script.
 ///
 /// @lua pipeline.params
-/// @return `table<string, number|boolean|string>` One entry per parameter.
+/// @return `table<string, any>` One entry per parameter: a number, boolean or string.
 /// @code{.lua}
 /// function pipeline.conf(t)
 ///   t.params = { { 'r', label = 'Radius', min = 0.5, max = 2, default = 1 } }

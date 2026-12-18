@@ -1006,7 +1006,7 @@ pipeline = {}
 ---  pl:sphere(0, 0, 0, pipeline.params.r)
 ---end
 ---```
----@field params table<string, number|boolean|string>
+---@field params table<string, any>
 
 ---Read-only access to the files uploaded to the project. Paths are
 ---relative and `/`-separated; a leading `./` or `/` is ignored and `..` is

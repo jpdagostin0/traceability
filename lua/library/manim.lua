@@ -278,8 +278,9 @@ function Mobject:put_start_and_end_on(start, end_) end
 ---@return manim.Animate
 function Mobject:animate(opts) end
 ---The value of a `ValueTracker` (at the drawing time while drawing), or of
----the scene parameter an `m.Parameter` follows.
----@return number|boolean|string
+---the scene parameter an `m.Parameter` follows (a boolean or string for
+---checkbox and choice parameters).
+---@return number
 function Mobject:get_value() end
 ---Errors on an `m.Parameter`: its value is set on the page.
 ---@param value number
