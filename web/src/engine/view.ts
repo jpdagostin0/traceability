@@ -1,5 +1,6 @@
 // The Bevy view: owns the one canvas it renders into for the whole page
 // lifetime and moves it between panels without restarting the app.
+import viewWasm from '../wasm/view/pipeline_view_bg.wasm?url';
 import { presentByReadback, wantsReadback } from './readback';
 
 /** How far the view got in starting, as reported to the engine. */
@@ -12,6 +13,20 @@ type ViewModule = typeof import('../wasm/view/pipeline_view.js');
 
 /** Name of the DOM event the view dispatches on `window` when it panics. */
 const panicEvent = 'pipeline-view-panic';
+
+/**
+ * Downloads and compiles the view's wasm; compiling streams off the main
+ * thread. Undefined when streaming fails (e.g. a server without the wasm
+ * MIME type): the module's own loader then fetches it again.
+ */
+async function compileView(signal: AbortSignal): Promise<WebAssembly.Module | undefined> {
+  try {
+    return await WebAssembly.compileStreaming(fetch(viewWasm, { signal }));
+  } catch (error) {
+    if (signal.aborted) throw error;
+    return undefined;
+  }
+}
 
 /** Loads the view module and owns its canvas, queueing what is sent before it runs. */
 export class ViewHost {
@@ -99,9 +114,14 @@ export class ViewHost {
       });
       return;
     }
+    // The view's code downloads and compiles while the adapter is checked and the editors start.
+    const download = new AbortController();
+    const loading = Promise.all([import('../wasm/view/pipeline_view.js'), compileView(download.signal)]);
+    loading.catch(() => undefined);
     // The adapter Bevy will pick too (it asks for high performance).
     const adapter = await gpu.requestAdapter({ powerPreference: 'high-performance' }).catch(() => null);
     if (!adapter) {
+      download.abort();
       this.onStatus({
         status: 'unsupported',
         message: 'WebGPU is available but no GPU adapter was found. It may be disabled or blocklisted for this GPU.',
@@ -119,8 +139,10 @@ export class ViewHost {
       this.onStatus({ status: 'failed', message: `The 3D view crashed: ${(event as CustomEvent<string>).detail}` });
     });
     try {
-      const module = await import('../wasm/view/pipeline_view.js');
-      await module.default();
+      // Instantiated right away: the editors have mounted by the time the
+      // module arrives, and waiting for an idle period only added blocking time.
+      const [module, compiled] = await loading;
+      await module.default(compiled && { module_or_path: compiled });
       module.run(`#${this.canvas.id}`, (bytes: Uint8Array) => this.onEvent(bytes));
       this.module = module;
     } catch (error) {
