@@ -1272,7 +1272,12 @@ shows a problem.
   Shown numbers have WeBWorK's six significant digits, or as many as the
   context's tolerance needs for the shown answer to check correct.
 - `ProblemView.tsx` shows the problem with KaTeX, inputs (Enter checks),
-  the live preview of what was typed, per-blank feedback and a score. The
+  the live preview of what was typed, per-blank feedback and a score.
+  `ProblemText.tsx` renders the PGML: an input carries only a small verdict
+  mark, and its preview and verdict go under the paragraph, so text after a
+  blank (`[_] m/s`) stays next to it; inline math or a blank and the
+  punctuation after it share a nowrap span (KaTeX may still break inside);
+  inputs turn font ligatures off (`<-2` is not an arrow). The
   seed lives in `sessionStorage` per document and problem, so a reload keeps
   the version and "New version" replaces it.
 

@@ -1,9 +1,9 @@
-import { useId, useMemo, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useId, useMemo, useState } from 'react';
 import { TexMath } from '../latex/TexMath';
 import { checkAnswer, previewTex, type Feedback } from './check';
 import { FormulaError } from './math';
-import type { Inline, Paragraph } from './pgml';
 import { PGError, runProblem, type Problem } from './problem';
+import { AnswerInput, AnswerNotes, Paragraphs, type BlankRenderer } from './ProblemText';
 import { newSeed } from './random';
 import { valueTex } from './values';
 
@@ -83,19 +83,28 @@ function Attempt({ problem, label, onNewVersion }: { problem: Problem; label: st
   const graded = feedback.filter((f): f is Feedback => f !== null && !f.parseError);
   const total = graded.length > 0 ? feedback.reduce((sum, f) => sum + (f && !f.parseError ? f.score : 0), 0) / problem.blanks.length : null;
 
-  const blank = (index: number, width: number) => (
-    <AnswerBlank
-      key={`blank-${index}`}
-      id={`${id}-${index}`}
-      label={`Exercise ${label}, answer ${index + 1}`}
-      width={width}
-      value={inputs[index]}
-      preview={() => previewTex(problem.blanks[index].answer, inputs[index])}
-      feedback={feedback[index]}
-      onChange={(value) => type(index, value)}
-      onSubmit={check}
-    />
-  );
+  const blank: BlankRenderer = {
+    input: (index, width) => (
+      <AnswerInput
+        id={`${id}-${index}`}
+        label={`Exercise ${label}, answer ${index + 1}`}
+        width={width}
+        value={inputs[index]}
+        feedback={feedback[index]}
+        onChange={(value) => type(index, value)}
+        onSubmit={check}
+      />
+    ),
+    notes: (index, numbered) => (
+      <AnswerNotes
+        id={`${id}-${index}`}
+        number={numbered ? index + 1 : undefined}
+        value={inputs[index]}
+        preview={() => previewTex(problem.blanks[index].answer, inputs[index])}
+        feedback={feedback[index]}
+      />
+    ),
+  };
 
   return (
     <section className="pg-problem" aria-labelledby={`${id}-title`}>
@@ -146,116 +155,5 @@ function Attempt({ problem, label, onNewVersion }: { problem: Problem; label: st
         </div>
       )}
     </section>
-  );
-}
-
-function Paragraphs({ paragraphs, blank }: { paragraphs: Paragraph[]; blank?: (index: number, width: number) => ReactNode }) {
-  const render = (nodes: Inline[]): ReactNode[] =>
-    nodes.map((node, i) => {
-      switch (node.type) {
-        case 'text':
-          return node.text;
-        case 'code':
-          return <code key={i}>{node.text}</code>;
-        case 'strong':
-          return <strong key={i}>{render(node.children)}</strong>;
-        case 'em':
-          return <em key={i}>{render(node.children)}</em>;
-        case 'math':
-          return <TexMath key={i} tex={node.tex} display={node.display} />;
-        case 'blank':
-          return blank?.(node.index, node.width) ?? null;
-      }
-    });
-  return paragraphs.map((p, i) => (
-    <div key={i} className={`pg-par${p.center ? ' pg-center' : ''}`}>
-      {render(p.children)}
-    </div>
-  ));
-}
-
-interface BlankProps {
-  id: string;
-  label: string;
-  width: number;
-  value: string;
-  preview: () => string;
-  feedback: Feedback | null;
-  onChange: (value: string) => void;
-  onSubmit: () => void;
-}
-
-/** An answer input with WeBWorK's typeset preview of what was typed and its verdict. */
-function AnswerBlank({ id, label, width, value, preview, feedback, onChange, onSubmit }: BlankProps) {
-  let shown: { tex: string } | { error: string } | null = null;
-  // After a check, a syntax error shows once, as the verdict.
-  if (value.trim() && !feedback?.parseError) {
-    try {
-      shown = { tex: preview() };
-    } catch (error) {
-      shown = { error: error instanceof Error ? error.message : String(error) };
-    }
-  }
-  const state = !feedback ? '' : feedback.parseError ? 'is-error' : feedback.score === 1 ? 'is-correct' : feedback.score > 0 ? 'is-partial' : 'is-wrong';
-  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      onSubmit();
-    }
-  };
-  return (
-    <span className={`pg-blank ${state}`}>
-      <input
-        id={id}
-        className="pg-input"
-        type="text"
-        size={width}
-        value={value}
-        spellCheck={false}
-        autoComplete="off"
-        autoCapitalize="off"
-        aria-label={label}
-        aria-describedby={`${id}-preview ${id}-feedback`}
-        aria-invalid={state === 'is-wrong' || state === 'is-error' ? true : undefined}
-        onChange={(event) => onChange(event.target.value)}
-        onKeyDown={onKeyDown}
-      />
-      {shown && (
-        <span className="pg-preview" id={`${id}-preview`} aria-label="Preview">
-          {'tex' in shown ? <TexMath tex={shown.tex} display={false} /> : <span className="pg-preview-error">{shown.error}</span>}
-        </span>
-      )}
-      <span className="pg-feedback" id={`${id}-feedback`} role="status">
-        {feedback && <Verdict feedback={feedback} />}
-      </span>
-    </span>
-  );
-}
-
-function Verdict({ feedback }: { feedback: Feedback }) {
-  if (feedback.parseError) {
-    return (
-      <>
-        <i className="bi bi-exclamation-triangle" aria-hidden /> {feedback.message}
-      </>
-    );
-  }
-  const verdict =
-    feedback.score === 1 ? (
-      <>
-        <i className="bi bi-check2" aria-hidden /> Correct
-      </>
-    ) : feedback.score > 0 ? (
-      <>{Math.round(feedback.score * 100)}% correct</>
-    ) : (
-      <>
-        <i className="bi bi-x-lg" aria-hidden /> Incorrect
-      </>
-    );
-  return (
-    <>
-      {verdict}
-      {feedback.message && <span className="pg-feedback-message"> {feedback.message}</span>}
-    </>
   );
 }

@@ -52,11 +52,50 @@
 
 .pg-blank {
   display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  max-width: 100%;
+  vertical-align: baseline;
+  white-space: nowrap;
+}
+
+.pg-mark {
+  font-size: var(--text-sm);
+}
+
+/* Inline math or a blank and the punctuation after it share a line. The
+   wrapper's nowrap governs only the break before the punctuation; the math
+   itself may still break at its operators. */
+.pg-nowrap {
+  white-space: nowrap;
+}
+
+.pg-nowrap > .tex-inline {
+  white-space: normal;
+}
+
+/* Previews and verdicts sit under the paragraph, so text after a blank stays
+   next to it. */
+.pg-note {
+  display: flex;
   flex-wrap: wrap;
   align-items: baseline;
   gap: var(--space-1) var(--space-2);
-  max-width: 100%;
-  vertical-align: baseline;
+  margin: var(--space-1) 0;
+}
+
+.pg-note:not(:has(.pg-preview, .pg-feedback:not(:empty))) {
+  display: none;
+}
+
+.pg-notes.pg-center > .pg-note {
+  justify-content: center;
+}
+
+.pg-note-number {
+  font-family: var(--app-font-mono);
+  font-size: var(--text-sm);
+  color: var(--bs-secondary-color);
 }
 
 .pg-input {
@@ -69,6 +108,8 @@
   color: var(--tex-ink);
   font-family: var(--app-font-mono);
   font-size: var(--text-md);
+  /* JetBrains Mono would draw `<-` as an arrow and `>=` as one glyph. */
+  font-variant-ligatures: none;
 }
 
 .pg-input:focus-visible {
@@ -110,17 +151,21 @@
 }
 
 .is-correct > .pg-feedback,
+.is-correct > .pg-mark,
 .pg-score.is-correct {
   color: var(--mk-green-text);
 }
 
 .is-wrong > .pg-feedback,
 .is-error > .pg-feedback,
+.is-wrong > .pg-mark,
+.is-error > .pg-mark,
 .pg-score.is-wrong {
   color: var(--mk-red-text);
 }
 
 .is-partial > .pg-feedback,
+.is-partial > .pg-mark,
 .pg-score.is-partial {
   color: var(--mk-orange-text);
 }
