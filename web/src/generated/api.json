@@ -11023,7 +11023,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/still.rs",
-                "line": 26
+                "line": 28
               }
             },
             {
@@ -11037,7 +11037,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/still.rs",
-                "line": 54
+                "line": 63
               }
             },
             {
@@ -11051,7 +11051,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/still.rs",
-                "line": 62
+                "line": 72
               }
             },
             {
