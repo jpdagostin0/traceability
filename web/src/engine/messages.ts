@@ -12,6 +12,10 @@ import {
   Frame,
   LoadScriptT,
   ObjFile,
+  Param as WireParam,
+  ParamKind as WireParamKind,
+  ParamValue as WireParamValue,
+  ParamValueT,
   ProjectFileT,
   Pick,
   PickPhase,
@@ -46,6 +50,9 @@ import type {
   Easing,
   FrameStats,
   ObjExport,
+  ParamSpec,
+  ParamValue,
+  ParamValues,
   ProjectFile,
   SceneCallout,
   SceneLabel,
@@ -60,9 +67,30 @@ import type {
 /** The body of a `ScriptRequest`, without its id. */
 export type ScriptCall =
   | { kind: 'load'; source: string; files: ProjectFile[] }
-  | { kind: 'evaluate'; time: number }
-  | { kind: 'sample'; samples: number }
-  | { kind: 'export'; time: number };
+  | { kind: 'evaluate'; time: number; params: ParamValues }
+  | { kind: 'sample'; samples: number; params: ParamValues }
+  | { kind: 'export'; time: number; params: ParamValues };
+
+/** `ParamValue` tables for `values`; the kind follows each value's type. */
+export function paramValues(values: ParamValues): ParamValueT[] {
+  return Object.entries(values).map(([name, value]) => {
+    if (typeof value === 'boolean') return new ParamValueT(name, WireParamKind.Boolean, 0, value);
+    if (typeof value === 'string') return new ParamValueT(name, WireParamKind.Choice, 0, false, value);
+    return new ParamValueT(name, WireParamKind.Number, value);
+  });
+}
+
+/** The value a `ParamValue` table holds, by its kind. */
+export function decodeParamValue(value: WireParamValue): ParamValue {
+  switch (value.kind()) {
+    case WireParamKind.Boolean:
+      return value.flag();
+    case WireParamKind.Choice:
+      return value.choice() ?? '';
+    default:
+      return value.number();
+  }
+}
 
 /** A `ScriptRequest` with the given id, ready to post to the worker. */
 export function encodeRequest(id: number, call: ScriptCall): Uint8Array {
@@ -76,11 +104,11 @@ export function encodeRequest(id: number, call: ScriptCall): Uint8Array {
           new LoadScriptT(call.source, call.files.map((file) => new ProjectFileT(file.path, file.data as unknown as number[]))),
         );
       case 'evaluate':
-        return new ScriptRequestT(id, ScriptRequestBody.Evaluate, new EvaluateT(call.time));
+        return new ScriptRequestT(id, ScriptRequestBody.Evaluate, new EvaluateT(call.time, paramValues(call.params)));
       case 'sample':
-        return new ScriptRequestT(id, ScriptRequestBody.SampleTimeline, new SampleTimelineT(call.samples));
+        return new ScriptRequestT(id, ScriptRequestBody.SampleTimeline, new SampleTimelineT(call.samples, paramValues(call.params)));
       case 'export':
-        return new ScriptRequestT(id, ScriptRequestBody.ExportObj, new ExportObjT(call.time));
+        return new ScriptRequestT(id, ScriptRequestBody.ExportObj, new ExportObjT(call.time, paramValues(call.params)));
     }
   })();
   const builder = new flatbuffers.Builder(call.kind === 'load' ? 1024 + call.files.reduce((n, f) => n + f.data.length, 0) : 256);
@@ -144,7 +172,24 @@ export function decodeInfo(response: ScriptResponse): ScriptInfo {
     looping: info.looping(),
     tracks,
     camera,
+    params: Array.from({ length: info.paramsLength() }, (_, i) => decodeParam(info.params(i)!)),
   };
+}
+
+function decodeParam(param: WireParam): ParamSpec {
+  const name = param.name();
+  const label = param.label() ?? name;
+  const value = decodeParamValue(param.default_()!);
+  switch (param.kind()) {
+    case WireParamKind.Boolean:
+      return { name, label, kind: 'boolean', default: value === true };
+    case WireParamKind.Choice: {
+      const choices = Array.from({ length: param.choicesLength() }, (_, i) => param.choices(i));
+      return { name, label, kind: 'choice', choices, default: String(value) };
+    }
+    default:
+      return { name, label, kind: 'number', min: param.min(), max: param.max(), step: param.step(), default: Number(value) };
+  }
 }
 
 /** What a frame shows besides the mesh. */

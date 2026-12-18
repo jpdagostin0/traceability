@@ -2,6 +2,7 @@
 // breathing torus built in TypeScript, so the view and the engine can be
 // exercised without the Lua runtime. `error(` in a script yields a
 // ScriptError, `while true` hangs the worker (to exercise the watchdog).
+// The ring radius is a scene parameter `R`, as in lua/examples/default.lua.
 import * as flatbuffers from 'flatbuffers';
 import {
   Color,
@@ -12,6 +13,9 @@ import {
   LoadScript,
   Mesh,
   ObjFile,
+  Param,
+  ParamKind,
+  ParamValue,
   SampleTimeline,
   ScriptError,
   ScriptInfo,
@@ -30,7 +34,8 @@ import {
 
 const scope = self as unknown as DedicatedWorkerGlobalScope;
 const duration = 8;
-const ring = 1.2;
+const defaultRing = 1.2;
+let ring = defaultRing;
 const segments = [64, 32] as const;
 let source = '';
 
@@ -118,6 +123,15 @@ function frame(builder: flatbuffers.Builder, time: number) {
   return Frame.endFrame(builder);
 }
 
+/** Takes the ring radius from a request's `params`, the default when it has none. */
+function readRing(params: (index: number) => ParamValue | null, length: number) {
+  ring = defaultRing;
+  for (let i = 0; i < length; i++) {
+    const value = params(i)!;
+    if (value.name() === 'R' && value.kind() === ParamKind.Number) ring = Math.min(Math.max(value.number(), 0.6), 2);
+  }
+}
+
 function handle(bytes: Uint8Array): Uint8Array {
   const request = ScriptRequest.getRootAsScriptRequest(new flatbuffers.ByteBuffer(bytes));
   const id = request.id();
@@ -140,12 +154,30 @@ function handle(bytes: Uint8Array): Uint8Array {
         ]);
         const track = Track.createTrack(b, b.createString('volume'), b.createString('u³'), keyframes);
         const tracks = ScriptInfo.createTracksVector(b, [track]);
-        return ScriptInfo.createScriptInfo(b, b.createString('Breathing torus'), duration, 30, true, tracks, 0);
+        const name = b.createString('R');
+        const fallback = ParamValue.createParamValue(b, b.createString('R'), ParamKind.Number, defaultRing, false, 0);
+        const label = b.createString('Ring radius R');
+        Param.startParam(b);
+        Param.addName(b, name);
+        Param.addLabel(b, label);
+        Param.addKind(b, ParamKind.Number);
+        Param.addMin(b, 0.6);
+        Param.addMax(b, 2);
+        Param.addStep(b, 0.05);
+        Param.addDefault(b, fallback);
+        const param = Param.endParam(b);
+        const params = ScriptInfo.createParamsVector(b, [param]);
+        return ScriptInfo.createScriptInfo(b, b.createString('Breathing torus'), duration, 30, true, tracks, 0, params);
       });
-    case ScriptRequestBody.Evaluate:
-      return respond(id, ScriptResponseBody.Frame, (b) => frame(b, (request.body(new Evaluate()) as Evaluate).time()));
+    case ScriptRequestBody.Evaluate: {
+      const evaluate = request.body(new Evaluate()) as Evaluate;
+      readRing((i) => evaluate.params(i), evaluate.paramsLength());
+      return respond(id, ScriptResponseBody.Frame, (b) => frame(b, evaluate.time()));
+    }
     case ScriptRequestBody.SampleTimeline: {
-      const count = (request.body(new SampleTimeline()) as SampleTimeline).samples();
+      const sample = request.body(new SampleTimeline()) as SampleTimeline;
+      readRing((i) => sample.params(i), sample.paramsLength());
+      const count = sample.samples();
       const times = Array.from({ length: count }, (_, i) => (i / (count - 1)) * duration);
       const volumes = times.map(volumeAt);
       const areas = volumes.map((v) => 4 * Math.PI ** 2 * ring * tubeFor(v));
@@ -159,7 +191,9 @@ function handle(bytes: Uint8Array): Uint8Array {
       );
     }
     case ScriptRequestBody.ExportObj: {
-      const time = (request.body(new ExportObj()) as ExportObj).time();
+      const exportObj = request.body(new ExportObj()) as ExportObj;
+      readRing((i) => exportObj.params(i), exportObj.paramsLength());
+      const time = exportObj.time();
       const mesh = torus(tubeFor(volumeAt(time)));
       const lines = ['o torus'];
       for (let k = 0; k < mesh.positions.length; k += 3) lines.push(`v ${mesh.positions.slice(k, k + 3).join(' ')}`);
