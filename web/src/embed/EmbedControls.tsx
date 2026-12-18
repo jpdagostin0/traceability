@@ -2,6 +2,7 @@ import { useEngine, useEngineState } from "../engine/react";
 import type { EngineState } from "../engine/types";
 import { formatSeconds } from "../shell/format";
 import { Timeline } from "../shell/Timeline";
+import { KeyboardHelp } from "../viewport/access/KeyboardHelp";
 
 const selectPlaying = (s: EngineState) => s.playing;
 const selectInfo = (s: EngineState) => s.info;
@@ -24,8 +25,15 @@ export function OpenLink({ href }: { href: string }) {
   );
 }
 
-/** Play, time and scrubber over the bottom of the render. */
-export function EmbedControls({ openHref }: { openHref: string }) {
+/** Play, time, scrubber and the keyboard help over the bottom of the render. */
+export function EmbedControls({
+  openHref,
+  camera,
+}: {
+  openHref: string;
+  /** Whether the camera keys work (orbiting is on). */
+  camera: boolean;
+}) {
   const engine = useEngine();
   const playing = useEngineState(selectPlaying);
   const info = useEngineState(selectInfo);
@@ -55,6 +63,7 @@ export function EmbedControls({ openHref }: { openHref: string }) {
         </span>
       </span>
       <Timeline curve={false} />
+      <KeyboardHelp camera={camera} placement="above" />
       <OpenLink href={openHref} />
     </div>
   );
