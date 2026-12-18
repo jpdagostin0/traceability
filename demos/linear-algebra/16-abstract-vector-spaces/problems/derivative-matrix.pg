@@ -1,0 +1,42 @@
+## Adapted from 3Blue1Brown's "Abstract vector spaces" (Essence of Linear
+## Algebra, chapter 16). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$c0 = random(1, 6, 1);
+$c1 = random(2, 6, 1);
+$col1 = Vector(0, 0, 0);
+$col2 = Vector(1, 0, 0);
+$col3 = Vector(0, 2, 0);
+$dp = Vector(-$c1, 2, 0);
+$deriv = Formula("2x - $c1");
+
+BEGIN_PGML
+Write the matrix [`D`] of [`\tfrac{d}{dx}`] on polynomials of degree at most [`2`]
+in the basis [`1, x, x^2`], and use it to differentiate
+[`p(x) = [$c0] - [$c1]x + x^2`].
+
+The columns of [`D`]: [_]{$col1}{10}, [_]{$col2}{10}, [_]{$col3}{10}
+
+[`D`] times the coordinates of [`p`]: [_]{$dp}{12}
+
+So [`p'(x) =`] [_]{$deriv}{12}
+
+Enter vectors like [|<1, 2, 3>|].
+END_PGML
+
+BEGIN_PGML_HINT
+The [`j`]-th column holds the coordinates of the derivative of the [`j`]-th basis
+vector: [`1 \mapsto 0`], [`x \mapsto 1`], [`x^2 \mapsto 2x`]. The coordinates of
+[`p`] are its coefficients, constant term first.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[``D = \begin{bmatrix} 0 & 1 & 0 \\ 0 & 0 & 2 \\ 0 & 0 & 0 \end{bmatrix}, \qquad
+D\begin{bmatrix} [$c0] \\ [@ -$c1 @] \\ 1 \end{bmatrix} = \begin{bmatrix} [@ -$c1 @] \\ 2 \\ 0 \end{bmatrix},``]
+that is [`p'(x) = [@ -$c1 @] + 2x`], as differentiating term by term gives.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

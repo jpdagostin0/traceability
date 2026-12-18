@@ -1,0 +1,45 @@
+## Adapted from 3Blue1Brown's "Eigenvectors and eigenvalues" (Essence of
+## Linear Algebra, chapter 14). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$a = random(2, 5, 1);
+$g = non_zero_random(-3, 3, 1);
+$s = list_random(1, -1);
+$d = $a - $g;
+$b = $g * $s;
+$vals = List($a, $d);
+$v1 = Vector(1, 0);
+$v2 = Vector(1, -$s);
+
+BEGIN_PGML
+Find the eigenvalues and eigenvectors of
+[`A = \begin{bmatrix} [$a] & [$b] \\ 0 & [$d] \end{bmatrix}`].
+
+Eigenvalues: [_]{$vals}{10}
+
+An eigenvector for [`\lambda = [$a]`], with first coordinate [`1`]: [_]{$v1}{10}
+
+An eigenvector for [`\lambda = [$d]`], with first coordinate [`1`]: [_]{$v2}{10}
+
+Separate the eigenvalues with a comma; enter vectors like [|<1, 2>|].
+END_PGML
+
+BEGIN_PGML_HINT
+[`A - \lambda I`] is triangular too, and the determinant of a triangular matrix is
+the product of its diagonal entries. For each eigenvalue, solve
+[`(A - \lambda I)\mathbf v = \mathbf 0`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\det(A - \lambda I) = ([$a] - \lambda)([$d] - \lambda)`], so the eigenvalues are
+[`[$a]`] and [`[$d]`]. For [`\lambda = [$a]`] the matrix
+[`A - [$a]I = \begin{bmatrix} 0 & [$b] \\ 0 & [@ $d - $a @] \end{bmatrix}`] forces
+[`y = 0`]: the eigenvectors are the multiples of [`(1, 0)`]. For [`\lambda = [$d]`],
+[`A - ([$d])I = \begin{bmatrix} [$g] & [$b] \\ 0 & 0 \end{bmatrix}`] says
+[`[$g]x + ([$b])y = 0`], whose solutions are the multiples of [`(1, [@ -$s @])`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

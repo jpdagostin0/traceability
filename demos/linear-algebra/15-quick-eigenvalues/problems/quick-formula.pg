@@ -1,0 +1,39 @@
+## Adapted from 3Blue1Brown's "A quick trick for computing eigenvalues"
+## (Essence of Linear Algebra, chapter 15). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$k = random(-2, 3, 1);
+$a = 6 + $k;
+$d = 3 + $k;
+$m = Real(($a + $d) / 2);
+$p = Real($a * $d - 4);
+$vals = List(2 + $k, 7 + $k);
+
+BEGIN_PGML
+Find the eigenvalues of [`A = \begin{bmatrix} [$a] & 2 \\ 2 & [$d] \end{bmatrix}`] with
+the quick formula [`\lambda = m \pm \sqrt{m^2 - p}`].
+
+The mean of the diagonal: [`m =`] [_]{$m}{8}
+
+The determinant: [`p =`] [_]{$p}{8}
+
+The eigenvalues: [_]{$vals}{10}
+
+Separate the eigenvalues with a comma.
+END_PGML
+
+BEGIN_PGML_HINT
+[`m`] is the average of the two diagonal entries and [`p = ad - bc`]. Then the
+eigenvalues sit at distance [`\sqrt{m^2 - p}`] on either side of [`m`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`m = ([$a] + [$d])/2 = [$m]`] and [`p = [$a]\cdot[$d] - 2\cdot 2 = [$p]`], so
+[`\lambda = [$m] \pm \sqrt{[@ $m**2 @] - [$p]} = [$m] \pm \sqrt{6.25} = [$m] \pm 2.5`]:
+[`[@ 2 + $k @]`] and [`[@ 7 + $k @]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

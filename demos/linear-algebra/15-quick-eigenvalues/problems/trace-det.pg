@@ -1,0 +1,37 @@
+## Adapted from 3Blue1Brown's "A quick trick for computing eigenvalues"
+## (Essence of Linear Algebra, chapter 15). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$l1 = random(-2, 5, 1);
+$l2 = $l1 + random(1, 6, 1);
+$tr = $l1 + $l2;
+$det = $l1 * $l2;
+$m = Real($tr / 2);
+$vals = List($l1, $l2);
+
+BEGIN_PGML
+A [`2 \times 2`] matrix has trace [`[$tr]`] and determinant [`[$det]`]. What are its
+eigenvalues?
+
+[`m =`] [_]{$m}{6}
+
+The eigenvalues: [_]{$vals}{10}
+
+Separate the eigenvalues with a comma.
+END_PGML
+
+BEGIN_PGML_HINT
+The trace is the sum of the eigenvalues, so their mean is half the trace; the
+determinant is their product. Then use [`\lambda = m \pm \sqrt{m^2 - p}`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`m = [$tr]/2 = [$m]`], and
+[`\lambda = [$m] \pm \sqrt{[@ ($tr / 2)**2 @] - ([$det])} = [$m] \pm [@ ($l2 - $l1) / 2 @]`]:
+[`[$l1]`] and [`[$l2]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

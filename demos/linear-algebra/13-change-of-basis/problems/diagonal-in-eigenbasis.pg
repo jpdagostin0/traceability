@@ -1,0 +1,40 @@
+## Adapted from 3Blue1Brown's "Change of basis" (Essence of Linear Algebra,
+## chapter 13). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$a = random(2, 5, 1);
+$b = random(1, $a - 1, 1) * list_random(1, -1);
+$l1 = $a + $b;
+$l2 = $a - $b;
+$col1 = Vector($l1, 0);
+$col2 = Vector(0, $l2);
+$off = Real(0);
+
+BEGIN_PGML
+In the basis [`\mathbf d_1 = (1, 1)`], [`\mathbf d_2 = (1, -1)`], find the matrix of
+[`A = \begin{bmatrix} [$a] & [$b] \\ [$b] & [$a] \end{bmatrix}`].
+
+First column: [_]{$col1}{12}
+
+Second column: [_]{$col2}{12}
+
+How many of its off-diagonal entries are nonzero? [_]{$off}{4}
+END_PGML
+
+BEGIN_PGML_HINT
+The columns are the coordinates of [`A\mathbf d_1`] and [`A\mathbf d_2`] in the new
+basis. Compute [`A\mathbf d_1`] and compare it with [`\mathbf d_1`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`A\mathbf d_1 = ([$l1], [$l1]) = [$l1]\,\mathbf d_1`] and
+[`A\mathbf d_2 = ([$l2], [@ -$l2 @]) = [$l2]\,\mathbf d_2`], so
+[`P^{-1}AP = \begin{bmatrix} [$l1] & 0 \\ 0 & [$l2] \end{bmatrix}`]. It is diagonal,
+because each new basis vector is only scaled by [`A`]. The next chapter is about
+such vectors.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

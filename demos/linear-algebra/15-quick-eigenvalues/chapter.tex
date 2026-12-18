@@ -129,30 +129,10 @@ Even so, the habit of checking a computed set of eigenvalues against the
 trace and the determinant catches many arithmetic slips.
 
 \section*{Exercises}
-\begin{enumerate}
-  \item Find the eigenvalues of $\begin{bmatrix} 6 & 2 \\ 2 & 3
-    \end{bmatrix}$ with the quick formula.
-  \item Find the eigenvalues of $\begin{bmatrix} 5 & -3 \\ 3 & 5
-    \end{bmatrix}$. What does the answer suggest the matrix does to the
-    plane?
-  \item Show that a $2 \times 2$ matrix has a repeated eigenvalue exactly
-    when $m^2 = p$, and give an example that is not a multiple of $I$.
-  \item A matrix has trace $10$ and determinant $21$. What are its
-    eigenvalues?
-  \item Check Fact 1 for a triangular matrix
-    $\begin{bmatrix} a & b \\ 0 & d \end{bmatrix}$ directly, by finding its
-    eigenvalues from $\det(A - \lambda I)$.
-\end{enumerate}
-
-\paragraph{Answers.}
-1.~$m = 4.5$, $p = 14$, $\lambda = 4.5 \pm \sqrt{20.25 - 14} = 4.5 \pm 2.5$:
-$2$ and $7$.
-2.~$m = 5$, $p = 34$, $\lambda = 5 \pm \sqrt{-9} = 5 \pm 3i$: complex, so no
-real eigenvectors; the matrix rotates (and scales by $\sqrt{34}$).
-3.~$d = 0$ exactly when $m^2 - p = 0$; for example $\begin{bmatrix} 1 & 1
-\\ 0 & 1 \end{bmatrix}$ with $m = p = 1$.
-4.~$m = 5$, $\lambda = 5 \pm \sqrt{25 - 21}$: $3$ and $7$.
-5.~$(a - \lambda)(d - \lambda) = 0$ gives $\lambda = a, d$, whose sum is the
-trace.
+\pgproblem{quick-formula}
+\pgproblem{rotation-scaling}
+\pgproblem{repeated-eigenvalue}
+\pgproblem{trace-det}
+\pgproblem{triangular-fact1}
 
 \end{document}

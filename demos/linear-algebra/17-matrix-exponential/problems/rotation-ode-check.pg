@@ -1,0 +1,39 @@
+## Adapted from 3Blue1Brown's "How (and why) to raise e to the power of a
+## matrix". CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+Context()->variables->add(t => 'Real');
+# The radius as a string, so a radius of 1 is not written out.
+$rs = list_random('', '2', '3', '4');
+$r = Formula("$rs cos(t)")->eval(t => 0);
+$vel = Compute("<-$rs sin(t), $rs cos(t)>");
+$start = Vector($r, 0);
+
+BEGIN_PGML
+Check that [`\vec v(t) = ([$rs]\cos t, [$rs]\sin t)`] solves [`\vec v' = J\vec v`] with
+[`J = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}`].
+
+[`\vec v'(t) =`] [_]{$vel}{20}
+
+[`J\vec v(t) =`] [_]{$vel}{20}
+
+[`\vec v(0) =`] [_]{$start}{10}
+
+Type [|t|] for the time, for example [|<cos(t), 2>|].
+END_PGML
+
+BEGIN_PGML_HINT
+Differentiate each coordinate. [`J`] sends [`(x, y)`] to [`(-y, x)`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\vec v'(t) = (-[$rs]\sin t, [$rs]\cos t)`] and
+[`J([$rs]\cos t, [$rs]\sin t) = (-[$rs]\sin t, [$rs]\cos t)`]: the same, so [`\vec v`]
+solves the equation, and [`\vec v(0) = ([$r], 0)`]. This is [`e^{Jt}\vec v(0)`], the
+start vector rotated by the angle [`t`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

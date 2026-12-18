@@ -1,0 +1,35 @@
+## Adapted from 3Blue1Brown's "Change of basis" (Essence of Linear Algebra,
+## chapter 13). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$c1 = non_zero_random(-3, 3, 1);
+$c2 = non_zero_random(-3, 3, 1);
+$x = $c1 - $c2;
+$y = $c1 + 2 * $c2;
+$coords = Vector($c1, $c2);
+
+BEGIN_PGML
+Use the basis of this chapter, [`\mathbf b_1 = (1, 1)`] and
+[`\mathbf b_2 = (-1, 2)`]. What are the coordinates of [`\mathbf v = ([$x], [$y])`]
+in this basis?
+
+[`[\mathbf v]_B =`] [_]{$coords}{12}
+
+Enter a vector with angle brackets, like [|<1, 2>|].
+END_PGML
+
+BEGIN_PGML_HINT
+Multiply by [`P^{-1} = \tfrac13\begin{bmatrix} 2 & 1 \\ -1 & 1 \end{bmatrix}`], or
+solve [`c_1\mathbf b_1 + c_2\mathbf b_2 = \mathbf v`] directly. Check your answer by
+forming the combination.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`P^{-1}\mathbf v = \tfrac13([@ 3 * $c1 @], [@ 3 * $c2 @]) = ([$c1], [$c2])`].
+Check: [`[$c1]\,\mathbf b_1 + ([$c2])\,\mathbf b_2 = ([$c1] - ([$c2]), [$c1] + 2\cdot([$c2])) = ([$x], [$y])`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

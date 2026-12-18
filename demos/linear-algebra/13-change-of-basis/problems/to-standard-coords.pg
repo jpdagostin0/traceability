@@ -1,0 +1,31 @@
+## Adapted from 3Blue1Brown's "Change of basis" (Essence of Linear Algebra,
+## chapter 13). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$p = non_zero_random(-3, 3, 1);
+$q = non_zero_random(-3, 3, 1);
+$v = Vector(2 * $p + $q, $q);
+
+BEGIN_PGML
+A vector has coordinates [`([$p], [$q])`] in the basis [`\mathbf c_1 = (2, 0)`],
+[`\mathbf c_2 = (1, 1)`]. Write it in standard coordinates.
+
+[`\mathbf v =`] [_]{$v}{12}
+
+Enter a vector with angle brackets, like [|<1, 2>|].
+END_PGML
+
+BEGIN_PGML_HINT
+The coordinates are instructions: the vector is
+[`[$p]\,\mathbf c_1 + ([$q])\,\mathbf c_2`]. Equivalently, multiply by the matrix whose
+columns are [`\mathbf c_1`] and [`\mathbf c_2`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`[$p]\,(2, 0) + ([$q])\,(1, 1) = ([@ 2 * $p @] + ([$q]), [$q]) = ([@ 2 * $p + $q @], [$q])`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

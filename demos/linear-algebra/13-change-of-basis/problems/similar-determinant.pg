@@ -1,0 +1,36 @@
+## Adapted from 3Blue1Brown's "Change of basis" (Essence of Linear Algebra,
+## chapter 13). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$a = non_zero_random(-5, 5, 1);
+$p = non_zero_random(-4, 4, 1);
+$a2 = $a**2;
+$dinv = Compute("1/$p");
+$dsim = Real($a);
+$dsq = Real($a2);
+
+BEGIN_PGML
+Similar matrices have the same determinant. To see why, suppose
+[`\det A = [$a]`] and [`\det P = [$p]`], and use [`\det(XY) = \det X \det Y`].
+
+[`\det(P^{-1}) =`] [_]{$dinv}{8}
+
+[`\det(P^{-1}AP) =`] [_]{$dsim}{8}
+
+[`\det(P^{-1}A^2P) =`] [_]{$dsq}{8}
+END_PGML
+
+BEGIN_PGML_HINT
+[`P^{-1}P = I`] and [`\det I = 1`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+From [`\det P^{-1}\det P = \det I = 1`], [`\det P^{-1} = 1/\det P = \tfrac{1}{[$p]}`]. Then
+[`\det(P^{-1}AP) = \det P^{-1}\det A\det P = \det A = [$a]`], whatever [`P`] is. In
+the same way [`\det(P^{-1}A^2P) = (\det A)^2 = [$a2]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

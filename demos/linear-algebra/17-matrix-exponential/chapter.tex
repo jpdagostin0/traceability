@@ -146,31 +146,10 @@ oscillation, which is why its flow rotates; the spiral has eigenvalues
 $-\tfrac14 \pm i$, a decay combined with an oscillation.
 
 \section*{Exercises}
-\begin{enumerate}
-  \item Compute $e^{At}$ for $A = \begin{bmatrix} 2 & 0 \\ 0 & -1
-    \end{bmatrix}$ and describe the flow.
-  \item For $N = \begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}$, show that
-    the series stops after two terms and find $e^{Nt}$. What kind of
-    transformation is it?
-  \item Check that $\vec v(t) = (\cos t, \sin t)$ satisfies $\vec v' = J\vec
-    v$ with $\vec v(0) = (1, 0)$.
-  \item Show that $\det e^{Jt} = 1$ and $\det\bigl(e^{-t/4}e^{Jt}\bigr) =
-    e^{-t/2}$. Compare with $e^{t\,\mathrm{tr}A}$.
-  \item Use the eigenvectors $(1, 1)$ and $(1, -1)$ of $A =
-    \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$ to find the solution of
-    $\vec v' = A\vec v$ with $\vec v(0) = (2, 0)$.
-\end{enumerate}
-
-\paragraph{Answers.}
-1.~$\mathrm{diag}(e^{2t}, e^{-t})$: points stretch away along the $x$ axis
-and collapse toward it vertically.
-2.~$N^2 = 0$, so $e^{Nt} = I + Nt = \begin{bmatrix} 1 & t \\ 0 & 1
-\end{bmatrix}$, a shear.
-3.~$\vec v'(t) = (-\sin t, \cos t) = J(\cos t, \sin t)$.
-4.~$\det e^{Jt} = \cos^2 t + \sin^2 t = 1 = e^{t\cdot 0}$; the spiral has
-$\det = e^{-t/2}$ and $\mathrm{tr}A = -\tfrac12$. In general $\det e^{At} =
-e^{t\,\mathrm{tr} A}$.
-5.~$(2, 0) = (1, 1) + (1, -1)$, eigenvalues $1$ and $-1$, so $\vec v(t) =
-e^{t}(1, 1) + e^{-t}(1, -1) = (2\cosh t, 2\sinh t)$.
+\pgproblem{diagonal-exponential}
+\pgproblem{nilpotent-shear}
+\pgproblem{rotation-ode-check}
+\pgproblem{det-exponential}
+\pgproblem{eigen-solution}
 
 \end{document}

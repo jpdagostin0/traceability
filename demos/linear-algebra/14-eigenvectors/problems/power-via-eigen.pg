@@ -1,0 +1,40 @@
+## Adapted from 3Blue1Brown's "Eigenvectors and eigenvalues" (Essence of
+## Linear Algebra, chapter 14). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$k = random(3, 6, 1);
+$s = (-1)**$k;
+$t = 2**$k;
+$pinv = Vector(2 / 3, 1 / 3);
+$c1 = Vector((2 * $t + $s) / 3, (2 * $t - 2 * $s) / 3);
+$c2 = Vector(($t - $s) / 3, ($t + 2 * $s) / 3);
+
+BEGIN_PGML
+For [`A = \begin{bmatrix} 1 & 1 \\ 2 & 0 \end{bmatrix}`] with
+[`P = \begin{bmatrix} 1 & 1 \\ 1 & -2 \end{bmatrix}`], the chapter's formula is
+[`A^{k} = P\begin{bmatrix} 2^{k} & 0 \\ 0 & (-1)^{k} \end{bmatrix}P^{-1}`]. Use it to
+compute [`A^{[$k]}`].
+
+First column of [`P^{-1}`]: [_]{$pinv}{12}
+
+[`A^{[$k]}`]: first column [_]{$c1}{12}, second column [_]{$c2}{12}
+
+Enter columns as vectors, like [|<1, 2>|]; fractions such as [|2/3|] are fine.
+END_PGML
+
+BEGIN_PGML_HINT
+[`\begin{bmatrix} a & b \\ c & d \end{bmatrix}^{-1} = \frac{1}{ad - bc}\begin{bmatrix} d & -b \\ -c & a \end{bmatrix}`].
+Multiply [`P`] by the diagonal matrix first (it scales the columns of [`P`]), then by
+[`P^{-1}`]. You can check the result against [`A \cdot A \cdots A`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\det P = -3`], so [`P^{-1} = \tfrac13\begin{bmatrix} 2 & 1 \\ 1 & -1 \end{bmatrix}`].
+With [`2^{[$k]} = [$t]`] and [`(-1)^{[$k]} = [$s]`],
+[``A^{[$k]} = \begin{bmatrix} [$t] & [$s] \\ [$t] & [@ -2 * $s @] \end{bmatrix}\cdot\frac13\begin{bmatrix} 2 & 1 \\ 1 & -1 \end{bmatrix} = \begin{bmatrix} [@ (2 * $t + $s) / 3 @] & [@ ($t - $s) / 3 @] \\ [@ (2 * $t - 2 * $s) / 3 @] & [@ ($t + 2 * $s) / 3 @] \end{bmatrix}.``]
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
