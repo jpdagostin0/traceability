@@ -11,27 +11,22 @@
 -- -1/3 b1 + 2/3 b2.
 
 local m = require 'manim'
-local H = require 'helpers'
-local boxed = H.boxed
 
 local P = { { 1, -1 }, { 1, 2 } }
 local B1, B2 = m.GREEN, m.RED
 local NEW = m.TEAL   -- the second coordinate system's grid
 local V = m.YELLOW
 
-local focus = m.vec(0.8, 0.9, 0)
-local scene = m.Scene({ title = 'Change of basis' })
-scene:set_camera_orientation({ focus = focus, zoom = 0.95 })
-
-local function corner(mob, dir)
-  return H.corner(mob, dir, { focus = focus, zoom = 0.95 })
-end
-
+-- The whole frame stays in sight on any canvas; the panels are fixed in the
+-- frame, at its corners, as the camera moves closer.
+local scene = m.Scene({ title = 'Change of basis', fit = 'contain' })
+scene:set_camera_orientation({ focus = m.vec(0.8, 0.9, 0), zoom = 0.95 })
 -- The closer frame of the second half.
 local near = { focus = m.vec(-0.4, 0.5, 0), zoom = 1.7 }
-local function near_corner(mob, dir)
-  mob:scale(1 / near.zoom)
-  return H.corner(mob, dir, near)
+
+--- `mob` on a dark backing, for legibility over the grid.
+local function boxed(mob, buff)
+  return mob:add_background_rectangle({ buff = buff or 0.15, fill_opacity = 0.85 })
 end
 
 local function grid(color, opacity)
@@ -65,16 +60,16 @@ v_theirs:next_to(v_ours, m.DOWN, 0.1):align_to(v_ours, m.LEFT)
 
 local translate = boxed(m.VGroup(
   m.Text('new coordinates $\\to$ ours', { font_size = 30 }),
-  H.row({
-    H.colmatrix({ { 1, 1 }, { -1, 2 } }, { B1, B2 }, { font_size = 36 }),
+  m.VGroup(
+    m.Matrix(P, { font_size = 36 }):set_column_colors(B1, B2),
     m.Tex('\\begin{bmatrix} 3 \\\\ -1 \\end{bmatrix}', { font_size = 36, color = V }),
-    '=',
-    m.Tex('\\begin{bmatrix} 4 \\\\ 1 \\end{bmatrix}', { font_size = 36, color = V }),
-  })
+    m.Tex('=', { font_size = 36 }),
+    m.Tex('\\begin{bmatrix} 4 \\\\ 1 \\end{bmatrix}', { font_size = 36, color = V })
+  ):arrange(m.RIGHT, 0.12)
 ):arrange(m.DOWN, 0.25, { aligned_edge = m.LEFT }))
-corner(translate, m.UL)
+translate:fix_in_frame():to_corner(m.UL, 0.3)
 local back = boxed(m.Text('ours $\\to$ new: $P^{-1} = \\tfrac13\\begin{bmatrix} 2 & 1 \\\\ -1 & 1 \\end{bmatrix}$', { font_size = 30 }))
-corner(back, m.DL)
+back:fix_in_frame():to_corner(m.DL, 0.3)
 
 -- A quarter turn, seen in the new basis.
 local TURNED = m.GOLD
@@ -87,12 +82,12 @@ c1_label:next_to(m.vec(-1, 1, 0), m.UL, 0.04)
 local c2_label = boxed(m.Tex('M\\mathbf{b}_2', { color = B2, font_size = 30 }), 0.04)
 c2_label:next_to(m.vec(-2, -1, 0), m.DOWN, 0.06)
 local turn_label = boxed(m.Tex('M = \\begin{bmatrix} 0 & -1 \\\\ 1 & 0 \\end{bmatrix}', { font_size = 36 }))
-near_corner(turn_label, m.UL)
+turn_label:fix_in_frame():to_corner(m.UL, 0.3)
 local in_new = boxed(m.VGroup(
   m.Tex('P^{-1} M P = \\frac13 \\begin{bmatrix} -1 & -5 \\\\ 2 & 1 \\end{bmatrix}', { font_size = 36 }),
   m.Tex('M\\mathbf{b}_1 = -\\tfrac13 \\mathbf{b}_1 + \\tfrac23 \\mathbf{b}_2', { font_size = 34, color = V })
 ):arrange(m.DOWN, 0.25, { aligned_edge = m.LEFT }))
-near_corner(in_new, m.DR)
+in_new:fix_in_frame():to_corner(m.DR, 0.3)
 -- M b1 = (-1, 1) as -1/3 b1 + 2/3 b2, along the unturned grid.
 local part1 = m.Vector({ -1 / 3, -1 / 3 }, { color = B1, stroke_width = 4, tip_length = 0.15 })
 local part2 = m.Arrow({ -1 / 3, -1 / 3, 0 }, { -1, 1, 0 }, { color = B2, buff = 0, stroke_width = 4, tip_length = 0.18 })
