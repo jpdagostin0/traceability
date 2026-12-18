@@ -1,0 +1,39 @@
+## Adapted from 3Blue1Brown's "Change of basis" (Essence of Linear Algebra,
+## chapter 13). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$k = non_zero_random(-2, 2, 1);
+$col1 = Vector((3 + 2 * $k) / 3, -$k / 3);
+$col2 = Vector(4 * $k / 3, (3 - 2 * $k) / 3);
+$det = Real(1);
+
+BEGIN_PGML
+Translate the shear [`S = \begin{bmatrix} 1 & [$k] \\ 0 & 1 \end{bmatrix}`] into the
+basis [`\mathbf b_1 = (1, 1)`], [`\mathbf b_2 = (-1, 2)`] of this chapter, that is,
+compute [`P^{-1}SP`] with [`P = \begin{bmatrix} 1 & -1 \\ 1 & 2 \end{bmatrix}`].
+
+First column of [`P^{-1}SP`]: [_]{$col1}{16}
+
+Second column of [`P^{-1}SP`]: [_]{$col2}{16}
+
+[`\det(P^{-1}SP) =`] [_]{$det}{6}
+
+Fractions such as [|5/3|] are fine.
+END_PGML
+
+BEGIN_PGML_HINT
+Compute [`SP`] first, then multiply by
+[`P^{-1} = \tfrac13\begin{bmatrix} 2 & 1 \\ -1 & 1 \end{bmatrix}`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`SP = \begin{bmatrix} [@ 1 + $k @] & [@ 2 * $k - 1 @] \\ 1 & 2 \end{bmatrix}`] and
+[``P^{-1}SP = \frac13\begin{bmatrix} [@ 3 + 2 * $k @] & [@ 4 * $k @] \\ [@ -$k @] & [@ 3 - 2 * $k @] \end{bmatrix},``]
+with determinant [`\tfrac19\bigl(([@ 3 + 2 * $k @])([@ 3 - 2 * $k @]) + [@ 4 * $k @]\cdot[$k]\bigr) = \tfrac{9}{9} = 1`],
+the same as [`\det S`]: a shear preserves areas in any basis.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
