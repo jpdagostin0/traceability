@@ -1,0 +1,42 @@
+## Adapted from 3Blue1Brown's "Eigenvectors and eigenvalues" (Essence of
+## Linear Algebra, chapter 14). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+Context()->variables->add(lambda => 'Real');
+$fixed = Vector(1, 1);
+$flipped = Vector(1, -1);
+$char = Formula('lambda^2 - 1');
+$vals = List(1, -1);
+
+BEGIN_PGML
+The reflection [`R = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}`] swaps the
+coordinates. Find its eigenvectors without computing, by asking which lines through
+the origin it leaves in place.
+
+A vector with first coordinate [`1`] on the line [`R`] leaves fixed: [_]{$fixed}{10}
+
+A vector with first coordinate [`1`] on the line [`R`] flips: [_]{$flipped}{10}
+
+Now check with the characteristic polynomial (type [|lambda|] for [`\lambda`]):
+[`\det(R - \lambda I) =`] [_]{$char}{14}
+
+Its roots, the eigenvalues: [_]{$vals}{10}
+END_PGML
+
+BEGIN_PGML_HINT
+Which vectors are unchanged when their two coordinates are swapped? Which ones only
+change sign?
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+Swapping the coordinates of [`(t, t)`] changes nothing, so the line [`y = x`] stays
+fixed ([`\lambda = 1`]); swapping those of [`(t, -t)`] gives [`(-t, t)`], so the line
+[`y = -x`] is flipped ([`\lambda = -1`]). Indeed
+[`\det\begin{bmatrix} -\lambda & 1 \\ 1 & -\lambda \end{bmatrix} = \lambda^2 - 1`],
+with roots [`1`] and [`-1`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

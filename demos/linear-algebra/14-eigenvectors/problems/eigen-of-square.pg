@@ -1,0 +1,40 @@
+## Adapted from 3Blue1Brown's "Eigenvectors and eigenvalues" (Essence of
+## Linear Algebra, chapter 14). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$l = list_random(-3, -2, 2, 3);
+$p = non_zero_random(-3, 3, 1);
+$q = random(-3, 3, 1);
+$l2 = $l**2;
+$l3 = $l**3;
+$sq = Real($l2);
+$w = Vector($l2 * $p, $l2 * $q);
+$cube = Real($l3);
+
+BEGIN_PGML
+The vector [`\mathbf v = ([$p], [$q])`] is an eigenvector of a matrix [`A`] with
+eigenvalue [`\lambda = [$l]`]. Then [`\mathbf v`] is also an eigenvector of [`A^2`]
+and [`A^3`]:
+
+[`A^2\mathbf v =`] [_]{$sq}{6} [`\mathbf v`], that is, [`A^2\mathbf v =`] [_]{$w}{12}
+
+[`A^3\mathbf v =`] [_]{$cube}{6} [`\mathbf v`]
+
+Enter the vector like [|<1, 2>|].
+END_PGML
+
+BEGIN_PGML_HINT
+[`A^2\mathbf v = A(A\mathbf v)`], and [`A`] is linear, so numbers can be pulled out
+of it.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`A^2\mathbf v = A(\lambda\mathbf v) = \lambda A\mathbf v = \lambda^2\mathbf v`], so
+[`A^2\mathbf v = [$l2]\,\mathbf v = ([@ $l2 * $p @], [@ $l2 * $q @])`]. Once more,
+[`A^3\mathbf v = \lambda^3\mathbf v = [$l3]\,\mathbf v`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

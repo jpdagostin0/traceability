@@ -165,28 +165,10 @@ enough independent eigenvectors to span the space, which fails for the
 shear and (over the reals) for the rotation above.
 
 \section*{Exercises}
-\begin{enumerate}
-  \item Find the eigenvalues and eigenvectors of $\begin{bmatrix} 3 & 1 \\ 0
-    & 2 \end{bmatrix}$.
-  \item Show that if $\mathbf{v}$ is an eigenvector of $A$ with eigenvalue
-    $\lambda$, it is an eigenvector of $A^2$ with eigenvalue $\lambda^2$.
-  \item The reflection $\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$ swaps
-    the coordinates. Find its eigenvectors without computing, by asking
-    which lines it leaves in place, then check with \eqref{eq:char}.
-  \item Verify \eqref{eq:diag} by multiplying $AP$ and $P\,\mathrm{diag}(2,
-    -1)$.
-  \item Use \eqref{eq:power} to compute $A^{3}$ for the matrix
-    \eqref{eq:A}, and check against $A \cdot A \cdot A$.
-\end{enumerate}
-
-\paragraph{Answers.}
-1.~$\lambda = 3$ with $(1, 0)$; $\lambda = 2$ with $(1, -1)$.
-2.~$A^2\mathbf{v} = A(\lambda\mathbf{v}) = \lambda A\mathbf{v} =
-\lambda^2\mathbf{v}$.
-3.~The line $y = x$ stays fixed ($\lambda = 1$) and the line $y = -x$ is
-flipped ($\lambda = -1$); the characteristic polynomial is $\lambda^2 - 1$.
-4.~Both equal $\begin{bmatrix} 2 & -1 \\ 2 & 2 \end{bmatrix}$.
-5.~$P^{-1} = \tfrac13\begin{bmatrix} 2 & 1 \\ 1 & -1 \end{bmatrix}$ and
-$A^3 = \begin{bmatrix} 5 & 3 \\ 6 & 2 \end{bmatrix}$.
+\pgproblem{triangular-eigen}
+\pgproblem{eigen-of-square}
+\pgproblem{swap-reflection}
+\pgproblem{verify-diagonalization}
+\pgproblem{power-via-eigen}
 
 \end{document}
