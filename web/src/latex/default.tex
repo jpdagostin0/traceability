@@ -9,8 +9,8 @@
 \maketitle
 
 \begin{abstract}
-The default scene is a torus whose ring radius is fixed and whose tube radius
-is solved, frame by frame, from a keyframed target volume. This page is
+The default scene is a torus whose ring radius is a scene parameter and whose
+tube radius is solved, frame by frame, from a keyframed target volume. This page is
 typeset live: the numbers in Section~\ref{sec:live} are read from the running
 scene. Edit the \LaTeX{} on the left, or the Lua script below it, and both
 sides follow.
@@ -38,8 +38,9 @@ the same distance.} its volume and surface area are
 \end{align}
 
 \section{Solving for the tube}\label{sec:solve}
-The script in \texttt{lua/examples/default.lua} fixes $R = 1.2$ and declares
-a track named \texttt{volume} holding the target $V(t)$. Inverting
+The script in \texttt{lua/examples/default.lua} takes $R$ from a scene
+parameter (1.2 unless you move its slider in the Render view's Parameters
+panel) and declares a track named \texttt{volume} holding the target $V(t)$. Inverting
 \eqref{eq:volume} gives the tube radius it draws at every frame:
 \begin{equation}\label{eq:radius}
   r(t) = \sqrt{\frac{V(t)}{2\pi^2 R}}.

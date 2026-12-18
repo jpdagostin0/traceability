@@ -156,6 +156,38 @@ fn default_volume_follows_its_track() {
 }
 
 #[test]
+fn default_params_move_the_ring_and_drop_the_labels() {
+    use pipeline_script::config::ParamValue;
+    let mut runtime = load("default");
+    let names: Vec<_> = runtime
+        .info()
+        .unwrap()
+        .config
+        .params
+        .iter()
+        .map(|p| p.name.clone())
+        .collect();
+    assert_eq!(names, ["R", "color", "formulas"]);
+    let width = |frame: &Frame| frame.shapes[0].max[0] - frame.shapes[0].min[0];
+    let before = width(runtime.frame(4.0).unwrap());
+    runtime.set_params(vec![
+        ("R".into(), ParamValue::Number(1.8)),
+        ("formulas".into(), ParamValue::Boolean(false)),
+    ]);
+    let frame = runtime.frame(4.0).unwrap();
+    assert!(width(frame) > before + 1.0, "{before} -> {}", width(frame));
+    assert!(frame.labels.is_empty());
+    // The tube shrinks as the ring grows, so the volume still follows the track.
+    let target = frame
+        .values
+        .iter()
+        .find(|(t, _)| t.name == "volume")
+        .unwrap()
+        .1;
+    assert!((frame.volume - target).abs() / target < 0.01);
+}
+
+#[test]
 fn ellipsoid_keeps_its_volume() {
     let samples = load("ellipsoid").sample(25).unwrap();
     for volume in samples.volumes {
@@ -269,7 +301,7 @@ fn check_drawing(name: &str, frame: &Frame) {
 #[test]
 fn every_manim_example_runs_across_its_timeline() {
     let scripts = manim_examples();
-    assert_eq!(scripts.len(), 3, "{scripts:?}");
+    assert_eq!(scripts.len(), 4, "{scripts:?}");
     for (name, source) in scripts {
         let mut runtime = runtime();
         let info = runtime

@@ -107,6 +107,25 @@
                 "file": "crates/script/src/api/callbacks.rs",
                 "line": 110
               }
+            },
+            {
+              "id": "pipeline.params",
+              "name": "pipeline.params",
+              "kind": "field",
+              "signature": "pipeline.params",
+              "brief": "Values of the scene parameters declared in t.params, by name.",
+              "description": "Numbers for sliders, booleans for checkboxes and strings for choices.\nEmpty while the chunk runs, the defaults from `pipeline.load` on, and the\nvalues set on the page in `pipeline.update`, `pipeline.draw` and\n`pipeline.annotate`: read them there, every frame, since moving a slider\nevaluates the frame again without loading the script.\n\n```lua\nfunction pipeline.conf(t)\n  t.params = { { 'r', label = 'Radius', min = 0.5, max = 2, default = 1 } }\nend\n\nfunction pipeline.draw(pl)\n  pl:sphere(0, 0, 0, pipeline.params.r)\nend\n```",
+              "params": [],
+              "returns": [
+                {
+                  "type": "table<string, any>",
+                  "description": "One entry per parameter: a number, boolean or string."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/params.rs",
+                "line": 26
+              }
             }
           ]
         },
@@ -4151,7 +4170,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 42
+                "line": 44
               }
             },
             {
@@ -4170,7 +4189,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 48
+                "line": 50
               }
             },
             {
@@ -4189,7 +4208,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 54
+                "line": 56
               }
             },
             {
@@ -4208,7 +4227,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 60
+                "line": 62
               }
             },
             {
@@ -4227,7 +4246,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 69
+                "line": 71
               }
             },
             {
@@ -4246,7 +4265,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 79
+                "line": 81
               }
             },
             {
@@ -4265,7 +4284,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 97
+                "line": 99
               }
             },
             {
@@ -4284,7 +4303,26 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 116
+                "line": 118
+              }
+            },
+            {
+              "id": "Config.params",
+              "name": "Config.params",
+              "kind": "field",
+              "signature": "Config.params",
+              "brief": "Scene parameters the page shows as sliders, checkboxes and choices.",
+              "description": "A list, in the order the controls appear, of one table per\nparameter whose first element is its name:\n`{ 'r', label = 'Radius', min = 0.5, max = 2, step = 0.1, default = 1 }`\nis a number (a slider; `step` defaults to a hundredth of the range,\n`default` to `min`), `{ 'normals', default = true }` a boolean (a\ncheckbox) and `{ 'mode', choices = { 'wire', 'solid' }, default = 'solid' }`\na choice (`default` to the first). `label` is shown instead of the\nname. Scripts read the values from `pipeline.params`; changing one on\nthe page evaluates the frame again without reloading the script.",
+              "params": [],
+              "returns": [
+                {
+                  "type": "table[]",
+                  "description": "Defaults to `{}`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/config.rs",
+                "line": 134
               }
             }
           ]
@@ -7496,6 +7534,104 @@
               }
             },
             {
+              "id": "pipeline_script.ParamKind",
+              "name": "ParamKind",
+              "kind": "enum",
+              "signature": "pub enum ParamKind {\n    Number { min: f64, max: f64, step: f64, default: f64 },\n    Boolean { default: bool },\n    Choice { choices: Vec<String>, default: usize },\n}",
+              "brief": "What a parameter holds and the values it accepts.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/config/params.rs",
+                "line": 15
+              }
+            },
+            {
+              "id": "pipeline_script.Param",
+              "name": "Param",
+              "kind": "struct",
+              "signature": "pub struct Param {\n    pub name: String,\n    pub label: String,\n    pub kind: ParamKind,\n}",
+              "brief": "A scene parameter declared in t.params.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/config/params.rs",
+                "line": 34
+              }
+            },
+            {
+              "id": "pipeline_script.Param.name",
+              "name": "Param::name",
+              "kind": "field",
+              "signature": "pub name: String",
+              "brief": "The key in pipeline.params.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/config/params.rs",
+                "line": 36
+              }
+            },
+            {
+              "id": "pipeline_script.Param.label",
+              "name": "Param::label",
+              "kind": "field",
+              "signature": "pub label: String",
+              "brief": "What the page shows next to the control; the name by default.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/config/params.rs",
+                "line": 38
+              }
+            },
+            {
+              "id": "pipeline_script.ParamValue",
+              "name": "ParamValue",
+              "kind": "enum",
+              "signature": "pub enum ParamValue {\n    Number(f64),\n    Boolean(bool),\n    Choice(String),\n}",
+              "brief": "A value of a parameter, as pipeline.params gives it to the script.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/config/params.rs",
+                "line": 44
+              }
+            },
+            {
+              "id": "pipeline_script.Param.default_value",
+              "name": "Param::default_value",
+              "kind": "method",
+              "signature": "pub fn default_value(&self) -> ParamValue",
+              "brief": "The value the parameter starts with.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/config/params.rs",
+                "line": 52
+              }
+            },
+            {
+              "id": "pipeline_script.Param.accept",
+              "name": "Param::accept",
+              "kind": "method",
+              "signature": "pub fn accept(&self, value: &ParamValue) -> Option<ParamValue>",
+              "brief": "value made valid for this parameter: numbers clamped to the range and snapped to the step; None for a value of another kind or a choice not on the list.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/config/params.rs",
+                "line": 63
+              }
+            },
+            {
               "id": "pipeline_script.Projection",
               "name": "Projection",
               "kind": "enum",
@@ -7618,7 +7754,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 20
+                "line": 22
               }
             },
             {
@@ -7632,7 +7768,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 22
+                "line": 24
               }
             },
             {
@@ -7646,7 +7782,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 24
+                "line": 26
               }
             },
             {
@@ -7660,7 +7796,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 26
+                "line": 28
               }
             },
             {
@@ -7674,7 +7810,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 28
+                "line": 30
               }
             },
             {
@@ -7688,21 +7824,21 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 30
+                "line": 32
               }
             },
             {
               "id": "pipeline_script.Config",
               "name": "Config",
               "kind": "struct",
-              "signature": "pub struct Config {\n    pub title: String,\n    pub duration: f64,\n    pub fps: f64,\n    pub looping: bool,\n    pub segments: Grid,\n    pub auto_annotate: bool,\n    pub annotations: AutoOptions,\n    pub camera: Vec<CameraKey>,\n    pub view: ViewOptions,\n}",
+              "signature": "pub struct Config {\n    pub title: String,\n    pub duration: f64,\n    pub fps: f64,\n    pub looping: bool,\n    pub segments: Grid,\n    pub auto_annotate: bool,\n    pub annotations: AutoOptions,\n    pub camera: Vec<CameraKey>,\n    pub view: ViewOptions,\n    pub params: Vec<Param>,\n}",
               "brief": "Script settings gathered by pipeline.conf.",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 35
+                "line": 37
               }
             },
             {
@@ -7716,7 +7852,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 82
+                "line": 84
               }
             },
             {
@@ -9592,7 +9728,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 68
+                "line": 70
               }
             },
             {
@@ -9606,7 +9742,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 83
+                "line": 87
               }
             },
             {
@@ -9620,7 +9756,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 94
+                "line": 99
               }
             },
             {
@@ -9634,7 +9770,35 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 101
+                "line": 106
+              }
+            },
+            {
+              "id": "pipeline_script.Runtime.set_params",
+              "name": "Runtime::set_params",
+              "kind": "method",
+              "signature": "pub fn set_params(&mut self, values: Vec<(String, ParamValue)>)",
+              "brief": "Sets the scene parameters later frames are evaluated with.",
+              "description": "Every\nparameter the script declares takes its value from `values` when it\nnames it with a value of the right kind (numbers clamped to the range\nand snapped to the step), else its default; other names are ignored,\nso values from an older version of the script are harmless.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/runtime.rs",
+                "line": 115
+              }
+            },
+            {
+              "id": "pipeline_script.Runtime.param_values",
+              "name": "Runtime::param_values",
+              "kind": "method",
+              "signature": "pub fn param_values(&self) -> Vec<ParamValue>",
+              "brief": "The values the loaded script's parameters take under Runtime::set_params, in declaration order.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/runtime.rs",
+                "line": 121
               }
             },
             {
@@ -9648,7 +9812,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 106
+                "line": 128
               }
             },
             {
@@ -9662,7 +9826,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 115
+                "line": 137
               }
             },
             {
@@ -9676,7 +9840,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 128
+                "line": 150
               }
             },
             {
@@ -9690,7 +9854,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 157
+                "line": 179
               }
             },
             {
@@ -9704,7 +9868,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 167
+                "line": 189
               }
             },
             {

@@ -129,11 +129,27 @@ function M.ValueTracker(value)
   return t
 end
 
+--- A tracker following the scene parameter `name` from `t.params`: its value
+--- is `pipeline.params[name]` whenever it is read, so `always_redraw`
+--- builders follow the page's slider. `default` stands in while there is no
+--- value yet (at chunk level, before `pipeline.conf`).
+function M.Parameter(name, default)
+  local t = M.ValueTracker(default)
+  if default ~= nil then t.value = default end
+  t.param = name
+  return t
+end
+
 function Mobject:get_value()
+  if self.param then
+    local value = pipeline.params[self.param]
+    if value ~= nil then return value end
+  end
   return current(self).value
 end
 
 function Mobject:set_value(value)
+  if self.param then error("m.Parameter '" .. self.param .. "' is set on the page, not by the scene", 2) end
   self.value = value
   touch(self)
   return self

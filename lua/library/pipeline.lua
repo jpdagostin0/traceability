@@ -988,6 +988,26 @@ pipeline = {}
 ---```
 ---@field annotate? fun(pl: Pass)
 
+---@class pipeline
+---Values of the scene parameters declared in t.params, by name.
+---
+---Numbers for sliders, booleans for checkboxes and strings for choices.
+---Empty while the chunk runs, the defaults from `pipeline.load` on, and the
+---values set on the page in `pipeline.update`, `pipeline.draw` and
+---`pipeline.annotate`: read them there, every frame, since moving a slider
+---evaluates the frame again without loading the script.
+---
+---```lua
+---function pipeline.conf(t)
+---  t.params = { { 'r', label = 'Radius', min = 0.5, max = 2, default = 1 } }
+---end
+---
+---function pipeline.draw(pl)
+---  pl:sphere(0, 0, 0, pipeline.params.r)
+---end
+---```
+---@field params table<string, any>
+
 ---Read-only access to the files uploaded to the project. Paths are
 ---relative and `/`-separated; a leading `./` or `/` is ignored and `..` is
 ---rejected.
@@ -1208,6 +1228,20 @@ function pipeline.timeline.get(name, time) end
 ---`t.view = '2d'` sets an orthographic, unorbitable, gridless, flat
 ---view for diagrams; `'3d'` restores the defaults.
 ---@field view table|string
+
+---@class Config
+---Scene parameters the page shows as sliders, checkboxes and choices.
+---
+---A list, in the order the controls appear, of one table per
+---parameter whose first element is its name:
+---`{ 'r', label = 'Radius', min = 0.5, max = 2, step = 0.1, default = 1 }`
+---is a number (a slider; `step` defaults to a hundredth of the range,
+---`default` to `min`), `{ 'normals', default = true }` a boolean (a
+---checkbox) and `{ 'mode', choices = { 'wire', 'solid' }, default = 'solid' }`
+---a choice (`default` to the first). `label` is shown instead of the
+---name. Scripts read the values from `pipeline.params`; changing one on
+---the page evaluates the frame again without reloading the script.
+---@field params table[]
 
 ---@class Config.annotations
 ---Most shapes automatic annotation labels, largest first.

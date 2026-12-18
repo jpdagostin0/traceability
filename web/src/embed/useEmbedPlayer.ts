@@ -1,17 +1,26 @@
 import { useEffect, useState } from 'react';
-import type { Engine } from '../engine/types';
+import type { Engine, ParamValue, SceneParams } from '../engine/types';
 import { showWhenReady } from '../project/open';
 import type { SharedProject } from '../project/types';
 import { setTheme, useColorMode } from '../theme/colorMode';
 import { themeForMode } from '../theme/themes';
 import type { EmbedOptions } from './options';
 
+/** What a host page can do with the embed's scene parameters. */
+export interface EmbedParams {
+  /** Sets a scene parameter, as the embed's Parameters panel does. */
+  setParam(name: string, value: ParamValue): void;
+  /** The scene's parameters and their current values. */
+  getParams(): SceneParams;
+}
+
 /**
  * Plays `project` in `engine` as `options` say: theme and loop follow the
- * options as they change; the start time and autoplay apply once, when the
- * project loads. The project lives in the engine only.
+ * options as they change; the start time, autoplay and the project's
+ * parameter values apply once, when the project loads. The project lives in
+ * the engine only.
  */
-export function useEmbedPlayer(engine: Engine, project: SharedProject | null, options: EmbedOptions) {
+export function useEmbedPlayer(engine: Engine, project: SharedProject | null, options: EmbedOptions): EmbedParams {
   const [initial] = useState(options);
   const mode = useColorMode();
 
@@ -31,6 +40,7 @@ export function useEmbedPlayer(engine: Engine, project: SharedProject | null, op
   useEffect(() => {
     if (!project) return;
     let live = true;
+    engine.setParams(project.params);
     engine.setSource(project.lua);
     engine.setFiles(project.files);
     engine.setAnnotations(project.annotations);
@@ -41,4 +51,6 @@ export function useEmbedPlayer(engine: Engine, project: SharedProject | null, op
       live = false;
     };
   }, [engine, project, initial]);
+
+  return { setParam: (name, value) => engine.setParam(name, value), getParams: () => engine.getParams() };
 }

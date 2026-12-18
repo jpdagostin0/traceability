@@ -44,22 +44,39 @@ fn request(id: u32, body: Body) -> Vec<u8> {
             (proto::ScriptRequestBody::LoadScript, load.as_union_value())
         }
         Body::Evaluate(time) => {
-            let evaluate = proto::Evaluate::create(&mut b, &proto::EvaluateArgs { time });
+            let evaluate = proto::Evaluate::create(
+                &mut b,
+                &proto::EvaluateArgs {
+                    time,
+                    ..Default::default()
+                },
+            );
             (
                 proto::ScriptRequestBody::Evaluate,
                 evaluate.as_union_value(),
             )
         }
         Body::Sample(samples) => {
-            let sample =
-                proto::SampleTimeline::create(&mut b, &proto::SampleTimelineArgs { samples });
+            let sample = proto::SampleTimeline::create(
+                &mut b,
+                &proto::SampleTimelineArgs {
+                    samples,
+                    ..Default::default()
+                },
+            );
             (
                 proto::ScriptRequestBody::SampleTimeline,
                 sample.as_union_value(),
             )
         }
         Body::Export(time) => {
-            let export = proto::ExportObj::create(&mut b, &proto::ExportObjArgs { time });
+            let export = proto::ExportObj::create(
+                &mut b,
+                &proto::ExportObjArgs {
+                    time,
+                    ..Default::default()
+                },
+            );
             (proto::ScriptRequestBody::ExportObj, export.as_union_value())
         }
     };
@@ -313,5 +330,116 @@ function pipeline.draw(pl) pl:line(0, 0, 0, 1, 0, 0) end";
     assert_eq!(
         (background.r(), background.g(), background.a()),
         (1.0, 0.0, 1.0)
+    );
+}
+
+/// An `Evaluate` at time 0 with `params` as (name, kind, number, flag, choice).
+fn evaluate_with(id: u32, params: &[(&str, proto::ParamKind, f64, bool, Option<&str>)]) -> Vec<u8> {
+    let mut b = FlatBufferBuilder::new();
+    let values: Vec<_> = params
+        .iter()
+        .map(|&(name, kind, number, flag, choice)| {
+            let name = b.create_string(name);
+            let choice = choice.map(|c| b.create_string(c));
+            proto::ParamValue::create(
+                &mut b,
+                &proto::ParamValueArgs {
+                    name: Some(name),
+                    kind,
+                    number,
+                    flag,
+                    choice,
+                },
+            )
+        })
+        .collect();
+    let values = b.create_vector(&values);
+    let evaluate = proto::Evaluate::create(
+        &mut b,
+        &proto::EvaluateArgs {
+            time: 0.0,
+            params: Some(values),
+        },
+    );
+    let request = proto::ScriptRequest::create(
+        &mut b,
+        &proto::ScriptRequestArgs {
+            id,
+            body_type: proto::ScriptRequestBody::Evaluate,
+            body: Some(evaluate.as_union_value()),
+        },
+    );
+    b.finish(request, None);
+    b.finished_data().to_vec()
+}
+
+#[test]
+fn carries_scene_parameters() {
+    let mut responder = Responder::new();
+    let script = "
+        function pipeline.conf(t)
+          t.params = {
+            { 'r', label = 'Radius', min = 0, max = 2, step = 0.5, default = 1 },
+            { 'show', default = true },
+            { 'mode', choices = { 'wire', 'solid' }, default = 'solid' },
+          }
+        end
+        function pipeline.load() print('load', pipeline.params.r) end
+        function pipeline.draw(pl)
+          local p = pipeline.params
+          print(p.r, p.show, p.mode)
+        end";
+    let bytes = responder.handle(&request(1, Body::Load(script)));
+    let response = root::<proto::ScriptResponse>(&bytes).unwrap();
+    assert_eq!(logs(&response), ["load\t1"]);
+    let params = response.body_as_script_info().unwrap().params().unwrap();
+    assert_eq!(params.len(), 3);
+    let r = params.get(0);
+    assert_eq!(
+        (r.name(), r.label(), r.kind()),
+        ("r", Some("Radius"), proto::ParamKind::Number)
+    );
+    assert_eq!(
+        (r.min(), r.max(), r.step(), r.default().number()),
+        (0.0, 2.0, 0.5, 1.0)
+    );
+    assert!(params.get(1).default().flag());
+    let mode = params.get(2);
+    assert_eq!(mode.kind(), proto::ParamKind::Choice);
+    assert_eq!(
+        mode.choices().unwrap().iter().collect::<Vec<_>>(),
+        ["wire", "solid"]
+    );
+    assert_eq!(mode.default().choice(), Some("solid"));
+
+    let run = |responder: &mut Responder, bytes: Vec<u8>| {
+        let bytes = responder.handle(&bytes);
+        logs(&root::<proto::ScriptResponse>(&bytes).unwrap())
+    };
+    const NUMBER: proto::ParamKind = proto::ParamKind::Number;
+    const BOOLEAN: proto::ParamKind = proto::ParamKind::Boolean;
+    const CHOICE: proto::ParamKind = proto::ParamKind::Choice;
+    assert_eq!(
+        run(&mut responder, evaluate_with(2, &[])),
+        ["1\ttrue\tsolid"]
+    );
+    let set = [
+        ("r", NUMBER, 1.4, false, None),
+        ("show", BOOLEAN, 0.0, false, None),
+        ("mode", CHOICE, 0.0, false, Some("wire")),
+    ];
+    assert_eq!(
+        run(&mut responder, evaluate_with(3, &set)),
+        ["1.5\tfalse\twire"]
+    );
+    // Wrong kinds, unknown choices and names fall back to the defaults.
+    let wrong = [
+        ("r", BOOLEAN, 0.0, true, None),
+        ("mode", CHOICE, 0.0, false, Some("dots")),
+        ("gone", NUMBER, 3.0, false, None),
+    ];
+    assert_eq!(
+        run(&mut responder, evaluate_with(4, &wrong)),
+        ["1\ttrue\tsolid"]
     );
 }

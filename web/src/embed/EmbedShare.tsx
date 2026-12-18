@@ -17,6 +17,7 @@ const flags = [
   ['loop', 'Loop'],
   ['controls', 'Controls'],
   ['interactive', 'Orbit'],
+  ['params', 'Parameters'],
 ] as const satisfies readonly (readonly [keyof EmbedOptions, string])[];
 
 /** `auto` is whatever the viewer picked (or their system's preference). */

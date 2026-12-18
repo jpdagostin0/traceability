@@ -2,6 +2,8 @@
 // @generated
 pub mod pipeline {
     use super::*;
+    mod param_kind_generated;
+    pub use self::param_kind_generated::*;
     mod script_request_body_generated;
     pub use self::script_request_body_generated::*;
     mod easing_generated;
@@ -32,6 +34,8 @@ pub mod pipeline {
     pub use self::stroke_generated::*;
     mod camera_pose_generated;
     pub use self::camera_pose_generated::*;
+    mod param_value_generated;
+    pub use self::param_value_generated::*;
     mod load_script_generated;
     pub use self::load_script_generated::*;
     mod evaluate_generated;
@@ -48,6 +52,8 @@ pub mod pipeline {
     pub use self::track_generated::*;
     mod camera_keyframe_generated;
     pub use self::camera_keyframe_generated::*;
+    mod param_generated;
+    pub use self::param_generated::*;
     mod script_info_generated;
     pub use self::script_info_generated::*;
     mod mesh_generated;

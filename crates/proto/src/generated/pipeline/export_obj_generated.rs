@@ -22,6 +22,7 @@ impl<'a> ::flatbuffers::Follow<'a> for ExportObj<'a> {
 
 impl<'a> ExportObj<'a> {
     pub const VT_TIME: ::flatbuffers::VOffsetT = 4;
+    pub const VT_PARAMS: ::flatbuffers::VOffsetT = 6;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -31,17 +32,22 @@ impl<'a> ExportObj<'a> {
     #[allow(unused_mut)]
     pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
         _fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
-        args: &'args ExportObjArgs
+        args: &'args ExportObjArgs<'args>
     ) -> ::flatbuffers::WIPOffset<ExportObj<'bldr>> {
         let mut builder = ExportObjBuilder::new(_fbb);
         builder.add_time(args.time);
+        if let Some(x) = args.params { builder.add_params(x); }
         builder.finish()
     }
 
     pub fn unpack(&self) -> ExportObjT {
         let time = self.time();
+        let params = self.params().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         ExportObjT {
             time,
+            params,
         }
     }
 
@@ -52,6 +58,15 @@ impl<'a> ExportObj<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<f64>(ExportObj::VT_TIME, Some(0.0)).unwrap()}
     }
+
+    /// As in `Evaluate`.
+    #[inline]
+    pub fn params(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ParamValue<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ParamValue>>>>(ExportObj::VT_PARAMS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ExportObj<'_> {
@@ -61,20 +76,23 @@ impl ::flatbuffers::Verifiable for ExportObj<'_> {
     ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
         v.visit_table(pos)?
             .visit_field::<f64>("time", Self::VT_TIME, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ParamValue>>>>("params", Self::VT_PARAMS, false)?
             .finish();
         Ok(())
     }
 }
 
-pub struct ExportObjArgs {
+pub struct ExportObjArgs<'a> {
     pub time: f64,
+    pub params: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ParamValue<'a>>>>>,
 }
 
-impl<'a> Default for ExportObjArgs {
+impl<'a> Default for ExportObjArgs<'a> {
     #[inline]
     fn default() -> Self {
         ExportObjArgs {
             time: 0.0,
+            params: None,
         }
     }
 }
@@ -88,6 +106,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ExportObjBuilder<'a, 'b, A> {
     #[inline]
     pub fn add_time(&mut self, time: f64) {
         self.fbb_.push_slot::<f64>(ExportObj::VT_TIME, time, 0.0);
+    }
+
+    #[inline]
+    pub fn add_params(&mut self, params: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<ParamValue<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ExportObj::VT_PARAMS, params);
     }
 
     #[inline]
@@ -110,6 +133,7 @@ impl ::core::fmt::Debug for ExportObj<'_> {
     fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
         let mut ds = f.debug_struct("ExportObj");
         ds.field("time", &self.time());
+        ds.field("params", &self.params());
         ds.finish()
     }
 }
@@ -118,12 +142,14 @@ impl ::core::fmt::Debug for ExportObj<'_> {
 #[derive(Debug, Clone, PartialEq)]
 pub struct ExportObjT {
     pub time: f64,
+    pub params: Option<alloc::vec::Vec<ParamValueT>>,
 }
 
 impl Default for ExportObjT {
     fn default() -> Self {
         Self {
             time: 0.0,
+            params: None,
         }
     }
 }
@@ -134,8 +160,12 @@ impl ExportObjT {
         _fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>
     ) -> ::flatbuffers::WIPOffset<ExportObj<'b>> {
         let time = self.time;
+        let params = self.params.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         ExportObj::create(_fbb, &ExportObjArgs{
             time,
+            params,
         })
     }
 }

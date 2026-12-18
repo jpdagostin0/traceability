@@ -7,7 +7,7 @@ const at = (href: string) => new URL(href) as unknown as Location;
 
 describe('parseEmbedOptions', () => {
   it('defaults to autoplay, loop, controls and orbit on, start 0, the viewer theme', () => {
-    expect(parseEmbedOptions('')).toEqual({ autoplay: true, loop: true, controls: true, start: 0, theme: 'auto', interactive: true });
+    expect(parseEmbedOptions('')).toEqual({ autoplay: true, loop: true, controls: true, start: 0, theme: 'auto', interactive: true, params: true });
   });
 
   it('reads flags in several spellings and ignores bad values', () => {
@@ -28,10 +28,11 @@ describe('embedHash', () => {
     expect(embedHash(defaultEmbedOptions)).toBe('#/embed?theme=auto');
     expect(embedHash({ ...defaultEmbedOptions, theme: 'dark' })).toBe('#/embed?theme=dark');
     expect(embedHash({ ...defaultEmbedOptions, loop: false, start: 1.5, theme: 'light' })).toBe('#/embed?loop=0&t=1.5&theme=light');
+    expect(embedHash({ ...defaultEmbedOptions, params: false })).toBe('#/embed?theme=auto&params=0');
   });
 
   it('round-trips through the route', () => {
-    const options: EmbedOptions = { autoplay: false, loop: false, controls: false, start: 3, theme: 'dark', interactive: false };
+    const options: EmbedOptions = { autoplay: false, loop: false, controls: false, start: 3, theme: 'dark', interactive: false, params: false };
     expect(parseRoute(embedHash(options))).toEqual({ page: 'embed', options });
     expect(parseRoute(embedHash(defaultEmbedOptions))).toEqual({ page: 'embed', options: defaultEmbedOptions });
     for (const theme of ['auto', 'dark', 'light'] as const) {

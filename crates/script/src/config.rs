@@ -11,8 +11,10 @@ use crate::annotate::AutoOptions;
 use crate::error::{CHUNK, ScriptError};
 use crate::mesh::{Grid, MAX_SEGMENTS};
 
+mod params;
 mod view;
 
+pub use params::{Param, ParamKind, ParamValue};
 pub use view::{Projection, Shading, ViewOptions};
 
 /// An orbit camera pinned at a time on the timeline (`t.camera`).
@@ -114,6 +116,22 @@ pub struct Config {
     /// @lua Config.view
     /// @return `table|string` Defaults to `{ projection = 'perspective', orbit = true, grid = true, shading = 'lit' }`.
     pub view: ViewOptions,
+
+    /// @brief Scene parameters the page shows as sliders, checkboxes and choices.
+    ///
+    /// A list, in the order the controls appear, of one table per
+    /// parameter whose first element is its name:
+    /// `{ 'r', label = 'Radius', min = 0.5, max = 2, step = 0.1, default = 1 }`
+    /// is a number (a slider; `step` defaults to a hundredth of the range,
+    /// `default` to `min`), `{ 'normals', default = true }` a boolean (a
+    /// checkbox) and `{ 'mode', choices = { 'wire', 'solid' }, default = 'solid' }`
+    /// a choice (`default` to the first). `label` is shown instead of the
+    /// name. Scripts read the values from `pipeline.params`; changing one on
+    /// the page evaluates the frame again without reloading the script.
+    ///
+    /// @lua Config.params
+    /// @return `table[]` Defaults to `{}`.
+    pub params: Vec<Param>,
 }
 
 impl Default for Config {
@@ -128,6 +146,7 @@ impl Default for Config {
             annotations: AutoOptions::default(),
             camera: Vec::new(),
             view: ViewOptions::default(),
+            params: Vec::new(),
         }
     }
 }
@@ -162,6 +181,7 @@ impl Config {
             .collect::<mlua::Result<Vec<_>>>()?;
         t.set("camera", lua.create_sequence_from(camera)?)?;
         t.set("view", self.view.to_table(lua)?)?;
+        t.set("params", params::to_table(lua, &self.params)?)?;
         Ok(t)
     }
 
@@ -210,6 +230,7 @@ impl Config {
             annotations: options,
             camera: camera_keys(t)?,
             view: ViewOptions::from_value(t.get("view")?)?,
+            params: params::read(t.get("params")?)?,
         })
     }
 }
@@ -465,6 +486,24 @@ mod tests {
             (c.view.projection, c.view.background, c.view.orbit),
             (Projection::Orthographic, Some(0x101010), true)
         );
+        let again = Config::from_table(&c.to_table(&lua).unwrap()).unwrap();
+        assert_eq!(again, c);
+    }
+
+    #[test]
+    fn round_trips_params() {
+        let lua = Lua::new();
+        let t = Config::default().to_table(&lua).unwrap();
+        lua.load(
+            "local t = ... t.params = {
+               { 'r', min = 0, max = 2, default = 1 }, { 'on', default = true },
+               { 'mode', choices = { 'a', 'b' }, default = 'b' },
+             }",
+        )
+        .call::<()>(&t)
+        .unwrap();
+        let c = Config::from_table(&t).unwrap();
+        assert_eq!(c.params.len(), 3);
         let again = Config::from_table(&c.to_table(&lua).unwrap()).unwrap();
         assert_eq!(again, c);
     }

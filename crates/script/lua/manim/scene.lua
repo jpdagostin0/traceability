@@ -31,6 +31,7 @@ function M.Scene(opts)
       phi = 0, theta = -PI / 2, focus = vec(), height = frame_height,
     },
     ambient = {},
+    params = {},
   }, Scene)
   s:_checkpoint()
   return s
@@ -351,7 +352,20 @@ function Scene:_contains()
   return not self.three_d and #self.camera_events == 0
 end
 
---- Fills the config table: duration, view and camera keys.
+--- A tracker following the scene parameter `name` (see `m.Parameter`). With
+--- `spec` (a `t.params` entry without the name) the scene also declares it,
+--- so `install` or `configure` add it to `t.params`.
+function Scene:param(name, spec)
+  if not spec then return M.Parameter(name) end
+  local entry = { name }
+  for k, v in pairs(spec) do entry[k] = v end
+  self.params[#self.params + 1] = entry
+  local default = spec.default
+  if default == nil then default = spec.min or (spec.choices and spec.choices[1]) end
+  return M.Parameter(name, default)
+end
+
+--- Fills the config table: duration, view, camera keys and parameters.
 function Scene:configure(t)
   self:_checkpoint()
   if self.title then t.title = self.title end
@@ -368,6 +382,7 @@ function Scene:configure(t)
   -- view instead of cropping its sides.
   if self:_contains() then t.view.frameAspect = self.frame_width / self.frame_height end
   t.camera = self:camera_keys()
+  if #self.params > 0 then t.params = self.params end
 end
 
 --- The checkpoint in effect at time `t`.

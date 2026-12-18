@@ -4,6 +4,7 @@ import { getColorMode } from '../theme/colorMode';
 import { palettes } from '../theme/monokai';
 import { calloutCode, calloutPlaceholder, labelCode, strokeCode } from '../viewport/annotations/code';
 import { cameraAt } from './cameraPath';
+import { resolveParams, sameParams } from './params';
 import { AnnotationLayer } from '../viewport/annotations/layer';
 import { LabelInput } from '../viewport/annotations/labelInput';
 import { CalloutOverlay } from '../viewport/overlay/callouts';
@@ -34,6 +35,7 @@ import type {
   Engine,
   EngineState,
   ObjExport,
+  ParamValues,
   Pen,
   ProjectFile,
   SceneShape,
@@ -63,6 +65,8 @@ const scriptTimeout = 5000;
 const maxTickStep = 0.25;
 /** Quiet milliseconds after the last annotation texture before stills count as stale. */
 const textureSettle = 300;
+/** Quiet milliseconds after the last parameter change before the timeline is sampled again. */
+const paramSettle = 250;
 
 /** Creates the engine and starts its script worker and view. */
 export function createEngine(options: EngineOptions = {}): Engine {
@@ -83,6 +87,7 @@ export function createEngine(options: EngineOptions = {}): Engine {
     camera: null,
     frameTime: null,
     sceneRevision: 0,
+    params: {},
   };
   const listeners = new Set<() => void>();
 
@@ -160,6 +165,19 @@ export function createEngine(options: EngineOptions = {}): Engine {
   let loopOverride: boolean | null = null;
   const looping = (info: ScriptInfo) => loopOverride ?? info.looping;
 
+  /** Parameter values set on the page, by name; `state.params` is what they give the loaded script. */
+  let paramsSet: ParamValues = {};
+  let paramTimer = 0;
+  const applyParams = () => {
+    const params = resolveParams(state.info?.params ?? [], paramsSet);
+    if (sameParams(params, state.params)) return;
+    set({ params, sceneRevision: state.sceneRevision + 1 });
+    if (!loaded) return;
+    requestFrame(state.time);
+    clearTimeout(paramTimer);
+    paramTimer = window.setTimeout(() => void requestSamples(), paramSettle);
+  };
+
   /** Set when the stage itself failed; good frames from the restarted worker keep the message up. */
   let stageFailed = false;
 
@@ -190,7 +208,7 @@ export function createEngine(options: EngineOptions = {}): Engine {
 
   const pumpFrame = async () => {
     if (evaluating || loading || !loaded || wantTime === null) return;
-    const call: ScriptCall = { kind: 'evaluate', time: wantTime };
+    const call: ScriptCall = { kind: 'evaluate', time: wantTime, params: state.params };
     const ofGeneration = generation;
     wantTime = null;
     evaluating = true;
@@ -228,7 +246,7 @@ export function createEngine(options: EngineOptions = {}): Engine {
   };
 
   const requestSamples = async () => {
-    const call: ScriptCall = { kind: 'sample', samples: timelineSamples };
+    const call: ScriptCall = { kind: 'sample', samples: timelineSamples, params: state.params };
     const ofGeneration = generation;
     try {
       const { response } = await script.request(call);
@@ -263,7 +281,8 @@ export function createEngine(options: EngineOptions = {}): Engine {
       const info = decodeInfo(response);
       const time = Math.min(Math.max(state.time, 0), info.duration);
       // Reloading the same source after a worker restart changes nothing a still shows.
-      set({ info, time, ...(reloaded && !evaluate ? {} : { sceneRevision: state.sceneRevision + 1 }) });
+      const params = resolveParams(info.params, paramsSet);
+      set({ info, time, params, ...(reloaded && !evaluate ? {} : { sceneRevision: state.sceneRevision + 1 }) });
       if (!evaluate || ofGeneration !== generation || pendingSource !== null) return;
       requestFrame(time);
       void requestSamples();
@@ -374,7 +393,7 @@ export function createEngine(options: EngineOptions = {}): Engine {
   const stillFrame = async (time: number): Promise<Uint8Array> => {
     for (;;) {
       await whenRenderable();
-      const call: ScriptCall = { kind: 'evaluate', time };
+      const call: ScriptCall = { kind: 'evaluate', time, params: state.params };
       try {
         const { bytes, response } = await script.request(call);
         const problem = responseError(response);
@@ -479,7 +498,7 @@ export function createEngine(options: EngineOptions = {}): Engine {
     },
     async exportObj(): Promise<ObjExport> {
       if (!loaded) throw new Error('No script is loaded.');
-      const { response } = await script.request({ kind: 'export', time: state.time });
+      const { response } = await script.request({ kind: 'export', time: state.time, params: state.params });
       const problem = responseError(response);
       if (problem) throw new Error(problem.message);
       return decodeObj(response);
@@ -519,6 +538,15 @@ export function createEngine(options: EngineOptions = {}): Engine {
         const still = await renderOne(spec, options);
         return new ImageData(new Uint8ClampedArray(still.rgba), still.width, still.height);
       }),
+    setParam(name, value) {
+      paramsSet = { ...paramsSet, [name]: value };
+      applyParams();
+    },
+    setParams(values) {
+      paramsSet = { ...values };
+      applyParams();
+    },
+    getParams: () => ({ specs: state.info?.params ?? [], values: state.params }),
   };
 
   engine.setDark(getColorMode() === 'dark');

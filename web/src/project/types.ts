@@ -1,4 +1,4 @@
-import type { Annotations, CameraPose, ProjectFile } from '../engine/types';
+import type { Annotations, CameraPose, ParamValues, ProjectFile } from '../engine/types';
 
 /** Everything a share link carries, as `schema/project.fbs` `Project`. */
 export interface SharedProject {
@@ -10,6 +10,8 @@ export interface SharedProject {
   time: number;
   /** Null when the view never reported a camera. */
   camera: CameraPose | null;
+  /** Scene parameter values; parameters left out take the script's defaults. */
+  params: ParamValues;
 }
 
 /** The newest `Project.version` this build understands. */

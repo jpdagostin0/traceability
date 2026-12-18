@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { ParamValue, ParamValueT } from './param-value.js';
 
 
 /**
@@ -32,12 +33,42 @@ time():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
 }
 
+/**
+ * Scene parameter values set on the page; parameters left out (or given
+ * a value they do not accept) take their defaults.
+ */
+params(index: number, obj?:ParamValue):ParamValue|null {
+  const offset = this.bb!.__offset(this.bb_pos, 6);
+  return offset ? (obj || new ParamValue()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+paramsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 6);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startEvaluate(builder:flatbuffers.Builder) {
-  builder.startObject(1);
+  builder.startObject(2);
 }
 
 static addTime(builder:flatbuffers.Builder, time:number) {
   builder.addFieldFloat64(0, time, 0.0);
+}
+
+static addParams(builder:flatbuffers.Builder, paramsOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(1, paramsOffset, 0);
+}
+
+static createParamsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startParamsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
 }
 
 static endEvaluate(builder:flatbuffers.Builder):flatbuffers.Offset {
@@ -45,33 +76,40 @@ static endEvaluate(builder:flatbuffers.Builder):flatbuffers.Offset {
   return offset;
 }
 
-static createEvaluate(builder:flatbuffers.Builder, time:number):flatbuffers.Offset {
+static createEvaluate(builder:flatbuffers.Builder, time:number, paramsOffset:flatbuffers.Offset):flatbuffers.Offset {
   Evaluate.startEvaluate(builder);
   Evaluate.addTime(builder, time);
+  Evaluate.addParams(builder, paramsOffset);
   return Evaluate.endEvaluate(builder);
 }
 
 unpack(): EvaluateT {
   return new EvaluateT(
-    this.time()
+    this.time(),
+    this.bb!.createObjList<ParamValue, ParamValueT>(this.params.bind(this), this.paramsLength())
   );
 }
 
 
 unpackTo(_o: EvaluateT): void {
   _o.time = this.time();
+  _o.params = this.bb!.createObjList<ParamValue, ParamValueT>(this.params.bind(this), this.paramsLength());
 }
 }
 
 export class EvaluateT implements flatbuffers.IGeneratedObject {
 constructor(
-  public time: number = 0.0
+  public time: number = 0.0,
+  public params: (ParamValueT)[] = []
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
+  const params = Evaluate.createParamsVector(builder, builder.createObjectOffsetList(this.params));
+
   return Evaluate.createEvaluate(builder,
-    this.time
+    this.time,
+    params
   );
 }
 }

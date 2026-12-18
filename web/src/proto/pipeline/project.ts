@@ -5,6 +5,7 @@
 import * as flatbuffers from 'flatbuffers';
 
 import { CameraPose, CameraPoseT } from './camera-pose.js';
+import { ParamValue, ParamValueT } from './param-value.js';
 import { ProjectFile, ProjectFileT } from './project-file.js';
 import { Stroke, StrokeT } from './stroke.js';
 import { UserLabel, UserLabelT } from './user-label.js';
@@ -93,8 +94,21 @@ camera(obj?:CameraPose):CameraPose|null {
   return offset ? (obj || new CameraPose()).__init(this.bb_pos + offset, this.bb!) : null;
 }
 
+/**
+ * Scene parameter values set on the page; absent ones take the script's defaults.
+ */
+params(index: number, obj?:ParamValue):ParamValue|null {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? (obj || new ParamValue()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+paramsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startProject(builder:flatbuffers.Builder) {
-  builder.startObject(8);
+  builder.startObject(9);
 }
 
 static addVersion(builder:flatbuffers.Builder, version:number) {
@@ -165,6 +179,22 @@ static addCamera(builder:flatbuffers.Builder, cameraOffset:flatbuffers.Offset) {
   builder.addFieldStruct(7, cameraOffset, 0);
 }
 
+static addParams(builder:flatbuffers.Builder, paramsOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(8, paramsOffset, 0);
+}
+
+static createParamsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startParamsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endProject(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
@@ -180,7 +210,8 @@ unpack(): ProjectT {
     this.bb!.createObjList<Stroke, StrokeT>(this.strokes.bind(this), this.strokesLength()),
     this.bb!.createObjList<UserLabel, UserLabelT>(this.labels.bind(this), this.labelsLength()),
     this.time(),
-    (this.camera() !== null ? this.camera()!.unpack() : null)
+    (this.camera() !== null ? this.camera()!.unpack() : null),
+    this.bb!.createObjList<ParamValue, ParamValueT>(this.params.bind(this), this.paramsLength())
   );
 }
 
@@ -194,6 +225,7 @@ unpackTo(_o: ProjectT): void {
   _o.labels = this.bb!.createObjList<UserLabel, UserLabelT>(this.labels.bind(this), this.labelsLength());
   _o.time = this.time();
   _o.camera = (this.camera() !== null ? this.camera()!.unpack() : null);
+  _o.params = this.bb!.createObjList<ParamValue, ParamValueT>(this.params.bind(this), this.paramsLength());
 }
 }
 
@@ -206,7 +238,8 @@ constructor(
   public strokes: (StrokeT)[] = [],
   public labels: (UserLabelT)[] = [],
   public time: number = 0.0,
-  public camera: CameraPoseT|null = null
+  public camera: CameraPoseT|null = null,
+  public params: (ParamValueT)[] = []
 ){}
 
 
@@ -216,6 +249,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const files = Project.createFilesVector(builder, builder.createObjectOffsetList(this.files));
   const strokes = Project.createStrokesVector(builder, builder.createObjectOffsetList(this.strokes));
   const labels = Project.createLabelsVector(builder, builder.createObjectOffsetList(this.labels));
+  const params = Project.createParamsVector(builder, builder.createObjectOffsetList(this.params));
 
   Project.startProject(builder);
   Project.addVersion(builder, this.version);
@@ -226,6 +260,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   Project.addLabels(builder, labels);
   Project.addTime(builder, this.time);
   Project.addCamera(builder, (this.camera !== null ? this.camera!.pack(builder) : 0));
+  Project.addParams(builder, params);
 
   return Project.endProject(builder);
 }

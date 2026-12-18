@@ -30,6 +30,7 @@ function sample(): SharedProject {
     },
     time: 2.75,
     camera: { focus: [0.5, -1, 2], yaw: 0.75, pitch: 0.25, radius: 6 },
+    params: { R: 1.65, formulas: false, color: 'orange' },
   };
 }
 
@@ -38,6 +39,7 @@ function expectSame(actual: SharedProject, expected: SharedProject) {
   expect(actual.lua).toBe(expected.lua);
   expect(actual.time).toBe(expected.time);
   expect(actual.camera).toEqual(expected.camera);
+  expect(actual.params).toEqual(expected.params);
   expect(actual.files.map((file) => file.path)).toEqual(expected.files.map((file) => file.path));
   actual.files.forEach((file, i) => expect(Array.from(file.data)).toEqual(Array.from(expected.files[i]!.data)));
   expect(actual.annotations.labels).toEqual(expected.annotations.labels);
@@ -61,6 +63,14 @@ describe('project buffer', () => {
   it('keeps a missing camera missing', () => {
     const project = { ...sample(), camera: null };
     expect(decodeProject(encodeProject(project)).camera).toBeNull();
+  });
+
+  it('reads projects from before scene parameters with none set', () => {
+    const builder = new Builder();
+    Project.startProject(builder);
+    Project.addTime(builder, 1);
+    builder.finish(Project.endProject(builder));
+    expect(decodeProject(builder.asUint8Array()).params).toEqual({});
   });
 
   it('rejects newer versions', () => {

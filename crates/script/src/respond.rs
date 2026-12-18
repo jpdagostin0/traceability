@@ -3,7 +3,7 @@
 use pipeline_proto as proto;
 use pipeline_proto::flatbuffers::{FlatBufferBuilder, UnionWIPOffset, WIPOffset, root};
 
-use crate::config::{CameraKey, Projection, Shading, ViewOptions};
+use crate::config::{CameraKey, Param, ParamKind, ParamValue, Projection, Shading, ViewOptions};
 use crate::error::ScriptError;
 use crate::files::Files;
 use crate::frame::{Callout, Frame, Label, Shape, Stroke};
@@ -100,15 +100,18 @@ fn execute(
         let info = runtime.load(load.source())?;
         Ok((R::ScriptInfo, script_info(b, info).as_union_value()))
     } else if let Some(evaluate) = request.body_as_evaluate() {
+        runtime.set_params(param_values(evaluate.params()));
         let frame = runtime.frame(evaluate.time())?;
         Ok((R::Frame, frame_table(b, frame).as_union_value()))
     } else if let Some(sample) = request.body_as_sample_timeline() {
+        runtime.set_params(param_values(sample.params()));
         let samples = runtime.sample(sample.samples())?;
         Ok((
             R::TimelineSamples,
             timeline_samples(b, &samples).as_union_value(),
         ))
     } else if let Some(export) = request.body_as_export_obj() {
+        runtime.set_params(param_values(export.params()));
         let file = runtime.export_obj(export.time())?;
         Ok((R::ObjFile, obj_file(b, &file).as_union_value()))
     } else {
@@ -126,6 +129,31 @@ fn project_files(load: proto::LoadScript) -> Result<Files, ScriptError> {
         files.insert(file.path(), data).map_err(ScriptError::new)?;
     }
     Ok(files)
+}
+
+type ParamValues<'a> = Option<
+    pipeline_proto::flatbuffers::Vector<
+        'a,
+        pipeline_proto::flatbuffers::ForwardsUOffset<proto::ParamValue<'a>>,
+    >,
+>;
+
+/// The page's parameter values.
+fn param_values(values: ParamValues) -> Vec<(String, ParamValue)> {
+    values
+        .iter()
+        .flatten()
+        .map(|v| {
+            let value = match v.kind() {
+                proto::ParamKind::Boolean => ParamValue::Boolean(v.flag()),
+                proto::ParamKind::Choice => {
+                    ParamValue::Choice(v.choice().unwrap_or_default().to_owned())
+                }
+                _ => ParamValue::Number(v.number()),
+            };
+            (v.name().to_owned(), value)
+        })
+        .collect()
 }
 
 fn easing(easing: Easing) -> proto::Easing {
@@ -190,6 +218,13 @@ fn script_info<'a>(
         })
         .collect();
     let camera = b.create_vector(&camera);
+    let params: Vec<_> = info
+        .config
+        .params
+        .iter()
+        .map(|p| param_table(b, p))
+        .collect();
+    let params = b.create_vector(&params);
     let title = b.create_string(&info.config.title);
     proto::ScriptInfo::create(
         b,
@@ -200,8 +235,66 @@ fn script_info<'a>(
             looping: info.config.looping,
             tracks: Some(tracks),
             camera: Some(camera),
+            params: Some(params),
         },
     )
+}
+
+fn param_table<'a>(b: &mut FlatBufferBuilder<'a>, param: &Param) -> WIPOffset<proto::Param<'a>> {
+    let default = param_value_table(b, &param.name, &param.default_value());
+    let (kind, min, max, step, choices) = match &param.kind {
+        &ParamKind::Number { min, max, step, .. } => {
+            (proto::ParamKind::Number, min, max, step, None)
+        }
+        ParamKind::Boolean { .. } => (proto::ParamKind::Boolean, 0.0, 0.0, 0.0, None),
+        ParamKind::Choice { choices, .. } => {
+            let choices: Vec<_> = choices.iter().map(|c| b.create_string(c)).collect();
+            let choices = b.create_vector(&choices);
+            (proto::ParamKind::Choice, 0.0, 0.0, 0.0, Some(choices))
+        }
+    };
+    let name = b.create_string(&param.name);
+    let label = b.create_string(&param.label);
+    proto::Param::create(
+        b,
+        &proto::ParamArgs {
+            name: Some(name),
+            label: Some(label),
+            kind,
+            min,
+            max,
+            step,
+            choices,
+            default: Some(default),
+        },
+    )
+}
+
+fn param_value_table<'a>(
+    b: &mut FlatBufferBuilder<'a>,
+    name: &str,
+    value: &ParamValue,
+) -> WIPOffset<proto::ParamValue<'a>> {
+    let name = b.create_string(name);
+    let mut args = proto::ParamValueArgs {
+        name: Some(name),
+        ..Default::default()
+    };
+    match value {
+        ParamValue::Number(n) => {
+            args.kind = proto::ParamKind::Number;
+            args.number = *n;
+        }
+        ParamValue::Boolean(flag) => {
+            args.kind = proto::ParamKind::Boolean;
+            args.flag = *flag;
+        }
+        ParamValue::Choice(choice) => {
+            args.kind = proto::ParamKind::Choice;
+            args.choice = Some(b.create_string(choice));
+        }
+    }
+    proto::ParamValue::create(b, &args)
 }
 
 fn camera_pose(key: &CameraKey) -> proto::CameraPose {

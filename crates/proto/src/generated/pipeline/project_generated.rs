@@ -28,6 +28,7 @@ impl<'a> Project<'a> {
     pub const VT_LABELS: ::flatbuffers::VOffsetT = 14;
     pub const VT_TIME: ::flatbuffers::VOffsetT = 16;
     pub const VT_CAMERA: ::flatbuffers::VOffsetT = 18;
+    pub const VT_PARAMS: ::flatbuffers::VOffsetT = 20;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -41,6 +42,7 @@ impl<'a> Project<'a> {
     ) -> ::flatbuffers::WIPOffset<Project<'bldr>> {
         let mut builder = ProjectBuilder::new(_fbb);
         builder.add_time(args.time);
+        if let Some(x) = args.params { builder.add_params(x); }
         if let Some(x) = args.camera { builder.add_camera(x); }
         if let Some(x) = args.labels { builder.add_labels(x); }
         if let Some(x) = args.strokes { builder.add_strokes(x); }
@@ -72,6 +74,9 @@ impl<'a> Project<'a> {
         let camera = self.camera().map(|x| {
             x.unpack()
         });
+        let params = self.params().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         ProjectT {
             version,
             latex,
@@ -81,6 +86,7 @@ impl<'a> Project<'a> {
             labels,
             time,
             camera,
+            params,
         }
     }
 
@@ -149,6 +155,15 @@ impl<'a> Project<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<CameraPose>(Project::VT_CAMERA, None)}
     }
+
+    /// Scene parameter values set on the page; absent ones take the script's defaults.
+    #[inline]
+    pub fn params(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ParamValue<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ParamValue>>>>(Project::VT_PARAMS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for Project<'_> {
@@ -165,6 +180,7 @@ impl ::flatbuffers::Verifiable for Project<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<UserLabel>>>>("labels", Self::VT_LABELS, false)?
             .visit_field::<f64>("time", Self::VT_TIME, false)?
             .visit_field::<CameraPose>("camera", Self::VT_CAMERA, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<ParamValue>>>>("params", Self::VT_PARAMS, false)?
             .finish();
         Ok(())
     }
@@ -179,6 +195,7 @@ pub struct ProjectArgs<'a> {
     pub labels: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<UserLabel<'a>>>>>,
     pub time: f64,
     pub camera: Option<&'a CameraPose>,
+    pub params: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<ParamValue<'a>>>>>,
 }
 
 impl<'a> Default for ProjectArgs<'a> {
@@ -193,6 +210,7 @@ impl<'a> Default for ProjectArgs<'a> {
             labels: None,
             time: 0.0,
             camera: None,
+            params: None,
         }
     }
 }
@@ -244,6 +262,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ProjectBuilder<'a, 'b, A> {
     }
 
     #[inline]
+    pub fn add_params(&mut self, params: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<ParamValue<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(Project::VT_PARAMS, params);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ProjectBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ProjectBuilder {
@@ -270,6 +293,7 @@ impl ::core::fmt::Debug for Project<'_> {
         ds.field("labels", &self.labels());
         ds.field("time", &self.time());
         ds.field("camera", &self.camera());
+        ds.field("params", &self.params());
         ds.finish()
     }
 }
@@ -285,6 +309,7 @@ pub struct ProjectT {
     pub labels: Option<alloc::vec::Vec<UserLabelT>>,
     pub time: f64,
     pub camera: Option<CameraPoseT>,
+    pub params: Option<alloc::vec::Vec<ParamValueT>>,
 }
 
 impl Default for ProjectT {
@@ -298,6 +323,7 @@ impl Default for ProjectT {
             labels: None,
             time: 0.0,
             camera: None,
+            params: None,
         }
     }
 }
@@ -326,6 +352,9 @@ impl ProjectT {
         let time = self.time;
         let camera_tmp = self.camera.as_ref().map(|x| x.pack());
         let camera = camera_tmp.as_ref();
+        let params = self.params.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         Project::create(_fbb, &ProjectArgs{
             version,
             latex,
@@ -335,6 +364,7 @@ impl ProjectT {
             labels,
             time,
             camera,
+            params,
         })
     }
 }

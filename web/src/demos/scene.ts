@@ -21,5 +21,6 @@ export function chapterProject(content: ChapterContent): SharedProject {
     annotations: { strokes: [], labels: [] },
     time: 0,
     camera: null,
+    params: {},
   };
 }

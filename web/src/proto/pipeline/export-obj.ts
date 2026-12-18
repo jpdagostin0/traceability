@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { ParamValue, ParamValueT } from './param-value.js';
 
 
 /**
@@ -32,12 +33,41 @@ time():number {
   return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
 }
 
+/**
+ * As in `Evaluate`.
+ */
+params(index: number, obj?:ParamValue):ParamValue|null {
+  const offset = this.bb!.__offset(this.bb_pos, 6);
+  return offset ? (obj || new ParamValue()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+paramsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 6);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startExportObj(builder:flatbuffers.Builder) {
-  builder.startObject(1);
+  builder.startObject(2);
 }
 
 static addTime(builder:flatbuffers.Builder, time:number) {
   builder.addFieldFloat64(0, time, 0.0);
+}
+
+static addParams(builder:flatbuffers.Builder, paramsOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(1, paramsOffset, 0);
+}
+
+static createParamsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startParamsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
 }
 
 static endExportObj(builder:flatbuffers.Builder):flatbuffers.Offset {
@@ -45,33 +75,40 @@ static endExportObj(builder:flatbuffers.Builder):flatbuffers.Offset {
   return offset;
 }
 
-static createExportObj(builder:flatbuffers.Builder, time:number):flatbuffers.Offset {
+static createExportObj(builder:flatbuffers.Builder, time:number, paramsOffset:flatbuffers.Offset):flatbuffers.Offset {
   ExportObj.startExportObj(builder);
   ExportObj.addTime(builder, time);
+  ExportObj.addParams(builder, paramsOffset);
   return ExportObj.endExportObj(builder);
 }
 
 unpack(): ExportObjT {
   return new ExportObjT(
-    this.time()
+    this.time(),
+    this.bb!.createObjList<ParamValue, ParamValueT>(this.params.bind(this), this.paramsLength())
   );
 }
 
 
 unpackTo(_o: ExportObjT): void {
   _o.time = this.time();
+  _o.params = this.bb!.createObjList<ParamValue, ParamValueT>(this.params.bind(this), this.paramsLength());
 }
 }
 
 export class ExportObjT implements flatbuffers.IGeneratedObject {
 constructor(
-  public time: number = 0.0
+  public time: number = 0.0,
+  public params: (ParamValueT)[] = []
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
+  const params = ExportObj.createParamsVector(builder, builder.createObjectOffsetList(this.params));
+
   return ExportObj.createExportObj(builder,
-    this.time
+    this.time,
+    params
   );
 }
 }

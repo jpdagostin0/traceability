@@ -1,6 +1,7 @@
 //! The built-in `manim` library: rate functions, scene timing, and the
 //! state of mobjects at any time under Create, Transform and ApplyMatrix.
 
+use pipeline_script::config::ParamValue;
 use pipeline_script::{Frame, Runtime};
 
 /// Loads `body` after `local m = require 'manim'` and returns the runtime
@@ -213,6 +214,44 @@ fn trackers_drive_redrawn_mobjects() {
     assert!(centre(0.5, &mut runtime).abs() < 1e-4);
     assert!((centre(2.0, &mut runtime) - 2.0).abs() < 1e-4);
     assert!((centre(3.0, &mut runtime) - 4.0).abs() < 1e-4);
+}
+
+#[test]
+fn parameters_drive_redrawn_mobjects() {
+    let (mut runtime, logs) = load(
+        "local scene = m.Scene()
+         local x = scene:param('x', { label = 'Position', min = -4, max = 4, step = 0.5, default = 1 })
+         local shown = m.Parameter('shown')
+         local dot = m.always_redraw(function()
+           return m.Dot({ shown:get_value() and x:get_value() or -x:get_value(), 0, 0 })
+         end)
+         scene:add(dot)
+         scene:wait(2)
+         print(x:get_value(), pcall(x.set_value, x, 2))
+         function pipeline.conf(t) table.insert(t.params, { 'shown', default = true }) end
+         scene:install()",
+    );
+    assert_eq!(logs.len(), 1);
+    assert!(logs[0].starts_with("1\tfalse\t"), "{logs:?}");
+    assert!(logs[0].contains("is set on the page"), "{logs:?}");
+    let params = &runtime.info().unwrap().config.params;
+    let names: Vec<_> = params
+        .iter()
+        .map(|p| (p.name.as_str(), p.label.as_str()))
+        .collect();
+    assert_eq!(names, [("x", "Position"), ("shown", "shown")]);
+    let centre = |runtime: &mut Runtime| {
+        let (lo, hi) = bounds(runtime.frame(1.0).unwrap());
+        (lo[0] + hi[0]) / 2.0
+    };
+    assert!((centre(&mut runtime) - 1.0).abs() < 1e-4);
+    runtime.set_params(vec![("x".into(), ParamValue::Number(3.0))]);
+    assert!((centre(&mut runtime) - 3.0).abs() < 1e-4);
+    runtime.set_params(vec![
+        ("x".into(), ParamValue::Number(2.5)),
+        ("shown".into(), ParamValue::Boolean(false)),
+    ]);
+    assert!((centre(&mut runtime) + 2.5).abs() < 1e-4);
 }
 
 #[test]

@@ -24,4 +24,6 @@ table Project {
   time: double;
   /// The viewport camera; absent when the view never reported one.
   camera: CameraPose;
+  /// Scene parameter values set on the page; absent ones take the script's defaults.
+  params: [ParamValue];
 }

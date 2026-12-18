@@ -1,4 +1,4 @@
-import type { Annotations, Engine, ProjectFile, Tool, ViewSpec } from '../engine/types';
+import type { Annotations, Engine, ParamValues, ProjectFile, Tool, ViewSpec } from '../engine/types';
 import type { FileStore } from '../files/types';
 import { editorText } from '../shell/editorText';
 import { showWhenReady } from './open';
@@ -16,6 +16,7 @@ interface Saved {
   tool: Tool;
   annotations: Annotations;
   view: ViewSpec | null;
+  params: ParamValues;
 }
 
 /** How long a scene may take to load and show its first frame. */
@@ -62,7 +63,7 @@ export const engineLease = {
   acquire(engine: Engine) {
     if (saved) return;
     engine.pause();
-    saved = { tool: engine.getState().tool, annotations: engine.getAnnotations(), view: engine.captureView() };
+    saved = { tool: engine.getState().tool, annotations: engine.getAnnotations(), view: engine.captureView(), params: engine.getState().params };
     restoreView = true;
     // Drawing tools would write into the playground's script.
     engine.setTool('orbit');
@@ -78,6 +79,8 @@ export const engineLease = {
     if (shown?.key === scene.key) return shown.ready;
     engine.pause();
     engine.seek(0);
+    // Every scene opens with its own defaults.
+    engine.setParams({});
     const ready = firstFrame(engine);
     // In this order every load runs the new source, so `info` never belongs to the old one.
     engine.setSource(scene.lua);
@@ -94,7 +97,7 @@ export const engineLease = {
     restoreView = false;
   },
 
-  /** Gives the engine back to the playground: its script, files, tool, annotations and view. */
+  /** Gives the engine back to the playground: its script, files, tool, annotations, view and parameter values. */
   async release(engine: Engine, store: FileStore) {
     if (!saved) return;
     const previous = saved;
@@ -102,6 +105,7 @@ export const engineLease = {
     shown = null;
     engine.pause();
     engine.setTool(previous.tool);
+    engine.setParams(restoreView ? previous.params : {});
     if (restoreView) await projectSession.replacing(async () => engine.setAnnotations(previous.annotations));
     const files = await store.snapshot();
     // Taken again while the files were read: the new holder owns the engine now.

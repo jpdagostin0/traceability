@@ -36,6 +36,27 @@ export interface CameraKeyframe {
   pose: CameraPose;
 }
 
+/** A scene parameter's value: a number (slider), boolean (checkbox) or string (choice). */
+export type ParamValue = number | boolean | string;
+
+/** Scene parameter values by name. */
+export type ParamValues = Record<string, ParamValue>;
+
+/** A scene parameter declared in `t.params`, as `schema/script.fbs` `Param`. */
+export type ParamSpec = { name: string; label: string } & (
+  | { kind: 'number'; min: number; max: number; step: number; default: number }
+  | { kind: 'boolean'; default: boolean }
+  | { kind: 'choice'; choices: string[]; default: string }
+);
+
+/** The loaded script's parameters and the values its frames use. */
+export interface SceneParams {
+  /** In the order the script declares them. */
+  specs: ParamSpec[];
+  /** One value per spec, by name. */
+  values: ParamValues;
+}
+
 /** What a loaded script declares about its timeline. */
 export interface ScriptInfo {
   title: string;
@@ -46,6 +67,8 @@ export interface ScriptInfo {
   tracks: Track[];
   /** Camera keyframes sorted by time; empty when the script sets none. */
   camera: CameraKeyframe[];
+  /** Scene parameters (`t.params`) in declaration order. */
+  params: ParamSpec[];
 }
 
 /** Measurements of the frame currently on screen. */
@@ -215,6 +238,11 @@ export interface EngineState {
    * from an older revision are stale.
    */
   sceneRevision: number;
+  /**
+   * The value of each of `info.params` frames are evaluated with: set by
+   * `setParam`/`setParams`, else the default. Empty until a script loaded.
+   */
+  params: ParamValues;
 }
 
 /** A Wavefront OBJ file ready to download. */
@@ -299,4 +327,16 @@ export interface Engine {
 
   /** The current view (time, camera, annotations) as a PNG of the given size. */
   exportPng(options: StillOptions): Promise<Blob>;
+
+  /**
+   * Sets a scene parameter and evaluates the frame again, without reloading
+   * the script. Numbers are clamped and snapped to the step; a value of the
+   * wrong kind, or for a name the script does not declare, is kept for later
+   * loads but leaves the frame alone. The change shows in `state.params`.
+   */
+  setParam(name: string, value: ParamValue): void;
+  /** Replaces every value set with `setParam` (`{}` puts back the defaults). */
+  setParams(values: ParamValues): void;
+  /** The loaded script's parameters and current values; changes come through `subscribe`. */
+  getParams(): SceneParams;
 }

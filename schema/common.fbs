@@ -46,3 +46,21 @@ struct CameraPose {
   pitch: float;
   radius: float;
 }
+
+/// What a scene parameter (`t.params`) holds: a number (a slider), a
+/// boolean (a checkbox) or one of a list of strings (a choice).
+enum ParamKind: ubyte {
+  Number,
+  Boolean,
+  Choice,
+}
+
+/// The value of a scene parameter: `number`, `flag` or `choice`, as `kind`
+/// says.
+table ParamValue {
+  name: string (required);
+  kind: ParamKind;
+  number: double;
+  flag: bool;
+  choice: string;
+}

@@ -4,6 +4,7 @@
 
 import * as flatbuffers from 'flatbuffers';
 
+import { ParamValue, ParamValueT } from './param-value.js';
 
 
 /**
@@ -33,12 +34,41 @@ samples():number {
   return offset ? this.bb!.readUint32(this.bb_pos + offset) : 128;
 }
 
+/**
+ * As in `Evaluate`.
+ */
+params(index: number, obj?:ParamValue):ParamValue|null {
+  const offset = this.bb!.__offset(this.bb_pos, 6);
+  return offset ? (obj || new ParamValue()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+paramsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 6);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startSampleTimeline(builder:flatbuffers.Builder) {
-  builder.startObject(1);
+  builder.startObject(2);
 }
 
 static addSamples(builder:flatbuffers.Builder, samples:number) {
   builder.addFieldInt32(0, samples, 128);
+}
+
+static addParams(builder:flatbuffers.Builder, paramsOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(1, paramsOffset, 0);
+}
+
+static createParamsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startParamsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
 }
 
 static endSampleTimeline(builder:flatbuffers.Builder):flatbuffers.Offset {
@@ -46,33 +76,40 @@ static endSampleTimeline(builder:flatbuffers.Builder):flatbuffers.Offset {
   return offset;
 }
 
-static createSampleTimeline(builder:flatbuffers.Builder, samples:number):flatbuffers.Offset {
+static createSampleTimeline(builder:flatbuffers.Builder, samples:number, paramsOffset:flatbuffers.Offset):flatbuffers.Offset {
   SampleTimeline.startSampleTimeline(builder);
   SampleTimeline.addSamples(builder, samples);
+  SampleTimeline.addParams(builder, paramsOffset);
   return SampleTimeline.endSampleTimeline(builder);
 }
 
 unpack(): SampleTimelineT {
   return new SampleTimelineT(
-    this.samples()
+    this.samples(),
+    this.bb!.createObjList<ParamValue, ParamValueT>(this.params.bind(this), this.paramsLength())
   );
 }
 
 
 unpackTo(_o: SampleTimelineT): void {
   _o.samples = this.samples();
+  _o.params = this.bb!.createObjList<ParamValue, ParamValueT>(this.params.bind(this), this.paramsLength());
 }
 }
 
 export class SampleTimelineT implements flatbuffers.IGeneratedObject {
 constructor(
-  public samples: number = 128
+  public samples: number = 128,
+  public params: (ParamValueT)[] = []
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
+  const params = SampleTimeline.createParamsVector(builder, builder.createObjectOffsetList(this.params));
+
   return SampleTimeline.createSampleTimeline(builder,
-    this.samples
+    this.samples,
+    params
   );
 }
 }

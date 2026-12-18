@@ -1,5 +1,6 @@
 import { Builder, ByteBuffer } from 'flatbuffers';
-import type { Annotations, CameraPose, ProjectFile, Stroke, UserLabel } from '../engine/types';
+import { decodeParamValue, paramValues } from '../engine/messages';
+import type { Annotations, CameraPose, ParamValues, ProjectFile, Stroke, UserLabel } from '../engine/types';
 import {
   CameraPose as CameraPoseFb,
   Project,
@@ -28,6 +29,7 @@ export function encodeProject(project: SharedProject): Uint8Array {
   const filesVector = Project.createFilesVector(builder, files);
   const strokesVector = Project.createStrokesVector(builder, strokes);
   const labelsVector = Project.createLabelsVector(builder, labels);
+  const paramsVector = Project.createParamsVector(builder, builder.createObjectOffsetList(paramValues(project.params)));
 
   Project.startProject(builder);
   Project.addVersion(builder, projectVersion);
@@ -38,6 +40,7 @@ export function encodeProject(project: SharedProject): Uint8Array {
   Project.addLabels(builder, labelsVector);
   Project.addTime(builder, project.time);
   if (project.camera) Project.addCamera(builder, encodeCamera(builder, project.camera));
+  Project.addParams(builder, paramsVector);
   builder.finish(Project.endProject(builder));
   return builder.asUint8Array();
 }
@@ -82,6 +85,7 @@ export function decodeProject(bytes: Uint8Array): SharedProject {
       annotations: decodeAnnotations(project),
       time: project.time(),
       camera: decodeCamera(project.camera()),
+      params: decodeParams(project),
     };
   } catch (error) {
     if (error instanceof ProjectError) throw error;
@@ -114,6 +118,15 @@ function decodeAnnotations(project: Project): Annotations {
       return { u: label.u(), v: label.v(), text: label.text() ?? '', color: label.color() ?? '' };
     }),
   };
+}
+
+function decodeParams(project: Project): ParamValues {
+  const params: ParamValues = {};
+  for (let i = 0; i < project.paramsLength(); i++) {
+    const value = project.params(i)!;
+    params[value.name()] = decodeParamValue(value);
+  }
+  return params;
 }
 
 function decodeCamera(camera: CameraPoseFb | null): CameraPose | null {
