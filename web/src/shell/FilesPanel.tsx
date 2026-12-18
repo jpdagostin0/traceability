@@ -150,7 +150,7 @@ export const FilesPanel = memo(function FilesPanel() {
       onDrop={drop}
     >
       <div className="files-toolbar">
-        <button type="button" className="btn btn-sm btn-files-import" onClick={() => input.current?.click()} disabled={busy}>
+        <button type="button" className="btn btn-sm btn-outline-secondary" onClick={() => input.current?.click()} disabled={busy}>
           <i className="bi bi-upload" aria-hidden /> Import
         </button>
         <input ref={input} type="file" multiple hidden onChange={picked} data-testid="files-input" />
