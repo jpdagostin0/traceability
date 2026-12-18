@@ -170,28 +170,9 @@ trapped it is circling $(2\pi, 0)$, and it spirals down to the bottom.
 \end{figure}
 
 \section*{Exercises}
-\begin{enumerate}
-  \item Rewrite $\ddot x + 4\dot x + 3x = 0$ as a system like
-    \eqref{eq:system} and find its equilibrium.
-  \item Use one step of Euler's method with $\Delta t = 0.5$ to approximate
-    the pendulum ($g/L = 1$, $\mu = 0.3$) starting at
-    $(\theta, \omega) = (0, 2)$.
-  \item Undamped ($\mu = 0$), what is the smallest initial angular velocity
-    at $\theta = 0$ that carries the pendulum over the top?
-  \item How long does a $2\,$m pendulum take for one small swing back and
-    forth? ($g = 9.8\,\mathrm{m/s^2}$.)
-\end{enumerate}
-
-\subsection*{Answers}
-\begin{enumerate}
-  \item With $v = \dot x$: $(\dot x, \dot v) = (v, -3x - 4v)$; the only
-    equilibrium is $(0, 0)$.
-  \item The arrow at $(0, 2)$ is $(2, -0.6)$, so the next state is
-    $(1, 1.7)$.
-  \item It must reach the pass: $\tfrac12\omega_0^2 \ge 2$, so
-    $\omega_0 \ge 2$ (strictly, $\omega_0 = 2$ approaches the top forever
-    without crossing).
-  \item $T = 2\pi\sqrt{2/9.8} \approx 2.84\,$s.
-\end{enumerate}
+\pgproblem{second-order-system}
+\pgproblem{euler-step}
+\pgproblem{over-the-top}
+\pgproblem{pendulum-period}
 
 \end{document}

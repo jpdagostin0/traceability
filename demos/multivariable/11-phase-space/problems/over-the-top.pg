@@ -1,0 +1,38 @@
+## Adapted from 3Blue1Brown's "Differential equations, a tourist's guide"
+## (DE1). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$k = list_random(1, 2, 4, 9);
+$Etop = Real(2 * $k);
+$w0 = Compute("2 sqrt($k)");
+
+BEGIN_PGML
+An undamped pendulum ([`\mu = 0`]) with [`g/L = [$k]`] has the energy
+[`E(\theta, \omega) = \tfrac12\omega^2 + \tfrac{g}{L}(1 - \cos\theta)`], which stays
+constant. It starts at the bottom, [`\theta = 0`], with angular velocity
+[`\omega_0`].
+
+The energy it needs to reach the top, [`\theta = \pi`]: [_]{$Etop}{8}
+
+The smallest [`\omega_0`] that carries it over the top: [_]{$w0}{10}
+
+Enter exact answers such as [|2sqrt(5)|], or decimals with at least four
+significant digits.
+END_PGML
+
+BEGIN_PGML_HINT
+At the top [`\cos\theta = -1`]. With [`\omega_0`] just large enough, the
+pendulum arrives there with [`\omega = 0`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+The top, at rest, has energy [`\tfrac{g}{L}\bigl(1 - (-1)\bigr) = 2 \cdot [$k] = [$Etop]`], and the start has
+[`\tfrac12\omega_0^2`]. So it needs [`\tfrac12\omega_0^2 \ge [$Etop]`], that is
+[`\omega_0 \ge 2\sqrt{[$k]} = [$w0]`]. (Strictly, [`\omega_0 = [$w0]`] approaches the
+top forever without crossing; anything larger goes over.)
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

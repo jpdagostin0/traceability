@@ -1,0 +1,29 @@
+## Adapted from 3Blue1Brown's "Differential equations, a tourist's guide"
+## (DE1). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$L = list_random(0.5, 1.5, 2, 2.5, 3);
+$T = Compute("2 pi sqrt($L/9.8)");
+
+BEGIN_PGML
+How long does a [`[$L]\,`]m pendulum take for one small swing back and
+forth? Use [`g = 9.8\,\mathrm{m/s^2}`].
+
+[`T \approx`] [_]{$T}{10} s
+
+Give at least four significant digits.
+END_PGML
+
+BEGIN_PGML_HINT
+For small swings [`\ddot\theta \approx -(g/L)\theta`], solved by
+[`\theta_0\cos\bigl(\sqrt{g/L}\,t\bigr)`]. One full swing is one period of that cosine.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`T = 2\pi/\sqrt{g/L} = 2\pi\sqrt{[$L]/9.8} \approx [$T]`] s.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
