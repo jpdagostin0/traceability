@@ -1,10 +1,11 @@
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { TexMath } from '../latex/TexMath';
 import { checkAnswer, previewTex, type Feedback } from './check';
 import { FormulaError } from './math';
 import { PGError, runProblem, type Problem } from './problem';
 import { AnswerInput, AnswerNotes, Paragraphs, type BlankRenderer } from './ProblemText';
 import { newSeed } from './random';
+import { showProblem } from './shown';
 import { valueTex } from './values';
 
 const seedPrefix = 'webwork-seed:';
@@ -74,6 +75,7 @@ function Attempt({ problem, label, onNewVersion }: { problem: Problem; label: st
   const [feedback, setFeedback] = useState<(Feedback | null)[]>(() => problem.blanks.map(() => null));
   const [hint, setHint] = useState(false);
   const [answer, setAnswer] = useState(false);
+  useEffect(() => showProblem(id, { problem, label }), [id, problem, label]);
 
   const check = () => setFeedback(problem.blanks.map((blank, i) => (inputs[i].trim() ? checkAnswer(blank.answer, inputs[i]) : null)));
   const type = (index: number, value: string) => {
@@ -107,7 +109,7 @@ function Attempt({ problem, label, onNewVersion }: { problem: Problem; label: st
   };
 
   return (
-    <section className="pg-problem" aria-labelledby={`${id}-title`}>
+    <section className="pg-problem" aria-labelledby={`${id}-title`} data-pg-shown={id}>
       <header className="pg-head">
         <h4 className="pg-title" id={`${id}-title`}>
           Exercise {label}
