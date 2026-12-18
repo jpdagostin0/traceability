@@ -1,0 +1,217 @@
+import { describe, expect, it } from 'vitest';
+import { checkAnswer, previewTex } from './check';
+import { runProblem } from './problem';
+import { compute, createContext, type MathValue } from './values';
+
+const numeric = createContext('Numeric');
+const answer = (text: string, context = numeric): MathValue => compute(text, context);
+const score = (correct: string, input: string, context = numeric) => checkAnswer(answer(correct, context), input).score;
+
+describe('checkAnswer', () => {
+  it('accepts reals within the relative tolerance of 0.001', () => {
+    expect(score('sqrt(9.01) - 3', 'sqrt(9.01)-3')).toBe(1);
+    expect(score('sqrt(9.01) - 3', '0.0016662')).toBe(1);
+    expect(score('sqrt(9.01) - 3', '0.00167')).toBe(0);
+    expect(score('1000', '1000.9')).toBe(1);
+    expect(score('1000', '1001.1')).toBe(0);
+    expect(score('pi/2', '1.5708')).toBe(1);
+  });
+
+  it('compares near zero absolutely', () => {
+    expect(score('0', '1e-13')).toBe(1);
+    expect(score('0', '0.001')).toBe(0);
+  });
+
+  it('honours an absolute tolerance flag', () => {
+    const context = createContext('Numeric');
+    context.flags.tolType = 'absolute';
+    context.flags.tolerance = 0.01;
+    expect(score('2', '2.009', context)).toBe(1);
+    expect(score('2', '2.02', context)).toBe(0);
+  });
+
+  it('accepts equivalent formulas and rejects others', () => {
+    expect(score('x^2 + 2x + 1', '(x+1)^2')).toBe(1);
+    expect(score('x^2 + 2x + 1', '(x+1)**2')).toBe(1);
+    expect(score('sin(2x)', '2 sin(x) cos(x)')).toBe(1);
+    expect(score('ln(x^2)', '2 ln(abs(x))')).toBe(1);
+    expect(score('e^x', 'exp(x)')).toBe(1);
+    expect(score('x^2 + 2x + 1', 'x^2 + 1')).toBe(0);
+    expect(score('x^3', 'x^3 + 0.1')).toBe(0);
+  });
+
+  it('skips points where the correct formula is undefined', () => {
+    expect(score('(x^2 - 1)/(x - 1)', 'x + 1')).toBe(1);
+    expect(score('sqrt(x)', 'x^(1/2)')).toBe(1);
+  });
+
+  it('wants a number where the answer is a number', () => {
+    const feedback = checkAnswer(answer('3'), '3x');
+    expect(feedback).toMatchObject({ score: 0, parseError: true });
+    expect(feedback.message).toMatch(/isn't a number/);
+    expect(checkAnswer(answer('3'), '1, 2').message).toMatch(/looks like a list/);
+  });
+
+  it('checks lists in any order with partial credit', () => {
+    expect(score('1, 2, 3', '3, 1, 2')).toBe(1);
+    expect(score('1, 2, 3', '1, 2')).toBeCloseTo(2 / 3);
+    expect(checkAnswer(answer('1, 2, 3'), '1, 2').message).toMatch(/more entries/);
+    expect(score('1, 2', '1, 2, 5')).toBeCloseTo(2 / 3);
+    expect(score('-1, 1', '1')).toBe(0.5);
+  });
+
+  it('checks intervals with their brackets', () => {
+    const context = createContext('Interval');
+    expect(score('(1, 3]', '(1,3]', context)).toBe(1);
+    expect(score('(1, 3]', '[1,3]', context)).toBe(0);
+    expect(score('(-inf, 2)', '(-infinity, 2)', context)).toBe(1);
+    expect(checkAnswer(answer('(1, 3]', context), '(3, 1)').message).toMatch(/left endpoint/);
+    expect(checkAnswer(answer('(1, 3]', context), '[-inf, 1)').message).toMatch(/open/);
+  });
+
+  it('checks vectors coordinate by coordinate', () => {
+    const context = createContext('Vector');
+    expect(score('<0, 2>', '<0, 4/2>', context)).toBe(1);
+    expect(score('<0, 2>', '<2, 0>', context)).toBe(0);
+    expect(score('<2x, 4y>', '<x+x, 2*2y>', context)).toBe(1);
+    expect(checkAnswer(answer('<0, 2>', context), '<0, 2, 1>').message).toMatch(/2 coordinates/);
+    expect(checkAnswer(answer('<0, 2>', context), '2').message).toMatch(/isn't a vector/);
+  });
+
+  it('explains what it cannot read', () => {
+    const message = (input: string) => checkAnswer(answer('x'), input).message;
+    expect(message('2y')).toBe("Variable 'y' is not defined in this context");
+    expect(message('sin')).toMatch(/needs an argument/);
+    expect(message('foo(x)')).toBe("Function 'foo' is not defined in this context");
+    expect(message('(x+1')).toMatch(/closing parenthesis/);
+    expect(message('x+')).toMatch(/Missing operand/);
+    expect(message('3 cm')).toMatch(/Variable 'cm'/);
+    expect(message('x!')).toMatch(/not allowed/);
+    expect(message('[1, 2]')).toMatch(/Brackets/);
+    expect(message('')).toMatch(/empty/);
+  });
+
+  it('previews what the student typed as TeX', () => {
+    expect(previewTex(answer('x'), 'sqrt(x)/2')).toBe('\\frac{\\sqrt{x}}{2}');
+    expect(previewTex(answer('x'), 'ln(x) + 2x')).toBe('\\ln\\left(x\\right)+2 x');
+    expect(previewTex(answer('1'), 'sqrt(9.05) - 3')).toBe('\\sqrt{9.05}-3');
+  });
+});
+
+const header = "DOCUMENT();\nloadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');\nTEXT(beginproblem());\n";
+const pg = (body: string) => `${header}${body}\nENDDOCUMENT();\n`;
+
+describe('runProblem', () => {
+  it('runs the scalar code and interpolates it into PGML', () => {
+    const problem = runProblem(
+      pg(`
+Context('Numeric');
+$a = random(2, 9, 1);
+$b = non_zero_random(-5, 5, 1);
+my $c = $a ** 2 - 3 * $b;
+$f = Formula("x^2 + $a x");
+$ans = Compute("$c");
+BEGIN_PGML
+*Find* [$c] and _evaluate_ [\`f(x) = [$f]\`]: [_]{$ans}{10} [@ $a + 1 @]
+END_PGML
+`),
+      7,
+    );
+    const [paragraph] = problem.statement;
+    const a = Number(problem.blanks[0].answer.kind === 'Real' ? problem.blanks[0].answer.value : NaN);
+    expect(Number.isFinite(a)).toBe(true);
+    expect(paragraph.children[0]).toEqual({ type: 'strong', children: [{ type: 'text', text: 'Find' }] });
+    expect(paragraph.children).toContainEqual({ type: 'em', children: [{ type: 'text', text: 'evaluate' }] });
+    expect(paragraph.children).toContainEqual({ type: 'blank', index: 0, width: 10 });
+    const math = paragraph.children.find((c) => c.type === 'math');
+    expect(math).toMatchObject({ display: false });
+    expect(math && 'tex' in math && math.tex).toMatch(/^f\(x\) = \{x\}\^\{2\}\+\d x$/);
+  });
+
+  it('gives the same problem for the same seed and varies with the seed', () => {
+    const source = pg("$a = random(1, 1000, 1);\nBEGIN_PGML\n[_]{$a}\nEND_PGML");
+    const value = (seed: number) => (runProblem(source, seed).blanks[0].answer as { value: number }).value;
+    expect(value(1)).toBe(value(1));
+    expect(new Set([1, 2, 3, 4, 5].map(value)).size).toBeGreaterThan(1);
+  });
+
+  it('keeps random values on the grid', () => {
+    for (let seed = 0; seed < 50; seed++) {
+      const problem = runProblem(pg("$a = random(-1, 1, 0.5);\n$b = non_zero_random(-2, 2, 1);\n$c = list_random(3, 5);\n$l = List($a, $b, $c);\nBEGIN_PGML\n[_]{$l}\nEND_PGML"), seed);
+      const list = problem.blanks[0].answer;
+      if (list.kind !== 'List') throw new Error('expected a list');
+      const [a, b, c] = list.items.map((item) => (item.kind === 'Real' ? item.value : NaN));
+      expect([-1, -0.5, 0, 0.5, 1]).toContain(a);
+      expect([-2, -1, 1, 2]).toContain(b);
+      expect([3, 5]).toContain(c);
+    }
+  });
+
+  it('reads hints, solutions, display math, centering and contexts', () => {
+    const problem = runProblem(
+      pg(`
+Context('Vector');
+Context()->variables->add(t => 'Real');
+Context()->flags->set(tolerance => 0.01);
+$v = Compute("<1, 2t, 3>");
+$g = $v;
+BEGIN_PGML
+>> [\`\`\\vec r'(t) = ?\`\`] <<
+
+[_]{$v}
+END_PGML
+BEGIN_PGML_HINT
+Differentiate [: t^2 :] term by term, typing [|t^2|].
+END_PGML_HINT
+BEGIN_PGML_SOLUTION
+[\`[$g]\`]
+END_PGML_SOLUTION
+`),
+      1,
+    );
+    expect(problem.statement[0]).toMatchObject({ center: true, children: [{ type: 'math', display: true }] });
+    expect(problem.hint?.[0].children).toContainEqual({ type: 'math', tex: '{t}^{2}', display: false });
+    expect(problem.hint?.[0].children).toContainEqual({ type: 'code', text: 't^2' });
+    expect(problem.solution?.[0].children).toEqual([{ type: 'math', tex: '\\left\\langle 1, 2 t, 3\\right\\rangle', display: false }]);
+    const answer = problem.blanks[0].answer;
+    expect(answer.context.flags.tolerance).toBe(0.01);
+    expect(checkAnswer(answer, '<1, t+t, 3>').score).toBe(1);
+  });
+
+  it('evaluates formulas and combines MathObjects', () => {
+    const problem = runProblem(pg('$f = Formula("x^2 + 1");\n$y = $f->eval(x => 3);\n$g = 2 * $f;\n$r = Real(5) + 1;\nBEGIN_PGML\n[_]{$y} [_]{$g} [_]{$r} [_]{Compute("x/2")}\nEND_PGML'), 1);
+    expect(problem.blanks.map((b) => b.answer.kind)).toEqual(['Real', 'Formula', 'Real', 'Formula']);
+    expect(checkAnswer(problem.blanks[0].answer, '10').score).toBe(1);
+    expect(checkAnswer(problem.blanks[1].answer, '2x^2+2').score).toBe(1);
+    expect(checkAnswer(problem.blanks[2].answer, '6').score).toBe(1);
+  });
+
+  it('rejects what is outside the subset with the line', () => {
+    const error = (source: string) => {
+      try {
+        runProblem(source, 1);
+      } catch (e) {
+        return (e as Error).message;
+      }
+      return 'no error';
+    };
+    const blank = '\nBEGIN_PGML\n[_]{1}\nEND_PGML';
+    expect(error(pg(`ANS($a->cmp);${blank}`))).toBe('line 4: ANS is not supported: use PGML answer blanks [_]{$answer} instead of ANS()');
+    expect(error(pg(`@a = (1, 2);${blank}`))).toMatch(/line 4: unexpected '@' \(arrays are not supported\)/);
+    expect(error(pg(`$a = $b;${blank}`))).toBe('line 4: $b is not defined');
+    expect(error(pg(`loadMacros('parserPopUp.pl');${blank}`))).toMatch(/macro file parserPopUp.pl is not supported/);
+    expect(error(pg(`Context('Fraction');${blank}`))).toMatch(/context Fraction is not supported/);
+    expect(error(pg('BEGIN_TEXT\nhi\nEND_TEXT'))).toMatch(/line 4: BEGIN_TEXT is not supported/);
+    expect(error(pg('BEGIN_PGML\n* item\nEND_PGML'))).toBe('line 5: PGML lists are not supported');
+    expect(error(pg('BEGIN_PGML\n[_]\nEND_PGML'))).toMatch(/needs its answer/);
+    expect(error(pg('BEGIN_PGML\n[_]{1} [!alt!]{x.png}\nEND_PGML'))).toBe('line 5: PGML images are not supported');
+    expect(error(pg('BEGIN_PGML\n[_]{1} [$f->eval(x => 1)]\nEND_PGML'))).toMatch(/only \[\$name\] is supported/);
+    expect(error(pg('BEGIN_PGML\n[`x\nEND_PGML'))).toMatch(/not closed/);
+    expect(error(pg('$f = Formula("y + 1");' + blank))).toBe("line 4: Variable 'y' is not defined in this context");
+    expect(error(pg(`$a = "$b[0]";${blank}`))).toMatch(/array or hash element/);
+    expect(error(pg(`$x = 1;${blank}`).replace('DOCUMENT();\n', ''))).toMatch(/must start with DOCUMENT/);
+    expect(error(`${header}BEGIN_PGML\n[_]{1}\nEND_PGML\n`)).toMatch(/must end with ENDDOCUMENT/);
+    expect(error(pg('BEGIN_PGML\nNo blanks.\nEND_PGML'))).toMatch(/no answer blanks/);
+    expect(error(pg('BEGIN_PGML_HINT\n[_]{1}\nEND_PGML_HINT'))).toMatch(/answer blanks belong in BEGIN_PGML/);
+  });
+});

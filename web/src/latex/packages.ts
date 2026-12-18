@@ -40,6 +40,12 @@ export const supported: PackageSupport[] = [
     commands: ['\\pview[time=, yaw=, pitch=, radius=, focus={x, y, z}, width=]', '\\ptime', '\\pvolume', '\\parea', '\\ptrack{name}'],
   },
   {
+    name: 'WeBWorK',
+    package: null,
+    summary: 'Interactive exercises: problems/<name>.pg in the project files, written in a subset of WeBWorK PG/PGML.',
+    commands: ['\\pgproblem{name}'],
+  },
+  {
     name: 'Document',
     package: null,
     summary: 'Built-in structure of the article class.',

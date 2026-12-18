@@ -41,6 +41,11 @@ export interface CaptionMark {
   number: string;
 }
 
+/** On a `\pgproblem`: its exercise number in the document. */
+export interface ProblemMark {
+  number: number;
+}
+
 /** On a `\pview`: its parsed keys. */
 export type ViewMark = ViewKeys;
 
@@ -80,6 +85,7 @@ export function outline(root: Ast.Root): Outline {
   let headings = 0;
   let maths = 0;
   let figures = 0;
+  let problems = 0;
   let current: Target = { id: '', number: '' };
   const label = (key: string, target: Target) => {
     if (key && !result.labels.has(key)) result.labels.set(key, target);
@@ -116,6 +122,9 @@ export function outline(root: Ast.Root): Outline {
           return SKIP;
         case 'pview':
           mark<ViewMark>(node, parseViewKeys(optionalArg(node)));
+          return SKIP;
+        case 'pgproblem':
+          mark<ProblemMark>(node, { number: ++problems });
           return SKIP;
         case 'footnote':
           result.footnotes.push(structuredClone(lastArg(node)));

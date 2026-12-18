@@ -1,0 +1,30 @@
+## Adapted from 3Blue1Brown's "Limits, L'Hopital's rule, and epsilon delta
+## definitions" (Essence of Calculus, chapter 7). CC BY-NC-SA 4.0, see
+## demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$a = random(2, 5, 1);
+$a2 = $a**2;
+$a3 = $a**3;
+$ans = Compute("3*$a/2");
+
+BEGIN_PGML
+Evaluate [`\displaystyle \lim_{x \to [$a]} \frac{x^3 - [$a3]}{x^2 - [$a2]}`] = [_]{$ans}{8}
+
+Do it both by factoring and by L'Hôpital's rule.
+END_PGML
+
+BEGIN_PGML_HINT
+[`x^3 - [$a3] = (x - [$a])(x^2 + [$a]x + [$a2])`] and [`x^2 - [$a2] = (x - [$a])(x + [$a])`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+Factoring,
+[``\frac{(x - [$a])(x^2 + [$a]x + [$a2])}{(x - [$a])(x + [$a])} \to \frac{[@ 3 * $a2 @]}{[@ 2 * $a @]} = [$ans].``]
+By the rule, [`\frac{3x^2}{2x} \to \frac{[@ 3 * $a2 @]}{[@ 2 * $a @]} = [$ans]`] as well.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

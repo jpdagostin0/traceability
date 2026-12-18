@@ -1,0 +1,30 @@
+## Adapted from 3Blue1Brown's multivariable calculus lessons for Khan Academy
+## ("Gradient", "Gradient and contour maps"). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$dh = list_random(5, 10, 20);
+$ds = random(20, 50, 5);
+$len = Compute("$dh/$ds");
+
+BEGIN_PGML
+On a hiking map the contour lines are [`[$dh]`] m apart in height and, at your
+position, [`[$ds]`] m apart on the ground. Estimate the length of the gradient
+of the height there (metres of height per metre on the ground).
+
+[`|\nabla h| \approx`] [_]{$len}{8}
+END_PGML
+
+BEGIN_PGML_HINT
+The gradient points straight across the contour lines, and its length is the
+rate of climb in that direction.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+Going straight across, the height changes by [`[$dh]`] m over [`[$ds]`] m, so
+[`|\nabla h| \approx [$dh]/[$ds] = [$len]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

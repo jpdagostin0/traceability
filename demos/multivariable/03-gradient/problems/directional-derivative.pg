@@ -1,0 +1,38 @@
+## Adapted from 3Blue1Brown's multivariable calculus lessons for Khan Academy
+## ("Gradient", "Gradient and contour maps"). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$k = random(2, 3, 1);
+$k2 = 2 * $k;
+$hx = 6;
+$hy = 8 * $k;
+$D = Real((6 + 8 * $k) / 5);
+$max = Compute("2 sqrt(1 + $k^2)");
+$dir = Compute("<1/sqrt(1 + $k^2), $k/sqrt(1 + $k^2)>");
+
+BEGIN_PGML
+For [`h(x, y) = x^2 + [$k]y^2`] at [`(1, 1)`]:
+
+the directional derivative in the direction of [`(3, 4)`] is [_]{$D}{8},
+
+the largest possible directional derivative there is [_]{$max}{12},
+
+in the direction of the unit vector [_]{$dir}{20}.
+END_PGML
+
+BEGIN_PGML_HINT
+[`D_{\mathbf u} h = \nabla h \cdot \mathbf u`] for a *unit* vector [`\mathbf u`],
+and the dot product is largest when [`\mathbf u`] points along [`\nabla h`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\nabla h(1, 1) = (2, [$k2])`]. With [`\mathbf u = (3, 4)/5`],
+[`D_{\mathbf u} h = ([$hx] + [$hy])/5 = [$D]`]. The largest value is
+[`\lvert(2, [$k2])\rvert = [$max]`], in the direction
+[`(1, [$k])/\sqrt{[@ 1 + $k**2 @]}`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

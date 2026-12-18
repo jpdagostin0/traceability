@@ -164,6 +164,13 @@ rendered from HTML are drawn onto its surface.
 - R36. Chapters are folders under `demos/` (CC BY-NC-SA 4.0, separate from the
   MIT code), bundled into the static site; `cargo test` runs every scene and
   `npm test` checks every chapter's files and attribution.
+- R37. Chapter exercises are WeBWorK problems (`problems/<name>.pg`, a subset
+  of PG/PGML that a real WeBWorK server also accepts) placed with
+  `\pgproblem{name}`: answer blanks with a live typeset preview, Check (per
+  blank correct, incorrect, partial or the parse error), Show hint, Show
+  answer and New version (new random numbers). The same works in the
+  Playground from the project files. Anything outside the subset is an error
+  naming the line, and `npm test` runs every problem with many seeds.
 
 ## 2. Architecture
 
@@ -218,6 +225,7 @@ web/               Vite + React app
   src/viewport/    viewport panel, annotation layer, HTML texture
   src/editors/     CodeMirror editors, completion, LSP client
   src/latex/       LaTeX to HTML typesetter
+  src/webwork/     WeBWorK problems (`\pgproblem`): PG/PGML subset, checker
   src/files/       project files (ZenFS) and their history
   src/project/     share links, saved projects
   src/embed/       embed page (`#/embed`) and Share > Embed
@@ -1120,6 +1128,49 @@ render. "Open in Playground" builds a project from the chapter (text, scene,
 other files, time 0) and opens it through `openProject`, the path File >
 Import takes, after the same unsaved-changes question, then switches to the
 playground.
+
+### Exercises (WeBWorK problems)
+
+PreTeXt books embed WeBWorK problems written in PG, so chapter exercises are
+authored in real PG/PGML that can be copied to a WeBWorK server, and run here
+by a small in-browser engine (`web/src/webwork/`). `\pgproblem{name}` (one
+mandatory argument) reads `problems/<name>.pg` relative to the document:
+in the reader from the chapter folder (`ProblemSource`, provided by
+`Reader.tsx` from the loaded chapter files), in the playground from the
+project files (re-read when they change). Problems are numbered in document
+order, `Exercise <chapter>.<n>` in the reader and `Exercise <n>` in the
+playground. The engine and math.js load as a lazy chunk only when a page
+shows a problem.
+
+- `perl.ts` tokenizes and parses the Perl subset (scalar assignments with
+  optional `my`, numbers, `'...'`/`"..."` strings with `$name`/`${name}`
+  interpolation, `+ - * / % ** .`, calls with positional and `key => value`
+  arguments, `->` method chains); `interpreter.ts` runs it.
+- `pgml.ts` parses PGML blocks into paragraphs; `problem.ts` splits a file into
+  code and `BEGIN_PGML`/`BEGIN_PGML_HINT`/`BEGIN_PGML_SOLUTION` blocks, runs
+  them in order with a seeded mulberry32 generator and returns the text, hint,
+  solution and answer blanks.
+- `math.ts` parses formulas with math.js (`mathjs/number`: no units,
+  matrices or complex numbers), whitelists node types, functions and context
+  variables, evaluates the tree itself and makes TeX with math.js `toTex`.
+- `values.ts` holds the MathObjects (Real, Formula, List, Interval, Vector)
+  and contexts (Numeric: `x`; Interval: `x`; Vector: `x, y, z`).
+- `check.ts` grades like MathObjects: reals with relative tolerance 0.001
+  (absolute 1e-12 below 1e-14; `tolType => 'absolute'` supported); formulas
+  at 5 random points per variable in [-2, 2], skipping points where the
+  correct formula is undefined, the same points on every check; lists in any
+  order with partial credit (matched / larger length); intervals by brackets
+  and endpoints; vectors by dimension and coordinates. Answers of the wrong
+  kind get WeBWorK's "Your answer isn't a number (it looks like a formula)".
+- `ProblemView.tsx` shows the problem with KaTeX, inputs (Enter checks),
+  the live preview of what was typed, per-blank feedback and a score. The
+  seed lives in `sessionStorage` per document and problem, so a reload keeps
+  the version and "New version" replaces it.
+
+The exact subset (and what it rejects) is specified in `demos/README.md`.
+`web/src/webwork/content.test.ts` runs every `.pg` under `demos/` with 25
+seeds, requires a hint and a solution, grades each answer against its own
+text form, and checks that every `\pgproblem` names an existing file.
 
 ### Sharing the engine
 

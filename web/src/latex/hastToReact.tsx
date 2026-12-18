@@ -2,6 +2,7 @@ import type { Element, Root } from 'hast';
 import { toJsxRuntime, type Components, type ExtraProps } from 'hast-util-to-jsx-runtime';
 import type { ComponentProps, MouseEvent, ReactNode } from 'react';
 import { Fragment, jsx, jsxs } from 'react/jsx-runtime';
+import { PGProblem } from '../webwork/PGProblem';
 import { Graphic } from './Graphic';
 import { PView } from './PView';
 import { TexMath } from './TexMath';
@@ -46,6 +47,8 @@ function Div({ node, ...props }: ComponentProps<'div'> & ExtraProps) {
   }
   const view = data['data-pview'];
   if (typeof view === 'string') return <PView keys={view} />;
+  const problem = data['data-pgproblem'];
+  if (typeof problem === 'string') return <PGProblem name={problem} number={Number(data['data-number'])} />;
   if (classes(props).includes('display-math')) return <TexMath tex={textOf(node)} display />;
   return <div {...props} />;
 }

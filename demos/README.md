@@ -28,6 +28,7 @@ demos/
     meta.json                  title, order, attribution, thumbnail
     chapter.tex                the text, in the app's LaTeX dialect
     scene.lua                  the live scene
+    problems/<name>.pg         exercises, as WeBWorK problems
     ...                        anything else: Lua modules, images, data
 ```
 
@@ -80,6 +81,136 @@ their path relative to the folder, the way a project's files work. Put the
 camera moves the text relies on in `t.camera` keyframes, so figures and the
 gallery thumbnail without an explicit camera follow them.
 
+### Exercises: `problems/<name>.pg`
+
+Exercises are [WeBWorK](https://openwebwork.org/) problems, one per file in
+the chapter's `problems/` folder (lowercase name, digits and dashes), placed
+in `chapter.tex` with `\pgproblem{<name>}`, usually after
+`\section*{Exercises}`:
+
+```latex
+\section*{Exercises}
+\pgproblem{lhopital-twice}
+\pgproblem{epsilon-delta-q}
+```
+
+The reader numbers them Exercise 7.1, 7.2, ... and shows answer blanks with
+a live preview, Check, Show hint, Show answer and New version. They are
+written in a **subset of PG and PGML** that a real WeBWorK server accepts as
+it is, so a problem can be copied into a WeBWorK course or a PreTeXt book.
+Anything outside the subset is an error naming the line (shown in the page
+and failing `npm test`); nothing is silently dropped. Every problem needs a
+hint and a solution. `demos/calculus/07-limits/problems/` and
+`demos/multivariable/03-gradient/problems/` are worked examples.
+
+```perl
+## Attribution comment (CC BY-NC-SA 4.0, see demos/LICENSE).
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$a = random(2, 5, 1);
+$ans = Compute("3*$a/2");
+
+BEGIN_PGML
+Evaluate [`\lim_{x \to [$a]} \frac{x^3 - [@ $a**3 @]}{x^2 - [@ $a**2 @]}`] = [_]{$ans}{8}
+END_PGML
+
+BEGIN_PGML_HINT
+Factor numerator and denominator.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+... [`= [$ans]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
+```
+
+**File structure.** `DOCUMENT();` first and `ENDDOCUMENT();` last;
+`loadMacros` with only `PGstandard.pl`, `PGML.pl`, `MathObjects.pl`,
+`PGcourse.pl`; `TEXT(beginproblem());`. Code and PGML blocks run in file
+order. Blocks: `BEGIN_PGML` ... `END_PGML` (any number; the problem text),
+at most one `BEGIN_PGML_HINT` ... `END_PGML_HINT` and one
+`BEGIN_PGML_SOLUTION` ... `END_PGML_SOLUTION`; each marker on its own line.
+At least one answer blank, and blanks only in `BEGIN_PGML`.
+
+**Perl.** Statements end with `;`. `$name = expr;` (optionally `my $name`),
+`#` comments. Expressions: numbers, `'single'` and `"double"` strings
+(`$name` and `${name}` interpolate; `\n`, `\t`, `\$`, `\\` escapes),
+scalars, parentheses, `+ - * / % **` and string `.`. Arithmetic on plain
+numbers is Perl's; with a Real or Formula operand the result is a MathObject
+(`2 * $f` is a Formula). Not supported: arrays and hashes (`@a`, `%h`,
+`$a[0]`, `[...]`, `{...}`), `if`/loops/`sub`, string repetition, comparison
+and logical operators, regexes, heredocs.
+
+**Functions.**
+
+| Function | Meaning |
+| --- | --- |
+| `random(a, b, step = 1)` | one of a, a + step, ..., up to b |
+| `non_zero_random(a, b, step = 1)` | the same, never 0 |
+| `list_random(x, y, ...)` | one of the arguments |
+| `Context('Numeric' \| 'Interval' \| 'Vector')` | switch to a fresh context; `Context()` is the current one |
+| `Context()->variables->add(t => 'Real', ...)`, `->are(...)` | add or replace variables (Real only) |
+| `Context()->flags->set(tolerance => 0.01, tolType => 'absolute', ...)` | flags `tolerance`, `tolType`, `zeroLevel`, `zeroLevelTol`, `num_points` |
+| `Compute("...")` | parse in the current context: a vector `<...>` (Vector context), an interval (Interval context), a list (top-level commas), a formula, or a Real when it has no variables |
+| `Formula("...")` | a formula (even without variables) |
+| `Real(x)` | a number; `x` a number or a constant expression string |
+| `List(a, b, ...)`, `List("a, b")` | a list (checked in any order) |
+| `Interval("(a, b]")` | Interval context; `inf`/`infinity` endpoints must be open |
+| `Vector(a, b, ...)`, `Vector("<a, b>")` | Vector context; coordinates numbers or formulas |
+| `$f->eval(x => 2, ...)` | the formula's value as a Real |
+| `sqrt abs sin cos exp log int` | Perl's numeric functions on numbers |
+
+Not supported (each an error): `ANS`, `NAMED_ANS`, `ans_rule`, `BEGIN_TEXT`,
+`SOLUTION`, `HINT`, other macro files and contexts (`Fraction`, `Point`,
+`Complex`, ...), `->cmp`, `->D`, `->reduce`, `->substitute` and other
+methods, custom answer checkers.
+
+**Formulas** (in `Formula`, `Compute`, `[: :]` and students' answers):
+numbers, the context's variables (Numeric and Interval `x`, Vector `x, y,
+z`, plus those added), `+ - * / ^` and `**`, implicit multiplication (`2x`,
+`3(x+1)`, `x y`), parentheses, `pi`, `e`, and the functions `sin cos tan
+sec csc cot asin acos atan arcsin arccos arctan sinh cosh tanh exp ln log
+log10 sqrt abs` (`log` is the natural log, as in WeBWorK), arguments in
+parentheses. Not supported: `|x|` bars (use `abs(x)`), `[ ]` as
+parentheses, `!`, unknown names (a clear "Variable 'y' is not defined in
+this context" error), `i j k` vector notation, interval unions `U`.
+
+**PGML.** Paragraphs are separated by blank lines; lines of a paragraph
+join with spaces.
+
+| Markup | Meaning |
+| --- | --- |
+| `` [`...`] `` | inline TeX math (KaTeX) |
+| ``` [``...``] ``` | display TeX math |
+| `[: ... :]`, `[:: ... ::]` | a formula in calculator notation, typeset (inline, display) |
+| `[$name]` | a variable: as text, or as TeX inside math (formulas, vectors, intervals typeset) |
+| `[@ expr @]` | a Perl expression of the subset, same rules |
+| `[_]{$ans}`, `[_____]{$ans}`, `[_]{$ans}{10}` | answer blank: width = underscores (at least 5) or the second argument |
+| `*bold*`, `_italic_` | emphasis |
+| `[\|text\|]` | verbatim (code), e.g. how to type an answer |
+| `>> text <<` | centred paragraph |
+| `[% ... %]` | comment |
+| `\*`, `\_`, `\[` | a literal character |
+
+Not supported (each an error): lists (`* `, `- `, `1. `), headings (`#`),
+rules (`---`), indented or preformatted blocks (four spaces, `: `, code
+fences), right-aligned `>>` without `<<`, `[$a[0]]` and other substitutions
+than `[$name]`, tables, images.
+
+**Answer checking**, as MathObjects does it: numbers within a relative
+tolerance of 0.001 of the correct value (absolute 1e-12 near zero);
+formulas agreeing at 5 random points in [-2, 2] per variable, skipping
+points where the correct formula is undefined; lists in any order with
+partial credit; intervals by brackets and endpoints; vectors coordinate by
+coordinate. A Real answer rejects a formula ("Your answer isn't a number
+(it looks like a formula)"); a student's syntax error is shown, not graded.
+Ask for enough significant digits, or allow an exact expression, when an
+answer is irrational.
+
 ## Adding a chapter
 
 1. Create `demos/<series>/<nn-slug>/` with `meta.json`, `chapter.tex` and
@@ -88,7 +219,8 @@ gallery thumbnail without an explicit camera follow them.
    file you drew on.
 3. Run `cargo test -p pipeline-script --test demos` (every scene loads and
    evaluates across its timeline) and `npm test` in `web/` (every chapter's
-   files and metadata are valid).
+   files and metadata are valid, and every problem runs with 25 seeds and
+   accepts its own answers).
 4. Open `#/demos/<series>/<nn-slug>` in the dev server to read it.
 
 The Vite build picks new folders up on its own; nothing else needs

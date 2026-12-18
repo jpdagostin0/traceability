@@ -6,7 +6,8 @@ import { engineLease } from '../project/lease';
 import { errorMessage } from '../shell/format';
 import { demosHref } from '../shell/route';
 import { usePlaybackKeys } from '../shell/usePlaybackKeys';
-import { loadChapter, neighbours, series } from './catalog';
+import { problemsIn, ProblemSource } from '../webwork/source';
+import { chapterId, loadChapter, neighbours, series } from './catalog';
 import { OpenInPlayground } from './OpenInPlayground';
 import { ReaderView } from './ReaderView';
 import { chapterScene } from './scene';
@@ -101,6 +102,7 @@ export function Reader({ chapter }: { chapter: Chapter }) {
 
   const images = content?.images;
   const resolveImage = useMemo(() => (path: string) => images?.get(path.replace(/^\.\//, '')) ?? null, [images]);
+  const problems = useMemo(() => problemsIn(content?.files ?? [], String(chapter.meta.order), chapterId(chapter)), [content, chapter]);
   const seriesTitle = series.find((s) => s.id === chapter.series)?.title ?? chapter.series;
 
   return (
@@ -124,7 +126,9 @@ export function Reader({ chapter }: { chapter: Chapter }) {
         )}
         {content ? (
           <GraphicSource value={resolveImage}>
-            <Typeset source={content.tex} />
+            <ProblemSource value={problems}>
+              <Typeset source={content.tex} />
+            </ProblemSource>
           </GraphicSource>
         ) : (
           !error && (

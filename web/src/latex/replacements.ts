@@ -3,7 +3,7 @@ import { wrapPars } from '@unified-latex/unified-latex-to-hast';
 import { htmlLike } from '@unified-latex/unified-latex-util-html-like';
 import { printRaw } from '@unified-latex/unified-latex-util-print-raw';
 import { argText, isMacro, lastArg, marked, optionalArg, text } from './ast';
-import type { CaptionMark, FigureMark, FootnoteMark, HeadingMark, MathMark, Outline, ViewMark } from './outline';
+import type { CaptionMark, FigureMark, FootnoteMark, HeadingMark, MathMark, Outline, ProblemMark, ViewMark } from './outline';
 import { numberedEnvironments } from './numbering';
 import { figureEnvironments, footnotesEnv, titleBlockEnv } from './outline';
 import { parseViewKeys } from './view';
@@ -121,6 +121,12 @@ function view(node: Ast.Macro) {
   return el('div', { className: 'tex-pview', 'data-pview': JSON.stringify(keys) });
 }
 
+/** A placeholder the React pass turns into a WeBWorK problem from `problems/<name>.pg`. */
+function problem(node: Ast.Macro) {
+  const number = marked<ProblemMark>(node)?.number ?? 0;
+  return el('div', { className: 'tex-pgproblem', 'data-pgproblem': argText(node), 'data-number': String(number) });
+}
+
 function block(tag: string, className: string) {
   return (env: Ast.Environment) => el(tag, { className }, wrapPars(env.content));
 }
@@ -140,6 +146,7 @@ export function replacements(outline: Outline) {
     centering: nothing,
     caption,
     pview: view,
+    pgproblem: problem,
     includegraphics: graphic,
     maketitle: titleBlock(outline),
     section: heading('h2'),

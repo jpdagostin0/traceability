@@ -1,0 +1,176 @@
+/* WeBWorK problems on the typeset page (\pgproblem). */
+.pg-problem {
+  margin: var(--space-5) 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid color-mix(in srgb, var(--tex-ink) 18%, transparent);
+  border-left: 3px solid rgba(var(--mk-cyan-rgb), 0.7);
+  border-radius: 0;
+}
+
+.pg-loading {
+  min-height: 6rem;
+}
+
+.pg-missing,
+.pg-broken {
+  display: flex;
+  gap: var(--space-2);
+  border-left-color: rgba(var(--mk-red-rgb), 0.7);
+  color: var(--mk-red-text);
+  font-family: var(--app-font-mono);
+  font-size: var(--text-sm);
+}
+
+.pg-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+
+.tex-page .pg-title {
+  margin: 0;
+  font-size: 1em;
+  font-weight: bold;
+}
+
+.pg-score {
+  font-family: var(--app-font-mono);
+  font-size: var(--text-sm);
+}
+
+.pg-par {
+  margin: var(--space-2) 0;
+  line-height: 1.8;
+  /* Justified lines stretch badly in front of an answer blank that wraps. */
+  text-align: start;
+}
+
+.pg-center {
+  text-align: center;
+}
+
+.pg-blank {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  max-width: 100%;
+  vertical-align: baseline;
+}
+
+.pg-input {
+  max-width: 100%;
+  height: var(--control-h);
+  padding: 0 var(--space-1);
+  border: 1px solid color-mix(in srgb, var(--tex-ink) 35%, transparent);
+  border-radius: 0;
+  background: var(--tex-paper);
+  color: var(--tex-ink);
+  font-family: var(--app-font-mono);
+  font-size: var(--text-md);
+}
+
+.pg-input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.pg-blank.is-correct .pg-input {
+  border-color: var(--mk-green);
+}
+
+.pg-blank.is-wrong .pg-input,
+.pg-blank.is-error .pg-input {
+  border-color: var(--mk-red);
+}
+
+.pg-blank.is-partial .pg-input {
+  border-color: var(--mk-orange);
+}
+
+.pg-preview {
+  padding: 0 var(--space-1);
+  background: color-mix(in srgb, var(--tex-ink) 6%, transparent);
+}
+
+.pg-preview-error,
+.pg-feedback {
+  font-family: var(--app-font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.4;
+}
+
+.pg-preview-error {
+  color: var(--bs-secondary-color);
+}
+
+.pg-feedback:empty {
+  display: none;
+}
+
+.is-correct > .pg-feedback,
+.pg-score.is-correct {
+  color: var(--mk-green-text);
+}
+
+.is-wrong > .pg-feedback,
+.is-error > .pg-feedback,
+.pg-score.is-wrong {
+  color: var(--mk-red-text);
+}
+
+.is-partial > .pg-feedback,
+.pg-score.is-partial {
+  color: var(--mk-orange-text);
+}
+
+.pg-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.pg-button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--control-h);
+  padding: 0 var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--tex-ink) 30%, transparent);
+  border-radius: 0;
+  background: transparent;
+  color: var(--tex-ink);
+  font-family: var(--app-font-mono);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.pg-button:hover {
+  background: color-mix(in srgb, var(--tex-ink) 8%, transparent);
+}
+
+.pg-button:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
+.pg-check {
+  border-color: rgba(var(--mk-cyan-rgb), 0.8);
+}
+
+.pg-aside {
+  margin-top: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  background: color-mix(in srgb, var(--tex-ink) 5%, transparent);
+}
+
+.pg-aside-title {
+  font-weight: bold;
+}
+
+.pg-answers {
+  margin: var(--space-1) 0;
+  padding-left: var(--space-5);
+}
