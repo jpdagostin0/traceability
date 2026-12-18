@@ -19,7 +19,7 @@ function useSeen(ref: RefObject<HTMLElement | null>): boolean {
   return seen;
 }
 
-/** The chapter's thumbnail once its card is visible; `none` without WebGPU or when the scene fails. */
+/** The chapter's thumbnail once its card is visible (a poster without WebGPU); `none` when the scene fails. */
 function usePicture(chapter: Chapter, seen: boolean, signal: AbortSignal): Picture {
   const engine = useEngine();
   const dark = useColorMode() === 'dark';
