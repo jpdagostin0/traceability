@@ -42,6 +42,8 @@
 .pg-par {
   margin: var(--space-2) 0;
   line-height: 1.8;
+  /* Justified lines stretch badly in front of an answer blank that wraps. */
+  text-align: start;
 }
 
 .pg-center {
