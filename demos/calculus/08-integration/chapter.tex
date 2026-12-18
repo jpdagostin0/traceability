@@ -156,27 +156,9 @@ the chain rule, the derivatives of $e^x$, $\sin x$ and $\ln x$) becomes a
 tool for computing areas.
 
 \section*{Exercises}
-\begin{enumerate}
-  \item Compute the left Riemann sum of $v(t) = t(8 - t)$ with $dt = 2$, and
-    the right sum with $dt = 1$. How do they compare with $256/3$?
-  \item Evaluate $\int_0^{\pi} \sin x\,dx$.
-  \item How far has the car gone after 4 seconds, half its trip time? Is it
-    half the distance?
-  \item Evaluate $\int_{-1}^{2} (x^2 - 1)\,dx$ and explain its sign using the
-    graph.
-\end{enumerate}
-
-\subsection*{Answers}
-\begin{enumerate}
-  \item $dt = 2$: $2\,(0 + 12 + 16 + 12) = 80$. Right sum with $dt = 1$:
-    $7 + 12 + 15 + 16 + 15 + 12 + 7 + 0 = 84$, the same as the left sum,
-    since the graph is symmetric about $t = 4$. Both are below $256/3$.
-  \item $-\cos\pi + \cos 0 = 2$.
-  \item $s(4) = 64 - \tfrac{64}{3} = \tfrac{128}{3}$, exactly half, by the
-    symmetry of the velocity.
-  \item $\bigl[\tfrac{x^3}{3} - x\bigr]_{-1}^{2} = \tfrac23 - \tfrac23 = 0$:
-    the negative area between $-1$ and $1$ ($-\tfrac43$) cancels the
-    positive area between $1$ and $2$ ($\tfrac43$).
-\end{enumerate}
+\pgproblem{riemann-sums}
+\pgproblem{sine-arch}
+\pgproblem{half-trip}
+\pgproblem{signed-area}
 
 \end{document}
