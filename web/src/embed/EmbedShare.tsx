@@ -59,9 +59,8 @@ export function EmbedShare({ payload }: { payload: string | null }) {
   const scriptTitle = useEngineState(selectTitle);
   const session = useProjectSession();
   const projectKey = session.id ?? 'untitled';
-  // The embed starts in the theme the project is being made in; Auto follows each viewer.
-  const [options, setOptions] = useState<EmbedOptions>(() => ({ ...defaultEmbedOptions, theme: getColorMode() }));
-  const [themeChosen, setThemeChosen] = useState(false);
+  // Auto follows each reader's own theme (or the host's colour scheme); the URL still names it.
+  const [options, setOptions] = useState<EmbedOptions>(defaultEmbedOptions);
   const [format, setFormat] = useState<Format>('html');
   const [width, setWidth] = useState(640);
   const [aspect, setAspect] = useState<Aspect>('16:9');
@@ -86,8 +85,6 @@ export function EmbedShare({ payload }: { payload: string | null }) {
   const chooseFormat = (next: Format) => {
     setFormat(next);
     setCopied(null);
-    // Book pages are light; a theme the user picked stays.
-    if (!themeChosen) change({ theme: next === 'pretext' ? 'light' : getColorMode() });
   };
 
   // An invalid id shows an error and leaves the code on the last valid one.
@@ -155,10 +152,7 @@ export function EmbedShare({ payload }: { payload: string | null }) {
           <select
             className="form-select form-select-sm"
             value={options.theme}
-            onChange={(event) => {
-              setThemeChosen(true);
-              change({ theme: event.currentTarget.value as EmbedTheme });
-            }}
+            onChange={(event) => change({ theme: event.currentTarget.value as EmbedTheme })}
             data-testid="embed-theme"
           >
             {Object.entries(themeLabels).map(([value, label]) => (
