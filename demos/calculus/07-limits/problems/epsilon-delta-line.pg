@@ -1,0 +1,33 @@
+## Adapted from 3Blue1Brown's "Limits, L'Hopital's rule, and epsilon delta
+## definitions" (Essence of Calculus, chapter 7). CC BY-NC-SA 4.0, see
+## demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$m = random(2, 5, 1);
+$c = random(1, 4, 1);
+$b = random(1, 6, 1);
+$L = $m * $c + $b;
+Context()->variables->add(epsilon => 'Real');
+$delta = Formula("epsilon/$m");
+
+BEGIN_PGML
+Use the definition to show [`\lim_{x \to [$c]} ([$m]x + [$b]) = [$L]`]: given
+[`\varepsilon > 0`], which [`\delta`] works? Give the largest one, as a formula in
+[`\varepsilon`] (type [|epsilon|]).
+
+[`\delta =`] [_]{$delta}{10}
+END_PGML
+
+BEGIN_PGML_HINT
+Write [`|([$m]x + [$b]) - [$L]|`] in terms of [`|x - [$c]|`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`|[$m]x + [$b] - [$L]| = [$m]\,|x - [$c]|`], which is less than [`\varepsilon`]
+exactly when [`|x - [$c]| < \varepsilon/[$m]`]. So [`\delta = [$delta]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
