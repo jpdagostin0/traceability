@@ -1,7 +1,6 @@
 import '../viewport/viewport.css';
 import './embed.css';
 import { useEffect, useRef, useState } from 'react';
-import { RenderStatus } from '../demos/ReaderView';
 import { useEngine, useEngineState } from '../engine/react';
 import type { EngineState } from '../engine/types';
 import { decodePayload } from '../project/codec';
@@ -12,6 +11,7 @@ import { formatSeconds } from '../shell/format';
 import { useRoute } from '../shell/route';
 import { Timeline } from '../shell/Timeline';
 import { usePlaybackKeys } from '../shell/usePlaybackKeys';
+import { RenderStatus } from '../viewport/RenderStatus';
 import { setTheme, useColorMode } from '../theme/colorMode';
 import { themeForMode } from '../theme/themes';
 import { defaultEmbedOptions } from './options';
@@ -139,7 +139,7 @@ export function EmbedPage({ payload }: { payload: string | null }) {
             </div>
           </div>
         ) : (
-          <RenderStatus />
+          <RenderStatus problems action={<OpenLink href={openHref} />} />
         )}
       </div>
       {options.controls ? (

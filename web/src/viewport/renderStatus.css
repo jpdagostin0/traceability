@@ -1,0 +1,91 @@
+/* Screens over the render area: the loading screen while the view starts, and its failures. */
+.render-screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+  padding: var(--space-3);
+  background: var(--mk-background);
+  color: var(--mk-foreground);
+  text-align: center;
+  animation: render-screen-in 0.2s ease-out;
+  transition: opacity 0.25s ease-in;
+}
+
+.render-screen:not(.is-error) {
+  pointer-events: none;
+}
+
+.render-screen.is-leaving {
+  opacity: 0;
+}
+
+@keyframes render-screen-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.render-screen-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: min(20rem, 100%);
+  margin: auto;
+}
+
+.render-screen-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: var(--mk-foreground);
+  color: var(--mk-background);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.render-screen-label {
+  color: var(--mk-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.render-screen-progress {
+  --bs-progress-bar-bg: var(--app-accent);
+  width: min(16rem, 80%);
+  height: var(--space-1);
+  border-radius: 0;
+  background: var(--mk-selection);
+}
+
+.render-screen-progress .progress-bar {
+  transition: width 0.15s linear;
+}
+
+.render-screen-title {
+  font-size: var(--text-md);
+  font-weight: 500;
+}
+
+.render-screen-message,
+.render-screen-hint {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+.render-screen-hint {
+  color: var(--mk-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .render-screen,
+  .render-screen-progress .progress-bar {
+    animation: none;
+    transition: none;
+  }
+}

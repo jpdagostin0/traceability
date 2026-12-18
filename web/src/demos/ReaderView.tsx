@@ -3,13 +3,11 @@ import { useEngine, useEngineState } from '../engine/react';
 import type { EngineState } from '../engine/types';
 import { formatSeconds } from '../shell/format';
 import { Timeline } from '../shell/Timeline';
+import { RenderStatus } from '../viewport/RenderStatus';
 
-const selectStatus = (s: EngineState) => s.status;
-const selectStatusMessage = (s: EngineState) => s.statusMessage;
 const selectPlaying = (s: EngineState) => s.playing;
 const selectInfo = (s: EngineState) => s.info;
 const selectTime = (s: EngineState) => s.time;
-const selectProblem = (s: EngineState) => s.problem;
 
 /**
  * Moves the engine's canvas into `host` while mounted, then back into the
@@ -27,37 +25,6 @@ function useCanvas(host: RefObject<HTMLDivElement | null>) {
   }, [engine, host]);
 }
 
-/**
- * What keeps the render from showing: the view starting or failing, or the
- * scene failing. `fallback` tells what still works without WebGPU.
- */
-export function RenderStatus({ fallback }: { fallback?: string }) {
-  const status = useEngineState(selectStatus);
-  const message = useEngineState(selectStatusMessage);
-  const problem = useEngineState(selectProblem);
-  if (status === 'loading') {
-    return (
-      <div className="pl-viewport-status">
-        <div className="d-flex align-items-center gap-2 text-body-secondary small">
-          <div className="spinner-border spinner-border-sm" role="status" aria-hidden="true" />
-          Starting the 3D view…
-        </div>
-      </div>
-    );
-  }
-  if (status === 'unsupported' || status === 'failed' || problem) {
-    return (
-      <div className="pl-viewport-status">
-        <div className={`alert ${status === 'unsupported' ? 'alert-warning' : 'alert-danger'} small mb-0`} role="alert">
-          {problem ? `The scene failed: ${problem.message}` : message}
-          {status === 'unsupported' && fallback && <div className="mt-1 text-body-secondary">{fallback}</div>}
-        </div>
-      </div>
-    );
-  }
-  return null;
-}
-
 /** The chapter's live render with play, time and scrubber below it. */
 export function ReaderView() {
   const engine = useEngine();
@@ -72,7 +39,7 @@ export function ReaderView() {
     <div className="demos-view">
       <div className="pl-viewport demos-view-canvas" data-testid="demo-render">
         <div ref={host} className="demos-view-host" />
-        <RenderStatus fallback="The text and its live values still follow the timeline." />
+        <RenderStatus fallback="The text and its live values still follow the timeline." problems />
       </div>
       <div className="demos-view-controls">
         <button
