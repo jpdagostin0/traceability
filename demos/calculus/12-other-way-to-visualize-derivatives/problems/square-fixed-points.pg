@@ -1,0 +1,43 @@
+## Adapted from 3Blue1Brown's "The other way to visualize derivatives"
+## (Essence of Calculus, chapter 12). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$d = list_random(0.05, 0.1, 0.2);
+$lo = 1 - $d;
+$hi = 1 + $d;
+$d0 = Real(0);
+$d1 = Real(2);
+$attract = Real(0);
+$lo1 = $lo**2;
+$lo2 = $lo**4;
+$lo3 = Real($lo**8);
+$hi1 = $hi**2;
+$hi2 = $hi**4;
+$hi3 = Real($hi**8);
+
+BEGIN_PGML
+The fixed points of [`f(x) = x^2`] are [`0`] and [`1`].
+
+[`f'(0) =`] [_]{$d0}{6} and [`f'(1) =`] [_]{$d1}{6}, so the attracting fixed point
+is [_]{$attract}{6}
+
+Iterate three times: starting from [`[$lo]`] you reach [_]{$lo3}{10}, starting from
+[`[$hi]`] you reach [_]{$hi3}{10}
+END_PGML
+
+BEGIN_PGML_HINT
+A fixed point attracts when [`|f'(x^*)| < 1`] and repels when [`|f'(x^*)| > 1`].
+Three steps of [`x \mapsto x^2`] raise the start to the power [`8`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`f'(x) = 2x`]: [`f'(0) = 0`], so [`0`] attracts (very fast: the error is squared each
+step), and [`f'(1) = 2`], so [`1`] repels. From [`[$lo]`]:
+[`[$lo1], [$lo2], [$lo3], \ldots \to 0`]. From [`[$hi]`]:
+[`[$hi1], [$hi2], [$hi3], \ldots \to \infty`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

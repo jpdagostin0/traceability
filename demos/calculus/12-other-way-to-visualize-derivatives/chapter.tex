@@ -228,35 +228,10 @@ that the function looks like when you zoom in there, and fixed points are
 again attracting when that linear map shrinks everything.
 
 \section*{Exercises}
-\begin{enumerate}
-  \item For $f(x) = x^3$, by what factor is a small neighbourhood of
-    $x = 2$ stretched? Check with the image of $[1.9, 2.1]$.
-  \item For $f(x) = \sqrt{x}$, what happens to a small neighbourhood of
-    $x = 4$? Check with $[3.9, 4.1]$.
-  \item Press the cosine key of a calculator (in radians) over and over.
-    The values converge to the number $x^*$ with $\cos x^* = x^*$, about
-    $0.7391$. Explain with $f'(x^*)$ why they converge, and why they
-    alternate above and below $x^*$.
-  \item The fixed points of $f(x) = x^2$ are $0$ and $1$. Which is
-    attracting? What happens when you iterate from $0.9$, and from $1.1$?
-  \item For $f(x) = 1 + 1/x$, use the chain rule to find the derivative of
-    $f(f(x))$ at $\varphi$. Why is it positive?
-\end{enumerate}
-
-\subsection*{Answers}
-\begin{enumerate}
-  \item $f'(2) = 12$. The image is $[6.859, 9.261]$, of length $2.402$, which
-    is $12.01$ times $0.2$.
-  \item It is squished by $f'(4) = 1/(2\sqrt4) = \tfrac14$:
-    $\sqrt{4.1} - \sqrt{3.9} \approx 2.02485 - 1.97484 = 0.05001$.
-  \item $f'(x^*) = -\sin x^* \approx -0.674$; its size is below $1$, so the
-    fixed point attracts, the error shrinking by about $0.674$ per press, and
-    the negative sign flips the error from one side to the other each time.
-  \item $f'(0) = 0$, so $0$ attracts (very fast: the error is squared each
-    step); $f'(1) = 2$, so $1$ repels. From $0.9$: $0.81, 0.656, 0.430,
-    \dots \to 0$. From $1.1$: $1.21, 1.464, 2.144, \dots \to \infty$.
-  \item $f'(f(\varphi))\,f'(\varphi) = f'(\varphi)^2 = 1/\varphi^4 \approx
-    0.146$. It is positive because two flips restore the orientation.
-\end{enumerate}
+\pgproblem{cube-stretch}
+\pgproblem{sqrt-squish}
+\pgproblem{cosine-iteration}
+\pgproblem{square-fixed-points}
+\pgproblem{golden-two-flips}
 
 \end{document}

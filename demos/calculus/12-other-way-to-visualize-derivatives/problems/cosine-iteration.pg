@@ -1,0 +1,40 @@
+## Adapted from 3Blue1Brown's "The other way to visualize derivatives"
+## (Essence of Calculus, chapter 12). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$xs = 0.739085133215161;
+$d = Compute("-sin($xs)");
+$e = list_random(0.01, 0.02, 0.05, -0.01, -0.02);
+$next = Compute("-sin($xs) * $e");
+
+BEGIN_PGML
+Pressing the cosine key of a calculator (in radians) over and over applies
+[`f(x) = \cos x`] again and again. The values converge to the number [`x^*`] with
+[`\cos x^* = x^*`], about [`0.7391`].
+
+[`f'(x^*) =`] [_]{$d}{10}
+
+If one value is [`x^* + [$e]`], then by the linear approximation the next one is
+[`x^* + \varepsilon`] with [`\varepsilon \approx`] [_]{$next}{12}
+
+The size of [`f'(x^*)`] tells why the values converge, its sign why they alternate
+above and below [`x^*`].
+END_PGML
+
+BEGIN_PGML_HINT
+Near a fixed point, [`f(x^* + h) \approx x^* + f'(x^*)\,h`]: one press multiplies the
+error by [`f'(x^*)`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`f'(x^*) = -\sin x^* \approx [$d]`]. One press turns an error of [`[$e]`] into about
+[`[$d] \cdot [$e] \approx [$next]`]. Since [`|f'(x^*)| < 1`] the error shrinks by a
+factor of about [`0.674`] per press, so the fixed point attracts; since
+[`f'(x^*) < 0`] the error changes sign each time, so the values alternate around
+[`x^*`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
