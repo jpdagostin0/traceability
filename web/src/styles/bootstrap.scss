@@ -13,6 +13,10 @@ $color-mode-type: data;
 
 @import 'bootstrap/scss/variables';
 @import 'bootstrap/scss/variables-dark';
+// No light/dark button and alert variants, no form validation states: unused.
+$theme-colors: map-remove($theme-colors, 'light', 'dark');
+$form-validation-states: ();
+
 @import 'bootstrap/scss/maps';
 @import 'bootstrap/scss/mixins';
 @import 'bootstrap/scss/utilities';
