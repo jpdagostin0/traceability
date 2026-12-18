@@ -65,6 +65,21 @@ rendered from HTML are drawn onto its surface.
 - R16. The enclosed volume and the surface area are measured from the mesh for
   every frame, and sampled across the whole timeline for the scrubber.
 - R17. Export of the current frame as Wavefront OBJ (positions, UVs, normals).
+- R17a. Scenes declare parameters (`t.params`: numbers, booleans, choices)
+  that the page shows as a Parameters panel over the render (Playground
+  Render tile, Textbooks reader, embeds): sliders with a number field,
+  checkboxes and choices, plus Reset. Changing one evaluates the frame
+  again without reloading the script. The values travel with saved projects,
+  `.trace` files, share links and embeds.
+  The panel (`web/src/viewport/ParamsPanel.tsx`) is React DOM over the
+  canvas rather than Bevy UI: native inputs are keyboard and screen-reader
+  accessible, add nothing to the view wasm, work before the 3D view has
+  loaded (or without WebGPU) and look the same on every page. It sits top
+  left, collapses to its title, and shows only when the scene declares
+  parameters; choices of up to four options are a button row, longer ones a
+  drop-down; the number field snaps to the step when committed. Values ride
+  inside the share payload (`Project.params`), not as URL parameters, so an
+  embed's code holds the values set when it was made.
 
 ### Viewport and annotations
 - R18. Bevy renders through WebGPU only. Without WebGPU the panel says so.
@@ -120,7 +135,7 @@ rendered from HTML are drawn onto its surface.
 - R28. A reload starts with clean annotations. Opening a share link restores
   the shared project.
 - R29. "Share" copies a link holding the whole project: LaTeX, Lua, files,
-  annotations, time and camera. The payload is a `schema/project.fbs`
+  annotations, time, camera and scene parameter values. The payload is a `schema/project.fbs`
   `Project`, Brotli-compressed, unpadded base64url, in the `s` query
   parameter. The panel shows the link, Copy, the files / annotations options
   and a plain warning for long links, no sizes. The link also carries the
@@ -281,6 +296,15 @@ response the worker posts the string `"ready"`.
 | `SampleTimeline` | `TimelineSamples` | `samples` evenly spaced times, ends included |
 | `ExportObj` | `ObjFile` | Same evaluation as `Evaluate` |
 
+`ScriptInfo.params` lists the `t.params` declarations (`Param`: name, label,
+kind, range and step or choices, default). `Evaluate`, `SampleTimeline` and
+`ExportObj` carry the page's values as `params: [ParamValue]` (name, kind and
+the matching `number`, `flag` or `choice`); the stage keeps no parameter
+state between requests, so a restarted worker, stills and the volume graph
+all use the values they are sent. Values of the wrong kind, unknown choices
+and unknown names fall back to the defaults; numbers are clamped and snapped
+to the step.
+
 Any request can be answered with `ScriptError`. `logs` carries what the script
 printed while the request ran.
 
@@ -394,6 +418,14 @@ else. Behaviour the UI relies on:
   (`keyframedCamera(time)`).
 - `state.frameTime` is the script time of the last frame on screen, for the
   frame stats.
+- Scene parameters: `setParam(name, value)` and `setParams(values)` (`{}`
+  resets) keep the values set on the page by name, also across reloads of the
+  script; `state.params` holds what they give the loaded script's
+  `info.params` (`engine/params.ts` `resolveParams`, the same clamping and
+  snapping as the stage), and `getParams()` returns both. A change bumps
+  `sceneRevision`, requests the frame at the current time and, 250 ms after
+  the last change, the timeline samples. The engine lease saves and restores
+  the playground's values, and every leased scene starts from its defaults.
 
 ## 4. Lua API
 
@@ -452,6 +484,26 @@ t.view = { projection = 'perspective', orbit = true, grid = true, shading = 'lit
 -- t.view = '2d': orthographic, no orbit, no grid, flat shading
 -- t.view.background = 0x000000 replaces the theme background
 ```
+
+`t.params` declares scene parameters, one table per parameter in the order
+the Parameters panel lists them, the name first (Lua tables keep no key
+order, so this list is the only form):
+
+```lua
+t.params = {
+  { 'R', label = 'Ring radius', min = 0.6, max = 2, step = 0.05, default = 1.2 },
+  { 'formulas', label = 'Formulas', default = true },              -- checkbox
+  { 'color', choices = { 'green', 'blue', 'orange' }, default = 'green' },
+}
+```
+
+A table with `choices` is a choice (`default` one of them, the first when
+missing), one with a boolean `default` a checkbox, anything else a number
+needing `min` < `max` (`step` a hundredth of the range and `default` `min`
+when missing). Scripts read `pipeline.params.R` in `update`, `draw` and
+`annotate`, every frame; `pipeline.load` sees the defaults. Bad
+declarations are reported like other config errors
+(`t.params[1] ('R').max must be greater than min, got 0 and 1`).
 
 `t.camera` lists camera poses pinned at times, one table per keyframe:
 `{ time = 1.5, focus = { 0, 0, 0 }, yaw = 0.6, pitch = 0.45, radius = 6 }`
@@ -735,6 +787,12 @@ with mobject queries answering for time `t`, for numbers in the text.
   along arcs. Removing animations (`FadeOut`, `Uncreate`, ...) and
   `scene:remove` take out the whole family, members added on their own
   included.
+- `m.Parameter(name, default)` is a tracker whose `get_value()` is
+  `pipeline.params[name]` (`default` before there is one), and
+  `scene:param(name, spec)` declares the parameter for `t.params` (`spec`
+  is the entry without the name) and returns such a tracker; builders of
+  `m.always_redraw` that read it follow the panel. `set_value` on it is an
+  error. Example: `lua/examples/manim/parameters.lua`.
 - `m.ValueTracker(v)` with `ChangeValue` and `m.always_redraw(f)` replace
   manim's updaters: the builder runs whenever the mobject is drawn, and every
   query inside it (`get_value`, `get_center`, ...) answers for the time
@@ -1174,6 +1232,7 @@ label in narrow frames.
 | `t` | 0 | start time in seconds |
 | `theme` | `auto` | `auto` (the visitor's stored theme or system preference), `dark`, `light`; not stored |
 | `interactive` | on | off ignores the pointer (no orbit or zoom) |
+| `params` | on | off hides the Parameters panel; the payload's values still apply |
 
 Unknown or malformed values fall back to the defaults; `embedHash` writes
 `theme` always and the other parameters only where they differ from the
