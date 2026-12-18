@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest';
+import { defaultEmbedOptions } from './options';
+import { isXmlId, pretextSnippet, previewFileName, xmlIdFrom } from './pretext';
+import { embedUrl } from './snippet';
+
+const at = (href: string) => new URL(href) as unknown as Location;
+
+describe('PreTeXt ids', () => {
+  it('accept what PreTeXt takes as xml:id', () => {
+    for (const id of ['torus', 'Breathing-torus', '_x', 'a.b_c-1', 'fig.3']) expect(isXmlId(id), id).toBe(true);
+  });
+
+  it('refuse spaces, colons, leading digits and punctuation, and the empty id', () => {
+    for (const id of ['', 'two words', 'a:b', '1torus', '-torus', '.torus', 'é', 'a/b', 'a"b']) expect(isXmlId(id), id).toBe(false);
+  });
+
+  it('come from the project title as a slug', () => {
+    expect(xmlIdFrom('Breathing torus')).toBe('breathing-torus');
+    expect(xmlIdFrom('  The Möbius strip: a tour!  ')).toBe('the-m-bius-strip-a-tour');
+    expect(xmlIdFrom('3D waves')).toBe('tr-3d-waves');
+    expect(xmlIdFrom('')).toBe('traceability');
+    expect(xmlIdFrom(null)).toBe('traceability');
+    for (const title of ['Breathing torus', '3D waves', '!!!', 'a:b c']) expect(isXmlId(xmlIdFrom(title))).toBe(true);
+  });
+});
+
+describe('PreTeXt snippet', () => {
+  const src = embedUrl('AbC', { ...defaultEmbedOptions, loop: false, start: 2, theme: 'light' }, at('https://tr.example.dev/'));
+
+  it('is a server-iframe interactive with an escaped URL, the shape and the preview', () => {
+    expect(pretextSnippet('breathing-torus', src, '16:9')).toBe(
+      '<interactive xml:id="breathing-torus" iframe="https://tr.example.dev/?s=AbC#/embed?loop=0&amp;t=2&amp;theme=light" width="100%" aspect="16:9" preview="images/breathing-torus.png"/>',
+    );
+    expect(pretextSnippet('x', src, '4:3')).toContain('aspect="4:3"');
+  });
+
+  it('names the preview file and the snippet after the id', () => {
+    for (const id of ['torus', 'fig.3', 'my_scene-2']) {
+      expect(previewFileName(id)).toBe(`${id}.png`);
+      const snippet = pretextSnippet(id, src, '1:1');
+      expect(snippet).toContain(`xml:id="${id}"`);
+      expect(snippet).toContain(`preview="images/${previewFileName(id)}"`);
+    }
+  });
+});

@@ -1,8 +1,15 @@
 import './shareEmbed.css';
 import { useMemo, useRef, useState } from 'react';
+import { useEngine, useEngineState } from '../engine/react';
+import type { Engine, EngineState, StillOptions, ViewSpec } from '../engine/types';
+import { useProjectSession } from '../project/session';
 import { copyOrSelect } from '../shell/clipboard';
+import { download } from '../shell/download';
+import { runWithNotice } from '../shell/notice';
+import { StartTimeInput } from '../shell/StartTimeInput';
 import { getColorMode } from '../theme/colorMode';
 import { defaultEmbedOptions, type EmbedOptions, type EmbedTheme } from './options';
+import { isXmlId, pretextSnippet, previewFileName, xmlIdFrom } from './pretext';
 import { aspectHeight, aspects, embedSnippet, embedUrl, type Aspect } from './snippet';
 
 const flags = [
@@ -15,34 +22,113 @@ const flags = [
 /** `auto` is whatever the viewer picked (or their system's preference). */
 const themeLabels: Record<EmbedTheme, string> = { auto: 'Auto', dark: 'Dark', light: 'Light' };
 
+/** What the code is for: a web page, or a PreTeXt book's `<interactive>`. */
+type Format = 'html' | 'pretext';
+
+const formats: readonly { id: Format; label: string }[] = [
+  { id: 'html', label: 'HTML' },
+  { id: 'pretext', label: 'PreTeXt' },
+];
+
 const minWidth = 160;
 const maxWidth = 3840;
 
-/** Share > Embed: the embed's settings and size, and the `<iframe>` code for them. */
+const selectCanRender = (s: EngineState) => s.status === 'ready' && s.frame !== null && s.camera !== null;
+const selectTitle = (s: EngineState) => s.info?.title ?? null;
+
+/** The PreTeXt id last used for each project (saved id, or the untitled work), for this page only. */
+const rememberedIds = new Map<string, string>();
+
+/** Renders `spec` as the embed would show it: in `theme`, which may differ from the app's. */
+async function renderPreview(engine: Engine, theme: EmbedTheme, spec: ViewSpec, size: StillOptions): Promise<Blob> {
+  const appDark = getColorMode() === 'dark';
+  const dark = theme === 'auto' ? appDark : theme === 'dark';
+  if (dark === appDark) return engine.renderStill(spec, size);
+  engine.setDark(dark);
+  try {
+    return await engine.renderStill(spec, size);
+  } finally {
+    engine.setDark(appDark);
+  }
+}
+
+/** Share > Embed: the embed's settings and size, and the `<iframe>` or PreTeXt code for them. */
 export function EmbedShare({ payload }: { payload: string | null }) {
+  const engine = useEngine();
+  const canRender = useEngineState(selectCanRender);
+  const scriptTitle = useEngineState(selectTitle);
+  const session = useProjectSession();
+  const projectKey = session.id ?? 'untitled';
   // The embed starts in the theme the project is being made in; Auto follows each viewer.
   const [options, setOptions] = useState<EmbedOptions>(() => ({ ...defaultEmbedOptions, theme: getColorMode() }));
+  const [themeChosen, setThemeChosen] = useState(false);
+  const [format, setFormat] = useState<Format>('html');
   const [width, setWidth] = useState(640);
   const [aspect, setAspect] = useState<Aspect>('16:9');
+  const [idText, setIdText] = useState(() => rememberedIds.get(projectKey) ?? xmlIdFrom(session.name ?? scriptTitle));
+  const [id, setId] = useState(() => (isXmlId(idText) ? idText : xmlIdFrom(null)));
   const [copied, setCopied] = useState<boolean | null>(null);
   const field = useRef<HTMLTextAreaElement>(null);
 
   const frameWidth = Math.min(Math.max(Math.round(width) || minWidth, minWidth), maxWidth);
   const frameHeight = aspectHeight(frameWidth, aspect);
-  const snippet = useMemo(
-    () => (payload === null ? '' : embedSnippet(embedUrl(payload, options), frameWidth, frameHeight)),
-    [payload, options, frameWidth, frameHeight],
-  );
+  const snippet = useMemo(() => {
+    if (payload === null) return '';
+    const src = embedUrl(payload, options);
+    return format === 'pretext' ? pretextSnippet(id, src, aspect) : embedSnippet(src, frameWidth, frameHeight);
+  }, [payload, options, format, id, aspect, frameWidth, frameHeight]);
 
   const change = (patch: Partial<EmbedOptions>) => {
     setOptions((current) => ({ ...current, ...patch }));
     setCopied(null);
   };
 
+  const chooseFormat = (next: Format) => {
+    setFormat(next);
+    setCopied(null);
+    // Book pages are light; a theme the user picked stays.
+    if (!themeChosen) change({ theme: next === 'pretext' ? 'light' : getColorMode() });
+  };
+
+  // An invalid id shows an error and leaves the code on the last valid one.
+  const editId = (text: string) => {
+    setIdText(text);
+    if (!isXmlId(text)) return;
+    setId(text);
+    rememberedIds.set(projectKey, text);
+    setCopied(null);
+  };
+
   const copy = async () => setCopied(await copyOrSelect(snippet, field.current));
+
+  const savePreview = () =>
+    runWithNotice('Rendering the preview', async () => {
+      const view = engine.captureView();
+      if (!view) throw new Error('The 3D view is not ready yet.');
+      const blob = await renderPreview(engine, options.theme, { time: options.start, camera: view.camera }, { width: frameWidth, height: frameHeight });
+      download(previewFileName(id), blob);
+    });
+
+  const idValid = isXmlId(idText);
 
   return (
     <div className="share-embed" data-testid="share-embed">
+      <div className="btn-group btn-group-sm share-embed-format" role="radiogroup" aria-label="Code format">
+        {formats.map(({ id: value, label }) => (
+          <label key={value} className={`btn btn-outline-secondary${format === value ? ' active' : ''}`}>
+            <input
+              type="radio"
+              className="btn-check"
+              name="embed-format"
+              value={value}
+              checked={format === value}
+              onChange={() => chooseFormat(value)}
+              data-testid={`embed-format-${value}`}
+            />
+            {label}
+          </label>
+        ))}
+      </div>
       <div className="share-embed-flags">
         {flags.map(([key, label]) => (
           <div className="form-check form-check-inline" key={key}>
@@ -60,24 +146,19 @@ export function EmbedShare({ payload }: { payload: string | null }) {
         ))}
       </div>
       <div className="share-embed-fields">
-        <label className="share-embed-field">
+        <div className="share-embed-field">
           <span>Start (s)</span>
-          <input
-            className="form-control form-control-sm"
-            type="number"
-            min={0}
-            step={0.1}
-            value={options.start}
-            onChange={(event) => change({ start: Math.max(0, event.currentTarget.valueAsNumber || 0) })}
-            data-testid="embed-start"
-          />
-        </label>
+          <StartTimeInput value={options.start} onChange={(start) => change({ start })} label="Start (s)" testId="embed-start" />
+        </div>
         <label className="share-embed-field">
           <span>Theme</span>
           <select
             className="form-select form-select-sm"
             value={options.theme}
-            onChange={(event) => change({ theme: event.currentTarget.value as EmbedTheme })}
+            onChange={(event) => {
+              setThemeChosen(true);
+              change({ theme: event.currentTarget.value as EmbedTheme });
+            }}
             data-testid="embed-theme"
           >
             {Object.entries(themeLabels).map(([value, label]) => (
@@ -88,7 +169,7 @@ export function EmbedShare({ payload }: { payload: string | null }) {
           </select>
         </label>
         <label className="share-embed-field">
-          <span>Width</span>
+          <span>{format === 'pretext' ? 'Preview width' : 'Width'}</span>
           <input
             className="form-control form-control-sm"
             type="number"
@@ -122,7 +203,25 @@ export function EmbedShare({ payload }: { payload: string | null }) {
           </select>
         </label>
       </div>
+      {format === 'pretext' && (
+        <label className="share-embed-field share-embed-id">
+          <span>ID</span>
+          <input
+            className={`form-control form-control-sm${idValid ? '' : ' is-invalid'}`}
+            value={idText}
+            spellCheck={false}
+            onChange={(event) => editId(event.currentTarget.value)}
+            aria-invalid={!idValid}
+            aria-describedby="embed-id-hint"
+            data-testid="embed-id"
+          />
+          <span id="embed-id-hint" className={idValid ? 'share-hint' : 'invalid-feedback d-block'} data-testid="embed-id-hint">
+            {idValid ? 'Must be unique in your book.' : 'Start with a letter or _, then letters, digits, - _ or . (no spaces or colons).'}
+          </span>
+        </label>
+      )}
       <p className="share-hint share-embed-size">
+        {format === 'pretext' ? 'Preview ' : ''}
         {frameWidth} × {frameHeight} px
       </p>
       <textarea
@@ -136,9 +235,22 @@ export function EmbedShare({ payload }: { payload: string | null }) {
         onFocus={(event) => event.currentTarget.select()}
         data-testid="embed-code"
       />
-      <button type="button" className="btn btn-sm btn-primary share-embed-copy" onClick={copy} disabled={!snippet} data-testid="embed-copy">
-        <i className={`bi ${copied ? 'bi-check2' : 'bi-clipboard'}`} aria-hidden /> {copied ? 'Copied' : 'Copy code'}
-      </button>
+      <div className="share-embed-actions">
+        <button type="button" className="btn btn-sm btn-primary" onClick={copy} disabled={!snippet} data-testid="embed-copy">
+          <i className={`bi ${copied ? 'bi-check2' : 'bi-clipboard'}`} aria-hidden /> {copied ? 'Copied' : 'Copy code'}
+        </button>
+        <button
+          type="button"
+          className="btn btn-sm btn-outline-secondary"
+          onClick={() => void savePreview()}
+          disabled={!canRender}
+          title={canRender ? `The view at the start time, ${frameWidth} × ${frameHeight}, as ${previewFileName(id)}` : 'The 3D view is not ready yet'}
+          data-testid="embed-preview"
+        >
+          <i className="bi bi-image" aria-hidden /> Download preview PNG
+        </button>
+      </div>
+      {format === 'pretext' && <p className="share-hint share-embed-note">Put the PNG in your project&apos;s external images folder.</p>}
       {copied === false && <div className="alert alert-danger share-alert">Copying was blocked by the browser: press Ctrl+C to copy the selected code.</div>}
     </div>
   );
