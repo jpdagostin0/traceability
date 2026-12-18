@@ -277,9 +277,11 @@ function Mobject:put_start_and_end_on(start, end_) end
 ---@param opts? manim.AnimationOpts
 ---@return manim.Animate
 function Mobject:animate(opts) end
----The value of a `ValueTracker` (at the drawing time while drawing).
----@return number
+---The value of a `ValueTracker` (at the drawing time while drawing), or of
+---the scene parameter an `m.Parameter` follows.
+---@return number|boolean|string
 function Mobject:get_value() end
+---Errors on an `m.Parameter`: its value is set on the page.
 ---@param value number
 ---@return self
 function Mobject:set_value(value) end
@@ -516,7 +518,18 @@ function Scene:begin_ambient_camera_rotation(rate) end
 ---end at that angle.
 ---@return self
 function Scene:stop_ambient_camera_rotation() end
----Fills the config: duration, view and camera keyframes.
+---Declares the scene parameter `name` with `spec` (a `t.params` entry
+---without the name: `{ min = 0, max = 3, default = 1 }`,
+---`{ default = true }` or `{ choices = { 'a', 'b' } }`), which `install` and
+---`configure` add to `t.params`, and returns an `m.Parameter` following it.
+---Without `spec` it only returns the tracker, for a parameter declared in
+---`pipeline.conf`.
+---@param name string
+---@param spec? { label?: string, min?: number, max?: number, step?: number, default?: number|boolean|string, choices?: string[] }
+---@return manim.Mobject
+function Scene:param(name, spec) end
+---Fills the config: duration, view, camera keyframes and the parameters
+---declared with `scene:param`.
 ---@param t Config
 function Scene:configure(t) end
 ---Draws the scene at time `t` (the timeline's time by default).
@@ -968,6 +981,14 @@ function m.Brace(mob, direction, opts) end
 ---@param value? number
 ---@return manim.Mobject
 function m.ValueTracker(value) end
+---A tracker following the scene parameter `name` (`t.params`): `get_value()`
+---answers `pipeline.params[name]`, so `m.always_redraw` builders follow the
+---page's control. `default` stands in at chunk level, before the
+---parameters have values.
+---@param name string
+---@param default? number|boolean|string
+---@return manim.Mobject
+function m.Parameter(name, default) end
 ---A mobject rebuilt by `f` whenever it is drawn; queries inside `f`
 ---(`get_center`, `get_value`, ...) answer for the time drawn. Its bounds
 ---(for `next_to`, `get_center`, ...) are those of what `f` builds.
