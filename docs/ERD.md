@@ -1152,6 +1152,12 @@ touched, no IndexedDB database is opened and the "Restore my previous work"
 banner cannot appear. Changing the hash between the embed and the app
 reloads the page.
 
+Modules: `options.ts` parses and writes the route's options,
+`sharedProject.ts` decodes the payload, `useEmbedPlayer.ts` drives the
+engine (theme, loop, start, autoplay), `EmbedControls.tsx` is the overlay
+bar and the Open link, `EmbedPage.tsx` puts them together; `snippet.ts` and
+`pretext.ts` build the share code, `EmbedShare.tsx` is the Share tab.
+
 The project goes straight into the engine (`setSource`, `setFiles`,
 `setAnnotations`); `showWhenReady` moves to the start time and the shared
 camera, then playback starts if `autoplay` is on. The overlay bar holds
