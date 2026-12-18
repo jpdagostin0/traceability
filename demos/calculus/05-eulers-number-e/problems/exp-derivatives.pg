@@ -1,0 +1,33 @@
+## Adapted from 3Blue1Brown's "What's so special about Euler's number e?"
+## (Essence of Calculus, chapter 5). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->are(t => 'Real');
+$c = random(2, 5, 1);
+$b = list_random(2, 3, 5, 7);
+$de = Formula("$c e^($c t)");
+$db = Formula("ln($b) $b^t");
+$lnb = Compute("ln($b)");
+
+BEGIN_PGML
+Find the derivatives. Type exponentials like [|e^(2t)|] and logarithms like
+[|ln(2)|].
+
+[`\dfrac{d}{dt}\,e^{[$c]t} =`] [_]{$de}{14}
+
+[`\dfrac{d}{dt}\,[$b]^t =`] [_]{$db}{14}
+END_PGML
+
+BEGIN_PGML_HINT
+[`e^{ct}`] grows at [`c`] times its size (chain rule), and [`[$b]^t = e^{(\ln [$b])t}`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\frac{d}{dt}\,e^{[$c]t} = [$c]e^{[$c]t}`]. Writing [`[$b]^t = e^{(\ln [$b])t}`],
+[`\frac{d}{dt}\,[$b]^t = (\ln [$b])\,[$b]^t \approx [$lnb]\cdot [$b]^t`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
