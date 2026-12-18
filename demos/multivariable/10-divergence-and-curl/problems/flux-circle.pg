@@ -1,0 +1,35 @@
+## Adapted from 3Blue1Brown's "Divergence and curl: The language of Maxwell's
+## equations, fluid flow, and more". CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->are(r => 'Real');
+$Fn = Formula("r");
+$flux = Formula("2 pi r^2");
+$ratio = Real(2);
+
+BEGIN_PGML
+Check the flux definition of divergence for [`\vec F = (x, y)`] on the circle
+of radius [`r`] about the origin (type [|r|] for [`r`]).
+
+On the circle, [`\vec F \cdot \mathbf n =`] [_]{$Fn}{10}
+
+The outward flux [`\oint_C \vec F \cdot \mathbf n\,ds =`] [_]{$flux}{12}
+
+Flux divided by the enclosed area: [_]{$ratio}{6}, which should equal
+[`\partial P/\partial x + \partial Q/\partial y`].
+END_PGML
+
+BEGIN_PGML_HINT
+The outward unit normal at [`(x, y)`] on the circle is [`(x, y)/r`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\vec F \cdot \mathbf n = (x^2 + y^2)/r = r`] all along the circle, so the flux
+is [`2\pi r \cdot r = 2\pi r^2`]. Divided by the area [`\pi r^2`] it is
+[`2 = 1 + 1 = \partial P/\partial x + \partial Q/\partial y`], for every [`r`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

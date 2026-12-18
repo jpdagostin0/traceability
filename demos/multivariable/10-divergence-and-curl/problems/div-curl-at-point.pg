@@ -1,0 +1,31 @@
+## Adapted from 3Blue1Brown's "Divergence and curl: The language of Maxwell's
+## equations, fluid flow, and more". CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$a = non_zero_random(-3, 3, 1);
+$b = non_zero_random(-3, 3, 1);
+$div = Real(3 * $a);
+$curl = Real($b);
+
+BEGIN_PGML
+Compute the divergence and the curl of [`\vec F = (x^2, xy)`] at [`([$a], [$b])`].
+
+[`\nabla \cdot \vec F([$a], [$b]) =`] [_]{$div}{8}
+
+[`\operatorname{curl} \vec F([$a], [$b]) =`] [_]{$curl}{8}
+END_PGML
+
+BEGIN_PGML_HINT
+For [`\vec F = (P, Q)`]: [`\nabla \cdot \vec F = P_x + Q_y`] and
+[`\operatorname{curl} \vec F = Q_x - P_y`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\nabla \cdot \vec F = 2x + x = 3x = [$div]`] and
+[`\operatorname{curl} \vec F = y - 0 = y = [$curl]`] at [`([$a], [$b])`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

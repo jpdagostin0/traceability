@@ -1,0 +1,45 @@
+## Adapted from 3Blue1Brown's "Divergence and curl: The language of Maxwell's
+## equations, fluid flow, and more". CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$a = random(2, 5, 1);
+$b = random(2, 5, 1);
+$c = random(2, 5, 1);
+$b2 = 2 * $b;
+$c2 = 2 * $c;
+$curl = Compute("<$c x^2 - $b2 x z, $a y - $c2 x y, $b z^2 - $a z>");
+$div = Real(0);
+$dBdt = Real(0);
+
+BEGIN_PGML
+Check that [`\nabla \cdot (\nabla \times \vec F) = 0`] for
+[`\vec F = ([$a]yz,\ [$b]xz^2,\ [$c]x^2 y)`]. Enter vectors with angle brackets,
+like [|<x, 2y, z^2>|].
+
+[`\nabla \times \vec F =`] [_]{$curl}{30}
+
+[`\nabla \cdot (\nabla \times \vec F) =`] [_]{$div}{6}
+
+The same holds for every smooth field. Taking the divergence of Faraday's law
+[`\nabla \times \vec E = -\partial \vec B / \partial t`] therefore gives
+[`\frac{\partial}{\partial t}(\nabla \cdot \vec B) =`] [_]{$dBdt}{6}
+END_PGML
+
+BEGIN_PGML_HINT
+[`\nabla \times (P, Q, R) = (R_y - Q_z,\ P_z - R_x,\ Q_x - P_y)`]. In the
+divergence of that, every mixed partial appears twice with opposite signs.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\nabla \times \vec F = [$curl]`], and its divergence is
+[`([$c2]x - [$b2]z) + ([$a] - [$c2]x) + ([$b2]z - [$a]) = 0`].
+In general the terms cancel in pairs ([`R_{yx} - R_{xy}`] and so on). Applied to
+Faraday's law, [`-\frac{\partial}{\partial t}(\nabla \cdot \vec B) = \nabla \cdot (\nabla \times \vec E) = 0`],
+so [`\nabla \cdot \vec B = 0`] is consistent with it: a magnetic field that starts
+without sources stays that way.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

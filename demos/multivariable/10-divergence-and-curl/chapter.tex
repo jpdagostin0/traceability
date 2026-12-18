@@ -190,30 +190,9 @@ nor sinks; a changing magnetic field makes the electric field swirl, and
 currents and changing electric fields make the magnetic field swirl.
 
 \section*{Exercises}
-\begin{enumerate}
-  \item Compute the divergence and curl of $\vec F = (x^2, xy)$ at $(1, 2)$.
-  \item Check the flux part of \eqref{eq:div-def} for $\vec F = (x, y)$ on
-    the circle of radius $r$ about the origin: compute the flux and divide by
-    the area.
-  \item Explain with a paddle wheel why the shear field $(0, x)$ has curl
-    $+1$.
-  \item Show that $\nabla \cdot (\nabla \times \vec F) = 0$ for every field
-    with continuous second partial derivatives. Which of Maxwell's equations
-    does this make consistent with the second one in \eqref{eq:maxwell-div}?
-\end{enumerate}
-
-\subsection*{Answers}
-\begin{enumerate}
-  \item $\nabla \cdot \vec F = 2x + x = 3$ and $\operatorname{curl} \vec F =
-    y - 0 = 2$.
-  \item $\vec F \cdot \mathbf{n} = r$ on the circle, so the flux is
-    $2\pi r \cdot r = 2\pi r^2$; divided by $\pi r^2$ it is $2 = 1 + 1$.
-  \item The fluid on the right of a wheel moves up faster than on the left,
-    pushing it counterclockwise; $\partial Q / \partial x = 1$.
-  \item Expanding, the mixed partials cancel in pairs ($R_{yx} - R_{xy}$ and
-    so on). Taking the divergence of Faraday's law $\nabla \times \vec E =
-    -\partial \vec B / \partial t$ gives $\partial (\nabla \cdot \vec B) /
-    \partial t = 0$: if $\vec B$ starts without sources it stays that way.
-\end{enumerate}
+\pgproblem{div-curl-at-point}
+\pgproblem{flux-circle}
+\pgproblem{shear-curl}
+\pgproblem{div-of-curl}
 
 \end{document}
