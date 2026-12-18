@@ -162,29 +162,10 @@ calculation.
 \end{figure}
 
 \section*{Exercises}
-\begin{enumerate}
-  \item A sphere has area $100$ cm$^2$. What is its radius?
-  \item Find the area of the cap of a unit sphere above the plane $z =
-    \tfrac12$, and the fraction of the sphere it covers.
-  \item Show that the projection does \emph{not} preserve lengths: what
-    happens to the circle of latitude at $\varphi = 60^\circ$?
-  \item Use the surface area integral with $\varphi$ from $0$ to
-    $\varphi_0$ to recover \eqref{eq:hatbox} for a polar cap.
-  \item A hemisphere of radius $R$ is painted, along with its flat base.
-    What fraction of the paint goes on the curved part?
-\end{enumerate}
-
-\subsection*{Answers and hints}
-\begin{enumerate}
-  \item $R = \sqrt{100/(4\pi)} \approx 2.82$ cm.
-  \item $h = \tfrac12$, so $A = 2\pi \cdot 1 \cdot \tfrac12 = \pi$, a
-    quarter of $4\pi$.
-  \item Its length $2\pi R\sin 60^\circ \approx 5.44 R$ becomes $2\pi R
-    \approx 6.28 R$, while meridians shrink to compensate.
-  \item $\int_0^{2\pi}\int_0^{\varphi_0} R^2\sin\varphi\,d\varphi\,d\theta
-    = 2\pi R^2 (1 - \cos\varphi_0) = 2\pi R h$ with $h = R(1 -
-    \cos\varphi_0)$.
-  \item Curved part $2\pi R^2$, base $\pi R^2$: two thirds.
-\end{enumerate}
+\pgproblem{sphere-radius}
+\pgproblem{cap-area}
+\pgproblem{projection-latitude}
+\pgproblem{polar-cap-integral}
+\pgproblem{painted-hemisphere}
 
 \end{document}

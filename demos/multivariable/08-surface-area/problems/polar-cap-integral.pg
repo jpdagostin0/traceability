@@ -1,0 +1,40 @@
+## Adapted from 3Blue1Brown's "But why is a sphere's surface area four times its
+## shadow?". CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->are(R => 'Real', phi => 'Real');
+$inner = Formula("R^2 (1 - cos(phi))");
+$area = Formula("2 pi R^2 (1 - cos(phi))");
+$h = Formula("R*(1 - cos(phi))");
+
+BEGIN_PGML
+Use the surface area integral to find the area of the polar cap
+[`0 \le \varphi \le \varphi_0`] of a sphere of radius [`R`]. Type [|R|] for
+[`R`] and [|phi|] for [`\varphi_0`], and put a star between a letter and a
+parenthesis, as in [|R*(R + 1)|].
+
+[`\int_0^{\varphi_0} R^2 \sin\varphi\,d\varphi =`] [_]{$inner}{16}
+
+[`A = \int_0^{2\pi}\int_0^{\varphi_0} R^2 \sin\varphi\,d\varphi\,d\theta =`] [_]{$area}{16}
+
+The cap's height (from its rim to the pole) is [`h =`] [_]{$h}{14}, so that
+[`A = 2\pi R h`].
+END_PGML
+
+BEGIN_PGML_HINT
+In spherical coordinates the area element of the sphere is
+[`R^2 \sin\varphi\,d\varphi\,d\theta`]. The rim of the cap is at height
+[`R\cos\varphi_0`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\int_0^{\varphi_0} R^2\sin\varphi\,d\varphi = R^2(1 - \cos\varphi_0)`], so
+[`A = 2\pi R^2 (1 - \cos\varphi_0)`]. The pole is at height [`R`] and the rim at
+[`R\cos\varphi_0`], so [`h = R(1 - \cos\varphi_0)`] and [`A = 2\pi R h`], the
+hat-box formula.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

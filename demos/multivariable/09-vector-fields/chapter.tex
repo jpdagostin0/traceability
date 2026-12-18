@@ -159,31 +159,9 @@ lifetimes.
 \end{figure}
 
 \section*{Exercises}
-\begin{enumerate}
-  \item Evaluate the field \eqref{eq:field} at $(2, -1)$ and at $(-3, 3)$.
-    Which way does a particle at $(2, -1)$ start to move?
-  \item Check that $H(x, y) = \tfrac14 y^4 - \tfrac92 y^2 - \tfrac14 x^4 +
-    \tfrac92 x^2$ is constant along every trajectory of \eqref{eq:field}.
-    What does that say about the shape of the eddies?
-  \item Find the trajectory of $\vec G(x, y) = (x, -y)$ starting at
-    $(1, 1)$, and the curve it traces.
-  \item Show that the field \eqref{eq:field} is not the gradient of any
-    function. (Compare $\partial P / \partial y$ with
-    $\partial Q / \partial x$.)
-\end{enumerate}
-
-\subsection*{Answers}
-\begin{enumerate}
-  \item $\vec F(2, -1) = (8, -10)$: right and down. $\vec F(-3, 3) = (0, 0)$,
-    an equilibrium (a saddle).
-  \item $\tfrac{d}{dt}H = H_x x' + H_y y' = (-x^3 + 9x)(y^3 - 9y) +
-    (y^3 - 9y)(x^3 - 9x) = 0$. Trajectories run along level curves of $H$,
-    which are closed loops around the centers.
-  \item $\mathbf{r}(t) = (e^t, e^{-t})$, which runs along the hyperbola
-    $xy = 1$.
-  \item A gradient $(f_x, f_y)$ has $f_{xy} = f_{yx}$, but here
-    $\partial P / \partial y = 3y^2 - 9$ and $\partial Q / \partial x =
-    3x^2 - 9$ differ.
-\end{enumerate}
+\pgproblem{evaluate-field}
+\pgproblem{conserved-quantity}
+\pgproblem{trajectory-saddle}
+\pgproblem{not-gradient}
 
 \end{document}

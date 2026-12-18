@@ -1,0 +1,38 @@
+## Adapted from 3Blue1Brown's multivariable calculus lessons for Khan Academy
+## ("Vector fields, introduction"). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->add(y => 'Real');
+$a = random(0, 2, 1);
+$b = $a + random(1, 2, 1);
+$Py = Formula("3y^2 - 9");
+$Qx = Formula("3x^2 - 9");
+$diff = Real(3 * $a**2 - 3 * $b**2);
+
+BEGIN_PGML
+Show that the field [`\vec F(x, y) = (y^3 - 9y,\ x^3 - 9x)`] = [`(P, Q)`] is not the gradient of any
+function by comparing [`\partial P / \partial y`] with [`\partial Q / \partial x`].
+
+[`\partial P / \partial y =`] [_]{$Py}{12}
+
+[`\partial Q / \partial x =`] [_]{$Qx}{12}
+
+At [`([$a], [$b])`], [`\partial Q / \partial x - \partial P / \partial y =`] [_]{$diff}{8}
+END_PGML
+
+BEGIN_PGML_HINT
+If [`\vec F = (f_x, f_y)`], then [`\partial P/\partial y = f_{xy}`] and
+[`\partial Q/\partial x = f_{yx}`], and mixed partials of a smooth function are equal.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\partial P/\partial y = 3y^2 - 9`] and [`\partial Q/\partial x = 3x^2 - 9`]. At
+[`([$a], [$b])`] their difference is [`3 \cdot [@ $a**2 @] - 3 \cdot [@ $b**2 @] = [$diff] \ne 0`],
+but a gradient [`(f_x, f_y)`] would have [`f_{xy} = f_{yx}`] everywhere, so
+[`\vec F`] is no gradient.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

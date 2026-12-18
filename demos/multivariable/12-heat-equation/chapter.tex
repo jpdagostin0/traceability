@@ -164,30 +164,9 @@ gentle tilt remains.
 \end{figure}
 
 \section*{Exercises}
-\begin{enumerate}
-  \item Verify that $T(x, t) = e^{-4\alpha t}\cos 2x$ solves
-    \eqref{eq:heat}. By what factor has it shrunk when $\alpha t = 0.5$?
-  \item Five pieces of a rod have temperatures $10, 30, 30, 60, 20$. Using
-    \eqref{eq:discrete}, which of the three inner pieces warm, cool, or stay
-    put?
-  \item A rod on $[0, \pi]$ with insulated ends starts at
-    $T(x, 0) = 3 + 2\cos x - \cos 4x$. Write $T(x, t)$ and its limit as
-    $t \to \infty$.
-  \item Show that $T(x, y, t) = e^{-5\alpha t}\cos x \cos 2y$ solves
-    \eqref{eq:heat2}.
-\end{enumerate}
-
-\subsection*{Answers}
-\begin{enumerate}
-  \item $T_t = -4\alpha T$ and $T_{xx} = -4T$. The factor is $e^{-2}
-    \approx 0.135$.
-  \item Second differences: $10 - 60 + 30 = -20$ (the second piece cools),
-    $30 - 60 + 60 = 30$ (the third warms), $30 - 120 + 20 = -70$ (the fourth
-    cools fastest).
-  \item $T = 3 + 2e^{-\alpha t}\cos x - e^{-16\alpha t}\cos 4x$, which tends
-    to the average $3$.
-  \item $T_t = -5\alpha T$, $T_{xx} = -T$, $T_{yy} = -4T$, and
-    $\alpha(-T - 4T) = -5\alpha T$.
-\end{enumerate}
+\pgproblem{decay-factor}
+\pgproblem{second-differences}
+\pgproblem{insulated-rod}
+\pgproblem{plate-mode}
 
 \end{document}

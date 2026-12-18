@@ -1,0 +1,41 @@
+## Adapted from 3Blue1Brown's "But what is a partial differential equation?"
+## (DE2). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$m = random(1, 3, 1);
+$s = random(0, 40, 10);
+$T1 = 10 * $m + $s;
+$T2 = 30 * $m + $s;
+$T3 = 30 * $m + $s;
+$T4 = 60 * $m + $s;
+$T5 = 20 * $m + $s;
+$d2 = Real($T1 - 2 * $T2 + $T3);
+$d3 = Real($T2 - 2 * $T3 + $T4);
+$d4 = Real($T3 - 2 * $T4 + $T5);
+$fastest = Real(4);
+
+BEGIN_PGML
+Five pieces of a rod, in a row, have temperatures [`[$T1], [$T2], [$T3], [$T4], [$T5]`].
+By Newton's law of cooling each inner piece changes at the rate
+[`\kappa\,(T_{i-1} - 2T_i + T_{i+1})`]. Compute that second difference for each
+of the three inner pieces (positive: it warms; negative: it cools).
+
+Piece 2: [_]{$d2}{6}, piece 3: [_]{$d3}{6}, piece 4: [_]{$d4}{6}
+
+The number of the piece that cools fastest: [_]{$fastest}{4}
+END_PGML
+
+BEGIN_PGML_HINT
+For piece [`i`], add its two neighbours and subtract twice its own temperature.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+Piece 2: [`[$T1] - [@ 2 * $T2 @] + [$T3] = [$d2]`] (it cools). Piece 3:
+[`[$T2] - [@ 2 * $T3 @] + [$T4] = [$d3]`] (it warms). Piece 4:
+[`[$T3] - [@ 2 * $T4 @] + [$T5] = [$d4]`]: it cools fastest.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

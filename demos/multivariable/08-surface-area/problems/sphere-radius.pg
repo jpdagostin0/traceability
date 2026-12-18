@@ -1,0 +1,28 @@
+## Adapted from 3Blue1Brown's "But why is a sphere's surface area four times its
+## shadow?". CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$A = list_random(50, 100, 150, 200, 300, 500);
+$R = Compute("sqrt($A/(4 pi))");
+
+BEGIN_PGML
+A sphere has surface area [`[$A]\ \mathrm{cm}^2`]. What is its radius?
+
+In centimetres, [`R \approx`] [_]{$R}{10}
+
+Give at least four significant digits, or an exact expression such as
+[|sqrt(10/pi)|].
+END_PGML
+
+BEGIN_PGML_HINT
+The area of a sphere of radius [`R`] is [`4\pi R^2`], four times its shadow.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`4\pi R^2 = [$A]`] gives [`R = \sqrt{[$A]/(4\pi)} \approx [$R]`] cm.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

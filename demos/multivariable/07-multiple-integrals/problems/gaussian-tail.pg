@@ -1,0 +1,36 @@
+## Adapted from 3Blue1Brown's "Why pi is in the normal distribution (beyond
+## integral tricks)". CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$R = list_random(1, 1.5, 2, 2.5);
+$R2 = $R**2;
+$vol = Compute("pi e^(-$R2)");
+$frac = Compute("e^(-$R2)");
+
+BEGIN_PGML
+The whole volume under [`e^{-(x^2 + y^2)}`] is [`\pi`]. How much of it lies
+outside the disc of radius [`[$R]`] about the origin?
+
+Volume outside: [_]{$vol}{12}
+
+Fraction of the whole volume: [_]{$frac}{12}
+
+Enter exact answers such as [|pi e^(-9)|], or decimals with at least four
+significant digits.
+END_PGML
+
+BEGIN_PGML_HINT
+Integrate in polar coordinates, or with cylindrical shells: the volume over
+the disc of radius [`\rho`] is [`\int_0^{2\pi}\int_0^\rho e^{-r^2} r\,dr\,d\theta`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+Inside: [`2\pi \int_0^{[$R]} e^{-r^2} r\,dr = \pi\bigl(1 - e^{-[$R2]}\bigr)`].
+Outside: [`\pi - \pi\bigl(1 - e^{-[$R2]}\bigr) = \pi e^{-[$R2]} \approx [$vol]`],
+a fraction [`e^{-[$R2]} \approx [$frac]`] of the total.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

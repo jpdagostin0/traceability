@@ -1,0 +1,40 @@
+## Adapted from 3Blue1Brown's "Divergence and curl: The language of Maxwell's
+## equations, fluid flow, and more". CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$p = random(-3, 3, 1);
+$q = random(-2, 2, 1);
+$right = Real($p + 0.5);
+$left = Real($p - 0.5);
+$curl = Real(1);
+$omega = Real(0.5);
+
+BEGIN_PGML
+A small paddle wheel of radius [`0.5`] is pinned at [`([$p], [$q])`] in the
+shear flow [`\vec F = (0, x)`].
+
+Upward velocity of the fluid at the wheel's right edge [`([@ $p + 0.5 @], [$q])`]: [_]{$right}{6}
+
+and at its left edge [`([@ $p - 0.5 @], [$q])`]: [_]{$left}{6}
+
+[`\operatorname{curl} \vec F =`] [_]{$curl}{6}, so the wheel turns at angular
+velocity [_]{$omega}{6} (positive: counterclockwise).
+END_PGML
+
+BEGIN_PGML_HINT
+The fluid at [`(x, y)`] moves straight up at speed [`x`]. What matters for
+the wheel is the difference between its two sides, not the flow's direction.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+The right edge moves at [`[$right]`] and the left edge at [`[$left]`]: the right
+side always goes up faster than the left, by [`1`] over a width of [`1`], so the
+wheel turns counterclockwise wherever it sits, even where the whole flow goes down.
+[`\operatorname{curl} \vec F = \partial Q/\partial x - \partial P/\partial y = 1 - 0 = 1`],
+and the wheel turns at [`\tfrac12 \operatorname{curl} \vec F = 0.5`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

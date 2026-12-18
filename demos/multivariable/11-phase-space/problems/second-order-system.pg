@@ -1,0 +1,34 @@
+## Adapted from 3Blue1Brown's "Differential equations, a tourist's guide"
+## (DE1). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+Context()->variables->are(x => 'Real', v => 'Real');
+$b = random(2, 6, 1);
+$c = random(2, 5, 1);
+$vdot = Formula("-$c x - $b v");
+$eq = Vector(0, 0);
+
+BEGIN_PGML
+Rewrite [`\ddot x + [$b]\dot x + [$c]x = 0`] as a first-order system for the
+state [`(x, v)`] with [`v = \dot x`], and find its equilibrium.
+
+[`\dot x = v`] and [`\dot v =`] [_]{$vdot}{16} (a formula in [|x|] and [|v|])
+
+The equilibrium [`(x, v) =`] [_]{$eq}{10} (a vector like [|<1, 2>|])
+END_PGML
+
+BEGIN_PGML_HINT
+Solve the equation for [`\ddot x`] and write [`\dot v`] for it. An equilibrium is
+a state where both [`\dot x`] and [`\dot v`] are zero.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\ddot x = -[$c]x - [$b]\dot x`], so [`(\dot x, \dot v) = (v,\ [$vdot])`].
+Both vanish only when [`v = 0`] and [`[$c]x = 0`], so the only equilibrium is
+[`[$eq]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

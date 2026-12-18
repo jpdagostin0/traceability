@@ -1,0 +1,33 @@
+## Adapted from 3Blue1Brown's "Why pi is in the normal distribution (beyond
+## integral tricks)". CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->are(r => 'Real', R => 'Real');
+$dA = Formula("r");
+$inner = Formula("R^2/2");
+$area = Formula("pi R^2");
+
+BEGIN_PGML
+Use polar coordinates to find the area of a disc of radius [`R`] (type [|R|]
+for [`R`] and [|r|] for [`r`]).
+
+In polar coordinates the area element is [`dA = g\,dr\,d\theta`] with [`g =`] [_]{$dA}{6}
+
+The inner integral of [`g`] over [`0 \le r \le R`] is [_]{$inner}{10}
+
+The area is [`\int_0^{2\pi}\int_0^R \cdots\,dr\,d\theta =`] [_]{$area}{10}
+END_PGML
+
+BEGIN_PGML_HINT
+A polar patch is a thin piece of ring: [`dr`] thick and [`r\,d\theta`] long.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`dA = r\,dr\,d\theta`], so the area is
+[`\int_0^{2\pi}\int_0^R r\,dr\,d\theta = 2\pi \cdot \tfrac{R^2}{2} = \pi R^2`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
