@@ -34,17 +34,19 @@ table SetTool {
   tool: Tool;
 }
 
-/// Frames the whole model, easing there. Without `angles` (yaw, pitch in
-/// radians) the camera returns to its default three-quarter view, unless
-/// `keep_angles` asks to only refit the distance and focus.
+/// Frames the whole model, easing there unless `instant`. Without `angles`
+/// (yaw, pitch in radians) the camera returns to its default three-quarter
+/// view, unless `keep_angles` asks to only refit the distance and focus.
 table ResetCamera {
   angles: Vec2;
   keep_angles: bool;
+  instant: bool;
 }
 
-/// Moves the interactive camera, without animation.
+/// Moves the interactive camera, at once or easing there with `smooth`.
 table SetCamera {
   pose: CameraPose (required);
+  smooth: bool;
 }
 
 /// Renders one image off screen without touching the interactive view:

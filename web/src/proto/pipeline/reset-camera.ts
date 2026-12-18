@@ -8,9 +8,9 @@ import { Vec2, Vec2T } from './vec2.js';
 
 
 /**
- * Frames the whole model, easing there. Without `angles` (yaw, pitch in
- * radians) the camera returns to its default three-quarter view, unless
- * `keep_angles` asks to only refit the distance and focus.
+ * Frames the whole model, easing there unless `instant`. Without `angles`
+ * (yaw, pitch in radians) the camera returns to its default three-quarter
+ * view, unless `keep_angles` asks to only refit the distance and focus.
  */
 export class ResetCamera implements flatbuffers.IUnpackableObject<ResetCameraT> {
   bb: flatbuffers.ByteBuffer|null = null;
@@ -40,8 +40,13 @@ keepAngles():boolean {
   return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
 }
 
+instant():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 8);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
 static startResetCamera(builder:flatbuffers.Builder) {
-  builder.startObject(2);
+  builder.startObject(3);
 }
 
 static addAngles(builder:flatbuffers.Builder, anglesOffset:flatbuffers.Offset) {
@@ -52,22 +57,28 @@ static addKeepAngles(builder:flatbuffers.Builder, keepAngles:boolean) {
   builder.addFieldInt8(1, +keepAngles, +false);
 }
 
+static addInstant(builder:flatbuffers.Builder, instant:boolean) {
+  builder.addFieldInt8(2, +instant, +false);
+}
+
 static endResetCamera(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createResetCamera(builder:flatbuffers.Builder, anglesOffset:flatbuffers.Offset, keepAngles:boolean):flatbuffers.Offset {
+static createResetCamera(builder:flatbuffers.Builder, anglesOffset:flatbuffers.Offset, keepAngles:boolean, instant:boolean):flatbuffers.Offset {
   ResetCamera.startResetCamera(builder);
   ResetCamera.addAngles(builder, anglesOffset);
   ResetCamera.addKeepAngles(builder, keepAngles);
+  ResetCamera.addInstant(builder, instant);
   return ResetCamera.endResetCamera(builder);
 }
 
 unpack(): ResetCameraT {
   return new ResetCameraT(
     (this.angles() !== null ? this.angles()!.unpack() : null),
-    this.keepAngles()
+    this.keepAngles(),
+    this.instant()
   );
 }
 
@@ -75,20 +86,23 @@ unpack(): ResetCameraT {
 unpackTo(_o: ResetCameraT): void {
   _o.angles = (this.angles() !== null ? this.angles()!.unpack() : null);
   _o.keepAngles = this.keepAngles();
+  _o.instant = this.instant();
 }
 }
 
 export class ResetCameraT implements flatbuffers.IGeneratedObject {
 constructor(
   public angles: Vec2T|null = null,
-  public keepAngles: boolean = false
+  public keepAngles: boolean = false,
+  public instant: boolean = false
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   return ResetCamera.createResetCamera(builder,
     (this.angles !== null ? this.angles!.pack(builder) : 0),
-    this.keepAngles
+    this.keepAngles,
+    this.instant
   );
 }
 }

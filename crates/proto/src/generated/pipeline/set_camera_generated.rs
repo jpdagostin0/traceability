@@ -5,7 +5,7 @@ use super::*;
 
 pub enum SetCameraOffset {}
 
-/// Moves the interactive camera, without animation.
+/// Moves the interactive camera, at once or easing there with `smooth`.
 #[derive(Copy, Clone, PartialEq)]
 pub struct SetCamera<'a> {
     pub _tab: ::flatbuffers::Table<'a>,
@@ -22,6 +22,7 @@ impl<'a> ::flatbuffers::Follow<'a> for SetCamera<'a> {
 
 impl<'a> SetCamera<'a> {
     pub const VT_POSE: ::flatbuffers::VOffsetT = 4;
+    pub const VT_SMOOTH: ::flatbuffers::VOffsetT = 6;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -35,6 +36,7 @@ impl<'a> SetCamera<'a> {
     ) -> ::flatbuffers::WIPOffset<SetCamera<'bldr>> {
         let mut builder = SetCameraBuilder::new(_fbb);
         if let Some(x) = args.pose { builder.add_pose(x); }
+        builder.add_smooth(args.smooth);
         builder.finish()
     }
 
@@ -43,8 +45,10 @@ impl<'a> SetCamera<'a> {
             let x = self.pose();
             x.unpack()
         };
+        let smooth = self.smooth();
         SetCameraT {
             pose,
+            smooth,
         }
     }
 
@@ -55,6 +59,14 @@ impl<'a> SetCamera<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<CameraPose>(SetCamera::VT_POSE, None).unwrap()}
     }
+
+    #[inline]
+    pub fn smooth(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(SetCamera::VT_SMOOTH, Some(false)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for SetCamera<'_> {
@@ -64,6 +76,7 @@ impl ::flatbuffers::Verifiable for SetCamera<'_> {
     ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
         v.visit_table(pos)?
             .visit_field::<CameraPose>("pose", Self::VT_POSE, true)?
+            .visit_field::<bool>("smooth", Self::VT_SMOOTH, false)?
             .finish();
         Ok(())
     }
@@ -71,6 +84,7 @@ impl ::flatbuffers::Verifiable for SetCamera<'_> {
 
 pub struct SetCameraArgs<'a> {
     pub pose: Option<&'a CameraPose>,
+    pub smooth: bool,
 }
 
 impl<'a> Default for SetCameraArgs<'a> {
@@ -78,6 +92,7 @@ impl<'a> Default for SetCameraArgs<'a> {
     fn default() -> Self {
         SetCameraArgs {
             pose: None, // required field
+            smooth: false,
         }
     }
 }
@@ -91,6 +106,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> SetCameraBuilder<'a, 'b, A> {
     #[inline]
     pub fn add_pose(&mut self, pose: &CameraPose) {
         self.fbb_.push_slot_always::<&CameraPose>(SetCamera::VT_POSE, pose);
+    }
+
+    #[inline]
+    pub fn add_smooth(&mut self, smooth: bool) {
+        self.fbb_.push_slot::<bool>(SetCamera::VT_SMOOTH, smooth, false);
     }
 
     #[inline]
@@ -114,6 +134,7 @@ impl ::core::fmt::Debug for SetCamera<'_> {
     fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
         let mut ds = f.debug_struct("SetCamera");
         ds.field("pose", &self.pose());
+        ds.field("smooth", &self.smooth());
         ds.finish()
     }
 }
@@ -122,12 +143,14 @@ impl ::core::fmt::Debug for SetCamera<'_> {
 #[derive(Debug, Clone, PartialEq)]
 pub struct SetCameraT {
     pub pose: CameraPoseT,
+    pub smooth: bool,
 }
 
 impl Default for SetCameraT {
     fn default() -> Self {
         Self {
             pose: Default::default(),
+            smooth: false,
         }
     }
 }
@@ -139,8 +162,10 @@ impl SetCameraT {
     ) -> ::flatbuffers::WIPOffset<SetCamera<'b>> {
         let pose_tmp = Some(self.pose.pack());
         let pose = pose_tmp.as_ref();
+        let smooth = self.smooth;
         SetCamera::create(_fbb, &SetCameraArgs{
             pose,
+            smooth,
         })
     }
 }

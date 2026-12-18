@@ -302,6 +302,7 @@ pub fn show_frame(
         frame_model.write(FrameModel {
             angles: (!decoded.style.orbit).then_some((0.0, 0.0)),
             keep_angles: false,
+            instant: false,
         });
     }
     if !empty {

@@ -8,7 +8,7 @@ import { CameraPose, CameraPoseT } from './camera-pose.js';
 
 
 /**
- * Moves the interactive camera, without animation.
+ * Moves the interactive camera, at once or easing there with `smooth`.
  */
 export class SetCamera implements flatbuffers.IUnpackableObject<SetCameraT> {
   bb: flatbuffers.ByteBuffer|null = null;
@@ -33,12 +33,21 @@ pose(obj?:CameraPose):CameraPose|null {
   return offset ? (obj || new CameraPose()).__init(this.bb_pos + offset, this.bb!) : null;
 }
 
+smooth():boolean {
+  const offset = this.bb!.__offset(this.bb_pos, 6);
+  return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+}
+
 static startSetCamera(builder:flatbuffers.Builder) {
-  builder.startObject(1);
+  builder.startObject(2);
 }
 
 static addPose(builder:flatbuffers.Builder, poseOffset:flatbuffers.Offset) {
   builder.addFieldStruct(0, poseOffset, 0);
+}
+
+static addSmooth(builder:flatbuffers.Builder, smooth:boolean) {
+  builder.addFieldInt8(1, +smooth, +false);
 }
 
 static endSetCamera(builder:flatbuffers.Builder):flatbuffers.Offset {
@@ -47,33 +56,38 @@ static endSetCamera(builder:flatbuffers.Builder):flatbuffers.Offset {
   return offset;
 }
 
-static createSetCamera(builder:flatbuffers.Builder, poseOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createSetCamera(builder:flatbuffers.Builder, poseOffset:flatbuffers.Offset, smooth:boolean):flatbuffers.Offset {
   SetCamera.startSetCamera(builder);
   SetCamera.addPose(builder, poseOffset);
+  SetCamera.addSmooth(builder, smooth);
   return SetCamera.endSetCamera(builder);
 }
 
 unpack(): SetCameraT {
   return new SetCameraT(
-    (this.pose() !== null ? this.pose()!.unpack() : null)
+    (this.pose() !== null ? this.pose()!.unpack() : null),
+    this.smooth()
   );
 }
 
 
 unpackTo(_o: SetCameraT): void {
   _o.pose = (this.pose() !== null ? this.pose()!.unpack() : null);
+  _o.smooth = this.smooth();
 }
 }
 
 export class SetCameraT implements flatbuffers.IGeneratedObject {
 constructor(
-  public pose: CameraPoseT|null = null
+  public pose: CameraPoseT|null = null,
+  public smooth: boolean = false
 ){}
 
 
 pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   return SetCamera.createSetCamera(builder,
-    (this.pose !== null ? this.pose!.pack(builder) : 0)
+    (this.pose !== null ? this.pose!.pack(builder) : 0),
+    this.smooth
   );
 }
 }

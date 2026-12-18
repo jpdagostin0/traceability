@@ -5,9 +5,9 @@ use super::*;
 
 pub enum ResetCameraOffset {}
 
-/// Frames the whole model, easing there. Without `angles` (yaw, pitch in
-/// radians) the camera returns to its default three-quarter view, unless
-/// `keep_angles` asks to only refit the distance and focus.
+/// Frames the whole model, easing there unless `instant`. Without `angles`
+/// (yaw, pitch in radians) the camera returns to its default three-quarter
+/// view, unless `keep_angles` asks to only refit the distance and focus.
 #[derive(Copy, Clone, PartialEq)]
 pub struct ResetCamera<'a> {
     pub _tab: ::flatbuffers::Table<'a>,
@@ -25,6 +25,7 @@ impl<'a> ::flatbuffers::Follow<'a> for ResetCamera<'a> {
 impl<'a> ResetCamera<'a> {
     pub const VT_ANGLES: ::flatbuffers::VOffsetT = 4;
     pub const VT_KEEP_ANGLES: ::flatbuffers::VOffsetT = 6;
+    pub const VT_INSTANT: ::flatbuffers::VOffsetT = 8;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -38,6 +39,7 @@ impl<'a> ResetCamera<'a> {
     ) -> ::flatbuffers::WIPOffset<ResetCamera<'bldr>> {
         let mut builder = ResetCameraBuilder::new(_fbb);
         if let Some(x) = args.angles { builder.add_angles(x); }
+        builder.add_instant(args.instant);
         builder.add_keep_angles(args.keep_angles);
         builder.finish()
     }
@@ -47,9 +49,11 @@ impl<'a> ResetCamera<'a> {
             x.unpack()
         });
         let keep_angles = self.keep_angles();
+        let instant = self.instant();
         ResetCameraT {
             angles,
             keep_angles,
+            instant,
         }
     }
 
@@ -68,6 +72,14 @@ impl<'a> ResetCamera<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<bool>(ResetCamera::VT_KEEP_ANGLES, Some(false)).unwrap()}
     }
+
+    #[inline]
+    pub fn instant(&self) -> bool {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<bool>(ResetCamera::VT_INSTANT, Some(false)).unwrap()}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ResetCamera<'_> {
@@ -78,6 +90,7 @@ impl ::flatbuffers::Verifiable for ResetCamera<'_> {
         v.visit_table(pos)?
             .visit_field::<Vec2>("angles", Self::VT_ANGLES, false)?
             .visit_field::<bool>("keep_angles", Self::VT_KEEP_ANGLES, false)?
+            .visit_field::<bool>("instant", Self::VT_INSTANT, false)?
             .finish();
         Ok(())
     }
@@ -86,6 +99,7 @@ impl ::flatbuffers::Verifiable for ResetCamera<'_> {
 pub struct ResetCameraArgs<'a> {
     pub angles: Option<&'a Vec2>,
     pub keep_angles: bool,
+    pub instant: bool,
 }
 
 impl<'a> Default for ResetCameraArgs<'a> {
@@ -94,6 +108,7 @@ impl<'a> Default for ResetCameraArgs<'a> {
         ResetCameraArgs {
             angles: None,
             keep_angles: false,
+            instant: false,
         }
     }
 }
@@ -112,6 +127,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ResetCameraBuilder<'a, 'b, A>
     #[inline]
     pub fn add_keep_angles(&mut self, keep_angles: bool) {
         self.fbb_.push_slot::<bool>(ResetCamera::VT_KEEP_ANGLES, keep_angles, false);
+    }
+
+    #[inline]
+    pub fn add_instant(&mut self, instant: bool) {
+        self.fbb_.push_slot::<bool>(ResetCamera::VT_INSTANT, instant, false);
     }
 
     #[inline]
@@ -135,6 +155,7 @@ impl ::core::fmt::Debug for ResetCamera<'_> {
         let mut ds = f.debug_struct("ResetCamera");
         ds.field("angles", &self.angles());
         ds.field("keep_angles", &self.keep_angles());
+        ds.field("instant", &self.instant());
         ds.finish()
     }
 }
@@ -144,6 +165,7 @@ impl ::core::fmt::Debug for ResetCamera<'_> {
 pub struct ResetCameraT {
     pub angles: Option<Vec2T>,
     pub keep_angles: bool,
+    pub instant: bool,
 }
 
 impl Default for ResetCameraT {
@@ -151,6 +173,7 @@ impl Default for ResetCameraT {
         Self {
             angles: None,
             keep_angles: false,
+            instant: false,
         }
     }
 }
@@ -163,9 +186,11 @@ impl ResetCameraT {
         let angles_tmp = self.angles.as_ref().map(|x| x.pack());
         let angles = angles_tmp.as_ref();
         let keep_angles = self.keep_angles;
+        let instant = self.instant;
         ResetCamera::create(_fbb, &ResetCameraArgs{
             angles,
             keep_angles,
+            instant,
         })
     }
 }
