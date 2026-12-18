@@ -18,6 +18,7 @@ import type { Layout, PanelId } from '../layout';
 import { panelIds, shownPanels } from '../layout';
 import { showNotice, runWithNotice } from '../notice';
 import { pdfFileName, typesetPdf } from '../pdf';
+import { pdfOptions, setPdfAnswers, usePdfOptions } from '../pdfOptions';
 import { exportProjectFile, importProjectFile, newProject, saveProject } from '../projectActions';
 import { ProjectPrompt, type Prompt } from '../ProjectPrompt';
 import { tileInfo } from '../TileBar';
@@ -172,12 +173,13 @@ export function RenderMenu() {
 export function CompiledMenu({ layout }: { layout: Layout }) {
   const engine = useEngine();
   const shown = shownPanels(layout).includes('typeset');
+  const { answers } = usePdfOptions();
   const pdf = () => {
     const article = document.querySelector<HTMLElement>('.tile-typeset .tex-page');
     if (!article) return;
     const source = editorText.latex.get();
     void runWithNotice('Exporting PDF', async () => {
-      const blob = await typesetPdf(engine, article, (progress) =>
+      const blob = await typesetPdf(engine, article, pdfOptions(), (progress) =>
         showNotice(
           {
             kind: 'info',
@@ -201,6 +203,13 @@ export function CompiledMenu({ layout }: { layout: Layout }) {
         title={shown ? 'The typeset document as an A4 PDF' : 'Show the Compiled tile (Windows) to export it'}
         testId="compiled-pdf"
         onSelect={pdf}
+      />
+      <MenuItem
+        label="Include answers"
+        checked={answers}
+        title="End the PDF with the exercises' answers and solutions"
+        testId="compiled-pdf-answers"
+        onSelect={() => setPdfAnswers(!answers)}
       />
     </DropUp>
   );

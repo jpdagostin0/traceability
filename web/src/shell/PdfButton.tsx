@@ -3,6 +3,7 @@ import { useEngine } from '../engine/react';
 import { download } from './download';
 import { errorMessage } from './format';
 import { pdfFileName, typesetPdf, type PdfProgress } from './pdf';
+import { usePdfOptions } from './pdfOptions';
 
 function describe(progress: PdfProgress): string {
   return progress.phase === 'views'
@@ -10,11 +11,12 @@ function describe(progress: PdfProgress): string {
     : `Rendering page ${Math.min(progress.done + 1, progress.total)}/${progress.total}`;
 }
 
-/** Saves the typeset document as an A4 PDF; lives in the Compiled tile bar. */
+/** Saves the typeset document as an A4 PDF, with the answer key if Compiled > Include answers is on; lives in the Compiled tile bar. */
 export function PdfButton({ source }: { source: string }) {
   const engine = useEngine();
   const [progress, setProgress] = useState<PdfProgress | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const options = usePdfOptions();
 
   const run = async (event: MouseEvent<HTMLButtonElement>) => {
     const article = event.currentTarget.closest('.mosaic-window')?.querySelector<HTMLElement>('.tex-page');
@@ -22,7 +24,7 @@ export function PdfButton({ source }: { source: string }) {
     setError(null);
     setProgress({ phase: 'views', done: 0, total: 0 });
     try {
-      download(pdfFileName(source), await typesetPdf(engine, article, setProgress));
+      download(pdfFileName(source), await typesetPdf(engine, article, options, setProgress));
     } catch (e) {
       setError(errorMessage(e));
     } finally {
@@ -30,7 +32,8 @@ export function PdfButton({ source }: { source: string }) {
     }
   };
 
-  const label = progress ? `${describe(progress)}…` : error ? `PDF export failed: ${error}` : 'Download PDF';
+  const idle = options.answers ? 'Download PDF with answers' : 'Download PDF';
+  const label = progress ? `${describe(progress)}…` : error ? `PDF export failed: ${error}` : idle;
   return (
     <button
       type="button"

@@ -19,6 +19,12 @@ const pxPerMm = layoutWidth / textWidth;
 const dpi = 200;
 const pixelRatio = ((textWidth / 25.4) * dpi) / layoutWidth;
 
+/** What goes into the PDF besides the page. */
+export interface PdfOptions {
+  /** An answer key for the WeBWorK problems, at the end of the document. */
+  answers: boolean;
+}
+
 /** How far `typesetPdf` is: rendering the figures' stills, then rasterising pages. */
 export interface PdfProgress {
   phase: 'views' | 'pages';
@@ -73,6 +79,13 @@ async function printStills(engine: Engine, page: HTMLElement, onProgress: (p: Pd
       onProgress({ phase: 'views', done: ++done, total: boxes.length });
     }),
   );
+}
+
+/** WeBWorK problems print as a hardcopy; their code loads only for pages that have some. */
+async function printProblems(engine: Engine, page: HTMLElement, options: PdfOptions) {
+  if (!page.querySelector('[data-pg-shown]')) return;
+  const print = await import('../webwork/print');
+  print.printProblems(page, engine, options.answers);
 }
 
 const headings = new Set(['H1', 'H2', 'H3', 'H4']);
@@ -136,12 +149,14 @@ async function rasterise(page: HTMLElement, top: number, height: number, fontEmb
 
 /**
  * Builds an A4 PDF of the typeset page: the page is laid out again in the
- * light theme at print width, figures get stills at print resolution, and
- * each PDF page is rasterised at about 200 dpi.
+ * light theme at print width, figures get stills at print resolution,
+ * problems print as a hardcopy (with `options.answers`, plus an answer key),
+ * and each PDF page is rasterised at about 200 dpi.
  */
 export async function typesetPdf(
   engine: Engine,
   article: HTMLElement,
+  options: PdfOptions,
   onProgress: (progress: PdfProgress) => void,
 ): Promise<Blob> {
   const host = printHost();
@@ -150,6 +165,7 @@ export async function typesetPdf(
     page.classList.add('tex-page-print');
     page.querySelectorAll('.tex-flash').forEach((e) => e.classList.remove('tex-flash'));
     host.append(page);
+    await printProblems(engine, page, options);
     await printStills(engine, page, onProgress);
     await document.fonts.ready;
 
