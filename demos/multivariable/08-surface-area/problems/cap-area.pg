@@ -1,0 +1,36 @@
+## Adapted from 3Blue1Brown's "But why is a sphere's surface area four times its
+## shadow?". CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$c = list_random(0.2, 0.25, 0.4, 0.5, 0.6, 0.75, 0.8);
+$h = 1 - $c;
+$area = Compute("2 pi * $h");
+$frac = Real($h / 2);
+
+BEGIN_PGML
+Find the area of the cap of the unit sphere above the plane [`z = [$c]`], and
+the fraction of the sphere's area it covers.
+
+Area: [_]{$area}{10}
+
+Fraction of the sphere: [_]{$frac}{8}
+
+Enter an exact answer such as [|0.3pi|], or a decimal with at least four
+significant digits.
+END_PGML
+
+BEGIN_PGML_HINT
+A slice of the sphere of height [`h`] has area [`2\pi R h`], wherever it is
+taken. What is [`h`] for this cap?
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+The cap runs from [`z = [$c]`] to the top at [`z = 1`], so [`h = [$h]`] and
+[`A = 2\pi \cdot 1 \cdot [$h] = [@ 2 * $h @]\pi \approx [$area]`]. The whole sphere has
+area [`4\pi`], so the cap covers [`[$h]/2 = [$frac]`] of it.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

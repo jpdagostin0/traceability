@@ -1,0 +1,45 @@
+## Adapted from 3Blue1Brown's "But why is a sphere's surface area four times its
+## shadow?". CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->are(R => 'Real');
+$n = list_random(3, 4, 6);
+$deg = 180 / $n;
+$onSphere = Formula("2 pi R sin(pi/$n)");
+$onCylinder = Formula("2 pi R");
+$stretch = Compute("1/sin(pi/$n)");
+$shrink = Compute("sin(pi/$n)");
+$len = Compute("2 pi sin(pi/$n)");
+
+BEGIN_PGML
+Archimedes' projection does *not* preserve lengths. Follow the circle of
+latitude at polar angle [`\varphi = [$deg]^\circ`] on a sphere of radius [`R`]
+(type [|R|] for [`R`]).
+
+Its length on the sphere: [_]{$onSphere}{14}
+
+The length of its image on the cylinder: [_]{$onCylinder}{14}
+
+So horizontal lengths there are multiplied by [_]{$stretch}{10}, and to keep
+areas, lengths along the meridians are multiplied by [_]{$shrink}{10}.
+
+Enter exact expressions such as [|sin(pi/5)|], or decimals with at least four
+significant digits.
+END_PGML
+
+BEGIN_PGML_HINT
+The circle has radius [`R\sin\varphi`] on the sphere and is pushed out to
+radius [`R`] on the cylinder.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+On the sphere the circle has length [`2\pi R\sin [$deg]^\circ \approx [$len] R`];
+on the cylinder it becomes [`2\pi R \approx 6.28 R`], a stretch by
+[`1/\sin [$deg]^\circ \approx [$stretch]`]. Areas are kept, so meridians shrink by
+the factor [`\sin [$deg]^\circ \approx [$shrink]`] to compensate.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

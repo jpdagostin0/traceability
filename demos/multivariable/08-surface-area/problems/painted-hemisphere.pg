@@ -1,0 +1,33 @@
+## Adapted from 3Blue1Brown's "But why is a sphere's surface area four times its
+## shadow?". CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->are(R => 'Real');
+$curved = Formula("2 pi R^2");
+$base = Formula("pi R^2");
+$frac = Compute("2/3");
+
+BEGIN_PGML
+A solid hemisphere of radius [`R`] is painted all over: the curved part and
+the flat base. Type [|R|] for [`R`].
+
+Area of the curved part: [_]{$curved}{12}
+
+Area of the base: [_]{$base}{12}
+
+Fraction of the paint that goes on the curved part: [_]{$frac}{8}
+END_PGML
+
+BEGIN_PGML_HINT
+The curved part is half a sphere; the base is a disc of radius [`R`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+Curved part [`\tfrac12 \cdot 4\pi R^2 = 2\pi R^2`], base [`\pi R^2`], so the
+curved part takes [`2\pi R^2 / 3\pi R^2 = \tfrac23`] of the paint.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
