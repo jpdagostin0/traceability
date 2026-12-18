@@ -1,0 +1,42 @@
+## Adapted from 3Blue1Brown's multivariable calculus lessons for Khan Academy
+## ("Vector fields, introduction"). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$a = list_random(-2, -1, 1, 2);
+$b = list_random(-2, -1, 1, 2);
+$p = list_random(-3, 3);
+$q = list_random(-3, 3);
+$P = $b**3 - 9 * $b;
+$Q = $a**3 - 9 * $a;
+$F1 = Vector($P, $Q);
+$F2 = Vector(0, 0);
+$len = sqrt($P**2 + $Q**2);
+$dir = Vector($P / $len, $Q / $len);
+
+BEGIN_PGML
+Evaluate the field [`\vec F(x, y) = (y^3 - 9y,\ x^3 - 9x)`] at two points. Enter vectors with angle
+brackets, like [|<1, 2>|].
+
+[`\vec F([$a], [$b]) =`] [_]{$F1}{12}
+
+[`\vec F([$p], [$q]) =`] [_]{$F2}{12}
+
+A particle at [`([$a], [$b])`] starts to move in the direction of the unit
+vector [_]{$dir}{20}
+END_PGML
+
+BEGIN_PGML_HINT
+Substitute [`x`] and [`y`] into each component; the particle's velocity is the
+field's arrow at its position.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\vec F([$a], [$b]) = \bigl(([@ $b**3 @]) - ([@ 9 * $b @]),\ ([@ $a**3 @]) - ([@ 9 * $a @])\bigr) = [$F1]`],
+so the particle starts along [`[$F1]/\lvert[$F1]\rvert = [$dir]`]. At [`([$p], [$q])`] both components vanish: [`\vec F = [$F2]`], an
+equilibrium (a saddle).
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

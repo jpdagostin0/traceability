@@ -1,0 +1,36 @@
+## Adapted from 3Blue1Brown's multivariable calculus lessons for Khan Academy
+## ("Vector fields, introduction"). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+Context()->variables->add(t => 'Real');
+$a = random(1, 3, 1);
+$b = random(1, 3, 1);
+$r = Compute("<$a e^t, $b e^(-t)>");
+$c = Real($a * $b);
+
+BEGIN_PGML
+Find the trajectory of [`\vec G(x, y) = (x, -y)`] that starts at
+[`([$a], [$b])`] at [`t = 0`], and the curve it traces.
+
+[`\mathbf r(t) =`] [_]{$r}{20}
+
+Enter a vector of formulas in [|t|], like [|<t^2, 2t>|].
+
+The trajectory runs along the hyperbola [`xy =`] [_]{$c}{6}
+END_PGML
+
+BEGIN_PGML_HINT
+The system [`x' = x`], [`y' = -y`] splits into two separate equations; the
+solution of [`u' = ku`] is [`u(0)\,e^{kt}`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`x = [$a]e^t`] and [`y = [$b]e^{-t}`], so [`\mathbf r(t) = [$r]`], and
+[`xy = [$a] \cdot [$b] = [$c]`] for every [`t`]: the trajectory runs along the
+hyperbola [`xy = [$c]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

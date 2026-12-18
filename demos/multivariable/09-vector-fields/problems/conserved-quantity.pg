@@ -1,0 +1,41 @@
+## Adapted from 3Blue1Brown's multivariable calculus lessons for Khan Academy
+## ("Vector fields, introduction"). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->add(y => 'Real');
+$a = random(-2, 2, 1);
+$b = random(-2, 2, 1);
+$Hx = Formula("-x^3 + 9x");
+$Hy = Formula("y^3 - 9y");
+$dH = Formula("0");
+$H0 = Real($b**4 / 4 - 9 * $b**2 / 2 - $a**4 / 4 + 9 * $a**2 / 2);
+
+BEGIN_PGML
+Check that [`H(x, y) = \tfrac14 y^4 - \tfrac92 y^2 - \tfrac14 x^4 + \tfrac92 x^2`] is
+constant along every trajectory of [`\vec F(x, y) = (y^3 - 9y,\ x^3 - 9x)`].
+
+[`H_x =`] [_]{$Hx}{14} and [`H_y =`] [_]{$Hy}{14}
+
+Along a trajectory, [`\tfrac{d}{dt}H = H_x\,x' + H_y\,y' =`] [_]{$dH}{14}
+
+So the trajectory through [`([$a], [$b])`] stays on the level curve
+[`H(x, y) =`] [_]{$H0}{10}
+END_PGML
+
+BEGIN_PGML_HINT
+By the chain rule [`\tfrac{d}{dt}H(x(t), y(t)) = H_x x' + H_y y'`], and a
+trajectory has [`(x', y') = \vec F(x, y)`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`H_x = -x^3 + 9x`] and [`H_y = y^3 - 9y`], so
+[`\tfrac{d}{dt}H = (-x^3 + 9x)(y^3 - 9y) + (y^3 - 9y)(x^3 - 9x) = 0`]. The trajectory
+through [`([$a], [$b])`] stays on [`H = H([$a], [$b]) = [$H0]`]. Trajectories run
+along level curves of [`H`], which are closed loops around the centres
+[`(\pm 3, 0)`] and [`(0, \pm 3)`]: the eddies are closed orbits.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
