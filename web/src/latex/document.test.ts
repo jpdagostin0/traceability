@@ -19,4 +19,15 @@ describe('latexToHast', () => {
       [['section-subparagraph'], 'Note'],
     ]);
   });
+
+  it('numbers \\pgproblem placeholders in document order, outside paragraphs', () => {
+    const tree = latexToHast('\\section*{Exercises}\nText.\n\\pgproblem{first}\n\\pgproblem{second-one}\n\nMore.');
+    const problems = elements(tree).filter((e) => e.properties.dataPgproblem !== undefined);
+    expect(problems.map((e) => [e.tagName, e.properties.dataPgproblem, e.properties.dataNumber])).toEqual([
+      ['div', 'first', '1'],
+      ['div', 'second-one', '2'],
+    ]);
+    const paragraphs = elements(tree).filter((e) => e.tagName === 'p');
+    expect(paragraphs.some((p) => elements(p).some((e) => e.properties.dataPgproblem !== undefined))).toBe(false);
+  });
 });

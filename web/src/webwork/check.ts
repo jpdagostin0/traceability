@@ -117,9 +117,9 @@ export function parseAnswer(correct: MathValue, input: string): MathValue {
   return student;
 }
 
-/** TeX of what the student typed, for the live preview. */
+/** TeX of what the student typed, as typed (not evaluated), for the live preview. */
 export function previewTex(correct: MathValue, input: string): string {
-  return valueTex(compute(input, correct.context));
+  return valueTex(compute(input, correct.context, true));
 }
 
 /** Grades `input` against `correct`. */

@@ -165,6 +165,7 @@ const greek = new Set(
 function symbolTex(node: MathNode): string | undefined {
   if (node.type !== 'SymbolNode') return undefined;
   const name = (node as MathNode & { name: string }).name;
+  if (name === 'epsilon') return '\\varepsilon';
   if (name === 'pi' || greek.has(name)) return `\\${name}`;
   return name.length > 1 && !(name in functions) ? `\\mathrm{${name}}` : name;
 }

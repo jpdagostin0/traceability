@@ -1,10 +1,12 @@
 // PGML, the markup of PG problem text, cut down to the supported subset:
-// paragraphs, centering, *bold*, _italics_, math, substitutions and answer blanks.
+// paragraphs, centering, *bold*, _italics_, [|verbatim|], math, substitutions
+// and answer blanks.
 import { PGError } from './perl';
 
 /** Inline content of a paragraph. */
 export type Inline =
   | { type: 'text'; text: string }
+  | { type: 'code'; text: string }
   | { type: 'strong' | 'em'; children: Inline[] }
   | { type: 'math'; tex: string; display: boolean }
   | { type: 'blank'; index: number; width: number };
@@ -137,6 +139,11 @@ function inline(text: string, line: number, host: PgmlHost): Inline[] {
       const end = closing(text, i + 2, ':]', 'formula [:', at);
       push({ type: 'math', tex: host.formula(substituteText(text.slice(i + 2, end), at, host), at), display: false });
       i = end + 2;
+    } else if (rest.startsWith('[|')) {
+      const end = closing(text, i + 2, '|]', 'verbatim [|', at);
+      push({ type: 'code', text: text.slice(i + 2, end) });
+      i = end + 2;
+      while (text[i] === '*') i++;
     } else if (rest.startsWith('[%')) {
       i = closing(text, i + 2, '%]', 'comment [%', at) + 2;
     } else if (rest.startsWith('[@')) {

@@ -94,6 +94,7 @@ describe('checkAnswer', () => {
   it('previews what the student typed as TeX', () => {
     expect(previewTex(answer('x'), 'sqrt(x)/2')).toBe('\\frac{\\sqrt{x}}{2}');
     expect(previewTex(answer('x'), 'ln(x) + 2x')).toBe('\\ln\\left(x\\right)+2 x');
+    expect(previewTex(answer('1'), 'sqrt(9.05) - 3')).toBe('\\sqrt{9.05}-3');
   });
 });
 
@@ -160,7 +161,7 @@ BEGIN_PGML
 [_]{$v}
 END_PGML
 BEGIN_PGML_HINT
-Differentiate [: t^2 :] term by term.
+Differentiate [: t^2 :] term by term, typing [|t^2|].
 END_PGML_HINT
 BEGIN_PGML_SOLUTION
 [\`[$g]\`]
@@ -170,6 +171,7 @@ END_PGML_SOLUTION
     );
     expect(problem.statement[0]).toMatchObject({ center: true, children: [{ type: 'math', display: true }] });
     expect(problem.hint?.[0].children).toContainEqual({ type: 'math', tex: '{t}^{2}', display: false });
+    expect(problem.hint?.[0].children).toContainEqual({ type: 'code', text: 't^2' });
     expect(problem.solution?.[0].children).toEqual([{ type: 'math', tex: '\\left\\langle 1, 2 t, 3\\right\\rangle', display: false }]);
     const answer = problem.blanks[0].answer;
     expect(answer.context.flags.tolerance).toBe(0.01);

@@ -187,18 +187,21 @@ export function makeVector(items: (Real | FormulaValue)[], context: Context): Ve
   return { kind: 'Vector', items, context };
 }
 
-/** Parses `text` the way `Compute` does: vectors, intervals, lists, then formulas. */
-export function compute(text: string, context: Context): MathValue {
+/**
+ * Parses `text` the way `Compute` does: vectors, intervals, lists, then
+ * formulas. With `asTyped`, constant formulas stay formulas (for previews).
+ */
+export function compute(text: string, context: Context, asTyped = false): MathValue {
   const t = text.trim();
   if (!t) throw new FormulaError('The answer is empty');
   const { parts, wraps } = scan(t);
   if (t.startsWith('<') && t.endsWith('>') && wraps) {
     if (context.name !== 'Vector') throw new FormulaError("'<' is not allowed here (vectors need the Vector context)");
-    return makeVector(scan(t.slice(1, -1)).parts.map((p) => makeScalar(p, context)), context);
+    return makeVector(scan(t.slice(1, -1)).parts.map((p) => makeScalar(p, context, asTyped)), context);
   }
   if (context.name === 'Interval' && /^[[(]/.test(t) && /[\])]$/.test(t) && wraps && scan(t.slice(1, -1)).parts.length === 2) {
     return makeInterval(t, context);
   }
-  if (parts.length > 1) return { kind: 'List', items: parts.map((p) => compute(p, context)), context };
-  return makeScalar(t, context);
+  if (parts.length > 1) return { kind: 'List', items: parts.map((p) => compute(p, context, asTyped)), context };
+  return makeScalar(t, context, asTyped);
 }
