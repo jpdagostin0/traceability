@@ -5,6 +5,7 @@ import { insertAnnotation, removeAnnotations } from '../editors/luaCommands';
 import { useEngine } from '../engine/react';
 import { useColorMode } from '../theme/colorMode';
 import { palettes } from '../theme/monokai';
+import { ParamsPanel } from './ParamsPanel';
 import { penColors } from './penColors';
 import { RenderStatus } from './RenderStatus';
 
@@ -34,6 +35,7 @@ export function Viewport() {
     <div className="pl-viewport">
       <div ref={host} className="pl-viewport-host" />
       <RenderStatus fallback="Scripts still run: measurements and the timeline keep working." />
+      <ParamsPanel />
     </div>
   );
 }

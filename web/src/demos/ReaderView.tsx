@@ -3,6 +3,7 @@ import { useEngine, useEngineState } from '../engine/react';
 import type { EngineState } from '../engine/types';
 import { formatSeconds } from '../shell/format';
 import { Timeline } from '../shell/Timeline';
+import { ParamsPanel } from '../viewport/ParamsPanel';
 import { RenderStatus } from '../viewport/RenderStatus';
 
 const selectPlaying = (s: EngineState) => s.playing;
@@ -40,6 +41,7 @@ export function ReaderView() {
       <div className="pl-viewport demos-view-canvas" data-testid="demo-render">
         <div ref={host} className="demos-view-host" />
         <RenderStatus fallback="The text and its live values still follow the timeline." problems />
+        <ParamsPanel />
       </div>
       <div className="demos-view-controls">
         <button

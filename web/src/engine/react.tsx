@@ -18,5 +18,7 @@ export function useEngine(): Engine {
 /** Subscribes to a slice of the engine state. Keep `select` referentially stable per value. */
 export function useEngineState<T>(select: (state: EngineState) => T): T {
   const engine = useEngine();
-  return useSyncExternalStore(engine.subscribe, () => select(engine.getState()));
+  const snapshot = () => select(engine.getState());
+  // The same snapshot on the server, so components also render to static markup (tests).
+  return useSyncExternalStore(engine.subscribe, snapshot, snapshot);
 }

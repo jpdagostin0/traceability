@@ -14,6 +14,8 @@ export interface EmbedOptions {
   theme: EmbedTheme;
   /** Lets the viewer orbit and zoom the camera. */
   interactive: boolean;
+  /** Shows the scene's parameters (`t.params`) as controls over the render. */
+  params: boolean;
 }
 
 export const defaultEmbedOptions: EmbedOptions = {
@@ -23,6 +25,7 @@ export const defaultEmbedOptions: EmbedOptions = {
   start: 0,
   theme: 'auto',
   interactive: true,
+  params: true,
 };
 
 const embedThemes: readonly EmbedTheme[] = ['auto', 'dark', 'light'];
@@ -49,6 +52,7 @@ export function parseEmbedOptions(query: string): EmbedOptions {
     start: Number.isFinite(start) && start > 0 ? start : d.start,
     theme: theme && embedThemes.includes(theme) ? theme : d.theme,
     interactive: flag(params.get('interactive'), d.interactive),
+    params: flag(params.get('params'), d.params),
   };
 }
 
@@ -66,5 +70,6 @@ export function embedHash(options: EmbedOptions): string {
   if (options.start > 0) params.set('t', String(Math.round(options.start * 1000) / 1000));
   params.set('theme', options.theme);
   if (options.interactive !== d.interactive) params.set('interactive', options.interactive ? '1' : '0');
+  if (options.params !== d.params) params.set('params', options.params ? '1' : '0');
   return `#/embed?${params.toString()}`;
 }

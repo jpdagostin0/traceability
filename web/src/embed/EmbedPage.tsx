@@ -7,6 +7,7 @@ import { shareUrl } from '../project/link';
 import { useRoute } from '../shell/route';
 import { usePlaybackKeys } from '../shell/usePlaybackKeys';
 import { useColorMode } from '../theme/colorMode';
+import { ParamsPanel } from '../viewport/ParamsPanel';
 import { RenderStatus } from '../viewport/RenderStatus';
 import { EmbedControls, OpenLink } from './EmbedControls';
 import { defaultEmbedOptions } from './options';
@@ -49,6 +50,7 @@ export function EmbedPage({ payload }: { payload: string | null }) {
         ) : (
           <RenderStatus problems action={<OpenLink href={openHref} />} />
         )}
+        {options.params && <ParamsPanel />}
       </div>
       {options.controls ? (
         <EmbedControls openHref={openHref} />
