@@ -3,6 +3,7 @@
   "series": "calculus",
   "order": 5,
   "summary": "Every exponential a^t grows at a rate proportional to its own size. The constant depends on the base, and e is the one base for which it is exactly 1, which is why every exponential is best written as e to a multiple of t.",
+  "description": "The graph of an exponential a to the t with its tangent and a slope triangle; as the base is turned up from 2 through 3 to e, the triangle's rise comes to equal the graph's height.",
   "level": "introductory",
   "sources": [
     {

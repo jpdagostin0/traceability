@@ -3,6 +3,7 @@
   "series": "linear-algebra",
   "order": 3,
   "summary": "A linear transformation keeps grid lines straight, parallel and evenly spaced; where it sends the two basis vectors fixes everything, and those landing spots are the columns of its matrix.",
+  "description": "A grid with i-hat and j-hat is deformed: first by a non-linear map that curves the grid lines, then by a matrix that keeps them straight and evenly spaced, a quarter turn and a shear.",
   "level": "introductory",
   "sources": [
     {

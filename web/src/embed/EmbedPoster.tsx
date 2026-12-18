@@ -8,12 +8,15 @@ import type { ReactNode } from "react";
 export function EmbedPoster({
   url,
   title,
+  description,
   onStart,
   startLabel,
   caption,
 }: {
   url: string | null;
   title: string | null;
+  /** What the scene shows: the image's text alternative with the title. */
+  description: string | null;
   /** Starts the view; absent when it cannot start. */
   onStart?: () => void;
   startLabel?: string;
@@ -25,7 +28,9 @@ export function EmbedPoster({
         <img
           className="embed-poster-image"
           src={url}
-          alt={title ? `${title}: preview` : "Scene preview"}
+          alt={[title ? `${title}: preview` : "Scene preview", description]
+            .filter(Boolean)
+            .join(". ")}
           draggable={false}
           data-testid="embed-poster-image"
         />

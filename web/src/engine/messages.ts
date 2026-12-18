@@ -167,6 +167,7 @@ export function decodeInfo(response: ScriptResponse): ScriptInfo {
   }).filter((key): key is CameraKeyframe => key.pose !== null);
   return {
     title: info.title() ?? 'Untitled',
+    description: info.description() ?? '',
     duration: info.duration(),
     fps: info.fps(),
     looping: info.looping(),
@@ -199,6 +200,8 @@ export interface FrameScene {
   strokes: Stroke[];
   callouts: SceneCallout[];
   shapes: SceneShape[];
+  /** `t.view.orbit`: whether the camera may turn. */
+  orbit: boolean;
 }
 
 /** Stroke colour when the script gave none. */
@@ -265,6 +268,7 @@ export function decodeFrame(response: ScriptResponse): FrameScene {
     strokes,
     callouts,
     shapes,
+    orbit: frame.view()?.orbit() ?? true,
   };
 }
 
@@ -330,14 +334,15 @@ const viewAngles: Partial<Record<CameraView, [number, number]>> = {
   iso: [Math.PI / 4, Math.atan(Math.SQRT1_2)],
 };
 
-/** `ResetCamera`: the default view, a refit (`fit`) or a preset direction. */
-export function resetCamera(view: CameraView = 'reset'): Uint8Array {
+/** `ResetCamera`: the default view, a refit (`fit`) or a preset direction; `instant` skips the easing. */
+export function resetCamera(view: CameraView = 'reset', instant = false): Uint8Array {
   const angles = viewAngles[view];
   const builder = new flatbuffers.Builder(64);
   ResetCamera.startResetCamera(builder);
   // Structs are written inline, while the table is open.
   if (angles) ResetCamera.addAngles(builder, Vec2.createVec2(builder, angles[0], angles[1]));
   ResetCamera.addKeepAngles(builder, view === 'fit');
+  ResetCamera.addInstant(builder, instant);
   const body = ResetCamera.endResetCamera(builder);
   builder.finish(ViewCommand.createViewCommand(builder, ViewCommandBody.ResetCamera, body));
   return builder.asUint8Array();
@@ -348,11 +353,12 @@ function createPose(builder: flatbuffers.Builder, pose: CameraPose): flatbuffers
   return WireCameraPose.createCameraPose(builder, x, y, z, pose.yaw, pose.pitch, pose.radius);
 }
 
-/** `SetCamera`: jumps the interactive camera to `pose`. */
-export function setCamera(pose: CameraPose): Uint8Array {
+/** `SetCamera`: moves the interactive camera to `pose`, at once or easing there with `smooth`. */
+export function setCamera(pose: CameraPose, smooth = false): Uint8Array {
   const builder = new flatbuffers.Builder(64);
   SetCamera.startSetCamera(builder);
   SetCamera.addPose(builder, createPose(builder, pose));
+  SetCamera.addSmooth(builder, smooth);
   const body = SetCamera.endSetCamera(builder);
   builder.finish(ViewCommand.createViewCommand(builder, ViewCommandBody.SetCamera, body));
   return builder.asUint8Array();

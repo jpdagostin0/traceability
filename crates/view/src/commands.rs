@@ -82,9 +82,15 @@ pub fn apply(
                     .map(|a| (a.x(), a.y()))
                     .filter(|(yaw, pitch)| yaw.is_finite() && pitch.is_finite()),
                 keep_angles: reset.keep_angles(),
+                instant: reset.instant(),
             });
         } else if let Some(set) = command.body_as_set_camera() {
             match pose(set.pose()) {
+                Some(pose) if set.smooth() => {
+                    camera::ease_to(&mut orbit, &pose);
+                    model.keep_pose();
+                    report.force = true;
+                }
                 Some(pose) => {
                     camera::set_pose(&mut orbit, &pose);
                     model.keep_pose();

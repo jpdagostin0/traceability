@@ -167,7 +167,7 @@ export function Reader({ chapter }: { chapter: Chapter }) {
       }
       render={
         <aside className="demos-reader-render" aria-label="Live render">
-          <ReaderView />
+          <ReaderView title={chapter.meta.title} description={chapter.meta.description} />
         </aside>
       }
     />

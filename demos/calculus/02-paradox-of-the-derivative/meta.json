@@ -3,6 +3,7 @@
   "series": "calculus",
   "order": 2,
   "summary": "An instantaneous speed seems to need two moments but is defined at one. Shrinking the interval of a secant line turns average rates into the derivative, the slope of the tangent, here for s(t) = t cubed.",
+  "description": "A car moves along a road while its distance-time graph s = t cubed is traced; a secant line at t = 1 shrinks into the tangent, which then slides along the curve down to t = 0.",
   "level": "introductory",
   "sources": [
     {

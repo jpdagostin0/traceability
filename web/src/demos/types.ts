@@ -22,6 +22,8 @@ export const chapterMeta = z.object({
   order: z.int().nonnegative(),
   /** One or two sentences for the gallery card. */
   summary: text,
+  /** One sentence describing what the scene shows: the render's text alternative for screen readers. */
+  description: text.max(240),
   level: z.enum(levels),
   /** The 3b1b/videos files the chapter adapts. */
   sources: z.array(z.object({ file: text, url: link('https://github.com/3b1b/videos/') })).min(1),

@@ -3,6 +3,7 @@
   "series": "multivariable",
   "order": 2,
   "summary": "Hold one input fixed and a surface becomes an ordinary curve with an ordinary slope: that slope is a partial derivative. Two of them, one per direction, pin down the tangent plane that the surface flattens onto up close.",
+  "description": "A saddle surface with a point on it; planes slicing it in the x and y directions show curves and their tangent lines, which together span the tangent plane as the camera zooms in on the point.",
   "level": "intermediate",
   "sources": [
     {

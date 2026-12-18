@@ -3,6 +3,7 @@
   "series": "linear-algebra",
   "order": 2,
   "summary": "Coordinates scale the basis vectors; scaling and adding two vectors in every way sweeps out their span, a plane or, when they line up, just a line.",
+  "description": "The basis vectors i-hat and j-hat build the vector (3, -2); then combinations a v + b w sweep their tips across the whole plane, unless w lies on v's line, where every combination stays on it.",
   "level": "introductory",
   "sources": [
     {

@@ -6,7 +6,10 @@ local m = require 'manim'
 local function f(x) return 0.1 * x ^ 3 - 0.6 * x + 1.5 end
 local x0 = 1
 
-local scene = m.Scene({ title = 'Derivative as a slope' })
+local scene = m.Scene({
+  title = 'Derivative as a slope',
+  description = 'A cubic graph with a secant line through two points that turns into the tangent as the second point slides towards the first.',
+})
 
 local axes = m.Axes({ x_range = { -1, 5, 1 }, y_range = { -1, 6, 1 }, x_length = 9, y_length = 6 })
 axes:to_edge(m.DOWN, 0.4)

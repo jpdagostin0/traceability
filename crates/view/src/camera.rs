@@ -30,6 +30,8 @@ pub struct FrameModel {
     pub angles: Option<(f32, f32)>,
     /// Keep the current angles and only refocus.
     pub keep_angles: bool,
+    /// Jump there instead of easing.
+    pub instant: bool,
 }
 
 /// An orbit camera as in the wire `CameraPose`: it looks at `focus` from
@@ -155,7 +157,7 @@ fn frame_model(
     let Some(request) = requests.read().last() else {
         return;
     };
-    let (angles, keep_angles) = (request.angles, request.keep_angles);
+    let (angles, keep_angles, instant) = (request.angles, request.keep_angles, request.instant);
     // Reported once the camera arrives, even where it already was.
     report.force = true;
     let (center, radius) = model.bounds.unwrap_or((Vec3::ZERO, EMPTY_SCENE_RADIUS));
@@ -184,12 +186,29 @@ fn frame_model(
         camera.target_yaw = current + wrap_angle(yaw - current);
         camera.target_pitch = pitch.clamp(-MAX_PITCH, MAX_PITCH);
     }
+    if instant {
+        camera.focus = camera.target_focus;
+        camera.yaw = Some(camera.target_yaw);
+        camera.pitch = Some(camera.target_pitch);
+        camera.radius = Some(camera.target_radius);
+    }
     camera.force_update = true;
 }
 
 /// The angle equivalent to `angle` in `[-pi, pi)`.
 fn wrap_angle(angle: f32) -> f32 {
     (angle + PI).rem_euclid(TAU) - PI
+}
+
+/// Eases the camera towards `pose`, turning the short way round from
+/// wherever orbiting left the yaw.
+pub fn ease_to(camera: &mut PanOrbitCamera, pose: &Pose) {
+    camera.target_focus = pose.focus;
+    let current = camera.target_yaw;
+    camera.target_yaw = current + wrap_angle(pose.yaw - current);
+    camera.target_pitch = pose.pitch.clamp(-MAX_PITCH, MAX_PITCH);
+    camera.target_radius = pose.radius;
+    camera.force_update = true;
 }
 
 /// Moves the camera to `pose` at once, skipping the easing.

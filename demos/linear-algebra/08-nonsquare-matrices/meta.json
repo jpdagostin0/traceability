@@ -3,6 +3,7 @@
   "series": "linear-algebra",
   "order": 8,
   "summary": "A matrix with m rows and n columns is a linear map from n-dimensional space to m-dimensional space: a 3x2 matrix lifts the plane into space, a 2x3 matrix presses space onto a plane, and a 1x2 matrix sends the plane onto the number line.",
+  "description": "A 3 by 2 matrix lifts the flat plane into a tilted plane in space, a 2 by 3 matrix presses space onto the floor, and a 1 by 2 matrix sends the plane onto a number line with dots staying evenly spaced.",
   "level": "introductory",
   "sources": [
     {

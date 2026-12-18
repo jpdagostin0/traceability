@@ -6,6 +6,7 @@
 
 function pipeline.conf(t)
   t.title = 'Squashed sphere'
+  t.description = 'A sphere stretching into a tall ellipsoid and flattening back while its volume stays the same.'
   t.timeline.duration = 6
   t.surface.segments = { 72, 36 }
 end

@@ -38,7 +38,9 @@ export function CodeEditor({ value, onChange, problems, extensions, label, onVie
   const theme = useEditorTheme();
   const [view, setView] = useState<EditorView | null>(null);
   const all = useMemo(
-    () => [shared, EditorView.contentAttributes.of({ 'aria-label': label }), extensions],
+    // tabindex: contenteditable is tabbable already, but axe only counts
+    // explicitly focusable content when checking the scroller around it.
+    () => [shared, EditorView.contentAttributes.of({ 'aria-label': label, tabindex: '0' }), extensions],
     [label, extensions],
   );
 

@@ -43,6 +43,16 @@ pub struct Config {
     /// @return `string` Defaults to `'Untitled'`.
     pub title: String,
 
+    /// @brief What the scene shows, in a sentence or two.
+    ///
+    /// The text alternative of the render: screen readers announce it with
+    /// the title, and embeds carry it into their snippets. Describe what is
+    /// on screen and what changes over time, not how the script builds it.
+    ///
+    /// @lua Config.description
+    /// @return `string` Defaults to `''`.
+    pub description: String,
+
     /// @brief Length of the timeline in seconds.
     ///
     /// @lua Config.timeline.duration
@@ -138,6 +148,7 @@ impl Default for Config {
     fn default() -> Config {
         Config {
             title: "Untitled".to_owned(),
+            description: String::new(),
             duration: 10.0,
             fps: 30.0,
             looping: true,
@@ -171,6 +182,7 @@ impl Config {
         annotations.set("unit", self.annotations.unit.as_str())?;
         let t = lua.create_table()?;
         t.set("title", self.title.as_str())?;
+        t.set("description", self.description.as_str())?;
         t.set("timeline", timeline)?;
         t.set("surface", surface)?;
         t.set("annotations", annotations)?;
@@ -193,6 +205,10 @@ impl Config {
         let title = match t.get::<Value>("title")? {
             Value::String(s) => s.to_str()?.to_owned(),
             other => return Err(invalid("t.title", "a string", &other)),
+        };
+        let description = match t.get::<Value>("description")? {
+            Value::String(s) => s.to_str()?.trim().to_owned(),
+            other => return Err(invalid("t.description", "a string", &other)),
         };
         let duration = positive(timeline.get("duration")?, "t.timeline.duration")?;
         let fps = positive(timeline.get("fps")?, "t.timeline.fps")?;
@@ -222,6 +238,7 @@ impl Config {
             crate::api::auto_options("t.annotations", &annotations, AutoOptions::default())?;
         Ok(Config {
             title,
+            description,
             duration,
             fps,
             looping,
@@ -397,13 +414,18 @@ mod tests {
     fn reads_changes() {
         let lua = Lua::new();
         let t = Config::default().to_table(&lua).unwrap();
-        lua.load("local t = ... t.title = 'Hi' t.timeline.duration = 4 t.timeline.loop = false t.surface.segments = { 8, 4 }")
+        lua.load("local t = ... t.title = 'Hi' t.description = ' A ring. ' t.timeline.duration = 4 t.timeline.loop = false t.surface.segments = { 8, 4 }")
             .call::<()>(&t)
             .unwrap();
         let c = Config::from_table(&t).unwrap();
         assert_eq!(
-            (c.title.as_str(), c.duration, c.looping),
-            ("Hi", 4.0, false)
+            (
+                c.title.as_str(),
+                c.description.as_str(),
+                c.duration,
+                c.looping
+            ),
+            ("Hi", "A ring.", 4.0, false)
         );
         assert_eq!(c.segments, Grid::new(8, 4).unwrap());
     }
@@ -421,6 +443,7 @@ mod tests {
                 "t.timeline.fps must be a positive number, got string",
             ),
             ("t.title = nil", "t.title must be a string, got nil"),
+            ("t.description = 3", "t.description must be a string, got 3"),
             (
                 "t.surface.segments = { 0, 4 }",
                 "t.surface.segments must be two integers",

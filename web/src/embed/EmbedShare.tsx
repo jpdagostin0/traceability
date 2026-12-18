@@ -24,6 +24,7 @@ import { isXmlId, pretextSnippet, previewFileName, xmlIdFrom } from "./pretext";
 import {
   aspectHeight,
   aspects,
+  embedInstructions,
   embedSnippet,
   embedUrl,
   type Aspect,
@@ -58,6 +59,7 @@ const maxWidth = 3840;
 const selectCanRender = (s: EngineState) =>
   s.status === "ready" && s.frame !== null && s.camera !== null;
 const selectTitle = (s: EngineState) => s.info?.title ?? null;
+const selectDescription = (s: EngineState) => s.info?.description ?? "";
 const selectHasScript = (s: EngineState) => s.info !== null;
 
 /** Formats of the preview download: a vector poster, or a PNG (PreTeXt's print and PDF output). */
@@ -94,7 +96,8 @@ async function preview(
   format: PreviewFormat,
   theme: EmbedTheme,
   time: number,
-  size: StillOptions
+  size: StillOptions,
+  description: string
 ): Promise<Blob> {
   const view = engine.captureView();
   if (format === "png" && view && engine.getState().status === "ready")
@@ -106,6 +109,7 @@ async function preview(
     ...size,
     mode,
     strokes: engine.getAnnotations().strokes,
+    description,
   });
   return format === "svg"
     ? svgBlob(poster.svg)
@@ -118,6 +122,7 @@ export function EmbedShare({ payload }: { payload: string | null }) {
   const canRender = useEngineState(selectCanRender);
   const hasScript = useEngineState(selectHasScript);
   const scriptTitle = useEngineState(selectTitle);
+  const scriptDescription = useEngineState(selectDescription);
   const session = useProjectSession();
   const projectKey = session.id ?? "untitled";
   // Auto follows each reader's own theme (or the host's colour scheme); the URL still names it.
@@ -132,8 +137,13 @@ export function EmbedShare({ payload }: { payload: string | null }) {
   const [id, setId] = useState(() =>
     isXmlId(idText) ? idText : xmlIdFrom(null)
   );
+  // Null follows the script's `t.description`; an edit travels in the URL.
+  const [descriptionEdit, setDescriptionEdit] = useState<string | null>(null);
   const [copied, setCopied] = useState<boolean | null>(null);
   const field = useRef<HTMLTextAreaElement>(null);
+  const description = (descriptionEdit ?? scriptDescription).trim();
+  const title =
+    session.name ?? (scriptTitle !== "Untitled" ? scriptTitle : null);
 
   const frameWidth = Math.min(
     Math.max(Math.round(width) || minWidth, minWidth),
@@ -142,11 +152,29 @@ export function EmbedShare({ payload }: { payload: string | null }) {
   const frameHeight = aspectHeight(frameWidth, aspect);
   const snippet = useMemo(() => {
     if (payload === null) return "";
-    const src = embedUrl(payload, options);
+    const src = embedUrl(payload, {
+      ...options,
+      description: description === scriptDescription.trim() ? "" : description,
+    });
     return format === "pretext"
-      ? pretextSnippet(id, src, aspect)
-      : embedSnippet(src, frameWidth, frameHeight);
-  }, [payload, options, format, id, aspect, frameWidth, frameHeight]);
+      ? pretextSnippet(id, src, aspect, {
+          title,
+          description,
+          instructions: embedInstructions(options),
+        })
+      : embedSnippet(src, frameWidth, frameHeight, title);
+  }, [
+    payload,
+    options,
+    format,
+    id,
+    aspect,
+    frameWidth,
+    frameHeight,
+    title,
+    description,
+    scriptDescription,
+  ]);
 
   const change = (patch: Partial<EmbedOptions>) => {
     setOptions((current) => ({ ...current, ...patch }));
@@ -172,10 +200,14 @@ export function EmbedShare({ payload }: { payload: string | null }) {
 
   const savePreview = (format: PreviewFormat) =>
     runWithNotice("Rendering the preview", async () => {
-      const blob = await preview(engine, format, options.theme, options.start, {
-        width: frameWidth,
-        height: frameHeight,
-      });
+      const blob = await preview(
+        engine,
+        format,
+        options.theme,
+        options.start,
+        { width: frameWidth, height: frameHeight },
+        description
+      );
       download(format === "svg" ? `${id}.svg` : previewFileName(id), blob);
     });
 
@@ -330,6 +362,26 @@ export function EmbedShare({ payload }: { payload: string | null }) {
           </span>
         </label>
       )}
+      <label className="share-embed-field share-embed-description">
+        <span>Description</span>
+        <textarea
+          className="form-control form-control-sm"
+          rows={2}
+          value={descriptionEdit ?? scriptDescription}
+          placeholder="What the scene shows, for screen readers"
+          onChange={(event) => {
+            setDescriptionEdit(event.currentTarget.value);
+            setCopied(null);
+          }}
+          aria-describedby="embed-description-hint"
+          data-testid="embed-description"
+        />
+        <span id="embed-description-hint" className="share-hint">
+          {format === "pretext"
+            ? "Goes into <description>, read with the title by screen readers."
+            : "Read with the title by screen readers inside the frame."}
+        </span>
+      </label>
       <p className="share-hint share-embed-size">
         {format === "pretext" ? "Preview " : ""}
         {frameWidth} × {frameHeight} px

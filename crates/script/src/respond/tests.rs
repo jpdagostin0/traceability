@@ -6,6 +6,7 @@ use super::Responder;
 const SCRIPT: &str = "
 function pipeline.conf(t)
   t.title = 'Ring'
+  t.description = 'A torus that thickens over two seconds.'
   t.timeline.duration = 2
   t.timeline.loop = false
 end
@@ -109,6 +110,10 @@ fn answers_every_request() {
     assert_eq!(logs(&response), ["loaded"]);
     let info = response.body_as_script_info().unwrap();
     assert_eq!(info.title(), Some("Ring"));
+    assert_eq!(
+        info.description(),
+        Some("A torus that thickens over two seconds.")
+    );
     assert_eq!(
         (info.duration(), info.fps(), info.looping()),
         (2.0, 30.0, false)

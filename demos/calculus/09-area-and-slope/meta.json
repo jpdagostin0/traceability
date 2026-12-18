@@ -3,6 +3,7 @@
   "series": "calculus",
   "order": 9,
   "summary": "The average value of sin x on [0, π] as a limit of sample means, an integral and a rectangle of equal area; through the antiderivative it becomes the slope of a secant line, the average of all the tangent slopes.",
+  "description": "Samples of sin x on 0 to pi average toward 2 over pi, the arch's area becomes a rectangle of the same area, and below it the graph of minus cos x shows a secant line of that same slope.",
   "level": "introductory",
   "sources": [
     {

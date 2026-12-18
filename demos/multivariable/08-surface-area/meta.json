@@ -3,6 +3,7 @@
   "series": "multivariable",
   "order": 8,
   "summary": "Archimedes' horizontal projection carries a sphere onto the cylinder around it without changing areas, so its area is 2πR · 2R = 4πR², four times its shadow; the surface area integral gives the same answer.",
+  "description": "A sphere inside the cylinder that wraps it; patches of the sphere are pushed straight out onto the cylinder, stretched sideways and squashed vertically so their area stays the same.",
   "level": "intermediate",
   "sources": [
     {

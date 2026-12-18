@@ -60,6 +60,8 @@ export interface SceneParams {
 /** What a loaded script declares about its timeline. */
 export interface ScriptInfo {
   title: string;
+  /** What the scene shows (`t.description`), the render's text alternative; empty when unset. */
+  description: string;
   /** Timeline length in seconds. */
   duration: number;
   fps: number;
@@ -230,6 +232,8 @@ export interface EngineState {
    * engine moved it to along the script's camera keyframes.
    */
   camera: CameraPose | null;
+  /** Whether the frame on screen lets the camera turn (`t.view.orbit`); pan and zoom always work. */
+  orbit: boolean;
   /** Milliseconds the script took for the last frame on screen. */
   frameTime: number | null;
   /**
@@ -274,8 +278,10 @@ export interface Engine {
   /** Removes the strokes and labels drawn by the user, including those written into the script. */
   clearAnnotations(): void;
   resetCamera(): void;
-  /** Moves the camera to a preset view, easing there. */
-  setCameraView(view: CameraView): void;
+  /** Moves the camera to a preset view, easing there unless `smooth` is false. */
+  setCameraView(view: CameraView, smooth?: boolean): void;
+  /** Moves the camera to `pose`, easing there with `smooth`, else at once. */
+  setCamera(pose: CameraPose, smooth: boolean): void;
   /**
    * Where finished strokes and labels go as Lua code. Without a sink, or
    * when it returns false, they stay session annotations.

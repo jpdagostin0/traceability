@@ -226,6 +226,7 @@ fn script_info<'a>(
         .collect();
     let params = b.create_vector(&params);
     let title = b.create_string(&info.config.title);
+    let description = b.create_string(&info.config.description);
     proto::ScriptInfo::create(
         b,
         &proto::ScriptInfoArgs {
@@ -236,6 +237,7 @@ fn script_info<'a>(
             tracks: Some(tracks),
             camera: Some(camera),
             params: Some(params),
+            description: Some(description),
         },
     )
 }

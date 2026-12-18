@@ -11,6 +11,7 @@ local AB = 0.18 -- a * b, the section area over pi
 
 function pipeline.conf(t)
   t.title = 'Twisted torus'
+  t.description = 'A ring-shaped tube with an elliptical cross-section that turns as it goes around, changing shape while its volume stays fixed.'
   t.timeline.duration = 8
   t.surface.segments = { 128, 48 }
 end

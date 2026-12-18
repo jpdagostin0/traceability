@@ -111,9 +111,10 @@ function Attempt({ problem, label, onNewVersion }: { problem: Problem; label: st
   return (
     <section className="pg-problem" aria-labelledby={`${id}-title`} data-pg-shown={id}>
       <header className="pg-head">
-        <h4 className="pg-title" id={`${id}-title`}>
+        {/* h3: exercises follow \section (h2) or \subsection (h3) headings, and a skipped level breaks screen readers' outline. */}
+        <h3 className="pg-title" id={`${id}-title`}>
           Exercise {label}
-        </h4>
+        </h3>
         {total !== null && (
           <span className={`pg-score ${total === 1 ? 'is-correct' : total > 0 ? 'is-partial' : 'is-wrong'}`} role="status">
             Score {Math.round(total * 100)}%

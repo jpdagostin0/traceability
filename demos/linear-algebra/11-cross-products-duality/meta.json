@@ -3,6 +3,7 @@
   "series": "linear-algebra",
   "order": 11,
   "summary": "Why the cross product formula gives a perpendicular vector as long as the parallelogram's area: the volume det[x v w] is a linear function of x, so it is a dot product with one fixed vector, and that vector is v x w.",
+  "description": "A box built on three vectors with its signed volume readout; the third vector slides and moves through the plane of the other two while the volume changes sign, as the camera circles.",
   "level": "intermediate",
   "sources": [
     {

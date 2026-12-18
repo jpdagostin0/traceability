@@ -61,13 +61,21 @@ const filledShapes = (svg: string) => [...svg.matchAll(/<path fill="#[0-9a-f]{6}
 describe('renderPosterSvg', () => {
   it('draws the front faces of a closed shape on the background', () => {
     const { svg } = renderPosterSvg(frame(), options);
-    expect(svg).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="640" height="360" viewBox="0 0 640 360">/);
+    expect(svg).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" width="640" height="360" viewBox="0 0 640 360" role="img">/);
     expect(svg).toContain('<rect width="640" height="360" fill="#272822"/>');
     expect(svg.endsWith('</svg>')).toBe(true);
     // From the three-quarter view three faces of the cube show: six triangles of twelve.
     expect(filledShapes(svg)).toBe(6);
     // An open shape keeps its back faces (the view is double sided).
     expect(filledShapes(renderPosterSvg(frame({ shapes: [] }), options).svg)).toBe(12);
+  });
+
+  it('carries the scene title and description as <title> and <desc>', () => {
+    const { svg } = renderPosterSvg(frame(), { ...options, title: 'Cube & co', description: 'A green cube, a < b.' });
+    expect(svg).toContain('role="img"><title>Cube &amp; co</title><desc>A green cube, a &lt; b.</desc><rect');
+    const untitled = renderPosterSvg(frame(), options).svg;
+    expect(untitled).toContain('<title>Scene preview</title><rect');
+    expect(untitled).not.toContain('<desc>');
   });
 
   it('shades lit faces differently and keeps unlit drawings in their own colour', () => {

@@ -3,6 +3,7 @@
   "series": "multivariable",
   "order": 12,
   "summary": "Temperature in a rod is a function of place and time; its partial derivatives are tied by the heat equation, solved by decaying cosine waves, in a rod and on a plate.",
+  "description": "A temperature graph along a rod, hot on the left and cold on the right, evens out over time with arrows showing its rate; then it is shown as a surface over position and time, and a square plate cools.",
   "level": "intermediate",
   "sources": [
     {

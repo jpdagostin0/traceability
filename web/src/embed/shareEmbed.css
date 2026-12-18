@@ -66,11 +66,17 @@
   word-break: break-all;
 }
 
-.share-embed-id {
+.share-embed-id,
+.share-embed-description {
   margin-top: var(--space-2);
 }
 
+.share-embed-description textarea {
+  resize: vertical;
+}
+
 .share-embed-id .share-hint,
+.share-embed-description .share-hint,
 .share-embed-id .invalid-feedback {
   margin: 0;
   font-size: var(--text-xs);

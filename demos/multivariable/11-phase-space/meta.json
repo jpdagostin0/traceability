@@ -3,6 +3,7 @@
   "series": "multivariable",
   "order": 11,
   "summary": "A damped pendulum's state is a point in a plane; its differential equation is a vector field there, and every motion is a trajectory sliding down an energy surface.",
+  "description": "A damped pendulum swings over the top while its angle and speed trace a path in a plane of arrows; particles flow along the field and an energy surface rises that the path slides down.",
   "level": "intermediate",
   "sources": [
     {

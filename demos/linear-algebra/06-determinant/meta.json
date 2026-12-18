@@ -3,6 +3,7 @@
   "series": "linear-algebra",
   "order": 6,
   "summary": "The determinant is the factor by which a linear transformation scales areas and volumes, negative when it turns space over: a unit square becomes a parallelogram, a unit cube a parallelepiped.",
+  "description": "Seen from above, matrices stretch and flip the unit square while a readout shows its signed area; then the camera tilts and the unit cube becomes a slanted box, with its signed volume shown.",
   "level": "introductory",
   "sources": [
     {

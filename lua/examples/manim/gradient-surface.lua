@@ -11,7 +11,10 @@ local function gradient(x, y)
   return fx, fy
 end
 
-local scene = m.ThreeDScene({ title = 'Gradient of a surface' })
+local scene = m.ThreeDScene({
+  title = 'Gradient of a surface',
+  description = 'A hilly surface over a floor of arrows pointing uphill, longest where it is steepest, while the camera swings round.',
+})
 scene:set_camera_orientation({ phi = 70 * m.DEGREES, theta = -60 * m.DEGREES, zoom = 0.8 })
 
 local axes = m.ThreeDAxes({ x_range = { -3, 3, 1 }, y_range = { -3, 3, 1 }, z_range = { -2, 2, 1 } })

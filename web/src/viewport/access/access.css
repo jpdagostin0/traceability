@@ -1,0 +1,69 @@
+/* The focused render: a ring drawn over the canvas, inside the tile, which
+   clips what overflows and would hide an outline. */
+.render-region:focus-visible {
+  outline: none;
+}
+
+.render-region:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  border: var(--focus-ring);
+  pointer-events: none;
+}
+
+.key-help {
+  position: relative;
+  display: inline-flex;
+}
+
+.key-help-panel {
+  position: absolute;
+  right: 0;
+  z-index: 1060;
+  width: max-content;
+  max-width: min(26rem, 90vw);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border);
+  background: var(--mk-surface);
+  color: var(--mk-foreground);
+  font-size: var(--text-sm);
+  text-align: left;
+}
+
+.key-help-panel.is-below {
+  top: calc(100% + var(--space-1));
+}
+
+.key-help-panel.is-above {
+  bottom: calc(100% + var(--space-1));
+}
+
+.key-help-title {
+  margin: 0 0 var(--space-1);
+  color: var(--mk-muted);
+}
+
+.key-help-panel dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+}
+
+.key-help-row {
+  display: contents;
+}
+
+.key-help-row dt {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-0);
+  font-weight: normal;
+  white-space: nowrap;
+}
+
+.key-help-row dd {
+  margin: 0;
+}

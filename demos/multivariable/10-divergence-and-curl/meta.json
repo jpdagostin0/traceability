@@ -3,6 +3,7 @@
   "series": "multivariable",
   "order": 10,
   "summary": "Two derivatives of a vector field: divergence measures how much fluid springs from a point, curl how fast it spins there.",
+  "description": "A field of arrows with particles flowing out of sources and into sinks, with its divergence raised as a surface; then a rotating field with spinning paddle wheels and curl vectors standing up.",
   "level": "intermediate",
   "sources": [
     {

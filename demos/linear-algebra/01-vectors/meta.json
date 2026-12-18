@@ -3,6 +3,7 @@
   "series": "linear-algebra",
   "order": 1,
   "summary": "A vector is an arrow from the origin recorded by its coordinates; adding vectors chains the arrows tip to tail and scaling stretches or flips them.",
+  "description": "On a coordinate grid, an arrow from the origin is shown with its coordinates, two vectors are added tip to tail, and a vector is scaled by 1.5 and by minus 1.5.",
   "level": "introductory",
   "sources": [
     {

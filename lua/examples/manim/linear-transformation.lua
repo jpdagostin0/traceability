@@ -6,7 +6,10 @@ local m = require 'manim'
 
 local A = { { 1, 3 }, { -2, 0 } }
 
-local scene = m.Scene({ title = 'Linear transformation' })
+local scene = m.Scene({
+  title = 'Linear transformation',
+  description = 'A grid with the basis vectors i-hat and j-hat is moved by a 2 by 2 matrix; the vectors land on the columns of the matrix.',
+})
 
 local background = m.NumberPlane({ x_range = { -8, 8, 1 }, y_range = { -5, 5, 1 } })
 background:fade(0.75)

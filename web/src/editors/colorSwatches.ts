@@ -69,6 +69,8 @@ class SwatchWidget extends WidgetType {
   updateDOM(dom: HTMLElement) {
     const picker = dom.firstElementChild as HTMLInputElement;
     picker.value = `#${this.hex}`;
+    // A title alone is not a form label for screen readers.
+    picker.setAttribute('aria-label', `Colour #${this.hex}: pick another`);
     picker.dataset.syntax = String(this.syntax);
     dom.dataset.color = `#${this.hex}`;
     dom.style.backgroundColor = `#${this.hex}`;

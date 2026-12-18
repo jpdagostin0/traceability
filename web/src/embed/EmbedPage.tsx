@@ -14,6 +14,7 @@ import { useRoute } from "../shell/route";
 import { usePlaybackKeys } from "../shell/usePlaybackKeys";
 import { useColorMode } from "../theme/colorMode";
 import { ParamsPanel } from "../viewport/ParamsPanel";
+import { RenderRegion, useSceneText } from "../viewport/access/RenderRegion";
 import { RenderStatus } from "../viewport/RenderStatus";
 import { EmbedControls, OpenLink } from "./EmbedControls";
 import { EmbedPoster } from "./EmbedPoster";
@@ -27,9 +28,6 @@ const selectPlaying = (s: EngineState) => s.playing;
 const selectStatus = (s: EngineState) => s.status;
 const selectStatusMessage = (s: EngineState) => s.statusMessage;
 const selectLoaded = (s: EngineState) => s.info !== null || s.problem !== null;
-/** The script's title, unless it set none. */
-const selectTitle = (s: EngineState) =>
-  s.info && s.info.title !== "Untitled" ? s.info.title : null;
 
 /**
  * `?s=<payload>#/embed?<options>`: the project's Render view filling the
@@ -47,7 +45,9 @@ export function EmbedPage({ payload }: { payload: string | null }) {
   const playing = useEngineState(selectPlaying);
   const status = useEngineState(selectStatus);
   const statusMessage = useEngineState(selectStatusMessage);
-  const title = useEngineState(selectTitle);
+  const { title, description } = useSceneText({
+    description: options.description,
+  });
   const loaded = useEngineState(selectLoaded);
   const { project, error } = useSharedProject(payload);
   const host = useRef<HTMLDivElement>(null);
@@ -120,13 +120,21 @@ export function EmbedPage({ payload }: { payload: string | null }) {
         <span>{statusMessage}</span> <OpenLink href={openHref} />
       </>
     );
-    overlay = <EmbedPoster url={posterUrl} title={title} caption={caption} />;
+    overlay = (
+      <EmbedPoster
+        url={posterUrl}
+        title={title}
+        description={description}
+        caption={caption}
+      />
+    );
   } else if (!started && !blocked) {
     overlay = (
       <>
         <EmbedPoster
           url={posterUrl}
           title={title}
+          description={description}
           onStart={() => start(false)}
           startLabel={options.autoplay ? "Play" : "Start the 3D view"}
         />
@@ -138,18 +146,20 @@ export function EmbedPage({ payload }: { payload: string | null }) {
   }
 
   return (
-    <div className={`embed${playing ? " is-playing" : ""}`} data-testid="embed">
+    <main className={`embed${playing ? " is-playing" : ""}`} data-testid="embed">
       <div ref={view} className="pl-viewport embed-view">
-        <div
-          ref={host}
+        <RenderRegion
+          hostRef={host}
           className={`embed-host${options.interactive ? "" : " is-static"}`}
-          data-testid="embed-render"
+          camera={options.interactive}
+          description={options.description}
+          testId="embed-render"
         />
         {overlay}
         {options.params && started && !blocked && <ParamsPanel />}
       </div>
       {options.controls && started && !blocked ? (
-        <EmbedControls openHref={openHref} />
+        <EmbedControls openHref={openHref} camera={options.interactive} />
       ) : (
         !posterInstead && (
           <div className="embed-corner">
@@ -157,6 +167,6 @@ export function EmbedPage({ payload }: { payload: string | null }) {
           </div>
         )
       )}
-    </div>
+    </main>
   );
 }

@@ -13,6 +13,7 @@ local shapes, omega, mode
 
 function pipeline.conf(t)
   t.title = 'Normal modes'
+  t.description = 'A row of masses joined by springs between two walls, vibrating in each of its first three normal modes and then in all three at once.'
   t.timeline.duration = 16
 end
 

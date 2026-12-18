@@ -3,6 +3,7 @@
   "series": "linear-algebra",
   "order": 10,
   "summary": "In the plane, the cross product of two vectors is the signed area of their parallelogram. In space it is a vector perpendicular to both, as long as that area, pointing by the right-hand rule.",
+  "description": "The parallelogram of two vectors with its signed area in the plane; the camera tilts into space, where their cross product rises perpendicular to the parallelogram and follows as w turns.",
   "level": "introductory",
   "sources": [
     {

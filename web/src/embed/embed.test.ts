@@ -6,7 +6,13 @@ import {
   parseEmbedOptions,
   type EmbedOptions,
 } from "./options";
-import { aspectHeight, embedSnippet, embedUrl, hostScriptTag } from "./snippet";
+import {
+  aspectHeight,
+  embedInstructions,
+  embedSnippet,
+  embedUrl,
+  hostScriptTag,
+} from "./snippet";
 
 const at = (href: string) => new URL(href) as unknown as Location;
 
@@ -21,6 +27,7 @@ describe("parseEmbedOptions", () => {
       interactive: true,
       params: true,
       launch: "click",
+      description: "",
     });
   });
 
@@ -70,6 +77,9 @@ describe("embedHash", () => {
     expect(embedHash({ ...defaultEmbedOptions, launch: "auto" })).toBe(
       "#/embed?theme=auto&start=auto"
     );
+    expect(
+      embedHash({ ...defaultEmbedOptions, description: " A torus. " })
+    ).toBe("#/embed?theme=auto&desc=A+torus.");
   });
 
   it("round-trips through the route", () => {
@@ -82,6 +92,7 @@ describe("embedHash", () => {
       interactive: false,
       params: false,
       launch: "auto",
+      description: "A ring & its axis",
     };
     expect(parseRoute(embedHash(options))).toEqual({ page: "embed", options });
     expect(parseRoute(embedHash(defaultEmbedOptions))).toEqual({
@@ -109,11 +120,28 @@ describe("embed snippet", () => {
     );
   });
 
-  it("builds the iframe with escaped attributes", () => {
+  it("builds the iframe with escaped attributes and the scene's title", () => {
     const src = "https://tr.example.dev/?s=AbC#/embed?loop=0&t=2";
-    expect(embedSnippet(src, 640, 360)).toBe(
-      '<iframe src="https://tr.example.dev/?s=AbC#/embed?loop=0&amp;t=2" width="640" height="360" style="border:0" allow="fullscreen" loading="lazy"></iframe>'
+    expect(embedSnippet(src, 640, 360, 'Ring "R" & axis')).toBe(
+      '<iframe src="https://tr.example.dev/?s=AbC#/embed?loop=0&amp;t=2" title="Ring &quot;R&quot; &amp; axis" width="640" height="360" style="border:0" allow="fullscreen" loading="lazy"></iframe>'
     );
+    expect(embedSnippet(src, 640, 360)).toContain(
+      'title="Traceability 3D scene"'
+    );
+  });
+
+  it("tells how to use the embed, by its options", () => {
+    const all = embedInstructions(defaultEmbedOptions).join(" ");
+    expect(all).toContain("play button");
+    expect(all).toContain("arrow keys turn the camera");
+    expect(all).toContain("Space plays or pauses");
+    const still = embedInstructions({
+      ...defaultEmbedOptions,
+      interactive: false,
+      launch: "auto",
+    }).join(" ");
+    expect(still).not.toContain("play button");
+    expect(still).not.toContain("arrow keys");
   });
 
   it("sizes the frame from the aspect presets", () => {

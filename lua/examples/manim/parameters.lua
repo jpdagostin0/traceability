@@ -3,7 +3,10 @@
 -- a parameter and returns a tracker that `always_redraw` builders read.
 local m = require 'manim'
 
-local scene = m.Scene({ title = 'Parameters' })
+local scene = m.Scene({
+  title = 'Parameters',
+  description = 'A sine wave whose amplitude and frequency follow the sliders, with an optional envelope.',
+})
 
 local amplitude = scene:param('amplitude', { label = 'Amplitude', min = 0.2, max = 3, step = 0.1, default = 1.5 })
 local frequency = scene:param('frequency', { label = 'Frequency', min = 0.5, max = 4, step = 0.25, default = 1 })

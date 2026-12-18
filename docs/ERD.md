@@ -89,6 +89,27 @@ rendered from HTML are drawn onto its surface.
   during playback and scrubbing. The drawing tools (Text, Draw, Label,
   Eraser, pen colour) are in the Annotate menu; the Render tile has no
   toolbars of its own.
+- R19a. The render is keyboard operable and described wherever it appears
+  (Playground Render tile, Textbooks reader, embeds; `web/src/viewport/access/`).
+  The element holding the canvas is focusable (`tabindex=0`, a `--focus-ring`
+  drawn inside it), `role="application"` named by the scene's title and
+  described by its description (`t.description`, a chapter's
+  `meta.json` `description`, or an embed's `desc`) and a one-line key
+  summary; key actions are announced politely in a live region (time,
+  playback, presets, tools), never per frame. Keys on the focused render
+  (`renderKeys.ts`, a pure map from keys to engine calls): arrows orbit
+  15 degrees (pan in scenes with `t.view.orbit = false`), Shift+arrows pan a
+  tenth of the distance, `+`/`-`/PageUp/PageDown zoom by 1.25, Home/`0`
+  reset, `1`-`7` front, side, top, isometric, back, left, bottom (2D scenes
+  reset instead), Space play/pause, `,`/`.` step a frame, `[`/`]` seek a
+  second, Esc leaves the view; in the playground D, L, T toggle the
+  Draw/Label/Text tools, E erases annotations, and Esc first returns to
+  orbiting. Handled keys are consumed, so the page-wide playback keys
+  (`usePlaybackKeys`: Space, arrows step, Home/End) apply elsewhere. Camera
+  keys go through `Engine.setCamera(pose, smooth)` / `setCameraView(view,
+  smooth)`; with `prefers-reduced-motion` they jump instead of easing. A
+  Keyboard button (Render tile bar, reader and embed control bars) opens the
+  list.
 - R20. An HTML layer covering the model's UV square is rasterised into the
   texture mapped on the model ("HTML texture"). It holds:
   - labels declared by the script (`pl:label`), typeset with KaTeX;
@@ -314,7 +335,8 @@ response the worker posts the string `"ready"`.
 | `SampleTimeline` | `TimelineSamples` | `samples` evenly spaced times, ends included |
 | `ExportObj` | `ObjFile` | Same evaluation as `Evaluate` |
 
-`ScriptInfo.params` lists the `t.params` declarations (`Param`: name, label,
+`ScriptInfo.description` carries `t.description` (empty when unset), the
+render's text alternative. `ScriptInfo.params` lists the `t.params` declarations (`Param`: name, label,
 kind, range and step or choices, default). `Evaluate`, `SampleTimeline` and
 `ExportObj` carry the page's values as `params: [ParamValue]` (name, kind and
 the matching `number`, `flag` or `choice`); the stage keeps no parameter
@@ -355,7 +377,8 @@ function frame(response: Uint8Array): void;  // ScriptResponse holding a Frame
 function command(command: Uint8Array): void; // ViewCommand
 ```
 
-- `SetCamera` moves the interactive camera; the view answers every settled
+- `SetCamera` moves the interactive camera, at once or, with `smooth`,
+  easing there the short way round (keyboard moves); the view answers every settled
   camera movement (user drags, `ResetCamera`, `SetCamera`) with
   `CameraChanged`, and sends one right after `ViewReady`.
 - `RenderStill` renders `frame` from `camera` into an off-screen target of
@@ -375,7 +398,7 @@ function command(command: Uint8Array): void; // ViewCommand
   moves, in every tool, and one `hit = false` pick when it leaves the model.
 - `ResetCamera` eases to frame the model: from `angles` (yaw, pitch) when
   given, else from the default three-quarter view, or from the current angle
-  with `keep_angles` ("fit").
+  with `keep_angles` ("fit"); `instant` jumps there (reduced motion).
 - `CameraMoved` (pose, vertical field of view, `orthographic`) is sent for
   every rendered frame in which the camera moved, so overlays (callouts) can
   follow it.
@@ -488,6 +511,7 @@ Config table defaults:
 
 ```lua
 t.title = 'Untitled'
+t.description = ''            -- what the render shows, for screen readers and embeds
 t.timeline.duration = 10      -- seconds
 t.timeline.fps = 30
 t.timeline.loop = true
@@ -735,7 +759,7 @@ derivative as a slope, a surface with its gradient and a camera move).
 
 ```lua
 local m = require 'manim'
-local scene = m.Scene()                -- or m.ThreeDScene()
+local scene = m.Scene({ title = 'A quarter turn', description = 'A grid and a vector turn a quarter turn.' })
 local plane = m.NumberPlane()
 local v = m.Vector({ 1, 2 }, { color = m.YELLOW })
 scene:play(m.Create(plane), m.GrowArrow(v))
@@ -826,6 +850,8 @@ with mobject queries answering for time `t`, for numbers in the text.
   there_and_back there_and_back_with_pause wiggle lingering
   exponential_decay squish_rate_func`; colours: `interpolate_color`,
   `color_gradient`.
+- Scene options `title` and `description` (or `scene:describe(text)`) are
+  written to `t.title` and `t.description` by `configure`/`install`.
 - `m.Scene` is a 2D scene: `t.view = '2d'` style (orthographic, flat
   shading), manim's 14.22 x 8 frame (`frame_width`, `frame_height`) as a
   single camera key, background `m.BLACK` unless `background` says
@@ -1171,7 +1197,8 @@ the repository is MIT. `demos/README.md` is the authors' guide.
 demos/series.json                 the books in order: [{ id, title, description,
                                   intro, credit, cover?, playlist? }]
 demos/<series>/<nn-slug>/
-  meta.json                       title, series, order, summary, level,
+  meta.json                       title, series, order, summary, description,
+                                  level,
                                   sources [{ file, url }], video { title, url },
                                   thumbnail { time, camera? }, draft?
   chapter.tex                     the text (the dialect LaTeX > Packages lists)
@@ -1226,8 +1253,11 @@ WebGPU, or whose scene fails, keeps its placeholder.
 (`Typeset`, a 40 rem page in Computer Modern) in a scrolling column beside
 the Render view, which takes the engine's canvas while the reader is open and
 puts it back into the playground's Render tile on leaving. Below the render:
-play/pause, the clock, the scrubber and a camera reset; Space and the arrow
-keys work as in the playground. The head bar holds breadcrumbs (Textbooks ›
+play/pause, the clock, the scrubber, a camera reset and the Keyboard help;
+Space and the arrow keys work as in the playground, and the focused render
+takes the render keys (R19a). The render is named by the chapter title and
+described by `meta.json` `description` (one sentence on what the scene
+shows; required, at most 240 characters, checked by the content test). The head bar holds breadcrumbs (Textbooks ›
 book › Chapter N: title, a `nav` labelled Breadcrumb with links to the home
 and the book page and `aria-current` on the chapter); the chapter's foot links
 the previous and next chapters in reading order.
@@ -1370,6 +1400,7 @@ label in narrow frames.
 | `theme` | `auto` | `auto` (the visitor's stored theme or system preference), `dark`, `light`; not stored |
 | `interactive` | on | off ignores the pointer (no orbit or zoom) |
 | `params` | on | off hides the Parameters panel; the payload's values still apply |
+| `desc` | none | the scene description screen readers get, replacing the script's `t.description`; written only when edited in Share > Embed |
 | `start` | `click` | `click` shows the poster of `t` with a play button and the title, and loads the 3D view only when pressed; `auto` loads it at once. `autoplay` applies once the view has started |
 
 Unknown or malformed values fall back to the defaults; `embedHash` writes
@@ -1384,11 +1415,19 @@ is needed.
 
 The code comes in two formats:
 
-- HTML: `<iframe src=... width=... height=... style="border:0"
-  allow="fullscreen" loading="lazy">`.
+- HTML: `<iframe src=... title="<title>" width=... height=...
+  style="border:0" allow="fullscreen" loading="lazy">`; the title (project
+  name or `t.title`, else "Traceability 3D scene") names the frame for
+  screen readers and the description is read inside it. Share > Embed shows
+  the description (from `t.description`) in an editable field; an edit
+  travels as `desc`.
 - PreTeXt (`embed/pretext.ts`): `<interactive xml:id="<id>"
   iframe="<embed URL, &amp;-escaped>" width="100%" aspect="16:9"
-  preview="images/<id>.png"/>`, PreTeXt's server-iframe interactive. `@aspect`
+  preview="images/<id>.png">` with `<shortdescription>` (the title),
+  `<description><p>` (the description, when there is one) and
+  `<instructions>` (how to start, orbit, use the keys and the bar, by the
+  embed's options), the accessibility children PreTeXt's schema
+  (`pretext-dev.rnc`, `Interactive`) allows, PreTeXt's server-iframe interactive. `@aspect`
   follows the shape; `@preview` is the static image PreTeXt prints in PDF
   and print output instead of taking its own headless screenshot. The ID
   field starts as the slug of the project name (or script title), must be
@@ -1407,6 +1446,9 @@ with Copy and the note "Optional: add this before </body> for lazy loading,
 theme sync and scripting."
 
 ### Posters
+
+Posters are `role="img"` SVGs whose `<title>` and `<desc>` carry the scene's
+title and description; the embed's poster `<img>` has them as its `alt`.
 
 `web/src/poster/` draws a frame as SVG with no GPU: `Engine.scriptFrame(t)`
 returns the script stage's `Frame` bytes at `t` (waiting for a loading

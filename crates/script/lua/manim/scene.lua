@@ -23,6 +23,7 @@ function M.Scene(opts)
     three_d = opts.three_d or false,
     background = opts.background == nil and M.BLACK or opts.background,
     title = opts.title,
+    description = opts.description,
     frame_width = opts.frame_width or frame_height * M.FRAME_WIDTH / M.FRAME_HEIGHT,
     frame_height = frame_height,
     fit = opts.fit,
@@ -43,6 +44,13 @@ function M.ThreeDScene(opts)
   opts.three_d = true
   local s = M.Scene(opts)
   return s
+end
+
+--- Sets the scene's description, the text alternative of the render
+--- (`t.description`).
+function Scene:describe(text)
+  self.description = text
+  return self
 end
 
 --- Makes `mob` drawn from now on, if it is not already.
@@ -365,10 +373,12 @@ function Scene:param(name, spec)
   return M.Parameter(name, default)
 end
 
---- Fills the config table: duration, view, camera keys and parameters.
+--- Fills the config table: title, description, duration, view, camera keys
+--- and parameters.
 function Scene:configure(t)
   self:_checkpoint()
   if self.title then t.title = self.title end
+  if self.description then t.description = self.description end
   t.timeline.duration = self.time > 0 and self.time or 1
   t.timeline.loop = false
   if self.three_d then
