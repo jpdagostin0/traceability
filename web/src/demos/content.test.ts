@@ -3,8 +3,9 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { chapters, checkChapter, series } from './catalog';
-import { license } from './types';
+import seriesJson from '../../../demos/series.json';
+import { chapters, chaptersOf, checkChapter, coverChapter, findChapter, series } from './catalog';
+import { license, seriesList } from './types';
 
 const demos = join(import.meta.dirname, '../../../demos');
 
@@ -28,6 +29,32 @@ describe('demos', () => {
   it('lists every chapter folder', () => {
     expect(folders.length).toBeGreaterThan(0);
     expect(chapters.map((c) => `${c.series}/${c.slug}`).sort()).toEqual(folders.map((f) => `${f.series}/${f.slug}`).sort());
+  });
+
+  describe('series.json', () => {
+    it('has unique ids', () => {
+      expect(new Set(series.map((s) => s.id)).size).toBe(series.length);
+    });
+
+    for (const book of series) {
+      it(`gives ${book.id} a landing page: chapters, an intro and a cover`, () => {
+        expect(chaptersOf(book.id).length).toBeGreaterThan(0);
+        // Two or three sentences, longer than the one-line card description.
+        const sentences = book.intro.split(/(?<=[.!?])\s+/);
+        expect(sentences.length).toBeGreaterThanOrEqual(2);
+        expect(sentences.length).toBeLessThanOrEqual(3);
+        expect(book.intro.length).toBeGreaterThan(book.description.length);
+        if (book.cover) expect(findChapter(book.id, book.cover), `cover ${book.cover}`).not.toBeNull();
+        expect(coverChapter(book)?.series).toBe(book.id);
+      });
+    }
+
+    it('rejects a book without an intro or with a bad cover', () => {
+      const [book] = seriesList.parse(seriesJson);
+      expect(seriesList.safeParse([{ ...book, intro: undefined }]).success).toBe(false);
+      expect(seriesList.safeParse([{ ...book, cover: 'Chapter 3' }]).success).toBe(false);
+      expect(seriesList.safeParse([{ ...book, cover: undefined }]).success).toBe(true);
+    });
   });
 
   it('rejects incomplete metadata', () => {
