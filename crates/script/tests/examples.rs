@@ -309,6 +309,7 @@ fn every_manim_example_runs_across_its_timeline() {
             .unwrap_or_else(|e| panic!("{name}: {e}"))
             .clone();
         assert_ne!(info.config.title, "Untitled", "{name}");
+        assert!(!info.config.description.is_empty(), "{name}: description");
         assert!(
             info.config.duration > 5.0,
             "{name}: {}",

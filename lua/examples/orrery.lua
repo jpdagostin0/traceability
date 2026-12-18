@@ -6,6 +6,7 @@
 
 function pipeline.conf(t)
   t.title = 'Orrery'
+  t.description = 'A sun with a ringed planet on a tilted orbit around it and a moon circling the planet.'
   t.timeline.duration = 12
   t.surface.segments = { 48, 24 }
 end

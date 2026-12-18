@@ -11,6 +11,7 @@ local rest = lathe.volume(profile)
 
 function pipeline.conf(t)
   t.title = 'Lathed vase'
+  t.description = 'A vase turned from a profile curve, widening and narrowing over time.'
   t.timeline.duration = 6
   -- A multiple of the profile's spans along v keeps its corners sharp.
   t.surface.segments = { 72, 8 * (#profile - 1) }

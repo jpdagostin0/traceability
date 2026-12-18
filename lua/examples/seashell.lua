@@ -8,6 +8,7 @@
 
 function pipeline.conf(t)
   t.title = 'Seashell'
+  t.description = 'A spiral seashell growing from one turn to three, swept by a widening circle.'
   t.timeline.duration = 10
   t.surface.segments = { 160, 24 }
 end

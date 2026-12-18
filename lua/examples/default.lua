@@ -11,6 +11,7 @@ local colors = { green = 0xa6e22e, blue = 0x66d9ef, orange = 0xfd971f }
 
 function pipeline.conf(t)
   t.title = 'Breathing torus'
+  t.description = 'A green torus whose tube swells and shrinks over eight seconds, with callouts giving its dimensions and volume.'
   t.timeline.duration = 8
   -- Callouts with each shape's dimensions and the total volume.
   t.annotations.auto = true

@@ -506,6 +506,11 @@ function Scene:play(...) end
 function Scene:wait(duration) end
 ---@return number
 function Scene:duration() end
+---Sets what the scene shows in a sentence or two: the text alternative of
+---the render, which `configure` writes to `t.description`.
+---@param text string
+---@return self
+function Scene:describe(text) end
 ---@param opts manim.CameraOpts
 ---@return self
 function Scene:set_camera_orientation(opts) end
@@ -529,8 +534,8 @@ function Scene:stop_ambient_camera_rotation() end
 ---@param spec? { label?: string, min?: number, max?: number, step?: number, default?: number|boolean|string, choices?: string[] }
 ---@return manim.Mobject
 function Scene:param(name, spec) end
----Fills the config: duration, view, camera keyframes and the parameters
----declared with `scene:param`.
+---Fills the config: title, description, duration, view, camera keyframes
+---and the parameters declared with `scene:param`.
 ---@param t Config
 function Scene:configure(t) end
 ---Draws the scene at time `t` (the timeline's time by default).
@@ -833,6 +838,7 @@ function m.exponential_decay(t, half_life) end
 ---@class manim.SceneOpts
 ---@field background? manim.Color|false
 ---@field title? string
+---@field description? string What the scene shows, for screen readers and embeds (`t.description`).
 ---@field frame_width? number
 ---@field frame_height? number
 ---@field fit? 'contain'|'height'
