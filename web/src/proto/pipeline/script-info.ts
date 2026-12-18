@@ -88,8 +88,19 @@ paramsLength():number {
   return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
 }
 
+/**
+ * What the scene shows, in a sentence or two: the text alternative of the
+ * render; empty when the script gives none.
+ */
+description():string|null
+description(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
+description(optionalEncoding?:any):string|Uint8Array|null {
+  const offset = this.bb!.__offset(this.bb_pos, 18);
+  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+}
+
 static startScriptInfo(builder:flatbuffers.Builder) {
-  builder.startObject(7);
+  builder.startObject(8);
 }
 
 static addTitle(builder:flatbuffers.Builder, titleOffset:flatbuffers.Offset) {
@@ -156,12 +167,16 @@ static startParamsVector(builder:flatbuffers.Builder, numElems:number) {
   builder.startVector(4, numElems, 4);
 }
 
+static addDescription(builder:flatbuffers.Builder, descriptionOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(7, descriptionOffset, 0);
+}
+
 static endScriptInfo(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createScriptInfo(builder:flatbuffers.Builder, titleOffset:flatbuffers.Offset, duration:number, fps:number, looping:boolean, tracksOffset:flatbuffers.Offset, cameraOffset:flatbuffers.Offset, paramsOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createScriptInfo(builder:flatbuffers.Builder, titleOffset:flatbuffers.Offset, duration:number, fps:number, looping:boolean, tracksOffset:flatbuffers.Offset, cameraOffset:flatbuffers.Offset, paramsOffset:flatbuffers.Offset, descriptionOffset:flatbuffers.Offset):flatbuffers.Offset {
   ScriptInfo.startScriptInfo(builder);
   ScriptInfo.addTitle(builder, titleOffset);
   ScriptInfo.addDuration(builder, duration);
@@ -170,6 +185,7 @@ static createScriptInfo(builder:flatbuffers.Builder, titleOffset:flatbuffers.Off
   ScriptInfo.addTracks(builder, tracksOffset);
   ScriptInfo.addCamera(builder, cameraOffset);
   ScriptInfo.addParams(builder, paramsOffset);
+  ScriptInfo.addDescription(builder, descriptionOffset);
   return ScriptInfo.endScriptInfo(builder);
 }
 
@@ -181,7 +197,8 @@ unpack(): ScriptInfoT {
     this.looping(),
     this.bb!.createObjList<Track, TrackT>(this.tracks.bind(this), this.tracksLength()),
     this.bb!.createObjList<CameraKeyframe, CameraKeyframeT>(this.camera.bind(this), this.cameraLength()),
-    this.bb!.createObjList<Param, ParamT>(this.params.bind(this), this.paramsLength())
+    this.bb!.createObjList<Param, ParamT>(this.params.bind(this), this.paramsLength()),
+    this.description()
   );
 }
 
@@ -194,6 +211,7 @@ unpackTo(_o: ScriptInfoT): void {
   _o.tracks = this.bb!.createObjList<Track, TrackT>(this.tracks.bind(this), this.tracksLength());
   _o.camera = this.bb!.createObjList<CameraKeyframe, CameraKeyframeT>(this.camera.bind(this), this.cameraLength());
   _o.params = this.bb!.createObjList<Param, ParamT>(this.params.bind(this), this.paramsLength());
+  _o.description = this.description();
 }
 }
 
@@ -205,7 +223,8 @@ constructor(
   public looping: boolean = false,
   public tracks: (TrackT)[] = [],
   public camera: (CameraKeyframeT)[] = [],
-  public params: (ParamT)[] = []
+  public params: (ParamT)[] = [],
+  public description: string|Uint8Array|null = null
 ){}
 
 
@@ -214,6 +233,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const tracks = ScriptInfo.createTracksVector(builder, builder.createObjectOffsetList(this.tracks));
   const camera = ScriptInfo.createCameraVector(builder, builder.createObjectOffsetList(this.camera));
   const params = ScriptInfo.createParamsVector(builder, builder.createObjectOffsetList(this.params));
+  const description = (this.description !== null ? builder.createString(this.description!) : 0);
 
   return ScriptInfo.createScriptInfo(builder,
     title,
@@ -222,7 +242,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     this.looping,
     tracks,
     camera,
-    params
+    params,
+    description
   );
 }
 }

@@ -16,7 +16,7 @@
               "kind": "callback",
               "signature": "pipeline.conf(t)",
               "brief": "Configures the script before anything else runs.",
-              "description": "Called once, right after the script is loaded. `t` arrives filled with\ndefaults; change the fields you need.\n\n```lua\nfunction pipeline.conf(t)\n  t.title = 'Breathing torus'\n  t.timeline.duration = 8\n  t.surface.segments = { 96, 48 }\nend\n```",
+              "description": "Called once, right after the script is loaded. `t` arrives filled with\ndefaults; change the fields you need.\n\n```lua\nfunction pipeline.conf(t)\n  t.title = 'Breathing torus'\n  t.description = 'A torus whose tube swells and shrinks.'\n  t.timeline.duration = 8\n  t.surface.segments = { 96, 48 }\nend\n```",
               "params": [
                 {
                   "name": "t",
@@ -28,7 +28,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/callbacks.rs",
-                "line": 34
+                "line": 35
               }
             },
             {
@@ -42,7 +42,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/callbacks.rs",
-                "line": 52
+                "line": 53
               }
             },
             {
@@ -63,7 +63,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/callbacks.rs",
-                "line": 72
+                "line": 73
               }
             },
             {
@@ -84,7 +84,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/callbacks.rs",
-                "line": 90
+                "line": 91
               }
             },
             {
@@ -105,7 +105,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/api/callbacks.rs",
-                "line": 110
+                "line": 111
               }
             },
             {
@@ -4174,6 +4174,25 @@
               }
             },
             {
+              "id": "Config.description",
+              "name": "Config.description",
+              "kind": "field",
+              "signature": "Config.description",
+              "brief": "What the scene shows, in a sentence or two.",
+              "description": "The text alternative of the render: screen readers announce it with\nthe title, and embeds carry it into their snippets. Describe what is\non screen and what changes over time, not how the script builds it.",
+              "params": [],
+              "returns": [
+                {
+                  "type": "string",
+                  "description": "Defaults to `''`."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/config.rs",
+                "line": 54
+              }
+            },
+            {
               "id": "Config.timeline.duration",
               "name": "Config.timeline.duration",
               "kind": "field",
@@ -4189,7 +4208,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 50
+                "line": 60
               }
             },
             {
@@ -4208,7 +4227,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 56
+                "line": 66
               }
             },
             {
@@ -4227,7 +4246,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 62
+                "line": 72
               }
             },
             {
@@ -4246,7 +4265,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 71
+                "line": 81
               }
             },
             {
@@ -4265,7 +4284,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 81
+                "line": 91
               }
             },
             {
@@ -4284,7 +4303,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 99
+                "line": 109
               }
             },
             {
@@ -4303,7 +4322,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 118
+                "line": 128
               }
             },
             {
@@ -4322,7 +4341,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 134
+                "line": 144
               }
             }
           ]
@@ -7831,7 +7850,7 @@
               "id": "pipeline_script.Config",
               "name": "Config",
               "kind": "struct",
-              "signature": "pub struct Config {\n    pub title: String,\n    pub duration: f64,\n    pub fps: f64,\n    pub looping: bool,\n    pub segments: Grid,\n    pub auto_annotate: bool,\n    pub annotations: AutoOptions,\n    pub camera: Vec<CameraKey>,\n    pub view: ViewOptions,\n    pub params: Vec<Param>,\n}",
+              "signature": "pub struct Config {\n    pub title: String,\n    pub description: String,\n    pub duration: f64,\n    pub fps: f64,\n    pub looping: bool,\n    pub segments: Grid,\n    pub auto_annotate: bool,\n    pub annotations: AutoOptions,\n    pub camera: Vec<CameraKey>,\n    pub view: ViewOptions,\n    pub params: Vec<Param>,\n}",
               "brief": "Script settings gathered by pipeline.conf.",
               "description": "",
               "params": [],
@@ -7852,7 +7871,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 84
+                "line": 94
               }
             },
             {
@@ -10316,7 +10335,7 @@
               "id": "pipeline_view.FrameModel",
               "name": "FrameModel",
               "kind": "struct",
-              "signature": "pub struct FrameModel {\n    pub angles: Option<(f32, f32)>,\n    pub keep_angles: bool,\n}",
+              "signature": "pub struct FrameModel {\n    pub angles: Option<(f32, f32)>,\n    pub keep_angles: bool,\n    pub instant: bool,\n}",
               "brief": "Asks the camera to bring the whole model into view, from angles (yaw, pitch) or the default angle, or from where it is with keep_angles.",
               "description": "",
               "params": [],
@@ -10355,6 +10374,20 @@
               }
             },
             {
+              "id": "pipeline_view.FrameModel.instant",
+              "name": "FrameModel::instant",
+              "kind": "field",
+              "signature": "pub instant: bool",
+              "brief": "Jump there instead of easing.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/camera.rs",
+                "line": 34
+              }
+            },
+            {
               "id": "pipeline_view.Pose",
               "name": "Pose",
               "kind": "struct",
@@ -10365,7 +10398,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 39
+                "line": 41
               }
             },
             {
@@ -10379,7 +10412,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 49
+                "line": 51
               }
             },
             {
@@ -10393,7 +10426,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 78
+                "line": 80
               }
             },
             {
@@ -10407,7 +10440,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 81
+                "line": 83
               }
             },
             {
@@ -10421,7 +10454,21 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 83
+                "line": 85
+              }
+            },
+            {
+              "id": "pipeline_view.ease_to",
+              "name": "ease_to",
+              "kind": "function",
+              "signature": "pub fn ease_to(camera: &mut PanOrbitCamera, pose: &Pose)",
+              "brief": "Eases the camera towards pose, turning the short way round from wherever orbiting left the yaw.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/camera.rs",
+                "line": 205
               }
             },
             {
@@ -10435,7 +10482,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 196
+                "line": 215
               }
             },
             {
@@ -10757,7 +10804,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 332
+                "line": 333
               }
             },
             {
@@ -10771,7 +10818,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 339
+                "line": 340
               }
             },
             {
@@ -10785,7 +10832,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 344
+                "line": 345
               }
             },
             {

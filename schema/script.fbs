@@ -106,6 +106,9 @@ table ScriptInfo {
   camera: [CameraKeyframe];
   /// Scene parameters in the order the script declares them.
   params: [Param];
+  /// What the scene shows, in a sentence or two: the text alternative of the
+  /// render; empty when the script gives none.
+  description: string;
 }
 
 /// Indexed triangle list. All vertex arrays have the same length.

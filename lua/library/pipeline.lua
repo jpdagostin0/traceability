@@ -926,6 +926,7 @@ pipeline = {}
 ---```lua
 ---function pipeline.conf(t)
 ---  t.title = 'Breathing torus'
+---  t.description = 'A torus whose tube swells and shrinks.'
 ---  t.timeline.duration = 8
 ---  t.surface.segments = { 96, 48 }
 ---end
@@ -1192,6 +1193,14 @@ function pipeline.timeline.get(name, time) end
 ---
 ---Shown in the playground and used to name exported files.
 ---@field title string
+
+---@class Config
+---What the scene shows, in a sentence or two.
+---
+---The text alternative of the render: screen readers announce it with
+---the title, and embeds carry it into their snippets. Describe what is
+---on screen and what changes over time, not how the script builds it.
+---@field description string
 
 ---@class Config
 ---@field timeline Config.timeline

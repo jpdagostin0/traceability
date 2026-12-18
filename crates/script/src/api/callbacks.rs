@@ -27,6 +27,7 @@ fn callback(pipeline: &Table, name: &str) -> mlua::Result<Option<Function>> {
 /// @code{.lua}
 /// function pipeline.conf(t)
 ///   t.title = 'Breathing torus'
+///   t.description = 'A torus whose tube swells and shrinks.'
 ///   t.timeline.duration = 8
 ///   t.surface.segments = { 96, 48 }
 /// end
