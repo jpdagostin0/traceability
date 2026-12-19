@@ -1,5 +1,8 @@
 % Adapted from 3Blue1Brown's "Implicit differentiation, what's going on here?"
-% (Essence of Calculus, chapter 6). CC BY-NC-SA 4.0, see demos/LICENSE.
+% (Essence of Calculus, chapter 6; scenes in _2017/eoc/chapter6.py of
+% github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes
+% and narration.vtt is the video's captions retimed onto it.
+% CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -43,14 +46,14 @@ The procedure taught in most courses is to differentiate both sides of
 \end{equation}
 At $(3, 4)$ this gives $dy/dx = -3/4$, which agrees with geometry: the radius
 to $(3, 4)$ has slope $4/3$, and the tangent is perpendicular to it, with the
-negative reciprocal slope. The scene draws that tangent, with a step along it
-split into its legs $dx$ (green) and $dy$ (red), in
-Figure~\ref{fig:circle}. The rest of the chapter explains what the two sides
+negative reciprocal slope. The scene draws that tangent and zooms in on a
+step along it, split into its legs $dx$ (green) and $dy$ (red), before
+working out \eqref{eq:circle-d} (Figure~\ref{fig:circle}). The rest of the chapter explains what the two sides
 of \eqref{eq:circle-d} mean.
 
 \begin{figure}
   \centering
-  \pview[time=8.5, width=0.9]
+  \pview[time=185, width=0.9]
   \caption{The tangent to $x^2 + y^2 = 25$ at $(3, 4)$ has slope $-x/y = -3/4$.}
   \label{fig:circle}
 \end{figure}
@@ -74,14 +77,15 @@ derivative with respect to $t$ is zero. By the chain rule,
   \frac{dx}{dt} = -\frac{y}{x}\,\frac{dy}{dt}.
 \end{equation}
 With $x = 3$, $y = 4$ and $dy/dt = -1$\,m/s this gives
-$dx/dt = -\tfrac{4}{3}\cdot(-1) = \tfrac{4}{3}$\,m/s. The scene lets the top
-fall at a steady 1\,m/s and shows $dx/dt$ as it goes
-(Figure~\ref{fig:ladder}): the foot starts at $4/3$\,m/s and slows down as
-the ladder flattens, since $y/x$ shrinks.
+$dx/dt = -\tfrac{4}{3}\cdot(-1) = \tfrac{4}{3}$\,m/s. The scene lets the
+ladder slide down the wall, lets a small time $dt$ pass to show the changes
+$dx$ and $dy$, and works through \eqref{eq:ladder-d} to that answer
+(Figure~\ref{fig:ladder}). The answer holds only at that moment: the foot
+slows down as the ladder flattens, since $y/x$ shrinks.
 
 \begin{figure}
   \centering
-  \pview[time=15.5, width=0.9]
+  \pview[time=440, width=0.9]
   \caption{Both ends of the ladder obey $x^2 + y^2 = 25$ at all times.
     The current time in the scene is \ptime\,s.}
   \label{fig:ladder}
@@ -99,8 +103,8 @@ Give the left side of \eqref{eq:circle} a name,
   S(x, y) = x^2 + y^2 .
 \end{equation*}
 $S$ assigns a number to every point of the plane. It is 25 on our circle,
-larger outside it and smaller inside, so the circle is one level set of $S$;
-the scene shows a few others as faint rings. Now take any small step
+larger outside it and smaller inside, so the circle is one level set of $S$.
+Now take any small step
 $(dx, dy)$ from a point $(x, y)$, not necessarily along the circle. The
 \emph{differential}
 \begin{equation}\label{eq:ds}
@@ -118,14 +122,12 @@ A step stays on the circle exactly when it does not change $S$. To first
 order that means $dS = 0$, and \eqref{eq:circle-d} is precisely that
 condition. Strictly, $dS = 0$ describes steps along the \emph{tangent line};
 for tiny steps the tangent and the curve agree, which is all a slope needs.
-In the scene an arrow sweeps around $(3, 4)$ while $dS$ is shown for a step
-of length $0.02$ in its direction; the arrow turns red where $S$ grows, green
-where it shrinks, and yellow when it points along the tangent and $dS$
-vanishes (Figure~\ref{fig:ds}).
+In the scene the zoomed canvas first shows the example step, then a step
+along the tangent, at whose both ends $S$ is 25 (Figure~\ref{fig:ds}).
 
 \begin{figure}
   \centering
-  \pview[time=35.8, width=0.9]
+  \pview[time=650, width=0.9]
   \caption{Steps with $dS = 0$ are the steps along the tangent line.}
   \label{fig:ds}
 \end{figure}
@@ -160,13 +162,14 @@ equal, so
   \frac{dy}{dx} = \frac{1}{e^{y}} = \frac{1}{x},
 \end{equation}
 because $e^y = x$ on the curve. So $\frac{d}{dx}\ln x = \frac{1}{x}$. The
-scene slides a tangent line along the graph and prints its slope: 2.5 at
-$x = 0.4$, 1 at $x = 1$, $0.5$ at $x = 2$ (Figure~\ref{fig:ln}).
+scene slides a tangent line along the graph, then draws the graph of $1/x$,
+whose height above each $x$ is the tangent's slope there: 2.5 at $x = 0.4$, 1
+at $x = 1$, $0.5$ at $x = 2$ (Figure~\ref{fig:ln}).
 
 \begin{figure}
   \centering
-  \pview[time=50, width=0.9]
-  \caption{The slope of $\ln x$ at $x = 2$ is $1/2$.}
+  \pview[time=893, width=0.9]
+  \caption{The slope of $\ln x$ above $x$ is $1/x$, the pink graph.}
   \label{fig:ln}
 \end{figure}
 

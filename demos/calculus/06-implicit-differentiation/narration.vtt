@@ -1,46 +1,331 @@
 WEBVTT
 
-00:00.300 --> 00:03.800
-A circle: x squared plus y squared equals twenty five.
+00:12.329 --> 00:18.176
+Let me share with you something I found particularly weird when I was a student first learning calculus.
 
-00:03.900 --> 00:06.000
-The yellow tangent at three, four.
+00:18.979 --> 00:22.807
+Let's say you have a circle with radius 5 centered at the origin of the xy plane.
 
-00:06.100 --> 00:09.900
-Along it, the sum cannot change: slope minus three quarters.
+00:24.340 --> 00:32.844
+This is something defined with the equation x2 plus y2 equals 5 squared, that is, all the points on the circle are a distance 5 from the origin as
 
-00:10.200 --> 00:13.600
-Now a ladder, five metres long, against a wall.
+00:32.844 --> 00:41.640
+encapsulated by the Pythagorean theorem, where the sum of the squares of the two legs on this triangle equals the square of the hypotenuse, 5 squared.
 
-00:13.700 --> 00:16.000
-Its ends obey the same equation.
+00:42.660 --> 00:49.260
+And suppose you want to find the slope of a tangent line to the circle, maybe at the point xy equals 3,4.
 
-00:16.100 --> 00:19.200
-The top slides down at one metre per second.
+00:50.340 --> 00:57.860
+Now if you're savvy with geometry, you might already know that this tangent line is perpendicular to the radius touching it at that point.
 
-00:19.300 --> 00:22.400
-Differentiating tells how fast the bottom moves.
+00:58.580 --> 01:04.880
+But let's say you don't already know that, or maybe you want a technique that generalizes to curves other than just circles.
 
-00:22.600 --> 00:26.400
-Now let S be x squared plus y squared.
+01:05.820 --> 01:13.579
+As with other problems about the slopes of tangent lines to curves, the key thought here is to zoom in close enough that the curve basically
 
-00:26.500 --> 00:29.600
-Swing a small step around the point.
+01:13.579 --> 01:18.400
+looks just like its own tangent line, and then ask about a tiny step along that curve.
 
-00:29.700 --> 00:32.400
-Red raises S, green lowers it.
+01:19.200 --> 01:29.920
+The y component of that little step is what you might call dy, and the x component is dx, so the slope we want is the rise over run, dy divided by dx.
 
-00:32.600 --> 00:36.400
-Along the yellow tangent, d S is zero.
+01:30.680 --> 01:39.072
+But unlike other tangent slope problems in calculus, this curve is not the graph of a function, so we can't just take a simple derivative,
 
-00:37.600 --> 00:41.000
-Last, the graph of y equals natural log of x.
+01:39.072 --> 01:45.700
+asking about the size of some tiny nudge to the output of a function caused by some tiny nudge to the input.
 
-00:41.100 --> 00:43.900
-Rewrite: e to the y equals x.
+01:46.220 --> 01:53.880
+x is not an input, and y is not an output, they're both just interdependent values related by some equation.
 
-00:44.000 --> 00:47.400
-So e to the y d y equals d x.
+01:55.020 --> 02:06.020
+This is what's called an implicit curve, it's just the set of all points x, y that satisfy some property written in terms of the two variables, x and y.
 
-00:47.500 --> 00:50.800
-The slope is one over x.
+02:07.100 --> 02:14.220
+The procedure for how you actually find dy, dx for curves like this is the thing I found very weird as a calculus student.
+
+02:14.860 --> 02:26.534
+You take the derivative of both sides like this, for x squared you write 2x times dx, and similarly y squared becomes 2y times dy, and then the derivative
+
+02:26.534 --> 02:30.400
+of that constant 5 squared on the right is just 0.
+
+02:31.720 --> 02:34.300
+Now you can see why this feels a little strange, right?
+
+02:34.760 --> 02:43.840
+What does it mean to take the derivative of an expression that has multiple variables in it, and why is it that we're tacking on dy and dx in this way?
+
+02:44.600 --> 02:57.440
+But if you just blindly move forward with what you get, you can rearrange this equation and find an expression for dy divided by dx, which in this case comes out to be negative x divided by y.
+
+02:58.240 --> 03:06.320
+So at the point with coordinates x, y equals 3, 4, that slope would be negative 3 divided by 4, evidently.
+
+03:07.260 --> 03:08.866
+This strange process is called implicit differentiation.
+
+03:11.820 --> 03:18.260
+Don't worry, I have an explanation for how you can interpret taking a derivative of an expression with two variables like this.
+
+03:18.780 --> 03:27.700
+But first I want to set aside this particular problem and show how it's connected to a different type of calculus problem, something called a related rates problem.
+
+03:28.520 --> 03:35.553
+Imagine a 5 meter long ladder held up against a wall where the top of the ladder starts 4 meters above the ground,
+
+03:35.553 --> 03:40.920
+which by the Pythagorean theorem means that the bottom is 3 meters away from the wall.
+
+03:41.826 --> 03:49.826
+And let's say it's slipping down in such a way that the top of the ladder is dropping at a rate of 1 meter per second.
+
+03:51.099 --> 04:00.242
+The question is, in that initial moment, what's the rate at which the bottom of the ladder is moving away from the wall?
+
+04:01.800 --> 04:03.000
+It's interesting, right?
+
+04:03.280 --> 04:11.340
+That distance from the bottom of the ladder to the wall is 100% determined by the distance from the top of the ladder to the floor.
+
+04:11.920 --> 04:22.980
+So we should have enough information to figure out how the rates of change for each of those values actually depend on each other, but it might not be entirely clear how exactly you relate those two.
+
+04:23.600 --> 04:32.590
+First things first, it's always nice to give names to the quantities that we care about, so let's label that distance from the top of the ladder to the ground y of t,
+
+04:32.590 --> 04:35.460
+written as a function of time because it's changing.
+
+04:36.480 --> 04:40.700
+Likewise, label the distance between the bottom of the ladder and the wall x of t.
+
+04:41.620 --> 04:49.860
+The key equation that relates these terms is the Pythagorean theorem, x of t squared plus y of t squared equals 5 squared.
+
+04:50.720 --> 04:55.340
+What makes that a powerful equation to use is that it's true at all points of time.
+
+04:57.100 --> 05:06.146
+One way that you could solve this would be to isolate x of t, and then figure out what y of t has to be based on that 1 m per second drop rate,
+
+05:06.146 --> 05:13.800
+and you could take the derivative of the resulting function dx dt, the rate at which x is changing with respect to time.
+
+05:14.660 --> 05:23.200
+That's fine, it involves a couple layers of using the chain rule, and it'll definitely work for you, but I want to show a different way that you can think about the same problem.
+
+05:24.120 --> 05:27.880
+This left hand side of the equation is a function of time, right?
+
+05:28.240 --> 05:37.335
+It just so happens to equal a constant, meaning the value evidently doesn't change while time passes, but it's still written as an expression dependent on time,
+
+05:37.335 --> 05:41.940
+which means we can manipulate it like any other function that has t as an input.
+
+05:42.860 --> 05:51.984
+In particular, we can take a derivative of this left hand side, which is a way of saying if I let a little bit of time pass, some small dt,
+
+05:51.984 --> 05:58.680
+which causes y to slightly decrease and x to slightly increase, how much does this expression change?
+
+05:59.800 --> 06:09.140
+On the one hand, we know that the derivative should be 0, since the expression is a constant, and constants don't care about your tiny nudges in time, they just remain unchanged.
+
+06:09.880 --> 06:13.041
+But on the other hand, what do you get when you compute this derivative?
+
+06:14.820 --> 06:20.920
+Well, the derivative of x of t squared is 2 times x of t times the derivative of x.
+
+06:21.240 --> 06:23.780
+That's the chain rule that I talked about last video.
+
+06:24.420 --> 06:33.180
+2x dx represents the size of a change to x squared caused by some change to x, and then we're dividing out by dt.
+
+06:34.300 --> 06:41.460
+Likewise, the rate at which y of t squared is changing is 2 times y of t times the derivative of y.
+
+06:42.543 --> 06:52.076
+Now evidently, this whole expression must be 0, and that's an equivalent way of saying that x squared plus y squared must not change while the ladder moves.
+
+06:53.478 --> 07:01.280
+At the very start, time t equals 0, the height, y of t, is 4 meters, and that distance x of t is 3 meters.
+
+07:02.080 --> 07:11.020
+And since the top of the ladder is dropping at a rate of 1 meter per second, that derivative, dy dt, is negative 1 meters per second.
+
+07:12.060 --> 07:20.960
+Now, this gives us enough information to isolate the derivative, dx dt, and when you work it out, it comes out to be 4 thirds meters per second.
+
+07:21.980 --> 07:29.120
+The reason I bring up this ladder problem is that I want you to compare it to the problem of finding the slope of a tangent line to the circle.
+
+07:29.960 --> 07:38.920
+In both cases, we had the equation x squared plus y squared equals 5 squared, and in both cases we ended up taking the derivative of each side of this expression.
+
+07:39.800 --> 07:49.960
+But for the ladder question, these expressions were functions of time, so taking the derivative has a clear meaning, it's the rate at which the expression changes as time changes.
+
+07:50.860 --> 07:59.906
+But what makes the circle situation strange is that rather than saying that a small amount of time dt has passed, which causes x and y to change,
+
+07:59.906 --> 08:07.580
+the derivative just has these tiny nudges dx and dy just floating free, not tied to some other common variable, like time.
+
+08:08.751 --> 08:11.245
+Let me show you a nice way to think about this.
+
+08:11.413 --> 08:16.737
+Let's give this expression x squared plus y squared a name, maybe s.
+
+08:17.740 --> 08:20.560
+s is essentially a function of two variables.
+
+08:21.380 --> 08:25.160
+It takes every point xy on the plane and associates it with a number.
+
+08:26.120 --> 08:29.160
+For points on the circle, that number happens to be 25.
+
+08:30.060 --> 08:33.900
+If you stepped off the circle away from the center, that value would be bigger.
+
+08:34.560 --> 08:39.189
+For other points xy closer to the origin, that value would be smaller.
+
+08:39.189 --> 08:49.836
+Now what it means to take a derivative of this expression, a derivative of s, is to consider a tiny change to both of these variables, some tiny change dx to x,
+
+08:49.836 --> 09:00.020
+and some tiny change dy to y, and not necessarily one that keeps you on the circle, by the way, it's just any tiny step in any direction of the xy plane.
+
+09:01.020 --> 09:04.520
+From there you ask how much does the value of s change?
+
+09:05.500 --> 09:12.880
+That difference, the difference in the value of s before the nudge and after the nudge, is what I'm writing as ds.
+
+09:13.980 --> 09:29.680
+For example, in this picture we're starting off at a point where x equals 3 and where y equals 4, and let's just say that the step I drew has dx at negative 0.02 and dy at negative 0.01.
+
+09:30.620 --> 09:44.280
+Then the decrease in s, the amount that x squared plus y squared changes over that step, would be about 2 times 3 times negative 0.02 plus 2 times 4 times negative 0.01.
+
+09:45.100 --> 09:50.300
+That's what this derivative expression, 2x dx plus 2y dy, actually means.
+
+09:50.880 --> 10:01.560
+It's a recipe for telling you how much the value x squared plus y squared changes as determined by the point xy where you start and the tiny step dx dy that you take. And
+
+10:02.580 --> 10:16.403
+As with all things derivative, this is only an approximation, but it's one that gets truer and truer for smaller and smaller choices of dx and dy.
+
+10:17.900 --> 10:27.120
+The key point here is that when you restrict yourself to steps along the circle, you're essentially saying you want to ensure that this value of s doesn't change.
+
+10:27.640 --> 10:31.920
+It starts at a value of 25 and you want to keep it at a value of 25.
+
+10:32.580 --> 10:34.500
+That is, ds should be 0.
+
+10:35.600 --> 10:45.100
+So setting the expression 2x dx plus 2y dy equal to 0 is the condition under which one of these tiny steps actually stays on the circle.
+
+10:46.020 --> 10:47.860
+Again, this is only an approximation.
+
+10:48.440 --> 10:55.280
+Speaking more precisely, that condition is what keeps you on the tangent line of the circle, not the circle itself.
+
+10:55.980 --> 10:59.300
+But for tiny enough steps, those are essentially the same thing.
+
+11:00.580 --> 11:05.180
+Of course, there's nothing special about the expression x squared plus y squared equals 5 squared.
+
+11:05.840 --> 11:12.900
+It's always nice to think through more examples, so let's consider this expression sin of x times y2 equals x.
+
+11:13.560 --> 11:16.277
+This corresponds to a whole bunch of u-shaped curves on the plane.
+
+11:18.579 --> 11:29.102
+And those curves, remember, represent all of the points xy where the value of sine of x times y squared happens to equal the value of x.
+
+11:34.600 --> 11:43.190
+Now imagine taking some tiny step with components dx and dy, and not necessarily one that keeps you on the curve.
+
+11:44.620 --> 11:52.240
+Taking the derivative of each side of this equation will tell us how much the value of that side changes during the step.
+
+11:53.260 --> 11:59.640
+On the left side, the product rule that we talked through last video tells us that this should be left d right plus right d left.
+
+12:00.280 --> 12:11.780
+That is sine of x times the change to y squared, which is 2y times dy, plus y squared times the change to sine of x, which is cosine of x times dx.
+
+12:12.820 --> 12:20.870
+The right side is simply x, so the size of a change to that value is exactly dx, right? Now setting these two sides equal to each other is a way of saying whatever your tiny
+
+12:25.118 --> 12:35.880
+step with coordinates dx and dy is, if it's going to keep us on the curve, the values of both the left hand side and the right hand side must change by the same amount.
+
+12:36.440 --> 12:39.660
+That's the only way this top equation can remain true.
+
+12:41.020 --> 12:51.910
+From there, depending on what problem you're trying to solve, you have something to work with algebraically, and maybe the most common goal is to try to figure out what dy divided by dx is.
+
+12:54.010 --> 13:02.510
+As a final example here, I want to show you how you can use this technique of implicit differentiation to figure out new derivative formulas.
+
+13:03.430 --> 13:11.400
+I've mentioned that the derivative of e to the x is itself, but what about the derivative of its inverse function, the natural log of x?
+
+13:11.426 --> 13:16.070
+Well the graph of the natural log of x can be thought of as an implicit curve.
+
+13:16.850 --> 13:21.630
+It's all of the points xy on the plane where y happens to equal ln of x.
+
+13:22.350 --> 13:28.930
+It just happens to be the case that the x's and y's of this equation aren't as intermingled as they were in our other examples.
+
+13:30.150 --> 13:34.200
+The slope of this graph, dy divided by dx, should be the derivative of ln of x, right?
+
+13:39.250 --> 13:46.630
+Well to find that, first rearrange this equation y equals ln of x to be e to the y equals x.
+
+13:47.250 --> 13:53.450
+This is exactly what the natural log of x means, it's saying e to the what equals x.
+
+13:54.470 --> 14:03.187
+Since we know the derivative of e to the y, we can take the derivative of both sides here, effectively asking how a tiny step with components dx and dy changes the value of each one of these sides.
+
+14:07.130 --> 14:19.250
+To ensure that a step stays on the curve, the change to the left side of the equation, which is e to the y times dy, must equal the change to the right side, which in this case is just dx.
+
+14:20.470 --> 14:28.790
+Rearranging, that means dy divided by dx, the slope of our graph, equals 1 divided by e to the y.
+
+14:29.510 --> 14:37.210
+When we're on the curve, e to the y is by definition the same thing as x, so evidently this slope is 1 divided by x.
+
+14:38.432 --> 14:51.075
+And of course, an expression for the slope of a graph of a function written in terms of x like this is the derivative of that function, so evidently the derivative of ln of x is 1 divided by x.
+
+14:56.410 --> 15:07.630
+By the way, all of this is a little sneak peek into multivariable calculus, where you consider functions that have multiple inputs and how they change as you tweak those multiple inputs.
+
+15:08.670 --> 15:16.870
+The key, as always, is to have a clear image in your head of what tiny nudges are at play, and how exactly they depend on each other.
+
+15:18.337 --> 15:25.008
+Next up, I'm going to be talking about limits, and how they're used to formalize the idea of a derivative.
