@@ -1,5 +1,7 @@
 % Adapted from 3Blue1Brown's "The determinant"
 % (Essence of Linear Algebra, chapter 6). CC BY-NC-SA 4.0, see demos/LICENSE.
+% The scene (parts/) is a port of the video's scenes in _2016/eola/chapter5.py
+% of github.com/3b1b/videos, narrated with the video's captions.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -31,15 +33,15 @@ Take
   A = \begin{bmatrix} 2 & 1 \\ -1 & 1 \end{bmatrix},
 \end{equation}
 which sends $\hat\imath$ to $(2, -1)$ and $\hat\jmath$ to $(1, 1)$. The
-yellow square in Figure~\ref{fig:area} becomes a parallelogram of area $3$
-(you can count it on the grid: a base and a height, or the readout in the
-corner of the scene, which recomputes the area at every instant).
+yellow square becomes a parallelogram of area $3$ (you can count it on the
+grid: a base and a height). The scene starts with an even simpler case in
+Figure~\ref{fig:area}.
 
 \begin{figure}
   \centering
-  \pview[time=6.5, width=0.85]
-  \caption{The unit square after $A$: a parallelogram on the columns of $A$,
-    three times as large.}
+  \pview[time=63, width=0.85]
+  \caption{The matrix with columns $(3, 0)$ and $(0, 2)$ turns the unit square
+    into a $3$ by $2$ rectangle: its area is multiplied by $6$.}
   \label{fig:area}
 \end{figure}
 
@@ -83,30 +85,33 @@ been turned over like a sheet of paper. Transformations that do this
 absolute value still measures area: $\det B = -2$ means ``areas double, and
 the plane is flipped''.
 
-The sign is not an arbitrary convention, and the scene shows why. It moves
-the plane steadily from the identity to $B$ through the matrices
-$(1-s)I + sB$, whose determinant is
+The sign is not an arbitrary convention, and the scene shows why. It turns
+$\hat\imath$ steadily towards $\hat\jmath$ and on past it, through the
+matrices with columns $(\cos\theta, \sin\theta)$ and $(0, 1)$, whose
+determinant is
 \begin{equation}\label{eq:path}
-  \det\bigl((1-s)I + sB\bigr) = (1-2s)\cdot 1 - s\cdot s = 1 - 2s - s^2.
+  \det\begin{bmatrix} \cos\theta & 0 \\ \sin\theta & 1 \end{bmatrix} = \cos\theta.
 \end{equation}
-It starts at $1$, falls through $0$ at $s = \sqrt2 - 1 \approx 0.41$, where
-the square is crushed to a segment (Figure~\ref{fig:flat}), and keeps falling
-to $-2$ (Figure~\ref{fig:flip}). A continuous measure of area that may pass
-through zero has to come out the other side negative.
+It starts at $1$, falls through $0$ at $\theta = 90^\circ$, where the square
+is crushed to a segment (Figure~\ref{fig:flat}), and keeps falling below
+zero as $\hat\jmath$ ends up on the right of $\hat\imath$
+(Figure~\ref{fig:flip}). A continuous measure of area that may pass through
+zero has to come out the other side negative.
 
 \begin{figure}
   \centering
-  \pview[time=10.95, width=0.85]
-  \caption{Halfway to $B$: the square collapses onto a line and the area
-    readout passes through $0$.}
+  \pview[time=325, width=0.85]
+  \caption{$\hat\imath$ lies on $\hat\jmath$: the square collapses onto a
+    line and the graph of the determinant passes through $0$.}
   \label{fig:flat}
 \end{figure}
 
 \begin{figure}
   \centering
-  \pview[time=14.6, width=0.85]
-  \caption{After $B$: $\hat\jmath$ now lies clockwise from $\hat\imath$. The
-    area doubled and the plane was turned over, so $\det B = -2$.}
+  \pview[time=272, width=0.85]
+  \caption{After the matrix with columns $(1, 1)$ and $(2, -1)$,
+    $\hat\jmath$ lies clockwise from $\hat\imath$: orientation is reversed
+    and the determinant, $-3$, is negative.}
   \label{fig:flip}
 \end{figure}
 
@@ -119,7 +124,7 @@ is the factor by which volumes change. For
 \begin{equation}\label{eq:C}
   C = \begin{bmatrix} 1 & 1 & 0 \\ 0 & 1 & 1 \\ 1 & 0 & 1 \end{bmatrix}
 \end{equation}
-the cube becomes the box in Figure~\ref{fig:box}, of volume $2$. A
+the cube becomes a box of volume $2$; Figure~\ref{fig:box} shows another. A
 determinant of zero means space is flattened onto a plane, a line or a
 point, and the columns are linearly dependent.
 
@@ -132,9 +137,9 @@ determinant is negative.
 
 \begin{figure}
   \centering
-  \pview[time=28, width=0.85]
-  \caption{The unit cube after $C$: a parallelepiped spanned by the columns
-    $(1,0,1)$, $(1,1,0)$ and $(0,1,1)$, of volume $\det C = 2$.}
+  \pview[time=378, width=0.85]
+  \caption{The unit cube becomes a parallelepiped spanned by the columns
+    $(1, 0.5, 1)$, $(0, 1, 0)$ and $(0.5, 0, 1)$, of volume $\tfrac12$.}
   \label{fig:box}
 \end{figure}
 
