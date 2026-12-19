@@ -128,7 +128,7 @@ return function(scene)
   scene:wait()
 
   -- Show Pythagorean equations
-  local r_func = m.Tex('= e^{-r^2}', { tex_to_color_map = { r = m.RED } })
+  local r_func = m.Tex('= e^{-{r}^2}', { tex_to_color_map = { ['{r}'] = m.RED } })
   r_func:match_height(label2d):scale(0.6)
   r_func:next_to(label3d, m.RIGHT, m.MED_SMALL_BUFF)
   r_func:fix_in_frame()
@@ -225,9 +225,9 @@ return function(scene)
   local r = 0.7
   local xu, zu = axes.x_axis:get_unit_size(), axes.z_axis:get_unit_size()
   local R, H = r * xu, G.func(r, 0) * zu
-  local eq_kw = { font_size = 35, tex_to_color_map = { r = m.RED } }
+  local eq_kw = { font_size = 35, tex_to_color_map = { ['{r}'] = m.RED } }
   local area_eq1 = m.TexText('Area = ', '(Circumference)', '(Height)', { font_size = 35 })
-  local area_eq2 = m.Tex('\\text{Area} = ', '2 \\pi r', '\\cdot e^{-r^2}', eq_kw)
+  local area_eq2 = m.Tex('\\text{Area} = ', '2 \\pi {r}', '\\cdot e^{-{r}^2}', eq_kw)
   for _, eq in ipairs({ area_eq1, area_eq2 }) do eq:fix_in_frame():to_corner(m.UL) end
   scene:add(functions)
   scene:play(m.FadeIn(area_eq1, { shift = m.DOWN }),
@@ -292,12 +292,12 @@ return function(scene)
   scene:play(m.Transform(thin, thick))
   local ring_mark = m.Line(axes:c2p(r, 0, G.func(r, 0) + 0.02), axes:c2p(r + delta_r, 0, G.func(r, 0) + 0.02),
     { color = m.RED, stroke_width = 3 })
-  local dr_label = m.Tex('dr', { tex_to_color_map = { r = m.RED }, font_size = 24 })
+  local dr_label = m.Tex('d{r}', { tex_to_color_map = { ['{r}'] = m.RED }, font_size = 24 })
   dr_label:move_to(axes:c2p(r + delta_r / 2, 0, G.func(r, 0)) + 0.25 * m.OUT)
   local dr_brace = m.VGroup(ring_mark, dr_label)
   scene:play(m.Write(dr_brace))
   scene:wait()
-  local volume_eq = m.Tex('\\text{Volume} = ', '2 \\pi r', '\\cdot e^{-r^2}', '\\, dr', eq_kw)
+  local volume_eq = m.Tex('\\text{Volume} = ', '2 \\pi {r}', '\\cdot e^{-{r}^2}', '\\, d{r}', eq_kw)
   volume_eq:fix_in_frame():to_corner(m.UL)
   scene:play(
     m.LaggedStart(m.FadeOut(circ_word, { shift = m.DOWN }), m.FadeOut(height_word, { shift = m.DOWN })),
@@ -311,8 +311,8 @@ return function(scene)
 
   -- Show all cylinders
   scene:section('Add up every shell', { source = 461 })
-  local integral = m.Tex('\\int_0^\\infty', '2 \\pi r', '\\cdot e^{-r^2}', '\\, dr', { font_size = 35,
-    tex_to_color_map = { r = m.RED }, display = true })
+  local integral = m.Tex('\\int_0^\\infty', '2 \\pi {r}', '\\cdot e^{-{r}^2}', '\\, d{r}', { font_size = 35,
+    tex_to_color_map = { ['{r}'] = m.RED }, display = true })
   integral:fix_in_frame():to_corner(m.UL)
   scene:play(
     m.FadeOut(volume_eq[1], { shift = m.LEFT }),

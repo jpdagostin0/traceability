@@ -242,3 +242,48 @@ Or more precisely, we consider what happens as that thickness gets thinner and t
 
 08:55.506 --> 09:00.740
 different thin cylinders that sit underneath that curve.
+
+09:05.060 --> 09:11.360
+You might think this is just a harder version of what we were looking at earlier, three dimensions should be more complicated than two.
+
+09:12.060 --> 09:13.980
+But actually something very helpful has happened.
+
+09:14.640 --> 09:17.801
+First let me clean up a little by factoring the pi outside that integral.
+
+09:18.060 --> 09:24.040
+Now the stuff inside that integral, having picked up this term 2r, does have an antiderivative.
+
+09:24.240 --> 09:26.480
+We can now apply the usual tactics of calculus.
+
+09:27.140 --> 09:32.840
+Specifically, that whole inside expression is the derivative of negative e to the negative r squared.
+
+09:33.660 --> 09:36.821
+And so, those of you comfortable with calculus know what to do from here.
+
+09:36.880 --> 09:46.648
+We take that antiderivative and plug in the upper bound, which is negative infinity squared, and that gives us 0, or speaking a little bit more precisely, if you consider the limit of this
+
+09:46.648 --> 09:55.500
+expression as the input approaches infinity, the limiting value is 0, and we subtract off the value of that antiderivative at the lower bound, 0, which in this case is negative 1.
+
+09:56.480 --> 10:02.500
+So all in all, the whole integral just works out to be 1, which means all we're left with is that factor out in front, pi.
+
+10:03.220 --> 10:06.440
+Evidently, the volume underneath this bell surface is pi.
+
+10:07.740 --> 10:13.500
+And I'll point out in this case, it's not wild that pi shows up, because the surface has this intrinsic circular symmetry.
+
+10:14.400 --> 10:16.560
+Still, you might wonder, how does that help us?
+
+10:17.060 --> 10:22.500
+As I said, throughout math, if you face a hard problem, solving an adjacent problem can be unexpectedly helpful as a next step.
+
+10:23.280 --> 10:33.420
+And in this case, it's helpful not just for building intuition, but we can directly relate the three-dimensional graph to our two-dimensional graph by analyzing the volume in a second, different way.
