@@ -22,9 +22,9 @@ return function(scene, ctx)
   end
   local graph = axes:get_graph(func, { color = m.BLUE })
   local graph_label = axes:get_graph_label(graph)
-  local start_x_v_line = axes:get_vertical_line_to_graph(start_x, graph, { line_class = m.DashedLine, color = m.RED })
+  local start_x_v_line = axes:get_vertical_line_to_graph(start_x, graph, { line_class = m.DashedLine, color = m.RED, stroke_width = 2 })
   local nudged_x_v_line = axes:get_vertical_line_to_graph(start_x + start_dx, graph,
-    { line_class = m.DashedLine, color = m.RED })
+    { line_class = m.DashedLine, color = m.RED, stroke_width = 2 })
   nudged_x_v_line:save_state()
   local ss_group = axes:get_secant_slope_group(start_x, graph, {
     dx = start_dx, dx_label = 'dx', df_label = 'df',
@@ -69,7 +69,7 @@ return function(scene, ctx)
   -- Let dx approach 0
   scene:section('dx approaches 0', { source = 104 })
   scene:play(m.GrowFromCenter(deriv_brace), m.Write(dx_to_0))
-  axes:animate_secant_slope_group_change(scene, ss_group, { target_dx = 0.01, run_time = 5 })
+  scene:animate_secant_slope_group_change(ss_group, { target_dx = 0.01, run_time = 5 })
   scene:wait()
 
   -- Write out fuller limit
@@ -92,7 +92,7 @@ return function(scene, ctx)
   new_deriv:move_to(derivative)
   local new_brace = m.Brace(new_deriv, m.DOWN)
 
-  axes:animate_secant_slope_group_change(scene, ss_group, { target_dx = start_dx, run_time = 2 })
+  scene:animate_secant_slope_group_change(ss_group, { target_dx = start_dx, run_time = 2 })
   scene:play(m.Create(nudged_x_v_line))
   scene:wait()
   local anims = {}
@@ -120,7 +120,7 @@ return function(scene, ctx)
     scene:play(lim:animate():scale(sc[1]):set_color(sc[2]), { lag_ratio = 0.5 })
   end
   scene:wait(2)
-  axes:animate_secant_slope_group_change(scene, ss_group, { target_dx = 0.01, run_time = 5,
+  scene:animate_secant_slope_group_change(ss_group, { target_dx = 0.01, run_time = 5,
     added_anims = { m.Transform(nudged_x_v_line, start_x_v_line, { run_time = 5 }) } })
   scene:wait(2)
 

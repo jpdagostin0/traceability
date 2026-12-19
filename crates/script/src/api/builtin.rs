@@ -99,14 +99,19 @@ const MODULES: &[(&str, &str, &str)] = &[
         include_str!("../../lua/manim/creatures.lua"),
     ),
     (
-        "manim.secant",
-        "manim/secant.lua",
-        include_str!("../../lua/manim/secant.lua"),
+        "manim.graph_scene",
+        "manim/graph_scene.lua",
+        include_str!("../../lua/manim/graph_scene.lua"),
     ),
     (
-        "manim.stand_ins",
-        "manim/stand_ins.lua",
-        include_str!("../../lua/manim/stand_ins.lua"),
+        "manim.bubbles",
+        "manim/bubbles.lua",
+        include_str!("../../lua/manim/bubbles.lua"),
+    ),
+    (
+        "manim.props",
+        "manim/props.lua",
+        include_str!("../../lua/manim/props.lua"),
     ),
 ];
 

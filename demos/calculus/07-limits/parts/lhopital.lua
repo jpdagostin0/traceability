@@ -85,8 +85,8 @@ function L.first_half(scene, s)
   s.pi_creature = morty
   local words = m.Tex('\\text{Try }', 'x', '=1')
   words:set_color_by_tex('x', s.x_color, { substring = false })
-  local v_line = s.axes:get_vertical_line_to_graph(1, graph, { line_class = m.DashedLine, color = s.x_color })
-  local alt_v_line = s.axes:get_vertical_line_to_graph(-1, graph, { line_class = m.DashedLine, color = s.x_color })
+  local v_line = s.axes:get_vertical_line_to_graph(1, graph, { line_class = m.DashedLine, color = s.x_color, stroke_width = 2 })
+  local alt_v_line = s.axes:get_vertical_line_to_graph(-1, graph, { line_class = m.DashedLine, color = s.x_color, stroke_width = 2 })
   local hole, alt_hole = G.get_hole(s, 1, s.func(1)), G.get_hole(s, -1, s.func(-1))
   local ed_group = G.get_epsilon_delta_group(s, s.big_delta, { limit_x = 1 })
 

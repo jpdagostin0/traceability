@@ -16,7 +16,7 @@ return function(scene, ctx)
 
   -- skip_superclass_anims: RefreshOnDerivativeDefinition has just played.
   local pi_creature = m.Mortimer():to_corner(m.DR)
-  axes:animate_secant_slope_group_change(scene, ss_group, { target_dx = r.start_dx, run_time = 1,
+  scene:animate_secant_slope_group_change(ss_group, { target_dx = r.start_dx, run_time = 1,
     added_anims = { m.Restore(r.nudged_x_v_line) } })
   local everything = m.VGroup(axes, r.graph, r.graph_label, ss_group, r.start_x_v_line, r.nudged_x_v_line,
     r.input_copy, r.lim, r.dx_to_0, r.new_deriv)
@@ -91,7 +91,7 @@ return function(scene, ctx)
   scene:play(m.MoveToTarget(rhs), m.Write(lhs), m.Write(equals))
   scene:play(m.Create(d_circles, { run_time = 2 }), pi_creature:animate():change_mode('pondering'))
   scene:play(m.Write(d_words))
-  axes:animate_secant_slope_group_change(scene, ss_group, { target_dx = 0.01,
+  scene:animate_secant_slope_group_change(ss_group, { target_dx = 0.01,
     added_anims = { m.Transform(r.nudged_x_v_line, r.start_x_v_line, { run_time = 3 }) } })
   pi_creature:change_mode('thinking')
   scene:wait(2)

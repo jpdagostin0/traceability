@@ -3,7 +3,7 @@
 local shared = require 'manim.shared'
 local M, I = shared.M, shared.I
 local floor, abs, min, max, PI, unpack = math.floor, math.abs, math.min, math.max, math.pi, unpack or table.unpack
-local dot, norm, normalize, tovec, vec, class = I.dot, I.norm, I.normalize, I.tovec, I.vec, I.class
+local dot, norm, tovec, vec, class = I.dot, I.norm, I.tovec, I.vec, I.class
 local new_mobject, vmobject = I.new_mobject, I.vmobject
 
 local function range_of(r, default)
@@ -279,28 +279,6 @@ function Axes:get_axis_labels(x_label, y_label)
   local y = M.Tex(y_label or 'y', { font_size = 36 })
   y:next_to(self.y_axis:get_top(), M.UR, M.SMALL_BUFF)
   return M.VGroup(x, y)
-end
-
---- The secant through the graph at `x` and `x + dx`, with its dx and dy legs.
-function Axes:get_secant_slope_group(x, graph, opts)
-  opts = opts or {}
-  local dx = opts.dx or 1
-  local f = graph.underlying_function
-  local p1, p2 = self:c2p(x, f(x)), self:c2p(x + dx, f(x + dx))
-  local corner = self:c2p(x + dx, f(x))
-  local group = M.VGroup()
-  group.dx_line = M.Line(p1, corner, { color = opts.dx_line_color or M.GREEN })
-  group.df_line = M.Line(corner, p2, { color = opts.df_line_color or M.RED })
-  local direction = normalize(p2 - p1)
-  local length = opts.secant_line_length or 10
-  group.secant_line = M.Line(p1 - direction * (length / 2), p1 + direction * (length / 2),
-    { color = opts.secant_line_color or M.GREEN })
-  if norm(p2 - p1) > 0 then
-    local mid = (p1 + p2) / 2
-    group.secant_line:move_to(mid)
-  end
-  group:add(group.dx_line, group.df_line, group.secant_line)
-  return group
 end
 
 --- Rectangles under a graph over `x_range` with width `dx`.

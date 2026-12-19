@@ -1,0 +1,54 @@
+//! Speech bubbles: lone pi creatures saying things, PiCreatureScene's
+//! staging, bubbles replacing each other, and prop stand-ins.
+
+use pipeline_script::Runtime;
+
+/// Loads `body` (with `m` the manim module) and returns what it printed.
+fn run(body: &str) -> (Runtime, Vec<String>) {
+    let mut runtime = Runtime::new();
+    let source = format!("local m = require 'manim'\n{body}");
+    runtime
+        .load(&source)
+        .unwrap_or_else(|e| panic!("{e}\n{source}"));
+    let logs = runtime.take_logs();
+    (runtime, logs)
+}
+
+#[test]
+fn lone_creatures_say_things_and_images_are_cards() {
+    let (_, logs) = run(r#"
+        local scene = m.ZoomedScene()
+        local morty = m.Mortimer():to_corner(m.DL)
+        scene:add(morty)
+        scene:play(m.PiCreatureSays(morty, 'Try $x = 1$', { target_mode = 'hooray' }))
+        print(morty.bubble ~= nil, morty.mode, scene:duration())
+        scene:play(m.RemovePiCreatureBubble(morty, { target_mode = 'pondering', look_at = m.UR }))
+        print(morty.bubble == nil, morty.mode, scene:duration())
+        local card = m.ImageMobject('Johann_Bernoulli2', { height = 3 })
+        print(string.format('%.2f %.2f', card:get_height(), card:get_width()), card.label:get_width() < card.frame:get_width())
+        scene:activate_zooming()
+        local n = #scene.mobjects
+        scene:deactivate_zooming()
+        print(n - #scene.mobjects, scene.zoom_activated)
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "true\thooray\t1.5");
+    assert_eq!(logs[1], "true\tpondering\t2.5");
+    assert_eq!(logs[2], "3.00 2.40\ttrue");
+    assert_eq!(logs[3], "2\tfalse");
+}
+
+#[test]
+fn a_new_bubble_takes_the_others_away() {
+    // As manim's introduce_bubble: the teacher speaking ends the student's bubble.
+    let (_, logs) = run(r#"
+        local scene = m.Scene()
+        local staging = m.TeacherStudents(scene)
+        local student = staging:get_students()[2]
+        staging:student_says('Why?')
+        staging:teacher_says('Because.')
+        print(staging.bubbles[student] == nil, staging.bubbles[staging:get_teacher()] ~= nil, scene:duration())
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "true\ttrue\t3");
+}

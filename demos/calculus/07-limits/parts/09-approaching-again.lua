@@ -17,7 +17,7 @@ return function(scene, ctx)
   scene:section('Ask what happens as dx approaches 0', { source = 252 })
   -- Last approaching reference
   for _, target_dx in ipairs({ 3, 0.01, -2, 0.01 }) do
-    r.axes:animate_secant_slope_group_change(scene, r.ss_group, { target_dx = target_dx, run_time = 4 })
+    scene:animate_secant_slope_group_change(r.ss_group, { target_dx = target_dx, run_time = 4 })
     scene:wait()
   end
 end
