@@ -80,3 +80,132 @@ And if visualizing distance as area seems kind of weird, I'm right there with yo
 
 03:27.020 --> 03:39.040
 It's just that on this plot, where the horizontal direction has units of seconds, and the vertical direction has units of meters per second, units of area just very naturally correspond to meters.
+
+03:40.220 --> 03:46.680
+But what makes our situation hard is that velocity is not constant, it's incessantly changing at every single instant.
+
+03:48.980 --> 03:57.826
+It would even be a lot easier if it only ever changed at a handful of points, maybe staying static for the first second, and then suddenly discontinuously
+
+03:57.826 --> 04:05.360
+jumping to a constant 7 meters per second for the next second, and so on, with discontinuous jumps to portions of constant velocity.
+
+04:06.900 --> 04:14.940
+That would make it uncomfortable for the driver, in fact it's actually physically impossible, but it would make your calculations a lot more straightforward.
+
+04:15.800 --> 04:26.100
+You could just compute the distance traveled on each interval by multiplying the constant velocity on that interval by the change in time, and then just add all of those up.
+
+04:27.225 --> 04:37.641
+So what we're going to do is approximate the velocity function as if it was constant on a bunch of intervals, and then, as is common in calculus,
+
+04:37.641 --> 04:43.133
+we'll see how refining that approximation leads us to something more precise.
+
+04:46.920 --> 04:49.940
+Here, let's make this a little more concrete by throwing in some numbers.
+
+04:50.560 --> 05:00.200
+Chop up the time axis between 0 and 8 seconds into many small intervals, each with some little width dt, something like 0.25 seconds.
+
+05:01.140 --> 05:06.120
+Consider one of those intervals, like the one between t equals 1 and 1.25.
+
+05:07.480 --> 05:16.093
+In reality, the car speeds up from 7 m per second to about 8.4 m per second during that time, and you could find those numbers just by
+
+05:16.093 --> 05:20.560
+plugging in t equals 1 and t equals 1.25 to the equation for velocity.
+
+05:21.660 --> 05:26.780
+What we want to do is approximate the car's motion as if its velocity was constant on that interval.
+
+05:27.740 --> 05:33.900
+Again, the reason for doing that is we don't really know how to handle situations other than constant velocity ones.
+
+05:35.660 --> 05:39.920
+You could choose this constant to be anything between 7 and 8.4.
+
+05:40.220 --> 05:41.440
+It actually doesn't matter.
+
+05:42.220 --> 05:50.200
+All that matters is that our sequence of approximations, whatever they are, gets better and better as dt gets smaller and smaller.
+
+05:50.940 --> 05:57.200
+That treating this car's journey as a bunch of discontinuous jumps in speed between portions of constant velocity becomes a less-wrong
+
+05:58.489 --> 06:02.180
+reflection of reality as we decrease the time between those jumps.
+
+06:04.740 --> 06:13.045
+So for convenience, on an interval like this, let's just approximate the speed with whatever the true car's velocity is at the start of that interval,
+
+06:13.045 --> 06:16.840
+the height of the graph above the left side, which in this case is 7.
+
+06:18.160 --> 06:25.760
+In this example interval, according to our approximation, the car moves 7 m per second times 0.25 seconds.
+
+06:26.660 --> 06:31.980
+That's 1.75 meters, and it's nicely visualized as the area of this thin rectangle.
+
+06:32.900 --> 06:36.200
+In truth, that's a little under the real distance traveled, but not by much.
+
+06:37.507 --> 06:40.093
+The same goes for every other interval.
+
+06:40.760 --> 06:54.653
+The approximated distance is v of t times dt, it's just that you'd be plugging in a different value for t at each one of these, giving a different height for each rectangle.
+
+06:57.160 --> 07:02.540
+I'm going to write out an expression for the sum of the areas of all those rectangles in kind of a funny way.
+
+07:03.220 --> 07:15.200
+Take this symbol here, which looks like a stretched s for sum, and put a 0 at its bottom and an 8 at its top, to indicate that we'll be ranging over time steps between 0 and 8 seconds.
+
+07:16.100 --> 07:21.600
+And as I said, the amount we're adding up at each time step is v of t times dt.
+
+07:22.660 --> 07:24.660
+Two things are implicit in this notation.
+
+07:25.380 --> 07:28.540
+First of all, that value dt plays two separate roles.
+
+07:29.120 --> 07:35.980
+Not only is it a factor in each quantity we're adding up, it also indicates the spacing between each sampled time step.
+
+07:36.580 --> 07:45.326
+So when you make dt smaller and smaller, even though it decreases the area of each rectangle, it increases the total number of rectangles whose areas we're adding up,
+
+07:45.326 --> 07:48.940
+because if they're thinner, it takes more of them to fill that space.
+
+07:50.080 --> 08:00.460
+And second, the reason we don't use the usual sigma notation to indicate a sum is that this expression is technically not any particular sum for any particular choice of dt.
+
+08:00.980 --> 08:05.620
+It's meant to express whatever that sum approaches as dt approaches 0.
+
+08:06.680 --> 08:12.660
+And as you can see, what that approaches is the area bounded by this curve and the horizontal axis.
+
+08:13.540 --> 08:20.940
+Remember, smaller choices of dt indicate closer approximations for the original question, how far does the car actually go?
+
+08:21.740 --> 08:30.460
+So this limiting value for the sum, the area under this curve, gives us the precise answer to the question in full unapproximated precision.
+
+08:31.500 --> 08:32.883
+Now tell me that's not surprising.
+
+08:33.260 --> 08:39.960
+We had this pretty complicated idea of approximations that can involve adding up a huge number of very tiny things.
+
+08:40.680 --> 08:47.760
+And yet, the value that those approximations approach can be described so simply, it's just the area underneath this curve.
+
+08:49.335 --> 08:57.030
+This expression is called an integral of v of t, since it brings all of its values together, it integrates them.
