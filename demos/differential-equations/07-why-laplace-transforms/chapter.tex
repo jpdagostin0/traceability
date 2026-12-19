@@ -1,0 +1,259 @@
+% Adapted from 3Blue1Brown's "Why Laplace transforms are so useful" (scenes
+% in _2025/laplace/derivatives.py, derivative_supplements.py and
+% integration.py of github.com/3b1b/videos). CC BY-NC-SA 4.0, see
+% demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{Why Laplace Transforms Are So Useful}
+\author{Differential Equations, Chapter 7}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The Laplace transform of the previous chapter, $F(s) = \int_0^\infty f(t)\,e^{-st}\,dt$,
+was built so that the exponential $e^{at}$ becomes the simple pole $1/(s - a)$.
+This chapter shows what that buys. One property, that differentiation in
+time turns into multiplication by $s$, converts a linear differential
+equation with constant coefficients into an algebraic equation. We follow a
+driven, damped oscillator through the whole round trip: transform the
+equation, solve for the transform, read the behaviour off its poles, and
+split it into partial fractions to come back to time.
+\end{abstract}
+
+\section{A driven, damped oscillator}\label{sec:oscillator}
+A mass $m$ on a spring of stiffness $k$, slowed by friction proportional to
+its velocity with constant $\mu$ and pushed by an external force
+$F_0\cos(\omega t)$, moves according to
+\begin{equation}\label{eq:ode}
+  m\,x''(t) + \mu\,x'(t) + k\,x(t) = F_0 \cos(\omega t).
+\end{equation}
+Here $x(t)$ is the displacement from the spring's rest position. Three
+forces act on the mass: the spring pulls back ($-kx$), friction opposes
+the motion ($-\mu x'$), and the driver pushes with its own rhythm $\omega$,
+which need not match the spring's.
+
+Throughout the chapter we use the numbers
+\begin{equation}\label{eq:example}
+  x'' + 2x' + 2x = \cos 2t, \qquad x(0) = 0,\quad x'(0) = 0,
+\end{equation}
+so $m = 1$, $\mu = 2$, $k = 2$, $F_0 = 1$ and $\omega = 2$, with the mass
+starting at rest at its equilibrium. Figure~\ref{fig:oscillator} shows the
+motion and its graph. At first the motion is irregular; after a few seconds
+it settles into an oscillation at the driver's frequency. We want a formula
+that explains both phases. The usual textbook route is to guess a particular
+solution and add the general solution of the unforced equation, then fit
+constants to the initial conditions. The Laplace transform does all three
+steps in one sweep.
+
+\begin{figure}
+  \centering
+  \pview[time=8, width=0.85]
+  \caption{The block, pulled by the spring and pushed by the pink force
+    $\cos 2t$, and its displacement $x(t)$. It starts at rest and settles
+    into a steady oscillation.}
+  \label{fig:oscillator}
+\end{figure}
+
+\section{Derivatives become multiplication}\label{sec:rule}
+\begin{quote}
+\textbf{Theorem (derivative rule).} If $f$ has Laplace transform $F(s)$
+and $f(t)\,e^{-st} \to 0$ as $t \to \infty$, then
+\[
+  \mathcal{L}\{f'(t)\} = s\,F(s) - f(0).
+\]
+\end{quote}
+
+\paragraph{Proof.} Integrate by parts, with $u = e^{-st}$ and $dv = f'(t)\,dt$:
+\begin{equation}\label{eq:parts}
+  \int_0^\infty f'(t)\,e^{-st}\,dt
+  = \Big[f(t)\,e^{-st}\Big]_0^\infty + s\int_0^\infty f(t)\,e^{-st}\,dt
+  = -f(0) + s\,F(s).
+\end{equation}
+The boundary term at infinity vanishes by assumption, which for the
+functions in this chapter holds whenever $\operatorname{Re}(s)$ is large
+enough.
+
+It helps to check the rule on the function the transform was designed
+around. For $f(t) = e^{at}$ we know $F(s) = 1/(s - a)$, and the derivative
+is $a\,e^{at}$, whose transform is $a/(s - a)$. The rule claims
+\begin{equation}\label{eq:check}
+  \frac{a}{s - a} = s\cdot\frac{1}{s - a} - 1,
+\end{equation}
+and indeed $\frac{s}{s - a} - \frac{s - a}{s - a} = \frac{a}{s - a}$
+(Figure~\ref{fig:rule}). Since transforms are linear, the rule then holds
+for every finite sum of exponentials $\sum c_n e^{a_n t}$, which is exactly
+the kind of function that solves the equations below.
+
+So the transform trades the operation $d/dt$ for multiplication by $s$. The
+correction $-f(0)$ is where the initial condition enters; nothing else in
+the method needs to be told about it. Applying the rule twice handles the
+second derivative:
+\begin{equation}\label{eq:second}
+  \mathcal{L}\{x''\} = s\,\mathcal{L}\{x'\} - x'(0)
+  = s^2 X(s) - s\,x(0) - x'(0).
+\end{equation}
+
+\begin{figure}
+  \centering
+  \pview[time=19, width=0.85]
+  \caption{The derivative rule as a square: differentiating in time and
+    transforming gives the same result as transforming and then multiplying
+    by $s$ and subtracting $f(0)$. Below, the check on $e^{at}$.}
+  \label{fig:rule}
+\end{figure}
+
+\section{Translating the equation}\label{sec:translate}
+Write $X(s) = \mathcal{L}\{x(t)\}$, $x_0 = x(0)$ and $v_0 = x'(0)$.
+Transforming every term of \eqref{eq:ode} with \eqref{eq:second} and the
+derivative rule gives
+\begin{equation}\label{eq:lhs}
+  m\big(s^2X - s\,x_0 - v_0\big) + \mu\big(sX - x_0\big) + kX
+  = \mathcal{L}\{F_0\cos\omega t\}.
+\end{equation}
+For the right side, write the cosine through Euler's formula as
+$\tfrac12 e^{i\omega t} + \tfrac12 e^{-i\omega t}$ and transform each
+exponential:
+\begin{equation}\label{eq:cos}
+  \mathcal{L}\{\cos\omega t\} = \frac12\cdot\frac{1}{s - i\omega}
+  + \frac12\cdot\frac{1}{s + i\omega} = \frac{s}{s^2 + \omega^2}.
+\end{equation}
+Everything is now algebra. Collect the terms with $X$:
+\begin{equation}\label{eq:solved}
+  X(s) = \frac{1}{ms^2 + \mu s + k}\left(\frac{F_0\,s}{s^2 + \omega^2}
+    + m\,v_0 + (ms + \mu)\,x_0\right).
+\end{equation}
+The polynomial $ms^2 + \mu s + k$ is the equation's left side with each
+derivative replaced by a power of $s$: the \emph{characteristic polynomial}.
+For the example \eqref{eq:example}, where $x_0 = v_0 = 0$,
+\begin{equation}\label{eq:Xexample}
+  X(s) = \frac{s}{(s^2 + 4)(s^2 + 2s + 2)}
+\end{equation}
+(Figure~\ref{fig:algebra}). This is the transform of the solution; what
+remains is to recognise which function of time it belongs to.
+
+\begin{figure}
+  \centering
+  \pview[time=25, width=0.85]
+  \caption{The transformed equation, then the coefficient of $X(s)$
+    collected, then the division.}
+  \label{fig:algebra}
+\end{figure}
+
+\section{Poles tell the story}\label{sec:poles}
+Treat $s$ as a complex number and plot $|X(s)|$ as a height over the
+$s$-plane (Figure~\ref{fig:surface}, coloured by the phase of $X(s)$). The
+surface is low almost everywhere and shoots up at four points, the zeros of
+the denominator:
+\begin{equation}\label{eq:roots}
+  s^2 + 4 = 0 \;\Rightarrow\; s = \pm 2i, \qquad
+  s^2 + 2s + 2 = 0 \;\Rightarrow\; s = -1 \pm i.
+\end{equation}
+These are the \emph{poles} of $X$. Recall what a pole means: $1/(s - r)$ is
+the transform of $e^{rt}$. A pole at $r$ therefore signals a term $c\,e^{rt}$
+in the solution, and its position says how that term behaves. The real part
+of $r$ is a growth rate (negative means decay); the imaginary part is an
+angular frequency. Seen from above (Figure~\ref{fig:poles}):
+\begin{itemize}
+  \item the poles $\pm 2i$ come from the driver. They sit on the imaginary
+    axis, so they contribute an oscillation at frequency $2$ that never
+    decays;
+  \item the poles $-1 \pm i$ are the roots of the characteristic
+    polynomial, the spring's own modes. Their real part $-1$ makes the
+    corresponding term die out like $e^{-t}$ while it oscillates at
+    frequency $1$.
+\end{itemize}
+Before computing anything else we already know the shape of the answer:
+a transient that fades like $e^{-t}$ plus a steady oscillation at the
+driving frequency. That is what the graph in Figure~\ref{fig:oscillator}
+showed.
+
+\begin{figure}
+  \centering
+  \pview[time=31, width=0.85]
+  \caption{$|X(s)|$ as a surface over the complex $s$-plane, coloured by
+    the phase of $X(s)$. Its four spikes are the poles.}
+  \label{fig:surface}
+\end{figure}
+
+\begin{figure}
+  \centering
+  \pview[time=40.5, width=0.85]
+  \caption{From above: every colour meets at each pole. The yellow poles
+    come from the driving force, the teal ones from the oscillator itself.}
+  \label{fig:poles}
+\end{figure}
+
+\section{Back to time: partial fractions}\label{sec:partial}
+A rational function whose denominator has distinct roots $r_1, \dots, r_n$
+(and a numerator of lower degree) splits into simple poles,
+\begin{equation}\label{eq:pfd}
+  X(s) = \sum_{j} \frac{c_j}{s - r_j}, \qquad
+  c_j = \lim_{s \to r_j} (s - r_j)\,X(s),
+\end{equation}
+and so, term by term, $x(t) = \sum_j c_j\,e^{r_j t}$. For
+\eqref{eq:Xexample} the coefficients are
+\[
+  c_{\pm 2i} = -\tfrac{1}{20} \mp \tfrac{1}{10}\,i, \qquad
+  c_{-1 \pm i} = \tfrac{1}{20} \pm \tfrac{3}{20}\,i.
+\]
+Conjugate poles carry conjugate coefficients, so each pair adds up to a
+real function, $2\operatorname{Re}\big(c\,e^{rt}\big)$. Grouping the pairs
+in real form from the start is often quicker:
+\begin{equation}\label{eq:real}
+  X(s) = \frac{1}{10}\left(\frac{4 - s}{s^2 + 4}
+    + \frac{(s + 1) - 3}{(s + 1)^2 + 1}\right),
+\end{equation}
+and with $\mathcal{L}\{\cos\omega t\} = \frac{s}{s^2 + \omega^2}$,
+$\mathcal{L}\{\sin\omega t\} = \frac{\omega}{s^2 + \omega^2}$ and the shift
+$s \mapsto s + 1$ for a factor $e^{-t}$,
+\begin{equation}\label{eq:answer}
+  x(t) = \underbrace{\frac{2\sin 2t - \cos 2t}{10}}_{\text{steady state}}
+  + \underbrace{e^{-t}\,\frac{\cos t - 3\sin t}{10}}_{\text{transient}}.
+\end{equation}
+At $t = 0$ both $x$ and $x'$ vanish, as required. The transient is below
+$0.003$ after $t = 5$, after which the mass follows the steady oscillation
+of amplitude $\sqrt5/10 \approx 0.224$ (Figure~\ref{fig:split}).
+
+In general the steady state is driven at frequency $\omega$ with amplitude
+\begin{equation}\label{eq:amplitude}
+  A(\omega) = \frac{F_0}{\sqrt{(k - m\omega^2)^2 + (\mu\omega)^2}},
+\end{equation}
+which for small friction is large when $\omega^2$ is close to $k/m$:
+resonance, read off from how near the driver's poles come to the
+oscillator's own.
+
+\begin{figure}
+  \centering
+  \pview[time=52, width=0.85]
+  \caption{The two pole pairs and their terms: the yellow steady
+    oscillation from $\pm 2i$, the teal transient from $-1 \pm i$, and their
+    sum $x(t)$ in white.}
+  \label{fig:split}
+\end{figure}
+
+\section{The round trip}\label{sec:summary}
+The method has four steps, two of them in the $s$-domain:
+\begin{enumerate}
+  \item transform the differential equation, using
+    $\mathcal{L}\{f'\} = sF - f(0)$ for every derivative;
+  \item solve the resulting linear equation for $X(s)$;
+  \item factor the denominator and split $X$ into partial fractions;
+  \item invert each simple piece, $\frac{c}{s - r} \mapsto c\,e^{rt}$.
+\end{enumerate}
+Initial conditions are built in, a forcing term is handled like any other
+function, and the poles show the qualitative behaviour before any
+coefficient is computed. The price is that the forcing must have a
+transform we can recognise, and the method is limited to linear equations,
+where the transform of a sum is the sum of the transforms.
+
+\section*{Exercises}
+\pgproblem{transform-of-power}
+\pgproblem{first-order-transform}
+\pgproblem{undamped-free}
+\pgproblem{partial-fractions}
+\pgproblem{steady-amplitude}
+
+\end{document}

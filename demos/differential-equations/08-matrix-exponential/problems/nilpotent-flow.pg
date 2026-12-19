@@ -1,0 +1,37 @@
+## Adapted from 3Blue1Brown's "How (and why) to raise e to the power of a
+## matrix | DE6". CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->are(t => 'Real');
+$a = non_zero_random(-3, 3, 1);
+$b = non_zero_random(-3, 3, 1);
+$c = random(1, 4, 1);
+$x = Formula("$a*$b*$c t^2/2")->reduce;
+$y = Formula("$b*$c t")->reduce;
+$ab = $a * $b;
+
+BEGIN_PGML
+Let [`A = \begin{bmatrix} 0 & [$a] & 0 \\ 0 & 0 & [$b] \\ 0 & 0 & 0 \end{bmatrix}`] and solve
+[`\vec v\,' = A\vec v`], [`\vec v = (x, y, z)`], with [`\vec v(0) = (0, 0, [$c])`].
+
+[`x(t) =`] [_]{$x}{16}
+
+[`y(t) =`] [_]{$y}{16}
+END_PGML
+
+BEGIN_PGML_HINT
+Compute [`A^2`] and [`A^3`]. The series for [`e^{At}`] stops after a few terms.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`A^2`] has the single nonzero entry [`[$ab]`] in the top-right corner, and [`A^3 = 0`], so
+[``e^{At} = I + At + \frac{t^2}{2}A^2 = \begin{bmatrix} 1 & [$a]t & [$ab]t^2/2 \\ 0 & 1 & [$b]t \\ 0 & 0 & 1 \end{bmatrix}.``]
+Applied to [`(0, 0, [$c])`], the third column times [`[$c]`]:
+[`x(t) = [$x]`], [`y(t) = [$y]`], [`z(t) = [$c]`]. Polynomials, not exponentials: all
+eigenvalues are 0.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

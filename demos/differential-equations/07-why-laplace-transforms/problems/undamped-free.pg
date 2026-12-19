@@ -1,0 +1,41 @@
+## Adapted from 3Blue1Brown's "Why Laplace transforms are so useful".
+## CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->are(s => 'Real', t => 'Real');
+$w = random(2, 5, 1);
+$w2 = $w**2;
+$p = non_zero_random(-4, 4, 1);
+$j = non_zero_random(-3, 3, 1);
+$q = $j * $w;
+$X = Formula("($p s + $q)/(s^2 + $w2)")->reduce;
+$x = Formula("$p cos($w t) + $j sin($w t)")->reduce;
+
+BEGIN_PGML
+A frictionless spring satisfies [`x'' + [$w2]\,x = 0`] with [`x(0) = [$p]`] and
+[`x'(0) = [$q]`].
+
+[`X(s) =`] [_]{$X}{24}
+
+[`x(t) =`] [_]{$x}{30}
+
+Type [|s|], [|t|], and functions like [|cos(2t)|].
+END_PGML
+
+BEGIN_PGML_HINT
+Use [`\mathcal{L}\{x''\} = s^2X - s\,x(0) - x'(0)`], then
+[`\mathcal{L}\{\cos\omega t\} = \frac{s}{s^2 + \omega^2}`] and
+[`\mathcal{L}\{\sin\omega t\} = \frac{\omega}{s^2 + \omega^2}`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+Transforming, [`s^2X - ([$p])s - ([$q]) + [$w2]X = 0`], so
+[``X(s) = [$p]\,\frac{s}{s^2 + [$w2]} + \frac{[$q]}{[$w]}\cdot\frac{[$w]}{s^2 + [$w2]}.``]
+Hence [`x(t) = [$x]`]. The poles [`\pm [$w]i`] lie on the
+imaginary axis: an oscillation at angular frequency [`[$w]`] that never decays.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

@@ -1,0 +1,38 @@
+## Adapted from 3Blue1Brown's "How (and why) to raise e to the power of a
+## matrix | DE6". CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->are(t => 'Real');
+$a = random(-3, 2, 1);
+$d = random(-3, 2, 1);
+$b = non_zero_random(-4, 4, 1);
+$c = random(-4, 4, 1);
+$tr = $a + $d;
+$area = Formula("e^($tr t)")->reduce;
+$det1 = Compute("e^($tr)");
+
+BEGIN_PGML
+The flow of [`\vec v\,' = A\vec v`] with [`A = \begin{bmatrix} [$a] & [$b] \\ [$c] & [$d] \end{bmatrix}`]
+carries the unit square to a parallelogram. Use [`\det e^{M} = e^{\operatorname{tr} M}`].
+
+Its area at time [`t`] is [_]{$area}{14}
+
+and [`\det e^{A} =`] [_]{$det1}{10}
+END_PGML
+
+BEGIN_PGML_HINT
+The parallelogram is spanned by the columns of [`e^{At}`], so its area is
+[`\det e^{At}`]. The trace of [`At`] is [`t`] times the trace of [`A`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\operatorname{tr} A = [$a] + [$d] = [$tr]`], so the area is
+[`\det e^{At} = e^{\operatorname{tr}(A)t} = [$area]`], and at [`t = 1`],
+[`\det e^{A} = e^{[$tr]} \approx [$det1]`]. The off-diagonal entries [`[$b]`] and [`[$c]`] change the parallelogram's shape but
+not its area.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

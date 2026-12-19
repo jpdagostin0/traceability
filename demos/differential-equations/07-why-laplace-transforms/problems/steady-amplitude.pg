@@ -1,0 +1,39 @@
+## Adapted from 3Blue1Brown's "Why Laplace transforms are so useful".
+## CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$k = random(3, 9, 1);
+$mu = random(1, 2, 1);
+$w = random(1, 3, 1);
+$w2 = $w**2;
+$amp = Compute("1/sqrt(($k - $w2)^2 + ($mu $w)^2)");
+$rate = Compute("$mu/2");
+if ($mu == 1) { $mus = ''; } else { $mus = $mu; }
+if ($w == 1) { $wt = 't'; } else { $wt = "$w t"; }
+
+BEGIN_PGML
+The oscillator [`x'' + [$mus]x' + [$k]x = \cos([$wt])`] starts from any initial state.
+
+The transient dies out like [`e^{-rt}`] with [`r =`] [_]{$rate}{8}
+
+The steady oscillation has amplitude [_]{$amp}{10} (at least 4 significant digits).
+END_PGML
+
+BEGIN_PGML_HINT
+The poles of [`X(s)`] are the roots of [`s^2 + [$mus]s + [$k]`] (the oscillator's own
+modes) and [`\pm [$w]i`] (the driver). The real part of the first pair is the decay rate.
+For the steady state, try [`x = \operatorname{Re}(c\,e^{[$w]it})`] with a complex
+number [`c`], or use [`A(\omega) = 1/\sqrt{(k - \omega^2)^2 + (\mu\omega)^2}`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+The roots of [`s^2 + [$mus]s + [$k]`] are [`-\frac{[$mu]}{2} \pm i\sqrt{[$k] - [@ $mu**2/4 @]}`],
+so the transient decays like [`e^{-[$rate]t}`]. Substituting [`c\,e^{i[$w]t}`] gives
+[`c\,\big([$k] - [$w2] + [$mu]\cdot[$w]\,i\big) = 1`], so
+[``|c| = \frac{1}{\sqrt{([$k] - [$w2])^2 + ([$mu]\cdot[$w])^2}} = [$amp].``]
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

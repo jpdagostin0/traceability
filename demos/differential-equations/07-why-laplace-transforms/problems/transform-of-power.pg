@@ -1,0 +1,39 @@
+## Adapted from 3Blue1Brown's "Why Laplace transforms are so useful".
+## CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->are(s => 'Real');
+$n = random(2, 5, 1);
+@fact = (1, 1, 2, 6, 24, 120);
+$f = $fact[$n];
+$n1 = $n + 1;
+$prev = $fact[$n - 1];
+$ans = Formula("$f/s^$n1");
+
+BEGIN_PGML
+The derivative rule [`\mathcal{L}\{f'\} = sF(s) - f(0)`] can compute transforms
+without any integral. Start from [`\mathcal{L}\{1\} = \frac{1}{s}`].
+
+Find [`\mathcal{L}\{t^{[$n]}\}`] = [_]{$ans}{14}
+
+Type [|s|] for the variable, e.g. [|3/s^2|].
+END_PGML
+
+BEGIN_PGML_HINT
+Apply the rule to [`f(t) = t^{k}`], whose derivative is [`k\,t^{k-1}`] and which
+vanishes at [`t = 0`]. This gives [`\mathcal{L}\{t^k\}`] from
+[`\mathcal{L}\{t^{k-1}\}`]; repeat from [`k = 1`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+For [`k \ge 1`], [`f(t) = t^k`] has [`f(0) = 0`] and [`f' = k\,t^{k-1}`], so
+[`k\,\mathcal{L}\{t^{k-1}\} = s\,\mathcal{L}\{t^k\}`], that is
+[`\mathcal{L}\{t^k\} = \frac{k}{s}\mathcal{L}\{t^{k-1}\}`]. Starting from
+[`\mathcal{L}\{1\} = 1/s`], each step multiplies by [`k/s`]:
+[``\mathcal{L}\{t^{[$n]}\} = \frac{[$n]!}{s^{[$n1]}} = \frac{[$f]}{s^{[$n1]}}.``]
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

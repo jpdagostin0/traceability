@@ -1,0 +1,42 @@
+## Adapted from 3Blue1Brown's "Why Laplace transforms are so useful".
+## CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->are(t => 'Real');
+$a = random(1, 3, 1);
+$b = $a + random(1, 3, 1);
+$sum = $a + $b;
+$prod = $a * $b;
+$d = $b - $a;
+$A = Compute("1/$d");
+$B = Compute("-1/$d");
+$x = Formula("(e^(-$a t) - e^(-$b t))/$d")->reduce;
+
+BEGIN_PGML
+Solve [`x'' + [$sum]x' + [$prod]x = 0`] with [`x(0) = 0`], [`x'(0) = 1`].
+
+The transform is [`X(s) = \dfrac{1}{(s + [$a])(s + [$b])} = \dfrac{A}{s + [$a]} + \dfrac{B}{s + [$b]}`]
+with [`A =`] [_]{$A}{8} and [`B =`] [_]{$B}{8}.
+
+[`x(t) =`] [_]{$x}{30}
+END_PGML
+
+BEGIN_PGML_HINT
+[`\mathcal{L}\{x''\} = s^2X - s\,x(0) - x'(0)`]. For the coefficients, multiply
+[`X(s)`] by [`s + [$a]`] and set [`s = -[$a]`]; similarly for [`B`]. Then
+[`\frac{1}{s - r}`] is the transform of [`e^{rt}`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+The transformed equation is [`(s^2 + [$sum]s + [$prod])X - 1 = 0`] and
+[`s^2 + [$sum]s + [$prod] = (s + [$a])(s + [$b])`]. Then
+[`A = \frac{1}{-[$a] + [$b]} = \frac{1}{[$d]}`] and [`B = \frac{1}{-[$b] + [$a]} = -\frac{1}{[$d]}`], so
+[``x(t) = [$x].``]
+Both poles are negative real numbers: the solution rises and then decays
+without oscillating.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

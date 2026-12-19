@@ -1,0 +1,42 @@
+## Adapted from 3Blue1Brown's "Why Laplace transforms are so useful".
+## CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->are(s => 'Real', t => 'Real');
+$a = random(1, 4, 1);
+$q = random(1, 3, 1);
+$b = $a * $q;
+$x0 = random(0, 6, 1);
+$X = Formula("($x0 s + $b)/(s (s + $a))")->reduce;
+$c = $x0 - $q;
+$x = Formula("$q + $c e^(-$a t)")->reduce;
+
+BEGIN_PGML
+Solve [`x'(t) + [$a]\,x(t) = [$b]`] with [`x(0) = [$x0]`] by Laplace transform.
+
+The transform of the solution is [`X(s) =`] [_]{$X}{24}
+
+and the solution is [`x(t) =`] [_]{$x}{24}
+
+Type [|s|] and [|t|] for the variables and [|e^(-2t)|] for [`e^{-2t}`].
+END_PGML
+
+BEGIN_PGML_HINT
+Transform both sides: [`\mathcal{L}\{x'\} = sX(s) - x(0)`] and
+[`\mathcal{L}\{[$b]\} = [$b]/s`]. Solve for [`X(s)`], then split
+[`\frac{1}{s(s + [$a])}`] into partial fractions.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+The transformed equation is [`sX - [$x0] + [$a]X = \frac{[$b]}{s}`], so
+[``X(s) = \frac{[$x0]}{s + [$a]} + \frac{[$b]}{s(s + [$a])}
+= \frac{[$x0]}{s + [$a]} + \frac{[$q]}{s} - \frac{[$q]}{s + [$a]}
+= [$X].``]
+Inverting term by term, [`x(t) = [$x]`]: the constant [`[$q]`] is the
+equilibrium [`[$b]/[$a]`], and the difference from it decays like [`e^{-[$a]t}`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

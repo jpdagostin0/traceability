@@ -1,0 +1,29 @@
+{
+  "title": "Why Laplace transforms are so useful",
+  "series": "differential-equations",
+  "order": 7,
+  "summary": "The rule L{f′} = sF(s) − f(0) turns a linear differential equation into algebra: a driven, damped oscillator is solved by transforming, dividing, finding the poles and splitting into partial fractions.",
+  "description": "A block on a spring driven back and forth while its position is graphed; the derivative rule and the transformed equation; a colourful surface over the complex plane with four spikes; and the graph split into a dying part and a steady wave.",
+  "level": "advanced",
+  "sources": [
+    {
+      "file": "_2025/laplace/derivatives.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2025/laplace/derivatives.py"
+    },
+    {
+      "file": "_2025/laplace/derivative_supplements.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2025/laplace/derivative_supplements.py"
+    },
+    {
+      "file": "_2025/laplace/integration.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2025/laplace/integration.py"
+    }
+  ],
+  "video": {
+    "title": "Why Laplace transforms are so useful",
+    "url": "https://www.youtube.com/watch?v=FE-hM1kRK4Y"
+  },
+  "thumbnail": {
+    "time": 31
+  }
+}
