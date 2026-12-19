@@ -1,0 +1,36 @@
+## Adapted from 3Blue1Brown's "How (and why) to raise e to the power of a
+## matrix | DE6". CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$a = non_zero_random(-3, 3, 1);
+@bs = (1, 4, 2, 1, 9, 3, 2, 8);
+@cs = (4, 1, 2, 9, 1, 3, 8, 2);
+$i = random(0, 7, 1);
+$b = $bs[$i];
+$c = $cs[$i];
+$w = Compute("sqrt($b $c)");
+$re = Compute("$a");
+
+BEGIN_PGML
+For [`A = \begin{bmatrix} [$a] & -[$b] \\ [$c] & [$a] \end{bmatrix}`], the eigenvalues are
+[`\lambda = \alpha \pm i\beta`] with [`\beta > 0`].
+
+[`\alpha =`] [_]{$re}{8} and [`\beta =`] [_]{$w}{8}
+
+Solutions of [`\vec v\,' = A\vec v`] turn at angular rate [`\beta`] while their size changes like
+[`e^{\alpha t}`].
+END_PGML
+
+BEGIN_PGML_HINT
+Solve [`\det(A - \lambda I) = (\,[$a] - \lambda)^2 + [$b]\cdot[$c] = 0`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`([$a] - \lambda)^2 = -[@ $b*$c @]`] gives [`\lambda = [$a] \pm i\sqrt{[@ $b*$c @]} = [$a] \pm [$w]i`].
+So [`\alpha = [$re]`]: the solutions spiral [@ $a < 0 ? 'in towards the origin' : 'out' @], turning at rate [`[$w]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

@@ -1,0 +1,41 @@
+## Adapted from 3Blue1Brown's "How (and why) to raise e to the power of a
+## matrix | DE6". CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->are(t => 'Real');
+$k = random(2, 4, 1);
+$x0 = non_zero_random(-3, 3, 1);
+$y0 = non_zero_random(-3, 3, 1);
+$x = Formula("$x0 cos($k t) - $y0 sin($k t)")->reduce;
+$y = Formula("$x0 sin($k t) + $y0 cos($k t)")->reduce;
+$T = Compute("2 pi/$k");
+
+BEGIN_PGML
+Juliet and Romeo react [`[$k]`] times faster than in the chapter:
+[`x' = -[$k]y`], [`y' = [$k]x`], with [`x(0) = [$x0]`] and [`y(0) = [$y0]`].
+
+[`x(t) =`] [_]{$x}{24}
+
+[`y(t) =`] [_]{$y}{24}
+
+Their feelings repeat with period [_]{$T}{8}
+
+Type functions like [|cos(2t)|]; [|pi|] is available.
+END_PGML
+
+BEGIN_PGML_HINT
+The matrix is [`[$k]J`], so the solution is [`e^{[$k]Jt}\vec v(0)`], and
+[`e^{Js}`] is the rotation by angle [`s`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`e^{[$k]Jt}`] is the rotation by [`[$k]t`]:
+[``\begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} \cos [$k]t & -\sin [$k]t \\ \sin [$k]t & \cos [$k]t \end{bmatrix}\begin{bmatrix} [$x0] \\ [$y0] \end{bmatrix},``]
+so [`x(t) = [$x]`] and [`y(t) = [$y]`]. One full turn takes [`[$k]t = 2\pi`], the period
+[`2\pi/[$k] \approx [$T]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

@@ -1,0 +1,38 @@
+## Adapted from 3Blue1Brown's "How (and why) to raise e to the power of a
+## matrix | DE6". CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Matrix');
+$a = non_zero_random(-2, 2, 1);
+$b = non_zero_random(-2, 2, 1);
+$c = random(-2, 2, 1);
+$d = non_zero_random(-2, 2, 1);
+$M = Matrix([[$a, $b], [$c, $d]]);
+$I = Matrix([[1, 0], [0, 1]]);
+$M2 = $M * $M;
+$S = $I + $M + 0.5 * $M2;
+
+BEGIN_PGML
+For [`M = [$M]`], compute the partial sum of the exponential series
+
+[``S_2 = I + M + \frac{M^2}{2!}.``]
+
+[`S_2 =`] [_]{$S}{24}
+
+Enter a matrix row by row, like [|[[1, 2], [3, 4]]|].
+END_PGML
+
+BEGIN_PGML_HINT
+Compute [`M^2 = M\cdot M`] first (row times column), halve it, then add
+[`I`] and [`M`] entry by entry.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[``M^2 = [$M2], \qquad S_2 = I + M + \tfrac12 M^2 = [$S].``]
+More terms would correct this further; the series converges for every
+matrix because [`\|M^k\|/k! \le \|M\|^k/k!`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
