@@ -4,6 +4,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use mlua::chunk::ChunkMode;
+use mlua::state::{GcIncParams, GcMode};
 use mlua::{AnyUserData, Lua, LuaOptions, StdLib, Table};
 
 use crate::annotate;
@@ -20,6 +21,12 @@ use crate::timeline::Track;
 
 /// Memory the Lua heap may use, so runaway allocation fails with an error.
 const MEMORY_LIMIT: usize = 256 << 20;
+/// The collector starts a cycle when the heap reaches this percentage of
+/// what the last one left (Lua's default is 200). Lua 5.1 does not collect
+/// when an allocation fails, so with the default a long scene (tens of MiB
+/// of timeline) could hit the limit with half the heap garbage while it
+/// plays.
+const GC_PAUSE: i32 = 130;
 /// Most frames one `sample` call evaluates.
 pub const MAX_SAMPLES: u32 = 4096;
 
@@ -229,6 +236,7 @@ impl Script {
             LuaOptions::default(),
         )?;
         lua.set_memory_limit(MEMORY_LIMIT)?;
+        lua.gc_set_mode(GcMode::Incremental(GcIncParams::default().pause(GC_PAUSE)));
         let shared = Rc::new(Shared {
             duration: Config::default().duration.into(),
             logs: Rc::clone(logs),
