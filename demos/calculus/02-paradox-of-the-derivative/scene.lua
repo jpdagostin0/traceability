@@ -18,12 +18,13 @@ for _, part in ipairs({
   '07-snapshot-of-a-car', '08-compare-two-times', '09-velocity-at-points-vs-pairs',
   '10-first-real-world', '11-compare-two-very-similar-times', '12-sidestep-paradox',
   '13-name-ds-and-dt', '14-ds-over-dt-graphically', '15-define-true-derivative',
-  '16-secant-line-to-tangent-line',
+  '16-secant-line-to-tangent-line', '17-use-of-d-implies-approaching',
+  '18-lead-into-a-specific-example', '19-t-cubed-example',
 }) do
   require('parts.' .. part)(scene)
 end
 
--- The narration so far ends before the notation remarks.
-scene:sync(584)
+-- The narration so far ends before the shortcut remark.
+scene:sync(812)
 
 scene:install()
