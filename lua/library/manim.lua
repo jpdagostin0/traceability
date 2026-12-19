@@ -749,7 +749,8 @@ function LinearTransformationScene:get_matrix_transformation(matrix) end
 ---@param opts? { color?: manim.Color, opacity?: number, stroke_width?: number, animate?: boolean }
 ---@return manim.Mobject
 function LinearTransformationScene:add_unit_square(opts) end
----A title at the top with a backing, in front of everything (`self.title`).
+---A title at the top with a backing, in front of everything
+---(`self.title_mobject`, manim's `self.title`).
 ---@param title string|string[]|manim.Mobject A TexText, its parts, or a mobject.
 ---@param opts? { scale_factor?: number, buff?: number, animate?: boolean }
 ---@return manim.Mobject

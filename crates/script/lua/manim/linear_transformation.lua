@@ -59,7 +59,8 @@ function LinearTransformationScene:add_unit_square(opts)
 end
 
 --- Puts a title at the top with a backing, in front of everything
---- (`self.title`). `title` is a string or a list of parts (a TexText group);
+--- (`self.title_mobject`: manim's `self.title`, a name the scene's own
+--- title string has). `title` is a string or a list of parts (a TexText group);
 --- `opts.scale_factor` scales it, `opts.animate` writes it.
 function LinearTransformationScene:add_title(title, opts)
   opts = opts or {}
@@ -74,7 +75,7 @@ function LinearTransformationScene:add_title(title, opts)
   if opts.scale_factor then mob:scale(opts.scale_factor) end
   mob:to_edge(M.UP, opts.buff or 0.3)
   mob:add_background_rectangle()
-  self.title = mob
+  self.title_mobject = mob
   if opts.animate then self:play(M.Write(mob)) end
   self:add_foreground_mobject(mob)
   return mob
