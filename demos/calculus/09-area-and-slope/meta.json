@@ -2,8 +2,8 @@
   "title": "What does area have to do with slope?",
   "series": "calculus",
   "order": 9,
-  "summary": "The average value of sin x on [0, π] as a limit of sample means, an integral and a rectangle of equal area; through the antiderivative it becomes the slope of a secant line, the average of all the tangent slopes.",
-  "description": "Samples of sin x on 0 to pi average toward 2 over pi, the arch's area becomes a rectangle of the same area, and below it the graph of minus cos x shows a secant line of that same slope.",
+  "summary": "A port of the video: the average of sin x on 0 to pi as the limit of sample averages becomes an integral over the width; through the antiderivative minus cos x it is the slope of a secant, the average of all the tangent slopes, and so for any f and its antiderivative F.",
+  "description": "Samples of sin x add up over their number and become rectangles of width dx; the area 2 over the width pi is the rise over run of minus cos x, whose tangent sweeps beneath; then the same for any f and its antiderivative F.",
   "level": "introductory",
   "sources": [
     {
@@ -16,6 +16,7 @@
     "url": "https://www.youtube.com/watch?v=FnJqaIESC2s"
   },
   "thumbnail": {
-    "time": 30.5
-  }
+    "time": 332
+  },
+  "narration": "video"
 }
