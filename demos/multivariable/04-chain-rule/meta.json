@@ -2,17 +2,13 @@
   "title": "The multivariable chain rule",
   "series": "multivariable",
   "order": 4,
-  "summary": "When the inputs of a function move along a path, the output changes at the rate of the gradient dotted with the velocity: each input's nudge contributes its partial derivative times its own rate, and the contributions add.",
-  "description": "A point runs round the unit circle on a floor while its lift runs along the surface z = x squared y above, and a graph below plots its height over time, with velocity and gradient arrows shown.",
+  "summary": "A nudge dt to the input causes nudges dx = (dx/dt) dt and dy = (dy/dt) dt in the plane; each changes f by its partial derivative times itself, and the two changes add. Dividing by dt gives the multivariable chain rule.",
+  "description": "Port of the blackboard video: x(t) and y(t) carry a number line t into the xy plane, f carries the plane to a line. A nudge dt makes dx and dy, each moves f by a partial derivative times itself, and the sum over dt is the chain rule.",
   "level": "intermediate",
   "sources": [
     {
       "file": "_2018/mvcr.py",
       "url": "https://github.com/3b1b/videos/blob/master/_2018/mvcr.py"
-    },
-    {
-      "file": "_2017/gradient.py",
-      "url": "https://github.com/3b1b/videos/blob/master/_2017/gradient.py"
     }
   ],
   "video": {
@@ -20,6 +16,7 @@
     "url": "https://www.youtube.com/watch?v=hFvBZf-Jx28"
   },
   "thumbnail": {
-    "time": 29
-  }
+    "time": 425
+  },
+  "narration": "video"
 }
