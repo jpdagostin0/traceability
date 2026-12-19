@@ -32,14 +32,14 @@ local function introduce_expression(scene, p)
   for _, pair in ipairs({ { pop_brace, 'size' }, { mass_brace, 'mass' } }) do
     local text = pair[1]:get_text('Population ' .. pair[2])
     text:to_edge(m.LEFT)
-    pair[1].text = text
+    pair[1].label = text
   end
 
   scene:play(m.Write(f_x))
   scene:wait()
   scene:play(m.Transform(f_x, f_t), m.FadeIn(t_expression, { run_time = 2, lag_ratio = 0.5 }))
   scene:play(m.Transform(f_x, P_t))
-  scene:play(m.GrowFromCenter(pop_brace), m.Write(pop_brace.text, { run_time = 2 }))
+  scene:play(m.GrowFromCenter(pop_brace), m.Write(pop_brace.label, { run_time = 2 }))
   scene:wait(2)
 
   p.func, p.pop_brace, p.t_expression = f_x, pop_brace, t_expression
@@ -53,7 +53,7 @@ local function introduce_pi_creatures(scene, p)
   for _ = 1, num_start_days do P.let_one_day_pass(scene, p) end
   scene:wait()
   scene:play(m.Transform(p.func, p.mass_function), m.Transform(p.pop_brace, p.mass_brace),
-    m.Transform(p.pop_brace.text, p.mass_brace.text))
+    m.Transform(p.pop_brace.label, p.mass_brace.label))
   scene:wait()
   for _ = 1, p.num_days - num_start_days do
     P.let_one_day_pass(scene, p)
@@ -82,7 +82,7 @@ local function ask_about_dM_dt(scene, p)
   local q = m.Tex('{dM', '\\over dt}', '=', '???')
   q:next_to(p.func, m.DOWN, m.LARGE_BUFF)
   q:to_edge(m.LEFT)
-  scene:play(m.FadeOut(p.pop_brace), m.FadeOut(p.pop_brace.text), m.Write(q))
+  scene:play(m.FadeOut(p.pop_brace), m.FadeOut(p.pop_brace.label), m.Write(q))
   scene:wait(3)
   for _, mob in ipairs({ q[1], q[2] }) do
     scene:play(m.Indicate(mob))
