@@ -1,0 +1,106 @@
+/* Narrated views: the subtitle over the render, the transcript the
+   browser translates, and the voice menu in the control bar. */
+.narration-transcript {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.narration-overlay {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-3) var(--space-3);
+  pointer-events: none;
+}
+
+.narration-subtitle {
+  max-width: min(46rem, 100%);
+  margin: 0;
+  text-align: center;
+}
+
+.narration-subtitle > span {
+  padding: var(--space-1) var(--space-2);
+  background: var(--mk-background);
+  color: var(--mk-foreground);
+  font-size: var(--text-lg);
+  line-height: 1.6;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.narration-status {
+  padding: var(--space-1) var(--space-2);
+  border: var(--border);
+  background: var(--mk-surface);
+  color: var(--mk-muted);
+  font-size: var(--text-sm);
+}
+
+.narration-menu {
+  position: relative;
+  display: inline-flex;
+}
+
+.narration-panel {
+  position: absolute;
+  right: 0;
+  z-index: 1060;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: 18rem;
+  max-width: 90vw;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border);
+  background: var(--mk-surface);
+  color: var(--mk-foreground);
+  font-size: var(--text-sm);
+  text-align: left;
+}
+
+.narration-panel.is-below {
+  top: calc(100% + var(--space-1));
+}
+
+.narration-panel.is-above {
+  bottom: calc(100% + var(--space-1));
+}
+
+.narration-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.narration-row .form-check-input {
+  margin: 0;
+}
+
+.narration-label {
+  flex: 0 0 3.5rem;
+  color: var(--mk-muted);
+}
+
+.narration-hint {
+  flex: none;
+  color: var(--mk-muted);
+}
+
+.narration-credit {
+  margin: 0;
+  color: var(--mk-muted);
+}
+
+.narration-error {
+  color: var(--mk-red-text);
+}

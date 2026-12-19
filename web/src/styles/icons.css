@@ -39,6 +39,14 @@
   content: '\f14a';
 }
 
+.bi-badge-cc::before {
+  content: '\f165';
+}
+
+.bi-badge-cc-fill::before {
+  content: '\f164';
+}
+
 .bi-book::before {
   content: '\f194';
 }
@@ -309,6 +317,14 @@
 
 .bi-upload::before {
   content: '\f603';
+}
+
+.bi-volume-mute::before {
+  content: '\f60d';
+}
+
+.bi-volume-up::before {
+  content: '\f611';
 }
 
 .bi-window-stack::before {
