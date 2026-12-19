@@ -5,7 +5,7 @@ use std::f32::consts::FRAC_PI_4;
 
 use bevy::camera::ScalingMode;
 use bevy::prelude::*;
-use bevy::render::view::Tonemapping;
+use bevy::render::view::{DebandDither, Tonemapping};
 use bevy_panorbit_camera::PanOrbitCamera;
 use pipeline_proto as proto;
 
@@ -108,6 +108,15 @@ impl Style {
             Tonemapping::KhronosPbrNeutral
         }
     }
+
+    /// Dithering only works with tone mapping, so flat colours go without.
+    pub fn deband_dither(&self) -> DebandDither {
+        if self.flat_shading {
+            DebandDither::Disabled
+        } else {
+            DebandDither::Enabled
+        }
+    }
 }
 
 /// Where an orthographic camera sits along its view direction, as
@@ -177,10 +186,15 @@ fn apply(
     model: Res<Model>,
     mut clear: ResMut<ClearColor>,
     mut materials: ResMut<Assets<StandardMaterial>>,
-    mut camera: Single<(&mut PanOrbitCamera, &mut Projection, &mut Tonemapping)>,
+    mut camera: Single<(
+        &mut PanOrbitCamera,
+        &mut Projection,
+        &mut Tonemapping,
+        &mut DebandDither,
+    )>,
 ) {
     clear.0 = style.background.unwrap_or(theme.background);
-    let (orbit, projection, tonemapping) = &mut *camera;
+    let (orbit, projection, tonemapping, dither) = &mut *camera;
     // `fit_frame` sets the field of view for the canvas.
     let wanted = style.projection(1.0);
     if std::mem::discriminant(&**projection) != std::mem::discriminant(&wanted) {
@@ -188,6 +202,7 @@ fn apply(
         orbit.force_update = true;
     }
     **tonemapping = style.tonemapping();
+    **dither = style.deband_dither();
     orbit.orbit_sensitivity = if style.orbit { 1.0 } else { 0.0 };
     for kind in Kind::ALL {
         if let Some(mut material) = materials.get_mut(model.material(kind)) {

@@ -165,6 +165,7 @@ fn start(
                 RenderTarget::Image(image.clone().into()),
                 projection,
                 style.tonemapping(),
+                style.deband_dither(),
                 request.pose.transform(style.orthographic),
                 layer.clone(),
             ))

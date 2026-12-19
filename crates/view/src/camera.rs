@@ -121,6 +121,7 @@ fn spawn(mut commands: Commands) {
         Camera3d::default(),
         style::Style::default().projection(1.0),
         style::Style::default().tonemapping(),
+        style::Style::default().deband_dither(),
         PanOrbitCamera {
             yaw: Some(YAW),
             pitch: Some(PITCH),
