@@ -1,0 +1,48 @@
+//! TeX the manim port passes through intact: environments (`bmatrix`) whose
+//! rows and columns are not the expression's line breaks and alignment, and
+//! text-mode macros (`\textcolor`) in TexText.
+
+use pipeline_script::Runtime;
+
+/// Loads `body` (with `m` the manim module) and returns what it printed.
+fn run(body: &str) -> Vec<String> {
+    let mut runtime = Runtime::new();
+    let source = format!("local m = require 'manim'\n{body}\nfunction pipeline.draw() end");
+    runtime
+        .load(&source)
+        .unwrap_or_else(|e| panic!("{e}\n{source}"));
+    runtime.take_logs()
+}
+
+#[test]
+fn environments_keep_their_rows_and_columns() {
+    let logs = run(r#"
+        local t = m.Tex('A = \\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}')
+        local text = t[1].text
+        print(#t.submobjects, text:find('aligned', 1, true) == nil, text:find('gathered', 1, true) == nil)
+        print(text:find('\\begin{bmatrix} 1 & 2 \\\\ 3 & 4 \\end{bmatrix}', 1, true) ~= nil)
+        -- A line break outside the environment still breaks the expression.
+        local two = m.Tex('x \\\\ \\left[\\begin{array}{c} 1 \\\\ 2 \\end{array}\\right]')
+        print(two[1].text:find('\\begin{gathered}', 1, true) ~= nil, two[1].text:find('\\begin{array}{c} 1 \\\\ 2', 1, true) ~= nil)
+    "#);
+    assert_eq!(logs[0], "1\ttrue\ttrue");
+    assert_eq!(logs[1], "true");
+    assert_eq!(logs[2], "true\ttrue");
+}
+
+#[test]
+fn tex_text_keeps_text_macros() {
+    let logs = run(r#"
+        local t = m.TexText('Area \\textcolor{yellow}{grows} by 50% \\textbf{here}')
+        print(t.text:find('\\textcolor{yellow}{grows}', 1, true) ~= nil, t.text:find('textbackslash', 1, true) == nil)
+        print(t.text:find('50\\%', 1, true) ~= nil, t.text:find('\\textbf{here}', 1, true) ~= nil)
+        local plain = m.TexText('a \\foo b')
+        print(plain.text)
+        local parts = m.TexText('Det is', '\\textcolor{red}{negative}', { arg_separator = ' ' })
+        print(parts[2].text:find('\\textcolor{red}{negative}', 1, true) ~= nil)
+    "#);
+    assert_eq!(logs[0], "true\ttrue");
+    assert_eq!(logs[1], "true\ttrue");
+    assert_eq!(logs[2], "a \\foo b");
+    assert_eq!(logs[3], "true");
+}

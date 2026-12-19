@@ -32,21 +32,59 @@ end
 -- with every other part in `\textcolor{transparent}{...}`: the layout (and
 -- so the part's place) is the whole expression's, the ink only the part's.
 
---- TeX special characters of plain text escaped for `\text{...}`.
-local function escape_text(s)
-  return (s:gsub('[\\{}#%%&_%$%^~]', function(c)
-    if c == '\\' then return '\\textbackslash ' end
-    if c == '^' then return '\\^{}' end
-    if c == '~' then return '\\~{}' end
-    return '\\' .. c
-  end))
+-- Text-mode macros TexText keeps (MathJax's textmacros typesets them inside
+-- `\\text{...}`); every other backslash is a literal one.
+local TEXT_MACROS = {
+  textcolor = true, color = true, textbf = true, textit = true, emph = true, underline = true,
+  textrm = true, textsf = true, texttt = true,
+}
+
+--- TeX special characters of plain text escaped for `\\text{...}`. With
+--- `macros`, TEXT_MACROS and the braces of their arguments stay TeX.
+local function escape_text(s, macros)
+  local out, i, raw, after = {}, 1, 0, false
+  while i <= #s do
+    local c = s:sub(i, i)
+    local name = macros and c == '\\' and s:match('^\\(%a+)', i)
+    if name and TEXT_MACROS[name] then
+      out[#out + 1] = '\\' .. name
+      i = i + 1 + #name
+      after = true
+    elseif after and c == '{' then
+      out[#out + 1] = c
+      raw = raw + 1
+      after = false
+      i = i + 1
+    elseif raw > 0 and c == '}' then
+      out[#out + 1] = c
+      raw = raw - 1
+      -- A second argument (`\\textcolor{red}{word}`) follows at once.
+      after = s:sub(i + 1, i + 1) == '{'
+      i = i + 1
+    else
+      if not c:match('%s') then after = false end
+      if c == '\\' then
+        out[#out + 1] = '\\textbackslash '
+      elseif c == '^' then
+        out[#out + 1] = '\\^{}'
+      elseif c == '~' then
+        out[#out + 1] = '\\~{}'
+      elseif c:match('[{}#%%&_%$]') then
+        out[#out + 1] = '\\' .. c
+      else
+        out[#out + 1] = c
+      end
+      i = i + 1
+    end
+  end
+  return table.concat(out)
 end
 
 --- A part of a TexText (text with `$...$` math) as math-mode TeX.
 local function text_to_math(s)
   local out, math = {}, false
   for run in (s .. '$'):gmatch('(.-)%$') do
-    if run ~= '' then out[#out + 1] = math and ('{' .. run .. '}') or ('\\text{' .. escape_text(run) .. '}') end
+    if run ~= '' then out[#out + 1] = math and ('{' .. run .. '}') or ('\\text{' .. escape_text(run, true) .. '}') end
     math = not math
   end
   return table.concat(out)
@@ -99,7 +137,9 @@ end
 --- braces that open or close in another part, and the `^`/`_` of a part
 --- that starts with a script (its first token is the script's content).
 local function split_part(src, text_mode)
-  local pieces, buf, depth, i = {}, {}, 0, 1
+  -- `depth` counts braces, `env` open environments: `\\` and `&` inside
+  -- either (a bmatrix's rows and columns) are content, not layout.
+  local pieces, buf, depth, env, i = {}, {}, 0, 0, 1
   local unmatched = text_mode and {} or unmatched_braces(src)
   local function flush()
     local content = table.concat(buf)
@@ -139,8 +179,13 @@ local function split_part(src, text_mode)
     local c = src:sub(i, i)
     if c == '\\' then
       local nxt = src:sub(i + 1, i + 1)
-      local over = depth == 0 and not text_mode and src:match('^\\over%f[%A]', i)
-      if nxt == '\\' and depth == 0 then
+      local over = depth == 0 and env == 0 and not text_mode and src:match('^\\over%f[%A]', i)
+      if src:match('^\\begin%s*{', i) then
+        env = env + 1
+      elseif src:match('^\\end%s*{', i) then
+        env = env - 1
+      end
+      if nxt == '\\' and depth == 0 and env == 0 then
         flush()
         pieces[#pieces + 1] = { layout = '\\\\' }
         i = i + 2
@@ -152,7 +197,7 @@ local function split_part(src, text_mode)
         buf[#buf + 1] = c .. nxt
         i = i + 2
       end
-    elseif c == '&' and depth == 0 and not text_mode then
+    elseif c == '&' and depth == 0 and env == 0 and not text_mode then
       flush()
       pieces[#pieces + 1] = { layout = '&' }
       i = i + 1
@@ -349,8 +394,12 @@ function M.TexText(...)
   local opts = {}
   if type(args[#args]) == 'table' then opts = table.remove(args) end
   if #args == 1 and not opts.tex_to_color_map and not args[1]:find('\\\\', 1, true) then
-    local m = M.Text(args[1], opts)
-    m.tex_string = args[1]
+    -- Text-mode macros (`\\textcolor`) take the TeX path: plain text would
+    -- show their backslashes.
+    local src, has_macro = args[1], false
+    for name in src:gmatch('\\(%a+)') do if TEXT_MACROS[name] then has_macro = true end end
+    local m = M.Text(has_macro and ('$' .. text_to_math(src) .. '$') or src, opts)
+    m.tex_string = src
     return m
   end
   return tex_parts(args, opts, true)
