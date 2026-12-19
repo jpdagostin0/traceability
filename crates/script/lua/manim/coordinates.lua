@@ -312,15 +312,25 @@ function Axes:get_riemann_rectangles(graph, opts)
   local group = M.VGroup()
   local n = floor((range[2] - range[1]) / dx + 0.5)
   local colors_list = M.color_gradient(opts.colors or { M.BLUE, M.GREEN }, max(n, 1))
+  -- The axes map coordinates linearly: one origin and two steps make every
+  -- corner (updaters rebuild hundreds of rectangles a frame).
+  local o = self:c2p(0, 0)
+  local ex, ey = self:c2p(1, 0) - o, self:c2p(0, 1) - o
+  local offset = opts.input_sample_type == 'right' and 1 or opts.input_sample_type == 'center' and 0.5 or 0
+  local style = { closed = true, stroke_color = opts.stroke_color or M.BLACK, stroke_width = opts.stroke_width or 1,
+    fill_opacity = opts.fill_opacity or 0.75 }
   for i = 0, n - 1 do
     local x = range[1] + i * dx
-    local sample = x + dx * (opts.input_sample_type == 'right' and 1 or opts.input_sample_type == 'center' and 0.5 or 0)
-    local y = f(sample)
-    local corners = { self:c2p(x, 0), self:c2p(x + dx, 0), self:c2p(x + dx, y), self:c2p(x, y) }
-    local rect = M.Polygon(corners[1], corners[2], corners[3], corners[4])
-    rect:set_stroke(opts.stroke_color or M.BLACK, opts.stroke_width or 1)
-    rect:set_fill(colors_list[i + 1], opts.fill_opacity or 0.75)
-    group:add(rect)
+    local y = f(x + dx * offset)
+    local pts = {}
+    for k, c in ipairs({ { x, 0 }, { x + dx, 0 }, { x + dx, y }, { x, y } }) do
+      local j = 3 * (k - 1)
+      pts[j + 1] = o[1] + ex[1] * c[1] + ey[1] * c[2]
+      pts[j + 2] = o[2] + ex[2] * c[1] + ey[2] * c[2]
+      pts[j + 3] = o[3] + ex[3] * c[1] + ey[3] * c[2]
+    end
+    style.fill_color = colors_list[i + 1]
+    group:add(vmobject(pts, style))
   end
   return group
 end

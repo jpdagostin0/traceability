@@ -28,19 +28,302 @@ function M.Text(text, opts)
   return m
 end
 
---- TeX math: the arguments are joined and typeset in math mode.
+-- TeX in parts. Each part is a text mobject drawing the whole expression
+-- with every other part in `\textcolor{transparent}{...}`: the layout (and
+-- so the part's place) is the whole expression's, the ink only the part's.
+
+--- TeX special characters of plain text escaped for `\text{...}`.
+local function escape_text(s)
+  return (s:gsub('[\\{}#%%&_%$%^~]', function(c)
+    if c == '\\' then return '\\textbackslash ' end
+    if c == '^' then return '\\^{}' end
+    if c == '~' then return '\\~{}' end
+    return '\\' .. c
+  end))
+end
+
+--- A part of a TexText (text with `$...$` math) as math-mode TeX.
+local function text_to_math(s)
+  local out, math = {}, false
+  for run in (s .. '$'):gmatch('(.-)%$') do
+    if run ~= '' then out[#out + 1] = math and ('{' .. run .. '}') or ('\\text{' .. escape_text(run) .. '}') end
+    math = not math
+  end
+  return table.concat(out)
+end
+
+--- The first TeX token of `s` (a character, a command or a braced group)
+--- and the rest.
+local function first_token(s)
+  local c = s:sub(1, 1)
+  if c == '\\' then
+    local cmd = s:match('^\\%a+') or s:sub(1, 2)
+    return cmd, s:sub(#cmd + 1)
+  elseif c == '{' then
+    local depth = 0
+    for i = 1, #s do
+      local d = s:sub(i, i)
+      if d == '{' then
+        depth = depth + 1
+      elseif d == '}' then
+        depth = depth - 1
+        if depth == 0 then return s:sub(1, i), s:sub(i + 1) end
+      end
+    end
+    return s, ''
+  end
+  return c, s:sub(2)
+end
+
+--- Positions of the braces in `src` that close or open outside it (a part
+--- like `{dA` of manim's `'{dA', '\\over', 'dx}'`).
+local function unmatched_braces(src)
+  local open, unmatched, i = {}, {}, 1
+  while i <= #src do
+    local c = src:sub(i, i)
+    if c == '\\' then
+      i = i + 1
+    elseif c == '{' then
+      open[#open + 1] = i
+    elseif c == '}' then
+      if #open > 0 then open[#open] = nil else unmatched[i] = true end
+    end
+    i = i + 1
+  end
+  for _, k in ipairs(open) do unmatched[k] = true end
+  return unmatched
+end
+
+--- Splits one part's source into layout tokens and content. Layout stays
+--- outside the colour groups: line breaks `\\`, alignment `&`, `\over`,
+--- braces that open or close in another part, and the `^`/`_` of a part
+--- that starts with a script (its first token is the script's content).
+local function split_part(src, text_mode)
+  local pieces, buf, depth, i = {}, {}, 0, 1
+  local unmatched = text_mode and {} or unmatched_braces(src)
+  local function flush()
+    local content = table.concat(buf)
+    buf = {}
+    if content:match('^%s*$') then
+      if content ~= '' and #pieces > 0 then pieces[#pieces + 1] = { layout = content } end
+      return
+    end
+    if text_mode then
+      pieces[#pieces + 1] = { content = text_to_math(content) }
+      return
+    end
+    while content ~= '' do
+      local script, rest = content:match('^%s*([%^_])%s*(.*)$')
+      if not script then
+        pieces[#pieces + 1] = { content = content }
+        return
+      end
+      local token
+      token, content = first_token(rest)
+      pieces[#pieces + 1] = { layout = script, script = true, content = token:match('^{(.*)}$') or token }
+      if content:match('^%s*$') then return end
+    end
+  end
+  while i <= #src do
+    local c = src:sub(i, i)
+    if c == '\\' then
+      local nxt = src:sub(i + 1, i + 1)
+      local over = depth == 0 and not text_mode and src:match('^\\over%f[%A]', i)
+      if nxt == '\\' and depth == 0 then
+        flush()
+        pieces[#pieces + 1] = { layout = '\\\\' }
+        i = i + 2
+      elseif over then
+        flush()
+        pieces[#pieces + 1] = { layout = '\\over ' }
+        i = i + #over
+      else
+        buf[#buf + 1] = c .. nxt
+        i = i + 2
+      end
+    elseif c == '&' and depth == 0 and not text_mode then
+      flush()
+      pieces[#pieces + 1] = { layout = '&' }
+      i = i + 1
+    elseif unmatched[i] then
+      flush()
+      pieces[#pieces + 1] = { layout = c }
+      i = i + 1
+    else
+      if c == '{' then depth = depth + 1 elseif c == '}' then depth = depth - 1 end
+      buf[#buf + 1] = c
+      i = i + 1
+    end
+  end
+  flush()
+  return pieces
+end
+
+--- The whole expression in math-mode TeX with part `shown` in the current
+--- colour and the others transparent (all shown when `shown` is true).
+local function compose(parts, shown, env)
+  local out = {}
+  for k, pieces in ipairs(parts) do
+    local color = (shown == true or shown == k) and 'currentColor' or 'transparent'
+    for _, p in ipairs(pieces) do
+      if p.script then
+        out[#out + 1] = p.layout .. '{\\textcolor{' .. color .. '}{' .. p.content .. '}}'
+      elseif p.layout then
+        out[#out + 1] = p.layout
+      else
+        out[#out + 1] = '\\textcolor{' .. color .. '}{' .. p.content .. '}'
+      end
+    end
+  end
+  local body = table.concat(out)
+  if env then body = '\\begin{' .. env .. '}' .. body .. '\\end{' .. env .. '}' end
+  return '$' .. body .. '$'
+end
+
+--- Breaks `strings` further at every occurrence of the keys of
+--- `tex_to_color_map` (longest first), as manim does, returning the parts and
+--- the colour of each (nil for none).
+local function split_by_map(strings, map)
+  if not map then return strings, {} end
+  local keys = {}
+  for k in pairs(map) do keys[#keys + 1] = k end
+  table.sort(keys, function(a, b) return #a > #b end)
+  local out, colors = {}, {}
+  for _, s in ipairs(strings) do
+    local i = 1
+    while i <= #s do
+      local best, best_key
+      for _, key in ipairs(keys) do
+        local at = s:find(key, i, true)
+        if at and (not best or at < best) then best, best_key = at, key end
+      end
+      if not best then
+        out[#out + 1] = s:sub(i)
+        break
+      end
+      if best > i then out[#out + 1] = s:sub(i, best - 1) end
+      out[#out + 1] = best_key
+      colors[#out] = map[best_key]
+      i = best + #best_key
+    end
+  end
+  return out, colors
+end
+
+--- TeX or text in parts: a group with one text mobject per string, laid out
+--- as the joined expression.
+local function tex_parts(strings, opts, text_mode)
+  local separator = opts.arg_separator or (text_mode and '' or ' ')
+  local colors
+  strings, colors = split_by_map(strings, opts.tex_to_color_map)
+  local parts, env = {}, nil
+  local has_break, has_align = false, false
+  for k, src in ipairs(strings) do
+    parts[k] = split_part(src, text_mode)
+    if k > 1 and separator ~= '' then
+      table.insert(parts[k], 1, { layout = text_mode and ('\\text{' .. escape_text(separator) .. '}') or separator })
+    end
+    for _, p in ipairs(parts[k]) do
+      if p.layout == '\\\\' then has_break = true elseif p.layout == '&' then has_align = true end
+    end
+  end
+  if has_align then env = 'aligned' elseif has_break then env = 'gathered' end
+  local size = (opts.font_size or 48) * FONT_UNIT
+  local whole = compose(parts, true, env)
+  local X0, Y0, X1, Y1 = pipeline.text.bounds(whole, size)
+  local cx, cy = (X0 + X1) / 2, (Y0 + Y1) / 2
+  local group = new_mobject('group')
+  group.tex_string = table.concat(strings, separator)
+  for k, src in ipairs(strings) do
+    local text = compose(parts, k, env)
+    local part = M.Text(text, { font_size = opts.font_size, color = colors[k] or opts.color, opacity = opts.opacity })
+    local x0, y0, x1, y1 = pipeline.text.bounds(text, size)
+    if x1 > x0 then
+      part:shift(I.vec((x0 + x1) / 2 - cx, (y0 + y1) / 2 - cy, 0))
+    else
+      -- No ink (spaces): a point at the part's place in the layout.
+      part.points = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0 }
+      part:shift(I.vec(x0 - cx, 0, 0))
+    end
+    part.tex_string = src
+    group:add(part)
+  end
+  return group
+end
+
+--- TeX math. One string (without `tex_to_color_map`) is one text mobject;
+--- several are a group of parts (manim's Tex / OldTex): `tex[i]`,
+--- `get_part_by_tex`, `set_color_by_tex`, and transforms between parts.
+--- Parts may split a group as manim's do (`'{dA', '\\over \\,', 'dx}'`);
+--- `\\`, `&` and `\over` at a part's top level are layout, and a part
+--- starting with `^` or `_` is that script.
 function M.Tex(...)
   local args = { ... }
   local opts = {}
   if type(args[#args]) == 'table' then opts = table.remove(args) end
-  return M.Text('$' .. table.concat(args, ' ') .. '$', opts)
+  if #args == 1 and not opts.tex_to_color_map and not args[1]:find('\\\\', 1, true) then
+    local m = M.Text('$' .. args[1] .. '$', opts)
+    m.tex_string = args[1]
+    return m
+  end
+  return tex_parts(args, opts, false)
 end
 M.MathTex = M.Tex
 M.OldTex = M.Tex
 
---- Text that may hold inline TeX between dollar signs.
-M.TexText = M.Text
-M.OldTexText = M.Text
+--- Text that may hold inline TeX between dollar signs. Several strings (or a
+--- line break `\\`, or `tex_to_color_map`) make a group of parts, as `M.Tex`.
+function M.TexText(...)
+  local args = { ... }
+  local opts = {}
+  if type(args[#args]) == 'table' then opts = table.remove(args) end
+  if #args == 1 and not opts.tex_to_color_map and not args[1]:find('\\\\', 1, true) then
+    local m = M.Text(args[1], opts)
+    m.tex_string = args[1]
+    return m
+  end
+  return tex_parts(args, opts, true)
+end
+M.OldTexText = M.TexText
+
+--- Whether part source `s` matches `tex`: containing it, or equal to it
+--- (surrounding spaces ignored) with `substring = false`.
+local function tex_matches(s, tex, substring)
+  if not s then return false end
+  if substring == false then return s:match('^%s*(.-)%s*$') == tex:match('^%s*(.-)%s*$') end
+  return s:find(tex, 1, true) ~= nil
+end
+
+--- The parts of a Tex or TexText whose source contains `tex` (or equals it
+--- with `opts.substring = false`), as a group.
+function Mobject:get_parts_by_tex(tex, opts)
+  local substring = opts
+  if type(opts) == 'table' then substring = opts.substring end
+  local found = M.VGroup()
+  for _, mob in ipairs(self:get_family()) do
+    if mob ~= self or #self.submobjects == 0 then
+      if tex_matches(mob.tex_string, tex, substring) and mob.kind ~= 'group' then found:add(mob) end
+    end
+  end
+  return found
+end
+
+--- The first part matching `tex` (see `get_parts_by_tex`), or nil.
+function Mobject:get_part_by_tex(tex, opts)
+  return self:get_parts_by_tex(tex, opts).submobjects[1]
+end
+
+--- Colours every part matching `tex` (see `get_parts_by_tex`).
+function Mobject:set_color_by_tex(tex, color, opts)
+  for _, part in ipairs(self:get_parts_by_tex(tex, opts).submobjects) do part:set_color(color) end
+  return self
+end
+
+--- Colours the parts named by the keys of `map`.
+function Mobject:set_color_by_tex_to_color_map(map, opts)
+  for tex, color in pairs(map) do self:set_color_by_tex(tex, color, opts) end
+  return self
+end
 
 --- `v` with `places` decimals (none for integers, else 2 by default).
 function M.format_number(v, places)

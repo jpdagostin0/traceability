@@ -222,6 +222,26 @@ function Mobject:arrange_in_grid(opts) end
 ---@param color manim.Color
 ---@return self
 function Mobject:set_color(color) end
+---Parts of a Tex/TexText whose source contains `tex` (equals it with
+---`substring = false`), as a group.
+---@param tex string
+---@param opts? { substring?: boolean }|boolean
+---@return manim.Mobject
+function Mobject:get_parts_by_tex(tex, opts) end
+---The first part matching `tex`, or nil.
+---@param tex string
+---@param opts? { substring?: boolean }|boolean
+---@return manim.Mobject?
+function Mobject:get_part_by_tex(tex, opts) end
+---@param tex string
+---@param color manim.Color
+---@param opts? { substring?: boolean }|boolean
+---@return self
+function Mobject:set_color_by_tex(tex, color, opts) end
+---@param map table<string, manim.Color>
+---@param opts? { substring?: boolean }|boolean
+---@return self
+function Mobject:set_color_by_tex_to_color_map(map, opts) end
 ---@return integer
 function Mobject:get_color() end
 ---@param ... manim.Color
@@ -298,6 +318,14 @@ function Mobject:increment_value(d) end
 ---@param samples? integer
 ---@return self
 function Mobject:make_smooth(samples) end
+---Takes `other`'s shape and style at once (manim's `become`).
+---@param other manim.Mobject
+---@return self
+function Mobject:become(other) end
+---Adds a filled arrow tip at the path's end (`at_start`: its start) as `self.tip`.
+---@param opts? { tip_length?: number, at_start?: boolean }
+---@return self
+function Mobject:add_tip(opts) end
 
 ---@class manim.NumberLine: manim.Mobject
 ---@field x_min number
@@ -406,9 +434,26 @@ function Axes:get_axis_labels(x_label, y_label) end
 ---@return manim.Mobject
 function Axes:get_secant_slope_group(x, graph, opts) end
 ---@param graph manim.Mobject
----@param opts? { x_range?: number[], dx?: number, input_sample_type?: 'left'|'right'|'center', colors?: manim.Color[], fill_opacity?: number, stroke_width?: number, stroke_color?: manim.Color }
+---@param opts? { x_range?: number[], x_min?: number, x_max?: number, dx?: number, input_sample_type?: 'left'|'right'|'center', colors?: manim.Color[], start_color?: manim.Color, end_color?: manim.Color, fill_opacity?: number, stroke_width?: number, stroke_color?: manim.Color }
 ---@return manim.Mobject
 function Axes:get_riemann_rectangles(graph, opts) end
+---Rectangle groups for `dx` halving `n_iterations` times from `opts.max_dx` (0.5).
+---@param graph manim.Mobject
+---@param n_iterations integer
+---@param opts? table Options of `get_riemann_rectangles`, plus `max_dx`.
+---@return manim.Mobject[]
+function Axes:get_riemann_rectangles_list(graph, n_iterations, opts) end
+---GraphScene's graph label: TeX beside the graph's point at `x_val`, in its colour.
+---@param graph manim.Mobject
+---@param label? string|manim.Mobject
+---@param opts? { x_val?: number, direction?: manim.Point, buff?: number, color?: manim.Color }
+---@return manim.Mobject
+function Axes:get_graph_label(graph, label, opts) end
+---The derivative of `graph`'s function, plotted by central differences.
+---@param graph manim.Mobject
+---@param opts? manim.StyleOpts|{ dx?: number }
+---@return manim.Mobject
+function Axes:get_derivative_graph(graph, opts) end
 ---@param graph manim.Mobject
 ---@param opts? { x_range?: number[], color?: manim.Color, fill_opacity?: number }
 ---@return manim.Mobject
@@ -517,6 +562,25 @@ function Scene:duration() end
 ---@param text string
 ---@return self
 function Scene:describe(text) end
+---Starts a named section of the timeline here (`t.timeline.sections`, ticks
+---on the timeline bar); `opts.source` is where it starts in the adapted video,
+---in seconds: the scene `sync`s to it first, and `just narrate` retimes the
+---video's captions onto the sections.
+---@param name string
+---@param opts? { source?: number }
+---@return self
+function Scene:section(name, opts) end
+---Plays leave their end states and waits do nothing, without taking time,
+---until `revert_to_original_skipping_status` (manim's `force_skipping`).
+---@return self
+function Scene:force_skipping() end
+---@return self
+function Scene:revert_to_original_skipping_status() end
+---Waits until the scene is as far past the last sourced section as the video
+---is past its start at `source` seconds; nothing when it already is.
+---@param source number
+---@return self
+function Scene:sync(source) end
 ---@param opts manim.CameraOpts
 ---@return self
 function Scene:set_camera_orientation(opts) end
@@ -944,8 +1008,9 @@ function m.Annulus(opts) end
 ---@param ... manim.Point|manim.StyleOpts
 ---@return manim.Mobject
 function m.Polygon(...) end
----@param n integer
----@param opts? { radius?: number, start_angle?: number, color?: manim.Color }
+---A regular polygon; `m.RegularPolygon({ n = 3, ... })` (manim's keywords) works too.
+---@param n integer|table
+---@param opts? { radius?: number, start_angle?: number, color?: manim.Color, stroke_color?: manim.Color, stroke_width?: number, fill_color?: manim.Color, fill_opacity?: number }
 ---@return manim.Mobject
 function m.RegularPolygon(n, opts) end
 ---@param opts? { radius?: number, color?: manim.Color }
@@ -984,15 +1049,23 @@ function m.ParametricFunction(f, opts) end
 ---@param opts? { font_size?: number, color?: manim.Color, opacity?: number }
 ---@return manim.Mobject
 function m.Text(text, opts) end
----@param text string
----@param opts? { font_size?: number, color?: manim.Color, opacity?: number }
+---@alias manim.TexOpts { font_size?: number, color?: manim.Color, opacity?: number, arg_separator?: string, tex_to_color_map?: table<string, manim.Color> }
+---Text with inline TeX (`$...$`). Several strings, a line break `\\\\` or
+---`tex_to_color_map` make a group of parts, as `m.Tex`; lines are centred.
+---@param ... string|manim.TexOpts
 ---@return manim.Mobject
-function m.TexText(text, opts) end
----TeX math; string arguments are joined, a trailing table holds options.
----@param ... string|{ font_size?: number, color?: manim.Color, opacity?: number }
+function m.TexText(...) end
+---TeX math. One string is one text mobject; several (or `tex_to_color_map`,
+---which splits at its keys) are a group of parts laid out as the joined
+---expression (`arg_separator`, a space by default): `tex[i]`,
+---`get_part_by_tex`, `set_color_by_tex`, transforms between parts. Parts may
+---split a group as manim's do (`'{dA', '\\over', 'dx}'`); `\\\\`, `&` and
+---`\\over` at a part's top level are layout, and a part starting with `^`/`_`
+---is that script.
+---@param ... string|manim.TexOpts
 ---@return manim.Mobject
 function m.Tex(...) end
----@param ... string|{ font_size?: number, color?: manim.Color, opacity?: number }
+---@param ... string|manim.TexOpts
 ---@return manim.Mobject
 function m.MathTex(...) end
 ---@class manim.MatrixOpts
@@ -1310,6 +1383,129 @@ function m.Succession(...) end
 ---@param run_time? number
 ---@return manim.Animation
 function m.Wait(run_time) end
+
+---Axes as GraphScene's `setup_axes()` builds them from its CONFIG (`x_min`,
+---`x_max`, `x_axis_width`, `x_tick_frequency`, `x_labeled_nums`,
+---`x_axis_label`, the same for y with `y_axis_height`, `axes_color`,
+---`graph_origin`, `exclude_zero_label`).
+---@param config? table
+---@return manim.Axes
+function m.GraphAxes(config) end
+---Moves every point by `f(x, y, z, t)` as `t` runs from 0 to 1.
+---@param f fun(x: number, y: number, z: number, t: number): number, number, number
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.Homotopy(f, mob, opts) end
+---A pulse running left to right through the mobject.
+---@param mob manim.Mobject
+---@param opts? { direction?: manim.Point, amplitude?: number, run_time?: number }
+---@return manim.Animation
+function m.ApplyWave(mob, opts) end
+
+---A pi creature stand-in (3b1b's character): a pi with eyes that look at things.
+---@class manim.PiCreature: manim.Mobject
+---@field body manim.Mobject
+---@field eyes manim.Mobject
+---@field pupils manim.Mobject
+---@field mode string
+local PiCreature = {}
+---@param mode string Recorded only: the stand-in has no faces.
+---@return self
+function PiCreature:change_mode(mode) end
+---@param target manim.Point|manim.Mobject
+---@return self
+function PiCreature:look_at(target) end
+---@param direction manim.Point
+---@return self
+function PiCreature:look(direction) end
+---@param mode string
+---@param target? manim.Point|manim.Mobject
+---@return self
+function PiCreature:change(mode, target) end
+---@param content string|manim.Mobject
+---@param opts? { kind?: 'speech'|'thought', fill_opacity?: number }
+---@return manim.Mobject
+function PiCreature:get_bubble(content, opts) end
+---@param opts? { color?: manim.Color, height?: number, flip?: boolean, mode?: string }
+---@return manim.PiCreature
+function m.PiCreature(opts) end
+---@param opts? { color?: manim.Color, height?: number }
+---@return manim.PiCreature
+function m.Randolph(opts) end
+---@param opts? { color?: manim.Color, height?: number, flip?: boolean }
+---@return manim.PiCreature
+function m.Mortimer(opts) end
+---@param creature manim.PiCreature
+---@param opts? { run_time?: number }
+---@return manim.Animation
+function m.Blink(creature, opts) end
+---A speech bubble around `content`, its tail at `opts.at`.
+---@param content string|manim.Mobject
+---@param opts? { at?: manim.Point, direction?: manim.Point, fill_opacity?: number }
+---@return manim.Mobject
+function m.SpeechBubble(content, opts) end
+m.ThoughtBubble = m.SpeechBubble
+---TeacherStudentsScene's staging inside a scene.
+---@class manim.TeacherStudents
+---@field teacher manim.PiCreature
+---@field students manim.Mobject
+local TeacherStudents = {}
+---@return self
+function TeacherStudents:enter(run_time) end
+---@return self
+function TeacherStudents:exit(run_time) end
+---@param content string|manim.Mobject
+---@param opts? { target_mode?: string, run_time?: number }
+---@return manim.Mobject
+function TeacherStudents:teacher_says(content, opts) end
+---@param content string|manim.Mobject
+---@param opts? { index?: integer, target_mode?: string, run_time?: number }
+---@return manim.Mobject
+function TeacherStudents:student_says(content, opts) end
+---@return self
+function TeacherStudents:remove_bubbles(run_time) end
+---@param target manim.Point|manim.Mobject
+---@param opts? { who?: manim.PiCreature[], run_time?: number }
+---@return self
+function TeacherStudents:look_at(target, opts) end
+---@param modes string[]
+---@param opts? { look_at?: manim.Point|manim.Mobject, run_time?: number }
+---@return self
+function TeacherStudents:play_student_changes(modes, opts) end
+---@param creature? manim.PiCreature
+---@return self
+function TeacherStudents:blink(creature) end
+---@return manim.PiCreature
+function TeacherStudents:get_teacher() end
+---@return manim.PiCreature[]
+function TeacherStudents:get_students() end
+---@return manim.Mobject
+function TeacherStudents:get_pi_creatures() end
+---@param scene manim.Scene
+---@param opts? { height?: number }
+---@return manim.TeacherStudents
+function m.TeacherStudents(scene, opts) end
+---@param opts? { width?: number, color?: manim.Color }
+---@return manim.Mobject
+function m.VideoIcon(opts) end
+---@param opts? { num_videos?: integer, width?: number }
+---@return manim.Mobject
+function m.VideoSeries(opts) end
+---@param opts? { length?: number, color?: manim.Color }
+---@return manim.Mobject
+function m.Car(opts) end
+---@param car manim.Mobject
+---@param point manim.Point
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.MoveCar(car, point, opts) end
+---Plays 3b1b's opening quote: the quote fades in, then the author is written.
+---@param scene manim.Scene
+---@param config { quote: string[], quote_arg_separator?: string, highlighted_quote_terms?: table<string, manim.Color>, author: string, run_time?: number, wait?: number, font_size?: number }
+---@return manim.Mobject quote
+---@return manim.Mobject author
+function m.play_opening_quote(scene, config) end
 
 m.OldTex = m.Tex
 m.OldTexText = m.TexText

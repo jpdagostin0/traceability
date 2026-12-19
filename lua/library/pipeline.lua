@@ -1124,6 +1124,20 @@ pipeline.text = {}
 ---@return number # Height in world units.
 function pipeline.text.measure(text, size) end
 
+---The box of the text's ink, relative to its start on the baseline.
+---
+---Unlike `measure` this says where the ink lies: invisible parts
+---(`\\phantom{...}`) take their space without ink, so the box of
+---`'$a + \\phantom{b}$'` is the box of `a +` within the layout of
+---`a + b`. `pl:text` centres the ink box on the point it draws at.
+---@param text string Text with inline TeX between dollar signs.
+---@param size? number One em in world units, as `pl:text`'s `size`.
+---@return number # Left edge in world units.
+---@return number # Bottom edge (below the baseline is negative).
+---@return number # Right edge.
+---@return number # Top edge.
+function pipeline.text.bounds(text, size) end
+
 ---Time and keyframed tracks. Frames are evaluated in any order, so read the
 ---time from here rather than counting frames.
 ---@class pipeline.timeline
@@ -1290,6 +1304,16 @@ function pipeline.timeline.get(name, time) end
 ---@class Config.timeline
 ---Whether playback starts over at the end of the timeline.
 ---@field loop boolean
+
+---@class Config.timeline
+---Named sections of the timeline, shown as ticks on its bar.
+---
+---A list of `{ time = 95, name = 'Unwrapping the rings' }` (seconds),
+---optionally with `source`: the time in the adapted video where the
+---section starts, which caption retiming tools read. Long scenes use
+---them so viewers can find their way; manim scenes set them with
+---`scene:section(name)`.
+---@field sections table[]
 
 ---@class Config.surface
 ---Default tessellation of surfaces as { nu, nv } quads.

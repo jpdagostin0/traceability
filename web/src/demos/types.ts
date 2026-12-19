@@ -32,6 +32,11 @@ export const chapterMeta = z.object({
   /** The moment the gallery card shows; without a camera the scene's keyframes decide. */
   thumbnail: z.object({ time: number.refine((t) => t >= 0, 'must not be negative'), camera: cameraPose.optional() }),
   draft: z.boolean().optional(),
+  /**
+   * `"video"`: `narration.vtt` is the adapted video's own words (its captions
+   * retimed onto the scene), which may run at up to 4.5 words per second.
+   */
+  narration: z.literal('video').optional(),
 });
 export type ChapterMeta = z.infer<typeof chapterMeta>;
 

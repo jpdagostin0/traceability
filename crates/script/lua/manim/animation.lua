@@ -31,9 +31,11 @@ local function anim_class(base)
   return c
 end
 
---- A snapshot of a leaf's state.
+--- A snapshot of a leaf's state. Point arrays are never changed in place
+--- (`apply_points` makes new ones), so snapshots share them: a long scene
+--- keeps one array per distinct shape, not one per checkpoint.
 local function snapshot(leaf)
-  local s = { points = copy_array(leaf.points), source = leaf }
+  local s = { points = leaf.points, source = leaf }
   for _, key in ipairs(STATE_KEYS) do s[key] = leaf[key] end
   s.builder = leaf.builder
   s.tube = leaf.tube
@@ -49,8 +51,9 @@ end
 --- Copies a snapshot's state back onto its leaf.
 local function restore_leaf(leaf, s)
   for _, key in ipairs(STATE_KEYS) do leaf[key] = s[key] end
-  leaf.points = copy_array(s.points)
+  leaf.points = s.points
   leaf.version = (leaf.version or 0) + 1
+  if not I.drawing then I.mark_dirty(leaf) end
 end
 
 --- Alpha of submobject `i` of `n` with `lag` (manim's lag_ratio).
@@ -189,7 +192,8 @@ local function center_of(states)
   return (lo + hi) / 2
 end
 
---- Pairs the leaf states of two families, padding the shorter one.
+--- Pairs the leaf states of two families, padding the shorter one, each
+--- pair resampled to the same number of points once (not every frame).
 local function align_families(from, to)
   local a, b = {}, {}
   local n = max(#from, #to)
@@ -198,7 +202,7 @@ local function align_families(from, to)
     local s, t = from[i], to[i]
     if not s then s = collapsed(t, ca) s.source = nil end
     if not t then t = collapsed(s, cb) end
-    a[i], b[i] = s, t
+    a[i], b[i] = align_pair(s, t)
   end
   return a, b
 end
@@ -261,6 +265,9 @@ function Transform:_begin(scene)
 end
 
 function Transform:_finish()
+  -- A rate function that ends where it began (there_and_back, wiggle)
+  -- leaves the mobject as it was, as in manim.
+  if math.abs(self.rate_func(1)) < 1e-9 then return end
   -- The mobject takes the target's shape, leaf by leaf.
   local leaves = self.mobject:family_leaves()
   local targets = self:_target():family_leaves()
@@ -862,6 +869,34 @@ function Group:_states(alpha)
     for _, state in ipairs(child:_states(child.rate_func(local_alpha))) do out[#out + 1] = state end
   end
   return out
+end
+
+--- Moves every point of the mobject by `f(x, y, z, t)` (returning the new
+--- x, y, z) as `t` runs from 0 to 1; the mobject ends as `f(..., 1)` leaves
+--- it (manim's Homotopy).
+function M.Homotopy(f, mob, opts)
+  local a = M.UpdateFromAlphaFunc(mob, function(c, t)
+    c:apply_function(function(p)
+      local x, y, z = f(p[1], p[2], p[3], t)
+      return vec(x, y, z)
+    end)
+  end, opts)
+  return a
+end
+
+--- A pulse running left to right through the mobject, nudging its points
+--- `amplitude` (0.2) along `direction` (UP) and back (manim's ApplyWave).
+function M.ApplyWave(mob, opts)
+  opts = opts or {}
+  local lo, hi = mob:get_bounds()
+  local left, right = lo[1], hi[1]
+  local nudge = tovec(opts.direction or M.UP) * (opts.amplitude or 0.2)
+  local o = { run_time = opts.run_time or 1, rate_func = M.linear }
+  return M.Homotopy(function(x, y, z, t)
+    local alpha = right > left and (x - left) / (right - left) or 0
+    local k = M.there_and_back(t ^ math.exp(2 * (alpha - 0.5)))
+    return x + nudge[1] * k, y + nudge[2] * k, z + nudge[3] * k
+  end, mob, o)
 end
 
 --- Does nothing for its run time (a pause inside a group).

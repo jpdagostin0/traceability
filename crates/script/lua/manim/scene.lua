@@ -33,7 +33,12 @@ function M.Scene(opts)
     },
     ambient = {},
     params = {},
+    -- Leaves changed since the last checkpoint, and how much of the
+    -- registry (mobjects made) checkpoints have seen.
+    dirty = {},
+    registry_seen = 0,
   }, Scene)
+  I.dirty_sets[#I.dirty_sets + 1] = s.dirty
   I.frame_radii = { s.frame_width / 2, s.frame_height / 2 }
   s:_checkpoint()
   return s
@@ -136,25 +141,46 @@ function Scene:clear()
   return self
 end
 
---- Records which leaves are drawn from now on and snapshots the changed ones.
-function Scene:_checkpoint()
-  self.settled = false
-  for _, leaf in ipairs(I.registry) do
-    if leaf.kind ~= 'group' then
-      local history = self.histories[leaf]
-      if not history then
-        history = {}
-        self.histories[leaf] = history
-      end
-      local last = history[#history]
-      if not last or last.version ~= leaf.version then
-        local s = snapshot(leaf)
-        s.version = leaf.version
-        s.time = self.time
-        if last and last.time == self.time then history[#history] = s else history[#history + 1] = s end
-      end
+--- Whether snapshot `s` already holds `leaf`'s state: the same points
+--- array (they are copy on write) and the same state fields.
+local function same_state(s, leaf)
+  if s.points ~= leaf.points then return false end
+  for _, key in ipairs(I.STATE_KEYS) do
+    local a, b = s[key], leaf[key]
+    if a ~= b then
+      if type(a) ~= 'table' or type(b) ~= 'table' or #a ~= #b then return false end
+      for i = 1, #a do if a[i] ~= b[i] then return false end end
     end
   end
+  return true
+end
+
+--- Snapshots `leaf` into its history if it changed.
+function Scene:_record(leaf)
+  if leaf.kind == 'group' then return end
+  local history = self.histories[leaf]
+  if not history then
+    history = {}
+    self.histories[leaf] = history
+  end
+  local last = history[#history]
+  if last and (last.version == leaf.version or same_state(last, leaf)) then
+    last.version = leaf.version
+    return
+  end
+  local s = snapshot(leaf)
+  s.version = leaf.version
+  s.time = self.time
+  if last and last.time == self.time then history[#history] = s else history[#history + 1] = s end
+end
+
+--- Records which leaves are drawn from now on and snapshots the changed
+--- ones. Only leaves with a use get a history: those drawn now, drawn
+--- before, and value trackers (read by `always_redraw`); a leaf that joins
+--- later is snapshotted when it does. Animation targets and other helpers
+--- never drawn keep no history.
+function Scene:_checkpoint()
+  self.settled = false
   local leaves = {}
   local seen = {}
   for _, mob in ipairs(self.mobjects) do
@@ -164,6 +190,21 @@ function Scene:_checkpoint()
         leaves[#leaves + 1] = leaf
       end
     end
+  end
+  local histories = self.histories
+  local function wanted(leaf) return seen[leaf] or histories[leaf] or leaf.kind == 'value' end
+  local registry = I.registry
+  for i = self.registry_seen + 1, #registry do
+    if wanted(registry[i]) then self:_record(registry[i]) end
+  end
+  self.registry_seen = #registry
+  local dirty = self.dirty
+  for leaf in pairs(dirty) do
+    if wanted(leaf) then self:_record(leaf) end
+    dirty[leaf] = nil
+  end
+  for _, leaf in ipairs(leaves) do
+    if not histories[leaf] then self:_record(leaf) end
   end
   local index = {}
   for i, leaf in ipairs(leaves) do index[leaf] = i end
@@ -207,6 +248,15 @@ function Scene:play(...)
     opts = table.remove(args)
   end
   if #args == 0 then return self end
+  if self.skipping then
+    -- manim's skipping: the animations' end states, no time passes.
+    for _, a in ipairs(args) do
+      a:_begin(self)
+      a:_finish(self)
+    end
+    self:_checkpoint()
+    return self
+  end
   -- As in manim, a run time given to `play` is every animation's; without
   -- one each keeps its own and the play lasts as long as the longest.
   local run_time = opts.run_time
@@ -236,9 +286,25 @@ function Scene:play(...)
 end
 
 function Scene:wait(duration)
+  if self.skipping then return self end
   self:_checkpoint()
   self.time = self.time + (duration or 1)
   self:_checkpoint()
+  return self
+end
+
+--- Starts skipping (manim's `force_skipping`): plays leave their end
+--- states and waits do nothing, without taking time, until
+--- `revert_to_original_skipping_status`. Ports use it to reach the end of an
+--- earlier scene that a later one continues from.
+function Scene:force_skipping()
+  self.skipping = true
+  return self
+end
+
+--- Stops skipping.
+function Scene:revert_to_original_skipping_status()
+  self.skipping = false
   return self
 end
 
@@ -342,19 +408,70 @@ function Scene:_pose(c, time)
   return { time = time, focus = { f[1], f[2], f[3] }, yaw = yaw, pitch = pitch, radius = radius }
 end
 
---- Camera keyframes for `t.camera`, sampled where the camera moves.
+--- Camera keyframes for `t.camera`: samples every 1/15 s while the camera
+--- moves, and a key just outside each move so the spline holds still
+--- between moves. A long scene with a few moves stays a few keys, not one
+--- per frame of the whole timeline.
 function Scene:camera_keys()
-  local keys = { self:_pose(self:camera_at(0), 0) }
-  local moving = #self.ambient > 0
-  for _, e in ipairs(self.camera_events) do if e.t1 > 0 then moving = true end end
-  if not moving then return keys end
   local step = 1 / 15
-  local n = math.ceil(self.time / step)
-  for i = 1, n do
-    local t = min(self.time, i * step)
-    keys[#keys + 1] = self:_pose(self:camera_at(t), t)
+  local moves = {}
+  for _, e in ipairs(self.camera_events) do
+    if e.t1 > e.t0 then
+      moves[#moves + 1] = { e.t0, e.t1 }
+    elseif e.t1 > 0 then
+      -- A jump: one step to get there.
+      moves[#moves + 1] = { max(0, e.t1 - step), e.t1 }
+    end
+  end
+  for _, r in ipairs(self.ambient) do moves[#moves + 1] = { r.t0, r.t1 or self.time } end
+  table.sort(moves, function(a, b) return a[1] < b[1] end)
+  local merged = {}
+  for _, m in ipairs(moves) do
+    local last = merged[#merged]
+    if last and m[1] <= last[2] + 2 * step then last[2] = max(last[2], m[2]) else merged[#merged + 1] = { m[1], m[2] } end
+  end
+  local keys = { self:_pose(self:camera_at(0), 0) }
+  local function key(t)
+    t = min(self.time, max(0, t))
+    if t > keys[#keys].time + 1e-9 then keys[#keys + 1] = self:_pose(self:camera_at(t), t) end
+  end
+  for _, m in ipairs(merged) do
+    key(m[1] - step)
+    local n = math.ceil((m[2] - m[1]) / step)
+    for i = 0, n do key(m[1] + (m[2] - m[1]) * i / max(1, n)) end
+    key(m[2] + step)
   end
   return keys
+end
+
+--- Waits until the scene is in step with time `source` of the video it
+--- adapts: as long after the last section with a `source` as the video
+--- runs between the two (scenes play their animations quicker than videos
+--- show them, and a narration retimed from the video's captions needs the
+--- video's pace). Does nothing when the scene is already that far.
+function Scene:sync(source)
+  local anchor = self.source_anchor
+  if anchor then
+    local due = anchor.time + (source - anchor.source)
+    if due > self.time + 1e-9 then self:wait(due - self.time) end
+  end
+  return self
+end
+
+--- Starts a named section of the timeline here (`t.timeline.sections`,
+--- ticks on the timeline bar). `opts.source` is where the section starts in
+--- the video the scene adapts, in seconds: the scene first `sync`s to it,
+--- and caption retiming (`just narrate`) maps the video's captions onto
+--- the sections.
+function Scene:section(name, opts)
+  local source = opts and opts.source
+  if source then
+    self:sync(source)
+    self.source_anchor = { time = self.time, source = source }
+  end
+  self.sections = self.sections or {}
+  self.sections[#self.sections + 1] = { time = self.time, name = name, source = source }
+  return self
 end
 
 --- Whether the view keeps the whole frame in sight on any canvas: `fit`
@@ -385,6 +502,7 @@ function Scene:configure(t)
   if self.description then t.description = self.description end
   t.timeline.duration = self.time > 0 and self.time or 1
   t.timeline.loop = false
+  if self.sections then t.timeline.sections = self.sections end
   if self.three_d then
     t.view = { projection = 'perspective', orbit = true, grid = false, shading = 'lit',
       background = self.background or nil }
@@ -436,17 +554,27 @@ function Scene:_prepare(t)
   end
   local frame = { leaves = checkpoint_at(self.checkpoints, t).leaves, active = self:_active(t) }
   local claimed_by, states_of, now = {}, {}, {}
-  for _, seg in ipairs(frame.active) do
-    for _, a in ipairs(seg.animations) do
-      -- Each animation runs over its own run time from the play's start.
-      local raw = a.run_time > 0 and (t - seg.t0) / a.run_time or 1
-      local states = a:_states(a.rate_func(max(0, min(1, raw))))
-      states_of[a] = states
-      for leaf, owner in pairs(seg.claims) do if owner == a then claimed_by[leaf] = a end end
-      for _, s in ipairs(states) do if s.source then now[s.source] = s end end
-    end
-  end
   local scene = self
+  -- Animations build mobjects while they compute states (updaters,
+  -- transform targets): like `always_redraw` builders while drawing, those
+  -- are not registered or marked changed, and mobject queries answer for
+  -- time `t`, or every frame of playback would add to the timeline.
+  local previous = I.drawing
+  I.drawing = previous or { time = t, state_of = function(leaf) return scene:_history_state(leaf, t) end }
+  local ok, err = pcall(function()
+    for _, seg in ipairs(frame.active) do
+      for _, a in ipairs(seg.animations) do
+        -- Each animation runs over its own run time from the play's start.
+        local raw = a.run_time > 0 and (t - seg.t0) / a.run_time or 1
+        local states = a:_states(a.rate_func(max(0, min(1, raw))))
+        states_of[a] = states
+        for leaf, owner in pairs(seg.claims) do if owner == a then claimed_by[leaf] = a end end
+        for _, s in ipairs(states) do if s.source then now[s.source] = s end end
+      end
+    end
+  end)
+  I.drawing = previous
+  if not ok then error(err, 0) end
   frame.claimed_by, frame.states_of = claimed_by, states_of
   frame.reader = {
     time = t,

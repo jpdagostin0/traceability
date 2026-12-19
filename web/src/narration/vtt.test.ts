@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseNarration } from './vtt';
+import { adaptedWordsPerSecond, parseNarration } from './vtt';
 
 const vtt = (...cues: string[]) => ['WEBVTT', ...cues].join('\n\n') + '\n';
 
@@ -25,5 +25,11 @@ describe('parseNarration', () => {
     expect(problems.join('\n')).toMatch(/overlaps/);
     expect(problems.join('\n')).toMatch(/maths as words/);
     expect(problems.join('\n')).toMatch(/not greater than start/);
+  });
+
+  it('takes a higher rate limit for adapted narration', () => {
+    const fast = vtt('00:00.000 --> 00:02.000\none two three four five six seven eight');
+    expect(parseNarration(fast).problems.join('\n')).toMatch(/at most 3$/);
+    expect(parseNarration(fast, adaptedWordsPerSecond).problems).toEqual([]);
   });
 });

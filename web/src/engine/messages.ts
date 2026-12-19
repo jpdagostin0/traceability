@@ -174,6 +174,10 @@ export function decodeInfo(response: ScriptResponse): ScriptInfo {
     tracks,
     camera,
     params: Array.from({ length: info.paramsLength() }, (_, i) => decodeParam(info.params(i)!)),
+    sections: Array.from({ length: info.sectionsLength() }, (_, i) => {
+      const section = info.sections(i)!;
+      return { time: section.time(), name: section.name() };
+    }),
   };
 }
 

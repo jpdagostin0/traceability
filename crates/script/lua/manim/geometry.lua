@@ -39,6 +39,32 @@ function M.VMobject(points, opts)
 end
 
 --- A smooth path through the points (Catmull-Rom), sampled finely.
+--- Adds an arrow tip (a filled triangle of `opts.tip_length`, 0.35) at the
+--- end of the path, pointing along its last stretch; `opts.at_start` puts
+--- it at the start instead. The tip is a submobject (`self.tip`).
+function VMobject:add_tip(opts)
+  opts = opts or {}
+  local p = self.points
+  local n = #p / 3
+  if n < 2 then return self end
+  local i, j = n, n - 1
+  if opts.at_start then i, j = 1, 2 end
+  local tip_point = vec(p[3 * i - 2], p[3 * i - 1], p[3 * i])
+  local before = vec(p[3 * j - 2], p[3 * j - 1], p[3 * j])
+  local d = tip_point - before
+  if I.norm(d) < 1e-12 then return self end
+  d = I.normalize(d)
+  local L = opts.tip_length or 0.35
+  local side = vec(-d[2], d[1], 0) * (L / 2)
+  local base = tip_point - d * L
+  local color = self.stroke_color or I.rgb(M.WHITE)
+  local tip = M.Polygon(tip_point, base + side, base - side,
+    { stroke_width = 0, fill_color = color, fill_opacity = 1 })
+  self.tip = tip
+  self:add(tip)
+  return self
+end
+
 function VMobject:make_smooth(samples)
   local pts = {}
   local n = count(self.points)
@@ -203,6 +229,8 @@ function M.Polygon(...)
 end
 
 function M.RegularPolygon(n, opts)
+  -- manim's keyword form: RegularPolygon({ n = 3, ... }).
+  if type(n) == 'table' then n, opts = n.n or 6, n end
   opts = opts or {}
   local pts = {}
   local start = opts.start_angle or (n % 2 == 0 and 0 or PI / 2)
@@ -211,7 +239,8 @@ function M.RegularPolygon(n, opts)
     pts[#pts + 1] = vec(cos(a), sin(a), 0)
   end
   local p = M.Polygon(unpack(pts))
-  p:set_stroke(opts.color or M.BLUE)
+  p:set_stroke(opts.stroke_color or opts.color or M.BLUE, opts.stroke_width)
+  if opts.fill_color or opts.fill_opacity then p:set_fill(opts.fill_color or opts.color, opts.fill_opacity) end
   if opts.radius then p:scale(opts.radius) end
   return p
 end

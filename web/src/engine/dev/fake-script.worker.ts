@@ -168,7 +168,7 @@ function handle(bytes: Uint8Array): Uint8Array {
         const param = Param.endParam(b);
         const params = ScriptInfo.createParamsVector(b, [param]);
         const description = b.createString('A torus whose tube swells and shrinks over the timeline.');
-        return ScriptInfo.createScriptInfo(b, b.createString('Breathing torus'), duration, 30, true, tracks, 0, params, description);
+        return ScriptInfo.createScriptInfo(b, b.createString('Breathing torus'), duration, 30, true, tracks, 0, params, description, 0);
       });
     case ScriptRequestBody.Evaluate: {
       const evaluate = request.body(new Evaluate()) as Evaluate;

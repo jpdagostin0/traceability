@@ -78,6 +78,13 @@ table CameraKeyframe {
   pose: CameraPose;
 }
 
+/// A named section of the timeline (`t.timeline.sections`).
+table Section {
+  /// Seconds from the start of the timeline.
+  time: double;
+  name: string (required);
+}
+
 /// A scene parameter declared in `t.params`, shown on the page as a slider
 /// (`Number`), a checkbox (`Boolean`) or a choice (`Choice`).
 table Param {
@@ -109,6 +116,8 @@ table ScriptInfo {
   /// What the scene shows, in a sentence or two: the text alternative of the
   /// render; empty when the script gives none.
   description: string;
+  /// Timeline sections sorted by time; empty when the script sets none.
+  sections: [Section];
 }
 
 /// Indexed triangle list. All vertex arrays have the same length.

@@ -28,6 +28,7 @@ impl<'a> ScriptInfo<'a> {
     pub const VT_CAMERA: ::flatbuffers::VOffsetT = 14;
     pub const VT_PARAMS: ::flatbuffers::VOffsetT = 16;
     pub const VT_DESCRIPTION: ::flatbuffers::VOffsetT = 18;
+    pub const VT_SECTIONS: ::flatbuffers::VOffsetT = 20;
 
     #[inline]
     pub unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
@@ -42,6 +43,7 @@ impl<'a> ScriptInfo<'a> {
         let mut builder = ScriptInfoBuilder::new(_fbb);
         builder.add_fps(args.fps);
         builder.add_duration(args.duration);
+        if let Some(x) = args.sections { builder.add_sections(x); }
         if let Some(x) = args.description { builder.add_description(x); }
         if let Some(x) = args.params { builder.add_params(x); }
         if let Some(x) = args.camera { builder.add_camera(x); }
@@ -70,6 +72,9 @@ impl<'a> ScriptInfo<'a> {
         let description = self.description().map(|x| {
             alloc::string::ToString::to_string(x)
         });
+        let sections = self.sections().map(|x| {
+            x.iter().map(|t| t.unpack()).collect()
+        });
         ScriptInfoT {
             title,
             duration,
@@ -79,6 +84,7 @@ impl<'a> ScriptInfo<'a> {
             camera,
             params,
             description,
+            sections,
         }
     }
 
@@ -150,6 +156,15 @@ impl<'a> ScriptInfo<'a> {
         // which contains a valid value in this slot
         unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<&str>>(ScriptInfo::VT_DESCRIPTION, None)}
     }
+
+    /// Timeline sections sorted by time; empty when the script sets none.
+    #[inline]
+    pub fn sections(&self) -> Option<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<Section<'a>>>> {
+        // Safety:
+        // Created from valid Table for this object
+        // which contains a valid value in this slot
+        unsafe { self._tab.get::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<Section>>>>(ScriptInfo::VT_SECTIONS, None)}
+    }
 }
 
 impl ::flatbuffers::Verifiable for ScriptInfo<'_> {
@@ -166,6 +181,7 @@ impl ::flatbuffers::Verifiable for ScriptInfo<'_> {
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<CameraKeyframe>>>>("camera", Self::VT_CAMERA, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<Param>>>>("params", Self::VT_PARAMS, false)?
             .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("description", Self::VT_DESCRIPTION, false)?
+            .visit_field::<::flatbuffers::ForwardsUOffset<::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<Section>>>>("sections", Self::VT_SECTIONS, false)?
             .finish();
         Ok(())
     }
@@ -180,6 +196,7 @@ pub struct ScriptInfoArgs<'a> {
     pub camera: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<CameraKeyframe<'a>>>>>,
     pub params: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<Param<'a>>>>>,
     pub description: Option<::flatbuffers::WIPOffset<&'a str>>,
+    pub sections: Option<::flatbuffers::WIPOffset<::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<Section<'a>>>>>,
 }
 
 impl<'a> Default for ScriptInfoArgs<'a> {
@@ -194,6 +211,7 @@ impl<'a> Default for ScriptInfoArgs<'a> {
             camera: None,
             params: None,
             description: None,
+            sections: None,
         }
     }
 }
@@ -245,6 +263,11 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> ScriptInfoBuilder<'a, 'b, A> 
     }
 
     #[inline]
+    pub fn add_sections(&mut self, sections: ::flatbuffers::WIPOffset<::flatbuffers::Vector<'b , ::flatbuffers::ForwardsUOffset<Section<'b >>>>) {
+        self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(ScriptInfo::VT_SECTIONS, sections);
+    }
+
+    #[inline]
     pub fn new(_fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> ScriptInfoBuilder<'a, 'b, A> {
         let start = _fbb.start_table();
         ScriptInfoBuilder {
@@ -271,6 +294,7 @@ impl ::core::fmt::Debug for ScriptInfo<'_> {
         ds.field("camera", &self.camera());
         ds.field("params", &self.params());
         ds.field("description", &self.description());
+        ds.field("sections", &self.sections());
         ds.finish()
     }
 }
@@ -286,6 +310,7 @@ pub struct ScriptInfoT {
     pub camera: Option<alloc::vec::Vec<CameraKeyframeT>>,
     pub params: Option<alloc::vec::Vec<ParamT>>,
     pub description: Option<alloc::string::String>,
+    pub sections: Option<alloc::vec::Vec<SectionT>>,
 }
 
 impl Default for ScriptInfoT {
@@ -299,6 +324,7 @@ impl Default for ScriptInfoT {
             camera: None,
             params: None,
             description: None,
+            sections: None,
         }
     }
 }
@@ -326,6 +352,9 @@ impl ScriptInfoT {
         let description = self.description.as_ref().map(|x|{
             _fbb.create_string(x)
         });
+        let sections = self.sections.as_ref().map(|x|{
+            let w: alloc::vec::Vec<_> = x.iter().map(|t| t.pack(_fbb)).collect();_fbb.create_vector(&w)
+        });
         ScriptInfo::create(_fbb, &ScriptInfoArgs{
             title,
             duration,
@@ -335,6 +364,7 @@ impl ScriptInfoT {
             camera,
             params,
             description,
+            sections,
         })
     }
 }

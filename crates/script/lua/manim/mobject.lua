@@ -35,13 +35,24 @@ local STATE_KEYS = {
 }
 
 -- `I.drawing` holds the scene time states are read at while drawing, nil
--- while building. `I.registry` lists every mobject made while building, so
--- checkpoints can snapshot mobjects before they join a scene (value
--- trackers read by `always_redraw`).
+-- while building. Mobjects made while building are marked changed in every
+-- scene's set of changed leaves (`I.dirty_sets`), so the next checkpoint
+-- snapshots them; before any scene exists they wait in `I.registry`, which
+-- a new scene's first checkpoint reads. Nothing keeps every mobject ever
+-- made alive: a long scene makes tens of thousands (animation targets,
+-- updater copies).
 I.registry = {}
+I.dirty_sets = {}
+
+--- Marks `leaf` changed for every scene's next checkpoint.
+local function mark_dirty(leaf)
+  for _, set in ipairs(I.dirty_sets) do set[leaf] = true end
+end
+I.mark_dirty = mark_dirty
 
 local function register(m)
-  if not I.drawing then I.registry[#I.registry + 1] = m end
+  if I.drawing then return m end
+  if #I.dirty_sets > 0 then mark_dirty(m) else I.registry[#I.registry + 1] = m end
   return m
 end
 
@@ -88,7 +99,10 @@ local function current(leaf)
 end
 
 local function touch(m)
-  for _, leaf in ipairs(m:family_leaves()) do leaf.version = (leaf.version or 0) + 1 end
+  for _, leaf in ipairs(m:family_leaves()) do
+    leaf.version = (leaf.version or 0) + 1
+    if not I.drawing then mark_dirty(leaf) end
+  end
 end
 
 function Mobject:add(...)
@@ -118,7 +132,8 @@ end
 local function copy_family(self)
   local c = setmetatable({}, getmetatable(self))
   for k, v in pairs(self) do c[k] = v end
-  c.points = copy_array(self.points)
+  -- Point arrays are copy on write (see `apply_points`).
+  c.points = self.points
   c.submobjects = {}
   c.version = nil
   for i, sub in ipairs(self.submobjects) do c.submobjects[i] = copy_family(sub) end
@@ -142,8 +157,11 @@ end
 --- Applies `f(x, y, z) -> x, y, z` to every point of the family.
 function Mobject:apply_points(f)
   for _, leaf in ipairs(self:family_leaves()) do
-    local p = leaf.points
-    for i = 1, #p, 3 do p[i], p[i + 1], p[i + 2] = f(p[i], p[i + 1], p[i + 2]) end
+    -- A new array: point arrays are shared by copies and snapshots
+    -- (copy on write), so they are never changed in place.
+    local p, q = leaf.points, {}
+    for i = 1, #p, 3 do q[i], q[i + 1], q[i + 2] = f(p[i], p[i + 1], p[i + 2]) end
+    leaf.points = q
   end
   touch(self)
   return self
@@ -557,6 +575,23 @@ end
 
 function Mobject:save_state()
   self.saved_state = self:copy()
+  return self
+end
+
+--- Takes `other`'s shape and style, leaf by leaf, without animating (manim's
+--- `become`, or a Transform's end state); extra leaves of `other` are
+--- added as copies. Returns self.
+function Mobject:become(other)
+  local leaves, targets = self:family_leaves(), other:family_leaves()
+  for i, leaf in ipairs(leaves) do
+    local t = targets[i] or targets[#targets]
+    if t then
+      for _, key in ipairs(STATE_KEYS) do leaf[key] = t[key] end
+      leaf.points = t.points
+    end
+  end
+  for i = #leaves + 1, #targets do self:add(targets[i]:copy()) end
+  touch(self)
   return self
 end
 

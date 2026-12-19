@@ -52,6 +52,8 @@ pub mod pipeline {
     pub use self::track_generated::*;
     mod camera_keyframe_generated;
     pub use self::camera_keyframe_generated::*;
+    mod section_generated;
+    pub use self::section_generated::*;
     mod param_generated;
     pub use self::param_generated::*;
     mod script_info_generated;

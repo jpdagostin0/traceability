@@ -5,8 +5,8 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import seriesJson from '../../../demos/series.json';
 import { chapters, chaptersOf, checkChapter, coverChapter, findChapter, series } from './catalog';
-import { parseNarration } from '../narration/vtt';
-import { license, seriesList } from './types';
+import { adaptedWordsPerSecond, maxWordsPerSecond, parseNarration } from '../narration/vtt';
+import { chapterMeta, license, seriesList } from './types';
 
 const demos = join(import.meta.dirname, '../../../demos');
 
@@ -93,7 +93,9 @@ describe('demos', () => {
       it('has a well-formed narration, if any', () => {
         const file = join(folder.dir, 'narration.vtt');
         if (!existsSync(file)) return;
-        const { cues, problems } = parseNarration(readFileSync(file, 'utf8'));
+        const meta = chapterMeta.parse(JSON.parse(readFileSync(join(folder.dir, 'meta.json'), 'utf8')));
+        const rate = meta.narration === 'video' ? adaptedWordsPerSecond : maxWordsPerSecond;
+        const { cues, problems } = parseNarration(readFileSync(file, 'utf8'), rate);
         expect(problems).toEqual([]);
         expect(cues.length).toBeGreaterThan(0);
       });

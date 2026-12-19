@@ -140,13 +140,21 @@ pub fn shape(text: &str) -> Rc<TextShape> {
 
 /// Tessellates the renderer's transformed paths; `None` when they hold no
 /// area or do not parse. Paths of one colour fill together, so the non-zero
-/// rule still cuts the holes of their glyphs.
+/// rule still cuts the holes of their glyphs. Transparent paths
+/// (`\\textcolor{transparent}{...}`) take their place in the layout but
+/// have no ink: a text that is all transparent is empty.
 fn outlines(data: &str) -> Option<TextShape> {
     let mut groups: Vec<(Option<[f32; 3]>, Builder)> = Vec::new();
+    let mut hidden = false;
     for line in data.lines().filter(|l| !l.trim().is_empty()) {
         let mut fields = line.split('\t');
         let (matrix, d) = (fields.next()?, fields.next()?);
-        let tint = fields.next().and_then(css_color);
+        let color = fields.next();
+        if color.is_some_and(transparent) {
+            hidden = true;
+            continue;
+        }
+        let tint = color.and_then(css_color);
         let m: Vec<f64> = matrix
             .split_whitespace()
             .map(str::parse)
@@ -169,7 +177,9 @@ fn outlines(data: &str) -> Option<TextShape> {
     for (tint, builder) in groups {
         triangles.append(fill_path(&builder.build(), TOLERANCE), tint);
     }
-    let first = *triangles.vertices.first()?;
+    let Some(&first) = triangles.vertices.first() else {
+        return hidden.then(TextShape::default);
+    };
     let (min, max) = triangles
         .vertices
         .iter()
@@ -184,6 +194,13 @@ fn outlines(data: &str) -> Option<TextShape> {
         max: max.map(f64::from),
         triangles,
     })
+}
+
+/// Whether a CSS colour is fully transparent.
+fn transparent(text: &str) -> bool {
+    text.trim()
+        .parse::<svgtypes::Color>()
+        .is_ok_and(|c| c.alpha == 0)
 }
 
 /// A CSS colour as sRGB components; `None` for anything else.
@@ -248,15 +265,70 @@ fn add_path(builder: &mut Builder, data: &str, at: impl Fn(f64, f64) -> Point) -
     Some(())
 }
 
-/// A box of roughly the text's size, for layout without outlines.
+/// A box of roughly the text's size, for layout without outlines: half an
+/// em per character (command names included), braces, spaces and `$`
+/// skipped, and the characters of `\\phantom{...}` and
+/// `\\textcolor{transparent}{...}` taking space without ink.
 fn estimate(text: &str) -> TextShape {
-    let visible = text
-        .chars()
-        .filter(|c| !matches!(c, '$' | '\\' | '{' | '}'))
-        .count();
+    let mut x = 0.0;
+    let mut ink: Option<(f64, f64)> = None;
+    // Brace depths at which a hidden group opened.
+    let mut hidden: Vec<usize> = Vec::new();
+    let mut depth = 0;
+    let mut chars = text.chars().peekable();
+    while let Some(c) = chars.next() {
+        match c {
+            '\\' => {
+                let mut name = String::new();
+                while let Some(&n) = chars.peek().filter(|n| n.is_ascii_alphabetic()) {
+                    name.push(n);
+                    chars.next();
+                }
+                let hides = match name.as_str() {
+                    "phantom" => true,
+                    "textcolor" if chars.peek() == Some(&'{') => {
+                        let color: String =
+                            chars.by_ref().skip(1).take_while(|&c| c != '}').collect();
+                        color.trim() == "transparent"
+                    }
+                    _ => {
+                        for _ in name.chars() {
+                            advance(&mut x, &mut ink, hidden.is_empty());
+                        }
+                        false
+                    }
+                };
+                if hides && chars.peek() == Some(&'{') {
+                    chars.next();
+                    depth += 1;
+                    hidden.push(depth);
+                }
+            }
+            '{' => depth += 1,
+            '}' => {
+                if hidden.last() == Some(&depth) {
+                    hidden.pop();
+                }
+                depth = depth.saturating_sub(1);
+            }
+            '$' => {}
+            c if c.is_whitespace() => {}
+            _ => advance(&mut x, &mut ink, hidden.is_empty()),
+        }
+    }
+    let (lo, hi) = ink.unwrap_or((0.0, 0.0));
     TextShape {
         triangles: Triangles::default(),
-        min: [0.0, 0.0],
-        max: [0.5 * visible as f64, 0.7],
+        min: [lo, 0.0],
+        max: [hi, 0.7],
     }
+}
+
+/// Moves the estimate's pen half an em on, inking the step when `visible`.
+fn advance(x: &mut f64, ink: &mut Option<(f64, f64)>, visible: bool) {
+    if visible {
+        let (lo, _) = ink.unwrap_or((*x, *x));
+        *ink = Some((lo, *x + 0.5));
+    }
+    *x += 0.5;
 }
