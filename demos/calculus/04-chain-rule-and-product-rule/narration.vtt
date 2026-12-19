@@ -83,3 +83,108 @@ Likewise, because the derivative of x squared is 2x, the change in the height of
 
 04:05.600 --> 04:20.080
 So rearranging df divided by dx, the ratio of the tiny change to the sum function to the tiny change in x that caused it, is indeed cosine of x plus 2x, the sum of the derivatives of its parts.
+
+04:21.809 --> 04:33.662
+But like I said, things are a bit different for products, and let's think through why in terms of tiny nudges again.
+
+04:35.180 --> 04:44.000
+In this case, I don't think graphs are our best bet for visualizing things.
+
+04:44.820 --> 04:53.140
+Pretty commonly in math, at a lot of levels of math really, if you're dealing with a product of two things, it helps to understand it as some kind of area.
+
+04:54.080 --> 05:00.000
+In this case, maybe you try to configure some mental setup of a box where the side lengths are sine of x and x squared.
+
+05:00.880 --> 05:02.041
+But what would that mean?
+
+05:03.320 --> 05:13.740
+Well, since these are functions, you might think of those sides as adjustable, dependent on the value of x, which maybe you think of as this number that you can just freely adjust up and down.
+
+05:15.036 --> 05:23.996
+So getting a feel for what this means, focus on that top side who changes as the function sine of x.
+
+05:25.284 --> 05:42.000
+As you change this value of x up from 0, it increases up to a length of 1 as sine of x moves up towards its peak, and after that it starts to decrease as sine of x comes down from 1.
+
+05:44.100 --> 05:47.580
+And in the same way, that height there is always changing as x squared.
+
+05:49.080 --> 05:54.800
+So f of x, defined as the product of these two functions, is the area of this box.
+
+05:56.060 --> 06:02.180
+And for the derivative, let's think about how a tiny change to x by dx influences that area.
+
+06:02.840 --> 06:05.280
+What is that resulting change in area df?
+
+06:08.000 --> 06:16.920
+Well, the nudge dx caused that width to change by some small d sine of x, and it caused that height to change by some dx squared.
+
+06:19.180 --> 06:29.260
+And this gives us three little snippets of new area, a thin rectangle on the bottom whose area is its width, sine of x, times its thin height, dx squared.
+
+06:30.780 --> 06:38.300
+And there's this thin rectangle on the right, whose area is its height, x squared, times its thin width, d sine of x.
+
+06:39.740 --> 06:43.140
+And there's also this little bit in the corner, but we can ignore that.
+
+06:43.440 --> 06:51.480
+Its area is ultimately proportional to dx squared, and as we've seen before, that becomes negligible as dx goes to zero.
+
+06:52.940 --> 06:57.700
+I mean, this whole setup is very similar to what I showed last video, with the x squared diagram.
+
+06:58.460 --> 07:04.900
+And just like then, keep in mind that I'm using somewhat beefy changes here to draw things, just so we can actually see them.
+
+07:05.360 --> 07:13.700
+But in principle, dx is something very very small, and that means that dx squared and d sine of x are also very very small.
+
+07:14.980 --> 07:24.660
+So, applying what we know about the derivative of sine and of x squared, that tiny change, dx squared, is going to be about 2x times dx.
+
+07:25.360 --> 07:30.580
+And that tiny change, d sine of x, well that's going to be about cosine of x times dx.
+
+07:31.920 --> 07:44.700
+As usual, we divide out by that dx to see that the ratio we want, df divided by dx, is sine of x times the derivative of x squared, plus x squared times the derivative of sine.
+
+07:46.960 --> 07:50.260
+And nothing we've done here is specific to sine or to x squared.
+
+07:50.580 --> 07:54.360
+This same line of reasoning would work for any two functions, g and h.
+
+07:56.000 --> 08:00.540
+And sometimes people like to remember this pattern with a certain mnemonic that you kind of sing in your head.
+
+08:01.220 --> 08:02.680
+Left d right, right d left.
+
+08:03.400 --> 08:13.760
+In this example, where we have sine of x times x squared, left d right, means you take that left function, sine of x, times the derivative of the right, in this case 2x.
+
+08:14.480 --> 08:21.940
+Then you add on right d left, that right function, x squared, times the derivative of the left one, cosine of x.
+
+08:23.360 --> 08:29.000
+Now out of context, presented as a rule to remember, I think this would feel pretty strange, don't you?
+
+08:29.740 --> 08:34.820
+But when you actually think of this adjustable box, you can see what each of those terms represents.
+
+08:35.580 --> 08:44.440
+Left d right is the area of that little bottom rectangle, and right d left is the area of that rectangle on the side.
+
+08:49.160 --> 08:55.740
+By the way, I should mention that if you multiply by a constant, say 2 times sine of x, things end up a lot simpler.
+
+08:56.400 --> 09:01.783
+The derivative is just the same as the constant multiplied by the derivative of the function, in this case 2 times cosine of x.
+
+09:04.954 --> 09:10.088
+I'll leave it to you to pause and ponder and verify that makes sense.

@@ -14,11 +14,13 @@ local scene = m.Scene({ title = 'Visualizing the chain rule and product rule' })
 
 for _, part in ipairs({
   '00-opening-quote', '01-transition-from-last-video', '02-dampened-spring', '03-transition-combinations',
-  '04-pre-sum-rule-discussion', '05-sum-rule',
+  '04-pre-sum-rule-discussion', '05-sum-rule', '06-discuss-products', '07-not-graphs-for-products',
+  '08-introduce-product-as-area', '09-mneumonic-example', '10-box-terms', '11-constant-multiplication',
+  '12-constant-multiplication-figure',
 }) do
   require('parts.' .. part)(scene)
 end
 
-scene:sync(251)
+scene:sync(521)
 
 scene:install()
