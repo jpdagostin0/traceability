@@ -215,6 +215,24 @@ rendered from HTML are drawn onto its surface.
   Playground from the project files. The PDF prints them as a hardcopy of
   the version on screen, optionally with an answer key at the end. Anything outside the subset is an error
   naming the line, and `npm test` runs every problem with many seeds.
+- R38. Narrated scenes: a project file (or chapter file) `narration.vtt`
+  holds WebVTT cues on the scene's timeline. Wherever the scene plays (the
+  reader, the Playground's Render tile, embeds) a text-to-speech voice
+  speaks each cue at its start time, in the browser, and the cue shows as a
+  subtitle (on by default, CC button or C toggles it). The voice may speed
+  up to 1.15x to fit a cue; if it still runs past the cue's end the scene
+  holds there until it finishes. Seeking or pausing stops the voice. Every
+  cue is also in the page as a visually hidden transcript, so the browser's
+  translator translates it, and the subtitle shows the translated text while
+  the voice speaks the English. A voice menu picks one of 8 curated voices
+  or any of the 904, the speed and voice on/off, stored per browser, and
+  credits the voice (Piper libritts_r, CC BY 4.0). The voice model (78 MB,
+  then cached) loads only when a narrated scene first plays with the voice
+  on. Narrated chapters are marked on their cards, and the reader offers the
+  transcript as a text download. Video export mixes the voice into the file,
+  holds included, with the subtitles as a WebVTT track (and a `.vtt`
+  download). `npm test` checks the format and `cargo test` that cues end
+  within the scene.
 
 ## 2. Architecture
 
@@ -463,6 +481,13 @@ else. Behaviour the UI relies on:
   (`keyframedCamera(time)`).
 - `state.frameTime` is the script time of the last frame on screen, for the
   frame stats.
+- `hold(at)`: while playing, the clock stops when it reaches `at` (at once
+  when already past it) with `playing` still true and `state.held` set,
+  until `hold(null)`, `seek` or `pause`. The narration holds the scene with
+  it while a voice runs past its cue (section 9, Narration).
+- `state.narration` is the text of the files' `narration.vtt` (from
+  `setFiles`), or null; whatever scene the engine shows (playground, leased
+  chapter, embed) brings its own.
 - Scene parameters: `setParam(name, value)` and `setParams(values)` (`{}`
   resets) keep the values set on the page by name, also across reloads of the
   script; `state.params` holds what they give the loaded script's
@@ -1112,6 +1137,77 @@ disabled), quality preset and "Include annotations".
   are at the start. Playback pauses; the playhead ends where it was.
 - The dialog shows the frame count, a progress bar and the time left;
   Cancel stops after the frame in flight and discards the file.
+- With a `narration.vtt` the dialog offers "Narration: voice and
+  subtitles" (on). The voice first speaks every cue in the range
+  (`video/narration.ts`, the same fitting as live), `narration/plan.ts` lays
+  them out: a cue's voice starts at its start time, and where it runs past
+  the cue's end (or the range's end) the scene holds there for the rest, so
+  the video is longer than the range. Frames are taken at `sceneTime(plan, i
+  / fps)`; held frames reuse the previous still. The voices are mixed in an
+  `OfflineAudioContext` at 48 kHz into one mono track, encoded as AAC or
+  Opus (the first the browser and container take; Chromium has only Opus)
+  through mediabunny's `AudioBufferSource`; the subtitles, re-timed for the
+  holds, go in as a WebVTT track (`TextSubtitleSource`) in both MP4 and
+  WebM, and the finished dialog offers them as a `.vtt` download.
+
+### Narration
+
+`web/src/narration/`: a scene's voice and subtitles from its
+`narration.vtt` (format in demos/README.md; `vtt.ts` parses it with
+`webvtt-parser` and lists problems for `npm test`).
+
+- Voice: `piper.worker.ts` runs Piper `en_US-libritts_r-medium` (904
+  speakers, 22050 Hz, rhasspy/piper-voices, CC BY 4.0), adapted from
+  clowerweb/piper-tts-web-demo: the model and its config are fetched from
+  Hugging Face into the Cache API (`traceability-piper-v1`; progress during
+  the first 78 MB download), text becomes phonemes with `phonemizer`
+  (Apache-2.0, bundling espeak-ng compiled to wasm, GPL-3.0) and ONNX Runtime
+  Web (MIT) runs the model:
+  `onnxruntime-web/jspi` with the WebGPU execution provider when the browser
+  has JSPI and a WebGPU adapter, else `onnxruntime-web/wasm` on the CPU, one
+  thread (the site sends no COOP/COEP headers, so no SharedArrayBuffer).
+  Only those two ort wasm files ship (17.9 and 14.8 MB, under the 25 MiB
+  asset limit). Measured on the reference laptop: model load 4.8 s from the
+  cache, about 0.1 s per sentence on WebGPU and about 1 s on the CPU.
+- `voice.ts` `Voice`: one shared worker per page (`sharedVoice()`), started
+  by the first request, one utterance at a time; queued requests are dropped
+  when their `AbortSignal` fires.
+- `narrator.ts` `Narrator` (pure logic over an injected clock, voice and
+  audio output; `narrator.test.ts` runs it on fake clocks): keeps the next
+  cue to speak and synthesises it and the two after it ahead of the
+  playhead, each at the listener's speed, or again up to 1.15 times faster
+  when it overruns its window (`fitRate`). A cue is scheduled on the Web
+  Audio clock when the playhead is within 0.1 s of its start, at
+  `audio.now() + (start - time)`. While a cue speaks the narrator asks the
+  engine to `hold(cue.end)`; when the voice ends it releases the hold. When
+  the next cue's speech is not ready by its start it holds at the start
+  (the first play waits there for the model, with "Loading the voice x%"
+  over the render). A pause, a seek or a jump of more than 0.3 s stops the
+  voice; the cursor moves to the first cue starting at or after the
+  playhead, so skipped cues are not spoken late, and speech prepared for
+  cues outside the new window is aborted. A failed cue is skipped. The
+  subtitle follows the voice: the speaking cue, else the cue the playhead
+  is in (always so with the voice off).
+- `session.ts` `narrationFor(engine)`: one narrator per engine, following
+  `state.narration` and the settings, with a lazily created `AudioContext`
+  (created in the click that starts playback). Voiced only when the scene
+  has cues and the voice is on, so the model never loads elsewhere.
+- `settings.ts`: speaker, speed (0.75-1.5), voice on/off and subtitles in
+  localStorage (`traceability.narration`); `preset` changes them for the page
+  only (embed options, player API). The 8 curated voices were picked by
+  synthesising the same sentences with all 904 speakers on the GPU and
+  keeping the best noise floor to speech level without clipping and a
+  median pace, four higher and four lower voices.
+- `NarrationOverlay.tsx`: `NarrationOverlay` renders, inside a narrated
+  render (reader, Render tile, embed), the transcript (`lang="en"`, each
+  cue its own `<p data-start data-end>`, clipped to 1 px, not
+  `display: none`, so translators see it) and the subtitle
+  (`translate="no"`), whose text is read from the transcript's element for
+  the active cue at render time and again on every DOM mutation of the
+  transcript (MutationObserver). `NarrationControls` puts the CC toggle and
+  the voice menu (surfaces style, credit line) in the control bars.
+- `transcript.ts` writes the plain-text transcript and WebVTT; `plan.ts`
+  lays out narrated video exports (section Video above).
 
 ## 10. Workspace tiles, projects and history
 
@@ -1396,7 +1492,10 @@ camera, then playback starts if `autoplay` is on. The overlay bar holds
 play/pause, the clock, the scrubber and "Open in Traceability" (the share
 link with `#/` and the theme the embed shows, new tab); it fades while
 playing until the pointer returns, and drops the duration and the link's
-label in narrow frames.
+label in narrow frames. A narrated project (`narration.vtt` in its files)
+speaks and shows subtitles as in the app (section 9, Narration), with the CC
+and voice buttons in the bar; the `captions=0` option starts with subtitles
+off for that page without changing the viewer's stored choice.
 
 | Parameter | Default | Values |
 |---|---|---|
@@ -1504,11 +1603,13 @@ reason and "Open in Traceability" as a caption instead of an empty panel.
 An embed listens to `message` events from `window.parent` only (any
 origin: embeds are public) and posts replies and events to it with target
 `*` (`embed/playerApi.ts`, wired by `embed/usePlayerApi.ts`). Every message
-carries `traceability: 1`.
+carries `traceability: 2` (section Player API).
 
-Commands: `{ traceability: 1, id?, command, ...args }`, answered with
-`{ traceability: 1, type: 'reply', id, ok: true, result? }` or
-`{ ..., ok: false, error }`.
+Commands: `{ traceability: 2, id?, command, ...args }`, answered with
+`{ traceability: <the command's version>, type: 'reply', id, ok: true,
+result? }` or `{ ..., ok: false, error }`. Version 2 added `setCaptions`,
+`setVoice` and the narration fields of the state; version 1 commands are
+still accepted, events carry 2.
 
 | Command | Arguments | Does |
 |---|---|---|
@@ -1519,7 +1620,9 @@ Commands: `{ traceability: 1, id?, command, ...args }`, answered with
 | `setTheme` | `theme`: `auto`, `dark`, `light` | switches the colours (not stored) |
 | `setCamera` | `view`: `reset`, `fit`, `front`, `back`, `left`, `right`, `top`, `bottom`, `iso` | camera preset |
 | `setParam` | `name`, `value` | sets a script parameter; `unsupported` while embeds have none |
-| `getState` | | `result`: `{ time, duration, playing, started, status, title, theme }` |
+| `setCaptions` | `on`: boolean | shows or hides a narrated project's subtitles (not stored) |
+| `setVoice` | `muted?`, `speaker?` (0-903), `speed?` (0.75-1.5) | the narration's voice (not stored) |
+| `getState` | | `result`: `{ time, duration, playing, started, status, title, theme, narrated, captions, voice }` |
 
 Events: `{ traceability: 1, type: 'event', event, data }`: `ready` (the
 script loaded, with the state), `play`, `pause`, `timeupdate` (`{ time,
@@ -1549,7 +1652,8 @@ added later) and:
   `window.traceabilityListeners`, with a player once the embed is ready
   (GeoGebra's `appletOnLoad` pattern). A player has `id` (the iframe's id
   or `traceability-<n>`), `element`, `play()`, `pause()`, `seek(t)`,
-  `setTheme(mode)`, `setCamera(view)`, `setParam(name, value)` and
+  `setTheme(mode)`, `setCamera(view)`, `setParam(name, value)`,
+  `setCaptions(on)`, `setVoice({ muted, speaker, speed })` and
   `getState()` (Promises of the replies) and `on(event, fn)` / `off`.
   `Traceability.get(idOrElement)` and `Traceability.players()` find them.
   Commands sent before the embed is ready wait for it; a frame that was
