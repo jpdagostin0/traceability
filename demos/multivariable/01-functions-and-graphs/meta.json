@@ -2,8 +2,8 @@
   "title": "Functions of several variables and their graphs",
   "series": "multivariable",
   "order": 1,
-  "summary": "A function of two variables turns every point of the plane into a height; the heights make a surface, and slicing that surface vertically and horizontally gives the curves and the contour map used to read it.",
-  "description": "A wavy surface z = sin x cos y rises over a square of inputs; a vertical plane slices out a curve, a horizontal plane cuts level curves that drop onto a floor map, finally seen from straight above.",
+  "summary": "A port of the video: f(x, y) = x squared plus y squared has a two-dimensional input and one output; plotting every triplet (x, y, f) makes a surface whose height over the xy-plane is the output.",
+  "description": "The bowl z = x squared plus y squared; the 2D graph of x squared with (2, 4) and (-1, 1); the point (1, 2, 5) reached along x, y and up; points filling in the surface, which slumps when f is halved or cut to a twelfth.",
   "level": "introductory",
   "sources": [
     {
@@ -20,6 +20,7 @@
     "url": "https://www.youtube.com/watch?v=2DRmfxkH_VI"
   },
   "thumbnail": {
-    "time": 36
-  }
+    "time": 260
+  },
+  "narration": "video"
 }

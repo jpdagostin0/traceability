@@ -1,37 +1,151 @@
 WEBVTT
 
-00:00.300 --> 00:03.000
-Our function: sine x times cosine y.
+00:00.500 --> 00:06.000
+Hello everyone. So, what I'd like to do here is describe how we think about three-dimensional graphs.
 
-00:03.100 --> 00:06.100
-Lift the yellow input point to its output.
+00:06.215 --> 00:15.361
+Three-dimensional graphs are a way that we represent a certain kind of multivariable function, the kind that has two inputs, or rather a two-dimensional input, and then a
 
-00:06.300 --> 00:09.200
-Its height is about zero point seven four.
+00:15.372 --> 00:23.850
+one-dimensional output of some kind. So, the one that I have pictured here is f of xy equals x squared plus y squared.
 
-00:09.400 --> 00:13.000
-Lift every input, and the heights form a surface.
+00:24.550 --> 00:36.240
+And before talking exactly about this graph, I think it'll be helpful if by analogy we take a look at two-dimensional graphs and kind of remind ourselves how those work, what it is that we do, um
 
-00:15.400 --> 00:19.200
-A vertical plane, y equals c, slices out a yellow curve.
+00:36.250 --> 00:42.040
+because it's pretty much the same thing in three dimensions, but it takes a little bit more visualization.
 
-00:19.400 --> 00:22.400
-Each slice is a function of x alone.
+00:42.050 --> 00:51.940
+So, with two-dimensional graphs, you have some kind of function, uh you know, let's say you have f of x is equal to x squared.
 
-00:23.300 --> 00:26.600
-Now cut with a horizontal plane at height h.
+00:51.950 --> 01:00.540
+And anytime that you're visualizing a function, you're trying to understand the relationship between the inputs and the outputs. And here those are both just numbers. So, you know, you input a
 
-00:26.800 --> 00:30.600
-The cut is a level curve; its copy falls below.
+01:00.550 --> 01:12.840
+number like two and it's going to output four. You know, you input negative one, it's going to output one. And you're trying to understand all of the possible input-output pairs. And the fact that we
 
-00:31.200 --> 00:35.600
-Draw many evenly spaced levels, then drop them all to the floor.
+01:12.850 --> 01:25.240
+can do this, that we can give a pretty good intuitive feel for um every possible input-output pair is pretty incredible. And the way, you know, the way we go about this with graphs is you
 
-00:39.000 --> 00:42.200
-From above, this is the contour map of f.
+01:25.250 --> 01:36.740
+think of just plotting these actual pairs, right? So, you're going to plot the point um you know, let's say we're going to plot the point two four. So, we might kind of mark our graph to here.
 
-00:42.400 --> 00:45.400
-Back to the surface, standing over its map.
+01:36.750 --> 01:51.850
+One, two, three, four. So, you'd want to mark somewhere here two four, and that represents an input-output pair. And if you do that with, you know, negative one one, you go negative one one.
 
-00:45.600 --> 00:50.000
-Close curves mean steep ground; spread out curves mean gentle slopes.
+01:52.550 --> 02:01.850
+And when you do this for every possible input-output pair, what you end up getting, and I might not draw this super well, is some kind of smooth curve.
+
+02:01.949 --> 02:11.688
+Um and the implication for doing this is that we typically think of what is on the x-axis as being where the inputs live. You know, this would be we think of it as the input one and this is the
+
+02:11.699 --> 02:25.232
+input two um and so on. And then you think of the output as being the height uh the height of the graph above each point. Uh but this is kind of a consequence of the fact where we're
+
+02:25.242 --> 02:27.850
+just listing all of the pairs here.
+
+02:27.942 --> 02:33.542
+And now if we go to the world of multivariable functions um here I'm not going to not going to show the graph right now.
+
+02:33.542 --> 02:43.232
+Let's just think we've got three-dimensional space at our disposal to do with what we will. Um we still want to understand the relationship between inputs and outputs of this guy.
+
+02:43.242 --> 02:57.332
+Uh but in this case inputs are something that we think of uh as you know a pair of points. So you might have a pair of points like one two and the output there is going to be one squared plus two
+
+02:57.342 --> 03:03.850
+squared and what that equals is five.
+
+03:04.342 --> 03:06.532
+So how do we visualize that?
+
+03:06.542 --> 03:12.432
+Um well if we want to pair these things together uh the natural way to do that is to think of a triplet of some kind.
+
+03:12.442 --> 03:18.850
+So in this case you'd want to plot the triplet one two five.
+
+03:19.042 --> 03:25.632
+And to do that in three dimensions um we'll take a look over here. Uh we think of going one in the x direction.
+
+03:25.642 --> 03:33.432
+This this axis here is the x-axis. So we want to move a distance one there. Then we want to go two in the y direction.
+
+03:33.442 --> 03:41.850
+So we kind of think of going a distance two there. And then five up. And then that's going to give us some kind of point, right?
+
+03:42.042 --> 03:51.832
+So we think of this point in space and that's a given input output pair. But we could do this for a lot, right? Uh a couple different um points that you might get if you start plotting various
+
+03:51.842 --> 04:01.432
+different ones will look something like this. And of course there's infinitely many that you can do and it'll take forever if you try to just draw each one in three dimensions. But what's very
+
+04:01.442 --> 04:05.234
+nice here is that here I'll get rid of those lines.
+
+04:05.244 --> 04:13.634
+If you imagine doing this for all of the infinitely many pairs of inputs that you could possibly have, you end up drawing a surface.
+
+04:13.644 --> 04:23.850
+So in this case, it the surface kind of looks like a a three-dimensional parabola. That's no coincidence. It has to do with the fact that we're using x squared and y squared here. Um and now
+
+04:24.744 --> 04:31.134
+the input the inputs like one two we think of as being on the x y plane, right?
+
+04:31.144 --> 04:40.234
+So you think of the inputs living here, and then what corresponds to the output is that height of a given point above the graph, right? So it's very similar to two
+
+04:40.244 --> 04:50.534
+dimensions. You think you know, we think of the input as being on one axis and the height gives the output there. Um so just to give an example of what uh what the consequence of this is, uh I want
+
+04:50.544 --> 05:01.734
+you to think about what might happen if we changed our multivariable function a little bit um and we multiplied everything by half, right? So I'll draw it in red here. Let's say that
+
+05:01.744 --> 05:11.034
+we have our function, but I'm going to change it so that it outputs one half of x squared plus y squared.
+
+05:11.044 --> 05:14.850
+What's going to be the shape of the graph for that function?
+
+05:15.444 --> 05:24.934
+Um and what it means is the height of every point above this x y plane is going to have to get cut in half. So it's actually just a modification of what we already have, but everything
+
+05:24.944 --> 05:32.850
+kind of sloops on down to be about half of what it was. So in this case, instead of that height being five, it would be 2.5.
+
+05:32.944 --> 05:43.834
+Um you could imagine let's say we did this, you know, it was even more extreme. Instead of saying one half, you cut it down by like one twelfth. Uh maybe I'll use the same color.
+
+05:43.844 --> 05:50.234
+By one twelfth, um that would mean that everything, you know, sloops very flat very flat and close to the x y plane.
+
+05:50.244 --> 05:55.850
+Um so a graph being very close to the x y plane like this corresponds with very small outputs.
+
+05:56.744 --> 06:06.635
+And one thing that I'd like to caution you against, it's very tempting to try to think of every multivariable function as a graph cuz we're so used to graphs in two dimensions and we're so used to
+
+06:06.645 --> 06:17.335
+um trying to find analogies between two dimensions and three dimensions directly. But the only reason that this works is because if you take the number of dimensions in the input, two
+
+06:17.345 --> 06:24.850
+dimensions, and then the number of dimensions in the output, one dimension, it was reasonable to fit all of that into three, which we could we could do.
+
+06:25.245 --> 06:30.535
+But imagine you have a multivariable function with, you know, a three-dimensional input and a two-dimensional output.
+
+06:30.545 --> 06:38.535
+That would require a five-dimensional graph, but we're not very good at visualizing things like that. Um so there's lots of other methods, and I think it's very important to kind of
+
+06:38.545 --> 06:40.850
+open your mind to what those might be.
+
+06:41.245 --> 06:49.935
+Um in particular, another one that I'm going to go through soon lets us think about 3D graphs but kind of in a two-dimensional setting, and we're just going to look at the input space. That's
+
+06:49.945 --> 07:01.035
+called a contour map. Um couple other ones like parametric functions, you just look in the output space. Uh things like a vector space, you kind of look in the input space but get all the outputs.
+
+07:01.045 --> 07:07.850
+There's lots of different ways. I'll go over those in the next few videos. Um and that's three-dimensional graphs.
