@@ -25,7 +25,6 @@ local warp = m.ValueTracker(0) -- identity (0) to f (1)
 local px = m.ValueTracker(-2) -- the point zoomed in on is (px, 1)
 local PY = 1
 local H = 0.3 -- side of the little square
-local thin = m.ValueTracker(1) -- line widths follow the camera's frame height
 
 --- The image of (x, y) partway through the linear map and the warp.
 local function F(x, y, l, w)
@@ -44,7 +43,7 @@ local function mapped_line(x0, y0, x1, y1, n, l, w, opts)
 end
 
 local background = m.always_redraw(function()
-  local g, sw = m.VGroup(), thin:get_value()
+  local g, sw = m.VGroup(), 1
   for k = -6, 6 do
     g:add(m.Line({ k, -6, 0 }, { k, 6, 0 }, { color = m.GREY_D, stroke_width = sw }))
     g:add(m.Line({ -6, k, 0 }, { 6, k, 0 }, { color = m.GREY_D, stroke_width = sw }))
@@ -53,12 +52,12 @@ local background = m.always_redraw(function()
 end)
 
 local grid = m.always_redraw(function()
-  local l, w, th = lin:get_value(), warp:get_value(), thin:get_value()
+  local l, w = lin:get_value(), warp:get_value()
   local g = m.VGroup()
   local n = w > 0 and 60 or 1
   for k = -5, 5 do
     local c = k == 0 and m.WHITE or m.BLUE_D
-    local sw = (k == 0 and 2.5 or 1.6) * th
+    local sw = k == 0 and 2.5 or 1.6
     g:add(mapped_line(k, -5, k, 5, n, l, w, { color = c, stroke_width = sw }))
     g:add(mapped_line(-5, k, 5, k, n, l, w, { color = c, stroke_width = sw }))
   end
@@ -81,7 +80,7 @@ local square = m.always_redraw(function()
       pts[#pts + 1] = F(a[1] + (b[1] - a[1]) * s, a[2] + (b[2] - a[2]) * s, l, w)
     end
   end
-  return m.VMobject(pts, { closed = true, color = m.YELLOW, stroke_width = 2.5 * thin:get_value(), fill_color = m.YELLOW,
+  return m.VMobject(pts, { closed = true, color = m.YELLOW, stroke_width = 2.5, fill_color = m.YELLOW,
     fill_opacity = 0.45 })
 end)
 
@@ -102,7 +101,7 @@ local dense = m.always_redraw(function()
   for k = 0, 8 do
     local o = -0.4 + 0.1 * k
     local c = k == 4 and m.WHITE or m.TEAL_B
-    local sw = 3.5 * thin:get_value()
+    local sw = 3.5
     g:add(mapped_line(x0 + o, PY - 0.4, x0 + o, PY + 0.4, 16, 0, w, { color = c, stroke_width = sw }))
     g:add(mapped_line(x0 - 0.4, PY + o, x0 + 0.4, PY + o, 16, 0, w, { color = c, stroke_width = sw }))
   end
@@ -152,9 +151,8 @@ scene:play(m.ChangeValue(square_size, H, { run_time = 1 }), m.FadeIn(f_label))
 scene:add(dense)
 scene:play(m.ChangeValue(warp, 1, { run_time = 3 }))
 scene:wait(0.5)
-local ZOOM_THIN = 0.85 / 5
 scene:move_camera({ zoom = 5, focus = { P1[1] + 0.15, P1[2] + 0.15, 0 }, run_time = 2.5,
-  added_anims = { m.FadeOut(f_label), m.FadeIn(j_label), m.ChangeValue(thin, ZOOM_THIN, { run_time = 2.5 }) } })
+  added_anims = { m.FadeOut(f_label), m.FadeIn(j_label) } })
 scene:add(columns)
 scene:wait(1)
 scene:play(m.FadeOut(j_label), m.FadeIn(det1))
@@ -164,12 +162,11 @@ scene:wait(1.5)
 local P2 = F(0, PY, 0, 1)
 scene:remove(columns)
 scene:move_camera({ zoom = 0.85, focus = { 0, 0, 0 }, run_time = 2,
-  added_anims = { m.FadeOut(det1), m.ChangeValue(thin, 1, { run_time = 2 }) } })
+  added_anims = { m.FadeOut(det1) } })
 scene:play(m.ChangeValue(warp, 0, { run_time = 1.5 }))
 scene:play(m.ChangeValue(px, 0, { run_time = 1.5 }))
 scene:play(m.ChangeValue(warp, 1, { run_time = 2 }))
-scene:move_camera({ zoom = 5, focus = { P2[1] + 0.15, P2[2] + 0.15, 0 }, run_time = 2.5,
-  added_anims = { m.ChangeValue(thin, ZOOM_THIN, { run_time = 2.5 }) } })
+scene:move_camera({ zoom = 5, focus = { P2[1] + 0.15, P2[2] + 0.15, 0 }, run_time = 2.5 })
 scene:add(columns)
 scene:play(m.FadeIn(det2))
 scene:wait(1.5)
@@ -198,7 +195,7 @@ local markers = m.VGroup(
 
 scene:remove(columns)
 scene:move_camera({ zoom = 0.85, focus = { 0, 0, 0 }, run_time = 2,
-  added_anims = { m.FadeOut(det2), m.ChangeValue(warp, 0), m.ChangeValue(thin, 1) } })
+  added_anims = { m.FadeOut(det2), m.ChangeValue(warp, 0) } })
 scene:remove(dense)
 scene:move_camera({ phi = 62 * m.DEGREES, theta = -70 * m.DEGREES, zoom = 0.85, focus = { 0, 0, 0.6 },
   run_time = 3, added_anims = { m.Create(surface, { run_time = 3 }), m.FadeIn(det_surface_label),
