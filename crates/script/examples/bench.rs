@@ -3,7 +3,9 @@
 //! <dir>`) is a project file, by path relative to that folder, so `require`
 //! finds a chapter's modules as the app does.
 //!
-//! cargo run --release -p pipeline-script --example bench [--files <dir>] [script.lua]
+//! `--at t1,t2` prints how many triangles the frames at those times draw.
+//!
+//! cargo run --release -p pipeline-script --example bench [--files <dir>] [--at <times>] [script.lua]
 
 use std::path::{Path, PathBuf};
 use std::time::Instant;
@@ -13,9 +15,13 @@ use pipeline_script::{Files, Runtime};
 fn main() {
     let mut script = None;
     let mut root = None;
+    let mut at: Vec<f64> = Vec::new();
     let mut args = std::env::args().skip(1);
     while let Some(arg) = args.next() {
-        if arg == "--files" {
+        if arg == "--at" {
+            let list = args.next().expect("times after --at");
+            at = list.split(',').map(|t| t.parse().expect("a time")).collect();
+        } else if arg == "--files" {
             root = Some(PathBuf::from(args.next().expect("a folder after --files")));
         } else {
             script = Some(PathBuf::from(arg));
@@ -37,6 +43,10 @@ fn main() {
     }
     let duration = runtime.info().map_or(1.0, |i| i.config.duration);
     println!("Load: {load:.1} ms, duration {duration:.1} s, Lua heap {:.1} MiB", mib(runtime.memory()));
+    for &time in &at {
+        let frame = runtime.frame(time).expect("frame");
+        println!("At {time} s: {} drawn triangles", frame.drawing.triangle_count());
+    }
     let mut slowest = (0.0, 0.0);
     let start = Instant::now();
     let steps = (duration * 10.0).ceil() as u32;

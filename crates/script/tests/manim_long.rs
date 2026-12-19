@@ -115,3 +115,23 @@ fn skipping_reaches_end_states_without_time() {
     let config = &runtime.info().unwrap().config;
     assert_eq!(config.duration, 1.0);
 }
+
+#[test]
+fn transforms_to_more_rectangles_keep_drawing_them() {
+    let mut runtime = load(
+        "local scene = m.Scene()
+         local axes = m.GraphAxes({ x_min = 0, x_max = 4, y_min = 0, y_max = 20 })
+         local graph = axes:get_graph(function(r) return 2 * math.pi * r end)
+         local rects = axes:get_riemann_rectangles(graph, { x_min = 0, x_max = 3, dx = 0.1 })
+         scene:add(rects)
+         scene:wait()
+         local thinner = axes:get_riemann_rectangles(graph, { x_min = 0, x_max = 3, dx = 0.05, stroke_width = 0.5 })
+         scene:play(m.Transform(rects, thinner, { lag_ratio = 0.5, run_time = 2 }))
+         scene:wait()
+         scene:install()",
+    );
+    let before = runtime.frame(0.5).unwrap().drawing.triangle_count();
+    let during = runtime.frame(2.0).unwrap().drawing.triangle_count();
+    let after = runtime.frame(3.5).unwrap().drawing.triangle_count();
+    assert!(after >= before && during > 0, "{before} {during} {after}");
+}
