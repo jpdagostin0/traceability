@@ -139,6 +139,12 @@ local function show_proportionality_to_dx_squared(scene, s)
   local rhs = m.Tex('\\approx', '(\\text{Some constant})', '(dx)^2')
   rhs:scale(0.8)
   rhs:next_to(target, m.RIGHT)
+  -- Keep the line inside the frame (the reader shows all of it).
+  local overflow = rhs:get_right()[1] - (m.FRAME_WIDTH / 2 - m.MED_SMALL_BUFF)
+  if overflow > 0 then
+    target:shift(m.LEFT * overflow)
+    rhs:shift(m.LEFT * overflow)
+  end
   local example_dx = m.Tex('dx = 0.01 \\Rightarrow (dx)^2 = 0.0001')
   example_dx:scale(0.8)
   example_dx:to_corner(m.UR)
