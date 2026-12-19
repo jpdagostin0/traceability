@@ -41,4 +41,15 @@ function M.exponential_decay(t, half_life)
   return 1 - math.exp(-t / (half_life or 0.1))
 end
 
+--- manim's running_start: pulls back by `pull_factor` (-0.5) before
+--- running to 1 (a Bezier through 0, 0, pull, pull, 1, 1, 1).
+function M.running_start(t, pull_factor)
+  local p = pull_factor or -0.5
+  local c = { 0, 0, p, p, 1, 1, 1 }
+  local binom = { 1, 6, 15, 20, 15, 6, 1 }
+  local out = 0
+  for k = 0, 6 do out = out + binom[k + 1] * (1 - t) ^ (6 - k) * t ^ k * c[k + 1] end
+  return out
+end
+
 I.smooth = smooth

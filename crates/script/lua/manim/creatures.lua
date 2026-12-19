@@ -188,6 +188,7 @@ function Staging:says(creature, content, opts)
   local anims = { M.GrowFromCenter(bubble.shape), M.Write(bubble.content) }
   local old = self.bubbles[creature]
   if old then anims[#anims + 1] = M.FadeOut(old) end
+  for _, a in ipairs(opts.added_anims or {}) do anims[#anims + 1] = a end
   if opts.target_mode then creature:change_mode(opts.target_mode) end
   anims[#anims + 1] = { run_time = opts.run_time or 1.5 }
   self.scene:play(unpack(anims))

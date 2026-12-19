@@ -734,7 +734,7 @@ function ZoomedScene:get_zoom_factor(camera) end
 ---@field zoomed_display_corner_buff? number
 ---@field zoomed_camera_frame_starting_position? manim.Point
 ---@field image_frame_stroke_width? number The display border (3).
----@field zoomed_camera_config? { default_frame_stroke_width?: number, default_frame_stroke_color?: manim.Color }
+---@field zoomed_camera_config? { default_frame_stroke_width?: number, default_frame_stroke_color?: manim.Color, magnify_strokes?: boolean }
 
 ---@class manim.ZoomedSceneOpts: manim.SceneOpts, manim.ZoomedCameraOpts
 
@@ -1456,11 +1456,11 @@ function TeacherStudents:enter(run_time) end
 ---@return self
 function TeacherStudents:exit(run_time) end
 ---@param content string|manim.Mobject
----@param opts? { target_mode?: string, run_time?: number }
+---@param opts? { target_mode?: string, run_time?: number, added_anims?: manim.Animation[] }
 ---@return manim.Mobject
 function TeacherStudents:teacher_says(content, opts) end
 ---@param content string|manim.Mobject
----@param opts? { index?: integer, target_mode?: string, run_time?: number }
+---@param opts? { index?: integer, target_mode?: string, run_time?: number, added_anims?: manim.Animation[] }
 ---@return manim.Mobject
 function TeacherStudents:student_says(content, opts) end
 ---@return self
@@ -1559,6 +1559,12 @@ function PiCreatureScene:look_at(target, opts) end
 ---@param opts? { use_morty?: boolean, height?: number, color?: manim.Color }
 ---@return manim.PiCreatureScene
 function m.PiCreatureScene(scene, opts) end
+
+---manim's running_start: pulls back by `pull_factor` (-0.5), then runs to 1.
+---@param t number
+---@param pull_factor? number
+---@return number
+function m.running_start(t, pull_factor) end
 
 ---The base of every mobject, for adding methods.
 m.Mobject = Mobject

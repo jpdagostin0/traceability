@@ -62,3 +62,28 @@ fn a_pi_creature_scene_says_thinks_and_changes_mode() {
     assert_eq!(logs[2], "true");
     assert_eq!(logs[3], "true");
 }
+
+#[test]
+fn running_start_pulls_back_then_arrives() {
+    let (_, logs) = run(r#"
+        print(m.running_start(0), m.running_start(1), m.running_start(0.2) < 0)
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "0\t1\ttrue");
+}
+
+#[test]
+fn zoomed_cameras_may_keep_stroke_widths() {
+    let (mut runtime, logs) = run(r#"
+        local scene = m.ZoomedScene()
+        local camera = scene:add_zoomed_camera({ zoom_factor = 0.1,
+          zoomed_camera_config = { magnify_strokes = false } })
+        print(camera.magnify_strokes, scene.zoomed_camera.magnify_strokes)
+        scene:add(m.Line(m.LEFT, m.RIGHT))
+        scene:activate_zooming({ camera = camera })
+        scene:wait()
+        scene:install()
+    "#);
+    assert_eq!(logs[0], "false\ttrue");
+    assert!(runtime.frame(0.5).is_ok());
+}
