@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00.200 --> 00:02.700
+What is the area of a sphere?
+
+00:02.800 --> 00:05.100
+Its shadow: pi R squared.
+
+00:05.200 --> 00:08.600
+Push every point sideways onto the cylinder around it.
+
+00:09.200 --> 00:15.100
+Up close, the patch stretches sideways and squashes in height by the same factor.
+
+00:15.200 --> 00:17.800
+So its area does not change.
+
+00:18.200 --> 00:21.600
+Unroll the cylinder into a flat rectangle.
+
+00:21.700 --> 00:24.600
+Two pi R wide, two R tall.
+
+00:24.700 --> 00:28.000
+Area four pi R squared: four times the shadow.
+
+00:28.300 --> 00:33.800
+Roll it back up. The sphere's area is four times its shadow.
