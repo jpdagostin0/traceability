@@ -39,11 +39,17 @@ for _, part in ipairs({
   '15-epsilon-delta-example',
   '16-epsilon-delta-counter-example',
   '17-theory-heavy',
+  '18-lhopital-example',
+  '19-derivative-limit-reciprocity',
+  '20-lhopital-zoom',
+  '21-general-lhopital',
+  '22-cannot-use-lhopital',
+  '23-next-video',
 }) do
   require('parts.' .. part)(scene, ctx)
 end
 
--- Ported so far up to 10:09 of the video.
-scene:sync(609)
+-- The narration ends at 17:33; the Patreon and store outro is not ported.
+scene:sync(1053)
 
 scene:install()

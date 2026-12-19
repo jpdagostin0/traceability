@@ -242,3 +242,168 @@ Limits being used to formally define the derivative, and epsilons and deltas bei
 
 10:35.943 --> 10:40.087
 So let's finish things off here with a trick for actually computing limits.
+
+10:41.100 --> 10:47.740
+For instance, let's say for some reason you were studying the function sin of pi times x divided by x squared minus 1.
+
+10:48.220 --> 10:51.240
+Maybe this was modeling some kind of dampened oscillation.
+
+10:52.240 --> 10:55.460
+When you plot a bunch of points to graph this, it looks pretty continuous.
+
+10:59.280 --> 11:01.480
+But there's a problematic value at x equals 1.
+
+11:02.000 --> 11:13.620
+When you plug that in, sin of pi is 0, and the denominator also comes out to 0, so the function is actually not defined at that input, and the graph should have a hole there.
+
+11:14.200 --> 11:20.940
+This also happens, by the way, at x equals negative 1, but let's just focus our attention on a single one of these holes for now.
+
+11:22.020 --> 11:26.640
+The graph certainly does seem to approach a distinct value at that point, wouldn't you say?
+
+11:29.280 --> 11:37.000
+So you might ask, how exactly do you find what output this approaches as x approaches 1, since you can't just plug in 1?
+
+11:39.960 --> 11:47.360
+Well, one way to approximate it would be to plug in a number that's just really, really close to 1, like 1.00001.
+
+11:48.120 --> 11:52.080
+Doing that, you'd find that this should be a number around negative 1.57.
+
+11:53.160 --> 11:55.654
+But is there a way to know precisely what it is?
+
+11:55.960 --> 12:05.500
+Some systematic process to take an expression like this one, that looks like 0 divided by 0 at some input, and ask what is its limit as x approaches that input?
+
+12:08.440 --> 12:16.700
+After limits, so helpfully let us write the definition for derivatives, derivatives can actually come back here and return the favor to help us evaluate limits.
+
+12:17.200 --> 12:18.806
+Let me show you what I mean.
+
+12:19.020 --> 12:25.900
+Here's what the graph of sin of pi times x looks like, and here's what the graph of x squared minus 1 looks like.
+
+12:25.900 --> 12:31.420
+That's a lot to have up on the screen, but just focus on what's happening around x equals 1.
+
+12:32.180 --> 12:40.160
+The point here is that sin of pi times x and x squared minus 1 are both 0 at that point, they both cross the x axis.
+
+12:41.000 --> 12:52.640
+In the same spirit as plugging in a specific value near 1, like 1.00001, let's zoom in on that point and consider what happens just a tiny nudge dx away from it.
+
+12:53.300 --> 13:04.160
+The value sin of pi times x is bumped down, and the value of that nudge, which was caused by the nudge dx to the input, is what we might call d sin of pi x.
+
+13:05.040 --> 13:13.480
+And from our knowledge of derivatives, using the chain rule, that should be around cosine of pi times x times pi times dx.
+
+13:14.700 --> 13:19.700
+Since the starting value was x equals 1, we plug in x equals 1 to that expression.
+
+13:23.260 --> 13:34.360
+In other words, the amount that this sin of pi times x graph changes is roughly proportional to dx, with a proportionality constant equal to cosine of pi times pi.
+
+13:35.480 --> 13:45.907
+And cosine of pi, if we think back to our trig knowledge, is exactly negative 1, so we can write this whole thing as negative pi times dx.
+
+13:47.220 --> 13:58.540
+Similarly, the value of the x squared minus 1 graph changes by some dx squared minus 1, and taking the derivative, the size of that nudge should be 2x times dx.
+
+13:59.480 --> 14:08.280
+Again, we were starting at x equals 1, so we plug in x equals 1 to that expression, meaning the size of that output nudge is about 2 times 1 times dx.
+
+14:09.920 --> 14:24.680
+What this means is that for values of x which are just a tiny nudge dx away from 1, the ratio sin of pi x divided by x squared minus 1 is approximately negative pi times dx divided by 2 times dx.
+
+14:25.900 --> 14:29.740
+The dx's here cancel out, so what's left is negative pi over 2.
+
+14:30.720 --> 14:36.360
+And importantly, those approximations get more and more accurate for smaller and smaller choices of dx, right?
+
+14:37.310 --> 14:44.000
+This ratio, negative pi over 2, actually tells us the precise limiting value as x approaches 1.
+
+14:44.540 --> 14:51.800
+Remember, what that means is that the limiting height on our original graph is evidently exactly negative pi over 2.
+
+14:53.220 --> 14:58.340
+What happened there is a little subtle, so I want to go through it again, but this time a little more generally.
+
+14:59.120 --> 15:10.620
+Instead of these two specific functions, which are both equal to 0 at x equals 1, think of any two functions, f of x and g of x, which are both 0 at some common value, x equals a.
+
+15:11.280 --> 15:18.024
+The only constraint is that these have to be functions where you're able to take a derivative of them at x equals a, which means that they each
+
+15:18.024 --> 15:21.420
+basically look like a line when you zoom in close enough to that value.
+
+15:22.800 --> 15:35.500
+Even though you can't compute f divided by g at this trouble point, since both of them equal 0, you can ask about this ratio for values of x really, really close to a, the limit as x approaches a.
+
+15:36.220 --> 15:41.200
+It's helpful to think of those nearby inputs as just a tiny nudge, dx, away from a.
+
+15:41.760 --> 15:49.980
+The value of f at that nudged point is approximately its derivative, df over dx, evaluated at a times dx.
+
+15:50.980 --> 15:58.000
+Likewise, the value of g at that nudged point is approximately the derivative of g, evaluated at a times dx.
+
+16:00.060 --> 16:12.060
+So, near that trouble point, the ratio between the outputs of f and g is actually about the same as the derivative of f at a times dx, divided by the derivative of g at a times dx.
+
+16:12.880 --> 16:19.540
+Those dx's cancel out, so the ratio of f and g near a is about the same as the ratio between their derivatives.
+
+16:20.860 --> 16:29.700
+Because each of those approximations gets more and more accurate for smaller and smaller nudges, this ratio of derivatives gives the precise value for the limit.
+
+16:30.540 --> 16:33.500
+This is a really handy trick for computing a lot of limits.
+
+16:33.920 --> 16:41.848
+Whenever you come across some expression that seems to equal 0 divided by 0 when you plug in some particular input, just try taking the derivative
+
+16:41.848 --> 16:45.920
+of the top and bottom expressions and plugging in that same trouble input.
+
+16:48.980 --> 16:50.586
+This clever trick is called L'Hopital's Rule.
+
+16:52.240 --> 17:00.880
+Interestingly, it was actually discovered by Johann Bernoulli, but L'Hopital was this wealthy dude who essentially paid Bernoulli for the rights to some of his mathematical discoveries.
+
+17:01.740 --> 17:07.460
+Academia is weird back then, but hey, in a very literal way, it pays to understand these tiny nudges.
+
+17:09.960 --> 17:17.213
+Right now, you might be remembering that the definition of a derivative for a given function comes down to computing the limit of a certain
+
+17:17.213 --> 17:24.780
+fraction that looks like 0 divided by 0, so you might think that L'Hopital's Rule could give us a handy way to discover new derivative formulas.
+
+17:25.680 --> 17:31.320
+But that would actually be cheating, since presumably you don't know what the derivative of the numerator is.
+
+17:32.020 --> 17:39.640
+When it comes to discovering derivative formulas, something we've been doing a fair amount this series, there is no systematic plug-and-chug method.
+
+17:40.120 --> 17:41.281
+But that's a good thing!
+
+17:41.400 --> 17:50.420
+Whenever creativity is needed to solve problems like these, it's a good sign that you're doing something real, something that might give you a powerful tool to solve future problems.
+
+17:53.260 --> 18:00.282
+And speaking of powerful tools, up next I'm going to be talking about what an integral is, as well as the fundamental theorem of calculus.
+
+18:00.282 --> 18:07.100
+This is another example of where limits can be used to help give a clear meaning to a pretty delicate idea that flirts with infinity.

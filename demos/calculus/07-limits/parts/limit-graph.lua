@@ -43,6 +43,7 @@ G.LHOPITAL = {
   y_min = -3.1, y_max = 3.1, y_labeled_nums = { -2, 2 }, y_axis_label = '', x_color = m.RED,
   hole_radius = 0.07, big_delta = 0.5, small_delta = 0.01, dx = 0.06, dx_color = m.WHITE,
   tex_scale_value = 0.9, sin_color = m.GREEN, parabola_color = m.YELLOW, kind = 'lhopital',
+  zoom_factor = 10, zoomed_rect_center_coords = { 1 + 0.1, -0.03 },
 }
 
 --- A state for a scene with the CONFIGs `...` merged in order (later ones
