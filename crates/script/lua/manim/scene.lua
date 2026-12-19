@@ -339,19 +339,49 @@ function Scene:_pose(c, time)
   return { time = time, focus = { f[1], f[2], f[3] }, yaw = yaw, pitch = pitch, radius = radius }
 end
 
---- Camera keyframes for `t.camera`, sampled where the camera moves.
+--- Camera keyframes for `t.camera`: samples every 1/15 s while the camera
+--- moves, and a key just outside each move so the spline holds still
+--- between moves. A long scene with a few moves stays a few keys, not one
+--- per frame of the whole timeline.
 function Scene:camera_keys()
-  local keys = { self:_pose(self:camera_at(0), 0) }
-  local moving = #self.ambient > 0
-  for _, e in ipairs(self.camera_events) do if e.t1 > 0 then moving = true end end
-  if not moving then return keys end
   local step = 1 / 15
-  local n = math.ceil(self.time / step)
-  for i = 1, n do
-    local t = min(self.time, i * step)
-    keys[#keys + 1] = self:_pose(self:camera_at(t), t)
+  local moves = {}
+  for _, e in ipairs(self.camera_events) do
+    if e.t1 > e.t0 then
+      moves[#moves + 1] = { e.t0, e.t1 }
+    elseif e.t1 > 0 then
+      -- A jump: one step to get there.
+      moves[#moves + 1] = { max(0, e.t1 - step), e.t1 }
+    end
+  end
+  for _, r in ipairs(self.ambient) do moves[#moves + 1] = { r.t0, r.t1 or self.time } end
+  table.sort(moves, function(a, b) return a[1] < b[1] end)
+  local merged = {}
+  for _, m in ipairs(moves) do
+    local last = merged[#merged]
+    if last and m[1] <= last[2] + 2 * step then last[2] = max(last[2], m[2]) else merged[#merged + 1] = { m[1], m[2] } end
+  end
+  local keys = { self:_pose(self:camera_at(0), 0) }
+  local function key(t)
+    t = min(self.time, max(0, t))
+    if t > keys[#keys].time + 1e-9 then keys[#keys + 1] = self:_pose(self:camera_at(t), t) end
+  end
+  for _, m in ipairs(merged) do
+    key(m[1] - step)
+    local n = math.ceil((m[2] - m[1]) / step)
+    for i = 0, n do key(m[1] + (m[2] - m[1]) * i / max(1, n)) end
+    key(m[2] + step)
   end
   return keys
+end
+
+--- Starts a named section of the timeline here (`t.timeline.sections`,
+--- ticks on the timeline bar). `opts.source` is where the section starts in
+--- the video the scene adapts, in seconds, for caption retiming.
+function Scene:section(name, opts)
+  self.sections = self.sections or {}
+  self.sections[#self.sections + 1] = { time = self.time, name = name, source = opts and opts.source }
+  return self
 end
 
 --- Whether the view keeps the whole frame in sight on any canvas: `fit`
@@ -382,6 +412,7 @@ function Scene:configure(t)
   if self.description then t.description = self.description end
   t.timeline.duration = self.time > 0 and self.time or 1
   t.timeline.loop = false
+  if self.sections then t.timeline.sections = self.sections end
   if self.three_d then
     t.view = { projection = 'perspective', orbit = true, grid = false, shading = 'lit',
       background = self.background or nil }

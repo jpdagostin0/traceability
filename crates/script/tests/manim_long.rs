@@ -1,0 +1,56 @@
+//! Long manim scenes: timeline sections and camera keys that stay sparse
+//! when the camera moves only now and then.
+
+use pipeline_script::Runtime;
+use pipeline_script::camera_path::pose_at;
+
+fn load(body: &str) -> Runtime {
+    let mut runtime = Runtime::new();
+    let source = format!("local m = require 'manim'\n{body}");
+    runtime
+        .load(&source)
+        .unwrap_or_else(|e| panic!("{e}\n{source}"));
+    runtime
+}
+
+#[test]
+fn sections_reach_the_timeline() {
+    let runtime = load(
+        "local scene = m.Scene()
+         scene:section('Opening', { source = 14 })
+         scene:wait(3)
+         scene:section('Rings')
+         scene:wait(2)
+         scene:install()",
+    );
+    let sections = &runtime.info().unwrap().config.sections;
+    let got: Vec<_> = sections
+        .iter()
+        .map(|s| (s.time, s.name.as_str(), s.source))
+        .collect();
+    assert_eq!(got, [(0.0, "Opening", Some(14.0)), (3.0, "Rings", None)]);
+}
+
+#[test]
+fn camera_keys_cover_only_the_moves() {
+    let runtime = load(
+        "local scene = m.ThreeDScene()
+         scene:set_camera_orientation({ phi = 1, theta = 0 })
+         scene:wait(300)
+         scene:move_camera({ phi = 0.5, run_time = 2 })
+         scene:wait(300)
+         scene:install()",
+    );
+    let config = &runtime.info().unwrap().config;
+    // A key at 0, one before and after the move, and 15 a second in it.
+    assert!(config.camera.len() < 40, "{} keys", config.camera.len());
+    let pitch = |t: f64| pose_at(&config.camera, t).unwrap().pitch;
+    let start = pitch(0.0);
+    // Still during the holds, moved after the move.
+    assert!((pitch(150.0) - start).abs() < 1e-9);
+    assert!((pitch(299.9) - start).abs() < 1e-9);
+    let end = pitch(302.0);
+    assert!((end - start).abs() > 0.4);
+    assert!((pitch(450.0) - end).abs() < 1e-9);
+    assert!((pitch(602.0) - end).abs() < 1e-9);
+}

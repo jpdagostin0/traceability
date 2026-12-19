@@ -536,6 +536,13 @@ function Scene:duration() end
 ---@param text string
 ---@return self
 function Scene:describe(text) end
+---Starts a named section of the timeline here (`t.timeline.sections`, ticks
+---on the timeline bar); `opts.source` is where it starts in the adapted video,
+---in seconds, for caption retiming.
+---@param name string
+---@param opts? { source?: number }
+---@return self
+function Scene:section(name, opts) end
 ---@param opts manim.CameraOpts
 ---@return self
 function Scene:set_camera_orientation(opts) end
