@@ -1733,6 +1733,37 @@ function m.PiCreatureScene(scene, opts) end
 ---@return number
 function m.running_start(t, pull_factor) end
 
+---A 2017-manim vector field: arrows at a grid of points, shortened by
+---`length_func` (0.45 * sigmoid(norm)) and coloured by magnitude.
+---@class manim.VectorField: manim.Mobject
+---@field func fun(p: manim.Vec): manim.Point
+local VectorField = {}
+---The arrow at `point` (nil where the field vanishes).
+---@param point manim.Point
+---@return manim.Mobject?
+function VectorField:get_vector(point) end
+---@param func fun(p: manim.Vec): manim.Point
+---@param opts? { x_min?: number, x_max?: number, y_min?: number, y_max?: number, delta_x?: number, delta_y?: number, length_func?: fun(norm: number): number, colors?: manim.Color[], min_magnitude?: number, max_magnitude?: number, opacity?: number, vector_config?: table, z?: number }
+---@return manim.VectorField
+function m.VectorField(func, opts) end
+
+---The logistic sigmoid 1 / (1 + e^-x).
+---@param x number
+---@return number
+function m.sigmoid(x) end
+
+---The colour of `value` along `colors` (DEFAULT_SCALAR_FIELD_COLORS) over [min_value, max_value].
+---@param value number
+---@param min_value number
+---@param max_value number
+---@param colors? manim.Color[]
+---@return integer
+function m.color_by_magnitude(value, min_value, max_value, colors) end
+
+---BLUE_E, GREEN, YELLOW, RED.
+---@type manim.Color[]
+m.DEFAULT_SCALAR_FIELD_COLORS = {}
+
 ---The base of every mobject, for adding methods.
 m.Mobject = Mobject
 
