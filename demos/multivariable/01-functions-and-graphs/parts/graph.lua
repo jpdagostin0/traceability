@@ -20,7 +20,7 @@ function G.f(x, y) return x * x + y * y end
 -- The camera on the graph: x comes towards the viewer, y runs right, z up;
 -- the focus sits left of the origin so the graph stands right of the
 -- formulas in the upper left.
-G.VIEW = { phi = 72 * DEG, theta = 22 * DEG, zoom = 0.8, focus = { 1.2, -2.6, 1.7 } }
+G.VIEW = { phi = 72 * DEG, theta = 22 * DEG, zoom = 0.95, focus = { 1.0, -2.3, 1.7 } }
 
 --- Keeps `mob` in frame coordinates over the 3D scene (the 2D parts and
 --- the formulas beside the graph).

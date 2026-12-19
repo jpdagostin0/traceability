@@ -30,7 +30,7 @@ return function(scene, ctx)
     list[#list + 1] = { lag_ratio = 0.4, run_time = 6 }
     return list
   end)())))
-  scene:begin_ambient_camera_rotation(0.05)
+  scene:begin_ambient_camera_rotation(-0.015)
   scene:wait(4)
 
   scene:section('All the infinitely many pairs', { source = 241 })
@@ -80,7 +80,7 @@ return function(scene, ctx)
   height_label:next_to(plane_label, m.UP, m.MED_SMALL_BUFF):align_to(plane_label, m.LEFT)
   scene:play(m.Create(height, { run_time = 1.5 }), m.Write(height_label))
   scene:play(m.TransformFromCopy(input_dot, output_dot))
-  scene:begin_ambient_camera_rotation(0.05)
+  scene:begin_ambient_camera_rotation(-0.03)
   scene:wait(6)
   scene:stop_ambient_camera_rotation()
 

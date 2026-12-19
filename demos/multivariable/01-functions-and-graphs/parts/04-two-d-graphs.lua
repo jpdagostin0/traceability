@@ -52,10 +52,11 @@ return function(scene, ctx)
   }))
   axes:shift(m.RIGHT * 3.2 + m.DOWN * 0.1)
   local x_numbers = hud(axes.x_axis:add_numbers({ -2, -1, 1, 2 }, { font_size = 26 }))
-  local y_numbers = hud(m.VGroup())
+  local y_numbers = m.VGroup()
   for k = 1, 4 do
     y_numbers:add(m.Tex(tostring(k), { font_size = 26 }):next_to(axes:c2p(0, k), m.LEFT, m.MED_SMALL_BUFF))
   end
+  hud(y_numbers)
   local axis_labels = hud(axes:get_axis_labels('x', 'y'))
   scene:play(m.Create(axes, { run_time = 2 }), m.Write(axis_labels))
   scene:wait(4)
@@ -81,11 +82,12 @@ return function(scene, ctx)
   local p2 = plot_pair(-1, pairs_tex[2])
 
   scene:section('A smooth curve', { source = 111 })
-  local dots = hud(m.VGroup())
+  local dots = m.VGroup()
   for k = -12, 12 do
     local x = k / 4
     dots:add(m.Dot(axes:c2p(x, square(x)), { color = m.YELLOW, radius = 0.05 }))
   end
+  hud(dots)
   scene:play(m.LaggedStartMap(m.GrowFromCenter, dots, { run_time = 2 }),
     m.FadeOut(m.VGroup(p1[2], p2[2])))
   local graph = hud(axes:plot(square, { x_range = { -3, 3 }, color = m.YELLOW, stroke_width = 4, samples = 160 }))
@@ -97,14 +99,16 @@ return function(scene, ctx)
   local x_axis_copy = hud(axes.x_axis:copy():set_color(input_color))
   scene:play(m.Create(x_axis_copy, { run_time = 1.5 }))
   scene:play(m.FadeOut(x_axis_copy))
-  local input_dots, input_labels = hud(m.VGroup()), hud(m.VGroup())
+  local input_dots, input_labels = m.VGroup(), m.VGroup()
   for _, x in ipairs({ 1, 2 }) do
     local dot = m.Dot(axes:c2p(x, 0), { color = input_color })
     input_dots:add(dot)
     local label = m.TexText('input ' .. x, { font_size = 28, color = input_color })
-    label:next_to(dot, m.DOWN, m.LARGE_BUFF)
+    label:next_to(dot, m.DOWN, m.LARGE_BUFF + 0.45 * (x - 1))
     input_labels:add(label)
   end
+  hud(input_dots)
+  hud(input_labels)
   for k = 1, 2 do
     scene:play(m.GrowFromCenter(input_dots[k]), m.FadeIn(input_labels[k], { shift = m.UP * 0.3 }))
     scene:wait(0.5)
@@ -113,10 +117,11 @@ return function(scene, ctx)
   scene:wait(7.5)
 
   scene:section('Outputs as heights', { source = 133 })
-  local heights = hud(m.VGroup())
+  local heights = m.VGroup()
   for _, x in ipairs({ 1, 2 }) do
     heights:add(m.Line(axes:c2p(x, 0), axes:c2p(x, square(x)), { color = m.RED, stroke_width = 5 }))
   end
+  hud(heights)
   local height_label = hud(m.TexText('height', { font_size = 32, color = m.RED }))
   height_label:next_to(heights[2], m.RIGHT, m.SMALL_BUFF)
   scene:play(m.Create(heights, { lag_ratio = 0.5, run_time = 1.5 }))
