@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00.300 --> 00:03.500
+The Laplace transform of the constant one.
+
+00:03.600 --> 00:07.600
+The gold arrow turns and shrinks over time.
+
+00:07.700 --> 00:10.800
+Added tip to tail, they spiral in.
+
+00:10.900 --> 00:13.800
+The teal path lands on one over s.
+
+00:14.000 --> 00:17.000
+Now graph its size over the s plane.
+
+00:17.100 --> 00:21.000
+For e to the minus t, one spike at minus one.
+
+00:21.200 --> 00:26.400
+For cosine of two t, two spikes, at plus and minus two i.
+
+00:27.200 --> 00:31.000
+The transform is linear: the sum has all three spikes.
+
+00:32.800 --> 00:37.400
+From above, the poles show the exponents hiding in f.

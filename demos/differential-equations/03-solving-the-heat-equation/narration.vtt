@@ -1,0 +1,49 @@
+WEBVTT
+
+00:00.300 --> 00:02.800
+Two cosine heat waves on a rod.
+
+00:02.900 --> 00:06.700
+Each one's curvature is minus k squared times the wave itself.
+
+00:06.900 --> 00:10.200
+So the red arrows point inward; the waves shrink.
+
+00:10.300 --> 00:12.000
+Yellow fades four times faster.
+
+00:12.200 --> 00:16.500
+Insulate the ends: no heat leaves, so the slope there is zero.
+
+00:16.800 --> 00:21.800
+Dashed grey keeps its ends pinned. The orange rod flattens its ends at once.
+
+00:22.000 --> 00:24.800
+It settles at the average, two over pi.
+
+00:25.300 --> 00:29.500
+Tilt the view: position across, time going back, temperature up.
+
+00:29.700 --> 00:32.200
+The blue wave decays over time.
+
+00:32.300 --> 00:35.900
+In yellow, cosine of three x decays nine times faster.
+
+00:36.000 --> 00:39.500
+The equation is linear, so their sum solves it too.
+
+00:39.700 --> 00:41.800
+The green sum quickly smooths out.
+
+00:42.300 --> 00:46.000
+A hot rod pressed against a cold one: a step.
+
+00:46.200 --> 00:51.000
+Add cosines one by one, and the yellow sum closes in on the step.
+
+00:51.600 --> 00:55.200
+Now let each wave decay at its own rate.
+
+00:55.600 --> 00:59.400
+High frequencies vanish first, and the rod smooths out.
