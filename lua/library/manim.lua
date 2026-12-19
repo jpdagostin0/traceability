@@ -255,6 +255,10 @@ function Mobject:get_color() end
 ---@param ... manim.Color
 ---@return self
 function Mobject:set_color_by_gradient(...) end
+---Whether `point` lies inside the closed curve (manim's Blob test).
+---@param point manim.Point
+---@return boolean
+function Mobject:probably_contains(point) end
 ---@param color? manim.Color|{ color?: manim.Color, width?: number, opacity?: number }
 ---@param width? number
 ---@param opacity? number
@@ -368,6 +372,12 @@ function NumberLine:get_unit_size() end
 ---@param opts? { font_size?: number, direction?: manim.Point, buff?: number, num_decimal_places?: integer, include_zero?: boolean }
 ---@return manim.Mobject
 function NumberLine:add_numbers(numbers, opts) end
+---The number labels (`add_numbers`), adding the default ones first if the
+---line has none (manim's get_number_mobjects).
+---@param numbers? number[]
+---@param opts? { font_size?: number, direction?: manim.Point, buff?: number, num_decimal_places?: integer, include_zero?: boolean }
+---@return manim.Mobject
+function NumberLine:get_number_mobjects(numbers, opts) end
 
 ---@class manim.Axes: manim.Mobject
 ---@field x_axis manim.NumberLine
@@ -682,126 +692,136 @@ function Scene:evaluate(t, f) end
 ---@return self
 function Scene:install() end
 
----manim's VectorScene (Essence of Linear Algebra): vectors grown from the
----origin, their labels, the basis vectors and coordinate columns read off
----a vector.
----@class manim.VectorScene: manim.Scene
----@field plane? manim.NumberPlane The faded grid of `lock_in_faded_grid`.
-local VectorScene = {}
----Adds a NumberPlane (drawn in with `opts.animate`) and returns it.
----@param opts? table
----@return manim.NumberPlane
-function VectorScene:add_plane(opts) end
----Adds x and y axes (drawn in with `opts.animate`).
----@param opts? { animate?: boolean, color?: manim.Color }
----@return manim.Axes
-function VectorScene:add_axes(opts) end
----A plane faded by `dimness` (0.7), its axes white and faded by `axes_dimness` (0.5).
----@param dimness? number
----@param axes_dimness? number
----@return manim.NumberPlane
-function VectorScene:lock_in_faded_grid(dimness, axes_dimness) end
----A vector from the origin to `coords` (yellow).
----@param coords manim.Point
----@param opts? { color?: manim.Color, stroke_width?: number }
----@return manim.Mobject
-function VectorScene:get_vector(coords, opts) end
----Adds a vector, grown in unless `opts.animate` is false.
----@param vector manim.Mobject|manim.Point
----@param opts? { color?: manim.Color, animate?: boolean, run_time?: number }
----@return manim.Mobject
-function VectorScene:add_vector(vector, opts) end
----i-hat and j-hat (X_COLOR, Y_COLOR).
----@param i_color? manim.Color
----@param j_color? manim.Color
----@return manim.Mobject
-function VectorScene:get_basis_vectors(i_color, j_color) end
----The labels of i-hat and j-hat.
----@param opts? { direction?: 'left'|'right' }
----@return manim.Mobject
-function VectorScene:get_basis_vector_labels(opts) end
----A label beside the vector's middle (one letter becomes `\vec{\textbf{v}}`), on a backing.
----@param vector manim.Mobject
----@param label string|manim.Mobject
----@param opts? { color?: manim.Color, label_scale_factor?: number, direction?: 'left'|'right', at_tip?: boolean, rotate?: boolean }
----@return manim.Mobject
-function VectorScene:get_vector_label(vector, label, opts) end
----`get_vector_label`, written in unless `opts.animate` is false.
----@param vector manim.Mobject
----@param label string|manim.Mobject
----@param opts? { color?: manim.Color, label_scale_factor?: number, direction?: 'left'|'right', at_tip?: boolean, rotate?: boolean, animate?: boolean }
----@return manim.Mobject
-function VectorScene:label_vector(vector, label, opts) end
----@param x_coord manim.Mobject
----@param x_line manim.Mobject
----@param vector manim.Point
----@return manim.Mobject
-function VectorScene:position_x_coordinate(x_coord, x_line, vector) end
----@param y_coord manim.Mobject
----@param y_line manim.Mobject
----@param vector manim.Point
----@return manim.Mobject
-function VectorScene:position_y_coordinate(y_coord, y_line, vector) end
----Walks along x then y to the tip, writing the coordinates, and gathers them
----into a column beside the tip. Returns the column, the x and the y line.
----@param vector manim.Mobject|manim.Point
----@param opts? { integer_labels?: boolean, clean_up?: boolean }
----@return manim.Matrix, manim.Mobject, manim.Mobject
-function VectorScene:vector_to_coords(vector, opts) end
----Writes a column of `coords`, walks its entries out along x and y and draws
----the vector. Returns the column, the x and y lines and the arrow.
----@param coords manim.Point
----@param opts? { coords_start?: manim.Point, clean_up?: boolean }
----@return manim.Matrix, manim.Mobject, manim.Mobject, manim.Mobject
-function VectorScene:coords_to_vector(coords, opts) end
+---Gives this scene VectorScene's methods from now on (a scene that has them
+---keeps its class) and returns it: ports playing every manim Scene class on
+---one shared scene call it where a VectorScene class starts.
+---@param opts? { basis_vector_stroke_width?: number }
+---@return manim.VectorScene
+function Scene:setup_vector_scene(opts) end
+---Makes this scene a LinearTransformationScene from now on (manim's
+---`setup`): clears it unless `clear` is false, then adds a grey background
+---plane, a moving plane (a frame width square) and i-hat/j-hat. Plane
+---kwargs also take manim's 2016 `x_radius`, `y_radius`,
+---`secondary_line_ratio`. Call it again for the next manim scene.
+---@param opts? manim.LinearTransformationOpts
+---@return manim.LinearTransformationScene
+function Scene:setup_linear_transformation(opts) end
 
----manim's LinearTransformationScene: a faint background plane, a moving
----plane and i-hat and j-hat; `apply_matrix` moves all of them with every
----added vector and transformable or moving mobject.
----@class manim.LinearTransformationScene: manim.Scene
+---@class manim.LinearTransformationOpts
+---@field clear? boolean Clear the scene first (true).
+---@field include_background_plane? boolean
+---@field include_foreground_plane? boolean
+---@field show_basis_vectors? boolean
+---@field show_coordinates? boolean
+---@field background_plane_kwargs? table
+---@field foreground_plane_kwargs? table
+---@field i_hat_color? manim.Color
+---@field j_hat_color? manim.Color
+---@field basis_vector_stroke_width? number
+---@field leave_ghost_vectors? boolean
+---@field t_matrix? number[][] manim's default {{3, 0}, {1, 2}}.
+
+---@alias manim.ApplyOpts { run_time?: number, rate_func?: manim.RateFunc, added_anims?: manim.Animation[], path_arc?: number, nonlinear?: boolean }
+
+---manim's LinearTransformationScene (a VectorScene): a faint background
+---plane, a moving plane and i-hat and j-hat; applied matrices move the plane
+---and transformable mobjects point by point, rebuild the moving vectors at
+---their new tips, re-label transformable labels and move moving mobjects.
+---@class manim.LinearTransformationScene: manim.VectorScene
 ---@field plane? manim.NumberPlane The moving plane.
----@field background_plane? manim.NumberPlane
+---@field background_plane manim.NumberPlane
 ---@field i_hat? manim.Mobject
 ---@field j_hat? manim.Mobject
 ---@field basis_vectors? manim.Mobject
+---@field square? manim.Mobject The unit square of `add_unit_square`.
+---@field title_mobject? manim.Mobject manim's `self.title` (`add_title`).
+---@field t_matrix number[][]
+---@field moving_vectors manim.Mobject[]
+---@field transformable_mobjects manim.Mobject[]
+---@field moving_mobjects manim.Mobject[]
+---@field foreground_mobjects manim.Mobject[]
 local LinearTransformationScene = {}
----Adds mobjects every applied matrix deforms.
+---Mobjects drawn under everything (z index -10).
+---@param ... manim.Mobject
+---@return self
+function LinearTransformationScene:add_background_mobject(...) end
+---Mobjects drawn over everything (z index 100), left alone by maps.
+---@param ... manim.Mobject
+---@return self
+function LinearTransformationScene:add_foreground_mobject(...) end
+---@param ... manim.Mobject
+---@return self
+function LinearTransformationScene:add_foreground_mobjects(...) end
+---Adds mobjects every applied map deforms point by point.
 ---@param ... manim.Mobject
 ---@return self
 function LinearTransformationScene:add_transformable_mobject(...) end
----Adds a mobject (a label) that moves with the plane without deforming: to
----where the transformation takes its centre, or to `target`'s place.
+---Adds a mobject (a label) that moves undeformed to where a map takes its
+---centre; with `target` it turns into `target` placed there.
 ---@param mob manim.Mobject
 ---@param target? manim.Mobject
 ---@return self
 function LinearTransformationScene:add_moving_mobject(mob, target) end
----A vector from the origin to `coords` (yellow).
----@param coords manim.Point
----@param opts? { color?: manim.Color, stroke_width?: number }
+---Stops `...` moving with later maps (they stay drawn).
+---@param ... manim.Mobject
+---@return self
+function LinearTransformationScene:forget(...) end
+---The unit square on i-hat and j-hat (yellow, fill 0.3).
+---@param opts? { color?: manim.Color, opacity?: number, stroke_width?: number }
 ---@return manim.Mobject
-function LinearTransformationScene:get_vector(coords, opts) end
----Adds a vector that moves with the plane, growing it in unless
----`opts.animate` is false.
----@param vector manim.Mobject|manim.Point
----@param opts? { color?: manim.Color, stroke_width?: number, animate?: boolean, run_time?: number }
+function LinearTransformationScene:get_unit_square(opts) end
+---Adds the unit square (`self.square`) under the moving vectors.
+---@param opts? { color?: manim.Color, opacity?: number, stroke_width?: number, animate?: boolean }
+---@return self
+function LinearTransformationScene:add_unit_square(opts) end
+---Labels `vector` (as `label_vector`); maps turn the label into `new_label`
+---or `<transformation_name>(<label>)` ("L") beside the moved vector.
+---@param vector manim.Mobject
+---@param label string|manim.Mobject
+---@param opts? { new_label?: string, transformation_name?: string, direction?: 'left'|'right', rotate?: boolean, at_tip?: boolean, color?: manim.Color, label_scale_factor?: number, animate?: boolean }
 ---@return manim.Mobject
-function LinearTransformationScene:add_vector(vector, opts) end
----Plays a 2x2 (or 3x3) matrix, rows first, on everything that moves.
+function LinearTransformationScene:add_transformable_label(vector, label, opts) end
+---A title at the top with a backing, in the foreground (`self.title_mobject`).
+---@param title string|string[]|manim.Mobject TeX text, TexText parts or a mobject.
+---@param opts? { scale_factor?: number, buff?: number, animate?: boolean }
+---@return self
+function LinearTransformationScene:add_title(title, opts) end
+---The map `p -> matrix p` (rows first). The 2016 eola code's version took
+---the transposed matrix: use `get_transposed_matrix_transformation` there.
+---@param matrix number[][]
+---@return fun(p: manim.Point): manim.Vec
+function LinearTransformationScene:get_matrix_transformation(matrix) end
+---The map of a transposed matrix (rows: where i-hat and j-hat land).
+---@param t_matrix number[][]
+---@return fun(p: manim.Point): manim.Vec
+function LinearTransformationScene:get_transposed_matrix_transformation(t_matrix) end
+---Plays a matrix (rows first) on everything that moves, along arcs of its
+---mean rotation (`m.net_rotation`) unless `path_arc` is given (0: straight).
 ---@param matrix number[][]|Matrix
----@param opts? { run_time?: number, rate_func?: manim.RateFunc, added_anims?: manim.Animation[] }
+---@param opts? manim.ApplyOpts
 ---@return self
 function LinearTransformationScene:apply_matrix(matrix, opts) end
+---@param t_matrix number[][]
+---@param opts? manim.ApplyOpts
+---@return self
+function LinearTransformationScene:apply_transposed_matrix(t_matrix, opts) end
 ---@param matrix number[][]
----@param opts? { run_time?: number, rate_func?: manim.RateFunc, added_anims?: manim.Animation[] }
+---@param opts? manim.ApplyOpts
 ---@return self
 function LinearTransformationScene:apply_inverse(matrix, opts) end
----@param matrix number[][]
----@param opts? { run_time?: number, rate_func?: manim.RateFunc, added_anims?: manim.Animation[] }
+---Plays the inverse of `apply_transposed_matrix(t_matrix)`.
+---@param t_matrix number[][]
+---@param opts? manim.ApplyOpts
 ---@return self
-function LinearTransformationScene:apply_transposed_matrix(matrix, opts) end
----Plays a (nonlinear) map of the plane on everything that moves.
+function LinearTransformationScene:apply_inverse_transpose(t_matrix, opts) end
+---Plays a nonlinear map; the moving plane is prepared to bend first.
 ---@param f fun(p: manim.Vec): manim.Point
----@param opts? { run_time?: number, rate_func?: manim.RateFunc, added_anims?: manim.Animation[] }
+---@param opts? manim.ApplyOpts
+---@return self
+function LinearTransformationScene:apply_nonlinear_transformation(f, opts) end
+---Plays `f` on everything that moves (`run_time` 3; 0 jumps there).
+---@param f fun(p: manim.Vec): manim.Point
+---@param opts? manim.ApplyOpts
 ---@return self
 function LinearTransformationScene:apply_function(f, opts) end
 
@@ -1080,17 +1100,19 @@ function m.Scene(opts) end
 ---@param opts? manim.SceneOpts
 ---@return manim.Scene
 function m.ThreeDScene(opts) end
----@param opts? manim.SceneOpts|{ include_background_plane?: boolean, include_foreground_plane?: boolean, show_basis_vectors?: boolean, show_coordinates?: boolean, background_plane_kwargs?: table, foreground_plane_kwargs?: table, i_hat_color?: manim.Color, j_hat_color?: manim.Color, leave_ghost_vectors?: boolean }
+---A scene set up as manim's LinearTransformationScene.
+---@param opts? manim.SceneOpts|manim.LinearTransformationOpts
 ---@return manim.LinearTransformationScene
 function m.LinearTransformationScene(opts) end
----@param opts? manim.SceneOpts|{ three_d?: boolean }
----@return manim.VectorScene
-function m.VectorScene(opts) end
----A column of `vector`'s end coordinates beside its tip, on a backing.
----@param vector manim.Mobject
----@param opts? { integer_labels?: boolean, n_dim?: integer, color?: manim.Color }
----@return manim.Matrix
-function m.vector_coordinate_label(vector, opts) end
+---The mean angle a matrix (rows first) turns i-hat and j-hat by: manim's
+---default `path_arc` for applied matrices.
+---@param matrix number[][]
+---@return number
+function m.net_rotation(matrix) end
+---The inverse of a transposed 2x2 matrix, transposed (`inv(t.T).T`).
+---@param t_matrix number[][]
+---@return number[][]
+function m.inverse_transpose(t_matrix) end
 ---@param opts? manim.ZoomedSceneOpts
 ---@return manim.ZoomedScene
 function m.ZoomedScene(opts) end
@@ -1854,7 +1876,7 @@ m.VECTOR_LABEL_SCALE_FACTOR = 0.8
 
 ---The coordinates of a vector's tip as a column matrix on backings, beside
 ---the tip (right of it when the vector points right). `integer_labels`
----(true) rounds them; the matrix's backing is `label.rect`.
+---(true) rounds them (false: to 0.01); the matrix's backing is `label.rect`.
 ---@param vector_mob manim.Mobject
 ---@param opts? { integer_labels?: boolean, n_dim?: integer, color?: manim.Color }
 ---@return manim.Matrix
@@ -1865,22 +1887,33 @@ function m.vector_coordinate_label(vector_mob, opts) end
 ---@class manim.VectorScene: manim.Scene
 ---@field plane? manim.NumberPlane The plane `add_plane` added.
 local VectorScene = {}
----Adds a NumberPlane (x -10..10, y -8..8 unless given), drawn in with `animate`.
----@param opts? table|{ animate?: boolean }
+---Adds a NumberPlane (x -10..10, y a frame width up and down unless given),
+---drawn in when `animate`. Also `add_plane({ animate = true, ... })`.
+---@param animate? boolean|table
+---@param opts? table NumberPlane options.
 ---@return manim.NumberPlane
-function VectorScene:add_plane(opts) end
----Adds white axes across the frame, drawn in with `animate`.
----@param opts? { animate?: boolean, color?: manim.Color }
+function VectorScene:add_plane(animate, opts) end
+---Adds axes across the frame (`color` WHITE), drawn in when `animate`.
+---Also `add_axes({ animate, color })`.
+---@param animate? boolean|{ animate?: boolean, color?: manim.Color }
+---@param color? manim.Color
 ---@return manim.Axes
-function VectorScene:add_axes(opts) end
----Adds a faded plane with dimmed white axes.
+function VectorScene:add_axes(animate, color) end
+---Adds a plane faded by `dimness` (0.7) with its axes white and faded by
+---`axes_dimness` (0.5).
 ---@param dimness? number
 ---@param axes_dimness? number
----@return manim.NumberPlane
+---@return manim.NumberPlane plane
+---@return manim.Mobject axes
 function VectorScene:lock_in_faded_grid(dimness, axes_dimness) end
+---A vector from the origin to `coords` (yellow).
+---@param coords manim.Point
+---@param opts? { color?: manim.Color, stroke_width?: number }
+---@return manim.Mobject
+function VectorScene:get_vector(coords, opts) end
 ---Adds a vector from the origin (grown in unless `animate` is false).
 ---@param vector manim.Mobject|manim.Point
----@param opts? { color?: manim.Color, stroke_width?: number, animate?: boolean }
+---@param opts? { color?: manim.Color, stroke_width?: number, animate?: boolean, run_time?: number }
 ---@return manim.Mobject
 function VectorScene:add_vector(vector, opts) end
 ---Writes the coordinates of `vector` beside its tip.
@@ -1888,10 +1921,11 @@ function VectorScene:add_vector(vector, opts) end
 ---@param opts? { integer_labels?: boolean, n_dim?: integer, color?: manim.Color }
 ---@return manim.Matrix
 function VectorScene:write_vector_coordinates(vector, opts) end
----i-hat and j-hat (X_COLOR, Y_COLOR).
----@param opts? { i_hat_color?: manim.Color, j_hat_color?: manim.Color }
+---Fresh i-hat and j-hat (X_COLOR, Y_COLOR) as a group.
+---@param i_hat_color? manim.Color
+---@param j_hat_color? manim.Color
 ---@return manim.Mobject
-function VectorScene:get_basis_vectors(opts) end
+function VectorScene:get_basis_vectors(i_hat_color, j_hat_color) end
 ---@param opts? { direction?: 'left'|'right', rotate?: boolean, at_tip?: boolean }
 ---@return manim.Mobject
 function VectorScene:get_basis_vector_labels(opts) end
@@ -1939,8 +1973,22 @@ function VectorScene:vector_to_coords(vector, opts) end
 ---Plays a grid of dots drifting along `vector`.
 ---@param vector manim.Mobject|manim.Point
 function VectorScene:show_ghost_movement(vector) end
----@param opts? manim.SceneOpts|{ basis_vector_stroke_width?: number }
+---A scene with VectorScene's methods (`three_d = true` for 3D chapters).
+---@param opts? manim.SceneOpts|{ basis_vector_stroke_width?: number, three_d?: boolean }
 ---@return manim.VectorScene
 function m.VectorScene(opts) end
+
+---"det( matrix ) = determinant" around a Matrix mobject (manim's
+---`get_det_text`): a group `{ det, l_paren, r_paren[, eq, result] }`.
+---@param matrix manim.Mobject
+---@param determinant? number|string
+---@param opts? { background_rect?: boolean, font_size?: number, color?: manim.Color, result_color?: manim.Color, stroke_width?: number }
+---@return manim.Mobject
+function m.get_det_text(matrix, determinant, opts) end
+---manim's Blob: a lumpy closed filled curve (seeded), standing for any region.
+---Test points with `blob:probably_contains(p)`.
+---@param opts? { height?: number, random_seed?: number, random_nudge_size?: number, color?: manim.Color, stroke_color?: manim.Color, fill_color?: manim.Color, fill_opacity?: number }
+---@return manim.Mobject
+function m.Blob(opts) end
 
 return m
