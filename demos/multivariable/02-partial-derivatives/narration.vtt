@@ -1,0 +1,31 @@
+WEBVTT
+
+00:00.300 --> 00:04.600
+A saddle: one plus a quarter of x squared minus y squared.
+
+00:04.800 --> 00:07.600
+The yellow point P sits at height one.
+
+00:07.800 --> 00:11.000
+Hold y fixed at one; a green curve appears.
+
+00:11.200 --> 00:15.400
+Its slope at P is the partial derivative in x: one half.
+
+00:16.600 --> 00:20.000
+Now hold x at one instead, for a red curve.
+
+00:22.600 --> 00:27.000
+This tangent slopes down: the partial derivative in y is minus one half.
+
+00:28.000 --> 00:31.800
+The two tangent lines span a yellow tangent plane.
+
+00:33.600 --> 00:37.800
+Zoom in on P, and the surface flattens onto the plane.
+
+00:37.900 --> 00:40.300
+Up close they are nearly the same.
+
+00:43.200 --> 00:46.800
+Two partial derivatives fix the whole tangent plane.
