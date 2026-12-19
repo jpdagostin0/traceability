@@ -33,7 +33,12 @@ function M.Scene(opts)
     },
     ambient = {},
     params = {},
+    -- Leaves changed since the last checkpoint, and how much of the
+    -- registry (mobjects made) checkpoints have seen.
+    dirty = {},
+    registry_seen = 0,
   }, Scene)
+  I.dirty_sets[#I.dirty_sets + 1] = s.dirty
   I.frame_radii = { s.frame_width / 2, s.frame_height / 2 }
   s:_checkpoint()
   return s
@@ -136,24 +141,50 @@ function Scene:clear()
   return self
 end
 
---- Records which leaves are drawn from now on and snapshots the changed ones.
+--- Whether snapshot `s` already holds `leaf`'s state: the same points
+--- array (they are copy on write) and the same state fields.
+local function same_state(s, leaf)
+  if s.points ~= leaf.points then return false end
+  for _, key in ipairs(I.STATE_KEYS) do
+    local a, b = s[key], leaf[key]
+    if a ~= b then
+      if type(a) ~= 'table' or type(b) ~= 'table' or #a ~= #b then return false end
+      for i = 1, #a do if a[i] ~= b[i] then return false end end
+    end
+  end
+  return true
+end
+
+--- Snapshots `leaf` into its history if it changed.
+function Scene:_record(leaf)
+  if leaf.kind == 'group' then return end
+  local history = self.histories[leaf]
+  if not history then
+    history = {}
+    self.histories[leaf] = history
+  end
+  local last = history[#history]
+  if last and (last.version == leaf.version or same_state(last, leaf)) then
+    last.version = leaf.version
+    return
+  end
+  local s = snapshot(leaf)
+  s.version = leaf.version
+  s.time = self.time
+  if last and last.time == self.time then history[#history] = s else history[#history + 1] = s end
+end
+
+--- Records which leaves are drawn from now on and snapshots the changed
+--- ones: mobjects made since the last checkpoint and those marked dirty.
 function Scene:_checkpoint()
   self.settled = false
-  for _, leaf in ipairs(I.registry) do
-    if leaf.kind ~= 'group' then
-      local history = self.histories[leaf]
-      if not history then
-        history = {}
-        self.histories[leaf] = history
-      end
-      local last = history[#history]
-      if not last or last.version ~= leaf.version then
-        local s = snapshot(leaf)
-        s.version = leaf.version
-        s.time = self.time
-        if last and last.time == self.time then history[#history] = s else history[#history + 1] = s end
-      end
-    end
+  local registry = I.registry
+  for i = self.registry_seen + 1, #registry do self:_record(registry[i]) end
+  self.registry_seen = #registry
+  local dirty = self.dirty
+  for leaf in pairs(dirty) do
+    self:_record(leaf)
+    dirty[leaf] = nil
   end
   local leaves = {}
   local seen = {}
