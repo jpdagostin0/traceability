@@ -1,7 +1,9 @@
 % Adapted from 3Blue1Brown's multivariable calculus lessons for Khan Academy
 % ("Multivariable chain rule intuition", "Vector form of the multivariable
-% chain rule"; scenes in _2018/mvcr.py and _2017/gradient.py of
-% github.com/3b1b/videos). CC BY-NC-SA 4.0, see demos/LICENSE.
+% chain rule"). The scene (parts/) is a port of "Multivariable chain rule
+% intuition", a blackboard video rebuilt from its captions in manim's style;
+% its last part follows ComputationalNetwork in _2018/mvcr.py of
+% github.com/3b1b/videos. CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 \usepackage{amssymb}
@@ -19,7 +21,7 @@ chain of functions. With several variables there are several routes by
 which a change can travel, and the rule becomes: multiply along each route,
 then add the routes. This chapter derives the rule for a function evaluated
 along a moving point, $h(t) = f(x(t), y(t))$, writes it as the gradient
-dotted with the velocity, follows it on the graph of $f(x, y) = x^2 y$ above
+dotted with the velocity, works it out for $f(x, y) = x^2 y$ along
 the unit circle, and ends with the same rule applied to a small network of
 functions, the setting in which it runs every neural network.
 \end{abstract}
@@ -35,24 +37,24 @@ is an ordinary function of the single variable $t$. The question of this
 chapter is how to compute $h'(t)$ from the derivatives of $f$ and of the
 path, without first writing out $h$.
 
-On the graph of $f$ the picture is a curve on the surface: lift each point
-of the path to the height $f(\mathbf r(t))$, and $h(t)$ is the height of
-the lifted point. The scene uses
+The scene beside the text, a port of the video, draws this as three
+spaces in a row: a number line of inputs $t$, the $xy$ plane, and a number
+line of outputs $f$. The functions $x(t)$ and $y(t)$ take one number into
+the plane, $f$ takes the point of the plane to a number, and the whole
+trip from $t$ to $f$ is a single variable function with two-dimensional
+stuff happening in between (Figure~\ref{fig:moving}). The scene's path is
+$(t, t^2/2)$ and its $f$ is $x^2 y$, at $t = 0.8$; the worked example below
+uses
 \begin{equation}\label{eq:example}
   f(x, y) = x^2 y, \qquad \mathbf r(t) = (\cos t, \sin t),
   \qquad h(t) = \cos^2 t \, \sin t .
 \end{equation}
-The scene draws the plane of inputs as a grey floor below the graph, so
-that the path and the vectors in it stay visible, and shows $f$ over the
-disk of radius $1.25$. As the white point goes once around the unit circle, its yellow lift rides
-over two humps (while $y > 0$) and through two dips (while $y < 0$), and the
-panel below plots its height against $t$ (Figure~\ref{fig:moving}).
 
 \begin{figure}
   \centering
-  \pview[time=13, width=0.8]
-  \caption{A point on the unit circle (white), its lift onto the graph of
-    $x^2 y$ (yellow), and the height $h(t)$ plotted below.}
+  \pview[time=70, width=0.8]
+  \caption{The number line $t$, the $xy$ plane with the path, and the
+    number line of outputs $f$; the long arrow is $t \mapsto f(x(t), y(t))$.}
   \label{fig:moving}
 \end{figure}
 
@@ -61,7 +63,7 @@ Advance time by a small amount $dt$. The point moves by
 \begin{equation*}
   dx \approx x'(t)\, dt, \qquad dy \approx y'(t)\, dt ,
 \end{equation*}
-the green and red components of the velocity in Figure~\ref{fig:velocity}.
+the green and red arrows in Figure~\ref{fig:velocity}.
 Each of these nudges changes $f$, and Chapter~2's tangent plane says how
 much: to first order the two effects simply add,
 \begin{equation}\label{eq:df}
@@ -85,14 +87,24 @@ through $y$. Along each route the rates multiply, exactly as in the
 one-variable chain rule; then the routes add. The tempting ``cancellation''
 of $dx$ and $\partial x$ does not apply, which is one reason for the
 different symbols: $\partial f / \partial x$ measures $f$ changing with
-$y$ held still, while $y$ is in fact moving too.
+$y$ held still, while $y$ is in fact moving too. Striking out the matching
+pairs, as the scene does, is a mnemonic for which nudge feeds which, and
+the scaffolding of the formal argument, not an identity between fractions.
 
 \begin{figure}
   \centering
-  \pview[time=22.5, width=0.8]
-  \caption{At $t = \pi/4$ the velocity $\mathbf r'$ (white) splits into
-    $dx/dt$ (green) and $dy/dt$ (red).}
+  \pview[time=145, width=0.8]
+  \caption{A nudge $dt$ (yellow) moves the point in the plane by $dx$
+    (green) and $dy$ (red), and changes $f$ by $df$ (blue).}
   \label{fig:velocity}
+\end{figure}
+
+\begin{figure}
+  \centering
+  \pview[time=434, width=0.8]
+  \caption{The two changes in $f$, each written as caused by $dt$, add up
+    to $df$; dividing by $dt$ gives the rule (boxed).}
+  \label{fig:rule}
 \end{figure}
 
 \section{Vector form}\label{sec:vector}
@@ -121,16 +133,6 @@ $h'(t) = -2 \cos t \sin^2 t + \cos^3 t$, and at $\pi/4$ this is
 $-2 (\tfrac{\sqrt2}{2})^3 + (\tfrac{\sqrt2}{2})^3 = -(\tfrac{\sqrt2}{2})^3
 = -\tfrac{\sqrt2}{4}$. The route through $x$ contributes $-0.707$, the
 route through $y$ wins back $+0.354$, and the net effect is a slow descent.
-In the scene this is the slope of the yellow tangent arrow on the graph and
-of the white tangent line in the panel (Figure~\ref{fig:slope}).
-
-\begin{figure}
-  \centering
-  \pview[time=29, width=0.8]
-  \caption{The gradient (yellow, on the floor) dotted with the velocity
-    gives the slope $-\sqrt2/4$ of the lifted path and of $h$.}
-  \label{fig:slope}
-\end{figure}
 
 \textbf{Why the gradient is perpendicular to level curves.} If the path
 runs along a level curve, $h$ is constant, so \eqref{eq:vector} gives
@@ -162,6 +164,16 @@ Large networks are handled the same way: every path from an input to the
 output contributes the product of the derivatives along it, and the paths
 add. Organising that sum efficiently, by working backwards from the output,
 is the backpropagation algorithm that trains neural networks.
+The scene ends on this chapter's own network, $t \to x, y \to f$, with
+the factor of each edge written on it (Figure~\ref{fig:network}).
+
+\begin{figure}
+  \centering
+  \pview[time=452, width=0.8]
+  \caption{The two routes from $t$ to $f$; each term of the chain rule
+    is the product along one route.}
+  \label{fig:network}
+\end{figure}
 
 \section*{Exercises}
 \pgproblem{chain-rule-path}
