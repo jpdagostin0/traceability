@@ -2,12 +2,18 @@
 -- (3b1b's `once_useful_constructs/vector_space_scene.py`): planes and axes,
 -- vectors with labels, coordinates read off a vector and drawn from
 -- coordinates, and ghost movements; plus `vector_coordinate_label` and the
--- series' X/Y/Z colours.
+-- series' X/Y/Z colours. LinearTransformationScene (transformation.lua)
+-- inherits these methods, as in manim.
+--
+-- `m.VectorScene(opts)` makes a scene of its own; `scene:setup_vector_scene()`
+-- gives an existing scene the methods (chapter ports play every manim Scene
+-- class on one shared scene).
 
 local shared = require 'manim.shared'
 local M, I = shared.M, shared.I
 local unpack = unpack or table.unpack
-local abs, floor, cos, sin = math.abs, math.floor, math.cos, math.sin
+local abs, floor = math.abs, math.floor
+local atan2 = math.atan2 or math.atan
 local tovec, vec, normalize = I.tovec, I.vec, I.normalize
 
 M.X_COLOR, M.Y_COLOR, M.Z_COLOR = M.GREEN_C, M.RED_C, M.BLUE_D
@@ -20,10 +26,12 @@ end
 
 local function round(x) return floor(x + 0.5) end
 
---- The coordinates of `vector_mob`'s tip as a column matrix (entries on
---- backings), beside the tip: right of it when the vector points right, left
---- otherwise. `opts.integer_labels` (true) rounds them, `opts.n_dim` (2),
---- `opts.color` (WHITE). The matrix's backing is `label.rect`.
+--- manim's `vector_coordinate_label`: the coordinates of `vector_mob`'s tip
+--- as a column matrix (entries on backings) scaled by
+--- VECTOR_LABEL_SCALE_FACTOR, beside the tip: right of it when the vector
+--- points right, left otherwise. `opts.integer_labels` (true) rounds them,
+--- `opts.n_dim` (2), `opts.color` (WHITE). The matrix's backing is
+--- `label.rect`, its first submobject.
 function M.vector_coordinate_label(vector_mob, opts)
   opts = opts or {}
   local tip = vector_mob:get_end()
@@ -31,12 +39,13 @@ function M.vector_coordinate_label(vector_mob, opts)
   for i = 1, opts.n_dim or 2 do
     local v = tip[i]
     if opts.integer_labels ~= false then v = round(v) end
+    if v == 0 then v = 0 end -- no "-0"
     -- As Python prints them: -1.5, not -1.50.
-    entries[i] = string.format('%g', v + 0)
+    entries[i] = string.format('%g', v)
   end
   local label = M.Matrix(entries, { add_background_rectangles_to_entries = true })
   label:scale(M.VECTOR_LABEL_SCALE_FACTOR)
-  local buff = M.MED_SMALL_BUFF
+  local buff = M.DEFAULT_MOBJECT_TO_MOBJECT_BUFF
   if tip[1] >= 0 then
     label:shift(tip - (label:get_left() + M.LEFT * buff))
   else
@@ -53,7 +62,8 @@ VectorScene.__index = VectorScene
 I.VectorScene = VectorScene
 
 --- A 2D scene with VectorScene's methods (`add_plane`, `add_vector`,
---- `label_vector`, `vector_to_coords`, ...). Options are the Scene's, plus
+--- `label_vector`, `vector_to_coords`, ...). Options are the Scene's
+--- (`three_d = true` for chapters that go on to 3D), plus
 --- `basis_vector_stroke_width` (6).
 function M.VectorScene(opts)
   opts = opts or {}
@@ -62,72 +72,105 @@ function M.VectorScene(opts)
   return s
 end
 
---- Adds a NumberPlane (options as `m.NumberPlane`; drawn in with
---- `opts.animate`) and returns it. The plane covers the frame and more, so
---- taller canvases than 16:9 still see a full grid.
-function VectorScene:add_plane(opts)
+--- Gives this scene VectorScene's methods from now on (a scene that already
+--- has them, a LinearTransformationScene included, keeps its class) and
+--- returns it.
+function I.Scene:setup_vector_scene(opts)
   opts = opts or {}
+  if self.vector_to_coords == nil then setmetatable(self, VectorScene) end
+  self.basis_vector_stroke_width = opts.basis_vector_stroke_width or self.basis_vector_stroke_width or 6
+  return self
+end
+
+-- manim's `(animate, **kwargs)` arguments, or one options table.
+local function animate_args(animate, opts)
+  if type(animate) == 'table' then
+    opts = animate
+    animate = opts.animate
+  end
+  local out = {}
+  for k, v in pairs(opts or {}) do if k ~= 'animate' then out[k] = v end end
+  return animate, out
+end
+
+--- Adds a NumberPlane (`opts` as for `m.NumberPlane`), shown with
+--- ShowCreation when `animate`, and returns it (as `self.plane`, unless a
+--- LinearTransformationScene's moving plane is). The plane covers the frame
+--- and more, so canvases taller than 16:9 still see a full grid. Also
+--- `add_plane({ animate = true, ... })`.
+function VectorScene:add_plane(animate, opts)
+  animate, opts = animate_args(animate, opts)
   local plane_opts = { x_range = { -10, 10, 1 }, y_range = { -8, 8, 1 } }
-  for k, v in pairs(opts) do if k ~= 'animate' then plane_opts[k] = v end end
+  for k, v in pairs(opts) do plane_opts[k] = v end
   local plane = M.NumberPlane(plane_opts)
-  if opts.animate then self:play(M.ShowCreation(plane, { lag_ratio = 0.5 })) end
+  if animate then self:play(M.ShowCreation(plane, { lag_ratio = 0.5 })) end
   self:add(plane)
-  self.plane = plane
+  if not self.transformable_mobjects then self.plane = plane end
   return plane
 end
 
---- Adds white axes with ticks every unit across the frame (drawn in with
---- `opts.animate`) and returns them.
-function VectorScene:add_axes(opts)
-  opts = opts or {}
+--- Adds axes with ticks every unit across the frame (`color`, WHITE), drawn
+--- in when `animate`, and returns them. Also `add_axes({ animate, color })`.
+function VectorScene:add_axes(animate, color)
+  if type(animate) == 'table' then animate, color = animate.animate, animate.color end
   local x_r = math.ceil(self.frame_width / 2)
   local y_r = math.ceil(self.frame_height / 2)
   local axes = M.Axes({ x_range = { -x_r, x_r, 1 }, y_range = { -y_r, y_r, 1 },
-    axis_config = { color = opts.color or M.WHITE, include_tip = false } })
-  if opts.animate then self:play(M.ShowCreation(axes)) end
+    axis_config = { color = color or M.WHITE, include_tip = false } })
+  if animate then self:play(M.ShowCreation(axes)) end
   self:add(axes)
   return axes
 end
 
---- Adds a faded plane with dimmed white axes as a fixed background.
+--- manim's `lock_in_faded_grid`: a plane faded by `dimness` (0.7) with its
+--- axes white and faded by `axes_dimness` (0.5), as the background. Returns
+--- the plane and the axes.
 function VectorScene:lock_in_faded_grid(dimness, axes_dimness)
   local plane = self:add_plane()
-  plane:fade(dimness or 0.7)
   local axes = plane:get_axes()
+  plane:fade(dimness or 0.7)
   axes:set_color(M.WHITE)
   axes:fade(axes_dimness or 0.5)
   self:add(axes)
-  return plane
+  return plane, axes
 end
 
---- A vector from the origin to `vector` (coordinates or an Arrow), grown in
---- unless `opts.animate` is false. `opts.color` (YELLOW), `opts.stroke_width`.
+--- A vector from the origin to `coords` (`opts.color`, YELLOW;
+--- `opts.stroke_width`).
+function VectorScene:get_vector(coords, opts)
+  opts = opts or {}
+  return M.Vector(tovec(coords), { color = opts.color or M.YELLOW, stroke_width = opts.stroke_width })
+end
+
+--- Adds a vector (an Arrow, or coordinates: `get_vector`), grown in over
+--- `opts.run_time` unless `opts.animate` is false, and returns it.
 function VectorScene:add_vector(vector, opts)
   opts = opts or {}
-  if not I.is_mobject(vector) then
-    vector = M.Vector(tovec(vector), { color = opts.color or M.YELLOW, stroke_width = opts.stroke_width })
-  end
-  if opts.animate ~= false then self:play(M.GrowArrow(vector)) end
+  if not I.is_mobject(vector) then vector = self:get_vector(vector, opts) end
+  if opts.animate ~= false then self:play(M.GrowArrow(vector), { run_time = opts.run_time }) end
   self:add(vector)
   return vector
 end
 
---- Writes the coordinates of `vector` beside its tip and returns them.
+--- Writes the coordinates of `vector` beside its tip
+--- (`m.vector_coordinate_label`, `opts` as its) and returns them.
 function VectorScene:write_vector_coordinates(vector, opts)
   local coords = M.vector_coordinate_label(vector, opts)
   self:play(M.Write(coords))
   return coords
 end
 
---- i-hat and j-hat as a group of two vectors (X_COLOR, Y_COLOR).
-function VectorScene:get_basis_vectors(opts)
-  opts = opts or {}
+--- Fresh i-hat and j-hat (X_COLOR and Y_COLOR by default) as a VGroup, at
+--- the scene's `basis_vector_stroke_width`.
+function VectorScene:get_basis_vectors(i_hat_color, j_hat_color)
+  local sw = self.basis_vector_stroke_width or 6
   return M.VGroup(
-    M.Vector(M.RIGHT, { color = opts.i_hat_color or M.X_COLOR, stroke_width = self.basis_vector_stroke_width }),
-    M.Vector(M.UP, { color = opts.j_hat_color or M.Y_COLOR, stroke_width = self.basis_vector_stroke_width }))
+    M.Vector(M.RIGHT, { color = i_hat_color or M.X_COLOR, stroke_width = sw }),
+    M.Vector(M.UP, { color = j_hat_color or M.Y_COLOR, stroke_width = sw }))
 end
 
---- The labels `\hat{\imath}` and `\hat{\jmath}` beside the basis vectors.
+--- The labels `\hat{\imath}` and `\hat{\jmath}` beside fresh basis vectors,
+--- as a VGroup (`opts` as `get_vector_label`'s).
 function VectorScene:get_basis_vector_labels(opts)
   local basis = self:get_basis_vectors()
   local labels = M.VGroup()
@@ -139,41 +182,37 @@ function VectorScene:get_basis_vector_labels(opts)
   return labels
 end
 
---- A label for `vector` on a backing: one letter becomes `\vec{\textbf{v}}`,
---- longer strings are TeX, a mobject is used as it is. It sits beside the
---- middle of the vector on its left (`opts.direction = 'left'`, or `'right'`),
---- upright unless `opts.rotate` turns it along the vector; `opts.at_tip`
---- puts it past the tip instead. `opts.color` (the vector's),
---- `opts.label_scale_factor` (VECTOR_LABEL_SCALE_FACTOR).
+--- manim's `get_vector_label`: `label` (TeX, a one-letter one becomes
+--- `\vec{\textbf{v}}`, or a mobject) scaled by `opts.label_scale_factor`
+--- (VECTOR_LABEL_SCALE_FACTOR) on a backing. It sits 0.1 beside the middle
+--- of the vector, on its left (`opts.direction = 'left'`) or right side,
+--- upright unless `opts.rotate` turns it with the vector; `opts.at_tip`
+--- puts it past the tip instead. `opts.color` (the vector's) colours a TeX
+--- label.
 function VectorScene:get_vector_label(vector, label, opts)
   opts = opts or {}
-  if type(label) == 'string' then
+  if not I.is_mobject(label) then
     if #label == 1 then label = '\\vec{\\textbf{' .. label .. '}}' end
-    label = M.Tex(label, { color = opts.color or vector:get_color() })
+    label = M.Tex(label)
+    label:set_color(opts.color or vector:get_color())
   end
   label:scale(opts.label_scale_factor or M.VECTOR_LABEL_SCALE_FACTOR)
   label:add_background_rectangle()
+  local start, finish = vector:get_start(), vector:get_end()
+  local d = finish - start
   if opts.at_tip then
-    local d = vector:get_end() - vector:get_start()
-    label:next_to(vector:get_end(), normalize(d), M.SMALL_BUFF)
+    label:next_to(finish, normalize(d), M.SMALL_BUFF)
     return label
   end
-  local angle = vector:get_angle()
-  label:move_to(M.ORIGIN)
-  -- manim turns the label into the vector's frame, rests it on the vector
-  -- (0.1 above or below) and turns it back: an upright label's height there
-  -- is that of its box turned by -angle.
-  local h
-  if opts.rotate then
-    label:rotate(angle, { about_point = M.ORIGIN })
-    h = label:copy():rotate(-angle, { about_point = M.ORIGIN }):get_height()
+  local angle = atan2(d[2], d[1])
+  if not opts.rotate then label:rotate(-angle, { about_point = M.ORIGIN }) end
+  if (opts.direction or 'left') == 'left' then
+    label:shift(-label:get_bottom() + M.UP * 0.1)
   else
-    h = label:get_width() * abs(sin(angle)) + label:get_height() * abs(cos(angle))
+    label:shift(-label:get_top() + M.DOWN * 0.1)
   end
-  local side = (opts.direction or 'left') == 'left' and 1 or -1
-  local offset = side * (h / 2 + 0.1)
-  label:shift(vec(-sin(angle) * offset, cos(angle) * offset, 0))
-  label:shift((vector:get_end() - vector:get_start()) / 2)
+  label:rotate(angle, { about_point = M.ORIGIN })
+  label:shift(start + d / 2)
   return label
 end
 
@@ -201,10 +240,11 @@ function VectorScene:position_y_coordinate(y_coord, y_line, vector)
   return y_coord
 end
 
---- Coordinates to an arrow: the column `vector` is written at
---- `opts.coords_start` (2 right, 2 up), its x moves under a green step along
---- the x axis, its y beside a red step up, then the (yellow) arrow is drawn. With
---- `opts.clean_up` (true) the scene goes back to what it showed before.
+--- manim's `coords_to_vector`: the column `vector` is written at
+--- `opts.coords_start` (2 right, 2 up), its x moves beside a green step
+--- along the x axis, its y beside a red step up, then the arrow is drawn.
+--- With `opts.clean_up` (true) the scene goes back to what it showed before.
+--- Returns the column, the two steps and the arrow.
 function VectorScene:coords_to_vector(vector, opts)
   opts = opts or {}
   local starting = { unpack(self.mobjects) }
@@ -231,7 +271,7 @@ function VectorScene:coords_to_vector(vector, opts)
   return array, x_line, y_line, arrow
 end
 
---- An arrow to its coordinates: green and red steps along x and up y with
+--- manim's `vector_to_coords`: green and red steps along x and up y with
 --- their lengths, which then move into a column beside the tip (see
 --- `m.vector_coordinate_label`). `vector` is an Arrow or coordinates (the
 --- arrow is drawn first); `opts.integer_labels` (true), `opts.clean_up`
@@ -271,8 +311,8 @@ function VectorScene:vector_to_coords(vector, opts)
   return array, x_line, y_line
 end
 
---- A grid of dots drifting along `vector` (an Arrow or coordinates),
---- brightening halfway: space moving by the vector.
+--- manim's `show_ghost_movement`: a grid of dots drifting along `vector`
+--- (an Arrow or coordinates), brightening halfway: space moving by it.
 function VectorScene:show_ghost_movement(vector)
   if I.is_mobject(vector) then
     vector = vector:get_end() - vector:get_start()
