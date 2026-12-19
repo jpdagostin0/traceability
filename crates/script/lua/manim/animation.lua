@@ -747,7 +747,9 @@ function Updater:_claims() return self.claimed end
 
 function Updater:_finish(scene)
   local c = self.base:copy()
-  self.f(c, 1)
+  -- The end state is the rate function's at 1, as in manim: a
+  -- there_and_back update ends where it started.
+  self.f(c, self.rate_func(1))
   for i, leaf in ipairs(self.mobject:family_leaves()) do
     local r = c:family_leaves()[i]
     if r then restore_leaf(leaf, snapshot(r)) end
