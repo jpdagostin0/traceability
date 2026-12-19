@@ -8,6 +8,7 @@ import { MenuBar } from './menus/DropUp';
 import { AnnotateMenu, CameraMenu, CompiledMenu, FileMenu, LatexMenu, RenderMenu, StatsMenu, WindowsMenu } from './menus/menus';
 import { useNotice } from './notice';
 import { Timeline } from './Timeline';
+import { NarrationControls } from '../narration/NarrationOverlay';
 import '../styles/menubar.css';
 
 const selectPlaying = (s: EngineState) => s.playing;
@@ -160,6 +161,7 @@ export function BottomBar({ layout, onToggleTile, onResetLayout }: BottomBarProp
       <PlayButton />
       <Clock />
       <Timeline curve={settings.curve} />
+      <NarrationControls />
       {settings.measurements && <Measurements />}
       {settings.frameStats && <FrameStatsReadout />}
       <Problem />

@@ -5,6 +5,7 @@ import { insertAnnotation, removeAnnotations } from '../editors/luaCommands';
 import { useEngine } from '../engine/react';
 import { useColorMode } from '../theme/colorMode';
 import { palettes } from '../theme/monokai';
+import { NarrationOverlay } from '../narration/NarrationOverlay';
 import { ParamsPanel } from './ParamsPanel';
 import { RenderRegion } from './access/RenderRegion';
 import { penColors } from './penColors';
@@ -37,6 +38,7 @@ export function Viewport() {
       <RenderRegion hostRef={host} className="pl-viewport-host" tools testId="render-region" />
       <RenderStatus fallback="Scripts still run: measurements and the timeline keep working." />
       <ParamsPanel />
+      <NarrationOverlay />
     </div>
   );
 }
