@@ -458,6 +458,24 @@ function Axes:get_derivative_graph(graph, opts) end
 ---@param opts? { x_range?: number[], color?: manim.Color, fill_opacity?: number }
 ---@return manim.Mobject
 function Axes:get_area_under_graph(graph, opts) end
+---GraphScene's vertical line from the x axis to `graph` at input `x` (dashed unless `line_class = 'Line'`).
+---@param x number
+---@param graph manim.Mobject
+---@param opts? { line_class?: 'Line'|'DashedLine', color?: manim.Color, stroke_width?: number, dash_length?: number }
+---@return manim.Mobject
+function Axes:get_vertical_line_to_graph(x, graph, opts) end
+---The on-screen angle of `graph`'s tangent at `x`, from the points at `x` and `x + dx` (0.01).
+---@param x number
+---@param graph manim.Mobject
+---@param dx? number
+---@return number
+function Axes:angle_of_tangent(x, graph, dx) end
+---The on-screen slope of `graph`'s tangent at `x`.
+---@param x number
+---@param graph manim.Mobject
+---@param dx? number
+---@return number
+function Axes:slope_of_tangent(x, graph, dx) end
 
 ---@class manim.NumberPlane: manim.Axes
 ---@field background_lines manim.Mobject
@@ -709,6 +727,11 @@ function ZoomedScene:get_zoomed_display_pop_out_animation(opts) end
 ---@param camera? manim.ZoomedCamera
 ---@return number
 function ZoomedScene:get_zoom_factor(camera) end
+---Takes the zoomed display and frame away again (2017 manim's name).
+---@param opts? { camera?: manim.ZoomedCamera }
+---@return manim.ZoomedScene
+function ZoomedScene:disactivate_zooming(opts) end
+ZoomedScene.deactivate_zooming = ZoomedScene.disactivate_zooming
 
 ---A zoomed camera: `frame` is a rectangle in the scene; move, scale or
 ---animate it.
@@ -1492,9 +1515,36 @@ function m.VideoIcon(opts) end
 ---@param opts? { num_videos?: integer, width?: number }
 ---@return manim.Mobject
 function m.VideoSeries(opts) end
----@param opts? { length?: number, color?: manim.Color }
+---@class manim.Car: manim.Mobject
+---@field wheels manim.Mobject
+local Car = {}
+---A dashed line at the car's front, marking where it is.
 ---@return manim.Mobject
+function Car:get_front_line() end
+---@return manim.Mobject
+function Car:get_tires() end
+---@param opts? { length?: number, color?: manim.Color }
+---@return manim.Car
 function m.Car(opts) end
+---@class manim.Clock: manim.Mobject
+---@field circle manim.Mobject
+---@field ticks manim.Mobject
+---@field hour_hand manim.Mobject
+---@field minute_hand manim.Mobject
+---A clock face with twelve ticks and hands at 12.
+---@param opts? { radius?: number, color?: manim.Color }
+---@return manim.Clock
+function m.Clock(opts) end
+---Time passing on `clock`: the minute hand turns `hours_passed` (12) times over `run_time` (5).
+---@param clock manim.Clock
+---@param opts? { hours_passed?: number, run_time?: number }
+---@return manim.Animation
+function m.ClockPassesTime(clock, opts) end
+---The 2017 sigmoid smooth: 0..1, steeper in the middle for a larger `inflection` (10).
+---@param t number
+---@param inflection? number
+---@return number
+function m.sigmoid_smooth(t, inflection) end
 ---@param car manim.Mobject
 ---@param point manim.Point
 ---@param opts? manim.AnimationOpts
