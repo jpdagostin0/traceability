@@ -160,7 +160,7 @@ local function tex_parts(strings, opts, text_mode)
   for k, src in ipairs(strings) do
     parts[k] = split_part(src, text_mode)
     if k > 1 and separator ~= '' then
-      table.insert(parts[k], 1, { layout = text_mode and ('\text{' .. escape_text(separator) .. '}') or separator })
+      table.insert(parts[k], 1, { layout = text_mode and ('\\text{' .. escape_text(separator) .. '}') or separator })
     end
     for _, p in ipairs(parts[k]) do
       if p.layout == '\\\\' then has_break = true elseif p.layout == '&' then has_align = true end

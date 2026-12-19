@@ -65,10 +65,13 @@ fn line_breaks_stack_text_and_align_tex() {
         print(words.kind, words[1].text:find('gathered', 1, true) ~= nil)
         local f = m.Tex('\\text{Area}', '&= \\frac{1}{2}', 'b', '\\\\ &=', '\\pi R^2')
         print(f:len(), f[2].text:find('aligned', 1, true) ~= nil)
+        local spaced = m.TexText('Move forward with', 'the', { arg_separator = ' ' })
+        print(spaced[2].text:find('\\text{ }', 1, true) ~= nil, spaced[2].text:find('\t', 1, true) == nil)
         -- A single string stays one text mobject.
         print(m.Tex('x^2').kind, m.TexText('plain').kind)
     "#);
     assert_eq!(logs[0], "group\ttrue");
     assert_eq!(logs[1], "5\ttrue");
-    assert_eq!(logs[2], "text\ttext");
+    assert_eq!(logs[2], "true\ttrue");
+    assert_eq!(logs[3], "text\ttext");
 }
