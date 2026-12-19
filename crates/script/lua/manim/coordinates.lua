@@ -24,7 +24,7 @@ function M.NumberLine(opts)
   local ticks = M.VGroup()
   if opts.include_ticks ~= false then
     local size = opts.tick_size or 0.1
-    local k = x0
+    local k = opts.leftmost_tick or x0
     while k <= x1 + 1e-9 do
       local x = line:n2p(k)[1]
       ticks:add(M.Line(vec(x, -size, 0), vec(x, size, 0), { color = color, stroke_width = 2 }))
@@ -95,6 +95,14 @@ function NumberLine:add_numbers(numbers, opts)
   self:add(labels)
   self.numbers = labels
   return labels
+end
+
+--- A number line from 0 to 1 with ticks every tenth (manim's UnitInterval):
+--- `unit_size` (1), `color`, `tick_frequency` (0.1).
+function M.UnitInterval(opts)
+  opts = opts or {}
+  return M.NumberLine({ x_range = { 0, 1, opts.tick_frequency or 0.1 }, unit_size = opts.unit_size or 1,
+    color = opts.color, tick_size = opts.tick_size, stroke_width = opts.stroke_width })
 end
 
 --- x and y axes through the origin of the given ranges.

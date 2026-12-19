@@ -198,8 +198,9 @@ end
 --- The whole expression in math-mode TeX with part `shown` in the current
 --- colour and the others transparent (all shown when `shown` is true). A
 --- group with an `\over` is wrapped in its owner's colour, so only the part
---- holding the `\over` draws the bar (as manim's parts do).
-local function compose(parts, shown, env)
+--- holding the `\over` draws the bar (as manim's parts do). `display`
+--- typesets in display style.
+local function compose(parts, shown, env, display)
   local owners = env and {} or bar_owners(parts)
   local out, n = {}, 1
   local closers = {}
@@ -245,6 +246,7 @@ local function compose(parts, shown, env)
   for i = #closers, 1, -1 do out[#out + 1] = closers[i] end
   local body = table.concat(out)
   if env then body = '\\begin{' .. env .. '}' .. body .. '\\end{' .. env .. '}' end
+  if display then body = '\\displaystyle ' .. body end
   return '$' .. body .. '$'
 end
 
@@ -297,13 +299,13 @@ local function tex_parts(strings, opts, text_mode)
   end
   if has_align then env = 'aligned' elseif has_break then env = 'gathered' end
   local size = (opts.font_size or 48) * FONT_UNIT
-  local whole = compose(parts, true, env)
+  local whole = compose(parts, true, env, opts.display)
   local X0, Y0, X1, Y1 = pipeline.text.bounds(whole, size)
   local cx, cy = (X0 + X1) / 2, (Y0 + Y1) / 2
   local group = new_mobject('group')
   group.tex_string = table.concat(strings, separator)
   for k, src in ipairs(strings) do
-    local text = compose(parts, k, env)
+    local text = compose(parts, k, env, opts.display)
     local part = M.Text(text, { font_size = opts.font_size, color = colors[k] or opts.color, opacity = opts.opacity })
     local x0, y0, x1, y1 = pipeline.text.bounds(text, size)
     if x1 > x0 then
@@ -324,13 +326,14 @@ end
 --- `get_part_by_tex`, `set_color_by_tex`, and transforms between parts.
 --- Parts may split a group as manim's do (`'{dA', '\\over \\,', 'dx}'`);
 --- `\\`, `&` and `\over` at a part's top level are layout, and a part
---- starting with `^` or `_` is that script.
+--- starting with `^` or `_` is that script. `opts.display` typesets in
+--- display style, as manim's align* does (full-size fractions and integrals).
 function M.Tex(...)
   local args = { ... }
   local opts = {}
   if type(args[#args]) == 'table' then opts = table.remove(args) end
   if #args == 1 and not opts.tex_to_color_map and not args[1]:find('\\\\', 1, true) then
-    local m = M.Text('$' .. args[1] .. '$', opts)
+    local m = M.Text('$' .. (opts.display and '\\displaystyle ' or '') .. args[1] .. '$', opts)
     m.tex_string = args[1]
     return m
   end

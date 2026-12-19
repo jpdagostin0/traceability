@@ -97,3 +97,16 @@ fn a_trailing_caret_takes_the_next_part_as_its_script() {
         logs[2]
     );
 }
+
+#[test]
+fn tex_typesets_in_display_style_on_request() {
+    let logs = run(r#"
+        local one = m.Tex('\\frac{1}{2}', { display = true })
+        local parts = m.Tex('{1', '\\over', '2}', { display = true })
+        local plain = m.Tex('{1', '\\over', '2}')
+        print(one.text:find('^%$\\displaystyle ') ~= nil, parts[1].text:find('^%$\\displaystyle ') ~= nil,
+          plain[1].text:find('displaystyle') == nil)
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "true\ttrue\ttrue");
+}

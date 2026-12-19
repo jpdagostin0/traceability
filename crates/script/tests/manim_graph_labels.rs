@@ -29,3 +29,15 @@ fn graph_labels_stay_inside_the_frame() {
     assert_eq!(logs[0], "true\ttrue");
     assert_eq!(logs[1], "0.25");
 }
+
+#[test]
+fn graph_labels_stay_on_screen() {
+    let (_, logs) = run(r#"
+        local axes = m.GraphAxes({ x_min = -1, x_max = 8, x_axis_width = 14, graph_origin = m.LEFT * 6 })
+        local graph = axes:get_graph(function(x) return 1 end)
+        local label = axes:get_graph_label(graph, '\\sin(x)', { direction = m.RIGHT })
+        print(label:get_right()[1] <= m.FRAME_X_RADIUS)
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "true");
+}

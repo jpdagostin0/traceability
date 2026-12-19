@@ -203,6 +203,14 @@ function Mobject:next_to(target, direction, buff, aligned_edge) end
 ---@param buff? number
 ---@return self
 function Mobject:to_edge(direction, buff) end
+---Moves the mobject back inside the frame wherever an edge sticks out.
+---@param buff? number
+---@return self
+function Mobject:shift_onto_screen(buff) end
+---Puts `...` first among the submobjects (drawn underneath).
+---@param ... manim.Mobject
+---@return self
+function Mobject:add_to_back(...) end
 ---@param direction? manim.Point
 ---@param buff? number
 ---@return self
@@ -1079,7 +1087,7 @@ function m.ParametricFunction(f, opts) end
 ---@param opts? { font_size?: number, color?: manim.Color, opacity?: number }
 ---@return manim.Mobject
 function m.Text(text, opts) end
----@alias manim.TexOpts { font_size?: number, color?: manim.Color, opacity?: number, arg_separator?: string, tex_to_color_map?: table<string, manim.Color> }
+---@alias manim.TexOpts { font_size?: number, color?: manim.Color, opacity?: number, arg_separator?: string, tex_to_color_map?: table<string, manim.Color>, display?: boolean }
 ---Text with inline TeX (`$...$`). Several strings, a line break `\\\\` or
 ---`tex_to_color_map` make a group of parts, as `m.Tex`; lines are centred.
 ---@param ... string|manim.TexOpts
@@ -1091,7 +1099,8 @@ function m.TexText(...) end
 ---`get_part_by_tex`, `set_color_by_tex`, transforms between parts. Parts may
 ---split a group as manim's do (`'{dA', '\\over', 'dx}'`); `\\\\`, `&` and
 ---`\\over` at a part's top level are layout, and a part starting with `^`/`_`
----is that script.
+---is that script. `display = true` typesets in display style, as manim's
+---align* does (full-size fractions and integrals).
 ---@param ... string|manim.TexOpts
 ---@return manim.Mobject
 function m.Tex(...) end
@@ -1195,9 +1204,13 @@ function m.always_redraw(f) end
 ---@field tick_size? number
 ---@field font_size? number
 
----@param opts? { x_range?: number[], length?: number, unit_size?: number, color?: manim.Color, stroke_width?: number, include_ticks?: boolean, tick_size?: number, include_tip?: boolean, include_numbers?: boolean }
+---@param opts? { x_range?: number[], length?: number, unit_size?: number, color?: manim.Color, stroke_width?: number, include_ticks?: boolean, tick_size?: number, include_tip?: boolean, include_numbers?: boolean, leftmost_tick?: number }
 ---@return manim.NumberLine
 function m.NumberLine(opts) end
+---A number line from 0 to 1 with ticks every `tick_frequency` (0.1).
+---@param opts? { unit_size?: number, color?: manim.Color, tick_frequency?: number, tick_size?: number, stroke_width?: number }
+---@return manim.NumberLine
+function m.UnitInterval(opts) end
 ---@param opts? { x_range?: number[], y_range?: number[], x_length?: number, y_length?: number, axis_config?: manim.AxisOpts, x_axis_config?: manim.AxisOpts, y_axis_config?: manim.AxisOpts, include_numbers?: boolean }
 ---@return manim.Axes
 function m.Axes(opts) end
@@ -1417,7 +1430,7 @@ function m.Wait(run_time) end
 ---Axes as GraphScene's `setup_axes()` builds them from its CONFIG (`x_min`,
 ---`x_max`, `x_axis_width`, `x_tick_frequency`, `x_labeled_nums`,
 ---`x_axis_label`, the same for y with `y_axis_height`, `axes_color`,
----`graph_origin`, `exclude_zero_label`).
+---`graph_origin`, `exclude_zero_label`, `x_leftmost_tick`, `y_bottom_tick`).
 ---@param config? table
 ---@return manim.Axes
 function m.GraphAxes(config) end
