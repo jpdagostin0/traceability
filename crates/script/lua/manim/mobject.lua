@@ -480,10 +480,13 @@ local function each_leaf(self, f)
   return self
 end
 
---- Sets stroke and fill colour (fill only where there is fill).
+--- Sets stroke and fill colour (fill only where there is fill). Background
+--- rectangles keep theirs, as in manim (colouring a matrix column or a
+--- title with a backing must not paint the backing).
 function Mobject:set_color(color)
   local c = rgb(color)
   return each_leaf(self, function(leaf)
+    if leaf.backing then return end
     leaf.stroke_color = c
     leaf.fill_color = c
     leaf.vertex_colors = nil

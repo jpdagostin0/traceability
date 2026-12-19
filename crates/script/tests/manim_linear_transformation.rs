@@ -67,3 +67,19 @@ fn coordinate_labels_and_vector_labels() {
     assert_eq!(logs[2], "1.0\ttrue");
     assert_eq!(logs[3], "0 1");
 }
+
+#[test]
+fn set_color_keeps_background_rectangles_black() {
+    let logs = run(r#"
+        local matrix = m.Matrix({ { 1, 2 }, { 3, 4 } })
+        matrix:add_background_to_entries()
+        matrix:get_columns()[1]:set_color(m.GREEN)
+        local entry = matrix:get_mob_matrix()[1][1]
+        local back = entry.background_rectangle
+        local text
+        for _, leaf in ipairs(entry:family_leaves()) do if leaf ~= back then text = leaf end end
+        print(back:get_color() == m.BLACK, text:get_color() ~= back:get_color())
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "true\ttrue");
+}
