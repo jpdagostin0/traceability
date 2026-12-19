@@ -20,10 +20,15 @@ for _, part in ipairs({
   '12-factorial-terms', '13-higher-terms-dont-mess-up-lower-terms', '14-each-term-controls-one-derivative',
   '15-approximate-near-new-point', '16-on-a-philosophical-level', '17-translation-of-information',
   '18-this-is-a-standard-formula', '19-translation-of-information-terms', '20-exp-polynomial',
+  '21-show-second-term', '22-second-term-intuition', '23-each-term-has-meaning', '24-ask-about-infinite-sum',
+  '25-convergence-example', '26-exp-convergence-example', '27-exp-graph-convergence',
+  '28-second-exp-graph-convergence', '29-bounded-radius-of-convergence', '30-radius-of-convergence-for-ln-x',
+  '31-more-to-be-said',
 }) do
   require('parts.' .. part)(scene)
 end
 
-scene:sync(866)
+-- The narration ends at 21:43; the Patreon thanks and end screen are not ported.
+scene:sync(1303)
 
 scene:install()

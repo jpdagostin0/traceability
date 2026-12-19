@@ -305,3 +305,174 @@ you want.
 
 15:22.540 --> 15:49.100
 These are the Taylor polynomials for e to the x.
+
+15:49.780 --> 15:59.370
+Okay, so with that as a foundation, in the spirit of showing you just how connected all the topics of calculus are, let me turn to something kind of fun. A completely different way to
+
+15:59.380 --> 16:04.250
+understand this second order term of the Taylor polynomials, but geometrically.
+
+16:04.260 --> 16:10.100
+It's related to the fundamental theorem of calculus, which I talked about in chapters 1 and chapters 8 if you need a quick refresher.
+
+16:11.060 --> 16:19.929
+Like we did in those videos, consider a function that gives the area under some graph between a fixed left point and a variable right point.
+
+16:19.939 --> 16:27.890
+What we're going to do here is think about how to approximate this area function, not the function for the graph itself, like we've been doing before.
+
+16:27.900 --> 16:33.100
+Focusing on that area is what's going to make the second order term kind of pop out.
+
+16:33.420 --> 16:41.100
+Remember, the fundamental theorem of calculus is that this graph itself represents the derivative of the area function.
+
+16:41.540 --> 16:53.330
+And it's because a slight nudge dx to the right bound of the area gives a new bit of area that's approximately equal to the height of the graph times DX.
+
+16:53.340 --> 16:59.010
+And that approximation is increasingly accurate for smaller and smaller choices of DX.
+
+16:59.020 --> 17:09.050
+But if you want it to be more accurate about this change in area given some change in X that isn't meant to approach zero, you would have to take into account this portion right here, which is
+
+17:09.060 --> 17:12.100
+approximately a triangle.
+
+17:12.580 --> 17:21.100
+Let's name the starting input A and the nudged input above it X so that that change is X minus A.
+
+17:21.620 --> 17:26.410
+The base of that little triangle is that change, X minus A.
+
+17:26.420 --> 17:31.490
+And its height is the slope of the graph times X minus A.
+
+17:31.500 --> 17:41.570
+Since this graph is the derivative of the area function, its slope is the second derivative of the area function evaluated at the input A.
+
+17:41.580 --> 17:54.250
+So the area of this triangle, 1/2 base times height, is 1/2 times the second derivative of this area function evaluated at A multiplied by X minus A squared.
+
+17:54.260 --> 17:58.100
+And this is exactly what you would see with a Taylor polynomial.
+
+17:58.140 --> 18:08.770
+If you knew the various derivative information about this area function at the point A, how would you approximate the area at the point X?
+
+18:08.780 --> 18:21.090
+Well, you have to include all that area up to A, f of A, plus the area of this rectangle here, which is the first derivative times X minus A, plus the area of that little triangle,
+
+18:21.100 --> 18:25.100
+which is 1/2 times the second derivative times X minus A squared.
+
+18:25.939 --> 18:36.100
+I really like this because even though it looks a bit messy all written out, each one of the terms has a very clear meaning that you can just point to on the diagram.
+
+18:36.660 --> 18:44.529
+If you wanted, we could call it an end here and you would have a phenomenally useful tool for approximations with these Taylor polynomials.
+
+18:44.539 --> 18:53.100
+But, if you're thinking like a mathematician, one question you might ask is whether or not it makes sense to never stop and just add infinitely many terms.
+
+18:54.660 --> 18:58.090
+In math, an infinite sum is called a series.
+
+18:58.100 --> 19:08.100
+So, even though one of these approximations with finitely many terms is called a Taylor polynomial, adding all infinitely many terms gives what's called a Taylor series.
+
+19:08.700 --> 19:18.290
+You have to be really careful with the idea of an infinite series, because it doesn't actually make sense to add infinitely many things. You can only hit the plus button on the calculator so
+
+19:18.300 --> 19:20.100
+many times.
+
+19:20.780 --> 19:31.050
+But, if you have a series where adding more and more of the terms, which makes sense at each step, gets you increasingly close to some specific value, what you say is that the series
+
+19:31.060 --> 19:33.690
+converges to that value.
+
+19:33.700 --> 19:44.570
+Or, if you're comfortable extending the definition of equality to include this kind of series convergence, you'd say that the series as a whole, this infinite sum, equals the value that it's
+
+19:44.580 --> 19:46.100
+converging to.
+
+19:46.967 --> 19:54.929
+For example, look at the Taylor polynomial for e to the x, and plug in some input, like x = 1.
+
+19:54.940 --> 20:02.903
+As you add more and more polynomial terms, the total sum gets closer and closer to the value e.
+
+20:02.913 --> 20:07.973
+So, you say that this infinite series converges to the number e.
+
+20:07.983 --> 20:12.100
+Or, what's saying the same thing, that it equals the number e.
+
+20:13.273 --> 20:26.803
+In fact, it turns out that if you plug in any other value of x, like x = 2, and look at the value of the higher and higher order Taylor polynomials at this value,
+
+20:26.816 --> 20:34.100
+they will converge towards e to the x, which, in this case, is e squared.
+
+20:34.204 --> 20:40.035
+And this is true for any input, no matter how far away from zero it is.
+
+20:40.048 --> 20:51.565
+Even though these Taylor polynomials are constructed only from derivative information gathered at the input zero.
+
+20:51.578 --> 21:04.100
+In a case like this, we say that e to the x equals its own Taylor series at all inputs x, which is kind of a magical thing to have happen.
+
+21:04.986 --> 21:17.035
+And even though this is also true for a couple other important functions, things like sine and cosine, sometimes these series only converge within a certain range around the input
+
+21:17.048 --> 21:20.100
+whose derivative information you're using.
+
+21:20.580 --> 21:33.410
+If you work out the Taylor series for the natural log of x around the input x equals one, which is built by evaluating the higher order derivatives of the natural log of x at x equals one,
+
+21:33.420 --> 21:35.100
+this is what it would look like.
+
+21:35.356 --> 21:51.100
+When you plug in an input between zero and two, adding more and more terms of this series will indeed get you closer and closer to the natural log of that input.
+
+21:51.380 --> 21:57.530
+But outside of that range, even by just a little bit, the series fails to approach anything.
+
+21:57.540 --> 22:03.210
+As you add on more and more terms, the sum just kind of bounces up back and forth wildly.
+
+22:03.220 --> 22:13.610
+It does not, as you might expect, approach the natural log of that value, even though the natural log of x is perfectly well defined for inputs that are above two.
+
+22:13.620 --> 22:21.100
+In some sense, the derivative information of ln of x at x equals one doesn't propagate out that far.
+
+22:21.850 --> 22:31.100
+In a case like this, where adding more terms of the series doesn't approach anything, you say that the series diverges.
+
+22:31.220 --> 22:43.100
+And that maximum distance between the input you're approximating near and points where the outputs of these polynomials actually do converge is called the radius of convergence for the Taylor series.
+
+22:43.900 --> 22:55.490
+There remains more to learn about Taylor series. There are many use cases, tactics for placing bounds on the error of these approximations, tests for understanding when series do and don't converge.
+
+22:55.500 --> 23:02.570
+And for that matter, there remains more to learn about calculus as a whole and the countless topics not touched by this series.
+
+23:02.580 --> 23:12.730
+The goal with these videos is to give you the fundamental intuitions that make you feel confident and efficient in learning more on your own and potentially even rediscovering more of
+
+23:12.740 --> 23:15.100
+the topic for yourself.
+
+23:15.140 --> 23:25.450
+In the case of Taylor series, the fundamental intuition to keep in mind as you explore more of what there is is that they translate derivative information at a single point to
+
+23:25.460 --> 23:30.100
+approximation information around that point.
