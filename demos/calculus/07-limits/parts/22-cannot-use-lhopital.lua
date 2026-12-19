@@ -26,7 +26,7 @@ return function(scene)
   end
   scene:play(unpack(anims))
   scene:wait()
-  staging:student_says("Use L'Hôpital's rule!", { target_mode = 'hooray' })
+  staging:student_says("Use L'H$\\hat{\\text{o}}$pital's rule!", { target_mode = 'hooray' })
   scene:wait()
   local answer = m.Tex('\\text{That requires knowing }', '{d(e^x)', '\\over \\,', 'dx}')
   answer:set_color_by_tex('e^', m.YELLOW)

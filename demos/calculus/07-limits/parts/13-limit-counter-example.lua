@@ -65,7 +65,8 @@ return function(scene)
   s.hole_radius = s.smaller_hole_radius
 
   local brace = m.Brace(ed_group.epsilon_lines, m.RIGHT, { buff = m.SMALL_BUFF })
-  local brace_text = brace:get_text("Can't get \\\\ smaller", { buff = m.SMALL_BUFF })
+  local brace_text = m.TexText("Can't get \\\\ smaller")
+  brace_text:next_to(brace, m.RIGHT, m.SMALL_BUFF)
   scene:play(m.GrowFromCenter(brace), m.Write(brace_text))
   scene:wait()
   for _, pair in ipairs({

@@ -13,7 +13,7 @@ return function(scene)
   for d, s in ipairs({
     'Formal definition of derivatives',
     '$(\\epsilon, \\delta)$ definition of a limit',
-    "L'Hôpital's rule",
+    "L'H$\\hat{\\text{o}}$pital's rule",
   }) do
     local goal = m.TexText(string.format('Goal %d:', d), s)
     goal:scale(1.3)

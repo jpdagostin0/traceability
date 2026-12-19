@@ -164,7 +164,7 @@ return function(scene)
   local brace = m.Brace(lhs, m.DOWN)
   local brace_text = brace:get_text('Looks like 0/0')
   brace_text:add_background_rectangle()
-  local name = m.TexText('“', "L'Hôpital's", ' rule', '”', { arg_separator = '' })
+  local name = m.TexText('“', "L'H$\\hat{\\text{o}}$pital's", ' rule', '”', { arg_separator = '' })
   name:shift(m.RIGHT * (m.FRAME_X_RADIUS / 2))
   name:to_edge(m.UP)
 
@@ -187,13 +187,13 @@ return function(scene)
 
   -- show_bernoulli_and_lHopital
   scene:section('Discovered by Johann Bernoulli', { source = 975 })
-  local lhopital_name = name:get_part_by_tex("L'Hôpital's")
+  local lhopital_name = name:get_part_by_tex("L'H$\\hat{\\text{o}}$pital's")
   local strike = m.Line(lhopital_name:get_left(), lhopital_name:get_right(), { color = m.RED })
   local bernoulli_name = m.TexText("Bernoulli's")
   bernoulli_name:next_to(lhopital_name, m.DOWN)
   -- The portraits (ImageMobjects) are cards standing in for them.
   local bernoulli_image = m.ImageMobject('Johann_Bernoulli', { height = s.image_height, caption = 'portrait' })
-  local lhopital_image = m.ImageMobject("Guillaume de L'Hôpital", { height = s.image_height, caption = 'portrait' })
+  local lhopital_image = m.ImageMobject("Guillaume de L'H$\\hat{\\text{o}}$pital", { height = s.image_height, caption = 'portrait' })
   for _, image in ipairs({ bernoulli_image, lhopital_image }) do image:to_edge(m.UP) end
   local arrow = m.Arrow(m.ORIGIN, m.DOWN, { buff = 0, color = m.GREEN })
   arrow:next_to(lhopital_image, m.DOWN, m.SMALL_BUFF)

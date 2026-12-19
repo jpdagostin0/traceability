@@ -11,7 +11,7 @@ return function(scene)
   m.play_opening_quote(scene, {
     quote = {
       ' Calculus required ', 'continuity', ', and ', 'continuity ',
-      'was supposed to require the ', 'infinitely little', '; but nobody could discover what the ',
+      'was supposed to require \\\\ the ', 'infinitely little', '; but nobody could \\\\ discover what the ',
       'infinitely little', ' might be. ',
     },
     quote_arg_separator = '',
