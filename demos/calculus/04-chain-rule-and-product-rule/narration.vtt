@@ -1,31 +1,85 @@
 WEBVTT
 
-00:00.200 --> 00:03.000
-Width sine x, height x squared.
+00:14.583 --> 00:28.000
+In the last videos I talked about the derivatives of simple functions, and the goal was to have a clear picture or intuition to hold in your mind that actually explains where these formulas come from.
 
-00:03.100 --> 00:05.400
-Its area is the product.
+00:29.027 --> 00:39.000
+But most of the functions you deal with in modeling the world involve mixing, combining, or tweaking these simple functions in some other way,
 
-00:05.500 --> 00:09.400
-Nudge x: green strip at the side, red strip on top.
+00:39.176 --> 00:44.540
+so our next step is to understand how you take derivatives of more complicated combinations.
 
-00:09.500 --> 00:11.600
-The grey corner shrinks away.
+00:45.280 --> 00:51.600
+Again, I don't want these to be something to memorize, I want you to have a clear picture in mind for where each one comes from.
 
-00:11.700 --> 00:14.400
-Two strips make the product rule.
+00:53.520 --> 00:57.600
+Now, this really boils down into three basic ways to combine functions.
 
-00:14.600 --> 00:17.600
-Now sine of x squared: three number lines.
+00:58.100 --> 01:03.780
+You can add them together, you can multiply them, and you can throw one inside the other, known as composing them.
 
-00:17.800 --> 00:21.400
-x maps to x squared, then to its sine.
+01:04.600 --> 01:11.220
+Sure, you could say subtracting them, but really that's just multiplying the second by negative one and adding them together.
 
-00:21.600 --> 00:25.000
-Nudge x. Squaring stretches the step by two x.
+01:12.240 --> 01:20.760
+Likewise, dividing functions doesn't really add anything, because that's the same as plugging one inside the function, one over x, and then multiplying the two together.
 
-00:25.100 --> 00:28.400
-Then sine scales it by cosine of x squared.
+01:21.660 --> 01:30.440
+So really, most functions you come across just involve layering together these three different types of combinations, though there's not really a bound on how monstrous things can become.
 
-00:28.600 --> 00:32.800
-Multiply: cosine of x squared times two x. The chain rule.
+01:31.136 --> 01:44.255
+But as long as you know how derivatives play with just those three combination types, you'll always be able to take it step by step and peel through the layers for any kind of monstrous expression.
+
+01:46.720 --> 01:56.420
+So the question is, if you know the derivative of two functions, what is the derivative of their sum, of their product, and of the function composition between them?
+
+01:58.320 --> 02:02.260
+The sum rule is easiest, if somewhat tongue-twisting to say out loud.
+
+02:02.840 --> 02:06.600
+The derivative of a sum of two functions is the sum of their derivatives.
+
+02:07.800 --> 02:15.105
+But it's worth warming up with this example by really thinking through what it means to take a derivative of a sum of two functions,
+
+02:15.105 --> 02:23.620
+since the derivative patterns for products and function composition won't be so straightforward, and they're going to require this kind of deeper thinking.
+
+02:24.700 --> 02:29.200
+For example, let's think about this function f of x equals sine of x plus x squared.
+
+02:30.200 --> 02:35.960
+It's a function where, for every input, you add together the values of sine of x and x squared at that point.
+
+02:37.760 --> 02:48.000
+For example, let's say at x equals 0.5, the height of the sine graph is given by this vertical bar, and the height of the x squared parabola is given by this slightly smaller vertical bar.
+
+02:52.380 --> 02:55.320
+And their sum is the length you get by just stacking them together.
+
+02:56.520 --> 03:04.420
+For the derivative, you want to ask what happens as you nudge that input slightly, maybe increasing it up to 0.5 plus dx.
+
+03:05.560 --> 03:10.920
+The difference in the value of f between those two places is what we call df.
+
+03:12.360 --> 03:21.271
+And when you picture it like this, I think you'll agree that the total change in the height is whatever the change to the sine graph is,
+
+03:21.271 --> 03:26.800
+what we might call d sine of x, plus whatever the change to x squared is, dx squared.
+
+03:30.240 --> 03:35.540
+We know that the derivative of sine is cosine, and remember what that means.
+
+03:35.920 --> 03:41.300
+It means that this little change, d sine of x, is about cosine of x times dx.
+
+03:41.780 --> 03:51.000
+It's proportional to the size of our initial nudge dx, and the proportionality constant equals cosine of whatever input we started at.
+
+03:52.198 --> 04:02.000
+Likewise, because the derivative of x squared is 2x, the change in the height of the x squared graph is 2x times whatever dx was.
+
+04:05.600 --> 04:20.080
+So rearranging df divided by dx, the ratio of the tiny change to the sum function to the tiny change in x that caused it, is indeed cosine of x plus 2x, the sum of the derivatives of its parts.
