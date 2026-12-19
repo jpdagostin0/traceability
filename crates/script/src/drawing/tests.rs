@@ -234,7 +234,8 @@ fn text_outlines_come_from_the_renderer() {
 #[test]
 fn transparent_paths_keep_their_place_without_ink() {
     text::set_renderer(Some(Box::new(|tex: &str| {
-        let square = |x: u32, color: &str| format!("0.001 0 0 0.001 {x} 0\tM0 0 H1000 V1000 H0 Z{color}");
+        let square =
+            |x: u32, color: &str| format!("0.001 0 0 0.001 {x} 0\tM0 0 H1000 V1000 H0 Z{color}");
         Some(if tex.contains("both") {
             format!("{}\n{}", square(0, "\ttransparent"), square(2, ""))
         } else {
@@ -283,4 +284,3 @@ fn colored_tex_tints_its_glyphs() {
     // The tint replaces the colour but keeps the placed opacity.
     assert!(!right.is_empty() && right.iter().all(|&c| c == [1.0, 0.0, 0.0, 0.25]));
 }
-

@@ -20,7 +20,10 @@ fn main() {
     while let Some(arg) = args.next() {
         if arg == "--at" {
             let list = args.next().expect("times after --at");
-            at = list.split(',').map(|t| t.parse().expect("a time")).collect();
+            at = list
+                .split(',')
+                .map(|t| t.parse().expect("a time"))
+                .collect();
         } else if arg == "--files" {
             root = Some(PathBuf::from(args.next().expect("a folder after --files")));
         } else {
@@ -42,10 +45,16 @@ fn main() {
         println!("{line}");
     }
     let duration = runtime.info().map_or(1.0, |i| i.config.duration);
-    println!("Load: {load:.1} ms, duration {duration:.1} s, Lua heap {:.1} MiB", mib(runtime.memory()));
+    println!(
+        "Load: {load:.1} ms, duration {duration:.1} s, Lua heap {:.1} MiB",
+        mib(runtime.memory())
+    );
     for &time in &at {
         let frame = runtime.frame(time).expect("frame");
-        println!("At {time} s: {} drawn triangles", frame.drawing.triangle_count());
+        println!(
+            "At {time} s: {} drawn triangles",
+            frame.drawing.triangle_count()
+        );
     }
     let mut slowest = (0.0, 0.0);
     let start = Instant::now();

@@ -107,12 +107,21 @@ mod tests {
     fn rejects_bad_entries() {
         let lua = Lua::new();
         for (code, message) in [
-            ("return { { time = -1, name = 'a' } }", "t.timeline.sections[1].time must be a number at least 0, got -1"),
-            ("return { { time = 1 } }", "t.timeline.sections[1].name must be a string, got nil"),
+            (
+                "return { { time = -1, name = 'a' } }",
+                "t.timeline.sections[1].time must be a number at least 0, got -1",
+            ),
+            (
+                "return { { time = 1 } }",
+                "t.timeline.sections[1].name must be a string, got nil",
+            ),
             ("return 3", "t.timeline.sections must be a table, got 3"),
         ] {
             let value: Value = lua.load(code).eval().unwrap();
-            assert_eq!(read(value).unwrap_err().to_string(), format!("runtime error: {message}"));
+            assert_eq!(
+                read(value).unwrap_err().to_string(),
+                format!("runtime error: {message}")
+            );
         }
     }
 }

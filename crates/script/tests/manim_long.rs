@@ -162,5 +162,9 @@ fn playing_updaters_does_not_grow_the_timeline() {
         runtime.frame(1.0 + f64::from(i) * 0.1).unwrap();
     }
     let after = runtime.take_logs();
-    assert_eq!(before.last(), after.last(), "playing marked mobjects changed");
+    assert_eq!(
+        before.last(),
+        after.last(),
+        "playing marked mobjects changed"
+    );
 }

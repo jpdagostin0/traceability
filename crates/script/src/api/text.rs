@@ -48,10 +48,7 @@ fn measure(_: &Lua, (content, size): (String, Option<f64>)) -> mlua::Result<(f64
 /// @return `number` Bottom edge (below the baseline is negative).
 /// @return `number` Right edge.
 /// @return `number` Top edge.
-fn bounds(
-    _: &Lua,
-    (content, size): (String, Option<f64>),
-) -> mlua::Result<(f64, f64, f64, f64)> {
+fn bounds(_: &Lua, (content, size): (String, Option<f64>)) -> mlua::Result<(f64, f64, f64, f64)> {
     let size = em(size, "pipeline.text.bounds")?;
     let shape = text::shape(&content);
     Ok((

@@ -287,7 +287,8 @@ fn estimate(text: &str) -> TextShape {
                 let hides = match name.as_str() {
                     "phantom" => true,
                     "textcolor" if chars.peek() == Some(&'{') => {
-                        let color: String = chars.by_ref().skip(1).take_while(|&c| c != '}').collect();
+                        let color: String =
+                            chars.by_ref().skip(1).take_while(|&c| c != '}').collect();
                         color.trim() == "transparent"
                     }
                     _ => {
