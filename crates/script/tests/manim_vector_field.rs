@@ -63,7 +63,10 @@ fn phase_flow_moves_dots_along_the_field_at_any_time() {
         print(#far, far[#far - 2] < 1e3, far[#far - 2] == far[#far - 2])
         function pipeline.draw() end
     "#);
-    assert_eq!(logs[0], "0.00 1.00 0.00 2.00\t0.71 0.71 1.41 1.41\t1.00 0.00 2.00 0.00");
+    assert_eq!(
+        logs[0],
+        "0.00 1.00 0.00 2.00\t0.71 0.71 1.41 1.41\t1.00 0.00 2.00 0.00"
+    );
     assert_eq!(logs[1], "2.718 5.437");
     assert_eq!(logs[2], "33\ttrue\ttrue");
 }
