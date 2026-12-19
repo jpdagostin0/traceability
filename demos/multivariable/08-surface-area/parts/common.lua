@@ -125,6 +125,37 @@ function C.pro_tip(scene, descriptor, tip, hold)
   return m.VGroup(first, second)
 end
 
+--- manim's Elbow: a right-angle mark of `width` (0.2) turned by `angle`
+--- about the origin.
+function C.Elbow(opts)
+  opts = opts or {}
+  local w = opts.width or 0.2
+  local e = m.VMobject({ { 0, w, 0 }, { w, w, 0 }, { w, 0, 0 } }, { color = opts.color or m.WHITE,
+    stroke_width = opts.stroke_width or 2 })
+  if opts.angle and opts.angle ~= 0 then e:rotate(opts.angle, { about_point = m.ORIGIN }) end
+  return e
+end
+
+--- manim's Cross: two red strokes over `mob`'s box.
+function C.Cross(mob, opts)
+  opts = opts or {}
+  local style = { color = opts.color or m.RED, stroke_width = opts.stroke_width or 6 }
+  return m.VGroup(
+    m.Line(mob:get_corner(m.UL), mob:get_corner(m.DR), style),
+    m.Line(mob:get_corner(m.DL), mob:get_corner(m.UR), style)
+  )
+end
+
+--- MoveToTarget with every leaf's stroke width times `factor` (2018 scenes
+--- thinning strokes before zooming the camera in).
+function C.scale_strokes(mob, factor, opts)
+  mob:generate_target()
+  for _, leaf in ipairs(mob.target:family_leaves()) do
+    leaf.stroke_width = (leaf.stroke_width or 0) * factor
+  end
+  return m.MoveToTarget(mob, opts)
+end
+
 --- A deterministic random number generator in [0, 1).
 function C.random(seed)
   local state = seed or 1

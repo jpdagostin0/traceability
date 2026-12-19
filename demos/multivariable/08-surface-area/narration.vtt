@@ -158,3 +158,66 @@ How precisely does that get scaled down as we project?
 
 06:11.920 --> 06:14.500
 Again, let's slice a cross-section for a cleaner view.
+
+06:15.200 --> 06:19.360
+In fact, why don't we go ahead and completely focus our view to this two-dimensional cross-section.
+
+06:20.120 --> 06:31.000
+To think about the projection, let's make a little right triangle, like this, where what was the height of our spherical rectangle is the hypotenuse, and the projection is one of the legs.
+
+06:31.820 --> 06:42.800
+Pro tip, any time you're doing geometry with circles or spheres, keep in the forefront of your mind that anything tangent to the circle is perpendicular to the radius drawn to that point of tangency.
+
+06:43.580 --> 06:47.520
+It's crazy just how helpful that one little fact can be for making progress.
+
+06:48.460 --> 06:54.260
+In our case, once we draw that radial line, together with the distance d, we have another right triangle.
+
+06:55.140 --> 07:01.660
+And often in geometry, I like to imagine tweaking the parameters of a setup and imagining how the relevant shapes change.
+
+07:01.660 --> 07:05.500
+This helps to make guesses about what the relations might be.
+
+07:06.080 --> 07:13.760
+In this case, you might predict that the two triangles I've drawn are similar to each other, since their shapes seem to change in concert with each other.
+
+07:14.520 --> 07:18.160
+This is indeed true, but as always, don't take my word for it.
+
+07:18.460 --> 07:20.400
+See if you can justify this for yourself.
+
+07:21.200 --> 07:23.660
+Again, it never hurts to give more names to things.
+
+07:23.980 --> 07:27.780
+Maybe let's call this angle alpha, and this other one beta.
+
+07:27.780 --> 07:35.960
+Since this is a right triangle, we know that alpha plus beta plus 90 degrees must be 180 degrees.
+
+07:36.800 --> 07:41.660
+Now let's zoom in on our little triangle and see if we can figure out what its angles might be.
+
+07:42.200 --> 07:52.680
+Notice this 90 degree angle, which comes from the radius being perpendicular to the tangent, and how when it's combined with this beta here and some other little angle, it forms a straight line.
+
+07:53.280 --> 07:55.960
+So that other little angle must be alpha.
+
+07:56.520 --> 08:07.500
+This lets us fill out a few more values, which reveals that this little triangle also has angles alpha, beta, and 90 degrees, so it is indeed similar to the big one.
+
+08:09.474 --> 08:17.328
+Deep in the weeds like this, it's sometimes easy to forget why we're doing this.
+
+08:18.240 --> 08:29.140
+Remember, what we want to know is how much the height of the sphere rectangle gets squished down as we project it out, and that's the ratio of this little hypotenuse to the leg on the right side.
+
+08:29.140 --> 08:35.300
+By the similarity with the big triangle, the ratio of those two sides is again R divided by d.
+
+08:35.960 --> 08:45.480
+So indeed, as this rectangle gets projected outward, the effect of stretching out the width is perfectly cancelled out by how much that height is getting squished due to the slant.
