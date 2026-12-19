@@ -427,12 +427,26 @@ function Axes:get_h_line(point, opts) end
 ---@return manim.Mobject
 function Axes:get_axis_labels(x_label, y_label) end
 ---A secant through the graph at `x` and `x + dx` with its `dx_line`,
----`df_line` and `secant_line`.
+---`df_line` and `secant_line`, and with `dx_label`/`df_label` (TeX) the
+---labels `dx_label` and `df_label` beside the legs, sized to fit them.
 ---@param x number
 ---@param graph manim.Mobject
----@param opts? { dx?: number, dx_line_color?: manim.Color, df_line_color?: manim.Color, secant_line_color?: manim.Color, secant_line_length?: number }
+---@param opts? { dx?: number, dx_line_color?: manim.Color, df_line_color?: manim.Color, secant_line_color?: manim.Color, secant_line_length?: number, dx_label?: string|manim.Mobject, df_label?: string|manim.Mobject }
 ---@return manim.Mobject
 function Axes:get_secant_slope_group(x, graph, opts) end
+---Plays a secant group (from `get_secant_slope_group`) moving to `target_x`
+---and/or `target_dx`, rebuilt every frame (`run_time` 3; 0 jumps).
+---@param scene manim.Scene
+---@param group manim.Mobject
+---@param opts? { target_x?: number, target_dx?: number, run_time?: number, rate_func?: fun(t: number): number, added_anims?: manim.Animation[] }
+---@return manim.Mobject
+function Axes:animate_secant_slope_group_change(scene, group, opts) end
+---A line from the x axis up to the graph above `x`.
+---@param x number
+---@param graph manim.Mobject
+---@param opts? { color?: manim.Color, stroke_width?: number, line_class?: fun(a: manim.Point, b: manim.Point, opts?: table): manim.Mobject }
+---@return manim.Mobject
+function Axes:get_vertical_line_to_graph(x, graph, opts) end
 ---@param graph manim.Mobject
 ---@param opts? { x_range?: number[], x_min?: number, x_max?: number, dx?: number, input_sample_type?: 'left'|'right'|'center', colors?: manim.Color[], start_color?: manim.Color, end_color?: manim.Color, fill_opacity?: number, stroke_width?: number, stroke_color?: manim.Color }
 ---@return manim.Mobject
