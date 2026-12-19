@@ -157,8 +157,9 @@ fn seconds(stamp: &str) -> Option<f64> {
     })
 }
 
+/// Rounded down, so a cue ending with the scene never ends after it.
 fn stamp(t: f64) -> String {
-    let ms = (t * 1000.0).round() as u64;
+    let ms = (t * 1000.0 + 1e-6).floor() as u64;
     format!("{:02}:{:02}.{:03}", ms / 60_000, ms / 1000 % 60, ms % 1000)
 }
 
