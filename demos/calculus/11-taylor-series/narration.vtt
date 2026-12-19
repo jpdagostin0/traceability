@@ -1,0 +1,37 @@
+WEBVTT
+
+00:00.300 --> 00:03.300
+Cosine in blue. First guess: the constant one.
+
+00:03.500 --> 00:06.600
+Each new term matches one more derivative at zero.
+
+00:06.800 --> 00:10.200
+The coefficient is that derivative over n factorial.
+
+00:11.200 --> 00:14.600
+Now sine, with only odd powers.
+
+00:14.800 --> 00:20.500
+Each added term hugs the wave further out from zero.
+
+00:22.600 --> 00:26.600
+Next, e to the x. Every derivative at zero is one.
+
+00:26.800 --> 00:31.600
+At two, the yellow dot climbs toward e squared.
+
+00:31.800 --> 00:35.000
+The red bound on the error falls fast.
+
+00:35.200 --> 00:38.600
+Last, the natural log of one plus x.
+
+00:38.800 --> 00:43.600
+Inside minus one to one, the terms close in on the curve.
+
+00:43.800 --> 00:46.200
+Beyond one, they fly apart.
+
+00:46.400 --> 00:48.900
+It converges only in the green band.
