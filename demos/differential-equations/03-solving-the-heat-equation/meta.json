@@ -1,0 +1,33 @@
+{
+  "title": "Solving the heat equation",
+  "series": "differential-equations",
+  "order": 3,
+  "summary": "Cosine waves keep their shape under the heat equation and decay at the rate αk²; insulated ends select the frequencies nπ/L, and linearity lets sums of such waves solve the equation for other starting temperatures.",
+  "description": "Temperature graphs along a rod decay: cosine waves shrink in place, a sine bump flattens at insulated ends, two wave surfaces over position and time add up, and a step built from cosines smooths out.",
+  "level": "intermediate",
+  "sources": [
+    {
+      "file": "_2019/diffyq/part3/temperature_graphs.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part3/temperature_graphs.py"
+    },
+    {
+      "file": "_2019/diffyq/part3/discrete_case.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part3/discrete_case.py"
+    },
+    {
+      "file": "_2019/diffyq/part3/wordy_scenes.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part3/wordy_scenes.py"
+    },
+    {
+      "file": "_2019/diffyq/part3/staging.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part3/staging.py"
+    }
+  ],
+  "video": {
+    "title": "Solving the heat equation | DE3",
+    "url": "https://www.youtube.com/watch?v=ToIXSwZ1pJU"
+  },
+  "thumbnail": {
+    "time": 40
+  }
+}

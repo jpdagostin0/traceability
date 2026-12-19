@@ -1,0 +1,49 @@
+## Adapted from 3Blue1Brown's "Solving the heat equation" (DE3).
+## CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$L = random(2, 9, 1);
+$c = list_random(4, 9, 16, 25);
+$nc = Compute("sqrt($c)");
+$A = random(2, 8, 1);
+$k1 = Compute("pi/$L");
+$avg = Compute("2*$A/pi");
+
+BEGIN_PGML
+A rod occupies [`0 \le x \le [$L]`] and its ends are insulated, so
+[`T_x = 0`] at both ends.
+
+What is the smallest [`k > 0`] for which [`\cos(kx)\, e^{-\alpha k^2 t}`]
+satisfies this boundary condition? (Type [|pi|] for [`\pi`].)
+
+[`k =`] [_]{$k1}{10}
+
+The allowed waves are [`\cos(n\pi x/[$L])`]. Which [`n`] decays exactly
+[`[$c]`] times as fast as [`n = 1`]?
+
+[`n =`] [_]{$nc}{6}
+
+The rod starts at [`T(x, 0) = [$A]\sin(\pi x / [$L])`]. What temperature does
+the whole rod approach as [`t \to \infty`]?
+
+[`T_\infty =`] [_]{$avg}{10}
+END_PGML
+
+BEGIN_PGML_HINT
+The slope of [`\cos(kx)`] is [`-k\sin(kx)`]; it must vanish at
+[`x = [$L]`]. Decay rates grow like [`k^2`]. An insulated rod keeps its
+total heat, so it tends to its average starting temperature.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\sin(k\cdot[$L]) = 0`] first happens at [`k = \pi/[$L] \approx [$k1]`].
+The rate of [`\cos(n\pi x/[$L])`] is [`\alpha n^2\pi^2/[@ $L**2 @]`], which is
+[`[$c]`] times the [`n = 1`] rate when [`n^2 = [$c]`], so [`n = [$nc]`].
+The average of [`[$A]\sin(\pi x/[$L])`] over [`[0, [$L]]`] is
+[`\frac{1}{[$L]}\int_0^{[$L]} [$A]\sin(\pi x/[$L])\,dx = \frac{2\cdot[$A]}{\pi} \approx [$avg]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

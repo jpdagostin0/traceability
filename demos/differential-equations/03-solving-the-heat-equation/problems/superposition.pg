@@ -1,0 +1,48 @@
+## Adapted from 3Blue1Brown's "Solving the heat equation" (DE3).
+## CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->add(t => 'Real');
+$A = random(2, 6, 1);
+$B = non_zero_random(-3, 3, 1);
+$C = non_zero_random(-2, 2, 1);
+$n = random(2, 4, 1);
+$n2 = $n**2;
+$t0 = list_random(0.1, 0.2, 0.25, 0.5);
+$s = ($n % 2 == 0) ? 1 : -1;
+$Tl = Compute("$A + ($B)*e^(-$t0) + ($C)*e^(-$n2*$t0)");
+$Tr = Compute("$A - ($B)*e^(-$t0) + ($s)*($C)*e^(-$n2*$t0)");
+$T0 = Formula("$A + $B cos(x) + $C cos($n x)")->reduce;
+$Tt = Formula("$A + $B e^(-t) cos(x) + $C e^(-$n2 t) cos($n x)")->reduce;
+$lim = Real($A);
+
+BEGIN_PGML
+A rod on [`[0, \pi]`] with insulated ends and [`\alpha = 1`] starts at
+[``T(x, 0) = [$T0].``]
+
+Find the temperature at both ends at time [`t = [$t0]`].
+
+[`T(0, [$t0]) =`] [_]{$Tl}{10}
+
+[`T(\pi, [$t0]) =`] [_]{$Tr}{10}
+
+[`\lim_{t\to\infty} T(x, t) =`] [_]{$lim}{6}
+END_PGML
+
+BEGIN_PGML_HINT
+By linearity each term evolves on its own: [`\cos kx`] picks up the factor
+[`e^{-k^2 t}`] and the constant stays. Use [`\cos [$n]\pi = (-1)^{[$n]}`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`T(x, t) = [$Tt]`]. At
+[`x = 0`] all cosines are [`1`]: [`T(0, [$t0]) \approx [$Tl]`]. At
+[`x = \pi`], [`\cos\pi = -1`] and [`\cos [$n]\pi = [$s]`]:
+[`T(\pi, [$t0]) \approx [$Tr]`]. Both waves die out, leaving the average
+[`[$lim]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

@@ -1,0 +1,42 @@
+## Adapted from 3Blue1Brown's "Solving the heat equation" (DE3).
+## CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$a = random(2, 12, 1) / 10;
+$L = random(20, 60, 10);
+$n = random(1, 3, 1);
+$n2 = $n**2;
+$rate = Compute("$a*$n2*pi^2/$L^2");
+$half = Compute("ln(2)*$L^2/($a*$n2*pi^2)");
+
+BEGIN_PGML
+A metal rod of length [`L = [$L]`] cm with insulated ends has thermal
+diffusivity [`\alpha = [$a]`] cm[`^2`]/s. Its temperature starts as
+[`T(x, 0) = 20 + 5\cos([$n]\pi x / L)`] (in degrees Celsius).
+
+The cosine part decays like [`e^{-rt}`]. Find the rate [`r`] (per second).
+
+[`r =`] [_]{$rate}{12}
+
+How long does it take for the cosine part to shrink to half its size?
+
+[`t_{1/2} =`] [_]{$half}{12} s
+END_PGML
+
+BEGIN_PGML_HINT
+The wave [`\cos(kx)`] decays like [`e^{-\alpha k^2 t}`]. Here
+[`k = [$n]\pi/L`]. A quantity decaying like [`e^{-rt}`] halves after
+[`\ln 2 / r`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+With [`k = [$n]\pi/[$L]`], the rate is
+[`r = \alpha k^2 = [$a]\cdot [$n2]\pi^2/[@ $L**2 @] \approx [$rate]`] per
+second, and the half-life is [`\ln 2 / r \approx [$half]`] s. The constant
+[`20`] does not change at all.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

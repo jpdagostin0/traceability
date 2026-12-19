@@ -1,0 +1,47 @@
+## Adapted from 3Blue1Brown's "Solving the heat equation" (DE3).
+## CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$T1 = random(10, 40, 5);
+$T2 = random(45, 80, 5);
+$T3 = random(20, 60, 5);
+$T4 = random(10, 50, 5);
+$k = list_random(0.1, 0.2, 0.5);
+$r1 = Compute("$k*($T2 - $T1)");
+$r2 = Compute("$k*($T1 - 2*$T2 + $T3)");
+$r4 = Compute("$k*($T3 - $T4)");
+$total = Real(0);
+
+BEGIN_PGML
+A rod with insulated ends is modelled by four pieces in a row at
+temperatures [`T_1 = [$T1]`], [`T_2 = [$T2]`], [`T_3 = [$T3]`],
+[`T_4 = [$T4]`] (degrees). Each piece exchanges heat only with its
+neighbours, at rate [`\kappa = [$k]`] per second times the temperature
+difference.
+
+[`dT_1/dt =`] [_]{$r1}{8} degrees per second
+
+[`dT_2/dt =`] [_]{$r2}{8} degrees per second
+
+[`dT_4/dt =`] [_]{$r4}{8} degrees per second
+
+[`\frac{d}{dt}(T_1 + T_2 + T_3 + T_4) =`] [_]{$total}{8}
+END_PGML
+
+BEGIN_PGML_HINT
+An interior piece uses both neighbours: [`\kappa(T_{j-1} - 2T_j + T_{j+1})`].
+An end piece has only one neighbour: [`\kappa(T_2 - T_1)`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`dT_1/dt = [$k]([$T2] - [$T1]) = [$r1]`],
+[`dT_2/dt = [$k]([$T1] - 2\cdot[$T2] + [$T3]) = [$r2]`],
+[`dT_4/dt = [$k]([$T3] - [$T4]) = [$r4]`]. Adding all four rates, every
+exchange appears once with each sign, so the total is [`0`]: no heat leaves
+an insulated rod.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
