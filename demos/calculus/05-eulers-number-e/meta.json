@@ -2,8 +2,8 @@
   "title": "What's so special about Euler's number e?",
   "series": "calculus",
   "order": 5,
-  "summary": "Every exponential a^t grows at a rate proportional to its own size. The constant depends on the base, and e is the one base for which it is exactly 1, which is why every exponential is best written as e to a multiple of t.",
-  "description": "The graph of an exponential a to the t with its tangent and a slope triangle; as the base is turned up from 2 through 3 to e, the triangle's rise comes to equal the graph's height.",
+  "summary": "A port of the video: a population doubling every day, 2^t, grows at a rate proportional to its size; the constant depends on the base, e is the base where it is 1, and writing exponentials as e^(ct) makes the constant the natural log of the base.",
+  "description": "Pi creatures doubling every day, the ratio (2^(t+dt) - 2^t)/dt with 2^t factored out, calculator values approaching 0.6931, graphs of 2^t and e^t with secant slopes, the chain rule for e^(3t), and ln(2) as the constant.",
   "level": "introductory",
   "sources": [
     {
@@ -16,6 +16,7 @@
     "url": "https://www.youtube.com/watch?v=m2MIpDrF7Es"
   },
   "thumbnail": {
-    "time": 29
-  }
+    "time": 392
+  },
+  "narration": "video"
 }
