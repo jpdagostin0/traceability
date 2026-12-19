@@ -17,12 +17,13 @@ for _, part in ipairs({
   '04-graph-car-trajectory', '05-show-speedometer', '06-velocity-in-a-moment',
   '07-snapshot-of-a-car', '08-compare-two-times', '09-velocity-at-points-vs-pairs',
   '10-first-real-world', '11-compare-two-very-similar-times', '12-sidestep-paradox',
-  '13-name-ds-and-dt', '14-ds-over-dt-graphically',
+  '13-name-ds-and-dt', '14-ds-over-dt-graphically', '15-define-true-derivative',
+  '16-secant-line-to-tangent-line',
 }) do
   require('parts.' .. part)(scene)
 end
 
--- The narration so far ends before the true derivative.
-scene:sync(447)
+-- The narration so far ends before the notation remarks.
+scene:sync(584)
 
 scene:install()
