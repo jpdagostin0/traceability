@@ -33,7 +33,8 @@ demos/
 ```
 
 Series: `linear-algebra` (Essence of Linear Algebra), `calculus` (Essence of
-Calculus), `multivariable` (Multivariable Calculus). The folder name is the
+Calculus), `multivariable` (Multivariable Calculus), `differential-equations`
+(Differential Equations). The folder name is the
 two-digit chapter number and a slug; the number matches `order` in
 `meta.json`.
 

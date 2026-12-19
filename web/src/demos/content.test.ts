@@ -23,7 +23,7 @@ describe('demos', () => {
     expect(readFileSync(join(demos, 'README.md'), 'utf8')).toContain('3b1b/videos');
     const dirs = readdirSync(demos).filter((name) => statSync(join(demos, name)).isDirectory());
     expect(dirs.filter((d) => !series.some((s) => s.id === d))).toEqual([]);
-    expect(series.map((s) => s.id)).toEqual(['linear-algebra', 'calculus', 'multivariable']);
+    expect(series.map((s) => s.id)).toEqual(['linear-algebra', 'calculus', 'multivariable', 'differential-equations']);
   });
 
   it('lists every chapter folder', () => {
