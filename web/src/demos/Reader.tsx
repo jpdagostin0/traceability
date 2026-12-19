@@ -12,6 +12,7 @@ import { chapterId, findSeries, loadChapter, neighbours } from "./catalog";
 import { OpenInPlayground } from "./OpenInPlayground";
 import { ReaderSplit } from "./ReaderSplit";
 import { ReaderView } from "./ReaderView";
+import { TranscriptButton } from "./TranscriptButton";
 import { chapterScene } from "./scene";
 import { adaptation, license, type Chapter, type ChapterContent } from "./types";
 
@@ -151,7 +152,10 @@ export function Reader({ chapter }: { chapter: Chapter }) {
           <div className="demos-reader-head">
             <Breadcrumbs book={book} chapter={chapter} />
             {chapter.meta.draft && <span className="demos-badge">Draft</span>}
-            <OpenInPlayground chapter={chapter} />
+            <div className="demos-reader-actions">
+              <TranscriptButton chapter={chapter} content={content} />
+              <OpenInPlayground chapter={chapter} />
+            </div>
           </div>
           {error && (
             <div className="alert alert-danger small m-3" role="alert">
