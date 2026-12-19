@@ -22,14 +22,15 @@ return function(scene)
   local m3 = m.Matrix({ { 'd', 'e' }, { 'g', 'h' } })
   m3:set_column_colors(C.X_COLOR, C.Y_COLOR)
   local groups = {}
-  for k, mx in ipairs({ matrix, m1, m2, m3 }) do groups[k] = m.VGroup(mx, m.get_det_text(mx)) end
+  -- manim adds the det text into each matrix: one piece when arranged.
+  for k, mx in ipairs({ matrix, m1, m2, m3 }) do groups[k] = m.VGroup(m.VGroup(mx, m.get_det_text(mx))) end
   local entries = matrix:get_entries()
   local a, b, c = entries[1], entries[2], entries[3]
   local parts = {
     groups[1],
-    m.VGroup(m.Tex('='), a:copy(), groups[2]),
-    m.VGroup(m.Tex('-'), b:copy(), groups[3]),
-    m.VGroup(m.Tex('+'), c:copy(), groups[4]),
+    m.VGroup(m.Tex('='), a:copy(), groups[2][1]),
+    m.VGroup(m.Tex('-'), b:copy(), groups[3][1]),
+    m.VGroup(m.Tex('+'), c:copy(), groups[4][1]),
   }
   for _, p in ipairs(parts) do p:arrange(m.RIGHT, 0.2) end
   parts[2]:next_to(parts[1], m.RIGHT)

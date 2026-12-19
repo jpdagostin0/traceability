@@ -90,8 +90,9 @@ function C.diagonal_example(scene, cfg)
   local background_rect = m.BackgroundRectangle(equation)
   scene:play(
     m.Create(background_rect),
-    m.Transform(width:copy(), width_target),
-    m.Transform(height:copy(), height_target),
+    -- From plain copies: the braced labels carry backings.
+    m.Transform(m.Tex(C.num(t[1][1])):move_to(width), width_target),
+    m.Transform(m.Tex(C.num(t[2][2])):move_to(height), height_target),
     m.Write(words), m.Write(times), m.Write(eq_det)
   )
   scene:wait()
