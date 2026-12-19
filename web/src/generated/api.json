@@ -10514,48 +10514,6 @@
               }
             },
             {
-              "id": "pipeline_view.DepthOnly",
-              "name": "DepthOnly",
-              "kind": "struct",
-              "signature": "pub struct DepthOnly {}",
-              "brief": "Writes depth and no colour.",
-              "description": "",
-              "params": [],
-              "returns": [],
-              "source": {
-                "file": "crates/view/src/depth.rs",
-                "line": 19
-              }
-            },
-            {
-              "id": "pipeline_view.BLEND_AFTER_DEPTH",
-              "name": "BLEND_AFTER_DEPTH",
-              "kind": "field",
-              "signature": "pub const BLEND_AFTER_DEPTH: f32 = 1.0;",
-              "brief": "How much later the translucent model sorts (and how much nearer it rasterises) than its depth copy: the copy must come first, and the surface must pass the depth test against its own depth.",
-              "description": "",
-              "params": [],
-              "returns": [],
-              "source": {
-                "file": "crates/view/src/depth.rs",
-                "line": 45
-              }
-            },
-            {
-              "id": "pipeline_view.material",
-              "name": "material",
-              "kind": "function",
-              "signature": "pub fn material(materials: &mut Assets<DepthMaterial>) -> Handle<DepthMaterial>",
-              "brief": "The depth-only material.",
-              "description": "It blends so it draws in the transparent phase,\nafter every opaque mesh, which must stay visible behind the surface.",
-              "params": [],
-              "returns": [],
-              "source": {
-                "file": "crates/view/src/depth.rs",
-                "line": 53
-              }
-            },
-            {
               "id": "pipeline_view.Hit",
               "name": "Hit",
               "kind": "struct",
@@ -10706,7 +10664,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/lib.rs",
-                "line": 28
+                "line": 27
               }
             },
             {
@@ -10720,7 +10678,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/lib.rs",
-                "line": 81
+                "line": 79
               }
             },
             {
@@ -10734,7 +10692,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/lib.rs",
-                "line": 87
+                "line": 85
               }
             },
             {
@@ -10748,7 +10706,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 34
+                "line": 33
               }
             },
             {
@@ -10762,7 +10720,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 42
+                "line": 38
               }
             },
             {
@@ -10776,7 +10734,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 44
+                "line": 40
               }
             },
             {
@@ -10790,7 +10748,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 54
+                "line": 50
               }
             },
             {
@@ -10804,7 +10762,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 153
+                "line": 136
               }
             },
             {
@@ -10818,21 +10776,21 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 174
+                "line": 158
               }
             },
             {
               "id": "pipeline_view.show_frame",
               "name": "show_frame",
               "kind": "function",
-              "signature": "pub fn show_frame(\n    mut commands: Commands,\n    mut model: ResMut<Model>,\n    mut meshes: ResMut<Assets<Mesh>>,\n    mut visibility: Query<&mut Visibility, With<ModelMesh>>,\n    mut frame_model: MessageWriter<FrameModel>,\n    mut orbit: Single<&mut PanOrbitCamera>,\n    buttons: Res<ButtonInput<MouseButton>>,\n    mut report: ResMut<CameraReport>,\n    mut style: ResMut<Style>,\n)",
+              "signature": "pub fn show_frame(\n    mut commands: Commands,\n    mut model: ResMut<Model>,\n    mut meshes: ResMut<Assets<Mesh>>,\n    mut visibility: Query<&mut Visibility, With<ModelMesh>>,\n    mut frame_model: MessageWriter<FrameModel>,\n    mut orbit: Single<&mut PanOrbitCamera>,\n    camera: Single<&Transform, With<PanOrbitCamera>>,\n    buttons: Res<ButtonInput<MouseButton>>,\n    mut report: ResMut<CameraReport>,\n    mut style: ResMut<Style>,\n)",
               "brief": "Puts the newest queued frame on screen, and moves the camera along the script's keyframes when the frame's time changed and no button holds it.",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 257
+                "line": 241
               }
             },
             {
@@ -10846,21 +10804,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 370
-              }
-            },
-            {
-              "id": "pipeline_view.Model.depth_material",
-              "name": "Model::depth_material",
-              "kind": "method",
-              "signature": "pub fn depth_material(&self) -> &Handle<DepthMaterial>",
-              "brief": "The depth-only material drawn under the translucent model mesh.",
-              "description": "",
-              "params": [],
-              "returns": [],
-              "source": {
-                "file": "crates/view/src/model.rs",
-                "line": 375
+                "line": 341
               }
             },
             {
@@ -10874,7 +10818,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 381
+                "line": 347
               }
             },
             {
@@ -10888,7 +10832,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 386
+                "line": 352
               }
             },
             {
@@ -11060,17 +11004,45 @@
               }
             },
             {
-              "id": "pipeline_view.Parts.new",
-              "name": "Parts::new",
-              "kind": "method",
-              "signature": "pub fn new(\n    model: &Geometry,\n    model_colors: &[[f32; 4]],\n    drawing: &Geometry,\n    drawing_colors: &[[f32; 4]],\n    style: &Style,\n) -> Parts",
-              "brief": "The parts of a frame's model and drawing meshes.",
+              "id": "pipeline_view.Viewer",
+              "name": "Viewer",
+              "kind": "struct",
+              "signature": "pub struct Viewer {\n    pub eye: Vec3,\n    pub back: Vec3,\n}",
+              "brief": "Where a translucent frame is seen from: the eye and the direction pointing back at it, for sorting blended triangles.",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/view/src/parts.rs",
-                "line": 184
+                "line": 96
+              }
+            },
+            {
+              "id": "pipeline_view.Viewer.of",
+              "name": "Viewer::of",
+              "kind": "method",
+              "signature": "pub fn of(transform: &Transform) -> Viewer",
+              "brief": "The viewer of a camera placed by transform.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/parts.rs",
+                "line": 103
+              }
+            },
+            {
+              "id": "pipeline_view.Parts.new",
+              "name": "Parts::new",
+              "kind": "method",
+              "signature": "pub fn new(\n    model: &Geometry,\n    model_colors: &[[f32; 4]],\n    drawing: &Geometry,\n    drawing_colors: &[[f32; 4]],\n    style: &Style,\n    viewer: Option<Viewer>,\n) -> Parts",
+              "brief": "The parts of a frame's model and drawing meshes; lit views seen by viewer sort their translucent model triangles back to front.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/parts.rs",
+                "line": 225
               }
             },
             {

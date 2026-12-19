@@ -6,6 +6,9 @@ local floor, max = math.floor, math.max
 local STROKE_UNIT, cross, dot, norm, normalize, arc_lengths = I.STROKE_UNIT, I.cross, I.dot, I.norm, I.normalize, I.arc_lengths
 local count, partial_path, point_at = I.count, I.partial_path, I.point_at
 
+-- The sRGB transfer curve as one exponent.
+local BLEND_GAMMA = 2.2
+
 --- Stroke widths are in manim's units at zoom 1; `ctx.stroke_scale` keeps
 --- them the same on screen as the camera zooms, as manim's pixel widths do.
 local function stroke_opts(s, opacity, ctx)
@@ -33,6 +36,9 @@ local function draw_state(pl, s, ctx)
   if kind == 'path' then
     local pts = s.points
     local fill = s.fill_opacity or 0
+    -- Manim blends in sRGB, the view in linear light: a dark backing at
+    -- opacity a lets (1 - a) of sRGB through there, (1 - a)^2.2 here.
+    if s.source and s.source.backing and fill < 1 then fill = 1 - (1 - fill) ^ BLEND_GAMMA end
     if fill > 0 and count(s.fill_points or pts) >= 3 then
       pl:polygon(s.fill_points or pts, { fill = s.fill_color, fillOpacity = fill, style = ctx.style })
     end
@@ -59,10 +65,13 @@ local function draw_state(pl, s, ctx)
       local a, b = point_at(p, 1), point_at(p, n)
       if s.role == 'axis_tip' and ctx.eye then opacity = opacity * axis_tip_fade(a, b, ctx.eye) end
       if opacity <= 0 then return end
-      -- 3D tips keep their size on screen under zoom, as strokes do.
-      if ctx.three_d then tip = tip * (ctx.stroke_scale or 1) end
+      -- As in manim, tips are geometry and scale with the scene; a 2D
+      -- arrow's shaft is a stroke (the same on screen under zoom), an
+      -- Arrow3D's shaft a tube of world size.
+      local width = (s.stroke_width or 6) * STROKE_UNIT
+      if not s.tube then width = width * (ctx.stroke_scale or 1) end
       pl:arrow(a[1], a[2], a[3], b[1], b[2], b[3], {
-        width = (s.stroke_width or 6) * STROKE_UNIT * (ctx.stroke_scale or 1), color = s.stroke_color,
+        width = width, color = s.stroke_color,
         opacity = opacity, tipLength = tip,
         maxTipRatio = s.max_tip_ratio or 0.25,
         style = s.tube and 'tube' or ctx.style,

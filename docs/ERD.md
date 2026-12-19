@@ -424,10 +424,10 @@ function command(command: Uint8Array): void; // ViewCommand
   lit drawing and unlit drawing (`Mesh.unlit` ranges), each split into
   opaque triangles and translucent ones (any vertex alpha below 1), the
   translucent ones alpha-blended without depth writes. In lit views the
-  translucent model mesh is drawn first as a depth-only copy
-  (`crates/view/src/depth.rs`), so only its front-most layer blends, over
-  the opaque geometry behind it; otherwise folds of one surface paint over
-  each other in buffer order. Unlit drawings in lit
+  translucent model triangles are sorted back to front for the camera the
+  frame is shown (or a still rendered) from, so translucent surfaces show
+  the surfaces and folds behind them, like manim's depth-sorted 3D
+  drawing. Unlit drawings in lit
   views get the colours tone mapping (Khronos PBR Neutral) turns back into
   theirs, as far as it can: saturated colours top out a little darker. Drawings use untextured materials with a depth bias, so a line on a
   surface wins over it. Flat shading (`t.view.shading = 'flat'`) blends
@@ -940,8 +940,11 @@ with mobject queries answering for time `t`, for numbers in the text.
   script already defined runs after the scene's. `scene:configure(t)` and
   `scene:draw(pl, t)` do the same by hand.
 - Stroke widths are manim's (4 is 0.04 world units at zoom 1) and stay the
-  same on screen as the camera zooms, like manim's pixel widths; so do arrow
-  tips in 3D scenes (`Arrow3D`, vectors: `tip_length` holds at zoom 1); font size
+  same on screen as the camera zooms, like manim's pixel widths; arrow tips
+  and `Arrow3D` shafts are geometry and zoom with the scene, as in manim.
+  Animations in one `play` keep their own run times (a `play` run time
+  sets all of them), as in manim. Backings blend so they hide what is
+  under them as manim's sRGB blending does; font size
   48 is 2/3 of a unit per em. Text and flat shapes keep their exact colours
   in 3D scenes (see `pl:line`); surfaces and tubes are lit.
 

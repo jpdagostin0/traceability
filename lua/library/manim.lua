@@ -501,8 +501,9 @@ function Scene:add_foreground_mobjects(...) end
 ---@param ... manim.Mobject
 ---@return self
 function Scene:add_fixed_in_frame_mobjects(...) end
----Plays animations together; the last argument may be animation options
----applied to all of them. (`mob:animate()` chains type as mobjects.)
+---Plays animations together, each over its own run time; the last argument
+---may be animation options applied to all of them (a `run_time` there is
+---every animation's). (`mob:animate()` chains type as mobjects.)
 ---@param ... manim.Animation|manim.Mobject|manim.AnimationOpts
 ---@return self
 function Scene:play(...) end
@@ -1128,8 +1129,8 @@ function m.ParametricSurface(f, opts) end
 function m.Sphere(opts) end
 ---@param start manim.Point
 ---@param end_ manim.Point
----A tube arrow with a cone tip. In 3D scenes arrow tips (`tip_length` at
----zoom 1) keep their size on screen as the camera zooms, like strokes.
+---A tube arrow with a cone tip. Its tip and shaft (`stroke_width` 1 is
+---0.01 units) are world-sized and zoom with the scene, as in manim.
 ---@param opts? { color?: manim.Color, stroke_width?: number, tip_length?: number }
 ---@return manim.Mobject
 function m.Arrow3D(start, end_, opts) end

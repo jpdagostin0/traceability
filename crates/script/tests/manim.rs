@@ -815,23 +815,83 @@ fn added_zoomed_displays_pop_out_of_their_frames() {
 }
 
 #[test]
-fn arrow_tips_in_3d_keep_their_size_on_screen_as_the_camera_zooms() {
+fn arrow_tips_in_3d_zoom_with_the_scene_as_in_manim() {
     // An Arrow3D along x: its cone is the widest part, half its tip length
-    // across, which shrinks in world units as the camera zooms in.
-    let radius = |zoom: f64| {
+    // across. Tips and Arrow3D shafts are geometry in manim, so they keep
+    // their world size and grow on screen as the camera zooms in.
+    let radius = |zoom: f64, stroke: f64| {
         let (mut runtime, _) = load(&format!(
             "local scene = m.ThreeDScene()
              scene:set_camera_orientation({{ phi = 70 * m.DEGREES, theta = 30 * m.DEGREES, zoom = {zoom} }})
-             scene:add(m.Arrow3D({{ 0, 0, 0 }}, {{ 2, 0, 0 }}))
+             scene:add(m.Arrow3D({{ 0, 0, 0 }}, {{ 2, 0, 0 }}, {{ stroke_width = {stroke}, tip_length = 0.06 }}))
              scene:wait(1)
              scene:install()"
         ));
         let (lo, hi) = bounds(runtime.frame(0.5).unwrap());
-        (hi[1] - lo[1]) / 2.0
+        f64::from(hi[1] - lo[1]) / 2.0
     };
-    let (one, four) = (radius(1.0), radius(4.0));
-    assert!((one - 0.175).abs() < 1e-3, "{one}");
-    assert!((four - 0.175 / 4.0).abs() < 1e-3, "{four}");
+    let (one, five) = (radius(1.0, 1.6), radius(5.0, 1.6));
+    assert!((one - 0.03).abs() < 1e-3, "{one}");
+    assert!((five - 0.03).abs() < 1e-3, "{five}");
+    // A shaft wider than the tip shows its world width: stroke 10 is 0.1.
+    let shaft = radius(5.0, 10.0);
+    assert!((shaft - 0.05).abs() < 2e-3, "{shaft}");
+}
+
+#[test]
+fn animations_in_one_play_keep_their_own_run_times() {
+    // As in manim: a 1 s FadeIn played with a 4 s animation is done after
+    // 1 s; a run time given to `play` is every animation's.
+    let (mut runtime, _) = load(
+        "local scene = m.Scene()
+         local t = m.ValueTracker(0)
+         local a, b = m.Square({ fill_opacity = 1, stroke_width = 0 }), m.Circle({ fill_opacity = 1, stroke_width = 0 })
+         scene:play(m.ChangeValue(t, 1, { run_time = 4 }), m.FadeIn(a, { run_time = 1 }))
+         scene:play(m.FadeIn(b, { run_time = 1 }), { run_time = 2 })
+         scene:install()",
+    );
+    let alpha = |runtime: &mut Runtime, time: f64| {
+        let frame = runtime.frame(time).unwrap();
+        frame
+            .drawing
+            .colors
+            .iter()
+            .map(|c| c[3])
+            .fold(0.0f32, f32::max)
+    };
+    assert_eq!(runtime.info().unwrap().config.duration, 6.0);
+    assert!((alpha(&mut runtime, 1.5) - 1.0).abs() < 1e-3);
+    assert!((alpha(&mut runtime, 3.0) - 1.0).abs() < 1e-3);
+    // The second play's FadeIn spans its 2 s: halfway (smooth) at 5 s.
+    let (mut second, _) = load(
+        "local scene = m.Scene()
+         scene:play(m.FadeIn(m.Circle({ fill_opacity = 1, stroke_width = 0 }), { run_time = 1 }), { run_time = 2 })
+         scene:install()",
+    );
+    assert!((alpha(&mut second, 1.0) - 0.5).abs() < 1e-2);
+}
+
+#[test]
+fn backings_hide_what_is_under_them_as_in_manim() {
+    // Manim blends in sRGB: a black backing at 0.85 leaves 15% of what is
+    // under it. The view blends linear light, so the drawn opacity is
+    // 1 - 0.15^2.2.
+    let (mut runtime, _) = load(
+        "local scene = m.Scene()
+         local t = m.Text('x')
+         scene:add(m.VGroup(m.BackgroundRectangle(t, { fill_opacity = 0.85 }), t))
+         scene:wait(1)
+         scene:install()",
+    );
+    let frame = runtime.frame(0.5).unwrap();
+    let backing = frame
+        .drawing
+        .colors
+        .iter()
+        .find(|c| c[0] == 0.0 && c[3] < 1.0)
+        .unwrap();
+    let want = 1.0 - 0.15f32.powf(2.2);
+    assert!((backing[3] - want).abs() < 1e-3, "{backing:?}");
 }
 
 #[test]
