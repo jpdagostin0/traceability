@@ -97,6 +97,12 @@ function NumberLine:add_numbers(numbers, opts)
   return labels
 end
 
+--- The number labels (`add_numbers`), adding the default ones first if the
+--- line has none (manim's get_number_mobjects).
+function NumberLine:get_number_mobjects(...)
+  return self.numbers or self:add_numbers(...)
+end
+
 --- A number line from 0 to 1 with ticks every tenth (manim's UnitInterval):
 --- `unit_size` (1), `color`, `tick_frequency` (0.1).
 function M.UnitInterval(opts)
