@@ -1,5 +1,7 @@
 % Adapted from 3Blue1Brown's "Taylor series" (Essence of Calculus,
-% chapter 11). CC BY-NC-SA 4.0, see demos/LICENSE.
+% chapter 11; scenes in _2017/eoc/chapter10.py of github.com/3b1b/videos).
+% The scene (parts/) is a port of that file's scenes and narration.vtt is the
+% video's captions retimed onto it. CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -37,13 +39,15 @@ need $c_0 = 1$, $c_1 = 0$, $c_2 = -\tfrac12$:
 \end{equation}
 At $x = 1$ this gives $0.5$, against $\cos 1 = 0.5403$. Matching two more
 derivatives adds $x^4/24$ and gives $P_4(1) = 0.54167$, with an error of
-$0.0014$. The scene morphs the approximation from degree 0 through 2 to 4
-(Figure~\ref{fig:cos}); each step hugs the cosine over a wider stretch.
+$0.0014$. The scene builds the quadratic one constant at a time, then adds
+a cubic term (which must vanish) and the quartic one (Figure~\ref{fig:cos});
+each step hugs the cosine over a wider stretch.
 
 \begin{figure}
   \centering
-  \pview[time=9, width=0.6]
-  \caption{$P_4(x) = 1 - x^2/2! + x^4/4!$ (yellow) against $\cos x$ (blue).}
+  \pview[time=530, width=0.6]
+  \caption{$P_4(x) = 1 - x^2/2! + x^4/4!$ (green) against $\cos x$ (blue),
+    with the derivatives of $\cos$ at 0 that fix its coefficients.}
   \label{fig:cos}
 \end{figure}
 
@@ -96,9 +100,10 @@ theorem of the previous chapters. Two examples:
     of the cosine is zero, $P_4 = P_5$ and the bound is
     $1/6! = 0.00139$. The actual error is $0.00136$.
   \item $e^2$ with $P_n$ at $a = 0$: on $[0, 2]$ every derivative of $e^x$ is
-    at most $e^2$, so the error is at most $e^2\,2^{n+1}/(n + 1)!$. The scene
-    shows both side by side (Figure~\ref{fig:exp}): for $n = 6$ the error is
-    $0.0335$ and the bound $0.188$; for $n = 10$, $0.00006$ and $0.0004$.
+    at most $e^2$, so the error is at most $e^2\,2^{n+1}/(n + 1)!$: for
+    $n = 6$ the error is $0.0335$ and the bound $0.188$; for $n = 10$,
+    $0.00006$ and $0.0004$. The scene shows the polynomials closing in on
+    $e^2$ (Figure~\ref{fig:exp}).
 \end{itemize}
 
 The factorial in the denominator eventually beats any power $2^{n+1}$, so
@@ -106,9 +111,9 @@ the bound for $e^x$ shrinks to 0 as $n$ grows, at every $x$.
 
 \begin{figure}
   \centering
-  \pview[time=33.5, width=0.6]
-  \caption{The degree-10 Taylor polynomial of $e^x$ at $x = 2$, its error and
-    the Lagrange bound.}
+  \pview[time=1232, width=0.6]
+  \caption{Taylor polynomials of $e^x$ up to degree 7, their values at
+    $x = 2$ approaching $e^2$.}
   \label{fig:exp}
 \end{figure}
 
@@ -116,7 +121,7 @@ the bound for $e^x$ shrinks to 0 as $n$ grows, at every $x$.
 Letting the degree grow without end gives an infinite sum, the \emph{Taylor
 series} of $f$ at $a$. ``Sum'' here means the limit of the partial sums
 $P_n(x)$, which may or may not exist. Where the remainder tends to 0 the
-series converges to $f(x)$. For the three examples of the scene:
+series converges to $f(x)$. Three examples:
 \begin{align}
   \sin x &= x - \frac{x^3}{3!} + \frac{x^5}{5!} - \frac{x^7}{7!} + \cdots
     &&\text{for all } x, \label{eq:sin}\\
@@ -128,9 +133,9 @@ series converges to $f(x)$. For the three examples of the scene:
 
 For the sine, all derivatives are bounded by 1 and the remainder bound
 $|x|^{n+1}/(n + 1)!$ tends to 0 for every $x$. But ``eventually'' can take a
-while. The scene raises the degree of the sine's partial sums from 1 to 17;
-each new term makes the polynomial follow the wave a little further before
-it shoots off (Figure~\ref{fig:sin}). At $x = 6$ the partial sums swing
+while. Each new term makes the polynomial follow the wave a little further
+before it shoots off, as the scene's opening shows for degrees 1, 3 and 5
+(Figure~\ref{fig:sin}). At $x = 6$ the partial sums swing
 wildly before settling:
 \begin{equation*}
   P_3(6) = -30, \quad P_5(6) = 34.8, \quad P_7(6) = -20.7, \quad
@@ -143,9 +148,9 @@ $0.0005$ of 0.
 
 \begin{figure}
   \centering
-  \pview[time=21, width=0.6]
-  \caption{The degree-17 partial sum of the sine series follows the wave
-    across almost the whole window.}
+  \pview[time=38, width=0.6]
+  \caption{The partial sums $x$, $x - x^3/6$ and $x - x^3/6 + x^5/120$ of the
+    sine series against $\sin x$.}
   \label{fig:sin}
 \end{figure}
 
@@ -154,9 +159,9 @@ The logarithm behaves differently. Its derivatives at 0 are
 $f^{(n)}(0) = (-1)^{n+1}(n - 1)!$, so the coefficients are
 $(-1)^{n+1}/n$: no factorial to tame the powers. For $|x| > 1$ the terms
 $x^n/n$ grow without bound, and a series whose terms do not tend to 0
-cannot converge. In the scene the partial sums up to degree 20 settle down
-on the green band $-1 < x \le 1$ and fly apart past $x = 1$
-(Figure~\ref{fig:ln}). At $x = 0.5$, $P_{20}(0.5) = 0.405465$, agreeing with
+cannot converge. The scene shows the same series shifted, as the series of
+$\ln x$ at $x = 1$: its partial sums settle at $x = 1.5$ and swing ever wider
+at $x = 2.5$ (Figure~\ref{fig:ln}). At $x = 0.5$, $P_{20}(0.5) = 0.405465$, agreeing with
 $\ln 1.5$ to six digits; at $x = 1.5$, $P_{10}(1.5) = -2.40$ and
 $P_{20}(1.5) = -96.8$, while $\ln 2.5 = 0.916$. At the edge $x = 1$ the
 series is the alternating harmonic series $1 - \tfrac12 + \tfrac13 - \cdots$,
@@ -180,9 +185,9 @@ statement about distance from the centre.
 
 \begin{figure}
   \centering
-  \pview[time=48.5, width=0.6]
-  \caption{Partial sums of the series for $\ln(1 + x)$ up to degree 20:
-    convergent on $(-1, 1]$ (green), divergent beyond.}
+  \pview[time=1350, width=0.6]
+  \caption{Partial sums of the series for $\ln x$ at $x = 1$ up to degree 11:
+    convergent within distance 1 of the centre, divergent at $x = 2.5$.}
   \label{fig:ln}
 \end{figure}
 
