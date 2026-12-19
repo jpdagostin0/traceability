@@ -11,7 +11,7 @@ local E = require 'parts.eola'
 local TRANSPOSED_MATRIX = { { 2, 1 }, { 1, 2 } }
 
 return function(scene, use_dots)
-  local vs = m.vector_scene(scene)
+  local vs = scene:setup_vector_scene()
   vs:lock_in_faded_grid()
   local vectors = E.many_vectors()
   local moved = {}

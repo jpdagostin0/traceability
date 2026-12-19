@@ -15,7 +15,7 @@ end
 --- Plays `func` on a fresh plane (after `setup(lt)`, if given), then writes
 --- `words` in the top right corner.
 function N.play(scene, func, words, setup)
-  local lt = m.linear_transformation_scene(scene, { show_basis_vectors = false })
+  local lt = scene:setup_linear_transformation({ clear = false, show_basis_vectors = false })
   if setup then setup(lt) end
   scene:wait()
   lt:apply_nonlinear_transformation(func)

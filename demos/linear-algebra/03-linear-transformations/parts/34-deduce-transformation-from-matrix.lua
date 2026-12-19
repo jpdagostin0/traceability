@@ -10,6 +10,6 @@ local C = require 'parts.columns'
 return function(scene)
   scene:section('From a matrix to its transformation', { source = 544 })
   scene:clear()
-  local lt = m.linear_transformation_scene(scene)
+  local lt = scene:setup_linear_transformation({ clear = false })
   C.move_matrix_columns(scene, lt, { { 1, 2 }, { 3, 1 } })
 end

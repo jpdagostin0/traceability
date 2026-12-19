@@ -23,7 +23,7 @@ local function show_vector(scene, lt, matrix, transposed_matrix)
 end
 
 return function(scene, transposed_matrix, title_text, sources)
-  local lt = m.linear_transformation_scene(scene)
+  local lt = scene:setup_linear_transformation({ clear = false })
   local title = m.TexText(title_text)
   title:shift(m.DOWN)
   title:add_background_rectangle()

@@ -10,7 +10,7 @@ local E = require 'parts.eola'
 return function(scene)
   scene:section('Just watch it', { source = 318 })
   scene:clear()
-  local lt = m.linear_transformation_scene(scene)
+  local lt = scene:setup_linear_transformation({ clear = false })
   local vectors = E.many_vectors()
   local dots = E.vectors_to_dots(vectors)
   scene:play(m.Create(dots, { lag_ratio = 0.5 }))

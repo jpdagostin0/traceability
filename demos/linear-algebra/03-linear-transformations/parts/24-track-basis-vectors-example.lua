@@ -30,7 +30,7 @@ end
 return function(scene)
   scene:section('v = -1 i-hat + 2 j-hat', { source = 237 })
   scene:clear()
-  local lt = m.linear_transformation_scene(scene)
+  local lt = scene:setup_linear_transformation({ clear = false })
 
   -- label_bases
   for _, t in ipairs({ { lt.i_hat, '\\hat{\\imath}', m.X_COLOR }, { lt.j_hat, '\\hat{\\jmath}', m.Y_COLOR } }) do

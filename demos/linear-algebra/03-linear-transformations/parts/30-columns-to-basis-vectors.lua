@@ -14,7 +14,7 @@ local VECTOR_COORDS = { -1, 2 }
 return function(scene)
   scene:section('Columns as transformed basis vectors', { source = 470 })
   scene:clear()
-  local lt = m.linear_transformation_scene(scene)
+  local lt = scene:setup_linear_transformation({ clear = false })
   local vector = C.move_matrix_columns(scene, lt, T_MATRIX, VECTOR_COORDS)
   C.scale_and_add(scene, lt, vector, VECTOR_COORDS)
   scene:wait(3)

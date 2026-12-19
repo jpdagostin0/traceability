@@ -5,7 +5,7 @@
 -- demos/LICENSE.
 local m = require 'manim'
 return function(scene, transposed_matrix)
-  local lt = m.linear_transformation_scene(scene, { show_basis_vectors = false })
+  local lt = scene:setup_linear_transformation({ clear = false, show_basis_vectors = false })
   scene:wait()
   lt:apply_transposed_matrix(transposed_matrix)
   scene:wait()

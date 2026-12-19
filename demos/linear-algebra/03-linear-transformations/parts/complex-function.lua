@@ -30,7 +30,8 @@ function C.crazy(x, y)
 end
 
 function C.play(scene, f)
-  local lt = m.linear_transformation_scene(scene, {
+  local lt = scene:setup_linear_transformation({
+    clear = false,
     show_basis_vectors = false,
     foreground_plane_kwargs = { x_range = { -7, 7, 1 }, y_range = { -4, 4, 1 }, faded_line_ratio = 0 },
   })

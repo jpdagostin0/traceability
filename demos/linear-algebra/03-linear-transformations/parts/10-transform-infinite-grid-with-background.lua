@@ -8,7 +8,8 @@ local m = require 'manim'
 return function(scene)
   scene:section('A grid in the background', { source = 126 })
   scene:clear()
-  local lt = m.linear_transformation_scene(scene, {
+  local lt = scene:setup_linear_transformation({
+    clear = false,
     foreground_plane_kwargs = { x_range = { -14, 14, 1 }, y_range = { -8, 8, 1 }, faded_line_ratio = 0 },
     show_basis_vectors = false,
   })

@@ -7,7 +7,7 @@ local m = require 'manim'
 return function(scene)
   scene:section('Follow i-hat and j-hat', { source = 228 })
   scene:clear()
-  local lt = m.linear_transformation_scene(scene, { show_basis_vectors = false })
+  local lt = scene:setup_linear_transformation({ clear = false, show_basis_vectors = false })
   local i_hat = lt:add_vector({ 1, 0 }, { color = m.X_COLOR })
   local i_label = lt:label_vector(i_hat, '\\hat{\\imath}', { color = m.X_COLOR, label_scale_factor = 1 })
   local j_hat = lt:add_vector({ 0, 1 }, { color = m.Y_COLOR })

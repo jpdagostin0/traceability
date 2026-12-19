@@ -8,7 +8,7 @@ local m = require 'manim'
 return function(scene)
   scene:section('Two properties', { source = 159 })
   scene:clear()
-  local lt = m.linear_transformation_scene(scene, { show_basis_vectors = false })
+  local lt = scene:setup_linear_transformation({ clear = false, show_basis_vectors = false })
   scene:wait()
   lt:apply_transposed_matrix({ { 2, 1 }, { 1, 2 } })
   scene:wait()

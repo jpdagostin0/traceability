@@ -7,7 +7,7 @@ local m = require 'manim'
 return function(scene)
   scene:section('One vector moves', { source = 76 })
   scene:clear()
-  local vs = m.vector_scene(scene)
+  local vs = scene:setup_vector_scene()
   vs:lock_in_faded_grid()
   local v1_coords = { -3, 1 }
   local t_matrix = { { 0, -1 }, { 2, -1 } }

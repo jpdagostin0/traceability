@@ -150,7 +150,7 @@ end
 
 --- The whole scene; `s` holds the video times of its beats.
 function P.play(scene, abstract, s)
-  local lt = m.linear_transformation_scene(scene)
+  local lt = scene:setup_linear_transformation({ clear = false })
   local matrix = P.build_to_matrix(scene, lt, abstract)
   scene:section(abstract and 'Columns are where the basis lands' or 'A 2x2 matrix', { source = s.label })
   P.label_matrix(scene, matrix)
