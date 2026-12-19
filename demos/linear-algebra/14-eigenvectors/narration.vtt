@@ -1,0 +1,31 @@
+WEBVTT
+
+00:00.300 --> 00:02.600
+A plane, and the matrix A.
+
+00:02.700 --> 00:06.500
+Most vectors, like this grey one, leave their own line.
+
+00:08.300 --> 00:10.800
+Undo it, and try two special vectors.
+
+00:11.000 --> 00:13.900
+Yellow and pink stay on their own lines.
+
+00:14.000 --> 00:15.800
+Yellow doubles. Pink flips.
+
+00:15.900 --> 00:18.300
+Eigenvectors: A v equals lambda v.
+
+00:18.600 --> 00:22.100
+Now a rotation of space, a third of a turn.
+
+00:22.300 --> 00:24.600
+Its axis, in yellow, never moves.
+
+00:24.700 --> 00:27.000
+An eigenvector with eigenvalue one.
+
+00:27.100 --> 00:29.800
+Every rotation of space has one.

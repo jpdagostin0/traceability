@@ -1,0 +1,25 @@
+WEBVTT
+
+00:00.300 --> 00:02.800
+Two functions: blue f, yellow g.
+
+00:03.000 --> 00:06.400
+To add them, stack g on f, point by point.
+
+00:06.500 --> 00:08.600
+The green sum, f plus g.
+
+00:08.700 --> 00:11.600
+Scaling works the same way: two f.
+
+00:11.900 --> 00:14.000
+Now a polynomial, p, in teal.
+
+00:14.100 --> 00:15.900
+Its derivative, in pink.
+
+00:16.000 --> 00:18.900
+Differentiation is linear, so it has a matrix.
+
+00:19.000 --> 00:22.900
+Each column differentiates one basis power: x squared gives two x.

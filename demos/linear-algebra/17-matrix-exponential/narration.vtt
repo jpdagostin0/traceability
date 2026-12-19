@@ -1,0 +1,25 @@
+WEBVTT
+
+00:00.300 --> 00:02.500
+Here, v prime equals A v.
+
+00:02.600 --> 00:05.200
+Velocity, in pink, is perpendicular to position.
+
+00:05.300 --> 00:08.400
+So every point moves in a circle.
+
+00:08.600 --> 00:12.400
+The solution, e to the A t, rotates by t.
+
+00:12.700 --> 00:15.000
+Now give A a small shrink.
+
+00:15.100 --> 00:18.000
+Points still circle, but drift inward.
+
+00:18.200 --> 00:22.000
+A rotation, scaled by e to the minus t over four.
+
+00:22.200 --> 00:24.600
+Every orbit spirals into the origin.
