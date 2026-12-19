@@ -25,7 +25,12 @@ end
 --- `i_hat_color`, `j_hat_color`, `leave_ghost_vectors`.
 function M.LinearTransformationScene(opts)
   opts = opts or {}
-  local s = setmetatable(M.Scene(opts), LinearTransformationScene)
+  return setmetatable(M.Scene(opts), LinearTransformationScene):_setup(opts)
+end
+
+--- Builds the planes and basis vectors (see `M.LinearTransformationScene`).
+function LinearTransformationScene:_setup(opts)
+  local s = self
   s.transformable_mobjects, s.moving_mobjects, s.moving_vectors = {}, {}, {}
   s.leave_ghost_vectors = opts.leave_ghost_vectors or false
   -- Grids twice the frame, so sheared and rotated ones still fill it.
@@ -52,6 +57,8 @@ function M.LinearTransformationScene(opts)
   end
   return s
 end
+
+I.LinearTransformationScene = LinearTransformationScene
 
 --- Adds mobjects that every applied matrix deforms.
 function LinearTransformationScene:add_transformable_mobject(...)
@@ -115,7 +122,7 @@ function LinearTransformationScene:apply_function(f, opts)
   end
   for _, mob in ipairs(moved) do
     if not opts.linear then mob:prepare_for_nonlinear_transform() end
-    anims[#anims + 1] = M.ApplyPointwiseFunction(f, mob)
+    anims[#anims + 1] = M.ApplyPointwiseFunction(f, mob, { path_arc = opts.path_arc })
   end
   for _, entry in ipairs(self.moving_mobjects) do
     local mob = entry.mob
@@ -148,7 +155,17 @@ function LinearTransformationScene:apply_inverse(matrix, opts)
   return self:apply_matrix({ { d / det, -b / det }, { -c / det, a / det } }, opts)
 end
 
---- Applies the transpose of a 2x2 matrix.
+--- Applies the transpose of a 2x2 matrix (manim's rows are where i-hat and
+--- j-hat land). As in manim, points travel along arcs turning by the map's
+--- mean rotation unless `opts.path_arc` is given (0 for straight lines).
 function LinearTransformationScene:apply_transposed_matrix(matrix, opts)
+  opts = merged({}, opts)
+  if opts.path_arc == nil then
+    local a_i = math.atan2(matrix[1][2], matrix[1][1])
+    local a_j = math.atan2(matrix[2][2], matrix[2][1]) - math.pi / 2
+    -- manim's angle_of_vector is in (-pi, pi]; the mean of the two angles.
+    opts.path_arc = (a_i + a_j) / 2
+  end
+  if opts.path_arc == 0 then opts.path_arc = nil end
   return self:apply_matrix({ { matrix[1][1], matrix[2][1] }, { matrix[1][2], matrix[2][2] } }, opts)
 end

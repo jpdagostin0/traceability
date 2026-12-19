@@ -681,6 +681,11 @@ function Scene:evaluate(t, f) end
 ---calling after it any the script already defined.
 ---@return self
 function Scene:install() end
+---Makes this scene a LinearTransformationScene from now on: clears it and
+---adds the planes and basis vectors (options of `m.LinearTransformationScene`).
+---@param opts? { include_background_plane?: boolean, include_foreground_plane?: boolean, show_basis_vectors?: boolean, show_coordinates?: boolean, background_plane_kwargs?: table, foreground_plane_kwargs?: table, i_hat_color?: manim.Color, j_hat_color?: manim.Color, leave_ghost_vectors?: boolean }
+---@return manim.LinearTransformationScene
+function Scene:setup_linear_transformation(opts) end
 
 ---manim's LinearTransformationScene: a faint background plane, a moving
 ---plane and i-hat and j-hat; `apply_matrix` moves all of them with every
@@ -722,8 +727,10 @@ function LinearTransformationScene:apply_matrix(matrix, opts) end
 ---@param opts? { run_time?: number, rate_func?: manim.RateFunc, added_anims?: manim.Animation[] }
 ---@return self
 function LinearTransformationScene:apply_inverse(matrix, opts) end
+---Applies a transposed 2x2 matrix; points move along arcs turning by its
+---mean rotation unless `opts.path_arc` is given (0: straight lines).
 ---@param matrix number[][]
----@param opts? { run_time?: number, rate_func?: manim.RateFunc, added_anims?: manim.Animation[] }
+---@param opts? { run_time?: number, rate_func?: manim.RateFunc, added_anims?: manim.Animation[], path_arc?: number }
 ---@return self
 function LinearTransformationScene:apply_transposed_matrix(matrix, opts) end
 ---Plays a (nonlinear) map of the plane on everything that moves.
@@ -731,6 +738,40 @@ function LinearTransformationScene:apply_transposed_matrix(matrix, opts) end
 ---@param opts? { run_time?: number, rate_func?: manim.RateFunc, added_anims?: manim.Animation[] }
 ---@return self
 function LinearTransformationScene:apply_function(f, opts) end
+---Plays the inverse of `apply_transposed_matrix(t_matrix)`.
+---@param t_matrix number[][]
+---@param opts? { run_time?: number, rate_func?: manim.RateFunc, added_anims?: manim.Animation[], path_arc?: number }
+---@return self
+function LinearTransformationScene:apply_inverse_transpose(t_matrix, opts) end
+---The map `p -> matrix p` (rows first).
+---@param matrix number[][]
+---@return fun(p: manim.Point): manim.Vec
+function LinearTransformationScene:get_matrix_transformation(matrix) end
+---The map of a transposed 2x2 matrix (rows: where i-hat and j-hat land).
+---@param t_matrix number[][]
+---@return fun(p: manim.Point): manim.Vec
+function LinearTransformationScene:get_transposed_matrix_transformation(t_matrix) end
+---A unit square on i-hat and j-hat (yellow, fill 0.3).
+---@param opts? { color?: manim.Color, opacity?: number, stroke_width?: number }
+---@return manim.Mobject
+function LinearTransformationScene:get_unit_square(opts) end
+---Adds the unit square (`self.square`) as a transformable mobject.
+---@param opts? { color?: manim.Color, opacity?: number, stroke_width?: number, animate?: boolean }
+---@return self
+function LinearTransformationScene:add_unit_square(opts) end
+---A label beside the middle of `vector` on a backing; one letter becomes a
+---bold vector symbol.
+---@param vector manim.Mobject
+---@param label string|manim.Mobject
+---@param opts? { direction?: 'left'|'right', color?: manim.Color, label_scale_factor?: number }
+---@return manim.Mobject
+function LinearTransformationScene:get_vector_label(vector, label, opts) end
+---Writes a vector label (see `get_vector_label`) and returns it.
+---@param vector manim.Mobject
+---@param label string|manim.Mobject
+---@param opts? { direction?: 'left'|'right', color?: manim.Color, label_scale_factor?: number, animate?: boolean }
+---@return manim.Mobject
+function LinearTransformationScene:label_vector(vector, label, opts) end
 
 ---manim's ZoomedScene: a 2D scene whose zoomed camera frame marks a region
 ---that the zoomed display shows magnified (stretched onto it, clipped to
@@ -1007,6 +1048,10 @@ function m.ThreeDScene(opts) end
 ---@param opts? manim.SceneOpts|{ include_background_plane?: boolean, include_foreground_plane?: boolean, show_basis_vectors?: boolean, show_coordinates?: boolean, background_plane_kwargs?: table, foreground_plane_kwargs?: table, i_hat_color?: manim.Color, j_hat_color?: manim.Color, leave_ghost_vectors?: boolean }
 ---@return manim.LinearTransformationScene
 function m.LinearTransformationScene(opts) end
+---The inverse of a transposed 2x2 matrix, transposed (`inv(t.T).T`).
+---@param t_matrix number[][]
+---@return number[][]
+function m.inverse_transpose(t_matrix) end
 ---@param opts? manim.ZoomedSceneOpts
 ---@return manim.ZoomedScene
 function m.ZoomedScene(opts) end
