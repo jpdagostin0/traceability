@@ -458,6 +458,30 @@ function Axes:get_derivative_graph(graph, opts) end
 ---@param opts? { x_range?: number[], color?: manim.Color, fill_opacity?: number }
 ---@return manim.Mobject
 function Axes:get_area_under_graph(graph, opts) end
+---A line from the x axis to `graph` above `x` (GraphScene's get_vertical_line_to_graph).
+---@param x number
+---@param graph manim.Mobject
+---@param opts? { line_class?: 'Line'|'DashedLine', color?: manim.Color, stroke_width?: number }
+---@return manim.Mobject
+function Axes:get_vertical_line_to_graph(x, graph, opts) end
+---The on-screen slope of `graph` at `x`, by a central difference of step `dx` (0.01).
+---@param x number
+---@param graph manim.Mobject
+---@param dx? number
+---@return number
+function Axes:slope_of_tangent(x, graph, dx) end
+---The on-screen angle of `graph`'s tangent at `x`, in radians.
+---@param x number
+---@param graph manim.Mobject
+---@param dx? number
+---@return number
+function Axes:angle_of_tangent(x, graph, dx) end
+---A tangent segment to `graph` at `x`, `length` (4) long, centred on the graph.
+---@param x number
+---@param graph manim.Mobject
+---@param opts? { length?: number, color?: manim.Color, stroke_width?: number }
+---@return manim.Mobject
+function Axes:get_tangent_line(x, graph, opts) end
 
 ---@class manim.NumberPlane: manim.Axes
 ---@field background_lines manim.Mobject

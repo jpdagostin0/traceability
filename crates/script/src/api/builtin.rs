@@ -69,6 +69,11 @@ const MODULES: &[(&str, &str, &str)] = &[
         include_str!("../../lua/manim/graph.lua"),
     ),
     (
+        "manim.graph_scene",
+        "manim/graph_scene.lua",
+        include_str!("../../lua/manim/graph_scene.lua"),
+    ),
+    (
         "manim.animation",
         "manim/animation.lua",
         include_str!("../../lua/manim/animation.lua"),
