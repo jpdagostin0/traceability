@@ -82,3 +82,19 @@ fn labels_coordinates_and_foreground() {
     assert_eq!(logs[2], "$-1$\t$3$\ttrue");
     assert_eq!(logs[3], "0\t0\t0");
 }
+
+#[test]
+fn colouring_keeps_background_rectangles_black() {
+    // As manim's BackgroundRectangle: set_color and gradients skip it.
+    let logs = run(r#"
+        local label = m.vector_coordinate_label(m.Vector({ 2, 1 }), { color = m.X_COLOR })
+        local x = label:get_mob_matrix()[1][1]
+        print(label.rect.fill_color[1], x.background_rectangle.fill_color[1], label:get_color() == m.X_COLOR)
+        local entries = m.Matrix({ 'x', 'y' }, { add_background_rectangles_to_entries = true })
+        entries:set_color_by_gradient(m.YELLOW, m.PINK)
+        print(entries:get_mob_matrix()[2][1].background_rectangle.fill_color[1])
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "0\t0\ttrue");
+    assert_eq!(logs[1], "0");
+}
