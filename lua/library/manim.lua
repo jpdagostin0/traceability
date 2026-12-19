@@ -318,6 +318,10 @@ function Mobject:increment_value(d) end
 ---@param samples? integer
 ---@return self
 function Mobject:make_smooth(samples) end
+---Takes `other`'s shape and style at once (manim's `become`).
+---@param other manim.Mobject
+---@return self
+function Mobject:become(other) end
 ---Adds a filled arrow tip at the path's end (`at_start`: its start) as `self.tip`.
 ---@param opts? { tip_length?: number, at_start?: boolean }
 ---@return self

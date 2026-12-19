@@ -121,3 +121,14 @@ fn there_and_back_leaves_the_mobject_as_it_was() {
     "#);
     assert_eq!(logs[0], "0\t1");
 }
+
+#[test]
+fn become_takes_the_other_shape_at_once() {
+    let (_, logs) = run(r#"
+        local label = m.Tex('R')
+        label:become(m.Tex('3'):shift(m.RIGHT))
+        print(label.text, label:get_center()[1])
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "$3$\t1");
+}

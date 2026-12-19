@@ -576,6 +576,23 @@ function Mobject:save_state()
   return self
 end
 
+--- Takes `other`'s shape and style, leaf by leaf, without animating (manim's
+--- `become`, or a Transform's end state); extra leaves of `other` are
+--- added as copies. Returns self.
+function Mobject:become(other)
+  local leaves, targets = self:family_leaves(), other:family_leaves()
+  for i, leaf in ipairs(leaves) do
+    local t = targets[i] or targets[#targets]
+    if t then
+      for _, key in ipairs(STATE_KEYS) do leaf[key] = t[key] end
+      leaf.points = t.points
+    end
+  end
+  for i = #leaves + 1, #targets do self:add(targets[i]:copy()) end
+  touch(self)
+  return self
+end
+
 --- Restores what `save_state` saved (Restore animates it).
 function Mobject:restore()
   if not self.saved_state then return self end
