@@ -10,11 +10,12 @@
 -- view. Each term is its own Tex so boxes and arrows find it.
 local m = require 'manim'
 local G = require 'parts.gauss'
+local C = require 'parts.common'
 
 -- manim's t2c: {r}, {0} and {\\infty} in red.
 local function T(tex)
-  return m.Tex(tex, { font_size = 48, display = true,
-    tex_to_color_map = { ['{r}'] = m.RED, ['{0}'] = m.RED, ['{\\infty}'] = m.RED } })
+  return C.ctex(tex, { font_size = 48, display = true },
+    { ['{r}'] = '#FC6255', ['{0}'] = '#FC6255', ['{\\infty}'] = '#FC6255' })
 end
 
 local function row(...)

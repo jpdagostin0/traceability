@@ -42,6 +42,33 @@ function C.video_wrapper(scene, title, wait_time, screen_title)
   scene:wait(wait_time)
 end
 
+local T2C = { ['{x}'] = '#58C4DD', ['{y}'] = '#FFFF00', ['{r}'] = '#FC6255' }
+
+--- manim's `t2c` as `\textcolor` inside ONE Tex (no parts): every `{x}`,
+--- `{y}` and `{r}` (or the keys of `colors`, to hex colours) is coloured.
+--- Coloured parts made by `tex_to_color_map` drift apart when labels in
+--- space turn to face the camera, and in display style.
+function C.ctex(tex, opts, colors)
+  for key, hex in pairs(colors or T2C) do
+    local out, i = {}, 1
+    while true do
+      local a, b = tex:find(key, i, true)
+      if not a then break end
+      out[#out + 1] = tex:sub(i, a - 1) .. '{\\textcolor{' .. hex .. '}' .. key .. '}'
+      i = b + 1
+    end
+    out[#out + 1] = tex:sub(i)
+    tex = table.concat(out)
+  end
+  return m.Tex(tex, opts)
+end
+
+--- A row of separately typeset terms (each its own Tex, so boxes, arrows
+--- and transforms find each term where it is).
+function C.row(...)
+  return m.VGroup(...):arrange(m.RIGHT, m.SMALL_BUFF)
+end
+
 --- A cutaway: what is on screen is kept aside while `fn(scene)` plays on a
 --- clean flat screen, then put back (the camera too: `camera` re-sets it).
 function C.cutaway(scene, fn, camera)

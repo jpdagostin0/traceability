@@ -10,10 +10,11 @@
 -- is its own Tex so boxes and arrows find it.
 local m = require 'manim'
 local G = require 'parts.gauss'
+local C = require 'parts.common'
 
 local function T(tex)
-  return m.Tex(tex, { font_size = 48, display = true,
-    tex_to_color_map = { ['{x}'] = m.BLUE, ['{y}'] = m.YELLOW, C = m.RED } })
+  return C.ctex(tex, { font_size = 48, display = true },
+    { ['{x}'] = '#58C4DD', ['{y}'] = '#FFFF00', ['C'] = '#FC6255' })
 end
 
 local function row(...)

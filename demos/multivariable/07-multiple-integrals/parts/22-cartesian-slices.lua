@@ -68,9 +68,9 @@ return function(scene)
   } }))
 
   -- Discuss area of each slice
-  local kw = { font_size = 42, tex_to_color_map = { x = m.BLUE, y = m.YELLOW } }
+  local kw = { font_size = 42 }
   local slice_point = function(t) return axes:c2p(-3 + 6 * t, get_y(), G.func(-3 + 6 * t, get_y())) end
-  local y0_label = m.Tex('y = 0', kw)
+  local y0_label = C.ctex('{y} = 0', kw)
   y0_label:move_to(slice_point(0.35) + 0.6 * m.OUT + 0.6 * m.LEFT)
   local flash_curve = G.get_x_slice(axes, 0).curve:set_stroke(m.YELLOW, 8):shift(0.02 * m.OUT)
   scene:play(
@@ -82,9 +82,9 @@ return function(scene)
   scene:wait()
 
   local label_spot = slice_point(0.6) + 0.5 * m.OUT + 0.5 * m.RIGHT
-  local func_label = m.Tex('e^{-(x^2 + y^2)}', kw)
+  local func_label = C.ctex('e^{-({x}^2 + {y}^2)}', kw)
   func_label:move_to(label_spot + 1.6 * m.OUT)
-  local fx0 = m.Tex('e^{-(x^2 + 0^2)} = e^{-x^2}', kw)
+  local fx0 = C.ctex('e^{-({x}^2 + 0^2)} = e^{-{x}^2}', kw)
   fx0:move_to(func_label:get_center() + 0.9 * m.IN)
   scene:section('Plug in y = 0', { source = 593 })
   scene:play(m.FadeIn(func_label))
@@ -95,17 +95,17 @@ return function(scene)
 
   -- e^{-(x^2+y^2)} = e^{-y^2} e^{-x^2}; on a slice the first factor is a number.
   scene:section('It factors', { source = 600 })
-  local factored = m.Tex('e^{-y^2} e^{-x^2}', kw)
+  local factored = C.ctex('e^{-{y}^2} e^{-{x}^2}', kw)
   factored:move_to(label_spot)
   scene:play(m.TransformMatchingShapes(func_label:copy(), factored))
   scene:wait()
   local function slice_label()
     local coef = m.DecimalNumber(exp(-get_y() ^ 2), { color = m.YELLOW, font_size = 42 })
-    local x_term = m.Tex('e^{-x^2}', kw)
+    local x_term = C.ctex('e^{-{x}^2}', kw)
     local row = m.VGroup(coef, x_term):arrange(m.RIGHT, m.SMALL_BUFF)
-    local y_term = m.Tex('e^{-y^2}', kw):scale(0.8)
+    local y_term = C.ctex('e^{-{y}^2}', kw):scale(0.8)
     local lbl = m.VGroup(row, y_term)
-    lbl:move_to(slice_point(0.6) + 0.5 * m.OUT + 0.5 * m.RIGHT)
+    lbl:move_to(slice_point(0.6) + 0.8 * m.OUT + 0.5 * m.RIGHT)
     y_term:move_to(coef:get_center() + 0.55 * m.OUT)
     return lbl
   end
@@ -128,7 +128,7 @@ return function(scene)
 
   -- MysteryConstant, the overlay naming C.
   scene:section('The mystery constant', { source = 620 })
-  local eq_C = m.Tex('= C', { tex_to_color_map = { C = m.RED }, font_size = 24 })
+  local eq_C = C.ctex('= C', { font_size = 24 }, { C = '#FC6255' })
   eq_C:to_edge(m.UP):shift(3 * m.LEFT)
   local words = m.Text('Mystery Constant', { font_size = 56, color = m.RED })
   words:next_to(m.ORIGIN, m.RIGHT):to_edge(m.UP)

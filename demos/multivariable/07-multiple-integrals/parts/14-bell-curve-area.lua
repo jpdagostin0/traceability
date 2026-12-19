@@ -33,7 +33,7 @@ return function(scene)
   local f = function(x) return exp(-x * x) end
   local graph = axes:plot(f, { color = m.BLUE, stroke_width = 3, samples = 160 })
   local t2c = { tex_to_color_map = { x = m.BLUE } }
-  local graph_label = m.Tex('e^{-x^2}', { font_size = 72, tex_to_color_map = { x = m.BLUE } })
+  local graph_label = C.ctex('e^{-{x}^2}', { font_size = 72 })
   graph_label:next_to(graph:point_from_proportion(0.6), m.UR)
 
   scene:add(axes, y_numbers)
@@ -42,7 +42,8 @@ return function(scene)
   scene:wait()
 
   -- Show integral
-  local integral = m.Tex('\\int_{-\\infty}^\\infty', 'e^{-x^2}', 'dx', { tex_to_color_map = { x = m.BLUE }, display = true })
+  local integral = C.row(C.ctex('\\int_{-\\infty}^\\infty', { display = true }), C.ctex('e^{-{x}^2}', { display = true }),
+    C.ctex('d{x}', { display = true }))
   integral:to_edge(m.UP)
   local int_sign, int_body, int_dx = integral[1], integral[2], integral[3]
   local area = axes:get_area_under_graph(graph, { x_range = { -4, 4 } }):set_fill(m.BLUE, 0.5):set_stroke(nil, 0)
@@ -62,7 +63,7 @@ return function(scene)
   local n = #rects.submobjects
   local rect = rects[math.floor(n / 2) - 2]:copy():set_opacity(1)
   local brace = m.Brace(rect, m.UP, { buff = m.SMALL_BUFF })
-  local dx_label = m.Tex('d', 'x', { tex_to_color_map = { x = m.BLUE } }):next_to(brace, m.UP, m.SMALL_BUFF)
+  local dx_label = C.ctex('d{x}'):next_to(brace, m.UP, m.SMALL_BUFF)
 
   scene:section('Rectangles of width dx', { source = 237 })
   scene:play(
