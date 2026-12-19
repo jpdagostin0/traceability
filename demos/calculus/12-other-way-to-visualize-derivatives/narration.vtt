@@ -147,5 +147,68 @@ Specifically, the action on such a neighborhood looks more and more like multipl
 06:04.320 --> 06:07.703
 This is what it looks like for the derivative of a function to be negative.
 
-06:10.536 --> 06:16.603
+06:10.460 --> 06:16.065
 And I think you get the point, this is all well and good, but let's see how this is actually useful in solving a problem.
+
+06:16.260 --> 06:23.861
+A friend of mine recently asked me a pretty fun question about the infinite fraction 1 plus 1 divided by 1 plus 1 divided by 1 plus 1 divided by 1,
+
+06:23.861 --> 06:32.445
+on and on, and clearly you watch math videos online, so maybe you've seen this before, but my friend's question actually cuts to something you might not have thought
+
+06:32.445 --> 06:36.220
+about before, relevant to the view of derivatives we're looking at here.
+
+06:37.020 --> 06:45.640
+The typical way you might evaluate an expression like this is to set it equal to x, and then notice that there is a copy of the full fraction inside itself.
+
+06:46.700 --> 06:50.780
+So you can replace that copy with another x, and then just solve for x.
+
+06:51.440 --> 06:56.580
+That is, what you want is to find a fixed point of the function 1 plus 1 divided by x.
+
+06:59.160 --> 07:08.380
+But here's the thing, there are actually two solutions for x, two special numbers where 1 plus 1 divided by that number gives you back the same thing.
+
+07:08.940 --> 07:18.000
+One is the golden ratio, phi, around 1.618, and the other is negative 0.618, which happens to be negative 1 divided by phi.
+
+07:18.960 --> 07:24.900
+I like to call this other number phi's little brother, since just about any property that phi has, this number also has.
+
+07:25.560 --> 07:35.600
+And this raises the question, would it be valid to say that the infinite fraction we saw is somehow also equal to phi's little brother, negative 0.618?
+
+07:36.650 --> 07:45.075
+Maybe you initially say, obviously not, everything on the left hand side is positive, so how could it possibly equal a negative number?
+
+07:46.500 --> 07:51.000
+Well, first we should be clear about what we actually mean by an expression like this.
+
+07:51.780 --> 08:00.129
+One way you could think about it, and it's not the only way, there's freedom for choice here, is to imagine starting with some constant, like 1,
+
+08:00.129 --> 08:07.260
+and then repeatedly applying the function 1 plus 1 divided by x, and then asking, what is this approach as you keep going?
+
+08:10.040 --> 08:17.423
+I mean, certainly symbolically what you get looks more and more like our infinite fraction, so maybe if you wanted to equal a number, you should ask what this series of numbers approaches.
+
+08:19.120 --> 08:25.392
+And if that's your view of things, maybe you start off with a negative number, so it's not so crazy for the whole expression to end up negative.
+
+08:27.233 --> 08:45.581
+After all, if you start with negative 1 divided by phi, then applying this function 1 plus 1 over x, you get back the same number, negative 1 divided by phi, so no matter how many times you apply it,
+
+08:45.581 --> 08:48.900
+you're staying fixed at this value.
+
+08:51.820 --> 08:57.420
+But even then, there is one reason you should view phi as the favorite brother in this pair.
+
+08:58.020 --> 09:06.667
+Here, try this, pull up a calculator of some kind, then start with any random number, and plug it into this function, 1 plus 1 divided by x,
+
+09:06.667 --> 09:12.000
+and plug that number into 1 plus 1 over x, and again, and again, and again, and again.

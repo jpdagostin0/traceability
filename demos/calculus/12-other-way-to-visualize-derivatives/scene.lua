@@ -30,11 +30,14 @@ for _, part in ipairs({
   '19-zoom-in-on-x-squared-1000x-zero', '20-zoom-in-on-x-squared-10000x-zero',
   '21-zoom-in-more-and-more-to-zero', '22-x-squared-for-negative-input', '23-feels-a-little-cramped',
   '24-x-squared-for-negative-input-zoomed', '25-how-does-this-solve-problems',
+  '26-introduce-continued-fraction-puzzle', '27-graph-one-plus-one-over-x',
+  '28-think-about-with-repeated-application', '29-repeated-application-with-negative-seed',
+  '30-repeated-application-with-phi-bro', '31-show-repeated-application',
 }) do
   require('parts.' .. part)(scene)
 end
 
--- The port so far ends where the continued fraction puzzle starts (5:44).
-scene:sync(345)
+-- The port so far ends where the calculator play starts (8:28).
+scene:sync(508)
 
 scene:install()
