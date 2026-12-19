@@ -34,6 +34,10 @@ ONNX Runtime Web (MIT) with WebGPU or WebAssembly, phonemes from
 [phonemizer](https://github.com/xenova/phonemizer.js) (Apache-2.0), which bundles
 espeak-ng (GPL-3.0); the worker is adapted from
 [clowerweb/piper-tts-web-demo](https://github.com/clowerweb/piper-tts-web-demo).
+The default voices' pitch is reshaped to sound closer to 3Blue1Brown's
+narrator (Voice menu, "Grant-like pitch") with the
+[WORLD](https://github.com/mmorise/World) vocoder (modified BSD, built from the
+`rsworld-sys` crate, MIT) compiled to WebAssembly; its licence ships as `web/public/licenses/world.txt`.
 Those components keep their own licences; the rest of the code is MIT.
 
 ## Dyslexia-friendly font
@@ -97,7 +101,7 @@ Requires Rust with the `wasm32-unknown-unknown` target, `wasm-bindgen-cli`
 
 ```sh
 just tools      # flatc, WASI SDK, lua-language-server -> .tools/
-just wasm       # both wasm stages -> web/src/wasm/
+just wasm       # the wasm modules -> web/src/wasm/
 just dev        # dev server with the lua-language-server bridge
 just check      # Rust tests, API docs check, web typecheck
 just check-stills  # stills on software WebGPU, against a running dev server
