@@ -1074,7 +1074,7 @@ function m.ParametricFunction(f, opts) end
 ---@param opts? { font_size?: number, color?: manim.Color, opacity?: number }
 ---@return manim.Mobject
 function m.Text(text, opts) end
----@alias manim.TexOpts { font_size?: number, color?: manim.Color, opacity?: number, arg_separator?: string, tex_to_color_map?: table<string, manim.Color> }
+---@alias manim.TexOpts { font_size?: number, color?: manim.Color, opacity?: number, arg_separator?: string, tex_to_color_map?: table<string, manim.Color>, display?: boolean }
 ---Text with inline TeX (`$...$`). Several strings, a line break `\\\\` or
 ---`tex_to_color_map` make a group of parts, as `m.Tex`; lines are centred.
 ---@param ... string|manim.TexOpts
@@ -1086,7 +1086,8 @@ function m.TexText(...) end
 ---`get_part_by_tex`, `set_color_by_tex`, transforms between parts. Parts may
 ---split a group as manim's do (`'{dA', '\\over', 'dx}'`); `\\\\`, `&` and
 ---`\\over` at a part's top level are layout, and a part starting with `^`/`_`
----is that script.
+---is that script. `display = true` typesets in display style, as manim's
+---align* does (full-size fractions and integrals).
 ---@param ... string|manim.TexOpts
 ---@return manim.Mobject
 function m.Tex(...) end

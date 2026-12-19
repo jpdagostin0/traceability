@@ -81,3 +81,16 @@ fn unit_interval_and_screen_helpers() {
     assert_eq!(logs[2], "true\ttrue");
     assert_eq!(logs[3], "5\t0.00");
 }
+
+#[test]
+fn tex_typesets_in_display_style_on_request() {
+    let logs = run(r#"
+        local one = m.Tex('\\frac{1}{2}', { display = true })
+        local parts = m.Tex('{1', '\\over', '2}', { display = true })
+        local plain = m.Tex('{1', '\\over', '2}')
+        print(one.text:find('^%$\\displaystyle ') ~= nil, parts[1].text:find('^%$\\displaystyle ') ~= nil,
+          plain[1].text:find('displaystyle') == nil)
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "true\ttrue\ttrue");
+}
