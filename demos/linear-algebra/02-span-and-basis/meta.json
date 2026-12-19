@@ -2,8 +2,8 @@
   "title": "Linear combinations, span, and basis vectors",
   "series": "linear-algebra",
   "order": 2,
-  "summary": "Coordinates scale the basis vectors; scaling and adding two vectors in every way sweeps out their span, a plane or, when they line up, just a line.",
-  "description": "The basis vectors i-hat and j-hat build the vector (3, -2); then combinations a v + b w sweep their tips across the whole plane, unless w lies on v's line, where every combination stays on it.",
+  "summary": "A port of the video: coordinates scale the basis vectors i-hat and j-hat; scaling and adding two vectors in every way gives their linear combinations, whose span is the plane, a line or a point, and in space a sheet or everything; dependence, independence and the definition of a basis.",
+  "description": "(3, -2) built from scaled i-hat and j-hat; v and w scaled and added, their tips tracing lines and covering the plane unless they line up; vectors as points; vectors in space sweeping out a sheet or all of space.",
   "level": "introductory",
   "sources": [
     {
@@ -17,5 +17,6 @@
   },
   "thumbnail": {
     "time": 20
-  }
+  },
+  "narration": "video"
 }

@@ -682,6 +682,79 @@ function Scene:evaluate(t, f) end
 ---@return self
 function Scene:install() end
 
+---manim's VectorScene (Essence of Linear Algebra): vectors grown from the
+---origin, their labels, the basis vectors and coordinate columns read off
+---a vector.
+---@class manim.VectorScene: manim.Scene
+---@field plane? manim.NumberPlane The faded grid of `lock_in_faded_grid`.
+local VectorScene = {}
+---Adds a NumberPlane (drawn in with `opts.animate`) and returns it.
+---@param opts? table
+---@return manim.NumberPlane
+function VectorScene:add_plane(opts) end
+---Adds x and y axes (drawn in with `opts.animate`).
+---@param opts? { animate?: boolean, color?: manim.Color }
+---@return manim.Axes
+function VectorScene:add_axes(opts) end
+---A plane faded by `dimness` (0.7), its axes white and faded by `axes_dimness` (0.5).
+---@param dimness? number
+---@param axes_dimness? number
+---@return manim.NumberPlane
+function VectorScene:lock_in_faded_grid(dimness, axes_dimness) end
+---A vector from the origin to `coords` (yellow).
+---@param coords manim.Point
+---@param opts? { color?: manim.Color, stroke_width?: number }
+---@return manim.Mobject
+function VectorScene:get_vector(coords, opts) end
+---Adds a vector, grown in unless `opts.animate` is false.
+---@param vector manim.Mobject|manim.Point
+---@param opts? { color?: manim.Color, animate?: boolean, run_time?: number }
+---@return manim.Mobject
+function VectorScene:add_vector(vector, opts) end
+---i-hat and j-hat (X_COLOR, Y_COLOR).
+---@param i_color? manim.Color
+---@param j_color? manim.Color
+---@return manim.Mobject
+function VectorScene:get_basis_vectors(i_color, j_color) end
+---The labels of i-hat and j-hat.
+---@param opts? { direction?: 'left'|'right' }
+---@return manim.Mobject
+function VectorScene:get_basis_vector_labels(opts) end
+---A label beside the vector's middle (one letter becomes `\vec{\textbf{v}}`), on a backing.
+---@param vector manim.Mobject
+---@param label string|manim.Mobject
+---@param opts? { color?: manim.Color, label_scale_factor?: number, direction?: 'left'|'right', at_tip?: boolean, rotate?: boolean }
+---@return manim.Mobject
+function VectorScene:get_vector_label(vector, label, opts) end
+---`get_vector_label`, written in unless `opts.animate` is false.
+---@param vector manim.Mobject
+---@param label string|manim.Mobject
+---@param opts? { color?: manim.Color, label_scale_factor?: number, direction?: 'left'|'right', at_tip?: boolean, rotate?: boolean, animate?: boolean }
+---@return manim.Mobject
+function VectorScene:label_vector(vector, label, opts) end
+---@param x_coord manim.Mobject
+---@param x_line manim.Mobject
+---@param vector manim.Point
+---@return manim.Mobject
+function VectorScene:position_x_coordinate(x_coord, x_line, vector) end
+---@param y_coord manim.Mobject
+---@param y_line manim.Mobject
+---@param vector manim.Point
+---@return manim.Mobject
+function VectorScene:position_y_coordinate(y_coord, y_line, vector) end
+---Walks along x then y to the tip, writing the coordinates, and gathers them
+---into a column beside the tip. Returns the column, the x and the y line.
+---@param vector manim.Mobject|manim.Point
+---@param opts? { integer_labels?: boolean, clean_up?: boolean }
+---@return manim.Matrix, manim.Mobject, manim.Mobject
+function VectorScene:vector_to_coords(vector, opts) end
+---Writes a column of `coords`, walks its entries out along x and y and draws
+---the vector. Returns the column, the x and y lines and the arrow.
+---@param coords manim.Point
+---@param opts? { coords_start?: manim.Point, clean_up?: boolean }
+---@return manim.Matrix, manim.Mobject, manim.Mobject, manim.Mobject
+function VectorScene:coords_to_vector(coords, opts) end
+
 ---manim's LinearTransformationScene: a faint background plane, a moving
 ---plane and i-hat and j-hat; `apply_matrix` moves all of them with every
 ---added vector and transformable or moving mobject.
@@ -848,6 +921,9 @@ function ZoomedScene:get_zoom_factor(camera) end
 ---@field GREEN_E integer
 ---@field GREEN_D integer
 ---@field GREEN_C integer
+---@field X_COLOR integer i-hat's colour (GREEN_C).
+---@field Y_COLOR integer j-hat's colour (RED_C).
+---@field Z_COLOR integer k-hat's colour (BLUE_D).
 ---@field GREEN_B integer
 ---@field GREEN_A integer
 ---@field GREEN integer
@@ -1007,6 +1083,14 @@ function m.ThreeDScene(opts) end
 ---@param opts? manim.SceneOpts|{ include_background_plane?: boolean, include_foreground_plane?: boolean, show_basis_vectors?: boolean, show_coordinates?: boolean, background_plane_kwargs?: table, foreground_plane_kwargs?: table, i_hat_color?: manim.Color, j_hat_color?: manim.Color, leave_ghost_vectors?: boolean }
 ---@return manim.LinearTransformationScene
 function m.LinearTransformationScene(opts) end
+---@param opts? manim.SceneOpts|{ three_d?: boolean }
+---@return manim.VectorScene
+function m.VectorScene(opts) end
+---A column of `vector`'s end coordinates beside its tip, on a backing.
+---@param vector manim.Mobject
+---@param opts? { integer_labels?: boolean, n_dim?: integer, color?: manim.Color }
+---@return manim.Matrix
+function m.vector_coordinate_label(vector, opts) end
 ---@param opts? manim.ZoomedSceneOpts
 ---@return manim.ZoomedScene
 function m.ZoomedScene(opts) end
