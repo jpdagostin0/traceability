@@ -484,6 +484,8 @@ end
 function Mobject:set_color(color)
   local c = rgb(color)
   return each_leaf(self, function(leaf)
+    -- A BackgroundRectangle keeps its colour, as in manim.
+    if leaf.backing then return end
     leaf.stroke_color = c
     leaf.fill_color = c
     leaf.vertex_colors = nil

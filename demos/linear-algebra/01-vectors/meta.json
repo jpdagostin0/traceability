@@ -2,13 +2,17 @@
   "title": "Vectors",
   "series": "linear-algebra",
   "order": 1,
-  "summary": "A vector is an arrow from the origin recorded by its coordinates; adding vectors chains the arrows tip to tail and scaling stretches or flips them.",
-  "description": "On a coordinate grid, an arrow from the origin is shown with its coordinates, two vectors are added tip to tail, and a vector is scaled by 1.5 and by minus 1.5.",
+  "summary": "A port of the video: three views of a vector, arrows rooted at the origin and their coordinates, and vector addition and scaling, each as a picture and as arithmetic on the coordinates.",
+  "description": "Pi creatures for the physicist, CS student and mathematician; an arrow's coordinates as green and red steps on a plane; v plus w drawn tip to tail and added entry by entry; a vector scaled by 2, one third and minus 1.8.",
   "level": "introductory",
   "sources": [
     {
       "file": "_2016/eola/chapter1.py",
       "url": "https://github.com/3b1b/videos/blob/master/_2016/eola/chapter1.py"
+    },
+    {
+      "file": "_2016/eola/chapter0.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2016/eola/chapter0.py"
     }
   ],
   "video": {
@@ -16,6 +20,7 @@
     "url": "https://www.youtube.com/watch?v=fNk_zzaMoSs"
   },
   "thumbnail": {
-    "time": 17.5
-  }
+    "time": 311
+  },
+  "narration": "video"
 }
