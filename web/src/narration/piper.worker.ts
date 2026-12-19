@@ -102,10 +102,16 @@ function loadReshaper(): Promise<Reshape> {
   return reshaper;
 }
 
-/** `audio` with its pitch remapped by `shape` (Harvest F0, CheapTrick, D4C, resynthesis). */
+/**
+ * `audio` with its pitch remapped by `shape`: F0, CheapTrick envelope, D4C
+ * aperiodicity, resynthesis. F0 by Harvest (about 0.2 s per second of audio)
+ * when Piper runs on the GPU; on the CPU, where Piper itself takes about
+ * 0.4 s per second, by Dio + StoneMask (about 0.07 s) so the voice stays
+ * well ahead of the scene.
+ */
 async function reshape(audio: Float32Array, sampleRate: number, shape: PitchShape): Promise<Float32Array> {
   const reshapePitch = await loadReshaper();
-  return reshapePitch(audio, sampleRate, shape.speakerMedianHz, shape.targetMedianHz, shape.k, false);
+  return reshapePitch(audio, sampleRate, shape.speakerMedianHz, shape.targetMedianHz, shape.k, backend === 'wasm');
 }
 
 /** Phoneme ids for one utterance, the way Piper's own frontend builds them. */
