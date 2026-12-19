@@ -262,6 +262,10 @@ function Mobject:set_opacity(opacity) end
 ---@param darkness? number 0.5 by default.
 ---@return self
 function Mobject:fade(darkness) end
+---Reorders the submobjects (a solid's faces) by the depth of their centres,
+---farthest first, so the near faces draw over the far ones.
+---@return self
+function Mobject:sort_faces_back_to_front() end
 ---@param z integer Higher draws later (on top).
 ---@return self
 function Mobject:set_z_index(z) end
@@ -735,6 +739,7 @@ function ZoomedScene:get_zoom_factor(camera) end
 ---@field zoomed_camera_frame_starting_position? manim.Point
 ---@field image_frame_stroke_width? number The display border (3).
 ---@field zoomed_camera_config? { default_frame_stroke_width?: number, default_frame_stroke_color?: manim.Color }
+---@field magnify_strokes? boolean False keeps stroke widths the same on screen in the display, as the 2017 manim's zoomed camera drew them (true).
 
 ---@class manim.ZoomedSceneOpts: manim.SceneOpts, manim.ZoomedCameraOpts
 
@@ -1409,6 +1414,7 @@ function m.ApplyWave(mob, opts) end
 ---@field eyes manim.Mobject
 ---@field pupils manim.Mobject
 ---@field mode string
+---@field bubble? manim.Mobject The bubble `m.PiCreatureSays` put up.
 local PiCreature = {}
 ---@param mode string Recorded only: the stand-in has no faces.
 ---@return self
@@ -1446,6 +1452,28 @@ function m.Blink(creature, opts) end
 ---@return manim.Mobject
 function m.SpeechBubble(content, opts) end
 m.ThoughtBubble = m.SpeechBubble
+---The creature says `content`: its bubble grows and the words are written
+---(manim's PiCreatureSays). The bubble is kept in `creature.bubble`.
+---@param creature manim.PiCreature
+---@param content string|manim.Mobject
+---@param opts? { target_mode?: string, kind?: 'speech'|'thought', fill_opacity?: number, run_time?: number }
+---@return manim.Animation
+function m.PiCreatureSays(creature, content, opts) end
+m.PiCreatureBubbleIntroduction = m.PiCreatureSays
+---The creature's bubble fades out (manim's RemovePiCreatureBubble).
+---@param creature manim.PiCreature
+---@param opts? { target_mode?: string, run_time?: number }
+---@return manim.Animation
+function m.RemovePiCreatureBubble(creature, opts) end
+---A box of `dimensions = { width, height, depth }` ({ 3, 2, 1 }): six square
+---faces, back to front, shaded by the way they face.
+---@param opts? { dimensions?: number[], fill_color?: manim.Color, color?: manim.Color, fill_opacity?: number, stroke_color?: manim.Color, stroke_width?: number }
+---@return manim.Mobject
+function m.Prism(opts) end
+---A cube of side `side_length` (2), as `m.Prism`.
+---@param opts? { side_length?: number, fill_color?: manim.Color, fill_opacity?: number, stroke_color?: manim.Color, stroke_width?: number }
+---@return manim.Mobject
+function m.Cube(opts) end
 ---TeacherStudentsScene's staging inside a scene.
 ---@class manim.TeacherStudents
 ---@field teacher manim.PiCreature
