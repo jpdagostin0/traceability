@@ -1,6 +1,9 @@
 % Adapted from 3Blue1Brown's "Nonsquare matrices as transformations between
-% dimensions" (Essence of Linear Algebra, chapter 8). CC BY-NC-SA 4.0, see
-% demos/LICENSE.
+% dimensions" (Essence of Linear Algebra, chapter 8; scenes in
+% _2016/eola/footnote2.py of github.com/3b1b/videos). The scene (parts/) is a
+% port of that file's scenes, with the video's 3D shots redrawn, and
+% narration.vtt is the video's captions retimed onto it.
+% CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 \usepackage{amssymb}
@@ -19,7 +22,7 @@ requires that. A map may take two-dimensional vectors to three-dimensional
 ones, or the other way round, and the same bookkeeping applies: record where
 each basis vector of the input lands, in the coordinates of the output. The
 result is a rectangular matrix, and its shape tells you which dimensions it
-connects.
+connects. The scene beside the text plays the whole video.
 \end{abstract}
 
 \section{Reading the shape of a matrix}\label{sec:shape}
@@ -46,14 +49,15 @@ Take
 It has two columns, so its inputs are vectors of the plane, and three rows,
 so its outputs live in space: $\hat\imath$ goes to $(2, -1, -2)$ and
 $\hat\jmath$ to $(0, 1, 1)$. Every input $(x, y)$ lands on
-$x(2, -1, -2) + y(0, 1, 1)$. The first part of the scene draws the input
-plane flat on the floor and then lifts it: the grid lines stay parallel and
+$x(2, -1, -2) + y(0, 1, 1)$. This is the video's example. The scene first
+draws a grid flat on the floor and lifts it: the grid lines stay parallel and
 evenly spaced, but they now lie in a tilted plane through the origin
-(Figure~\ref{fig:up}).
+(Figure~\ref{fig:up}). Then it shows the input plane beside the output, to
+stress that the two live in separate spaces.
 
 \begin{figure}
   \centering
-  \pview[time=9, width=0.85]
+  \pview[time=58, width=0.85]
   \caption{$M$ lifts the plane into space. The images of $\hat\imath$ and
     $\hat\jmath$ span a tilted plane through the origin.}
   \label{fig:up}
@@ -70,31 +74,38 @@ for targets $\vec v$ on that plane.
 
 \section{From space onto a plane}\label{sec:down}
 In the other direction, a $2\times 3$ matrix takes three-dimensional inputs
-to two-dimensional outputs. The second part of the scene plays
-\begin{equation}\label{eq:N}
-  N = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & -1 \end{bmatrix},
+to two-dimensional outputs. The video's example is
+\begin{equation}\label{eq:L}
+  L = \begin{bmatrix} 3 & 1 & -2 \\ 1 & 2 & -2 \end{bmatrix},
 \end{equation}
-which sends $\hat\imath$ to $(1, 0)$, $\hat\jmath$ to $(0, 1)$ and
-$\hat k$ to $(1, -1)$. The scene draws the output plane as the floor, so
+which sends $\hat\imath$ to $(3, 1)$, $\hat\jmath$ to $(1, 2)$ and
+$\hat k$ to $(-2, -2)$. The scene draws the output plane as the floor, so
 the lattice of space is pressed flat into it (Figure~\ref{fig:down}); the
 camera then looks straight down, and all that remains is a two-dimensional
 picture with three arrows in it (Figure~\ref{fig:top}).
 
 \begin{figure}
   \centering
-  \pview[time=17, width=0.85]
-  \caption{$N$ presses the lattice of space into the plane. The blue
-    $\hat k$ lands on $(1, -1)$.}
+  \pview[time=188, width=0.85]
+  \caption{$L$ presses the lattice of space into the plane. The blue
+    $\hat k$ lands on $(-2, -2)$.}
   \label{fig:down}
 \end{figure}
 
 \begin{figure}
   \centering
-  \pview[time=22, width=0.85]
-  \caption{Seen from above, the output of $N$ is an ordinary plane holding
+  \pview[time=194, width=0.85]
+  \caption{Seen from above, the output of $L$ is an ordinary plane holding
     the images of three basis vectors.}
   \label{fig:top}
 \end{figure}
+
+A simpler example to compute with is
+\begin{equation}\label{eq:N}
+  N = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & -1 \end{bmatrix},
+\end{equation}
+which sends $\hat\imath$ to $(1, 0)$, $\hat\jmath$ to $(0, 1)$ and
+$\hat k$ to $(1, -1)$.
 
 Three vectors in a plane are always linearly dependent, so a map from
 $\mathbb R^3$ to $\mathbb R^2$ always sends some line to the origin. Here
@@ -115,17 +126,17 @@ $\begin{bmatrix} 1 & 2 \end{bmatrix}$,
 \begin{equation}\label{eq:row}
   \begin{bmatrix} 1 & 2 \end{bmatrix}\begin{bmatrix} x \\ y \end{bmatrix} = x + 2y.
 \end{equation}
-The last part of the scene places a row of yellow dots along a line in the
-plane, evenly spaced, and applies the map. The whole plane collapses onto
-the number line, and the dots, at $(s, -\tfrac12 + \tfrac14 s)$ for $s = -3, \dots, 3$, land at
-$-1 + \tfrac32 s$, that is $-5.5, -4, -2.5, -1, 0.5, 2, 3.5$:
-still evenly spaced (Figure~\ref{fig:line}). This is what linearity looks
+Near the end the scene places a row of 18 yellow dots, evenly spaced, along
+the line through $(-1, -1)$ in the direction $(2, 1)$, and applies the map.
+The whole plane collapses onto the number line, and the dot at
+$(-1 + 2a,\ -1 + a)$ lands at $(-1 + 2a) + 2(-1 + a) = -3 + 4a$: equal
+steps in $a$ stay equal steps on the line (Figure~\ref{fig:line}). This is what linearity looks
 like for a map to one dimension. A nonlinear function of the plane, such as
 $x^2 + y$, would scatter evenly spaced inputs unevenly.
 
 \begin{figure}
   \centering
-  \pview[time=32, width=0.85]
+  \pview[time=224, width=0.85]
   \caption{$\begin{bmatrix} 1 & 2\end{bmatrix}$ sends the plane onto the
     number line; evenly spaced dots stay evenly spaced.}
   \label{fig:line}
