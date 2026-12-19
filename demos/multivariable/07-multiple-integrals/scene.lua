@@ -22,11 +22,16 @@ for _, part in ipairs({
   '10-build-up-gaussian', '11-three-step-plan', '12-many-bulging-functions',
   '13-integral-title-card', '14-bell-curve-area', '15-anti-derivative', '16-usual-function-types',
   '17-cylinder-slices', '18-cylinder-integral', '19-volume-equals-pi', '20-our-kind', '21-directly-useful',
-  '22-cartesian-slices', '23-cartesian-slice-overlay',
+  '22-cartesian-slices', '23-cartesian-slice-overlay', '24-compare-three-integrals',
+  '25-feels-like-a-trick',
 }) do
   require('parts.' .. part)(scene)
 end
+-- The video comes back to two earlier scenes: what do circles have to do
+-- with population statistics, and the plan's first step is not the last.
+require('parts.08-circles-to-population')(scene, 743)
+require('parts.11-three-step-plan')(scene, 752)
 
-scene:sync(712)
+scene:sync(771)
 
 scene:install()

@@ -6,8 +6,9 @@
 local m = require 'manim'
 local C = require 'parts.common'
 
-return function(scene)
-  C.start(scene, 'Circles and populations', 116)
+--- `source`: the video reuses this scene later (scene.lua plays it twice).
+return function(scene, source)
+  C.start(scene, 'Circles and populations', source or 116)
   local circle = m.Circle({ radius = 1.5, color = m.RED, stroke_width = 3, fill_color = m.RED, fill_opacity = 0.25 })
   circle:to_corner(m.UL)
   local screen = m.ScreenRectangle({ height = 5 })

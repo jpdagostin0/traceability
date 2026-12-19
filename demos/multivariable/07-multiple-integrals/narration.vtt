@@ -356,3 +356,27 @@ the integral we need to compute, is exactly the mystery constant, the thing we d
 
 12:59.670 --> 13:05.630
 So overall, the volume underneath this bell surface works out to be this mystery constant squared.
+
+13:06.710 --> 13:15.125
+Out of context, this might seem very unhelpful, it's just relating one thing we don't know to another thing we don't know, except we've already computed the volume under this surface,
+
+13:15.125 --> 13:16.730
+we know that it's equal to pi.
+
+13:17.310 --> 13:23.070
+Therefore, the mystery constant we want to know, the area underneath this bell curve, must be the square root of pi.
+
+13:24.370 --> 13:28.410
+It's a very pretty argument, but a few things are not entirely satisfying.
+
+13:29.110 --> 13:37.050
+For one thing, it feels a little bit like a trick, something that just happened to work without offering much of a sense for how you could have rediscovered it yourself.
+
+13:37.670 --> 13:46.050
+Also, if we think back to our imagined statistician's friend, it doesn't really answer their question, which was what do circles have to do with population statistics?
+
+13:46.790 --> 13:53.725
+Like I said, it's the first step, not the last, and as our next step, let's see if we can unpack why this proof is not quite as wild and arbitrary
+
+13:53.725 --> 14:00.850
+as you might first think, and how it relates to an explanation for where this function e to the negative x squared is coming from in the first place.

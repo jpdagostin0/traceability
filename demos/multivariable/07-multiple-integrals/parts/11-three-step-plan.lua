@@ -6,8 +6,9 @@
 local m = require 'manim'
 local C = require 'parts.common'
 
-return function(scene)
-  C.start(scene, 'A three-step plan', 179)
+--- `source`: the video reuses this scene later (scene.lua plays it twice).
+return function(scene, source)
+  C.start(scene, 'A three-step plan', source or 179)
   local kw = { font_size = 36, color = m.GREY_A }
   local contents = {
     { 'Explain why the area under', '\\\\', '$e^{-x^2}$ is $\\sqrt{\\pi}$' },
