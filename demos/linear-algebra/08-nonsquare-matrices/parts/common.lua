@@ -28,7 +28,7 @@ function C.flat(scene)
 end
 
 --- The camera looking at 3D space from above and in front.
-C.SPACE = { phi = 70 * m.DEGREES, theta = -60 * m.DEGREES, zoom = 0.6, focus = { 0, 0, 0 } }
+C.SPACE = { phi = 70 * m.DEGREES, theta = -60 * m.DEGREES, zoom = 0.85, focus = { 0, 0, 0 } }
 
 function C.space(scene, opts)
   local o = {}

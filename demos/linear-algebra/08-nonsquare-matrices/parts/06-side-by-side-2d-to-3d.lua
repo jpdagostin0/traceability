@@ -10,7 +10,7 @@
 local m = require 'manim'
 local C = require 'parts.common'
 
-local THETA, ZOOM = -60 * m.DEGREES, 0.55
+local THETA, ZOOM = -60 * m.DEGREES, 0.75
 
 return function(scene)
   scene:section('Input space beside output space', { source = 60 })
@@ -44,8 +44,8 @@ return function(scene)
   scene:section('Not just animation laziness', { source = 66 })
   local laziness = C.hud_title('But there is some animation laziness...', { font_size = 48 })
   laziness.background_rectangle:set_fill(m.BLACK, 1)
-  laziness.background_rectangle:stretch_to_fit_width(m.FRAME_WIDTH + 1)
-  laziness.background_rectangle:stretch_to_fit_height(m.FRAME_HEIGHT + 1)
+  laziness.background_rectangle:stretch_to_fit_width(3 * m.FRAME_WIDTH)
+  laziness.background_rectangle:stretch_to_fit_height(3 * m.FRAME_HEIGHT)
   laziness:move_to(m.ORIGIN)
   scene:add(laziness)
   scene:wait(2.5)

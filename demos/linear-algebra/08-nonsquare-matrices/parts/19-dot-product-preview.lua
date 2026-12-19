@@ -65,12 +65,17 @@ return function(scene)
   }
   texs[2][2]:set_color(V_COLOR)
   texs[3][2]:set_color(W_COLOR)
+  -- Labels stay upright (text faces the camera here): only the brace turns,
+  -- and the label moves to where its tip went.
+  local up = m.vec(-math.sin(angle), math.cos(angle), 0)
   for k, norm in ipairs({ 1, v_norm, dot_product }) do
     local brace = m.Brace(m.Line(m.ORIGIN, norm * m.RIGHT), m.UP)
     local tex = texs[k]
     tex:add_background_rectangle()
-    tex:next_to(brace, m.UP, m.SMALL_BUFF)
-    braces[k] = m.VGroup(brace, tex):rotate(angle, { about_point = m.ORIGIN })
+    local lift = brace:get_top()[2] + m.SMALL_BUFF + tex:get_height() / 2
+    brace:rotate(angle, { about_point = m.ORIGIN })
+    tex:move_to(m.vec(math.cos(angle), math.sin(angle), 0) * (norm / 2) + up * lift)
+    braces[k] = m.VGroup(brace, tex)
   end
   local new_w = w:copy():scale(v_norm, { about_point = m.ORIGIN })
 

@@ -20,8 +20,10 @@ return function(scene)
   matrix:next_to(randy, m.RIGHT, m.LARGE_BUFF, m.DOWN)
   local inside = m.Tex('\\mathbb{R}^2 \\to \\mathbb{R}^3', { color = m.YELLOW })
   inside:scale(1.5)
+  -- The stand-in's bubble opens up and to the left, so the group sits
+  -- lower left instead of manim's upper left.
   local bubble = randy:get_bubble(inside, { kind = 'thought' })
-  m.VGroup(randy, bubble, matrix):to_corner(m.UL, m.MED_SMALL_BUFF)
+  m.VGroup(randy, bubble, matrix):to_edge(m.LEFT, m.MED_SMALL_BUFF)
 
   scene:add(randy)
   scene:play(m.Write(matrix))
@@ -38,7 +40,13 @@ return function(scene)
   scene:section('A 2x3 matrix', { source = 157 })
   local new_matrix = m.Matrix({ { 3, 1, 4 }, { 1, 5, 9 } })
   new_matrix:move_to(matrix, m.UL)
-  scene:play(m.Transform(matrix, new_matrix), m.FadeOut(bubble))
+  -- The labels beside it must fit in the frame: the stand-in's bubble put
+  -- the group further right than manim's, so it moves left as it changes.
+  local probe = m.TexText('2 coordinates for', '\\\\ each landing spots')
+  local overflow = new_matrix:get_right()[1] + 0.6 + probe:get_width() - (m.FRAME_X_RADIUS - 0.3)
+  local shift = m.LEFT * math.max(0, overflow)
+  new_matrix:shift(shift)
+  scene:play(m.Transform(matrix, new_matrix), m.FadeOut(bubble), randy:animate():shift(shift))
   scene:remove(matrix)
   matrix = new_matrix
   scene:add(matrix)
@@ -50,7 +58,10 @@ return function(scene)
 
   scene:section('Three basis vectors', { source = 163 })
   local top_brace = m.Brace(matrix, m.UP)
-  local top_words = m.TexText('\\textcolor{#83C167}{3} \\textcolor{#FC6255}{basis} \\textcolor{#29ABCA}{vectors}')
+  local top_words = m.TexText('3', ' basis', ' vectors')
+  top_words[1]:set_color(m.GREEN)
+  top_words[2]:set_color(m.RED)
+  top_words[3]:set_color(m.BLUE)
   top_words:next_to(top_brace, m.UP, m.SMALL_BUFF)
   local side_brace = m.Brace(matrix, m.RIGHT)
   local side_words = m.TexText('2 coordinates for', '\\\\ each landing spots', { color = m.YELLOW })

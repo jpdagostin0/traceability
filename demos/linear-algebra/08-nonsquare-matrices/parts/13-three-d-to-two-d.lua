@@ -22,7 +22,7 @@ return function(scene)
 
   scene:section('Space with three basis vectors', { source = 182 })
   scene:clear()
-  C.space(scene, { theta = -70 * m.DEGREES, zoom = 0.55, focus = { 0, 0, 0 } })
+  C.space(scene, { theta = -70 * m.DEGREES, zoom = 1.2, focus = { 0, 0, 0 } })
   local lattice = C.lattice(1)
   local basis = C.basis(true)
   local card = m.Matrix(C.M23, { font_size = 36 })
@@ -34,7 +34,8 @@ return function(scene)
   scene:wait(2)
 
   scene:section('Squished onto the plane', { source = 185 })
-  scene:play(m.ApplyMatrix(C.M23_3D, lattice), m.ApplyMatrix(C.M23_3D, basis), { run_time = 3 })
+  scene:move_camera({ zoom = 0.75, run_time = 3,
+    added_anims = { m.ApplyMatrix(C.M23_3D, lattice), m.ApplyMatrix(C.M23_3D, basis) } })
   scene:stop_ambient_camera_rotation()
   scene:move_camera({ phi = 0, theta = -90 * m.DEGREES, zoom = 1, focus = { 0, 0, 0 }, run_time = 1 })
 

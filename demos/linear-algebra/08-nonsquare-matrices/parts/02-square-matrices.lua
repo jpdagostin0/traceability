@@ -10,7 +10,7 @@ local m = require 'manim'
 local C = require 'parts.common'
 
 local A2 = { { 3, 1 }, { 1, 2 } }
-local A3 = { { 1, 0, 1 }, { 1, 1, 0 }, { 0, 0.5, 1 } }
+local A3 = { { 1, 0, 1 }, { 1, 1, 0 }, { 0, 1, 1 } }
 
 local function matrix_card(rows, label)
   local matrix = m.Matrix(rows, { font_size = 36 })
@@ -35,7 +35,7 @@ return function(scene)
 
   scene:section('3D to 3D: 3x3 matrices', { source = 21 })
   scene:clear()
-  C.space(scene, { zoom = 0.7, focus = { 0, 0, 0.3 } })
+  C.space(scene, { zoom = 1, focus = { 0, 0, 0.3 } })
   local axes = C.axes(4)
   local lattice = C.lattice(1)
   local basis = C.basis(true)

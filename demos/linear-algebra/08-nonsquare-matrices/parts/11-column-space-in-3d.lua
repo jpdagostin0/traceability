@@ -11,7 +11,7 @@ local C = require 'parts.common'
 return function(scene)
   scene:section('A plane through the origin: full rank', { source = 127 })
   scene:clear()
-  C.space(scene, { theta = -40 * m.DEGREES, zoom = 0.6, focus = { 0, 0, -0.5 } })
+  C.space(scene, { theta = -40 * m.DEGREES, zoom = 0.85, focus = { 0, 0, -0.5 } })
   local axes = C.axes(5)
   local grid = C.grid(2)
   local basis = C.basis(false)

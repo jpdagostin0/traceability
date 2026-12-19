@@ -11,7 +11,7 @@ local C = require 'parts.common'
 return function(scene)
   scene:section('i-hat to (2, -1, -2), j-hat to (0, 1, 1)', { source = 93 })
   scene:clear()
-  C.space(scene, { theta = -50 * m.DEGREES, zoom = 0.6, focus = { 0, 0, -0.5 } })
+  C.space(scene, { theta = -50 * m.DEGREES, zoom = 0.85, focus = { 0, 0, -0.5 } })
   local axes = C.axes(5)
   local grid = C.grid(2)
   local basis = C.basis(false)
