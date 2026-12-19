@@ -1,0 +1,43 @@
+WEBVTT
+
+00:00.300 --> 00:03.000
+A damped spring, driven by a force.
+
+00:03.100 --> 00:07.500
+It starts at rest. The pink arrow is the cosine force.
+
+00:07.700 --> 00:12.300
+The teal graph wobbles at first, then settles into a steady rhythm.
+
+00:13.300 --> 00:16.900
+Differentiating becomes multiplying by s, minus the starting value.
+
+00:17.000 --> 00:19.800
+For exponentials, you can check it directly.
+
+00:20.600 --> 00:23.000
+Transform the whole equation.
+
+00:23.100 --> 00:25.400
+Solve for X: calculus became algebra.
+
+00:26.200 --> 00:30.000
+Plot the size of X over the s plane.
+
+00:30.200 --> 00:35.800
+Four spikes rise. Each one is a pole, where the denominator is zero.
+
+00:36.000 --> 00:39.400
+Yellow poles sit at plus and minus two i.
+
+00:39.500 --> 00:43.000
+Teal poles at minus one, plus or minus i.
+
+00:43.200 --> 00:46.000
+The teal poles give a decaying wobble.
+
+00:46.100 --> 00:48.500
+The yellow poles, a steady swing.
+
+00:48.700 --> 00:52.800
+Add them, and the white curve is the motion of the spring.
