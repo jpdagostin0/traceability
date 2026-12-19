@@ -207,6 +207,10 @@ function Mobject:to_edge(direction, buff) end
 ---@param buff? number
 ---@return self
 function Mobject:shift_onto_screen(buff) end
+---Whether `point` lies inside the closed curve (manim's Blob test).
+---@param point manim.Point
+---@return boolean
+function Mobject:probably_contains(point) end
 ---Puts `...` first among the submobjects (drawn underneath).
 ---@param ... manim.Mobject
 ---@return self
@@ -592,6 +596,12 @@ function Scene:add(...) end
 function Scene:remove(...) end
 ---@return self
 function Scene:clear() end
+---Clears the scene and makes it a LinearTransformationScene in place
+---(planes, i-hat, j-hat; options as `m.LinearTransformationScene`), for
+---ports playing every manim Scene class on one shared scene.
+---@param opts? table
+---@return manim.LinearTransformationScene
+function Scene:setup_linear_transformation(opts) end
 ---@param ... manim.Mobject
 ---@return self
 function Scene:add_foreground_mobjects(...) end
@@ -731,6 +741,30 @@ function LinearTransformationScene:apply_transposed_matrix(matrix, opts) end
 ---@param opts? { run_time?: number, rate_func?: manim.RateFunc, added_anims?: manim.Animation[] }
 ---@return self
 function LinearTransformationScene:apply_function(f, opts) end
+---The map of a 2x2 matrix (rows first) as a function of points.
+---@param matrix number[][]
+---@return fun(p: manim.Point): manim.Vec
+function LinearTransformationScene:get_matrix_transformation(matrix) end
+---Adds the unit square on i-hat and j-hat (`self.square`), moved with the plane.
+---@param opts? { color?: manim.Color, opacity?: number, stroke_width?: number, animate?: boolean }
+---@return manim.Mobject
+function LinearTransformationScene:add_unit_square(opts) end
+---A title at the top with a backing, in front of everything (`self.title`).
+---@param title string|string[]|manim.Mobject A TexText, its parts, or a mobject.
+---@param opts? { scale_factor?: number, buff?: number, animate?: boolean }
+---@return manim.Mobject
+function LinearTransformationScene:add_title(title, opts) end
+---Labels for i-hat and j-hat in their colours beside their tips.
+---@param opts? { i_tex?: string, j_tex?: string }
+---@return manim.Mobject i_label
+---@return manim.Mobject j_label
+function LinearTransformationScene:get_basis_vector_labels(opts) end
+---Adds a label that follows `vector`'s tip through every applied map.
+---@param vector manim.Mobject
+---@param label manim.Mobject|string
+---@param opts? { side?: number, color?: manim.Color } `side` 1 = the vector's left, -1 its right.
+---@return manim.Mobject
+function LinearTransformationScene:add_transformable_label(vector, label, opts) end
 
 ---manim's ZoomedScene: a 2D scene whose zoomed camera frame marks a region
 ---that the zoomed display shows magnified (stretched onto it, clipped to
@@ -1735,5 +1769,23 @@ function m.running_start(t, pull_factor) end
 
 ---The base of every mobject, for adding methods.
 m.Mobject = Mobject
+
+---The mean angle a 2x2 matrix turns i-hat and j-hat by (manim's default
+---`path_arc` for applied matrices).
+---@param matrix number[][]
+---@return number
+function m.net_rotation(matrix) end
+---"det( matrix ) = determinant" around a Matrix mobject (manim's
+---`get_det_text`): a group `{ det, l_paren, r_paren[, eq, result] }`.
+---@param matrix manim.Mobject
+---@param determinant? number|string
+---@param opts? { background_rect?: boolean, font_size?: number, color?: manim.Color, result_color?: manim.Color, stroke_width?: number }
+---@return manim.Mobject
+function m.get_det_text(matrix, determinant, opts) end
+---manim's Blob: a lumpy closed filled curve (seeded), standing for any region.
+---Test points with `blob:probably_contains(p)`.
+---@param opts? { height?: number, random_seed?: number, random_nudge_size?: number, color?: manim.Color, stroke_color?: manim.Color, fill_color?: manim.Color, fill_opacity?: number }
+---@return manim.Mobject
+function m.Blob(opts) end
 
 return m

@@ -9,6 +9,7 @@ local tovec, vec = I.tovec, I.vec
 local Scene = I.Scene
 local LinearTransformationScene = setmetatable({}, { __index = Scene })
 LinearTransformationScene.__index = LinearTransformationScene
+I.LinearTransformationScene = LinearTransformationScene
 
 local function merged(defaults, overrides)
   local out = {}
@@ -25,8 +26,16 @@ end
 --- `i_hat_color`, `j_hat_color`, `leave_ghost_vectors`.
 function M.LinearTransformationScene(opts)
   opts = opts or {}
-  local s = setmetatable(M.Scene(opts), LinearTransformationScene)
+  return I.setup_linear_transformation(M.Scene(opts), opts)
+end
+
+--- Turns scene `s` into a LinearTransformationScene in place (planes, basis
+--- vectors, empty lists of what moves) and returns it.
+function I.setup_linear_transformation(s, opts)
+  opts = opts or {}
+  setmetatable(s, LinearTransformationScene)
   s.transformable_mobjects, s.moving_mobjects, s.moving_vectors = {}, {}, {}
+  s.transformable_labels = {}
   s.leave_ghost_vectors = opts.leave_ghost_vectors or false
   -- Grids twice the frame, so sheared and rotated ones still fill it.
   local range_x = { -math.ceil(s.frame_width), math.ceil(s.frame_width), 1 }
@@ -113,14 +122,26 @@ function LinearTransformationScene:apply_function(f, opts)
       self:add(ghost)
     end
   end
+  local arc = { path_arc = opts.path_arc }
   for _, mob in ipairs(moved) do
     if not opts.linear then mob:prepare_for_nonlinear_transform() end
-    anims[#anims + 1] = M.ApplyPointwiseFunction(f, mob)
+    anims[#anims + 1] = M.ApplyPointwiseFunction(f, mob, arc)
   end
+  -- Moving mobjects go to where `f` takes their centre; one with a target
+  -- turns into the target placed there (manim's MoveToTarget).
   for _, entry in ipairs(self.moving_mobjects) do
     local mob = entry.mob
-    local goal = entry.target and entry.target:get_center() or f(mob:get_center())
-    anims[#anims + 1] = M.ApplyMethod(mob, function(c) c:move_to(goal) end)
+    local goal = f(mob:get_center())
+    if entry.target then
+      entry.target:move_to(goal)
+      anims[#anims + 1] = M.Transform(mob, entry.target, arc)
+    else
+      anims[#anims + 1] = M.ApplyMethod(mob, function(c) c:move_to(goal) end, arc)
+    end
+  end
+  for _, entry in ipairs(self.transformable_labels or {}) do
+    local goal = I.label_place(entry, f(entry.vector:get_end()))
+    anims[#anims + 1] = M.ApplyMethod(entry.label, function(c) c:move_to(goal) end, arc)
   end
   for _, a in ipairs(opts.added_anims or {}) do anims[#anims + 1] = a end
   anims[#anims + 1] = { run_time = opts.run_time or 3, rate_func = opts.rate_func }
@@ -128,10 +149,13 @@ function LinearTransformationScene:apply_function(f, opts)
   return self
 end
 
---- Applies a 2x2 (or 3x3) matrix, rows first, as a linear map.
+--- Applies a 2x2 (or 3x3) matrix, rows first, as a linear map. Points move
+--- along arcs of the map's mean rotation of i-hat and j-hat (manim's
+--- default `path_arc`) unless `opts.path_arc` is given.
 function LinearTransformationScene:apply_matrix(matrix, opts)
   local m3 = M.matrix3(matrix)
   opts = merged({ linear = true }, opts)
+  if opts.path_arc == nil then opts.path_arc = M.net_rotation(matrix) end
   return self:apply_function(function(p)
     p = tovec(p)
     return vec(m3[1][1] * p[1] + m3[1][2] * p[2] + m3[1][3] * p[3],

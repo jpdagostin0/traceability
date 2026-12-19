@@ -20,6 +20,7 @@ for _, part in ipairs({
   'vector', 'color', 'rate', 'path', 'mobject', 'geometry', 'text', 'matrix', 'coordinates',
   'three_d', 'graph', 'animation', 'draw', 'scene', 'zoomed', 'transformation', 'creatures',
   'graph_scene', 'bubbles', 'props', 'frame', 'layout', 'clock', 'speedometer', 'solids',
+  'linear_transformation', 'det_text', 'blob',
 }) do
   require('manim.' .. part)
 end
