@@ -1,0 +1,16 @@
+-- ShowMatrixMultiplication: whenever two 3x3 matrices are multiplied,
+-- picture the right one's transformation first, then the left one's.
+--
+-- Adapted from 3Blue1Brown's "Three-dimensional linear transformations"
+-- (_2016/eola/footnote.py of github.com/3b1b/videos). CC BY-NC-SA 4.0, see
+-- demos/LICENSE.
+local S = require 'parts.space'
+local P = require 'parts.matrix-multiplication'
+
+return function(scene)
+  scene:section('Multiplying matrices', { source = 209 })
+  scene:clear()
+  S.flat_camera(scene)
+  P.construct(scene)
+  scene:wait(2)
+end

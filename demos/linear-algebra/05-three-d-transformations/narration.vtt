@@ -1,34 +1,103 @@
 WEBVTT
 
-00:00.300 --> 00:03.600
-Three basis vectors: i hat, j hat, k hat.
+00:13.460 --> 00:18.520
+Hey folks, I've got a relatively quick video for you today, just sort of a footnote between chapters.
 
-00:03.700 --> 00:06.600
-Together they span the yellow unit cube.
+00:19.060 --> 00:28.000
+In the last two videos I talked about linear transformations and matrices, but I only showed the specific case of transformations that take two-dimensional vectors to other two-dimensional vectors.
 
-00:07.000 --> 00:09.900
-The pink vector points to its far corner.
+00:28.920 --> 00:36.060
+In general throughout the series we'll work mainly in two dimensions, mostly because it's easier to actually see on the screen and wrap your mind around.
 
-00:09.900 --> 00:13.000
-Each column says where one basis vector lands.
+00:36.500 --> 00:42.800
+But more importantly than that, once you get all the core ideas in two dimensions, they carry over pretty seamlessly to higher dimensions.
 
-00:13.100 --> 00:15.900
-The pink vector lands at one, one, two.
+00:43.800 --> 00:51.000
+Nevertheless, it's good to peek our heads outside of flatland now and then to, you know, see what it means to apply these ideas in more than just those two dimensions.
 
-00:16.200 --> 00:19.000
-Circle around to see its depth.
+00:52.340 --> 00:58.880
+For example, consider a linear transformation with three-dimensional vectors as inputs and three-dimensional vectors as outputs.
 
-00:21.100 --> 00:23.200
-Next, compose two maps.
+01:00.172 --> 01:10.016
+We can visualize this by smooshing around all the points in three-dimensional space, as represented by a grid, in such a way that keeps the grid lines parallel
 
-00:23.200 --> 00:25.600
-First, a quarter turn about z.
+01:10.016 --> 01:13.483
+and evenly spaced, and which fixes the origin in place.
 
-00:25.700 --> 00:27.600
-Then apply A.
+01:14.517 --> 01:23.000
+And just as with two dimensions, every point of space that we see moving around is really just a proxy for a vector who has its tip at that point,
 
-00:27.600 --> 00:30.800
-Their product, A times R, does both.
+01:23.461 --> 01:29.000
+and what we're really doing is thinking about input vectors moving over to their corresponding outputs.
 
-00:31.000 --> 00:33.400
-R comes first, written on the right.
+01:29.900 --> 01:35.560
+And just as with two dimensions, one of these transformations is completely described by where the basis vectors go.
+
+01:36.160 --> 01:39.680
+But now, there are three standard basis vectors that we typically use.
+
+01:40.000 --> 01:48.560
+The unit vector in the x direction, i-hat, the unit vector in the y direction, j-hat, and a new guy, the unit vector in the z direction, called k-hat.
+
+01:49.140 --> 01:58.000
+In fact, I think it's easier to think about these transformations by only following those basis vectors, since the full 3D grid representing all points can get kind of messy.
+
+01:58.920 --> 02:06.000
+By leaving a copy of the original axes in the background, we can think about the coordinates of where each of these three basis vectors lands.
+
+02:07.888 --> 02:12.915
+Record the coordinates of these three vectors as the columns of a 3x3 matrix.
+
+02:13.781 --> 02:19.090
+This gives a matrix that completely describes the transformation using only nine numbers.
+
+02:20.200 --> 02:26.960
+As a simple example, consider the transformation that rotates space 90 degrees around the y-axis.
+
+02:27.913 --> 02:33.481
+So that would mean that it takes i-hat to the coordinates (0, 0, -1) on the z-axis.
+
+02:34.246 --> 02:37.922
+It doesn't move j-hat, so it stays at the coordinates (0, 1, 0).
+
+02:38.560 --> 02:42.767
+And then k-hat moves over to the x-axis at (1, 0, 0).
+
+02:45.430 --> 02:53.764
+Those three sets of coordinates become the columns of a matrix that describes that rotation transformation.
+
+02:57.760 --> 03:04.220
+To see where a vector with coordinates (x, y, z) lands, the reasoning is almost identical to what it was for two dimensions.
+
+03:04.940 --> 03:12.040
+Each of those coordinates can be thought of as instructions for how to scale each basis vector so that they add together to get your vector.
+
+03:14.286 --> 03:22.800
+And the important part, just like the 2D case, is that this scaling and adding process works both before and after the transformation.
+
+03:25.438 --> 03:35.176
+So to see where your vector lands, you multiply those coordinates by the corresponding columns of the matrix, and then you add together the three results.
+
+03:40.600 --> 03:42.500
+Multiplying two matrices is also similar.
+
+03:43.020 --> 03:56.112
+Whenever you see two 3x3 matrices getting multiplied together, you should imagine first applying the transformation encoded by the right one, then applying the transformation encoded by the left one.
+
+03:57.060 --> 04:05.584
+It turns out that 3D matrix multiplication is actually pretty important for fields like computer graphics and robotics, since things like rotations in three dimensions
+
+04:05.584 --> 04:14.805
+can be pretty hard to describe, but they're easier to wrap your mind around if you can break them down as the composition of separate, easier-to-think-about rotations.
+
+04:18.360 --> 04:23.860
+Performing this matrix multiplication numerically is, once again, pretty similar to the two-dimensional case.
+
+04:24.480 --> 04:32.615
+In fact, a good way to test your understanding of the last video would be to try to reason through what specifically this matrix multiplication should look like,
+
+04:32.615 --> 04:37.820
+thinking closely about how it relates to the idea of applying two successive transformations in space.
+
+04:46.280 --> 04:51.000
+In the next video, I'll start getting into the determinant.
