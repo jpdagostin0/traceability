@@ -405,7 +405,11 @@ function command(command: Uint8Array): void; // ViewCommand
 - Frames are drawn as up to six meshes (`crates/view/src/parts.rs`): model,
   lit drawing and unlit drawing (`Mesh.unlit` ranges), each split into
   opaque triangles and translucent ones (any vertex alpha below 1), the
-  translucent ones alpha-blended without depth writes. Unlit drawings in lit
+  translucent ones alpha-blended without depth writes. In lit views the
+  translucent model mesh is drawn first as a depth-only copy
+  (`crates/view/src/depth.rs`), so only its front-most layer blends, over
+  the opaque geometry behind it; otherwise folds of one surface paint over
+  each other in buffer order. Unlit drawings in lit
   views get the colours tone mapping (Khronos PBR Neutral) turns back into
   theirs, as far as it can: saturated colours top out a little darker. Drawings use untextured materials with a depth bias, so a line on a
   surface wins over it. Flat shading (`t.view.shading = 'flat'`) blends
