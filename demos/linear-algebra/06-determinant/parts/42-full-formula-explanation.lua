@@ -31,7 +31,7 @@ return function(scene)
   for _, q in ipairs(quads) do
     local line = m.Line(q[1], q[2])
     local brace = m.Brace(line, q[3])
-    local color = (q[4] == 'a' or q[4] == 'c') and C.X_COLOR or C.Y_COLOR
+    local color = (q[4] == 'a' or q[4] == 'c') and m.X_COLOR or m.Y_COLOR
     local text = m.Tex(q[4], { color = color })
     text:next_to(brace, q[3], m.SMALL_BUFF)
     text:add_background_rectangle()
@@ -62,7 +62,7 @@ return function(scene)
 
   -- show_formula
   local matrix = m.Matrix({ { 'a', 'b' }, { 'c', 'd' } })
-  matrix:set_column_colors(C.X_COLOR, C.Y_COLOR)
+  matrix:set_column_colors(m.X_COLOR, m.Y_COLOR)
   matrix:shift(m.DOWN * 2 + m.LEFT * 4)
   local det_text = m.get_det_text(matrix)
   local formula = m.Tex('=(a+b)(c+d)-ac-bd-2bc=ad-bc')

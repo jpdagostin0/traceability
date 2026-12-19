@@ -7,7 +7,7 @@ local m = require 'manim'
 return function(scene)
   scene:section('Inverting orientation', { source = 250 })
   scene:setup_linear_transformation()
-  scene:add_title('Feels like flipping space')
+  scene:add_title('Feels like flipping space', { scale_factor = 1, buff = 0.3 })
   scene:wait()
   scene:apply_transposed_matrix({ { -2, 1 }, { 2, 1 } })
   scene:wait()

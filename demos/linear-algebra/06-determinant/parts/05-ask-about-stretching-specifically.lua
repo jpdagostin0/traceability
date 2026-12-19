@@ -10,7 +10,7 @@ return function(scene)
   scene:setup_linear_transformation()
   local title = m.TexText('How much are', 'areas', 'scaled?', { arg_separator = ' ' })
   title[2]:set_color(m.YELLOW)
-  scene:add_title(title)
+  scene:add_title(title, { scale_factor = 1, buff = 0.3 })
   local scaled = title[4]
   local blob = m.Blob():shift(m.UP + m.RIGHT)
 

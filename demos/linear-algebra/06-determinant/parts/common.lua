@@ -9,8 +9,6 @@ local m = require 'manim'
 
 local C = {}
 
-C.X_COLOR, C.Y_COLOR, C.Z_COLOR = m.GREEN_C, m.RED_C, m.BLUE_D
-
 --- The transpose of a 2x2 matrix (manim's transposed matrices: rows are
 --- where i-hat and j-hat land).
 function C.transpose(t)
@@ -40,7 +38,7 @@ end
 --- The Matrix mobject of a transposed matrix, columns in the basis colours.
 function C.matrix_of(t_matrix, colors)
   local mx = m.Matrix(C.transpose(t_matrix))
-  mx:set_column_colors(unpack(colors or { C.X_COLOR, C.Y_COLOR }))
+  mx:set_column_colors(unpack(colors or { m.X_COLOR, m.Y_COLOR }))
   return mx
 end
 
@@ -138,7 +136,7 @@ function C.name_determinant(scene, cfg)
   scene:add_unit_square({ color = m.YELLOW_E, opacity = 0.5 })
   local title = m.TexText('The', '“determinant”', 'of a transformation', { arg_separator = ' ' })
   title[2]:set_color(m.YELLOW)
-  scene:add_title(title, { scale_factor = 1 })
+  scene:add_title(title, { scale_factor = 1, buff = 0.3 })
 
   local matrix = C.matrix_of(t)
   matrix:next_to(scene.title_mobject, m.DOWN, 0.5)

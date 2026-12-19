@@ -10,7 +10,7 @@ return function(scene)
   scene:clear()
   local numerical_matrix = { { 1, 2 }, { 3, 4 } }
   local matrix = m.Matrix(numerical_matrix)
-  matrix:set_column_colors(C.X_COLOR, C.Y_COLOR)
+  matrix:set_column_colors(m.X_COLOR, m.Y_COLOR)
   local det_text = m.get_det_text(matrix, C.det2(numerical_matrix))
   local words = m.TexText('How can you scale area \\\\ by a negative number?', { color = m.YELLOW })
   words:to_corner(m.UR)

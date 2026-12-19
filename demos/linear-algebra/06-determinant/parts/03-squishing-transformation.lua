@@ -11,7 +11,7 @@ return function(scene)
   scene:setup_linear_transformation({
     foreground_plane_kwargs = { x_range = { -22, 22, 1 }, y_range = { -22, 22, 1 }, faded_line_ratio = 0 },
   })
-  scene:add_title('Generally squishes space')
+  scene:add_title('Generally squishes space', { scale_factor = 1, buff = 0.3 })
   scene:apply_transposed_matrix({ { 1 / 2, -0.5 }, { 1, 1 / 3 } })
   scene:wait()
 end

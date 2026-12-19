@@ -10,7 +10,7 @@ return function(scene)
   scene:clear()
   local eq = m.TexText('=')
   local matrix = m.Matrix({ { 'a', 'b' }, { 'c', 'd' } })
-  matrix:set_column_colors(C.X_COLOR, C.Y_COLOR)
+  matrix:set_column_colors(m.X_COLOR, m.Y_COLOR)
   local entries = matrix:get_entries()
   local ma, mb, mc = entries[1], entries[2], entries[3]
   ma:shift(m.DOWN * 0.1)
@@ -21,10 +21,10 @@ return function(scene)
   formula:next_to(eq, m.RIGHT)
   formula:shift(m.UP * 0.1)
   local a, d, b, c = formula[1], formula[2], formula[4], formula[5]
-  a:set_color(C.X_COLOR)
-  c:set_color(C.X_COLOR)
-  b:set_color(C.Y_COLOR)
-  d:set_color(C.Y_COLOR)
+  a:set_color(m.X_COLOR)
+  c:set_color(m.X_COLOR)
+  b:set_color(m.Y_COLOR)
+  d:set_color(m.Y_COLOR)
 
   local zero, original = {}, {}
   for _, mob in ipairs({ mb, mc, b, c }) do

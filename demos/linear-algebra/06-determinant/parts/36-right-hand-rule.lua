@@ -24,7 +24,7 @@ return function(scene)
   labels[3]:next_to(v3:get_end(), m.UP)
   scene:play(m.Create(hand.frame, { run_time = 2, rate_func = m.linear }), m.FadeIn(hand.label))
   scene:wait()
-  local colors = { C.X_COLOR, C.Y_COLOR, C.Z_COLOR }
+  local colors = { m.X_COLOR, m.Y_COLOR, m.Z_COLOR }
   for i = 1, 3 do
     vects[i]:set_color(colors[i])
     labels[i]:set_color(colors[i])

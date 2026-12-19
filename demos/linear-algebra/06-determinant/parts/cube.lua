@@ -104,7 +104,7 @@ function Cube:build()
     end
   end
   local basis = { { 1, 0, 0 }, { 0, 1, 0 }, { 0, 0, 1 } }
-  local colors = { C.X_COLOR, C.Y_COLOR, C.Z_COLOR }
+  local colors = { m.X_COLOR, m.Y_COLOR, m.Z_COLOR }
   local labels = { '\\hat{\\imath}', '\\hat{\\jmath}', '\\hat{k}' }
   for i = 1, 3 do
     local tip = apply(mat, basis[i])

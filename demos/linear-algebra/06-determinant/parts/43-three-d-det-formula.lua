@@ -14,13 +14,13 @@ return function(scene)
     return out
   end
   local matrix = m.Matrix({ letters('abc'), letters('def'), letters('ghi') })
-  matrix:set_column_colors(C.X_COLOR, C.Y_COLOR, C.Z_COLOR)
+  matrix:set_column_colors(m.X_COLOR, m.Y_COLOR, m.Z_COLOR)
   local m1 = m.Matrix({ { 'e', 'f' }, { 'h', 'i' } })
-  m1:set_column_colors(C.Y_COLOR, C.Z_COLOR)
+  m1:set_column_colors(m.Y_COLOR, m.Z_COLOR)
   local m2 = m.Matrix({ { 'd', 'f' }, { 'g', 'i' } })
-  m2:set_column_colors(C.X_COLOR, C.Z_COLOR)
+  m2:set_column_colors(m.X_COLOR, m.Z_COLOR)
   local m3 = m.Matrix({ { 'd', 'e' }, { 'g', 'h' } })
-  m3:set_column_colors(C.X_COLOR, C.Y_COLOR)
+  m3:set_column_colors(m.X_COLOR, m.Y_COLOR)
   local groups = {}
   -- manim adds the det text into each matrix: one piece when arranged.
   for k, mx in ipairs({ matrix, m1, m2, m3 }) do groups[k] = m.VGroup(m.VGroup(mx, m.get_det_text(mx))) end

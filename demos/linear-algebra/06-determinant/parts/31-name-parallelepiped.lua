@@ -18,8 +18,8 @@ return function(scene)
   mob:scale(2)
   local n = #letters - 1
   local half = math.floor(n / 2)
-  local first = m.color_gradient({ C.X_COLOR, C.Y_COLOR }, half)
-  local second = m.color_gradient({ C.Y_COLOR, C.Z_COLOR }, n - half)
+  local first = m.color_gradient({ m.X_COLOR, m.Y_COLOR }, half)
+  local second = m.color_gradient({ m.Y_COLOR, m.Z_COLOR }, n - half)
   for i = 1, n do mob[i]:set_color(i <= half and first[i] or second[i - half]) end
   scene:play(m.Write(mob))
   scene:wait(2)
