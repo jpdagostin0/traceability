@@ -732,6 +732,130 @@ function LinearTransformationScene:apply_transposed_matrix(matrix, opts) end
 ---@return self
 function LinearTransformationScene:apply_function(f, opts) end
 
+---LinearTransformationScene's staging inside a shared scene (eola ports;
+---`m.LinearTransformationScene(scene, opts)`): planes, i-hat and j-hat,
+---transformable labels and foreground mobjects, matrices with path arcs.
+---@class manim.LinearTransformationStage
+---@field scene manim.Scene
+---@field plane? manim.NumberPlane
+---@field background_plane manim.NumberPlane
+---@field i_hat? manim.Mobject
+---@field j_hat? manim.Mobject
+---@field basis_vectors? manim.Mobject
+---@field foreground_mobjects manim.Mobject[]
+---@field transformable_mobjects manim.Mobject[]
+---@field moving_vectors manim.Mobject[]
+---@field moving_mobjects manim.Mobject[]
+---@field transformable_labels manim.Mobject[]
+local LinearTransformationStage = {}
+---(Re)builds and adds the planes and basis vectors; every list starts empty.
+---@return self
+function LinearTransformationStage:setup() end
+---@param ... manim.Animation|table
+---@return self
+function LinearTransformationStage:play(...) end
+---@param t? number
+---@return self
+function LinearTransformationStage:wait(t) end
+---@param ... manim.Mobject
+---@return self
+function LinearTransformationStage:add(...) end
+---@param ... manim.Mobject
+---@return self
+function LinearTransformationStage:remove(...) end
+---@param ... manim.Mobject
+---@return self
+function LinearTransformationStage:add_background_mobject(...) end
+---Drawn over everything; transformations leave them alone.
+---@param ... manim.Mobject
+---@return self
+function LinearTransformationStage:add_foreground_mobject(...) end
+---@param ... manim.Mobject
+---@return self
+function LinearTransformationStage:add_transformable_mobject(...) end
+---@param mob manim.Mobject
+---@param target? manim.Mobject
+---@return self
+function LinearTransformationStage:add_moving_mobject(mob, target) end
+---Stops mobjects moving with later transformations.
+---@param ... manim.Mobject
+---@return self
+function LinearTransformationStage:forget(...) end
+---@param opts? { color?: manim.Color, opacity?: number, stroke_width?: number }
+---@return manim.Mobject
+function LinearTransformationStage:get_unit_square(opts) end
+---@param opts? { color?: manim.Color, opacity?: number, stroke_width?: number, animate?: boolean }
+---@return self
+function LinearTransformationStage:add_unit_square(opts) end
+---@param vector manim.Mobject|manim.Point
+---@param opts? { color?: manim.Color, stroke_width?: number, animate?: boolean, run_time?: number }
+---@return manim.Mobject
+function LinearTransformationStage:add_vector(vector, opts) end
+---@param vector manim.Mobject
+---@param label string|manim.Mobject
+---@param opts? { direction?: 'left'|'right', at_tip?: boolean, rotate?: boolean, color?: manim.Color, label_scale_factor?: number }
+---@return manim.Mobject
+function LinearTransformationStage:get_vector_label(vector, label, opts) end
+---@param vector manim.Mobject
+---@param label string|manim.Mobject
+---@param opts? { direction?: 'left'|'right', at_tip?: boolean, rotate?: boolean, color?: manim.Color, label_scale_factor?: number, animate?: boolean }
+---@return manim.Mobject
+function LinearTransformationStage:label_vector(vector, label, opts) end
+---A label that follows `vector`, becoming `new_label` (or `L(label)`).
+---@param vector manim.Mobject
+---@param label string
+---@param opts? { new_label?: string, transformation_name?: string, direction?: 'left'|'right', at_tip?: boolean, color?: manim.Color, animate?: boolean }
+---@return manim.Mobject
+function LinearTransformationStage:add_transformable_label(vector, label, opts) end
+---@param vector manim.Mobject
+---@param opts? { color?: manim.Color, integer_labels?: boolean }
+---@return manim.Matrix
+function LinearTransformationStage:write_vector_coordinates(vector, opts) end
+---@param title string|manim.Mobject
+---@param opts? { scale_factor?: number, animate?: boolean }
+---@return self
+function LinearTransformationStage:add_title(title, opts) end
+---@param matrix number[][]
+---@return fun(p: manim.Point): manim.Vec
+function LinearTransformationStage:get_matrix_transformation(matrix) end
+---@param t number[][]
+---@return fun(p: manim.Point): manim.Vec
+function LinearTransformationStage:get_transposed_matrix_transformation(t) end
+---Rows are where i-hat and j-hat land (manim's transposed form); points
+---travel along arcs of the mean rotation unless `path_arc` is given.
+---@param t number[][]
+---@param opts? { run_time?: number, rate_func?: manim.RateFunc, path_arc?: number, added_anims?: manim.Animation[] }
+---@return self
+function LinearTransformationStage:apply_transposed_matrix(t, opts) end
+---@param matrix number[][]
+---@param opts? { run_time?: number, rate_func?: manim.RateFunc, path_arc?: number, added_anims?: manim.Animation[] }
+---@return self
+function LinearTransformationStage:apply_matrix(matrix, opts) end
+---@param matrix number[][]
+---@param opts? { run_time?: number, rate_func?: manim.RateFunc, path_arc?: number, added_anims?: manim.Animation[] }
+---@return self
+function LinearTransformationStage:apply_inverse(matrix, opts) end
+---@param t number[][]
+---@param opts? { run_time?: number, rate_func?: manim.RateFunc, path_arc?: number, added_anims?: manim.Animation[] }
+---@return self
+function LinearTransformationStage:apply_inverse_transpose(t, opts) end
+---@param f fun(p: manim.Vec): manim.Point
+---@param opts? { run_time?: number, rate_func?: manim.RateFunc, added_anims?: manim.Animation[] }
+---@return self
+function LinearTransformationStage:apply_nonlinear_transformation(f, opts) end
+---Plays `f` on everything that moves; `run_time` 3, 0 jumps.
+---@param f fun(p: manim.Vec): manim.Point
+---@param opts? { run_time?: number, rate_func?: manim.RateFunc, path_arc?: number, added_anims?: manim.Animation[] }
+---@return self
+function LinearTransformationStage:apply_function(f, opts) end
+
+---manim's vector_coordinate_label: the vector's (rounded) end coordinates as
+---a column matrix beside its tip, with a backing (`label.rect`).
+---@param vector manim.Mobject
+---@param opts? { color?: manim.Color, integer_labels?: boolean }
+---@return manim.Matrix
+function m.vector_coordinate_label(vector, opts) end
+
 ---manim's ZoomedScene: a 2D scene whose zoomed camera frame marks a region
 ---that the zoomed display shows magnified (stretched onto it, clipped to
 ---it). Both join the scene with `activate_zooming`. `add_zoomed_camera`
@@ -901,6 +1025,10 @@ function ZoomedScene:get_zoom_factor(camera) end
 ---@field LIGHT_BROWN integer
 ---@field PINK integer
 ---@field LIGHT_PINK integer
+---@field X_COLOR integer i-hat's colour (GREEN_C)
+---@field Y_COLOR integer j-hat's colour (RED_C)
+---@field Z_COLOR integer k-hat's colour (BLUE_D)
+---@field VECTOR_LABEL_SCALE_FACTOR number
 ---@field GREEN_SCREEN integer
 ---@field ORANGE integer
 ---@field PURE_RED integer
@@ -1006,6 +1134,7 @@ function m.Scene(opts) end
 function m.ThreeDScene(opts) end
 ---@param opts? manim.SceneOpts|{ include_background_plane?: boolean, include_foreground_plane?: boolean, show_basis_vectors?: boolean, show_coordinates?: boolean, background_plane_kwargs?: table, foreground_plane_kwargs?: table, i_hat_color?: manim.Color, j_hat_color?: manim.Color, leave_ghost_vectors?: boolean }
 ---@return manim.LinearTransformationScene
+---@overload fun(scene: manim.Scene, opts?: { include_background_plane?: boolean, include_foreground_plane?: boolean, show_basis_vectors?: boolean, show_coordinates?: boolean, background_plane_kwargs?: table, foreground_plane_kwargs?: table, basis_vector_stroke_width?: number, i_hat_color?: manim.Color, j_hat_color?: manim.Color, leave_ghost_vectors?: boolean, setup?: boolean }): manim.LinearTransformationStage
 function m.LinearTransformationScene(opts) end
 ---@param opts? manim.ZoomedSceneOpts
 ---@return manim.ZoomedScene
