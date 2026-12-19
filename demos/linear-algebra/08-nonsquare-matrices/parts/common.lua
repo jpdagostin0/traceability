@@ -11,9 +11,6 @@ local m = require 'manim'
 
 local C = {}
 
--- manim's X_COLOR, Y_COLOR and Z_COLOR.
-C.X_COLOR, C.Y_COLOR, C.Z_COLOR = m.GREEN_C, m.RED_C, m.BLUE_D
-
 -- The video's 3x2 example: i-hat lands on (2, -1, -2), j-hat on (0, 1, 1).
 C.M32 = { { 2, 0 }, { -1, 1 }, { -2, 1 } }
 C.M32_3D = { { 2, 0, 0 }, { -1, 1, 0 }, { -2, 1, 0 } }
@@ -55,10 +52,10 @@ end
 --- The basis vectors in 3D (i-hat, j-hat and, with `with_k`, k-hat).
 function C.basis(with_k)
   local g = m.VGroup(
-    m.Vector({ 1, 0, 0 }, { color = C.X_COLOR, tip_length = 0.25 }),
-    m.Vector({ 0, 1, 0 }, { color = C.Y_COLOR, tip_length = 0.25 })
+    m.Vector({ 1, 0, 0 }, { color = m.X_COLOR, tip_length = 0.25 }),
+    m.Vector({ 0, 1, 0 }, { color = m.Y_COLOR, tip_length = 0.25 })
   )
-  if with_k then g:add(m.Vector({ 0, 0, 1 }, { color = C.Z_COLOR, tip_length = 0.25 })) end
+  if with_k then g:add(m.Vector({ 0, 0, 1 }, { color = m.Z_COLOR, tip_length = 0.25 })) end
   return g
 end
 
@@ -97,8 +94,8 @@ function C.input_panel(center, unit, extent)
     faded_line_ratio = 0 })
   plane:move_to(center)
   local function at(x, y) return center + m.vec(x * unit, y * unit, 0) end
-  local i_hat = m.Arrow(center, at(1, 0), { buff = 0, color = C.X_COLOR, tip_length = 0.2, stroke_width = 5 })
-  local j_hat = m.Arrow(center, at(0, 1), { buff = 0, color = C.Y_COLOR, tip_length = 0.2, stroke_width = 5 })
+  local i_hat = m.Arrow(center, at(1, 0), { buff = 0, color = m.X_COLOR, tip_length = 0.2, stroke_width = 5 })
+  local j_hat = m.Arrow(center, at(0, 1), { buff = 0, color = m.Y_COLOR, tip_length = 0.2, stroke_width = 5 })
   local panel = m.VGroup(plane, i_hat, j_hat)
   panel.plane, panel.i_hat, panel.j_hat = plane, i_hat, j_hat
   return panel, at

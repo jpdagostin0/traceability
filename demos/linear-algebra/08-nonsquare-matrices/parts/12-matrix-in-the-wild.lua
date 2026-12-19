@@ -66,7 +66,7 @@ return function(scene)
   local side_brace = m.Brace(matrix, m.RIGHT)
   local side_words = m.TexText('2 coordinates for', '\\\\ each landing spots', { color = m.YELLOW })
   side_words:next_to(side_brace, m.RIGHT, m.SMALL_BUFF)
-  local colored = matrix:copy():set_column_colors(C.X_COLOR, C.Y_COLOR, C.Z_COLOR)
+  local colored = matrix:copy():set_column_colors(m.X_COLOR, m.Y_COLOR, m.Z_COLOR)
   scene:play(m.GrowFromCenter(top_brace), m.Write(top_words), m.Transform(matrix, colored))
   scene:play(m.ApplyMethod(randy, function(r) r:change_mode('happy') end))
 

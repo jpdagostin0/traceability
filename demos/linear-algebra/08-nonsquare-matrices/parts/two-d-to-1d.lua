@@ -16,8 +16,8 @@ P.T_MATRIX = { { 1, 0 }, { 2, 0 } }
 function P.setup(scene)
   scene:clear()
   C.flat(scene)
-  return m.LinearTransformationScene({
-    scene = scene,
+  return scene:setup_linear_transformation({
+    clear = false,
     include_background_plane = false,
     foreground_plane_kwargs = { faded_line_ratio = 1 },
   })

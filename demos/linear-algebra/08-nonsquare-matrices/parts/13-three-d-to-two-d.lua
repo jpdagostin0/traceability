@@ -26,7 +26,7 @@ return function(scene)
   local lattice = C.lattice(1)
   local basis = C.basis(true)
   local card = m.Matrix(C.M23, { font_size = 36 })
-  card:set_column_colors(C.X_COLOR, C.Y_COLOR, C.Z_COLOR)
+  card:set_column_colors(m.X_COLOR, m.Y_COLOR, m.Z_COLOR)
   card:add_background_rectangle({ buff = 0.15, fill_opacity = 0.85 })
   card:to_corner(m.UL, 0.3):fix_in_frame()
   scene:play(m.FadeIn(lattice), m.FadeIn(basis), m.FadeIn(card))
@@ -42,8 +42,8 @@ return function(scene)
   scene:section('Output in 2d', { source = 189 })
   scene:clear()
   C.flat(scene)
-  local lts = m.LinearTransformationScene({
-    scene = scene,
+  local lts = scene:setup_linear_transformation({
+    clear = false,
     show_basis_vectors = false,
     foreground_plane_kwargs = { background_line_style = { stroke_color = m.GREY }, faded_line_ratio = 0 },
   })
@@ -56,7 +56,7 @@ return function(scene)
   subwords:add_background_rectangle()
   scene:add(title, card)
   local vectors = {}
-  for k, spec in ipairs({ { { 3, 1 }, C.X_COLOR }, { { 1, 2 }, C.Y_COLOR }, { { -2, -2 }, C.Z_COLOR } }) do
+  for k, spec in ipairs({ { { 3, 1 }, m.X_COLOR }, { { 1, 2 }, m.Y_COLOR }, { { -2, -2 }, m.Z_COLOR } }) do
     vectors[k] = lts:add_vector(spec[1], { color = spec[2], run_time = 0.5 })
   end
   for k, tex in ipairs({ 'L(\\hat\\imath)', 'L(\\hat\\jmath)', 'L(\\hat k)' }) do

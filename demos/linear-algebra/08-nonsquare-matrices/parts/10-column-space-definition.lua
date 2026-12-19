@@ -11,7 +11,7 @@ return function(scene)
   scene:clear()
   C.flat(scene)
   local matrix = m.Matrix(C.M32)
-  matrix:set_column_colors(C.X_COLOR, C.Y_COLOR)
+  matrix:set_column_colors(m.X_COLOR, m.Y_COLOR)
   local brace = m.Brace(matrix)
   local words = m.VGroup(
     m.TexText('Span', ' of columns'),

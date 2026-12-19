@@ -15,7 +15,7 @@ return function(scene)
   scene:section('A preview of the dot product', { source = 242 })
   scene:clear()
   C.flat(scene)
-  local vs = m.VectorScene({ scene = scene })
+  local vs = scene:setup_vector_scene()
   vs:lock_in_faded_grid()
 
   -- add_symbols

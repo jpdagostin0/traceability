@@ -19,8 +19,8 @@ return function(scene)
   local title = C.hud_title('Input space'):move_to({ -4.4, 3.4, 0 })
   local out_title = C.hud_title('Output in 3d'):move_to({ 3.2, 3.4, 0 })
   local labels = m.VGroup(
-    m.Tex('\\hat{\\imath}', { color = C.X_COLOR, font_size = 36 }):next_to(panel.i_hat, m.DOWN, 0.1),
-    m.Tex('\\hat{\\jmath}', { color = C.Y_COLOR, font_size = 36 }):next_to(panel.j_hat, m.LEFT, 0.1)
+    m.Tex('\\hat{\\imath}', { color = m.X_COLOR, font_size = 36 }):next_to(panel.i_hat, m.DOWN, 0.1),
+    m.Tex('\\hat{\\jmath}', { color = m.Y_COLOR, font_size = 36 }):next_to(panel.j_hat, m.LEFT, 0.1)
   ):fix_in_frame()
   scene:move_camera({ theta = THETA, zoom = ZOOM, focus = C.focus_right_of(3.2, THETA, ZOOM), run_time = 1.5,
     added_anims = { m.FadeIn(panel), m.FadeIn(title), m.FadeIn(out_title) } })

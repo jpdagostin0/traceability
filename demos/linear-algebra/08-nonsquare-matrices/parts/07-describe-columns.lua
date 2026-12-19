@@ -12,12 +12,12 @@ return function(scene)
   scene:clear()
   C.flat(scene)
   local matrix = m.Matrix(C.M32)
-  matrix:set_column_colors(C.X_COLOR, C.Y_COLOR)
+  matrix:set_column_colors(m.X_COLOR, m.Y_COLOR)
   local columns = matrix:get_columns()
   local pieces = {}
   for k, spec in ipairs({ { 'i', m.UP }, { 'j', m.DOWN } }) do
     local col, vect = columns[k], spec[2]
-    local color = k == 1 and C.X_COLOR or C.Y_COLOR
+    local color = k == 1 and m.X_COLOR or m.Y_COLOR
     local words = m.TexText('Where $\\hat\\' .. spec[1] .. 'math$ lands', { color = color })
     words:next_to(matrix, vect, m.LARGE_BUFF)
     local arrow = m.Arrow(words:get_critical_point(-vect), col:get_critical_point(vect), { color = color })
