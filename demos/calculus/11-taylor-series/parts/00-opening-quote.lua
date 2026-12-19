@@ -7,8 +7,8 @@ local m = require 'manim'
 return function(scene)
   scene:section('Opening quote', { source = 0 })
   m.play_opening_quote(scene, {
-    quote = { 'For me, mathematics is a collection of ', 'examples', '; a ', 'theorem',
-      ' is a statement about a collection of ', 'examples', ' and the purpose of proving ', 'theorems',
+    quote = { 'For me, mathematics is a collection of ', 'examples', '; a \\\\ ', 'theorem',
+      ' is a statement about a collection of ', 'examples', ' and the \\\\ purpose of proving ', 'theorems',
       ' is to classify and explain the ', 'examples', '.' },
     quote_arg_separator = '',
     highlighted_quote_terms = { examples = m.BLUE },
