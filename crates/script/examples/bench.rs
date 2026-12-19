@@ -32,6 +32,9 @@ fn main() {
     let start = Instant::now();
     runtime.load(&source).expect("the script loads");
     let load = start.elapsed().as_secs_f64() * 1e3;
+    for line in runtime.take_logs() {
+        println!("{line}");
+    }
     let duration = runtime.info().map_or(1.0, |i| i.config.duration);
     println!("Load: {load:.1} ms, duration {duration:.1} s, Lua heap {:.1} MiB", mib(runtime.memory()));
     let mut slowest = (0.0, 0.0);
