@@ -468,7 +468,8 @@ function Axes:get_riemann_rectangles(graph, opts) end
 ---@param opts? table Options of `get_riemann_rectangles`, plus `max_dx`.
 ---@return manim.Mobject[]
 function Axes:get_riemann_rectangles_list(graph, n_iterations, opts) end
----GraphScene's graph label: TeX beside the graph's point at `x_val`, in its colour.
+---GraphScene's graph label: TeX beside the graph's point at `x_val`, in its colour,
+---kept on screen.
 ---@param graph manim.Mobject
 ---@param label? string|manim.Mobject
 ---@param opts? { x_val?: number, direction?: manim.Point, buff?: number, color?: manim.Color }

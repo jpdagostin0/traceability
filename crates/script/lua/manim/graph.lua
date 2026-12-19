@@ -66,8 +66,8 @@ function M.GraphAxes(config)
 end
 
 --- A label for `graph` (TeX, `label` 'f(x)' by default) beside its point
---- at `x_val` (the right end), towards `direction` (UP + RIGHT), in the
---- graph's colour.
+--- `x_val` (the right end), towards `direction` (UP + RIGHT), in the
+--- graph's colour, moved back inside the frame if it sticks out.
 function Axes:get_graph_label(graph, label, opts)
   opts = opts or {}
   local mob = type(label) == 'table' and label or M.Tex(label or 'f(x)')
@@ -75,7 +75,8 @@ function Axes:get_graph_label(graph, label, opts)
   local point = self:i2gp(x, graph)
   mob:next_to(point, opts.direction or M.UR, opts.buff or M.MED_SMALL_BUFF)
   mob:set_color(opts.color or graph:get_color())
-  return mob
+  -- GraphScene keeps the label on screen.
+  return mob:shift_onto_screen()
 end
 
 --- The graph of `graph`'s derivative, by central differences.
