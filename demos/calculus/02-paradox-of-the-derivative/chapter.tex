@@ -1,6 +1,8 @@
 % Adapted from 3Blue1Brown's "The paradox of the derivative"
 % (Essence of Calculus, chapter 2; scenes in _2017/eoc/chapter2.py of
-% github.com/3b1b/videos). CC BY-NC-SA 4.0, see demos/LICENSE.
+% github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes
+% and narration.vtt is the video's captions retimed onto it.
+% CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -19,19 +21,20 @@ the derivative is what those measurements approach as the interval shrinks.
 We compute it for a car whose distance travelled is $s(t) = t^3$, read it as
 the slope of a tangent line, and look at the curious moment $t = 0$, where
 the speed is exactly zero although the car is about to move.
+The scene beside the text plays the whole video's argument.
 \end{abstract}
 
 \section{Speed needs two moments}\label{sec:speed}
 A car drives along a straight road. After $t$ seconds it has covered $s(t)$
-metres; in the scene $s(t) = t^3$, so after one second it is $1$\,m from the
-start and after two seconds $8$\,m. The graph of $s$ against $t$ records the
-whole trip (Figure~\ref{fig:trip}).
+metres. The graph of $s$ against $t$ records the whole trip
+(Figure~\ref{fig:trip}). Our main example will be $s(t) = t^3$: after one
+second the car is $1$\,m from the start and after two seconds $8$\,m.
 
 \begin{figure}
   \centering
-  \pview[time=4, width=0.8]
-  \caption{The car on the road above and its distance--time graph
-    $s(t) = t^3$ below, traced as the clock runs.}
+  \pview[time=103, width=0.8]
+  \caption{A car that covers $100$\,m in $10$\,s: its distance--time graph
+    $s(t)$, traced as the clock runs, shallow, then steep, then shallow.}
   \label{fig:trip}
 \end{figure}
 
@@ -54,9 +57,9 @@ down towards $3$.
 
 \begin{figure}
   \centering
-  \pview[time=9, width=0.8]
-  \caption{The secant over $[1, 1.5]$: run $dt = 0.5$ (green), rise
-    $ds = 2.375$ (red), slope $4.75$.}
+  \pview[time=700, width=0.8]
+  \caption{For $s(t) = t^3$ at $t = 2$ with $dt = 0.25$: run $dt$ (yellow)
+    and rise $ds$ (blue), and the ratio $\bigl(s(2 + dt) - s(2)\bigr)/dt$.}
   \label{fig:secant}
 \end{figure}
 
@@ -97,15 +100,15 @@ last two terms vanish, and
 Equation \eqref{eq:ratio} also explains the numbers of the worked example: at
 $t = 1$ the average is $3 + 3\,dt + dt^2$, which is $4.75$ for $dt = 0.5$ and
 $3.0301$ for $dt = 0.01$. The error $3t\,dt + dt^2$ shrinks in proportion
-to $dt$. The scene shows the same thing: as $dt$ shrinks from $0.5$ to
-$0.001$, the secant swings onto the tangent and the readout of $ds/dt$ meets
-$3t^2 = 3$ (Figure~\ref{fig:tangent}).
+to $dt$. The scene shows the same thing at $t = 2$: as $dt$ shrinks from
+$0.25$ to $0.001$, the secant swings onto the tangent, the terms containing
+$dt$ fade, and $3 \cdot 2^2 = 12$ is left (Figure~\ref{fig:tangent}).
 
 \begin{figure}
   \centering
-  \pview[time=16.5, width=0.8]
+  \pview[time=781, width=0.8]
   \caption{With $dt = 0.001$ the secant is indistinguishable from the tangent
-    at $t = 1$; its slope is $3.003$, against $3t^2 = 3$.}
+    at $t = 2$, whose slope is $3 \cdot 2^2 = 12$.}
   \label{fig:tangent}
 \end{figure}
 
@@ -137,7 +140,7 @@ positive at every later moment.
 
 \begin{figure}
   \centering
-  \pview[time=25.5, width=0.8]
+  \pview[time=928, width=0.8]
   \caption{At $t = 0$ the tangent is flat: $s'(0) = 0$, although $s(t) > 0$
     for every $t > 0$.}
   \label{fig:zero}
