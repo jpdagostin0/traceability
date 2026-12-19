@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore, type RefObjec
 import { useEngine } from '../engine/react';
 import { usePopover } from '../shell/usePopover';
 import { overlayStack } from './overlayStack';
+import { canReshape } from './pitch';
 import { narrationFor, type NarrationView } from './session';
 import { curatedSpeakers, narrationSettings, speakerCount, useNarrationSettings } from './settings';
 import type { NarrationCue } from './vtt';
@@ -112,6 +113,7 @@ function VoiceMenu({ placement }: { placement: 'above' | 'below' }) {
   const { voice } = useNarration();
   const id = useId();
   const curated = curatedSpeakers.some((s) => s.id === settings.speaker);
+  const reshapable = canReshape(settings.speaker);
   const [more, setMore] = useState(!curated);
   const label = settings.muted ? 'Voice (off)' : 'Voice';
   const backend = voice.state === 'ready' ? (voice.backend === 'webgpu' ? 'on the GPU' : 'on the CPU') : null;
@@ -181,6 +183,17 @@ function VoiceMenu({ placement }: { placement: 'above' | 'below' }) {
               <span className="narration-hint">0–{speakerCount - 1}</span>
             </label>
           )}
+          <label className="narration-row" title={reshapable ? undefined : 'Only the curated voices are calibrated for it.'}>
+            <input
+              type="checkbox"
+              className="form-check-input"
+              checked={settings.grantPitch && reshapable}
+              disabled={!reshapable}
+              onChange={(e) => narrationSettings.set({ grantPitch: e.target.checked })}
+              data-testid="narration-grant-pitch"
+            />
+            Grant-like pitch
+          </label>
           <label className="narration-row">
             <span className="narration-label">Speed</span>
             <input
@@ -204,7 +217,21 @@ function VoiceMenu({ placement }: { placement: 'above' | 'below' }) {
             <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">
               CC BY 4.0
             </a>
-            ), synthesised in your browser{backend && ` ${backend}`}.
+            ), synthesised in your browser{backend && ` ${backend}`}
+            {settings.grantPitch && reshapable && (
+              <>
+                , pitch reshaped with the{' '}
+                <a href="https://github.com/mmorise/World" target="_blank" rel="noopener noreferrer">
+                  WORLD
+                </a>{' '}
+                vocoder (
+                <a href={`${import.meta.env.BASE_URL}licenses/world.txt`} target="_blank" rel="noopener noreferrer">
+                  modified BSD
+                </a>
+                )
+              </>
+            )}
+            .
             {voice.state === 'failed' && <span className="narration-error"> The voice could not load: {voice.message}</span>}
           </p>
         </div>

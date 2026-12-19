@@ -2,8 +2,12 @@
 // Piper VITS voice run by ONNX Runtime Web, on WebGPU where the browser has
 // it, else on WebAssembly. Adapted from clowerweb/piper-tts-web-demo
 // (Apache-2.0); the voices are rhasspy/piper-voices (libritts_r: CC BY 4.0).
+// The Grant-like pitch (`pitch.ts`) is applied here, after synthesis, by the
+// WORLD vocoder in web/src/wasm/voice (crates/voice).
 import type { InferenceSession, Tensor } from 'onnxruntime-web';
-import type { VoiceConfig, WorkerReply, WorkerRequest } from './protocol';
+import { wasi } from '../engine/wasi';
+import type { PitchShape } from './pitch';
+import type { VoiceChoice, VoiceConfig, WorkerReply, WorkerRequest } from './protocol';
 
 type Ort = typeof import('onnxruntime-web');
 
@@ -84,6 +88,32 @@ async function init() {
   post({ type: 'ready', backend, speakers: config.num_speakers, sampleRate: config.audio.sample_rate });
 }
 
+type Reshape = typeof import('../wasm/voice/pipeline_voice.js').reshape_pitch;
+let reshaper: Promise<Reshape> | null = null;
+
+/** WORLD's pitch reshaping, loaded on first use (a ~130 KB module). */
+function loadReshaper(): Promise<Reshape> {
+  reshaper ??= import('../wasm/voice/pipeline_voice.js').then(async (module) => {
+    const exports = await module.default();
+    // WASI libc's stdio (never used by WORLD) reads the module's memory through the shim.
+    wasi.inst = { exports } as unknown as typeof wasi.inst;
+    return module.reshape_pitch;
+  });
+  return reshaper;
+}
+
+/**
+ * `audio` with its pitch remapped by `shape`: F0, CheapTrick envelope, D4C
+ * aperiodicity, resynthesis. F0 by Harvest (about 0.2 s per second of audio)
+ * when Piper runs on the GPU; on the CPU, where Piper itself takes about
+ * 0.4 s per second, by Dio + StoneMask (about 0.07 s) so the voice stays
+ * well ahead of the scene.
+ */
+async function reshape(audio: Float32Array, sampleRate: number, shape: PitchShape): Promise<Float32Array> {
+  const reshapePitch = await loadReshaper();
+  return reshapePitch(audio, sampleRate, shape.speakerMedianHz, shape.targetMedianHz, shape.k, backend === 'wasm');
+}
+
 /** Phoneme ids for one utterance, the way Piper's own frontend builds them. */
 async function phonemeIds(text: string): Promise<number[]> {
   const { phonemize } = await import('phonemizer');
@@ -100,7 +130,7 @@ async function phonemeIds(text: string): Promise<number[]> {
   return ids;
 }
 
-async function speak(id: number, text: string, speaker: number, rate: number) {
+async function speak(id: number, text: string, voice: VoiceChoice, rate: number) {
   const ids = await phonemeIds(text);
   const O = ort!;
   const scales = config!.inference;
@@ -109,15 +139,19 @@ async function speak(id: number, text: string, speaker: number, rate: number) {
     input_lengths: new O.Tensor('int64', BigInt64Array.from([BigInt(ids.length)]), [1]),
     scales: new O.Tensor('float32', Float32Array.from([scales.noise_scale, scales.length_scale / rate, scales.noise_w]), [3]),
   };
-  if (config!.num_speakers > 1) inputs.sid = new O.Tensor('int64', BigInt64Array.from([BigInt(speaker)]), [1]);
+  if (config!.num_speakers > 1) inputs.sid = new O.Tensor('int64', BigInt64Array.from([BigInt(voice.speaker)]), [1]);
   const started = performance.now();
   const results = await session!.run(inputs);
-  const audio = new Float32Array(results.output.data as Float32Array);
-  post({ type: 'audio', id, audio, sampleRate: config!.audio.sample_rate, ms: performance.now() - started }, [audio.buffer]);
+  const sampleRate = config!.audio.sample_rate;
+  let audio: Float32Array = new Float32Array(results.output.data as Float32Array);
+  const synthesised = performance.now();
+  if (voice.pitch) audio = await reshape(audio, sampleRate, voice.pitch);
+  const ms = synthesised - started;
+  post({ type: 'audio', id, audio, sampleRate, ms, pitchMs: performance.now() - synthesised }, [audio.buffer]);
 }
 
 self.addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
   const request = event.data;
-  const run = request.type === 'init' ? init() : speak(request.id, request.text, request.speaker, request.rate);
+  const run = request.type === 'init' ? init() : speak(request.id, request.text, request.voice, request.rate);
   run.catch((error: unknown) => post({ type: 'error', id: request.type === 'speak' ? request.id : null, message: String(error) }));
 });

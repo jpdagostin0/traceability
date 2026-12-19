@@ -1,6 +1,6 @@
 // The page's side of the Piper worker: one shared worker, started on the
 // first request, that speaks one utterance at a time.
-import type { WorkerReply, WorkerRequest } from './protocol';
+import type { VoiceChoice, WorkerReply, WorkerRequest } from './protocol';
 
 /** Where the voice is: not started, downloading or loading the model, ready, or failed. */
 export type VoiceStatus =
@@ -15,12 +15,14 @@ export interface VoiceAudio {
   sampleRate: number;
   /** Seconds of audio. */
   duration: number;
+  /** Milliseconds spent synthesising and reshaping the pitch, for measurements. */
+  ms?: { synthesis: number; pitch: number };
 }
 
 interface Job {
   id: number;
   text: string;
-  speaker: number;
+  voice: VoiceChoice;
   rate: number;
   resolve: (audio: VoiceAudio) => void;
   reject: (error: unknown) => void;
@@ -64,13 +66,13 @@ export class Voice {
     this.post({ type: 'init' });
   }
 
-  /** Speaks `text` as `speaker` (0-903); `rate` > 1 is faster. */
-  speak(text: string, speaker: number, rate: number, signal: AbortSignal): Promise<VoiceAudio> {
+  /** Speaks `text` in `voice`; `rate` > 1 is faster. */
+  speak(text: string, voice: VoiceChoice, rate: number, signal: AbortSignal): Promise<VoiceAudio> {
     if (signal.aborted) return Promise.reject(aborted());
     if (this.status.state === 'failed') return Promise.reject(new Error(this.status.message));
     this.start();
     return new Promise((resolve, reject) => {
-      const job: Job = { id: this.nextId++, text, speaker, rate, resolve, reject, signal };
+      const job: Job = { id: this.nextId++, text, voice, rate, resolve, reject, signal };
       signal.addEventListener('abort', () => {
         const index = this.queue.indexOf(job);
         if (index >= 0) this.queue.splice(index, 1);
@@ -90,7 +92,7 @@ export class Voice {
     const job = this.queue.shift();
     if (!job) return;
     this.running = job;
-    this.post({ type: 'speak', id: job.id, text: job.text, speaker: job.speaker, rate: job.rate });
+    this.post({ type: 'speak', id: job.id, text: job.text, voice: job.voice, rate: job.rate });
   }
 
   private fail(message: string) {
@@ -114,7 +116,12 @@ export class Voice {
       if (!job || job.id !== reply.id) return;
       this.running = null;
       if (reply.type === 'audio') {
-        job.resolve({ samples: reply.audio, sampleRate: reply.sampleRate, duration: reply.audio.length / reply.sampleRate });
+        job.resolve({
+          samples: reply.audio,
+          sampleRate: reply.sampleRate,
+          duration: reply.audio.length / reply.sampleRate,
+          ms: { synthesis: reply.ms, pitch: reply.pitchMs },
+        });
       } else job.reject(new Error(reply.message));
     }
     this.pump();

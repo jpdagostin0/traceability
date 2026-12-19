@@ -4485,6 +4485,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "pipeline-voice"
+version = "0.1.0"
+dependencies = [
+ "rsworld-sys",
+ "wasm-bindgen",
+]
+
+[[package]]
 name = "piper"
 version = "0.2.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4858,6 +4866,15 @@ dependencies = [
  "serde_derive",
  "typeid",
  "unicode-ident",
+]
+
+[[package]]
+name = "rsworld-sys"
+version = "0.1.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "e6f3d097f63fd46fbf37066a56d14ff44d6bafe8a9decd6f6cab2d7e4409ada0"
+dependencies = [
+ "cc",
 ]
 
 [[package]]

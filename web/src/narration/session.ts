@@ -2,7 +2,7 @@
 // project's `narration.vtt`, spoken by the Piper voice through Web Audio.
 import type { Engine } from '../engine/types';
 import { Narrator, type AudioOut, type NarratorState, type Speech } from './narrator';
-import { narrationSettings } from './settings';
+import { narrationSettings, voiceChoice } from './settings';
 import { sharedVoice, type Voice, type VoiceAudio, type VoiceStatus } from './voice';
 import { parseNarration, type NarrationCue } from './vtt';
 
@@ -50,7 +50,8 @@ export interface NarrationView {
 export class NarrationSession {
   private source: string | null = null;
   private cues: NarrationCue[] = [];
-  private speaker = -1;
+  /** The voice the spoken cues were made with (speaker and pitch). */
+  private voiceKey = '';
   private readonly narrator: Narrator<Spoken>;
   private view: NarrationView;
   private readonly listeners = new Set<() => void>();
@@ -62,7 +63,7 @@ export class NarrationSession {
     private readonly voice: Voice,
   ) {
     this.narrator = new Narrator<Spoken>(engine, this.out, (text, rate, signal) =>
-      voice.speak(text, narrationSettings.get().speaker, rate, signal),
+      voice.speak(text, voiceChoice(narrationSettings.get()), rate, signal),
     );
     this.view = { cues: [], narrator: this.narrator.getState(), voice: voice.getStatus() };
     engine.subscribe(() => this.follow());
@@ -89,8 +90,9 @@ export class NarrationSession {
       this.narrator.setCues(this.cues);
     }
     const settings = narrationSettings.get();
-    if (settings.speaker !== this.speaker) {
-      this.speaker = settings.speaker;
+    const voiceKey = JSON.stringify(voiceChoice(settings));
+    if (voiceKey !== this.voiceKey) {
+      this.voiceKey = voiceKey;
       this.narrator.setCues(this.cues);
     }
     const voiced = !settings.muted && this.cues.length > 0;

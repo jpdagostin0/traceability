@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useEngine, useEngineState } from '../engine/react';
 import type { EngineState, ScriptInfo } from '../engine/types';
-import { narrationSettings } from '../narration/settings';
+import { narrationSettings, voiceChoice } from '../narration/settings';
 import { sharedVoice } from '../narration/voice';
 import { parseNarration } from '../narration/vtt';
 import type { RenderProgress } from './render';
@@ -163,11 +163,12 @@ export function VideoDialog({ info, onClose }: { info: ScriptInfo; onClose(): vo
     try {
       const { renderVideo } = await loadRender();
       const voice = sharedVoice();
-      const { speaker, speed } = narrationSettings.get();
+      const { speed } = narrationSettings.get();
+      const choice = voiceChoice(narrationSettings.get());
       const result = await renderVideo(engine, settings, {
         signal: controller.signal,
         onProgress: (progress) => setPhase({ kind: 'rendering', progress }),
-        narration: narrated ? { cues, speed, speak: (text, rate, signal) => voice.speak(text, speaker, rate, signal) } : undefined,
+        narration: narrated ? { cues, speed, speak: (text, rate, signal) => voice.speak(text, choice, rate, signal) } : undefined,
       });
       const name = fileName(info.title, settings.format);
       save(result.video, name);

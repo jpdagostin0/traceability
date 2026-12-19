@@ -308,7 +308,7 @@ web/               Vite + React app
 |---|---|
 | `just tools` | flatc, WASI SDK and lua-language-server in `.tools/` |
 | `just proto` | regenerates `crates/proto/src/generated`, `web/src/proto` |
-| `just wasm [dev\|release]`, `just wasm-script`, `just wasm-view` | `web/src/wasm/{script,view}` |
+| `just wasm [dev\|release]`, `just wasm-script`, `just wasm-view`, `just wasm-voice` | `web/src/wasm/{script,view,voice}` |
 | `just docs` | `web/src/generated/api.json`, `lua/library/pipeline.lua` |
 | `cargo run --release -p pipeline-script --example bench [script]` | Evaluate timings of a script |
 | `just dev` | dev server with the lua-language-server bridge |
@@ -326,6 +326,13 @@ browser provides the WASI imports through `@bjorn3/browser_wasi_shim`
 (`web/src/engine/wasi.ts`, aliased as `wasi_snapshot_preview1`). After
 instantiating the module the worker must set `wasi.inst = { exports }` so the
 shim can reach linear memory. Lua errors unwind with wasm exceptions.
+
+The narration voice's pitch reshaping (`crates/voice`, `pipeline-voice`) is
+built the same way by `just wasm-voice`: `rsworld-sys` compiles the WORLD
+vocoder (C++) with the WASI SDK's clang++, linked against WASI libc and the
+no-exceptions libc++abi (`lib/wasm32-wasip1/noeh`); `allocator.rs` routes Rust
+allocations through libc as in the script stage. The Piper worker loads it
+and sets `wasi.inst` likewise.
 
 ## 3. Wire contract
 
@@ -1177,6 +1184,31 @@ disabled), quality preset and "Include annotations".
   Only those two ort wasm files ship (17.9 and 14.8 MB, under the 25 MiB
   asset limit). Measured on the reference laptop: model load 4.8 s from the
   cache, about 0.1 s per sentence on WebGPU and about 1 s on the CPU.
+- Grant-like pitch (`pitch.ts`, `crates/voice`): after `session.run` the
+  worker reshapes the utterance's pitch to 3Blue1Brown's narrator's, keeping
+  the words and timing. WORLD (M. Morise, modified BSD, compiled to wasm from
+  the `rsworld-sys` crate's copy; the site serves its licence at
+  `licenses/world.txt`, linked from the voice menu's credit) analyses it, F0 by Harvest (60-400 Hz,
+  5 ms frames), spectral envelope by CheapTrick, aperiodicity by D4C, and
+  resynthesises it from the remapped F0: per voiced frame, in semitones,
+  `st' = target median + (st - speaker median) * k`, i.e.
+  `f0' = target * (f0 / speaker)^k`; peaks over full scale are scaled down,
+  the length is unchanged. The constants are fixed per speaker (short cues
+  give unstable statistics), measured with Harvest: the target over 150 s of
+  the video (median 127.9 Hz, 10-90% range 12.89 semitones), each speaker over
+  the same six sentences (549: 132.2 Hz, 9.59 semitones, so k = 1.344). Only
+  the curated voices within a few semitones of the target are calibrated
+  (549, 442, 758, 848, 253); the higher voices would need a 5-9 semitone drop
+  with their formants left in place, so they keep their pitch and the menu's
+  "Grant-like pitch" switch is disabled for them and for uncurated speakers.
+  Cost per second of audio (reference laptop, under load): Harvest about
+  0.2 s, Dio + StoneMask about 0.07 s; Piper itself about 0.035 s on WebGPU
+  and 0.35-0.4 s on the CPU. The worker uses Harvest with the WebGPU backend
+  and Dio + StoneMask with the CPU one, so the voice stays ahead of the scene
+  either way. Measured on 218 s of chapter 1's narration spoken in the browser
+  (Harvest): Sage 133.6 Hz / 9.8 semitones becomes 131.0 Hz / 13.5 semitones.
+  Video export speaks through the same worker and settings, so exported
+  narration is reshaped too.
 - `voice.ts` `Voice`: one shared worker per page (`sharedVoice()`), started
   by the first request, one utterance at a time; queued requests are dropped
   when their `AbortSignal` fires.
@@ -1200,8 +1232,10 @@ disabled), quality preset and "Include annotations".
   `state.narration` and the settings, with a lazily created `AudioContext`
   (created in the click that starts playback). Voiced only when the scene
   has cues and the voice is on, so the model never loads elsewhere.
-- `settings.ts`: speaker, speed (0.75-1.5), voice on/off and subtitles in
-  localStorage (`traceability.narration`); `preset` changes them for the page
+- `settings.ts`: speaker, speed (0.75-1.5), voice on/off, subtitles and the
+  Grant-like pitch (on by default) in localStorage (`traceability.narration`);
+  `voiceChoice(settings)` is what the narrator and video export ask the worker
+  for (speaker and pitch mapping); `preset` changes them for the page
   only (embed options, player API). The 8 curated voices were picked by
   synthesising the same sentences with all 904 speakers on the GPU and
   keeping the best noise floor to speech level without clipping and a

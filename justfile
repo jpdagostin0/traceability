@@ -84,9 +84,27 @@ wasm-view profile="release":
     wasm-bindgen --target web --out-dir "{{root}}/web/src/wasm/view" \
         "{{root}}/target/view/{{target}}/{{ if profile == "release" { "release" } else { "debug" } }}/pipeline_view.wasm"
 
-# Builds both wasm stages. Profile: dev or release.
+# Builds the narration voice's pitch reshaping (WORLD) into web/src/wasm/voice. Profile: dev or release.
+[script('sh')]
+wasm-voice profile="release":
+    set -eu
+    # WORLD is C++: compile it with the WASI SDK and link WASI libc and libc++
+    # (the no-exceptions build: WORLD never throws).
+    sdk="${WASI_SDK_PATH:-{{tools}}/wasi-sdk}"
+    [ -x "$sdk/bin/clang" ] || just tools
+    lib="$sdk/share/wasi-sysroot/lib/wasm32-wasip1"
+    CXX_wasm32_unknown_unknown="$sdk/bin/clang++" \
+    AR_wasm32_unknown_unknown="$sdk/bin/llvm-ar" \
+    CXXFLAGS_wasm32_unknown_unknown="--target=wasm32-wasip1 -fno-exceptions" \
+    CXXSTDLIB_wasm32_unknown_unknown="c++" \
+    CARGO_TARGET_WASM32_UNKNOWN_UNKNOWN_RUSTFLAGS="-Lnative=$lib/noeh -Lnative=$lib -lstatic=c++abi -lstatic=c" \
+        cargo build -p pipeline-voice --lib --target {{target}} --target-dir "{{root}}/target/voice" {{ if profile == "release" { "--release" } else { "" } }}
+    wasm-bindgen --target web --out-dir "{{root}}/web/src/wasm/voice" \
+        "{{root}}/target/voice/{{target}}/{{ if profile == "release" { "release" } else { "debug" } }}/pipeline_voice.wasm"
+
+# Builds every wasm module. Profile: dev or release.
 [parallel]
-wasm profile="release": (wasm-script profile) (wasm-view profile)
+wasm profile="release": (wasm-script profile) (wasm-view profile) (wasm-voice profile)
 
 # Shrinks the release wasm with wasm-opt: hosts cap static files at 25 MiB.
 [script('sh')]

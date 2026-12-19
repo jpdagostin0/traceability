@@ -1,6 +1,8 @@
 // The listener's narration preferences, kept in localStorage.
 import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
+import { pitchShape } from './pitch';
+import type { VoiceChoice } from './protocol';
 
 /** Speakers in the libritts_r voice. */
 export const speakerCount = 904;
@@ -29,9 +31,11 @@ const settingsSchema = z.object({
   speed: z.number().min(0.75).max(1.5).catch(1),
   muted: z.boolean().catch(false),
   subtitles: z.boolean().catch(true),
+  /** Reshape a calibrated voice's pitch to 3Blue1Brown's narrator's (`pitch.ts`). */
+  grantPitch: z.boolean().catch(true),
 });
 
-/** Voice, speed, mute and subtitles. */
+/** Voice, speed, mute, subtitles and pitch reshaping. */
 export type NarrationSettings = z.infer<typeof settingsSchema>;
 
 /** Versioned so a change of default voice reaches everyone. */
@@ -77,6 +81,11 @@ export const narrationSettings = {
     };
   },
 };
+
+/** The voice the settings choose: the speaker, with the Grant-like pitch where it applies. */
+export function voiceChoice(settings: NarrationSettings): VoiceChoice {
+  return { speaker: settings.speaker, pitch: pitchShape(settings.speaker, settings.grantPitch) };
+}
 
 /** The current narration settings. */
 export function useNarrationSettings(): NarrationSettings {
