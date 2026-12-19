@@ -3,7 +3,7 @@
   "series": "calculus",
   "order": 12,
   "summary": "A function as a map from one number line to another: the derivative is how much it stretches or squishes a neighbourhood. That view explains why iterating 1 + 1/x homes in on the golden ratio and runs away from its twin, −1/φ.",
-  "description": "Dots travel from an input number line to an output line under x squared, with zoomed views of stretching and squishing; then repeating 1 + 1/x gathers the dots at the golden ratio.",
+  "description": "A port of the video: x squared as a map from an input number line to an output line, zoomed views of stretching and squishing, and 1 + 1/x applied over and over gathering dots at the golden ratio.",
   "level": "intermediate",
   "sources": [
     {
@@ -16,7 +16,7 @@
     "url": "https://www.youtube.com/watch?v=CfW845LNObM"
   },
   "thumbnail": {
-    "time": 52.2
+    "time": 242.5
   },
   "narration": "video"
 }
