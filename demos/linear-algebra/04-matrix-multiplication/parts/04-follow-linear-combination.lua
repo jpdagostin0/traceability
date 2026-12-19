@@ -33,7 +33,7 @@ local function show_scaled_vectors(lt, vect_array, i_label, j_label)
 end
 
 local function record_basis_coordinates(lt, vect_array, vect)
-  local scene = lt.scene
+  local scene = lt
   local i_label = m.vector_coordinate_label(lt.i_hat, { color = m.X_COLOR })
   local j_label = m.vector_coordinate_label(lt.j_hat, { color = m.Y_COLOR })
   for _, mob in ipairs({ i_label, j_label }) do

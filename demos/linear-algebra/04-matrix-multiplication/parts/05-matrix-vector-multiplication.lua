@@ -9,7 +9,7 @@ local m = require 'manim'
 local C = require 'parts.common'
 
 local function build_to_matrix(lt)
-  local scene = lt.scene
+  local scene = lt
   lt:wait()
   lt:apply_transposed_matrix({ { 3, -2 }, { 2, 1 } })
   lt:wait()

@@ -17,8 +17,7 @@ C.TALL = { x_radius = m.FRAME_X_RADIUS, y_radius = m.FRAME_WIDTH, secondary_line
 
 --- A fresh LinearTransformationScene on the cleared screen.
 function C.lt(scene, cfg)
-  scene:clear()
-  return m.LinearTransformationScene(scene, cfg)
+  return scene:setup_linear_transformation(cfg)
 end
 
 --- The teacher and three students on the cleared screen.

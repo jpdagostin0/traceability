@@ -16,7 +16,7 @@ local function show_composition(lt)
   words:to_edge(m.UP)
   lt:apply_transposed_matrix(C.ROTATION, { run_time = 2 })
   lt:apply_transposed_matrix(C.SHEAR, { run_time = 2 })
-  lt.scene:section('The composition', { source = 145 })
+  lt:section('The composition', { source = 145 })
   lt:play(m.ApplyMethod(lt.plane, function(c) c:fade() end), m.Write(words))
   lt:add_foreground_mobject(words)
   lt:wait()
@@ -24,7 +24,7 @@ local function show_composition(lt)
 end
 
 local function track_basis_vectors(lt, last_words)
-  local scene = lt.scene
+  local scene = lt
   local words = m.TexText('Record where', '$\\hat{\\imath}$', 'and', '$\\hat{\\jmath}$', 'land:', { arg_separator = ' ' })
   words[2]:set_color(m.X_COLOR)
   words[4]:set_color(m.Y_COLOR)
@@ -64,7 +64,7 @@ local function track_basis_vectors(lt, last_words)
 end
 
 local function show_overall_effect(lt, matrix)
-  local scene = lt.scene
+  local scene = lt
   local fades = C.fade_outs(C.others(scene, { matrix, matrix[1], matrix[2], matrix[3], matrix[4] }))
   scene:play(unpack(fades))
   scene:add(matrix)
@@ -73,8 +73,7 @@ local function show_overall_effect(lt, matrix)
   scene:play(m.Transform(matrix, new_matrix))
   scene:wait()
   scene:section('One single action', { source = 172 })
-  scene:clear()
-  lt:setup()
+  scene:setup_linear_transformation({ foreground_plane_kwargs = C.TALL })
   lt:add_foreground_mobject(matrix)
   local ins = {}
   for _, mob in ipairs(C.others(scene, { matrix })) do ins[#ins + 1] = m.FadeIn(mob) end
