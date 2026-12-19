@@ -17,10 +17,15 @@ for _, part in ipairs({
   '00-opening-quote', '01-pose-abstract-derivative', '02-contrast-abstract-and-concrete',
   '03-list-of-rules', '04-derivative-of-x-squared-as-graph', '05-nudge-side-length-of-square',
   '06-nudge-side-length-of-cube', '07-graph-of-x-cubed', '08-pattern-for-power-rule',
+  '09-power-rule-algebra', '10-one-over-x', '11-square-root-of-x', '12-mention-sine',
+  '13-name-unit-circle', '14-introduce-unit-circle-with-sine', '15-derivative-intuition-from-sine-graph',
+  '16-look-to-functions-meaning', '17-derivative-from-zooming-in-on-sine', '18-try-with-cos',
+  '19-next-video',
 }) do
   require('parts.' .. part)(scene)
 end
 
-scene:sync(478)
+-- The narration ends at 17:14; the Patreon thanks and promotion are not ported.
+scene:sync(1034)
 
 scene:install()
