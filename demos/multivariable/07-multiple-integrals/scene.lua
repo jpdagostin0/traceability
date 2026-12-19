@@ -20,11 +20,12 @@ for _, part in ipairs({
   '04-closing-story-words', '05-classic-proof-frame', '06-other-videos',
   '07-satisfy-this-disbelief', '08-circles-to-population', '09-last-video-frame',
   '10-build-up-gaussian', '11-three-step-plan', '12-many-bulging-functions',
-  '13-integral-title-card',
+  '13-integral-title-card', '14-bell-curve-area', '15-anti-derivative', '16-usual-function-types',
+  '17-cylinder-slices',
 }) do
   require('parts.' .. part)(scene)
 end
 
-scene:sync(231)
+scene:sync(481)
 
 scene:install()

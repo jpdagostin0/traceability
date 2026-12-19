@@ -122,3 +122,123 @@ is the thing that explains when you can expect a normal distribution to arise in
 
 04:03.700 --> 04:08.280
 So with all of that as the goal, first things first, let's dig into the classic and very beautiful proof.
+
+04:11.013 --> 04:17.680
+All right, when you want to find the area underneath a curve, the tool for doing that is an integral.
+
+04:18.260 --> 04:24.728
+As a quick reminder for how you might read this notation, you might imagine approximating that area with many different rectangles under the
+
+04:24.728 --> 04:32.000
+curve, where the height of each such rectangle is the value of the function above that point, in this case, e to the negative x squared for a certain input x,
+
+04:32.086 --> 04:35.266
+and the width is some little number that we're calling dx.
+
+04:36.060 --> 04:47.846
+We need to add up the areas of all these rectangles, for values of x ranging from negative infinity up to infinity, and the use of that notation dx is kind of meant to imply you shouldn't think of any
+
+04:47.846 --> 04:55.340
+specific width, but instead you ask, as the chosen width for your rectangles gets thinner and thinner, what does this sum of all those areas approach?
+
+04:55.880 --> 05:06.000
+Of course, all of that is just notation unless you provide a way to answer that question, and the magic of calculus is that it provides just that, at least usually.
+
+05:06.860 --> 05:14.560
+You see, usually the procedure here would be to find some function whose derivative is equal to the stuff we have on the inside, e to the negative x squared.
+
+05:15.100 --> 05:17.880
+In other words, we want to find an antiderivative of that function.
+
+05:18.560 --> 05:24.080
+The problem is, for this particular function, it is provably not possible to find such an antiderivative.
+
+05:24.740 --> 05:31.640
+It's a little weird and beyond the scope of what I want to talk about here, but basically, even though there exists an antiderivative,
+
+05:31.640 --> 05:41.660
+it is a well-defined function, you cannot express what that antiderivative is using all our usual tools, like polynomial expressions, trig functions, exponentials, or any way to mix them together.
+
+05:42.315 --> 05:45.060
+So finding this area requires a bit of cleverness.
+
+05:45.157 --> 05:47.873
+There needs to be a new trick that we bring to bear.
+
+05:47.998 --> 05:50.715
+And the first step to this trick is easily the most absurd.
+
+05:51.280 --> 06:02.668
+We start by bumping things up one dimension, so that instead of asking for the area under a bell curve, we ask for the volume underneath this kind of bell surface.
+
+06:03.860 --> 06:05.910
+You could rightly ask, why would you do that?
+
+06:05.920 --> 06:07.080
+Who ordered another dimension?
+
+06:07.820 --> 06:13.120
+And I'll admit, it's not terribly motivated right now, other than to say, watch what happens when we just try it.
+
+06:13.200 --> 06:20.140
+In general, with hard problems, it's never a bad idea to try solving cousins of the problem, since that can help you get a little bit of momentum and insight.
+
+06:21.060 --> 06:28.500
+To be clear on how this higher dimensional function is defined, it takes in two different inputs, x and y, which we might think of as a point on the xy-plane.
+
+06:29.305 --> 06:39.500
+And the way to think about it is to consider the distance from that point to the origin, which I'll label as r, and then to plug in that distance to our original bell
+
+06:39.940 --> 06:42.656
+curve function, that is, we take e to the negative r squared.
+
+06:42.920 --> 06:46.680
+You might notice the lines I've drawn on this diagram make a right triangle.
+
+06:47.320 --> 06:50.500
+So, by the Pythagorean theorem, x squared plus y squared equals r squared.
+
+06:51.388 --> 06:59.900
+So in the function I have written, where you see x squared plus y squared, you can think in the back of your mind, that's really the square of the distance from the point to the origin.
+
+07:00.520 --> 07:08.480
+The main thing to notice here is how this gives our function a kind of circular symmetry, in the sense that all of the inputs that sit on a given circle have the same output.
+
+07:09.220 --> 07:14.880
+And so when we graph this function in three dimensions, it means it has a rotational symmetry about the z-axis.
+
+07:16.033 --> 07:25.500
+Math tends to reward you when you respect its symmetries, so for our question of computing the volume underneath the surface, what we're going to do is respect that symmetry,
+
+07:25.535 --> 07:35.356
+and imagine integrating together a bunch of thin little cylinders underneath that surface.
+
+07:36.880 --> 07:45.500
+Here, making this a little more quantitative, let's focus on just one of those cylindrical shells, where its area is going to be the circumference of that shell times the height.
+
+07:46.200 --> 07:52.500
+You might imagine it as something like the label on a soup can that we can unwrap into a rectangle.
+
+07:53.320 --> 07:58.760
+The circumference of the cylinder, which is the top side of that rectangle, is going to be 2 pi times the radius.
+
+07:59.705 --> 08:09.466
+And then the height of our cylinder, the other side of our rectangle, is the height of the surface at this point, which by definition is the value of our
+
+08:09.466 --> 08:16.677
+function associated with that radius, which like I said earlier you can think of as e to the negative r squared.
+
+08:17.880 --> 08:25.546
+The real way you want to think about this is to give that cylinder a little bit of thickness, which we'll call dr, so that the volume that it represents
+
+08:25.546 --> 08:29.480
+is approximately that area we just looked at multiplied by this thickness dr.
+
+08:30.325 --> 08:40.252
+Our task now is to integrate together, or add together, all of these different cylinders as r ranges between 0 and infinity.
+
+08:41.180 --> 08:55.506
+Or more precisely, we consider what happens as that thickness gets thinner and thinner, approaching 0, and we add together the volumes of the many many many
+
+08:55.506 --> 09:00.740
+different thin cylinders that sit underneath that curve.
