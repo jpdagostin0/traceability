@@ -3,7 +3,7 @@
   "series": "linear-algebra",
   "order": 5,
   "summary": "In space a linear transformation is fixed by where i-hat, j-hat and k-hat land; those are the columns of a 3x3 matrix, and products of such matrices compose the motions.",
-  "description": "A 3D grid with the three basis vectors and the unit cube is moved by a 3 by 3 matrix while the camera circles, then by a quarter turn about the z axis followed by that matrix.",
+  "description": "A port of the 3Blue1Brown video: a grid filling space moved by a 3 by 3 matrix whose columns are where i-hat, j-hat and k-hat land, a quarter turn about the y axis, matrix products, and a rotation split into two.",
   "level": "introductory",
   "sources": [
     {
@@ -17,5 +17,6 @@
   },
   "thumbnail": {
     "time": 13
-  }
+  },
+  "narration": "video"
 }

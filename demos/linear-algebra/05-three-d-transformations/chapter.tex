@@ -18,8 +18,10 @@ of parallel, evenly spaced planes, and it is determined by where it sends
 $\hat\imath$, $\hat\jmath$ and $\hat k$. Those three landing spots are the
 columns of a $3 \times 3$ matrix, matrix-vector products are again linear
 combinations of the columns, and multiplying two $3 \times 3$ matrices again
-means applying one transformation after the other. The scene is three
-dimensional: drag in the render to look around.
+means applying one transformation after the other. The scene is a port of
+the video, scene by scene, narrated with its captions; the 3D shots, which
+the video made with another tool, are rebuilt from what the narration
+describes. Drag in the render to look around.
 \end{abstract}
 
 \section{Space and its basis}\label{sec:space}
@@ -31,15 +33,14 @@ and blue, and every vector is a combination of them:
   \begin{bmatrix} x \\ y \\ z \end{bmatrix}
   = x\,\hat\imath + y\,\hat\jmath + z\,\hat k.
 \end{equation}
-The yellow box is the \emph{unit cube}, whose edges from the origin are the
-three basis vectors (Figure~\ref{fig:basis}). Its far corner is
-$\hat\imath + \hat\jmath + \hat k = (1, 1, 1)$.
+In the scene, a lattice of grid lines stands for all the points of space
+(Figure~\ref{fig:basis}).
 
 \begin{figure}
   \centering
-  \pview[time=6, width=0.9]
-  \caption{$\hat\imath$ (green), $\hat\jmath$ (red), $\hat k$ (blue) and
-    the unit cube they span.}
+  \pview[time=95, width=0.9]
+  \caption{$\hat\imath$ (green), $\hat\jmath$ (red) and $\hat k$ (blue)
+    among the grid lines of space.}
   \label{fig:basis}
 \end{figure}
 
@@ -77,15 +78,22 @@ $T(\hat\imath)$, $T(\hat\jmath)$ and $T(\hat k)$ as its three columns, and
 \end{equation}
 \end{quote}
 
-\textbf{Example.} The second part of the scene applies the transformation
-that sends $\hat\imath$ to $(1, 1, 0)$, $\hat\jmath$ to $(0, 1, 1)$ and
+\textbf{Example.} The video's first example sends $\hat\imath$ to
+$(1, 0, -1)$, $\hat\jmath$ to $(1, 1, 0)$ and $\hat k$ to $(1, 0, 1)$; read
+off against a copy of the original axes, those landing spots become the
+columns of its matrix (Figure~\ref{fig:apply}). Its second example, a
+quarter turn of space about the $y$-axis, takes $\hat\imath$ to
+$(0, 0, -1)$, keeps $\hat\jmath$ and takes $\hat k$ to $(1, 0, 0)$
+(Figure~\ref{fig:circle}).
+
+\textbf{Example.} Take the transformation that sends $\hat\imath$ to $(1, 1, 0)$, $\hat\jmath$ to $(0, 1, 1)$ and
 $\hat k$ to $(0, -1, 1)$:
 \[
   A = \begin{bmatrix} 1 & 0 & 0 \\ 1 & 1 & -1 \\ 0 & 1 & 1 \end{bmatrix}.
 \]
 The floor tilts into the plane spanned by the first two columns, and the
-cube becomes a slanted box with edges $A\hat\imath$, $A\hat\jmath$,
-$A\hat k$. The pink vector $\vec v = (1, 1, 1)$, the cube's far corner, goes
+unit cube becomes a slanted box with edges $A\hat\imath$, $A\hat\jmath$,
+$A\hat k$. The vector $\vec v = (1, 1, 1)$, the cube's far corner, goes
 to
 \[
   A \begin{bmatrix} 1 \\ 1 \\ 1 \end{bmatrix}
@@ -94,24 +102,20 @@ to
   + \begin{bmatrix} 0 \\ -1 \\ 1 \end{bmatrix}
   = \begin{bmatrix} 1 \\ 1 \\ 2 \end{bmatrix},
 \]
-the far corner of the box (Figure~\ref{fig:apply}). The camera then
-circles the result, and from the side it is clear that the floor really has
-tipped up out of its plane (Figure~\ref{fig:circle}). You can also drag
-the render to look for yourself.
+the far corner of the box.
 
 \begin{figure}
   \centering
-  \pview[time=13, width=0.9]
-  \caption{After $A$: the moved floor grid, the slanted box, and
-    $\vec v = (1, 1, 1)$ landing on $(1, 1, 2)$. The grey grid is where the
-    floor started.}
+  \pview[time=139.5, width=0.9]
+  \caption{Where $\hat\imath$, $\hat\jmath$ and $\hat k$ land, against
+    the original axes, and the matrix their coordinates make.}
   \label{fig:apply}
 \end{figure}
 
 \begin{figure}
   \centering
-  \pview[time=19, width=0.9]
-  \caption{The same moment seen from another side.}
+  \pview[time=176.5, width=0.9]
+  \caption{A quarter turn about the $y$-axis and its matrix.}
   \label{fig:circle}
 \end{figure}
 
@@ -120,7 +124,7 @@ Composition works exactly as in Chapter~4. The product $AB$ is the matrix of
 ``apply $B$, then $A$'', and its $k$-th column is $A$ applied to the $k$-th
 column of $B$. The order still matters, and the grouping still does not.
 
-\textbf{Example.} The last part of the scene first turns space a quarter
+\textbf{Example.} First turn space a quarter
 turn about the $z$-axis, counterclockwise seen from above, and then applies
 $A$. The quarter turn sends $\hat\imath \mapsto \hat\jmath$,
 $\hat\jmath \mapsto -\hat\imath$ and keeps $\hat k$:
@@ -132,21 +136,24 @@ $A(-\hat\imath) = (-1, -1, 0)$ and $A\hat k = (0, -1, 1)$, so
 \[
   A R = \begin{bmatrix} 0 & -1 & 0 \\ 1 & -1 & -1 \\ 1 & 0 & 1 \end{bmatrix}.
 \]
-Figure~\ref{fig:rotation} shows the space after the turn alone, and
-Figure~\ref{fig:composite} after both steps.
+The scene shows the same idea with the video's matrices: the quarter turn
+about the $y$-axis first, then the first example
+(Figure~\ref{fig:rotation}). The video also breaks a rotation that is hard
+to describe, $120^\circ$ about the axis through $(1, -1, 1)$, into a quarter
+turn about $z$ followed by a quarter turn about $x$
+(Figure~\ref{fig:composite}).
 
 \begin{figure}
   \centering
-  \pview[time=25, width=0.9]
-  \caption{After the quarter turn $R$: $\hat\imath$ points along the old
-    $\hat\jmath$, and $\hat\jmath$ along $-\hat\imath$.}
+  \pview[time=236, width=0.9]
+  \caption{The right matrix's transformation first, then the left one's.}
   \label{fig:rotation}
 \end{figure}
 
 \begin{figure}
   \centering
-  \pview[time=33, width=0.9]
-  \caption{After $R$ and then $A$: the transformation $AR$.}
+  \pview[time=257.5, width=0.9]
+  \caption{A rotation in space as two easier quarter turns.}
   \label{fig:composite}
 \end{figure}
 
