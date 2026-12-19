@@ -15,11 +15,14 @@ local scene = m.Scene({ title = 'Integration and the fundamental theorem of calc
 for _, part in ipairs({
   '00-opening-quote', '01-this-video', '02-in-car-restricted-view', '03-plot-velocity',
   '04-chapter2-wrapper', '05-derivative-of-distance', '06-ask-about-antiderivative', '07-antiderivative',
-  '08-constant-velocity-car', '09-constant-velocity-plot',
+  '08-constant-velocity-car', '09-constant-velocity-plot', '10-piecewise-constant-plot',
+  '11-piecewise-constant-car', '12-piecewise-constant-intervals', '13-dont-know-how-to-handle-non-constant',
+  '14-piecewise-constant-any-height', '15-car-journey-approximation', '16-less-wrong-car-journey-approximation',
+  '17-piecewise-constant-integral', '18-tell-me-thats-not-surprising', '19-piecewise-constant-label-integral',
 }) do
   require('parts.' .. part)(scene)
 end
 
-scene:sync(202)
+scene:sync(510)
 
 scene:install()
