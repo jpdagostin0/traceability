@@ -25,6 +25,7 @@ return function(scene)
   local x_label, y_label = axes.x_axis_label_mob, axes.y_axis_label_mob
   axes.x_axis:remove(x_label)
   axes.y_axis:remove(y_label)
+  x_label:shift_onto_screen()
   scene:add(axes)
   local graph = axes:get_graph(function(x) return 2.7 * math.sin(2 * math.pi * x / 365) + 12.4 end,
     { color = m.GREEN, x_range = { 0, 365 } })

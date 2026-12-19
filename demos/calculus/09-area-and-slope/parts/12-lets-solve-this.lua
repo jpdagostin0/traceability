@@ -11,7 +11,7 @@ return function(scene)
   scene:clear()
   local staging = m.TeacherStudents(scene)
   scene:add(staging:get_pi_creatures())
-  local expression = m.Tex('{\\int_0^\\pi ', ' \\sin(x)', '\\,dx \\over \\pi}')
+  local expression = m.Tex('{\\int_0^\\pi ', ' \\sin(x)', '\\,dx \\over \\pi}', { display = true })
   expression:to_corner(m.UL)
   local question = m.TexText("What's the antiderivative \\\\ of", '$\\sin(x)$', '?')
   for _, tex_mob in ipairs({ expression, question }) do tex_mob:set_color_by_tex('sin', m.BLUE) end

@@ -28,7 +28,7 @@ return function(scene)
   scene:play(s.average:animate():scale(0.75):to_corner(m.DR))
 
   -- write_integral
-  local integral = m.Tex('\\int_0^\\pi', '\\sin(x)', '\\,dx')
+  local integral = m.Tex('\\int_0^\\pi', '\\sin(x)', '\\,dx', { display = true })
   integral:move_to(s.graph_portion_between_bounds)
   integral:to_edge(m.UP)
   scene:play(m.Write(integral))
@@ -177,7 +177,11 @@ return function(scene)
   integral_over_pi:to_corner(m.UR)
   local arrow = m.Arrow(m.LEFT, m.RIGHT)
   arrow:next_to(integral.target, m.LEFT)
-  local average_moved = average:copy():scale(0.9):next_to(arrow, m.LEFT):shift_onto_screen()
+  local average_moved = average:copy():scale(0.9)
+  -- The 31 summed lines are wider than the room left of the arrow here.
+  local room = arrow:get_left()[1] + m.FRAME_X_RADIUS - 2 * m.MED_SMALL_BUFF
+  if average_moved:get_width() > room then average_moved:set_width(room) end
+  average_moved:next_to(arrow, m.LEFT):shift_onto_screen()
   scene:play(m.Transform(average, average_moved), m.Create(arrow), m.Write(over_pi),
     m.MoveToTarget(integral, { run_time = 2 }))
   scene:wait(2)
@@ -190,10 +194,13 @@ return function(scene)
 
   -- write_area_over_width
   scene:section('Area over width', { source = 311 })
-  scene:play(integral_over_pi:animate():shift(m.LEFT * 2), m.FadeOut(average), m.FadeOut(arrow))
   local average_height = m.TexText('Average height = ')
-  local area_over_width = m.Tex('{\\text{Area}', '\\over\\,', '\\text{Width}}', '=')
+  local area_over_width = m.Tex('{\\text{Area}', '\\over\\,', '\\text{Width}}', '=', { display = true })
   area_over_width:get_part_by_tex('Area'):set_color_by_gradient(m.BLUE, m.GREEN)
+  -- Shift 2 left as the original does, less if the words would leave the frame.
+  local needed = area_over_width:get_width() + average_height:get_width() + 2 * m.DEFAULT_MOBJECT_TO_EDGE_BUFF
+  local shift = math.min(2, bar:get_left()[1] - needed + m.FRAME_X_RADIUS - m.DEFAULT_MOBJECT_TO_EDGE_BUFF)
+  scene:play(integral_over_pi:animate():shift(m.LEFT * shift), m.FadeOut(average), m.FadeOut(arrow))
   area_over_width:next_to(bar, m.LEFT)
   average_height:next_to(area_over_width, m.LEFT)
   scene:play(m.FadeIn(average_height), m.FadeIn(area_over_width))

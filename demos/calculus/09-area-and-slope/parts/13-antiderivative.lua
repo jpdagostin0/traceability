@@ -40,7 +40,7 @@ return function(scene)
   local cos, neg_cos, sin, neg_sin = graphs[1], graphs[2], graphs[3], graphs[4]
   local derivs = {}
   for _, pair in ipairs({ { '\\cos', '-\\sin' }, { '-\\cos', '\\sin' } }) do
-    local deriv = m.Tex('{d(', pair[1], ')', '\\over\\,', 'dx}', '(x)', '=', pair[2], '(x)')
+    local deriv = m.Tex('{d(', pair[1], ')', '\\over\\,', 'dx}', '(x)', '=', pair[2], '(x)', { display = true })
     deriv:set_color_by_tex(pair[1], s.antideriv_color, { substring = false })
     deriv:set_color_by_tex(pair[2], s.deriv_color, { substring = false })
     deriv:to_edge(m.UP)
@@ -77,7 +77,7 @@ return function(scene)
 
   -- apply_ftoc
   scene:section('Evaluating the integral', { source = 377 })
-  local integral = m.Tex('\\int', '^\\pi', '_0', '\\sin(x)', '\\,dx')
+  local integral = m.Tex('\\int', '^\\pi', '_0', '\\sin(x)', '\\,dx', { display = true })
   local rhs = m.Tex('=', '\\big(', '-\\cos', '(', '\\pi', ')', '\\big)', '-', '\\big(', '-\\cos', '(', '0', ')', '\\big)')
   rhs:next_to(integral, m.RIGHT)
   local equation = m.VGroup(integral, rhs)
@@ -155,7 +155,7 @@ return function(scene)
     t:set_color_by_tex('0', m.YELLOW)
     pi_minus_zeros:add(t)
   end
-  local answer = m.Tex(' = \\frac{2}{\\pi}')
+  local answer = m.Tex(' = \\frac{2}{\\pi}', { display = true })
   answer:next_to(frac_lines, m.RIGHT)
   answer:shift_onto_screen()
   scene:play(equals:animate():next_to(frac_lines[1], m.RIGHT),
