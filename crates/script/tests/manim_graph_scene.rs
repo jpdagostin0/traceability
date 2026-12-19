@@ -230,3 +230,26 @@ fn graph_scene_vertical_lines_and_tangents() {
     assert_eq!(logs[1], "1.000 0.000");
     assert_eq!(logs[2], "1.000 2.000");
 }
+
+#[test]
+fn solid_vertical_lines_and_screen_slopes() {
+    let (_, logs) = run(r#"
+        local axes = m.GraphAxes({ x_min = -1, x_max = 9, x_axis_width = 9, y_min = 0, y_max = 25,
+          y_axis_height = 6, y_tick_frequency = 5 })
+        local graph = axes:get_graph(function(t) return t * (8 - t) end, { x_range = { 0, 8 } })
+        local line = axes:get_vertical_line_to_graph(4, graph)
+        local top = line:get_end()
+        local _, y = axes:p2c(top)
+        print(string.format('%.2f', y), line:get_start()[2] == axes:c2p(4, 0)[2])
+        print(string.format('%.3f', axes:slope_of_tangent(1, graph, 1e-6)))
+        print(string.format('%.3f', math.abs(axes:angle_of_tangent(4, graph, 1e-6))))
+        local dashed = axes:get_vertical_line_to_graph(2, graph, { line_class = m.DashedLine })
+        print(dashed.dash_length ~= nil)
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "16.00\ttrue");
+    // Slope 6 in coordinates is 6 * (6 / 25) / (9 / 10) on screen.
+    assert_eq!(logs[1], "1.600");
+    assert_eq!(logs[2], "0.000");
+    assert_eq!(logs[3], "true");
+}
