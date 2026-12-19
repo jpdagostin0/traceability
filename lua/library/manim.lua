@@ -1785,7 +1785,7 @@ function m.flow_trajectory(func, point, virtual_time, samples, opts) end
 ---@class manim.PhaseFlowOpts: manim.AnimationOpts
 ---@field virtual_time? number flow time covered (1)
 ---@field apply_to_centers? boolean move each leaf rigidly by its centre (ApplyToCenters)
----@field samples? integer trajectory samples (30 per run-time second)
+---@field samples? integer trajectory samples (15 per run-time second)
 ---@field max_step? number
 ---@field escape? number
 ---Carries `mob` along the field `func` for `virtual_time` (manim's PhaseFlow; linear).

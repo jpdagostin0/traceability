@@ -26,10 +26,11 @@ end
 --- The trajectory of `point` under `func` for `virtual_time`, sampled at
 --- `samples` + 1 evenly spaced times as a flat { x, y, z, x, y, z, ... }
 --- list. Steps shrink where the flow is fast (at most `max_step` units of
---- distance, 0.05); a point beyond `escape` (30) from the origin stops.
+--- distance, 0.1, and 64 steps per sample); a point beyond `escape` (16)
+--- from the origin, or blowing up faster than that, stops.
 function M.flow_trajectory(func, point, virtual_time, samples, opts)
   opts = opts or {}
-  local max_step, escape = opts.max_step or 0.05, opts.escape or 30
+  local max_step, escape = opts.max_step or 0.1, opts.escape or 16
   local p = tovec(point)
   local x, y, z = p[1], p[2], p[3]
   local out = { x, y, z }
@@ -40,7 +41,7 @@ function M.flow_trajectory(func, point, virtual_time, samples, opts)
       local left = abs(dt)
       local sign = dt < 0 and -1 or 1
       local guard = 0
-      while left > 1e-12 and guard < 400 do
+      while left > 1e-12 and guard < 64 do
         local vx, vy, vz = evaluate(func, x, y, z)
         local speed = sqrt(vx * vx + vy * vy + vz * vz)
         local h = min(left, speed > 0 and max_step / speed or left)
@@ -48,7 +49,7 @@ function M.flow_trajectory(func, point, virtual_time, samples, opts)
         left = left - h
         guard = guard + 1
       end
-      if x * x + y * y + z * z > escape * escape or x ~= x then stopped = true end
+      if guard >= 64 or x * x + y * y + z * z > escape * escape or x ~= x then stopped = true end
     end
     out[#out + 1], out[#out + 2], out[#out + 3] = x, y, z
   end
@@ -72,12 +73,13 @@ end
 --- `apply_to_centers` (manim's ApplyToCenters(PhaseFlow, dots)) each leaf
 --- (a dot) moves rigidly with its centre; otherwise every point flows.
 --- Trajectories are integrated once, on first use, at `samples` steps
---- (30 per second of run time), so frames can be drawn in any order.
+--- (15 per second of run time; positions between them are interpolated),
+--- so frames can be drawn in any order.
 function M.PhaseFlow(func, mob, opts)
   opts = opts or {}
   local virtual_time = opts.virtual_time or 1
   local run_time = opts.run_time or 1
-  local samples = opts.samples or max(8, ceil(run_time * 30))
+  local samples = opts.samples or max(8, ceil(run_time * 15))
   local centers = opts.apply_to_centers
   local paths
   local function build(c)
