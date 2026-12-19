@@ -222,5 +222,86 @@ This makes it look noticeably more complicated, but all we're doing is just maki
 11:12.060 --> 11:16.100
 cancellation that leaves only one constant.
 
-11:16.620 --> 11:20.100
-And finally, on a more philosophical level, notice how what we're doing here
+11:16.620 --> 11:29.352
+And finally, on a more philosophical level, notice how what we're doing here is basically taking information about higher order derivatives of a function at a single point, and then translating
+
+11:29.364 --> 11:38.100
+that into information about the value of the function near that point.
+
+11:38.380 --> 11:49.290
+You can take as many derivatives of cosine as you want. It follows this nice cyclic pattern: cosine of X, negative sine of X, negative cosine, sine, and then repeat.
+
+11:49.300 --> 11:58.970
+And the value of each one of these is easy to compute at X = 0. It gives this cyclic pattern: 1, 0, -1, 0, and then repeat.
+
+11:58.980 --> 12:11.100
+And knowing the values of all of those higher order derivatives is a lot of information about cosine of X, even though it only involves plugging in a single number, X = 0.
+
+12:11.460 --> 12:22.530
+So, what we're doing is leveraging that information to get an approximation around this input. And you do it by creating a polynomial whose higher order derivatives are designed to match up
+
+12:22.540 --> 12:28.570
+with those of cosine, following the same 1, 0, -1, 0 cyclic pattern.
+
+12:28.580 --> 12:37.090
+And to do that, you just make each coefficient of the polynomial follow that same pattern, but you have to divide each one by the appropriate factorial.
+
+12:37.100 --> 12:44.100
+Like I mentioned before, this is what cancels out the cascading effect of many power rule applications.
+
+12:44.333 --> 12:51.100
+The polynomials we get by stopping this process at any point are called Taylor polynomials for cosine of X.
+
+12:52.180 --> 13:05.487
+More generally, and hence more abstractly, if we were dealing with some other function other than cosine, you would compute its derivative, its second derivative, and so on, getting as many
+
+13:05.500 --> 13:09.106
+terms as you'd like, and you would evaluate each one of them at X = 0.
+
+13:11.620 --> 13:25.100
+Then, for the polynomial approximation, the coefficient of each X to the N term should be the value of the Nth derivative of the function evaluated at 0, but divided by N factorial.
+
+13:25.660 --> 13:36.050
+And this whole rather abstract formula is something that you'll likely see in any text or any course that touches on Taylor polynomials. And when you see it, I want you to think to yourself that
+
+13:36.060 --> 13:41.290
+that constant term ensures that the value of the polynomial matches with the value of F.
+
+13:41.300 --> 13:48.330
+The next term ensures that the slope of the polynomial matches the slope of the function at X = 0.
+
+13:48.340 --> 13:56.610
+The next term ensures that the rate at which the slope changes is the same at that point, and so on, depending on how many terms you want.
+
+13:56.620 --> 14:04.100
+And the more terms you choose, the closer the approximation, but the trade-off is that the polynomial you get would be more complicated.
+
+14:04.660 --> 14:16.330
+And to make things even more general, if you wanted to approximate near some input other than zero, which we'll call A, you would write this polynomial in terms of powers of X - A, and you would
+
+14:16.340 --> 14:21.050
+evaluate all the derivatives of F at that input, A.
+
+14:21.060 --> 14:25.929
+This is what Taylor polynomials look like in their fullest generality.
+
+14:25.939 --> 14:37.100
+Changing the value of A changes where this approximation is hugging the original function, where it's higher order derivatives will be equal to those of the original function.
+
+14:37.900 --> 14:44.100
+One of the simplest meaningful examples of this is the function e to the x around the input x equals zero.
+
+14:44.980 --> 14:56.370
+Computing the derivatives is super nice, as nice as it gets, because the derivative of e to the x is itself. So, the second derivative is also e to the x, as is its third, and so on.
+
+14:56.380 --> 15:01.100
+So, at the point x equals zero, all of these are equal to one.
+
+15:01.180 --> 15:20.130
+And what that means is our polynomial approximation should look like 1 plus 1 times x plus 1 over 2 times x squared plus 1 over 3 factorial times x cubed and so on, depending on how many terms
+
+15:20.140 --> 15:21.100
+you want.
+
+15:22.540 --> 15:49.100
+These are the Taylor polynomials for e to the x.

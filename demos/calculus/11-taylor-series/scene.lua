@@ -18,11 +18,12 @@ for _, part in ipairs({
   '06-reflection-on-quadratic-supplement', '07-similarity-of-change-behavior', '08-more-terms',
   '09-cubic-and-quartic-approximations', '10-pendulum-with-better-approx', '11-notice-a-few-things',
   '12-factorial-terms', '13-higher-terms-dont-mess-up-lower-terms', '14-each-term-controls-one-derivative',
-  '15-approximate-near-new-point', '16-on-a-philosophical-level',
+  '15-approximate-near-new-point', '16-on-a-philosophical-level', '17-translation-of-information',
+  '18-this-is-a-standard-formula', '19-translation-of-information-terms', '20-exp-polynomial',
 }) do
   require('parts.' .. part)(scene)
 end
 
-scene:sync(626)
+scene:sync(866)
 
 scene:install()
