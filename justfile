@@ -122,6 +122,10 @@ deploy-pages project="traceability": site
 docs *args:
     cargo run -q -p pipeline-docgen -- {{args}}
 
+# Prints a narration.vtt skeleton: a video's captions retimed onto a scene's sections (`scene:section(name, { source = s })`). Extra args: `--end <seconds>` drops the outro.
+narrate scene captions *args:
+    cargo run -q --release -p pipeline-script --example narrate -- {{scene}} {{captions}} {{args}}
+
 # Installs the web dependencies.
 npm:
     cd web && npm ci
