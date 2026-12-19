@@ -1,0 +1,41 @@
+## Adapted from 3Blue1Brown's "But what is a Laplace Transform?".
+## CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$a = list_random(0.2, 0.25, 0.4, 0.5);
+$b = random(1, 2, 1);
+$T = random(2, 6, 1);
+$n = $a * $a + $b * $b;
+$re = Compute("$a/$n");
+$im = Compute("-$b/$n");
+$gap = Compute("e^(-$a*$T)/sqrt($n)");
+
+BEGIN_PGML
+The running integral [`I(T) = \int_0^T e^{-st}\,dt`] with [`s = [$a] + [$b]i`]
+traces a spiral in the complex plane as [`T`] grows.
+
+It ends at the point [`\lim_{T\to\infty} I(T) = u + vi`] with
+[`u =`] [_]{$re}{10} and [`v =`] [_]{$im}{10}
+
+At [`T = [$T]`], the distance from [`I(T)`] to that end point is
+[_]{$gap}{10}
+
+Give at least four significant digits.
+END_PGML
+
+BEGIN_PGML_HINT
+[`I(T) = \dfrac{1 - e^{-sT}}{s}`], so the end point is [`1/s`]. Multiply top and
+bottom by the conjugate of [`s`]. The remaining gap is
+[`\bigl|e^{-sT}/s\bigr| = e^{-T\operatorname{Re}s}/|s|`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\dfrac{1}{s} = \dfrac{[$a] - [$b]i}{[$a]^2 + [$b]^2} = \dfrac{[$a] - [$b]i}{[$n]}`],
+so [`u \approx [$re]`] and [`v \approx [$im]`]. The gap is
+[`e^{-[$a]\cdot[$T]}/\sqrt{[$n]} \approx [$gap]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

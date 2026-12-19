@@ -1,0 +1,37 @@
+## Adapted from 3Blue1Brown's "But what is a Laplace Transform?".
+## CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->add(s => 'Real', t => 'Real');
+$w = random(1, 4, 1);
+$A = random(1, 4, 1);
+$B = list_random(-3, -2, -1, 1, 2, 3);
+$Bw = $B * $w;
+$w2 = $w * $w;
+$F = Formula("($A s + $Bw)/(s^2 + $w2)")->reduce;
+$f = Formula("$A cos($w t) + $B sin($w t)")->reduce;
+$omega = Compute("$w");
+
+BEGIN_PGML
+Let [`f(t) = [$f]`].
+
+Its Laplace transform is [`F(s) =`] [_]{$F}{25}
+
+[`F`] has two poles, at [`s = \pm\,c\,i`] with [`c =`] [_]{$omega}{6}
+END_PGML
+
+BEGIN_PGML_HINT
+Use [`\mathcal{L}\{\cos\omega t\} = \dfrac{s}{s^2 + \omega^2}`],
+[`\mathcal{L}\{\sin\omega t\} = \dfrac{\omega}{s^2 + \omega^2}`] and linearity.
+The poles are where the denominator vanishes.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`F(s) = [$A]\cdot\dfrac{s}{s^2 + [$w2]} + ([$B])\cdot\dfrac{[$w]}{s^2 + [$w2]} = [$F]`].
+The denominator [`s^2 + [$w2]`] vanishes at [`s = \pm [$w] i`], so [`c = [$w]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
