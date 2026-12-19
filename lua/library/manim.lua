@@ -1736,4 +1736,102 @@ function m.running_start(t, pull_factor) end
 ---The base of every mobject, for adding methods.
 m.Mobject = Mobject
 
+---The linear algebra series' axis colours (GREEN_C, RED_C, BLUE_D).
+m.X_COLOR = 0x83C167
+m.Y_COLOR = 0xFC6255
+m.Z_COLOR = 0x236B8E
+---How much coordinate columns and vector labels are scaled (0.8).
+m.VECTOR_LABEL_SCALE_FACTOR = 0.8
+
+---The coordinates of a vector's tip as a column matrix on backings, beside
+---the tip (right of it when the vector points right). `integer_labels`
+---(true) rounds them; the matrix's backing is `label.rect`.
+---@param vector_mob manim.Mobject
+---@param opts? { integer_labels?: boolean, n_dim?: integer, color?: manim.Color }
+---@return manim.Matrix
+function m.vector_coordinate_label(vector_mob, opts) end
+
+---manim's VectorScene (Essence of Linear Algebra): arrows on a plane, their
+---labels, coordinates read off an arrow or drawn into one, ghost movements.
+---@class manim.VectorScene: manim.Scene
+---@field plane? manim.NumberPlane The plane `add_plane` added.
+local VectorScene = {}
+---Adds a NumberPlane (x -10..10, y -8..8 unless given), drawn in with `animate`.
+---@param opts? table|{ animate?: boolean }
+---@return manim.NumberPlane
+function VectorScene:add_plane(opts) end
+---Adds white axes across the frame, drawn in with `animate`.
+---@param opts? { animate?: boolean, color?: manim.Color }
+---@return manim.Axes
+function VectorScene:add_axes(opts) end
+---Adds a faded plane with dimmed white axes.
+---@param dimness? number
+---@param axes_dimness? number
+---@return manim.NumberPlane
+function VectorScene:lock_in_faded_grid(dimness, axes_dimness) end
+---Adds a vector from the origin (grown in unless `animate` is false).
+---@param vector manim.Mobject|manim.Point
+---@param opts? { color?: manim.Color, stroke_width?: number, animate?: boolean }
+---@return manim.Mobject
+function VectorScene:add_vector(vector, opts) end
+---Writes the coordinates of `vector` beside its tip.
+---@param vector manim.Mobject
+---@param opts? { integer_labels?: boolean, n_dim?: integer, color?: manim.Color }
+---@return manim.Matrix
+function VectorScene:write_vector_coordinates(vector, opts) end
+---i-hat and j-hat (X_COLOR, Y_COLOR).
+---@param opts? { i_hat_color?: manim.Color, j_hat_color?: manim.Color }
+---@return manim.Mobject
+function VectorScene:get_basis_vectors(opts) end
+---@param opts? { direction?: 'left'|'right', rotate?: boolean, at_tip?: boolean }
+---@return manim.Mobject
+function VectorScene:get_basis_vector_labels(opts) end
+---A label on a backing beside the middle of `vector` (one letter becomes
+---`\vec{\textbf{v}}`): on its left (`direction`), upright unless `rotate`,
+---or past the tip with `at_tip`.
+---@param vector manim.Mobject
+---@param label string|manim.Mobject
+---@param opts? { direction?: 'left'|'right', rotate?: boolean, at_tip?: boolean, color?: manim.Color, label_scale_factor?: number }
+---@return manim.Mobject
+function VectorScene:get_vector_label(vector, label, opts) end
+---Writes `get_vector_label` (only adds it when `animate` is false).
+---@param vector manim.Mobject
+---@param label string|manim.Mobject
+---@param opts? { direction?: 'left'|'right', rotate?: boolean, at_tip?: boolean, color?: manim.Color, label_scale_factor?: number, animate?: boolean }
+---@return manim.Mobject
+function VectorScene:label_vector(vector, label, opts) end
+---@param x_coord manim.Mobject
+---@param x_line manim.Mobject
+---@param vector manim.Point
+---@return manim.Mobject
+function VectorScene:position_x_coordinate(x_coord, x_line, vector) end
+---@param y_coord manim.Mobject
+---@param y_line manim.Mobject
+---@param vector manim.Point
+---@return manim.Mobject
+function VectorScene:position_y_coordinate(y_coord, y_line, vector) end
+---Plays coordinates becoming an arrow: the column, its entries moving to
+---green and red steps, then the arrow. `clean_up` (true) restores the scene.
+---@param vector number[]
+---@param opts? { coords_start?: manim.Point, clean_up?: boolean }
+---@return manim.Matrix array
+---@return manim.Mobject x_line
+---@return manim.Mobject y_line
+---@return manim.Mobject arrow
+function VectorScene:coords_to_vector(vector, opts) end
+---Plays an arrow becoming its coordinates: steps along x and y with their
+---lengths, which move into a column. `clean_up` (true) restores the scene.
+---@param vector manim.Mobject|number[]
+---@param opts? { integer_labels?: boolean, clean_up?: boolean }
+---@return manim.Matrix array
+---@return manim.Mobject x_line
+---@return manim.Mobject y_line
+function VectorScene:vector_to_coords(vector, opts) end
+---Plays a grid of dots drifting along `vector`.
+---@param vector manim.Mobject|manim.Point
+function VectorScene:show_ghost_movement(vector) end
+---@param opts? manim.SceneOpts|{ basis_vector_stroke_width?: number }
+---@return manim.VectorScene
+function m.VectorScene(opts) end
+
 return m
