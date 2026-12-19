@@ -44,7 +44,7 @@ fn transformation_scenes_take_over_a_scene_and_map_points() {
         local lts = m.LinearTransformationScene({ scene = scene, show_basis_vectors = false })
         print(lts == scene, scene.three_d, scene:duration(), #scene.moving_vectors)
         lts:add_title('Input space')
-        print(scene.title ~= nil, scene.title.z_index)
+        print(scene.title_mobject ~= nil, scene.title_mobject.z_index, scene.title)
         local f = lts:get_transposed_matrix_transformation({ { 1, 0 }, { 2, 0 } })
         local g = lts:get_matrix_transformation({ { 1, 2 }, { 0, 0 } })
         print(tostring(f({ 1, 1, 0 })), tostring(g({ 1, 1, 0 })))
@@ -55,7 +55,7 @@ fn transformation_scenes_take_over_a_scene_and_map_points() {
         print(label.background_rectangle ~= nil)
     "#);
     assert_eq!(logs[0], "true\ttrue\t2\t0");
-    assert_eq!(logs[1], "true\t100");
+    assert_eq!(logs[1], "true\t100\tnil");
     assert_eq!(logs[2], "(3, 0, 0)\t(3, 0, 0)");
     assert_eq!(logs[3], "(2, 0, 0)\t5");
     assert_eq!(logs[4], "true");

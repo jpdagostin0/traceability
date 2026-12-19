@@ -11,7 +11,8 @@ local LinearTransformationScene = I.LinearTransformationScene
 
 --- Puts `title` (TeX text scaled by `opts.scale_factor`, 1.5, or a mobject)
 --- at the top edge with a backing, in front of the grid; `opts.animate`
---- writes it in. Kept as `self.title`.
+--- writes it in. Kept as `self.title_mobject` (`self.title` is the scene's
+--- name, `t.title`).
 function LinearTransformationScene:add_title(title, opts)
   opts = opts or {}
   if not I.is_mobject(title) then
@@ -22,7 +23,7 @@ function LinearTransformationScene:add_title(title, opts)
   title:add_background_rectangle()
   if opts.animate then self:play(M.Write(title)) end
   self:add_foreground_mobject(title)
-  self.title = title
+  self.title_mobject = title
   return self
 end
 
