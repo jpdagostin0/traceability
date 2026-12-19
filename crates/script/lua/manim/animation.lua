@@ -864,6 +864,34 @@ function Group:_states(alpha)
   return out
 end
 
+--- Moves every point of the mobject by `f(x, y, z, t)` (returning the new
+--- x, y, z) as `t` runs from 0 to 1; the mobject ends as `f(..., 1)` leaves
+--- it (manim's Homotopy).
+function M.Homotopy(f, mob, opts)
+  local a = M.UpdateFromAlphaFunc(mob, function(c, t)
+    c:apply_function(function(p)
+      local x, y, z = f(p[1], p[2], p[3], t)
+      return vec(x, y, z)
+    end)
+  end, opts)
+  return a
+end
+
+--- A pulse running left to right through the mobject, nudging its points
+--- `amplitude` (0.2) along `direction` (UP) and back (manim's ApplyWave).
+function M.ApplyWave(mob, opts)
+  opts = opts or {}
+  local lo, hi = mob:get_bounds()
+  local left, right = lo[1], hi[1]
+  local nudge = tovec(opts.direction or M.UP) * (opts.amplitude or 0.2)
+  local o = { run_time = opts.run_time or 1, rate_func = M.linear }
+  return M.Homotopy(function(x, y, z, t)
+    local alpha = right > left and (x - left) / (right - left) or 0
+    local k = M.there_and_back(t ^ math.exp(2 * (alpha - 0.5)))
+    return x + nudge[1] * k, y + nudge[2] * k, z + nudge[3] * k
+  end, mob, o)
+end
+
 --- Does nothing for its run time (a pause inside a group).
 function M.Wait(run_time)
   local a = animation(anim_class(), nil, { run_time = run_time or 1 })
