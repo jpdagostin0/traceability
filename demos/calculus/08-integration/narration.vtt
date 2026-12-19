@@ -1,0 +1,31 @@
+WEBVTT
+
+00:00.200 --> 00:02.900
+A car's velocity over eight seconds.
+
+00:03.000 --> 00:05.400
+Distance is about the sum of rectangles.
+
+00:05.500 --> 00:09.000
+Each one is velocity times a small d t.
+
+00:09.100 --> 00:12.600
+Halve d t again and again. The sum settles.
+
+00:12.700 --> 00:15.900
+The exact area: two hundred fifty six over three.
+
+00:16.300 --> 00:20.000
+Now sweep the area up to a time T.
+
+00:20.100 --> 00:23.600
+The yellow sliver adds v of T times d T.
+
+00:23.700 --> 00:26.100
+The area grows at rate v.
+
+00:26.200 --> 00:28.800
+So s is an antiderivative of v.
+
+00:28.900 --> 00:32.100
+The area: s of eight minus s of zero.
