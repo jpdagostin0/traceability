@@ -6,16 +6,24 @@ import { z } from 'zod';
 export const speakerCount = 904;
 
 /**
- * Clear voices from the 904, picked by ear: four women's and four men's,
- * close to a steady textbook reading pace.
+ * Clear voices from the 904: every speaker read the same two sentences on
+ * the GPU, and these had the quietest noise floor against their speech, no
+ * clipping and a pace within 8% of the median; four higher and four lower
+ * voices (by median pitch).
  */
 export const curatedSpeakers: { id: number; name: string }[] = [
-  { id: 3, name: 'Ada' },
-  { id: 0, name: 'Ben' },
+  { id: 422, name: 'Iris' },
+  { id: 253, name: 'Owen' },
+  { id: 266, name: 'Maya' },
+  { id: 645, name: 'Theo' },
+  { id: 172, name: 'June' },
+  { id: 600, name: 'Hugo' },
+  { id: 280, name: 'Nora' },
+  { id: 523, name: 'Felix' },
 ];
 
 const settingsSchema = z.object({
-  speaker: z.int().min(0).max(speakerCount - 1).catch(0),
+  speaker: z.int().min(0).max(speakerCount - 1).catch(curatedSpeakers[0].id),
   speed: z.number().min(0.75).max(1.5).catch(1),
   muted: z.boolean().catch(false),
   subtitles: z.boolean().catch(true),

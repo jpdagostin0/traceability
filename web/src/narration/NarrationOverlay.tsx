@@ -151,7 +151,7 @@ function VoiceMenu({ placement }: { placement: 'above' | 'below' }) {
             >
               {curatedSpeakers.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name}
+                  {s.name} ({s.id})
                 </option>
               ))}
               <option value="more">More voices…</option>
