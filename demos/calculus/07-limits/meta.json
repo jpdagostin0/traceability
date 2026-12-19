@@ -3,7 +3,7 @@
   "series": "calculus",
   "order": 7,
   "summary": "The derivative as a limit of difference quotients, the epsilon-delta definition played as a game on a graph, and L'Hôpital's rule for quotients that tend to 0/0.",
-  "description": "The graph of the difference quotient of x cubed at 2, with a hole at h = 0; an epsilon band and a shrinking delta band around it; then sin(pi x) over x squared minus 1 near x = 1.",
+  "description": "A port of the video: the derivative as a limit; the difference quotient of x cubed at 2, its hole and limit 12; epsilon-delta bands there and at a jump with no limit; sin(pi x) over x squared minus 1 near 1, zoomed; L'Hôpital's rule.",
   "level": "intermediate",
   "sources": [
     {
@@ -16,7 +16,7 @@
     "url": "https://www.youtube.com/watch?v=kfF40MiS7zA"
   },
   "thumbnail": {
-    "time": 16
+    "time": 382
   },
   "narration": "video"
 }
