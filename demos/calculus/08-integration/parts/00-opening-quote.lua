@@ -8,15 +8,12 @@
 local m = require 'manim'
 
 local function get_formula()
-  local result = m.Tex('{d(\\sin(\\theta)) \\over \\,', 'd\\theta}', '=',
-    '\\lim_{', 'h', ' \\to 0}',
-    '{\\sin(\\theta+', 'h', ') - \\sin(\\theta) \\over', ' h}', '=',
-    '\\lim_{', 'h', ' \\to 0}',
-    '{\\big[ \\sin(\\theta)\\cos(', 'h', ') + ',
-    '\\sin(', 'h', ')\\cos(\\theta)\\big] - \\sin(\\theta) \\over', 'h}',
-    '= \\dots')
-  result:set_color_by_tex('h', m.GREEN, { substring = false })
-  result:set_color_by_tex('d\\theta', m.GREEN)
+  -- One TeX string: h and d theta in green, as set_color_by_tex does.
+  local h = '\\textcolor{#83C167}{h}'
+  local result = m.Tex('\\frac{d(\\sin(\\theta))}{\\textcolor{#83C167}{d\\theta}} = \\lim_{' .. h .. ' \\to 0}'
+    .. '\\frac{\\sin(\\theta+' .. h .. ') - \\sin(\\theta)}{' .. h .. '} = \\lim_{' .. h .. ' \\to 0}'
+    .. '\\frac{\\big[ \\sin(\\theta)\\cos(' .. h .. ') + \\sin(' .. h .. ')\\cos(\\theta)\\big] - \\sin(\\theta)}{'
+    .. h .. '} = \\dots')
   result:set_width(m.FRAME_WIDTH - 2 * m.MED_SMALL_BUFF)
   return result
 end
