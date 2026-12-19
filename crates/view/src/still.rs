@@ -20,7 +20,7 @@ use crate::camera::Pose;
 use crate::commands;
 use crate::events;
 use crate::model::{self, Model};
-use crate::parts::Kind;
+use crate::parts::{Kind, Viewer};
 use crate::redraw;
 use crate::scene::Theme;
 
@@ -173,22 +173,13 @@ fn start(
 
         // An empty frame is just the background.
         let mut handles = Vec::new();
-        for (kind, part) in Kind::ALL.into_iter().zip(decoded.parts().meshes) {
+        let viewer = Viewer::of(&request.pose.transform(style.orthographic));
+        for (kind, part) in Kind::ALL
+            .into_iter()
+            .zip(decoded.parts(Some(viewer)).meshes)
+        {
             let Some(part) = part else { continue };
             let handle = meshes.add(part);
-            if kind == Kind::ModelBlend && !style.flat() {
-                entities.push(
-                    commands
-                        .spawn((
-                            Mesh3d(handle.clone()),
-                            MeshMaterial3d(model.depth_material().clone()),
-                            NoFrustumCulling,
-                            Pickable::IGNORE,
-                            layer.clone(),
-                        ))
-                        .id(),
-                );
-            }
             entities.push(
                 commands
                     .spawn((

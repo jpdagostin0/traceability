@@ -90,6 +90,46 @@ fn split(indices: &[u32], colors: &[[f32; 4]], blend_all: bool) -> (Vec<u32>, Ve
     (opaque, blend)
 }
 
+/// Where a translucent frame is seen from: the eye and the direction
+/// pointing back at it, for sorting blended triangles.
+#[derive(Clone, Copy, Debug)]
+pub struct Viewer {
+    pub eye: Vec3,
+    pub back: Vec3,
+}
+
+impl Viewer {
+    /// The viewer of a camera placed by `transform`.
+    pub fn of(transform: &Transform) -> Viewer {
+        Viewer {
+            eye: transform.translation,
+            back: transform.back().as_vec3(),
+        }
+    }
+}
+
+/// Orders the triangles of `indices` from the farthest to the nearest seen
+/// by `viewer`, so blended triangles paint over what lies behind them:
+/// translucent surfaces show the surfaces and folds behind them, as
+/// manim's depth-sorted 3D drawing does.
+fn back_to_front(indices: Vec<u32>, positions: &[[f32; 3]], viewer: Viewer) -> Vec<u32> {
+    let mut triangles: Vec<(f32, [u32; 3])> = indices
+        .as_chunks::<3>()
+        .0
+        .iter()
+        .map(|&t| {
+            let centre = t
+                .iter()
+                .map(|&i| Vec3::from(positions[i as usize]))
+                .sum::<Vec3>()
+                / 3.0;
+            ((centre - viewer.eye).dot(viewer.back), t)
+        })
+        .collect();
+    triangles.sort_by(|a, b| a.0.total_cmp(&b.0));
+    triangles.into_iter().flat_map(|(_, t)| t).collect()
+}
+
 /// Splits `geometry`'s indices into the lit ones and those its `unlit`
 /// ranges mark.
 fn lit_and_unlit(geometry: &Geometry) -> (Vec<u32>, Vec<u32>) {
@@ -180,16 +220,21 @@ fn mesh(geometry: &Geometry, colors: &[[f32; 4]], indices: Vec<u32>) -> Option<M
 }
 
 impl Parts {
-    /// The parts of a frame's model and drawing meshes.
+    /// The parts of a frame's model and drawing meshes; lit views seen by
+    /// `viewer` sort their translucent model triangles back to front.
     pub fn new(
         model: &Geometry,
         model_colors: &[[f32; 4]],
         drawing: &Geometry,
         drawing_colors: &[[f32; 4]],
         style: &Style,
+        viewer: Option<Viewer>,
     ) -> Parts {
         let flat = style.flat();
-        let (model_opaque, model_blend) = split(&model.indices, model_colors, flat);
+        let (model_opaque, mut model_blend) = split(&model.indices, model_colors, flat);
+        if let (false, Some(viewer)) = (flat, viewer) {
+            model_blend = back_to_front(model_blend, &model.positions, viewer);
+        }
         // Flat views draw everything unlit and in order, in one mesh.
         let (lit, unlit) = if flat {
             (drawing.indices.clone(), Vec::new())
