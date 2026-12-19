@@ -8,7 +8,7 @@
 -- class under parts/. Each part starts a timeline section at the moment
 -- its scene starts in the video (`source`), so the scene keeps the video's
 -- pace and the narration (the video's captions) stays with the pictures.
--- The narration ends at 228.
+-- The narration ends at 480.
 local m = require 'manim'
 
 local scene = m.Scene({ title = 'Linear transformations and matrices' })
@@ -23,11 +23,13 @@ for _, part in ipairs({
   '15-introduce-linear-transformations', '16-simple-nonlinear-transformation', '17-moving-origin',
   '18-sneaky-nonlinear-transformation', '19-sneaky-nonlinear-transformation-explained',
   '20-grid-lines-remain-parallel', '21-rotation', '22-yet-another-linear-transformation',
-  '23-follow-i-hat-j-hat',
+  '23-follow-i-hat-j-hat', '24-track-basis-vectors-example', '25-watch-many-vectors-move',
+  '26-now-without-watching', '27-deduce-result-with-general-coordinates',
+  '28-matrix-vector-multiplication', '29-matrix-vector-multiplication-abstract',
 }) do
   require('parts.' .. part)(scene)
 end
 
-scene:sync(228)
+scene:sync(480)
 
 scene:install()
