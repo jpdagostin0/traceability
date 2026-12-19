@@ -1,5 +1,6 @@
-//! TeX parts that end on a script mark (`'e^', 'x'`, `'\\lim_', '{h'`) and
-//! big operators keeping their limits under them when coloured by part.
+//! TeX parts that end on a script mark (manim's `OldTex("2^", "t")`,
+//! `'\\lim_', '{h'`) take the next part as the script, and big operators
+//! keep their limits under them when coloured by part.
 
 use pipeline_script::Runtime;
 
@@ -65,5 +66,34 @@ fn coloured_limits_stay_under_their_operator() {
         logs[1].contains(r"\mathop{\textcolor{currentColor}{\sum}}\limits_"),
         "{}",
         logs[1]
+    );
+}
+
+#[test]
+fn a_trailing_caret_takes_the_next_part_as_its_script() {
+    let logs = run(r#"
+        local a = m.Tex('M(t) = ', '2^', 't')
+        print(a[3].text)
+        local b = m.Tex('{ {2^', '{t', '+', 'dt}', '-', '2^', 't}', '\\over \\,', 'dt}')
+        print(b[2].text)
+        local c = m.Tex('x_', 'n', '^', '2')
+        print(c[1].text)
+    "#);
+    assert!(
+        logs[0].contains(r"\textcolor{transparent}{2}^{\textcolor{currentColor}{t}}"),
+        "{}",
+        logs[0]
+    );
+    assert!(!logs[0].contains("^$"), "{}", logs[0]);
+    assert!(
+        logs[1].contains(r"{2}^{\textcolor{currentColor}{t}"),
+        "{}",
+        logs[1]
+    );
+    assert!(
+        logs[2].contains(r"_{\textcolor{transparent}{n}}")
+            && logs[2].contains(r"^{\textcolor{transparent}{2}}"),
+        "{}",
+        logs[2]
     );
 }
