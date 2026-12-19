@@ -34,6 +34,7 @@ function B.matrix(rows, opts)
   return m.Matrix(rows, {
     element_to_mobject_config = { display = true, font_size = opts.font_size or 44 },
     h_buff = opts.h_buff or 1.6, v_buff = opts.v_buff or 1.1,
+    element_alignment_corner = m.ORIGIN,
   })
 end
 

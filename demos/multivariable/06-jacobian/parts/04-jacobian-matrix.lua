@@ -23,13 +23,12 @@ return function(scene)
   local mat = B.matrix({
     { '\\frac{\\partial f_1}{\\partial x}', '\\frac{\\partial f_1}{\\partial y}' },
     { '\\frac{\\partial f_2}{\\partial x}', '\\frac{\\partial f_2}{\\partial y}' },
-  }, { h_buff = 1.8, v_buff = 1.5 })
+  }, { h_buff = 1.8, v_buff = 1.9 })
   local e = mat:get_mob_matrix()
   local entries = {
     { partial('f_1', 'x', B.F1), partial('f_1', 'y', B.F1) },
     { partial('f_2', 'x', B.F2), partial('f_2', 'y', B.F2) },
   }
-  for i = 1, 2 do for j = 1, 2 do entries[i][j]:move_to(e[i][j]) end end
   local brackets = mat:get_brackets()
   local lhs = B.tex('J =')
   local det = B.tex('\\det')
@@ -37,6 +36,7 @@ return function(scene)
   local row = m.VGroup(det, lhs, mat, at)
   row:arrange(m.RIGHT, 0.25)
   row:move_to({ 0.5, -0.5, 0 })
+  for i = 1, 2 do for j = 1, 2 do entries[i][j]:move_to(e[i][j]) end end
   B.write(scene, 1.5, lhs, brackets[1])
   scene:wait(5)
   B.write(scene, 2, entries[1][1])
