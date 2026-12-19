@@ -29,7 +29,8 @@ local function round(x) return floor(x + 0.5) end
 --- manim's `vector_coordinate_label`: the coordinates of `vector_mob`'s tip
 --- as a column matrix (entries on backings) scaled by
 --- VECTOR_LABEL_SCALE_FACTOR, beside the tip: right of it when the vector
---- points right, left otherwise. `opts.integer_labels` (true) rounds them,
+--- points right, left otherwise. `opts.integer_labels` (true) rounds them
+--- (false: to two decimals),
 --- `opts.n_dim` (2), `opts.color` (WHITE). The matrix's backing is
 --- `label.rect`, its first submobject.
 function M.vector_coordinate_label(vector_mob, opts)
@@ -38,7 +39,7 @@ function M.vector_coordinate_label(vector_mob, opts)
   local entries = {}
   for i = 1, opts.n_dim or 2 do
     local v = tip[i]
-    if opts.integer_labels ~= false then v = round(v) end
+    if opts.integer_labels ~= false then v = round(v) else v = round(v * 100) / 100 end
     if v == 0 then v = 0 end -- no "-0"
     -- As Python prints them: -1.5, not -1.50.
     entries[i] = string.format('%g', v)

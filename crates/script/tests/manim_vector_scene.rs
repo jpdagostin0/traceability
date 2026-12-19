@@ -77,3 +77,31 @@ fn vector_scene_methods_play_on_the_timeline() {
     assert_eq!(logs[5], "20");
     assert_eq!(logs[6], "22");
 }
+
+#[test]
+fn a_vector_scene_can_be_three_d() {
+    let logs = run(r#"
+        local scene = m.VectorScene({ three_d = true })
+        scene:add_vector({ 1, 1, 1 }, { animate = false })
+        print(scene.three_d, scene:duration())
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "true\t0");
+}
+
+#[test]
+fn a_shared_scene_takes_vector_scene_methods() {
+    let logs = run(r#"
+        local scene = m.Scene()
+        print(scene:setup_vector_scene() == scene, scene.label_vector ~= nil)
+        scene:setup_linear_transformation()
+        scene:setup_vector_scene()
+        print(scene.apply_matrix ~= nil)
+        local plane, axes = scene:lock_in_faded_grid()
+        print(plane ~= scene.plane, axes ~= nil)
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "true\ttrue");
+    assert_eq!(logs[1], "true");
+    assert_eq!(logs[2], "true\ttrue");
+}
