@@ -1,0 +1,40 @@
+WEBVTT
+
+00:00.300 --> 00:02.800
+The step from the last chapter.
+
+00:02.900 --> 00:07.000
+Each cosine below adds one term to the yellow sum.
+
+00:07.300 --> 00:11.000
+With twenty five terms, it hugs the step closely.
+
+00:12.200 --> 00:17.500
+Now go complex. Three arrows: one fixed, two turning in opposite directions.
+
+00:18.200 --> 00:22.400
+With nine arrows, tip to tail, the tip roughly traces pi.
+
+00:22.700 --> 00:28.500
+Forty one arrows, each with its own length and start angle, draw it almost exactly.
+
+00:31.000 --> 00:33.500
+To find each arrow, average the outline.
+
+00:33.600 --> 00:37.200
+First spin the teal curve backward at speed n.
+
+00:37.300 --> 00:41.000
+The red average then lands on arrow n, in yellow.
+
+00:41.100 --> 00:44.600
+Every arrow comes from one such average.
+
+00:46.000 --> 00:50.500
+Back to the step, now with arrows in matching pairs.
+
+00:50.700 --> 00:55.200
+Each pair cancels sideways, so the tip stays on the real line.
+
+00:55.400 --> 00:57.700
+Over time, it draws the step.
