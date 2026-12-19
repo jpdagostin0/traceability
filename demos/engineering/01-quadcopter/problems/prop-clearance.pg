@@ -1,0 +1,38 @@
+## Written for Traceability's quadcopter chapter. CC BY-NC-SA 4.0, see
+## demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$W = random(200, 250, 5);
+$D = list_random(5, 5.1, 5.5, 6);
+$gap = Compute("$W/sqrt(2) - 25.4*$D");
+$max = Compute("($W/sqrt(2) - 5)/25.4");
+
+BEGIN_PGML
+A quadcopter's four motors sit on the corners of a square whose diagonal, the
+wheelbase, is [`[$W]`] mm. Its propellers are [`[$D]`] inches across
+(1 inch = 25.4 mm).
+
+How far apart are the tips of two neighbouring propellers, at their closest?
+[_]{$gap}{8} mm
+
+What is the largest propeller diameter that leaves 5 mm between the tips?
+[_]{$max}{8} inches
+END_PGML
+
+BEGIN_PGML_HINT
+Neighbouring motors are one side of the square apart, and a side is the
+diagonal divided by [`\sqrt{2}`]. Each propeller reaches half its diameter
+towards the other.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+The motors are [`[$W]/\sqrt{2}`] mm apart, and the two half-diameters together
+make one diameter, [`25.4 \cdot [$D]`] mm. The gap is the difference,
+[`[$gap]`] mm. For a 5 mm gap the diameter can be at most
+[`([$W]/\sqrt{2} - 5)/25.4 = [$max]`] inches.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

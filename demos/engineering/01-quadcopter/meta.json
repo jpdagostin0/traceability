@@ -1,0 +1,11 @@
+{
+  "title": "A 5-inch quadcopter",
+  "series": "engineering",
+  "order": 1,
+  "summary": "A racing quadcopter modelled from a table of parameters: the frame, motors, electronics and battery, its bill of materials with masses, eight assembly steps, and the thrust, balance and flight-time numbers that follow from the design.",
+  "description": "A 5-inch racing quadcopter assembles part by part from an empty grid, spins its propellers and lifts off, then separates into an exploded view with numbered callouts.",
+  "level": "intermediate",
+  "thumbnail": {
+    "time": 3
+  }
+}

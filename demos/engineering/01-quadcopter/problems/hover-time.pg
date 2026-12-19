@@ -1,0 +1,44 @@
+## Written for Traceability's quadcopter chapter. CC BY-NC-SA 4.0, see
+## demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$M = random(420, 640, 10);
+$D = list_random(5, 5.1, 5.5);
+$cap = list_random(1100, 1300, 1500);
+$T = Compute("$M/1000*9.81/4");
+$A = Compute("pi*(0.0254*$D/2)^2");
+$P = Compute("4*$T^1.5/sqrt(2*1.225*$A)/(0.45*0.7)");
+$min = Compute("0.8*6*3.7*$cap/1000/$P*60");
+
+BEGIN_PGML
+A [`[$M]`] g quadcopter hovers on four [`[$D]`]-inch propellers
+(1 inch = 0.0254 m). Momentum theory gives the ideal power one rotor needs to
+make thrust [`T`] (newtons) with a disc of area [`A`] in air of density
+[`\rho = 1.225`] kg/m[`^3`]:
+[``P_{\text{ideal}} = \frac{T^{3/2}}{\sqrt{2 \rho A}}.``]
+Real rotors and motors waste some of it: divide by a figure of merit of 0.45
+and an efficiency of 0.7. Take [`g = 9.81`] m/s[`^2`].
+
+Electrical power for the whole quadcopter in a hover: [_]{$P}{10} W
+
+Hover time on a 6-cell (22.2 V) [`[$cap]`] mAh battery, using 80% of its
+energy: [_]{$min}{10} minutes
+END_PGML
+
+BEGIN_PGML_HINT
+Each rotor carries a quarter of the weight, [`T = mg/4`] with [`m`] in
+kilograms, and its disc area is [`\pi r^2`] with [`r`] half the diameter in
+metres. The battery holds [`22.2 \cdot [$cap]/1000`] watt-hours.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+Per rotor [`T = [$T]`] N and [`A = [$A]`] m[`^2`]. Four rotors need
+[`4 P_{\text{ideal}} / (0.45 \cdot 0.7) = [$P]`] W. The battery's usable energy
+is [`0.8 \cdot 22.2 \cdot [$cap]/1000`] Wh, which lasts [`[$min]`] minutes at
+that power.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

@@ -1,0 +1,34 @@
+## Written for Traceability's quadcopter chapter. CC BY-NC-SA 4.0, see
+## demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$mr = random(280, 340, 5);
+$zr = random(2, 8, 1);
+$mb = random(150, 220, 5);
+$zb = Compute("-$mr*$zr/$mb");
+
+BEGIN_PGML
+Without its battery, a quadcopter weighs [`[$mr]`] g and its centre of mass sits
+[`[$zr]`] mm in front of the centre of its four motors (the thrust centre).
+The battery weighs [`[$mb]`] g. Where must the battery's own centre of mass be,
+measured forwards from the thrust centre, for the whole quadcopter to balance
+on the thrust centre? (Behind the centre is negative.)
+
+[`z_{\text{battery}} =`] [_]{$zb}{8} mm
+END_PGML
+
+BEGIN_PGML_HINT
+The centre of mass is the mass-weighted average of the parts' centres:
+[`z = (m_r z_r + m_b z_b)/(m_r + m_b)`]. Set it to 0.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`[$mr] \cdot [$zr] + [$mb]\, z_b = 0`], so
+[`z_b = -[$mr] \cdot [$zr]/[$mb] = [$zb]`] mm: the battery goes that far behind
+the thrust centre.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

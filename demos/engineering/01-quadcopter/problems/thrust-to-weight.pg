@@ -1,0 +1,33 @@
+## Written for Traceability's quadcopter chapter. CC BY-NC-SA 4.0, see
+## demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$T = random(1100, 1600, 50);
+$M = random(420, 640, 10);
+$tw = Compute("4*$T/$M");
+$hover = Compute("$M/4");
+
+BEGIN_PGML
+Each of the four motors of a quadcopter makes [`[$T]`] g of thrust at full
+throttle, and the quadcopter with its battery weighs [`[$M]`] g.
+
+What is its thrust-to-weight ratio? [_]{$tw}{8}
+
+How many grams of thrust must each motor make to hover? [_]{$hover}{8} g
+END_PGML
+
+BEGIN_PGML_HINT
+Add up the thrust of all four motors and compare it with the weight. In a hover
+the thrust balances the weight exactly.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+The motors make [`4 \cdot [$T] = [@ 4*$T @]`] g together, so the ratio is
+[`[@ 4*$T @]/[$M] = [$tw]`]. In a hover the four motors share the weight:
+[`[$M]/4 = [$hover]`] g each.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

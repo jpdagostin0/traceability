@@ -1,0 +1,253 @@
+% Written for Traceability: a parametric quadcopter with its bill of
+% materials and assembly instructions. CC BY-NC-SA 4.0, see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{booktabs}
+
+\title{A 5-Inch Quadcopter, Designed in Code}
+\author{Engineering Projects, Project 1}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+This project is a racing quadcopter of the common ``5-inch'' class, designed
+as a program rather than drawn. One table of parameters fixes the wheelbase,
+the plate and arm sizes, the motors, propellers and battery; a small CAD
+module turns it into parts made of solids, places the parts in an assembly
+and derives everything else from that model: the masses of the carbon parts,
+the bill of materials, the centre of mass, the gap between the propellers,
+the thrust-to-weight ratio and an estimate of the hover time. Every number in
+this text that comes from the model is read live from the scene, so it stays
+true when the design changes. The second half is the build: eight assembly
+steps, each with a figure of that step in the model.
+\end{abstract}
+
+\section{The design is a program}\label{sec:design}
+Mechanical CAD programs such as FreeCAD or SolidWorks are \emph{parametric}:
+a part is a recipe of sketches and features driven by named dimensions, and
+changing a dimension rebuilds everything that depends on it. Code-CAD tools
+such as OpenSCAD and CadQuery write the same recipe as a program. This project
+does it in three Lua files next to the scene:
+
+\begin{description}
+\item[\texttt{params.lua}] the design parameters, a single table;
+\item[\texttt{cad.lua}] a small CAD kernel: solids with known volumes, parts
+  made of solids, assemblies of placed parts, mass properties and the bill of
+  materials;
+\item[\texttt{drone.lua}] the quadcopter itself: each part and where it goes,
+  written in terms of the parameters.
+\end{description}
+
+The parameters that shape the frame are in Table~\ref{tab:params}. Everything
+else is derived. The arms reach half the wheelbase from the centre, so the
+motors sit on the corners of a square whose diagonal is the wheelbase; the
+standoffs set the gap between the plates, and the stack posts follow the
+standard 30.5~mm mounting pattern of the electronics.
+
+\begin{table}
+\caption{The main design parameters in \texttt{params.lua}.}\label{tab:params}
+\centering
+\begin{tabular}{llr}
+\toprule
+Parameter & Meaning & Value \\
+\midrule
+\texttt{wheelbase} & motor-to-motor diagonal & 220 mm \\
+\texttt{arm} & arm width and thickness & 12 x 5 mm \\
+\texttt{bottom} & bottom plate & 42 x 120 x 2.5 mm \\
+\texttt{top} & top plate & 36 x 110 x 2 mm \\
+\texttt{standoff.height} & gap between the plates & 30 mm \\
+\texttt{prop.diameter} & propeller diameter & 5.1 in \\
+\texttt{battery.offset} & battery position, forwards & 0 mm \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\pview[time=2]
+
+A part is a list of placed solids (boxes, cylinders, cones, spheres) and
+either a \emph{density}, for parts cut from stock, or a catalogue
+\emph{mass}, for parts that are bought. The CAD module knows each solid's
+volume exactly, so the mass of a made part is
+\begin{equation}\label{eq:mass}
+  m = \rho \sum_i V_i ,
+\end{equation}
+summed over its solids. The bottom plate, for example, is one box of
+$42 \times 120 \times 2.5~\text{mm} = 12.6~\text{cm}^3$ of carbon fibre
+($\rho = 1.6~\text{g/cm}^3$), which makes $20.2$~g. An arm is a bar and a
+round motor pad; the bar stops exactly where the pad's circle is as wide as
+the arm, so the two solids touch without overlapping and no volume is counted
+twice.
+
+\section{Bill of materials}\label{sec:bom}
+The bill of materials is not written by hand: \texttt{asm:bom()} walks the
+assembly, counts the instances of each part and multiplies by the unit mass.
+The scene prints it to the Console when it loads, and the masses in
+Table~\ref{tab:bom} are read from the scene. Items are numbered in the order
+the build first uses them; the same numbers label the exploded view in
+Section~\ref{sec:exploded}.
+
+\begin{table}
+\caption{Bill of materials. Masses in grams for the whole line.}\label{tab:bom}
+\centering
+\begin{tabular}{rrlll}
+\toprule
+\# & Qty & Part & Specification & Mass \\
+\midrule
+1 & 1 & Bottom plate & 42 x 120 mm, 2.5 mm carbon & \ptrack{m-bottom} \\
+2 & 4 & Arm & 110 mm reach, 12 x 5 mm carbon & \ptrack{m-arm} \\
+3 & 12 & M3 x 8 screw & steel socket head & \ptrack{m-m3x8} \\
+4 & 4 & Standoff & M3, 30 mm aluminium & \ptrack{m-standoff} \\
+5 & 4 & Stack post & M3 nylon, 18 mm & \ptrack{m-post} \\
+6 & 2 & Camera side plate & 28 x 30 mm, 2 mm carbon & \ptrack{m-side} \\
+7 & 4 & Motor & 2207, 1950 KV & \ptrack{m-motor} \\
+8 & 16 & M3 x 6 screw & steel socket head & \ptrack{m-m3x6} \\
+9 & 1 & ESC & 4-in-1, 45 A, 30.5 mm & \ptrack{m-esc} \\
+10 & 1 & Flight controller & F7, 30.5 mm & \ptrack{m-fc} \\
+11 & 1 & Receiver & ELRS 2.4 GHz & \ptrack{m-rx} \\
+12 & 1 & FPV camera & 19 mm micro & \ptrack{m-camera} \\
+13 & 1 & Video transmitter & 5.8 GHz, 20 x 30 mm & \ptrack{m-vtx} \\
+14 & 1 & Antenna & 5.8 GHz lollipop & \ptrack{m-antenna} \\
+15 & 1 & Top plate & 36 x 110 mm, 2 mm carbon & \ptrack{m-top} \\
+16 & 1 & Battery pad & rubber, 30 x 65 mm & \ptrack{m-pad} \\
+17 & 1 & Battery & 6S 1100 mAh LiPo & \ptrack{m-battery} \\
+18 & 1 & Battery strap & Kevlar, 20 mm & \ptrack{m-strap} \\
+19 & 2 & Propeller, CW & 5.1 x 4.3 x 3 & \ptrack{m-prop-cw} \\
+20 & 2 & Propeller, CCW & 5.1 x 4.3 x 3 & \ptrack{m-prop-ccw} \\
+21 & 4 & Prop nut & M5 locknut & \ptrack{m-nut} \\
+\midrule
+\multicolumn{4}{r}{All-up mass} & \ptrack{auw} \\
+\multicolumn{4}{r}{of which made parts (frame)} & \ptrack{frame} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The battery and the four motors are two thirds of the mass; the whole carbon
+frame is about a fifth. That is typical of the class, and it is why the
+battery's position matters more than anything else for the balance.
+
+\section{Design checks}\label{sec:checks}
+A parametric model is worth having because it can be checked every time it
+changes. The scene computes four numbers on load and prints a warning to the
+Console when one of them is out of bounds.
+
+\paragraph{Propeller clearance.} Neighbouring motors are one side of the
+square apart, $s = w/\sqrt{2}$ for wheelbase $w$, and their propellers reach
+towards each other by half a diameter each, so the tips miss each other by
+\begin{equation}\label{eq:clearance}
+  c = \frac{w}{\sqrt{2}} - D .
+\end{equation}
+Here $s = \ptrack{spacing}$~mm and $D = 5.1 \cdot 25.4 = 129.5$~mm, so
+$c = \ptrack{clearance}$~mm. Below about 5~mm the props hit each other as the
+frame flexes; the scene warns.
+
+\paragraph{Centre of mass.} The quadcopter balances when its centre of mass
+lies on the vertical line through the middle of the four motors. The model
+places every part, so the centre of mass is the mass-weighted mean of the part
+centres,
+\begin{equation}\label{eq:cg}
+  \mathbf{r}_{\text{cm}} = \frac{\sum_k m_k \mathbf{r}_k}{\sum_k m_k} .
+\end{equation}
+It is the yellow dot in the overview: $\ptrack{cgz}$~mm forwards and
+$\ptrack{cgy}$~mm above the bottom plate. The camera at the front and the
+transmitter and antenna at the back nearly cancel, so the battery belongs in
+the middle; moving its 185~g by 10~mm would move the centre of mass by
+$185 \cdot 10 / \ptrack{auw} \approx 3.8$~mm.
+
+\paragraph{Thrust to weight.} The motor's thrust table gives 1400~g per motor
+at full throttle with these propellers on 6 cells, so the ratio is
+$4 \cdot 1400 / \ptrack{auw} = \ptrack{tw}$. Racing and freestyle
+quadcopters fly at 8 to 12.
+
+\paragraph{Hover time.} Momentum theory gives the least power a rotor of disc
+area $A$ needs to hold up a thrust $T$ in air of density $\rho$:
+\begin{equation}\label{eq:hover}
+  P_{\text{ideal}} = \frac{T^{3/2}}{\sqrt{2 \rho A}} .
+\end{equation}
+In a hover each rotor carries a quarter of the weight. The four ideal rotors
+would need $\ptrack{ideal}$~W; a small propeller reaches a figure of merit of
+about 0.45 and the motors and ESC about 70\% efficiency, so the battery
+supplies about $\ptrack{power}$~W. The battery stores
+$6 \cdot 3.7~\text{V} \cdot 1.1~\text{Ah} = \ptrack{energy}$~Wh; using 80\%
+of it gives a hover time of $\ptrack{minutes}$ minutes. Flying fast uses
+several times the hover power, which is why real flights of this class last
+three to five minutes.
+
+\pview[time=43.5]
+
+\section{Assembly}\label{sec:assembly}
+Tools: 2 and 2.5~mm hex drivers, an 8~mm nut driver for the propeller nuts,
+blue threadlocker. Each step below shows the parts it adds, numbered as in
+Table~\ref{tab:bom}; click a figure to play the step in the model.
+
+\begin{enumerate}
+\item \textbf{Frame.} Lay the four arms (2) on the bottom plate (1), motor
+  pads outwards, and fix each with two M3~x~8 screws (3) from below. Tighten
+  them crosswise so the arms seat flat.
+
+  \pview[time=7.5]
+
+\item \textbf{Standoffs and stack posts.} Screw the four aluminium standoffs
+  (4) onto the plate and the four nylon stack posts (5) through the arms on the
+  30.5~mm pattern. Fit the two camera side plates (6) at the front.
+
+  \pview[time=12]
+
+\item \textbf{Motors.} Seat each motor (7) on its arm pad with the wires
+  facing the centre and fix it with four M3~x~6 screws (8) from below, with
+  threadlocker. Use screws no longer than 6~mm: longer ones reach the motor
+  windings and short them.
+
+  \pview[time=16.5]
+
+\item \textbf{Electronics stack.} Solder the motor wires to the ESC (9), then
+  mount it on the stack posts with its soft grommets, and the flight controller
+  (10) above it, arrow forwards. The receiver (11) goes behind the stack.
+
+  \pview[time=21]
+
+\item \textbf{Camera and video.} Clamp the camera (12) between the side
+  plates, tilted up 25 degrees: the faster you fly, the more the quadcopter
+  leans forwards, and the tilt keeps the horizon in view. The video
+  transmitter (13) sits at the back under the top plate, and the antenna (14)
+  leaves the frame at 45 degrees, away from the propellers.
+
+  \pview[time=25.5]
+
+\item \textbf{Top plate.} Close the frame with the top plate (15) and four
+  more M3~x~8 screws (3) into the standoffs.
+
+  \pview[time=30]
+
+\item \textbf{Battery.} Stick the rubber pad (16) on the top plate, set the
+  battery (17) on it centred over the motors, and pull the strap (18) tight.
+  Check the balance on two fingertips under the arms.
+
+  \pview[time=34.5]
+
+\item \textbf{Propellers.} Last, and only after the motor directions are set
+  in the ESC: the propellers spin \emph{outwards} at the front, so the front
+  right and back left motors take clockwise propellers (19, blue) and the
+  other two counter-clockwise ones (20, pink). Tighten each M5 nut (21) firmly; the arrows over
+  the motors show the directions.
+
+  \pview[time=39]
+\end{enumerate}
+
+\section{Exploded view}\label{sec:exploded}
+An exploded view separates the parts along the directions they were
+assembled in, so each one can be seen and matched to its item number in
+Table~\ref{tab:bom}. In the model every part instance carries its own
+explosion vector, set in \texttt{drone.lua} next to its position; the same
+vectors make the parts fly in during the assembly steps.
+
+\pview[time=49]
+
+\section*{Exercises}
+\pgproblem{thrust-to-weight}
+\pgproblem{prop-clearance}
+\pgproblem{battery-balance}
+\pgproblem{hover-time}
+
+\end{document}
