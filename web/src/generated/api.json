@@ -3934,7 +3934,51 @@
               ],
               "source": {
                 "file": "crates/script/src/api/text.rs",
-                "line": 30
+                "line": 31
+              }
+            },
+            {
+              "id": "pipeline.text.bounds",
+              "name": "pipeline.text.bounds",
+              "kind": "function",
+              "signature": "pipeline.text.bounds(text, size)",
+              "brief": "The box of the text's ink, relative to its start on the baseline.",
+              "description": "Unlike `measure` this says where the ink lies: invisible parts\n(`\\\\phantom{...}`) take their space without ink, so the box of\n`'$a + \\\\phantom{b}$'` is the box of `a +` within the layout of\n`a + b`. `pl:text` centres the ink box on the point it draws at.",
+              "params": [
+                {
+                  "name": "text",
+                  "type": "string",
+                  "optional": false,
+                  "description": "Text with inline TeX between dollar signs."
+                },
+                {
+                  "name": "size",
+                  "type": "number",
+                  "optional": true,
+                  "description": "One em in world units, as `pl:text`'s `size`."
+                }
+              ],
+              "returns": [
+                {
+                  "type": "number",
+                  "description": "Left edge in world units."
+                },
+                {
+                  "type": "number",
+                  "description": "Bottom edge (below the baseline is negative)."
+                },
+                {
+                  "type": "number",
+                  "description": "Right edge."
+                },
+                {
+                  "type": "number",
+                  "description": "Top edge."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/api/text.rs",
+                "line": 51
               }
             }
           ]
@@ -4170,7 +4214,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 44
+                "line": 46
               }
             },
             {
@@ -4189,7 +4233,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 54
+                "line": 56
               }
             },
             {
@@ -4208,7 +4252,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 60
+                "line": 62
               }
             },
             {
@@ -4227,7 +4271,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 66
+                "line": 68
               }
             },
             {
@@ -4246,7 +4290,26 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 72
+                "line": 74
+              }
+            },
+            {
+              "id": "Config.timeline.sections",
+              "name": "Config.timeline.sections",
+              "kind": "field",
+              "signature": "Config.timeline.sections",
+              "brief": "Named sections of the timeline, shown as ticks on its bar.",
+              "description": "A list of `{ time = 95, name = 'Unwrapping the rings' }` (seconds),\noptionally with `source`: the time in the adapted video where the\nsection starts, which caption retiming tools read. Long scenes use\nthem so viewers can find their way; manim scenes set them with\n`scene:section(name)`.",
+              "params": [],
+              "returns": [
+                {
+                  "type": "table[]",
+                  "description": "Defaults to `{}`, sorted by time when read."
+                }
+              ],
+              "source": {
+                "file": "crates/script/src/config.rs",
+                "line": 86
               }
             },
             {
@@ -4265,7 +4328,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 81
+                "line": 95
               }
             },
             {
@@ -4284,7 +4347,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 91
+                "line": 105
               }
             },
             {
@@ -4303,7 +4366,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 109
+                "line": 123
               }
             },
             {
@@ -4322,7 +4385,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 128
+                "line": 142
               }
             },
             {
@@ -4341,7 +4404,7 @@
               ],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 144
+                "line": 158
               }
             }
           ]
@@ -7651,6 +7714,62 @@
               }
             },
             {
+              "id": "pipeline_script.Section",
+              "name": "Section",
+              "kind": "struct",
+              "signature": "pub struct Section {\n    pub time: f64,\n    pub name: String,\n    pub source: Option<f64>,\n}",
+              "brief": "A named section starting at a time on the timeline.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/config/sections.rs",
+                "line": 10
+              }
+            },
+            {
+              "id": "pipeline_script.Section.time",
+              "name": "Section::time",
+              "kind": "field",
+              "signature": "pub time: f64",
+              "brief": "Seconds from the start of the timeline.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/config/sections.rs",
+                "line": 12
+              }
+            },
+            {
+              "id": "pipeline_script.Section.name",
+              "name": "Section::name",
+              "kind": "field",
+              "signature": "pub name: String",
+              "brief": "What the timeline shows for it.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/config/sections.rs",
+                "line": 14
+              }
+            },
+            {
+              "id": "pipeline_script.Section.source",
+              "name": "Section::source",
+              "kind": "field",
+              "signature": "pub source: Option<f64>",
+              "brief": "Where the section starts in the video the scene adapts, in seconds; tools that retime the video's captions onto the scene read it.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/config/sections.rs",
+                "line": 17
+              }
+            },
+            {
               "id": "pipeline_script.Projection",
               "name": "Projection",
               "kind": "enum",
@@ -7773,7 +7892,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 22
+                "line": 24
               }
             },
             {
@@ -7787,7 +7906,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 24
+                "line": 26
               }
             },
             {
@@ -7801,7 +7920,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 26
+                "line": 28
               }
             },
             {
@@ -7815,7 +7934,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 28
+                "line": 30
               }
             },
             {
@@ -7829,7 +7948,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 30
+                "line": 32
               }
             },
             {
@@ -7843,21 +7962,21 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 32
+                "line": 34
               }
             },
             {
               "id": "pipeline_script.Config",
               "name": "Config",
               "kind": "struct",
-              "signature": "pub struct Config {\n    pub title: String,\n    pub description: String,\n    pub duration: f64,\n    pub fps: f64,\n    pub looping: bool,\n    pub segments: Grid,\n    pub auto_annotate: bool,\n    pub annotations: AutoOptions,\n    pub camera: Vec<CameraKey>,\n    pub view: ViewOptions,\n    pub params: Vec<Param>,\n}",
+              "signature": "pub struct Config {\n    pub title: String,\n    pub description: String,\n    pub duration: f64,\n    pub fps: f64,\n    pub looping: bool,\n    pub sections: Vec<Section>,\n    pub segments: Grid,\n    pub auto_annotate: bool,\n    pub annotations: AutoOptions,\n    pub camera: Vec<CameraKey>,\n    pub view: ViewOptions,\n    pub params: Vec<Param>,\n}",
               "brief": "Script settings gathered by pipeline.conf.",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 37
+                "line": 39
               }
             },
             {
@@ -7871,7 +7990,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/config.rs",
-                "line": 94
+                "line": 108
               }
             },
             {
@@ -9593,7 +9712,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 24
+                "line": 31
               }
             },
             {
@@ -9607,7 +9726,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 28
+                "line": 35
               }
             },
             {
@@ -9621,7 +9740,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 30
+                "line": 37
               }
             },
             {
@@ -9635,7 +9754,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 32
+                "line": 39
               }
             },
             {
@@ -9649,7 +9768,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 37
+                "line": 44
               }
             },
             {
@@ -9663,7 +9782,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 39
+                "line": 46
               }
             },
             {
@@ -9677,7 +9796,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 41
+                "line": 48
               }
             },
             {
@@ -9691,7 +9810,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 43
+                "line": 50
               }
             },
             {
@@ -9705,7 +9824,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 48
+                "line": 55
               }
             },
             {
@@ -9719,7 +9838,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 50
+                "line": 57
               }
             },
             {
@@ -9733,7 +9852,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 52
+                "line": 59
               }
             },
             {
@@ -9747,7 +9866,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 70
+                "line": 77
               }
             },
             {
@@ -9761,7 +9880,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 87
+                "line": 94
               }
             },
             {
@@ -9775,7 +9894,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 99
+                "line": 106
               }
             },
             {
@@ -9789,7 +9908,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 106
+                "line": 113
               }
             },
             {
@@ -9803,7 +9922,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 115
+                "line": 122
               }
             },
             {
@@ -9817,7 +9936,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 121
+                "line": 128
               }
             },
             {
@@ -9831,7 +9950,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 128
+                "line": 135
               }
             },
             {
@@ -9845,7 +9964,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 137
+                "line": 144
               }
             },
             {
@@ -9859,7 +9978,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 150
+                "line": 157
               }
             },
             {
@@ -9873,7 +9992,21 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 179
+                "line": 186
+              }
+            },
+            {
+              "id": "pipeline_script.Runtime.memory",
+              "name": "Runtime::memory",
+              "kind": "method",
+              "signature": "pub fn memory(&self) -> usize",
+              "brief": "Bytes the loaded script's Lua heap uses now (0 with no script); the heap may grow to 256 MiB.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/script/src/runtime.rs",
+                "line": 197
               }
             },
             {
@@ -9887,7 +10020,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/runtime.rs",
-                "line": 189
+                "line": 202
               }
             },
             {
