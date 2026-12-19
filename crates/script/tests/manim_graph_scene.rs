@@ -253,3 +253,20 @@ fn solid_vertical_lines_and_screen_slopes() {
     assert_eq!(logs[2], "0.000");
     assert_eq!(logs[3], "true");
 }
+
+#[test]
+fn vertical_line_combs_reach_the_graph() {
+    let (_, logs) = run(r#"
+        local axes = m.GraphAxes({ x_min = -1, x_max = 4, y_max = 3 })
+        local graph = axes:get_graph(function(x) return x * x / 4 end, { x_range = { -1, 4 } })
+        local lines = axes:get_vertical_lines_to_graph(graph, { x_min = 0, x_max = 2, num_lines = 5 })
+        print(lines:len())
+        local last = lines[5]
+        local tx, ty = axes:point_to_coords(last:get_end())
+        local _, by = axes:point_to_coords(last:get_start())
+        print(string.format('%.2f %.2f %.2f', tx, ty, by))
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "5");
+    assert_eq!(logs[1], "2.00 1.00 0.00");
+}

@@ -21,6 +21,16 @@ function Mobject:shift_onto_screen(buff)
   return self
 end
 
+--- Scales the submobjects' places about the centre by `factor` (1.5),
+--- keeping each one's size (manim's `space_out_submobjects`).
+function Mobject:space_out_submobjects(factor)
+  factor = factor or 1.5
+  local center = self:get_center()
+  self:scale(factor, { about_point = center })
+  for _, sub in ipairs(self.submobjects) do sub:scale(1 / factor) end
+  return self
+end
+
 --- Puts `...` first among the submobjects (drawn underneath the rest).
 function Mobject:add_to_back(...)
   local front = { ... }

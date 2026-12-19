@@ -142,3 +142,36 @@ fn regular_polygons_take_manim_keywords_and_fill() {
     "#);
     assert_eq!(logs[0], "3\t1\t0");
 }
+
+#[test]
+fn sections_while_skipping_are_dropped() {
+    let (_, logs) = run(r#"
+        local scene = m.Scene()
+        scene:section('a', { source = 0 })
+        scene:wait(2)
+        scene:force_skipping()
+        scene:section('replayed', { source = 100 })
+        scene:revert_to_original_skipping_status()
+        scene:section('b', { source = 5 })
+        print(#scene.sections, scene.sections[2].name, scene:duration())
+        scene:install()
+    "#);
+    assert_eq!(logs[0], "2\tb\t5");
+}
+
+#[test]
+fn updaters_end_where_the_rate_function_ends() {
+    let (_, logs) = run(r#"
+        local scene = m.Scene()
+        local dot = m.Dot(m.ORIGIN)
+        scene:add(dot)
+        scene:play(m.UpdateFromAlphaFunc(dot, function(d, a) d:move_to(m.RIGHT * (2 * a)) end,
+          { rate_func = m.there_and_back }))
+        print(dot:get_center()[1])
+        scene:play(m.UpdateFromAlphaFunc(dot, function(d, a) d:move_to(m.RIGHT * (2 * a)) end))
+        print(dot:get_center()[1])
+        scene:install()
+    "#);
+    assert_eq!(logs[0], "0");
+    assert_eq!(logs[1], "2");
+}

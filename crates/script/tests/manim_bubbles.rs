@@ -76,3 +76,23 @@ fn a_pi_creature_scene_says_thinks_and_changes_mode() {
     assert_eq!(logs[2], "true");
     assert_eq!(logs[3], "true");
 }
+
+#[test]
+fn laptop_and_lone_creature_bubbles() {
+    let (_, logs) = run(r#"
+        local scene = m.Scene()
+        local laptop = m.Laptop({ width = 2 })
+        print(laptop.screen ~= nil, laptop:get_width() > 2)
+        local morty = m.Mortimer()
+        scene:add(morty)
+        local says = m.PiCreatureSays(morty, 'Hello')
+        scene:play(says)
+        print(morty.bubble ~= nil, scene:duration())
+        scene:play(m.RemovePiCreatureBubble(morty))
+        print(morty.bubble == nil, scene:duration())
+        scene:install()
+    "#);
+    assert_eq!(logs[0], "true\ttrue");
+    assert_eq!(logs[1], "true\t1.5");
+    assert_eq!(logs[2], "true\t2.5");
+}

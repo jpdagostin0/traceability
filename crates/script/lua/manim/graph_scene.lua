@@ -126,7 +126,10 @@ function Axes:get_vertical_line_to_graph(x, graph, opts)
   if type(make) == 'string' then make = M[make] end
   local y = graph.underlying_function(x)
   if y ~= y then y = 0 end
-  return make(self:c2p(x, 0), self:c2p(x, y), { color = opts.color or graph:get_color(),
+  local bottom, top = self:c2p(x, 0), self:c2p(x, y)
+  -- A zero-length line has no direction to draw or grow along.
+  if y == 0 then top = bottom + I.vec(0, 1e-4, 0) end
+  return make(bottom, top, { color = opts.color or graph:get_color(),
     stroke_width = opts.stroke_width, dash_length = opts.dash_length })
 end
 

@@ -334,6 +334,14 @@ function Mobject:become(other) end
 ---@param opts? { tip_length?: number, at_start?: boolean }
 ---@return self
 function Mobject:add_tip(opts) end
+---Shifts the mobject back inside the frame, `buff` from any edge it crossed.
+---@param buff? number
+---@return self
+function Mobject:shift_onto_screen(buff) end
+---Spreads the submobjects' places about the centre by `factor` (1.5), sizes kept.
+---@param factor? number
+---@return self
+function Mobject:space_out_submobjects(factor) end
 
 ---@class manim.NumberLine: manim.Mobject
 ---@field x_min number
@@ -480,6 +488,11 @@ function Axes:get_graph_label(graph, label, opts) end
 ---@param opts? manim.StyleOpts|{ dx?: number }
 ---@return manim.Mobject
 function Axes:get_derivative_graph(graph, opts) end
+---GraphScene's comb of `num_lines` vertical lines from the x axis up to `graph`.
+---@param graph manim.Mobject
+---@param opts? { x_min?: number, x_max?: number, num_lines?: number, stroke_width?: number, color?: manim.Color }
+---@return manim.Mobject
+function Axes:get_vertical_lines_to_graph(graph, opts) end
 ---@param graph manim.Mobject
 ---@param opts? { x_range?: number[], color?: manim.Color, fill_opacity?: number }
 ---@return manim.Mobject

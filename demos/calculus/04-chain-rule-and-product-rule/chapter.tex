@@ -1,6 +1,8 @@
 % Adapted from 3Blue1Brown's "Visualizing the chain rule and product rule"
 % (Essence of Calculus, chapter 4; scenes in _2017/eoc/chapter4.py of
-% github.com/3b1b/videos). CC BY-NC-SA 4.0, see demos/LICENSE.
+% github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes
+% and narration.vtt is the video's captions retimed onto it.
+% CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -21,6 +23,9 @@ both change; compositions are chains of number lines, each of which stretches
 a small nudge by its own factor.
 \end{abstract}
 
+The scene beside the text is a port of the video, in its order: the sum
+rule, the box for products, the three number lines for compositions.
+
 \section{Sums}\label{sec:sum}
 Let $f(x) = g(x) + h(x)$, for example $\sin x + x^2$. Draw the graph of $f$ by
 stacking, above each $x$, a bar of height $h(x)$ on top of a bar of height
@@ -35,11 +40,11 @@ the same factor: $\frac{d}{dx}\,c\,g(x) = c\,\frac{dg}{dx}$.
 
 \section{Products as areas}\label{sec:product}
 For a product, the right picture is no longer a graph but an area. Let
-$f(x) = \sin(x)\,x^2$ be the area of a box of width $\sin x$ and height $x^2$
-(Figure~\ref{fig:product}). Increasing $x$ by $dx$ changes both sides at once:
+$f(x) = \sin(x)\,x^2$ be the area of a box of width $\sin x$ and height $x^2$,
+hanging from its top left corner (Figure~\ref{fig:product}). Increasing $x$ by $dx$ changes both sides at once:
 the width grows by $d(\sin x)$ and the height by $d(x^2)$. The box gains
 \begin{itemize}
-  \item a strip along the top, of area $\sin(x)\,d(x^2)$;
+  \item a strip along the bottom, of area $\sin(x)\,d(x^2)$;
   \item a strip along the side, of area $x^2\,d(\sin x)$;
   \item a corner of area $d(\sin x)\,d(x^2)$, a product of two small
     changes, hence negligible.
@@ -47,9 +52,10 @@ the width grows by $d(\sin x)$ and the height by $d(x^2)$. The box gains
 
 \begin{figure}
   \centering
-  \pview[time=8.5, width=0.8]
-  \caption{The box of width $\sin x$ and height $x^2$ at $x = 1$, nudged by
-    $dx = 0.15$: the top strip (red), the side strip (green) and the corner.}
+  \pview[time=401, width=0.8]
+  \caption{The box of width $\sin x$ and height $x^2$ at $x = 0.75$, nudged by
+    $dx = 0.1$: the bottom strip, the side strip and the corner (green), and
+    $df$ written out as their areas.}
   \label{fig:product}
 \end{figure}
 
@@ -63,27 +69,29 @@ Mnemonic: \emph{left d-right plus right d-left}.
 
 For our box, $\frac{d}{dx}\sin(x)\,x^2 = \sin(x)\cdot 2x + x^2\cos(x)$.
 
-\textbf{Worked example.} At $x = 1$, $\sin 1 = 0.8415$ and $\cos 1 = 0.5403$,
-so the rule gives $f'(1) = 0.8415 \cdot 2 + 1 \cdot 0.5403 = 2.2232$. With the
-exaggerated nudge $dx = 0.15$ in the scene, the top strip has area
-$0.8415 \cdot (1.15^2 - 1) = 0.2714$, the side strip
-$1 \cdot (\sin 1.15 - \sin 1) = 0.0713$, and the box grows in total by
-$0.3657$; the corner, $0.0230$, is still visible. With $dx = 0.02$ the strips
-are $0.0340$ and $0.0106$, the total is $0.0451$, and the corner has shrunk to
-$0.0004$. The ratio $0.0451 / 0.02 = 2.253$ is close to $2.2232$
+\textbf{Worked example.} At $x = 0.75$, $\sin 0.75 = 0.6816$ and
+$\cos 0.75 = 0.7317$, so the rule gives
+$f'(0.75) = 0.6816 \cdot 1.5 + 0.5625 \cdot 0.7317 = 1.4340$. With the
+exaggerated nudge $dx = 0.1$ in the scene, the bottom strip has area
+$0.6816 \cdot (0.85^2 - 0.75^2) = 0.1091$, the side strip
+$0.5625 \cdot (\sin 0.85 - \sin 0.75) = 0.0392$, and the corner, $0.0111$, is
+still visible; the box grows by $0.1594$ in all. With $dx = 0.01$ the strips
+are $0.0103$ and $0.0041$ and the corner has shrunk to $0.0001$. The ratio
+$0.0145 / 0.01 = 1.450$ is close to $1.4340$
 (Figure~\ref{fig:product-small}).
 
 \begin{figure}
   \centering
-  \pview[time=13, width=0.8]
-  \caption{With $dx = 0.02$ the strips are thin and the corner is invisible.}
+  \pview[time=415, width=0.8]
+  \caption{With $dx = 0.01$ the strips are thin and the corner is invisible.}
   \label{fig:product-small}
 \end{figure}
 
 \section{Compositions as chains of number lines}\label{sec:chain}
 Now consider $f(x) = \sin(x^2)$: first square, then take the sine. A graph
 does not show the two steps separately, so draw three number lines instead,
-one for $x$, one for $u = x^2$, and one for $\sin(u)$ (Figure~\ref{fig:chain}).
+one for $x$, one for $u = x^2$, and one for $\sin(u)$ (Figure~\ref{fig:chain});
+the scene calls $u$ by the name $h$.
 A point $x$ on the first line goes to $u = x^2$ on the second and to
 $\sin(u)$ on the third.
 
@@ -98,9 +106,10 @@ the factor $\cos u$. Stretching twice multiplies the factors:
 
 \begin{figure}
   \centering
-  \pview[time=24, width=0.8]
-  \caption{The nudge $dx = 0.1$ at $x = 1.5$ (yellow) becomes $d(x^2) = 0.31$
-    (red) and then $d\sin(x^2) = -0.229$ (green).}
+  \pview[time=718, width=0.8]
+  \caption{The nudge $dx = 0.1$ at $x = 1.5$ on the top line becomes
+    $d(x^2) = 0.31$ on the second (green) and $d(\sin(x^2)) = -0.229$ on the
+    third (blue), to the left.}
   \label{fig:chain}
 \end{figure}
 
@@ -125,14 +134,14 @@ the sine is decreasing. In the scene, $dx = 0.1$ moves $u$ by exactly
 $1.6^2 - 2.25 = 0.31$, against the estimate $2x\,dx = 0.3$, and moves
 $\sin u$ by $\sin 2.56 - \sin 2.25 = -0.2287$. The ratio $-2.287$ approaches
 $-1.885$ as $dx$ shrinks: $-1.926$ for $dx = 0.01$, $-1.905$ for
-$dx = 0.005$. At $x = 0.8$ the rule gives $\cos(0.64) \cdot 1.6 = 1.283$
-(Figure~\ref{fig:chain-small}).
+$dx = 0.005$. At $x = 0.8$ the rule gives $\cos(0.64) \cdot 1.6 = 1.283$.
+In Leibniz's form the two $dh$ cancel (Figure~\ref{fig:chain-small}).
 
 \begin{figure}
   \centering
-  \pview[time=32, width=0.8]
-  \caption{At $x = 0.8$ with $dx = 0.005$: the measured ratio $1.284$ against
-    $\cos(x^2)\,2x = 1.283$.}
+  \pview[time=900, width=0.8]
+  \caption{$\frac{dg}{dh}\,\frac{dh}{dx} = \frac{dg}{dx}$: the $dh$ cancel,
+    and that is more than a notational trick.}
   \label{fig:chain-small}
 \end{figure}
 

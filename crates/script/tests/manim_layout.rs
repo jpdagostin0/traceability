@@ -36,3 +36,24 @@ fn unit_interval_and_screen_helpers() {
     assert_eq!(logs[2], "true\ttrue");
     assert_eq!(logs[3], "5\t0.00");
 }
+
+#[test]
+fn shift_onto_screen_and_space_out() {
+    let logs = run(r#"
+        local sq = m.Square({ side_length = 1 }):move_to(m.vec(8, -5, 0))
+        sq:shift_onto_screen()
+        local c = sq:get_center()
+        print(string.format('%.2f %.2f', c[1], c[2]))
+        local inside = m.Square({ side_length = 1 })
+        inside:shift_onto_screen()
+        print(inside:get_center()[1])
+        local g = m.VGroup(m.Square({ side_length = 1 }), m.Square({ side_length = 1 }):shift(m.RIGHT * 2))
+        g:space_out_submobjects(2)
+        print(string.format('%.2f %.2f %.2f', g[1]:get_width(), g[1]:get_center()[1], g[2]:get_center()[1]))
+        function pipeline.draw() end
+    "#);
+    // The frame is 14.22 x 8: the square's right edge lands 0.5 inside.
+    assert_eq!(logs[0], "6.11 -3.00");
+    assert_eq!(logs[1], "0");
+    assert_eq!(logs[2], "1.00 -1.00 3.00");
+}
