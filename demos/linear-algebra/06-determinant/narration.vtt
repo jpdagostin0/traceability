@@ -1,34 +1,259 @@
 WEBVTT
 
-00:00.200 --> 00:02.800
-The yellow unit square has area one.
+00:11.980 --> 00:13.000
+Hello, hello again.
 
-00:02.900 --> 00:04.800
-Watch the area under A.
+00:13.520 --> 00:19.328
+So moving forward, I'll be assuming that you have a visual understanding of linear transformations and how they're represented with matrices,
 
-00:04.900 --> 00:07.900
-It triples: the determinant of A is three.
+00:19.328 --> 00:22.044
+the way that I've been talking about in the last few videos.
 
-00:08.600 --> 00:11.200
-Under B, the square flattens out.
+00:22.660 --> 00:31.226
+If you think about a couple of these linear transformations, you might notice how some of them seem to stretch space out, while others squish it on in.
 
-00:11.300 --> 00:13.800
-Then space flips: the area turns negative.
+00:32.140 --> 00:39.920
+One thing that turns out to be pretty useful for understanding one of these transformations is to measure exactly how much it stretches or squishes things.
 
-00:13.900 --> 00:17.000
-Determinant minus two: twice the area, flipped.
+00:40.520 --> 00:46.820
+More specifically, to measure the factor by which the area of a given region increases or decreases.
 
-00:17.200 --> 00:20.000
-Now tilt into three dimensions.
+00:48.180 --> 00:51.880
+For example, look at the matrix with columns (3, 0) and (0, 2).
 
-00:20.100 --> 00:22.300
-k hat completes the unit cube.
+00:52.320 --> 00:57.180
+It scales i-hat by a factor of 3 and scales j-hat by a factor of 2.
 
-00:22.400 --> 00:26.300
-C turns the cube into a slanted box.
+00:57.700 --> 01:08.520
+Now, if we focus our attention on the 1 by 1 square whose bottom sits on i-hat and whose left side sits on j-hat, after the transformation, this turns into a 2 by 3 rectangle.
 
-00:26.400 --> 00:29.400
-Its volume is two: the determinant of C.
+01:09.380 --> 01:18.280
+Since this region started out with area 1 and ended up with area 6, we can say the linear transformation has scaled its area by a factor of 6.
 
-00:29.800 --> 00:32.000
-Determinants scale volume, just like area.
+01:19.180 --> 01:27.100
+Compare that to a shear, whose matrix has columns (1, 0) and (1, 1), meaning i-hat stays in place and j-hat moves over to (1, 1).
+
+01:28.000 --> 01:36.112
+That same unit square determined by i-hat and j-hat gets slanted and turned into a parallelogram, but the area of that parallelogram is still 1,
+
+01:36.112 --> 01:39.380
+since its base and height each continue to have length 1.
+
+01:40.180 --> 01:46.620
+So even though this transformation smushes things about, it seems to leave areas unchanged, at least in the case of that 1 unit square.
+
+01:47.820 --> 01:56.520
+Actually though, if you know how much the area of that one single unit square changes, it can tell you how the area of any possible region in space changes.
+
+01:57.300 --> 02:04.580
+For starters, notice that whatever happens to one square in the grid has to happen to any other square in the grid, no matter the size.
+
+02:05.340 --> 02:09.000
+This follows from the fact that grid lines remain parallel and evenly spaced.
+
+02:09.760 --> 02:16.000
+Then, any shape that's not a grid square can be approximated by grid squares pretty well, with arbitrarily good approximations if you use small enough grid squares.
+
+02:18.940 --> 02:29.820
+So, since the areas of all those tiny grid squares are being scaled by some single amount, the area of the blob as a whole will also be scaled by that same single amount.
+
+02:30.900 --> 02:39.120
+This very special scaling factor, the factor by which a linear transformation changes any area, is called the determinant of that transformation.
+
+02:41.120 --> 02:50.420
+I'll show how to compute the determinant of a transformation using its matrix later on in this video, but understanding what it represents is, trust me, much more important than the computation.
+
+02:51.580 --> 02:59.000
+For example, the determinant of a transformation would be 3 if that transformation increases the area of a region by a factor of 3.
+
+03:00.573 --> 03:13.321
+The determinant of a transformation would be 1 half if it squishes down all areas by a factor of 1 half. And the determinant of a 2D transformation is
+
+03:13.321 --> 03:16.926
+0 if it squishes all of space onto a line, or even onto a single point.
+
+03:19.000 --> 03:21.760
+Since then, the area of any region would become zero.
+
+03:22.620 --> 03:24.670
+That last example will prove to be pretty important.
+
+03:25.020 --> 03:31.214
+It means that checking if the determinant of a given matrix is zero will give a way of computing whether or not the transformation
+
+03:31.214 --> 03:34.740
+associated with that matrix squishes everything into a smaller dimension.
+
+03:35.520 --> 03:42.991
+You'll see in the next few videos why this is even a useful thing to think about, but for now, I just want to lay down all of the visual intuition,
+
+03:42.991 --> 03:45.707
+which, in and of itself, is a beautiful thing to think about.
+
+03:48.020 --> 03:51.403
+Okay, I need to confess that what I've said so far is not quite right.
+
+03:51.780 --> 03:55.180
+The full concept of the determinant allows for negative values.
+
+03:55.620 --> 03:59.380
+But what would the idea of scaling an area by a negative amount even mean?
+
+04:00.840 --> 04:02.890
+This has to do with the idea of orientation.
+
+04:03.700 --> 04:08.580
+For example, notice how this transformation gives the sensation of flipping space over.
+
+04:09.140 --> 04:15.760
+If you were thinking of 2D space as a sheet of paper, a transformation like that one seems to turn over that sheet onto the other side.
+
+04:16.540 --> 04:20.900
+Any transformations that do this are said to invert the orientation of space.
+
+04:21.740 --> 04:24.678
+Another way to think about it is in terms of i-hat and j-hat.
+
+04:25.060 --> 04:28.960
+Notice that in their starting positions, j-hat is to the left of i-hat.
+
+04:29.520 --> 04:36.100
+If, after a transformation, j-hat is now on the right of i-hat, the orientation of space has been inverted.
+
+04:38.020 --> 04:42.480
+Whenever this happens, whenever the orientation of space is inverted, the determinant will be negative.
+
+04:43.360 --> 04:48.300
+The absolute value of the determinant, though, still tells you the factor by which areas have been scaled.
+
+04:48.920 --> 04:56.580
+For example, the matrix with columns (1, 1) and (2, -1) encodes a transformation that has determinant, I'll just tell you, negative 3.
+
+04:57.360 --> 05:02.180
+And what this means is that space gets flipped over and areas are scaled by a factor of 3.
+
+05:03.680 --> 05:09.600
+So why would this idea of a negative area scaling factor be a natural way to describe orientation flipping?
+
+05:10.200 --> 05:16.984
+Think about the series of transformations you get by slowly letting i-hat get closer and closer to j-hat.
+
+05:17.653 --> 05:25.015
+As i-hat gets closer, all of the areas in space are getting squished more and more, meaning the determinant approaches 0.
+
+05:25.846 --> 05:30.253
+Once i-hat lines up perfectly with j-hat, the determinant is 0.
+
+05:31.176 --> 05:39.069
+Then, if i-hat continues the way that it was going, doesn't it kind of feel natural for the determinant to keep decreasing into the negative numbers?
+
+05:40.580 --> 05:43.460
+So that's the understanding of determinants in two dimensions.
+
+05:43.460 --> 05:45.840
+What do you think it should mean for three dimensions?
+
+05:46.820 --> 05:53.140
+It also tells you how much a transformation scales things, but this time, it tells you how much volumes get scaled.
+
+05:55.240 --> 06:04.173
+Just as in two dimensions, where this is easiest to think about by focusing on one particular square with an area 1 and watching only what happens to it,
+
+06:04.173 --> 06:13.340
+in three dimensions, it helps to focus your attention on the specific 1 by 1 by 1 cube whose edges are resting on the basis vectors, i-hat, j-hat and k-hat.
+
+06:14.220 --> 06:19.200
+After the transformation, that cube might get warped into some kind of slanty slanty cube.
+
+06:20.240 --> 06:27.340
+This shape, by the way, has the best name ever, parallelipiped, a name that's made even more delightful when your professor has a nice thick Russian accent.
+
+06:28.420 --> 06:38.312
+Since this cube starts out with a volume of 1, and the determinant gives the factor by which any volume is scaled, you can think of the determinant simply as being the volume of that
+
+06:38.312 --> 06:40.540
+parallelipiped that the cube turns into.
+
+06:42.280 --> 06:52.400
+A determinant of 0 would mean that all of space is squished onto something with 0 volume, meaning either a flat plane, a line, or, in the most extreme case, onto a single point.
+
+06:53.660 --> 06:59.140
+Those of you who watched chapter 2 will recognize this as meaning that the columns of the matrix are linearly dependent.
+
+06:59.660 --> 07:00.598
+Can you see why?
+
+07:04.820 --> 07:06.540
+What about negative determinants?
+
+07:06.680 --> 07:08.285
+What should that mean for three dimensions?
+
+07:08.680 --> 07:12.580
+One way to describe orientation in 3D is with the right hand rule.
+
+07:13.200 --> 07:22.660
+Point the forefinger of your right hand in the direction of i-hat, stick out your middle finger in the direction of j-hat, and notice how when you point your thumb up, it's in the direction of k-hat.
+
+07:24.780 --> 07:30.800
+If you can still do that after the transformation, orientation has not changed, and the determinant is positive.
+
+07:31.548 --> 07:40.956
+Otherwise, if after the transformation it only makes sense to do that with your left hand, orientation has been flipped, and the determinant is negative.
+
+07:43.800 --> 07:48.900
+So, if you haven't seen it before, you're probably wondering by now, how do you actually compute the determinant?
+
+07:49.530 --> 07:57.247
+For a 2x2 matrix with entries a, b, c, d, the formula is a times d minus b times c.
+
+07:58.640 --> 08:01.400
+Here's part of an intuition for where this formula comes from.
+
+08:01.780 --> 08:04.680
+Let's say that the terms b and c both happened to be 0.
+
+08:04.680 --> 08:14.060
+Then, the term a tells you how much i-hat is stretched in the x direction, and the term d tells you how much j-hat is stretched in the y direction.
+
+08:15.660 --> 08:26.260
+So, since those other terms are 0, it should make sense that a times d gives the area of the rectangle that our favorite unit square turns into, kind of like the 3, 0, 0, 2 example from earlier.
+
+08:28.260 --> 08:34.660
+Even if only one of b or c are 0, you'll have a parallelogram with a base a and a height d.
+
+08:34.680 --> 08:37.400
+So, the area should still be a times d.
+
+08:38.360 --> 08:48.360
+Loosely speaking, if both b and c are non-zero, then that b times c term tells you how much this parallelogram is stretched or squished in the diagonal direction.
+
+08:49.560 --> 08:55.780
+For those of you hungry for a more precise description of this b times c term, here's a helpful diagram if you'd like to pause and ponder.
+
+08:56.880 --> 09:04.100
+Now, if you feel like computing determinants by hand is something that you need to know, the only way to get it down is to just practice it with a few.
+
+09:04.100 --> 09:08.080
+There's really not that much I can say or animate that's going to drill in the computation.
+
+09:09.020 --> 09:11.540
+This is all triply true for three-dimensional determinants.
+
+09:11.940 --> 09:19.323
+There is a formula, and if you feel like that's something you need to know, you should practice with a few matrices, or, you know, go watch Sal Khan work through a few.
+
+09:20.140 --> 09:29.360
+Honestly, though, I don't think that those computations fall within the essence of linear algebra, but I definitely think that understanding what the determinant represents falls within that essence.
+
+09:30.999 --> 09:34.200
+Here's kind of a fun question to think about before the next video.
+
+09:34.840 --> 09:44.280
+If you multiply two matrices together, the determinant of the resulting matrix is the same as the product of the determinants of the original two matrices.
+
+09:45.300 --> 09:52.080
+If you tried to justify this with numbers, it would take a really long time, but see if you can explain why this makes sense in just one sentence.
+
+09:56.200 --> 10:06.200
+Next up, I'll be relating the idea of linear transformations covered so far to one of the areas where linear algebra is most useful, linear systems of equations. See you then!

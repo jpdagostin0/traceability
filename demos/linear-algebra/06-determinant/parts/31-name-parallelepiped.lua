@@ -1,0 +1,27 @@
+-- NameParallelepiped: the name: parallelepiped.
+--
+-- Adapted from 3Blue1Brown's "The determinant" (_2016/eola/chapter5.py
+-- of github.com/3b1b/videos). CC BY-NC-SA 4.0, see demos/LICENSE.
+local m = require 'manim'
+local C = require 'parts.common'
+
+return function(scene)
+  scene:section('Parallelepiped', { source = 370 })
+  scene:clear()
+  local letters = {}
+  local word = '“Parallelepiped”'
+  for _, ch in ipairs({ '“', 'P', 'a', 'r', 'a', 'l', 'l', 'e', 'l', 'e', 'p', 'i', 'p', 'e', 'd', '”' }) do
+    letters[#letters + 1] = ch
+  end
+  letters[#letters + 1] = { arg_separator = '' }
+  local mob = m.TexText(unpack(letters))
+  mob:scale(2)
+  local n = #letters - 1
+  local half = math.floor(n / 2)
+  local first = m.color_gradient({ C.X_COLOR, C.Y_COLOR }, half)
+  local second = m.color_gradient({ C.Y_COLOR, C.Z_COLOR }, n - half)
+  for i = 1, n do mob[i]:set_color(i <= half and first[i] or second[i - half]) end
+  scene:play(m.Write(mob))
+  scene:wait(2)
+  local _ = word
+end

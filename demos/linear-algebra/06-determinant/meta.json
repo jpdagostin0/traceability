@@ -2,8 +2,8 @@
   "title": "The determinant",
   "series": "linear-algebra",
   "order": 6,
-  "summary": "The determinant is the factor by which a linear transformation scales areas and volumes, negative when it turns space over: a unit square becomes a parallelogram, a unit cube a parallelepiped.",
-  "description": "Seen from above, matrices stretch and flip the unit square while a readout shows its signed area; then the camera tilts and the unit cube becomes a slanted box, with its signed volume shown.",
+  "summary": "A port of the video: a linear transformation scales every area by one factor, read off the unit square; that factor is the determinant, zero when space is squished flat, negative when it is flipped over, a volume factor in 3D, and ad - bc for a 2x2 matrix.",
+  "description": "Grids stretch and squish the unit square, a blob of grid squares scales alike, i-hat turns past j-hat as the determinant crosses zero, a unit cube becomes a parallelepiped, and ad - bc is pieced together.",
   "level": "introductory",
   "sources": [
     {
@@ -16,6 +16,7 @@
     "url": "https://www.youtube.com/watch?v=Ip3X9LOh2dk"
   },
   "thumbnail": {
-    "time": 28
-  }
+    "time": 63
+  },
+  "narration": "video"
 }
