@@ -65,3 +65,33 @@ fn lone_creatures_say_things_and_images_are_cards() {
     assert_eq!(logs[2], "3.00 2.40\ttrue");
     assert_eq!(logs[3], "2\tfalse");
 }
+
+#[test]
+fn zoomed_cameras_can_keep_strokes_thin() {
+    // A 4-wide line through the zoomed frame shows in the display (centre
+    // (64/9 - 2, 2)) 0.04 thick, not magnified 3 / 0.45 times.
+    let mut runtime = Runtime::new();
+    runtime
+        .load(
+            "local m = require 'manim'
+             local scene = m.ZoomedScene({ zoomed_camera_config = { magnify_strokes = false } })
+             scene:add(m.Line({ -1, 0, 0 }, { 1, 0, 0 }, { stroke_width = 4 }))
+             scene:activate_zooming()
+             scene:wait(1)
+             scene:install()",
+        )
+        .unwrap();
+    let (cx, cy) = (64.0 / 9.0 - 2.0, 2.0);
+    let frame = runtime.frame(0.5).unwrap();
+    let ribbon: Vec<f64> = frame
+        .drawing
+        .indices
+        .iter()
+        .map(|&i| frame.drawing.positions[i as usize])
+        .filter(|p| f64::from(p[0]) > cx - 1.4 && (f64::from(p[1]) - cy).abs() < 0.5)
+        .map(|p| (f64::from(p[1]) - cy).abs())
+        .collect();
+    assert!(!ribbon.is_empty());
+    let half = ribbon.iter().copied().fold(0.0, f64::max);
+    assert!((half - 0.02).abs() < 1e-4, "{ribbon:?}");
+}

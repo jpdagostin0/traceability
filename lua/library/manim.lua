@@ -756,7 +756,7 @@ function ZoomedScene:get_zoom_factor(camera) end
 ---@field zoomed_display_corner_buff? number
 ---@field zoomed_camera_frame_starting_position? manim.Point
 ---@field image_frame_stroke_width? number The display border (3).
----@field zoomed_camera_config? { default_frame_stroke_width?: number, default_frame_stroke_color?: manim.Color }
+---@field zoomed_camera_config? { default_frame_stroke_width?: number, default_frame_stroke_color?: manim.Color, magnify_strokes?: boolean } `magnify_strokes = false`: strokes keep their width in the display.
 
 ---@class manim.ZoomedSceneOpts: manim.SceneOpts, manim.ZoomedCameraOpts
 

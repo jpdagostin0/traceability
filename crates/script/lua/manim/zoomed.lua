@@ -54,7 +54,7 @@ local function new_camera(s, opts)
   frame:set_z_index(100)
   zoomed_display:set_z_index(100)
 
-  local camera = { frame = frame }
+  local camera = { frame = frame, magnify_strokes = camera_config.magnify_strokes ~= false }
   zoomed_display.camera = camera
   s.zoomed_cameras[n] = camera
   s._camera_of_role[display.role] = camera
@@ -70,7 +70,9 @@ end
 --- or `zoomed_display_corner` (UR) with `zoomed_display_corner_buff`,
 --- `zoomed_camera_frame_starting_position` (ORIGIN),
 --- `image_frame_stroke_width` (3) and
---- `zoomed_camera_config = { default_frame_stroke_width = 2 }`.
+--- `zoomed_camera_config = { default_frame_stroke_width = 2 }`;
+--- `zoomed_camera_config.magnify_strokes = false` keeps strokes as wide in
+--- the display as in the scene (2017 manim's zoomed camera).
 function M.ZoomedScene(opts)
   opts = opts or {}
   local s = setmetatable(M.Scene(opts), ZoomedScene)
@@ -188,6 +190,9 @@ function ZoomedScene:_draw_one(pl, s, ctx, camera)
   local inner = {}
   for k, v in pairs(ctx) do inner[k] = v end
   inner.zoomed = true
+  -- Without `magnify_strokes`, strokes keep their width on screen, as in
+  -- 2017 manim, whose zoomed camera drew in its own pixels.
+  if not zoomed.magnify_strokes then inner.stroke_scale = (ctx.stroke_scale or 1) / sqrt(sx * sy) end
   pl:push()
   pl:clip(dlo[1], dlo[2], dhi[1], dhi[2])
   pl:translate(dc[1], dc[2], 0)
