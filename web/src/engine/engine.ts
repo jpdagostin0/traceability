@@ -336,7 +336,7 @@ export function createEngine(options: EngineOptions = {}): Engine {
       }
       time %= info.duration;
     }
-    set({ time });
+    set({ time, held: false });
     requestFrame(time);
     raf = requestAnimationFrame(tick);
   };
@@ -509,7 +509,7 @@ export function createEngine(options: EngineOptions = {}): Engine {
     },
     hold(at) {
       holdAt = at;
-      if (at === null) set({ held: false });
+      if (at === null || at > state.time) set({ held: false });
     },
     play() {
       const info = state.info;
