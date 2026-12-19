@@ -14,11 +14,15 @@ local scene = m.ZoomedScene({ title = 'Implicit differentiation' })
 
 for _, part in ipairs({
   '00-opening-quote', '01-this-was-confusing', '02-slope-of-circle-example',
-  '03-name-implicit-differentiation', '04-related-rates-example',
+  '03-name-implicit-differentiation', '04-related-rates-example', '05-compare-ladder-and-circle',
+  '06-two-variable-function-and-derivative', '07-try-other-examples', '08-alternate-example',
+  '09-ask-about-natural-log', '10-derivative-of-natural-log', '11-final-words',
 }) do
   require('parts.' .. part)(scene)
 end
 
-scene:sync(434.4)
+-- The narration ends at 15:00; the Patreon thanks and end screen are not
+-- ported.
+scene:sync(901)
 
 scene:install()
