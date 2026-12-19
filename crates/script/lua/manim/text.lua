@@ -112,17 +112,25 @@ local function split_part(src, text_mode)
       pieces[#pieces + 1] = { content = text_to_math(content) }
       return
     end
-    while content ~= '' do
+    -- A part ending in `^`/`_` (manim's `'2^', 't'`): the script's
+    -- argument is the next part, joined in `compose`.
+    local head, trailing = content:match('^(.-)%s*([%^_])%s*$')
+    if trailing and not head:match('\\$') then
+      content = head
+    else
+      trailing = nil
+    end
+    while content ~= '' and not content:match('^%s*$') do
       local script, rest = content:match('^%s*([%^_])%s*(.*)$')
       if not script then
         pieces[#pieces + 1] = { content = content }
-        return
+        break
       end
       local token
       token, content = first_token(rest)
       pieces[#pieces + 1] = { layout = script, script = true, content = token:match('^{(.*)}$') or token }
-      if content:match('^%s*$') then return end
     end
+    if trailing then pieces[#pieces + 1] = { trailing_script = trailing } end
   end
   while i <= #src do
     local c = src:sub(i, i)
@@ -163,18 +171,42 @@ end
 --- colour and the others transparent (all shown when `shown` is true).
 local function compose(parts, shown, env)
   local out = {}
+  -- A `^`/`_` ending a part takes the next piece as its argument: a brace
+  -- group opening there, or the next content in braces.
+  local pending
   for k, pieces in ipairs(parts) do
     local color = (shown == true or shown == k) and 'currentColor' or 'transparent'
     for _, p in ipairs(pieces) do
-      if p.script then
-        out[#out + 1] = p.layout .. '{\\textcolor{' .. color .. '}{' .. p.content .. '}}'
+      local text
+      if p.trailing_script then
+        text = nil
+        if pending then out[#out + 1] = pending .. '{}' end
+        pending = p.trailing_script
+      elseif p.script then
+        text = p.layout .. '{\\textcolor{' .. color .. '}{' .. p.content .. '}}'
       elseif p.layout then
-        out[#out + 1] = p.layout
+        text = p.layout
+        if pending and not p.layout:match('^{') and not p.layout:match('^%s+$') then
+          out[#out + 1] = pending .. '{}'
+          pending = nil
+        end
       else
-        out[#out + 1] = '\\textcolor{' .. color .. '}{' .. p.content .. '}'
+        text = '\\textcolor{' .. color .. '}{' .. p.content .. '}'
+        if pending then
+          text = pending .. '{' .. text .. '}'
+          pending = nil
+        end
+      end
+      if text then
+        if pending and p.layout and p.layout:match('^{') then
+          text = pending .. text
+          pending = nil
+        end
+        out[#out + 1] = text
       end
     end
   end
+  if pending then out[#out + 1] = pending .. '{}' end
   local body = table.concat(out)
   if env then body = '\\begin{' .. env .. '}' .. body .. '\\end{' .. env .. '}' end
   return '$' .. body .. '$'
