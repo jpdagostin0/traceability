@@ -71,3 +71,19 @@ fn screen_rectangles_are_sixteen_by_nine() {
     assert_eq!(logs[0], "7.1111 4.0000");
     assert_eq!(logs[1], "0.000 0.000");
 }
+
+#[test]
+fn graph_labels_stay_inside_the_frame() {
+    let (_, logs) = run(r#"
+        local scene = m.Scene()
+        local axes = m.GraphAxes()
+        local graph = axes:get_graph(function(x) return 0.1 * x * (x - 4) * (x - 8) + 4 end)
+        local label = axes:get_graph_label(graph, 'f(x)')
+        print(label:get_bottom()[2] < 4, label:get_left()[1] < axes:c2p(9.9, 0)[1])
+        local low = axes:get_graph(function(x) return 2 end)
+        print(string.format('%.2f', axes:get_graph_label(low, 'g'):get_left()[1] - axes:c2p(10, 2)[1]))
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "true\ttrue");
+    assert_eq!(logs[1], "0.25");
+}

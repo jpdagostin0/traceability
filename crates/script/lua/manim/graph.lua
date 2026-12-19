@@ -62,13 +62,25 @@ function M.GraphAxes(config)
   return axes
 end
 
+--- The rightmost x of `graph` whose point is below the top of the frame
+--- (GraphScene labels a graph there when no `x_val` is given).
+local function rightmost_on_screen(axes, graph)
+  local x0, x1 = graph.x_range[1], graph.x_range[2]
+  local top = I.frame_radii and I.frame_radii[2] or M.FRAME_HEIGHT / 2
+  for i = 0, 99 do
+    local x = x1 + (x0 - x1) * i / 99
+    if axes:i2gp(x, graph)[2] < top then return x end
+  end
+  return x0
+end
+
 --- A label for `graph` (TeX, `label` 'f(x)' by default) beside its point
---- at `x_val` (the right end), towards `direction` (UP + RIGHT), in the
---- graph's colour.
+--- at `x_val` (the rightmost point inside the frame), towards `direction`
+--- (UP + RIGHT), in the graph's colour.
 function Axes:get_graph_label(graph, label, opts)
   opts = opts or {}
   local mob = type(label) == 'table' and label or M.Tex(label or 'f(x)')
-  local x = opts.x_val or graph.x_range[2]
+  local x = opts.x_val or rightmost_on_screen(self, graph)
   local point = self:i2gp(x, graph)
   mob:next_to(point, opts.direction or M.UR, opts.buff or M.MED_SMALL_BUFF)
   mob:set_color(opts.color or graph:get_color())
