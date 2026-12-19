@@ -430,7 +430,7 @@ function Axes:get_axis_labels(x_label, y_label) end
 ---`df_line` and `secant_line`.
 ---@param x number
 ---@param graph manim.Mobject
----@param opts? { dx?: number, dx_line_color?: manim.Color, df_line_color?: manim.Color, secant_line_color?: manim.Color, secant_line_length?: number }
+---@param opts? { dx?: number, dx_line_color?: manim.Color, df_line_color?: manim.Color, secant_line_color?: manim.Color, secant_line_length?: number, include_secant_line?: boolean, dx_label?: string|manim.Mobject, df_label?: string|manim.Mobject }
 ---@return manim.Mobject
 function Axes:get_secant_slope_group(x, graph, opts) end
 ---@param graph manim.Mobject
@@ -1513,6 +1513,52 @@ m.Rotating = m.Rotate
 m.FocusOn = m.Indicate
 m.WiggleOutThenIn = m.Indicate
 m.TransformMatchingShapes = m.ReplacementTransform
+
+---The secant slope group sliding to `target_x` and/or narrowing to `target_dx`
+---along its graph, rebuilt every frame (GraphScene's
+---`animate_secant_slope_group_change`; 3 s by default).
+---@param group manim.Mobject A group from `Axes:get_secant_slope_group`.
+---@param opts? { target_x?: number, target_dx?: number, run_time?: number, rate_func?: fun(t: number): number }
+---@return manim.Animation
+function m.SecantSlopeGroupChange(group, opts) end
+---@param group manim.Mobject
+---@param opts? { target_x?: number, target_dx?: number, run_time?: number, rate_func?: fun(t: number): number }
+---@return manim.Animation
+function Axes:animate_secant_slope_group_change(group, opts) end
+
+---PiCreatureScene's staging: one pi creature that says, thinks and changes mode.
+---@class manim.PiCreatureScene
+---@field pi_creature manim.PiCreature
+local PiCreatureScene = {}
+---@param content string|manim.Mobject
+---@param opts? { target_mode?: string, added_anims?: manim.Animation[], run_time?: number, kind?: 'thought' }
+---@return manim.Mobject
+function PiCreatureScene:say(content, opts) end
+---@param content string|manim.Mobject
+---@param opts? { target_mode?: string, added_anims?: manim.Animation[], run_time?: number }
+---@return manim.Mobject
+function PiCreatureScene:think(content, opts) end
+---The bubble fading out (RemovePiCreatureBubble), or nil without a bubble.
+---@param opts? table
+---@return manim.Animation?
+function PiCreatureScene:remove_bubble_animation(opts) end
+---@param opts? table
+---@return self
+function PiCreatureScene:remove_bubble(opts) end
+---A one-second play while the creature changes mood.
+---@param mode string
+---@param opts? { run_time?: number }
+---@return self
+function PiCreatureScene:change_mode(mode, opts) end
+---@param target manim.Point|manim.Mobject
+---@param opts? { run_time?: number }
+---@return self
+function PiCreatureScene:look_at(target, opts) end
+---The staging for `scene`: Mortimer lower right (`use_morty`, default) or Randolph lower left.
+---@param scene manim.Scene
+---@param opts? { use_morty?: boolean, height?: number, color?: manim.Color }
+---@return manim.PiCreatureScene
+function m.PiCreatureScene(scene, opts) end
 
 ---The base of every mobject, for adding methods.
 m.Mobject = Mobject
