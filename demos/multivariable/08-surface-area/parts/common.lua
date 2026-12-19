@@ -14,7 +14,7 @@ local C = {}
 
 -- SpecialThreeDScene's sphere_config and camera.
 C.R = 2
-C.RESOLUTION = { 12, 24 }
+C.RESOLUTION = { 10, 20 }
 C.DEFAULT_CAMERA = { phi = 70 * DEG, theta = -110 * DEG }
 
 local function merged(defaults, opts)

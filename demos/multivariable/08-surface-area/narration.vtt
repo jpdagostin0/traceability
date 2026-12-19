@@ -221,3 +221,39 @@ By the similarity with the big triangle, the ratio of those two sides is again R
 
 08:35.960 --> 08:45.480
 So indeed, as this rectangle gets projected outward, the effect of stretching out the width is perfectly cancelled out by how much that height is getting squished due to the slant.
+
+08:46.760 --> 08:52.260
+As a fun side note, you might notice that it looks like the projected rectangle is a 90 degree rotation of the original.
+
+08:52.800 --> 09:04.800
+This would not at all be true in general, but by a lovely coincidence, the way I'm parameterizing the sphere results in rectangles where the ratio of the width to the height starts out as d to r.
+
+09:05.500 --> 09:15.660
+So for this very specific case, rescaling the width by r over d, and rescaling the height by d over r, actually does have the effect of a 90 degree rotation.
+
+09:16.800 --> 09:24.558
+And this lends itself to a rather bizarre way to animate the relation, where instead of projecting each rectangular piece as if casting a shadow,
+
+09:24.558 --> 09:29.320
+you can rotate each one of them 90 degrees, and rearrange them all to make the cylinder.
+
+09:36.045 --> 09:44.000
+Now if you're really thinking critically, you might still not be satisfied that this shows us what the surface area of the sphere is,
+
+09:44.065 --> 09:48.000
+because all of these little rectangles only approximate the relevant areas.
+
+09:48.860 --> 09:55.580
+Well, the idea is that this approximation gets closer and closer to the true value for finer and finer coverings.
+
+09:56.020 --> 10:03.891
+And since for any specific covering, the sphere rectangles have the same area as the cylinder rectangles, whatever value each of these
+
+10:03.891 --> 10:08.120
+two series of approximations are approaching must actually be the same.
+
+10:09.000 --> 10:16.782
+I mean, as you get really aggressively philosophical about what we even mean by surface area, these sorts of rectangular approximations are not
+
+10:16.782 --> 10:25.000
+just aids in our problem-solving toolbox, they end up serving as a way to rigorously define the idea of area in the context of smooth curved surfaces.
