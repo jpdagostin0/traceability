@@ -443,6 +443,24 @@ function Axes:get_riemann_rectangles(graph, opts) end
 ---@param opts? table Options of `get_riemann_rectangles`, plus `max_dx`.
 ---@return manim.Mobject[]
 function Axes:get_riemann_rectangles_list(graph, n_iterations, opts) end
+---A line from the x axis at `x` to `graph` (solid, YELLOW by default).
+---@param x number
+---@param graph manim.Mobject
+---@param opts? { color?: manim.Color, stroke_width?: number, line_class?: fun(start: manim.Point, end_: manim.Point, opts?: table): manim.Mobject }
+---@return manim.Mobject
+function Axes:get_vertical_line_to_graph(x, graph, opts) end
+---The slope of `graph`'s tangent at `x`, in coordinates.
+---@param x number
+---@param graph manim.Mobject
+---@param dx? number
+---@return number
+function Axes:slope_of_tangent(x, graph, dx) end
+---The on-screen angle of `graph`'s tangent at `x`.
+---@param x number
+---@param graph manim.Mobject
+---@param dx? number
+---@return number
+function Axes:angle_of_tangent(x, graph, dx) end
 ---GraphScene's graph label: TeX beside the graph's point at `x_val`, in its colour.
 ---@param graph manim.Mobject
 ---@param label? string|manim.Mobject
@@ -1506,6 +1524,40 @@ function m.MoveCar(car, point, opts) end
 ---@return manim.Mobject quote
 ---@return manim.Mobject author
 function m.play_opening_quote(scene, config) end
+
+---A speedometer (3b1b's car scenes): an arc with ticks 0, 10, ... and a needle.
+---@class manim.Speedometer: manim.Mobject
+---@field arc manim.Mobject
+---@field needle manim.Mobject
+---@field pivot manim.Mobject
+local Speedometer = {}
+---The centre the needle turns about.
+---@return manim.Vec
+function Speedometer:get_pivot() end
+---@return manim.Vec
+function Speedometer:get_needle_tip() end
+---@return number radians
+function Speedometer:get_needle_angle() end
+---@param angle number
+---@return self
+function Speedometer:rotate_needle(angle) end
+---@param velocity number
+---@return self
+function Speedometer:move_needle_to_velocity(velocity) end
+---@param opts? { arc_angle?: number, num_ticks?: integer, tick_length?: number, needle_width?: number, needle_height?: number, needle_color?: manim.Color }
+---@return manim.Speedometer
+function m.Speedometer(opts) end
+---Turns the needle by `radians` about the pivot (there_and_back by default).
+---@param speedometer manim.Speedometer
+---@param radians number
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.RotateNeedle(speedometer, radians, opts) end
+---A Tex counting up from `start_num`, `changes_per_second` times a second.
+---@param num_mob manim.Mobject
+---@param opts? { start_num?: integer, changes_per_second?: number, run_time?: number }
+---@return manim.Animation
+function m.IncrementNumber(num_mob, opts) end
 
 m.OldTex = m.Tex
 m.OldTexText = m.TexText
