@@ -56,9 +56,9 @@ fn chapter_files(root: &Path) -> Files {
 
 /// Seconds of a WebVTT timestamp, `mm:ss.ttt` or `hh:mm:ss.ttt`.
 fn vtt_seconds(stamp: &str) -> Option<f64> {
-    stamp
-        .split(':')
-        .try_fold(0.0, |total, part| Some(total * 60.0 + part.parse::<f64>().ok()?))
+    stamp.split(':').try_fold(0.0, |total, part| {
+        Some(total * 60.0 + part.parse::<f64>().ok()?)
+    })
 }
 
 /// The end time of every cue in a `narration.vtt` (the web app checks the rest of the format).
