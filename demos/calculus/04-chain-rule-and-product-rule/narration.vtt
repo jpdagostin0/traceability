@@ -1,0 +1,31 @@
+WEBVTT
+
+00:00.200 --> 00:03.000
+Width sine x, height x squared.
+
+00:03.100 --> 00:05.400
+Its area is the product.
+
+00:05.500 --> 00:09.400
+Nudge x: green strip at the side, red strip on top.
+
+00:09.500 --> 00:11.600
+The grey corner shrinks away.
+
+00:11.700 --> 00:14.400
+Two strips make the product rule.
+
+00:14.600 --> 00:17.600
+Now sine of x squared: three number lines.
+
+00:17.800 --> 00:21.400
+x maps to x squared, then to its sine.
+
+00:21.600 --> 00:25.000
+Nudge x. Squaring stretches the step by two x.
+
+00:25.100 --> 00:28.400
+Then sine scales it by cosine of x squared.
+
+00:28.600 --> 00:32.800
+Multiply: cosine of x squared times two x. The chain rule.

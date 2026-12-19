@@ -1,0 +1,46 @@
+WEBVTT
+
+00:00.300 --> 00:03.800
+A circle: x squared plus y squared equals twenty five.
+
+00:03.900 --> 00:06.000
+The yellow tangent at three, four.
+
+00:06.100 --> 00:09.900
+Along it, the sum cannot change: slope minus three quarters.
+
+00:10.200 --> 00:13.600
+Now a ladder, five metres long, against a wall.
+
+00:13.700 --> 00:16.000
+Its ends obey the same equation.
+
+00:16.100 --> 00:19.200
+The top slides down at one metre per second.
+
+00:19.300 --> 00:22.400
+Differentiating tells how fast the bottom moves.
+
+00:22.600 --> 00:26.400
+Now let S be x squared plus y squared.
+
+00:26.500 --> 00:29.600
+Swing a small step around the point.
+
+00:29.700 --> 00:32.400
+Red raises S, green lowers it.
+
+00:32.600 --> 00:36.400
+Along the yellow tangent, d S is zero.
+
+00:37.600 --> 00:41.000
+Last, the graph of y equals natural log of x.
+
+00:41.100 --> 00:43.900
+Rewrite: e to the y equals x.
+
+00:44.000 --> 00:47.400
+So e to the y d y equals d x.
+
+00:47.500 --> 00:50.800
+The slope is one over x.
