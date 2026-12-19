@@ -460,7 +460,8 @@ function Axes:get_riemann_rectangles(graph, opts) end
 ---@param opts? table Options of `get_riemann_rectangles`, plus `max_dx`.
 ---@return manim.Mobject[]
 function Axes:get_riemann_rectangles_list(graph, n_iterations, opts) end
----GraphScene's graph label: TeX beside the graph's point at `x_val`, in its colour.
+---GraphScene's graph label: TeX beside the graph's point at `x_val` (by default
+---the rightmost point inside the frame), in its colour.
 ---@param graph manim.Mobject
 ---@param label? string|manim.Mobject
 ---@param opts? { x_val?: number, direction?: manim.Point, buff?: number, color?: manim.Color }
@@ -591,6 +592,13 @@ function Scene:section(name, opts) end
 ---until `revert_to_original_skipping_status` (manim's `force_skipping`).
 ---@return self
 function Scene:force_skipping() end
+---GraphScene's method: plays a secant slope group sliding to `opts.target_x`
+---and/or changing to `opts.target_dx` over `opts.run_time` (3; 0 jumps), with
+---`opts.added_anims` alongside.
+---@param group manim.Mobject From `Axes:get_secant_slope_group`.
+---@param opts? { target_x?: number, target_dx?: number, run_time?: number, rate_func?: fun(t: number): number, added_anims?: manim.Animation[] }
+---@return manim.Scene
+function Scene:animate_secant_slope_group_change(group, opts) end
 ---@return self
 function Scene:revert_to_original_skipping_status() end
 ---Waits until the scene is as far past the last sourced section as the video
@@ -1539,6 +1547,14 @@ function m.Car(opts) end
 ---@param opts? manim.AnimationOpts
 ---@return manim.Animation
 function m.MoveCar(car, point, opts) end
+---A 16:9 (`aspect_ratio`) outline `height` (4) tall: "a video goes here".
+---@param opts? manim.StyleOpts|{ height?: number, aspect_ratio?: number }
+---@return manim.Mobject
+function m.ScreenRectangle(opts) end
+---A rectangle covering the whole frame.
+---@param opts? manim.StyleOpts
+---@return manim.Mobject
+function m.FullScreenRectangle(opts) end
 ---Plays 3b1b's opening quote: the quote fades in, then the author is written.
 ---@param scene manim.Scene
 ---@param config { quote: string[], quote_arg_separator?: string, highlighted_quote_terms?: table<string, manim.Color>, author: string, run_time?: number, wait?: number, font_size?: number }

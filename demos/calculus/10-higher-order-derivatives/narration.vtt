@@ -1,31 +1,115 @@
 WEBVTT
 
-00:00.300 --> 00:03.300
-A cubic curve, f of x, in blue.
+00:04.020 --> 00:09.000
+In the next chapter about Taylor series, I make frequent reference to higher order derivatives.
 
-00:03.600 --> 00:07.400
-The yellow tangent slides along. Its slope is f prime.
+00:10.100 --> 00:13.980
+And if you're already comfortable with second derivatives, third derivatives, and so on, great!
 
-00:07.600 --> 00:10.800
-How fast that slope changes is the second derivative.
+00:14.420 --> 00:16.880
+Feel free to just skip ahead to the main event now.
 
-00:11.000 --> 00:14.200
-Two equal steps of d x, from six.
+00:16.880 --> 00:18.041
+You won't hurt my feelings.
 
-00:14.400 --> 00:17.100
-In green, the second rise minus the first.
+00:18.960 --> 00:24.020
+But somehow, I've managed not to bring up higher order derivatives at all so far in this series.
 
-00:17.300 --> 00:21.500
-Over d x squared, it nears f double prime: one point two.
+00:24.520 --> 00:29.237
+So for the sake of completeness, I thought I'd give you this little footnote just to go over them very quickly.
 
-00:21.700 --> 00:25.600
-Now f is the position of a blue dot.
+00:29.640 --> 00:38.560
+I'll focus mainly on the second derivative, showing what it looks like in the context of graphs and motion, and leave you to think about the analogies for higher orders.
 
-00:25.800 --> 00:28.800
-Yellow, the first derivative: its velocity.
+00:40.108 --> 00:47.732
+Given some function f of x, the derivative can be interpreted as the slope of this graph above some point, right?
 
-00:29.000 --> 00:31.600
-Green, the second derivative: its acceleration.
+00:48.357 --> 00:53.418
+A steep slope means a high value for the derivative, a downward slope means a negative derivative.
 
-00:31.800 --> 00:35.300
-At t equals four, acceleration is zero: velocity bottoms out.
+00:54.240 --> 01:03.260
+So the second derivative, whose notation I'll explain in just a moment, is the derivative of the derivative, meaning it tells you how that slope is changing.
+
+01:04.280 --> 01:08.774
+The way to see that at a glance is to think about how the graph of f of x curves.
+
+01:09.140 --> 01:16.200
+At points where it curves upwards, the slope is increasing, and that means the second derivative is positive.
+
+01:19.340 --> 01:26.178
+At points where it's curving downwards, the slope is decreasing, so the second derivative is negative.
+
+01:30.000 --> 01:41.000
+For example, a graph like this one has a very positive second derivative at the point 4, since the slope is rapidly increasing around that point,
+
+01:41.027 --> 01:50.640
+whereas a graph like this one still has a positive second derivative at the same point, but it's smaller, the slope only increases slowly.
+
+01:51.571 --> 01:56.600
+At points where there's not really any curvature, the second derivative is just 0.
+
+01:59.523 --> 02:12.500
+As far as notation goes, you could try writing it like this, indicating some small change to the derivative function, divided by some small change to x, where as always the use of this letter d
+
+02:13.866 --> 02:21.940
+suggests that what you really want to consider is what this ratio approaches as dx, both dx's in this case, approach 0.
+
+02:23.040 --> 02:30.680
+That's pretty awkward and clunky, so the standard is to abbreviate this as d squared f divided by dx squared.
+
+02:31.860 --> 02:40.000
+And even though it's not terribly important for getting an intuition for the second derivative, I think it might be worth showing you how you can read this notation.
+
+02:40.660 --> 02:48.360
+To start off, think of some input to your function, and then take two small steps to the right, each one with a size of dx.
+
+02:49.500 --> 02:57.180
+I'm choosing rather big steps here so we'll be able to see what's going on, but in principle keep in the back of your mind that dx should be rather tiny.
+
+02:58.400 --> 03:09.980
+The first step causes some change to the function, which I'll call df1, and the second step causes some similar but possibly slightly different change, which I'll call df2.
+
+03:10.830 --> 03:18.160
+The difference between these changes, the change in how the function changes, is what we'll call ddf.
+
+03:19.520 --> 03:24.960
+You should think of this as really small, typically proportional to the size of dx2.
+
+03:25.900 --> 03:36.100
+So if, for example, you substituted in 0.01 for dx, you would expect this ddf to be about proportional to 0.0001.
+
+03:37.200 --> 03:49.140
+The second derivative is the size of this change to the change, divided by the size of dx2, or more precisely, whatever that ratio approaches as dx approaches 0.
+
+03:50.500 --> 03:57.439
+Even though it's not like this letter d is a variable multiplied by f, for the sake of more compact notation, you'd write it as d squared f, divided by (dx)²,
+
+04:00.826 --> 04:04.500
+and you don't typically bother with any parenthesis on the bottom.
+
+04:05.205 --> 04:11.740
+Maybe the most visceral understanding of the second derivative, is that it represents acceleration.
+
+04:12.680 --> 04:22.500
+Given some movement along a line, suppose you have some function that records the distance traveled versus time, maybe its graph looks something like this, steadily increasing over time.
+
+04:24.240 --> 04:33.800
+Then its derivative tells you velocity at each point in time, right, for example the graph might look like this bump, increasing up to some maximum, and then decreasing back to zero.
+
+04:34.700 --> 04:41.500
+So the second derivative tells you the rate of change for the velocity, which is the acceleration at each point in time. In this example, the second derivative
+
+04:45.660 --> 04:54.320
+is positive for the first half of the journey, which indicates speeding up, that's the sensation of being pushed back into your car's seat, or rather having the car's seat pushing you forward.
+
+04:55.040 --> 05:00.020
+A negative second derivative indicates slowing down, negative acceleration.
+
+05:01.500 --> 05:04.580
+The third derivative, and this is not a joke, is called jerk.
+
+05:05.340 --> 05:11.420
+So if the jerk is not zero, it means that the strength of the acceleration itself is changing.
+
+05:13.816 --> 05:25.500
+One of the most useful things about higher order derivatives is how they help us in approximating functions, which is exactly the topic of the next chapter on Taylor series, so I'll see you there.

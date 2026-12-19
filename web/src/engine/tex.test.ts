@@ -35,6 +35,13 @@ describe('TexRenderer', () => {
     expect(lines.map((line) => line.split('\t')[2] ?? null)).toEqual([null, '#83C167']);
   });
 
+  it('draws currentColor in the drawing colour inside a transparent group', async () => {
+    await tex.ready;
+    const lines = tex.toPaths('\\textcolor{transparent}{\\textcolor{currentColor}{a} \\over b}')!.split('\n');
+    // a in the drawing colour, b and the bar transparent.
+    expect(lines.map((line) => line.split('\t')[2] ?? null)).toEqual([null, 'transparent', 'transparent']);
+  });
+
   it('has the preloaded glyph ranges', async () => {
     await tex.ready;
     expect(tex.toPaths('\\mathbb{R}')).toMatch(/\t/);

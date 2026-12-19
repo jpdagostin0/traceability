@@ -1,5 +1,8 @@
 % Adapted from 3Blue1Brown's "Higher order derivatives" (Essence of
-% Calculus, chapter 10). CC BY-NC-SA 4.0, see demos/LICENSE.
+% Calculus, chapter 10; scenes in _2017/eoc/footnote.py of
+% github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes
+% and narration.vtt is the video's captions retimed onto it.
+% CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -16,8 +19,9 @@ differentiated again. The second derivative measures how the slope changes:
 geometrically it is the bending of the graph, physically it is acceleration.
 This chapter reads $d^2f/dx^2$ as a ratio of tiny quantities, the change in
 the change $d(df)$ over the square of the step $dx$, checks that reading
-numerically, and then follows one function as the position of a moving
-point, with its velocity and acceleration beside it.
+numerically, and then follows a car whose displacement, velocity,
+acceleration and jerk are graphed side by side. The scene beside the text
+plays the whole video's argument.
 \end{abstract}
 
 \section{The derivative of the derivative}\label{sec:second}
@@ -39,16 +43,23 @@ derivative}:
 Where $f'' > 0$ the slope increases and the graph bends upward like a cup
 (concave up, as for $x > 4$); where $f'' < 0$ it bends downward like a cap
 (concave down, $x < 4$). At $x = 4$ the bending changes direction: an
-\emph{inflection point}. In Figure~\ref{fig:tangent}, at $x \approx 6.1$,
-the slope is slightly negative but already increasing.
+\emph{inflection point}. In Figure~\ref{fig:tangent} the tangent slides
+through the stretch where the graph curves upward: its slope is negative but
+increasing.
 
 \begin{figure}
   \centering
-  \pview[time=6, width=0.6]
-  \caption{The tangent to $f$; the readout gives its slope $f'$ and the rate
-    $f''$ at which the slope changes.}
+  \pview[time=74, width=0.6]
+  \caption{The tangent to $f$ in the stretch $4 < x < 8$ (pink) where the
+    graph curves upward, so the slope increases and $f'' > 0$.}
   \label{fig:tangent}
 \end{figure}
+
+How strongly a graph bends is how large $f''$ is. The scene compares three
+graphs through the point $(4, 2)$: the narrow parabola $5(x - 4)^2 + 2$ has
+$f''(4) = 10$, the wide one $0.2(x - 4)^2 + 2$ has $f''(4) = 0.4$, and the
+line $(x - 4) + 2$, which does not bend at all, has $f''(4) = 0$. Its slope
+never changes.
 
 \section{Reading $d^2f/dx^2$}\label{sec:notation}
 Leibniz' notation for the second derivative,
@@ -59,13 +70,11 @@ looks odd until we unpack it as a ratio of small quantities, in the spirit of
 the earlier chapters. Start at $x_0 = 6$ and take two successive steps of the
 same size $dx$. The first step raises $f$ by $df_1 = f(x_0 + dx) - f(x_0)$,
 the second by $df_2 = f(x_0 + 2dx) - f(x_0 + dx)$. If the slope did not
-change, the two rises would be equal and the dashed line in the scene would
-hit the graph. The difference
+change, the two rises would be equal. The difference
 \begin{equation}\label{eq:ddf}
   d(df) = df_2 - df_1 = f(x_0 + 2\,dx) - 2f(x_0 + dx) + f(x_0)
 \end{equation}
-is the green gap between where the dashed line ends and where the graph
-actually is: the change in the change. Each rise is roughly proportional to
+is the change in the change. Each rise is roughly proportional to
 $dx$, and so is the change of the slope between the two steps, so $d(df)$ is
 proportional to $dx^2$. The second derivative is the constant of
 proportionality:
@@ -82,16 +91,19 @@ The ``$d^2 f$'' on top abbreviates $d(df)$; the ``$dx^2$'' below means
 $(dx)^2$, not $d(x^2)$.
 
 \textbf{Example.} With $dx = 1$: $f(6) = 1.6$, $f(7) = 1.9$, $f(8) = 4$, so
-$df_1 = 0.3$, $df_2 = 2.1$ and $d(df)/dx^2 = 1.8$. With $dx = 0.12$ the scene
-shows $d(df) = 0.0183$ and a ratio of $1.272$, close to $f''(6) = 1.2$
-(Figure~\ref{fig:steps}). For this cubic the ratio is in fact exactly
-$f''(x_0 + dx) = 1.2 + 0.6\,dx$, so the error shrinks in proportion to $dx$.
+$df_1 = 0.3$, $df_2 = 2.1$ and $d(df)/dx^2 = 1.8$. With $dx = 0.12$,
+$d(df) = 0.0183$ and the ratio is $1.272$, close to $f''(6) = 1.2$. For this
+cubic the ratio is in fact exactly $f''(x_0 + dx) = 1.2 + 0.6\,dx$, so the
+error shrinks in proportion to $dx$. The scene takes the steps on the simpler
+graph of $x^2$, from $x = 2$ with $dx = 0.4$ (Figure~\ref{fig:steps}); for
+$x^2$ the change in the change is $2\,(dx)^2$ whatever $x$ and $dx$ are, so
+the ratio is exactly $2$, the second derivative of $x^2$.
 
 \begin{figure}
   \centering
-  \pview[time=12, width=0.6]
-  \caption{Two steps of size $dx = 1$ from $x = 6$. The second rise exceeds
-    the first by $d(df) = 1.8$ (green).}
+  \pview[time=198, width=0.6]
+  \caption{Two steps of size $dx = 0.4$ from $x = 2$ under $f(x) = x^2$. The
+    rises $df_1 = 1.76$ and $df_2 = 2.08$ differ by $d(df) = 0.32 = 2\,(dx)^2$.}
   \label{fig:steps}
 \end{figure}
 
@@ -101,27 +113,29 @@ nonzero derivatives at most, counting itself. The next chapter uses exactly
 this to build polynomial approximations of other functions.
 
 \section{Position, velocity, acceleration}\label{sec:motion}
-The most familiar second derivative is acceleration. Let $s(t) = f(t)$ be the
-position of a point on a track at time $t$. Then
+The most familiar second derivative is acceleration. Let $s(t)$ be the
+distance a car has travelled along a track at time $t$. Then
 \begin{equation*}
-  v(t) = \frac{ds}{dt} = f'(t), \qquad
-  a(t) = \frac{dv}{dt} = \frac{d^2 s}{dt^2} = f''(t).
+  v(t) = \frac{ds}{dt}, \qquad
+  a(t) = \frac{dv}{dt} = \frac{d^2 s}{dt^2}.
 \end{equation*}
-The scene stacks the three graphs and moves the point along a track above
-them: the yellow arrow is its velocity and the green arrow its acceleration
-(Figure~\ref{fig:motion}). The point sets off to the right at $3.2$ units per
-second, but the acceleration is negative, so it slows, stops at
-$t \approx 1.69$ at position $6.46$, and returns. At $t = 4$ the acceleration
-is zero and the backward speed is greatest, $1.6$; after that the
-acceleration is positive, braking the backward motion, so the point stops
-again at $t \approx 6.31$ (position $1.54$) and heads right, reaching $8.5$
-at $t = 9$.
+In the scene the car starts and stops at rest over ten seconds: with
+$u = t/10$, its distance is $s = 10\,(10u^3(1 - u)^2 + 5u^4(1 - u) + u^5)$, a
+smooth step from $0$ to $10$. Its velocity $v = 30u^2(1 - u)^2$ is a bump,
+rising to $1.875$ at $t = 5$ and falling back to zero, and its acceleration
+$a = 6u(1 - u)(1 - 2u)$ is positive for the first half of the trip, while the
+car speeds up, and negative for the second half, while it slows down
+(Figure~\ref{fig:motion}). For the cubic~\eqref{eq:f} as a position the same
+reading works: the point sets off at $3.2$ units per second, slows while
+$f'' < 0$, turns back at $t \approx 1.69$, is fastest backwards at the
+inflection point $t = 4$, and turns forward again at $t \approx 6.31$.
 
 \begin{figure}
   \centering
-  \pview[time=34, width=0.6]
-  \caption{At $t = 4$, the inflection point, the velocity is at its most
-    negative and the acceleration is zero.}
+  \pview[time=298, width=0.6]
+  \caption{The car's acceleration: positive (green) over the first half of
+    the trip, while it speeds up, negative (red) over the second half, while
+    it slows down.}
   \label{fig:motion}
 \end{figure}
 

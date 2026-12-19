@@ -2,8 +2,8 @@
   "title": "Higher order derivatives",
   "series": "calculus",
   "order": 10,
-  "summary": "The second derivative as the change in the change: two equal steps dx, the gap d(df) between their rises, and d²f/dx² as its ratio to dx². Then one function as position, with velocity and acceleration stacked below.",
-  "description": "A cubic curve with a tangent sliding along it, then two equal steps whose rises differ by the second difference; finally position, velocity and acceleration graphs stacked under a point moving along a track.",
+  "summary": "A port of the video: the second derivative as the change in a graph's slope, seen in how it curves; the notation d squared f over dx squared read as a change in a change over dx squared; and acceleration, with velocity, displacement and jerk.",
+  "description": "A cubic's tangent slides as the graph curves up and down; parabolas bending a lot and a little; two steps dx under x squared give df1, df2 and their difference d(df); a car with displacement, velocity, acceleration and jerk graphs.",
   "level": "introductory",
   "sources": [
     {
@@ -17,5 +17,6 @@
   },
   "thumbnail": {
     "time": 28
-  }
+  },
+  "narration": "video"
 }

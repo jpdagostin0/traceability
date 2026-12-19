@@ -66,7 +66,10 @@ export function collectPaths(root: LiteElement, base: Matrix = fontUnits): strin
     let here = m;
     if (node.kind === 'svg' && node !== root) here = multiply(here, [1, 0, 0, 1, Number(attrs.x ?? 0), Number(attrs.y ?? 0)]);
     if (typeof attrs.transform === 'string') here = multiply(here, parseTransform(attrs.transform));
-    const fill = typeof attrs.fill === 'string' && attrs.fill !== 'currentColor' && attrs.fill !== 'none' ? attrs.fill : inherited;
+    // `currentColor` is the drawing's own colour (SVG's `color`), not the
+    // enclosing fill: `\textcolor{currentColor}` inside a transparent group shows.
+    const own = attrs.fill === 'currentColor' ? '' : attrs.fill;
+    const fill = typeof own === 'string' && own !== 'none' ? own : inherited;
     const color = fill ? `\t${fill}` : '';
     if (node.kind === 'path' && typeof attrs.d === 'string') {
       lines.push(`${here.join(' ')}\t${attrs.d}${color}`);

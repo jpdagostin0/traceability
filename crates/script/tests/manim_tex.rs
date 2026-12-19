@@ -86,8 +86,8 @@ fn parts_may_split_a_fraction_as_manim_does() {
     "#);
     assert_eq!(logs[0].split('\t').next(), Some("5"));
     assert!(
-        logs[0].contains(r"${\textcolor{currentColor}{dA} \over ")
-            && logs[0].contains(r"\textcolor{transparent}{dx}} "),
+        logs[0].contains(r"${\textcolor{transparent}{\textcolor{currentColor}{dA} \over ")
+            && logs[0].contains(r"\textcolor{transparent}{dx}}} "),
         "{}",
         logs[0]
     );
