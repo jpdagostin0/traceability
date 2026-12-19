@@ -1,0 +1,31 @@
+WEBVTT
+
+00:00.400 --> 00:03.400
+The system becomes one matrix equation.
+
+00:03.500 --> 00:06.000
+Which yellow input lands on three, three?
+
+00:06.100 --> 00:09.200
+Its y coordinate is the area of this parallelogram.
+
+00:09.300 --> 00:12.400
+Apply the matrix: areas scale by its determinant, three.
+
+00:12.500 --> 00:14.300
+Its area is three y.
+
+00:14.400 --> 00:17.400
+Its sides are known, so y is one.
+
+00:17.600 --> 00:19.800
+Undo it, back to the input.
+
+00:19.900 --> 00:23.300
+For x, use the input and j hat.
+
+00:23.600 --> 00:26.600
+Apply it again: the area becomes three x.
+
+00:26.800 --> 00:31.000
+Divide by three: x is two. That is Cramer's rule.
