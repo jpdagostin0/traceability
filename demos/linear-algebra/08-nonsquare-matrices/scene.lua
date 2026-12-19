@@ -68,13 +68,10 @@ scene:add(floor, z_axis, sheet, basis2, i_label, j_label)
 scene:add_fixed_in_frame_mobjects(card_M, note_M)
 scene:play(m.FadeIn(card_M), m.FadeIn(note_M), { run_time = 1 })
 scene:wait(1)
-local ambient_rate, ambient_from = 0.05, scene:duration()
-scene:begin_ambient_camera_rotation(ambient_rate)
+scene:begin_ambient_camera_rotation(0.05)
 scene:play(m.ApplyMatrix(M3, sheet), m.ApplyMatrix(M3, basis2), { run_time = 4 })
 scene:wait(4.5)
 scene:stop_ambient_camera_rotation()
--- The ambient rotation's angle stays added to every later camera angle.
-local ambient_turn = ambient_rate * (scene:duration() - ambient_from)
 
 -- 3D -> 2D.
 local function make_lattice(n)
@@ -105,7 +102,7 @@ scene:play(m.FadeIn(lattice), m.FadeIn(basis3), m.FadeIn(i3), m.FadeIn(j3), m.Fa
   m.FadeIn(note_N), { run_time = 1.2 })
 scene:wait(0.5)
 scene:play(m.ApplyMatrix(N3, lattice), m.ApplyMatrix(N3, basis3), { run_time = 4 })
-scene:move_camera({ phi = 0, theta = -90 * m.DEGREES - ambient_turn, zoom = 1.1, focus = { 0.2, 0, 0 }, run_time = 2.5,
+scene:move_camera({ phi = 0, theta = -90 * m.DEGREES, zoom = 1.1, focus = { 0.2, 0, 0 }, run_time = 2.5,
   added_anims = { m.FadeOut(z_axis) } })
 scene:remove(z_axis)
 scene:wait(2.5)

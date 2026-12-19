@@ -127,11 +127,10 @@ local SPIN = 0.15
 scene:begin_ambient_camera_rotation(SPIN)
 scene:wait(3.5)
 scene:stop_ambient_camera_rotation()
--- Back down for the curl. The ambient turn stays added to every later
--- camera angle, so the target theta takes it off again.
-local turned = SPIN * 3.5
+-- Back down for the curl. Camera targets are absolute, as in manim: the
+-- ambient turn ends where the next move starts.
 scene:play(m.FadeOut(div_surface), m.FadeOut(div_mesh), m.FadeOut(div_formula), { run_time = 1 })
-scene:move_camera({ phi = TOP.phi, theta = TOP.theta - turned, zoom = TOP.zoom, focus = TOP.focus, run_time = 2 })
+scene:move_camera({ phi = TOP.phi, theta = TOP.theta, zoom = TOP.zoom, focus = TOP.focus, run_time = 2 })
 scene:add_fixed_in_frame_mobjects(formula_curl)
 scene:remove(formula_curl)
 scene:play(m.Transform(arrows, curl_arrows), m.Write(formula_curl), { run_time = 2 })
@@ -142,7 +141,7 @@ scene:wait(7)
 scene:play(m.ChangeValue(flow_curl, 0.35), m.FadeOut(formula_curl), { run_time = 1 })
 scene:add_fixed_in_frame_mobjects(curl_formula)
 scene:remove(curl_formula)
-scene:move_camera({ phi = 64 * m.DEGREES, theta = -50 * m.DEGREES - turned, zoom = 0.56, focus = { 0, 0, 0.2 }, run_time = 2.5,
+scene:move_camera({ phi = 64 * m.DEGREES, theta = -50 * m.DEGREES, zoom = 0.56, focus = { 0, 0, 0.2 }, run_time = 2.5,
   added_anims = { m.LaggedStartMap(m.GrowArrow, curl_vectors, { lag_ratio = 0.01 }), m.Write(curl_formula) } })
 adopt(curl_vectors)
 scene:begin_ambient_camera_rotation(0.15)
