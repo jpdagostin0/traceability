@@ -247,6 +247,13 @@ export interface EngineState {
    * `setParam`/`setParams`, else the default. Empty until a script loaded.
    */
   params: ParamValues;
+  /**
+   * While playing: the clock stands still at `time`, at the point given to
+   * `hold`. Cleared by `seek`, `pause` and `hold(null)`.
+   */
+  held: boolean;
+  /** The text of the project's `narration.vtt`, or null without one. */
+  narration: string | null;
 }
 
 /** A Wavefront OBJ file ready to download. */
@@ -270,6 +277,13 @@ export interface Engine {
   seek(time: number): void;
   play(): void;
   pause(): void;
+  /**
+   * Stops the playing clock when it reaches `at` (at once when it is already
+   * past it) and keeps `playing` true with `held` set, until `hold(null)`,
+   * `seek` or `pause`. The narration holds the scene while its voice runs
+   * past a cue.
+   */
+  hold(at: number | null): void;
   /** Whether playback wraps at the end: `null` follows the script's `looping`. */
   setLoop(loop: boolean | null): void;
 

@@ -64,6 +64,8 @@ export interface EngineOptions {
 }
 
 const maxLogs = 500;
+/** The project file a scene's voice and subtitles come from. */
+const narrationFile = 'narration.vtt';
 const timelineSamples = 128;
 /** Default for `EngineOptions.timeout`. */
 const scriptTimeout = 5000;
@@ -96,6 +98,8 @@ export function createEngine(options: EngineOptions = {}): Engine {
     frameTime: null,
     sceneRevision: 0,
     params: {},
+    held: false,
+    narration: null,
   };
   const listeners = new Set<() => void>();
 
@@ -169,6 +173,8 @@ export function createEngine(options: EngineOptions = {}): Engine {
   let evaluating = false;
   let raf = 0;
   let lastTick = 0;
+  /** Where the playing clock stops until `hold(null)`; see `Engine.hold`. */
+  let holdAt: number | null = null;
   /** Set by embeds; null lets the script's `looping` decide. */
   let loopOverride: boolean | null = null;
   const looping = (info: ScriptInfo) => loopOverride ?? info.looping;
@@ -313,6 +319,13 @@ export function createEngine(options: EngineOptions = {}): Engine {
     }
     const dt = Math.min((now - lastTick) / 1000, maxTickStep);
     lastTick = now;
+    if (holdAt !== null && state.time + dt >= holdAt) {
+      const time = Math.max(state.time, Math.min(holdAt, info.duration));
+      if (!state.held) requestFrame(time);
+      set({ time, held: true });
+      raf = requestAnimationFrame(tick);
+      return;
+    }
     let time = state.time + dt;
     if (time >= info.duration) {
       if (!looping(info)) {
@@ -330,7 +343,8 @@ export function createEngine(options: EngineOptions = {}): Engine {
 
   function pause() {
     cancelAnimationFrame(raf);
-    set({ playing: false });
+    holdAt = null;
+    set({ playing: false, held: false });
   }
 
   const onHover = (pick: PickEvent) => {
@@ -489,8 +503,13 @@ export function createEngine(options: EngineOptions = {}): Engine {
     seek(time) {
       const duration = state.info?.duration;
       const clamped = Math.max(0, duration === undefined ? time : Math.min(time, duration));
-      set({ time: clamped });
+      holdAt = null;
+      set({ time: clamped, held: false });
       requestFrame(clamped);
+    },
+    hold(at) {
+      holdAt = at;
+      if (at === null) set({ held: false });
     },
     play() {
       const info = state.info;
@@ -552,6 +571,8 @@ export function createEngine(options: EngineOptions = {}): Engine {
     },
     setFiles(next) {
       files = next;
+      const narration = next.find((file) => file.path === narrationFile);
+      set({ narration: narration ? new TextDecoder().decode(narration.data) : null });
       // Reload so `require` and `pipeline.fs` see the new files. Uses the
       // newest source, which may have failed because a file was missing.
       const reload = pendingSource ?? requested;
