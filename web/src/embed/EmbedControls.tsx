@@ -2,6 +2,7 @@ import { useEngine, useEngineState } from "../engine/react";
 import type { EngineState } from "../engine/types";
 import { formatSeconds } from "../shell/format";
 import { Timeline } from "../shell/Timeline";
+import { NarrationControls } from "../narration/NarrationOverlay";
 import { KeyboardHelp } from "../viewport/access/KeyboardHelp";
 
 const selectPlaying = (s: EngineState) => s.playing;
@@ -63,6 +64,7 @@ export function EmbedControls({
         </span>
       </span>
       <Timeline curve={false} />
+      <NarrationControls />
       <KeyboardHelp camera={camera} placement="above" />
       <OpenLink href={openHref} />
     </div>
