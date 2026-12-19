@@ -1,0 +1,37 @@
+WEBVTT
+
+00:00.200 --> 00:03.000
+Eight cells: hot, cold, then warm.
+
+00:03.200 --> 00:06.400
+Each cell moves toward the average of its neighbours.
+
+00:06.600 --> 00:09.600
+Below the yellow midpoint, cell three warms.
+
+00:09.800 --> 00:12.200
+Red arrows warm, blue arrows cool.
+
+00:12.400 --> 00:15.600
+Now split the rod finer: sixteen cells, then sixty-four.
+
+00:15.800 --> 00:19.000
+In the limit, the gap becomes the second derivative.
+
+00:19.200 --> 00:22.400
+The rate equals alpha times the curvature.
+
+00:22.600 --> 00:26.200
+Sharp jumps melt first; it settles toward forty-five degrees.
+
+00:28.000 --> 00:31.000
+Now give time its own direction.
+
+00:31.100 --> 00:33.900
+Temperature over x and t forms a surface.
+
+00:34.200 --> 00:37.800
+The yellow slice fixes a time: the rod's profile then.
+
+00:38.000 --> 00:42.400
+The blue curve fixes a place: one point cooling over time.
