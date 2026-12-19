@@ -1,0 +1,42 @@
+## Adapted from 3Blue1Brown's "The Physics of Euler's Formula | Laplace
+## Transform Prelude". CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$a = list_random(-0.5, -0.4, -0.3, -0.2, 0.2, 0.3);
+$b = random(1, 3, 1);
+$t = list_random(0.5, 1, 1.5, 2);
+$mod = Compute("e^($a*$t)");
+$re = Compute("e^($a*$t) cos($b*$t)");
+$im = Compute("e^($a*$t) sin($b*$t)");
+$ang = Compute("$b*$t");
+
+BEGIN_PGML
+A point moves in the complex plane by the rule [`x' = s\,x`], [`x(0) = 1`],
+with [`s = [$a] + [$b]i`], so [`x(t) = e^{st}`]. At time [`t = [$t]`]:
+
+Its distance from the origin is [`|e^{st}| =`] [_]{$mod}{10}
+
+The angle it has turned through, in radians, is [_]{$ang}{10}
+
+[`\operatorname{Re} e^{st} =`] [_]{$re}{10} and
+[`\operatorname{Im} e^{st} =`] [_]{$im}{10}
+
+Give at least four significant digits.
+END_PGML
+
+BEGIN_PGML_HINT
+Split the exponent: [`e^{(a + bi)t} = e^{at}\,e^{ibt}`], and use Euler's
+formula [`e^{i\theta} = \cos\theta + i\sin\theta`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`e^{st} = e^{[$a]\cdot[$t]}\bigl(\cos([$b]\cdot[$t]) + i\sin([$b]\cdot[$t])\bigr)`].
+The distance is [`e^{[$a]\cdot[$t]} \approx [$mod]`], the angle is
+[`[$b]\cdot[$t] = [$ang]`] radians, the real part is [`[$re]`] and the
+imaginary part is [`[$im]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
