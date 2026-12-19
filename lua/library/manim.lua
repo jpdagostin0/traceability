@@ -1733,6 +1733,74 @@ function m.PiCreatureScene(scene, opts) end
 ---@return number
 function m.running_start(t, pull_factor) end
 
+---manim's DEFAULT_SCALAR_FIELD_COLORS: BLUE_E, GREEN, YELLOW, RED (slow to fast).
+---@type manim.Color[]
+m.DEFAULT_SCALAR_FIELD_COLORS = {}
+---The logistic sigmoid 1 / (1 + e^-x).
+---@param x number
+---@return number
+function m.sigmoid(x) end
+---The colour of magnitude `n` on the gradient `colors` between `lo` and `hi` (clamped).
+---@param n number
+---@param colors? manim.Color[]
+---@param lo number
+---@param hi number
+---@return integer
+function m.magnitude_color(n, colors, lo, hi) end
+---@class manim.VectorField: manim.Mobject
+---@field func fun(p: manim.Vec): manim.Point
+local VectorField = {}
+---The arrow the field draws at `point`, or nil where the field is zero.
+---@param point manim.Point
+---@return manim.Mobject?
+function VectorField:get_vector(point) end
+---@class manim.VectorFieldOpts
+---@field x_range? number[] `{ min, max, step }` (-8, 8, 0.5)
+---@field y_range? number[] `{ min, max, step }` (-4, 4, 0.5)
+---@field x_min? number
+---@field x_max? number
+---@field y_min? number
+---@field y_max? number
+---@field delta_x? number
+---@field delta_y? number
+---@field length_func? fun(norm: number): number drawn length (0.45 sigmoid(norm))
+---@field colors? manim.Color[] magnitude gradient (DEFAULT_SCALAR_FIELD_COLORS)
+---@field min_magnitude? number 0
+---@field max_magnitude? number 2
+---@field opacity? number 1
+---@field vector_config? table options for each arrow (stroke_width, tip_length, color)
+---A grid of arrows of `func(point)`, scaled by `length_func` and coloured by magnitude (manim's VectorField).
+---@param func fun(p: manim.Vec): manim.Point
+---@param opts? manim.VectorFieldOpts
+---@return manim.VectorField
+function m.VectorField(func, opts) end
+---The trajectory of `point` under `func` for `virtual_time`, `samples` + 1 positions as a flat xyz list.
+---@param func fun(p: manim.Vec): manim.Point
+---@param point manim.Point
+---@param virtual_time number
+---@param samples integer
+---@param opts? { max_step?: number, escape?: number }
+---@return number[]
+function m.flow_trajectory(func, point, virtual_time, samples, opts) end
+---@class manim.PhaseFlowOpts: manim.AnimationOpts
+---@field virtual_time? number flow time covered (1)
+---@field apply_to_centers? boolean move each leaf rigidly by its centre (ApplyToCenters)
+---@field samples? integer trajectory samples (30 per run-time second)
+---@field max_step? number
+---@field escape? number
+---Carries `mob` along the field `func` for `virtual_time` (manim's PhaseFlow; linear).
+---@param func fun(p: manim.Vec): manim.Point
+---@param mob manim.Mobject
+---@param opts? manim.PhaseFlowOpts
+---@return manim.Animation
+function m.PhaseFlow(func, mob, opts) end
+---`ApplyToCenters(PhaseFlow, mob, ...)`: PhaseFlow moving each leaf by its centre.
+---@param func fun(p: manim.Vec): manim.Point
+---@param mob manim.Mobject
+---@param opts? manim.PhaseFlowOpts
+---@return manim.Animation
+function m.ApplyToCentersPhaseFlow(func, mob, opts) end
+
 ---The base of every mobject, for adding methods.
 m.Mobject = Mobject
 
