@@ -9,6 +9,7 @@ local tovec, vec = I.tovec, I.vec
 local Scene = I.Scene
 local LinearTransformationScene = setmetatable({}, { __index = Scene })
 LinearTransformationScene.__index = LinearTransformationScene
+I.LinearTransformationScene = LinearTransformationScene
 
 local function merged(defaults, overrides)
   local out = {}
@@ -22,10 +23,12 @@ end
 --- (red). Options (besides the Scene's): `include_background_plane`,
 --- `include_foreground_plane`, `show_basis_vectors` (all true),
 --- `show_coordinates`, `background_plane_kwargs`, `foreground_plane_kwargs`,
---- `i_hat_color`, `j_hat_color`, `leave_ghost_vectors`.
+--- `i_hat_color`, `j_hat_color`, `leave_ghost_vectors`. `opts.scene` sets
+--- up an existing scene instead (a chapter playing several manim scenes on
+--- one timeline): it gains these methods and starts with no moving mobjects.
 function M.LinearTransformationScene(opts)
   opts = opts or {}
-  local s = setmetatable(M.Scene(opts), LinearTransformationScene)
+  local s = setmetatable(opts.scene or M.Scene(opts), LinearTransformationScene)
   s.transformable_mobjects, s.moving_mobjects, s.moving_vectors = {}, {}, {}
   s.leave_ghost_vectors = opts.leave_ghost_vectors or false
   -- Grids twice the frame, so sheared and rotated ones still fill it.

@@ -368,6 +368,11 @@ function NumberLine:get_unit_size() end
 ---@param opts? { font_size?: number, direction?: manim.Point, buff?: number, num_decimal_places?: integer, include_zero?: boolean }
 ---@return manim.Mobject
 function NumberLine:add_numbers(numbers, opts) end
+---The number labels, adding the default ones first if there are none.
+---@param numbers? number[]
+---@param opts? { font_size?: number, direction?: manim.Point, buff?: number, num_decimal_places?: integer, include_zero?: boolean }
+---@return manim.Mobject
+function NumberLine:get_number_mobjects(numbers, opts) end
 
 ---@class manim.Axes: manim.Mobject
 ---@field x_axis manim.NumberLine
@@ -682,10 +687,65 @@ function Scene:evaluate(t, f) end
 ---@return self
 function Scene:install() end
 
+---manim's VectorScene (Essence of Linear Algebra): a faded grid, vectors
+---grown from the origin and labels beside them.
+---@class manim.VectorScene: manim.Scene
+local VectorScene = {}
+---Adds a number plane covering the frame (NumberPlane options) and returns it.
+---@param animate? boolean
+---@param opts? table
+---@return manim.NumberPlane
+function VectorScene:add_plane(animate, opts) end
+---Adds white (or `color`) x and y axes across the frame.
+---@param animate? boolean
+---@param color? manim.Color
+---@return manim.Axes
+function VectorScene:add_axes(animate, color) end
+---The eola backdrop: the plane faded by `dimness` (0.7), axes by `axes_dimness` (0.5).
+---@param dimness? number
+---@param axes_dimness? number
+---@return manim.NumberPlane plane
+---@return manim.Mobject axes
+function VectorScene:lock_in_faded_grid(dimness, axes_dimness) end
+---Adds a vector (an arrow or coordinates, yellow) from the origin, grown in
+---unless `opts.animate` is false.
+---@param vector manim.Mobject|manim.Point
+---@param opts? { color?: manim.Color, stroke_width?: number, animate?: boolean, run_time?: number }
+---@return manim.Mobject
+function VectorScene:add_vector(vector, opts) end
+---Fresh i-hat and j-hat vectors (green, red).
+---@param i_hat_color? manim.Color
+---@param j_hat_color? manim.Color
+---@return manim.Mobject
+function VectorScene:get_basis_vectors(i_hat_color, j_hat_color) end
+---i-hat and j-hat labels beside the basis vectors, as a group.
+---@param opts? manim.VectorLabelOpts
+---@return manim.Mobject
+function VectorScene:get_basis_vector_labels(opts) end
+---A backed label beside the middle of `vector` (or past its tip); a single
+---letter becomes a bold vector name.
+---@param vector manim.Mobject
+---@param label string|manim.Mobject
+---@param opts? manim.VectorLabelOpts
+---@return manim.Mobject
+function VectorScene:get_vector_label(vector, label, opts) end
+---`get_vector_label` written in (unless `opts.animate` is false) and added.
+---@param vector manim.Mobject
+---@param label string|manim.Mobject
+---@param opts? manim.VectorLabelOpts|{ animate?: boolean }
+---@return manim.Mobject
+function VectorScene:label_vector(vector, label, opts) end
+
+---@class manim.VectorLabelOpts
+---@field direction? 'left'|'right'
+---@field at_tip? boolean
+---@field color? manim.Color
+---@field label_scale_factor? number 0.8
+
 ---manim's LinearTransformationScene: a faint background plane, a moving
 ---plane and i-hat and j-hat; `apply_matrix` moves all of them with every
 ---added vector and transformable or moving mobject.
----@class manim.LinearTransformationScene: manim.Scene
+---@class manim.LinearTransformationScene: manim.VectorScene
 ---@field plane? manim.NumberPlane The moving plane.
 ---@field background_plane? manim.NumberPlane
 ---@field i_hat? manim.Mobject
@@ -731,6 +791,19 @@ function LinearTransformationScene:apply_transposed_matrix(matrix, opts) end
 ---@param opts? { run_time?: number, rate_func?: manim.RateFunc, added_anims?: manim.Animation[] }
 ---@return self
 function LinearTransformationScene:apply_function(f, opts) end
+---Puts a title (TeX text scaled by 1.5, or a mobject) at the top with a backing.
+---@param title string|manim.Mobject
+---@param opts? { scale_factor?: number, animate?: boolean }
+---@return self
+function LinearTransformationScene:add_title(title, opts) end
+---The point map `p -> matrix p` (rows first).
+---@param matrix number[][]
+---@return fun(p: manim.Point): manim.Vec
+function LinearTransformationScene:get_matrix_transformation(matrix) end
+---The point map of a matrix given transposed, as `apply_transposed_matrix` moves.
+---@param transposed number[][]
+---@return fun(p: manim.Point): manim.Vec
+function LinearTransformationScene:get_transposed_matrix_transformation(transposed) end
 
 ---manim's ZoomedScene: a 2D scene whose zoomed camera frame marks a region
 ---that the zoomed display shows magnified (stretched onto it, clipped to
@@ -831,6 +904,7 @@ function ZoomedScene:get_zoom_factor(camera) end
 ---@field DEFAULT_MOBJECT_TO_MOBJECT_BUFF number
 ---@field DEFAULT_STROKE_WIDTH number
 ---@field DEGREES number
+---@field VECTOR_LABEL_SCALE_FACTOR number Scale of vector labels (0.8).
 ---@field PI number
 ---@field TAU number
 ---@field BLUE_E integer
@@ -1004,7 +1078,10 @@ function m.Scene(opts) end
 ---@param opts? manim.SceneOpts
 ---@return manim.Scene
 function m.ThreeDScene(opts) end
----@param opts? manim.SceneOpts|{ include_background_plane?: boolean, include_foreground_plane?: boolean, show_basis_vectors?: boolean, show_coordinates?: boolean, background_plane_kwargs?: table, foreground_plane_kwargs?: table, i_hat_color?: manim.Color, j_hat_color?: manim.Color, leave_ghost_vectors?: boolean }
+---@param opts? manim.SceneOpts|{ scene?: manim.Scene }
+---@return manim.VectorScene
+function m.VectorScene(opts) end
+---@param opts? manim.SceneOpts|{ scene?: manim.Scene, include_background_plane?: boolean, include_foreground_plane?: boolean, show_basis_vectors?: boolean, show_coordinates?: boolean, background_plane_kwargs?: table, foreground_plane_kwargs?: table, i_hat_color?: manim.Color, j_hat_color?: manim.Color, leave_ghost_vectors?: boolean }
 ---@return manim.LinearTransformationScene
 function m.LinearTransformationScene(opts) end
 ---@param opts? manim.ZoomedSceneOpts
