@@ -1,0 +1,285 @@
+% Adapted from 3Blue1Brown's "The Physics of Euler's Formula | Laplace
+% Transform Prelude" (scenes in _2025/laplace/exponentials.py, shm.py and
+% prequel_equations.py of github.com/3b1b/videos). CC BY-NC-SA 4.0, see
+% demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+\title{The Physics of Euler's Formula}
+\author{Differential Equations, Chapter 5}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The functions $e^{st}$ are the building blocks of linear differential
+equations, and the clearest way to understand them is as motion: a point
+whose velocity is always $s$ times its position. Read this way, $e^{t}$ is
+growth whose speed matches its size, and $e^{it}$ is a point circling the
+origin at unit speed, which is Euler's formula
+$e^{it} = \cos t + i\sin t$. This chapter builds that picture, places every
+exponential $e^{st}$ as a point $s$ of the complex plane, and then uses the
+idea on a mass on a spring, where the roots of $m s^2 + \mu s + k = 0$
+decide how the mass oscillates and how fast it settles. It is the
+groundwork for the Laplace transform of the next chapter.
+\end{abstract}
+
+\section{Exponentials as dynamics}\label{sec:dynamics}
+The usual definition of $2^t$ (multiply $2$ by itself $t$ times) stops
+making sense once $t$ is not a whole number, and it says nothing at all when
+the exponent is complex. A definition that survives both is dynamical: it
+describes how the quantity changes rather than what it equals.
+
+\begin{quote}
+\textbf{Definition.} For a number $s$, the function $x(t) = e^{st}$ is the
+solution of
+\begin{equation}\label{eq:def}
+  x'(t) = s\,x(t), \qquad x(0) = 1.
+\end{equation}
+\end{quote}
+
+Think of $x(t)$ as the position of a point moving on a line (later, in the
+plane). Equation \eqref{eq:def} says that at every moment the velocity is
+the position multiplied by the fixed number $s$. With $s = 1$ the point
+starts at $1$ with velocity $1$; as it moves away from $0$ its velocity
+grows in proportion, so it runs off faster and faster
+(Figure~\ref{fig:growth}). That runaway is $e^{t}$. With $s = -1$ the
+velocity always points back toward $0$ and shrinks as the point gets closer:
+exponential decay.
+
+Every exponential with a positive base fits this pattern. Since
+$2^t = e^{(\ln 2)t}$,
+\begin{equation}\label{eq:twos}
+  \frac{d}{dt}\,2^t = (\ln 2)\,2^t \approx 0.693\cdot 2^t,
+\end{equation}
+and likewise $\tfrac{d}{dt}3^t \approx 1.099\cdot 3^t$. The base $e$ is the
+one whose proportionality constant is exactly $1$, and that is the only
+thing special about it. Writing exponentials as $e^{st}$ puts the constant
+that matters in plain sight.
+
+Differentiating \eqref{eq:def} again gives $x'' = s x' = s^2 x$, and in
+general $x^{(n)}(0) = s^n$. Taylor's formula then recovers the familiar
+series
+\begin{equation}\label{eq:series}
+  e^{st} = 1 + st + \frac{(st)^2}{2!} + \frac{(st)^3}{3!} + \cdots,
+\end{equation}
+which uses only multiplication and addition and so makes sense for any
+complex $s$. The two descriptions agree; the dynamical one is the one that
+gives intuition.
+
+\begin{figure}
+  \centering
+  \pview[time=4.4, width=0.8]
+  \caption{The rule $x' = x$: the point (yellow) sits at $e^{t}$ on the real
+    axis, and its velocity (green) is an arrow as long as its position
+    vector (white).}
+  \label{fig:growth}
+\end{figure}
+
+\section{Multiplying by $i$ is a quarter turn}\label{sec:euler}
+Complex numbers are points of the plane: $a + bi$ is the point $(a, b)$.
+Multiplying by $i$ gives
+\begin{equation}\label{eq:times-i}
+  i\,(a + bi) = -b + ai,
+\end{equation}
+which is the point $(a, b)$ rotated by $90^\circ$ counterclockwise about the
+origin. Now take $s = i$ in \eqref{eq:def}: the velocity of the point is
+its position vector turned a quarter turn.
+
+Follow the motion from $x(0) = 1$. The velocity is always perpendicular to
+the position vector, so the point never moves toward or away from the
+origin; precisely,
+$\tfrac{d}{dt}|x|^2 = 2\operatorname{Re}\bigl(\bar x\,x'\bigr)
+= 2\operatorname{Re}\bigl(i\,|x|^2\bigr) = 0$. It stays on the unit circle.
+Its speed is $|x'| = |i\,x| = |x| = 1$, so after time $t$ it has walked an
+arc of length $t$ around a circle of radius $1$, which is an angle of $t$
+radians (Figure~\ref{fig:circle}). The point at angle $t$ on the unit circle
+has coordinates $(\cos t, \sin t)$.
+
+\begin{quote}
+\textbf{Euler's formula.} For every real $t$,
+\begin{equation}\label{eq:euler}
+  e^{it} = \cos t + i\sin t.
+\end{equation}
+\end{quote}
+
+The series \eqref{eq:series} confirms it: with $s = i$ the powers
+$i^n$ cycle through $1, i, -1, -i$, the real terms collect into
+$1 - t^2/2! + t^4/4! - \cdots = \cos t$ and the imaginary ones into
+$t - t^3/3! + \cdots = \sin t$. But the motion explains what the series only
+verifies. In particular, half a turn takes time $\pi$, so $e^{i\pi} = -1$,
+and a full turn takes $2\pi$, so $e^{2\pi i} = 1$.
+
+\begin{figure}
+  \centering
+  \pview[time=8.6, width=0.8]
+  \caption{The rule $x' = i\,x$: the velocity (pink) is the position
+    turned $90^\circ$. The point walks the unit circle at unit speed; its
+    shadows on the axes are $\cos t$ (blue) and $\sin t$ (red).}
+  \label{fig:circle}
+\end{figure}
+
+\paragraph{General complex $s$.} For $s = a + bi$, the exponent splits and
+\begin{equation}\label{eq:general}
+  e^{(a + bi)t} = e^{at}\,e^{ibt} = e^{at}\bigl(\cos bt + i\sin bt\bigr).
+\end{equation}
+The imaginary part $b$ sets how fast the point turns ($b$ radians per unit
+time), and the real part $a$ sets how fast its distance from the origin
+grows ($a > 0$) or shrinks ($a < 0$). So every point $s$ of the complex
+plane names one kind of behaviour: real axis, pure growth or decay;
+imaginary axis, steady rotation; left half-plane, a spiral into the
+origin. Viewed this way the complex plane is called the
+\emph{$s$-plane}.
+
+To see a rotation as an oscillation, add time as a third direction. The
+point $e^{it}$ traced out over time is a helix
+(Figure~\ref{fig:helix}); seen from the side, so that only the real part
+shows, the helix is the wave $\cos t$. With $s = -0.2 + i$ the helix
+narrows as it rises and the side view is the decaying wave
+$e^{-0.2t}\cos t$. Oscillation and decay are the imaginary and real parts
+of one complex rate.
+
+\begin{figure}
+  \centering
+  \pview[time=17, width=0.8]
+  \caption{Time runs out of the plane: $e^{it}$ becomes a helix whose real
+    part, seen from the side, is $\cos t$.}
+  \label{fig:helix}
+\end{figure}
+
+\section{The harmonic oscillator}\label{sec:oscillator}
+A mass $m$ on a spring of stiffness $k$, displaced by $x$ from rest, feels
+the restoring force $-kx$ (Hooke's law). Newton's second law gives
+\begin{equation}\label{eq:shm}
+  m\,x''(t) = -k\,x(t).
+\end{equation}
+Guess a solution of the form $x = e^{st}$. Each derivative brings down a
+factor $s$, so the equation becomes $m s^2 e^{st} = -k e^{st}$, and since
+$e^{st}$ is never zero,
+\begin{equation}\label{eq:shm-roots}
+  m s^2 + k = 0, \qquad s = \pm i\omega, \qquad \omega = \sqrt{k/m}.
+\end{equation}
+The spring equation is solved by $e^{i\omega t}$ and $e^{-i\omega t}$: points
+circling in opposite directions at $\omega$ radians per second.
+
+A real spring has a real position, and the way to get one is
+\emph{linearity}.
+
+\begin{quote}
+\textbf{Linearity.} If $x_1$ and $x_2$ solve \eqref{eq:shm}, so does
+$c_1 x_1 + c_2 x_2$ for any constants $c_1, c_2$, because derivatives
+respect sums and constant multiples.
+\end{quote}
+
+Adding the two rotations cancels their imaginary parts:
+\begin{equation}\label{eq:cos}
+  \cos\omega t = \frac{e^{i\omega t} + e^{-i\omega t}}{2}, \qquad
+  \sin\omega t = \frac{e^{i\omega t} - e^{-i\omega t}}{2i},
+\end{equation}
+so every combination $x(t) = c_1\cos\omega t + c_2\sin\omega t$ is a
+solution, and the two constants match any initial position and velocity.
+
+\paragraph{Example.} Take $m = 1$, $k = 4$, released from $x(0) = 1$ at
+rest. Then $\omega = 2$, $x(t) = \cos 2t$, and one full oscillation takes
+$2\pi/\omega = \pi \approx 3.14$ seconds. The first part of the spring
+scene shows exactly this motion, with the two roots $\pm 2i$ on the
+imaginary axis of the $s$-plane.
+
+\section{Damping and the roots of the characteristic equation}\label{sec:damping}
+Friction proportional to velocity adds a force $-\mu x'$:
+\begin{equation}\label{eq:damped}
+  m\,x'' + \mu\,x' + k\,x = 0.
+\end{equation}
+The same guess $x = e^{st}$ turns it into
+$e^{st}\bigl(m s^2 + \mu s + k\bigr) = 0$, so $e^{st}$ is a solution exactly
+when $s$ is a root of the \emph{characteristic equation}
+\begin{equation}\label{eq:char}
+  m s^2 + \mu s + k = 0, \qquad
+  s = \frac{-\mu \pm \sqrt{\mu^2 - 4mk}}{2m}.
+\end{equation}
+A differential equation has become a quadratic. What the roots look like in
+the $s$-plane says what the mass does.
+
+\begin{itemize}
+  \item \textbf{Underdamped}, $\mu^2 < 4mk$: two conjugate roots
+    $s = -\tfrac{\mu}{2m} \pm i\omega_d$ with
+    $\omega_d = \sqrt{4mk - \mu^2}/(2m)$, and
+    $x(t) = e^{-\mu t/(2m)}\bigl(c_1\cos\omega_d t + c_2\sin\omega_d t\bigr)$:
+    an oscillation inside a decaying envelope. The product of the roots is
+    $k/m$, so both lie on the circle $|s| = \sqrt{k/m}$; as $\mu$ grows they
+    slide around it toward the negative real axis.
+  \item \textbf{Critically damped}, $\mu^2 = 4mk$: a double root
+    $s = -\mu/(2m)$, and the solutions are $(c_1 + c_2 t)\,e^{st}$.
+  \item \textbf{Overdamped}, $\mu^2 > 4mk$: two negative real roots, and
+    $x(t) = c_1 e^{s_1 t} + c_2 e^{s_2 t}$ creeps back without
+    oscillating.
+\end{itemize}
+
+\paragraph{Example.} Keep $m = 1$, $k = 4$ and add friction $\mu = 1$. The
+roots are $s = -\tfrac12 \pm \tfrac{\sqrt{15}}{2}i \approx -0.5 \pm 1.936i$,
+on the circle $|s| = 2$. Released from $x(0) = 1$ at rest,
+\begin{equation}\label{eq:example-under}
+  x(t) = e^{-t/2}\Bigl(\cos\tfrac{\sqrt{15}}{2}t
+    + \tfrac{1}{\sqrt{15}}\sin\tfrac{\sqrt{15}}{2}t\Bigr),
+\end{equation}
+which oscillates a little more slowly than before (period
+$4\pi/\sqrt{15} \approx 3.24$) while the envelope $e^{-t/2}$ halves every
+$2\ln 2 \approx 1.39$ seconds (Figure~\ref{fig:under}). At $\mu = 4$ the two
+roots meet at $s = -2$. At $\mu = 5$ they are $s = -1$ and $s = -4$, and
+the same release gives
+\begin{equation}\label{eq:example-over}
+  x(t) = \tfrac{4}{3}e^{-t} - \tfrac{1}{3}e^{-4t},
+\end{equation}
+which never crosses zero (Figure~\ref{fig:over}). The fast root $-4$ dies
+out almost at once; the slow root $-1$ sets how long the return takes.
+
+\begin{figure}
+  \centering
+  \pview[time=42.4, width=0.8]
+  \caption{Underdamped, $\mu = 1$: the roots (yellow) have moved left on
+    the circle $|s| = 2$. Their real part $-\tfrac12$ gives the envelope
+    $\pm e^{-t/2}$ (grey), their imaginary part the frequency.}
+  \label{fig:under}
+\end{figure}
+
+\begin{figure}
+  \centering
+  \pview[time=51.5, width=0.8]
+  \caption{Overdamped, $\mu = 5$: two real roots $-1$ and $-4$, and the mass
+    returns without oscillating.}
+  \label{fig:over}
+\end{figure}
+
+\section{Exponentials as atoms}\label{sec:atoms}
+Nothing above depended on the equation having order two. For any linear
+equation with constant coefficients,
+\begin{equation}\label{eq:general-ode}
+  a_n x^{(n)} + \cdots + a_2 x'' + a_1 x' + a_0 x = 0,
+\end{equation}
+the guess $x = e^{st}$ turns each derivative into a factor $s$ and the whole
+equation into $p(s)\,e^{st} = 0$ with the polynomial
+$p(s) = a_n s^n + \cdots + a_1 s + a_0$. If its roots $s_1, \dots, s_n$ are
+distinct, every solution is a combination
+\begin{equation}\label{eq:atoms}
+  x(t) = c_1 e^{s_1 t} + c_2 e^{s_2 t} + \cdots + c_n e^{s_n t},
+\end{equation}
+with the $n$ constants fixed by $n$ initial conditions (repeated roots add
+factors of $t$, as in the critical case). The exponentials $e^{st}$ are the
+atoms these solutions are built from, and the $s$-plane is a map of them.
+
+The guess-and-check method leaves two questions open. What if the equation
+has a forcing term, a spring pushed by an outside force? And is there a
+systematic way, rather than a lucky guess, to find which exponentials a
+function is made of and with what weights? Both answers lead to the Laplace
+transform, which takes a function of time and produces a function on the
+$s$-plane whose behaviour reveals those atoms.
+
+\section*{Exercises}
+\pgproblem{euler-value}
+\pgproblem{oscillator-release}
+\pgproblem{damped-roots}
+\pgproblem{overdamped-release}
+
+\end{document}

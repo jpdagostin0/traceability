@@ -1,0 +1,248 @@
+% Adapted from 3Blue1Brown's "But what is a Laplace Transform?" (scenes in
+% _2025/laplace/main_equations.py and integration.py of
+% github.com/3b1b/videos). CC BY-NC-SA 4.0, see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+\title{But What Is a Laplace Transform?}
+\author{Differential Equations, Chapter 6}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Chapter~5 found that the solutions of linear differential equations are
+built from exponentials, $f(t) = \sum c_n e^{s_n t}$. The Laplace transform
+is a machine that takes such a function and exposes its pieces: it produces
+a function $F(s)$ on the complex plane that blows up exactly at the
+exponents $s_n$, with strengths $c_n$. This chapter defines the transform,
+computes the one integral everything rests on by watching it as a sum of
+turning arrows, derives the transforms of $e^{at}$, $\cos\omega t$ and
+$\sin\omega t$, and explains why a function made of exponentials turns into
+a function with poles.
+\end{abstract}
+
+\section{What we want from a transform}\label{sec:goal}
+In the previous chapter, a spring released from rest moved like
+$x(t) = \tfrac43 e^{-t} - \tfrac13 e^{-4t}$, or like
+$e^{-t/2}\bigl(\cos\tfrac{\sqrt{15}}{2}t + \dots\bigr)$, which by Euler's
+formula is again a sum of two exponentials with complex exponents. In
+general the functions of interest have the form
+\begin{equation}\label{eq:sum}
+  f(t) = c_1 e^{s_1 t} + c_2 e^{s_2 t} + \cdots + c_N e^{s_N t}.
+\end{equation}
+Looking at a graph of $f$, the exponents $s_n$ and weights $c_n$ are hidden:
+a sum of a decaying term and an oscillation is just a wiggly curve. We want
+an operation that turns $f$ into something where each $s_n$ is plainly
+visible. The Laplace transform does this by producing a function of a new
+complex variable $s$ that has a \emph{pole}, a point where it becomes
+infinite, at each $s_n$.
+
+\section{The definition}\label{sec:definition}
+\begin{quote}
+\textbf{Definition.} The \emph{Laplace transform} of a function $f(t)$,
+$t \ge 0$, is
+\begin{equation}\label{eq:laplace}
+  F(s) = \mathcal{L}\{f\}(s) = \int_0^\infty f(t)\,e^{-st}\,dt,
+\end{equation}
+for the complex numbers $s$ where the integral converges.
+\end{quote}
+
+Two readings help. First, $e^{-st}$ with $s = a + bi$ is a point that turns
+at $-b$ radians per unit time while its size changes like $e^{-at}$, so the
+integral adds up the values of $f$ weighted by a spinning, shrinking
+factor. Second, and more to the point: if $f$ contains a term $e^{s_n t}$,
+the integrand contains $e^{(s_n - s)t}$. For most $s$ that product still
+turns or decays, and its contribution to the integral stays finite. When
+$s = s_n$ exactly, the product is the constant $1$, and integrating $1$
+from $0$ to $\infty$ gives infinity. That is the mechanism by which the
+transform finds the exponents. Everything else is making this precise.
+
+\section{The one integral}\label{sec:integral}
+The basic computation is $f(t) = 1$, whose transform is
+$\int_0^\infty e^{-st}\,dt$. Up to a time $T$,
+\begin{equation}\label{eq:partial}
+  \int_0^T e^{-st}\,dt = \frac{1 - e^{-sT}}{s}.
+\end{equation}
+If $\operatorname{Re} s > 0$, then $|e^{-sT}| = e^{-T\operatorname{Re} s} \to 0$
+as $T \to \infty$, and
+\begin{equation}\label{eq:one}
+  \mathcal{L}\{1\}(s) = \int_0^\infty e^{-st}\,dt = \frac{1}{s},
+  \qquad \operatorname{Re} s > 0.
+\end{equation}
+
+It is worth seeing this rather than just computing it. Think of the
+integral as a sum of many tiny arrows $e^{-st}\,dt$, laid tip to tail
+(Figure~\ref{fig:spiral}). The arrow for time $t$ points in the direction
+of $e^{-st}$: it starts at $1$, turns steadily clockwise, and shrinks. Laid
+end to end, arrows that turn at a constant rate trace a circle; arrows that
+also shrink trace a spiral that winds into a single point. That point is
+the value of the integral. For $s = 0.3 + i$,
+\begin{equation}\label{eq:spiral-value}
+  \frac{1}{s} = \frac{1}{0.3 + i} = \frac{0.3 - i}{1.09}
+  \approx 0.275 - 0.917\,i,
+\end{equation}
+and the spiral in the scene closes in on exactly that point
+(Figure~\ref{fig:limit}). The same picture shows what goes wrong for
+$\operatorname{Re} s \le 0$: if the arrows do not shrink, the path circles
+forever (pure rotation) or spirals outward, and the sum has no limit.
+
+\begin{figure}
+  \centering
+  \pview[time=6, width=0.8]
+  \caption{The integrand $e^{-st}$ (gold) for $s = 0.3 + i$ turns and
+    shrinks. Its running integral (teal) adds these arrows tip to tail; the
+    small gold arrow at the tip is a shortened copy of the integrand, the
+    path's velocity.}
+  \label{fig:spiral}
+\end{figure}
+
+\begin{figure}
+  \centering
+  \pview[time=12.5, width=0.8]
+  \caption{The spiral ends at $1/s$: the value of
+    $\int_0^\infty e^{-st}\,dt$.}
+  \label{fig:limit}
+\end{figure}
+
+\section{Exponentials become poles}\label{sec:exp}
+Now take $f(t) = e^{at}$ for a complex constant $a$. The integrand is
+$e^{at}e^{-st} = e^{-(s - a)t}$, which is the integrand of
+Section~\ref{sec:integral} with $s$ replaced by $s - a$. So
+\begin{equation}\label{eq:exp}
+  \mathcal{L}\{e^{at}\}(s) = \frac{1}{s - a},
+  \qquad \operatorname{Re} s > \operatorname{Re} a.
+\end{equation}
+For $f(t) = e^{-t}$ this is $1/(s + 1)$, valid to the right of the line
+$\operatorname{Re} s = -1$. Graph $|F(s)|$ as a height over the $s$-plane
+(Figure~\ref{fig:pole}): far from $s = -1$ the surface is low, and it rises
+without bound as $s$ approaches $-1$, a spike called a \emph{pole}.
+
+There is a subtlety. The integral only converges to the right of the line
+$\operatorname{Re} s = -1$ (white in the figure), but the formula $1/(s - a)$ makes sense at every $s \ne a$. Should we
+call the formula, on the whole plane, the transform? We do, and for a good
+reason: a function of a complex variable that has a complex derivative
+everywhere on a region (here, the right half-plane) has \emph{at most one}
+such extension to a larger connected region. This is the principle of
+\emph{analytic continuation}. The extension of $1/(s - a)$ from the
+half-plane is $1/(s - a)$ everywhere, so there is no ambiguity in using it.
+With that convention, the transform of $e^{at}$ is defined on the whole
+plane except one point, and that point is the exponent $a$.
+
+\begin{figure}
+  \centering
+  \pview[time=19, width=0.8]
+  \caption{$|F(s)|$ for $f(t) = e^{-t}$, height smoothly capped: one pole at
+    $s = -1$. The integral converges right of the white line
+    $\operatorname{Re} s = -1$. The inset graphs $f(t)$.}
+  \label{fig:pole}
+\end{figure}
+
+\section{Linearity, cosines and sines}\label{sec:linearity}
+Integrals respect sums and constant multiples, so the transform does too.
+
+\begin{quote}
+\textbf{Linearity.} For constants $\alpha, \beta$,
+\begin{equation}\label{eq:linear}
+  \mathcal{L}\{\alpha f + \beta g\} = \alpha\,\mathcal{L}\{f\} + \beta\,\mathcal{L}\{g\}.
+\end{equation}
+\end{quote}
+
+Combined with \eqref{eq:exp}, this answers the question of
+Section~\ref{sec:goal}:
+\begin{equation}\label{eq:sum-transform}
+  f(t) = \sum_{n=1}^N c_n e^{s_n t}
+  \quad\Longrightarrow\quad
+  F(s) = \sum_{n=1}^N \frac{c_n}{s - s_n}.
+\end{equation}
+Each exponential becomes a pole at its exponent $s_n$, and its weight $c_n$
+is the coefficient of $1/(s - s_n)$, which sets how strongly the surface
+rises near that pole.
+
+\paragraph{Cosine.} By Euler's formula
+$\cos\omega t = \tfrac12 e^{i\omega t} + \tfrac12 e^{-i\omega t}$, so
+\begin{equation}\label{eq:cos}
+  \mathcal{L}\{\cos\omega t\}
+  = \frac12\Bigl(\frac{1}{s - i\omega} + \frac{1}{s + i\omega}\Bigr)
+  = \frac12\cdot\frac{(s + i\omega) + (s - i\omega)}{s^2 + \omega^2}
+  = \frac{s}{s^2 + \omega^2}.
+\end{equation}
+The imaginary numbers have cancelled, as they must for a real function and
+real $s$, but the poles at $s = \pm i\omega$ remain: a pure oscillation at
+frequency $\omega$ shows up as two poles on the imaginary axis
+(Figure~\ref{fig:cos}). In the same way,
+$\sin\omega t = \tfrac{1}{2i}\bigl(e^{i\omega t} - e^{-i\omega t}\bigr)$
+gives
+\begin{equation}\label{eq:sin}
+  \mathcal{L}\{\sin\omega t\} = \frac{1}{2i}\Bigl(\frac{1}{s - i\omega} - \frac{1}{s + i\omega}\Bigr)
+  = \frac{\omega}{s^2 + \omega^2}.
+\end{equation}
+Replacing $s$ by $s - a$ throughout, a damped oscillation
+$e^{at}\cos\omega t$ has transform $(s - a)/\bigl((s - a)^2 + \omega^2\bigr)$,
+with poles at $a \pm i\omega$: the oscillation's poles moved left by its
+decay rate, just where Chapter~5 placed the roots for a damped spring.
+
+\paragraph{Example.} For $f(t) = e^{-t} + \cos 2t$, linearity gives
+\begin{equation}\label{eq:example}
+  F(s) = \frac{1}{s + 1} + \frac{s}{s^2 + 4},
+\end{equation}
+with three poles, at $-1$ and $\pm 2i$ (Figure~\ref{fig:sum}). Seen from
+above (Figure~\ref{fig:top}), the surface marks the three exponents in
+$f$ as three bright spots in the $s$-plane. At a point such as $s = 1$ the
+transform is just a number,
+$F(1) = \tfrac12 + \tfrac15 = 0.7$, which one could also get by evaluating
+$\int_0^\infty (e^{-t} + \cos 2t)e^{-t}\,dt$ directly.
+
+\begin{figure}
+  \centering
+  \pview[time=26, width=0.8]
+  \caption{$f(t) = \cos 2t$: two poles, at $s = \pm 2i$ on the imaginary
+    axis.}
+  \label{fig:cos}
+\end{figure}
+
+\begin{figure}
+  \centering
+  \pview[time=31.5, width=0.8]
+  \caption{$f(t) = e^{-t} + \cos 2t$: the transform is the sum of the two
+    previous ones, and the surface has all three poles.}
+  \label{fig:sum}
+\end{figure}
+
+\begin{figure}
+  \centering
+  \pview[time=37, width=0.8]
+  \caption{From above, the poles are the exponents of $f$: $-1$ on the
+    real axis, $\pm 2i$ on the imaginary axis.}
+  \label{fig:top}
+\end{figure}
+
+\section{Reading a transform backwards}\label{sec:inverse}
+Equation \eqref{eq:sum-transform} also runs in reverse. Given a transform
+that is a ratio of polynomials, split it into \emph{partial fractions}, one
+for each pole, and read off the exponentials. For instance,
+\begin{equation}\label{eq:partial-fractions}
+  F(s) = \frac{3}{(s + 1)(s + 4)} = \frac{1}{s + 1} - \frac{1}{s + 4}
+  \quad\Longrightarrow\quad
+  f(t) = e^{-t} - e^{-4t}.
+\end{equation}
+The poles $-1$ and $-4$ name the exponents, and the coefficients in the
+split name the weights. (A transform determines its function, for
+continuous $f$; this is what makes reading backwards legitimate.)
+
+This is where the transform earns its keep. The next chapter shows that it
+turns a derivative into multiplication by $s$, so a differential equation
+for $x(t)$ becomes an algebraic equation for $X(s)$. Solving that equation
+gives a ratio of polynomials, whose poles are the characteristic roots of
+Chapter~5 together with the frequencies of any outside forcing, and reading
+it backwards as above gives the solution.
+
+\section*{Exercises}
+\pgproblem{spiral-limit}
+\pgproblem{transform-of-exponential}
+\pgproblem{transform-of-oscillation}
+\pgproblem{read-backwards}
+
+\end{document}

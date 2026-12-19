@@ -1,0 +1,47 @@
+## Adapted from 3Blue1Brown's "The Physics of Euler's Formula | Laplace
+## Transform Prelude". CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+Context()->variables->add(t => 'Real');
+$p = random(1, 3, 1);
+$q = $p + random(1, 3, 1);
+$mu = $p + $q;
+$k = $p * $q;
+$d = $q - $p;
+$roots = List(-$p, -$q);
+# Written without 1 t and 1 e^(...) when p = 1.
+$ep = ($p == 1) ? '-t' : "-$p t";
+$cp = ($p == 1) ? '' : "$p ";
+if ($d == 1) {
+  $x = Formula("$q e^($ep) - ${cp}e^(-$q t)");
+} else {
+  $x = Formula("($q e^($ep) - ${cp}e^(-$q t))/$d");
+}
+
+BEGIN_PGML
+A heavily damped spring obeys [`x'' + [$mu] x' + [$k] x = 0`].
+
+The roots of its characteristic equation are [_]{$roots}{12}
+(enter both, separated by a comma).
+
+Released from [`x(0) = 1`] at rest ([`x'(0) = 0`]), its position is
+[`x(t) =`] [_]{$x}{35}
+END_PGML
+
+BEGIN_PGML_HINT
+Solve [`s^2 + [$mu] s + [$k] = 0`] (it factors). Then write
+[`x = c_1 e^{s_1 t} + c_2 e^{s_2 t}`] and use [`c_1 + c_2 = 1`] and
+[`s_1 c_1 + s_2 c_2 = 0`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`s^2 + [$mu] s + [$k] = (s + [$p])(s + [$q])`], so [`s = -[$p]`] and
+[`s = -[$q]`]. With [`c_1 + c_2 = 1`] and [`-[$p] c_1 - [$q] c_2 = 0`],
+[`c_1 = [$q]/[$d]`] and [`c_2 = -[$p]/[$d]`]:
+[``x(t) = [$x].``]
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

@@ -1,0 +1,25 @@
+{
+  "title": "But what is a Laplace transform?",
+  "series": "differential-equations",
+  "order": 6,
+  "summary": "The Laplace transform F(s) = ∫₀^∞ f(t)e^{-st} dt turns a function made of exponentials e^{at} into one with poles at s = a, so the exponentials in f show up as spikes over the s-plane.",
+  "description": "Turning, shrinking arrows add up into a path that spirals to a point; then a surface over the complex s-plane rises into spikes, one for e^{-t}, two for cos 2t and three for their sum, seen from above at the end.",
+  "level": "intermediate",
+  "sources": [
+    {
+      "file": "_2025/laplace/main_equations.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2025/laplace/main_equations.py"
+    },
+    {
+      "file": "_2025/laplace/integration.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2025/laplace/integration.py"
+    }
+  ],
+  "video": {
+    "title": "But what is a Laplace Transform?",
+    "url": "https://www.youtube.com/watch?v=j0wJBEZdwLs"
+  },
+  "thumbnail": {
+    "time": 31
+  }
+}
