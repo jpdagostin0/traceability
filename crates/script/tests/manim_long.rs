@@ -148,10 +148,11 @@ fn playing_updaters_does_not_grow_the_timeline() {
            local x = 3 - alpha
            r:become(axes:get_riemann_rectangles(graph, { x_min = 0, x_max = x, dx = x / 96 }))
          end, { run_time = 10 }))
-         local I = require('manim.shared').I
          function pipeline.draw(pl)
            scene:draw(pl, pipeline.timeline.getTime())
-           print(#I.registry)
+           local n = 0
+           for _ in pairs(scene.dirty) do n = n + 1 end
+           print(n)
          end
          scene:install()",
     );
@@ -161,5 +162,5 @@ fn playing_updaters_does_not_grow_the_timeline() {
         runtime.frame(1.0 + f64::from(i) * 0.1).unwrap();
     }
     let after = runtime.take_logs();
-    assert_eq!(before.last(), after.last(), "the registry grew while playing");
+    assert_eq!(before.last(), after.last(), "playing marked mobjects changed");
 }

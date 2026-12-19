@@ -35,12 +35,13 @@ local STATE_KEYS = {
 }
 
 -- `I.drawing` holds the scene time states are read at while drawing, nil
--- while building. `I.registry` lists every mobject made while building, so
--- checkpoints can snapshot mobjects before they join a scene (value
--- trackers read by `always_redraw`).
+-- while building. Mobjects made while building are marked changed in every
+-- scene's set of changed leaves (`I.dirty_sets`), so the next checkpoint
+-- snapshots them; before any scene exists they wait in `I.registry`, which
+-- a new scene's first checkpoint reads. Nothing keeps every mobject ever
+-- made alive: a long scene makes tens of thousands (animation targets,
+-- updater copies).
 I.registry = {}
--- One set per scene of the leaves changed since its last checkpoint, so a
--- checkpoint snapshots what changed instead of every mobject ever made.
 I.dirty_sets = {}
 
 --- Marks `leaf` changed for every scene's next checkpoint.
@@ -50,7 +51,8 @@ end
 I.mark_dirty = mark_dirty
 
 local function register(m)
-  if not I.drawing then I.registry[#I.registry + 1] = m end
+  if I.drawing then return m end
+  if #I.dirty_sets > 0 then mark_dirty(m) else I.registry[#I.registry + 1] = m end
   return m
 end
 

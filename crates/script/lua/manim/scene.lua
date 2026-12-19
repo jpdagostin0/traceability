@@ -175,17 +175,12 @@ function Scene:_record(leaf)
 end
 
 --- Records which leaves are drawn from now on and snapshots the changed
---- ones: mobjects made since the last checkpoint and those marked dirty.
+--- ones. Only leaves with a use get a history: those drawn now, drawn
+--- before, and value trackers (read by `always_redraw`); a leaf that joins
+--- later is snapshotted when it does. Animation targets and other helpers
+--- never drawn keep no history.
 function Scene:_checkpoint()
   self.settled = false
-  local registry = I.registry
-  for i = self.registry_seen + 1, #registry do self:_record(registry[i]) end
-  self.registry_seen = #registry
-  local dirty = self.dirty
-  for leaf in pairs(dirty) do
-    self:_record(leaf)
-    dirty[leaf] = nil
-  end
   local leaves = {}
   local seen = {}
   for _, mob in ipairs(self.mobjects) do
@@ -195,6 +190,21 @@ function Scene:_checkpoint()
         leaves[#leaves + 1] = leaf
       end
     end
+  end
+  local histories = self.histories
+  local function wanted(leaf) return seen[leaf] or histories[leaf] or leaf.kind == 'value' end
+  local registry = I.registry
+  for i = self.registry_seen + 1, #registry do
+    if wanted(registry[i]) then self:_record(registry[i]) end
+  end
+  self.registry_seen = #registry
+  local dirty = self.dirty
+  for leaf in pairs(dirty) do
+    if wanted(leaf) then self:_record(leaf) end
+    dirty[leaf] = nil
+  end
+  for _, leaf in ipairs(leaves) do
+    if not histories[leaf] then self:_record(leaf) end
   end
   local index = {}
   for i, leaf in ipairs(leaves) do index[leaf] = i end
