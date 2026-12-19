@@ -187,3 +187,26 @@ fn secant_groups_slide_along_their_graph() {
     assert_eq!(logs[1], "6.00");
     assert_eq!(logs[2], "4.00");
 }
+
+#[test]
+fn tangents_and_vertical_lines_follow_the_graph() {
+    let (_, logs) = run(r#"
+        local axes = m.GraphAxes({ x_min = 0, x_max = 4, x_axis_width = 8, y_min = 0, y_max = 16,
+          y_axis_height = 8, graph_origin = m.ORIGIN, x_axis_label = '', y_axis_label = '' })
+        local graph = axes:get_graph(function(t) return t * t end, { x_range = { 0, 4 } })
+        -- Screen units: 2 per x, 0.5 per y, so the slope 2t reads t / 2.
+        print(string.format('%.2f %.2f', axes:slope_of_tangent(2, graph, 1e-5),
+          math.deg(axes:angle_of_tangent(0, graph, 1e-5))))
+        local line = axes:get_vertical_line_to_graph(3, graph, { line_class = 'Line', color = m.RED })
+        local a, b = line:get_start(), line:get_end()
+        print(a[1], a[2], b[1], b[2], line.dash_length == nil)
+        print(axes:get_vertical_line_to_graph(1, graph, { line_class = 'DashedLine' }).dash_length ~= nil)
+        print(m.sigmoid_smooth(0), m.sigmoid_smooth(1), m.sigmoid_smooth(0.5),
+          m.sigmoid_smooth(0.25, 25) < m.sigmoid_smooth(0.25, 4))
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "1.00 0.00");
+    assert_eq!(logs[1], "6\t0\t6\t4.5\ttrue");
+    assert_eq!(logs[2], "true");
+    assert_eq!(logs[3], "0\t1\t0.5\ttrue");
+}

@@ -21,7 +21,8 @@ local DEFAULTS = {
 --- `x_axis_label` (and the same for y, with `y_axis_height`), `axes_color`,
 --- `graph_origin` (where (0, 0) lands; 2.5 DOWN + 4 LEFT by default),
 --- `exclude_zero_label`, and `x_leftmost_tick`/`y_bottom_tick` (the first
---- tick, else the range's start). Labels are `axes.x_axis_label_mob` and
+--- tick, else the range's start). Labels (kept inside the frame) are
+--- `axes.x_axis_label_mob` and
 --- `axes.y_axis_label_mob`, part of the axes; numbers are `x_axis.numbers`.
 function M.GraphAxes(config)
   local c = {}
@@ -52,12 +53,14 @@ function M.GraphAxes(config)
   if c.x_axis_label and c.x_axis_label ~= '' then
     local label = M.TexText(c.x_axis_label)
     label:next_to(axes.x_axis:get_right(), M.UR, M.SMALL_BUFF)
+    label:shift_onto_screen(M.SMALL_BUFF)
     axes.x_axis_label_mob = label
     axes.x_axis:add(label)
   end
   if c.y_axis_label and c.y_axis_label ~= '' then
     local label = M.TexText(c.y_axis_label)
     label:next_to(axes.y_axis:get_top(), M.UR, M.SMALL_BUFF)
+    label:shift_onto_screen(M.SMALL_BUFF)
     axes.y_axis_label_mob = label
     axes.y_axis:add(label)
   end

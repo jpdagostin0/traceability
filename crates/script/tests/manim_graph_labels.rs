@@ -41,3 +41,14 @@ fn graph_labels_stay_on_screen() {
     "#);
     assert_eq!(logs[0], "true");
 }
+
+#[test]
+fn graph_axis_labels_stay_inside_the_frame() {
+    let (_, logs) = run(r#"
+        local axes = m.GraphAxes({ x_min = 0, x_max = 10, graph_origin = m.DOWN * 2.5 + m.LEFT * 5,
+          x_axis_label = 'Time (seconds)' })
+        print(axes.x_axis_label_mob:get_right()[1] <= m.FRAME_WIDTH / 2 - 0.1 + 1e-9)
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "true");
+}

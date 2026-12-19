@@ -277,7 +277,19 @@ function M.VideoSeries(opts)
   return series
 end
 
---- A car seen from the side, facing right: body, cabin and two wheels.
+--- A dashed line at the car's front, marking where it is (3Blue1Brown's
+--- `car.get_front_line()`).
+local function car_front_line(car)
+  local right, bottom, top = car:get_right()[1], car:get_bottom()[2], car:get_top()[2]
+  local h = top - bottom
+  return M.DashedLine(vec(right, bottom - 0.5 * h, 0), vec(right, top + 0.5 * h, 0),
+    { color = M.YELLOW, stroke_width = 2 })
+end
+
+local function car_tires(car) return car.wheels end
+
+--- A car seen from the side, facing right: body, cabin and two wheels
+--- (`car.wheels`, also `car:get_tires()`), and `car:get_front_line()`.
 function M.Car(opts)
   opts = opts or {}
   local L = opts.length or 2
@@ -293,6 +305,7 @@ function M.Car(opts)
   end
   local car = M.VGroup(body, cabin, wheels)
   car.wheels = wheels
+  car.get_front_line, car.get_tires = car_front_line, car_tires
   return car
 end
 

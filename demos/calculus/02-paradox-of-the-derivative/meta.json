@@ -2,8 +2,8 @@
   "title": "The paradox of the derivative",
   "series": "calculus",
   "order": 2,
-  "summary": "An instantaneous speed seems to need two moments but is defined at one. Shrinking the interval of a secant line turns average rates into the derivative, the slope of the tangent, here for s(t) = t cubed.",
-  "description": "A car moves along a road while its distance-time graph s = t cubed is traced; a secant line at t = 1 shrinks into the tangent, which then slides along the curve down to t = 0.",
+  "summary": "A port of the video: velocity seems to need two moments, yet it is a function of one. Speed over a tiny time dt, ds over dt, and what that ratio approaches as dt goes to 0 give the derivative, worked out for s(t) = t cubed and tested at the paradoxical moment t = 0.",
+  "description": "A car drives 100 m while its distance graph is traced; secant lines through t and t + dt turn into tangents as dt shrinks; t cubed is expanded and simplified to 3 t squared, and the tangent flattens at t = 0.",
   "level": "introductory",
   "sources": [
     {
@@ -16,6 +16,7 @@
     "url": "https://www.youtube.com/watch?v=9vKqVkMQHKk"
   },
   "thumbnail": {
-    "time": 12
-  }
+    "time": 520
+  },
+  "narration": "video"
 }

@@ -52,4 +52,15 @@ function M.running_start(t, pull_factor)
   return out
 end
 
+--- The 2017 manim `smooth(t, inflection)`: a sigmoid squeezed onto 0..1,
+--- steeper in the middle for a larger `inflection` (10). `t` is clamped to
+--- 0..1. Today's `m.smooth` is a polynomial close to inflection 10.
+function M.sigmoid_smooth(t, inflection)
+  inflection = inflection or 10
+  t = math.max(0, math.min(1, t))
+  local function sigmoid(x) return 1 / (1 + math.exp(-x)) end
+  local err = sigmoid(-inflection / 2)
+  return math.min(1, math.max(0, (sigmoid(inflection * (t - 0.5)) - err) / (1 - 2 * err)))
+end
+
 I.smooth = smooth
