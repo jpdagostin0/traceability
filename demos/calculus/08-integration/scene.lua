@@ -21,10 +21,13 @@ for _, part in ipairs({
   '17-piecewise-constant-integral', '18-tell-me-thats-not-surprising', '19-piecewise-constant-label-integral',
   '20-how-does-this-help', '21-area-under-a-curve', '22-alt-area-under-curve', '23-chapter1-wrapper',
   '24-area-is-derivative', '25-direct-interpretation-of-ds-dt', '26-area-is-derivative-nudge',
+  '27-find-antiderivative', '28-graph-s-plus-c', '29-lower-bound', '30-fundamental-theorem', '31-lets-recap',
+  '32-recap', '33-negative-area', '34-next-video',
 }) do
   require('parts.' .. part)(scene)
 end
 
-scene:sync(678)
+-- The narration ends at 19:06; the sponsor message is not ported.
+scene:sync(1146)
 
 scene:install()
