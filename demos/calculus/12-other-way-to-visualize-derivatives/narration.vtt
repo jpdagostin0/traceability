@@ -1,58 +1,151 @@
 WEBVTT
 
-00:00.300 --> 00:03.400
-Picture x squared moving inputs onto outputs.
+00:09.610 --> 00:22.500
+The months ahead of you hold within them a lot of hard work, some neat examples, some not-so-neat examples, beautiful connections to physics, not-so-beautiful piles of formulas to memorize,
 
-00:03.600 --> 00:06.400
-Two lands on four, three on nine.
+00:22.838 --> 00:32.740
+plenty of moments of getting stuck and banging your head into a wall, a few nice aha moments sprinkled in as well, and some genuinely lovely graphical intuition to help guide you through it all.
 
-00:06.600 --> 00:09.900
-Near zero they crowd; near three they spread.
+00:33.130 --> 00:39.500
+But if the course ahead of you is anything like my first introduction to calculus, or any of the first courses I've seen in the years since,
 
-00:10.200 --> 00:13.600
-Follow a short yellow interval and watch its length.
+00:40.078 --> 00:45.800
+there's one topic you will not see, but which I believe stands to greatly accelerate your learning.
 
-00:13.800 --> 00:16.900
-Its stretch factor grows as it moves right.
+00:46.822 --> 00:51.813
+You see, almost all of the visual intuitions from that first year are based on graphs.
 
-00:17.100 --> 00:20.400
-That stretch factor is the derivative, two x.
+00:52.342 --> 00:57.609
+The derivative is the slope of a graph, the integral is a certain area under that graph.
 
-00:20.600 --> 00:24.600
-Zoom in near one. Neighbours land twice as far apart.
+00:58.200 --> 01:04.953
+But as you generalize calculus beyond functions whose inputs and outputs are simply numbers, it's not always possible to graph the function you're analyzing,
 
-00:26.600 --> 00:30.600
-Near one quarter, they are squished by half instead.
+01:04.953 --> 01:07.670
+there's all sorts of different ways that you'd be visualizing this things.
 
-00:32.600 --> 00:35.600
-A new map: one plus one over x.
+01:10.180 --> 01:18.238
+So if all your intuitions for the fundamental ideas, like derivatives, are rooted too rigidly in graphs, it can make for a very tall and largely
 
-00:35.800 --> 00:39.400
-Apply it again and again, feeding outputs back in.
+01:18.238 --> 01:27.080
+unnecessary conceptual hurdle between you and the more quote-unquote advanced topics like multivariable calculus and complex analysis, differential geometry.
 
-00:39.600 --> 00:45.600
-The points gather near one point six one eight.
+01:28.340 --> 01:37.884
+What I want to share with you is a way to think about derivatives, which I'll refer to as the transformational view, that generalizes more seamlessly into some of those more general contexts
 
-00:45.900 --> 00:49.600
-Two points stay put: phi, and minus one over phi.
+01:37.884 --> 01:38.822
+where calculus comes up.
 
-00:49.800 --> 00:53.800
-Near phi, the map squishes and flips its neighbours.
+01:39.380 --> 01:44.360
+And then we'll use this alternate view to analyze a fun puzzle about repeated fractions.
 
-00:54.000 --> 00:57.800
-Each pass pulls them closer: phi attracts.
+01:44.960 --> 01:49.635
+But first off, I just want to make sure we're all on the same page about what the standard visual is.
 
-00:58.000 --> 01:02.600
-Near minus one over phi, the derivative is about minus two point six.
+01:49.635 --> 02:04.038
+If you were to graph a function, which simply takes real numbers as inputs and outputs, one of the first things you learn in a calculus course is that the derivative gives
 
-01:02.800 --> 01:05.000
-Neighbours fly away: it repels.
+02:04.038 --> 02:12.740
+you the slope of this graph, where what we mean by that is that the derivative of the function is a new function which for every input x returns that slope.
 
-01:05.200 --> 01:08.600
-The same map as a graph, beside y equals x.
+02:14.020 --> 02:18.940
+Now I'd encourage you not to think of this derivative as slope idea as being the definition of a derivative.
 
-01:08.800 --> 01:12.400
-Bounce between curve and line, from one half.
+02:19.500 --> 02:24.920
+Instead think of it as being more fundamentally about how sensitive the function is to tiny little nudges around the input.
 
-01:12.600 --> 01:17.600
-The yellow cobweb spirals in to phi, where the slope is shallow.
+02:25.520 --> 02:31.400
+And the slope is just one way to think about that sensitivity relevant only to this particular way of viewing functions.
+
+02:31.840 --> 02:36.778
+I have not just another video, but a full series on this topic if it's something you want to learn more about.
+
+02:37.209 --> 02:45.063
+The basic idea behind the alternate visual for the derivative is to think of this function as mapping all of the input points on the
+
+02:45.063 --> 02:49.287
+number line to their corresponding outputs on a different number line.
+
+02:50.150 --> 03:01.232
+In this context, what the derivative gives you is a measure of how much the input space gets stretched or squished in various regions.
+
+03:03.360 --> 03:12.926
+That is, if you were to zoom in around a specific input and take a look at some evenly spaced points around it, the derivative of the function of that input is
+
+03:12.926 --> 03:18.100
+going to tell you how spread out or contracted those points become after the mapping.
+
+03:20.615 --> 03:23.000
+Here, a specific example helps.
+
+03:23.967 --> 03:32.049
+Take the function x2, it maps 1 to 1, 2 to 4, 3 to 9, and so on.
+
+03:32.781 --> 03:36.364
+You can also see how it acts on all of the points in between.
+
+03:40.720 --> 03:50.132
+If you were to zoom in on a little cluster of points around the input 1, and see where they land around the relevant output, which for this function also happens to be 1,
+
+03:50.132 --> 03:52.900
+you'd notice that they tend to get stretched out.
+
+03:53.760 --> 03:57.000
+In fact, it roughly looks like stretching out by a factor of 2.
+
+03:57.660 --> 04:09.820
+The closer you zoom in, the more this local behavior looks just like multiplying by a factor of 2. This is what it means for the derivative of x2 at the input x equals 1 to be 2.
+
+04:10.340 --> 04:13.400
+It's what that fact looks like in the context of transformations.
+
+04:14.460 --> 04:20.160
+If you looked at a neighborhood of points around the input 3, they would get roughly stretched out by a factor of 6.
+
+04:20.740 --> 04:25.440
+This is what it means for the derivative of this function at the input 3 to equal 6.
+
+04:26.980 --> 04:36.360
+Around the input 1 fourth, a small region tends to get contracted specifically by a factor of 1 half, and that's what it looks like for a derivative to be smaller than 1.
+
+04:38.720 --> 04:40.600
+The input 0 is interesting.
+
+04:41.120 --> 04:45.960
+Zooming in by a factor of 10, it doesn't really look like a constant stretching or squishing.
+
+04:46.380 --> 04:49.985
+For one thing, all of the outputs end up on the right positive side of things.
+
+04:51.320 --> 04:59.000
+As you zoom in closer and closer, by 100x, or by 1000x, it looks more and more like a small neighborhood of points around 0 just
+
+05:01.320 --> 05:07.960
+gets collapsed into 0 itself. This is what it looks like for the derivative to be 0.
+
+05:08.700 --> 05:15.000
+The local behavior looks more and more like multiplying the whole number line by 0.
+
+05:15.816 --> 05:25.608
+It doesn't have to completely collapse everything to a point at a particular zoom level, instead it's a matter of what the limiting behavior is as you zoom in closer and closer.
+
+05:27.280 --> 05:30.960
+It's also instructive to take a look at the negative inputs here.
+
+05:32.700 --> 05:40.780
+Things start to feel a little cramped since they collide with where all the positive input values go, and this is one of the downsides of thinking of functions as transformations.
+
+05:41.400 --> 05:47.640
+But for derivatives, we only really care about the local behavior anyway, what happens in a small range around a given input.
+
+05:48.500 --> 05:56.100
+Here, notice that the inputs in a little neighborhood around, say, negative 2, don't just get stretched out, they also get flipped around.
+
+05:56.680 --> 06:03.820
+Specifically, the action on such a neighborhood looks more and more like multiplying by negative 4 the closer you zoom in.
+
+06:04.320 --> 06:07.703
+This is what it looks like for the derivative of a function to be negative.
+
+06:10.536 --> 06:16.603
+And I think you get the point, this is all well and good, but let's see how this is actually useful in solving a problem.
