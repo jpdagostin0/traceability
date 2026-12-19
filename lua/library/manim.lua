@@ -274,6 +274,15 @@ function Mobject:fade(darkness) end
 ---farthest first, so the near faces draw over the far ones.
 ---@return self
 function Mobject:sort_faces_back_to_front() end
+---Scales the mobject so its extent along z is `depth` (`stretch`: along z only).
+---@param depth number
+---@param stretch? boolean
+---@return self
+function Mobject:set_depth(depth, stretch) end
+---@param mob manim.Mobject
+---@param stretch? boolean
+---@return self
+function Mobject:match_depth(mob, stretch) end
 ---@param z integer Higher draws later (on top).
 ---@return self
 function Mobject:set_z_index(z) end
@@ -1548,6 +1557,33 @@ function m.Prism(opts) end
 ---@param opts? { side_length?: number, fill_color?: manim.Color, fill_opacity?: number, stroke_color?: manim.Color, stroke_width?: number }
 ---@return manim.Mobject
 function m.Cube(opts) end
+---Draws only a moving stretch (`time_width` of its length, 0.1) of `mob`'s
+---path from its start to past its end; the mobject is gone after.
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts|{ time_width?: number, color?: manim.Color, stroke_width?: number }
+---@return manim.Animation
+function m.ShowPassingFlash(mob, opts) end
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts|{ time_width?: number, color?: manim.Color, stroke_width?: number }
+---@return manim.Animation
+function m.VShowPassingFlash(mob, opts) end
+---A flash running once around `mob` (a surrounding rectangle, `buff` 0.25,
+---`time_width` 1, YELLOW).
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts|{ buff?: number, time_width?: number, color?: manim.Color, stroke_width?: number }
+---@return manim.Animation
+function m.FlashAround(mob, opts) end
+---The side of a cylinder of `radius` (1) and `height` (2) about the z axis,
+---centred at the origin.
+---@param opts? { radius?: number, height?: number, color?: manim.Color, opacity?: number, resolution?: integer[] }
+---@return manim.Mobject
+function m.Cylinder(opts) end
+---Grid lines over a `m.Surface`: `resolution` ({ 21, 21 }) lines of constant
+---u and of constant v.
+---@param surface manim.Mobject
+---@param opts? { resolution?: integer[], stroke_color?: manim.Color, color?: manim.Color, stroke_width?: number, stroke_opacity?: number }
+---@return manim.Mobject
+function m.SurfaceMesh(surface, opts) end
 ---TeacherStudentsScene's staging inside a scene.
 ---@class manim.TeacherStudents
 ---@field teacher manim.PiCreature
