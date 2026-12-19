@@ -1,0 +1,25 @@
+WEBVTT
+
+00:00.300 --> 00:03.400
+Here is a bell-shaped surface over the plane.
+
+00:03.500 --> 00:09.200
+Slice it across. Each yellow slice is the same bell curve, just scaled.
+
+00:09.300 --> 00:12.900
+So the volume is I squared: one bell's area, squared.
+
+00:13.100 --> 00:17.900
+Seen from above, a small polar patch has area r d r d theta.
+
+00:18.100 --> 00:20.300
+Now back to the bell.
+
+00:20.500 --> 00:25.400
+A yellow shell sweeps outward. Their volumes add up toward pi.
+
+00:25.500 --> 00:27.900
+The whole volume is exactly pi.
+
+00:28.100 --> 00:33.500
+So I squared equals pi, and the bell's integral is the square root of pi.
