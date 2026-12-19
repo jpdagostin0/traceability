@@ -270,6 +270,10 @@ function Mobject:set_opacity(opacity) end
 ---@param darkness? number 0.5 by default.
 ---@return self
 function Mobject:fade(darkness) end
+---Reorders the submobjects (a solid's faces) by the depth of their centres,
+---farthest first, so the near faces draw over the far ones.
+---@return self
+function Mobject:sort_faces_back_to_front() end
 ---@param z integer Higher draws later (on top).
 ---@return self
 function Mobject:set_z_index(z) end

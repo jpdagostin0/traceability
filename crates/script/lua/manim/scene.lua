@@ -279,8 +279,10 @@ function Scene:play(...)
   self.segments[#self.segments + 1] = {
     t0 = t0, t1 = t0 + run_time, animations = args, claims = claims, run_time = run_time,
   }
-  for _, a in ipairs(args) do a:_finish(self) end
+  -- Animations finish at the play's end: what they remove (FadeOut,
+  -- ReplacementTransform) stays drawn while they run.
   self.time = t0 + run_time
+  for _, a in ipairs(args) do a:_finish(self) end
   self:_checkpoint()
   return self
 end

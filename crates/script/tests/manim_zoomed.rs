@@ -59,3 +59,35 @@ fn zoomed_cameras_may_keep_stroke_widths() {
     assert_eq!(logs[0], "false\ttrue");
     assert!(runtime.frame(0.5).is_ok());
 }
+
+#[test]
+fn zoomed_displays_can_keep_stroke_widths() {
+    // A 4-wide line under a frame of zoom factor 0.15 is 3 / 0.45 times
+    // thicker in the display by default, and as thick as outside it without
+    // stroke magnification.
+    let half_width = |magnify: bool| -> f64 {
+        let (mut runtime, _) = run(&format!(
+            "local scene = m.ZoomedScene({{ zoomed_camera_config = {{ magnify_strokes = {magnify} }} }})
+             scene:add(m.Line({{ -1, 0, 0 }}, {{ 1, 0, 0 }}, {{ stroke_width = 4 }}))
+             scene:activate_zooming()
+             scene:play(scene.zoomed_camera.frame:animate():shift({{ 0, 0.1, 0 }}))
+             scene:install()"
+        ));
+        let frame = runtime.frame(0.0).unwrap();
+        let cy = 2.0;
+        let cx = 64.0 / 9.0 - 2.0;
+        let used: std::collections::BTreeSet<u32> = frame.drawing.indices.iter().copied().collect();
+        used.iter()
+            .map(|&i| frame.drawing.positions[i as usize])
+            .filter(|p| (f64::from(p[0]) - cx).abs() < 1.6 && (f64::from(p[1]) - cy).abs() < 1.0)
+            .map(|p| (f64::from(p[1]) - cy).abs())
+            .fold(0.0, f64::max)
+    };
+    let magnified = half_width(true);
+    let kept = half_width(false);
+    assert!(
+        (magnified - 0.04 * 3.0 / 0.45 / 2.0).abs() < 1e-3,
+        "{magnified}"
+    );
+    assert!((kept - 0.04 / 2.0).abs() < 1e-3, "{kept}");
+}

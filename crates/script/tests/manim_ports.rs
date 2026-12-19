@@ -175,3 +175,33 @@ fn updaters_end_where_the_rate_function_ends() {
     assert_eq!(logs[0], "0");
     assert_eq!(logs[1], "2");
 }
+
+#[test]
+fn removing_animations_draw_until_they_end() {
+    // FadeOut and ReplacementTransform take their mobject out of the scene
+    // when they end, not when they start.
+    let (mut runtime, _) = run(r#"
+        local scene = m.Scene()
+        local c = m.Circle()
+        scene:add(c)
+        scene:play(m.FadeOut(c))
+        scene:wait()
+        scene:play(m.ReplacementTransform(m.Square():shift(m.LEFT * 3), m.Circle():shift(m.RIGHT * 3)))
+        scene:wait()
+        scene:install()
+    "#);
+    let mut count = |t: f64| runtime.frame(t).unwrap().drawing.positions.len();
+    let (fading, gone) = (count(0.5), count(1.5));
+    assert!(fading > gone, "{fading} {gone}");
+    // Early in the transform only the morph is drawn, still near the
+    // square on the left, not the circle it becomes on the right.
+    let hi_x = runtime
+        .frame(2.1)
+        .unwrap()
+        .drawing
+        .positions
+        .iter()
+        .map(|p| p[0])
+        .fold(f32::MIN, f32::max);
+    assert!(hi_x < 0.0, "{hi_x}");
+}

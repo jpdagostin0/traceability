@@ -96,3 +96,29 @@ fn laptop_and_lone_creature_bubbles() {
     assert_eq!(logs[1], "true\t1.5");
     assert_eq!(logs[2], "true\t2.5");
 }
+
+#[test]
+fn a_creature_says_something_and_stops() {
+    let (mut runtime, logs) = run(r#"
+        local scene = m.Scene()
+        local randy = m.Randolph():to_corner(m.DL)
+        scene:add(randy)
+        scene:play(m.PiCreatureSays(randy, 'Give names', { target_mode = 'speaking' }))
+        print(randy.mode, randy.bubble.content ~= nil, scene:duration())
+        print(randy.bubble:get_center()[2] > randy:get_center()[2])
+        scene:play(m.RemovePiCreatureBubble(randy, { target_mode = 'happy' }))
+        print(randy.mode, randy.bubble == nil, scene:duration())
+        scene:wait()
+        scene:install()
+    "#);
+    assert_eq!(logs[0], "speaking\ttrue\t1.5");
+    assert_eq!(logs[1], "true");
+    assert_eq!(logs[2], "happy\ttrue\t2.5");
+    // The bubble is drawn while it is up and gone after.
+    let count = |rt: &mut Runtime, t: f64| rt.frame(t).unwrap().drawing.positions.len();
+    let up = count(&mut runtime, 1.6);
+    let gone = count(&mut runtime, 3.0);
+    // The bubble shows while it fades.
+    assert!(count(&mut runtime, 2.0) > gone);
+    assert!(up > gone, "{up} {gone}");
+}
