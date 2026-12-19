@@ -212,3 +212,150 @@ Here, try this, pull up a calculator of some kind, then start with any random nu
 
 09:06.667 --> 09:12.000
 and plug that number into 1 plus 1 over x, and again, and again, and again, and again.
+
+09:12.864 --> 09:21.000
+No matter what constant you start with, you eventually end up at 1.618.
+
+09:21.933 --> 09:33.133
+Even if you start with a negative number, even one that's really close to phi's little brother, eventually it shies away from that value and jumps back over to phi.
+
+09:41.790 --> 09:43.703
+So, what's going on here?
+
+09:44.100 --> 09:47.740
+Why is one of these fixed points favored above the other one?
+
+09:48.673 --> 09:56.000
+Maybe you can already see how the transformational understanding of derivatives is helpful for understanding this setup, but for the sake of having a point of contrast,
+
+09:56.942 --> 10:00.325
+I want to show you how a problem like this is often taught using graphs.
+
+10:00.920 --> 10:07.040
+If you were to plug in some random input to this function, the y value tells you the corresponding output, right?
+
+10:07.040 --> 10:14.990
+So to think about plugging that output back into the function, you might first move horizontally until you hit the line y equals x,
+
+10:14.990 --> 10:21.240
+and that's going to give you a position where the x value corresponds to your previous y value, right?
+
+10:21.920 --> 10:28.880
+So then from there, you can move vertically to see what output this new x value has, and then you repeat.
+
+10:29.340 --> 10:37.760
+You move horizontally to the line y equals x to find a point whose x value is the same as the output you just got, and then you move vertically to apply the function again.
+
+10:38.880 --> 10:43.780
+Now personally, I think this is kind of an awkward way to think about repeatedly applying a function, don't you?
+
+10:44.300 --> 10:49.683
+I mean, it makes sense, but you kind of have to pause and think about it to remember which way to draw the lines.
+
+10:50.224 --> 11:05.456
+And you can, if you want, think through what conditions make this spiderweb process narrow in on a fixed point, versus propagating away from it.
+
+11:06.538 --> 11:12.213
+In fact, go ahead, pause right now, and try to think it through as an exercise.
+
+11:12.848 --> 11:15.125
+It has to do with slopes.
+
+11:18.020 --> 11:25.620
+Or if you want to skip the exercise for something that I think gives a much more satisfying understanding, think about how this function acts as a transformation.
+
+11:28.322 --> 11:34.601
+So I'm going to go ahead and start here by drawing a bunch of arrows to indicate where the various sampled input points will go.
+
+11:35.268 --> 11:38.856
+And side note, don't you think this gives a neat emergent pattern?
+
+11:39.293 --> 11:42.973
+I wasn't expecting this, but it was cool to see it pop up when animating.
+
+11:42.973 --> 11:50.172
+I guess the action of 1 divided by x gives this nice emergent circle, and then we're just shifting things over by 1.
+
+11:51.051 --> 11:59.610
+Anyway, I want you to think about what it means to repeatedly apply some function, like 1 plus 1 over x, in this context.
+
+12:01.557 --> 12:12.075
+Well after letting it map all of the inputs to the outputs, you could consider those as the new inputs, and then just apply the same process again,
+
+12:12.075 --> 12:16.010
+and then again, and do it however many times you want.
+
+12:17.368 --> 12:28.566
+Notice, in animating this with a few dots representing the sample points, it doesn't take many iterations at all before all of those dots kind of clump in around 1.
+
+12:28.566 --> 12:29.437
+618.
+
+12:32.620 --> 12:41.860
+Now remember, we know that 1.618 and its little brother, negative 0.618 on and on, stay fixed in place during each iteration of this process.
+
+12:42.860 --> 12:45.480
+But zoom in on a neighborhood around phi.
+
+12:45.480 --> 12:59.120
+During the map, points in that region get contracted around phi, meaning that the function 1 plus 1 over x has a derivative with a magnitude less than 1 at this input.
+
+12:59.880 --> 13:03.200
+In fact, this derivative works out to be around negative 0.38.
+
+13:04.120 --> 13:12.000
+So what that means is that each repeated application scrunches the neighborhood around this number smaller and smaller, like a gravitational pull towards phi.
+
+13:13.059 --> 13:17.097
+So now tell me what you think happens in the neighborhood of phi's little brother.
+
+13:20.077 --> 13:28.463
+Over there, the derivative actually has a magnitude larger than 1, so points near the fixed point are repelled away from it.
+
+13:29.125 --> 13:34.286
+And when you work it out, you can see that they get stretched by more than a factor of 2 in each iteration.
+
+13:34.532 --> 13:41.616
+They also get flipped around, because the derivative is negative here, but the salient fact for the sake of stability is just the magnitude.
+
+13:44.440 --> 13:50.360
+Mathematicians would call this right value a stable fixed point, and the left one is an unstable fixed point.
+
+13:51.000 --> 13:58.100
+Something is considered stable if when you perturb it just a little bit, it tends to come back towards where it started, rather than going away from it.
+
+13:59.180 --> 14:08.300
+So what we're seeing is a very useful little fact, that the stability of a fixed point is determined by whether or not the magnitude of its derivative is bigger or smaller than 1.
+
+14:08.300 --> 14:16.800
+This explains why phi always shows up in the numerical play, where you're just hitting enter on your calculator over and over, but phi's little brother never does.
+
+14:17.460 --> 14:23.880
+As to whether or not you want to consider phi's little brother a valid value of the infinite fraction, well that's really up to you.
+
+14:24.260 --> 14:31.474
+Everything we just showed suggests that if you think of this expression as representing a limiting process, then because every possible seed
+
+14:31.474 --> 14:38.740
+value other than phi's little brother gives you a series converging to phi, it does feel silly to put them on equal footing with each other.
+
+14:39.260 --> 14:46.549
+But maybe you don't think of it as a limit, maybe the kind of math you're doing lends itself to treating this as a purely algebraic object,
+
+14:46.549 --> 14:50.220
+like the solutions of a polynomial, which simply has multiple values.
+
+14:51.340 --> 14:59.780
+Anyway, that's beside the point, and my point here is not that viewing derivatives as this change in density is somehow better than the graphical intuition on the whole.
+
+15:00.600 --> 15:05.000
+In fact, picturing an entire function this way can be kind of clunky and impractical as compared to graphs.
+
+15:06.340 --> 15:14.940
+My point is that it deserves more of a mention in most of the introductory calculus courses, because it can help make a student's understanding of the derivative a little more flexible.
+
+15:15.900 --> 15:22.772
+Like I mentioned, the real reason I'd recommend you carry this perspective with you as you learn new topics is not so much for what it does with your
+
+15:22.772 --> 15:26.000
+understanding of single variable calculus, it's for what comes after.

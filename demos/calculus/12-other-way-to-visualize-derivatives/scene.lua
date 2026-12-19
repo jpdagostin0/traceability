@@ -33,11 +33,17 @@ for _, part in ipairs({
   '26-introduce-continued-fraction-puzzle', '27-graph-one-plus-one-over-x',
   '28-think-about-with-repeated-application', '29-repeated-application-with-negative-seed',
   '30-repeated-application-with-phi-bro', '31-show-repeated-application',
+  '32-numerical-play-on-number-line-from-one', '33-numerical-play-on-number-line-from-minus-phi',
+  '34-repeated-application-graphically', '35-repeated-application-graphically-from-neg-phi',
+  '36-lets-switch-to-the-transformational-view', '37-analyze-function-with-transformations',
+  '38-stability-and-instability', '39-static-algebraic-object', '40-not-better-than-graphs',
+  '41-what-comes-after-wrapper',
 }) do
   require('parts.' .. part)(scene)
 end
 
--- The port so far ends where the calculator play starts (8:28).
-scene:sync(508)
+-- The narration ends at 14:05; the sponsor message, the topics after
+-- single-variable calculus and the end screen are not ported.
+scene:sync(845)
 
 scene:install()
