@@ -1,0 +1,40 @@
+WEBVTT
+
+00:00.300 --> 00:04.000
+Here is a circle of radius R. What is its area?
+
+00:04.000 --> 00:05.800
+Now cut it into rings.
+
+00:05.800 --> 00:08.000
+One ring, of width d r.
+
+00:08.000 --> 00:10.800
+Its area: about two pi r d r.
+
+00:11.000 --> 00:15.700
+Unroll every ring. Each becomes a thin bar, as tall as its circumference.
+
+00:16.000 --> 00:19.000
+The bars reach the line two pi r.
+
+00:19.000 --> 00:21.500
+Thinner rings fill out a triangle.
+
+00:21.600 --> 00:25.000
+The triangle has base R and height two pi R.
+
+00:25.000 --> 00:27.400
+So the area is pi R squared.
+
+00:27.500 --> 00:29.800
+Next, the area under x squared.
+
+00:29.800 --> 00:32.200
+Call the teal area A of x.
+
+00:32.200 --> 00:35.000
+Stepping x adds a yellow sliver, d A.
+
+00:35.000 --> 00:38.000
+d A over d x equals x squared.
