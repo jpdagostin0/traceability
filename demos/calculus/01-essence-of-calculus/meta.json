@@ -2,8 +2,8 @@
   "title": "The essence of calculus",
   "series": "calculus",
   "order": 1,
-  "summary": "Slicing a disc into thin rings and unrolling them turns its area into the area of a triangle, pi R squared, and shows the two ideas calculus is built on: sums of many small pieces, and rates of change of accumulated area.",
-  "description": "A disc of radius 2 is cut into thin rings that unroll into strips and stand up as bars under the line 2 pi r, filling a triangle of area pi R squared; then the area under the parabola x squared is shaded.",
+  "summary": "A port of the video: slicing a disc into thin rings turns its area into a triangle's, pi R squared; the same move asks for the area under x squared, and a nudge dx shows its rate of change is x squared, the fundamental theorem of calculus.",
+  "description": "Rings of a circle unroll into bars under the line 2 pi r; a car, a parabola and a graph f(x) follow, with the area A(x), the sliver dA and dA over dx approaching the height of the graph.",
   "level": "introductory",
   "sources": [
     {
@@ -17,5 +17,6 @@
   },
   "thumbnail": {
     "time": 13
-  }
+  },
+  "narration": "video"
 }

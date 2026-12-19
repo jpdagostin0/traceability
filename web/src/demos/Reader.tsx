@@ -55,7 +55,10 @@ function Attribution({ chapter }: { chapter: Chapter }) {
             </a>
           </span>
         ))}{" "}
-        in 3b1b/videos. Text and scene rewritten for Traceability.
+        in 3b1b/videos.{" "}
+        {chapter.meta.narration === "video"
+          ? "Scene code ported and narration taken from the video's captions; text written for Traceability."
+          : "Text and scene rewritten for Traceability."}
       </p>
     </footer>
   );
