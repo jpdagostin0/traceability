@@ -49,8 +49,11 @@ return function(scene)
   scene:section("Here's what we get", { source = 121 })
   local plane = m.NumberPlane({ x_range = { -5, 5, 1 }, y_range = { -4, 4, 1 },
     background_line_style = { stroke_color = m.BLUE_E, stroke_width = 1, stroke_opacity = 0.6 } })
+  -- Flat parts share one 3D view: keep the grid and arrows just under the
+  -- labels and vectors drawn later, so those are never hidden.
+  plane:shift(m.vec(0, 0, -0.1))
   local field = m.VectorField(function(p) return m.vec(C.grad_f(p[1], p[2])) end, {
-    x_min = -5, x_max = 5, y_min = -4, y_max = 4, max_magnitude = 10,
+    x_min = -5, x_max = 5, y_min = -4, y_max = 4, max_magnitude = 10, z = -0.05,
     vector_config = { stroke_width = 3 },
   })
   local corner = gradient
@@ -60,6 +63,7 @@ return function(scene)
     m.FadeIn(plane)
   )
   corner:add_background_rectangle({ fill_opacity = 0.85, buff = 0.12 })
+  corner:fix_in_frame()
   scene:add_foreground_mobjects(corner)
   scene:play(m.LaggedStartMap(m.GrowArrow, field, { lag_ratio = 0.01, run_time = 3 }))
   scene:wait(2)
@@ -71,8 +75,8 @@ return function(scene)
   local label = m.Tex('(', 'x', ',', 'y', ')', { font_size = 36 })
   label[2]:set_color(C.X_COLOR)
   label[4]:set_color(C.Y_COLOR)
-  label:next_to(dot, m.UR, m.SMALL_BUFF)
-  label:add_background_rectangle({ fill_opacity = 0.8 })
+  label:next_to(dot, m.DR, m.SMALL_BUFF)
+  label:add_background_rectangle({ fill_opacity = 1 })
   scene:play(field:animate():set_opacity(0.3), m.GrowFromCenter(dot), m.FadeIn(label))
   scene:wait(3)
 

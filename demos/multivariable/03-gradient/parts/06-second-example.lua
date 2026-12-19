@@ -27,7 +27,7 @@ return function(scene)
   scene:wait(2)
 
   local field = m.VectorField(function(p) return m.vec(C.grad_g(p[1], p[2])) end, {
-    x_min = -3, x_max = 3, y_min = -2.5, y_max = 2.5, max_magnitude = 10, z = 0.02,
+    x_min = -3, x_max = 3, y_min = -2.5, y_max = 2.5, max_magnitude = 20, z = 0.02,
     vector_config = { stroke_width = 3 },
   })
   scene:play(m.LaggedStartMap(m.GrowArrow, field, { lag_ratio = 0.01, run_time = 3 }))
@@ -89,7 +89,7 @@ return function(scene)
     local p = arrow.field_point
     local gx, gy = C.grad_g(p[1], p[2])
     local n = sqrt(gx * gx + gy * gy)
-    if n > 12 then long:add(arrow) elseif n < 1.5 then short:add(arrow) end
+    if n > 15 then long:add(arrow) elseif n < 1.5 then short:add(arrow) end
   end
   scene:play(m.LaggedStartMap(m.Indicate, long, { lag_ratio = 0.02, run_time = 2.5 }))
   scene:wait(4.5)

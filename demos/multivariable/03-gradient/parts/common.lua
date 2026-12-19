@@ -18,7 +18,7 @@ function C.grad_f(x, y) return 2 * x, 2 * y end
 
 -- The second example: all below the xy plane, two peaks at (+-1, 0),
 -- falling off steeply (a quartic) away from them.
-C.GS = 0.5
+C.GS = 0.6
 function C.g(x, y)
   local a = (x - 1) ^ 2 + y * y
   local b = (x + 1) ^ 2 + y * y
@@ -77,7 +77,7 @@ end
 --- `floor` (the video's graph runs off screen there).
 function C.two_peaks(opts)
   opts = opts or {}
-  local xr, yr, floor = opts.x_radius or 2, opts.y_radius or 1.6, opts.floor or -3.4
+  local xr, yr, floor = opts.x_radius or 1.6, opts.y_radius or 0.9, opts.floor or -3.4
   local s = m.Surface(function(u, v)
     local z = C.GS * C.g(u, v)
     -- Bend the cliff edges smoothly into the floor instead of clamping.
