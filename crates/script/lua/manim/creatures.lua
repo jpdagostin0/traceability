@@ -140,6 +140,7 @@ end
 
 local Staging = {}
 Staging.__index = Staging
+I.TeacherStudentsStaging = Staging
 
 --- TeacherStudentsScene's staging in a scene: `teacher` (Mortimer, lower
 --- right) and three `students` (lower left). `enter`/`exit` bring them in
