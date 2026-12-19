@@ -1,31 +1,82 @@
 WEBVTT
 
-00:00.200 --> 00:02.900
-A car's velocity over eight seconds.
+00:12.119 --> 00:20.820
+This guy, Grothendieck, is somewhat of a mathematical idol to me, and I just love this quote, don't you?
 
-00:03.000 --> 00:05.400
-Distance is about the sum of rectangles.
+00:21.620 --> 00:30.299
+Too often in math, we dive into showing that a certain fact is true with a long series of formulas before stepping back and making sure it feels reasonable,
 
-00:05.500 --> 00:09.000
-Each one is velocity times a small d t.
+00:30.299 --> 00:33.340
+and preferably obvious, at least at an intuitive level.
 
-00:09.100 --> 00:12.600
-Halve d t again and again. The sum settles.
+00:34.325 --> 00:43.825
+In this video, I want to talk about integrals, and the thing that I want to become almost obvious is that they are an inverse of derivatives.
 
-00:12.700 --> 00:15.900
-The exact area: two hundred fifty six over three.
+00:44.900 --> 00:53.140
+Here we're just going to focus on one example, which is a kind of dual to the example of a moving car that I talked about in chapter 2 of the series, introducing derivatives.
 
-00:16.300 --> 00:20.000
-Now sweep the area up to a time T.
+00:54.180 --> 00:59.060
+Then in the next video we're going to see how this same idea generalizes, but to a couple other contexts.
 
-00:20.100 --> 00:23.600
-The yellow sliver adds v of T times d T.
+01:00.352 --> 01:07.550
+Imagine you're sitting in a car, and you can't see out the window, all you see is the speedometer.
 
-00:23.700 --> 00:26.100
-The area grows at rate v.
+01:09.498 --> 01:20.082
+At some point the car starts moving, speeds up, and then slows back down to a stop, all over the course of 8 seconds.
 
-00:26.200 --> 00:28.800
-So s is an antiderivative of v.
+01:21.080 --> 01:28.360
+The question is, is there a nice way to figure out how far you've travelled during that time based only on your view of the speedometer?
 
-00:28.900 --> 00:32.100
-The area: s of eight minus s of zero.
+01:28.939 --> 01:38.980
+Or better yet, can you find a distance function, s of t, that tells you how far you've travelled after a given amount of time, t, somewhere between 0 and 8 seconds?
+
+01:40.413 --> 01:47.388
+Let's say you take note of the velocity at every second, and make a plot over time that looks something like this.
+
+01:49.360 --> 01:57.940
+And maybe you find that a nice function to model that velocity over time in meters per second is v of t equals t times 8 minus t.
+
+01:58.819 --> 02:05.653
+You might remember, in chapter 2 of this series we were looking at the opposite situation, where you knew what a distance function was,
+
+02:05.653 --> 02:09.120
+s of t, and you wanted to figure out the velocity function from that.
+
+02:10.457 --> 02:14.400
+There I showed how the derivative of a distance vs.
+
+02:14.486 --> 02:17.771
+time function gives you a velocity vs.
+
+02:17.857 --> 02:18.829
+time function.
+
+02:19.760 --> 02:25.620
+So in our current situation, where all we know is velocity, it should make sense that finding a distance vs.
+
+02:25.680 --> 02:31.740
+time function is going to come down to asking what function has a derivative of t times 8 minus t.
+
+02:32.780 --> 02:40.400
+This is often described as finding the antiderivative of a function, and indeed, that's what we'll end up doing, and you could even pause right now and try that.
+
+02:41.300 --> 02:48.821
+But first, I want to spend the bulk of this video showing how this question is related to finding the area bounded by the velocity graph,
+
+02:48.821 --> 02:55.400
+because that helps to build an intuition for a whole class of problems, things called integral problems in math and science.
+
+02:56.180 --> 03:02.140
+To start off, notice that this question would be a lot easier if the car was just moving at a constant velocity, right?
+
+03:02.820 --> 03:12.340
+In that case, you could just multiply the velocity in meters per second times the amount of time that has passed in seconds, and that would give you the number of meters traveled.
+
+03:13.420 --> 03:17.560
+And notice, you can visualize that product, that distance, as an area.
+
+03:18.400 --> 03:26.200
+And if visualizing distance as area seems kind of weird, I'm right there with you.
+
+03:27.020 --> 03:39.040
+It's just that on this plot, where the horizontal direction has units of seconds, and the vertical direction has units of meters per second, units of area just very naturally correspond to meters.
