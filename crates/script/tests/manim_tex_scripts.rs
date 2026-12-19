@@ -40,7 +40,9 @@ fn parts_ending_on_a_script_mark_leave_it_to_the_next_part() {
         logs[0]
     );
     assert!(
-        logs[1].contains(r"\mathop{\textcolor{currentColor}{\lim}}\limits_{\textcolor{transparent}{dx}"),
+        logs[1].contains(
+            r"\mathop{\textcolor{currentColor}{\lim}}\limits_{\textcolor{transparent}{dx}"
+        ),
         "{}",
         logs[1]
     );
