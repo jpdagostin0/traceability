@@ -8,6 +8,7 @@ return function(scene)
   scene:section('Next video', { source = 567 })
   scene:clear()
   local title = m.TexText('Next video: Linear combinations, span, and bases')
+  if title:get_width() > m.FRAME_WIDTH - 1 then title:set_width(m.FRAME_WIDTH - 1) end
   title:to_edge(m.UP)
   local rect = m.Rectangle({ width = 16, height = 9, color = m.BLUE })
   rect:set_height(6)

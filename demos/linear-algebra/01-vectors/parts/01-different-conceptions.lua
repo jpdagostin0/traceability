@@ -263,8 +263,10 @@ local function handle_mathy(scene, creatures)
 
   local statement = m.TexText("We'll ignore him \\\\ for now")
   statement:set_color(m.PINK)
-  statement:set_width(arrays:get_width())
-  statement:next_to(arrays, m.DOWN, 1.5)
+  -- Narrower than the source's (the arrays' width), so it clears our
+  -- larger Mathematician.
+  statement:set_width(arrays:get_width() * 0.7)
+  statement:next_to(arrays, m.DOWN, 2.2, m.RIGHT)
   local circle = m.Circle()
   circle:shift(syms:get_bottom())
 
@@ -295,6 +297,8 @@ return function(scene)
   mathy.title = m.TexText('Mathematician'):to_edge(m.DOWN)
   local names = m.VGroup(physy.title, mathy.title, compy.title)
   names:arrange(m.RIGHT, 1)
+  -- Our TeX text is larger than 2016's: keep the three titles in the frame.
+  if names:get_width() > m.FRAME_WIDTH - 1 then names:set_width(m.FRAME_WIDTH - 1) end
   names:to_corner(m.DL)
   for _, pi in ipairs(creatures) do pi:next_to(pi.title, m.UP) end
 
