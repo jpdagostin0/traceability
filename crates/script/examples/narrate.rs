@@ -16,6 +16,9 @@ use pipeline_script::{Files, Runtime};
 
 /// Longest cue text, as the narration check allows.
 const MAX_CUE: usize = 200;
+/// Fastest speech the check allows in adapted chapters
+/// (`adaptedWordsPerSecond` in web/src/narration/vtt.ts).
+const MAX_RATE: f64 = 4.5;
 
 #[derive(Clone, Debug)]
 struct Cue {
@@ -45,7 +48,9 @@ fn main() {
     let source = std::fs::read_to_string(scene).expect("the scene");
     let mut runtime = Runtime::new();
     runtime.set_files(project_files(scene.parent().unwrap_or(Path::new("."))));
-    runtime.load(&source).unwrap_or_else(|e| panic!("the scene loads: {e}"));
+    runtime
+        .load(&source)
+        .unwrap_or_else(|e| panic!("the scene loads: {e}"));
     let config = &runtime.info().expect("a loaded scene").config;
     // (scene time, video time) at each section start with a source, then the ends.
     let mut anchors: Vec<(f64, f64)> = config
@@ -58,11 +63,7 @@ fn main() {
         std::process::exit(1);
     }
     let cues = read_vtt(&std::fs::read_to_string(captions).expect("the captions"));
-    let video_end = cues
-        .iter()
-        .map(|c| c.end)
-        .fold(0.0, f64::max)
-        .min(end_at);
+    let video_end = cues.iter().map(|c| c.end).fold(0.0, f64::max).min(end_at);
     anchors.push((config.duration, video_end));
 
     let mut out: Vec<Cue> = Vec::new();
@@ -99,6 +100,27 @@ fn main() {
             out[i - 1].end = next;
         }
     }
+    // A section shorter than the video's squeezes its cues: a cue too fast
+    // takes the gap before the next one; any still too fast are reported
+    // (lengthen that part's waits, or rerun after the scene changes).
+    for i in 0..out.len() {
+        let limit = out.get(i + 1).map_or(config.duration, |c| c.start);
+        let cue = &mut out[i];
+        let words = cue.text.split_whitespace().count() as f64;
+        // A little over, so millisecond stamps round to a legal rate.
+        let needed = cue.start + words / MAX_RATE + 0.05;
+        if cue.end < needed {
+            cue.end = needed.min(limit);
+        }
+        if cue.end - cue.start < words / MAX_RATE - 1e-6 {
+            eprintln!(
+                "{}: {:.1} words per second, at most {MAX_RATE}: {}",
+                stamp(cue.start),
+                words / (cue.end - cue.start),
+                cue.text
+            );
+        }
+    }
     println!("WEBVTT");
     for cue in out.iter().filter(|c| c.end > c.start) {
         println!(
@@ -116,9 +138,9 @@ fn read_vtt(source: &str) -> Vec<Cue> {
     for block in source.replace("\r\n", "\n").split("\n\n") {
         let mut lines = block.lines().skip_while(|l| !l.contains("-->"));
         let Some(timing) = lines.next() else { continue };
-        let mut times = timing.split("-->").map(|s| {
-            seconds(s.split_whitespace().next().unwrap_or(""))
-        });
+        let mut times = timing
+            .split("-->")
+            .map(|s| seconds(s.split_whitespace().next().unwrap_or("")));
         let (Some(Some(start)), Some(Some(end))) = (times.next(), times.next()) else {
             continue;
         };
@@ -130,9 +152,9 @@ fn read_vtt(source: &str) -> Vec<Cue> {
 
 /// `hh:mm:ss.mmm` or `mm:ss.mmm` in seconds.
 fn seconds(stamp: &str) -> Option<f64> {
-    stamp
-        .split(':')
-        .try_fold(0.0, |acc, part| Some(acc * 60.0 + part.parse::<f64>().ok()?))
+    stamp.split(':').try_fold(0.0, |acc, part| {
+        Some(acc * 60.0 + part.parse::<f64>().ok()?)
+    })
 }
 
 fn stamp(t: f64) -> String {
