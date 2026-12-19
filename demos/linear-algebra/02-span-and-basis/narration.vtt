@@ -1,0 +1,46 @@
+WEBVTT
+
+00:00.300 --> 00:02.000
+The coordinate plane again.
+
+00:02.000 --> 00:04.500
+Basis vectors i hat and j hat.
+
+00:04.500 --> 00:07.600
+Scale them: three, and minus two.
+
+00:07.600 --> 00:09.600
+Their sum is the yellow vector.
+
+00:09.700 --> 00:12.000
+Each coordinate scales a basis vector.
+
+00:12.100 --> 00:14.800
+Now take two vectors, v and w.
+
+00:15.000 --> 00:18.000
+Scale each one, and add the results.
+
+00:18.300 --> 00:21.500
+This is a linear combination.
+
+00:21.800 --> 00:24.800
+White dots trace where its tip has been.
+
+00:25.100 --> 00:27.400
+All combinations together cover the plane.
+
+00:27.400 --> 00:29.400
+That set is their span.
+
+00:29.500 --> 00:32.400
+Now put w on the line through v.
+
+00:32.600 --> 00:35.300
+Every combination stays on that line.
+
+00:35.400 --> 00:37.900
+Here the span is just a line.
+
+00:38.000 --> 00:40.400
+So w adds no new direction.

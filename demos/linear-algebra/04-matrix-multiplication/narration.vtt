@@ -1,0 +1,46 @@
+WEBVTT
+
+00:00.300 --> 00:02.800
+First a rotation, then a shear.
+
+00:02.900 --> 00:06.300
+A quarter turn, then a shear on top.
+
+00:06.400 --> 00:09.000
+Note where the basis vectors end.
+
+00:09.100 --> 00:12.200
+Those columns form the product, shear times rotation.
+
+00:12.300 --> 00:14.900
+One matrix does both steps at once.
+
+00:15.000 --> 00:17.600
+The grid lands in the same place.
+
+00:17.800 --> 00:20.000
+That matrix is the composition.
+
+00:20.300 --> 00:23.300
+Now first M one, then M two.
+
+00:24.000 --> 00:26.800
+Each lands on a column of M one.
+
+00:27.100 --> 00:29.900
+Then M two acts on those new vectors.
+
+00:30.000 --> 00:33.900
+Their ends are the columns of the product.
+
+00:35.000 --> 00:37.700
+Now swap the order: shear first.
+
+00:39.300 --> 00:41.400
+Then the quarter turn.
+
+00:41.600 --> 00:44.600
+The grid ends somewhere else.
+
+00:44.700 --> 00:46.700
+Order matters: the products differ.
