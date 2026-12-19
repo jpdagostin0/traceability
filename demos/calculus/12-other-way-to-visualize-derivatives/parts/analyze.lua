@@ -40,6 +40,7 @@ function A.add_function_title(s)
   title:to_edge(m.UP)
   s.scene:add(title)
   s.title = title
+  s.title_home = title:get_center()
 end
 
 --- Arrows from sample points to their images under `func` (none near 0).
@@ -149,13 +150,15 @@ function A.zoom_in_on_phi(s)
   s.phi_tick:set_z_index(51)
   s.zcbr_group[#s.zcbr_group + 1] = s.phi_tick
   local title = s.title
-  local deriv_lhs = m.Tex('\\left|\\frac{df}{dx}(', '\\varphi', ')\\right|', { display = true })
-  deriv_lhs[2]:set_color(m.YELLOW)
+  local deriv_lhs = m.Tex('\\left|\\frac{df}{dx}(\\textcolor{yellow}{\\varphi})\\right|', { display = true })
   local deriv_rhs = m.Tex('< 1')
   local approx_value = m.Tex(string.format('\\approx |%.2f|', -1 / PHI ^ 2))
+  -- Smaller than manim's and right of centre, clear of the title in the corner.
+  s.title_home = s.title_home + m.RIGHT * 0.6
+  for _, mob in ipairs({ deriv_lhs, deriv_rhs, approx_value }) do mob:scale(0.7) end
   deriv_rhs:next_to(deriv_lhs, m.RIGHT)
-  m.VGroup(deriv_lhs, deriv_rhs):move_to(title, m.UP)
-  approx_value:move_to(m.VGroup(deriv_lhs, deriv_rhs))
+  m.VGroup(deriv_lhs, deriv_rhs):move_to(s.title_home)
+  approx_value:move_to(s.title_home)
 
   NT.zoom_in_on_input(s, PHI, { local_sample_dots = local_sample_dots, local_coordinate_values = values })
   scene:section('Near phi: contracted', { source = 684 })
@@ -181,7 +184,8 @@ function A.zoom_in_on_phi_bro(s)
   local values = { -0.65, -0.6, -0.55 }
   local deriv_text = m.Tex('\\left| \\frac{df}{dx}\\left(\\frac{-1}{\\varphi}\\right) \\right|',
     string.format('\\approx |%.2f|', -1 / PHI_BRO ^ 2), '> 1', { display = true })
-  deriv_text:move_to(s.deriv_text, m.UL)
+  deriv_text:scale(0.7)
+  deriv_text:move_to(s.title_home)
   local w = frame:get_width() * 4 / frame:get_height()
   scene:play(frame:animate({ run_time = 2 }):stretch_to_fit_height(4):stretch_to_fit_width(w):center(),
     s.deriv_text:animate({ run_time = 2 }):fade(1))

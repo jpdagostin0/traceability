@@ -195,7 +195,9 @@ function NT.get_local_coordinates(s, line, values, places)
     local p = line:n2p(x)
     local tick = m.Line(p + m.UP * h / 2, p + m.DOWN * h / 2, { stroke_width = 2 })
     result.tick_marks:add(tick)
-    local number = m.DecimalNumber(abs(x) < 1e-12 and 0 or x, { num_decimal_places = places, font_size = 48 * zf * 0.5 })
+    -- Scaled, not a tiny font size (text sizes have a floor).
+    local number = m.DecimalNumber(abs(x) < 1e-12 and 0 or x, { num_decimal_places = places })
+    number:scale(zf * 0.5)
     number:next_to(tick, m.DOWN, 0.5 * 0.33 * zf * 0.5)
     result.numbers:add(number)
   end
@@ -323,7 +325,6 @@ function NT.zoom_in_on_input(s, x, opts)
     frame:move_to(point)
     if opts.zoom_factor then frame:set_height(s.display:get_height() * opts.zoom_factor) end
     zcbr:replace(frame, nil, true)
-    anims[#anims + 1] = scene:get_zoom_in_animation()
     anims[#anims + 1] = m.FadeIn(zcbr)
   end
   -- Where the frame ends up, for the things sized by it.
@@ -354,6 +355,9 @@ function NT.zoom_in_on_input(s, x, opts)
   if s.zoom_activated then
     frame:move_to(saved_center):stretch_to_fit_height(saved_h):stretch_to_fit_width(saved_w)
   end
+  -- The frame shrinking from the whole screen, made last: it blows the
+  -- frame up first, and everything above is sized by the frame.
+  if not s.zoom_activated then anims[#anims + 1] = scene:get_zoom_in_animation() end
   for _, a in ipairs(opts.first_added_anims or {}) do anims[#anims + 1] = a end
   if fo.run_time then anims[#anims + 1] = { run_time = fo.run_time } end
 

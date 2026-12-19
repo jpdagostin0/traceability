@@ -97,6 +97,8 @@ end
 function X.zoom_words(s, tex)
   local words = m.TexText(tex)
   words:next_to(s.display, m.DOWN)
+  -- Our text runs wider than manim's: keep it in the frame.
+  words:shift_onto_screen()
   return words
 end
 

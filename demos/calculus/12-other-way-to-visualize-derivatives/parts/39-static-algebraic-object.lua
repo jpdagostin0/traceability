@@ -12,6 +12,8 @@ return function(scene)
   scene:clear()
   local frac = CF.phi_continued_fraction(40)
   frac:set_width(m.FRAME_WIDTH - 1)
+  -- MathJax's staircase is taller than manim's: keep it under the title.
+  if frac:get_height() > 5.6 then frac:set_height(5.6) end
   frac:to_edge(m.DOWN)
   frac:set_stroke(m.WHITE, 0.5)
   local title = m.Tex('\\infty', '\\ne', '\\lim'):scale(1.5)

@@ -40,6 +40,12 @@ function P.ask_question(s)
   frac:scale(0.8 * 1.5)
   local rhs = m.Tex(string.format('%.5f', PHI_BRO) .. '\\dots', { color = m.YELLOW }):scale(1.5)
   local equals = m.Tex('='):scale(1.5)
+  -- MathJax sets the nested fraction larger than manim did: keep it to
+  -- the right half of the frame, as in the video.
+  if frac:get_width() > 4.6 then
+    frac.scale_factor = frac.scale_factor * 4.6 / frac:get_width()
+    frac:set_width(4.6)
+  end
   local group = m.VGroup(frac, equals, rhs)
   equals:next_to(frac, m.RIGHT)
   equals:set_y(first_bar_y(frac))
@@ -128,7 +134,7 @@ function P.obviously_not(s)
   scene:wait(2)
   morty:change_mode('pondering')
   friend:change_mode('pondering')
-  scene:play(frac:animate():scale(0.7):to_corner(m.UL), m.FadeOut(s.equals),
+  scene:play(frac:animate():scale(0.5):to_corner(m.UL), m.FadeOut(s.equals),
     rhs:animate():scale(0.5):center():to_edge(m.LEFT), m.FadeOut(randy))
 end
 
@@ -163,6 +169,9 @@ function P.plug_func_into_self(s, value, value_str)
   end
   lines:arrange(m.DOWN, m.MED_LARGE_BUFF)
   m.VGroup(lines, value_labels):scale(0.8)
+  -- Kept clear of the fraction in the upper left and inside the frame.
+  local fit = math.min(1, 6.8 / math.max(lines:get_height(), 1e-9), 6.5 / math.max(lines:get_width(), 1e-9))
+  if fit < 1 then m.VGroup(lines, value_labels):scale(fit) end
   lines:to_corner(m.UR)
   lines:to_edge(m.RIGHT, m.MED_LARGE_BUFF + m.MED_SMALL_BUFF + value_labels:get_width())
   for i = 1, 5 do value_labels[i]:move_to(lines[i][2]):to_edge(m.RIGHT) end
