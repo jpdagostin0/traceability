@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00.300 --> 00:02.900
+The sine curve, from zero to pi.
+
+00:03.000 --> 00:06.600
+Its average height? The red line averages the yellow samples.
+
+00:06.800 --> 00:10.600
+With more samples, the mean settles near zero point six four.
+
+00:10.900 --> 00:13.300
+The area under the arch is two.
+
+00:13.500 --> 00:18.000
+As a red rectangle of width pi, its height is two over pi.
+
+00:18.400 --> 00:22.200
+Below in green, minus cosine x, an antiderivative of sine.
+
+00:22.600 --> 00:25.500
+The yellow tangent's slope is sine x.
+
+00:25.800 --> 00:28.500
+The red secant has slope two over pi.
+
+00:28.900 --> 00:31.900
+Average slope equals average height.

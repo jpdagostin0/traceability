@@ -1,0 +1,58 @@
+WEBVTT
+
+00:00.300 --> 00:03.400
+Picture x squared moving inputs onto outputs.
+
+00:03.600 --> 00:06.400
+Two lands on four, three on nine.
+
+00:06.600 --> 00:09.900
+Near zero they crowd; near three they spread.
+
+00:10.200 --> 00:13.600
+Follow a short yellow interval and watch its length.
+
+00:13.800 --> 00:16.900
+Its stretch factor grows as it moves right.
+
+00:17.100 --> 00:20.400
+That stretch factor is the derivative, two x.
+
+00:20.600 --> 00:24.600
+Zoom in near one. Neighbours land twice as far apart.
+
+00:26.600 --> 00:30.600
+Near one quarter, they are squished by half instead.
+
+00:32.600 --> 00:35.600
+A new map: one plus one over x.
+
+00:35.800 --> 00:39.400
+Apply it again and again, feeding outputs back in.
+
+00:39.600 --> 00:45.600
+The points gather near one point six one eight.
+
+00:45.900 --> 00:49.600
+Two points stay put: phi, and minus one over phi.
+
+00:49.800 --> 00:53.800
+Near phi, the map squishes and flips its neighbours.
+
+00:54.000 --> 00:57.800
+Each pass pulls them closer: phi attracts.
+
+00:58.000 --> 01:02.600
+Near minus one over phi, the derivative is about minus two point six.
+
+01:02.800 --> 01:05.000
+Neighbours fly away: it repels.
+
+01:05.200 --> 01:08.600
+The same map as a graph, beside y equals x.
+
+01:08.800 --> 01:12.400
+Bounce between curve and line, from one half.
+
+01:12.600 --> 01:17.600
+The yellow cobweb spirals in to phi, where the slope is shallow.

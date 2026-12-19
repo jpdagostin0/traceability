@@ -1,0 +1,31 @@
+WEBVTT
+
+00:00.300 --> 00:03.300
+A cubic curve, f of x, in blue.
+
+00:03.600 --> 00:07.400
+The yellow tangent slides along. Its slope is f prime.
+
+00:07.600 --> 00:10.800
+How fast that slope changes is the second derivative.
+
+00:11.000 --> 00:14.200
+Two equal steps of d x, from six.
+
+00:14.400 --> 00:17.100
+In green, the second rise minus the first.
+
+00:17.300 --> 00:21.500
+Over d x squared, it nears f double prime: one point two.
+
+00:21.700 --> 00:25.600
+Now f is the position of a blue dot.
+
+00:25.800 --> 00:28.800
+Yellow, the first derivative: its velocity.
+
+00:29.000 --> 00:31.600
+Green, the second derivative: its acceleration.
+
+00:31.800 --> 00:35.300
+At t equals four, acceleration is zero: velocity bottoms out.

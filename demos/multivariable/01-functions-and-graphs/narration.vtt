@@ -1,0 +1,37 @@
+WEBVTT
+
+00:00.300 --> 00:03.000
+Our function: sine x times cosine y.
+
+00:03.100 --> 00:06.100
+Lift the yellow input point to its output.
+
+00:06.300 --> 00:09.200
+Its height is about zero point seven four.
+
+00:09.400 --> 00:13.000
+Lift every input, and the heights form a surface.
+
+00:15.400 --> 00:19.200
+A vertical plane, y equals c, slices out a yellow curve.
+
+00:19.400 --> 00:22.400
+Each slice is a function of x alone.
+
+00:23.300 --> 00:26.600
+Now cut with a horizontal plane at height h.
+
+00:26.800 --> 00:30.600
+The cut is a level curve; its copy falls below.
+
+00:31.200 --> 00:35.600
+Draw many evenly spaced levels, then drop them all to the floor.
+
+00:39.000 --> 00:42.200
+From above, this is the contour map of f.
+
+00:42.400 --> 00:45.400
+Back to the surface, standing over its map.
+
+00:45.600 --> 00:50.000
+Close curves mean steep ground; spread out curves mean gentle slopes.
