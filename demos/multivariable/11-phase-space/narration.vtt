@@ -1,0 +1,37 @@
+WEBVTT
+
+00:00.200 --> 00:02.600
+A pendulum, slowed by friction.
+
+00:02.800 --> 00:05.800
+Below, the phase plane: angle across, angular velocity up.
+
+00:06.000 --> 00:09.000
+One push sends it over the top.
+
+00:09.400 --> 00:12.600
+Its state, theta and omega, draws the yellow path.
+
+00:13.000 --> 00:16.600
+Friction pulls the path inward, to rest at two pi.
+
+00:17.400 --> 00:20.000
+Now ask where every state heads next.
+
+00:20.200 --> 00:23.200
+Each arrow is that state's rate of change.
+
+00:23.600 --> 00:28.400
+Many pendulums flow at once, swirling toward rest.
+
+00:30.400 --> 00:33.400
+Now raise the energy as a surface.
+
+00:33.600 --> 00:37.400
+Height is half omega squared, plus one minus cosine theta.
+
+00:37.800 --> 00:41.000
+The yellow path slides steadily downhill.
+
+00:41.400 --> 00:43.800
+Friction only ever drains energy.
