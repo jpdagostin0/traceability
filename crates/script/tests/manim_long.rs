@@ -97,3 +97,21 @@ fn copies_and_snapshots_share_points_until_they_change() {
     // Copying the points per snapshot took over 100 MiB.
     assert!(mib < 60.0, "{mib:.1} MiB");
 }
+
+#[test]
+fn skipping_reaches_end_states_without_time() {
+    let runtime = load(
+        "local scene = m.Scene()
+         local sq = m.Square()
+         scene:force_skipping()
+         scene:play(m.Create(sq))
+         scene:play(sq:animate():shift(m.RIGHT * 2), { run_time = 3 })
+         scene:wait(5)
+         scene:revert_to_original_skipping_status()
+         print(scene:duration(), sq:get_center()[1])
+         scene:play(sq:animate():shift(m.UP))
+         scene:install()",
+    );
+    let config = &runtime.info().unwrap().config;
+    assert_eq!(config.duration, 1.0);
+}

@@ -238,6 +238,15 @@ function Scene:play(...)
     opts = table.remove(args)
   end
   if #args == 0 then return self end
+  if self.skipping then
+    -- manim's skipping: the animations' end states, no time passes.
+    for _, a in ipairs(args) do
+      a:_begin(self)
+      a:_finish(self)
+    end
+    self:_checkpoint()
+    return self
+  end
   local run_time = opts.run_time
   if not run_time then
     run_time = 0
@@ -264,9 +273,25 @@ function Scene:play(...)
 end
 
 function Scene:wait(duration)
+  if self.skipping then return self end
   self:_checkpoint()
   self.time = self.time + (duration or 1)
   self:_checkpoint()
+  return self
+end
+
+--- Starts skipping (manim's `force_skipping`): plays leave their end
+--- states and waits do nothing, without taking time, until
+--- `revert_to_original_skipping_status`. Ports use it to reach the end of an
+--- earlier scene that a later one continues from.
+function Scene:force_skipping()
+  self.skipping = true
+  return self
+end
+
+--- Stops skipping.
+function Scene:revert_to_original_skipping_status()
+  self.skipping = false
   return self
 end
 

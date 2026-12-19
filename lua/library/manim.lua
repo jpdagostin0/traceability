@@ -569,6 +569,12 @@ function Scene:describe(text) end
 ---@param opts? { source?: number }
 ---@return self
 function Scene:section(name, opts) end
+---Plays leave their end states and waits do nothing, without taking time,
+---until `revert_to_original_skipping_status` (manim's `force_skipping`).
+---@return self
+function Scene:force_skipping() end
+---@return self
+function Scene:revert_to_original_skipping_status() end
 ---Waits until the scene is as far past the last sourced section as the video
 ---is past its start at `source` seconds; nothing when it already is.
 ---@param source number
