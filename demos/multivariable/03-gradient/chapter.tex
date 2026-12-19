@@ -1,7 +1,8 @@
 % Adapted from 3Blue1Brown's multivariable calculus lessons for Khan Academy
 % ("Gradient", "Gradient and graphs", "Gradient and contour maps"; scenes in
 % _2017/gradient.py of github.com/3b1b/videos). CC BY-NC-SA 4.0, see
-% demos/LICENSE.
+% demos/LICENSE. The scene (parts/) is a port of "Gradient and graphs" and
+% narration.vtt is that video's captions retimed onto it.
 \documentclass{article}
 \usepackage{amsmath}
 \usepackage{amssymb}
@@ -38,8 +39,12 @@ symbol $\nabla$ is read ``nabla'' or ``del''.
 
 Notice the change of type: $f$ takes a point to a number, but $\nabla f$
 takes a point to a \emph{vector}. That makes $\nabla f$ a vector field, and
-the natural picture is the one in Figure~\ref{fig:field}: an arrow attached
-to each point of the plane, drawn over the contour map of $f$.
+the natural picture is an arrow attached to each point of the plane.
+Figure~\ref{fig:field} shows it for the bowl $f(x, y) = x^2 + y^2$ of the
+scene, whose gradient $(2x, 2y)$ is twice the position vector of its input:
+every arrow points straight away from the origin. As in 3Blue1Brown's
+fields, the arrows are drawn shortened so they do not swamp the picture,
+and their colour gives the true length (blue short, red long).
 
 For our function the chain rule gives
 \begin{equation}\label{eq:example-gradient}
@@ -48,15 +53,13 @@ For our function the chain rule gives
 \end{equation}
 The map has a peak at the origin, where $f(0, 0) = e \approx 2.72$, and the
 arrows all lean towards it. They are long where the contour lines crowd
-together and short where the map is nearly flat. (In the scene the arrow
-lengths are compressed so the long ones do not swamp the picture; the
-directions are exact.)
+together and short where the map is nearly flat.
 
 \begin{figure}
   \centering
-  \pview[time=8, width=0.8]
-  \caption{The contour map of $f(x, y) = e^{-x^2 + \cos 2y}$ with its
-    gradient field.}
+  \pview[time=128.5, width=0.8]
+  \caption{The gradient field of $f(x, y) = x^2 + y^2$: the arrows point
+    away from the origin, coloured by their length.}
   \label{fig:field}
 \end{figure}
 
@@ -67,18 +70,8 @@ directions are exact.)
   \approx \begin{bmatrix} -1.263 \\ -1.063 \end{bmatrix},
   \qquad \lvert \nabla f(P) \rvert \approx 1.651 .
 \end{equation}
-The green and red arrows of Figure~\ref{fig:at-p} are the two components:
-$f$ decreases as $x$ grows, and decreases as $y$ grows, at the rates
-$1.263$ and $1.063$.
-
-\begin{figure}
-  \centering
-  \pview[time=13, width=0.8]
-  \caption{The gradient at $P = (1, 0.5)$ (yellow) and its components
-    $\partial f/\partial x$ (green) and $\partial f/\partial y$ (red), drawn
-    at $0.6$ of their length.}
-  \label{fig:at-p}
-\end{figure}
+The two components say that $f$ decreases as $x$ grows, and decreases as
+$y$ grows, at the rates $1.263$ and $1.063$.
 
 \section{Directional derivatives}\label{sec:directional}
 The partial derivatives measure change along the two axes. To measure it
@@ -115,9 +108,7 @@ where $\theta$ is the angle between $\nabla f(\mathbf a)$ and $\mathbf u$.
 \end{quote}
 
 Geometrically, $\nabla f \cdot \mathbf u$ is the signed length of the shadow
-that the gradient casts on the line of $\mathbf u$. The scene turns
-$\mathbf u$ once around $P$ and draws that shadow, yellow when it is
-positive and red when negative, with its value underneath.
+that the gradient casts on the line of $\mathbf u$.
 
 \textbf{Worked example.} At $P$, with \eqref{eq:at-p}:
 \begin{itemize}
@@ -136,31 +127,15 @@ $\cos\theta$ runs between $-1$ and $1$.
   \item \textbf{The gradient points uphill, as steeply as possible.} The
     directional derivative is largest when $\theta = 0$, that is when
     $\mathbf u = \nabla f / \lvert\nabla f\rvert$, and its largest value is
-    $\lvert \nabla f \rvert$ (Figure~\ref{fig:max}).
+    $\lvert \nabla f \rvert$.
   \item \textbf{The opposite direction is steepest descent}, at the rate
     $-\lvert \nabla f \rvert$. This is why minimising a function by
     ``gradient descent'' steps along $-\nabla f$.
   \item \textbf{The gradient is perpendicular to the level curve.} When
     $\theta = 90^\circ$ the rate is $0$: to first order $f$ does not change,
     which is exactly what moving along the level curve through the point
-    means (Figure~\ref{fig:level}).
+    means.
 \end{enumerate}
-
-\begin{figure}
-  \centering
-  \pview[time=20.5, width=0.8]
-  \caption{With $\mathbf u$ along the gradient, the shadow is the whole
-    gradient: $D_{\mathbf u} f = \lvert \nabla f(P) \rvert \approx 1.65$.}
-  \label{fig:max}
-\end{figure}
-
-\begin{figure}
-  \centering
-  \pview[time=27, width=0.8]
-  \caption{Turned a quarter further, $\mathbf u$ is tangent to the level
-    curve $f = f(P)$ (white) and $D_{\mathbf u} f = 0$.}
-  \label{fig:level}
-\end{figure}
 
 The length $\lvert\nabla f\rvert$ also has a contour-map meaning. If
 neighbouring contour lines differ in height by $\Delta h$ and lie a
@@ -181,19 +156,35 @@ $\epsilon \lvert \nabla f \rvert$, so the steepest uphill direction
 \begin{equation*}
   \Bigl( \tfrac{\nabla f}{\lvert\nabla f\rvert},\ \lvert \nabla f \rvert \Bigr),
 \end{equation*}
-the yellow arrow carried by the climbing point in the scene. Following the
-gradient field from a starting point (here $(1.75, -1.45)$) traces a curve
-in the plane that crosses every contour line at a right angle; lifted onto
-the graph, it is the path a careful hiker takes who always heads up the
-steepest way, and it ends at the summit $(0, 0, e)$
-(Figure~\ref{fig:ascent}).
+the uphill arrow of the hiker in the scene. On the bowl
+$f = x^2 + y^2$ the hiker climbs fastest by heading straight up the side,
+and projected onto the input plane that direction points directly away from
+the origin, which is the direction of $\nabla f = (2x, 2y)$
+(Figure~\ref{fig:ascent}). Following the gradient field from a starting
+point traces a curve in the plane that crosses every contour line at a
+right angle; lifted onto the graph, it is the path a careful hiker takes who
+always heads up the steepest way.
 
 \begin{figure}
   \centering
-  \pview[time=42, width=0.8]
-  \caption{The path of steepest ascent, in the plane (below) and on the
-    graph (above).}
+  \pview[time=219, width=0.8]
+  \caption{A hiker on the graph of $x^2 + y^2$ heads straight uphill;
+    below, the same direction in the input plane points away from the
+    origin.}
   \label{fig:ascent}
+\end{figure}
+
+The length of the gradient is the steepness of that climb. Over a graph
+with two peaks (Figure~\ref{fig:peaks}) the arrows near the peaks are short
+and blue, where the graph levels off, and far from them long and red, where
+the graph plunges.
+
+\begin{figure}
+  \centering
+  \pview[time=340, width=0.8]
+  \caption{A graph below the $xy$-plane with two peaks and its gradient
+    field: every arrow points uphill, and its length is the steepness.}
+  \label{fig:peaks}
 \end{figure}
 
 \section*{Exercises}
