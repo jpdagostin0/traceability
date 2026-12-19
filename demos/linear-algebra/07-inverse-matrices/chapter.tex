@@ -1,5 +1,8 @@
 % Adapted from 3Blue1Brown's "Inverse matrices, column space and null space"
-% (Essence of Linear Algebra, chapter 7). CC BY-NC-SA 4.0, see demos/LICENSE.
+% (Essence of Linear Algebra, chapter 7; scenes in _2016/eola/chapter6.py of
+% github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes
+% and narration.vtt is the video's captions retimed onto it.
+% CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -38,15 +41,15 @@ writes it as one equation,
 Every system of linear equations has this form $A\vec x = \vec v$, with as
 many rows as equations and as many columns as unknowns. The matrix is a
 linear transformation, so the system asks: \emph{which vector $\vec x$ lands
-on $\vec v$ when space is moved by $A$?} In the opening of the scene the
-yellow vector is the answer, and Figure~\ref{fig:lands} shows it arriving on
-the pink target.
+on $\vec v$ when space is moved by $A$?} In the scene (a port of the video)
+the pink vector is the answer, and Figure~\ref{fig:lands} shows it arriving
+on the yellow target.
 
 \begin{figure}
   \centering
-  \pview[time=5, width=0.85]
-  \caption{Under $A$ the solution $\vec x = (1, 1)$ lands exactly on
-    $\vec v = (3, 4)$.}
+  \pview[time=192, width=0.85]
+  \caption{Under the scene's matrix the pink solution $\vec x$ lands
+    exactly on the yellow $\vec v$.}
   \label{fig:lands}
 \end{figure}
 
@@ -81,8 +84,8 @@ system,
   = \begin{bmatrix} 1 \\ 1 \end{bmatrix}.
 \end{equation}
 In the scene, after $A$ has played, $A^{-1}$ plays and carries the grid,
-and $\vec v$ with it, back to the start; the vector that ends on $(1, 1)$ is
-the solution. The same reasoning holds for $n$ equations in $n$ unknowns:
+and $\vec v$ with it, back to the start; where $\vec v$ ends up is the
+solution. The same reasoning holds for $n$ equations in $n$ unknowns:
 if $\det A \neq 0$ the system has exactly one solution,
 $\vec x = A^{-1}\vec v$. (In practice one solves by elimination rather than
 by forming $A^{-1}$, but the picture is the same.)
@@ -100,22 +103,22 @@ $A$ is the dimension of its column space. A matrix whose rank equals its
 number of columns is said to have \textbf{full rank}.
 
 So $A\vec x = \vec v$ has a solution exactly when $\vec v$ lies in the column
-space. The rank says how severe the flattening is. The scene moves into
-space with
+space. The rank says how severe the flattening is. In space, take
 \begin{equation}\label{eq:P}
   P = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ \tfrac12 & \tfrac12 & 1 \end{bmatrix}.
 \end{equation}
 Its third column is the sum of the first two, so all three lie in one plane,
 $z = \tfrac12(x + y)$, and the lattice of space collapses onto it
-(Figure~\ref{fig:rank2}): $\det P = 0$ and $\operatorname{rank} P = 2$. A
+(Figure~\ref{fig:rank2} shows the scene's own example):
+$\det P = 0$ and $\operatorname{rank} P = 2$. A
 $3\times 3$ system with this matrix is solvable for targets on that plane
 and for no others.
 
 \begin{figure}
   \centering
-  \pview[time=22, width=0.85]
-  \caption{$P$ flattens space onto its column space, the teal plane. The
-    faint yellow line is the set of vectors that were sent to the origin.}
+  \pview[time=523, width=0.85]
+  \caption{A rank-two matrix flattens the lattice of space onto a plane,
+    its column space.}
   \label{fig:rank2}
 \end{figure}
 
@@ -124,13 +127,14 @@ Flattening a dimension means that many vectors share each output. The
 origin is the clearest case: for a full-rank matrix only $\vec 0$ lands on
 $\vec 0$, but $P$ sends the whole line through $(1, 1, -1)$ there, since
 $P(1, 1, -1)^{\mathsf T} = (1 + 0 - 1,\ 0 + 1 - 1,\ \tfrac12 + \tfrac12 - 1)
-= \vec 0$. Figure~\ref{fig:before} shows the line just before it collapses.
+= \vec 0$. Figure~\ref{fig:before} shows such a line in the scene just
+before it collapses.
 
 \begin{figure}
   \centering
-  \pview[time=16, width=0.85]
-  \caption{The lattice of space with the null space of $P$ in yellow, just
-    before $P$ plays.}
+  \pview[time=677.5, width=0.85]
+  \caption{The lattice of space with the null space of a rank-two matrix
+    in yellow, just before the matrix plays.}
   \label{fig:before}
 \end{figure}
 
@@ -145,8 +149,8 @@ $A(\vec x_p + \vec n) = \vec v + \vec 0$ for every $\vec n$ in the null
 space, and every solution arises this way. So the solutions form a copy of
 the null space shifted to pass through $\vec x_p$.
 
-The more space is flattened, the larger the null space. The last part of the
-scene plays a rank-one matrix,
+The more space is flattened, the larger the null space. Take the rank-one
+matrix
 \begin{equation}\label{eq:Q}
   Q = \begin{bmatrix} 1 & 1 & 0 \\ 1 & 1 & 0 \\ \tfrac12 & \tfrac12 & 0 \end{bmatrix},
   \qquad
@@ -162,9 +166,9 @@ as in $2 + 1 = 3$ for $P$ and $1 + 2 = 3$ for $Q$.
 
 \begin{figure}
   \centering
-  \pview[time=33, width=0.85]
-  \caption{$Q$ flattens space onto a line (rank 1); the yellow plane
-    $x + y = 0$ is its null space.}
+  \pview[time=690, width=0.85]
+  \caption{A rank-one matrix flattens space onto a line; the yellow plane
+    of vectors, its null space, lands on the origin.}
   \label{fig:rank1}
 \end{figure}
 
