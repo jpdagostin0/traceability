@@ -732,6 +732,133 @@ function LinearTransformationScene:apply_transposed_matrix(matrix, opts) end
 ---@return self
 function LinearTransformationScene:apply_function(f, opts) end
 
+---manim's VectorScene methods on an existing scene (`m.vector_scene`); any
+---other method or field is the scene's.
+---@class manim.VectorSceneHelper: manim.Scene
+---@field scene manim.Scene
+local VectorSceneHelper = {}
+---@param animate? boolean
+---@param opts? table NumberPlane options.
+---@return manim.NumberPlane
+function VectorSceneHelper:add_plane(animate, opts) end
+---@param animate? boolean
+---@param color? manim.Color
+---@return manim.Axes
+function VectorSceneHelper:add_axes(animate, color) end
+---A dimmed plane and dimmed axes behind everything.
+---@param dimness? number
+---@param axes_dimness? number
+---@return manim.NumberPlane, manim.Axes
+function VectorSceneHelper:lock_in_faded_grid(dimness, axes_dimness) end
+---@param coords manim.Point
+---@param opts? { color?: manim.Color, stroke_width?: number }
+---@return manim.Mobject
+function VectorSceneHelper:get_vector(coords, opts) end
+---Adds a vector (yellow by default), grown in unless `opts.animate` is false.
+---@param vector manim.Mobject|manim.Point
+---@param opts? { color?: manim.Color, stroke_width?: number, animate?: boolean, run_time?: number }
+---@return manim.Mobject
+function VectorSceneHelper:add_vector(vector, opts) end
+---i-hat and j-hat.
+---@param i_hat_color? manim.Color
+---@param j_hat_color? manim.Color
+---@return manim.Mobject
+function VectorSceneHelper:get_basis_vectors(i_hat_color, j_hat_color) end
+---@param opts? table get_vector_label options.
+---@return manim.Mobject
+function VectorSceneHelper:get_basis_vector_labels(opts) end
+---A label on a backing beside the vector's middle (`direction` 'left' or
+---'right'), or past its tip (`at_tip`).
+---@param vector manim.Mobject
+---@param label string|manim.Mobject
+---@param opts? { at_tip?: boolean, direction?: 'left'|'right', rotate?: boolean, color?: manim.Color, label_scale_factor?: number }
+---@return manim.Mobject
+function VectorSceneHelper:get_vector_label(vector, label, opts) end
+---`get_vector_label`, written in a 1 s play unless `opts.animate` is false.
+---@param vector manim.Mobject
+---@param label string|manim.Mobject
+---@param opts? { at_tip?: boolean, direction?: 'left'|'right', rotate?: boolean, color?: manim.Color, label_scale_factor?: number, animate?: boolean }
+---@return manim.Mobject
+function VectorSceneHelper:label_vector(vector, label, opts) end
+---@param vector manim.Mobject
+---@param opts? { integer_labels?: boolean, n_dim?: integer, color?: manim.Color }
+---@return manim.Matrix
+function VectorSceneHelper:write_vector_coordinates(vector, opts) end
+
+---manim's 2016 LinearTransformationScene on an existing scene
+---(`m.linear_transformation_scene`): vectors are rebuilt at their new tips,
+---transformable labels change text, foreground mobjects stay on top.
+---@class manim.LinearTransformationHelper: manim.VectorSceneHelper
+---@field plane? manim.NumberPlane
+---@field background_plane manim.NumberPlane
+---@field i_hat? manim.Mobject
+---@field j_hat? manim.Mobject
+---@field basis_vectors? manim.Mobject
+---@field moving_vectors manim.Mobject[]
+---@field foreground_mobjects manim.Mobject[]
+---@field transformable_mobjects manim.Mobject[]
+local LinearTransformationHelper = {}
+---@param ... manim.Mobject
+---@return self
+function LinearTransformationHelper:add_background_mobject(...) end
+---Mobjects on top of everything (z index 100), not transformed.
+---@param ... manim.Mobject
+---@return self
+function LinearTransformationHelper:add_foreground_mobject(...) end
+---@param ... manim.Mobject
+---@return self
+function LinearTransformationHelper:add_foreground_mobjects(...) end
+---@param ... manim.Mobject
+---@return self
+function LinearTransformationHelper:add_transformable_mobject(...) end
+---@param mob manim.Mobject
+---@param target? manim.Mobject
+---@return self
+function LinearTransformationHelper:add_moving_mobject(mob, target) end
+---Labels a vector; transformations turn it into `opts.new_label` (or
+---"L(label)") beside the moved vector.
+---@param vector manim.Mobject
+---@param label string
+---@param opts? { new_label?: string, transformation_name?: string, direction?: 'left'|'right', at_tip?: boolean, color?: manim.Color, label_scale_factor?: number, animate?: boolean }
+---@return manim.Mobject
+function LinearTransformationHelper:add_transformable_label(vector, label, opts) end
+---@param title string|manim.Mobject
+---@param opts? { scale_factor?: number, animate?: boolean }
+---@return self
+function LinearTransformationHelper:add_title(title, opts) end
+---@param t number[][] Rows are where the basis vectors land.
+---@return fun(p: manim.Point): manim.Vec
+function LinearTransformationHelper:get_transposed_matrix_transformation(t) end
+---@param matrix number[][] Rows first.
+---@return fun(p: manim.Point): manim.Vec
+function LinearTransformationHelper:get_matrix_transformation(matrix) end
+---@alias manim.LinearTransformationOpts { run_time?: number, rate_func?: manim.RateFunc, path_arc?: number, added_anims?: manim.Animation[] }
+---@param f fun(p: manim.Vec): manim.Point
+---@param opts? manim.LinearTransformationOpts
+---@return self
+function LinearTransformationHelper:apply_function(f, opts) end
+---Without `opts.path_arc`, moves along arcs of the map's mean rotation.
+---@param t number[][]
+---@param opts? manim.LinearTransformationOpts
+---@return self
+function LinearTransformationHelper:apply_transposed_matrix(t, opts) end
+---@param matrix number[][]
+---@param opts? manim.LinearTransformationOpts
+---@return self
+function LinearTransformationHelper:apply_matrix(matrix, opts) end
+---@param matrix number[][]
+---@param opts? manim.LinearTransformationOpts
+---@return self
+function LinearTransformationHelper:apply_inverse(matrix, opts) end
+---@param t number[][]
+---@param opts? manim.LinearTransformationOpts
+---@return self
+function LinearTransformationHelper:apply_inverse_transpose(t, opts) end
+---@param f fun(p: manim.Vec): manim.Point
+---@param opts? manim.LinearTransformationOpts
+---@return self
+function LinearTransformationHelper:apply_nonlinear_transformation(f, opts) end
+
 ---manim's ZoomedScene: a 2D scene whose zoomed camera frame marks a region
 ---that the zoomed display shows magnified (stretched onto it, clipped to
 ---it). Both join the scene with `activate_zooming`. `add_zoomed_camera`
@@ -906,6 +1033,10 @@ function ZoomedScene:get_zoom_factor(camera) end
 ---@field PURE_RED integer
 ---@field PURE_GREEN integer
 ---@field PURE_BLUE integer
+---@field X_COLOR integer i-hat's colour in the linear algebra videos (GREEN_C).
+---@field Y_COLOR integer j-hat's colour (RED_C).
+---@field Z_COLOR integer k-hat's colour (BLUE_D).
+---@field VECTOR_LABEL_SCALE_FACTOR number 0.8.
 local m = {}
 
 ---@param x? number
@@ -1010,6 +1141,21 @@ function m.LinearTransformationScene(opts) end
 ---@param opts? manim.ZoomedSceneOpts
 ---@return manim.ZoomedScene
 function m.ZoomedScene(opts) end
+---VectorScene methods playing into `scene` (eola ports on one shared scene).
+---@param scene manim.Scene
+---@return manim.VectorSceneHelper
+function m.vector_scene(scene) end
+---Sets `scene` up as a 2016 LinearTransformationScene (planes, i-hat, j-hat)
+---and returns the helper that plays transformations into it.
+---@param scene manim.Scene
+---@param opts? { include_background_plane?: boolean, include_foreground_plane?: boolean, show_basis_vectors?: boolean, show_coordinates?: boolean, background_plane_kwargs?: table, foreground_plane_kwargs?: table, i_hat_color?: manim.Color, j_hat_color?: manim.Color, leave_ghost_vectors?: boolean }
+---@return manim.LinearTransformationHelper
+function m.linear_transformation_scene(scene, opts) end
+---A column matrix of the vector's (rounded) coordinates beside its tip.
+---@param vector manim.Mobject
+---@param opts? { integer_labels?: boolean, n_dim?: integer, color?: manim.Color }
+---@return manim.Matrix
+function m.vector_coordinate_label(vector, opts) end
 
 ---@param ... manim.Mobject
 ---@return manim.Mobject
