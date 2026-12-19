@@ -3,7 +3,7 @@
   "series": "linear-algebra",
   "order": 7,
   "summary": "A system of equations asks which vector lands on a target. Invertible matrices can be played backwards; matrices that flatten space have a column space of reachable targets and a null space of vectors sent to zero.",
-  "description": "In the plane, a vector x lands on v under a matrix and the inverse plays it back; then in 3D, space is squashed onto a plane and onto a line while whole lines and planes collapse to the origin.",
+  "description": "A port of the video: systems of equations as A x = v, the inverse that plays a transformation backwards, squishing in 2D and 3D, rank, column space and null space.",
   "level": "introductory",
   "sources": [
     {
@@ -16,6 +16,7 @@
     "url": "https://www.youtube.com/watch?v=uQhTuRlWMxw"
   },
   "thumbnail": {
-    "time": 22
-  }
+    "time": 192
+  },
+  "narration": "video"
 }

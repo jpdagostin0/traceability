@@ -1,34 +1,295 @@
 WEBVTT
 
-00:00.300 --> 00:03.400
-Which vector lands on the pink point v?
+00:10.240 --> 00:19.340
+As you can probably tell by now, the bulk of this series is on understanding matrix and vector operations through that more visual lens of linear transformations.
 
-00:03.600 --> 00:06.400
-Matrix A sends the yellow x onto v.
+00:19.980 --> 00:27.000
+This video is no exception, describing the concepts of inverse matrices, column space, rank, and null space through that lens.
 
-00:06.600 --> 00:09.200
-The inverse plays the motion backwards.
+00:27.520 --> 00:34.240
+A forewarning though, I'm not going to talk about the methods for actually computing these things, and some would argue that that's pretty important.
 
-00:09.300 --> 00:12.400
-Undoing A on v gives x: one, one.
+00:34.840 --> 00:42.000
+There are a lot of very good resources for learning those methods outside this series, keywords Gaussian elimination and row echelon form.
 
-00:12.600 --> 00:14.600
-Now step into three dimensions.
+00:42.540 --> 00:46.590
+I think most of the value that I actually have to add here is on the intuition half.
 
-00:14.800 --> 00:17.600
-P squashes all of space onto a plane.
+00:46.900 --> 00:50.480
+Plus, in practice, we usually get software to compute this stuff for us anyway.
 
-00:18.000 --> 00:20.400
-The yellow line collapses to zero.
+00:51.500 --> 00:53.920
+First, a few words on the usefulness of linear algebra.
 
-00:20.500 --> 00:23.300
-The teal plane is the column space.
+00:54.300 --> 01:01.000
+By now, you already have a hint for how it's used in describing the manipulation of space, which is useful for things like computer graphics and robotics.
 
-00:23.400 --> 00:26.800
-Rank two. P cannot be undone: no inverse.
+01:01.666 --> 01:14.000
+But one of the main reasons that linear algebra is more broadly applicable and required for just about any technical discipline is that it lets us solve certain systems of equations.
 
-00:27.000 --> 00:30.000
-Q squashes space onto a single line.
+01:16.380 --> 01:22.760
+When I say system of equations, I mean you have a list of variables, things you don't know, and a list of equations relating them.
 
-00:30.200 --> 00:34.000
-A whole yellow plane lands on zero. Rank one.
+01:23.340 --> 01:26.600
+In a lot of situations, those equations can get very complicated.
+
+01:27.120 --> 01:30.300
+But, if you're lucky, they might take on a certain special form.
+
+01:31.440 --> 01:38.399
+Within each equation, the only thing happening to each variable is that it's scaled by some constant, and the only thing happening to
+
+01:38.399 --> 01:41.880
+each of those scaled variables is that they're added to each other.
+
+01:42.945 --> 01:51.240
+So no exponents or fancy functions or multiplying two variables together, things like that.
+
+01:52.920 --> 02:01.640
+The typical way to organize this sort of special system of equations is to throw all the variables on the left and put any lingering constants on the right.
+
+02:03.100 --> 02:11.440
+It's also nice to vertically line up the common variables, and to do that, you might need to throw in some zero coefficients whenever the variable doesn't show up in one of the equations.
+
+02:14.040 --> 02:16.740
+This is called a linear system of equations.
+
+02:17.600 --> 02:20.680
+You might notice that this looks a lot like matrix-vector multiplication.
+
+02:21.320 --> 02:32.415
+In fact, you can package all of the equations together into a single vector equation where you have the matrix containing all of the constant coefficients and a vector containing all of the variables,
+
+02:32.415 --> 02:36.280
+and their matrix-vector product equals some different constant vector.
+
+02:38.460 --> 02:51.720
+Let's name that constant matrix A, denote the vector holding the variables with a bold-faced X, and call the constant vector on the right-hand side V.
+
+02:53.360 --> 02:57.480
+This is more than just a notational trick to get our system of equations written on one line.
+
+02:57.840 --> 03:01.280
+It sheds light on a pretty cool geometric interpretation for the problem.
+
+03:02.120 --> 03:12.420
+The matrix A corresponds with some linear transformation, so solving Ax equals V means we're looking for a vector X, which, after applying the transformation, lands on V.
+
+03:14.465 --> 03:16.354
+Think about what's happening here for a moment.
+
+03:16.641 --> 03:23.292
+You can hold in your head this really complicated idea of multiple variables all intermingling with each other just by thinking about
+
+03:23.292 --> 03:27.462
+squishing and morphing space and trying to figure out which vector lands on another.
+
+03:28.037 --> 03:28.653
+Cool, right?
+
+03:29.500 --> 03:33.580
+To start simple, let's say you have a system with two equations and two unknowns.
+
+03:33.900 --> 03:38.860
+This means the matrix A is a 2x2 matrix, and V and X are each two-dimensional vectors.
+
+03:40.500 --> 03:47.900
+Now, how we think about the solutions to this equation depends on whether the transformation associated with A squishes all of space into a lower dimension,
+
+03:48.593 --> 03:53.800
+like a line or a point, or if it leaves everything spanning the full two dimensions where it started.
+
+03:55.220 --> 04:00.825
+In the language of the last video, we subdivide into the cases where A has zero determinant and the case where A has non-zero determinant.
+
+04:06.200 --> 04:12.620
+Let's start with the most likely case, where the determinant is non-zero, meaning space does not get squished into a zero-area region.
+
+04:13.500 --> 04:21.060
+In this case, there will always be one and only one vector that lands on V, and you can find it by playing the transformation in reverse.
+
+04:21.600 --> 04:28.360
+Following where V goes as we rewind the tape like this, you'll find the vector x such that A times x equals V.
+
+04:30.300 --> 04:39.580
+When you play the transformation in reverse, it actually corresponds to a separate linear transformation, commonly called the inverse of A, denoted A to the negative one.
+
+04:40.260 --> 04:47.660
+For example, if A was a counterclockwise rotation by 90 degrees, then the inverse of A would be a clockwise rotation by 90 degrees.
+
+04:49.220 --> 04:57.380
+If A was a rightward shear that pushes j-hat one unit to the right, the inverse of A would be a leftward shear that pushes j-hat one unit to the left.
+
+04:59.000 --> 05:08.380
+In general, A inverse is the unique transformation with the property that if you first apply A, then follow it with the transformation A inverse, you end up back where you started.
+
+05:09.440 --> 05:17.861
+Applying one transformation after another is captured algebraically with matrix multiplication, so the core property of this transformation A inverse
+
+05:17.861 --> 05:22.240
+is that A inverse times A equals the matrix that corresponds to doing nothing.
+
+05:23.100 --> 05:26.220
+The transformation that does nothing is called the identity transformation.
+
+05:26.680 --> 05:32.980
+It leaves i-hat and j-hat each where they are, unmoved, so its columns are 1,0 and 0,1.
+
+05:34.880 --> 05:42.620
+Once you find this inverse, which in practice you'd do with a computer, you can solve your equation by multiplying this inverse matrix by v.
+
+05:45.034 --> 05:52.692
+And again, what this means geometrically is that you're playing the transformation in reverse and following v.
+
+05:57.100 --> 06:05.283
+This non-zero determinant case, which for a random choice of matrix is by far the most likely one, corresponds with the idea that if you have two unknowns and two
+
+06:05.283 --> 06:09.300
+equations, it's almost certainly the case that there's a single unique solution.
+
+06:10.580 --> 06:16.100
+This idea also makes sense in higher dimensions, when the number of equations equals the number of unknowns.
+
+06:16.280 --> 06:29.640
+Again, the system of equations can be translated to the geometric interpretation where you have some transformation A and some vector v, and you're looking for the vector x that lands on v.
+
+06:32.640 --> 06:39.900
+As long as the transformation A doesn't squish all of space into a lower dimension, meaning its determinant is non-zero, there will be an inverse transformation A inverse,
+
+06:42.459 --> 06:47.940
+with the property that if you first do A, then you do A inverse, it's the same as doing nothing.
+
+06:50.440 --> 06:56.340
+And to solve your equation, you just have to multiply that reverse transformation matrix by the vector v.
+
+07:00.400 --> 07:08.900
+But when the determinant is zero, and the transformation associated with the system of equations squishes space into a smaller dimension, there is no inverse.
+
+07:09.620 --> 07:14.090
+You cannot unsquish a line to turn it into a plane.
+
+07:14.870 --> 07:17.900
+At least that's not something that a function can do.
+
+07:18.332 --> 07:23.876
+That would require transforming each individual vector into a whole line full of vectors.
+
+07:24.788 --> 07:28.388
+But functions can only take a single input to a single output.
+
+07:30.300 --> 07:37.905
+Similarly, for three equations and three unknowns, there will be no inverse if the corresponding transformation squishes 3D space onto the plane, or even if it squishes it onto a line or a point.
+
+07:41.820 --> 07:47.060
+Those all correspond to a determinant of zero, since any region is squished into something with zero volume.
+
+07:48.600 --> 07:51.900
+It's still possible that a solution exists even when there is no inverse.
+
+07:52.620 --> 08:01.280
+It's just that when your transformation squishes space onto, say, a line, you have to be lucky enough that the vector v lives somewhere on that line.
+
+08:05.200 --> 08:09.900
+You might notice that some of these zero determinant cases feel a lot more restrictive than others.
+
+08:11.055 --> 08:20.900
+Given a 3x3 matrix, for example, it seems a lot harder for a solution to exist when it squishes space onto a line compared to when it squishes
+
+08:21.466 --> 08:25.140
+things onto a plane, even though both of those are zero determinant.
+
+08:27.500 --> 08:30.900
+We have some language that's a bit more specific than just saying zero determinant.
+
+08:31.420 --> 08:38.400
+When the output of a transformation is a line, meaning it's one-dimensional, we say the transformation has a rank of one.
+
+08:40.040 --> 08:45.320
+If all the vectors land on some two-dimensional plane, we say the transformation has a rank of two.
+
+08:47.820 --> 08:52.380
+So the word rank means the number of dimensions in the output of a transformation.
+
+08:53.300 --> 08:57.620
+For instance, in the case of 2x2 matrices, rank two is the best that it can be.
+
+08:57.980 --> 09:03.900
+It means the basis vectors continue to span the full two dimensions of space, and the determinant is not zero.
+
+09:04.319 --> 09:11.360
+But for 3x3 matrices, rank two means that we've collapsed, but not as much as they would have collapsed for a rank one situation.
+
+09:12.140 --> 09:18.240
+If a 3D transformation has a non-zero determinant and its output fills all of 3D space, it has a rank of three.
+
+09:19.420 --> 09:27.620
+This set of all possible outputs for your matrix, whether it's a line, a plane, 3D space, whatever, is called the column space of your matrix.
+
+09:29.040 --> 09:31.180
+You can probably guess where that name comes from.
+
+09:31.460 --> 09:49.500
+The columns of your matrix tell you where the basis vectors land, and the span of those transformed basis vectors gives you all possible outputs.
+
+09:50.414 --> 09:57.242
+In other words, the column space is the span of the columns of your matrix.
+
+10:00.950 --> 10:20.690
+So a more precise definition of rank would be that it's the number of dimensions in the column space.
+
+10:21.840 --> 10:28.020
+When this rank is as high as it can be, meaning it equals the number of columns, we call the matrix full rank.
+
+10:30.676 --> 10:41.170
+Notice the zero vector will always be included in the column space, since linear transformations must keep the origin fixed in place.
+
+10:43.875 --> 10:57.790
+For a full rank transformation, the only vector that lands at the origin is the zero vector itself.
+
+10:58.360 --> 11:04.660
+But for matrices that aren't full rank, which squish to a smaller dimension, you can have a whole bunch of vectors that land on zero.
+
+11:07.540 --> 11:16.480
+If a 2D transformation squishes space onto a line, for example, there is a separate line in a different direction full of vectors that get squished onto the origin.
+
+11:17.680 --> 11:23.520
+If a 3D transformation squishes space onto a plane, there's also a full line of vectors that land on the origin.
+
+11:26.420 --> 11:33.360
+If a 3D transformation squishes all of space onto a line, then there's a whole plane full of vectors that land on the origin.
+
+11:38.700 --> 11:44.680
+This set of vectors that lands on the origin is called the null space, or the kernel of your matrix.
+
+11:45.260 --> 11:50.080
+It's the space of all vectors that become null, in the sense that they land on the zero vector.
+
+11:51.950 --> 12:04.252
+In terms of the linear system of equations, when v happens to be the zero vector, the null space gives you all of the possible solutions to the equation.
+
+12:08.320 --> 12:13.620
+So that's a very high level overview of how to think about linear systems of equations geometrically.
+
+12:14.200 --> 12:22.640
+Each system has some kind of linear transformation associated with it, and when that transformation has an inverse, you can use that inverse to solve your system.
+
+12:24.180 --> 12:35.340
+Otherwise, the idea of column space lets us understand when a solution even exists, and the idea of a null space helps us to understand what the set of all possible solutions can look like.
+
+12:36.880 --> 12:41.280
+Again, there's a lot that I haven't covered here, most notably how to compute these things.
+
+12:41.700 --> 12:45.972
+I also had to limit my scope to examples where the number of equations equals the number of unknowns.
+
+12:46.780 --> 12:56.631
+But the goal here is not to try to teach everything, it's that you come away with a strong intuition for inverse matrices, column space, and null space, and that those intuitions make any future
+
+12:56.631 --> 12:58.400
+learning that you do more fruitful.
+
+12:59.560 --> 13:02.900
+Next video, by popular request, will be a brief footnote about non-square matrices.
+
+13:03.814 --> 13:11.900
+Then after that, I'm going to give you my take on dot products, and something pretty cool that happens when you view them under the light of linear transformations. See you then!
