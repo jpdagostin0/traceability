@@ -1,0 +1,25 @@
+WEBVTT
+
+00:00.200 --> 00:03.800
+Orange x, with v and w, spans a slanted box.
+
+00:03.900 --> 00:07.600
+Slide x along the base: the volume stays the same.
+
+00:07.800 --> 00:11.400
+Through the plane, the volume passes zero and turns negative.
+
+00:11.500 --> 00:13.800
+The volume depends linearly on x.
+
+00:14.000 --> 00:16.400
+Volume is base area times this height.
+
+00:16.500 --> 00:19.300
+The yellow vector p is v cross w.
+
+00:19.500 --> 00:23.000
+So the volume is p dot x, for every x.
+
+00:23.400 --> 00:28.600
+As x wanders the readouts agree. That is what the cross product is.
