@@ -1,34 +1,277 @@
 WEBVTT
 
-00:00.300 --> 00:03.000
-A transformation moves every point.
+00:12.040 --> 00:12.920
+Hey everyone!
 
-00:03.100 --> 00:05.600
-It bends the grid lines: not linear.
+00:13.320 --> 00:22.280
+If I had to choose just one topic that makes all of the others in linear algebra start to click, and which too often goes unlearned the first time a student takes linear algebra, it would be this one.
 
-00:06.600 --> 00:09.300
-A linear map keeps lines straight.
+00:22.700 --> 00:26.000
+The idea of a linear transformation and its relation to matrices.
 
-00:09.400 --> 00:12.600
-v is minus i hat plus two j hat.
+00:26.950 --> 00:35.000
+For this video, I'm just going to focus on what these transformations look like in the case of two dimensions, and how they relate to the idea of matrix-vector multiplication.
 
-00:12.800 --> 00:14.400
-Now apply the matrix.
+00:36.100 --> 00:43.850
+In particular, I want to show you a way to think about matrix-vector multiplication that doesn't rely on memorization.
 
-00:14.500 --> 00:16.900
-Watch where the basis vectors land.
+00:45.160 --> 00:48.580
+To start, let's just parse this term, linear transformation.
 
-00:17.000 --> 00:20.200
-Same recipe: v lands at minus three, three.
+00:49.490 --> 00:52.360
+Transformation is essentially a fancy word for function.
 
-00:21.100 --> 00:23.600
-A quarter turn rotates the whole grid.
+00:52.803 --> 00:56.000
+It's something that takes in inputs and spits out an output for each one.
 
-00:24.000 --> 00:27.200
-Its columns are where the basis lands.
+00:56.980 --> 01:04.080
+Specifically, in the context of linear algebra, we like to think about transformations that take in some vector and spit out another vector.
 
-00:28.600 --> 00:31.000
-A shear slides the grid sideways.
+01:05.500 --> 01:09.380
+So why use the word transformation instead of function if they mean the same thing?
 
-00:31.200 --> 00:34.800
-i hat stays put; j hat tips to one, one.
+01:10.120 --> 01:14.340
+Well, it's to be suggestive of a certain way to visualize this input-output relation.
+
+01:14.860 --> 01:18.800
+You see, a great way to understand functions of vectors is to use movement.
+
+01:19.780 --> 01:27.860
+If a transformation takes some input vector to some output vector, we imagine that input vector moving over to the output vector.
+
+01:28.680 --> 01:37.000
+Then to understand the transformation as a whole, we might imagine watching every possible input vector move over to its corresponding output vector.
+
+01:37.980 --> 01:42.252
+It gets really crowded to think about all of the vectors all at once, each one as an arrow.
+
+01:42.500 --> 01:50.420
+So as I mentioned last video, a nice trick is to conceptualize each vector not as an arrow, but as a single point, the point where its tip sits.
+
+01:51.030 --> 01:59.340
+That way, to think about a transformation taking every possible input vector to some output vector, we watch every point in space moving to some other point.
+
+02:00.220 --> 02:08.780
+In the case of transformations in two dimensions, to get a better feel for the whole shape of the transformation, I like to do this with all of the points on an infinite grid.
+
+02:09.560 --> 02:16.054
+I also sometimes like to keep a copy of the grid in the background, just to help keep track of where everything ends up relative to where it starts.
+
+02:17.460 --> 02:24.000
+The effect for various transformations moving around all of the points in space is, you've got to admit, beautiful.
+
+02:25.232 --> 02:29.096
+It gives the feeling of squishing and morphing space itself.
+
+02:30.440 --> 02:32.934
+As you can imagine though, arbitrary transformations can look pretty complicated.
+
+02:38.380 --> 02:46.280
+But luckily, linear algebra limits itself to a special type of transformation, ones that are easier to understand, called linear transformations.
+
+02:47.150 --> 02:52.000
+Visually speaking, a transformation is linear if it has two properties.
+
+02:52.700 --> 02:58.600
+All lines must remain lines without getting curved, and the origin must remain fixed in place.
+
+02:59.620 --> 03:04.540
+For example, this right here would not be a linear transformation, since the lines get all curvy.
+
+03:05.100 --> 03:10.860
+And this one right here, although it keeps the lines straight, is not a linear transformation, because it moves the origin.
+
+03:11.680 --> 03:18.000
+This one here fixes the origin, and it might look like it keeps lines straight, but that's just because I'm only showing the horizontal and vertical grid lines.
+
+03:18.540 --> 03:24.367
+When you see what it does to a diagonal line, it becomes clear that it's not at all linear, since it turns that line all curvy.
+
+03:25.760 --> 03:31.240
+In general, you should think of linear transformations as keeping grid lines parallel and evenly spaced.
+
+03:32.400 --> 03:36.540
+Some linear transformations are simple to think about, like rotations about the origin.
+
+03:37.120 --> 03:39.600
+Others are a little trickier to describe with words.
+
+03:41.040 --> 03:44.000
+So, how do you think you could describe these transformations numerically?
+
+03:44.480 --> 03:52.524
+If you were, say, programming some animations to make a video teaching the topic, what formula do you give the computer so that if you give it the coordinates
+
+03:52.524 --> 03:56.240
+of a vector, it can give you the coordinates of where that vector lands?
+
+03:57.533 --> 04:06.555
+It turns out that you only need to record where the two basis vectors, i-hat and j-hat, each land, and everything else will follow from that.
+
+04:07.812 --> 04:20.000
+For example, consider the vector v with coordinates (-1, 2), meaning that it equals −1 times i-hat plus 2 times j-hat.
+
+04:23.680 --> 04:33.300
+If we play some transformation and follow where all three of these vectors go, the property that grid lines remain parallel and evenly spaced has a really important consequence.
+
+04:34.100 --> 04:40.400
+The place where v lands will be -1 times the vector where i-hat landed plus 2 times the vector where j-hat landed.
+
+04:40.980 --> 04:49.580
+In other words, it started off as a certain linear combination of i-hat and j-hat, and it ends up as that same linear combination of where those two vectors landed.
+
+04:50.620 --> 04:55.920
+This means you can deduce where v must go based only on where i-hat and j-hat each land.
+
+04:56.580 --> 04:59.963
+This is why I like keeping a copy of the original grid in the background.
+
+05:00.080 --> 05:09.940
+For the transformation shown here, we can read off that i-hat lands on the coordinates (1, -2), and j-hat lands on the x-axis over at the coordinates (3, 0).
+
+05:10.540 --> 05:21.140
+This means that the vector represented by -1 i-hat plus 2 times j-hat ends up at -1 times the vector (1, -2) plus 2 times the vector (3, 0).
+
+05:22.100 --> 05:26.680
+Adding that all together, you can deduce that it has to land on the vector (5, 2).
+
+05:29.260 --> 05:32.240
+This is a good point to pause and ponder, because it's pretty important.
+
+05:33.520 --> 05:40.280
+Now, given that I'm actually showing you the full transformation, you could have just looked to see that v has the coordinates (5, 2).
+
+05:40.760 --> 05:48.000
+But the cool part here is that this gives us a technique to deduce where any vectors land so long as we have a record of where i-hat
+
+05:48.279 --> 05:52.380
+and j-hat each land without needing to watch the transformation itself.
+
+05:53.600 --> 06:05.600
+Write the vector with more general coordinates, x and y, and it will land on x times the vector where i-hat lands, (1, -2), plus y times the vector where j-hat lands, (3, 0).
+
+06:06.860 --> 06:13.100
+Carrying out that sum, you see that it lands at (1x + 3y, -2x + 0y).
+
+06:13.740 --> 06:18.580
+I give you any vector, and you can tell me where that vector lands using this formula.
+
+06:19.860 --> 06:26.543
+What all of this is saying is that a two-dimensional linear transformation is completely described by just four numbers,
+
+06:26.543 --> 06:31.500
+the two coordinates for where i-hat lands and the two coordinates for where j-hat lands.
+
+06:32.080 --> 06:32.796
+Isn't that cool?
+
+06:33.380 --> 06:44.640
+It's common to package these coordinates into a 2x2 grid of numbers called a 2x2 matrix, where you can interpret the columns as the two special vectors where i-hat and j-hat each land.
+
+06:45.380 --> 06:54.662
+If you're given a 2x2 matrix describing a linear transformation and some specific vector, and you want to know where that linear transformation takes that vector,
+
+06:54.662 --> 07:02.340
+you can take the coordinates of the vector, multiply them by the corresponding columns of the matrix, then add together what you get.
+
+07:03.180 --> 07:07.720
+This corresponds with the idea of adding the scaled versions of our new basis vectors.
+
+07:10.131 --> 07:19.277
+Let's see what this looks like in the most general case, where your matrix has entries "a", "b", "c", "d".
+
+07:20.100 --> 07:25.240
+And remember, this matrix is just a way of packaging the information needed to describe a linear transformation.
+
+07:25.240 --> 07:35.440
+Always remember to interpret that first column, (a, c), as the place where the first basis vector lands, and that second column, (b, d), as the place where the second basis vector lands.
+
+07:36.500 --> 07:40.000
+When we apply this transformation to some vector (x, y), what do you get?
+
+07:41.060 --> 07:45.980
+Well, it'll be x times (a, c) plus y times (b, d).
+
+07:47.060 --> 07:52.000
+Putting this together, you get a vector (ax + by, cx + dy).
+
+07:52.980 --> 07:59.940
+You could even define this as matrix vector multiplication, when you put the matrix on the left of the vector like it's a function.
+
+08:00.660 --> 08:05.620
+Then, you could make high schoolers memorize this without showing them the crucial part that makes it feel intuitive.
+
+08:07.300 --> 08:21.736
+But, isn't it more fun to think about these columns as the transformed versions of your basis vectors, and to think about the result as the appropriate linear combination of those vectors?
+
+08:25.720 --> 08:28.780
+Let's practice describing a few linear transformations with matrices.
+
+08:29.580 --> 08:37.240
+For example, if we rotate all of space 90 degrees counterclockwise, then i-hat lands on the coordinates (0, 1).
+
+08:38.980 --> 08:42.180
+And j-hat lands on the coordinates (-1, 0).
+
+08:42.980 --> 08:46.960
+So the matrix we end up with has columns (0, 1), (-1, 0).
+
+08:47.880 --> 08:54.620
+To figure out what happens to any vector after a 90-degree rotation, you could just multiply its coordinates by this matrix.
+
+08:56.840 --> 09:00.950
+Here's a fun transformation with a special name, called a shear.
+
+09:02.000 --> 09:06.000
+In it, i-hat remains fixed, so the first column of the matrix is (1, 0).
+
+09:06.600 --> 09:12.000
+But j-hat moves over to the coordinates (1, 1), which become the second column of the matrix.
+
+09:12.300 --> 09:21.080
+And at the risk of being redundant here, figuring out how a shear transforms a given vector comes down to multiplying this matrix by that vector.
+
+09:22.760 --> 09:31.000
+Let's say we want to go the other way around, starting with a matrix, say with columns (1, 2) and (3, 1), and we want to deduce what its transformation looks like.
+
+09:31.960 --> 09:34.676
+Pause and take a moment to see if you can imagine it.
+
+09:35.420 --> 09:42.100
+One way to do this is to first move i-hat to (1, 2), then move j-hat to (3, 1).
+
+09:42.100 --> 09:47.220
+Always moving the rest of space in such a way that keeps gridlines parallel and evenly spaced.
+
+09:48.680 --> 09:58.019
+If the vectors that i-hat and j-hat land on are linearly dependent, which, if you recall from last video, means that one is a scaled version of the other,
+
+09:58.019 --> 10:09.420
+it means that the linear transformation squishes all of 2D space onto the line where those two vectors sit, also known as the one-dimensional span of those two linearly dependent vectors.
+
+10:11.420 --> 10:20.940
+To sum up, linear transformations are a way to move around space such that gridlines remain parallel and evenly spaced, and such that the origin remains fixed.
+
+10:21.540 --> 10:28.530
+Delightfully, these transformations can be described using only a handful of numbers, the coordinates of where each basis vector lands.
+
+10:29.760 --> 10:39.511
+Matrices give us a language to describe these transformations, where the columns represent those coordinates, and matrix-vector multiplication is just a way to compute what that
+
+10:39.511 --> 10:41.660
+transformation does to a given vector.
+
+10:42.360 --> 10:48.880
+The important takeaway here is that every time you see a matrix, you can interpret it as a certain transformation of space.
+
+10:49.580 --> 10:54.320
+Once you really digest this idea, you're in a great position to understand linear algebra deeply.
+
+10:54.660 --> 11:03.626
+Almost all of the topics coming up, from matrix multiplication to determinants, change of basis, eigenvalues, all of these will become easier to understand
+
+11:03.626 --> 11:07.560
+once you start thinking about matrices as transformations of space.
+
+11:08.300 --> 11:13.320
+Most immediately, in the next video, I'll be talking about multiplying two matrices together. See you then!
