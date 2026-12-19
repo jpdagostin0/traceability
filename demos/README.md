@@ -29,6 +29,7 @@ demos/
     chapter.tex                the text, in the app's LaTeX dialect
     scene.lua                  the live scene
     problems/<name>.pg         exercises, as WeBWorK problems
+    narration.vtt              what the scene's voice says, as timed cues
     ...                        anything else: Lua modules, images, data
 ```
 
@@ -111,6 +112,33 @@ Docs tab). It may `require` modules and read files from its own folder by
 their path relative to the folder, the way a project's files work. Put the
 camera moves the text relies on in `t.camera` keyframes, so figures and the
 gallery thumbnail without an explicit camera follow them.
+
+### Narration: `narration.vtt`
+
+What the scene's voice says, as [WebVTT](https://w3c.github.io/webvtt/) cues
+on the scene's timeline (cue times are scene seconds). The reader speaks each
+cue with a text-to-speech voice when the scene plays and shows it as a
+subtitle; the transcript of all cues is in the page too, so the browser can
+translate it.
+
+```
+WEBVTT
+
+00:00.500 --> 00:05.000
+A circle of radius r, cut into thin rings.
+
+00:05.500 --> 00:11.000
+Unroll each ring and it is almost a rectangle: its length is two pi r.
+```
+
+- Write it in our own words, like the chapter: it follows what the scene shows
+  at that moment, not a video's narration.
+- Spoken English only: maths as words (`x squared`, `e to the i t`,
+  `the integral of f from a to b`), no TeX, markup or symbols.
+- At most 3 words per second of cue (the voice speaks about 3.5) and 200
+  characters per cue (two subtitle lines); cues in order, not overlapping,
+  within the scene's duration. Leave silence where the picture should speak.
+- `npm test` checks all of this.
 
 ### Exercises: `problems/<name>.pg`
 

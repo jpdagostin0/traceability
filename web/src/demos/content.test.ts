@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import seriesJson from '../../../demos/series.json';
 import { chapters, chaptersOf, checkChapter, coverChapter, findChapter, series } from './catalog';
+import { parseNarration } from '../narration/vtt';
 import { license, seriesList } from './types';
 
 const demos = join(import.meta.dirname, '../../../demos');
@@ -87,6 +88,14 @@ describe('demos', () => {
           expect(text.slice(0, 600), file).toContain(license.name);
         }
         expect(readFileSync(join(folder.dir, 'chapter.tex'), 'utf8')).toContain('\\begin{document}');
+      });
+
+      it('has a well-formed narration, if any', () => {
+        const file = join(folder.dir, 'narration.vtt');
+        if (!existsSync(file)) return;
+        const { cues, problems } = parseNarration(readFileSync(file, 'utf8'));
+        expect(problems).toEqual([]);
+        expect(cues.length).toBeGreaterThan(0);
       });
 
       it('has a unique order in its series', () => {
