@@ -1,46 +1,247 @@
 WEBVTT
 
-00:00.300 --> 00:02.000
-The coordinate plane again.
+00:11.880 --> 00:19.952
+In the last video, along with the ideas of vector addition and scalar multiplication, I described vector coordinates, where there's this back and forth between,
 
-00:02.000 --> 00:04.500
-Basis vectors i hat and j hat.
+00:19.952 --> 00:22.860
+for example, pairs of numbers and two-dimensional vectors.
 
-00:04.500 --> 00:07.600
-Scale them: three, and minus two.
+00:23.800 --> 00:32.000
+Now, I imagine the vector coordinates were already familiar to a lot of you, but there's another kind of interesting way to think about these coordinates, which is pretty central to linear algebra.
 
-00:07.600 --> 00:09.600
-Their sum is the yellow vector.
+00:33.260 --> 00:42.698
+When you have a pair of numbers that's meant to describe a vector, like 3, negative 2, I want you to think about each coordinate as a scalar,
 
-00:09.700 --> 00:12.000
-Each coordinate scales a basis vector.
+00:42.698 --> 00:46.240
+meaning, think about how each one stretches or squishes vectors.
 
-00:12.100 --> 00:14.800
-Now take two vectors, v and w.
+00:47.140 --> 00:54.712
+In the xy coordinate system, there are two very special vectors, the one pointing to the right with length 1, commonly called i-hat,
 
-00:15.000 --> 00:18.000
-Scale each one, and add the results.
+00:54.712 --> 01:03.140
+or the unit vector in the x direction, and the one pointing straight up with length 1, commonly called j-hat, or the unit vector in the y direction.
 
-00:18.300 --> 00:21.500
-This is a linear combination.
+01:04.440 --> 01:13.560
+Now, think of the x coordinate of our vector as a scalar that scales i-hat, stretching it by a factor of 3, and the y coordinate as a scalar that scales j-hat,
 
-00:21.800 --> 00:24.800
-White dots trace where its tip has been.
+01:13.560 --> 01:16.000
+flipping it and stretching it by a factor of 2.
 
-00:25.100 --> 00:27.400
-All combinations together cover the plane.
+01:16.880 --> 01:22.340
+In this sense, the vector that these coordinates describe is the sum of two scaled vectors.
 
-00:27.400 --> 00:29.400
-That set is their span.
+01:22.340 --> 01:27.560
+That's a surprisingly important concept, this idea of adding together two scaled vectors.
 
-00:29.500 --> 00:32.400
-Now put w on the line through v.
+01:29.320 --> 01:32.440
+Those two vectors, i-hat and j-hat, have a special name, by the way.
 
-00:32.600 --> 00:35.300
-Every combination stays on that line.
+01:32.900 --> 01:35.560
+Together, they're called the basis of a coordinate system.
 
-00:35.400 --> 00:37.900
-Here the span is just a line.
+01:36.240 --> 01:44.756
+What this means, basically, is that when you think about coordinates as scalars, the basis vectors are what those scalars actually, you know, scale.
 
-00:38.000 --> 00:40.400
-So w adds no new direction.
+01:45.571 --> 01:49.697
+There's also a more technical definition, but I'll get to that later.
+
+01:51.575 --> 01:59.901
+By framing our coordinate system in terms of these two special basis vectors, it raises a pretty interesting and subtle point.
+
+02:00.460 --> 02:06.520
+We could have chosen different basis vectors and gotten a completely reasonable new coordinate system.
+
+02:07.116 --> 02:13.953
+For example, take some vector pointing up and to the right, along with some other vector pointing down and to the right in some way.
+
+02:14.620 --> 02:24.000
+Take a moment to think about all the different vectors that you can get by choosing two scalars, using each one to scale one of the vectors, then adding together what you get.
+
+02:24.920 --> 02:28.500
+Which two-dimensional vectors can you reach by altering the choices of scalars?
+
+02:31.580 --> 02:37.660
+The answer is that you can reach every possible two-dimensional vector, and I think it's a good puzzle to contemplate why.
+
+02:39.320 --> 02:46.649
+A new pair of basis vectors like this still gives us a valid way to go back and forth between pairs of numbers and two-dimensional vectors,
+
+02:46.649 --> 02:52.880
+but the association is definitely different from the one that you get using the more standard basis of i-hat and j-hat.
+
+02:53.460 --> 02:59.882
+This is something I'll go into much more detail on later, describing the exact relationship between different coordinate systems,
+
+02:59.882 --> 03:08.380
+but for right now, I just want you to appreciate the fact that any time we describe vectors numerically, it depends on an implicit choice of what basis vectors we're using.
+
+03:09.360 --> 03:15.720
+So any time that you're scaling two vectors and adding them like this, it's called a linear combination of those two vectors.
+
+03:18.154 --> 03:20.134
+Where does this word linear come from?
+
+03:20.365 --> 03:22.415
+Why does this have anything to do with lines?
+
+03:23.065 --> 03:31.873
+Well, this isn't the etymology, but one way I like to think about it is that if you fix one of those scalars and let the other one change its value freely,
+
+03:31.873 --> 03:34.620
+the tip of the resulting vector draws a straight line.
+
+03:38.171 --> 03:44.942
+Now, if you let both scalars range freely and consider every possible vector that you can get, there are two things that can happen.
+
+03:45.757 --> 03:49.914
+For most pairs of vectors, you'll be able to reach every possible point in the plane.
+
+03:50.428 --> 03:52.935
+Every two-dimensional vector is within your grasp.
+
+03:53.560 --> 04:02.360
+However, in the unlucky case where your two original vectors happen to line up, the tip of the resulting vector is limited to just this single line passing through the origin.
+
+04:03.980 --> 04:06.120
+Actually, technically there's a third possibility too.
+
+04:06.480 --> 04:10.160
+Both your vectors could be zero, in which case you'd just be stuck at the origin.
+
+04:11.400 --> 04:12.380
+Here's some more terminology.
+
+04:12.840 --> 04:20.940
+The set of all possible vectors that you can reach with a linear combination of a given pair of vectors is called the span of those two vectors.
+
+04:24.850 --> 04:38.320
+So restating what we just saw in this lingo, the span of most pairs of 2D vectors is all vectors of 2D space, but when they line up, their span is all vectors whose tip sit on a certain line.
+
+04:39.897 --> 04:44.742
+Remember how I said that linear algebra revolves around vector addition and scalar multiplication?
+
+04:45.382 --> 04:57.337
+Well, the span of two vectors is basically a way of asking what are all the possible vectors you can reach using only these two fundamental operations, vector addition and scalar multiplication.
+
+04:58.620 --> 05:02.225
+This is a good time to talk about how people commonly think about vectors as points.
+
+05:02.940 --> 05:11.520
+It gets really crowded to think about a whole collection of vectors sitting on a line, and more crowded still to think about all two-dimensional vectors all at once, filling up the plane.
+
+05:12.220 --> 05:21.195
+So when dealing with collections of vectors like this, it's common to represent each one with just a point in space, the point at the tip of that vector where, as usual,
+
+05:21.195 --> 05:24.680
+I want you thinking about that vector with its tail on the origin.
+
+05:25.580 --> 05:32.340
+That way, if you want to think about every possible vector whose tip sits on a certain line, just think about the line itself.
+
+05:34.980 --> 05:42.360
+Likewise, to think about all possible two-dimensional vectors all at once, conceptualize each one as the point where its tip sits.
+
+05:42.360 --> 05:49.380
+So in effect, what you'll be thinking about is the infinite flat sheet of two-dimensional space itself, leaving the arrows out of it.
+
+05:51.155 --> 05:55.155
+In general, if you're thinking about a vector on its own, think of it as an arrow.
+
+05:55.622 --> 06:00.355
+And if you're dealing with a collection of vectors, it's convenient to think of them all as points.
+
+06:01.240 --> 06:07.920
+So for our span example, the span of most pairs of vectors ends up being the entire infinite sheet of two-dimensional space.
+
+06:08.180 --> 06:10.880
+But if they line up, their span is just a line.
+
+06:14.200 --> 06:19.360
+The idea of span gets a lot more interesting if we start thinking about vectors in three-dimensional space.
+
+06:20.080 --> 06:26.780
+For example, if you take two vectors in 3D space that are not pointing in the same direction, what does it mean to take their span?
+
+06:29.340 --> 06:37.295
+Well, their span is the collection of all possible linear combinations of those two vectors, meaning all possible vectors you get by scaling
+
+06:37.295 --> 06:41.000
+each of the two of them in some way and then adding them together.
+
+06:41.957 --> 06:53.469
+You can kind of imagine turning two different knobs to change the two scalars defining the linear combination, adding the scaled vectors and following the tip of the resulting vector.
+
+06:54.540 --> 06:59.620
+That tip will trace out some kind of flat sheet cutting through the origin of three-dimensional space.
+
+07:00.440 --> 07:03.060
+This flat sheet is the span of the two vectors.
+
+07:03.620 --> 07:09.740
+Or more precisely, the set of all possible vectors whose tips sit on that flat sheet is the span of your two vectors.
+
+07:10.380 --> 07:11.860
+Isn't that a beautiful mental image?
+
+07:12.980 --> 07:17.860
+So, what happens if we add a third vector and consider the span of all three of those guys?
+
+07:19.200 --> 07:23.480
+A linear combination of three vectors is defined pretty much the same way as it is for two.
+
+07:23.880 --> 07:29.340
+You'll choose three different scalars, scale each of those vectors, and then add them all together.
+
+07:34.480 --> 07:39.460
+And again, the span of these vectors is the set of all possible linear combinations.
+
+07:42.820 --> 07:44.460
+Two different things could happen here.
+
+07:44.820 --> 07:50.292
+If your third vector happens to be sitting on the span of the first two, then the span doesn't change.
+
+07:50.592 --> 07:52.864
+You're sort of trapped on that same flat sheet.
+
+07:53.464 --> 08:00.557
+In other words, adding a scaled version of that third vector to the linear combination doesn't really give you access to any new vectors.
+
+08:02.220 --> 08:06.936
+But if you just randomly choose a third vector, it's almost certainly not sitting on the span of those first two.
+
+08:08.200 --> 08:13.820
+Then, since it's pointing in a separate direction, it unlocks access to every possible three-dimensional vector.
+
+08:15.186 --> 08:27.013
+One way I like to think about this is that as you scale that new third vector, it moves around that span sheet of the first two, sweeping it through all of space.
+
+08:28.600 --> 08:36.840
+Another way to think about it is that you're making full use of the three freely changing scalars that you have at your disposal to access the full three dimensions of space.
+
+08:39.340 --> 08:46.175
+Now, in the case where the third vector was already sitting on the span of the first two, or the case where two vectors happen to line up,
+
+08:46.175 --> 08:52.420
+we want some terminology to describe the fact that at least one of these vectors is redundant, not adding anything to our span.
+
+08:53.520 --> 09:02.119
+Whenever this happens, where you have multiple vectors and you could remove one without reducing the span, the relevant terminology is to say that they are linearly dependent.
+
+09:03.080 --> 09:11.380
+Another way of phrasing that would be to say that one of the vectors can be expressed as a linear combination of the others, since it's already in the span of the others.
+
+09:15.680 --> 09:22.320
+On the other hand, if each vector really does add another dimension to the span, they're said to be linearly independent.
+
+09:29.057 --> 09:35.107
+So with all of that terminology, and hopefully with some good mental images to go with it, let me leave you with a puzzle before we go.
+
+09:35.280 --> 09:43.180
+The technical definition of a basis of a space is a set of linearly independent vectors that span that space.
+
+09:45.040 --> 09:54.700
+Now, given how I described a basis earlier, and given your current understanding of the words span and linearly independent, think about why this definition would make sense.
+
+09:57.262 --> 10:03.000
+In the next video, I'll get into matrices in transforming space. See you then!
