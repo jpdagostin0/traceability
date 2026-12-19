@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00.300 --> 00:02.800
+M has three rows and two columns.
+
+00:03.000 --> 00:06.400
+Its columns are where i hat and j hat land.
+
+00:06.700 --> 00:10.200
+The flat grid becomes a tilted plane through the origin.
+
+00:10.500 --> 00:13.600
+Now the reverse: N is two by three.
+
+00:13.800 --> 00:17.000
+It presses all of space down onto the floor.
+
+00:17.400 --> 00:20.600
+Seen from above, the output is just the plane.
+
+00:23.000 --> 00:25.200
+Finally, a one by two matrix.
+
+00:25.500 --> 00:28.800
+It sends the whole plane onto the number line.
+
+00:28.900 --> 00:33.200
+Evenly spaced yellow dots stay evenly spaced: the map is still linear.
