@@ -17,6 +17,25 @@ picked up by the build on their own. They adapt
 [3b1b/videos](https://github.com/3b1b/videos) and are licensed
 [CC BY-NC-SA 4.0](demos/LICENSE); the rest of the repository is MIT.
 
+## Narration
+
+A project or chapter with a `narration.vtt` (WebVTT cues on the scene's
+timeline, format in [demos/README.md](demos/README.md)) is narrated wherever
+it plays: a voice reads each cue in step with the scene, holding the scene
+when it needs longer, and the cue shows as a subtitle (CC button or C). The
+cues are also in the page as a hidden transcript, so the browser's translator
+translates the subtitles while the voice reads the English. Video export
+mixes in the voice and the subtitles.
+
+The voice runs in the browser: [Piper](https://github.com/rhasspy/piper)
+`en_US-libritts_r-medium` ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
+rhasspy/piper-voices, fetched from Hugging Face on first use and cached), on
+ONNX Runtime Web (MIT) with WebGPU or WebAssembly, phonemes from
+[phonemizer](https://github.com/xenova/phonemizer.js) (Apache-2.0), which bundles
+espeak-ng (GPL-3.0); the worker is adapted from
+[clowerweb/piper-tts-web-demo](https://github.com/clowerweb/piper-tts-web-demo).
+Those components keep their own licences; the rest of the code is MIT.
+
 ## Dyslexia-friendly font
 
 The theme menu's **Dyslexia-friendly font** switch sets the typeset text (the
@@ -60,8 +79,9 @@ script once before `</body>`:
 It lazy-loads iframes given as `data-src`, pauses embeds scrolled out of
 view, keeps `theme=auto` embeds in the page's light or dark mode (PreTeXt's
 included), and `Traceability.get('my-iframe-id')` returns a player
-(`play`, `pause`, `seek`, `setTheme`, `setCamera`, `setParam`, `getState`,
-`on`).
+(`play`, `pause`, `seek`, `setTheme`, `setCamera`, `setParam`,
+`setCaptions`, `setVoice`, `getState`, `on`). The `captions=0` option starts
+a narrated embed with its subtitles off.
 
 WebGPU only works in secure contexts: the page embedding the iframe must be
 served over https (or localhost), else the embed shows its poster with a
