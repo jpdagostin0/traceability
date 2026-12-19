@@ -1,25 +1,124 @@
 WEBVTT
 
-00:00.300 --> 00:03.400
-Here is a bell-shaped surface over the plane.
+00:00.000 --> 00:04.380
+You may have heard the phrase, the unreasonable effectiveness of mathematics in the natural sciences.
 
-00:03.500 --> 00:09.200
-Slice it across. Each yellow slice is the same bell curve, just scaled.
+00:05.093 --> 00:12.000
+This was the title of a paper by the physicist Eugene Wigner, but even more fun than the title is the way that he chooses to open it.
 
-00:09.300 --> 00:12.900
-So the volume is I squared: one bell's area, squared.
+00:12.640 --> 00:19.060
+The paper begins, quote, There is a story about two friends who were classmates in high school, talking about their jobs.
 
-00:13.100 --> 00:17.900
-Seen from above, a small polar patch has area r d r d theta.
+00:19.620 --> 00:22.660
+One of them became a statistician and was working on population trends.
 
-00:18.100 --> 00:20.300
-Now back to the bell.
+00:23.060 --> 00:27.980
+They showed a reprint to their former classmate, and the reprint started, as usual, with the Gaussian distribution.
 
-00:20.500 --> 00:25.400
-A yellow shell sweeps outward. Their volumes add up toward pi.
+00:27.980 --> 00:35.700
+And the statistician explained to the former classmate the meaning of the symbols for the actual population, the average population, and so on.
 
-00:25.500 --> 00:27.900
-The whole volume is exactly pi.
+00:36.140 --> 00:40.840
+The classmate was a bit incredulous and was not quite sure whether the statistician was pulling their leg.
 
-00:28.100 --> 00:33.500
-So I squared equals pi, and the bell's integral is the square root of pi.
+00:41.242 --> 00:42.386
+How can you know that?
+
+00:42.386 --> 00:43.102
+was the query.
+
+00:43.508 --> 00:45.136
+And what is this symbol over here?
+
+00:45.818 --> 00:48.502
+Oh, said the statistician, this is pi.
+
+00:49.074 --> 00:49.790
+What is that?
+
+00:50.460 --> 00:52.954
+The ratio of the circumference of a circle to its diameter.
+
+00:57.000 --> 01:02.000
+Well, now you're pushing the joke too far, said the classmate.
+
+01:02.420 --> 01:05.960
+Surely the population has nothing to do with the circumference of a circle.
+
+01:07.280 --> 01:16.480
+In the paper, Wigner then goes on to talk about the more general phenomenon of concepts in pure math seeming to find applications that extend strangely beyond what their definitions would suggest.
+
+01:16.940 --> 01:22.760
+But I would like to stay focused on this particular anecdote and the question that the statistician's friend is getting at.
+
+01:23.240 --> 01:28.000
+You see, there is a very beautiful and classic proof that explains the pi inside the formula for a normal distribution.
+
+01:28.840 --> 01:37.720
+And despite there being a number of other really great explanations online, see some links in the description, I cannot help but indulge in the pleasure of reanimating it here.
+
+01:38.420 --> 01:45.360
+For one thing, there is a fun side note that I didn't learn until recently about how you can use this proof to derive the volumes of higher dimensional spheres.
+
+01:46.280 --> 01:51.000
+But much more importantly than that, what I really want to do is try to go beyond the classic proof.
+
+01:51.560 --> 01:54.060
+Consider this hypothetical statistician's friend.
+
+01:54.380 --> 01:58.700
+What I want to ask is, can we find an explanation that would satisfy their disbelief?
+
+01:58.840 --> 02:03.980
+You see, they're not just asking for some pure math proof about a function that was handed down to them on high.
+
+02:04.540 --> 02:09.580
+The friend's incredulity was that circles should have anything to do with population statistics.
+
+02:10.060 --> 02:14.180
+Until we fully draw that connecting line, we should consider the task incomplete.
+
+02:15.000 --> 02:22.082
+Those of you who watched the last video on the central limit theorem will have some of the backdrop here, because there we broke down the formula
+
+02:22.082 --> 02:25.648
+for a normal distribution, which is also called a Gaussian distribution.
+
+02:26.328 --> 02:36.458
+And when you strip away all of the different parameters and the constants, the basic function that describes the bell curve shape is e to the negative x squared.
+
+02:37.267 --> 02:49.166
+And the reason that pi showed up in the final formula was that the area underneath this curve works out, as you will see in a couple minutes, to be the square root of pi.
+
+02:50.413 --> 02:58.518
+So what that meant for us was that at some point we needed to divide out by that square root of pi to make sure that the area under the curve is one,
+
+02:58.518 --> 03:02.977
+which is a requirement before you can interpret it as a probability distribution.
+
+03:03.683 --> 03:16.904
+In the full formula that you would see, say, in a stats book, this gets mixed together with some of the other constants, but in its purest form that pi originates from the area underneath this curve.
+
+03:18.120 --> 03:24.060
+So step number one for you and me is to explain that area, but I want to emphasize it's not the last step.
+
+03:24.380 --> 03:29.340
+To satisfy the question raised by that hypothetical statistician's friend, we need to go further.
+
+03:29.440 --> 03:34.823
+We need to also answer why is it that this function e to the negative x squared is so special in the first place?
+
+03:34.860 --> 03:43.100
+I mean, there are lots of different formulas you could write down that would give a shape that, you know, vaguely bulges in the middle and tapers out on either side.
+
+03:43.640 --> 03:47.860
+So why is it that this specific function holds such a special place in statistics?
+
+03:48.740 --> 03:58.255
+To phrase our goal another way, can we find a connection between the proof that shows why pi shows up and the central limit theorem, which, as we talked about in the last video,
+
+03:58.255 --> 04:03.000
+is the thing that explains when you can expect a normal distribution to arise in nature.
+
+04:03.700 --> 04:08.280
+So with all of that as the goal, first things first, let's dig into the classic and very beautiful proof.

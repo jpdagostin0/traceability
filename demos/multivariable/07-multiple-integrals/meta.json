@@ -9,6 +9,14 @@
     {
       "file": "_2023/gauss_int/integral.py",
       "url": "https://github.com/3b1b/videos/blob/master/_2023/gauss_int/integral.py"
+    },
+    {
+      "file": "_2023/gauss_int/supplements.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2023/gauss_int/supplements.py"
+    },
+    {
+      "file": "_2023/gauss_int/herschel.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2023/gauss_int/herschel.py"
     }
   ],
   "video": {
@@ -17,5 +25,6 @@
   },
   "thumbnail": {
     "time": 24
-  }
+  },
+  "narration": "video"
 }
