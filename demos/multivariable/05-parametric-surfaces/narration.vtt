@@ -1,28 +1,163 @@
 WEBVTT
 
-00:00.300 --> 00:02.600
-One parameter, t, traces a curve.
+00:00.400 --> 00:10.390
+So I have here a very complicated function. It's got a two-dimensional input, two different coordinates to its input, and then a three-dimensional output. Uh, specifically it's a
 
-00:02.800 --> 00:08.400
-The green position vector draws a yellow spiral, while the red velocity rides along.
+00:10.400 --> 00:18.600
+three-dimensional vector, and each one of these is some expression that's a bunch of cosines and sines that depends on the two input coordinates.
 
-00:09.000 --> 00:11.400
-Now tilt the view.
+00:19.000 --> 00:29.490
+And in the last video, we talked about how to visualize functions that have a single input, a single parameter, um like T, and then uh two-dimensional vector output. So
 
-00:11.500 --> 00:16.400
-Add a rising z component, and the spiral lifts into a helix.
+00:29.500 --> 00:36.400
+some kind of expression of T and another expression of T. And this is sort of the three-dimensional analog of that. Uh so what we're going to do, we're just going
 
-00:17.400 --> 00:21.000
-Surfaces take two parameters, t and s, from a square.
+00:36.400 --> 00:42.600
+to visualize things in the output space, and we're going to try to think of all the possible points that could be outputs.
 
-00:21.100 --> 00:24.500
-Roll the square up into a tube.
+00:43.300 --> 00:51.600
+So for example, let's just start off simple. Let's get a feel for this function by evaluating it at a simple simple pair of points.
 
-00:24.600 --> 00:28.500
-Bend the tube round, and it closes into a torus.
+00:51.800 --> 01:08.600
+So let's say we evaluate this function F at T equals uh zero, I think will probably be pretty simple, and then S is equal to pi.
 
-00:28.800 --> 00:32.300
-Fix s: the green curve. Fix t: the red one.
+01:08.800 --> 01:10.600
+So let's think about what this would be.
 
-00:32.400 --> 00:37.200
-The yellow cross product of the two tangents is normal to the surface.
+01:10.600 --> 01:17.390
+We go up and we say, okay, T of zero, cosine of zero is one. So this whole thing is going to be one.
+
+01:17.400 --> 01:19.600
+Same with this one.
+
+01:20.300 --> 01:23.290
+And sine of zero is zero.
+
+01:23.300 --> 01:28.600
+So this over here is going to be zero, and this is also going to be zero.
+
+01:29.000 --> 01:32.890
+Now cosine of pi is negative one.
+
+01:32.900 --> 01:35.390
+So this here is going to be negative one.
+
+01:35.400 --> 01:37.672
+This one here is also going to be negative one.
+
+01:38.200 --> 01:42.390
+And then sine of pi, just like sine of zero, is zero.
+
+01:42.400 --> 01:46.600
+So this whole thing actually ends up simplifying quite a bit.
+
+01:46.700 --> 01:53.090
+So that the top is three times one plus negative one. One times negative one is negative one.
+
+01:53.100 --> 01:55.590
+And we get two.
+
+01:55.600 --> 01:58.590
+Then we have three times zero plus zero.
+
+01:58.600 --> 02:02.600
+So the Y component is just zero, and then the z component is also zero.
+
+02:03.192 --> 02:13.782
+So what that would mean is that this output is going to be the point that's two along the x-axis and there's nothing else to it. It's just two along the x-axis. So I'll go
+
+02:13.792 --> 02:17.582
+ahead and whoop, remove the graph about add that point there.
+
+02:17.592 --> 02:27.882
+Um so that's what would correspond to this one particular input, zero and pi. And you know, you could do this with a whole bunch and you might add a couple other points based on other inputs that you
+
+02:27.892 --> 02:38.582
+find, uh but this will take forever to start to get a feel of the function as a whole. And another thing you can do is say, okay, maybe rather than thinking of uh evaluating at a particular point,
+
+02:38.592 --> 02:41.600
+imagine one of the inputs was constant.
+
+02:41.792 --> 02:45.600
+So let's imagine that s stayed constant at pi, okay?
+
+02:45.692 --> 02:51.882
+Uh but then we let t range freely. So that means we're going to have some kind of different different output here.
+
+02:51.892 --> 03:00.600
+Um and we're going to let t just be some kind of variable while the output is pi.
+
+03:01.292 --> 03:19.682
+So what that means is we keep all of these, this -1, -1 and 0 for what sine of pi is, but the output now it's going to be 3 cosine of t cosine of t plus -1 times the cosine of t. So it's
+
+03:19.692 --> 03:25.582
+going to be minus cosine of t.
+
+03:25.592 --> 03:40.582
+Uh the next part is going to still be uh 3 sine of t. This is no longer zero. I should probably erase those those guys actually. So um we're no longer evaluating at when t was zero.
+
+03:40.592 --> 03:48.082
+Um so 3 times sine of t, that's just still the function that we're dealing with.
+
+03:48.092 --> 03:58.282
+3 sine of t and then -1 times sine of t.
+
+03:58.292 --> 04:02.582
+So minus sine of t.
+
+04:02.592 --> 04:06.600
+Keep drawing it in green just to be consistent.
+
+04:07.494 --> 04:09.600
+And then the bottom stays at zero.
+
+04:10.294 --> 04:16.884
+And this whole thing actually simplifies three cosine t minus cosine t. That's just two cosine t.
+
+04:16.894 --> 04:19.084
+And then same deal for the other one.
+
+04:19.094 --> 04:32.600
+It's going to be two sine of t. So this whole thing actually simplifies down to this. So this is again when we're letting s stay constant and t ranges freely.
+
+04:33.318 --> 04:42.629
+And when you do that, what you're going to end up getting is a circle that you draw. And you can maybe see why it's a circle cuz you have this cosine sine pattern. Um it's a circle
+
+04:42.640 --> 04:50.984
+with radius two. And it should make sense that it runs through that first point that we evaluated. So that's what happens if you let just one of the variables run. But now let's do the same
+
+04:50.994 --> 04:57.584
+thing but think instead of what happens as s varies and t stays constant.
+
+04:57.594 --> 05:06.100
+I encourage you to work it out for yourself. I'll go ahead and just kind of draw it because I kind of want to give the intuition here.
+
+05:06.967 --> 05:11.100
+So in that case you're going to get a circle that looks like this.
+
+05:11.794 --> 05:21.100
+So again I encourage you to try to think through for the same reasons. Imagine that you let s run freely, keep t constant at zero. Why is it that you would get a circle that looks like this?
+
+05:21.294 --> 05:32.484
+And in fact, if you uh if you let both t and s run freely, a very nice way to visualize that is to imagine that this circle, which represents s running freely, sweeps
+
+05:32.494 --> 05:35.484
+throughout space as you start to let t run freely.
+
+05:35.494 --> 05:42.100
+And what you're going to end up getting when you do that is a shape that goes like this.
+
+05:42.594 --> 05:54.998
+And this is a donut. We uh we have a fancy word for this in mathematics. We call it a torus. Um but it turns out the function here is a fancy way of drawing the torus. And in another video I'm
+
+05:55.009 --> 06:02.600
+going to go through in more detail if you were just given the torus how you could find this function, how you can kind of get the intuitive feel for that.
+
+06:02.794 --> 06:12.600
+And in that it'll involve going through in a bit more detail why when you sweep the circle out it it gets the torus just so, and what the relationship between this red circle and the blue circle is.
+
+06:12.735 --> 06:25.155
+But here I just kind of want to give an intuition for what parametric surfaces are all about, how it's a way of visualizing something that has a two a two-dimensional input and a
+
+06:25.169 --> 06:29.600
+three-dimensional output.
