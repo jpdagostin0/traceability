@@ -13,6 +13,8 @@ import { shareUrl } from "../project/link";
 import { useRoute } from "../shell/route";
 import { usePlaybackKeys } from "../shell/usePlaybackKeys";
 import { useColorMode } from "../theme/colorMode";
+import { NarrationOverlay } from "../narration/NarrationOverlay";
+import { narrationSettings } from "../narration/settings";
 import { ParamsPanel } from "../viewport/ParamsPanel";
 import { RenderRegion, useSceneText } from "../viewport/access/RenderRegion";
 import { RenderStatus } from "../viewport/RenderStatus";
@@ -55,6 +57,10 @@ export function EmbedPage({ payload }: { payload: string | null }) {
   const [started, setStarted] = useState(options.launch === "auto");
   const [playWhenShown, setPlayWhenShown] = useState(false);
   usePlaybackKeys(options.controls && started);
+  // The page's own subtitle choice, not stored: the viewer's toggles are.
+  useEffect(() => {
+    if (!options.captions) narrationSettings.preset({ subtitles: false });
+  }, [options.captions]);
   const { shown, setParam, getParams } = useEmbedPlayer(
     engine,
     project,
@@ -157,6 +163,7 @@ export function EmbedPage({ payload }: { payload: string | null }) {
         />
         {overlay}
         {options.params && started && !blocked && <ParamsPanel />}
+        {started && !blocked && <NarrationOverlay />}
       </div>
       {options.controls && started && !blocked ? (
         <EmbedControls openHref={openHref} camera={options.interactive} />

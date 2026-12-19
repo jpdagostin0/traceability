@@ -81,6 +81,7 @@ describe("parseRoute", () => {
         theme: "light",
         interactive: false,
         params: false,
+        captions: true,
         launch: "auto",
         description: "A ring",
       },

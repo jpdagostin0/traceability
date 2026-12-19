@@ -26,6 +26,7 @@ describe("parseEmbedOptions", () => {
       theme: "auto",
       interactive: true,
       params: true,
+      captions: true,
       launch: "click",
       description: "",
     });
@@ -91,6 +92,7 @@ describe("embedHash", () => {
       theme: "dark",
       interactive: false,
       params: false,
+      captions: false,
       launch: "auto",
       description: "A ring & its axis",
     };

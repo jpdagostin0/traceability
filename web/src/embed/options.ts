@@ -23,6 +23,8 @@ export interface EmbedOptions {
   interactive: boolean;
   /** Shows the scene's parameters (`t.params`) as controls over the render. */
   params: boolean;
+  /** Shows a narrated project's subtitles at first (URL parameter `captions`); the viewer can still toggle them. */
+  captions: boolean;
   /** URL parameter `start`; `autoplay` applies once the view has started. */
   launch: EmbedLaunch;
   /**
@@ -40,6 +42,7 @@ export const defaultEmbedOptions: EmbedOptions = {
   theme: "auto",
   interactive: true,
   params: true,
+  captions: true,
   launch: "click",
   description: "",
 };
@@ -71,6 +74,7 @@ export function parseEmbedOptions(query: string): EmbedOptions {
     theme: theme && embedThemes.includes(theme) ? theme : d.theme,
     interactive: flag(params.get("interactive"), d.interactive),
     params: flag(params.get("params"), d.params),
+    captions: flag(params.get("captions"), d.captions),
     launch: launch && launches.includes(launch) ? launch : d.launch,
     description: params.get("desc")?.trim() ?? d.description,
   };
@@ -94,6 +98,8 @@ export function embedHash(options: EmbedOptions): string {
     params.set("interactive", options.interactive ? "1" : "0");
   if (options.params !== d.params)
     params.set("params", options.params ? "1" : "0");
+  if (options.captions !== d.captions)
+    params.set("captions", options.captions ? "1" : "0");
   if (options.launch !== d.launch) params.set("start", options.launch);
   const description = options.description.trim();
   if (description) params.set("desc", description);

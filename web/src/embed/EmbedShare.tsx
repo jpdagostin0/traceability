@@ -36,6 +36,7 @@ const flags = [
   ["controls", "Controls"],
   ["interactive", "Orbit"],
   ["params", "Parameters"],
+  ["captions", "Subtitles"],
 ] as const satisfies readonly (readonly [keyof EmbedOptions, string])[];
 
 /** `auto` is whatever the viewer picked (or their system's preference). */
