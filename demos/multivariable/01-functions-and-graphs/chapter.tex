@@ -1,7 +1,8 @@
-% Adapted from 3Blue1Brown's multivariable calculus lessons for Khan Academy
-% ("Introduction to 3d graphs", "Contour plots"; scenes in _2017/gradient.py
-% and _2020/surface_play.py of github.com/3b1b/videos). CC BY-NC-SA 4.0,
-% see demos/LICENSE.
+% Adapted from 3Blue1Brown's multivariable calculus lessons for Khan
+% Academy (Grant Sanderson's "Introduction to 3d graphs"; one scene from _2017/gradient.py of
+% github.com/3b1b/videos). CC BY-NC-SA 4.0, see demos/LICENSE. The scene
+% (parts/) is a port of that video, built from its captions where no scene
+% code exists, and narration.vtt is the video's captions retimed onto it.
 \documentclass{article}
 \usepackage{amsmath}
 \usepackage{amssymb}
@@ -21,7 +22,8 @@ pictures them as surfaces floating over a plane, and develops the two tools
 used to read such surfaces: vertical slices, which turn a surface back into
 ordinary graphs, and horizontal slices, which give level curves and the
 contour map. One function, $f(x, y) = \sin x \cos y$, runs through the
-whole chapter and the scene beside it.
+text; the scene beside it is a port of the video, which graphs
+$x^2 + y^2$.
 \end{abstract}
 
 \section{Two inputs, one output}\label{sec:inputs}
@@ -67,18 +69,20 @@ height $z = f(x, y)$, or lowered when the value is negative.
 For a reasonable (continuous) $f$ it is a surface lying over the domain.
 \end{quote}
 
-Figure~\ref{fig:lift} shows a single input point and its lifted copy at height
-$0.74$. The scene then raises a whole lattice of inputs, each on a pillar
-of its own height (blue for positive values, red for negative), and lets the
-surface fill in between them. For our function the surface is an
+Figure~\ref{fig:lift} shows the video's example, $f(x, y) = x^2 + y^2$: the
+input $(1, 2)$ and the point $(1, 2, 5)$ above it, reached by going $1$
+along $x$, $2$ along $y$ and $5$ up. The scene then plots many such points
+and lets the surface fill in between them, a bowl. For $\sin x \cos y$ the
+same construction lifts $(1, 0.5)$ to height $\sin 1 \cos 0.5 \approx 0.74$,
+and the surface is an
 ``egg crate'': a hill over $(\pi/2, 0)$, a pit over $(-\pi/2, 0)$, and
 their echoes near the edges of the square.
 
 \begin{figure}
   \centering
-  \pview[time=7, width=0.8]
-  \caption{The input $(1, 0.5)$ on the $xy$-plane and the point above it at
-    height $f(1, 0.5) \approx 0.74$.}
+  \pview[time=215, width=0.8]
+  \caption{The triplet $(1, 2, 5)$ of $f(x, y) = x^2 + y^2$, plotted by going
+    $1$ along $x$, $2$ along $y$ and $5$ up.}
   \label{fig:lift}
 \end{figure}
 
@@ -108,8 +112,9 @@ chapter, which are nothing but slopes of such slices.
 
 \begin{figure}
   \centering
-  \pview[time=19.5, width=0.8]
-  \caption{The plane $y = 0$ cuts the graph in the curve $z = \sin x$.}
+  \pview[time=119, width=0.8]
+  \caption{The graph of $f(x) = x^2$ from the scene: it is also the slice
+    $y = 0$ of the scene's surface $z = x^2 + y^2$.}
   \label{fig:slice}
 \end{figure}
 
@@ -138,16 +143,9 @@ to $1$, and with $u = x - \pi/2$,
 \end{equation}
 so the level curves there are nearly circles of radius
 $r = \sqrt{2(1 - h)}$ around the peak; for $h = 0.8$ the radius is about
-$0.63$. Farther from the peak they turn into the rounded squares of
-Figure~\ref{fig:map}.
-
-\begin{figure}
-  \centering
-  \pview[time=30, width=0.8]
-  \caption{The plane $z = 0.5$ cuts the hill and the far corners in level
-    curves; their shadows lie on the floor below.}
-  \label{fig:cut}
-\end{figure}
+$0.63$. Farther from the peak they turn into rounded squares. For the
+scene's $x^2 + y^2$ every level curve is a circle, $x^2 + y^2 = h$ of radius
+$\sqrt h$ (Figure~\ref{fig:map}).
 
 A contour map turns the surface into a flat picture without losing
 information about heights. Two habits make it readable:
@@ -164,9 +162,9 @@ exactly how tightly the level curves are packed and in which direction.
 
 \begin{figure}
   \centering
-  \pview[time=41, width=0.8]
-  \caption{The contour map of $\sin x \cos y$ seen from straight above;
-    each ring is a level curve, coloured by its height.}
+  \pview[time=410, width=0.8]
+  \caption{The video's preview of contour maps: the level curves of
+    $x^2 + y^2$ are circles, coloured by their height.}
   \label{fig:map}
 \end{figure}
 
