@@ -10,19 +10,19 @@
 -- pace and the narration (the video's captions) stays with the pictures.
 local m = require 'manim'
 
-local scene = m.ZoomedScene({ title = 'The paradox of the derivative' })
+local scene = m.Scene({ title = 'The paradox of the derivative' })
 
 for _, part in ipairs({
   '00-opening-quote', '01-introduction', '02-fathers-of-calculus', '03-introduce-car',
   '04-graph-car-trajectory', '05-show-speedometer', '06-velocity-in-a-moment',
   '07-snapshot-of-a-car', '08-compare-two-times', '09-velocity-at-points-vs-pairs',
   '10-first-real-world', '11-compare-two-very-similar-times', '12-sidestep-paradox',
-  '13-name-ds-and-dt',
+  '13-name-ds-and-dt', '14-ds-over-dt-graphically',
 }) do
   require('parts.' .. part)(scene)
 end
 
--- The narration so far ends before ds over dt on the graph.
-scene:sync(331)
+-- The narration so far ends before the true derivative.
+scene:sync(447)
 
 scene:install()
