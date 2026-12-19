@@ -20,13 +20,12 @@ local m = require 'manim'
 local PI = math.pi
 
 -- A 10 x 8 frame keeps the content large in the reader's portrait pane.
-local FW, FH = 10, 8
+local FW = 10
 local scene = m.ThreeDScene({ title = "The physics of Euler's formula", fit = 'contain', frame_width = FW })
 
---- `to_corner` for this frame (the library's places against 14.22 x 8).
+--- `to_corner` with a tighter margin than manim's default.
 local function corner(mob, dir, buff)
-  buff = buff or 0.25
-  return mob:move_to(m.vec(dir[1] * (FW / 2 - buff), dir[2] * (FH / 2 - buff), 0), dir)
+  return mob:to_corner(dir, buff or 0.25)
 end
 
 ---------------------------------------------------------------------------

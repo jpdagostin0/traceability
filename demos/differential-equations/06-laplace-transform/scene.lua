@@ -14,13 +14,12 @@
 local m = require 'manim'
 local PI = math.pi
 
-local FW, FH = 10, 8
+local FW = 10
 local scene = m.ThreeDScene({ title = 'But what is a Laplace transform?', fit = 'contain', frame_width = FW })
 
---- `to_corner` for this frame (the library's places against 14.22 x 8).
+--- `to_corner` with a tighter margin than manim's default.
 local function corner(mob, dir, buff)
-  buff = buff or 0.25
-  return mob:move_to(m.vec(dir[1] * (FW / 2 - buff), dir[2] * (FH / 2 - buff), 0), dir)
+  return mob:to_corner(dir, buff or 0.25)
 end
 local function hud(tex, opts, dir)
   local t = m.Tex(tex, opts):add_background_rectangle({ buff = 0.1, fill_opacity = 0.85 }):fix_in_frame()
@@ -129,7 +128,7 @@ end
 local COLORS = { { m.BLUE_E, 0 }, { m.BLUE_E, 0.4 }, { m.BLUE_D, 0.9 }, { m.TEAL, 1.4 }, { m.YELLOW, 2 }, { m.RED, CAP } }
 local function surface(F)
   local s = m.Surface(function(u, v) return axes:c2p(u, v, height(F, u, v)) end,
-    { u_range = { -3, 2 }, v_range = { -3.5, 3.5 }, resolution = { 60, 84 }, opacity = 1 })
+    { u_range = { -3, 2 }, v_range = { -3.5, 3.5 }, resolution = { 60, 84 }, opacity = 0.9 })
   s:set_fill_by_value(axes, COLORS, 3)
   return s
 end

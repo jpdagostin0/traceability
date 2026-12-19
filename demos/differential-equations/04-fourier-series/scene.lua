@@ -25,7 +25,7 @@ scene:describe('A step is built from cosine waves; then chains of rotating arrow
   .. 'the outline is wound around the origin to find each arrow, and arrows in pairs trace the step.')
 
 local FS = 30 -- HUD font size
--- HUD line near the top of the 10.5 tall frame (to_edge places against manim's 8 unit frame).
+-- HUD line near the top of the 10.5 tall frame.
 local HUD_Y = 4.7
 
 ---------------------------------------------------------------------------
