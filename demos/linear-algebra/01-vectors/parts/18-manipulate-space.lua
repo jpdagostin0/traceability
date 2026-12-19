@@ -18,8 +18,8 @@ end
 return function(scene)
   scene:section('Manipulating space', { source = 540 })
   scene:clear()
-  local matrix_rule = m.Tex('\\left[\\begin{array}{c} x \\\\ y \\end{array}\\right] \\rightarrow '
-    .. '\\left[\\begin{array}{c} 2x + y \\\\ y + 2x \\end{array}\\right]')
+  local matrix_rule = m.VGroup(m.Matrix({ 'x', 'y' }), m.Tex('\\rightarrow'), m.Matrix({ '2x + y', 'y + 2x' }))
+  matrix_rule:arrange(m.RIGHT)
   local plane = m.NumberPlane({ x_range = { -10, 10, 1 }, y_range = { -10, 10, 1 } })
   local pi_creature = m.PiCreature({ color = m.PINK }):scale(0.5)
   pi_creature:shift(-pi_creature:get_corner(m.DL))
