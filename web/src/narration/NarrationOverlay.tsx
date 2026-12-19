@@ -224,7 +224,11 @@ function VoiceMenu({ placement }: { placement: 'above' | 'below' }) {
                 <a href="https://github.com/mmorise/World" target="_blank" rel="noopener noreferrer">
                   WORLD
                 </a>{' '}
-                vocoder
+                vocoder (
+                <a href={`${import.meta.env.BASE_URL}licenses/world.txt`} target="_blank" rel="noopener noreferrer">
+                  modified BSD
+                </a>
+                )
               </>
             )}
             .
