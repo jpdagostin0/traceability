@@ -1,5 +1,5 @@
 -- The graph every part of the video works on: f(x, y) = x^2 y + sin(y)
--- over [-2, 2]^2, the point (-1, 1) on it, slicing planes, slice curves,
+-- over [-1.6, 1.6]^2, the point (-1, 1) on it, slicing planes, slice curves,
 -- tangent lines and rise-over-run nudges. The video ("Partial derivatives
 -- and graphs", Khan Academy) was drawn in graphing software, not manim, so
 -- these pieces are built from its captions in manim's 3D style.
@@ -13,8 +13,8 @@ local m = require 'manim'
 local G = {}
 
 G.DEG = m.DEGREES
-G.R = 2
--- z is drawn at half scale, or the corners (|f| ~ 9) leave the frame.
+G.R = 1.6
+-- z is drawn at half scale, or the corners (|f| ~ 5) leave the frame.
 G.Z_UNIT = 0.5
 G.X0, G.Y0 = -1, 1
 G.CURVE_COLOR = m.RED
@@ -34,7 +34,7 @@ function G.on_graph(x, y) return G.p(x, y, G.f(x, y)) end
 G.P = G.on_graph(G.X0, G.Y0)
 
 -- The camera the video mostly looks from.
-G.HOME = { phi = 68 * G.DEG, theta = -60 * G.DEG, zoom = 0.72, focus = { 0, 0, 0.2 } }
+G.HOME = { phi = 68 * G.DEG, theta = -60 * G.DEG, zoom = 0.8, focus = { 0, 0, 0.2 } }
 
 function G.camera(over)
   local c = {}
@@ -56,13 +56,13 @@ end
 function G.axes()
   local R = G.R
   local axes = m.ThreeDAxes({
-    x_range = { -R - 0.5, R + 0.5, 1 }, y_range = { -R - 0.5, R + 0.5, 1 }, z_range = { -9, 9, 2 },
-    x_length = 2 * R + 1, y_length = 2 * R + 1, z_length = 18 * G.Z_UNIT,
+    x_range = { -R - 0.5, R + 0.5, 1 }, y_range = { -R - 0.5, R + 0.5, 1 }, z_range = { -6, 6, 2 },
+    x_length = 2 * R + 1, y_length = 2 * R + 1, z_length = 12 * G.Z_UNIT,
   })
   local labels = m.VGroup(
     m.Tex('x', { font_size = 40, color = G.X_COLOR }):move_to({ R + 0.85, 0, 0 }),
     m.Tex('y', { font_size = 40, color = G.Y_COLOR }):move_to({ 0, R + 0.85, 0 }),
-    m.Tex('z', { font_size = 40 }):move_to({ 0, 0, 9 * G.Z_UNIT + 0.35 })
+    m.Tex('z', { font_size = 40 }):move_to({ 0, 0, 6 * G.Z_UNIT + 0.35 })
   )
   return axes, labels
 end
@@ -71,11 +71,11 @@ end
 function G.surface()
   local R = G.R
   local surface = m.Surface(function(u, v) return G.on_graph(u, v) end, {
-    u_range = { -R, R }, v_range = { -R, R }, resolution = { 40, 40 }, color = m.BLUE_D, opacity = 0.82,
+    u_range = { -R, R }, v_range = { -R, R }, resolution = { 40, 40 }, color = m.BLUE_D, opacity = 0.8,
   })
   surface:set_color_by_function(function(p)
-    local a = math.max(0, math.min(1, (p[3] / G.Z_UNIT + 9) / 18))
-    return m.interpolate_color(m.BLUE_E, m.TEAL_C, a)
+    local a = math.max(0, math.min(1, (p[3] / G.Z_UNIT + 5) / 10))
+    return m.interpolate_color(m.GREEN_E, m.TEAL_C, a)
   end)
   local mesh = m.VGroup()
   for k = 0, 8 do
@@ -86,8 +86,8 @@ function G.surface()
       a[#a + 1] = G.on_graph(t, c)
       b[#b + 1] = G.on_graph(c, t)
     end
-    mesh:add(m.VMobject(a, { color = m.BLUE_A, stroke_width = 1, stroke_opacity = 0.5 }))
-    mesh:add(m.VMobject(b, { color = m.BLUE_A, stroke_width = 1, stroke_opacity = 0.5 }))
+    mesh:add(m.VMobject(a, { color = m.GREEN_A, stroke_width = 1, stroke_opacity = 0.5 }))
+    mesh:add(m.VMobject(b, { color = m.GREEN_A, stroke_width = 1, stroke_opacity = 0.5 }))
   end
   return surface, mesh
 end
@@ -100,8 +100,8 @@ function G.plane(along_x, c, opts)
   return m.Surface(function(u, v)
     if along_x then return G.p(u, c, v) end
     return G.p(c, u, v)
-  end, { u_range = { -R, R }, v_range = { -9, 9 }, resolution = { 1, 1 },
-    color = opts.color or m.GREY_B, opacity = opts.opacity or 0.25 })
+  end, { u_range = { -R, R }, v_range = { -6, 6 }, resolution = { 1, 1 },
+    color = opts.color or m.GREY_C, opacity = opts.opacity or 0.2 })
 end
 
 --- The curve the plane `G.plane(along_x, c)` cuts from the graph.
@@ -121,7 +121,7 @@ function G.tangent(along_x, slope, opts)
   local h = opts.half_length or 1.1
   local d = along_x and G.p(1, 0, slope) or G.p(0, 1, slope)
   d = d * (h / math.sqrt(d[1] * d[1] + d[2] * d[2] + d[3] * d[3]))
-  return m.Line(G.P - d, G.P + d, { color = opts.color or G.TANGENT_COLOR, stroke_width = opts.stroke_width or 6 })
+  return m.Line(G.P - d, G.P + d, { color = opts.color or G.TANGENT_COLOR, stroke_width = opts.stroke_width or 7 })
 end
 
 --- The nudge from P by `h` along x (or y): the run, the rise to the graph
@@ -142,7 +142,14 @@ function G.nudge(along_x, h)
   return m.VGroup(run, rise, secant, run_label, rise_label)
 end
 
---- A HUD expression: fixed in frame with a dark backing.
+--- Where the corner card with a result goes: under the formula, left.
+function G.card_place(card)
+  card:to_corner(m.UL, 0.3)
+  card:shift(m.DOWN * 1.1)
+  return card
+end
+
+--- A HUD expression, fixed in frame.
 function G.hud(...)
   local t = m.Tex(...)
   t:fix_in_frame()

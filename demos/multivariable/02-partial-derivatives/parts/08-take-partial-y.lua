@@ -18,7 +18,7 @@ return function(scene)
   local question = G.hud('{\\partial f \\over \\partial y}', '(-1, 1)', { display = true, font_size = 40 })
   question[1]:set_color(G.Y_COLOR)
   question:move_to({ -3.3, 1.6, 0 })
-  scene:move_camera(G.camera_right(2, { run_time = 2, added_anims = { m.Write(question[1]) } }))
+  scene:move_camera(G.camera_right(1.6, { theta = -155 * G.DEG, run_time = 2, added_anims = { m.Write(question[1]) } }))
   scene:wait(4)
   scene:play(m.Write(question[2]))
 

@@ -14,15 +14,15 @@ local G = require 'parts.graph'
 return function(scene)
   scene:section('A slope a bit more than one', { source = 325 })
   local card = G.hud('{\\partial f \\over \\partial y}(-1, 1) \\approx 1.54', { display = true, font_size = 34 })
-  card:to_corner(m.UL, 0.3)
+  G.card_place(card)
   card:add_background_rectangle()
   scene:play(m.FadeOut(G.py_work), m.ReplacementTransform(m.VGroup(G.py_question, G.py_result), card),
     { run_time = 1.5 })
   -- Look along the x axis: y runs to the right.
   scene:move_camera({
-    phi = 86 * G.DEG, theta = 0, zoom = 0.95, focus = G.p(G.X0, 0.4, 1.0), run_time = 3,
+    phi = 86 * G.DEG, theta = 0, zoom = 1.0, focus = G.p(G.X0, 0.4, 1.6), run_time = 3,
     added_anims = { G.surf:animate():set_opacity(0.25), G.mesh:animate():set_opacity(0.15),
-      G.x_plane:animate():set_opacity(0.12) },
+      G.x_plane:animate():set_opacity(0.12), m.FadeOut(G.x_plane_label) },
   })
   scene:play(m.Indicate(G.y_tangent, { color = m.YELLOW, run_time = 1.5 }))
   -- The video speaks faster than the voice here: hold a little longer.
@@ -46,7 +46,7 @@ return function(scene)
   scene:section('When there is no graph', { source = 343 })
   local vector_valued = m.VGroup(
     m.Tex('\\vec{f}(x, y) =', { font_size = 40 }),
-    m.Matrix({ { 'x^2 y' }, { '\\sin(y)' }, { 'xy' } })
+    m.Matrix({ { 'x^2 y' }, { '\\sin(y)' }, { 'xy' } }, { element_alignment_corner = m.ORIGIN, v_buff = 0.7 })
   )
   vector_valued:arrange(m.RIGHT, 0.2)
   vector_valued:to_edge(m.DOWN, 0.5)
@@ -56,8 +56,9 @@ return function(scene)
   vv_label:next_to(vector_valued, m.UP, 0.2)
   vv_label:add_background_rectangle()
   vv_label:fix_in_frame()
-  scene:play(m.FadeOut(idea), m.FadeOut(io), m.FadeIn(vector_valued), m.Write(vv_label), { run_time = 1.5 })
-  scene:wait(4)
+  scene:play(m.FadeOut(idea), m.FadeOut(io))
+  scene:play(m.FadeIn(vector_valued), m.Write(vv_label), { run_time = 1.5 })
+  scene:wait(2)
 
   local many = m.Tex('f(', 'x_1,', 'x_2,', 'x_3,', '\\dots,', 'x_{100}', ')', { font_size = 44 })
   many:to_edge(m.DOWN, 0.6)
@@ -69,7 +70,8 @@ return function(scene)
   brace_text:next_to(brace, m.UP, 0.1)
   brace_text:add_background_rectangle()
   brace_text:fix_in_frame()
-  scene:play(m.FadeOut(vector_valued), m.FadeOut(vv_label), m.FadeIn(many, { shift = m.UP * 0.3 }))
+  scene:play(m.FadeOut(vector_valued), m.FadeOut(vv_label))
+  scene:play(m.FadeIn(many, { shift = m.UP * 0.3 }))
   scene:play(m.GrowFromCenter(brace), m.Write(brace_text))
   scene:wait(3)
   scene:play(m.FadeOut(many), m.FadeOut(brace), m.FadeOut(brace_text))

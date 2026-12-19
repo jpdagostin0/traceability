@@ -12,9 +12,10 @@ return function(scene)
   scene:section('Now the partial derivative in y', { source = 210 })
   scene:play(m.FadeOut(G.x_nudge), m.FadeOut(G.x_tangent), m.FadeOut(G.y_curve), m.FadeOut(G.px_card),
     { run_time = 1.5 })
+  -- From the side of negative x, so the slice x = -1 is in front.
   scene:move_camera(G.camera({
-    run_time = 3,
-    added_anims = { G.surf:animate():set_opacity(0.82), G.mesh:animate():set_opacity(0.5),
+    theta = -155 * G.DEG, run_time = 3,
+    added_anims = { G.surf:animate():set_opacity(0.4), G.mesh:animate():set_opacity(0.5),
       m.FadeOut(G.y_plane), m.FadeOut(G.y_plane_label) },
   }))
 
@@ -23,7 +24,7 @@ return function(scene)
   scene:play(m.ShowCreation(x_axis_line), { run_time = 1.5 })
   scene:play(m.FadeOut(x_axis_line))
   G.x_plane = G.plane(false, G.X0)
-  G.x_plane_label = m.Tex('x = -1', { font_size = 40, color = G.X_COLOR }):move_to(G.p(G.X0, -G.R - 0.6, 7))
+  G.x_plane_label = m.Tex('x = -1', { font_size = 40, color = G.X_COLOR }):move_to(G.p(G.X0, -G.R + 0.1, 5.2))
   scene:play(m.FadeIn(G.x_plane), m.Write(G.x_plane_label), { run_time = 2 })
   scene:wait(3)
 

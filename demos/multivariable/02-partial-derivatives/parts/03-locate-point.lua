@@ -26,7 +26,7 @@ return function(scene)
 
   G.drop = m.DashedLine(b, G.P, { color = m.YELLOW, stroke_width = 2 })
   G.dot = m.Dot(G.P, { color = m.YELLOW, radius = 0.09 })
-  scene:move_camera(G.camera_right(2, {
+  scene:move_camera(G.camera_right(1.6, {
     run_time = 3,
     added_anims = { G.surf:animate():set_opacity(0.82), G.mesh:animate():set_opacity(0.5),
       m.FadeOut(step_x), m.FadeOut(step_y), m.FadeOut(coords) },

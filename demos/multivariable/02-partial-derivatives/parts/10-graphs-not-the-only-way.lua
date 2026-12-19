@@ -18,7 +18,7 @@ return function(scene)
   scene:move_camera(G.camera({
     run_time = 4,
     added_anims = { G.surf:animate():set_opacity(0.82), G.mesh:animate():set_opacity(0.5),
-      m.FadeOut(G.y_nudge), m.FadeOut(G.x_plane), m.FadeOut(G.x_plane_label) },
+      m.FadeOut(G.y_nudge), m.FadeOut(G.x_plane) },
   }))
 
   scene:section('Graphs are useful, not the only way', { source = 397 })
