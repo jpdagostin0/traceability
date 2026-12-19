@@ -52,3 +52,27 @@ fn a_new_bubble_takes_the_others_away() {
     "#);
     assert_eq!(logs[0], "true\ttrue\t3");
 }
+
+#[test]
+fn a_pi_creature_scene_says_thinks_and_changes_mode() {
+    let (_, logs) = run(r#"
+        local scene = m.Scene()
+        local s = m.PiCreatureScene(scene)
+        scene:add(s.pi_creature)
+        print(s.pi_creature:get_center()[1] > 0)
+        s:say('Hi')
+        local t0 = scene.time
+        s:change_mode('happy')
+        print(scene.time - t0, s.pi_creature.mode)
+        s:remove_bubble()
+        print(s.bubble == nil)
+        local r = m.PiCreatureScene(scene, { use_morty = false })
+        print(r.pi_creature:get_center()[1] < 0)
+        r:think('...')
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "true");
+    assert_eq!(logs[1], "1\thappy");
+    assert_eq!(logs[2], "true");
+    assert_eq!(logs[3], "true");
+}

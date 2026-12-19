@@ -189,6 +189,7 @@ function Staging:says(creature, content, opts)
   -- As manim's introduce_bubble: every other bubble goes too.
   for _, old in pairs(self.bubbles) do anims[#anims + 1] = M.FadeOut(old) end
   self.bubbles = {}
+  for _, a in ipairs(opts.added_anims or {}) do anims[#anims + 1] = a end
   if opts.target_mode then creature:change_mode(opts.target_mode) end
   anims[#anims + 1] = { run_time = opts.run_time or 1.5 }
   self.scene:play(unpack(anims))

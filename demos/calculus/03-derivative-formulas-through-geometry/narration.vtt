@@ -1,46 +1,412 @@
 WEBVTT
 
-00:00.200 --> 00:02.000
-A square of side x.
+00:12.140 --> 00:19.380
+Now that we've seen what a derivative means and what it has to do with rates of change, our next step is to learn how to actually compute these guys.
 
-00:02.100 --> 00:04.900
-Nudge x by d x: two yellow strips.
+00:19.840 --> 00:26.112
+As in, if I give you some kind of function with an explicit formula, you'd want to be able to find what the formula for its derivative is.
 
-00:05.000 --> 00:07.000
-The red corner hardly matters.
+00:26.700 --> 00:34.085
+Maybe it's obvious, but I think it's worth stating explicitly why this is an important thing to be able to do, why much of a calculus student's
 
-00:07.100 --> 00:09.300
-The derivative is two x.
+00:34.085 --> 00:41.060
+time ends up going towards grappling with derivatives of abstract functions rather than thinking about concrete rate of change problems.
 
-00:09.400 --> 00:12.300
-A cube of side x: volume x cubed.
+00:42.275 --> 00:51.430
+It's because a lot of real-world phenomena, the sort of things that we want to use calculus to analyze, are modeled using polynomials,
 
-00:12.400 --> 00:15.200
-Three yellow slabs of x squared d x.
+00:51.430 --> 00:53.480
+trigonometric functions, exponentials, and other pure functions like that.
 
-00:15.500 --> 00:19.000
-The red rods and the purple corner shrink much faster.
+00:55.980 --> 01:08.027
+So if you build up some fluency with the ideas of rates of change for those kinds of pure abstract functions, it gives you a language to more readily talk about the rates
 
-00:19.200 --> 00:22.300
-So x cubed has derivative three x squared.
+01:08.027 --> 01:15.000
+at which things change in concrete situations that you might be using calculus to model.
 
-00:24.300 --> 00:27.600
-Next, one over x: width x, area always one.
+01:15.920 --> 01:24.166
+But it is way too easy for this process to feel like just memorizing a list of rules, and if that happens, if you get that feeling, it's also easy to lose sight of the
 
-00:27.800 --> 00:29.900
-Widen it: yellow strip gained.
+01:24.166 --> 01:32.020
+fact that derivatives are fundamentally about just looking at tiny changes to some quantity and how that relates to a resulting tiny change in another quantity.
 
-00:30.000 --> 00:33.600
-Red strip lost. Slope: minus one over x squared.
+01:32.780 --> 01:39.672
+So in this video and in the next one, my aim is to show you how you can think about a few of these rules intuitively and geometrically,
 
-00:33.900 --> 00:37.200
-Last, sine theta on the unit circle, in green.
+01:39.672 --> 01:44.740
+and I really want to encourage you to never forget that tiny nudges are at the heart of derivatives.
 
-00:37.400 --> 00:40.000
-Nudge theta by d theta, in yellow.
+01:45.920 --> 01:49.280
+Let's start with a simple function like f of x equals x squared.
 
-00:40.000 --> 00:42.800
-The red rise nears cosine theta d theta.
+01:49.620 --> 01:51.225
+What if I asked you its derivative?
 
-00:42.900 --> 00:45.900
-So the derivative of sine is cosine.
+01:51.520 --> 02:01.740
+That is, if you were to look at some value x, like x equals 2, and compare it to a value slightly bigger, just dx bigger, what's the corresponding change in the value of the function?
+
+02:02.260 --> 02:02.700
+dF.
+
+02:03.620 --> 02:09.940
+And in particular, what's dF divided by dx, the rate at which this function is changing per unit change in x.
+
+02:11.160 --> 02:18.883
+As a first step for intuition, we know that you can think of this ratio dF dx as the slope of a tangent line to the graph of x squared,
+
+02:18.883 --> 02:23.200
+and from that you can see that the slope generally increases as x increases.
+
+02:23.840 --> 02:26.556
+At zero, the tangent line is flat, and the slope is zero.
+
+02:27.000 --> 02:29.260
+At x equals 1, it's something a bit steeper.
+
+02:30.600 --> 02:32.400
+At x equals 2, it's steeper still.
+
+02:33.120 --> 02:38.000
+But looking at graphs isn't generally the best way to understand the precise formula for a derivative.
+
+02:38.720 --> 02:46.840
+For that, it's best to take a more literal look at what x squared actually means, and in this case let's go ahead and picture a square whose side length is x.
+
+02:47.920 --> 02:54.000
+If you increase x by some tiny nudge, some little dx, what's the resulting change in the area of that square?
+
+02:55.720 --> 02:59.480
+That slight change in area is what dF means in this context.
+
+03:00.020 --> 03:06.420
+It's the tiny increase to the value of f of x equals x squared, caused by increasing x by that tiny nudge dx.
+
+03:07.360 --> 03:13.320
+Now you can see that there's three new bits of area in this diagram, two thin rectangles and a minuscule square.
+
+03:14.240 --> 03:21.780
+The two thin rectangles each have side lengths of x and dx, so they account for 2 times x times dx units of new area.
+
+03:26.240 --> 03:36.300
+For example, let's say x was 3 and dx was 0.01, then that new area from these two thin rectangles would be 2 times 3 times 0.01, which is 0.06, about 6 times the size of dx.
+
+03:37.700 --> 03:44.960
+That little square there has an area of dx squared, but you should think of that as being really tiny, negligibly tiny.
+
+03:45.700 --> 03:57.662
+For example, if dx was 0.01, that would be only 0.0001, and keep in mind I'm drawing dx with a fair bit of width here just so we can actually see it, but always remember in principle,
+
+03:57.662 --> 04:09.820
+dx should be thought of as a truly tiny amount, and for those truly tiny amounts, a good rule of thumb is that you can ignore anything that includes a dx raised to a power greater than 1.
+
+04:10.400 --> 04:13.880
+That is, a tiny change squared is a negligible change.
+
+04:15.500 --> 04:26.100
+What this leaves us with is that dF is just some multiple of dx, and that multiple 2x, which you could also write as dF divided by dx, is the derivative of x squared.
+
+04:27.040 --> 04:37.000
+For example, if you were starting at x equals 3, then as you slightly increase x, the rate of change in the area per unit change in length added, dx squared over dx,
+
+04:37.683 --> 04:46.980
+would be 2 times 3, or 6, and if instead you were starting at x equals 5, then the rate of change would be 10 units of area per unit change in x.
+
+04:49.220 --> 04:53.420
+Let's go ahead and try a different simple function, f of x equals x cubed.
+
+04:53.940 --> 04:58.434
+This is going to be the geometric view of the stuff that I went through algebraically in the last video.
+
+04:59.020 --> 05:08.020
+What's nice here is that we can think of x cubed as the volume of an actual cube whose side lengths are x, and when you increase x by a tiny nudge,
+
+05:08.020 --> 05:12.520
+a tiny dx, the resulting increase in volume is what I have here in yellow.
+
+05:12.860 --> 05:20.580
+That represents all the volume in a cube with side lengths x plus dx that's not already in the original cube, the one with side length x.
+
+05:21.580 --> 05:33.843
+It's nice to think of this new volume as broken up into multiple components, but almost all of it comes from these three square faces, or said a little more precisely, as dx approaches 0,
+
+05:33.843 --> 05:39.780
+those three squares comprise a portion closer and closer to 100% of that new yellow volume.
+
+05:41.840 --> 05:49.540
+Each of those thin squares has a volume of x squared times dx, the area of the face times that little thickness dx.
+
+05:50.220 --> 05:54.260
+So in total this gives us 3x squared dx of volume change.
+
+05:55.300 --> 06:02.877
+And to be sure there are other slivers of volume here along the edges and that tiny one in the corner, but all of that volume is going to be
+
+06:02.877 --> 06:06.640
+proportional to dx squared, or dx cubed, so we can safely ignore them.
+
+06:07.460 --> 06:18.300
+Again this is ultimately because they're going to be divided by dx, and if there's still any dx remaining then those terms aren't going to survive the process of letting dx approach 0.
+
+06:19.280 --> 06:27.200
+What this means is that the derivative of x cubed, the rate at which x cubed changes per unit change of x, is 3 times x squared.
+
+06:28.640 --> 06:37.600
+What that means in terms of graphical intuition is that the slope of the graph of x cubed at every single point x is exactly 3x squared.
+
+06:42.080 --> 06:49.463
+And reasoning about that slope, it should make sense that this derivative is high on the left and then 0 at the origin and then high again as you move to the right,
+
+06:50.805 --> 06:56.200
+but just thinking in terms of the graph would never have landed us on the precise quantity 3x squared.
+
+06:56.880 --> 07:01.060
+For that we had to take a much more direct look at what x cubed actually means.
+
+07:02.260 --> 07:11.278
+Now in practice you wouldn't necessarily think of the square every time you're taking the derivative of x squared, nor would you necessarily think of this cube whenever you're taking
+
+07:11.278 --> 07:12.560
+the derivative of x cubed.
+
+07:12.880 --> 07:16.400
+Both of them fall under a pretty recognizable pattern for polynomial terms.
+
+07:17.200 --> 07:25.760
+The derivative of x to the fourth turns out to be 4x cubed, the derivative of x to the fifth is 5x to the fourth, and so on.
+
+07:26.880 --> 07:34.560
+Abstractly you'd write this as the derivative of x to the n for any power n is n times x to the n minus 1.
+
+07:35.300 --> 07:38.238
+This right here is what's known in the business as the power rule.
+
+07:39.740 --> 07:47.769
+In practice we all quickly just get jaded and think about this symbolically as the exponent hopping down in front, leaving behind one less than itself,
+
+07:47.769 --> 07:52.260
+rarely pausing to think about the geometric delights that underlie these derivatives.
+
+07:53.240 --> 07:57.512
+That's the kind of thing that happens when these tend to fall in the middle of much longer computations.
+
+07:58.640 --> 08:05.360
+But rather than tracking it all off to symbolic patterns, let's just take a moment and think about why this works for powers beyond just 2 and 3.
+
+08:06.440 --> 08:18.520
+When you nudge that input x, increasing it slightly to x plus dx, working out the exact value of that nudged output would involve multiplying together these n separate x plus dx terms.
+
+08:19.340 --> 08:26.460
+The full expansion would be really complicated, but part of the point of derivatives is that most of that complication can be ignored.
+
+08:27.280 --> 08:30.020
+The first term in your expansion is x to the n.
+
+08:30.680 --> 08:36.920
+This is analogous to the area of the original square, or the volume of the original cube from our previous examples.
+
+08:38.820 --> 08:44.039
+For the next terms in the expansion you can choose mostly x's with a single dx.
+
+08:49.720 --> 09:01.160
+Since there are n different parentheticals from which you could have chosen that single dx, this gives us n separate terms, all of which include n minus 1 x's times a dx,
+
+09:01.160 --> 09:04.640
+giving a value of x to the power n minus 1 times dx.
+
+09:05.580 --> 09:15.997
+This is analogous to how the majority of the new area in the square came from those two bars, each with area x times dx, or how the bulk of the new volume in the cube
+
+09:15.997 --> 09:20.000
+came from those three thin squares, each of which had a volume of x squared times dx.
+
+09:22.540 --> 09:33.185
+There will be many other terms of this expansion, but all of them are just going to be some multiple of dx squared, so we can safely ignore them, and what that means is that all but a
+
+09:33.185 --> 09:39.260
+negligible portion of the increase in the output comes from n copies of this x to the n minus 1 times dx.
+
+09:39.940 --> 09:45.520
+That's what it means for the derivative of x to the n to be n times x to the n minus 1.
+
+09:46.960 --> 09:55.911
+And even though, like I said in practice, you'll find yourself performing this derivative quickly and symbolically, imagining the exponent hopping down to the front,
+
+09:55.911 --> 10:00.280
+every now and then it's nice to just step back and remember why these rules work.
+
+10:00.820 --> 10:08.332
+Not just because it's pretty, and not just because it helps remind us that math actually makes sense and isn't just a pile of formulas to memorize,
+
+10:08.332 --> 10:13.560
+but because it flexes that very important muscle of thinking about derivatives in terms of tiny nudges.
+
+10:15.500 --> 10:19.640
+As another example, think of the function f of x equals 1 divided by x.
+
+10:20.700 --> 10:28.540
+Now on the hand you could just blindly try applying the power rule, since 1 divided by x is the same as writing x to the negative 1.
+
+10:29.100 --> 10:35.440
+That would involve letting the negative 1 hop down in front, leaving behind 1 less than itself, which is negative 2.
+
+10:36.240 --> 10:41.580
+But let's have some fun and see if we can reason about this geometrically, rather than just plugging it through some formula.
+
+10:42.860 --> 10:48.000
+The value 1 over x is asking what number multiplied by x equals 1.
+
+10:48.960 --> 10:50.820
+So here's how I'd like to visualize it.
+
+10:50.820 --> 10:56.120
+Imagine a little rectangular puddle of water sitting in two dimensions whose area is 1.
+
+10:56.960 --> 11:03.620
+And let's say that its width is x, which means that the height has to be 1 over x, since the total area of it is 1.
+
+11:04.360 --> 11:09.040
+So if x was stretched out to 2, then that height is forced down to 1 half.
+
+11:09.780 --> 11:14.274
+And if you increased x up to 3, then the other side has to be squished down to 1 third.
+
+11:15.040 --> 11:18.867
+This is a nice way to think about the graph of 1 over x, by the way.
+
+11:19.280 --> 11:28.623
+If you think of this width x of the puddle as being in the xy-plane, then that corresponding output 1 divided by x, the height of the graph above that point,
+
+11:28.623 --> 11:32.940
+is whatever the height of your puddle has to be to maintain an area of 1.
+
+11:34.360 --> 11:41.580
+So with this visual in mind, for the derivative, imagine nudging up that value of x by some tiny amount, some tiny dx.
+
+11:42.580 --> 11:48.340
+How must the height of this rectangle change so that the area of the puddle remains constant at 1?
+
+11:49.340 --> 11:54.020
+That is, increasing the width by dx adds some new area to the right here.
+
+11:54.260 --> 12:02.860
+So the puddle has to decrease in height by some d 1 over x, so that the area lost off of that top cancels out the area gained.
+
+12:04.100 --> 12:10.320
+You should think of that d 1 over x as being a negative amount, by the way, since it's decreasing the height of the rectangle.
+
+12:11.540 --> 12:12.478
+And you know what?
+
+12:12.840 --> 12:18.001
+I'm going to leave the last few steps here for you, for you to pause and ponder and work out an ultimate expression.
+
+12:18.560 --> 12:25.839
+And once you reason out what d of 1 over x divided by dx should be, I want you to compare it to what you would have gotten if you had just
+
+12:25.839 --> 12:29.820
+blindly applied the power rule, purely symbolically, to x to the negative 1.
+
+12:31.980 --> 12:36.520
+And while I'm encouraging you to pause and ponder, here's another fun challenge if you're feeling up to it.
+
+12:37.060 --> 12:41.420
+See if you can reason through what the derivative of the square root of x should be.
+
+12:44.400 --> 12:52.260
+To finish things off, I want to tackle one more type of function, trigonometric functions, and in particular let's focus on the sine function.
+
+12:53.320 --> 13:02.100
+So for this section I'm going to assume that you're already familiar with how to think about trig functions using the unit circle, the circle with a radius 1 centered at the origin.
+
+13:03.240 --> 13:14.480
+For a given value of theta, like say 0.8, you imagine yourself walking around the circle starting from the rightmost point until you've traversed that distance of 0.8 in arc length.
+
+13:14.760 --> 13:23.215
+This is the same thing as saying that the angle right here is exactly theta radians, since the circle has a radius of 1.
+
+13:24.742 --> 13:45.329
+Then what sine of theta means is the height of that point above the x-axis, and as your theta value increases and you walk around the circle your height bobs up and down between negative 1 and 1.
+
+13:46.516 --> 13:55.053
+So when you graph sine of theta versus theta you get this wave pattern, the quintessential wave pattern.
+
+13:57.090 --> 14:02.670
+And just from looking at this graph we can start to get a feel for the shape of the derivative of the sine.
+
+14:03.510 --> 14:13.990
+The slope at 0 is something positive since sine of theta is increasing there, and as we move to the right and sine of theta approaches its peak that slope goes down to 0.
+
+14:15.210 --> 14:22.570
+Then the slope is negative for a little while, while the sine is decreasing before coming back up to 0 as the sine graph levels out.
+
+14:23.950 --> 14:33.158
+And as you continue thinking this through and drawing it out, if you're familiar with the graph of trig functions you might guess that this derivative graph should be exactly cosine of theta,
+
+14:33.158 --> 14:38.770
+since all the peaks and valleys line up perfectly with where the peaks and valleys for the cosine function should be.
+
+14:39.830 --> 14:47.350
+And spoiler alert, the derivative is in fact the cosine of theta, but aren't you a little curious about why it's precisely cosine of theta?
+
+14:47.730 --> 14:53.855
+I mean you could have all sorts of functions with peaks and valleys at the same points that have roughly the same shape, but who knows,
+
+14:53.855 --> 14:59.890
+maybe the derivative of sine could have turned out to be some entirely new type of function that just happens to have a similar shape.
+
+15:01.090 --> 15:10.590
+Well just like the previous examples, a more exact understanding of the derivative requires looking at what the function actually represents, rather than looking at the graph of the function.
+
+15:12.424 --> 15:30.717
+So think back to that walk around the unit circle, having traversed an arc with length theta and thinking about sine of theta as the height of that point.
+
+15:33.190 --> 15:42.110
+Now zoom into that point on the circle and consider a slight nudge of d theta along their circumference, a tiny step in your walk around the unit circle.
+
+15:42.970 --> 15:46.130
+How much does that tiny step change the sine of theta?
+
+15:46.930 --> 15:51.910
+How much does this increase d theta of arc length increase the height above the x-axis?
+
+15:53.130 --> 16:02.267
+Well zoomed in close enough, the circle basically looks like a straight line in this neighborhood, so let's go ahead and think of this right triangle where the hypotenuse
+
+16:02.267 --> 16:11.030
+of that right triangle represents the nudge d theta along the circumference, and that left side here represents the change in height, the resulting d sine of theta.
+
+16:11.630 --> 16:20.830
+Now this tiny triangle is actually similar to this larger triangle here, with the defining angle theta and whose hypotenuse is the radius of the circle with length 1.
+
+16:22.450 --> 16:27.430
+Specifically this little angle right here is precisely equal to theta radians.
+
+16:28.910 --> 16:32.010
+Now think about what the derivative of sine is supposed to mean.
+
+16:32.710 --> 16:40.810
+It's the ratio between that d sine of theta, the tiny change to the height, divided by d theta, the tiny change to the input of the function.
+
+16:42.010 --> 16:49.450
+And from the picture we can see that that's the ratio between the length of the side adjacent to the angle theta divided by the hypotenuse.
+
+16:50.290 --> 16:57.710
+Well let's see, adjacent divided by hypotenuse, that's exactly what the cosine of theta means, that's the definition of the cosine.
+
+16:59.030 --> 17:04.450
+So this gives us two different really nice ways of thinking about how the derivative of sine is cosine.
+
+17:04.630 --> 17:11.791
+One of them is looking at the graph and getting a loose feel for the shape of things based on thinking about the slope of the sine graph at every single point.
+
+17:12.590 --> 17:16.196
+And the other is a more precise line of reasoning looking at the unit circle itself.
+
+17:18.570 --> 17:25.731
+For those of you that like to pause and ponder, see if you can try a similar line of reasoning to find what the derivative of the cosine of theta should be.
+
+17:27.822 --> 17:37.859
+In the next video I'll talk about how you can take derivatives of functions who combine simple functions like these ones, either as sums or products or function compositions, things like that.
+
+17:38.440 --> 17:45.490
+And similar to this video the goal is going to be to understand each one geometrically in a way that makes it intuitively reasonable and somewhat more memorable.

@@ -197,7 +197,9 @@ function ZoomedScene:_draw_one(pl, s, ctx, camera)
   pl:clip(dlo[1], dlo[2], dhi[1], dhi[2])
   pl:translate(dc[1], dc[2], 0)
   -- Strokes and dots grow by the mean magnification, like manim's
-  -- magnified pixels.
+  -- magnified pixels, unless the camera keeps stroke widths
+  -- (`magnify_strokes = false`, as 2017's zoomed camera rendered at its own
+  -- resolution).
   pl:scale(sx, sy, sqrt(sx * sy))
   pl:translate(-fc[1], -fc[2], 0)
   local ok, err = pcall(self._draw_states, self, pl, inner, camera)

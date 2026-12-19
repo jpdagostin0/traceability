@@ -43,3 +43,19 @@ fn zoomed_cameras_can_keep_strokes_thin() {
     let half = ribbon.iter().copied().fold(0.0, f64::max);
     assert!((half - 0.02).abs() < 1e-4, "{ribbon:?}");
 }
+
+#[test]
+fn zoomed_cameras_may_keep_stroke_widths() {
+    let (mut runtime, logs) = run(r#"
+        local scene = m.ZoomedScene()
+        local camera = scene:add_zoomed_camera({ zoom_factor = 0.1,
+          zoomed_camera_config = { magnify_strokes = false } })
+        print(camera.magnify_strokes, scene.zoomed_camera.magnify_strokes)
+        scene:add(m.Line(m.LEFT, m.RIGHT))
+        scene:activate_zooming({ camera = camera })
+        scene:wait()
+        scene:install()
+    "#);
+    assert_eq!(logs[0], "false\ttrue");
+    assert!(runtime.frame(0.5).is_ok());
+}

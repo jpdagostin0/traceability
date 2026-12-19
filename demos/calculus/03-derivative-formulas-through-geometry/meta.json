@@ -2,8 +2,8 @@
   "title": "Derivative formulas through geometry",
   "series": "calculus",
   "order": 3,
-  "summary": "Nudge a square, a cube, a rectangle of fixed area and a point on the unit circle, and the derivatives of x squared, x cubed, 1/x and sin come straight out of the pictures.",
-  "description": "Four shapes are nudged in turn: a square and a cube grow thin strips and slabs, a rectangle of area 1 trades a side strip for a top strip, and a point on the unit circle rises as its angle grows.",
+  "summary": "A port of the video: x squared as a square and x cubed as a cube whose sides are nudged by dx, the power rule from expanding (x + dx)^n, a puddle of area 1 for 1/x, and a zoom into the unit circle where d(sin) over d theta is cosine.",
+  "description": "A square and a cube grow thin slabs as their side is nudged, (x + dx)^n is expanded, a rectangle of area 1 trades a strip on its side for one on top, and a point on the unit circle is nudged under a zoomed view.",
   "level": "introductory",
   "sources": [
     {
@@ -16,6 +16,7 @@
     "url": "https://www.youtube.com/watch?v=S0_qX4VJhMQ"
   },
   "thumbnail": {
-    "time": 19
-  }
+    "time": 300
+  },
+  "narration": "video"
 }
