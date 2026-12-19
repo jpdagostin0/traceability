@@ -133,7 +133,11 @@ fn main() {
 }
 
 /// The cues of a WebVTT file (header, notes and cue settings skipped).
+/// YouTube's rolling automatic captions (inline `<c>` word timings; each
+/// cue repeats the line before the new one, between 10 ms cues holding the
+/// old line) become one cue per new line.
 fn read_vtt(source: &str) -> Vec<Cue> {
+    let rolling = source.contains("<c>");
     let mut cues = Vec::new();
     for block in source.replace("\r\n", "\n").split("\n\n") {
         let mut lines = block.lines().skip_while(|l| !l.contains("-->"));
@@ -144,7 +148,17 @@ fn read_vtt(source: &str) -> Vec<Cue> {
         let (Some(Some(start)), Some(Some(end))) = (times.next(), times.next()) else {
             continue;
         };
-        let text = lines.collect::<Vec<_>>().join(" ");
+        let text = if rolling {
+            if end - start < 0.05 {
+                continue;
+            }
+            let Some(last) = lines.filter(|l| !l.trim().is_empty()).last() else {
+                continue;
+            };
+            last.to_string()
+        } else {
+            lines.collect::<Vec<_>>().join(" ")
+        };
         cues.push(Cue { start, end, text });
     }
     cues
