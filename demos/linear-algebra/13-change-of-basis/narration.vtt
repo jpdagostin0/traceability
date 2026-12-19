@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00.300 --> 00:03.700
+Our grid, and a yellow vector: four, one.
+
+00:04.000 --> 00:07.500
+Matrix P carries our grid onto a new teal one.
+
+00:07.600 --> 00:10.400
+Three b one minus b two reaches it.
+
+00:10.500 --> 00:12.600
+Its new coordinates: three, minus one.
+
+00:12.700 --> 00:15.900
+P maps new coordinates to ours; P inverse, back.
+
+00:16.100 --> 00:18.500
+Now take a quarter turn, M.
+
+00:18.700 --> 00:21.600
+The plane turns, carrying both new basis vectors.
+
+00:21.800 --> 00:24.600
+Build M b one from the new basis.
+
+00:24.700 --> 00:29.200
+Minus a third of b one, plus two thirds of b two.
