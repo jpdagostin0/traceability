@@ -1,0 +1,222 @@
+% Adapted from 3Blue1Brown's "But what is a Fourier series? From heat flow
+% to drawing with circles | DE4" (scenes in _2019/diffyq/part4/ of
+% github.com/3b1b/videos). CC BY-NC-SA 4.0, see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+\title{Fourier Series}
+\author{Differential Equations, Chapter 4}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Chapter~3 solved the heat equation for any starting temperature that is a
+sum of cosines, and claimed that even a step, two rods at different
+temperatures pressed together, is such a sum if infinitely many terms are
+allowed. This chapter explains where the coefficients of such a sum come
+from. The cleanest route goes through complex numbers: functions with
+complex values are sums of vectors rotating at whole-number speeds, those
+sums can draw almost any closed curve, and a single integral picks out
+each vector. For real functions the vectors pair up, and the cosine series
+of Chapter~3 falls out.
+\end{abstract}
+
+\section{The question}\label{sec:question}
+On $[0, \pi]$ with insulated ends, the waves $\cos nx$ evolve under the
+heat equation by simply shrinking, at rate $n^2$ (taking $\alpha = 1$). So
+if a starting temperature can be written
+\begin{equation}\label{eq:cosine-series}
+  f(x) = a_0 + a_1 \cos x + a_2 \cos 2x + a_3 \cos 3x + \cdots,
+\end{equation}
+then $T(x, t) = \sum_n a_n \cos(nx)\, e^{-n^2 t}$ solves the problem. For the
+step ($f = 1$ on the left half, $-1$ on the right) Chapter~3 used
+\[
+  f(x) = \frac{4}{\pi}\Big(\cos x - \frac{\cos 3x}{3} + \frac{\cos 5x}{5}
+  - \frac{\cos 7x}{7} + \cdots\Big).
+\]
+Figure~\ref{fig:waves} breaks it into its first four waves. Each is a smooth
+wave, yet their running sum flattens out on each half and steepens at
+$x = \pi/2$, and with $25$ terms it is close to the step everywhere except
+in a thin band around the jump.
+
+It is surprising that smooth waves can add up to a discontinuous
+function, and Fourier's contemporaries doubted it. Two things need
+explaining: how to find the coefficients, and why they work. Both become
+clearer in a more general setting.
+
+\begin{figure}
+  \centering
+  \pview[time=10.5, width=0.7]
+  \caption{The first four nonzero terms of the cosine series of the step
+    (below) and the sum of $25$ terms (yellow, above).}
+  \label{fig:waves}
+\end{figure}
+
+\section{Rotating vectors}\label{sec:vectors}
+Let the input be a time $t$ in $[0, 1]$, and let the output be a complex
+number, drawn as a point (or an arrow from $0$) in the plane. The basic
+building block is
+\[
+  e^{2\pi i n t} = \cos(2\pi n t) + i \sin(2\pi n t),
+\]
+an arrow of length $1$ that turns $n$ full times as $t$ runs from $0$ to
+$1$: counterclockwise for $n > 0$, clockwise for $n < 0$, and standing still
+for $n = 0$. Multiplying by a complex constant $c_n$ scales the arrow to
+length $|c_n|$ and sets its starting angle to $\arg c_n$.
+
+\begin{quote}
+\textbf{Definition.} A \emph{complex Fourier series} is a sum
+\begin{equation}\label{eq:complex-series}
+  f(t) = \sum_{n=-\infty}^{\infty} c_n\, e^{2\pi i n t},
+\end{equation}
+that is, $\cdots + c_{-1} e^{-2\pi i t} + c_0 + c_1 e^{2\pi i t} + \cdots$.
+Its partial sum of order $N$ keeps the $2N + 1$ terms with $|n| \le N$.
+\end{quote}
+
+Picture the terms as arrows placed tip to tail: $c_0$ from the origin, then
+$c_1 e^{2\pi i t}$ from its tip, then $c_{-1} e^{-2\pi i t}$, and so on. As
+$t$ runs from $0$ to $1$ every arrow turns a whole number of times, so the
+last tip comes back to where it started and traces a closed curve. With the
+right constants that curve can be any reasonable closed curve. In
+Figure~\ref{fig:drawing} the target is an outline of the letter $\pi$; with
+$N = 1$ the three arrows draw an ellipse, with $N = 4$ a lumpy sketch, and
+with $N = 20$ (41 arrows) a recognisable $\pi$ with slightly rounded
+corners.
+
+\begin{figure}
+  \centering
+  \pview[time=28.5, width=0.7]
+  \caption{The partial sum of order $N = 20$: $41$ rotating arrows, chained
+    tip to tail, trace the outline of $\pi$ (grey).}
+  \label{fig:drawing}
+\end{figure}
+
+\section{Finding the coefficients}\label{sec:coefficients}
+Everything rests on one fact about the rotating arrows: over a full unit of
+time, each nonzero frequency averages to zero.
+\begin{equation}\label{eq:orthogonality}
+  \int_0^1 e^{2\pi i k t}\, dt =
+  \begin{cases} 1, & k = 0, \\ 0, & k \neq 0 \text{ an integer}. \end{cases}
+\end{equation}
+For $k \ne 0$ the antiderivative is $e^{2\pi i k t} / (2\pi i k)$, which
+takes the same value at $t = 0$ and $t = 1$. Geometrically, an arrow
+turning $k$ whole times spends equal time pointing in every direction, so
+its centre of mass is the origin.
+
+Now suppose $f$ is given by \eqref{eq:complex-series} and we want $c_n$.
+Multiply both sides by $e^{-2\pi i n t}$. This changes every frequency by
+$-n$: the term $c_n e^{2\pi i n t}$ becomes the constant $c_n$, and each
+other term $c_m e^{2\pi i (m - n) t}$ still turns a nonzero whole number of
+times. Integrating over $[0, 1]$ and using \eqref{eq:orthogonality} term by
+term leaves only $c_n$:
+
+\begin{quote}
+\textbf{Theorem (Fourier coefficients).} If $f$ is given by
+\eqref{eq:complex-series}, then for every integer $n$,
+\begin{equation}\label{eq:coefficient}
+  c_n = \int_0^1 f(t)\, e^{-2\pi i n t}\, dt .
+\end{equation}
+In particular $c_0 = \int_0^1 f(t)\,dt$ is the average of $f$, the centre of
+mass of the curve it traces.
+\end{quote}
+
+The formula also makes sense when we start from a curve rather than a
+series: \eqref{eq:coefficient} defines $c_n$ for any integrable $f$, and the
+question becomes whether the series with those coefficients gives back
+$f$. Figure~\ref{fig:winding} shows the computation as the scene performs
+it. The outline $f(t)$ is multiplied by $e^{-2\pi i n t}$, which winds it
+around the origin $n$ times in the opposite direction, and the red dot
+marks the average of the wound curve. For $n = 0$ it is the outline's
+centre; for $n = 1, -1, 2$ the dot lands exactly on the tip of the yellow
+arrow $c_n$, the arrow that the drawing of Section~\ref{sec:vectors} used.
+(The scene evaluates the integral as an average over $1024$ points of the
+outline.)
+
+\begin{figure}
+  \centering
+  \pview[time=37, width=0.7]
+  \caption{The outline of $\pi$ multiplied by $e^{-2\pi i t}$ (teal). Its
+    average (red dot) is the coefficient $c_1$ (yellow arrow).}
+  \label{fig:winding}
+\end{figure}
+
+\section{Real functions and the step}\label{sec:step}
+A real function is a complex function whose values stay on the real axis.
+Take the step on one period,
+\[
+  f(t) = \begin{cases} 1, & 0 \le t < \tfrac14 \text{ or } \tfrac34 < t \le 1, \\
+  -1, & \tfrac14 < t < \tfrac34 . \end{cases}
+\]
+Then $c_0 = 0$ (the step spends equal time at $1$ and $-1$), and for
+$n \neq 0$, splitting \eqref{eq:coefficient} into the three intervals,
+\begin{align*}
+  c_n &= \int_0^{1/4} e^{-2\pi i n t}\,dt - \int_{1/4}^{3/4} e^{-2\pi i n t}\,dt
+  + \int_{3/4}^{1} e^{-2\pi i n t}\,dt \\
+  &= \frac{2}{\pi n}\sin\frac{\pi n}{2}.
+\end{align*}
+So $c_{\pm 1} = 2/\pi \approx 0.637$, $c_{\pm 2} = 0$,
+$c_{\pm 3} = -2/(3\pi) \approx -0.212$, and so on.
+
+Because $c_{-n} = c_n$ here, the arrows come in pairs that turn in opposite
+directions at the same speed. Their vertical parts cancel and their
+horizontal parts add:
+\[
+  c_n e^{2\pi i n t} + c_{-n} e^{-2\pi i n t} = 2c_n \cos(2\pi n t)
+  = \frac{4}{\pi n}\sin\frac{\pi n}{2}\, \cos(2\pi n t).
+\]
+The tip of the chain slides back and forth on the real axis, and its
+position over time is a cosine series (Figure~\ref{fig:step}). Setting
+$x = 2\pi t$, the half period $0 \le t \le \tfrac12$ becomes the rod
+$0 \le x \le \pi$ and the coefficients $\frac{4}{\pi n}\sin\frac{\pi n}{2}$ are
+exactly the $a_n$ of Section~\ref{sec:question}. For any real $f$ the same
+pairing happens with $c_{-n} = \overline{c_n}$, and each pair is
+$2\,\mathrm{Re}(c_n e^{2\pi i n t})$.
+
+\begin{figure}
+  \centering
+  \pview[time=52, width=0.7]
+  \caption{Pairs of arrows for the step ($|n| \le 15$) keep the tip on the
+    real axis; below, its position over time traces the partial sum.}
+  \label{fig:step}
+\end{figure}
+
+\textbf{The cosine series on a rod.} Running the same argument on the even
+extension of a function on $[0, L]$ gives the formulas used for the heat
+equation:
+\begin{equation}\label{eq:cosine-coefficients}
+  a_0 = \frac{1}{L}\int_0^L f\,dx, \quad
+  a_n = \frac{2}{L}\int_0^L f(x) \cos\frac{n\pi x}{L}\,dx,
+\end{equation}
+the second for $n \ge 1$.
+
+\textbf{Worked example.} For $f(x) = x$ on $[0, \pi]$, $a_0 = \pi/2$ and,
+integrating by parts, $a_n = \frac{2}{\pi n^2}\big((-1)^n - 1\big)$, which
+is $-\frac{4}{\pi n^2}$ for odd $n$ and $0$ for even $n$. A rod with
+insulated ends starting at $T(x, 0) = x$ therefore evolves as
+\[
+  T(x, t) = \frac{\pi}{2} - \frac{4}{\pi}\Big(\cos x\, e^{-t}
+  + \frac{\cos 3x}{9}\, e^{-9t} + \frac{\cos 5x}{25}\, e^{-25t} + \cdots\Big).
+\]
+As a check, at $x = 0$, $t = 0$ the bracket is $1 + \frac19 + \frac1{25} +
+\cdots = \frac{\pi^2}{8}$, so $T(0, 0) = \frac{\pi}{2} - \frac{4}{\pi}\cdot
+\frac{\pi^2}{8} = 0$, as it should be. These coefficients fall off like
+$1/n^2$ rather than the step's $1/n$, because $f(x) = x$ has no jump, and
+the series converges much faster.
+
+\textbf{Convergence.} For a piecewise smooth $f$ the Fourier series
+converges to $f(x)$ wherever $f$ is continuous, and to the midpoint of the
+two one-sided values at a jump; that is why the step's series gives $0$ at
+$x = \pi/2$. Near a jump the partial sums overshoot by about $9\%$ of the
+jump no matter how many terms are taken (the Gibbs phenomenon), but the
+overshoot is squeezed into an ever thinner band.
+
+\section*{Exercises}
+\pgproblem{orthogonality}
+\pgproblem{pulse-coefficients}
+\pgproblem{two-arrows}
+\pgproblem{ramp-cosine-series}
+
+\end{document}

@@ -1,0 +1,45 @@
+## Adapted from 3Blue1Brown's "But what is a Fourier series?" (DE4).
+## CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$A = non_zero_random(-4, 4, 1);
+$B = random(2, 5, 1);
+$C = non_zero_random(-3, 3, 1);
+$p = random(1, 3, 1);
+$q = random(1, 3, 1);
+$r = $p + random(1, 2, 1);
+$cA = Real($A);
+$cB = Real($B);
+$cC = Real($C);
+$cR = Real(0);
+
+BEGIN_PGML
+Let [``f(t) = [$A] + [$B]\,e^{2\pi i \cdot [$p] t} + ([$C])\,e^{-2\pi i \cdot [$q] t}.``]
+Compute its Fourier coefficients [`c_n = \int_0^1 f(t)\,e^{-2\pi i n t}\,dt`].
+
+[`c_0 =`] [_]{$cA}{6}
+
+[`c_{[$p]} =`] [_]{$cB}{6}
+
+[`c_{-[$q]} =`] [_]{$cC}{6}
+
+[`c_{[$r]} =`] [_]{$cR}{6}
+END_PGML
+
+BEGIN_PGML_HINT
+Multiplying by [`e^{-2\pi i n t}`] shifts every frequency by [`-n`]. Over
+[`[0, 1]`] a term [`e^{2\pi i k t}`] integrates to [`1`] if [`k = 0`] and to
+[`0`] for any other integer [`k`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+Integrating term by term, only the term whose frequency equals [`n`]
+survives, and it contributes its constant. So [`c_0 = [$cA]`],
+[`c_{[$p]} = [$cB]`], [`c_{-[$q]} = [$cC]`], and [`c_{[$r]} = 0`] because
+[`f`] has no term of frequency [`[$r]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

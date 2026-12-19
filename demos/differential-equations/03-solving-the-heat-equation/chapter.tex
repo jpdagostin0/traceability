@@ -1,0 +1,247 @@
+% Adapted from 3Blue1Brown's "Solving the heat equation | DE3" (scenes in
+% _2019/diffyq/part3/ of github.com/3b1b/videos). CC BY-NC-SA 4.0, see
+% demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{amssymb}
+
+\title{Solving the Heat Equation}
+\author{Differential Equations, Chapter 3}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Chapter~2 derived the heat equation $T_t = \alpha T_{xx}$ for the
+temperature $T(x, t)$ of a thin rod. This chapter solves it. The plan rests
+on three observations: cosine waves keep their shape under the equation and
+only shrink, each at a rate fixed by its frequency; insulated ends allow only
+certain frequencies; and the equation is linear, so sums of solutions are
+solutions. Together they solve the equation for any starting temperature
+that is a sum of allowed cosines, and they raise the question the next
+chapter answers: which starting temperatures are such sums?
+\end{abstract}
+
+\section{What a solution has to satisfy}\label{sec:constraints}
+Put the rod along $[0, L]$. A solution is a function $T(x, t)$ that meets
+three separate demands.
+\begin{enumerate}
+  \item \emph{The PDE.} For $0 < x < L$ and $t > 0$,
+  \begin{equation}\label{eq:heat}
+    \frac{\partial T}{\partial t} = \alpha\,\frac{\partial^2 T}{\partial x^2},
+  \end{equation}
+  where the diffusivity $\alpha > 0$ is a property of the material.
+  \item \emph{The boundary condition.} What happens at the ends. We take
+  the ends to be insulated, which Section~\ref{sec:boundary} turns into
+  $T_x(0, t) = T_x(L, t) = 0$.
+  \item \emph{The initial condition.} A given starting profile
+  $T(x, 0) = f(x)$.
+\end{enumerate}
+The PDE alone has far too many solutions; the boundary and initial
+conditions together pick out one. The strategy is to find many solutions
+of the first two conditions that are easy to write down, and then to build
+the third out of them.
+
+\section{Waves that keep their shape}\label{sec:waves}
+The equation says that a point warms or cools at a rate proportional to the
+curvature of the graph there. Most profiles change shape as they evolve,
+because curvature and height are unrelated. A cosine is the exception: for
+$T = \cos(kx)$,
+\[
+  \frac{\partial^2}{\partial x^2}\cos(kx) = -k^2 \cos(kx),
+\]
+so the curvature at every point is the height times $-k^2$. Every point
+therefore falls towards zero at a rate proportional to its own height, with
+the same factor everywhere, and the graph shrinks without changing shape.
+The arrows in Figure~\ref{fig:waves} show $\partial T/\partial t$ along two
+such waves.
+
+To make this exact, look for a solution $T(x, t) = A(t)\cos(kx)$.
+Substituting into \eqref{eq:heat} gives $A'(t)\cos(kx) = -\alpha k^2 A(t)
+\cos(kx)$, an ordinary differential equation for the amplitude,
+\[
+  A'(t) = -\alpha k^2 A(t), \qquad A(t) = A(0)\,e^{-\alpha k^2 t}.
+\]
+This is the equation of exponential decay, the same one that governs a
+radioactive sample or, with the sign flipped, money growing at a fixed
+interest rate: the rate of change is proportional to the amount present.
+
+\begin{quote}
+\textbf{Proposition.} For every $k$, the functions
+$\cos(kx)\,e^{-\alpha k^2 t}$ and $\sin(kx)\,e^{-\alpha k^2 t}$ solve
+the heat equation \eqref{eq:heat}.
+\end{quote}
+
+The decay rate $\alpha k^2$ grows with the \emph{square} of the
+frequency. Doubling the frequency makes the wave fade four times as fast,
+tripling it nine times as fast; in the scene the two waves run on the same
+clock, and the $\cos 2x$ wave is gone while $\cos x$ still has more than a
+fifth of its height. Physically, a rapidly wiggling temperature puts hot and cold
+spots close together, so heat has only a short way to go.
+
+\textbf{Worked example.} Copper has $\alpha \approx 1.11 \times 10^{-4}\
+\mathrm{m^2/s}$. On a rod of length $L = 1\ \mathrm{m}$, the wave
+$\cos(\pi x / L)$ decays at the rate
+$\alpha \pi^2 / L^2 \approx 1.10 \times 10^{-3}\ \mathrm{s^{-1}}$, so its
+half-life is $\ln 2 / (1.10 \times 10^{-3}) \approx 633\ \mathrm{s}$,
+about $10.5$ minutes. The wave $\cos(2\pi x / L)$ has half-life
+$633 / 4 \approx 158\ \mathrm{s}$ and $\cos(3 \pi x / L)$ about
+$70\ \mathrm{s}$.
+
+\begin{figure}
+  \centering
+  \pview[time=6, width=0.85]
+  \caption{The waves $\cos x$ (top) and $\cos 2x$ (bottom) on $[0, \pi]$
+    with $\alpha = 1$, at $t \approx 0.6$. The red arrows show
+    $\partial T/\partial t = -k^2 T$; the dots on the left track the
+    amplitudes $e^{-t}$ and $e^{-4t}$.}
+  \label{fig:waves}
+\end{figure}
+
+\section{Boundary conditions}\label{sec:boundary}
+The heat equation was derived from a rule about neighbours: a piece of the
+rod changes temperature in proportion to how much it differs from the
+pieces beside it. In a model with pieces $T_1, \dots, T_N$ spaced
+$\Delta x$ apart, an interior piece obeys
+$\dot T_j = \kappa (T_{j-1} - 2T_j + T_{j+1})$. An end piece has only one
+neighbour, and with no heat passing through the end the rule becomes
+\[
+  \dot T_1 = \kappa\,(T_2 - T_1).
+\]
+That is the interior rule with a phantom neighbour $T_0 = T_1$ outside the
+rod. In the limit $\Delta x \to 0$ the condition $T_0 = T_1$ becomes a
+condition on the slope:
+
+\begin{quote}
+\textbf{Insulated ends.} $\dfrac{\partial T}{\partial x}(0, t) =
+\dfrac{\partial T}{\partial x}(L, t) = 0$ for all $t > 0$.
+\end{quote}
+
+The same condition comes from Fourier's law of conduction, which says that
+heat flows at a rate proportional to $-T_x$: zero slope at an end means no
+flow through it. Whatever the starting profile, the graph is flat at the
+ends for every $t > 0$.
+
+Which waves respect this? The slope of $\sin(kx)$ at $x = 0$ is $k$, so
+sines are out (except the trivial $k = 0$). The slope of $\cos(kx)$ is
+$-k\sin(kx)$, which vanishes at $x = 0$, and vanishes at $x = L$ exactly
+when $kL$ is a multiple of $\pi$. The allowed waves are
+\begin{equation}\label{eq:modes}
+  \cos\!\Big(\frac{n\pi x}{L}\Big)\,e^{-\alpha (n\pi/L)^2 t},
+  \qquad n = 0, 1, 2, \dots,
+\end{equation}
+with $n = 0$ the constant solution.
+
+Figure~\ref{fig:boundary} shows why this matters. The dashed curve is
+$\sin(x)\,e^{-t}$ on $[0, \pi]$: it solves the PDE, but its ends stay at
+temperature $0$ while its slope there is not zero. It describes a rod whose
+ends are clamped to ice, and heat leaks out until nothing is left. The
+orange curve is the insulated rod started from the same profile. Its ends
+flatten at once, no heat escapes, and it settles at the average of
+$\sin x$ over $[0, \pi]$, namely $2/\pi \approx 0.637$. A straight-line
+profile $T(x, 0) = x$ behaves the same way: its curvature is zero, so the
+interior does not move at first, but the ends must bend flat immediately,
+so a sloped line is not a steady state of an insulated rod.
+
+\begin{figure}
+  \centering
+  \pview[time=23.5, width=0.85]
+  \caption{Starting from $\sin x$: the dashed curve $\sin(x)e^{-t}$ (ends
+    held at $0$) and the insulated rod (orange), whose ends are flat and
+    which tends to the average $2/\pi$.}
+  \label{fig:boundary}
+\end{figure}
+
+\section{Linearity: adding solutions}\label{sec:linearity}
+The heat equation is \emph{linear}: if $T_1$ and $T_2$ are solutions and
+$c_1, c_2$ are constants, then
+\begin{align*}
+  \frac{\partial}{\partial t}(c_1 T_1 + c_2 T_2)
+  &= c_1 \alpha \frac{\partial^2 T_1}{\partial x^2} + c_2 \alpha \frac{\partial^2 T_2}{\partial x^2} \\
+  &= \alpha \frac{\partial^2}{\partial x^2}(c_1 T_1 + c_2 T_2),
+\end{align*}
+because derivatives respect sums and constant multiples. The insulated
+boundary condition is linear too (a sum of functions with zero slope at
+the ends has zero slope there). So every finite combination
+\begin{equation}\label{eq:sum}
+  T(x, t) = a_0 + \sum_{n=1}^{N} a_n \cos\!\Big(\frac{n\pi x}{L}\Big)\,
+  e^{-\alpha (n\pi/L)^2 t}
+\end{equation}
+solves both the PDE and the boundary condition, and its initial profile is
+$a_0 + \sum a_n \cos(n\pi x / L)$. Each wave decays on its own schedule,
+untouched by the others.
+
+Seen as surfaces over the $(x, t)$-plane (Figure~\ref{fig:sum}), the
+solution $\cos(x) e^{-t}$ is a gentle sheet that sinks slowly as $t$
+grows, $\tfrac12 \cos(3x) e^{-9t}$ is a rippled sheet that flattens almost
+immediately, and their sum is the surface whose height is the sum of the
+two heights. The white slice moving back in time is the rod's profile at
+one moment: early on it shows both waves, later only the slow one.
+
+\textbf{Worked example.} With $L = \pi$ and $\alpha = 1$, start from
+$T(x, 0) = 3 + 2\cos x - \cos 3x$. Then
+\[
+  T(x, t) = 3 + 2 e^{-t}\cos x - e^{-9t}\cos 3x .
+\]
+At the left end at $t = 0.5$: $T(0, 0.5) = 3 + 2e^{-0.5} - e^{-4.5}
+\approx 3 + 1.2131 - 0.0111 = 4.2020$, compared with $4$ at $t = 0$. The
+end warmed, because the cold dip of $-\cos 3x$ there vanished quickly. As
+$t \to \infty$ every wave dies and $T \to 3$, the average starting
+temperature, as conservation of heat in an insulated rod demands.
+
+\begin{figure}
+  \centering
+  \pview[time=40, width=0.85]
+  \caption{The solution $\cos(x)e^{-t} + \tfrac12\cos(3x)e^{-9t}$ over
+    $0 \le x \le \pi$, $0 \le t \le 1.5$, with a slice at one moment.}
+  \label{fig:sum}
+\end{figure}
+
+\section{Toward arbitrary initial conditions}\label{sec:fourier}
+The method so far handles any initial profile that is a finite sum of
+allowed cosines. The profile from Chapter~2 is not one: two rods at
+temperatures $1$ and $-1$ pressed together give a step, $f(x) = 1$ for
+$x < \pi/2$ and $-1$ for $x > \pi/2$ (with $L = \pi$). No finite sum of
+smooth cosines has a jump.
+
+An \emph{infinite} sum can. With the coefficients
+$a_n = \frac{4}{n\pi}\sin\frac{n\pi}{2}$, that is,
+\begin{equation}\label{eq:step}
+  f(x) = \frac{4}{\pi}\Big(\cos x - \frac{\cos 3x}{3} + \frac{\cos 5x}{5}
+  - \frac{\cos 7x}{7} + \cdots\Big),
+\end{equation}
+the partial sums close in on the step (Figure~\ref{fig:step}). Near the
+jump they overshoot by about $9\%$ of its height, an overshoot (the Gibbs
+phenomenon) that narrows as terms are added but never shrinks. Away from
+the jump the convergence is real: at $x = 0$ the series is
+$\frac{4}{\pi}(1 - \frac13 + \frac15 - \cdots) = \frac{4}{\pi}\cdot
+\frac{\pi}{4} = 1$, Leibniz's series in disguise.
+
+Granting \eqref{eq:step}, linearity solves the heat equation for the step
+at once: attach to each wave its decay factor,
+\[
+  T(x, t) = \frac{4}{\pi}\sum_{n \text{ odd}}
+  \frac{(-1)^{(n-1)/2}}{n} \cos(nx)\, e^{-\alpha n^2 t}.
+\]
+The jump is made of high frequencies, which fade first, so the corner
+rounds off within a moment and soon only the $\cos x$ term is visible
+(the end of the scene). Two questions remain, and
+they are the subject of Chapter~4: where the coefficients $4/(n\pi)$ come
+from, and which functions can be written as such series at all.
+
+\begin{figure}
+  \centering
+  \pview[time=50.5, width=0.85]
+  \caption{Partial sums of the cosine series of the step, with the rod
+    coloured by temperature below.}
+  \label{fig:step}
+\end{figure}
+
+\section*{Exercises}
+\pgproblem{decay-half-life}
+\pgproblem{allowed-frequencies}
+\pgproblem{end-piece}
+\pgproblem{superposition}
+
+\end{document}
