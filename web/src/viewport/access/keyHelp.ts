@@ -18,6 +18,7 @@ export function keyHelp({ camera, tools }: { camera: boolean; tools: boolean }):
   }
   rows.push(
     { keys: ['Space'], action: 'Play or pause' },
+    { keys: ['C'], action: 'Subtitles on or off (narrated scenes)' },
     { keys: [',', '.'], action: 'Step back, forward one frame' },
     { keys: ['[', ']'], action: 'Seek back, forward one second' },
   );

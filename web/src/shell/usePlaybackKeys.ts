@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useEngine } from '../engine/react';
+import { narrationSettings } from '../narration/settings';
 
 /** Keys typed here belong to someone else: editors, form fields, buttons and links. */
 function ownedByTarget(target: EventTarget | null, key: string): boolean {
@@ -10,7 +11,7 @@ function ownedByTarget(target: EventTarget | null, key: string): boolean {
 
 /**
  * Space toggles playback; the arrow keys step one frame and Home/End jump
- * to the ends of the timeline. Inactive while `enabled` is false.
+ * to the ends of the timeline; C toggles a narrated scene's subtitles. Inactive while `enabled` is false.
  */
 export function usePlaybackKeys(enabled: boolean) {
   const engine = useEngine();
@@ -44,6 +45,11 @@ export function usePlaybackKeys(enabled: boolean) {
           break;
         case 'End':
           seek(info.duration);
+          break;
+        case 'c':
+        case 'C':
+          if (engine.getState().narration === null) return;
+          narrationSettings.set({ subtitles: !narrationSettings.get().subtitles });
           break;
         default:
           return;

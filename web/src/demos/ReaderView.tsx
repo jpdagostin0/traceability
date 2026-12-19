@@ -5,6 +5,7 @@ import { formatSeconds } from '../shell/format';
 import { Timeline } from '../shell/Timeline';
 import { KeyboardHelp } from '../viewport/access/KeyboardHelp';
 import { RenderRegion } from '../viewport/access/RenderRegion';
+import { NarrationControls, NarrationOverlay } from '../narration/NarrationOverlay';
 import { ParamsPanel } from '../viewport/ParamsPanel';
 import { RenderStatus } from '../viewport/RenderStatus';
 
@@ -47,6 +48,7 @@ export function ReaderView({ title, description }: { title: string; description:
         <RenderRegion hostRef={host} className="demos-view-host" title={title} description={description} testId="render-region" />
         <RenderStatus fallback="The text and its live values still follow the timeline." problems />
         <ParamsPanel />
+        <NarrationOverlay />
       </div>
       <div className="demos-view-controls">
         <button
@@ -68,6 +70,7 @@ export function ReaderView({ title, description }: { title: string; description:
         <button type="button" className="btn btn-icon" onClick={() => engine.resetCamera()} title="Reset the camera" aria-label="Reset the camera">
           <i className="bi bi-arrow-counterclockwise" aria-hidden />
         </button>
+        <NarrationControls />
         <KeyboardHelp placement="above" />
       </div>
     </div>
