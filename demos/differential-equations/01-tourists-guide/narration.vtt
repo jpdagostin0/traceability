@@ -1,0 +1,52 @@
+WEBVTT
+
+00:00.200 --> 00:03.000
+Take d x d t equals k x.
+
+00:03.200 --> 00:05.600
+Each dash is the slope it demands.
+
+00:05.800 --> 00:07.200
+Solutions follow the dashes.
+
+00:07.300 --> 00:10.500
+Each is x zero e to the k t.
+
+00:10.600 --> 00:14.200
+Now three pendulums, released from 20, 90, and 160 degrees.
+
+00:14.600 --> 00:17.600
+Below, each angle is graphed against time.
+
+00:18.000 --> 00:21.400
+The wide red swing has the longest period.
+
+00:21.600 --> 00:24.400
+The small-angle cosine drifts away from red.
+
+00:25.600 --> 00:28.600
+Now plot angle across and angular velocity up.
+
+00:28.800 --> 00:32.000
+Each swing traces a closed loop.
+
+00:32.200 --> 00:34.400
+The arrows give every state's velocity.
+
+00:34.600 --> 00:37.800
+Add friction, and the arrows lean inward.
+
+00:38.000 --> 00:41.800
+Now every loop becomes a spiral toward rest.
+
+00:43.000 --> 00:46.000
+A computer steps along the arrows.
+
+00:46.200 --> 00:48.800
+Big steps of point three drift outward.
+
+00:49.000 --> 00:51.600
+The white curve is the true path.
+
+00:52.000 --> 00:55.600
+As the step shrinks, yellow meets white.
