@@ -1,0 +1,46 @@
+WEBVTT
+
+00:00.200 --> 00:02.000
+A square of side x.
+
+00:02.100 --> 00:04.900
+Nudge x by d x: two yellow strips.
+
+00:05.000 --> 00:07.000
+The red corner hardly matters.
+
+00:07.100 --> 00:09.300
+The derivative is two x.
+
+00:09.400 --> 00:12.300
+A cube of side x: volume x cubed.
+
+00:12.400 --> 00:15.200
+Three yellow slabs of x squared d x.
+
+00:15.500 --> 00:19.000
+The red rods and the purple corner shrink much faster.
+
+00:19.200 --> 00:22.300
+So x cubed has derivative three x squared.
+
+00:24.300 --> 00:27.600
+Next, one over x: width x, area always one.
+
+00:27.800 --> 00:29.900
+Widen it: yellow strip gained.
+
+00:30.000 --> 00:33.600
+Red strip lost. Slope: minus one over x squared.
+
+00:33.900 --> 00:37.200
+Last, sine theta on the unit circle, in green.
+
+00:37.400 --> 00:40.000
+Nudge theta by d theta, in yellow.
+
+00:40.000 --> 00:42.800
+The red rise nears cosine theta d theta.
+
+00:42.900 --> 00:45.900
+So the derivative of sine is cosine.
