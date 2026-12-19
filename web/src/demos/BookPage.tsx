@@ -41,15 +41,27 @@ export function BookPage({ book }: { book: Series }) {
         )}
       </section>
       <footer className="demos-license" data-testid="book-attribution">
-        Adapted from {book.credit} by Grant Sanderson, with scene code from{' '}
-        <a href="https://github.com/3b1b/videos" {...external}>
-          3b1b/videos
-        </a>{' '}
-        (
-        <a href={license.url} {...external}>
-          {license.name}
-        </a>
-        ). Text and scenes rewritten for Traceability; every chapter names the video and files it adapts.
+        {book.credit ? (
+          <>
+            Adapted from {book.credit} by Grant Sanderson, with scene code from{' '}
+            <a href="https://github.com/3b1b/videos" {...external}>
+              3b1b/videos
+            </a>{' '}
+            (
+            <a href={license.url} {...external}>
+              {license.name}
+            </a>
+            ). Text and scenes rewritten for Traceability; every chapter names the video and files it adapts.
+          </>
+        ) : (
+          <>
+            Written for Traceability (
+            <a href={license.url} {...external}>
+              {license.name}
+            </a>
+            ).
+          </>
+        )}
       </footer>
     </div>
   );

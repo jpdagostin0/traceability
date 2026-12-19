@@ -28,7 +28,10 @@ export function checkChapter(seriesId: string, slug: string, json: unknown): { m
   if (!parsed.success) return { problem: `meta.json: ${z.prettifyError(parsed.error)}` };
   const meta = parsed.data;
   if (meta.series !== seriesId) return { problem: `meta.json names the series ${meta.series}` };
-  if (!series.some((s) => s.id === seriesId)) return { problem: `the series ${seriesId} is not in series.json` };
+  const book = series.find((s) => s.id === seriesId);
+  if (!book) return { problem: `the series ${seriesId} is not in series.json` };
+  if (book.credit && (!meta.sources || !meta.video)) return { problem: 'meta.json: an adapted chapter needs its sources and video' };
+  if (!book.credit && (meta.sources || meta.video)) return { problem: 'meta.json: sources and video belong to adapted books (with a credit)' };
   if (Number(slugPattern.exec(slug)?.[1]) !== meta.order) {
     return { problem: 'the folder name must be the two-digit order, a dash and a slug' };
   }

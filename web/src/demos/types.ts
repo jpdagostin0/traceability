@@ -25,10 +25,10 @@ export const chapterMeta = z.object({
   /** One sentence describing what the scene shows: the render's text alternative for screen readers. */
   description: text.max(240),
   level: z.enum(levels),
-  /** The 3b1b/videos files the chapter adapts. */
-  sources: z.array(z.object({ file: text, url: link('https://github.com/3b1b/videos/') })).min(1),
-  /** The 3Blue1Brown video the chapter follows. */
-  video: z.object({ title: text, url: link('https://www.youtube.com/') }),
+  /** The 3b1b/videos files the chapter adapts; required in books with a `credit`, absent in original ones. */
+  sources: z.array(z.object({ file: text, url: link('https://github.com/3b1b/videos/') })).min(1).optional(),
+  /** The 3Blue1Brown video the chapter follows; required in books with a `credit`, absent in original ones. */
+  video: z.object({ title: text, url: link('https://www.youtube.com/') }).optional(),
   /** The moment the gallery card shows; without a camera the scene's keyframes decide. */
   thumbnail: z.object({ time: number.refine((t) => t >= 0, 'must not be negative'), camera: cameraPose.optional() }),
   draft: z.boolean().optional(),
@@ -47,8 +47,8 @@ export const seriesList = z.array(
     description: text,
     /** Two or three sentences for the book's landing page. */
     intro: text,
-    /** What the book adapts, completing "Adapted from …, by Grant Sanderson". */
-    credit: text,
+    /** What the book adapts, completing "Adapted from …, by Grant Sanderson"; absent for a book written for Traceability. */
+    credit: text.optional(),
     /** The folder of the chapter whose thumbnail is the book's cover; the first chapter's without it. */
     cover: z.string().regex(slugPattern).optional(),
     /** The YouTube playlist the series follows. */
@@ -56,6 +56,11 @@ export const seriesList = z.array(
   }),
 );
 export type Series = z.infer<typeof seriesList>[number];
+
+/** Where an adapted chapter comes from; null for a chapter written for Traceability. */
+export function adaptation(meta: ChapterMeta): { sources: NonNullable<ChapterMeta['sources']>; video: NonNullable<ChapterMeta['video']> } | null {
+  return meta.sources && meta.video ? { sources: meta.sources, video: meta.video } : null;
+}
 
 /** A chapter in the catalogue: its metadata and where it lives. */
 export interface Chapter {

@@ -13,13 +13,27 @@ import { OpenInPlayground } from "./OpenInPlayground";
 import { ReaderSplit } from "./ReaderSplit";
 import { ReaderView } from "./ReaderView";
 import { chapterScene } from "./scene";
-import { license, type Chapter, type ChapterContent } from "./types";
+import { adaptation, license, type Chapter, type ChapterContent } from "./types";
 
 const external = { target: "_blank", rel: "noopener noreferrer" } as const;
 
 /** "Adapted from …": the video, the source files and the licence, under every chapter. */
 function Attribution({ chapter }: { chapter: Chapter }) {
-  const { video, sources } = chapter.meta;
+  const adapted = adaptation(chapter.meta);
+  if (!adapted) {
+    return (
+      <footer className="demos-attribution" data-testid="demo-attribution">
+        <p>
+          Written for Traceability (
+          <a href={license.url} {...external}>
+            {license.name}
+          </a>
+          ).
+        </p>
+      </footer>
+    );
+  }
+  const { video, sources } = adapted;
   return (
     <footer className="demos-attribution" data-testid="demo-attribution">
       <p>

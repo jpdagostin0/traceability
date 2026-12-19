@@ -1,10 +1,11 @@
 import { demosHref } from '../shell/route';
 import { ChapterPicture } from './ChapterPicture';
-import type { Chapter } from './types';
+import { adaptation, type Chapter } from './types';
 
 /** A chapter card: thumbnail, number, level, title, summary and the source it adapts. */
 export function ChapterCard({ chapter, signal }: { chapter: Chapter; signal: AbortSignal }) {
   const { meta } = chapter;
+  const adapted = adaptation(meta);
   return (
     <a className="demos-card" href={demosHref(chapter)} data-testid={`demo-card-${chapter.series}-${chapter.slug}`}>
       <ChapterPicture chapter={chapter} signal={signal} />
@@ -16,9 +17,11 @@ export function ChapterCard({ chapter, signal }: { chapter: Chapter; signal: Abo
         </div>
         <h3 className="demos-card-title">{meta.title}</h3>
         <p className="demos-card-summary">{meta.summary}</p>
-        <p className="demos-card-source">
-          <i className="bi bi-youtube" aria-hidden /> Adapted from 3Blue1Brown · {meta.sources.map((s) => s.file).join(', ')}
-        </p>
+        {adapted && (
+          <p className="demos-card-source">
+            <i className="bi bi-youtube" aria-hidden /> Adapted from 3Blue1Brown · {adapted.sources.map((s) => s.file).join(', ')}
+          </p>
+        )}
       </div>
     </a>
   );

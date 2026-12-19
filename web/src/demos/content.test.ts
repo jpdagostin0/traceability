@@ -65,6 +65,7 @@ describe('demos', () => {
     };
     expect(problem(meta)).toBeNull();
     expect(problem({ ...meta, sources: [] })).toMatch(/sources/);
+    expect(problem({ ...meta, sources: undefined })).toMatch(/sources/);
     expect(problem({ ...meta, video: { title: 'x', url: 'https://example.com/' } })).toMatch(/video/);
     expect(problem({ ...meta, order: meta.order + 1 })).toMatch(/folder name/);
     expect(problem({ ...meta, series: 'calculus' })).toMatch(/series/);
@@ -78,10 +79,11 @@ describe('demos', () => {
       });
 
       it('has its text and scene, both attributed', () => {
+        const adapted = Boolean(series.find((s) => s.id === folder.series)?.credit);
         for (const file of ['chapter.tex', 'scene.lua']) {
           const text = readFileSync(join(folder.dir, file), 'utf8');
           // The header comment travels with the files when the chapter is opened as a project.
-          expect(text.slice(0, 600), file).toContain('3Blue1Brown');
+          if (adapted) expect(text.slice(0, 600), file).toContain('3Blue1Brown');
           expect(text.slice(0, 600), file).toContain(license.name);
         }
         expect(readFileSync(join(folder.dir, 'chapter.tex'), 'utf8')).toContain('\\begin{document}');

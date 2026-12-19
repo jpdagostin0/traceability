@@ -48,7 +48,7 @@ export function Gallery() {
         </div>
       </section>
       <footer className="demos-license">
-        The chapters adapt 3Blue1Brown's videos by Grant Sanderson and the scene code in{' '}
+        Most chapters adapt 3Blue1Brown's videos by Grant Sanderson and the scene code in{' '}
         <a href="https://github.com/3b1b/videos" {...external}>
           3b1b/videos
         </a>
