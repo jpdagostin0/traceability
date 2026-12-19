@@ -19,10 +19,12 @@ for _, part in ipairs({
   '11-piecewise-constant-car', '12-piecewise-constant-intervals', '13-dont-know-how-to-handle-non-constant',
   '14-piecewise-constant-any-height', '15-car-journey-approximation', '16-less-wrong-car-journey-approximation',
   '17-piecewise-constant-integral', '18-tell-me-thats-not-surprising', '19-piecewise-constant-label-integral',
+  '20-how-does-this-help', '21-area-under-a-curve', '22-alt-area-under-curve', '23-chapter1-wrapper',
+  '24-area-is-derivative', '25-direct-interpretation-of-ds-dt', '26-area-is-derivative-nudge',
 }) do
   require('parts.' .. part)(scene)
 end
 
-scene:sync(510)
+scene:sync(678)
 
 scene:install()
