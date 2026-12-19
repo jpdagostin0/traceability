@@ -209,3 +209,267 @@ And yet, the value that those approximations approach can be described so simply
 
 08:49.335 --> 08:57.030
 This expression is called an integral of v of t, since it brings all of its values together, it integrates them.
+
+08:58.260 --> 09:01.020
+Now at this point, you could say, how does this help?
+
+09:01.440 --> 09:10.640
+You've just reframed one hard question, finding how far the car has traveled, into an equally hard problem, finding the area between this graph and the horizontal axis.
+
+09:12.080 --> 09:13.019
+And you'd be right.
+
+09:13.460 --> 09:22.440
+If the velocity-distance duo was the only thing we cared about, most of this video, with all the area under a curve nonsense, would be a waste of time.
+
+09:22.860 --> 09:25.460
+We could just skip straight ahead to finding an antiderivative.
+
+09:26.200 --> 09:35.550
+But finding the area between a function's graph and the horizontal axis is somewhat of a common language for many disparate problems that can be
+
+09:35.550 --> 09:40.323
+broken down and approximated as the sum of a large number of small things.
+
+09:41.496 --> 09:57.110
+You'll see more in the next video, but for now I'll just say in the abstract that understanding how to interpret and how to compute the area under a graph is a very general problem-solving tool.
+
+09:57.800 --> 10:07.520
+In fact, the first video of this series already covered the basics of how this works, but now that we have more of a background with derivatives, we can take this idea to its completion.
+
+10:08.520 --> 10:13.780
+For a velocity example, think of this right endpoint as a variable, capital T.
+
+10:15.982 --> 10:26.953
+So we're thinking of this integral of the velocity function between 0 and T, the area under this curve between those inputs, as a function where the upper bound is the variable.
+
+10:27.919 --> 10:33.485
+That area represents the distance the car has travelled after T seconds, right?
+
+10:34.037 --> 10:36.245
+So in reality, this is a distance vs.
+
+10:36.314 --> 10:38.522
+time function, s of t.
+
+10:39.235 --> 10:42.593
+Now ask yourself, what is the derivative of that function?
+
+10:45.614 --> 10:57.100
+On the one hand, a tiny change in distance over a tiny change in time is velocity, that is what velocity means.
+
+10:57.940 --> 11:05.280
+But there's another way to see this, purely in terms of this graph and this area, which generalizes a lot better to other integral problems.
+
+11:06.400 --> 11:14.800
+A slight nudge of dt to the input causes that area to increase, some little ds represented by the area of this sliver.
+
+11:15.840 --> 11:22.040
+The height of that sliver is the height of the graph at that point, v of t, and its width is dt.
+
+11:22.880 --> 11:33.780
+And for small enough dt, we can basically consider that sliver to be a rectangle, so this little bit of added area, ds, is approximately equal to v of t times dt.
+
+11:34.760 --> 11:44.780
+And because that's an approximation that gets better and better for smaller dt, the derivative of that area function, ds, dt, at this point equals vt,
+
+11:44.780 --> 11:49.100
+the value of the velocity function at whatever time we started on.
+
+11:50.080 --> 11:52.360
+And that right there is a super general argument.
+
+11:52.360 --> 11:59.640
+The derivative of any function giving the area under a graph like this is equal to the function for the graph itself.
+
+12:01.840 --> 12:07.540
+So, if our velocity function is t times 8-t, what should s be?
+
+12:08.240 --> 12:11.800
+What function of t has a derivative of t times 8-t?
+
+12:13.440 --> 12:20.100
+It's easier to see if we expand this out, writing it as 8t minus t squared, and then we can just take each part one at a time.
+
+12:20.780 --> 12:24.020
+What function has a derivative of 8t?
+
+12:25.340 --> 12:35.400
+We know that the derivative of t squared is 2t, so if we just scale that up by a factor of 4, we can see that the derivative of 4t squared is 8t.
+
+12:36.120 --> 12:41.660
+And for that second part, what kind of function do you think might have negative t squared as a derivative?
+
+12:43.300 --> 12:50.880
+Using the power rule again, we know that the derivative of a cubic term, t cubed, gives us a square term, 3t squared.
+
+12:51.580 --> 12:57.320
+So if we just scale that down by a third, the derivative of 1 third t cubed is exactly t squared.
+
+12:58.020 --> 13:04.120
+And then making that negative, we'd see that negative 1 third t cubed has a derivative of negative t squared.
+
+13:05.280 --> 13:14.020
+Therefore, the antiderivative of our function, 8t minus t squared, is 4t squared minus 1 third t cubed.
+
+13:15.607 --> 13:17.592
+But there's a slight issue here.
+
+13:17.962 --> 13:25.508
+We could add any constant we want to this function, and its derivative is still 8t minus t squared.
+
+13:26.431 --> 13:29.523
+The derivative of a constant always goes to zero.
+
+13:30.280 --> 13:38.920
+And if you were to graph s of t, you could think of this in the sense that moving a graph of a distance function up and down does nothing to affect its slope at every input.
+
+13:39.740 --> 13:52.640
+So in reality, there's actually infinitely many different possible antiderivative functions, and every one of them looks like 4t squared minus 1 third t cubed plus c, for some constant c.
+
+13:53.680 --> 14:02.260
+But there is one piece of information we haven't used yet that will let us zero in on which antiderivative to use, the lower bound of the integral.
+
+14:03.515 --> 14:10.277
+This integral has to be zero when we drag that right endpoint all the way to the left endpoint, right?
+
+14:10.762 --> 14:17.385
+The distance travelled by the car between 0 seconds and 0 seconds is… well, zero.
+
+14:18.680 --> 14:24.820
+So as we found, the area as a function of capital T is an antiderivative for the stuff inside.
+
+14:25.580 --> 14:34.260
+And to choose what constant to add to this expression, you subtract off the value of that antiderivative function at the lower bound.
+
+14:35.260 --> 14:42.700
+If you think about it for a moment, that ensures that the integral from the lower bound to itself will indeed be zero.
+
+14:44.840 --> 14:50.340
+As it so happens, when you evaluate the function we have here at t equals zero, you get zero.
+
+14:51.020 --> 14:54.100
+So in this specific case, you don't need to subtract anything off.
+
+14:55.080 --> 15:06.040
+For example, the total distance travelled during the full 8 seconds is this expression evaluated at t equals 8, which is 85.33 minus 0.
+
+15:06.040 --> 15:09.160
+So the answer as a whole is 85.33.
+
+15:10.280 --> 15:14.560
+But a more typical example would be something like the integral between 1 and 7.
+
+15:15.300 --> 15:21.120
+That's the area pictured here, and it represents the distance travelled between 1 second and 7 seconds.
+
+15:23.580 --> 15:31.780
+What you do is evaluate the antiderivative we found at the top bound, 7, and subtract off its value at the bottom bound, 1.
+
+15:33.000 --> 15:37.260
+Notice, by the way, it doesn't matter which antiderivative we chose here.
+
+15:37.660 --> 15:43.660
+If for some reason it had a constant added to it, like 5, that constant would cancel out.
+
+15:45.100 --> 15:57.100
+More generally, any time you want to integrate some function, and remember, you think of that as adding up values f of x times dx for inputs in a certain range,
+
+16:01.803 --> 16:06.900
+and then asking what is that sum approach as dx approaches 0.
+
+16:07.760 --> 16:17.640
+The first step to evaluating that integral is to find an antiderivative, some other function, capital F, whose derivative is the thing inside the integral.
+
+16:18.900 --> 16:26.040
+Then the integral equals this antiderivative evaluated at the top bound minus its value at the bottom bound.
+
+16:26.920 --> 16:31.560
+And this fact right here that you're staring at is the fundamental theorem of calculus.
+
+16:32.340 --> 16:35.360
+And I want you to appreciate something kind of crazy about this fact.
+
+16:35.940 --> 16:45.960
+The integral, the limiting value for the sum of all these thin rectangles, takes into account every single input on the continuum, from the lower bound to the upper bound.
+
+16:46.380 --> 16:49.940
+That's why we use the word integrate, it brings them all together.
+
+16:50.980 --> 16:58.680
+And yet, to actually compute it using an antiderivative, you only look at two inputs, the top bound and the bottom bound.
+
+16:59.520 --> 17:00.681
+It almost feels like cheating.
+
+17:01.040 --> 17:09.240
+Finding the antiderivative implicitly accounts for all the information needed to add up the values between those two bounds.
+
+17:10.020 --> 17:11.440
+That's just crazy to me.
+
+17:12.780 --> 17:19.500
+This idea is deep, and there's a lot packed into this whole concept, so let's recap everything that just happened, shall we?
+
+17:20.320 --> 17:24.680
+We wanted to figure out how far a car goes just by looking at the speedometer.
+
+17:25.460 --> 17:28.320
+And what makes that hard is that velocity is always changing.
+
+17:29.179 --> 17:39.580
+If you approximate velocity to be constant on multiple different intervals, you could figure out how far the car goes on each interval with multiplication, and then add all of those up.
+
+17:40.540 --> 17:48.880
+Better and better approximations for the original problem correspond to collections of rectangles whose aggregate area is closer and closer to
+
+17:48.880 --> 17:53.080
+being the area under this curve between the start time and the end time.
+
+17:53.080 --> 18:01.240
+So that area under the curve is actually the precise distance traveled for the true nowhere constant velocity function.
+
+18:02.700 --> 18:21.090
+If you think of that area as a function itself, with a variable right endpoint, you can deduce that the derivative of that area function must equal the height of the graph at every point.
+
+18:22.138 --> 18:23.744
+And that's really the key right there.
+
+18:23.860 --> 18:30.500
+It means that to find a function giving this area, you ask, what function has v of t as a derivative?
+
+18:31.740 --> 18:39.773
+There are actually infinitely many antiderivatives of a given function, since you can always just add some constant without affecting the derivative,
+
+18:39.773 --> 18:46.200
+so you account for that by subtracting off the value of whatever antiderivative function you choose at the bottom bound.
+
+18:47.360 --> 18:53.080
+By the way, one important thing to bring up before we leave is the idea of negative area.
+
+18:54.188 --> 19:04.088
+What if the velocity function was negative at some point, meaning the car goes backwards?
+
+19:05.760 --> 19:15.180
+It's still true that a tiny distance traveled ds on a little time interval is about equal to the velocity at that time multiplied by the tiny change in time.
+
+19:15.740 --> 19:22.820
+It's just that the number you'd plug in for velocity would be negative, so the tiny change in distance is negative.
+
+19:23.900 --> 19:32.697
+In terms of our thin rectangles, if a rectangle goes below the horizontal axis, like this, its area represents a bit of distance traveled backwards,
+
+19:32.697 --> 19:41.200
+so if what you want in the end is to find a distance between the car's start point and its end point, this is something you'll want to subtract.
+
+19:42.160 --> 19:43.940
+And that's generally true of integrals.
+
+19:44.460 --> 19:52.080
+Whenever a graph dips below the horizontal axis, the area between that portion of the graph and the horizontal axis is counted as negative.
+
+19:53.100 --> 20:01.280
+What you'll commonly hear is that integrals don't measure area per se, they measure the signed area between the graph and the horizontal axis.
+
+20:02.780 --> 20:11.860
+Next up, I'm going to bring up more context where this idea of an integral and area under curves comes up, along with some other intuitions for this fundamental theorem of calculus.
