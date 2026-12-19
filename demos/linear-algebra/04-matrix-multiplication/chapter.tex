@@ -1,6 +1,8 @@
 % Adapted from 3Blue1Brown's "Matrix multiplication as composition"
-% (Essence of Linear Algebra, chapter 4, by Grant Sanderson).
-% CC BY-NC-SA 4.0, see demos/LICENSE.
+% (Essence of Linear Algebra, chapter 4, by Grant Sanderson; scenes in
+% _2016/eola/chapter4.py of github.com/3b1b/videos). The scene (parts/) is a
+% port of that file's scenes and narration.vtt is the video's captions
+% retimed onto it. CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -33,8 +35,8 @@ so the overall effect is a linear transformation. It is called the
 \emph{composition} of the two.
 
 Like every linear transformation, the composition is described by where
-$\hat\imath$ and $\hat\jmath$ end up. Follow them through the scene's first
-segment (Figure~\ref{fig:rot-shear}). The rotation takes $\hat\imath$ to
+$\hat\imath$ and $\hat\jmath$ end up. Follow them through the rotation and the
+shear (Figure~\ref{fig:rot-shear}). The rotation takes $\hat\imath$ to
 $(0, 1)$, and the shear takes $(0, 1)$ to $(1, 1)$. The rotation takes
 $\hat\jmath$ to $(-1, 0)$, which the shear leaves alone, since it only slides
 points sideways by their height. So the composition has the matrix
@@ -42,11 +44,11 @@ points sideways by their height. So the composition has the matrix
   \begin{bmatrix} 1 & -1 \\ 1 & 0 \end{bmatrix}.
 \end{equation}
 Applying this single matrix in one motion produces exactly the same final
-grid, as the second segment of the scene shows (Figure~\ref{fig:one-step}).
+grid (Figure~\ref{fig:one-step}).
 
 \begin{figure}
   \centering
-  \pview[time=10.5, width=0.9]
+  \pview[time=181, width=0.9]
   \caption{After the rotation and then the shear, $\hat\imath$ sits at
     $(1, 1)$ and $\hat\jmath$ at $(-1, 0)$.}
   \label{fig:rot-shear}
@@ -54,7 +56,7 @@ grid, as the second segment of the scene shows (Figure~\ref{fig:one-step}).
 
 \begin{figure}
   \centering
-  \pview[time=18.5, width=0.9]
+  \pview[time=190, width=0.9]
   \caption{The composite matrix applied in one motion gives the same grid.}
   \label{fig:one-step}
 \end{figure}
@@ -113,15 +115,15 @@ $-2\,(0, 1) + 0\,(2, 0) = (0, -2)$. Hence
     \begin{bmatrix} 1 & -2 \\ 1 & 0 \end{bmatrix}
   = \begin{bmatrix} 2 & 0 \\ 1 & -2 \end{bmatrix},
 \]
-which agrees with \eqref{eq:rule}. The third segment of the scene performs
-the two steps; the labels give the basis vectors' positions after each one
-(Figure~\ref{fig:numeric}).
+which agrees with \eqref{eq:rule}. The scene first plays the two steps
+(Figure~\ref{fig:numeric}), then works out each column from the numbers.
 
 \begin{figure}
   \centering
-  \pview[time=32, width=0.9]
+  \pview[time=305.5, width=0.9]
   \caption{$M_1$ and then $M_2$: $\hat\imath$ ends at $(2, 1)$ and
-    $\hat\jmath$ at $(0, -2)$, the columns of $M_2 M_1$.}
+    $\hat\jmath$ at $(0, -2)$, the columns of $M_2 M_1$, still unknown
+    on the right.}
   \label{fig:numeric}
 \end{figure}
 
@@ -147,7 +149,7 @@ to multiply anything out.
 
 \begin{figure}
   \centering
-  \pview[time=45, width=0.9]
+  \pview[time=493.5, width=0.9]
   \caption{Shear first, then rotation: $\hat\imath$ ends at $(0, 1)$ and
     $\hat\jmath$ at $(-1, 1)$, a different result.}
   \label{fig:other-order}
