@@ -1,0 +1,33 @@
+{
+  "title": "Differential equations, a tourist's guide",
+  "series": "differential-equations",
+  "order": 1,
+  "summary": "Equations that describe change: slope fields, the pendulum, phase space and its vector field, and Euler's method for the many equations no formula solves.",
+  "description": "A slope field fills with exponential curves; three pendulums swing above their angle graphs; their motions become loops and then spirals in a plane of arrows; a yellow polygon of Euler steps closes in on the true path.",
+  "level": "introductory",
+  "sources": [
+    {
+      "file": "_2019/diffyq/part1/pendulum.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part1/pendulum.py"
+    },
+    {
+      "file": "_2019/diffyq/part1/phase_space.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part1/phase_space.py"
+    },
+    {
+      "file": "_2019/diffyq/part1/staging.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part1/staging.py"
+    },
+    {
+      "file": "_2019/diffyq/part1/wordy_scenes.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part1/wordy_scenes.py"
+    }
+  ],
+  "video": {
+    "title": "Differential equations, a tourist's guide | DE1",
+    "url": "https://www.youtube.com/watch?v=p_di4Zn4wz4"
+  },
+  "thumbnail": {
+    "time": 40
+  }
+}

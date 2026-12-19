@@ -1,0 +1,41 @@
+## Adapted from 3Blue1Brown's "Differential equations, a tourist's guide"
+## (DE1). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Vector');
+$a = list_random(0.5, 1, 2, 3);
+$b = list_random(0.5, 1, 2, 4);
+$x0 = random(1, 4, 1);
+$arrow = Vector(0, -$b * $x0);
+$ymax = Compute("$x0 sqrt($b/$a)");
+
+BEGIN_PGML
+Two feelings [`x(t)`] and [`y(t)`] follow
+[`\dot x = [$a]\,y`] and [`\dot y = -[$b]\,x`], starting at
+[`(x, y) = ([$x0], 0)`]. Enter vectors like [|<1, 2>|].
+
+The arrow of the vector field at the starting state: [_]{$arrow}{12}
+
+The solution runs around a closed curve [`[$b]\,x^2 + [$a]\,y^2 = C`].
+The largest value [`|y|`] reaches on it: [_]{$ymax}{12}
+END_PGML
+
+BEGIN_PGML_HINT
+The arrow at [`(x, y)`] is [`(\dot x, \dot y)`]. To see that
+[`[$b]\,x^2 + [$a]\,y^2`] stays constant, differentiate it along a
+solution. The constant [`C`] comes from the starting state, and [`|y|`] is
+largest where [`x = 0`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+At [`([$x0], 0)`]: [`\dot x = [$a] \cdot 0 = 0`] and
+[`\dot y = -[$b] \cdot [$x0]`], so the arrow is [`[$arrow]`].
+Along a solution
+[`\tfrac{d}{dt}\bigl([$b]x^2 + [$a]y^2\bigr) = 2\cdot[$b]\,x\cdot[$a]\,y + 2\cdot[$a]\,y\cdot(-[$b]\,x) = 0`],
+so [`C = [$b] \cdot [$x0]^2`]. With [`x = 0`],
+[`[$a]\,y^2 = C`] gives [`|y| = [$x0]\sqrt{[$b]/[$a]} \approx [$ymax]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

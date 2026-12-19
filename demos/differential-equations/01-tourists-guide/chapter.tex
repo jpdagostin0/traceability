@@ -1,0 +1,239 @@
+% Adapted from 3Blue1Brown's "Differential equations, a tourist's guide |
+% DE1". CC BY-NC-SA 4.0, see demos/LICENSE.
+\documentclass{article}
+\usepackage{amsmath}
+
+\title{Differential Equations, a Tourist's Guide}
+\author{Differential Equations, Chapter 1}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+A differential equation does not say what a quantity is; it says how the
+quantity changes, given the state it is in now. This chapter tours the main
+ideas of the subject with one running example, the pendulum. Its equation
+is easy to write down and has no solution in elementary functions, which is
+the typical situation. We will understand it anyway: by packing everything
+the equation needs into a \emph{state}, reading the equation as a vector
+field on the space of states, and following that field in small steps on a
+computer.
+\end{abstract}
+
+\section{Equations of change}\label{sec:change}
+Many laws of nature are easier to state as rates than as formulas. A ball
+thrown upward has acceleration $-g$ no matter where it is, so its height
+$y(t)$ satisfies
+\begin{equation}\label{eq:fall}
+  \ddot y = -g ,
+\end{equation}
+where a dot means $d/dt$. Integrating twice gives
+$y(t) = y_0 + v_0 t - \tfrac12 g t^2$: one law, and a whole family of
+solutions, one for each starting height $y_0$ and starting velocity $v_0$.
+
+\textbf{Definition.} An \emph{ordinary differential equation} (ODE) relates
+an unknown function of one variable to its derivatives. Its \emph{order} is
+the highest derivative it contains. When the unknown depends on several
+variables, as temperature does on place and time, the equation involves
+partial derivatives and is a \emph{partial differential equation} (PDE),
+the subject of Chapter~2.
+
+The simplest interesting first-order equation says that a quantity grows
+in proportion to itself:
+\begin{equation}\label{eq:exp}
+  \frac{dx}{dt} = k\,x , \qquad\text{solved by}\qquad x(t) = x_0\,e^{kt}.
+\end{equation}
+Even before solving it we can draw it. At each point $(t, x)$ the equation
+prescribes a slope $kx$; drawing a short segment with that slope at many
+points gives the \emph{slope field} (Figure~\ref{fig:slopes}). A solution
+is a curve that is tangent to the field everywhere, and through each point
+passes exactly one. With $k = 0.5$ every solution doubles every
+$\ln 2 / k \approx 1.386$ time units, so the curve starting at $x_0 = 1$
+reaches $e^{3} \approx 20.09$ at $t = 6$, far above the picture.
+
+\begin{figure}
+  \centering
+  \pview[time=8.5, width=0.8]
+  \caption{The slope field of $\dot x = 0.5\,x$ and solutions starting at
+    $x_0 = \pm 0.2, \pm 0.6, \pm 1.5, \pm 3$; the one through $x_0 = 1$ is
+    highlighted. The line $x = 0$ is a solution too: an equilibrium.}
+  \label{fig:slopes}
+\end{figure}
+
+\section{The pendulum}\label{sec:pendulum}
+A bob on a rod of length $L$ hangs at angle $\theta$ from straight down. It
+moves along a circle, so its acceleration along the circle is
+$L\ddot\theta$, and only the component $-mg\sin\theta$ of gravity along the
+circle changes its motion. Newton's law, divided by $mL$, and a friction
+term $-\mu\dot\theta$ proportional to the angular velocity give
+\begin{equation}\label{eq:pendulum}
+  \ddot\theta = -\mu\,\dot\theta - \frac{g}{L}\sin\theta .
+\end{equation}
+This is a second-order, \emph{nonlinear} equation: $\theta$ appears inside
+a sine.
+
+For small angles $\sin\theta \approx \theta$. Without friction the
+equation becomes $\ddot\theta = -(g/L)\,\theta$, whose solutions are the
+oscillations $\theta(t) = \theta_0\cos\bigl(\sqrt{g/L}\,t\bigr)$ with period
+\begin{equation}\label{eq:period}
+  T_0 = 2\pi\sqrt{L/g} .
+\end{equation}
+The scene takes $g/L = 4$, so $T_0 = \pi \approx 3.142$ seconds, and
+releases three frictionless pendulums at rest from $20^\circ$, $90^\circ$
+and $160^\circ$ (Figure~\ref{fig:swings}). Their true periods are about
+$3.166$, $3.708$ and $6.307$ seconds: the small-angle period is accurate to
+$1\%$ at $20^\circ$ and off by a factor of two at $160^\circ$, where the
+bob lingers near the top. The pale red curve is the small-angle formula for
+the $160^\circ$ pendulum: by the time the real bob has swung across once,
+the formula has swung across and back.
+
+\begin{figure}
+  \centering
+  \pview[time=24, width=0.8]
+  \caption{Three undamped pendulums ($g/L = 4$) and their angles $\theta(t)$
+    over 12 seconds. The pale curve $\theta_0\cos(2t)$ is the small-angle
+    prediction for $\theta_0 = 160^\circ$.}
+  \label{fig:swings}
+\end{figure}
+
+The exact period is known, but not in elementary terms: it is
+$T = 4K\bigl(\sin(\theta_0/2)\bigr)/\sqrt{g/L}$, where $K$ is a complete
+elliptic integral, itself defined as an integral that no finite formula
+evaluates. With friction even that is gone. Section~\ref{sec:noformula}
+explains why this is the rule rather than the exception.
+
+\section{States and phase space}\label{sec:phase}
+What do we need to know \emph{now} to predict the pendulum's future? Its
+angle $\theta$ and its angular velocity $\omega = \dot\theta$: from these,
+\eqref{eq:pendulum} gives $\dot\omega$. Writing both rates at once turns the
+second-order equation into a first-order system,
+\begin{equation}\label{eq:system}
+  \begin{bmatrix} \dot\theta \\ \dot\omega \end{bmatrix}
+  = \vec F(\theta, \omega) =
+  \begin{bmatrix} \omega \\ -\mu\,\omega - \tfrac{g}{L}\sin\theta \end{bmatrix}.
+\end{equation}
+
+\textbf{Definition.} The \emph{state} of a system is the list of numbers
+that, with the equation, determines its future. The set of all states is the
+\emph{phase space}. A first-order system $\dot{\mathbf s} = \vec F(\mathbf s)$
+attaches a vector to each state, and a solution is a curve in phase space
+whose velocity always equals the vector under it.
+
+The same trick works for any order: an $n$-th order equation becomes a
+first-order system for the unknown and its first $n - 1$ derivatives.
+Systems that are not mechanical fit the frame too. A toy model of two
+people's feelings, $\dot x = a\,y$ and $\dot y = -b\,x$ (one is drawn in by
+the other's affection, the other backs away from it), has the plane of
+$(x, y)$ as its phase space; its solutions run around the ellipses
+$b\,x^2 + a\,y^2 = \text{const}$, an endless cycle.
+
+In the pendulum's phase plane (Figure~\ref{fig:loops}), the three motions
+of Figure~\ref{fig:swings} become closed loops: each state returns to
+itself after one period. Without friction the energy
+$E = \tfrac12\omega^2 + \tfrac{g}{L}(1 - \cos\theta)$ is constant along a
+solution, so the loops are level curves of $E$. The fastest point of the
+$160^\circ$ loop has $\omega = \sqrt{2 \cdot 4\,(1 - \cos 160^\circ)}
+\approx 3.94$. At $(\theta, \omega) = (\pi/2, 1)$ the arrow is
+$(1, -4)$: the angle increases while gravity brakes the swing.
+
+\begin{figure}
+  \centering
+  \pview[time=33.8, width=0.8]
+  \caption{The frictionless pendulum's phase plane: the three motions of
+    Figure~\ref{fig:swings} as closed loops, and the vector field
+    \eqref{eq:system} with $\mu = 0$, coloured by length.}
+  \label{fig:loops}
+\end{figure}
+
+Turning on friction adds $-\mu\,\omega$ to the vertical component of
+every arrow, which turns the arrows above and below the $\theta$-axis
+toward it, and the loops open into spirals that wind into the origin, the
+pendulum at rest (Figure~\ref{fig:spirals}). The points where $\vec F = 0$
+are the \emph{equilibria}: $\omega = 0$ and $\sin\theta = 0$, that is
+hanging down ($\theta = 0$) or balanced upside down ($\theta = \pm\pi$).
+Near the origin, $\sin\theta \approx \theta$ makes the system linear with
+matrix $\begin{bmatrix} 0 & 1 \\ -4 & -0.6 \end{bmatrix}$, whose
+eigenvalues $\lambda = -0.3 \pm 1.977\,i$ say the same thing as the
+picture: rotation at angular frequency about $1.98$ with amplitude decaying
+like $e^{-0.3 t}$.
+
+\begin{figure}
+  \centering
+  \pview[time=42, width=0.8]
+  \caption{With friction $\mu = 0.6$ the field turns inward and the same
+    three releases spiral into the resting state $(0, 0)$. The frictionless
+    loops are left faintly for comparison.}
+  \label{fig:spirals}
+\end{figure}
+
+\section{Taking many tiny steps}\label{sec:euler}
+The field also tells a computer how to find a solution. From a state
+$\mathbf s_0$, follow the arrow there for a short time $\Delta t$, then
+look at the arrow at the new state, and repeat:
+\begin{equation}\label{eq:euler}
+  \mathbf s_{k+1} = \mathbf s_k + \Delta t\,\vec F(\mathbf s_k).
+\end{equation}
+This is \emph{Euler's method}. Take $g/L = 4$, $\mu = 0.6$, the start
+$(\theta, \omega) = (2, 0)$ and $\Delta t = 0.3$. The arrow at the start is
+$(0, -4\sin 2) = (0, -3.6372)$, so $\mathbf s_1 = (2, -1.0912)$. There the
+arrow is $(-1.0912,\ 0.6 \cdot 1.0912 - 4\sin 2) = (-1.0912, -2.9825)$, so
+$\mathbf s_2 = (1.6727, -1.9859)$.
+
+Figure~\ref{fig:euler} shows the result of twenty such steps, and it is
+wrong in an instructive way: the true solution (white) spirals in, the
+polygon spirals \emph{out}. Each step moves along a tangent, and a tangent
+to a curve that turns leaves it on the outside. Near the origin the effect
+can be measured. On the linear system with eigenvalue $\lambda$, one Euler
+step multiplies that mode by $1 + \lambda\,\Delta t$, and with
+$\lambda = -\mu/2 \pm i\sqrt{g/L - \mu^2/4}$,
+\begin{equation}\label{eq:growth}
+  \lvert 1 + \lambda\,\Delta t \rvert^2 = 1 - \mu\,\Delta t + \tfrac{g}{L}\,\Delta t^2 .
+\end{equation}
+This is below $1$, so the numerical spiral decays as the real one does,
+only when $\Delta t < \mu/(g/L) = 0.15$. At $\Delta t = 0.3$ it is $1.18$.
+
+\textbf{Theorem (convergence of Euler's method).} If $\vec F$ has
+continuous derivatives, the error of Euler's method at a fixed time $T$ is
+at most $C\,\Delta t$ for a constant $C$ depending on $\vec F$, $T$ and the
+start. Halving the step roughly halves the error.
+
+The end of the scene shrinks $\Delta t$ from $0.3$ to $0.01$; the polygon
+collapses onto the true spiral. Practical solvers, such as the
+fourth-order Runge--Kutta method that computed the white curve, sample the
+field several times per step and have errors like $C\,\Delta t^4$.
+
+\begin{figure}
+  \centering
+  \pview[time=49.5, width=0.8]
+  \caption{Euler's method with $\Delta t = 0.3$ (yellow, one dot per step)
+    against the true solution (white) from $(2, 0)$. Later the scene
+    shrinks $\Delta t$ to $0.01$.}
+  \label{fig:euler}
+\end{figure}
+
+\section{Why most equations have no formula}\label{sec:noformula}
+Equation~\eqref{eq:exp} has a formula because it is \emph{linear}: sums
+and multiples of solutions are solutions, so a few special ones, like
+exponentials, build all the others. Nonlinear equations allow no such
+assembly, and the elementary functions are too small a family to hold
+their solutions; the pendulum already needs elliptic integrals. Three
+bodies attracting each other by gravity are worse: their motion can be
+\emph{chaotic}, with states that start arbitrarily close separating
+exponentially fast, so no formula could capture it for long and even
+numerical answers hold only up to a horizon.
+
+That is why the subject has two goals besides formulas.
+\emph{Understanding}: phase portraits, equilibria and their stability,
+quantities like energy that change in known ways. \emph{Computation}:
+stepping methods whose errors we can bound. The pendulum shows both at
+work, and the next chapters use the same tools on equations whose unknowns
+depend on space as well as time.
+
+\section*{Exercises}
+\pgproblem{exponential-growth}
+\pgproblem{love-cycle}
+\pgproblem{euler-oscillator}
+\pgproblem{euler-stability}
+
+\end{document}
