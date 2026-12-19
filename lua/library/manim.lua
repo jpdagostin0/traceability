@@ -338,10 +338,6 @@ function Mobject:become(other) end
 ---@param opts? { tip_length?: number, at_start?: boolean }
 ---@return self
 function Mobject:add_tip(opts) end
----Shifts the mobject back inside the frame, `buff` from any edge it crossed.
----@param buff? number
----@return self
-function Mobject:shift_onto_screen(buff) end
 ---Spreads the submobjects' places about the centre by `factor` (1.5), sizes kept.
 ---@param factor? number
 ---@return self
@@ -446,30 +442,48 @@ function Axes:get_h_line(point, opts) end
 ---@param y_label? string TeX.
 ---@return manim.Mobject
 function Axes:get_axis_labels(x_label, y_label) end
----A secant through the graph at `x` and `x + dx` with its `dx_line`,
----`df_line` and `secant_line`, and `dx_label`/`df_label` when given.
+---GraphScene's secant through the graph at `x` and `x + dx`: `dx_line`,
+---`df_line`, `secant_line` (unless `include_secant_line = false`), and with
+---`dx_label`/`df_label` (TeX) the labels `dx_label`/`df_label` beside the
+---legs, sized to fit them. Slide it with `m.SecantSlopeGroupChange` or
+---`scene:animate_secant_slope_group_change`.
 ---@param x number
 ---@param graph manim.Mobject
 ---@param opts? { dx?: number, dx_line_color?: manim.Color, df_line_color?: manim.Color, secant_line_color?: manim.Color, secant_line_length?: number, dx_label?: string|manim.Mobject, df_label?: string|manim.Mobject, include_secant_line?: boolean }
 ---@return manim.Mobject
 function Axes:get_secant_slope_group(x, graph, opts) end
----The secant slope group changing to `target_dx`/`target_x` (3 s), as an animation.
----@param group manim.Mobject From `get_secant_slope_group`.
----@param opts? { target_dx?: number, target_x?: number, run_time?: number, rate_func?: fun(t: number): number }
----@return manim.Animation
-function Axes:get_secant_slope_group_change(group, opts) end
----Plays `get_secant_slope_group_change` with `opts.added_anims` in `scene`.
----@param scene manim.Scene
----@param group manim.Mobject
----@param opts? { target_dx?: number, target_x?: number, run_time?: number, rate_func?: fun(t: number): number, added_anims?: manim.Animation[] }
----@return self
-function Axes:animate_secant_slope_group_change(scene, group, opts) end
----A line from the x axis up to the graph above `x`.
+---GraphScene's line from the x axis up to `graph` at input `x`: `line_class`
+---`m.Line` (default) or `m.DashedLine` (also by name), in the graph's colour.
 ---@param x number
 ---@param graph manim.Mobject
----@param opts? { line_class?: fun(a: manim.Point, b: manim.Point, opts?: table): manim.Mobject, color?: manim.Color, stroke_width?: number }
+---@param opts? { line_class?: 'Line'|'DashedLine'|(fun(a: manim.Point, b: manim.Point, opts?: table): manim.Mobject), color?: manim.Color, stroke_width?: number, dash_length?: number }
 ---@return manim.Mobject
 function Axes:get_vertical_line_to_graph(x, graph, opts) end
+---GraphScene's comb of `num_lines` (20) vertical lines to `graph` from `x_min`
+---to `x_max` (the x axis's range), ends included; other options as for
+---`get_vertical_line_to_graph`.
+---@param graph manim.Mobject
+---@param opts? { x_min?: number, x_max?: number, num_lines?: integer, line_class?: 'Line'|'DashedLine'|(fun(a: manim.Point, b: manim.Point, opts?: table): manim.Mobject), color?: manim.Color, stroke_width?: number }
+---@return manim.Mobject
+function Axes:get_vertical_lines_to_graph(graph, opts) end
+---The on-screen angle of `graph`'s tangent at `x`, from the points at `x` and `x + dx` (0.01).
+---@param x number
+---@param graph manim.Mobject
+---@param dx? number
+---@return number
+function Axes:angle_of_tangent(x, graph, dx) end
+---The on-screen slope of `graph`'s tangent at `x` (tan of `angle_of_tangent`).
+---@param x number
+---@param graph manim.Mobject
+---@param dx? number
+---@return number
+function Axes:slope_of_tangent(x, graph, dx) end
+---A tangent segment to `graph` at `x`, `length` (4) long, centred on the graph.
+---@param x number
+---@param graph manim.Mobject
+---@param opts? { length?: number, color?: manim.Color, stroke_width?: number, dx?: number }
+---@return manim.Mobject
+function Axes:get_tangent_line(x, graph, opts) end
 ---@param graph manim.Mobject
 ---@param opts? { x_range?: number[], x_min?: number, x_max?: number, dx?: number, input_sample_type?: 'left'|'right'|'center', colors?: manim.Color[], start_color?: manim.Color, end_color?: manim.Color, fill_opacity?: number, stroke_width?: number, stroke_color?: manim.Color }
 ---@return manim.Mobject
@@ -481,7 +495,7 @@ function Axes:get_riemann_rectangles(graph, opts) end
 ---@return manim.Mobject[]
 function Axes:get_riemann_rectangles_list(graph, n_iterations, opts) end
 ---GraphScene's graph label: TeX beside the graph's point at `x_val` (by default
----the rightmost point inside the frame), in its colour.
+---the rightmost point inside the frame), in its colour, kept on screen.
 ---@param graph manim.Mobject
 ---@param label? string|manim.Mobject
 ---@param opts? { x_val?: number, direction?: manim.Point, buff?: number, color?: manim.Color }
@@ -492,33 +506,10 @@ function Axes:get_graph_label(graph, label, opts) end
 ---@param opts? manim.StyleOpts|{ dx?: number }
 ---@return manim.Mobject
 function Axes:get_derivative_graph(graph, opts) end
----GraphScene's comb of `num_lines` vertical lines from the x axis up to `graph`.
----@param graph manim.Mobject
----@param opts? { x_min?: number, x_max?: number, num_lines?: number, stroke_width?: number, color?: manim.Color }
----@return manim.Mobject
-function Axes:get_vertical_lines_to_graph(graph, opts) end
 ---@param graph manim.Mobject
 ---@param opts? { x_range?: number[], color?: manim.Color, fill_opacity?: number }
 ---@return manim.Mobject
 function Axes:get_area_under_graph(graph, opts) end
----GraphScene's vertical line from the x axis to `graph` at input `x` (dashed unless `line_class = 'Line'`).
----@param x number
----@param graph manim.Mobject
----@param opts? { line_class?: 'Line'|'DashedLine', color?: manim.Color, stroke_width?: number, dash_length?: number }
----@return manim.Mobject
-function Axes:get_vertical_line_to_graph(x, graph, opts) end
----The on-screen angle of `graph`'s tangent at `x`, from the points at `x` and `x + dx` (0.01).
----@param x number
----@param graph manim.Mobject
----@param dx? number
----@return number
-function Axes:angle_of_tangent(x, graph, dx) end
----The on-screen slope of `graph`'s tangent at `x`.
----@param x number
----@param graph manim.Mobject
----@param dx? number
----@return number
-function Axes:slope_of_tangent(x, graph, dx) end
 
 ---@class manim.NumberPlane: manim.Axes
 ---@field background_lines manim.Mobject
@@ -639,7 +630,7 @@ function Scene:force_skipping() end
 ---and/or changing to `opts.target_dx` over `opts.run_time` (3; 0 jumps), with
 ---`opts.added_anims` alongside.
 ---@param group manim.Mobject From `Axes:get_secant_slope_group`.
----@param opts? { target_x?: number, target_dx?: number, run_time?: number, rate_func?: fun(t: number): number, added_anims?: manim.Animation[] }
+---@param opts? { target_x?: number, target_dx?: number, run_time?: number, rate_func?: (fun(t: number): number), added_anims?: manim.Animation[] }
 ---@return manim.Scene
 function Scene:animate_secant_slope_group_change(group, opts) end
 ---@return self
@@ -782,11 +773,6 @@ function ZoomedScene:get_zoomed_display_pop_out_animation(opts) end
 ---@param camera? manim.ZoomedCamera
 ---@return number
 function ZoomedScene:get_zoom_factor(camera) end
----Takes the zoomed display and frame away again (2017 manim's name).
----@param opts? { camera?: manim.ZoomedCamera }
----@return manim.ZoomedScene
-function ZoomedScene:disactivate_zooming(opts) end
-ZoomedScene.deactivate_zooming = ZoomedScene.disactivate_zooming
 
 ---A zoomed camera: `frame` is a rectangle in the scene; move, scale or
 ---animate it.
@@ -1530,13 +1516,16 @@ function m.Blink(creature, opts) end
 ---@return manim.Mobject
 function m.SpeechBubble(content, opts) end
 m.ThoughtBubble = m.SpeechBubble
----A lone creature says `content`: its bubble grows (kept in `creature.bubble`).
+---A lone creature says `content` (manim's PiCreatureSays): its bubble grows
+---and the words are written over `run_time` (1.5); the bubble is kept in
+---`creature.bubble`.
 ---@param creature manim.PiCreature
 ---@param content string|manim.Mobject
 ---@param opts? { target_mode?: string, look_at?: manim.Point|manim.Mobject, kind?: 'speech'|'thought', fill_opacity?: number, run_time?: number }
 ---@return manim.Animation
 function m.PiCreatureSays(creature, content, opts) end
----Takes `creature.bubble` away.
+m.PiCreatureBubbleIntroduction = m.PiCreatureSays
+---Takes `creature.bubble` away over `run_time` (1); only waits without one.
 ---@param creature manim.PiCreature
 ---@param opts? { target_mode?: string, look_at?: manim.Point|manim.Mobject, run_time?: number }
 ---@return manim.Animation
@@ -1546,6 +1535,19 @@ function m.RemovePiCreatureBubble(creature, opts) end
 ---@param opts? { height?: number, aspect?: number, caption?: string, color?: manim.Color }
 ---@return manim.Mobject
 function m.ImageMobject(title, opts) end
+---A laptop seen from the front; `laptop.screen` is its display.
+---@param opts? { width?: number, body_color?: manim.Color, screen_color?: manim.Color }
+---@return manim.Mobject
+function m.Laptop(opts) end
+---A box of `dimensions = { width, height, depth }` ({ 3, 2, 1 }): six square
+---faces, back to front, shaded by the way they face.
+---@param opts? { dimensions?: number[], fill_color?: manim.Color, color?: manim.Color, fill_opacity?: number, stroke_color?: manim.Color, stroke_width?: number }
+---@return manim.Mobject
+function m.Prism(opts) end
+---A cube of side `side_length` (2), as `m.Prism`.
+---@param opts? { side_length?: number, fill_color?: manim.Color, fill_opacity?: number, stroke_color?: manim.Color, stroke_width?: number }
+---@return manim.Mobject
+function m.Cube(opts) end
 ---TeacherStudentsScene's staging inside a scene.
 ---@class manim.TeacherStudents
 ---@field teacher manim.PiCreature
@@ -1690,10 +1692,6 @@ m.TransformMatchingShapes = m.ReplacementTransform
 ---@param opts? { target_x?: number, target_dx?: number, run_time?: number, rate_func?: fun(t: number): number }
 ---@return manim.Animation
 function m.SecantSlopeGroupChange(group, opts) end
----@param group manim.Mobject
----@param opts? { target_x?: number, target_dx?: number, run_time?: number, rate_func?: fun(t: number): number }
----@return manim.Animation
-function Axes:animate_secant_slope_group_change(group, opts) end
 
 ---PiCreatureScene's staging: one pi creature that says, thinks and changes mode.
 ---@class manim.PiCreatureScene
@@ -1707,7 +1705,7 @@ function PiCreatureScene:say(content, opts) end
 ---@param opts? { target_mode?: string, added_anims?: manim.Animation[], run_time?: number }
 ---@return manim.Mobject
 function PiCreatureScene:think(content, opts) end
----The bubble fading out (RemovePiCreatureBubble), or nil without a bubble.
+---The bubble going (`m.RemovePiCreatureBubble`), or nil without a bubble.
 ---@param opts? table
 ---@return manim.Animation?
 function PiCreatureScene:remove_bubble_animation(opts) end
