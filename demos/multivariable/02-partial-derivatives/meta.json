@@ -3,7 +3,7 @@
   "series": "multivariable",
   "order": 2,
   "summary": "Hold one input fixed and a surface becomes an ordinary curve with an ordinary slope: that slope is a partial derivative. Two of them, one per direction, pin down the tangent plane that the surface flattens onto up close.",
-  "description": "A saddle surface with a point on it; planes slicing it in the x and y directions show curves and their tangent lines, which together span the tangent plane as the camera zooms in on the point.",
+  "description": "The graph of f(x, y) = x squared y + sin y and the point above (-1, 1). The planes y = 1 and x = -1 slice it into curves whose tangent lines have the partial derivatives as slopes, beside the algebra that computes them: -2 and 1 + cos 1.",
   "level": "intermediate",
   "sources": [
     {
@@ -16,6 +16,7 @@
     "url": "https://www.youtube.com/watch?v=dfvnCHqzK54"
   },
   "thumbnail": {
-    "time": 33
-  }
+    "time": 150
+  },
+  "narration": "video"
 }

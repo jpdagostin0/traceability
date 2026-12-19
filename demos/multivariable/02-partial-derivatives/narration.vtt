@@ -1,31 +1,118 @@
 WEBVTT
 
-00:00.300 --> 00:04.600
-A saddle: one plus a quarter of x squared minus y squared.
+00:01.040 --> 00:11.000
+hello everyone so I have here the graph of a two variable function and I'd like to talk about how you can interpret the partial derivative of that function so specifically the function that you're
 
-00:04.800 --> 00:07.600
-The yellow point P sits at height one.
+00:11.400 --> 00:26.560
+looking at is f of x y is equal to x squared times y plus sine of y and the question is if I take the partial derivative of this function so maybe I'm looking at the partial
 
-00:07.800 --> 00:11.000
-Hold y fixed at one; a green curve appears.
+00:26.560 --> 00:38.000
+derivative of f with respect to X and let's say I want to do this at negative one, one so we'll be looking at the partial derivative at a specific point how do you interpret that on this whole graph
 
-00:11.200 --> 00:15.400
-Its slope at P is the partial derivative in x: one half.
+00:38.399 --> 00:47.440
+so first let's consider where the point negative one, one is if we're looking above this is our x axis this is our y axis the point negative one, one is sitting right there so
 
-00:16.600 --> 00:20.000
-Now hold x at one instead, for a red curve.
+00:47.440 --> 00:56.879
+negative 1 move up one and it's the point that's sitting on the graph um and the first thing you might do is you say Well when we're taking the partial derivative with respect to X we're going
 
-00:22.600 --> 00:27.000
-This tangent slopes down: the partial derivative in y is minus one half.
+00:56.879 --> 01:07.119
+to pretend that Y is a constant so let's actually just go ahead and evaluate that so when you're doing this it looks it says x squared looks like a variable y looks
 
-00:28.000 --> 00:31.800
-The two tangent lines span a yellow tangent plane.
+01:07.119 --> 01:18.119
+like a constant sine of y also looks like a constant so this is going to be we differentiate x squared that's 2 times x times y which is like a constant and then the
 
-00:33.600 --> 00:37.800
-Zoom in on P, and the surface flattens onto the plane.
+01:18.119 --> 01:31.200
+derivative of a constant there is zero and we're evaluating this whole thing at x is equal to negative 1 and y is equal to 1 so when we actually plug that in it'll be 2
 
-00:37.900 --> 00:40.300
-Up close they are nearly the same.
+01:31.200 --> 01:43.799
+times negative 1 multiplied by 1 which is 2, negative 2 excuse me but what does that mean right we we evaluate this and maybe you're thinking this is kind of a slight nudge in the X
 
-00:43.200 --> 00:46.800
-Two partial derivatives fix the whole tangent plane.
+01:43.799 --> 01:51.880
+Direction This is the resulting nudge of f what does that mean for the graph well first of all treating y as a constant is basically like slicing the whole graph
+
+01:51.880 --> 02:01.079
+with a plane that represents a constant y value so you know this is the y-axis and the plane that cuts it perpendicularly that represents a constant y value um this one represents
+
+02:01.079 --> 02:11.360
+the constant y value one but you could imagine it you know you could imagine sliding the plane back and forth and that would represent various different y values um so for the general partial
+
+02:11.360 --> 02:22.879
+derivative it you know you can imagine whichever one you want but this one is y equal 1 and I'll go ahead and slice the actual graph at that point and draw draw a red line and this red line is
+
+02:22.879 --> 02:37.599
+basically all the points on the graph where Y is equal to one so I'll just kind of emphasize that where Y is equal to one and this is y is equal to one so when we're looking at that we can
+
+02:37.599 --> 02:46.840
+actually interpret the partial derivative as a slope because um we're looking at the point here we're asking how the function changes as we move in the X Direction and from single variable
+
+02:46.840 --> 02:56.080
+calculus you might be familiar with thinking of that as the slope of a line and to be a little more concrete about this I could say you know you're starting here you consider some nudge
+
+02:56.080 --> 03:06.200
+over there just some tiny step I'm drawing it you know as a sizable one but you imagine that is a really small step as your DX and then the distance to your function here the change in the value of
+
+03:06.200 --> 03:17.680
+your function as your I said DX but I should say partial X or D X partial f um and as that tiny nudge gets smaller and smaller this this change here is going to correspond with what the tangent line
+
+03:17.680 --> 03:27.720
+does um and that's why you have this this rise over run feeling for the slope and you look at that value and the line itself looks like it has a slope of about negative 2 so it should actually make
+
+03:27.720 --> 03:39.159
+sense that we get negative 2 over here given what we're looking at um but let's do this let's do this with a partial derivative with respect to Y let's um erase what we've got going on
+
+03:39.159 --> 03:51.120
+here and I'll go ahead and move the graph back to what it was get rid of these guys um so now we're no longer slicing with respect to Y but instead you know let's say we slice it with a
+
+03:51.120 --> 04:03.760
+constant x value so this here is the x axis This Plane represents the constant value x equals negative 1 and we could slice the graph there I could kind of slice it I'll draw the red line again that
+
+04:03.760 --> 04:15.000
+represents the curve and this time that curve represents the value x equals negative 1 it's all the points on the graph where x equals negative 1 and now when we take
+
+04:16.160 --> 04:27.280
+the partial derivative we're going to interpret it as a slice as as the slope of the as a slope of this resulting curve so that slope ends up looking like this that's our blue line and let's go
+
+04:27.280 --> 04:38.000
+ahead and evaluate the partial derivative of f with with respect to Y so I'll go over here use a use a different color so the partial derivative of f with respect to Y
+
+04:38.680 --> 04:47.560
+partial y so we go up here and it says okay I see x squared times y it's considering x squared to be a constant now so it looks at that and says X you're a constant y you're
+
+04:47.560 --> 05:03.840
+the variable constant times a variable the derivative is just equal to that constant so that x squared and over here sine of y the derivative of that with respect to y Y is cosine y cosine
+
+05:03.840 --> 05:18.319
+Y and if we actually want to evaluate this at our point negative one, one what we'd get is negative 1 squared plus cosine of 1 and I'm not sure what the cosine of one is um but it's something a little
+
+05:18.319 --> 05:28.770
+bit positive and the ultimate result that we see here is going to be you know 1 plus something I don't know what it is but it's something positive and that should make sense because we look at the
+
+05:28.770 --> 05:38.919
+slope here and it's a little bit more than one not exactly but it's a little bit more than one so you'll often hear about people talking about the partial derivative as being the slope of the
+
+05:38.919 --> 05:49.240
+slice of a graph which is great if you're looking at a function that has a two variable input and a one variable output so that we can think about its graph and in other contexts that might
+
+05:49.240 --> 05:57.520
+not be the case maybe it's something that has a multi-dimensional output we'll talk about that later when you have a vector valued function what its partial derivative looks like but maybe
+
+05:57.520 --> 06:07.000
+it's also something that has you know 100 inputs and you certainly can't visualize the graph but the the general idea of saying well if you take a tiny step in a direction here I'll actually
+
+06:07.000 --> 06:17.319
+walk through it in this graph context again you know you're looking at your point here and you say we're going to take a tiny step in the y direction and I'll call that partial Y and you say
+
+06:17.319 --> 06:26.800
+that makes some kind of change it causes a change in the function which you'll call partial F and as you imagine this getting really really small and the resulting change um also getting really
+
+06:26.800 --> 06:35.319
+small the rise over run of that is going to give you the slope of the tangent line so this is just one way of interpreting that ratio the change in the output that corresponds to A little
+
+06:35.319 --> 06:46.626
+nudge in the input but later on we'll talk about different ways that you can do that so I think graphs are very useful when I move that the uh the text doesn't move I think graphs are very
+
+06:46.626 --> 06:56.599
+useful for thinking about these things but they're not the only way um and I don't want you to get too attached to graphs even though they can be handy in the context of two variable input one
+
+06:56.599 --> 06:59.000
+variable output see you next video
