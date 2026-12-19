@@ -22,13 +22,21 @@ for _, part in ipairs({
   '06-show-varying-linear-combinations', '07-name-linear-combinations',
   '08-linear-combinations-draw-lines', '09-linear-combinations-with-sum-copies',
   '10-when-vectors-line-up', '11-both-vectors-could-be-zero', '12-define-span',
-  '13-animation-under-span-definition', '14-linear-dependent-vectors',
+  '13-animation-under-span-definition', '14-linear-dependent-vectors', '15-vectors-vs-points',
+  '16-vectors-on-a-line', '17-vectors-in-the-plane', '18-how-to-think-vectors-vs-point',
+  '19-span-as-points', '20-introduce-three-d-span', '21-ask-about-three-d-span',
+  '22-three-d-vector-span', '23-linear-combination-of-three-vectors',
+  '24-linear-combination-of-three-vectors-text', '25-varying-linear-combination-of-three-vectors',
+  '26-span-cases-words', '27-third-vector-on-span-of-first-two', '28-span-cases-words-case-2',
+  '29-third-vector-outside-span-of-first-two', '30-linear-dependent-words',
+  '31-linear-dependent-equations', '32-check-your-understanding',
+  '33-technical-definition-of-basis', '34-next-video',
 }) do
   require('parts.' .. part)(scene)
 end
 
--- The narration so far ends here.
-scene:sync(283)
+-- The narration ends at 9:38 with the video.
+scene:sync(580)
 
 function pipeline.conf(t)
   -- Strokes and text read best unlit, as in the 2D videos.

@@ -9,7 +9,7 @@ return function(scene)
   scene:section('Opening quote', { source = 0 })
   scene:clear()
   local words = m.TexText('Mathematics requires a small dose, not of genius, \\\\ but of an',
-    'imaginative freedom', 'which, in a larger \\\\ dose, would be insanity.')
+    'imaginative freedom', 'which, in a larger \\\\ dose, would be insanity.', { arg_separator = ' ' })
   words:set_color_by_tex('imaginative freedom', m.GREEN)
   if words:get_width() > m.FRAME_WIDTH - 1 then words:set_width(m.FRAME_WIDTH - 1) end
   words:to_edge(m.UP)
