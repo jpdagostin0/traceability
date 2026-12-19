@@ -229,6 +229,8 @@ function M.Polygon(...)
 end
 
 function M.RegularPolygon(n, opts)
+  -- manim's keyword form: RegularPolygon({ n = 3, ... }).
+  if type(n) == 'table' then n, opts = n.n or 6, n end
   opts = opts or {}
   local pts = {}
   local start = opts.start_angle or (n % 2 == 0 and 0 or PI / 2)
@@ -237,7 +239,8 @@ function M.RegularPolygon(n, opts)
     pts[#pts + 1] = vec(cos(a), sin(a), 0)
   end
   local p = M.Polygon(unpack(pts))
-  p:set_stroke(opts.color or M.BLUE)
+  p:set_stroke(opts.stroke_color or opts.color or M.BLUE, opts.stroke_width)
+  if opts.fill_color or opts.fill_opacity then p:set_fill(opts.fill_color or opts.color, opts.fill_opacity) end
   if opts.radius then p:scale(opts.radius) end
   return p
 end

@@ -1007,8 +1007,9 @@ function m.Annulus(opts) end
 ---@param ... manim.Point|manim.StyleOpts
 ---@return manim.Mobject
 function m.Polygon(...) end
----@param n integer
----@param opts? { radius?: number, start_angle?: number, color?: manim.Color }
+---A regular polygon; `m.RegularPolygon({ n = 3, ... })` (manim's keywords) works too.
+---@param n integer|table
+---@param opts? { radius?: number, start_angle?: number, color?: manim.Color, stroke_color?: manim.Color, stroke_width?: number, fill_color?: manim.Color, fill_opacity?: number }
 ---@return manim.Mobject
 function m.RegularPolygon(n, opts) end
 ---@param opts? { radius?: number, color?: manim.Color }

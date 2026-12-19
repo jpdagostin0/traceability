@@ -132,3 +132,13 @@ fn become_takes_the_other_shape_at_once() {
     "#);
     assert_eq!(logs[0], "$3$\t1");
 }
+
+#[test]
+fn regular_polygons_take_manim_keywords_and_fill() {
+    let (_, logs) = run(r#"
+        local t = m.RegularPolygon({ n = 3, start_angle = math.pi / 2, fill_color = m.WHITE, fill_opacity = 1, stroke_width = 0 })
+        print(#t.points / 3, t.fill_opacity, t.stroke_width)
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "3\t1\t0");
+}
