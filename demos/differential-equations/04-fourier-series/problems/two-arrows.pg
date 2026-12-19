@@ -1,0 +1,43 @@
+## Adapted from 3Blue1Brown's "But what is a Fourier series?" (DE4).
+## CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$A = random(2, 5, 1);
+$B = non_zero_random(-2, 1, 1);
+$t0 = list_random(0.125, 0.25, 0.375, 0.0625);
+$x = Compute("($A + $B)*cos(2*pi*$t0)");
+$y = Compute("($A - $B)*sin(2*pi*$t0)");
+$far = Real(abs($A) + abs($B));
+
+BEGIN_PGML
+Two arrows rotate in opposite directions:
+[``f(t) = [$A]\,e^{2\pi i t} + ([$B])\,e^{-2\pi i t}.``]
+Write [`f(t) = x(t) + i\,y(t)`].
+
+[`x([$t0]) =`] [_]{$x}{8}
+
+[`y([$t0]) =`] [_]{$y}{8}
+
+The tip traces a closed curve. What is the largest distance from the origin
+on it?
+
+[`\max_t |f(t)| =`] [_]{$far}{6}
+END_PGML
+
+BEGIN_PGML_HINT
+Expand with [`e^{\pm i\theta} = \cos\theta \pm i \sin\theta`] and collect the
+real and imaginary parts.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+With [`\theta = 2\pi t`],
+[`f = ([$A] + ([$B]))\cos\theta + i\,([$A] - ([$B]))\sin\theta`], an ellipse.
+At [`t = [$t0]`]: [`x \approx [$x]`], [`y \approx [$y]`]. The arrows line up
+(when [`\cos\theta = \pm 1`] or [`\sin\theta = \pm 1`], whichever semi-axis
+is longer), giving [`|[$A]| + |[$B]| = [$far]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

@@ -1,0 +1,33 @@
+{
+  "title": "Fourier series",
+  "series": "differential-equations",
+  "order": 4,
+  "summary": "Sums of rotating vectors c_n e^{2πint} can draw any closed curve; the coefficients come from one integral, c_n = ∫ f(t)e^{−2πint} dt, and for a real function the vectors pair up into the cosine series that solved the heat equation.",
+  "description": "A step is built from cosine waves; then chains of rotating arrows trace a pi symbol, the outline is wound around the origin to find each arrow, and arrows in pairs trace the step.",
+  "level": "intermediate",
+  "sources": [
+    {
+      "file": "_2019/diffyq/part4/fourier_series_scenes.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part4/fourier_series_scenes.py"
+    },
+    {
+      "file": "_2019/diffyq/part4/temperature_scenes.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part4/temperature_scenes.py"
+    },
+    {
+      "file": "_2019/diffyq/part4/complex_functions.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part4/complex_functions.py"
+    },
+    {
+      "file": "_2019/diffyq/part4/staging.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part4/staging.py"
+    }
+  ],
+  "video": {
+    "title": "But what is a Fourier series?  From heat flow to drawing with circles | DE4",
+    "url": "https://www.youtube.com/watch?v=r6sGWTCMz2k"
+  },
+  "thumbnail": {
+    "time": 28
+  }
+}

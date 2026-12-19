@@ -1,0 +1,42 @@
+## Adapted from 3Blue1Brown's "But what is a Fourier series?" (DE4).
+## CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$q = list_random(3, 5, 7);
+$p = random(1, 2, 1);
+$a = Compute("$p/$q");
+$c0 = Compute("$p/$q");
+$c1 = Compute("abs(sin(pi*$p/$q))/pi");
+$c2 = Compute("abs(sin(2*pi*$p/$q))/(2*pi)");
+
+BEGIN_PGML
+A pulse repeats with period [`1`]: [`f(t) = 1`] for [`0 \le t < \frac{[$p]}{[$q]}`]
+and [`f(t) = 0`] for [`\frac{[$p]}{[$q]} \le t < 1`]. Its Fourier coefficients are
+[`c_n = \int_0^1 f(t)\,e^{-2\pi i n t}\,dt`]. Give [`c_0`] and the lengths of
+the arrows [`c_1`] and [`c_2`].
+
+[`c_0 =`] [_]{$c0}{8}
+
+[`|c_1| =`] [_]{$c1}{8}
+
+[`|c_2| =`] [_]{$c2}{8}
+END_PGML
+
+BEGIN_PGML_HINT
+For [`n \ne 0`],
+[`\int_0^a e^{-2\pi i n t}\,dt = \frac{1 - e^{-2\pi i n a}}{2\pi i n}`], and
+[`|1 - e^{i\theta}| = 2|\sin(\theta/2)|`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`c_0`] is the average of [`f`], the fraction of the period where it is
+[`1`]: [`c_0 = [$p]/[$q] \approx [$c0]`]. For [`n \ne 0`] with
+[`a = [$p]/[$q]`],
+[`|c_n| = \frac{|1 - e^{-2\pi i n a}|}{2\pi |n|} = \frac{|\sin(\pi n a)|}{\pi |n|}`],
+so [`|c_1| \approx [$c1]`] and [`|c_2| \approx [$c2]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
