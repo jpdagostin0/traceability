@@ -22,7 +22,7 @@ return function(scene)
   scene:move_camera({
     phi = 86 * G.DEG, theta = 0, zoom = 1.0, focus = G.p(G.X0, 0.4, 1.6), run_time = 3,
     added_anims = { G.surf:animate():set_opacity(0.25), G.mesh:animate():set_opacity(0.15),
-      G.x_plane:animate():set_opacity(0.12), m.FadeOut(G.x_plane_label) },
+      G.x_plane:animate():set_opacity(0.12) },
   })
   scene:play(m.Indicate(G.y_tangent, { color = m.YELLOW, run_time = 1.5 }))
   -- The video speaks faster than the voice here: hold a little longer.

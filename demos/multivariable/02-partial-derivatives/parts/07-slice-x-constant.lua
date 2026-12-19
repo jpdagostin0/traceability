@@ -12,10 +12,10 @@ return function(scene)
   scene:section('Now the partial derivative in y', { source = 210 })
   scene:play(m.FadeOut(G.x_nudge), m.FadeOut(G.x_tangent), m.FadeOut(G.y_curve), m.FadeOut(G.px_card),
     { run_time = 1.5 })
-  -- From the side of negative x, so the slice x = -1 is in front.
+  -- Turned so the slice x = -1 faces the camera more.
   scene:move_camera(G.camera({
-    theta = -155 * G.DEG, run_time = 3,
-    added_anims = { G.surf:animate():set_opacity(0.4), G.mesh:animate():set_opacity(0.5),
+    theta = -30 * G.DEG, run_time = 3,
+    added_anims = { G.surf:animate():set_opacity(0.22), G.mesh:animate():set_opacity(0.5),
       m.FadeOut(G.y_plane), m.FadeOut(G.y_plane_label) },
   }))
 
