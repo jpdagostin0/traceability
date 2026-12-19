@@ -1,6 +1,7 @@
 //! GraphScene's secant slope groups (labels, the animated dx change,
 //! vertical lines to a graph), lone pi creatures' speech bubbles, image
-//! stand-in cards and turning a zoomed display off again.
+//! stand-in cards, turning a zoomed display off again, and bubbles replacing
+//! each other.
 
 use pipeline_script::Runtime;
 
@@ -94,4 +95,19 @@ fn zoomed_cameras_can_keep_strokes_thin() {
     assert!(!ribbon.is_empty());
     let half = ribbon.iter().copied().fold(0.0, f64::max);
     assert!((half - 0.02).abs() < 1e-4, "{ribbon:?}");
+}
+
+#[test]
+fn a_new_bubble_takes_the_others_away() {
+    // As manim's introduce_bubble: the teacher speaking ends the student's bubble.
+    let (_, logs) = run(r#"
+        local scene = m.Scene()
+        local staging = m.TeacherStudents(scene)
+        local student = staging:get_students()[2]
+        staging:student_says('Why?')
+        staging:teacher_says('Because.')
+        print(staging.bubbles[student] == nil, staging.bubbles[staging:get_teacher()] ~= nil, scene:duration())
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "true\ttrue\t3");
 }
