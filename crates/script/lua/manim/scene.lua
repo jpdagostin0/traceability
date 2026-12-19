@@ -541,16 +541,26 @@ function Scene:_prepare(t)
   end
   local frame = { leaves = checkpoint_at(self.checkpoints, t).leaves, active = self:_active(t) }
   local claimed_by, states_of, now = {}, {}, {}
-  for _, seg in ipairs(frame.active) do
-    local raw = (t - seg.t0) / seg.run_time
-    for _, a in ipairs(seg.animations) do
-      local states = a:_states(a.rate_func(max(0, min(1, raw))))
-      states_of[a] = states
-      for leaf, owner in pairs(seg.claims) do if owner == a then claimed_by[leaf] = a end end
-      for _, s in ipairs(states) do if s.source then now[s.source] = s end end
-    end
-  end
   local scene = self
+  -- Animations build mobjects while they compute states (updaters,
+  -- transform targets): like `always_redraw` builders while drawing, those
+  -- are not registered or marked changed, and mobject queries answer for
+  -- time `t`, or every frame of playback would add to the timeline.
+  local previous = I.drawing
+  I.drawing = previous or { time = t, state_of = function(leaf) return scene:_history_state(leaf, t) end }
+  local ok, err = pcall(function()
+    for _, seg in ipairs(frame.active) do
+      local raw = (t - seg.t0) / seg.run_time
+      for _, a in ipairs(seg.animations) do
+        local states = a:_states(a.rate_func(max(0, min(1, raw))))
+        states_of[a] = states
+        for leaf, owner in pairs(seg.claims) do if owner == a then claimed_by[leaf] = a end end
+        for _, s in ipairs(states) do if s.source then now[s.source] = s end end
+      end
+    end
+  end)
+  I.drawing = previous
+  if not ok then error(err, 0) end
   frame.claimed_by, frame.states_of = claimed_by, states_of
   frame.reader = {
     time = t,

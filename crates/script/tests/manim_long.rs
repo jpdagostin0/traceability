@@ -135,3 +135,31 @@ fn transforms_to_more_rectangles_keep_drawing_them() {
     let after = runtime.frame(3.5).unwrap().drawing.triangle_count();
     assert!(after >= before && during > 0, "{before} {during} {after}");
 }
+
+#[test]
+fn playing_updaters_does_not_grow_the_timeline() {
+    let mut runtime = load(
+        "local scene = m.Scene()
+         local axes = m.GraphAxes({ x_max = 4, y_min = 0, y_max = 15 })
+         local graph = axes:get_graph(function(x) return x * x end)
+         local rects = axes:get_riemann_rectangles(graph, { x_min = 0, x_max = 3, dx = 3 / 96 })
+         scene:add(rects)
+         scene:play(m.UpdateFromAlphaFunc(rects, function(r, alpha)
+           local x = 3 - alpha
+           r:become(axes:get_riemann_rectangles(graph, { x_min = 0, x_max = x, dx = x / 96 }))
+         end, { run_time = 10 }))
+         local I = require('manim.shared').I
+         function pipeline.draw(pl)
+           scene:draw(pl, pipeline.timeline.getTime())
+           print(#I.registry)
+         end
+         scene:install()",
+    );
+    runtime.frame(1.0).unwrap();
+    let before = runtime.take_logs();
+    for i in 0..50 {
+        runtime.frame(1.0 + f64::from(i) * 0.1).unwrap();
+    }
+    let after = runtime.take_logs();
+    assert_eq!(before.last(), after.last(), "the registry grew while playing");
+}
