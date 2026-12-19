@@ -1,34 +1,208 @@
 WEBVTT
 
-00:00.200 --> 00:02.000
-Start with the unit square.
+00:00.000 --> 00:08.190
+In this video, I want to talk about something called the Jacobian determinant. And it's more or less just what it sounds like. It's the determinant of the Jacobian matrix that
 
-00:02.100 --> 00:05.000
-The matrix A maps it to a parallelogram.
+00:08.200 --> 00:16.870
+I've been talking to you the last couple videos about. Uh and before we jump into it, I just want to give a quick review of how you think about the determinant itself just in an ordinary linear
 
-00:05.100 --> 00:07.400
-Its area, six, is the determinant.
+00:16.880 --> 00:30.230
+algebra context. So, if I'm taking the determinant of some kind of matrix, let's say 3 0 1 2, something like this.
 
-00:07.600 --> 00:11.400
-Now a nonlinear map f bends every grid line.
+00:30.240 --> 00:40.630
+To compute the determinant, you take these diagonal terms here. So, you take 3 multiplied by that 2, and then you subtract off the other diagonal.
 
-00:12.000 --> 00:15.000
-Up close, the bent grid looks straight.
+00:40.640 --> 00:46.000
+Subtract off 1 multiplied by 0. And in this case, that evaluates to 6.
 
-00:15.100 --> 00:19.800
-Areas here grow by the Jacobian determinant: about one point two.
+00:46.960 --> 00:50.190
+But there is, of course, much more than just a computation going on here.
 
-00:19.900 --> 00:24.900
-Undo the warp, slide to a new point, and warp again.
+00:50.200 --> 00:59.950
+There's a really nice geometric intuition. Namely, if we think of this matrix 3 0 1 2 as a linear transformation, as something that's going to take this first basis vector
 
-00:25.000 --> 00:30.000
-Zoom in again. Here the determinant is about zero point four six: areas shrink.
+00:59.960 --> 01:11.230
+over to the coordinates 3 0, and that second basis vector over to the coordinates 1 2, you know, thinking about the columns, you can think of the determinant as measuring how much this transformation
 
-00:30.200 --> 00:35.000
-Now plot the Jacobian determinant as a surface over the plane.
+01:11.240 --> 01:22.670
+stretches or squishes space. And in particular, you'll notice how I have this yellow region highlighted. And this region starts off as the unit square, a square with side length 1, so its area
 
-00:35.100 --> 00:37.600
-On the yellow lines it equals one.
+01:22.680 --> 01:32.790
+is 1. And there's nothing special about this particular region. It's just nice as a canonical shape with an area of 1, so that we can compare it to what happens after the transformation. Ask,
 
-00:37.700 --> 00:42.200
-Above one, areas grow; below one, they shrink.
+01:32.800 --> 01:35.430
+how much does that area get stretched out?
+
+01:35.440 --> 01:44.910
+And the answer is, it gets stretched out by a factor of the determinant. That's kind of what the determinant means, is that all areas, if you were to draw up any kind of shape, not just that one
+
+01:44.920 --> 01:55.990
+square, are going to get stretched out by a factor of 6. And we can actually verify, looking at this parallelogram that the square turned into, it has a base of 3, and then the height is 2. And
+
+01:56.000 --> 02:03.000
+3 * 2 is 6. And that has everything to do with the fact that this three showed up here and this two showed up there.
+
+02:03.280 --> 02:11.750
+So, now let's think about what this might mean in the context of what I've been describing in the last couple videos. And if you'll remember, we had a multivariable function, something that
+
+02:11.760 --> 02:22.470
+you can write out as F1 with two inputs, and then the second component F2 also with two inputs.
+
+02:22.480 --> 02:30.710
+And the function that I was looking at that we were kind of analyzing to learn about the Jacobian had the first component X plus sine of Y.
+
+02:30.720 --> 02:37.000
+X plus sine Y, and the second component was Y plus the sine of X.
+
+02:37.200 --> 02:42.000
+And the idea was that this function is not at all linear. It's going to make everything very curvy and complicated.
+
+02:42.840 --> 02:50.001
+However, if we zoom in around a particular region, which is what this outer yellow box represents, zooming in, it will look like a linear transformation. In fact, I can kind of
+
+02:51.720 --> 02:59.000
+play this forward, and we see that even though everything is crazy, inside that zoomed in version, things loosely look like a linear function.
+
+02:59.640 --> 03:08.030
+And you'll notice I have this inner yellow box highlighted. And this yellow box inside corresponds to the unit square that I was showing in the last animation. And again, it's just a
+
+03:08.040 --> 03:15.000
+placeholder as something to watch to see how much the area of any kind of blob in that region gets stretched.
+
+03:15.760 --> 03:24.000
+So, in this particular case, when you play out the animation, areas don't really change that much. They get stretched out a little bit, but it's not that dramatic.
+
+03:24.120 --> 03:34.270
+So, if we know the matrix that describes the transformation that this looks like zoomed in, the determinant of that matrix will tell us the factor by which areas tend to get stretched out. And in
+
+03:34.280 --> 03:44.430
+particular, you can think of this little yellow box and the factor by which it gets stretched. And as a reminder, the matrix describing that zoomed in transformation is the Jacobian. It is
+
+03:44.440 --> 03:55.750
+this thing that kind of holds all of the partial differential information. You take the partial derivative of F with respect to X. Sorry, partial of F1 of that first component. And then the
+
+03:55.760 --> 04:01.000
+partial derivative of the second component with respect to X.
+
+04:01.040 --> 04:07.870
+And then on the other column, we have the partial derivative of that first component with respect to Y.
+
+04:07.880 --> 04:13.430
+And the partial derivative of that second component with respect to Y.
+
+04:13.440 --> 04:16.590
+And if you let's see, I'm going to close this off.
+
+04:16.600 --> 04:18.000
+Close off this matrix.
+
+04:18.320 --> 04:28.110
+And if you evaluate each one of these partial derivatives at a particular point, at whatever whatever point we happen to zoom in on, in this case it was -2, 1. Once you plug that into all
+
+04:28.120 --> 04:31.000
+of these, you get some matrix that's just full of numbers.
+
+04:31.960 --> 04:42.270
+And what turns out to be a very useful thing later on in multivariable calc concepts is to take the determinant of that matrix to kind of analyze how much space is getting stretched or squished
+
+04:42.280 --> 04:44.000
+in that region.
+
+04:44.080 --> 04:52.350
+So in the last video, we worked this out for the specific example here, where that top-left function turned out just to be the constant function one, right?
+
+04:52.360 --> 05:01.950
+Cuz we were taking the partial derivative of this guy with respect to X and that was one. And likewise in the bottom bottom right, that was also a constant function of one.
+
+05:01.960 --> 05:11.000
+And then the others were cosine functions. This one was cosine X because we were taking the partial derivative of this second component here with respect to X.
+
+05:11.520 --> 05:16.790
+And then the top right of our matrix was cosine of Y.
+
+05:16.800 --> 05:25.830
+And these are in general functions of X and Y because, you know, you're going to plug in whatever the input point you're zooming in on. And when we're thinking about the determinant here, let's just
+
+05:25.840 --> 05:37.030
+go ahead and take the determinant in this form, in the form as a function. So I'm going to ask about the determinant of this matrix or maybe you think of it as a matrix-valued function.
+
+05:37.040 --> 05:39.040
+And in this case, we do the same thing.
+
+05:39.040 --> 05:46.390
+I mean, procedurally, you know how to take a determinant. We take these diagonals. So that's just going to be 1 * 1.
+
+05:46.400 --> 05:49.750
+And then we subtract off the product of the other diagonal.
+
+05:49.760 --> 05:58.560
+Subtract off cosine of X multiplied by cosine of Y.
+
+05:58.880 --> 06:11.430
+And as an example, let's plug in this point here that we're zooming in on -2, 1. So, I'm going to plug in X is equal to -2 and Y is equal to 1. And when you plug in cosine of -2, that's going to come
+
+06:11.440 --> 06:17.560
+out to be approximately -0.4 2.
+
+06:17.720 --> 06:26.190
+And when you plug in cosine of Y, cosine of 1 in this case, that's going to come out to be about 0.
+
+06:26.200 --> 06:28.560
+5 4.
+
+06:28.600 --> 06:38.560
+And when we multiply those, when we take 1 minus the product of those, it's going to be about -0.227.
+
+06:38.960 --> 06:49.150
+And that's all stuff that you can plug into your calculator if you want. And what that means is that the total determinant evaluated at that point, the Jacobian determinant at the point -2, 1
+
+06:49.160 --> 06:54.560
+is about 1.0, sorry, 1.227.
+
+06:54.760 --> 07:05.110
+So, that's telling you that areas tend to get stretched out by this factor around that point. And that kind of lines up with what we see. We see that areas get stretched out maybe a little bit,
+
+07:05.120 --> 07:08.560
+but not that much, right? It's only by a factor of about 1.2.
+
+07:09.120 --> 07:19.549
+And now, let's contrast this. If instead we zoom in at the point where X is equal to 0 and Y is equal to 1. So, I'm going to go over here and all I'm going to change all I'm going to change that X is
+
+07:19.560 --> 07:33.550
+equal to 0 and Y will still equal 1. And what that means is that cosine of X, instead of being -0.42, well, what's cosine of 0? That's actually precisely equal to 1.
+
+07:33.560 --> 07:45.550
+Right? We don't have to approximate on this one. Which means when we multiply them, 1 * 0.54, well, that that's going to now be about 0.54, right? So, so one once we actually perform the
+
+07:45.560 --> 07:53.550
+subtraction, instead when you take 1 0.54, that's going to give us 0.
+
+07:53.560 --> 07:55.070
+46.
+
+07:55.080 --> 08:06.910
+So even before watching, because this determinant of the Jacobian around the point 01 is less than 1, this is telling us we should expect areas to get squished down. Precisely, they should be
+
+08:06.920 --> 08:09.360
+squished by a factor of 0.46.
+
+08:09.560 --> 08:16.990
+And let's see if this looks right, right? We're looking at the zoomed-in version around that point, and areas should tend to contract around that.
+
+08:17.000 --> 08:26.360
+And indeed they do. You see it got squished down, it looks like by a fair bit. And from our calculation, we can conclude that they got scaled down precisely by a factor of 0.46.
+
+08:26.760 --> 08:29.230
+That's what the determinant means.
+
+08:29.240 --> 08:37.067
+So like I said, this is actually a very nice notion throughout multivariable calculus is that you look at a tiny little local neighborhood around a point, and if you just want to get a
+
+08:37.440 --> 08:47.189
+general feel for does this function as a transformation tend to stretch out that region or to squish it together? You know, how much do areas change in that little neighborhood? That's exactly what
+
+08:47.199 --> 08:52.510
+this Jacobian determinant is, you know, built to solve.
+
+08:52.520 --> 08:55.360
+So with that, I'll see you guys next video.
