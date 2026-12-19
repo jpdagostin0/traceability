@@ -224,6 +224,28 @@ fn text_outlines_come_from_the_renderer() {
     text::set_renderer(None);
     let estimated: std::rc::Rc<TextShape> = text::shape("square");
     assert!(estimated.triangles.vertices.is_empty() && estimated.width() > 0.0);
+    // Hidden groups take space without ink.
+    let part = text::shape("$\\phantom{ab}c\\textcolor{transparent}{d}$");
+    assert_eq!((part.min[0], part.max[0]), (1.0, 1.5));
+    let part = text::shape("$\\textcolor{transparent}{ab}\\textcolor{currentColor}{c}$");
+    assert_eq!((part.min[0], part.max[0]), (1.0, 1.5));
+}
+
+#[test]
+fn transparent_paths_keep_their_place_without_ink() {
+    text::set_renderer(Some(Box::new(|tex: &str| {
+        let square = |x: u32, color: &str| format!("0.001 0 0 0.001 {x} 0\tM0 0 H1000 V1000 H0 Z{color}");
+        Some(if tex.contains("both") {
+            format!("{}\n{}", square(0, "\ttransparent"), square(2, ""))
+        } else {
+            square(0, "\ttransparent")
+        })
+    })));
+    let shape = text::shape("both");
+    assert_eq!((shape.min, shape.max), ([2.0, 0.0], [3.0, 1.0]));
+    let none = text::shape("none");
+    assert!(none.triangles.vertices.is_empty() && none.width() == 0.0);
+    text::set_renderer(None);
 }
 
 #[test]
