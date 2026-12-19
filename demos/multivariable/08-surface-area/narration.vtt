@@ -119,3 +119,42 @@ this out are just as pretty as the zoomed out structure of the full argument.
 
 04:46.500 --> 04:48.000
 So let's dig in.
+
+04:48.660 --> 04:52.932
+Let me go ahead and cut away half of the sphere so that we can get a better look.
+
+04:53.120 --> 04:57.480
+For any mathematical problem solving, it never hurts to start by giving things names.
+
+04:58.060 --> 05:06.740
+So let's say that the radius of the sphere is r, and for one specific rectangle, let's call the distance between that rectangle and the z-axis d.
+
+05:08.200 --> 05:14.500
+You could rightfully complain that the distance d is a little ambiguous, depending on which point of that rectangle you're going from.
+
+05:14.680 --> 05:26.140
+But for tinier and tinier rectangles, that ambiguity will become negligible, and tinier and tinier is when this approximation with rectangles gets closer to the true surface area anyway.
+
+05:27.020 --> 05:31.800
+To choose an arbitrary standard, let's say that d is the distance from the bottom of the rectangle.
+
+05:32.720 --> 05:37.980
+To think about projecting this out to the cylinder, we'll picture two similar triangles.
+
+05:38.620 --> 05:47.180
+The first one shares its base with the base of the rectangle on the sphere, and has a tip at the same height but on the z-axis, a distance d away.
+
+05:48.260 --> 05:56.960
+The second triangle is a scaled-up version of this, scaled so that it just barely reaches the cylinder, meaning its long side now has a length R.
+
+05:57.800 --> 06:05.120
+So the ratio of their bases, which is how much our rectangle's width gets stretched out, is R divided by d.
+
+06:06.960 --> 06:07.898
+What about the height?
+
+06:08.200 --> 06:11.200
+How precisely does that get scaled down as we project?
+
+06:11.920 --> 06:14.500
+Again, let's slice a cross-section for a cleaner view.
