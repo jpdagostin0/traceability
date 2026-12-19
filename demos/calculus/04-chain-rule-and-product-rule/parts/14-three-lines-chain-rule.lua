@@ -183,9 +183,9 @@ local function nudge_x(scene, s)
     nudge_line:set_stroke(color, 6)
     local brace = m.Brace(nudge_line, m.DOWN)
     brace:set_color(color)
-    brace.text = brace_text(config.func_label, color, brace)
-    local group = m.VGroup(brace, brace.text)
-    group.brace, group.text = brace, brace.text
+    local label = brace_text(config.func_label, color, brace)
+    local group = m.VGroup(brace, label)
+    group.brace, group.label = brace, label
     lines[i]:add(nudge_line)
     nudge_lines:add(nudge_line)
     braces:add(group)
@@ -196,10 +196,10 @@ local function nudge_x(scene, s)
   local x_value_label = m.Tex('=' .. CONFIG.example_x)
   x_value_label:next_to(labels[1][2], m.RIGHT)
   local dx_squared_value = m.Tex('= 2x\\,dx ', '\\\\ = 2(' .. CONFIG.example_x .. ')dx')
-  dx_squared_value:shift(dx_squared_brace.text:get_right() + m.RIGHT * m.MED_SMALL_BUFF - dx_squared_value[1]:get_left())
-  local dsine_value = dsine_value_for('x^2', dsine_brace.text)
+  dx_squared_value:shift(dx_squared_brace.label:get_right() + m.RIGHT * m.MED_SMALL_BUFF - dx_squared_value[1]:get_left())
+  local dsine_value = dsine_value_for('x^2', dsine_brace.label)
   local less_than_zero = m.Tex('<0')
-  less_than_zero:next_to(dsine_brace.text)
+  less_than_zero:next_to(dsine_brace.label)
 
   scene:play(m.FadeOut(numbers))
   local grow = { m.GrowFromCenter(dx_brace) }
@@ -233,20 +233,20 @@ local function nudge_x(scene, s)
       anims[#anims + 1] = m.Transform(labels[i], get_line_label(lines[i], s.x_val, s.configs[i]))
       local text = brace_text(s.configs[i].func_label, s.configs[i].triangle_color, braces[i].brace)
       if i == 2 or third_shown then
-        anims[#anims + 1] = m.Transform(braces[i].text, text)
+        anims[#anims + 1] = m.Transform(braces[i].label, text)
       else
-        braces[i].text:become(text)
+        braces[i].label:become(text)
       end
     end
     return anims
   end
-  local shown_value = dsine_value_for('h', dsine_brace.text)
+  local shown_value = dsine_value_for('h', dsine_brace.label)
   local anims = relabel('h', '\\sin(h)', false)
   anims[#anims + 1] = { run_time = 2 }
   scene:play(unpack(anims))
   scene:wait()
   scene:section('d sine of h', { source = 642 })
-  scene:play(m.GrowFromCenter(dsine_brace.brace), m.Write(dsine_brace.text))
+  scene:play(m.GrowFromCenter(dsine_brace.brace), m.Write(dsine_brace.label))
   -- discuss_dsine_sign
   wiggle_by_dx(scene, s)
   scene:wait()
@@ -259,7 +259,7 @@ local function nudge_x(scene, s)
   scene:play(m.FadeOut(less_than_zero))
   scene:wait()
   scene:section('cos(h) dh', { source = 666 })
-  shown_value:next_to(dsine_brace.text)
+  shown_value:next_to(dsine_brace.label)
   scene:play(m.Write(shown_value))
   scene:wait()
   scene:section('Unfold h back into x squared', { source = 679 })
