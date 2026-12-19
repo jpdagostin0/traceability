@@ -58,13 +58,13 @@ return function(scene)
   scene:section('The red circle and the blue circle', { source = 359 })
   scene:play(m.Indicate(st.t_circle, { color = m.BLUE_A, scale_factor = 1.05, run_time = 2 }))
   scene:wait(3)
+
+  -- EarthMorph
+  scene:section('Parametric surfaces', { source = 369 })
   scene:stop_ambient_camera_rotation()
   local fades = {}
   for _, mob in ipairs(scene.mobjects) do fades[#fades + 1] = m.FadeOut(mob) end
   scene:play(unpack(fades))
-
-  -- EarthMorph
-  scene:section('Parametric surfaces', { source = 369 })
   scene:clear()
   local torus1 = m.Torus({ r1 = 1, r2 = 1, resolution = RES })
   local torus2 = m.Torus({ r1 = 3, r2 = 1, resolution = RES })
