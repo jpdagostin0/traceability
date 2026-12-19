@@ -203,14 +203,14 @@ end
 
 --- Coordinates to an arrow: the column `vector` is written at
 --- `opts.coords_start` (2 right, 2 up), its x moves under a green step along
---- the x axis, its y beside a red step up, then the arrow is drawn. With
+--- the x axis, its y beside a red step up, then the (yellow) arrow is drawn. With
 --- `opts.clean_up` (true) the scene goes back to what it showed before.
 function VectorScene:coords_to_vector(vector, opts)
   opts = opts or {}
   local starting = { unpack(self.mobjects) }
   local array = M.Matrix(vector)
   array:shift(tovec(opts.coords_start or (M.RIGHT * 2 + M.UP * 2)))
-  local arrow = M.Vector(tovec(vector))
+  local arrow = M.Vector(tovec(vector), { color = M.YELLOW })
   local x_line = M.Line(M.ORIGIN, M.RIGHT * vector[1], { color = M.X_COLOR })
   local y_line = M.Line(x_line:get_end(), arrow:get_end(), { color = M.Y_COLOR })
   local x_coord, y_coord = array:get_mob_matrix()[1][1], array:get_mob_matrix()[2][1]
@@ -244,7 +244,7 @@ function VectorScene:vector_to_coords(vector, opts)
     local e = arrow:get_end()
     vector = { e[1], e[2] }
   else
-    arrow = M.Vector(tovec(vector))
+    arrow = M.Vector(tovec(vector), { color = M.YELLOW })
     show_creation = true
   end
   local array = M.vector_coordinate_label(arrow, { integer_labels = opts.integer_labels })
