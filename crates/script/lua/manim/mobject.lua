@@ -480,29 +480,43 @@ local function each_leaf(self, f)
   return self
 end
 
---- Sets stroke and fill colour (fill only where there is fill).
+-- The leaves colouring goes to: BackgroundRectangles in the family keep
+-- their colour, as in manim (colouring a matrix column or a label on a
+-- backing must not paint the backing), unless one is coloured itself.
+local function coloured_leaves(self)
+  local out = {}
+  for _, leaf in ipairs(self:family_leaves()) do
+    if not leaf.backing or leaf == self then out[#out + 1] = leaf end
+  end
+  return out
+end
+
+--- Sets stroke and fill colour (fill only where there is fill). Backings
+--- (BackgroundRectangle) inside the mobject keep theirs.
 function Mobject:set_color(color)
   local c = rgb(color)
-  return each_leaf(self, function(leaf)
-    -- A BackgroundRectangle keeps its colour, as in manim.
-    if leaf.backing then return end
+  for _, leaf in ipairs(coloured_leaves(self)) do
     leaf.stroke_color = c
     leaf.fill_color = c
     leaf.vertex_colors = nil
-  end)
+  end
+  touch(self)
+  return self
 end
 
+--- The colour of the first leaf that is not a backing.
 function Mobject:get_color()
-  local leaf = self:family_leaves()[1]
+  local leaf = coloured_leaves(self)[1] or self:family_leaves()[1]
   if not leaf then return M.WHITE end
   local s = current(leaf)
   local c = (s.stroke_width or 0) > 0 and s.stroke_color or s.fill_color or s.stroke_color
   return to_hex(c or { 1, 1, 1 })
 end
 
---- Colours the leaves along a gradient through the given colours.
+--- Colours the leaves (not backings) along a gradient through the given
+--- colours.
 function Mobject:set_color_by_gradient(...)
-  local leaves = self:family_leaves()
+  local leaves = coloured_leaves(self)
   local list = M.color_gradient({ ... }, #leaves)
   for i, leaf in ipairs(leaves) do
     leaf.stroke_color, leaf.fill_color = rgb(list[i]), rgb(list[i])
