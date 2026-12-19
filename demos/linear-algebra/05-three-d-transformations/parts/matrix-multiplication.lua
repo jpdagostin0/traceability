@@ -5,7 +5,6 @@
 -- (_2016/eola/footnote.py of github.com/3b1b/videos). CC BY-NC-SA 4.0, see
 -- demos/LICENSE.
 local m = require 'manim'
-local S = require 'parts.space'
 
 local P = {}
 
@@ -19,7 +18,7 @@ function P.build()
   local right = m.Matrix(P.RIGHT)
   local left = m.Matrix(P.LEFT)
   m.VGroup(left, right):arrange(m.RIGHT, 0.1)
-  right:set_column_colors(S.X_COLOR, S.Y_COLOR, S.Z_COLOR)
+  right:set_column_colors(m.X_COLOR, m.Y_COLOR, m.Z_COLOR)
   left:set_color(m.PINK)
   local braces = {}
   for _, trip in ipairs({

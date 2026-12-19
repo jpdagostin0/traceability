@@ -27,7 +27,7 @@ return function(scene, ctx)
   -- i-hat to (0, 0, -1) on the z axis.
   local function landing(k, coords)
     local where = m.Tex(string.format('(%d, %d, %d)', coords[1], coords[2], coords[3]),
-      { color = ({ S.X_COLOR, S.Y_COLOR, S.Z_COLOR })[k], font_size = 36 })
+      { color = ({ m.X_COLOR, m.Y_COLOR, m.Z_COLOR })[k], font_size = 36 })
     local p = m.vec(coords[1], coords[2], coords[3])
     where:move_to(p * 1.25 + m.vec(0, 0, -0.35))
     return where

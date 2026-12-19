@@ -19,9 +19,9 @@ local function cube_sketch()
     g:add(m.Line(p, p + d, { color = m.BLUE_C }))
   end
   local o = m.vec(-0.5, -0.5, 0)
-  g:add(m.Arrow(o, o + m.RIGHT, { buff = 0, color = S.X_COLOR }),
-    m.Arrow(o, o + d * 1.6, { buff = 0, color = S.Y_COLOR }),
-    m.Arrow(o, o + m.UP, { buff = 0, color = S.Z_COLOR }))
+  g:add(m.Arrow(o, o + m.RIGHT, { buff = 0, color = m.X_COLOR }),
+    m.Arrow(o, o + d * 1.6, { buff = 0, color = m.Y_COLOR }),
+    m.Arrow(o, o + m.UP, { buff = 0, color = m.Z_COLOR }))
   return g
 end
 

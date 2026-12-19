@@ -16,8 +16,8 @@ return function(scene)
     axis_config = { color = m.GREY }, background_line_style = { stroke_color = m.GREY, stroke_width = 1 },
     faded_line_ratio = 0 })
   local plane = m.NumberPlane({ x_range = { -14, 14, 1 }, y_range = { -8, 8, 1 } })
-  local i_hat = m.Vector({ 1, 0 }, { color = S.X_COLOR })
-  local j_hat = m.Vector({ 0, 1 }, { color = S.Y_COLOR })
+  local i_hat = m.Vector({ 1, 0 }, { color = m.X_COLOR })
+  local j_hat = m.Vector({ 0, 1 }, { color = m.Y_COLOR })
   scene:add(background)
   scene:play(m.Create(plane, { run_time = 2, lag_ratio = 0.05 }), m.GrowArrow(i_hat), m.GrowArrow(j_hat))
   local moved = { plane, i_hat, j_hat }

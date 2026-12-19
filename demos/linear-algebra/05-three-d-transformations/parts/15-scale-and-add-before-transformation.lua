@@ -24,9 +24,9 @@ return function(scene, ctx)
   local x, y, z = COORDS[1], COORDS[2], COORDS[3]
   local p1, p2, p3 = m.vec(x, 0, 0), m.vec(x, y, 0), m.vec(x, y, z)
   local chain = m.VGroup(
-    m.Arrow3D(m.ORIGIN, p1, { color = S.X_COLOR }),
-    m.Arrow3D(p1, p2, { color = S.Y_COLOR }),
-    m.Arrow3D(p2, p3, { color = S.Z_COLOR }))
+    m.Arrow3D(m.ORIGIN, p1, { color = m.X_COLOR }),
+    m.Arrow3D(p1, p2, { color = m.Y_COLOR }),
+    m.Arrow3D(p2, p3, { color = m.Z_COLOR }))
   local v = m.Arrow3D(m.ORIGIN, p3, { color = m.YELLOW })
   scene:play(m.GrowArrow(v))
   local hud = V.construct(scene, V.CONFIG)

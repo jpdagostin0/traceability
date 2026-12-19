@@ -12,8 +12,8 @@ return function(scene)
   scene:section('Broken into easier rotations', { source = 236 })
   local body = R.setup(scene)
   local steps = m.VGroup(
-    m.TexText('1. 90$^\\circ$ about $z$', { color = S.Z_COLOR, font_size = 32 }),
-    m.TexText('2. 90$^\\circ$ about $x$', { color = S.X_COLOR, font_size = 32 }))
+    m.TexText('1. 90$^\\circ$ about $z$', { color = m.Z_COLOR, font_size = 32 }),
+    m.TexText('2. 90$^\\circ$ about $x$', { color = m.X_COLOR, font_size = 32 }))
   steps:arrange(m.DOWN, 0.2, { aligned_edge = m.LEFT })
   steps:to_corner(m.UL, 0.4)
   S.hud(steps)

@@ -31,7 +31,7 @@ return function(scene, ctx)
   -- The tips' coordinates, read against the axes left in the background.
   local dots = m.VGroup()
   for k = 1, 3 do
-    dots:add(m.Dot(S.column(S.EXAMPLE, k), { color = ({ S.X_COLOR, S.Y_COLOR, S.Z_COLOR })[k], radius = 0.08 }))
+    dots:add(m.Dot(S.column(S.EXAMPLE, k), { color = ({ m.X_COLOR, m.Y_COLOR, m.Z_COLOR })[k], radius = 0.08 }))
   end
   scene:play(m.FadeIn(dots))
   scene:wait(2)

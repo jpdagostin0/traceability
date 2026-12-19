@@ -14,7 +14,7 @@ return function(scene)
   for k, char in ipairs({ '\\imath', '\\jmath', 'k' }) do
     local sym = m.Tex('{\\hat{' .. char .. '}}')
     sym:scale(3)
-    sym:set_color(({ S.X_COLOR, S.Y_COLOR, S.Z_COLOR })[k])
+    sym:set_color(({ m.X_COLOR, m.Y_COLOR, m.Z_COLOR })[k])
     scene:play(m.Write(sym))
     -- The video holds each letter while the narration names its axis.
     scene:wait(2)

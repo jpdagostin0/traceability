@@ -11,9 +11,6 @@ local m = require 'manim'
 
 local S = {}
 
--- eola's basis colours.
-S.X_COLOR, S.Y_COLOR, S.Z_COLOR = m.GREEN_C, m.RED_C, m.BLUE_D
-
 -- Rows of the example transformation: its columns are PutTogether3x3Matrix's
 -- (1, 0, -1), (1, 1, 0) and (1, 0, 1).
 S.EXAMPLE = { { 1, 1, 1 }, { 0, 1, 0 }, { -1, 0, 1 } }
@@ -64,9 +61,9 @@ end
 --- i-hat, j-hat and k-hat as 3D arrows (a VGroup of three).
 function S.basis()
   return m.VGroup(
-    m.Arrow3D(m.ORIGIN, { 1, 0, 0 }, { color = S.X_COLOR }),
-    m.Arrow3D(m.ORIGIN, { 0, 1, 0 }, { color = S.Y_COLOR }),
-    m.Arrow3D(m.ORIGIN, { 0, 0, 1 }, { color = S.Z_COLOR }))
+    m.Arrow3D(m.ORIGIN, { 1, 0, 0 }, { color = m.X_COLOR }),
+    m.Arrow3D(m.ORIGIN, { 0, 1, 0 }, { color = m.Y_COLOR }),
+    m.Arrow3D(m.ORIGIN, { 0, 0, 1 }, { color = m.Z_COLOR }))
 end
 
 --- Labels at the tips of `basis` (or of the vectors in `tips`).
@@ -78,7 +75,7 @@ function S.basis_labels(tips)
     local p = m.vec(t[1], t[2], t[3])
     local len = math.sqrt(p[1] ^ 2 + p[2] ^ 2 + p[3] ^ 2)
     local at = p * ((len + 0.35) / len)
-    labels:add(m.Tex(tex, { color = ({ S.X_COLOR, S.Y_COLOR, S.Z_COLOR })[k], font_size = 40 }):move_to(at))
+    labels:add(m.Tex(tex, { color = ({ m.X_COLOR, m.Y_COLOR, m.Z_COLOR })[k], font_size = 40 }):move_to(at))
   end
   return labels
 end

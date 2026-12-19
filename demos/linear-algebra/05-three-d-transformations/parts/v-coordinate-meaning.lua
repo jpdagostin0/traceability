@@ -52,9 +52,9 @@ function V.construct(scene, config)
   local new_x, new_y, new_z = parts[1], parts[4], parts[7]
   local i, j, k = parts[2], parts[5], parts[8]
   local plusses = { parts[3], parts[6] }
-  i:set_color(S.X_COLOR)
-  j:set_color(S.Y_COLOR)
-  k:set_color(S.Z_COLOR)
+  i:set_color(m.X_COLOR)
+  j:set_color(m.Y_COLOR)
+  k:set_color(m.Z_COLOR)
 
   local everything = m.VGroup(v, eq, coords_group, eq2, lin_comb)
   everything:arrange(m.RIGHT, 0.2)

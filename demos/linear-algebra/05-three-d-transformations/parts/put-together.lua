@@ -21,9 +21,9 @@ P.CONFIG = {
 --- the finished matrix's parts (a VGroup).
 function P.construct(scene, config)
   config = config or P.CONFIG
-  local i_to = m.Tex('\\hat{\\imath} \\to'):set_color(S.X_COLOR)
-  local j_to = m.Tex('\\hat{\\jmath} \\to'):set_color(S.Y_COLOR)
-  local k_to = m.Tex('\\hat{k} \\to'):set_color(S.Z_COLOR)
+  local i_to = m.Tex('\\hat{\\imath} \\to'):set_color(m.X_COLOR)
+  local j_to = m.Tex('\\hat{\\jmath} \\to'):set_color(m.Y_COLOR)
+  local k_to = m.Tex('\\hat{k} \\to'):set_color(m.Z_COLOR)
   local i_array = m.Matrix(config.col1)
   local j_array = m.Matrix(config.col2)
   local k_array = m.Matrix(config.col3)
@@ -38,9 +38,9 @@ function P.construct(scene, config)
   everything:set_width((m.FRAME_WIDTH - 1) * 0.7)
   everything:to_edge(m.DOWN)
 
-  i_array:set_color(S.X_COLOR)
-  j_array:set_color(S.Y_COLOR)
-  k_array:set_color(S.Z_COLOR)
+  i_array:set_color(m.X_COLOR)
+  j_array:set_color(m.Y_COLOR)
+  k_array:set_color(m.Z_COLOR)
   local arrays = { i_array, j_array, k_array }
   local rows = {}
   for i = 1, 3 do

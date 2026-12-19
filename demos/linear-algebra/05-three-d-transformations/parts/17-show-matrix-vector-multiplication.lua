@@ -50,7 +50,7 @@ return function(scene)
   scene:play(m.Write(matrix_brace, { run_time = 1 }))
   scene:play(m.Write(vect_brace, { run_time = 1 }))
   local syms = { eq, plus1, plus2 }
-  local colors = { S.X_COLOR, S.Y_COLOR, S.Z_COLOR }
+  local colors = { m.X_COLOR, m.Y_COLOR, m.Z_COLOR }
   for j = 1, 3 do
     local o_col = m.VGroup()
     for i = 1, 3 do o_col:add(matrix:get_mob_matrix()[i][j]) end
