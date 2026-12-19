@@ -1,37 +1,79 @@
 WEBVTT
 
-00:00.200 --> 00:02.900
-Every point of the plane gets a vector.
+00:00.680 --> 00:09.870
+hello everyone so in this video I'm going to introduce Vector Fields now these are concept that come up all the time in multivariable calculus and that's probably because they come up all
 
-00:03.000 --> 00:05.500
-Each output becomes an arrow there.
+00:09.880 --> 00:21.550
+the time in physics uh you know it comes up with fluid flow with electrodynamics you see them all over the place and what a vector field is is it's pretty much a way of visualizing functions that have
 
-00:05.600 --> 00:08.000
-In yellow, F at one, two.
+00:21.560 --> 00:30.550
+the same number of dimensions in their input as in their output so here I'm going to write a function that's got a two-dimensional input X and Y and then it's outut is going to be a
 
-00:08.100 --> 00:10.800
-Far too long to fit, it shrinks.
+00:30.560 --> 00:43.590
+two-dimensional Vector um and each of the components will somehow depend on X and Y I'll make the first one y Cub minus 9 Y and then the second component the Y component of the output will be X
 
-00:10.900 --> 00:13.800
-Colour shows the size: blue slow, red fast.
+00:43.600 --> 00:54.869
+cubed - 9x I made them symmetric here uh looking kind of similar they don't have to be I'm just kind of a sucker for symmetry um so if you imagine trying to visualize a function like this with I
 
-00:14.000 --> 00:17.300
-Now particles drift, following the arrows.
+00:54.879 --> 01:05.000
+don't know like a graph it would be really hard because you have two dimensions in the input two dimensions in the output so you'd have to somehow visualize this thing in four dimensions
 
-00:17.500 --> 00:20.500
-Each one's velocity is the arrow under it.
+01:05.680 --> 01:17.710
+so instead what we do we look only in the input space so that means we look only in the XY plane so I'll draw these coordinate axes and just mark it up this here is our X axxis this here is our y
 
-00:21.700 --> 00:24.200
-Now rise into three dimensions.
+01:17.720 --> 01:32.990
+AIS and for each individual input Point like let's say one two so let's say we go to one two I'm going to consider the vector that it outputs and attach that Vector
 
-00:24.400 --> 00:27.300
-F becomes y z, x z, x y.
+01:33.000 --> 01:46.190
+to the point so let's let's walk through an example of what I mean by that so if we actually evaluate F at one two x is equal to 1 Y is equal to two so we plug in 2 cubed
 
-00:27.500 --> 00:30.800
-It is the gradient of x y z.
+01:46.200 --> 02:13.470
+whoops 2 cubed - 9 * 2 up here in the X component and then 1 cubed - 9 * y 9 * 1 excuse me down in the y component um 2 cubed is 8 9 * 2 is 18 so 8 - 18 is -10 -10 and then 1 cubed is 1 9 * 1 is 9 so
 
-00:31.200 --> 00:34.800
-Particles stream in along some directions and out along others.
+02:13.480 --> 02:29.509
+1 - 9 is8 now first imagine that this was um if we just drew this Vector where we count starting from the origin 1 2 3 4 5 6 7 8 9 10 so he's going to have this as
 
-00:35.200 --> 00:38.300
-Each arrow points where x y z grows fastest.
+02:29.519 --> 02:41.190
+it's component and the8 1 2 3 4 5 6 7 we're going to actually go off the screen it's a very very large Vector so it's going to be something here and it ends up having to go off the screen um
+
+02:41.200 --> 02:58.030
+but the nice thing about vectors it doesn't matter where they start so instead we can start it here and we still want it to have that -10 X component in the negative 8 so 1 2 3 4 5 6 7
+
+02:58.040 --> 03:09.470
+88 as its y component there so this is a really big vector and a plan with the vector field is to do this at not just one two but at a whole bunch of different points and see what Vector is
+
+03:09.480 --> 03:19.430
+attached to them and if we drew them all according to their size this would be a real mess there'd be markings all over the place and you'd have you know this one might have some huge Vector attached
+
+03:19.440 --> 03:31.190
+to it and this one would have some huge Vector attached to it and it would get really really messy but instead what we do so I'm going to just clear up the board here we scale them down this is
+
+03:31.200 --> 03:42.000
+common you'll scale them down so that you're kind of lying about what the vectors themselves are but you get a much better feel for what each thing corresponds to and another thing about
+
+03:42.680 --> 03:52.149
+this drawing that's not entirely faithful to the original function that we have is that all of these vectors are the same length you know I made this one just kind of the same unit this one the
+
+03:52.159 --> 04:02.030
+same unit and over here they all just have the same length even though in reality the length of the vectors output by this function can be wildly different different this is kind of common
+
+04:02.040 --> 04:11.000
+practice when Vector fields are drawn or when some kind of software is drawing them for you so there are ways of getting around them this one way is to just use colors with your vector so I'll
+
+04:11.400 --> 04:23.310
+switch over to a different Vector field here um and here color is used to kind of give a hint of length so it still looks organized because all of them have the same um same lengths but the
+
+04:23.320 --> 04:34.000
+difference is that red and warmer colors are supposed to indicate this is a very long Vector somehow and then blue would indicate that it's very short another thing you can do is scale them to be
+
+04:35.000 --> 04:43.790
+roughly proportional to what they should be so notice all the blue vectors scaled way down to basically be zero red vectors kind of stayed the same size and even though in reality this might be
+
+04:43.800 --> 04:51.830
+representing a function where the true Vector here should be really long or the true Vector here should be kind of medium length it's still common for people to just shrink them down so it's
+
+04:51.840 --> 05:01.189
+a reasonable thing to view so in the next video I'm going to talk about fluid flow a context in which Vector Fields come up all the time and it's also aett Prett good way to get a feel for a
+
+05:01.199 --> 05:06.000
+random Vector field that you look at to understand what it's all about

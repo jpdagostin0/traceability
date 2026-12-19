@@ -1,6 +1,9 @@
 % Adapted from 3Blue1Brown's vector field lessons: "Vector fields,
 % introduction" (made for Khan Academy) and the opening of "Divergence and
-% curl". CC BY-NC-SA 4.0, see demos/LICENSE.
+% curl". The scene (parts/) is a port of the Khan Academy video, using the
+% scenes of _2015/ka_playgrounds/fluid_flow.py and _2018/div_curl.py, and
+% narration.vtt is the video's captions retimed onto it.
+% CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -18,8 +21,9 @@ map. Their graphs would need four or six dimensions, so we draw them instead
 as a field of arrows living in the input space. This chapter sets up that
 picture, explains the conventions behind it, and then lets the arrows move
 things: dropping particles into the field turns it into a flow, and the paths
-the particles follow are solutions of a differential equation. The scene ends
-with a field in three dimensions.
+the particles follow are solutions of a differential equation. The scene is
+a port of the video ``Vector fields, introduction''; the last section takes
+the same ideas into three dimensions.
 \end{abstract}
 
 \section{Functions from points to vectors}\label{sec:fields}
@@ -50,9 +54,9 @@ separately.
 
 \begin{figure}
   \centering
-  \pview[time=7.6, width=0.85]
-  \caption{The field \eqref{eq:field} on a grid, and the true-size vector
-    $\vec F(1, 2) = (-10, -8)$ in yellow before it is scaled down.}
+  \pview[time=170, width=0.85]
+  \caption{The true-size vector $\vec F(1, 2) = (-10, -8)$ in yellow, moved
+    from the origin to start at the point $(1, 2)$.}
   \label{fig:probe}
 \end{figure}
 
@@ -62,14 +66,15 @@ arrows crossing each other. Two conventions keep it readable, and both are
 small lies worth knowing about.
 \begin{itemize}
   \item \textbf{Lengths are compressed.} Long vectors are shortened, often
-    all the way to a common length. In the scene, the arrow at $(1, 2)$
-    shrinks to $4.5\%$ of its true length; every other arrow gets a length
-    that grows with the magnitude but never exceeds half a grid step.
+    all the way to a common length. In the scene, the field
+    \eqref{eq:field} is drawn with every arrow $0.3$ units long; a second
+    field is then scaled roughly in proportion to the magnitude, capped so
+    that no arrow is longer than a grid step.
   \item \textbf{Colour carries the magnitude.} The lost information returns
     as colour, here running from dark blue (slow) through green and yellow to
     red (fast). In the field \eqref{eq:field}, the magnitude grows like the
-    cube of the distance, so the rim of the picture is yellow and red while
-    the inside is green.
+    cube of the distance, so such a picture is yellow and red at its rim and
+    green inside.
 \end{itemize}
 The direction of each arrow is always exact. When reading a field picture,
 trust the directions and treat the lengths as a rough guide.
@@ -93,19 +98,18 @@ $(\cos t, \sin t)$, so the particles of this fluid travel around circles,
 one radian per unit of time.
 
 For \eqref{eq:field} no such formula is at hand, and the scene integrates
-\eqref{eq:ode} numerically instead: each particle takes many small steps
-(a fourth-order Runge--Kutta step every $1/30$ of a second, with $\vec F$
-divided by $10$ so the motion is watchable), leaving a short tail behind it
-(Figure~\ref{fig:flow}). Four eddies appear, turning around the points
+\eqref{eq:ode} numerically instead: each dot takes many small
+fourth-order Runge--Kutta steps (Figure~\ref{fig:flow}; the picture is
+drawn at half scale, so the eddies sit at $(\pm 1.5, 0)$ and
+$(0, \pm 1.5)$ there). Four eddies appear, turning around the points
 $(\pm 3, 0)$ and $(0, \pm 3)$, separated by streams that crash together and
 split apart at the origin and at the four corners $(\pm 3, \pm 3)$.
 
 \begin{figure}
   \centering
-  \pview[time=16, width=0.85]
-  \caption{Particles carried by the flow of \eqref{eq:field}, coloured by
-    speed. The eddies circle the points where one coordinate is $\pm 3$ and
-    the other is $0$.}
+  \pview[time=299, width=0.85]
+  \caption{Dots carried by the flow of \eqref{eq:field}. The eddies circle
+    the points where one coordinate is $\pm 3$ and the other is $0$.}
   \label{fig:flow}
 \end{figure}
 
@@ -133,9 +137,8 @@ Nothing changes in space except the bookkeeping. The field
 \begin{equation}\label{eq:field3}
   \vec F(x, y, z) = \begin{bmatrix} yz \\ xz \\ xy \end{bmatrix}
 \end{equation}
-attaches an arrow to every point of $\mathbb{R}^3$; in the scene the camera
-rises off the plane to show a $5 \times 5 \times 5$ lattice of them
-(Figure~\ref{fig:space}). This field happens to be a gradient,
+attaches an arrow to every point of $\mathbb{R}^3$, and a picture of it is a
+lattice of arrows in space. This field happens to be a gradient,
 $\vec F = \nabla(xyz)$, so its particles always climb the function $xyz$ as
 steeply as possible: out of the octants where $xyz > 0$ they fly away from
 the origin, and the whole coordinate axes, where two coordinates are zero,
@@ -147,16 +150,8 @@ $s' = s^2$. Starting at $s(0) = 1$ the solution is
   s(t) = \frac{1}{1 - t},
 \end{equation}
 which reaches infinity at $t = 1$: a trajectory can leave every bounded
-region in finite time, one reason the particles in the scene are given short
-lifetimes.
-
-\begin{figure}
-  \centering
-  \pview[time=33, width=0.85]
-  \caption{The field $(yz, xz, xy)$ in space with particles flowing along
-    it, while the camera turns.}
-  \label{fig:space}
-\end{figure}
+region in finite time, one reason flow pictures give their particles short
+lifetimes or stop them at the edge of the picture.
 
 \section*{Exercises}
 \pgproblem{evaluate-field}
