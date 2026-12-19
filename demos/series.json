@@ -26,6 +26,15 @@
     "cover": "03-gradient"
   },
   {
+    "id": "differential-equations",
+    "title": "Differential Equations",
+    "description": "Pendulums and phase space, the heat equation, Fourier series, Euler's formula, Laplace transforms and matrix exponentials.",
+    "intro": "A differential equation describes how something changes rather than what it is, and most of them cannot be solved with a formula. This book starts from the pendulum and its phase space, follows heat through a rod to the heat equation and Fourier series, then builds Euler's formula from oscillators and uses it for Laplace transforms and the exponential of a matrix. The scenes run each system forward in time beside the text, so you can watch solutions unfold.",
+    "credit": "3Blue1Brown's Differential equations series",
+    "playlist": "https://www.youtube.com/playlist?list=PLZHQObOWTQDNPOjrT6KVlfJuKtYTftqH6",
+    "cover": "04-fourier-series"
+  },
+  {
     "id": "engineering",
     "title": "Engineering Projects",
     "description": "Hardware designed in code: parametric models with their bills of materials and assembly instructions.",

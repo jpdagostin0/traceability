@@ -33,7 +33,8 @@ demos/
 ```
 
 Series: `linear-algebra` (Essence of Linear Algebra), `calculus` (Essence of
-Calculus), `multivariable` (Multivariable Calculus), adapted from
+Calculus), `multivariable` (Multivariable Calculus),
+`differential-equations` (Differential Equations), adapted from
 3Blue1Brown, and `engineering` (Engineering Projects), written for
 Traceability: a book without a `credit` in `series.json` is original work, and
 its chapters' `meta.json` have no `sources` or `video`. The folder name is the

@@ -1206,7 +1206,8 @@ demos/<series>/<nn-slug>/
   ...                             modules, images, data: project files
 ```
 
-Series ids: `linear-algebra`, `calculus`, `multivariable` (adapted, with a
+Series ids: `linear-algebra`, `calculus`, `multivariable`,
+`differential-equations` (adapted, with a
 `credit`) and `engineering` (written for Traceability: no `credit`, and its
 chapters have no `sources` or `video`). The folder's two
 digits are `order`. `chapter.tex` and `scene.lua` begin with an attribution
