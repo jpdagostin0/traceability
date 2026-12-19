@@ -16,10 +16,13 @@ for _, part in ipairs({
   '00-opening-quote', '01-example-approximations', '02-pendulum', '03-example-approximation-with-cos',
   '04-construct-quadratic-approximation', '05-reflect-on-quadratic-approximation',
   '06-reflection-on-quadratic-supplement', '07-similarity-of-change-behavior', '08-more-terms',
+  '09-cubic-and-quartic-approximations', '10-pendulum-with-better-approx', '11-notice-a-few-things',
+  '12-factorial-terms', '13-higher-terms-dont-mess-up-lower-terms', '14-each-term-controls-one-derivative',
+  '15-approximate-near-new-point', '16-on-a-philosophical-level',
 }) do
   require('parts.' .. part)(scene)
 end
 
-scene:sync(390)
+scene:sync(626)
 
 scene:install()

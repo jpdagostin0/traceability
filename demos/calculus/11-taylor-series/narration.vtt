@@ -137,3 +137,90 @@ given the amount of control that you have.
 
 07:04.680 --> 07:10.400
 You could give yourself more control by allowing more terms in your polynomial and matching higher order derivatives.
+
+07:11.120 --> 07:17.550
+For example, let's say you added on the term C3 * X cubed for some constant C3.
+
+07:17.560 --> 07:25.870
+Well, in that case, if you take the third derivative of a cubic polynomial, anything that's quadratic or smaller goes to zero.
+
+07:25.880 --> 07:36.400
+And as for that last term, after three iterations of the power rule, it looks like 1 * 2 * 3 * whatever C3 is.
+
+07:37.000 --> 07:43.400
+On the other hand, the third derivative of cosine X comes out to sine of X, which equals zero at X = 0.
+
+07:44.319 --> 07:49.400
+So, to make sure that the third derivatives match, the constant C3 should be zero.
+
+07:50.200 --> 08:01.400
+Or in other words, not only is 1 - 1/2 X squared the best possible quadratic approximation of cosine, it's also the best possible cubic approximation.
+
+08:01.840 --> 08:07.400
+You can actually make an improvement by adding on a fourth order term, C4 * X to the fourth.
+
+08:08.360 --> 08:14.400
+The fourth derivative of cosine is actually itself, which equals one at X = 0.
+
+08:14.600 --> 08:18.950
+And what's the fourth derivative of our polynomial with this new term?
+
+08:18.960 --> 08:31.400
+Well, when you keep applying the the rule over and over with those exponents all hopping down in front, you end up with 1 * 2 * 3 * 4 * C4, which is 24 * C4.
+
+08:31.960 --> 08:39.400
+So, if you want this to match the fourth derivative of cosine X, which is 1, C4 has to be 1/24.
+
+08:40.120 --> 08:53.400
+And indeed, the polynomial 1 - 1/2 X squared + 1/24 * X to the fourth, which looks like this, is a very close approximation for cosine X around X = 0.
+
+08:54.770 --> 09:19.600
+In any physics problem involving the cosine of a small angle, for example, predictions would be almost unnoticeably different if you substituted this polynomial for cosine of X.
+
+09:19.780 --> 09:24.100
+Now, take a step back and notice a few things happening with this process.
+
+09:24.500 --> 09:29.009
+First of all, factorial terms come up very naturally in this process.
+
+09:29.019 --> 09:43.410
+When you take n successive derivatives of the function X to the n, letting the power rule just keep cascading on down, what you'll be left with is 1 * 2 * 3 on and on and on up to whatever n is.
+
+09:43.420 --> 09:53.490
+So, you don't simply set the coefficients of the polynomial equal to whatever derivative you want. You have to divide by the appropriate factorial to cancel out this effect.
+
+09:53.500 --> 10:03.100
+For example, that X to the fourth coefficient was the fourth derivative of cosine, one, but divided by 4 factorial, 24.
+
+10:03.500 --> 10:12.370
+The second thing to notice is that adding on new terms, like this C4 * X to the fourth, doesn't mess up what the old terms should be.
+
+10:12.380 --> 10:14.090
+And that's really important.
+
+10:14.100 --> 10:25.010
+For example, the second derivative of this polynomial at X = 0 is still equal to two times the second coefficient, even after you introduce higher order terms.
+
+10:25.020 --> 10:28.130
+And it's because we're plugging in X = 0.
+
+10:28.140 --> 10:34.100
+So, the second derivative of any higher order term, which all include an X, will just wash away.
+
+10:34.780 --> 10:46.100
+And the same goes for any other derivative, which is why each derivative of a polynomial at X = 0 is controlled by one and only one of the coefficients.
+
+10:46.620 --> 10:58.100
+If instead you were approximating near an input other than zero, like maybe X = pi, in order to get the same effect, you would have to write your polynomial in terms of powers of X - pi, or whatever
+
+10:58.460 --> 11:00.370
+input you're looking at.
+
+11:00.380 --> 11:12.050
+This makes it look noticeably more complicated, but all we're doing is just making sure that the point pi looks and behaves like zero, so that plugging in X = pi is going to result in a lot of nice
+
+11:12.060 --> 11:16.100
+cancellation that leaves only one constant.
+
+11:16.620 --> 11:20.100
+And finally, on a more philosophical level, notice how what we're doing here
