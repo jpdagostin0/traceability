@@ -192,7 +192,8 @@ local function center_of(states)
   return (lo + hi) / 2
 end
 
---- Pairs the leaf states of two families, padding the shorter one.
+--- Pairs the leaf states of two families, padding the shorter one, each
+--- pair resampled to the same number of points once (not every frame).
 local function align_families(from, to)
   local a, b = {}, {}
   local n = max(#from, #to)
@@ -201,7 +202,7 @@ local function align_families(from, to)
     local s, t = from[i], to[i]
     if not s then s = collapsed(t, ca) s.source = nil end
     if not t then t = collapsed(s, cb) end
-    a[i], b[i] = s, t
+    a[i], b[i] = align_pair(s, t)
   end
   return a, b
 end
