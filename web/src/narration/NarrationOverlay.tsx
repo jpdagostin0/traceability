@@ -4,6 +4,7 @@ import './narration.css';
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
 import { useEngine } from '../engine/react';
 import { usePopover } from '../shell/usePopover';
+import { overlayStack } from './overlayStack';
 import { narrationFor, type NarrationView } from './session';
 import { curatedSpeakers, narrationSettings, speakerCount, useNarrationSettings } from './settings';
 import type { NarrationCue } from './vtt';
@@ -28,8 +29,9 @@ function Transcript({ cues, root }: { cues: NarrationCue[]; root: RefObject<HTML
 }
 
 /** The text of the transcript's cue `index` as the page shows it now (translated or not); null when gone. */
-function useCueText(root: RefObject<HTMLDivElement | null>, index: number | null): string | null {
+function useCueText(root: RefObject<HTMLDivElement | null>, index: number | null, shown: boolean): string | null {
   const [, setVersion] = useState(0);
+  // `shown`: the transcript mounts when the overlay shows, so observe it again then.
   useEffect(() => {
     const element = root.current;
     if (!element) return;
@@ -38,7 +40,7 @@ function useCueText(root: RefObject<HTMLDivElement | null>, index: number | null
     const observer = new MutationObserver(changed);
     observer.observe(element, { subtree: true, childList: true, characterData: true });
     return () => observer.disconnect();
-  }, [root]);
+  }, [root, shown]);
   if (index === null) return null;
   return root.current?.children[index]?.textContent?.trim() || null;
 }
@@ -52,8 +54,12 @@ export function NarrationOverlay() {
   const { cues, narrator, voice } = useNarration();
   const { subtitles, muted } = useNarrationSettings();
   const transcript = useRef<HTMLDivElement>(null);
-  const text = useCueText(transcript, narrator.active);
-  if (cues.length === 0) return null;
+  const [id] = useState(() => Symbol('narration overlay'));
+  useEffect(() => overlayStack.push(id), [id]);
+  // Another overlay (a reader page over the hidden playground) shows the narration.
+  const shown = useSyncExternalStore(overlayStack.subscribe, overlayStack.top, overlayStack.top) === id && cues.length > 0;
+  const text = useCueText(transcript, narrator.active, shown);
+  if (!shown) return null;
   const loading = !muted && narrator.waiting && voice.state === 'loading';
   const percent = loading && voice.total > 0 ? Math.round((100 * voice.loaded) / voice.total) : null;
   return (
