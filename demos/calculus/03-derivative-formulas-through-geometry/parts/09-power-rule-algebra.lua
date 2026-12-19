@@ -52,6 +52,12 @@ return function(scene)
   down_arrow:next_to(x_to_n, m.DOWN)
   equals:next_to(x_dx_to_n, m.RIGHT)
   full_product:next_to(equals, m.RIGHT)
+  -- Our TeX runs wider than manim's: keep the product inside the frame.
+  local room = m.FRAME_WIDTH / 2 - m.MED_SMALL_BUFF - full_product:get_left()[1]
+  if full_product:get_width() > room then
+    full_product:set_width(room)
+    full_product:next_to(equals, m.RIGHT)
+  end
   equals2:next_to(equals, m.DOWN, 1.5 * m.LARGE_BUFF)
   local nudge_brace = m.Brace(x_dx_to_n, m.DOWN)
   local nudged_output = m.TexText('Nudged \\\\ output'):next_to(nudge_brace, m.DOWN, m.SMALL_BUFF)

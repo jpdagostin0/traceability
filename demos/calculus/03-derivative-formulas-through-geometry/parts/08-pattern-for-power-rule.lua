@@ -71,7 +71,8 @@ return function(scene)
   s:change_mode('tired')
   for exp = 2, NUM_EXPONENTS do
     local color = colors[exp]
-    local form = m.Tex('x^', tostring(exp), '\\rightarrow', tostring(exp), 'x^', tostring(exp - 1))
+    -- manim's parts 'x^', '2' as 'x', '^{2}': a lone 'x^' is not valid TeX here.
+    local form = m.Tex('x', '^{' .. exp .. '}', '\\rightarrow', tostring(exp), 'x', '^{' .. (exp - 1) .. '}')
     form:set_color(color)
     form:to_corner(m.UR, m.LARGE_BUFF)
     local lhs = m.VGroup(form[1], form[2])
