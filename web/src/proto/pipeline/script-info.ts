@@ -6,6 +6,7 @@ import * as flatbuffers from 'flatbuffers';
 
 import { CameraKeyframe, CameraKeyframeT } from './camera-keyframe.js';
 import { Param, ParamT } from './param.js';
+import { Section, SectionT } from './section.js';
 import { Track, TrackT } from './track.js';
 
 
@@ -99,8 +100,21 @@ description(optionalEncoding?:any):string|Uint8Array|null {
   return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
+/**
+ * Timeline sections sorted by time; empty when the script sets none.
+ */
+sections(index: number, obj?:Section):Section|null {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? (obj || new Section()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+}
+
+sectionsLength():number {
+  const offset = this.bb!.__offset(this.bb_pos, 20);
+  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+}
+
 static startScriptInfo(builder:flatbuffers.Builder) {
-  builder.startObject(8);
+  builder.startObject(9);
 }
 
 static addTitle(builder:flatbuffers.Builder, titleOffset:flatbuffers.Offset) {
@@ -171,12 +185,28 @@ static addDescription(builder:flatbuffers.Builder, descriptionOffset:flatbuffers
   builder.addFieldOffset(7, descriptionOffset, 0);
 }
 
+static addSections(builder:flatbuffers.Builder, sectionsOffset:flatbuffers.Offset) {
+  builder.addFieldOffset(8, sectionsOffset, 0);
+}
+
+static createSectionsVector(builder:flatbuffers.Builder, data:flatbuffers.Offset[]):flatbuffers.Offset {
+  builder.startVector(4, data.length, 4);
+  for (let i = data.length - 1; i >= 0; i--) {
+    builder.addOffset(data[i]!);
+  }
+  return builder.endVector();
+}
+
+static startSectionsVector(builder:flatbuffers.Builder, numElems:number) {
+  builder.startVector(4, numElems, 4);
+}
+
 static endScriptInfo(builder:flatbuffers.Builder):flatbuffers.Offset {
   const offset = builder.endObject();
   return offset;
 }
 
-static createScriptInfo(builder:flatbuffers.Builder, titleOffset:flatbuffers.Offset, duration:number, fps:number, looping:boolean, tracksOffset:flatbuffers.Offset, cameraOffset:flatbuffers.Offset, paramsOffset:flatbuffers.Offset, descriptionOffset:flatbuffers.Offset):flatbuffers.Offset {
+static createScriptInfo(builder:flatbuffers.Builder, titleOffset:flatbuffers.Offset, duration:number, fps:number, looping:boolean, tracksOffset:flatbuffers.Offset, cameraOffset:flatbuffers.Offset, paramsOffset:flatbuffers.Offset, descriptionOffset:flatbuffers.Offset, sectionsOffset:flatbuffers.Offset):flatbuffers.Offset {
   ScriptInfo.startScriptInfo(builder);
   ScriptInfo.addTitle(builder, titleOffset);
   ScriptInfo.addDuration(builder, duration);
@@ -186,6 +216,7 @@ static createScriptInfo(builder:flatbuffers.Builder, titleOffset:flatbuffers.Off
   ScriptInfo.addCamera(builder, cameraOffset);
   ScriptInfo.addParams(builder, paramsOffset);
   ScriptInfo.addDescription(builder, descriptionOffset);
+  ScriptInfo.addSections(builder, sectionsOffset);
   return ScriptInfo.endScriptInfo(builder);
 }
 
@@ -198,7 +229,8 @@ unpack(): ScriptInfoT {
     this.bb!.createObjList<Track, TrackT>(this.tracks.bind(this), this.tracksLength()),
     this.bb!.createObjList<CameraKeyframe, CameraKeyframeT>(this.camera.bind(this), this.cameraLength()),
     this.bb!.createObjList<Param, ParamT>(this.params.bind(this), this.paramsLength()),
-    this.description()
+    this.description(),
+    this.bb!.createObjList<Section, SectionT>(this.sections.bind(this), this.sectionsLength())
   );
 }
 
@@ -212,6 +244,7 @@ unpackTo(_o: ScriptInfoT): void {
   _o.camera = this.bb!.createObjList<CameraKeyframe, CameraKeyframeT>(this.camera.bind(this), this.cameraLength());
   _o.params = this.bb!.createObjList<Param, ParamT>(this.params.bind(this), this.paramsLength());
   _o.description = this.description();
+  _o.sections = this.bb!.createObjList<Section, SectionT>(this.sections.bind(this), this.sectionsLength());
 }
 }
 
@@ -224,7 +257,8 @@ constructor(
   public tracks: (TrackT)[] = [],
   public camera: (CameraKeyframeT)[] = [],
   public params: (ParamT)[] = [],
-  public description: string|Uint8Array|null = null
+  public description: string|Uint8Array|null = null,
+  public sections: (SectionT)[] = []
 ){}
 
 
@@ -234,6 +268,7 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
   const camera = ScriptInfo.createCameraVector(builder, builder.createObjectOffsetList(this.camera));
   const params = ScriptInfo.createParamsVector(builder, builder.createObjectOffsetList(this.params));
   const description = (this.description !== null ? builder.createString(this.description!) : 0);
+  const sections = ScriptInfo.createSectionsVector(builder, builder.createObjectOffsetList(this.sections));
 
   return ScriptInfo.createScriptInfo(builder,
     title,
@@ -243,7 +278,8 @@ pack(builder:flatbuffers.Builder): flatbuffers.Offset {
     tracks,
     camera,
     params,
-    description
+    description,
+    sections
   );
 }
 }

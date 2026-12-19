@@ -9,6 +9,7 @@ function pipeline.conf(t)
   t.description = 'A torus that thickens over two seconds.'
   t.timeline.duration = 2
   t.timeline.loop = false
+  t.timeline.sections = { { time = 1, name = 'Thick' } }
 end
 
 function pipeline.load()
@@ -118,6 +119,8 @@ fn answers_every_request() {
         (info.duration(), info.fps(), info.looping()),
         (2.0, 30.0, false)
     );
+    let section = info.sections().unwrap().get(0);
+    assert_eq!((section.time(), section.name()), (1.0, "Thick"));
     let track = info.tracks().unwrap().get(0);
     assert_eq!((track.name(), track.unit()), ("size", Some("u")));
     let keyframes = track.keyframes().unwrap();

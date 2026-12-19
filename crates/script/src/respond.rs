@@ -218,6 +218,22 @@ fn script_info<'a>(
         })
         .collect();
     let camera = b.create_vector(&camera);
+    let sections: Vec<_> = info
+        .config
+        .sections
+        .iter()
+        .map(|s| {
+            let name = b.create_string(&s.name);
+            proto::Section::create(
+                b,
+                &proto::SectionArgs {
+                    time: s.time,
+                    name: Some(name),
+                },
+            )
+        })
+        .collect();
+    let sections = b.create_vector(&sections);
     let params: Vec<_> = info
         .config
         .params
@@ -238,6 +254,7 @@ fn script_info<'a>(
             camera: Some(camera),
             params: Some(params),
             description: Some(description),
+            sections: Some(sections),
         },
     )
 }

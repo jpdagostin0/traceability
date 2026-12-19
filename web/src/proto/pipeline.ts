@@ -35,6 +35,7 @@ export { ScriptRequest, ScriptRequestT } from './pipeline/script-request.js';
 export { ScriptRequestBody } from './pipeline/script-request-body.js';
 export { ScriptResponse, ScriptResponseT } from './pipeline/script-response.js';
 export { ScriptResponseBody } from './pipeline/script-response-body.js';
+export { Section, SectionT } from './pipeline/section.js';
 export { SetCamera, SetCameraT } from './pipeline/set-camera.js';
 export { SetTexture, SetTextureT } from './pipeline/set-texture.js';
 export { SetTheme, SetThemeT } from './pipeline/set-theme.js';

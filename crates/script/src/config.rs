@@ -12,9 +12,11 @@ use crate::error::{CHUNK, ScriptError};
 use crate::mesh::{Grid, MAX_SEGMENTS};
 
 mod params;
+mod sections;
 mod view;
 
 pub use params::{Param, ParamKind, ParamValue};
+pub use sections::Section;
 pub use view::{Projection, Shading, ViewOptions};
 
 /// An orbit camera pinned at a time on the timeline (`t.camera`).
@@ -70,6 +72,18 @@ pub struct Config {
     /// @lua Config.timeline.loop
     /// @return `boolean` Defaults to `true`.
     pub looping: bool,
+
+    /// @brief Named sections of the timeline, shown as ticks on its bar.
+    ///
+    /// A list of `{ time = 95, name = 'Unwrapping the rings' }` (seconds),
+    /// optionally with `source`: the time in the adapted video where the
+    /// section starts, which caption retiming tools read. Long scenes use
+    /// them so viewers can find their way; manim scenes set them with
+    /// `scene:section(name)`.
+    ///
+    /// @lua Config.timeline.sections
+    /// @return `table[]` Defaults to `{}`, sorted by time when read.
+    pub sections: Vec<Section>,
 
     /// @brief Default tessellation of surfaces as `{ nu, nv }` quads.
     ///
@@ -152,6 +166,7 @@ impl Default for Config {
             duration: 10.0,
             fps: 30.0,
             looping: true,
+            sections: Vec::new(),
             segments: Grid::DEFAULT,
             auto_annotate: false,
             annotations: AutoOptions::default(),
@@ -169,6 +184,7 @@ impl Config {
         timeline.set("duration", self.duration)?;
         timeline.set("fps", self.fps)?;
         timeline.set("loop", self.looping)?;
+        timeline.set("sections", sections::to_table(lua, &self.sections)?)?;
         let surface = lua.create_table()?;
         surface.set(
             "segments",
@@ -216,6 +232,7 @@ impl Config {
             Value::Boolean(b) => b,
             other => return Err(invalid("t.timeline.loop", "a boolean", &other)),
         };
+        let sections = sections::read(timeline.get("sections")?)?;
         let count = |value: Value| {
             segment_count(&value).ok_or_else(|| {
                 invalid(
@@ -242,6 +259,7 @@ impl Config {
             duration,
             fps,
             looping,
+            sections,
             segments,
             auto_annotate,
             annotations: options,
