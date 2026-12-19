@@ -2,6 +2,7 @@ import '../styles/playback.css';
 import { memo, useMemo, useRef, useState, type PointerEvent } from 'react';
 import { useEngine, useEngineState } from '../engine/react';
 import type { EngineState, ScriptInfo, TimelineSamples } from '../engine/types';
+import { sectionAt } from './sections';
 import { formatSeconds, formatValue } from './format';
 
 const selectInfo = (s: EngineState) => s.info;
@@ -65,21 +66,50 @@ function Grid({ duration }: { duration: number }) {
 
 const trackColors = ['orange', 'cyan', 'purple', 'yellow', 'red', 'green'];
 
+/** Rows of keyframes stack up to this many; more tracks share one row. */
+const maxKeyRows = 3;
+
+/**
+ * Keyframes of the tracks that change (a track with one key is a constant,
+ * nothing to scrub to), one row per track, or all in one row when there
+ * are more than `maxKeyRows`, so the bar never fills with stacked rows.
+ */
 const Keyframes = memo(function Keyframes({ info }: { info: ScriptInfo }) {
+  const tracks = info.tracks
+    .map((track, index) => ({ track, color: `var(--mk-${trackColors[index % trackColors.length]})` }))
+    .filter(({ track }) => track.keyframes.length > 1);
+  const rows = tracks.length > maxKeyRows ? [tracks] : tracks.map((entry) => [entry]);
   return (
     <div className="timeline-keys" aria-hidden>
-      {info.tracks.map((track, row) => (
-        <div key={track.name} className="timeline-key-row" style={{ color: `var(--mk-${trackColors[row % trackColors.length]})` }}>
-          {track.keyframes.map((key, i) => (
+      {rows.map((row, r) => (
+        <div key={r} className="timeline-key-row">
+          {row.flatMap(({ track, color }) => track.keyframes.map((key, i) => (
             <span
-              key={i}
+              key={`${track.name}-${i}`}
               className="timeline-key"
-              style={{ left: `${(key.time / info.duration) * 100}%` }}
+              style={{ left: `${(key.time / info.duration) * 100}%`, color }}
               title={`${track.name} = ${formatValue(key.value)}${track.unit ? ` ${track.unit}` : ''} at ${formatSeconds(key.time)} (${key.easing})`}
             />
-          ))}
+          )))}
         </div>
       ))}
+    </div>
+  );
+});
+
+/** Section starts as full-height ticks; the first at 0 needs none. */
+const Sections = memo(function Sections({ info }: { info: ScriptInfo }) {
+  return (
+    <div className="timeline-sections" aria-hidden>
+      {info.sections
+        .filter((section) => section.time > 0)
+        .map((section) => (
+          <span
+            key={`${section.time}-${section.name}`}
+            className="timeline-section"
+            style={{ left: `${(section.time / info.duration) * 100}%` }}
+          />
+        ))}
     </div>
   );
 });
@@ -156,7 +186,10 @@ export function Timeline({ curve = true }: { curve?: boolean }) {
   };
 
   const progress = enabled ? Math.min(time / duration, 1) * 100 : 0;
-  const hovered = hover !== null ? sampleAt(samples, hover) : null;
+  const hovered = hover !== null && curve ? sampleAt(samples, hover) : null;
+  const sections = info?.sections ?? [];
+  const current = sectionAt(sections, time);
+  const hoveredSection = hover !== null ? sectionAt(sections, hover) : null;
 
   return (
     <div
@@ -167,7 +200,7 @@ export function Timeline({ curve = true }: { curve?: boolean }) {
       aria-valuemin={0}
       aria-valuemax={duration}
       aria-valuenow={time}
-      aria-valuetext={formatSeconds(time)}
+      aria-valuetext={current ? `${formatSeconds(time)}, ${current.name}` : formatSeconds(time)}
       aria-disabled={!enabled}
       onPointerDown={down}
       onPointerMove={move}
@@ -179,12 +212,14 @@ export function Timeline({ curve = true }: { curve?: boolean }) {
       {curve && <Curve samples={samples} duration={duration} />}
       {info && info.duration > 0 && <Keyframes info={info} />}
       {info && info.duration > 0 && <CameraKeys info={info} />}
+      {info && info.duration > 0 && sections.length > 0 && <Sections info={info} />}
       {enabled && <div className="timeline-progress" style={{ width: `${progress}%` }} />}
       {enabled && <div className="timeline-head" style={{ left: `${progress}%` }} />}
       {hover !== null && (
         <div className="timeline-hover" style={{ left: `${(hover / duration) * 100}%` }}>
           <span className="timeline-tip">
             {formatSeconds(hover)}
+            {hoveredSection && ` · ${hoveredSection.name}`}
             {hovered !== null && ` · V ${formatValue(hovered)}`}
           </span>
         </div>

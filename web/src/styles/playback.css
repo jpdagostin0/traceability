@@ -172,6 +172,21 @@
   pointer-events: auto;
 }
 
+.timeline-sections {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.timeline-section {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: rgba(var(--mk-foreground-rgb), 0.35);
+}
+
 .timeline-hover {
   position: absolute;
   top: 0;
