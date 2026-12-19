@@ -203,6 +203,14 @@ function Mobject:next_to(target, direction, buff, aligned_edge) end
 ---@param buff? number
 ---@return self
 function Mobject:to_edge(direction, buff) end
+---Moves the mobject back inside the frame wherever an edge sticks out.
+---@param buff? number
+---@return self
+function Mobject:shift_onto_screen(buff) end
+---Puts `...` first among the submobjects (drawn underneath).
+---@param ... manim.Mobject
+---@return self
+function Mobject:add_to_back(...) end
 ---@param direction? manim.Point
 ---@param buff? number
 ---@return self
@@ -433,6 +441,23 @@ function Axes:get_axis_labels(x_label, y_label) end
 ---@param opts? { dx?: number, dx_line_color?: manim.Color, df_line_color?: manim.Color, secant_line_color?: manim.Color, secant_line_length?: number }
 ---@return manim.Mobject
 function Axes:get_secant_slope_group(x, graph, opts) end
+---Slides a group from `get_secant_slope_group` to `opts.target_x` and/or
+---`opts.target_dx` along its graph; returns the animation to play.
+---@param group manim.Mobject
+---@param opts? { target_x?: number, target_dx?: number, run_time?: number, rate_func?: fun(t: number): number }
+---@return manim.Animation
+function Axes:animate_secant_slope_group_change(group, opts) end
+---A line from the x axis at `x` to `graph` (the graph's colour by default).
+---@param x number
+---@param graph manim.Mobject
+---@param opts? { line_class?: fun(a: manim.Point, b: manim.Point, opts?: table): manim.Mobject, color?: manim.Color, stroke_width?: number }
+---@return manim.Mobject
+function Axes:get_vertical_line_to_graph(x, graph, opts) end
+---`opts.num_lines` (20) vertical lines to `graph` from `x_min` to `x_max`, ends included.
+---@param graph manim.Mobject
+---@param opts? { x_min?: number, x_max?: number, num_lines?: integer, line_class?: fun(a: manim.Point, b: manim.Point, opts?: table): manim.Mobject, color?: manim.Color, stroke_width?: number }
+---@return manim.Mobject
+function Axes:get_vertical_lines_to_graph(graph, opts) end
 ---@param graph manim.Mobject
 ---@param opts? { x_range?: number[], x_min?: number, x_max?: number, dx?: number, input_sample_type?: 'left'|'right'|'center', colors?: manim.Color[], start_color?: manim.Color, end_color?: manim.Color, fill_opacity?: number, stroke_width?: number, stroke_color?: manim.Color }
 ---@return manim.Mobject
@@ -1168,6 +1193,10 @@ function m.always_redraw(f) end
 ---@param opts? { x_range?: number[], length?: number, unit_size?: number, color?: manim.Color, stroke_width?: number, include_ticks?: boolean, tick_size?: number, include_tip?: boolean, include_numbers?: boolean }
 ---@return manim.NumberLine
 function m.NumberLine(opts) end
+---A number line from 0 to 1 with ticks every `tick_frequency` (0.1).
+---@param opts? { unit_size?: number, color?: manim.Color, tick_frequency?: number, tick_size?: number, stroke_width?: number }
+---@return manim.NumberLine
+function m.UnitInterval(opts) end
 ---@param opts? { x_range?: number[], y_range?: number[], x_length?: number, y_length?: number, axis_config?: manim.AxisOpts, x_axis_config?: manim.AxisOpts, y_axis_config?: manim.AxisOpts, include_numbers?: boolean }
 ---@return manim.Axes
 function m.Axes(opts) end
