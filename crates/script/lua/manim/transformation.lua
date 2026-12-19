@@ -176,13 +176,14 @@ function LinearTransformationScene:write_vector_coordinates(vector, opts)
   return coords
 end
 
---- Labels `vector` (as `label_vector`); each transformation turns the label
---- into `opts.new_label`, or `<transformation_name>(<label>)` ("L"), beside
---- the moved vector.
+--- Labels `vector` (as `label_vector`; `label` is TeX or a Tex mobject);
+--- each transformation turns the label into `opts.new_label`, or
+--- `<transformation_name>(<label's TeX>)` ("L"), beside the moved vector.
 function LinearTransformationScene:add_transformable_label(vector, label, opts)
   opts = opts or {}
   local mob = self:label_vector(vector, label, opts)
-  mob.lt_target_text = opts.new_label or string.format('%s(%s)', opts.transformation_name or 'L', label)
+  local tex = I.is_mobject(label) and (label.tex_string or '') or label
+  mob.lt_target_text = opts.new_label or string.format('%s(%s)', opts.transformation_name or 'L', tex)
   mob.lt_vector = vector
   local kwargs = {}
   for k, v in pairs(opts) do
