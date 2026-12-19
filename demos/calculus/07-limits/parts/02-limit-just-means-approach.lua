@@ -49,7 +49,7 @@ return function(scene)
   evaluated:next_to(limit_expression, m.DOWN, m.LARGE_BUFF)
   local first = evaluated[1]
   local brace = m.Brace(first[first:len()], m.DOWN)
-  local question = m.TexText("What does this ``approach''?")
+  local question = m.TexText("What does this “approach”?")
   question:next_to(brace, m.DOWN)
 
   local point = m.VectorizedPoint(limit_expression:get_right())

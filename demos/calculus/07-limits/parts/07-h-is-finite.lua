@@ -19,7 +19,7 @@ return function(scene, ctx)
     pi_creature:animate():change('sassy', pi_creature:get_center() + m.UP * 4))
   scene:wait()
 
-  local words = m.TexText("No ``infinitely small''")
+  local words = m.TexText("No “infinitely small”")
   words:next_to(definition_group, m.DOWN, m.LARGE_BUFF)
   local arrow = m.Arrow(words:get_top(), l.rhs_rect:get_bottom(), { color = m.WHITE })
 

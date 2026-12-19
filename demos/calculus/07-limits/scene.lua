@@ -33,11 +33,17 @@ for _, part in ipairs({
   '09-approaching-again',
   '10-rant-close',
   '11-goals',
+  '12-graph-limit-expression',
+  '13-limit-counter-example',
+  '14-preface-to-epsilon-delta',
+  '15-epsilon-delta-example',
+  '16-epsilon-delta-counter-example',
+  '17-theory-heavy',
 }) do
   require('parts.' .. part)(scene, ctx)
 end
 
--- Ported so far up to 5:00 of the video.
-scene:sync(300)
+-- Ported so far up to 10:09 of the video.
+scene:sync(609)
 
 scene:install()

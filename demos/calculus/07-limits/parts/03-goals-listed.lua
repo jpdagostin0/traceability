@@ -14,7 +14,7 @@ return function(scene)
   for d, s in ipairs({
     'Formal definition of a derivative',
     '$(\\epsilon, \\delta)$ definition of limits',
-    "L'H\\^opital's rule",
+    "L'Hôpital's rule",
   }) do
     goals:add(m.TexText(string.format('Goal %d: %s', d, s)))
   end
