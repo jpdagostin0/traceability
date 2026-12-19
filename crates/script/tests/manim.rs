@@ -627,6 +627,20 @@ fn groups_index_and_redrawn_mobjects_have_bounds() {
 }
 
 #[test]
+fn edges_follow_the_scene_frame() {
+    let (_, logs) = load(
+        "local function top(mob) return string.format('%.2f', mob:get_critical_point(m.UP)[2]) end
+         local before = m.Square({ side_length = 1 }):to_edge(m.UP, 0.5)
+         m.Scene({ fit = 'contain', frame_width = 8.4, frame_height = 10.5 })
+         local after = m.Square({ side_length = 1 }):to_edge(m.UP, 0.5)
+         local corner = m.Square({ side_length = 1 }):to_corner(m.UR, 0)
+         print(top(before), top(after), string.format('%.2f', corner:get_critical_point(m.RIGHT)[1]))",
+    );
+    // The default 14.22 x 8 frame, then the scene's 8.4 x 10.5 one.
+    assert_eq!(logs, ["3.50\t4.75\t4.20"]);
+}
+
+#[test]
 fn surfaces_morph_under_transform() {
     let (_, logs) = load(
         "local scene = m.ThreeDScene()

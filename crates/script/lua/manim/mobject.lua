@@ -412,7 +412,7 @@ end
 function Mobject:to_edge(direction, buff)
   direction = tovec(direction or M.LEFT)
   buff = buff or M.DEFAULT_MOBJECT_TO_EDGE_BUFF
-  local target = vec(direction[1] * M.FRAME_X_RADIUS, direction[2] * M.FRAME_Y_RADIUS, 0)
+  local target = vec(direction[1] * I.frame_radii[1], direction[2] * I.frame_radii[2], 0)
   local here = self:get_critical_point(direction)
   local shift = target - here - direction * buff
   for i = 1, 3 do if direction[i] == 0 then shift[i] = 0 end end

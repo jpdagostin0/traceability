@@ -34,6 +34,7 @@ function M.Scene(opts)
     ambient = {},
     params = {},
   }, Scene)
+  I.frame_radii = { s.frame_width / 2, s.frame_height / 2 }
   s:_checkpoint()
   return s
 end
