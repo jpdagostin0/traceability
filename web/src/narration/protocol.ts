@@ -1,4 +1,5 @@
 // Messages between the page and the Piper worker.
+import type { PitchShape } from './pitch';
 
 /** The part of a Piper voice's `.onnx.json` the worker reads. */
 export interface VoiceConfig {
@@ -9,10 +10,17 @@ export interface VoiceConfig {
   phoneme_id_map: Record<string, number[]>;
 }
 
-export type WorkerRequest = { type: 'init' } | { type: 'speak'; id: number; text: string; speaker: number; rate: number };
+/** Who speaks: a libritts_r speaker, with its pitch reshaped when `pitch` is set. */
+export interface VoiceChoice {
+  speaker: number;
+  pitch: PitchShape | null;
+}
+
+export type WorkerRequest = { type: 'init' } | { type: 'speak'; id: number; text: string; voice: VoiceChoice; rate: number };
 
 export type WorkerReply =
   | { type: 'progress'; loaded: number; total: number }
   | { type: 'ready'; backend: 'webgpu' | 'wasm'; speakers: number; sampleRate: number }
-  | { type: 'audio'; id: number; audio: Float32Array; sampleRate: number; ms: number }
+  /** `ms` is the synthesis time, `pitchMs` the pitch reshaping's (0 when off). */
+  | { type: 'audio'; id: number; audio: Float32Array; sampleRate: number; ms: number; pitchMs: number }
   | { type: 'error'; id: number | null; message: string };
