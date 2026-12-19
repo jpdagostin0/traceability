@@ -287,3 +287,72 @@ As I said, throughout math, if you face a hard problem, solving an adjacent prob
 
 10:23.280 --> 10:33.420
 And in this case, it's helpful not just for building intuition, but we can directly relate the three-dimensional graph to our two-dimensional graph by analyzing the volume in a second, different way.
+
+10:34.900 --> 10:42.380
+You see, the more general way to approach volumes underneath surfaces is to think of chopping it up into slices that are all parallel to one of the axes.
+
+10:42.980 --> 10:47.652
+For example, all these slices that are parallel to the x-axis.
+
+10:50.560 --> 10:54.840
+For example, this right here is a slice that corresponds to the plane y equals 0.
+
+10:54.840 --> 11:00.445
+You might notice it looks just like a bell curve, and if we write out the function, this should actually make a lot of sense.
+
+11:00.480 --> 11:06.500
+You could just plug in y equals 0, but to help see what happens with other slices, notice how, thanks to the rules of exponentiation,
+
+11:06.843 --> 11:11.580
+we could also write our function as e to the negative x squared times e to the negative y squared.
+
+11:11.660 --> 11:12.980
+It factors out nicely.
+
+11:13.780 --> 11:18.780
+On this slice, that e to the negative y squared is just a number, specifically the number 1.
+
+11:19.340 --> 11:26.500
+So this is the same graph we've seen before, e to the negative x squared, meaning that the area of this slice is exactly the thing that we're looking for.
+
+11:27.166 --> 11:30.500
+It's the mystery constant, which I'm going to give the name c.
+
+11:31.828 --> 11:36.056
+What's nice is there's nothing really special about this particular slice.
+
+11:36.788 --> 11:45.516
+If we chose a different slice corresponding to a different y value, it corresponds to multiplying this curve by a different number.
+
+11:46.112 --> 11:56.250
+So it's the same basic shape, just scaled down by that number, meaning its area is the same as our mystery constant, just scaled down by some number.
+
+11:56.790 --> 11:57.970
+That's pretty cool.
+
+11:58.230 --> 12:06.510
+Each one of these slices has the same basic shape, just rescaled in the vertical direction, which, by the way, is not at all true for most two-variable functions.
+
+12:06.970 --> 12:15.450
+This is very much dependent on the fact that we were able to factor our function into one part that's just dependent on the y and another part that's just dependent on the x.
+
+12:16.290 --> 12:21.010
+Now, to think about the volume underneath this whole surface, here's another way we could phrase it.
+
+12:21.210 --> 12:30.250
+We're going to compute another integral that ranges from y equals negative infinity up to infinity, where the term inside that integral tells us the area of each one of those slices.
+
+12:31.030 --> 12:37.080
+And when we multiply it by a little thickness dy, you might think of it as giving each one of those slices a little bit of volume.
+
+12:37.430 --> 12:46.090
+And remember, that term c sitting in front represents the thing we want to know, which itself is an integral, a suspiciously similar-looking integral.
+
+12:46.830 --> 12:54.555
+See, if we take the expression on the top and we factor out that constant c, because it's just a number, it doesn't depend on y, the thing we're left with,
+
+12:54.555 --> 12:59.090
+the integral we need to compute, is exactly the mystery constant, the thing we don't know.
+
+12:59.670 --> 13:05.630
+So overall, the volume underneath this bell surface works out to be this mystery constant squared.

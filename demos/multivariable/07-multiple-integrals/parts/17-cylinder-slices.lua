@@ -234,13 +234,16 @@ return function(scene)
     m.ApplyMethod(functions, function(f) f:shift(1.5 * m.DOWN):scale(0.7, { about_edge = m.DL }):set_opacity(0.75) end))
   scene:wait()
 
-  -- The label, unrolled to face the camera, beside and above the cylinder.
+  axes.labels[3]:set_opacity(0)
+  -- The label, unrolled to face the camera.
   local view_now = G.orient(-27, 71)
   local th, ph = view_now.theta, view_now.phi
   local right = m.vec(-sin(th), cos(th), 0)
   local up = m.vec(-cos(ph) * cos(th), -cos(ph) * sin(th), sin(ph))
   local W = TAU * R
-  local center = axes:c2p(0, 0, 0) + m.vec(R + 0.6 + W / 2 * right[1], W / 2 * right[2], H + 0.6 + H / 2)
+  -- manim puts it beside and above (next_to [1, 0, 1]); the portrait pane
+  -- has no room beside, so it hangs straight above the cylinder.
+  local center = axes:c2p(0, 0, 0) + m.vec(0, 0, H + 0.6 + H / 2)
   local function on_rect(u, v) return center + right * (u * W) + up * (v * H) end
   local rect = m.Surface(function(u, v) return on_rect(u - 0.5, v - 0.5) end,
     { u_range = { 0, 1 }, v_range = { 0, 1 }, resolution = { 1, 1 }, color = m.BLUE_E })
