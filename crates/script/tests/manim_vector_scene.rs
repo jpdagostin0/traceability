@@ -71,3 +71,18 @@ fn a_vector_scene_can_be_three_d() {
     "#);
     assert_eq!(logs[0], "true\t0");
 }
+
+#[test]
+fn colouring_a_backed_label_keeps_its_backing_black() {
+    let logs = run(r#"
+        local label = m.Tex('3'):add_background_rectangle()
+        label:set_color(m.GREEN)
+        local back, text = label.submobjects[1], label
+        print(m.rgb(m.BLACK)[1] == back.fill_color[1], text.fill_color[2] > 0.5)
+        back:set_color(m.RED)
+        print(back.fill_color[1] > 0.5)
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "true\ttrue");
+    assert_eq!(logs[1], "true");
+}

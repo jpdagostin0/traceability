@@ -480,10 +480,13 @@ local function each_leaf(self, f)
   return self
 end
 
---- Sets stroke and fill colour (fill only where there is fill).
+--- Sets stroke and fill colour (fill only where there is fill). Backings
+--- (BackgroundRectangle) inside the mobject keep their colour, as in
+--- manim, so a coloured label stays readable.
 function Mobject:set_color(color)
   local c = rgb(color)
   return each_leaf(self, function(leaf)
+    if leaf.backing and leaf ~= self then return end
     leaf.stroke_color = c
     leaf.fill_color = c
     leaf.vertex_colors = nil
