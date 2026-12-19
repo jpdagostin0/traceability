@@ -185,6 +185,12 @@ impl Runtime {
         })
     }
 
+    /// Bytes the loaded script's Lua heap uses now (0 with no script); the
+    /// heap may grow to 256 MiB.
+    pub fn memory(&self) -> usize {
+        self.script.as_ref().map_or(0, |s| s._lua.used_memory())
+    }
+
     /// Lines printed since the last call.
     pub fn take_logs(&mut self) -> Vec<String> {
         self.logs

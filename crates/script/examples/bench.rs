@@ -29,8 +29,30 @@ fn main() {
     let files = project_files(&root);
     let mut runtime = Runtime::new();
     runtime.set_files(files.clone());
+    let start = Instant::now();
     runtime.load(&source).expect("the script loads");
+    let load = start.elapsed().as_secs_f64() * 1e3;
     let duration = runtime.info().map_or(1.0, |i| i.config.duration);
+    println!("Load: {load:.1} ms, duration {duration:.1} s, Lua heap {:.1} MiB", mib(runtime.memory()));
+    let mut slowest = (0.0, 0.0);
+    let start = Instant::now();
+    let steps = (duration * 10.0).ceil() as u32;
+    for i in 0..=steps {
+        let time = (f64::from(i) / 10.0).min(duration);
+        let frame = Instant::now();
+        runtime.frame(time).expect("frame");
+        let ms = frame.elapsed().as_secs_f64() * 1e3;
+        if ms > slowest.0 {
+            slowest = (ms, time);
+        }
+    }
+    let mean = start.elapsed().as_secs_f64() * 1e3 / f64::from(steps + 1);
+    println!(
+        "Play at 10 fps: {mean:.3} ms per frame, slowest {:.2} ms at {:.1} s, Lua heap {:.1} MiB",
+        slowest.0,
+        slowest.1,
+        mib(runtime.memory())
+    );
 
     let evaluations = 2000;
     let start = Instant::now();
@@ -60,6 +82,10 @@ fn main() {
     }
     let per_request = start.elapsed().as_secs_f64() * 1e3 / f64::from(evaluations);
     println!("Evaluate request with encoding: {per_request:.3} ms");
+}
+
+fn mib(bytes: usize) -> f64 {
+    bytes as f64 / f64::from(1 << 20)
 }
 
 /// Every file under `root`, by path relative to it.
