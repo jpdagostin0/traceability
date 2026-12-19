@@ -22,7 +22,7 @@ function fakeEngine(patch: Partial<EngineState> = {}) {
   const calls: unknown[][] = [];
   const state = {
     status: 'ready',
-    info: { title: 'Ring', description: '', duration: 4, fps: 25, looping: true, tracks: [], camera: [], params: [] },
+    info: { title: 'Ring', description: '', duration: 4, fps: 25, looping: true, tracks: [], camera: [], params: [], sections: [] },
     time: 1,
     playing: false,
     camera: pose,

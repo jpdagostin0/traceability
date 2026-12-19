@@ -71,6 +71,14 @@ export interface ScriptInfo {
   camera: CameraKeyframe[];
   /** Scene parameters (`t.params`) in declaration order. */
   params: ParamSpec[];
+  /** Named sections of the timeline (`t.timeline.sections`) sorted by time; empty when unset. */
+  sections: TimelineSection[];
+}
+
+/** A named section starting at `time` seconds. */
+export interface TimelineSection {
+  time: number;
+  name: string;
 }
 
 /** Measurements of the frame currently on screen. */
