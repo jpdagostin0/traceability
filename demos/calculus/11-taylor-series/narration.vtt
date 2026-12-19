@@ -1,37 +1,139 @@
 WEBVTT
 
-00:00.300 --> 00:03.300
-Cosine in blue. First guess: the constant one.
+00:16.496 --> 00:40.000
+When I first learned about Taylor series, I definitely didn't appreciate just how important they are. But time and time again, they come up in math and physics and many fields of engineering
 
-00:03.500 --> 00:06.600
-Each new term matches one more derivative at zero.
+00:41.152 --> 00:56.000
+because they're one of the most powerful tools that math has to offer for approximating functions.
 
-00:06.800 --> 00:10.200
-The coefficient is that derivative over n factorial.
+00:56.960 --> 01:06.070
+I think one of the first times this clicked for me as a student was not in a calculus class, but a physics class. We were studying a certain problem that had to do with the potential energy of a
 
-00:11.200 --> 00:14.600
-Now sine, with only odd powers.
+01:06.080 --> 01:13.190
+pendulum. And for that, you need an expression for how high the weight of the pendulum is above its lowest point.
 
-00:14.800 --> 00:20.500
-Each added term hugs the wave further out from zero.
+01:13.200 --> 01:20.000
+And when you work that out, it comes out to be proportional to 1 minus the cosine of the angle between the pendulum and the vertical.
 
-00:22.600 --> 00:26.600
-Next, e to the x. Every derivative at zero is one.
+01:20.720 --> 01:30.430
+Now, the specifics of the problem we were trying to solve are beyond the point here. But what I'll say is that this cosine function made the problem awkward and unwieldy. And it made it
 
-00:26.800 --> 00:31.600
-At two, the yellow dot climbs toward e squared.
+01:30.440 --> 01:34.000
+less clear how pendulums relate to other oscillating phenomena.
 
-00:31.800 --> 00:35.000
-The red bound on the error falls fast.
+01:34.320 --> 01:43.000
+But if you approximate cosine of theta as 1 minus theta squared over 2, of all things, everything just fell into place much more easily.
 
-00:35.200 --> 00:38.600
-Last, the natural log of one plus x.
+01:43.640 --> 01:50.000
+Now, if you've never seen anything like this before, an approximation like that might seem completely out of left field.
 
-00:38.800 --> 00:43.600
-Inside minus one to one, the terms close in on the curve.
+01:50.345 --> 02:02.836
+I mean, if you graph cosine of theta along with this function, 1 minus theta squared over 2, they do seem rather close to each other, at least for small angles near zero. But how would you even
 
-00:43.800 --> 00:46.200
-Beyond one, they fly apart.
+02:02.847 --> 02:09.400
+think to make this approximation? And how would you find that particular quadratic?
 
-00:46.400 --> 00:48.900
-It converges only in the green band.
+02:09.560 --> 02:20.310
+The study of Taylor series is largely about taking non-polynomial functions and finding polynomials that approximate them near some input. And the motive here is that polynomials tend to be much
+
+02:20.320 --> 02:28.400
+easier to deal with than other functions. They're easier to compute, easier to take derivatives, easier to integrate, just all around more friendly.
+
+02:28.960 --> 02:39.400
+So, let's take a look at that function, cosine of X, and really take a moment to think about how you might construct a quadratic approximation near X equals 0.
+
+02:39.440 --> 02:54.550
+That is, among all of the possible polynomials that look like C0 + C1 * X + C2 * X squared for some choice of these constants C0, C1, and C2, find the one that most resembles cosine
+
+02:54.560 --> 02:57.190
+of X near X equals 0.
+
+02:57.200 --> 03:01.400
+Whose graph kind of spoons with the graph of cosine X at that point.
+
+03:02.120 --> 03:13.400
+Well, first of all, at the input 0, the value of cosine of X is 1. So, if our approximation is going to be any good at all, it should also equal 1 at the input X equals 0.
+
+03:14.505 --> 03:26.400
+Plugging in 0 just results in whatever C0 is, so we can set that equal to 1.
+
+03:26.440 --> 03:38.400
+This leaves us free to choose constants C1 and C2 to make this approximation as good as we can, but nothing we do with them is going to change the fact that the polynomial equals 1 at X equals 0.
+
+03:38.520 --> 03:45.150
+Now, it would also be good if our approximation had the same tangent slope as cosine X at this point of interest.
+
+03:45.160 --> 03:51.400
+Otherwise, the approximation drifts away from the cosine graph much faster than it needs to.
+
+03:51.596 --> 04:02.400
+The derivative of cosine is negative sign, and at X equals 0, that equals 0, meaning the tangent line is perfectly flat.
+
+04:02.760 --> 04:10.590
+On the other hand, when you work out the derivative of our quadratic, you get C1 + 2 * C2 * X.
+
+04:10.600 --> 04:15.510
+At X equals 0, this just equals whatever we choose for C1.
+
+04:15.520 --> 04:22.310
+So, this constant C1 has complete control over the derivative of our approximation around X equals 0.
+
+04:22.320 --> 04:28.400
+Setting it equal to 0 ensures that our approximation also has a flat tangent line at this point.
+
+04:28.618 --> 04:40.400
+And this leaves us free to change C2, but the value and the slope of our polynomial at x = 0 are locked in place to match that of cosine.
+
+04:40.640 --> 04:49.670
+The final thing to take advantage of is the fact that the cosine graph curves downward above x = 0. It has a negative second derivative.
+
+04:49.680 --> 04:57.400
+Or in other words, even though the rate of change is zero at that point, the rate of change itself is decreasing around that point.
+
+04:57.840 --> 05:08.400
+Specifically, since its derivative is negative sine of x, its second derivative is negative cosine of x. And at x = 0, that equals -1.
+
+05:09.360 --> 05:19.030
+Now, in the same way that we wanted the derivative of our approximation to match that of the cosine so that their values wouldn't drift apart needlessly quickly, making sure that their second
+
+05:19.040 --> 05:30.400
+derivatives match will ensure that they curve at the same rate. That the slope of our polynomial doesn't drift away from the slope of cosine x any more quickly than it needs to.
+
+05:30.720 --> 05:41.230
+Pulling up the same derivative we had before and then taking its derivative, we see that the second derivative of this polynomial is exactly 2 * C2.
+
+05:41.240 --> 05:52.400
+So, to make sure that this second derivative also equals -1 at x = 0, 2 * C2 has to be -1, meaning C2 itself should be -1/2.
+
+05:53.040 --> 05:59.390
+And this gives us the approximation 1 + 0x - 1/2 x².
+
+05:59.400 --> 06:09.070
+And to get a feel for how good it is, if you estimate, say, cosine of 0.1 using this polynomial, you'd estimate it to be 0.995.
+
+06:09.080 --> 06:12.950
+And this is the true value of cosine of 0.1.
+
+06:12.960 --> 06:16.400
+It's a really good approximation.
+
+06:16.640 --> 06:25.790
+Take a moment to reflect on what just happened. You had three degrees of freedom with this quadratic approximation, the constants C0, C1, and C2.
+
+06:25.800 --> 06:33.400
+C0 was responsible for making sure that the output of the approximation matches that of cosine X at X = 0.
+
+06:33.491 --> 06:41.400
+C1 was in charge of making sure that the derivatives match at that point.
+
+06:41.656 --> 06:49.400
+And C2 was responsible for making sure that the second derivatives match up.
+
+06:49.680 --> 07:01.630
+This ensures that the way your approximation changes as you move away from X = 0, and the way that the rate of change itself changes is as similar as possible to the behavior of cosine X
+
+07:01.640 --> 07:04.400
+given the amount of control that you have.
+
+07:04.680 --> 07:10.400
+You could give yourself more control by allowing more terms in your polynomial and matching higher order derivatives.
