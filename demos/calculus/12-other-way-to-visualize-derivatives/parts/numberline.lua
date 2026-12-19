@@ -195,7 +195,7 @@ function NT.get_local_coordinates(s, line, values, places)
     local p = line:n2p(x)
     local tick = m.Line(p + m.UP * h / 2, p + m.DOWN * h / 2, { stroke_width = 2 })
     result.tick_marks:add(tick)
-    -- Scaled, not a tiny font size (text sizes have a floor).
+    -- manim scales the number by the zoom factor and a half.
     local number = m.DecimalNumber(abs(x) < 1e-12 and 0 or x, { num_decimal_places = places })
     number:scale(zf * 0.5)
     number:next_to(tick, m.DOWN, 0.5 * 0.33 * zf * 0.5)
