@@ -538,11 +538,17 @@ function Scene:duration() end
 function Scene:describe(text) end
 ---Starts a named section of the timeline here (`t.timeline.sections`, ticks
 ---on the timeline bar); `opts.source` is where it starts in the adapted video,
----in seconds, for caption retiming.
+---in seconds: the scene `sync`s to it first, and `just narrate` retimes the
+---video's captions onto the sections.
 ---@param name string
 ---@param opts? { source?: number }
 ---@return self
 function Scene:section(name, opts) end
+---Waits until the scene is as far past the last sourced section as the video
+---is past its start at `source` seconds; nothing when it already is.
+---@param source number
+---@return self
+function Scene:sync(source) end
 ---@param opts manim.CameraOpts
 ---@return self
 function Scene:set_camera_orientation(opts) end

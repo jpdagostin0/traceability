@@ -54,3 +54,24 @@ fn camera_keys_cover_only_the_moves() {
     assert!((pitch(450.0) - end).abs() < 1e-9);
     assert!((pitch(602.0) - end).abs() < 1e-9);
 }
+
+#[test]
+fn sections_keep_pace_with_the_video() {
+    let runtime = load(
+        "local scene = m.Scene()
+         scene:section('Opening', { source = 14 })
+         scene:wait(3)
+         -- 20 s of video: the scene waits 17 more.
+         scene:section('Circle', { source = 34 })
+         scene:wait(30)
+         -- Already past: no wait.
+         scene:section('Rings', { source = 40 })
+         scene:wait(1)
+         scene:sync(45)
+         scene:install()",
+    );
+    let config = &runtime.info().unwrap().config;
+    let times: Vec<_> = config.sections.iter().map(|s| s.time).collect();
+    assert_eq!(times, [0.0, 20.0, 50.0]);
+    assert_eq!(config.duration, 55.0);
+}

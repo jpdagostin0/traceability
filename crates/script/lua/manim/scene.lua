@@ -375,12 +375,33 @@ function Scene:camera_keys()
   return keys
 end
 
+--- Waits until the scene is in step with time `source` of the video it
+--- adapts: as long after the last section with a `source` as the video
+--- runs between the two (scenes play their animations quicker than videos
+--- show them, and a narration retimed from the video's captions needs the
+--- video's pace). Does nothing when the scene is already that far.
+function Scene:sync(source)
+  local anchor = self.source_anchor
+  if anchor then
+    local due = anchor.time + (source - anchor.source)
+    if due > self.time + 1e-9 then self:wait(due - self.time) end
+  end
+  return self
+end
+
 --- Starts a named section of the timeline here (`t.timeline.sections`,
 --- ticks on the timeline bar). `opts.source` is where the section starts in
---- the video the scene adapts, in seconds, for caption retiming.
+--- the video the scene adapts, in seconds: the scene first `sync`s to it,
+--- and caption retiming (`just narrate`) maps the video's captions onto
+--- the sections.
 function Scene:section(name, opts)
+  local source = opts and opts.source
+  if source then
+    self:sync(source)
+    self.source_anchor = { time = self.time, source = source }
+  end
   self.sections = self.sections or {}
-  self.sections[#self.sections + 1] = { time = self.time, name = name, source = opts and opts.source }
+  self.sections[#self.sections + 1] = { time = self.time, name = name, source = source }
   return self
 end
 
