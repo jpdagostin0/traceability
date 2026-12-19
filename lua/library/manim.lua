@@ -1269,6 +1269,26 @@ function m.ParametricSurface(f, opts) end
 ---@param opts? { radius?: number, center?: manim.Point, resolution?: integer[], color?: manim.Color, opacity?: number }
 ---@return manim.Mobject
 function m.Sphere(opts) end
+---A torus around the z axis (manimgl's Torus): `r1` (3) from the axis to
+---the tube's centre, tube radius `r2` (1); u runs around the axis, v around
+---the tube from its inner equator.
+---@param opts? { r1?: number, r2?: number, u_range?: number[], v_range?: number[], center?: manim.Point, resolution?: integer|integer[], color?: manim.Color, opacity?: number, fill_opacity?: number }
+---@return manim.Mobject
+function m.Torus(opts) end
+---The u- and v-lines of `surface` (manimgl's SurfaceMesh): `resolution`
+---{ 21, 11 } lines, the constant-u ones first, nudged `normal_nudge` (0.01)
+---off the surface.
+---@param surface manim.Mobject
+---@param opts? { resolution?: integer[], normal_nudge?: number, stroke_color?: manim.Color, color?: manim.Color, stroke_width?: number, stroke_opacity?: number, opacity?: number }
+---@return manim.Mobject
+function m.SurfaceMesh(surface, opts) end
+---A vector from the origin to `func(t)` while its tip draws the curve
+---(2015 KA playground's VectorDraw), t from `t_min` (0) to `t_max` (10) over
+---`run_time` (7). The vector and curve stay drawn afterwards.
+---@param func fun(t: number): number[]
+---@param opts? { t_min?: number, t_max?: number, run_time?: number, rate_func?: fun(t: number): number, vector_color?: manim.Color, line_color?: manim.Color, stroke_width?: number, samples?: integer }
+---@return manim.Animation
+function m.VectorDraw(func, opts) end
 ---@param start manim.Point
 ---@param end_ manim.Point
 ---A tube arrow with a cone tip. Its tip and shaft (`stroke_width` 1 is
