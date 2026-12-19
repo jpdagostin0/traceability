@@ -1,5 +1,6 @@
 //! Every chapter scene in `demos/` loads with its folder's files and
-//! evaluates across its timeline, so a broken chapter fails CI.
+//! evaluates across its timeline, and its narration fits that timeline, so
+//! a broken chapter fails CI.
 
 use std::path::{Path, PathBuf};
 
@@ -53,6 +54,30 @@ fn chapter_files(root: &Path) -> Files {
     files
 }
 
+/// Seconds of a WebVTT timestamp, `mm:ss.ttt` or `hh:mm:ss.ttt`.
+fn vtt_seconds(stamp: &str) -> Option<f64> {
+    stamp
+        .split(':')
+        .try_fold(0.0, |total, part| Some(total * 60.0 + part.parse::<f64>().ok()?))
+}
+
+/// The end time of every cue in a `narration.vtt` (the web app checks the rest of the format).
+fn cue_ends(vtt: &str) -> Vec<f64> {
+    vtt.lines()
+        .filter_map(|line| line.split_once("-->"))
+        .map(|(_, end)| {
+            let stamp = end.split_whitespace().next().unwrap_or_default();
+            vtt_seconds(stamp).unwrap_or_else(|| panic!("bad cue time {stamp:?}"))
+        })
+        .collect()
+}
+
+#[test]
+fn cue_ends_reads_both_timestamp_forms() {
+    let vtt = "WEBVTT\n\n00:00.500 --> 00:05.000\nOne.\n\n01:02:03.250 --> 01:02:04.000 align:start\nTwo.\n";
+    assert_eq!(cue_ends(vtt), vec![5.0, 3724.0]);
+}
+
 #[test]
 fn every_chapter_scene_runs_across_its_timeline() {
     let chapters = chapters();
@@ -72,6 +97,15 @@ fn every_chapter_scene_runs_across_its_timeline() {
             .clone();
         assert_ne!(info.config.title, "Untitled", "{name}: set t.title");
         assert!(info.config.duration > 0.0, "{name}: empty timeline");
+        if let Ok(vtt) = std::fs::read_to_string(chapter.join("narration.vtt")) {
+            for end in cue_ends(&vtt) {
+                assert!(
+                    end <= info.config.duration + 1e-6,
+                    "{name}: narration.vtt has a cue ending at {end} s, after the scene's {} s",
+                    info.config.duration
+                );
+            }
+        }
         let frames = 24;
         for i in 0..=frames {
             let time = info.config.duration * f64::from(i) / f64::from(frames);
