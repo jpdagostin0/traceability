@@ -14,13 +14,13 @@ local scene = m.ThreeDScene({ title = 'Surface area of a sphere', fit = 'contain
 
 for _, part in ipairs({
   '00-ask-about-shadow-relation', '01-try-fitting-circles-directly', '02-preview-two-methods',
-  '03-map-sphere-onto-cylinder', '04-unfold-circles', '05-but-why',
+  '03-map-sphere-onto-cylinder', '04-unfold-circles', '05-but-why', '06-show-projection',
 }) do
   local run = require('parts.' .. part)
   if type(run) == 'table' then run = run.run end
   run(scene)
 end
 
-scene:sync(149)
+scene:sync(274)
 
 scene:install()
