@@ -162,6 +162,19 @@ function ZoomedScene:get_zoom_factor(camera)
   return c.frame:get_height() / display.display:get_height()
 end
 
+--- Leaves the mobject (its whole family) out of every zoomed camera's
+--- display while it stays in the main view, as 2015's ZoomedScene left the
+--- background plane out (`capture_mobjects_in_camera`). `hidden = false`
+--- shows it there again.
+function M.Mobject:hide_in_zoomed_cameras(hidden)
+  local value = hidden ~= false or nil
+  for _, leaf in ipairs(self:family_leaves()) do
+    leaf.zoom_hidden = value
+    I.touch(leaf)
+  end
+  return self
+end
+
 --- Corners `lo, hi` of a state's points in x and y.
 local function rect_of(points)
   local lo, hi = vec(math.huge, math.huge, 0), vec(-math.huge, -math.huge, 0)
@@ -176,7 +189,7 @@ end
 --- stretched onto the display and clipped to it. Magnified views leave out
 --- every display and frame.
 function ZoomedScene:_draw_one(pl, s, ctx, camera)
-  if s.role == 'zoom_frame' and ctx.zoomed then return end
+  if ctx.zoomed and (s.role == 'zoom_frame' or s.zoom_hidden) then return end
   local zoomed = s.role and self._camera_of_role[s.role]
   if not zoomed then return I.Scene._draw_one(self, pl, s, ctx, camera) end
   if ctx.zoomed then return end

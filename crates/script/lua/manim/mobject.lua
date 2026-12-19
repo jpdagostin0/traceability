@@ -31,7 +31,7 @@ local STATE_KEYS = {
   'kind', 'closed', 'stroke_color', 'stroke_width', 'stroke_opacity', 'fill_color',
   'fill_opacity', 'radius', 'text', 'text_width', 'text_height', 'tip_length', 'tip_width',
   'max_tip_ratio', 'dash_length', 'nu', 'nv', 'z_index', 'value', 'fixed_in_frame',
-  'billboard', 'gloss', 'vertex_colors', 'role',
+  'billboard', 'gloss', 'vertex_colors', 'role', 'zoom_hidden',
 }
 
 -- `I.drawing` holds the scene time states are read at while drawing, nil

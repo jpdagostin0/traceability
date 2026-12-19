@@ -193,6 +193,12 @@ function Mobject:apply_points(f) end
 ---@param n? integer 50 by default.
 ---@return self
 function Mobject:prepare_for_nonlinear_transform(n) end
+---Leaves the mobject's family out of every zoomed camera's display while it
+---stays in the main view (2015's ZoomedScene left the background plane out);
+---`hidden = false` shows it there again.
+---@param hidden? boolean
+---@return self
+function Mobject:hide_in_zoomed_cameras(hidden) end
 ---@param target manim.Point|manim.Mobject
 ---@param direction? manim.Point `m.RIGHT` by default.
 ---@param buff? number
