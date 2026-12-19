@@ -1,6 +1,8 @@
 % Adapted from 3Blue1Brown's "Integration and the fundamental theorem of
-% calculus" (Essence of Calculus, chapter 8). CC BY-NC-SA 4.0, see
-% demos/LICENSE.
+% calculus" (Essence of Calculus, chapter 8; scenes in _2017/eoc/chapter8.py
+% of github.com/3b1b/videos). The scene (parts/) is a port of that file's
+% scenes and narration.vtt is the video's captions retimed onto it.
+% CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -48,8 +50,8 @@ $v(t_k)\,dt$, the area of a thin rectangle, and in total
   s(8) \approx \sum_{k=0}^{8/dt - 1} v(t_k)\,dt .
 \end{equation}
 With $dt = 1$ the heights are $v(0), \ldots, v(7) = 0, 7, 12, 15, 16, 15,
-12, 7$, and the sum is 84. The scene halves $dt$ four times
-(Figure~\ref{fig:riemann}), giving
+12, 7$, and the sum is 84. The scene keeps halving $dt$
+(Figure~\ref{fig:riemann}); the first five sums are
 \begin{equation*}
   84, \quad 85, \quad 85.25, \quad 85.3125, \quad 85.328125
   \qquad (dt = 1, \tfrac12, \tfrac14, \tfrac18, \tfrac1{16}).
@@ -65,9 +67,9 @@ $v(0) = v(8)$ these first-order errors cancel, leaving a smaller one.
 
 \begin{figure}
   \centering
-  \pview[time=14.5, width=0.6]
-  \caption{With $dt = 1/16$ the rectangles nearly fill the area; their total
-    is 85.3281.}
+  \pview[time=495, width=0.6]
+  \caption{With $dt = 1/64$ the rectangles nearly fill the area under the
+    velocity graph, and their total is the distance traveled.}
   \label{fig:riemann}
 \end{figure}
 
@@ -108,10 +110,9 @@ is exact.
 
 \begin{figure}
   \centering
-  \pview[time=20.2, width=0.6]
+  \pview[time=690, width=0.6]
   \caption{The area up to $T$ grows by a strip of width $dT$ and height
-    $v(T)$. Here $T \approx 4$, $v(T) \approx 16$ and the area is about
-    43.5.}
+    $v(T)$. Here $T = 5$ and $v(T) = 15$.}
   \label{fig:sweep}
 \end{figure}
 
@@ -144,7 +145,7 @@ reduces the net distance.
 
 \begin{figure}
   \centering
-  \pview[time=31.5, width=0.6]
+  \pview[time=899.5, width=0.6]
   \caption{At $T = 8$ the antiderivative gives the total distance, $256/3$\,m.}
   \label{fig:ftc}
 \end{figure}
