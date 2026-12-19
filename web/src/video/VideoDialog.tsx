@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useEngine } from '../engine/react';
-import type { ScriptInfo } from '../engine/types';
+import { useEngine, useEngineState } from '../engine/react';
+import type { EngineState, ScriptInfo } from '../engine/types';
+import { narrationSettings } from '../narration/settings';
+import { sharedVoice } from '../narration/voice';
+import { parseNarration } from '../narration/vtt';
 import type { RenderProgress } from './render';
 import { defaultFps, evenSize, fileName, frameCount, validate, type VideoSettings, type VideoSize } from './settings';
 import { sizeKey, VideoFields, type VideoForm } from './VideoFields';
@@ -8,10 +11,12 @@ import { sizeKey, VideoFields, type VideoForm } from './VideoFields';
 type Phase =
   | { kind: 'form' }
   | { kind: 'rendering'; progress: RenderProgress | null }
-  | { kind: 'done'; name: string; bytes: number; frames: number; seconds: number }
+  | { kind: 'done'; name: string; bytes: number; seconds: number; subtitles: string | null; note: string | null }
   | { kind: 'failed'; message: string };
 
 const defaultSize = { width: 1920, height: 1080 };
+
+const selectNarration = (s: EngineState) => s.narration;
 
 /** The encoder and muxer load with the first dialog, not with the page. */
 const loadRender = () => import('./render');
@@ -57,6 +62,21 @@ function save(blob: Blob, name: string) {
 }
 
 function Progress({ progress }: { progress: RenderProgress | null }) {
+  if (progress?.voice) {
+    const { done, total } = progress.voice;
+    return (
+      <div className="video-progress">
+        <div className="progress" role="progressbar" aria-label="Voice progress" aria-valuenow={Math.round((100 * done) / Math.max(1, total))} aria-valuemin={0} aria-valuemax={100}>
+          <div className="progress-bar" style={{ width: `${(100 * done) / Math.max(1, total)}%` }} />
+        </div>
+        <div className="video-progress-text" data-testid="video-progress">
+          <span>
+            Voice: cue {done} / {total}
+          </span>
+        </div>
+      </div>
+    );
+  }
   const done = progress?.done ?? 0;
   const frames = progress?.frames ?? 1;
   const percent = (done / frames) * 100;
@@ -101,6 +121,10 @@ export function VideoDialog({ info, onClose }: { info: ScriptInfo; onClose(): vo
   }));
   const [encodable, setEncodable] = useState<VideoSettings['format'][] | null>(null);
   const [phase, setPhase] = useState<Phase>({ kind: 'form' });
+  const narrationSource = useEngineState(selectNarration);
+  const cues = useMemo(() => (narrationSource === null ? [] : parseNarration(narrationSource).cues), [narrationSource]);
+  const [narrate, setNarrate] = useState(true);
+  const narrated = cues.length > 0 && narrate;
   const settings = toSettings(form, info, viewport);
   const problem = validate(settings, info.duration);
   const frames = frameCount(settings.start, settings.end, settings.fps);
@@ -138,13 +162,23 @@ export function VideoDialog({ info, onClose }: { info: ScriptInfo; onClose(): vo
     const started = performance.now();
     try {
       const { renderVideo } = await loadRender();
-      const blob = await renderVideo(engine, settings, {
+      const voice = sharedVoice();
+      const { speaker, speed } = narrationSettings.get();
+      const result = await renderVideo(engine, settings, {
         signal: controller.signal,
         onProgress: (progress) => setPhase({ kind: 'rendering', progress }),
+        narration: narrated ? { cues, speed, speak: (text, rate, signal) => voice.speak(text, speaker, rate, signal) } : undefined,
       });
       const name = fileName(info.title, settings.format);
-      save(blob, name);
-      setPhase({ kind: 'done', name, bytes: blob.size, frames, seconds: (performance.now() - started) / 1000 });
+      save(result.video, name);
+      setPhase({
+        kind: 'done',
+        name,
+        bytes: result.video.size,
+        seconds: (performance.now() - started) / 1000,
+        subtitles: result.subtitles,
+        note: result.note,
+      });
     } catch (error) {
       if (controller.signal.aborted) setPhase({ kind: 'form' });
       else setPhase({ kind: 'failed', message: error instanceof Error ? error.message : String(error) });
@@ -182,18 +216,51 @@ export function VideoDialog({ info, onClose }: { info: ScriptInfo; onClose(): vo
         {phase.kind === 'rendering' ? (
           <Progress progress={phase.progress} />
         ) : (
-          <VideoFields form={form} onChange={(patch) => setForm({ ...form, ...patch })} duration={info.duration} viewport={viewport} encodable={encodable} />
+          <>
+            <VideoFields form={form} onChange={(patch) => setForm({ ...form, ...patch })} duration={info.duration} viewport={viewport} encodable={encodable} />
+            {cues.length > 0 && (
+              <div className="form-check video-narration">
+                <input
+                  className="form-check-input"
+                  type="checkbox"
+                  id="video-narration"
+                  checked={narrate}
+                  onChange={() => setNarrate(!narrate)}
+                  data-testid="video-narration"
+                />
+                <label className="form-check-label" htmlFor="video-narration">
+                  Narration: voice and subtitles (the scene holds where the voice needs longer)
+                </label>
+              </div>
+            )}
+          </>
         )}
 
         <div className="video-summary" data-testid="video-summary">
           {problem ??
             (encodable !== null && encodable.length === 0
               ? 'This browser cannot encode video (no WebCodecs encoder for H.264 or VP9).'
-              : `${frames} frames, ${(frames / settings.fps).toFixed(2)} s at ${settings.size.width} × ${settings.size.height}`)}
+              : narrated
+                ? `${(frames / settings.fps).toFixed(2)} s of scene and its narration at ${settings.size.width} × ${settings.size.height}`
+                : `${frames} frames, ${(frames / settings.fps).toFixed(2)} s at ${settings.size.width} × ${settings.size.height}`)}
         </div>
         {phase.kind === 'done' && (
           <div className="alert alert-success video-alert" role="status">
-            Saved {phase.name} ({formatBytes(phase.bytes)}, {phase.frames} frames in {phase.seconds.toFixed(1)} s)
+            Saved {phase.name} ({formatBytes(phase.bytes)} in {phase.seconds.toFixed(1)} s)
+            {phase.note && <> {phase.note}</>}
+            {phase.subtitles && (
+              <>
+                {' '}
+                <button
+                  type="button"
+                  className="btn btn-link btn-sm p-0 align-baseline"
+                  onClick={() => save(new Blob([phase.subtitles!], { type: 'text/vtt' }), phase.name.replace(/\.[a-z0-9]+$/, '.vtt'))}
+                  data-testid="video-subtitles"
+                >
+                  Save the subtitles (.vtt)
+                </button>
+              </>
+            )}
           </div>
         )}
         {phase.kind === 'failed' && (

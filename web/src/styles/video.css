@@ -44,3 +44,7 @@
   margin-top: var(--space-2);
   font-variant-numeric: tabular-nums;
 }
+
+.video-narration {
+  margin-top: var(--space-2);
+}
