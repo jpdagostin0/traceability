@@ -107,3 +107,17 @@ fn creatures_look_blink_and_talk() {
         runtime.frame(t).unwrap();
     }
 }
+
+#[test]
+fn there_and_back_leaves_the_mobject_as_it_was() {
+    let (_, logs) = run(r#"
+        local scene = m.Scene()
+        local sq = m.Square()
+        scene:add(sq)
+        scene:play(sq:animate({ rate_func = m.squish_rate_func(m.there_and_back, 0.2, 0.6) }):shift(m.RIGHT * 3))
+        scene:play(sq:animate():shift(m.UP))
+        print(sq:get_center()[1], sq:get_center()[2])
+        scene:install()
+    "#);
+    assert_eq!(logs[0], "0\t1");
+}

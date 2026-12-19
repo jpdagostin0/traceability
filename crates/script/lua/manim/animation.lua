@@ -261,6 +261,9 @@ function Transform:_begin(scene)
 end
 
 function Transform:_finish()
+  -- A rate function that ends where it began (there_and_back, wiggle)
+  -- leaves the mobject as it was, as in manim.
+  if math.abs(self.rate_func(1)) < 1e-9 then return end
   -- The mobject takes the target's shape, leaf by leaf.
   local leaves = self.mobject:family_leaves()
   local targets = self:_target():family_leaves()
