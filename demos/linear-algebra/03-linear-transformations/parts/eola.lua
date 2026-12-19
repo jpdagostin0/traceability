@@ -1,5 +1,5 @@
--- Small helpers shared by the parts: matrix arithmetic on 2x2 tables,
--- manim's matrix_to_tex_string, and the vectors of TransformManyVectors.
+-- Small helpers shared by the parts: matrix arithmetic on 2x2 tables and
+-- the vectors of TransformManyVectors.
 --
 -- Adapted from 3Blue1Brown's "Linear transformations and matrices"
 -- (_2016/eola/chapter3.py of github.com/3b1b/videos). CC BY-NC-SA 4.0, see
@@ -30,13 +30,6 @@ end
 --- `t^T v` for a transposed matrix `t` (rows are where i-hat and j-hat land).
 function E.apply_transposed(t, v)
   return { t[1][1] * v[1] + t[2][1] * v[2], t[1][2] * v[1] + t[2][2] * v[2] }
-end
-
---- manim's matrix_to_tex_string for a column (a list) or rows.
-function E.column_tex(entries)
-  local rows = {}
-  for i, e in ipairs(entries) do rows[i] = tostring(e) end
-  return '\\begin{bmatrix} ' .. table.concat(rows, ' \\\\ ') .. ' \\end{bmatrix}'
 end
 
 --- TransformManyVectors' grid of vectors at half-integer points, coloured

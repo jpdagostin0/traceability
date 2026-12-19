@@ -5,7 +5,6 @@
 -- (_2016/eola/chapter3.py of github.com/3b1b/videos). CC BY-NC-SA 4.0, see
 -- demos/LICENSE.
 local m = require 'manim'
-local E = require 'parts.eola'
 local simple = require 'parts.simple-linear'
 
 return function(scene)
@@ -15,8 +14,9 @@ return function(scene)
   local words = m.TexText('How would you describe \\\\ one of these numerically?', { color = m.GREEN })
   words:add_background_rectangle()
   words:to_edge(m.UP)
-  local formula = m.Tex(E.column_tex({ 'x_\\text{in}', 'y_\\text{in}' }), '\\rightarrow ???? \\rightarrow',
-    E.column_tex({ 'x_\\text{out}', 'y_{\\text{out}}' }))
+  local formula = m.VGroup(m.Matrix({ 'x_\\text{in}', 'y_\\text{in}' }), m.Tex('\\rightarrow ???? \\rightarrow'),
+    m.Matrix({ 'x_\\text{out}', 'y_{\\text{out}}' }))
+  formula:arrange(m.RIGHT)
   formula:add_background_rectangle()
 
   scene:play(m.Write(words))

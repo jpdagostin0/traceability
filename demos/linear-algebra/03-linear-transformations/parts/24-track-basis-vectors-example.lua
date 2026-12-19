@@ -11,8 +11,6 @@ local E = require 'parts.eola'
 local TRANSPOSED_MATRIX = { { 1, -2 }, { 3, 0 } }
 local V_COORDS = { -1, 2 }
 local V_COORD_STRINGS = { '-1', '2' }
-local RESULT_COORDS_STRING = '= \\begin{bmatrix} -1(1) + 2(3) \\\\ -1(-2) + 2(0) \\end{bmatrix} '
-  .. '= \\begin{bmatrix} 5 \\\\ 2 \\end{bmatrix}'
 
 local function show_linear_combination(scene, lt, clean_up)
   local i_hat_copy, j_hat_copy = lt.i_hat:copy(), lt.j_hat:copy()
@@ -71,6 +69,7 @@ return function(scene)
     '(\\text{Transformed }\\hat{\\imath})', '+' .. V_COORD_STRINGS[2], '(\\text{Transformed } \\hat{\\jmath})' },
     { [1] = m.YELLOW, [3] = m.X_COLOR, [5] = m.Y_COLOR })
   rule:scale(0.85)
+  if rule:get_width() > m.FRAME_WIDTH - 1 then rule:set_width(m.FRAME_WIDTH - 1) end
   rule:next_to(v_def, m.DOWN, 0.2)
   rule:to_edge(m.LEFT)
   rule:add_background_rectangle()
@@ -90,14 +89,21 @@ return function(scene)
   i_coords:next_to(lt.i_hat:get_end(), m.RIGHT)
   j_coords:next_to(lt.j_hat:get_end(), m.RIGHT)
 
-  local calculation = colored_tex({ ' = ' .. V_COORD_STRINGS[1], E.column_tex(TRANSPOSED_MATRIX[1]),
-    '+' .. V_COORD_STRINGS[2], E.column_tex(TRANSPOSED_MATRIX[2]) }, { [2] = m.X_COLOR, [4] = m.Y_COLOR })
+  -- The column vectors as Matrix mobjects: a TeX bmatrix inside a Tex part
+  -- does not typeset.
+  local i_column = m.Matrix(TRANSPOSED_MATRIX[1]):set_color(m.X_COLOR)
+  local j_column = m.Matrix(TRANSPOSED_MATRIX[2]):set_color(m.Y_COLOR)
+  local calculation = m.VGroup(m.Tex(' = ' .. V_COORD_STRINGS[1]), i_column, m.Tex('+' .. V_COORD_STRINGS[2]), j_column)
+  calculation:arrange(m.RIGHT, 0.1)
   calculation:scale(0.8)
   calculation:next_to(rule, m.DOWN)
   calculation:to_edge(m.LEFT)
   calculation:add_background_rectangle()
 
-  local result = m.Tex(RESULT_COORDS_STRING)
+  local result = m.VGroup(m.Tex('='),
+    m.MobjectMatrix({ { m.Tex('-1(1) + 2(3)') }, { m.Tex('-1(-2) + 2(0)') } }),
+    m.Tex('='), m.Matrix({ 5, 2 }))
+  result:arrange(m.RIGHT, 0.1)
   result:scale(0.8)
   result:add_background_rectangle()
   result:next_to(calculation, m.DOWN)

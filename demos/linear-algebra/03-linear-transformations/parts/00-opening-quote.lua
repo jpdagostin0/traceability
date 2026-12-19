@@ -8,7 +8,7 @@ return function(scene)
   scene:section('Opening quote', { source = 0 })
   scene:clear()
   local words = m.TexText('Unfortunately, no one can be told what the', 'Matrix', 'is. You have to',
-    'see it for yourself.')
+    'see it for yourself.', { arg_separator = ' ' })
   words:set_width(m.FRAME_WIDTH - 2)
   words:to_edge(m.UP)
   words[2]:set_color(m.GREEN)
