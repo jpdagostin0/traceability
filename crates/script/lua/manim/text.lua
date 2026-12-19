@@ -112,17 +112,28 @@ local function split_part(src, text_mode)
       pieces[#pieces + 1] = { content = text_to_math(content) }
       return
     end
+    -- A script mark the part ends on (`e^` before a part `x`, `\\lim_` before
+    -- `{h`) belongs to the next part's content: it stays outside the colour
+    -- group, which could not end on it.
+    local lone = content:match('^%s*([%^_])%s*$')
+    if lone then
+      pieces[#pieces + 1] = { layout = lone, dangling = true }
+      return
+    end
+    local body, mark = content:match('^(.-[^\\])%s*([%^_])%s*$')
+    if mark then content = body end
     while content ~= '' do
       local script, rest = content:match('^%s*([%^_])%s*(.*)$')
       if not script then
         pieces[#pieces + 1] = { content = content }
-        return
+        break
       end
       local token
       token, content = first_token(rest)
       pieces[#pieces + 1] = { layout = script, script = true, content = token:match('^{(.*)}$') or token }
-      if content:match('^%s*$') then return end
+      if content:match('^%s*$') then break end
     end
+    if mark then pieces[#pieces + 1] = { layout = mark, dangling = true } end
   end
   while i <= #src do
     local c = src:sub(i, i)
@@ -159,19 +170,36 @@ local function split_part(src, text_mode)
   return pieces
 end
 
+--- Operators whose limits go under them (`\\lim_{h \\to 0}`).
+local BIG_OPERATORS = {
+  lim = true, sum = true, prod = true, max = true, min = true, sup = true, inf = true,
+  limsup = true, liminf = true,
+}
+
 --- The whole expression in math-mode TeX with part `shown` in the current
 --- colour and the others transparent (all shown when `shown` is true).
 local function compose(parts, shown, env)
   local out = {}
+  -- After a dangling script mark the next content is its (braced) argument.
+  local dangling = false
   for k, pieces in ipairs(parts) do
     local color = (shown == true or shown == k) and 'currentColor' or 'transparent'
     for _, p in ipairs(pieces) do
       if p.script then
         out[#out + 1] = p.layout .. '{\\textcolor{' .. color .. '}{' .. p.content .. '}}'
+        dangling = false
       elseif p.layout then
         out[#out + 1] = p.layout
+        dangling = p.dangling or (dangling and p.layout:match('^%s*$') ~= nil)
       else
-        out[#out + 1] = '\\textcolor{' .. color .. '}{' .. p.content .. '}'
+        local group = '\\textcolor{' .. color .. '}{' .. p.content .. '}'
+        -- A colour group around `\\lim` (or `\\sum`, ...) would make it an
+        -- ordinary symbol with its limits beside it, not under it.
+        if BIG_OPERATORS[p.content:match('^%s*\\(%a+)%s*$') or ''] then
+          group = '\\mathop{' .. group .. '}\\limits'
+        end
+        out[#out + 1] = dangling and ('{' .. group .. '}') or group
+        dangling = false
       end
     end
   end

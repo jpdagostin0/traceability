@@ -1,6 +1,8 @@
 % Adapted from 3Blue1Brown's "Limits, L'Hôpital's rule, and epsilon delta
-% definitions" (Essence of Calculus, chapter 7). CC BY-NC-SA 4.0, see
-% demos/LICENSE.
+% definitions" (Essence of Calculus, chapter 7; scenes in _2017/eoc/chapter7.py
+% of github.com/3b1b/videos). The scene (parts/) is a port of that file's
+% scenes and narration.vtt is the video's captions retimed onto it.
+% CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -48,7 +50,7 @@ what happens for all sufficiently small, ordinary nudges.
 
 \begin{figure}
   \centering
-  \pview[time=9.5, width=0.6]
+  \pview[time=382, width=0.6]
   \caption{The difference quotient of $x^3$ at 2 is undefined at $h = 0$, but
     approaches 12 from both sides.}
   \label{fig:hole}
@@ -70,10 +72,11 @@ $\varepsilon > 0$ there is a $\delta > 0$ such that
 \]
 \end{quote}
 
-In the scene the red band is the output range $(12 - \varepsilon,
-12 + \varepsilon)$ and the green band the input range $(-\delta, \delta)$;
-the part of the graph above the green band, drawn in yellow, stays inside the
-red one (Figure~\ref{fig:epsdelta}). For $q$ we can name $\delta$ exactly.
+In the scene the pink lines $\varepsilon$ above and below the red line at 12
+bound the output range $(12 - \varepsilon, 12 + \varepsilon)$, and the yellow
+stretch of the $h$ axis is the input range $(-\delta, \delta)$, magnified in
+the inset; the part of the graph above it, also yellow, stays between the
+pink lines (Figure~\ref{fig:epsdelta}). For $q$ we can name $\delta$ exactly.
 Since $q(h) - 12 = 6h + h^2$, which increases with $h$ for $h > -3$, the
 binding side is $h > 0$, and solving $6h + h^2 = \varepsilon$ gives
 \begin{equation}\label{eq:delta}
@@ -86,9 +89,9 @@ is exactly what $\lim_{h \to 0} q(h) = 12$ asserts.
 
 \begin{figure}
   \centering
-  \pview[time=16, width=0.6]
-  \caption{Every $\varepsilon$-band around 12 (red) has a $\delta$-band around
-    0 (green) whose part of the graph stays inside it.}
+  \pview[time=582, width=0.6]
+  \caption{Every $\varepsilon$-band around 12 has a $\delta$-band around 0
+    (yellow, magnified in the inset) whose part of the graph stays inside it.}
   \label{fig:epsdelta}
 \end{figure}
 
@@ -105,8 +108,8 @@ Consider
   \lim_{x \to 1} \frac{\sin(\pi x)}{x^2 - 1}.
 \end{equation*}
 At $x = 1$ both numerator and denominator are 0, so plugging in tells us
-nothing. The scene draws $\sin(\pi x)$ in green, $x^2 - 1$ in red, and their
-quotient in yellow, with a hole at $x = 1$. Both green and red graphs cross
+nothing. The scene draws the quotient in blue, with a hole at $x = 1$, then
+$\sin(\pi x)$ in green and $x^2 - 1$ in yellow. Both green and yellow graphs cross
 zero at $x = 1$; what matters is how steeply. A small step $dx$ away from 1
 changes the numerator by about its derivative times $dx$,
 $\pi\cos(\pi)\,dx = -\pi\,dx$, and the denominator by about $2x\,dx = 2\,dx$.
@@ -114,8 +117,10 @@ Near $x = 1$ the quotient is therefore close to
 \begin{equation}\label{eq:lhopital-example}
   \frac{-\pi\,dx}{2\,dx} = -\frac{\pi}{2} \approx -1.5708 ,
 \end{equation}
-and the approximation improves as $dx$ shrinks. At $x = 1.002$ the scene
-shows $-0.0062831 / 0.004004 \approx -1.5692$ (Figure~\ref{fig:lhopital}).
+and the approximation improves as $dx$ shrinks. The scene's inset magnifies
+the graphs near $x = 1$ ten times and shows the two nudges for $dx = 0.06$,
+then $0.006$ (Figure~\ref{fig:lhopital}). At $x = 1.002$, for instance, the
+quotient is $-0.0062831 / 0.004004 \approx -1.5692$.
 
 \begin{quote}
 \textbf{Theorem (L'H\^opital's rule).} Let $f$ and $g$ be differentiable near
@@ -130,7 +135,7 @@ limit is $f'(a)/g'(a)$.
 
 \begin{figure}
   \centering
-  \pview[time=29, width=0.6]
+  \pview[time=866, width=0.6]
   \caption{Numerator and denominator both vanish at $x = 1$; their ratio near
     1 is the ratio of their slopes, $-\pi/2$.}
   \label{fig:lhopital}
