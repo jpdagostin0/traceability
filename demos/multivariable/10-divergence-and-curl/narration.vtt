@@ -1,0 +1,40 @@
+WEBVTT
+
+00:00.200 --> 00:03.400
+F is sine x, sine y, drawn as arrows.
+
+00:03.600 --> 00:06.400
+Think of it as a flowing fluid.
+
+00:06.600 --> 00:09.600
+Green circles a source, where fluid spreads out.
+
+00:09.700 --> 00:12.400
+Red marks a sink, where it gathers.
+
+00:12.600 --> 00:15.000
+Divergence measures that outflow at each point.
+
+00:15.200 --> 00:18.200
+Here it is cosine x plus cosine y.
+
+00:18.400 --> 00:21.200
+Peaks are sources; valleys are sinks.
+
+00:21.600 --> 00:25.000
+Now a new field: minus sine y, sine x.
+
+00:25.400 --> 00:28.800
+This fluid swirls. Paddle wheels show how it turns.
+
+00:29.000 --> 00:31.400
+Yellow wheels turn counterclockwise, purple clockwise.
+
+00:31.600 --> 00:34.400
+Their spin rate is half the curl.
+
+00:34.600 --> 00:37.800
+The curl stands up: yellow arrows up, purple down.
+
+00:38.200 --> 00:41.800
+It is cosine x plus cosine y, along z.
