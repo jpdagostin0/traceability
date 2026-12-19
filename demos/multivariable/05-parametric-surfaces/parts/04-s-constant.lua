@@ -19,7 +19,7 @@ return function(scene)
 
   scene:section('s stays at pi', { source = 161 })
   local s_fixed = S.note(s('s') .. ' = ' .. s('\\pi'), '\\ \\text{(constant)}')
-  s_fixed:next_to(st.formula, m.DOWN, 0.3):align_to(st.formula, m.LEFT)
+  s_fixed:to_corner(m.UR, 0.4)
   scene:play(m.Write(s_fixed))
   scene:wait(1.5)
 
@@ -37,10 +37,7 @@ return function(scene)
     v('0'),
   }
   local function column(entries)
-    local c = S.column(lhs, entries, { scale = 0.55 })
-    c:to_corner(m.UR, 0.3)
-    c:fix_in_frame()
-    return c
+    return S.under(S.column(lhs, entries, { scale = 0.5 }), st.formula)
   end
 
   scene:section('Keep the values of s', { source = 180 })

@@ -26,7 +26,7 @@ return function(scene)
   local st = scene.state
   scene:section('Both inputs run freely', { source = 319 })
   local both = S.note('\\text{both } ' .. S.t() .. '\\text{ and }' .. S.s() .. '\\text{ run freely}')
-  both:move_to(st.t_fixed, m.LEFT)
+  S.under(both, st.formula)
   scene:play(m.FadeOut(st.t_fixed), m.FadeOut(st.s_free), m.FadeIn(both))
   scene:wait(2)
 

@@ -58,9 +58,16 @@ function S.formula(opts)
   return S.column('\\vec F(' .. S.t() .. ', ' .. S.s() .. ')', S.entries(S.t(), S.s()), opts)
 end
 
--- Where the formula sits once the 3D graph is on screen (frame units).
-S.TOP = { 0, 3.55, 0 }
-S.TOP_SCALE = 0.62
+-- The formula's scale once the 3D graph is on screen (in the top-left
+-- corner, with worked columns under it and notes in the top-right corner).
+S.TOP_SCALE = 0.55
+
+--- Puts fixed-in-frame `col` under the corner formula, left-aligned.
+function S.under(col, formula)
+  col:next_to(formula, m.DOWN, 0.3)
+  col:align_to(formula, m.LEFT)
+  return col
+end
 
 --- x, y and z axes with their letters.
 function S.axes()
@@ -77,7 +84,7 @@ function S.axes()
 end
 
 -- The 3D view of the graph, below the formula.
-S.GRAPH_VIEW = { phi = 68 * m.DEGREES, theta = -70 * m.DEGREES, zoom = 0.82, focus = { 0, 0, 1.6 } }
+S.GRAPH_VIEW = { phi = 68 * m.DEGREES, theta = -70 * m.DEGREES, zoom = 0.82, focus = { 0, 0, 2.0 } }
 -- The 2D (top-down) view.
 S.FLAT_VIEW = { phi = 0, theta = -90 * m.DEGREES, zoom = 1, focus = { 0, 0, 0 } }
 

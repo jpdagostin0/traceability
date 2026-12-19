@@ -16,20 +16,20 @@ return function(scene)
   scene:section('Evaluate at one input', { source = 42 })
   scene:clear()
   scene:set_camera_orientation(S.FLAT_VIEW)
-  local formula = S.formula({ at = { 0, 2.6, 0 }, scale = 0.8 })
+  local formula = S.formula({ at = { 0, 3.0, 0 }, scale = 0.62 })
   scene:add(formula)
   scene:wait(2)
 
   local AT = { 0, -1.5, 0 }
   local lhs = '\\vec F(' .. t('0') .. ', ' .. s('\\pi') .. ')'
   local function step(top, middle, bottom)
-    return S.column(lhs, { top, middle, bottom }, { at = AT, scale = 0.85 })
+    return S.column(lhs, { top, middle, bottom }, { at = AT, scale = 0.7 })
   end
 
   scene:section('t = 0 and s = pi', { source = 51 })
   local t_value = S.note(t('t') .. ' = ' .. t('0'))
   local s_value = S.note(s('s') .. ' = ' .. s('\\pi'))
-  m.VGroup(t_value, s_value):arrange(m.RIGHT, 1.2):move_to({ 0, 0.55, 0 })
+  m.VGroup(t_value, s_value):arrange(m.RIGHT, 1.2):move_to({ 0, 0.9, 0 })
   scene:play(m.Write(t_value))
   scene:wait(8)
   scene:play(m.Write(s_value))
@@ -75,12 +75,11 @@ return function(scene)
   -- The output as a point in space.
   scene:section('Two along the x-axis', { source = 122 })
   local axes, labels = S.axes()
-  local result = S.column(lhs, { v('2'), v('0'), v('0') }, { scale = 0.55 })
-  result:to_corner(m.UR, 0.3)
-  result:fix_in_frame()
+  local corner = formula:copy():scale(S.TOP_SCALE / 0.62):to_corner(m.UL, 0.3)
+  local result = S.under(S.column(lhs, { v('2'), v('0'), v('0') }, { scale = 0.5 }), corner)
   scene:play(
     m.FadeOut(t_value), m.FadeOut(s_value),
-    formula:animate():scale(S.TOP_SCALE / 0.8):to_corner(m.UL, 0.3),
+    formula:animate():scale(S.TOP_SCALE / 0.62):to_corner(m.UL, 0.3),
     m.Transform(shown, result),
     { run_time = 1.5 })
   scene:move_camera(S.view(S.GRAPH_VIEW, { run_time = 2.5,
