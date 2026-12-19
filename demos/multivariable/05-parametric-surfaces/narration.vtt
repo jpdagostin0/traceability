@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00.300 --> 00:02.600
+One parameter, t, traces a curve.
+
+00:02.800 --> 00:08.400
+The green position vector draws a yellow spiral, while the red velocity rides along.
+
+00:09.000 --> 00:11.400
+Now tilt the view.
+
+00:11.500 --> 00:16.400
+Add a rising z component, and the spiral lifts into a helix.
+
+00:17.400 --> 00:21.000
+Surfaces take two parameters, t and s, from a square.
+
+00:21.100 --> 00:24.500
+Roll the square up into a tube.
+
+00:24.600 --> 00:28.500
+Bend the tube round, and it closes into a torus.
+
+00:28.800 --> 00:32.300
+Fix s: the green curve. Fix t: the red one.
+
+00:32.400 --> 00:37.200
+The yellow cross product of the two tangents is normal to the surface.

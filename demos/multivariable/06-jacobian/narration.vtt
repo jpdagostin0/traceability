@@ -1,0 +1,34 @@
+WEBVTT
+
+00:00.200 --> 00:02.000
+Start with the unit square.
+
+00:02.100 --> 00:05.000
+The matrix A maps it to a parallelogram.
+
+00:05.100 --> 00:07.400
+Its area, six, is the determinant.
+
+00:07.600 --> 00:11.400
+Now a nonlinear map f bends every grid line.
+
+00:12.000 --> 00:15.000
+Up close, the bent grid looks straight.
+
+00:15.100 --> 00:19.800
+Areas here grow by the Jacobian determinant: about one point two.
+
+00:19.900 --> 00:24.900
+Undo the warp, slide to a new point, and warp again.
+
+00:25.000 --> 00:30.000
+Zoom in again. Here the determinant is about zero point four six: areas shrink.
+
+00:30.200 --> 00:35.000
+Now plot the Jacobian determinant as a surface over the plane.
+
+00:35.100 --> 00:37.600
+On the yellow lines it equals one.
+
+00:37.700 --> 00:42.200
+Above one, areas grow; below one, they shrink.

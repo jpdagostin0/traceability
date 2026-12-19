@@ -1,0 +1,31 @@
+WEBVTT
+
+00:00.300 --> 00:04.400
+The graph of x squared y, floating above its input plane.
+
+00:04.600 --> 00:07.800
+A white circle is a path through the inputs.
+
+00:07.900 --> 00:11.300
+Lifted onto the graph, it becomes the yellow curve.
+
+00:11.500 --> 00:16.400
+As the point runs around, the panel below plots its height, h of t.
+
+00:16.700 --> 00:19.200
+Stop at t equals pi over four.
+
+00:19.300 --> 00:22.500
+The white velocity splits into green and red parts.
+
+00:22.600 --> 00:25.000
+The yellow arrow: the gradient there.
+
+00:25.100 --> 00:28.300
+The chain rule: the gradient dotted with the velocity.
+
+00:28.400 --> 00:32.400
+So h falls, at slope about minus zero point three five.
+
+00:33.500 --> 00:37.500
+Any path works the same way: gradient dot velocity.
