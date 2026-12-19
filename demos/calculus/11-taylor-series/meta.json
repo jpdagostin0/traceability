@@ -2,8 +2,8 @@
   "title": "Taylor series",
   "series": "calculus",
   "order": 11,
-  "summary": "Polynomials that match a function's derivatives at a point, the Lagrange bound on their error, and what happens when the degree grows without end: the series for sin x and eˣ converge everywhere, the one for ln(1 + x) only on (−1, 1].",
-  "description": "Polynomials of growing degree are drawn over cos x, sin x, e to the x and ln(1 + x): they hug the first three further and further out, and for ln(1 + x) they fly apart beyond x = 1.",
+  "summary": "A port of the video: a quadratic fitted to cos x one constant at a time, by matching its value, slope and second derivative at 0; factorials, centres other than 0 and the general Taylor polynomial; the second-order term as a triangle of area; and Taylor series, which converge everywhere for eˣ but only within a radius for ln x.",
+  "description": "A pendulum's cosine; a quadratic, then a quartic fitted to cos x at 0 by matching derivatives; an area function's Taylor terms as a rectangle and a triangle; partial sums converging to e squared and diverging for ln x.",
   "level": "intermediate",
   "sources": [
     {
@@ -16,6 +16,7 @@
     "url": "https://www.youtube.com/watch?v=3d6DsjIBzJ4"
   },
   "thumbnail": {
-    "time": 21
-  }
+    "time": 530
+  },
+  "narration": "video"
 }

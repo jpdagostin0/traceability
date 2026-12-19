@@ -1,37 +1,478 @@
 WEBVTT
 
-00:00.300 --> 00:03.300
-Cosine in blue. First guess: the constant one.
+00:16.496 --> 00:40.000
+When I first learned about Taylor series, I definitely didn't appreciate just how important they are. But time and time again, they come up in math and physics and many fields of engineering
 
-00:03.500 --> 00:06.600
-Each new term matches one more derivative at zero.
+00:41.152 --> 00:56.000
+because they're one of the most powerful tools that math has to offer for approximating functions.
 
-00:06.800 --> 00:10.200
-The coefficient is that derivative over n factorial.
+00:56.960 --> 01:06.070
+I think one of the first times this clicked for me as a student was not in a calculus class, but a physics class. We were studying a certain problem that had to do with the potential energy of a
 
-00:11.200 --> 00:14.600
-Now sine, with only odd powers.
+01:06.080 --> 01:13.190
+pendulum. And for that, you need an expression for how high the weight of the pendulum is above its lowest point.
 
-00:14.800 --> 00:20.500
-Each added term hugs the wave further out from zero.
+01:13.200 --> 01:20.000
+And when you work that out, it comes out to be proportional to 1 minus the cosine of the angle between the pendulum and the vertical.
 
-00:22.600 --> 00:26.600
-Next, e to the x. Every derivative at zero is one.
+01:20.720 --> 01:30.430
+Now, the specifics of the problem we were trying to solve are beyond the point here. But what I'll say is that this cosine function made the problem awkward and unwieldy. And it made it
 
-00:26.800 --> 00:31.600
-At two, the yellow dot climbs toward e squared.
+01:30.440 --> 01:34.000
+less clear how pendulums relate to other oscillating phenomena.
 
-00:31.800 --> 00:35.000
-The red bound on the error falls fast.
+01:34.320 --> 01:43.000
+But if you approximate cosine of theta as 1 minus theta squared over 2, of all things, everything just fell into place much more easily.
 
-00:35.200 --> 00:38.600
-Last, the natural log of one plus x.
+01:43.640 --> 01:50.000
+Now, if you've never seen anything like this before, an approximation like that might seem completely out of left field.
 
-00:38.800 --> 00:43.600
-Inside minus one to one, the terms close in on the curve.
+01:50.345 --> 02:02.836
+I mean, if you graph cosine of theta along with this function, 1 minus theta squared over 2, they do seem rather close to each other, at least for small angles near zero. But how would you even
 
-00:43.800 --> 00:46.200
-Beyond one, they fly apart.
+02:02.847 --> 02:09.400
+think to make this approximation? And how would you find that particular quadratic?
 
-00:46.400 --> 00:48.900
-It converges only in the green band.
+02:09.560 --> 02:20.310
+The study of Taylor series is largely about taking non-polynomial functions and finding polynomials that approximate them near some input. And the motive here is that polynomials tend to be much
+
+02:20.320 --> 02:28.400
+easier to deal with than other functions. They're easier to compute, easier to take derivatives, easier to integrate, just all around more friendly.
+
+02:28.960 --> 02:39.400
+So, let's take a look at that function, cosine of X, and really take a moment to think about how you might construct a quadratic approximation near X equals 0.
+
+02:39.440 --> 02:54.550
+That is, among all of the possible polynomials that look like C0 + C1 * X + C2 * X squared for some choice of these constants C0, C1, and C2, find the one that most resembles cosine
+
+02:54.560 --> 02:57.190
+of X near X equals 0.
+
+02:57.200 --> 03:01.400
+Whose graph kind of spoons with the graph of cosine X at that point.
+
+03:02.120 --> 03:13.400
+Well, first of all, at the input 0, the value of cosine of X is 1. So, if our approximation is going to be any good at all, it should also equal 1 at the input X equals 0.
+
+03:14.505 --> 03:26.400
+Plugging in 0 just results in whatever C0 is, so we can set that equal to 1.
+
+03:26.440 --> 03:38.400
+This leaves us free to choose constants C1 and C2 to make this approximation as good as we can, but nothing we do with them is going to change the fact that the polynomial equals 1 at X equals 0.
+
+03:38.520 --> 03:45.150
+Now, it would also be good if our approximation had the same tangent slope as cosine X at this point of interest.
+
+03:45.160 --> 03:51.400
+Otherwise, the approximation drifts away from the cosine graph much faster than it needs to.
+
+03:51.596 --> 04:02.400
+The derivative of cosine is negative sign, and at X equals 0, that equals 0, meaning the tangent line is perfectly flat.
+
+04:02.760 --> 04:10.590
+On the other hand, when you work out the derivative of our quadratic, you get C1 + 2 * C2 * X.
+
+04:10.600 --> 04:15.510
+At X equals 0, this just equals whatever we choose for C1.
+
+04:15.520 --> 04:22.310
+So, this constant C1 has complete control over the derivative of our approximation around X equals 0.
+
+04:22.320 --> 04:28.400
+Setting it equal to 0 ensures that our approximation also has a flat tangent line at this point.
+
+04:28.618 --> 04:40.400
+And this leaves us free to change C2, but the value and the slope of our polynomial at x = 0 are locked in place to match that of cosine.
+
+04:40.640 --> 04:49.670
+The final thing to take advantage of is the fact that the cosine graph curves downward above x = 0. It has a negative second derivative.
+
+04:49.680 --> 04:57.400
+Or in other words, even though the rate of change is zero at that point, the rate of change itself is decreasing around that point.
+
+04:57.840 --> 05:08.400
+Specifically, since its derivative is negative sine of x, its second derivative is negative cosine of x. And at x = 0, that equals -1.
+
+05:09.360 --> 05:19.030
+Now, in the same way that we wanted the derivative of our approximation to match that of the cosine so that their values wouldn't drift apart needlessly quickly, making sure that their second
+
+05:19.040 --> 05:30.400
+derivatives match will ensure that they curve at the same rate. That the slope of our polynomial doesn't drift away from the slope of cosine x any more quickly than it needs to.
+
+05:30.720 --> 05:41.230
+Pulling up the same derivative we had before and then taking its derivative, we see that the second derivative of this polynomial is exactly 2 * C2.
+
+05:41.240 --> 05:52.400
+So, to make sure that this second derivative also equals -1 at x = 0, 2 * C2 has to be -1, meaning C2 itself should be -1/2.
+
+05:53.040 --> 05:59.390
+And this gives us the approximation 1 + 0x - 1/2 x².
+
+05:59.400 --> 06:09.070
+And to get a feel for how good it is, if you estimate, say, cosine of 0.1 using this polynomial, you'd estimate it to be 0.995.
+
+06:09.080 --> 06:12.950
+And this is the true value of cosine of 0.1.
+
+06:12.960 --> 06:16.400
+It's a really good approximation.
+
+06:16.640 --> 06:25.790
+Take a moment to reflect on what just happened. You had three degrees of freedom with this quadratic approximation, the constants C0, C1, and C2.
+
+06:25.800 --> 06:33.400
+C0 was responsible for making sure that the output of the approximation matches that of cosine X at X = 0.
+
+06:33.491 --> 06:41.400
+C1 was in charge of making sure that the derivatives match at that point.
+
+06:41.656 --> 06:49.400
+And C2 was responsible for making sure that the second derivatives match up.
+
+06:49.680 --> 07:01.630
+This ensures that the way your approximation changes as you move away from X = 0, and the way that the rate of change itself changes is as similar as possible to the behavior of cosine X
+
+07:01.640 --> 07:04.400
+given the amount of control that you have.
+
+07:04.680 --> 07:10.400
+You could give yourself more control by allowing more terms in your polynomial and matching higher order derivatives.
+
+07:11.120 --> 07:17.550
+For example, let's say you added on the term C3 * X cubed for some constant C3.
+
+07:17.560 --> 07:25.870
+Well, in that case, if you take the third derivative of a cubic polynomial, anything that's quadratic or smaller goes to zero.
+
+07:25.880 --> 07:36.400
+And as for that last term, after three iterations of the power rule, it looks like 1 * 2 * 3 * whatever C3 is.
+
+07:37.000 --> 07:43.400
+On the other hand, the third derivative of cosine X comes out to sine of X, which equals zero at X = 0.
+
+07:44.319 --> 07:49.400
+So, to make sure that the third derivatives match, the constant C3 should be zero.
+
+07:50.200 --> 08:01.400
+Or in other words, not only is 1 - 1/2 X squared the best possible quadratic approximation of cosine, it's also the best possible cubic approximation.
+
+08:01.840 --> 08:07.400
+You can actually make an improvement by adding on a fourth order term, C4 * X to the fourth.
+
+08:08.360 --> 08:14.400
+The fourth derivative of cosine is actually itself, which equals one at X = 0.
+
+08:14.600 --> 08:18.950
+And what's the fourth derivative of our polynomial with this new term?
+
+08:18.960 --> 08:31.400
+Well, when you keep applying the the rule over and over with those exponents all hopping down in front, you end up with 1 * 2 * 3 * 4 * C4, which is 24 * C4.
+
+08:31.960 --> 08:39.400
+So, if you want this to match the fourth derivative of cosine X, which is 1, C4 has to be 1/24.
+
+08:40.120 --> 08:53.400
+And indeed, the polynomial 1 - 1/2 X squared + 1/24 * X to the fourth, which looks like this, is a very close approximation for cosine X around X = 0.
+
+08:54.770 --> 09:19.600
+In any physics problem involving the cosine of a small angle, for example, predictions would be almost unnoticeably different if you substituted this polynomial for cosine of X.
+
+09:19.780 --> 09:24.100
+Now, take a step back and notice a few things happening with this process.
+
+09:24.500 --> 09:29.009
+First of all, factorial terms come up very naturally in this process.
+
+09:29.019 --> 09:43.410
+When you take n successive derivatives of the function X to the n, letting the power rule just keep cascading on down, what you'll be left with is 1 * 2 * 3 on and on and on up to whatever n is.
+
+09:43.420 --> 09:53.490
+So, you don't simply set the coefficients of the polynomial equal to whatever derivative you want. You have to divide by the appropriate factorial to cancel out this effect.
+
+09:53.500 --> 10:03.100
+For example, that X to the fourth coefficient was the fourth derivative of cosine, one, but divided by 4 factorial, 24.
+
+10:03.500 --> 10:12.370
+The second thing to notice is that adding on new terms, like this C4 * X to the fourth, doesn't mess up what the old terms should be.
+
+10:12.380 --> 10:14.090
+And that's really important.
+
+10:14.100 --> 10:25.010
+For example, the second derivative of this polynomial at X = 0 is still equal to two times the second coefficient, even after you introduce higher order terms.
+
+10:25.020 --> 10:28.130
+And it's because we're plugging in X = 0.
+
+10:28.140 --> 10:34.100
+So, the second derivative of any higher order term, which all include an X, will just wash away.
+
+10:34.780 --> 10:46.100
+And the same goes for any other derivative, which is why each derivative of a polynomial at X = 0 is controlled by one and only one of the coefficients.
+
+10:46.620 --> 10:58.100
+If instead you were approximating near an input other than zero, like maybe X = pi, in order to get the same effect, you would have to write your polynomial in terms of powers of X - pi, or whatever
+
+10:58.460 --> 11:00.370
+input you're looking at.
+
+11:00.380 --> 11:12.050
+This makes it look noticeably more complicated, but all we're doing is just making sure that the point pi looks and behaves like zero, so that plugging in X = pi is going to result in a lot of nice
+
+11:12.060 --> 11:16.100
+cancellation that leaves only one constant.
+
+11:16.620 --> 11:29.352
+And finally, on a more philosophical level, notice how what we're doing here is basically taking information about higher order derivatives of a function at a single point, and then translating
+
+11:29.364 --> 11:38.100
+that into information about the value of the function near that point.
+
+11:38.380 --> 11:49.290
+You can take as many derivatives of cosine as you want. It follows this nice cyclic pattern: cosine of X, negative sine of X, negative cosine, sine, and then repeat.
+
+11:49.300 --> 11:58.970
+And the value of each one of these is easy to compute at X = 0. It gives this cyclic pattern: 1, 0, -1, 0, and then repeat.
+
+11:58.980 --> 12:11.100
+And knowing the values of all of those higher order derivatives is a lot of information about cosine of X, even though it only involves plugging in a single number, X = 0.
+
+12:11.460 --> 12:22.530
+So, what we're doing is leveraging that information to get an approximation around this input. And you do it by creating a polynomial whose higher order derivatives are designed to match up
+
+12:22.540 --> 12:28.570
+with those of cosine, following the same 1, 0, -1, 0 cyclic pattern.
+
+12:28.580 --> 12:37.090
+And to do that, you just make each coefficient of the polynomial follow that same pattern, but you have to divide each one by the appropriate factorial.
+
+12:37.100 --> 12:44.100
+Like I mentioned before, this is what cancels out the cascading effect of many power rule applications.
+
+12:44.333 --> 12:51.100
+The polynomials we get by stopping this process at any point are called Taylor polynomials for cosine of X.
+
+12:52.180 --> 13:05.487
+More generally, and hence more abstractly, if we were dealing with some other function other than cosine, you would compute its derivative, its second derivative, and so on, getting as many
+
+13:05.500 --> 13:09.106
+terms as you'd like, and you would evaluate each one of them at X = 0.
+
+13:11.620 --> 13:25.100
+Then, for the polynomial approximation, the coefficient of each X to the N term should be the value of the Nth derivative of the function evaluated at 0, but divided by N factorial.
+
+13:25.660 --> 13:36.050
+And this whole rather abstract formula is something that you'll likely see in any text or any course that touches on Taylor polynomials. And when you see it, I want you to think to yourself that
+
+13:36.060 --> 13:41.290
+that constant term ensures that the value of the polynomial matches with the value of F.
+
+13:41.300 --> 13:48.330
+The next term ensures that the slope of the polynomial matches the slope of the function at X = 0.
+
+13:48.340 --> 13:56.610
+The next term ensures that the rate at which the slope changes is the same at that point, and so on, depending on how many terms you want.
+
+13:56.620 --> 14:04.100
+And the more terms you choose, the closer the approximation, but the trade-off is that the polynomial you get would be more complicated.
+
+14:04.660 --> 14:16.330
+And to make things even more general, if you wanted to approximate near some input other than zero, which we'll call A, you would write this polynomial in terms of powers of X - A, and you would
+
+14:16.340 --> 14:21.050
+evaluate all the derivatives of F at that input, A.
+
+14:21.060 --> 14:25.929
+This is what Taylor polynomials look like in their fullest generality.
+
+14:25.939 --> 14:37.100
+Changing the value of A changes where this approximation is hugging the original function, where it's higher order derivatives will be equal to those of the original function.
+
+14:37.900 --> 14:44.100
+One of the simplest meaningful examples of this is the function e to the x around the input x equals zero.
+
+14:44.980 --> 14:56.370
+Computing the derivatives is super nice, as nice as it gets, because the derivative of e to the x is itself. So, the second derivative is also e to the x, as is its third, and so on.
+
+14:56.380 --> 15:01.100
+So, at the point x equals zero, all of these are equal to one.
+
+15:01.180 --> 15:20.130
+And what that means is our polynomial approximation should look like 1 plus 1 times x plus 1 over 2 times x squared plus 1 over 3 factorial times x cubed and so on, depending on how many terms
+
+15:20.140 --> 15:21.100
+you want.
+
+15:22.540 --> 15:49.100
+These are the Taylor polynomials for e to the x.
+
+15:49.780 --> 15:59.370
+Okay, so with that as a foundation, in the spirit of showing you just how connected all the topics of calculus are, let me turn to something kind of fun. A completely different way to
+
+15:59.380 --> 16:04.250
+understand this second order term of the Taylor polynomials, but geometrically.
+
+16:04.260 --> 16:10.100
+It's related to the fundamental theorem of calculus, which I talked about in chapters 1 and chapters 8 if you need a quick refresher.
+
+16:11.060 --> 16:19.929
+Like we did in those videos, consider a function that gives the area under some graph between a fixed left point and a variable right point.
+
+16:19.939 --> 16:27.890
+What we're going to do here is think about how to approximate this area function, not the function for the graph itself, like we've been doing before.
+
+16:27.900 --> 16:33.100
+Focusing on that area is what's going to make the second order term kind of pop out.
+
+16:33.420 --> 16:41.100
+Remember, the fundamental theorem of calculus is that this graph itself represents the derivative of the area function.
+
+16:41.540 --> 16:53.330
+And it's because a slight nudge dx to the right bound of the area gives a new bit of area that's approximately equal to the height of the graph times DX.
+
+16:53.340 --> 16:59.010
+And that approximation is increasingly accurate for smaller and smaller choices of DX.
+
+16:59.020 --> 17:09.050
+But if you want it to be more accurate about this change in area given some change in X that isn't meant to approach zero, you would have to take into account this portion right here, which is
+
+17:09.060 --> 17:12.100
+approximately a triangle.
+
+17:12.580 --> 17:21.100
+Let's name the starting input A and the nudged input above it X so that that change is X minus A.
+
+17:21.620 --> 17:26.410
+The base of that little triangle is that change, X minus A.
+
+17:26.420 --> 17:31.490
+And its height is the slope of the graph times X minus A.
+
+17:31.500 --> 17:41.570
+Since this graph is the derivative of the area function, its slope is the second derivative of the area function evaluated at the input A.
+
+17:41.580 --> 17:54.250
+So the area of this triangle, 1/2 base times height, is 1/2 times the second derivative of this area function evaluated at A multiplied by X minus A squared.
+
+17:54.260 --> 17:58.100
+And this is exactly what you would see with a Taylor polynomial.
+
+17:58.140 --> 18:08.770
+If you knew the various derivative information about this area function at the point A, how would you approximate the area at the point X?
+
+18:08.780 --> 18:21.090
+Well, you have to include all that area up to A, f of A, plus the area of this rectangle here, which is the first derivative times X minus A, plus the area of that little triangle,
+
+18:21.100 --> 18:25.100
+which is 1/2 times the second derivative times X minus A squared.
+
+18:25.939 --> 18:36.100
+I really like this because even though it looks a bit messy all written out, each one of the terms has a very clear meaning that you can just point to on the diagram.
+
+18:36.660 --> 18:44.529
+If you wanted, we could call it an end here and you would have a phenomenally useful tool for approximations with these Taylor polynomials.
+
+18:44.539 --> 18:53.100
+But, if you're thinking like a mathematician, one question you might ask is whether or not it makes sense to never stop and just add infinitely many terms.
+
+18:54.660 --> 18:58.090
+In math, an infinite sum is called a series.
+
+18:58.100 --> 19:08.100
+So, even though one of these approximations with finitely many terms is called a Taylor polynomial, adding all infinitely many terms gives what's called a Taylor series.
+
+19:08.700 --> 19:18.290
+You have to be really careful with the idea of an infinite series, because it doesn't actually make sense to add infinitely many things. You can only hit the plus button on the calculator so
+
+19:18.300 --> 19:20.100
+many times.
+
+19:20.780 --> 19:31.050
+But, if you have a series where adding more and more of the terms, which makes sense at each step, gets you increasingly close to some specific value, what you say is that the series
+
+19:31.060 --> 19:33.690
+converges to that value.
+
+19:33.700 --> 19:44.570
+Or, if you're comfortable extending the definition of equality to include this kind of series convergence, you'd say that the series as a whole, this infinite sum, equals the value that it's
+
+19:44.580 --> 19:46.100
+converging to.
+
+19:46.967 --> 19:54.929
+For example, look at the Taylor polynomial for e to the x, and plug in some input, like x = 1.
+
+19:54.940 --> 20:02.903
+As you add more and more polynomial terms, the total sum gets closer and closer to the value e.
+
+20:02.913 --> 20:07.973
+So, you say that this infinite series converges to the number e.
+
+20:07.983 --> 20:12.100
+Or, what's saying the same thing, that it equals the number e.
+
+20:13.273 --> 20:26.803
+In fact, it turns out that if you plug in any other value of x, like x = 2, and look at the value of the higher and higher order Taylor polynomials at this value,
+
+20:26.816 --> 20:34.100
+they will converge towards e to the x, which, in this case, is e squared.
+
+20:34.204 --> 20:40.035
+And this is true for any input, no matter how far away from zero it is.
+
+20:40.048 --> 20:51.565
+Even though these Taylor polynomials are constructed only from derivative information gathered at the input zero.
+
+20:51.578 --> 21:04.100
+In a case like this, we say that e to the x equals its own Taylor series at all inputs x, which is kind of a magical thing to have happen.
+
+21:04.986 --> 21:17.035
+And even though this is also true for a couple other important functions, things like sine and cosine, sometimes these series only converge within a certain range around the input
+
+21:17.048 --> 21:20.100
+whose derivative information you're using.
+
+21:20.580 --> 21:33.410
+If you work out the Taylor series for the natural log of x around the input x equals one, which is built by evaluating the higher order derivatives of the natural log of x at x equals one,
+
+21:33.420 --> 21:35.100
+this is what it would look like.
+
+21:35.356 --> 21:51.100
+When you plug in an input between zero and two, adding more and more terms of this series will indeed get you closer and closer to the natural log of that input.
+
+21:51.380 --> 21:57.530
+But outside of that range, even by just a little bit, the series fails to approach anything.
+
+21:57.540 --> 22:03.210
+As you add on more and more terms, the sum just kind of bounces up back and forth wildly.
+
+22:03.220 --> 22:13.610
+It does not, as you might expect, approach the natural log of that value, even though the natural log of x is perfectly well defined for inputs that are above two.
+
+22:13.620 --> 22:21.100
+In some sense, the derivative information of ln of x at x equals one doesn't propagate out that far.
+
+22:21.850 --> 22:31.100
+In a case like this, where adding more terms of the series doesn't approach anything, you say that the series diverges.
+
+22:31.220 --> 22:43.100
+And that maximum distance between the input you're approximating near and points where the outputs of these polynomials actually do converge is called the radius of convergence for the Taylor series.
+
+22:43.900 --> 22:55.490
+There remains more to learn about Taylor series. There are many use cases, tactics for placing bounds on the error of these approximations, tests for understanding when series do and don't converge.
+
+22:55.500 --> 23:02.570
+And for that matter, there remains more to learn about calculus as a whole and the countless topics not touched by this series.
+
+23:02.580 --> 23:12.730
+The goal with these videos is to give you the fundamental intuitions that make you feel confident and efficient in learning more on your own and potentially even rediscovering more of
+
+23:12.740 --> 23:15.100
+the topic for yourself.
+
+23:15.140 --> 23:25.450
+In the case of Taylor series, the fundamental intuition to keep in mind as you explore more of what there is is that they translate derivative information at a single point to
+
+23:25.460 --> 23:30.100
+approximation information around that point.

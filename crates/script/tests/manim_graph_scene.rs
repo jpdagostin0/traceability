@@ -210,3 +210,23 @@ fn tangents_and_vertical_lines_follow_the_graph() {
     assert_eq!(logs[2], "true");
     assert_eq!(logs[3], "0\t1\t0.5\ttrue");
 }
+
+#[test]
+fn graph_scene_vertical_lines_and_tangents() {
+    let (_, logs) = run(r#"
+        local axes = m.GraphAxes({ x_min = -2, x_max = 2, x_axis_width = 8, y_min = -1, y_max = 3,
+          y_axis_height = 4, graph_origin = m.ORIGIN, x_axis_label = '', y_axis_label = '' })
+        local graph = axes:get_graph(function(x) return x * x end)
+        local line = axes:get_vertical_line_to_graph(1, graph, { line_class = 'DashedLine' })
+        local a, b = line:get_start_and_end()
+        print(a[1], a[2], b[1], b[2], line.dash_length ~= nil)
+        print(string.format('%.3f %.3f', axes:slope_of_tangent(1, graph, 1e-6), axes:angle_of_tangent(0, graph, 1e-6)))
+        local t = axes:get_tangent_line(1, graph, { length = 2 })
+        local s, e = t:get_start_and_end()
+        print(string.format('%.3f %.3f', (e[2] - s[2]) / (e[1] - s[1]), t:get_length()))
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "2\t0\t2\t1\ttrue");
+    assert_eq!(logs[1], "1.000 0.000");
+    assert_eq!(logs[2], "1.000 2.000");
+}
