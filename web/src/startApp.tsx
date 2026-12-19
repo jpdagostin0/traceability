@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { App } from './App';
 import { createEngine } from './engine';
 import { EngineProvider } from './engine/react';
+import { narrationFor } from './narration/session';
 import { ProjectProvider } from './project/context';
 import { fileStore as store } from './files';
 import { sharedTheme } from './project/link';
@@ -21,7 +22,7 @@ export async function startApp(root: HTMLElement) {
   // A shared project replaces the editors' texts before they first render.
   const opened = await openSharedProject(engine, store);
   // Lets headless tests drive the playground; stripped from production builds.
-  if (import.meta.env.DEV) Object.assign(window, { traceability: { engine, store } });
+  if (import.meta.env.DEV) Object.assign(window, { traceability: { engine, store, narration: narrationFor(engine) } });
 
   createRoot(root).render(
     <StrictMode>
