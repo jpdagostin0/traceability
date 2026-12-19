@@ -224,7 +224,8 @@ rendered from HTML are drawn onto its surface.
   holds there until it finishes. Seeking or pausing stops the voice. Every
   cue is also in the page as a visually hidden transcript, so the browser's
   translator translates it, and the subtitle shows the translated text while
-  the voice speaks the English. A voice menu picks one of 8 curated voices
+  the voice speaks the English. A voice menu picks one of 8 curated voices (the first four closest to
+  3Blue1Brown's narrator by speaker-embedding similarity; default 549)
   or any of the 904, the speed and voice on/off, stored per browser, and
   credits the voice (Piper libritts_r, CC BY 4.0). The voice model (78 MB,
   then cached) loads only when a narrated scene first plays with the voice

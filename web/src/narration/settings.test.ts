@@ -23,12 +23,12 @@ describe('narrationSettings', () => {
     narrationSettings.preset({ subtitles: false });
     narrationSettings.set({ speed: 1.2 });
     expect(narrationSettings.get()).toMatchObject({ speed: 1.2, subtitles: false });
-    expect(JSON.parse(storage.get('traceability.narration')!)).toMatchObject({ speed: 1.2, subtitles: true });
+    expect(JSON.parse(storage.get('traceability.narration.v2')!)).toMatchObject({ speed: 1.2, subtitles: true });
   });
 
   it('replaces bad stored values with defaults', async () => {
-    storage.set('traceability.narration', JSON.stringify({ speaker: 5000, speed: 'fast', muted: true }));
+    storage.set('traceability.narration.v2', JSON.stringify({ speaker: 5000, speed: 'fast', muted: true }));
     const { narrationSettings } = await import('./settings');
-    expect(narrationSettings.get()).toMatchObject({ speaker: 422, speed: 1, muted: true });
+    expect(narrationSettings.get()).toMatchObject({ speaker: 549, speed: 1, muted: true });
   });
 });

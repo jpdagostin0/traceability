@@ -6,20 +6,22 @@ import { z } from 'zod';
 export const speakerCount = 904;
 
 /**
- * Clear voices from the 904: every speaker read the same two sentences on
- * the GPU, and these had the quietest noise floor against their speech, no
- * clipping and a pace within 8% of the median; four higher and four lower
- * voices (by median pitch).
+ * The first four sound most like 3Blue1Brown's narrator, whose captions the
+ * ported chapters speak: every speaker read the same sentences, and these
+ * ranked highest by speaker-embedding similarity (resemblyzer) to a clip of
+ * the video, then by pitch and brightness close to his (549 first: 140 Hz
+ * median against his 146 Hz, the same spectral centroid). The other four are
+ * the clearest of the 904 (quietest noise floor, no clipping, even pace).
  */
 export const curatedSpeakers: { id: number; name: string }[] = [
+  { id: 549, name: 'Sage' },
+  { id: 442, name: 'Ellis' },
+  { id: 758, name: 'Reid' },
+  { id: 848, name: 'Miles' },
   { id: 422, name: 'Iris' },
   { id: 253, name: 'Owen' },
   { id: 266, name: 'Maya' },
-  { id: 645, name: 'Theo' },
   { id: 172, name: 'June' },
-  { id: 600, name: 'Hugo' },
-  { id: 280, name: 'Nora' },
-  { id: 523, name: 'Felix' },
 ];
 
 const settingsSchema = z.object({
@@ -32,7 +34,8 @@ const settingsSchema = z.object({
 /** Voice, speed, mute and subtitles. */
 export type NarrationSettings = z.infer<typeof settingsSchema>;
 
-const key = 'traceability.narration';
+/** Versioned so a change of default voice reaches everyone. */
+const key = 'traceability.narration.v2';
 const defaults: NarrationSettings = settingsSchema.parse({});
 
 function load(): NarrationSettings {
