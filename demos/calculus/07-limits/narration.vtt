@@ -1,0 +1,31 @@
+WEBVTT
+
+00:00.200 --> 00:03.000
+The difference quotient of x cubed at two.
+
+00:03.100 --> 00:06.000
+At h equals zero there is a hole.
+
+00:06.100 --> 00:09.900
+Shrink h from both sides. The values close in on twelve.
+
+00:10.100 --> 00:12.000
+Now epsilon and delta.
+
+00:12.100 --> 00:15.900
+Pick a red band, within epsilon of twelve.
+
+00:16.000 --> 00:19.800
+A green delta band keeps the yellow piece inside, however thin.
+
+00:20.100 --> 00:23.600
+Next, sine of pi x over x squared minus one.
+
+00:23.700 --> 00:27.900
+At one, both are zero: the yellow ratio has a hole.
+
+00:28.000 --> 00:30.900
+Their slopes decide it: minus pi over two.
+
+00:31.000 --> 00:35.400
+From either side the answer is the same. That is L'Hôpital's rule.
