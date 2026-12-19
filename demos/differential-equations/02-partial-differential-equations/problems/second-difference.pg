@@ -1,0 +1,41 @@
+## Adapted from 3Blue1Brown's "But what is a partial differential equation?"
+## (DE2). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$a = random(30, 90, 10);
+$b = random(10, 50, 5);
+$c = random(20, 80, 10);
+$k = list_random(0.1, 0.2, 0.5);
+$dt = list_random(0.1, 0.2, 0.5);
+$sd = Compute("$a - 2*$b + $c");
+$rate = Compute("$k*($a - 2*$b + $c)");
+$next = Compute("$b + $dt*$k*($a - 2*$b + $c)");
+
+BEGIN_PGML
+Three neighbouring cells of a rod are at [`T_{i-1} = [$a]^\circ`],
+[`T_i = [$b]^\circ`] and [`T_{i+1} = [$c]^\circ`]. Each cell trades heat
+with its neighbours: [`\dot T_i = [$k]\,(T_{i-1} - 2T_i + T_{i+1})`].
+
+The second difference [`T_{i-1} - 2T_i + T_{i+1}`]: [_]{$sd}{8}
+
+The rate [`\dot T_i`], in degrees per unit time: [_]{$rate}{8}
+
+Cell [`i`]'s temperature after one Euler step of size [`\Delta t = [$dt]`]: [_]{$next}{8}
+END_PGML
+
+BEGIN_PGML_HINT
+The second difference is twice the gap between the neighbours' average and
+the cell. An Euler step adds [`\Delta t`] times the rate.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`[$a] - 2 \cdot [$b] + [$c] = [$sd]`], twice the gap between the
+neighbours' average [`[@ ($a + $c)/2 @]^\circ`] and [`[$b]^\circ`]. The rate is
+[`[$k] \cdot [$sd] = [$rate]`], and after the step the cell is at
+[`[$b] + [$dt] \cdot [$rate] = [$next]`] degrees.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

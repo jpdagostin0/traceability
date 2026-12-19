@@ -1,0 +1,42 @@
+## Adapted from 3Blue1Brown's "But what is a partial differential equation?"
+## (DE2). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$A = random(20, 60, 10);
+$B = random(5, 20, 5);
+$k = random(1, 4, 1);
+$alpha = list_random(0.1, 0.2, 0.5, 1);
+$lam = Compute("$alpha*$k^2");
+$half = Compute("ln(2)/($alpha*$k^2)");
+$rate = Compute("-$alpha*$k^2*$B");
+
+BEGIN_PGML
+A rod on [`0 \le x \le \pi`] with insulated ends has temperature
+[``T(x, t) = [$A] + [$B]\cos([$k]x)\,e^{-\lambda t}``]
+and obeys the heat equation [`\partial T/\partial t = [$alpha]\,\partial^2 T/\partial x^2`].
+
+The decay rate [`\lambda`]: [_]{$lam}{10}
+
+The time it takes the wave's height to halve: [_]{$half}{10}
+
+The rate [`\partial T/\partial t`] at [`x = 0`], [`t = 0`]: [_]{$rate}{10}
+END_PGML
+
+BEGIN_PGML_HINT
+Put [`T`] into the heat equation: both sides are multiples of
+[`\cos([$k]x)\,e^{-\lambda t}`], and they agree for one value of [`\lambda`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+[`\partial T/\partial t = -\lambda\,[$B]\cos([$k]x)e^{-\lambda t}`] and
+[`\partial^2 T/\partial x^2 = -[$k]^2\,[$B]\cos([$k]x)e^{-\lambda t}`], so
+[`\lambda = [$alpha] \cdot [$k]^2 = [$lam]`]. The height
+[`[$B]e^{-\lambda t}`] halves when [`\lambda t = \ln 2`], at
+[`t \approx [$half]`]. At [`x = 0`], [`t = 0`] the rate is
+[`-\lambda \cdot [$B] = [$rate]`] degrees per unit time.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

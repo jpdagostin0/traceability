@@ -1,0 +1,39 @@
+## Adapted from 3Blue1Brown's "But what is a partial differential equation?"
+## (DE2). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$l1 = random(1, 4, 1);
+$l2 = random(1, 4, 1);
+$l3 = random(1, 4, 1);
+$T1 = random(70, 100, 5);
+$T2 = random(0, 30, 5);
+$T3 = random(35, 60, 5);
+$L = $l1 + $l2 + $l3;
+$final = Compute("($l1*$T1 + $l2*$T2 + $l3*$T3)/$L");
+
+BEGIN_PGML
+Three rods of lengths [`[$l1]`], [`[$l2]`] and [`[$l3]`] (in cm), at
+[`[$T1]^\circ`], [`[$T2]^\circ`] and [`[$T3]^\circ`], are joined end to end
+into one rod and wrapped so that no heat escapes, ends included. The
+temperature then follows the heat equation with insulated ends.
+
+The temperature the whole rod settles at: [_]{$final}{10}
+END_PGML
+
+BEGIN_PGML_HINT
+With insulated ends, [`\frac{d}{dt}\int T\,dx`] is [`\alpha`] times the
+difference of [`\partial T/\partial x`] between the two ends, which is zero.
+The final state is constant.
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+The integral of [`T`] over the rod never changes. At the start it is
+[`[$l1] \cdot [$T1] + [$l2] \cdot [$T2] + [$l3] \cdot [$T3] = [@ $l1*$T1 + $l2*$T2 + $l3*$T3 @]`];
+at the end it is [`[$L]\,T_\infty`]. So
+[`T_\infty = [@ $l1*$T1 + $l2*$T2 + $l3*$T3 @]/[$L] \approx [$final]^\circ`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
