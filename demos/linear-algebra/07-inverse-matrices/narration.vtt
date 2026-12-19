@@ -197,3 +197,99 @@ Given a 3x3 matrix, for example, it seems a lot harder for a solution to exist w
 
 08:21.466 --> 08:25.140
 things onto a plane, even though both of those are zero determinant.
+
+08:27.500 --> 08:30.900
+We have some language that's a bit more specific than just saying zero determinant.
+
+08:31.420 --> 08:38.400
+When the output of a transformation is a line, meaning it's one-dimensional, we say the transformation has a rank of one.
+
+08:40.040 --> 08:45.320
+If all the vectors land on some two-dimensional plane, we say the transformation has a rank of two.
+
+08:47.820 --> 08:52.380
+So the word rank means the number of dimensions in the output of a transformation.
+
+08:53.300 --> 08:57.620
+For instance, in the case of 2x2 matrices, rank two is the best that it can be.
+
+08:57.980 --> 09:03.900
+It means the basis vectors continue to span the full two dimensions of space, and the determinant is not zero.
+
+09:04.319 --> 09:11.360
+But for 3x3 matrices, rank two means that we've collapsed, but not as much as they would have collapsed for a rank one situation.
+
+09:12.140 --> 09:18.240
+If a 3D transformation has a non-zero determinant and its output fills all of 3D space, it has a rank of three.
+
+09:19.420 --> 09:27.620
+This set of all possible outputs for your matrix, whether it's a line, a plane, 3D space, whatever, is called the column space of your matrix.
+
+09:29.040 --> 09:31.180
+You can probably guess where that name comes from.
+
+09:31.460 --> 09:49.500
+The columns of your matrix tell you where the basis vectors land, and the span of those transformed basis vectors gives you all possible outputs.
+
+09:50.414 --> 09:57.242
+In other words, the column space is the span of the columns of your matrix.
+
+10:00.950 --> 10:20.690
+So a more precise definition of rank would be that it's the number of dimensions in the column space.
+
+10:21.840 --> 10:28.020
+When this rank is as high as it can be, meaning it equals the number of columns, we call the matrix full rank.
+
+10:30.676 --> 10:41.170
+Notice the zero vector will always be included in the column space, since linear transformations must keep the origin fixed in place.
+
+10:43.875 --> 10:57.790
+For a full rank transformation, the only vector that lands at the origin is the zero vector itself.
+
+10:58.360 --> 11:04.660
+But for matrices that aren't full rank, which squish to a smaller dimension, you can have a whole bunch of vectors that land on zero.
+
+11:07.540 --> 11:16.480
+If a 2D transformation squishes space onto a line, for example, there is a separate line in a different direction full of vectors that get squished onto the origin.
+
+11:17.680 --> 11:23.520
+If a 3D transformation squishes space onto a plane, there's also a full line of vectors that land on the origin.
+
+11:26.420 --> 11:33.360
+If a 3D transformation squishes all of space onto a line, then there's a whole plane full of vectors that land on the origin.
+
+11:38.700 --> 11:44.680
+This set of vectors that lands on the origin is called the null space, or the kernel of your matrix.
+
+11:45.260 --> 11:50.080
+It's the space of all vectors that become null, in the sense that they land on the zero vector.
+
+11:51.950 --> 12:04.252
+In terms of the linear system of equations, when v happens to be the zero vector, the null space gives you all of the possible solutions to the equation.
+
+12:08.320 --> 12:13.620
+So that's a very high level overview of how to think about linear systems of equations geometrically.
+
+12:14.200 --> 12:22.640
+Each system has some kind of linear transformation associated with it, and when that transformation has an inverse, you can use that inverse to solve your system.
+
+12:24.180 --> 12:35.340
+Otherwise, the idea of column space lets us understand when a solution even exists, and the idea of a null space helps us to understand what the set of all possible solutions can look like.
+
+12:36.880 --> 12:41.280
+Again, there's a lot that I haven't covered here, most notably how to compute these things.
+
+12:41.700 --> 12:45.972
+I also had to limit my scope to examples where the number of equations equals the number of unknowns.
+
+12:46.780 --> 12:56.631
+But the goal here is not to try to teach everything, it's that you come away with a strong intuition for inverse matrices, column space, and null space, and that those intuitions make any future
+
+12:56.631 --> 12:58.400
+learning that you do more fruitful.
+
+12:59.560 --> 13:02.900
+Next video, by popular request, will be a brief footnote about non-square matrices.
+
+13:03.814 --> 13:11.900
+Then after that, I'm going to give you my take on dot products, and something pretty cool that happens when you view them under the light of linear transformations. See you then!

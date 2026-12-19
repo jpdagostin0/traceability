@@ -26,11 +26,17 @@ for _, part in ipairs({
   '26-three-d-transform-and-reverse', '27-three-d-apply-reverse-to-v', '28-inverses-dont-always-exist',
   '29-invert-non-invertable', '30-one-input-multiple-outputs', '31-three-d-squishes',
   '32-solutions-can-still-exist', '33-show-v-in-and-out-of-column-space', '34-not-all-squishes-are-equal',
-  '35-three-d-line-versus-plane',
+  '35-three-d-line-versus-plane', '36-prepare-for-rank', '37-rank-one-and-two', '38-define-rank',
+  '39-ranks-two-and-three', '40-define-column-space', '41-columns-represent-basis-vectors',
+  '42-two-d-columns-dont-span', '43-name-column-space', '44-name-full-rank',
+  '45-origin-is-always-in-column-space', '46-full-rank-case', '47-name-null-space',
+  '48-three-d-null-spaces', '49-null-space-and-kernel', '50-null-space-solve-for-v-equals-zero',
+  '51-much-left-to-learn', '52-not-to-learn-it-all-now', '53-next-video',
 }) do
   require('parts.' .. part)(scene)
 end
 
-scene:sync(482)
+-- The narration ends at 11:59 ("See you then!").
+scene:sync(720)
 
 scene:install()
