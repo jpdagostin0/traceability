@@ -43,7 +43,7 @@ return function(scene)
 
   local eq1 = equation1('=')
   local low_words1 = low('For some value of $a$')
-  local arrow = C.arrows_to_letters(low_words1, eq1, { 0.62 })
+  local arrow = C.arrows_to_letters(low_words1, eq1, { 0.68 })
   local eq2 = equation2('=')
   local low_words2 = low('For some values of a and b')
   local arrows = C.arrows_to_letters(low_words2, eq2, { 0.37, 0.80 })
@@ -64,7 +64,7 @@ return function(scene)
   scene:play(
     m.Transform(title, new_title),
     m.Transform(eq1, equation1('\\neq')),
-    m.Transform(arrow, C.arrows_to_letters(new_low_words1, eq1, { 0.62 })),
+    m.Transform(arrow, C.arrows_to_letters(new_low_words1, eq1, { 0.68 })),
     m.Transform(low_words1, new_low_words1)
   )
   scene:wait()

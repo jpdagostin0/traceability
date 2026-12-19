@@ -30,6 +30,7 @@ return function(scene)
   local span_comment = m.TexText('For', ' span', ', let these constants vary')
   span_comment[2]:set_color(m.YELLOW)
   span_comment:scale(1.5)
+  if span_comment:get_width() > m.FRAME_WIDTH - 1 then span_comment:set_width(m.FRAME_WIDTH - 1) end
   span_comment:next_to(equation, m.DOWN, 2)
   local arrows = C.arrows_to_letters(span_comment, equation, { 0.04, 0.40, 0.76 })
 

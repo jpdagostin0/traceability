@@ -10,7 +10,7 @@ return function(scene)
   scene:section('Arrows or points?', { source = 336 })
   scene:clear()
   local randy = m.Randolph():to_corner(m.DL)
-  local room = m.Rectangle({ width = 5, height = 3, stroke_opacity = 0 })
+  local room = m.Rectangle({ width = 3.2, height = 1.7, stroke_width = 0 })
   local bubble = randy:get_bubble(room, { kind = 'thought' })
   local text1 = m.TexText('Think of individual vectors as arrows')
   local text2 = m.TexText('Think of sets of vectors as points')
@@ -20,8 +20,10 @@ return function(scene)
   local vector_group = m.VGroup()
   for k = 0, 4 do vector_group:add(m.Vector({ -2 + k, 1 })) end
   -- bubble.position_mobject_inside: centred in the bubble.
-  single_vector:move_to(room:get_center())
-  vector_group:move_to(room:get_center())
+  for _, mob in ipairs({ single_vector, vector_group }) do
+    if mob:get_width() > room:get_width() then mob:set_width(room:get_width()) end
+    mob:move_to(bubble.content:get_center())
+  end
   local dots = m.VGroup()
   for _, v in ipairs(vector_group.submobjects) do dots:add(m.Dot(v:get_end())) end
 

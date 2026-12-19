@@ -27,7 +27,7 @@ return function(scene)
 
   local vary_words = m.TexText('Let $a$ and $b$ vary \\\\ over all real numbers')
   vary_words:scale(1.5)
-  vary_words:next_to(equation, m.DOWN, 2)
+  vary_words:next_to(equation, m.DOWN, 1.2)
   local arrows = C.arrows_to_letters(vary_words, equation, { 0.06, 0.62 })
 
   scene:play(m.Write(definition))

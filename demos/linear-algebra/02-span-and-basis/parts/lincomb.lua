@@ -169,10 +169,20 @@ end
 
 function L.standard_basis_comparison(st)
   local scene = st.scene
+  -- Everything but the sum. The updaters' groups hold it too (a play adds
+  -- an updater's group to the scene), so those go in by member.
   local everything = {}
-  for _, mob in ipairs(scene.mobjects) do
-    if mob ~= st.sum then everything[#everything + 1] = mob end
+  local function collect(mob)
+    if mob == st.sum then return end
+    for _, member in ipairs(mob:get_family()) do
+      if member == st.sum then
+        for _, sub in ipairs(mob.submobjects) do collect(sub) end
+        return
+      end
+    end
+    everything[#everything + 1] = mob
   end
+  for _, mob in ipairs(scene.mobjects) do collect(mob) end
   local array = m.Matrix({ { st.a }, { st.b } })
   local entries = array:get_mob_matrix()
   entries[1][1]:set_color(st.cfg.vector1_color)
