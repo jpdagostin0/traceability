@@ -207,12 +207,15 @@ function Scene:play(...)
     opts = table.remove(args)
   end
   if #args == 0 then return self end
+  -- As in manim, a run time given to `play` is every animation's; without
+  -- one each keeps its own and the play lasts as long as the longest.
   local run_time = opts.run_time
   if not run_time then
     run_time = 0
     for _, a in ipairs(args) do run_time = max(run_time, a.run_time) end
   end
   for _, a in ipairs(args) do
+    if opts.run_time then a.run_time = opts.run_time end
     if opts.rate_func then a.rate_func = opts.rate_func end
     if opts.lag_ratio then a.lag_ratio = opts.lag_ratio end
     a:_begin(self)
@@ -434,8 +437,9 @@ function Scene:_prepare(t)
   local frame = { leaves = checkpoint_at(self.checkpoints, t).leaves, active = self:_active(t) }
   local claimed_by, states_of, now = {}, {}, {}
   for _, seg in ipairs(frame.active) do
-    local raw = (t - seg.t0) / seg.run_time
     for _, a in ipairs(seg.animations) do
+      -- Each animation runs over its own run time from the play's start.
+      local raw = a.run_time > 0 and (t - seg.t0) / a.run_time or 1
       local states = a:_states(a.rate_func(max(0, min(1, raw))))
       states_of[a] = states
       for leaf, owner in pairs(seg.claims) do if owner == a then claimed_by[leaf] = a end end
