@@ -10514,6 +10514,48 @@
               }
             },
             {
+              "id": "pipeline_view.DepthOnly",
+              "name": "DepthOnly",
+              "kind": "struct",
+              "signature": "pub struct DepthOnly {}",
+              "brief": "Writes depth and no colour.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/depth.rs",
+                "line": 19
+              }
+            },
+            {
+              "id": "pipeline_view.BLEND_AFTER_DEPTH",
+              "name": "BLEND_AFTER_DEPTH",
+              "kind": "field",
+              "signature": "pub const BLEND_AFTER_DEPTH: f32 = 1.0;",
+              "brief": "How much later the translucent model sorts (and how much nearer it rasterises) than its depth copy: the copy must come first, and the surface must pass the depth test against its own depth.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/depth.rs",
+                "line": 45
+              }
+            },
+            {
+              "id": "pipeline_view.material",
+              "name": "material",
+              "kind": "function",
+              "signature": "pub fn material(materials: &mut Assets<DepthMaterial>) -> Handle<DepthMaterial>",
+              "brief": "The depth-only material.",
+              "description": "It blends so it draws in the transparent phase,\nafter every opaque mesh, which must stay visible behind the surface.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/depth.rs",
+                "line": 53
+              }
+            },
+            {
               "id": "pipeline_view.Hit",
               "name": "Hit",
               "kind": "struct",
@@ -10664,7 +10706,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/lib.rs",
-                "line": 27
+                "line": 28
               }
             },
             {
@@ -10678,7 +10720,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/lib.rs",
-                "line": 79
+                "line": 81
               }
             },
             {
@@ -10692,7 +10734,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/lib.rs",
-                "line": 85
+                "line": 87
               }
             },
             {
@@ -10706,7 +10748,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 33
+                "line": 34
               }
             },
             {
@@ -10720,7 +10762,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 38
+                "line": 42
               }
             },
             {
@@ -10734,7 +10776,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 40
+                "line": 44
               }
             },
             {
@@ -10748,7 +10790,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 50
+                "line": 54
               }
             },
             {
@@ -10762,7 +10804,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 133
+                "line": 153
               }
             },
             {
@@ -10776,7 +10818,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 154
+                "line": 174
               }
             },
             {
@@ -10790,7 +10832,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 237
+                "line": 257
               }
             },
             {
@@ -10804,7 +10846,21 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 333
+                "line": 370
+              }
+            },
+            {
+              "id": "pipeline_view.Model.depth_material",
+              "name": "Model::depth_material",
+              "kind": "method",
+              "signature": "pub fn depth_material(&self) -> &Handle<DepthMaterial>",
+              "brief": "The depth-only material drawn under the translucent model mesh.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/model.rs",
+                "line": 375
               }
             },
             {
@@ -10818,7 +10874,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 340
+                "line": 381
               }
             },
             {
@@ -10832,7 +10888,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 345
+                "line": 386
               }
             },
             {
@@ -10962,6 +11018,20 @@
               }
             },
             {
+              "id": "pipeline_view.Kind.index",
+              "name": "Kind::index",
+              "kind": "method",
+              "signature": "pub fn index(self) -> usize",
+              "brief": "Position in Kind::ALL.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/parts.rs",
+                "line": 61
+              }
+            },
+            {
               "id": "pipeline_view.Kind.unlit",
               "name": "Kind::unlit",
               "kind": "method",
@@ -10972,7 +11042,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/parts.rs",
-                "line": 61
+                "line": 66
               }
             },
             {
@@ -10986,7 +11056,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/parts.rs",
-                "line": 68
+                "line": 73
               }
             },
             {
@@ -11000,7 +11070,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/parts.rs",
-                "line": 179
+                "line": 184
               }
             },
             {

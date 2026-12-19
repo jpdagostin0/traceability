@@ -57,6 +57,11 @@ impl Kind {
         Kind::UnlitBlend,
     ];
 
+    /// Position in [`Kind::ALL`].
+    pub fn index(self) -> usize {
+        Kind::ALL.iter().position(|k| *k == self).unwrap_or(0)
+    }
+
     /// Whether the kind's material ignores the lights.
     pub fn unlit(self) -> bool {
         matches!(self, Kind::Unlit | Kind::UnlitBlend)

@@ -11,6 +11,7 @@ use pipeline_proto::flatbuffers::root;
 use crate::bridge;
 use crate::camera::{self, CameraReport, FrameModel, Pose};
 use crate::commands;
+use crate::depth::{self, BLEND_AFTER_DEPTH, DepthMaterial};
 use crate::parts::{Kind, Parts};
 use crate::style::Style;
 
@@ -33,6 +34,9 @@ struct Layer {
 pub struct Model {
     /// In [`Kind::ALL`] order.
     layers: Vec<Layer>,
+    /// The depth-only copy of the translucent model mesh (see `depth`).
+    depth: Entity,
+    depth_material: Handle<DepthMaterial>,
     texture: Handle<Image>,
     /// The model mesh of the frame on screen, for picking (drawings are not picked).
     pub geometry: Geometry,
@@ -71,6 +75,7 @@ fn annotation_image(width: u32, height: u32, rgba: Vec<u8>) -> Image {
 fn spawn(
     mut commands: Commands,
     mut materials: ResMut<Assets<StandardMaterial>>,
+    mut depth_materials: ResMut<Assets<DepthMaterial>>,
     mut images: ResMut<Assets<Image>>,
 ) {
     let texture = images.add(annotation_image(1, 1, vec![255; 4]));
@@ -93,7 +98,11 @@ fn spawn(
                     AlphaMode::Opaque
                 },
                 unlit: kind.unlit(),
-                depth_bias: if textured { 0.0 } else { DRAWING_DEPTH_BIAS },
+                depth_bias: match kind {
+                    Kind::Model => 0.0,
+                    Kind::ModelBlend => BLEND_AFTER_DEPTH,
+                    _ => DRAWING_DEPTH_BIAS,
+                },
                 ..default()
             });
             let entity = commands
@@ -112,8 +121,19 @@ fn spawn(
             }
         })
         .into();
+    let depth_material = depth::material(&mut depth_materials);
+    let depth = commands
+        .spawn((
+            ModelMesh,
+            MeshMaterial3d(depth_material.clone()),
+            NoFrustumCulling,
+            Visibility::Hidden,
+        ))
+        .id();
     commands.insert_resource(Model {
         layers,
+        depth,
+        depth_material,
         texture,
         geometry: Geometry::default(),
         bounds: None,
@@ -270,7 +290,12 @@ pub fn show_frame(
     style.set_if_neq(decoded.style);
 
     let parts = decoded.parts();
-    for (layer, part) in model.layers.iter_mut().zip(parts.meshes) {
+    let blend_shown = parts.meshes[Kind::index(Kind::ModelBlend)].is_some();
+    let depth = model.depth;
+    for (kind, (layer, part)) in Kind::ALL
+        .into_iter()
+        .zip(model.layers.iter_mut().zip(parts.meshes))
+    {
         let shown = part.is_some();
         match (part, &layer.mesh) {
             // Updating the asset in place keeps the entity as it is.
@@ -282,6 +307,9 @@ pub fn show_frame(
             (Some(part), None) => {
                 let handle = meshes.add(part);
                 commands.entity(layer.entity).insert(Mesh3d(handle.clone()));
+                if kind == Kind::ModelBlend {
+                    commands.entity(depth).insert(Mesh3d(handle.clone()));
+                }
                 layer.mesh = Some(handle);
             }
             (None, _) => {}
@@ -293,6 +321,15 @@ pub fn show_frame(
                 Visibility::Hidden
             };
         }
+    }
+
+    // Flat views paint in order instead of depth testing, so they keep no depth.
+    if let Ok(mut visibility) = visibility.get_mut(depth) {
+        *visibility = if blend_shown && !decoded.style.flat() {
+            Visibility::Visible
+        } else {
+            Visibility::Hidden
+        };
     }
 
     let empty = decoded.model.indices.is_empty() && decoded.drawing.indices.is_empty();
@@ -331,8 +368,12 @@ fn union(a: Option<(Vec3, f32)>, b: Option<(Vec3, f32)>) -> Option<(Vec3, f32)> 
 impl Model {
     /// The material of the part of kind `kind`.
     pub fn material(&self, kind: Kind) -> &Handle<StandardMaterial> {
-        let index = Kind::ALL.iter().position(|k| *k == kind).unwrap_or(0);
-        &self.layers[index].material
+        &self.layers[Kind::index(kind)].material
+    }
+
+    /// The depth-only material drawn under the translucent model mesh.
+    pub fn depth_material(&self) -> &Handle<DepthMaterial> {
+        &self.depth_material
     }
 
     /// Keeps a pose set before the first model arrives: that frame must not

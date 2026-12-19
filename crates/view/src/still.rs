@@ -176,6 +176,19 @@ fn start(
         for (kind, part) in Kind::ALL.into_iter().zip(decoded.parts().meshes) {
             let Some(part) = part else { continue };
             let handle = meshes.add(part);
+            if kind == Kind::ModelBlend && !style.flat() {
+                entities.push(
+                    commands
+                        .spawn((
+                            Mesh3d(handle.clone()),
+                            MeshMaterial3d(model.depth_material().clone()),
+                            NoFrustumCulling,
+                            Pickable::IGNORE,
+                            layer.clone(),
+                        ))
+                        .id(),
+                );
+            }
             entities.push(
                 commands
                     .spawn((

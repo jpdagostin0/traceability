@@ -3,6 +3,7 @@
 mod bridge;
 mod camera;
 mod commands;
+mod depth;
 mod events;
 mod model;
 mod panic;
@@ -59,6 +60,7 @@ pub fn run(canvas: &str, on_event: js_sys::Function) {
     })
     .add_plugins((
         scene::plugin,
+        depth::plugin,
         model::plugin,
         camera::plugin,
         commands::plugin,
