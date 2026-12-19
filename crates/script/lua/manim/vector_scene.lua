@@ -101,7 +101,9 @@ end
 --- `add_plane({ animate = true, ... })`.
 function VectorScene:add_plane(animate, opts)
   animate, opts = animate_args(animate, opts)
-  local plane_opts = { x_range = { -10, 10, 1 }, y_range = { -8, 8, 1 } }
+  -- A frame width up and down, for tall canvases.
+  local h = 2 * math.ceil(M.FRAME_WIDTH / 2)
+  local plane_opts = { x_range = { -10, 10, 1 }, y_range = { -h, h, 1 } }
   for k, v in pairs(opts) do plane_opts[k] = v end
   local plane = M.NumberPlane(plane_opts)
   if animate then self:play(M.ShowCreation(plane, { lag_ratio = 0.5 })) end
