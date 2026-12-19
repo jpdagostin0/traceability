@@ -10,14 +10,15 @@
  *   data-listeners="fnName" on an iframe, is called with a player once it is ready;
  *   Traceability.get(idOrElement) returns a player. A player has id, element, play(),
  *   pause(), seek(t), setTheme(mode), setCamera(view), setParam(name, value),
- *   getState() (a Promise) and on(event, fn) / off(event, fn).
- * Plain ES2017 without dependencies; it speaks the embed's postMessage API (version 1).
+ *   setCaptions(on), setVoice({ muted, speaker, speed }), getState() (a Promise)
+ *   and on(event, fn) / off(event, fn).
+ * Plain ES2017 without dependencies; it speaks the embed's postMessage API (version 2).
  */
 (function () {
   'use strict';
   if (window.Traceability && window.Traceability.version) return;
 
-  var VERSION = 1;
+  var VERSION = 2;
   var script = document.currentScript;
   var origin = script && script.src ? new URL(script.src, location.href).origin : location.origin;
   var players = [];
@@ -96,6 +97,8 @@
   Player.prototype.setTheme = function (theme) { return this.send('setTheme', { theme: theme }); };
   Player.prototype.setCamera = function (view) { return this.send('setCamera', { view: view }); };
   Player.prototype.setParam = function (name, value) { return this.send('setParam', { name: name, value: value }); };
+  Player.prototype.setCaptions = function (on) { return this.send('setCaptions', { on: Boolean(on) }); };
+  Player.prototype.setVoice = function (voice) { return this.send('setVoice', voice || {}); };
   Player.prototype.getState = function () { return this.send('getState'); };
 
   Player.prototype.on = function (event, fn) {

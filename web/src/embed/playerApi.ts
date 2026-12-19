@@ -1,10 +1,16 @@
 // The embed's postMessage player API: what a host page may ask an embed to
-// do, and what the embed tells it. Version 1; see docs/ERD.md section 12.
+// do, and what the embed tells it. Version 2; see docs/ERD.md section 12.
 import type { CameraView, EngineState } from "../engine/types";
 import type { EmbedTheme } from "./options";
 
-/** Every message either way carries `traceability: playerApiVersion`. */
-export const playerApiVersion = 1;
+/**
+ * Every message either way carries `traceability: <version>`: events this
+ * one, replies the version of their command. Version 2 added `setCaptions`,
+ * `setVoice` and the narration fields of the state.
+ */
+export const playerApiVersion = 2;
+/** Versions whose commands are still understood. */
+const supportedVersions: readonly unknown[] = [1, 2];
 
 /** Camera presets `setCamera` takes. */
 const cameraViews: readonly CameraView[] = [
@@ -26,7 +32,18 @@ export type PlayerCommand =
   | { command: "seek"; time: number }
   | { command: "setTheme"; theme: EmbedTheme }
   | { command: "setCamera"; view: CameraView }
-  | { command: "setParam"; name: string; value: number | boolean | string };
+  | { command: "setParam"; name: string; value: number | boolean | string }
+  | { command: "setCaptions"; on: boolean }
+  | { command: "setVoice"; voice: VoiceSettings };
+
+/** What `setVoice` changes; missing fields stay as they are. */
+export interface VoiceSettings {
+  muted?: boolean;
+  /** Piper libritts_r speaker, 0-903. */
+  speaker?: number;
+  /** 0.75 to 1.5. */
+  speed?: number;
+}
 
 /** Names of the events the embed posts. */
 export type PlayerEventName =
@@ -50,6 +67,12 @@ export interface PlayerState {
   status: EngineState["status"];
   title: string | null;
   theme: "dark" | "light";
+  /** Whether the project has a `narration.vtt`. */
+  narrated: boolean;
+  /** Whether subtitles show. */
+  captions: boolean;
+  /** Whether the narration is read aloud. */
+  voice: boolean;
 }
 
 /** A message the embed posts: a reply to a command, or an event. */
@@ -87,6 +110,8 @@ export interface PlayerTarget {
   setCamera(view: CameraView): void;
   /** Sets a script parameter; undefined while the embed has none to set. */
   setParam?: (name: string, value: number | boolean | string) => boolean;
+  setCaptions(on: boolean): void;
+  setVoice(voice: VoiceSettings): void;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -98,7 +123,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
  */
 export function parseCommand(
   data: unknown
-): { id: unknown; command: PlayerCommand | null; error?: string } | null {
+): { id: unknown; version: number; command: PlayerCommand | null; error?: string } | null {
   if (
     !isRecord(data) ||
     data.traceability === undefined ||
@@ -107,27 +132,30 @@ export function parseCommand(
   )
     return null;
   const id = data.id;
-  if (data.traceability !== playerApiVersion)
+  if (!supportedVersions.includes(data.traceability))
     return {
       id,
+      version: playerApiVersion,
       command: null,
       error: `unsupported version ${String(data.traceability)}`,
     };
-  const bad = (error: string) => ({ id, command: null, error });
+  const version = data.traceability as number;
+  const bad = (error: string) => ({ id, version, command: null, error });
   switch (data.command) {
     case "play":
     case "pause":
     case "start":
     case "getState":
-      return { id, command: { command: data.command } };
+      return { id, version, command: { command: data.command } };
     case "seek":
       return typeof data.time === "number" && Number.isFinite(data.time)
-        ? { id, command: { command: "seek", time: data.time } }
+        ? { id, version, command: { command: "seek", time: data.time } }
         : bad("seek needs a finite time");
     case "setTheme":
       return themes.includes(data.theme as EmbedTheme)
         ? {
             id,
+            version,
             command: { command: "setTheme", theme: data.theme as EmbedTheme },
           }
         : bad("theme must be auto, dark or light");
@@ -135,6 +163,7 @@ export function parseCommand(
       return cameraViews.includes(data.view as CameraView)
         ? {
             id,
+            version,
             command: { command: "setCamera", view: data.view as CameraView },
           }
         : bad(`view must be one of ${cameraViews.join(", ")}`);
@@ -148,6 +177,7 @@ export function parseCommand(
       return valid
         ? {
             id,
+            version,
             command: {
               command: "setParam",
               name: data.name as string,
@@ -155,6 +185,21 @@ export function parseCommand(
             },
           }
         : bad("setParam needs a name and a value");
+    }
+    case "setCaptions":
+      return typeof data.on === "boolean"
+        ? { id, version, command: { command: "setCaptions", on: data.on } }
+        : bad("setCaptions needs on: true or false");
+    case "setVoice": {
+      const voice: VoiceSettings = {};
+      if (typeof data.muted === "boolean") voice.muted = data.muted;
+      if (Number.isInteger(data.speaker) && (data.speaker as number) >= 0 && (data.speaker as number) <= 903)
+        voice.speaker = data.speaker as number;
+      if (typeof data.speed === "number" && data.speed >= 0.75 && data.speed <= 1.5)
+        voice.speed = data.speed;
+      return Object.keys(voice).length > 0
+        ? { id, version, command: { command: "setVoice", voice } }
+        : bad("setVoice needs muted (boolean), speaker (0 to 903) or speed (0.75 to 1.5)");
     }
     default:
       return bad(`unknown command ${String(data.command)}`);
@@ -187,16 +232,16 @@ function runCommand(
   target: PlayerTarget,
   parsed: NonNullable<ReturnType<typeof parseCommand>>
 ): PlayerMessage {
-  const { id, command } = parsed;
+  const { id, command, version } = parsed;
   const fail = (error: string): PlayerMessage => ({
-    traceability: playerApiVersion,
+    traceability: version,
     type: "reply",
     id,
     ok: false,
     error,
   });
   const ok = (result?: unknown): PlayerMessage => ({
-    traceability: playerApiVersion,
+    traceability: version,
     type: "reply",
     id,
     ok: true,
@@ -228,6 +273,12 @@ function runCommand(
       return target.setParam(command.name, command.value)
         ? ok()
         : fail(`no parameter ${command.name}`);
+    case "setCaptions":
+      target.setCaptions(command.on);
+      return ok();
+    case "setVoice":
+      target.setVoice(command.voice);
+      return ok();
     case "getState":
       return ok(target.state());
   }

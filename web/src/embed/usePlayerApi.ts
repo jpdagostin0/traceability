@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import type { Engine, EngineState } from "../engine/types";
+import { narrationSettings } from "../narration/settings";
 import { getColorMode, setTheme } from "../theme/colorMode";
 import { themeForMode } from "../theme/themes";
 import type { EmbedTheme } from "./options";
@@ -36,6 +37,9 @@ function playerState(state: EngineState, started: boolean): PlayerState {
     title:
       state.info && state.info.title !== "Untitled" ? state.info.title : null,
     theme: getColorMode(),
+    narrated: state.narration !== null,
+    captions: narrationSettings.get().subtitles,
+    voice: !narrationSettings.get().muted,
   };
 }
 
@@ -69,6 +73,13 @@ export function usePlayerApi(engine: Engine, page: PlayerPage) {
       get setParam() {
         return latest.current.setParam;
       },
+      setCaptions: (on) => narrationSettings.preset({ subtitles: on }),
+      setVoice: ({ muted, speaker, speed }) =>
+        narrationSettings.preset({
+          ...(muted === undefined ? {} : { muted }),
+          ...(speaker === undefined ? {} : { speaker }),
+          ...(speed === undefined ? {} : { speed }),
+        }),
     };
     const onMessage = (event: MessageEvent) => {
       if (event.source === window.parent)

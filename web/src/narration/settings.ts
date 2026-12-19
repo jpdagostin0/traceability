@@ -46,13 +46,16 @@ export const narrationSettings = {
     return current;
   },
   set(patch: Partial<NarrationSettings>) {
-    const next = settingsSchema.parse({ ...narrationSettings.get(), ...patch });
-    current = next;
+    narrationSettings.preset(patch);
     try {
-      localStorage.setItem(key, JSON.stringify(next));
+      localStorage.setItem(key, JSON.stringify(current));
     } catch {
       // Storage may be full or disabled; the settings still hold for this page.
     }
+  },
+  /** Changes the settings for this page only (embed options, the player API), without storing them. */
+  preset(patch: Partial<NarrationSettings>) {
+    current = settingsSchema.parse({ ...narrationSettings.get(), ...patch });
     listeners.forEach((listener) => listener());
   },
   subscribe(listener: () => void) {

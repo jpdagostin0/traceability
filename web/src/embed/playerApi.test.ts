@@ -18,6 +18,9 @@ const state = (patch: Partial<PlayerState> = {}): PlayerState => ({
   status: "ready",
   title: "Breathing torus",
   theme: "dark",
+  narrated: false,
+  captions: true,
+  voice: true,
   ...patch,
 });
 
@@ -33,6 +36,8 @@ function target(
     seek: vi.fn(),
     setTheme: vi.fn(),
     setCamera: vi.fn(),
+    setCaptions: vi.fn(),
+    setVoice: vi.fn(),
     ...patch,
   };
 }
@@ -54,7 +59,7 @@ describe("parseCommand", () => {
   it("validates arguments and versions", () => {
     expect(
       parseCommand({ traceability: v, id: 3, command: "seek", time: 2.5 })
-    ).toEqual({ id: 3, command: { command: "seek", time: 2.5 } });
+    ).toEqual({ id: 3, version: v, command: { command: "seek", time: 2.5 } });
     expect(
       parseCommand({ traceability: v, command: "seek", time: "soon" })?.error
     ).toMatch(/finite/);
@@ -84,6 +89,28 @@ describe("parseCommand", () => {
     expect(parseCommand({ traceability: 99, command: "play" })?.error).toMatch(
       /version/
     );
+    expect(
+      parseCommand({ traceability: v, command: "setCaptions", on: false })
+        ?.command
+    ).toEqual({ command: "setCaptions", on: false });
+    expect(
+      parseCommand({ traceability: v, command: "setCaptions", on: "no" })?.error
+    ).toMatch(/setCaptions/);
+    expect(
+      parseCommand({ traceability: v, command: "setVoice", speaker: 12, speed: 9 })
+        ?.command
+    ).toEqual({ command: "setVoice", voice: { speaker: 12 } });
+    expect(
+      parseCommand({ traceability: v, command: "setVoice", speaker: 904 })?.error
+    ).toMatch(/setVoice/);
+  });
+
+  it("still takes version 1 commands and answers in version 1", () => {
+    const t = target();
+    expect(
+      handleMessage(t, { traceability: 1, id: 2, command: "pause" })
+    ).toEqual([{ traceability: 1, type: "reply", id: 2, ok: true }]);
+    expect(t.pause).toHaveBeenCalled();
   });
 });
 
@@ -100,6 +127,10 @@ describe("handleMessage", () => {
     expect(t.pause).toHaveBeenCalled();
     expect(t.setTheme).toHaveBeenCalledWith("light");
     expect(t.setCamera).toHaveBeenCalledWith("iso");
+    handleMessage(t, { traceability: v, command: "setCaptions", on: false });
+    handleMessage(t, { traceability: v, command: "setVoice", muted: true });
+    expect(t.setCaptions).toHaveBeenCalledWith(false);
+    expect(t.setVoice).toHaveBeenCalledWith({ muted: true });
     expect(
       handleMessage(t, { traceability: v, id: 7, command: "getState" })
     ).toEqual([
@@ -242,6 +273,8 @@ describe("embed.js", () => {
       "setTheme",
       "setCamera",
       "setParam",
+      "setCaptions",
+      "setVoice",
       "getState",
     ])
       expect(source).toContain(`send('${command}'`);
