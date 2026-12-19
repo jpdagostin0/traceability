@@ -222,6 +222,26 @@ function Mobject:arrange_in_grid(opts) end
 ---@param color manim.Color
 ---@return self
 function Mobject:set_color(color) end
+---Parts of a Tex/TexText whose source contains `tex` (equals it with
+---`substring = false`), as a group.
+---@param tex string
+---@param opts? { substring?: boolean }|boolean
+---@return manim.Mobject
+function Mobject:get_parts_by_tex(tex, opts) end
+---The first part matching `tex`, or nil.
+---@param tex string
+---@param opts? { substring?: boolean }|boolean
+---@return manim.Mobject?
+function Mobject:get_part_by_tex(tex, opts) end
+---@param tex string
+---@param color manim.Color
+---@param opts? { substring?: boolean }|boolean
+---@return self
+function Mobject:set_color_by_tex(tex, color, opts) end
+---@param map table<string, manim.Color>
+---@param opts? { substring?: boolean }|boolean
+---@return self
+function Mobject:set_color_by_tex_to_color_map(map, opts) end
 ---@return integer
 function Mobject:get_color() end
 ---@param ... manim.Color
@@ -983,15 +1003,21 @@ function m.ParametricFunction(f, opts) end
 ---@param opts? { font_size?: number, color?: manim.Color, opacity?: number }
 ---@return manim.Mobject
 function m.Text(text, opts) end
----@param text string
----@param opts? { font_size?: number, color?: manim.Color, opacity?: number }
+---@alias manim.TexOpts { font_size?: number, color?: manim.Color, opacity?: number, arg_separator?: string, tex_to_color_map?: table<string, manim.Color> }
+---Text with inline TeX (`$...$`). Several strings, a line break `\\\\` or
+---`tex_to_color_map` make a group of parts, as `m.Tex`; lines are centred.
+---@param ... string|manim.TexOpts
 ---@return manim.Mobject
-function m.TexText(text, opts) end
----TeX math; string arguments are joined, a trailing table holds options.
----@param ... string|{ font_size?: number, color?: manim.Color, opacity?: number }
+function m.TexText(...) end
+---TeX math. One string is one text mobject; several (or `tex_to_color_map`,
+---which splits at its keys) are a group of parts laid out as the joined
+---expression (`arg_separator`, a space by default): `tex[i]`,
+---`get_part_by_tex`, `set_color_by_tex`, transforms between parts. Each part
+---must be balanced TeX; `\\\\` and `&` at its top level break and align lines.
+---@param ... string|manim.TexOpts
 ---@return manim.Mobject
 function m.Tex(...) end
----@param ... string|{ font_size?: number, color?: manim.Color, opacity?: number }
+---@param ... string|manim.TexOpts
 ---@return manim.Mobject
 function m.MathTex(...) end
 ---@class manim.MatrixOpts
