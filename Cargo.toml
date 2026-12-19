@@ -1,8 +1,8 @@
 [workspace]
 resolver = "3"
-members = ["crates/proto", "crates/script", "crates/view", "crates/docgen"]
+members = ["crates/proto", "crates/script", "crates/view", "crates/docgen", "crates/voice"]
 # The view only builds for wasm32; build it with `just wasm-view`.
-default-members = ["crates/proto", "crates/script", "crates/docgen"]
+default-members = ["crates/proto", "crates/script", "crates/docgen", "crates/voice"]
 
 [workspace.package]
 version = "0.1.0"
