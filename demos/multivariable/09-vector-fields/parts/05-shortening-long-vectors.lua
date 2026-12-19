@@ -18,7 +18,7 @@ return function(scene)
   D.add_title(scene)
   local func = D.four_swirls_function
   local adjusted = m.VectorField(func)
-  local proportional = m.VectorField(func, { length_func = function(n) return 0.45 * math.min(1, n / 1.5) end })
+  local proportional = m.VectorField(func, { length_func = function(n) return 0.45 * math.min(1, n / 2) end })
   for i, v in ipairs(adjusted.submobjects) do
     v:save_state()
     v.target = proportional.submobjects[i]
