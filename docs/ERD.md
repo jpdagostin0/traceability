@@ -1161,9 +1161,13 @@ disabled), quality preset and "Include annotations".
 
 - Voice: `piper.worker.ts` runs Piper `en_US-libritts_r-medium` (904
   speakers, 22050 Hz, rhasspy/piper-voices, CC BY 4.0), adapted from
-  clowerweb/piper-tts-web-demo: the model and its config are fetched from
-  Hugging Face into the Cache API (`traceability-piper-v1`; progress during
-  the first 78 MB download), text becomes phonemes with `phonemizer`
+  clowerweb/piper-tts-web-demo: the site serves the voice itself
+  (`web/scripts/voice.mjs`, run before `vite` and `vite build`, downloads it
+  from Hugging Face at a pinned revision, checks its SHA-256 and writes it to
+  `public/voices/` in 20 MiB parts under the static asset limit, with a
+  manifest; fetching it cross-origin at run time failed in some browsers),
+  and the worker joins the parts into the Cache API
+  (`traceability-piper-v2`; progress during the first 78 MB download), text becomes phonemes with `phonemizer`
   (Apache-2.0, bundling espeak-ng compiled to wasm, GPL-3.0) and ONNX Runtime
   Web (MIT) runs the model:
   `onnxruntime-web/jspi` with the WebGPU execution provider when the browser

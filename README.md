@@ -29,7 +29,7 @@ mixes in the voice and the subtitles.
 
 The voice runs in the browser: [Piper](https://github.com/rhasspy/piper)
 `en_US-libritts_r-medium` ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
-rhasspy/piper-voices, fetched from Hugging Face on first use and cached), on
+rhasspy/piper-voices, served by the site from `web/public/voices/`, which `web/scripts/voice.mjs` fills at build time, and cached on first use), on
 ONNX Runtime Web (MIT) with WebGPU or WebAssembly, phonemes from
 [phonemizer](https://github.com/xenova/phonemizer.js) (Apache-2.0), which bundles
 espeak-ng (GPL-3.0); the worker is adapted from

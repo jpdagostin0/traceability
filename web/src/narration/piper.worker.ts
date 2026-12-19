@@ -7,9 +7,16 @@ import type { VoiceConfig, WorkerReply, WorkerRequest } from './protocol';
 
 type Ort = typeof import('onnxruntime-web');
 
-const VOICE_BASE = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/libritts_r/medium/';
-const MODEL = 'en_US-libritts_r-medium.onnx';
-const CACHE = 'traceability-piper-v1';
+/** The voice, served by the site itself (`scripts/voice.mjs` puts it in public/voices/). */
+const VOICE = new URL(`${import.meta.env.BASE_URL}voices/en_US-libritts_r-medium/`, self.location.origin).href;
+const CACHE = 'traceability-piper-v2';
+
+/** The model in parts, each under the static asset size limit. */
+interface Manifest {
+  sha256: string;
+  size: number;
+  parts: string[];
+}
 
 let ort: Ort | null = null;
 let session: InferenceSession | null = null;
@@ -18,27 +25,35 @@ let backend: 'webgpu' | 'wasm' = 'wasm';
 
 const post = (reply: WorkerReply, transfer: Transferable[] = []) => (self as unknown as Worker).postMessage(reply, transfer);
 
-/** A response from the Cache API, fetched and stored on a miss. */
-async function cached(url: string, progress?: (loaded: number, total: number) => void): Promise<Response> {
-  const cache = await caches.open(CACHE);
-  const hit = await cache.match(url);
-  if (hit) return hit;
+async function fetchOk(url: string): Promise<Response> {
   const response = await fetch(url);
   if (!response.ok || !response.body) throw new Error(`${url}: HTTP ${response.status}`);
-  const total = Number(response.headers.get('content-length')) || 0;
-  const reader = response.body.getReader();
-  const parts: Uint8Array[] = [];
+  return response;
+}
+
+/** The model's bytes from the Cache API, or downloaded part by part and stored there. */
+async function loadModel(): Promise<Uint8Array> {
+  const manifest = (await (await fetchOk(VOICE + 'manifest.json')).json()) as Manifest;
+  const cache = await caches.open(CACHE);
+  const key = `${VOICE}model.onnx?sha256=${manifest.sha256}`;
+  const hit = await cache.match(key);
+  if (hit) return new Uint8Array(await hit.arrayBuffer());
+  const model = new Uint8Array(manifest.size);
   let loaded = 0;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    parts.push(value);
-    loaded += value.length;
-    progress?.(loaded, total);
+  for (const part of manifest.parts) {
+    const reader = (await fetchOk(VOICE + part)).body!.getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      model.set(value, loaded);
+      loaded += value.length;
+      post({ type: 'progress', loaded, total: manifest.size });
+    }
   }
-  const blob = new Blob(parts as BlobPart[], { type: response.headers.get('content-type') ?? 'application/octet-stream' });
-  await cache.put(url, new Response(blob));
-  return new Response(blob);
+  if (loaded !== manifest.size) throw new Error(`voice model: ${loaded} of ${manifest.size} bytes`);
+  await cache.put(key, new Response(model));
+  for (const old of (await caches.keys()).filter((name) => name.startsWith('traceability-piper-') && name !== CACHE)) await caches.delete(old);
+  return model;
 }
 
 /** The WebGPU-capable runtime where the browser has JSPI, else the plain WebAssembly one. */
@@ -56,12 +71,8 @@ async function loadRuntime(): Promise<Ort> {
 async function init() {
   ort = await loadRuntime();
   ort.env.wasm.numThreads = 1;
-  const [modelResponse, configResponse] = await Promise.all([
-    cached(VOICE_BASE + MODEL, (loaded, total) => post({ type: 'progress', loaded, total })),
-    cached(VOICE_BASE + MODEL + '.json'),
-  ]);
+  const [model, configResponse] = await Promise.all([loadModel(), fetchOk(VOICE + 'config.json')]);
   config = (await configResponse.json()) as VoiceConfig;
-  const model = new Uint8Array(await modelResponse.arrayBuffer());
   try {
     session = await ort.InferenceSession.create(model, { executionProviders: [backend] });
   } catch (error) {
