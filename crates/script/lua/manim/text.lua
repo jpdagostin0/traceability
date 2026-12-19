@@ -159,15 +159,53 @@ local function split_part(src, text_mode)
   return pieces
 end
 
+--- Groups (1 the whole expression, then each layout `{` in order) whose
+--- fraction bar a part owns: the part holding their `\over`.
+local function bar_owners(parts)
+  local owners, stack, n = {}, { 1 }, 1
+  for k, pieces in ipairs(parts) do
+    for _, p in ipairs(pieces) do
+      if p.layout == '{' then
+        n = n + 1
+        stack[#stack + 1] = n
+      elseif p.layout == '}' then
+        if #stack > 1 then stack[#stack] = nil end
+      elseif p.layout == '\\over ' then
+        owners[stack[#stack]] = k
+      end
+    end
+  end
+  return owners
+end
+
 --- The whole expression in math-mode TeX with part `shown` in the current
---- colour and the others transparent (all shown when `shown` is true).
+--- colour and the others transparent (all shown when `shown` is true). A
+--- group with an `\over` is wrapped in its owner's colour, so only the part
+--- holding the `\over` draws the bar (as manim's parts do).
 local function compose(parts, shown, env)
-  local out = {}
+  local owners = env and {} or bar_owners(parts)
+  local out, n = {}, 1
+  local closers = {}
+  local function open_group(g)
+    local owner = owners[g]
+    if owner then
+      local color = (shown == true or shown == owner) and 'currentColor' or 'transparent'
+      out[#out + 1] = '\\textcolor{' .. color .. '}{'
+    end
+    closers[#closers + 1] = owner and '}' or ''
+  end
+  open_group(1)
   for k, pieces in ipairs(parts) do
     local color = (shown == true or shown == k) and 'currentColor' or 'transparent'
     for _, p in ipairs(pieces) do
       if p.script then
         out[#out + 1] = p.layout .. '{\\textcolor{' .. color .. '}{' .. p.content .. '}}'
+      elseif p.layout == '{' then
+        out[#out + 1] = '{'
+        n = n + 1
+        open_group(n)
+      elseif p.layout == '}' and #closers > 1 then
+        out[#out + 1] = table.remove(closers) .. '}'
       elseif p.layout then
         out[#out + 1] = p.layout
       else
@@ -175,6 +213,7 @@ local function compose(parts, shown, env)
       end
     end
   end
+  for i = #closers, 1, -1 do out[#out + 1] = closers[i] end
   local body = table.concat(out)
   if env then body = '\\begin{' .. env .. '}' .. body .. '\\end{' .. env .. '}' end
   return '$' .. body .. '$'
