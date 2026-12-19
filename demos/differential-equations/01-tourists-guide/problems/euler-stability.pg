@@ -1,0 +1,41 @@
+## Adapted from 3Blue1Brown's "Differential equations, a tourist's guide"
+## (DE1). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$c = list_random(4, 9, 16, 25);
+$mu = list_random(0.2, 0.4, 0.5, 0.8, 1);
+$dt = list_random(0.05, 0.1, 0.2, 0.3);
+$crit = Compute("$mu/$c");
+$factor = Compute("sqrt(1 - $mu*$dt + $c*$dt^2)");
+
+BEGIN_PGML
+A damped oscillator [`\ddot x = -[$mu]\,\dot x - [$c]\,x`] has, as a system
+for [`(x, v)`], the eigenvalues
+[`\lambda = -\tfrac{[$mu]}{2} \pm i\sqrt{[$c] - [$mu]^2/4}`]. One Euler step
+of size [`\Delta t`] multiplies each mode by [`1 + \lambda\,\Delta t`].
+
+With [`\Delta t = [$dt]`], each step multiplies the size of the solution
+by [`|1 + \lambda\,\Delta t| =`] [_]{$factor}{12}
+
+The largest step size for which Euler's method still decays, as the true
+solution does: [`\Delta t <`] [_]{$crit}{12}
+END_PGML
+
+BEGIN_PGML_HINT
+Write [`\lambda = p + iq`]. Then
+[`|1 + \lambda\Delta t|^2 = (1 + p\Delta t)^2 + (q\Delta t)^2 = 1 + 2p\,\Delta t + |\lambda|^2\Delta t^2`],
+and here [`|\lambda|^2 = p^2 + q^2 = [$c]`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+With [`p = -[$mu]/2`] and [`|\lambda|^2 = [$c]`],
+[`|1 + \lambda\Delta t|^2 = 1 - [$mu]\,\Delta t + [$c]\,\Delta t^2`].
+At [`\Delta t = [$dt]`] its square root is [`[$factor]`]. It is below 1
+exactly when [`[$c]\,\Delta t^2 < [$mu]\,\Delta t`], that is
+[`\Delta t < [$mu]/[$c] = [$crit]`].
+END_PGML_SOLUTION
+
+ENDDOCUMENT();

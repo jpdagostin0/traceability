@@ -1,0 +1,38 @@
+## Adapted from 3Blue1Brown's "Differential equations, a tourist's guide"
+## (DE1). CC BY-NC-SA 4.0, see demos/LICENSE.
+DOCUMENT();
+loadMacros('PGstandard.pl', 'PGML.pl', 'MathObjects.pl', 'PGcourse.pl');
+TEXT(beginproblem());
+
+Context('Numeric');
+$k = list_random(0.2, 0.25, 0.4, 0.5, 0.8);
+$x0 = random(2, 9, 1);
+$T = random(2, 6, 1);
+$xT = Compute("$x0 e^($k*$T)");
+$d = Compute("ln(2)/$k");
+$kT = Compute("$k*$T");
+
+BEGIN_PGML
+A population [`x(t)`] grows at a rate proportional to its size,
+[`\dot x = [$k]\,x`], and starts at [`x(0) = [$x0]`].
+
+The population at time [`t = [$T]`]: [`x([$T]) =`] [_]{$xT}{12}
+
+The time it takes to double, from any starting size: [_]{$d}{12}
+
+Give at least four significant digits.
+END_PGML
+
+BEGIN_PGML_HINT
+Check that [`x(t) = x_0 e^{kt}`] solves [`\dot x = kx`]. It doubles when
+[`e^{kt} = 2`].
+END_PGML_HINT
+
+BEGIN_PGML_SOLUTION
+The solution is [`x(t) = [$x0]\,e^{[$k] t}`], so
+[`x([$T]) = [$x0]\,e^{[$kT]} \approx [$xT]`]. It doubles when
+[`e^{[$k] t} = 2`], that is after [`t = \ln 2/[$k] \approx [$d]`],
+whatever the starting size.
+END_PGML_SOLUTION
+
+ENDDOCUMENT();
