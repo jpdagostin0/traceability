@@ -1588,6 +1588,31 @@ function TeacherStudents:get_pi_creatures() end
 ---@param opts? { height?: number }
 ---@return manim.TeacherStudents
 function m.TeacherStudents(scene, opts) end
+---Where the teacher holds things up: above the teacher's upper left.
+---@return manim.Point
+function TeacherStudents:get_hold_up_spot() end
+---The 16:9 screen in the upper left the creatures look at (not added).
+---@return manim.Mobject
+function TeacherStudents:get_screen() end
+---The teacher holds `mob` up over their hand (it rises into place).
+---@param mob manim.Mobject
+---@param opts? { target_mode?: string, run_time?: number, added_anims?: manim.Animation[] }
+---@return manim.Mobject
+function TeacherStudents:teacher_holds_up(mob, opts) end
+---Text at the top edge with a rule under it (`title.words`, `title.underline`); options last.
+---@param ... string|{ include_underline?: boolean, underline_width?: number, underline_buff?: number, match_underline_width_to_text?: boolean, scale_factor?: number, underline_color?: manim.Color }
+---@return manim.Mobject
+function m.Title(...) end
+---Draws each leaf along its path, then erases it from the start, and removes the mobject (2 s).
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.ShowCreationThenDestruction(mob, opts) end
+---A window `time_width` (0.1) of each leaf's path passes along it; removes the mobject.
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts|{ time_width?: number }
+---@return manim.Animation
+function m.ShowPassingFlash(mob, opts) end
 ---@param opts? { width?: number, color?: manim.Color }
 ---@return manim.Mobject
 function m.VideoIcon(opts) end

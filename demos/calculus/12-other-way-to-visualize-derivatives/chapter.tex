@@ -1,5 +1,8 @@
 % Adapted from 3Blue1Brown's "The other way to visualize derivatives"
-% (Essence of Calculus, chapter 12). CC BY-NC-SA 4.0, see demos/LICENSE.
+% (Essence of Calculus, chapter 12; scenes in _2018/alt_calc.py of
+% github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes
+% and narration.vtt is the video's captions retimed onto it.
+% CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -31,12 +34,12 @@ point $1$ stays at $1$, the point $2$ goes to $4$ and $3$ to $9$; the scene
 draws these as arrows from the upper line to the lower one.
 
 One arrow per input quickly becomes unreadable, so the scene drops a dot on
-every input from $0$ to $3$ in steps of $0.1$ and moves all of them at once
+every input from $0$ to $5$ in steps of $0.2$ and moves all of them at once
 (Figure~\ref{fig:stretch} shows the end state with faint copies left at the
 inputs). Evenly spaced inputs do not stay evenly spaced. Near $0$ the dots
-crowd together: $0.1$ and $0.2$ land on $0.01$ and $0.04$, only $0.03$
-apart. Near $3$ they spread out: $2.9$ and $3.0$ land on $8.41$ and $9$,
-$0.59$ apart. The function stretches some regions of the line and squishes
+crowd together: $0.2$ and $0.4$ land on $0.04$ and $0.16$, only $0.12$
+apart. Near $3$ they spread out: $2.8$ and $3.0$ land on $7.84$ and $9$,
+$1.16$ apart. The function stretches some regions of the line and squishes
 others, by an amount that depends on where you look.
 
 \section{The derivative as a stretch factor}\label{sec:stretch}
@@ -50,8 +53,10 @@ line, now read as a ratio of lengths. For $f(x) = x^2$ and $h = 0.1$ it is
 \begin{equation*}
   \frac{(x + 0.1)^2 - x^2}{0.1} = 2x + 0.1 ,
 \end{equation*}
-which the scene displays as a yellow interval slides along the input line:
-at $x = 1$ the image is $[1, 1.21]$, $2.1$ times as long as $[1, 1.1]$. As
+the number the scene shows over a pair of braces, one on an input interval
+and one on its image, as they slide along the lines (for the example
+$x + \tfrac12 \sin 2x$). For $x^2$ at $x = 1$ the image is $[1, 1.21]$, $2.1$
+times as long as $[1, 1.1]$. As
 $h$ shrinks the ratio tends to $2x$, and that limit is the derivative.
 
 \begin{quote}
@@ -68,19 +73,19 @@ $f(a)$ by multiplying offsets by the number $f'(a)$.
 
 \begin{figure}
   \centering
-  \pview[time=20, width=0.6]
-  \caption{The interval $[1, 1.1]$ and its image $[1, 1.21]$: a stretch by
-    $2.1$, close to $f'(1) = 2$.}
+  \pview[time=219.5, width=0.6]
+  \caption{$x^2$ carries evenly spaced inputs (faint copies stay behind) to
+    outputs that crowd near $0$ and spread out further right.}
   \label{fig:stretch}
 \end{figure}
 
 \section{Zooming in}\label{sec:zoom}
 The approximation becomes exact in the limit, which is easiest to see by
-zooming in. Two zoomed cameras look through the small yellow frames on the
-number lines, one at the input $1$ and one at the output $f(1) = 1$, and
-the displays at the bottom of the scene show what they see magnified 41
-times, the input window above the output window. Dots fill the input window
-from $0.9$ to $1.1$. Under that magnification the map looks
+zooming in. A zoomed camera looks through a small frame at the input $1$
+and shows what it sees magnified ten times in the upper right; when the map
+runs, the frame follows the points down to the output $f(1) = 1$. Dots fill
+the window around $1$, and a second, closer zoom fills it again. Under that
+magnification the map looks
 like a uniform stretch: the dots stay evenly spaced, twice as far apart, and
 those that started in the outer halves of the window leave it
 (Figure~\ref{fig:zoom}). The interval $[0.9, 1.1]$ of length $0.2$ goes to
@@ -95,13 +100,13 @@ the more uniform the stretch looks. A function whose zoomed-in view becomes
 a uniform scaling in this way is exactly a differentiable one.
 
 Two special cases look like this in the new picture. At $x = 0$, $f'(0) = 0$: a neighbourhood is squished to
-(almost) a point. At a negative input such as $x = -1$, $f'(-1) = -2$: the
-neighbourhood is stretched by $2$ and flipped end over end, since larger
+(almost) a point. At a negative input such as $x = -2$, $f'(-2) = -4$: the
+neighbourhood is stretched by $4$ and flipped end over end, since larger
 inputs give smaller outputs.
 
 \begin{figure}
   \centering
-  \pview[time=26, width=0.6]
+  \pview[time=242.5, width=0.6]
   \caption{Zoomed in near $x = 1$: $x^2$ looks like a stretch by $2$.}
   \label{fig:zoom}
 \end{figure}
@@ -141,16 +146,16 @@ Both numbers are fixed points, yet starting from $1$ the iterates
 \end{equation*}
 (ratios of consecutive Fibonacci numbers) home in on $\varphi$, never on
 $-1/\varphi$. The scene does the same with a dot at every nonzero multiple of
-$0.05$ between $-3$ and $3$: apply $f$, carry the outputs back up to the input line,
-apply $f$ again. After six rounds nearly every dot sits on top of $\varphi$
+$0.05$ between $-10$ and $10$: apply $f$, carry the outputs back up to the input line,
+apply $f$ again. After a few rounds nearly every dot sits on top of $\varphi$
 (Figure~\ref{fig:cluster}). Even dots that start right next to $-1/\varphi$
 drift away from it.
 
 \begin{figure}
   \centering
-  \pview[time=46, width=0.6]
-  \caption{After six applications of $1 + 1/x$, the dots that started all
-    over $[-3, 3]$ have gathered at $\varphi \approx 1.618$.}
+  \pview[time=750.5, width=0.6]
+  \caption{After ten applications of $1 + 1/x$, the dots that started all
+    over $[-10, 10]$ have gathered at $\varphi \approx 1.618$.}
   \label{fig:cluster}
 \end{figure}
 
@@ -200,17 +205,17 @@ crowd in on $-1/\varphi$.
 
 \begin{figure}
   \centering
-  \pview[time=52.2, width=0.6]
-  \caption{Zoomed in near $\varphi$, one application later: the faint dots
-    are the inputs, the bright ones their images, flipped (red end now on
-    the right) and squished by $1/\varphi^2 \approx 0.382$.}
+  \pview[time=764.5, width=0.6]
+  \caption{Zoomed in near $\varphi$, one application later: the dots are
+    flipped (red end now on the right) and squished by
+    $1/\varphi^2 \approx 0.382$.}
   \label{fig:phi}
 \end{figure}
 
 The same iteration on the ordinary graph is a \emph{cobweb}: from
 $(x_0, 0)$ go up to the graph, across to the diagonal $y = x$, up or down to
-the graph again, and so on. Starting at $x_0 = 0.5$ the values are
-$3$, $1.3333$, $1.75$, $1.5714$, $1.6364$, $1.6111$, $1.6207$, \dots, and the
+the graph again, and so on. Starting at $x_0 = 1$ the values are
+$2$, $1.5$, $1.6667$, $1.6$, $1.625$, \dots, and the
 path spirals into the crossing $(\varphi, \varphi)$
 (Figure~\ref{fig:cobweb}). It spirals rather than staircases because the
 slope there is negative, and it closes in because that slope is less than $1$
@@ -218,8 +223,8 @@ in size: the graph is flatter than the diagonal at the crossing.
 
 \begin{figure}
   \centering
-  \pview[time=77, width=0.6]
-  \caption{The cobweb of $x_{n+1} = 1 + 1/x_n$ from $x_0 = 0.5$ spirals
+  \pview[time=624, width=0.6]
+  \caption{The cobweb of $x_{n+1} = 1 + 1/x_n$ from $x_0 = 1$ spirals
     into $(\varphi, \varphi)$.}
   \label{fig:cobweb}
 \end{figure}

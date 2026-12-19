@@ -138,6 +138,21 @@ const MODULES: &[(&str, &str, &str)] = &[
         "manim/solids.lua",
         include_str!("../../lua/manim/solids.lua"),
     ),
+    (
+        "manim.show_creation_then_destruction",
+        "manim/show_creation_then_destruction.lua",
+        include_str!("../../lua/manim/show_creation_then_destruction.lua"),
+    ),
+    (
+        "manim.title",
+        "manim/title.lua",
+        include_str!("../../lua/manim/title.lua"),
+    ),
+    (
+        "manim.teacher_holds_up",
+        "manim/teacher_holds_up.lua",
+        include_str!("../../lua/manim/teacher_holds_up.lua"),
+    ),
 ];
 
 /// The path and source of built-in module `name`.

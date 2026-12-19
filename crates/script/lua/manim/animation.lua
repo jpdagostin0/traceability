@@ -62,6 +62,7 @@ local function sub_alpha(alpha, i, n, lag)
   local full = (n - 1) * lag + 1
   return max(0, min(1, alpha * full - (i - 1) * lag))
 end
+I.sub_alpha = sub_alpha
 
 local function with_opacity(s, factor)
   local c = {}
