@@ -1,6 +1,8 @@
 % Adapted from 3Blue1Brown's "Derivative formulas through geometry"
 % (Essence of Calculus, chapter 3; scenes in _2017/eoc/chapter3.py of
-% github.com/3b1b/videos). CC BY-NC-SA 4.0, see demos/LICENSE.
+% github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes
+% and narration.vtt is the video's captions retimed onto it.
+% CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -18,7 +20,8 @@ picture instead. A function becomes a shape whose size depends on $x$; nudging
 $x$ by a small $dx$ changes the shape, and the derivative is the part of that
 change that is proportional to $dx$. Squares, cubes, rectangles of fixed area
 and the unit circle give the four rules, and the same bookkeeping leads to
-the general power rule.
+the general power rule. The scene beside the text plays the whole video's
+argument, from the graph of $x^2$ to a zoom into the unit circle.
 \end{abstract}
 
 \section{The square: $x^2$}\label{sec:square}
@@ -36,9 +39,10 @@ negligible next to the strips, and
 
 \begin{figure}
   \centering
-  \pview[time=7.5, width=0.8]
-  \caption{Nudging the side of a square from $x$ to $x + dx$ adds two strips
-    $x\,dx$ (yellow) and a corner $(dx)^2$ (red).}
+  \pview[time=200, width=0.8]
+  \caption{Nudging the side of a square from $x$ to $x + dx$ adds two thin
+    rectangles $x\,dx$ and a tiny square $(dx)^2$ (yellow), copied into
+    the equation for $df$.}
   \label{fig:square}
 \end{figure}
 
@@ -71,9 +75,10 @@ picture: the volume grows through the three faces, each of area $x^2$.
 
 \begin{figure}
   \centering
-  \pview[time=19, width=0.8]
+  \pview[time=345, width=0.8]
   \caption{The pieces a cube gains when its side grows by $dx$, pulled apart:
-    three slabs (yellow), three rods (red) and a tiny cube (purple).}
+    three thin square slabs, three bars and a tiny corner cube; one slab has
+    volume $x^2\,dx$.}
   \label{fig:cube}
 \end{figure}
 
@@ -113,8 +118,8 @@ This agrees with the power rule for $n = -1$: $-1 \cdot x^{-2}$.
 
 \begin{figure}
   \centering
-  \pview[time=31, width=0.8]
-  \caption{A rectangle of area $1$: the strip gained on the right (yellow)
+  \pview[time=735, width=0.8]
+  \caption{A puddle of area $1$: the strip gained on the right (green)
     equals the strip lost along the top (red).}
   \label{fig:recip}
 \end{figure}
@@ -144,9 +149,10 @@ $\sin\theta\,d\theta$, so $\frac{d}{d\theta}\cos\theta = -\sin\theta$.
 
 \begin{figure}
   \centering
-  \pview[time=39.5, width=0.8]
-  \caption{The angle $\theta = 0.8$ grows by $d\theta$; the height rises by
-    $d(\sin\theta) \approx \cos\theta\,d\theta$.}
+  \pview[time=960, width=0.8]
+  \caption{Zoomed in at $\theta = 1$: the nudge $d\theta$ along the circle
+    and the rise $d(\sin\theta)$ form a tiny triangle similar to the big one,
+    so $d(\sin\theta) \approx \cos\theta\,d\theta$.}
   \label{fig:sine}
 \end{figure}
 
@@ -154,7 +160,7 @@ $\sin\theta\,d\theta$, so $\frac{d}{d\theta}\cos\theta = -\sin\theta$.
 $d\theta = 0.35$, the height changes by $\sin 1.15 - \sin 0.8 = 0.9128 -
 0.7174 = 0.1954$, a ratio of $0.558$: a large nudge bends around the circle
 and underestimates. With $d\theta = 0.01$ the ratio is $0.6931$, within
-$0.004$ of $\cos 0.8$. The scene runs the same comparison.
+$0.004$ of $\cos 0.8$.
 
 This argument needs angles in radians: only then does a nudge of $d\theta$ in
 the angle move the point by $d\theta$ along the circle. In degrees every
