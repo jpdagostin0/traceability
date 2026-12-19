@@ -179,13 +179,17 @@ function ZoomedScene:_draw_one(pl, s, ctx, camera)
   local inner = {}
   for k, v in pairs(ctx) do inner[k] = v end
   inner.zoomed = true
+  -- Stroke widths are world units scaled by the transform: undo the
+  -- magnification for a camera that keeps them.
+  if not zoomed.magnify_strokes then inner.stroke_scale = (ctx.stroke_scale or 1) / sqrt(sx * sy) end
   pl:push()
   pl:clip(dlo[1], dlo[2], dhi[1], dhi[2])
   pl:translate(dc[1], dc[2], 0)
   -- Strokes and dots grow by the mean magnification, like manim's
-  -- magnified pixels, unless the camera keeps them (`magnify_strokes =
-  -- false`, as 2017's zoomed camera rendered at its own resolution).
-  pl:scale(sx, sy, zoomed.magnify_strokes and sqrt(sx * sy) or 1)
+  -- magnified pixels, unless the camera keeps stroke widths
+  -- (`magnify_strokes = false`, as 2017's zoomed camera rendered at its own
+  -- resolution).
+  pl:scale(sx, sy, sqrt(sx * sy))
   pl:translate(-fc[1], -fc[2], 0)
   local ok, err = pcall(self._draw_states, self, pl, inner, camera)
   pl:pop()
