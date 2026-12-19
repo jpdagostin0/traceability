@@ -283,3 +283,4 @@ fn colored_tex_tints_its_glyphs() {
     // The tint replaces the colour but keeps the placed opacity.
     assert!(!right.is_empty() && right.iter().all(|&c| c == [1.0, 0.0, 0.0, 0.25]));
 }
+

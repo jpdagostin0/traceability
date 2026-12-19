@@ -266,9 +266,9 @@ fn add_path(builder: &mut Builder, data: &str, at: impl Fn(f64, f64) -> Point) -
 }
 
 /// A box of roughly the text's size, for layout without outlines: half an
-/// em per character (command names included), braces and `$` skipped, and
-/// the characters of `\\phantom{...}` and `\\textcolor{transparent}{...}`
-/// taking space without ink.
+/// em per character (command names included), braces, spaces and `$`
+/// skipped, and the characters of `\\phantom{...}` and
+/// `\\textcolor{transparent}{...}` taking space without ink.
 fn estimate(text: &str) -> TextShape {
     let mut x = 0.0;
     let mut ink: Option<(f64, f64)> = None;
@@ -311,6 +311,7 @@ fn estimate(text: &str) -> TextShape {
                 depth = depth.saturating_sub(1);
             }
             '$' => {}
+            c if c.is_whitespace() => {}
             _ => advance(&mut x, &mut ink, hidden.is_empty()),
         }
     }
