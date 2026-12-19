@@ -14,6 +14,11 @@ export function ChapterCard({ chapter, signal }: { chapter: Chapter; signal: Abo
           <span>Chapter {meta.order}</span>
           <span className="demos-card-level">{meta.level}</span>
           {meta.draft && <span className="demos-badge">Draft</span>}
+          {chapter.narrated && (
+            <span className="demos-narrated" title="Narrated, with subtitles">
+              <i className="bi bi-badge-cc" aria-hidden /> Narrated
+            </span>
+          )}
         </div>
         <h3 className="demos-card-title">{meta.title}</h3>
         <p className="demos-card-summary">{meta.summary}</p>

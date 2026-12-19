@@ -14,6 +14,9 @@ const texts = import.meta.glob<string>(['../../../demos/*/*/**/*', '!**/meta.jso
   query: '?raw',
   import: 'default',
 });
+// Only the paths: which chapters are narrated (the text loads with the chapter).
+const narrations = new Set(Object.keys(import.meta.glob('../../../demos/*/*/narration.vtt')));
+
 const assets = import.meta.glob<string>('../../../demos/*/*/**/*.{png,jpg,jpeg,gif,webp,avif,svg}', {
   query: '?url',
   import: 'default',
@@ -49,7 +52,8 @@ function readChapters(): Chapter[] {
       console.error(`demos/${seriesId}/${slug}: ${checked.problem}`);
       return [];
     }
-    return [{ series: seriesId, slug, meta: checked.meta }];
+    const narrated = narrations.has(`${root}${seriesId}/${slug}/narration.vtt`);
+    return [{ series: seriesId, slug, meta: checked.meta, narrated }];
   });
   return chapters.sort((a, b) => seriesIndex(a.series) - seriesIndex(b.series) || a.meta.order - b.meta.order);
 }

@@ -68,6 +68,8 @@ export interface Chapter {
   /** The folder name, `<nn>-<slug>`. */
   slug: string;
   meta: ChapterMeta;
+  /** Whether the folder has a `narration.vtt`: the scene is voiced and subtitled. */
+  narrated: boolean;
 }
 
 /** What a chapter's folder holds besides `meta.json`. */
