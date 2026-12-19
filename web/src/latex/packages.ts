@@ -34,6 +34,12 @@ export const supported: PackageSupport[] = [
     commands: ['\\includegraphics[width=..., height=..., scale=...]{path}'],
   },
   {
+    name: 'booktabs',
+    package: 'booktabs',
+    summary: 'Table rules for tabular.',
+    commands: ['\\toprule', '\\midrule', '\\bottomrule'],
+  },
+  {
     name: 'Traceability',
     package: null,
     summary: 'Live values and views of the running scene; no package needed (or available in real LaTeX).',
@@ -55,6 +61,7 @@ export const supported: PackageSupport[] = [
       '\\label \\ref',
       'abstract, quote, quotation, description, itemize, enumerate',
       'figure with \\caption and \\centering',
+      'table with \\caption; tabular with column rules, \\hline and \\multicolumn',
       '\\footnote \\emph \\textbf \\textit \\textsc \\texttt',
       '\\LaTeX \\TeX \\ldots',
     ],
