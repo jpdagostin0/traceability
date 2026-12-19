@@ -13,7 +13,7 @@ local m = require 'manim'
 local scene = m.Scene({ title = 'Higher order derivatives' })
 
 for _, part in ipairs({
-  '00-introduce',
+  '00-introduce', '01-second-derivative-graphically',
 }) do
   require('parts.' .. part)(scene)
 end
