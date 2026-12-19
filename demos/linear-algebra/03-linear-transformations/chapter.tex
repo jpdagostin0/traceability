@@ -1,6 +1,8 @@
 % Adapted from 3Blue1Brown's "Linear transformations and matrices"
-% (Essence of Linear Algebra, chapter 3, by Grant Sanderson).
-% CC BY-NC-SA 4.0, see demos/LICENSE.
+% (Essence of Linear Algebra, chapter 3; scenes in _2016/eola/chapter3.py of
+% github.com/3b1b/videos, by Grant Sanderson). The scene (parts/) is a port
+% of that file's scenes and narration.vtt is the video's captions retimed
+% onto it. CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -22,6 +24,10 @@ matrix by a vector is then nothing more than the linear combination of
 Chapter~2.
 \end{abstract}
 
+The scene is a port of the video, scene by scene, from 3Blue1Brown's own
+animation code, narrated with the video's captions; the sections below
+point into it at the moments they discuss.
+
 \section{Transformations as motion}\label{sec:motion}
 A \emph{transformation} of the plane is a rule $T$ that assigns to every
 input vector $\vec v$ an output vector $T(\vec v)$. It is a function, but the
@@ -30,18 +36,17 @@ the plane moving to its output, all at once. Watching a grid of points, or
 the grid lines through them, move tells us how the transformation behaves
 everywhere.
 
-Most transformations are complicated. The one at the start of the scene
-moves each point $(x, y)$ to
+Most transformations are complicated. One in the scene moves each point
+$(x, y)$ to
 \[
-  \bigl(x + 0.45\sin(0.8\,y),\; y + 0.45\sin(0.8\,x)\bigr).
+  \bigl(x + \cos y,\; y + \sin x\bigr),
 \]
-It keeps the origin fixed, yet the grid lines come out wavy
-(Figure~\ref{fig:warp}). Linear algebra is about the much tamer
-transformations that never do this.
+and the grid lines come out wavy (Figure~\ref{fig:warp}). Linear algebra
+is about the much tamer transformations that never do this.
 
 \begin{figure}
   \centering
-  \pview[time=5, width=0.9]
+  \pview[time=184, width=0.9]
   \caption{A transformation that is not linear: the grid lines curve.}
   \label{fig:warp}
 \end{figure}
@@ -79,23 +84,23 @@ $\hat\imath$ plus $y$ copies of the new $\hat\jmath$. Geometrically, the
 grid lines stay evenly spaced, so a point keeps its position relative to the
 moved grid.
 
-\textbf{Example.} In the second part of the scene a transformation sends
-$\hat\imath$ to $(1, 1)$ and $\hat\jmath$ to $(-1, 2)$. The yellow vector
+\textbf{Example.} In the scene a transformation sends $\hat\imath$ to
+$(1, -2)$ and $\hat\jmath$ to $(3, 0)$. The yellow vector
 $\vec v = (-1, 2) = -\hat\imath + 2\hat\jmath$ must therefore land on
 \[
-  -1\begin{bmatrix} 1 \\ 1 \end{bmatrix} + 2\begin{bmatrix} -1 \\ 2 \end{bmatrix}
-  = \begin{bmatrix} -1 - 2 \\ -1 + 4 \end{bmatrix}
-  = \begin{bmatrix} -3 \\ 3 \end{bmatrix},
+  -1\begin{bmatrix} 1 \\ -2 \end{bmatrix} + 2\begin{bmatrix} 3 \\ 0 \end{bmatrix}
+  = \begin{bmatrix} -1 + 6 \\ 2 + 0 \end{bmatrix}
+  = \begin{bmatrix} 5 \\ 2 \end{bmatrix},
 \]
 which is exactly where the arrow ends up after the motion
 (Figure~\ref{fig:follow}).
 
 \begin{figure}
   \centering
-  \pview[time=17.5, width=0.9]
-  \caption{After the transformation: $\hat\imath$ lands on $(1, 1)$,
-    $\hat\jmath$ on $(-1, 2)$, and $\vec v = -\hat\imath + 2\hat\jmath$ on
-    $(-3, 3)$. The faded grid is where the plane started.}
+  \pview[time=324, width=0.9]
+  \caption{After the transformation: $\hat\imath$ lands on $(1, -2)$,
+    $\hat\jmath$ on $(3, 0)$, and $\vec v = -\hat\imath + 2\hat\jmath$ on
+    $(5, 2)$. The faded grid is where the plane started.}
   \label{fig:follow}
 \end{figure}
 
@@ -133,10 +138,10 @@ The formula on the right is the one usually memorised. The middle form says
 what it means: the output is a linear combination of the columns, with the
 input's coordinates as the scalars. For the example above,
 \[
-  \begin{bmatrix} 1 & -1 \\ 1 & 2 \end{bmatrix}
+  \begin{bmatrix} 1 & 3 \\ -2 & 0 \end{bmatrix}
   \begin{bmatrix} -1 \\ 2 \end{bmatrix}
-  = \begin{bmatrix} 1\cdot(-1) + (-1)\cdot 2 \\ 1\cdot(-1) + 2\cdot 2 \end{bmatrix}
-  = \begin{bmatrix} -3 \\ 3 \end{bmatrix}.
+  = \begin{bmatrix} 1\cdot(-1) + 3\cdot 2 \\ -2\cdot(-1) + 0\cdot 2 \end{bmatrix}
+  = \begin{bmatrix} 5 \\ 2 \end{bmatrix}.
 \]
 
 \section{Two examples}\label{sec:examples}
@@ -148,11 +153,11 @@ columns of its matrix, so the rotation sends $(x, y)$ to
   \begin{bmatrix} x \\ y \end{bmatrix}
   = \begin{bmatrix} -y \\ x \end{bmatrix}.
 \]
-Figure~\ref{fig:rotation} shows the grid during the turn.
+Figure~\ref{fig:rotation} shows the grid after the turn.
 
 \begin{figure}
   \centering
-  \pview[time=26, width=0.9]
+  \pview[time=513, width=0.9]
   \caption{A quarter turn: $\hat\imath$ moves to $(0, 1)$ and $\hat\jmath$
     to $(-1, 0)$.}
   \label{fig:rotation}
@@ -169,7 +174,7 @@ squares become parallelograms (Figure~\ref{fig:shear}):
 
 \begin{figure}
   \centering
-  \pview[time=34, width=0.9]
+  \pview[time=544, width=0.9]
   \caption{The shear $\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$.}
   \label{fig:shear}
 \end{figure}
