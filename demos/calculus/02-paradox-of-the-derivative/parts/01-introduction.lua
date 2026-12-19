@@ -31,6 +31,8 @@ return function(scene)
 
   scene:section('Instantaneous rate of change', { source = 31 })
   local phrase = m.TexText('Instantaneous', ' rate of', ' change', { arg_separator = '' })
+  -- A new bubble takes the others away (introduce_bubble).
+  staging:remove_bubbles()
   local bubble = staging:student_says(phrase, { index = 1 })
   scene:wait()
   staging.bubbles[students[1]] = nil
@@ -45,9 +47,10 @@ return function(scene)
 
   local change, instantaneous = phrase[3], phrase[1]
   local change_brace = m.Brace(change, m.DOWN)
-  local change_description = change_brace:get_text('Requires multiple \\\\ points in time')
+  -- TeX text: Brace:get_text's plain text has no line breaks.
+  local change_description = m.TexText('Requires multiple \\\\ points in time'):next_to(change_brace, m.DOWN)
   local instantaneous_brace = m.Brace(instantaneous, m.DOWN)
-  local instantaneous_description = instantaneous_brace:get_text('One point \\\\ in time')
+  local instantaneous_description = m.TexText('One point \\\\ in time'):next_to(instantaneous_brace, m.DOWN)
   local clock = m.Clock()
   clock:next_to(change_description, m.DOWN)
   local function clock_anim(c, run_time)

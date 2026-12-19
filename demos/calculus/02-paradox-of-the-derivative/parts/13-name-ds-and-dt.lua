@@ -31,10 +31,9 @@ return function(scene)
   scene:wait(2)
 
   formula:generate_target()
-  local shift = m.UP * 0.5
-  formula.target:shift(shift)
-  ds_brace:shift(shift)
-  ds_text:shift(shift)
+  -- The braced formula keeps the old formula's top (the original moved it
+  -- up half a unit, into the arrow above it).
+  m.VGroup(ds_brace, ds_text, formula.target):move_to(formula, m.UP)
   scene:play(m.MoveToTarget(formula), m.GrowFromCenter(ds_brace), m.Write(ds_text))
   scene:wait(2)
 end

@@ -137,14 +137,35 @@ return function(scene)
 
   -- show_expansion
   scene:section('Expanding (2 + dt) cubed', { source = 702 })
-  local expression = m.Tex('{2^3+', '3(2)^2', 'dt', '+3(2)(', 'dt', ')', '^2', '+(', 'dt', ')', '^3', '-2^3',
-    '\\over', 'dt}')
+  -- The expansion is laid out piece by piece (a line for the fraction bar)
+  -- so single symbols can fade: the dts, the exponents 2 and 3.
+  local specs = { '2^3', '+', '3(2)^2', 'dt', '+', '3(2)(', 'dt', ')', '^2', '+', '(', 'dt', ')', '^3', '-', '2^3' }
+  local e = {}
+  local numer = m.VGroup()
+  for i, spec in ipairs(specs) do
+    local sup = spec:sub(1, 1) == '^'
+    local piece = m.Tex(sup and spec:sub(2) or spec)
+    if spec == 'dt' then piece:set_color(G.TIME_COLOR) end
+    if sup then
+      piece:scale(0.7)
+      piece:next_to(e[i - 1], m.RIGHT, 0.04)
+      piece:align_to(e[i - 1], m.UP)
+      piece:shift(m.UP * 0.12)
+    elseif i > 1 then
+      piece:next_to(e[i - 1], m.RIGHT, 0.08)
+      piece:set_y(e[1]:get_center()[2])
+    end
+    e[i] = piece
+    numer:add(piece)
+  end
+  local bar = m.Line(numer:get_corner(m.DL) + m.DOWN * 0.15, numer:get_corner(m.DR) + m.DOWN * 0.15)
+  local denom = m.Tex('dt'):set_color(G.TIME_COLOR):next_to(bar, m.DOWN, 0.15)
+  e[17], e[18] = bar, denom
+  local expression = m.VGroup(numer, bar, denom)
   expression:set_width(m.VGroup(lhs, rhs):get_width())
   expression:next_to(lhs, m.DOWN, m.LARGE_BUFF, m.LEFT)
-  for _, i in ipairs({ 3, 5, 9, 14 }) do expression[i]:set_color(G.TIME_COLOR) end
-  local e = expression
-  local terms = { m.VGroup(e[1]), m.VGroup(e[2], e[3]), m.VGroup(e[4], e[5], e[6], e[7]), m.VGroup(e[8], e[9], e[10], e[11]),
-    m.VGroup(e[12]), m.VGroup(e[13]), m.VGroup(e[14]) }
+  local terms = { m.VGroup(e[1], e[2]), m.VGroup(e[3], e[4]), m.VGroup(e[5], e[6], e[7], e[8], e[9]),
+    m.VGroup(e[10], e[11], e[12], e[13], e[14]), m.VGroup(e[15], e[16]), m.VGroup(e[17]), m.VGroup(e[18]) }
   for _, term in ipairs(terms) do
     scene:play(m.FadeIn(term))
     scene:wait()
@@ -161,20 +182,24 @@ return function(scene)
   scene:wait(2)
 
   -- Cancel out dt
-  local faders = m.VGroup(e[14], e[3], e[7], e[11])
+  local faders = m.VGroup(e[18], e[4], e[9], e[14])
   local new_exp = m.Tex('2')
-  new_exp:set_height(e[11]:get_height())
-  new_exp:move_to(e[11])
+  new_exp:match_height(e[14])
+  new_exp:move_to(e[14])
   scene:play(m.FadeOut(faders), m.FadeIn(new_exp), { run_time = 2 })
   scene:wait()
+  -- The faded symbols leave their terms, so moving a term keeps them gone.
+  terms[2]:remove(e[4])
+  terms[3]:remove(e[9])
+  terms[4]:remove(e[14])
   terms[4]:add(new_exp)
   local shift_val = m.DOWN * 0.4
-  scene:play(m.FadeOut(terms[6]), terms[2]:animate():shift(shift_val + m.RIGHT * 0.45),
+  scene:play(m.FadeOut(terms[6]), terms[2]:animate():shift(shift_val),
     terms[3]:animate():shift(shift_val), terms[4]:animate():shift(shift_val))
 
   -- Isolate dominant term
   scene:section('Terms that contain dt', { source = 734 })
-  local arrow2 = m.Arrow(lhs[3]:get_bottom(), e[2]:get_top(), { color = m.WHITE, buff = m.MED_SMALL_BUFF })
+  local arrow2 = m.Arrow(lhs[3]:get_bottom(), e[3]:get_top(), { color = m.WHITE, buff = m.MED_SMALL_BUFF })
   local brace = m.Brace(m.VGroup(terms[3], terms[4]), m.DOWN)
   local brace_text = m.TexText('Contains', ' $dt$')
   brace_text[2]:set_color(G.TIME_COLOR)
@@ -196,7 +221,7 @@ return function(scene)
   scene:wait(2)
 
   -- Show as derivative
-  local deriv_term = e[2]
+  local deriv_term = e[3]
   local lhs_copy = lhs:copy()
   lhs_copy:generate_target()
   lhs_copy.target:shift(m.DOWN * 3)
@@ -225,14 +250,16 @@ return function(scene)
 
   -- Generalize to more t
   scene:section('The derivative of t cubed', { source = 777 })
+  local rhs_t = m.Tex('{(t+', 'dt', ')^3-(t)^3', '\\over', 'dt}')
+  rhs_t[2]:set_color(G.TIME_COLOR)
+  rhs_t[5]:set_color(G.TIME_COLOR)
   local swaps = {
-    { lhs[4], m.Tex('(t)') }, { rhs[3], m.Tex('(t+') }, { rhs[8], m.Tex('(t') },
-    { lhs_copy[4], m.Tex('(t)') }, { deriv_term, m.Tex('3(t)^2') },
+    { lhs, S.lhs('t') }, { rhs, rhs_t }, { lhs_copy, S.lhs('t') },
+    { deriv_term, m.Tex('3(t)^2'):set_color(deriv_term:get_color()) },
   }
   local moves = {}
   for _, pair in ipairs(swaps) do
     local old, new = pair[1], pair[2]
-    new:set_color(old:get_color())
     new:match_height(old)
     new:move_to(old, m.LEFT)
     moves[#moves + 1] = m.Transform(old, new)
