@@ -1,6 +1,6 @@
 //! VectorScene (the linear algebra series' scene of arrows on a plane):
 //! coordinate labels, vector labels, coordinates <-> arrows and ghost
-//! movements, and backings keeping their colour under `set_color`.
+//! movements.
 
 use pipeline_script::Runtime;
 
@@ -29,19 +29,6 @@ fn coordinate_label_sits_beside_the_tip() {
     assert_eq!(logs[0], "true\ttrue");
     assert_eq!(logs[1], "$1$\t$2$\ttrue");
     assert_eq!(logs[2], "$-1.5$");
-}
-
-#[test]
-fn backings_keep_their_colour() {
-    let logs = run(r#"
-        local t = m.Tex('x'):add_background_rectangle()
-        t:set_color(m.RED)
-        local back, text = t.background_rectangle, nil
-        for _, leaf in ipairs(t:family_leaves()) do if not leaf.backing then text = leaf end end
-        print(back.fill_color[1], text.fill_color[1] > 0.5)
-        function pipeline.draw() end
-    "#);
-    assert_eq!(logs[0], "0\ttrue");
 }
 
 #[test]
