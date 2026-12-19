@@ -17,13 +17,35 @@ local function get_expression(base)
   brace_text:set_color(m.BLUE)
   for _, mob in ipairs({ brace, brace_text }) do mob:set_opacity(0) end
   e:add(brace, brace_text)
+  e.base = base
   return e
+end
+
+--- The constant replaced by ln(base) (the brace and its label go): the
+--- expression rebuilt, so nothing relies on the bounds of a fraction's part.
+local function ln_named(expression)
+  local b = expression.base
+  local new = m.Tex('{d(', string.format('%d^', b), 't', ')', '\\over \\,', 'dt}', '=',
+    string.format('%d^', b), 't', string.format('\\ln(%d)', b))
+  new:set_color_by_tex('t', m.YELLOW)
+  new:set_color_by_tex('dt', m.GREEN)
+  new[10]:set_color(m.BLUE)
+  local main = m.VGroup()
+  for i = 1, 10 do main:add(expression[i]) end
+  new:move_to(main, m.LEFT)
+  local anims = { m.FadeOut(expression[11]), m.FadeOut(expression[12]) }
+  for i = 1, 10 do anims[#anims + 1] = m.Transform(expression[i], new[i]) end
+  return m.AnimationGroup(unpack(anims))
 end
 
 local function show_natural_loggedness(scene, expression)
   local base, constant = expression[2], expression[10]
-  local log_constant, exp_constant = constant:copy(), constant:copy()
-  local log_base, exp_base = base:copy(), base:copy()
+  -- Fresh copies: parts of a fraction also draw its rule.
+  local function fresh(part)
+    return m.Tex((part.tex_string:gsub('%^$', ''))):set_color(part:get_color()):move_to(part)
+  end
+  local log_constant, exp_constant = fresh(constant), fresh(constant)
+  local log_base, exp_base = fresh(base), fresh(base)
   local log_equals, exp_equals = m.Tex('='), m.Tex('=')
   local ln = m.Tex('\\ln(', '2', ')')
   log_base:move_to(ln[2])
@@ -41,16 +63,13 @@ local function show_natural_loggedness(scene, expression)
   log_expression:to_edge(m.RIGHT):shift(m.UP)
   exp_expression:to_edge(m.RIGHT):shift(m.DOWN)
 
-  scene:play(m.ReplacementTransform(base:copy(), log_base), m.ReplacementTransform(constant:copy(), log_constant),
+  scene:play(m.ReplacementTransform(fresh(base), log_base), m.ReplacementTransform(fresh(constant), log_constant),
     { run_time = 2 })
   scene:play(m.Write(ln), m.Write(log_equals))
   scene:wait()
   scene:play(m.ReplacementTransform(log_expression:copy(), exp_expression, { run_time = 2 }))
   scene:wait(2)
-  local ln_a = expression[12]
-  local brace = expression[11]
-  scene:play(m.FadeOut(brace), m.FadeOut(constant),
-    ln_a:animate():set_opacity(1):move_to(constant, m.LEFT):set_color(m.BLUE))
+  scene:play(ln_named(expression))
   scene:wait()
   scene:play(m.FadeOut(log_expression), m.FadeOut(exp_expression))
   scene:wait()
@@ -75,13 +94,6 @@ return function(scene)
   -- The video works through ln(2) and then names the other constants at
   -- once (the original goes through 2, 7 and 3 alike).
   show_natural_loggedness(scene, expressions[1])
-  local rest = {}
-  for _, i in ipairs({ 3, 2 }) do
-    local e = expressions[i]
-    rest[#rest + 1] = m.FadeOut(e[11])
-    rest[#rest + 1] = m.FadeOut(e[10])
-    rest[#rest + 1] = e[12]:animate():move_to(e[10], m.LEFT):set_color(m.BLUE)
-  end
-  scene:play(unpack(rest))
+  scene:play(ln_named(expressions[3]), ln_named(expressions[2]))
   scene:wait()
 end

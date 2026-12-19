@@ -38,7 +38,9 @@ local function try_specific_dt_values(scene, base, B, creature)
     scene:play(m.Transform(curr, expressions[k]))
     scene:wait(2)
   end
-  return curr[7]
+  -- A fresh number: parts of a fraction also draw its rule.
+  local value = m.Tex(expressions[#expressions][7].tex_string):set_color(m.BLUE)
+  return value:move_to(curr[7])
 end
 
 --- Plays AnalyzeExponentRatio for `opts.base` (2) shown as `opts.base_str`;
@@ -50,7 +52,8 @@ function E.play(scene, opts)
     local sec = opts.sections and opts.sections[key]
     if sec then scene:section(sec[1], { source = sec[2] }) end
   end
-  local creature = m.Randolph({ height = 2.2 }):to_corner(m.DL)
+  -- Lower right, so the limit term can go to the lower left corner.
+  local creature = m.Randolph({ height = 2.2, flip = true }):to_corner(m.DR)
   scene:add(creature)
 
   local func_def = colorize(m.Tex('M(', 't', ')', '= ', B .. '^', 't'))
@@ -176,12 +179,11 @@ function E.play(scene, opts)
 
   -- Plug in specific values
   mark('values')
-  local static_constant = try_specific_dt_values(scene, base, B, creature)
+  local constant = try_specific_dt_values(scene, base, B, creature)
   if opts.values_only then
     scene:wait()
     return
   end
-  local constant = static_constant:copy()
 
   -- Replace with actual constant
   mark('constant')
