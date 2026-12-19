@@ -18,6 +18,11 @@ const parser = getParser({
     textsc: { signature: 'm' },
     textup: { signature: 'm' },
     textnormal: { signature: 'm' },
+    multicolumn: { signature: 'm m m' },
+    toprule: { signature: 'o' },
+    midrule: { signature: 'o' },
+    bottomrule: { signature: 'o' },
+    cline: { signature: 'm' },
   },
 });
 

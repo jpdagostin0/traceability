@@ -381,6 +381,39 @@
   font-weight: bold;
 }
 
+.tex-page .tex-table .tex-caption {
+  margin: 0 auto 0.6rem;
+}
+
+.tex-page .tex-tabular {
+  margin: 0.8rem auto;
+  border-collapse: collapse;
+  font-size: 0.94em;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.tex-tabular td {
+  padding: 0.2rem 0.6rem;
+  vertical-align: top;
+}
+
+.tex-tabular .tex-rule {
+  border-top: 1px solid var(--tex-ink);
+}
+
+.tex-tabular .tex-rule-heavy {
+  border-top: 2px solid var(--tex-ink);
+}
+
+.tex-tabular .tex-rule-below {
+  border-bottom: 1px solid var(--tex-ink);
+}
+
+.tex-tabular .tex-rule-heavy-below {
+  border-bottom: 2px solid var(--tex-ink);
+}
+
 /* The print copy "Download PDF" lays out off screen, always black on white paper whatever the theme. */
 .tex-print {
   --tex-paper: #ffffff;

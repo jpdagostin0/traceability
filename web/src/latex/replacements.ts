@@ -2,10 +2,11 @@ import type * as Ast from '@unified-latex/unified-latex-types';
 import { wrapPars } from '@unified-latex/unified-latex-to-hast';
 import { htmlLike } from '@unified-latex/unified-latex-util-html-like';
 import { printRaw } from '@unified-latex/unified-latex-util-print-raw';
-import { argText, isMacro, lastArg, marked, optionalArg, text } from './ast';
+import { argText, envName, isMacro, lastArg, marked, optionalArg, text } from './ast';
 import type { CaptionMark, FigureMark, FootnoteMark, HeadingMark, MathMark, Outline, ProblemMark, ViewMark } from './outline';
 import { numberedEnvironments } from './numbering';
-import { figureEnvironments, footnotesEnv, titleBlockEnv } from './outline';
+import { figureEnvironments, footnotesEnv, tableEnvironments, titleBlockEnv } from './outline';
+import { tabular } from './tabular';
 import { parseViewKeys } from './view';
 
 type Attributes = Record<string, string>;
@@ -94,14 +95,14 @@ function description(env: Ast.Environment) {
 
 function figure(env: Ast.Environment) {
   const mark = marked<FigureMark>(env);
-  const attributes: Attributes = { className: 'tex-figure' };
+  const attributes: Attributes = { className: tableEnvironments.has(envName(env)) ? 'tex-figure tex-table' : 'tex-figure' };
   if (mark) attributes.id = mark.id;
   return el('figure', attributes, env.content);
 }
 
 function caption(node: Ast.Macro) {
-  const number = marked<CaptionMark>(node)?.number;
-  const prefix = number ? [el('span', { className: 'tex-caption-label' }, text(`Figure ${number}.`)), text(' ')] : [];
+  const mark = marked<CaptionMark>(node);
+  const prefix = mark ? [el('span', { className: 'tex-caption-label' }, text(`${mark.kind} ${mark.number}.`)), text(' ')] : [];
   return el('figcaption', { className: 'tex-caption' }, [...prefix, ...lastArg(node)]);
 }
 
@@ -198,7 +199,8 @@ export function replacements(outline: Outline) {
     description,
   };
 
-  for (const name of figureEnvironments) environmentReplacements[name] = figure;
+  for (const name of [...figureEnvironments, ...tableEnvironments]) environmentReplacements[name] = figure;
+  environmentReplacements.tabular = tabular;
 
   for (const env of numberedEnvironments) {
     for (const name of [env, `${env}*`]) {

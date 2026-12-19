@@ -36,8 +36,9 @@ export interface FigureMark {
   id: string;
 }
 
-/** On a figure's `\caption`: the figure number. */
+/** On a figure's or table's `\caption`: its label and number. */
 export interface CaptionMark {
+  kind: 'Figure' | 'Table';
   number: string;
 }
 
@@ -51,6 +52,9 @@ export type ViewMark = ViewKeys;
 
 /** Environments numbered as figures when they have a caption. */
 export const figureEnvironments = new Set(['figure', 'figure*']);
+
+/** Environments numbered as tables when they have a caption. */
+export const tableEnvironments = new Set(['table', 'table*']);
 
 /** Environment names that cannot clash with LaTeX ones, for blocks the outline inserts. */
 export const titleBlockEnv = 'sp:maketitle';
@@ -85,6 +89,7 @@ export function outline(root: Ast.Root): Outline {
   let headings = 0;
   let maths = 0;
   let figures = 0;
+  let tables = 0;
   let problems = 0;
   let current: Target = { id: '', number: '' };
   const label = (key: string, target: Target) => {
@@ -133,12 +138,14 @@ export function outline(root: Ast.Root): Outline {
       }
       return;
     }
-    if (node.type === 'environment' && figureEnvironments.has(envName(node))) {
+    const isTable = node.type === 'environment' && tableEnvironments.has(envName(node));
+    if (node.type === 'environment' && (isTable || figureEnvironments.has(envName(node)))) {
       const caption = node.content.find((n): n is Ast.Macro => isMacro(n, 'caption'));
       if (!caption) return;
-      const target = { id: `tex-fig-${++figures}`, number: String(figures) };
+      const count = isTable ? ++tables : ++figures;
+      const target = { id: `tex-${isTable ? 'tab' : 'fig'}-${count}`, number: String(count) };
       mark<FigureMark>(node, { id: target.id });
-      mark<CaptionMark>(caption, { number: target.number });
+      mark<CaptionMark>(caption, { kind: isTable ? 'Table' : 'Figure', number: target.number });
       // A label inside a captioned figure names the figure, not the enclosing section.
       node.content = node.content.filter((n) => {
         if (!isMacro(n, 'label')) return true;
