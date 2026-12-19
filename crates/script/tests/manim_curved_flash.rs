@@ -61,3 +61,17 @@ fn surface_mesh_follows_the_surface() {
     // The last v line is v = 1, ending at u = 1: z = 1.
     assert_eq!(logs[1], "1.00");
 }
+
+#[test]
+fn curved_arrows_bend_the_right_way() {
+    let logs = run(r#"
+        local a = m.CurvedArrow({ -1, 0, 0 }, { 1, 0, 0 }, { angle = math.pi / 2, buff = 0 })
+        local mid = a:point_from_proportion(0.5)
+        print(string.format('%.2f %.2f', mid[1], mid[2]))
+        print(a.tip ~= nil)
+        function pipeline.draw() end
+    "#);
+    // Counterclockwise from the left end: under the chord.
+    assert_eq!(logs[0], "0.00 -0.41");
+    assert_eq!(logs[1], "true");
+}

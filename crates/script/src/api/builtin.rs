@@ -153,6 +153,11 @@ const MODULES: &[(&str, &str, &str)] = &[
         "manim/surface_mesh.lua",
         include_str!("../../lua/manim/surface_mesh.lua"),
     ),
+    (
+        "manim.curved_arrow",
+        "manim/curved_arrow.lua",
+        include_str!("../../lua/manim/curved_arrow.lua"),
+    ),
 ];
 
 /// The path and source of built-in module `name`.

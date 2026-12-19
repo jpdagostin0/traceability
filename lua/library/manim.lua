@@ -1584,6 +1584,14 @@ function m.Cylinder(opts) end
 ---@param opts? { resolution?: integer[], stroke_color?: manim.Color, color?: manim.Color, stroke_width?: number, stroke_opacity?: number }
 ---@return manim.Mobject
 function m.SurfaceMesh(surface, opts) end
+---An arrow from `start` to `end_` along a circular arc turning by `angle`
+---(`path_arc`; counterclockwise when positive), tip at the end; `buff` (0.25)
+---trims both ends.
+---@param start manim.Point|manim.Mobject
+---@param end_ manim.Point|manim.Mobject
+---@param opts? { angle?: number, path_arc?: number, buff?: number, color?: manim.Color, stroke_width?: number, tip_length?: number }
+---@return manim.Mobject
+function m.CurvedArrow(start, end_, opts) end
 ---TeacherStudentsScene's staging inside a scene.
 ---@class manim.TeacherStudents
 ---@field teacher manim.PiCreature
