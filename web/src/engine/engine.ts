@@ -67,8 +67,12 @@ const maxLogs = 500;
 /** The project file a scene's voice and subtitles come from. */
 const narrationFile = 'narration.vtt';
 const timelineSamples = 128;
-/** Default for `EngineOptions.timeout`. */
-const scriptTimeout = 5000;
+/**
+ * Default for `EngineOptions.timeout`: room for a full-length ported video to
+ * load (a 17-minute scene takes about 3 s natively, more in the browser on a
+ * busy machine) while a runaway script is still stopped.
+ */
+const scriptTimeout = 20000;
 /** Longest playback step in seconds, so a stall (hidden tab, breakpoint) resumes instead of skipping ahead. */
 const maxTickStep = 0.25;
 /** Quiet milliseconds after the last annotation texture before stills count as stale. */
