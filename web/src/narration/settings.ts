@@ -56,7 +56,8 @@ export const narrationSettings = {
   set(patch: Partial<NarrationSettings>) {
     narrationSettings.preset(patch);
     try {
-      localStorage.setItem(key, JSON.stringify(current));
+      // Only what the listener changed: page presets stay out of storage.
+      localStorage.setItem(key, JSON.stringify(settingsSchema.parse({ ...load(), ...patch })));
     } catch {
       // Storage may be full or disabled; the settings still hold for this page.
     }
