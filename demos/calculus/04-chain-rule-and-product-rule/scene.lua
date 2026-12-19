@@ -16,11 +16,14 @@ for _, part in ipairs({
   '00-opening-quote', '01-transition-from-last-video', '02-dampened-spring', '03-transition-combinations',
   '04-pre-sum-rule-discussion', '05-sum-rule', '06-discuss-products', '07-not-graphs-for-products',
   '08-introduce-product-as-area', '09-mneumonic-example', '10-box-terms', '11-constant-multiplication',
-  '12-constant-multiplication-figure',
+  '12-constant-multiplication-figure', '13-shove-x-squared-in-sine', '14-three-lines-chain-rule',
+  '15-generalize-chain-rule', '16-watching-video', '17-next-video',
 }) do
   require('parts.' .. part)(scene)
 end
 
-scene:sync(521)
+-- The narration ends at 15:35 and NextVideo follows it; the Patreon thanks
+-- are not ported.
+scene:wait(1)
 
 scene:install()
