@@ -9,8 +9,10 @@ export interface Hold {
   length: number;
 }
 
-/** A cue placed in the video: `start`/`end` in video seconds, and its speech's length. */
+/** A cue placed in the video: its scene times and its video times. */
 export interface PlacedCue extends NarrationCue {
+  /** Its index in the narration's cues. */
+  index: number;
   /** Seconds of video from the start of the render. */
   videoStart: number;
   videoEnd: number;
@@ -46,7 +48,7 @@ export function planNarration(cues: NarrationCue[], speech: number[], start: num
       holds.push({ at: stop, length });
       held += length;
     }
-    placed.push({ ...cue, videoStart, videoEnd: stop - start + held });
+    placed.push({ ...cue, index: i, videoStart, videoEnd: stop - start + held });
   });
   return { start, end, holds, cues: placed, duration: end - start + held };
 }
