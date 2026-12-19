@@ -1,6 +1,8 @@
 % Adapted from 3Blue1Brown's "What's so special about Euler's number e?"
 % (Essence of Calculus, chapter 5; scenes in _2017/eoc/chapter5.py of
-% github.com/3b1b/videos). CC BY-NC-SA 4.0, see demos/LICENSE.
+% github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes
+% and narration.vtt is the video's captions retimed onto it.
+% CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -18,7 +20,8 @@ derives that property from the definition of the derivative, finds the
 constant of proportionality for each base, and shows that exactly one base
 makes the constant equal to $1$. That base is $e \approx 2.71828$. Writing
 every exponential as $e^{ct}$ then turns the constant into the visible
-growth rate $c$, the natural logarithm of the base.
+growth rate $c$, the natural logarithm of the base. The scene beside the
+text is a port of the video and plays the whole argument.
 \end{abstract}
 
 \section{Growth proportional to size}\label{sec:proportional}
@@ -43,15 +46,16 @@ fast, which is exactly what we expect when every gram of bacteria reproduces
 at the same pace.
 
 On the graph, the slope of the tangent at any point is $0.6931$ times the
-height of that point. The scene slides the point along the curve; the slope
-and the height both change, but their ratio stays at $0.6931$
-(Figure~\ref{fig:two}).
+height of that point. The scene shrinks a secant from a one-day step to a
+tiny $dt$, then labels the height $2^3$ at $t = 3$ and the slope
+$2^3(0.6931\ldots)$; as $t$ moves, both change but their ratio stays at
+$0.6931$ (Figure~\ref{fig:two}).
 
 \begin{figure}
   \centering
-  \pview[time=5, width=0.8]
-  \caption{The graph of $2^t$ with its tangent at $t = 1$: height $2$
-    (green), slope $1.386$ (yellow), ratio $0.6931$.}
+  \pview[time=392, width=0.8]
+  \caption{The graph of $2^t$ with its tangent at $t = 3$: height $2^3 = 8$,
+    slope $2^3 \cdot 0.6931 = 5.545$.}
   \label{fig:two}
 \end{figure}
 
@@ -75,9 +79,9 @@ $8^t = 2^{3t}$, so by the chain rule its derivative is $3 \cdot 0.6931 \cdot
 
 \begin{figure}
   \centering
-  \pview[time=19.5, width=0.8]
-  \caption{For base $3$ the slope is $1.0986$ times the height at every
-    point.}
+  \pview[time=424, width=0.8]
+  \caption{For base $3$ the constant is $1.0986\ldots$: the derivative of
+    $3^t$ is $3^t$ times it.}
   \label{fig:three}
 \end{figure}
 
@@ -96,17 +100,17 @@ is the base for which
 Its value is $e = 2.718281828\ldots$
 \end{quote}
 
-The scene shows this geometrically with a slope triangle: from the point on
-the graph, go back $1$ unit in $t$ along the tangent. The tangent drops by its
-slope. For base $2$ the drop is only $0.6931$ of the height; for base $e$ it
+The scene shows this on the graph of $e^t$: at $t = 1$ the slope is $e^1$,
+the height, and at $t = 2$ it is $e^2$. Another way to see it: from the point
+on the graph, go back $1$ unit in $t$ along the tangent. The tangent drops by
+its slope. For base $2$ the drop is only $0.6931$ of the height; for base $e$ it
 is the full height, so the tangent at every point meets the $t$-axis exactly
 one unit to the left (Figure~\ref{fig:e}).
 
 \begin{figure}
   \centering
-  \pview[time=31, width=0.8]
-  \caption{For $e^t$ at $t = 1.6$ the slope equals the height, $4.953$: the
-    tangent reaches the axis one unit to the left.}
+  \pview[time=555, width=0.8]
+  \caption{For $e^t$ at $t = 1$ the slope equals the height, $e$.}
   \label{fig:e}
 \end{figure}
 
@@ -133,14 +137,13 @@ and the chain rule gives
 \end{equation}
 So the mysterious constant $0.693147\ldots$ is $\ln 2$, the constant for base
 $3$ is $\ln 3 = 1.0986$, and in general the constant in \eqref{eq:general} is
-$\ln a$. The scene ends by turning the base back to $2$: the curve is the
-same, and the ratio of slope to height is again $\ln 2$
-(Figure~\ref{fig:back}).
+$\ln a$. The scene writes $2^t = e^{\ln(2)t}$ and takes its derivative,
+$\ln(2)\,2^t$ (Figure~\ref{fig:back}).
 
 \begin{figure}
   \centering
-  \pview[time=36, width=0.8]
-  \caption{$2^t$ again, now read as $e^{(\ln 2)t}$.}
+  \pview[time=661, width=0.8]
+  \caption{$2^t$ read as $e^{\ln(2)t}$, and its derivative.}
   \label{fig:back}
 \end{figure}
 
