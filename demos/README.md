@@ -94,6 +94,9 @@ One entry per book, in the order the Textbooks home shows them:
 - `thumbnail`: the moment the gallery card shows. `camera` is optional; the
   scene's camera keyframes at that time are used without it.
 - `draft`: optional; the gallery labels drafts.
+- `narration`: `"video"` when `narration.vtt` is the video's own captions
+  (a port, see [Porting a video](#porting-a-video)); the reader's
+  attribution then says so and the speech cap is 4.5 words per second.
 
 ### `chapter.tex`
 
@@ -131,11 +134,14 @@ A circle of radius r, cut into thin rings.
 Unroll each ring and it is almost a rectangle: its length is two pi r.
 ```
 
-- Write it in our own words, like the chapter: it follows what the scene shows
-  at that moment, not a video's narration.
+- In an original chapter, write it in our own words, like the chapter: it
+  follows what the scene shows at that moment. In a port (`"narration":
+  "video"` in `meta.json`) it is the video's captions, retimed with
+  `just narrate` (see [Porting a video](#porting-a-video)).
 - Spoken English only: maths as words (`x squared`, `e to the i t`,
   `the integral of f from a to b`), no TeX, markup or symbols.
-- At most 3 words per second of cue (the voice speaks about 3.5) and 200
+- At most 3 words per second of cue (the voice speaks about 3.5; 4.5 in
+  ports, where the scene holds while a long cue finishes) and 200
   characters per cue (two subtitle lines); cues in order, not overlapping,
   within the scene's duration. Leave silence where the picture should speak.
 - `npm test` checks all of this.
@@ -291,6 +297,103 @@ answers have six significant digits, or more when a tightened `tolerance`
 needs them (so `Show answer` always checks correct). Ask for enough
 significant digits, or allow an exact expression, when an answer is
 irrational.
+
+## Porting a video
+
+A chapter can be a faithful port of its video: 3b1b/videos is CC BY-NC-SA
+4.0 like this repository, and the video's captions are its narration.
+`demos/calculus/01-essence-of-calculus` is the worked example (17 minutes
+of video, 18 parts, about 1000 s of scene).
+
+### One part per Scene class
+
+1. Find the video's file in 3b1b/videos (`_2017/eoc/chapter1.py`) and list
+   its `Scene` classes **in the order the video shows them**, which is not
+   the file's order. Match each against the captions: note the video time
+   (seconds) where it starts. Skip classes the video does not use
+   (alternatives, thumbnails, `Patreon*`, end screens).
+2. Port each class to `parts/<nn>-<kebab-name>.lua`, a module returning
+   `function(scene)` that plays it on the shared `m.Scene()`. Start it with
+   `scene:section('<what it shows>', { source = <video seconds> })` and
+   `scene:clear()`, and add more `scene:section` calls at the beats of a
+   long class (a section every 10-30 s). Keep the original's method order,
+   names and constants; a method becomes a local function or a step in a
+   helper module.
+3. Shared base classes (`CircleScene`, `GraphScene` subclasses such as
+   `AreaUnderParabola`) become helper modules in `parts/` (`circle.lua`,
+   `parabola.lua`) required as `require 'parts.<name>'`, holding the
+   `CONFIG` as defaults and one function per method, taking a state table.
+   A later class that starts with `fast_forward_to_end_of_previous_scene`
+   or `skip_animations` replays the helpers between
+   `scene:force_skipping()` and `scene:revert_to_original_skipping_status()`.
+4. `scene.lua` requires the parts in a list and runs them, then
+   `scene:sync(<video seconds where the narration ends>)` and
+   `scene:install()`.
+5. Head every part with the attribution comment, the class it ports and a
+   line on what it shows.
+
+Translating the Python:
+
+| manim (3b1b/videos) | Lua port |
+| --- | --- |
+| `self.play(A, B, run_time=2)` | `scene:play(A, B, { run_time = 2 })` |
+| `mob.animate.shift(UP)`, `ApplyMethod(mob.shift, UP)` | `mob:animate():shift(m.UP)` |
+| `TexMobject("a", "=", "b")`, `TextMobject` | `m.Tex('a', '=', 'b')`, `m.TexText(...)` (parts, `get_part_by_tex`, `set_color_by_tex`; `'{dA', '\\over', 'dx}'` splits work) |
+| `VGroup(*[f(x) for x in xs])` | `m.VGroup(unpack(list))` |
+| `mob[1:3]` | `m.VGroup(mob[2], mob[3])` (Lua indices start at 1) |
+| `CONFIG = {...}`, `digest_config` | defaults in the helper module, `P.new(opts)` |
+| `GraphScene` (`setup_axes`, `get_graph`, `get_riemann_rectangles_list`, `get_graph_label`, `get_vertical_line_to_graph`) | `m.GraphAxes(...)` and its methods |
+| `PiCreature`, `Randolph`, `Mortimer`, `TeacherStudentsScene`, `SpeechBubble`, `Blink` | stand-ins in `creatures.lua`: `m.Randolph`, `m.Mortimer`, `m.TeacherStudents(scene)` (`teacher_says`, `student_says`, `play_student_changes`, `look_at`), `m.Blink` |
+| `OpeningQuote`, `VideoSeries`, `Car`/`MoveCar` | `m.play_opening_quote`, `m.VideoSeries`, `m.Car`/`m.MoveCar` |
+| `UpdateFromAlphaFunc`, `Homotopy`, `ApplyWave` | same names under `m.` |
+| `mob.become(other)` | `mob:become(other)` |
+
+When the original uses something the Lua manim lacks, add it to
+`crates/script/lua/manim/` with a test in `crates/script/tests/manim_*.rs`
+and a stub in `lua/library/manim.lua` (then `just docs`), rather than working
+around it in the chapter: every port after yours needs it too. Pi creatures
+are stand-ins (a coloured pi with eyes and simple moods); the scenes keep
+their staging, not their acting.
+
+### Narration from the captions
+
+The captions are `<id>.en.vtt` (manual) or `<id>.en-orig.vtt` (automatic)
+from the video; prefer the manual ones. `just narrate` retimes them onto the
+scene:
+
+```sh
+just narrate demos/<series>/<nn-slug>/scene.lua <id>.en.vtt --end <seconds> \
+  > demos/<series>/<nn-slug>/narration.vtt
+```
+
+It loads the scene, reads its sections' `source` times and stretches every
+caption cue in a section's stretch of the video linearly onto that section's
+stretch of the scene. It joins cues that break a sentence (up to 200
+characters), drops `[Music]`-style notes, inline tags and everything after
+`--end` (sponsor and Patreon outros, "Submit subtitle corrections"), and
+lengthens a squeezed cue into the gap after it to keep 4.5 words per second.
+It prints any cue it cannot fit; give that part's `scene:wait` more time and
+rerun. Rerun it after every change to the scene's timing, never edit cue
+times by hand; check a few cues against the picture (the section starts
+should line up with what the narration describes). Set `"narration":
+"video"` in `meta.json`.
+
+### Checks
+
+- `cargo test -p pipeline-script --test demos` and `npm test` in `web/`
+  (the narration rules, metadata and problems).
+- Measure the scene natively: `cargo run --release -p pipeline-script
+  --example bench -- --files demos/<series>/<nn-slug>
+  demos/<series>/<nn-slug>/scene.lua` prints the
+  load time, the Lua heap after load and while playing, the mean and slowest
+  frame; `--at t1,t2` counts the triangles drawn. A 17-minute port loads in
+  about 3 s with under 100 MiB of Lua heap (the runtime allows 256 MiB).
+- Look at it: open the chapter in the dev server, jump through the
+  timeline's sections and compare each with the video at its `source`
+  time.
+- Long scenes: an updater that rebuilds hundreds of mobjects each frame
+  (Riemann rectangles following a slider) is the usual slow frame; build
+  the mobjects directly from coordinates, as `get_riemann_rectangles` does.
 
 ## Adding a chapter
 
