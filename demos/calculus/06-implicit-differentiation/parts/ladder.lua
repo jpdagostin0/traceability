@@ -64,7 +64,10 @@ end
 function L.get_ladder_brace(st, ladder)
   local vect = rotate_vector(m.LEFT, -L.get_ladder_angle(st, ladder))
   local brace = m.Brace(ladder, vect)
-  local length_label = brace:get_text(string.format('%dm', math.floor(L.get_ladder_length(st))))
+  -- The label sits at the brace's tip (use_next_to = False).
+  local length_label = m.Tex(string.format('%dm', math.floor(L.get_ladder_length(st))))
+  local tip = brace:point_from_proportion(0.5)
+  length_label:move_to(tip + vect * (m.SMALL_BUFF + length_label:get_width() / 2))
   brace = m.VGroup(brace, length_label)
   brace.length_label = length_label
   return brace

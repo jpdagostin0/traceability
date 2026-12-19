@@ -202,8 +202,10 @@ function C.show_dx_and_dy(scene, s)
   local step_text = brace:get_text('Step')
   step_text:next_to(brace, m.DOWN, m.SMALL_BUFF)
   local step_group = m.VGroup(step_line, brace, step_text)
-  step_group:rotate(C.angle_of_vector(point) - PI / 2)
-  step_group:scale(1 / zf)
+  -- About the origin, as the 2017 manim turned and scaled: the step then
+  -- starts at the point.
+  step_group:rotate(C.angle_of_vector(point) - PI / 2, { about_point = m.ORIGIN })
+  step_group:scale(1 / zf, { about_point = m.ORIGIN })
   step_group:shift(point)
 
   local interim_point = step_line:get_corner(m.UR)

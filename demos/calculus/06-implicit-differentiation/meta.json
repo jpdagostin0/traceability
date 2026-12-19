@@ -3,7 +3,7 @@
   "series": "calculus",
   "order": 6,
   "summary": "Differentiating both sides of an equation like x² + y² = 25 asks how each side changes under a small step; a step stays on the curve when the changes agree. Applied to a sliding ladder, a circle's tangent and the logarithm.",
-  "description": "The circle x squared plus y squared = 25 with its tangent at (3, 4), a ladder sliding down a wall, small steps changing x squared plus y squared, and the graph of ln x with its slopes, with formulas below.",
+  "description": "The circle x squared plus y squared = 25 with its tangent at (3, 4), a ladder sliding down a wall, small steps changing x squared plus y squared, and the graph of ln x with its slopes; a zoomed canvas shows the tiny steps.",
   "level": "introductory",
   "sources": [
     {
@@ -16,7 +16,7 @@
     "url": "https://www.youtube.com/watch?v=qb40J4N1fa4"
   },
   "thumbnail": {
-    "time": 33
+    "time": 185
   },
   "narration": "video"
 }
