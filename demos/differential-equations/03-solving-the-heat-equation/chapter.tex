@@ -156,11 +156,11 @@ so a sloped line is not a steady state of an insulated rod.
 \section{Linearity: adding solutions}\label{sec:linearity}
 The heat equation is \emph{linear}: if $T_1$ and $T_2$ are solutions and
 $c_1, c_2$ are constants, then
-\[
+\begin{align*}
   \frac{\partial}{\partial t}(c_1 T_1 + c_2 T_2)
-  = c_1 \alpha \frac{\partial^2 T_1}{\partial x^2} + c_2 \alpha \frac{\partial^2 T_2}{\partial x^2}
-  = \alpha \frac{\partial^2}{\partial x^2}(c_1 T_1 + c_2 T_2),
-\]
+  &= c_1 \alpha \frac{\partial^2 T_1}{\partial x^2} + c_2 \alpha \frac{\partial^2 T_2}{\partial x^2} \\
+  &= \alpha \frac{\partial^2}{\partial x^2}(c_1 T_1 + c_2 T_2),
+\end{align*}
 because derivatives respect sums and constant multiples. The insulated
 boundary condition is linear too (a sum of functions with zero slope at
 the ends has zero slope there). So every finite combination
