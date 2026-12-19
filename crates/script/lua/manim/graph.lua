@@ -19,8 +19,9 @@ local DEFAULTS = {
 --- Axes set up as GraphScene's `setup_axes()` does from its CONFIG: `x_min`,
 --- `x_max`, `x_axis_width`, `x_tick_frequency`, `x_labeled_nums`,
 --- `x_axis_label` (and the same for y, with `y_axis_height`), `axes_color`,
---- `graph_origin` (where (0, 0) lands; 2.5 DOWN + 4 LEFT by default) and
---- `exclude_zero_label`. Labels are `axes.x_axis_label_mob` and
+--- `graph_origin` (where (0, 0) lands; 2.5 DOWN + 4 LEFT by default),
+--- `exclude_zero_label`, and `x_leftmost_tick`/`y_bottom_tick` (the first
+--- tick, else the range's start). Labels are `axes.x_axis_label_mob` and
 --- `axes.y_axis_label_mob`, part of the axes; numbers are `x_axis.numbers`.
 function M.GraphAxes(config)
   local c = {}
@@ -32,6 +33,8 @@ function M.GraphAxes(config)
     y_range = { c.y_min, c.y_max, c.y_tick_frequency },
     x_length = c.x_axis_width, y_length = c.y_axis_height,
     axis_config = { include_tip = false, color = c.axes_color },
+    x_axis_config = { leftmost_tick = c.x_leftmost_tick },
+    y_axis_config = { leftmost_tick = c.y_bottom_tick },
   })
   axes:shift(origin - axes:c2p(0, 0))
   local function labeled(nums)

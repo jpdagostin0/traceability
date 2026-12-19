@@ -1190,7 +1190,7 @@ function m.always_redraw(f) end
 ---@field tick_size? number
 ---@field font_size? number
 
----@param opts? { x_range?: number[], length?: number, unit_size?: number, color?: manim.Color, stroke_width?: number, include_ticks?: boolean, tick_size?: number, include_tip?: boolean, include_numbers?: boolean }
+---@param opts? { x_range?: number[], length?: number, unit_size?: number, color?: manim.Color, stroke_width?: number, include_ticks?: boolean, tick_size?: number, include_tip?: boolean, include_numbers?: boolean, leftmost_tick?: number }
 ---@return manim.NumberLine
 function m.NumberLine(opts) end
 ---A number line from 0 to 1 with ticks every `tick_frequency` (0.1).
@@ -1416,7 +1416,7 @@ function m.Wait(run_time) end
 ---Axes as GraphScene's `setup_axes()` builds them from its CONFIG (`x_min`,
 ---`x_max`, `x_axis_width`, `x_tick_frequency`, `x_labeled_nums`,
 ---`x_axis_label`, the same for y with `y_axis_height`, `axes_color`,
----`graph_origin`, `exclude_zero_label`).
+---`graph_origin`, `exclude_zero_label`, `x_leftmost_tick`, `y_bottom_tick`).
 ---@param config? table
 ---@return manim.Axes
 function m.GraphAxes(config) end

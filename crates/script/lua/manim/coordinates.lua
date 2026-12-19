@@ -24,7 +24,7 @@ function M.NumberLine(opts)
   local ticks = M.VGroup()
   if opts.include_ticks ~= false then
     local size = opts.tick_size or 0.1
-    local k = x0
+    local k = opts.leftmost_tick or x0
     while k <= x1 + 1e-9 do
       local x = line:n2p(k)[1]
       ticks:add(M.Line(vec(x, -size, 0), vec(x, size, 0), { color = color, stroke_width = 2 }))

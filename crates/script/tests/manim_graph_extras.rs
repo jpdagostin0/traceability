@@ -71,9 +71,13 @@ fn unit_interval_and_screen_helpers() {
         local g = m.VGroup(a)
         g:add_to_back(b)
         print(g[1] == b, g[2] == a)
+        local axes = m.GraphAxes({ x_min = -1, x_max = 2 * math.pi, x_tick_frequency = math.pi / 2,
+          x_leftmost_tick = 0 })
+        print(axes.x_axis.ticks:len(), string.format('%.2f', axes.x_axis.ticks[1]:get_center()[1] - axes:c2p(0, 0)[1]))
         function pipeline.draw() end
     "#);
     assert_eq!(logs[0], "6.0\t11");
     assert_eq!(logs[1], "true\ttrue");
     assert_eq!(logs[2], "true\ttrue");
+    assert_eq!(logs[3], "5\t0.00");
 }
