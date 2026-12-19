@@ -427,12 +427,29 @@ function Axes:get_h_line(point, opts) end
 ---@return manim.Mobject
 function Axes:get_axis_labels(x_label, y_label) end
 ---A secant through the graph at `x` and `x + dx` with its `dx_line`,
----`df_line` and `secant_line`.
+---`df_line` and `secant_line`, and `dx_label`/`df_label` when given.
 ---@param x number
 ---@param graph manim.Mobject
----@param opts? { dx?: number, dx_line_color?: manim.Color, df_line_color?: manim.Color, secant_line_color?: manim.Color, secant_line_length?: number }
+---@param opts? { dx?: number, dx_line_color?: manim.Color, df_line_color?: manim.Color, secant_line_color?: manim.Color, secant_line_length?: number, dx_label?: string|manim.Mobject, df_label?: string|manim.Mobject, include_secant_line?: boolean }
 ---@return manim.Mobject
 function Axes:get_secant_slope_group(x, graph, opts) end
+---The secant slope group changing to `target_dx`/`target_x` (3 s), as an animation.
+---@param group manim.Mobject From `get_secant_slope_group`.
+---@param opts? { target_dx?: number, target_x?: number, run_time?: number, rate_func?: fun(t: number): number }
+---@return manim.Animation
+function Axes:get_secant_slope_group_change(group, opts) end
+---Plays `get_secant_slope_group_change` with `opts.added_anims` in `scene`.
+---@param scene manim.Scene
+---@param group manim.Mobject
+---@param opts? { target_dx?: number, target_x?: number, run_time?: number, rate_func?: fun(t: number): number, added_anims?: manim.Animation[] }
+---@return self
+function Axes:animate_secant_slope_group_change(scene, group, opts) end
+---A line from the x axis up to the graph above `x`.
+---@param x number
+---@param graph manim.Mobject
+---@param opts? { line_class?: fun(a: manim.Point, b: manim.Point, opts?: table): manim.Mobject, color?: manim.Color, stroke_width?: number }
+---@return manim.Mobject
+function Axes:get_vertical_line_to_graph(x, graph, opts) end
 ---@param graph manim.Mobject
 ---@param opts? { x_range?: number[], x_min?: number, x_max?: number, dx?: number, input_sample_type?: 'left'|'right'|'center', colors?: manim.Color[], start_color?: manim.Color, end_color?: manim.Color, fill_opacity?: number, stroke_width?: number, stroke_color?: manim.Color }
 ---@return manim.Mobject
@@ -697,6 +714,11 @@ function ZoomedScene:add_zoomed_camera(opts) end
 ---@param opts? boolean|{ animate?: boolean, camera?: manim.ZoomedCamera }
 ---@return self
 function ZoomedScene:activate_zooming(opts) end
+---Hides the display and the frame again (`disactivate_zooming` in 2017 scenes).
+---@param opts? { camera?: manim.ZoomedCamera }
+---@return self
+function ZoomedScene:deactivate_zooming(opts) end
+ZoomedScene.disactivate_zooming = ZoomedScene.deactivate_zooming
 ---The frame shrinking from the whole screen to where it is (2 s).
 ---@param opts? manim.ZoomedAnimationOpts
 ---@return manim.Animation
@@ -1409,6 +1431,7 @@ function m.ApplyWave(mob, opts) end
 ---@field eyes manim.Mobject
 ---@field pupils manim.Mobject
 ---@field mode string
+---@field bubble? manim.Mobject
 local PiCreature = {}
 ---@param mode string Recorded only: the stand-in has no faces.
 ---@return self
@@ -1446,6 +1469,22 @@ function m.Blink(creature, opts) end
 ---@return manim.Mobject
 function m.SpeechBubble(content, opts) end
 m.ThoughtBubble = m.SpeechBubble
+---A lone creature says `content`: its bubble grows (kept in `creature.bubble`).
+---@param creature manim.PiCreature
+---@param content string|manim.Mobject
+---@param opts? { target_mode?: string, look_at?: manim.Point|manim.Mobject, kind?: 'speech'|'thought', fill_opacity?: number, run_time?: number }
+---@return manim.Animation
+function m.PiCreatureSays(creature, content, opts) end
+---Takes `creature.bubble` away.
+---@param creature manim.PiCreature
+---@param opts? { target_mode?: string, look_at?: manim.Point|manim.Mobject, run_time?: number }
+---@return manim.Animation
+function m.RemovePiCreatureBubble(creature, opts) end
+---A titled card standing in for an image (a portrait, a photo) the port cannot show.
+---@param title string Underscores show as spaces.
+---@param opts? { height?: number, aspect?: number, caption?: string, color?: manim.Color }
+---@return manim.Mobject
+function m.ImageMobject(title, opts) end
 ---TeacherStudentsScene's staging inside a scene.
 ---@class manim.TeacherStudents
 ---@field teacher manim.PiCreature

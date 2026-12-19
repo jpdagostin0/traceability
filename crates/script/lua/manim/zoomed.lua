@@ -122,6 +122,16 @@ function ZoomedScene:activate_zooming(opts)
   return self:add_foreground_mobjects(camera.frame, display)
 end
 
+--- Hides the zoomed display and its frame again (manim's
+--- `deactivate_zooming`, 2017's `disactivate_zooming`); `{ camera = c }` for
+--- a camera from `add_zoomed_camera`.
+function ZoomedScene:deactivate_zooming(opts)
+  local camera, display = self:_camera(opts)
+  self.zoom_activated = false
+  return self:remove(camera.frame, display)
+end
+ZoomedScene.disactivate_zooming = ZoomedScene.deactivate_zooming
+
 --- The frame shrinking from the whole screen to where it is (2 seconds).
 function ZoomedScene:get_zoom_in_animation(opts)
   local camera, _, rest = self:_camera(opts)
