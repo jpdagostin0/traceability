@@ -2,8 +2,8 @@
   "title": "Visualizing the chain rule and product rule",
   "series": "calculus",
   "order": 4,
-  "summary": "Sums of functions add their slopes, a product is the area of a box whose two sides change at once, and a composition is a chain of number lines that stretch a nudge one after the other.",
-  "description": "A box of width sin x and height x squared grows thin strips on its side and top as x is nudged; then three stacked number lines carry a small nudge from x to x squared to sin of x squared.",
+  "summary": "A port of the video: sums of functions stack their graphs and add their slopes, a product is the area of a box whose two sides change at once, and a composition is a chain of number lines that stretch a nudge one after the other.",
+  "description": "Sine and x squared stacked into their sum; a box of width sin x and height x squared grows strips on its bottom and side as x is nudged; three number lines carry a nudge from x to sin of x squared.",
   "level": "introductory",
   "sources": [
     {
@@ -16,7 +16,7 @@
     "url": "https://www.youtube.com/watch?v=YG15m2VwSjA"
   },
   "thumbnail": {
-    "time": 8.5
+    "time": 401
   },
   "narration": "video"
 }
