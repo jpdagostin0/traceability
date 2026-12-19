@@ -464,6 +464,9 @@ end
 --- and caption retiming (`just narrate`) maps the video's captions onto
 --- the sections.
 function Scene:section(name, opts)
+  -- Replayed steps (between force_skipping and its revert) are not on the
+  -- timeline, so their sections are not either.
+  if self.skipping then return self end
   local source = opts and opts.source
   if source then
     self:sync(source)

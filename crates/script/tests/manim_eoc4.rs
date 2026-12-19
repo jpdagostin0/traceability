@@ -74,6 +74,22 @@ fn laptop_and_lone_creature_bubbles() {
 }
 
 #[test]
+fn sections_while_skipping_are_dropped() {
+    let logs = run(r#"
+        local scene = m.Scene()
+        scene:section('a', { source = 0 })
+        scene:wait(2)
+        scene:force_skipping()
+        scene:section('replayed', { source = 100 })
+        scene:revert_to_original_skipping_status()
+        scene:section('b', { source = 5 })
+        print(#scene.sections, scene.sections[2].name, scene:duration())
+        scene:install()
+    "#);
+    assert_eq!(logs[0], "2\tb\t5");
+}
+
+#[test]
 fn updaters_end_where_the_rate_function_ends() {
     let logs = run(r#"
         local scene = m.Scene()
