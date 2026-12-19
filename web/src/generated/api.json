@@ -10601,7 +10601,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 205
+                "line": 206
               }
             },
             {
@@ -10615,7 +10615,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/camera.rs",
-                "line": 215
+                "line": 216
               }
             },
             {
@@ -11431,6 +11431,20 @@
               }
             },
             {
+              "id": "pipeline_view.Style.deband_dither",
+              "name": "Style::deband_dither",
+              "kind": "method",
+              "signature": "pub fn deband_dither(&self) -> DebandDither",
+              "brief": "Dithering only works with tone mapping, so flat colours go without.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/style.rs",
+                "line": 113
+              }
+            },
+            {
               "id": "pipeline_view.orthographic_distance",
               "name": "orthographic_distance",
               "kind": "function",
@@ -11441,7 +11455,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/style.rs",
-                "line": 115
+                "line": 124
               }
             },
             {
@@ -11455,7 +11469,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/style.rs",
-                "line": 137
+                "line": 146
               }
             }
           ]
