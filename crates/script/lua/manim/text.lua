@@ -52,10 +52,55 @@ local function text_to_math(s)
   return table.concat(out)
 end
 
---- Splits one part's source into layout tokens (line breaks `\\`, alignment
---- `&`, a leading `^`/`_`) and content, at brace depth 0.
+--- The first TeX token of `s` (a character, a command or a braced group)
+--- and the rest.
+local function first_token(s)
+  local c = s:sub(1, 1)
+  if c == '\\' then
+    local cmd = s:match('^\\%a+') or s:sub(1, 2)
+    return cmd, s:sub(#cmd + 1)
+  elseif c == '{' then
+    local depth = 0
+    for i = 1, #s do
+      local d = s:sub(i, i)
+      if d == '{' then
+        depth = depth + 1
+      elseif d == '}' then
+        depth = depth - 1
+        if depth == 0 then return s:sub(1, i), s:sub(i + 1) end
+      end
+    end
+    return s, ''
+  end
+  return c, s:sub(2)
+end
+
+--- Positions of the braces in `src` that close or open outside it (a part
+--- like `{dA` of manim's `'{dA', '\\over', 'dx}'`).
+local function unmatched_braces(src)
+  local open, unmatched, i = {}, {}, 1
+  while i <= #src do
+    local c = src:sub(i, i)
+    if c == '\\' then
+      i = i + 1
+    elseif c == '{' then
+      open[#open + 1] = i
+    elseif c == '}' then
+      if #open > 0 then open[#open] = nil else unmatched[i] = true end
+    end
+    i = i + 1
+  end
+  for _, k in ipairs(open) do unmatched[k] = true end
+  return unmatched
+end
+
+--- Splits one part's source into layout tokens and content. Layout stays
+--- outside the colour groups: line breaks `\\`, alignment `&`, `\over`,
+--- braces that open or close in another part, and the `^`/`_` of a part
+--- that starts with a script (its first token is the script's content).
 local function split_part(src, text_mode)
   local pieces, buf, depth, i = {}, {}, 0, 1
+  local unmatched = text_mode and {} or unmatched_braces(src)
   local function flush()
     local content = table.concat(buf)
     buf = {}
@@ -63,23 +108,35 @@ local function split_part(src, text_mode)
       if content ~= '' and #pieces > 0 then pieces[#pieces + 1] = { layout = content } end
       return
     end
-    if text_mode then content = text_to_math(content) end
-    local script, rest = content:match('^%s*([%^_])%s*(.*)$')
-    if script and not text_mode then
-      local inner = rest:match('^{(.*)}$') or rest
-      pieces[#pieces + 1] = { layout = script, script = true, content = inner }
-    else
-      pieces[#pieces + 1] = { content = content }
+    if text_mode then
+      pieces[#pieces + 1] = { content = text_to_math(content) }
+      return
+    end
+    while content ~= '' do
+      local script, rest = content:match('^%s*([%^_])%s*(.*)$')
+      if not script then
+        pieces[#pieces + 1] = { content = content }
+        return
+      end
+      local token
+      token, content = first_token(rest)
+      pieces[#pieces + 1] = { layout = script, script = true, content = token:match('^{(.*)}$') or token }
+      if content:match('^%s*$') then return end
     end
   end
   while i <= #src do
     local c = src:sub(i, i)
     if c == '\\' then
       local nxt = src:sub(i + 1, i + 1)
+      local over = depth == 0 and not text_mode and src:match('^\\over%f[%A]', i)
       if nxt == '\\' and depth == 0 then
         flush()
         pieces[#pieces + 1] = { layout = '\\\\' }
         i = i + 2
+      elseif over then
+        flush()
+        pieces[#pieces + 1] = { layout = '\\over ' }
+        i = i + #over
       else
         buf[#buf + 1] = c .. nxt
         i = i + 2
@@ -87,6 +144,10 @@ local function split_part(src, text_mode)
     elseif c == '&' and depth == 0 and not text_mode then
       flush()
       pieces[#pieces + 1] = { layout = '&' }
+      i = i + 1
+    elseif unmatched[i] then
+      flush()
+      pieces[#pieces + 1] = { layout = c }
       i = i + 1
     else
       if c == '{' then depth = depth + 1 elseif c == '}' then depth = depth - 1 end
@@ -192,9 +253,10 @@ end
 
 --- TeX math. One string (without `tex_to_color_map`) is one text mobject;
 --- several are a group of parts (manim's Tex / OldTex): `tex[i]`,
---- `get_part_by_tex`, `set_color_by_tex`, and transforms between parts. A
---- part must be balanced TeX (`{dA \over dx}` split as `'{dA', '\\over', 'dx}'`
---- is not); `\\` and `&` at its top level are line breaks and alignment.
+--- `get_part_by_tex`, `set_color_by_tex`, and transforms between parts.
+--- Parts may split a group as manim's do (`'{dA', '\\over \\,', 'dx}'`);
+--- `\\`, `&` and `\over` at a part's top level are layout, and a part
+--- starting with `^` or `_` is that script.
 function M.Tex(...)
   local args = { ... }
   local opts = {}

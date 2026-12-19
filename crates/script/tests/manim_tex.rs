@@ -75,3 +75,26 @@ fn line_breaks_stack_text_and_align_tex() {
     assert_eq!(logs[2], "true\ttrue");
     assert_eq!(logs[3], "text\ttext");
 }
+
+#[test]
+fn parts_may_split_a_fraction_as_manim_does() {
+    let logs = run(r#"
+        local f = m.Tex('{dA', '\\over \\,', 'dx}', '\\approx', 'x^2')
+        print(f:len(), f[1].text)
+        local g = m.Tex('{d(', 'x', '^2)', '\\over \\,', 'dx}')
+        print(g[3].text)
+    "#);
+    assert_eq!(logs[0].split('\t').next(), Some("5"));
+    assert!(
+        logs[0].contains(r"${\textcolor{currentColor}{dA} \over ")
+            && logs[0].contains(r"\textcolor{transparent}{dx}} "),
+        "{}",
+        logs[0]
+    );
+    // The script takes one token; the parenthesis after it is not raised.
+    assert!(
+        logs[1].contains(r"^{\textcolor{currentColor}{2}}\textcolor{currentColor}{)}"),
+        "{}",
+        logs[1]
+    );
+}

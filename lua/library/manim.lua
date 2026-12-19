@@ -1057,8 +1057,10 @@ function m.TexText(...) end
 ---TeX math. One string is one text mobject; several (or `tex_to_color_map`,
 ---which splits at its keys) are a group of parts laid out as the joined
 ---expression (`arg_separator`, a space by default): `tex[i]`,
----`get_part_by_tex`, `set_color_by_tex`, transforms between parts. Each part
----must be balanced TeX; `\\\\` and `&` at its top level break and align lines.
+---`get_part_by_tex`, `set_color_by_tex`, transforms between parts. Parts may
+---split a group as manim's do (`'{dA', '\\over', 'dx}'`); `\\\\`, `&` and
+---`\\over` at a part's top level are layout, and a part starting with `^`/`_`
+---is that script.
 ---@param ... string|manim.TexOpts
 ---@return manim.Mobject
 function m.Tex(...) end
