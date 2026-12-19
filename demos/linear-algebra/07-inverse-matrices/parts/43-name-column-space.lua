@@ -79,7 +79,7 @@ return function(scene)
   scene:add(text)
 
   local words = m.TexText('To solve', '$A' .. C.vec('x') .. ' = ' .. C.vec('v') .. '$,\\\\', '$' .. C.vec('v') .. '$',
-    'must be in \\\\ the', 'column space.')
+    'must be in \\\\ the', 'column space.', { arg_separator = ' ' })
   words[3]:set_color(m.YELLOW)
   words[5]:set_color(m.TEAL)
   words:to_corner(m.UL)
@@ -89,7 +89,7 @@ return function(scene)
 
   scene:section('Rank is the dimension of the column space', { source = 563 })
   local brace = m.Brace(column_space, m.UP)
-  local rank_words = m.TexText('Number of dimensions \\\\ is called', '“rank”')
+  local rank_words = m.TexText('Number of dimensions \\\\ is called', '“rank”', { arg_separator = ' ' })
   rank_words[2]:set_color(m.MAROON)
   rank_words:next_to(brace, m.UP, m.SMALL_BUFF)
   rank_words:shift_onto_screen()

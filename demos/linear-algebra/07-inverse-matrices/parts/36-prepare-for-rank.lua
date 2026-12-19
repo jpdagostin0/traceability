@@ -8,7 +8,7 @@ local m = require 'manim'
 return function(scene)
   scene:section('New terminology', { source = 482 })
   scene:clear()
-  local words = m.TexText('New terminology: ', 'rank')
+  local words = m.TexText('New terminology: ', 'rank', { arg_separator = ' ' })
   words[2]:set_color(m.TEAL)
   scene:play(m.Write(words))
   scene:wait()

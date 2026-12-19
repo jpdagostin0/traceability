@@ -16,7 +16,7 @@ return function(scene)
   staging:blink()
   scene:wait()
   local bubble = staging.bubbles[staging.teacher]
-  local new_words = m.TexText('Search', '“Gaussian elimination” \\\\', 'and', '“Row echelon form”')
+  local new_words = m.TexText('Search', '“Gaussian elimination” \\\\', 'and', '“Row echelon form”', { arg_separator = ' ' })
   new_words[2]:set_color(m.YELLOW)
   new_words[4]:set_color(m.GREEN)
   new_words:move_to(bubble.content)

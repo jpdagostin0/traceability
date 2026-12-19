@@ -9,7 +9,7 @@ local C = require 'parts.common'
 return function(scene)
   scene:section('Start with det not zero', { source = 231 })
   local staging = C.teacher_students(scene)
-  local words = m.TexText("Let's start with \\\\", 'the', '$\\det(A) \\ne 0$', 'case')
+  local words = m.TexText("Let's start with \\\\", 'the', '$\\det(A) \\ne 0$', 'case', { arg_separator = ' ' })
   words[3]:set_color(m.TEAL)
   staging:teacher_says(words)
   staging:blink()

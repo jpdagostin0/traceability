@@ -9,7 +9,7 @@ local C = require 'parts.common'
 return function(scene)
   scene:section('A new transformation', { source = 255 })
   local staging = C.teacher_students(scene)
-  local words = m.TexText('Playing a transformation in\\\\', 'reverse gives a', 'new transformation')
+  local words = m.TexText('Playing a transformation in\\\\', 'reverse gives a', 'new transformation', { arg_separator = ' ' })
   words[3]:set_color(m.GREEN)
   staging:teacher_says(words)
   staging:play_student_changes({ 'pondering', 'sassy' })

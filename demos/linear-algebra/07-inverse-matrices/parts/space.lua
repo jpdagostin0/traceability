@@ -34,11 +34,11 @@ function space.new(scene, opts)
   opts = opts or {}
   local s = setmetatable({ scene = scene, vectors = {} }, Space)
   s.phi = opts.phi or 70 * m.DEGREES
-  s.theta0 = opts.theta or -20 * m.DEGREES
+  s.theta0 = opts.theta or -35 * m.DEGREES
   s.rate = opts.rate or 0.04
   s.t0 = scene.time
-  s.scale = opts.scale or 1
-  s.center = m.vec(unpack(opts.center or { 0, -0.3, 0 }))
+  s.scale = opts.scale or 1.35
+  s.center = m.vec(unpack(opts.center or { 0, -0.6, 0 }))
   s.n = opts.n or 2
   s.entries = {}
   for i = 1, 9 do s.entries[i] = m.ValueTracker((i == 1 or i == 5 or i == 9) and 1 or 0) end
@@ -200,7 +200,7 @@ local RANK_COLORS = { [0] = m.GREY, m.GREEN, m.RED, m.BLUE }
 
 --- RankNumber: "Rank n" in the top left, the number in its colour.
 function space.rank_card(n)
-  local words = m.TexText('Rank', tostring(n))
+  local words = m.TexText('Rank', tostring(n), { arg_separator = ' ' })
   words[2]:set_color(RANK_COLORS[n])
   words:scale(1.5)
   words:to_corner(m.UL)

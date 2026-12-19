@@ -37,7 +37,7 @@ return function(scene)
   for _, iv in ipairs(input_vectors.submobjects) do anims[#anims + 1] = m.Transform(output_vector:copy(), iv) end
   anims[#anims + 1] = { run_time = 3 }
   scene:play(unpack(anims))
-  local multiple_outputs = m.TexText('Must map to \\\\', 'multiple vectors')
+  local multiple_outputs = m.TexText('Must map to \\\\', 'multiple vectors', { arg_separator = ' ' })
   multiple_outputs[2]:set_color_by_gradient(m.YELLOW, m.PINK)
   multiple_outputs:next_to(m.ORIGIN, m.DOWN):to_edge(m.RIGHT)
   multiple_outputs:add_background_rectangle()

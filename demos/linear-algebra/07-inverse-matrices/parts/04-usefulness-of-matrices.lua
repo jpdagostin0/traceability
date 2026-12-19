@@ -9,7 +9,7 @@ local space = require 'parts.space'
 return function(scene)
   scene:section('Usefulness of matrices', { source = 51 })
   scene:clear()
-  local view = space.new(scene, { scale = 0.9, center = { 0, -0.6, 0 } })
+  local view = space.new(scene, { center = { 0, -0.8, 0 } })
   view:add_basis()
   local title = m.TexText('Usefulness of matrices')
   title:set_color(m.YELLOW)

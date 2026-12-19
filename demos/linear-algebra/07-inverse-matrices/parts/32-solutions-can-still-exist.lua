@@ -9,7 +9,7 @@ local C = require 'parts.common'
 return function(scene)
   scene:section('Solutions can still exist', { source = 446 })
   local staging = C.teacher_students(scene)
-  local words = m.TexText('Solutions can still exist when', '$\\det(A) = 0$')
+  local words = m.TexText('Solutions can still exist when', '$\\det(A) = 0$', { arg_separator = ' ' })
   words[2]:set_color(m.TEAL)
   staging:teacher_says(words)
   staging:blink()
