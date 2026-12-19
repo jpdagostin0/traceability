@@ -15,7 +15,7 @@ ZoomedScene.__index = ZoomedScene
 local CAMERA_OPTS = {
   'zoom_factor', 'zoomed_display_height', 'zoomed_display_width', 'zoomed_display_center',
   'zoomed_display_corner', 'zoomed_display_corner_buff', 'zoomed_camera_frame_starting_position',
-  'image_frame_stroke_width', 'zoomed_camera_config',
+  'image_frame_stroke_width', 'zoomed_camera_config', 'magnify_strokes',
 }
 
 --- Builds a camera (`{ frame = rectangle }`) and its display for scene `s`.
@@ -54,7 +54,7 @@ local function new_camera(s, opts)
   frame:set_z_index(100)
   zoomed_display:set_z_index(100)
 
-  local camera = { frame = frame }
+  local camera = { frame = frame, magnify_strokes = opts.magnify_strokes ~= false }
   zoomed_display.camera = camera
   s.zoomed_cameras[n] = camera
   s._camera_of_role[display.role] = camera
@@ -69,7 +69,9 @@ end
 --- `zoomed_display_height`/`zoomed_display_width` (3), `zoomed_display_center`
 --- or `zoomed_display_corner` (UR) with `zoomed_display_corner_buff`,
 --- `zoomed_camera_frame_starting_position` (ORIGIN),
---- `image_frame_stroke_width` (3) and
+--- `image_frame_stroke_width` (3), `magnify_strokes` (true; false keeps
+--- stroke widths the same on screen in the display, as the 2017 manim's
+--- zoomed camera drew them, while shapes, dots and text still magnify) and
 --- `zoomed_camera_config = { default_frame_stroke_width = 2 }`.
 function M.ZoomedScene(opts)
   opts = opts or {}
@@ -178,6 +180,9 @@ function ZoomedScene:_draw_one(pl, s, ctx, camera)
   local inner = {}
   for k, v in pairs(ctx) do inner[k] = v end
   inner.zoomed = true
+  -- Without stroke magnification (an old manim zoomed camera, which drew
+  -- strokes in its own pixels) strokes keep their width on screen.
+  if not zoomed.magnify_strokes then inner.stroke_scale = (ctx.stroke_scale or 1) / sqrt(sx * sy) end
   pl:push()
   pl:clip(dlo[1], dlo[2], dhi[1], dhi[2])
   pl:translate(dc[1], dc[2], 0)
