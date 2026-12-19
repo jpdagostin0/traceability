@@ -270,6 +270,22 @@ function Mobject:set_opacity(opacity) end
 ---@param darkness? number 0.5 by default.
 ---@return self
 function Mobject:fade(darkness) end
+---Shades the family's leaves by the way they face manim's light in 3D
+---scenes (`shade_in_3d`).
+---@param on? boolean `false` turns it off.
+---@return self
+function Mobject:set_shade_in_3d(on) end
+---The family's corner points (polylines have no handles).
+---@return manim.Vec[]
+function Mobject:get_anchors() end
+---A faceted surface's grid-line u and v values.
+---@return number[] us
+---@return number[] vs
+function Mobject:get_u_values_and_v_values() end
+---Recolours a faceted surface's faces in a checkerboard of the colours.
+---@param ... manim.Color
+---@return self
+function Mobject:set_fill_by_checkerboard(...) end
 ---Reorders the submobjects (a solid's faces) by the depth of their centres,
 ---farthest first, so the near faces draw over the far ones.
 ---@return self
@@ -1544,6 +1560,19 @@ function m.Laptop(opts) end
 ---@param opts? { dimensions?: number[], fill_color?: manim.Color, color?: manim.Color, fill_opacity?: number, stroke_color?: manim.Color, stroke_width?: number }
 ---@return manim.Mobject
 function m.Prism(opts) end
+---A surface `func(u, v)` cut into `resolution` ({ 12, 24 }) quad faces over
+---`u_range` and `v_range`, each a filled polygon submobject (2018 manim's
+---ParametricSurface): corners (u1, v1), (u2, v1), (u2, v2), (u1, v2); faces
+---carry `u_index`, `v_index`, `u1`, `u2`, `v1`, `v2` and are shaded in 3D.
+---@param func fun(u: number, v: number): number[]
+---@param opts? { u_range?: number[], v_range?: number[], resolution?: number|number[], checkerboard_colors?: manim.Color[]|false, fill_color?: manim.Color, fill_opacity?: number, stroke_color?: manim.Color, stroke_width?: number, shade_in_3d?: boolean }
+---@return manim.Mobject
+function m.FacetedSurface(func, opts) end
+---A sphere of quad faces (2018 manim's Sphere): u the polar angle from +z,
+---v the azimuth; `radius` (1), `center`, and `m.FacetedSurface`'s options.
+---@param opts? { radius?: number, center?: manim.Vec, resolution?: number|number[], checkerboard_colors?: manim.Color[]|false, fill_color?: manim.Color, fill_opacity?: number, stroke_color?: manim.Color, stroke_width?: number, shade_in_3d?: boolean }
+---@return manim.Mobject
+function m.FacetedSphere(opts) end
 ---A cube of side `side_length` (2), as `m.Prism`.
 ---@param opts? { side_length?: number, fill_color?: manim.Color, fill_opacity?: number, stroke_color?: manim.Color, stroke_width?: number }
 ---@return manim.Mobject
