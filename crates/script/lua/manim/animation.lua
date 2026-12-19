@@ -31,9 +31,11 @@ local function anim_class(base)
   return c
 end
 
---- A snapshot of a leaf's state.
+--- A snapshot of a leaf's state. Point arrays are never changed in place
+--- (`apply_points` makes new ones), so snapshots share them: a long scene
+--- keeps one array per distinct shape, not one per checkpoint.
 local function snapshot(leaf)
-  local s = { points = copy_array(leaf.points), source = leaf }
+  local s = { points = leaf.points, source = leaf }
   for _, key in ipairs(STATE_KEYS) do s[key] = leaf[key] end
   s.builder = leaf.builder
   s.tube = leaf.tube
@@ -49,8 +51,9 @@ end
 --- Copies a snapshot's state back onto its leaf.
 local function restore_leaf(leaf, s)
   for _, key in ipairs(STATE_KEYS) do leaf[key] = s[key] end
-  leaf.points = copy_array(s.points)
+  leaf.points = s.points
   leaf.version = (leaf.version or 0) + 1
+  if not I.drawing then I.mark_dirty(leaf) end
 end
 
 --- Alpha of submobject `i` of `n` with `lag` (manim's lag_ratio).

@@ -39,6 +39,15 @@ local STATE_KEYS = {
 -- checkpoints can snapshot mobjects before they join a scene (value
 -- trackers read by `always_redraw`).
 I.registry = {}
+-- One set per scene of the leaves changed since its last checkpoint, so a
+-- checkpoint snapshots what changed instead of every mobject ever made.
+I.dirty_sets = {}
+
+--- Marks `leaf` changed for every scene's next checkpoint.
+local function mark_dirty(leaf)
+  for _, set in ipairs(I.dirty_sets) do set[leaf] = true end
+end
+I.mark_dirty = mark_dirty
 
 local function register(m)
   if not I.drawing then I.registry[#I.registry + 1] = m end
@@ -88,7 +97,10 @@ local function current(leaf)
 end
 
 local function touch(m)
-  for _, leaf in ipairs(m:family_leaves()) do leaf.version = (leaf.version or 0) + 1 end
+  for _, leaf in ipairs(m:family_leaves()) do
+    leaf.version = (leaf.version or 0) + 1
+    if not I.drawing then mark_dirty(leaf) end
+  end
 end
 
 function Mobject:add(...)
@@ -118,7 +130,8 @@ end
 local function copy_family(self)
   local c = setmetatable({}, getmetatable(self))
   for k, v in pairs(self) do c[k] = v end
-  c.points = copy_array(self.points)
+  -- Point arrays are copy on write (see `apply_points`).
+  c.points = self.points
   c.submobjects = {}
   c.version = nil
   for i, sub in ipairs(self.submobjects) do c.submobjects[i] = copy_family(sub) end
@@ -142,8 +155,11 @@ end
 --- Applies `f(x, y, z) -> x, y, z` to every point of the family.
 function Mobject:apply_points(f)
   for _, leaf in ipairs(self:family_leaves()) do
-    local p = leaf.points
-    for i = 1, #p, 3 do p[i], p[i + 1], p[i + 2] = f(p[i], p[i + 1], p[i + 2]) end
+    -- A new array: point arrays are shared by copies and snapshots
+    -- (copy on write), so they are never changed in place.
+    local p, q = leaf.points, {}
+    for i = 1, #p, 3 do q[i], q[i + 1], q[i + 2] = f(p[i], p[i + 1], p[i + 2]) end
+    leaf.points = q
   end
   touch(self)
   return self

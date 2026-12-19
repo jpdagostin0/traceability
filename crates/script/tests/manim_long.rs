@@ -75,3 +75,25 @@ fn sections_keep_pace_with_the_video() {
     assert_eq!(times, [0.0, 20.0, 50.0]);
     assert_eq!(config.duration, 55.0);
 }
+
+#[test]
+fn copies_and_snapshots_share_points_until_they_change() {
+    let runtime = load(
+        "local scene = m.Scene()
+         local a = m.Square()
+         local b = a:copy()
+         b:shift(m.RIGHT * 2)
+         print(a:get_center()[1], b:get_center()[1])
+         -- 300 recolourings of 30 rings: snapshots share the rings' points.
+         local rings = m.VGroup()
+         for k = 1, 30 do rings:add(m.Annulus({ inner_radius = k * 0.1, outer_radius = k * 0.1 + 0.1 })) end
+         scene:add(rings)
+         for i = 1, 300 do
+           scene:play(rings:animate():set_fill(i % 2 == 0 and m.BLUE or m.GREEN), { run_time = 0.1 })
+         end
+         scene:install()",
+    );
+    let mib = runtime.memory() as f64 / f64::from(1 << 20);
+    // Copying the points per snapshot took over 100 MiB.
+    assert!(mib < 60.0, "{mib:.1} MiB");
+}
