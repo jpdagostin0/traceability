@@ -52,3 +52,19 @@ fn graph_axis_labels_stay_inside_the_frame() {
     "#);
     assert_eq!(logs[0], "true");
 }
+
+#[test]
+fn labels_of_steep_graphs_sit_beside_them_inside_the_frame() {
+    let (_, logs) = run(r#"
+        local axes = m.GraphAxes({ x_min = 0, x_max = 10, y_min = 0, y_max = 10 })
+        local graph = axes:get_graph(function(x) return x * x end)
+        local label = axes:get_graph_label(graph, m.Square({ side_length = 1 }))
+        -- Not pushed down onto the curve: its corner is still beside a graph point.
+        local corner = label:get_corner(m.DL) - m.vec(m.MED_SMALL_BUFF, m.MED_SMALL_BUFF, 0)
+        local x = axes:p2c(corner)
+        print(label:get_top()[2] <= m.FRAME_Y_RADIUS - 0.5 + 1e-9,
+          math.abs(axes:i2gp(x, graph)[2] - corner[2]) < 1e-6)
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "true\ttrue");
+}

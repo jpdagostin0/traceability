@@ -68,16 +68,25 @@ function M.GraphAxes(config)
   return axes
 end
 
---- The rightmost x of `graph` whose point is below the top of the frame
---- (GraphScene labels a graph there when no `x_val` is given).
-local function rightmost_on_screen(axes, graph)
+--- Where GraphScene labels a graph when no `x_val` is given: the rightmost
+--- x whose point is below the top of the frame, here also with `mob` placed
+--- there (towards `direction`) inside the frame, so `shift_onto_screen`
+--- need not push the label onto the curve.
+local function rightmost_on_screen(axes, graph, mob, direction, buff)
   local x0, x1 = graph.x_range[1], graph.x_range[2]
-  local top = I.frame_radii and I.frame_radii[2] or M.FRAME_HEIGHT / 2
+  local radii = I.frame_radii or { M.FRAME_WIDTH / 2, M.FRAME_HEIGHT / 2 }
+  local edge = M.DEFAULT_MOBJECT_TO_EDGE_BUFF
+  local first
   for i = 0, 99 do
     local x = x1 + (x0 - x1) * i / 99
-    if axes:i2gp(x, graph)[2] < top then return x end
+    local point = axes:i2gp(x, graph)
+    if point[2] < radii[2] then
+      first = first or x
+      mob:next_to(point, direction, buff)
+      if mob:get_top()[2] <= radii[2] - edge and mob:get_right()[1] <= radii[1] - edge then return x end
+    end
   end
-  return x0
+  return first or x0
 end
 
 --- A label for `graph` (TeX, `label` 'f(x)' by default) beside its point
@@ -87,9 +96,10 @@ end
 function Axes:get_graph_label(graph, label, opts)
   opts = opts or {}
   local mob = type(label) == 'table' and label or M.Tex(label or 'f(x)')
-  local x = opts.x_val or rightmost_on_screen(self, graph)
+  local direction, buff = opts.direction or M.UR, opts.buff or M.MED_SMALL_BUFF
+  local x = opts.x_val or rightmost_on_screen(self, graph, mob, direction, buff)
   local point = self:i2gp(x, graph)
-  mob:next_to(point, opts.direction or M.UR, opts.buff or M.MED_SMALL_BUFF)
+  mob:next_to(point, direction, buff)
   mob:set_color(opts.color or graph:get_color())
   -- GraphScene keeps the label on screen.
   return mob:shift_onto_screen()
