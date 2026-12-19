@@ -16,11 +16,23 @@ local DEFAULTS = {
   axes_color = M.GREY, exclude_zero_label = true,
 }
 
+--- Shifts `mob` back inside the frame, keeping `buff` (SMALL_BUFF) from
+--- its edges, as GraphScene's axis labels do (manim's `shift_onto_screen`,
+--- with a smaller margin so labels that fit stay where they were).
+local function shift_onto_screen(mob, buff)
+  buff = buff or M.SMALL_BUFF
+  local xr, yr = M.FRAME_WIDTH / 2 - buff, M.FRAME_HEIGHT / 2 - buff
+  local lo, hi = mob:get_corner(M.DL), mob:get_corner(M.UR)
+  local dx = (hi[1] > xr and xr - hi[1]) or (lo[1] < -xr and -xr - lo[1]) or 0
+  local dy = (hi[2] > yr and yr - hi[2]) or (lo[2] < -yr and -yr - lo[2]) or 0
+  if dx ~= 0 or dy ~= 0 then mob:shift(M.vec(dx, dy, 0)) end
+end
+
 --- Axes set up as GraphScene's `setup_axes()` does from its CONFIG: `x_min`,
 --- `x_max`, `x_axis_width`, `x_tick_frequency`, `x_labeled_nums`,
 --- `x_axis_label` (and the same for y, with `y_axis_height`), `axes_color`,
 --- `graph_origin` (where (0, 0) lands; 2.5 DOWN + 4 LEFT by default) and
---- `exclude_zero_label`. Labels are `axes.x_axis_label_mob` and
+--- `exclude_zero_label`. Labels (kept inside the frame) are `axes.x_axis_label_mob` and
 --- `axes.y_axis_label_mob`, part of the axes; numbers are `x_axis.numbers`.
 function M.GraphAxes(config)
   local c = {}
@@ -49,12 +61,14 @@ function M.GraphAxes(config)
   if c.x_axis_label and c.x_axis_label ~= '' then
     local label = M.TexText(c.x_axis_label)
     label:next_to(axes.x_axis:get_right(), M.UR, M.SMALL_BUFF)
+    shift_onto_screen(label)
     axes.x_axis_label_mob = label
     axes.x_axis:add(label)
   end
   if c.y_axis_label and c.y_axis_label ~= '' then
     local label = M.TexText(c.y_axis_label)
     label:next_to(axes.y_axis:get_top(), M.UR, M.SMALL_BUFF)
+    shift_onto_screen(label)
     axes.y_axis_label_mob = label
     axes.y_axis:add(label)
   end
