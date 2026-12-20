@@ -111,8 +111,9 @@ return function(scene)
   scene:add(unpack(stash))
   -- Partial fractions expose the poles.
   scene:section('Partial fractions', { source = 1950 })
-  scene:play(lower_arrow:animate():set_opacity(1):rotate(math.pi), L.surround(arect, m.VGroup(answer, new[4])),
-    new[4]:animate():set_opacity(1), { path_arc = math.pi })
+  -- Only the arrow turns along an arc (the source's set_anim_args).
+  scene:play(lower_arrow:animate({ path_arc = math.pi }):set_opacity(1):rotate(math.pi),
+    L.surround(arect, m.VGroup(answer, new[4])), new[4]:animate():set_opacity(1))
   scene:wait(8)
   scene:section('What it feels like in practice', { source = 1973 })
   scene:wait(4)
