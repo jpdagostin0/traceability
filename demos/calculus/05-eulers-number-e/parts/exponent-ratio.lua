@@ -97,9 +97,9 @@ function E.play(scene, opts)
   -- Talk about exponential property
   mark('property')
   local add_exp_rect = m.Rectangle({ stroke_color = m.BLUE, stroke_width = 2 })
-  add_exp_rect:replace(m.VGroup(ratio[2], ratio[3], ratio[4]), { stretch = true }):scale(1.1)
+  add_exp_rect:replace(m.VGroup(ratio[2], ratio[3], ratio[4])):scale(1.1)
   local mult_rect = m.Rectangle({ stroke_color = m.BLUE, stroke_width = 2 })
-  mult_rect:replace(tttd, { stretch = true }):scale(1.1)
+  mult_rect:replace(tttd):scale(1.1)
   local words = m.VGroup(m.TexText('Additive', ' ideas'), m.TexText('Multiplicative', ' ideas'))
   words[1]:move_to(words[2], m.LEFT)
   words:set_color(m.BLUE)
@@ -131,9 +131,18 @@ function E.play(scene, opts)
     lhs:animate():next_to(extracted, m.LEFT))
   scene:remove(extra)
   creature:change_mode('pondering')
-  local shifter = m.VGroup(ratio[5], one, tttd[3], tttd[4])
   local stretcher = m.VGroup(lp, ratio[8], rp)
-  scene:play(shifter:animate():next_to(ratio[8], m.UP), stretcher:animate():stretch(0.9, 1))
+  -- manim moves the numerator's pieces over the bar as a group; parts here
+  -- carry the whole expression's box, so each piece morphs into its place
+  -- in a typeset "2^dt - 1 over dt" whose dt sits on the one on screen.
+  local numerator = colorize(m.Tex('{' .. B .. '^', '{dt}', '-', '1', '\\over \\,', 'dt}'))
+  local to_place = ratio[9]:get_center() - numerator[6]:get_center()
+  numerator:shift(to_place)
+  -- The same fraction as one mobject, for its box (the parts' boxes are
+  -- the whole expression's): the green rectangle below frames it.
+  local fraction_box = m.Tex('{' .. B .. '^{dt}-1 \\over \\, dt}'):shift(to_place)
+  scene:play(m.Transform(tttd[3], numerator[1]), m.Transform(tttd[4], numerator[2]),
+    m.Transform(ratio[5], numerator[3]), m.Transform(one, numerator[4]), stretcher:animate():stretch(0.9, 1))
   scene:wait(2)
 
   -- Ask about dt -> 0
@@ -166,8 +175,8 @@ function E.play(scene, opts)
     m.Rectangle({ stroke_color = m.GREEN, stroke_width = 2 }),
     m.Rectangle({ stroke_color = m.YELLOW, stroke_width = 2 }),
   }
-  rects[1]:replace(m.VGroup(lp, rp, dt_to_zero), { stretch = true }):scale(1.1)
-  rects[2]:replace(extracted, { stretch = true }):scale(1.1)
+  rects[1]:replace(m.VGroup(lp, rp, fraction_box, dt_to_zero), nil, true):scale(1.1)
+  rects[2]:replace(extracted, nil, true):scale(1.1)
   scene:play(m.Create(rects[1]))
   scene:wait(2)
   scene:play(m.ReplacementTransform(rects[1]:copy(), rects[2]))

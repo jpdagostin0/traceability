@@ -24,6 +24,9 @@ return function(scene)
   group:arrange(m.RIGHT)
   group:set_width(m.FRAME_WIDTH - m.LARGE_BUFF)
   group:next_to(staging:get_pi_creatures(), m.UP, 2 * m.LARGE_BUFF)
+  -- Centred like manim's (its creature row is centred; this one leans
+  -- right, which pushed the 42 term out of the frame).
+  group:set_x(0)
   lhs[2]:set_color(m.YELLOW)
   for _, part in ipairs(rhs_list) do
     part[4]:set_color(m.YELLOW)

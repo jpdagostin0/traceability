@@ -19,7 +19,7 @@ return function(scene)
   local deriv = m.VGroup(eq[1], eq[2], eq[3], eq[4], eq[5], eq[6], eq[7])
   local exponent = m.VGroup(eq[11], eq[12])
   local circle = m.Circle({ color = m.YELLOW })
-  circle:replace(exponent, { stretch = true })
+  circle:replace(exponent, nil, true)
   circle:scale(1.5)
 
   staging:teacher_says('Think of the \\\\ chain rule')
