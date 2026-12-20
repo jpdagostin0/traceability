@@ -13,6 +13,8 @@
 -- chapter is one ThreeDScene: the 2D scenes look straight down, the spin
 -- shots orbit in 3D.
 local m = require 'manim'
+-- Made with 2020+ manim: TeacherStudentsScene's frame is GREY_E.
+m.config.teacher_students_background = m.GREY_E
 
 local scene = m.ThreeDScene({ title = 'A quick trick for computing eigenvalues', fit = 'contain' })
 scene:describe('The eigenvalues of a 2 by 2 matrix read straight off it: their mean m is the mean of the '

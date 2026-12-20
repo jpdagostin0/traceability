@@ -12,6 +12,8 @@
 -- The video mixes flat scenes with 3D ones, so it is one ThreeDScene whose
 -- flat parts look straight down (parts/common.lua).
 local m = require 'manim'
+-- Made with 2020+ manim: TeacherStudentsScene's frame is GREY_E.
+m.config.teacher_students_background = m.GREY_E
 
 local scene = m.ThreeDScene({ title = 'Multiple integrals and change of variables', fit = 'contain' })
 

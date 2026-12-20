@@ -607,6 +607,19 @@ function M.TeacherStudents(scene, opts)
   s.teacher:look_at(s.students.submobjects[#s.students.submobjects].eyes)
   for _, student in ipairs(s.students.submobjects) do student:look_at(s.teacher.eyes) end
   s.creatures = M.VGroup(s.students, s.teacher)
+  -- manim's TeacherStudentsScene has filled its frame GREY_E (DARKER_GREY)
+  -- since December 2019; the earlier videos' was black (no backing).
+  local background = opts.background_color
+  if background == nil then background = M.config.teacher_students_background end
+  if scene and background and background ~= false then
+    s.background = M.FullScreenFadeRectangle({ fill_color = background, fill_opacity = 1 })
+    -- Behind everything, a little below the plane (a ThreeDScene's flat
+    -- content on it would z-fight).
+    s.background:shift(M.IN * 0.05)
+    scene:remove(s.background)
+    table.insert(scene.mobjects, 1, s.background)
+    scene:_checkpoint()
+  end
   return s
 end
 
