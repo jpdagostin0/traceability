@@ -1,14 +1,19 @@
-% Adapted from 3Blue1Brown's "Cramer's rule, explained geometrically"
-% (Essence of Linear Algebra, chapter 12; scenes in _2018/cramer.py of
-% github.com/3b1b/videos). CC BY-NC-SA 4.0, see demos/LICENSE.
+% Chapter text: a textbook chapter on Cramer's rule, read beside a port of
+% 3Blue1Brown's "Cramer's rule, explained geometrically" (Essence of Linear
+% Algebra, chapter 12; scenes in _2018/cramer.py of github.com/3b1b/videos).
+% The scene (parts/) ports that file's scenes and narration.vtt is the
+% video's captions retimed onto it. The text, proofs, examples and exercises
+% are our own. CC BY-NC-SA 4.0, see demos/LICENSE.
 %
-% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}
-% where a section name repeats), so the reader scrolls it into view while the
-% scene plays that section; an anchor right after a \section heading shows in
-% the heading. Figure times are scene seconds, checked against real-GPU
-% frames (`just chapter-check`).
+% Coarse video anchors: each (sub)section the video covers starts with
+% \atsection{<timeline section>}; sections the video does not cover (the
+% algebraic proof, the inverse formula, cost, applications, the exercise
+% set) have none, and the reader skips them while it follows the video.
+% Figure times are scene seconds, checked against real-GPU frames
+% (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
+\usepackage{amsthm}
 
 \title{Cramer's Rule, Explained Geometrically}
 \author{Essence of Linear Algebra, Chapter 12}
@@ -17,33 +22,36 @@
 \begin{document}
 \maketitle
 
-\atsection{Opening quote}
-``Computers are useless. They can only give you answers,'' Picasso is
-supposed to have said. This chapter is about a method for solving linear
-systems that no computer should use, and that is worth learning anyway,
-because of what it shows about why the answers are what they are.
+A square linear system $A\mathbf{x} = \mathbf{b}$ with $\det A \ne 0$ has
+exactly one solution. Cramer's rule writes that solution down in closed form:
+each unknown is a quotient of two determinants. As an algorithm it is slow,
+and nobody solves large systems with it. Its value lies elsewhere. It shows
+that the solution depends on the data through ratios of polynomials, it gives
+a formula for the inverse matrix, and, read geometrically, it ties together
+the two pictures of the earlier chapters: a system as a transformation
+(Chapter~7) and the determinant as the factor by which areas and volumes
+scale (Chapter~6). That geometric reading is the subject of this chapter.
 
-\section{Why study a slow method?}\label{sec:why}
-\atsection{Leave it to computers}
+Notation: $A$ is an $n\times n$ matrix with columns
+$\mathbf{a}_1, \dots, \mathbf{a}_n$, $\mathbf{e}_1, \dots, \mathbf{e}_n$ are
+the standard basis vectors ($\hat\imath, \hat\jmath, \hat k$ when $n \le 3$),
+and $[\,\mathbf{u}_1\ \cdots\ \mathbf{u}_n\,]$ is the matrix with the given
+columns.
 
-Chapter 7 treated linear systems of equations geometrically but said little
-about how to actually compute their solutions. Number crunching is usually
-left to machines.
-
-\atsection{A computer}
-A computer will solve a system like
-\[
-  \begin{aligned}
-    4x - 8y + 3z &= -3 \\ 2x - 5z &= 9 \\ 7x - y + 6z &= 2
-  \end{aligned}
-\]
-in an instant. Still, working through a computational method by hand is a
-good test of understanding: it is where the ideas have to produce numbers.
-
+\section{The rule at a glance}\label{sec:glance}
 \atsection{Cramer's rule}
-The method here is \emph{Cramer's rule}, which writes each unknown as a
-ratio of two determinants. For the system above, for instance, it gives
-$x = 500/350 = 10/7$.
+
+\begin{definition}[Column replacement]\label{def:replace}
+For an $n\times n$ matrix $A$ and a vector $\mathbf{b}$ of $\mathbb{R}^n$,
+$A_i(\mathbf{b})$ (or just $A_i$) denotes the matrix $A$ with its $i$-th column
+replaced by $\mathbf{b}$.
+\end{definition}
+
+Cramer's rule (Theorem~\ref{thm:cramer} below) says that when
+$\det A \ne 0$, the solution of $A\mathbf{x} = \mathbf{b}$ is
+$x_i = \det A_i/\det A$: the denominator is always the determinant of the
+system's matrix, and the numerator is the same determinant with the column
+of the unknown replaced by the right-hand side (Figure~\ref{fig:preview}).
 
 \begin{figure}
   \centering
@@ -53,81 +61,101 @@ $x = 500/350 = 10/7$.
   \label{fig:preview}
 \end{figure}
 
-\atsection{Prerequisites}
-The background needed is determinants (Chapter 6), a little about dot
-products (Chapter 9) and linear systems (Chapter 7).
+\begin{example}\label{ex:preview}
+For the system
+\begin{equation*}
+  \begin{aligned}
+    4x - 8y + 3z &= -3 \\ 2x - 5z &= 9 \\ 7x - y + 6z &= 2
+  \end{aligned}
+\end{equation*}
+the matrix has determinant $350$. Replacing its first column by
+$(-3, 9, 2)$ gives a determinant of $500$, so $x = 500/350 = 10/7$; the
+same recipe gives $y = 220/350 = 22/35$ and $z = -430/350 = -43/35$.
+\end{example}
 
+\subsection{Is it a good method?}\label{sec:efficiency}
 \atsection{Not the most efficient}
-It should be said at once that Cramer's rule is not a good way to compute.
 
-\atsection{Gaussian elimination}
-Gaussian elimination is always faster. Each determinant of an
-$n\times n$ matrix costs about as much as solving the whole system by
-elimination, and the rule needs $n + 1$ of them.
+Not for computing. Gaussian elimination solves an $n\times n$ system in about
+$\frac23 n^3$ arithmetic operations. Cramer's rule needs $n + 1$
+determinants, and each one, computed efficiently, costs about as much as
+the whole elimination; computed by cofactor expansion it costs about $n!$
+operations, which is hopeless already for $n = 20$. The rule is also less
+stable numerically. Its uses are theoretical: closed-form solutions of small
+systems, formulas for how the solution changes with the data, and the
+explanation of \emph{why} the solution is what it is.
 
-\atsection{Why learn it?}
-Why learn it, then? It is a cultural excursion with real benefits: it ties
-determinants and linear systems together in one picture, which consolidates
-both, and the final result is simply beautiful to think about, far more so
-than elimination. It also has theoretical uses: it shows at a glance that
-the solution depends on the entries of the system through ratios of
-polynomials.
-
-\section{A system as a puzzle}\label{sec:puzzle}
+\section{A system as a transformation}\label{sec:system}
 \atsection{Two equations, two unknowns}
 
-The setting is a linear system, here with two unknowns $x$ and $y$ and two
-equations. The scene's example is
+Consider the system
 \begin{equation}\label{eq:system1}
   \begin{aligned} 3x + 2y &= -4 \\ -x + 2y &= -2. \end{aligned}
 \end{equation}
-
-\atsection{Larger systems}
-Everything below works for any number of unknowns, as long as there are as
-many equations as unknowns; two dimensions are simply easier to picture.
-
-\atsection{As a matrix}
-As in Chapter 7, the system is a matrix equation: a known matrix applied to
-an unknown vector,
-\[
+Collecting the coefficients into a matrix turns it into a single equation,
+\begin{equation*}
   \begin{bmatrix} 3 & 2 \\ -1 & 2 \end{bmatrix}
-  \begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} -4 \\ -2 \end{bmatrix}.
-\]
+  \begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} -4 \\ -2 \end{bmatrix},
+\end{equation*}
+and everything below works the same way for $n$ equations in $n$ unknowns.
 
+\begin{definition}[Square linear system]\label{def:system}
+A \emph{square linear system} is an equation $A\mathbf{x} = \mathbf{b}$ with
+$A$ a known $n\times n$ matrix, $\mathbf{b}$ a known vector of $\mathbb{R}^n$,
+and $\mathbf{x}$ the unknown vector of $\mathbb{R}^n$.
+\end{definition}
+
+\subsection{The geometric question}\label{sec:question}
 \atsection{The output vector}
-The output of the transformation is known, $(-4, -2)$.
 
-\atsection{Columns}
-The matrix's columns say how it acts: $\hat\imath$ lands on $(3, -1)$ and
-$\hat\jmath$ on $(2, 2)$.
-
-\atsection{Which input?}
-So the system is a puzzle: which input vector $(x, y)$ lands on $(-4, -2)$?
-
-\atsection{A linear combination}
-Equivalently, the known output is the combination $x$ times the first
-column plus $y$ times the second, and the task is to find the weights:
-\[
+Read $A$ as a transformation. The right-hand side $\mathbf{b}$ is a known
+output, the columns of $A$ say where the basis vectors land ($\hat\imath$ on
+$(3, -1)$ and $\hat\jmath$ on $(2, 2)$ in \eqref{eq:system1}), and the
+system asks: \emph{which input vector lands on $\mathbf{b}$?} Since
+$A\mathbf{x} = x_1\mathbf{a}_1 + \dots + x_n\mathbf{a}_n$, the same question
+asks for the weights that combine the columns into $\mathbf{b}$:
+\begin{equation*}
   x\begin{bmatrix} 3 \\ -1 \end{bmatrix} + y\begin{bmatrix} 2 \\ 2 \end{bmatrix}
   = \begin{bmatrix} -4 \\ -2 \end{bmatrix}.
-\]
+\end{equation*}
 
+\subsection{When is there exactly one solution?}\label{sec:unique}
 \atsection{Zero determinant}
-What kind of answer to expect depends on the determinant. If it is zero,
-the transformation squashes the plane onto a line or a point, and either no
-input reaches the output or infinitely many do. The scene's example
+
+\begin{theorem}[Solvability]\label{thm:solvable}
+For an $n\times n$ matrix $A$ the following are equivalent:
+\begin{enumerate}
+  \item $\det A \ne 0$;
+  \item $A\mathbf{x} = \mathbf{b}$ has exactly one solution for every
+    $\mathbf{b}$;
+  \item $A$ is invertible, and the solution is $\mathbf{x} = A^{-1}\mathbf{b}$.
+\end{enumerate}
+If $\det A = 0$, then for each $\mathbf{b}$ there is either no solution or
+infinitely many.
+\end{theorem}
+
+\begin{proof}[Sketch]
+If $\det A = 0$, the transformation flattens $\mathbb{R}^n$ onto a subspace
+of lower dimension (Chapter~6): its column space is not everything, so some
+$\mathbf{b}$ are missed, and its null space contains a nonzero $\mathbf{n}$,
+so a solution $\mathbf{x}$, when there is one, comes with infinitely many
+others $\mathbf{x} + t\mathbf{n}$. If $\det A \ne 0$, nothing is flattened,
+$A$ has an inverse transformation (Chapter~7), and
+$\mathbf{x} = A^{-1}\mathbf{b}$ is the only input that lands on
+$\mathbf{b}$.
+\end{proof}
+
+\begin{example}\label{ex:singular}
 $\begin{bmatrix} 3 & -2 \\ 1 & -2/3 \end{bmatrix}$ has determinant
-$-2 + 2 = 0$: it flattens the plane onto the line through $(3, 1)$, which
-$(1, 2)$ is not on, so no input reaches $(1, 2)$.
+$3\cdot(-\frac23) - (-2)\cdot 1 = 0$: its second column is $-\frac23$ times
+the first, so it flattens the plane onto the line through $(3, 1)$. The
+output $(1, 2)$ is not on that line, so no input reaches it; the output
+$(6, 2)$ is, and is reached by every input on a whole line.
+\end{example}
 
-\pgproblem{singular-cramer}
-
-\atsection{Nonzero determinant}
-This chapter assumes a nonzero determinant. Then the outputs still fill the
-whole plane, every input lands on exactly one output, and every output
-comes from exactly one input. For \eqref{eq:system1},
-$\det = 3\cdot 2 - 2\cdot(-1) = 8$, so there is exactly one answer
-(Figure~\ref{fig:puzzle}).
+For \eqref{eq:system1}, $\det A = 3\cdot 2 - 2\cdot(-1) = 8 \ne 0$, so there is
+exactly one answer (Figure~\ref{fig:puzzle}). From now on we assume
+$\det A \ne 0$.
 
 \begin{figure}
   \centering
@@ -138,32 +166,24 @@ $\det = 3\cdot 2 - 2\cdot(-1) = 8$, so there is exactly one answer
   \label{fig:puzzle}
 \end{figure}
 
-\section{A tempting idea that fails}\label{sec:dot}
+\section{Coordinates as dot products}\label{sec:dot}
 \atsection{Wrong, but helpful}
 
-A first idea is wrong, but it points in the right direction.
+The coordinates of a vector $\mathbf{x}$ are its dot products with the basis
+vectors: $x_i = \mathbf{e}_i\cdot\mathbf{x}$. After the transformation, the
+images of both are known: $A\mathbf{e}_i = \mathbf{a}_i$ is a column, and
+$A\mathbf{x} = \mathbf{b}$. If the transformation kept dot products, then
+$x_i = \mathbf{a}_i\cdot\mathbf{b}$ and the system would be solved by $n$ dot
+products. For most matrices this is false.
 
-\atsection{Coordinates as dot products}
-The $x$ coordinate of the unknown input $\mathbf{v}$ is its dot product with
-the first basis vector $(1, 0)$, and the $y$ coordinate is its dot product
-with $(0, 1)$.
-
-\atsection{Transformed dot products?}
-After the transformation, all three vectors are known: $A\hat\imath$ and
-$A\hat\jmath$ are the columns, and $A\mathbf{v}$ is the output. If the dot
-products of the transformed vectors were still $x$ and $y$, the system would
-be solved by two dot products.
-
-\atsection{Not at all true}
-Unfortunately that is false for almost every transformation.
-
-\atsection{Dot products change}
-Dot products are usually changed by a transformation. In the scene,
-$\vec v = (1, 2)$ and $\vec w = (2, 1)$ point roughly the same way, with
-$\vec v\cdot\vec w = 4$. The matrix
-$\begin{bmatrix} 2 & -5/3 \\ -5/3 & 2 \end{bmatrix}$ pulls them apart, to
-$(-4/3, 7/3)$ and $(7/3, -4/3)$, whose dot product is
-$-56/9 \approx -6.2$: even the sign changed (Figure~\ref{fig:dotchange}).
+\begin{example}\label{ex:dotchange}
+$\mathbf{v} = (1, 2)$ and $\mathbf{w} = (2, 1)$ have dot product $4$. The
+matrix $\begin{bmatrix} 2 & -5/3 \\ -5/3 & 2 \end{bmatrix}$ sends them to
+$(-4/3, 7/3)$ and $(7/3, -4/3)$, whose dot product is $-56/9 \approx -6.2$:
+even the sign changed (Figure~\ref{fig:dotchange}). And
+$\begin{bmatrix} 2 & 2 \\ 0 & -1\end{bmatrix}$ sends the perpendicular
+$\hat\imath, \hat\jmath$ to $(2, 0)$ and $(2, -1)$, with dot product $4$.
+\end{example}
 
 \begin{figure}
   \centering
@@ -173,52 +193,53 @@ $-56/9 \approx -6.2$: even the sign changed (Figure~\ref{fig:dotchange}).
   \label{fig:dotchange}
 \end{figure}
 
-\atsection{Perpendicular no more}
-Perpendicular vectors, with dot product $0$, usually stop being
-perpendicular. The matrix $\begin{bmatrix} 2 & 2 \\ 0 & -1\end{bmatrix}$ sends
-$\hat\imath$ and $\hat\jmath$ to $(2, 0)$ and $(2, -1)$, whose dot product is
-$4$. Most transformations stretch vectors, and dot products tend to grow.
-
-\begin{exercise}
-Check the numbers in the last two paragraphs: apply
-$\begin{bmatrix} 2 & -5/3 \\ -5/3 & 2 \end{bmatrix}$ to $(1, 2)$ and
-$(2, 1)$ and compute the new dot product; then compute the dot product of
-the columns of $\begin{bmatrix} 2 & 2 \\ 0 & -1\end{bmatrix}$.
-\begin{solution}
-$(1, 2)\mapsto(2 - 10/3,\ -5/3 + 4) = (-4/3, 7/3)$ and
-$(2, 1)\mapsto(4 - 5/3,\ -10/3 + 2) = (7/3, -4/3)$. Their dot product is
-$-28/9 - 28/9 = -56/9$, against $1\cdot 2 + 2\cdot 1 = 4$ before. The columns
-$(2, 0)$ and $(2, -1)$ have dot product $4 \ne 0$.
-\end{solution}
-\end{exercise}
-
+\subsection{Orthogonal matrices}\label{sec:orthonormal}
 \atsection{Orthonormal}
-The transformations that do preserve every dot product have a name:
-\emph{orthonormal}. They keep the basis vectors perpendicular and of unit
-length, so their columns are perpendicular unit vectors.
 
-\atsection{Rotations}
-Rotations are the main example (reflections are the others): rigid motions
-with no stretching, squishing or shearing.
+\begin{definition}[Orthogonal matrix]\label{def:orthogonal}
+A square matrix $Q$ is \emph{orthogonal} (the transformation is
+\emph{orthonormal}) if its columns are unit vectors that are perpendicular to
+each other, that is $Q^{\mathsf T}Q = I$.
+\end{definition}
 
-\atsection{An orthonormal system}
-For an orthonormal matrix the tempting idea works. The scene uses the
-rotation by $30^\circ$,
-\[
-  \begin{bmatrix} \cos 30^\circ & -\sin 30^\circ \\
-    \sin 30^\circ & \cos 30^\circ \end{bmatrix}
-  \begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} 1 \\ 2 \end{bmatrix}.
-\]
+\begin{proposition}\label{prop:orthogonal}
+$Q$ preserves every dot product, $Q\mathbf{v}\cdot Q\mathbf{w} =
+\mathbf{v}\cdot\mathbf{w}$, exactly when $Q$ is orthogonal.
+\end{proposition}
 
-\atsection{Back to the input}
-Dotting the output with each column gives the same numbers as dotting the
-unknown input with each basis vector, and those are its coordinates.
+\begin{proof}
+Write the dot product as a matrix product,
+$\mathbf{v}\cdot\mathbf{w} = \mathbf{v}^{\mathsf T}\mathbf{w}$. Then
+$Q\mathbf{v}\cdot Q\mathbf{w} = \mathbf{v}^{\mathsf T}(Q^{\mathsf T}Q)\mathbf{w}$,
+which equals $\mathbf{v}^{\mathsf T}\mathbf{w}$ for all $\mathbf{v},
+\mathbf{w}$ if $Q^{\mathsf T}Q = I$. Conversely, the $(i, j)$ entry of
+$Q^{\mathsf T}Q$ is $Q\mathbf{e}_i\cdot Q\mathbf{e}_j$; if dot products are
+preserved this is $\mathbf{e}_i\cdot\mathbf{e}_j$, the $(i, j)$ entry of $I$.
+\end{proof}
 
-\atsection{x and y as dot products}
-So $x$ is the first column dotted with the output and $y$ the second column
-dotted with the output:
-$x = 0.866 + 0.5\cdot 2 \approx 1.87$ and
-$y = -0.5 + 0.866\cdot 2 \approx 1.23$ (Figure~\ref{fig:ortho}).
+Rotations and reflections are the orthogonal transformations of the plane:
+rigid motions with no stretching, squishing or shearing. For them the
+tempting idea works.
+
+\begin{corollary}\label{cor:orthogonal-solve}
+If $Q$ is orthogonal, the solution of $Q\mathbf{x} = \mathbf{b}$ is
+$x_i = \mathbf{q}_i\cdot\mathbf{b}$, that is $\mathbf{x} = Q^{\mathsf T}\mathbf{b}$.
+\end{corollary}
+
+\begin{proof}
+$x_i = \mathbf{e}_i\cdot\mathbf{x} = Q\mathbf{e}_i\cdot Q\mathbf{x} =
+\mathbf{q}_i\cdot\mathbf{b}$ by Proposition~\ref{prop:orthogonal}.
+\end{proof}
+
+\begin{example}\label{ex:rotation}
+The rotation by $30^\circ$ has columns
+$\mathbf{q}_1 = (\cos 30^\circ, \sin 30^\circ) \approx (0.866, 0.5)$ and
+$\mathbf{q}_2 = (-\sin 30^\circ, \cos 30^\circ) \approx (-0.5, 0.866)$. The input
+that lands on $(1, 2)$ has
+$x = \mathbf{q}_1\cdot(1, 2) = \frac{\sqrt3}{2} + 1 \approx 1.87$ and
+$y = \mathbf{q}_2\cdot(1, 2) = \sqrt3 - \frac12 \approx 1.23$
+(Figure~\ref{fig:ortho}).
+\end{example}
 
 \begin{figure}
   \centering
@@ -229,24 +250,35 @@ $y = -0.5 + 0.866\cdot 2 \approx 1.23$ (Figure~\ref{fig:ortho}).
   \label{fig:ortho}
 \end{figure}
 
-\pgproblem{orthonormal-solve}
+The lesson for the general case: look for a geometric description of the
+coordinates of $\mathbf{x}$ that changes under $A$ in a \emph{predictable}
+way. Dot products do not; areas do.
 
-\section{Coordinates as areas}\label{sec:areas}
+\section{Coordinates as signed areas and volumes}\label{sec:areas}
 \atsection{A super specific case}
 
-Why bring this up if it fails in general? Because it says what to look for:
-a geometric description of an input's coordinates that changes in a
-\emph{predictable} way under the transformation. Someone who has been
-thinking about determinants might find one.
+\begin{lemma}[Coordinates as areas]\label{lem:area}
+For $\mathbf{x} = (x, y)$ in $\mathbb{R}^2$,
+\begin{equation}\label{eq:area}
+  \begin{aligned}
+  y &= \det[\,\hat\imath\ \ \mathbf{x}\,] = \det\begin{bmatrix} 1 & x \\ 0 & y \end{bmatrix},\\
+  x &= \det[\,\mathbf{x}\ \ \hat\jmath\,] = \det\begin{bmatrix} x & 0 \\ y & 1 \end{bmatrix}.
+  \end{aligned}
+\end{equation}
+\end{lemma}
 
-\atsection{y as an area}
-Take the parallelogram spanned by $\hat\imath$ and the unknown input
-$\mathbf{v} = (x, y)$.
+\begin{proof}
+Both are triangular matrices, whose determinants are the products of the
+diagonal entries: $1\cdot y$ and $x\cdot 1$.
+\end{proof}
 
-\atsection{Area}
-Its base, $\hat\imath$, has length $1$, and its height above that base is
-the $y$ coordinate of $\mathbf{v}$, so its area is $y$
-(Figure~\ref{fig:area}). It is a roundabout way to describe a coordinate.
+Geometrically: the parallelogram spanned by $\hat\imath$ and $\mathbf{x}$ has
+base $1$ and height $|y|$, so its area is $|y|$ (Figure~\ref{fig:area}). The
+determinant is the \emph{signed} area: positive when the turn from
+$\hat\imath$ to $\mathbf{x}$ is counterclockwise, which is exactly when
+$y > 0$. So the signed area is $y$ itself. The order matters: the second
+formula puts $\mathbf{x}$ first, so that the turn from $\mathbf{x}$ to
+$\hat\jmath$ is counterclockwise exactly when $x > 0$.
 
 \begin{figure}
   \centering
@@ -256,36 +288,21 @@ the $y$ coordinate of $\mathbf{v}$, so its area is $y$
   \label{fig:area}
 \end{figure}
 
-\atsection{Run with me}
-It is an odd way to talk about coordinates, but it is about to pay off.
-
-\atsection{Signed area}
-More precisely, use the \emph{signed} area, as in the determinant chapter,
-with $\hat\imath$ as the first of the two vectors. Then an input with a
-negative $y$ coordinate gives a negative area, and in all cases
-\begin{equation}\label{eq:area-y}
-  \det\begin{bmatrix} 1 & x \\ 0 & y \end{bmatrix} = y .
-\end{equation}
-
 \pgproblem{negative-y-orientation}
 
-\atsection{x as an area}
-Symmetrically, the parallelogram spanned by $\mathbf{v}$ and $\hat\jmath$,
-in that order, has signed area $x$:
-$\det\begin{bmatrix} x & 0 \\ y & 1\end{bmatrix} = x$.
-
+\subsection{Three dimensions}\label{sec:volumes}
 \atsection{z as a dot product}
-The idea extends to three dimensions. Normally the $z$ coordinate of a
-vector is its dot product with $\hat k$.
 
-\atsection{The input parallelepiped}
-Instead, take the parallelepiped spanned by $\hat\imath$, $\hat\jmath$ and
-the vector.
-
-\atsection{Top view, side view}
-Its base is the unit square on $\hat\imath$ and $\hat\jmath$, of area $1$,
-so its volume equals its height, which is the vector's $z$ coordinate
-(Figure~\ref{fig:volume}).
+In space, the parallelepiped on $\hat\imath$, $\hat\jmath$ and
+$\mathbf{x} = (x, y, z)$ has the unit square as its base and height $|z|$, so
+its volume is $|z|$, and its signed volume is $z$ (Figure~\ref{fig:volume}).
+In the same way every coordinate is a signed volume, with $\mathbf{x}$ in the
+slot of the basis vector it replaces:
+\begin{equation*}
+  x = \det[\,\mathbf{x}\ \ \hat\jmath\ \ \hat k\,],\quad
+  y = \det[\,\hat\imath\ \ \mathbf{x}\ \ \hat k\,],\quad
+  z = \det[\,\hat\imath\ \ \hat\jmath\ \ \mathbf{x}\,].
+\end{equation*}
 
 \begin{figure}
   \centering
@@ -296,64 +313,57 @@ so its volume equals its height, which is the vector's $z$ coordinate
   \label{fig:volume}
 \end{figure}
 
-\atsection{Coordinates as volumes}
-Likewise each coordinate is the volume of the parallelepiped spanned by the
-vector together with all the basis vectors except the one for that
-coordinate, with the vector in that coordinate's slot.
+\begin{lemma}[Coordinates as volumes]\label{lem:volume}
+For every $\mathbf{x}$ in $\mathbb{R}^n$ and every $i$,
+$x_i = \det I_i(\mathbf{x})$, where $I_i(\mathbf{x})$ is the identity matrix
+with its $i$-th column replaced by $\mathbf{x}$.
+\end{lemma}
 
-\atsection{Signed volume}
-Again the volume must be signed, using the right-hand rule, so the order of
-the three vectors matters and negative coordinates come out negative:
-\[
-  x = \det\bigl[\,\mathbf{v}\ \ \hat\jmath\ \ \hat k\,\bigr],\quad
-  y = \det\bigl[\,\hat\imath\ \ \mathbf{v}\ \ \hat k\,\bigr],\quad
-  z = \det\bigl[\,\hat\imath\ \ \hat\jmath\ \ \mathbf{v}\,\bigr].
-\]
+\begin{proof}
+Expand $\det I_i(\mathbf{x})$ along its $i$-th row. That row is
+$\mathbf{e}_i^{\mathsf T}$ with $x_i$ in place of the $1$ in column $i$, so
+its only nonzero entry is $x_i$, on the diagonal; the complementary minor is
+the identity of size $n - 1$, with determinant $1$. So
+$\det I_i(\mathbf{x}) = x_i$.
+\end{proof}
 
 \begin{figure}
   \centering
   \pview[time=483.5, width=0.85]
-  \caption{Coordinates as signed volumes: $x$ is the determinant of the matrix with
-    columns $(x, y, z)$, $\hat\jmath$ and $\hat k$, the signed volume of
-    the parallelepiped they span.}
+  \caption{Coordinates as signed volumes: $x$ is the determinant of the
+    matrix with columns $(x, y, z)$, $\hat\jmath$ and $\hat k$, the signed
+    volume of the parallelepiped they span.}
   \label{fig:signedvol}
 \end{figure}
 
-\section{Let the matrix act}\label{sec:act}
+\section{Letting the matrix act}\label{sec:act}
 \atsection{Areas scale by det(A)}
 
-Why describe coordinates this way? Under a transformation these areas do
-not stay the same, but they change predictably. This is the central fact
-about determinants: \emph{every} area is multiplied by the same factor,
-$\det A$. For the rest of the chapter the scene uses
-\[
-  A = \begin{bmatrix} 2 & -1 \\ 0 & 1 \end{bmatrix},\qquad
-  \mathbf{v} = \begin{bmatrix} 3 \\ 2 \end{bmatrix},\qquad
-  A\mathbf{v} = \begin{bmatrix} 4 \\ 2 \end{bmatrix},\qquad \det A = 2,
-\]
-pretending that only $A$ and the output $(4, 2)$ are known.
+The point of describing coordinates by areas is that a linear
+transformation changes \emph{every} area by the same factor, $\det A$
+(Chapter~6). In algebraic form this is the product rule
+$\det(AB) = \det A\,\det B$.
 
+\subsection{Solving for one coordinate}\label{sec:solve-y}
 \atsection{This parallelogram}
-Look at the parallelogram spanned by the first column of $A$, $(2, 0)$,
-where $\hat\imath$ lands, and the output $(4, 2)$, where $\mathbf{v}$ lands.
-What is its area?
 
-\atsection{Scaled by det(A)}
-It is the image of the parallelogram spanned by $\hat\imath$ and
-$\mathbf{v}$, whose area was $y$. So its area is $\det A\cdot y$.
-
-\atsection{Solve for y}
-Hence $y$ is this new area divided by $\det A$.
-
-\atsection{Where the input lands}
-The new area can be computed from known data alone: the output is known, so
-form the matrix whose first column is that of $A$ and whose second column is
-the output, and take its determinant:
+Take the running example
+\begin{equation*}
+  A = \begin{bmatrix} 2 & -1 \\ 0 & 1 \end{bmatrix},\qquad
+  \mathbf{b} = A\mathbf{x} = \begin{bmatrix} 4 \\ 2 \end{bmatrix},\qquad
+  \det A = 2,
+\end{equation*}
+and pretend that only $A$ and $\mathbf{b}$ are known. By
+Lemma~\ref{lem:area}, $y$ is the signed area of the parallelogram on
+$\hat\imath$ and $\mathbf{x}$. The transformation carries it to the
+parallelogram on $A\hat\imath = (2, 0)$ and $A\mathbf{x} = (4, 2)$, and
+multiplies its area by $\det A$. The new parallelogram is spanned by known
+vectors, so its area is a computable determinant:
 \begin{equation}\label{eq:solve-y}
-  y = \frac{\det\begin{bmatrix} 2 & 4 \\ 0 & 2 \end{bmatrix}}{\det A}
-    = \frac{4}{2} = 2 .
+  \det A\cdot y = \det\begin{bmatrix} 2 & 4 \\ 0 & 2 \end{bmatrix} = 4,
+  \qquad y = \frac{4}{2} = 2 .
 \end{equation}
-Using only the matrix and the output, half the system is solved
+The numerator is $A$ with its second column replaced by the output
 (Figure~\ref{fig:solve-y}).
 
 \begin{figure}
@@ -365,23 +375,18 @@ Using only the matrix and the output, half the system is solved
   \label{fig:solve-y}
 \end{figure}
 
+\subsection{The other coordinate}\label{sec:solve-x}
 \atsection{The same for x}
-The same argument gives $x$. The parallelogram spanned by $\mathbf{v}$ and
-$\hat\jmath$ has area $x$.
 
-\at{601}
-Its image is spanned by the output and the second column of $A$, and its
-area has been multiplied by $\det A$, so it is $\det A\cdot x$.
-
-\atsection{Solve for x}
-Computing that area as a determinant, with the output as the first column
-and the second column of $A$ as the second:
+The parallelogram on $\mathbf{x}$ and $\hat\jmath$ has signed area $x$. Its
+image is spanned by the output $(4, 2)$ and the second column $(-1, 1)$, in
+that order, and its area is $\det A\cdot x$:
 \begin{equation}\label{eq:solve-x}
-  x = \frac{\det\begin{bmatrix} 4 & -1 \\ 2 & 1 \end{bmatrix}}{\det A}
-    = \frac{4 + 2}{2} = 3 .
+  \det A\cdot x = \det\begin{bmatrix} 4 & -1 \\ 2 & 1 \end{bmatrix} = 6,
+  \qquad x = \frac{6}{2} = 3 .
 \end{equation}
-Again only the numbers that appear in the system were used
-(Figure~\ref{fig:solve-x}).
+Only numbers that appear in the system were used, and indeed
+$A(3, 2) = (6 - 2, 2) = (4, 2)$ (Figure~\ref{fig:solve-x}).
 
 \begin{figure}
   \centering
@@ -392,30 +397,44 @@ Again only the numbers that appear in the system were used
   \label{fig:solve-x}
 \end{figure}
 
-\section{The rule}\label{sec:rule}
-\at{638}
+\section{Cramer's rule}\label{sec:rule}
+\atsection[2]{Cramer's rule}
 
-This is \emph{Cramer's rule}.
-
-\paragraph{Theorem (Cramer's rule).} Let $A$ be an $n\times n$ matrix with
-$\det A \neq 0$, and let $A_i$ be $A$ with its $i$-th column replaced by
-$\mathbf{b}$. The unique solution of $A\mathbf{x} = \mathbf{b}$ is
+\begin{theorem}[Cramer's rule]\label{thm:cramer}
+Let $A$ be an $n\times n$ matrix with $\det A \ne 0$ and $\mathbf{b}$ a vector
+of $\mathbb{R}^n$. The unique solution of $A\mathbf{x} = \mathbf{b}$ is
 \begin{equation}\label{eq:cramer}
-  x_i = \frac{\det A_i}{\det A}, \qquad i = 1, \ldots, n.
+  x_i = \frac{\det A_i(\mathbf{b})}{\det A}, \qquad i = 1, \ldots, n.
 \end{equation}
+\end{theorem}
 
-\atsection{Plug in: x}
-As a sanity check on the example: the top determinant for $x$ is
-$4 + 2 = 6$ and the bottom one is $2$, so $x = 3$, which is indeed the first
-coordinate of the input $(3, 2)$ we started from.
+\begin{proof}
+Let $\mathbf{x}$ be the solution. Multiply $A$ by $I_i(\mathbf{x})$ column by
+column: the $j$-th column of $A\,I_i(\mathbf{x})$ is $A\mathbf{e}_j =
+\mathbf{a}_j$ for $j \ne i$, and the $i$-th is $A\mathbf{x} = \mathbf{b}$. So
+$A\,I_i(\mathbf{x}) = A_i(\mathbf{b})$. Taking determinants, with the product
+rule and Lemma~\ref{lem:volume},
+\begin{equation*}
+  \det A\cdot x_i = \det A\cdot\det I_i(\mathbf{x}) = \det A_i(\mathbf{b}),
+\end{equation*}
+and dividing by $\det A \ne 0$ gives \eqref{eq:cramer}.
+\end{proof}
 
-\atsection{Plug in: y}
-For $y$ the rule gives $4/2 = 2$, the second coordinate. Applied to the
-first system \eqref{eq:system1}, it gives
-$x = \det\begin{bmatrix} -4 & 2 \\ -2 & 2\end{bmatrix}/8 = -4/8 = -1/2$ and
-$y = \det\begin{bmatrix} 3 & -4 \\ -1 & -2\end{bmatrix}/8 = -10/8 = -5/4$;
-substituting, $3(-\tfrac12) + 2(-\tfrac54) = -4$ and
-$\tfrac12 + 2(-\tfrac54) = -2$.
+The proof is the picture in symbols. $I_i(\mathbf{x})$ is the box spanned by
+the basis vectors with $\mathbf{x}$ in slot $i$, whose signed volume is
+$x_i$; applying $A$ carries it to the box spanned by the columns with
+$\mathbf{b}$ in slot $i$, and scales its volume by $\det A$.
+
+\begin{example}\label{ex:check}
+For the running example, $x = 6/2 = 3$ and $y = 4/2 = 2$, the input $(3, 2)$
+(Figure~\ref{fig:plugin}). For \eqref{eq:system1}, with $\det A = 8$,
+\begin{align*}
+  x &= \frac{1}{8}\det\begin{bmatrix} -4 & 2 \\ -2 & 2\end{bmatrix} = -\frac12,\\
+  y &= \frac{1}{8}\det\begin{bmatrix} 3 & -4 \\ -1 & -2\end{bmatrix} = -\frac54 ;
+\end{align*}
+substituting, $3(-\frac12) + 2(-\frac54) = -4$ and
+$\frac12 + 2(-\frac54) = -2$.
+\end{example}
 
 \begin{figure}
   \centering
@@ -425,26 +444,40 @@ $\tfrac12 + 2(-\tfrac54) = -2$.
   \label{fig:plugin}
 \end{figure}
 
+\begin{corollary}[Two by two]\label{cor:twobytwo}
+If $ad - bc \ne 0$, the system $ax + by = e$, $cx + dy = f$ has the solution
+\begin{equation*}
+  x = \frac{ed - bf}{ad - bc}, \qquad y = \frac{af - ec}{ad - bc}.
+\end{equation*}
+\end{corollary}
+
 \pgproblem{cramer-2x2}
+
+\pgproblem{orthonormal-solve}
+
+\begin{remark}[When $\det A = 0$]
+The proof's identity $\det A\cdot x_i = \det A_i(\mathbf{b})$ holds for any
+solution, even when $\det A = 0$. Then it says $0 = \det A_i(\mathbf{b})$: if
+some $\det A_i(\mathbf{b}) \ne 0$, there is no solution at all. If all of them
+are $0$, the rule says nothing, and the system has no solution or infinitely
+many (Theorem~\ref{thm:solvable}).
+\end{remark}
+
+\pgproblem{singular-cramer}
 
 \section{Three dimensions and beyond}\label{sec:three}
 \atsection{Three dimensions}
 
-The case of three or more dimensions works the same way, and it is worth
-reconstructing before reading on. There is a known $3\times 3$ matrix and a
-known output, the right-hand side of the system, and the task is the input
-that lands there. The scene's system is
-\[
+In space the argument is the same with volumes. For the system
+\begin{equation*}
   \begin{bmatrix} 3 & 2 & -7 \\ 1 & 2 & -4 \\ 4 & 0 & 1 \end{bmatrix}
   \begin{bmatrix} x \\ y \\ z \end{bmatrix} =
-  \begin{bmatrix} 4 \\ 2 \\ 5 \end{bmatrix}.
-\]
-
-\atsection{Transform the parallelepiped}
-The $z$ coordinate of the input is the volume of the parallelepiped on
-$\hat\imath$, $\hat\jmath$ and the input. After the transformation, that
-parallelepiped is spanned by the first two columns and the output, and its
-volume has been multiplied by $\det A$ (Figure~\ref{fig:parallelepiped}).
+  \begin{bmatrix} 4 \\ 2 \\ 5 \end{bmatrix},
+\end{equation*}
+the $z$ coordinate of the input is the signed volume of the box on
+$\hat\imath$, $\hat\jmath$ and the input. The transformation carries it to
+the box on the first two columns and the output, and multiplies its volume
+by $\det A = 28$ (Figure~\ref{fig:parallelepiped}).
 
 \begin{figure}
   \centering
@@ -455,34 +488,280 @@ volume has been multiplied by $\det A$ (Figure~\ref{fig:parallelepiped}).
   \label{fig:parallelepiped}
 \end{figure}
 
-\atsection{Pause and ponder}
-Computing that volume as a determinant gives the rule \eqref{eq:cramer}. For
-the scene's system, $\det A = 28$ and replacing the third column by the
-output gives determinant $4$, so $z = 4/28 = 1/7$; the same recipe gives
-$x = 34/28 = 17/14$ and $y = 19/28$.
+\begin{example}\label{ex:three}
+Replacing the third column by $(4, 2, 5)$ gives determinant $4$, so
+$z = 4/28 = 1/7$; replacing the first gives $34$ and the second $19$, so
+$x = 34/28 = 17/14$ and $y = 19/28$. Check the first equation:
+$3\cdot\frac{34}{28} + 2\cdot\frac{19}{28} - 7\cdot\frac{4}{28} =
+\frac{102 + 38 - 28}{28} = 4$.
+\end{example}
+
+\pgproblem{cramer-x3}
+
+\subsection{Any dimension}\label{sec:ndim}
+\atsection{Think it through}
+
+In $n$ dimensions, the $i$-th coordinate of the input is the signed volume
+of the box spanned by the basis vectors with the input in slot $i$
+(Lemma~\ref{lem:volume}); the transformation turns it into the box spanned
+by the columns of $A$ with the output in slot $i$, and multiplies its volume
+by $\det A$. That sentence is all of Cramer's rule, and the proof of
+Theorem~\ref{thm:cramer} is its translation into matrix products.
+
+\section{The inverse matrix}\label{sec:inverse}
+
+Solving $A\mathbf{x} = \mathbf{e}_j$ gives the $j$-th column of $A^{-1}$, so
+Cramer's rule also gives a formula for the inverse.
+
+\begin{definition}[Cofactors and adjugate]\label{def:adjugate}
+The \emph{$(i, j)$ cofactor} of $A$ is $C_{ij} = (-1)^{i+j}M_{ij}$, where the
+minor $M_{ij}$ is the determinant of $A$ with row $i$ and column $j$ deleted.
+The \emph{adjugate} $\operatorname{adj}A$ is the transpose of the matrix of
+cofactors: $(\operatorname{adj}A)_{ij} = C_{ji}$.
+\end{definition}
+
+\begin{theorem}[Inverse formula]\label{thm:inverse}
+If $\det A \ne 0$, then
+$A^{-1} = \dfrac{1}{\det A}\operatorname{adj}A$.
+\end{theorem}
+
+\begin{proof}
+The $(i, j)$ entry of $A^{-1}$ is the $i$-th coordinate of the solution of
+$A\mathbf{x} = \mathbf{e}_j$, which by Cramer's rule is
+$\det A_i(\mathbf{e}_j)/\det A$. Expand $\det A_i(\mathbf{e}_j)$ along its
+$i$-th column, which is $\mathbf{e}_j$: the only nonzero entry is the $1$ in
+row $j$, so the determinant is $(-1)^{j+i}M_{ji} = C_{ji}$.
+\end{proof}
+
+\begin{example}\label{ex:inverse2}
+For $n = 2$ this is the familiar formula
+\begin{equation*}
+  \begin{bmatrix} a & b \\ c & d\end{bmatrix}^{-1}
+  = \frac{1}{ad - bc}\begin{bmatrix} d & -b \\ -c & a\end{bmatrix}.
+\end{equation*}
+For $\begin{bmatrix} 1 & 2 \\ 3 & 4\end{bmatrix}$, with determinant $-2$, the
+inverse is $\begin{bmatrix} -2 & 1 \\ 3/2 & -1/2\end{bmatrix}$.
+\end{example}
+
+\begin{example}\label{ex:inverse3}
+$A = \begin{bmatrix} 2 & 1 & 0 \\ 1 & 2 & 1 \\ 0 & 1 & 2\end{bmatrix}$ has
+$\det A = 4$ and cofactors $C_{11} = 3$, $C_{12} = -2$, $C_{13} = 1$,
+$C_{22} = 4$, $C_{23} = -2$, $C_{33} = 3$ (the matrix is symmetric, so
+$C_{ji} = C_{ij}$). Hence
+\begin{equation*}
+  A^{-1} = \frac14\begin{bmatrix} 3 & -2 & 1 \\ -2 & 4 & -2 \\ 1 & -2 & 3\end{bmatrix},
+\end{equation*}
+and the solution of $A\mathbf{x} = (1, 0, 1)$ is
+$\frac14(4, -4, 4) = (1, -1, 1)$, as Cramer's rule gives directly:
+$\det A_1 = 4$, $\det A_2 = -4$, $\det A_3 = 4$.
+\end{example}
+
+\begin{corollary}[Rational dependence on the data]\label{cor:rational}
+Each entry of $A^{-1}$, and each coordinate of the solution of
+$A\mathbf{x} = \mathbf{b}$, is a polynomial in the entries of $A$ and
+$\mathbf{b}$ divided by the polynomial $\det A$. In particular:
+\begin{enumerate}
+  \item if $A$ and $\mathbf{b}$ have integer entries and $\det A = \pm 1$, the
+    solution has integer entries;
+  \item the solution depends continuously (indeed smoothly) on $A$ and
+    $\mathbf{b}$ wherever $\det A \ne 0$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+Determinants are sums of products of entries, so numerators and denominator
+in \eqref{eq:cramer} are polynomials; a quotient of polynomials is smooth
+where the denominator is nonzero. If $\det A = \pm1$, dividing an integer by
+it gives an integer.
+\end{proof}
+
+\begin{example}\label{ex:parameter}
+The system $x + ty = 1$, $tx + y = 0$ has determinant $1 - t^2$, and for
+$t \ne \pm 1$,
+\begin{equation*}
+  x = \frac{1}{1 - t^2}, \qquad y = \frac{-t}{1 - t^2}.
+\end{equation*}
+As $t \to 1$ the two lines become parallel and the solution runs off to
+infinity: the formula shows how the system breaks down, which elimination
+with numbers does not.
+\end{example}
+
+\begin{remark}[Common mistakes]
+\begin{itemize}
+  \item Replace a \emph{column} of $A$ by $\mathbf{b}$, not a row.
+  \item Replace the column belonging to the unknown being computed: $x_2$
+    needs $A_2(\mathbf{b})$, whatever order the equations were written in.
+  \item Check $\det A \ne 0$ first; when it is $0$ the quotients are
+    meaningless (and the system has no solution or infinitely many).
+  \item Write the system so that each column of $A$ belongs to one unknown:
+    a missing term is a $0$ coefficient, as in $2x - 5z = 9$ of
+    Example~\ref{ex:preview}.
+\end{itemize}
+\end{remark}
+
+\section{Summary}\label{sec:summary}
+
+\begin{itemize}
+  \item A square system $A\mathbf{x} = \mathbf{b}$ asks which input the
+    transformation $A$ sends to $\mathbf{b}$; it has exactly one solution for
+    every $\mathbf{b}$ exactly when $\det A \ne 0$.
+  \item Dot products are not preserved by most transformations; orthogonal
+    ones ($Q^{\mathsf T}Q = I$) preserve them, and then
+    $\mathbf{x} = Q^{\mathsf T}\mathbf{b}$.
+  \item Every coordinate is a signed volume: $x_i = \det I_i(\mathbf{x})$.
+    Every signed volume is multiplied by $\det A$ under $A$.
+  \item Hence $\det A\cdot x_i = \det A_i(\mathbf{b})$, and
+    $x_i = \det A_i(\mathbf{b})/\det A$ (Cramer's rule).
+  \item Consequences: $A^{-1} = \operatorname{adj}A/\det A$, and solutions are
+    rational functions of the data. As an algorithm, elimination is
+    far faster.
+\end{itemize}
+
+\section{Applications}\label{sec:applications}
+
+\paragraph{Intersecting lines.} Two lines $a_1x + b_1y = c_1$ and
+$a_2x + b_2y = c_2$ meet in exactly one point when $a_1b_2 - a_2b_1 \ne 0$
+(they are not parallel), and Corollary~\ref{cor:twobytwo} gives the point.
+
+\paragraph{Sensitivity.} In economics and engineering a model's equilibrium
+often solves a linear system whose coefficients depend on parameters (prices,
+stiffnesses). Cramer's rule gives the equilibrium as an explicit function of
+the parameters, which can be differentiated to see how it responds; this is
+how comparative statics in economics is usually done by hand.
+
+\paragraph{Integer problems.} By Corollary~\ref{cor:rational}, integer
+matrices with determinant $\pm1$ (unimodular matrices) have integer inverses.
+They are exactly the changes of basis of the integer lattice, which matters in
+number theory, crystallography and integer programming.
+
+\section*{Exercises}
+
+\subsection*{Basic}
 
 \begin{exercise}
-Verify the solution $(x, y, z) = \bigl(\tfrac{17}{14}, \tfrac{19}{28},
-\tfrac17\bigr)$ of the three-dimensional system by substituting it into the
-three equations.
+Solve $2x + y = 5$, $x + 3y = 10$ with Cramer's rule.
 \begin{solution}
-$3\cdot\tfrac{34}{28} + 2\cdot\tfrac{19}{28} - 7\cdot\tfrac{4}{28}
-= \tfrac{102 + 38 - 28}{28} = \tfrac{112}{28} = 4$;
-$\tfrac{34}{28} + 2\cdot\tfrac{19}{28} - 4\cdot\tfrac{4}{28}
-= \tfrac{34 + 38 - 16}{28} = 2$;
-$4\cdot\tfrac{34}{28} + \tfrac{4}{28} = \tfrac{140}{28} = 5$.
+$\det A = 2\cdot 3 - 1\cdot 1 = 5$;
+$x = \det\begin{bmatrix} 5 & 1 \\ 10 & 3\end{bmatrix}/5 = 5/5 = 1$ and
+$y = \det\begin{bmatrix} 2 & 5 \\ 1 & 10\end{bmatrix}/5 = 15/5 = 3$.
 \end{solution}
 \end{exercise}
 
-\atsection{Think it through}
-Working out a generalisation yourself, and convincing yourself that and why
-it works, is where the real learning happens. In $n$ dimensions the $i$-th
-coordinate of the input is the signed volume of the parallelepiped spanned by
-the basis vectors with the input in the $i$-th slot; the transformation
-turns it into the parallelepiped of the columns of $A$ with the output in
-that slot, and multiplies its volume by $\det A$. That is all of Cramer's
+\begin{exercise}
+Solve $x + y + z = 6$, $x + 2y + 3z = 14$, $x + 4y + 9z = 36$ with Cramer's
 rule.
+\begin{solution}
+$\det A = 2$ (its columns $(1, 1, 1)$, $(1, 2, 4)$, $(1, 3, 9)$ hold the powers
+of $1, 2, 3$: a Vandermonde determinant, $(2 - 1)(3 - 1)(3 - 2) = 2$). The
+replaced determinants are $\det A_1 = 2$, $\det A_2 = 4$, $\det A_3 = 6$, so
+$(x, y, z) = (1, 2, 3)$. Check the last equation: $1 + 4\cdot 2 + 9\cdot 3 = 36$.
+\end{solution}
+\end{exercise}
 
-\pgproblem{cramer-x3}
+\begin{exercise}
+Verify Lemma~\ref{lem:area} for $\mathbf{x} = (-2, 5)$ by computing both
+determinants, and say which orientation each parallelogram has.
+\begin{solution}
+$\det\begin{bmatrix} 1 & -2 \\ 0 & 5\end{bmatrix} = 5 = y$: the turn from
+$\hat\imath$ to $\mathbf{x}$ is counterclockwise. $\det\begin{bmatrix} -2 & 0
+\\ 5 & 1\end{bmatrix} = -2 = x$: the turn from $\mathbf{x}$ to $\hat\jmath$ is
+clockwise, so the signed area is negative.
+\end{solution}
+\end{exercise}
+
+\subsection*{Conceptual}
+
+\begin{exercise}
+Without computing, explain why Cramer's rule applied to $A\mathbf{x} =
+\mathbf{a}_1$ (the right-hand side is the first column of $A$) gives
+$\mathbf{x} = \mathbf{e}_1$.
+\begin{solution}
+$A_1(\mathbf{a}_1) = A$, so $x_1 = \det A/\det A = 1$. For $i \ne 1$,
+$A_i(\mathbf{a}_1)$ has $\mathbf{a}_1$ in two columns, so its determinant is
+$0$ (a flat box) and $x_i = 0$. Geometrically, the input that lands on
+$\mathbf{a}_1$ is $\mathbf{e}_1$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Explain with signed areas why swapping the two equations of a $2\times 2$
+system does not change the solution computed by Cramer's rule, although it
+changes every determinant involved.
+\begin{solution}
+Swapping the equations swaps the rows of $A$ and of every $A_i$. Each swap
+reverses orientation and flips the sign of the determinant, and the signs
+cancel in the quotient $\det A_i/\det A$. Geometrically, the system is
+viewed in a mirror (the $x$ and $y$ axes of the output are exchanged); the
+mirror flips the sign of every area, and ratios of areas survive.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Let $Q$ be orthogonal. Show that Cramer's rule and
+Corollary~\ref{cor:orthogonal-solve} agree, by showing that
+$\det Q_i(\mathbf{b}) = \det Q\,(\mathbf{q}_i\cdot\mathbf{b})$.
+\begin{hint}
+Compute $Q^{\mathsf T}Q_i(\mathbf{b})$ and its determinant; recall
+$\det Q^{\mathsf T} = \det Q = \pm 1$.
+\end{hint}
+\begin{solution}
+$Q^{\mathsf T}Q_i(\mathbf{b})$ has columns $Q^{\mathsf T}\mathbf{q}_j =
+\mathbf{e}_j$ for $j \ne i$ and $Q^{\mathsf T}\mathbf{b}$ in column $i$, so it
+is $I_i(Q^{\mathsf T}\mathbf{b})$, with determinant
+$(Q^{\mathsf T}\mathbf{b})_i = \mathbf{q}_i\cdot\mathbf{b}$ by
+Lemma~\ref{lem:volume}. Hence $\det Q\,\det Q_i(\mathbf{b}) =
+\mathbf{q}_i\cdot\mathbf{b}$, and since $(\det Q)^2 = 1$,
+$\det Q_i(\mathbf{b})/\det Q = \mathbf{q}_i\cdot\mathbf{b}$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Challenge}
+
+\begin{exercise}
+Use Theorem~\ref{thm:inverse} to prove that $A\,\operatorname{adj}A =
+(\det A)\,I$ for every square $A$, invertible or not.
+\begin{hint}
+The $(i, i)$ entry of $A\,\operatorname{adj}A$ is the cofactor expansion of
+$\det A$ along row $i$. For $i \ne j$, the $(i, j)$ entry is the expansion of
+a determinant with two equal rows.
+\end{hint}
+\begin{solution}
+$(A\,\operatorname{adj}A)_{ij} = \sum_k a_{ik}C_{jk}$. For $i = j$ this is the
+expansion of $\det A$ along row $i$. For $i \ne j$ it is the expansion along
+row $j$ of the matrix obtained from $A$ by replacing row $j$ with row $i$,
+which has two equal rows and determinant $0$. (For invertible $A$ this is
+Theorem~\ref{thm:inverse}; the direct argument covers $\det A = 0$ too.)
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Let $A$ and $\mathbf{b}$ have integer entries and $\det A = 3$. Show that
+$3\mathbf{x}$ has integer entries, where $\mathbf{x}$ solves
+$A\mathbf{x} = \mathbf{b}$. Give a $2\times 2$ example where $\mathbf{x}$
+itself is not an integer vector.
+\begin{solution}
+$3x_i = \det A_i(\mathbf{b})$, an integer. Example:
+$A = \begin{bmatrix} 3 & 0 \\ 0 & 1\end{bmatrix}$, $\mathbf{b} = (1, 0)$, with
+$\mathbf{x} = (\frac13, 0)$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Count the multiplications Cramer's rule needs for an $n\times n$ system when
+every determinant is computed by cofactor expansion, and compare with
+elimination for $n = 10$.
+\begin{hint}
+Let $m_n$ be the number of multiplications for an $n\times n$ determinant by
+expansion; then $m_n \ge n\,m_{n-1}$.
+\end{hint}
+\begin{solution}
+$m_n \ge n\,m_{n-1}$ with $m_2 = 2$ gives $m_n \ge n!$, and the rule needs
+$n + 1$ determinants, so at least $(n + 1)\,n!$ multiplications: for
+$n = 10$, about $4\times 10^7$. Elimination needs about $\frac13 n^3 \approx
+330$ multiplications (plus as many additions). Even with determinants
+computed by elimination, Cramer's rule costs about $n + 1$ times as much as
+solving the system once.
+\end{solution}
+\end{exercise}
 
 \end{document}
