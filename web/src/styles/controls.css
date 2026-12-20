@@ -13,6 +13,13 @@
   white-space: nowrap;
 }
 
+/* Bootstrap draws button focus as a box shadow, which is turned off above:
+   keyboard focus gets the app's ring instead. */
+.btn:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 1px;
+}
+
 .btn-sm,
 .btn-group-sm > .btn {
   --bs-btn-font-size: var(--text-sm);
