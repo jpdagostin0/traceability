@@ -1,16 +1,20 @@
-% Adapted from 3Blue1Brown's vector field lessons: "Vector fields,
-% introduction" (made for Khan Academy) and the opening of "Divergence and
-% curl". The scene (parts/) is a port of the Khan Academy video, using the
-% scenes of _2015/ka_playgrounds/fluid_flow.py and _2018/div_curl.py, and
-% narration.vtt is the video's captions retimed onto it.
-% CC BY-NC-SA 4.0, see demos/LICENSE.
+% Chapter text: a textbook chapter on vector fields and their flows, read
+% beside a port of 3Blue1Brown's "Vector fields, introduction" (made for
+% Khan Academy), with the opening of "Divergence and curl"; scenes from
+% _2015/ka_playgrounds/fluid_flow.py and _2018/div_curl.py of
+% github.com/3b1b/videos. The scene (parts/) ports that video and
+% narration.vtt is its captions retimed onto it. The text, proofs, examples
+% and exercises are our own. CC BY-NC-SA 4.0, see demos/LICENSE.
 %
-% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}
-% where a section name repeats), so the reader scrolls it into view while the
-% scene plays that section. Figure times are scene seconds, checked against
-% real-GPU frames (`just chapter-check`).
+% Coarse video anchors: each (sub)section the video covers starts with
+% \atsection{<timeline section>}; sections the video does not cover
+% (gradient fields, existence of trajectories, conserved quantities, the
+% exercise set) have none, and the reader skips them while it follows the
+% video. Figure times are scene seconds, checked against real-GPU frames
+% (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
+\usepackage{amsthm}
 
 \title{Vector Fields and Flow}
 \author{Multivariable Calculus, Chapter 9}
@@ -19,83 +23,163 @@
 \begin{document}
 \maketitle
 
-\section{Functions from points to vectors}\label{sec:fields}
+The functions of the earlier chapters returned a single number for each
+point: a height, a temperature, a value $f(x, y)$. Many quantities in nature
+are not numbers but vectors. The water in a river has a velocity at every
+point, with a speed and a direction; the air around the Earth has a wind
+vector at every place; a charged particle feels an electric force whose
+size and direction depend on where it is. A function that attaches a vector
+to every point of space is a \emph{vector field}. This chapter defines vector
+fields, explains how they are drawn and how to read the drawings, singles
+out the fields that are gradients, and then turns a field into motion: a
+particle dropped into the field and carried along by its arrows traces a
+\emph{trajectory}, and all the trajectories together form the \emph{flow}
+of the field. The flow picture is the starting point of the next two
+chapters, on divergence and curl and on phase space.
+
+\section{Vector fields}\label{sec:fields}
+
+\subsection{Examples from physics}\label{sec:examples}
 \atsection{Introduce vector fields}
 
-Vector fields are everywhere in multivariable calculus, largely because they
-are everywhere in physics.
+Three kinds of vector field come up again and again.
+\begin{itemize}
+  \item \emph{Velocity fields.} In a steadily moving fluid, the velocity of
+    the fluid at the point $\mathbf{p}$ is a vector $\vec v(\mathbf{p})$. A
+    leaf floating on the water moves with that velocity wherever it is.
+  \item \emph{Force fields.} The gravitational pull of the Earth on a unit
+    mass at $\mathbf{p}$ points towards the Earth's centre and is weaker
+    farther away; the electric field $\vec E(\mathbf{p})$ is the force a unit
+    positive charge would feel at $\mathbf{p}$.
+  \item \emph{Gradient fields.} For any differentiable function $f$, the
+    gradient $\nabla f(\mathbf{p})$ (Chapter~3) is a vector at every point,
+    pointing in the direction in which $f$ increases fastest.
+\end{itemize}
+The physical fields are drawn the same way as the gradient fields of
+Chapter~3 (Figure~\ref{fig:intro}), and the same calculus applies to all of
+them.
 
-\atsection{Fluid flow}
-The velocity of a moving fluid is one: at each point of the water there is a
-velocity, a vector.
+\begin{figure}
+  \centering
+  \pview[time=12, width=0.85]
+  \caption{A vector field drawn as a grid of arrows.}
+  \label{fig:intro}
+\end{figure}
 
-\atsection{Electrodynamics}
-Electric and magnetic fields are others, as is the gravitational pull at
-each point of space.
-
+\subsection{Functions with matching input and output}\label{sec:def}
 \atsection{Same dimensions in and out}
-What these have in common is the shape of the function: its input and its
-output have the same number of dimensions. A point of the plane goes in, a
-vector of the plane comes out.
 
+What these examples share is the shape of the function: a point of the
+plane goes in and a vector of the plane comes out, or a point of space goes
+in and a vector of space comes out. Input and output have the same number of
+dimensions.
+
+\begin{definition}[Vector field]\label{def:field}
+Let $D$ be a region of $\mathbb{R}^n$. A \emph{vector field} on $D$ is a
+function $\vec F$ that assigns to each point $\mathbf{p}$ of $D$ a vector
+$\vec F(\mathbf{p})$ in $\mathbb{R}^n$. In the plane we write its components
+as $\vec F(x, y) = \bigl(P(x, y), Q(x, y)\bigr)$, or
+$\vec F = P\,\mathbf{i} + Q\,\mathbf{j}$; in space,
+$\vec F = (P, Q, R)$. The field is \emph{continuous} or
+\emph{differentiable} when its component functions are.
+\end{definition}
+
+A vector field on $\mathbb{R}^2$ is thus the same thing as a function
+$\mathbb{R}^2 \to \mathbb{R}^2$, the kind of transformation studied in
+Chapter~6. The difference is in how we look at it: a transformation moves
+points to other points, while a vector field attaches an arrow to each
+point, to be read as a velocity or a force \emph{at} that point.
+
+\begin{example}[Four basic fields]\label{ex:basic}
+\begin{itemize}
+  \item The \emph{constant field} $\vec F(x, y) = (1, 0)$ has the same arrow,
+    one unit to the right, at every point: a river flowing east at unit
+    speed.
+  \item The \emph{radial field} $\vec F(x, y) = (x, y)$ points straight away
+    from the origin at every point, and its length $\sqrt{x^2 + y^2}$ is the
+    distance to the origin.
+  \item The \emph{rotation field} $\vec R(x, y) = (-y, x)$ is the radial
+    field turned a quarter turn counterclockwise. At $(1, 0)$ it is
+    $(0, 1)$, at $(0, 1)$ it is $(-1, 0)$: every arrow is tangent to the
+    circle about the origin through its point, and the arrows circulate
+    counterclockwise.
+  \item The \emph{inverse-square field}
+    $\vec E(\mathbf{r}) = \mathbf{r}/\lvert\mathbf{r}\rvert^3$ on
+    $\mathbb{R}^3$ without the origin points away from the origin with
+    length $1/\lvert\mathbf{r}\rvert^2$. Up to a constant it is the
+    electric field of a point charge, and its negative is the gravitational
+    field of a point mass.
+\end{itemize}
+\end{example}
+
+\subsection{A running example}\label{sec:running}
 \atsection{A function of x and y}
-Our running example takes a point $(x, y)$ and returns a two-dimensional
-vector whose components both depend on $x$ and $y$:
+
+The example used throughout this chapter takes a point $(x, y)$ and returns
+a vector whose components are cubic polynomials:
 \begin{equation}\label{eq:field}
   \vec F(x, y) = \begin{bmatrix} y^3 - 9y \\ x^3 - 9x \end{bmatrix}.
 \end{equation}
+Its two components mirror each other, with the roles of $x$ and $y$
+exchanged; this symmetry is not needed for anything, but it makes the
+picture tidy. Note the crossing: the \emph{horizontal} component depends only
+on $y$ and the \emph{vertical} one only on $x$.
 
 \begin{figure}
   \centering
   \pview[time=45, width=0.85]
-  \caption{The example field: the input $(x, y)$ and the two output
-    components $y^3 - 9y$ and $x^3 - 9x$.}
+  \caption{The running example: a function that takes the point $(x, y)$
+    and returns the vector $(y^3 - 9y,\ x^3 - 9x)$.}
   \label{fig:define}
 \end{figure}
 
-\atsection{Symmetric}
-The two components mirror each other, with the roles of $x$ and $y$ swapped.
-Nothing requires this; it just makes the picture prettier.
+\section{Drawing a vector field}\label{sec:drawing}
 
+\subsection{Why a graph does not work}\label{sec:fourd}
 \atsection{Four dimensions}
-How do we picture such a function? A graph would need two axes for the
-input and two more for the output: four dimensions in all, which no drawing
-can show.
+
+For a function $f(x, y)$ with one output, the graph $z = f(x, y)$ is a
+surface in three dimensions (Chapter~1). The graph of a vector field on the
+plane would need two coordinates for the input and two more for the output:
+it is a surface in four-dimensional space, which no drawing can show
+(Figure~\ref{fig:fourd}).
 
 \begin{figure}
   \centering
   \pview[time=62, width=0.85]
-  \caption{Graphing the field would need $2 + 2 = 4$ dimensions: two for the
-    input $(x, y)$ and two for the output.}
+  \caption{A graph of the field would need $2 + 2 = 4$ dimensions: two for
+    the input $(x, y)$ and two for the output.}
   \label{fig:fourd}
 \end{figure}
 
+\subsection{Arrows on the input space}\label{sec:arrows}
 \atsection{Only the input space}
-The way out is to draw only the input space, the $xy$ plane, and to attach to
-every point the vector the function returns there, drawn as an arrow with its
-tail at the point.
 
-\textbf{Definition.} A \emph{vector field} on a region of $\mathbb{R}^n$ is
-a function $\vec F$ that assigns to each point $\mathbf{p}$ of the region a
-vector $\vec F(\mathbf{p})$ in $\mathbb{R}^n$. We picture it by drawing
-$\vec F(\mathbf{p})$ as an arrow based at $\mathbf{p}$, for $\mathbf{p}$ on a
-grid of sample points.
+The way out is to draw only the input space, the $xy$-plane, and to attach to
+each point the vector the field returns there, as an arrow whose
+\emph{tail} sits at the point. A vector is only a length and a direction;
+where it is drawn is a convention, and for a vector field the natural place
+is the point it belongs to.
 
-\section{One arrow, worked out}\label{sec:probe}
-\atsection{The input point (1, 2)}
+\begin{definition}[Picture of a vector field]\label{def:picture}
+A \emph{picture} (or \emph{plot}) of a vector field $\vec F$ on a region of
+the plane is a grid of sample points $\mathbf{p}$ with, at each sample point,
+an arrow from $\mathbf{p}$ in the direction of $\vec F(\mathbf{p})$.
+\end{definition}
 
-Take the input point $(1, 2)$, one unit right and two up.
-
-\atsection{Evaluate f(1, 2)}
-Substitute $x = 1$ and $y = 2$. Note the crossing: the first component uses
-$y$, the second uses $x$:
-\begin{equation}\label{eq:probe}
-  \vec F(1, 2) = \begin{bmatrix} 2^3 - 9 \cdot 2 \\ 1^3 - 9 \cdot 1
-  \end{bmatrix}.
-\end{equation}
-
-\atsection{Simplify}
-$2^3 - 18 = 8 - 18 = -10$ and $1 - 9 = -8$, so $\vec F(1, 2) = (-10, -8)$.
+\begin{example}[One arrow, worked out]\label{ex:probe}
+Take the input point $(1, 2)$. Substituting $x = 1$ and $y = 2$ into
+\eqref{eq:field}, and remembering that the first component uses $y$ and the
+second uses $x$,
+\begin{equation*}
+  \vec F(1, 2) = \begin{bmatrix} 2^3 - 9\cdot 2 \\ 1^3 - 9\cdot 1 \end{bmatrix}
+  = \begin{bmatrix} -10 \\ -8 \end{bmatrix}.
+\end{equation*}
+The arrow at $(1, 2)$ goes ten units left and eight down. Its length is
+$\sqrt{100 + 64} = \sqrt{164} \approx 12.81$, much larger than the window
+$-4 \le x, y \le 4$ we are looking at (Figures~\ref{fig:evaluate}
+and~\ref{fig:probe}).
+\end{example}
 
 \begin{figure}
   \centering
@@ -105,172 +189,681 @@ $2^3 - 18 = 8 - 18 = -10$ and $1 - 9 = -8$, so $\vec F(1, 2) = (-10, -8)$.
   \label{fig:evaluate}
 \end{figure}
 
-\atsection{Drawn from the origin}
-Drawn from the origin, as vectors usually are, this arrow goes ten units left
-and eight down. Its length is $\sqrt{100 + 64} = \sqrt{164} \approx 12.8$,
-far more than the window we are looking at.
-
-\atsection{Start it at the point}
-A vector is only a length and a direction; it can start anywhere. In a
-vector field each arrow starts at the input point it belongs to, so this one
-is drawn from $(1, 2)$, still ten left and eight down. A vector field is a
-statement about each place separately.
-
 \begin{figure}
   \centering
   \pview[time=179, width=0.85]
-  \caption{The true-size vector $\vec F(1, 2) = (-10, -8)$, moved from the
-    origin to start at the point $(1, 2)$; it runs far off the window.}
+  \caption{The vector $(-10, -8)$ at its true size, moved from the origin
+    to start at the point $(1, 2)$; it runs far out of the window.}
   \label{fig:probe}
 \end{figure}
 
 \pgproblem{evaluate-field}
 
-\section{Conventions for drawing a field}\label{sec:drawing}
+\subsection{Conventions for the arrows}\label{sec:conventions}
 \atsection{A vector at every point}
 
-Now repeat this at many points: on a grid, evaluate $\vec F$ and attach the
-result. Drawn at true size, the arrows are a mess. Away from the centre the
-cubes dominate; at $(3, 3)$, for instance, $\vec F = (27 - 27, 27 - 27) =
-(0, 0)$, but at $(4, 4)$ it is $(28, 28)$, an arrow nearly forty units long.
+Repeating Example~\ref{ex:probe} on a whole grid of points and drawing every
+arrow at its true size gives an unreadable picture (Figure~\ref{fig:mess}).
+The cubes in \eqref{eq:field} grow fast: at $(3, 3)$ the field is
+$(27 - 27,\ 27 - 27) = (0, 0)$, but at $(4, 4)$ it is $(28, 28)$, an arrow
+nearly $40$ units long, crossing the whole window and the arrows of every
+other point on its way.
 
 \begin{figure}
   \centering
   \pview[time=200, width=0.85]
-  \caption{The field's vectors drawn at their true lengths from grid points: long
-    arrows cross the whole picture.}
+  \caption{The field's vectors drawn at their true lengths from the grid
+    points: the long arrows cross the whole picture.}
   \label{fig:mess}
 \end{figure}
 
-\atsection{Scale them down}
-So pictures of vector fields shrink the arrows. Strictly speaking the
-picture then misrepresents the vectors, but it shows what matters at a
-glance.
-
-\atsection{All the same length}
-A second small lie is common, especially in pictures drawn by software:
-every arrow gets the same length, here $0.3$ units, whatever the true
-magnitude. Only the direction is kept. The true lengths, which vary
-enormously, are gone.
+Every picture of a vector field therefore tells a small lie about lengths.
+Three conventions are common.
+\begin{enumerate}
+  \item \emph{Uniform scaling.} Every arrow is multiplied by the same small
+    factor. Relative lengths stay correct, but a field whose size varies
+    a lot still has arrows that are too long in one place and invisible in
+    another.
+  \item \emph{Equal lengths.} Every arrow is drawn with the same length,
+    showing only the direction of $\vec F(\mathbf{p})$, that is, the unit
+    vector $\vec F(\mathbf{p})/\lvert\vec F(\mathbf{p})\rvert$ times a fixed
+    length. This is the default of much plotting software
+    (Figure~\ref{fig:same}). It hides the magnitude completely, and it
+    cannot show the points where $\vec F = \mathbf{0}$, where there is no
+    direction to draw.
+  \item \emph{Colour or capped lengths.} Arrows are nearly equal in length
+    but coloured by magnitude, or their length grows with the magnitude up
+    to a cap no longer than the grid spacing (Figures~\ref{fig:colour}
+    and~\ref{fig:capped}).
+\end{enumerate}
+In every convention the direction of each arrow is exact. Read a field
+picture for its directions; treat its lengths and colours as a rough guide to
+magnitude.
 
 \begin{figure}
   \centering
   \pview[time=249, width=0.85]
-  \caption{The field \eqref{eq:field} on a grid, every arrow shortened to
-    the same length: only the directions are shown.}
+  \caption{The field $(y^3 - 9y,\ x^3 - 9x)$ with every arrow shortened to the
+    same length: only the directions are shown.}
   \label{fig:same}
 \end{figure}
 
 \begin{exercise}
-In the equal-length picture, which way does the arrow at $(2, 0)$ point? At
-$(0, 2)$? At $(1, 1)$?
+In the equal-length picture of \eqref{eq:field}, which way does the arrow at
+$(2, 0)$ point? At $(0, 2)$? At $(1, 1)$ and at $(-1, 1)$?
 \begin{hint}
 Evaluate $\vec F$ and keep only its direction.
 \end{hint}
 \begin{solution}
-$\vec F(2, 0) = (0, 8 - 18) = (0, -10)$: straight down. $\vec F(0, 2) =
-(8 - 18, 0) = (-10, 0)$: straight left. $\vec F(1, 1) = (1 - 9, 1 - 9) =
-(-8, -8)$: down and to the left at $45^\circ$.
+$\vec F(2, 0) = (0,\ 8 - 18) = (0, -10)$: straight down.
+$\vec F(0, 2) = (8 - 18,\ 0) = (-10, 0)$: straight left.
+$\vec F(1, 1) = (-8, -8)$: down and to the left at $45^\circ$.
+$\vec F(-1, 1) = (1 - 9,\ -1 + 9) = (-8, 8)$: up and to the left at
+$45^\circ$.
 \end{solution}
 \end{exercise}
 
+\subsection{Colour for magnitude}\label{sec:colour}
 \atsection{Colour shows length}
-Colour can bring back the lost information. The next field,
-$\vec G(x, y) = 0.05\,\big(y^3 - 4y,\ x^3 - 16x\big)$, is drawn with arrows
-of nearly equal length coloured by magnitude: warm colours (red) for long
-vectors, cool (blue) for short ones. At $(3, 1)$, for instance, $\vec G =
-(-0.15, -1.05)$ has magnitude about $1.06$, while near the origin and near
-$(\pm 4, \pm 2)$ the field vanishes and the arrows are blue.
+
+The second field of the scene is
+\begin{equation}\label{eq:swirls}
+  \vec G(x, y) = \tfrac{1}{20}\bigl(y^3 - 4y,\ x^3 - 16x\bigr),
+\end{equation}
+drawn with arrows of nearly equal length coloured by magnitude: warm colours
+(red) for long vectors, cool ones (blue) for short vectors. At $(3, 1)$, for
+instance, $\vec G = (-0.15, -1.05)$, of magnitude about $1.06$. The field
+vanishes where both $y^3 - 4y = y(y - 2)(y + 2)$ and
+$x^3 - 16x = x(x - 4)(x + 4)$ are zero, that is at the nine points with
+$x \in \{0, \pm 4\}$ and $y \in \{0, \pm 2\}$; the arrows around them are
+blue.
 
 \begin{figure}
   \centering
   \pview[time=272, width=0.85]
-  \caption{A second field with its arrows coloured by magnitude: red for
-    long vectors, blue for short ones.}
+  \caption{The field $\vec G = \frac{1}{20}(y^3 - 4y,\ x^3 - 16x)$ with its arrows
+    coloured by magnitude: red for long vectors, blue for short ones.}
   \label{fig:colour}
 \end{figure}
 
+\subsection{Capped lengths}\label{sec:capped}
 \atsection{Scaled roughly in proportion}
-Another convention scales each arrow roughly in proportion to its magnitude,
-but caps the length so no arrow is longer than the spacing of the grid. The
-blue arrows shrink almost to nothing while the red ones keep their size. The
-direction of each arrow is always exact. When reading a field picture, trust
-the directions and treat the lengths, and colours, as a rough guide.
+
+With capped lengths, each arrow is drawn roughly in proportion to its
+magnitude but never longer than the grid spacing: the blue arrows near the
+zeros shrink almost to nothing while the red ones keep the cap length
+(Figure~\ref{fig:capped}). This convention shows both where the field is
+weak and which way it points, at the cost of making all strong arrows look
+equally strong.
+
+\begin{figure}
+  \centering
+  \pview[time=287, width=0.85]
+  \caption{The same field with arrow lengths roughly proportional to the
+    magnitude, capped at the grid spacing.}
+  \label{fig:capped}
+\end{figure}
+
+\subsection{Sketching a field by hand}\label{sec:sketch}
+
+A rough sketch of a planar field $\vec F = (P, Q)$ needs only signs.
+\begin{itemize}
+  \item On the curve $P = 0$ the arrows are vertical; on the curve $Q = 0$
+    they are horizontal. These curves are the \emph{nullclines}.
+  \item Between the nullclines the signs of $P$ and $Q$ are constant, so the
+    arrows point into one quadrant of directions (up-right, up-left, and so
+    on).
+  \item Where both nullclines cross, $\vec F = \mathbf{0}$.
+\end{itemize}
+
+\begin{example}\label{ex:sketch}
+For \eqref{eq:field}, $P = y^3 - 9y$ vanishes on the horizontal lines
+$y = 0, \pm 3$ and $Q = x^3 - 9x$ on the vertical lines $x = 0, \pm 3$. In
+the square $0 < x < 3$, $0 < y < 3$ both $P$ and $Q$ are negative (check at
+$(1, 1)$: $\vec F = (-8, -8)$), so all arrows there point down and to the
+left. Crossing the line $y = 3$ flips the sign of $P$; crossing $x = 3$ flips
+the sign of $Q$. The grid of nullclines divides the window into a
+checkerboard of regions, and the nine crossings
+$(x, y) \in \{-3, 0, 3\}^2$ are the zeros of the field.
+\end{example}
+
+\begin{example}\label{ex:sketch-saddle}
+For $\vec H(x, y) = (x, -y)$ the nullclines are the axes. In the first
+quadrant the arrows point right and down, in the second left and down, and
+so on: arrows come in along the $y$-axis towards the origin and leave along
+the $x$-axis. Section~\ref{sec:flow} shows that particles in this field
+move along hyperbolas $xy = \text{constant}$.
+\end{example}
+
+\section{Gradient fields}\label{sec:gradient}
+
+The gradient of a function is the most important source of vector fields.
+
+\begin{definition}[Gradient field, potential]\label{def:gradient}
+A vector field $\vec F$ on a region $D$ is a \emph{gradient field} (or
+\emph{conservative}) if $\vec F = \nabla f$ for some differentiable
+function $f$ on $D$. Such an $f$ is a \emph{potential} of $\vec F$.
+\end{definition}
+
+A potential is unique only up to an added constant: $\nabla(f + c) =
+\nabla f$. (Physicists often use $-f$ and call that the potential, so that
+the force points ``downhill''.)
+
+\begin{example}\label{ex:gradients}
+The radial field $(x, y)$ is $\nabla\bigl(\tfrac12(x^2 + y^2)\bigr)$. The
+constant field $(1, 0)$ is $\nabla x$. The inverse-square field
+$\mathbf{r}/\lvert\mathbf{r}\rvert^3$ is $\nabla(-1/\lvert\mathbf{r}\rvert)$:
+with $\rho = \lvert\mathbf{r}\rvert$,
+$\partial\rho/\partial x = x/\rho$, so
+$\frac{\partial}{\partial x}(-1/\rho) = x/\rho^3$, and likewise for $y$ and
+$z$.
+\end{example}
+
+\subsection{A test for gradient fields}\label{sec:test}
+
+Not every field is a gradient. A smooth potential would have equal mixed
+partial derivatives, and that gives a quick test.
+
+\begin{theorem}[Cross-partials test]\label{thm:test}
+If $\vec F = (P, Q)$ is a gradient field on a region $D$ and $P$, $Q$ have
+continuous first partial derivatives, then
+\begin{equation}\label{eq:test}
+  \frac{\partial P}{\partial y} = \frac{\partial Q}{\partial x}
+  \quad\text{everywhere in } D.
+\end{equation}
+In three dimensions, $\vec F = (P, Q, R) = \nabla f$ forces
+$P_y = Q_x$, $P_z = R_x$ and $Q_z = R_y$.
+\end{theorem}
+
+\begin{proof}
+If $\vec F = \nabla f$, then $P = f_x$ and $Q = f_y$, so $P_y = f_{xy}$ and
+$Q_x = f_{yx}$. These second partials are continuous because $P_y$ and
+$Q_x$ are, and by Clairaut's theorem on mixed partial derivatives
+$f_{xy} = f_{yx}$. The three-dimensional case is the same
+argument for each pair of variables.
+\end{proof}
+
+\begin{example}[The running example is not a gradient]\label{ex:not-gradient}
+For \eqref{eq:field}, $P_y = 3y^2 - 9$ and $Q_x = 3x^2 - 9$. These agree only
+on the lines $y = \pm x$; at $(0, 1)$, say, $P_y = -6$ and $Q_x = -9$. So
+$\vec F$ is not the gradient of any function. The same test rules out the
+rotation field: $(-y)_y = -1$ but $(x)_x = 1$.
+\end{example}
+
+\pgproblem{not-gradient}
+
+\begin{example}[Finding a potential]\label{ex:potential}
+Is $\vec F(x, y) = (2xy + y^3,\ x^2 + 3xy^2)$ a gradient field? The test
+gives $P_y = 2x + 3y^2 = Q_x$, so it may be. Integrate $P$ in $x$, holding
+$y$ fixed: $f = x^2y + xy^3 + g(y)$ for some function $g$ of $y$ alone. Then
+$f_y = x^2 + 3xy^2 + g'(y)$, which must equal $Q$, so $g' = 0$ and
+$f(x, y) = x^2y + xy^3$ is a potential (up to a constant). Check:
+$\nabla f = (2xy + y^3,\ x^2 + 3xy^2)$.
+\end{example}
+
+\begin{remark}
+The test \eqref{eq:test} is necessary, not sufficient. The field
+$(-y, x)/(x^2 + y^2)$ passes it on the plane without the origin and yet is
+no gradient there (Challenge Exercise~3 at the end of the chapter). On a
+region without holes, such as the whole plane or a disc, the test is also
+sufficient; the proof needs line integrals, the subject of a later course.
+\end{remark}
+
+\subsection{Gradients and level curves}\label{sec:level}
+
+Chapter~3 showed that the gradient of $f$ at a point is perpendicular to the
+level curve of $f$ through that point and points towards higher values. So a
+picture of a gradient field is a picture of a landscape: every arrow points
+straight uphill, across the contour lines, and is long where the contours are
+crowded. A field with arrows circulating around a point, such as the rotation
+field, cannot be uphill everywhere: climbing all the way around a loop would
+bring you back to where you started, higher than yourself.
+Corollary~\ref{cor:no-cycles} below turns this into a proof.
 
 \section{Flow: following the arrows}\label{sec:flow}
-\at{291}
+\atsection[2]{Fluid flow}
 
-The best way to get a feel for a vector field is to imagine it as the
-velocity of a fluid, a picture the next chapter develops. A particle dropped
-at $\mathbf{r}_0$ moves so that its velocity always equals the arrow under
-it:
+The best way to understand a vector field is to read it as the velocity of
+a fluid and to watch where the fluid goes (Figure~\ref{fig:flow}). A
+particle dropped into the fluid at $\mathbf{r}_0$ moves so that its velocity
+always equals the arrow under it.
+
+\begin{definition}[Trajectory, flow]\label{def:trajectory}
+Let $\vec F$ be a vector field on $D$. A \emph{trajectory} (also \emph{flow
+line}, \emph{integral curve} or \emph{streamline}) of $\vec F$ is a
+differentiable curve $\mathbf{r}(t)$ in $D$ with
 \begin{equation}\label{eq:ode}
-  \mathbf{r}'(t) = \vec F\bigl(\mathbf{r}(t)\bigr), \qquad \mathbf{r}(0) =
-  \mathbf{r}_0.
+  \mathbf{r}'(t) = \vec F\bigl(\mathbf{r}(t)\bigr)
 \end{equation}
-\textbf{Definition.} A curve $\mathbf{r}(t)$ solving \eqref{eq:ode} is a
-\emph{trajectory} (also \emph{flow line} or \emph{streamline}) of $\vec F$.
-The map sending every starting point to where it has drifted after time $t$
-is the \emph{flow} of the field.
+for every $t$ in an interval. The trajectory \emph{starts at}
+$\mathbf{r}_0$ if $\mathbf{r}(0) = \mathbf{r}_0$. The \emph{flow} of
+$\vec F$ is the map $\Phi_t$ that sends every starting point $\mathbf{r}_0$
+to the point $\mathbf{r}(t)$ its trajectory reaches at time $t$.
+\end{definition}
 
-A field we can solve by hand is the rotation field $\vec R(x, y) = (-y, x)$.
-The curve $\mathbf{r}(t) = (\cos t, \sin t)$ has velocity $(-\sin t, \cos
-t)$, which is exactly $\vec R$ at $(\cos t, \sin t)$, so the particles of
-this fluid travel around circles, one radian per unit of time.
-
-For \eqref{eq:field} no such formula is at hand, and the scene integrates
-\eqref{eq:ode} numerically: each dot takes many small steps. Four eddies
-appear, turning around the points $(\pm 3, 0)$ and $(0, \pm 3)$, separated
-by streams that crash together and split apart at the origin and at the
-four corners $(\pm 3, \pm 3)$. (The picture is drawn at half scale, so in
-it the eddies sit at $(\pm 1.5, 0)$ and $(0, \pm 1.5)$.)
+In components, \eqref{eq:ode} for a planar field $\vec F = (P, Q)$ is the
+pair of equations
+\begin{equation}\label{eq:system}
+  x'(t) = P(x, y), \qquad y'(t) = Q(x, y),
+\end{equation}
+a \emph{system of differential equations}. Finding a trajectory means
+solving it; for most fields there is no formula, and trajectories are
+computed numerically, by taking many small steps, each along the arrow at
+the current position (Chapter~11 treats this Euler's method in detail).
 
 \begin{figure}
   \centering
   \pview[time=299, width=0.85]
-  \caption{Dots carried by the flow of \eqref{eq:field}, drawn at half
-    scale. The eddies circle the points where one coordinate is $\pm 3$ and
-    the other is $0$.}
+  \caption{Dots carried by the flow of $(y^3 - 9y,\ x^3 - 9x)$, drawn at half
+    scale: they circle the points where one coordinate is $\pm 3$ and the
+    other is $0$.}
   \label{fig:flow}
 \end{figure}
 
+\subsection{Fields with explicit trajectories}\label{sec:explicit}
+
+\begin{example}[Rotation]\label{ex:rotation}
+For $\vec R = (-y, x)$ the system is $x' = -y$, $y' = x$. The curve
+$\mathbf{r}(t) = (a\cos t, a\sin t)$ has velocity $(-a\sin t,\ a\cos t)$,
+which is $\vec R$ at $(a\cos t, a\sin t)$; so it is the trajectory starting
+at $(a, 0)$. Every particle travels counterclockwise around a circle about
+the origin, at one radian per unit of time, taking time $2\pi$ for a full
+turn whatever the radius. The flow $\Phi_t$ is rotation by the angle $t$.
+\end{example}
+
+\begin{example}[Expansion]\label{ex:radial}
+For the radial field $(x, y)$ the system splits into $x' = x$, $y' = y$,
+with solutions $x = x_0e^t$, $y = y_0e^t$. Particles run straight away from
+the origin, faster and faster; the flow $\Phi_t$ scales the plane by $e^t$.
+\end{example}
+
+\begin{example}[A saddle]\label{ex:saddle}
+For $\vec H = (x, -y)$ of Example~\ref{ex:sketch-saddle},
+$x = x_0e^t$ and $y = y_0e^{-t}$. Since $xy = x_0y_0$ for all $t$, the
+particle stays on the hyperbola through its starting point, approaching the
+$x$-axis while running out along it.
+\end{example}
+
 \pgproblem{trajectory-saddle}
 
-Points where $\vec F = \mathbf{0}$ are the \emph{equilibria} of the flow: a
-particle placed there never moves. For \eqref{eq:field} both $y^3 - 9y =
-y(y - 3)(y + 3)$ and $x^3 - 9x$ must vanish, so $x, y \in \{-3, 0, 3\}$: nine
-equilibria. They are not all alike. Near $(3, 0)$ write $x = 3 + u$, $y = v$
-with $u, v$ small; dropping the higher powers of $u$ and $v$,
-\begin{equation}\label{eq:center}
-  \begin{bmatrix} u \\ v \end{bmatrix}' \approx
-  \begin{bmatrix} -9v \\ 18u \end{bmatrix},
+\subsection{Existence and uniqueness}\label{sec:existence}
+
+The following theorem from the theory of differential equations guarantees
+that the flow picture makes sense. Its proof (by successive approximation)
+is beyond this chapter; we state it and use its consequences.
+
+\begin{theorem}[Existence and uniqueness of trajectories]\label{thm:exist}
+Let $\vec F$ have continuous first partial derivatives on an open region
+$D$. For every $\mathbf{r}_0$ in $D$ there is exactly one trajectory of
+$\vec F$ starting at $\mathbf{r}_0$, defined on some interval
+$-\varepsilon < t < \varepsilon$; it can be continued for as long as it
+stays in a bounded closed part of $D$.
+\end{theorem}
+
+\begin{corollary}\label{cor:no-cross}
+Under the hypotheses of Theorem~\ref{thm:exist}, two trajectories that meet
+at one point are the same curve (one is a time shift of the other). In
+particular trajectories never cross, and a trajectory that is not at an
+equilibrium can never reach one in finite time.
+\end{corollary}
+
+\begin{proof}
+Suppose $\mathbf{r}_1(t_1) = \mathbf{r}_2(t_2) = \mathbf{q}$. The curves
+$\mathbf{r}_1(t + t_1)$ and $\mathbf{r}_2(t + t_2)$ are both trajectories
+(the field does not depend on $t$, so shifting time preserves
+\eqref{eq:ode}) and both start at $\mathbf{q}$, so by uniqueness they are
+equal. If a trajectory reached an equilibrium $\mathbf{e}$ (a point with
+$\vec F(\mathbf{e}) = \mathbf{0}$), it would meet the constant trajectory
+$\mathbf{r}(t) = \mathbf{e}$, so it would be that constant trajectory.
+\end{proof}
+
+\begin{remark}
+Smoothness matters. The trajectory of a field can still leave every bounded
+region in finite time (Challenge Exercise~1 below shows one doing so), which
+is why the theorem only promises a trajectory for a while.
+\end{remark}
+
+\subsection{Conserved quantities}\label{sec:conserved}
+
+The trajectories of \eqref{eq:field} cannot be written with elementary
+functions, but their shapes can still be found exactly, by finding a quantity
+that does not change along them.
+
+\begin{definition}[Conserved quantity]\label{def:conserved}
+A differentiable function $H$ is a \emph{conserved quantity} (or \emph{first
+integral}) of the field $\vec F$ if $H\bigl(\mathbf{r}(t)\bigr)$ is constant
+along every trajectory $\mathbf{r}(t)$.
+\end{definition}
+
+\begin{proposition}\label{prop:conserved}
+Let $\vec F$ satisfy the hypotheses of Theorem~\ref{thm:exist} and let $H$
+be continuously differentiable. Then $H$ is a conserved quantity of $\vec F$
+if and only if
+\begin{equation}\label{eq:conserved}
+  \nabla H \cdot \vec F = 0 \quad\text{everywhere}.
 \end{equation}
-and $18u^2 + 9v^2$ stays constant along this motion (its derivative is
-$36u(-9v) + 18v(18u) = 0$). Nearby particles circle on small ellipses: a
-\emph{center}. Near the origin instead $(u, v)' \approx (-9v, -9u)$, which
-pulls points in along the line $u = v$ and pushes them out along $u = -v$: a
-\emph{saddle}. The linear approximation of a field near an equilibrium
-decides what the flow does there, an idea that returns with phase space in
-Chapter~11.
+Trajectories then run along level curves of $H$.
+\end{proposition}
+
+\begin{proof}
+By the multivariable chain rule (Chapter~4), along a trajectory
+\begin{equation*}
+  \frac{d}{dt}H\bigl(\mathbf{r}(t)\bigr)
+  = \nabla H\bigl(\mathbf{r}(t)\bigr)\cdot\mathbf{r}'(t)
+  = \nabla H\bigl(\mathbf{r}(t)\bigr)\cdot\vec F\bigl(\mathbf{r}(t)\bigr).
+\end{equation*}
+If \eqref{eq:conserved} holds, the derivative is zero and $H$ is constant.
+Conversely, if $H$ is conserved, take any point $\mathbf{p}$ and the
+trajectory starting there (Theorem~\ref{thm:exist}); its derivative at
+$t = 0$ is $\nabla H(\mathbf{p})\cdot\vec F(\mathbf{p})$, and it must be
+zero.
+\end{proof}
+
+Condition \eqref{eq:conserved} says that the field is tangent to the level
+curves of $H$ (perpendicular to $\nabla H$). One way to produce such a
+field: for any function $H(x, y)$, the field
+\begin{equation}\label{eq:hamiltonian}
+  \vec F = \bigl(H_y,\ -H_x\bigr)
+\end{equation}
+has $\nabla H\cdot\vec F = H_xH_y - H_yH_x = 0$. Fields of this form are
+called \emph{Hamiltonian}; they are the gradient of $H$ turned a quarter
+turn clockwise, and they appear throughout mechanics (Chapter~11).
+
+\begin{example}[The eddies are closed loops]\label{ex:eddies}
+The running example \eqref{eq:field} is Hamiltonian, with
+\begin{equation*}
+  H(x, y) = \tfrac14 y^4 - \tfrac92 y^2 - \tfrac14 x^4 + \tfrac92 x^2:
+\end{equation*}
+indeed $H_y = y^3 - 9y$ and $-H_x = x^3 - 9x$. So every trajectory lies on a
+level curve of $H$. Near $(3, 0)$, where $H$ has a local maximum
+$H(3, 0) = 81/4$, the level curves are small closed loops, and the particles
+of Figure~\ref{fig:flow} circle around and around on them. The same holds
+near $(-3, 0)$ (maxima) and $(0, \pm 3)$ (minima, $H = -81/4$). At the
+origin and at $(\pm 3, \pm 3)$, $H$ has saddle points with $H = 0$, and the
+level set $H = 0$ through them is a network of curves that separates the
+eddies.
+\end{example}
 
 \pgproblem{conserved-quantity}
 
+\subsection{Equilibria and their neighbourhoods}\label{sec:equilibria}
+
+\begin{definition}[Equilibrium]\label{def:equilibrium}
+A point $\mathbf{e}$ with $\vec F(\mathbf{e}) = \mathbf{0}$ is an
+\emph{equilibrium} (or \emph{fixed point}, or \emph{stagnation point}) of the
+field. The constant curve $\mathbf{r}(t) = \mathbf{e}$ is a trajectory: a
+particle placed there never moves.
+\end{definition}
+
+Near an equilibrium the field is small, and what the flow does there is
+decided by the field's linear approximation. Writing
+$\mathbf{r} = \mathbf{e} + \mathbf{u}$ with $\mathbf{u}$ small,
+\begin{equation}\label{eq:linearize}
+  \vec F(\mathbf{e} + \mathbf{u}) \approx \vec F(\mathbf{e}) + J\,\mathbf{u}
+  = J\,\mathbf{u},
+\end{equation}
+where $J$ is the Jacobian matrix of $\vec F$ at $\mathbf{e}$ (Chapter~6).
+The trajectories near $\mathbf{e}$ look like those of the linear field
+$\mathbf{u}' = J\mathbf{u}$.
+
+\begin{example}[Centres and saddles of the running example]\label{ex:classify}
+The Jacobian of \eqref{eq:field} is
+\begin{equation*}
+  J(x, y) = \begin{bmatrix} 0 & 3y^2 - 9 \\ 3x^2 - 9 & 0 \end{bmatrix}.
+\end{equation*}
+At $(3, 0)$ it is $\begin{bmatrix} 0 & -9 \\ 18 & 0 \end{bmatrix}$, so near
+$(3, 0)$, with $\mathbf{u} = (u, v)$, $u' \approx -9v$ and $v' \approx 18u$.
+Then $18u^2 + 9v^2$ is constant (its derivative is
+$36u(-9v) + 18v(18u) = 0$): nearby particles go around small ellipses, a
+\emph{centre}. Their angular frequency is $\sqrt{9\cdot 18} = 9\sqrt2
+\approx 12.73$, so a lap takes about $2\pi/12.73 \approx 0.49$ time units.
+At the origin, $J = \begin{bmatrix} 0 & -9 \\ -9 & 0 \end{bmatrix}$, and
+$u' \approx -9v$, $v' \approx -9u$. Along the line $u = v$ this gives
+$u' = -9u$ (particles are pulled in); along $u = -v$ it gives $u' = 9u$
+(pushed out): a \emph{saddle}. The four corners $(\pm 3, \pm 3)$, with
+$J = \begin{bmatrix} 0 & 18 \\ 18 & 0 \end{bmatrix}$, are saddles too.
+\end{example}
+
+Chapter~11 develops this classification (centres, saddles, spirals, stable
+and unstable points) for the phase space of a pendulum.
+
+\subsection{Gradient flows climb}\label{sec:gradient-flow}
+
+\begin{proposition}\label{prop:climb}
+Along a trajectory of a gradient field $\nabla f$,
+\begin{equation*}
+  \frac{d}{dt}f\bigl(\mathbf{r}(t)\bigr) = \bigl\lvert\nabla f\bigl(\mathbf{r}(t)\bigr)\bigr\rvert^2 \ \ge\ 0,
+\end{equation*}
+with equality only at equilibria. Particles in a gradient field climb $f$,
+as steeply as possible.
+\end{proposition}
+
+\begin{proof}
+By the chain rule, $\frac{d}{dt}f(\mathbf{r}) = \nabla f(\mathbf{r})\cdot
+\mathbf{r}' = \nabla f(\mathbf{r})\cdot\nabla f(\mathbf{r})$.
+\end{proof}
+
+\begin{corollary}\label{cor:no-cycles}
+A continuously differentiable gradient field has no closed trajectories
+other than equilibria.
+\end{corollary}
+
+\begin{proof}
+On a closed trajectory, $\mathbf{r}(T) = \mathbf{r}(0)$ for some $T > 0$, so
+$f(\mathbf{r}(T)) - f(\mathbf{r}(0)) = 0$. But that difference is the
+integral of $\lvert\nabla f\rvert^2 \ge 0$ over $[0, T]$, so the integrand
+is zero for all $t$, and $\nabla f(\mathbf{r}(t)) = \mathbf{r}'(t) =
+\mathbf{0}$: the particle never moves.
+\end{proof}
+
+The rotation field has closed trajectories (circles), so
+Corollary~\ref{cor:no-cycles} confirms again that it is no gradient. The same
+goes for \eqref{eq:field}, whose eddies are closed loops.
+
+\subsection{Common mistakes}\label{sec:mistakes}
+
+\begin{itemize}
+  \item \emph{Swapping the components.} In \eqref{eq:field} the first
+    component is $y^3 - 9y$: evaluating it at $x$ gives the wrong arrow.
+    Substitute both coordinates into both components.
+  \item \emph{Reading lengths off an equal-length plot.} Such a plot cannot
+    show where the field is weak or zero.
+  \item \emph{Confusing arrows with trajectories.} A trajectory is tangent to
+    the arrows at each of its points; it does not follow one arrow to its
+    tip. In a curved field, a particle that kept going straight would leave
+    its trajectory at once.
+  \item \emph{Taking the cross-partials test as sufficient.} Equal cross
+    partials prove nothing on a region with a hole.
+\end{itemize}
+
+\section{Applications and what comes next}\label{sec:next}
+
+Vector fields are the language of continuum physics. The velocity field of
+a fluid; the electric and magnetic fields $\vec E$ and $\vec B$; the
+gravitational field; the flow of heat, which runs down the temperature
+gradient ($-\nabla T$, up to a constant); the wind on a weather map. In each
+case two questions about the field matter most: does the fluid
+\emph{spread out} or \emph{bunch up} at a point, and does it \emph{rotate}
+there? These are measured by the divergence and the curl, the subject of
+Chapter~10. For the running example, the components of \eqref{eq:field}
+satisfy $\partial P/\partial x = 0$ and $\partial Q/\partial y = 0$, and
+Chapter~10 will read this as ``the flow neither spreads nor bunches'': the
+eddies keep their areas as they turn.
+
+Vector fields also describe systems that have nothing to do with space. The
+state of a swinging pendulum is a pair of numbers (angle and angular
+velocity), and the laws of motion give a vector at every state: the
+direction the state moves in. Chapter~11 reads differential equations this
+way, as flows on a \emph{phase space}.
+
+\section{Summary}\label{sec:summary}
+
+\begin{itemize}
+  \item A vector field on $D \subseteq \mathbb{R}^n$ assigns a vector
+    $\vec F(\mathbf{p}) \in \mathbb{R}^n$ to each point $\mathbf{p}$. It is
+    drawn as arrows attached to sample points; directions are exact, lengths
+    are scaled, equalised, capped or shown by colour.
+  \item Nullclines ($P = 0$, $Q = 0$) and sign patterns give a quick sketch;
+    their crossings are the equilibria.
+  \item A gradient field $\vec F = \nabla f$ has
+    $\partial P/\partial y = \partial Q/\partial x$ (necessary, not
+    sufficient). Its arrows point uphill, perpendicular to the level curves,
+    and its trajectories climb $f$: no closed trajectories.
+  \item A trajectory satisfies $\mathbf{r}'(t) = \vec F(\mathbf{r}(t))$; for
+    smooth fields it exists and is unique, so trajectories never cross.
+  \item $H$ is conserved along the flow if and only if
+    $\nabla H\cdot\vec F = 0$; Hamiltonian fields $(H_y, -H_x)$ conserve
+    $H$, and their trajectories lie on level curves of $H$.
+  \item Near an equilibrium the flow looks like that of the linear field
+    $J\mathbf{u}$: centres, saddles and more.
+\end{itemize}
+
+\section*{Exercises}
+
+\subsection*{Basic}
+
 \begin{exercise}
-The same ideas work in space. For $\vec F(x, y, z) = (yz, xz, xy)$, find the
-trajectory along the diagonal $x = y = z = s$ that starts at $s(0) = 1$. What
-happens as $t \to 1$?
+For $\vec F(x, y) = (x - y,\ xy)$, compute the vectors at $(1, 0)$, $(0, 1)$,
+$(1, 1)$, $(2, -1)$ and $(-1, 2)$, and sketch them as arrows on a grid.
+\begin{solution}
+$(1, 0)$, $(-1, 0)$, $(0, 1)$, $(3, -2)$ and $(-3, -2)$. The arrow at
+$(1, 1)$ points straight up, the one at $(0, 1)$ straight left.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Write down a vector field on the plane that (a) points straight down with
+length $2$ everywhere; (b) at each point is a unit vector pointing towards
+the origin; (c) circulates clockwise around the origin.
+\begin{solution}
+(a) $(0, -2)$. (b) $-(x, y)/\sqrt{x^2 + y^2}$, defined away from the origin.
+(c) $(y, -x)$ (any positive multiple of it also works).
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Find the nullclines and the equilibria of $\vec F(x, y) = (x^2 - 1,\ y - x)$,
+and the direction of the arrows in the region $x > 1$, $y > x$.
+\begin{solution}
+$P = 0$ on the lines $x = \pm 1$; $Q = 0$ on the line $y = x$. The equilibria
+are $(1, 1)$ and $(-1, -1)$. For $x > 1$ and $y > x$, $P > 0$ and $Q > 0$:
+the arrows point up and to the right.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Compute the gradient field of $f(x, y) = x^2 + 3y^2$ and its value at
+$(1, 1)$. Check that this vector is perpendicular to the level curve
+$x^2 + 3y^2 = 4$ at $(1, 1)$.
+\begin{solution}
+$\nabla f = (2x, 6y)$, so $\nabla f(1, 1) = (2, 6)$. Parametrise the
+ellipse near $(1, 1)$ by $x = 2\cos s$, $y = (2/\sqrt3)\sin s$; at $(1, 1)$,
+$s = \pi/3$ and the tangent is $(-2\sin s,\ (2/\sqrt3)\cos s) = (-\sqrt3,\
+1/\sqrt3)$. Its dot product with $(2, 6)$ is $-2\sqrt3 + 6/\sqrt3 = 0$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Conceptual}
+
+\begin{exercise}
+Explain why the equal-length picture of a field cannot tell you where the
+field vanishes, and suggest how to find the zeros from such a picture
+anyway.
+\begin{solution}
+At a zero the direction is undefined, and nearby arrows have the same length
+as everywhere else. But around an isolated zero the directions usually turn
+quickly (they point in, out or around in different places), so the zeros sit
+where neighbouring arrows disagree sharply; nullclines, where the arrows are
+horizontal or vertical, meet there.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Use Corollary~\ref{cor:no-cross} to explain why, in the flow of a smooth
+planar field, a trajectory that starts inside a closed trajectory stays
+inside it forever.
+\begin{solution}
+To get out, the inner trajectory would have to cross the closed one (a
+closed curve separates the plane into an inside and an outside, and a
+continuous path from inside to outside meets the curve). Meeting it would
+make the two trajectories the same curve, which is impossible since one
+started inside. So it stays inside.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Show that $\vec F(x, y) = (y, x)$ is a gradient field, find a potential, and
+find a conserved quantity of its flow. What shapes are its trajectories?
+\begin{solution}
+$P_y = 1 = Q_x$, and $f = xy$ has $\nabla f = (y, x)$. A conserved quantity
+$H$ needs $H_xy + H_yx = 0$; $H = x^2 - y^2$ works ($2xy - 2yx = 0$). The
+trajectories lie on the hyperbolas $x^2 - y^2 = c$ (and on the lines
+$y = \pm x$ when $c = 0$), climbing $f = xy$ as they go.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+A student says: ``the trajectory of a field through a point is the arrow at
+that point, extended to a line.'' Give a field for which this is right and
+one for which it is wrong.
+\begin{solution}
+For the radial field $(x, y)$ the trajectories are rays from the origin,
+which are the arrows extended. For the rotation field $(-y, x)$ the arrow at
+$(1, 0)$ points straight up, but the trajectory is the unit circle, which
+only touches that vertical line at $(1, 0)$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Challenge}
+
+\begin{exercise}
+For $\vec F(x, y, z) = (yz,\ xz,\ xy)$, find the trajectory along the
+diagonal $x = y = z = s$ that starts at $s(0) = 1$. What happens as
+$t \to 1$? Is $\vec F$ a gradient field?
 \begin{hint}
 On the diagonal each component of \eqref{eq:ode} reads $s' = s^2$.
 \end{hint}
 \begin{solution}
-Separating variables, $-1/s = t - 1$, so $s(t) = 1/(1 - t)$. It reaches
-infinity at $t = 1$: a trajectory can leave every bounded region in finite
-time, one reason flow pictures give their particles short lifetimes. This
-field is the gradient of $xyz$, so its particles climb $xyz$ as steeply as
-possible.
+Separating variables, $-1/s = t - 1$, so $s(t) = 1/(1 - t)$, which tends to
+infinity as $t \to 1$: the trajectory leaves every bounded region in finite
+time. Yes, $\vec F = \nabla(xyz)$, so the particle climbs $xyz$ as steeply
+as possible.
 \end{solution}
 \end{exercise}
 
-\pgproblem{not-gradient}
+\begin{exercise}
+Show that the predator--prey field
+$\vec F(x, y) = \bigl(x(1 - y),\ y(x - 1)\bigr)$ on the quadrant $x, y > 0$
+has the conserved quantity $H(x, y) = x - \ln x + y - \ln y$. Where is its
+equilibrium in the quadrant, and what do the trajectories look like?
+\begin{solution}
+$\nabla H = (1 - 1/x,\ 1 - 1/y)$, and
+$\nabla H\cdot\vec F = (x - 1)(1 - y) + (y - 1)(x - 1) = 0$. The
+equilibrium is $(1, 1)$, where $H$ has its minimum $2$; the level curves of
+$H$ around it are closed loops, so the populations cycle forever. (This is
+the Lotka--Volterra model; Chapter~10 draws its phase flow.)
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Let $\vec A(x, y) = \dfrac{(-y,\ x)}{x^2 + y^2}$ on the plane without the
+origin. Show that $\vec A$ passes the cross-partials test, but that it is not
+a gradient field there.
+\begin{hint}
+Look at $\theta(t) = $ the polar angle along the unit circle
+$\mathbf{r}(t) = (\cos t, \sin t)$, and compute
+$\frac{d}{dt}f(\mathbf{r}(t))$ for a supposed potential $f$.
+\end{hint}
+\begin{solution}
+$P_y = \dfrac{-(x^2 + y^2) + 2y^2}{(x^2 + y^2)^2} = \dfrac{y^2 - x^2}{(x^2 + y^2)^2}$
+and $Q_x = \dfrac{(x^2 + y^2) - 2x^2}{(x^2 + y^2)^2}$, the same. If
+$\vec A = \nabla f$, then along $\mathbf{r}(t) = (\cos t, \sin t)$,
+$\frac{d}{dt}f(\mathbf{r}) = \vec A(\mathbf{r})\cdot\mathbf{r}' =
+(-\sin t, \cos t)\cdot(-\sin t, \cos t) = 1$, so
+$f(\mathbf{r}(2\pi)) - f(\mathbf{r}(0)) = 2\pi$. But $\mathbf{r}(2\pi) =
+\mathbf{r}(0)$, a contradiction. (Locally $\vec A = \nabla\theta$, the polar
+angle, which cannot be defined continuously all the way around the origin.)
+\end{solution}
+\end{exercise}
 
 \end{document}
