@@ -587,3 +587,72 @@ The transition from start to finish is described by whatever matrix pops out fro
 
 23:33.590 --> 23:44.390
 In our main example with the 90 degree rotation matrix, the vector field looks like this, and as we saw e to the Mt describes rotation in that case, which lines up with flow along this field.
+
+23:45.850 --> 23:51.677
+As another example, the more Shakespearean Romeo and Juliet might have equations that look a little more like this, where Juliet's rule is symmetric with Romeo's,
+
+23:53.969 --> 23:58.430
+and both of them are inclined to get carried away in response to one another's feelings.
+
+23:59.410 --> 24:06.750
+Again, the way the vector field you're looking at has been defined is to go to each point v in space and attach the vector M times v.
+
+24:07.210 --> 24:12.990
+This is the pictorial way of saying that the rate of change of a state must always equal M times itself.
+
+24:14.210 --> 24:18.650
+But for this example, flow along the field looks a lot different from how it did before.
+
+24:19.250 --> 24:27.130
+If Romeo and Juliet start off anywhere in this upper right half of the plane, their feelings will feed off of each other and they both tend towards infinity.
+
+24:30.630 --> 24:36.930
+If they're in the other half of the plane, well let's just say that they stay more true to their in Montague family traditions.
+
+24:38.070 --> 24:45.690
+So even before you try calculating the exponential of this particular matrix, you can already have an intuitive sense for what the answer should look like.
+
+24:46.210 --> 24:54.779
+The resulting matrix should describe the transition from time 0 to time t, which if you look at the field seems to indicate that it will squish along
+
+24:54.779 --> 24:59.610
+one diagonal while stretching along another, getting more extreme as t gets larger.
+
+25:00.830 --> 25:06.770
+Of course, all of this is presuming that e to the Mt times an initial condition actually solves these systems.
+
+25:07.690 --> 25:11.517
+This is one of those facts that's easiest to believe when you just work it out yourself.
+
+25:12.350 --> 25:14.350
+But I'll run through a quick rough sketch.
+
+25:16.070 --> 25:22.650
+Write out the full polynomial that defines e to the Mt and multiply by some initial condition vector on the right.
+
+25:26.590 --> 25:29.470
+And then take the derivative of this with respect to t.
+
+25:30.230 --> 25:34.650
+Because the matrix M is constant, this just means applying the power rule to each one of the terms.
+
+25:43.390 --> 25:47.050
+And that power rule really nicely cancels out with the factorial terms.
+
+25:52.970 --> 26:03.050
+So what we're left with is an expression that looks almost identical to what we had before, except that each term has an extra M hanging on to it, but this can be factored out to the left.
+
+26:03.630 --> 26:10.390
+So the derivative of the expression is M times the original expression, and hence it solves the equation.
+
+26:11.470 --> 26:19.870
+This actually sweeps under the rug some details required for rigor, mostly centered around the question of whether or not this thing actually converges, but it does give the main idea.
+
+26:21.070 --> 26:28.575
+In the next chapter I would like to talk more about the properties that this operation has, most notably its relationship with eigenvectors and eigenvalues,
+
+26:28.575 --> 26:34.830
+which leads us to more concrete ways of thinking about how you actually carry out this computation, which otherwise seems insane.
+
+26:36.110 --> 26:41.650
+Also, time permitting, it might be fun to talk about what it means to raise e to the power of the derivative operator.

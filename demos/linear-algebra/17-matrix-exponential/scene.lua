@@ -26,10 +26,13 @@ for _, part in ipairs({
   '22-compound-interest-population-and-epidemic', '23-simple-derivative-of-exp', '24-many-solutions',
   '25-solutions-to-matrix-equation', '26-exp-rot-matrix-computation', '27-two-views-and-rotating-by-pi',
   '28-complex-equation', '29-rotations-in-other-settings', '30-schrodinger-sum', '31-basic-vector-field-idea',
+  '32-circular-phase-flow', '33-more-shakespearian-romeo-juliet', '34-hyperbolic-phase-flow', '35-derivative-of-exp-mt',
+  '36-trace-property-and-computation',
 }) do
   require('parts.' .. part)(scene)
 end
 
-scene:sync(1425)
+-- The narration ends at 26:43; the thanks and end screen are not ported.
+scene:sync(1603)
 
 scene:install()
