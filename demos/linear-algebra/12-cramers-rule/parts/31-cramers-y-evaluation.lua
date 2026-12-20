@@ -8,7 +8,8 @@ local m = require 'manim'
 local C = require 'parts.common'
 local A = require 'parts.areas'
 
-local function col(c, s) return '\\textcolor{' .. m.interpolate_color(c, c, 0) .. '}{' .. s .. '}' end
+-- A number colour in \textcolor renders white: pass it as hex.
+local function col(c, s) return '\\textcolor{' .. string.format('#%06X', c) .. '}{' .. s .. '}' end
 
 return function(scene)
   scene:section('Plug in: y', { source = 636 })

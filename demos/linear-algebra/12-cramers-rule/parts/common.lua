@@ -105,7 +105,9 @@ function C.get_system(matrix, output)
     for i, a in ipairs(row) do
       local sign
       if i == #row then sign = '=' elseif row[i + 1] < 0 then sign = '-' else sign = '+' end
-      local coef = m.Tex(tostring(math.abs(a)))
+      -- Later terms carry their sign in the operator before them; the
+      -- first keeps its own (cramer.py's abs() drops it: "1x + 2y = -2").
+      local coef = m.Tex(tostring(i == 1 and a or math.abs(a)))
       local var = m.Tex(chars[i]):set_color(palette[(i - 1) % #palette + 1])
       local s = m.Tex(sign)
       line:add(coef, var, s)
