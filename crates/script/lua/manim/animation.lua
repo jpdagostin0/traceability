@@ -200,19 +200,132 @@ local function center_of(states)
   return (lo + hi) / 2
 end
 
---- Pairs the leaf states of two families, padding the shorter one, each
---- pair resampled to the same number of points once (not every frame).
-local function align_families(from, to)
-  local a, b = {}, {}
-  local n = max(#from, #to)
-  local ca, cb = center_of(from), center_of(to)
-  for i = 1, n do
-    local s, t = from[i], to[i]
-    if not s then s = collapsed(t, ca) s.source = nil end
-    if not t then t = collapsed(s, cb) end
-    a[i], b[i] = align_pair(s, t)
+--- The state tree of a mobject: the mobject, its own snapshot (unless it
+--- is a group) and the trees of its submobjects.
+local function state_tree(mob)
+  local node = { mob = mob, state = mob.kind ~= 'group' and snapshot(mob) or nil, children = {} }
+  for i, sub in ipairs(mob.submobjects) do node.children[i] = state_tree(sub) end
+  return node
+end
+
+--- A copy of tree `node`. On the source side (`new`) it is a piece the
+--- mobject gains (no leaf draws its states); on the target side it still
+--- names the target mobject it copies.
+local function copy_tree(node, new)
+  local c = { mob = not new and node.mob or nil, leaf_only = node.leaf_only, new = new, children = {} }
+  if node.state then
+    local s = {}
+    for k, v in pairs(node.state) do s[k] = v end
+    if new then s.source = nil end
+    c.state = s
   end
-  return a, b
+  for i, child in ipairs(node.children) do c.children[i] = copy_tree(child, new) end
+  return c
+end
+
+--- Tree `node` collapsed to the point `at`, invisible, with no sources: what
+--- an empty side morphs from or into (manim's null point mobjects).
+local function collapsed_tree(node, at)
+  local c = { new = true, children = {} }
+  if node.state then
+    c.state = collapsed(node.state, at)
+    c.state.source = nil
+  end
+  for i, child in ipairs(node.children) do c.children[i] = collapsed_tree(child, at) end
+  return c
+end
+
+--- `node`'s children padded to `n` as manim's `add_n_more_submobjects`:
+--- each child is followed by the copies split off it (repeated as evenly
+--- as possible), and a node without children grows `other`'s children
+--- from its centre.
+local function padded_children(node, n, other, at, from_side)
+  local children = node.children
+  local curr = #children
+  if curr >= n then return children end
+  local out = {}
+  if curr == 0 then
+    for i, child in ipairs(other) do out[i] = collapsed_tree(child, at) end
+    return out
+  end
+  local split = {}
+  for k = 0, n - 1 do
+    local i = floor(k * curr / n) + 1
+    split[i] = (split[i] or 0) + 1
+  end
+  for i, child in ipairs(children) do
+    out[#out + 1] = child
+    for _ = 2, split[i] or 1 do out[#out + 1] = copy_tree(child, from_side) end
+  end
+  return out
+end
+
+--- Aligns two state trees as manim's `align_family` (after
+--- `null_point_align`): a mobject with points paired with a group joins
+--- that group's level as its first child, children are paired in order
+--- after padding the shorter list, recursively. Appends the leaf state
+--- pairs to `out.from`/`out.to`, and to `out.rebuilds` each source mobject
+--- whose submobjects the padding changed, with its new children paired
+--- with their targets. `ca`/`cb` are the fallback centres.
+local function align_trees(a, b, ca, cb, out)
+  local pushed = false
+  if a.state and not b.state then
+    a = { mob = a.mob, new = a.new, children = { { state = a.state, children = {}, itself = true }, unpack(a.children) } }
+    pushed = true
+  elseif b.state and not a.state then
+    b = { mob = b.mob, children = { { mob = b.mob, leaf_only = true, state = b.state, children = {} }, unpack(b.children) } }
+  end
+  if a.state then
+    out.from[#out.from + 1], out.to[#out.to + 1] = a.state, b.state
+  end
+  local n = max(#a.children, #b.children)
+  local at_a = a.state and center_of({ a.state }) or ca
+  local at_b = b.state and center_of({ b.state }) or cb
+  local ac = padded_children(a, n, b.children, at_a, true)
+  local bc = padded_children(b, n, a.children, at_b, false)
+  if a.mob and not a.new and (pushed or #a.children < n) then
+    local kids = {}
+    for i = 1, n do kids[i] = { node = ac[i], target = bc[i] } end
+    out.rebuilds[#out.rebuilds + 1] = { mob = a.mob, kids = kids }
+  end
+  for i = 1, n do align_trees(ac[i], bc[i], ca, cb, out) end
+end
+
+--- Pairs the leaf states of two mobjects' families as manim aligns them
+--- (structure by structure, not by flat order), each pair resampled to the
+--- same number of points once (not every frame). A `from` state without a
+--- source is a piece the mobject gains; a `to` state without one is a
+--- piece that shrinks away. Also returns the structure changes to make at
+--- the end (see `align_trees`).
+local function align_families(mob, target, start_states, end_states)
+  local out = { from = {}, to = {}, rebuilds = {} }
+  align_trees(state_tree(mob), state_tree(target), center_of(start_states), center_of(end_states), out)
+  local a, b = {}, {}
+  for i = 1, #out.from do a[i], b[i] = align_pair(out.from[i], out.to[i]) end
+  return a, b, out.rebuilds
+end
+
+--- Gives each source mobject the submobjects alignment padded it to, in
+--- manim's order: pieces it gains are copies of their targets.
+local function rebuild_structure(rebuilds)
+  for _, r in ipairs(rebuilds) do
+    local subs = {}
+    for _, kid in ipairs(r.kids) do
+      if kid.node.itself then
+        -- The mobject's own points (manim pushes a copy into its
+        -- submobjects; here the mobject keeps them).
+      elseif not kid.node.new then
+        subs[#subs + 1] = kid.node.mob
+      elseif kid.target.mob then
+        local piece = kid.target.mob:copy()
+        -- A target with points that was pushed into its own group: only
+        -- its points, its submobjects pair on their own.
+        if kid.target.leaf_only then piece.submobjects = {} end
+        subs[#subs + 1] = piece
+      end
+    end
+    r.mob.submobjects = subs
+  end
 end
 
 --- States morphing pairwise from `a` to `b` at `t`, text crossfading.
@@ -269,23 +382,23 @@ function Transform:_begin(scene)
   self.claimed = self.mobject:family_leaves()
   local target = self:_target()
   self.end_states = snapshot_family(target)
-  self.from, self.to = align_families(self.start_states, self.end_states)
+  self.from, self.to, self.rebuilds = align_families(self.mobject, target, self.start_states, self.end_states)
 end
 
 function Transform:_finish()
   -- A rate function that ends where it began (there_and_back, wiggle)
   -- leaves the mobject as it was, as in manim.
   if math.abs(self.rate_func(1)) < 1e-9 then return end
-  -- The mobject takes the target's shape, leaf by leaf.
-  local leaves = self.mobject:family_leaves()
-  local targets = self:_target():family_leaves()
-  for i, leaf in ipairs(leaves) do
-    local t = targets[i] or targets[#targets]
-    if t then restore_leaf(leaf, snapshot(t)) end
+  -- The mobject takes the target's shape piece by piece, as aligned: its
+  -- leaves become their target pieces (or shrink away), and pieces split
+  -- off it join it, in manim's order, as copies of their targets.
+  for i, s in ipairs(self.from) do
+    if s.source then
+      local t = self.to[i]
+      restore_leaf(s.source, t.source and snapshot(t.source) or t)
+    end
   end
-  if #targets > #leaves then
-    for i = #leaves + 1, #targets do self.mobject:add(targets[i]:copy()) end
-  end
+  rebuild_structure(self.rebuilds)
 end
 
 function Transform:_states(alpha)
