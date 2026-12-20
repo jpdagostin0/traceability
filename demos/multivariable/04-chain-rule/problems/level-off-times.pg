@@ -12,8 +12,8 @@ $times = Compute("pi/2, 3 pi/2, atan(1/sqrt(2)), pi - atan(1/sqrt(2)), pi + atan
 $top = Compute("2/(3 sqrt(3))");
 
 BEGIN_PGML
-The scene lifts the circle [`\mathbf r(t) = (\cos t, \sin t)`] onto the graph of
-[`f(x, y) = x^2 y`], at height [`h(t) = \cos^2 t \, \sin t`].
+Lift the circle [`\mathbf r(t) = (\cos t, \sin t)`] onto the graph of
+[`f(x, y) = x^2 y`]: it sits at height [`h(t) = \cos^2 t \, \sin t`].
 
 [`h'(t) =`] [_]{$dh}{24}
 
