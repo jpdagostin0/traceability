@@ -3,6 +3,10 @@
 % github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes
 % and narration.vtt is the video's captions retimed onto it.
 % CC BY-NC-SA 4.0, see demos/LICENSE.
+%
+% Each passage starts with \atsection{<timeline section>}, so the reader
+% scrolls it into view while the scene plays that section. Figure times are
+% scene seconds, checked against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -13,153 +17,566 @@
 \begin{document}
 \maketitle
 
+\atsection{Opening quote}
+Hilbert is said to have remarked of a former student who left mathematics
+for poetry: ``he did not have enough imagination.'' The joke has a serious
+side. The derivative rules of this chapter are usually learned as symbol
+manipulation, but each of them comes from a picture, and seeing the picture
+takes a little imagination.
+
+\section{Why compute derivatives?}\label{sec:why}
+\atsection{Computing derivatives}
+
+Chapter~2 explained what a derivative means: the value that the ratio of a
+small change in output to the small change in input causing it approaches.
+The next step is to compute derivatives: given a function by an explicit
+formula, such as $f(x) = x^2\sin(x)$, find a formula for $df/dx$.
+
+\atsection{Why?}
+It is fair to ask why so much of a calculus course is spent on derivatives
+of abstract formulas rather than on concrete questions about rates of
+change.
+
+\atsection{Abstract functions and applications}
+The reason is that the phenomena we model with calculus are described by
+exactly such functions: polynomials, trigonometric functions, exponentials
+and their combinations.
+
+\atsection{Oscillation}
+A mass on a spring, a pendulum, an alternating current or a sound wave
+oscillates, and oscillation is described with sines and cosines.
+
+\atsection{Population growth}
+A population of bacteria or the balance of an account with compound
+interest grows exponentially. Fluency with the rates of change of the pure
+functions gives a language for the rates of change in all of these
+situations.
+
+\atsection{A list of rules}
+The danger is that the process turns into memorising a table:
+$\frac{d}{dx}x^n = nx^{n-1}$, $\frac{d}{dx}\sin x = \cos x$,
+$\frac{d}{dx}\cos x = -\sin x$, $\frac{d}{dx}a^x = \ln(a)\,a^x$, and so on.
+When that happens it is easy to forget that every line of the table is a
+statement about tiny nudges: a small change in one quantity and the small
+change it causes in another. This chapter and the next derive the rules
+from pictures in which those nudges are visible, so that each rule can be
+reconstructed rather than recalled.
+
+\begin{figure}
+  \centering
+  \pview[time=100, width=0.8]
+  \caption{The table every calculus student learns:
+    $\frac{d}{dx}x^n = nx^{n-1}$, $\frac{d}{dx}\sin x = \cos x$,
+    $\frac{d}{dx}\cos x = -\sin x$, $\frac{d}{dx}a^x = \ln(a)a^x$, \ldots}
+  \label{fig:rules}
+\end{figure}
+
 \section{The square: $x^2$}\label{sec:square}
-Think of $f(x) = x^2$ as the area of a square with side $x$. Increase the side
-to $x + dx$. The square gains two thin strips, each of area $x\,dx$, and a tiny
-corner square of area $(dx)^2$ (Figure~\ref{fig:square}):
+\atsection{The graph of x squared}
+
+Start with $f(x) = x^2$.
+
+\atsection{What is df over dx?}
+Pick an input, say $x = 2$, and compare it with an input $dx$ larger. The
+output changes by some amount $df$, and we want the ratio $df/dx$: how fast
+the function changes per unit change in $x$.
+
+\atsection{Slopes at different points}
+The graph gives a first, qualitative answer. The ratio is the slope of the
+tangent line, and the parabola gets steeper as $x$ grows: at $x = 0$ the
+tangent is flat, at $x = 1$ it is tilted, at $x = 2$ it is steeper still. So
+the derivative is $0$ at $0$ and increases with $x$.
+
+\begin{figure}
+  \centering
+  \pview[time=150, width=0.8]
+  \caption{The graph of $f(x) = x^2$ with its tangent line at $x = 2$; the
+    inset magnifies the step $dx$ and the rise $df$ whose ratio is the
+    slope.}
+  \label{fig:parabola}
+\end{figure}
+
+\atsection{Another view}
+A graph rarely reveals the exact formula of a derivative, though. For that
+it is better to take literally what $x^2$ means.
+
+\atsection{A square of side x}
+Picture $x^2$ as the area of a square whose sides have length $x$.
+
+\atsection{Nudge the side by dx}
+Increase the side by a tiny amount $dx$. How much does the area grow?
+
+\atsection{df in pieces}
+That increase in area is exactly what $df$ means here: the change in the
+value of $f(x) = x^2$ caused by the nudge $dx$.
+
+\atsection{Two thin rectangles and a tiny square}
+The new area comes in three pieces: two thin rectangles along two sides of
+the square, and a very small square in the corner where they meet.
+
+\atsection{2x dx}
+Each thin rectangle has sides $x$ and $dx$, so the two together add $2x\,dx$
+of area. The corner square has side $dx$ on both sides:
 \begin{equation}\label{eq:square}
   df = (x + dx)^2 - x^2 = 2x\,dx + (dx)^2 .
 \end{equation}
-Divide by $dx$: $df/dx = 2x + dx$. As $dx$ shrinks the corner becomes
-negligible next to the strips, and
-\begin{equation*}
-  \frac{d}{dx}\,x^2 = 2x .
-\end{equation*}
+
+\atsection{For example x = 3, dx = 0.01}
+\textbf{Worked example.} Take $x = 3$ and $dx = 0.01$. The two rectangles
+contribute $2 \cdot 3 \cdot 0.01 = 0.06$, six times the size of $dx$.
 
 \begin{figure}
   \centering
-  \pview[time=200, width=0.8]
-  \caption{Nudging the side of a square from $x$ to $x + dx$ adds two thin
-    rectangles $x\,dx$ and a tiny square $(dx)^2$ (yellow), copied into
-    the equation for $df$.}
+  \pview[time=215, width=0.8]
+  \caption{A square of side $x$ (area $x^2$) grown by $dx$: the new area
+    $df$ is two thin rectangles of total area $2x\,dx$ plus a tiny corner
+    square.}
   \label{fig:square}
 \end{figure}
 
-\textbf{Worked example.} At $x = 3$ with $dx = 0.01$, the area goes from $9$
-to $3.01^2 = 9.0601$. The strips account for $2 \cdot 3 \cdot 0.01 = 0.06$
-and the corner for $0.0001$. The derivative $2x = 6$ predicts the change
-$6 \cdot 0.01 = 0.06$, correct to the fourth decimal.
+\atsection{dx squared}
+The corner square has area $(dx)^2 = 0.0001$, which is negligible. The area
+actually grows from $9$ to $3.01^2 = 9.0601$, and the rectangles account for
+all of it except that last $0.0001$.
 
-The geometric argument also shows \emph{why} terms like $(dx)^2$ do not
-matter: they are areas whose width and height both shrink. A useful rule of
-thumb follows. When computing a derivative, any term with two or more factors
-of $dx$ may be dropped before dividing by $dx$.
+\atsection{Think of dx as tiny}
+The picture draws $dx$ with a visible width so we can see it, but $dx$ should
+always be thought of as truly tiny, and the smaller it is, the smaller the
+corner is \emph{compared with} the rectangles: its share of $df$ is
+$(dx)^2 / (2x\,dx + (dx)^2) \approx dx/(2x)$.
 
-\section{The cube: $x^3$}\label{sec:cube}
-Now let $f(x) = x^3$ be the volume of a cube with side $x$. Growing the side to
-$x + dx$ adds new material on three faces of the cube (Figure~\ref{fig:cube}):
-\begin{itemize}
-  \item three slabs of size $x \times x \times dx$, total volume $3x^2\,dx$;
-  \item three rods of size $x \times dx \times dx$ along the edges where the
-    slabs meet, total $3x\,(dx)^2$;
-  \item one tiny cube $dx \times dx \times dx$ in the far corner.
-\end{itemize}
-So $df = 3x^2\,dx + 3x\,(dx)^2 + (dx)^3$, exactly the expansion of
-$(x + dx)^3 - x^3$. By the rule of thumb only the slabs survive:
-\begin{equation*}
-  \frac{d}{dx}\,x^3 = 3x^2 .
-\end{equation*}
-This is the result Chapter~2 found for the car with $s(t) = t^3$, now with a
-picture: the volume grows through the three faces, each of area $x^2$.
+\atsection{Rule of thumb}
+Hence a rule of thumb that will be used constantly: when nudges are tiny,
+\emph{any term with $dx$ raised to a power greater than $1$ can be
+ignored}. A tiny change squared is a negligible change. The reason is that
+these terms will be divided by $dx$ and, still containing a factor $dx$,
+they vanish as $dx \to 0$.
+
+\atsection{df over dx is 2x}
+What remains is that $df$ is a multiple of $dx$, namely $2x\,dx$, and the
+multiple is the derivative:
+\begin{equation}\label{eq:dx2}
+  \frac{df}{dx} = 2x, \qquad \frac{d}{dx}\,x^2 = 2x .
+\end{equation}
 
 \begin{figure}
   \centering
-  \pview[time=345, width=0.8]
-  \caption{The pieces a cube gains when its side grows by $dx$, pulled apart:
-    three thin square slabs, three bars and a tiny corner cube; one slab has
-    volume $x^2\,dx$.}
+  \pview[time=262, width=0.8]
+  \caption{Dropping the corner $(dx)^2$, $df$ is a multiple of $dx$, and the
+    multiple is the derivative: $df/dx = 2x$.}
+  \label{fig:two-x}
+\end{figure}
+
+\atsection{At x = 3}
+So at $x = 3$, as $x$ increases slightly, the area grows at $2 \cdot 3 = 6$
+units of area per unit of added length.
+
+\atsection{Change in area over change in x}
+The derivative is a rate: change in area divided by change in side.
+
+\atsection{At x = 5}
+Starting from $x = 5$ instead, the same nudge adds area at the rate
+$2 \cdot 5 = 10$, because the two strips that grow are now $5$ long.
+
+\pgproblem{square-estimate}
+
+\section{The cube: $x^3$}\label{sec:cube}
+\atsection{A cube of side x}
+
+Next, $f(x) = x^3$. Chapter~2 found its derivative by expanding $(t +
+dt)^3$; now we look at the same computation as geometry. Think of $x^3$ as
+the volume of a cube with sides of length $x$.
+
+\atsection{The new volume}
+Increase the side by a tiny $dx$. The resulting increase in volume, $df$, is
+all the volume of the cube with side $x + dx$ that was not already inside
+the cube with side $x$: a thin shell covering three of its faces.
+
+\atsection{Three thin square faces}
+Break that shell into pieces. Almost all of it sits in three thin square
+slabs, one on each of the three faces that grew. More precisely, as $dx \to
+0$, the three slabs make up a share of the new volume that gets closer and
+closer to $100\%$.
+
+\atsection{Each has volume x squared dx}
+Each slab is a face of area $x^2$ with thickness $dx$, so it has volume
+$x^2\,dx$, and the three of them add $3x^2\,dx$.
+
+\begin{figure}
+  \centering
+  \pview[time=352, width=0.8]
+  \caption{The volume a cube of side $x$ gains when the side grows by $dx$
+    (yellow); almost all of it is three thin square slabs, together
+    $3x^2\,dx$.}
   \label{fig:cube}
 \end{figure}
 
-\section{The power rule}\label{sec:power}
-The pattern continues past what we can draw. Expanding $(x + dx)^n$ as a
-product of $n$ factors $(x + dx)$, each term comes from choosing $x$ or $dx$
-from every factor. Choosing $x$ every time gives $x^n$. Choosing $dx$ exactly
-once can be done in $n$ ways and gives $x^{n-1}\,dx$ each time. All other
-choices contain $dx$ at least twice. Hence
-\begin{equation}\label{eq:power}
-  (x + dx)^n = x^n + n x^{n-1}\,dx + (\text{terms with } (dx)^2) ,
-  \qquad
-  \frac{d}{dx}\,x^n = n x^{n-1} .
+\atsection{Slivers along the edges}
+There are other pieces too: three thin rods along the edges where two slabs
+meet, each $x \times dx \times dx$, and one tiny cube of side $dx$ in the
+far corner. In total
+\begin{equation}\label{eq:cube}
+  df = 3x^2\,dx + 3x\,(dx)^2 + (dx)^3 ,
+\end{equation}
+which is exactly the algebraic expansion of $(x + dx)^3 - x^3$. But the rods
+and the corner are proportional to $(dx)^2$ and $(dx)^3$, so by the rule of
+thumb we can drop them: after dividing by $dx$ they still contain a $dx$ and
+do not survive the limit.
+
+\atsection{The derivative of x cubed}
+So the rate at which $x^3$ changes per unit change of $x$ is
+\begin{equation}\label{eq:x3}
+  \frac{d}{dx}\,x^3 = 3x^2 .
 \end{equation}
 
-\begin{quote}
-\textbf{Theorem (power rule).} For every integer $n$, and in fact for every
-real exponent $n$ (with $x > 0$ when needed), $\dfrac{d}{dx}\,x^n = n x^{n-1}$.
-\end{quote}
+\textbf{Worked example.} At $x = 3$ with $dx = 0.01$: the slabs add $3
+\cdot 9 \cdot 0.01 = 0.27$, while the exact growth is $3.01^3 - 27 =
+0.270901$. The rods account for $3 \cdot 3 \cdot 0.0001 = 0.0009$ and the
+corner for $0.000001$.
 
-The argument above covers positive whole numbers $n$. The next section checks
-the rule for $n = -1$, and Exercise~4 for $n = \tfrac12$.
+\pgproblem{cube-pieces}
 
-\section{A rectangle of fixed area: $1/x$}\label{sec:recip}
-For $f(x) = 1/x$, draw a rectangle of width $x$ and height $1/x$; whatever
-$x$ is, its area is $1$. When the width grows to $x + dx$ the height must
-shrink to $1/(x + dx)$ to keep the area fixed. The rectangle gains a strip on
-its right side, of width $dx$ and height $1/(x + dx)$, and loses a strip along
-its top, of width $x$ and height $-d(1/x)$ (Figure~\ref{fig:recip}). The two
-areas are equal:
-\begin{equation*}
-  \frac{1}{x + dx}\,dx = x \cdot \bigl(-d(\tfrac1x)\bigr)
-  \quad\Longrightarrow\quad
-  \frac{d(1/x)}{dx} = -\frac{1}{x\,(x + dx)} \;\longrightarrow\; -\frac{1}{x^2} .
-\end{equation*}
-This agrees with the power rule for $n = -1$: $-1 \cdot x^{-2}$.
+\atsection{The graph of x cubed}
+On the graph of $x^3$ this says that the slope at every point $x$ is exactly
+$3x^2$.
+
+\atsection{High, zero, high}
+That fits the shape of the curve: steep on the far left, flat at the origin,
+steep again on the right, so the derivative is large, then $0$, then large.
+But staring at the graph would never have produced the precise expression
+$3x^2$; for that we had to look directly at what $x^3$ means.
 
 \begin{figure}
   \centering
-  \pview[time=735, width=0.8]
-  \caption{A puddle of area $1$: the strip gained on the right (green)
-    equals the strip lost along the top (red).}
+  \pview[time=420, width=0.8]
+  \caption{The graph of $f(x) = x^3$ with a tangent line, and the graph of
+    its derivative $\frac{df}{dx}(x) = 3x^2$: high, zero at the origin,
+    high again.}
+  \label{fig:x3-graph}
+\end{figure}
+
+\section{The power rule}\label{sec:power}
+\atsection{A pattern}
+
+In practice nobody pictures a square to differentiate $x^2$ or a cube for
+$x^3$. Both are instances of a pattern for powers: the derivative of $x^4$ is
+$4x^3$, that of $x^5$ is $5x^4$, and so on.
+
+\atsection{The power rule}
+In general,
+\begin{quote}
+\textbf{Power rule.} For every whole number $n \ge 1$,
+\begin{equation}\label{eq:power}
+  \frac{d}{dx}\,x^n = n x^{n-1} .
+\end{equation}
+\end{quote}
+The same formula turns out to hold for negative and fractional exponents
+too (with $x > 0$ where roots are involved), as we check below for $n = -1$
+and $n = \frac12$.
+
+\atsection{The exponent hops down}
+Symbolically the rule is remembered as the exponent hopping down in front
+and leaving behind one less than itself. Applied inside long computations
+it is easy to forget that there is geometry underneath. So let us see why
+the rule holds for every power, not just $2$ and $3$.
+
+\begin{figure}
+  \centering
+  \pview[time=470, width=0.8]
+  \caption{The pattern $\frac{d(x^1)}{dx} = 1x^0$, $\frac{d(x^2)}{dx} =
+    2x^1$, \ldots, $\frac{d(x^5)}{dx} = 5x^4$ summed up as the ``power
+    rule'' $\frac{d(x^n)}{dx} = nx^{n-1}$.}
+  \label{fig:pattern}
+\end{figure}
+
+\atsection{Nudging x to the n}
+Nudge the input from $x$ to $x + dx$. The exact new output is the product of
+$n$ factors,
+\begin{equation*}
+  (x + dx)^n = (x + dx)(x + dx)\cdots(x + dx) .
+\end{equation*}
+
+\atsection{Really complicated}
+Multiplied out in full, that is a long expression. But the point of a
+derivative is that most of it can be ignored. Each term of the expansion
+comes from choosing either $x$ or $dx$ from every one of the $n$ factors.
+
+\atsection{The first term: x to the n}
+Choosing $x$ every time gives $x^n$: the original output, the analogue of
+the original square's area or the original cube's volume.
+
+\atsection{Terms with a single dx}
+Choosing $dx$ from exactly one factor and $x$ from the others gives
+$x^{n-1}\,dx$. There are $n$ factors from which that single $dx$ can come, so
+there are $n$ such terms, adding up to $n x^{n-1}\,dx$. They are the analogue
+of the two strips on the square and the three slabs on the cube.
+
+\atsection{Everything else is a multiple of dx squared}
+Every other choice takes $dx$ from at least two factors, so the remaining
+terms are all multiples of $(dx)^2$ and can be ignored. All but a negligible
+portion of the change in the output is $n$ copies of $x^{n-1}\,dx$:
+\begin{equation}\label{eq:expand}
+  (x + dx)^n = x^n + n x^{n-1}\,dx + (\text{multiple of } (dx)^2) ,
+\end{equation}
+and that is what the power rule \eqref{eq:power} says. You will use the rule
+symbolically almost every time, but going back to the reason now and then
+keeps the habit of thinking of derivatives as nudges.
+
+\begin{figure}
+  \centering
+  \pview[time=600, width=0.8]
+  \caption{The nudged output $(x + dx)^n$ as a product of $n$ factors:
+    $x^n$, plus $n$ terms with a single $dx$ that add to $nx^{n-1}\,dx$,
+    plus a multiple of $dx^2$.}
+  \label{fig:expansion}
+\end{figure}
+
+\textbf{Worked example.} For $n = 4$ at $x = 2$ with $dx = 0.001$, the rule
+predicts a change of $4 \cdot 2^3 \cdot 0.001 = 0.032$; the exact change is
+$2.001^4 - 16 = 0.032024008\ldots$, the extra $0.000024\ldots$ coming from
+the terms with $(dx)^2$ and higher.
+
+\pgproblem{power-rule}
+
+\section{A puddle of area 1: $1/x$}\label{sec:recip}
+\atsection{One over x}
+
+Now take $f(x) = 1/x$. One could apply the power rule blindly, since $1/x =
+x^{-1}$: the $-1$ hops down and leaves $-2$ behind, giving $-x^{-2}$. But
+there is a picture that explains it, and the power rule as we proved it only
+covered positive whole exponents.
+
+\atsection{What number times x is 1?}
+The value $1/x$ answers the question: what number multiplied by $x$ gives
+$1$?
+
+\atsection{A puddle of area 1}
+So picture a rectangular puddle of water of area $1$. If its width is $x$,
+its height must be $1/x$. Stretch the width to $2$ and the height is forced
+down to $\frac12$; stretch it to $3$ and the height drops to $\frac13$.
+
+\atsection{The graph of 1 over x}
+This also explains the graph of $1/x$. Put the puddle in the $xy$-plane with
+its width along the $x$-axis: the height of the graph above $x$ is the
+height the puddle must have to keep its area equal to $1$.
+
+\begin{figure}
+  \centering
+  \pview[time=690, width=0.8]
+  \caption{A puddle of width $x$ and height $\frac1x$ with area $1$; its top
+    corner traces the graph of $f(x) = \frac1x$.}
+  \label{fig:puddle}
+\end{figure}
+
+\atsection{Nudge x by dx}
+For the derivative, nudge the width from $x$ to $x + dx$. How must the
+height change so that the area stays $1$?
+
+\atsection{Area gained, area lost}
+The wider puddle gains a thin strip of area on its right side, roughly $1/x$
+tall and $dx$ wide. To compensate, it must lose a strip along its top, $x$
+wide and $d(1/x)$ tall, and the two areas must cancel.
+
+\atsection{A negative change}
+Note that $d(1/x)$ is a \emph{negative} number: the height decreases.
+
+\atsection{Pause and ponder}
+Try to finish the argument before reading on, then compare with the power
+rule.
+
+\begin{figure}
+  \centering
+  \pview[time=740, width=0.8]
+  \caption{Nudging the width by $dx$: the area gained on the right (green)
+    must equal the area lost along the top (red), so the change $d(1/x)$ in
+    height is negative.}
   \label{fig:recip}
 \end{figure}
 
-\textbf{Worked example.} At $x = 2$, $1/x = 0.5$. With $dx = 0.01$,
-$1/2.01 = 0.497512$, a change of $-0.002488$. The derivative $-1/x^2 =
--0.25$ predicts $-0.25 \cdot 0.01 = -0.0025$; the exact ratio is
-$-1/(2 \cdot 2.01) = -0.24876$.
+\begin{exercise}
+Use the picture to find $\dfrac{d(1/x)}{dx}$ and compare with the power
+rule applied to $x^{-1}$.
+\begin{hint}
+Ignoring the negligible corner, the strip gained has area $\frac1x\,dx$ and
+the strip lost has area $x \cdot \bigl(-d(\frac1x)\bigr)$.
+\end{hint}
+\begin{solution}
+Setting the two areas equal, $x\,\bigl(-d(\frac1x)\bigr) = \frac1x\,dx$, so
+$d(\frac1x) = -\frac{1}{x^2}\,dx$ and $\dfrac{d(1/x)}{dx} = -\dfrac{1}{x^2}$.
+The power rule gives $-1 \cdot x^{-2}$, the same thing. Numerically, at
+$x = 2$ with $dx = 0.01$ the height changes from $0.5$ to $1/2.01 \approx
+0.497512$, a change of $-0.002488$; the prediction is $-\frac14 \cdot 0.01
+= -0.0025$.
+\end{solution}
+\end{exercise}
 
-\section{The unit circle: $\sin\theta$}\label{sec:sine}
-Let $\theta$ be an angle, measured as arc length along the unit circle, and
-$\sin\theta$ the height of the point at that angle. Nudge the angle by
-$d\theta$: the point moves a distance $d\theta$ along the circle, and for a
-small nudge that tiny arc is almost a straight segment, perpendicular to the
-radius (Figure~\ref{fig:sine}). The segment and its vertical and horizontal
-legs form a small right triangle similar to the big one made by the radius,
-$\cos\theta$ and $\sin\theta$, because each of its sides is perpendicular to a
-side of the big triangle. Its vertical leg, the change in height, is
-therefore $\cos\theta$ times its hypotenuse $d\theta$:
-\begin{equation*}
-  d(\sin\theta) \approx \cos\theta \; d\theta,
-  \qquad
-  \frac{d}{d\theta}\,\sin\theta = \cos\theta .
-\end{equation*}
-The same triangle's horizontal leg shows the point moving left by
-$\sin\theta\,d\theta$, so $\frac{d}{d\theta}\cos\theta = -\sin\theta$.
+\atsection{The square root of x}
+Here is a further challenge: what is the derivative of $\sqrt{x}$? Think of
+$\sqrt{x}$ as the side of a square of area $x$. Growing the area by $dx$
+lengthens the side by $d\sqrt{x}$, and the new area is two thin strips of
+size $\sqrt{x} \times d\sqrt{x}$, so $dx \approx 2\sqrt{x}\,d\sqrt{x}$ and
+$\dfrac{d\sqrt{x}}{dx} = \dfrac{1}{2\sqrt{x}}$, again the power rule, for
+$n = \frac12$.
 
 \begin{figure}
   \centering
-  \pview[time=960, width=0.8]
-  \caption{Zoomed in at $\theta = 1$: the nudge $d\theta$ along the circle
-    and the rise $d(\sin\theta)$ form a tiny triangle similar to the big one,
-    so $d(\sin\theta) \approx \cos\theta\,d\theta$.}
-  \label{fig:sine}
+  \pview[time=760, width=0.8]
+  \caption{The square root as the side of a square of area $x$: the new area
+    $dx$ is two strips of length $\sqrt x$ and width $d\sqrt x$.}
+  \label{fig:sqrt}
 \end{figure}
 
-\textbf{Worked example.} At $\theta = 0.8$, $\cos\theta = 0.6967$. With
-$d\theta = 0.35$, the height changes by $\sin 1.15 - \sin 0.8 = 0.9128 -
-0.7174 = 0.1954$, a ratio of $0.558$: a large nudge bends around the circle
-and underestimates. With $d\theta = 0.01$ the ratio is $0.6931$, within
-$0.004$ of $\cos 0.8$.
-
-This argument needs angles in radians: only then does a nudge of $d\theta$ in
-the angle move the point by $d\theta$ along the circle. In degrees every
-derivative of a trigonometric function picks up a factor $\pi/180$.
-
-\section*{Exercises}
-\pgproblem{square-estimate}
-\pgproblem{power-rule}
-\pgproblem{cube-pieces}
 \pgproblem{sqrt-derivative}
+
+\section{The sine function}\label{sec:sine}
+\atsection{Trigonometric functions}
+
+The last type of function in this chapter is trigonometric, starting with
+the sine.
+
+\atsection{The unit circle}
+We use the description of sine by the \emph{unit circle}, the circle of
+radius $1$ centred at the origin.
+
+\atsection{Walking theta along the circle}
+Given a value of $\theta$, say $0.8$, start at the rightmost point of the
+circle and walk counterclockwise along it until you have covered an arc of
+length $0.8$. Because the radius is $1$, the angle at the centre is then
+exactly $\theta = 0.8$ radians: radians measure angles by arc length on the
+unit circle.
+
+\atsection{Sine is the height}
+The sine of $\theta$ is the height of the point you reach above the
+$x$-axis: $\sin 0.8 \approx 0.717$. As $\theta$ grows and you keep walking,
+the height bobs up and down between $-1$ and $1$.
+
+\begin{figure}
+  \centering
+  \pview[time=800, width=0.8]
+  \caption{The unit circle with $\theta = 0.8$: an arc of length $0.8$ from
+    the rightmost point, and $\sin\theta$ is the height of the point
+    reached.}
+  \label{fig:unit-circle}
+\end{figure}
+
+\atsection{The sine wave}
+Graphing $\sin\theta$ against $\theta$ produces the familiar wave.
+
+\atsection{The derivative is the slope}
+The graph already suggests the shape of the derivative, which is the slope
+of the wave at each $\theta$.
+
+\atsection{Drawing the slopes}
+At $\theta = 0$ the slope is positive, since the sine is increasing there
+(in fact it is $1$). Moving right, the sine approaches its peak and the slope
+drops to $0$ at $\theta = \pi/2$. Then the slope is negative while the sine
+decreases, most negative at $\theta = \pi$, and returns to $0$ at the trough
+$3\pi/2$. Sketch these slopes and the result looks like a cosine: its peaks
+and valleys line up with those of $\cos\theta$.
+
+\atsection{Why exactly cosine?}
+In fact the derivative \emph{is} $\cos\theta$. But a similar shape is not a
+proof. Many functions have peaks and valleys in the same places; the
+derivative of sine could in principle have been some new function that only
+resembles the cosine.
+
+\begin{figure}
+  \centering
+  \pview[time=895, width=0.8]
+  \caption{The graph of $\sin\theta$ (yellow) with a tangent line, and the
+    graph of its slopes (green), which looks a lot like $\cos\theta$.}
+  \label{fig:wave}
+\end{figure}
+
+\atsection{The function's meaning}
+As with the powers, an exact answer comes from what the function means, not
+from its graph.
+
+\atsection{Zoom in on a point}
+Go back to the walk around the unit circle: after an arc of length $\theta$,
+$\sin\theta$ is the height of the point.
+
+\atsection{Nudge theta by d theta}
+Zoom in on that point and take a tiny further step $d\theta$ along the
+circumference. In the scene $\theta = 1$ and $d\theta = 0.05$.
+
+\atsection{The change in height}
+How much does that step raise the point above the $x$-axis? That rise is
+$d(\sin\theta)$.
+
+\atsection{A tiny right triangle}
+Zoomed in this far, the circle is practically a straight line. So the step
+is the hypotenuse of a tiny right triangle whose vertical leg is the change
+in height $d(\sin\theta)$.
+
+\atsection{Similar to the big triangle}
+This tiny triangle is similar to the big right triangle formed by the radius
+(hypotenuse $1$), the horizontal leg $\cos\theta$ and the vertical leg
+$\sin\theta$. Each side of the small triangle is perpendicular to a side of
+the big one.
+
+\atsection{The little angle is theta}
+In particular, the angle of the small triangle between its hypotenuse and
+its vertical leg is exactly $\theta$ radians.
+
+\atsection{Adjacent over hypotenuse}
+The derivative of sine is the ratio $d(\sin\theta)/d\theta$: the side of the
+small triangle adjacent to the angle $\theta$ divided by its hypotenuse. And
+adjacent over hypotenuse is the definition of the cosine:
+\begin{equation}\label{eq:sine}
+  \frac{d(\sin\theta)}{d\theta} = \frac{\text{adjacent}}{\text{hypotenuse}}
+  = \cos\theta .
+\end{equation}
+
+\begin{figure}
+  \centering
+  \pview[time=1010, width=0.8]
+  \caption{Zoomed in on the circle: the step $d\theta$ and the rise
+    $d(\sin\theta)$ form a small triangle similar to the big one, so
+    $\frac{d(\sin\theta)}{d\theta} = \frac{\text{Adj.}}{\text{Hyp.}} =
+    \cos\theta$.}
+  \label{fig:triangle}
+\end{figure}
+
+\textbf{Worked example.} At the scene's $\theta = 1$ with $d\theta = 0.05$,
+the height changes by $\sin 1.05 - \sin 1 \approx 0.02595$, a ratio of
+$0.519$, against $\cos 1 \approx 0.540$. The finite step curves away from
+the tangent direction; with $d\theta = 0.001$ the ratio is $0.5399$.
+
+The argument needs radians: only then does a step of $d\theta$ in the angle
+move the point a distance $d\theta$ along the circle. In degrees every
+derivative of a trigonometric function would carry an extra factor
+$\pi/180$.
+
 \pgproblem{sine-slopes}
+
+\atsection{Two ways to see it}
+We now have two views of why the derivative of sine is cosine: a loose one,
+reading slopes off the graph of the sine at every point, and a precise one,
+reading a similar triangle off the unit circle.
+
+\atsection{What about cosine?}
+Try the same reasoning for the cosine.
+
+\begin{exercise}
+Using the same tiny triangle, find $\dfrac{d(\cos\theta)}{d\theta}$.
+\begin{hint}
+$\cos\theta$ is the horizontal coordinate of the point. Which leg of the
+small triangle is its change, and in which direction does the point move?
+\end{hint}
+\begin{solution}
+The horizontal leg of the small triangle is opposite the angle $\theta$, so
+its length is $\sin\theta\,d\theta$. For $0 < \theta < \pi/2$ the step moves
+the point to the left, so the horizontal coordinate decreases:
+$d(\cos\theta) = -\sin\theta\,d\theta$ and $\dfrac{d(\cos\theta)}{d\theta} =
+-\sin\theta$.
+\end{solution}
+\end{exercise}
+
+\atsection{Next: combining functions}
+The next chapter handles functions built from these simple ones, as sums,
+products and compositions, such as $\frac{d}{dx}(x^3 + x^2)$ or
+$\frac{d}{dx}\sin(x)x^2$, with the same aim: a geometric picture for each
+rule that makes it reasonable and memorable.
 
 \end{document}
