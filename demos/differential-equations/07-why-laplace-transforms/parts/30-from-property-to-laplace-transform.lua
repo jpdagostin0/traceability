@@ -70,7 +70,9 @@ return function(scene)
   scene:section('One unified pair', { source = 1352 })
   local target = transforms:copy()
   target:space_out_submobjects(0.7)
-  local new_rect = C.rect(target, { color = m.GREY, stroke_width = 2 })
+  -- Around each formula's ink, as the single rectangles (the group's
+  -- measured box is narrower than the inverse formula's ink).
+  local new_rect = C.rect({ target[1], target[2] }, { color = m.GREY, stroke_width = 2 })
   scene:play(m.Transform(transforms, target), m.ReplacementTransform(rects, new_rect),
     v_line:animate():scale(0), h_line:animate():put_start_and_end_on(prop_rect:get_right(), new_rect:get_left()))
   scene:wait(10)
