@@ -345,11 +345,188 @@ So this integral up top, when it's over a unit interval, is telling you the aver
 13:37.000 --> 13:43.940
 Similarly, the integral from 1 to 2 would be telling you the average value the function takes over that interval from 1 to 2.
 
-13:44.440 --> 13:49.857
+13:44.320 --> 13:48.260
 And then same deal as you keep integrating along a bunch of other unit intervals.
 
-13:50.627 --> 14:03.360
+13:48.820 --> 13:58.080
 So then, if you want the integral from 0 out to infinity, what you can think about is taking all of these average values on those intervals and adding them all together.
 
-14:04.432 --> 14:06.000
+13:58.860 --> 14:00.465
 This is something we can work with.
+
+14:00.940 --> 14:02.545
+Now let's look at the complex case.
+
+14:02.800 --> 14:13.600
+S is going to be some complex number, and then the function e (-st) cycles and decays around the complex plane as you let time go from 0 up to infinity.
+
+14:13.600 --> 14:22.840
+The specific way that it cycles and decays or grows depends on that value of s, and we'll get a distinct path through the complex plane for each one.
+
+14:23.460 --> 14:33.855
+Now if you want to integrate this function on a unit interval, let's say from the values t equals 0 to t equals 1, imagine taking a sample of all of the outputs in this range and then finding the
+
+14:33.855 --> 14:36.520
+average, the center of mass for all those points.
+
+14:36.940 --> 14:41.780
+That average value is the meaning of this integral, which I will represent with a little arrow.
+
+14:42.280 --> 14:49.060
+Actually, it'll be helpful if we put this integral in its own complex plane down in the lower right, because we're about to start adding them all up.
+
+14:49.480 --> 14:59.792
+If you let t range from 1 up to 2 and you do the same thing, take the average value on that interval, represent it with an arrow, and then you add that arrow to what we have on the lower right,
+
+14:59.792 --> 15:04.280
+the resulting sum is basically telling you the integral from 0 all the way up to 2.
+
+15:04.860 --> 15:05.798
+And then we repeat.
+
+15:05.980 --> 15:13.000
+You take an average between 2 and 3, add that, average between 3 and 4, add that, and just keep going on and on and on and on.
+
+15:13.540 --> 15:24.000
+And the limiting point for this spiraling sum that you see is the value of the integral from 0 to infinity of e (-st), exactly the expression we're trying to understand.
+
+15:24.840 --> 15:31.980
+And as we move around that input s, the resulting value of this spiraling sum might wander around the complex plane.
+
+15:32.920 --> 15:37.060
+As a quick sanity check, let me move that value of s over to the input 1.
+
+15:37.580 --> 15:44.540
+So there's no oscillation because there's no imaginary part, and you'll notice that all these little arrows stack up to end up on the number 1.
+
+15:45.500 --> 15:47.350
+And this should make sense.
+
+15:47.700 --> 15:55.500
+Back when we were interpreting the integral the more familiar way as an area under a curve, we saw that this value, when s equals 1, works out to be 1.
+
+15:56.460 --> 16:05.500
+And just as before, if I let s approach 0, getting smaller and smaller, then the resulting integral gets bigger and bigger, rapidly approaching infinity.
+
+16:06.260 --> 16:16.180
+In this new diagram, we can see how if s moves away from 0 in a different direction, moving vertically, the resulting integral also gets smaller, but for a much different reason.
+
+16:16.620 --> 16:23.300
+All the oscillation in the function gives us more cancellation in that vector sum, so the output gets closer to 0.
+
+16:24.200 --> 16:26.500
+Next what I want to do is plot this value.
+
+16:26.920 --> 16:29.540
+So look at that point where our spiraling sum converges to.
+
+16:29.960 --> 16:35.480
+I want you to think of it as a little vector in the complex plane, something that has a magnitude and a direction.
+
+16:35.900 --> 16:43.360
+And to get a little fancy, let's take that magnitude, and we're going to plot it above the value s in the s-plane.
+
+16:44.140 --> 16:55.260
+So as I change that value s, and it changes the resulting integral, the magnitude of our output might grow or shrink, and as it does so, we will plot the result over the s-plane.
+
+16:56.100 --> 17:00.816
+And I'm just going to leave this on autopilot for a moment, where s is going to wander around the plane.
+
+17:01.020 --> 17:05.292
+And as it does so, take a moment to think about why we're getting the shapes that we see.
+
+17:07.339 --> 17:16.500
+Basically, the bigger the imaginary part of s, the more spiraling there is in the expression, meaning more cancellation, so the magnitude of that output is smaller.
+
+17:17.193 --> 17:22.084
+Here's what it looks like if I graph the full plot over many possible values of s.
+
+17:22.609 --> 17:30.822
+The most obvious feature is how if s gets closer and closer to 0, then the magnitude of that output gets bigger and bigger, which makes sense.
+
+17:31.030 --> 17:36.513
+The small real part means it has slower decay, and the small imaginary part means there's less cancellation.
+
+17:37.760 --> 17:45.314
+Now, as it stands, I'm only graphing the magnitude of that output, but of course it has more information than that, it has a direction too,
+
+17:45.314 --> 17:55.260
+so if we associate every possible direction of that output with a unique color, then one thing I could do is color the graph, giving us a richer sense of what that output looks like.
+
+17:55.640 --> 18:04.480
+The other thing you've probably already noticed about this plot is that it is conspicuously not being drawn over values of s where the real part is negative.
+
+18:04.980 --> 18:07.100
+And think about what those values actually mean.
+
+18:07.480 --> 18:18.480
+When the real part of s is negative, then the function e (-st) grows exponentially, and this spiraling sum for the integral we have blows up, it does not converge.
+
+18:18.980 --> 18:22.660
+So these values are not defined, at least for the moment they're not defined.
+
+18:22.840 --> 18:24.667
+There's a fancy notion we'll get to shortly.
+
+18:25.440 --> 18:27.267
+On the boundary, things get kind of interesting.
+
+18:27.580 --> 18:36.600
+If s is purely imaginary, the value e (-st) simply goes around in a circle, purely rotating, neither growing nor decaying.
+
+18:37.100 --> 18:46.480
+And as we play this game of averaging along various intervals and adding them together, that vector sum we get in the lower right simply spirals around and around ad nauseam.
+
+18:46.920 --> 18:51.500
+Now on the one hand, this also does not converge, there is not a specific value that this approaches.
+
+18:52.400 --> 18:54.880
+However, it's not too hard to make sense out of it.
+
+18:54.880 --> 19:04.060
+If you let the value of s get even just a little bit of a real component, then our function does decay, and our spiraling sum does approach a clear concrete value.
+
+19:04.900 --> 19:14.540
+And then if you slowly take away that real part of s, letting it approach the imaginary number line, then that resulting integral on the lower right unambiguously approaches one clear value.
+
+19:15.120 --> 19:19.392
+And you can see that on the plot too, there's clearly some value that it wants to take on.
+
+19:21.000 --> 19:25.000
+And in fact, I can tell you precisely what value it wants to converge to.
+
+19:25.780 --> 19:30.900
+Think back to the real valued case where we saw that the integral is equal to 1 divided by s.
+
+19:31.320 --> 19:36.780
+This is a purely analytic fact that remains true even when s is a complex number.
+
+19:37.340 --> 19:43.000
+Maybe that's what you'd expect, but it's not at all obvious that this should remain true in the more rich case of complex numbers.
+
+19:43.780 --> 19:51.420
+To gut check for at least one example, we were just looking very closely at what happens while s approaches the imaginary constant i.
+
+19:51.760 --> 19:57.500
+And if you focus on what's happening in the lower right, you'll see that the integral is approaching negative i.
+
+19:58.580 --> 20:01.560
+And indeed, 1 divided by i is negative i.
+
+20:02.540 --> 20:12.740
+So we have this nice and blessedly simple equation describing our integral, but the funny thing about it is that this right hand side, 1 divided by s, is defined everywhere on the plane.
+
+20:13.220 --> 20:15.714
+I can plot the result, this is what it looks like.
+
+20:15.820 --> 20:21.000
+Now maybe you raise an eyebrow for s equals 0, but almost everywhere this has an unambiguous value.
+
+20:21.700 --> 20:31.360
+Now to be clear, the integral itself emphatically does not converge on the left half of the plane, so in that region the equation, strictly speaking, makes no sense.
+
+20:32.000 --> 20:34.940
+As an example, think about setting s equal to negative 1.
+
+20:35.500 --> 20:46.220
+On the right hand side, 1 divided by negative 1 is negative 1, but I think you'll agree that integrating e t from 0 to infinity sure does not look like negative 1.

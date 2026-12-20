@@ -363,6 +363,35 @@ function L.slosh(cycles)
   end
 end
 
+--- A plane-like adapter: `n2p(x, y)` at `origin()` (a function, so it can
+--- follow a tracker) with `unit` per unit, for redraws over moving planes.
+function L.frame_plane(origin, unit)
+  local P = { x_axis = { get_unit_size = function() return unit end } }
+  function P:n2p(x, y)
+    local o = origin()
+    return m.vec(o[1] + unit * x, o[2] + unit * (y or 0), o[3] or 0)
+  end
+  P.c2p = P.n2p
+  return P
+end
+
+--- A ring of short arcs coloured by hue (the videos' hue circle).
+function L.hue_circle(center, radius, width)
+  local g = m.VGroup()
+  local n = 48
+  for k = 0, n - 1 do
+    local a0, a1 = L.TAU * k / n, L.TAU * (k + 1) / n
+    local pts = {}
+    for j = 0, 3 do
+      local a = a0 + (a1 - a0) * j / 3
+      pts[#pts + 1] = m.vec(center[1] + radius * math.cos(a), center[2] + radius * math.sin(a), 0)
+    end
+    local c = m.hsl_to_rgb(k / n, 0.5, 0.5)
+    g:add(m.VMobject(pts, { color = m.interpolate_color(c, c, 0), stroke_width = width or 5 }))
+  end
+  return g
+end
+
 --- A titled card standing in for footage the port can't draw.
 function L.card(title, caption)
   return m.ImageMobject(title, { caption = caption })

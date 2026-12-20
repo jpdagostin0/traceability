@@ -36,12 +36,13 @@ for _, part in ipairs({
   '18-integrate-constant',
   '19-reference-the-integral',
   '20-integrate-real-exponential',
+  '21-integrate-complex-exponential',
 }) do
   require('parts.' .. part)(scene)
 end
 
--- The narration ends at 845 s.
-scene:sync(845)
+-- The narration ends at 1243 s.
+scene:sync(1243)
 
 scene:describe('The Laplace transform taken apart: e to the s t over the s-plane, the integral of f(t) e^{-st} as '
   .. 'averages over unit intervals added tip to tail, and |F(s)| over the s-plane with poles above the exponents '
