@@ -17,6 +17,8 @@ return function(scene)
   local content = m.TexText('Some linear \\\\ transformation \\\\ to the number line')
   content:set_color(m.BLUE)
   local bubble = m.ThoughtBubble(content)
+  -- manim's ThoughtBubble(width = 5, height = 4) shrinks what it holds to fit.
+  if bubble:get_width() > 5 then bubble:set_width(5) end
   bubble:next_to(randy:get_corner(m.UR), m.RIGHT)
   local vector = m.Vector({ 1, 2 })
   vector:move_to(randy:get_corner(m.UL), m.DL)

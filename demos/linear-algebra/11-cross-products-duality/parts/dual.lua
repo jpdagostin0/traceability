@@ -63,6 +63,7 @@ function D.show_triple_cross_product(scene)
   local det_group = m.VGroup(det_text, matrix)
   local final_mobs = m.VGroup(triple_cross, det_group)
   final_mobs:arrange(m.RIGHT, 0.3)
+  local natural_height = matrix:get_height()
   final_mobs:set_width(m.FRAME_WIDTH * 0.62)
   final_mobs:next_to(S.title, m.DOWN, m.MED_LARGE_BUFF)
   definitions:set_width(m.FRAME_WIDTH * 0.62)
@@ -90,6 +91,8 @@ function D.show_triple_cross_product(scene)
   scene:wait(2)
 
   S.det_text, S.definitions, S.matrix, S.triple_cross = det_text, definitions, matrix, triple_cross
+  -- How much the matrix was scaled: its entries' text size.
+  S.entry_scale = natural_height > 0 and matrix:get_height() / natural_height or 1
   S.u_entries = { mm[1][1], mm[2][1], mm[3][1] }
   S.v_entries = { mm[1][2], mm[2][2], mm[3][2] }
   S.w_entries = { mm[1][3], mm[2][3], mm[3][3] }
@@ -118,7 +121,7 @@ function D.write_function(scene)
   local variables = {}
   for n, s in ipairs({ 'x', 'y', 'z' }) do
     local var = m.Tex(s)
-    var:scale(S.matrix:get_height() / 2.6 * 0.8)
+    var:scale(S.entry_scale * 0.8)
     var:move_to(S.u_entries[n])
     variables[n] = var
   end
@@ -346,7 +349,7 @@ function D.expand_dot_product(scene)
   local hats = {}
   for n, s in ipairs({ '\\hat{\\imath}', '\\hat{\\jmath}', '\\hat{k}' }) do
     local hat = m.Tex(s, { color = ({ m.X_COLOR, m.Y_COLOR, m.Z_COLOR })[n] })
-    hat:scale(S.matrix:get_height() / 2.6 * 0.8)
+    hat:scale(S.entry_scale * 0.8)
     hat:move_to(S.u_entries[n])
     hats[n] = hat
   end

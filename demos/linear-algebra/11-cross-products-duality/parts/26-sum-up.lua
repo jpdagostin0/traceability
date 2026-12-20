@@ -18,16 +18,16 @@ return function(scene)
   local det = '\\det\\begin{bmatrix}x & ' .. v .. '_1 & ' .. w .. '_1\\\\ y & ' .. v .. '_2 & ' .. w
     .. '_2\\\\ z & ' .. v .. '_3 & ' .. w .. '_3\\end{bmatrix}'
   local func = m.Tex('f\\left(' .. xyz .. '\\right) = ' .. det)
-  func:scale(0.8):to_edge(m.UP, 0.4)
+  func:to_edge(m.UP, 0.4)
   local title = m.TexText('Linear transformation: 3D $\\to$ number line')
-  title:scale(0.8):set_color(m.GREEN):next_to(func, m.DOWN, m.MED_SMALL_BUFF)
+  title:set_color(m.GREEN):next_to(func, m.DOWN, m.MED_SMALL_BUFF)
   scene:play(m.Write(func, { run_time = 2 }))
   scene:play(m.FadeIn(title))
   scene:wait(4)
 
   scene:section('Its dual vector', { source = 723 })
   local dual = m.Tex(C.ctex(C.vect_tex('p'), C.P_COLOR) .. '\\cdot' .. xyz .. ' = f\\left(' .. xyz .. '\\right)')
-  dual:scale(0.8):next_to(title, m.DOWN, m.MED_SMALL_BUFF)
+  dual:next_to(title, m.DOWN, m.MED_SMALL_BUFF)
   scene:play(m.Write(dual))
   local v_line = m.Line(m.UP * 0.5, m.DOWN * 3.8)
   v_line:next_to(dual, m.DOWN, m.MED_SMALL_BUFF)
@@ -40,7 +40,7 @@ return function(scene)
 
   scene:section('Computationally', { source = 734 })
   local det_text = C.get_det()
-  det_text:scale(0.7):next_to(left, m.DOWN, m.MED_LARGE_BUFF)
+  det_text:scale(0.8):next_to(left, m.DOWN, m.MED_LARGE_BUFF)
   scene:play(m.Write(det_text, { run_time = 2 }))
   scene:wait(4)
 
