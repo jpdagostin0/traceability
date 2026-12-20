@@ -27,7 +27,9 @@ return function(scene)
   series:scale(0.8)
   series:to_corner(m.UL)
   local braces = S.get_partial_sum_braces(lhs, n_iterations)
-  series:add_background_rectangle()
+  -- Opaque: the y axis label sits right behind the series (the video's
+  -- 0.75 backing let none of it show at that size).
+  series:add_background_rectangle({ fill_opacity = 1 })
   scene:play(m.FadeIn(series, { run_time = 3, lag_ratio = 0.5 }))
   scene:wait()
   -- show_bounds
