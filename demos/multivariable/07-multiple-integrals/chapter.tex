@@ -134,10 +134,11 @@ and the latter has a finite integral.
 With $dx = 0.5$ and heights taken at the multiples of $0.5$,
 \begin{equation*}
   0.5\,\bigl(1 + 2e^{-0.25} + 2e^{-1} + 2e^{-2.25} + \cdots\bigr)
-  \approx 1.7724539,
+  \approx 1.7724538509,
 \end{equation*}
-already equal to $\sqrt{\pi} = 1.7724538\ldots$ to seven digits. Numbers do
-not prove an exact value, though.
+which agrees with $\sqrt{\pi} = 1.7724538509\ldots$ in every digit shown
+(in fact to about fifteen digits). Numbers do not prove an exact value,
+though.
 \end{example}
 
 The usual exact procedure, the fundamental theorem of calculus, needs an
@@ -196,7 +197,7 @@ linearity and non-strict inequalities.
 
 \begin{example}[A midpoint sum]\label{ex:midpoint}
 For $f(x, y) = x^2 + y$ on $[0, 2]\times[0, 1]$, cut the rectangle into four
-cells of size $1\times 0.5$ and evaluate at their centres $(0.5\text{ or }
+cells of size $1\times 0.5$ and evaluate at their centers $(0.5\text{ or }
 1.5,\ 0.25\text{ or } 0.75)$. The four values are $0.5$, $1$, $2.5$ and $3$,
 so the midpoint sum is $0.5\cdot 7 = 3.5$. The exact value, computed below,
 is $11/3 \approx 3.667$.
@@ -212,21 +213,21 @@ suggests $\iint_R f\,dA = \int_c^d A(y)\,dy$.
 
 \begin{theorem}[Fubini]\label{thm:fubini}
 If $f$ is continuous on $R = [a, b]\times[c, d]$, then
-\begin{equation*}
-  \iint_R f\,dA = \int_c^d\!\Bigl(\int_a^b f(x, y)\,dx\Bigr)dy
-  = \int_a^b\!\Bigl(\int_c^d f(x, y)\,dy\Bigr)dx .
-\end{equation*}
+\begin{align*}
+  \iint_R f\,dA &= \int_c^d\!\Bigl(\int_a^b f(x, y)\,dx\Bigr)dy\\
+  &= \int_a^b\!\Bigl(\int_c^d f(x, y)\,dy\Bigr)dx .
+\end{align*}
 \end{theorem}
 
 \begin{proof}[Proof sketch]
-Choose the Riemann sum with grid rows $y_{j-1} \le y \le y_j$ and sample
-points as follows: in row $j$, by the mean value theorem for integrals pick
-$y_j^*$ in the row, and within row $j$ sum over $i$ first. The inner sums
-$\sum_i f(x_i^*, y_j^*)\,\Delta x_i$ are Riemann sums of $A(y_j^*)$ and the
-outer sum $\sum_j A(y_j^*)\,\Delta y_j$ is a Riemann sum of $\int_c^d A$.
-Continuity of $f$ on the closed rectangle (hence uniform continuity) makes
-all these sums converge together. The other order is the same argument
-with the roles of $x$ and $y$ swapped.
+Take a grid with sample points $(x_i^*, y_j^*)$ that share the same $y_j^*$
+along each row, and sum over $i$ first. The inner sums
+$\sum_i f(x_i^*, y_j^*)\,\Delta x_i$ are Riemann sums for $A(y_j^*)$, and
+since $f$ is uniformly continuous on the closed rectangle, they are all
+close to $A(y_j^*)$ once the grid is fine, uniformly in $j$. So the double
+sum is close to $\sum_j A(y_j^*)\,\Delta y_j$, a Riemann sum for
+$\int_c^d A(y)\,dy$ ($A$ is continuous), and both limits agree. The other
+order is the same argument with the roles of $x$ and $y$ swapped.
 \end{proof}
 
 \begin{example}\label{ex:fubini}
@@ -322,20 +323,20 @@ pieces that respect the symmetry.
 
 \begin{definition}[Integral over the plane]\label{def:improper}
 For continuous $f \ge 0$ on $\mathbb{R}^2$, $\iint_{\mathbb{R}^2} f\,dA$ is
-the limit of $\iint_{D_R} f\,dA$ over the discs $D_R$ of radius $R$ about
+the limit of $\iint_{D_R} f\,dA$ over the disks $D_R$ of radius $R$ about
 the origin as $R \to \infty$ (possibly $+\infty$).
 \end{definition}
 
 Since $f \ge 0$, any growing family of regions that eventually contains
-every disc, such as the squares $[-a, a]^2$, gives the same limit: each
-square lies between the discs of radius $a$ and $a\sqrt2$, so its integral
+every disk, such as the squares $[-a, a]^2$, gives the same limit: each
+square lies between the disks of radius $a$ and $a\sqrt2$, so its integral
 is squeezed between theirs (Proposition~\ref{prop:properties}).
 
 \subsection{Volume by cylindrical shells}\label{sec:shells}
 \atsection{Thin cylinders}
 
 Fill the solid under \eqref{eq:surface} with thin cylindrical shells
-centred on the $z$-axis, each reaching from the floor to the surface. The
+centered on the $z$-axis, each reaching from the floor to the surface. The
 wall of the shell of radius $r$, cut along a vertical line and unrolled like
 the label of a can, is a rectangle of length $2\pi r$ (the circumference)
 and height $e^{-r^2}$ (Figure~\ref{fig:label}). Given a small thickness
@@ -380,8 +381,8 @@ rule). Hence
   \label{fig:vpi}
 \end{figure}
 
-\begin{example}[Volume over a disc]\label{ex:disc-volume}
-Over the disc of radius $R$ alone the same computation gives
+\begin{example}[Volume over a disk]\label{ex:disk-volume}
+Over the disk of radius $R$ alone the same computation gives
 $\pi\bigl(1 - e^{-R^2}\bigr)$: about $1.986$ for $R = 1$, $2.716$ for
 $R = \sqrt2$, and already $3.00$ of the total $3.14$ at $R = 1.77$. The bell
 is concentrated near its axis.
@@ -411,7 +412,7 @@ continuous. For $f$ continuous on $D$,
 
 This is the case $T(r, \theta) = (r\cos\theta, r\sin\theta)$ of the change
 of variables theorem below, whose derivation it shares. For a radial
-function $f = F(r)$ on the disc of radius $R$, the $\theta$-integral just
+function $f = F(r)$ on the disk of radius $R$, the $\theta$-integral just
 multiplies by $2\pi$, giving $\int_0^R 2\pi r\,F(r)\,dr$: integrating over
 $\theta$ first gathers all patches at radius $r$ into one shell.
 
@@ -422,7 +423,7 @@ sectors), and $\int_0^{0.3}\int_1^{1.2} r\,dr\,d\theta$ gives the same.
 \end{example}
 
 \begin{example}[A hemisphere]\label{ex:hemisphere}
-The volume under $z = \sqrt{4 - x^2 - y^2}$ over the disc of radius $2$ is
+The volume under $z = \sqrt{4 - x^2 - y^2}$ over the disk of radius $2$ is
 \begin{equation*}
   \int_0^{2\pi}\!\int_0^2 \sqrt{4 - r^2}\,r\,dr\,d\theta
   = 2\pi\Bigl[-\tfrac13(4 - r^2)^{3/2}\Bigr]_0^2 = \frac{16\pi}{3},
@@ -484,8 +485,8 @@ which is Corollary~\ref{cor:product} for the product $e^{-x^2}e^{-y^2}$.
 \begin{proof}
 Let $C_a = \int_{-a}^{a} e^{-x^2}\,dx$ and $S_a = [-a, a]^2$. By
 Corollary~\ref{cor:product}, $\iint_{S_a} e^{-(x^2 + y^2)}\,dA = C_a^2$. The
-square contains the disc of radius $a$ and lies inside the disc of radius
-$a\sqrt2$, and the integrand is positive, so by Example~\ref{ex:disc-volume}
+square contains the disk of radius $a$ and lies inside the disk of radius
+$a\sqrt2$, and the integrand is positive, so by Example~\ref{ex:disk-volume}
 \begin{equation*}
   \pi\bigl(1 - e^{-a^2}\bigr) \le C_a^2 \le \pi\bigl(1 - e^{-2a^2}\bigr).
 \end{equation*}
@@ -509,7 +510,7 @@ $C = \sqrt\pi \approx 1.7725$ under the bell curve.
 \begin{example}[A bounded check]\label{ex:square}
 Over the square $-1 \le x, y \le 1$ the volume is $\bigl(\int_{-1}^1
 e^{-x^2}\,dx\bigr)^2 \approx 1.4936^2 \approx 2.231$, between the volumes
-$1.986$ and $2.716$ over the discs of radius $1$ and $\sqrt2$, as the proof
+$1.986$ and $2.716$ over the disks of radius $1$ and $\sqrt2$, as the proof
 requires.
 \end{example}
 
@@ -549,12 +550,12 @@ v)}\bigr\rvert\,du\,dv$, with the Jacobian determinant playing the part
 that $\lvert dx/du\rvert$ plays in a one-variable substitution.
 
 \begin{example}[Area of an ellipse]\label{ex:ellipse}
-$T(u, v) = (au, bv)$ carries the unit disc onto the ellipse
+$T(u, v) = (au, bv)$ carries the unit disk onto the ellipse
 $x^2/a^2 + y^2/b^2 \le 1$, with $\det J_T = ab$. So the ellipse has area
-$\iint_{\text{disc}} ab\,du\,dv = \pi ab$.
+$\iint_{\text{disk}} ab\,du\,dv = \pi ab$.
 \end{example}
 
-\begin{example}[A tilted square]\label{ex:tilted}
+\begin{example}[A tilted rectangle]\label{ex:tilted}
 Let $D$ be the region $0 \le x + y \le 1$, $0 \le x - y \le 2$. With
 $u = x + y$, $v = x - y$ it becomes the rectangle $[0, 1]\times[0, 2]$. The
 inverse map is $x = (u + v)/2$, $y = (u - v)/2$, with
@@ -577,10 +578,11 @@ spherical coordinates $dV = \rho^2\sin\varphi\,d\rho\,d\varphi\,d\theta$
 
 \begin{example}[A tetrahedron]\label{ex:tetra}
 The region $x, y, z \ge 0$, $x + y + z \le 1$ has volume
-\begin{equation*}
+\begin{align*}
   \int_0^1\!\int_0^{1 - x}\!\int_0^{1 - x - y} dz\,dy\,dx
-  = \int_0^1\!\int_0^{1 - x}(1 - x - y)\,dy\,dx = \frac16 .
-\end{equation*}
+  &= \int_0^1\!\int_0^{1 - x}(1 - x - y)\,dy\,dx\\
+  &= \int_0^1 \frac{(1 - x)^2}{2}\,dx = \frac16 .
+\end{align*}
 \end{example}
 
 \begin{example}[The Gaussian in three dimensions]\label{ex:gauss3}
@@ -621,7 +623,7 @@ normal distributions appear in data at all.
 In 1850 the astronomer John Herschel (Figure~\ref{fig:herschel}) gave a
 short derivation of the Gaussian that answers the first question. Think of
 a probability distribution for points of the plane, such as where darts
-land on a board when all are aimed at the centre (Figure~\ref{fig:darts}).
+land on a board when all are aimed at the center (Figure~\ref{fig:darts}).
 It is described by a density $f_2(x, y) \ge 0$ whose integral over a region
 is the probability of landing there.
 
@@ -672,15 +674,15 @@ A continuous positive density $f_2$ on the plane is
   \label{fig:indep}
 \end{figure}
 
-Both seem modest; independence is the stronger one (darts that tend to
-land along one diagonal would make $y$ large whenever $x$ is). Together they
+Both seem modest (independence fails, for instance, for darts that tend to
+land along one diagonal: then $y$ is large whenever $x$ is). Together they
 leave no freedom. First, the two properties combine into one equation for
 $f$. By isotropy the axes look alike, so $g$ and $h$ are the same function
 up to constant factors, and we may take $f_2(x, y) = g(x)\,g(y)$. At a point
 $(r, 0)$ on the positive $x$-axis the two descriptions give
 $f(r) = g(r)\,g(0)$ (Figure~\ref{fig:axis}): $f$ and $g$ differ by the
 constant $g(0)$. Replacing $g$ by $g/g(0)$ and $f_2$ by $f_2/g(0)^2$, which
-changes nothing but the normalisation, we may assume $g(0) = 1$ and
+changes nothing but the normalization, we may assume $g(0) = 1$ and
 $f = g$. Then
 \begin{equation}\label{eq:functional}
   f(x)\,f(y) = f\bigl(\sqrt{x^2 + y^2}\bigr)\quad\text{for all } x, y
@@ -766,7 +768,7 @@ This shape was not assumed anywhere.
 \begin{exercise}
 Check that $g(x) = Ae^{-ax^2}$ with any $A > 0$ satisfies both of Herschel's
 properties for $f_2(x, y) = g(x)g(y)$, and that $f(x) = Ae^{-ax^2}$
-satisfies \eqref{eq:functional} only for $A = 1$. Why is the normalisation
+satisfies \eqref{eq:functional} only for $A = 1$. Why is the normalization
 $g(0) = 1$ harmless?
 \begin{solution}
 $g(x)g(y) = A^2e^{-a(x^2 + y^2)}$ is a function of $r$ and a product, so
@@ -867,7 +869,7 @@ to a course in probability.
 
 The same two computations, in $n$ dimensions, give the volume of the ball
 of every dimension (Figure~\ref{fig:balls}). By the $n$-variable version of
-Corollary~\ref{cor:product}, $\int_{\mathbb{R}^n}e^{-\lVert x\rVert^2}\,dV
+Corollary~\ref{cor:product}, $\int_{\mathbb{R}^n}e^{-\|\vec x\|^2}\,dV
 = \pi^{n/2}$; computed by shells, the same integral involves the
 $(n-1)$-dimensional size of the sphere of radius $r$. Comparing the two
 gives a formula for that size, as the last challenge exercise shows.
@@ -885,7 +887,7 @@ gives a formula for that size, as the last challenge exercise shows.
 \begin{itemize}
   \item \emph{Forgetting the area element.} In polar coordinates
     $dA = r\,dr\,d\theta$, not $dr\,d\theta$; in general the factor is
-    $\lvert\det J_T\rvert$. Without it the area of the unit disc would come
+    $\lvert\det J_T\rvert$. Without it the area of the unit disk would come
     out as $2\pi$.
   \item \emph{Constant limits on a non-rectangular region.} When the region
     is not a rectangle, the inner limits depend on the outer variable.
@@ -895,7 +897,7 @@ gives a formula for that size, as the last challenge exercise shows.
     integral must produce a number.
   \item \emph{Separating what does not factor.} Corollary~\ref{cor:product}
     needs a product $g(x)h(y)$ \emph{and} a rectangle. $e^{-(x + y)^2}$
-    does not factor, and over a disc even $e^{-x^2}e^{-y^2}$ does not
+    does not factor, and over a disk even $e^{-x^2}e^{-y^2}$ does not
     separate.
 \end{itemize}
 
@@ -914,9 +916,9 @@ gives a formula for that size, as the last challenge exercise shows.
     $\pi$ appears in it.
 \end{itemize}
 \begin{align*}
-  \iint_R f\,dA &= \int_c^d\!\int_a^b f\,dx\,dy, &
+  \iint_R f\,dA &= \int_c^d\!\int_a^b f\,dx\,dy, \\
   dx\,dy &= \Bigl\lvert\frac{\partial(x, y)}{\partial(u, v)}\Bigr\rvert\,du\,dv,\\
-  dA &= r\,dr\,d\theta, &
+  dA &= r\,dr\,d\theta \quad\text{(polar coordinates)}, \\
   \int_{-\infty}^{\infty} e^{-x^2}\,dx &= \sqrt\pi .
 \end{align*}
 
@@ -944,7 +946,7 @@ $\int_0^2\int_0^{y^2} f(x, y)\,dx\,dy$.
 \end{exercise}
 
 \begin{exercise}
-Use polar coordinates to compute $\iint_Q xy\,dA$ over the quarter disc
+Use polar coordinates to compute $\iint_Q xy\,dA$ over the quarter disk
 $Q$: $x, y \ge 0$, $x^2 + y^2 \le 1$.
 \begin{solution}
 $\int_0^{\pi/2}\int_0^1 r^2\cos\theta\sin\theta\,r\,dr\,d\theta =
