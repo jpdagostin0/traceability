@@ -117,12 +117,15 @@ function M.SpeechBubble(content, opts)
   pts[#pts + 1] = { tip[1], tip[2], tip[3] }
   local shape = M.VMobject(pts, { closed = true, stroke_color = M.WHITE, stroke_width = 3,
     fill_color = M.BLACK, fill_opacity = opts.fill_opacity or 0.8 })
+  -- The ellipse's centre (the box centre sits lower: the tail hangs below).
+  local middle = vec(0, 0, 0)
   if opts.direction and tovec(opts.direction)[1] > 0 then
+    middle = vec(2 * shape:get_center()[1], 0, 0)
     shape:flip(M.UP)
     tip = vec(-tip[1], tip[2], 0)
   end
   local bubble = M.VGroup(shape, content)
-  content:move_to(shape:get_center() + vec(0, h * 0.05, 0))
+  content:move_to(middle + vec(0, h * 0.05, 0))
   bubble.content, bubble.shape = content, shape
   if opts.at then bubble:shift(tovec(opts.at) - tip) end
   return bubble

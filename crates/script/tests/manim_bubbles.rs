@@ -122,3 +122,20 @@ fn a_creature_says_something_and_stops() {
     assert!(count(&mut runtime, 2.0) > gone);
     assert!(up > gone, "{up} {gone}");
 }
+
+#[test]
+fn bubble_content_sits_in_the_ellipse_not_the_tail() {
+    let (_, logs) = run(r#"
+        for _, dir in ipairs({ m.LEFT, m.RIGHT }) do
+          local b = m.SpeechBubble(m.Rectangle({ width = 3, height = 1.2 }), { direction = dir, at = { 1, -2, 0 } })
+          local s, c = b.shape, b.content
+          -- The box's centre sits low (the tail hangs below the ellipse); the
+          -- content is centred on the ellipse, a little up.
+          print(string.format('%.2f', math.abs(c:get_center()[1] - s:get_center()[1])),
+            c:get_center()[2] > s:get_center()[2] + 0.3, c:get_top()[2] < s:get_top()[2] - 0.2)
+        end
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "0.00\ttrue\ttrue");
+    assert_eq!(logs[1], "0.00\ttrue\ttrue");
+}
