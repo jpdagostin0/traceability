@@ -2167,6 +2167,17 @@ function m.AnimatedStreamLines(stream_lines, opts) end
 ---@param opts? { rate?: number, about_point?: manim.Point, start_time?: number }
 ---@return manim.Mobject
 function m.always_rotate(mob, opts) end
+---A line under `mob`, `buff` (SMALL_BUFF) below it (manim's Underline).
+---@param mob manim.Mobject
+---@param opts? { buff?: number, color?: manim.Color, stroke_width?: number }
+---@return manim.Mobject
+function m.Underline(mob, opts) end
+---Counts a DecimalNumber to `value` (manim's ChangeDecimalToValue).
+---@param dec manim.Mobject
+---@param value number
+---@param opts? { num_decimal_places?: integer, edge?: manim.Point, run_time?: number, rate_func?: fun(t: number): number }
+---@return manim.Animation
+function m.ChangeDecimalToValue(dec, value, opts) end
 
 ---The base of every mobject, for adding methods.
 m.Mobject = Mobject

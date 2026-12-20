@@ -1,5 +1,7 @@
 % Adapted from 3Blue1Brown's "How (and why) to raise e to the power of a
 % matrix | DE6" (scenes in _2021/matrix_exp.py of github.com/3b1b/videos).
+% The scene (parts/) is a port of that file's scenes and narration.vtt is the
+% video's captions retimed onto it (the same port as linear-algebra/17).
 % CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
@@ -52,10 +54,10 @@ $y = r\sin t$, and indeed $x' = -r\sin t = -y$ and $y' = r\cos t = x$.
 
 \begin{figure}
   \centering
-  \pview[time=7, width=0.85]
-  \caption{Juliet's and Romeo's feelings as meters and as one point in the
-    state plane. The velocity (yellow) is the position turned by
-    $90^\circ$, so the point moves on a circle.}
+  \pview[time=580, width=0.85]
+  \caption{Juliet's and Romeo's feelings as one point in the state plane.
+    The velocity (red) is the position turned by $90^\circ$, so the point
+    moves on a circle.}
   \label{fig:romeo}
 \end{figure}
 
@@ -99,8 +101,8 @@ few are
 The terms overshoot wildly at first, because $\pi^k$ beats $k!$ for small
 $k$, and then the factorials win: $S_{11}$ already agrees with the limit to
 two decimals. Following where the partial sums send the vector $\vec v =
-(1, 0)$, the path zigzags out and spirals back in (Figure~\ref{fig:sums})
-and settles on
+(1, 0)$, the path zigzags out and spirals back in, and the partial sums
+themselves settle (Figure~\ref{fig:sums}) on
 \begin{equation}\label{eq:minus-i}
   e^{\pi J} = \cos(\pi) I + \sin(\pi) J = -I,
 \end{equation}
@@ -108,9 +110,10 @@ the matrix analogue of $e^{i\pi} = -1$.
 
 \begin{figure}
   \centering
-  \pview[time=21, width=0.85]
-  \caption{Each arrow adds the next term $(\pi J)^k\vec v/k!$. The partial
-    sums $S_N\vec v$ overshoot, then close in on $-\vec v$.}
+  \pview[time=300, width=0.85]
+  \caption{Partial sums of the series for $\pi J$, the matrix with $-\pi$
+    and $\pi$ off the diagonal: after the first terms overshoot, they settle
+    on $-I$.}
   \label{fig:sums}
 \end{figure}
 
@@ -157,10 +160,9 @@ $\vec\omega$ at angular speed $|\vec\omega|$.
 
 \begin{figure}
   \centering
-  \pview[time=28, width=0.85]
-  \caption{The grid transformed by $e^{tJ}$ at $t \approx 2.7$. The green and
-    red arrows, the images of the basis vectors, are the columns shown on
-    the left.}
+  \pview[time=768, width=0.85]
+  \caption{The grid turned by $t = 50^\circ$. The green and red arrows, the
+    images of the basis vectors, are the columns of the rotation matrix.}
   \label{fig:rotation}
 \end{figure}
 
@@ -188,8 +190,8 @@ and the series collapses:
 Along an eigenvector the system is one-dimensional. Writing a starting
 state in an eigenbasis splits the motion into independent exponentials, so
 the eigenvalues decide the qualitative behaviour. For $2 \times 2$ real
-matrices four pictures cover the main cases (Figures~\ref{fig:saddle}
-and~\ref{fig:spiral}):
+matrices four pictures cover the main cases (Figure~\ref{fig:saddle} shows
+the saddle):
 \begin{itemize}
   \item \emph{Real eigenvalues of opposite signs (saddle).} For
     $A = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$, $\lambda = \pm 1$
@@ -210,22 +212,13 @@ and~\ref{fig:spiral}):
 
 \begin{figure}
   \centering
-  \pview[time=35.3, width=0.85]
+  \pview[time=1492, width=0.85]
   \caption{The saddle $v' = Av$ with $A = \begin{bmatrix} 0 & 1 \\ 1 & 0
-    \end{bmatrix}$. The unit square carried by the flow is the
-    parallelogram spanned by the columns of $e^{At}$.}
+    \end{bmatrix}$ (slowed by a factor $4$). The unit square carried by the
+    flow is the parallelogram spanned by the columns of $e^{At}$.}
   \label{fig:saddle}
 \end{figure}
 
-\begin{figure}
-  \centering
-  \pview[time=46, width=0.85]
-  \caption{A damped rotation, $\lambda = -0.3 \pm i$: every state turns
-    one radian per unit of time while its distance shrinks like
-    $e^{-0.3t}$; the square's area shrinks like $e^{\operatorname{tr}(A)\,t}
-    = e^{-0.6t}$.}
-  \label{fig:spiral}
-\end{figure}
 
 This gives the basic stability test for linear systems: every solution
 tends to $0$ exactly when every eigenvalue has negative real part, and
