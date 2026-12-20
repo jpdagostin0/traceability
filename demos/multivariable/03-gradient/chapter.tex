@@ -1,15 +1,21 @@
-% Adapted from 3Blue1Brown's multivariable calculus lessons for Khan Academy
-% ("Gradient", "Gradient and graphs", "Gradient and contour maps"; scenes in
-% _2017/gradient.py of github.com/3b1b/videos). CC BY-NC-SA 4.0, see
-% demos/LICENSE. The scene (parts/) is a port of "Gradient and graphs" and
-% narration.vtt is that video's captions retimed onto it.
+% Chapter text: a textbook chapter on the gradient and directional
+% derivatives, read beside a port of Grant Sanderson's (3Blue1Brown's) Khan
+% Academy video "Gradient and graphs" (Multivariable calculus; scenes in
+% _2017/gradient.py of github.com/3b1b/videos). The scene (parts/) ports
+% that video and narration.vtt is its captions retimed onto it. The text,
+% proofs, examples and exercises are our own. CC BY-NC-SA 4.0, see
+% demos/LICENSE.
 %
-% Each passage starts with \atsection{<timeline section>}, so the reader
-% scrolls it into view while the scene plays that section. Figure times are
-% scene seconds, checked against real-GPU frames (`just chapter-check`).
+% Coarse video anchors: each (sub)section the video covers starts with
+% \atsection{<timeline section>}; sections the video does not cover
+% (gradients and level sets, applications, common mistakes, the exercise
+% set) have none, and the reader skips them while it follows the video.
+% Figure times are scene seconds, checked against real-GPU frames
+% (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
 \usepackage{amssymb}
+\usepackage{amsthm}
 
 \title{The Gradient and Directional Derivatives}
 \author{Multivariable Calculus, Chapter 3}
@@ -18,42 +24,40 @@
 \begin{document}
 \maketitle
 
-\section{From partial derivatives to a vector}\label{sec:gradient}
-\atsection{The graph of x^2 + y^2}
-
-The previous chapter measured how a function of two variables changes when
-one input moves and the other stays put. This chapter packages those two
-numbers into one object, the gradient, and asks what it means for the graph.
-The running example is the bowl
+Chapter~2 measured how a function of two variables changes when one input
+moves and the other stays put. But a hiker on a hillside can walk in any
+direction, not only north or east, and wants to know which way is steepest.
+This chapter packages the partial derivatives into one vector, the
+\emph{gradient}, and shows that it answers every such question at once: its
+direction is the direction of steepest ascent, its length is the steepness
+there, and its dot product with any unit vector is the rate of change in that
+direction. The running example is the bowl
 \begin{equation}\label{eq:bowl}
   f(x, y) = x^2 + y^2 ,
 \end{equation}
-a paraboloid that touches the input plane at the origin and rises equally
-fast in every direction away from it.
+whose input is a point of the horizontal plane and whose output is drawn as
+a height.
 
-\atsection{Input plane, output height}
-As always for such functions, the input $(x, y)$ is a point of the
-horizontal plane and the output is a single number, drawn as the height of
-the surface above that point. The bowl is the set of all points
-$(x, y, x^2 + y^2)$.
-
+\section{The gradient}\label{sec:gradient}
 \atsection{The gradient operator}
-The gradient is an \emph{operator}: it takes in a function and returns
-another function. It is written with the symbol $\nabla$, an upside-down
-triangle read ``nabla'' or ``del''. The new function has the same inputs as
-$f$, but its output is not a number; it is a vector.
 
-\atsection{Components: the partial derivatives}
-\begin{quote}
-\textbf{Definition.} The \emph{gradient} of a differentiable function
-$f(x, y)$ is the vector of its partial derivatives,
+\begin{definition}[Gradient]\label{def:gradient}
+The \emph{gradient} of a function $f(x, y)$ with partial derivatives at
+$(x, y)$ is the vector
 \begin{equation}\label{eq:gradient}
   \nabla f(x, y) = \begin{bmatrix} \dfrac{\partial f}{\partial x}(x, y) \\[1.2ex]
     \dfrac{\partial f}{\partial y}(x, y) \end{bmatrix}.
 \end{equation}
-For a function of $n$ variables it has $n$ entries, one partial derivative
-each.
-\end{quote}
+For a function of $n$ variables, $\nabla f = (\partial f/\partial x_1, \dots,
+\partial f/\partial x_n)$.
+\end{definition}
+
+The symbol $\nabla$ is read ``nabla'' or ``del''. The gradient is an
+\emph{operator} in the sense of linear algebra: it takes a function and
+returns a new function with the same inputs, whose output is a vector
+instead of a number (Figure~\ref{fig:definition}). Since partial derivatives
+are linear, so is $\nabla$: $\nabla(f + g) = \nabla f + \nabla g$ and
+$\nabla(cf) = c\nabla f$.
 
 \begin{figure}
   \centering
@@ -64,48 +68,32 @@ each.
   \label{fig:definition}
 \end{figure}
 
-\section{The gradient of the bowl}\label{sec:bowl}
+\subsection{Computing gradients}\label{sec:compute}
 \atsection{Taking the partial derivatives}
 
-Each slot of \eqref{eq:gradient} is a one-variable computation of the kind
-from the last chapter.
+Each slot is a partial derivative of the kind computed in Chapter~2.
 
-\atsection{d/dx: x is the variable}
-For $\partial f / \partial x$ only $x$ varies. The term $x^2$ differentiates
-to $2x$, exactly as in single-variable calculus.
-
-\atsection{y is a constant: 0}
-The term $y^2$ is, from the point of view of $\partial / \partial x$, a
-constant, and constants differentiate to zero. So
-$\partial f / \partial x = 2x + 0 = 2x$.
-
-\atsection{d/dy: things reverse}
-For $\partial f / \partial y$ the roles swap. Now $x^2$ is the constant and
-contributes nothing.
-
-\atsection{y is the variable: 2y}
-And $y^2$ is the variable term, with derivative $2y$, so
-$\partial f / \partial y = 0 + 2y = 2y$.
-
-\atsection{The gradient of x^2 + y^2}
-Putting the two slots together,
+\begin{example}[The bowl]\label{ex:bowl}
+For $\partial f/\partial x$ of \eqref{eq:bowl}, $x^2$ differentiates to $2x$
+and $y^2$ is a constant, giving $0$. For $\partial f/\partial y$ the roles
+swap. So
 \begin{equation}\label{eq:bowl-gradient}
   \nabla f(x, y) = \begin{bmatrix} 2x \\ 2y \end{bmatrix}.
 \end{equation}
-This is a function that takes a point of the plane and returns a vector, and
-the natural way to draw such a thing is a \emph{vector field}: at each input
-point, attach an arrow showing the output there.
+\end{example}
+
+\begin{example}\label{ex:more}
+For $g(x, y) = x^2y + e^y$: $\nabla g = (2xy,\ x^2 + e^y)$, and
+$\nabla g(1, 0) = (0, 2)$. For $k(x, y, z) = xyz + z^2$:
+$\nabla k = (yz,\ xz,\ xy + 2z)$, and $\nabla k(1, 2, 3) = (6, 3, 8)$.
+\end{example}
 
 \pgproblem{gradient-at-point}
 
-\atsection{What will the field look like?}
-Before looking at the picture, it is worth predicting it. Formula
-\eqref{eq:bowl-gradient} is short enough to reason about directly: what does
-the arrow at a point have to do with the point itself?
-
-\atsection{Pause and guess}
-Try to sketch the field of $(x, y) \mapsto (2x, 2y)$ yourself, at a handful
-of points such as $(1, 0)$, $(0, 1)$ and $(-1, -1)$, before reading on.
+The gradient \eqref{eq:bowl-gradient} takes a point of the plane and returns
+a vector. The natural picture of such a function is a \emph{vector field}:
+at each input point, attach an arrow showing the output there
+(Chapter~1). Before looking, try to predict it.
 
 \begin{exercise}
 Sketch the gradient fields of $f(x, y) = x^2 + y^2$ and of
@@ -124,80 +112,55 @@ distance from the origin.
 \end{solution}
 \end{exercise}
 
-\section{Reading the vector field}\label{sec:field}
+\section{The gradient field}\label{sec:field}
 \atsection{Here's what we get}
 
-The field is a pattern of arrows all pointing away from the origin, short
-near the centre and longer further out.
+The gradient field of the bowl is a pattern of arrows all pointing away from
+the origin, short near the centre and long farther out
+(Figure~\ref{fig:field}). The reason is visible in the formula: at the point
+with position vector $\mathbf v = (x, y)$ the gradient is
+$(2x, 2y) = 2\mathbf v$, the position vector doubled (Figure~\ref{fig:point}).
+In a vector field that arrow is drawn starting at the point, not at the
+origin, and an arrow that starts at $\mathbf v$ and points along $\mathbf v$
+points straight away from the origin.
 
 \begin{figure}
   \centering
   \pview[time=129, width=0.8]
   \caption{The gradient field $\nabla f = (2x, 2y)$ of the bowl: every arrow
-    points away from the origin; colour shows length, from short (blue)
-    near the centre to long (red) at the edges.}
+    points away from the origin; colour shows length, from short
+    (blue-green) near the centre to long (red) at the edges.}
   \label{fig:field}
 \end{figure}
-
-\atsection{One input point}
-To see why, fix one input point with coordinates $(x, y)$ and think of it as
-a vector $\vec v$ from the origin.
-
-\atsection{Twice the position vector}
-The output \eqref{eq:bowl-gradient} is $(2x, 2y) = 2\vec v$: the same
-direction as the position vector, twice as long.
 
 \begin{figure}
   \centering
   \pview[time=144, width=0.8]
   \caption{One input point $(x, y)$, its position vector from the origin,
-    and the gradient there, $2\vec v$, attached at the point.}
+    and the gradient there, $2\mathbf v$, attached at the point.}
   \label{fig:point}
 \end{figure}
 
-\atsection{Attached at the point}
-In a vector field that output is drawn starting at the input point, not at
-the origin. An arrow that starts at $\vec v$ and points along $\vec v$ points
-straight away from the origin, whatever $\vec v$ is. That is the whole
-pattern.
-
-\atsection{Not drawn to scale}
-Taken literally, the arrows would be enormous: at $(3, 2)$ the gradient is
-$(6, 4)$, of length about $7.2$, which would cross half the picture. Vector
-fields are therefore usually drawn scaled down so the arrows do not pile on
-top of one another, and in this picture they are all shortened to similar
-lengths.
-
-\atsection{Colour indicates length}
-The information lost by shortening is put back in colour: arrows that are
-really long are drawn red, really short ones blue, with yellow and green in
-between. For the bowl the length is $|\nabla f| = 2\sqrt{x^2 + y^2}$, twice
-the distance from the origin, so the colour runs from blue at the centre to
-red at the edges in rings.
+\paragraph{Drawing conventions.} Drawn to scale, the arrows would be huge: at
+$(3, 2)$ the gradient is $(6, 4)$, of length about $7.2$. Vector fields are
+therefore usually drawn with the arrows shortened, here all to similar
+lengths, and the true length is put back as colour: long arrows red, short
+ones blue-green, yellow between. For the bowl,
+$\|\nabla f\| = 2\sqrt{x^2 + y^2}$, twice the distance from the origin, so
+the colours form rings.
 
 \section{The gradient on the graph}\label{sec:graph}
 \atsection{What does this have to do with the graph?}
 
-So far the gradient is a picture in the input plane. What does it say about
-the surface itself? It turns out to answer a very natural question about the
-graph.
-
-\atsection{A hiker on the graph}
-Think of the graph as terrain and of yourself as a hiker standing at some
-point on it. Your position on the map is the input $(x, y)$; your altitude
-is $f(x, y)$.
-
-\atsection{Which way is uphill fastest?}
-Which way should you walk to gain altitude as quickly as possible? On the
-side of the bowl the answer is clear from the shape: straight up the slope.
-Walking around the bowl keeps your height, walking down loses it, and every
-other direction is a compromise.
-
-\atsection{Project down to the input plane}
-Project that best direction down onto the input plane, below your feet. On
-the bowl it points directly away from the origin, because the bowl gets
-higher the further you are from its centre and does so most quickly along a
-radius.
+Think of the graph as terrain and of yourself as a hiker at some point on
+it: your position on the map is $(x, y)$, your altitude $f(x, y)$. Which way
+should you walk to climb as fast as possible? On the side of the bowl the
+answer is clear: straight up the slope. Walking around the bowl keeps your
+height, walking down loses it, and other directions are compromises.
+Projected onto the input plane under your feet, the best direction points
+straight away from the origin (Figure~\ref{fig:ascent}), which is exactly
+the direction of the gradient arrow beneath you. Seen from below, the bowl
+and the field line up everywhere (Figure~\ref{fig:summary}).
 
 \begin{figure}
   \centering
@@ -208,19 +171,14 @@ radius.
   \label{fig:ascent}
 \end{figure}
 
-\atsection{Seen from the bottom}
-Seen from below, the bowl and the field line up exactly: wherever you stand,
-the direction of fastest climbing is away from the origin, and so is the
-gradient arrow underneath you. That is not a coincidence of this example.
+This is not a coincidence of the example. Section~\ref{sec:directional}
+proves:
 
-\atsection{Direction of steepest ascent}
-\begin{quote}
-\textbf{Fact.} At any input where $\nabla f \ne \mathbf 0$, the gradient
-$\nabla f$ points in the \emph{direction of steepest ascent} of $f$: the
-direction in the input plane in which a small step increases $f$ the most.
-\end{quote}
-It is not yet obvious why a vector built from two partial derivatives should
-know about every direction; Section~\ref{sec:directional} proves it.
+\begin{theorem*}[Steepest ascent]
+At an input where $\nabla f \ne \mathbf 0$, the gradient points in the
+direction in which a small step increases $f$ the most, and its length is
+the rate of increase in that direction.
+\end{theorem*}
 
 \begin{figure}
   \centering
@@ -230,39 +188,29 @@ know about every direction; Section~\ref{sec:directional} proves it.
   \label{fig:summary}
 \end{figure}
 
-\section{A second graph}\label{sec:peaks}
+\section{A second example}\label{sec:peaks}
 \atsection{Another graph}
 
-A single example could be misleading, so look at another function, chosen
-to have more interesting terrain:
+One example could mislead, so take a function with more interesting
+terrain (the video does not give its formula; this is the scene's stand-in
+with the same shape):
 \begin{equation}\label{eq:peaks}
-  g(x, y) = -\tfrac12\bigl((x - 1)^2 + y^2\bigr)\bigl((x + 1)^2 + y^2\bigr) - 0.4 .
+  g(x, y) = -\tfrac12\,a\,b - 0.4,
 \end{equation}
-(The video does not give its formula; this is the scene's stand-in with the
-same shape.)
-
-\atsection{Below the plane, two peaks}
-Both factors in \eqref{eq:peaks} are squared distances, to $(1, 0)$ and to
-$(-1, 0)$, so $g$ is never above $-0.4$: the whole graph lies below the
-input plane. It reaches $-0.4$ exactly at $(\pm 1, 0)$, two peaks, with a
-saddle between them at the origin, where $g(0, 0) = -0.9$. Away from the
-peaks the product grows like the fourth power of the distance, so the
-surface plunges.
-
-\atsection{The gradient field}
-The field of arrows drawn over it is its gradient field, $\nabla g$. By the
-product rule,
-\begin{equation*}
+where $a = (x - 1)^2 + y^2$ and $b = (x + 1)^2 + y^2$.
+Here $a$ and $b$ are the squared distances to $(1, 0)$ and $(-1, 0)$, so
+$g \le -0.4$ everywhere: the graph lies below the input plane. It reaches
+$-0.4$ exactly at $(\pm1, 0)$, two peaks, with a saddle between them at the
+origin, $g(0, 0) = -0.9$. Far away, $ab$ grows like the fourth power of the
+distance and the surface plunges. By the product rule,
+\begin{equation}\label{eq:peaks-gradient}
   \nabla g(x, y) = -\begin{bmatrix}
     (x - 1)\,b + (x + 1)\,a \\ y\,(a + b)
-  \end{bmatrix},
-  \qquad a = (x - 1)^2 + y^2,\ b = (x + 1)^2 + y^2 .
-\end{equation*}
-
-\atsection{Pointing uphill, towards the peaks}
-Near the peaks every arrow leans towards one of them, telling the hiker
-which way leads up. Arrows on the far side of a peak point back towards it;
-arrows near the saddle point away from the centre, towards the nearer peak.
+  \end{bmatrix}.
+\end{equation}
+Near the peaks every arrow leans towards one of them (Figure~\ref{fig:peaks}):
+arrows on the far side of a peak point back towards it, arrows near the
+saddle point to the nearer peak.
 
 \begin{figure}
   \centering
@@ -273,15 +221,13 @@ arrows near the saddle point away from the centre, towards the nearer peak.
   \label{fig:peaks}
 \end{figure}
 
-\atsection{Just shy of the peak}
-\textbf{Worked example.} At $(0.5, 0)$, between the saddle and the right
-peak, $a = 0.25$ and $b = 2.25$, so
-$\nabla g = -\bigl((-0.5)(2.25) + (1.5)(0.25),\ 0\bigr) = (0.75, 0)$: a short
-arrow pointing right, towards the peak at $(1, 0)$. At $(2, 0)$, beyond the
-peak, $a = 1$ and $b = 9$, so $\nabla g = -(1 \cdot 9 + 3 \cdot 1,\ 0) =
-(-12, 0)$: a long arrow pointing left, back towards the same peak. Each arrow
-is the hiker's best direction, so the one starting just short of a peak
-points at the top.
+\begin{example}[Just short of a peak]\label{ex:peaks}
+At $(0.5, 0)$, between the saddle and the right peak, $a = 0.25$ and
+$b = 2.25$, so $\nabla g = -\bigl((-0.5)(2.25) + (1.5)(0.25),\ 0\bigr) =
+(0.75, 0)$: a short arrow pointing right, towards the peak. At $(2, 0)$,
+beyond the peak, $a = 1$ and $b = 9$, so $\nabla g = -(1\cdot 9 + 3\cdot 1,\
+0) = (-12, 0)$: a long arrow pointing back left to the same peak.
+\end{example}
 
 \begin{exercise}
 Compute $\nabla g(0, 1)$ and $\nabla g(0, 0)$ for \eqref{eq:peaks}. In which
@@ -292,28 +238,22 @@ At $(0, 1)$, $a = b = 2$.
 \end{hint}
 \begin{solution}
 At $(0, 1)$: $\nabla g = -\bigl((-1)(2) + (1)(2),\ 1 \cdot 4\bigr) = (0, -4)$,
-so the hiker should walk in the negative $y$ direction, towards the $x$-axis,
-where the ridge between the peaks runs. At the origin $a = b = 1$ and
+so the hiker should walk in the negative $y$ direction, towards the ridge
+along the $x$-axis. At the origin $a = b = 1$ and
 $\nabla g = -\bigl((-1) + 1,\ 0\bigr) = (0, 0)$: no direction is uphill to
 first order. The origin is the saddle between the two peaks.
 \end{solution}
 \end{exercise}
 
-\section{What the length means}\label{sec:length}
+\subsection{What the length means}\label{sec:length}
 \atsection{What does the length mean?}
 
-The direction of $\nabla g$ is the steepest way up. Its colour, that is its
-length, carries a second piece of information.
-
-\atsection{Red: very long}
-The red arrows far from the peaks are the longest ones in the field. The
-worked example found a length of $12$ at $(2, 0)$, sixteen times the $0.75$
-at $(0.5, 0)$.
-
-\atsection{Steep, way off screen}
-Above those inputs the graph is already far below the visible part of the
-picture: at $(2, 0)$ it is at $g = -4.9$, and it falls faster the further
-out you go. Where the surface is steep, the gradient is long.
+The longest (red) arrows of Figure~\ref{fig:length} sit far from the peaks,
+where the graph has already dropped below the picture: at $(2, 0)$,
+$g = -4.9$ and the gradient has length $12$, sixteen times the $0.75$ at
+$(0.5, 0)$. The short (blue) arrows sit near the peaks, where the surface
+levels off. Where the surface is steep the gradient is long; where it is
+gentle, short.
 
 \begin{figure}
   \centering
@@ -324,83 +264,324 @@ out you go. Where the surface is steep, the gradient is long.
   \label{fig:length}
 \end{figure}
 
-\atsection{Blue: shallow slopes}
-The blue arrows sit close to the peaks, where the surface levels off. The
-climb there is gentle, and the gradient is short.
+Nothing in Definition~\ref{def:gradient} mentions steepness or the best
+direction: the partial derivatives only measure change along the two axes.
+That a vector built from them knows about every other direction needs an
+argument, given next.
 
-\atsection{Length = steepness}
-\begin{quote}
-\textbf{Fact.} The length $|\nabla f|$ is the slope of the graph in the
-direction of steepest ascent: walking a short distance $\epsilon$ that way
-raises the height by about $\epsilon\,|\nabla f|$.
-\end{quote}
-So the gradient answers two questions at once: which way is uphill fastest,
-and how steep that way is.
-
-\atsection{Why the partials?}
-Nothing in the definition \eqref{eq:gradient} mentions steepest ascent. The
-partial derivatives only measure change along the two axes, yet the vector
-they form points in the best of infinitely many directions.
-
-\atsection{Not obvious at first}
-That connection is not obvious, and it should not be: it needs an idea that
-measures change in an arbitrary direction, the directional derivative. The
-next section develops it and closes the gap.
-
-\section{Going further: directional derivatives}\label{sec:directional}
+\section{Directional derivatives}\label{sec:directional}
 \atsection{Next: the directional derivative}
 
-To measure change along any direction, take a unit vector
-$\mathbf u = (u_1, u_2)$ and walk from $\mathbf a$ in that direction.
-
-\begin{quote}
-\textbf{Definition.} The \emph{directional derivative} of $f$ at
-$\mathbf a$ in the direction of the unit vector $\mathbf u$ is
+\begin{definition}[Directional derivative]\label{def:directional}
+The \emph{directional derivative} of $f$ at $\mathbf a$ in the direction of
+a unit vector $\mathbf u$ is
 \begin{equation}\label{eq:directional}
   D_{\mathbf u} f(\mathbf a) = \lim_{h \to 0}
-    \frac{f(\mathbf a + h \mathbf u) - f(\mathbf a)}{h}.
+    \frac{f(\mathbf a + h \mathbf u) - f(\mathbf a)}{h},
 \end{equation}
-\end{quote}
+the rate of change of $f$ per unit distance walked from $\mathbf a$ along
+$\mathbf u$.
+\end{definition}
 
-With $\mathbf u = (1, 0)$ this is $\partial f / \partial x$, and with
-$\mathbf u = (0, 1)$ it is $\partial f / \partial y$. Near $\mathbf a$, $f$
-agrees with its tangent plane up to an error that shrinks faster than the
-step, so
-$f(\mathbf a + h\mathbf u) \approx f(\mathbf a) + f_x(\mathbf a)\, h u_1 +
-f_y(\mathbf a)\, h u_2$, and dividing by $h$ gives the key formula.
+With $\mathbf u = (1, 0)$ this is $\partial f/\partial x$, with
+$\mathbf u = (0, 1)$ it is $\partial f/\partial y$. Recall from Chapter~2
+that $f$ is \emph{differentiable} at $\mathbf a$ when it agrees with its
+linearisation up to an error that is small compared with the step:
+\begin{equation}\label{eq:differentiable}
+  f(\mathbf a + \mathbf h) = f(\mathbf a) + \nabla f(\mathbf a)\cdot\mathbf h
+  + \varepsilon(\mathbf h)\,\|\mathbf h\|,
+\end{equation}
+with $\varepsilon(\mathbf h)\to 0$ as $\mathbf h\to\mathbf 0$. Functions
+with continuous partial derivatives are differentiable.
 
-\begin{quote}
-\textbf{Theorem.} For differentiable $f$ and a unit vector $\mathbf u$,
+\begin{theorem}[Directional derivatives from the gradient]\label{thm:dot}
+If $f$ is differentiable at $\mathbf a$, then for every unit vector
+$\mathbf u$,
 \begin{equation}\label{eq:dot}
   D_{\mathbf u} f(\mathbf a) = \nabla f(\mathbf a) \cdot \mathbf u
-  = \lvert \nabla f(\mathbf a) \rvert \cos\theta ,
+  = \|\nabla f(\mathbf a)\|\cos\theta ,
 \end{equation}
 where $\theta$ is the angle between $\nabla f(\mathbf a)$ and $\mathbf u$.
-\end{quote}
+\end{theorem}
 
-Since $\cos\theta \le 1$, the largest directional derivative is
-$|\nabla f|$, reached when $\mathbf u$ points along $\nabla f$: this is the
-steepest-ascent fact and the length fact together. The opposite direction
-is steepest descent (which is why ``gradient descent'' steps along
-$-\nabla f$), and when $\theta = 90^\circ$ the rate is zero: the gradient is
-perpendicular to the level curve through the point.
+\begin{proof}
+Put $\mathbf h = h\mathbf u$ in \eqref{eq:differentiable}; since
+$\|\mathbf u\| = 1$, $\|\mathbf h\| = |h|$, and
+\begin{equation*}
+  \frac{f(\mathbf a + h\mathbf u) - f(\mathbf a)}{h}
+  = \nabla f(\mathbf a)\cdot\mathbf u \pm \varepsilon(h\mathbf u),
+\end{equation*}
+which tends to $\nabla f(\mathbf a)\cdot\mathbf u$ as $h\to 0$.
+The second form is the geometric meaning of the dot product.
+\end{proof}
 
-\textbf{Worked example.} On the bowl at $(1, 2)$, $\nabla f = (2, 4)$ and
-$|\nabla f| = \sqrt{20} \approx 4.47$. In the direction
-$\mathbf u = (1, 0)$ the rate is $2$; in the direction
-$\mathbf u = (1, 2)/\sqrt5$, straight away from the origin, it is
-$(2 + 8)/\sqrt5 \approx 4.47$, the maximum; in the direction
-$(-2, 1)/\sqrt5$, along the circle through the point, it is $0$.
+\begin{corollary}[Steepest ascent]\label{cor:ascent}
+If $\nabla f(\mathbf a) \ne \mathbf 0$, then over all unit vectors
+$\mathbf u$:
+\begin{itemize}
+  \item $D_{\mathbf u}f(\mathbf a)$ is largest, equal to
+    $\|\nabla f(\mathbf a)\|$, for $\mathbf u = \nabla f(\mathbf a)/\|\nabla
+    f(\mathbf a)\|$;
+  \item it is smallest, equal to $-\|\nabla f(\mathbf a)\|$, for the
+    opposite direction (steepest descent);
+  \item it is $0$ for the two directions perpendicular to
+    $\nabla f(\mathbf a)$.
+\end{itemize}
+\end{corollary}
 
-On a contour map with neighbouring contour lines $\Delta h$ apart in height
-and $\Delta s$ apart on the ground, walking straight across them changes the
-height at about $\Delta h / \Delta s$, so $|\nabla f| \approx \Delta h /
-\Delta s$: crowded contours mean a long gradient.
+\begin{proof}
+$\|\nabla f\|\cos\theta$ is largest at $\theta = 0$, smallest at
+$\theta = \pi$, and zero at $\theta = \pm\pi/2$.
+\end{proof}
 
-\pgproblem{contour-map}
+This is the theorem promised in Section~\ref{sec:graph}: the gradient's
+direction is the way uphill and its length is the steepness that way. The
+two partial derivatives suffice because, for a differentiable function, the
+rate of change is \emph{linear} in the direction of the step, and a linear
+function of $\mathbf u$ is the dot product with a fixed vector.
+
+\begin{example}\label{ex:directional}
+On the bowl at $(1, 2)$, $\nabla f = (2, 4)$ and $\|\nabla f\| = \sqrt{20}
+\approx 4.47$. In the direction $(1, 0)$ the rate is $2$. Straight away from
+the origin, $\mathbf u = (1, 2)/\sqrt5$, it is $(2 + 8)/\sqrt5 \approx 4.47$,
+the maximum. Along the circle through the point, $\mathbf u = (-2,
+1)/\sqrt5$, it is $0$: the height does not change to first order.
+\end{example}
+
+\begin{example}\label{ex:not-unit}
+For $f(x, y) = xe^y$ at $(2, 0)$: $\nabla f = (e^y, xe^y) = (1, 2)$. In the
+direction of $(3, 4)$, first normalise: $\mathbf u = (0.6, 0.8)$, and
+$D_{\mathbf u}f = 0.6 + 1.6 = 2.2$. The largest rate is $\sqrt5 \approx 2.24$,
+just a little more: $(3, 4)$ is close to the direction of $(1, 2)$.
+\end{example}
 
 \pgproblem{directional-derivative}
 
+\section{Gradients and level curves}\label{sec:level}
+
+\begin{theorem}[The gradient is perpendicular to level curves]\label{thm:normal}
+Let $f$ have continuous partial derivatives, and let $\mathbf r(t)$ be a
+differentiable curve with $f(\mathbf r(t)) = c$ for all $t$ (a path along a
+level curve). Then $\nabla f(\mathbf r(t))\cdot\mathbf r'(t) = 0$: the
+gradient is perpendicular to the level curve through each point.
+\end{theorem}
+
+\begin{proof}
+By \eqref{eq:differentiable} with $\mathbf h = \mathbf r(t + s) -
+\mathbf r(t)$, $0 = f(\mathbf r(t + s)) - f(\mathbf r(t)) =
+\nabla f\cdot\mathbf h + \varepsilon(\mathbf h)\|\mathbf h\|$. Divide by
+$s$ and let $s\to 0$: $\mathbf h/s \to \mathbf r'(t)$ and the error term tends
+to $0$, so $0 = \nabla f(\mathbf r(t))\cdot\mathbf r'(t)$. (This is the
+multivariable chain rule of Chapter~4 in a special case.)
+\end{proof}
+
+So the gradient field crosses the contour lines at right angles, pointing
+towards higher values, and the steepest path up a hill crosses every
+contour line squarely. On a contour map with lines $\Delta h$ apart in height
+and $\Delta s$ apart on the ground, walking straight across them changes the
+height at about $\Delta h/\Delta s$, so $\|\nabla f\| \approx \Delta h/\Delta
+s$: crowded contours mean a long gradient.
+
+\pgproblem{contour-map}
+
+\begin{example}[A tangent line from a gradient]\label{ex:tangent-line}
+The ellipse $x^2 + 2y^2 = 6$ passes through $(2, 1)$, a point on a level
+curve of $h(x, y) = x^2 + 2y^2$. There $\nabla h = (2x, 4y) = (4, 4)$, a
+normal vector, so the tangent line is $4(x - 2) + 4(y - 1) = 0$, that is
+$x + y = 3$.
+\end{example}
+
 \pgproblem{gradient-normal}
+
+\begin{example}[A tangent plane to a level surface]\label{ex:tangent-plane}
+In three variables the same proof shows that $\nabla F$ is perpendicular to
+the level surface $F = c$. For the sphere $x^2 + y^2 + z^2 = 9$ at
+$(1, 2, 2)$, $\nabla F = (2, 4, 4)$, and the tangent plane is
+$2(x - 1) + 4(y - 2) + 4(z - 2) = 0$, or $x + 2y + 2z = 9$.
+\end{example}
+
+\section{Applications}\label{sec:applications}
+
+\paragraph{Gradient descent.} To find a minimum of $f$ numerically, repeatedly
+step against the gradient: $\mathbf x_{k+1} = \mathbf x_k - \eta\nabla
+f(\mathbf x_k)$ with a small step size $\eta$. For $f(x, y) = x^2 + 3y^2$
+from $(3, 1)$ with $\eta = 0.1$, the iterates are $(2.4, 0.4)$,
+$(1.92, 0.16)$, $(1.536, 0.064)$, with values $12$, $6.24$, $3.76$, $2.37$,
+heading for the minimum at the origin. Training a neural network is this
+procedure with millions of variables.
+
+\paragraph{Heat flow.} Heat flows from hot to cold, fastest down the steepest
+temperature drop: Fourier's law says the heat flux is $-k\nabla T$. If
+$T(x, y) = 100 - x^2 - 2y^2$, at $(1, 1)$ the gradient is $(-2, -4)$, so the
+temperature rises fastest in the direction $(-1, -2)/\sqrt5$, at
+$\sqrt{20} \approx 4.47$ degrees per unit, and heat flows the opposite way.
+
+\section{Common mistakes}\label{sec:mistakes}
+
+\begin{remark}
+\emph{Forgetting to normalise.} $D_{\mathbf u}f = \nabla f\cdot\mathbf u$
+needs a unit vector. With $(3, 4)$ instead of $(0.6, 0.8)$ in
+Example~\ref{ex:not-unit} the answer would be five times too large.
+\end{remark}
+
+\begin{remark}
+\emph{Drawing the gradient on the graph.} $\nabla f$ lives in the input
+plane, not on the surface. The uphill direction on the surface itself is
+$(\nabla f, \|\nabla f\|^2)$, which projects down to $\nabla f$.
+\end{remark}
+
+\begin{remark}
+\emph{Assuming $\nabla f = \mathbf 0$ means a maximum or minimum.} It means
+the tangent plane is horizontal: the origin for \eqref{eq:peaks} is a saddle.
+\end{remark}
+
+\section{Summary}\label{sec:summary}
+
+\begin{itemize}
+  \item $\nabla f = (f_x, f_y)$ (or $n$ partials); it turns a function into a
+    vector field, drawn in the input space.
+  \item $D_{\mathbf u}f = \nabla f\cdot\mathbf u = \|\nabla f\|\cos\theta$ for
+    differentiable $f$ and unit $\mathbf u$.
+  \item $\nabla f$ points in the direction of steepest ascent; its length is
+    the rate of increase that way; $-\nabla f$ is steepest descent.
+  \item $\nabla f$ is perpendicular to level curves (level surfaces in three
+    variables), so it gives normal lines and tangent planes.
+  \item Crowded contours mean a long gradient: $\|\nabla f\| \approx
+    \Delta h/\Delta s$.
+\end{itemize}
+
+\section*{Exercises}
+
+\subsection*{Basic}
+
+\begin{exercise}
+Find $\nabla f$ for $f(x, y) = x^2 - 4xy + y^3$, and evaluate it at
+$(1, 2)$.
+\begin{solution}
+$\nabla f = (2x - 4y,\ -4x + 3y^2)$; at $(1, 2)$ it is $(-6, 8)$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+For $f(x, y) = xe^y$ at $(2, 0)$, find the directional derivative in the
+direction of $(1, -1)$, and the direction of steepest descent.
+\begin{solution}
+$\nabla f(2, 0) = (1, 2)$ and $\mathbf u = (1, -1)/\sqrt2$, so
+$D_{\mathbf u}f = (1 - 2)/\sqrt2 \approx -0.71$. Steepest descent:
+$-(1, 2)/\sqrt5$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Find the tangent line to the level curve $xy = 6$ at $(2, 3)$.
+\begin{solution}
+$\nabla(xy) = (y, x) = (3, 2)$, so $3(x - 2) + 2(y - 3) = 0$, that is
+$3x + 2y = 12$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Find the tangent plane to the surface $x^2 + y^2 - z = 0$ at $(1, 2, 5)$, as
+the level surface of $F = x^2 + y^2 - z$, and compare with the tangent plane
+of the graph of $x^2 + y^2$ from Chapter~2.
+\begin{solution}
+$\nabla F = (2, 4, -1)$: $2(x - 1) + 4(y - 2) - (z - 5) = 0$, that is
+$z = 5 + 2(x - 1) + 4(y - 2)$, the same plane as
+$z = f(1, 2) + f_x(x - 1) + f_y(y - 2)$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Conceptual}
+
+\begin{exercise}
+At a point, $\nabla f = (3, 4)$. In which directions is the directional
+derivative equal to $0$? Equal to $5$? Can it equal $6$?
+\begin{solution}
+$0$ for $\mathbf u = \pm(4, -3)/5$, perpendicular to the gradient. $5 =
+\|\nabla f\|$ only for $\mathbf u = (3, 4)/5$. Never $6$: by
+\eqref{eq:dot} the rate is at most $\|\nabla f\| = 5$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Prove the product rule $\nabla(fg) = f\,\nabla g + g\,\nabla f$, and use it to
+compute $\nabla g$ for \eqref{eq:peaks} from $\nabla a$ and $\nabla b$.
+\begin{solution}
+Each component is the one-variable product rule:
+$\partial_x(fg) = f\,\partial_x g + g\,\partial_x f$. With
+$\nabla a = 2(x - 1, y)$ and $\nabla b = 2(x + 1, y)$,
+$\nabla g = -\frac12(a\nabla b + b\nabla a) = -\bigl((x + 1)a + (x - 1)b,\
+y(a + b)\bigr)$, which is \eqref{eq:peaks-gradient}.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+A contour map shows a round hill whose contour lines (every $10$ m) are
+equally spaced circles. Sketch the gradient field. Where is it longest? What
+happens at the summit?
+\begin{solution}
+The arrows point radially inwards (uphill), perpendicular to the circles.
+Equal spacing means the same steepness, so all arrows have the same length,
+except at the summit, where the gradient must vanish (or fail to exist: a
+cone-shaped summit has a corner and no gradient there).
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Explain, with Theorem~\ref{thm:normal}, why two level curves of a
+differentiable function cannot cross at a point where $\nabla f \ne
+\mathbf 0$, while level curves through a point with $\nabla f = \mathbf 0$
+can (the saddle of \eqref{eq:peaks}).
+\begin{solution}
+Level curves of different heights never meet (Chapter~1). At a point where
+$\nabla f \ne \mathbf 0$, every curve in the level set has its tangent
+perpendicular to $\nabla f$, so only one direction is possible and two
+branches cannot cross at an angle. At a critical point there is no such
+constraint: at the saddle of $g$ two branches of the level curve $g = -0.9$
+cross.
+\end{solution}
+\end{exercise}
+
+\subsection*{Challenge}
+
+\begin{exercise}
+Let $f(x, y) = \dfrac{x^2y}{x^2 + y^2}$ for $(x, y) \ne (0, 0)$, $f(0, 0) =
+0$. Show that $D_{\mathbf u}f(0, 0) = u_1^2u_2$ for every unit vector
+$\mathbf u$, but $\nabla f(0, 0) = (0, 0)$. What does this say about
+Theorem~\ref{thm:dot}?
+\begin{solution}
+$f(h\mathbf u)/h = \frac{h^3u_1^2u_2}{h^2(u_1^2 + u_2^2)\,h} = u_1^2u_2$. On
+the axes $f = 0$, so $f_x(0, 0) = f_y(0, 0) = 0$. If the formula held,
+every directional derivative would be $0$, but along $\mathbf u =
+(1, 1)/\sqrt2$ it is $1/(2\sqrt2) \ne 0$. So $f$ is not differentiable at the
+origin, although every directional derivative exists: the hypothesis of the
+theorem matters.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Show that the gradient descent iteration of Section~\ref{sec:applications}
+for $f(x, y) = x^2 + 3y^2$ with step $\eta$ is
+$(x, y)\mapsto\bigl((1 - 2\eta)x,\ (1 - 6\eta)y\bigr)$. For which $\eta$ does it
+converge to the origin from every start? Which $\eta$ is fastest?
+\begin{solution}
+$\nabla f = (2x, 6y)$, so $\mathbf x - \eta\nabla f = ((1 - 2\eta)x,
+(1 - 6\eta)y)$. It converges for every start exactly when $|1 - 2\eta| < 1$
+and $|1 - 6\eta| < 1$, that is $0 < \eta < \frac13$. The slower of the two
+factors is smallest when $|1 - 2\eta| = |1 - 6\eta|$, that is $1 - 2\eta =
+6\eta - 1$, $\eta = \frac14$, where both factors have size $\frac12$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+A function $f$ on the plane has $\nabla f(x, y) = (2xy,\ x^2 + 1)$ and
+$f(0, 0) = 3$. Find $f$. Then show that no function has
+$\nabla f = (y, -x)$.
+\begin{solution}
+$f_x = 2xy$ gives $f = x^2y + c(y)$; then $f_y = x^2 + c'(y) = x^2 + 1$, so
+$c = y + 3$: $f = x^2y + y + 3$. For $(y, -x)$, the mixed partials would be
+$f_{xy} = 1$ and $f_{yx} = -1$, contradicting Clairaut's theorem (Chapter~2).
+\end{solution}
+\end{exercise}
 
 \end{document}
