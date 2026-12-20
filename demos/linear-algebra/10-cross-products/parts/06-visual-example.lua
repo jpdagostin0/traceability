@@ -29,6 +29,8 @@ return function(scene)
   scene:play(m.Create(arc))
   scene:wait()
   scene:play(m.FadeOut(st.area_words))
-  scene:play(m.Transform(arc, minus), val:animate():next_to(minus, m.RIGHT))
+  -- The arc shrinks into the minus sign (a Transform of the tipped arc into
+  -- the glyph smears it into a bar).
+  scene:play(m.FadeOut(arc), m.GrowFromPoint(minus, arc:get_center()), val:animate():next_to(minus, m.RIGHT))
   scene:wait()
 end

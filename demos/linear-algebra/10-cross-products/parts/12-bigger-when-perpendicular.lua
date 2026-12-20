@@ -31,7 +31,7 @@ return function(scene)
   group:arrange(m.RIGHT)
   group:to_edge(m.UP)
   end_words:move_to(start_words, m.RIGHT)
-  smaller:next_to(cross_is, m.RIGHT, m.MED_SMALL_BUFF / 2, m.DOWN)
+  smaller:next_to(cross_is, m.RIGHT, m.MED_SMALL_BUFF, m.DOWN)
   for _, mob in ipairs({ start_words, arrow, cross_is, bigger, end_words, smaller }) do
     mob:add_background_rectangle()
   end

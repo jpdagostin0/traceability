@@ -46,7 +46,7 @@ function D.initial_definition(st)
   cross_product:arrange(m.RIGHT)
   local matrix = D.matrix_of(st)
   matrix:set_column_colors(C.V_COLOR, C.W_COLOR)
-  local det_text = m.get_det_text(matrix)
+  local det_text = m.get_det_text(matrix, nil, { background_rect = true })
   local full_det = m.VGroup(det_text, matrix)
   local equals = m.Tex('=')
   local equation = m.VGroup(cross_product, equals, full_det)
@@ -55,7 +55,9 @@ function D.initial_definition(st)
 
   local matrix_background = m.BackgroundRectangle(matrix)
   local cross_background = m.BackgroundRectangle(cross_product)
-  local det_background = m.BackgroundRectangle(m.VGroup(equals, det_text))
+  -- Backings on the "det" word and the equals sign only: one over the
+  -- whole det(...) would hide the matrix drawn under it.
+  equals:add_background_rectangle()
 
   local disclaimer = m.TexText('$^*$ See “Note on conventions” in description')
   disclaimer:scale(0.7)
@@ -74,7 +76,7 @@ function D.initial_definition(st)
   matrix:add_to_back(matrix_background)
   scene:add(matrix)
   scene:wait()
-  scene:play(m.FadeIn(det_background), m.Write(equals), m.Write(det_text))
+  scene:play(m.Write(equals), m.Write(det_text))
   scene:wait()
   scene:play(m.FadeIn(disclaimer))
   scene:wait()
@@ -82,7 +84,7 @@ function D.initial_definition(st)
   scene:wait()
 
   cross_product:add_to_back(cross_background)
-  cross_product:add(equals, det_background)
+  cross_product:add(equals)
   st.cross_product, st.matrix, st.det_text, st.v, st.w = cross_product, matrix, det_text, v, w
 end
 
@@ -197,6 +199,8 @@ end
 function D.show_orientation_rule(st)
   local scene, v, w, square = st.scene, st.v, st.w, st.square or st.scene.square
   scene:remove(st.i_hat, st.j_hat)
+  -- Clear the area words so the orientation words above the square read.
+  scene:play(m.FadeOut(st.area_words), m.FadeOut(st.det_text_brace), m.FadeOut(st.pm))
   local angle = math.pi / 3
   local saved = { square:copy(), v:copy(), w:copy(), v.label:copy(), w.label:copy() }
   local v_t, v_label_t = turned(scene, v, -angle, 'v', 'left')
