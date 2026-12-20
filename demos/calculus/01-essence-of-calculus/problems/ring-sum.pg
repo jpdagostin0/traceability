@@ -15,8 +15,8 @@ $sum = Compute("$c*pi");
 $gap = Compute("$g*pi");
 
 BEGIN_PGML
-Repeat the worked example of "From rings to a triangle" (a disc of radius
-[`R = 2`]) with [$N] rings, so [`dr = [$dr]`]. What is the total area of the
+Redo the ring sum of the worked example for a smaller disc, of radius
+[`R = 2`], cut into [$N] rings, so [`dr = [$dr]`]. What is the total area of the
 bars, and how far is it below the true area [`4\pi`]? Answers such as
 [|3.5pi|] are fine.
 
