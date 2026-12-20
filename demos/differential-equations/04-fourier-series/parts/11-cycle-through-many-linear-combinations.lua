@@ -31,7 +31,7 @@ return function(scene)
     local anims = {}
     for i = 1, n do anims[i] = m.ChangeValue(trackers[i], 3 * rnd() - 1.5) end
     anims[#anims + 1] = { lag_ratio = 0.05 }
-    scene:play(m.LaggedStart(unpack(anims)), { run_time = 3 })
+    scene:play(m.LaggedStart(unpack(anims)), { run_time = 2 })
     scene:wait()
   end
 end

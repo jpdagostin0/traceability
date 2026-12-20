@@ -47,7 +47,6 @@ function P.run(scene)
   scene:add(fourier, name)
   scene:play(m.LaggedStartMap(m.FadeIn, immortals, { lag_ratio = 0.1, run_time = 2 }))
   scene:play(m.TransformFromCopy(fourier, slot))
-  scene:wait()
 end
 
 return setmetatable(P, { __call = function(_, scene) return P.run(scene) end })

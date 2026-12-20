@@ -102,68 +102,158 @@ So in a funny way, all of the complexity in the evolution of this heat distribut
 04:12.524 --> 04:16.019
 difference in the decay rates for the different pure frequency components.
 
-04:18.053 --> 04:21.306
+04:18.040 --> 04:20.480
 It's at this point that Fourier gains immortality.
 
-04:22.279 --> 04:29.000
+04:21.279 --> 04:28.000
 I think most normal people at this stage would say, well, I can solve the heat equation when the initial distribution just happens to look like
 
-04:29.721 --> 04:37.000
+04:28.541 --> 04:34.000
 a wave, or a sum of waves, but what a shame it is that most real world distributions don't at all look like that.
 
-04:37.800 --> 04:46.300
+04:34.800 --> 04:43.300
 I mean, for example, let's say you brought together two rods which were each at some uniform temperature, and you wanted to know what happens immediately after they come into contact.
 
-04:48.060 --> 04:57.900
+04:45.060 --> 04:54.900
 To make the number simple, let's say the temperature of the left rod is 1 degree, and the right rod is negative 1 degree, and that the total length, L, of the combined two rods is 1.
 
-04:57.900 --> 05:08.106
+04:54.900 --> 05:04.560
 What this means is our initial temperature distribution is a step function, which is so obviously different from a sine wave, or the sum of sine waves, don't you think?
 
-05:08.691 --> 05:13.805
+05:05.100 --> 05:09.820
 I mean, it's almost entirely flat, not wavy, and for god's sake it's even discontinuous!
 
-05:14.600 --> 05:17.700
+05:10.600 --> 05:13.700
 And yet Fourier thought to ask a question which seems absurd.
 
-05:18.300 --> 05:20.794
+05:14.300 --> 05:16.794
 How do you express this as a sum of sine waves?
 
-05:21.120 --> 05:25.340
+05:17.120 --> 05:21.340
 Even more boldly, how do you express any initial distribution as a sum of sine waves?
 
-05:25.800 --> 05:27.760
+05:21.800 --> 05:23.760
 And it's more constrained than just that!
 
-05:28.120 --> 05:36.458
+05:24.120 --> 05:32.458
 You have to restrict yourself to adding waves which satisfy a certain boundary condition, and as we saw last video, that means working with these cosine functions whose
 
-05:36.458 --> 05:40.000
+05:32.458 --> 05:36.000
 frequencies are all some whole number multiple of a given base frequency.
 
-05:40.920 --> 05:48.293
+05:36.920 --> 05:44.293
 And by the way, if you were working with some different boundary condition, say that the endpoints have to stay fixed, you'd have a different set of waves at
 
-05:48.293 --> 05:52.540
+05:44.293 --> 05:48.540
 your disposal to piece together, in this case replacing that cosine expression with a sine.
 
-05:53.560 --> 05:59.560
+05:49.560 --> 05:55.560
 It's strange how often progress in math looks more like asking a new question rather than simply answering old ones.
 
-06:00.240 --> 06:09.000
+05:56.240 --> 06:05.000
 Fourier really does have a kind of immortality now, with his name essentially synonymous with the idea of breaking down functions and patterns as combinations of simple oscillations.
 
-06:09.700 --> 06:16.940
+06:05.700 --> 06:12.940
 It's really hard to overstate just how important and far-reaching that idea turned out to be, well beyond anything Fourier himself could have imagined.
 
-06:17.600 --> 06:24.600
+06:13.600 --> 06:20.600
 And yet, the origin of all this is a piece of physics which, at first glance, has nothing to do with frequencies and oscillations.
 
-06:25.280 --> 06:29.300
+06:21.280 --> 06:25.300
 If nothing else, this should give you a hint about the general applicability of Fourier series.
 
-06:30.040 --> 06:37.084
+06:26.040 --> 06:33.084
 Now hang on, I hear some of you saying, none of these sums of sine waves that you're showing are actually the step function, they're all just approximations.
 
-06:37.544 --> 06:45.509
+06:33.544 --> 06:41.509
 And it's true, any finite sum of sine waves will never be perfectly flat, except for a constant function, nor will it be discontinuous.
+
+06:42.030 --> 06:45.470
+But Fourier thought more broadly, considering infinite sums.
+
+06:46.250 --> 06:57.365
+In the case of our step function, it turns out to be equal to this infinite sum, where the coefficients are 1, negative one third, plus one fifth, minus one seventh,
+
+06:57.365 --> 07:02.990
+and so on for all the odd frequencies, and all of it is rescaled by 4 divided by pi.
+
+07:03.810 --> 07:06.082
+I'll explain where those numbers come from in a moment.
+
+07:06.410 --> 07:12.670
+Before that, it's worth being clear about what we mean by a phrase like infinite sum, which runs the risk of being a little vague.
+
+07:13.550 --> 07:21.090
+Consider the simpler context of numbers, where you could say, for example, that this infinite sum of fractions equals pi divided by 4.
+
+07:21.690 --> 07:29.770
+As you keep adding the terms one by one, at all times what you have is rational, it never actually equals the irrational pi divided by 4.
+
+07:30.390 --> 07:37.925
+But this sequence of partial sums approaches pi over 4, which is to say, the numbers you see, while never equaling pi over 4,
+
+07:37.925 --> 07:42.890
+get arbitrarily close to that value, and they stay arbitrarily close to that value.
+
+07:43.730 --> 07:49.170
+That's all a mouthful to say, so instead we abbreviate and just say the infinite sum equals pi over 4.
+
+07:50.630 --> 07:54.710
+With functions, you're doing the same thing, but with many different values in parallel.
+
+07:55.939 --> 08:01.595
+Consider a specific input, and the value of all of these scaled cosine functions for that input.
+
+08:02.201 --> 08:07.877
+If that input is less than 0.5, as you add more and more terms, the sum will approach 1.
+
+08:10.160 --> 08:15.620
+If that input is greater than 0.5, as you add more and more terms, it would approach negative 1.
+
+08:17.420 --> 08:24.000
+At the input 0.5 itself, all of the cosines are 0, so the limit of the partial sums is also 0.
+
+08:24.760 --> 08:32.555
+That means that, somewhat awkwardly, for this infinite sum to be strictly true, we have to prescribe the value of this set function at the point of
+
+08:32.555 --> 08:35.400
+discontinuity to be 0, sort of halfway along the jump.
+
+08:36.240 --> 08:46.900
+Analogous to an infinite sum of rational numbers being irrational, the infinite sum of wavy continuous functions can equal a discontinuous flat function.
+
+08:47.320 --> 08:52.540
+Getting limits into the game allows for qualitative changes, which finite sums alone never could.
+
+08:53.440 --> 08:56.820
+There are multiple technical nuances that I'm sweeping under the rug here.
+
+08:56.820 --> 09:03.160
+Does the fact that we're forced into a certain value for the step function at the point of discontinuity make any difference for the heat flow problem?
+
+09:03.980 --> 09:08.180
+For that matter, what does it really mean to solve a PDE with a discontinuous initial condition?
+
+09:09.440 --> 09:13.267
+Can we be sure that the limit of solutions to the heat equation is also a solution?
+
+09:13.740 --> 09:17.123
+And can we be sure that all functions actually have a Fourier series like this?
+
+09:17.340 --> 09:18.560
+If not, when not?
+
+09:19.248 --> 09:26.253
+These are exactly the kind of questions which real analysis is built to answer, but it falls a bit deeper in the weeds than I'd like to go here,
+
+09:26.253 --> 09:29.160
+so I'll relegate that all to links in the video's description.
+
+09:29.880 --> 09:38.271
+The upshot is that when you take the heat equation solutions associated with these cosine waves and add them all up, all infinitely many of them,
+
+09:38.271 --> 09:47.640
+you do get an exact solution describing how the step function will evolve over time, and if you had done this in 1822, you would have become immortal for doing so.
+
+09:48.300 --> 09:52.400
+The key challenge in all of this, of course, is to find these coefficients.

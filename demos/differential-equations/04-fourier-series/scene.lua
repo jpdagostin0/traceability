@@ -21,11 +21,12 @@ for _, part in ipairs({
   '06-why-would-you-care', '07-show-linearity', '08-combine-several-solutions', '09-fourier-gains-immortality',
   '10-solve-for-waves-nothing-else', '11-cycle-through-many-linear-combinations', '12-step-function-example',
   '13-which-waves-are-available', '14-alternate-boundary-conditions', '15-ask-question-of-graph',
-  '16-comment-on-fouriers-immortality', '17-hang-on-there',
+  '16-comment-on-fouriers-immortality', '17-hang-on-there', '18-show-infinite-sum', '19-technical-nuances',
+  '20-break-down-step-function', '21-step-function-solution-formula',
 }) do
   require('parts.' .. part)(scene)
 end
 
-scene:sync(402)
+scene:sync(593)
 
 scene:install()
