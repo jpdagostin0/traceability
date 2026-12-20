@@ -31,11 +31,11 @@ they are known, many questions about the transformation (its powers, its
 long-run behaviour, its axis if it is a rotation) become simple.
 
 The topic has a reputation for being where linear algebra stops making
-sense, and the usual reason is a weak prerequisite rather than a hard idea.
-This chapter uses four of them: a matrix as a transformation whose columns
+sense; the usual cause is a shaky prerequisite rather than a hard idea. This
+chapter relies on four: a matrix as a transformation whose columns
 are the images of the basis vectors (Chapter~3); the determinant as the
 factor by which areas scale, zero exactly when space is flattened
-(Chapter~6); the fact that $M\mathbf x = \mathbf 0$ has a nonzero solution
+(Chapter~6); the fact that $M\vec x = \vec 0$ has a nonzero solution
 exactly when $\det M = 0$ (Chapter~7); and change of basis (Chapter~13).
 
 \section{Vectors that stay on their line}\label{sec:stay}
@@ -70,8 +70,8 @@ like multiplication by a number. For $A$ there are two such lines.
   \item The $x$ axis. The first column says $A\hat\imath = (3, 0) =
     3\hat\imath$, and by linearity $A(c\hat\imath) = 3c\hat\imath$: every
     vector on the $x$ axis is stretched by $3$.
-  \item The line $y = -x$. For $\mathbf v = (-1, 1)$,
-    $A\mathbf v = (-3 + 1, 2) = (-2, 2) = 2\mathbf v$, so every vector on
+  \item The line $y = -x$. For $\vec v = (-1, 1)$,
+    $A\vec v = (-3 + 1, 2) = (-2, 2) = 2\vec v$, so every vector on
     this line is stretched by $2$. Nothing in the columns of $A$ advertises
     this direction; it has to be found.
 \end{itemize}
@@ -82,20 +82,20 @@ proves that the list is complete.
 \atsection{Eigenvectors and eigenvalues}
 
 \begin{definition}[Eigenvector, eigenvalue]\label{def:eigen}
-Let $A$ be an $n\times n$ matrix. A \emph{nonzero} vector $\mathbf v$ is an
+Let $A$ be an $n\times n$ matrix. A \emph{nonzero} vector $\vec v$ is an
 \emph{eigenvector} of $A$ if
 \begin{equation}\label{eq:def}
-  A\mathbf v = \lambda\mathbf v
+  A\vec v = \lambda\vec v
 \end{equation}
-for some number $\lambda$, the \emph{eigenvalue} of $\mathbf v$. A number
+for some number $\lambda$, the \emph{eigenvalue} of $\vec v$. A number
 $\lambda$ is an eigenvalue of $A$ if it has an eigenvector.
 \end{definition}
 
-Geometrically, $\mathbf v$ stays on its own span and $\lambda$ is the factor
+Geometrically, $\vec v$ stays on its own span and $\lambda$ is the factor
 by which it is stretched. For \eqref{eq:A}, $\hat\imath$ is an eigenvector
 with eigenvalue $3$ and $(-1, 1)$ is one with eigenvalue $2$
 (Figure~\ref{fig:eigen}). The zero vector is excluded because
-$A\mathbf 0 = \lambda\mathbf 0$ for every $\lambda$, which would make every
+$A\vec 0 = \lambda\vec 0$ for every $\lambda$, which would make every
 number an eigenvalue.
 
 \begin{figure}
@@ -109,18 +109,18 @@ number an eigenvalue.
 
 \begin{proposition}[Eigenspaces]\label{prop:eigenspace}
 For each eigenvalue $\lambda$ of $A$, the set
-$E_\lambda = \{\mathbf v : A\mathbf v = \lambda\mathbf v\}$, the
-eigenvectors of $\lambda$ together with $\mathbf 0$, is closed under addition
+$E_\lambda = \{\vec v : A\vec v = \lambda\vec v\}$, the
+eigenvectors of $\lambda$ together with $\vec 0$, is closed under addition
 and scalar multiplication. It is called the \emph{eigenspace} of $\lambda$.
 \end{proposition}
 
 \begin{proof}
-If $A\mathbf v = \lambda\mathbf v$ and $A\mathbf w = \lambda\mathbf w$, then
-$A(\mathbf v + \mathbf w) = \lambda(\mathbf v + \mathbf w)$ and
-$A(c\mathbf v) = \lambda(c\mathbf v)$ by linearity.
+If $A\vec v = \lambda\vec v$ and $A\vec w = \lambda\vec w$, then
+$A(\vec v + \vec w) = \lambda(\vec v + \vec w)$ and
+$A(c\vec v) = \lambda(c\vec v)$ by linearity.
 \end{proof}
 
-So eigenvectors never come alone: with $\mathbf v$, the whole line through it
+So eigenvectors never come alone: with $\vec v$, the whole line through it
 consists of eigenvectors with the same eigenvalue, and an eigenspace can be
 a line, a plane, or more.
 
@@ -135,7 +135,7 @@ is scaled.
 
 \begin{example}\label{ex:half}
 For $B = \begin{bmatrix} 0.5 & -1 \\ -1 & 0.5 \end{bmatrix}$ and
-$\mathbf u = (1, 1)$, $B\mathbf u = (0.5 - 1, -1 + 0.5) = -\frac12\mathbf u$:
+$\vec u = (1, 1)$, $B\vec u = (0.5 - 1, -1 + 0.5) = -\frac12\vec u$:
 an eigenvector with eigenvalue $-\frac12$, flipped and halved
 (Figure~\ref{fig:half}).
 \end{example}
@@ -167,8 +167,8 @@ again while the line $y = x$ is flipped and halved.
 
 A rotation of space turns every vector about a line through the origin, the
 axis. A vector on the axis does not move at all, so it is an eigenvector
-with eigenvalue $1$; conversely, an eigenvector with eigenvalue $1$ of a
-rotation lies on its axis.
+with eigenvalue $1$; conversely, for a rotation other than the identity,
+every eigenvector with eigenvalue $1$ lies on the axis.
 
 \begin{example}\label{ex:rotation}
 The rotation by a third of a turn about the line through $(1, 1, 1)$ carries
@@ -199,12 +199,12 @@ directions it picks out itself.
 \section{Computing eigenvalues}\label{sec:compute}
 \atsection{A v = lambda v}
 
-To solve \eqref{eq:def} for both $\lambda$ and $\mathbf v$, first make the two
+To solve \eqref{eq:def} for both $\lambda$ and $\vec v$, first make the two
 sides products of the same kind. Multiplying by $\lambda$ is the
 transformation with matrix $\lambda I$ ($\lambda$ down the diagonal, $0$
-elsewhere), so \eqref{eq:def} reads $A\mathbf v = (\lambda I)\mathbf v$, or
+elsewhere), so \eqref{eq:def} reads $A\vec v = (\lambda I)\vec v$, or
 \begin{equation}\label{eq:rewrite}
-  (A - \lambda I)\mathbf v = \mathbf 0
+  (A - \lambda I)\vec v = \vec 0
 \end{equation}
 (Figure~\ref{fig:lambdaI}). This is a linear system with matrix
 $A - \lambda I$, and the question is whether it has a \emph{nonzero}
@@ -230,13 +230,13 @@ $\lambda$ is an eigenvalue of $A$ if and only if
   \det(A - \lambda I) = 0 ,
 \end{equation}
 and the eigenvectors of $\lambda$ are the nonzero solutions of
-$(A - \lambda I)\mathbf v = \mathbf 0$, that is, $E_\lambda$ is the null space
+$(A - \lambda I)\vec v = \vec 0$, that is, $E_\lambda$ is the null space
 of $A - \lambda I$.
 \end{theorem}
 
 \begin{proof}
 By \eqref{eq:rewrite}, $\lambda$ is an eigenvalue exactly when
-$A - \lambda I$ sends some nonzero vector to $\mathbf 0$. A matrix does that
+$A - \lambda I$ sends some nonzero vector to $\vec 0$. A matrix does that
 exactly when it flattens space into a lower dimension, that is, exactly when
 its determinant is $0$ (Chapter~7). That $p_A$ is a polynomial of degree $n$
 follows from the expansion of the determinant: every term is a product of
@@ -287,8 +287,8 @@ $(2, -1)$ is an eigenvector with eigenvalue $1$: $C(2, -1) = (4 - 2,
 \end{figure}
 
 The chain of reasoning, once more: $\det(A - \lambda I) = 0$, so
-$A - \lambda I$ flattens space, so it sends some nonzero $\mathbf v$ to
-$\mathbf 0$, so $A\mathbf v = \lambda\mathbf v$. Without the link between
+$A - \lambda I$ flattens space, so it sends some nonzero $\vec v$ to
+$\vec 0$, so $A\vec v = \lambda\vec v$. Without the link between
 a zero determinant and nonzero solutions, \eqref{eq:char} looks like a
 formula from nowhere; with it, it is a prediction.
 
@@ -296,7 +296,7 @@ formula from nowhere; with it, it is a prediction.
 The characteristic polynomial of $C$ has a second root, $\lambda = 4$. Find
 the eigenvectors that belong to it, and check one directly.
 \begin{hint}
-Solve $(C - 4I)\mathbf v = \mathbf 0$ with $C - 4I = \begin{bmatrix} -2 & 2
+Solve $(C - 4I)\vec v = \vec 0$ with $C - 4I = \begin{bmatrix} -2 & 2
 \\ 1 & -1 \end{bmatrix}$.
 \end{hint}
 \begin{solution}
@@ -311,7 +311,7 @@ $(1, 1)$. Check: $C(1, 1) = (2 + 2, 1 + 3) = 4\,(1, 1)$.
 To find the eigenvalues and eigenvectors of $A$:
 \begin{enumerate}
   \item compute $p_A(\lambda) = \det(A - \lambda I)$ and find its roots;
-  \item for each root $\lambda$, solve $(A - \lambda I)\mathbf v = \mathbf 0$;
+  \item for each root $\lambda$, solve $(A - \lambda I)\vec v = \vec 0$;
     the nonzero solutions are the eigenvectors.
 \end{enumerate}
 
@@ -384,7 +384,7 @@ computation agrees:
 \end{equation*}
 has no real roots, only $\pm i$ (Figure~\ref{fig:rot}). This is no
 accident: multiplying by $i$ turns the complex plane through $90^\circ$, and
-complex eigenvalues always signal some rotation.
+non-real eigenvalues always signal some rotation in the transformation.
 
 \begin{figure}
   \centering
@@ -444,27 +444,27 @@ dimension of $E_\lambda$ (the number of independent eigenvectors it has).
 For the shear, $\lambda = 1$ has algebraic multiplicity $2$ and geometric
 multiplicity $1$; for $2I$, both are $2$; in Example~\ref{ex:three},
 $\lambda = 3$ has both equal to $2$. In general the geometric multiplicity is
-at least $1$ and at most the algebraic one (Exercise in the Challenge set
-for the $2\times 2$ case).
+at least $1$ and at most the algebraic one (the last Challenge exercise
+treats the $2\times 2$ case).
 
 \begin{theorem}[Distinct eigenvalues give independent eigenvectors]\label{thm:independent}
-Eigenvectors $\mathbf v_1, \dots, \mathbf v_k$ of $A$ with distinct
+Eigenvectors $\vec v_1, \dots, \vec v_k$ of $A$ with distinct
 eigenvalues $\lambda_1, \dots, \lambda_k$ are linearly independent.
 \end{theorem}
 
 \begin{proof}
 By induction on $k$; one nonzero vector is independent. Suppose
-$c_1\mathbf v_1 + \dots + c_k\mathbf v_k = \mathbf 0$. Apply $A$, and
+$c_1\vec v_1 + \dots + c_k\vec v_k = \vec 0$. Apply $A$, and
 separately multiply by $\lambda_k$:
 \begin{align*}
-  c_1\lambda_1\mathbf v_1 + \dots + c_k\lambda_k\mathbf v_k &= \mathbf 0, \\
-  c_1\lambda_k\mathbf v_1 + \dots + c_k\lambda_k\mathbf v_k &= \mathbf 0 .
+  c_1\lambda_1\vec v_1 + \dots + c_k\lambda_k\vec v_k &= \vec 0, \\
+  c_1\lambda_k\vec v_1 + \dots + c_k\lambda_k\vec v_k &= \vec 0 .
 \end{align*}
-Subtracting, $c_1(\lambda_1 - \lambda_k)\mathbf v_1 + \dots +
-c_{k-1}(\lambda_{k-1} - \lambda_k)\mathbf v_{k-1} = \mathbf 0$. By induction
+Subtracting, $c_1(\lambda_1 - \lambda_k)\vec v_1 + \dots +
+c_{k-1}(\lambda_{k-1} - \lambda_k)\vec v_{k-1} = \vec 0$. By induction
 the first $k - 1$ vectors are independent, so each
 $c_i(\lambda_i - \lambda_k) = 0$, and since the eigenvalues are distinct,
-$c_1 = \dots = c_{k-1} = 0$. Then $c_k\mathbf v_k = \mathbf 0$ gives
+$c_1 = \dots = c_{k-1} = 0$. Then $c_k\vec v_k = \vec 0$ gives
 $c_k = 0$.
 \end{proof}
 
@@ -507,7 +507,7 @@ for example
 \end{equation*}
 The same reasoning shows that an eigenvector of $A$ with eigenvalue
 $\lambda$ is an eigenvector of $A^k$ with eigenvalue $\lambda^k$:
-$A^k\mathbf v = A^{k-1}(\lambda\mathbf v) = \dots = \lambda^k\mathbf v$.
+$A^k\vec v = A^{k-1}(\lambda\vec v) = \dots = \lambda^k\vec v$.
 
 \pgproblem{eigen-of-square}
 
@@ -534,17 +534,17 @@ basis: put the basis vectors as columns of a change of basis matrix $P$ and
 form $P^{-1}AP$.
 
 \begin{theorem}[Diagonalisation]\label{thm:diag}
-Let $\mathbf v_1, \dots, \mathbf v_n$ be a basis of $\mathbb{R}^n$ and
-$P = [\,\mathbf v_1\ \cdots\ \mathbf v_n\,]$. Then
+Let $\vec v_1, \dots, \vec v_n$ be a basis of $\mathbb{R}^n$ and
+$P = [\,\vec v_1\ \cdots\ \vec v_n\,]$. Then
 $P^{-1}AP = \operatorname{diag}(\lambda_1, \dots, \lambda_n)$ if and only if
-each $\mathbf v_i$ is an eigenvector of $A$ with eigenvalue $\lambda_i$.
+each $\vec v_i$ is an eigenvector of $A$ with eigenvalue $\lambda_i$.
 Equivalently $A = PDP^{-1}$, and then $A^k = PD^kP^{-1}$ for every $k$.
 \end{theorem}
 
 \begin{proof}
 $P^{-1}AP = D$ is the same as $AP = PD$. The $i$-th column of $AP$ is
-$A\mathbf v_i$, and the $i$-th column of $PD$ is $\lambda_i\mathbf v_i$; the
-two matrices agree exactly when $A\mathbf v_i = \lambda_i\mathbf v_i$ for
+$A\vec v_i$, and the $i$-th column of $PD$ is $\lambda_i\vec v_i$; the
+two matrices agree exactly when $A\vec v_i = \lambda_i\vec v_i$ for
 every $i$. For the powers, $(PDP^{-1})^k = PD(P^{-1}P)D\cdots(P^{-1}P)DP^{-1}
 = PD^kP^{-1}$.
 \end{proof}
@@ -623,8 +623,8 @@ $(1, \lambda)$.
 $F^2 = \begin{bmatrix} 1 & 1 \\ 1 & 2 \end{bmatrix}$,
 $F^3 = \begin{bmatrix} 1 & 2 \\ 2 & 3 \end{bmatrix}$,
 $F^4 = \begin{bmatrix} 2 & 3 \\ 3 & 5 \end{bmatrix}$: $F^n$ has entries
-$f_{n-1}, f_n, f_n, f_{n+1}$ with $f_1 = f_2 = 1$ and each term the sum of
-the two before. The eigenvalues are $\varphi = \frac{1 + \sqrt5}{2}$ and
+$f_{n-1}, f_n, f_n, f_{n+1}$, where $f_0 = 0$, $f_1 = 1$ and each term is
+the sum of the two before. The eigenvalues are $\varphi = \frac{1 + \sqrt5}{2}$ and
 $\psi = \frac{1 - \sqrt5}{2}$, with eigenvectors $(1, \varphi)$ and
 $(1, \psi)$. With $P$ having those columns,
 $F^n = P\operatorname{diag}(\varphi^n, \psi^n)P^{-1}$, and the top right
@@ -653,7 +653,7 @@ steady state, and the other eigenvalue says how fast it is approached.
 Google's original PageRank is the same idea for the web's link matrix.
 
 \paragraph{Differential equations.} The system
-$\mathbf x'(t) = A\mathbf x(t)$ has the solutions $e^{\lambda t}\mathbf v$
+$\vec x'(t) = A\vec x(t)$ has the solutions $e^{\lambda t}\vec v$
 for each eigenpair, and with an eigenbasis every solution is a combination
 of them (Chapter~17, on the matrix exponential).
 
@@ -666,10 +666,10 @@ squared frequencies.
 
 \begin{remark}[Common mistakes]
 \begin{itemize}
-  \item Counting $\mathbf 0$ as an eigenvector, or forgetting that
+  \item Counting $\vec 0$ as an eigenvector, or forgetting that
     eigenvectors come in whole lines (any nonzero multiple works).
-  \item Solving $(A - \lambda I)\mathbf v = \mathbf 0$ for a $\lambda$ that is
-    not a root of $p_A$: the only solution is $\mathbf 0$.
+  \item Solving $(A - \lambda I)\vec v = \vec 0$ for a $\lambda$ that is
+    not a root of $p_A$: the only solution is $\vec 0$.
   \item Subtracting $\lambda$ from every entry instead of only the diagonal.
   \item Reading eigenvalues off the diagonal of a matrix that is not
     triangular.
@@ -681,9 +681,9 @@ squared frequencies.
 \section{Summary}\label{sec:summary}
 
 \begin{itemize}
-  \item An eigenvector of $A$ is a nonzero $\mathbf v$ with
-    $A\mathbf v = \lambda\mathbf v$: it stays on its span, scaled by the
-    eigenvalue $\lambda$. The eigenvectors of $\lambda$ with $\mathbf 0$ form
+  \item An eigenvector of $A$ is a nonzero $\vec v$ with
+    $A\vec v = \lambda\vec v$: it stays on its span, scaled by the
+    eigenvalue $\lambda$. The eigenvectors of $\lambda$ with $\vec 0$ form
     the eigenspace $E_\lambda$.
   \item $\lambda$ is an eigenvalue exactly when $\det(A - \lambda I) = 0$;
     then $E_\lambda$ is the null space of $A - \lambda I$. Triangular
@@ -699,7 +699,7 @@ squared frequencies.
 \atsection{Next: abstract vector spaces}
 
 The next chapter gives a shortcut for the eigenvalues of $2\times 2$
-matrices. After that, the series steps back and asks what a vector really is,
+matrices. Chapter~16 then steps back and asks what a vector really is,
 once arrows, lists of numbers and functions are seen as instances of one
 idea.
 
@@ -750,9 +750,9 @@ then the eigenvalues of $A^{-1}$ are the reciprocals of those of $A$, with
 the same eigenvectors.
 \begin{solution}
 $0$ is an eigenvalue exactly when $\det(A - 0I) = \det A = 0$. If
-$A\mathbf v = \lambda\mathbf v$ with $\lambda \ne 0$, apply $A^{-1}$:
-$\mathbf v = \lambda A^{-1}\mathbf v$, so $A^{-1}\mathbf v =
-\lambda^{-1}\mathbf v$.
+$A\vec v = \lambda\vec v$ with $\lambda \ne 0$, apply $A^{-1}$:
+$\vec v = \lambda A^{-1}\vec v$, so $A^{-1}\vec v =
+\lambda^{-1}\vec v$.
 \end{solution}
 \end{exercise}
 
@@ -761,7 +761,7 @@ Explain geometrically why the projection onto a line through the origin in
 the plane has eigenvalues $1$ and $0$, and identify the eigenvectors.
 \begin{solution}
 Vectors on the line are left alone (eigenvalue $1$); vectors perpendicular to
-the line are sent to $\mathbf 0$ (eigenvalue $0$). Every other vector is
+the line are sent to $\vec 0$ (eigenvalue $0$). Every other vector is
 moved onto the line, off its own span.
 \end{solution}
 \end{exercise}
@@ -774,8 +774,8 @@ $P^{-1}AP - \lambda I = P^{-1}(A - \lambda I)P$.
 \end{hint}
 \begin{solution}
 $\det(P^{-1}AP - \lambda I) = \det\bigl(P^{-1}(A - \lambda I)P\bigr) =
-\det(A - \lambda I)$. If $A\mathbf v = \lambda\mathbf v$ then
-$(P^{-1}AP)(P^{-1}\mathbf v) = \lambda P^{-1}\mathbf v$: the eigenvectors
+\det(A - \lambda I)$. If $A\vec v = \lambda\vec v$ then
+$(P^{-1}AP)(P^{-1}\vec v) = \lambda P^{-1}\vec v$: the eigenvectors
 of $P^{-1}AP$ are $P^{-1}$ times those of $A$, the same vectors written in
 the new basis.
 \end{solution}
@@ -816,8 +816,8 @@ Show that for a $2\times 2$ matrix with a double eigenvalue $\lambda$, either
 $A = \lambda I$ or the eigenspace $E_\lambda$ is a single line.
 \begin{solution}
 $E_\lambda$ is the null space of $A - \lambda I$. If it is the whole plane,
-$A - \lambda I$ sends everything to $\mathbf 0$, so $A = \lambda I$.
-Otherwise it is a line (it is not $\{\mathbf 0\}$, because $\lambda$ is an
+$A - \lambda I$ sends everything to $\vec 0$, so $A = \lambda I$.
+Otherwise it is a line (it is not $\{\vec 0\}$, because $\lambda$ is an
 eigenvalue). So a non-scalar $2\times 2$ matrix with a repeated eigenvalue
 is never diagonalisable, as for the shear.
 \end{solution}
