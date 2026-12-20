@@ -30,6 +30,14 @@
     {
       "file": "_2019/diffyq/part2/shared_constructs.py",
       "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part2/shared_constructs.py"
+    },
+    {
+      "file": "_2019/diffyq/part1/staging.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part1/staging.py"
+    },
+    {
+      "file": "_2019/diffyq/part1/pendulum.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part1/pendulum.py"
     }
   ],
   "video": {
@@ -37,6 +45,6 @@
     "url": "https://www.youtube.com/watch?v=ly4S0oi3Yz8"
   },
   "thumbnail": {
-    "time": 40
+    "time": 66
   }
 }
