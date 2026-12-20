@@ -1,192 +1,205 @@
-% Adapted from 3Blue1Brown's "But what is a Laplace Transform?" (scenes in
-% _2025/laplace/main_equations.py, integration.py, exponentials.py and
-% main_supplements.py of github.com/3b1b/videos). The scene (parts/) is a
-% port of the video's scenes and narration.vtt is the video's captions
-% retimed onto it. CC BY-NC-SA 4.0, see demos/LICENSE.
+% Chapter text: a textbook chapter on the Laplace transform (definition,
+% convergence, the transform of exponentials, poles, linearity, a table and
+% reading transforms backwards), read beside a port of 3Blue1Brown's "But
+% what is a Laplace Transform?" (scenes in _2025/laplace/main_equations.py,
+% integration.py, exponentials.py and main_supplements.py of
+% github.com/3b1b/videos). The scene (parts/) ports those scenes and
+% narration.vtt is the video's captions retimed onto it. The text, proofs,
+% examples and exercises are our own. CC BY-NC-SA 4.0, see demos/LICENSE.
 %
-% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}
-% where a section name repeats), so the reader scrolls it into view while the
-% scene plays that section. Figure times are scene seconds, checked against
-% real-GPU frames (`just chapter-check`).
+% Coarse video anchors: each (sub)section the video covers starts with
+% \atsection{<timeline section>}; sections the video does not cover (proofs,
+% the table, common mistakes, the exercise set) have none, and the reader
+% skips them while it follows the video. Figure times are scene seconds,
+% checked against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
 \usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{booktabs}
 
-\title{But What Is a Laplace Transform?}
+\title{The Laplace Transform}
 \author{Differential Equations, Chapter 6}
 \date{}
 
 \begin{document}
 \maketitle
 
-\atsection{The machine we will build}
-The diagram this chapter builds up is a picture of one of the most useful
-tools for differential equations: a surface floating over a plane of complex
-numbers, with spikes in particular places. By the end, every part of it will
-have a meaning.
+Linear differential equations with constant coefficients have a remarkable
+property, met in Chapter~5: their solutions are built from exponentials
+$e^{st}$, with $s$ a real or complex number. A damped spring moves like a
+combination of two such exponentials, and a spring pushed by a periodic force
+like a combination of four. Once the exponents $s$ and the weights in front of
+them are known, the motion is understood: the exponents say how fast each
+piece grows, decays and oscillates, and the weights say how much of each piece
+there is. This chapter introduces the tool that finds both, the
+\emph{Laplace transform}. It turns a function of time $f(t)$ into a function
+$F(s)$ of a complex variable, and the exponential pieces of $f$ appear in
+$F$ as \emph{poles}, points where $F$ blows up. The next chapter uses the
+transform to solve differential equations; this one explains what it is and
+why it works.
 
-\section{Driving and understanding}\label{sec:why}
-\atsection{The Laplace transform}
+\section{Exponential building blocks}\label{sec:blocks}
 
-The tool is the \emph{Laplace transform}.
-
-\atsection{Two levels}
-It is entirely possible to learn the rules for using it to solve equations
-and still have no idea what it is doing.
-
-\atsection{Driving a car}
-Compare learning to drive a car with learning how its engine works. Both are
-worth knowing, neither is better than the other, and driving is the more
-practical of the two.
-
-\atsection{Pop the hood}
-This chapter is about the engine: what the transform does to a function, and
-why. Much of it is not strictly needed for solving equations, but it makes the
-rules that do need to be learned far easier to remember.
-
-\atsection{A driven harmonic oscillator}
-After taking the machine apart, the next chapter takes it for a drive, solving
-a concrete and interesting equation: the driven harmonic oscillator.
-
-\begin{figure}
-  \centering
-  \pview[time=75, width=0.8]
-  \caption{The equation the next chapter solves: the driven harmonic oscillator
-    $m x'' + \mu x' + k x = F_0\cos(\omega t)$.}
-  \label{fig:driven}
-\end{figure}
-
-\section{What the transform should do}\label{sec:goal}
+\subsection{Complex exponentials}\label{sec:complex-exp}
 \atsection{Two key ideas}
 
-Before the definition, the problem it solves. Two ideas from the previous
-chapter carry over.
+Throughout, $t \ge 0$ is time and $s$ is a complex number, written
+$s = \sigma + i\omega$ with real part $\sigma = \operatorname{Re}s$ and
+imaginary part $\omega = \operatorname{Im}s$.
 
-\atsection{Recap: e to the s t}
-The first is the family of exponentials $e^{st}$, with $t$ time and $s$ a
-complex number that selects one exponential. The imaginary part of $s$ makes
-the output turn in the complex plane as $t$ increases. Splitting
-$s = a + bi$,
-\begin{equation}\label{eq:recap}
-  e^{(a + bi)t} = e^{at}\bigl(\cos bt + i\sin bt\bigr):
+\begin{definition}[Complex exponential]\label{def:exp}
+For $s = \sigma + i\omega$ and real $t$,
+\begin{equation}\label{eq:euler}
+  e^{st} = e^{\sigma t}\bigl(\cos\omega t + i\sin\omega t\bigr).
 \end{equation}
-the factor $e^{at}$ sets the size and $b$ the turning rate.
+\end{definition}
 
-\atsection{Real part: decay or growth}
-The real part of $s$ sets the size: negative means the output decays towards
-zero, positive means it grows exponentially. From here on these facts are
-taken as known.
+For real $s$ this is the ordinary exponential, and for $s = i$ it is Euler's
+formula $e^{it} = \cos t + i\sin t$ of Chapter~5. As $t$ increases, the point
+$e^{st}$ turns around the origin of the complex plane at $\omega$ radians per
+unit time (counterclockwise if $\omega > 0$) while its distance from the origin
+changes like $e^{\sigma t}$.
 
-\atsection{Why do we care?}
-Why do these functions deserve so much attention?
+\begin{proposition}\label{prop:exp}
+For complex $s$, $r$ and real $t$:
+\begin{enumerate}
+  \item $|e^{st}| = e^{t\operatorname{Re}s}$;
+  \item $e^{st}e^{rt} = e^{(s + r)t}$;
+  \item $\dfrac{d}{dt}e^{st} = s\,e^{st}$.
+\end{enumerate}
+\end{proposition}
 
+\begin{proof}
+(1) $|\cos\omega t + i\sin\omega t| = \sqrt{\cos^2\omega t + \sin^2\omega t}
+= 1$. (2) Multiply the two sides of \eqref{eq:euler} out and use the
+addition formulas for $\cos$ and $\sin$; the real factors multiply to
+$e^{(\sigma + \sigma')t}$ and the angles add. (3) Differentiate the real and
+imaginary parts of \eqref{eq:euler} with the product rule:
+\begin{align*}
+  \frac{d}{dt}e^{st} &= \sigma e^{st}
+    + e^{\sigma t}\,\omega\bigl(-\sin\omega t + i\cos\omega t\bigr)\\
+  &= \sigma e^{st} + i\omega\, e^{st} = s\,e^{st},
+\end{align*}
+since $i(\cos\omega t + i\sin\omega t) = -\sin\omega t + i\cos\omega t$.
+\end{proof}
+
+So the real part of $s$ decides growth or decay and the imaginary part decides
+oscillation:
+\begin{itemize}
+  \item $\operatorname{Re}s < 0$: $e^{st} \to 0$ (decay);
+  \item $\operatorname{Re}s = 0$: $|e^{st}| = 1$ for all $t$ (pure rotation);
+  \item $\operatorname{Re}s > 0$: $|e^{st}| \to \infty$ (growth);
+  \item the larger $|\operatorname{Im}s|$, the faster the turning.
+\end{itemize}
+
+\subsection{Functions made of exponential pieces}\label{sec:pieces}
 \atsection{Why the hubbub?}
-Because of the second idea: many functions, especially in physics, are
-combinations of exponential pieces,
+
+Many functions met in physics are finite combinations
 \begin{equation}\label{eq:sum}
-  f(t) = c_1 e^{s_1 t} + c_2 e^{s_2 t} + \cdots + c_N e^{s_N t}.
+  f(t) = c_1 e^{s_1 t} + c_2 e^{s_2 t} + \cdots + c_N e^{s_N t}
 \end{equation}
-Chapter~5 produced several: an overdamped spring released from rest moved
-like $x(t) = \tfrac43 e^{-t} - \tfrac13 e^{-4t}$, and an underdamped one like
-$e^{-t/2}\bigl(\cos\tfrac{\sqrt{15}}{2}t + \dots\bigr)$, which by Euler's
-formula is again two exponentials with complex exponents
-$-\tfrac12 \pm \tfrac{\sqrt{15}}{2}i$. On a graph the exponents and weights
-are invisible: a decaying term plus an oscillation is just a wiggly curve.
+with complex exponents $s_n$ and complex weights $c_n$. A graph of $f$ hides
+this structure completely: a decaying piece plus an oscillating one is just a
+wiggly curve.
 
-\atsection{A friendly example: cos t}
-The example to keep coming back to is $\cos t$.
-
-\atsection{Cosine as two exponentials}
-It is a sum of two purely imaginary exponentials.
-
-\atsection{Two rotating vectors}
-$e^{it}$ turns counterclockwise around the unit circle and $e^{-it}$ turns
-clockwise. Added tip to tail, their imaginary parts cancel at every moment, so
-the sum stays on the real line and slides back and forth along it. At
-$t = \pi/3$, for instance, $e^{i\pi/3} = 0.5 + 0.866i$ and
-$e^{-i\pi/3} = 0.5 - 0.866i$: the imaginary parts cancel and the sum is $1$.
+\begin{example}[The cosine]\label{ex:cos}
+Adding Euler's formula for $e^{it}$ and for $e^{-it} = \cos t - i\sin t$ gives
+\begin{equation}\label{eq:cos-split}
+  \cos t = \tfrac12 e^{it} + \tfrac12 e^{-it}.
+\end{equation}
+In the complex plane, $e^{it}$ turns counterclockwise around the unit circle
+and $e^{-it}$ turns clockwise at the same rate. Their imaginary parts are
+always opposite, so the sum stays on the real axis and slides back and forth
+between $-2$ and $2$; half of it is the cosine (Figure~\ref{fig:cos-split}).
+At $t = \pi/3$, for instance, $e^{\pm i\pi/3} = 0.5 \pm 0.866i$ and half the
+sum is $0.5 = \cos(\pi/3)$. Subtracting instead of adding gives
+$\sin t = \frac{1}{2i}e^{it} - \frac{1}{2i}e^{-it}$.
+\end{example}
 
 \begin{figure}
   \centering
   \pview[time=189, width=0.8]
-  \caption{$\cos t = \tfrac12 e^{it} + \tfrac12 e^{-it}$: $e^{it}$ and $e^{-it}$
-    (left) turn in opposite directions, and their sum stays on the real
-    line (right).}
+  \caption{$\cos t = \tfrac12 e^{it} + \tfrac12 e^{-it}$: $e^{it}$ and
+    $e^{-it}$ (left) turn in opposite directions, and their sum stays on the
+    real line (right).}
   \label{fig:cos-split}
 \end{figure}
 
-\atsection{Between -2 and 2}
-The sum $e^{it} + e^{-it} = 2\cos t$ swings between $-2$ and $2$.
+\begin{example}[Springs]\label{ex:springs}
+In Chapter~5 an overdamped spring released from rest at $x = 1$ moved like
+$x(t) = \frac43 e^{-t} - \frac13 e^{-4t}$: two real exponents, $-1$ and $-4$.
+An underdamped spring moves like $e^{-t/2}\cos\bigl(\frac{\sqrt{15}}{2}t\bigr)$,
+which by \eqref{eq:cos-split} is a combination of two exponentials with the
+complex exponents $-\frac12 \pm \frac{\sqrt{15}}{2}i$: the real part is the
+decay rate, the imaginary part the frequency.
+\end{example}
 
-\atsection{Times one half}
-Halving it gives the cosine:
-\begin{equation}\label{eq:cos-split}
-  \cos t = \tfrac12 e^{it} + \tfrac12 e^{-it}.
-\end{equation}
-
-\atsection{Four exponential pieces}
-More complicated functions have more pieces. The solution of the
-\emph{driven harmonic oscillator} (a mass on a spring pushed by an oscillating
-outside force) turns out to be a sum of four exponentials.
-
-\atsection{Specific exponentials}
-Two of them oscillate and decay at the spring's own natural frequency; the
-other two oscillate in step with the outside force. In the scene's version
-the force oscillates at angular frequency $1.5$ and the spring's own roots
-are $-0.3 \pm i$, so the solution has the shape
+\begin{example}[A driven spring]\label{ex:driven}
+A damped spring pushed by a force $\cos(1.5t)$, with its own exponents
+$-0.3 \pm i$, moves like
 \begin{equation}\label{eq:four}
-  x(t) = c_1 e^{1.5it} + c_2 e^{-1.5it} + c_3 e^{(-0.3 + i)t} + c_4
-  e^{(-0.3 - i)t}.
+  x(t) = c_1 e^{1.5it} + c_2 e^{-1.5it}
+  + c_3 e^{(-0.3 + i)t} + c_4 e^{(-0.3 - i)t}.
 \end{equation}
-The first pair keeps oscillating for as long as the force does; the second
-pair dies away like $e^{-0.3t}$. Read off the four exponents and the four
-coefficients, and you understand the motion.
-
-\atsection{The machine we want}
-So we would like a machine: put in a function, or even just the differential
-equation it satisfies, and it reports which exponential pieces the function is
-made of.
+The first pair oscillates with the force forever; the second pair, the spring's
+own motion, dies away like $e^{-0.3t}$. The next chapter computes the four
+weights. The goal here is a machine that takes $x(t)$ (or the equation it
+satisfies) and reports the four exponents and four weights
+(Figure~\ref{fig:machine}).
+\end{example}
 
 \begin{figure}
   \centering
   \pview[time=247, width=0.8]
-  \caption{The machine we want: put in $x(t)$, or the equation it satisfies, and get
-    out its exponential pieces, $x(t) = c_1e^{s_1t} + \cdots + c_4e^{s_4t}$.}
+  \caption{The machine we want: put in $x(t)$, or the equation it satisfies,
+    and get out its exponential pieces,
+    $x(t) = c_1e^{s_1t} + \cdots + c_4e^{s_4t}$.}
   \label{fig:machine}
 \end{figure}
 
-\atsection{Which s, which c}
-That means the exponents $s_n$ in \eqref{eq:sum}, and the coefficients $c_n$.
-
+\subsection{Why exponentials: derivatives become multiplication}\label{sec:why-exp}
 \atsection{Derivative is times s}
-Why exponentials and not some other building block? Because for them,
-differentiation is multiplication by a number:
-$\tfrac{d}{dt}e^{st} = s\,e^{st}$.
 
-\atsection{Differential equations to algebra}
-The same machine that splits functions into exponentials will therefore turn
-differential equations into algebra: every derivative becomes a factor of $s$.
-The second derivative of $e^{st}$ is $s^2e^{st}$, so for instance the spring
-equation $mx'' + \mu x' + kx$ applied to $e^{st}$ gives $(ms^2 + \mu s +
-k)\,e^{st}$: the calculus has turned into a polynomial in $s$.
+Why build functions out of exponentials rather than polynomials or sines?
+Because of Proposition~\ref{prop:exp}(3): for an exponential, differentiation
+is multiplication by the number $s$. Apply the spring operator
+$m\frac{d^2}{dt^2} + \mu\frac{d}{dt} + k$ to $e^{st}$ and every derivative
+becomes a factor of $s$:
+\begin{equation}\label{eq:char}
+  m\,(e^{st})'' + \mu\,(e^{st})' + k\,e^{st} = (ms^2 + \mu s + k)\,e^{st}.
+\end{equation}
+The calculus has become the polynomial $ms^2 + \mu s + k$. A machine that
+splits functions into exponentials should therefore also turn differential
+equations into algebra, and the Laplace transform does exactly that
+(Figure~\ref{fig:domains}; the details are the subject of Chapter~7).
 
 \begin{figure}
   \centering
   \pview[time=291, width=0.8]
-  \caption{From the time domain to the $s$-domain: the oscillator equation becomes
-    the algebraic solution $X(s) = F_0s/\bigl((s^2 + \omega^2)(ms^2 + \mu s +
-    k)\bigr)$, and $\mathcal{L}^{-1}$ brings it back.}
+  \caption{From the time domain to the $s$-domain: the oscillator equation
+    becomes the algebraic solution
+    $X(s) = F_0s/\bigl((s^2 + \omega^2)(ms^2 + \mu s + k)\bigr)$, and
+    $\mathcal{L}^{-1}$ brings it back.}
   \label{fig:domains}
 \end{figure}
 
+\subsection{The $s$-plane}\label{sec:splane}
 \atsection{The s-plane}
-In this setting the complex plane of possible values of $s$ is called the
-\emph{$s$-plane}.
 
-\atsection{Each point is a function}
-Picture each point of the $s$-plane as standing for the whole function
-$e^{st}$. The small graphs drawn over the plane show only the real part of
-the output, but each point stands for the complex function.
+\begin{definition}[$s$-plane]\label{def:splane}
+The \emph{$s$-plane} is the complex plane of exponents $s$, each point of it
+standing for the whole function $t \mapsto e^{st}$.
+\end{definition}
+
+Figure~\ref{fig:splane} draws the real part of $e^{st}$ above sample points:
+moving up or down from the real axis speeds up the oscillation, moving left
+makes it decay faster, moving right makes it grow. The left half-plane
+$\operatorname{Re}s < 0$ is the region of decaying exponentials and the
+imaginary axis the region of pure oscillations. A function \eqref{eq:sum} is,
+in this picture, a finite set of marked points $s_1, \dots, s_N$, each with a
+weight $c_n$.
 
 \begin{figure}
   \centering
@@ -197,57 +210,48 @@ the output, but each point stands for the complex function.
   \label{fig:splane}
 \end{figure}
 
-\atsection{Imaginary part: oscillation}
-Bigger imaginary parts mean faster oscillation.
+\begin{exercise}
+Where in the $s$-plane are the exponents of $f(t) = 3e^{-2t} + e^{-t}\sin 4t$?
+Which piece dies out first?
+\begin{solution}
+$3e^{-2t}$ has exponent $-2$. By Example~\ref{ex:cos},
+$e^{-t}\sin 4t = \frac{1}{2i}e^{(-1 + 4i)t} - \frac{1}{2i}e^{(-1 - 4i)t}$, with
+exponents $-1 \pm 4i$. The exponent furthest left, $-2$, belongs to the piece
+that decays fastest: $3e^{-2t}$ dies out first even though its weight is the
+largest.
+\end{solution}
+\end{exercise}
 
-\at{335}
-Scanning from left to right, the real part changes decay into growth.
-
-\section{A transform, and a preview}\label{sec:preview}
+\section{The Laplace transform}\label{sec:transform}
 \atsection{Laplace transform}
 
-The machine that exposes a function's exponential pieces is the Laplace
-transform.
+A function takes a number and returns a number. A \emph{transform} takes a
+whole function and returns a new function. The Laplace transform takes a
+function $f(t)$ of time, defined for $t \ge 0$, and returns a function $F(s)$
+of a complex variable. By convention the new function is named with the
+capital letter of the old one: $f \mapsto F$, $x \mapsto X$; the transform
+itself is written $\mathcal{L}$, so $F = \mathcal{L}\{f\}$.
 
-\atsection{A funny word}
-The word ``transform'' needs a comment.
-
-\atsection{A transform}
-A function takes in a number and returns a number. A \emph{transform} is the
-same idea one level up: it takes in a whole function and returns a new
-function.
-
-\atsection{Naming conventions}
-The usual convention names the new function with the capital letter of the
-old one: $f$ becomes $F$, $x$ becomes $X$. For instance the transform of
-$f(t) = e^{-t}$ will turn out to be $F(s) = 1/(s + 1)$, so $F(1) = 0.5$ and
-$F(i) = 1/(1 + i) = 0.5 - 0.5i$: one complex number for each $s$.
-
-\atsection{A new kind of input}
-The original $f(t)$ takes a time. The transformed $F(s)$ takes a different
-kind of input altogether: a complex number $s$.
-
+\subsection{What the transform will show}\label{sec:preview}
 \atsection{Preview: spikes over the s-plane}
-Here is what $F$ will do. Suppose $f(t)$ really is a sum of a few exponential
-pieces. Plot $F$ over the $s$-plane (how, exactly, comes later), and sharp
-spikes stand above the values of $s$ belonging to those pieces.
 
-
-\atsection{Poles}
-These spikes are the \emph{poles} of $F$.
+Before the definition, here is what it will achieve. Plot $|F(s)|$ as a height
+above the $s$-plane. When $f$ is a combination \eqref{eq:sum} of exponentials,
+the surface has a spike, rising to infinity, above each exponent $s_n$ that
+occurs in $f$ (Figure~\ref{fig:preview}). These spikes are the \emph{poles} of
+$F$ (Definition~\ref{def:pole}). So the transform answers the question of
+Section~\ref{sec:pieces}: even without knowing in advance how $f$ splits into
+exponentials, the positions of the poles of $F$ tell you the exponents
+(Figure~\ref{fig:top}).
 
 \begin{figure}
   \centering
   \pview[time=424, width=0.8]
-  \caption{A preview: the transform of a function made of several exponential
-    pieces, plotted over the $s$-plane, has a sharp spike above the exponent
-    of each piece.}
+  \caption{A preview: the transform of a function made of several
+    exponential pieces, plotted over the $s$-plane, has a sharp spike above
+    the exponent of each piece.}
   \label{fig:preview}
 \end{figure}
-
-\atsection{Each spike is an exponential piece}
-So even without knowing in advance how $f$ splits into exponentials, the
-poles of $F$ tell you: each pole marks an exponent $s_n$ that occurs in $f$.
 
 \begin{figure}
   \centering
@@ -257,86 +261,49 @@ poles of $F$ tell you: each pole marks an exponent $s_n$ that occurs in $f$.
   \label{fig:top}
 \end{figure}
 
-\section{The definition}\label{sec:definition}
+\subsection{Definition}\label{sec:definition}
 \atsection{The definition}
 
-Here is the definition in full.
-\begin{quote}
-\textbf{Definition.} The \emph{Laplace transform} of a function $f(t)$,
-$t \ge 0$, is
+\begin{definition}[Laplace transform]\label{def:laplace}
+Let $f$ be a (real or complex valued) function on $[0, \infty)$. Its
+\emph{Laplace transform} is
 \begin{equation}\label{eq:laplace}
   F(s) = \mathcal{L}\{f\}(s) = \int_0^\infty f(t)\,e^{-st}\,dt,
 \end{equation}
-for the complex numbers $s$ where the integral converges.
-\end{quote}
+defined for those complex $s$ for which the improper integral, the limit of
+$\int_0^T f(t)\,e^{-st}\,dt$ as $T\to\infty$, exists.
+\end{definition}
 
-\atsection{Two steps}
-Read it as two steps. First multiply the function by $e^{-st}$. Then integrate
-the product over time from $0$ to $\infty$. The minus sign in $e^{-st}$ is
-the whole trick: if $f$ contains a piece $e^{s_nt}$, the product contains
-$e^{(s_n - s)t}$, and the minus sign is what makes that exponent vanish
-exactly when $s = s_n$.
+The definition has two steps: multiply $f$ by $e^{-st}$, then integrate over
+all positive time. Read the factor $e^{-st}$ as a question put to $f$: ``how
+much of $e^{st}$ do you contain?''. If $f$ contains a piece $c\,e^{s_nt}$, the
+product contains $c\,e^{(s_n - s)t}$, and the minus sign in $e^{-st}$ makes that
+exponent vanish exactly when $s = s_n$.
 
-\atsection{The inner expression}
-Start with the inner expression $f(t)e^{-st}$. The letter $s$ is the new
-variable, the input of the transformed function. For $s = a + bi$ the factor
-$e^{-st}$ is a point turning clockwise at $b$ radians per unit time while
-its size changes like $e^{-at}$, so the integral adds up the values of $f$
-weighted by a spinning, shrinking factor.
-
-\atsection{s is a complex number}
-Throughout, $s$ is a complex number.
-
-\atsection{Sniffing around}
-Imagine moving $s$ around the $s$-plane, sniffing for the exponentials that
-line up with $f$. Each $s$ is a question to the function: how much of
-$e^{st}$ do you contain? The answer will be huge where $f$ really has a piece
-$e^{st}$, and modest elsewhere.
-
+\subsection{How the transform detects an exponential}\label{sec:detect}
 \atsection{Plug in cos t}
-Try $f(t) = \cos t$, which we already know is made of $e^{it}$ and $e^{-it}$.
+
+Take $f(t) = \cos t$, made of $e^{it}$ and $e^{-it}$
+(Figure~\ref{fig:cos-poles}). By \eqref{eq:cos-split} and
+Proposition~\ref{prop:exp}(2) the integrand is
+\begin{equation}\label{eq:cos-integrand}
+  \cos t\;e^{-st} = \tfrac12 e^{(i - s)t} + \tfrac12 e^{(-i - s)t}.
+\end{equation}
+For a typical $s$, both terms move: each spirals in (if its exponent has
+negative real part), spirals out, or circles. At $s = i$, though, the first
+exponent is $0$ and the first term is the constant $\frac12$, while the second
+becomes $\frac12 e^{-2it}$ and keeps turning (Figure~\ref{fig:frozen}).
+Multiplying by $e^{-st}$ shifts every exponent of $f$ by $-s$; the piece whose
+exponent was $s$ lands on $0$ and freezes.
 
 \begin{figure}
   \centering
   \pview[time=509, width=0.8]
-  \caption{The transform of $\cos t$, $F(s) = \int_0^\infty \cos(t)e^{-st}dt$,
-    beside the $s$-plane with $\pm i$ marked, where its poles should be.}
+  \caption{The transform of $\cos t$,
+    $F(s) = \int_0^\infty \cos(t)e^{-st}dt$, beside the $s$-plane with
+    $\pm i$ marked, where its poles should be.}
   \label{fig:cos-poles}
 \end{figure}
-
-\atsection{Poles at plus and minus i}
-If the preview is right, $F$ should have poles above $s = i$ and $s = -i$.
-Substituting \eqref{eq:cos-split} into the integrand already hints at why.
-
-\atsection{Substitute the expansion}
-The integrand becomes $\tfrac12 e^{it}e^{-st} + \tfrac12 e^{-it}e^{-st}$.
-
-\atsection{A product of exponentials}
-Multiplying exponentials adds their exponents, so the first term is
-\begin{equation}\label{eq:product}
-  e^{it}e^{-st} = e^{(i - s)t}.
-\end{equation}
-
-\atsection{Plot it on the right}
-For each $s$ this is just another exponential in $t$, with exponent
-$i - s$. At $s = 0.5$, say, it is $e^{(-0.5 + i)t}$, a point spiralling in
-towards $0$.
-
-\atsection{Oscillates, decays or grows}
-As $t$ runs from $0$ to $\infty$ it turns and decays, or turns and grows,
-depending on $s$.
-
-\atsection{s = i}
-One value of $s$ is special. At $s = i$ the exponent $(i - s)t$ is zero for
-every $t$, and the term is $e^0 = 1$, a constant.
-
-\atsection{Only s = i is constant}
-That is the key observation. For almost every $s$ the term changes with time,
-usually tracing a spiral; at the one value we are hunting for, it freezes.
-The other half of the cosine behaves differently at $s = i$: it becomes
-$\tfrac12 e^{(-i - i)t} = \tfrac12 e^{-2it}$, which keeps spinning. A machine
-that rewards constants and punishes spinning would single out $s = i$, and by
-the same argument $s = -i$.
 
 \begin{figure}
   \centering
@@ -347,56 +314,109 @@ the same argument $s = -i$.
   \label{fig:frozen}
 \end{figure}
 
-\atsection{Goal: reveal these terms}
-So a machine for detecting exponential pieces could work by detecting when
-one term of a sum has secretly become a constant. Multiplying by $e^{-st}$
-shifts every exponent of $f$ by $-s$; the piece whose exponent was exactly
-$s$ lands on $0$ and stops moving, while all the others keep turning or
-decaying. What remains is a test that notices a constant hidden in a sum of
-moving parts.
+The integral then does the detecting. Integrating a nonzero constant over
+$[0, \infty)$ gives infinity, while an exponential that keeps spinning or
+decaying has a finite integral. Near $s = i$ the first term is almost frozen,
+and its integral, $\frac12\cdot\frac{1}{s - i}$ as we will see, grows without
+bound as $s \to i$: a spike. To make this precise we need integrals of
+complex-valued functions.
 
-\atsection{Back to the integral}
-That is the job of the integral from $0$ to $\infty$. A calculus student can
-guess why it gives spikes:
+\subsection{Existence: functions of exponential order}\label{sec:existence}
 
-\atsection{Integrating a constant blows up}
-integrating a nonzero constant over an infinite range gives infinity. Near
-$s = i$ the frozen term is almost frozen: $\tfrac12 e^{(i - s)t}$ drifts
-slowly, its integral is $\tfrac12/(s - i)$, and that grows without bound as
-$s$ approaches $i$. A spike, in other words.
+The integral \eqref{eq:laplace} need not converge for every $s$, and for some
+functions it converges for no $s$ at all. The following condition is enough
+for every function in this book.
 
+\begin{definition}[Exponential order]\label{def:order}
+A function $f$ on $[0, \infty)$ is of \emph{exponential order $c$} if it is
+piecewise continuous and there are constants $M$ and $T_0$ with
+$|f(t)| \le M e^{ct}$ for all $t \ge T_0$.
+\end{definition}
+
+Polynomials, $\sin$, $\cos$, $e^{at}$ and their sums and products all have
+some exponential order (for $t^n$, any $c > 0$ works, since $t^n e^{-ct} \to
+0$). The function $e^{t^2}$ has none: it outgrows every $e^{ct}$.
+
+\begin{theorem}[Existence]\label{thm:existence}
+If $f$ is of exponential order $c$, then $\mathcal{L}\{f\}(s)$ converges
+absolutely for every $s$ with $\operatorname{Re}s > c$. Moreover
+$F(s) \to 0$ as $\operatorname{Re}s \to \infty$.
+\end{theorem}
+
+\begin{proof}
+Write $\sigma = \operatorname{Re}s > c$. By Proposition~\ref{prop:exp}(1),
+$|f(t)e^{-st}| = |f(t)|e^{-\sigma t} \le M e^{-(\sigma - c)t}$ for
+$t \ge T_0$, and $\int_{T_0}^\infty M e^{-(\sigma - c)t}\,dt$ is finite. By the
+comparison test the integral of $|f(t)e^{-st}|$ converges, and an absolutely
+convergent integral converges (apply the comparison test to the real and
+imaginary parts separately). For the limit, let $K$ bound $|f|$ on
+$[0, T_0]$ and assume $\sigma > c$, $\sigma > 0$. Then
+\begin{equation*}
+  |F(s)| \le \int_0^{T_0} K e^{-\sigma t}\,dt + \int_{T_0}^\infty M e^{-(\sigma - c)t}\,dt
+  \le \frac{K}{\sigma} + \frac{M}{\sigma - c},
+\end{equation*}
+which tends to $0$ as $\sigma \to \infty$.
+\end{proof}
+
+So the set where the transform converges contains a right half-plane
+$\operatorname{Re}s > c$. The transform of a sum of exponentials, for
+instance, converges to the right of all its exponents.
+
+\section{Computing the transform of $1$}\label{sec:one}
+
+\subsection{Integrals of complex-valued functions}\label{sec:complex-int}
 \atsection{Integrating complex values}
-There is more to it than that, though. The integrand has complex values.
 
-\atsection{A complex valued function}
-What does it mean to integrate a complex-valued function, and how can it be
-seen? Formally the answer is simple: integrate the real part and the
-imaginary part separately, $\int (u + iv)\,dt = \int u\,dt + i\int v\,dt$.
-But that gives no picture. The next sections answer that, and explain why the plotted surface is
-slightly different from the literal integral.
+\begin{definition}[Integral of a complex function]\label{def:complex-int}
+If $g(t) = u(t) + i\,v(t)$ with $u$, $v$ real, then
+$\int_a^b g(t)\,dt = \int_a^b u(t)\,dt + i\int_a^b v(t)\,dt$.
+\end{definition}
 
-\section{Integrals as sums of averages}\label{sec:averages}
+The usual rules carry over at once: the integral is linear (also for complex
+constants), and the fundamental theorem of calculus holds, since it holds for
+$u$ and $v$ separately. Two facts are needed below.
+
+\begin{lemma}\label{lem:exp-int}
+For complex $w \ne 0$ and real $T$,
+\begin{equation}\label{eq:exp-int}
+  \int_0^T e^{-wt}\,dt = \frac{1 - e^{-wT}}{w}.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By Proposition~\ref{prop:exp}(3), $\frac{d}{dt}\bigl(-e^{-wt}/w\bigr) =
+e^{-wt}$, so $-e^{-wt}/w$ is an antiderivative. Evaluate it at $T$ and $0$.
+\end{proof}
+
+\begin{lemma}\label{lem:abs}
+$\bigl|\int_a^b g(t)\,dt\bigr| \le \int_a^b |g(t)|\,dt$.
+\end{lemma}
+
+\begin{proof}
+Let $I = \int_a^b g\,dt$; if $I = 0$ there is nothing to prove. Otherwise pick
+$\theta$ with $e^{-i\theta}I = |I|$, a real number. Then
+$|I| = \int_a^b e^{-i\theta}g\,dt$ is real, so it equals the integral of the
+real part $\operatorname{Re}(e^{-i\theta}g) \le |e^{-i\theta}g| = |g|$.
+\end{proof}
+
+\subsection{The real case: an area}\label{sec:area}
 \atsection{Start easy}
 
-Start with the simplest case.
-
-\atsection{Ignore f(t)}
-Drop $f(t)$ and integrate only $e^{-st}$; this is the transform of the
-constant function $1$.
-
-\atsection{A real s: area under the graph}
-Take $s$ real and positive first, so the integrand is an ordinary decaying
-graph.
-
-\atsection{Area}
-The integral is the area under it.
-
-\atsection{For s = 1 the area is 1}
-For $s = 1$, an antiderivative and the limit at infinity give
+Start with the simplest function, $f(t) = 1$, so that the transform is
+$\int_0^\infty e^{-st}\,dt$, and let $s$ be real and positive. Then the integral
+is the area under a decaying graph. For $s = 1$,
 \begin{equation}\label{eq:area-one}
-  \int_0^\infty e^{-t}\,dt = \lim_{T\to\infty}\bigl[-e^{-t}\bigr]_0^T
-  = \lim_{T\to\infty}\bigl(1 - e^{-T}\bigr) = 1 .
+  \int_0^\infty e^{-t}\,dt = \lim_{T\to\infty}\bigl(1 - e^{-T}\bigr) = 1:
 \end{equation}
+the infinite tail beyond $t = 1$ has exactly the area of the part of the unit
+square above the graph (Figure~\ref{fig:area}). Replacing $t$ by $st$ squeezes
+the graph horizontally by the factor $s$ and divides the area by $s$
+(substitute $u = st$):
+\begin{equation}\label{eq:area-s}
+  \int_0^\infty e^{-st}\,dt = \frac1s, \qquad s > 0 .
+\end{equation}
+As $s \to 0^+$ the graph flattens and the area blows up: $1/s$ is $10$ at
+$s = 0.1$ and $100$ at $s = 0.01$.
 
 \begin{figure}
   \centering
@@ -407,64 +427,27 @@ For $s = 1$, an antiderivative and the limit at infinity give
   \label{fig:area}
 \end{figure}
 
-\atsection{The tail fills the square}
-The area under the graph is exactly $1$: the infinite tail holds just enough
-area to fill up the rest of the unit square.
+\begin{example}\label{ex:area-four}
+For $s = 4$ the total area is $\frac14$, and the part over $[0, 1]$ is
+$\frac14(1 - e^{-4}) \approx 0.2454$, which is $1 - e^{-4} \approx 98.2\%$ of
+the total. Fast decay puts nearly all the area near $t = 0$.
+\end{example}
 
-
-\atsection{Squish by 1/s}
-For other values of $s$, multiplying the input by $s$ squeezes the graph
-horizontally by the factor $s$, so the area is divided by $s$ (in symbols,
-substitute $u = st$, $dt = du/s$):
-\begin{equation}\label{eq:area-s}
-  \int_0^\infty e^{-st}\,dt = \frac1s, \qquad s > 0 .
-\end{equation}
-
-\atsection{s near zero}
-As $s$ shrinks towards $0$ the graph flattens out and the area grows without
-bound, and quickly: $1/s$ is $10$ at $s = 0.1$ and $100$ at $s = 0.01$.
-
-\begin{exercise}
-For $s = 4$ the area under $e^{-st}$ is $\tfrac14$. How much of that area lies
-over the interval $[0, 1]$, and what fraction of the total is that?
-\begin{solution}
-$\int_0^1 e^{-4t}\,dt = \tfrac14(1 - e^{-4}) \approx 0.2454$, which is
-$1 - e^{-4} \approx 98.2\%$ of the total $0.25$. Fast decay puts nearly all the
-area near $t = 0$.
-\end{solution}
-\end{exercise}
-
+\subsection{Integrals as sums of averages}\label{sec:averages}
 \atsection{Another interpretation}
-Area is not the only way to see an integral, and for complex values it is no
-help at all. Here is a reading that carries over.
 
-\atsection{Average over a unit interval}
-Look at the integral over $[0, 1]$ only. Picture the region under the graph as
-water that sloshes until its surface is level.
-
-\atsection{Area equals height}
-The water's height is the average value of the function on $[0, 1]$, and
-because the width is $1$, the area equals that height (area is width times
-height, and the width is $1$). An integral over a unit
-interval \emph{is} the average of the function there.
-
-\atsection{The next unit interval}
-Likewise $\int_1^2$ is the average over $[1, 2]$, and so on for each unit
-interval.
-
-\atsection{Add up the averages}
-So the integral from $0$ to $\infty$ is the sum of the averages over
-$[0, 1], [1, 2], [2, 3], \dots$:
+Area does not generalise to complex values, but another reading of the
+integral does. The integral of $g$ over an interval of length $1$ is the
+\emph{average value} of $g$ on that interval (average times length, and the
+length is $1$). Splitting $[0, \infty)$ into unit intervals,
 \begin{equation}\label{eq:averages}
-  \int_0^\infty g(t)\,dt = \sum_{n = 0}^{\infty} \underbrace{\int_n^{n+1}
-  g(t)\,dt}_{\text{average on } [n,\, n+1]} .
+  \int_0^\infty g(t)\,dt = \sum_{n = 0}^{\infty} A_n, \qquad
+  A_n = \int_n^{n+1} g(t)\,dt,
 \end{equation}
-This version needs no graph and no area.
-
-\textbf{Worked example.} For $s = 1$ the averages are
-$\int_0^1 e^{-t}dt = 1 - e^{-1} \approx 0.632$, then $0.233$, $0.086$,
-$0.031$, \dots: each is $e^{-1} \approx 0.368$ times the one before. Their
-sum is the geometric series $0.632/(1 - 0.368) = 1$, the area found above.
+whenever the integral converges, where $A_n$ is the average of $g$ on
+$[n, n + 1]$. This needs no graph: it makes sense for
+complex values, where the average of $g$ on $[n, n + 1]$ is the centre of mass
+of the points $g(t)$ visits during that interval (Figure~\ref{fig:bars}).
 
 \begin{figure}
   \centering
@@ -474,40 +457,35 @@ sum is the geometric series $0.632/(1 - 0.368) = 1$, the area found above.
   \label{fig:bars}
 \end{figure}
 
+\begin{example}\label{ex:averages-one}
+For $g(t) = e^{-t}$: $A_0 = 1 - e^{-1} \approx 0.632$, and every later average
+is $e^{-1} \approx 0.368$ times the one before, $A_1 \approx 0.233$,
+$A_2 \approx 0.086$, $A_3 \approx 0.031$. The geometric series sums to
+$0.632/(1 - 0.368) = 1$, the area \eqref{eq:area-one}.
+\end{example}
+
+\subsection{The complex case: a spiral}\label{sec:spiral}
 \atsection{The complex case}
+
 Now let $s$ be complex. As $t$ runs from $0$ to $\infty$, $e^{-st}$ moves
-through the complex plane, turning and decaying (or growing), along a path
-that depends on $s$.
+through the complex plane, turning at rate $-\operatorname{Im}s$ and shrinking
+like $e^{-t\operatorname{Re}s}$. Its average over $[0, 1]$ is an arrow from the
+origin to the centre of mass of the arc it traces in that time; the average
+over $[1, 2]$ is a second arrow, added tip to tail, and so on. The arrows form
+a spiral, and the point it winds into is the integral
+(Figure~\ref{fig:spiral}).
 
-\atsection{Average over [0, 1]}
-The average of $e^{-st}$ over $[0, 1]$ is the centre of mass of the points the
-path passes through for $t$ between $0$ and $1$, drawn as an arrow. That
-average is $\int_0^1 e^{-st}\,dt$.
+\begin{proposition}\label{prop:spiral}
+For $s \ne 0$ the averages of $e^{-st}$ over unit intervals are
+$A_n = e^{-sn}A_0$ with $A_0 = (1 - e^{-s})/s$: each arrow is the previous one
+turned by $-\operatorname{Im}s$ radians and scaled by $e^{-\operatorname{Re}s}$.
+\end{proposition}
 
-\textbf{Worked example.} For $s = i$,
-$\int_0^1 e^{-it}\,dt = \dfrac{1 - e^{-i}}{i} = \sin 1 - i(1 - \cos 1)
-\approx 0.841 - 0.460i$: a point inside the unit circle, below the real axis,
-where the arc from $1$ to $e^{-i}$ has its centre of mass.
-
-\atsection{Add the next average}
-Do the same on $[1, 2]$ and add that arrow to the first, tip to tail: the sum
-is $\int_0^2 e^{-st}\,dt$.
-
-\atsection{And again, and again}
-Then $[2, 3]$, $[3, 4]$, and on without end.
-
-\atsection{The limit is the integral}
-Each new arrow is the previous one turned and shrunk by the same factor
-$e^{-s}$, so the arrows form a spiral, and the point it winds into is
-$\int_0^\infty e^{-st}\,dt$. In symbols, the average over $[n, n + 1]$ is
-$e^{-sn}\,(1 - e^{-s})/s$, so the arrows form a geometric series with ratio
-$e^{-s}$, and
-\begin{equation}\label{eq:geometric}
-  \sum_{n = 0}^{\infty} e^{-sn}\,\frac{1 - e^{-s}}{s}
-  = \frac{1 - e^{-s}}{s}\cdot\frac{1}{1 - e^{-s}} = \frac1s,
-\end{equation}
-valid whenever $|e^{-s}| = e^{-\operatorname{Re}s} < 1$, that is
-$\operatorname{Re}s > 0$.
+\begin{proof}
+Substitute $t = n + u$: $\int_n^{n+1} e^{-st}\,dt = e^{-sn}\int_0^1 e^{-su}\,du$,
+and Lemma~\ref{lem:exp-int} gives $A_0$. Multiplying by
+$e^{-s} = e^{-\operatorname{Re}s}e^{-i\operatorname{Im}s}$ scales and turns.
+\end{proof}
 
 \begin{figure}
   \centering
@@ -518,44 +496,52 @@ $\operatorname{Re}s > 0$.
   \label{fig:spiral}
 \end{figure}
 
-\section{The integral as $s$ moves}\label{sec:moving}
+\begin{example}\label{ex:first-arrow}
+For $s = i$ the first arrow is
+$A_0 = \int_0^1 e^{-it}\,dt = \frac{1 - e^{-i}}{i} = \sin 1 - i(1 - \cos 1)
+\approx 0.841 - 0.460i$, a point inside the unit circle and below the real
+axis: the centre of mass of the arc from $1$ to $e^{-i}$.
+\end{example}
+
+\begin{theorem}[Transform of $1$]\label{thm:one}
+$\displaystyle \mathcal{L}\{1\}(s) = \int_0^\infty e^{-st}\,dt = \frac1s$ for
+$\operatorname{Re}s > 0$, and the integral diverges for $\operatorname{Re}s \le 0$.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:exp-int}, $\int_0^T e^{-st}\,dt = (1 - e^{-sT})/s$ for
+$s \ne 0$. If $\operatorname{Re}s > 0$, then $|e^{-sT}| = e^{-T\operatorname{Re}s}
+\to 0$, so the partial integrals tend to $1/s$. If $s = 0$ the partial
+integral is $T \to \infty$. If $\operatorname{Re}s \le 0$ and $s \ne 0$, then
+$e^{-sT}$ has no limit as $T\to\infty$: it grows without bound if
+$\operatorname{Re}s < 0$ and keeps turning around the unit circle if
+$\operatorname{Re}s = 0$. So $(1 - e^{-sT})/s$ has no limit either.
+\end{proof}
+
+In the geometric series picture, the sum of the arrows is
+$A_0\sum_n e^{-sn} = A_0/(1 - e^{-s}) = 1/s$, convergent exactly when the ratio
+has $|e^{-s}| < 1$, that is $\operatorname{Re}s > 0$.
+
+\begin{example}\label{ex:spiral-end}
+For $s = 0.2 + i$ the spiral ends at
+$1/s = (0.2 - i)/1.04 \approx 0.192 - 0.962i$. The partial integral up to
+$T$ misses this point by $|e^{-sT}/s| = e^{-0.2T}/\sqrt{1.04}$, about $0.13$
+at $T = 10$: the spiral closes in slowly when the real part of $s$ is small.
+\end{example}
+
+\subsection{The transform as a surface}\label{sec:surface}
 \atsection{Move s around}
 
-As $s$ moves over the plane, the spiral's end point wanders around the
-complex plane.
-
-\atsection{Sanity check: s = 1}
-At $s = 1$ there is no turning, and the arrows stack up along the real axis.
-
-\atsection{This should make sense}
-They end at exactly $1$,
-
-\atsection{As the area said}
-as the area computation \eqref{eq:area-one} said.
-
-\atsection{s toward 0}
-Move $s$ towards $0$ along the real axis and the end point runs off to
-infinity, as before.
-
-\atsection{Vertically: more cancellation}
-Move $s$ away from $0$ vertically instead, and the integral also gets
-smaller, for a different reason: the integrand turns faster, the arrows
-point in more directions, and they cancel more.
-
-\atsection{Plot the magnitude}
-Now plot the result. The end point of the spiral is a complex number, with a
-size and a direction.
-
-\atsection{Height above s}
-Draw a surface over the $s$-plane whose height above each $s$ is the size of
-the integral there.
-
-\atsection{Spiraling means smaller}
-Letting $s$ wander shows the pattern: the larger the imaginary part, the more
-spiralling, the more cancellation, the lower the surface. Since the value
-will turn out to be $1/s$, the height is $1/|s|$: it depends only on the
-distance from $s$ to $0$. At $|s| = 2$ the surface is at height $0.5$, at
-$|s| = 0.1$ at height $10$.
+Let $s$ wander over the right half-plane. At $s = 1$ there is no turning and
+the arrows stack up along the real axis, ending at $1$, as the area said.
+Moving $s$ towards $0$ along the real axis slows the decay and the end point
+runs off to infinity. Moving $s$ vertically away from the real axis makes the
+integrand turn faster, the arrows point in more directions and cancel more,
+and the end point moves towards $0$. Plotting $|F(s)| = 1/|s|$ as a height
+above each $s$ gives a surface that depends only on the distance from $s$ to
+$0$ (Figure~\ref{fig:trace}): height $0.5$ at $|s| = 2$, height $10$ at
+$|s| = 0.1$. At $s = 1 + i$, for example, $F = 0.5 - 0.5i$ at height
+$|F| \approx 0.707$.
 
 \begin{figure}
   \centering
@@ -565,69 +551,33 @@ $|s| = 0.1$ at height $10$.
   \label{fig:trace}
 \end{figure}
 
-\atsection{The whole graph}
-Over the whole right half-plane, the surface rises steeply as $s$ approaches
-$0$: a small real part means slow decay, and a small imaginary part means
-little cancellation. At $s = 1 + i$, for example, the value is
-$1/(1 + i) = 0.5 - 0.5i$, at height $|0.5 - 0.5i| \approx 0.707$.
-
-\atsection{Colour by direction}
-The height records only the size. Colour each point by the direction of the
-complex value too, and the surface carries the whole of it. For $1/s$ the
-direction is the angle of $s$ reflected in the real axis: above the real axis
-the value points below it, and the other way round, so the colours change
-as you go around $0$.
+The height shows only the size of the complex value $F(s)$. The surfaces in
+this book also colour each point by the \emph{direction} (argument) of $F(s)$,
+so that size and direction are both visible (Figure~\ref{fig:surface}). For
+$F(s) = 1/s$ the argument of $F$ is minus the argument of $s$, so the colours
+run once around the colour wheel as $s$ goes once around $0$.
 
 \begin{figure}
   \centering
   \pview[time=1073, width=0.8]
   \caption{The full graph of $|\int_0^\infty e^{-st}dt|$ over the right
-    half-plane, coloured by the direction of the value; it rises steeply
-    near $s = 0$.}
+    half-plane, coloured by the direction of the value; it rises steeply near
+    $s = 0$.}
   \label{fig:surface}
 \end{figure}
 
+\subsection{The edge of convergence}\label{sec:edge}
 \atsection{Negative real part}
-The surface stops at the imaginary axis. For $\operatorname{Re}s < 0$,
-$e^{-st}$ grows exponentially, the spiral flies outwards, and the integral
-does not converge. There it is undefined, for now. Even at $s = -0.1$ the
-integrand grows like $e^{0.1t}$, and the arrows of the averages get longer
-without end.
 
-\atsection{Purely imaginary s}
-On the boundary itself, $s$ purely imaginary, $e^{-st}$ just goes round the
-unit circle, and the sum of averages circles forever without settling.
-Precisely, for $s = i\omega$ the partial integral
-$(1 - e^{-i\omega T})/(i\omega)$ runs round a circle of radius $1/\omega$
-centred at $1/(i\omega)$ and never approaches any point.
-
-\atsection{Not hard to make sense of}
-This also fails to converge, but in a milder way.
-
-\atsection{A little real part converges}
-Give $s$ the smallest positive real part and the integrand decays, so the
-spiral does close in on a definite point.
-
-\atsection{Along the imaginary line}
-As that real part shrinks back to $0$, the end point approaches one clear
-value. The surface clearly wants to take that value on the boundary.
-
-\atsection{It equals 1/s}
-That value is known exactly. For real $s$ the integral was $1/s$, and the same
-computation goes through for complex $s$ with positive real part:
-$\int_0^T e^{-st}dt = (1 - e^{-sT})/s$ and $|e^{-sT}| = e^{-T\operatorname{Re}s}
-\to 0$, so
-\begin{equation}\label{eq:one}
-  \mathcal{L}\{1\}(s) = \int_0^\infty e^{-st}\,dt = \frac1s,
-  \qquad \operatorname{Re}s > 0 .
-\end{equation}
-That this survives the move to complex numbers is not something one should
-simply expect.
-
-\atsection{Check: s = i gives -i}
-A check against the picture: as $s$ approaches $i$, the end of the spiral
-approaches $-i$, and indeed $1/i = -i$. Another: for $s = 0.2 + i$,
-$1/s = (0.2 - i)/1.04 \approx 0.192 - 0.962i$.
+The surface stops at the imaginary axis. To the left, $e^{-st}$ grows and the
+spiral of averages flies outwards, so the integral diverges. On the imaginary
+axis itself, $s = i\omega$, the partial integral
+$(1 - e^{-i\omega T})/(i\omega)$ runs forever around a circle of radius
+$1/|\omega|$ centred at $1/(i\omega)$ (Theorem~\ref{thm:one}). Yet as $s$
+approaches $i\omega$ from the right, the limits do approach the point
+$1/(i\omega)$, the centre of that circle; approaching $s = i$ they approach
+$1/i = -i$ (Figure~\ref{fig:minus-i}). The formula $1/s$ clearly ``wants'' to
+take those values. The next section explains in what sense it may.
 
 \begin{figure}
   \centering
@@ -639,26 +589,16 @@ $1/s = (0.2 - i)/1.04 \approx 0.192 - 0.962i$.
 
 \pgproblem{spiral-limit}
 
-\section{Analytic continuation}\label{sec:continuation}
+\section{Analytic continuation and poles}\label{sec:continuation}
 \atsection{Defined everywhere}
 
-The right side of \eqref{eq:one}, unlike the integral, is defined on the
-whole plane except $s = 0$. It is a formula with no memory of where it came
-from: it can be evaluated at $s = -1$ or $s = -2 + 3i$ as easily as at
-$s = 1$.
-
-\atsection{The plot of 1/s}
-Its graph is a single spike over $0$ and a surface sloping down in all
-directions from it.
-
-\atsection{The integral diverges on the left}
-On the left half-plane the integral does not converge, so there the equation,
-read literally, is meaningless.
-
-\atsection{s = -1}
-At $s = -1$, for instance, $1/s = -1$, while the integral is
-$\int_0^\infty e^{t}\,dt$, which is certainly not $-1$: up to time $T$ it is
-$e^T - 1$, positive and growing without bound.
+The right side of $\mathcal{L}\{1\} = 1/s$ makes sense on the whole plane
+except $s = 0$; the left side only for $\operatorname{Re}s > 0$. At $s = -1$
+the formula gives $-1$, while $\int_0^T e^{t}\,dt = e^T - 1$ is positive and
+grows without bound (Figure~\ref{fig:minus-one}). So the equation cannot be
+read literally on the left half-plane. But the values of $1/s$ there are not
+arbitrary either: they are the only values compatible with the transform's
+values on the right, in the following sense.
 
 \begin{figure}
   \centering
@@ -668,49 +608,45 @@ $e^T - 1$, positive and growing without bound.
   \label{fig:minus-one}
 \end{figure}
 
-\atsection{Analytic continuation}
-Yet the values on the left are not junk. Complex functions have a property
-with no real counterpart, called \emph{analytic continuation}: values outside
-the region where a formula converges can still carry real information about
-the function inside it. (This goes beyond what is needed to use the
-transform, but it is what the plotted surfaces show.)
-
+\subsection{Rigid complex functions}\label{sec:rigid}
 \atsection{Extending a real function}
-Take a real function defined on a limited interval. Extending it to a larger
-domain can be done in infinitely many ways. The function $x^2$ on $[0, 1]$,
-say, can be continued past $1$ as $x^2$, or as $2x - 1$ (the tangent line),
-or by any curve at all that leaves from the point $(1, 1)$.
+
+A real function known on an interval can be extended beyond it in infinitely
+many ways, even if the extension must be smooth: $x^2$ on $[0, 1]$ can go on
+as $x^2$, as its tangent line $2x - 1$, or as any smooth curve leaving $(1, 1)$
+in the right direction (Figure~\ref{fig:real-ext}). Complex functions with a
+complex derivative are far more rigid (Figure~\ref{fig:complex-ext}).
 
 \begin{figure}
   \centering
   \pview[time=1293, width=0.8]
-  \caption{A real function $f(x)$ known only on a limited domain can be extended
-    beyond it in infinitely many ways.}
+  \caption{A real function $f(x)$ known only on a limited domain can be
+    extended beyond it in infinitely many ways.}
   \label{fig:real-ext}
 \end{figure}
 
-\atsection{Still infinitely many}
-Demand that the extension be smooth, with a derivative everywhere, and there
-are still infinitely many choices. Even demanding every derivative to exist
-leaves room: smooth functions can be bent away from each other beyond $x = 1$
-while agreeing exactly before it.
+\begin{definition}[Holomorphic function]\label{def:holo}
+A function $G$ on an open set $U$ of the complex plane is \emph{holomorphic}
+if at every $s \in U$ the complex derivative
+$G'(s) = \lim_{h\to 0}\bigl(G(s + h) - G(s)\bigr)/h$ exists, the limit taken
+over complex $h \to 0$ from every direction.
+\end{definition}
 
-\atsection{Floppy spaghetti}
-A real function is like a floppy strand of spaghetti beyond the part you are
-holding.
+The demand that the same limit come out from every direction is strong: near
+each point a holomorphic function acts like multiplication by the number
+$G'(s)$, a rotation combined with a scaling. Polynomials, $e^s$ and quotients
+of polynomials (away from the zeros of the denominator) are holomorphic, by
+the same sum, product, quotient and chain rules as for real functions.
 
-\atsection{Extending a complex function}
-Complex functions are much stiffer. Take one defined on a limited region,
-such as our integral on the right half-plane, which has a complex derivative
-there.
+\begin{theorem}[Uniqueness of continuation]\label{thm:identity}
+Let $U$ be a connected open set and $G$, $H$ holomorphic on $U$. If $G = H$ on
+some disc inside $U$, then $G = H$ on all of $U$.
+\end{theorem}
 
-\atsection{An extension}
-Ask for an extension to a larger connected region that still has a complex
-derivative everywhere. A complex derivative is a much stronger demand than a
-real one: the limit of $(g(s + h) - g(s))/h$ must be the same for $h$
-approaching $0$ from every direction in the plane. Locally that forces the
-function to act like a rotation and scaling, and such functions are
-determined everywhere by their values on any small patch.
+This is the identity theorem of complex analysis; its proof (through power
+series expansions of holomorphic functions) is beyond this chapter. It says
+that a holomorphic function on a small region has at most one holomorphic
+extension to a larger connected region: either none exists, or exactly one.
 
 \begin{figure}
   \centering
@@ -720,52 +656,46 @@ determined everywhere by their values on any small patch.
   \label{fig:complex-ext}
 \end{figure}
 
-\atsection{One of two things}
-A theorem says that one of two things is true: either no such extension
-exists, or there is exactly one. You might expect endless choices, as for
-real functions; there are none. For the integral of $e^{-st}$ the one
-extension is $1/s$, because $1/s$ already has a complex derivative at every
-$s \ne 0$ and agrees with the integral on the right half-plane.
+\begin{definition}[Analytic continuation]\label{def:continuation}
+If $G$ is holomorphic on a region $U$ and $H$ is holomorphic on a larger
+connected region containing $U$ with $H = G$ on $U$, then $H$ is the
+\emph{analytic continuation} of $G$.
+\end{definition}
 
-\at{1346}
-When the extension exists it is the \emph{analytic continuation} of the
-original function.
+One can show that a Laplace transform is holomorphic on its half-plane of
+convergence. The transform of $1$ is $1/s$ there, and $1/s$ is holomorphic on
+the plane without $0$; by Theorem~\ref{thm:identity} it is the one and only
+analytic continuation of $\mathcal{L}\{1\}$. From now on, ``the transform''
+means this continuation, and the surfaces in the figures show it.
 
-\atsection{Hidden information in poles}
-A recurring theme across mathematics is that the full extended function, and
-in particular its poles, reveal information about the original that is hard
-to see otherwise. (The most famous case is the Riemann zeta function,
-continued from a series that converges only to the right of a line, and whose
-extended version encodes the primes.)
+\begin{example}[Geometric series]\label{ex:geometric}
+$1 + z + z^2 + \cdots$ converges only for $|z| < 1$, where it equals
+$1/(1 - z)$. Its analytic continuation is $1/(1 - z)$ on the plane without
+$z = 1$. At $z = 2$ the continuation is $-1$, a number the divergent series
+$1 + 2 + 4 + \cdots$ never approaches, just as $1/s$ at $s = -1$ is not
+$\int_0^\infty e^{t}\,dt$. The most famous continuation of this kind is the
+Riemann zeta function, whose poles and zeros, found only after continuing it,
+encode the distribution of the primes.
+\end{example}
 
-\at{1366}
-For the Laplace transform this matters because the defining integral usually
-converges only on a half-plane, where $\operatorname{Re}s$ is large enough.
-
-\atsection{The full extended version}
-It is still worth plotting the full extended function, because that shows all
-its poles, and the poles are what expose the exponential pieces. For the
-warm-up example: $\int_0^\infty e^{-st}dt$ converges only for
-$\operatorname{Re}s > 0$, where it equals $1/s$; and $1/s$ is defined and has
-a derivative everywhere except $0$. So $1/s$ is the analytic continuation of
-the integral, and it is what the surfaces in this chapter show.
-
-\begin{exercise}
-The geometric series $1 + z + z^2 + \cdots$ converges only for $|z| < 1$, where
-it equals $1/(1 - z)$. What is its analytic continuation, where is its pole,
-and what value does the continuation give at $z = 2$, where the series
-$1 + 2 + 4 + \cdots$ diverges?
-\begin{solution}
-The continuation is $1/(1 - z)$, defined for every $z \ne 1$ with a pole at
-$z = 1$. At $z = 2$ it gives $-1$, a value the divergent series itself never
-approaches; just as $1/s$ at $s = -1$ is not the value of
-$\int_0^\infty e^{t}dt$.
-\end{solution}
-\end{exercise}
-
+\subsection{Poles}\label{sec:poles}
 \atsection{A pole above s = 0}
-$1/s$ is the purest example of a pole. It has a pole above $s = 0$: near that
-point it looks like dividing by a number close to $0$.
+
+Over the whole plane, $|1/s|$ is a surface rising to infinity above $s = 0$
+and falling off in every direction, like a circus tent held up by one pole
+(Figure~\ref{fig:tent}); hence the name.
+
+\begin{definition}[Pole, residue]\label{def:pole}
+A function $G$ holomorphic near $a$ (but not at $a$) has a \emph{simple pole}
+at $a$ with \emph{residue} $c \ne 0$ if $(s - a)\,G(s) \to c$ as $s \to a$.
+Near the pole, $G(s) \approx c/(s - a)$ and $|G(s)| \approx |c|/|s - a|$.
+More generally $G$ has a pole of order $m$ at $a$ if $(s - a)^m G(s)$ tends to
+a nonzero limit.
+\end{definition}
+
+So $1/s$ has a simple pole at $0$ with residue $1$, and
+$3/\bigl((s + 1)(s + 4)\bigr)$ has simple poles at $-1$ and $-4$ with residues
+$3/3 = 1$ and $3/(-3) = -1$.
 
 \begin{figure}
   \centering
@@ -775,38 +705,33 @@ point it looks like dividing by a number close to $0$.
   \label{fig:tent}
 \end{figure}
 
-\atsection{Where the name comes from}
-The name is easy to explain:
-
-\atsection{A circus tent}
-the plot looks like a circus tent held up by a pole at that point.
-
-
 \section{Exponentials become poles}\label{sec:exp}
-\atsection{The transform of 1}
-
-The integral we have studied is the Laplace transform of the simplest
-function there is, the constant $1$. Its transform is $1/s$, which should
-bring to mind a single pole above $s = 0$. The constant $1$ is itself an
-exponential, $e^{0t}$, so the pole sits at its exponent $0$, as the general
-rule will say.
-
 \atsection{Any exponential}
-Almost for free, this gives the transform of any exponential: a simple pole,
-above some other point.
 
-\atsection{Think it through}
-Work it out for one case.
+The constant $1$ is the exponential $e^{0t}$, and its transform has its pole at
+the exponent $0$. Every other exponential behaves the same way, shifted.
 
-\atsection{e to the 1.5 t}
-For $f(t) = e^{1.5t}$ the integrand is $e^{1.5t}e^{-st} = e^{(1.5 - s)t}$,
-the same as before with everything shifted by $1.5$.
+\begin{theorem}[Transform of an exponential]\label{thm:exp}
+For every complex $a$,
+\begin{equation}\label{eq:exp}
+  \mathcal{L}\{e^{at}\}(s) = \frac{1}{s - a},
+  \qquad \operatorname{Re}s > \operatorname{Re}a,
+\end{equation}
+and its continuation $1/(s - a)$ has a single simple pole, at $s = a$, with
+residue $1$.
+\end{theorem}
 
-\atsection{Same machine, shifted}
-The visual machine looks just as before: the integrand turns and decays in
-the upper right, and the averages over unit intervals add up in the lower
-right. Every picture for $e^{1.5t}$ at the point $s$ is the picture for $1$
-at the point $s - 1.5$.
+\begin{proof}
+$e^{at}e^{-st} = e^{-(s - a)t}$ by Proposition~\ref{prop:exp}(2), so
+$\mathcal{L}\{e^{at}\}(s) = \mathcal{L}\{1\}(s - a)$, which by
+Theorem~\ref{thm:one} is $1/(s - a)$ when $\operatorname{Re}(s - a) > 0$.
+\end{proof}
+
+In the picture, the machine for $e^{1.5t}$ at the point $s$ is the machine for
+$1$ at the point $s - 1.5$: the same spirals, the same surface, moved to the
+right by $1.5$ (Figure~\ref{fig:shifted}). The one fact to remember from this
+chapter is \eqref{eq:exp}: the transform of $e^{at}$ is a simple pole above
+$s = a$ (Figure~\ref{fig:fact}).
 
 \begin{figure}
   \centering
@@ -817,30 +742,12 @@ at the point $s - 1.5$.
   \label{fig:shifted}
 \end{figure}
 
-\atsection{The pole at 1.5}
-The only change is where the explosion happens: the pole is at $s = 1.5$
-instead of $s = 0$.
-
-\atsection{Shifted by 1.5}
-Symbolically, $\int_0^\infty e^{-(s - 1.5)t}dt$ is the integral of
-\eqref{eq:one} with $s$ replaced by $s - 1.5$.
-
-\atsection{A pole at 1.5}
-So $\mathcal{L}\{e^{1.5t}\}(s) = 1/(s - 1.5)$, with its pole at $1.5$. The
-integral converges only for $\operatorname{Re}s > 1.5$. Check one value: at
-$s = 2$ the integrand is $e^{-0.5t}$, whose area is $1/0.5 = 2$, and indeed
-$1/(2 - 1.5) = 2$.
-
-\atsection{Any constant a}
-Nothing depends on the number $1.5$:
-\begin{equation}\label{eq:exp}
-  \mathcal{L}\{e^{at}\}(s) = \frac{1}{s - a},
-  \qquad \operatorname{Re}s > \operatorname{Re}a .
-\end{equation}
-
-\atsection{The one fact to remember}
-If one fact from this chapter is to be remembered, it is this: the Laplace
-transform of $e^{at}$ is a function of $s$ with a simple pole above $s = a$.
+\begin{example}\label{ex:exp-check}
+$\mathcal{L}\{e^{1.5t}\}(2) = 1/(2 - 1.5) = 2$. Directly: the integrand is
+$e^{-0.5t}$, whose area is $1/0.5 = 2$. The integral converges only for
+$\operatorname{Re}s > 1.5$, but the continuation $1/(s - 1.5)$ is defined
+everywhere except at the pole.
+\end{example}
 
 \begin{figure}
   \centering
@@ -852,80 +759,100 @@ transform of $e^{at}$ is a function of $s$ with a simple pole above $s = a$.
 
 \pgproblem{transform-of-exponential}
 
-\atsection{Exponentials become poles}
-That is the promised mechanism: poles of the transform expose the
-exponential pieces of the original. The pole also carries the weight: near
-$s = a$ the transform of $c\,e^{at}$ is $c/(s - a)$, so the surface rises like
-$|c|/|s - a|$. A larger coefficient makes a broader, stronger spike.
+The same argument shifts any transform.
 
-\section{Combinations: the cosine}\label{sec:cos}
+\begin{theorem}[$s$-shift]\label{thm:shift}
+If $\mathcal{L}\{f\}(s) = F(s)$ for $\operatorname{Re}s > c$, then for every
+complex $a$,
+\begin{equation}\label{eq:shift}
+  \mathcal{L}\{e^{at}f(t)\}(s) = F(s - a), \qquad
+  \operatorname{Re}s > c + \operatorname{Re}a .
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+$\int_0^\infty e^{at}f(t)e^{-st}\,dt = \int_0^\infty f(t)e^{-(s - a)t}\,dt =
+F(s - a)$, and the condition $\operatorname{Re}(s - a) > c$ is the stated one.
+\end{proof}
+
+Multiplying a function by $e^{at}$ slides its whole transform surface, poles
+and all, by $a$ in the $s$-plane.
+
+\section{Linearity: sums of exponentials}\label{sec:linear}
 \atsection{Combinations: cos t again}
 
-The last step is to check that combinations work. Back to $\cos t$, first by
-symbols, then in the visual machine.
-
-\atsection{Symbolically}
-By \eqref{eq:cos-split}, $\mathcal{L}\{\cos t\} = \mathcal{L}\{\tfrac12e^{it}
-+ \tfrac12e^{-it}\}$.
-
-\atsection{Two pieces}
-Split this into two pieces: half the transform of $e^{it}$ plus half the
-transform of $e^{-it}$.
-
-\atsection{The transform is linear}
-That split is allowed because the transform is \emph{linear}: integrals
-respect sums and constant multiples, so
+\begin{theorem}[Linearity]\label{thm:linear}
+If $\mathcal{L}\{f\}$ and $\mathcal{L}\{g\}$ converge at $s$, then for complex
+constants $\alpha$, $\beta$,
 \begin{equation}\label{eq:linear}
-  \mathcal{L}\{\alpha f + \beta g\} = \alpha\,\mathcal{L}\{f\} +
-  \beta\,\mathcal{L}\{g\}.
+  \mathcal{L}\{\alpha f + \beta g\}(s) = \alpha\,\mathcal{L}\{f\}(s)
+  + \beta\,\mathcal{L}\{g\}(s).
 \end{equation}
-For example, $\mathcal{L}\{3e^{-2t} - e^{t}\} = \dfrac{3}{s + 2} -
-\dfrac{1}{s - 1}$, with poles at $-2$ and $1$.
+\end{theorem}
 
-\atsection{Collapse to poles}
-By \eqref{eq:exp} each piece collapses to a simple pole:
-\begin{equation}\label{eq:cos-poles}
-  \mathcal{L}\{\cos t\} = \frac12\cdot\frac{1}{s - i} +
-  \frac12\cdot\frac{1}{s + i}.
-\end{equation}
-Check it at $s = 1$: $\tfrac12\cdot\tfrac{1}{1 - i} + \tfrac12\cdot\tfrac{1}{1 +
-i} = \tfrac{1 + i}{4} + \tfrac{1 - i}{4} = \tfrac12$, and directly,
-$\int_0^\infty \cos t\,e^{-t}dt = \tfrac12$ as well. The imaginary parts of
-the two pole terms cancel at every real $s$, as they must for a real
-function.
+\begin{proof}
+Integrals over $[0, T]$ are linear, and so are limits as $T\to\infty$.
+\end{proof}
 
-\atsection{Poles at i and -i}
-Reading \eqref{eq:cos-poles}, you should see a surface with two spikes, over
-$i$ and over $-i$. Combining linearity with \eqref{eq:exp}, in general a sum of exponentials
-transforms into a sum of poles,
+\begin{corollary}[Exponential pieces become poles]\label{cor:poles}
+If $f(t) = \sum_{n=1}^N c_n e^{s_n t}$ with distinct $s_n$ and nonzero $c_n$,
+then
 \begin{equation}\label{eq:sum-transform}
-  f(t) = \sum_{n=1}^N c_n e^{s_n t}
-  \quad\Longrightarrow\quad
   F(s) = \sum_{n=1}^N \frac{c_n}{s - s_n}.
 \end{equation}
-Each exponent $s_n$ becomes a pole and each weight $c_n$ becomes the
-numerator over it. This is the answer to the question the chapter started
-with.
+$F$ has a simple pole at each exponent $s_n$, with residue $c_n$, and no
+other poles.
+\end{corollary}
 
-\begin{exercise}
-Write $\sin t$ as a combination of $e^{it}$ and $e^{-it}$, and use
-\eqref{eq:sum-transform} to find $\mathcal{L}\{\sin t\}$ as a single
-fraction. Where are its poles?
-\begin{hint}
-$e^{it} - e^{-it} = 2i\sin t$.
-\end{hint}
-\begin{solution}
-$\sin t = \tfrac{1}{2i}e^{it} - \tfrac{1}{2i}e^{-it}$, so
-$\mathcal{L}\{\sin t\} = \tfrac{1}{2i}\bigl(\tfrac{1}{s - i} - \tfrac{1}{s +
-i}\bigr) = \tfrac{1}{2i}\cdot\tfrac{2i}{s^2 + 1} = \tfrac{1}{s^2 + 1}$, with
-poles at $\pm i$, the same places as for $\cos t$ but with weights
-$\mp\tfrac{i}{2}$ instead of $\tfrac12$.
-\end{solution}
-\end{exercise}
+\begin{proof}
+Apply Theorem~\ref{thm:linear} and Theorem~\ref{thm:exp} term by term (on the
+half-plane to the right of every $\operatorname{Re}s_n$; the sum of fractions
+is then the continuation). Multiplying by $s - s_m$ and letting $s \to s_m$,
+every term but the $m$-th tends to $0$ and the $m$-th to $c_m$.
+\end{proof}
 
+This answers the question the chapter started with: the poles of $F$ are the
+exponents of $f$, and the residues are the weights.
+
+\begin{example}[The cosine]\label{ex:cos-transform}
+By \eqref{eq:cos-split} and Corollary~\ref{cor:poles},
+\begin{equation}\label{eq:cos-poles}
+  \mathcal{L}\{\cos t\} = \frac12\cdot\frac{1}{s - i}
+  + \frac12\cdot\frac{1}{s + i},
+\end{equation}
+two simple poles at $\pm i$ with residue $\frac12$ each. At $s = 1$:
+$\frac12\cdot\frac{1}{1 - i} + \frac12\cdot\frac{1}{1 + i} =
+\frac{1 + i}{4} + \frac{1 - i}{4} = \frac12$, and directly
+$\int_0^\infty \cos t\,e^{-t}\,dt = \frac12$ as well.
+\end{example}
+
+\begin{example}\label{ex:mixed}
+$\mathcal{L}\{3e^{-2t} - e^{t}\} = \dfrac{3}{s + 2} - \dfrac{1}{s - 1}$:
+poles at $-2$ (residue $3$) and $1$ (residue $-1$). The pole in the right
+half-plane announces the growing term.
+\end{example}
+
+The imaginary parts in \eqref{eq:cos-poles} cancel at every real $s$. That is
+a general fact.
+
+\begin{proposition}[Real functions]\label{prop:conj}
+If $f$ is real-valued, then $F(\bar s) = \overline{F(s)}$. In particular $F$
+is real on the real axis, and its poles off the real axis come in conjugate
+pairs with conjugate residues.
+\end{proposition}
+
+\begin{proof}
+$\overline{e^{-st}} = e^{-\bar s t}$ (conjugate \eqref{eq:euler}), and
+conjugation commutes with integrals of real $f$ times complex functions, so
+$\overline{F(s)} = \int_0^\infty f(t)e^{-\bar st}\,dt = F(\bar s)$.
+\end{proof}
+
+\subsection{The picture for the cosine}\label{sec:cos-picture}
 \atsection{The machine for cos t}
-Feeding $\cos t\,e^{-st}$ into the integrating machine does give a surface
-with poles above $i$ and $-i$.
+
+The integrating machine of Section~\ref{sec:spiral} applied to
+$\cos t\,e^{-st}$ produces the surface with two poles above $\pm i$
+(Figure~\ref{fig:cos-machine}). Watching it at a few values of $s$ shows why.
 
 \begin{figure}
   \centering
@@ -935,33 +862,25 @@ with poles above $i$ and $-i$.
   \label{fig:cos-machine}
 \end{figure}
 
-\atsection{More complicated}
-The machine's picture is more complicated this time, and the symbols are
-honestly the easier route to the answer. It is still worth seeing what the
-machine is doing.
-
-\atsection{The function inside the integral}
-Take the parts in turn.
-
-\atsection{Upper right: the integrand}
-The upper right shows the integrand $\cos t\,e^{-st}$, now a much more
-tangled curve.
-
-\atsection{s = 0.2i}
-Set $s$ to a small imaginary value, $0.2i$.
-
-\atsection{Just the exponential}
-On its own the exponential factor turns slowly round the unit circle.
-
-\atsection{Times the cosine: a flower}
-Multiplied by $\cos t$, which swings between $-1$ and $1$, the point moves in
-and out through the centre while it slowly turns, and traces petals: a flower. In formulas, $\cos t\,e^{-0.2it} = \tfrac12
-e^{0.8it} + \tfrac12 e^{-1.2it}$: two rotations at different speeds and in
-opposite directions, whose sum sweeps out the petals.
-
-\atsection{Adding the averages: a star}
-The averages over unit intervals, added tip to tail, go round and round in a
-star-shaped pattern.
+\begin{itemize}
+  \item At $s = 0.2i$ the integrand is
+    $\cos t\,e^{-0.2it} = \frac12 e^{0.8it} + \frac12 e^{-1.2it}$, two
+    rotations at different speeds in opposite directions, whose sum traces a
+    flower of petals through the origin. The sum of averages goes round a
+    star-shaped path and never settles (Figure~\ref{fig:flower}): the
+    integral diverges on the imaginary axis, and the surface there shows the
+    continuation.
+  \item Give $s$ a small positive real part and the integrand decays, so the
+    sum of averages settles on a definite value.
+  \item Raise $\operatorname{Im}s$ towards $1$. The factor $e^{-st}$ turns
+    more and more in step with the cosine's oscillation, the averages cancel
+    less, and the value grows.
+  \item At $s = a + i$ the integrand is $\frac12 e^{-at} + \frac12
+    e^{-(a + 2i)t}$: the first half never leaves the positive real axis and
+    its integral $\frac{1}{2a}$ is thrown far out to the right as $a \to 0$,
+    while the second contributes $\frac{1}{2(a + 2i)} \to \frac{1}{4i}$. The
+    first term is the pole at $i$ (Figure~\ref{fig:aligned}).
+\end{itemize}
 
 \begin{figure}
   \centering
@@ -970,34 +889,6 @@ star-shaped pattern.
     (upper right) and the sum of averages goes round a star (lower right).}
   \label{fig:flower}
 \end{figure}
-
-\atsection{It does not converge}
-Strictly, this sum does not converge; the surface above shows the analytic
-continuation.
-
-\atsection{A little decay}
-With a little positive real part in $s$, the integrand decays and the sum
-settles on a definite value.
-
-\atsection{Frequencies line up}
-Now raise the imaginary part of $s$ towards $1$, so that the exponential
-turns at the same rate as the cosine oscillates. The two line up more and
-more, and the integral grows. Out of step, the integrand's direction keeps
-changing and the averages cancel; in step, they all lean the same way and
-add up.
-
-\atsection{Imaginary part 1}
-At imaginary part exactly $1$ they are in step: the integrand never leaves
-the right half of the plane, every average points to the right, and the sum
-is thrown far out to the right.
-
-\atsection{Less decay: the pole}
-Then shrink the real part of $s$, so less and less decay: the sum heads to
-infinity, which is the pole above $s = i$. With $s = a + i$ the integrand
-is $\tfrac12 e^{-at} + \tfrac12 e^{-(a + 2i)t}$, and its integral is
-$\dfrac{1}{2a} + \dfrac{1}{2(a + 2i)}$. The first term, the half of the
-cosine that is in step, grows like $1/(2a)$ as $a \to 0$; the second stays
-near $\tfrac{1}{4i}$.
 
 \begin{figure}
   \centering
@@ -1008,56 +899,49 @@ near $\tfrac{1}{4i}$.
   \label{fig:aligned}
 \end{figure}
 
+\begin{exercise}
+Write $\sin t$ as a combination of $e^{it}$ and $e^{-it}$ and use
+Corollary~\ref{cor:poles} to find $\mathcal{L}\{\sin t\}$ as a single
+fraction. What are its poles and residues?
+\begin{hint}
+$e^{it} - e^{-it} = 2i\sin t$.
+\end{hint}
+\begin{solution}
+$\sin t = \frac{1}{2i}e^{it} - \frac{1}{2i}e^{-it}$, so
+$\mathcal{L}\{\sin t\} = \frac{1}{2i}\bigl(\frac{1}{s - i} - \frac{1}{s +
+i}\bigr) = \frac{1}{2i}\cdot\frac{2i}{s^2 + 1} = \frac{1}{s^2 + 1}$. Poles at
+$\pm i$, like the cosine, but with residues $\frac{1}{2i} = -\frac{i}{2}$ at
+$i$ and $\frac{i}{2}$ at $-i$, conjugate as Proposition~\ref{prop:conj}
+requires.
+\end{solution}
+\end{exercise}
+
+\subsection{Relation to the Fourier transform}\label{sec:fourier}
 \atsection{Like the Fourier transform}
-Readers who know the Fourier transform will recognise this. When $s$ is
-purely imaginary, $s = i\omega$, the Laplace transform is almost the Fourier
-transform.
 
-\atsection{Not quite the same}
-Not quite: the integral starts at $0$ instead of $-\infty$, and the constants
-in the exponent follow different conventions. The idea is the same. The
-Fourier transform is often written $\int_{-\infty}^{\infty} f(t)
-e^{-2\pi i\xi t}dt$; the Laplace transform at $s = 2\pi i\xi$ is the same
-integral over $t \ge 0$ only.
+On the imaginary axis, $s = i\omega$, the Laplace integral becomes
+$\int_0^\infty f(t)e^{-i\omega t}\,dt$. The Fourier transform
+$\hat f(\omega) = \int_{-\infty}^{\infty} f(t)e^{-i\omega t}\,dt$ (one of
+several conventions; another writes $e^{-2\pi i\xi t}$) is the same integral
+over all time. So for a function that vanishes for $t < 0$, the Laplace
+transform on the imaginary axis is the Fourier transform. Both measure how
+well $f$ lines up with an exponential; the Fourier transform tries only the
+pure rotations $e^{i\omega t}$, the Laplace transform every $e^{st}$. The real
+part of $s$ damps the integrand, which lets the Laplace transform handle
+functions such as $e^{t}$ that have no Fourier transform at all: its
+transform exists for $\operatorname{Re}s > 1$ and has a clear pole at $1$.
 
-\atsection{A generalization}
-The Laplace transform generalises it: it measures how well $f$ lines up not
-only with pure rotations $e^{i\omega t}$ but with every exponential $e^{st}$.
-The real part of $s$ also does practical work: it damps the integrand. A
-function like $e^{t}$ has no Fourier transform at all (the integral blows
-up), but its Laplace transform exists for $\operatorname{Re}s > 1$ and has a
-perfectly clear pole at $1$.
-
-\section{The table, and reading it backwards}\label{sec:table}
+\section{A table of transforms}\label{sec:table}
 \atsection{What a table would show}
 
-A table of Laplace transforms does not list \eqref{eq:cos-poles} in this form.
-
-\atsection{Frequency omega}
-First, tables use a general angular frequency $\omega$, $\cos(\omega t)$.
-Replacing each $i$ by $\omega i$ gives poles at $\omega i$ and $-\omega i$:
-\[
-  \mathcal{L}\{\cos\omega t\} = \frac12\cdot\frac{1}{s - i\omega} +
-  \frac12\cdot\frac{1}{s + i\omega}.
-\]
-
-\atsection{Combine the fractions}
-Second, the two fractions are combined over a common denominator:
+Tables of transforms combine the pole terms of a real function into one real
+fraction. For $\cos\omega t = \frac12 e^{i\omega t} + \frac12 e^{-i\omega t}$,
 \begin{equation}\label{eq:cos}
-  \frac12\cdot\frac{(s + i\omega) + (s - i\omega)}{(s - i\omega)(s +
-  i\omega)} = \frac{s}{s^2 + \omega^2}.
+  \mathcal{L}\{\cos\omega t\} = \frac12\cdot\frac{(s + i\omega) + (s - i\omega)}
+  {(s - i\omega)(s + i\omega)} = \frac{s}{s^2 + \omega^2},
 \end{equation}
-
-\atsection{The table entry}
-That is the entry you will find: $\mathcal{L}\{\cos\omega t\} = s/(s^2 +
-\omega^2)$. In the same way
-$\mathcal{L}\{\sin\omega t\} = \omega/(s^2 + \omega^2)$. Multiplying $f$
-by $e^{at}$ shifts the whole surface by $a$, so a damped oscillation has
-\begin{equation}\label{eq:damped-cos}
-  \mathcal{L}\{e^{at}\cos\omega t\} = \frac{s - a}{(s - a)^2 + \omega^2},
-\end{equation}
-with poles at $a \pm i\omega$: the oscillation's poles moved left by its
-decay rate, just where Chapter~5 placed the roots of a damped spring.
+the entry in every table (Figure~\ref{fig:table}); in the same way
+$\mathcal{L}\{\sin\omega t\} = \omega/(s^2 + \omega^2)$.
 
 \begin{figure}
   \centering
@@ -1067,102 +951,344 @@ decay rate, just where Chapter~5 placed the roots of a damped spring.
   \label{fig:table}
 \end{figure}
 
+\subsection{Powers of $t$ and the standard table}\label{sec:powers}
+
+Not every useful function is a finite sum of exponentials. Powers of $t$ are
+the most important exception.
+
+\begin{theorem}[Powers]\label{thm:powers}
+For $n = 0, 1, 2, \dots$ and $\operatorname{Re}s > 0$,
+\begin{equation}\label{eq:powers}
+  \mathcal{L}\{t^n\} = \frac{n!}{s^{n+1}}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+By induction on $n$; the case $n = 0$ is Theorem~\ref{thm:one}. For $n \ge 1$,
+integrate by parts with $u = t^n$ and $dv = e^{-st}\,dt$:
+\begin{equation*}
+  \int_0^T t^n e^{-st}\,dt = \Bigl[-\frac{t^ne^{-st}}{s}\Bigr]_0^T
+  + \frac{n}{s}\int_0^T t^{n-1}e^{-st}\,dt .
+\end{equation*}
+The bracket is $-T^ne^{-sT}/s \to 0$ (its size is $T^ne^{-T\operatorname{Re}s}/|s|$),
+so $\mathcal{L}\{t^n\} = \frac ns\,\mathcal{L}\{t^{n-1}\} = \frac ns\cdot
+\frac{(n-1)!}{s^n} = \frac{n!}{s^{n+1}}$.
+\end{proof}
+
+So $\mathcal{L}\{t\} = 1/s^2$: a \emph{double} pole at $0$, not a simple one.
+With the shift theorem, $\mathcal{L}\{t\,e^{at}\} = 1/(s - a)^2$, a double pole
+at $a$. Double poles appear when an exponent is repeated, as for the critically
+damped spring of Chapter~5, whose motion needs terms $t\,e^{st}$.
+
+\begin{table}
+\caption{Standard Laplace transforms ($n = 0, 1, 2, \dots$; $a$, $\omega$
+real). Each holds to the right of all poles.}\label{tab:transforms}
+\centering
+\begin{tabular}{lll}
+\toprule
+$f(t)$ & $F(s)$ & poles \\
+\midrule
+$1$ & $1/s$ & $0$ \\
+$t^n$ & $n!/s^{n+1}$ & $0$ (order $n + 1$) \\
+$e^{at}$ & $1/(s - a)$ & $a$ \\
+$t^n e^{at}$ & $n!/(s - a)^{n+1}$ & $a$ (order $n + 1$) \\
+$\cos\omega t$ & $s/(s^2 + \omega^2)$ & $\pm i\omega$ \\
+$\sin\omega t$ & $\omega/(s^2 + \omega^2)$ & $\pm i\omega$ \\
+$e^{at}\cos\omega t$ & $(s - a)/\bigl((s - a)^2 + \omega^2\bigr)$ & $a \pm i\omega$ \\
+$e^{at}\sin\omega t$ & $\omega/\bigl((s - a)^2 + \omega^2\bigr)$ & $a \pm i\omega$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The last two rows follow from the shift theorem: a damped oscillation has its
+poles at $a \pm i\omega$, moved left of the imaginary axis by its decay rate,
+exactly where Chapter~5 placed the roots of the characteristic polynomial of a
+damped spring.
+
+\begin{example}\label{ex:table}
+$\mathcal{L}\{e^{2t}\cos 3t\} = \dfrac{s - 2}{(s - 2)^2 + 9}$, with poles at
+$2 \pm 3i$: an oscillation at frequency $3$ that grows like $e^{2t}$.
+And $\mathcal{L}\{4 - 5t^2 + e^{-t}\} = \dfrac4s - \dfrac{10}{s^3} +
+\dfrac{1}{s + 1}$.
+\end{example}
+
 \pgproblem{transform-of-oscillation}
 
+\subsection{Reading a transform backwards}\label{sec:backwards}
 \atsection{The other way around}
-The logic can also run the other way. Suppose you did not know that a cosine
-is two exponentials.
 
-\atsection{Integration by parts}
-Integrating by parts twice computes
-$\int_0^\infty \cos(\omega t)e^{-st}dt = s/(s^2 + \omega^2)$ straight from the
-definition. Call the integral $C$. Integrating by parts once turns $C$ into
-$\tfrac1s - \tfrac{\omega}{s}S$, where $S$ is the same integral with
-$\sin$; a second time gives $S = \tfrac{\omega}{s}C$. Together,
-$C(1 + \omega^2/s^2) = 1/s$, so $C = s/(s^2 + \omega^2)$.
+The logic also runs backwards: given $F$, find $f$. Computing
+$\mathcal{L}\{\cos\omega t\}$ straight from the definition (by integrating by
+parts twice; see the challenge exercises) gives $s/(s^2 + \omega^2)$
+without any mention of exponentials; splitting that fraction into
+$\frac{1/2}{s - i\omega} + \frac{1/2}{s + i\omega}$ then reveals the
+exponential pieces of the cosine. This is the transform as it is used in
+practice. Two facts make it work.
 
-\atsection{Partial fractions}
-Then \emph{partial fraction decomposition} splits that fraction back into
-$\tfrac12/(s - i\omega) + \tfrac12/(s + i\omega)$, which exposes the poles at
-$\pm i\omega$ and the coefficients $\tfrac12$, and so the exponential pieces
-inside the cosine. For a real example,
-\begin{equation}\label{eq:partial-fractions}
-  F(s) = \frac{3}{(s + 1)(s + 4)} = \frac{1}{s + 1} - \frac{1}{s + 4}
-  \quad\Longrightarrow\quad
-  f(t) = e^{-t} - e^{-4t}.
-\end{equation}
+\begin{theorem}[Uniqueness, Lerch]\label{thm:lerch}
+If two continuous functions of exponential order have the same Laplace
+transform on some half-plane, they are equal.
+\end{theorem}
+
+We state this without proof. It justifies writing $f = \mathcal{L}^{-1}\{F\}$,
+the \emph{inverse transform}: a transform determines its function.
+
+\begin{proposition}[Partial fractions with simple poles]\label{prop:pfd}
+Let $F = P/Q$ with polynomials $P$, $Q$, $\deg P < \deg Q$, and suppose $Q$
+has distinct roots $r_1, \dots, r_N$ (so $\deg Q = N$). Then
+\begin{align}
+  F(s) &= \sum_{j=1}^N \frac{c_j}{s - r_j}, \qquad
+  c_j = \frac{P(r_j)}{Q'(r_j)}, \label{eq:pfd}\\
+  \mathcal{L}^{-1}\{F\} &= \sum_{j=1}^N c_j e^{r_jt}. \notag
+\end{align}
+\end{proposition}
+
+\begin{proof}
+$F - \sum_j c_j/(s - r_j)$ is a rational function whose denominator divides
+$Q$. With $c_j$ chosen as the residue of $F$ at $r_j$, it has no pole at any
+$r_j$, so it is a polynomial; it tends to $0$ as $|s| \to \infty$ (because
+$\deg P < \deg Q$), so it is $0$. The residue is
+$\lim_{s\to r_j}(s - r_j)P(s)/Q(s) = P(r_j)\big/\lim_{s\to r_j}\frac{Q(s) -
+Q(r_j)}{s - r_j} = P(r_j)/Q'(r_j)$. Invert term by term with
+Theorem~\ref{thm:exp} and linearity; Theorem~\ref{thm:lerch} says there is no
+other answer.
+\end{proof}
+
+In hand computations it is often quicker to ``cover up'': to find $c_j$,
+delete the factor $(s - r_j)$ from the factored denominator and set $s = r_j$
+in what remains.
+
+\begin{example}\label{ex:pfd}
+$F(s) = \dfrac{3}{(s + 1)(s + 4)}$. Covering up $(s + 1)$ and setting
+$s = -1$ gives $c_1 = 3/3 = 1$; covering up $(s + 4)$ and setting $s = -4$
+gives $c_2 = 3/(-3) = -1$. So $F = \frac{1}{s + 1} - \frac{1}{s + 4}$ and
+$f(t) = e^{-t} - e^{-4t}$.
+\end{example}
+
+\begin{example}\label{ex:pfd-growth}
+$F(s) = \dfrac{s + 3}{(s - 1)(s + 2)}$ has residues $4/3$ at $1$ and
+$1/(-3) = -1/3$ at $-2$, so $f(t) = \frac43 e^{t} - \frac13 e^{-2t}$. Before
+any computation the pole at $1$ already said that $f$ grows like $e^t$.
+\end{example}
 
 \pgproblem{read-backwards}
 
-\atsection{What it feels like in practice}
-That direction (compute a transform, split it into poles, read off
-exponentials) is much closer to how the transform is used in practice. To
-solve a differential equation one transforms both sides, which turns
-derivatives into factors of $s$; solves the resulting algebraic equation for
-$X(s)$, usually a ratio of polynomials; splits that into partial fractions;
-and reads each fraction $c/(s - a)$ back as a term $c\,e^{at}$.
+\subsection{Common mistakes}\label{sec:mistakes}
 
-\atsection{A test drive next time}
-The next step is a test drive: solving a real differential equation. That is
-the subject of the next chapter.
-
-\begin{exercise}
-Find the transform of $f(t) = e^{-t} + \cos 2t$, list its poles, and evaluate
-it at $s = 1$.
-\begin{solution}
-By linearity, $F(s) = \dfrac{1}{s + 1} + \dfrac{s}{s^2 + 4}$, with poles at
-$-1$ and $\pm 2i$. At $s = 1$, $F(1) = \tfrac12 + \tfrac15 = 0.7$, which is
-also $\int_0^\infty (e^{-t} + \cos 2t)e^{-t}\,dt$.
-\end{solution}
-\end{exercise}
-
-\section{Where this leaves us}\label{sec:summary}
-\atsection{The key takeaway}
-
-The main point: when a function is a combination of exponential pieces, its
-Laplace transform shows them as poles above the $s$-plane. The facts
-collected along the way:
 \begin{itemize}
-  \item $\mathcal{L}\{1\} = 1/s$ and $\mathcal{L}\{e^{at}\} = 1/(s - a)$, a
-    simple pole at the exponent;
-  \item the transform is linear, so $\sum c_ne^{s_nt}$ becomes $\sum
-    c_n/(s - s_n)$;
-  \item $\mathcal{L}\{\cos\omega t\} = s/(s^2 + \omega^2)$ and
-    $\mathcal{L}\{\sin\omega t\} = \omega/(s^2 + \omega^2)$, poles at
-    $\pm i\omega$;
-  \item the integral converges only on a half-plane; the surfaces show its
-    analytic continuation, which is what exposes every pole.
+  \item \emph{The sign in the exponent.} $\mathcal{L}\{e^{at}\} = 1/(s - a)$,
+    so the pole of $e^{-3t}$ is at $-3$: $1/(s + 3)$, not $1/(s - 3)$.
+  \item \emph{The transform of a product.} $\mathcal{L}\{fg\} \ne
+    \mathcal{L}\{f\}\,\mathcal{L}\{g\}$. Only multiplication by $e^{at}$ has
+    a simple rule, the shift \eqref{eq:shift}; for instance
+    $\mathcal{L}\{t\cos t\}$ is not $\frac{1}{s^2}\cdot\frac{s}{s^2 + 1}$.
+  \item \emph{Confusing convergence with the continuation.} The integral
+    converges only to the right of every pole; formulas such as $1/(s - a)$
+    are its continuation, and plugging $s$ to the left of a pole into the
+    \emph{integral} gives nonsense.
+  \item \emph{Forgetting a conjugate.} A real function with a pole at
+    $a + i\omega$ also has one at $a - i\omega$.
+  \item \emph{Partial fractions with $\deg P \ge \deg Q$.} Divide first; a
+    true Laplace transform of a function of exponential order tends to $0$ as
+    $\operatorname{Re}s \to \infty$ (Theorem~\ref{thm:existence}), so a
+    polynomial part signals a mistake.
 \end{itemize}
 
-\atsection{Not a sum of exponentials}
-That is not the whole story. Most functions are not finite sums of
-exponentials.
+\section{Beyond sums of exponentials}\label{sec:beyond}
+\atsection{The key takeaway}
 
-\atsection{A continuous range}
-The transform still expresses a great many of them as combinations of
-exponentials, combined over a continuous range of $s$ rather than a finite
-list. The values of $F(s)$ then play the part of the coefficients $c_n$,
-spread out over a line in the $s$-plane instead of sitting at isolated poles.
-
-\atsection{Three levels}
-Return to the car. Beyond driving it and understanding its engine there is a
-third level: being able to build one yourself. This chapter was the second level: we
-dissected the machine, rather than only learning which buttons to press.
-
-\atsection{Reinventing it}
-The final chapter of the sequence reinvents the Laplace transform from
-scratch, connects it to Fourier transforms and Fourier inversion, and
-extends it to functions far beyond finite sums of exponentials.
+When a function is a combination of exponential pieces, its Laplace transform
+shows them as poles above the $s$-plane, with the weights as residues. Most
+functions are not finite sums of exponentials, and their transforms need not
+be rational: $\mathcal{L}\{1/\sqrt t\} = \sqrt{\pi/s}$, for instance. The
+transform still expresses such functions as combinations of exponentials, but
+over a continuous range of exponents: the values of $F(s)$ along a vertical
+line play the part of the weights $c_n$. Chapter~7 puts the transform to work
+on differential equations, the use it is known for; its derivative rule,
+$\mathcal{L}\{f'\} = sF(s) - f(0)$, is the reason \eqref{eq:char} carries
+over to equations with forcing terms and initial conditions. The inversion
+formula that rebuilds $f$ from that continuum of exponentials is the last
+piece of the theory (Figure~\ref{fig:end}).
 
 \begin{figure}
   \centering
   \pview[time=2064, width=0.8]
   \caption{Three levels of understanding: using the transform (driving),
-    dissecting it (this chapter), and reinventing it (the next).}
+    dissecting it (this chapter), and reinventing it.}
   \label{fig:end}
 \end{figure}
 
-\atsection{See you there}
-That chapter completes the picture.
+\section{Summary}\label{sec:summary}
+
+\begin{itemize}
+  \item $e^{st}$ with $s = \sigma + i\omega$ grows or decays like
+    $e^{\sigma t}$ and turns at rate $\omega$; $\frac{d}{dt}e^{st} = se^{st}$.
+  \item $\mathcal{L}\{f\}(s) = \int_0^\infty f(t)e^{-st}\,dt$ converges on a
+    half-plane $\operatorname{Re}s > c$ for $f$ of exponential order $c$.
+  \item An integral is a sum of averages over unit intervals; for $e^{-st}$
+    they form a spiral converging to $1/s$ when $\operatorname{Re}s > 0$.
+  \item The transform's analytic continuation is unique; it is the surface
+    the figures show, and its poles carry the information.
+\end{itemize}
+\begin{align*}
+  \mathcal{L}\{e^{at}\} &= \frac{1}{s - a}
+    && \text{(simple pole at } a)\\
+  \mathcal{L}\{\alpha f + \beta g\} &= \alpha F + \beta G
+    && \text{(linearity)}\\
+  \mathcal{L}\{e^{at}f\} &= F(s - a) && \text{(shift)}\\
+  \sum_n c_ne^{s_nt} &\longleftrightarrow \sum_n \frac{c_n}{s - s_n}
+    && \text{(poles = exponents)}\\
+  \mathcal{L}\{t^n\} &= \frac{n!}{s^{n+1}} && \text{(powers)}
+\end{align*}
+
+\section*{Exercises}
+
+\subsection*{Basic}
+
+\begin{exercise}
+Find the transforms of $5e^{-3t}$, $2 - t + t^3$ and $\cos 4t - 2\sin 4t$,
+and give their poles.
+\begin{solution}
+$5/(s + 3)$, pole $-3$. $\frac2s - \frac{1}{s^2} + \frac{6}{s^4}$, pole at $0$
+(order $4$). $\frac{s - 8}{s^2 + 16}$, poles $\pm 4i$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Find the transform of $f(t) = e^{-t} + \cos 2t$, list its poles, and evaluate
+it at $s = 1$.
+\begin{solution}
+$F(s) = \frac{1}{s + 1} + \frac{s}{s^2 + 4}$, poles $-1$ and $\pm 2i$.
+$F(1) = \frac12 + \frac15 = 0.7$, which is also
+$\int_0^\infty (e^{-t} + \cos 2t)\,e^{-t}\,dt$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Invert $F(s) = \dfrac{2s + 1}{s(s + 1)}$ and $G(s) = \dfrac{4}{s^2 + 4}$.
+\begin{solution}
+Cover-up: at $s = 0$, $1/1 = 1$; at $s = -1$, $(-1)/(-1) = 1$. So
+$F = \frac1s + \frac{1}{s + 1}$ and $f(t) = 1 + e^{-t}$. From the table,
+$G = 2\cdot\frac{2}{s^2 + 4}$ is the transform of $2\sin 2t$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Use the shift theorem to find $\mathcal{L}\{e^{-t}\sin 3t\}$ and
+$\mathcal{L}\{t^2e^{4t}\}$.
+\begin{solution}
+$\frac{3}{(s + 1)^2 + 9}$, poles $-1 \pm 3i$; and $\frac{2}{(s - 4)^3}$, a pole
+of order $3$ at $4$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Conceptual}
+
+\begin{exercise}
+The transform of a function is $F(s) = \dfrac{1}{s + 2} + \dfrac{5}{s^2 + 1}$.
+Without inverting, describe $f(t)$ for large $t$.
+\begin{solution}
+The pole at $-2$ is a piece decaying like $e^{-2t}$; the poles at $\pm i$ are a
+steady oscillation at frequency $1$ (it is $5\sin t$). For large $t$, $f$ is
+essentially a sine wave of amplitude $5$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Explain, using the spiral of averages, why $|\mathcal{L}\{1\}(s)|$ gets smaller
+as $|\operatorname{Im}s|$ grows with $\operatorname{Re}s$ fixed, and check it
+against $|1/s|$.
+\begin{solution}
+A larger imaginary part makes $e^{-st}$ turn faster, so each unit-interval
+average is the centre of mass of a longer arc, closer to the origin, and
+successive arrows point in more different directions and cancel. In formulas,
+$|1/s| = 1/\sqrt{\sigma^2 + \omega^2}$ decreases as $|\omega|$ grows.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Show that the Laplace integral of $e^{t^2}$ diverges for every real $s$. Why
+does Theorem~\ref{thm:existence} not apply?
+\begin{solution}
+For real $s$ the integrand $e^{t^2 - st}$ is positive, and
+$t^2 - st \ge t$ once $t \ge s + 1$, so the integrand is at least $e^t$ there
+and the partial integrals grow without bound. Theorem~\ref{thm:existence}
+needs a bound $|f(t)| \le Me^{ct}$, but $e^{t^2}/e^{ct} = e^{t(t - c)} \to
+\infty$ for every $c$: $e^{t^2}$ has no exponential order.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+A student claims $\mathcal{L}\{t\sin t\} = \mathcal{L}\{t\}\,
+\mathcal{L}\{\sin t\} = \frac{1}{s^2(s^2 + 1)}$. Test the claim at $s = 1$
+using $t\sin t = \operatorname{Im}(t\,e^{it})$ and the table.
+\begin{solution}
+$\mathcal{L}\{t e^{it}\} = 1/(s - i)^2$. At $s = 1$, $1/(1 - i)^2 = 1/(-2i) =
+i/2$, so $\mathcal{L}\{t\sin t\}(1) = \frac12$ (here $\operatorname{Im}$ commutes with the
+integral because $s$ is real). The claim gives $1/(1\cdot 2) = \frac12$ too,
+by coincidence; at $s = 2$ the true value is
+$\operatorname{Im}\,1/(2 - i)^2 = \operatorname{Im}\,\frac{3 + 4i}{25} = 0.16$,
+while the claim gives $1/(4 \cdot 5) = 0.05$. Transforms do not multiply.
+(In fact $\mathcal{L}\{t\sin t\} = 2s/(s^2 + 1)^2$.)
+\end{solution}
+\end{exercise}
+
+\subsection*{Challenge}
+
+\begin{exercise}
+Compute $C = \int_0^\infty \cos(\omega t)e^{-st}\,dt$ for real $s > 0$ by
+integrating by parts twice, without complex numbers.
+\begin{hint}
+Let $S$ be the same integral with $\sin$. Express $C$ through $S$ and $S$
+through $C$.
+\end{hint}
+\begin{solution}
+With $u = \cos\omega t$, $dv = e^{-st}dt$: $C = \frac1s - \frac{\omega}{s}S$.
+With $u = \sin\omega t$: $S = 0 + \frac{\omega}{s}C$. So
+$C\bigl(1 + \frac{\omega^2}{s^2}\bigr) = \frac1s$ and
+$C = \frac{s}{s^2 + \omega^2}$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Let $f(t) = 1$ for $0 \le t < 1$ and $f(t) = 0$ for $t \ge 1$. Show that
+$F(s) = (1 - e^{-s})/s$ for every $s \ne 0$. Does $F$ have a pole at $0$?
+What does that say about the exponential pieces of $f$?
+\begin{solution}
+$F(s) = \int_0^1 e^{-st}dt = (1 - e^{-s})/s$ by Lemma~\ref{lem:exp-int}, for
+every $s \ne 0$ (the integral is over a finite interval, so it always
+converges). As $s \to 0$, $(1 - e^{-s})/s \to 1$, so $F$ extends to $s = 0$
+with $F(0) = 1$: no pole anywhere. $f$ is not a finite sum of exponentials;
+the transform is not rational, and it expresses $f$ through a continuum of
+exponentials instead.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Use the substitution $t = u^2$ and $\int_{-\infty}^\infty e^{-u^2}du =
+\sqrt\pi$ to show $\mathcal{L}\{t^{-1/2}\}(s) = \sqrt{\pi/s}$ for real $s > 0$.
+\begin{solution}
+With $t = u^2$, $dt = 2u\,du$:
+$\int_0^\infty t^{-1/2}e^{-st}dt = \int_0^\infty 2e^{-su^2}du =
+\int_{-\infty}^\infty e^{-su^2}du$. Substituting $v = \sqrt s\,u$ gives
+$\frac{1}{\sqrt s}\int e^{-v^2}dv = \sqrt{\pi/s}$. ($t^{-1/2}$ is unbounded at
+$0$ but integrable, so the transform still exists.)
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Show that if $f$ is of exponential order $c$ then $F$ is differentiable on
+$\operatorname{Re}s > c$, at least for real $s$, with
+$F'(s) = -\mathcal{L}\{t f(t)\}(s)$. Use it to rederive
+$\mathcal{L}\{t\} = 1/s^2$ and to find $\mathcal{L}\{t\cos t\}$.
+\begin{solution}
+Differentiating under the integral sign (justified by the bound
+$|t f(t) e^{-st}| \le M t e^{-(\sigma - c)t}$, integrable) gives
+$F'(s) = \int_0^\infty (-t)f(t)e^{-st}dt$. For $f = 1$:
+$\mathcal{L}\{t\} = -\frac{d}{ds}\frac1s = \frac{1}{s^2}$. For $f = \cos t$:
+$\mathcal{L}\{t\cos t\} = -\frac{d}{ds}\frac{s}{s^2 + 1} =
+\frac{s^2 - 1}{(s^2 + 1)^2}$.
+\end{solution}
+\end{exercise}
 
 \end{document}
