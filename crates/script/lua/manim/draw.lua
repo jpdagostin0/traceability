@@ -125,6 +125,9 @@ local function draw_state(pl, s, ctx)
     if ctx.three_d and (s.billboard ~= false) then
       opts.size = h
       opts.billboard = true
+      -- A hair towards the camera: text on a fill in the same plane (a
+      -- label on a card in a flat part of a 3D scene) would z-fight it.
+      if ctx.eye then center = center + (ctx.eye - center) * 2e-3 end
       pl:text(center[1], center[2], center[3], s.text, opts)
       return
     end

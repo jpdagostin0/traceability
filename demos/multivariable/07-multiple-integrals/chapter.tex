@@ -1,5 +1,8 @@
 % Adapted from 3Blue1Brown's (Grant Sanderson's) "Why pi is in the normal
-% distribution (beyond integral tricks)". CC BY-NC-SA 4.0, see demos/LICENSE.
+% distribution (beyond integral tricks)" (scenes in _2023/gauss_int/ of
+% github.com/3b1b/videos). The scene (parts/) is a port of the video's scenes
+% and narration.vtt is the video's captions retimed onto it.
+% CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -46,16 +49,16 @@ swapped. For example, over the rectangle $0 \le x \le 2$, $0 \le y \le 1$,
 
 \section{Slicing the bell}\label{sec:slices}
 Our surface is $z = f(x, y) = e^{-(x^2 + y^2)}$, a smooth bump of height
-$1$ at the origin falling off in every direction (the scene stretches the
-vertical axis by $2.5$ to make it easier to see). Since $e^{-(x^2 + y^2)} =
+$1$ at the origin falling off in every direction (the scene draws the
+vertical axis $1.5$ times longer to make it easier to see). Since $e^{-(x^2 + y^2)} =
 e^{-x^2} e^{-y^2}$, the slice at height $y$ is
 \[
   A(y) = \int_{-\infty}^{\infty} e^{-x^2} e^{-y^2}\,dx = e^{-y^2}\, I,
   \qquad I = \int_{-\infty}^{\infty} e^{-x^2}\,dx .
 \]
 Every slice is the bell curve $e^{-x^2}$ scaled down by the factor
-$e^{-y^2}$, the teal sheet sweeping through the solid
-(Figure~\ref{fig:slice}). At $y = 0.5$, for instance, the slice has area
+$e^{-y^2}$, the blue sheet sweeping through the solid
+(Figure~\ref{fig:slice}). At $y = \pm 0.5$, for instance, the slice has area
 $e^{-0.25}\,I \approx 0.779\,I$. Adding the slices with \eqref{eq:fubini},
 \begin{equation}\label{eq:I2}
   V = \int_{-\infty}^{\infty} e^{-y^2}\, I\,dy = I \cdot I = I^2 .
@@ -66,10 +69,10 @@ $I$ cannot be computed directly. We need another way to find $V$.
 
 \begin{figure}
   \centering
-  \pview[time=11.5, width=0.8]
-  \caption{The slice $y = 0.5$ of the solid under $e^{-(x^2 + y^2)}$: a
-    bell curve scaled by $e^{-0.25}$. (The label uses $I = \sqrt\pi$, proved
-    below.)}
+  \pview[time=696, width=0.8]
+  \caption{The slice $y = -0.5$ of the solid under $e^{-(x^2 + y^2)}$: a
+    bell curve scaled by $e^{-0.25} \approx 0.78$, so its area is $0.78$
+    times the area $C = I$ under the bell curve.}
   \label{fig:slice}
 \end{figure}
 
@@ -101,9 +104,10 @@ r\,dr\,d\theta$.
 
 \begin{figure}
   \centering
-  \pview[time=17, width=0.8]
-  \caption{The polar grid seen from above. A patch has sides $dr$ and
-    $r\,d\theta$, so its area is $r\,dr\,d\theta$.}
+  \pview[time=398, width=0.8]
+  \caption{The surface seen from above: the point $(x, y)$ is at distance
+    $r = \sqrt{x^2 + y^2}$ from the origin, and the height there is
+    $e^{-r^2}$.}
   \label{fig:polar}
 \end{figure}
 
@@ -119,15 +123,16 @@ the antiderivative $-\tfrac12 e^{-r^2}$, while $e^{-r^2}$ alone has none.
 Geometrically, integrating over $\theta$ first gathers all the patches at
 radius $r$ into a thin cylindrical shell of circumference $2\pi r$,
 thickness $dr$ and height $e^{-r^2}$, with volume $2\pi r e^{-r^2}\,dr$. The
-scene sweeps such a shell outward and keeps a running total: the shells
-out to radius $R$ hold $\pi(1 - e^{-R^2})$, which is already about $3.00$ of
+scene grows such a cylinder outward under the surface, unrolls one like a
+soup can's label, and then fills the solid with shells: the shells out to
+radius $R$ hold $\pi(1 - e^{-R^2})$, which is already about $3.00$ of
 the total $\pi \approx 3.142$ at $R \approx 1.77$ (Figure~\ref{fig:shell}).
 
 \begin{figure}
   \centering
-  \pview[time=24, width=0.8]
-  \caption{A cylindrical shell of radius $r$ and height $e^{-r^2}$, and the
-    volume inside it.}
+  \pview[time=461, width=0.8]
+  \caption{A cylindrical shell of radius $r$ and height $e^{-r^2}$ under
+    the surface.}
   \label{fig:shell}
 \end{figure}
 
@@ -140,11 +145,22 @@ e^{-x^2/2}$ comes from: the circle hides in the rotational symmetry of
 $e^{-x^2} e^{-y^2}$. Up to constants, functions $e^{-a(x^2 + y^2)}$ are the
 only (continuous) functions that both split into a product $g(x)g(y)$ and
 depend only on the distance from the origin, which is one way to see why
-the bell curve is so special.
+the bell curve is so special. The last part of the scene follows John
+Herschel's 1850 derivation of this fact: writing $h(x) = f(\sqrt{x})$, the two
+properties become $h(a + b) = h(a)h(b)$, which forces $h(x) = e^{cx}$ for
+continuous $h$, so $f(r) = e^{cr^2}$ with $c < 0$ (Figure~\ref{fig:herschel}).
 
 \begin{figure}
   \centering
-  \pview[time=33, width=0.8]
+  \pview[time=1488, width=0.8]
+  \caption{Herschel and Maxwell's two properties, radial symmetry and
+    independent coordinates, define the Gaussian $e^{-cr^2}$.}
+  \label{fig:herschel}
+\end{figure}
+
+\begin{figure}
+  \centering
+  \pview[time=542, width=0.8]
   \caption{The solid as a stack of nested shells: their volumes add up to
     $\pi$.}
   \label{fig:shells}

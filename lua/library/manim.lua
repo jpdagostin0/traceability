@@ -316,6 +316,15 @@ function Mobject:set_fill_by_checkerboard(...) end
 ---farthest first, so the near faces draw over the far ones.
 ---@return self
 function Mobject:sort_faces_back_to_front() end
+---Scales the mobject so its extent along z is `depth` (`stretch`: along z only).
+---@param depth number
+---@param stretch? boolean
+---@return self
+function Mobject:set_depth(depth, stretch) end
+---@param mob manim.Mobject
+---@param stretch? boolean
+---@return self
+function Mobject:match_depth(mob, stretch) end
 ---@param z integer Higher draws later (on top).
 ---@return self
 function Mobject:set_z_index(z) end
@@ -1745,6 +1754,11 @@ function m.FacetedSphere(opts) end
 ---@param opts? { side_length?: number, fill_color?: manim.Color, fill_opacity?: number, stroke_color?: manim.Color, stroke_width?: number }
 ---@return manim.Mobject
 function m.Cube(opts) end
+---The side of a cylinder of `radius` (1) and `height` (2) about the z axis,
+---centred at the origin.
+---@param opts? { radius?: number, height?: number, color?: manim.Color, opacity?: number, resolution?: integer[] }
+---@return manim.Mobject
+function m.Cylinder(opts) end
 ---TeacherStudentsScene's staging inside a scene.
 ---@class manim.TeacherStudents
 ---@field teacher manim.PiCreature
