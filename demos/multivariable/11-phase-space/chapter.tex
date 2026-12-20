@@ -24,7 +24,7 @@
 
 Chapter~9 turned a vector field into motion: a particle dropped into the
 field moves with the arrow under it, and its path solves the equation
-$\mathbf{r}' = \vec F(\mathbf{r})$. This chapter runs the idea in the other
+$\vec r\,' = \vec F(\vec r)$. This chapter runs the idea in the other
 direction. Many laws of nature, and many models of things that are not
 physics at all, say how a quantity \emph{changes} rather than what it
 \emph{is}: they are differential equations. Collecting all the quantities
@@ -64,7 +64,7 @@ $x(t)$ of one variable is an equation relating $x$, some of its derivatives
 $\dot x, \ddot x, \dots$ and $t$. Its \emph{order} is the highest derivative
 that appears. A \emph{solution} on an interval is a function with that many
 derivatives that makes the equation true at every $t$ of the interval. The
-unknown may be vector-valued, $\mathbf{x}(t) \in \mathbb{R}^n$; then the
+unknown may be vector-valued, $\vec x(t) \in \mathbb{R}^n$; then the
 equation is a \emph{system} of ODEs.
 \end{definition}
 
@@ -129,17 +129,17 @@ lands at $t = 3$~s.
 
 Integration is enough only because the force here does not depend on where
 the ball is. For a planet orbiting a star of mass $M$ fixed at the origin,
-the acceleration points towards the star with size inversely proportional
+the acceleration points toward the star with size inversely proportional
 to the squared distance:
 \begin{equation}\label{eq:kepler}
-  \ddot{\mathbf{x}} = -GM\,\frac{\mathbf{x}}{\lvert\mathbf{x}\rvert^3}.
+  \ddot{\vec x} = -GM\,\frac{\vec x}{\|\vec x\|^3}.
 \end{equation}
-This is a system for the vector $\mathbf{x}(t) \in \mathbb{R}^3$. The right
-side is the inverse-square field of Chapter~9, $\nabla\bigl(GM/\lvert
-\mathbf{x}\rvert\bigr)$: the acceleration is the gradient of a potential.
+This is a system for the vector $\vec x(t) \in \mathbb{R}^3$. The right
+side is the inverse-square field of Chapter~9, $\nabla\bigl(GM/\|
+\vec x\|\bigr)$: the acceleration is the gradient of a potential.
 Position determines acceleration, acceleration changes velocity, and
 velocity changes position, in a loop (Figure~\ref{fig:bodies}). There is no
-way to integrate the right side without already knowing $\mathbf{x}(t)$.
+way to integrate the right side without already knowing $\vec x(t)$.
 The puzzle a differential equation poses is to find a function whose rates
 of change are given in terms of the function itself.
 
@@ -226,7 +226,7 @@ the circle, so only the component of gravity tangent to the arc accelerates
 it along the arc. The angle between the vertical and the rod is $\theta$,
 and since the gravity vector at the bob is parallel to the vertical through
 the pivot, gravity also meets the rod at the angle $\theta$; its component
-along the arc therefore has size $g\sin\theta$ and points back towards the
+along the arc therefore has size $g\sin\theta$ and points back toward the
 bottom, against the sign of $\theta$. So $\ddot x = -g\sin\theta$, and with
 $\ddot x = L\ddot\theta$ we get \eqref{eq:undamped}. Checks: at
 $\theta = 0$ there is no tangential force, and at $\theta = \pi/2$ the bob,
@@ -275,7 +275,7 @@ It is tempting to think that the $\sin$ in \eqref{eq:pendulum} is where the
 sine-wave motion comes from. The truth is nearly the opposite. In
 \eqref{eq:pendulum} the angle is the \emph{input} of the sine; in the
 textbook solution it is the \emph{output} of a cosine. The textbook solution
-comes from \emph{linearising}: for small angles $\sin\theta \approx \theta$
+comes from \emph{lineaizing}: for small angles $\sin\theta \approx \theta$
 (the tangent line of $\sin$ at $0$), and \eqref{eq:undamped} becomes
 $\ddot\theta = -(g/L)\theta$, whose solutions are combinations of
 $\cos(\sqrt{g/L}\,t)$ and $\sin(\sqrt{g/L}\,t)$. The $\sin\theta$ in the
@@ -340,13 +340,13 @@ since the vertical coordinate is the angular velocity.
 \subsection{One trajectory}\label{sec:trajectory}
 \atsection{One trajectory}
 
-Follow a damped pendulum released at a large angle. As it falls towards the
+Follow a damped pendulum released at a large angle. As it falls toward the
 bottom its angle shrinks while its angular velocity grows in size; at the
 bottom the speed is greatest; then it climbs the other side, slowing down,
 and stops at a slightly smaller angle on the other side. In the phase plane
 this is half a turn around the origin. Because each swing loses a little
 energy, the next half-turn is smaller, and the trajectory is an inward
-spiral towards the origin $\theta = \dot\theta = 0$, the pendulum hanging at
+spiral toward the origin $\theta = \dot\theta = 0$, the pendulum hanging at
 rest (Figure~\ref{fig:spiral}).
 
 \begin{figure}
@@ -361,8 +361,8 @@ rest (Figure~\ref{fig:spiral}).
 \subsection{The equation is a vector field}\label{sec:field}
 \atsection{A vector field}
 
-Write the state as a vector $\mathbf{s} = (\theta, \dot\theta)$. Its
-derivative is $\dot{\mathbf{s}} = (\dot\theta, \ddot\theta)$. The first
+Write the state as a vector $\vec s = (\theta, \dot\theta)$. Its
+derivative is $\dot{\vec s} = (\dot\theta, \ddot\theta)$. The first
 component is the state's own second coordinate, and the second is given by
 \eqref{eq:pendulum} in terms of the state. So the derivative of the state is
 a function of the state:
@@ -399,19 +399,19 @@ The rewriting works for every equation.
 \begin{proposition}[Reduction to first order]\label{prop:reduce}
 An ODE of order $n$ solved for its highest derivative,
 $x^{(n)} = f\bigl(x, \dot x, \dots, x^{(n-1)}\bigr)$, is equivalent to the
-first-order system $\dot{\mathbf{s}} = \vec F(\mathbf{s})$ for
-$\mathbf{s} = (s_1, \dots, s_n) = (x, \dot x, \dots, x^{(n-1)})$, with
+first-order system $\dot{\vec s} = \vec F(\vec s)$ for
+$\vec s = (s_1, \dots, s_n) = (x, \dot x, \dots, x^{(n-1)})$, with
 \begin{equation*}
-  \vec F(\mathbf{s}) = \bigl(s_2,\ s_3,\ \dots,\ s_n,\ f(s_1, \dots, s_n)\bigr).
+  \vec F(\vec s) = \bigl(s_2,\ s_3,\ \dots,\ s_n,\ f(s_1, \dots, s_n)\bigr).
 \end{equation*}
 The phase space is $\mathbb{R}^n$, and $n$ initial conditions (one point
-$\mathbf{s}(0)$) pick out one solution.
+$\vec s(0)$) pick out one solution.
 \end{proposition}
 
 \begin{proof}
-If $x$ solves the equation, then $\mathbf{s} = (x, \dot x, \dots,
+If $x$ solves the equation, then $\vec s = (x, \dot x, \dots,
 x^{(n-1)})$ has $\dot s_k = x^{(k)} = s_{k+1}$ for $k < n$ and
-$\dot s_n = x^{(n)} = f(\mathbf{s})$. Conversely, if $\mathbf{s}$ solves the
+$\dot s_n = x^{(n)} = f(\vec s)$. Conversely, if $\vec s$ solves the
 system, the first $n - 1$ equations say $s_k = x^{(k-1)}$ for $x = s_1$, and
 the last one is the original equation.
 \end{proof}
@@ -420,9 +420,9 @@ the last one is the original equation.
 A mass on a spring with friction obeys $\ddot x + 0.4\dot x + 4x = 0$
 (position $x$, restoring force $-4x$, friction $-0.4\dot x$). With
 $v = \dot x$ the system is $\dot x = v$, $\dot v = -4x - 0.4v$, a linear
-field $A\mathbf{s}$ with $A = \begin{bmatrix} 0 & 1\\ -4 & -0.4
+field $A\vec s$ with $A = \begin{bmatrix} 0 & 1\\ -4 & -0.4
 \end{bmatrix}$. Its only equilibrium is the origin, the spring at rest. It is
-the linearised pendulum with $g/L = 4$ and $\mu = 0.4$, and its trajectories
+the linearized pendulum with $g/L = 4$ and $\mu = 0.4$, and its trajectories
 are inward spirals (Section~\ref{sec:stability}).
 \end{example}
 
@@ -565,7 +565,7 @@ repeating (Figure~\ref{fig:lorenz}).
 With the classical constants $\sigma = 10$, $\rho = 28$, $\beta = 8/3$, the
 field vanishes when $y = x$, $x(28 - z) - x = 0$ and $x^2 = \frac83 z$. Either
 $x = 0$ (the origin) or $z = 27$ and $x = y = \pm\sqrt{72} \approx \pm 8.49$.
-The two non-zero equilibria sit at the centres of the two lobes of
+The two non-zero equilibria sit at the centers of the two lobes of
 Figure~\ref{fig:lorenz}; all three are unstable, which is why the trajectory
 never settles.
 \end{example}
@@ -628,46 +628,46 @@ $\omega = 0$ and $\sin\theta = 0$, so $\theta = k\pi$.
 \end{figure}
 
 \begin{definition}[Stability]\label{def:stable}
-An equilibrium $\mathbf{e}$ of $\dot{\mathbf{s}} = \vec F(\mathbf{s})$ is
-\emph{stable} if every trajectory that starts close enough to $\mathbf{e}$
-stays close to $\mathbf{e}$ for all later times, and \emph{asymptotically
-stable} if moreover such trajectories tend to $\mathbf{e}$. It is
+An equilibrium $\vec e$ of $\dot{\vec s} = \vec F(\vec s)$ is
+\emph{stable} if every trajectory that starts close enough to $\vec e$
+stays close to $\vec e$ for all later times, and \emph{asymptotically
+stable} if moreover such trajectories tend to $\vec e$. It is
 \emph{unstable} if it is not stable.
 \end{definition}
 
 For the pendulum intuition answers at once: hanging down is stable,
 balancing upside down is not. For equations from a less familiar source one
 needs a test, and it comes from the linear approximation of the field near
-the equilibrium, as in Chapter~9: writing $\mathbf{s} = \mathbf{e} +
-\mathbf{u}$,
+the equilibrium, as in Chapter~9: writing $\vec s = \vec e +
+\vec u$,
 \begin{equation}\label{eq:linear}
-  \dot{\mathbf{u}} \approx J\,\mathbf{u},\qquad J = \text{the Jacobian of }
-  \vec F \text{ at } \mathbf{e}.
+  \dot{\vec u} \approx J\,\vec u,\qquad J = \text{the Jacobian of }
+  \vec F \text{ at } \vec e.
 \end{equation}
 
 \subsection{Linear systems in the plane}\label{sec:linear}
 
-For a linear system $\dot{\mathbf{u}} = A\mathbf{u}$, try
-$\mathbf{u} = e^{\lambda t}\mathbf{v}$ with a constant vector
-$\mathbf{v} \ne \mathbf{0}$. Then $\dot{\mathbf{u}} = \lambda e^{\lambda
-t}\mathbf{v}$ and $A\mathbf{u} = e^{\lambda t}A\mathbf{v}$, so this is a
-solution exactly when $A\mathbf{v} = \lambda\mathbf{v}$: $\lambda$ is an
-eigenvalue of $A$ and $\mathbf{v}$ an eigenvector.
+For a linear system $\dot{\vec u} = A\vec u$, try
+$\vec u = e^{\lambda t}\vec v$ with a constant vector
+$\vec v \ne \vec 0$. Then $\dot{\vec u} = \lambda e^{\lambda
+t}\vec v$ and $A\vec u = e^{\lambda t}A\vec v$, so this is a
+solution exactly when $A\vec v = \lambda\vec v$: $\lambda$ is an
+eigenvalue of $A$ and $\vec v$ an eigenvector.
 
 \begin{proposition}\label{prop:linear}
 Let $A$ be a real $2\times 2$ matrix with distinct eigenvalues
 $\lambda_1, \lambda_2$ (possibly complex). Every solution of
-$\dot{\mathbf{u}} = A\mathbf{u}$ is a combination
-$c_1e^{\lambda_1t}\mathbf{v}_1 + c_2e^{\lambda_2t}\mathbf{v}_2$. Hence if
+$\dot{\vec u} = A\vec u$ is a combination
+$c_1e^{\lambda_1t}\vec v_1 + c_2e^{\lambda_2t}\vec v_2$. Hence if
 both eigenvalues have negative real part, every solution tends to
-$\mathbf{0}$; if one has positive real part, some solutions starting
-arbitrarily close to $\mathbf{0}$ grow without bound.
+$\vec 0$; if one has positive real part, some solutions starting
+arbitrarily close to $\vec 0$ grow without bound.
 \end{proposition}
 
 \begin{proof}
-The eigenvectors $\mathbf{v}_1$, $\mathbf{v}_2$ of distinct eigenvalues are
-independent, so any initial value is $\mathbf{u}(0) = c_1\mathbf{v}_1 +
-c_2\mathbf{v}_2$, and the combination above is a solution with that initial
+The eigenvectors $\vec v_1$, $\vec v_2$ of distinct eigenvalues are
+independent, so any initial value is $\vec u(0) = c_1\vec v_1 +
+c_2\vec v_2$, and the combination above is a solution with that initial
 value; by uniqueness it is the solution. For $\lambda = a + ib$,
 $\lvert e^{\lambda t}\rvert = e^{at}$, which tends to $0$ when $a < 0$ and
 to $\infty$ when $a > 0$. (Complex eigenvalues come in conjugate pairs and
@@ -680,20 +680,20 @@ determinant $\Delta = ad - bc$. So: if $\Delta < 0$ the eigenvalues are real
 with opposite signs (a \emph{saddle}, unstable); if $\Delta > 0$ and
 $\tau < 0$ both have negative real parts (stable: a \emph{spiral} if
 $\tau^2 < 4\Delta$, a \emph{node} otherwise); if $\Delta > 0$ and $\tau > 0$,
-unstable; if $\tau = 0 < \Delta$, a \emph{centre} with closed orbits. The
+unstable; if $\tau = 0 < \Delta$, a \emph{center} with closed orbits. The
 trace is also the divergence of the linear field, so ``$\tau < 0$'' says the
 flow shrinks areas near the equilibrium.
 
-\begin{theorem}[Linearised stability]\label{thm:linstab}
+\begin{theorem}[Linearized stability]\label{thm:linstab}
 Let $\vec F$ have continuous first partial derivatives and let
-$\mathbf{e}$ be an equilibrium with Jacobian $J$. If every eigenvalue of $J$
-has negative real part, $\mathbf{e}$ is asymptotically stable. If some
-eigenvalue has positive real part, $\mathbf{e}$ is unstable.
+$\vec e$ be an equilibrium with Jacobian $J$. If every eigenvalue of $J$
+has negative real part, $\vec e$ is asymptotically stable. If some
+eigenvalue has positive real part, $\vec e$ is unstable.
 \end{theorem}
 
 The proof, which controls the error in \eqref{eq:linear}, belongs to a
 course on differential equations; we use the result. When the eigenvalues
-have zero real part (a centre of the linearisation) the test is
+have zero real part (a center of the linearization) the test is
 inconclusive, and the neglected terms decide.
 
 \begin{example}[The pendulum's equilibria]\label{ex:pend-stab}
@@ -711,13 +711,13 @@ Figure~\ref{fig:mu} showed.
 \end{example}
 
 \begin{exercise}
-Find the eigenvalues of the linearisation at $(\pi, 0)$ when there is no
+Find the eigenvalues of the linearization at $(\pi, 0)$ when there is no
 damping ($\mu = 0$) and $g/L = 1$, with their eigenvectors. Describe the
 motion of states near $(\pi, 0)$.
 \begin{solution}
 The matrix is $\begin{bmatrix} 0 & 1\\ 1 & 0\end{bmatrix}$, with eigenvalues
 $\pm 1$ and eigenvectors $(1, 1)$ and $(1, -1)$. States along $(1, -1)$
-(tipping towards the top, slowing down) approach the balance point like
+(tipping toward the top, slowing down) approach the balance point like
 $e^{-t}$; states along $(1, 1)$ fall away from it like $e^{t}$. A saddle:
 unstable.
 \end{solution}
@@ -726,8 +726,8 @@ unstable.
 \section{The same picture elsewhere: love}\label{sec:love}
 \atsection{A side step into love}
 
-Phase space is not only about physics. Strogatz once modelled an
-inconsistent romance in a light-hearted column. Let $x$ be your affection
+Phase space is not only about physics. Strogatz once modeled an
+inconsistent romance in a short, light-hearted paper (1988). Let $x$ be your affection
 for someone and $y$ theirs for you. Your affection grows when they seem
 interested and fades when they seem cold; they are the opposite, drawn to you
 when you are aloof and put off when you are keen:
@@ -737,7 +737,7 @@ when you are aloof and put off when you are keen:
 
 \begin{example}[An endless cycle]\label{ex:love}
 The matrix $\begin{bmatrix} 0 & a\\ -b & 0\end{bmatrix}$ has $\tau = 0$ and
-$\Delta = ab > 0$: a centre. Indeed $H = bx^2 + ay^2$ is conserved, since
+$\Delta = ab > 0$: a center. Indeed $H = bx^2 + ay^2$ is conserved, since
 $\dot H = 2bx(ay) + 2ay(-bx) = 0$, so states run forever around the ellipses
 $bx^2 + ay^2 = \text{constant}$ (Figure~\ref{fig:love}). The solution
 starting at $(x_0, 0)$ is
@@ -763,7 +763,7 @@ If your partner also cools down when they feel too strongly, their rule
 gains a term $-\mu y$: $\dot y = -bx - \mu y$. The matrix becomes
 $\begin{bmatrix} 0 & a\\ -b & -\mu\end{bmatrix}$, with $\tau = -\mu$: for
 $a = 0.5$, $b = 0.3$, $\mu = 0.2$ its eigenvalues are $-0.1 \pm 0.374\,i$, a
-stable spiral towards mutual indifference (Figure~\ref{fig:love-damped}).
+stable spiral toward mutual indifference (Figure~\ref{fig:love-damped}).
 
 \begin{figure}
   \centering
@@ -773,7 +773,7 @@ stable spiral towards mutual indifference (Figure~\ref{fig:love-damped}).
   \label{fig:love-damped}
 \end{figure}
 
-The damped love equations and the linearised damped pendulum have the same
+The damped love equations and the linearized damped pendulum have the same
 form, a linear system with negative trace and positive determinant, and
 their phase portraits are alike (Figure~\ref{fig:compare}), although one
 equation contains a sine and the other does not. Classifying systems by
@@ -798,13 +798,13 @@ straight line along the arrow you are on (the true arrow, not the shortened
 one of a picture), and repeat.
 
 \begin{definition}[Euler's method]\label{def:euler}
-For $\dot{\mathbf{s}} = \vec F(\mathbf{s})$ with $\mathbf{s}(0) =
-\mathbf{s}_0$ and a step $\Delta t > 0$,
+For $\dot{\vec s} = \vec F(\vec s)$ with $\vec s(0) =
+\vec s_0$ and a step $\Delta t > 0$,
 \begin{equation}\label{eq:euler}
-  \mathbf{s}_{k+1} = \mathbf{s}_k + \Delta t\,\vec F(\mathbf{s}_k),
+  \vec s_{k+1} = \vec s_k + \Delta t\,\vec F(\vec s_k),
   \qquad k = 0, 1, 2, \dots
 \end{equation}
-Then $\mathbf{s}_k$ approximates $\mathbf{s}(k\,\Delta t)$.
+Then $\vec s_k$ approximates $\vec s(k\,\Delta t)$.
 \end{definition}
 
 \begin{figure}
@@ -890,8 +890,8 @@ Lorenz system are chaotic.
 
 In a phase \emph{plane} chaos is impossible: trajectories cannot cross
 (Chapter~9), and a theorem of Poincaré and Bendixson shows that a bounded
-trajectory of a smooth planar field must approach an equilibrium or a closed
-orbit. Chaos needs at least three dimensions of state, which the Lorenz
+trajectory of a smooth planar field must approach an equilibrium, a closed
+orbit, or a loop of trajectories joining equilibria. Chaos needs at least three dimensions of state, which the Lorenz
 system, a pendulum driven by a periodic push, and the three bodies have.
 
 It can seem cruel that the universe writes its laws as equations that are
@@ -899,7 +899,7 @@ either unsolvable or whose solutions cannot predict far ahead. There is
 comfort in it too: the complexity around us can come from very simple laws,
 and the phase space picture lets us study it without solving anything.
 
-\subsection{Common mistakes}\label{sec:mistakes}
+\section{Common mistakes}\label{sec:mistakes}
 
 \begin{itemize}
   \item \emph{Confusing phase space with physical space.} A point in the
@@ -907,13 +907,13 @@ and the phase space picture lets us study it without solving anything.
     position of the bob; ``below the axis'' means ``moving left''.
   \item \emph{Too few initial conditions.} A second-order equation needs
     both $\theta(0)$ and $\dot\theta(0)$: the state, not just the position.
-  \item \emph{Linearising where it does not apply.} $\sin\theta \approx
+  \item \emph{Lineaizing where it does not apply.} $\sin\theta \approx
     \theta$ is good at $10^\circ$ (period off by $0.2\%$) and poor at
     $90^\circ$ ($18\%$).
-  \item \emph{Reading stability off a centre.} Eigenvalues with zero real
+  \item \emph{Reading stability off a center.} Eigenvalues with zero real
     part do not decide stability. For $\mu = 0$ the pendulum's origin
-    linearises to a centre, and its stability comes from the energy, not from
-    Theorem~\ref{thm:linstab} (Challenge Exercise~3).
+    linearizes to a center, and its stability comes from the energy, not from
+    Theorem~\ref{thm:linstab} (last Challenge exercise).
   \item \emph{Trusting a large Euler step.} A step that is large compared
     with the time scale of the motion ($1/1.75 \approx 0.57$ for the
     pendulum) gives qualitatively wrong answers, such as a pendulum that
@@ -925,7 +925,7 @@ and the phase space picture lets us study it without solving anything.
 \begin{itemize}
   \item An ODE gives derivatives of an unknown function in terms of the
     function; an $n$-th order equation is a first-order system
-    $\dot{\mathbf{s}} = \vec F(\mathbf{s})$ on an $n$-dimensional phase
+    $\dot{\vec s} = \vec F(\vec s)$ on an $n$-dimensional phase
     space of states.
   \item Solutions are trajectories of the vector field $\vec F$: they exist,
     are unique, and never cross. The phase portrait shows all solutions at
@@ -933,12 +933,12 @@ and the phase space picture lets us study it without solving anything.
   \item The pendulum: $\ddot\theta = -\mu\dot\theta - \frac{g}{L}\sin\theta$.
     Its energy $\frac12\omega^2 + \frac{g}{L}(1 - \cos\theta)$ changes at
     rate $-\mu\omega^2$; its flow shrinks areas at rate $\mu$.
-  \item Near an equilibrium, $\dot{\mathbf{u}} \approx J\mathbf{u}$:
+  \item Near an equilibrium, $\dot{\vec u} \approx J\vec u$:
     eigenvalues with negative real parts mean asymptotic stability, one with
     positive real part instability. In the plane, read the type off the trace
     and determinant.
-  \item Euler's method $\mathbf{s}_{k+1} = \mathbf{s}_k + \Delta t\,
-    \vec F(\mathbf{s}_k)$ computes trajectories; its error is proportional
+  \item Euler's method $\vec s_{k+1} = \vec s_k + \Delta t\,
+    \vec F(\vec s_k)$ computes trajectories; its error is proportional
     to $\Delta t$.
   \item Chaotic systems (three or more dimensions) magnify small differences
     exponentially.
@@ -953,7 +953,7 @@ Write $\dddot x + 2\ddot x - \dot x + 5x = \cos t$ as a first-order system.
 What is the dimension of its phase space? Is the system autonomous (is
 $\vec F$ independent of $t$)?
 \begin{solution}
-With $\mathbf{s} = (x, v, a) = (x, \dot x, \ddot x)$: $\dot x = v$,
+With $\vec s = (x, v, a) = (x, \dot x, \ddot x)$: $\dot x = v$,
 $\dot v = a$, $\dot a = \cos t - 2a + v - 5x$. Three dimensions. It is not
 autonomous because of $\cos t$; adding $t$ as a fourth state variable with
 $\dot t = 1$ makes it autonomous on a four-dimensional space.
@@ -968,7 +968,7 @@ $x(1 - y) = 0$ and $y(x - 2) = 0$ give $(0, 0)$ and $(2, 1)$. The Jacobian
 is $\begin{bmatrix} 1 - y & -x\\ y & x - 2\end{bmatrix}$. At $(0, 0)$:
 $\begin{bmatrix} 1 & 0\\ 0 & -2\end{bmatrix}$, $\Delta = -2 < 0$, a saddle.
 At $(2, 1)$: $\begin{bmatrix} 0 & -2\\ 1 & 0\end{bmatrix}$, $\tau = 0$,
-$\Delta = 2$, a centre of the linearisation (the test is inconclusive; this
+$\Delta = 2$, a center of the linearization (the test is inconclusive; this
 predator--prey system in fact has closed orbits).
 \end{solution}
 \end{exercise}
@@ -1015,7 +1015,7 @@ Why can a damped pendulum's trajectory never come to rest at the saddle
 $(\pi, 0)$, except from a very special set of starting states?
 \begin{solution}
 Near the saddle only states on the incoming direction (the stable
-eigenvector of the linearisation, continued into a curve) approach it; every
+eigenvector of the linearization, continued into a curve) approach it; every
 other state is pushed away along the outgoing direction. That curve has no
 area, so a randomly chosen initial state misses it: in practice the
 pendulum always falls off the top.
@@ -1036,11 +1036,11 @@ why such systems need $t$ as an extra state variable.)
 \end{exercise}
 
 \begin{exercise}
-For $\dot{\mathbf{u}} = A\mathbf{u}$ in the plane, show that the trace of
+For $\dot{\vec u} = A\vec u$ in the plane, show that the trace of
 $A$ is the divergence of the field and explain why a stable spiral or node
 must have $\tau < 0$ in terms of areas.
 \begin{solution}
-The field $A\mathbf{u}$ has components $au_1 + bu_2$ and $cu_1 + du_2$, so
+The field $A\vec u$ has components $au_1 + bu_2$ and $cu_1 + du_2$, so
 its divergence is $a + d = \tau$. Areas of regions of states change at the
 rate $\tau\times$area (Chapter~10). If every trajectory tends to the origin,
 any blob of states shrinks onto it, so areas must shrink: $\tau < 0$. (For
@@ -1061,7 +1061,7 @@ $x_{k+1} = x_k + \Delta t\,v_k$, $v_{k+1} = v_k - \Delta t\,x_k$, so
 $x_{k+1}^2 + v_{k+1}^2 = (1 + \Delta t^2)(x_k^2 + v_k^2)$. After
 $n = 10/\Delta t$ steps the energy is multiplied by
 $(1 + \Delta t^2)^{10/\Delta t} \approx e^{10\,\Delta t}$: close to $1$ for
-small steps, but $e^5 \approx 148$ for $\Delta t = 0.5$. Euler's method spirals
+small steps, but $1.25^{20} \approx 87$ for $\Delta t = 0.5$. Euler's method spirals
 outward and pumps in energy; with large steps this beats the pendulum's
 damping and carries it over the top.
 \end{solution}
@@ -1080,17 +1080,17 @@ $\omega > 2\sqrt{g/L}$, the limit $\theta_0 \to \pi$ of the formula.
 \end{exercise}
 
 \begin{exercise}
-Let $V(\mathbf{s})$ be a function with a strict minimum at an equilibrium
-$\mathbf{e}$ of $\dot{\mathbf{s}} = \vec F(\mathbf{s})$ and with
-$\nabla V\cdot\vec F \le 0$ near $\mathbf{e}$. Explain why $\mathbf{e}$ is
+Let $V(\vec s)$ be a function with a strict minimum at an equilibrium
+$\vec e$ of $\dot{\vec s} = \vec F(\vec s)$ and with
+$\nabla V\cdot\vec F \le 0$ near $\vec e$. Explain why $\vec e$ is
 stable, and apply this to the damped pendulum's origin with $V = E$.
 Why does this work even though the linear test of Theorem~\ref{thm:linstab}
 fails for $\mu = 0$?
 \begin{solution}
 Along trajectories $\dot V = \nabla V\cdot\vec F \le 0$, so $V$ never
 increases. A trajectory starting in the small region $V < c$ around
-$\mathbf{e}$ (a bowl around the minimum) can never climb out, so it stays
-near $\mathbf{e}$: stable. For the pendulum $E$ has a strict minimum $0$ at
+$\vec e$ (a bowl around the minimum) can never climb out, so it stays
+near $\vec e$: stable. For the pendulum $E$ has a strict minimum $0$ at
 the origin and $\dot E = -\mu\omega^2 \le 0$, so the origin is stable for
 every $\mu \ge 0$, including $\mu = 0$, where the eigenvalues
 $\pm i\sqrt{g/L}$ have zero real part and Theorem~\ref{thm:linstab} says
