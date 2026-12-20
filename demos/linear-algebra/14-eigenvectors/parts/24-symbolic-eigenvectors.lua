@@ -49,17 +49,19 @@ return function(scene)
     scene:wait()
   end
   local morty = m.Mortimer({ height = 2.2 }):to_corner(m.DR, 0.4)
-  local solve = m.TexText('Solve for \\\\ $\\lambda$ and $\\vec{\\textbf{v}}$'):scale(0.7)
-  local bubble = morty:get_bubble(solve)
-  scene:play(m.FadeIn(morty), m.FadeIn(bubble))
+  local solve = m.TexText('Solve for \\\\ $\\lambda$ and $\\vec{\\textbf{v}}$'):scale(0.6)
+  local fix = m.TexText('Fix different \\\\ multiplication types'):scale(0.6)
+  -- One bubble for both texts, sized for the longer (manim's width 5).
+  local bubble = morty:get_bubble(fix).shape
+  solve:move_to(fix)
+  scene:play(m.FadeIn(morty), m.FadeIn(bubble), m.FadeIn(solve))
   scene:play(m.Blink(morty))
   scene:wait(2)
-  local fix = m.TexText('Fix different \\\\ multiplication types'):scale(0.7):move_to(solve)
   scene:play(m.Transform(solve, fix))
   scene:play(m.Blink(morty))
   scene:wait()
   scene:play(m.FadeOut(left_brace), m.FadeOut(left_text), m.FadeOut(right_brace), m.FadeOut(right_text),
-    m.FadeOut(morty), m.FadeOut(bubble))
+    m.FadeOut(morty), m.FadeOut(bubble), m.FadeOut(solve))
 
   -- rewrite_righthand_side
   scene:section('Scaling as a matrix', { source = 371 })
@@ -123,6 +125,7 @@ return function(scene)
   local big = m.Matrix({ { '3-\\lambda', '1', '4' }, { '1', '5-\\lambda', '9' }, { '2', '6', '5-\\lambda' } }, { h_buff = 2.6 })
   big:scale(0.7)
   big:next_to(brace_text, m.DOWN)
+  big:shift_onto_screen()
   scene:play(m.GrowFromCenter(brace), m.Write(brace_text), m.Write(big))
   scene:wait()
   local vect_words = m.VGroup(m.TexText('We want a nonzero solution for'), m.Tex(V, { color = Y })):arrange(m.RIGHT, 0.2)
