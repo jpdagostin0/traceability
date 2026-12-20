@@ -16,7 +16,12 @@ local function example_inputs(d, left, right)
     local point = line:get_bottom()
     label:next_to(point, m.DOWN + vect, m.MED_SMALL_BUFF)
     label:shift(vect * m.LARGE_BUFF)
-    label.arrow = m.Arrow(label:get_center(), point, { buff = m.SMALL_BUFF, color = m.WHITE, tip_length = 0.15 })
+    -- manim's Arrow(label, point) starts on the label's box corner facing
+    -- the point (from the centre it crossed the "=").
+    local d = point - label:get_center()
+    local sign = function(v) return v > 0 and 1 or (v < 0 and -1 or 0) end
+    local start = label:get_corner(m.vec(sign(d[1]), sign(d[2]), 0))
+    label.arrow = m.Arrow(start, point, { buff = m.SMALL_BUFF, color = m.WHITE, tip_length = 0.15 })
     label.k = k
   end
   return three, plus
