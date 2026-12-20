@@ -9,6 +9,8 @@
 -- its scene starts in the video (`source`), so the scene keeps the video's
 -- pace and the narration (the video's captions) stays with the pictures.
 local m = require 'manim'
+-- Made with 2020+ manim: TeacherStudentsScene's frame is GREY_E.
+m.config.teacher_students_background = m.GREY_E
 
 local scene = m.Scene({ title = 'How (and why) to raise e to the power of a matrix', fit = 'contain' })
 scene:describe('A port of the video: the Taylor series that defines e to a matrix, its partial sums, ' ..

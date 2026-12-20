@@ -9,7 +9,8 @@ return function(scene)
   scene:section('Prerequisite: determinants', { source = 140 })
   scene:clear()
   C.flat(scene)
-  C.title_and_screen(scene, 'Prerequisite: Understanding determinants', { width = m.FRAME_WIDTH - 2 })
+  C.title_and_screen(scene, 'Prerequisite: Understanding determinants', { width = m.FRAME_WIDTH - 2,
+    card = 'The determinant' })
   -- Room for the narration's long recommendation to rewatch chapter 5.
   scene:wait(9)
   scene:section('Worth a rewatch', { source = 148 })

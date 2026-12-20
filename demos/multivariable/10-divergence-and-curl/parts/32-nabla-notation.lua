@@ -56,7 +56,7 @@ return function(scene)
     '{\\partial F_y \\over \\partial x} - {\\partial F_x \\over \\partial y}',
   }
   for i, tex in ipairs(rhs_tex) do
-    local rhs = m.Tex(tex, { display = true })
+    local rhs = m.Tex(tex)
     rhs:next_to(lhs_groups[i], m.RIGHT)
     rhs_groups[i] = {
       rhs = rhs,

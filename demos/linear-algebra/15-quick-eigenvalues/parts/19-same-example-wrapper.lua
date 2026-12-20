@@ -18,7 +18,7 @@ return function(scene)
   local inside = m.VGroup(
     m.Tex('\\text{det}\\left(\\begin{bmatrix} 3 - ' .. C.LAMBDA .. ' & 1 \\\\ 4 & 1 - ' .. C.LAMBDA
       .. ' \\end{bmatrix}\\right) = ' .. C.LAMBDA .. '^2 - 4' .. C.LAMBDA .. ' - 1'),
-    m.Tex('\\frac{4 \\pm \\sqrt{4^2 - 4(1)(-1)}}{2} = 2 \\pm \\sqrt{5}', { display = true }))
+    m.Tex('\\frac{4 \\pm \\sqrt{4^2 - 4(1)(-1)}}{2} = 2 \\pm \\sqrt{5}'))
   inside:arrange(m.DOWN, m.LARGE_BUFF)
   inside:set_width(screen:get_width() - 1)
   inside:move_to(screen)

@@ -165,7 +165,7 @@ end
 local function write_second_derivative(scene, s)
   -- One part per glyph that moves on its own (parentheses, the d that
   -- becomes the exponent), where manim indexes the parts' letters.
-  local tex = m.Tex('{d', '(', 'd', 'f', ')', '\\over', '(', 'dx', ')', '^2}', { display = true })
+  local tex = m.Tex('{d', '(', 'd', 'f', ')', '\\over', '(', 'dx', ')', '^2}')
   tex:scale(0.8)
   tex:move_to(s.ddf, m.RIGHT)
   local color = s.ddf:get_color()

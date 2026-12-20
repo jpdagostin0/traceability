@@ -18,7 +18,7 @@ return function(scene)
     else
       formulas:add(m.Tex('c_{\\textcolor{' .. C.YELLOW .. '}{' .. n .. '}} = \\int_0^1 f({\\textcolor{' .. LP .. '}{t}})'
         .. 'e^{{\\textcolor{' .. C.YELLOW .. '}{' .. (-n) .. '}} \\cdot 2\\pi i {\\textcolor{' .. LP .. '}{t}}}'
-        .. '{\\textcolor{' .. LP .. '}{dt}}', { display = true }))
+        .. '{\\textcolor{' .. LP .. '}{dt}}'))
     end
   end
   formulas:scale(0.7)

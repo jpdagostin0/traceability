@@ -14,7 +14,7 @@ return function(scene)
     .. 'L is linear if it satisfies these two properties:')
   local props = m.Tex('L(\\vec{\\textbf{v}} + \\vec{\\textbf{w}}) = L(\\vec{\\textbf{v}}) + L(\\vec{\\textbf{w}})'
     .. '\\qquad \\text{“Additivity”} \\\\ L(c\\vec{\\textbf{v}}) = c L(\\vec{\\textbf{v}})'
-    .. '\\qquad \\text{“Scaling”}', { display = true })
+    .. '\\qquad \\text{“Scaling”}')
   local outro = m.TexText('I’ll talk about these properties later on, but I’m a big believer in \\\\'
     .. 'first understanding things visually. Once you do, it becomes much \\\\'
     .. 'more intuitive why these two properties make sense. So for now, you \\\\'

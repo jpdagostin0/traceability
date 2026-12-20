@@ -14,7 +14,7 @@ return function(scene)
   local teacher, students = staging:get_teacher(), staging:get_students()
   scene:add(staging:get_pi_creatures())
 
-  local clunky_deriv = m.Tex('{d', '\\big(', '{df', '\\over', 'dx}', '\\big)', '\\over', 'dx }', { display = true })
+  local clunky_deriv = m.Tex('{d', '\\big(', '{df', '\\over', 'dx}', '\\big)', '\\over', 'dx }')
   local c = clunky_deriv
   local numerator = m.VGroup(c[1], c[2], c[3], c[4], c[5], c[6])
   local denominator = m.VGroup(c[8])
@@ -22,7 +22,7 @@ return function(scene)
   local dxs = m.VGroup(c[5], c[8])
   local d = c[1]
 
-  local d2f_over_dx2 = m.Tex('{d^2 f', '\\over', 'dx', '^2}', { display = true })
+  local d2f_over_dx2 = m.Tex('{d^2 f', '\\over', 'dx', '^2}')
   d2f_over_dx2:set_color_by_tex('dx', m.YELLOW)
   for _, mob in ipairs({ clunky_deriv, d2f_over_dx2 }) do mob:next_to(teacher, m.UL) end
 
@@ -57,7 +57,7 @@ return function(scene)
   -- d/dx (0.8 left, 0.05 up). Tex parts carry the whole expression's box,
   -- so part geometry can't place that ink: morph the parts into a d/dx df/dx
   -- typeset there instead.
-  local mid = m.Tex('{d', '\\over', 'dx}', '{df', '\\over', 'dx}', { display = true })
+  local mid = m.Tex('{d', '\\over', 'dx}', '{df', '\\over', 'dx}')
   mid:move_to(clunky_deriv):shift(m.LEFT * 0.4 + m.UP * 0.05)
   mid[3]:set_color(m.YELLOW)
   mid[6]:set_color(m.YELLOW)

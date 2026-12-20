@@ -27,8 +27,8 @@ fn coordinate_label_sits_beside_the_tip() {
         function pipeline.draw() end
     "#);
     assert_eq!(logs[0], "true\ttrue");
-    assert_eq!(logs[1], "$1$\t$2$\ttrue");
-    assert_eq!(logs[2], "$-1.50$");
+    assert_eq!(logs[1], "$\\displaystyle 1$\t$\\displaystyle 2$\ttrue");
+    assert_eq!(logs[2], "$\\displaystyle -1.5$");
 }
 
 #[test]

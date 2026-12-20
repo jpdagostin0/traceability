@@ -28,7 +28,7 @@ return function(scene)
   scene:play(s.average:animate():scale(0.75):to_corner(m.DR))
 
   -- write_integral
-  local integral = m.Tex('\\int_0^\\pi', '\\sin(x)', '\\,dx', { display = true })
+  local integral = m.Tex('\\int_0^\\pi', '\\sin(x)', '\\,dx')
   integral:move_to(s.graph_portion_between_bounds)
   integral:to_edge(m.UP)
   scene:play(m.Write(integral))
@@ -195,7 +195,7 @@ return function(scene)
   -- write_area_over_width
   scene:section('Area over width', { source = 311 })
   local average_height = m.TexText('Average height = ')
-  local area_over_width = m.Tex('{\\text{Area}', '\\over\\,', '\\text{Width}}', '=', { display = true })
+  local area_over_width = m.Tex('{\\text{Area}', '\\over\\,', '\\text{Width}}', '=')
   area_over_width:get_part_by_tex('Area'):set_color_by_gradient(m.BLUE, m.GREEN)
   -- Shift 2 left as the original does, less if the words would leave the frame.
   local needed = area_over_width:get_width() + average_height:get_width() + 2 * m.DEFAULT_MOBJECT_TO_EDGE_BUFF

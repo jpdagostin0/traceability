@@ -31,8 +31,8 @@ function M.get_det_text(matrix, determinant, opts)
   if determinant ~= nil then
     local eq = M.Tex('=', { font_size = opts.font_size })
     eq:next_to(r_paren, M.RIGHT, 0.1)
-    local text = type(determinant) == 'number' and M.format_number(determinant,
-      math.abs(determinant - math.floor(determinant + 0.5)) < 1e-9 and 0 or 2) or tostring(determinant)
+    -- manim's `str(determinant)`: 3, 0.5 (not 0.50).
+    local text = type(determinant) == 'number' and M.py_str(determinant) or tostring(determinant)
     local result = M.Tex(text, { font_size = opts.font_size, color = opts.result_color })
     result:next_to(eq, M.RIGHT, 0.2)
     group:add(eq, result)

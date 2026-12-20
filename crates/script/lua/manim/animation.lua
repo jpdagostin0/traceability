@@ -328,6 +328,17 @@ local function rebuild_structure(rebuilds)
   end
 end
 
+--- How far a crossfade from one text to another has gone at morph progress
+--- `t`: the old text alone over the first quarter, the new one alone over
+--- the last (smoothly between). manim morphs the glyph outlines, so a
+--- transform's frames show one formula, not two stacked at half opacity;
+--- a linear crossfade showed both for the whole run (glyphs looked garbled
+--- in any frame caught mid-transform).
+local function crossfade(t)
+  local x = min(1, max(0, (t - 0.25) / 0.5))
+  return x * x * (3 - 2 * x)
+end
+
 --- States morphing pairwise from `a` to `b` at `t`, text crossfading.
 local function morph(a, b, t, lag, arc)
   local out = {}
@@ -340,7 +351,7 @@ local function morph(a, b, t, lag, arc)
       local moving_s = interpolate_state(s, { points = #s.points == #e.points and e.points or s.points }, ti)
       for k, v in pairs(s) do if moving_s[k] == nil then moving_s[k] = v end end
       moving_s.points = #s.points == #e.points and moving_s.points or s.points
-      out[#out + 1] = with_opacity(moving_s, 1 - ti)
+      out[#out + 1] = with_opacity(moving_s, 1 - crossfade(ti))
       local moving_e = {}
       for k, v in pairs(e) do moving_e[k] = v end
       if #s.points == #e.points then
@@ -349,7 +360,7 @@ local function morph(a, b, t, lag, arc)
         moving_e.points = pts
       end
       moving_e.source = nil
-      out[#out + 1] = with_opacity(moving_e, ti)
+      out[#out + 1] = with_opacity(moving_e, crossfade(ti))
     end
   end
   return out

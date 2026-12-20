@@ -31,8 +31,7 @@ return function(scene)
 
   -- write_bc_equation
   scene:section('The boundary condition', { source = 567 })
-  local equation = H.tex('{\\partial T \\over \\partial {x}}(0, {t}) = {\\partial T \\over \\partial {x}}(L, {t}) = 0',
-    { display = true })
+  local equation = H.tex('{\\partial T \\over \\partial {x}}(0, {t}) = {\\partial T \\over \\partial {x}}(L, {t}) = 0')
   equation:next_to(bc_words, m.DOWN, m.MED_LARGE_BUFF)
   scene:move_camera({ focus = { 0, -0.8, 0 }, run_time = 1 })
   scene:play(m.FadeIn(equation, { shift = m.UP }))

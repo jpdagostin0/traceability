@@ -16,14 +16,14 @@ return function(scene)
   local E = ctx.exp
   scene:add(unpack(E.stash))
   local staging, morty = E.staging, E.staging:get_teacher()
-  local new_int2 = L.tex('\\int_0^\\infty e^{-({s} - 1.5){t}} d{t}', { font_size = 48, display = true }):move_to(E.new_int)
+  local new_int2 = L.tex('\\int_0^\\infty e^{-({s} - 1.5){t}} d{t}', { font_size = 48 }):move_to(E.new_int)
   scene:play(m.ReplacementTransform(E.new_int, new_int2, { path_arc = 90 * L.DEG }))
   scene:wait()
   local exp_int = E.exp_int
   scene:play(exp_int:animate():scale(1.5):set_opacity(1), morty:animate():look_at(exp_int))
   local rect = m.SurroundingRectangle(exp_int, { buff = m.MED_SMALL_BUFF, color = m.YELLOW, stroke_width = 2 })
   scene:play(m.Create(rect))
-  local ex_rhs = L.tex('= \\frac{1}{{s} - 1.5}', { font_size = 48, display = true }):next_to(new_int2, m.RIGHT)
+  local ex_rhs = L.tex('= \\frac{1}{{s} - 1.5}', { font_size = 48 }):next_to(new_int2, m.RIGHT)
   scene:play(m.TransformFromCopy(exp_int[2], ex_rhs), L.surround(rect, ex_rhs), { run_time = 1.5 })
   scene:section('A pole at 1.5', { source = 1531 })
   local words = m.Text('Pole at 1.5', { color = m.YELLOW }):next_to(rect, m.UP)
@@ -35,8 +35,8 @@ return function(scene)
   local srcs = { E.e1, E.e2, new_int2, ex_rhs }
   local trgs = {
     L.tex('e^{a{t}}', { font_size = 48 }), L.tex('e^{a{t}}', { font_size = 48 }),
-    L.tex('\\int_0^\\infty e^{-({s} - a){t}} d{t}', { font_size = 48, display = true }),
-    L.tex('= \\frac{1}{{s} - a}', { font_size = 48, display = true }),
+    L.tex('\\int_0^\\infty e^{-({s} - a){t}} d{t}', { font_size = 48 }),
+    L.tex('= \\frac{1}{{s} - a}', { font_size = 48 }),
   }
   local anims = {}
   for i, src in ipairs(srcs) do
@@ -52,7 +52,7 @@ return function(scene)
   scene:clear()
   local lhs = L.tex('e^{a{t}}', { font_size = 72 })
   local arr = m.Arrow(m.ORIGIN, 1.5 * m.RIGHT, { buff = 0, stroke_width = 5 })
-  local rhs = L.tex('\\frac{1}{{s} - a}', { font_size = 72, display = true })
+  local rhs = L.tex('\\frac{1}{{s} - a}', { font_size = 72 })
   local group = m.VGroup(lhs, arr, rhs):arrange(m.RIGHT, m.MED_LARGE_BUFF):to_edge(m.UP, m.MED_LARGE_BUFF)
   local fl = m.Tex('\\mathcal{L}'):next_to(arr, m.UP, m.SMALL_BUFF)
   scene:play(m.FadeIn(lhs))

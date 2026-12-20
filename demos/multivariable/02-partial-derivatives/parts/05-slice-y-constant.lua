@@ -11,7 +11,7 @@ local G = require 'parts.graph'
 return function(scene)
   scene:section('What it means for the graph', { source = 98 })
   -- The work shrinks to its result in the corner.
-  local result = G.hud('{\\partial f \\over \\partial x}(-1, 1) = -2', { display = true, font_size = 34 })
+  local result = G.hud('{\\partial f \\over \\partial x}(-1, 1) = -2', { font_size = 34 })
   G.card_place(result)
   result:add_background_rectangle()
   scene:play(m.FadeOut(G.px_work), m.ReplacementTransform(m.VGroup(G.question, G.px_result), result),

@@ -200,7 +200,7 @@ function P.run(scene)
   -- write_integral
   scene:section('An integral is an average', { source = 1040 })
   local expression = m.Tex('{\\textcolor{' .. C.GREEN .. '}{c}}_{\\textcolor{' .. C.YELLOW .. '}{0}} = \\int_0^1 '
-    .. 'f({\\textcolor{' .. C.PINK .. '}{t}})\\,d{\\textcolor{' .. C.PINK .. '}{t}}', { display = true })
+    .. 'f({\\textcolor{' .. C.PINK .. '}{t}})\\,d{\\textcolor{' .. C.PINK .. '}{t}}')
   expression:next_to(fc.input_rect, m.UP)
   local brace = m.Brace(expression, m.UP, { buff = m.SMALL_BUFF })
   local average = m.TexText('Average'):next_to(brace, m.UP, m.SMALL_BUFF)

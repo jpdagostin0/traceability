@@ -130,7 +130,7 @@ fn become_takes_the_other_shape_at_once() {
         print(label.text, label:get_center()[1])
         function pipeline.draw() end
     "#);
-    assert_eq!(logs[0], "$3$\t1");
+    assert_eq!(logs[0], "$\\displaystyle 3$\t1");
 }
 
 #[test]

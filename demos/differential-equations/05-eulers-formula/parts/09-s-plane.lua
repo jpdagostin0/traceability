@@ -47,7 +47,7 @@ return function(scene)
 
   -- Show the derivative
   local deriv = C.row({ '\\frac{d}{dt}', C.est('2i'), '=', C.c(C.S_COLOR, '2'), C.c(C.S_COLOR, 'i'),
-    '\\cdot', C.est('2i') }, { display = true, center = true })
+    '\\cdot', C.est('2i') }, { center = true })
   deriv:next_to(axes, m.DOWN, 0.6):align_to(axes, m.LEFT)
   C.frame_to(scene, m.vec(1, 0, 0), 9.25, { added_anims = {
     m.ReplacementTransform(exp_2it, deriv[2], { path_arc = -C.PI / 2 }), m.Write(deriv[1]) } })

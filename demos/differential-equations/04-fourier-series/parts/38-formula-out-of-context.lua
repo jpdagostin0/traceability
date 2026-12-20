@@ -14,7 +14,7 @@ return function(scene)
   scene:add(s.creatures)
   local formula = m.Tex('c_{\\textcolor{' .. C.YELLOW .. '}{n}} = \\int_0^1 e^{-2\\pi i {\\textcolor{' .. C.YELLOW
     .. '}{n}} {\\textcolor{' .. C.PINK .. '}{t}}} f({\\textcolor{' .. C.PINK .. '}{t}})\\,d{\\textcolor{' .. C.PINK
-    .. '}{t}}', { display = true })
+    .. '}{t}}')
   formula:scale(1.5)
   formula:next_to(s.students, m.UP, m.LARGE_BUFF)
   scene:add(formula)

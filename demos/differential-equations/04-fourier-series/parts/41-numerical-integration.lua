@@ -18,7 +18,7 @@ return function(scene)
   local line = m.Line(m.LEFT, m.RIGHT):set_width(title:get_width() + 1):next_to(title, m.DOWN)
   scene:add(title, line)
   local integral = m.Tex('c_' .. n .. ' = \\int_0^1 f(' .. c('t') .. ') e^{-' .. n .. ' \\cdot 2\\pi i ' .. c('t') .. '}'
-    .. c('dt'), { display = true })
+    .. c('dt'))
   integral:to_edge(m.LEFT)
   local t = m.ValueTracker(0)
   local sum_tex = m.always_redraw(function()

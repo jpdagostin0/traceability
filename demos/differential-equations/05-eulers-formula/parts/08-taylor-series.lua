@@ -17,7 +17,7 @@ local function get_series(in_tex, use_parens, color)
     '\\frac{1}{6} ' .. p .. '^3', '+', '\\frac{1}{24} ' .. p .. '^4', '+', '\\cdots', '+',
     '\\frac{1}{n!} ' .. p .. '^n', '+' }
   local terms = m.VGroup()
-  for _, t in ipairs(texs) do terms:add(m.Tex(t, { display = true, font_size = 40 })) end
+  for _, t in ipairs(texs) do terms:add(m.Tex(t, { font_size = 40 })) end
   terms:arrange(m.RIGHT, 0.2)
   terms[1]:scale(1.25, { about_edge = m.DR })
   return terms

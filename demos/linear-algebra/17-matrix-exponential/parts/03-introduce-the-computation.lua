@@ -160,7 +160,7 @@ return function(scene)
   scene:section('Plugging in 2', { source = 100 })
   local ex_rhs = m.Tex('{2}^0', '+', '{2}^1', '+', '{{2}^2 \\over 2}', '+', '{{2}^3 \\over 6}', '+',
     '{{2}^4 \\over 24}', '+', '{{2}^5 \\over 120}', '+', '{{2}^6 \\over 720}', '+', '{{2}^7 \\over 5040}', '+',
-    '\\cdots', { display = true })
+    '\\cdots')
   ex_rhs:next_to(real_rhs, m.DOWN, 0.75)
   local ex_parts = {}
   for i = 1, 17, 2 do ex_parts[#ex_parts + 1] = ex_rhs[i] end
@@ -219,7 +219,7 @@ return function(scene)
   scene:section('Plugging in 3', { source = 121 })
   local threes_rhs = m.Tex('{3}^0', '+', '{3}^1', '+', '{{3}^2 \\over 2}', '+', '{{3}^3 \\over 6}', '+',
     '{{3}^4 \\over 24}', '+', '{{3}^5 \\over 120}', '+', '{{3}^6 \\over 720}', '+', '{{3}^7 \\over 5040}', '+',
-    '\\cdots', { display = true })
+    '\\cdots')
   threes_rhs:replace(ex_rhs)
   local new_lhs = m.Tex('e \\cdot e \\cdot e = ')
   new_lhs:match_height(lhs)
@@ -421,7 +421,7 @@ return function(scene)
   local example_matrix = m.Matrix({ { 'a', 'b', 'c' }, { 'd', 'e', 'f' }, { 'g', 'h', 'i' } })
   local example_scaled_matrix = m.Matrix({ { 'a / n!', 'b / n!', 'c / n!' }, { 'd / n!', 'e / n!', 'f / n!' },
     { 'g / n!', 'h / n!', 'i / n!' } }, { h_buff = 1.8 })
-  local factor = m.Tex('1 \\over n!', { display = true })
+  local factor = m.Tex('1 \\over n!')
   factor:scale(1.5)
   factor:next_to(example_matrix, m.LEFT, m.MED_SMALL_BUFF)
   scene:play(m.LaggedStartMap(m.FadeOut, m.VGroup(mat_brace, cube_top, cube_eq[2], cube_mid, cube_eq[4]),

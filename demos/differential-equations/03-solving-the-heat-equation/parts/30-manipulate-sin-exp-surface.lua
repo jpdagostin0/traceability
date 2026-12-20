@@ -21,9 +21,9 @@ local function hud(mob) mob:fix_in_frame() return mob end
 -- HeatEquationFrame: the equation over the frame, its sides flashed.
 local function heat_equation_frame(scene)
   local terms = m.VGroup(
-    H.tex('{\\partial T \\over \\partial {t}}({x}, {t})', { display = true }),
+    H.tex('{\\partial T \\over \\partial {t}}({x}, {t})'),
     m.Tex('='), m.Tex('\\alpha \\cdot'),
-    H.tex('{\\partial^2 T \\over \\partial {x}^2}({x}, {t})', { display = true })
+    H.tex('{\\partial^2 T \\over \\partial {x}^2}({x}, {t})')
   ):arrange(m.RIGHT, 0.15)
   terms:to_edge(m.UP, m.MED_SMALL_BUFF)
   local bg = hud(m.BackgroundRectangle(terms))

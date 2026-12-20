@@ -20,7 +20,7 @@ return function(scene)
   local descriptors = m.VGroup(m.Text('[Elementary, but limited]', { color = m.GREY_B }),
     m.Text('[General, but opaque]', { color = m.GREY_B }), m.Text('[My favorite, but theoretical]', { color = m.GREY_B }))
   local explanations = m.VGroup(C.tex('\\text{Start with } e^{a@t}'), m.Tex('\\text{Integration by parts}'),
-    C.tex('\\frac{d}{d@t} \\Big(\\text{Inverse Laplace Transform}\\Big)', { display = true }))
+    C.tex('\\frac{d}{d@t} \\Big(\\text{Inverse Laplace Transform}\\Big)'))
   for i = 1, 3 do
     descriptors[i]:next_to(nums[i], m.RIGHT, 0.5)
     explanations[i]:next_to(nums[i], m.RIGHT, 0.5)

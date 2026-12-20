@@ -146,7 +146,7 @@ return function(scene)
   -- A frame where the video cuts in the exponential's derivative (SimpleFrameForExpDeriv).
   local exp_property_frame = m.Rectangle({ width = 16 * 0.45, height = 9 * 0.45, color = m.BLUE, stroke_width = 3 })
   exp_property_frame:next_to(terms, m.RIGHT, 1.0)
-  local exp_property = C.tex('\\frac{d}{d@t} e^{@s@t} = @s e^{@s@t}', { font_size = 60, display = true })
+  local exp_property = C.tex('\\frac{d}{d@t} e^{@s@t} = @s e^{@s@t}', { font_size = 60 })
   exp_property:move_to(exp_property_frame)
   scene:play(randy:animate():change('raise_left_hand', exp_property_frame),
     morty:animate():change('pondering', exp_property_frame),

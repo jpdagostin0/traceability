@@ -62,7 +62,7 @@ return function(scene, cfg)
   end
 
   -- add_title
-  local title = m.Tex('x \\rightarrow 1 + \\frac{1}{x}', { display = true })
+  local title = m.Tex('x \\rightarrow 1 + \\frac{1}{x}')
   title:to_corner(m.UL)
   scene:add(title)
 

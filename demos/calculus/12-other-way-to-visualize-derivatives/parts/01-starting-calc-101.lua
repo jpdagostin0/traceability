@@ -28,7 +28,7 @@ end
 
 local function hard_work_image()
   local creature = m.Randolph({ height = 1.4 }):change_mode('telepath')
-  local bubble = m.SpeechBubble(m.Tex('\\frac{d}{dx}(\\sin(\\sqrt{x}))', { display = true }),
+  local bubble = m.SpeechBubble(m.Tex('\\frac{d}{dx}(\\sin(\\sqrt{x}))'),
     { kind = 'thought', at = creature:get_corner(m.UR) })
   return m.VGroup(creature, bubble)
 end
@@ -39,7 +39,7 @@ local function neat_example_image()
   local unfilled = m.Circle({ stroke_width = 3, stroke_color = m.YELLOW, fill_opacity = 0 })
   unfilled:next_to(filled, m.RIGHT)
   local circumference = m.Tex('2\\pi r'):move_to(unfilled)
-  local equation = m.Tex('{d (', '\\pi r^2', ') \\over dr}', '=', '2\\pi r', { display = true })
+  local equation = m.Tex('{d (', '\\pi r^2', ') \\over dr}', '=', '2\\pi r')
   equation[2]:set_color(m.BLUE_D)
   equation[5]:set_color(m.YELLOW)
   equation:next_to(m.VGroup(filled, unfilled), m.UP)
@@ -58,7 +58,7 @@ local function physics_image()
 end
 
 local function getting_stuck_image()
-  local eq = m.Tex('\\frac{d}{dx}(x^x)', { display = true })
+  local eq = m.Tex('\\frac{d}{dx}(x^x)')
   return creature_with('angry', eq)
 end
 
@@ -98,8 +98,8 @@ return function(scene)
 
   -- show_images
   local images = {
-    hard_work_image(), neat_example_image(), m.Tex('\\int x \\cos(x) \\, dx', { display = true }),
-    physics_image(), m.Tex("(f/g)' = \\frac{gf' - fg'}{g^2}", { display = true }), getting_stuck_image(),
+    hard_work_image(), neat_example_image(), m.Tex('\\int x \\cos(x) \\, dx'),
+    physics_image(), m.Tex("(f/g)' = \\frac{gf' - fg'}{g^2}"), getting_stuck_image(),
     aha_image(), graphical_intuition_image(),
   }
   local colors = m.color_gradient({ m.BLUE, m.YELLOW }, #images)

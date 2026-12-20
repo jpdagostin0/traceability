@@ -63,7 +63,10 @@ fn complex_plane_labels_the_imaginary_axis_with_i() {
         local x, y = plane:p2n(p)
         print(string.format('%.2f %.2f %.2f %.2f', p[1], p[2], x, y))
     "#);
-    assert_eq!(logs[0], "$-2i$ $-i$ $i$ $2i$");
+    assert_eq!(
+        logs[0],
+        "$\\displaystyle -2i$ $\\displaystyle -i$ $\\displaystyle i$ $\\displaystyle 2i$"
+    );
     assert_eq!(logs[1], "1.00 -1.00 1.00 -1.00");
 }
 

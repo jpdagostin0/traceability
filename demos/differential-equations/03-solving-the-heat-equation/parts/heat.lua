@@ -56,13 +56,13 @@ end
 --- get_d1_equation: dT/dt (x, t) = alpha * d2T/dx2 (x, t), in four parts.
 function H.d1_equation(opts)
   return H.tex('{\\partial T \\over \\partial {t}}({x}, {t})', '=', '\\alpha \\cdot',
-    '{\\partial^2 T \\over \\partial {x}^2}({x}, {t})', opts or { display = true })
+    '{\\partial^2 T \\over \\partial {x}^2}({x}, {t})', opts or {})
 end
 
 --- get_d1_equation_without_inputs.
 function H.d1_equation_without_inputs(opts)
   return H.tex('{\\partial T \\over \\partial {t}}', '=', '\\alpha \\cdot',
-    '{\\partial^2 T \\over \\partial {x}^2}', opts or { display = true })
+    '{\\partial^2 T \\over \\partial {x}^2}', opts or {})
 end
 
 -- Glyph widths of a live number, in units of the font size / 48.

@@ -33,7 +33,7 @@ return function(scene)
   scene:add(planes)
 
   local titles = m.VGroup(m.Tex('f(x) = e^{-x^2}', { font_size = 66 }),
-    m.Tex('F(x) = \\int_0^x e^{-t^2} dt', { display = true }))
+    m.Tex('F(x) = \\int_0^x e^{-t^2} dt'))
   for i = 1, 2 do titles[i]:next_to(planes[i], m.RIGHT) end
   local ad_word = m.Text('Antiderivative')
   ad_word:next_to(titles[2], m.UP, m.MED_LARGE_BUFF)

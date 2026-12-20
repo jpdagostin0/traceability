@@ -14,7 +14,7 @@ return function(scene)
   scene:section('Picturing the equation as a vector field', { source = 1331 })
   scene:clear()
   -- Equation
-  local equation = m.Tex('{d \\over dt}', '\\vec{\\textbf{v}}(t)', '=', 'M', '\\vec{\\textbf{v}}(t)', { display = true })
+  local equation = m.Tex('{d \\over dt}', '\\vec{\\textbf{v}}(t)', '=', 'M', '\\vec{\\textbf{v}}(t)')
   equation[2]:set_color(m.YELLOW)
   equation[4]:set_color(m.GREY_A)
   equation[5]:set_color(m.YELLOW)

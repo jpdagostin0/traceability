@@ -20,7 +20,7 @@ return function(scene)
   scene:wait(4)
   -- A general angular frequency omega.
   scene:section('Frequency omega', { source = 1885 })
-  local kw = { display = true }
+  local kw = {}
   local new = {
     L.tex('\\cos({w}{t})', kw), L.tex(lt_string('\\cos({w}{t})'), kw),
     L.tex('=' .. lt_string('\\left(\\frac{1}{2} e^{i{w}{t}} {+} \\frac{1}{2} e^{-i{w}{t}}\\right)'), kw),
@@ -59,7 +59,7 @@ return function(scene)
   }
   local mobs = {}
   for i, t in ipairs(steps) do
-    mobs[i] = L.tex(t, { display = true })
+    mobs[i] = L.tex(t)
     -- The first steps run past the zoomed-out frame's left edge (x = -8) in
     -- MathJax's wider glyphs: shrink just those to fit.
     local room = lower_arrow:get_left()[1] - m.MED_SMALL_BUFF - (-8 + 0.2)
@@ -100,7 +100,7 @@ return function(scene)
     'X = \\frac{{s}}{{w}^2 + {s}^2}',
   }
   local col = m.VGroup()
-  for _, t in ipairs(ibp) do col:add(L.tex(t, { font_size = 30, display = true })) end
+  for _, t in ipairs(ibp) do col:add(L.tex(t, { font_size = 30 })) end
   col:arrange(m.DOWN, 0.35, { aligned_edge = m.LEFT })
   col:to_edge(m.LEFT, m.LARGE_BUFF)
   local randy = m.Randolph({ height = 2 }):to_corner(m.DR)

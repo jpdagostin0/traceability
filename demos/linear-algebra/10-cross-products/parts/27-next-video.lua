@@ -10,7 +10,8 @@ return function(scene)
   scene:clear()
   C.flat(scene)
   C.title_and_screen(scene, 'Next video: Cross products in the \\\\ light of linear transformations',
-    { height = 1.2, buff = m.MED_SMALL_BUFF / 2 })
+    { height = 1.2, buff = m.MED_SMALL_BUFF / 2,
+      card = 'Cross products in the light \\\\ of linear transformations' })
   -- Room for the narration's closing words.
   scene:wait(17)
   scene:section('An elegant piece of math', { source = 507 })

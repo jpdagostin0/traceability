@@ -101,11 +101,11 @@ fn a_trailing_caret_takes_the_next_part_as_its_script() {
 }
 
 #[test]
-fn tex_typesets_in_display_style_on_request() {
+fn tex_typesets_in_display_style_unless_told_not_to() {
     let logs = run(r#"
-        local one = m.Tex('\\frac{1}{2}', { display = true })
-        local parts = m.Tex('{1', '\\over', '2}', { display = true })
-        local plain = m.Tex('{1', '\\over', '2}')
+        local one = m.Tex('\\frac{1}{2}')
+        local parts = m.Tex('{1', '\\over', '2}')
+        local plain = m.Tex('{1', '\\over', '2}', { display = false })
         print(one.text:find('^%$\\displaystyle ') ~= nil, parts[1].text:find('^%$\\displaystyle ') ~= nil,
           plain[1].text:find('displaystyle') == nil)
         function pipeline.draw() end

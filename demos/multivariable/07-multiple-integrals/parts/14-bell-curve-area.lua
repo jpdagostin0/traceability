@@ -42,8 +42,8 @@ return function(scene)
   scene:wait()
 
   -- Show integral
-  local integral = C.row(C.ctex('\\int_{-\\infty}^\\infty', { display = true }), C.ctex('e^{-{x}^2}', { display = true }),
-    C.ctex('d{x}', { display = true }))
+  local integral = C.row(C.ctex('\\int_{-\\infty}^\\infty'), C.ctex('e^{-{x}^2}'),
+    C.ctex('d{x}'))
   integral:to_edge(m.UP)
   local int_sign, int_body, int_dx = integral[1], integral[2], integral[3]
   local area = axes:get_area_under_graph(graph, { x_range = { -4, 4 } }):set_fill(m.BLUE, 0.5):set_stroke(nil, 0)

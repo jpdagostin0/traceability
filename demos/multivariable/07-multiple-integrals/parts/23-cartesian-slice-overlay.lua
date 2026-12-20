@@ -13,7 +13,7 @@ local G = require 'parts.gauss'
 local C = require 'parts.common'
 
 local function T(tex)
-  return C.ctex(tex, { font_size = 48, display = true },
+  return C.ctex(tex, { font_size = 48 },
     { ['{x}'] = '#58C4DD', ['{y}'] = '#FFFF00', ['C'] = '#FC6255' })
 end
 

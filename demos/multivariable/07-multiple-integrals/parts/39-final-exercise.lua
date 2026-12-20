@@ -14,7 +14,7 @@ local kw = { ['I_n'] = '#FFFF00', ['I_1'] = '#FFFF00', ['I_2'] = '#FFFF00', ['I_
   ['C_{n - 2}'] = '#5CD0B3', ['{r}'] = '#58C4DD' }
 
 local function L(text) return m.TexText(text, { font_size = 30 }) end
-local function M(tex) return C.ctex(tex, { font_size = 30, display = true }, kw) end
+local function M(tex) return C.ctex(tex, { font_size = 30 }, kw) end
 -- Inline math in the text lines gets the same colours.
 local function colour(text)
   return (text:gsub('%$(.-)%$', function(math_part) return '$' .. C.colorize(math_part, kw) .. '$' end))

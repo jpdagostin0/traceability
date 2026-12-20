@@ -13,7 +13,7 @@ return function(scene)
   local words = m.TexText('takes less to\\\\ remember than')
   local a, b, c = C.tc(m.MAROON_A, 'a'), C.tc(m.MAROON_B, 'b'), C.tc(m.MAROON_C, 'c')
   local form2 = m.Tex('\\frac{-' .. b .. ' \\pm \\sqrt{\\,' .. b .. '^2 - 4' .. a .. c .. '}}{2' .. a .. '}',
-    { font_size = 72, display = true })
+    { font_size = 72 })
   local group = m.VGroup(form1, words, form2)
   group:arrange(m.DOWN, 1.5)
   scene:add(form1)

@@ -15,9 +15,9 @@ return function(scene)
   local titles = m.VGroup(m.Text('Laplace Transform'), m.Text('Fourier Transform'))
   local xi = L.hex(m.RED)
   local formulas = m.VGroup(
-    L.tex('F({s}) = \\int_0^\\infty f({t}) e^{-{s}{t}} d{t}', { display = true, font_size = 44 }),
+    L.tex('F({s}) = \\int_0^\\infty f({t}) e^{-{s}{t}} d{t}', { font_size = 44 }),
     L.tex('\\hat f(\\textcolor{' .. xi .. '}{\\xi}) = \\int_{-\\infty}^{\\infty} f({t}) e^{-2\\pi i \\textcolor{' .. xi .. '}{\\xi} {t}} d{t}',
-      { display = true, font_size = 44 })
+      { font_size = 44 })
   )
   for i, sign in ipairs({ -1, 1 }) do
     titles[i]:move_to(m.vec(sign * 3.55, 2, 0))

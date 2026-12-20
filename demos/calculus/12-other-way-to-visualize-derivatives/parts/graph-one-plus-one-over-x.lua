@@ -21,7 +21,7 @@ function G.setup(scene)
 end
 
 function G.add_title(s)
-  local title = m.Tex('\\text{Solve: }', '1 + \\frac{1}{x}', '=', 'x', { display = true })
+  local title = m.Tex('\\text{Solve: }', '1 + \\frac{1}{x}', '=', 'x')
   title[4]:set_color(G.identity_graph_color)
   title[2]:set_color(G.func_graph_color)
   title:to_corner(m.UL)

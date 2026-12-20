@@ -15,7 +15,7 @@ return function(scene)
   scene:section('Combinations: cos t again', { source = 1569 })
   scene:clear()
   L.flat(scene)
-  local kw = { display = true }
+  local kw = {}
   local cos_t = L.tex('\\cos({t})', kw):to_corner(m.UL, m.LARGE_BUFF)
   local arrow = m.Arrow(m.ORIGIN, 1.5 * m.RIGHT, { buff = 0, stroke_width = 4 }):next_to(cos_t, m.RIGHT)
   local fancy_L = m.Tex('\\mathcal{L}'):next_to(arrow, m.UP, m.SMALL_BUFF)
@@ -39,7 +39,7 @@ return function(scene)
   scene:section('Two pieces', { source = 1599 })
   local side_eq = m.Tex('=', { font_size = 72 }):rotate(math.pi / 2):next_to(split_inside, m.DOWN, m.MED_LARGE_BUFF)
   local outside = L.row({ '\\frac{1}{2}', lt_string('e^{i{t}}'), '+', '\\frac{1}{2}', lt_string('e^{-i{t}}') },
-    { display = true, buff = 0.15 })
+    { buff = 0.15 })
   outside:next_to(side_eq, m.DOWN, m.MED_LARGE_BUFF)
   outside:shift_onto_screen()
   scene:play(m.Write(side_eq), m.TransformFromCopy(split_inside, m.VGroup(outside[2], outside[3], outside[5])), { run_time = 2 })
@@ -69,7 +69,7 @@ return function(scene)
   -- Collapse to poles.
   scene:section('Collapse to poles', { source = 1628 })
   local pole_sum = L.row({ '\\frac{1}{2}', '\\frac{1}{{s} - i}', '+', '\\frac{1}{2}', '\\frac{1}{{s} + i}' },
-    { font_size = 60, display = true, buff = 0.15 })
+    { font_size = 60, buff = 0.15 })
   pole_sum:move_to(outside):shift(0.2 * m.LEFT)
   local r1 = m.SurroundingRectangle(outside[2], { color = m.TEAL, stroke_width = 2 })
   scene:play(m.Create(r1))

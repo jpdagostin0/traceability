@@ -17,10 +17,10 @@ return function(scene)
   local staging = m.TeacherStudents(scene)
   scene:add(staging.creatures)
   local solution_p1 = m.Tex('\\theta(t) = 2\\text{am}\\left(\\frac{\\sqrt{2g + Lc_1} (t + c_2)}{2\\sqrt{L}}, ' ..
-    '\\frac{4g}{2g + Lc_1}\\right)', { display = true }):to_corner(m.UL)
+    '\\frac{4g}{2g + Lc_1}\\right)'):to_corner(m.UL)
   local solution_p2 = m.Tex('c_1, c_2 = \\text{Constants depending on initial conditions}'):set_color(m.GREY_B):scale(0.75)
   solution_p2:next_to(solution_p1, m.DOWN):align_to(solution_p1, m.LEFT)
-  local solution_p3 = m.Tex('\\text{am}(u, k) = \\int_0^u \\text{dn}(v, k)\\,dv', { display = true })
+  local solution_p3 = m.Tex('\\text{am}(u, k) = \\int_0^u \\text{dn}(v, k)\\,dv')
   solution_p3:next_to(solution_p2, m.DOWN, m.MED_LARGE_BUFF):align_to(solution_p1, m.LEFT)
   local name = m.TexText('(Jacobi amplitude function)'):scale(0.75):set_color(m.GREY_B):next_to(solution_p3, m.RIGHT)
   scene:play(m.FadeIn(solution_p1, { shift = m.DOWN }))
@@ -81,7 +81,7 @@ return function(scene)
   local function eq(i, j, k)
     return m.Tex('{d^2' .. x[i] .. ' \\over dt^2} = G\\left({m_' .. j .. '(' .. x[j] .. ' - ' .. x[i] .. ') \\over ||' ..
       x[j] .. ' - ' .. x[i] .. '||^3} + {m_' .. k .. '(' .. x[k] .. ' - ' .. x[i] .. ') \\over ||' .. x[k] .. ' - ' ..
-      x[i] .. '||^3}\\right)', { display = true })
+      x[i] .. '||^3}\\right)')
   end
   local equations = m.VGroup(eq(1, 2, 3), eq(2, 3, 1), eq(3, 1, 2)):arrange(m.DOWN, m.LARGE_BUFF)
   if equations:get_height() > 7.5 then equations:set_height(7.5) end

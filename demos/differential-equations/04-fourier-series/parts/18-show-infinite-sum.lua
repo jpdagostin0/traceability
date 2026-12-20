@@ -32,7 +32,7 @@ end
 --- `get_infinite_sum`: 4/pi ( cos(1 pi x)/1 - cos(3 pi x)/3 + ... ).
 local function infinite_sum()
   local s = m.Tex('{4 \\over \\pi}', '\\Big(', '{\\cos(1\\pi x) \\over 1}', '-', '{\\cos(3\\pi x) \\over 3}', '+',
-    '{\\cos(5\\pi x) \\over 5}', '-', '{\\cos(7\\pi x) \\over 7}', '+', '\\cdots', '\\Big)', { display = true })
+    '{\\cos(5\\pi x) \\over 5}', '-', '{\\cos(7\\pi x) \\over 7}', '+', '\\cdots', '\\Big)')
   local idx = { { 3 }, { 4, 5 }, { 6, 7 }, { 8, 9 } }
   s.terms = m.VGroup()
   for k, list in ipairs(idx) do
@@ -50,7 +50,7 @@ end
 --- `get_step_func_definition`: = { 1 if x < 0.5, 0 if x = 0.5, -1 if x > 0.5.
 local function step_def()
   local body = m.Tex('= \\begin{cases} 1 & \\text{if } x < 0.5 \\\\ 0 & \\text{if } x = 0.5 \\\\ -1 & '
-    .. '\\text{if } x > 0.5 \\end{cases}', { display = true })
+    .. '\\text{if } x > 0.5 \\end{cases}')
   return body
 end
 
@@ -147,7 +147,7 @@ return function(scene)
   number_line:move_to(m.DOWN * 2)
   number_line:add_numbers({ 0, 0.5, 1 }, { font_size = 26 })
   local num_sum = m.Tex('{1 \\over 1}', '-{1 \\over 3}', '+{1 \\over 5}', '-{1 \\over 7}', '+{1 \\over 9}',
-    '-{1 \\over 11}', '+\\cdots', '= {\\pi \\over 4}', { display = true })
+    '-{1 \\over 11}', '+\\cdots', '= {\\pi \\over 4}')
   num_sum:move_to(m.UP)
   local copies = {}
   for k = 1, 4 do copies[#copies + 1] = m.TransformFromCopy(inf_sum.terms[k], num_sum[k]) end
@@ -188,7 +188,7 @@ return function(scene)
   end)
   local pi_tip = m.Polygon(number_line:n2p(PI / 4) + m.vec(0, -0.05, 0), number_line:n2p(PI / 4) + m.vec(-0.12, -0.27, 0),
     number_line:n2p(PI / 4) + m.vec(0.12, -0.27, 0), { fill_color = m.WHITE, fill_opacity = 1, stroke_width = 0 })
-  local pi_label = m.Tex('{\\pi \\over 4} = 0.7854', { display = true }):scale(0.8)
+  local pi_label = m.Tex('{\\pi \\over 4} = 0.7854'):scale(0.8)
   pi_label:next_to(pi_tip, m.DOWN, m.MED_SMALL_BUFF, m.LEFT)
   scene:play(m.LaggedStartMap(m.FadeIn, m.VGroup(brace, tip, decimal, term_count)), m.FadeIn(pi_tip), m.FadeIn(pi_label))
   local marks = m.VGroup()

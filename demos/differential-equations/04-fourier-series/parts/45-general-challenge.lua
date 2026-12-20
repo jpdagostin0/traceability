@@ -19,12 +19,11 @@ return function(scene)
   local words1 = m.TexText('In some texts, for a function $f$ on the input range $[0, 1]$,\\\\'
     .. 'its Fourier series is presented like this:')
   local f1 = m.Tex('f(' .. t .. ') = {a_0 \\over 2} + \\sum_{n = 1}^{\\infty} \\big( a_' .. n .. ' \\cos\\left(' .. n
-    .. ' \\cdot 2\\pi ' .. t .. '\\right) + b_' .. n .. ' \\sin\\left(' .. n .. ' \\cdot 2\\pi ' .. t .. '\\right) \\big)',
-    { display = true })
+    .. ' \\cdot 2\\pi ' .. t .. '\\right) + b_' .. n .. ' \\sin\\left(' .. n .. ' \\cdot 2\\pi ' .. t .. '\\right) \\big)')
   local words2 = m.TexText('where')
   local f2 = m.Tex('\\begin{aligned} a_' .. n .. ' &= 2\\int_0^1 f(' .. t .. ')\\cos\\left(' .. n .. ' \\cdot 2\\pi ' .. t
     .. '\\right) ' .. dt .. '\\\\ b_' .. n .. ' &= 2\\int_0^1 f(' .. t .. ')\\sin\\left(' .. n .. ' \\cdot 2\\pi ' .. t
-    .. '\\right) ' .. dt .. '\\end{aligned}', { display = true })
+    .. '\\right) ' .. dt .. '\\end{aligned}')
   local words3 = m.TexText('How is this the same as what we just did?')
   local prompt = m.VGroup(words1, f1, words2, f2, words3)
   prompt:arrange(m.DOWN, m.MED_LARGE_BUFF)

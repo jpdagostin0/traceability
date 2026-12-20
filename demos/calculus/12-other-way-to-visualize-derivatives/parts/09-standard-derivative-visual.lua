@@ -74,7 +74,7 @@ return function(scene)
       { dx = 0.01, secant_line_length = 4, include_secant_line = true }).secant_line
   end
   local slope_line = get_slope_line()
-  local deriv_label = m.Tex('\\frac{df}{dx}(x) =', '\\text{Slope}', '=', { display = true })
+  local deriv_label = m.Tex('\\frac{df}{dx}(x) =', '\\text{Slope}', '=')
   deriv_label[2]:set_color(slope_line:get_color())
   deriv_label:next_to(slope_line, m.UP)
   local function slope_decimal_at(x)

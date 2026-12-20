@@ -17,7 +17,7 @@ local DLHS = '{d \\over dt} e^{tM}' .. V0
 
 local function row(terms)
   local g = m.VGroup()
-  for _, t in ipairs(terms) do g:add(m.Tex(t, { display = true })) end
+  for _, t in ipairs(terms) do g:add(m.Tex(t)) end
   g:arrange(m.RIGHT, 0.12)
   g:set_width(m.FRAME_WIDTH - 2)
   if g:get_height() > 1.0 then g:set_height(1.0) end
@@ -79,7 +79,7 @@ return function(scene)
   scene:clear()
   -- Show claim
   local solution = m.Tex('\\vec{\\textbf{v}}(t) = e^{Mt}' .. V0)
-  local equation = m.Tex('{d \\over dt} \\vec{\\textbf{v}}(t) = M \\vec{\\textbf{v}}(t)', { display = true })
+  local equation = m.Tex('{d \\over dt} \\vec{\\textbf{v}}(t) = M \\vec{\\textbf{v}}(t)')
   local claim_arrow = m.Arrow(m.LEFT * 0.75, m.RIGHT * 0.75, { buff = 0 })
   local top_line = m.VGroup(solution, claim_arrow, equation)
   top_line:arrange(m.RIGHT, m.MED_LARGE_BUFF)

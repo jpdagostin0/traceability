@@ -40,7 +40,7 @@ return function(scene)
 
   -- PDE content.
   local pde = m.Tex('\\frac{\\partial T}{\\partial t}(x, y, t) = \\frac{\\partial^2 T}{\\partial x^2}(x, y, t)' ..
-    ' + \\frac{\\partial^2 T}{\\partial y^2}(x, y, t)', { display = true })
+    ' + \\frac{\\partial^2 T}{\\partial y^2}(x, y, t)')
   pde:set_width(frames[2]:get_width() - m.MED_LARGE_BUFF)
   pde:next_to(frames[2]:get_top(), m.DOWN)
   local multi_input = m.TexText('Multiple inputs'):next_to(frames[2]:get_bottom(), m.UP)

@@ -15,7 +15,7 @@ return function(scene)
   local func_tex = G.formula_mob
 
   scene:section('Computing the partial derivative in y', { source = 265 })
-  local question = G.hud('{\\partial f \\over \\partial y}', '(-1, 1)', { display = true, font_size = 40 })
+  local question = G.hud('{\\partial f \\over \\partial y}', '(-1, 1)', { font_size = 40 })
   question[1]:set_color(G.Y_COLOR)
   question:move_to({ -3.3, 1.6, 0 })
   scene:move_camera(G.camera_right(1.6, { theta = -30 * G.DEG, run_time = 2, added_anims = { m.Write(question[1]), m.FadeOut(G.x_plane_label) } }))

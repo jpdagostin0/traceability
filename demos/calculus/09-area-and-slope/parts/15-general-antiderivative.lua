@@ -38,7 +38,7 @@ local function play(scene, opts)
   local antideriv_graph = axes:get_graph(G.antiderivative, { color = m.YELLOW, x_range = { axes.x_axis.x_min, x_max } })
   local antideriv_graph_label = axes:get_graph_label(antideriv_graph, 'F(x)', { x_val = x_max, direction = m.RIGHT })
   antideriv_graph_label:shift_onto_screen()
-  local deriv = m.Tex('{dF', '\\over', 'dx}', '(x)', '=', 'f(x)', { display = true })
+  local deriv = m.Tex('{dF', '\\over', 'dx}', '(x)', '=', 'f(x)')
   deriv:set_color_by_tex('dF', m.YELLOW)
   deriv:set_color_by_tex('f(x)', m.BLUE)
   deriv:next_to(antideriv_graph_label, m.DOWN, m.MED_LARGE_BUFF, m.LEFT)
@@ -51,7 +51,7 @@ local function play(scene, opts)
 
   -- show_average_in_terms_of_F
   if not opts.skip then scene:section('F(b) minus F(a)', { source = 591 }) end
-  local new_fraction = m.Tex('=', '{F', '(', 'b', ')', '-', 'F', '(', 'a', ')', '\\over', 'b', '-', 'a}', { display = true })
+  local new_fraction = m.Tex('=', '{F', '(', 'b', ')', '-', 'F', '(', 'a', ')', '\\over', 'b', '-', 'a}')
   new_fraction:set_color_by_tex('a', g.bound_colors[1])
   new_fraction:set_color_by_tex('b', g.bound_colors[2])
   new_fraction:set_color_by_tex('F', m.YELLOW)

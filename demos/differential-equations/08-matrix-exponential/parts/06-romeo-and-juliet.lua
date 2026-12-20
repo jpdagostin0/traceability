@@ -54,8 +54,8 @@ return function(scene)
 
   -- Juliet's rule
   scene:section("Juliet's rule", { source = 423 })
-  local juliet_eq = m.Tex('{dx \\over dt}', '=', '-', 'y(t)', { display = true })
-  local romeo_eq = m.Tex('{dy \\over dt}', '=', 'x(t)', { display = true })
+  local juliet_eq = m.Tex('{dx \\over dt}', '=', '-', 'y(t)')
+  local romeo_eq = m.Tex('{dy \\over dt}', '=', 'x(t)')
   local equations = m.VGroup(juliet_eq, romeo_eq)
   juliet_eq:next_to(scale_labels[1], m.UR)
   juliet_eq:shift(m.UP * 0.5)

@@ -12,6 +12,8 @@
 -- so the scene keeps the video's pace and the narration (the video's
 -- captions) stays with the pictures.
 local m = require 'manim'
+-- Made with 2020+ manim: TeacherStudentsScene's frame is GREY_E.
+m.config.teacher_students_background = m.GREY_E
 
 local scene = m.Scene({ title = "The physics of Euler's formula", fit = 'contain' })
 scene:describe("A port of 3Blue1Brown's prelude to the Laplace transform: e^{st} read as motion whose "

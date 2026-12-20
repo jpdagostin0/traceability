@@ -28,10 +28,28 @@ local function shallow_copy(t)
   return c
 end
 
---- An entry as TeX: numbers formatted like manim (integers without decimals).
-local function tex_entry(v, config)
-  if type(v) == 'number' then v = M.format_number(v, config.num_decimal_places) end
+--- An entry as TeX: numbers as manim's `str()` of numpy's array prints
+--- them (`0.5`, and `-3.0` when `float`: the matrix holds a non-integer).
+local function tex_entry(v, config, float)
+  if type(v) == 'number' then
+    if config.num_decimal_places then
+      v = M.format_number(v, config.num_decimal_places)
+    else
+      v = M.py_str(v, float)
+    end
+  end
   return M.Tex(tostring(v), config)
+end
+
+--- Whether a numeric entry of `rows` is not a whole number: numpy then makes
+--- every entry a float (manim's Matrix through 2021 went through np.array).
+local function holds_float(rows)
+  for _, row in ipairs(rows) do
+    for _, v in ipairs(row) do
+      if type(v) == 'number' and v ~= math.floor(v) then return true end
+    end
+  end
+  return false
 end
 
 --- One bracket: a vertical stroke at `x` with arms reaching `inner`.
@@ -48,7 +66,13 @@ end
 function M.Matrix(matrix, opts)
   opts = opts or {}
   local rows = rows_of(matrix)
-  local to_mob = opts.element_to_mobject or tex_entry
+  local to_mob = opts.element_to_mobject
+  if not to_mob then
+    -- `opts.numpy_floats = false`: whole numbers stay integers next to
+    -- decimals, as manimgl's Matrix (str per element) prints them.
+    local float = opts.numpy_floats ~= false and holds_float(rows)
+    to_mob = function(v, config) return tex_entry(v, config, float) end
+  end
   local config = opts.element_to_mobject_config or {}
   local v_buff, h_buff = opts.v_buff or 0.8, opts.h_buff or 1.3
   local corner = tovec(opts.element_alignment_corner or M.DR)

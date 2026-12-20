@@ -16,7 +16,7 @@ return function(scene)
   local function arrow_with(char, direction, rotate)
     local arrow = m.Vector(m.RIGHT * 1.5, { color = m.WHITE })
     if rotate then arrow:rotate(-math.pi / 2) end
-    local label = H.tex('{\\partial \\over \\partial {' .. char .. '}}', { display = true }):scale(0.7)
+    local label = H.tex('{\\partial \\over \\partial {' .. char .. '}}'):scale(0.7)
     label:next_to(arrow:get_center(), direction)
     return m.VGroup(arrow, label)
   end

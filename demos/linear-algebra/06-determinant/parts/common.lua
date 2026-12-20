@@ -29,10 +29,23 @@ function C.inv2(a)
   return { { a[2][2] / d, -a[1][2] / d }, { -a[2][1] / d, a[1][1] / d } }
 end
 
---- A number as manim's str() wrote it: integers without decimals.
-function C.num(v)
-  if math.abs(v - math.floor(v + 0.5)) < 1e-9 then return string.format('%d', math.floor(v + 0.5)) end
-  return (string.format('%.2f', v):gsub('0+$', ''))
+--- A number as manim's str() wrote it: integers without decimals, else
+--- Python's float str (`0.5`); `float` keeps `.0` on a whole number (numpy's
+--- det of a matrix with decimals is never exactly whole: `3.0`).
+function C.num(v, float)
+  if math.abs(v - math.floor(v + 0.5)) < 1e-9 then
+    v = math.floor(v + 0.5)
+    return float and (string.format('%d', v) .. '.0') or string.format('%d', v)
+  end
+  return m.py_str(v)
+end
+
+--- Whether a matrix holds a non-integer entry.
+function C.has_float(t)
+  for _, row in ipairs(t) do
+    for _, v in ipairs(row) do if v ~= math.floor(v) then return true end end
+  end
+  return false
 end
 
 --- The Matrix mobject of a transposed matrix, columns in the basis colours.
@@ -148,7 +161,7 @@ function C.name_determinant(scene, cfg)
   local area_label = m.Tex('A')
   area_label:move_to(scene.square)
   local det = C.det2(t)
-  local det_str = C.num(det)
+  local det_str = C.num(det, C.has_float(t))
   local area_label_target = m.Tex(det_str, '\\cdot', 'A')
   if det < 1 and det > 0 then area_label_target:scale(det) end
   scene:add_moving_mobject(area_label, area_label_target)

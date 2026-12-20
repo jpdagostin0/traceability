@@ -9,7 +9,7 @@ return function(scene)
   scene:section('Complicated systems', { source = 78 })
   scene:clear()
   local system = m.VGroup(
-    m.Tex('\\dfrac{1}{1-e^{2x-3y+4z}} = 1', { display = true }),
+    m.Tex('\\dfrac{1}{1-e^{2x-3y+4z}} = 1'),
     m.Tex('\\sin(xy) + z^2 = \\sqrt{y}'),
     m.Tex('x^2 + y^2 = e^{-z}')
   )

@@ -80,7 +80,7 @@ return function(scene)
   end)
 
   local ode = m.Tex('{d\\textcolor{' .. Y_HEX .. '}{f} \\over dt}(t)', '=', '\\textcolor{' .. G_HEX .. '}{-0.2}',
-    '\\cdot \\textcolor{' .. Y_HEX .. '}{f}(t)', { display = true })
+    '\\cdot \\textcolor{' .. Y_HEX .. '}{f}(t)')
   ode:to_edge(m.UP)
 
   scene:add(y_axis, tip_group, randy, ode)
@@ -117,7 +117,7 @@ return function(scene)
   eq:next_to(ode[2], m.DOWN, m.LARGE_BUFF)
   local exp_target = exp_tex:copy()
   exp_target:next_to(eq, m.LEFT)
-  local d_dt = m.Tex('{d \\over dt}', { display = true })
+  local d_dt = m.Tex('{d \\over dt}')
   d_dt:next_to(exp_target, m.LEFT)
   local const = m.Tex('-0.2', { color = m.GREEN })
   const:next_to(eq, m.RIGHT)

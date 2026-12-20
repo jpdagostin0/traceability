@@ -13,7 +13,7 @@ local G = require 'parts.graph'
 
 return function(scene)
   scene:section('A slope a bit more than one', { source = 325 })
-  local card = G.hud('{\\partial f \\over \\partial y}(-1, 1) \\approx 1.54', { display = true, font_size = 34 })
+  local card = G.hud('{\\partial f \\over \\partial y}(-1, 1) \\approx 1.54', { font_size = 34 })
   G.card_place(card)
   card:add_background_rectangle()
   scene:play(m.FadeOut(G.py_work), m.ReplacementTransform(m.VGroup(G.py_question, G.py_result), card),

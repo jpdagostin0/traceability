@@ -23,9 +23,8 @@ return function(scene)
 
   local G, R, M = m.GREEN, m.RED, m.MAROON_B
   local frac = m.Tex('{(' .. col(G, '2') .. ')(' .. col(M, '2') .. ') - (' .. col(M, '4') .. ')(' .. col(G, '0')
-    .. ') \\over (' .. col(G, '2') .. ')(' .. col(R, '1') .. ') - (' .. col(R, '-1') .. ')(' .. col(G, '0') .. ')}',
-    { display = true })
-  local group = m.VGroup(m.Tex('='), frac, m.Tex('= \\frac{4}{2}', { display = true }), m.Tex('= 2'))
+    .. ') \\over (' .. col(G, '2') .. ')(' .. col(R, '1') .. ') - (' .. col(R, '-1') .. ')(' .. col(G, '0') .. ')}')
+  local group = m.VGroup(m.Tex('='), frac, m.Tex('= \\frac{4}{2}'), m.Tex('= 2'))
   group:arrange(m.RIGHT)
   group:add_to_back(m.BackgroundRectangle(group, { fill_opacity = 0.9 }))
   group:set_width(math.min(group:get_width(), 6.4))

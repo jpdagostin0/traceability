@@ -25,12 +25,11 @@ return function(scene)
 
   scene:section('An exact solution', { source = 590 })
   scene:play(m.FadeOut(words))
-  local sol = m.Tex(C.THETA .. '(t) = 2\\arcsin\\Big(k\\, \\mathrm{sn}\\big(K(k) - \\sqrt{g/L}\\,t;\\; k\\big)\\Big)',
-    { display = true })
+  local sol = m.Tex(C.THETA .. '(t) = 2\\arcsin\\Big(k\\, \\mathrm{sn}\\big(K(k) - \\sqrt{g/L}\\,t;\\; k\\big)\\Big)')
   local kdef = m.Tex('k = \\sin(\\theta_0 / 2)')
-  local K = m.Tex('K(k) = \\int_0^{\\pi/2} {d\\phi \\over \\sqrt{1 - k^2 \\sin^2\\phi}}', { display = true })
+  local K = m.Tex('K(k) = \\int_0^{\\pi/2} {d\\phi \\over \\sqrt{1 - k^2 \\sin^2\\phi}}')
   local sn = m.Tex('\\mathrm{sn}(u; k) = \\sin\\phi, \\quad u = \\int_0^{\\phi} {d\\varphi \\over ' ..
-    '\\sqrt{1 - k^2\\sin^2\\varphi}}', { display = true })
+    '\\sqrt{1 - k^2\\sin^2\\varphi}}')
   local group = m.VGroup(sol, kdef, K, sn):arrange(m.DOWN, m.MED_LARGE_BUFF)
   if group:get_width() > 13 then group:set_width(13) end
   scene:play(m.FadeIn(sol, { shift = m.UP }))

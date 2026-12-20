@@ -14,9 +14,8 @@ return function(scene, ctx)
   scene:section('Plug in: x', { source = 619 })
   local G, R, M = m.GREEN, m.RED, m.MAROON_B
   local frac = m.Tex('{(' .. col(M, '4') .. ')(' .. col(R, '1') .. ') - (' .. col(R, '-1') .. ')(' .. col(M, '2')
-    .. ') \\over (' .. col(G, '2') .. ')(' .. col(R, '1') .. ') - (' .. col(R, '-1') .. ')(' .. col(G, '0') .. ')}',
-    { display = true })
-  local group = m.VGroup(m.Tex('='), frac, m.Tex('= \\frac{6}{2}', { display = true }))
+    .. ') \\over (' .. col(G, '2') .. ')(' .. col(R, '1') .. ') - (' .. col(R, '-1') .. ')(' .. col(G, '0') .. ')}')
+  local group = m.VGroup(m.Tex('='), frac, m.Tex('= \\frac{6}{2}'))
   group:arrange(m.RIGHT)
   group:add_to_back(m.BackgroundRectangle(group, { fill_opacity = 0.9 }))
   group:set_width(math.min(group:get_width(), 6.4))

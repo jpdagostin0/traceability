@@ -45,7 +45,7 @@ return function(scene, b)
 
   -- show_four_derivatives: each edge's factor.
   local function on_edge(tex, color, line, dir)
-    return m.Tex(tex, { display = true, font_size = 40, color = color }):next_to(line:get_center(), dir, 0.12)
+    return m.Tex(tex, { font_size = 40, color = color }):next_to(line:get_center(), dir, 0.12)
   end
   local derivs = m.VGroup(
     on_edge(B.DXDT_TEX, B.X_COLOR, tx, m.UL), on_edge(B.DYDT_TEX, B.Y_COLOR, ty, m.DL),

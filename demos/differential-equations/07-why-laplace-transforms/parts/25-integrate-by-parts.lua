@@ -13,7 +13,7 @@ return function(scene)
   local ibp_rule = m.VGroup(m.Text('Integration by parts: '),
     m.Tex('\\int {\\textcolor{' .. C.hex(m.PINK) .. '}{u}}\\, d{\\textcolor{' .. C.hex(m.RED) .. '}{v}} = ' ..
       '{\\textcolor{' .. C.hex(m.PINK) .. '}{u}}{\\textcolor{' .. C.hex(m.RED) .. '}{v}} - \\int ' ..
-      '{\\textcolor{' .. C.hex(m.RED) .. '}{v}}\\, d{\\textcolor{' .. C.hex(m.PINK) .. '}{u}}', { display = true }))
+      '{\\textcolor{' .. C.hex(m.RED) .. '}{v}}\\, d{\\textcolor{' .. C.hex(m.PINK) .. '}{u}}'))
   ibp_rule:arrange(m.RIGHT, 0.5):to_edge(m.UP, 0.5)
   local lines = m.VGroup(
     C.dtex("\\mathcal{L}\\big\\{f'(@t)\\big\\}", " = \\int_0^\\infty f'(@t) e^{-@s@t} d@t"),

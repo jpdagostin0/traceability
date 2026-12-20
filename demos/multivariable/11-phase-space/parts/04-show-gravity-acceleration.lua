@@ -26,7 +26,7 @@ return function(scene)
   scene:play(field:animate({ rate_func = m.there_and_back, run_time = 2 }):set_opacity(1))
 
   -- show_g_value
-  local g_eq = m.Tex('-9.8', '{\\text{m/s}', '\\over', '\\text{s}}', { display = true })
+  local g_eq = m.Tex('-9.8', '{\\text{m/s}', '\\over', '\\text{s}}')
   g_eq:scale(2):center()
   local num, ms, per, s = g_eq[1], g_eq[2], g_eq[3], g_eq[4]
   scene:add(num)

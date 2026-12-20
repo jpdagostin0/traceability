@@ -15,12 +15,12 @@ return function(scene)
   -- sit on the terms).
   local function row(...)
     local g = m.VGroup()
-    for _, t in ipairs({ ... }) do g:add(H.tex(t, { display = true })) end
+    for _, t in ipairs({ ... }) do g:add(H.tex(t)) end
     return g:arrange(m.RIGHT, 0.15)
   end
   local pde = row('{\\partial T \\over \\partial {t}}', '=', '\\alpha \\cdot', '{\\partial^2 T \\over \\partial {x}^2}')
   pde:to_edge(m.UP)
-  local new_rhs = H.tex('= -\\alpha \\cdot T', { display = true })
+  local new_rhs = H.tex('= -\\alpha \\cdot T')
   local top = m.VGroup(pde:copy(), new_rhs):arrange(m.RIGHT, 0.2)
   top:center():to_edge(m.UP)
   local pde_target = top[1]
@@ -52,7 +52,7 @@ return function(scene)
   local arrow1 = m.Arrow(m.ORIGIN, m.vec(0.4, -1.15, 0), { buff = 0, color = m.WHITE })
   arrow1:next_to(eq2_exp:get_corner(m.DL), m.DOWN, m.MED_LARGE_BUFF)
   local function ddx_label(arrow)
-    local l = H.tex('{\\partial \\over \\partial {x}}', { display = true }):scale(0.7)
+    local l = H.tex('{\\partial \\over \\partial {x}}'):scale(0.7)
     l:next_to(arrow:point_from_proportion(0.8), m.UR, m.SMALL_BUFF)
     return l
   end
@@ -93,7 +93,7 @@ return function(scene)
   dt_arrow:flip(m.UP)
   dt_arrow:next_to(m.VGroup(arrow1, arrow2), m.LEFT, m.MED_LARGE_BUFF)
   dt_arrow:shift(m.LEFT * 1.2)
-  local dt_label = H.tex('{\\partial \\over \\partial {t}}', { display = true })
+  local dt_label = H.tex('{\\partial \\over \\partial {t}}')
   dt_label:next_to(dt_arrow:get_center(), m.UL, m.SMALL_BUFF)
   local rhs_copy = H.tex('\\sin\\left({x}\\right)', 'e^{-\\alpha {t}}')
   rhs_copy:next_to(dt_arrow:get_end(), m.DOWN)

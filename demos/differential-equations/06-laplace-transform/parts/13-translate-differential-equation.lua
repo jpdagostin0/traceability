@@ -16,7 +16,7 @@ return function(scene)
     tex = tex:gsub("x''%(t%)", '{\\textcolor{' .. L.hex(colors[3]) .. "}{x''(t)}}")
     tex = tex:gsub("x'%(t%)", '{\\textcolor{' .. L.hex(colors[2]) .. "}{x'(t)}}")
     tex = tex:gsub(' x%(t%)', ' {\\textcolor{' .. L.hex(colors[1]) .. '}{x(t)}}')
-    return L.tex(tex, { font_size = 50, display = true })
+    return L.tex(tex, { font_size = 50 })
   end
   local time_domain = m.Rectangle({ width = 15, height = 4, stroke_color = m.BLUE, stroke_width = 2,
     fill_color = m.BLACK, fill_opacity = 1 }):move_to(2 * m.UP)
@@ -30,10 +30,10 @@ return function(scene)
   scene:add(time_domain, time_label, s_domain, s_label)
   local lhs = ode("m x''(t) + \\mu x'(t) + k x(t) = F_0 \\cos({w} t)"):move_to(2 * m.UP)
   local rhs = {
-    L.tex('m {s}^2 X({s}) + \\mu {s} X({s}) + k X({s}) = \\frac{F_0 {s}}{{s}^2 + {w}^2}', { font_size = 46, display = true }),
-    L.tex('X({s}) \\left( m {s}^2 + \\mu {s} + k \\right) = \\frac{F_0 {s}}{{s}^2 + {w}^2}', { font_size = 46, display = true }),
+    L.tex('m {s}^2 X({s}) + \\mu {s} X({s}) + k X({s}) = \\frac{F_0 {s}}{{s}^2 + {w}^2}', { font_size = 46 }),
+    L.tex('X({s}) \\left( m {s}^2 + \\mu {s} + k \\right) = \\frac{F_0 {s}}{{s}^2 + {w}^2}', { font_size = 46 }),
     L.tex('X({s}) = \\frac{F_0 {s}}{\\left({s}^2 + {w}^2\\right) \\left( m {s}^2 + \\mu {s} + k \\right)}',
-      { font_size = 46, display = true }),
+      { font_size = 46 }),
   }
   for _, r in ipairs(rhs) do r:move_to(2 * m.DOWN) end
   local arrow = m.Arrow(lhs:get_bottom(), rhs[1]:get_top(), { buff = 0.4, stroke_width = 6 })

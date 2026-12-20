@@ -9,5 +9,5 @@ return function(scene)
   scene:section('Last video: dot products and duality', { source = 9 })
   scene:clear()
   C.flat(scene)
-  C.title_and_screen(scene, 'Last video: Dot products and duality')
+  C.title_and_screen(scene, 'Last video: Dot products and duality', { card = 'Dot products and duality' })
 end

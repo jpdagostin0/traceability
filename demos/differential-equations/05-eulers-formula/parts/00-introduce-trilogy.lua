@@ -12,7 +12,7 @@ return function(scene)
   C.fresh(scene)
   local y = C.c(m.YELLOW, 's')
   local laplace = m.Tex('F(' .. y .. ')', '=', '\\int_0^\\infty', 'f(t)', 'e^{-' .. y .. 't}', 'dt',
-    { font_size = 72, display = true })
+    { font_size = 72 })
   local name = m.Text('Laplace Transform', { font_size = 72 })
   name:next_to(laplace, m.UP, m.LARGE_BUFF)
 
@@ -46,8 +46,7 @@ return function(scene)
 
   -- Inverse
   local ilp_name = m.Text('Inverse Laplace Transform')
-  local ilp = m.Tex('f(t) = \\frac{1}{2\\pi i} \\int_{a - i \\infty}^{a + i \\infty} F(' .. y .. ') e^{' .. y .. 't} d' .. y,
-    { display = true })
+  local ilp = m.Tex('f(t) = \\frac{1}{2\\pi i} \\int_{a - i \\infty}^{a + i \\infty} F(' .. y .. ') e^{' .. y .. 't} d' .. y)
   ilp_name:match_height(name)
   ilp:match_height(laplace)
   local inverse = m.VGroup(ilp_name, ilp):arrange(m.DOWN, m.MED_SMALL_BUFF)

@@ -56,7 +56,7 @@ end
 --- d/dt x(t) = r . x(t), the t's grey and r blue.
 function C.get_1d_equation(r)
   r = r or 'r'
-  return m.Tex('{d \\over dt}', 'x(t)', '=', r, '\\cdot', 'x(t)', { display = true })
+  return m.Tex('{d \\over dt}', 'x(t)', '=', r, '\\cdot', 'x(t)')
     :set_color_by_tex_to_color_map({ [r] = m.BLUE })
 end
 
@@ -65,7 +65,7 @@ end
 function C.get_2d_equation(matrix)
   matrix = matrix or { { 'a', 'b' }, { 'c', 'd' } }
   local vect = m.Matrix({ { 'x(t)' }, { 'y(t)' } }, { bracket_h_buff = m.SMALL_BUFF, bracket_v_buff = m.SMALL_BUFF })
-  local deriv = m.Tex('{d \\over dt}', { display = true })
+  local deriv = m.Tex('{d \\over dt}')
   local equals = m.Tex('=')
   local mat = m.Matrix(matrix, { h_buff = 1.0 })
   mat:set_color(m.TEAL)

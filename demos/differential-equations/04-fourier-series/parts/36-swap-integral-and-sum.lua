@@ -28,7 +28,7 @@ local function term(n, k)
   return m.Tex('c_{\\textcolor{' .. Y .. '}{' .. n_str(n) .. '}}e^{{\\textcolor{' .. Y .. '}{' .. n_str(k)
     .. '}} \\cdot 2\\pi i {\\textcolor{' .. P_ .. '}{t}}}', { font_size = 36 })
 end
-local function int() return m.Tex('\\int_0^1', { display = true, font_size = 36 }) end
+local function int() return m.Tex('\\int_0^1', { font_size = 36 }) end
 local function dt() return m.Tex('{\\textcolor{' .. LPX .. '}{dt}}', { font_size = 36 }) end
 local function tx(s) return m.Tex(s, { font_size = 36 }) end
 
@@ -244,8 +244,7 @@ return function(scene)
   -- add_general_expression
   scene:section('The general formula', { source = 1202 })
   local expression = m.Tex('c_{\\textcolor{' .. Y .. '}{n}} = \\int_0^1 f({\\textcolor{' .. P_ .. '}{t}})'
-    .. 'e^{-{\\textcolor{' .. Y .. '}{n}} \\cdot 2\\pi i {\\textcolor{' .. P_ .. '}{t}}}{\\textcolor{' .. LPX .. '}{dt}}',
-    { display = true })
+    .. 'e^{-{\\textcolor{' .. Y .. '}{n}} \\cdot 2\\pi i {\\textcolor{' .. P_ .. '}{t}}}{\\textcolor{' .. LPX .. '}{dt}}')
   local rect = m.SurroundingRectangle(expression, { buff = m.MED_SMALL_BUFF })
   rect:set_fill(m.GREY_D, 1)
   rect:set_stroke(m.WHITE, 3)

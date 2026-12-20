@@ -14,7 +14,7 @@ return function(scene)
   local LP = string.format('#%06X', m.interpolate_color(m.PINK, m.WHITE, 0.25))
   local t, n = '{\\textcolor{' .. LP .. '}{t}}', '{\\textcolor{' .. C.YELLOW .. '}{n}}'
   local formula = m.Tex('f(' .. t .. ') = \\sum_{n = -\\infty}^\\infty c_' .. n .. ' e^{' .. n .. ' \\cdot 2\\pi i ' .. t
-    .. '}', { display = true })
+    .. '}')
   formula:scale(1.5)
   formula:to_edge(m.UP)
   formula:add_background_rectangle()
@@ -48,7 +48,7 @@ return function(scene)
   -- show_matrix_exponent
   local m_exp = m.Tex('\\text{exp}\\left(\\begin{bmatrix} 0 & -1 \\\\ 1 & 0 \\end{bmatrix}' .. t .. '\\right) = '
     .. '\\begin{bmatrix} \\cos(' .. t .. ') & -\\sin(' .. t .. ') \\\\ \\sin(' .. t .. ') & \\cos(' .. t
-    .. ') \\end{bmatrix}', { display = true })
+    .. ') \\end{bmatrix}')
   m_exp:to_corner(m.UL)
   m_exp:add_background_rectangle()
   local field = m.VectorField(function(p) return m.vec(-p[2], p[1], 0) end, { max_magnitude = 7, delta_x = 0.5,

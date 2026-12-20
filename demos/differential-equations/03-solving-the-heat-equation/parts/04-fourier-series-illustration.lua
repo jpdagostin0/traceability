@@ -68,17 +68,17 @@ return function(scene)
 
   -- get_sum_tex (\Big instead of a \left( split across parts).
   local sum_tex = m.Tex('\\frac{4}{\\pi} \\Big(', '\\frac{\\cos(\\pi x)}{1}', '-\\frac{\\cos(3\\pi x)}{3}',
-    '+\\frac{\\cos(5\\pi x)}{5}', '- \\cdots \\Big)', { display = true })
+    '+\\frac{\\cos(5\\pi x)}{5}', '- \\cdots \\Big)')
   sum_tex:scale(0.75)
   -- Placed by a one-piece twin: a multi-part Tex's edges are not its ink's.
   local twin = m.Tex('\\frac{4}{\\pi} \\Big(\\frac{\\cos(\\pi x)}{1} -\\frac{\\cos(3\\pi x)}{3}'
-    .. ' +\\frac{\\cos(5\\pi x)}{5} - \\cdots \\Big)', { display = true })
+    .. ' +\\frac{\\cos(5\\pi x)}{5} - \\cdots \\Big)')
   twin:scale(0.75)
   twin:next_to(axes1, m.DOWN, m.LARGE_BUFF)
   twin:shift(m.RIGHT)
   sum_tex:move_to(twin)
   local target_func_tex = m.Tex('\\begin{cases} 1 & \\text{if } x < 0.5 \\\\ 0 & \\text{if } x = 0.5 \\\\ '
-    .. '-1 & \\text{if } x > 0.5 \\end{cases}', { display = true })
+    .. '-1 & \\text{if } x > 0.5 \\end{cases}')
   target_func_tex:next_to(axes2, m.DOWN)
   target_func_tex:match_y(sum_tex)
   local eq = m.Tex('=')

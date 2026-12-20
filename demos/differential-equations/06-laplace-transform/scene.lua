@@ -11,6 +11,8 @@
 -- and the narration (the video's captions) stays with the pictures. One
 -- ThreeDScene holds them all: 2D parts look straight down on the xy plane.
 local m = require 'manim'
+-- Made with 2020+ manim: TeacherStudentsScene's frame is GREY_E.
+m.config.teacher_students_background = m.GREY_E
 
 local scene = m.ThreeDScene({ title = 'But what is a Laplace transform?', fit = 'contain' })
 

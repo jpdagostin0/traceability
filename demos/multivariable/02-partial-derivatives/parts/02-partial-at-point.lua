@@ -9,7 +9,7 @@ local G = require 'parts.graph'
 
 return function(scene)
   scene:section('The partial derivative with respect to x', { source = 20 })
-  G.question = G.hud('{\\partial f \\over \\partial x}', '(-1, 1)', { display = true, font_size = 40 })
+  G.question = G.hud('{\\partial f \\over \\partial x}', '(-1, 1)', { font_size = 40 })
   G.question[1]:set_color(G.X_COLOR)
   G.question:move_to({ -3.3, 1.6, 0 })
   scene:move_camera(G.camera_right(1.6, { run_time = 2, added_anims = { m.Write(G.question[1], { run_time = 1.5 }) } }))

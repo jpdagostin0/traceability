@@ -293,7 +293,7 @@ function D.focus_on_three_points(st)
   -- average_label: {T_1 + T_3 \\over 2} scaled 0.5 (display style), boxed by
   -- a SurroundingRectangle, the words matching the box's width above it.
   local function label_at()
-    return m.Tex('{T_1 + T_3 \\over 2}', { display = true, font_size = 24 })
+    return m.Tex('{T_1 + T_3 \\over 2}', { font_size = 24 })
       :next_to(m.vec(h.ox - 0.2, avg(), 0), m.LEFT, SMALL)
   end
   local function rect_at() return m.SurroundingRectangle(label_at(), { color = m.YELLOW }) end

@@ -84,7 +84,7 @@ end
 function MS.ddx_group(f, df, ddf)
   local function arrow()
     local a = m.Vector(m.RIGHT * 0.5, { color = m.WHITE })
-    local label = MS.tex('{\\partial \\over \\partial {x}}', { display = true }):scale(0.5)
+    local label = MS.tex('{\\partial \\over \\partial {x}}'):scale(0.5)
     label:next_to(a, m.UP, m.SMALL_BUFF)
     return m.VGroup(a, label)
   end
