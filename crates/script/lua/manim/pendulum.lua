@@ -64,6 +64,7 @@ end
 
 --- The angle and angular velocity at scene time `t` (now by default).
 function Pendulum:state_at(t)
+  if self.tracker then return self.tracker:get_value(), 0 end
   t = t or now(self)
   local th, om = self.theta0, self.omega0
   for _, seg in ipairs(self.swings) do
@@ -202,6 +203,31 @@ function M.Pendulum(opts)
   p.theta0, p.omega0 = p.initial_theta, p.omega
   pose(p, p, p.theta0, p.omega0)
   return p
+end
+
+--- Drives the angle by a ValueTracker instead of physics (manim's
+--- `pendulum.add_updater(lambda p: p.set_theta(tracker.get_value()))`):
+--- the scene shows a copy redrawn at the tracker's angle until `unfollow`.
+function Pendulum:follow(scene, tracker)
+  self.tracker = tracker
+  local template = self:copy()
+  local p = self
+  self.live = M.always_redraw(function() return pose(p, template:copy(), tracker:get_value(), 0) end)
+  self.swinging = true
+  scene:remove(self)
+  scene:add(self.live)
+  return self
+end
+
+--- Ends `follow`, keeping the tracker's current angle.
+function Pendulum:unfollow(scene)
+  local th = self.tracker:get_value()
+  self.tracker = nil
+  self.swinging = false
+  scene:remove(self.live)
+  self:set_theta(th)
+  scene:add(self)
+  return self
 end
 
 --- The tip of the rod at scene time `t` (now), following the swing.

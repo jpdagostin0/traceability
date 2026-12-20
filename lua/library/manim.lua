@@ -2051,6 +2051,15 @@ function Pendulum:start_swinging(scene, opts) end
 ---@param scene manim.Scene
 ---@return manim.Pendulum
 function Pendulum:end_swinging(scene) end
+---Drives the angle by `tracker` (a redrawn copy shows meanwhile).
+---@param scene manim.Scene
+---@param tracker manim.Mobject
+---@return manim.Pendulum
+function Pendulum:follow(scene, tracker) end
+---Ends `follow` at the tracker's angle.
+---@param scene manim.Scene
+---@return manim.Pendulum
+function Pendulum:unfollow(scene) end
 ---The 2019 diffyq pendulum (manim CONFIG names: length 3, gravity 9.8, damping 0.1, initial_theta 0.3, top_point 2 UP, weight_diameter 0.5, include_theta_label, include_velocity_vector, ...).
 ---@param opts? table
 ---@return manim.Pendulum

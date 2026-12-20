@@ -49,3 +49,22 @@ fn pendulum_swings_over_scene_time() {
     assert_eq!(logs[0], "-0.30");
     assert_eq!(logs[1], "0.00");
 }
+
+#[test]
+fn pendulum_follows_a_tracker() {
+    let logs = run(r#"
+        local p = m.Pendulum({ initial_theta = 0, top_point = m.ORIGIN, length = 1 })
+        local scene = m.Scene()
+        local tracker = m.ValueTracker(0)
+        scene:add(p)
+        p:follow(scene, tracker)
+        scene:play(m.ChangeValue(tracker, math.pi / 2))
+        print(string.format('%.2f', p:get_theta()))
+        p:unfollow(scene)
+        local w = p.weight:get_center()
+        print(string.format('%.2f %.2f', w[1], w[2] + 1e-9))
+        scene:install()
+    "#);
+    assert_eq!(logs[0], "1.57");
+    assert_eq!(logs[1], "1.00 0.00");
+}
