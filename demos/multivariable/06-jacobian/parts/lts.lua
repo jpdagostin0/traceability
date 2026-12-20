@@ -1,8 +1,10 @@
 -- The 2015 LinearTransformationScene and ZoomedScene setup the Jacobian
--- animations share (jacobian_animations.py): a grey background plane with
--- coordinates, a moving blue plane, optional basis vectors and unit square,
--- the dense lines around the zoomed point, and `apply` for a (non)linear map
--- of everything transformable. Played on the chapter's one ZoomedScene.
+-- animations share (jacobian_animations.py), on the library's
+-- LinearTransformationScene (`scene:setup_linear_transformation`): the
+-- background plane with coordinates left out of the zoomed camera, larger
+-- planes, the dense lines around the zoomed point, and save/restore of
+-- everything transformable for the video's rewinds. Played on the
+-- chapter's one ZoomedScene.
 --
 -- Adapted from 3Blue1Brown's (Grant Sanderson's) Khan Academy animations
 -- (_2015/ka_playgrounds/jacobian_animations.py of github.com/3b1b/videos).
@@ -19,20 +21,19 @@ function L.example_function(p)
   return m.vec(x + sin(y), y + sin(x), 0)
 end
 
---- Clears the scene and sets up a LinearTransformationScene on it.
---- Options: `show_coordinates`, `show_basis_vectors` (true), `unit_square`,
---- and the planes' half extents `x_radius`, `y_radius`.
+--- Clears the scene and makes it a LinearTransformationScene. Options:
+--- `show_coordinates`, `show_basis_vectors` (true), `unit_square`, and the
+--- planes' half extents `x_radius` (16), `y_radius` (9). Returns the state
+--- `{ scene, plane, square, background_plane }`.
 function L.setup(scene, opts)
   opts = opts or {}
-  scene:clear()
   local xr, yr = opts.x_radius or 16, opts.y_radius or 9
-  local st = { scene = scene, transformable = {}, vectors = {} }
-  local background = m.NumberPlane({
-    x_range = { -xr, xr, 1 }, y_range = { -yr, yr, 1 },
-    axis_config = { color = m.GREY },
-    background_line_style = { stroke_color = m.GREY, stroke_width = 1 },
-    faded_line_ratio = 0,
+  scene:setup_linear_transformation({
+    show_basis_vectors = opts.show_basis_vectors,
+    background_plane_kwargs = { x_radius = xr, y_radius = yr },
+    foreground_plane_kwargs = { x_radius = xr, y_radius = yr, faded_line_ratio = 0 },
   })
+  local background = scene.background_plane
   if opts.show_coordinates then
     local xs, ys = {}, {}
     for x = -7, 7 do if x ~= 0 then xs[#xs + 1] = x end end
@@ -41,42 +42,22 @@ function L.setup(scene, opts)
   end
   -- 2015's zoomed camera left the background plane out.
   background:hide_in_zoomed_cameras()
-  st.background_plane = background
-  scene:add(background)
-  st.plane = m.NumberPlane({ x_range = { -xr, xr, 1 }, y_range = { -yr, yr, 1 }, faded_line_ratio = 0 })
-  L.add_transformable(st, st.plane)
+  local st = { scene = scene, plane = scene.plane, background_plane = background }
   if opts.unit_square then st.square = L.add_unit_square(st) end
-  if opts.show_basis_vectors ~= false then
-    st.i_hat = m.Vector({ 1, 0, 0 }, { color = m.GREEN_C })
-    st.j_hat = m.Vector({ 0, 1, 0 }, { color = m.RED_C })
-    st.vectors = { st.i_hat, st.j_hat }
-    scene:add(st.i_hat, st.j_hat)
-  end
   return st
 end
 
-function L.add_transformable(st, ...)
-  for _, mob in ipairs({ ... }) do
-    st.transformable[#st.transformable + 1] = mob
-    st.scene:add(mob)
-  end
-end
-
---- The unit square (yellow, 0.3 opacity) with its lower left corner at
---- the origin, as a transformable mobject.
+--- The unit square (yellow, 0.3 opacity) on i-hat and j-hat, transformable.
 function L.add_unit_square(st)
-  local square = m.Square({ side_length = 1, color = m.YELLOW, fill_color = m.YELLOW,
-    fill_opacity = 0.3, stroke_width = 3 })
-  square:move_to({ 0.5, 0.5, 0 })
-  L.add_transformable(st, square)
-  return square
+  st.scene:add_unit_square()
+  return st.scene.square
 end
 
 --- Everything a transformation moves.
 local function moved(st)
   local list = {}
-  for _, mob in ipairs(st.transformable) do list[#list + 1] = mob end
-  for _, mob in ipairs(st.vectors) do list[#list + 1] = mob end
+  for _, mob in ipairs(st.scene.transformable_mobjects) do list[#list + 1] = mob end
+  for _, mob in ipairs(st.scene.moving_vectors) do list[#list + 1] = mob end
   return list
 end
 
@@ -93,35 +74,6 @@ function L.restore(st, opts, ...)
   for _, mob in ipairs({ ... }) do anims[#anims + 1] = m.Restore(mob) end
   anims[#anims + 1] = opts or { run_time = 2 }
   st.scene:play(unpack(anims))
-end
-
---- Plays `f` on every transformable mobject and vector (3 s), with
---- `opts.added_anims`; `opts.nonlinear` subdivides the paths first,
---- `opts.samples` points per path (paths listed in `opts.dense` get
---- `opts.dense_samples`).
-function L.apply(st, f, opts)
-  opts = opts or {}
-  local dense = {}
-  for _, mob in ipairs(opts.dense or {}) do dense[mob] = true end
-  local anims = {}
-  for _, mob in ipairs(moved(st)) do
-    if opts.nonlinear then
-      mob:prepare_for_nonlinear_transform(dense[mob] and (opts.dense_samples or 400) or (opts.samples or 50))
-    end
-    anims[#anims + 1] = m.ApplyPointwiseFunction(f, mob)
-  end
-  for _, a in ipairs(opts.added_anims or {}) do anims[#anims + 1] = a end
-  anims[#anims + 1] = { run_time = opts.run_time or 3 }
-  st.scene:play(unpack(anims))
-end
-
---- `apply` for a 2x2 matrix given by its columns' images, as manim's
---- `apply_transposed_matrix([[a, b], [c, d]])`: i-hat goes to (a, b), j-hat
---- to (c, d).
-function L.apply_transposed_matrix(st, t, opts)
-  L.apply(st, function(p)
-    return m.vec(t[1][1] * p[1] + t[2][1] * p[2], t[1][2] * p[1] + t[2][2] * p[2], 0)
-  end, opts)
 end
 
 --- ExampleMultivariableFunctionWithZoom.get_dense_lines: five vertical and

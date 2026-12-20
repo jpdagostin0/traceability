@@ -17,7 +17,7 @@ return function(scene)
   scene:wait()
 
   scene:section('The matrix as a transformation', { source = 54 })
-  lts.apply_transposed_matrix(st, { { 3, 0 }, { 1, 2 } })
+  scene:apply_transposed_matrix({ { 3, 0 }, { 1, 2 } })
   scene:wait(2)
 
   scene:section('The unit square', { source = 75 })
@@ -25,7 +25,7 @@ return function(scene)
   scene:play(m.Indicate(st.square, { scale_factor = 1.1 }))
 
   scene:section('How much does area stretch?', { source = 89 })
-  lts.apply_transposed_matrix(st, { { 3, 0 }, { 1, 2 } })
+  scene:apply_transposed_matrix({ { 3, 0 }, { 1, 2 } })
   scene:wait(2)
 
   scene:section('Base 3, height 2', { source = 108 })

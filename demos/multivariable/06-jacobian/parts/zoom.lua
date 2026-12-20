@@ -30,7 +30,7 @@ function Z.setup(scene, point)
   st.square, st.point, st.dense_lines = square, point, dense_lines
 
   scene:play(m.ShowCreation(dense_lines))
-  lts.add_transformable(st, dense_lines)
+  scene:add_transformable_mobject(dense_lines)
   -- apply_nonlinear_transformation's subdivision, done once so the rewind
   -- restores the same points: the dense lines finely enough to stay smooth
   -- 20 times magnified.
@@ -45,7 +45,7 @@ end
 --- to the point's image over the same 3 seconds.
 function Z.play(st)
   local frame = st.scene.zoomed_camera.frame
-  lts.apply(st, lts.example_function, {
+  st.scene:apply_function(lts.example_function, {
     added_anims = { frame:animate({ run_time = 3 }):move_to(lts.example_function(st.point)) },
   })
 end
