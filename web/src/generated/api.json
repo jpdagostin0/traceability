@@ -8228,7 +8228,7 @@
               "returns": [],
               "source": {
                 "file": "crates/script/src/drawing/text.rs",
-                "line": 121
+                "line": 122
               }
             },
             {
