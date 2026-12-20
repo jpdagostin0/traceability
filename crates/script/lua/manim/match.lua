@@ -1,5 +1,6 @@
--- Mobject:match_x / match_y / match_z / match_color (manim's mobject.py):
--- line a mobject up with another on one axis, or take its colour.
+-- Mobject:match_x / match_y / match_z / match_color / set_depth /
+-- match_depth (manim's mobject.py): line a mobject up with another on one
+-- axis, take its colour or its depth.
 
 local shared = require 'manim.shared'
 local M, I = shared.M, shared.I
@@ -35,4 +36,18 @@ function Mobject:match_color(other)
   local c = (leaf.kind == 'text' or (leaf.fill_opacity or 0) > 0) and leaf.fill_color or leaf.stroke_color
   if c then self:set_color(c) end
   return self
+end
+
+--- Scales the mobject so its extent along z is `depth` (`stretch`: along
+--- z only), like `set_width`/`set_height`.
+function Mobject:set_depth(depth, stretch)
+  local d = self:get_depth()
+  if d == 0 then return self end
+  if stretch then return self:stretch(depth / d, 3) end
+  return self:scale(depth / d)
+end
+
+--- Scales so its depth matches `mob`'s (`stretch`: along z only).
+function Mobject:match_depth(mob, stretch)
+  return self:set_depth(mob:get_depth(), stretch)
 end
