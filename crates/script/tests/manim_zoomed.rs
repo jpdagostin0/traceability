@@ -129,5 +129,8 @@ fn zoomed_displays_can_leave_mobjects_out() {
     let (hidden, main_hidden) = count(true);
     assert!(shown > 0, "{shown}");
     assert_eq!(hidden, 0);
-    assert!(main_shown > 0 && main_hidden == main_shown, "{main_shown} {main_hidden}");
+    assert!(
+        main_shown > 0 && main_hidden == main_shown,
+        "{main_shown} {main_hidden}"
+    );
 }
