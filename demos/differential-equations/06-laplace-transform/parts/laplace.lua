@@ -325,7 +325,7 @@ end
 function L.row(texs, opts)
   opts = opts or {}
   local g = m.VGroup()
-  for _, t in ipairs(texs) do g:add(L.tex(t, { font_size = opts.font_size or 48 })) end
+  for _, t in ipairs(texs) do g:add(L.tex(t, { font_size = opts.font_size or 48, display = opts.display })) end
   g:arrange(m.RIGHT, opts.buff or 0.12)
   return g
 end
@@ -337,6 +337,30 @@ function L.surround(rect, mob, opts)
     stroke_width = opts.stroke_width or rect.stroke_width or 2 })
   if rect.fixed_in_frame then target:fix_in_frame() end
   return m.Transform(rect, target, { path_arc = opts.path_arc, run_time = opts.run_time })
+end
+
+--- The area under `f` from x0 to x1 on `axes` (64 samples), filled.
+function L.area(axes, f, x0, x1, opts)
+  opts = opts or {}
+  local pts = { axes:c2p(x0, 0) }
+  for i = 0, 64 do
+    local x = x0 + (x1 - x0) * i / 64
+    pts[#pts + 1] = axes:c2p(x, f(x))
+  end
+  pts[#pts + 1] = axes:c2p(x1, 0)
+  pts[#pts + 1] = { fill_color = opts.color or m.BLUE, fill_opacity = opts.opacity or 0.5, stroke_width = 0 }
+  local a = m.Polygon(unpack(pts))
+  a:set_stroke(nil, 0)
+  a:set_fill(opts.color or m.BLUE, opts.opacity or 0.5)
+  return a
+end
+
+--- integration.py's slosh_rate_func: water sloshing down to level.
+function L.slosh(cycles)
+  cycles = cycles or 3
+  return function(t)
+    return math.min(m.smooth(math.min(1, 2 * cycles * t)), 1) + 0.7 * math.sin(cycles * L.TAU * t) * (t - 1) ^ 2
+  end
 end
 
 --- A titled card standing in for footage the port can't draw.

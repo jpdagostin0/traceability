@@ -140,3 +140,216 @@ These graphs are enough for intuition though.
 
 05:31.720 --> 05:41.520
 You'll notice how bigger imaginary parts correspond to faster oscillation, and then as your eyes scan from left to right, the real part reflects either decay or growth.
+
+05:43.140 --> 05:50.923
+So with this as our goal, the machine that you and I are going to build up today, the one that exposes how a function breaks into exponential pieces,
+
+05:50.923 --> 05:53.900
+is, as you have no doubt guessed, the Laplace transform.
+
+05:54.520 --> 06:03.000
+Now this word transform is a little funny, basically in the same way that a function is something that takes in a number and spits out a new number,
+
+06:03.496 --> 06:11.320
+we often use the word transform in math for a more meta operation that takes in an entire function and spits out a new function.
+
+06:12.120 --> 06:21.000
+In the case of the Laplace transform, a typical convention is to name our new function with a capitalized version of whatever you use to name that original function.
+
+06:21.860 --> 06:32.140
+And in this setting, where our original function takes in time as an input, the new transformed function has a new different kind of input, a complex value, s.
+
+06:32.780 --> 06:39.000
+I think it's helpful to quickly preview what this new function actually does before we pull up the definition and start dissecting it.
+
+06:39.940 --> 06:46.840
+Suppose your original function, f(t), really can be broken down as a sum of several exponential pieces.
+
+06:47.260 --> 06:58.619
+When you apply this Laplace transform, giving you a new function of this new variable s, if you were to plot this new function over the s plane, in a way that I will explain in just a minute,
+
+06:58.619 --> 07:05.220
+what you see are these sharp spikes above each value of s that corresponds to one of those exponential pieces.
+
+07:06.140 --> 07:09.600
+These spikes have a fancy name, they are called the poles of your function.
+
+07:10.440 --> 07:22.171
+So even if you didn't know ahead of time how your function could be broken down as a sum of exponentials, if you understand this transformed version, and specifically if you understand the poles,
+
+07:22.171 --> 07:25.720
+that can reveal for you what those exponential pieces are.
+
+07:26.440 --> 07:35.480
+At this point you're probably itching to see how this thing is actually defined, and in its full glory this is what that definition looks like, which we can think of as two separate steps.
+
+07:36.200 --> 07:46.820
+First, you multiply your function by the expression e (-st), and then second, you integrate that result over time from t equals zero to infinity.
+
+07:47.280 --> 07:52.980
+We'll talk all about that integral and its nuances in just a minute, but for the moment focus on that inner expression.
+
+07:53.580 --> 07:59.000
+This term s is the newly introduced parameter, the one that is the input of our new transformed function.
+
+07:59.480 --> 08:01.085
+As I said, it's a complex number.
+
+08:01.340 --> 08:04.501
+Every time you see the letter s in this video, it's a complex number.
+
+08:04.680 --> 08:13.820
+And the way I like to think about it is that you might imagine freely moving around this value s on the s-plane, and it's kind of sniffing around to find
+
+08:13.820 --> 08:18.000
+which specific exponential functions line up closely with our function f(t).
+
+08:18.420 --> 08:30.820
+For example, let's suppose our function is the cosine of t, which as we discussed just a minute ago, we already know can be broken down as a sum of two exponentials, e (it) and e (-it)
+
+08:31.440 --> 08:40.580
+I've already previewed the idea that when you plot the final result you should see these spikes over the key values of s, which in this example would mean poles
+
+08:40.580 --> 08:49.720
+above plus i and negative i, and you can already get a little intuition by taking this example and substituting in the expanded expression for the cosine of t.
+
+08:50.220 --> 08:55.320
+Looking at this expansion, I want you to take a moment to think about the product of these two terms.
+
+08:56.040 --> 09:06.000
+When you multiply two exponentials, the contents of those exponents add together, so what you're left with is e raised to the i minus s times t.
+
+09:06.560 --> 09:14.297
+Let me go ahead and plot that value on the lower right, keeping the s plane on the upper right. Just like the exponentials we've already seen,
+
+09:14.297 --> 09:18.820
+as time goes from zero to infinity, this oscillates and decays, or maybe it grows.
+
+09:19.160 --> 09:22.360
+The specific shape depends on how we set that value s.
+
+09:22.940 --> 09:30.580
+Now in this case, as you move around that value s, there is one specific value causing uniquely boring behavior.
+
+09:31.040 --> 09:40.000
+If you set s equal to i, then that term in the exponent becomes zero, so the entire function just looks like e 0, which is stuck at the constant one.
+
+09:40.600 --> 09:44.080
+And this is a key idea for almost all values of s.
+
+09:44.360 --> 09:51.601
+An exponential like this is going to change with time, typically looking like some kind of spiral, but at the special value
+
+09:51.601 --> 09:56.900
+that we're hunting for, in this case, s equals i, instead things get stuck at a constant.
+
+09:58.140 --> 10:07.969
+So, stepping back, if you were a mathematician and you're trying to invent some kind of machine that will detect the exponential pieces lurking inside a function,
+
+10:07.969 --> 10:17.799
+for example, detecting that a cosine has an e (it) and an e (-it) lurking inside it, you might ask yourself, is there something I can do that can detect when one
+
+10:17.799 --> 10:21.500
+of the terms in a sum like this is secretly just a constant?
+
+10:22.080 --> 10:29.940
+In essence, this is the role played by the integral that is wrapping everything up in the full definition, integrating as time goes from zero to infinity.
+
+10:30.600 --> 10:38.740
+And on the one hand, if you're comfortable with calculus, you might be able to anticipate why this would result in some kind of sharp spike over the desired values of s.
+
+10:39.120 --> 10:43.380
+If you integrate a constant from zero all the way up to infinity, it blows up.
+
+10:44.220 --> 10:46.280
+But there's actually a fair bit of nuance here.
+
+10:46.760 --> 10:50.780
+To start, that function inside the integral takes on complex number values.
+
+10:51.240 --> 10:55.700
+And this raises a natural question for those of us curious to interpret things in a satisfying way.
+
+10:56.060 --> 10:59.240
+How do you think about integrating a complex valued function?
+
+11:00.000 --> 11:07.816
+If you're up for it, what I'd like to do with the next 10 minutes or so is really dig in and dissect what an integral like this really means,
+
+11:07.816 --> 11:16.000
+how to visualize it, and to explain why the plots that I'm showing represent something slightly distinct from the literal meaning of this integral.
+
+11:16.960 --> 11:21.232
+As with any new piece of math, it's best to start easy and work our way up in complexity.
+
+11:21.680 --> 11:29.000
+So to kick things off, let's just ignore this function f(t) itself and only focus on integrating the e (-st) part.
+
+11:29.980 --> 11:40.720
+And to warm up, before jumping into the complexity of it all, let's just suppose that s is a real number, meaning this is a friendly, real valued function that we can plot with a graph like normal.
+
+11:42.300 --> 11:48.880
+Typically, when you first learn calculus, you learn to interpret an integral as telling you the area under a graph like this.
+
+11:49.320 --> 11:55.469
+For example, if you set the value s equal to 1, and you go through the procedure for actually calculating this integral, you know,
+
+11:55.469 --> 12:03.369
+you take an antiderivative, you take the difference at the two different bounds, because there's an infinity, you could say you take the limiting value at that bound,
+
+12:03.369 --> 12:06.160
+the way it all works out is that this expression equals 1.
+
+12:06.660 --> 12:11.376
+And you can interpret that as telling you that the area under this graph is 1, which is kind of fun.
+
+12:11.620 --> 12:17.540
+I guess that means that all the area under this infinite tail is exactly enough to fill in the rest of this unit square.
+
+12:18.060 --> 12:25.680
+And then if we reintroduce that value s and set it equal to something that's not 1, the effect is to squish the graph in the horizontal direction.
+
+12:25.680 --> 12:29.560
+That's always the effect if you multiply the input of a function by some constant.
+
+12:30.140 --> 12:35.500
+And so the area under this graph, which started out as 1, must now be 1 divided by s.
+
+12:36.220 --> 12:44.623
+The key thing I want you to remember here is how if we let s get smaller and smaller and approach the value at 0, then that area gets bigger and bigger and bigger,
+
+12:44.623 --> 12:48.000
+actually approaching infinity, and approaching it quite quickly too.
+
+12:48.700 --> 12:56.700
+But graphs are not the only way to visualize functions, and area is not the only way to understand integrals, and you should get in the habit of flexing your mind a little bit more.
+
+12:57.040 --> 13:03.180
+Let me show you another way to think about this that will generalize more easily once we let that function take on complex number values.
+
+13:04.040 --> 13:07.980
+Think about this integral just between 0 and 1, something with a unit length.
+
+13:08.440 --> 13:15.000
+And I want you to imagine all this area under the graph as a pool of water, which you let kind of slosh down until it becomes level.
+
+13:15.820 --> 13:21.480
+The height of this pool is telling you the average value of that function between 0 and 1.
+
+13:21.480 --> 13:27.580
+And then because the width of this pool is just 1, then its area is the same thing as its height.
+
+13:28.120 --> 13:35.940
+So this integral up top, when it's over a unit interval, is telling you the average value of the function on that interval.
+
+13:37.000 --> 13:43.940
+Similarly, the integral from 1 to 2 would be telling you the average value the function takes over that interval from 1 to 2.
+
+13:44.440 --> 13:49.857
+And then same deal as you keep integrating along a bunch of other unit intervals.
+
+13:50.627 --> 14:03.360
+So then, if you want the integral from 0 out to infinity, what you can think about is taking all of these average values on those intervals and adding them all together.
+
+14:04.432 --> 14:06.000
+This is something we can work with.
