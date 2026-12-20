@@ -1,4 +1,4 @@
-//! StreamLines, AnimatedStreamLines and the scene clock (scene_time,
+//! StreamLines, AnimatedStreamLines and the scene clock (frame_time,
 //! always_rotate): flow drawn from the time being shown.
 
 use pipeline_script::Runtime;
@@ -89,7 +89,7 @@ fn always_rotate_turns_a_copy_with_the_scene_clock() {
         scene:add(spinning)
         scene:wait(2)
         local e = scene:evaluate(2, function() return spinning.builder():get_end() end)
-        print(string.format('%.2f %.2f', e[1], e[2]), m.scene_time() == nil)
+        print(string.format('%.2f %.2f', e[1], e[2]), m.frame_time() == nil)
         function pipeline.draw() end
     "#);
     assert_eq!(logs[0], "0.00 1.00\ttrue");

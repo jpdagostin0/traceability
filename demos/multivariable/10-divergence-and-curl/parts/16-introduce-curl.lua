@@ -52,7 +52,7 @@ return function(scene)
     for _, point in ipairs(spec.points) do
       local start
       local arrows = m.always_redraw(function()
-        local t = m.scene_time() or start
+        local t = m.frame_time(start)
         local a = spec.pulse:get_value()
         local g = rotation_arrows(spec.cw, m.interpolate_color(m.WHITE, m.PINK, a), 5 + 5 * a)
         g:rotate(spec.u * 30 * math.pi / 180 * (t - start), { about_point = m.ORIGIN })

@@ -1,20 +1,14 @@
 -- Stream lines: trajectories of a vector field drawn as curves (manim's
 -- StreamLines) and flashes running along them over and over
 -- (AnimatedStreamLines), the flowing fluid of the 2018 divergence and curl
--- scenes. Also the scene clock for ambient motion (`m.scene_time`,
--- `m.always_rotate`): a scene is a timeline, so anything manim moves with a
--- dt updater is drawn from the time being shown instead.
+-- scenes. Also ambient motion (`m.always_rotate`): a scene is a timeline,
+-- so anything manim moves with a dt updater is drawn from the time being
+-- shown (`m.frame_time`) instead.
 
 local shared = require 'manim.shared'
 local M, I = shared.M, shared.I
 local floor, sqrt, min, max, abs = math.floor, math.sqrt, math.min, math.max, math.abs
 local vec, rgb, new_mobject = I.vec, I.rgb, I.new_mobject
-
---- The scene time being drawn (inside `always_redraw` builders and
---- animation states), or nil while the scene is being built.
-function M.scene_time()
-  return I.drawing and I.drawing.time or nil
-end
 
 -- A small LCG in [0, 1): deterministic and independent of math.random.
 local function lcg(seed)
@@ -187,7 +181,7 @@ function AnimatedStreamLines:on_scene_add(scene)
 end
 
 function AnimatedStreamLines:_build()
-  local t = M.scene_time()
+  local t = M.frame_time()
   local out = M.VGroup()
   if not t then return out end
   local opacity = self.opacity:get_value()
@@ -246,7 +240,7 @@ function M.always_rotate(mob, opts)
   r.about_point = opts.about_point
   r.start_time = opts.start_time
   r.builder = function()
-    local t = M.scene_time() or r.start_time or 0
+    local t = M.frame_time() or r.start_time or 0
     local copy = mob:copy()
     copy:rotate(r.rate * (t - (r.start_time or 0)), { about_point = r.about_point or mob:get_center() })
     return copy

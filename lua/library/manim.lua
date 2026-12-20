@@ -2162,9 +2162,6 @@ function AnimatedStreamLines:fade_out(opts) end
 ---@param opts? manim.AnimatedStreamLinesOpts
 ---@return manim.AnimatedStreamLines
 function m.AnimatedStreamLines(stream_lines, opts) end
----The scene time being drawn (in `always_redraw` builders), or nil while building.
----@return number?
-function m.scene_time() end
 ---A copy of `mob` turning at `rate` rad/s (20 degrees) about `about_point` from when it is added (manim's always_rotate). Add the result instead of `mob`.
 ---@param mob manim.Mobject
 ---@param opts? { rate?: number, about_point?: manim.Point, start_time?: number }
