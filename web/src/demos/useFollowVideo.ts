@@ -47,6 +47,8 @@ export function useFollowVideo(pane: RefObject<HTMLElement | null>, rule: RefObj
       layout.current = readLayout(element, engine.getState().info?.sections ?? []);
       dirty.current = false;
       lastIndex = -2;
+      // For tests and curious readers: where "Pause at questions" stops.
+      element.dataset.stops = (layout.current?.questions ?? []).map((q) => q.stop.toFixed(2)).join(' ');
       return layout.current;
     };
 
