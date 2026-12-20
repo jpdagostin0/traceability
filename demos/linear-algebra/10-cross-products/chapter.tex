@@ -1,15 +1,19 @@
-% Adapted from 3Blue1Brown's "Cross products"
-% (Essence of Linear Algebra, chapter 10; scenes in _2016/eola/chapter8.py of
-% github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes,
-% with the video's 3D shots redrawn, and narration.vtt is the video's captions
-% retimed onto it. CC BY-NC-SA 4.0, see demos/LICENSE.
+% Chapter text: a textbook chapter on the cross product, read beside a port
+% of 3Blue1Brown's "Cross products" (Essence of Linear Algebra, chapter 10;
+% scenes in _2016/eola/chapter8.py of github.com/3b1b/videos). The scene
+% (parts/) ports that file's scenes, with the video's 3D shots redrawn, and
+% narration.vtt is the video's captions retimed onto it. The text, proofs,
+% examples and exercises are our own. CC BY-NC-SA 4.0, see demos/LICENSE.
 %
-% Each passage starts with \atsection{<timeline section>}, so the reader
-% scrolls it into view while the scene plays that section; an anchor right
-% after a \section heading shows in the heading. Figure times are scene
-% seconds, checked against real-GPU frames (`just chapter-check`).
+% Coarse video anchors: each (sub)section the video covers starts with
+% \atsection{<timeline section>}; sections the video does not cover (the
+% proof that the formula matches the geometry, algebraic properties, the
+% triple product, applications, common mistakes, the exercise set) have
+% none, and the reader skips them while it follows the video. Figure times
+% are scene seconds, checked against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
+\usepackage{amsthm}
 
 \title{Cross Products}
 \author{Essence of Linear Algebra, Chapter 10}
@@ -18,55 +22,44 @@
 \begin{document}
 \maketitle
 
-\atsection{Opening quote}
-``Every dimension is special,'' said the mathematician Jeff Lagarias. The
-cross product is a good illustration: it is an operation that only makes
-full sense in three dimensions, with a two-dimensional cousin that hints at
-it.
+The dot product of Chapter~9 turns two vectors into a number that measures
+how much they point the same way. The cross product measures the opposite
+thing: how far apart their directions are, in the form of the area of the
+parallelogram they span. In the plane this is again a number, a signed area.
+In three-dimensional space something special happens: the area, together
+with the direction perpendicular to the parallelogram, makes a \emph{vector},
+and that vector is the cross product. It is an operation that only makes
+full sense in three dimensions, and it is used constantly in geometry and
+physics: normals to planes, areas of triangles in space, torque, angular
+velocity, the force on a moving charge.
 
-\section{Two views of one operation}\label{sec:intro}
-\atsection{Last video: dot products and duality}
-
-The previous chapter treated the dot product twice: first the standard
-introduction, a formula with a geometric meaning, and then a deeper reading
-through linear transformations and duality.
-
-\atsection{The same for cross products}
-The cross product deserves the same double treatment. It too has a standard
-introduction, and it too is best understood in the light of linear
-transformations.
-
-\atsection{A two part chapter}
-This time the two halves are split. This chapter covers what students are
-usually taught: what the cross product is geometrically and how to compute
-it. The next chapter explains why the computation produces that geometry,
-using duality.
+This chapter gives the standard treatment: the geometric definition, the
+formulas, and proofs that the two agree. The next chapter explains
+\emph{why} the computation produces the geometry, through the duality of
+Chapter~9.
 
 \section{The cross product in the plane}\label{sec:plane}
+
+\subsection{Signed area}\label{sec:signed}
 \atsection{Two vectors in the plane}
 
-Start in two dimensions with two vectors $\vec v$ and $\vec w$. In the
-scene, $\vec v = (3, 2)$ and $\vec w = (2, -1)$.
+Two vectors $\vec v$ and $\vec w$ in the plane span a parallelogram: put a
+copy of $\vec w$ at the tip of $\vec v$ and a copy of $\vec v$ at the tip of
+$\vec w$, and the four arrows enclose a parallelogram with one corner at the
+origin. Its area is the first ingredient of the cross product. The second is
+orientation.
 
-\atsection{The parallelogram of v and w}
-They span a parallelogram: place a copy of $\vec v$ with its tail at the tip
-of $\vec w$, and a copy of $\vec w$ with its tail at the tip of $\vec v$. The
-four arrows enclose a parallelogram with one corner at the origin.
+\begin{definition}[Two-dimensional cross product]\label{def:cross2}
+For vectors $\vec v, \vec w$ in the plane, $\vec v\times\vec w$ is the
+\emph{signed area} of the parallelogram they span: its area, with a plus
+sign if $\vec w$ lies less than a half turn counterclockwise from $\vec v$,
+and a minus sign if it lies clockwise from $\vec v$ ($0$ if they are
+parallel).
+\end{definition}
 
-\atsection{v cross w is its area}
-The cross product $\vec v\times\vec w$, written with an $\times$, is the area
-of that parallelogram, with one refinement.
-
-\atsection{Orientation: the sign}
-The area carries a sign recording orientation. If $\vec v$ is on the right
-of $\vec w$ (that is, $\vec w$ lies less than half a turn counterclockwise from
-$\vec v$), the cross product is the area itself. If $\vec v$ is on the left
-of $\vec w$, it is minus the area (Figure~\ref{fig:sign}).
-
-\paragraph{Definition.} The \textbf{two-dimensional cross product}
-$\vec v\times\vec w$ is the signed area of the parallelogram spanned by
-$\vec v$ and $\vec w$: positive when $\vec v$ is on the right of $\vec w$,
-negative when it is on the left.
+Another way to say the sign rule: the product is positive when $\vec v$ is
+on the right of $\vec w$, negative when $\vec v$ is on the left
+(Figure~\ref{fig:sign}).
 
 \begin{figure}
   \centering
@@ -76,25 +69,25 @@ negative when it is on the left.
   \label{fig:sign}
 \end{figure}
 
+\subsection{Orientation and order}\label{sec:order}
 \atsection{Order matters}
-In particular the order of the factors matters. Swapping them swaps which
-vector is on the right, so
+
+Swapping the factors swaps which vector is on the right, so the
+two-dimensional cross product is \emph{antisymmetric}:
 \begin{equation}\label{eq:anti2}
   \vec w\times\vec v = -\,\vec v\times\vec w .
 \end{equation}
+The sign convention is anchored by the basis: $\hat\imath\times\hat\jmath =
++1$, the unit square traversed in the positive (counterclockwise) sense.
+Any pair $(\vec v, \vec w)$ oriented like $(\hat\imath, \hat\jmath)$ has a
+positive product.
 
-\atsection{i-hat cross j-hat is +1}
-A good way to remember which order is positive is the basis itself:
-$\hat\imath\times\hat\jmath = +1$, the unit square with positive
-orientation. The order of the basis vectors is what defines orientation in
-the first place. Since $\hat\imath$ sits on the right of $\hat\jmath$, a
-product $\vec v\times\vec w$ is positive whenever $\vec v$ sits on the right
-of $\vec w$.
-
-\atsection{An example: area 7}
-For example, $\vec v = (3, 1)$ and $\vec w = (1, -2)$ span a parallelogram
-of area $7$. Here $\vec v$ is on the left of $\vec w$, so
+\begin{example}\label{ex:seven}
+$\vec v = (3, 1)$ and $\vec w = (1, -2)$ span a parallelogram of area $7$.
+The vector $\vec w$ points below the $x$ axis while $\vec v$ points above it,
+so $\vec w$ is clockwise from $\vec v$: $\vec v$ is on the left, and
 $\vec v\times\vec w = -7$ (Figure~\ref{fig:seven}).
+\end{example}
 
 \begin{figure}
   \centering
@@ -104,39 +97,31 @@ $\vec v\times\vec w = -7$ (Figure~\ref{fig:seven}).
   \label{fig:seven}
 \end{figure}
 
-\section{Computing it with a determinant}\label{sec:det}
+\subsection{Computing it with a determinant}\label{sec:det2}
 \atsection{How do you compute this?}
 
-Being told the area is not a method. How can it be computed from the
-coordinates?
+Being told the area is not a method. The determinant of Chapter~6 supplies
+one.
 
-\atsection{Prerequisite: determinants}
-The tool is the determinant from Chapter 6, which measured how a linear
-transformation scales areas.
-
-\atsection{Worth a rewatch}
-The argument below leans entirely on that chapter, so it is worth having
-its main picture fresh: a matrix's determinant is the factor by which it
-stretches the unit square, negative when it flips orientation.
-
-\atsection{The determinant computes it}
-To compute $\vec v\times\vec w$ in the plane, write the coordinates of
-$\vec v$ as the first column of a matrix and those of $\vec w$ as the
-second, and take the determinant:
+\begin{theorem}[Determinant formula]\label{thm:det2}
+For $\vec v = (v_1, v_2)$ and $\vec w = (w_1, w_2)$,
 \begin{equation}\label{eq:det2}
   \vec v\times\vec w = \det\begin{bmatrix} v_1 & w_1 \\ v_2 & w_2 \end{bmatrix}
   = v_1w_2 - v_2w_1 .
 \end{equation}
+\end{theorem}
 
-\atsection{The matrix moves i-hat and j-hat to v and w}
-The reason is that this matrix is the linear map sending $\hat\imath$ to
-$\vec v$ and $\hat\jmath$ to $\vec w$.
-
-\atsection{The unit square becomes the parallelogram}
-That map carries the unit square, of area $1$, onto exactly the
-parallelogram spanned by $\vec v$ and $\vec w$. The determinant is the factor
-by which areas change, so it equals the parallelogram's area
-(Figure~\ref{fig:square}).
+\begin{proof}
+The matrix with columns $\vec v$ and $\vec w$ is the linear map sending
+$\hat\imath$ to $\vec v$ and $\hat\jmath$ to $\vec w$. It carries the unit
+square, of area $1$, onto the parallelogram spanned by $\vec v$ and $\vec w$
+(Figure~\ref{fig:square}), so the factor by which it scales areas, the
+absolute value of its determinant, is that parallelogram's area. Its
+determinant is negative exactly when it reverses orientation, that is when
+the images $\vec v, \vec w$ of $\hat\imath, \hat\jmath$ are oriented
+clockwise, which is the sign rule of Definition~\ref{def:cross2}. The last
+equality is the $2\times 2$ determinant formula.
+\end{proof}
 
 \begin{figure}
   \centering
@@ -147,20 +132,16 @@ by which areas change, so it equals the parallelogram's area
   \label{fig:square}
 \end{figure}
 
-\atsection{Orientation and the sign}
-The sign matches too. If $\vec v$ ends up on the left of $\vec w$, the map
-has flipped the plane over, and a flip is exactly what a negative
-determinant records.
-
-\atsection{Example: v = (-3, 1), w = (2, 1)}
-\textbf{Worked example.} For $\vec v = (-3, 1)$ and $\vec w = (2, 1)$,
-\[
-  \det\begin{bmatrix} -3 & 2 \\ 1 & 1 \end{bmatrix} = (-3)(1) - (2)(1) = -5 .
-\]
-
-\atsection{The parallelogram has area 5}
-So the parallelogram has area $5$, and the value is negative because $\vec v$
-is on the left of $\vec w$ (Figure~\ref{fig:five}).
+\begin{example}\label{ex:five}
+For $\vec v = (-3, 1)$ and $\vec w = (2, 1)$,
+\begin{equation*}
+  \vec v\times\vec w = \det\begin{bmatrix} -3 & 2 \\ 1 & 1 \end{bmatrix}
+  = (-3)(1) - (2)(1) = -5 :
+\end{equation*}
+the parallelogram has area $5$, and the sign is negative because $\vec v$
+is on the left of $\vec w$ (Figure~\ref{fig:five}). For Example~\ref{ex:seven},
+$3\cdot(-2) - 1\cdot 1 = -7$ confirms the picture.
+\end{example}
 
 \begin{figure}
   \centering
@@ -173,25 +154,40 @@ is on the left of $\vec w$ (Figure~\ref{fig:five}).
 
 \pgproblem{cross-2d}
 
+\subsection{Properties}\label{sec:props2}
 \atsection{Play around with it}
-Like any new operation, it pays to play with this one until it feels
-familiar. Two observations come out of the picture quickly.
 
-\atsection{Bigger when perpendicular}
-First, for vectors of given lengths the cross product is largest in size
-when they are perpendicular, and it shrinks toward $0$ as they line up,
-since a parallelogram with nearly parallel sides is thin. The scene's
-$(2, 2)$ and $(2, -2)$ are perpendicular and give
-$2\cdot(-2) - 2\cdot 2 = -8$, the full product of their lengths
-$\sqrt8\cdot\sqrt8$. In general
-$|\vec v\times\vec w| = \|\vec v\|\,\|\vec w\|\,\sin\theta$, where $\theta$ is
-the angle between them.
+\begin{proposition}[Properties of the planar cross product]\label{prop:props2}
+For vectors $\vec u, \vec v, \vec w$ in the plane and a scalar $c$:
+\begin{enumerate}
+  \item $\vec w\times\vec v = -\vec v\times\vec w$, so $\vec v\times\vec v = 0$;
+  \item $(c\vec v)\times\vec w = c\,(\vec v\times\vec w)$ and
+    $(\vec u + \vec v)\times\vec w = \vec u\times\vec w + \vec v\times\vec w$
+    (and the same in the second factor);
+  \item $|\vec v\times\vec w| = \|\vec v\|\,\|\vec w\|\sin\theta$, where
+    $\theta$ is the angle between $\vec v$ and $\vec w$;
+  \item $\vec v\times\vec w = 0$ exactly when $\vec v$ and $\vec w$ are
+    parallel (or one is $\vec 0$).
+\end{enumerate}
+\end{proposition}
 
-\atsection{Scaling v scales the area}
-Second, scaling one vector scales the area by the same factor:
-$(3\vec v)\times\vec w = 3(\vec v\times\vec w)$. With $\vec v = (2, -1)$ and
+\begin{proof}
+(1) and (2) are properties of the determinant (Chapter~6: swapping columns
+changes the sign; the determinant is linear in each column), or can be read
+off \eqref{eq:det2}. (3) The parallelogram has base $\|\vec v\|$ and height
+$\|\vec w\|\sin\theta$. (4) follows from (3), or from Chapter~6: the
+determinant vanishes exactly for dependent columns.
+\end{proof}
+
+Property (3) says that, for given lengths, the product is largest in size
+when the vectors are perpendicular ($\sin\theta = 1$) and shrinks to $0$ as
+they line up, since a parallelogram with nearly parallel sides is thin. The
+perpendicular vectors $(2, 2)$ and $(2, -2)$ give $2\cdot(-2) - 2\cdot 2 =
+-8$, the full product $\sqrt8\cdot\sqrt8$ of their lengths. Property (2)
+says that stretching one side stretches the area: with $\vec v = (2, -1)$ and
 $\vec w = (1, 1)$, $\vec v\times\vec w = 2 + 1 = 3$ and
-$(6, -3)\times(1, 1) = 6 + 3 = 9$ (Figure~\ref{fig:scale}).
+$(3\vec v)\times\vec w = (6, -3)\times(1, 1) = 6 + 3 = 9$
+(Figure~\ref{fig:scale}).
 
 \begin{figure}
   \centering
@@ -213,20 +209,19 @@ with zero area.
 \end{exercise}
 
 \section{The cross product in space}\label{sec:space}
+
+\subsection{A vector, not a number}\label{sec:vector}
 \atsection{Technically not the cross product}
 
-The operation described so far is perfectly good mathematics, but it is not
-what is usually meant by the cross product. The true cross product takes two
-vectors of three-dimensional space and returns another vector of space.
-
-\atsection{Dot versus cross}
-Compare the dot product. It works in any dimension and always returns a
-number: $(4, 7)\cdot(2, 5) = 8 + 35 = 43$, and
-$(3, 8, 1, 6, 2)\cdot(5, 0, 7, 4, 9) = 15 + 0 + 7 + 24 + 18 = 64$. The cross
-product lives in three dimensions and returns a vector, for instance
-$(2, 6, 3)\times(8, 1, 5) = (27, 14, -46)$ by the formula below; its
-two-dimensional cousin returns a number, $(3, 7)\times(5, 2) = 6 - 35 = -29$
-(Figure~\ref{fig:compare}).
+The planar operation is good mathematics, but it is not what is usually
+meant by ``the cross product''. The genuine cross product takes two vectors
+of three-dimensional space and returns a third vector of space. Compare the
+dot product, which works in any dimension and always returns a number:
+$(4, 7)\cdot(2, 5) = 43$ and $(3, 8, 1, 6, 2)\cdot(5, 0, 7, 4, 9) = 64$. The
+cross product lives only in three dimensions and returns a vector, for
+instance $(2, 6, 3)\times(8, 1, 5) = (27, 14, -46)$ by the formula of
+Section~\ref{sec:formula}; its planar cousin returns a number,
+$(3, 7)\times(5, 2) = 6 - 35 = -29$ (Figure~\ref{fig:compare}).
 
 \begin{figure}
   \centering
@@ -236,23 +231,15 @@ two-dimensional cousin returns a number, $(3, 7)\times(5, 2) = 6 - 35 = -29$
   \label{fig:compare}
 \end{figure}
 
+\subsection{The geometric definition}\label{sec:def3}
 \atsection{Two vectors in space}
-Take two vectors $\vec v$ and $\vec w$ of space. They still span a
-parallelogram, now a tilted one.
 
-\atsection{Its area is 2.5}
-Its area still matters; in the scene the vectors are chosen so that it is
-$2.5$.
-
-\atsection{The cross product is a vector}
-But the result is not that number: the cross product is a vector built from
-it.
-
-\atsection{Its length is the area}
-Its length is the parallelogram's area, here $2.5$.
-
-\atsection{Perpendicular to the parallelogram}
-Its direction is perpendicular to the parallelogram (Figure~\ref{fig:space}).
+Two vectors $\vec v$, $\vec w$ of space still span a parallelogram, now
+tilted in space. Its area still matters, but a number alone cannot record
+how the parallelogram is tilted. A vector can: let its length be the area
+and its direction the one perpendicular to the parallelogram
+(Figure~\ref{fig:space}). In the figure the parallelogram has area $2.5$, so
+the cross product has length $2.5$.
 
 \begin{figure}
   \centering
@@ -262,43 +249,58 @@ Its direction is perpendicular to the parallelogram (Figure~\ref{fig:space}).
   \label{fig:space}
 \end{figure}
 
+\subsection{Which way: the right-hand rule}\label{sec:hand}
 \atsection{Which way?}
-That leaves an ambiguity. A plane has two perpendicular directions, so two
-vectors of length $2.5$ fit the description.
 
-\atsection{The right hand rule}
-The \emph{right-hand rule} picks one. Point the index finger of your right
-hand along $\vec v$ and bend the middle finger along $\vec w$; the thumb, held
-up, points along $\vec v\times\vec w$. This is the same orientation
-convention as before: it makes $\hat\imath\times\hat\jmath = \hat k$.
+A plane has two perpendicular directions, so two vectors fit that
+description. The \emph{right-hand rule} picks one: point the index finger of
+the right hand along $\vec v$ and the middle finger along $\vec w$; the
+thumb, held up, points along $\vec v\times\vec w$. This is the orientation
+convention of Chapter~6, under which $(\hat\imath, \hat\jmath, \hat k)$ is
+right-handed.
 
-\paragraph{Definition.} For vectors $\vec v$ and $\vec w$ in space,
-$\vec v\times\vec w$ is the vector whose length is the area of the
-parallelogram spanned by $\vec v$ and $\vec w$, which is perpendicular to that
-parallelogram, and which points the way given by the right-hand rule.
+\begin{definition}[Cross product]\label{def:cross3}
+For vectors $\vec v, \vec w$ of $\mathbb{R}^3$, the \emph{cross product}
+$\vec v\times\vec w$ is the vector
+\begin{enumerate}
+  \item whose length is the area of the parallelogram spanned by $\vec v$
+    and $\vec w$, $\|\vec v\|\,\|\vec w\|\sin\theta$;
+  \item which is perpendicular to both $\vec v$ and $\vec w$;
+  \item which points so that $(\vec v, \vec w, \vec v\times\vec w)$ is
+    right-handed.
+\end{enumerate}
+If $\vec v$ and $\vec w$ are parallel, the area is $0$ and
+$\vec v\times\vec w = \vec 0$.
+\end{definition}
 
 Swapping the factors turns the hand over, so again
-$\vec w\times\vec v = -\,\vec v\times\vec w$.
+$\vec w\times\vec v = -\vec v\times\vec w$. For the basis vectors, the
+definition gives
+\begin{equation}\label{eq:basis}
+  \hat\imath\times\hat\jmath = \hat k,\quad
+  \hat\jmath\times\hat k = \hat\imath,\quad
+  \hat k\times\hat\imath = \hat\jmath,
+\end{equation}
+and the reversed products are the negatives: each pair spans a unit square,
+and the right-hand rule picks the third axis in the cyclic order
+$\hat\imath\to\hat\jmath\to\hat k\to\hat\imath$.
 
 \pgproblem{right-hand-rule}
 
+\subsection{A worked example}\label{sec:example3}
 \atsection{Example: v = 2 k-hat}
-\textbf{Worked example.} Let $\vec v$ have length $2$ and point straight up,
-$\vec v = 2\hat k$.
 
-\atsection{w = 2 j-hat}
-Let $\vec w$ have length $2$ along the $y$ axis, $\vec w = 2\hat\jmath$.
-
-\atsection{A square of area 4}
-They are perpendicular and of equal length, so their parallelogram is a
-square, of area $4$. The cross product has length $4$.
-
-\atsection{The right hand rule: negative x}
-With the index finger up the $z$ axis and the middle finger along the $y$
-axis, the thumb points along the negative $x$ axis.
-
-\atsection{v cross w = -4 i-hat}
-So $2\hat k\times 2\hat\jmath = -4\,\hat\imath$ (Figure~\ref{fig:example3d}).
+\begin{example}\label{ex:square}
+Let $\vec v = 2\hat k$, of length $2$ straight up, and $\vec w = 2\hat\jmath$,
+of length $2$ along the $y$ axis. They are perpendicular and of equal
+length, so their parallelogram is a square of area $4$, and the cross product
+has length $4$. It is perpendicular to the $yz$-plane, so it lies on the
+$x$ axis. With the index finger up the $z$ axis and the middle finger along
+the $y$ axis, the right thumb points along the \emph{negative} $x$ axis. So
+$2\hat k\times 2\hat\jmath = -4\,\hat\imath$ (Figure~\ref{fig:example3d}),
+in agreement with \eqref{eq:basis}: $\hat k\times\hat\jmath =
+-\hat\jmath\times\hat k = -\hat\imath$.
+\end{example}
 
 \begin{figure}
   \centering
@@ -309,53 +311,57 @@ So $2\hat k\times 2\hat\jmath = -4\,\hat\imath$ (Figure~\ref{fig:example3d}).
   \label{fig:example3d}
 \end{figure}
 
-\section{The formula}\label{sec:formula}
+\section{The coordinate formula}\label{sec:formula}
+
+\subsection{The formula}\label{sec:the-formula}
 \atsection{A formula to memorize}
 
-For general vectors there is a formula:
+\begin{theorem}[Cross product in coordinates]\label{thm:formula}
+For $\vec v = (v_1, v_2, v_3)$ and $\vec w = (w_1, w_2, w_3)$,
 \begin{equation}\label{eq:formula}
-  \begin{bmatrix} v_1 \\ v_2 \\ v_3 \end{bmatrix}\times
-  \begin{bmatrix} w_1 \\ w_2 \\ w_3 \end{bmatrix}
+  \vec v\times\vec w
   = \begin{bmatrix} v_2w_3 - v_3w_2 \\ v_3w_1 - v_1w_3 \\ v_1w_2 - v_2w_1 \end{bmatrix}.
 \end{equation}
-Checking the example: $(0, 0, 2)\times(0, 2, 0) = (0 - 4,\ 0 - 0,\ 0 - 0)
-= (-4, 0, 0)$, as found geometrically. Rather than memorise
-\eqref{eq:formula}, most people remember a procedure built on the
-three-dimensional determinant.
+\end{theorem}
 
-\atsection{This gets weird}
-The procedure looks strange.
+The proof is in Section~\ref{sec:agree}. Each coordinate is a $2\times 2$
+determinant: the $z$ coordinate $v_1w_2 - v_2w_1$ is the planar cross
+product of the shadows of $\vec v$ and $\vec w$ on the $xy$-plane, and the
+other two follow by cycling $x\to y\to z\to x$.
 
+\begin{example}\label{ex:formula}
+$(0, 0, 2)\times(0, 2, 0) = (0\cdot 0 - 2\cdot 2,\ 2\cdot 0 - 0\cdot 0,\
+0\cdot 2 - 0\cdot 0) = (-4, 0, 0)$, as found geometrically in
+Example~\ref{ex:square}. And
+$(1, 2, 3)\times(4, 5, 6) = (12 - 15,\ 12 - 6,\ 5 - 8) = (-3, 6, -3)$; check
+perpendicularity: $(-3, 6, -3)\cdot(1, 2, 3) = -3 + 12 - 9 = 0$ and
+$(-3, 6, -3)\cdot(4, 5, 6) = -12 + 30 - 18 = 0$. The parallelogram of
+$(1, 2, 3)$ and $(4, 5, 6)$ has area $\sqrt{9 + 36 + 9} = \sqrt{54} =
+3\sqrt6 \approx 7.35$.
+\end{example}
+
+\subsection{The determinant trick}\label{sec:trick}
 \atsection{The determinant trick}
-Write a $3\times 3$ matrix whose second and third columns are the
-coordinates of $\vec v$ and $\vec w$, and whose first column holds the basis
-vectors $\hat\imath$, $\hat\jmath$, $\hat k$ themselves. Then take its
+
+Few people memorise \eqref{eq:formula}. Instead they write a $3\times 3$
+``matrix'' whose first column holds the basis vectors themselves and whose
+other columns hold the coordinates of $\vec v$ and $\vec w$, and take its
 determinant:
 \begin{equation}\label{eq:trick}
   \vec v\times\vec w = \det\begin{bmatrix}
     \hat\imath & v_1 & w_1 \\ \hat\jmath & v_2 & w_2 \\ \hat k & v_3 & w_3
   \end{bmatrix}.
 \end{equation}
-
-\atsection{A vector as a matrix entry?}
-Taken literally this is nonsense: the entries of a matrix are numbers, and a
-vector has no business sitting in one.
-
-\atsection{Compute as if they were numbers}
-The usual instruction is to treat it as a notational device. Expand the
-determinant along the first column as if $\hat\imath$, $\hat\jmath$, $\hat k$
-were numbers:
-\[
-  \hat\imath\,(v_2w_3 - v_3w_2) - \hat\jmath\,(v_1w_3 - v_3w_1)
-    + \hat k\,(v_1w_2 - v_2w_1).
-\]
-
-\atsection{Some number times each basis vector}
-The result is a combination of the basis vectors, some number times each,
-and that combination is \eqref{eq:formula}. One is then told to accept that
-this vector is perpendicular to $\vec v$ and $\vec w$, has length equal to
-their parallelogram's area, and obeys the right-hand rule
-(Figure~\ref{fig:trick}).
+Taken literally this is nonsense: matrix entries are numbers. As a
+bookkeeping device it works. Expand along the first column as if
+$\hat\imath, \hat\jmath, \hat k$ were numbers:
+\begin{align*}
+  &\hat\imath\,(v_2w_3 - v_3w_2) - \hat\jmath\,(v_1w_3 - v_3w_1)\\
+  &\quad + \hat k\,(v_1w_2 - v_2w_1),
+\end{align*}
+some number times each basis vector: exactly \eqref{eq:formula}
+(Figure~\ref{fig:trick}). That the trick is more than a coincidence, and
+why a determinant appears at all, is the subject of the next chapter.
 
 \begin{figure}
   \centering
@@ -368,47 +374,340 @@ their parallelogram's area, and obeys the right-hand rule
 
 \pgproblem{cross-3d}
 
-\atsection{A notational trick, with a reason}
-It is a notational trick, but not an accident. The determinant shows up
-again for a reason, and the basis vectors belong in those slots for a
-reason.
+\subsection{More worked examples}\label{sec:more}
+
+\begin{example}[A vector perpendicular to two given ones]\label{ex:perp}
+Find a unit vector perpendicular to both $(1, 1, 0)$ and $(1, 0, 1)$.
+Their cross product is $(1\cdot 1 - 0\cdot 0,\ 0\cdot 1 - 1\cdot 1,\
+1\cdot 0 - 1\cdot 1) = (1, -1, -1)$, of length $\sqrt3$, so
+$\frac{1}{\sqrt3}(1, -1, -1)$ works, and so does its negative. Check:
+$1 - 1 + 0 = 0$ and $1 + 0 - 1 = 0$.
+\end{example}
+
+\begin{example}[Area of a triangle in space]\label{ex:triangle}
+The triangle with corners $A = (1, 0, 0)$, $B = (0, 1, 0)$, $C = (0, 0, 1)$
+has edge vectors $B - A = (-1, 1, 0)$ and $C - A = (-1, 0, 1)$, with cross
+product $(1\cdot 1 - 0\cdot 0,\ 0\cdot(-1) - (-1)\cdot 1,\ (-1)\cdot 0 -
+1\cdot(-1)) = (1, 1, 1)$. The parallelogram has area $\sqrt3$ and the
+triangle $\frac{\sqrt3}{2}$: an equilateral triangle with side $\sqrt2$,
+as $\frac{\sqrt3}{4}(\sqrt2)^2 = \frac{\sqrt3}{2}$ confirms.
+\end{example}
+
+\begin{example}[Turning direction in the plane]\label{ex:turn}
+A path goes from $P = (0, 0)$ to $Q = (4, 1)$ and then to $R = (5, 3)$. Does
+it turn left or right at $Q$? The planar cross product of the two legs,
+$(Q - P)\times(R - Q) = (4, 1)\times(1, 2) = 8 - 1 = 7 > 0$, is positive, so
+the second leg is counterclockwise from the first: the path turns left.
+This sign test is the basic step of many algorithms in computational
+geometry (convex hulls, deciding whether segments cross).
+\end{example}
+
+\subsection{Why the formula matches the geometry}\label{sec:agree}
+
+Write $\vec c$ for the vector \eqref{eq:formula}. We check the three
+conditions of Definition~\ref{def:cross3}.
+
+\begin{lemma}[Perpendicular]\label{lem:perp}
+$\vec c\cdot\vec v = 0$ and $\vec c\cdot\vec w = 0$.
+\end{lemma}
+
+\begin{proof}
+$\vec c\cdot\vec v = v_1(v_2w_3 - v_3w_2) + v_2(v_3w_1 - v_1w_3) +
+v_3(v_1w_2 - v_2w_1)$; the six terms cancel in pairs. The same computation
+works for $\vec w$.
+\end{proof}
+
+\begin{lemma}[Lagrange's identity]\label{lem:lagrange}
+$\|\vec c\|^2 = \|\vec v\|^2\|\vec w\|^2 - (\vec v\cdot\vec w)^2$, and hence
+$\|\vec c\| = \|\vec v\|\,\|\vec w\|\sin\theta$.
+\end{lemma}
+
+\begin{proof}
+Expand both sides. The left side is the sum of the squares
+$(v_iw_j - v_jw_i)^2$ over the three pairs $i < j$. The right side is
+$\sum_i v_i^2\sum_j w_j^2 - \bigl(\sum_i v_iw_i\bigr)^2$; the terms with
+$i = j$ cancel, and for each pair $i < j$ what remains is
+$v_i^2w_j^2 + v_j^2w_i^2 - 2v_iw_iv_jw_j = (v_iw_j - v_jw_i)^2$. Finally
+$\|\vec v\|^2\|\vec w\|^2 - (\vec v\cdot\vec w)^2 = \|\vec v\|^2\|\vec
+w\|^2(1 - \cos^2\theta)$ by Chapter~9.
+\end{proof}
+
+For Example~\ref{ex:formula}: $14\cdot 77 - 32^2 = 1078 - 1024 = 54$, the
+squared length of $(-3, 6, -3)$.
+
+\begin{theorem}[The formula is the cross product]\label{thm:agree}
+The vector $\vec c$ of \eqref{eq:formula} is $\vec v\times\vec w$.
+\end{theorem}
+
+\begin{proof}
+If $\vec v, \vec w$ are parallel, $\vec c = \vec 0$ by
+Lemma~\ref{lem:lagrange}. Otherwise Lemmas~\ref{lem:perp}
+and~\ref{lem:lagrange} give the right length and a direction perpendicular
+to the parallelogram, so $\vec c$ is one of the two candidates. For the
+orientation, expand the determinant of the matrix with columns
+$\vec v, \vec w, \vec c$ along its last column: it is
+$c_1(v_2w_3 - v_3w_2) + c_2(v_3w_1 - v_1w_3) + c_3(v_1w_2 - v_2w_1) =
+\|\vec c\|^2 > 0$. A positive determinant means the triple
+$(\vec v, \vec w, \vec c)$ has the orientation of
+$(\hat\imath, \hat\jmath, \hat k)$ (Chapter~6), which is right-handed.
+\end{proof}
+
+\subsection{Algebraic properties and the triple product}\label{sec:props3}
+
+\begin{theorem}[Properties of the cross product]\label{thm:props3}
+For vectors $\vec u, \vec v, \vec w$ of space and a scalar $c$:
+\begin{enumerate}
+  \item $\vec w\times\vec v = -\vec v\times\vec w$ and $\vec v\times\vec v
+    = \vec 0$;
+  \item $(c\vec v)\times\vec w = c\,(\vec v\times\vec w)$ and
+    $\vec u\times(\vec v + \vec w) = \vec u\times\vec v + \vec u\times\vec w$;
+  \item $\vec v\times\vec w = \vec 0$ exactly when $\vec v$, $\vec w$ are
+    parallel;
+  \item (triple product) $\vec u\cdot(\vec v\times\vec w) = \det\begin{bmatrix}
+    \vec u & \vec v & \vec w\end{bmatrix}$, the signed volume of the
+    parallelepiped spanned by $\vec u, \vec v, \vec w$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1)--(2) can be read off \eqref{eq:formula}: each coordinate is a $2\times 2$
+determinant of $\vec v$ and $\vec w$, which is antisymmetric and linear in
+each. (3) is Lemma~\ref{lem:lagrange} with $\sin\theta = 0$. (4) Expanding
+$\det[\vec u\ \vec v\ \vec w]$ along its first column gives
+$u_1(v_2w_3 - v_3w_2) - u_2(v_1w_3 - v_3w_1) + u_3(v_1w_2 - v_2w_1)$, which is
+$\vec u\cdot\vec c$.
+\end{proof}
+
+Geometrically, (4) says: the volume of a slanted box is its base area
+$\|\vec v\times\vec w\|$ times its height, the component of $\vec u$ along
+the base's normal. Three vectors lie in one plane exactly when the triple
+product vanishes.
+
+\begin{example}\label{ex:triple}
+For $\vec u = (2, 0, 1)$, $\vec v = (1, 2, 3)$, $\vec w = (4, 5, 6)$:
+$\vec v\times\vec w = (-3, 6, -3)$, so $\vec u\cdot(\vec v\times\vec w) =
+-6 + 0 - 3 = -9$. The box has volume $9$, and the triple is left-handed.
+With $\vec u = (1, 1, 1)$ instead the triple product is $-3 + 6 - 3 = 0$:
+$(1, 1, 1)$ lies in the plane of $(1, 2, 3)$ and $(4, 5, 6)$ (indeed it is
+$\frac13$ of their difference).
+\end{example}
+
+\begin{remark}[Not associative]
+The cross product is not associative:
+$\hat\imath\times(\hat\imath\times\hat\jmath) = \hat\imath\times\hat k =
+-\hat\jmath$, while $(\hat\imath\times\hat\imath)\times\hat\jmath = \vec 0$.
+Parentheses always matter in repeated cross products.
+\end{remark}
+
+\section{Applications}\label{sec:applications}
+
+\paragraph{Areas of triangles in space.} The triangle with corners
+$P, Q, R$ has area $\frac12\|(Q - P)\times(R - P)\|$.
 
 \pgproblem{triangle-area}
 
+\paragraph{Normals and equations of planes.} The plane through
+$P = (1, 0, 0)$, $Q = (0, 2, 0)$, $R = (0, 0, 3)$ contains the directions
+$Q - P = (-1, 2, 0)$ and $R - P = (-1, 0, 3)$, so it is perpendicular to
+$(-1, 2, 0)\times(-1, 0, 3) = (6, 3, 2)$. Its equation is
+$6x + 3y + 2z = 6$ (the constant from $P$), and the triangle $PQR$ has area
+$\frac12\sqrt{36 + 9 + 4} = \frac72$. Computer graphics uses exactly this to
+find the normal of every triangle of a mesh for lighting; the orientation of
+the normal (which side faces out) follows the right-hand rule and the order
+of the corners.
+
+\paragraph{Torque and angular velocity.} A force $\vec F$ applied at a point
+$\vec r$ from a pivot produces the torque $\vec\tau = \vec r\times\vec F$,
+whose direction is the axis about which it tends to turn the body: a $10$~N
+force along $\hat\jmath$ applied $0.3$~m along $\hat\imath$ gives
+$\vec\tau = 3\,\hat k$~N\,m, a counterclockwise twist seen from above. A
+body spinning with angular velocity $\vec\omega$ moves each point $\vec r$ with
+velocity $\vec\omega\times\vec r$.
+
+\paragraph{Magnetism.} A charge $q$ moving with velocity $\vec u$ through a
+magnetic field $\vec B$ feels the force $q\,\vec u\times\vec B$,
+perpendicular to its motion, which is why charged particles circle in a
+uniform field.
+
+\section{Common mistakes}\label{sec:mistakes}
+
+\begin{itemize}
+  \item \emph{Order.} $\vec v\times\vec w = -\vec w\times\vec v$; swapping
+    the factors flips the result.
+  \item \emph{The middle sign.} In the expansion of \eqref{eq:trick} the
+    $\hat\jmath$ term carries a minus sign; writing the second coordinate as
+    $v_1w_3 - v_3w_1$ (instead of $v_3w_1 - v_1w_3$) is the most common slip.
+    Check the result against the right-hand rule or by dotting with $\vec v$.
+  \item \emph{Dimension.} The vector cross product exists only in
+    three dimensions; in the plane the analogous object is a number.
+  \item \emph{Associativity.} $\vec u\times(\vec v\times\vec w) \ne
+    (\vec u\times\vec v)\times\vec w$ in general.
+  \item \emph{The left hand.} Working the rule with the left hand gives the
+    negative of the cross product.
+\end{itemize}
+
+\section{Summary}\label{sec:summary}
+
+\begin{itemize}
+  \item In the plane, $\vec v\times\vec w = v_1w_2 - v_2w_1 = \det[\vec v\
+    \vec w]$ is the signed area of the parallelogram: positive when
+    $\vec w$ is counterclockwise from $\vec v$.
+  \item In space, $\vec v\times\vec w$ is the vector perpendicular to both,
+    of length $\|\vec v\|\,\|\vec w\|\sin\theta$ (the parallelogram's area),
+    pointing by the right-hand rule; $\hat\imath\times\hat\jmath = \hat k$.
+  \item In coordinates: $(v_2w_3 - v_3w_2,\ v_3w_1 - v_1w_3,\ v_1w_2 -
+    v_2w_1)$, remembered as the determinant with $\hat\imath, \hat\jmath,
+    \hat k$ in the first column.
+  \item It is antisymmetric and linear in each factor, but not associative;
+    $\vec u\cdot(\vec v\times\vec w) = \det[\vec u\ \vec v\ \vec w]$.
+\end{itemize}
+
+\section{Looking ahead}\label{sec:ahead}
 \atsection{Remember duality?}
-The reason comes from duality, the idea of the previous chapter.
 
-\atsection{Next video: cross products and transformations}
-That explanation is heavier, so it gets its own chapter. Arguably it lies
-beyond the essentials: what matters most is the geometric meaning of the
-cross product vector, which this chapter has covered.
+The determinant trick \eqref{eq:trick} works for a reason. Chapter~9 showed
+that every linear map from space to the number line is the dot product with
+some vector, its dual. The map $\vec x\mapsto\det[\vec x\ \vec v\ \vec w]$,
+the signed volume of the box spanned by $\vec x$, $\vec v$ and $\vec w$, is
+linear in $\vec x$; by the triple product it is the dot product with
+$\vec v\times\vec w$. The next chapter turns this around and derives the
+cross product, and its geometry, from that one observation.
 
-\atsection{An elegant piece of math}
-For those curious about why the computation \eqref{eq:trick} yields that
-geometry, the next chapter's argument is one of the most elegant in the
-series.
+\section*{Exercises}
 
-\paragraph{Properties.} For all vectors and numbers $c$:
-$\vec w\times\vec v = -\vec v\times\vec w$;
-$(c\vec v)\times\vec w = c\,(\vec v\times\vec w)$;
-$\vec v\times(\vec w + \vec u) = \vec v\times\vec w + \vec v\times\vec u$;
-$\vec v\times\vec w = \vec 0$ exactly when $\vec v$ and $\vec w$ are
-parallel; and $\|\vec v\times\vec w\| = \|\vec v\|\,\|\vec w\|\sin\theta$.
+\subsection*{Basic}
 
 \begin{exercise}
-Without the formula, use the definition to find $\hat\imath\times\hat k$ and
-$(2\hat\imath)\times(3\hat\imath)$.
+Compute $(2, -1)\times(3, 4)$ in the plane and say which way $(3, 4)$ lies
+from $(2, -1)$.
+\begin{solution}
+$2\cdot 4 - (-1)\cdot 3 = 11 > 0$, so $(3, 4)$ is counterclockwise from
+$(2, -1)$; the parallelogram has area $11$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Compute $(1, 0, 2)\times(0, 3, 1)$ and check that it is perpendicular to
+both factors.
+\begin{solution}
+$(0\cdot 1 - 2\cdot 3,\ 2\cdot 0 - 1\cdot 1,\ 1\cdot 3 - 0\cdot 0) =
+(-6, -1, 3)$. Dot products: $-6 + 0 + 6 = 0$ and $0 - 3 + 3 = 0$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Using only the definition, find $\hat\imath\times\hat k$, $\hat k\times\hat\imath$
+and $(2\hat\imath)\times(3\hat\imath)$.
+\begin{solution}
+$\hat\imath$ and $\hat k$ span a unit square in the $xz$-plane, so the
+product has length $1$ and lies on the $y$ axis. Index finger along $x$,
+middle finger along $z$: the thumb points along $-y$. So
+$\hat\imath\times\hat k = -\hat\jmath$ and $\hat k\times\hat\imath =
+\hat\jmath$. Parallel vectors span no area: $(2\hat\imath)\times(3\hat\imath)
+= \vec 0$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Find the area of the parallelogram spanned by $(1, 1, 0)$ and $(0, 1, 1)$.
+\begin{solution}
+$(1, 1, 0)\times(0, 1, 1) = (1, -1, 1)$, of length $\sqrt3$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Conceptual}
+
+\begin{exercise}
+Show that for vectors in the $xy$-plane, $(a, b, 0)\times(c, d, 0) =
+(0, 0, ad - bc)$. How does this connect the planar cross product with the
+cross product in space?
+\begin{solution}
+By \eqref{eq:formula}, the first two coordinates contain a factor $0$ in
+each term, and the third is $ad - bc$. So the space cross product of two
+vectors of the floor points straight up or down, and its signed $z$
+coordinate is the planar cross product: the signed area, positive exactly
+when the right-hand rule gives $+\hat k$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Suppose $\vec v\times\vec w = \vec 0$ and $\vec v\cdot\vec w = 0$. Show that
+$\vec v = \vec 0$ or $\vec w = \vec 0$.
+\begin{solution}
+By Lagrange's identity, $0 = \|\vec v\times\vec w\|^2 + (\vec v\cdot\vec w)^2
+= \|\vec v\|^2\|\vec w\|^2$, so one of the lengths is $0$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Without computing, explain why $\vec v\times(\vec v\times\vec w)$ lies in the
+plane spanned by $\vec v$ and $\vec w$.
+\begin{solution}
+$\vec v\times\vec w$ is perpendicular to that plane. A vector perpendicular to
+it (as $\vec v\times(\vec v\times\vec w)$ is) lies in the plane perpendicular
+to $\vec v\times\vec w$, which is the plane of $\vec v$ and $\vec w$ (when
+they are not parallel).
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Find the distance from the point $(1, 2, 3)$ to the $x$ axis using a cross
+product, and check it directly.
 \begin{hint}
-For the first, find the area of the square and apply the right-hand rule.
-For the second, think about the parallelogram.
+The parallelogram spanned by $\vec p$ and a unit vector $\vec d$ along a line
+through the origin has area $\|\vec p\|\sin\theta$, the distance from the tip
+of $\vec p$ to the line.
 \end{hint}
 \begin{solution}
-$\hat\imath$ and $\hat k$ span a unit square in the $xz$ plane, so the
-product has length $1$ along the $y$ axis. With the index finger along $x$
-and the middle finger along $z$, the thumb points along negative $y$:
-$\hat\imath\times\hat k = -\hat\jmath$. The vectors $2\hat\imath$ and
-$3\hat\imath$ are parallel, so their parallelogram has zero area and the
-product is $\vec 0$.
+$(1, 2, 3)\times(1, 0, 0) = (0, 3, -2)$, of length $\sqrt{13}$. Directly, the
+distance from $(x, y, z)$ to the $x$ axis is $\sqrt{y^2 + z^2} = \sqrt{13}$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Challenge}
+
+\begin{exercise}
+Find the equation of the plane through $(1, 1, 1)$, $(2, 1, 0)$ and
+$(0, 3, 2)$, and the area of the triangle they form.
+\begin{solution}
+Edge vectors from $(1, 1, 1)$: $(1, 0, -1)$ and $(-1, 2, 1)$. Their cross
+product is $(0\cdot 1 - (-1)\cdot 2,\ (-1)(-1) - 1\cdot 1,\ 1\cdot 2 - 0)
+= (2, 0, 2)$. The plane is $2x + 2z = 4$, that is $x + z = 2$ (all three
+points satisfy it). The area is $\frac12\|(2, 0, 2)\| = \sqrt2$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Verify the identity $\vec u\times(\vec v\times\vec w) = (\vec u\cdot\vec w)\vec v
+- (\vec u\cdot\vec v)\vec w$ for $\vec u = \hat\imath$, $\vec v = \hat\imath$,
+$\vec w = \hat\jmath$, and for $\vec u = \hat\jmath$, $\vec v = \hat\imath$,
+$\vec w = \hat\jmath$. Then use linearity to explain why checking all
+basis vectors proves it in general.
+\begin{solution}
+First case: left side $\hat\imath\times\hat k = -\hat\jmath$; right side
+$0\cdot\hat\imath - 1\cdot\hat\jmath = -\hat\jmath$. Second case: left side
+$\hat\jmath\times\hat k = \hat\imath$; right side $1\cdot\hat\imath - 0\cdot
+\hat\jmath = \hat\imath$. Both sides are linear in each of $\vec u, \vec v,
+\vec w$, so if they agree whenever each of the three is a basis vector, they
+agree for all combinations, that is, for all vectors.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Show that the volume of the tetrahedron with vertices $\vec 0, \vec u, \vec v,
+\vec w$ is $\frac16|\vec u\cdot(\vec v\times\vec w)|$, and compute it for
+$\vec u = (2, 0, 1)$, $\vec v = (1, 2, 3)$, $\vec w = (4, 5, 6)$.
+\begin{hint}
+A pyramid has volume $\frac13\,\text{base}\times\text{height}$, and the
+triangle is half the parallelogram.
+\end{hint}
+\begin{solution}
+The base triangle of $\vec v, \vec w$ has area $\frac12\|\vec v\times\vec w\|$,
+and the height is the component of $\vec u$ along the normal,
+$|\vec u\cdot(\vec v\times\vec w)|/\|\vec v\times\vec w\|$. So the volume is
+$\frac13\cdot\frac12\|\vec v\times\vec w\|\cdot|\vec u\cdot(\vec v\times\vec w)|
+/\|\vec v\times\vec w\| = \frac16|\vec u\cdot(\vec v\times\vec w)|$. With
+Example~\ref{ex:triple}, $\frac16\cdot 9 = \frac32$.
 \end{solution}
 \end{exercise}
 
