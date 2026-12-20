@@ -127,7 +127,7 @@ return function(scene)
   local rhs = m.Matrix({
     { '1 - \\frac{t^2}{2!} + \\frac{t^4}{4!} - \\frac{t^6}{6!} + \\cdots', '-t + \\frac{t^3}{3!} - \\frac{t^5}{5!} + \\frac{t^7}{7!} - \\cdots' },
     { 't - \\frac{t^3}{3!} + \\frac{t^5}{5!} - \\frac{t^7}{7!} + \\cdots', '1 - \\frac{t^2}{2!} + \\frac{t^4}{4!} - \\frac{t^6}{6!} + \\cdots' },
-  }, { h_buff = 6, v_buff = 2 })
+  }, { h_buff = 8, v_buff = 2 })
   rhs:set_width(10)
   rhs:next_to(lhs, m.RIGHT)
   for _, e in ipairs(rhs:get_entries().submobjects) do e:set_opacity(0) end
@@ -165,7 +165,7 @@ return function(scene)
   local new_lhs = lhs:copy()
   new_lhs:next_to(rhs, m.DOWN, m.LARGE_BUFF)
   new_lhs:align_to(lhs, m.LEFT)
-  local final_result = m.Matrix({ { '\\cos(t)', '-\\sin(t)' }, { '\\sin(t)', '\\cos(t)' } }, { h_buff = 2.0 })
+  local final_result = m.Matrix({ { '\\cos(t)', '-\\sin(t)' }, { '\\sin(t)', '\\cos(t)' } }, { h_buff = 2.6 })
   final_result:next_to(new_lhs, m.RIGHT)
   local colors = { m.BLUE_B, m.BLUE_D, m.BLUE_D, m.BLUE_B }
   local anims = {}
@@ -195,9 +195,8 @@ return function(scene)
   -- Ask question
   scene:section('The rotation matrix again', { source = 1138 })
   local question = m.TexText('What transformation\\\\is this?')
-  question:next_to(final_result, m.RIGHT, 1.5)
-  question:shift_onto_screen()
-  local arrow = m.Arrow(question:get_left(), final_result:get_right(), { buff = m.SMALL_BUFF })
+  question:next_to(final_result, m.DOWN, 1.2)
+  local arrow = m.Arrow(question:get_top(), final_result:get_bottom(), { buff = m.SMALL_BUFF })
   scene:play(m.FadeIn(question, { shift = m.RIGHT * 0.5 }), m.GrowArrow(arrow))
   scene:wait()
   local low_eq = m.VGroup(new_lhs, final_result, final_entries)

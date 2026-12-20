@@ -146,7 +146,7 @@ return function(scene)
   flashes[#flashes + 1] = { lag_ratio = 0.2 }
   scene:play(m.LaggedStart(unpack(flashes)))
   scene:wait()
-  scene:play(m.FadeTransform(lines[4]:copy(), lines[5]))
+  scene:play(m.FadeTransform(lines[4], lines[5]))
   scene:wait()
 
   -- 4 -> 5
