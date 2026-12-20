@@ -140,3 +140,25 @@ fn the_staging_is_placed_like_teacher_students_scene() {
     assert_eq!(logs[3], "true\ttrue");
     assert_eq!(logs[4], "pondering\tplain\term\t1");
 }
+
+#[test]
+fn a_creature_faded_to_zero_comes_back_whole() {
+    let logs = run(r#"
+        local scene = m.Scene()
+        local r = m.Randolph()
+        scene:add(r)
+        scene:play(m.ApplyMethod(r, function(c) c:set_opacity(0) end))
+        scene:play(m.ApplyMethod(r, function(c) c:set_opacity(1) end))
+        local shown = 0
+        for _, leaf in ipairs(r:family_leaves()) do
+          if leaf.fill_opacity == 1 then shown = shown + 1 end
+        end
+        print(shown, #r:family_leaves())
+        -- Video icons are outlines with a filled play triangle, as in 3b1b's.
+        local icon = m.VideoIcon()
+        print(icon[1].fill_opacity, icon[2].fill_opacity, m.Car():get_color() == m.GREY_B)
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "8\t8");
+    assert_eq!(logs[1], "0\t1\ttrue");
+}

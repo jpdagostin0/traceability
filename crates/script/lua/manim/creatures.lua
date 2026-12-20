@@ -329,6 +329,8 @@ function M.PiCreature(opts)
     eyes:add(setmetatable(M.VGroup(iris, M.VGroup(black, dot)), Eye))
   end
   c:add(body, mouth, eyes)
+  -- Every part is a fill: fading the creature to 0 and back restores it.
+  for _, leaf in ipairs(c:family_leaves()) do leaf.filled = true end
   c.mode = opts.mode or 'plain'
   draw_mode(c, c.mode)
   -- Pupils: 0.4 of the eye's radius, a highlight 0.3 of that touching
@@ -672,15 +674,24 @@ function Staging:blink(creature)
   return self
 end
 
---- A video icon: a rounded 16:9 frame with a play triangle.
+--- A video icon: a rounded 16:9 outline with a play triangle (3b1b's
+--- `VideoIcon`, drawn in one colour).
 function M.VideoIcon(opts)
   opts = opts or {}
   local w = opts.width or 1.2
-  local frame = M.Rectangle({ width = w, height = w * 0.6, stroke_width = 2,
-    color = opts.color or M.BLUE_B, fill_color = opts.color or M.BLUE_B, fill_opacity = 0.3 })
+  local color = opts.color or M.BLUE_B
+  local h, r = w * 0.6, w * 0.08
+  local pts = {}
+  for k, c in ipairs({ { w / 2 - r, h / 2 - r }, { -w / 2 + r, h / 2 - r }, { -w / 2 + r, -h / 2 + r }, { w / 2 - r, -h / 2 + r } }) do
+    for j = 0, 6 do
+      local a = (k - 1) * PI / 2 + j * PI / 12
+      pts[#pts + 1] = vec(c[1] + r * cos(a), c[2] + r * sin(a), 0)
+    end
+  end
+  local frame = M.VMobject(pts, { closed = true, stroke_width = 2, color = color, fill_opacity = 0 })
   local s = w * 0.15
   local play = M.Polygon(vec(-s * 0.6, s, 0), vec(-s * 0.6, -s, 0), vec(s, 0, 0),
-    { stroke_width = 0, fill_color = M.WHITE, fill_opacity = 1 })
+    { stroke_width = 0, fill_color = color, fill_opacity = 1 })
   return M.VGroup(frame, play)
 end
 
@@ -708,12 +719,13 @@ end
 
 local function car_tires(car) return car.wheels end
 
---- A car seen from the side, facing right: body, cabin and two wheels
+--- A car seen from the side, facing right (light grey, manim's GREY_B, unless
+--- `opts.color`): body, cabin and two wheels
 --- (`car.wheels`, also `car:get_tires()`), and `car:get_front_line()`.
 function M.Car(opts)
   opts = opts or {}
   local L = opts.length or 2
-  local color = opts.color or M.RED
+  local color = opts.color or M.GREY_B
   local body = M.Polygon(vec(-L / 2, 0.15, 0), vec(L / 2, 0.15, 0), vec(L / 2, 0.45, 0),
     vec(L * 0.3, 0.55, 0), vec(-L / 2, 0.55, 0), { color = color, fill_color = color, fill_opacity = 1, stroke_width = 2 })
   local cabin = M.Polygon(vec(-L * 0.3, 0.55, 0), vec(L * 0.2, 0.55, 0), vec(L * 0.05, 0.85, 0), vec(-L * 0.25, 0.85, 0),
