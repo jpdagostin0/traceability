@@ -157,7 +157,7 @@ function J.show_similar_triangles(scene, st)
     m.FadeInFromDown(eq_R)
   )
   scene:wait()
-  for _ = 1, 2 do scene:play(C.show_creation_then_destruction(base:copy())) end
+  for _ = 1, 2 do scene:play(m.ShowCreationThenDestruction(base:copy())) end
   scene:wait()
   local d_line_copy = d_line:copy():set_stroke(m.WHITE, 3)
   scene:play(m.Create(d_line_copy))

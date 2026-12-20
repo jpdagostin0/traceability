@@ -193,14 +193,14 @@ function P.label_sides(scene, st)
   lon_lines:set_color(m.PINK)
 
   local anims = {}
-  for _, l in ipairs(lat_lines.submobjects) do anims[#anims + 1] = C.show_creation_then_destruction(l) end
+  for _, l in ipairs(lat_lines.submobjects) do anims[#anims + 1] = m.ShowCreationThenDestruction(l) end
   anims[#anims + 1] = { run_time = 2 }
   scene:play(unpack(anims))
   scene:add_fixed_in_frame_mobjects(w_brace, width_label)
   scene:play(m.GrowFromCenter(w_brace), m.Write(width_label))
   scene:wait()
   anims = {}
-  for _, l in ipairs(lon_lines.submobjects) do anims[#anims + 1] = C.show_creation_then_destruction(l) end
+  for _, l in ipairs(lon_lines.submobjects) do anims[#anims + 1] = m.ShowCreationThenDestruction(l) end
   anims[#anims + 1] = { run_time = 2 }
   scene:play(unpack(anims))
   scene:add_fixed_in_frame_mobjects(h_brace, height_label)

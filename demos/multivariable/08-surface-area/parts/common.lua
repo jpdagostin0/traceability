@@ -174,16 +174,4 @@ function C.shuffle(list, rand)
   return list
 end
 
---- manim's ShowCreationThenDestruction: draws a stroke along its path and
---- erases it from its start (the library's version when it has one).
-function C.show_creation_then_destruction(mob, opts)
-  if m.ShowCreationThenDestruction then return m.ShowCreationThenDestruction(mob, opts) end
-  opts = opts or {}
-  local run_time = opts.run_time or 2
-  return m.Succession(
-    m.Create(mob, { run_time = run_time / 2 }),
-    m.FadeOut(mob, { run_time = run_time / 2 })
-  )
-end
-
 return C
