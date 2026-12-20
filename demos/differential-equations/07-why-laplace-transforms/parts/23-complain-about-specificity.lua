@@ -13,12 +13,12 @@ return function(scene)
   local morty, stds = staging:get_teacher(), staging:get_students()
   scene:add(staging:get_pi_creatures())
   local screen = staging:get_screen()
-  staging:student_says("But, that's just\none example!", { index = 2, target_mode = 'angry', added_anims = {
+  staging:student_says("But, that's just\\\\ one example!", { index = 2, target_mode = 'angry', added_anims = {
     stds[1]:animate():change('pondering', screen), stds[3]:animate():change('erm', screen),
     morty:animate():change('guilty'),
   } })
   scene:wait(2)
-  staging:teacher_says('One with the\nseeds of generality', { added_anims = {
+  staging:teacher_says('One with the\\\\ seeds of generality', { added_anims = {
     stds[2]:animate():change('pondering'), stds[3]:animate():change('thinking'),
   } })
   scene:wait(3)

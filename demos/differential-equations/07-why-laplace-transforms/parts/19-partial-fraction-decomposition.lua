@@ -35,7 +35,9 @@ end
 
 return function(scene)
   C.start(scene, 'Partial fractions', 931)
-  local kw = { font_size = 42 }
+  -- manim's 42; MathJax's glyphs run ~5% wider, and X(s) = c_1/(s - r_1) + ...
+  -- passed the right edge.
+  local kw = { font_size = 40 }
   local denom = '\\left(@s^2 + @w^2 \\right)\\big(m@s^2 + \\mu@s + k\\big)'
   local final_answer = C.dtex('X(@s) = {F_0 @s \\over ' .. denom .. '}', kw)
   final_answer:to_corner(m.UL)

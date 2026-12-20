@@ -48,7 +48,7 @@ return function(scene)
 
   -- Show inversion
   scene:section('Inverting', { source = 257 })
-  local inv_L = m.Tex('\\mathcal{L}^{-1}', { font_size = 72 }):next_to(arrow, m.LEFT, 0)
+  local inv_L = m.Tex('\\mathcal{L}^{-1}', { font_size = 72 }):next_to(arrow, m.LEFT, m.SMALL_BUFF)
   local xt = m.Text('Solution', { font_size = 72 }):next_to(arrow, m.UP, 0.4)
   local lhs_target = lhs:copy():scale(0.5):to_corner(m.UR)
   scene:play(m.LaggedStart(

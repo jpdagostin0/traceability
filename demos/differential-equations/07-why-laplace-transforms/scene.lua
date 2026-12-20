@@ -12,9 +12,6 @@
 -- pace and the narration (the video's captions) stays with the pictures.
 local m = require 'manim'
 
--- The 2025 code is manimgl's: its font sizes are 3/4 of the older videos'.
-m.config.font_size_for_unit_height = 144
-
 local scene = m.ThreeDScene({ title = 'Why Laplace transforms are so useful', fit = 'contain' })
 scene:describe('A port of the video: a spring driven by a back-and-forth wind and its graph, a recap of the ' ..
   's-plane and the transform\'s key properties, the derivative rule, the driven oscillator equation solved ' ..
