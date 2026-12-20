@@ -1375,6 +1375,13 @@ function m.ParametricSurface(f, opts) end
 ---@param opts? { radius?: number, center?: manim.Point, resolution?: integer[], color?: manim.Color, opacity?: number }
 ---@return manim.Mobject
 function m.Sphere(opts) end
+---Lines of constant u and constant v over every surface in `surface`'s
+---family (manim's SurfaceMesh): `resolution = { nu, nv }` lines (21 x 11),
+---lifted `normal_nudge` (0.01) along the normal so they show on top.
+---@param surface manim.Mobject
+---@param opts? { resolution?: integer|integer[], normal_nudge?: number, stroke_color?: manim.Color, color?: manim.Color, stroke_width?: number, stroke_opacity?: number }
+---@return manim.Mobject
+function m.SurfaceMesh(surface, opts) end
 ---@param start manim.Point
 ---@param end_ manim.Point
 ---A tube arrow with a cone tip. Its tip and shaft (`stroke_width` 1 is
