@@ -471,5 +471,137 @@ And like I said, I can think of three different ways to explain it.
 18:06.603 --> 18:15.260
 One that's elementary but limited, one that's general but a bit opaque, and then there's my favorite, which requires a little added theory to describe.
 
-18:16.420 --> 18:21.260
+18:15.840 --> 18:18.260
 The first one is actually not a complete explanation.
+
+18:18.720 --> 18:25.680
+The idea is that any time you see a new formula in math, it's never a bad idea to just try it out on an example you know well.
+
+18:26.020 --> 18:27.625
+That way you build a little intuition.
+
+18:28.220 --> 18:31.158
+In this case, what's an example that you and I know very well?
+
+18:31.460 --> 18:41.988
+Well, we have emphasized to death the fact that if you pump in an exponential function, something like e to the a t, then its Laplace transform looks like 1 divided by s minus a.
+
+18:42.160 --> 18:44.100
+So let's see what happens for this example.
+
+18:44.380 --> 18:47.160
+You know how to take the derivative of an exponential like this.
+
+18:47.380 --> 18:50.260
+It's delightfully simple, you just multiply by that constant a.
+
+18:50.880 --> 18:57.200
+And then, because of linearity, this means the Laplace transform also just picks up that added factor of a.
+
+18:57.863 --> 19:00.130
+And at first, this actually seems wrong.
+
+19:00.359 --> 19:02.917
+It seems inconsistent with the desired conclusion.
+
+19:03.500 --> 19:07.597
+We're not multiplying by s, the input of our new transformed function.
+
+19:08.000 --> 19:14.660
+Instead, the thing we're multiplying by is this random constant a that characterizes what specific exponential we happened to throw in.
+
+19:15.500 --> 19:18.420
+But this is really just a matter of some gentle algebraic massaging.
+
+19:18.940 --> 19:27.660
+Notice what happens if I add this fraction, s minus a over s minus a, which is the same as adding 1, so I have to subtract off 1 to account for it.
+
+19:28.220 --> 19:34.660
+When you combine these two fractions here, you get some nice cancellation in the numerator, leaving behind this clean factor of s.
+
+19:35.420 --> 19:38.660
+And you'll notice we're now subtracting off something from the whole expression, 1.
+
+19:39.360 --> 19:42.040
+And that happens to be the initial condition.
+
+19:42.400 --> 19:46.900
+It's what you get if you plug in t equals 0 to the original function we pumped in.
+
+19:47.480 --> 19:50.280
+So in fact, it really is consistent with the desired conclusion.
+
+19:51.140 --> 19:58.660
+Now of course, this is just one very specific function, this is not a general explanation, but it holds within it the seeds of much more generality.
+
+19:59.460 --> 20:06.660
+If you like exercises, take a moment to convince yourself that this result is also true for any combination of exponential functions.
+
+20:07.380 --> 20:13.720
+This really just amounts to leaning hard on linearity again, both linearity of the transform and of the derivative.
+
+20:14.420 --> 20:22.301
+This is still not a complete explanation, it only applies to combinations of exponentials, but to be fair that includes every example we've seen so far,
+
+20:22.301 --> 20:29.820
+and an overarching theme of this whole series will be how many, many things really can be broken into exponentials with the right point of view.
+
+20:30.920 --> 20:35.636
+The second explanation I want to at least briefly flash up here is the one that you'll see in most textbooks.
+
+20:35.880 --> 20:43.660
+The idea is to simply pull up the definition of a Laplace transform, which somewhat bizarrely we actually haven't had to look at ever since the last chapter,
+
+20:43.979 --> 20:46.920
+and then to evaluate it, you apply integration by parts.
+
+20:47.400 --> 20:54.400
+This is another case where I think it's best to just leave the details on screen for any curious and calculus-savvy students who want to pause and think it through.
+
+20:54.960 --> 21:02.332
+It's a perfectly fine and tidy derivation, really short actually, but sometimes I feel like whenever you appeal to integration by parts,
+
+21:02.332 --> 21:06.660
+you can almost see the intuition evaporating away from the audience in front of you.
+
+21:07.520 --> 21:18.380
+And in this case, if you stop and ask yourself where that times s really came from, or why we're subtracting an initial condition, both of them kind of feel like things that happened to fall out.
+
+21:18.980 --> 21:28.740
+The third explanation, at least in my own head, is what really shows why the property is not just true, but woven into the fabric of what a Laplace transform was born to do.
+
+21:29.100 --> 21:35.260
+The caveat is that it requires understanding something we haven't talked about yet, known as the inverse Laplace transform.
+
+21:35.800 --> 21:38.072
+This is something you might have already started wondering about.
+
+21:38.340 --> 21:45.704
+If you look back at our differential equation example, in that very last step where we inverted the process to recover the original function,
+
+21:45.704 --> 21:53.800
+a perfectly reasonable question to ask would be how is this supposed to work if you can't necessarily break the result into these clean fractional pieces?
+
+21:54.380 --> 22:04.960
+That question is very closely tied to the question of what Laplace transforms mean if your original function cannot be broken down into a discrete sum of exponential pieces in the first place.
+
+22:06.200 --> 22:09.361
+This inverse transform is a big enough topic that it deserves its own chapter.
+
+22:10.580 --> 22:14.660
+For example, it involves a fun new concept for us known as a contour integral.
+
+22:15.360 --> 22:24.564
+What I'd like to do with that next chapter is walk through how you could reinvent this tool for yourself, starting from a desire to create something that has this third key
+
+22:24.564 --> 22:29.220
+property we've been focusing on, where derivatives turn into a kind of multiplication.
+
+22:29.820 --> 22:37.660
+I think there's a very natural storyline where slowly tugging on a certain logical thread leads you to inventing both the Laplace transform and its inversion formula as a unified pair.
+
+22:40.669 --> 22:44.982
+Along the way, you also get to see how it relates to Fourier transforms and Fourier inversion.
+
+22:45.965 --> 22:50.660
+If you're feeling up for a jaunt into the deeper theory of the subject, come join me in the next chapter.

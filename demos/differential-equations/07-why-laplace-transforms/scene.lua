@@ -25,11 +25,14 @@ for _, part in ipairs({
   '11-forced-oscillator-equation', '12-light-in-glass', '13-preview-strategy', '14-walk-through-equation-solution',
   '15-show-solution-poles', '16-push-a-swing', '17-spring-graph-components',
   '18-what-is-the-answer', '19-partial-fraction-decomposition', '20-ode-to-algebra', '21-three-explanations',
+  '22-derivative-formula-exponential', '23-complain-about-specificity', '24-explanation-one-general',
+  '25-integrate-by-parts', '26-intuition-evaporating', '27-integrate-by-parts-why', '28-invert-arrow',
+  '29-contour-integral-reference', '30-from-property-to-laplace-transform',
 }) do
   require('parts.' .. part)(scene)
 end
 
--- Ported so far up to 18:16.
-scene:sync(1096)
+-- The narration ends at 22:45 (the end screen is not ported).
+scene:sync(1365)
 
 scene:install()
