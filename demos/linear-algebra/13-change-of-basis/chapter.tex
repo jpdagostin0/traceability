@@ -1,5 +1,7 @@
 % Adapted from 3Blue1Brown's "Change of basis" (Essence of Linear Algebra,
 % chapter 13; scenes in _2016/eola/chapter9.py of github.com/3b1b/videos).
+% The scene (parts/) is a port of that file's scenes and narration.vtt is the
+% video's captions retimed onto it.
 % CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
@@ -39,13 +41,19 @@ and $\mathbf{b}_2$ and are spaced by their lengths (Figure~\ref{fig:grids}).
 The origin is shared, because both systems agree that the zero vector is zero
 copies of anything, but the directions and the unit lengths are not.
 
+The scene (a port of the video) follows Jennifer, who uses the basis
+$\mathbf{b}_1 = (2, 1)$, $\mathbf{b}_2 = (-1, 1)$: the vector we call
+$(3, 2)$ is $(\tfrac53, \tfrac13)$ to her, and her $(-1, 2)$ is our
+$(-4, 1)$. The text works the same steps with the basis above, so you can
+check one example against the other.
+
 \begin{figure}
   \centering
-  \pview[time=8, width=0.85]
-  \caption{Our grid (faded blue) and the grid of the basis $\mathbf{b}_1$
-    (green), $\mathbf{b}_2$ (red), drawn in teal. The second grid is the
-    first one after the linear map that sends $\hat\imath \mapsto
-    \mathbf{b}_1$ and $\hat\jmath \mapsto \mathbf{b}_2$.}
+  \pview[time=260, width=0.85]
+  \caption{Jennifer's grid, drawn from her basis $\mathbf{b}_1 = (2, 1)$
+    (green) and $\mathbf{b}_2 = (-1, 1)$ (red). It is our grid after the
+    linear map that sends $\hat\imath \mapsto \mathbf{b}_1$ and
+    $\hat\jmath \mapsto \mathbf{b}_2$, and it shares our origin.}
   \label{fig:grids}
 \end{figure}
 
@@ -81,10 +89,11 @@ $3\mathbf{b}_1 - \mathbf{b}_2$, which is the vector they meant
 
 \begin{figure}
   \centering
-  \pview[time=14.5, width=0.85]
-  \caption{The yellow vector is $(4, 1)$ in our coordinates and $(3, -1)$ in
-    the new ones: three steps along $\mathbf{b}_1$, then one step back along
-    $\mathbf{b}_2$.}
+  \pview[time=323, width=0.85]
+  \caption{Jennifer's $(-1, 2)$ translated: $-1$ times $\mathbf{b}_1 = (2, 1)$
+    plus $2$ times $\mathbf{b}_2 = (-1, 1)$ is our $(-4, 1)$, the product of
+    the matrix with columns $\mathbf{b}_1, \mathbf{b}_2$ and her
+    coordinates.}
   \label{fig:translate}
 \end{figure}
 
@@ -125,17 +134,17 @@ where the middle factor is $MP$. The columns are worth reading. The first says
 that the rotation carries $\mathbf{b}_1$ to $-\tfrac13\mathbf{b}_1 +
 \tfrac23\mathbf{b}_2$; in our coordinates that is $(-1, 1)$, which is indeed
 $(1, 1)$ turned by a quarter. The second says $M\mathbf{b}_2 =
--\tfrac53\mathbf{b}_1 + \tfrac13\mathbf{b}_2 = (-2, -1)$. The scene zooms in
-for this step: the gold grid is the teal grid after the turn, and the two thin
-arrows decompose $M\mathbf{b}_1$ along the unturned teal grid
+-\tfrac53\mathbf{b}_1 + \tfrac13\mathbf{b}_2 = (-2, -1)$. The scene builds
+the same product for Jennifer's basis, reading right to left
 (Figure~\ref{fig:conj}).
 
 \begin{figure}
   \centering
-  \pview[time=29, width=0.85]
-  \caption{The quarter turn applied to the new grid. The image of
-    $\mathbf{b}_1$ is $-\tfrac13\mathbf{b}_1 + \tfrac23\mathbf{b}_2$, the
-    first column of $P^{-1}MP$.}
+  \pview[time=704, width=0.85]
+  \caption{How to translate a matrix: Jennifer's vector, the change of basis
+    matrix, our quarter turn and the inverse change of basis. Together they
+    give the quarter turn in her language, with columns
+    $(\tfrac13, \tfrac53)$ and $(-\tfrac23, -\tfrac13)$.}
   \label{fig:conj}
 \end{figure}
 

@@ -3,7 +3,7 @@
   "series": "linear-algebra",
   "order": 13,
   "summary": "Coordinates depend on the basis they scale. The matrix of a new basis translates its coordinates into ours, and P⁻¹MP describes a transformation M in the new language.",
-  "description": "A second grid with basis vectors (1, 1) and (-1, 2) is laid over the usual one, a vector is translated between the two coordinate systems, and a quarter turn is rewritten in the new basis.",
+  "description": "A port of the video: coordinates as scalars of i-hat and j-hat, Jennifer's basis (2, 1), (-1, 1) and her grid, translating vectors with the change of basis matrix and its inverse, and a 90 degree rotation rewritten as A inverse M A.",
   "level": "intermediate",
   "sources": [
     {
@@ -16,6 +16,7 @@
     "url": "https://www.youtube.com/watch?v=P2LTAUO1TdA"
   },
   "thumbnail": {
-    "time": 14.5
-  }
+    "time": 323
+  },
+  "narration": "video"
 }

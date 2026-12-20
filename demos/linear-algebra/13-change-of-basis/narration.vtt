@@ -1,28 +1,295 @@
 WEBVTT
 
-00:00.300 --> 00:03.700
-Our grid, and a yellow vector: four, one.
+00:12.760 --> 00:17.780
+If I have a vector sitting here in 2D space, we have a standard way to describe it with coordinates.
 
-00:04.000 --> 00:07.500
-Matrix P carries our grid onto a new teal one.
+00:18.560 --> 00:26.820
+In this case, the vector has coordinates (3, 2), which means going from its tail to its tip involves moving three units to the right and two units up.
 
-00:07.600 --> 00:10.400
-Three b one minus b two reaches it.
+00:27.510 --> 00:36.160
+Now, the more linear algebra-oriented way to describe coordinates is to think of each of these numbers as a scalar, a thing that stretches or squishes vectors.
 
-00:10.500 --> 00:12.600
-Its new coordinates: three, minus one.
+00:37.020 --> 00:46.000
+You think of that first coordinate as scaling i-hat, the vector with length 1 pointing to the right, while the second coordinate scales j-hat, the vector with length 1 pointing straight up.
 
-00:12.700 --> 00:15.900
-P maps new coordinates to ours; P inverse, back.
+00:49.660 --> 00:54.740
+The tip-to-tail sum of those two scaled vectors is what the coordinates are meant to describe.
 
-00:16.100 --> 00:18.500
-Now take a quarter turn, M.
+00:55.700 --> 01:01.920
+You can think of these two special vectors as encapsulating all of the implicit assumptions of our coordinate system.
 
-00:18.700 --> 00:21.600
-The plane turns, carrying both new basis vectors.
+01:02.860 --> 01:10.175
+The fact that the first number indicates rightward motion, that the second one indicates upward motion, exactly how far a unit of distance is,
 
-00:21.800 --> 00:24.600
-Build M b one from the new basis.
+01:10.175 --> 01:16.820
+all of that is tied up in the choice of i-hat and j-hat as the vectors which our scalar coordinates are meant to actually scale.
 
-00:24.700 --> 00:29.200
-Minus a third of b one, plus two thirds of b two.
+01:17.920 --> 01:29.240
+Any way to translate between vectors and sets of numbers is called a coordinate system, and the two special vectors i-hat and j-hat are called the basis vectors of our standard coordinate system.
+
+01:30.321 --> 01:36.217
+What I'd like to talk about here is the idea of using a different set of basis vectors.
+
+01:37.620 --> 01:45.180
+For example, let's say you have a friend, Jennifer, who uses a different set of basis vectors, which I'll call b1 and b2.
+
+01:45.780 --> 01:52.700
+Her first basis vector, b1, points up and to the right a little bit, and her second vector, b2, points left and up.
+
+01:53.688 --> 02:04.842
+Now take another look at that vector that I showed earlier, the one that you and I would describe using the coordinates (3, 2), using our basis vectors i-hat and j-hat.
+
+02:06.180 --> 02:10.600
+Jennifer would actually describe this vector with the coordinates (5/3, 1/3).
+
+02:11.520 --> 02:24.640
+What this means is that the particular way to get to that vector using her two basis vectors is to scale b1 by 5/3, scale b2 by 1/3, then add them both together.
+
+02:25.260 --> 02:29.580
+In a little bit, I'll show you how you could have figured out those two numbers, 5/3 and 1/3.
+
+02:30.680 --> 02:40.500
+In general, whenever Jennifer uses coordinates to describe a vector, she thinks of her first coordinate as scaling b1, the second coordinate as scaling b2, and she adds the results.
+
+02:42.520 --> 02:47.620
+What she gets will typically be completely different from the vector that you and I would think of as having those coordinates.
+
+02:49.660 --> 02:58.231
+To be a little more precise about the setup here, her first basis vector, b1, is something that we would describe with the coordinates (2, 1),
+
+02:58.231 --> 03:03.120
+and her second basis vector, b2, is something that we would describe as (-1, 1).
+
+03:03.780 --> 03:10.460
+But it's important to realize from her perspective in her system, those vectors have coordinates (1, 0) and (0, 1).
+
+03:10.760 --> 03:16.300
+They are what define the meaning of the coordinates (1, 0) and (0, 1) in her world.
+
+03:17.460 --> 03:20.040
+So in effect, we're speaking different languages.
+
+03:20.040 --> 03:26.400
+We're all looking at the same vectors in space, but Jennifer uses different words and numbers to describe them.
+
+03:28.385 --> 03:31.197
+Let me say a quick word about how I'm representing things here.
+
+03:31.745 --> 03:35.448
+When I animate 2D space, I typically use this square grid.
+
+03:36.000 --> 03:42.100
+But that grid is just a construct, a way to visualize our coordinate system, and so it depends on our choice of basis.
+
+03:43.760 --> 03:46.200
+Space itself has no intrinsic grid.
+
+03:47.465 --> 03:58.262
+Jennifer might draw her own grid, which would be an equally made up construct meant as nothing more than a visual tool to help follow the meaning of her coordinates.
+
+04:03.430 --> 04:09.942
+Her origin though would actually line up with ours, since everybody agrees on what the coordinates (0, 0) should mean.
+
+04:10.580 --> 04:13.814
+It's the thing that you get when you scale any vector by 0.
+
+04:14.720 --> 04:20.860
+But the direction of her axes and the spacing of her grid lines will be different, depending on her choice of basis vectors.
+
+04:22.540 --> 04:28.240
+So after all this is set up, a pretty natural question to ask is how we translate between coordinate systems.
+
+04:29.500 --> 04:36.980
+If for example, Jennifer describes a vector with coordinates (-1, 2), what would that be in our coordinate system?
+
+04:37.420 --> 04:39.620
+How do you translate from her language to ours?
+
+04:40.556 --> 04:48.812
+Well, what her coordinates are saying is that this vector is -1 times b1 plus 2 times b2.
+
+04:52.580 --> 04:59.800
+And from our perspective, b1 has coordinates (2, 1), and b2 has coordinates (-1, 1).
+
+05:02.400 --> 05:10.100
+So we can actually compute -1 times b1 plus 2 times b2 as they're represented in our coordinate system.
+
+05:10.860 --> 05:14.440
+And working this out, you get a vector with coordinates (-4, 1).
+
+05:16.540 --> 05:20.640
+So that's how we would describe the vector that she thinks of as (-1, 2).
+
+05:21.460 --> 05:30.660
+This process here of scaling each of her basis vectors by the corresponding coordinates of some vector, then adding them together, might feel somewhat familiar.
+
+05:31.540 --> 05:38.100
+It's matrix-vector multiplication, with a matrix whose columns represent Jennifer's basis vectors in our language.
+
+05:38.820 --> 05:47.415
+In fact, once you understand matrix-vector multiplication as applying a certain linear transformation, say by watching what I view to be the most important video in this
+
+05:47.415 --> 05:51.840
+series, chapter 3, there's a pretty intuitive way to think about what's going on here.
+
+05:52.834 --> 06:01.911
+A matrix whose columns represent Jennifer's basis vectors can be thought of as a transformation that moves our basis vectors, i-hat and j-hat,
+
+06:01.911 --> 06:10.580
+the things we think of when we say (1, 0) and (0, 1), to Jennifer's basis vectors, the things she thinks of when she says (1, 0) and (0, 1).
+
+06:12.100 --> 06:20.580
+To show how this works, let's walk through what it would mean to take the vector that we think of as having coordinates (-1, 2) and applying that transformation.
+
+06:21.700 --> 06:30.200
+Before the linear transformation, we're thinking of this vector as a certain linear combination of our basis vectors, -1 times i-hat plus 2 times j-hat.
+
+06:30.800 --> 06:39.950
+And the key feature of a linear transformation is that the resulting vector will be that same linear combination but of the new basis vectors,
+
+06:39.950 --> 06:45.040
+-1 times the place where i-hat lands plus 2 times the place where j-hat lands.
+
+06:46.960 --> 06:55.280
+So what this matrix does is transform our misconception of what Jennifer means into the actual vector that she's referring to.
+
+06:57.831 --> 07:02.000
+I remember that when I was first learning this, it always felt kind of backwards to me.
+
+07:02.000 --> 07:11.640
+Geometrically, this matrix transforms our grid into Jennifer's grid, but numerically, it's translating a vector described in her language to our language.
+
+07:15.080 --> 07:23.200
+What made it finally click for me was thinking about how it takes our misconception of what Jennifer means, the vector we get using the same coordinates but in our system,
+
+07:23.748 --> 07:26.840
+then it transforms it into the vector that she really meant.
+
+07:29.140 --> 07:31.020
+What about going the other way around?
+
+07:32.320 --> 07:42.540
+In the example I used earlier this video, when I had the vector with coordinates (3, 2) in our system, how did I compute that it would have coordinates (5/3, 1/3) in Jennifer's system?
+
+07:46.420 --> 07:52.460
+You start with that change of basis matrix that translates Jennifer's language into ours, then you take its inverse.
+
+07:57.640 --> 08:04.000
+Remember, the inverse of a transformation is a new transformation that corresponds to playing that first one backwards.
+
+08:04.500 --> 08:11.300
+In practice, especially when you're working in more than two dimensions, you'd use a computer to compute the matrix that actually represents this inverse.
+
+08:12.380 --> 08:23.560
+In this case, the inverse of the change of basis matrix that has Jennifer's basis as its columns ends up working out to have columns (1/3, -1/3), and (1/3, 2/3).
+
+08:25.480 --> 08:38.000
+So, for example, to see what the vector (3, 2) looks like in Jennifer's system, we multiply this inverse change of basis matrix by the vector (3, 2), which works out to be (5/3, 1/3).
+
+08:41.480 --> 08:48.740
+So that, in a nutshell, is how to translate the description of individual vectors back and forth between coordinate systems.
+
+08:49.600 --> 08:57.980
+The matrix whose columns represent Jennifer's basis vectors but written in our coordinates translates vectors from her language into our language.
+
+09:00.660 --> 09:02.900
+And the inverse matrix does the opposite.
+
+09:05.325 --> 09:10.042
+But vectors aren't the only thing that we describe using coordinates.
+
+09:11.560 --> 09:17.835
+For this next part, it's important that you're all comfortable representing transformations with matrices and that you know how
+
+09:17.835 --> 09:21.540
+matrix multiplication corresponds to composing successive transformations.
+
+09:22.340 --> 09:26.680
+Definitely pause and take a look at chapters 3 and 4 if any of that feels uneasy.
+
+09:28.740 --> 09:33.180
+Consider some linear transformation, like a 90 degree counterclockwise rotation.
+
+09:33.840 --> 09:40.520
+When you and I represent this with a matrix, we follow where the basis vectors i-hat and j-hat each go.
+
+09:41.480 --> 09:47.800
+i-hat ends up at the spot with coordinates (0, 1), and j-hat ends up at the spot with coordinates (-1, 0).
+
+09:48.140 --> 09:51.300
+So those coordinates become the columns of our matrix.
+
+09:52.260 --> 09:59.992
+But this representation is heavily tied up in our choice of basis vectors, from the fact that we're following i-hat and j-hat in the first place to
+
+09:59.992 --> 10:04.200
+the fact that we're recording their landing spots in our own coordinate system.
+
+10:06.140 --> 10:10.340
+How would Jennifer describe this same 90 degree rotation of space?
+
+10:15.480 --> 10:21.540
+You might be tempted to just translate the columns of our rotation matrix into Jennifer's language.
+
+10:22.000 --> 10:23.161
+But that's not quite right.
+
+10:23.480 --> 10:27.360
+Those columns represent where our basis vectors i-hat and j-hat go.
+
+10:27.360 --> 10:35.400
+But the matrix that Jennifer wants should represent where her basis vectors land, and it needs to describe those landing spots in her language.
+
+10:36.680 --> 10:39.174
+Here's a common way to think of how this is done.
+
+10:39.500 --> 10:42.020
+Start with any vector written in Jennifer's language.
+
+10:42.960 --> 10:51.473
+Rather than trying to follow what happens to it in terms of her language, first we're going to translate it into our language using the change of basis matrix,
+
+10:51.473 --> 10:55.060
+the one whose columns represent her basis vectors in our language.
+
+10:55.580 --> 10:58.580
+This gives us the same vector but now written in our language.
+
+10:59.740 --> 11:04.280
+Then apply the transformation matrix to what you get by multiplying it on the left.
+
+11:05.120 --> 11:08.460
+This tells us where that vector lands, but still in our language.
+
+11:09.480 --> 11:18.380
+So as a last step, apply the inverse change of basis matrix, multiplied on the left as usual, to get the transformed vector but now in Jennifer's language.
+
+11:20.200 --> 11:27.443
+Since we could do this with any vector written in her language, first applying the change of basis, then the transformation,
+
+11:27.443 --> 11:34.920
+then the inverse change of basis, that composition of three matrices gives us the transformation matrix in Jennifer's language.
+
+11:35.480 --> 11:41.300
+It takes in a vector of her language and spits out the transformed version of that vector in her language.
+
+11:42.240 --> 11:52.706
+For this specific example, when Jennifer's basis vectors look like (2, 1) and (-1, 1) in our language, and when the transformation is a 90 degree rotation,
+
+11:52.706 --> 11:59.660
+the product of these three matrices, if you work through it, has columns (1/3, 5/3), and (-2/3, -1/3).
+
+12:00.300 --> 12:11.440
+So if Jennifer multiplies that matrix by the coordinates of a vector in her system, it will return the 90 degree rotated version of that vector expressed in her coordinate system.
+
+12:14.660 --> 12:22.520
+In general, whenever you see an expression like A inverse times M times A, it suggests a mathematical sort of empathy.
+
+12:23.040 --> 12:31.540
+That middle matrix represents a transformation of some kind as you see it, and the outer two matrices represent the empathy, the shift in perspective.
+
+12:32.460 --> 12:37.820
+And the full matrix product represents that same transformation but as someone else sees it.
+
+12:38.617 --> 12:47.900
+For those of you wondering why we care about alternate coordinate systems, the next video on eigenvectors and eigenvalues will give a really important example of this.
