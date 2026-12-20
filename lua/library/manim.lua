@@ -1876,7 +1876,7 @@ m.VECTOR_LABEL_SCALE_FACTOR = 0.8
 
 ---The coordinates of a vector's tip as a column matrix on backings, beside
 ---the tip (right of it when the vector points right). `integer_labels`
----(true) rounds them (false: to 0.01); the matrix's backing is `label.rect`.
+---(true) rounds them (false: two decimals); the matrix's backing is `label.rect`.
 ---@param vector_mob manim.Mobject
 ---@param opts? { integer_labels?: boolean, n_dim?: integer, color?: manim.Color }
 ---@return manim.Matrix
