@@ -98,7 +98,7 @@ as a graph.
 \subsection{Two number lines}\label{sec:two-lines}
 \atsection{f(x) as a transformation}
 
-Here is a picture that needs no graph. Draw the inputs on one horizontal
+The second picture needs no graph. Draw the inputs on one horizontal
 number line and the outputs on a second one below it, and think of $f$ as
 \emph{moving} each point $x$ of the upper line to the point $f(x)$ of the
 lower line. A whole function is then a motion of the line: some stretches
@@ -125,8 +125,8 @@ For a function $f$ and an interval $[x, x + h]$ with $h \ne 0$, the
 \begin{equation*}
   \frac{f(x + h) - f(x)}{h}:
 \end{equation*}
-the signed length of the image of the endpoints divided by the length of
-the interval. It is positive when $f$ keeps the order of the endpoints and
+the signed distance between the images of the endpoints divided by the
+length of the interval. It is positive when $f$ keeps the order of the endpoints and
 negative when it swaps them.
 \end{definition}
 
@@ -792,9 +792,9 @@ comes out as a tiny square, turned and enlarged. No graph is needed to see
 it.
 \end{example}
 
-The linear algebra chapters of this collection develop exactly the
-language that statement needs: matrices as transformations, their
-composition, and determinants.
+The Essence of Linear Algebra book in this collection develops exactly the
+language these statements need: matrices as transformations, their
+composition, determinants and eigenvalues.
 
 \subsection{Applications}\label{sec:applications}
 
@@ -814,7 +814,8 @@ Section~\ref{sec:newton}.
 a population with limited resources. For $r = 2.5$ its fixed point $0.6$ has
 derivative $-0.5$ and attracts: the population settles. For $r = 3.2$ the
 fixed point $0.6875$ has derivative $-1.2$ and repels, and the population
-oscillates between two values instead (Exercise at the end of the chapter).
+oscillates between two values instead (an exercise at the end of the
+chapter).
 
 \section{Summary}\label{sec:summary}
 
@@ -953,10 +954,10 @@ $\varphi$ to $10$ correct digits.
 \begin{solution}
 If $x_n = F_{n+2}/F_{n+1}$ then
 $1 + 1/x_n = (F_{n+1} + F_{n+2})/F_{n+2} = F_{n+3}/F_{n+2}$, and
-$x_0 = 1 = F_2/F_1$. Each step multiplies the error by about $0.382$, i.e.
-gains $\log_{10}\varphi^2 \approx 0.418$ digits. Starting from an error of
-about $0.6$, ten digits need about $(10 - 0.2)/0.418 \approx 23$ steps; in fact $25$ steps bring the
-error below $5\times 10^{-11}$.
+$x_0 = 1 = F_2/F_1$. Each step multiplies the error by about $0.382$, that
+is, gains $\log_{10}\varphi^2 \approx 0.418$ digits. Starting from an error of
+about $0.6$, ten digits need about $(10 - 0.2)/0.418 \approx 23$ steps; in
+fact $25$ steps bring the error below $5\times 10^{-11}$.
 \end{solution}
 \end{exercise}
 

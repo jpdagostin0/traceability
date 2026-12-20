@@ -36,8 +36,8 @@ derivatives become a tool for computing limits, through L'H\^opital's rule.
 \atsection{This video: limits}
 
 Informally, $\lim_{x\to a} f(x) = L$ says that $f(x)$ \emph{approaches} $L$
-as $x$ approaches $a$. Anyone who can picture a graph creeping up on a height
-already has the idea. Three questions remain, and they organise this chapter
+as $x$ approaches $a$: the graph creeps up on the height $L$. Three
+questions remain, and they organise this chapter
 (Figure~\ref{fig:goals}).
 \begin{enumerate}
   \item How does the derivative, described so far with small nudges $dx$ and
@@ -141,8 +141,8 @@ Two other readings of $dx$ are common. One treats $dx$ as an
 \emph{infinitesimal}, a quantity smaller than every positive number yet not
 zero; the real numbers contain no such thing. (Nonstandard analysis builds a
 larger number system that does contain infinitesimals, but that is a
-separate theory, not needed here.) Another
-treats $df$ and $dx$ as mere symbols with no meaning of their own. This book
+separate theory, not needed here.) Another treats $df$ and $dx$ as mere
+symbols with no meaning of their own. This book
 takes a third view: $dx$ is a concrete, finitely small nudge, and every
 statement such as $df \approx f'(x)\,dx$ comes with the understanding that we
 ask what happens as $dx \to 0$. Read this way, every nudge argument of the
@@ -194,8 +194,8 @@ worked, there would be little reason to speak of limits at all.
 \subsection{The picture: ranges of inputs and outputs}\label{sec:ranges}
 \atsection{What exactly do you mean by approach?}
 
-Suppose a sceptic asks what ``approach'' means. The question sounds pedantic,
-but answering it carefully gives a definition that can be checked.
+What does ``approach'' mean? The question sounds pedantic, but answering it
+carefully gives a definition that can be checked.
 
 Pick a range of inputs around $0$, all $h$ with $0 < |h| < \delta$ (the
 forbidden point $0$ left out), and look at the set of all corresponding
@@ -253,8 +253,8 @@ from the left, $\lim_{x\to a^-} f(x)$, uses only $x < a$.
 \end{definition}
 
 So $\lim_{h\to 0^+} u(h) = 2$ and $\lim_{h\to 0^-} u(h) = 1$. A two-sided
-limit exists exactly when both one-sided limits exist and are equal
-(Exercise at the end of the chapter).
+limit exists exactly when both one-sided limits exist and are equal (an
+exercise at the end of the chapter).
 
 \section{The $\varepsilon$--$\delta$ definition}\label{sec:epsdelta}
 
@@ -434,8 +434,8 @@ $0 < |x - a| < \min(\delta_1, \delta_2)$, by the triangle inequality,
 
 The product law follows from the identity
 $fg - LM = (f - L)g + L(g - M)$ in the same way, once one notes that $g$
-stays bounded near $a$; the quotient law is proved similarly (Challenge
-exercise). Together with the obvious limits $\lim_{x\to a} c = c$ and
+stays bounded near $a$ (a challenge exercise at the end of the chapter);
+the quotient law is proved similarly. Together with the obvious limits $\lim_{x\to a} c = c$ and
 $\lim_{x\to a} x = a$, the laws give the limit of any polynomial or rational
 function at a point where it is defined, by substitution.
 

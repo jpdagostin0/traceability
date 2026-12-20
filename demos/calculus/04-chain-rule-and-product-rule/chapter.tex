@@ -21,9 +21,8 @@
 \begin{document}
 \maketitle
 
-The derivatives of a handful of basic functions, $x^n$, $\sin x$, $\cos x$
-and $1/x$, were worked out in the previous chapter, each from a picture of
-a tiny nudge. Almost every function met in practice is assembled from such
+Chapter~3 worked out the derivatives of a handful of basic functions,
+$x^n$, $\sin x$, $\cos x$ and $1/x$, each from a picture of a tiny nudge. Almost every function met in practice is assembled from such
 basic pieces. This chapter supplies the three rules that turn the derivatives
 of the pieces into the derivative of the whole: the \emph{sum rule}, the
 \emph{product rule} and the \emph{chain rule}. Each comes with a picture that
@@ -108,8 +107,6 @@ the sum rule once, applied from the outside in.
 
 \subsection{Notation}\label{sec:notation}
 
-We recall the definition of the derivative and fix notation.
-
 \begin{definition}[Derivative]\label{def:derivative}
 A function $f$ is \emph{differentiable} at $x$ if the limit
 \begin{equation}\label{eq:derivative}
@@ -187,7 +184,7 @@ $f'(0.5) = \cos 0.5 + 1 \approx 1.878$.
 \end{example}
 
 The sum rule extends to any finite number of terms by applying it
-repeatedly: $(g_1 + \dots + g_n)' = g_1' + \dots + g_n'$.
+repeatedly: $(g_1 + \cdots + g_n)' = g_1' + \cdots + g_n'$.
 
 \begin{exercise}
 Differentiate $q(x) = x^3 + \cos x$ and find the slope of its graph at
@@ -587,8 +584,8 @@ With the outer function $y = u^n$, the chain rule gives
 \begin{equation}\label{eq:general-power}
   \frac{d}{dx}\bigl(h(x)\bigr)^n = n\bigl(h(x)\bigr)^{n-1}h'(x).
 \end{equation}
-For $\sqrt{1 + x^2} = (1 + x^2)^{1/2}$ (the power rule holds for the exponent
-$\tfrac12$; one of the challenge exercises proves it),
+For $\sqrt{1 + x^2} = (1 + x^2)^{1/2}$ (Chapter~3 proved the power rule for
+the exponent $\tfrac12$),
 \begin{equation*}
   \frac{d}{dx}\sqrt{1 + x^2} = \frac{1}{2}(1 + x^2)^{-1/2}\cdot 2x
   = \frac{x}{\sqrt{1 + x^2}},
@@ -700,7 +697,6 @@ work.
 
 \subsection{Common mistakes}\label{sec:mistakes}
 
-Most errors with these rules are one of a few kinds.
 \begin{itemize}
   \item \emph{Multiplying derivatives.} $(gh)' \ne g'h'$ and
     $(g/h)' \ne g'/h'$. The test case $x\cdot x$ exposes the first at once.
@@ -718,9 +714,6 @@ Most errors with these rules are one of a few kinds.
 \end{itemize}
 A numerical check catches all of them: compare the formula at one point
 with $\bigl(F(x + 0.001) - F(x)\bigr)/0.001$.
-
-The mechanics only become fluent with practice; the exercises at the end of
-the chapter are graded for that purpose.
 
 \pgproblem{sine-squared}
 
