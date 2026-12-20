@@ -22,11 +22,20 @@ for _, part in ipairs({
   '09-illustration-use-venn-diagram', '10-define-divergence', '11-divergence-at-slow-fast-point',
   '12-define-divergence-sinks', '13-divergence-as-new-function', '14-pure-cylinder-flow',
   '15-pure-airfoil-flow', '16-introduce-curl', '17-shear-curl', '18-from-ka-wrapper',
-  '19-show-curl-at-various-points',
+  '19-show-curl-at-various-points', '20-maxwells-equations', '21-illustrate-gauss-law',
+  '22-maxwells-equations-magnetic', '23-illustrate-gauss-magnetic', '24-maxwells-equations-curl',
+  '25-illustrate-em-curl-equations', '26-relevant-in-non-spatial-circumstances',
+  '27-show-two-populations', '28-phase-space-of-population-model',
+  '29-tools-beyond-div-and-curl-for-odes', '30-ask-about-computation',
+  '31-quick-words-on-notation', '32-nabla-notation', '33-div-curl-dot-cross',
+  '34-divergence-tiny-nudges-view', '35-show-dot-product', '36-divergence-tiny-nudges-view-dot',
+  '37-show-cross-product', '38-divergence-tiny-nudges-view-curl',
 }) do
   require('parts.' .. part)(scene, ctx)
 end
 
-scene:sync(360)
+-- The narration ends at 13:28; the sponsorship talk and Patreon thanks after
+-- it are not ported.
+scene:sync(808)
 
 scene:install()

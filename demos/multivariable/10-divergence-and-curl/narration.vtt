@@ -155,3 +155,177 @@ As I said, even though these intuitions are given in the context of fluid flow, 
 
 06:12.606 --> 06:17.500
 One very important example is how electricity and magnetism are described by four special equations.
+
+06:19.820 --> 06:24.500
+These are known as Maxwell's equations, and they're written in the language of divergence and curl.
+
+06:25.400 --> 06:35.020
+This top one, for example, is Gauss's law, stating that the divergence of an electric field at a given point is proportional to the charge density at that point.
+
+06:36.020 --> 06:46.650
+Unpacking the intuition for this, you might imagine positively charged regions as acting like sources of some imagined fluid, and negatively charged regions as being the sinks of that fluid,
+
+06:46.650 --> 06:53.140
+and throughout parts of space where there is no charge, the fluid would be flowing incompressibly, just like water.
+
+06:53.980 --> 07:00.500
+Of course, there's not some literal electric fluid, but it's a very useful and pretty way to read an equation like this.
+
+07:01.240 --> 07:12.073
+Similarly, another important equation is that the divergence of the magnetic field is zero everywhere, and you can understand that by saying that if the field represents a fluid flow,
+
+07:12.073 --> 07:17.460
+that fluid would be incompressible, with no sources and no sinks, it acts just like water.
+
+07:18.240 --> 07:25.081
+This also has the interpretation that magnetic monopoles, something that acts just like a north or south end of a magnet in isolation,
+
+07:25.081 --> 07:29.880
+don't exist, there's nothing analogous to positive and negative charges in an electric field.
+
+07:30.940 --> 07:38.040
+Likewise, the last two equations tell us that the way one of these fields changes depends on the curl of the other field.
+
+07:38.820 --> 07:48.617
+And really, this is a purely three-dimensional idea, and a little outside of our main focus here, but the point is that divergence and curl arise in contexts that are unrelated to flow,
+
+07:48.617 --> 07:53.860
+and side note, the back and forth from these last two equations is what gives rise to light waves.
+
+07:55.020 --> 08:00.680
+And quite often, these ideas are useful in contexts which don't even seem spatial in nature at first.
+
+08:01.500 --> 08:09.470
+To take a classic example that students of differential equations often study, let's say that you wanted to track the population sizes of two different species,
+
+08:09.470 --> 08:11.960
+where maybe one of them is a predator of another.
+
+08:12.720 --> 08:23.720
+The state of this system at a given time, meaning the two population sizes, could be thought of as a point in two-dimensional space, what you would call the phase space of this system.
+
+08:24.400 --> 08:31.594
+For a given pair of population sizes, these populations may be inclined to change based on things like how reproductive are the two species,
+
+08:31.594 --> 08:34.780
+or just how much does one of them enjoy eating the other one.
+
+08:36.700 --> 08:41.620
+These rates of change would typically be written analytically as a set of differential equations.
+
+08:42.280 --> 08:51.060
+It's okay if you don't understand these particular equations, I'm just throwing them up for those of you who are curious, and because replacing variables with pictures makes me laugh a little bit.
+
+08:51.800 --> 09:01.571
+But the relevance here is that a nice way to visualize what such a set of equations is really saying is to associate each point on the plane, each pair of population sizes,
+
+09:01.571 --> 09:05.320
+with a vector, indicating the rates of change for both variables.
+
+09:06.160 --> 09:13.343
+For example, when there are lots of foxes, but relatively few rabbits, the number of foxes might tend to go down because of the constrained food supply,
+
+09:13.343 --> 09:21.140
+and the number of rabbits might also tend to go down because they're getting eaten by all of the foxes, potentially at a rate that's faster than they can reproduce.
+
+09:21.940 --> 09:28.380
+So a given vector here is telling you how, and how quickly, a given pair of population sizes tends to change.
+
+09:29.280 --> 09:40.220
+Notice, this is a case where the vector field is not about physical space, but instead it's a representation of a certain dynamic system that has two variables, and how that system evolves over time.
+
+09:40.960 --> 09:46.000
+This can maybe also give a sense for why mathematicians care about studying the geometry of higher dimensions.
+
+09:46.000 --> 09:48.938
+What if our system was tracking more than just two or three numbers?
+
+09:49.660 --> 10:01.260
+The flow associated with this field is called the phase flow for our differential equation, and it's a way to conceptualize, at a glance, how many possible starting states would evolve over time.
+
+10:01.820 --> 10:06.280
+Operations like divergence and curl can help to inform you about the system.
+
+10:06.840 --> 10:13.580
+Do the population sizes converge towards a particular pair of numbers, or are there some values they diverge away from?
+
+10:13.920 --> 10:18.140
+Are there cyclic patterns, and are those cycles stable or unstable?
+
+10:19.340 --> 10:27.387
+To be perfectly honest with you, for something like this you'd often want to bring in related tools beyond just divergence and curl, those would give you the full story,
+
+10:27.387 --> 10:35.100
+but the frame of mind that practice with these two ideas brings you carries over well to studying setups like this with similar pieces of mathematical machinery.
+
+10:36.780 --> 10:42.170
+If you really want to get a handle on these ideas, you'd want to learn how to compute them and practice those computations,
+
+10:42.170 --> 10:45.775
+and I'll leave links to where you can learn about this and practice if you want.
+
+10:46.180 --> 10:54.500
+Again, I did some videos and articles and worked examples for Khan Academy on this topic during my time there, so too much detail here will start to feel redundant for me.
+
+10:55.480 --> 11:00.500
+But there is one thing worth bringing up, regarding the notation associated with these computations.
+
+11:01.340 --> 11:10.920
+Commonly, the divergence is written as a dot product between this upside-down triangle thing and your vector field function, and the curl is written as a similar cross product.
+
+11:11.793 --> 11:21.318
+Sometimes students are told that this is just a notational trick, each computation involves a certain sum of certain derivatives,
+
+11:21.318 --> 11:31.286
+and treating this upside-down triangle as if it was a vector of derivative operators can be a helpful way to keep everything straight.
+
+11:32.120 --> 11:39.680
+But it is actually more than just a mnemonic device, there is a real connection between divergence and the dot product, and between curl and the cross product.
+
+11:40.280 --> 11:48.560
+Even though we won't be doing practice computations here, I would like to give you at least some vague sense for how these four ideas are connected.
+
+11:54.120 --> 11:58.300
+Imagine taking some small step from one point of your vector field to another.
+
+11:59.080 --> 12:06.972
+The vector at this new point will likely be a little different from the one at the first point, there will be some change to the function after that step,
+
+12:06.972 --> 12:11.020
+which you might see by subtracting off your original vector from that new one.
+
+12:11.500 --> 12:17.000
+And this kind of difference to your function over small steps is what differential calculus is all about.
+
+12:18.000 --> 12:22.320
+The dot product gives you a measure of how aligned two vectors are, right?
+
+12:25.300 --> 12:33.500
+The dot product of your step vector with that difference vector it causes tends to be positive in regions where the divergence is positive, and vice versa.
+
+12:35.698 --> 12:45.125
+In fact, in some sense, the divergence is a sort of average value for this dot product of a step with a change to the output it causes over all
+
+12:45.125 --> 12:50.069
+possible step directions, assuming that things are rescaled appropriately.
+
+12:50.940 --> 13:02.320
+I mean, think about it, if a step in some direction causes a change to that vector in that same direction, this corresponds to a tendency for outward flow, for positive divergence.
+
+13:03.060 --> 13:10.135
+And on the flip side, if those dot products tend to be negative, meaning the difference vector is pointing in the opposite direction from
+
+13:10.135 --> 13:14.680
+the step vector, that corresponds with a tendency for inward flow, negative divergence.
+
+13:16.668 --> 13:27.000
+Similarly, remember that the cross product is a sort of measure for how perpendicular two vectors are, so the cross product of your step vector with the difference vector
+
+13:27.333 --> 13:32.480
+it causes tends to be positive in regions where the curl is positive, and vice versa.
+
+13:33.100 --> 13:38.600
+You might think of the curl as a sort of average of this step vector difference vector cross product.
+
+13:38.960 --> 13:47.000
+If a step in some direction corresponds to a change perpendicular to that step, that corresponds to a tendency for flow rotation.

@@ -1,6 +1,8 @@
 % Adapted from 3Blue1Brown's "Divergence and curl: The language of
-% Maxwell's equations, fluid flow, and more". CC BY-NC-SA 4.0, see
-% demos/LICENSE.
+% Maxwell's equations, fluid flow, and more" (_2018/div_curl.py of
+% github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes
+% in the video's order, narrated with the video's captions. CC BY-NC-SA 4.0,
+% see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -16,9 +18,10 @@ A vector field has two derivatives that every physicist reads at a glance.
 The divergence says whether fluid is being created or destroyed near a
 point; the curl says how fast, and which way, the fluid turns there. We
 build both from the flow picture of the previous chapter, compute them for
-two fields the scene animates, raise them as a surface and as a field of
-their own, and end with the four equations of electromagnetism, which are
-written in exactly this language.
+two simple fields, and end with the four equations of electromagnetism,
+which are written in exactly this language. The scene is the video itself,
+ported scene by scene: stream lines flash along each field, so you can watch
+the imagined fluid spring out of sources and drain into sinks.
 \end{abstract}
 
 \section{Sources and sinks}\label{sec:sources}
@@ -32,18 +35,19 @@ The field
 \begin{equation}\label{eq:div-field}
   \vec F(x, y) = \begin{bmatrix} \sin x \\ \sin y \end{bmatrix}
 \end{equation}
-shows both (Figure~\ref{fig:sources}). Near the origin $\sin x \approx x$
-and $\sin y \approx y$, so the arrows point straight away from the origin
-and the particles stream outward. Near $(\pi, \pi)$, $\sin x \approx
--(x - \pi)$ and the arrows all point back in; the particles pile up there.
-The same happens at each of the four points $(\pm\pi, \pm\pi)$.
+shows both. Near the origin $\sin x \approx x$ and $\sin y \approx y$, so
+the arrows point straight away from the origin and the fluid streams
+outward. Near $(\pi, \pi)$, $\sin x \approx -(x - \pi)$ and the arrows all
+point back in; the fluid piles up there. The same happens at each of the
+four points $(\pm\pi, \pm\pi)$. The scene shows the same thing for the
+field of a few electric charges (Figure~\ref{fig:sources}): the fluid
+springs out of the positive charges and vanishes into the negative ones.
 
 \begin{figure}
   \centering
-  \pview[time=9, width=0.85]
-  \caption{The field \eqref{eq:div-field}. Particles spring out of the
-    source at the origin (green) and collect in the sinks at
-    $(\pm\pi, \pm\pi)$, one of them circled in red.}
+  \pview[time=156, width=0.85]
+  \caption{The field of eight charges with its flow. Rings of arrows around
+    the positive charges all point outward: those points are sources.}
   \label{fig:sources}
 \end{figure}
 
@@ -79,16 +83,16 @@ the origin, $-2$ at the sinks $(\pm\pi, \pm\pi)$, and $0$ at points such as
 $(\pi, 0)$, where as much fluid arrives along one axis as leaves along the
 other.
 
-A divergence is a scalar function, so it can be drawn as a graph. The scene
-tilts the camera and raises $z = \cos x + \cos y$ over the field
-(Figure~\ref{fig:surface}): the peak sits on the source, the four valleys on
-the sinks.
+A divergence is a scalar function: it takes a point and returns one number,
+which depends on the field in a small neighbourhood of the point, much as a
+derivative does. The scene reads it off at a moving point while bursts of
+flow leave or enter a small ring around it (Figure~\ref{fig:surface}).
 
 \begin{figure}
   \centering
-  \pview[time=19, width=0.85]
-  \caption{The divergence $\cos x + \cos y$ of \eqref{eq:div-field} as a
-    surface over the plane (vertically scaled by $0.7$).}
+  \pview[time=246, width=0.85]
+  \caption{$\operatorname{div} \vec F$ as a new function: its value at the
+    pink point, with the field's vectors on a ring around it.}
   \label{fig:surface}
 \end{figure}
 
@@ -111,7 +115,7 @@ A paddle wheel at $\mathbf{p}$ turns at angular velocity
 $\tfrac12 \operatorname{curl} \vec F(\mathbf{p})$; positive means
 counterclockwise.
 
-The scene turns the arrows into the field
+Turning every arrow of \eqref{eq:div-field} a quarter turn gives the field
 \begin{equation}\label{eq:curl-field}
   \vec G(x, y) = \begin{bmatrix} -\sin y \\ \sin x \end{bmatrix},
 \end{equation}
@@ -119,17 +123,18 @@ which is \eqref{eq:div-field} rotated by a quarter turn at every point. Its
 curl is $\cos x + \cos y$ again. Around the square $[-h, h]^2$ each edge
 contributes $2h \sin h$ in the counterclockwise direction (on the bottom edge,
 for instance, $\vec G \cdot (1, 0) = -\sin(-h) = \sin h$), so the circulation
-per area is $2 \sin h / h \to 2$, matching the formula. In
-Figure~\ref{fig:wheels} the wheel at the origin (yellow) turns
-counterclockwise, the wheels at $(\pi, \pi)$ and $(-\pi, -\pi)$ (purple),
-where the curl is $-2$, turn clockwise, and the white wheel at $(\pi, 0)$,
-where the curl is $0$, does not turn, although the fluid around it moves.
+per area is $2 \sin h / h \to 2$, matching the formula: a wheel at the
+origin turns counterclockwise, wheels at $(\pi, \pi)$ and $(-\pi, -\pi)$,
+where the curl is $-2$, turn clockwise, and a wheel at $(\pi, 0)$, where the
+curl is $0$, does not turn, although the fluid around it moves. In the
+scene, arrows turn around the points where its four-swirl field circulates
+(Figure~\ref{fig:wheels}).
 
 \begin{figure}
   \centering
-  \pview[time=30, width=0.85]
-  \caption{The rotating field \eqref{eq:curl-field} with paddle wheels.
-    Each wheel turns at half the curl at its centre.}
+  \pview[time=297, width=0.85]
+  \caption{The four-swirl field: counterclockwise rotation left and right
+    ($\operatorname{curl} \vec F > 0$), clockwise above and below.}
   \label{fig:wheels}
 \end{figure}
 
@@ -144,18 +149,10 @@ why curl in space is a vector:
   \end{bmatrix}.
 \end{equation}
 For a planar field ($R = 0$, no $z$-dependence) only the last entry is left,
-and it is \eqref{eq:curl-def}. The scene's last segment
-(Figure~\ref{fig:curl-vectors}) draws $\nabla \times \vec G =
-(\cos x + \cos y)\,\hat k$ as arrows standing on the plane: up over the
-counterclockwise eddies, down over the clockwise ones, by the right-hand
-rule.
-
-\begin{figure}
-  \centering
-  \pview[time=40, width=0.85]
-  \caption{The curl of \eqref{eq:curl-field} as vectors along $z$.}
-  \label{fig:curl-vectors}
-\end{figure}
+and it is \eqref{eq:curl-def}. For \eqref{eq:curl-field},
+$\nabla \times \vec G = (\cos x + \cos y)\,\hat k$: arrows standing up
+over the counterclockwise eddies and down over the clockwise ones, by the
+right-hand rule.
 
 \section{Two cautions}\label{sec:cautions}
 Both quantities are local, and both can surprise.
@@ -163,12 +160,21 @@ Both quantities are local, and both can surprise.
   \item \textbf{Straight flow can have curl.} The shear field $(y, 0)$ moves
     along straight horizontal lines, yet its curl is $0 - 1 = -1$
     everywhere: the fluid above a wheel moves faster to the right than the
-    fluid below, so every wheel turns clockwise.
+    fluid below, so every wheel turns clockwise (the scene drops a twig in
+    such a flow, Figure~\ref{fig:shear}).
   \item \textbf{Swirling flow can be curl-free.} The vortex
     $(-y, x)/(x^2 + y^2)$ circles the origin, but away from the origin its
     curl is $0$; the faster inner fluid and the slower outer fluid exactly
     balance on a small wheel.
 \end{itemize}
+\begin{figure}
+  \centering
+  \pview[time=325, width=0.85]
+  \caption{Slow flow below, fast flow above: a twig in the shear flow turns
+    clockwise.}
+  \label{fig:shear}
+\end{figure}
+
 Likewise the field $(yz, xz, xy)$ of Chapter~9 has divergence
 $0 + 0 + 0 = 0$ and curl $(x - x, y - y, z - z) = \mathbf{0}$, though its
 particles race away to infinity.
@@ -187,7 +193,15 @@ $\rho$ the charge density and $\vec J$ the current density, in a vacuum,
 Read with this chapter's pictures: positive charges are sources of
 $\vec E$ and negative charges sinks; the magnetic field has neither sources
 nor sinks; a changing magnetic field makes the electric field swirl, and
-currents and changing electric fields make the magnetic field swirl.
+currents and changing electric fields make the magnetic field swirl
+(Figure~\ref{fig:maxwell}).
+
+\begin{figure}
+  \centering
+  \pview[time=383, width=0.85]
+  \caption{Maxwell's equations written with div and curl.}
+  \label{fig:maxwell}
+\end{figure}
 
 \section*{Exercises}
 \pgproblem{div-curl-at-point}
