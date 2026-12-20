@@ -36,8 +36,8 @@ We build such a map out of two vectors $\vec v$ and $\vec w$, the signed
 volume of the box they span with a third, variable vector, and compute its
 dual vector twice: once by algebra, which gives the recipe, and once by
 geometry, which gives the perpendicular vector. A map has only one dual
-vector, so the two descriptions agree. A good proof, in the spirit of the
-opening quote, is one that makes the result look inevitable.
+vector, so the two descriptions agree, and the agreement no longer looks
+like a coincidence.
 
 Throughout, vectors live in $\mathbb{R}^3$, $\hat\imath, \hat\jmath, \hat k$
 are the standard basis vectors, and $[\,\vec a\ \ \vec b\ \ \vec c\,]$
@@ -67,10 +67,9 @@ column, and expands the determinant as if they were numbers:
 Expanding along the first column gives $\hat\imath$ times a $2\times 2$
 minor, minus $\hat\jmath$ times another, plus $\hat k$ times a third, and the
 three coefficients are the three coordinates in \eqref{eq:formula}
-(Figure~\ref{fig:chug}). As a determinant, \eqref{eq:trick} is nonsense: a
+(Figure~\ref{fig:chug}). Read literally, \eqref{eq:trick} is nonsense: a
 matrix whose entries are partly vectors and partly numbers has no
-determinant. Part of the purpose of this chapter is to say what it really
-means.
+determinant. Section~\ref{sec:meaning} says what it really means.
 
 \begin{figure}
   \centering
@@ -100,7 +99,7 @@ For the basis vectors themselves, \eqref{eq:formula} gives
 \end{equation*}
 and reversing the order flips each sign: $\hat\jmath\times\hat\imath = -\hat k$.
 A vector crossed with itself is $\vec 0$, since every coordinate of
-\eqref{eq:formula} becomes $v_iv_j - v_jv_i$.
+\eqref{eq:formula} becomes $v_iv_j - v_jv_i = 0$.
 \end{example}
 
 \subsection{The geometric description}\label{sec:geometric}
@@ -123,11 +122,12 @@ For all $\vec v, \vec w$ in $\mathbb{R}^3$:
 \end{enumerate}
 \end{theorem}
 
-The three properties determine the vector. Perpendicularity fixes the line
-it lies on (when $\vec v$, $\vec w$ are not parallel), the area fixes its
+The three properties determine the vector. When $\vec v$ and $\vec w$ are
+not parallel, perpendicularity fixes the line it lies on, the area fixes its
 length, and the right-hand rule picks one of the two directions along the
-line. The proof is the subject of Sections~\ref{sec:functional}
-to~\ref{sec:geometry-dual}.
+line; when they are parallel, the area is $0$ and the vector is $\vec 0$.
+Sections~\ref{sec:functional} to~\ref{sec:geometry-dual} prove the
+theorem.
 
 \begin{figure}
   \centering
@@ -154,7 +154,9 @@ For all $\vec v, \vec w$ in $\mathbb{R}^3$,
 \begin{equation}\label{eq:lagrange}
   \|\vec v\times\vec w\|^2 = \|\vec v\|^2\,\|\vec w\|^2 - (\vec v\cdot\vec w)^2 .
 \end{equation}
-Consequently $\|\vec v\times\vec w\| = \|\vec v\|\,\|\vec w\|\sin\theta$.
+Consequently, for nonzero $\vec v, \vec w$ at angle $\theta$,
+$\|\vec v\times\vec w\| = \|\vec v\|\,\|\vec w\|\sin\theta$, the area of
+their parallelogram.
 \end{proposition}
 
 \begin{proof}
@@ -180,12 +182,11 @@ $\|\vec v\|^2\|\vec w\|^2 - (\vec v\cdot\vec w)^2 = 5\cdot 10 - 1^2 = 49$.
 \subsection{Why brute force is not enough}\label{sec:better}
 \atsection{But we can do better}
 
-The checks prove properties 1 and 2, but say nothing about why
+These checks prove properties 1 and 2, but say nothing about why
 \eqref{eq:trick} has a column of basis vectors in it, or why a
 determinant, of all things, should produce a perpendicular vector. They also
-leave the right-hand rule (property~3) to a separate continuity argument.
-The rest of the chapter replaces them by an explanation that uses two earlier
-ideas: the determinant as a signed volume (Chapter~6) and duality
+leave the right-hand rule (property~3) to a separate argument. The rest of
+the chapter replaces them by an explanation built from two earlier ideas: the determinant as a signed volume (Chapter~6) and duality
 (Chapter~9).
 
 \section{Duality, revisited}\label{sec:duality}
@@ -319,8 +320,8 @@ $f\colon\mathbb{R}^3\to\mathbb{R}$ by
 
 Geometrically $f$ takes a vector, builds the parallelepiped on it together
 with $\vec v$ and $\vec w$, and returns its signed volume
-(Figure~\ref{fig:moving}). The definition looks unmotivated, and that is
-honest: its value only shows once its dual vector is computed.
+(Figure~\ref{fig:moving}). The definition looks unmotivated; its point
+appears once its dual vector is computed.
 
 \begin{figure}
   \centering
@@ -433,7 +434,7 @@ shorthand for ``the vector $\vec p$ whose dot product with $(x, y, z)$ is
 the determinant with $(x, y, z)$ in the first column''.
 
 \begin{example}\label{ex:scene}
-The scene uses $\vec v = (1.6, -0.6, 0.3)$ and $\vec w = (0.5, 1.5, 0.4)$.
+The figures use $\vec v = (1.6, -0.6, 0.3)$ and $\vec w = (0.5, 1.5, 0.4)$.
 Then
 \begin{align*}
   p_1 &= (-0.6)(0.4) - (0.3)(1.5) = -0.69, \\
@@ -525,9 +526,14 @@ $\vec x$.
 Write $\vec x = h\,\hat n + \vec b$ with $\vec b$ in the plane of $\vec v$
 and $\vec w$; then $h = \hat n\cdot\vec x$ is the signed height of $\vec x$
 above the base, and $\vec p\cdot\vec x = A\,h$. The parallelepiped on
-$\vec x, \vec v, \vec w$ has volume $A\,|h|$ (base times height), and its
-orientation is that of $(\vec v, \vec w, \vec x)$, which is right-handed when
-$h > 0$ and left-handed when $h < 0$. So the signed volume is $A\,h$.
+$\vec x, \vec v, \vec w$ has volume $A\,|h|$ (base times height). For its
+sign, note that $\det[\,\vec x\ \ \vec v\ \ \vec w\,] =
+\det[\,h\,\hat n\ \ \vec v\ \ \vec w\,] = h\det[\,\hat n\ \ \vec v\ \
+\vec w\,]$, because adding to a column a combination of the other columns
+does not change a determinant ($\vec b$ is a combination of $\vec v$ and
+$\vec w$). The last determinant is positive, since $(\hat n, \vec v, \vec w)$
+is a cyclic rearrangement of the right-handed triple $(\vec v, \vec w,
+\hat n)$. So the signed volume has the sign of $h$, and it equals $A\,h$.
 \end{proof}
 
 \begin{figure}
@@ -573,7 +579,7 @@ cross products, usually more quickly than the coordinate formula.
 \begin{theorem}[Algebra of the cross product]\label{thm:algebra}
 For all vectors $\vec u, \vec v, \vec w$ and scalars $c$:
 \begin{enumerate}
-  \item (anticommutativity) $\vec w\times\vec v = -\,\vec v\times\vec w$, and
+  \item (anticommutativity) $\vec w\times\vec v = -\vec v\times\vec w$, and
     in particular $\vec v\times\vec v = \vec 0$;
   \item (bilinearity) $(\vec u + \vec v)\times\vec w = \vec u\times\vec w +
     \vec v\times\vec w$ and $(c\vec v)\times\vec w = c\,(\vec v\times\vec w)$,
@@ -705,9 +711,11 @@ called the Hodge dual.
 \section{Looking ahead}\label{sec:ahead}
 \atsection{Next video}
 
-This completes the treatment of dot and cross products. The next chapters
-return to the transformations themselves: how to translate the coordinates
-of vectors and the matrices of transformations between two different bases.
+This completes the treatment of dot and cross products. Chapter~12 uses the
+determinant as signed volume once more, to solve linear systems (Cramer's
+rule), and Chapter~13 returns to the transformations themselves: how to
+translate the coordinates of vectors and the matrices of transformations
+between two different bases.
 
 \section*{Exercises}
 
@@ -767,7 +775,7 @@ One column swap turns it into $f$.
 Swapping the first two columns changes the sign, so
 $g(\vec x) = -\det[\,\vec x\ \ \vec v\ \ \vec w\,] = -(\vec v\times\vec w)\cdot\vec x
 = (\vec w\times\vec v)\cdot\vec x$. Its dual vector is
-$\vec w\times\vec v = -\,\vec v\times\vec w$.
+$\vec w\times\vec v = -\vec v\times\vec w$.
 \end{solution}
 \end{exercise}
 
