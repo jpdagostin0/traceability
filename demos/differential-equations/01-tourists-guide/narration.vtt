@@ -206,3 +206,69 @@ To be a little more realistic, let's add in a term to account for the air resist
 
 08:50.550 --> 09:00.830
 We'll write this as negative mu times theta dot, where mu is some constant that encapsulates all the air resistance and friction and such that determines how quickly the pendulum loses energy.
+
+09:02.150 --> 09:06.310
+Now this, my friends, is a particularly juicy differential equation.
+
+09:06.710 --> 09:12.270
+It's not easy to solve, but it's not so hard that we can't reasonably get some meaningful understanding out of it.
+
+09:12.730 --> 09:18.150
+At first glance, you might think that the sine function you see here relates to the sine wave pattern for the pendulum.
+
+09:18.670 --> 09:22.290
+Ironically, though, what you'll eventually find is that the opposite is true.
+
+09:22.810 --> 09:29.310
+The presence of the sine in this equation is precisely why real pendulums don't oscillate with a sine wave pattern.
+
+09:29.990 --> 09:39.130
+If that sounds odd, consider the fact that here, the sine function is taking theta as an input, but in the approximate solution you might see in a physics class,
+
+09:39.130 --> 09:42.650
+theta itself is oscillating as the output of a sine function.
+
+09:43.450 --> 09:45.050
+Clearly something fishy is afoot.
+
+09:45.860 --> 09:54.130
+One thing I like about this example is that, even though it's comparatively simple, it exposes an important truth about differential equations that you need to grapple with.
+
+09:54.570 --> 09:56.250
+They're really freaking hard to solve.
+
+09:56.830 --> 10:04.930
+In this case, if we remove that dampening term, we can just barely write down an analytic solution, but it's hilariously complicated.
+
+10:05.390 --> 10:10.500
+It involves all these functions you've probably never heard of, written in terms of integrals and weird inverse integral problems.
+
+10:11.410 --> 10:20.850
+When you step back, presumably the reason for finding a solution is to then be able to make computations and build an understanding for whatever dynamics you're studying.
+
+10:21.550 --> 10:28.670
+In this case, those questions have been punted off to figuring out how to compute, and more importantly, understand, these new functions.
+
+10:29.570 --> 10:37.150
+And more often, like if we add back in that dampening term, there's not a known way to write down an exact analytic solution.
+
+10:37.670 --> 10:45.789
+Well, for any hard problem you could just define a new function to be the answer of that problem, heck, even name it after yourself if you want, but again,
+
+10:45.789 --> 10:50.870
+that's pointless unless it leads you to being able to make computations and build understanding.
+
+10:51.850 --> 10:59.867
+So instead, in the study of differential equations, we often do a sort of short circuit, and skip the actual solution part, since it's unattainable,
+
+10:59.867 --> 11:04.850
+and go straight to building understanding and making computations from the equations alone.
+
+11:04.850 --> 11:07.810
+Let me walk through what that might look like with a pendulum.
+
+11:09.310 --> 11:17.345
+What do you hold in your head, or what visualization can you get some software to pull up for you, to understand the many possible ways that a pendulum,
+
+11:17.345 --> 11:21.310
+governed by these laws, might evolve depending on its starting conditions?

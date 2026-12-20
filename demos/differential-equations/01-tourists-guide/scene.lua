@@ -17,11 +17,13 @@ for _, part in ipairs({
   '00-strogatz-quote', '01-tour-of-differential-equations', '02-when-change-is-easier',
   '03-ode-vs-pde-in-frames', '04-show-gravity-acceleration', '05-simple-projectile-equation',
   '06-universal-gravity', '07-define-ode', '08-introduce-pendulum', '09-analyze-pendulum-force',
+  '10-simple-dampened-pendulum', '11-really-hard-to-solve', '12-reason-for-solution',
+  '13-set-aside-seeking-solution',
 }) do
   require('parts.' .. part)(scene)
 end
 
 -- Partial port: the video continues past here.
-scene:sync(535)
+scene:sync(675)
 
 scene:install()
