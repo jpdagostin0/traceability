@@ -133,7 +133,8 @@ function Scene:remove(...)
   local kept = {}
   for _, mob in ipairs(self.mobjects) do keep(mob, kept) end
   self.mobjects = kept
-  self:_checkpoint()
+  -- A play's finishing animations remove many mobjects: it checkpoints once.
+  if not self.finishing then self:_checkpoint() end
   return self
 end
 
@@ -252,10 +253,12 @@ function Scene:play(...)
   if #args == 0 then return self end
   if self.skipping then
     -- manim's skipping: the animations' end states, no time passes.
+    self.finishing = true
     for _, a in ipairs(args) do
       a:_begin(self)
       a:_finish(self)
     end
+    self.finishing = false
     self:_checkpoint()
     return self
   end
@@ -284,7 +287,9 @@ function Scene:play(...)
   -- Animations finish at the play's end: what they remove (FadeOut,
   -- ReplacementTransform) stays drawn while they run.
   self.time = t0 + run_time
+  self.finishing = true
   for _, a in ipairs(args) do a:_finish(self) end
+  self.finishing = false
   self:_checkpoint()
   return self
 end
