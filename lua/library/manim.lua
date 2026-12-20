@@ -2009,6 +2009,81 @@ function m.PhaseFlow(func, mob, opts) end
 ---@return manim.Animation
 function m.ApplyToCentersPhaseFlow(func, mob, opts) end
 
+---@class manim.Pendulum: manim.Mobject
+---@field rod manim.Mobject
+---@field weight manim.Mobject
+---@field dashed_line manim.Mobject
+---@field angle_arc manim.Mobject
+---@field theta_label? manim.Mobject
+---@field velocity_vector? manim.Mobject
+---@field rotating_group manim.Mobject
+---@field live? manim.Mobject the redrawn copy shown while swinging
+---@field length number
+---@field gravity number
+---@field damping number
+local Pendulum = {}
+---Angle and angular velocity at scene time `t` (now).
+---@param t? number
+---@return number theta, number omega
+function Pendulum:state_at(t) end
+---@param t? number
+---@return number
+function Pendulum:get_theta(t) end
+---@param t? number
+---@return number
+function Pendulum:get_omega(t) end
+---@return manim.Vec
+function Pendulum:get_fixed_point() end
+---@param t? number
+---@return manim.Vec
+function Pendulum:get_weight_center(t) end
+---@param theta number
+---@return manim.Pendulum
+function Pendulum:set_theta(theta) end
+---@param omega number
+---@return manim.Pendulum
+function Pendulum:set_omega(omega) end
+---Swings from the scene's current time (manim's start_swinging); `speed` scales physics time.
+---@param scene manim.Scene
+---@param opts? { speed?: number }
+---@return manim.Pendulum
+function Pendulum:start_swinging(scene, opts) end
+---@param scene manim.Scene
+---@return manim.Pendulum
+function Pendulum:end_swinging(scene) end
+---The 2019 diffyq pendulum (manim CONFIG names: length 3, gravity 9.8, damping 0.1, initial_theta 0.3, top_point 2 UP, weight_diameter 0.5, include_theta_label, include_velocity_vector, ...).
+---@param opts? table
+---@return manim.Pendulum
+function m.Pendulum(opts) end
+---A yellow gravity arrow hanging from the pendulum's weight, following it (`length_multiple` 1/9.8, `with_components`).
+---@param pendulum manim.Pendulum
+---@param opts? { length_multiple?: number, color?: manim.Color, with_components?: boolean }
+---@return manim.Mobject
+function m.GravityVector(pendulum, opts) end
+---@class manim.ThetaVsTAxes: manim.Axes
+---@field t_label manim.Mobject
+---@field theta_label manim.Mobject
+---@field x_axis_label manim.Mobject
+---@field y_axis_label manim.Mobject
+local ThetaVsTAxes = {}
+---The pendulum's angle graphed live from scene time `t0`.
+---@param pendulum manim.Pendulum
+---@param t0 number
+---@param opts? { t_max?: number, color?: manim.Color, stroke_width?: number }
+---@return manim.Mobject
+function ThetaVsTAxes:get_live_drawn_graph(pendulum, t0, opts) end
+---manim's ThetaVsTAxes (t 0..8, theta -pi/2..pi/2).
+---@param opts? { x_max?: number, y_max?: number, y_min?: number, x_unit?: number, y_unit?: number, x_step?: number, number_step?: number }
+---@return manim.ThetaVsTAxes
+function m.ThetaVsTAxes(opts) end
+---The damped pendulum field (theta, omega) -> (omega, -sqrt(g/L) sin theta - mu omega).
+---@param point manim.Point
+---@param mu? number
+---@param g? number
+---@param L? number
+---@return manim.Vec
+function m.pendulum_vector_field_func(point, mu, g, L) end
+
 ---The base of every mobject, for adding methods.
 m.Mobject = Mobject
 
