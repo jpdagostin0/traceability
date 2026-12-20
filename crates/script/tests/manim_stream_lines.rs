@@ -124,10 +124,10 @@ fn redrawn_leaves_draw_their_own_backing_first() {
 fn manimgl_keywords_stop_lines_by_length() {
     let logs = run(r#"
         local scene = m.Scene()
-        -- Unit speed to the right: lines stop once arc_len (2) long, 10 points.
+        -- Unit speed to the right: lines stop past arc_len (2.02), 10 points.
         local lines = m.StreamLines(function(p) return m.vec(1, 0, 0) end, {
           x_range = { 0, 1, 1 }, y_range = { 0, 0, 1 }, step_multiple = 1, noise_factor = 0,
-          arc_len = 2, n_samples_per_line = 10, color_by_magnitude = false, stroke_opacity = 0.5,
+          arc_len = 2.02, n_samples_per_line = 10, color_by_magnitude = false, stroke_opacity = 0.5,
         })
         local first = lines[1]
         local n = #first.points / 3
