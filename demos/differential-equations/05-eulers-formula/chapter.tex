@@ -448,10 +448,11 @@ For constants $m > 0$, $\mu$, $k$ and any numbers $x_0$, $v_0$, equation
 x_0$ and $x'(0) = v_0$.
 \end{theorem}
 
-We use this standard theorem from the theory of ODEs without proof (for the undamped
-spring, the first Challenge exercise proves it). Its practical meaning: once we have \emph{some} formula with two free
-constants that solves \eqref{eq:damped} and can match any $x_0$, $v_0$, it
-describes every solution.
+This is a standard theorem of ODE theory, used here without proof (the
+first Challenge exercise proves it for the undamped spring). Its practical
+meaning: once \emph{some} formula with two free constants solves
+\eqref{eq:damped} and can match any $x_0$, $v_0$, it describes every
+solution.
 
 \section{Guessing an exponential}\label{sec:guess}
 \atsection{So how do you solve it?}
@@ -694,10 +695,10 @@ oscillates with period $\pi$ while its amplitude falls by $e^{-\pi} \approx
 
 When the friction is strong, $\mu^2 > 4mk$, both roots are negative reals
 and the mass creeps back to equilibrium without oscillating, like a door
-closer or a spring in thick oil. The roots in the $s$-plane slide together
-along the circle $|s| = \sqrt{k/m}$ (their product is $k/m$) as $\mu$ grows,
-meet on the negative real axis at critical damping, and then separate along
-it.
+closer or a spring in thick oil. As $\mu$ grows from $0$, the complex pair
+of roots slides along the circle $|s| = \sqrt{k/m}$ (their product is
+$k/m$), meets on the negative real axis at critical damping, and then
+separates along it.
 
 \begin{example}[Overdamped]\label{ex:over}
 $x'' + 3x' + 2x = 0$ has $s^2 + 3s + 2 = (s + 1)(s + 2)$, roots $-1$ and
