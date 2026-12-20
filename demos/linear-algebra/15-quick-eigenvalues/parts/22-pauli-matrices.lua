@@ -126,7 +126,7 @@ return function(scene, ctx)
   local slides = {}
   for i = 1, 3 do
     local ff = m.Tex('= \\pm 1')
-    ff:move_to(simple_forms[i]:get_center(), m.LEFT)
+    ff:move_to(simple_forms[i]:get_right() + 0.6 * m.RIGHT, m.LEFT)
     final_forms:add(ff)
     local target = simple_forms[i]:copy()
     target:next_to(ff, m.LEFT)

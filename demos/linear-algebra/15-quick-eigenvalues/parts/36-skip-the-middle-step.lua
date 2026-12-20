@@ -18,6 +18,7 @@ return function(scene)
   local mp_formula = C.mp_formula(two, C.tc(C.PROD_COLOR, '(-1)'))
   local group = m.VGroup(matrix, char_poly, mp_formula)
   group:arrange(m.RIGHT, 1.2)
+  if group:get_width() > 12 then group:set_width(12) end
   local labels = m.VGroup(m.TexText('Matrix', { color = C.COL_COLORS[1] }),
     m.TexText('Characteristic\\\\ polynomial', { color = C.EIGEN_COLORS[1] }),
     m.TexText('Eigenvalues', { color = C.MEAN_COLOR }))

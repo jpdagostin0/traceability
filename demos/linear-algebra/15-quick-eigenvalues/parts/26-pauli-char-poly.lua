@@ -41,7 +41,7 @@ return function(scene, ctx)
   local rhss = m.VGroup(
     m.Tex('= ' .. lam .. '^2 - 1 = 0'),
     m.Tex('= ' .. lam .. '^2 - 1 = 0'),
-    m.Tex('= (1 - ' .. lam .. ')(-1 - ' .. lam .. ') = 0'))
+    m.Tex('= (1 - ' .. lam .. ')(-1 - ' .. lam .. ') = 0', { font_size = 40 }))
   local lpm1s = m.VGroup()
   for i = 1, 3 do
     local rhs = rhss[i]

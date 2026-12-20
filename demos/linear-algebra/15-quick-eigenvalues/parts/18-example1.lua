@@ -31,7 +31,7 @@ return function(scene)
   local arrow = m.Vector(0.75 * m.RIGHT)
   arrow:next_to(mat, m.RIGHT)
   local two = C.tc(C.MEAN_COLOR, '2')
-  local formula = C.mp_formula(two, C.tc(C.PROD_COLOR, '(-1)'), { lhs = C.L1 .. ', \\, ' .. C.L2 .. ' =' })
+  local formula = C.mp_formula(two, C.tc(C.PROD_COLOR, '(-1)'), { lhs = C.L1 .. ', \\, ' .. C.L2 .. ' =', font_size = 40 })
   formula:next_to(arrow, m.RIGHT)
   m.VGroup(formula, arrow):shift(shift_vect)
   local m_rects = m.VGroup(C.part_rect(formula.mean, '2', { buff = 0, color = C.MEAN_COLOR }),
