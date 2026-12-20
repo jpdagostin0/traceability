@@ -22,7 +22,7 @@ return function(scene)
   local group = m.VGroup(calc, arrow, sphere)
   group:arrange(m.RIGHT)
   group:shift(0.5 * m.RIGHT)
-  local cross = C.Cross(m.VGroup(calc, arrow), { stroke_width = 10 })
+  local cross = m.Cross(m.VGroup(calc, arrow), { stroke_width = 10 })
 
   scene:add(calc, arrow)
   scene:play(m.Write(sphere))

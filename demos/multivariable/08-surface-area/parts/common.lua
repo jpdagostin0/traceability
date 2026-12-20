@@ -136,16 +136,6 @@ function C.Elbow(opts)
   return e
 end
 
---- manim's Cross: two red strokes over `mob`'s box.
-function C.Cross(mob, opts)
-  opts = opts or {}
-  local style = { color = opts.color or m.RED, stroke_width = opts.stroke_width or 6 }
-  return m.VGroup(
-    m.Line(mob:get_corner(m.UL), mob:get_corner(m.DR), style),
-    m.Line(mob:get_corner(m.DL), mob:get_corner(m.UR), style)
-  )
-end
-
 --- MoveToTarget with every leaf's stroke width times `factor` (2018 scenes
 --- thinning strokes before zooming the camera in).
 function C.scale_strokes(mob, factor, opts)

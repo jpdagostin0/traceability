@@ -36,7 +36,7 @@ return function(scene)
   local exercises = m.TexText('Exercises')
   bulb:next_to(arrow1, m.RIGHT)
   for _, word in ipairs({ lectures, exercises }) do word:next_to(arrow1, m.LEFT) end
-  local cross = C.Cross(lectures)
+  local cross = m.Cross(lectures)
 
   scene:add(lectures)
   scene:play(m.GrowArrow(arrow1))
