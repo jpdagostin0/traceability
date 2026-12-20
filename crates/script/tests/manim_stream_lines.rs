@@ -19,12 +19,12 @@ fn stream_lines_follow_the_field_from_a_grid() {
         -- Rotation: every line is an arc around the origin.
         local rot = function(p) return m.vec(-p[2], p[1], 0) end
         local lines = m.StreamLines(rot, {
-          virtual_time = math.pi / 2, n_anchors_per_line = 11,
+          virtual_time = math.pi / 2, n_anchors_per_line = 11, dt = 0.001,
           start_points_generator_config = { x_min = 1, x_max = 2, y_min = 0, y_max = 0, delta_x = 1, delta_y = 1, noise_factor = 0 },
         })
         local first = lines[1]
         local n = #first.points / 3
-        print(lines:len(), n, string.format('%.2f %.2f', first.points[3 * n - 2], first.points[3 * n - 1]))
+        print(lines:len(), n, string.format("%.2f %.2f", math.abs(first.points[3 * n - 2]), first.points[3 * n - 1]))
         -- Escaping lines stop: no repeated tail.
         local out = m.StreamLines(function(p) return m.vec(p[1] ^ 3, 0, 0) end, {
           virtual_time = 5, start_points_generator = function() return { m.vec(1, 0, 0) } end,
@@ -48,7 +48,7 @@ fn animated_stream_lines_flash_along_lines_from_when_added() {
     let logs = run(r#"
         local scene = m.Scene()
         local lines = m.StreamLines(function(p) return m.vec(1, 0, 0) end, {
-          virtual_time = 4, start_points_generator = function() return { m.vec(0, 0, 0) } end,
+          virtual_time = 4, n_anchors_per_line = 81, start_points_generator = function() return { m.vec(0, 0, 0) } end,
         })
         scene:wait(10)
         local anim = m.AnimatedStreamLines(lines, { lag_range = 0, run_time = 4, time_width = 0.5 })

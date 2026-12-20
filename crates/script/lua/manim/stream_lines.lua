@@ -50,54 +50,75 @@ end
 --- `start_points_generator(start_points_generator_config)` (a list of
 --- points) or a jittered grid (`x_min`, `x_max`, `y_min`, `y_max`,
 --- `delta_x`, `delta_y`, `n_repeats`, `noise_factor` in
---- `start_points_generator_config`; seeded by `random_seed`). Each line has
---- `n_anchors_per_line` (30) points evenly spaced in time and stops
---- beyond `cutoff_norm` (15). With `color_lines_by_magnitude` (true) lines
---- are coloured by the field's magnitude along `colors`
---- (DEFAULT_SCALAR_FIELD_COLORS) between `min_magnitude` (0.5) and
---- `max_magnitude` (1.5); passing flashes take the colour where they are.
---- Integration steps cover at most `max_step` (0.25) units.
---- Otherwise `color` (BLUE_D). `stroke_width` (1). Lines keep `duration`.
+--- `start_points_generator_config`; seeded by `random_seed`). As in manim,
+--- lines are Euler steps of `dt` (0.05) that stop beyond `cutoff_norm`
+--- (15), kept as at most `n_anchors_per_line` (30) points evenly spaced in
+--- time. With `color_lines_by_magnitude` (true) lines are coloured by the
+--- field's magnitude along `colors` (DEFAULT_SCALAR_FIELD_COLORS) between
+--- `min_magnitude` (0.5) and `max_magnitude` (1.5); passing flashes take
+--- the colour where they are. Otherwise `color` (BLUE_D). `stroke_width`
+--- (1). Lines keep `duration`.
 function M.StreamLines(func, opts)
   opts = opts or {}
   local random = lcg(opts.random_seed or 1)
   local cfg = opts.start_points_generator_config or {}
   local starts = opts.start_points_generator and opts.start_points_generator(cfg) or grid_start_points(cfg, random)
   local virtual_time = opts.virtual_time or 3
-  local samples = max(2, (opts.n_anchors_per_line or 30) - 1)
+  local dt = opts.dt or 0.05
+  local steps = max(1, floor(virtual_time / dt + 0.5))
+  local anchors = max(2, opts.n_anchors_per_line or 30)
+  local stride = math.ceil(steps / (anchors - 1))
+  local cutoff = (opts.cutoff_norm or 15) ^ 2
   local by_magnitude = opts.color_lines_by_magnitude ~= false
   local colors = opts.colors or M.DEFAULT_SCALAR_FIELD_COLORS
   local lo, hi = opts.min_magnitude or 0.5, opts.max_magnitude or 1.5
+  -- Magnitude colours, quantised to a shared palette.
+  local LEVELS = 48
+  local palette = {}
+  for k = 0, LEVELS do palette[k + 1] = rgb(M.color_by_magnitude(lo + (hi - lo) * k / LEVELS, lo, hi, colors)) end
+  local function level(mag)
+    if hi <= lo then return 1 end
+    return floor(max(0, min(1, (mag - lo) / (hi - lo))) * LEVELS + 0.5) + 1
+  end
   local width = opts.stroke_width or 1
   local plain = rgb(opts.color or opts.stroke_color or M.BLUE_D)
   local lines = M.VGroup()
   lines.func = func
   lines.virtual_time = virtual_time
   for _, start in ipairs(starts) do
-    local path = M.flow_trajectory(func, start, virtual_time, samples,
-      { escape = opts.cutoff_norm or 15, max_step = opts.max_step or 0.25 })
-    -- A stopped trajectory repeats its last point: drop the repeats.
-    local n = #path / 3
-    while n > 2 and path[3 * n - 2] == path[3 * n - 5] and path[3 * n - 1] == path[3 * n - 4] and path[3 * n] == path[3 * n - 3] do
-      n = n - 1
+    local p = I.tovec(start)
+    local x, y, z = p[1], p[2], p[3] or 0
+    local pts, mags = { x, y, z }, {}
+    local total, count_ = 0, 0
+    local done = 0
+    for k = 1, steps do
+      local v = func(vec(x, y, z))
+      local vx, vy, vz = v[1] or 0, v[2] or 0, v[3] or 0
+      local mag = sqrt(vx * vx + vy * vy + vz * vz)
+      if (k - 1) % stride == 0 then mags[#mags + 1] = mag end
+      total, count_ = total + mag, count_ + 1
+      x, y, z = x + vx * dt, y + vy * dt, z + vz * dt
+      done = k
+      if k % stride == 0 or k == steps then
+        pts[#pts + 1], pts[#pts + 2], pts[#pts + 3] = x, y, z
+        if #mags < #pts / 3 then mags[#mags + 1] = mag end
+      end
+      if x * x + y * y + z * z > cutoff or x ~= x then break end
     end
-    local pts = {}
-    for k = 1, 3 * n do pts[k] = path[k] end
+    if done % stride ~= 0 and done ~= steps then
+      pts[#pts + 1], pts[#pts + 2], pts[#pts + 3] = x, y, z
+    end
+    local n = #pts / 3
     local moved = abs(pts[3 * n - 2] - pts[1]) + abs(pts[3 * n - 1] - pts[2]) + abs(pts[3 * n] - pts[3])
     if n >= 2 and moved > 1e-6 then
       local line = M.VMobject({}, { stroke_width = width, color = plain })
       line.points = pts
-      line.duration = virtual_time * (n - 1) / samples
+      line.duration = done * dt
       if by_magnitude then
-        local list, total = {}, 0
-        for k = 1, n do
-          local v = func(vec(pts[3 * k - 2], pts[3 * k - 1], pts[3 * k]))
-          local mag = sqrt((v[1] or 0) ^ 2 + (v[2] or 0) ^ 2 + (v[3] or 0) ^ 2)
-          list[k] = rgb(M.color_by_magnitude(mag, lo, hi, colors))
-          total = total + mag
-        end
+        local list = {}
+        for k = 1, n do list[k] = palette[level(mags[min(k, #mags)] or 0)] end
         line.sample_colors = list
-        line.stroke_color = rgb(M.color_by_magnitude(total / n, lo, hi, colors))
+        line.stroke_color = palette[level(total / max(1, count_))]
       end
       lines:add(line)
     end

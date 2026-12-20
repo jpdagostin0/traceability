@@ -2014,6 +2014,7 @@ function m.ApplyToCentersPhaseFlow(func, mob, opts) end
 ---@field start_points_generator_config? { x_min?: number, x_max?: number, y_min?: number, y_max?: number, delta_x?: number, delta_y?: number, n_repeats?: integer, noise_factor?: number }
 ---@field virtual_time? number flow time per line (3)
 ---@field n_anchors_per_line? integer points per line (30)
+---@field dt? number Euler step (0.05)
 ---@field cutoff_norm? number lines stop beyond this distance (15)
 ---@field max_step? number longest integration step (0.25)
 ---@field color_lines_by_magnitude? boolean (true)
