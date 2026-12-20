@@ -346,6 +346,7 @@ Translating the Python:
 | `PiCreature`, `Randolph`, `Mortimer`, `TeacherStudentsScene`, `SpeechBubble`, `Blink` | stand-ins in `creatures.lua`: `m.Randolph`, `m.Mortimer`, `m.TeacherStudents(scene)` (`teacher_says`, `student_says`, `play_student_changes`, `look_at`), `m.Blink` |
 | `OpeningQuote`, `VideoSeries`, `Car`/`MoveCar` | `m.play_opening_quote`, `m.VideoSeries`, `m.Car`/`m.MoveCar` |
 | `UpdateFromAlphaFunc`, `Homotopy`, `ApplyWave` | same names under `m.` |
+| `VectorField`, `PhaseFlow`, `ApplyToCenters(PhaseFlow, mob, ...)`, `SurfaceMesh`, `ShowCreationThenDestruction` | `m.VectorField`, `m.PhaseFlow`, `m.ApplyToCentersPhaseFlow`, `m.SurfaceMesh`, `m.ShowCreationThenDestruction` |
 | `mob.become(other)` | `mob:become(other)` |
 
 When the original uses something the Lua manim lacks, add it to
