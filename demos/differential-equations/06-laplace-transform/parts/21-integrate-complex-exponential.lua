@@ -299,10 +299,10 @@ return function(scene)
   scene:remove(int_vect)
   scene:play(ct.to(-0.5, 0, { run_time = 3 }), m.FadeOut(z_line))
   scene:play(ct.to(-0.1, -1, { run_time = 3 }))
-  local wiggle = m.ValueTracker(0)
-  scene:play(m.UpdateFromAlphaFunc(wiggle, function(_, a)
-    ct.set(-0.1 - 0.3 * math.sin(math.pi * a), -1 + 2 * a)
-  end), { run_time = 8 })
+  for k = 1, 4 do
+    local a = k / 4
+    scene:play(ct.to(-0.1 - 0.3 * math.sin(math.pi * a), -1 + 2 * a, { run_time = 2, rate_func = m.linear }))
+  end
   scene:play(ct.to(0, 1, { run_time = 4 }))
   scene:add(z_line)
   scene:wait()

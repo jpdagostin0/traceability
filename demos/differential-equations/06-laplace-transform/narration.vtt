@@ -530,3 +530,156 @@ As an example, think about setting s equal to negative 1.
 
 20:35.500 --> 20:46.220
 On the right hand side, 1 divided by negative 1 is negative 1, but I think you'll agree that integrating e t from 0 to infinity sure does not look like negative 1.
+
+20:47.120 --> 20:54.580
+However, this brings us to a fascinating aspect of complex valued functions, which is completely different from the world of real valued functions.
+
+20:55.020 --> 20:57.340
+It's something known as analytic continuation.
+
+20:57.980 --> 21:08.120
+It's a sense in which these nonsensical values beyond the domain of convergence can nevertheless reflect useful meaning about the expression where it really does converge.
+
+21:08.580 --> 21:15.988
+Although what follows is very firmly in the territory of more than you need to know to drive the car, it is a beautiful piece of math and it's
+
+21:15.988 --> 21:19.640
+the final puzzle piece to explain the plots that I'm drawing for you.
+
+21:20.220 --> 21:21.140
+Here's the idea.
+
+21:21.480 --> 21:25.340
+Suppose you have some function and it's defined only over a limited domain.
+
+21:25.760 --> 21:34.760
+If this was a real valued function and you wanted to extend the definition to include a bigger domain, you basically have infinitely many choices for how to do this.
+
+21:35.220 --> 21:47.000
+Even if you add some constraint, say your function is smooth in the sense that it has a derivative everywhere and you want your extension to also be smooth, then you still have an infinity of choices.
+
+21:47.480 --> 21:50.000
+It's kind of like a floppy bit of spaghetti.
+
+21:50.720 --> 21:54.200
+Complex valued functions though turn out to be much more constrained.
+
+21:54.700 --> 22:02.527
+If you have one defined only over a limited domain, something like our integral that converges only over half the plane, and if that function is nice in the sense of having a well-defined derivative,
+
+22:04.898 --> 22:14.840
+and then if you want to extend the function in a way that keeps it nice, again in the sense of having a derivative, then there's a nice little theorem telling us that one of two things happens.
+
+22:15.120 --> 22:20.720
+Either there is no way to extend it, or if there is a way, that way is unique.
+
+22:21.460 --> 22:22.176
+That's very surprising.
+
+22:22.420 --> 22:24.820
+You might think you have infinite choices, but you don't.
+
+22:25.200 --> 22:27.880
+When this extension does exist, it has a fancy name.
+
+22:28.040 --> 22:31.600
+We call it the analytic continuation of the original function.
+
+22:32.220 --> 22:41.116
+And a very powerful theme throughout math is that you can sometimes discover hidden information about a function by understanding its full extended version,
+
+22:41.116 --> 22:44.880
+especially understanding the poles in that full extended version.
+
+22:45.900 --> 22:53.047
+Over here in our context of studying Laplace transforms, the relevance is that the actual integral defining this transform
+
+22:53.047 --> 22:58.260
+typically only converges for half the plane when the real part of s is sufficiently big.
+
+22:58.840 --> 23:06.840
+However, it can be very helpful to plot and to understand the full extended version exposing all the poles of the function.
+
+23:07.660 --> 23:12.440
+As I alluded to earlier, the poles are what exposes the exponential pieces that we're hunting for.
+
+23:13.120 --> 23:22.480
+Looking back at this warm-up example that we've been focusing on, the integral of e (-st), as I said, that only converges when the real part of s is positive.
+
+23:23.000 --> 23:26.160
+And on that half plane, it equals 1 divided by s.
+
+23:26.800 --> 23:32.240
+1 divided by s is defined everywhere, and it is nice in the sense of having a derivative.
+
+23:32.820 --> 23:36.800
+So we say this is the analytic continuation of our integral.
+
+23:37.600 --> 23:40.160
+This function is the purest example of a pole.
+
+23:40.160 --> 23:50.340
+You say it has a pole above s=0, and a slightly less hand-wavy definition of what I mean by this is that it looks approximately like dividing by 0 around that point.
+
+23:51.000 --> 23:53.272
+It's not hard to see where the name comes from.
+
+23:53.400 --> 23:56.783
+The plot looks kind of like a circus tent with a pole above that point.
+
+23:57.860 --> 23:58.140
+Wonderful.
+
+23:58.360 --> 24:00.060
+This is actually a very useful result.
+
+24:00.380 --> 24:09.480
+This integral that we have now spent so much time on is effectively the Laplace transform of one of the simplest possible functions, the constant function at 1.
+
+24:09.480 --> 24:18.600
+That constant function transforms into 1 divided by s, which you should see in your mind's eye as a pole above s=0.
+
+24:19.380 --> 24:29.520
+That might seem like a simple example, but almost for free, we can squeeze out a much more general result, which is that the transform of any exponential function also looks like a simple pole.
+
+24:29.860 --> 24:33.060
+It's just going to be above some other value on the s-plane.
+
+24:33.700 --> 24:36.200
+Here, let's take a moment to actually think it through.
+
+24:36.200 --> 24:43.000
+What would happen if I asked you to pump in a function like, I don't know, e (1.5 * t)?
+
+24:43.700 --> 24:56.120
+Well, then the expression inside that integral combines, and you get e (1.5 - s)t , which is nearly identical to everything we were just looking at, it's just things are shifted by 1.5.
+
+24:57.060 --> 25:06.707
+If you wanted, I could pull up that same visual, which dissects and interprets the integral, pictured on the lower right, and again, the function inside the integral is pictured on the upper right,
+
+25:06.707 --> 25:09.400
+and we're playing the same game of adding up averages.
+
+25:10.240 --> 25:21.925
+But nothing in this diagram has substantively changed, it's essentially the same thing we were just looking at, the only difference is that now, that special value where explosion happens and
+
+25:21.925 --> 25:25.086
+we see a pole, is at s = 1.5 instead of s = 0.
+
+25:25.560 --> 25:36.980
+Symbolically, a little bit of rearrangement shows that this key integral is almost identical to the one we were just studying, the only difference is that s has been replaced by s - 1.5.
+
+25:37.680 --> 25:46.120
+So the new result that we can write down in circle, is that the transform of our exponential function looks like 1 divided by s - 1.5.
+
+25:46.960 --> 25:52.060
+And of course, there's nothing special about 1.5, I can replace this with any constant a.
+
+25:52.620 --> 25:56.880
+And if there is only one fact that you remember from this video, let it be this one.
+
+25:57.280 --> 26:06.120
+The Laplace transform of an exponential function, e (at), is a new function of s that has a simple pole over s = a.
+
+26:07.080 --> 26:15.120
+This is that key idea I alluded to earlier, poles in the transformed function expose exponential pieces of the original.

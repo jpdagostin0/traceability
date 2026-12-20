@@ -60,10 +60,14 @@ function B.core(opts)
     local g = m.VGroup()
     for n = 0, t_max - 1 do
       local pts = {}
+      local far = false
       for k = 0, 8 do
         local x, y = F.value(n + k / 8, sr, si)
+        local r = L.cabs(x, y)
+        if r > 4 then x, y, far = 4 * x / r, 4 * y / r, true end
         pts[#pts + 1] = exp_plane:n2p(x, y)
       end
+      if far then break end
       g:add(m.VMobject(pts, { color = L.STAGGERED[n % 2 + 1], stroke_width = 2 }))
     end
     return g
@@ -104,9 +108,13 @@ function B.draw_upper_plot(scene, st, draw_time, rate_multiple)
     local steps = math.max(2, math.floor(tt * 10))
     for k = 0, steps do
       local x, y = F.value(tt * k / steps, sr, si)
+      local r = L.cabs(x, y)
+      if r > 4 then x, y = 4 * x / r, 4 * y / r end
       pts[#pts + 1] = exp_plane:n2p(x, y)
     end
     local ex, ey = F.value(tt, sr, si)
+    local er = L.cabs(ex, ey)
+    if er > 4 then ex, ey = 4 * ex / er, 4 * ey / er end
     local g = m.VGroup(m.VMobject(pts, { color = m.TEAL, stroke_width = 2 }),
       L.arrow(exp_plane, 0, 0, ex, ey, { color = m.YELLOW, stroke_width = 3 }))
     g:add((L.vector_sum(st.int_plane, F, sr, si, math.ceil(tt), { stroke_width = 2 })))

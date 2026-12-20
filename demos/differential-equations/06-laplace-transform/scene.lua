@@ -37,12 +37,20 @@ for _, part in ipairs({
   '19-reference-the-integral',
   '20-integrate-real-exponential',
   '21-integrate-complex-exponential',
+  '22-reference-analytic-continuation',
+  '23-real-extension',
+  '24-complex-extension',
+  '25-zeta-function',
+  '26-continuation-and-pole',
+  '27-transform-of-exponentials',
+  '28-break-down-laplace-transform',
+  '29-exponentials-to-poles',
 }) do
   require('parts.' .. part)(scene)
 end
 
--- The narration ends at 1243 s.
-scene:sync(1243)
+-- The narration ends at 1569 s.
+scene:sync(1569)
 
 scene:describe('The Laplace transform taken apart: e to the s t over the s-plane, the integral of f(t) e^{-st} as '
   .. 'averages over unit intervals added tip to tail, and |F(s)| over the s-plane with poles above the exponents '

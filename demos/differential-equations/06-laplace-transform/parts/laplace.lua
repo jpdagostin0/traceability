@@ -253,6 +253,8 @@ function L.vector_sum(plane, F, sr, si, n_max, opts)
   local x, y = 0, 0
   for n = 0, n_max - 1 do
     local dx, dy = F.mean(n, n + 1, sr, si)
+    -- A diverging sum leaves the plane: stop drawing it there.
+    if L.cabs(x + dx, y + dy) > (opts.limit or 12) then break end
     local len = L.cabs(dx, dy) * plane.x_axis:get_unit_size()
     if len > 0.02 then
       g:add(L.arrow(plane, x, y, x + dx, y + dy, { color = L.STAGGERED[n % 2 + 1], stroke_width = opts.stroke_width or 2,
