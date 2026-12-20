@@ -1,6 +1,8 @@
 % Adapted from 3Blue1Brown's "Cross products in the light of linear
-% transformations" (Essence of Linear Algebra, chapter 11). CC BY-NC-SA 4.0,
-% see demos/LICENSE.
+% transformations" (Essence of Linear Algebra, chapter 11; scenes in
+% _2016/eola/chapter8p2.py of github.com/3b1b/videos). The scene (parts/) is a
+% port of that file's scenes, narrated with the video's captions.
+% CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -40,14 +42,15 @@ determinant. Define
 \begin{equation}\label{eq:f}
   f(\vec x) = \det\begin{bmatrix} x & v_1 & w_1 \\ y & v_2 & w_2 \\ z & v_3 & w_3 \end{bmatrix},
 \end{equation}
-the matrix with columns $\vec x$, $\vec v$, $\vec w$. The scene draws the
-parallelepiped and shows $f(\vec x)$ in the corner (Figure~\ref{fig:solid}).
+the matrix with columns $\vec x$, $\vec v$, $\vec w$. The scene, a port of
+the video, draws the parallelepiped in a slowly turning 3D view
+(Figure~\ref{fig:solid}).
 
 \begin{figure}
   \centering
-  \pview[time=4, width=0.85]
-  \caption{The parallelepiped on $\vec x$ (orange), $\vec v$ and $\vec w$,
-    with its signed volume $f(\vec x)$.}
+  \pview[time=612, width=0.85]
+  \caption{The parallelepiped on $\vec x = (x, y, z)$ (white), $\vec v$
+    and $\vec w$; its signed volume is $f(\vec x)$.}
   \label{fig:solid}
 \end{figure}
 
@@ -55,15 +58,14 @@ The function $f$ is linear. Algebraically, a determinant is linear in each
 column. Geometrically the reason is visible in the scene. The volume is the
 area of the base, the parallelogram of $\vec v$ and $\vec w$, times the
 height of $\vec x$ above it, counted negative below it. Sliding $\vec x$
-parallel to the base does not change the height, and the readout does not
-change. Moving $\vec x$ through the base makes the height, and the volume,
+parallel to the base does not change the height. Moving $\vec x$ through the base makes the height, and the volume,
 pass through zero and turn negative (Figure~\ref{fig:negative}). The height
 of a sum is the sum of the heights, and scaling $\vec x$ scales its height,
 so $f$ is linear.
 
 \begin{figure}
   \centering
-  \pview[time=11, width=0.85]
+  \pview[time=690, width=0.85]
   \caption{With $\vec x$ below the parallelogram the orientation of
     $(\vec x, \vec v, \vec w)$ is reversed and the volume is negative.}
   \label{fig:negative}
@@ -119,29 +121,31 @@ That is the geometric definition of $\vec v\times\vec w$, so
 \end{equation}
 and the formula and the picture describe the same vector.
 
-The scene checks this numerically. For $\vec v = (2, 0, 0.4)$ and
-$\vec w = (0.4, 1.6, 0.3)$, formula~\eqref{eq:p} gives
-$\vec p = (-0.64, -0.44, 3.2)$, of length
-$\sqrt{10.8432}\approx 3.29$, the area of the parallelogram. When the
-dashed height and $\vec p$ appear, a second readout computes
-$\vec p\cdot\vec x$, and as $\vec x$ moves the two readouts agree
-(Figures~\ref{fig:dual} and~\ref{fig:wander}). Placing $\vec x$ at height
-$1$ gives volume $3.29$, the area times $1$.
+In the scene's 3D view $\vec v = (1.6, -0.6, 0.3)$ and
+$\vec w = (0.5, 1.5, 0.4)$, so formula~\eqref{eq:p} gives
+$\vec p = (-0.69, -0.49, 2.7)$, of length
+$\sqrt{8.0062}\approx 2.83$, the area of the parallelogram. The view first
+splits the volume into that area times the perpendicular component of
+$\vec x$ (dashed), then projects $\vec x$ onto the line through $\vec p$
+(Figure~\ref{fig:dual}), puts $\vec p$ on that line and moves $\vec x$
+below the parallelogram (Figure~\ref{fig:negative}), and finally lets
+$\vec x$ wander with $\vec p$ in place (Figure~\ref{fig:wander}). Placing $\vec x$ at height $1$ above
+the parallelogram gives volume $2.83$, the area times $1$.
 
 \begin{figure}
   \centering
-  \pview[time=19, width=0.85]
-  \caption{The height of $\vec x$ above the parallelogram (dashed) and the
-    dual vector $\vec p = \vec v\times\vec w$: the volume equals
-    $\vec p\cdot\vec x$.}
+  \pview[time=668, width=0.85]
+  \caption{$\vec x$ projected onto the line perpendicular to $\vec v$ and
+    $\vec w$ (green): the volume is that projection times the area, a dot
+    product with a vector on that line.}
   \label{fig:dual}
 \end{figure}
 
 \begin{figure}
   \centering
-  \pview[time=25, width=0.85]
-  \caption{Wherever $\vec x$ goes, $\det[\vec x\ \vec v\ \vec w]$ and
-    $\vec p\cdot\vec x$ agree.}
+  \pview[time=728, width=0.85]
+  \caption{Wherever $\vec x$ goes, the signed volume
+    $\det[\vec x\ \vec v\ \vec w]$ is $\vec p\cdot\vec x$.}
   \label{fig:wander}
 \end{figure}
 
