@@ -1,15 +1,19 @@
-% Adapted from 3Blue1Brown's "Dot products and duality"
-% (Essence of Linear Algebra, chapter 9; scenes in _2016/eola/chapter7.py of
-% github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes
-% and narration.vtt is the video's captions retimed onto it.
-% CC BY-NC-SA 4.0, see demos/LICENSE.
+% Chapter text: a textbook chapter on the dot product, read beside a port of
+% 3Blue1Brown's "Dot products and duality" (Essence of Linear Algebra,
+% chapter 9; scenes in _2016/eola/chapter7.py of github.com/3b1b/videos). The
+% scene (parts/) ports that file's scenes and narration.vtt is the video's
+% captions retimed onto it. The text, proofs, examples and exercises are our
+% own. CC BY-NC-SA 4.0, see demos/LICENSE.
 %
-% Each passage starts with \atsection{<timeline section>}, so the reader
-% scrolls it into view while the scene plays that section; an anchor right
-% after a \section heading shows in the heading. Figure times are scene
-% seconds, checked against real-GPU frames (`just chapter-check`).
+% Coarse video anchors: each (sub)section the video covers starts with
+% \atsection{<timeline section>}; sections the video does not cover
+% (properties, Cauchy-Schwarz, vector projections, applications, the
+% exercise set) have none, and the reader skips them while it follows the
+% video. Figure times are scene seconds, checked against real-GPU frames
+% (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
+\usepackage{amsthm}
 
 \title{Dot Products and Duality}
 \author{Essence of Linear Algebra, Chapter 9}
@@ -18,59 +22,45 @@
 \begin{document}
 \maketitle
 
-\atsection{Opening quote}
-The chapter opens with a Calvin and Hobbes exchange in which Calvin decides
-that arithmetic is a religion: two numbers go in, one new number comes out,
-and nobody can say how. The dot product can feel the same way. Two lists of
-numbers go in, one number comes out, and the rule that produces it looks
-arbitrary until you see what it measures. This chapter explains what it
-measures, and then why the rule had to be that one.
+The dot product takes two vectors and returns a number. It is usually met
+early, as a rule on coordinates, and its geometric meaning (lengths, angles,
+projections) is then stated as a fact. This chapter develops both and proves
+that they agree. It then explains \emph{why} they agree, using the language
+of the previous chapters: a vector can be read as a linear map from space to
+the number line, and taking a dot product is applying that map. This
+correspondence between vectors and linear maps to numbers is an example of
+\emph{duality}, and it recurs throughout mathematics and physics.
 
-\section{Why the dot product comes so late}\label{sec:late}
-\atsection{Traditional ordering}
+We work in $\mathbb{R}^n$, the space of column vectors with $n$ real
+coordinates; the pictures are in the plane, $n = 2$.
 
-Most linear algebra courses introduce the dot product in the first week,
-right after vectors themselves, because its definition needs nothing more
-than a list of coordinates.
-
-\atsection{This series pushed them back}
-This series has postponed it to the ninth chapter, after linear
-transformations, matrices, determinants and nonsquare matrices.
-
-\atsection{Only with transformations}
-The reason is that the standard introduction, while easy, hides the real role
-of the dot product. That role only becomes visible once vectors can be seen
-as transformations, which is the viewpoint the previous chapters built up.
-
-\atsection{First, the standard view}
-Still, the familiar facts come first: the numerical rule and its geometric
-reading in terms of projection. Much of this may be review.
-
-\section{The numerical rule}\label{sec:numeric}
+\section{The dot product}\label{sec:definition}
 \atsection{Numerically: pair up, multiply, add}
 
-Given two vectors with the same number of coordinates, their \emph{dot
-product} pairs up corresponding coordinates, multiplies each pair, and adds
-the products:
+\begin{definition}[Dot product]\label{def:dot}
+The \emph{dot product} of two vectors $\vec v = (v_1, \dots, v_n)$ and
+$\vec w = (w_1, \dots, w_n)$ of $\mathbb{R}^n$ is the number
 \begin{equation}\label{eq:numeric}
-  \vec v\cdot\vec w = v_1w_1 + v_2w_2 + \dots + v_nw_n .
+  \vec v\cdot\vec w = v_1w_1 + v_2w_2 + \dots + v_nw_n = \sum_{i=1}^n v_iw_i .
 \end{equation}
-The result is a single number, not a vector.
+\end{definition}
 
-\atsection{(1, 2) dot (3, 4)}
-\textbf{Worked example.} In the plane,
-\[
+Pair up corresponding coordinates, multiply each pair, add the products. The
+two vectors must have the same number of coordinates, and the result is a
+scalar, not a vector (the product is also called the \emph{scalar product} or
+\emph{inner product}).
+
+\begin{example}\label{ex:numeric}
+In the plane,
+\begin{equation*}
   \begin{bmatrix} 1 \\ 2 \end{bmatrix}\cdot\begin{bmatrix} 3 \\ 4 \end{bmatrix}
   = 1\cdot 3 + 2\cdot 4 = 11 .
-\]
-
-\atsection{A four-dimensional example}
-The rule does not care about dimension:
-\[
-  (6, 2, 8, 3)\cdot(1, 8, 5, 3) = 6 + 16 + 40 + 9 = 71 .
-\]
-Four-dimensional vectors cannot be drawn, but their dot product is computed
-exactly as in the plane (Figure~\ref{fig:numeric}).
+\end{equation*}
+The rule does not care about dimension: in $\mathbb{R}^4$,
+$(6, 2, 8, 3)\cdot(1, 8, 5, 3) = 6 + 16 + 40 + 9 = 71$
+(Figure~\ref{fig:numeric}). Signs matter: $(2, -1)\cdot(4, 1) = 8 - 1 = 7$
+and $(3, 1)\cdot(-1, -2) = -3 - 2 = -5$.
+\end{example}
 
 \begin{figure}
   \centering
@@ -80,29 +70,97 @@ exactly as in the plane (Figure~\ref{fig:numeric}).
   \label{fig:numeric}
 \end{figure}
 
-\section{The dot product as projection}\label{sec:projection}
+\subsection{Algebraic properties}\label{sec:properties}
+
+Everything about the dot product follows from a few properties that are
+immediate from \eqref{eq:numeric}.
+
+\begin{theorem}[Properties of the dot product]\label{thm:properties}
+For all vectors $\vec u, \vec v, \vec w$ of $\mathbb{R}^n$ and scalars $c$:
+\begin{enumerate}
+  \item (symmetry) $\vec v\cdot\vec w = \vec w\cdot\vec v$;
+  \item (linearity) $(\vec u + \vec v)\cdot\vec w = \vec u\cdot\vec w + \vec v\cdot\vec w$
+    and $(c\vec v)\cdot\vec w = c\,(\vec v\cdot\vec w)$;
+  \item (positivity) $\vec v\cdot\vec v \ge 0$, with equality only for
+    $\vec v = \vec 0$.
+\end{enumerate}
+By symmetry, linearity holds in the second argument too.
+\end{theorem}
+
+\begin{proof}
+Each statement holds coordinate by coordinate. (1) $v_iw_i = w_iv_i$.
+(2) $(u_i + v_i)w_i = u_iw_i + v_iw_i$ and $(cv_i)w_i = c\,v_iw_i$; sum over
+$i$. (3) $\vec v\cdot\vec v = v_1^2 + \dots + v_n^2$ is a sum of squares,
+which is $0$ only if every $v_i$ is $0$.
+\end{proof}
+
+Positivity lets the dot product measure length.
+
+\begin{definition}[Length, unit vector]\label{def:length}
+The \emph{length} (or \emph{norm}) of $\vec v$ is
+$\|\vec v\| = \sqrt{\vec v\cdot\vec v} = \sqrt{v_1^2 + \dots + v_n^2}$. A
+\emph{unit vector} is a vector of length $1$. For $\vec v \ne \vec 0$, the
+vector $\hat v = \vec v/\|\vec v\|$ is the unit vector in the direction of
+$\vec v$.
+\end{definition}
+
+In the plane this is the Pythagorean theorem: $(3, 4)$ has length
+$\sqrt{9 + 16} = 5$, and $\bigl(\frac35, \frac45\bigr)$ is the unit vector in
+its direction. Linearity in both arguments gives the expansion
+\begin{equation}\label{eq:expand}
+  \|\vec v + \vec w\|^2 = (\vec v + \vec w)\cdot(\vec v + \vec w)
+  = \|\vec v\|^2 + 2\,\vec v\cdot\vec w + \|\vec w\|^2 ,
+\end{equation}
+the vector version of $(a + b)^2 = a^2 + 2ab + b^2$; the same computation with
+$\vec v - \vec w$ gives $\|\vec v - \vec w\|^2 = \|\vec v\|^2 -
+2\,\vec v\cdot\vec w + \|\vec w\|^2$.
+
+\section{The geometry of the dot product}\label{sec:geometry}
+
+\subsection{Projection}\label{sec:projection}
 \atsection{Projecting w onto v}
 
-The rule has a geometric meaning. Take two vectors of the plane,
-$\vec v = (4, 1)$ and $\vec w = (2, -1)$ in the scene. Drop a perpendicular
-from the tip of $\vec w$ to the line through $\vec v$.
+Take two vectors $\vec v \ne \vec 0$ and $\vec w$ in the plane, and drop a
+perpendicular from the tip of $\vec w$ to the line through the origin along
+$\vec v$. The foot of the perpendicular is the \emph{projection} of $\vec w$
+onto that line: the shadow $\vec w$ casts on the line when light falls
+perpendicular to it.
 
-\atsection{The line through v}
-The foot of that perpendicular marks the \emph{projection} of $\vec w$ onto
-the line through the origin and the tip of $\vec v$: the shadow $\vec w$
-casts on that line when the light falls straight down onto it.
+\begin{definition}[Scalar projection]\label{def:scalar-projection}
+The \emph{scalar projection} of $\vec w$ onto $\vec v \ne \vec 0$ is the
+signed length of that shadow: its length, with a plus sign if the shadow
+points the same way as $\vec v$ and a minus sign if it points the opposite
+way. If $\theta$ is the angle between $\vec v$ and $\vec w$
+($0 \le \theta \le \pi$), the scalar projection is $\|\vec w\|\cos\theta$.
+\end{definition}
 
-\atsection{Length of projection times length of v}
-Multiply the length of the projection by the length of $\vec v$, and the
-result is the dot product:
+\begin{theorem}[Geometric meaning]\label{thm:geometric}
+For nonzero $\vec v, \vec w$ in $\mathbb{R}^2$ with angle $\theta$ between them,
 \begin{equation}\label{eq:geometric}
-  \vec v\cdot\vec w = \bigl(\text{length of the projection of }\vec w\bigr)
-  \cdot\|\vec v\| .
+  \vec v\cdot\vec w = \|\vec v\|\,\|\vec w\|\cos\theta
+  = \|\vec v\|\cdot\bigl(\text{scalar projection of } \vec w \text{ onto } \vec v\bigr).
 \end{equation}
-For the scene's vectors: $\|\vec v\| = \sqrt{17}$, and the projection of
-$\vec w$ has length $\vec v\cdot\vec w/\|\vec v\| = 7/\sqrt{17} \approx 1.70$;
-multiplying gives back $7 = 4\cdot 2 + 1\cdot(-1)$
-(Figure~\ref{fig:project}).
+\end{theorem}
+
+In words: project $\vec w$ onto the line of $\vec v$, and multiply the signed
+length of the projection by the length of $\vec v$ (Figure~\ref{fig:project}).
+For $\vec v = (4, 1)$ and $\vec w = (2, -1)$, the projection has length
+$7/\sqrt{17} \approx 1.70$, and multiplying by $\|\vec v\| = \sqrt{17}$ gives
+back $\vec v\cdot\vec w = 7$.
+
+\begin{proof}
+The three vectors $\vec v$, $\vec w$ and $\vec w - \vec v$ form a triangle
+with sides $\|\vec v\|$, $\|\vec w\|$, $\|\vec w - \vec v\|$, and the angle
+between the first two sides is $\theta$. The law of cosines says
+\begin{equation*}
+  \|\vec w - \vec v\|^2 = \|\vec v\|^2 + \|\vec w\|^2 - 2\|\vec v\|\,\|\vec w\|\cos\theta .
+\end{equation*}
+By \eqref{eq:expand} the left side is
+$\|\vec v\|^2 - 2\,\vec v\cdot\vec w + \|\vec w\|^2$. Comparing the two,
+$\vec v\cdot\vec w = \|\vec v\|\,\|\vec w\|\cos\theta$. (If $\vec v$ and
+$\vec w$ are parallel the triangle is flat, and the identity is checked
+directly.)
+\end{proof}
 
 \begin{figure}
   \centering
@@ -113,25 +171,35 @@ multiplying gives back $7 = 4\cdot 2 + 1\cdot(-1)$
   \label{fig:project}
 \end{figure}
 
-\atsection{A projection pointing the other way}
-One adjustment is needed. When the projection of $\vec w$ points away from
-$\vec v$, the dot product is the \emph{negative} of that product of
-lengths. With $\vec v = (3, 1)$ and $\vec w = (-1, -2)$ the projection lands
-on the far side of the origin, and indeed
-$\vec v\cdot\vec w = -3 - 2 = -5$.
-
+\subsection{The sign of the dot product}\label{sec:sign}
 \atsection{Positive, zero, negative}
-The sign of the dot product therefore says how two vectors sit relative to
-each other (Figure~\ref{fig:signs}):
+
+Since lengths are positive, the sign of $\vec v\cdot\vec w$ is the sign of
+$\cos\theta$ (Figure~\ref{fig:signs}).
+
+\begin{corollary}[Sign test]\label{cor:sign}
+For nonzero $\vec v, \vec w$:
 \begin{itemize}
-  \item $\vec v\cdot\vec w > 0$ when they point generally the same way;
-  \item $\vec v\cdot\vec w = 0$ when they are perpendicular, since then the
-    projection of one onto the other is the zero vector;
-  \item $\vec v\cdot\vec w < 0$ when they point generally in opposite
-    directions.
+  \item $\vec v\cdot\vec w > 0$ exactly when $\theta < 90^\circ$: they point
+    generally the same way;
+  \item $\vec v\cdot\vec w = 0$ exactly when $\theta = 90^\circ$: they are
+    perpendicular, and each projects onto the other as the zero vector;
+  \item $\vec v\cdot\vec w < 0$ exactly when $\theta > 90^\circ$: they point
+    generally in opposite directions, and the projection of one points away
+    from the other.
 \end{itemize}
-This test is the most used fact about dot products: $(1, 2)$ and $(-2, 1)$
-are perpendicular because $-2 + 2 = 0$, with no angle measured.
+\end{corollary}
+
+\begin{definition}[Orthogonal]\label{def:orthogonal}
+Two vectors $\vec v, \vec w$ of $\mathbb{R}^n$ are \emph{orthogonal},
+$\vec v \perp \vec w$, if $\vec v\cdot\vec w = 0$.
+\end{definition}
+
+The zero vector is orthogonal to every vector. Orthogonality is the most used
+fact about dot products, because it turns a geometric condition into one
+line of arithmetic: $(1, 2) \perp (-2, 1)$ since $-2 + 2 = 0$, and in general
+$(a, b) \perp (-b, a)$, with no angle measured. In $\mathbb{R}^n$, where angles
+cannot be drawn, the definition is the starting point.
 
 \begin{figure}
   \centering
@@ -142,28 +210,35 @@ are perpendicular because $-2 + 2 = 0$, with no angle measured.
   \label{fig:signs}
 \end{figure}
 
+\begin{example}\label{ex:obtuse}
+$\vec v = (3, 1)$ and $\vec w = (-1, -2)$ have $\vec v\cdot\vec w = -5 < 0$,
+so the angle between them is obtuse. Indeed
+$\cos\theta = -5/(\sqrt{10}\sqrt5) = -1/\sqrt2$ and $\theta = 135^\circ$.
+\end{example}
+
 \pgproblem{dot-product-sign}
 
-\section{Why the order does not matter}\label{sec:symmetry}
+\subsection{Why the order does not matter}\label{sec:symmetry}
 \atsection{Why is it symmetric?}
 
-The geometric description is lopsided. One vector is projected, the other
-supplies a length, and the two play very different parts. Yet the numerical
-rule is plainly symmetric: $\vec v\cdot\vec w = \vec w\cdot\vec v$.
+The projection description in \eqref{eq:geometric} is lopsided: one vector is
+projected, the other supplies a length. The numerical rule is symmetric, so
+projecting $\vec v$ onto $\vec w$ and multiplying by $\|\vec w\|$ must give the
+same number. The law of cosines already proves this, since
+$\|\vec v\|\,\|\vec w\|\cos\theta$ is symmetric; but there is also a purely
+geometric reason.
 
-\atsection{Projecting v onto w instead}
-So it must be possible to swap roles, projecting $\vec v$ onto the line of
-$\vec w$ and multiplying by $\|\vec w\|$, and get the same number. The two
-procedures look quite different; there should be a reason they agree.
-
-\atsection{Equal lengths: a mirror image}
-Start with the case where $\vec v$ and $\vec w$ have the same length, such
-as the scene's $(3, 1)$ and $(1, 3)$. The line bisecting the angle between
-them is a line of symmetry: reflecting the plane across it swaps the two
-vectors. The reflection carries the picture ``project $\vec w$ onto
-$\vec v$, multiply by $\|\vec v\|$'' onto the picture ``project $\vec v$
-onto $\vec w$, multiply by $\|\vec w\|$'', and reflections preserve lengths,
-so both give the same number, here $3 + 3 = 6$ (Figure~\ref{fig:mirror}).
+If $\vec v$ and $\vec w$ have the \emph{same length}, the line bisecting the
+angle between them is a mirror that swaps them. Reflection preserves lengths,
+so it carries the picture ``project $\vec w$ onto $\vec v$, multiply by
+$\|\vec v\|$'' onto ``project $\vec v$ onto $\vec w$, multiply by $\|\vec w\|$'',
+and the two numbers agree (Figure~\ref{fig:mirror}). If the lengths differ,
+scale one of them, say $\vec v$ to $c\vec v$. Projecting $\vec w$ onto the line
+of $c\vec v$ gives the same shadow, multiplied by a length $c$ times as large;
+projecting $c\vec v$ onto $\vec w$ gives a shadow $c$ times as long, multiplied
+by the same length. Both readings scale by $c$, so they still agree. For
+example, $(3, 1)$ and $(1, 3)$ both have length $\sqrt{10}$ and dot product
+$6$; doubling the first gives $(6, 2)\cdot(1, 3) = 12$ in either reading.
 
 \begin{figure}
   \centering
@@ -174,82 +249,137 @@ so both give the same number, here $3 + 3 = 6$ (Figure~\ref{fig:mirror}).
   \label{fig:mirror}
 \end{figure}
 
-\atsection{Scaling v by two}
-Now break the symmetry by doubling $\vec v$, so the two have different
-lengths, and look at $(2\vec v)\cdot\vec w$ under each reading.
-
-\atsection{Project w onto 2v}
-If $\vec w$ is projected onto the line of $2\vec v$, the projection is
-unchanged, since $2\vec v$ spans the same line as $\vec v$. Only the length
-multiplying it doubles. So this reading gives twice $\vec v\cdot\vec w$.
-
-\atsection{Project 2v onto w}
-If instead $2\vec v$ is projected onto the line of $\vec w$, the projection
-itself doubles in length, while the factor $\|\vec w\|$ stays put. Again the
-result is twice the old one. Both readings respond to scaling in the same
-way, so starting from the symmetric equal-length case and scaling either
-vector keeps them in agreement. For the example, $(6, 2)\cdot(1, 3) = 12$,
-twice the $6$ found above.
-
 \begin{exercise}
-Let $\vec v = (3, 1)$ and $\vec w = (1, 3)$. Compute the length of the
-projection of $\vec w$ onto the line of $\vec v$, and the length of the
-projection of $2\vec v$ onto the line of $\vec w$. Check that both readings
-of \eqref{eq:geometric} give $\vec v\cdot\vec w = 6$ and
+Let $\vec v = (3, 1)$ and $\vec w = (1, 3)$. Compute the scalar projection of
+$\vec w$ onto $\vec v$ and of $2\vec v$ onto $\vec w$, and check that both
+readings of \eqref{eq:geometric} give $\vec v\cdot\vec w = 6$ and
 $(2\vec v)\cdot\vec w = 12$.
 \begin{hint}
-The projection of $\vec a$ onto the line of $\vec b$ has length
-$\vec a\cdot\vec b/\|\vec b\|$; both vectors have length $\sqrt{10}$.
+The scalar projection of $\vec a$ onto $\vec b$ is $\vec a\cdot\vec b/\|\vec b\|$;
+both vectors have length $\sqrt{10}$.
 \end{hint}
 \begin{solution}
-The projection of $\vec w$ onto $\vec v$ has length $6/\sqrt{10}$, and
+The projection of $\vec w$ onto $\vec v$ has signed length $6/\sqrt{10}$, and
 $\frac{6}{\sqrt{10}}\cdot\sqrt{10} = 6$. The projection of $2\vec v = (6, 2)$
-onto $\vec w$ has length $12/\sqrt{10}$, and
+onto $\vec w$ has signed length $12/\sqrt{10}$, and
 $\frac{12}{\sqrt{10}}\cdot\sqrt{10} = 12$; read the other way, the
 projection of $\vec w$ onto $2\vec v$ still has length $6/\sqrt{10}$, times
 $\|2\vec v\| = 2\sqrt{10}$, which is $12$ again.
 \end{solution}
 \end{exercise}
 
-\atsection{Why does it have to do with projection?}
-A deeper puzzle remains. Why should ``pair up, multiply, add'' have
-anything to do with dropping perpendiculars? Nothing in the arithmetic
-mentions angles or shadows.
+What remains unexplained is why ``pair up, multiply, add'' should have
+anything to do with perpendiculars at all. The law of cosines proves it, but
+does not make it feel inevitable. Section~\ref{sec:functionals} gives a
+reason that does.
 
-\atsection{Duality}
-The satisfying answer involves an idea called \emph{duality}, and reaching
-it takes a detour through linear maps whose output is a single number.
+\subsection{Angles in any dimension and the Cauchy--Schwarz inequality}\label{sec:cs}
+
+In $\mathbb{R}^n$ we cannot measure angles with a protractor, so
+\eqref{eq:geometric} is turned around into a definition:
+\begin{equation}\label{eq:angle}
+  \cos\theta = \frac{\vec v\cdot\vec w}{\|\vec v\|\,\|\vec w\|}
+  \qquad (\vec v, \vec w \ne \vec 0,\ 0 \le \theta \le \pi).
+\end{equation}
+For this to make sense the right side must lie between $-1$ and $1$. That is
+the content of one of the most useful inequalities in mathematics.
+
+\begin{theorem}[Cauchy--Schwarz inequality]\label{thm:cs}
+For all $\vec v, \vec w$ in $\mathbb{R}^n$,
+\begin{equation}\label{eq:cs}
+  |\vec v\cdot\vec w| \le \|\vec v\|\,\|\vec w\| ,
+\end{equation}
+with equality exactly when one of the vectors is a multiple of the other.
+\end{theorem}
+
+\begin{proof}
+If $\vec w = \vec 0$ both sides are $0$. Otherwise, for every real $t$,
+positivity and linearity give
+\begin{equation*}
+  0 \le \|\vec v - t\vec w\|^2 = \|\vec v\|^2 - 2t\,\vec v\cdot\vec w + t^2\|\vec w\|^2 .
+\end{equation*}
+Choose $t = \vec v\cdot\vec w/\|\vec w\|^2$, the value that minimises the right
+side. Then $0 \le \|\vec v\|^2 - (\vec v\cdot\vec w)^2/\|\vec w\|^2$, which
+rearranges to $(\vec v\cdot\vec w)^2 \le \|\vec v\|^2\|\vec w\|^2$. Equality
+holds exactly when $\|\vec v - t\vec w\| = 0$, that is $\vec v = t\vec w$.
+\end{proof}
+
+\begin{corollary}[Triangle inequality]\label{cor:triangle}
+$\|\vec v + \vec w\| \le \|\vec v\| + \|\vec w\|$.
+\end{corollary}
+
+\begin{proof}
+By \eqref{eq:expand} and \eqref{eq:cs},
+$\|\vec v + \vec w\|^2 \le \|\vec v\|^2 + 2\|\vec v\|\,\|\vec w\| + \|\vec w\|^2
+= \bigl(\|\vec v\| + \|\vec w\|\bigr)^2$.
+\end{proof}
+
+\begin{example}\label{ex:angle3d}
+The angle between $(1, 2, 2)$ and $(2, -1, 2)$ in $\mathbb{R}^3$: the dot
+product is $2 - 2 + 4 = 4$ and both lengths are $3$, so
+$\cos\theta = 4/9$ and $\theta \approx 63.6^\circ$. For $(1, 2, 3)$ and
+$(4, 5, 6)$ Cauchy--Schwarz says $32 \le \sqrt{14}\sqrt{77} \approx 32.83$:
+the vectors are not parallel, but nearly.
+\end{example}
+
+\pgproblem{angle-from-dot}
+
+\subsection{Vector projection and orthogonal decomposition}\label{sec:vector-projection}
+
+The shadow itself, as a vector, is the scalar projection times the unit
+vector $\hat v$.
+
+\begin{definition}[Vector projection]\label{def:vector-projection}
+For $\vec v \ne \vec 0$, the \emph{projection} of $\vec w$ onto $\vec v$ is
+\begin{equation}\label{eq:proj}
+  \operatorname{proj}_{\vec v}\vec w = \frac{\vec v\cdot\vec w}{\vec v\cdot\vec v}\,\vec v
+  = (\hat v\cdot\vec w)\,\hat v .
+\end{equation}
+\end{definition}
+
+\begin{proposition}\label{prop:decomposition}
+Every $\vec w$ splits as $\vec w = \operatorname{proj}_{\vec v}\vec w + \vec r$,
+where $\vec r$ is orthogonal to $\vec v$; and the projection is the multiple
+of $\vec v$ closest to $\vec w$.
+\end{proposition}
+
+\begin{proof}
+Let $\vec r = \vec w - t\vec v$ with $t = \vec v\cdot\vec w/\vec v\cdot\vec v$.
+Then $\vec v\cdot\vec r = \vec v\cdot\vec w - t\,\vec v\cdot\vec v = 0$. For
+any other multiple $s\vec v$, the vector $\vec w - s\vec v = \vec r + (t - s)\vec v$
+has squared length $\|\vec r\|^2 + (t - s)^2\|\vec v\|^2$ by
+\eqref{eq:expand} (the cross term is $0$), which is smallest for $s = t$.
+\end{proof}
+
+\begin{example}\label{ex:decompose}
+Decompose $\vec w = (3, 4)$ along $\vec v = (1, 1)$:
+$\operatorname{proj}_{\vec v}\vec w = \frac{7}{2}(1, 1) = (3.5, 3.5)$ and
+$\vec r = (-0.5, 0.5)$, which is indeed orthogonal to $(1, 1)$.
+\end{example}
 
 \section{Linear maps to the number line}\label{sec:functionals}
 \atsection{From 2D down to the number line}
 
-The previous chapter met transformations from several dimensions down to
-one. One-dimensional space is the number line, so such a map takes a vector
-and returns a number.
+The explanation of the geometric meaning comes from a different direction:
+linear maps whose output is a single number.
 
-\atsection{2D input, 1D output}
-For instance, some map might send the input $(2, 7)$ to the output $1.8$.
-Functions with a two-dimensional input and a one-dimensional output are
-everywhere (the temperature at a point of a map, the height of a terrain),
-but linear ones are very special among them.
+\begin{definition}[Linear functional]\label{def:functional}
+A \emph{linear functional} on $\mathbb{R}^n$ is a linear map
+$L\colon \mathbb{R}^n \to \mathbb{R}$: for all vectors $\vec v, \vec w$ and
+scalars $c$, $L(\vec v + \vec w) = L(\vec v) + L(\vec w)$ and
+$L(c\vec v) = c\,L(\vec v)$.
+\end{definition}
 
-\atsection{Watch chapter 3}
-Chapter 3 described linear transformations between spaces of the same
-dimension; the same ideas apply here.
-
-\atsection{Formal linearity properties}
-Formally, $L$ is linear when $L(\vec v + \vec w) = L(\vec v) + L(\vec w)$ and
-$L(c\vec v) = cL(\vec v)$ for all vectors and scalars.
-
-\atsection{Formal definition, visual intuition}
-For maps to the number line there is a visual test that amounts to the same
-thing, and it is easier to see than the formal statement.
-
-\atsection{Evenly spaced dots stay evenly spaced}
-Take any line of evenly spaced dots in the plane and apply the map. If the
-map is linear, the dots land evenly spaced on the number line. The scene's
-map, $(x, y)\mapsto x + 2y$, passes: the dots $(t, t)$ for
-$t = 0, 1, 2, \dots$ land on $0, 3, 6, \dots$ (Figure~\ref{fig:dots}).
+Functions from the plane to the numbers are everywhere (temperature on a map,
+height of a terrain), but linear ones are special. There is a visual test.
+Take any row of evenly spaced points along a line in the plane and apply
+$L$: if $L$ is linear, the outputs are evenly spaced on the number line
+(Figure~\ref{fig:dots}). Indeed, the points are $\vec p + k\vec d$ for
+$k = 0, 1, 2, \dots$, and $L(\vec p + k\vec d) = L(\vec p) + k\,L(\vec d)$
+is an arithmetic progression. The map $(x, y) \mapsto x + 2y$ passes: the
+points $(k, k)$ land on $0, 3, 6, \dots$. The map
+$(x, y) \mapsto x^2 + y$ fails: $(0, 0)$, $(1, 0)$, $(2, 0)$ land on $0$, $1$,
+$4$.
 
 \begin{figure}
   \centering
@@ -259,33 +389,23 @@ $t = 0, 1, 2, \dots$ land on $0, 3, 6, \dots$ (Figure~\ref{fig:dots}).
   \label{fig:dots}
 \end{figure}
 
-\atsection{A nonlinear function fails the test}
-If some line of evenly spaced dots lands unevenly, the map is not linear.
-The function $(x, y)\mapsto x^2 + y$, for example, sends $(0, 0)$, $(1, 0)$,
-$(2, 0)$ to $0$, $1$, $4$.
-
-\atsection{Always follow i-hat and j-hat}
-As always, a linear map is determined by what it does to $\hat\imath$ and
-$\hat\jmath$.
-
-\atsection{Where i-hat and j-hat land}
-Here each of them lands on a number. For the map in the scene, $\hat\imath$
-lands on $1$ and $\hat\jmath$ on $2$.
-
-\atsection{A 1 by 2 matrix}
-Recording those two landing spots as columns gives a matrix with one row
-and two columns, a $1\times 2$ matrix, here
-$\begin{bmatrix} 1 & 2 \end{bmatrix}$.
-
+\subsection{The matrix of a functional}\label{sec:row}
 \atsection{Following the vector (4, 3)}
-\textbf{Worked example.} Take the map that sends $\hat\imath$ to $1$ and
-$\hat\jmath$ to $-2$, and follow the vector $(4, 3)$. Write it as
-$4\hat\imath + 3\hat\jmath$.
 
-\atsection{After the transformation}
-By linearity it lands on $4$ times where $\hat\imath$ lands plus $3$ times
-where $\hat\jmath$ lands:
-$4\cdot 1 + 3\cdot(-2) = -2$ (Figure~\ref{fig:follow}).
+As with every linear map, $L$ is determined by where it sends the basis
+vectors. Here each lands on a number, so its matrix has one row: the
+$1\times 2$ matrix $\begin{bmatrix} L(\hat\imath) & L(\hat\jmath) \end{bmatrix}$.
+
+\begin{example}\label{ex:follow}
+Let $L$ send $\hat\imath$ to $1$ and $\hat\jmath$ to $-2$. The vector
+$(4, 3) = 4\hat\imath + 3\hat\jmath$ lands on
+$4\cdot 1 + 3\cdot(-2) = -2$ (Figure~\ref{fig:follow}). As a
+matrix--vector product,
+\begin{equation*}
+  \begin{bmatrix} 1 & -2 \end{bmatrix}\begin{bmatrix} 4 \\ 3 \end{bmatrix}
+  = 1\cdot 4 + (-2)\cdot 3 = -2 .
+\end{equation*}
+\end{example}
 
 \begin{figure}
   \centering
@@ -296,31 +416,28 @@ $4\cdot 1 + 3\cdot(-2) = -2$ (Figure~\ref{fig:follow}).
   \label{fig:follow}
 \end{figure}
 
-\atsection{Matrix-vector multiplication}
-Done purely with numbers, this is matrix--vector multiplication:
-\[
-  \begin{bmatrix} 1 & -2 \end{bmatrix}\begin{bmatrix} 4 \\ 3 \end{bmatrix}
-  = 1\cdot 4 + (-2)\cdot 3 = -2 .
-\]
-
+\subsection{A matrix on its side}\label{sec:side}
 \atsection{Matrices on their side}
-That computation is exactly the dot product of $(1, -2)$ with $(4, 3)$. In
-general
+
+The computation in Example~\ref{ex:follow} is exactly the dot product of
+$(1, -2)$ with $(4, 3)$. In general a $1\times n$ matrix applied to a vector
+is the dot product with the column vector holding the same entries:
 \begin{equation}\label{eq:compare}
-  \begin{bmatrix} a & b \end{bmatrix}\begin{bmatrix} x \\ y \end{bmatrix}
-  = ax + by =
-  \begin{bmatrix} a \\ b \end{bmatrix}\cdot\begin{bmatrix} x \\ y \end{bmatrix},
+  \begin{bmatrix} a_1 & \cdots & a_n \end{bmatrix}
+  \begin{bmatrix} x_1 \\ \vdots \\ x_n \end{bmatrix}
+  = a_1x_1 + \dots + a_nx_n = \vec a\cdot\vec x ,
 \end{equation}
-so a $1\times 2$ matrix looks like a vector tipped on its side. That gives a
-natural pairing: tip a vector over to get a $1\times 2$ matrix, and tip the
-matrix back up to recover the vector. The scene pairs
-$\begin{bmatrix} 2 & 7\end{bmatrix}$ with $(2, 7)$ and
-$\begin{bmatrix} 1 & -2\end{bmatrix}$ with $(1, -2)$. At the level of
-symbols the pairing looks like mere bookkeeping.
+or, with the transpose, $\vec a\cdot\vec x = \vec a^{\mathsf T}\vec x$. So a
+$1\times n$ matrix and a vector are two readings of the same list of numbers:
+tip a vector on its side to get a functional, tip the functional's matrix up to
+get a vector. At the level of symbols this looks like bookkeeping;
+geometrically it says something surprising, which the next section makes
+precise.
 
 \begin{exercise}
-The map $\begin{bmatrix} 2 & 7\end{bmatrix}$ sends the plane to the number
-line. Find where it sends $(3, -1)$, and find all inputs that land on $0$.
+The functional with matrix $\begin{bmatrix} 2 & 7\end{bmatrix}$ sends the
+plane to the number line. Find where it sends $(3, -1)$, and find all inputs
+that land on $0$.
 \begin{solution}
 $2\cdot 3 + 7\cdot(-1) = -1$. The inputs landing on $0$ satisfy
 $2x + 7y = 0$: the line through the origin along $(7, -2)$, exactly the
@@ -328,30 +445,16 @@ vectors perpendicular to $(2, 7)$.
 \end{solution}
 \end{exercise}
 
-\atsection{What does it mean geometrically?}
-Geometrically, though, it hints at something remarkable.
-
-\atsection{Some kind of connection}
-It suggests a connection between two kinds of object that look unrelated:
-linear transformations that take vectors to numbers, and vectors
-themselves.
-
-\section{Projection is a linear map}\label{sec:unit}
-\atsection{An example will clarify}
-
-One example makes the connection concrete, and the same example settles the
-puzzle about projection.
-
-\atsection{Imagine you don't know this}
-For the moment, forget the link between dot products and projection
-established above, and build things from scratch.
-
+\section{Projection is a dot product}\label{sec:unit}
 \atsection{A diagonal copy of the number line}
-Lay a copy of the number line diagonally through the plane, with $0$ at the
-origin; in the scene it is tilted by $30^\circ$. Let $\hat u$ be the
-two-dimensional unit vector whose tip sits on the number $1$ of that line,
-so $\hat u = (\cos 30^\circ, \sin 30^\circ) \approx (0.866, 0.5)$
-(Figure~\ref{fig:uhat}).
+
+Forget for a moment the connection between dot products and projection, and
+build a functional from geometry alone. Lay a copy of the number line through
+the origin of the plane at some angle, and let $\hat u$ be the unit vector
+pointing to its number $1$ (Figure~\ref{fig:uhat}). In the scene the line is
+tilted by $30^\circ$, so $\hat u = (\cos 30^\circ, \sin 30^\circ) \approx
+(0.866, 0.5)$. Define $P\colon\mathbb{R}^2\to\mathbb{R}$: project a vector
+perpendicularly onto the line and read off the number where it lands.
 
 \begin{figure}
   \centering
@@ -361,40 +464,22 @@ so $\hat u = (\cos 30^\circ, \sin 30^\circ) \approx (0.866, 0.5)$
   \label{fig:uhat}
 \end{figure}
 
-\atsection{Projecting onto the line}
-Project every vector of the plane straight onto this line, and read off the
-number where it lands. That defines a function from two-dimensional vectors
-to numbers.
+$P$ is linear: perpendicular projection carries evenly spaced points to
+evenly spaced points. Although the line is drawn inside the plane, the outputs
+of $P$ are numbers; $\hat u$ is a vector of the input plane that happens to
+lie on top of the line.
 
-\atsection{Projection passes the dots test}
-The function is linear: an evenly spaced row of dots casts an evenly spaced
-row of shadows on the line, since perpendicular projection is a parallel
-squash.
-
-\atsection{The outputs are numbers}
-The number line is drawn inside the plane for convenience, but the outputs
-are numbers, not vectors of the plane.
-
-\atsection{Two coordinates in, one number out}
-The right mental model is a function that takes two coordinates and returns
-one. The vector $\hat u$, on the other hand, is a vector of the input plane
-that happens to lie on top of the embedded line.
-
-\atsection{Which 1 by 2 matrix?}
-Being linear, the projection has a $1\times 2$ matrix. Its two entries are
-the numbers on which $\hat\imath$ and $\hat\jmath$ land.
-
-\atsection{Zoom in: where do i-hat and j-hat land?}
-Up close: drop perpendiculars from the tips of $\hat\imath$ and
-$\hat\jmath$ to the tilted line. Where do they fall?
-
+\subsection{Finding its matrix by symmetry}\label{sec:symmetry-argument}
 \atsection{Symmetry: i-hat lands on u_x}
-Symmetry answers this without any computation. Both $\hat\imath$ and
-$\hat u$ are unit vectors, so the line bisecting the angle between them is
-a mirror that swaps them, along with their lines. Projecting $\hat\imath$
-onto the line of $\hat u$ is the mirror image of projecting $\hat u$ onto
-the $x$ axis. Projecting $\hat u$ onto the $x$ axis just reads off its first
-coordinate, $u_x$. Therefore $\hat\imath$ lands on $u_x$ (Figure~\ref{fig:basis}).
+
+The matrix of $P$ is $\begin{bmatrix} P(\hat\imath) & P(\hat\jmath)\end{bmatrix}$.
+Where does $\hat\imath$ land? Both $\hat\imath$ and $\hat u$ are unit vectors,
+so the line bisecting the angle between them is a mirror that swaps them and
+swaps the $x$ axis with the tilted line. Projecting $\hat\imath$ onto the
+tilted line is therefore the mirror image of projecting $\hat u$ onto the
+$x$ axis, and the latter just reads off the first coordinate $u_x$. So
+$P(\hat\imath) = u_x$ (Figure~\ref{fig:basis}), and the same argument gives
+$P(\hat\jmath) = u_y$.
 
 \begin{figure}
   \centering
@@ -406,27 +491,27 @@ coordinate, $u_x$. Therefore $\hat\imath$ lands on $u_x$ (Figure~\ref{fig:basis}
   \label{fig:basis}
 \end{figure}
 
-\atsection{The same for j-hat}
-The same argument with the mirror between $\hat\jmath$ and $\hat u$ shows
-that $\hat\jmath$ lands on $u_y$. For the $30^\circ$ line, $\hat\imath$ lands
-on $0.866$ and $\hat\jmath$ on $0.5$.
-
+\subsection{The conclusion}\label{sec:conclusion}
 \atsection{Matrix-vector product is the dot product}
-So the projection's matrix is $\begin{bmatrix} u_x & u_y \end{bmatrix}$, and
-applying it to any vector is the dot product with $\hat u$:
+
+\begin{theorem}[Projection onto a unit vector]\label{thm:unit}
+Let $\hat u$ be a unit vector and $P(\vec w)$ the signed coordinate of the
+projection of $\vec w$ onto the line along $\hat u$. Then
 \begin{equation}\label{eq:projection}
-  \text{(where } \vec w \text{ lands on the line)} =
-  \begin{bmatrix} u_x & u_y \end{bmatrix}\begin{bmatrix} x \\ y \end{bmatrix}
+  P(\vec w) = \begin{bmatrix} u_x & u_y \end{bmatrix}\begin{bmatrix} x \\ y \end{bmatrix}
   = \hat u\cdot\vec w .
 \end{equation}
+\end{theorem}
 
-\pgproblem{projection-matrix}
+\begin{proof}
+$P$ is linear with $P(\hat\imath) = u_x$ and $P(\hat\jmath) = u_y$, as shown
+above, so $P(x\hat\imath + y\hat\jmath) = xu_x + yu_y$.
+\end{proof}
 
-\atsection{Dot product with a unit vector}
-This is why the dot product with a unit vector means ``project onto the
-line of that vector and read the signed length''. \textbf{Worked example.}
-The vector $(-3, 1)$ lands at
-$(-3)(0.866) + (1)(0.5) \approx -2.10$ on the $30^\circ$ line
+This is the reason dot products have anything to do with projection: the
+projection onto a line is linear, every linear functional is a $1\times 2$
+matrix, and a $1\times 2$ matrix is a dot product in disguise. For the
+$30^\circ$ line, $(-3, 1)$ lands at $(-3)(0.866) + (1)(0.5) \approx -2.10$
 (Figure~\ref{fig:unitdot}).
 
 \begin{figure}
@@ -437,30 +522,23 @@ $(-3)(0.866) + (1)(0.5) \approx -2.10$ on the $30^\circ$ line
   \label{fig:unitdot}
 \end{figure}
 
-\atsection{A transform in disguise}
-In other words, $\hat u$ is a projection map in disguise.
+\pgproblem{projection-matrix}
 
-\atsection{What about non-unit vectors?}
-What about vectors that are not of unit length?
-
+\subsection{Vectors that are not unit vectors}\label{sec:nonunit}
 \atsection{Scaling u-hat by three}
-Scale $\hat u$ by $3$. Each coordinate triples, so the associated matrix
-$\begin{bmatrix} 3u_x & 3u_y\end{bmatrix}$ sends $\hat\imath$ and $\hat\jmath$
-to three times the numbers they landed on before.
 
-\atsection{Project, then scale}
-By linearity, the new map sends every vector to three times its old image:
-project onto the line, then multiply by $3$. Hence the general reading:
-the dot product with any vector $\vec v$ projects onto the line of
-$\vec v$ and multiplies by $\|\vec v\|$, which is \eqref{eq:geometric}.
-\textbf{Worked example.} For $\vec w = (3, -1)$, the projection onto the
-$30^\circ$ line lands at $2.598 - 0.5 \approx 2.10$, so
-$(3\hat u)\cdot\vec w \approx 6.29$; directly,
-$(2.598, 1.5)\cdot(3, -1) = 7.794 - 1.5 = 6.294$. Writing $\theta$ for the
-angle between $\vec v$ and $\vec w$, the projection of $\vec w$ has signed
-length $\|\vec w\|\cos\theta$, which gives the familiar formula
-$\vec v\cdot\vec w = \|\vec v\|\,\|\vec w\|\cos\theta$
-(Figure~\ref{fig:scale}).
+Scale $\hat u$ by $3$. The matrix $\begin{bmatrix} 3u_x & 3u_y\end{bmatrix}$
+sends every vector to three times its old image: project onto the line, then
+multiply by $3$ (Figure~\ref{fig:scale}). In general, any nonzero $\vec v$ is
+$\|\vec v\|\,\hat v$, so
+\begin{equation*}
+  \vec v\cdot\vec w = \|\vec v\|\,(\hat v\cdot\vec w)
+  = \|\vec v\|\cdot\bigl(\text{scalar projection of } \vec w \text{ onto } \vec v\bigr),
+\end{equation*}
+which is Theorem~\ref{thm:geometric} again, now derived without the law of
+cosines. For $\vec w = (3, -1)$: the projection onto the $30^\circ$ line lands
+at $2.598 - 0.5 \approx 2.10$, so $(3\hat u)\cdot\vec w \approx 6.29$, and
+directly $(2.598, 1.5)\cdot(3, -1) = 7.794 - 1.5 = 6.294$.
 
 \begin{figure}
   \centering
@@ -470,28 +548,38 @@ $\vec v\cdot\vec w = \|\vec v\|\,\|\vec w\|\cos\theta$
   \label{fig:scale}
 \end{figure}
 
-\pgproblem{angle-from-dot}
-
 \section{Duality}\label{sec:duality}
 \atsection{Notice what happened here}
 
-Look back at the argument. The map started out with no reference to
-coordinates or dot products: it was defined geometrically, by projecting the
-plane onto a tilted copy of the number line.
+The functional $P$ was defined without coordinates or dot products, yet
+because it was linear it had a $1\times 2$ matrix, and so it had to be ``dot
+with some vector''. Nothing in that argument depended on $P$ being a
+projection.
 
-\atsection{The matrix tipped up is a vector}
-Because it was linear, it had to have a $1\times 2$ matrix; and because a
-$1\times 2$ matrix acts like a dot product with the vector obtained by
-tipping it up, the map was bound to be ``dot with some vector''.
-
-\atsection{Every such transform has a vector}
-The lesson holds for every linear map $L$ from the plane to the number line,
-however it is defined: there is exactly one vector $\vec v$ with
+\begin{theorem}[Every functional is a dot product]\label{thm:dual}
+For every linear functional $L\colon\mathbb{R}^n\to\mathbb{R}$ there is
+exactly one vector $\vec v\in\mathbb{R}^n$ with
 \begin{equation}\label{eq:dual}
   L(\vec w) = \vec v\cdot\vec w \quad\text{for every } \vec w,
 \end{equation}
-namely the vector of the matrix's entries. The same holds in any number of
-dimensions (Figure~\ref{fig:dual}).
+namely $\vec v = \bigl(L(\vec e_1), \dots, L(\vec e_n)\bigr)$, where
+$\vec e_1, \dots, \vec e_n$ are the standard basis vectors.
+\end{theorem}
+
+\begin{proof}
+Existence: write $\vec w = w_1\vec e_1 + \dots + w_n\vec e_n$. By linearity
+$L(\vec w) = w_1L(\vec e_1) + \dots + w_nL(\vec e_n) = \vec v\cdot\vec w$.
+Uniqueness: if $\vec v\cdot\vec w = \vec v'\cdot\vec w$ for every $\vec w$,
+take $\vec w = \vec v - \vec v'$; then $\|\vec v - \vec v'\|^2 = 0$, so
+$\vec v = \vec v'$.
+\end{proof}
+
+\begin{definition}[Dual vector]\label{def:dual}
+The vector $\vec v$ of Theorem~\ref{thm:dual} is the \emph{dual vector} of
+the functional $L$; conversely, the functional $\vec w\mapsto\vec v\cdot\vec w$
+is the \emph{dual} of the vector $\vec v$. The set of all linear functionals on
+$\mathbb{R}^n$ is the \emph{dual space}.
+\end{definition}
 
 \begin{figure}
   \centering
@@ -503,79 +591,212 @@ dimensions (Figure~\ref{fig:dual}).
   \label{fig:dual}
 \end{figure}
 
+\begin{example}\label{ex:dual-examples}
+The functional $L(x, y, z) = 2x - y + 5z$ is the dot product with
+$(2, -1, 5)$. The average of four numbers,
+$\frac14(x_1 + x_2 + x_3 + x_4)$, is the dot product with
+$\bigl(\frac14, \frac14, \frac14, \frac14\bigr)$. The functional ``read the
+second coordinate'' is the dot product with $\vec e_2$. In each case the dual
+vector points in the direction in which $L$ increases fastest, and the inputs
+with $L(\vec w) = 0$ form the set of vectors orthogonal to it
+(Figure~\ref{fig:dual}).
+\end{example}
+
 \pgproblem{dual-vector}
 
-\atsection{Isn't this beautiful?}
-It is a striking fact: a whole class of functions turns out to be the same
-thing as a class of arrows.
-
-\atsection{Graph duality}
-It is an instance of \emph{duality}, an idea that turns up across
-mathematics in many forms (graph theory has its own version).
-
-\atsection{A natural but surprising correspondence}
-Duality is hard to define once and for all. Loosely, it names a
-correspondence between two kinds of mathematical object that is natural (it
-needs no arbitrary choices) and yet surprising.
-
-\atsection{The dual of a vector}
-In linear algebra, the \emph{dual} of a vector is the linear map to the
-number line that it encodes: ``take the dot product with me''.
-
-\atsection{The dual of a transformation}
-Conversely, the dual of a linear map from a space to the number line is the
-unique vector of that space satisfying \eqref{eq:dual}.
+\begin{remark}
+\emph{Duality} in mathematics, loosely, names a correspondence between two
+kinds of object that is natural (it needs no arbitrary choices) and yet
+surprising. Here the two kinds are vectors and linear functionals. Graph
+theory, projective geometry and optimisation have dualities of their own.
+\end{remark}
 
 \section{Summary}\label{sec:summary}
 \atsection{To sum up: projections}
 
-On the surface the dot product is a practical geometric tool: it computes
-projections, and through $\|\vec v\|\,\|\vec w\|\cos\theta$, angles.
+\begin{itemize}
+  \item $\vec v\cdot\vec w = \sum v_iw_i$ is symmetric, linear in each
+    argument, and positive: $\vec v\cdot\vec v = \|\vec v\|^2$.
+  \item Geometrically $\vec v\cdot\vec w = \|\vec v\|\,\|\vec w\|\cos\theta$:
+    the length of $\vec v$ times the signed length of the projection of
+    $\vec w$. Its sign says whether two vectors point together, apart, or are
+    orthogonal ($\vec v\cdot\vec w = 0$).
+  \item $|\vec v\cdot\vec w| \le \|\vec v\|\,\|\vec w\|$ (Cauchy--Schwarz), so
+    angles make sense in every dimension;
+    $\operatorname{proj}_{\vec v}\vec w = \frac{\vec v\cdot\vec w}{\vec v\cdot\vec v}\vec v$.
+  \item A $1\times n$ matrix is a vector on its side. Every linear functional
+    on $\mathbb{R}^n$ is the dot product with exactly one vector, its dual,
+    and that is why the numerical rule measures projections.
+  \item A vector can be thought of as an arrow or as the functional it
+    encodes; sometimes the second reading is the important one.
+\end{itemize}
 
-\atsection{Pointing the same way?}
-It also tests whether vectors point roughly together, apart, or at right
-angles. That is the most important thing to keep in mind about it day to
-day.
+\section{Applications}\label{sec:applications}
 
-\atsection{Into the world of transformations}
-At a deeper level, dotting with a vector translates that vector into the
-world of transformations: $\vec v$ becomes the map
-$\vec w \mapsto \vec v\cdot\vec w$.
+\paragraph{Work.} A constant force $\vec F$ moving an object along a
+displacement $\vec d$ does work $W = \vec F\cdot\vec d$: only the component of
+the force along the motion counts. A force of $(3, 4)$~N pushing a box
+$(5, 0)$~m along the floor does $15$~J of work; the vertical $4$~N does none.
 
-\atsection{Two computations that look alike}
-Numerically this may seem a trivial remark, since it only says two
-computations look alike. Its value is conceptual.
+\paragraph{Lines and planes.} The line $ax + by = c$ is the set of points
+whose dot product with $\vec n = (a, b)$ is $c$, so $\vec n$ is perpendicular
+to it: the level sets of the functional $\vec w\mapsto\vec n\cdot\vec w$ are
+parallel lines (planes, in $\mathbb{R}^3$). The distance from a point
+$\vec p$ to the line is $|\vec n\cdot\vec p - c|/\|\vec n\|$.
 
-\atsection{A vector's personality}
-Throughout mathematics, a vector sometimes turns out to be best understood
-not as an arrow but as the concrete stand-in for a linear transformation.
+\paragraph{Similarity.} In data analysis, two lists of measurements are
+compared by the cosine of the angle between them,
+$\vec v\cdot\vec w/(\|\vec v\|\,\|\vec w\|)$, which ignores overall scale. It
+is $1$ for proportional lists and $0$ for lists with nothing in common.
 
-\atsection{What the vector wants to be}
-An arrow is easier to picture than a map that squashes all of space onto a
-line, so the vector serves as shorthand for that map. Gradients in calculus
-are an example: the gradient of a function at a point is the vector dual to
-its best linear approximation there.
+\paragraph{Gradients.} For a differentiable function $f$ of several
+variables, the best linear approximation to the change of $f$ near a point is
+a linear functional of the displacement; its dual vector is the
+\emph{gradient} $\nabla f$, and $df \approx \nabla f\cdot d\vec x$. That is why
+the gradient points in the direction of steepest increase: Cauchy--Schwarz
+says $\nabla f\cdot\hat u$ is largest when the unit vector $\hat u$ points along
+$\nabla f$.
+
+\section{Looking ahead}\label{sec:ahead}
+\atsection{Next video: cross products}
+
+The next chapter meets another product, the cross product of two vectors in
+$\mathbb{R}^3$. Its geometric meaning is clearest through duality as well: the
+cross product of $\vec v$ and $\vec w$ is the dual vector of the functional
+$\vec x\mapsto\det\bigl[\vec x\ \vec v\ \vec w\bigr]$, the signed volume of the
+box they span with $\vec x$.
+
+\section*{Exercises}
+
+\subsection*{Basic}
 
 \begin{exercise}
-Let $L$ be the map that projects each vector of the plane onto the line
-$y = x$, reads the signed distance from the origin along the direction
-$(1, 1)$, and multiplies it by $2$. Find the vector dual to $L$, and use it to
-compute $L(3, 1)$.
+Compute $(2, -3, 1)\cdot(4, 1, -5)$, $\|(2, -3, 1)\|$, and the unit vector in
+the direction of $(2, -3, 1)$.
+\begin{solution}
+$8 - 3 - 5 = 0$ (the vectors are orthogonal); $\sqrt{4 + 9 + 1} = \sqrt{14}$;
+$\frac{1}{\sqrt{14}}(2, -3, 1)$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+For which $k$ are $(k, 2)$ and $(3, -6)$ orthogonal? For which $k$ is the
+angle between them acute?
+\begin{solution}
+$(k, 2)\cdot(3, -6) = 3k - 12$: orthogonal for $k = 4$, acute for $k > 4$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Find $\operatorname{proj}_{\vec v}\vec w$ and the orthogonal remainder for
+$\vec v = (2, 1)$, $\vec w = (1, 3)$.
+\begin{solution}
+$\vec v\cdot\vec w = 5$, $\vec v\cdot\vec v = 5$, so the projection is
+$(2, 1)$ and the remainder $(-1, 2)$, with $(-1, 2)\cdot(2, 1) = 0$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Find the angle between the diagonal of a cube, $(1, 1, 1)$, and one of its
+edges, $(1, 0, 0)$.
+\begin{solution}
+$\cos\theta = 1/\sqrt3$, so $\theta \approx 54.7^\circ$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Conceptual}
+
+\begin{exercise}
+Show that the diagonals of a parallelogram with sides $\vec v, \vec w$ are
+perpendicular exactly when $\|\vec v\| = \|\vec w\|$ (a rhombus).
+\begin{hint}
+The diagonals are $\vec v + \vec w$ and $\vec v - \vec w$.
+\end{hint}
+\begin{solution}
+$(\vec v + \vec w)\cdot(\vec v - \vec w) = \|\vec v\|^2 - \|\vec w\|^2$ by
+linearity and symmetry, which is $0$ exactly when the lengths are equal.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Prove the parallelogram law
+$\|\vec v + \vec w\|^2 + \|\vec v - \vec w\|^2 = 2\|\vec v\|^2 + 2\|\vec w\|^2$
+and the polarisation identity
+$\vec v\cdot\vec w = \frac14\bigl(\|\vec v + \vec w\|^2 - \|\vec v - \vec w\|^2\bigr)$.
+What does the second say about how much information lengths alone carry?
+\begin{solution}
+Add and subtract the expansions of $\|\vec v \pm \vec w\|^2$ in
+\eqref{eq:expand}. The polarisation identity shows that the dot product is
+determined by lengths: any map that preserves lengths of all vectors (and is
+linear) preserves dot products, hence angles.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+A functional $L$ on $\mathbb{R}^2$ satisfies $L(1, 1) = 3$ and
+$L(1, -1) = 1$. Find its dual vector.
+\begin{solution}
+$L(\hat\imath) = \frac12\bigl(L(1, 1) + L(1, -1)\bigr) = 2$ and
+$L(\hat\jmath) = \frac12\bigl(L(1, 1) - L(1, -1)\bigr) = 1$, so the dual vector
+is $(2, 1)$. Check: $(2, 1)\cdot(1, 1) = 3$, $(2, 1)\cdot(1, -1) = 1$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Let $L$ project each vector of the plane onto the line $y = x$, read the
+signed distance from the origin along $(1, 1)$, and multiply it by $2$. Find
+the dual vector of $L$ and compute $L(3, 1)$.
 \begin{hint}
 The unit vector along $y = x$ is $\bigl(\tfrac{1}{\sqrt2}, \tfrac{1}{\sqrt2}\bigr)$.
-Scaling a map by $2$ scales its dual vector by $2$.
+Scaling a functional by $2$ scales its dual vector by $2$.
 \end{hint}
 \begin{solution}
 Projection onto the line is the dot product with
 $\bigl(\tfrac{1}{\sqrt2}, \tfrac{1}{\sqrt2}\bigr)$, so $L$ is the dot product
-with $(\sqrt2, \sqrt2)$. Then $L(3, 1) = 3\sqrt2 + \sqrt2 = 4\sqrt2
-\approx 5.66$.
+with $(\sqrt2, \sqrt2)$, and $L(3, 1) = 4\sqrt2 \approx 5.66$.
 \end{solution}
 \end{exercise}
 
-\atsection{Next video: cross products}
-The next chapters show duality at work on another product, the cross
-product, whose geometric meaning is clearest when it, too, is read as a
-transformation.
+\subsection*{Challenge}
+
+\begin{exercise}
+Let $\vec v = (2, 1)$ and define $L(\vec x) = \det\begin{bmatrix} 2 & x \\ 1 & y\end{bmatrix}$,
+the signed area of the parallelogram spanned by $\vec v$ and $\vec x = (x, y)$.
+Show that $L$ is linear, find its dual vector, and explain geometrically why
+the dual vector is perpendicular to $\vec v$ and has length $\|\vec v\|$.
+\begin{solution}
+$L(x, y) = 2y - x$, linear, with dual vector $(-1, 2)$. It is orthogonal to
+$(2, 1)$ because $L(\vec v) = 0$ (a flat parallelogram), and the area of the
+parallelogram is base $\|\vec v\|$ times the height of $\vec x$ perpendicular to
+$\vec v$, so $L$ is $\|\vec v\|$ times a projection onto the perpendicular
+direction: its dual vector has length $\|\vec v\| = \sqrt5$. This is the
+two-dimensional shadow of the cross product.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Use Cauchy--Schwarz to show that for real numbers $a_1, \dots, a_n$,
+$\bigl(\frac{a_1 + \dots + a_n}{n}\bigr)^2 \le \frac{a_1^2 + \dots + a_n^2}{n}$.
+When does equality hold?
+\begin{solution}
+Apply \eqref{eq:cs} to $\vec a$ and $(1, \dots, 1)$:
+$(a_1 + \dots + a_n)^2 \le n\,(a_1^2 + \dots + a_n^2)$; divide by $n^2$.
+Equality holds when $\vec a$ is a multiple of $(1, \dots, 1)$, that is when all
+$a_i$ are equal.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Suppose $T\colon\mathbb{R}^2\to\mathbb{R}^2$ is linear and preserves every
+dot product, $T\vec v\cdot T\vec w = \vec v\cdot\vec w$. Show that the columns
+of its matrix $A$ are orthogonal unit vectors, and that $A^{\mathsf T}A = I$.
+\begin{solution}
+The columns are $T\hat\imath$ and $T\hat\jmath$; their dot products with
+themselves and each other equal those of $\hat\imath$, $\hat\jmath$, which are
+$1$, $1$ and $0$. The entries of $A^{\mathsf T}A$ are exactly the dot products
+of columns of $A$, so $A^{\mathsf T}A = I$. Such maps are rotations and
+reflections.
+\end{solution}
+\end{exercise}
 
 \end{document}
