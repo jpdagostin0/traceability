@@ -3,7 +3,7 @@
   "series": "multivariable",
   "order": 9,
   "summary": "A vector field attaches an arrow to every point; dropping particles into it turns the arrows into a flow, in the plane and in space.",
-  "description": "A field of arrows in the plane with fluid particles flowing along it; then the camera tilts up into space, where a 3D field of arrows carries particles outward along curved paths.",
+  "description": "A port of the Khan Academy video: a function with two-dimensional input and output, one vector evaluated and attached to its point, a whole field of arrows scaled to one length, colour for magnitude, and dots flowing along the field.",
   "level": "intermediate",
   "sources": [
     {
@@ -20,6 +20,7 @@
     "url": "https://www.youtube.com/watch?v=5FWAVmwMXWg"
   },
   "thumbnail": {
-    "time": 33
-  }
+    "time": 215
+  },
+  "narration": "video"
 }

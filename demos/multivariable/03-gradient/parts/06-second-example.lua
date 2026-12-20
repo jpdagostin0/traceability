@@ -28,7 +28,7 @@ return function(scene)
 
   local field = m.VectorField(function(p) return m.vec(C.grad_g(p[1], p[2])) end, {
     x_min = -3, x_max = 3, y_min = -2.5, y_max = 2.5, max_magnitude = 20, z = 0.02,
-    vector_config = { stroke_width = 3 },
+    vector_config = { stroke_width = 3, tip_length = 0.12, max_tip_length_to_length_ratio = 0.25 },
   })
   scene:play(m.LaggedStartMap(m.GrowArrow, field, { lag_ratio = 0.01, run_time = 3 }))
   scene:wait(1)

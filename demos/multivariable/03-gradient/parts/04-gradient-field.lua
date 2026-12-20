@@ -54,7 +54,7 @@ return function(scene)
   plane:shift(m.vec(0, 0, -0.1))
   local field = m.VectorField(function(p) return m.vec(C.grad_f(p[1], p[2])) end, {
     x_min = -5, x_max = 5, y_min = -4, y_max = 4, max_magnitude = 10, z = -0.05,
-    vector_config = { stroke_width = 3 },
+    vector_config = { stroke_width = 3, tip_length = 0.12, max_tip_length_to_length_ratio = 0.25 },
   })
   local corner = gradient
   scene:play(

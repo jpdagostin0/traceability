@@ -32,7 +32,7 @@ return function(scene)
   local surface = C.paraboloid({ opacity = 0.75 })
   local field = m.VectorField(function(p) return m.vec(C.grad_f(p[1], p[2])) end, {
     x_min = -3, x_max = 3, y_min = -3, y_max = 3, max_magnitude = 8, z = 0.01,
-    vector_config = { stroke_width = 3 },
+    vector_config = { stroke_width = 3, tip_length = 0.12, max_tip_length_to_length_ratio = 0.25 },
   })
   field:set_opacity(0.35)
   scene:add(axes, field)
