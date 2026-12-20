@@ -93,9 +93,10 @@ local function multiply_by_vector(scene, matrix)
   local formula = m.VGroup(v[1][1]:copy(), col1, m.Tex('+'), v[2][1]:copy(), col2)
   formula:arrange(m.RIGHT, 0.1)
   formula:center()
-  -- Transform pairs leaves in order: each column starts as its entries plus
-  -- two points for the brackets to grow from, or column 2's last entry
-  -- lands on a backing (a dark d).
+  -- Transform aligns submobject by submobject (manim): a Matrix is
+  -- (entries, brackets), so each column starts as its entries plus two
+  -- points for the brackets to grow from; plain entries would split into
+  -- both entries and the brackets.
   local function column_start(e1, e2)
     local entries = m.VGroup(e1, e2)
     local c = entries:get_center()

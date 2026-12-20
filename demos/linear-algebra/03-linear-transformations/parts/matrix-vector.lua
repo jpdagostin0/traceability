@@ -123,9 +123,10 @@ function P.multiply_by_vector(scene, matrix, abstract)
   formula:arrange(m.RIGHT, 0.1)
   formula:center()
   local copy = matrix:copy():get_mob_matrix()
-  -- Transform pairs leaves in order: each column starts as its entries plus
-  -- two points for the brackets to grow from, or column 2's last entry
-  -- lands on a backing (a dark d).
+  -- Transform aligns submobject by submobject (manim): a Matrix is
+  -- (entries, brackets), so each column starts as its entries plus two
+  -- points for the brackets to grow from; plain entries would split into
+  -- both entries and the brackets.
   local function column_start(e1, e2)
     local entries = m.VGroup(e1, e2)
     local c = entries:get_center()

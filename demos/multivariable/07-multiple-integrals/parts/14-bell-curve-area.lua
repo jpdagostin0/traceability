@@ -110,30 +110,13 @@ return function(scene)
   scene:section('Thinner and thinner', { source = 260 })
   local unit = axes.x_axis:get_unit_size()
   local corner = brace:get_corner(m.DL)
-  -- manim's Transform splits each rectangle into the thinner ones it
-  -- covers (align_submobjects); ours pairs leaves by index, which squeezes
-  -- the old rectangles to the left. Split them first: slice i of k.
-  local function split(old, k)
-    local leaves, out = old.submobjects, m.VGroup()
-    local n = #leaves
-    for i = 1, n do
-      local r = math.floor(i * k / n) - math.floor((i - 1) * k / n)
-      local w = leaves[i]:get_width()
-      for c = 0, r - 1 do
-        out:add(leaves[i]:copy():stretch(1 / r, 1, { about_edge = m.LEFT }):shift((c * w / r) * m.RIGHT))
-      end
-    end
-    return out
-  end
   for _, dx in ipairs({ 0.1, 0.075, 0.05, 0.03, 0.02, 0.01, 0.005 }) do
     local new_rects = riemann(dx)
     new_rects:set_fill(nil, 0.7)
     local new_brace = m.Brace(m.Line(corner, corner + m.RIGHT * dx * unit), m.UP, { buff = 0 })
     new_brace:move_to(corner, m.DL)
-    local pieces = split(rects, #new_rects.submobjects)
-    scene:remove(rects)
-    scene:add(pieces)
-    rects = pieces
+    -- Transform splits each rectangle into the thinner ones it covers
+    -- (manim's align_submobjects).
     scene:play(
       m.Transform(rects, new_rects),
       m.Transform(brace, new_brace),
