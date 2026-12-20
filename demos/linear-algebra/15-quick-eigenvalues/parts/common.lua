@@ -129,6 +129,62 @@ function C.part_rect(part, tex, opts)
   return m.SurroundingRectangle(probe, opts)
 end
 
+C.PAULI_COLORS = { m.RED, m.GREEN, m.BLUE }
+
+--- PauliMatrices.get_lhss_and_matrices: "sigma_x =" ... and the three
+--- Pauli matrices, stacked, the group centred at 2 LEFT.
+function C.pauli_lhss_and_matrices()
+  local lhss, matrices = m.VGroup(), m.VGroup()
+  for i, c in ipairs({ 'x', 'y', 'z' }) do
+    lhss:add(m.Tex('\\sigma_' .. c .. ' = ', { color = C.PAULI_COLORS[i] }))
+  end
+  local rows = { { { '0', '1' }, { '1', '0' } }, { { '0', '-i' }, { 'i', '0' } }, { { '1', '0' }, { '0', '-1' } } }
+  for _, r in ipairs(rows) do matrices:add(m.Matrix(r, { h_buff = 0.7, v_buff = 0.7 })) end
+  lhss:arrange(m.DOWN, 2.5)
+  for i = 1, 3 do
+    matrices[i]:set_height(1.5)
+    matrices[i]:next_to(lhss[i], m.RIGHT)
+  end
+  local group = m.VGroup(lhss, matrices)
+  group:move_to(2 * m.LEFT)
+  return lhss, matrices, group
+end
+
+--- Mesh lines of a sphere of `radius` at the origin whose poles lie on
+--- `axis` (lines of latitude and longitude).
+function C.sphere_mesh(radius, axis, color, n_lon, n_lat)
+  local a = m.tovec(axis)
+  a = a / math.sqrt(a[1] ^ 2 + a[2] ^ 2 + a[3] ^ 2)
+  -- An orthonormal frame (u, v, a).
+  local helper = math.abs(a[3]) < 0.9 and m.vec(0, 0, 1) or m.vec(1, 0, 0)
+  local u = m.vec(helper[2] * a[3] - helper[3] * a[2], helper[3] * a[1] - helper[1] * a[3], helper[1] * a[2] - helper[2] * a[1])
+  u = u / math.sqrt(u[1] ^ 2 + u[2] ^ 2 + u[3] ^ 2)
+  local v = m.vec(a[2] * u[3] - a[3] * u[2], a[3] * u[1] - a[1] * u[3], a[1] * u[2] - a[2] * u[1])
+  local g = m.VGroup()
+  local style = { stroke_color = color, stroke_width = 1, stroke_opacity = 0.8 }
+  for k = 0, (n_lon or 12) - 1 do
+    local phi = 2 * math.pi * k / (n_lon or 12)
+    local pts = {}
+    for j = 0, 24 do
+      local th = math.pi * j / 24
+      local p = (u * math.cos(phi) + v * math.sin(phi)) * (radius * math.sin(th)) + a * (radius * math.cos(th))
+      pts[#pts + 1] = { p[1], p[2], p[3] }
+    end
+    g:add(m.VMobject(pts, style))
+  end
+  for j = 1, (n_lat or 6) - 1 do
+    local th = math.pi * j / (n_lat or 6)
+    local pts = {}
+    for k = 0, 36 do
+      local phi = 2 * math.pi * k / 36
+      local p = (u * math.cos(phi) + v * math.sin(phi)) * (radius * math.sin(th)) + a * (radius * math.cos(th))
+      pts[#pts + 1] = { p[1], p[2], p[3] }
+    end
+    g:add(m.VMobject(pts, style))
+  end
+  return g
+end
+
 --- The screen's mobjects, to `resume` after a cutaway.
 function C.stash(scene)
   local saved = {}

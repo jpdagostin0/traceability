@@ -170,3 +170,108 @@ I've been working on a video about matrix exponents, where eigenvalues pop up a 
 
 06:51.810 --> 06:55.620
 losing the main line of thought by getting bogged down in a different calculation.
+
+06:56.740 --> 07:02.460
+As another fun example, take a look at this set of three different matrices, which comes up a lot in quantum mechanics.
+
+07:02.760 --> 07:04.520
+They're known as the Pauli spin matrices.
+
+07:05.600 --> 07:11.420
+If you know quantum mechanics, you'll know that the eigenvalues of matrices are highly relevant to the physics that they describe.
+
+07:12.220 --> 07:18.220
+And if you don't know quantum mechanics, let this just be a little glimpse of how these computations are actually very relevant to real applications.
+
+07:19.540 --> 07:22.880
+The mean of the diagonal entries in all three cases is zero.
+
+07:24.560 --> 07:30.060
+So the mean of the eigenvalues in all of these cases is zero, which makes our formula look especially simple.
+
+07:32.380 --> 07:35.800
+What about the products of the eigenvalues, the determinants of these matrices?
+
+07:36.700 --> 07:39.560
+For the first one, it's 0 minus 1, or negative 1.
+
+07:40.200 --> 07:45.200
+The second one also looks like 0 minus 1, but it takes a moment more to see because of the complex numbers.
+
+07:45.840 --> 07:48.360
+And the final one looks like -1 minus 0.
+
+07:49.060 --> 07:52.920
+So in all cases, the eigenvalues simplify to be plus and minus 1.
+
+07:53.720 --> 08:00.214
+Although in this case, you really don't need a formula to find two values if you know that they're evenly spaced around 0 and their product is negative 1.
+
+08:01.640 --> 08:10.000
+If you're curious, in the context of quantum mechanics, these matrices describe observations you might make about a particle's spin in the x, y, or z direction.
+
+08:10.672 --> 08:21.733
+And the fact that their eigenvalues are plus and minus 1 corresponds with the idea that the values for the spin that you would observe would be either entirely in one direction
+
+08:21.733 --> 08:26.824
+or entirely in another, as opposed to something continuously ranging in between.
+
+08:28.320 --> 08:35.520
+Maybe you'd wonder how exactly this works, or why you would use 2x2 matrices that have complex numbers to describe spin in three dimensions.
+
+08:36.100 --> 08:39.927
+Those would be fair questions, just outside the scope of what I want to talk about here.
+
+08:40.480 --> 08:47.564
+You know, it's funny, I wrote this section because I wanted some case where you have 2x2 matrices that aren't just toy examples or homework problems,
+
+08:47.564 --> 08:51.700
+ones where they actually come up in practice, and quantum mechanics is great for that.
+
+08:51.700 --> 08:58.000
+The thing is, after I made it, I realized that the whole example kind of undercuts the point that I'm trying to make.
+
+08:58.740 --> 09:06.100
+For these specific matrices, when you use the traditional method, the one with characteristic polynomials, it's essentially just as fast.
+
+09:06.220 --> 09:07.640
+It might actually be faster.
+
+09:08.400 --> 09:10.450
+I mean, take a look at the first one.
+
+09:10.800 --> 09:20.000
+The relevant determinant directly gives you a characteristic polynomial of lambda squared minus 1, and clearly that has roots of plus and minus 1.
+
+09:21.008 --> 09:24.512
+Same answer when you do the second matrix, lambda squared minus 1.
+
+09:26.880 --> 09:35.740
+And as for the last matrix, forget about doing any computations, traditional or otherwise, it's already a diagonal matrix, so those diagonal entries are the eigenvalues.
+
+09:37.350 --> 09:40.406
+However, the example is not totally lost to our cause.
+
+09:40.880 --> 09:49.560
+Where you will actually feel the speedup is in the more general case, where you take a linear combination of these three matrices and then try to compute the eigenvalues.
+
+09:50.320 --> 09:55.920
+You might write this as a times the first one, plus b times the second, plus c times the third.
+
+09:56.521 --> 10:03.350
+In quantum mechanics, this would describe spin observations in a general direction of a vector with coordinates (a, b, c).
+
+10:05.118 --> 10:13.125
+More specifically, you should assume that this vector is normalized, meaning a squared plus b squared plus c squared is equal to 1.
+
+10:14.100 --> 10:19.500
+When you look at this new matrix, it's immediate to see that the mean of the eigenvalues is still 0.
+
+10:20.100 --> 10:26.400
+And you might also enjoy pausing for a brief moment to confirm that the product of those eigenvalues is still -1.
+
+10:28.890 --> 10:32.880
+And then from there, concluding what the eigenvalues must be.
+
+10:34.830 --> 10:42.385
+And this time, the characteristic polynomial approach would be by comparison a lot more cumbersome, definitely harder to do in your head.

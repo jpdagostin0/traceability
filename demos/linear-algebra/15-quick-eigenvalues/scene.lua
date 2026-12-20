@@ -28,13 +28,16 @@ for _, part in ipairs({
   '12-outline-three-facts-example', '13-mean-product-example', '14-outline-three-facts-formula',
   '15-ask-if-thats-better', '16-outstanding-channel', '17-jingle-animation',
   '18-example1', '19-same-example-wrapper', '20-example2',
-  '21-example3',
+  '21-example3', '22-pauli-matrices', '23-three-spin-examples',
+  '24-spin-measurements', '25-heres-the-thing', '26-pauli-char-poly',
+  '27-not-all-hope-is-lost', '28-pauli-combinations', '29-general-direction',
+  '30-pauli-eigen-computations', '31-two-values-evenly-space-around-zero', '32-pauli-char-poly-horrified',
 }) do
   require('parts.' .. part)(scene, ctx)
 end
 
--- Ported so far up to 6:49.
-scene:sync(409)
+-- Ported so far up to 10:25.
+scene:sync(625)
 
 -- Lines, text and flat shapes: flat shading keeps their colours.
 function pipeline.conf(t)
