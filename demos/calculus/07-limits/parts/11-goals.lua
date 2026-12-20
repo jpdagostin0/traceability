@@ -15,7 +15,7 @@ return function(scene)
     '$(\\epsilon, \\delta)$ definition of a limit',
     "L'H$\\hat{\\text{o}}$pital's rule",
   }) do
-    local goal = m.TexText(string.format('Goal %d:', d), s)
+    local goal = m.TexText(string.format('Goal %d:', d), s, { arg_separator = ' ' })
     goal:scale(1.3)
     goal:shift(m.DOWN * 3):to_edge(m.LEFT)
     goals[d] = goal

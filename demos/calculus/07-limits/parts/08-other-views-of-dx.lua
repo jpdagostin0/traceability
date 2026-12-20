@@ -32,6 +32,7 @@ return function(scene)
     { '$dx$', 'is infinitely small' },
     { '$dx$', 'is nothing more \\\\ than a symbol' },
   }) do
+    args[#args + 1] = { arg_separator = ' ' }
     local statement = m.TexText(unpack(args))
     statement.h = statement:get_parts_by_tex('$h$', { substring = false }):set_color(m.GREEN)
     statement.dx = statement:get_parts_by_tex('$dx$', { substring = false }):set_color(m.GREEN)
