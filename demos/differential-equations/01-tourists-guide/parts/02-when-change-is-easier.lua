@@ -87,7 +87,7 @@ return function(scene)
       return g
     end)
   end
-  local labels = m.VGroup(m.TexText('\\# Foxes: '), m.TexText('\\# Rabbits: ')):arrange(m.RIGHT, 2):to_edge(m.UP)
+  local labels = m.VGroup(m.Tex('\\#\\text{ Foxes: }'), m.Tex('\\#\\text{ Rabbits: }')):arrange(m.RIGHT, 2):to_edge(m.UP)
   local counts = m.always_redraw(function()
     local r, f = pop_at(now())
     local g = m.VGroup()
