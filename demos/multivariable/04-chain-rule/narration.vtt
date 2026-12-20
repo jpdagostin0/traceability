@@ -1,31 +1,124 @@
 WEBVTT
 
-00:00.300 --> 00:04.400
-The graph of x squared y, floating above its input plane.
+00:00.280 --> 00:10.749
+so in the last video I introduced this multivariable chain Rule and here I want to explain a loose intuition for why it's true why you would expect something like this to happen so the way you think
 
-00:04.600 --> 00:07.800
-A white circle is a path through the inputs.
+00:10.759 --> 00:21.910
+about an expression like this you have this multivariable function f of XY and you're plugging things in but just that function itself you'll be thinking of taking a two-dimensional space you know
 
-00:07.900 --> 00:11.300
-Lifted onto the graph, it becomes the yellow curve.
+00:21.920 --> 00:34.000
+here's our XY plane and then mapping it to you know just a real number line and I'll think of this as f as the output so somehow our whole function um our function takes things from this
 
-00:11.500 --> 00:16.400
-As the point runs around, the panel below plots its height, h of t.
+00:34.360 --> 00:46.990
+two-dimensional space and plugs it onto this output T you're thinking of as just another number line up here so T and then you've got two separate functions here you know X of T and Y of t x of
 
-00:16.700 --> 00:19.200
-Stop at t equals pi over four.
+00:47.000 --> 00:58.430
+T and Y of T Each of which take that same value for a specific input you know it's not that they're acting on different inputs X of some other input T and Y of some other
 
-00:19.300 --> 00:22.500
-The white velocity splits into green and red parts.
+00:58.440 --> 01:10.390
+input it's the same one and then they move that somewhere to this output space um which itself gets moved over and in this way you're thinking of it as just a single variable function
 
-00:22.600 --> 00:25.000
-The yellow arrow: the gradient there.
+01:10.400 --> 01:19.510
+that goes from T and ultimately outputs F it's just that there's multi-dimensional stuff happening in between and now if we start thinking about the derivative of it what does
 
-00:25.100 --> 00:28.300
-The chain rule: the gradient dotted with the velocity.
+01:19.520 --> 01:31.149
+that mean what does that mean for the conception of the picture that we have going on here well that that bottom part that DT you're thinking of as a tiny change to T right so you think of it as
 
-00:28.400 --> 00:32.400
-So h falls, at slope about minus zero point three five.
+01:31.159 --> 01:41.000
+kind of a nudge I'll draw it as a sizable line here for like moving from some original input over but you might in principle think of it as a very very tiny nudge in T and over here you'd say
 
-00:33.500 --> 00:37.500
-Any path works the same way: gradient dot velocity.
+01:41.479 --> 01:51.469
+well that's going to move your intermediary output in the XY plane to you know maybe it'll move it in some amount again imagine this is a very small nudge I'm going to give it some
+
+01:51.479 --> 02:02.029
+size here just so I can write into it and then whatever that nudge in the output space right it's a nudge in some Direction that's going to correspond to some change F
+
+02:02.039 --> 02:15.229
+some some change based on you know based on the differential properties of the multivariable function itself and if we think about this this change you might break it into
+
+02:15.239 --> 02:27.000
+components and say this shift here has some kind of DX some kind of shift in the X Direction and some kind of Dy some shift in the y direction but you can actually reason
+
+02:27.720 --> 02:40.790
+about what these should be because it's not just an arbitrary change in X or an arbitrary change in y it's the one that was caused by DT so if I go over here I might say that DX is caused by that
+
+02:40.800 --> 02:55.589
+DT and the whole meaning of the derivative the whole meaning of the single variable derivative would be that when we take dxdt this is the factor that tells us you know a tiny nudge in t how how much
+
+02:55.599 --> 03:04.830
+does that change the X component and if you want you could think of this as kind of canceling out the DTS and you're just left with X but really you're saying there's a tiny nudge in T and that
+
+03:04.840 --> 03:19.030
+results in a change in X and this derivative is what tells you the ratio between those sizes and similarly similarly that change in y here that change in y is going to be
+
+03:19.040 --> 03:30.000
+somehow proportional to the change in T and that proportion is given by the derivative of y with respect to T that's the whole point of the derivative no no no with respect to T and again you could
+
+03:32.120 --> 03:41.589
+kind of think of it as as if you're canceling out the t's and this is why the the fractional writing this libet notation is actually pretty helpful you know people will say oh mathematicians
+
+03:41.599 --> 03:52.229
+would like shake their heads at the idea of treating these like fractions but not only is it a useful thing to do because it is a helpful pneumonic it's reflective of what you're going to do
+
+03:52.239 --> 04:01.350
+when you make a very formal argument and I think I'll do that in one of the following videos I'll describe this in a very a much more formal way that's a little bit more airtight than the kind
+
+04:01.360 --> 04:10.910
+of hand waving nudging around but the intuition you get from just writing this as a fraction is basically the scaffolding for that formal argument so it's a it's a fine thing to do I don't
+
+04:10.920 --> 04:21.000
+think mathematicians are shaking their head every time that a student or a teacher does this um but anyway so this is this is kind of what gives you what that DX is what that Dy is and then over
+
+04:21.160 --> 04:32.000
+here if you're saying how much does that change the ultimate output of the F you could say well your nudge of size DX over here you're wondering how much much that changes the output of f that's the
+
+04:32.120 --> 04:42.830
+meaning of the partial derivative right if we say we have the partial derivative with respect to x what that means is that if you take a tiny nudge of size X this is giving you
+
+04:42.840 --> 04:53.070
+the ratio between that and the ultimate you know change to the output that you want you could kind of think of it like this partial X is canceling out with that DX if you wanted or you could just
+
+04:53.080 --> 05:02.270
+say you know this is a tiny nudge in X this is going to result in some change in F I'm not sure what but the meaning of the derivative is the ratio between those two and
+
+05:02.280 --> 05:17.830
+that's what let you figure it out and similarly that's just you might call this the change in F caused by X like due to X due to I should say DX um but that's not the only thing changing the value of
+
+05:17.840 --> 05:33.000
+f right that's not the only change happening in the input space you also have another change in F and this one I might say is due to Dy due to that tiny shift in y and what
+
+05:33.319 --> 05:44.990
+that's going to be we know it's going to be proportional to that tiny shift in y and the proportionality constant this is the meaning of the partial derivative that when you nudge Y in some
+
+05:45.000 --> 05:54.990
+way it results in some kind of nudge and F and the ratio between those two is what the derivative gives so ultimately if you put this all together what you'd say is there's two different things
+
+05:55.000 --> 06:07.000
+causing an ultimate change to F so if you put these together and you want to know what the total change in F is so I might go over here and say the total change in f one of them is caused by
+
+06:07.039 --> 06:21.230
+partial F partial X and I can multiply it by DX here but really we know that DX the change there was in turn caused by DT so that in turn is caused by the change in the X component that was due
+
+06:21.240 --> 06:35.110
+to DT that was of course of size DT and then for similar reasons the the other way that this changes in the in the wide direction is a partial of f with respect to
+
+06:35.120 --> 06:49.710
+Y but what caused that initial shift in y you'd say well that was you know a shift in y that was due to T and that size a dydt Time DT you can think of it so slight nudge in t causes
+
+06:49.720 --> 06:59.000
+a change in y that change in y causes a change in F and when you add those two together that's everything that's going on that every that's everything that influences the ultimate change in F so
+
+06:59.319 --> 07:12.749
+then if you take this whole expression and you divide everything out by DT so you know I kind of erase it from this side and put it over here DT this is your multivariable chain Rule
+
+07:12.759 --> 07:21.000
+and of course I've just written the same thing again but hopefully this gives a little bit of an intuition for how you're composing different nudges and why you want to think about it that way
+
+07:21.120 --> 07:30.281
+um of course you you can see this and you see that like the partial F kind of cancels out with that DX and this partial y kind of cancels out with that Dy and you left with the two different
+
+07:30.919 --> 07:40.469
+things that constitute a change in X you know this one is only partially the change in F this is also only partially the change in F but together they give the ultimate change in F and I think
+
+07:40.479 --> 07:45.000
+that gives a very strong reason if you break it down like that why this should be true

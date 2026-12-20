@@ -1165,6 +1165,25 @@ function m.DoubleArrow(start, end_) end
 ---@param opts? manim.StyleOpts|{ radius?: number, angle?: number, start_angle?: number, arc_center?: manim.Point }
 ---@return manim.Mobject
 function m.Arc(opts) end
+---An arc from `start` to `end_` turning through `opts.angle` (PI / 2; positive is
+---counterclockwise, so LEFT -> RIGHT bulges down, as in manim).
+---@param start manim.Point
+---@param end_ manim.Point
+---@param opts? manim.StyleOpts|{ angle?: number, num_components?: integer }
+---@return manim.Mobject
+function m.ArcBetweenPoints(start, end_, opts) end
+---An arc with an arrow tip at `end_`: a group with fields `arc` and `tip`.
+---@param start manim.Point
+---@param end_ manim.Point
+---@param opts? manim.StyleOpts|{ angle?: number, tip_length?: number }
+---@return manim.Mobject
+function m.CurvedArrow(start, end_, opts) end
+---A curved arrow with tips at both ends: fields `arc` and `tips`.
+---@param start manim.Point
+---@param end_ manim.Point
+---@param opts? manim.StyleOpts|{ angle?: number, tip_length?: number }
+---@return manim.Mobject
+function m.CurvedDoubleArrow(start, end_, opts) end
 ---@param opts? manim.StyleOpts|{ radius?: number, arc_center?: manim.Point }
 ---@return manim.Mobject
 function m.Circle(opts) end

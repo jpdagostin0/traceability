@@ -25,6 +25,7 @@ for _, part in ipairs({
   'torus', 'vector_draw',
   'vector_field',
   'phase_flow',
+  'curved_arrow',
 }) do
   require('manim.' .. part)
 end
