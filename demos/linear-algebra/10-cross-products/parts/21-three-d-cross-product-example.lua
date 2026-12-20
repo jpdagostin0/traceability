@@ -31,7 +31,7 @@ end
 
 return function(scene)
   scene:section('Example: v = 2 k-hat', { source = 368 })
-  T.space(scene, { theta = -35 * m.DEGREES, zoom = 0.8, focus = { 0, 0, 2.4 } })
+  T.space(scene, { theta = -35 * m.DEGREES, zoom = 1.1, focus = { 0, 0, 1.9 } })
   local v_arrow, v_label = T.vector({ 0, 0, 2 }, C.U_COLOR, V_TEX)
   local w_arrow, w_label = T.vector({ 0, 2, 0 }, C.W_COLOR, W_TEX)
   local c = T.cross({ 0, 0, 2 }, { 0, 2, 0 })

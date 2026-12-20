@@ -17,7 +17,7 @@ local T = {}
 --- The camera for the 3D shots: the origin sits low in the frame so the
 --- overlays at the top stay clear of the vectors.
 function T.camera(scene, opts)
-  local o = { phi = 70 * m.DEGREES, theta = -55 * m.DEGREES, zoom = 0.9, focus = { 0, 0, 2.2 } }
+  local o = { phi = 70 * m.DEGREES, theta = -55 * m.DEGREES, zoom = 1.35, focus = { 0, 0, 1.6 } }
   for k, v in pairs(opts or {}) do o[k] = v end
   scene:set_camera_orientation(o)
 end

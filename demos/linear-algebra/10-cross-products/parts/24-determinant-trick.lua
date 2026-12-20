@@ -88,6 +88,8 @@ return function(scene)
   }
   local last_mob
   local paren_sets = {}
+  local built = {}
+  local terms = m.VGroup()
   for _, quint in ipairs(quints) do
     local t = {}
     for q, mob in ipairs(quint) do t[q] = mob:copy() end
@@ -101,10 +103,18 @@ return function(scene)
       plus:next_to(term, m.LEFT, m.MED_SMALL_BUFF / 2)
       term:add_to_back(plus)
       term:next_to(last_mob, m.RIGHT, m.MED_SMALL_BUFF / 2)
-    else
-      term:next_to(equation, m.DOWN, m.MED_SMALL_BUFF, m.LEFT)
     end
     last_mob = term
+    terms:add(term)
+    built[#built + 1] = { quint = quint, t = t, syms = syms }
+    paren_sets[#paren_sets + 1] = m.VGroup(lp, rp)
+  end
+  -- The sum is wider than the frame at full size (manim's 16:9 frame had
+  -- room for it under the equation).
+  if terms:get_width() > m.FRAME_WIDTH - 1 then terms:set_width(m.FRAME_WIDTH - 1) end
+  terms:next_to(equation, m.DOWN, m.MED_SMALL_BUFF, m.LEFT)
+  for _, b in ipairs(built) do
+    local quint, t, syms = b.quint, b.t, b.syms
     local saved = {}
     local grow = {}
     for q, mob in ipairs(quint) do
@@ -122,7 +132,6 @@ return function(scene)
     anims[#anims + 1] = { run_time = 2 }
     scene:play(unpack(anims))
     scene:wait()
-    paren_sets[#paren_sets + 1] = m.VGroup(lp, rp)
   end
   scene:wait()
   randy:change_mode('pondering')
