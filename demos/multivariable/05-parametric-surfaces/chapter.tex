@@ -20,6 +20,15 @@ pictures, computes velocity vectors along curves, and finds the two tangent
 vectors of a surface, whose cross product is the key to surface area.
 \end{abstract}
 
+The scene is a port of Grant Sanderson's Khan Academy video \emph{Parametric
+surfaces}, narrated with its captions: the function
+$\vec F(t, s) = (3\cos t + \cos t\cos s,\ 3\sin t + \sin t\cos s,\ \sin s)$
+is evaluated at $(0, \pi)$, then each input is held constant in turn, and the
+resulting circle sweeps out a torus. Two scenes from 3Blue1Brown's code
+appear in it: the parametric-curve playground of the previous video, and a
+globe morphing into the same torus. The blackboard steps of the lesson have
+no scene code and are rebuilt in the same style.
+
 \section{A curve is a moving point}\label{sec:curves}
 A \emph{parametric curve} in the plane is a function that takes one number
 $t$, the parameter, and returns a point (or the vector to it from the origin):
@@ -28,8 +37,8 @@ $t$, the parameter, and returns a point (or the vector to it from the origin):
 \end{equation}
 Think of $t$ as time. Rather than drawing inputs against outputs, which would
 need three dimensions, we draw only the output and watch it move: the green
-vector $\vec r(t)$ in the scene swings around the origin while its tip traces
-the yellow path. Here the distance from the origin is $\tfrac12 t$, growing
+vector $\vec r(t)$ in the scene's recap of the previous video swings around the
+origin while its tip traces the yellow path. Here the distance from the origin is $\tfrac12 t$, growing
 steadily while the angle $t$ turns, so the path is a spiral. A few values
 fix it in mind: $\vec r(0) = (0, 0)$, $\vec r(\pi) = (-\tfrac{\pi}{2}, 0)$ and
 $\vec r(2\pi) = (\pi, 0)$, one full turn later and twice as far out.
@@ -56,20 +65,19 @@ gives
 At $t = 2\pi$ this is $\vec r\,'(2\pi) = (\tfrac12, \pi)$: the point at
 $(\pi, 0)$ is moving mostly upward, with a small outward drift, at speed
 $\tfrac12\sqrt{1 + 4\pi^2} \approx 3.18$. The speed grows with $t$, which is
-why the outer turns of the spiral are drawn faster. In the scene the red
-arrow is $\vec r\,'(t)$ at $60\%$ of its length (Figure~\ref{fig:spiral}).
+why the outer turns of the spiral are drawn faster (Figure~\ref{fig:spiral}).
 
 \begin{figure}
   \centering
-  \pview[time=8.8, width=0.8]
-  \caption{The finished spiral \eqref{eq:spiral}: position $\vec r(t)$ in
-    green, velocity $\vec r\,'(t)$ in red, at $t = 10$.}
+  \pview[time=28.5, width=0.8]
+  \caption{The finished spiral \eqref{eq:spiral}: the position vector
+    $\vec r(10)$ in green, the path its tip traced in yellow.}
   \label{fig:spiral}
 \end{figure}
 
 \section{Curves in space}\label{sec:space}
-Nothing changes in three dimensions except the number of coordinates. As the
-camera tilts, the spiral lifts into the helix
+Nothing changes in three dimensions except the number of coordinates. Lift a
+circle off the plane at a steady rate and it becomes the helix
 \begin{equation}\label{eq:helix}
   \vec r(t) = \big(2\cos t,\ 2\sin t,\ 0.3\,t\big), \qquad 0 \le t \le 4\pi,
 \end{equation}
@@ -82,15 +90,6 @@ $\sqrt{4 + 0.09} \approx 2.022$, so the length of the two turns shown is
 \end{equation}
 Arc length is always this integral of speed: distance is speed times time,
 added up over short stretches.
-
-\begin{figure}
-  \centering
-  \pview[time=16.5, width=0.8]
-  \caption{The helix \eqref{eq:helix} with the moving point partway along:
-    the velocity is tangent to the helix and always climbs at the same
-    rate.}
-  \label{fig:helix}
-\end{figure}
 
 \section{Surfaces: two parameters}\label{sec:surfaces}
 A \emph{parametric surface} takes two parameters and returns a point in
@@ -107,21 +106,28 @@ $R + r\cos s$ at height $r\sin s$; for $s = \tfrac{\pi}{2}$ it is the circle
 of radius $2$ at height $1$ around the top of the doughnut. Holding $t$
 fixed instead gives a circle of radius $r = 1$ standing in the vertical
 half-plane at angle $t$, centred on $(R\cos t, R\sin t, 0)$. These two
-families of circles are the green and red lines drawn on the surface.
+families of circles are the mesh lines drawn on the surface.
 
-Another way to see \eqref{eq:torus} is as a deformation of its domain. The
-scene starts with the rectangle of parameters, $0 \le t \le 2\pi$ and
+The scene's function $\vec F$ is the case $R = 3$, $r = 1$. There
+$\vec F(0, \pi) = (3 - 1, 0, 0) = (2, 0, 0)$; holding $s = \pi$ gives
+$\vec F(t, \pi) = (2\cos t, 2\sin t, 0)$, the blue circle of radius $2$ around
+the hole, and holding $t = 0$ gives $(3 + \cos s, 0, \sin s)$, the red circle of
+radius $1$ around $(3, 0, 0)$. Both pass through $(2, 0, 0)$. Letting $t$ run
+as well carries the red circle around the $z$-axis, and the surface it sweeps
+out is the torus (Figure~\ref{fig:tube}).
+
+Another way to see \eqref{eq:torus} is as a deformation of its domain.
+Picture the rectangle of parameters, $0 \le t \le 2\pi$ and
 $-\tfrac{\pi}{2} \le s \le \tfrac{3\pi}{2}$, lying flat with its grid. First
-it rolls up across $s$ until the two long edges meet, making a tube
-(Figure~\ref{fig:tube}); then the tube bends around the $z$-axis until its
+it rolls up across $s$ until the two long edges meet, making a tube; then the tube bends around the $z$-axis until its
 ends meet. Since $\cos$ and $\sin$ repeat every $2\pi$, the edges that meet
 carry the same points, and the rolled-up rectangle is exactly the torus.
 
 \begin{figure}
   \centering
-  \pview[time=22.8, width=0.8]
-  \caption{The rectangle of parameters halfway through rolling into a tube;
-    green lines are $t$-curves ($s$ fixed), red lines $s$-curves ($t$ fixed).}
+  \pview[time=335, width=0.8]
+  \caption{The red circle ($t$ fixed, $s$ running) sweeping around the
+    $z$-axis as $t$ runs, leaving the torus behind it.}
   \label{fig:tube}
 \end{figure}
 
@@ -157,16 +163,14 @@ Adding up the patches gives the surface area,
   A = \int_0^{2\pi}\!\!\int_{-\pi/2}^{3\pi/2} r\,(R + r\cos s)\,ds\,dt
     = 4\pi^2 R r = 8\pi^2 \approx 78.96,
 \end{equation}
-a preview of Chapter~8. In Figure~\ref{fig:tangents} the green and red
-arrows are $\vec r_t$ (at $60\%$ of its length) and $\vec r_s$ (at $150\%$),
-the yellow one the normal $\vec n = \vec r_t \times \vec r_s$ (at $60\%$).
+a preview of Chapter~8. The mesh in Figure~\ref{fig:tangents} shows the
+stretching: its cells are widest around the outside.
 
 \begin{figure}
   \centering
-  \pview[time=36, width=0.8]
-  \caption{The torus with one $t$-curve (green) and one $s$-curve (red)
-    through $(\tfrac{\pi}{4}, \tfrac{\pi}{3})$, their tangent vectors and
-    the normal $\vec r_t \times \vec r_s$.}
+  \pview[time=344, width=0.8]
+  \caption{The torus $\vec F$ draws ($R = 3$, $r = 1$) with its mesh of
+    $t$-curves and $s$-curves.}
   \label{fig:tangents}
 \end{figure}
 

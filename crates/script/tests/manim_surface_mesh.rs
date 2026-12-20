@@ -49,3 +49,49 @@ fn degenerate_points_are_not_nudged() {
     "#);
     assert_eq!(logs[0], "0.000 0.000 0.000");
 }
+
+#[test]
+fn surface_mesh_draws_grid_lines_off_the_surface() {
+    let logs = run(r#"
+        local t = m.Torus({ r1 = 3, r2 = 1, resolution = { 16, 8 } })
+        local mesh = m.SurfaceMesh(t, { resolution = { 5, 3 }, normal_nudge = 0.1 })
+        print(mesh:len())
+        -- The first u-line (u = 0) is a circle of radius 1 + nudge about (3, 0, 0).
+        local first = mesh[1].points
+        local worst = 0
+        for i = 1, #first, 3 do
+          local d = math.sqrt((first[i] - 3) ^ 2 + first[i + 1] ^ 2 + first[i + 2] ^ 2)
+          worst = math.max(worst, math.abs(d - 1.1))
+        end
+        print(worst < 0.02, #first / 3)
+        -- A v-line (v = pi, the outer equator) runs round the axis at 4.1.
+        local outer = mesh[7].points
+        print(string.format('%.2f', math.sqrt(outer[1] ^ 2 + outer[2] ^ 2)), #outer / 3)
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "8");
+    assert_eq!(logs[1], "true\t9");
+    assert_eq!(logs[2], "4.10\t17");
+}
+
+#[test]
+fn defaults_and_fractional_rows() {
+    let logs = run(r#"
+        local s = m.Surface(function(u, v) return { u, v, 0 } end,
+          { u_range = { 0, 3 }, v_range = { 0, 1 }, resolution = { 3, 2 } })
+        -- 3 u-lines over nu = 3: indices 0, 1.5, 3 -> u = 0, 1.5, 3 (interpolated).
+        local mesh = m.SurfaceMesh(s, { resolution = { 3, 2 } })
+        print(string.format('%.2f', mesh[2].points[1]))
+        print(mesh[1].stroke_color[1] > 0.8, mesh[1].stroke_width, mesh[1].stroke_opacity)
+        local faint = m.SurfaceMesh(s, { stroke_opacity = 0.4 })
+        print(faint[1].stroke_opacity)
+        -- Every surface in the family gets its own lines.
+        local two = m.SurfaceMesh(m.VGroup(s, s:copy()), { resolution = 2 })
+        print(#two.submobjects)
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "1.50");
+    assert_eq!(logs[1], "true\t1\t1");
+    assert_eq!(logs[2], "0.4");
+    assert_eq!(logs[3], "8");
+}

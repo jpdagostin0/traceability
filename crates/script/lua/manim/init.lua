@@ -22,6 +22,7 @@ for _, part in ipairs({
   'creatures', 'graph_scene', 'bubbles', 'props', 'frame', 'layout', 'clock', 'speedometer', 'solids',
   'show_creation_then_destruction', 'title', 'teacher_holds_up', 'det_text', 'blob',
   'surface_mesh',
+  'torus', 'vector_draw',
 }) do
   require('manim.' .. part)
 end

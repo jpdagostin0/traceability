@@ -169,9 +169,19 @@ const MODULES: &[(&str, &str, &str)] = &[
         include_str!("../../lua/manim/blob.lua"),
     ),
     (
+        "manim.torus",
+        "manim/torus.lua",
+        include_str!("../../lua/manim/torus.lua"),
+    ),
+    (
         "manim.surface_mesh",
         "manim/surface_mesh.lua",
         include_str!("../../lua/manim/surface_mesh.lua"),
+    ),
+    (
+        "manim.vector_draw",
+        "manim/vector_draw.lua",
+        include_str!("../../lua/manim/vector_draw.lua"),
     ),
 ];
 

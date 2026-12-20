@@ -3,7 +3,7 @@
   "series": "multivariable",
   "order": 5,
   "summary": "A curve is a moving point with a velocity vector; a surface is a sheet of two parameters bent into space, here rolled into a torus, with two tangent vectors whose cross product is the normal.",
-  "description": "A position vector sweeps out a spiral that lifts into a helix; then a square of parameters rolls into a tube and bends into a torus, with two tangent vectors and their cross product at one point.",
+  "description": "The function F(t, s) of a two-dimensional input and three-dimensional output, evaluated at one point, then with one input held constant at a time (two circles), until the circle sweeps out a torus; a globe morphs into the same torus.",
   "level": "intermediate",
   "sources": [
     {
@@ -20,6 +20,7 @@
     "url": "https://www.youtube.com/watch?v=345SnWfahhY"
   },
   "thumbnail": {
-    "time": 36
-  }
+    "time": 342
+  },
+  "narration": "video"
 }
