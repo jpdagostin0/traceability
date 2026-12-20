@@ -43,4 +43,11 @@ describe('palette contrast', () => {
       }
     });
   }
+
+  for (const theme of themes) {
+    it(`${theme.label} labels on filled buttons are at least 4.5:1`, () => {
+      // controls.css: .btn-primary draws background-coloured labels on the text green.
+      expect(contrast(theme.palette.background, theme.palette.greenText)).toBeGreaterThanOrEqual(4.5);
+    });
+  }
 });

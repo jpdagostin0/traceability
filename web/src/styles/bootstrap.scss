@@ -31,13 +31,14 @@ $utilities: (
   'gap': (property: gap, class: gap, values: (2: map-get($spacers, 2))),
   'height': (property: height, class: h, values: (100: 100%)),
   'viewport-height': (property: height, class: vh, values: (100: 100vh)),
-  'margin': (property: margin, class: m, values: (3: map-get($spacers, 3))),
+  'margin': (property: margin, class: m, values: (0: 0, 3: map-get($spacers, 3))),
   'margin-top': (property: margin-top, class: mt, values: (1: map-get($spacers, 1))),
   'margin-bottom': (property: margin-bottom, class: mb, values: (0: 0, 1: map-get($spacers, 1))),
   'margin-end': (property: margin-right, class: me, values: (2: map-get($spacers, 2))),
   'margin-start': (property: margin-left, class: ms, values: (auto: auto)),
   'overflow': (property: overflow, values: hidden),
-  'padding': (property: padding, class: p, values: (2: map-get($spacers, 2))),
+  'padding': (property: padding, class: p, values: (0: 0, 2: map-get($spacers, 2))),
+  'vertical-align': (property: vertical-align, class: align, values: baseline),
   'color': (
     property: color,
     class: text,
@@ -62,3 +63,8 @@ $utilities: (
 @import 'bootstrap/scss/spinners';
 @import 'bootstrap/scss/helpers/visually-hidden';
 @import 'bootstrap/scss/utilities/api';
+
+// From _type.scss, which is otherwise unused.
+.list-unstyled {
+  @include list-unstyled();
+}

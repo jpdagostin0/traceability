@@ -112,11 +112,6 @@
   font-variant-ligatures: none;
 }
 
-.pg-input:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: 1px;
-}
-
 .pg-blank.is-correct .pg-input {
   border-color: var(--mk-green);
 }
@@ -196,19 +191,15 @@
   background: color-mix(in srgb, var(--tex-ink) 8%, transparent);
 }
 
-.pg-button:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: 1px;
-}
-
 .pg-check {
   border-color: rgba(var(--mk-cyan-rgb), 0.8);
 }
 
 .pg-aside {
+  --tex-box: color-mix(in srgb, var(--tex-ink) 5%, var(--tex-paper));
   margin-top: var(--space-3);
   padding: var(--space-2) var(--space-3);
-  background: color-mix(in srgb, var(--tex-ink) 5%, transparent);
+  background: var(--tex-box);
 }
 
 .pg-aside-title {
