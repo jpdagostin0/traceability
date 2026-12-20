@@ -96,7 +96,7 @@ return function(scene)
 
   -- combine
   scene:section('Together', { source = 742 })
-  scene:play(m.Restore(v_part1), v_part2:animate():next_to(v_part1:copy():restore(), m.RIGHT, m.SMALL_BUFF),
+  scene:play(m.Restore(v_part1), m.Restore(v_part2),
     four_t_squared:animate():scale(2):next_to(neg_third_t_cubed, m.LEFT),
     m.FadeOut(arcs_copy), m.FadeOut(words_copy), { run_time = 2 })
   pi_creature:change_mode('happy')
