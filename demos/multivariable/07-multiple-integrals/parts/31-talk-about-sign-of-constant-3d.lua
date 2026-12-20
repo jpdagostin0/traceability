@@ -5,7 +5,7 @@
 -- demos/LICENSE.
 --
 -- VariableCWithF, the same in 2D, follows as the video shows it.
--- Changes for the port: a 24 x 24 mesh (the source: 31 x 31); the graph is
+-- Changes for the port: a 17 x 17 mesh (the source: 31 x 31); the graph is
 -- clipped at height 1.5 where c > 0 makes it blow up.
 local m = require 'manim'
 local C = require 'parts.common'
@@ -44,8 +44,8 @@ return function(scene)
   local graph = m.always_redraw(function()
     local c = get_c()
     local surface = m.Surface(function(x, y) return axes:c2p(x, y, z(x, y, c)) end,
-      { u_range = { -4, 4 }, v_range = { -4, 4 }, resolution = { 48, 48 }, color = m.BLUE_E, opacity = 0.5 })
-    local mesh = m.SurfaceMesh(surface, { resolution = { 25, 25 }, stroke_color = m.WHITE, stroke_width = 0.5, stroke_opacity = 0.5 })
+      { u_range = { -4, 4 }, v_range = { -4, 4 }, resolution = { 32, 32 }, color = m.BLUE_E, opacity = 0.5 })
+    local mesh = m.SurfaceMesh(surface, { resolution = { 17, 17 }, stroke_color = m.WHITE, stroke_width = 0.5, stroke_opacity = 0.5 })
     local pts = {}
     for i = 0, 80 do
       local t = -4 + 8 * i / 80

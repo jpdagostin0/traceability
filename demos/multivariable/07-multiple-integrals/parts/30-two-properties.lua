@@ -137,7 +137,7 @@ return function(scene)
   local radial_rhss = m.VGroup(radial_rhs, full_radial_rhs)
   scene:play(
     m.ApplyMethod(lhs, function(l) l:move_to(lhs_target) end),
-    m.ApplyMethod(radial_rhss, function(r) r:to_edge(m.LEFT):shift(0.5 * m.DOWN):set_opacity(0.35) end)
+    m.ApplyMethod(radial_rhss, function(r) r:to_edge(m.LEFT):shift(1.5 * m.DOWN):set_opacity(0.35) end)
   )
   scene:play(m.TransformMatchingShapes(lhs:copy(), factored_rhs))
   scene:wait()
@@ -214,7 +214,8 @@ return function(scene)
   scene:play(
     m.Transform(m.VGroup(radial_rhs[2], radial_rhs[3]), key_target[1]),
     m.Transform(f_rhs, key_target[2]),
-    m.FadeOut(f_eq_g), m.FadeOut(lhs_xy), m.FadeOut(radial_rhs[1])
+    m.FadeOut(f_eq_g), m.FadeOut(lhs_xy), m.FadeOut(radial_rhs[1]),
+    m.LaggedStartMap(m.FadeOut, properties, { shift = m.LEFT, lag_ratio = 0.2 })
   )
   scene:play(m.FlashAround(key_equation, { time_width = 1, run_time = 2 }))
   scene:wait()
@@ -229,7 +230,6 @@ return function(scene)
   local func_eq_name = m.VGroup(m.Text('Functional'), m.Text('equation')):arrange(m.DOWN, 0.1)
   func_eq_name:to_corner(m.UL)
   local fe_arrow = m.Arrow(func_eq_name:get_right(), key:get_left(), { buff = 0.25 })
-  scene:play(m.LaggedStartMap(m.FadeOut, properties, { shift = m.LEFT, lag_ratio = 0.2 }))
   scene:play(m.Write(func_eq_name), m.GrowArrow(fe_arrow))
   scene:wait()
   scene:section('For all x and y', { source = 1031 })
@@ -241,7 +241,7 @@ return function(scene)
     fill_opacity = 0.35 })
   example_box:to_corner(m.DL, 0)
   local example_word = m.Text('For example', { font_size = 30 }):next_to(example_box:get_top(), m.DOWN, m.SMALL_BUFF)
-  local example_f = T('f({r}) = e^{-{r}^2}'):scale(0.75):next_to(example_word, m.DOWN, m.MED_LARGE_BUFF)
+  local example_f = T('f({r}) = e^{-{r}^2}'):scale(0.75):next_to(example_word, m.DOWN, m.MED_SMALL_BUFF)
   scene:play(m.FadeIn(example_box), m.FadeIn(example_word, { shift = 0.5 * m.DOWN }))
   scene:play(m.FadeIn(example_f, { shift = 0.5 * m.DOWN }))
   scene:wait(4)
@@ -252,7 +252,7 @@ return function(scene)
   local h_def = T('h({x}) = f(\\sqrt{{x}})'):next_to(key, m.DOWN, m.LARGE_BUFF)
   let:next_to(h_def, m.LEFT, m.MED_LARGE_BUFF)
   local h_def2 = T('h({x}^2) = f({x})'):next_to(h_def, m.DOWN, m.MED_LARGE_BUFF):align_to(h_def, m.LEFT)
-  local example_h = T('h({r}) = e^{-{r}}'):scale(0.75):next_to(example_f, m.DOWN, m.MED_LARGE_BUFF)
+  local example_h = T('h({r}) = e^{-{r}}'):scale(0.75):next_to(example_f, m.DOWN, m.MED_SMALL_BUFF)
   scene:play(m.FadeIn(h_def, { shift = m.DOWN }), m.Write(let))
   scene:wait()
   scene:section('Said another way', { source = 1072 })
@@ -265,13 +265,13 @@ return function(scene)
   scene:section('Addition into multiplication', { source = 1088 })
   local left_group = m.VGroup(key, let, h_def, h_def2)
   scene:play(
-    m.ApplyMethod(key, function(k) k:scale(0.8):to_edge(m.LEFT) end),
+    m.ApplyMethod(key, function(k) k:scale(0.7):to_edge(m.LEFT) end),
     m.ApplyMethod(m.VGroup(let, h_def, h_def2), function(g) g:scale(0.8):to_edge(m.LEFT) end),
     m.FadeOut(func_eq_name, { shift = m.LEFT }),
     m.Uncreate(fe_arrow)
   )
   local h_eq = C.row(T('h('), T('{x}^2 + {y}^2'), T(') ='), T('h({x}^2) h({y}^2)'))
-  h_eq:to_corner(m.UR):to_edge(m.RIGHT, 1.25)
+  h_eq:scale(0.85):to_corner(m.UR, 0.3)
   scene:play(m.TransformMatchingShapes(key:copy(), h_eq))
   scene:wait(4)
 
@@ -292,7 +292,7 @@ return function(scene)
   local implies1 = m.Tex('\\Downarrow', { font_size = 72 }):next_to(h_eq, m.DOWN)
   local full_h_eq = C.ctex('h({x_1} + {x_2} + \\cdots + {x_n}) = h({x_1})h({x_2}) \\cdots h({x_n})', nil,
     { ['{x_1}'] = '#58C4DD', ['{x_2}'] = '#ACE28B', ['{x_n}'] = '#FFFF00' })
-  full_h_eq:scale(0.75):next_to(implies1, m.DOWN)
+  full_h_eq:scale(0.6):next_to(implies1, m.DOWN):to_edge(m.RIGHT, 0.3)
   scene:play(m.Write(implies1), m.FadeIn(full_h_eq, { shift = m.DOWN }))
   scene:wait(4)
 

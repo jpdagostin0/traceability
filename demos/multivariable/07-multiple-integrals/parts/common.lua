@@ -62,7 +62,7 @@ function C.colorize(tex, colors)
       if tex:sub(i, i + #key - 1) == key then hit = key break end
     end
     if hit then
-      out[#out + 1] = '{\\textcolor{' .. colors[hit] .. '}' .. hit .. '}'
+      out[#out + 1] = '{\\textcolor{' .. colors[hit] .. '}{' .. hit .. '}}'
       i = i + #hit
     else
       out[#out + 1] = tex:sub(i, i)

@@ -25,12 +25,12 @@ return function(scene)
   grid:arrange(m.DOWN, 0)
   grid:center():to_edge(m.DOWN, 1.0)
   scene:add(grid)
-  local kw = { ['r'] = '#58C4DD' }
+  local kw = { ['{r}'] = '#58C4DD' }
   local numbers = { m.Integer(1), m.Integer(2), m.Integer(3), m.Integer(4), m.Integer(5), m.Tex('\\cdots'), m.Text('N') }
-  local interiors = { '2r', '\\pi r^2', '\\frac{4}{3} \\pi r^3', '\\frac{1}{2} \\pi^2 r^4', '\\frac{8}{15} \\pi^2 r^5', '\\cdots',
-    '\\frac{\\pi^{n / 2}}{(n / 2)!} r^n' }
-  local exteriors = { '2', '2 \\pi r', '4 \\pi r^2', '2 \\pi^2 r^3', '\\frac{8}{3} \\pi^2 r^4', '\\cdots',
-    'n \\frac{\\pi^{n / 2}}{(n / 2)!} r^{n - 1}' }
+  local interiors = { '2{r}', '\\pi {r}^2', '\\frac{4}{3} \\pi {r}^3', '\\frac{1}{2} \\pi^2 {r}^4', '\\frac{8}{15} \\pi^2 {r}^5', '\\cdots',
+    '\\frac{\\pi^{n / 2}}{(n / 2)!} {r}^n' }
+  local exteriors = { '2', '2 \\pi {r}', '4 \\pi {r}^2', '2 \\pi^2 {r}^3', '\\frac{8}{3} \\pi^2 {r}^4', '\\cdots',
+    'n \\frac{\\pi^{n / 2}}{(n / 2)!} {r}^{n - 1}' }
   local function fit(mob, square)
     if mob:get_width() > 0.8 * square:get_width() then mob:set_width(0.8 * square:get_width()) end
     return mob:move_to(square)
