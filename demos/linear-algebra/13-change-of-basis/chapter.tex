@@ -26,11 +26,10 @@ Coordinates are not part of a vector. They are a description of it, and
 the description depends on a choice of basis vectors that every earlier
 chapter made silently: $\hat\imath$ and $\hat\jmath$. Someone who chooses
 other basis vectors describes the same arrows with other numbers, and the
-same linear transformation with another matrix. This chapter shows how to
-translate between such descriptions. The translation of vectors is a
-single matrix multiplication; the translation of transformations is a
-product of three matrices, $P^{-1}AP$, which will be the central tool of the
-next two chapters, on eigenvectors.
+same linear transformation with another matrix. Translating vectors between
+two such descriptions takes a single matrix multiplication; translating
+transformations takes a product of three matrices, $P^{-1}AP$, the central
+tool of the next two chapters, on eigenvectors and eigenvalues.
 
 \section{Coordinates relative to a basis}\label{sec:coords}
 \atsection{Coordinates of a vector}
@@ -55,32 +54,32 @@ $3\hat\imath + 2\hat\jmath$ (Figure~\ref{fig:standard}).
 Everything about this description (that the first number means rightward
 motion, that the second means upward motion, how long one unit is) is
 encoded in the choice of $\hat\imath$ and $\hat\jmath$ as the vectors the
-coordinates scale. Any pair of vectors could play that role, provided every
+coordinates scale. Any pair of vectors can play that role, provided every
 vector can be reached in exactly one way (Figure~\ref{fig:system}).
 
 \begin{definition}[Basis, coordinates]\label{def:basis}
-A \emph{basis} of $\mathbb{R}^n$ is a list $B = (\mathbf b_1, \dots,
-\mathbf b_n)$ of vectors such that every $\mathbf v$ in $\mathbb{R}^n$ can be
+A \emph{basis} of $\mathbb{R}^n$ is a list $B = (\vec b_1, \dots,
+\vec b_n)$ of vectors such that every $\vec v$ in $\mathbb{R}^n$ can be
 written as
 \begin{equation}\label{eq:combo}
-  \mathbf v = c_1\mathbf b_1 + \dots + c_n\mathbf b_n
+  \vec v = c_1\vec b_1 + \dots + c_n\vec b_n
 \end{equation}
 in exactly one way. The numbers $c_1, \dots, c_n$ are the \emph{coordinates}
-of $\mathbf v$ in $B$, written as a column $[\mathbf v]_B$.
+of $\vec v$ in $B$, written as a column $[\vec v]_B$.
 \end{definition}
 
 \begin{theorem}[When $n$ vectors form a basis]\label{thm:basis}
-For $n$ vectors $\mathbf b_1, \dots, \mathbf b_n$ of $\mathbb{R}^n$, let
-$P = [\,\mathbf b_1\ \cdots\ \mathbf b_n\,]$. They form a basis exactly when
+For $n$ vectors $\vec b_1, \dots, \vec b_n$ of $\mathbb{R}^n$, let
+$P = [\,\vec b_1\ \cdots\ \vec b_n\,]$. They form a basis exactly when
 $\det P \ne 0$, which happens exactly when they are linearly independent.
 \end{theorem}
 
 \begin{proof}
-Equation \eqref{eq:combo} says $P\mathbf c = \mathbf v$ with
-$\mathbf c = (c_1, \dots, c_n)$. It has exactly one solution for every
-$\mathbf v$ exactly when $\det P \ne 0$ (Chapters~7 and~12). And
+Equation \eqref{eq:combo} says $P\vec c = \vec v$ with
+$\vec c = (c_1, \dots, c_n)$. It has exactly one solution for every
+$\vec v$ exactly when $\det P \ne 0$ (Chapters~7 and~12). And
 $\det P = 0$ exactly when the columns are dependent, that is when some
-nontrivial combination of them is $\mathbf 0$, so that $\mathbf 0$ has two
+nontrivial combination of them is $\vec 0$, so that $\vec 0$ has two
 different sets of coordinates.
 \end{proof}
 
@@ -101,11 +100,11 @@ infinitely many.
 
 Imagine a second observer, Jennifer, who describes the plane with the basis
 \begin{equation}\label{eq:basis}
-  \mathbf b_1 = \begin{bmatrix} 2 \\ 1 \end{bmatrix}, \qquad
-  \mathbf b_2 = \begin{bmatrix} -1 \\ 1 \end{bmatrix}
+  \vec b_1 = \begin{bmatrix} 2 \\ 1 \end{bmatrix}, \qquad
+  \vec b_2 = \begin{bmatrix} -1 \\ 1 \end{bmatrix}
 \end{equation}
 (written, of course, in \emph{our} coordinates). When she writes $(a, b)$ she
-means $a\mathbf b_1 + b\mathbf b_2$, which is usually a different arrow from
+means $a\vec b_1 + b\vec b_2$, which is usually a different arrow from
 the one we mean by $(a, b)$. In her own coordinates her basis vectors are
 $(1, 0)$ and $(0, 1)$: that is what those lists of numbers \emph{mean} in her
 system.
@@ -114,7 +113,7 @@ system.
 The arrow we call $(3, 2)$ is, to Jennifer, $(\frac53, \frac13)$
 (Figure~\ref{fig:twoways}), because
 \begin{equation*}
-  \tfrac53\mathbf b_1 + \tfrac13\mathbf b_2
+  \tfrac53\vec b_1 + \tfrac13\vec b_2
   = \bigl(\tfrac{10 - 1}{3},\ \tfrac{5 + 1}{3}\bigr) = (3, 2).
 \end{equation*}
 How to find the numbers $\frac53, \frac13$ is the subject of
@@ -125,13 +124,13 @@ Section~\ref{sec:inverse}.
   \centering
   \pview[time=147.5, width=0.85]
   \caption{One vector, two descriptions: $(3, 2)$ in our coordinates is
-    $\tfrac53\mathbf b_1 + \tfrac13\mathbf b_2$, so $(\tfrac53, \tfrac13)$ in
+    $\tfrac53\vec b_1 + \tfrac13\vec b_2$, so $(\tfrac53, \tfrac13)$ in
     Jennifer's.}
   \label{fig:twoways}
 \end{figure}
 
 Neither description is more correct. Our $\hat\imath$ and $\hat\jmath$ are
-as arbitrary as her $\mathbf b_1$ and $\mathbf b_2$; to her, it is our basis
+as arbitrary as her $\vec b_1$ and $\vec b_2$; to her, it is our basis
 that looks tilted. Two observers looking at the same vectors speak different
 languages, and the task is to translate.
 
@@ -141,8 +140,8 @@ languages, and the task is to translate.
 The square grid drawn behind two-dimensional pictures is a way of
 visualising \emph{our} coordinates: lines parallel to $\hat\imath$ and
 $\hat\jmath$, spaced one unit apart. Space itself has no grid. Jennifer can
-draw her own in the same way, with lines parallel to $\mathbf b_1$ and
-$\mathbf b_2$ spaced by their lengths (Figure~\ref{fig:grids}). The two grids
+draw her own in the same way, with lines parallel to $\vec b_1$ and
+$\vec b_2$ spaced by their lengths (Figure~\ref{fig:grids}). The two grids
 share only their origin: everyone agrees on the zero vector, the vector
 obtained by scaling anything by $0$. The directions of the axes and the
 spacing of the lines depend on the basis.
@@ -150,8 +149,8 @@ spacing of the lines depend on the basis.
 \begin{figure}
   \centering
   \pview[time=241.5, width=0.85]
-  \caption{Jennifer's grid, drawn from her basis $\mathbf b_1 = (2, 1)$
-    and $\mathbf b_2 = (-1, 1)$: lines parallel to her basis vectors, spaced
+  \caption{Jennifer's grid, drawn from her basis $\vec b_1 = (2, 1)$
+    and $\vec b_2 = (-1, 1)$: lines parallel to her basis vectors, spaced
     by their lengths, just as made up as our square grid.}
   \label{fig:grids}
 \end{figure}
@@ -160,8 +159,8 @@ spacing of the lines depend on the basis.
 \atsection{How do we translate?}
 
 Suppose Jennifer describes a vector as $(-1, 2)$. Her coordinates are an
-instruction: take $-1$ times $\mathbf b_1$ plus $2$ times $\mathbf b_2$. We
-know $\mathbf b_1$ and $\mathbf b_2$ in our coordinates \eqref{eq:basis}, so
+instruction: take $-1$ times $\vec b_1$ plus $2$ times $\vec b_2$. We
+know $\vec b_1$ and $\vec b_2$ in our coordinates \eqref{eq:basis}, so
 we can carry the instruction out in our language:
 \begin{equation*}
   -1\begin{bmatrix} 2 \\ 1 \end{bmatrix} + 2\begin{bmatrix} -1 \\ 1 \end{bmatrix}
@@ -178,24 +177,24 @@ matrix--vector multiplication:
 \begin{figure}
   \centering
   \pview[time=319.5, width=0.85]
-  \caption{Jennifer's $(-1, 2)$ translated: $-1$ times $\mathbf b_1 = (2, 1)$
-    plus $2$ times $\mathbf b_2 = (-1, 1)$ is our $(-4, 1)$.}
+  \caption{Jennifer's $(-1, 2)$ translated: $-1$ times $\vec b_1 = (2, 1)$
+    plus $2$ times $\vec b_2 = (-1, 1)$ is our $(-4, 1)$.}
   \label{fig:translate}
 \end{figure}
 
 \begin{definition}[Change of basis matrix]\label{def:P}
-The \emph{change of basis matrix} of a basis $B = (\mathbf b_1, \dots,
-\mathbf b_n)$ is $P_B = [\,\mathbf b_1\ \cdots\ \mathbf b_n\,]$, the matrix
+The \emph{change of basis matrix} of a basis $B = (\vec b_1, \dots,
+\vec b_n)$ is $P_B = [\,\vec b_1\ \cdots\ \vec b_n\,]$, the matrix
 whose columns are the basis vectors written in standard coordinates.
 \end{definition}
 
 \begin{theorem}[From $B$-coordinates to standard coordinates]\label{thm:P}
-For every vector $\mathbf v$, $\mathbf v = P_B\,[\mathbf v]_B$.
+For every vector $\vec v$, $\vec v = P_B\,[\vec v]_B$.
 \end{theorem}
 
 \begin{proof}
-If $[\mathbf v]_B = (c_1, \dots, c_n)$, then
-$P_B[\mathbf v]_B = c_1\mathbf b_1 + \dots + c_n\mathbf b_n = \mathbf v$ by
+If $[\vec v]_B = (c_1, \dots, c_n)$, then
+$P_B[\vec v]_B = c_1\vec b_1 + \dots + c_n\vec b_n = \vec v$ by
 the definition of coordinates.
 \end{proof}
 
@@ -206,11 +205,11 @@ the definition of coordinates.
 
 Chapter~3 read a matrix as a linear transformation whose columns are where
 $\hat\imath$ and $\hat\jmath$ land. As a transformation, $P$ moves our basis
-vectors onto Jennifer's: $\hat\imath \mapsto \mathbf b_1$,
-$\hat\jmath \mapsto \mathbf b_2$, and it moves our grid onto hers. Apply it
+vectors onto Jennifer's: $\hat\imath \mapsto \vec b_1$,
+$\hat\jmath \mapsto \vec b_2$, and it moves our grid onto hers. Apply it
 to the vector \emph{we} would call $(-1, 2)$, namely
 $-\hat\imath + 2\hat\jmath$. Linear maps preserve linear combinations, so the
-result is $-\mathbf b_1 + 2\mathbf b_2$: the vector Jennifer meant
+result is $-\vec b_1 + 2\vec b_2$: the vector Jennifer meant
 (Figure~\ref{fig:meant}). In words: $P$ takes our \emph{misreading} of her
 coordinates (her numbers read in our system) to the vector she actually
 meant.
@@ -219,7 +218,7 @@ meant.
   \centering
   \pview[time=415.5, width=0.85]
   \caption{The change of basis matrix as a transformation: our $(-1, 2)$
-    rides along with the grid to $-1\cdot\mathbf b_1 + 2\cdot\mathbf b_2$,
+    rides along with the grid to $-1\cdot\vec b_1 + 2\cdot\vec b_2$,
     the vector Jennifer meant.}
   \label{fig:meant}
 \end{figure}
@@ -235,8 +234,8 @@ with change of basis.
 
 \begin{remark}[Which way does $P$ go?]
 A reliable check: $P$ applied to $(1, 0)$ gives its first column,
-$\mathbf b_1$ in our coordinates. Since $(1, 0)$ is Jennifer's name for
-$\mathbf b_1$, $P$ must take her names to ours. Never memorise the
+$\vec b_1$ in our coordinates. Since $(1, 0)$ is Jennifer's name for
+$\vec b_1$, $P$ must take her names to ours. Never memorise the
 direction; recompute it from one basis vector.
 \end{remark}
 
@@ -252,15 +251,15 @@ direction; recompute it from one basis vector.
 \atsection{The inverse swaps them}
 
 \begin{corollary}[From standard coordinates to $B$-coordinates]\label{cor:inverse}
-$P_B$ is invertible, and $[\mathbf v]_B = P_B^{-1}\,\mathbf v$ for every
-$\mathbf v$. The columns of $P_B^{-1}$ are the standard basis vectors
+$P_B$ is invertible, and $[\vec v]_B = P_B^{-1}\,\vec v$ for every
+$\vec v$. The columns of $P_B^{-1}$ are the standard basis vectors
 written in $B$-coordinates.
 \end{corollary}
 
 \begin{proof}
 $\det P_B \ne 0$ by Theorem~\ref{thm:basis}, so $P_B^{-1}$ exists; multiply
-$\mathbf v = P_B[\mathbf v]_B$ by it on the left. The $j$-th column of
-$P_B^{-1}$ is $P_B^{-1}\mathbf e_j = [\mathbf e_j]_B$.
+$\vec v = P_B[\vec v]_B$ by it on the left. The $j$-th column of
+$P_B^{-1}$ is $P_B^{-1}\vec e_j = [\vec e_j]_B$.
 \end{proof}
 
 \begin{example}\label{ex:inverse}
@@ -270,7 +269,7 @@ For Jennifer's basis $\det P = 2\cdot 1 - (-1)\cdot 1 = 3$ and
 \end{equation}
 Its columns $(\frac13, -\frac13)$ and $(\frac13, \frac23)$ are $\hat\imath$
 and $\hat\jmath$ in her language; indeed
-$\frac13\mathbf b_1 - \frac13\mathbf b_2 = \frac13(2 + 1, 1 - 1) = (1, 0)$.
+$\frac13\vec b_1 - \frac13\vec b_2 = \frac13(2 + 1, 1 - 1) = (1, 0)$.
 Our $(3, 2)$ becomes (Figure~\ref{fig:inverse})
 \begin{equation*}
   P^{-1}\begin{bmatrix} 3 \\ 2 \end{bmatrix}
@@ -304,7 +303,7 @@ $(4, 1)$ is $\frac13(8 + 1, -4 + 1) = (3, -1)$ in the practice basis.
 To translate from a basis $B$ to another basis $C$, neither of them standard,
 pass through standard coordinates:
 \begin{equation}\label{eq:BtoC}
-  [\mathbf v]_C = P_C^{-1}\,\mathbf v = P_C^{-1}P_B\,[\mathbf v]_B .
+  [\vec v]_C = P_C^{-1}\,\vec v = P_C^{-1}P_B\,[\vec v]_B .
 \end{equation}
 
 \begin{example}\label{ex:BtoC}
@@ -344,8 +343,8 @@ $\hat\jmath$, and we wrote where they landed in our coordinates
 \begin{definition}[Matrix of a map in a basis]\label{def:matrixB}
 Let $T\colon\mathbb{R}^n\to\mathbb{R}^n$ be linear and $B$ a basis. The
 \emph{matrix of $T$ in $B$}, $[T]_B$, is the matrix whose $j$-th column is
-$[T\mathbf b_j]_B$: where the $j$-th basis vector lands, written in
-$B$-coordinates. It satisfies $[T\mathbf v]_B = [T]_B\,[\mathbf v]_B$.
+$[T\vec b_j]_B$: where the $j$-th basis vector lands, written in
+$B$-coordinates. It satisfies $[T\vec v]_B = [T]_B\,[\vec v]_B$.
 \end{definition}
 
 \subsection{A tempting mistake}\label{sec:naive}
@@ -359,8 +358,8 @@ record where \emph{our} basis vectors go. Her matrix must record where
 \begin{exercise}
 Translate the columns of $M$ into Jennifer's language with $P^{-1}$, and
 show that the resulting matrix does not describe the rotation for her: apply
-it to her $(1, 0)$, which is $\mathbf b_1$, and compare with the rotated
-$\mathbf b_1$.
+it to her $(1, 0)$, which is $\vec b_1$, and compare with the rotated
+$\vec b_1$.
 \begin{hint}
 Rotating $(2, 1)$ by $90^\circ$ gives $(-1, 2)$.
 \end{hint}
@@ -368,9 +367,9 @@ Rotating $(2, 1)$ by $90^\circ$ gives $(-1, 2)$.
 $P^{-1}(0, 1) = \frac13(1, 2)$ and $P^{-1}(-1, 0) = \frac13(-1, 1)$, so the
 naive matrix is $\frac13\begin{bmatrix} 1 & -1 \\ 2 & 1 \end{bmatrix}$ and
 sends her $(1, 0)$ to $(\frac13, \frac23)$, which is
-$\frac13\mathbf b_1 + \frac23\mathbf b_2 = (0, 1)$ in our coordinates. But
-the rotated $\mathbf b_1$ is $(-1, 2)$. The naive matrix describes where
-$\hat\imath$ goes, not where $\mathbf b_1$ goes.
+$\frac13\vec b_1 + \frac23\vec b_2 = (0, 1)$ in our coordinates. But
+the rotated $\vec b_1$ is $(-1, 2)$. The naive matrix describes where
+$\hat\imath$ goes, not where $\vec b_1$ goes.
 \end{solution}
 \end{exercise}
 
@@ -396,12 +395,12 @@ the change of basis matrix of a basis $B$, then
 \end{theorem}
 
 \begin{proof}
-For every $\mathbf v$, by Theorem~\ref{thm:P} and
+For every $\vec v$, by Theorem~\ref{thm:P} and
 Corollary~\ref{cor:inverse},
-$[T\mathbf v]_B = P^{-1}(T\mathbf v) = P^{-1}M\mathbf v =
-P^{-1}MP\,[\mathbf v]_B$. A matrix is determined by what it does to every
+$[T\vec v]_B = P^{-1}(T\vec v) = P^{-1}M\vec v =
+P^{-1}MP\,[\vec v]_B$. A matrix is determined by what it does to every
 vector, so $[T]_B = P^{-1}MP$. Column by column: the $j$-th column of
-$P^{-1}MP$ is $P^{-1}M\mathbf b_j = [T\mathbf b_j]_B$, as
+$P^{-1}MP$ is $P^{-1}M\vec b_j = [T\vec b_j]_B$, as
 Definition~\ref{def:matrixB} demands.
 \end{proof}
 
@@ -418,7 +417,7 @@ Definition~\ref{def:matrixB} demands.
 \atsection{The rotation in her language}
 
 \begin{example}\label{ex:rotJ}
-With $MP = [\,M\mathbf b_1\ \ M\mathbf b_2\,]$, the rotated basis vectors
+With $MP = [\,M\vec b_1\ \ M\vec b_2\,]$, the rotated basis vectors
 $(-1, 2)$ and $(-1, -1)$,
 \begin{equation}\label{eq:conj}
   P^{-1} M P
@@ -426,16 +425,16 @@ $(-1, 2)$ and $(-1, -1)$,
     \begin{bmatrix} -1 & -1 \\ 2 & -1 \end{bmatrix}
   = \frac13\begin{bmatrix} 1 & -2 \\ 5 & -1 \end{bmatrix}.
 \end{equation}
-Its first column says that the rotation carries $\mathbf b_1$ to
-$\frac13\mathbf b_1 + \frac53\mathbf b_2 = \frac13(2, 1) + \frac53(-1, 1) =
+Its first column says that the rotation carries $\vec b_1$ to
+$\frac13\vec b_1 + \frac53\vec b_2 = \frac13(2, 1) + \frac53(-1, 1) =
 (-1, 2)$, as it should. Jennifer's vector $(1, 2)$, our
-$\mathbf b_1 + 2\mathbf b_2 = (0, 3)$, goes to
+$\vec b_1 + 2\vec b_2 = (0, 3)$, goes to
 \begin{equation*}
   \frac13\begin{bmatrix} 1 & -2 \\ 5 & -1 \end{bmatrix}
   \begin{bmatrix} 1 \\ 2 \end{bmatrix}
   = \begin{bmatrix} -1 \\ 1 \end{bmatrix},
 \end{equation*}
-and $-\mathbf b_1 + \mathbf b_2 = (-3, 0)$ is $(0, 3)$ turned a quarter turn
+and $-\vec b_1 + \vec b_2 = (-3, 0)$ is $(0, 3)$ turned a quarter turn
 counterclockwise (Figure~\ref{fig:atwork}).
 \end{example}
 
@@ -473,8 +472,8 @@ with $P = \begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$.
 
 \begin{example}\label{ex:projection}
 Find the matrix of the projection onto the line $y = 2x$. In the basis
-$\mathbf d_1 = (1, 2)$ (on the line), $\mathbf d_2 = (-2, 1)$ (perpendicular
-to it) the projection keeps $\mathbf d_1$ and kills $\mathbf d_2$, so its
+$\vec d_1 = (1, 2)$ (on the line), $\vec d_2 = (-2, 1)$ (perpendicular
+to it) the projection keeps $\vec d_1$ and kills $\vec d_2$, so its
 matrix is $D = \begin{bmatrix} 1 & 0 \\ 0 & 0 \end{bmatrix}$. With
 $P = \begin{bmatrix} 1 & -2 \\ 2 & 1 \end{bmatrix}$ and
 $P^{-1} = \frac15\begin{bmatrix} 1 & 2 \\ -2 & 1 \end{bmatrix}$,
@@ -500,10 +499,10 @@ next chapter.
 \section{Similar matrices}\label{sec:similar}
 \atsection{Mathematical empathy}
 
-An expression $P^{-1}MP$ is a kind of mathematical empathy: the middle factor
-is a transformation as you see it, the outer two shift into someone else's
-point of view and back, and the product is the same transformation as they
-see it.
+A product $P^{-1}MP$ can be read as an act of mathematical empathy: the
+middle factor is a transformation as you see it, the outer two shift into
+someone else's point of view and back, and the product is the same
+transformation as they see it.
 
 \begin{definition}[Similar matrices]\label{def:similar}
 Two $n\times n$ matrices $A$ and $A'$ are \emph{similar} if
@@ -592,16 +591,16 @@ change of basis, often with a fast algorithm.
 
 \begin{itemize}
   \item A basis $B$ of $\mathbb{R}^n$ gives every vector unique coordinates
-    $[\mathbf v]_B$; $n$ vectors form a basis exactly when the matrix $P_B$
+    $[\vec v]_B$; $n$ vectors form a basis exactly when the matrix $P_B$
     with those columns has $\det P_B \ne 0$.
-  \item $\mathbf v = P_B[\mathbf v]_B$ and $[\mathbf v]_B = P_B^{-1}\mathbf v$.
+  \item $\vec v = P_B[\vec v]_B$ and $[\vec v]_B = P_B^{-1}\vec v$.
     As a transformation $P_B$ moves the standard grid onto the $B$ grid, and
     translates $B$-coordinates into standard ones.
   \item A transformation with standard matrix $M$ has matrix $P_B^{-1}MP_B$ in
     $B$ (translate in, transform, translate back, read right to left).
   \item Similar matrices $P^{-1}AP$ describe one transformation in two bases;
-    they share determinant, trace and powers' structure. A well-chosen basis
-    can make a matrix diagonal.
+    they share determinant and trace, and their powers are similar by the
+    same $P$. A well-chosen basis can make a matrix diagonal.
 \end{itemize}
 
 \section{Looking ahead}\label{sec:ahead}
@@ -617,7 +616,7 @@ finds those vectors.
 \subsection*{Basic}
 
 \begin{exercise}
-In the basis $\mathbf c_1 = (1, 3)$, $\mathbf c_2 = (2, 5)$, what vector has
+In the basis $\vec c_1 = (1, 3)$, $\vec c_2 = (2, 5)$, what vector has
 coordinates $(2, -1)$? What are the coordinates of $(1, 1)$?
 \begin{solution}
 $2(1, 3) - (2, 5) = (0, 1)$. With $P = \begin{bmatrix} 1 & 2 \\ 3 & 5
@@ -669,9 +668,9 @@ $c$ (so $M = cI$), its matrix in every basis is $cI$. Explain geometrically
 why this had to happen.
 \begin{solution}
 $P^{-1}(cI)P = cP^{-1}P = cI$. Geometrically, $T$ sends every basis vector
-$\mathbf b_j$ to $c\mathbf b_j$, whose coordinates in any basis containing
-$\mathbf b_j$ are $c$ in slot $j$ and $0$ elsewhere: a uniform scaling has no
-preferred directions.
+$\vec b_j$ to $c\vec b_j$, whose $B$-coordinates are $c$ in slot $j$ and
+$0$ elsewhere, whatever the basis: a uniform scaling has no preferred
+directions.
 \end{solution}
 \end{exercise}
 
@@ -728,8 +727,11 @@ $\sin 2\alpha = \frac45$, as in the example.
 
 \begin{exercise}
 Show that $A$ and $A^{\mathsf T}$ are similar when
-$A = \begin{bmatrix} 1 & 2 \\ 0 & 3 \end{bmatrix}$, by finding a basis in
-which both are diagonal (hint: look for vectors each matrix only scales).
+$A = \begin{bmatrix} 1 & 2 \\ 0 & 3 \end{bmatrix}$, by showing that both are
+similar to the same diagonal matrix.
+\begin{hint}
+Look for vectors that each matrix only scales.
+\end{hint}
 \begin{solution}
 $A$ scales $(1, 0)$ by $1$ and $(1, 1)$ by $3$ (since $A(1, 1) = (3, 3)$), so
 with $P = \begin{bmatrix} 1 & 1 \\ 0 & 1\end{bmatrix}$, $P^{-1}AP =
