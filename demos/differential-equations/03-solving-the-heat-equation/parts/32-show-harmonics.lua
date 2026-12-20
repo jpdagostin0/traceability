@@ -30,7 +30,10 @@ return function(scene)
   local label = sim.axes.y_axis.label
   local formula = m.Tex(H.c('= \\cos\\left( \\phantom{2(\\pi / L)} \\cdot {x} \\right)'))
   formula:next_to(label, m.RIGHT, m.SMALL_BUFF)
-  local slot = formula:get_center() + m.vec(0.05, 0, 0)
+  -- The phantom's centre: after "= cos(" and half of "2(pi / L)" (a part's
+  -- box is the whole formula's, so measure the pieces on their own).
+  local prefix = m.Tex(H.c('= \\cos\\left( \\right.')):get_width()
+  local slot = m.vec(formula:get_left()[1] + prefix + m.Tex('2(\\pi / L)'):get_width() / 2, formula:get_center()[2], 0)
   local pi_over_L = m.Tex('(\\pi / L)', { color = m.MAROON_B }):move_to(slot)
   local brace = m.Brace(pi_over_L, m.DOWN)
   local omega_sym = m.Tex('\\omega', { color = m.MAROON_B }):next_to(brace, m.DOWN, m.SMALL_BUFF)
@@ -63,11 +66,13 @@ return function(scene)
 
   -- Harmonics
   scene:section('Whole multiples of pi over L', { source = 726 })
+  -- n and (pi / L) arranged with SMALL_BUFF, centred where (pi / L) was.
   local n_sym = m.Integer(2, { color = m.MAROON_B })
-  local function place(n) n:next_to(pi_over_L, m.LEFT, 0.05) end
-  scene:play(pi_over_L:animate():shift(m.RIGHT * 0.22), m.FadeInFromDown(n_sym),
+  local group = m.VGroup(n_sym, pi_over_L:copy()):arrange(m.RIGHT, m.SMALL_BUFF):move_to(slot)
+  local n_spot = n_sym:get_center()
+  local function place(n) n:move_to(n_spot) end
+  scene:play(pi_over_L:animate():move_to(group[2]), m.FadeInFromDown(n_sym),
     m.ChangeValue(omega, 2 * PI / L, { run_time = 2 }))
-  place(n_sym)
   scene:wait()
   for _, n in ipairs({ 3, 4, 5, 6, 7, 8, 0 }) do
     if n == 0 then scene:section('Even zero works', { source = 738 }) end
