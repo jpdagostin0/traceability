@@ -106,7 +106,7 @@ $\nabla h = (-2x, -2y)$.
 \begin{solution}
 $\nabla f$ at the four points is $(2, 0)$, $(0, 2)$, $(-2, -2)$, $(4, 0)$: each
 arrow points straight away from the origin. $\nabla h$ is the negative of
-each, so every arrow points towards the origin. In both fields the arrow at
+each, so every arrow points toward the origin. In both fields the arrow at
 $(2, 0)$ is twice as long as at $(1, 0)$: lengths grow in proportion to the
 distance from the origin.
 \end{solution}
@@ -116,12 +116,12 @@ distance from the origin.
 \atsection{Here's what we get}
 
 The gradient field of the bowl is a pattern of arrows all pointing away from
-the origin, short near the centre and long farther out
+the origin, short near the center and long farther out
 (Figure~\ref{fig:field}). The reason is visible in the formula: at the point
-with position vector $\mathbf v = (x, y)$ the gradient is
-$(2x, 2y) = 2\mathbf v$, the position vector doubled (Figure~\ref{fig:point}).
+with position vector $\vec v = (x, y)$ the gradient is
+$(2x, 2y) = 2\vec v$, the position vector doubled (Figure~\ref{fig:point}).
 In a vector field that arrow is drawn starting at the point, not at the
-origin, and an arrow that starts at $\mathbf v$ and points along $\mathbf v$
+origin, and an arrow that starts at $\vec v$ and points along $\vec v$
 points straight away from the origin.
 
 \begin{figure}
@@ -144,10 +144,10 @@ points straight away from the origin.
 \paragraph{Drawing conventions.} Drawn to scale, the arrows would be huge: at
 $(3, 2)$ the gradient is $(6, 4)$, of length about $7.2$. Vector fields are
 therefore usually drawn with the arrows shortened, here all to similar
-lengths, and the true length is put back as colour: long arrows red, short
+lengths, and the true length is put back as color: long arrows red, short
 ones blue-green, yellow between. For the bowl,
 $\|\nabla f\| = 2\sqrt{x^2 + y^2}$, twice the distance from the origin, so
-the colours form rings.
+the colors form rings.
 
 \section{The gradient on the graph}\label{sec:graph}
 \atsection{What does this have to do with the graph?}
@@ -175,7 +175,7 @@ This is not a coincidence of the example. Section~\ref{sec:directional}
 proves:
 
 \begin{theorem*}[Steepest ascent]
-At an input where $\nabla f \ne \mathbf 0$, the gradient points in the
+At an input where $\nabla f \ne \vec 0$, the gradient points in the
 direction in which a small step increases $f$ the most, and its length is
 the rate of increase in that direction.
 \end{theorem*}
@@ -192,8 +192,7 @@ the rate of increase in that direction.
 \atsection{Another graph}
 
 One example could mislead, so take a function with more interesting
-terrain (the video does not give its formula; this is the scene's stand-in
-with the same shape):
+terrain (the formula behind the figures):
 \begin{equation}\label{eq:peaks}
   g(x, y) = -\tfrac12\,a\,b - 0.4,
 \end{equation}
@@ -208,9 +207,10 @@ distance and the surface plunges. By the product rule,
     (x - 1)\,b + (x + 1)\,a \\ y\,(a + b)
   \end{bmatrix}.
 \end{equation}
-Near the peaks every arrow leans towards one of them (Figure~\ref{fig:peaks}):
-arrows on the far side of a peak point back towards it, arrows near the
-saddle point to the nearer peak.
+Near the peaks every arrow points toward one of them, and arrows on the far
+side of a peak point back toward it (Figure~\ref{fig:peaks}). Between the
+hills the arrows head for the ridge along the $x$-axis; on the $y$-axis they
+point straight at the saddle, since there $\nabla g = \bigl(0, -y(a + b)\bigr)$.
 
 \begin{figure}
   \centering
@@ -224,7 +224,7 @@ saddle point to the nearer peak.
 \begin{example}[Just short of a peak]\label{ex:peaks}
 At $(0.5, 0)$, between the saddle and the right peak, $a = 0.25$ and
 $b = 2.25$, so $\nabla g = -\bigl((-0.5)(2.25) + (1.5)(0.25),\ 0\bigr) =
-(0.75, 0)$: a short arrow pointing right, towards the peak. At $(2, 0)$,
+(0.75, 0)$: a short arrow pointing right, toward the peak. At $(2, 0)$,
 beyond the peak, $a = 1$ and $b = 9$, so $\nabla g = -(1\cdot 9 + 3\cdot 1,\
 0) = (-12, 0)$: a long arrow pointing back left to the same peak.
 \end{example}
@@ -238,7 +238,7 @@ At $(0, 1)$, $a = b = 2$.
 \end{hint}
 \begin{solution}
 At $(0, 1)$: $\nabla g = -\bigl((-1)(2) + (1)(2),\ 1 \cdot 4\bigr) = (0, -4)$,
-so the hiker should walk in the negative $y$ direction, towards the ridge
+so the hiker should walk in the negative $y$ direction, toward the ridge
 along the $x$-axis. At the origin $a = b = 1$ and
 $\nabla g = -\bigl((-1) + 1,\ 0\bigr) = (0, 0)$: no direction is uphill to
 first order. The origin is the saddle between the two peaks.
@@ -273,59 +273,59 @@ argument, given next.
 \atsection{Next: the directional derivative}
 
 \begin{definition}[Directional derivative]\label{def:directional}
-The \emph{directional derivative} of $f$ at $\mathbf a$ in the direction of
-a unit vector $\mathbf u$ is
+The \emph{directional derivative} of $f$ at $\vec a$ in the direction of
+a unit vector $\vec u$ is
 \begin{equation}\label{eq:directional}
-  D_{\mathbf u} f(\mathbf a) = \lim_{h \to 0}
-    \frac{f(\mathbf a + h \mathbf u) - f(\mathbf a)}{h},
+  D_{\vec u} f(\vec a) = \lim_{h \to 0}
+    \frac{f(\vec a + h \vec u) - f(\vec a)}{h},
 \end{equation}
-the rate of change of $f$ per unit distance walked from $\mathbf a$ along
-$\mathbf u$.
+the rate of change of $f$ per unit distance walked from $\vec a$ along
+$\vec u$.
 \end{definition}
 
-With $\mathbf u = (1, 0)$ this is $\partial f/\partial x$, with
-$\mathbf u = (0, 1)$ it is $\partial f/\partial y$. Recall from Chapter~2
-that $f$ is \emph{differentiable} at $\mathbf a$ when it agrees with its
-linearisation up to an error that is small compared with the step:
+With $\vec u = (1, 0)$ this is $\partial f/\partial x$, with
+$\vec u = (0, 1)$ it is $\partial f/\partial y$. Recall from Chapter~2
+that $f$ is \emph{differentiable} at $\vec a$ when it agrees with its
+linearization up to an error that is small compared with the step:
 \begin{equation}\label{eq:differentiable}
-  f(\mathbf a + \mathbf h) = f(\mathbf a) + \nabla f(\mathbf a)\cdot\mathbf h
-  + \varepsilon(\mathbf h)\,\|\mathbf h\|,
+  f(\vec a + \vec h) = f(\vec a) + \nabla f(\vec a)\cdot\vec h
+  + \varepsilon(\vec h)\,\|\vec h\|,
 \end{equation}
-with $\varepsilon(\mathbf h)\to 0$ as $\mathbf h\to\mathbf 0$. Functions
+with $\varepsilon(\vec h)\to 0$ as $\vec h\to\vec 0$. Functions
 with continuous partial derivatives are differentiable.
 
 \begin{theorem}[Directional derivatives from the gradient]\label{thm:dot}
-If $f$ is differentiable at $\mathbf a$, then for every unit vector
-$\mathbf u$,
+If $f$ is differentiable at $\vec a$, then for every unit vector
+$\vec u$,
 \begin{equation}\label{eq:dot}
-  D_{\mathbf u} f(\mathbf a) = \nabla f(\mathbf a) \cdot \mathbf u
-  = \|\nabla f(\mathbf a)\|\cos\theta ,
+  D_{\vec u} f(\vec a) = \nabla f(\vec a) \cdot \vec u
+  = \|\nabla f(\vec a)\|\cos\theta ,
 \end{equation}
-where $\theta$ is the angle between $\nabla f(\mathbf a)$ and $\mathbf u$.
+where $\theta$ is the angle between $\nabla f(\vec a)$ and $\vec u$.
 \end{theorem}
 
 \begin{proof}
-Put $\mathbf h = h\mathbf u$ in \eqref{eq:differentiable}; since
-$\|\mathbf u\| = 1$, $\|\mathbf h\| = |h|$, and
+Put $\vec h = h\vec u$ in \eqref{eq:differentiable}; since
+$\|\vec u\| = 1$, $\|\vec h\| = |h|$, and
 \begin{equation*}
-  \frac{f(\mathbf a + h\mathbf u) - f(\mathbf a)}{h}
-  = \nabla f(\mathbf a)\cdot\mathbf u \pm \varepsilon(h\mathbf u),
+  \frac{f(\vec a + h\vec u) - f(\vec a)}{h}
+  = \nabla f(\vec a)\cdot\vec u \pm \varepsilon(h\vec u),
 \end{equation*}
-which tends to $\nabla f(\mathbf a)\cdot\mathbf u$ as $h\to 0$.
+which tends to $\nabla f(\vec a)\cdot\vec u$ as $h\to 0$.
 The second form is the geometric meaning of the dot product.
 \end{proof}
 
 \begin{corollary}[Steepest ascent]\label{cor:ascent}
-If $\nabla f(\mathbf a) \ne \mathbf 0$, then over all unit vectors
-$\mathbf u$:
+If $\nabla f(\vec a) \ne \vec 0$, then over all unit vectors
+$\vec u$:
 \begin{itemize}
-  \item $D_{\mathbf u}f(\mathbf a)$ is largest, equal to
-    $\|\nabla f(\mathbf a)\|$, for $\mathbf u = \nabla f(\mathbf a)/\|\nabla
-    f(\mathbf a)\|$;
-  \item it is smallest, equal to $-\|\nabla f(\mathbf a)\|$, for the
+  \item $D_{\vec u}f(\vec a)$ is largest, equal to
+    $\|\nabla f(\vec a)\|$, for $\vec u = \nabla f(\vec a)/\|\nabla
+    f(\vec a)\|$;
+  \item it is smallest, equal to $-\|\nabla f(\vec a)\|$, for the
     opposite direction (steepest descent);
   \item it is $0$ for the two directions perpendicular to
-    $\nabla f(\mathbf a)$.
+    $\nabla f(\vec a)$.
 \end{itemize}
 \end{corollary}
 
@@ -338,20 +338,20 @@ This is the theorem promised in Section~\ref{sec:graph}: the gradient's
 direction is the way uphill and its length is the steepness that way. The
 two partial derivatives suffice because, for a differentiable function, the
 rate of change is \emph{linear} in the direction of the step, and a linear
-function of $\mathbf u$ is the dot product with a fixed vector.
+function of $\vec u$ is the dot product with a fixed vector.
 
 \begin{example}\label{ex:directional}
 On the bowl at $(1, 2)$, $\nabla f = (2, 4)$ and $\|\nabla f\| = \sqrt{20}
 \approx 4.47$. In the direction $(1, 0)$ the rate is $2$. Straight away from
-the origin, $\mathbf u = (1, 2)/\sqrt5$, it is $(2 + 8)/\sqrt5 \approx 4.47$,
-the maximum. Along the circle through the point, $\mathbf u = (-2,
+the origin, $\vec u = (1, 2)/\sqrt5$, it is $(2 + 8)/\sqrt5 \approx 4.47$,
+the maximum. Along the circle through the point, $\vec u = (-2,
 1)/\sqrt5$, it is $0$: the height does not change to first order.
 \end{example}
 
 \begin{example}\label{ex:not-unit}
 For $f(x, y) = xe^y$ at $(2, 0)$: $\nabla f = (e^y, xe^y) = (1, 2)$. In the
-direction of $(3, 4)$, first normalise: $\mathbf u = (0.6, 0.8)$, and
-$D_{\mathbf u}f = 0.6 + 1.6 = 2.2$. The largest rate is $\sqrt5 \approx 2.24$,
+direction of $(3, 4)$, first normalize: $\vec u = (0.6, 0.8)$, and
+$D_{\vec u}f = 0.6 + 1.6 = 2.2$. The largest rate is $\sqrt5 \approx 2.24$,
 just a little more: $(3, 4)$ is close to the direction of $(1, 2)$.
 \end{example}
 
@@ -360,23 +360,23 @@ just a little more: $(3, 4)$ is close to the direction of $(1, 2)$.
 \section{Gradients and level curves}\label{sec:level}
 
 \begin{theorem}[The gradient is perpendicular to level curves]\label{thm:normal}
-Let $f$ have continuous partial derivatives, and let $\mathbf r(t)$ be a
-differentiable curve with $f(\mathbf r(t)) = c$ for all $t$ (a path along a
-level curve). Then $\nabla f(\mathbf r(t))\cdot\mathbf r'(t) = 0$: the
+Let $f$ have continuous partial derivatives, and let $\vec r(t)$ be a
+differentiable curve with $f(\vec r(t)) = c$ for all $t$ (a path along a
+level curve). Then $\nabla f(\vec r(t))\cdot\vec r\,'(t) = 0$: the
 gradient is perpendicular to the level curve through each point.
 \end{theorem}
 
 \begin{proof}
-By \eqref{eq:differentiable} with $\mathbf h = \mathbf r(t + s) -
-\mathbf r(t)$, $0 = f(\mathbf r(t + s)) - f(\mathbf r(t)) =
-\nabla f\cdot\mathbf h + \varepsilon(\mathbf h)\|\mathbf h\|$. Divide by
-$s$ and let $s\to 0$: $\mathbf h/s \to \mathbf r'(t)$ and the error term tends
-to $0$, so $0 = \nabla f(\mathbf r(t))\cdot\mathbf r'(t)$. (This is the
+By \eqref{eq:differentiable} with $\vec h = \vec r(t + s) -
+\vec r(t)$, $0 = f(\vec r(t + s)) - f(\vec r(t)) =
+\nabla f\cdot\vec h + \varepsilon(\vec h)\|\vec h\|$. Divide by
+$s$ and let $s\to 0$: $\vec h/s \to \vec r\,'(t)$ and the error term tends
+to $0$, so $0 = \nabla f(\vec r(t))\cdot\vec r\,'(t)$. (This is the
 multivariable chain rule of Chapter~4 in a special case.)
 \end{proof}
 
 So the gradient field crosses the contour lines at right angles, pointing
-towards higher values, and the steepest path up a hill crosses every
+toward higher values, and the steepest path up a hill crosses every
 contour line squarely. On a contour map with lines $\Delta h$ apart in height
 and $\Delta s$ apart on the ground, walking straight across them changes the
 height at about $\Delta h/\Delta s$, so $\|\nabla f\| \approx \Delta h/\Delta
@@ -403,8 +403,8 @@ $2(x - 1) + 4(y - 2) + 4(z - 2) = 0$, or $x + 2y + 2z = 9$.
 \section{Applications}\label{sec:applications}
 
 \paragraph{Gradient descent.} To find a minimum of $f$ numerically, repeatedly
-step against the gradient: $\mathbf x_{k+1} = \mathbf x_k - \eta\nabla
-f(\mathbf x_k)$ with a small step size $\eta$. For $f(x, y) = x^2 + 3y^2$
+step against the gradient: $\vec x_{k+1} = \vec x_k - \eta\nabla
+f(\vec x_k)$ with a small step size $\eta$. For $f(x, y) = x^2 + 3y^2$
 from $(3, 1)$ with $\eta = 0.1$, the iterates are $(2.4, 0.4)$,
 $(1.92, 0.16)$, $(1.536, 0.064)$, with values $12$, $6.24$, $3.76$, $2.37$,
 heading for the minimum at the origin. Training a neural network is this
@@ -419,7 +419,7 @@ $\sqrt{20} \approx 4.47$ degrees per unit, and heat flows the opposite way.
 \section{Common mistakes}\label{sec:mistakes}
 
 \begin{remark}
-\emph{Forgetting to normalise.} $D_{\mathbf u}f = \nabla f\cdot\mathbf u$
+\emph{Forgetting to normalize.} $D_{\vec u}f = \nabla f\cdot\vec u$
 needs a unit vector. With $(3, 4)$ instead of $(0.6, 0.8)$ in
 Example~\ref{ex:not-unit} the answer would be five times too large.
 \end{remark}
@@ -431,7 +431,7 @@ $(\nabla f, \|\nabla f\|^2)$, which projects down to $\nabla f$.
 \end{remark}
 
 \begin{remark}
-\emph{Assuming $\nabla f = \mathbf 0$ means a maximum or minimum.} It means
+\emph{Assuming $\nabla f = \vec 0$ means a maximum or minimum.} It means
 the tangent plane is horizontal: the origin for \eqref{eq:peaks} is a saddle.
 \end{remark}
 
@@ -440,8 +440,8 @@ the tangent plane is horizontal: the origin for \eqref{eq:peaks} is a saddle.
 \begin{itemize}
   \item $\nabla f = (f_x, f_y)$ (or $n$ partials); it turns a function into a
     vector field, drawn in the input space.
-  \item $D_{\mathbf u}f = \nabla f\cdot\mathbf u = \|\nabla f\|\cos\theta$ for
-    differentiable $f$ and unit $\mathbf u$.
+  \item $D_{\vec u}f = \nabla f\cdot\vec u = \|\nabla f\|\cos\theta$ for
+    differentiable $f$ and unit $\vec u$.
   \item $\nabla f$ points in the direction of steepest ascent; its length is
     the rate of increase that way; $-\nabla f$ is steepest descent.
   \item $\nabla f$ is perpendicular to level curves (level surfaces in three
@@ -466,8 +466,8 @@ $\nabla f = (2x - 4y,\ -4x + 3y^2)$; at $(1, 2)$ it is $(-6, 8)$.
 For $f(x, y) = xe^y$ at $(2, 0)$, find the directional derivative in the
 direction of $(1, -1)$, and the direction of steepest descent.
 \begin{solution}
-$\nabla f(2, 0) = (1, 2)$ and $\mathbf u = (1, -1)/\sqrt2$, so
-$D_{\mathbf u}f = (1 - 2)/\sqrt2 \approx -0.71$. Steepest descent:
+$\nabla f(2, 0) = (1, 2)$ and $\vec u = (1, -1)/\sqrt2$, so
+$D_{\vec u}f = (1 - 2)/\sqrt2 \approx -0.71$. Steepest descent:
 $-(1, 2)/\sqrt5$.
 \end{solution}
 \end{exercise}
@@ -497,8 +497,8 @@ $z = f(1, 2) + f_x(x - 1) + f_y(y - 2)$.
 At a point, $\nabla f = (3, 4)$. In which directions is the directional
 derivative equal to $0$? Equal to $5$? Can it equal $6$?
 \begin{solution}
-$0$ for $\mathbf u = \pm(4, -3)/5$, perpendicular to the gradient. $5 =
-\|\nabla f\|$ only for $\mathbf u = (3, 4)/5$. Never $6$: by
+$0$ for $\vec u = \pm(4, -3)/5$, perpendicular to the gradient. $5 =
+\|\nabla f\|$ only for $\vec u = (3, 4)/5$. Never $6$: by
 \eqref{eq:dot} the rate is at most $\|\nabla f\| = 5$.
 \end{solution}
 \end{exercise}
@@ -520,7 +520,7 @@ A contour map shows a round hill whose contour lines (every $10$ m) are
 equally spaced circles. Sketch the gradient field. Where is it longest? What
 happens at the summit?
 \begin{solution}
-The arrows point radially inwards (uphill), perpendicular to the circles.
+The arrows point radially inward (uphill), perpendicular to the circles.
 Equal spacing means the same steepness, so all arrows have the same length,
 except at the summit, where the gradient must vanish (or fail to exist: a
 cone-shaped summit has a corner and no gradient there).
@@ -530,11 +530,11 @@ cone-shaped summit has a corner and no gradient there).
 \begin{exercise}
 Explain, with Theorem~\ref{thm:normal}, why two level curves of a
 differentiable function cannot cross at a point where $\nabla f \ne
-\mathbf 0$, while level curves through a point with $\nabla f = \mathbf 0$
+\vec 0$, while level curves through a point with $\nabla f = \vec 0$
 can (the saddle of \eqref{eq:peaks}).
 \begin{solution}
 Level curves of different heights never meet (Chapter~1). At a point where
-$\nabla f \ne \mathbf 0$, every curve in the level set has its tangent
+$\nabla f \ne \vec 0$, every curve in the level set has its tangent
 perpendicular to $\nabla f$, so only one direction is possible and two
 branches cannot cross at an angle. At a critical point there is no such
 constraint: at the saddle of $g$ two branches of the level curve $g = -0.9$
@@ -546,13 +546,13 @@ cross.
 
 \begin{exercise}
 Let $f(x, y) = \dfrac{x^2y}{x^2 + y^2}$ for $(x, y) \ne (0, 0)$, $f(0, 0) =
-0$. Show that $D_{\mathbf u}f(0, 0) = u_1^2u_2$ for every unit vector
-$\mathbf u$, but $\nabla f(0, 0) = (0, 0)$. What does this say about
+0$. Show that $D_{\vec u}f(0, 0) = u_1^2u_2$ for every unit vector
+$\vec u$, but $\nabla f(0, 0) = (0, 0)$. What does this say about
 Theorem~\ref{thm:dot}?
 \begin{solution}
-$f(h\mathbf u)/h = \frac{h^3u_1^2u_2}{h^2(u_1^2 + u_2^2)\,h} = u_1^2u_2$. On
+$f(h\vec u)/h = \frac{h^3u_1^2u_2}{h^2(u_1^2 + u_2^2)\,h} = u_1^2u_2$. On
 the axes $f = 0$, so $f_x(0, 0) = f_y(0, 0) = 0$. If the formula held,
-every directional derivative would be $0$, but along $\mathbf u =
+every directional derivative would be $0$, but along $\vec u =
 (1, 1)/\sqrt2$ it is $1/(2\sqrt2) \ne 0$. So $f$ is not differentiable at the
 origin, although every directional derivative exists: the hypothesis of the
 theorem matters.
@@ -565,7 +565,7 @@ for $f(x, y) = x^2 + 3y^2$ with step $\eta$ is
 $(x, y)\mapsto\bigl((1 - 2\eta)x,\ (1 - 6\eta)y\bigr)$. For which $\eta$ does it
 converge to the origin from every start? Which $\eta$ is fastest?
 \begin{solution}
-$\nabla f = (2x, 6y)$, so $\mathbf x - \eta\nabla f = ((1 - 2\eta)x,
+$\nabla f = (2x, 6y)$, so $\vec x - \eta\nabla f = ((1 - 2\eta)x,
 (1 - 6\eta)y)$. It converges for every start exactly when $|1 - 2\eta| < 1$
 and $|1 - 6\eta| < 1$, that is $0 < \eta < \frac13$. The slower of the two
 factors is smallest when $|1 - 2\eta| = |1 - 6\eta|$, that is $1 - 2\eta =
