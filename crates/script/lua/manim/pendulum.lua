@@ -64,7 +64,7 @@ end
 
 --- The angle and angular velocity at scene time `t` (now by default).
 function Pendulum:state_at(t)
-  if self.tracker then return self.tracker:get_value(), 0 end
+  if self.tracker then return self.tracker:get_value(), self.omega_tracker and self.omega_tracker:get_value() or 0 end
   t = t or now(self)
   local th, om = self.theta0, self.omega0
   for _, seg in ipairs(self.swings) do
@@ -208,11 +208,13 @@ end
 --- Drives the angle by a ValueTracker instead of physics (manim's
 --- `pendulum.add_updater(lambda p: p.set_theta(tracker.get_value()))`):
 --- the scene shows a copy redrawn at the tracker's angle until `unfollow`.
-function Pendulum:follow(scene, tracker)
-  self.tracker = tracker
+--- `omega_tracker` drives the velocity vector. Anything with a
+--- `get_value` method works as a tracker (a function of scene time too).
+function Pendulum:follow(scene, tracker, omega_tracker)
+  self.tracker, self.omega_tracker = tracker, omega_tracker
   local template = self:copy()
   local p = self
-  self.live = M.always_redraw(function() return pose(p, template:copy(), tracker:get_value(), 0) end)
+  self.live = M.always_redraw(function() return pose(p, template:copy(), p:state_at()) end)
   self.swinging = true
   scene:remove(self)
   scene:add(self.live)
@@ -221,8 +223,9 @@ end
 
 --- Ends `follow`, keeping the tracker's current angle.
 function Pendulum:unfollow(scene)
-  local th = self.tracker:get_value()
-  self.tracker = nil
+  local th, om = self:state_at()
+  self.tracker, self.omega_tracker = nil, nil
+  self.omega0 = om
   self.swinging = false
   scene:remove(self.live)
   self:set_theta(th)

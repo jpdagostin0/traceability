@@ -2051,11 +2051,12 @@ function Pendulum:start_swinging(scene, opts) end
 ---@param scene manim.Scene
 ---@return manim.Pendulum
 function Pendulum:end_swinging(scene) end
----Drives the angle by `tracker` (a redrawn copy shows meanwhile).
+---Drives the angle (and with `omega_tracker` the velocity vector) by trackers; anything with `get_value` works.
 ---@param scene manim.Scene
----@param tracker manim.Mobject
+---@param tracker manim.Mobject|{ get_value: fun(self): number }
+---@param omega_tracker? manim.Mobject|{ get_value: fun(self): number }
 ---@return manim.Pendulum
-function Pendulum:follow(scene, tracker) end
+function Pendulum:follow(scene, tracker, omega_tracker) end
 ---Ends `follow` at the tracker's angle.
 ---@param scene manim.Scene
 ---@return manim.Pendulum
