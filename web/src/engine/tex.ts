@@ -24,9 +24,10 @@ const fontUnits: Matrix = [0.001, 0, 0, -0.001, 0, 0];
 /**
  * Glyph ranges MathJax loads on demand, fetched up front so typesetting stays
  * synchronous (`latin`: accented letters such as the ö of Schrödinger, which
- * came out as a blank otherwise).
+ * came out as a blank otherwise; bold, italic, monospace and sans-serif text,
+ * which a lazy load would lay out with guessed sizes on first play).
  */
-const preloaded = ['latin', 'double-struck', 'calligraphic', 'script', 'fraktur', 'arrows', 'symbols', 'accents', 'math', 'marrows', 'mshapes'];
+const preloaded = ['latin', 'double-struck', 'calligraphic', 'script', 'fraktur', 'arrows', 'symbols', 'accents', 'math', 'marrows', 'mshapes', 'latin-b', 'latin-i', 'latin-bi', 'monospace', 'sans-serif', 'greek'];
 
 const dynamicFiles = import.meta.glob('/node_modules/@mathjax/mathjax-newcm-font/mjs/svg/dynamic/*.js');
 
