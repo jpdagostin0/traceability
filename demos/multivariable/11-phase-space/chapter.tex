@@ -202,9 +202,9 @@ the true period, computed from the exact solution below.
 \begin{figure}
   \centering
   \pview[time=416, width=0.85]
-  \caption{The pendulum's angle against time for a large swing, compared
-    with the small-angle cosine $\theta_0\cos(\sqrt{g/L}\,t)$: the true
-    motion lags behind and is flattened at the top of each swing.}
+  \caption{A pendulum released from $175^\circ$, its angle $\theta(t)$
+    starting to trace its graph (green) beside the dashed small-angle
+    prediction $\theta_0\cos(\sqrt{g/L}\,t)$, which swings far faster.}
   \label{fig:notsine}
 \end{figure}
 
@@ -447,16 +447,15 @@ Two facts from Chapter~9 now say something about every pendulum at once.
 Since the field is smooth, through each state passes exactly one trajectory
 (the existence and uniqueness theorem), so trajectories never cross; and
 points where the field vanishes are equilibria, where a state stays put.
-Drawn together, the trajectories show the whole \emph{phase portrait}
-(Figure~\ref{fig:flow}): spirals around $\theta = 0, \pm 2\pi, \dots$ and
-crossing streams near $\theta = \pm\pi$.
+Drawn together, the trajectories show the whole \emph{phase portrait}:
+spirals around $\theta = 0, \pm 2\pi, \dots$ (Figure~\ref{fig:flow}) and
+streams that meet and part near the upside-down states $\theta = \pm\pi$.
 
 \begin{figure}
   \centering
   \pview[time=968, width=0.85]
-  \caption{The pendulum's vector field on the phase plane with stream lines
-    flowing along it: spirals around $\theta = 0$ and $\pm 2\pi$, and a
-    crossing of flows near $\theta = \pm\pi$.}
+  \caption{The pendulum's vector field on the phase plane, with one
+    trajectory following the arrows and spiralling into the origin.}
   \label{fig:flow}
 \end{figure}
 
