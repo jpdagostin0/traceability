@@ -34,7 +34,7 @@ return function(scene)
   scene:wait()
   for i = 1, 3 do
     scene:play(m.FadeIn(descriptors[i], { lag_ratio = 0.2 }))
-    scene:wait()
+    scene:wait(3.2)
   end
   scene:section('Explanation one: try it on e^{at}', { source = 1090 })
   for i = 1, 3 do
