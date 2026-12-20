@@ -123,8 +123,8 @@ ruled sheet through the origin of space (or a line, or the origin itself).
 
 The faithful picture has two panels: the input plane on one side, and on the
 other the output in space, where the grid has become a tilted sheet
-(Figure~\ref{fig:sides}). Earlier chapters animated each input sliding to its
-output inside one picture; here that animation would mislead. A vector with
+(Figure~\ref{fig:sides}). Earlier chapters showed each input sliding to its
+output inside one picture; here that picture would mislead. A vector with
 two coordinates and a vector with three are different kinds of object, and
 the input plane is not a plane sitting inside space that gets tilted. It is
 a separate space, and $L$ is a correspondence between the two.
@@ -337,8 +337,8 @@ to a parallelogram in space. That parallelogram has an area, but there is no
 signed comparison with ``the'' unit square of space, and no notion of
 orientation that could flip. A $2\times 3$ matrix sends solids of space to
 regions of a plane, which have no volume, and solids of equal volume can
-have shadows of very different areas. So no number behaves like a determinant, and the quiz
-in the joke has no answer.
+have shadows of very different areas. So no number behaves like a
+determinant, and the quiz in the joke has no answer.
 
 \begin{remark}
 The area of the parallelogram spanned by the columns of a $3\times 2$
@@ -346,8 +346,8 @@ matrix $A$ does have a formula: it is $\sqrt{\det(A^{\mathsf T}A)}$, where
 $A^{\mathsf T}A$ is a $2\times 2$ matrix. For $M$, $M^{\mathsf T}M =
 \begin{bmatrix} 9 & -3 \\ -3 & 2\end{bmatrix}$, with determinant $9$, so the
 image of the unit square has area $3$. This is a different quantity from a
-determinant (it is never negative, and it does not multiply under
-composition).
+determinant: it is never negative, and it compares an area in the plane with
+an area in space.
 \end{remark}
 
 \section{From the plane to the number line}\label{sec:line}
@@ -412,8 +412,8 @@ $(1, 1) = \hat\imath + \hat\jmath$, so its image is the sum of the two
 entries.
 \end{hint}
 \begin{solution}
-$\hat\imath \mapsto 4$, and $4 + b = 1$ gives $\hat\jmath \mapsto -3$. The
-matrix is $\begin{bmatrix} 4 & -3 \end{bmatrix}$, and
+$\hat\imath \mapsto 4$. If $\hat\jmath \mapsto b$, then $4 + b = 1$, so
+$b = -3$. The matrix is $\begin{bmatrix} 4 & -3 \end{bmatrix}$, and
 $(2, 3) \mapsto 8 - 9 = -1$.
 \end{solution}
 \end{exercise}
@@ -471,7 +471,7 @@ spanning set of the image), so $\operatorname{rank}(AB) \le
 \section{Applications}\label{sec:applications}
 
 \paragraph{Cameras.} Drawing a 3D scene on a screen is a map from space to
-the plane. An orthographic camera looking down the $z$ axis is the
+the plane. An orthographic camera looking down the $z$-axis is the
 $2\times 3$ matrix $\begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0\end{bmatrix}$: its
 null space, the viewing direction, is exactly what the picture cannot show.
 
@@ -495,8 +495,9 @@ $(s, t)\mapsto s\vec u + t\vec v$.
     (rows of $B$). With $A$ $2\times 3$ and $B$ $2\times 3$, neither $AB$ nor
     $BA$ exists.
   \item \emph{Determinants or inverses of non-square matrices.} Neither
-    exists. A tall full-rank matrix has \emph{left} inverses ($NM = I$) and a
-    wide full-rank matrix has right inverses, but never two-sided ones.
+    exists. A tall full-rank matrix has \emph{left} inverses (the first
+    challenge exercise finds an $N'$ with $N'M = I$) and a wide full-rank
+    matrix has right inverses, but never two-sided ones.
   \item \emph{Expecting $AB$ and $BA$ to have the same shape.} For $M$ and
     $N$ above, $NM$ is $2\times 2$ and $MN$ is $3\times 3$.
 \end{itemize}
@@ -629,7 +630,8 @@ the rows of $N$.
 \begin{solution}
 $N' = \begin{bmatrix} 0 & 1 & -1 \\ 1 & 0 & 1\end{bmatrix}$. Row times
 column: its first row with the columns of $M$ gives $0 - 1 + 2 = 1$ and
-$0 + 1 - 1 = 0$; its second row gives $2 + 0 - 2 = 0$ and $0 + 0 + 1 = 1$. So $N'M = I$. But $MN'$ has rank at most $2$
+$0 + 1 - 1 = 0$; its second row gives $2 + 0 - 2 = 0$ and $0 + 0 + 1 = 1$.
+So $N'M = I$. But $MN'$ has rank at most $2$
 (Proposition~\ref{prop:rank-product}), and $I$ has rank $3$.
 \end{solution}
 \end{exercise}
