@@ -17,7 +17,7 @@ return function(scene)
   local st = B.core({ F = F, func_tex = '\\cos({t})', s0 = { 0.2, 1 }, places = 2, t_max = 60 })
   local ct = st.ct
   B.add(scene, st)
-  local cx, cy = -3.6, -0.5
+  local cx, cy = 0, 0
   L.reorient(scene, 0, 0, { -0.44, -0.47, 0 }, 8)
   L.reorient(scene, 28, 69, { cx - 0.42, cy + 0.29, 1.36 }, 7.45, 10, { ct.to(0.02, 1, { run_time = 10 }) })
   scene:section('More complicated', { source = 1673 })

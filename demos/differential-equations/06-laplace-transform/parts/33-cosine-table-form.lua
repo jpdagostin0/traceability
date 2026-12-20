@@ -28,11 +28,21 @@ return function(scene)
   }
   local old = { S.cos_t, S.lt_def, S.split_inside, S.pole_sum }
   local anims = {}
-  for i = 1, 4 do
-    new[i]:move_to(old[i])
-    if new[i]:get_width() > 13 then new[i]:set_width(13) end
-    anims[#anims + 1] = m.ReplacementTransform(old[i], new[i])
+  -- The longer top row: cos, the arrow, the definition and its expansion.
+  new[1]:move_to(old[1], m.RIGHT)
+  new[2]:next_to(S.arrow, m.RIGHT)
+  new[3]:next_to(new[2], m.RIGHT)
+  local room = 6.9 - S.arrow:get_right()[1] - 0.4
+  local need = new[2]:get_width() + new[3]:get_width() + 0.25
+  if need > room then
+    local k = room / need
+    new[2]:scale(k)
+    new[3]:scale(k)
+    new[2]:next_to(S.arrow, m.RIGHT)
+    new[3]:next_to(new[2], m.RIGHT, 0.1)
   end
+  new[4]:move_to(old[4])
+  for i = 1, 4 do anims[#anims + 1] = m.ReplacementTransform(old[i], new[i]) end
   local orect = m.SurroundingRectangle(new[1], { color = m.PINK, stroke_width = 2 })
   scene:play(m.Create(orect), anims[1])
   scene:wait()

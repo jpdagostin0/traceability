@@ -24,6 +24,9 @@ return function(scene)
     fill_color = m.GREY_E, fill_opacity = 1 }):move_to(2 * m.DOWN)
   local time_label = m.Text('Time domain', { font_size = 32 }):move_to(m.vec(-5.6, 3.6, 0))
   local s_label = m.Text('s domain', { font_size = 32 }):move_to(m.vec(-5.9, -0.4, 0))
+  -- Behind the equations (one plane in the 3D view: avoid z-fighting).
+  time_domain:shift(0.02 * m.IN)
+  s_domain:shift(0.02 * m.IN)
   scene:add(time_domain, time_label, s_domain, s_label)
   local lhs = ode("m x''(t) + \\mu x'(t) + k x(t) = F_0 \\cos({w} t)"):move_to(2 * m.UP)
   local rhs = {
