@@ -45,13 +45,12 @@ each output.
 \subsection{The geometric viewpoint}\label{sec:viewpoint}
 \atsection{Under the light of linear transformations}
 
-The plan for this chapter is to reread four standard notions, the inverse of
-a matrix, its column space, its rank and its null space, in terms of the
-picture built up so far: a matrix is a transformation of space that keeps
-grid lines parallel and evenly spaced and the origin fixed. Computation
-methods appear only briefly (Section~\ref{sec:gauss-jordan}). They are worth
-practising, but they are easier to learn once one knows what is being
-computed.
+This chapter rereads four standard notions, the inverse of a matrix, its
+column space, its rank and its null space, in terms of the picture built up
+so far: a matrix is a transformation of space that keeps grid lines parallel
+and evenly spaced and the origin fixed. Computational methods appear only
+briefly (Section~\ref{sec:gauss-jordan}); they are easier to learn once one
+knows what is being computed.
 
 \subsection{Linear equations and systems}\label{sec:linear}
 \atsection{Usefulness of matrices}
@@ -196,7 +195,7 @@ shear that pushes it one unit back to the left:
   \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}^{-1}
   = \begin{bmatrix} 1 & -1 \\ 0 & 1 \end{bmatrix}.
 \end{equation*}
-A stretch by $3$ along the $x$ axis is undone by a stretch by $\frac{1}{3}$; a
+A stretch by $3$ along the $x$-axis is undone by a stretch by $\frac{1}{3}$; a
 reflection is its own inverse.
 \end{example}
 
@@ -359,8 +358,7 @@ For the matrix of Example~\ref{ex:three}, start from
     0 & 1 & 1 & 0 & 0 & 1
   \end{array}\right].
 \end{equation*}
-Swap rows 1 and 2, then subtract twice the new row 1 from row 2; subtract
-the result's multiple from row 3 to clear the middle column:
+Swap rows 1 and 2, then subtract twice the new row 1 from row 2:
 \begin{equation*}
   \left[\begin{array}{ccc|ccc}
     1 & 1 & 0 & 0 & 1 & 0 \\
@@ -532,8 +530,8 @@ Chapter~6 is the same as $\det A \ne 0$.
 
 \begin{example}\label{ex:full}
 $\begin{bmatrix} 2 & 5 & 1 \\ 3 & 1 & 4 \\ -4 & 0 & 0 \end{bmatrix}$ has full
-rank: expanding along the third row, $\det = -4(5\cdot 4 - 1\cdot 1) = -76
-\ne 0$.
+rank: expanding along the first row,
+$\det = 2(0 - 0) - 5(0 + 16) + 1(0 + 4) = -76 \ne 0$.
 \end{example}
 
 \begin{example}\label{ex:P}
@@ -722,10 +720,6 @@ explicitly.
   \item $\operatorname{rank} + \operatorname{nullity} = $ number of columns.
 \end{itemize}
 
-These ideas are developed further in any full course, along with the
-computational methods, which the pictures here are meant to make easier to
-understand.
-
 \section{Looking ahead}\label{sec:ahead}
 \atsection{Next video}
 
@@ -826,7 +820,7 @@ For the floor projection $P(x, y, z) = (x, y, 0)$, find the column space and
 the null space, and explain geometrically why $P$ has no inverse.
 \begin{solution}
 The column space is the floor, the plane $z = 0$; the null space is the
-$z$ axis. Every vertical line is sent to a single point of the floor, so the
+$z$-axis. Every vertical line is sent to a single point of the floor, so the
 height of the original point is lost and cannot be recovered: rank $2$,
 nullity $1$, $\det P = 0$.
 \end{solution}
@@ -841,7 +835,7 @@ nonzero $2\times 2$ matrix with $N^2 = 0$ has this property.
 \begin{solution}
 $N$ sends $\hat\imath\mapsto\vec 0$ and $\hat\jmath\mapsto\hat\imath$; doing it
 twice sends everything to $\vec 0$. Column space and null space are both the
-$x$ axis. In general, $N^2 = 0$ means $N(N\vec x) = \vec 0$, so the column space
+$x$-axis. In general, $N^2 = 0$ means $N(N\vec x) = \vec 0$, so the column space
 lies inside the null space. Since $N \ne 0$, the rank is at least $1$; by
 rank--nullity, $\operatorname{rank} + \operatorname{nullity} = 2$ with
 $\operatorname{rank}\le\operatorname{nullity}$, so both are $1$, and a line
