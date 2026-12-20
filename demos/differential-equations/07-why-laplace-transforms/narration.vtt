@@ -1,43 +1,121 @@
 WEBVTT
 
-00:00.300 --> 00:03.000
-A damped spring, driven by a force.
+00:00.000 --> 00:08.500
+I want to show you this simple simulation that I put together that has a mass on a spring, but it's being influenced by an external force that oscillates back and forth.
 
-00:03.100 --> 00:07.500
-It starts at rest. The pink arrow is the cosine force.
+00:09.200 --> 00:16.880
+Now, if there was no external force and you pull out this mass and you just let it go, the spring has some kind of natural frequency that it wants to oscillate at.
 
-00:07.700 --> 00:12.300
-The teal graph wobbles at first, then settles into a steady rhythm.
+00:17.460 --> 00:24.540
+But here, when I'm adding that external force, like a wind blowing back and forth, it oscillates at a distinct, unrelated frequency.
 
-00:13.300 --> 00:16.900
-Differentiating becomes multiplying by s, minus the starting value.
+00:25.000 --> 00:29.380
+What I want you to notice is how in the beginning, you get this very irregular looking behavior.
 
-00:17.000 --> 00:19.800
-For exponentials, you can check it directly.
+00:29.380 --> 00:34.920
+It gets kind of stronger, and then weaker, and then stronger again, before eventually it settles into a rhythm.
 
-00:20.600 --> 00:23.000
-Transform the whole equation.
+00:35.600 --> 00:37.400
+What specifically is going on there?
 
-00:23.100 --> 00:25.400
-Solve for X: calculus became algebra.
+00:37.760 --> 00:46.360
+How could you mathematically analyze what exactly this weird, wibbly startup trajectory is, and could you predict how long it takes before the system hits its stride?
 
-00:26.200 --> 00:30.000
-Plot the size of X over the s plane.
+00:46.680 --> 00:51.520
+And when it does hit that stride, could you predict exactly how big the swings back and forth are?
 
-00:30.200 --> 00:35.800
-Four spikes rise. Each one is a pole, where the denominator is zero.
+00:52.560 --> 00:58.020
+One of the most powerful tools for studying systems like this and many, many others is the Laplace transform.
 
-00:36.000 --> 00:39.400
-Yellow poles sit at plus and minus two i.
+00:58.020 --> 01:05.400
+And today, I want to show you exactly how it looks to use this tool to study differential equations and analyze dynamic systems.
 
-00:39.500 --> 00:43.000
-Teal poles at minus one, plus or minus i.
+01:06.580 --> 01:10.000
+For context, this is the third chapter in a sequence all about this Laplace transform.
 
-00:43.200 --> 00:46.000
-The teal poles give a decaying wobble.
+01:10.940 --> 01:17.110
+And as a very quick recap, in the first chapter, you and I became acquainted with functions that look like e to the s times t,
 
-00:46.100 --> 00:48.500
-The yellow poles, a steady swing.
+01:17.110 --> 01:22.300
+where s is a complex number, and the output of these functions kind of spirals through the complex plane.
 
-00:48.700 --> 00:52.800
-Add them, and the white curve is the motion of the spring.
+01:22.720 --> 01:32.560
+The key concept you have to have in your mind is what engineers call the s-plane, which is the complex plane representing all possible values of this term s in the exponent.
+
+01:33.080 --> 01:41.700
+The idea is to think of each point of the plane as encoding the entire function e to the s times t, and the primary takeaway is that bigger
+
+01:41.700 --> 01:50.940
+imaginary values of s correspond to functions with more oscillation, then negative real parts reflect decay, and positive real parts reflect growth.
+
+01:51.320 --> 02:00.540
+The reason we care is that many functions in nature can be broken down into exponential pieces, so what we want is a machine that exposes how that breakdown looks.
+
+02:00.860 --> 02:06.660
+This is the key motivation for what Laplace transforms even are, and we unpacked that in some detail through the last chapter.
+
+02:07.200 --> 02:15.207
+Again, in the spirit of a quick recap, the rough way this transform looks is that it takes a function of time and translates it into a new language,
+
+02:15.207 --> 02:18.940
+turning it into a new function whose input is this complex number s.
+
+02:19.480 --> 02:30.352
+The key conclusion from last time is that if your function really can be broken into exponential pieces, then when you plot this new transformed version over the s-plane,
+
+02:30.352 --> 02:36.300
+poles in that plot correspond to the exponential pieces hiding inside the original function.
+
+02:37.940 --> 02:41.440
+Symbolically, this amounts to two key properties that I want you to remember.
+
+02:41.940 --> 02:52.874
+Number one, if you pump in an exponential function, something like e to the a times t, it transforms into one divided by s minus a, an expression which you should see in
+
+02:52.874 --> 02:57.920
+your mind's eye as a function over the s-plane with a pole above the value a.
+
+02:58.940 --> 03:01.040
+Number two, the transform is linear.
+
+03:01.620 --> 03:10.008
+What this means is if you have a scaled sum of functions and then you transform them, it's the same as applying the transform to each individual function
+
+03:10.008 --> 03:12.640
+and taking that same scaled sum of the results.
+
+03:13.080 --> 03:21.368
+So for example, if your function going in really does look like a combination of exponential terms, then what comes out looks like this sum of fractions,
+
+03:21.368 --> 03:25.160
+which you should read in an expression with multiple different poles.
+
+03:25.660 --> 03:28.760
+Each pole reflects one of those exponential pieces.
+
+03:29.968 --> 03:37.881
+These two properties alone already give you a glimpse of why this is a helpful tool for getting a qualitative sense for the dynamics of some situation.
+
+03:38.581 --> 03:47.143
+If you have some system evolving over time, and with techniques I'll show you shortly, you're able to find its Laplace transform, then when you see poles in this transform
+
+03:47.143 --> 03:51.048
+with imaginary values, that tells you, hey, there's some kind of oscillation.
+
+03:51.378 --> 04:02.938
+If those poles have negative real values, that indicates a tendency to decay towards zero, but any poles with a positive real part would indicate instability, a tendency to explode away from zero.
+
+04:03.600 --> 04:12.040
+Often when you're studying physics, you don't know immediately what function describes a dynamic system, but you do know a differential equation describing it.
+
+04:12.320 --> 04:18.000
+What's neat is that there's a way to go directly from such a differential equation to the Laplace transform of its solution.
+
+04:18.860 --> 04:29.860
+This is useful both as an intermediate step to finding an exact solution you can circle on your page, but also equally importantly, it's a meaningful representation of the system in its own right.
+
+04:31.020 --> 04:38.741
+The ability to do this is going to rely on a third key property that is worth remembering, one that explains how exactly Laplace transforms can
+
+04:38.741 --> 04:43.000
+convert differential equations into algebra, hence making them easier to solve.
