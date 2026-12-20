@@ -582,26 +582,28 @@ local Staging = {}
 Staging.__index = Staging
 I.TeacherStudentsStaging = Staging
 
---- TeacherStudentsScene's staging in a scene: `teacher` (Mortimer, height 3,
---- lower right) and three `students` (Randolphs, 0.8 of that, lower left;
---- `opts.student_colors`, by default BLUE_D, BLUE_C, BLUE_E from the left
---- as in the 2016-2019 videos), placed and looking at each other as in
---- manim. `enter`/`exit` bring them in and out; `teacher_says`,
---- `student_says`, `look_at`, `blink` and `remove_bubbles` play into the
---- scene.
+--- TeacherStudentsScene's staging in a scene: `teacher` (Mortimer, lower
+--- right) and three `students` (Randolphs, 0.8 of the teacher's height, in a
+--- row at the lower left; `opts.student_colors`, by default BLUE_D, BLUE_C,
+--- BLUE_E from the left), looking at each other as in manim. Sizes and
+--- margins are measured on the 2016-2019 videos: teacher 2.8 tall (`opts.height`),
+--- students 2.24, 0.25 from the frame's edges, 0.1 apart. `enter`/`exit`
+--- bring them in and out; `teacher_says`, `student_says`, `look_at`, `blink`
+--- and `remove_bubbles` play into the scene.
 function M.TeacherStudents(scene, opts)
   opts = opts or {}
-  local h = opts.height or 3
+  local h = opts.height or 2.8
+  local scale = opts.student_scale_factor or 0.8
   local s = setmetatable({ scene = scene, bubbles = {} }, Staging)
-  s.teacher = M.Mortimer({ height = h, color = opts.teacher_color }):to_corner(M.DR)
+  s.teacher = M.Mortimer({ height = h, color = opts.teacher_color }):to_corner(M.DR, 0.25)
   s.teacher:look(M.DL)
   s.students = M.VGroup()
   for _, color in ipairs(opts.student_colors or { M.BLUE_D, M.BLUE_C, M.BLUE_E }) do
     s.students:add(M.Randolph({ height = h, color = color }))
   end
-  s.students:arrange(M.RIGHT)
-  s.students:scale(opts.student_scale_factor or 0.8)
-  s.students:to_corner(M.DL)
+  s.students:arrange(M.RIGHT, 0.1 / scale)
+  s.students:scale(scale)
+  s.students:to_corner(M.DL, 0.25)
   s.teacher:look_at(s.students.submobjects[#s.students.submobjects].eyes)
   for _, student in ipairs(s.students.submobjects) do student:look_at(s.teacher.eyes) end
   s.creatures = M.VGroup(s.students, s.teacher)

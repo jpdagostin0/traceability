@@ -82,7 +82,7 @@ end
 return function(scene)
   scene:section('Calculus 101', { source = 7 })
   scene:clear()
-  local randy = m.Randolph():to_corner(m.DL)
+  local randy = m.Randolph({ height = 2.8 }):to_corner(m.DL, 0.25)
   scene:add(randy)
 
   -- show_you

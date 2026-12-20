@@ -124,7 +124,7 @@ fn the_staging_is_placed_like_teacher_students_scene() {
         local s = m.TeacherStudents(scene)
         local teacher, students = s:get_teacher(), s:get_students()
         print(string.format('%.2f %.2f', teacher:get_height(), students[1]:get_height()))
-        -- Corners with manim's 0.5 edge buffer.
+        -- 0.25 from the corners, as measured on the videos.
         print(string.format('%.2f %.2f %.2f', teacher:get_right()[1], teacher:get_bottom()[2], students[1]:get_left()[1]))
         print(teacher:is_flipped(), students[1]:get_color() == m.BLUE_D, students[2]:get_color() == m.BLUE_C,
           students[3]:get_color() == m.BLUE_E, teacher:get_color() == m.GREY_BROWN)
@@ -134,8 +134,8 @@ fn the_staging_is_placed_like_teacher_students_scene() {
         print(students[1].mode, students[2].mode, students[3].mode, scene:duration())
         function pipeline.draw() end
     "#);
-    assert_eq!(logs[0], "3.00 2.40");
-    assert_eq!(logs[1], "6.61 -3.50 -6.61");
+    assert_eq!(logs[0], "2.80 2.24");
+    assert_eq!(logs[1], "6.86 -3.75 -6.86");
     assert_eq!(logs[2], "true\ttrue\ttrue\ttrue\ttrue");
     assert_eq!(logs[3], "true\ttrue");
     assert_eq!(logs[4], "pondering\tplain\term\t1");

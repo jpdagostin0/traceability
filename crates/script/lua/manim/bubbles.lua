@@ -53,16 +53,16 @@ Staging.__index = Staging
 --- (Mortimer lower right, or Randolph lower left with `use_morty = false`)
 --- that says and thinks things and changes mode, as 3Blue1Brown's scenes do
 --- with `self.say`, `self.think` and `self.change_mode`. `opts.height`
---- (3, manim's), `opts.color`. The creature is `staging.pi_creature`; add it
---- yourself (manim adds it in `setup`).
+--- (2.8, as measured on the videos), `opts.color`. The creature is
+--- `staging.pi_creature`; add it yourself (manim adds it in `setup`).
 function M.PiCreatureScene(scene, opts)
   opts = opts or {}
-  local h = opts.height or 3
+  local h = opts.height or 2.8
   local creature
   if opts.use_morty == false then
-    creature = M.Randolph({ height = h, color = opts.color }):to_corner(M.DL)
+    creature = M.Randolph({ height = h, color = opts.color }):to_corner(M.DL, 0.25)
   else
-    creature = M.Mortimer({ height = h, color = opts.color }):to_corner(M.DR)
+    creature = M.Mortimer({ height = h, color = opts.color }):to_corner(M.DR, 0.25)
   end
   return setmetatable({ scene = scene, pi_creature = creature }, Staging)
 end
