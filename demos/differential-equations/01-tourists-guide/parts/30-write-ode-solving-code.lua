@@ -61,11 +61,17 @@ return function(scene)
     end
     lines:add(mob)
   end
-  local top = 3.6
+  -- One \texttt advance is 0.525 em (0.25 units at this size): lines are
+  -- placed by their centres from the character count, since a TexText's
+  -- box is narrower than its typewriter ink (left edges drifted apart).
+  -- Blank lines take half a line.
+  local advance, pitch = 0.525 * 0.25, 0.275
+  local y = 3.75
   for i, mob in ipairs(lines.submobjects) do
-    local indent = CODE[i][1]
-    mob:move_to(m.vec(0, top - (i - 1) * 0.255, 0), m.UP)
-    mob:align_to(m.vec(-6.5 + indent * 0.6, 0, 0), m.LEFT)
+    local indent, text = CODE[i][1], CODE[i][2]
+    local cx = -6.5 + indent * 0.6 + #text:gsub('  +', ' ') * advance / 2
+    mob:move_to(m.vec(cx, y, 0), m.UP)
+    y = y - (text == '' and pitch / 2 or pitch)
   end
   local shown = 0
   local t0 = scene.time
