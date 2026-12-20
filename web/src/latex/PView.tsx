@@ -1,7 +1,8 @@
-import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { memo, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { useEngine, useEngineState } from '../engine/react';
 import type { EngineState, StillOptions, ViewSpec } from '../engine/types';
-import { cachedStill, requestStill, stillKey, stillSize } from './stills';
+import { FigureSceneReady } from './figureScene';
+import { cachedStill, requestStill, sameView, stillKey, stillSize } from './stills';
 import { resolveView, type ViewKeys } from './view';
 
 /** How long a figure waits for scene revisions or resizes to settle before rendering again. */
@@ -93,17 +94,21 @@ export const PView = memo(function PView({ keys: source }: { keys: string }) {
   const revision = useEngineState(selectRevision);
   const keys = useMemo(() => JSON.parse(source) as ViewKeys, [source]);
   const cameraKeys = useEngineState(selectCameraKeys);
+  const sceneReady = useContext(FigureSceneReady);
   // Missing camera keys follow the script's camera keyframes, else take the
-  // camera the view had when the figure was laid out, not every later move.
+  // camera the view had when the figure's scene was shown, not every later
+  // move.
   const spec = useMemo(
     () => resolveView(keys, engine.getState().camera, engine.keyframedCamera),
-    [keys, engine, cameraKnown, cameraKeys],
+    [keys, engine, cameraKnown, cameraKeys, sceneReady],
   );
   const box = useRef<HTMLDivElement>(null);
   const width = useWidth(box);
-  const size = width > 0 ? stillSize(width) : null;
+  // Nothing is rendered before the figure's scene is on the engine.
+  const size = width > 0 && sceneReady ? stillSize(width) : null;
   const { shown, key } = useStill(spec, size, revision);
   const current = shown?.key === key;
+  const standIn = shown?.url !== undefined && key !== null && (current || sameView(shown.key, key));
   const state = !current ? 'loading' : shown?.error !== undefined ? 'error' : 'ready';
 
   return (
@@ -125,16 +130,14 @@ export const PView = memo(function PView({ keys: source }: { keys: string }) {
         engine.showView(spec);
       }}
     >
-      {shown?.url !== undefined && (
-        <img className={`tex-pview-image${current ? '' : ' is-stale'}`} src={shown.url} alt="" draggable={false} />
-      )}
+      {standIn && <img className={`tex-pview-image${current ? '' : ' is-stale'}`} src={shown.url} alt="" draggable={false} />}
       {shown?.error !== undefined && current && (
         <div className="tex-pview-error" role="note">
           <i className="bi bi-exclamation-triangle" aria-hidden />
           <span>The view could not be rendered: {shown.error}</span>
         </div>
       )}
-      {shown?.url === undefined && state !== 'error' && (
+      {!standIn && state !== 'error' && (
         <div className="tex-pview-placeholder" aria-hidden>
           <span className="spinner-border spinner-border-sm" />
         </div>

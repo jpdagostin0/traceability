@@ -1,6 +1,15 @@
 import type { Engine, StillOptions, ViewSpec } from '../engine/types';
 import { aspect } from './view';
 
+/**
+ * Whether a still rendered under `shown` may stand in (dimmed) while the one
+ * for `key` renders: the same time and camera, only the size or the scene
+ * revision differ. A still of another view would show the wrong picture.
+ */
+export function sameView(shown: string, key: string): boolean {
+  return shown.split('|')[0] === key.split('|')[0];
+}
+
 /** Stills kept as object URLs; the oldest are revoked beyond this. */
 const capacity = 24;
 

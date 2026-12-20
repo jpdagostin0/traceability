@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useEngine } from "../engine/react";
 import { AnchorSeek } from "../latex/AnchorChip";
+import { FigureSceneReady } from "../latex/figureScene";
 import { withUnplacedProblems } from "../latex/anchors";
 import { GraphicSource } from "../latex/Graphic";
 import { Typeset } from "../latex/Typeset";
@@ -129,13 +130,19 @@ export function Reader({ chapter }: { chapter: Chapter }) {
     [content]
   );
 
+  // The key of the scene the lease has shown (or given up on): figures
+  // render once it is this chapter's.
+  const [shownScene, setShownScene] = useState<string | null>(null);
+  const sceneKey = content ? chapterScene(chapter, content).key : null;
   useEffect(() => {
     if (!content) return;
+    const scene = chapterScene(chapter, content);
     engineLease
-      .show(engine, chapterScene(chapter, content))
+      .show(engine, scene)
       .catch((e: unknown) =>
         console.warn(`demos/${chapter.slug}:`, errorMessage(e))
-      );
+      )
+      .finally(() => setShownScene(scene.key));
   }, [engine, chapter, content]);
 
   useEffect(() => {
@@ -180,7 +187,9 @@ export function Reader({ chapter }: { chapter: Chapter }) {
             <GraphicSource value={resolveImage}>
               <ProblemSource value={problems}>
                 <AnchorSeek value={follow.seek}>
-                  <Typeset source={tex} />
+                  <FigureSceneReady.Provider value={sceneKey !== null && shownScene === sceneKey}>
+                    <Typeset source={tex} />
+                  </FigureSceneReady.Provider>
                 </AnchorSeek>
               </ProblemSource>
             </GraphicSource>
