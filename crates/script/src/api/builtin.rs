@@ -199,6 +199,11 @@ const MODULES: &[(&str, &str, &str)] = &[
         include_str!("../../lua/manim/curved_arrow.lua"),
     ),
     (
+        "manim.complex_graph",
+        "manim/complex_graph.lua",
+        include_str!("../../lua/manim/complex_graph.lua"),
+    ),
+    (
         "manim.faceted_surface",
         "manim/faceted_surface.lua",
         include_str!("../../lua/manim/faceted_surface.lua"),

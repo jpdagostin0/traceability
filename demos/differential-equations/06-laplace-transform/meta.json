@@ -3,7 +3,7 @@
   "series": "differential-equations",
   "order": 6,
   "summary": "The Laplace transform F(s) = ∫₀^∞ f(t)e^{-st} dt turns a function made of exponentials e^{at} into one with poles at s = a, so the exponentials in f show up as spikes over the s-plane.",
-  "description": "Turning, shrinking arrows add up into a path that spirals to a point; then a surface over the complex s-plane rises into spikes, one for e^{-t}, two for cos 2t and three for their sum, seen from above at the end.",
+  "description": "A port of the video: e to the s t over the s-plane, cos t as two rotating exponentials, the integral of e^{-st} as averages over unit intervals added tip to tail, and |F(s)| over the s-plane with poles above the exponents hidden in f.",
   "level": "intermediate",
   "sources": [
     {
@@ -21,5 +21,6 @@
   },
   "thumbnail": {
     "time": 31
-  }
+  },
+  "narration": "video"
 }

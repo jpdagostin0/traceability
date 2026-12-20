@@ -1,6 +1,8 @@
 % Adapted from 3Blue1Brown's "But what is a Laplace Transform?" (scenes in
-% _2025/laplace/main_equations.py and integration.py of
-% github.com/3b1b/videos). CC BY-NC-SA 4.0, see demos/LICENSE.
+% _2025/laplace/main_equations.py, integration.py, exponentials.py and
+% main_supplements.py of github.com/3b1b/videos). The scene (parts/) is a
+% port of the video's scenes and narration.vtt is the video's captions
+% retimed onto it. CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 \usepackage{amssymb}
@@ -23,6 +25,10 @@ turning arrows, derives the transforms of $e^{at}$, $\cos\omega t$ and
 $\sin\omega t$, and explains why a function made of exponentials turns into
 a function with poles.
 \end{abstract}
+
+The scene beside the text is a port of the video, narrated with its
+captions: it builds the transform piece by piece, with $s = 0.2 + i$,
+$f(t) = 1$, $e^{1.5t}$ and $\cos t$ as its examples.
 
 \section{What we want from a transform}\label{sec:goal}
 In the previous chapter, a spring released from rest moved like
@@ -79,10 +85,10 @@ integral as a sum of many tiny arrows $e^{-st}\,dt$, laid tip to tail
 of $e^{-st}$: it starts at $1$, turns steadily clockwise, and shrinks. Laid
 end to end, arrows that turn at a constant rate trace a circle; arrows that
 also shrink trace a spiral that winds into a single point. That point is
-the value of the integral. For $s = 0.3 + i$,
+the value of the integral. For $s = 0.2 + i$,
 \begin{equation}\label{eq:spiral-value}
-  \frac{1}{s} = \frac{1}{0.3 + i} = \frac{0.3 - i}{1.09}
-  \approx 0.275 - 0.917\,i,
+  \frac{1}{s} = \frac{1}{0.2 + i} = \frac{0.2 - i}{1.04}
+  \approx 0.192 - 0.962\,i,
 \end{equation}
 and the spiral in the scene closes in on exactly that point
 (Figure~\ref{fig:limit}). The same picture shows what goes wrong for
@@ -91,19 +97,19 @@ forever (pure rotation) or spirals outward, and the sum has no limit.
 
 \begin{figure}
   \centering
-  \pview[time=6, width=0.8]
-  \caption{The integrand $e^{-st}$ (gold) for $s = 0.3 + i$ turns and
-    shrinks. Its running integral (teal) adds these arrows tip to tail; the
-    small gold arrow at the tip is a shortened copy of the integrand, the
-    path's velocity.}
+  \pview[time=921, width=0.8]
+  \caption{The integrand $e^{-st}$ for $s = 0.2 + i$ spirals inwards (upper
+    right). Its average over each unit interval $[n, n + 1]$ is an arrow, and
+    the arrows added tip to tail (lower right) spiral into the integral.}
   \label{fig:spiral}
 \end{figure}
 
 \begin{figure}
   \centering
-  \pview[time=12.5, width=0.8]
+  \pview[time=1170, width=0.8]
   \caption{The spiral ends at $1/s$: the value of
-    $\int_0^\infty e^{-st}\,dt$.}
+    $\int_0^\infty e^{-st}\,dt$. Its size, plotted above $s$, is the graph
+    of $|1/s|$ on the half-plane where the integral converges.}
   \label{fig:limit}
 \end{figure}
 
@@ -133,10 +139,10 @@ plane except one point, and that point is the exponent $a$.
 
 \begin{figure}
   \centering
-  \pview[time=19, width=0.8]
-  \caption{$|F(s)|$ for $f(t) = e^{-t}$, height smoothly capped: one pole at
-    $s = -1$. The integral converges right of the white line
-    $\operatorname{Re} s = -1$. The inset graphs $f(t)$.}
+  \pview[time=1519, width=0.8]
+  \caption{$|F(s)|$ for the scene's example $f(t) = e^{1.5t}$, coloured by the
+    direction of $F(s)$: one pole, at $s = 1.5$. For $e^{-t}$ the picture is
+    the same with the pole moved to $-1$.}
   \label{fig:pole}
 \end{figure}
 
@@ -197,25 +203,26 @@ $\int_0^\infty (e^{-t} + \cos 2t)e^{-t}\,dt$ directly.
 
 \begin{figure}
   \centering
-  \pview[time=26, width=0.8]
-  \caption{$f(t) = \cos 2t$: two poles, at $s = \pm 2i$ on the imaginary
-    axis.}
+  \pview[time=516, width=0.8]
+  \caption{$f(t) = \cos t$: two poles, at $s = \pm i$ on the imaginary
+    axis ($\cos 2t$ moves them to $\pm 2i$).}
   \label{fig:cos}
 \end{figure}
 
 \begin{figure}
   \centering
-  \pview[time=31.5, width=0.8]
-  \caption{$f(t) = e^{-t} + \cos 2t$: the transform is the sum of the two
-    previous ones, and the surface has all three poles.}
+  \pview[time=425, width=0.8]
+  \caption{A function made of five exponential pieces: its transform is the
+    sum of their transforms, and the surface has a pole above each
+    exponent.}
   \label{fig:sum}
 \end{figure}
 
 \begin{figure}
   \centering
-  \pview[time=37, width=0.8]
-  \caption{From above, the poles are the exponents of $f$: $-1$ on the
-    real axis, $\pm 2i$ on the imaginary axis.}
+  \pview[time=443, width=0.8]
+  \caption{From above, the poles sit over the exponents of $f$, marked by
+    their exponential pieces.}
   \label{fig:top}
 \end{figure}
 

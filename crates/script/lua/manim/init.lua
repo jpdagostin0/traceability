@@ -26,7 +26,7 @@ for _, part in ipairs({
   'full_screen_fade_rectangle', 'match', 'cylinder', 'stream_lines', 'temperature_to_color',
   'show_increasing_subsets', 'dashed_vmobject', 'frame_time', 'underline',
   'change_decimal_to_value', 'pendulum', 'fourier_circles_scene', 'glow_dot', 'complex_plane',
-  'spring_mass',
+  'spring_mass', 'complex_graph',
 }) do
   require('manim.' .. part)
 end

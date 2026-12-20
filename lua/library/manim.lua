@@ -1472,6 +1472,30 @@ function m.Torus(opts) end
 ---@param opts? { resolution?: integer|integer[], normal_nudge?: number, stroke_color?: manim.Color, color?: manim.Color, stroke_width?: number, stroke_opacity?: number }
 ---@return manim.Mobject
 function m.SurfaceMesh(surface, opts) end
+---|F(s)| as a surface over the complex plane `plane`, coloured by the phase
+---of F(s) (the 2025 Laplace videos' get_complex_graph): `func(x, y)` returns
+---F(x + iy)'s real and imaginary parts. A Group of the surface (`[1]`,
+---`.graph`) and its SurfaceMesh (`[2]`, `.mesh`). `min_real` cuts the domain,
+---`max_height` (6) softly caps poles, `z_scale` stretches heights.
+---@param plane manim.Mobject
+---@param func fun(x: number, y: number): number, number
+---@param opts? { min_real?: number, pole_buff?: number, color_by_phase?: boolean, opacity?: number, resolution?: integer|integer[], saturation?: number, luminance?: number, mesh_resolution?: integer|integer[]|false, mesh_stroke_style?: { color?: manim.Color, width?: number, opacity?: number }, max_height?: number|false, z_scale?: number, x_range?: number[], y_range?: number[], color?: manim.Color }
+---@return manim.Mobject
+function m.get_complex_graph(plane, func, opts) end
+---The colour of `re + i im` by its phase (hue = angle / tau), saturation and
+---luminance 0.5 by default.
+---@param re number
+---@param im number
+---@param sat? number
+---@param lum? number
+---@return number[]
+function m.z_to_color(re, im, sat, lum) end
+---HSL (each 0..1) to an `{ r, g, b }` colour.
+---@param h number
+---@param s number
+---@param l number
+---@return number[]
+function m.hsl_to_rgb(h, s, l) end
 ---A vector from the origin to `func(t)` while its tip draws the curve
 ---(2015 KA playground's VectorDraw), t from `t_min` (0) to `t_max` (10) over
 ---`run_time` (7). The vector and curve stay drawn afterwards.
