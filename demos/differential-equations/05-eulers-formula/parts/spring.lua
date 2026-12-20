@@ -54,6 +54,20 @@ function S.run(scene, st, seconds, anims)
   st.elapsed = t0 + seconds
 end
 
+--- `run` for several springs at once.
+function S.run_many(scene, list_of_st, seconds, anims)
+  local list = {}
+  for _, st in ipairs(list_of_st) do
+    local f = m.spring_motion({ x0 = st.x.value, v0 = st.v.value, k = st.k, mu = st.mu })
+    list[#list + 1] = m.UpdateFromAlphaFunc(st.x, function(tr, a) tr:set_value((f(a * seconds))) end,
+      { run_time = seconds, rate_func = m.linear })
+    list[#list + 1] = m.UpdateFromAlphaFunc(st.v, function(tr, a) tr:set_value(select(2, f(a * seconds))) end,
+      { run_time = seconds, rate_func = m.linear })
+  end
+  for _, a in ipairs(anims or {}) do list[#list + 1] = a end
+  scene:play(unpack(list))
+end
+
 --- Moves the paused mass to `x` (velocity 0), with `anims`.
 function S.set_x(scene, st, x, anims, opts)
   local list = { m.ChangeValue(st.x, x, opts), m.ChangeValue(st.v, 0, opts) }
