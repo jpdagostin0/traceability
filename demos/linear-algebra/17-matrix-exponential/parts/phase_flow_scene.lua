@@ -63,10 +63,10 @@ function F.play(scene, matrix, run_time, opts)
     local e = E()
     local g = m.VGroup()
     local t = slow * (m.frame_time(t0) - t0)
-    g:add(m.DecimalNumber(t, { num_decimal_places = 1, color = m.YELLOW }):match_height(label[3]):move_to(label[3]))
+    g:add(m.DecimalNumber(t, { num_decimal_places = 2, color = m.YELLOW }):match_height(label[3]):move_to(label[3]))
     local flat = { e[1][1], e[1][2], e[2][1], e[2][2] }
     for i, v in ipairs(flat) do
-      g:add(m.DecimalNumber(v, { num_decimal_places = 1 }):match_height(brackets:get_entries()[i]):move_to(brackets:get_entries()[i]))
+      g:add(m.DecimalNumber(v, { num_decimal_places = 2 }):match_height(brackets:get_entries()[i]):move_to(brackets:get_entries()[i]))
     end
     return g
   end)
