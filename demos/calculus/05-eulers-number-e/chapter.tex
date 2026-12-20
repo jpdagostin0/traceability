@@ -3,6 +3,10 @@
 % github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes
 % and narration.vtt is the video's captions retimed onto it.
 % CC BY-NC-SA 4.0, see demos/LICENSE.
+%
+% Each passage starts with \atsection{<timeline section>}, so the reader
+% scrolls it into view while the scene plays that section. Figure times are
+% scene seconds, checked against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -13,143 +17,454 @@
 \begin{document}
 \maketitle
 
-\section{Growth proportional to size}\label{sec:proportional}
-Imagine a population of bacteria that doubles every day, with $M(t) = 2^t$
-grams after $t$ days. How fast is it growing at a given moment? Using the
-definition from Chapter~2,
-\begin{equation}\label{eq:ratio}
-  \frac{dM}{dt} = \frac{2^{t + dt} - 2^t}{dt} = 2^t \cdot \frac{2^{dt} - 1}{dt} .
-\end{equation}
-The factor $2^t$ came out of the fraction because $2^{t + dt} = 2^t\,2^{dt}$,
-the defining property of exponentials. The remaining factor does not involve
-$t$ at all. As $dt$ shrinks it settles to a constant:
-\begin{align*}
-  \frac{2^{0.1} - 1}{0.1} &= 0.7177, &
-  \frac{2^{0.01} - 1}{0.01} &= 0.6956, \\
-  \frac{2^{0.001} - 1}{0.001} &= 0.6934, &
-  &\ldots \;\to\; 0.693147\ldots
-\end{align*}
-So $\frac{d}{dt}2^t \approx 0.6931 \cdot 2^t$: the growth rate is the size
-itself times a fixed constant. A population twice as large grows twice as
-fast, which is exactly what we expect when every gram of bacteria reproduces
-at the same pace.
+\atsection{Opening quote}
+``Who has not been amazed to learn that the function $y = e^x$, like a
+phoenix rising again from its own ashes, is its own derivative?'' asked
+François le Lionnais. This chapter explains what that sentence means,
+why it is true, and why it makes $e$ the natural base for every exponential
+function.
 
-On the graph, the slope of the tangent at any point is $0.6931$ times the
-height of that point. The scene shrinks a secant from a one-day step to a
-tiny $dt$, then labels the height $2^3$ at $t = 3$ and the slope
-$2^3(0.6931\ldots)$; as $t$ moves, both change but their ratio stays at
-$0.6931$ (Figure~\ref{fig:two}).
+\section{A doubling population}\label{sec:population}
+\atsection{Derivatives of exponentials?}
+
+The derivative formulas so far covered powers, trigonometric functions and
+their combinations. A very important family is missing: exponentials, such
+as $2^x$ or $7^x$. Working out their derivatives will also show why $e^x$ is,
+arguably, the most important exponential of all.
+
+\atsection{A doubling population}
+For intuition, focus on $2^t$, and think of the input $t$ as a time in days
+and the output as the size of a population that doubles every day.
+
+\atsection{Population mass}
+A population of individuals grows in jumps, one newborn at a time, while
+$2^t$ changes continuously. So think of $2^t$ as the total \emph{mass} of the
+population, measured in units of one individual's mass: we write
+$M(t) = 2^t$.
+
+\begin{figure}
+  \centering
+  \pview[time=59, width=0.8]
+  \caption{The doubling population measured by its mass,
+    $M(t) = 2^t$: after six days, a grid of $2^6 = 64$ creatures.}
+  \label{fig:population}
+\end{figure}
+
+\atsection{Counting days}
+At $t = 0$ the mass is $2^0 = 1$, one individual. After one day it is $2^1 =
+2$, after two days $2^2 = 4$, and it keeps doubling every day.
+
+\atsection{dM/dt?}
+The derivative $dM/dt$ is the rate at which the mass grows: a tiny change in
+mass divided by the tiny change in time that produced it.
+
+\atsection{Growth over one day}
+Start with the change over a whole day. Between day $3$ and day $4$ the mass
+grows from $8$ to $16$: $8$ new units of mass in one day. That rate equals
+the mass at the start of the day. Between day $4$ and day $5$ it grows from
+$16$ to $32$, a rate of $16$ per day, again the mass at the start of the
+day. In general,
+\begin{equation*}
+  \frac{2^{t + 1} - 2^t}{1} = 2^t ,
+\end{equation*}
+so the growth over a full day equals the population at the start of that
+day.
+
+\atsection{Tempting...}
+It is tempting to conclude that the derivative of $2^t$ is $2^t$ itself.
+That points in the right direction, but it is not quite right. The
+comparison was over a whole day, between $2^{t+1}$ and $2^t$; a derivative
+asks about smaller and smaller changes: the growth over a tenth of a day, a
+hundredth of a day, a billionth of a day. (This is why we chose to measure
+mass: a tiny change in mass over a tiny fraction of a day makes sense, while
+a tiny change in a head count does not.) What we need is
+\begin{equation}\label{eq:quotient}
+  \frac{dM}{dt} = \frac{2^{t + dt} - 2^t}{dt}
+\end{equation}
+for a tiny $dt$: the change in the function per unit time, looked at very
+narrowly around one moment instead of over a full day.
+
+\begin{figure}
+  \centering
+  \pview[time=195, width=0.8]
+  \caption{Instead of the growth over a whole day, the derivative asks for
+    $\frac{2^{t + dt} - 2^t}{dt}$ with a tiny $dt$: how much the mass
+    grows in a sliver of a day, per unit of time.}
+  \label{fig:tempting}
+\end{figure}
+
+\atsection{No clear picture}
+It would be lovely to have a geometric picture from which the derivative of
+$2^t$ simply pops out, a diagram in which one could point to a single piece
+and say: that is $d(2^t)/dt$. There does not seem to be one. The exploration
+that follows is still playful, but the play is with numerical patterns
+rather than visual ones.
+
+
+\section{The mystery constant}\label{sec:constant}
+\atsection{The ratio for 2^t}
+
+Look closely at $2^{t + dt}$.
+
+\atsection{Additive to multiplicative}
+The central property of exponentials is that a sum in the exponent becomes a
+product: $2^{t + dt} = 2^t \cdot 2^{dt}$. This is what lets exponentials
+translate additive ideas, such as small steps in time, into multiplicative
+ones, such as rates and ratios.
+
+\atsection{Factoring out 2^t}
+After that step, $2^t$ factors out of \eqref{eq:quotient}:
+\begin{equation}\label{eq:factor}
+  \frac{2^{t + dt} - 2^t}{dt} = 2^t \cdot \frac{2^{dt} - 1}{dt} .
+\end{equation}
+
+\atsection{As dt approaches 0}
+The derivative of $2^t$ is whatever this expression approaches as $dt \to 0$.
+
+\atsection{Who cares?}
+That might look like a minor rearrangement.
+
+\atsection{Independent of t}
+It is not. All of the $dt$-dependence now sits in the second factor,
+$(2^{dt} - 1)/dt$, and that factor does not involve $t$ at all: it does not
+depend on the moment where we started.
+
+\atsection{Small values of dt}
+So we can study it with a calculator, plugging in smaller and smaller values
+of $dt$:
+\begin{center}
+\begin{tabular}{c|cccc}
+  $dt$ & $1$ & $0.1$ & $0.01$ & $0.001$ \\
+  \hline
+  $\dfrac{2^{dt} - 1}{dt}$ & $1$ & $0.7177$ & $0.6956$ & $0.6934$
+\end{tabular}
+\end{center}
+The values settle on a specific number, about $0.6931$; the scene's calculator
+takes $dt = 0.0000001$ and shows $0.6931472$.
+
+\begin{figure}
+  \centering
+  \pview[time=331, width=0.8]
+  \caption{The derivative of $2^t$ with the exponential property applied:
+    $2^t$ factors out, and the remaining ratio
+    $\frac{2^{dt} - 1}{dt}$, computed with $dt = 0.0000001$, is
+    $0.6931472\ldots$}
+  \label{fig:ratio}
+\end{figure}
+
+\atsection{Some constant}
+Never mind for now why that number; the point is that it is a constant.
+
+\atsection{Proportional to itself}
+Unlike for the other functions we have differentiated, everything that
+depends on $dt$ is separate from the value of $t$, so
+\begin{equation}\label{eq:two}
+  \frac{d}{dt}\,2^t = 2^t \cdot (0.6931\ldots) :
+\end{equation}
+the derivative of $2^t$ is $2^t$ itself, multiplied by a constant.
+
+\atsection{The graph of 2^t}
+That fits what we saw: over a full day the rate looked like the function
+itself, and over much smaller time scales it turns out to be not equal, but
+proportional, to the function, with the peculiar constant $0.6931\ldots$.
+
+\atsection{Slope = 2^t (0.6931...)}
+On the graph of $2^t$, the slope of the tangent at any point is $0.6931$ times
+the height of that point. At $t = 3$ the height is $2^3 = 8$ and the slope
+is $8 \cdot 0.6931 \approx 5.545$; as $t$ slides along, height and slope both
+change, but their ratio stays fixed.
 
 \begin{figure}
   \centering
   \pview[time=392, width=0.8]
-  \caption{The graph of $2^t$ with its tangent at $t = 3$: height $2^3 = 8$,
-    slope $2^3 \cdot 0.6931 = 5.545$.}
-  \label{fig:two}
+  \caption{The graph of $M(t) = 2^t$ with its tangent line near $t = 3$,
+    whose slope is $0.6931\ldots$ times the height of the graph there.}
+  \label{fig:graph-two}
 \end{figure}
 
-\textbf{Worked example.} At $t = 3$ days the population is $8$\,g and grows at
-$8 \cdot 0.6931 = 5.545$\,g per day. The same mass doubles in one more day,
-to $16$\,g, but at no single moment does it grow at $8$\,g per day: the
-growth rate starts below that and ends above it.
+\textbf{Worked example.} At $t = 3$ days the population has mass $8$ and
+grows at $8 \cdot 0.6931 \approx 5.545$ units per day. It still reaches $16$
+a day later, but at no single moment does it grow at $8$ per day: the rate
+starts below that ($5.5$) and ends above it ($11.1$), averaging $8$.
 
-\section{Other bases}\label{sec:bases}
-Nothing in \eqref{eq:ratio} depended on the base being $2$. For any base
-$a > 0$,
-\begin{equation}\label{eq:general}
-  \frac{d}{dt}\,a^t = a^t \cdot \lim_{dt \to 0} \frac{a^{dt} - 1}{dt} .
-\end{equation}
-Numerically, with $dt = 0.001$, the constant is $1.0992$ for $a = 3$, and
-$2.0816$ for $a = 8$ (both still slightly above their limits $1.0986$ and
-$2.0794$). Two observations: the constant grows with the base, and the
-constant for $8$ is exactly three times that for $2$. That is no accident:
-$8^t = 2^{3t}$, so by the chain rule its derivative is $3 \cdot 0.6931 \cdot
-8^t$.
+\pgproblem{colony-rate}
+
+\atsection{The constant for 3^t}
+Nothing about the base $2$ was special. For $3^t$ the same exponential
+property gives
+\begin{equation*}
+  \frac{d}{dt}\,3^t = 3^t \cdot \lim_{dt \to 0}\frac{3^{dt} - 1}{dt}
+  = 3^t \cdot (1.0986\ldots) ,
+\end{equation*}
+again the function times a constant, this time $1.0986\ldots$ (with $dt =
+0.001$ the calculator shows $1.0992$).
 
 \begin{figure}
   \centering
-  \pview[time=424, width=0.8]
-  \caption{For base $3$ the constant is $1.0986\ldots$: the derivative of
-    $3^t$ is $3^t$ times it.}
+  \pview[time=416, width=0.8]
+  \caption{For base $3$ the same computation gives a constant of
+    $1.0986123\ldots$: $\frac{dM}{dt}(t) = 3^t(1.0986123\ldots)$.}
   \label{fig:three}
 \end{figure}
 
-\section{The base $e$}\label{sec:e}
-The constant is $0.69$ for base $2$ and $1.10$ for base $3$, so somewhere
-between them is a base whose constant is exactly $1$, for which the slope of
-the graph \emph{equals} its height everywhere.
+\atsection{The constant for 8^t}
+Try other bases and look for a pattern. Plug a tiny number into
+$(8^{dt} - 1)/dt$ and the constant for $8^t$ comes out near $2.0794$.
+
+\atsection{Eight is three times two}
+You might notice that $2.0794$ is exactly three times $0.6931$. That is no
+coincidence, since $8 = 2^3$. So the constants are not random, but what is
+the pattern? What does $2$ have to do with $0.6931$, or $8$ with $2.0794$?
+
+\begin{figure}
+  \centering
+  \pview[time=484, width=0.8]
+  \caption{$\frac{d(2^t)}{dt} = 2^t(0.6931\ldots)$ and
+    $\frac{d(8^t)}{dt} = 8^t(2.0794\ldots)$: the second constant is exactly
+    three times the first. Why?}
+  \label{fig:eight}
+\end{figure}
+
+\pgproblem{difference-quotient}
+
+\section{The number $e$}\label{sec:e}
+\atsection{A base with constant 1?}
+
+The question that will explain the mystery constants is a different one: is
+there a base for which the constant is exactly $1$, so that the derivative of
+$a^t$ is not just proportional to $a^t$ but equal to it? Since the constant is
+$0.69$ for base $2$ and $1.10$ for base $3$, such a base would lie between
+$2$ and $3$. And there is one: the number $e \approx 2.71828$.
+
+\atsection{Like asking why pi}
+It is not that $e$ happens to show up here; this property is, in a sense,
+what \emph{defines} $e$. Asking why $e$ of all numbers has this property is a
+little like asking why $\pi$ of all numbers is the ratio of a circle's
+circumference to its diameter. That is what the number is.
+
+Other descriptions of the same number exist and agree with this one. The
+best known comes from compound interest: $e = \lim_{n \to \infty}(1 +
+\frac1n)^n$, the growth of one unit of money over a year at $100\%$ interest
+compounded $n$ times. Monthly compounding gives $(1 + \frac1{12})^{12}
+\approx 2.6130$, compounding a thousand times gives $2.7169$, and the values
+creep up towards $2.71828\ldots$ Chapter~11 meets a third description, the
+series $1 + 1 + \frac1{2!} + \frac1{3!} + \cdots$.
 
 \begin{quote}
 \textbf{Definition.} The number $e$ is the base for which
-$\displaystyle\lim_{dt \to 0} \frac{e^{dt} - 1}{dt} = 1$. Equivalently, $e$
-is the base for which
-\begin{equation*}
-  \frac{d}{dt}\, e^t = e^t .
-\end{equation*}
+$\displaystyle\lim_{dt \to 0} \frac{e^{dt} - 1}{dt} = 1$; equivalently, the
+base for which
+\begin{equation}\label{eq:e}
+  \frac{d}{dt}\,e^t = e^t .
+\end{equation}
 Its value is $e = 2.718281828\ldots$
 \end{quote}
 
-The scene shows this on the graph of $e^t$: at $t = 1$ the slope is $e^1$,
-the height, and at $t = 2$ it is $e^2$. Another way to see it: from the point
-on the graph, go back $1$ unit in $t$ along the tangent. The tangent drops by
-its slope. For base $2$ the drop is only $0.6931$ of the height; for base $e$ it
-is the full height, so the tangent at every point meets the $t$-axis exactly
-one unit to the left (Figure~\ref{fig:e}).
+\atsection{The constant for e^t}
+The calculator confirms it: $(e^{0.001} - 1)/0.001 \approx 1.0005$, and
+smaller $dt$ give values closer still to $1$. Every exponential function is
+proportional to its own derivative; $e$ alone makes the constant of
+proportionality $1$.
+
+\atsection{Slope equals height}
+On the graph of $e^t$ this means that the slope of the tangent line at any
+point equals the height of that point above the horizontal axis: at $t = 1$
+the slope is $e^1$, at $t = 2$ it is $e^2$.
 
 \begin{figure}
   \centering
-  \pview[time=555, width=0.8]
-  \caption{For $e^t$ at $t = 1$ the slope equals the height, $e$.}
+  \pview[time=552, width=0.8]
+  \caption{The graph of $e^t$: at every point the slope of the tangent
+    equals the height, here slope $= e^1$ at $t = 1$.}
   \label{fig:e}
 \end{figure}
 
-This is a definition by property, not a formula, and other descriptions give
-the same number. One of them is
-$e = \lim_{n \to \infty}\bigl(1 + \tfrac1n\bigr)^n$ (compound interest:
-$\bigl(1 + \tfrac{1}{12}\bigr)^{12} = 2.6130$,
-$\bigl(1 + \tfrac{1}{1000}\bigr)^{1000} = 2.7169$). Another is the series
-$1 + 1 + \tfrac{1}{2!} + \tfrac{1}{3!} + \cdots$, which Chapter~11 obtains
-from Taylor series.
+A consequence: following the tangent at $t = a$ back one unit in $t$
+lowers it by its slope, which equals the height, so every tangent to $e^t$
+meets the $t$-axis exactly one unit to the left of its point of tangency.
+
+\pgproblem{tangent-crossing}
+
+\pgproblem{e-linear-estimate}
 
 \section{Every exponential is $e^{ct}$}\label{sec:ect}
-Now return to $2^t$. Since $e^t$ takes every positive value, there is a
-number $c$ with $e^c = 2$. It is called the \emph{natural logarithm} of $2$,
-$c = \ln 2$. Then
+\atsection{The chain rule}
+
+The existence of such a function explains the mystery constants, because it
+gives another way to write every function that is proportional to its own
+derivative. The key is the chain rule. What is the derivative of
+$e^{3t}$? Differentiate the outer function, which for $e$ gives back itself,
+and multiply by the derivative of the inner function $3t$, the constant $3$:
 \begin{equation*}
-  2^t = \bigl(e^{\ln 2}\bigr)^t = e^{(\ln 2)\,t},
+  \frac{d}{dt}\,e^{3t} = 3\,e^{3t} .
 \end{equation*}
-and the chain rule gives
-\begin{equation}\label{eq:ln}
-  \frac{d}{dt}\,e^{ct} = c\,e^{ct},
-  \qquad
-  \frac{d}{dt}\,2^t = (\ln 2)\,2^t .
-\end{equation}
-So the mysterious constant $0.693147\ldots$ is $\ln 2$, the constant for base
-$3$ is $\ln 3 = 1.0986$, and in general the constant in \eqref{eq:general} is
-$\ln a$. The scene writes $2^t = e^{\ln(2)t}$ and takes its derivative,
-$\ln(2)\,2^t$ (Figure~\ref{fig:back}).
+
+\atsection{Chain rule intuition, chapter 4}
+Instead of applying the rule blindly, this is a chance to rehearse the
+picture behind it from Chapter~4.
+
+\atsection{Nudging t, 3t and e^(3t)}
+Draw three number lines holding $t$, $3t$ and $e^{3t}$. A nudge $dt$ to $t$
+nudges $3t$ by $d(3t) = 3\,dt$, and that intermediate nudge changes $e^{3t}$
+by about $e^{3t}\,d(3t)$, since $e^u$ is its own derivative. Altogether the
+final nudge is $3e^{3t}\,dt$.
 
 \begin{figure}
   \centering
-  \pview[time=661, width=0.8]
-  \caption{$2^t$ read as $e^{\ln(2)t}$, and its derivative.}
-  \label{fig:back}
+  \pview[time=603, width=0.8]
+  \caption{The chain rule on three number lines: a nudge $dt$ to $t$ moves
+    $3t$ by $d(3t)$, which moves $e^{3t}$ by $d(e^{3t})$.}
+  \label{fig:chain}
 \end{figure}
 
-This is why science and engineering write exponentials with base $e$. In
-$e^{ct}$ the constant $c$ \emph{is} the relative growth rate: the population
-grows at $c$ times its size. For example a quantity growing by $5\%$ a year
-compounded continuously is $A(t) = A_0 e^{0.05t}$, and a cooling cup of
-tea whose temperature excess over a $20^\circ$ room shrinks at $10\%$ of
-itself per minute is $T(t) = 20 + 60\,e^{-0.1t}$ when it starts at
-$80^\circ$. After $10$ minutes it is at $20 + 60e^{-1} = 42.07^\circ$ and
-cooling at $0.1 \cdot 22.07 = 2.207^\circ$ per minute.
+\atsection{e to the c t}
+Either way, the derivative of $e$ to the power of a constant times $t$ is that
+same constant times the function:
+\begin{equation}\label{eq:ect}
+  \frac{d}{dt}\,e^{ct} = c\,e^{ct} .
+\end{equation}
 
-\section*{Exercises}
-\pgproblem{difference-quotient}
+\atsection{2 is e to the ln(2)}
+From here the mystery constants are a matter of algebra. The number $2$ can be
+written as $e^{\ln 2}$, where $\ln 2$, the \emph{natural logarithm} of $2$,
+is defined as the answer to the question ``$e$ to the what equals $2$?''
+Nothing more is going on: that is the definition of the natural log.
+
+\atsection{The derivative of 2^t}
+So $2^t = \bigl(e^{\ln 2}\bigr)^t = e^{(\ln 2)\,t}$, and by \eqref{eq:ect}
+its derivative is proportional to itself with constant $\ln 2$:
+\begin{equation}\label{eq:ln2}
+  \frac{d}{dt}\,2^t = (\ln 2)\,2^t .
+\end{equation}
+A calculator gives $\ln 2 = 0.693147\ldots$: the mystery constant.
+
+\begin{figure}
+  \centering
+  \pview[time=671, width=0.8]
+  \caption{$2^t = e^{\ln(2)t}$, so its derivative is
+    $\ln(2)e^{\ln(2)t} = \ln(2)\,2^t$, and $\ln(2) = 0.6931\ldots$}
+  \label{fig:ln2}
+\end{figure}
+
+\atsection{The natural log of the base}
+The same holds for every base: the constant that appears when differentiating
+$a^t$ is $\ln a$, the answer to ``$e$ to the what equals $a$?''. So
+$\ln 3 = 1.0986\ldots$ and $\ln 8 = 3\ln 2 = 2.0794\ldots$, which explains the
+factor of three we noticed.
+
+The logarithm also turns the earlier puzzle into arithmetic. Because $\ln$
+converts products into sums, $\ln(a^k) = k\ln a$, so the constant for
+$a^k$ is $k$ times the constant for $a$; and because $\ln$ is increasing,
+bases above $e$ have constants above $1$ and bases between $1$ and $e$ have
+constants between $0$ and $1$. For bases below $1$, such as $(\frac12)^t$,
+the logarithm is negative: the function decays, and its rate of change is a
+negative multiple of itself, $\frac{d}{dt}(\frac12)^t = -0.6931\,(\frac12)^t$.
+
+\begin{exercise}
+Without a calculator, find the constant for $4^t$ and for $\sqrt2^{\,t}$, in
+terms of $0.6931$.
+\begin{solution}
+$4^t = 2^{2t}$, so its constant is $\ln 4 = 2\ln 2 \approx 1.3863$;
+$\sqrt2^{\,t} = 2^{t/2}$, so its constant is $\tfrac12\ln 2 \approx 0.3466$.
+\end{solution}
+\end{exercise}
+
+\atsection{Writing exponentials as e^(ct)}
+In applications of calculus one rarely sees an exponential written as a base
+to the power $t$. It is almost always written as $e$ to the power of some
+constant times $t$, which is equivalent: $2^t = e^{0.6931\ldots t}$, $3^t =
+e^{1.0986\ldots t}$, and so on.
+
 \pgproblem{exp-derivatives}
-\pgproblem{colony-rate}
-\pgproblem{e-linear-estimate}
-\pgproblem{tangent-crossing}
+
+\atsection{Too symbol heavy}
+That can feel like a lot of symbols for one idea, so it is worth being clear
+about what is a choice and what is not.
+
+\atsection{Many ways to write 2^t}
+There are many ways to write any particular exponential. The function $2^t$
+is $e^{0.69315\ldots t}$, but it is also $\pi^{0.60551\ldots t}$ or
+$42^{0.18545\ldots t}$. Writing it with base $e$ is a choice; the number $e$
+is not fundamental to the function. Each form is correct, and each
+exponent is just the logarithm of $2$ in the chosen base. What is special about base $e$ is that it
+gives the constant in the exponent a readable meaning.
+
+\begin{figure}
+  \centering
+  \pview[time=756, width=0.8]
+  \caption{One function, many forms: $2^t = e^{0.69315\ldots t} =
+    \pi^{0.60551\ldots t} = 42^{0.18545\ldots t}$.}
+  \label{fig:forms}
+\end{figure}
+
+\section{Rates proportional to size}\label{sec:proportional}
+\atsection{Rate proportional to size}
+
+Many natural phenomena have a rate of change proportional to the quantity
+that is changing. A population with unlimited resources grows at a rate
+proportional to its size.
+
+\atsection{Water cooling}
+A cup of hot water in a cool room cools at a rate proportional to the
+difference between its temperature and the room's. Put differently, the
+temperature difference $\Delta T$ changes at a rate proportional to itself,
+$\frac{d(\Delta T)}{dt} = -k\,\Delta T$ for some $k > 0$.
+
+\begin{figure}
+  \centering
+  \pview[time=790, width=0.8]
+  \caption{Hot water in a cool room: the difference $\Delta T$
+    between the water's and the room's temperature shrinks at a rate
+    proportional to itself, $\frac{d\Delta T}{dt} = -k\,\Delta T$.}
+  \label{fig:cooling}
+\end{figure}
+
+\atsection{Invested money}
+Money in an account grows at a rate proportional to the amount that is
+there.
+
+\begin{figure}
+  \centering
+  \pview[time=824, width=0.8]
+  \caption{Invested money growing at a rate proportional to itself,
+    written in the scene with the constant $(1 + r)$: the amount piles up
+    exponentially, $M(t) = e^{(1 + r)t}$.}
+  \label{fig:money}
+\end{figure}
+
+\atsection{e to a constant times t}
+Whenever a variable's rate of change is proportional to the variable, the
+function describing it over time is an exponential. There are many ways to
+write it, but writing it as $e^{ct}$ is natural, because then the constant
+$c$ \emph{is} the proportionality constant between the rate of change and
+the size of the variable: if $\frac{dy}{dt} = c\,y$, then $y(t) =
+y_0\,e^{ct}$. For the cooling water, $\Delta T(t) = \Delta T_0\,e^{-kt}$.
+
+\begin{figure}
+  \centering
+  \pview[time=841, width=0.8]
+  \caption{The cooling water with its solution:
+    $\frac{d\Delta T}{dt} = -k\,\Delta T$ gives
+    $\Delta T(t) = e^{-kt}$ (in units of the starting difference).}
+  \label{fig:cooling-solution}
+\end{figure}
+
+\textbf{Worked example.} A cup of tea at $80^\circ$C sits in a $20^\circ$C
+room and its excess temperature shrinks at $10\%$ of itself per minute, so
+$\Delta T(t) = 60\,e^{-0.1t}$ and $T(t) = 20 + 60\,e^{-0.1t}$. After $10$
+minutes the tea is at $20 + 60e^{-1} \approx 42.07^\circ$C and cooling at
+$0.1 \cdot 22.07 \approx 2.21^\circ$ per minute.
+
+\begin{exercise}
+An account grows continuously at $5\%$ of its value per year, starting from
+$1000$ dollars. Write its value as $A_0 e^{ct}$, and find how fast it is
+growing, in dollars per year, when it reaches $2000$ dollars. About when does
+that happen?
+\begin{solution}
+$A(t) = 1000\,e^{0.05t}$. At $2000$ dollars it grows at $0.05 \cdot 2000 =
+100$ dollars per year. It doubles when $e^{0.05t} = 2$, i.e.\ $t = \ln 2/0.05
+\approx 13.9$ years.
+\end{solution}
+\end{exercise}
 
 \end{document}
