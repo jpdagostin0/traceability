@@ -14,10 +14,9 @@ return function(scene, ctx)
   local A, B = C.COL_COLORS[1], C.COL_COLORS[2]
   local det_mat = o.mat:copy()
   local det = o.bracket_call('det', det_mat)
-  det:scale(0.8)
   det:next_to(o.indices[2], m.RIGHT, m.MED_LARGE_BUFF)
   local det_rhs = C.row({ '=', C.tc(A, 'a') .. C.tc(B, 'd'), '-', C.tc(B, 'b') .. C.tc(A, 'c'), '=',
-    C.L1 .. C.L2 }, 0.1, { font_size = 40 })
+    C.L1 .. C.L2 }, 0.1)
   det_rhs:next_to(det, m.RIGHT)
   scene:play(m.TransformFromCopy(o.mat, det_mat), m.Write(m.VGroup(det[1], det[2], det[4])))
   scene:play(C.det_path_anim(det_mat),

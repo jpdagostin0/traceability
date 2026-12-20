@@ -100,12 +100,20 @@ return function(scene)
     root_words[1]:animate():shift(0.5 * m.DL))
   scene:wait()
   local solution = m.VGroup(root_words[1], formula)
-  scene:play(solution:animate():shift(formula2:get_width() * m.LEFT))
+  -- manim shifts the row left by the width of the next piece; shift
+  -- further where that piece would still leave the frame (the reader's
+  -- det matrix is wider than manim's array, so the row starts further right).
+  local function room(last, piece)
+    local limit = m.FRAME_WIDTH / 2 - m.MED_SMALL_BUFF
+    local over = last:get_right()[1] + m.MED_SMALL_BUFF + piece:get_width() - limit
+    return math.max(piece:get_width(), over)
+  end
+  scene:play(solution:animate():shift(room(formula, formula2) * m.LEFT))
   formula2:next_to(formula, m.RIGHT)
   scene:play(m.FadeIn(formula2))
   scene:wait()
   solution:add(formula2)
-  scene:play(solution:animate():shift(formula3:get_width() * m.LEFT))
+  scene:play(solution:animate():shift(room(formula2, formula3) * m.LEFT))
   formula3:next_to(formula2, m.RIGHT)
   scene:play(m.FadeIn(formula3))
   scene:wait()
