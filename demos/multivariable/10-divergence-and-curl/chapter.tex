@@ -1,15 +1,19 @@
-% Adapted from 3Blue1Brown's "Divergence and curl: The language of
-% Maxwell's equations, fluid flow, and more" (_2018/div_curl.py of
-% github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes
-% in the video's order, narrated with the video's captions. CC BY-NC-SA 4.0,
-% see demos/LICENSE.
+% Chapter text: a textbook chapter on divergence and curl, read beside a port
+% of 3Blue1Brown's "Divergence and curl: The language of Maxwell's equations,
+% fluid flow, and more" (scenes in _2018/div_curl.py of
+% github.com/3b1b/videos). The scene (parts/) ports that file's scenes in the
+% video's order and narration.vtt is the video's captions retimed onto it.
+% The text, proofs, examples and exercises are our own. CC BY-NC-SA 4.0, see
+% demos/LICENSE.
 %
-% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}
-% where a section name repeats), so the reader scrolls it into view while the
-% scene plays that section. Figure times are scene seconds, checked against
-% real-GPU frames (`just chapter-check`).
+% Coarse video anchors: each (sub)section the video covers starts with
+% \atsection{<timeline section>}; sections the video does not cover (the
+% proofs of the formulas, identities, area change, the exercise set) have
+% none, and the reader skips them while it follows the video. Figure times
+% are scene seconds, checked against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
+\usepackage{amsthm}
 
 \title{Divergence and Curl}
 \author{Multivariable Calculus, Chapter 10}
@@ -18,80 +22,74 @@
 \begin{document}
 \maketitle
 
-\section{Vector fields, again}\label{sec:fields}
+A function of one variable has one derivative, and it measures one thing:
+how fast the output changes. A vector field has many partial derivatives,
+four in the plane and nine in space, collected in its Jacobian matrix. Two
+combinations of them have a meaning so direct that they get their own names.
+The \emph{divergence} of a field at a point measures how much the field
+spreads out from that point, as if fluid were being created there; the
+\emph{curl} measures how much the field turns around the point, as if it were
+a whirlpool. This chapter defines both as limits of flux and circulation
+around small curves, proves the coordinate formulas
+$\nabla\cdot\vec F = P_x + Q_y$ and $\operatorname{curl}\vec F = Q_x - P_y$,
+explains what the dot and the cross in the $\nabla$ notation have to do with
+dot and cross products, and shows where the two operators appear: in fluid
+mechanics, in Maxwell's equations of electromagnetism, and in the phase flow
+of a system of differential equations.
+
+\section{Fields read as fluids}\label{sec:fluids}
+
+\subsection{Vector fields, briefly}\label{sec:recall}
 \atsection{Divergence and curl}
 
-This chapter introduces the two basic derivatives of a vector field:
-\emph{divergence}, which measures how much a field spreads out from a point,
-and \emph{curl}, which measures how much it turns around a point.
-
-\atsection{Vector fields}
-Recall from Chapter~9 that a vector field attaches a vector, a magnitude and
-a direction, to every point of space.
-
-\atsection{Fluid flow}
-The vectors might be the velocities of the particles of a fluid,
-
-\atsection{Gravity}
-the gravitational force a mass would feel at each point,
-
-\atsection{Magnetic field}
-or the strength and direction of a magnetic field.
-
-\atsection{Quick note on drawing these}
-A reminder about pictures: drawn to scale, the long vectors clutter
-everything.
-
-\atsection{Shortening long vectors}
-So the long arrows are shortened, and colour hints at the true length. The
-directions are exact; the lengths are only a guide.
+Recall from Chapter~9 that a vector field attaches a vector to every point of
+a region: the velocity of a fluid at that point, the gravitational pull a
+mass would feel there, the strength and direction of a magnetic field. When
+the vectors' lengths vary a lot, a picture of the field shortens the long
+arrows and lets colour hint at their true lengths (Figure~\ref{fig:field}).
+Directions are exact; lengths are only a guide.
 
 \begin{figure}
   \centering
   \pview[time=45, width=0.85]
-  \caption{A vector field drawn with its long arrows shortened and
-    coloured by their true magnitude.}
+  \caption{A vector field drawn with its long arrows shortened and coloured
+    by their true magnitude.}
   \label{fig:field}
 \end{figure}
 
+\subsection{Static fields, in the plane and in space}\label{sec:static}
 \atsection{Fields that change over time}
-Physical fields generally change with time. The velocity of a real fluid at
-a fixed place varies as the surrounding flow evolves; wind comes in gusts.
-Such a field is a function $\vec F(x, y, t)$ of position and time.
 
-\atsection{A changing electric field}
-An electric field changes as the charges producing it move.
-
-\atsection{Three-dimensional fields}
-Here we consider only \emph{static} fields, which do not change with time
-(a steady state), and mostly fields in the plane, $\vec F = (P, Q)$ with $P$
-and $Q$ functions of $x$ and $y$. Everything extends to three dimensions, and
-we say how as we go.
+Physical fields usually change with time: the velocity of a river at a
+fixed place changes as the flood rises, an electric field changes as the
+charges producing it move. Such a field is a function $\vec F(\mathbf{p}, t)$
+of position and time. In this chapter the fields are \emph{static}, not
+depending on $t$, until Maxwell's equations in Section~\ref{sec:maxwell}.
+Most examples are in the plane, $\vec F = (P, Q)$ with $P$ and $Q$ functions
+of $x$ and $y$; everything extends to three dimensions,
+$\vec F = (P, Q, R)$ (Figure~\ref{fig:threed}), and we say how as we go.
+Throughout, the component functions are assumed to have continuous first
+partial derivatives.
 
 \begin{figure}
   \centering
   \pview[time=85, width=0.85]
-  \caption{A three-dimensional vector field, $\vec F(x, y, z) = (yz, xz, xy)$,
-    drawn as a lattice of arrows in space.}
+  \caption{A vector field in three dimensions, drawn as a lattice of arrows
+    in space.}
   \label{fig:threed}
 \end{figure}
 
-\section{Borrowing a picture}\label{sec:borrow}
+\subsection{Borrowing a picture}\label{sec:borrow}
 \atsection{Gravity as a fluid flow}
 
-A habit that pays off: understand a field that describes one phenomenon by
-pretending it describes another. Suppose a field of gravitational forces
-were instead the velocity of a fluid.
-
-\atsection{What would the flow look like?}
-What would that fluid do, and what would its behaviour tell us about
-gravity? It would pour inward toward each mass and vanish there.
-
-\atsection{Flow as the downhill direction of a hill}
-Or read a fluid's velocity field as the downhill direction on a landscape,
-the negative gradient $-\nabla f$ of a height function $f$. Is there such a
-landscape? If there is, what does its shape say about the flow? (Chapter~9's
-exercise shows that not every field is a gradient.)
+A productive habit is to understand a field that describes one thing by
+pretending it describes another. Read a gravitational field as the velocity
+of a fluid: the imagined fluid pours in towards each mass and disappears
+there. Read the velocity of a fluid as the downhill direction of a landscape,
+$-\nabla f$ for some height function $f$: is there such a landscape, and
+what does its shape say about the flow (Figure~\ref{fig:hill})? Chapter~9
+showed that not every field is a gradient, so the second reading is not
+always possible; when it is, the flow runs down the slopes.
 
 \begin{figure}
   \centering
@@ -101,202 +99,370 @@ exercise shows that not every field is a gradient.)
   \label{fig:hill}
 \end{figure}
 
-\atsection{Illustrated by flow, useful elsewhere}
-Divergence and curl are easiest to feel for a fluid, so we describe them
-that way, even for fields, like electric fields, where nothing flows.
+Divergence and curl are easiest to feel for a fluid, so both are introduced
+that way, even though their most important uses, in electromagnetism and in
+differential equations, involve nothing that flows (Figure~\ref{fig:venn}).
 
 \begin{figure}
   \centering
   \pview[time=132, width=0.85]
-  \caption{Divergence and curl: illustrated by fluid flow, useful for electricity
-    and magnetism, Stokes' theorem and phase flow.}
+  \caption{Divergence and curl: illustrated by fluid flow, useful for
+    electricity and magnetism, Stokes' theorem and phase flow.}
   \label{fig:venn}
 \end{figure}
 
 \section{Divergence}\label{sec:divergence}
+
+\subsection{Sources and sinks}\label{sec:sources}
 \atsection{Sources and sinks}
 
-Read a field as the velocity of a fluid and watch it.
-
-\atsection{Imagine a fluid}
-For most fields the fluid behaves in a way no real fluid could.
-
-\atsection{Sources}
-Around some points fluid seems to appear from nowhere and stream outward: a
-\emph{source}.
+Imagine the field as the velocity of a fluid and watch it move. For most
+fields this fluid behaves as no real fluid could. Around some points it
+seems to appear out of nothing and stream outward: these points are
+\emph{sources} (Figure~\ref{fig:sources}). Around others it streams inward
+and vanishes: \emph{sinks} (Figure~\ref{fig:sinks}).
 
 \begin{figure}
   \centering
   \pview[time=158, width=0.85]
-  \caption{The field of several charges read as a fluid: around some points the
-    arrows on a small ring all point outward. These points are sources.}
+  \caption{A field read as a fluid: around some points the arrows on a small
+    ring all point outward. These points are sources.}
   \label{fig:sources}
 \end{figure}
-
-\atsection{Sinks}
-Around others it streams inward and disappears: a \emph{sink}.
 
 \begin{figure}
   \centering
   \pview[time=166, width=0.85]
-  \caption{Around other points the arrows on a small ring all point inward: these
-    points are sinks.}
+  \caption{Around other points the arrows on a small ring all point inward:
+    these points are sinks.}
   \label{fig:sinks}
 \end{figure}
 
+\subsection{Flux and the definition of divergence}\label{sec:flux}
 \atsection{Divergence at a point}
-The \emph{divergence} of a field at a point measures how strongly the fluid
-flows out of (positive) or into (negative) small regions around that point.
-At every source it is positive.
 
-To make that precise, measure the net outflow through a closed curve $C$,
-the \emph{flux} $\oint_C \vec F \cdot \mathbf{n}\, ds$, where $\mathbf{n}$ is
-the outward unit normal. Divide by the enclosed area and shrink the curve
-onto the point.
+To measure how strongly a point acts as a source, count how much fluid
+leaves a small region around it.
 
-\textbf{Definition.} The \emph{divergence} of $\vec F = (P, Q)$ at a point
-$\mathbf{p}$ is the outward flux per unit area around $\mathbf{p}$,
-\begin{equation}\label{eq:div-def}
-  \nabla \cdot \vec F(\mathbf{p}) = \lim_{A \to 0} \frac{1}{A}
-  \oint_{C} \vec F \cdot \mathbf{n}\, ds
-  = \frac{\partial P}{\partial x} + \frac{\partial Q}{\partial y}.
+\begin{definition}[Flux across a curve]\label{def:flux}
+Let $C$ be a closed curve in the plane bounding a region, and let
+$\mathbf{n}$ be the outward unit normal vector along $C$. The \emph{flux}
+of $\vec F$ across $C$ is
+\begin{equation}\label{eq:flux}
+  \Phi(C) = \oint_C \vec F\cdot\mathbf{n}\,ds,
 \end{equation}
-In three dimensions the curve becomes a closed surface, the area a volume,
-and the formula gains the term $\partial R / \partial z$.
+the integral, with respect to arc length, of the outward component of
+$\vec F$.
+\end{definition}
 
+If $\vec F$ is the velocity of a fluid of unit density, a short piece of $C$
+of length $ds$ lets through $(\vec F\cdot\mathbf{n})\,ds$ units of area of
+fluid per unit time (only the normal component carries fluid across; the
+tangential component slides along the curve). So $\Phi(C)$ is the net rate
+at which fluid leaves the region: positive when more leaves than enters.
+
+\begin{definition}[Divergence]\label{def:div}
+The \emph{divergence} of $\vec F$ at the point $\mathbf{p}$ is the outward
+flux per unit area,
+\begin{equation}\label{eq:div-def}
+  \operatorname{div}\vec F(\mathbf{p})
+  = \lim_{C \to \mathbf{p}} \frac{\Phi(C)}{\operatorname{Area}(C)},
+\end{equation}
+the limit as the curve $C$ shrinks onto $\mathbf{p}$. It is also written
+$\nabla\cdot\vec F$. Points with positive divergence are \emph{sources},
+points with negative divergence \emph{sinks}.
+\end{definition}
+
+The divergence turns out to be a simple combination of partial derivatives.
+
+\begin{theorem}[Divergence in coordinates]\label{thm:div}
+If $\vec F = (P, Q)$ has continuous first partial derivatives, then for
+squares $C$ centred at $\mathbf{p}$ the limit \eqref{eq:div-def} exists and
+\begin{equation}\label{eq:div}
+  \operatorname{div}\vec F = \frac{\partial P}{\partial x}
+  + \frac{\partial Q}{\partial y}.
+\end{equation}
+In space, with closed surfaces, volumes and $\vec F = (P, Q, R)$,
+$\operatorname{div}\vec F = P_x + Q_y + R_z$.
+\end{theorem}
+
+\begin{proof}
+Let $\mathbf{p} = (a, b)$ and let $S$ be the square
+$[a - h, a + h]\times[b - h, b + h]$, of area $4h^2$. On its right edge
+$\mathbf{n} = (1, 0)$ and $\vec F\cdot\mathbf{n} = P$; on its left edge
+$\mathbf{n} = (-1, 0)$ and $\vec F\cdot\mathbf{n} = -P$. The two vertical
+edges together contribute
+\begin{equation*}
+  \int_{b-h}^{b+h} \bigl[P(a + h, y) - P(a - h, y)\bigr]\,dy
+  = \int_{b-h}^{b+h}\!\int_{a-h}^{a+h} P_x(x, y)\,dx\,dy,
+\end{equation*}
+by the fundamental theorem of calculus in $x$. The horizontal edges give, in
+the same way, the double integral of $Q_y$ over $S$. So
+\begin{equation*}
+  \Phi(S) = \iint_S \bigl(P_x + Q_y\bigr)\,dA.
+\end{equation*}
+Divided by $4h^2$ this is the average of the continuous function
+$P_x + Q_y$ over $S$, which tends to its value at $\mathbf{p}$ as
+$h \to 0$. In space the same computation on a cube adds the $R_z$ term.
+\end{proof}
+
+\begin{remark}
+The proof shows more than the formula: for any square, the flux out equals
+the integral of the divergence inside. Gluing squares together (inner edges
+cancel, since each is crossed in both directions) gives the same equation
+for any region bounded by a nice curve. That is the \emph{divergence
+theorem} (Gauss's theorem in space), one of the main results of vector
+calculus. In this chapter we only need its local form \eqref{eq:div}.
+\end{remark}
+
+\subsection{Spreading without leaving}\label{sec:slowfast}
 \atsection{Slow flow in, fast flow out}
-The fluid need not flow away in every direction. In the field $\vec F =
-(3\sigma(x), 0)$, with $\sigma$ the logistic sigmoid, all the fluid moves to
-the right, but it speeds up as it goes: slow fluid enters a small box from
-the left and fast fluid leaves on the right. More leaves than arrives, so
-the divergence is positive: $\partial P / \partial x = 3\sigma'(x) > 0$,
-largest ($0.75$) at $x = 0$.
+
+Positive divergence does not require fluid to stream away in every
+direction. In the field $\vec F = \bigl(3\sigma(x), 0\bigr)$, where
+$\sigma(x) = 1/(1 + e^{-x})$ is the logistic sigmoid, all the fluid moves to
+the right, but faster and faster. Slow fluid enters a small box from the
+left, fast fluid leaves on the right; more leaves than arrives, so the
+divergence is positive (Figure~\ref{fig:slowfast}):
+$\operatorname{div}\vec F = 3\sigma'(x) > 0$, largest at $x = 0$, where it
+is $3\cdot\frac14 = 0.75$.
 
 \begin{figure}
   \centering
   \pview[time=200, width=0.85]
-  \caption{Flow entering slowly from one side and leaving quickly on the
-    other: the divergence at the point is positive even though nothing flows
-    away from it in every direction.}
+  \caption{Fluid entering slowly from one side and leaving quickly on the
+    other: the divergence is positive even though nothing flows away in
+    every direction.}
   \label{fig:slowfast}
 \end{figure}
 
+\subsection{Worked examples}\label{sec:div-examples}
 \atsection{Negative divergence at sinks}
-If more fluid enters a small region around a point than leaves it, the
-divergence there is negative, as at every sink.
 
-\textbf{Worked example.} The field $\vec F(x, y) = (\sin x, \sin y)$ has a
-source at the origin (near it, $\vec F \approx (x, y)$ points straight
-out) and sinks at the four points $(\pm\pi, \pm\pi)$. Take the square
-$[-h, h]^2$ around the origin. On the right edge $x = h$ the outward normal is
-$(1, 0)$ and $\vec F \cdot \mathbf{n} = \sin h$, so that edge (of length $2h$)
-contributes $2h\sin h$; each of the other three edges gives the same by
-symmetry. The flux is $8h\sin h$ and the area $4h^2$, so
-\[
-  \frac{8h \sin h}{4h^2} = \frac{2 \sin h}{h} \longrightarrow 2
-  \quad (h \to 0).
-\]
-The formula agrees: $\nabla \cdot \vec F = \cos x + \cos y$, which is $2$ at
-the origin, $-2$ at the sinks $(\pm\pi, \pm\pi)$, and $0$ at points such as
-$(\pi, 0)$, where as much fluid arrives along one axis as leaves along the
-other.
+If more fluid enters a small region around a point than leaves it, the
+divergence there is negative: every sink has negative divergence.
+
+\begin{example}[A source and four sinks]\label{ex:sinsin}
+The field $\vec F(x, y) = (\sin x, \sin y)$ has
+$\operatorname{div}\vec F = \cos x + \cos y$, which is $2$ at the origin,
+$-2$ at the four points $(\pm\pi, \pm\pi)$ and $0$ at $(\pi, 0)$. Near the
+origin $\vec F \approx (x, y)$ points straight out: a source. Check the
+flux directly on the square $[-h, h]^2$: on the right edge
+$\vec F\cdot\mathbf{n} = \sin h$, so that edge (of length $2h$) contributes
+$2h\sin h$, and each of the other three edges gives the same by symmetry.
+Then
+\begin{equation*}
+  \frac{\Phi}{\text{Area}} = \frac{8h\sin h}{4h^2} = \frac{2\sin h}{h}
+  \longrightarrow 2 \quad (h \to 0),
+\end{equation*}
+as Theorem~\ref{thm:div} predicts. At $(\pi, 0)$ fluid arrives along one
+axis and leaves along the other, and the two balance.
+\end{example}
 
 \pgproblem{flux-circle}
 
-\atsection{A function of points}
-Remember that a vector field is a function with two-dimensional inputs and
-two-dimensional outputs.
+\begin{example}[Radial fields]\label{ex:radial}
+In $\mathbb{R}^n$ the radial field $\mathbf{r} = (x_1, \dots, x_n)$ has
+divergence $1 + 1 + \dots + 1 = n$, the same at every point: every point is
+an equally strong source. For the inverse-square field
+$\mathbf{r}/\lvert\mathbf{r}\rvert^3$ in space, a computation (Challenge
+Exercise~1 at the end of the chapter) gives divergence $0$ away from the
+origin: although the arrows point away from the origin everywhere, they
+weaken exactly fast enough that every small box away from the origin lets
+out as much as it takes in. All the source sits at the origin.
+\end{example}
 
+\subsection{Divergence as a function}\label{sec:divfn}
 \atsection{Divergence as a new function}
-Its divergence is a new function, $\operatorname{div}\vec F$. It takes one
-point as input and returns a single number, a scalar, measuring how much the
-point acts as a source or a sink. The number depends on the field in a small
-neighbourhood of the point, not only on the vector at the point: in that
-sense divergence is a kind of derivative. For the scene's field $(\sin(x +
-y), \sin(xy/3))$, for instance, $\operatorname{div}\vec F = \cos(x + y) +
-\tfrac{x}{3}\cos(xy/3)$, which is $1$ at the origin and about $0.07 +
-0.08 = 0.15$ at $(0.25, -1.75)$.
+
+A vector field on the plane takes a point and returns a vector. Its
+divergence takes a point and returns a single number, measuring how much
+the point acts as a source or a sink: $\operatorname{div}\vec F$ is a new
+\emph{scalar} function. Its value at a point depends on the field in a small
+neighbourhood of the point, not just on the vector there, which is why it
+is a kind of derivative (Figure~\ref{fig:divfn}).
+
+\begin{example}\label{ex:divfn}
+For $\vec F = \bigl(\sin(x + y),\ \sin(xy/3)\bigr)$,
+\begin{equation*}
+  \operatorname{div}\vec F = \cos(x + y) + \tfrac{x}{3}\cos(xy/3).
+\end{equation*}
+At the origin this is $1$; at $(0.25, -1.75)$ it is
+$\cos(-1.5) + \frac{0.25}{3}\cos(-0.1458) \approx 0.071 + 0.082 \approx 0.15$,
+a weak source.
+\end{example}
 
 \begin{figure}
   \centering
   \pview[time=258, width=0.85]
-  \caption{$\operatorname{div} \vec F$ as a new function, read off at a
-    moving point: $\operatorname{div}\vec F(0.25, -1.75) \approx +0.15$ for
-    the field $(\sin(x + y), \sin(xy/3))$.}
+  \caption{The divergence as a new function, read off at a moving point:
+    about $+0.15$ at $(0.25, -1.75)$ for the field
+    $(\sin(x + y),\ \sin(xy/3))$.}
   \label{fig:divfn}
 \end{figure}
 
+\subsection{Incompressible flow}\label{sec:incompressible}
 \atsection{Incompressible flow}
-For a real fluid like water, which cannot be compressed, no region can gain
-or lose fluid: whatever flows in must flow out. So the velocity field of an
-incompressible fluid has divergence zero everywhere, a strong restriction
-on which fields can describe real flows.
 
-\atsection{Flow around a wing}
-The flow of air around a wing (at low speed, where air behaves as
-incompressible) is such a field: it bends around the obstacle without
-piling up anywhere. Flow past a cylinder is the classic example,
-$\vec F = \big(1 - \frac{x^2 - y^2}{r^4},\ -\frac{2xy}{r^4}\big)$ with $r^2 =
-x^2 + y^2$; its divergence is zero away from the cylinder.
+Water hardly compresses: no region can gain or lose water, so whatever flows
+into a region must flow out.
+
+\begin{definition}[Incompressible field]\label{def:incompressible}
+A vector field with $\operatorname{div}\vec F = 0$ everywhere in its domain
+is \emph{incompressible} (or \emph{divergence-free}, or \emph{solenoidal}).
+\end{definition}
+
+The velocity field of water, or of air flowing well below the speed of
+sound, is incompressible: a strong restriction on which fields can describe
+real flows. The flow of air around a wing bends around the obstacle without
+piling up anywhere. A classical model is the flow past a cylinder of radius
+$1$,
+\begin{equation}\label{eq:cylinder}
+  \vec F = \Bigl(1 - \frac{x^2 - y^2}{r^4},\ -\frac{2xy}{r^4}\Bigr),
+  \qquad r^2 = x^2 + y^2,
+\end{equation}
+which tends to the uniform flow $(1, 0)$ far away and slides along the
+circle $r = 1$; its divergence is $0$ for $r > 0$.
 
 \begin{exercise}
-Check that $\vec F = (1 - (x^2 - y^2)/r^4,\ -2xy/r^4)$ has divergence $0$ at
-the point $(2, 0)$ by computing the two partial derivatives there.
+Check that the cylinder flow \eqref{eq:cylinder} has divergence $0$ at the
+point $(2, 0)$ by computing the two partial derivatives there.
 \begin{hint}
-On the $x$ axis, $P = 1 - 1/x^2$. For $\partial Q / \partial y$ at $y = 0$,
+On the $x$-axis, $P = 1 - 1/x^2$. For $\partial Q/\partial y$ at $y = 0$,
 only the factor $y$ in $-2xy/r^4$ needs differentiating.
 \end{hint}
 \begin{solution}
-On the $x$ axis $P = 1 - x^2/x^4 = 1 - x^{-2}$, so $\partial P / \partial x =
-2x^{-3} = 0.25$ at $x = 2$. At $y = 0$, $\partial Q / \partial y = -2x/r^4 =
--2x/x^4 = -2/x^3 = -0.25$. The sum is $0$.
+On the $x$-axis $P = 1 - x^2/x^4 = 1 - x^{-2}$, so $P_x = 2x^{-3} = 0.25$ at
+$x = 2$. At $y = 0$, $Q_y = -2x/r^4 = -2/x^3 = -0.25$. The sum is $0$.
 \end{solution}
 \end{exercise}
 
+\subsection{Divergence measures area change}\label{sec:area}
+
+The name ``incompressible'' is justified by the following fact about the
+flow $\Phi_t$ of Chapter~9 (the map moving each point along its trajectory
+for time $t$).
+
+\begin{proposition}[Rate of change of area]\label{prop:area}
+Let $R$ be a region in the plane and let $R_t = \Phi_t(R)$ be where the
+flow of $\vec F$ carries it after time $t$. Then
+\begin{equation*}
+  \frac{d}{dt}\operatorname{Area}(R_t)\Big|_{t = 0}
+  = \iint_R \operatorname{div}\vec F\,dA.
+\end{equation*}
+In particular, the flow of an incompressible field preserves areas.
+\end{proposition}
+
+\begin{proof}[Derivation]
+We give the argument for a small square $S$ of side $h$ around $\mathbf{p}$;
+the general case follows by cutting $R$ into small squares. In a short time
+$dt$ each edge of $S$ moves by about $\vec F\,dt$. Only the normal
+component changes the area: the right edge moves outward by about
+$P(\text{right})\,dt$ and the left edge by about $-P(\text{left})\,dt$, so
+these two edges add about $h\,[P(\text{right}) - P(\text{left})]\,dt
+\approx h\cdot hP_x\,dt$. The horizontal edges add
+$h^2Q_y\,dt$ in the same way, so the area grows at the rate
+$h^2(P_x + Q_y) = \operatorname{Area}(S)\cdot\operatorname{div}\vec F$.
+(Equivalently, the rate of change of the area is the flux of $\vec F$
+across the boundary, and Theorem~\ref{thm:div} converts it.) A complete
+proof uses the change of variables formula of Chapter~7 with the Jacobian
+determinant of $\Phi_t$.
+\end{proof}
+
+For example, the radial field $(x, y)$ has divergence $2$ and its flow
+scales the plane by $e^t$ (Chapter~9), so areas grow like $e^{2t}$: at
+rate $2\times$area, as the proposition says. The running example of
+Chapter~9, $(y^3 - 9y,\ x^3 - 9x)$, has $P_x = Q_y = 0$, so its eddies turn
+without changing area.
+
 \section{Curl}\label{sec:curl}
+
+\subsection{Rotation and circulation}\label{sec:rotation}
 \atsection{Curl}
 
-For the \emph{curl} at a point we again look at the flow nearby, but now ask
-how much it tends to rotate around the point.
+For the curl we again look at the flow near a point, but now ask how much it
+turns around the point. Drop a small twig, or a paddle wheel, into the
+fluid with its centre pinned in place but free to turn. If the fluid pushes
+harder on one side of it than on the other, it spins
+(Figure~\ref{fig:wheels}).
 
-\atsection{Rotation}
-Drop a twig in the fluid with its centre pinned in place, free to turn. Does
-it spin? Faster fluid on one side than the other makes it turn. The
-standard convention, which the scene's labels follow, counts
-counterclockwise rotation as positive curl and clockwise as negative (some
-texts, and the narration, use the opposite sign in two dimensions).
-
-The circulation $\oint_C \vec F \cdot d\mathbf{r}$ adds up the component of
-$\vec F$ along a closed curve, counterclockwise. Its density is the curl.
-
-\textbf{Definition.} The \emph{curl} of a planar field $\vec F = (P, Q)$ is
-the counterclockwise circulation per unit area,
-\begin{equation}\label{eq:curl-def}
-  \operatorname{curl} \vec F(\mathbf{p}) = \lim_{A \to 0} \frac{1}{A}
-  \oint_{C} \vec F \cdot d\mathbf{r}
-  = \frac{\partial Q}{\partial x} - \frac{\partial P}{\partial y}.
+\begin{definition}[Circulation]\label{def:circulation}
+The \emph{circulation} of $\vec F$ around a closed curve $C$, traversed
+counterclockwise, is
+\begin{equation}\label{eq:circulation}
+  \Gamma(C) = \oint_C \vec F\cdot\mathbf{T}\,ds,
 \end{equation}
-A twig at $\mathbf{p}$ turns at angular velocity
-$\tfrac12 \operatorname{curl} \vec F(\mathbf{p})$.
+the integral of the tangential component of $\vec F$ along $C$
+($\mathbf{T}$ the counterclockwise unit tangent).
+\end{definition}
+
+\begin{definition}[Curl in the plane]\label{def:curl}
+The \emph{curl} (or \emph{scalar curl}) of a planar field $\vec F$ at
+$\mathbf{p}$ is the circulation per unit area,
+\begin{equation}\label{eq:curl-def}
+  \operatorname{curl}\vec F(\mathbf{p})
+  = \lim_{C\to\mathbf{p}}\frac{\Gamma(C)}{\operatorname{Area}(C)}.
+\end{equation}
+Positive curl means counterclockwise turning, negative curl clockwise
+turning.
+\end{definition}
+
+\begin{remark}
+Counterclockwise as positive is the standard convention, the one the
+scene's labels use, and the one that matches the three-dimensional curl
+below. Some informal treatments, the narration among them, call clockwise
+rotation positive in the plane.
+\end{remark}
+
+\begin{theorem}[Curl in coordinates]\label{thm:curl}
+If $\vec F = (P, Q)$ has continuous first partial derivatives, then for
+squares centred at $\mathbf{p}$ the limit \eqref{eq:curl-def} exists and
+\begin{equation}\label{eq:curl}
+  \operatorname{curl}\vec F = \frac{\partial Q}{\partial x}
+  - \frac{\partial P}{\partial y}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Use the square $S$ of Theorem~\ref{thm:div}. Counterclockwise, the right
+edge is traversed upwards ($\mathbf{T} = (0, 1)$, integrand $Q$) and the
+left edge downwards (integrand $-Q$); they give
+\begin{equation*}
+  \int_{b-h}^{b+h}\bigl[Q(a + h, y) - Q(a - h, y)\bigr]\,dy
+  = \iint_S Q_x\,dA.
+\end{equation*}
+The bottom edge is traversed to the right (integrand $P$), the top edge to
+the left (integrand $-P$), giving $-\iint_S P_y\,dA$. So
+$\Gamma(S) = \iint_S (Q_x - P_y)\,dA$, and dividing by the area and letting
+$h \to 0$ gives \eqref{eq:curl}.
+\end{proof}
 
 \begin{figure}
   \centering
   \pview[time=300, width=0.85]
-  \caption{The four-swirl field: the flow turns counterclockwise around
-    some points ($\operatorname{curl} \vec F > 0$) and clockwise around
-    others ($\operatorname{curl} \vec F < 0$).}
+  \caption{The four-swirl field: the flow turns counterclockwise around some
+    points ($\operatorname{curl}\vec F > 0$) and clockwise around others
+    ($\operatorname{curl}\vec F < 0$).}
   \label{fig:wheels}
 \end{figure}
 
-\atsection{Shear}
-The vectors around a point need not all point around it for the curl to be
-non-zero.
+As with divergence, the proof gives more: the circulation around any square
+is the integral of the curl inside, and gluing squares gives the same for
+any region. This is \emph{Green's theorem}, the planar case of
+\emph{Stokes' theorem}.
 
-\atsection{Slow below, fast above}
-In the shear field $\vec F = (0.5\,y, 0)$ all the fluid moves horizontally,
-along straight lines, but faster higher up. A twig feels a stronger push on
-its upper end than on its lower one and turns clockwise: the curl is $0 -
-0.5 = -0.5$ everywhere.
+\subsection{Shear: curl without swirling}\label{sec:shear}
+\atsection{Shear}
+
+The arrows around a point need not circle it for the curl to be non-zero.
+
+\begin{example}[Shear flow]\label{ex:shear}
+In the field $\vec F = (0.5\,y,\ 0)$ all the fluid moves horizontally, along
+straight lines, but faster higher up (Figure~\ref{fig:shear}). A twig feels a
+stronger push on its upper end than on its lower one and turns clockwise:
+$\operatorname{curl}\vec F = 0 - 0.5 = -0.5$ at every point. The
+divergence is $0$: the flow shears without compressing.
+\end{example}
 
 \begin{figure}
   \centering
@@ -308,57 +474,116 @@ its upper end than on its lower one and turns clockwise: the curl is $0 -
 
 \pgproblem{shear-curl}
 
+\subsection{Curl in three dimensions}\label{sec:curl3d}
 \atsection{Curl in three dimensions}
-Curl is really a three-dimensional idea. Rotation in space happens about an
-axis, so the curl of a field in space is a vector, pointing along the axis
-of the local rotation by the right-hand rule, with length measuring its
-strength:
+
+Rotation in space happens about an axis, so the curl of a field in space is
+a vector: it points along the axis of the local rotation (by the right-hand
+rule: curl the fingers of the right hand with the rotation and the thumb
+points along the curl) and its length measures the strength of the
+rotation.
+
+\begin{definition}[Curl in space]\label{def:curl3d}
+For $\vec F = (P, Q, R)$ on a region of $\mathbb{R}^3$,
 \begin{equation}\label{eq:curl-3d}
-  \nabla \times \vec F =
+  \operatorname{curl}\vec F = \nabla\times\vec F =
   \begin{bmatrix}
-    \partial R / \partial y - \partial Q / \partial z \\
-    \partial P / \partial z - \partial R / \partial x \\
-    \partial Q / \partial x - \partial P / \partial y
+    R_y - Q_z \\
+    P_z - R_x \\
+    Q_x - P_y
   \end{bmatrix}.
 \end{equation}
-For a planar field ($R = 0$, no $z$-dependence) only the last entry is left,
-and it is \eqref{eq:curl-def}: the two-dimensional curl is the one number
-that remains.
+\end{definition}
 
+Each component is the planar curl of $\vec F$ seen in one coordinate plane:
+the $z$-component $Q_x - P_y$ is the circulation density in planes
+perpendicular to the $z$-axis, and similarly for the others. For a planar
+field extended to space ($R = 0$, nothing depending on $z$) only the last
+component survives, and it is \eqref{eq:curl}: the two-dimensional curl is
+the $z$-component of the three-dimensional one.
+
+\begin{example}[Rigid rotation]\label{ex:rigid}
+A body spinning about the $z$-axis with angular velocity $\omega$ has
+velocity field $\vec v = \omega(-y, x, 0)$. Its curl is
+$(0, 0, 2\omega)$: along the axis of rotation, with length twice the angular
+velocity. Rigid rotation is the model for what curl measures; the factor
+$2$ reappears in Corollary~\ref{cor:twig}.
+\end{example}
+
+\subsection{Worked examples}\label{sec:curl-examples}
 \atsection{Curl at various points}
-Turning every arrow of $(\sin x, \sin y)$ a quarter turn gives $\vec G(x, y)
-= (-\sin y, \sin x)$, whose curl is $\cos x + \cos y$. Around the square
-$[-h, h]^2$ each edge contributes $2h\sin h$ counterclockwise, so the
-circulation per area is $2\sin h / h \to 2$, matching the formula. A twig at
-the origin turns counterclockwise, twigs at $(\pm\pi, \pm\pi)$, where the
-curl is $-2$, clockwise, and a twig at $(\pi, 0)$, where the curl is $0$,
-does not turn although the fluid around it moves.
 
-Two cautions. Straight flow can have curl, as the shear field shows. And
-swirling flow can be curl-free: the vortex $(-y, x)/(x^2 + y^2)$ circles the
-origin, but away from the origin its curl is $0$; faster fluid on the inner
-side of a twig and slower fluid on the outer side balance exactly.
+\begin{example}\label{ex:curl-sin}
+Turning every arrow of $(\sin x, \sin y)$ a quarter turn counterclockwise
+gives $\vec G = (-\sin y,\ \sin x)$, with
+$\operatorname{curl}\vec G = \cos x + \cos y$. Around the square
+$[-h, h]^2$ each edge contributes $2h\sin h$ counterclockwise, so the
+circulation per area is $2\sin h/h \to 2$, matching the formula. A twig at
+the origin turns counterclockwise; twigs at $(\pm\pi, \pm\pi)$, where the
+curl is $-2$, turn clockwise; and a twig at $(\pi, 0)$, where the curl is
+$0$, does not turn, even though the fluid around it moves.
+\end{example}
+
+\begin{example}[A whirlpool without curl]\label{ex:vortex}
+The vortex $\vec V = (-y, x)/(x^2 + y^2)$ circles the origin, yet away from
+the origin
+\begin{equation*}
+  Q_x = \frac{y^2 - x^2}{(x^2 + y^2)^2} = P_y,
+\end{equation*}
+so $\operatorname{curl}\vec V = 0$. The fluid is faster close to the origin,
+and a twig away from the centre feels faster fluid on its inner end, which
+turns it one way, while the circular motion of the whole turns it the other
+way; the two effects cancel exactly. Its circulation around the unit circle
+is nevertheless $2\pi$ (the integrand $\vec V\cdot\mathbf{T}$ is $1$ all
+the way around): all the circulation is concentrated at the origin, where
+the field is not defined.
+\end{example}
 
 \pgproblem{div-curl-at-point}
+
+\subsection{Two identities}\label{sec:identities}
+
+\begin{theorem}\label{thm:identities}
+For functions and fields with continuous second partial derivatives,
+\begin{equation*}
+  \nabla\times(\nabla f) = \mathbf{0}
+  \quad\text{and}\quad
+  \nabla\cdot(\nabla\times\vec F) = 0.
+\end{equation*}
+In the plane, $\operatorname{curl}(\nabla f) = 0$.
+\end{theorem}
+
+\begin{proof}
+With $\nabla f = (f_x, f_y, f_z)$, the first component of its curl is
+$f_{zy} - f_{yz} = 0$ by equality of mixed partials, and likewise for the
+other two. For the second,
+\begin{equation*}
+  \nabla\cdot(\nabla\times\vec F)
+  = (R_y - Q_z)_x + (P_z - R_x)_y + (Q_x - P_y)_z,
+\end{equation*}
+and the six terms cancel in pairs ($R_{yx} = R_{xy}$ and so on).
+\end{proof}
+
+The first identity says gradient fields are \emph{irrotational}: a twig in
+a fluid flowing straight downhill never spins. In the plane it is exactly
+the cross-partials test of Chapter~9 ($P_y = Q_x$). The second says a curl
+is always incompressible.
 
 \section{Maxwell's equations}\label{sec:maxwell}
 \atsection{Maxwell's equations}
 
-Divergence and curl matter far beyond fluids. Electricity and magnetism are
-governed by four equations, Maxwell's equations, written in exactly this
-language. With $\vec E$ the electric field, $\vec B$ the magnetic field,
-$\rho$ the charge density and $\vec J$ the current density, in a vacuum,
+Divergence and curl matter far beyond fluids. All of classical electricity
+and magnetism is contained in four equations, Maxwell's equations, written
+in this language. With $\vec E$ the electric field, $\vec B$ the magnetic
+field, $\rho$ the charge density, $\vec J$ the current density and
+$\varepsilon_0$, $\mu_0$ two constants of nature,
 \begin{align}
-  \nabla \cdot \vec E &= \frac{\rho}{\varepsilon_0}, &
-  \nabla \cdot \vec B &= 0, \label{eq:maxwell-div}\\
-  \nabla \times \vec E &= -\frac{\partial \vec B}{\partial t}, &
-  \nabla \times \vec B &= \mu_0 \vec J + \mu_0 \varepsilon_0
-    \frac{\partial \vec E}{\partial t}. \label{eq:maxwell-curl}
+  \nabla\cdot\vec E &= \frac{\rho}{\varepsilon_0}, \label{eq:gauss}\\
+  \nabla\cdot\vec B &= 0, \label{eq:nomono}\\
+  \nabla\times\vec E &= -\frac{\partial\vec B}{\partial t}, \label{eq:faraday}\\
+  \nabla\times\vec B &= \mu_0\vec J
+    + \mu_0\varepsilon_0\frac{\partial\vec E}{\partial t}. \label{eq:ampere}
 \end{align}
-
-\atsection{Gauss's law}
-The first, \emph{Gauss's law}, says that the divergence of the electric
-field at a point is proportional to the charge density there.
 
 \begin{figure}
   \centering
@@ -368,62 +593,85 @@ field at a point is proportional to the charge density there.
   \label{fig:maxwell}
 \end{figure}
 
-\atsection{Charges as sources and sinks}
-Read as a fluid: positive charges are sources of an imagined electric fluid,
-negative charges are sinks, and where there is no charge the fluid flows
-incompressibly, like water. There is no actual electric fluid, but the
+The first, \emph{Gauss's law}, says the divergence of the electric field is
+proportional to the charge density. Read as a fluid: positive charges are
+the sources of an imagined electric fluid, negative charges are its sinks,
+and in empty space it flows incompressibly. No electric fluid exists, but the
 reading makes the equation easy to remember and to use.
 
-\atsection{No magnetic sources}
-The second says the magnetic field has divergence zero everywhere. Its
-imagined fluid has no sources and no sinks. Physically: there are no
-magnetic monopoles, no isolated north or south poles playing the part that
-positive and negative charges play for $\vec E$.
+\begin{example}[A point charge]\label{ex:coulomb}
+A point charge $q$ at the origin has the field
+$\vec E = \dfrac{q}{4\pi\varepsilon_0}\dfrac{\mathbf{r}}{\lvert\mathbf{r}\rvert^3}$.
+Away from the origin its divergence is $0$ (Example~\ref{ex:radial}), as
+Gauss's law requires where $\rho = 0$. On a sphere of radius $a$ the field is
+normal to the sphere with size $q/(4\pi\varepsilon_0a^2)$, so the flux out
+of the sphere is that times the area $4\pi a^2$, namely $q/\varepsilon_0$,
+the same for every radius. All of the ``fluid'' comes from the charge.
+\end{example}
 
-\atsection{Magnetic field of two wires}
-The field of two wires carrying current illustrates it: its field lines
-circle the wires and close on themselves, never starting or ending.
+\subsection{No magnetic sources}\label{sec:nomono}
+\atsection{No magnetic sources}
+
+Equation \eqref{eq:nomono} says the magnetic field has divergence zero
+everywhere: its imagined fluid has no sources and no sinks. Physically,
+there are no magnetic monopoles, no isolated north or south poles playing
+the part that charges play for $\vec E$. The field lines of $\vec B$ never
+start or end; around two wires carrying current they circle the wires and
+close on themselves (Figure~\ref{fig:wires}).
 
 \begin{figure}
   \centering
   \pview[time=448, width=0.85]
-  \caption{The magnetic field of two wires: the flow circles around them
-    with no sources or sinks, $\nabla \cdot \vec B = 0$.}
+  \caption{The magnetic field of two wires: the flow circles around them,
+    with no sources or sinks, $\nabla\cdot\vec B = 0$.}
   \label{fig:wires}
 \end{figure}
 
+\subsection{The curl equations and light}\label{sec:light}
 \atsection{The curl equations}
-The last two equations say that the way each field changes in time is tied
-to the curl of the other. These are genuinely three-dimensional statements.
 
-\atsection{Light waves}
-The point here is only that div and curl appear where nothing flows. The
-back-and-forth between these two equations, a changing $\vec B$ making $\vec
-E$ curl and a changing $\vec E$ making $\vec B$ curl, is what lets
-electromagnetic waves, light among them, travel through empty space.
+The last two equations tie the way each field changes in time to the curl
+of the other: a changing magnetic field makes the electric field curl
+(Faraday's law, the principle of every generator), and a current or a
+changing electric field makes the magnetic field curl. In empty space
+($\rho = 0$, $\vec J = \mathbf{0}$) this back-and-forth sustains itself, and
+the equations have travelling-wave solutions in which $\vec E$ and $\vec B$
+oscillate at right angles to each other and to the direction of travel
+(Figure~\ref{fig:light}). Their speed is $1/\sqrt{\mu_0\varepsilon_0}
+\approx 2.998\times 10^8$~m/s: the speed of light, which is how Maxwell
+recognised light as an electromagnetic wave.
 
 \begin{figure}
   \centering
   \pview[time=472, width=0.85]
-  \caption{An electromagnetic wave: the electric field $\vec E$ and the magnetic
-    field $\vec B$ oscillating at right angles as the wave travels.}
+  \caption{An electromagnetic wave: the electric field $\vec E$ and the
+    magnetic field $\vec B$ oscillating at right angles as the wave
+    travels.}
   \label{fig:light}
 \end{figure}
+
+Theorem~\ref{thm:identities} gives a consistency check: taking the
+divergence of Faraday's law \eqref{eq:faraday} gives
+$0 = -\frac{\partial}{\partial t}(\nabla\cdot\vec B)$, so if $\vec B$ has no
+sources at one moment, it never acquires any.
 
 \pgproblem{div-of-curl}
 
 \section{Fields that are not about space}\label{sec:phase}
 \atsection{Non-spatial problems}
 
-Often the same ideas help in problems that do not look spatial at all.
-
-\atsection{Predators and prey}
-A classic from differential equations: track the sizes of two populations,
-say rabbits and the foxes that eat them.
-
-\atsection{Phase space}
-The state of the system at a moment, the pair of population sizes, is a
-point of a plane, called the \emph{phase space} of the system.
+The same ideas help in problems that do not look spatial at all. A classic
+example from differential equations tracks two populations, rabbits and the
+foxes that eat them. The state of the system at a moment, the pair of
+population sizes, is a point of a plane, the \emph{phase space} of the system
+(Figure~\ref{fig:phase}). How each population changes depends on the
+current state: how fast rabbits breed, how readily foxes catch them, how
+quickly hungry foxes die. Written out, these rates form a system of
+differential equations, for instance the Lotka--Volterra model with $x$
+rabbits and $y$ foxes,
+\begin{equation}\label{eq:lv}
+  x' = 0.05\,(30x - xy), \qquad y' = 0.05\,(xy - 30y).
+\end{equation}
 
 \begin{figure}
   \centering
@@ -433,29 +681,29 @@ point of a plane, called the \emph{phase space} of the system.
   \label{fig:phase}
 \end{figure}
 
-\atsection{Differential equations}
-How each population changes depends on the current state: how fast each
-species breeds, how readily foxes catch rabbits. Written out, these rates
-form a system of differential equations, for instance the Lotka--Volterra
-model with $x$ rabbits and $y$ foxes,
-\begin{equation}\label{eq:lv}
-  x' = 0.05\,(30x - xy), \qquad y' = 0.05\,(xy - 30y).
-\end{equation}
-
-\atsection{A vector for each pair}
 To each point, each pair of population sizes, attach the vector $(x', y')$
-of rates of change. With many foxes and few rabbits, both numbers fall: the
-foxes go hungry and the few rabbits are eaten faster than they breed. At
-$(x, y) = (20, 40)$, \eqref{eq:lv} gives $x' = 0.05(600 - 800) = -10$ and
-$y' = 0.05(800 - 1200) = -20$. Each vector says in which direction, and how
-quickly, the state is moving. The field describes no physical space; it
-describes how a two-variable system evolves. (With more than two or three
-numbers in the state, the phase space has more dimensions, one reason
-mathematicians care about the geometry of higher dimensions.)
+of rates of change. This vector field describes no physical space; it says
+in which direction, and how fast, the state of the system moves.
 
+\begin{example}\label{ex:lv-vector}
+At $(x, y) = (20, 40)$, \eqref{eq:lv} gives $x' = 0.05(600 - 800) = -10$ and
+$y' = 0.05(800 - 1200) = -20$: with many foxes and few rabbits, both
+populations fall, the rabbits because they are eaten faster than they
+breed, the foxes because they go hungry.
+\end{example}
+
+\subsection{Phase flow}\label{sec:phaseflow}
 \atsection{Phase flow}
-The flow of this field is the \emph{phase flow} of the differential
-equations. It shows at a glance how every possible starting state evolves.
+
+The flow of this field (Chapter~9) is the \emph{phase flow} of the
+differential equations: it shows at a glance how every possible starting
+state evolves (Figure~\ref{fig:lv}). Both rates vanish at $(30, 30)$, an
+equilibrium where the populations balance, and states circle around it.
+Questions about the system become questions about the flow: do the
+populations settle at some pair of values, or run away? Are there cycles,
+and are they stable? Divergence tells whether the flow squeezes or spreads
+regions of states, curl whether it turns them; a full analysis needs more
+tools, some of which appear in Chapter~11.
 
 \begin{figure}
   \centering
@@ -465,126 +713,346 @@ equations. It shows at a glance how every possible starting state evolves.
   \label{fig:lv}
 \end{figure}
 
-\atsection{Questions about the flow}
-Divergence and curl inform such questions. Do the populations settle at a
-particular pair of values, or run away from some? Are there cycles, and are
-the cycles stable? For \eqref{eq:lv} the populations balance at $(30, 30)$,
-where both rates vanish, and states circle around that point.
-
-\atsection{Tools beyond div and curl}
-A full analysis uses more tools than these two (Chapter~11 shows some), but
-the habits of mind they build carry over.
-
 \begin{exercise}
 Compute the divergence of the field \eqref{eq:lv}. Where in the phase plane
-does the flow spread out, and where does it contract?
+does the flow spread regions of states out, and where does it squeeze them?
+Then check that $H = x - 30\ln x + y - 30\ln y$ is a conserved quantity
+(Chapter~9), and explain why this means the states really do cycle.
 \begin{solution}
-$\partial x'/\partial x + \partial y'/\partial y = 0.05(30 - y) + 0.05(x -
-30) = 0.05(x - y)$. Areas of states grow where there are more rabbits than
-foxes ($x > y$) and shrink where $y > x$; at the balance point $(30, 30)$ the
-divergence is $0$.
+$\operatorname{div} = 0.05(30 - y) + 0.05(x - 30) = 0.05(x - y)$: regions of
+states grow where there are more rabbits than foxes ($x > y$) and shrink
+where $y > x$. Next,
+$\nabla H\cdot\vec F = (1 - 30/x)\,0.05x(30 - y) + (1 - 30/y)\,0.05y(x - 30)
+= 0.05\bigl[(x - 30)(30 - y) + (y - 30)(x - 30)\bigr] = 0$. The level curves
+of $H$ around its minimum $(30, 30)$ are closed loops, and every trajectory
+stays on one, so it returns to its start: the populations cycle forever.
 \end{solution}
 \end{exercise}
 
 \section{Nabla, dot and cross}\label{sec:nabla}
+
+\subsection{The nabla notation}\label{sec:nabla-notation}
 \atsection{How to compute them}
 
-To really own these ideas, compute them and practise: the formulas
-\eqref{eq:div-def} and \eqref{eq:curl-def} turn every question into partial
-derivatives.
+The divergence is usually written $\nabla\cdot\vec F$ and the curl
+$\nabla\times\vec F$, where $\nabla$ (``nabla'' or ``del'') is treated as a
+vector of differentiation operators,
+\begin{equation*}
+  \nabla = \Bigl(\frac{\partial}{\partial x},\ \frac{\partial}{\partial y},\
+  \frac{\partial}{\partial z}\Bigr),
+\end{equation*}
+and ``multiplying'' a function by $\partial/\partial x$ means
+differentiating it. Then $\nabla\cdot(P, Q, R) = P_x + Q_y + R_z$, and the
+determinant recipe for the cross product,
+\begin{equation*}
+  \nabla\times\vec F = \begin{vmatrix}
+    \mathbf{i} & \mathbf{j} & \mathbf{k}\\
+    \partial_x & \partial_y & \partial_z\\
+    P & Q & R
+  \end{vmatrix},
+\end{equation*}
+gives exactly \eqref{eq:curl-3d}. Applied to a function, $\nabla f$ is the
+gradient. This is often presented as a mere mnemonic, but there is a real
+connection between divergence and the dot product, and between curl and the
+cross product.
 
-\atsection{Notation}
-One point about notation deserves attention.
-
-\atsection{Nabla notation}
-The divergence is usually written as a dot product $\nabla \cdot \vec F$ and
-the curl as a cross product $\nabla \times \vec F$, where $\nabla$ (``nabla''
-or ``del'') is treated as a vector of derivative operators.
-
-\atsection{A vector of derivatives}
-Formally, $\nabla = \big( \frac{\partial}{\partial x},
-\frac{\partial}{\partial y}, \frac{\partial}{\partial z} \big)$, and
-``multiplying'' a component by $\frac{\partial}{\partial x}$ means
-differentiating it. Then $\nabla \cdot (P, Q, R) = P_x + Q_y + R_z$, and the
-cross product's determinant recipe gives exactly \eqref{eq:curl-3d}.
-
-\atsection{Dot and cross products}
-This is often called a mere mnemonic. There is more to it: divergence really
-is related to the dot product, and curl to the cross product.
-
+\subsection{Steps and differences}\label{sec:steps}
 \atsection{A tiny step}
-Take a small step $\mathbf{s}$ from a point $\mathbf{p}$. The field at the
-new point differs a little from the field at $\mathbf{p}$; the difference
-$\Delta \vec F = \vec F(\mathbf{p} + \mathbf{s}) - \vec F(\mathbf{p})$ is what
-differential calculus studies.
+
+Take a small step $\mathbf{s}$ from a point $\mathbf{p}$ and look at how the
+field changes along it, $\Delta\vec F = \vec F(\mathbf{p} + \mathbf{s}) -
+\vec F(\mathbf{p})$ (Figure~\ref{fig:step}). If the change tends to point
+the same way as the step, the fluid farther out moves outward faster than
+the fluid nearer in: the flow spreads, positive divergence. If the change
+tends to point against the step, the flow converges: negative divergence.
+If the change tends to point at right angles to the step, the fluid turns:
+curl. The dot product measures alignment and the two-dimensional cross
+product $\mathbf{a}\times\mathbf{b} = a_1b_2 - a_2b_1$ measures
+perpendicularity with a sign for the turning direction, and the precise
+statement is an average over all step directions.
 
 \begin{figure}
   \centering
   \pview[time=735, width=0.85]
-  \caption{A small step from a point, and the difference between the field
-    vectors at its two ends.}
+  \caption{A small step from the point $(x_0, y_0)$ and the difference it
+    causes in the field, drawn at the step's tip.}
   \label{fig:step}
 \end{figure}
 
-\atsection{The dot product}
-The dot product measures how well two vectors are aligned.
+\begin{theorem}[Divergence and curl as averages]\label{thm:average}
+Let $\vec F$ be differentiable at $\mathbf{p}$ and let
+$\mathbf{s}_\theta = \epsilon(\cos\theta, \sin\theta)$. Then, as
+$\epsilon\to 0$,
+\begin{align*}
+  \frac{1}{2\pi}\int_0^{2\pi}\mathbf{s}_\theta\cdot\Delta\vec F\,d\theta
+  &= \frac{\epsilon^2}{2}\operatorname{div}\vec F(\mathbf{p}) + o(\epsilon^2),\\
+  \frac{1}{2\pi}\int_0^{2\pi}\mathbf{s}_\theta\times\Delta\vec F\,d\theta
+  &= \frac{\epsilon^2}{2}\operatorname{curl}\vec F(\mathbf{p}) + o(\epsilon^2),
+\end{align*}
+where $\Delta\vec F = \vec F(\mathbf{p} + \mathbf{s}_\theta) -
+\vec F(\mathbf{p})$.
+\end{theorem}
 
-\atsection{Step dot difference}
-Where the divergence is positive, the product $\mathbf{s} \cdot \Delta \vec F$
-tends to be positive.
+\begin{proof}
+By differentiability, $\Delta\vec F = J\mathbf{s}_\theta +
+o(\epsilon)$ with $J = \begin{bmatrix} a & b\\ c & d\end{bmatrix} =
+\begin{bmatrix} P_x & P_y\\ Q_x & Q_y\end{bmatrix}$ at $\mathbf{p}$, so it
+suffices to average $\mathbf{s}\cdot J\mathbf{s}$ and
+$\mathbf{s}\times J\mathbf{s}$. Write $\mathbf{s} = \epsilon(\cos\theta,
+\sin\theta)$; then
+\begin{align*}
+  \mathbf{s}\cdot J\mathbf{s} &= \epsilon^2\bigl(a\cos^2\theta
+    + (b + c)\cos\theta\sin\theta + d\sin^2\theta\bigr),\\
+  \mathbf{s}\times J\mathbf{s} &= \epsilon^2\bigl(c\cos^2\theta
+    + (d - a)\cos\theta\sin\theta - b\sin^2\theta\bigr).
+\end{align*}
+Over a full turn $\cos^2\theta$ and $\sin^2\theta$ average $\frac12$ and
+$\cos\theta\sin\theta$ averages $0$, leaving $\frac{\epsilon^2}{2}(a + d)$
+and $\frac{\epsilon^2}{2}(c - b)$, which are $\frac{\epsilon^2}{2}(P_x + Q_y)$
+and $\frac{\epsilon^2}{2}(Q_x - P_y)$.
+\end{proof}
 
-\atsection{All step directions}
-In fact the divergence is, up to scale, the average of $\mathbf{s} \cdot
-\Delta\vec F$ over all step directions. For small steps of length $\epsilon$
-in the plane, $\Delta \vec F \approx J\mathbf{s}$ with $J$ the Jacobian
-matrix, and averaging $\mathbf{s} \cdot J\mathbf{s}$ over the circle gives
-$\tfrac{\epsilon^2}{2}(P_x + Q_y)$.
+\begin{corollary}[A twig spins at half the curl]\label{cor:twig}
+Points of a small twig through $\mathbf{p}$ carried by the fluid turn about
+$\mathbf{p}$ with angular velocity, averaged over the twig's directions,
+$\tfrac12\operatorname{curl}\vec F(\mathbf{p})$.
+\end{corollary}
 
-\atsection{Outward flow}
-If a step in some direction changes the vector in that same direction,
-fluid is carried outward faster the farther out it goes: outward flow,
-positive divergence.
-
-\atsection{Inward flow}
-If the change points against the step, the dot products are negative and
-the flow is inward: negative divergence.
+\begin{proof}
+A point at $\mathbf{p} + \mathbf{s}$ moves relative to $\mathbf{p}$ with
+velocity $\Delta\vec F$, and its angular velocity about $\mathbf{p}$ is
+$(\mathbf{s}\times\Delta\vec F)/\lvert\mathbf{s}\rvert^2$. Averaging with
+Theorem~\ref{thm:average} and dividing by $\epsilon^2$ gives
+$\frac12\operatorname{curl}\vec F$ in the limit.
+\end{proof}
 
 \begin{exercise}
-Verify the averaging formula for $\vec F = (x, y)$ and for $\vec F = (-y,
-x)$, using steps $\mathbf{s} = \epsilon(\cos\theta, \sin\theta)$.
+Verify Theorem~\ref{thm:average} directly for $\vec F = (x, y)$ and for
+$\vec F = (-y, x)$ at the origin, using steps
+$\mathbf{s} = \epsilon(\cos\theta, \sin\theta)$.
 \begin{solution}
-For $(x, y)$, $\Delta\vec F = \mathbf{s}$, so $\mathbf{s} \cdot \Delta \vec F
-= \epsilon^2$ for every direction: average $\epsilon^2 = \tfrac{\epsilon^2}{2}
-\cdot 2$, and the divergence is $2$. For $(-y, x)$, $\Delta \vec F =
-\epsilon(-\sin\theta, \cos\theta)$ is perpendicular to the step, so every dot
-product is $0$: divergence $0$. Its cross product $\mathbf{s} \times \Delta
-\vec F = \epsilon^2$ for every step, matching curl $2$.
+For $(x, y)$, $\Delta\vec F = \mathbf{s}$, so
+$\mathbf{s}\cdot\Delta\vec F = \epsilon^2$ in every direction (average
+$\epsilon^2 = \frac{\epsilon^2}{2}\cdot 2$, divergence $2$) and
+$\mathbf{s}\times\Delta\vec F = 0$ (curl $0$). For $(-y, x)$,
+$\Delta\vec F = \epsilon(-\sin\theta, \cos\theta)$ is perpendicular to the
+step, so every dot product is $0$ (divergence $0$) and every cross product
+is $\epsilon^2$ (curl $2$).
 \end{solution}
 \end{exercise}
 
+\subsection{Rotation from cross products}\label{sec:cross}
 \atsection{The cross product}
-The two-dimensional cross product $\mathbf{s} \times \Delta\vec F = s_1
-\Delta F_2 - s_2 \Delta F_1$ measures how perpendicular the two vectors are,
-with a sign for the turning direction.
 
-\atsection{Step cross difference}
-Where the curl is non-zero, $\mathbf{s} \times \Delta \vec F$ tends to have
-its sign, and the curl is the average of this cross product over all step
-directions, rescaled the same way: $\tfrac{\epsilon^2}{2}(Q_x - P_y)$.
-
-\atsection{Clockwise rotation}
-If a step in one direction changes the vector at right angles to the step,
-the fluid tends to rotate: the sign of the cross product tells which way.
-When the changes turn clockwise from the steps, the curl is negative, and a
-twig placed there spins clockwise.
+When a step in one direction changes the field at right angles to the step,
+the fluid around the point turns. If the changes turn counterclockwise from
+the steps, the cross products are positive and so is the curl; if they turn
+clockwise, the curl is negative and a twig there spins clockwise
+(Figure~\ref{fig:cross}). In three dimensions the same averaging, over steps
+in all directions of space, produces the vector curl \eqref{eq:curl-3d}.
 
 \begin{figure}
   \centering
   \pview[time=830, width=0.85]
-  \caption{Steps in every direction around a point and the changes they cause,
-    turned at right angles to the steps: the curl is the average of
-    $\text{step} \times \text{difference}$.}
+  \caption{Steps in every direction around a point and the changes they
+    cause, turned at right angles to the steps: the curl is the average of
+    $\text{step}\times\text{difference}$.}
   \label{fig:cross}
 \end{figure}
+
+\subsection{Common mistakes}\label{sec:mistakes}
+
+\begin{itemize}
+  \item \emph{Mixing up the partials.} Divergence uses each component's
+    derivative in its \emph{own} variable ($P_x$, $Q_y$); curl uses each
+    component's derivative in the \emph{other} variable ($Q_x$, $P_y$).
+  \item \emph{The sign of the curl.} It is $Q_x - P_y$, not $P_y - Q_x$; a
+    quick check is the rotation field $(-y, x)$, which turns
+    counterclockwise and must have curl $+2$.
+  \item \emph{Judging by the arrows at a point.} Divergence and curl depend
+    on how the field \emph{changes} near the point. Parallel arrows can
+    have divergence (Section~\ref{sec:slowfast}) or curl
+    (Example~\ref{ex:shear}); arrows circling a point can have no curl
+    (Example~\ref{ex:vortex}).
+  \item \emph{Divergence of a function, curl of a function.} Both act on
+    vector fields; the gradient acts on functions. $\nabla\cdot f$ for a
+    scalar $f$ means nothing.
+\end{itemize}
+
+\section{Summary}\label{sec:summary}
+
+For $\vec F = (P, Q)$ in the plane and $(P, Q, R)$ in space:
+\begin{align*}
+  \operatorname{div}\vec F &= \nabla\cdot\vec F = P_x + Q_y\ (+\,R_z),\\
+  \operatorname{curl}\vec F &= Q_x - P_y \quad\text{(plane)},\\
+  \nabla\times\vec F &= (R_y - Q_z,\ P_z - R_x,\ Q_x - P_y).
+\end{align*}
+\begin{itemize}
+  \item Divergence is outward flux per unit area (sources positive, sinks
+    negative); it is the rate at which the flow changes areas. Fields with
+    zero divergence are incompressible.
+  \item Curl is circulation per unit area; a twig in the flow spins at half
+    the curl. Counterclockwise is positive.
+  \item Both are averages over small steps $\mathbf{s}$ of
+    $\mathbf{s}\cdot\Delta\vec F$ and $\mathbf{s}\times\Delta\vec F$,
+    which is what the $\nabla\cdot$ and $\nabla\times$ notation records.
+  \item $\nabla\times\nabla f = \mathbf{0}$ and
+    $\nabla\cdot(\nabla\times\vec F) = 0$.
+  \item Maxwell's equations: $\nabla\cdot\vec E = \rho/\varepsilon_0$,
+    $\nabla\cdot\vec B = 0$, and the curls of $\vec E$ and $\vec B$ are
+    tied to the time derivatives of the other field.
+  \item A system of differential equations is a vector field on its phase
+    space, and its phase flow can be studied with the same tools.
+\end{itemize}
+
+\section*{Exercises}
+
+\subsection*{Basic}
+
+\begin{exercise}
+Compute the divergence and the curl of $\vec F = (x^2y,\ xy^2)$. Where is the
+field a source, and where does it turn counterclockwise?
+\begin{solution}
+$\operatorname{div} = 2xy + 2xy = 4xy$, positive in the first and third
+quadrants. $\operatorname{curl} = y^2 - x^2$, positive where
+$\lvert y\rvert > \lvert x\rvert$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Show that $\vec F = (e^x\cos y,\ -e^x\sin y)$ has divergence $0$ and curl
+$0$ everywhere.
+\begin{solution}
+$P_x = e^x\cos y$ and $Q_y = -e^x\cos y$, so the divergence is $0$.
+$Q_x = -e^x\sin y$ and $P_y = -e^x\sin y$, so the curl is $0$. (The field is
+the gradient of $e^x\cos y$, a function whose two second derivatives
+cancel.)
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Compute $\nabla\cdot\vec F$ and $\nabla\times\vec F$ for
+$\vec F = (yz,\ xz,\ xy)$ and for $\vec G = (y,\ -x,\ z)$.
+\begin{solution}
+$\nabla\cdot\vec F = 0$ and $\nabla\times\vec F = (x - x,\ y - y,\ z - z)
+= \mathbf{0}$ ($\vec F = \nabla(xyz)$). $\nabla\cdot\vec G = 0 + 0 + 1 = 1$
+and $\nabla\times\vec G = (0, 0, -1 - 1) = (0, 0, -2)$: a clockwise rotation
+about the $z$-axis seen from above, plus a spreading along it.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Compute the outward flux of $\vec F = (x, 0)$ across the unit circle
+directly, and compare with $\operatorname{div}\vec F$ times the area.
+\begin{solution}
+On the circle $\mathbf{n} = (\cos\theta, \sin\theta)$ and
+$\vec F\cdot\mathbf{n} = \cos^2\theta$, so the flux is
+$\int_0^{2\pi}\cos^2\theta\,d\theta = \pi$. The divergence is $1$ and the
+area is $\pi$: they agree, as the divergence theorem predicts.
+\end{solution}
+\end{exercise}
+
+\subsection*{Conceptual}
+
+\begin{exercise}
+Give an example of a field with non-zero divergence and zero curl, and one
+with zero divergence and non-zero curl. Describe the motion of a fluid in
+each.
+\begin{solution}
+$(x, y)$: divergence $2$, curl $0$; fluid streams straight out from the
+origin, nothing spins. $(-y, x)$: divergence $0$, curl $2$; the fluid
+rotates rigidly and no region changes area.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Explain, without computing, why a twig placed in a fluid whose velocity is
+$-\nabla f$ (flowing straight downhill) does not spin.
+\begin{solution}
+The circulation around any small loop is the integral of the downhill
+component of the velocity along the loop, which is minus the total change of
+$f$ around the loop. Going around a closed loop returns $f$ to its starting
+value, so the circulation is $0$, hence so is the curl, and the twig, which
+turns at half the curl, does not spin.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+The vortex $\vec V = (-y, x)/(x^2 + y^2)$ has curl $0$ away from the origin
+but circulation $2\pi$ around the unit circle. Why does this not contradict
+the statement that the circulation around a curve is the integral of the
+curl inside it?
+\begin{solution}
+That statement (Green's theorem) needs the field to be smooth everywhere
+inside the curve. The unit circle encloses the origin, where $\vec V$ is not
+defined (it blows up). Around a curve that does not enclose the origin the
+circulation is indeed $0$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+True or false: if all the arrows of a field point in the same direction, its
+divergence and curl are both zero. Justify.
+\begin{solution}
+False. $(3\sigma(x), 0)$ has parallel arrows and divergence $3\sigma'(x) > 0$;
+the shear flow $(0.5y, 0)$ has parallel arrows and curl $-0.5$. Only when
+the arrows are also all the same length (a constant field) are both zero.
+\end{solution}
+\end{exercise}
+
+\subsection*{Challenge}
+
+\begin{exercise}
+Prove the product rule $\nabla\cdot(f\vec F) = \nabla f\cdot\vec F +
+f\,\nabla\cdot\vec F$. Use it to show that in space
+$\nabla\cdot\bigl(\mathbf{r}/\lvert\mathbf{r}\rvert^n\bigr) =
+(3 - n)/\lvert\mathbf{r}\rvert^n$ away from the origin. For which $n$ is the
+field incompressible?
+\begin{hint}
+$\nabla\lvert\mathbf{r}\rvert = \mathbf{r}/\lvert\mathbf{r}\rvert$, so
+$\nabla\lvert\mathbf{r}\rvert^{-n} = -n\,\mathbf{r}/\lvert\mathbf{r}\rvert^{n+2}$.
+\end{hint}
+\begin{solution}
+$(fP)_x + (fQ)_y + (fR)_z = f_xP + f_yQ + f_zR + f(P_x + Q_y + R_z)$. With
+$f = \lvert\mathbf{r}\rvert^{-n}$ and $\vec F = \mathbf{r}$ ($\nabla\cdot
+\mathbf{r} = 3$):
+$\nabla\cdot(f\mathbf{r}) = -n\,\mathbf{r}\cdot\mathbf{r}/\lvert\mathbf{r}\rvert^{n+2}
++ 3\lvert\mathbf{r}\rvert^{-n} = (3 - n)\lvert\mathbf{r}\rvert^{-n}$. Only
+$n = 3$, the inverse-square law, is incompressible.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+For a linear field $\vec F(\mathbf{x}) = A\mathbf{x}$ with
+$A = \begin{bmatrix} a & b\\ c & d\end{bmatrix}$, the flow moves a region $R$
+in a short time $dt$ to approximately $(I + dt\,A)R$. Use the determinant to
+show that the area changes at the rate $(a + d)\cdot\operatorname{Area}(R)$,
+confirming Proposition~\ref{prop:area}.
+\begin{solution}
+$\det(I + dt\,A) = (1 + a\,dt)(1 + d\,dt) - bc\,dt^2 = 1 + (a + d)\,dt +
+(ad - bc)\,dt^2$. So the area becomes $\operatorname{Area}(R)(1 + (a + d)\,dt
++ O(dt^2))$, and its rate of change is $(a + d)\operatorname{Area}(R)$. The
+divergence of $A\mathbf{x}$ is $a + d$, the trace of $A$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Show that every planar field of the form $(H_y,\ -H_x)$ (a Hamiltonian field,
+Chapter~9) is incompressible, and conversely that an incompressible field
+$(P, Q)$ on the whole plane is of this form.
+\begin{hint}
+For the converse, apply the cross-partials test of Chapter~9 to the field
+$(-Q, P)$, and use that the test is sufficient on the whole plane.
+\end{hint}
+\begin{solution}
+$\nabla\cdot(H_y, -H_x) = H_{yx} - H_{xy} = 0$. Conversely, if
+$P_x + Q_y = 0$, the field $(-Q, P)$ satisfies $(-Q)_y = P_x$, the
+cross-partials condition, so on the whole plane it is a gradient
+$\nabla H = (H_x, H_y)$ with $H_x = -Q$ and $H_y = P$. Then
+$(P, Q) = (H_y, -H_x)$. So the incompressible flows of the plane are exactly
+the flows along level curves of some function, the \emph{stream function}
+$H$.
+\end{solution}
+\end{exercise}
 
 \end{document}
