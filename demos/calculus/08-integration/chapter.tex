@@ -1,15 +1,19 @@
-% Adapted from 3Blue1Brown's "Integration and the fundamental theorem of
-% calculus" (Essence of Calculus, chapter 8; scenes in _2017/eoc/chapter8.py
-% of github.com/3b1b/videos). The scene (parts/) is a port of that file's
-% scenes and narration.vtt is the video's captions retimed onto it.
-% CC BY-NC-SA 4.0, see demos/LICENSE.
+% Chapter text: a textbook chapter on the definite integral, Riemann sums,
+% antiderivatives and the fundamental theorem of calculus, read beside a port
+% of 3Blue1Brown's "Integration and the fundamental theorem of calculus"
+% (Essence of Calculus, chapter 8; scenes in _2017/eoc/chapter8.py of
+% github.com/3b1b/videos). The scene (parts/) ports that file's scenes and
+% narration.vtt is the video's captions retimed onto it. The text, proofs,
+% examples and exercises are our own. CC BY-NC-SA 4.0, see demos/LICENSE.
 %
-% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}),
-% so the reader scrolls it into view while the scene plays that section; an
-% anchor right after a \section heading shows in the heading. Figure times are
+% Coarse video anchors: each (sub)section the video covers starts with
+% \atsection{<timeline section>}; sections the video does not cover (proofs,
+% properties of the integral, extra examples, the exercise set) have none,
+% and the reader skips them while it follows the video. Figure times are
 % scene seconds, checked against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
+\usepackage{amsthm}
 
 \title{Integration and the Fundamental Theorem of Calculus}
 \author{Essence of Calculus, Chapter 8}
@@ -19,75 +23,36 @@
 \maketitle
 
 \atsection{Opening quote}
-Alexander Grothendieck, one of the most influential mathematicians of the
-twentieth century, held that one should never try to prove anything that is
-not already almost obvious. The advice is not to avoid hard theorems. It is to
-work on a statement until it looks inevitable, so that the formal proof only
-confirms what the picture already says.
+Alexander Grothendieck advised never to try to prove anything that is not
+already almost obvious: work on a statement until it looks inevitable, and
+the proof only confirms it. This chapter tries to make one surprising fact
+almost obvious. Adding up a quantity over an interval, which is what an
+\emph{integral} does, turns out to be the inverse of finding a rate of
+change. Stated abstractly the two operations seem unrelated, one about
+accumulating many small pieces and one about slopes. Worked out on a single
+example, a car whose speedometer we can read but whose position we cannot
+see, the connection becomes a near tautology, and it gives the most
+important computational tool of calculus: the \emph{fundamental theorem}.
 
-\atsection{Almost obvious}
-Much of mathematics is taught the other way round. A chain of formulas, each
-line following from the last, establishes a fact before anyone has asked
-whether it is believable. The opening frame makes the point with the usual
-limit computation of the derivative of $\sin\theta$: correct, careful, and not
-the least bit obvious.
+\section{Distance from velocity}\label{sec:problem}
 
-\section{An inverse of derivatives}\label{sec:intro}
-\atsection{Formulas before intuition}
-
-This chapter is about integrals, and the fact we want to make almost obvious
-is this one: \emph{integration is an inverse of differentiation}. Stated
-abstractly it sounds like a coincidence between two unrelated operations, one
-about adding up pieces and the other about rates of change. By the end it
-should sound like a tautology.
-
-\atsection{Integrals invert derivatives}
-The strategy is to stay with one concrete example for the whole chapter and
-squeeze every idea out of it. Generalisations come later; one example
-understood thoroughly is worth more than five understood superficially.
-
-\atsection{One example, then the next video}
-The example is the mirror image of the moving car of Chapter~2. There we knew
-the car's position at every moment and asked for its velocity, which led to
-the derivative. Here we know only the velocity and ask for the position. The
-next chapter shows the same reasoning at work in other settings.
-
-\section{Only the speedometer}\label{sec:speedometer}
+\subsection{The problem}\label{sec:speedometer}
 \atsection{Only the speedometer}
 
-Imagine riding in a car with blacked-out windows.
+A car with blacked-out windows starts from rest, speeds up, slows down and
+stops again, all within eight seconds. The passengers can see only the
+speedometer. How far has the car gone? More ambitiously, what is the
+\emph{distance function} $s(t)$, the distance covered after $t$ seconds, for
+every $t$ in $[0, 8]$?
 
-\atsection{A view of the speedometer}
-The one thing you can see is the speedometer. You cannot watch the road go
-by, so any knowledge of distance must be reconstructed from that dial.
-
-\atsection{Eight seconds of driving}
-The car sets off from rest, speeds up, then slows down again and stops, and
-the whole trip lasts eight seconds.
-
-\atsection{How far?}
-Can you work out how far you have travelled using only the readings of the
-speedometer?
-
-\atsection{A distance function}
-Better still, can you find a \emph{distance function} $s(t)$ that gives the
-distance covered after $t$ seconds, for every $t$ between $0$ and $8$? The
-total distance is then the single number $s(8)$.
-
-\atsection{Plotting the velocity}
-Suppose you note down the velocity at each moment and plot it against time.
-The points trace out a hump: zero at the start, highest in the middle, zero
-again at the end.
-
-\atsection{A function for the velocity}
-A formula that fits such a hump well is
+Suppose the speedometer readings are well described by
 \begin{equation}\label{eq:v}
   v(t) = t(8 - t) \ \text{m/s}, \qquad 0 \le t \le 8 ,
 \end{equation}
-a downward parabola through $v(0) = 0$ and $v(8) = 0$ with its peak
-$v(4) = 16$\,m/s halfway through the trip. A few more values to keep at hand:
-$v(1) = 7$, $v(2) = 12$, $v(3) = 15$, and by symmetry $v(5) = 15$,
-$v(6) = 12$, $v(7) = 7$.
+a downward parabola with $v(0) = v(8) = 0$ and peak $v(4) = 16$
+(Figure~\ref{fig:velocity}). Some values used below: $v(1) = 7$,
+$v(2) = 12$, $v(3) = 15$, and by symmetry $v(5) = 15$, $v(6) = 12$,
+$v(7) = 7$.
 
 \begin{figure}
   \centering
@@ -97,52 +62,38 @@ $v(6) = 12$, $v(7) = 7$.
   \label{fig:velocity}
 \end{figure}
 
+\subsection{Antiderivatives}\label{sec:anti-def}
 \atsection{Chapter 2 in reverse}
-In Chapter~2 the situation was reversed. We were handed a distance function
-$s(t)$ and wanted the velocity, and the answer was to differentiate:
 
-\atsection{The derivative of distance is velocity}
-the velocity at time $t$ is the rate of change of distance, $v(t) = ds/dt$.
-That relation does not care which of the two functions we happen to know.
+Chapter~2 posed the opposite problem: given the distance function, find the
+velocity. The answer was $v = ds/dt$. That relation holds whichever of the
+two functions we happen to know, so the present problem asks: \emph{which
+function has $t(8 - t)$ as its derivative?}
 
-\atsection{Which function has this derivative?}
-So now that we know only $v$, finding $s$ means answering a backwards
-question: \emph{which function has $t(8 - t)$ as its derivative?}
+\begin{definition}[Antiderivative]\label{def:antiderivative}
+A function $F$ is an \emph{antiderivative} of $f$ on an interval if
+$F'(x) = f(x)$ for every $x$ in the interval.
+\end{definition}
 
-\atsection{The antiderivative}
-A function $F$ with $F' = f$ is called an \emph{antiderivative} of $f$.
-Finding an antiderivative of \eqref{eq:v} is not hard with the rules of the
-earlier chapters, and you may like to try it now. We will do it in
-Section~\ref{sec:antiderivative}.
-
-\atsection{But first}
-Before that, though, the bulk of the chapter connects the question to a
-picture: the area of the region between the velocity graph and the time
-axis. That connection is what makes integrals useful far beyond cars. It is
-the common thread in a whole family of problems, known as \emph{integral
-problems}, that look nothing alike on the surface.
+Antiderivatives are found by running the derivative rules backwards
+(Section~\ref{sec:antiderivatives}). But first we connect the question to a
+picture, the area under the velocity graph. That picture is what makes the
+idea useful far beyond cars.
 
 \section{Distance as area}\label{sec:area}
+
+\subsection{Constant velocity}\label{sec:constant-v}
 \atsection{Constant velocity}
 
-Start with the case that is easy. If the car moved at a constant velocity,
-there would be no calculus to do at all.
+If the velocity is constant, distance is velocity times time: $10$\,m/s for
+$8$\,s covers $80$\,m. On the velocity--time plot a constant velocity is a
+horizontal line, and velocity $\times$ time is the area of the rectangle under
+it (Figure~\ref{fig:constant}).
 
-\atsection{Velocity times time}
-Distance would simply be velocity times elapsed time: $10$\,m/s held for
-$8$\,s covers $10 \times 8 = 80$\,m. On the velocity graph a constant velocity is a horizontal
-line, and the product velocity $\times$ time is the area of the rectangle
-under that line, with the velocity as its height and the elapsed time as its
-width.
-
-\atsection{Distance is area?}
-Calling a distance an area may feel odd. A distance is a length, after all.
-
-\atsection{Units of area}
-The resolution is in the units of the plot. The horizontal axis measures
-seconds and the vertical axis metres per second, so one ``unit of area'' on
-this plot is one second times one metre per second, which is one metre. Area
-on a velocity--time plot is measured in metres, and it is a distance.
+Calling a distance an area makes sense once units are attached. The
+horizontal axis measures seconds, the vertical axis metres per second, so a
+unit of area on this plot is $1\,\text{s}\cdot 1\,\text{m/s} = 1$\,m. Area on
+a velocity--time plot is a length.
 
 \begin{figure}
   \centering
@@ -153,29 +104,19 @@ on a velocity--time plot is measured in metres, and it is a distance.
   \label{fig:constant}
 \end{figure}
 
+\subsection{Velocity that is constant on pieces}\label{sec:steps}
 \atsection{Velocity is always changing}
-What makes our car hard is that its velocity is never constant, not even for
-an instant: it changes continuously from the moment the car sets off.
 
-\atsection{Constant on each second}
-It would already be far easier if the velocity changed only now and then.
-Imagine a car that stands still for the first second, then jumps instantly to
-$7$\,m/s and holds that for the next second, then jumps to $12$\,m/s, and so
-on, always holding the value the real car had at the start of that second.
-
-\atsection{Jumps in speed}
-No real car can do this, since an instant jump in velocity needs an infinite
-acceleration, and the passengers would not enjoy it. But the arithmetic
-becomes trivial.
-
-\atsection{Distance on each interval}
-On each one-second interval the velocity is constant, so the distance on that
-interval is velocity times one second. Adding the eight pieces gives
+Our car's velocity is never constant, not even for an instant. Imagine
+instead a car whose velocity jumps once a second: it holds $v(0) = 0$ during
+the first second, $v(1) = 7$ during the next, $v(2) = 12$ during the third,
+and so on. No real car can jump in velocity, but this one is easy: on each
+second the distance is velocity times one second, and the total is
 \begin{equation*}
   0 + 7 + 12 + 15 + 16 + 15 + 12 + 7 = 84 \ \text{m}.
 \end{equation*}
-In the picture, the velocity graph has become a staircase of eight
-rectangles, and $84$ is their total area.
+On the plot, the graph has become a staircase of eight rectangles, and $84$
+is their total area (Figure~\ref{fig:steps}).
 
 \begin{figure}
   \centering
@@ -186,58 +127,30 @@ rectangles, and $84$ is their total area.
   \label{fig:steps}
 \end{figure}
 
-\atsection{Approximating the curve}
-That is the plan. Approximate the true velocity by one that is constant on
-many short intervals, compute that approximation's distance by
-multiplication and addition, and then, as so often in calculus, ask what
-happens as the approximation is refined.
+The plan is now clear. Approximate the true velocity by one that is constant
+on many short intervals; compute the distance for the approximation by
+multiplying and adding; then ask what happens as the intervals shrink.
 
-\section{Riemann sums}\label{sec:riemann}
+\section{Riemann sums and the definite integral}\label{sec:riemann}
+
+\subsection{Thin rectangles}\label{sec:thin}
 \atsection{dt = 0.25}
 
-To make this concrete, cut the eight seconds into many small intervals of
-equal width. Call that width $dt$; in the scene $dt = 0.25$\,s, which gives
-$32$ intervals.
+Cut $[0, 8]$ into intervals of width $dt$, say $dt = 0.25$\,s ($32$
+intervals). On the interval from $t = 1$ to $t = 1.25$ the car speeds up from
+$v(1) = 7$ to $v(1.25) = 8.4375$\,m/s. Replace this quarter second of motion
+by motion at one constant velocity, any value between $7$ and $8.44$. Which
+one does not matter in the end: whatever value is chosen differs from the
+true velocity on the interval by at most the change of $v$ across it, and
+that change goes to $0$ with $dt$. (The scene shows this by racing the real
+car against jerky ones: with five jumps the jerky car drifts away, with
+twenty it stays nearly level.)
 
-\atsection{From t = 1 to 1.25}
-Look at one of them, the interval from $t = 1$ to $t = 1.25$. During it the
-real car speeds up from $v(1) = 7$\,m/s to $v(1.25) = 1.25 \cdot 6.75 \approx
-8.44$\,m/s, values read straight from \eqref{eq:v}. We want to replace this
-quarter second of motion by motion at a single constant velocity.
-
-\atsection{Only constant velocity is easy}
-The reason, once again, is that constant velocity is the only kind of motion
-we can handle yet.
-
-\atsection{Any height between 7 and 8.4}
-Which constant? Anything between $7$ and about $8.4$ is a reasonable choice,
-and in the end the choice does not matter. What matters is that the
-approximations improve as $dt$ shrinks: whatever value is chosen on each
-interval, it differs from the true velocity anywhere on that interval by at
-most the change of $v$ across it, and that change goes to zero with $dt$.
-
-\atsection{Five jumps}
-You can watch the improvement in the scene. Two cars drive side by side: one
-with the true smooth velocity, one whose velocity jumps between constant
-values. With only five jumps the jerky car visibly drifts away from the
-smooth one.
-
-\atsection{Twenty jumps}
-With twenty jumps it stays nearly level with it the whole way. Pretending the
-motion is piecewise constant becomes a less and less wrong description of
-the journey as the jumps come closer together.
-
-\atsection{The height at the left side}
-For definiteness, use the velocity at the \emph{start} of each interval: the
-height of the graph above the interval's left end. On the interval from $1$ to
-$1.25$ that is $7$\,m/s, so the approximate distance is
-\begin{equation*}
-  7 \ \text{m/s} \times 0.25 \ \text{s} = 1.75 \ \text{m},
-\end{equation*}
-the area of a thin rectangle of height $7$ and width $0.25$. The true
-distance over that quarter second is slightly more, about $1.93$\,m, because
-the car is speeding up the whole time; the rectangle sits just under the
-curve.
+For definiteness use the velocity at the \emph{left} end of each interval.
+On $[1, 1.25]$ the rectangle has height $7$ and width $0.25$, so the
+approximate distance is $7 \times 0.25 = 1.75$\,m. The true distance over
+that quarter second is about $1.93$\,m: the car speeds up throughout, and the
+rectangle sits under the curve (Figure~\ref{fig:one-rect}).
 
 \begin{figure}
   \centering
@@ -248,54 +161,24 @@ curve.
   \label{fig:one-rect}
 \end{figure}
 
+\subsection{The integral as a limit of sums}\label{sec:def-integral}
 \atsection{v(t) dt for every rectangle}
-Every other interval works the same way. If the interval starts at time $t$,
-its rectangle has height $v(t)$ and width $dt$, so it contributes
-$v(t)\,dt$ to the total; only the value of $t$ changes from one rectangle to
-the next.
 
-\atsection{The integral sign}
-The total of all these rectangles is written in a particular way:
+A rectangle over an interval starting at time $t$ contributes $v(t)\,dt$, and
+the total is written
 \begin{equation}\label{eq:integral}
   \int_0^8 v(t)\,dt .
 \end{equation}
-The symbol $\int$ is a stretched letter S, for \emph{sum}. The $0$ at the
-bottom and the $8$ at the top say that the times $t$ run from $0$ to $8$
-seconds, and $v(t)\,dt$ is the quantity added at each time step.
-
-\atsection{Two roles of dt}
-Two things are hidden in this notation. First, $dt$ does two jobs at once. It
-is a factor in each term $v(t)\,dt$, and it is the spacing between the
-sampled times $0, dt, 2\,dt, \ldots$. Making $dt$ smaller therefore makes each
-rectangle smaller and at the same time makes more of them: halving $dt$
-halves every area but doubles the count, so the total does not collapse to
-zero.
-
-\atsection{What the sum approaches}
-Second, \eqref{eq:integral} is not the sum for any particular $dt$, which is
-why it is written with $\int$ rather than $\Sigma$. It stands for the value
-the sums \emph{approach} as $dt \to 0$. The picture shows what that value is:
-as the rectangles get thinner, the staircase fills out the region between the
-velocity graph and the time axis. And since smaller $dt$ means a better
-approximation of the real car, the area of that region is the exact distance
-travelled, with no approximation left in it.
-
-\textbf{Worked example.} Here are the left-endpoint sums for our car with the
-widths the scene steps through:
-
-\begin{tabular}{c|ccccc}
-  $dt$ & $1$ & $\tfrac12$ & $\tfrac14$ & $\tfrac18$ & $\tfrac1{16}$ \\
-  \hline
-  sum & $84$ & $85$ & $85.25$ & $85.3125$ & $85.328125$
-\end{tabular}
-
-They climb towards $256/3 = 85.33\ldots$, a value we will derive in
-Section~\ref{sec:antiderivative}. Each sum falls short by exactly
-$\tfrac43\,dt^2$, so the gap shrinks four-fold each time $dt$ halves. That is
-faster than one might expect. On the rising half the left-endpoint rectangles
-lie under the curve and on the falling half they stick out above it, and
-because $v(0) = v(8)$ these two first-order errors cancel, leaving only a
-second-order one.
+The sign $\int$ is a stretched S, for \emph{sum}; $0$ and $8$ are the first
+and last times; $v(t)\,dt$ is what is added at each step. The notation hides
+two things. First, $dt$ plays two roles: it is a factor of each term and the
+spacing between the sampled times. Halving $dt$ halves every rectangle but
+doubles their number, so the total does not collapse to zero. Second,
+\eqref{eq:integral} is not the sum for any particular $dt$ (that would be
+written with $\Sigma$) but the value the sums \emph{approach} as $dt \to 0$.
+As the rectangles thin out, the staircase fills the region between the graph
+and the axis (Figure~\ref{fig:riemann}). Since a smaller $dt$ also describes
+the real car better, the area of that region is the exact distance.
 
 \begin{figure}
   \centering
@@ -306,56 +189,116 @@ second-order one.
   \label{fig:riemann}
 \end{figure}
 
-\begin{quote}
-\textbf{Definition (definite integral).} For a function $f$ on $[a, b]$,
+\begin{definition}[Riemann sum, definite integral]\label{def:integral}
+Let $f$ be a function on $[a, b]$. Cut $[a, b]$ into $n$ intervals of width
+$\Delta x = (b - a)/n$, with endpoints $x_k = a + k\,\Delta x$, and choose a
+\emph{sample point} $x_k^*$ in the $k$-th interval $[x_{k-1}, x_k]$. The sum
 \begin{equation*}
-  \int_a^b f(t)\,dt = \lim_{dt \to 0} \sum_{k} f(t_k)\,dt ,
+  S_n = \sum_{k=1}^{n} f(x_k^*)\,\Delta x
 \end{equation*}
-where $[a, b]$ is cut into pieces of width $dt$ and $t_k$ is a point of the
-$k$-th piece. For continuous $f$ the limit exists and does not depend on which
-point of each piece is used.
-\end{quote}
-Sums of this kind are called \emph{Riemann sums}.
+is a \emph{Riemann sum}. If $S_n$ approaches one number $I$ as
+$n \to \infty$, whatever sample points are chosen, then $f$ is
+\emph{integrable} on $[a, b]$ and $I$ is its \emph{definite integral},
+\begin{equation*}
+  \int_a^b f(x)\,dx = \lim_{n\to\infty} \sum_{k=1}^{n} f(x_k^*)\,\Delta x .
+\end{equation*}
+\end{definition}
+
+Common choices of sample point are the left end (a \emph{left sum}), the
+right end (a \emph{right sum}) and the midpoint. The variable $x$ in
+$\int_a^b f(x)\,dx$ is a dummy: $\int_a^b f(t)\,dt$ is the same number.
+
+\begin{theorem}[Continuous functions are integrable]\label{thm:integrable}
+If $f$ is continuous on $[a, b]$, then $\int_a^b f(x)\,dx$ exists.
+\end{theorem}
+
+The proof uses the fact that a continuous function on a closed interval is
+\emph{uniformly} continuous, and belongs to a course in analysis; we take the
+theorem as given. Piecewise continuous functions with finitely many jumps are
+integrable too.
+
+\begin{example}[Left sums for the car]\label{ex:left-sums}
+With the widths the scene steps through, the left sums for $v(t) = t(8 - t)$
+are
+
+\begin{tabular}{c|ccccc}
+  $dt$ & $1$ & $\tfrac12$ & $\tfrac14$ & $\tfrac18$ & $\tfrac1{16}$ \\
+  \hline
+  sum & $84$ & $85$ & $85.25$ & $85.3125$ & $85.328125$
+\end{tabular}
+
+They climb towards $256/3 = 85.33\ldots$, which
+Section~\ref{sec:evaluate} derives. Each falls short by exactly
+$\tfrac43\,dt^2$ (Example~\ref{ex:exact-sum}), so halving $dt$ cuts the error
+by four.
+\end{example}
 
 \pgproblem{riemann-sums}
 
+\subsection{Computing a limit of Riemann sums}\label{sec:sum-limits}
+
+For polynomials the limit of the Riemann sums can be computed outright with
+the sums
+\begin{equation}\label{eq:power-sums}
+  \sum_{k=1}^{n} k = \frac{n(n + 1)}{2}, \qquad
+  \sum_{k=1}^{n} k^2 = \frac{n(n + 1)(2n + 1)}{6}
+\end{equation}
+(both follow by induction on $n$).
+
+\begin{example}[$\int_0^1 x^2\,dx$]\label{ex:x-squared}
+With $n$ intervals of width $1/n$ and right endpoints $x_k = k/n$,
+\begin{equation*}
+  S_n = \sum_{k=1}^{n}\Bigl(\frac kn\Bigr)^2\frac1n
+  = \frac{1}{n^3}\cdot\frac{n(n + 1)(2n + 1)}{6}
+  = \frac{(n + 1)(2n + 1)}{6n^2}.
+\end{equation*}
+For $n = 4$, $10$, $100$ this is $0.46875$, $0.385$, $0.33835$, and as
+$n\to\infty$ it tends to $\frac{2}{6} = \frac13$. So
+$\int_0^1 x^2\,dx = \frac13$: the region under the parabola fills one third of
+the unit square, a result Archimedes found by other means.
+\end{example}
+
+\begin{example}[The car, exactly]\label{ex:exact-sum}
+For the left sum of $v(t) = 8t - t^2$ with $n$ intervals, $dt = 8/n$ and
+$t_k = k\,dt$ for $k = 0, \ldots, n - 1$,
+\begin{equation*}
+  L = \sum_{k=0}^{n-1}\bigl(8k\,dt - k^2\,dt^2\bigr)\,dt
+  = 8\,dt^2\sum_{k=0}^{n-1}k - dt^3\sum_{k=0}^{n-1}k^2 .
+\end{equation*}
+By \eqref{eq:power-sums} with $n - 1$ in place of $n$ and $n\,dt = 8$, the
+first term is $256 - 32\,dt$ and the second is
+$\frac{512}{3} - 32\,dt + \frac43 dt^2$. Hence
+\begin{equation*}
+  L = \frac{256}{3} - \frac43\,dt^2 \ \longrightarrow\ \frac{256}{3}
+  \quad (dt\to 0).
+\end{equation*}
+The error is only of order $dt^2$, although each rectangle's error is of
+order $dt^2$ and there are $8/dt$ of them. The reason: on the rising half the
+rectangles lie under the curve, on the falling half above it, and because
+$v(0) = v(8)$ the first-order errors cancel.
+\end{example}
+
+Such computations get harder quickly, and the fundamental theorem will make
+them unnecessary. Their value is that they show the integral is a definite
+number, defined without any reference to derivatives.
+
+\subsection{Areas everywhere}\label{sec:everywhere}
 \atsection{Tell me that's not surprising}
-Step back and admire this.
 
-\atsection{A huge number of tiny things}
-The approximation involved a large and growing number of tiny contributions,
-each one slightly wrong. Yet the value they approach has a description of
-striking simplicity: the area under a curve.
-
-\atsection{The integral of v(t)}
-The expression \eqref{eq:integral} is called the \emph{integral} of $v(t)$
-from $0$ to $8$. The word fits: it takes all the values of $v$ on the
-interval and integrates them, combines them into a single whole.
-
-\section{Why areas?}\label{sec:why}
-\atsection{How does this help?}
-
-A sceptic could object that nothing has been gained. One hard question, how
-far the car goes, has become another question that looks just as hard: what
-is the area between this parabola and the axis? For this one problem the
-objection is fair. If cars and speedometers were all we cared about, we could
-go straight to the antiderivative and skip the rectangles.
-
-But the area under a graph is a common language. Many problems that seem
-unrelated can be broken into a large number of small pieces whose sum
-approximates the answer, and whenever that works the answer is an area under
-some graph.
-
-\atsection{Area under a curve}
-Work done by a varying force, mass of a rod with varying density, total
-change of a quantity from its rate of change: each turns into an area once
-cut into thin slices. Here the curve $y = \sin x + 1$ gets the treatment, its
-region filled by thinner and thinner rectangles.
-
-\atsection{Area under a bell curve}
-The same goes for a bell-shaped curve such as $y = e^{-x^2}$, central to
-probability. Learning to interpret and compute areas under graphs is a
-general problem-solving tool, and the next chapter shows several of its uses.
+The construction involves a growing number of tiny contributions, each
+slightly wrong, yet the value they approach is simply the area under a
+curve. That is why the integral is a common language: any quantity that can
+be cut into many small pieces, each approximately ``rate $\times$ small
+step'', is an area under the graph of the rate.
+\begin{itemize}
+  \item Distance $= \int v\,dt$, from velocity.
+  \item Work $= \int F\,dx$, from a force that varies with position.
+  \item Mass $= \int \rho\,dx$, from the density of a rod.
+  \item Volume of water $= \int r\,dt$, from a flow rate.
+\end{itemize}
+The construction works for any graph: the scene fills the region under
+$y = \sin x + 1$ and under the bell curve $y = e^{-x^2}$ of probability in
+the same way (Figure~\ref{fig:bell}).
 
 \begin{figure}
   \centering
@@ -365,24 +308,51 @@ general problem-solving tool, and the next chapter shows several of its uses.
   \label{fig:bell}
 \end{figure}
 
-\section{The area as a function}\label{sec:area-function}
+\subsection{Properties of the integral}\label{sec:properties}
+
+The following follow directly from the definition, because each holds for
+every Riemann sum and therefore for the limit. Let $f$ and $g$ be integrable
+on the intervals involved and $c$ a constant.
+
+\begin{theorem}[Properties of definite integrals]\label{thm:properties}
+\begin{enumerate}
+  \item $\int_a^b c\,dx = c\,(b - a)$.
+  \item Linearity: $\int_a^b \bigl(f + g\bigr) = \int_a^b f + \int_a^b g$
+    and $\int_a^b c f = c\int_a^b f$.
+  \item Comparison: if $f \le g$ on $[a, b]$, then
+    $\int_a^b f \le \int_a^b g$. In particular, if $m \le f \le M$, then
+    $m(b - a) \le \int_a^b f \le M(b - a)$.
+  \item Additivity: $\int_a^b f + \int_b^c f = \int_a^c f$ for
+    $a < b < c$.
+\end{enumerate}
+\end{theorem}
+
+Additivity is the area of two adjacent regions adding up. To make it hold for
+any order of $a$, $b$, $c$, one \emph{defines}
+\begin{equation}\label{eq:reverse}
+  \int_a^a f = 0, \qquad \int_b^a f = -\int_a^b f .
+\end{equation}
+
+\begin{example}[Bounding an integral]\label{ex:bound}
+On $[0, 1]$, $e^{-1} \le e^{-x^2} \le 1$, so by comparison
+$0.368 \le \int_0^1 e^{-x^2}\,dx \le 1$. (The value is about $0.7468$; the
+bell curve has no antiderivative made of elementary functions, so such
+integrals are computed numerically.)
+\end{example}
+
+\section{The fundamental theorem}\label{sec:ftc-section}
+
+\subsection{The area as a function of its right end}\label{sec:area-function}
 \atsection{Back to chapter 1}
 
-Chapter~1 already sketched how such areas are computed. With derivatives now
-at hand, we can finish the argument.
-
-\atsection{A variable right end T}
-Let the right end of the region be a variable, $T$, instead of the fixed
-number $8$.
-
-\atsection{The integral up to T is s(T)}
-The integral
+Let the right end of the region be a variable $T$ instead of $8$. The
+integral
 \begin{equation*}
-  \int_0^T v(t)\,dt ,
+  s(T) = \int_0^T v(t)\,dt,
 \end{equation*}
-the area under the curve between $0$ and $T$, is now a function of its upper
-bound. And we know what it means: it is the distance the car has covered
-after $T$ seconds. It is the distance function $s(T)$ we were looking for.
+the area under the graph from $0$ to $T$, is now a function of $T$, and its
+meaning is clear: the distance covered by time $T$ (Figure~\ref{fig:area-T}).
+It is the distance function we are looking for.
 
 \begin{figure}
   \centering
@@ -392,28 +362,28 @@ after $T$ seconds. It is the distance function $s(T)$ we were looking for.
   \label{fig:area-T}
 \end{figure}
 
+\begin{definition}[Area function]\label{def:area-function}
+For $f$ integrable on an interval containing $a$, the \emph{area function}
+(or \emph{accumulation function}) of $f$ from $a$ is
+$A(x) = \int_a^x f(t)\,dt$.
+\end{definition}
+
+\subsection{The picture: a sliver of area}\label{sec:sliver}
 \atsection{ds over dT is velocity}
-What is the derivative of this function? From the physics the answer is
-immediate: a small change in distance divided by the small change in time is
-the velocity, by the very meaning of velocity, so $ds/dT = v(T)$.
 
-\atsection{A nudge dT}
-There is a second way to see this, using only the graph, and it is the one
-that carries over to every other integral. Nudge the right end from $T$ to
-$T + dT$. The area grows by a thin sliver; call that extra area $ds$.
-
-\atsection{ds is about v(T) dT}
-The sliver has width $dT$, and its height is the height of the graph at $T$,
-namely $v(T)$. For a small enough $dT$ it is nearly a rectangle, so
+Physics says $ds/dT = v(T)$ at once. The graph says it too, in a way that
+works for every area function. Nudge the right end from $T$ to $T + dT$. The
+area grows by a thin sliver $ds$ of width $dT$ whose height is about the
+height of the graph at $T$ (Figure~\ref{fig:sliver}):
 \begin{equation}\label{eq:ds}
-  ds \approx v(T)\,dT
-  \qquad\Longrightarrow\qquad
-  \frac{ds}{dT} = v(T) .
+  ds \approx v(T)\,dT,
+  \qquad\text{so}\qquad
+  \frac{ds}{dT} = v(T).
 \end{equation}
-The approximation becomes better and better as $dT$ shrinks: what the
-rectangle misses is a little curved triangle, of area roughly
-$\tfrac12 v'(T)\,dT^2$, which is negligible next to $dT$ itself. So the
-derivative of the area function is exactly the value of $v$ at the right end.
+The sliver differs from a rectangle by a small curved triangle of area about
+$\frac12 v'(T)\,dT^2$, negligible compared with $dT$. Nothing here used the
+car: for any graph, the derivative of the area under it, from a fixed left
+end to a moving right end, is the height of the graph at the right end.
 
 \begin{figure}
   \centering
@@ -423,54 +393,66 @@ derivative of the area function is exactly the value of $v$ at the right end.
   \label{fig:sliver}
 \end{figure}
 
-\atsection{A super general argument}
-Nothing in this argument used the car. For any graph, the derivative of the
-function that gives the area under it, from a fixed left end to a variable
-right end, is the function defining the graph. That is the heart of the
-matter, and everything after this is bookkeeping.
+\begin{theorem}[Fundamental theorem of calculus, part 1]\label{thm:ftc1}
+If $f$ is continuous on an interval $J$ and $a \in J$, the area function
+$A(x) = \int_a^x f(t)\,dt$ is differentiable on $J$ and
+\begin{equation}\label{eq:ftc1}
+  A'(x) = f(x).
+\end{equation}
+In words: every continuous function has an antiderivative, namely its area
+function.
+\end{theorem}
 
 \begin{exercise}
-The area grows at rate $v(T)$. Without computing any areas, at which time
-$T$ does the area under the velocity graph grow fastest, and at which times
-does it hardly grow at all? What does each answer say about the car?
-\begin{hint}
-Where is the graph of $v$ highest, and where is it near zero?
-\end{hint}
+The area under the velocity graph grows at rate $v(T)$. Without computing
+any areas, when does it grow fastest, and when does it hardly grow at all?
+What does each answer say about the car?
 \begin{solution}
-The area grows fastest at $T = 4$, where $v$ is largest ($16$\,m/s): the car
-covers distance fastest when it is going fastest. It grows hardly at all near
-$T = 0$ and $T = 8$, where $v$ is close to zero and the car is nearly
-standing still.
+Fastest at $T = 4$, where $v$ is largest ($16$\,m/s): the car covers
+distance fastest when it goes fastest. Hardly at all near $T = 0$ and
+$T = 8$, where $v$ is near zero and the car nearly stands still.
 \end{solution}
 \end{exercise}
 
-\section{Finding the antiderivative}\label{sec:antiderivative}
+\subsection{Proof of part 1}\label{sec:ftc1-proof}
+
+The proof makes the sliver argument exact with the comparison property.
+
+\begin{proof}[Proof of Theorem~\ref{thm:ftc1}]
+Fix $x$ in $J$ and let $h > 0$ (the case $h < 0$ is the same with the
+interval reversed). By additivity,
+\begin{equation*}
+  A(x + h) - A(x) = \int_x^{x + h} f(t)\,dt,
+\end{equation*}
+the area of the sliver. Let $m_h$ and $M_h$ be the smallest and largest
+values of $f$ on $[x, x + h]$ (a continuous function on a closed interval has
+them). By comparison, $m_h\,h \le A(x + h) - A(x) \le M_h\,h$, so
+\begin{equation*}
+  m_h \le \frac{A(x + h) - A(x)}{h} \le M_h .
+\end{equation*}
+As $h \to 0$, every point of $[x, x + h]$ approaches $x$, and since $f$ is
+continuous, $m_h \to f(x)$ and $M_h \to f(x)$. By the squeeze theorem of
+Chapter~7 the difference quotient tends to $f(x)$.
+\end{proof}
+
+\section{Antiderivatives}\label{sec:antiderivatives}
+
+\subsection{Running the rules backwards}\label{sec:backwards}
 \atsection{What has derivative t(8 - t)?}
 
-So, with $v(t) = t(8 - t)$, which function $s$ do we want? One whose
-derivative is $t(8 - t)$.
-
-\atsection{Expand it: 8t - t squared}
-The question is easier after expanding the product, $t(8 - t) = 8t - t^2$,
-because derivatives of sums are sums of derivatives, so each term can be
-handled on its own.
-
-\atsection{What has derivative 8t?}
-First, what has derivative $8t$? The power rule gives
-$\frac{d}{dt}(t^2) = 2t$, which is the right shape but a factor $4$ too
-small. Scaling up, $\frac{d}{dt}(4t^2) = 8t$.
-
-\atsection{What has derivative -t squared?}
-Second, what has derivative $-t^2$? A square comes from a cube:
-$\frac{d}{dt}(t^3) = 3t^2$. Scale down by a third to get
-$\frac{d}{dt}\bigl(\tfrac13 t^3\bigr) = t^2$, and flip the sign:
-$\frac{d}{dt}\bigl(-\tfrac13 t^3\bigr) = -t^2$.
-
-\atsection{Together}
-Putting the two pieces together,
+Which function has derivative $t(8 - t)$? Expand it to $8t - t^2$ and treat
+the terms separately, since derivatives of sums are sums of derivatives.
+\begin{itemize}
+  \item $\frac{d}{dt}t^2 = 2t$, a factor $4$ too small, so
+    $\frac{d}{dt}(4t^2) = 8t$.
+  \item $\frac{d}{dt}t^3 = 3t^2$, so $\frac{d}{dt}\bigl(-\frac13 t^3\bigr)
+    = -t^2$.
+\end{itemize}
+Together,
 \begin{equation}\label{eq:antiderivative}
-  \frac{d}{dt}\Bigl(4t^2 - \tfrac13 t^3\Bigr) = 8t - t^2 = t(8 - t) .
+  \frac{d}{dt}\Bigl(4t^2 - \tfrac13 t^3\Bigr) = 8t - t^2 = t(8 - t)
 \end{equation}
+(Figure~\ref{fig:antiderivative}).
 
 \begin{figure}
   \centering
@@ -481,17 +463,25 @@ Putting the two pieces together,
   \label{fig:antiderivative}
 \end{figure}
 
+\subsection{The constant of integration}\label{sec:plus-c}
 \atsection{Plus a constant}
-There is a catch. Adding any constant $C$ to $4t^2 - \tfrac13 t^3$ leaves the
-derivative unchanged, because the derivative of a constant is zero.
 
-\atsection{Shifting s(t) keeps its slopes}
-On the graph of a distance function, adding a constant slides the whole graph
-up or down, and sliding a graph vertically does not change its slope at any
-input. So there are infinitely many antiderivatives of $t(8 - t)$, and every
-one has the form $4t^2 - \tfrac13 t^3 + C$. Conversely, any two
-antiderivatives of the same function differ by a constant, since their
-difference has derivative zero everywhere.
+Adding a constant $C$ to $4t^2 - \frac13 t^3$ does not change its derivative.
+On the graph of a distance function, adding $C$ slides the graph up or down,
+which changes no slope (Figure~\ref{fig:shift}). Conversely, these are the
+only antiderivatives:
+
+\begin{proposition}\label{prop:plus-c}
+If $F$ and $G$ are antiderivatives of the same $f$ on an interval, then
+$G = F + C$ for some constant $C$.
+\end{proposition}
+
+\begin{proof}
+$(G - F)' = f - f = 0$ on the interval, and a function whose derivative is
+zero on an interval is constant there. (That last fact is intuitively clear,
+since a graph with slope zero everywhere is flat; its proof uses the mean
+value theorem, which we take as known here.)
+\end{proof}
 
 \begin{figure}
   \centering
@@ -501,55 +491,73 @@ difference has derivative zero everywhere.
   \label{fig:shift}
 \end{figure}
 
-\section{Pinning down the constant}\label{sec:constant}
+The family of all antiderivatives of $f$ is written as an \emph{indefinite
+integral},
+\begin{equation*}
+  \int f(x)\,dx = F(x) + C,
+\end{equation*}
+for instance $\int (8t - t^2)\,dt = 4t^2 - \frac13 t^3 + C$.
+
+\subsection{A table of antiderivatives}\label{sec:table}
+
+Reading the derivative formulas of the earlier chapters backwards gives a first
+table (each line can be checked by differentiating the right side):
+\begin{align*}
+  \int x^n\,dx &= \frac{x^{n + 1}}{n + 1} + C \quad (n \ne -1),\\
+  \int \frac{1}{x}\,dx &= \ln|x| + C,\\
+  \int e^x\,dx &= e^x + C,\\
+  \int \sin x\,dx &= -\cos x + C,\\
+  \int \cos x\,dx &= \sin x + C.
+\end{align*}
+Linearity lets these be combined: an antiderivative of $a f + b g$ is
+$aF + bG$.
+
+\begin{example}\label{ex:anti-poly}
+$\int\bigl(3x^2 - 4x + 5\bigr)\,dx = x^3 - 2x^2 + 5x + C$ and
+$\int\Bigl(\sqrt x + \frac{2}{x^2}\Bigr)dx = \frac23 x^{3/2} - \frac2x + C$.
+\end{example}
+
+\begin{remark}
+There is no product rule or chain rule for antiderivatives that works every
+time. Antidifferentiation is a search, guided by recognising a known
+derivative; techniques for organising that search (substitution, integration
+by parts) come later.
+\end{remark}
+
+\section{Evaluating definite integrals}\label{sec:evaluate}
+
+\subsection{Choosing the right antiderivative}\label{sec:lower-bound}
 \atsection{The lower bound}
 
-One piece of information has not yet been used, and it selects the right
-antiderivative: the lower bound of the integral.
-
-\atsection{From 0 to 0 is 0}
-The integral from $0$ to $T$ must be zero when $T$ is dragged all the way
-back to $0$: the area of a region of zero width is zero, and the car covers
-no distance between $0$ seconds and $0$ seconds.
-
-\atsection{Antiderivative minus its value at 0}
-The area function is an antiderivative of $v$, so it is $F(T) + C$ for our
-$F(T) = 4T^2 - \tfrac13 T^3$ and some constant $C$. Requiring the value at
-$T = 0$ to be zero forces $C = -F(0)$:
+The distance function is an antiderivative of $v$, so
+$s(T) = 4T^2 - \frac13 T^3 + C$ for some $C$. The lower bound picks out $C$:
+the area from $0$ to $0$ is zero, so $s(0) = 0$. With
+$F(T) = 4T^2 - \frac13 T^3$, that forces $C = -F(0)$ and
 \begin{equation*}
-  \int_0^T v(t)\,dt = F(T) - F(0) .
+  \int_0^T v(t)\,dt = F(T) - F(0).
 \end{equation*}
-Subtracting the antiderivative's value at the lower bound is exactly what
-makes the integral from the lower bound to itself vanish.
-
-\atsection{Here it happens to be 0}
-For this particular $F$, $F(0) = 0$, so nothing needs subtracting and
-$s(T) = 4T^2 - \tfrac13 T^3$.
-
-\atsection{The whole trip: 85.33}
-The distance for the whole trip is
+Here $F(0) = 0$, so $s(T) = 4T^2 - \frac13 T^3$, and the whole trip is
 \begin{equation*}
-  \int_0^8 t(8 - t)\,dt = F(8) - F(0) = 256 - \tfrac{512}{3} - 0 =
-  \tfrac{256}{3} \approx 85.33 \ \text{m},
+  \int_0^8 t(8 - t)\,dt = F(8) - F(0) = 256 - \frac{512}{3}
+  = \frac{256}{3} \approx 85.33 \ \text{m},
 \end{equation*}
-the number the Riemann sums of Section~\ref{sec:riemann} were creeping up on.
+the value the Riemann sums of Example~\ref{ex:left-sums} were creeping up on.
 
 \pgproblem{half-trip}
 
+\subsection{Any interval}\label{sec:any-interval}
 \atsection{From 1 to 7}
-A more typical integral has a lower bound that is not zero, for instance
-\begin{equation*}
-  \int_1^7 t(8 - t)\,dt ,
-\end{equation*}
-the area between $t = 1$ and $t = 7$, which is the distance covered between
-the first and the seventh second. Evaluate the antiderivative at the top
-bound and subtract its value at the bottom bound:
-\begin{equation*}
-  F(7) - F(1) = \Bigl(196 - \tfrac{343}{3}\Bigr) - \Bigl(4 - \tfrac13\Bigr)
-  = \tfrac{245}{3} - \tfrac{11}{3} = 78 \ \text{m}.
-\end{equation*}
-So the car covers $78$ of its $85.33$ metres between $t = 1$ and $t = 7$, and
-only about $7.3$ metres in the first and last seconds together.
+
+The distance covered between the first and seventh seconds is the area
+from $t = 1$ to $t = 7$ (Figure~\ref{fig:one-seven}). By additivity it is
+$s(7) - s(1)$:
+\begin{align*}
+  \int_1^7 t(8 - t)\,dt &= F(7) - F(1)\\
+  &= \Bigl(196 - \frac{343}{3}\Bigr) - \Bigl(4 - \frac13\Bigr) = 78 \ \text{m}.
+\end{align*}
+So the car covers $78$ of its $85.33$ metres between $t = 1$ and $t = 7$.
+Any antiderivative gives the same answer: with $F + 5$ in place of $F$ the
+$5$ cancels in the subtraction.
 
 \begin{figure}
   \centering
@@ -560,50 +568,24 @@ only about $7.3$ metres in the first and last seconds together.
   \label{fig:one-seven}
 \end{figure}
 
-\atsection{A constant cancels}
-It makes no difference which antiderivative is used. Had we picked
-$F(t) + 5$, the $5$ would appear in both $F(7) + 5$ and $F(1) + 5$ and cancel
-in the subtraction.
-
-\begin{exercise}
-How far does the car travel during the second half of its trip, from $t = 4$
-to $t = 8$? Compare with the first half, and explain the comparison using
-the shape of the velocity graph.
-\begin{hint}
-$F(4) = 64 - \tfrac{64}{3} = \tfrac{128}{3}$.
-\end{hint}
-\begin{solution}
-$F(8) - F(4) = \tfrac{256}{3} - \tfrac{128}{3} = \tfrac{128}{3} \approx
-42.67$\,m, exactly half the trip and the same as the first half. The graph
-of $v(t) = t(8 - t)$ is symmetric about $t = 4$, so the regions under it on
-$[0, 4]$ and $[4, 8]$ are mirror images with equal areas.
-\end{solution}
-\end{exercise}
-
-\section{The fundamental theorem}\label{sec:ftc}
+\subsection{The fundamental theorem}\label{sec:ftc2}
 \atsection{The integral of f from a to b}
 
-Now in general. To integrate a function $f$ from $a$ to $b$ means to add up
-the values $f(x)\,dx$ for inputs $x$ spaced $dx$ apart between $a$ and $b$,
+In general, to integrate $f$ from $a$ to $b$ means to add up $f(x)\,dx$ for
+inputs spaced $dx$ apart between $a$ and $b$ and ask what the sums approach
+as $dx\to 0$. To evaluate it, find an antiderivative and subtract
+(Figure~\ref{fig:ftc}).
 
-\atsection{Sums approaching the area}
-and then to ask what those sums approach as $dx \to 0$: the signed area
-between the graph of $f$ and the $x$-axis over $[a, b]$.
-
-\atsection{F with derivative f}
-The first step in evaluating it is to find an antiderivative: a function $F$
-whose derivative is the function inside the integral, $F' = f$. Then the
-integral is that antiderivative evaluated at the top bound minus its value at
-the bottom bound.
-
-\atsection{The fundamental theorem of calculus}
-\begin{quote}
-\textbf{Theorem (fundamental theorem of calculus).} If $f$ is continuous on
-$[a, b]$ and $F$ is any function with $F' = f$ there, then
+\begin{theorem}[Fundamental theorem of calculus, part 2]\label{thm:ftc2}
+If $f$ is continuous on $[a, b]$ and $F$ is any antiderivative of $f$ there,
+then
 \begin{equation}\label{eq:ftc}
-  \int_a^b f(x)\,dx = F(b) - F(a) .
+  \int_a^b f(x)\,dx = F(b) - F(a).
 \end{equation}
-\end{quote}
+\end{theorem}
+
+The difference $F(b) - F(a)$ is often written $\bigl[F(x)\bigr]_a^b$ or
+$F(x)\big|_a^b$.
 
 \begin{figure}
   \centering
@@ -614,78 +596,90 @@ $[a, b]$ and $F$ is any function with $F' = f$ there, then
   \label{fig:ftc}
 \end{figure}
 
-\atsection{Every input on the continuum}
-Consider how strange this is. The integral, as the limit of sums of thin
-rectangles, takes every single input between $a$ and $b$ into account; that
-is why it is called integrating, bringing everything together.
-
-\atsection{Only the two bounds}
-Yet the right side of \eqref{eq:ftc} looks at only two inputs, $a$ and $b$.
-It feels like cheating. The resolution is that the antiderivative $F$ has
-already absorbed all the information about $f$ in between: $F$ is built so
-that its change across each tiny step $dx$ is $f(x)\,dx$, and the changes
-across all the steps telescope into $F(b) - F(a)$. In the sum
+The theorem can seem too good to be true. The integral takes every input
+between $a$ and $b$ into account, while $F(b) - F(a)$ looks at only two. The
+resolution is that $F$ has already absorbed all the information about $f$:
+across each small step its change is about $f(x)\,dx$, and the changes over
+all the steps telescope,
 \begin{align*}
   &\bigl(F(x_1) - F(x_0)\bigr) + \bigl(F(x_2) - F(x_1)\bigr) + \cdots \\
-  &\quad + \bigl(F(x_N) - F(x_{N-1})\bigr) = F(x_N) - F(x_0)
+  &\quad + \bigl(F(x_n) - F(x_{n-1})\bigr) = F(x_n) - F(x_0),
 \end{align*}
-every intermediate value appears once with each sign and cancels.
+every intermediate value cancelling.
+
+\subsection{Proof of part 2}\label{sec:ftc-proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:ftc2}]
+By part 1, $A(x) = \int_a^x f(t)\,dt$ is an antiderivative of $f$. By
+Proposition~\ref{prop:plus-c}, $F = A + C$ for a constant $C$. Then
+\begin{align*}
+  F(b) - F(a) &= \bigl(A(b) + C\bigr) - \bigl(A(a) + C\bigr)\\
+  &= A(b) - A(a) = \int_a^b f(x)\,dx - 0 .
+\end{align*}
+\end{proof}
+
+The two parts say that differentiation and integration undo each other:
+\begin{equation*}
+  \frac{d}{dx}\int_a^x f(t)\,dt = f(x), \qquad
+  \int_a^b F'(x)\,dx = F(b) - F(a).
+\end{equation*}
+The second form reads: \emph{integrating a rate of change gives the total
+change}.
+
+\subsection{Worked examples}\label{sec:examples}
+
+\begin{example}[A sine arch]\label{ex:sine}
+$\displaystyle\int_0^\pi \sin x\,dx = \bigl[-\cos x\bigr]_0^\pi
+= -\cos\pi + \cos 0 = 2$. The region under one arch of the sine wave has area
+exactly $2$.
+\end{example}
 
 \pgproblem{sine-arch}
 
-\section{Recap}\label{sec:recap}
+\begin{example}\label{ex:exp-recip}
+$\displaystyle\int_0^1 e^x\,dx = e - 1 \approx 1.718$ and
+$\displaystyle\int_1^2 \frac{dx}{x^2} = \Bigl[-\frac1x\Bigr]_1^2
+= -\frac12 + 1 = \frac12$.
+\end{example}
+
+\begin{example}[Work done by a spring]\label{ex:spring}
+A spring with constant $k = 200$\,N/m pulls back with force $F(x) = 200x$
+newtons when stretched $x$ metres. The work needed to stretch it from
+$0.1$\,m to $0.3$\,m is
+\begin{equation*}
+  W = \int_{0.1}^{0.3} 200x\,dx = \bigl[100x^2\bigr]_{0.1}^{0.3}
+  = 9 - 1 = 8 \ \text{J}.
+\end{equation*}
+Each small stretch $dx$ costs about $F(x)\,dx$; the integral adds them up.
+\end{example}
+
+\begin{example}[Differentiating an area function]\label{ex:ftc1-chain}
+By part 1, $\frac{d}{dx}\int_0^x \cos(t^2)\,dt = \cos(x^2)$, although
+$\cos(t^2)$ has no elementary antiderivative. With a variable upper bound
+$u = x^3$ the chain rule adds a factor:
+$\frac{d}{dx}\int_0^{x^3}\cos(t^2)\,dt = \cos(x^6)\cdot 3x^2$.
+\end{example}
+
+\subsection{The argument in brief}\label{sec:recap}
 \atsection{Let's recap}
 
-The idea is deep, so it is worth retracing the whole route.
+The route from speedometer to distance had four steps. Treat the velocity as
+constant on short intervals, so that distance is a sum of rectangle areas.
+Let the intervals shrink: the sums approach the area under the velocity
+graph, which is therefore the exact distance. View that area as a function
+of its right end: its derivative is the height of the graph there. So the
+area function is an antiderivative, and it is the one that vanishes at the
+left end.
 
-\atsection{Recap: only the speedometer}
-We wanted the distance a car covers, knowing only its speedometer. The
-difficulty was that the velocity changes all the time.
-
-\atsection{Recap: constant on each interval}
-Treating the velocity as constant on many short intervals made the distance
-on each interval a product and the total a sum. Better approximations of the
-real motion correspond to collections of rectangles whose total area gets
-closer and closer to the area under the velocity curve, so that area is the
-exact distance travelled for a velocity that is constant nowhere.
-
-\atsection{Recap: the area as a function of T}
-Viewing that area as a function of a variable right end $T$, the sliver
-argument showed that its derivative at every point is the height of the
-graph there. That is the key step.
-
-\atsection{Recap: antiderivatives}
-It means that to find the area function we ask which function has $v$ as its
-derivative. There are infinitely many antiderivatives, differing by
-constants, and the correct one is chosen by subtracting its value at the
-lower bound.
-
-\section{Negative area}\label{sec:signed}
+\section{Signed area}\label{sec:signed}
 \atsection{Negative area}
 
-One last point concerns graphs that dip below the axis.
-
-\atsection{Going backwards}
-Suppose the velocity is negative for a while, meaning the car reverses.
-
-\atsection{ds = v(t) dt is negative}
-The relation $ds \approx v(t)\,dt$ still holds for a short time step. The
-only difference is that $v(t)$ is negative, so the small change in position
-$ds$ is negative too: the car moves backwards.
-
-\atsection{A rectangle below the axis}
-In the picture, the rectangle for such a step hangs below the time axis. Its
-area represents distance covered in reverse, so if what we want is the
-displacement between the car's starting point and its final position, that
-area must be subtracted, not added.
-
-\atsection{Signed area}
-The same holds for every integral. Wherever the graph is below the axis, the
-area between it and the axis counts as negative. Integrals do not measure
-area as such; they measure \emph{signed area}, positive above the axis and
-negative below. In the scene the velocity is negative between $t = 3$ and
-$t = 7$, while the car reverses, so that stretch subtracts from the total. The fundamental theorem
-needs no change: $F(b) - F(a)$ automatically gives the signed area.
+Suppose the velocity is negative for a while: the car reverses. The relation
+$ds \approx v(t)\,dt$ still holds, but now $ds$ is negative; the car's
+position decreases. In the picture the rectangle for such a step hangs below
+the time axis, and its area must be \emph{subtracted} to get the displacement
+(Figure~\ref{fig:signed}). The definition of the integral already does this,
+since $f(x_k^*)\,\Delta x$ is negative when $f(x_k^*) < 0$.
 
 \begin{figure}
   \centering
@@ -696,25 +690,183 @@ needs no change: $F(b) - F(a)$ automatically gives the signed area.
   \label{fig:signed}
 \end{figure}
 
+So integrals measure \emph{signed area}: area above the axis counts
+positive, area below counts negative. The fundamental theorem needs no
+change. To get the total distance driven, forwards and backwards alike,
+integrate the speed $|v|$ instead, splitting the interval where $v$ changes
+sign:
+\begin{equation*}
+  \text{displacement} = \int_a^b v\,dt, \qquad
+  \text{distance} = \int_a^b |v|\,dt .
+\end{equation*}
+
+\begin{example}\label{ex:reverse}
+A car has $v(t) = 4 - 2t$\,m/s for $0 \le t \le 4$, with antiderivative
+$4t - t^2$. Its displacement is $\int_0^4 v\,dt = 0 - 0 = 0$: it ends where
+it started. It drives forwards $\int_0^2 v\,dt = 4$\,m, then backwards
+$4$\,m, so the distance driven is $8$\,m.
+\end{example}
+
 \pgproblem{signed-area}
 
+\begin{remark}[Common mistakes]
+\begin{itemize}
+  \item Reading $\int_a^b f$ as geometric area when $f$ changes sign; it is
+    the signed area.
+  \item Forgetting to subtract $F(a)$, or subtracting in the wrong order.
+  \item Writing $\int_a^b f = F(b) - F(a) + C$: the constants cancel in a
+    definite integral, which is a number.
+  \item Applying the fundamental theorem across a point where $f$ is not
+    defined: $\int_{-1}^{1} x^{-2}\,dx$ is not $\bigl[-1/x\bigr]_{-1}^{1}
+    = -2$ (a negative ``area'' under a positive function); the integral does
+    not exist.
+\end{itemize}
+\end{remark}
+
+\section{Looking ahead}\label{sec:ahead}
 \atsection{Next up}
-The next chapter collects more settings in which integrals and areas under
-curves appear, along with other ways of seeing why the fundamental theorem
-holds.
+
+The next chapter looks at the fundamental theorem from the other side. The
+integral of $f$ over $[a, b]$ divided by $b - a$ is the \emph{average value}
+of $f$; the fundamental theorem says it equals the slope of the secant line
+of $F$ over the same interval. That viewpoint explains why area and slope are
+inverse to each other, and shows where integrals appear beyond distance and
+velocity.
+
+\section{Summary}\label{sec:summary}
+
+\begin{itemize}
+  \item The definite integral $\int_a^b f(x)\,dx$ is the limit of Riemann
+    sums $\sum f(x_k^*)\,\Delta x$; it exists for continuous $f$ and is the
+    signed area between the graph and the axis.
+  \item Properties: linearity, comparison, additivity over adjacent
+    intervals; $\int_b^a f = -\int_a^b f$.
+  \item An antiderivative of $f$ is an $F$ with $F' = f$; any two differ by a
+    constant; $\int f\,dx = F + C$.
+  \item Fundamental theorem: $\frac{d}{dx}\int_a^x f(t)\,dt = f(x)$ (part 1)
+    and $\int_a^b f(x)\,dx = F(b) - F(a)$ for any antiderivative $F$
+    (part 2).
+  \item Integrating a rate gives the total change: distance from velocity,
+    work from force, mass from density.
+\end{itemize}
+
+\section*{Exercises}
+
+\subsection*{Basic}
 
 \begin{exercise}
-A car's velocity is $v(t) = 4 - 2t$\,m/s for $0 \le t \le 4$. Find
-$\int_0^4 v(t)\,dt$. Then find the total distance the car drives, counting
-forwards and backwards motion alike. Why are the two numbers different?
+Evaluate $\int_0^2 (3x^2 + 1)\,dx$, $\int_1^4 \sqrt x\,dx$ and
+$\int_0^{\pi/2}\cos x\,dx$.
+\begin{solution}
+$\bigl[x^3 + x\bigr]_0^2 = 10$; $\bigl[\tfrac23 x^{3/2}\bigr]_1^4 =
+\tfrac23(8 - 1) = \tfrac{14}{3}$; $\bigl[\sin x\bigr]_0^{\pi/2} = 1$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Compute the left and right Riemann sums for $f(x) = x^2$ on $[0, 2]$ with
+$4$ intervals, and compare with the exact value.
+\begin{solution}
+$\Delta x = 0.5$. Left: $0.5(0 + 0.25 + 1 + 2.25) = 1.75$. Right:
+$0.5(0.25 + 1 + 2.25 + 4) = 3.75$. Exact: $8/3 \approx 2.667$, between the
+two, as it must be for an increasing function.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+How far does the car of this chapter travel from $t = 4$ to $t = 8$? Compare
+with the first half and explain the comparison with the graph.
+\begin{solution}
+$F(8) - F(4) = \tfrac{256}{3} - \tfrac{128}{3} = \tfrac{128}{3} \approx
+42.67$\,m, the same as the first half: the graph of $t(8 - t)$ is symmetric
+about $t = 4$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Find $\frac{d}{dx}\int_1^x \frac{\sin t}{t}\,dt$ and
+$\frac{d}{dx}\int_0^{x^2} e^{-t^2}\,dt$.
+\begin{solution}
+$\frac{\sin x}{x}$ by part 1; $e^{-x^4}\cdot 2x$ by part 1 and the chain
+rule.
+\end{solution}
+\end{exercise}
+
+\subsection*{Conceptual}
+
+\begin{exercise}
+Water flows into a tank at $r(t) = 20 - 2t$ litres per minute for
+$0 \le t \le 10$. What does $\int_0^{10} r(t)\,dt$ mean, and what is it? What
+are the units of a Riemann sum term $r(t_k)\,\Delta t$?
+\begin{solution}
+It is the volume of water added in the ten minutes:
+$\bigl[20t - t^2\bigr]_0^{10} = 100$ litres. A term is
+(litres/minute)(minutes) = litres.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Without computing antiderivatives, explain why $\int_{-1}^{1} x^3\,dx = 0$
+and why $\int_{-2}^{2} (x^2 + \sin x)\,dx = 2\int_0^2 x^2\,dx$.
+\begin{solution}
+$x^3$ and $\sin x$ are odd: the signed areas on $[-a, 0]$ and $[0, a]$ are
+negatives of each other and cancel. $x^2$ is even, so its areas on the two
+halves are equal.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Let $A(x) = \int_0^x f(t)\,dt$, where $f$ is positive on $(0, 2)$ and
+negative on $(2, 5)$. Where on $[0, 5]$ is $A$ largest? Explain with the
+sliver picture.
+\begin{solution}
+$A' = f$, so $A$ increases while $f > 0$ and decreases while $f < 0$. It is
+largest at $x = 2$: after that, slivers have negative signed area.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+A student writes $\int_{-1}^{2}\frac{1}{x}\,dx = \bigl[\ln|x|\bigr]_{-1}^{2}
+= \ln 2$. What is wrong?
+\begin{solution}
+$1/x$ is not defined (or continuous) at $0$, which lies in $[-1, 2]$, so the
+fundamental theorem does not apply. The integral does not exist: the area
+near $0$ is unbounded on both sides.
+\end{solution}
+\end{exercise}
+
+\subsection*{Challenge}
+
+\begin{exercise}
+Compute $\int_0^b x^3\,dx$ as a limit of right Riemann sums, using
+$\sum_{k=1}^n k^3 = \bigl(\frac{n(n + 1)}{2}\bigr)^2$, and check the answer
+with the fundamental theorem.
+\begin{solution}
+$S_n = \sum_{k=1}^n \bigl(\tfrac{kb}{n}\bigr)^3\tfrac bn =
+\tfrac{b^4}{n^4}\cdot\tfrac{n^2(n + 1)^2}{4} \to \tfrac{b^4}{4}$, which is
+$\bigl[\tfrac{x^4}{4}\bigr]_0^b$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Show that the midpoint sum with $dt = 1$ for the car is $86$, above the true
+$256/3$, and explain from the shape of the graph why midpoint sums of a
+downward parabola overestimate.
+\begin{solution}
+$v(0.5) + v(1.5) + \cdots + v(7.5) = 3.75 + 9.75 + 13.75 + 15.75 +
+15.75 + 13.75 + 9.75 + 3.75 = 86$. On each interval, the tangent line at the
+midpoint encloses the same area as the midpoint rectangle, and a concave-down
+graph lies below its tangent lines, so each rectangle overestimates.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Let $f$ be continuous and $G(x) = \int_{x}^{2x} f(t)\,dt$. Find $G'(x)$.
 \begin{hint}
-$v$ changes sign at $t = 2$. An antiderivative is $4t - t^2$.
+Write $G(x) = A(2x) - A(x)$ with $A(u) = \int_0^u f$.
 \end{hint}
 \begin{solution}
-$\int_0^4 (4 - 2t)\,dt = (16 - 16) - 0 = 0$: the car ends where it started.
-It drives forwards for $\int_0^2 (4 - 2t)\,dt = 4$\,m and then backwards
-$4$\,m, so the total distance driven is $8$\,m. The integral measures signed
-area, in which the backwards stretch cancels the forwards one.
+$G'(x) = 2f(2x) - f(x)$, by part 1 and the chain rule.
 \end{solution}
 \end{exercise}
 

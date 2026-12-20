@@ -1,14 +1,18 @@
-% Adapted from 3Blue1Brown's "Taylor series" (Essence of Calculus,
-% chapter 11; scenes in _2017/eoc/chapter10.py of github.com/3b1b/videos).
-% The scene (parts/) is a port of that file's scenes and narration.vtt is the
-% video's captions retimed onto it. CC BY-NC-SA 4.0, see demos/LICENSE.
+% Chapter text: a textbook chapter on Taylor polynomials, Taylor series,
+% convergence and the remainder, read beside a port of 3Blue1Brown's "Taylor
+% series" (Essence of Calculus, chapter 11; scenes in _2017/eoc/chapter10.py
+% of github.com/3b1b/videos). The scene (parts/) ports that file's scenes and
+% narration.vtt is the video's captions retimed onto it. The text, proofs,
+% examples and exercises are our own. CC BY-NC-SA 4.0, see demos/LICENSE.
 %
-% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}),
-% so the reader scrolls it into view while the scene plays that section; an
-% anchor right after a \section heading shows in the heading. Figure times are
+% Coarse video anchors: each (sub)section the video covers starts with
+% \atsection{<timeline section>}; sections the video does not cover (proofs,
+% the table of series, operations on series, the exercise set) have none,
+% and the reader skips them while it follows the video. Figure times are
 % scene seconds, checked against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
+\usepackage{amsthm}
 
 \title{Taylor Series}
 \author{Essence of Calculus, Chapter 11}
@@ -19,24 +23,28 @@
 
 \atsection{Opening quote}
 John B.\ Conway described mathematics as a collection of examples, with
-theorems as statements about collections of examples and proofs as the way to
-classify and explain them. Taylor series are a good case for that view: one
-example worked through carefully, the cosine near $0$, contains the whole
-general theory.
+theorems as statements about collections of examples. Taylor series fit that
+view well: one example worked through carefully, the cosine near $0$,
+contains the whole theory. The idea is to replace a complicated function, near
+a point of interest, by a polynomial whose derivatives at that point agree
+with the function's. The result is the most used approximation technique in
+mathematics, physics and engineering, and, taken to infinitely many terms, a
+new way of writing functions such as $e^x$, $\sin x$ and $\ln x$ as
+``infinitely long polynomials''.
 
-\section{Polynomials that imitate functions}\label{sec:intro}
+\section{Approximating functions by polynomials}\label{sec:intro}
+
+\subsection{Three examples}\label{sec:examples-intro}
 \atsection{Approximating e to the minus x squared}
 
-Taylor series are among the most widely used tools of mathematics, physics
-and engineering, because they answer a constant practical need: replacing a
-complicated function by a simpler one that behaves the same way near a point
-of interest. The scene opens with three examples. A bell curve
-$e^{-x^2}$ is imitated near $0$ by polynomials,
-
-\atsection{Approximating sine}
-as is the sine wave, by $x$, then $x - x^3/6$, then
-$x - x^3/6 + x^5/120$: each new term makes the polynomial follow the wave a
-little further before it peels away.
+Near $x = 0$, the bell curve $e^{-x^2}$, the sine wave and the exponential
+$e^x$ can each be imitated by polynomials. For the sine, the polynomials $x$,
+$x - x^3/6$ and $x - x^3/6 + x^5/120$ follow the wave further and further
+before peeling away (Figure~\ref{fig:sin}). Every such polynomial is almost
+indistinguishable from its function near $0$, and eventually swerves off, as
+polynomials must, while the sine stays bounded. Adding terms widens the
+stretch of good agreement. Which coefficients produce this, and how far can
+the agreement be pushed?
 
 \begin{figure}
   \centering
@@ -46,37 +54,26 @@ little further before it peels away.
   \label{fig:sin}
 \end{figure}
 
-\atsection{Approximating e to the x}
-And the exponential $e^x$ gets the same treatment. How such polynomials are
-found, and why they work, is the subject of this chapter.
-
-Notice what these pictures have in common. Near $x = 0$ every approximating
-polynomial is almost indistinguishable from its function; farther away it
-eventually swerves off, upwards or downwards, as polynomials must, while the
-original function stays bounded (the sine) or keeps decaying (the bell
-curve). Adding terms widens the stretch of good agreement. The questions to
-answer are which coefficients produce this behaviour, and how far the
-agreement can be pushed.
-
-\section{A pendulum}\label{sec:pendulum}
+\subsection{A pendulum}\label{sec:pendulum}
 \atsection{A pendulum}
 
-A classic place where this pays off is the pendulum. Its potential energy
-depends on how high the weight is above its lowest point,
-
-\atsection{The height of the weight}
-and a little trigonometry gives that height. If the rod has length $R$ and
-makes an angle $\theta$ with the vertical, the weight sits $R\cos\theta$
-below the pivot, so it is
+A pendulum's potential energy depends on the height of its weight above the
+lowest point. With a rod of length $R$ at angle $\theta$ from the vertical,
+the weight is $R\cos\theta$ below the pivot, so its height is
 \begin{equation*}
   h = R\,(1 - \cos\theta)
 \end{equation*}
-above its lowest position.
-
-\atsection{An awkward cosine}
-The cosine in that formula makes the equations of motion hard to handle, and
-it hides the kinship between a pendulum and other oscillating systems such as
-a mass on a spring, whose energy is a plain square of the displacement.
+(Figure~\ref{fig:pendulum}). The cosine makes the equations of motion hard,
+and it hides the kinship between a pendulum and a mass on a spring, whose
+energy is a plain square of the displacement. The standard trick is the
+approximation
+\begin{equation}\label{eq:pendulum}
+  \cos\theta \approx 1 - \frac{\theta^2}{2}, \qquad
+  h \approx \frac{R\theta^2}{2},
+\end{equation}
+which turns the height into a quadratic in the angle, exactly like the spring
+(Figure~\ref{fig:cos-quad}). Where does $1 - \theta^2/2$ come from, and why is
+it the right quadratic?
 
 \begin{figure}
   \centering
@@ -87,25 +84,6 @@ a mass on a spring, whose energy is a plain square of the displacement.
   \label{fig:pendulum}
 \end{figure}
 
-\atsection{cos theta is about 1 - theta squared over 2}
-The trick is to replace $\cos\theta$ by
-\begin{equation*}
-  \cos\theta \approx 1 - \frac{\theta^2}{2},
-\end{equation*}
-which makes the height $h \approx R\theta^2/2$, a simple quadratic in the
-angle, exactly like the spring. With that one substitution the pendulum's
-small swings become as easy to analyse as a spring.
-
-\atsection{Out of left field?}
-If you have never seen it before, the approximation looks arbitrary. Why a
-quadratic, and why that one?
-
-\atsection{Cosine and its quadratic approximation}
-Graphing the two together shows that they are indeed close for small angles:
-the parabola $1 - \theta^2/2$ hugs the top of the cosine wave near
-$\theta = 0$. But how would one think of it, and how would one find the
-right quadratic?
-
 \begin{figure}
   \centering
   \pview[time=127, width=0.8]
@@ -114,55 +92,43 @@ right quadratic?
   \label{fig:cos-quad}
 \end{figure}
 
+\subsection{Why polynomials}\label{sec:why}
 \atsection{Why polynomials}
-The general programme of Taylor series is to approximate functions that are
-not polynomials by polynomials, near some chosen input. The motive is that
-polynomials are the friendliest functions there are. They can be evaluated
-with nothing but multiplication and addition, and they are easy to
-differentiate and to integrate. A computer or a calculator asked for
-$\cos 0.3$ has no geometric circle to consult; what it evaluates is, in
-essence, a polynomial. And in a physics problem, replacing a transcendental
-function by its first few polynomial terms often turns an equation nobody can
-solve into one everybody can, as with the pendulum.
 
-\section{Building the quadratic}\label{sec:quadratic}
+Polynomials are the friendliest functions. They are evaluated with nothing
+but multiplication and addition, and they are easy to differentiate and
+integrate. A calculator asked for $\cos 0.3$ has no circle to consult; what it
+evaluates is, in essence, a polynomial. In physics, replacing a
+transcendental function by its first few polynomial terms often turns an
+equation nobody can solve into one everybody can.
+
+\section{Matching derivatives}\label{sec:matching}
+
+\subsection{The best quadratic for the cosine}\label{sec:quadratic}
 \atsection{A quadratic near x = 0}
 
-So take $\cos x$ and look for the quadratic that best approximates it near
-$x = 0$.
-
-\atsection{Three free constants}
-That is, among all polynomials
+Look for constants $c_0$, $c_1$, $c_2$ such that
 \begin{equation}\label{eq:P}
-  P(x) = c_0 + c_1 x + c_2 x^2 ,
+  P(x) = c_0 + c_1 x + c_2 x^2
 \end{equation}
-find the choice of the three constants $c_0$, $c_1$, $c_2$ whose graph fits
-against the graph of $\cos x$ at that point as closely as possible.
-
-\atsection{Matching the value at 0}
-The first requirement is obvious. At $x = 0$ the cosine equals $1$, so a
-good approximation should also equal $1$ there.
-
-\atsection{c0 = 1}
-Plugging $0$ into \eqref{eq:P} leaves only $c_0$, so set $c_0 = 1$.
-
-\atsection{c1 and c2 still free}
-That still leaves $c_1$ and $c_2$ to choose, but whatever we do with them,
-the value at $x = 0$ stays fixed at $1$.
-
-\atsection{Matching the tangent slope}
-Next, the polynomial should have the same tangent slope as the cosine at
-$x = 0$. If the slopes differed, the two graphs would separate linearly,
-much faster than they need to.
-
-\atsection{The derivative of cosine}
-The derivative of $\cos x$ is $-\sin x$, which is $0$ at $x = 0$: the tangent
-line there is flat.
-
-\atsection{The derivative of the quadratic}
-The derivative of the quadratic is $P'(x) = c_1 + 2c_2 x$, which at $x = 0$
-is just $c_1$. So $c_1$ alone controls the slope at $0$, and setting
-$c_1 = 0$ gives the polynomial a flat tangent there too.
+fits $\cos x$ near $x = 0$ as well as possible. Three requirements fix the
+three constants.
+\begin{enumerate}
+  \item \emph{Same value.} $P(0) = c_0$ must equal $\cos 0 = 1$, so
+    $c_0 = 1$.
+  \item \emph{Same slope.} If the slopes at $0$ differed, the graphs would
+    separate linearly. $P'(x) = c_1 + 2c_2 x$ gives $P'(0) = c_1$, and
+    $\frac{d}{dx}\cos x = -\sin x$ is $0$ at $0$, so $c_1 = 0$
+    (Figure~\ref{fig:slope}).
+  \item \emph{Same bending.} The cosine curves downwards at $0$: its second
+    derivative $-\cos x$ is $-1$ there. $P''(x) = 2c_2$, so $2c_2 = -1$ and
+    $c_2 = -\frac12$ (Figure~\ref{fig:curvature}).
+\end{enumerate}
+The result is
+\begin{equation}\label{eq:p2}
+  \cos x \approx 1 - \frac{x^2}{2},
+\end{equation}
+the quadratic of the pendulum.
 
 \begin{figure}
   \centering
@@ -172,31 +138,6 @@ $c_1 = 0$ gives the polynomial a flat tangent there too.
   \label{fig:slope}
 \end{figure}
 
-\atsection{c2 still free}
-Now $c_2$ is still free, while the value and slope at $x = 0$ are locked to
-those of the cosine.
-
-\atsection{Cosine curves downward}
-The last thing to use is the way the cosine graph bends. Above $x = 0$ it
-curves downward: its slope is $0$ at that point, but the slope is
-decreasing there. In the language of the previous chapter, its second
-derivative is negative.
-
-\atsection{The second derivative of cosine}
-Precisely, the second derivative of $\cos x$ is the derivative of $-\sin x$,
-namely $-\cos x$, which is $-1$ at $x = 0$.
-
-\atsection{Matching curvature}
-Matching the first derivative kept the values from drifting apart too
-quickly. Matching the second derivative does the same one level up: the two
-graphs bend at the same rate, so the slope of the polynomial does not drift
-away from the slope of the cosine any faster than necessary.
-
-\atsection{The second derivative of the quadratic}
-Differentiating $P'(x) = c_1 + 2c_2 x$ once more gives $P''(x) = 2c_2$, for
-every $x$. For it to equal $-1$ at $0$ we need $2c_2 = -1$, so
-$c_2 = -\tfrac12$.
-
 \begin{figure}
   \centering
   \pview[time=350, width=0.8]
@@ -205,18 +146,12 @@ $c_2 = -\tfrac12$.
   \label{fig:curvature}
 \end{figure}
 
-\atsection{1 - x squared over 2}
-The result is
-\begin{equation}\label{eq:p2}
-  \cos x \approx 1 + 0 \cdot x - \tfrac12 x^2 = 1 - \frac{x^2}{2} .
-\end{equation}
-
-\atsection{cos(0.1) is about 0.995}
-How good is it? For $x = 0.1$ the polynomial gives $1 - 0.01/2 = 0.995$,
-while the true value is $\cos 0.1 = 0.995004\ldots$: an error of about
-$4 \times 10^{-6}$. At $x = 0.5$ it gives $0.875$ against $0.87758$; at
-$x = 1$, $0.5$ against $0.5403$. The approximation is excellent near $0$
-and degrades as $x$ moves away.
+\begin{example}[How good is it?]\label{ex:cos-quad}
+At $x = 0.1$ the quadratic gives $0.995$, against $\cos 0.1 = 0.9950042\ldots$:
+an error of about $4\times 10^{-6}$ (Figure~\ref{fig:cos01}). At $x = 0.5$ it
+gives $0.875$ against $0.87758$; at $x = 1$, $0.5$ against $0.5403$. The
+approximation is excellent near $0$ and degrades away from it.
+\end{example}
 
 \begin{figure}
   \centering
@@ -227,93 +162,33 @@ and degrades as $x$ moves away.
   \label{fig:cos01}
 \end{figure}
 
-\atsection{Three degrees of freedom}
-Look back at what happened. The quadratic had three degrees of freedom,
-$c_0$, $c_1$ and $c_2$. The constant $c_0$ made the values agree at
-$x = 0$,
+Each requirement earns its place. The polynomial $1 - x^2$ matches value and
+slope but bends twice as fast; at $x = 0.5$ it gives $0.75$. The constant $1$
+matches only the value and is off by $0.12$ there. Each matched derivative
+removes one more order of error near $0$.
 
-\atsection{c1 controls the slope}
-$c_1$ made the first derivatives agree there,
+\begin{example}[The pendulum's error]\label{ex:pendulum}
+For $R = 1$\,m and $\theta = 0.5$ (about $29^\circ$) the exact height is
+$1 - \cos 0.5 \approx 0.12242$\,m, the approximation $0.5^2/2 = 0.125$\,m: an
+error of $0.0026$\,m, about $2\%$. For smaller swings it is far smaller.
+\end{example}
 
-\atsection{c2 controls the second derivative}
-and $c_2$ made the second derivatives agree.
-
-\atsection{Changing alike}
-Together they make the polynomial change, and change its rate of change, as
-much like $\cos x$ as possible as we move away from $0$, given the freedom
-that a quadratic allows.
-
-It is worth seeing why each requirement matters by dropping it. The
-polynomial $1 - x^2$ matches value and slope but bends twice as fast as the
-cosine: at $x = 0.5$ it gives $0.75$ instead of $0.878$. The constant $1$
-matches only the value and is already off by $0.12$ there. Each matched
-derivative removes one more order of error near $0$: the difference
-$\cos x - (1 - x^2/2)$ is roughly $x^4/24$, tiny for small $x$.
-
-\begin{exercise}
-In the pendulum, the quadratic approximation gives the height
-$h \approx R\theta^2/2$. For a pendulum of length $R = 1$\,m swung out to
-$\theta = 0.5$ radians (about $29^\circ$), compare the exact height with the
-approximation. What is the relative error?
-\begin{hint}
-$\cos 0.5 \approx 0.87758$.
-\end{hint}
-\begin{solution}
-Exact: $1 - \cos 0.5 \approx 0.12242$\,m. Approximation: $0.5^2/2 = 0.125$\,m.
-The error is about $0.0026$\,m, roughly $2\%$ of the height: good enough for
-most purposes even at this fairly large angle, and far better for small
-swings.
-\end{solution}
-\end{exercise}
-
-\section{More terms}\label{sec:more}
+\subsection{More terms}\label{sec:more}
 \atsection{More terms}
 
-More control comes from allowing more terms in the polynomial and matching
-more derivatives.
-
-\atsection{A cubic term}
-Add a term $c_3 x^3$. Its effect on the third derivative is easy to see:
-three derivatives wipe out every term of degree two or less, and three
-applications of the power rule turn $c_3 x^3$ into
-$1 \cdot 2 \cdot 3 \cdot c_3 = 6c_3$.
-
-\atsection{The third derivative of cosine}
-The third derivative of $\cos x$ is $\sin x$, which is $0$ at $x = 0$.
-
-\atsection{c3 = 0}
-To match, $6c_3 = 0$, so $c_3 = 0$.
-
-\atsection{No cubic does better}
-In other words $1 - x^2/2$ is not only the best quadratic approximation of
-the cosine near $0$ but also the best cubic one. That is no accident: the
-cosine is an even function, $\cos(-x) = \cos x$, so all its odd-order
-derivatives vanish at $0$.
-
-\atsection{A quartic term}
-An improvement does come from a fourth-order term, $c_4 x^4$.
-
-\atsection{The fourth derivative of cosine}
-The fourth derivative of $\cos x$ is $\cos x$ itself, the derivatives having
-come full circle, and it equals $1$ at $x = 0$.
-
-\atsection{The fourth derivative of the quartic}
-Four derivatives of the polynomial kill everything of degree three or less,
-and the power rule applied four times to $c_4 x^4$ brings every exponent down
-in front: $1 \cdot 2 \cdot 3 \cdot 4 \cdot c_4 = 24\,c_4$.
-
-\atsection{c4 = 1/24}
-Matching the fourth derivative of the cosine, $24c_4 = 1$, so
-$c_4 = \tfrac1{24}$.
-
-\atsection{1 - x squared over 2 + x to the fourth over 24}
-The polynomial
+More control comes from more terms. Add $c_3 x^3$: three derivatives kill
+every term of degree at most two and turn $c_3 x^3$ into $3\cdot 2\cdot 1\cdot
+c_3 = 6c_3$. The third derivative of $\cos x$ is $\sin x$, which is $0$ at
+$0$, so $c_3 = 0$: no cubic beats $1 - x^2/2$. That is because the cosine is
+even, so all its odd-order derivatives vanish at $0$. A fourth-order term
+$c_4 x^4$ does help. Its fourth derivative is $4! \, c_4 = 24c_4$, and the
+fourth derivative of $\cos x$ is $\cos x$ again, equal to $1$ at $0$, so
+$c_4 = \frac{1}{24}$:
 \begin{equation}\label{eq:p4}
-  \cos x \approx 1 - \frac{x^2}{2} + \frac{x^4}{24}
+  \cos x \approx 1 - \frac{x^2}{2} + \frac{x^4}{24}.
 \end{equation}
-is a very close approximation of the cosine around $x = 0$. At $x = 1$ it
-gives $0.541667$ against $\cos 1 = 0.540302$, an error of $0.0014$; at
-$x = 0.5$ it gives $0.877604$ against $0.877583$.
+At $x = 1$ this gives $0.541667$ against $\cos 1 = 0.540302$; at $x = 0.5$,
+$0.877604$ against $0.877583$ (Figure~\ref{fig:cos}).
 
 \begin{figure}
   \centering
@@ -323,28 +198,17 @@ $x = 0.5$ it gives $0.877604$ against $0.877583$.
   \label{fig:cos}
 \end{figure}
 
-\atsection{A better approximation for the pendulum}
-In any physics problem involving the cosine of a small angle, predictions
-made with this polynomial would be practically indistinguishable from those
-made with the cosine.
-
-\pgproblem{sine-series-derivative}
-
-\section{Three observations}\label{sec:observations}
+\subsection{Factorials, and coefficients that do not interfere}\label{sec:factorials}
 \atsection{Notice a few things}
 
-Several features of this process deserve to be pointed out.
-
-\atsection{Factorials}
-First, factorials appear naturally. Taking $n$ derivatives of $x^n$ lets the
-power rule cascade all the way down,
-\begin{equation*}
-  \frac{d^n}{dx^n}\,x^n = n(n - 1)(n - 2)\cdots 1 = n! ,
-\end{equation*}
-so to give a polynomial a prescribed $n$-th derivative at $0$ we cannot just
-set $c_n$ equal to it: we must divide by $n!$ to cancel the cascade. The
-$x^4$ coefficient above was the fourth derivative of the cosine at $0$, which
-is $1$, divided by $4! = 24$.
+Two features of this computation hold in general. First, factorials appear:
+taking $n$ derivatives of $x^n$ lets the power rule cascade all the way down
+to $n!$ (Figure~\ref{fig:factorials}), so to give a polynomial a prescribed
+$n$-th derivative at $0$, its coefficient must be that derivative divided by
+$n!$. Second, adding higher terms does not spoil the lower ones. The second
+derivative of $c_k x^k$ for $k > 2$ still contains a factor of $x$, so it
+vanishes at $0$: each derivative at $0$ is controlled by exactly one
+coefficient.
 
 \begin{figure}
   \centering
@@ -354,33 +218,29 @@ is $1$, divided by $4! = 24$.
   \label{fig:factorials}
 \end{figure}
 
-\atsection{Higher terms leave lower ones alone}
-Second, adding new terms does not spoil the old ones, which is crucial.
+\begin{lemma}\label{lem:coeffs}
+Let $P(x) = \sum_{j=0}^{n} c_j\,(x - a)^j$. Then $P^{(k)}(a) = k!\,c_k$ for
+$0 \le k \le n$.
+\end{lemma}
 
-\atsection{The second derivative at 0}
-For example, the second derivative of the polynomial at $x = 0$ is still
-$2c_2$ after higher terms are introduced. The second derivative of $c_k x^k$
-for $k > 2$ still contains a factor of $x$, so it vanishes when we plug in
-$x = 0$.
+\begin{proof}
+The $k$-th derivative of $(x - a)^j$ is
+$j(j - 1)\cdots(j - k + 1)\,(x - a)^{j - k}$ for $j \ge k$ and $0$ for
+$j < k$ (by the chain rule, the inner derivative of $x - a$ is $1$). At
+$x = a$ every term with $j > k$ vanishes, and $j = k$ leaves $k!\,c_k$.
+\end{proof}
 
-\atsection{Each coefficient controls one derivative}
-The same holds for every other derivative. Each derivative of the polynomial
-at $x = 0$ is controlled by exactly one coefficient: $P^{(n)}(0) = n!\,c_n$.
-That is why the coefficients can be determined one at a time, independently.
-
+\subsection{Centring at another point}\label{sec:centre}
 \atsection{Approximating near another point}
-Third, to approximate near an input other than $0$, say $x = \pi$, write the
-polynomial in powers of $(x - \pi)$ instead of powers of $x$.
 
-\atsection{Powers of x minus pi}
-That makes the formulas look busier, but it does nothing more than make the
-point $\pi$ behave as $0$ did: plugging in $x = \pi$ makes every term except
-one vanish, so each coefficient again controls one derivative. For the cosine
-near $\pi$, where its value is $-1$, its second derivative $1$ and its fourth
-derivative $-1$,
+To approximate near an input $a$ other than $0$, write the polynomial in
+powers of $(x - a)$: plugging in $x = a$ then makes every term but one vanish,
+just as $x = 0$ did. Near $\pi$, where $\cos$ has value $-1$, second derivative
+$1$ and fourth derivative $-1$ (odd derivatives $0$),
 \begin{equation*}
-  \cos x \approx -1 + \frac{(x - \pi)^2}{2} - \frac{(x - \pi)^4}{24} .
+  \cos x \approx -1 + \frac{(x - \pi)^2}{2} - \frac{(x - \pi)^4}{24}
 \end{equation*}
+(Figure~\ref{fig:near-pi}).
 
 \begin{figure}
   \centering
@@ -390,24 +250,21 @@ derivative $-1$,
   \label{fig:near-pi}
 \end{figure}
 
-\section{Derivatives at a point, values nearby}\label{sec:translation}
+\section{Taylor polynomials}\label{sec:taylor}
+
+\subsection{Derivative information at a point}\label{sec:information}
 \atsection{On a philosophical level}
 
-Step back to a more philosophical view of what we are doing.
-
-\atsection{Derivative information at a point}
-We take information about the higher derivatives of a function at a single
-point and translate it into information about the function's values near
-that point.
-
-\atsection{Cosine's derivatives cycle}
-For the cosine, the derivatives run in a cycle of four,
-\begin{equation*}
-  \cos x, \quad -\sin x, \quad -\cos x, \quad \sin x, \quad \cos x, \ \ldots,
-\end{equation*}
-and their values at $0$ cycle through $1, 0, -1, 0$. That infinite list,
-obtained by plugging in the single number $0$, carries a great deal of
-information about the whole function.
+What the construction does is translate information about the derivatives of
+a function \emph{at one point} into information about its values \emph{near}
+that point. For the cosine the derivatives cycle with period four,
+$\cos$, $-\sin$, $-\cos$, $\sin$, \ldots, and their values at $0$ cycle
+through $1, 0, -1, 0$ (Figure~\ref{fig:cycle}). Copying that list into the
+coefficients, divided by factorials,
+\begin{equation}\label{eq:cos-series}
+  \cos x \approx 1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \frac{x^6}{6!}
+  + \cdots .
+\end{equation}
 
 \begin{figure}
   \centering
@@ -417,76 +274,58 @@ information about the whole function.
   \label{fig:cycle}
 \end{figure}
 
-\atsection{Coefficients from derivatives}
-The approximation exploits that information by building a polynomial whose
-derivatives at $0$ follow the same cycle. Each coefficient copies the
-pattern, divided by the right factorial to undo the power rule's cascade:
-\begin{equation*}
-  \cos x \approx 1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \frac{x^6}{6!}
-  + \cdots .
-\end{equation*}
-
+\subsection{Definition}\label{sec:definition}
 \atsection{Taylor polynomials}
-The polynomials obtained by stopping this process at some point are the
-\emph{Taylor polynomials} of $\cos x$.
 
-\atsection{Any function}
-For any other function the recipe is the same: compute its derivative, its
-second derivative, and so on, as many as wanted, and evaluate each at $x = 0$.
+For any function the recipe is the same: compute derivatives at the chosen
+point and divide by factorials.
 
-\atsection{The general formula}
-The coefficient of $x^n$ in the approximating polynomial is the $n$-th
-derivative at $0$ divided by $n!$.
-
-\atsection{A standard formula}
-The resulting formula appears in every text on the subject.
-
-\begin{quote}
-\textbf{Definition (Taylor polynomial).} The Taylor polynomial of degree $n$
-of $f$ at $a$ is
+\begin{definition}[Taylor polynomial]\label{def:taylor}
+Let $f$ have $n$ derivatives at $a$. The \emph{Taylor polynomial of degree
+$n$} of $f$ at $a$ is
 \begin{equation}\label{eq:taylor}
-  P_n(x) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}\,(x - a)^k
-  = f(a) + f'(a)(x - a) + \frac{f''(a)}{2!}(x - a)^2 + \cdots .
+  P_n(x) = \sum_{k=0}^{n} \frac{f^{(k)}(a)}{k!}\,(x - a)^k .
 \end{equation}
-It is the only polynomial of degree at most $n$ whose value and first $n$
-derivatives at $a$ agree with those of $f$.
-\end{quote}
+For $a = 0$ it is also called the \emph{Maclaurin polynomial}.
+\end{definition}
 
-\atsection{One term at a time}
-Read it one term at a time. The constant term makes the value of the
-polynomial agree with $f$. The next term makes the slopes agree at the
-point. The next makes the rates at which the slopes change agree, and so on,
-for as many terms as you choose. More terms give a closer approximation, at
-the price of a more complicated polynomial.
+Written out, $P_n(x) = f(a) + f'(a)(x - a) + \frac{f''(a)}{2!}(x - a)^2 +
+\cdots$. Read it term by term: the constant matches the value, the linear
+term the slope, the quadratic term the bending, and so on. $P_1$ is the
+tangent line, the \emph{linear approximation} $f(x) \approx f(a) +
+f'(a)(x - a)$ of the earlier chapters.
 
-\atsection{Around any input a}
-For an input $a$ other than $0$ the polynomial is written in powers of
-$(x - a)$ and all the derivatives are evaluated at $a$, as in
-\eqref{eq:taylor}. Changing $a$ moves the place where the polynomial hugs the
-function and where its derivatives agree with those of the function. For
-instance, for $\sqrt{x}$ near $a = 4$,
-$P_2(x) = 2 + \frac{x - 4}{4} - \frac{(x - 4)^2}{64}$ gives
-$\sqrt{4.1} \approx 2.024844$, correct to six digits.
+\begin{theorem}[Uniqueness]\label{thm:unique}
+$P_n$ is the only polynomial of degree at most $n$ whose value and first $n$
+derivatives at $a$ equal those of $f$.
+\end{theorem}
 
-\section{The exponential}\label{sec:exp}
+\begin{proof}
+Write any polynomial of degree at most $n$ as $\sum_{k=0}^n c_k(x - a)^k$
+(expand in powers of $x - a$). By Lemma~\ref{lem:coeffs} its $k$-th
+derivative at $a$ is $k!\,c_k$, which equals $f^{(k)}(a)$ exactly when
+$c_k = f^{(k)}(a)/k!$.
+\end{proof}
+
+\begin{example}[A square root]\label{ex:sqrt}
+For $f(x) = \sqrt x$ at $a = 4$: $f(4) = 2$, $f'(x) = \frac12 x^{-1/2}$ gives
+$f'(4) = \frac14$, and $f''(x) = -\frac14 x^{-3/2}$ gives
+$f''(4) = -\frac{1}{32}$. So
+\begin{equation*}
+  P_2(x) = 2 + \frac{x - 4}{4} - \frac{(x - 4)^2}{64},
+\end{equation*}
+and $P_2(4.1) = 2.0248438$, against $\sqrt{4.1} = 2.0248457$.
+\end{example}
+
+\subsection{The exponential}\label{sec:exp}
 \atsection{e to the x}
 
-One of the simplest meaningful examples is $e^x$ around $x = 0$.
-
-\atsection{Its derivatives}
-Its derivatives could not be easier: the derivative of $e^x$ is $e^x$, so
-the second, third and every later derivative are $e^x$ too, and at $x = 0$
-all of them equal $1$.
-
-\atsection{The polynomial}
-Every coefficient is therefore $1$ divided by a factorial:
+Every derivative of $e^x$ is $e^x$, which is $1$ at $0$. So every coefficient
+is $1/k!$:
 \begin{equation}\label{eq:exp-poly}
-  e^x \approx 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots +
-  \frac{x^n}{n!} .
+  P_n(x) = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots + \frac{x^n}{n!}
 \end{equation}
-
-\atsection{Taylor polynomials for e to the x}
-These are the Taylor polynomials of $e^x$.
+(Figure~\ref{fig:exp-polys}).
 
 \begin{figure}
   \centering
@@ -496,57 +335,50 @@ These are the Taylor polynomials of $e^x$.
   \label{fig:exp-polys}
 \end{figure}
 
-\pgproblem{taylor-estimate}
+\subsection{Standard Taylor polynomials}\label{sec:table}
 
-\section{The second-order term as area}\label{sec:area}
+The same computation for a few more functions gives the table below, all at
+$a = 0$ (Exercise: derive each line).
+\begin{align*}
+  e^x &\approx 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots\\
+  \sin x &\approx x - \frac{x^3}{3!} + \frac{x^5}{5!} - \cdots\\
+  \cos x &\approx 1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \cdots\\
+  \ln(1 + x) &\approx x - \frac{x^2}{2} + \frac{x^3}{3} - \cdots\\
+  \frac{1}{1 - x} &\approx 1 + x + x^2 + x^3 + \cdots\\
+  (1 + x)^{\alpha} &\approx 1 + \alpha x + \frac{\alpha(\alpha - 1)}{2!}x^2
+  + \cdots
+\end{align*}
+
+\begin{example}[Small angles]\label{ex:small-angle}
+$\sin x \approx x$ is $P_1$ (and $P_2$, since the quadratic coefficient is
+$0$). At $x = 0.1$, $\sin 0.1 = 0.0998334$; at $x = \pi/6 \approx 0.5236$ the
+true value is $0.5$, about $5\%$ less. Physics' ``small-angle
+approximation'' is this Taylor polynomial.
+\end{example}
+
+\begin{example}[Binomial approximation]\label{ex:binomial}
+With $\alpha = \frac12$: $\sqrt{1 + x} \approx 1 + \frac x2 - \frac{x^2}{8}$.
+At $x = 0.1$ this is $1.04875$ against $\sqrt{1.1} = 1.0488088$.
+\end{example}
+
+\section{The quadratic term as an area}\label{sec:area}
 \atsection{Something fun}
 
-To show how connected the topics of calculus are, here is a completely
-different way to see the second-order term, through geometry and the
-fundamental theorem of calculus of Chapters~1 and~8.
-
-\atsection{The area under a graph}
-Consider the function $f_{\text{area}}(x)$ that gives the area under some
-graph between a fixed left end and a variable right end $x$. The scene uses
-the graph of $x(x - 1)(x - 2) + 2$. We will approximate the \emph{area
-function}, rather than the function defining the graph; the second-order
-term then appears on its own.
-
-\atsection{The graph is its derivative}
-By the fundamental theorem, the graph itself is the derivative of the area
-function.
-
-\atsection{A nudge dx}
-That was because a nudge $dx$ of the right end adds a sliver of area
-approximately equal to the height of the graph times $dx$, an approximation
-that gets better and better as $dx$ shrinks.
-
-\atsection{A little triangle}
-But for a change in $x$ that is not shrinking to zero, a more accurate
-account has to include the extra piece on top of that rectangle, which is
-roughly a triangle.
-
-\atsection{From a to x}
-Call the starting input $a$ and the moved input $x$, so the change is
-$x - a$.
-
-\atsection{The area of the triangle}
-The base of the little triangle is $x - a$. Its height is the slope of the
-graph times $x - a$. Since the graph is the derivative of the area function,
-its slope is the \emph{second} derivative of the area function at $a$. So
-the triangle has area
-\begin{equation*}
-  \tfrac12 \cdot (x - a) \cdot f_{\text{area}}''(a)\,(x - a)
-  = \tfrac12\,f_{\text{area}}''(a)\,(x - a)^2 ,
-\end{equation*}
-exactly the second-order term of a Taylor polynomial.
-
-\atsection{Three terms, three pieces of area}
-Indeed, to estimate the area up to $x$ from what is known at $a$, add three
-pieces: the area up to $a$, which is $f_{\text{area}}(a)$; the rectangle of
-height $f_{\text{area}}'(a)$ and width $x - a$; and the triangle
-$\tfrac12 f_{\text{area}}''(a)(x - a)^2$. That is the degree-2 Taylor
-polynomial of $f_{\text{area}}$ at $a$.
+The fundamental theorem gives a geometric reading of the second-order term.
+Let $A(x)$ be the area under a graph $g$ from a fixed left end to $x$ (the
+scene uses $g(x) = x(x - 1)(x - 2) + 2$). By Chapter~8, $A' = g$, so
+$A'' = g'$. Starting from a point $a$, estimate $A(x)$ by adding three
+pieces (Figure~\ref{fig:area-terms}):
+\begin{itemize}
+  \item the area up to $a$, which is $A(a)$;
+  \item a rectangle of height $g(a) = A'(a)$ and width $x - a$;
+  \item a triangle on top of it, with base $x - a$ and height about
+    $g'(a)(x - a)$, the slope times the run, so with area
+    $\frac12 A''(a)(x - a)^2$.
+\end{itemize}
+The sum is exactly the degree-$2$ Taylor polynomial of $A$ at $a$. The
+third-order term corrects for the top edge of the strip not being straight,
+and so on; each term is a finer detail of the strip's shape.
 
 \begin{figure}
   \centering
@@ -556,62 +388,43 @@ polynomial of $f_{\text{area}}$ at $a$.
   \label{fig:area-terms}
 \end{figure}
 
-\atsection{Each term has meaning}
-Written out the formula looks messy, but in this picture each term has a
-plain meaning you can point to.
-The pattern continues if we keep going. The triangle assumed that the top
-edge of the new strip is straight; the third-order term,
-$\tfrac1{3!} f_{\text{area}}'''(a)(x - a)^3$, corrects for that edge curving,
-since $f_{\text{area}}'''$ is the rate at which the graph's slope changes. Each
-further term accounts for a finer detail of the shape of the strip, and each
-is smaller than the last when $x - a$ is small, which is why a few terms
-already give an accurate area.
-
 \begin{exercise}
-For the graph $g(x) = x(x - 1)(x - 2) + 2$ used in the scene, take $a = 2$ and
-$x = 2.5$. Estimate the area under $g$ between $2$ and $2.5$ with the
-rectangle alone, then with the rectangle plus the triangle. Compare with the
-exact value.
+For the scene's $g(x) = x(x - 1)(x - 2) + 2$, take $a = 2$ and $x = 2.5$.
+Estimate the area under $g$ from $2$ to $2.5$ with the rectangle alone, then
+rectangle plus triangle, and compare with the exact value.
 \begin{hint}
-$g(2) = 2$ and $g'(x) = 3x^2 - 6x + 2$, so $g'(2) = 2$. An antiderivative of
-$g(x) = x^3 - 3x^2 + 2x + 2$ is $\tfrac14 x^4 - x^3 + x^2 + 2x$.
+$g(2) = 2$ and $g'(x) = 3x^2 - 6x + 2$. An antiderivative of $g$ is
+$\tfrac14 x^4 - x^3 + x^2 + 2x$.
 \end{hint}
 \begin{solution}
-Rectangle: $g(2) \cdot 0.5 = 1$. Triangle: $\tfrac12 g'(2) \cdot 0.5^2 =
-0.25$, giving $1.25$. Exact: the antiderivative goes from $4$ at $x = 2$ to
-$5.390625$ at $x = 2.5$, so the area is $1.390625$. The triangle term brought
-the estimate from $1$ to $1.25$; the remaining $0.14$ comes from the
-third- and fourth-order terms, $\tfrac{g''(2)}{3!}\,0.5^3 = 0.125$ and
-$\tfrac{g'''(2)}{4!}\,0.5^4 = 0.015625$, which add up to the exact value
-because the area function is a polynomial of degree four.
+Rectangle: $2\cdot 0.5 = 1$. Triangle: $\tfrac12 g'(2)\cdot 0.5^2 = 0.25$,
+total $1.25$. Exact: $5.390625 - 4 = 1.390625$. The rest comes from the
+third- and fourth-order terms, $\tfrac{g''(2)}{3!}0.5^3 = 0.125$ and
+$\tfrac{g'''(2)}{4!}0.5^4 = 0.015625$; they add up to the exact value
+because $A$ is a polynomial of degree four.
 \end{solution}
 \end{exercise}
 
 \section{Taylor series}\label{sec:series}
+
+\subsection{Infinite series}\label{sec:infinite}
 \atsection{Why stop?}
 
-One could stop here with a superbly useful tool. But a mathematician will
-ask whether it makes sense never to stop, and to add infinitely many terms.
+Why stop at a finite degree? A sum of infinitely many terms is a
+\emph{series}; adding infinitely many numbers literally is impossible, so its
+meaning must be defined through finite sums.
 
-\atsection{Infinite sums are series}
-An infinite sum is called a \emph{series}. A Taylor polynomial has finitely
-many terms; the sum of all infinitely many is the \emph{Taylor series}.
+\begin{definition}[Convergence of a series]\label{def:series}
+The series $\sum_{k=0}^{\infty} b_k$ \emph{converges} to $S$ if its
+\emph{partial sums} $S_n = b_0 + b_1 + \cdots + b_n$ satisfy
+$\lim_{n\to\infty} S_n = S$; then we write $\sum_{k=0}^\infty b_k = S$.
+Otherwise the series \emph{diverges}.
+\end{definition}
 
-\atsection{Be careful}
-Infinite sums need care. Literally adding infinitely many numbers is
-impossible: one can press the plus key on a calculator only so many times.
-
-\atsection{A series that converges}
-What does make sense is this. If adding more and more terms, each step a
-legitimate finite sum, brings the total closer and closer to one specific
-value, the series is said to \emph{converge} to that value. With equality
-extended to cover this kind of convergence, one says the infinite sum
-\emph{equals} the value. For example
-\begin{equation*}
-  \frac13 + \frac19 + \frac1{27} + \frac1{81} + \cdots = \frac12 ,
-\end{equation*}
-since the partial sums $0.333$, $0.444$, $0.481$, $0.494$, \ldots{} close in
-on $\tfrac12$, the gap shrinking by a factor of three with each term.
+For example
+$\frac13 + \frac19 + \frac1{27} + \cdots = \frac12$: the partial sums
+$0.3333$, $0.4444$, $0.4815$, $0.4938$, \ldots{} close in on $\frac12$, the gap
+shrinking by a factor of three each time (Figure~\ref{fig:third}).
 
 \begin{figure}
   \centering
@@ -621,27 +434,46 @@ on $\tfrac12$, the gap shrinking by a factor of three with each term.
   \label{fig:third}
 \end{figure}
 
+\begin{theorem}[Geometric series]\label{thm:geometric}
+For $|r| < 1$, $\displaystyle\sum_{k=0}^{\infty} r^k = \frac{1}{1 - r}$; for
+$|r| \ge 1$ the series diverges.
+\end{theorem}
+
+\begin{proof}
+Multiplying $S_n = 1 + r + \cdots + r^n$ by $1 - r$ telescopes:
+$(1 - r)S_n = 1 - r^{n+1}$. For $|r| < 1$, $r^{n+1} \to 0$, so
+$S_n \to 1/(1 - r)$. For $|r| \ge 1$ the terms $r^k$ do not tend to $0$, and a
+series whose terms do not tend to $0$ cannot converge, since
+$b_n = S_n - S_{n-1}$ would tend to $S - S = 0$.
+\end{proof}
+
+With $r = \frac13$ the series from $k = 1$ is $\frac{1}{1 - 1/3} - 1 =
+\frac12$, as observed.
+
+\begin{definition}[Taylor series]\label{def:taylor-series}
+If $f$ has derivatives of all orders at $a$, its \emph{Taylor series} at $a$
+is $\displaystyle\sum_{k=0}^{\infty}\frac{f^{(k)}(a)}{k!}(x - a)^k$, the
+series whose partial sums are the Taylor polynomials.
+\end{definition}
+
+\subsection{The exponential equals its series}\label{sec:exp-series}
 \atsection{The series for e}
-Now plug $x = 1$ into the Taylor polynomials of $e^x$. As terms are added the
-sums get closer and closer to $e$:
-\begin{equation*}
-  1, \ 2, \ 2.5, \ 2.6667, \ 2.7083, \ 2.7167, \ 2.71806, \ 2.71825, \
-  \ldots \to e = 2.718281\ldots
-\end{equation*}
-The series converges to $e$, or, saying the same thing, equals $e$:
-\begin{equation*}
-  e = \sum_{n=0}^{\infty} \frac{1}{n!} .
-\end{equation*}
 
-\pgproblem{terms-for-e}
-
-\atsection{e to the x at x = 2}
-The same happens at any other input. At $x = 2$ the polynomials of degree
-$0, 1, 2, \ldots, 8$ give
+At $x = 1$ the Taylor polynomials of $e^x$ give
 \begin{equation*}
-  1, \ 3, \ 5, \ 6.333, \ 7, \ 7.267, \ 7.356, \ 7.381, \ 7.387, \ldots
+  1,\ 2,\ 2.5,\ 2.666667,\ 2.708333,\ 2.716667,\ 2.718056,\ \ldots,
 \end{equation*}
-approaching $e^2 = 7.389\ldots$
+approaching $e = 2.718282\ldots$, and at $x = 2$ the partial sums
+$1, 3, 5, 6.333, 7, 7.267, 7.356, \ldots$ approach $e^2 = 7.389$
+(Figure~\ref{fig:exp}). At $x = 3$ it takes longer, since the powers $3^n$
+outgrow the factorials for a while, but degree $12$ already gives $20.0852$,
+against $e^3 = 20.0855$. In fact
+\begin{equation}\label{eq:exp-series}
+  e^x = \sum_{k=0}^{\infty}\frac{x^k}{k!} \quad\text{for every real } x,
+  \qquad e = \sum_{k=0}^{\infty}\frac{1}{k!},
+\end{equation}
+which Corollary~\ref{cor:exp} proves. The series, built from derivative
+information at the single point $0$, recovers $e^x$ everywhere.
 
 \begin{figure}
   \centering
@@ -651,55 +483,27 @@ approaching $e^2 = 7.389\ldots$
   \label{fig:exp}
 \end{figure}
 
-\atsection{e to the x at x = 3}
-At $x = 3$ it takes more terms, since the powers $3^n$ outgrow the
-factorials for longer, but by degree $12$ the sum is $20.085$, against
-$e^3 = 20.0855$. This works for every input, however far from $0$, even
-though the polynomials are built only from derivative information at $0$. We
-say that $e^x$ \emph{equals its Taylor series} for all $x$, which is a kind
-of magic.
-
+\subsection{Radius of convergence}\label{sec:radius}
 \atsection{Only within a range}
-The same is true of a few other important functions, such as $\sin x$ and
-$\cos x$: their series converge to them at every input, however large,
-although far from $0$ many terms are needed before the partial sums settle.
-At $x = 6$ the partial sums of the sine series swing through $-30$, $34.8$,
-$-20.7$ and $7.03$ before closing in on $\sin 6 = -0.279$. But often a Taylor series converges only within some range around
-the point whose derivatives it uses.
 
-\atsection{The natural log at x = 1}
-Take $\ln x$ around $x = 1$. Its derivatives at $1$ are
-$1, -1, 2, -6, 24, \ldots$, that is $(-1)^{n+1}(n - 1)!$, so dividing by $n!$
-gives coefficients $(-1)^{n+1}/n$:
+The sine and cosine also equal their Taylor series at every $x$, though far
+from $0$ many terms are needed: at $x = 6$ the sine's partial sums swing
+through $-30$, $34.8$, $-20.7$, $7.03$ before settling on
+$\sin 6 = -0.279$. Often, though, a Taylor series converges only near its
+centre.
+
+Take $\ln x$ at $a = 1$. Its derivatives are $\frac1x, -\frac{1}{x^2},
+\frac{2}{x^3}, -\frac{6}{x^4}, \ldots$, so $f^{(n)}(1) = (-1)^{n+1}(n - 1)!$
+and the coefficients are $(-1)^{n+1}/n$:
 \begin{equation}\label{eq:ln}
-  \ln x = (x - 1) - \frac{(x - 1)^2}{2} + \frac{(x - 1)^3}{3}
-  - \frac{(x - 1)^4}{4} + \cdots .
+  \ln x = (x - 1) - \frac{(x - 1)^2}{2} + \frac{(x - 1)^3}{3} - \cdots .
 \end{equation}
-No factorial survives to tame the powers.
-
-\atsection{Converging at 1.5}
-For an input between $0$ and $2$ the partial sums do approach the logarithm.
-At $x = 1.5$ they run
-\begin{equation*}
-  0.5, \ 0.375, \ 0.4167, \ 0.4010, \ 0.4073, \ 0.4047, \ 0.4058, \ \ldots
-\end{equation*}
-oscillating towards $\ln 1.5 = 0.405465$.
-
-\atsection{Diverging at 2.5}
-Just outside that range, though, the series fails. At $x = 2.5$ the partial
-sums run
-\begin{equation*}
-  1.5, \ 0.375, \ 1.5, \ 0.234, \ 1.753, \ -0.145, \ 2.296, \ -0.908, \
-  3.363, \ldots
-\end{equation*}
-bouncing back and forth ever more wildly, nowhere near
-$\ln 2.5 = 0.916$, although the logarithm is perfectly well defined there.
-In a sense, the derivative information of $\ln x$ at $1$ does not reach that
-far.
-
-\atsection{Diverges}
-When adding more terms does not approach anything, the series is said to
-\emph{diverge}.
+No factorial survives to tame the powers. At $x = 1.5$ the partial sums
+$0.5, 0.375, 0.4167, 0.4010, 0.4073, \ldots$ oscillate towards
+$\ln 1.5 = 0.405465$. At $x = 2.5$ they run
+$1.5, 0.375, 1.5, 0.234, 1.753, -0.145, 2.296, -0.908, \ldots$, swinging ever
+more wildly: the series diverges, although $\ln 2.5 = 0.916$ is perfectly
+well defined (Figure~\ref{fig:ln}).
 
 \begin{figure}
   \centering
@@ -709,70 +513,268 @@ When adding more terms does not approach anything, the series is said to
   \label{fig:ln}
 \end{figure}
 
-\atsection{Radius of convergence}
-The largest distance from the centre within which the series converges is
-the \emph{radius of convergence}.
+\begin{theorem}[Radius of convergence]\label{thm:radius}
+For every power series $\sum c_k (x - a)^k$ there is an $R$ with
+$0 \le R \le \infty$ such that the series converges for $|x - a| < R$ and
+diverges for $|x - a| > R$; at $|x - a| = R$ anything can happen. If
+$|c_k/c_{k+1}|$ has a limit, that limit is $R$.
+\end{theorem}
 
-\begin{quote}
-\textbf{Radius of convergence.} For every power series
-$\sum c_n (x - a)^n$ there is an $R$ with $0 \le R \le \infty$ such that the
-series converges for $|x - a| < R$ and diverges for $|x - a| > R$; at
-$|x - a| = R$ anything can happen. When the limit exists,
-$R = \lim_{n\to\infty} |c_n / c_{n+1}|$.
-\end{quote}
-
-For $\ln x$ at $1$, $|c_n/c_{n+1}| = (n + 1)/n \to 1$, so $R = 1$; for $\sin$,
-$\cos$ and $\exp$ the ratio grows without bound and $R = \infty$. Why $1$ for
-the logarithm? It blows up at $x = 0$, at distance $1$ from the centre, and
-the series, built only from information at $1$, cannot reach past that
-distance in \emph{any} direction, even to the right, where $\ln x$ is
-perfectly smooth.
+We state this without proof; it follows from comparing the series with a
+geometric one. For $\ln x$ at $1$, $|c_k/c_{k+1}| = (k + 1)/k \to 1$, so
+$R = 1$: the series converges on $(0, 2]$ and diverges beyond. For $e^x$,
+$|c_k/c_{k+1}| = k + 1 \to \infty$, so $R = \infty$. The logarithm's radius
+is $1$ because $\ln x$ blows up at $0$, at distance $1$ from the centre, and
+the series cannot see past that distance in any direction, not even to the
+right, where $\ln x$ is smooth.
 
 \pgproblem{geometric-series}
 
-\section{More to learn}\label{sec:more-to-learn}
+\subsection{Working with series}\label{sec:operations}
+
+Inside the radius of convergence, power series can be manipulated like
+polynomials: added, multiplied by constants, differentiated and integrated
+term by term, and composed with simple substitutions. (The proofs belong to
+analysis; we use the results.)
+
+\begin{example}[Differentiating term by term]\label{ex:diff}
+Differentiating the sine series term by term,
+\begin{equation*}
+  \frac{d}{dx}\Bigl(x - \frac{x^3}{3!} + \frac{x^5}{5!} - \cdots\Bigr)
+  = 1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \cdots,
+\end{equation*}
+the cosine series, as $\frac{d}{dx}\sin x = \cos x$ requires.
+\end{example}
+
+\pgproblem{sine-series-derivative}
+
+\begin{example}[Substitution]\label{ex:bell}
+Replacing $x$ by $-x^2$ in the exponential series gives the bell curve's
+series, $e^{-x^2} = 1 - x^2 + \frac{x^4}{2!} - \frac{x^6}{3!} + \cdots$,
+without computing a single derivative of $e^{-x^2}$. At $x = 0.5$ the first
+three terms give $0.78125$, against $e^{-0.25} = 0.778801$.
+\end{example}
+
+\begin{example}[Integrating term by term]\label{ex:ln-from-geometric}
+Integrating $\frac{1}{1 + t} = 1 - t + t^2 - \cdots$ ($|t| < 1$) from $0$ to
+$x$ gives $\ln(1 + x) = x - \frac{x^2}{2} + \frac{x^3}{3} - \cdots$, the
+series \eqref{eq:ln} with $x - 1$ renamed $x$. At $x = 0.1$ three terms give
+$0.0953333$, against $\ln 1.1 = 0.0953102$.
+\end{example}
+
+\section{Taylor's theorem: the size of the error}\label{sec:error}
 \atsection{More to learn}
 
-There is much more to say about Taylor series: applications, tests for when
-series converge, and bounds on the error of the approximations. The standard
-error bound expresses the error through the next derivative.
+Useful approximations come with error bounds. The error of $P_n$ is
+controlled by the next derivative.
 
-\begin{quote}
-\textbf{Theorem (Taylor, Lagrange form of the remainder).} If $f$ has
-$n + 1$ continuous derivatives between $a$ and $x$, then
-\begin{equation*}
-  f(x) - P_n(x) = \frac{f^{(n+1)}(c)}{(n + 1)!}\,(x - a)^{n+1}
-\end{equation*}
-for some $c$ between $a$ and $x$. Hence, if $|f^{(n+1)}| \le M$ there,
-$|f(x) - P_n(x)| \le M\,|x - a|^{n+1} / (n + 1)!$.
-\end{quote}
+\begin{theorem}[Taylor's inequality]\label{thm:taylor-ineq}
+Suppose $f$ has $n + 1$ continuous derivatives on an interval containing $a$
+and $x$, and $|f^{(n+1)}| \le M$ there. Then
+\begin{equation}\label{eq:bound}
+  |f(x) - P_n(x)| \le \frac{M\,|x - a|^{n+1}}{(n + 1)!} .
+\end{equation}
+\end{theorem}
 
-The error looks like the first omitted term, with the derivative taken at an
-unknown point instead of at $a$. For $\cos 1$ with the quartic
-\eqref{eq:p4}: the degree-5 term of the cosine is zero, so $P_4 = P_5$, and
-every derivative of the cosine is at most $1$ in size, so the error is at most
-$1/6! = 0.00139$; the actual error is $0.00136$. For $e^x$ on $[0, 2]$ every
-derivative is at most $e^2$, so the error of $P_n(2)$ is at most
-$e^2\,2^{n+1}/(n + 1)!$, which tends to $0$ because the factorial eventually
-beats any power. That is the proof that $e^x$ equals its Taylor series.
+\begin{proof}
+Take $x > a$ (the other case is symmetric). Let $R = f - P_n$. By the
+definition of $P_n$, $R$ and its first $n$ derivatives vanish at $a$, and
+$R^{(n+1)} = f^{(n+1)}$, since $P_n^{(n+1)} = 0$. So
+$-M \le R^{(n+1)}(t) \le M$ for $a \le t \le x$. Integrate from $a$ to $t$
+using the fundamental theorem and $R^{(n)}(a) = 0$:
+$|R^{(n)}(t)| \le M(t - a)$. Integrate again, with $R^{(n-1)}(a) = 0$:
+$|R^{(n-1)}(t)| \le M(t - a)^2/2$. After $n + 1$ integrations,
+$|R(t)| \le M(t - a)^{n+1}/(n + 1)!$, and $t = x$ gives \eqref{eq:bound}.
+\end{proof}
 
+A sharper statement, the \emph{Lagrange form of the remainder}, says that
+$f(x) - P_n(x) = \frac{f^{(n+1)}(c)}{(n + 1)!}(x - a)^{n+1}$ for some $c$
+between $a$ and $x$: the error looks like the next term, with the derivative
+taken at an unknown point. Its proof uses the mean value theorem.
+
+\begin{example}[The cosine at $1$]\label{ex:cos-bound}
+For the quartic \eqref{eq:p4}, the degree-$5$ coefficient of the cosine is
+$0$, so $P_4 = P_5$, and every derivative of $\cos$ is at most $1$ in size.
+With $n = 5$, $M = 1$: $|\cos 1 - P_4(1)| \le 1/6! = 0.00139$. The actual
+error is $0.00136$.
+\end{example}
+
+\pgproblem{taylor-estimate}
+
+\begin{corollary}\label{cor:exp}
+$e^x = \sum_{k=0}^\infty x^k/k!$ for every real $x$.
+\end{corollary}
+
+\begin{proof}
+Between $0$ and $x$, every derivative of $e^t$ is at most $M = e^{|x|}$. By
+\eqref{eq:bound}, $|e^x - P_n(x)| \le e^{|x|}|x|^{n+1}/(n + 1)!$. For fixed
+$x$ this tends to $0$: once $k > 2|x|$, each further factor $|x|/k$ is below
+$\frac12$, so the factorial eventually beats the power.
+\end{proof}
+
+\begin{example}[How many terms for $e$?]\label{ex:terms-for-e}
+With $x = 1$ and $M = e < 3$, the error of $P_n(1)$ is at most $3/(n + 1)!$.
+For an error below $10^{-6}$ we need $(n + 1)! > 3\times 10^6$, which first
+happens at $n = 9$ ($10! = 3{,}628{,}800$): $P_9(1) = 2.7182815$, off by
+$3\times 10^{-7}$.
+\end{example}
+
+\pgproblem{terms-for-e}
+
+\begin{remark}[Common mistakes]
+\begin{itemize}
+  \item Forgetting the factorials: the coefficient is $f^{(k)}(a)/k!$, not
+    $f^{(k)}(a)$.
+  \item Evaluating the derivatives at $x$ instead of at the centre $a$.
+  \item Using powers of $x$ for a polynomial centred at $a \ne 0$; they must
+    be powers of $x - a$.
+  \item Trusting a Taylor series outside its radius of convergence, where the
+    partial sums diverge even though the function is fine.
+\end{itemize}
+\end{remark}
+
+\subsection{The fundamental intuition}\label{sec:intuition}
 \atsection{The fundamental intuition}
-Beyond any technique, the intuition to keep is this: \emph{Taylor series
-translate derivative information at a single point into approximation
-information around that point.}
+
+Behind the techniques is one idea: \emph{Taylor series translate derivative
+information at a single point into approximation information around that
+point.} The more derivatives match, the longer the polynomial stays close;
+the error bound says how close, and the radius of convergence how far the
+information reaches.
+
+\section{Summary}\label{sec:summary}
+
+\begin{itemize}
+  \item The Taylor polynomial
+    $P_n(x) = \sum_{k=0}^n \frac{f^{(k)}(a)}{k!}(x - a)^k$ is the unique
+    polynomial of degree at most $n$ matching $f$ and its first $n$
+    derivatives at $a$. The factorial undoes the power rule's cascade.
+  \item $\cos x \approx 1 - \frac{x^2}{2}$ near $0$ (pendulum,
+    small angles); $\sin x \approx x$; $e^x \approx 1 + x + \frac{x^2}{2}$.
+  \item A series converges if its partial sums have a limit;
+    $\sum r^k = \frac{1}{1 - r}$ for $|r| < 1$.
+  \item Power series converge within a radius $R$ of their centre:
+    $R = \infty$ for $e^x$, $\sin$, $\cos$; $R = 1$ for $\ln x$ at $1$.
+  \item Taylor's inequality: $|f(x) - P_n(x)| \le M|x - a|^{n+1}/(n + 1)!$
+    when $|f^{(n+1)}| \le M$.
+\end{itemize}
+
+\section*{Exercises}
+
+\subsection*{Basic}
 
 \begin{exercise}
-Without computing any derivatives beyond those of the cosine, find the Taylor
-series of $\sin x$ at $0$ by matching derivatives, and use its first three
-terms to estimate $\sin 0.5$.
+Find the Taylor polynomial of degree $3$ of $f(x) = \ln(1 + x)$ at $0$, and
+use it to estimate $\ln 1.2$.
+\begin{solution}
+$f(0) = 0$, $f' = (1 + x)^{-1} \to 1$, $f'' \to -1$, $f''' = 2(1 + x)^{-3}
+\to 2$, so $P_3 = x - \frac{x^2}{2} + \frac{x^3}{3}$ and
+$P_3(0.2) = 0.2 - 0.02 + 0.002667 = 0.182667$, against $\ln 1.2 = 0.182322$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Use the Taylor series of $\sin x$ at $0$ to estimate $\sin 0.5$ with three
+nonzero terms, and bound the error with Taylor's inequality.
+\begin{solution}
+$0.5 - 0.0208333 + 0.0002604 = 0.4794271$; true $0.4794255$. The next
+nonzero term is degree $7$, so $P_5 = P_6$ and the bound with $n = 6$,
+$M = 1$ is $0.5^7/7! \approx 1.6\times 10^{-6}$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Find the Taylor polynomial of degree $2$ of $f(x) = 1/x$ at $a = 1$ and
+estimate $1/1.1$.
+\begin{solution}
+$f(1) = 1$, $f'(1) = -1$, $f''(1) = 2$: $P_2 = 1 - (x - 1) + (x - 1)^2$, and
+$P_2(1.1) = 0.91$, against $0.90909$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+For which $x$ does $\sum_{k=0}^\infty (x/2)^k$ converge, and to what?
+\begin{solution}
+It is geometric with $r = x/2$: it converges for $|x| < 2$, to
+$\frac{1}{1 - x/2} = \frac{2}{2 - x}$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Conceptual}
+
+\begin{exercise}
+Without computing derivatives, explain why the Taylor series of $\cos x$ at
+$0$ has only even powers, and that of $\sin x$ only odd powers.
+\begin{solution}
+$\cos$ is even, so its derivatives alternate even, odd, even, \ldots{}, and
+odd functions vanish at $0$: every odd-order derivative is $0$ at $0$.
+Likewise $\sin$ is odd, so its even-order derivatives vanish at $0$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+A student approximates $e^{0.1}$ by $1 + 0.1 + 0.01 = 1.11$. What went wrong?
+\begin{solution}
+The quadratic coefficient is $1/2!$, not $1$: $P_2(0.1) = 1.105$, much closer
+to $e^{0.1} = 1.10517$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+The Taylor series of $\frac{1}{1 + x^2}$ at $0$ has radius $1$, although the
+function is smooth on the whole real line. Find the series and show where it
+fails.
+\begin{solution}
+Substituting $-x^2$ into the geometric series: $1 - x^2 + x^4 - \cdots$,
+geometric with $r = -x^2$, so it converges only for $x^2 < 1$. At $x = 1$ the
+partial sums alternate $1, 0, 1, 0, \ldots$. (The obstruction is invisible on
+the real line; it comes from complex numbers $x = \pm i$, where the function
+blows up.)
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Explain why the linear approximation $f(x) \approx f(a) + f'(a)(x - a)$ has an
+error roughly proportional to $(x - a)^2$, and what the constant of
+proportionality is.
+\begin{solution}
+By Taylor's inequality with $n = 1$ the error is at most
+$M(x - a)^2/2$ where $M$ bounds $|f''|$; more precisely it is about
+$\frac{f''(a)}{2}(x - a)^2$, the next term.
+\end{solution}
+\end{exercise}
+
+\subsection*{Challenge}
+
+\begin{exercise}
+Use the series of $e^x$, $\cos x$ and $\sin x$ to show, at the level of
+formal power series, that $e^{ix} = \cos x + i\sin x$, where $i^2 = -1$.
+\begin{solution}
+Substituting $ix$: the powers $i^k$ cycle $1, i, -1, -i$. Collecting real
+terms gives $1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \cdots = \cos x$, and
+imaginary terms give $i\bigl(x - \frac{x^3}{3!} + \cdots\bigr) = i\sin x$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Evaluate $\lim_{x\to 0}\frac{\sin x - x}{x^3}$ with Taylor series, and check
+against L'H\^opital's rule (Chapter~7).
+\begin{solution}
+$\sin x - x = -\frac{x^3}{6} + \frac{x^5}{120} - \cdots$, so the quotient is
+$-\frac16 + \frac{x^2}{120} - \cdots \to -\frac16$, as Chapter~7's three
+applications of L'H\^opital's rule give.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Show that $\sum_{k=1}^\infty \frac{1}{k\,2^k} = \ln 2$.
 \begin{hint}
-The derivatives of $\sin x$ cycle through $\sin, \cos, -\sin, -\cos$, so their
-values at $0$ cycle through $0, 1, 0, -1$.
+Put $x = -\frac12$ into $\ln(1 + x) = x - \frac{x^2}{2} + \cdots$.
 \end{hint}
 \begin{solution}
-$\sin x = x - \frac{x^3}{3!} + \frac{x^5}{5!} - \cdots$. With three terms,
-$\sin 0.5 \approx 0.5 - 0.0208333 + 0.0002604 = 0.4794271$, against the true
-$0.4794255$.
+$\ln\frac12 = -\frac12 - \frac{1}{2\cdot 4} - \frac{1}{3\cdot 8} - \cdots =
+-\sum \frac{1}{k\,2^k}$, valid since $|x| = \frac12 < 1$. Multiply by $-1$:
+the sum is $-\ln\frac12 = \ln 2$.
 \end{solution}
 \end{exercise}
 
