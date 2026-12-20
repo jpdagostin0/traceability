@@ -65,9 +65,9 @@ every mass below follow on the next run.
 Parameter & Meaning & Value \\
 \midrule
 \texttt{wheelbase} & motor-to-motor diagonal & 220 mm \\
-\texttt{arm} & arm width and thickness & 12 x 5 mm \\
-\texttt{bottom} & bottom plate & 42 x 120 x 2.5 mm \\
-\texttt{top} & top plate & 36 x 110 x 2 mm \\
+\texttt{arm} & arm width and thickness & 12~$\times$~5 mm \\
+\texttt{bottom} & bottom plate & 42~$\times$~120~$\times$~2.5 mm \\
+\texttt{top} & top plate & 36~$\times$~110~$\times$~2 mm \\
 \texttt{standoff.height} & gap between the plates & 30 mm \\
 \texttt{prop.diameter} & propeller diameter & 5.1 in \\
 \texttt{battery.offset} & battery position, forwards & 0 mm \\
@@ -130,26 +130,26 @@ the assembly and in the exploded view (Section~\ref{sec:exploded}).
 \toprule
 \# & Qty & Part & Specification & Mass \\
 \midrule
-1 & 1 & Bottom plate & 42 x 120 mm, 2.5 mm carbon & \ptrack{m-bottom} \\
-2 & 4 & Arm & 110 mm reach, 12 x 5 mm carbon & \ptrack{m-arm} \\
-3 & 12 & M3 x 8 screw & steel socket head & \ptrack{m-m3x8} \\
+1 & 1 & Bottom plate & 42~$\times$~120 mm, 2.5 mm carbon & \ptrack{m-bottom} \\
+2 & 4 & Arm & 110 mm reach, 12~$\times$~5 mm carbon & \ptrack{m-arm} \\
+3 & 12 & M3~$\times$~8 screw & steel socket head & \ptrack{m-m3x8} \\
 4 & 4 & Standoff & M3, 30 mm aluminium & \ptrack{m-standoff} \\
 5 & 4 & Stack post & M3 nylon, 18 mm & \ptrack{m-post} \\
-6 & 2 & Camera side plate & 28 x 30 mm, 2 mm carbon & \ptrack{m-side} \\
+6 & 2 & Camera side plate & 28~$\times$~30 mm, 2 mm carbon & \ptrack{m-side} \\
 7 & 4 & Motor & 2207, 1950 KV & \ptrack{m-motor} \\
-8 & 16 & M3 x 6 screw & steel socket head & \ptrack{m-m3x6} \\
+8 & 16 & M3~$\times$~6 screw & steel socket head & \ptrack{m-m3x6} \\
 9 & 1 & ESC & 4-in-1, 45 A, 30.5 mm & \ptrack{m-esc} \\
 10 & 1 & Flight controller & F7, 30.5 mm & \ptrack{m-fc} \\
 11 & 1 & Receiver & ELRS 2.4 GHz & \ptrack{m-rx} \\
 12 & 1 & FPV camera & 19 mm micro & \ptrack{m-camera} \\
-13 & 1 & Video transmitter & 5.8 GHz, 20 x 30 mm & \ptrack{m-vtx} \\
+13 & 1 & Video transmitter & 5.8 GHz, 20~$\times$~30 mm & \ptrack{m-vtx} \\
 14 & 1 & Antenna & 5.8 GHz lollipop & \ptrack{m-antenna} \\
-15 & 1 & Top plate & 36 x 110 mm, 2 mm carbon & \ptrack{m-top} \\
-16 & 1 & Battery pad & rubber, 30 x 65 mm & \ptrack{m-pad} \\
+15 & 1 & Top plate & 36~$\times$~110 mm, 2 mm carbon & \ptrack{m-top} \\
+16 & 1 & Battery pad & rubber, 30~$\times$~65 mm & \ptrack{m-pad} \\
 17 & 1 & Battery & 6S 1100 mAh LiPo & \ptrack{m-battery} \\
 18 & 1 & Battery strap & Kevlar, 20 mm & \ptrack{m-strap} \\
-19 & 2 & Propeller, CW & 5.1 x 4.3 x 3 & \ptrack{m-prop-cw} \\
-20 & 2 & Propeller, CCW & 5.1 x 4.3 x 3 & \ptrack{m-prop-ccw} \\
+19 & 2 & Propeller, CW & 5.1~$\times$~4.3~$\times$~3 & \ptrack{m-prop-cw} \\
+20 & 2 & Propeller, CCW & 5.1~$\times$~4.3~$\times$~3 & \ptrack{m-prop-ccw} \\
 21 & 4 & Prop nut & M5 locknut & \ptrack{m-nut} \\
 \midrule
 \multicolumn{4}{r}{All-up mass} & \ptrack{auw} \\
@@ -168,11 +168,10 @@ Grouping Table~\ref{tab:bom} by subsystem gives the budget: battery $185$~g
 ($38\%$), motors $130$~g ($26\%$), made frame parts (plates, arms,
 standoffs) $97$~g ($20\%$), electronics, camera and video $38$~g ($8\%$),
 screws, posts and nuts $20$~g ($4\%$), propellers $18$~g ($4\%$), and $5$~g
-of pad and strap. The battery and motors are two
-thirds of the mass. That is typical of the class, and it is why the battery's
-position matters more than anything else for the balance, and why the
-battery is the first thing to reconsider when the flight time is too short
-(Section~\ref{sec:power}).
+of pad and strap. The battery and motors are two thirds of the mass. That is
+typical of the class, and it is why the battery's position matters more than
+anything else for the balance, and why the battery is the first thing to
+reconsider when the flight time is too short (Section~\ref{sec:power}).
 
 The specifications also fit together electrically. ``2207'' is the motor's
 stator size (22~mm across, 7~mm tall) and ``1950~KV'' its speed constant:
@@ -194,7 +193,7 @@ view.
 
 \at{5}
 \textbf{Step 1: frame.} Lay the four arms (2) on the bottom plate (1), motor
-pads outwards, and fix each with two M3~x~8 screws (3) from below. Tighten
+pads outwards, and fix each with two M3~$\times$~8 screws (3) from below. Tighten
 them crosswise so the arms seat flat. Separate arms bolted between plates are
 the usual design for this class: a broken arm is replaced alone, without a
 new frame.
@@ -224,7 +223,7 @@ a hard crash: a designed weak point.
 
 \at{13}
 \textbf{Step 3: motors.} Seat each motor (7) on its arm pad with the wires
-facing the centre and fix it with four M3~x~6 screws (8) from below, with
+facing the centre and fix it with four M3~$\times$~6 screws (8) from below, with
 threadlocker. Use screws no longer than 6~mm: the arm is 5~mm thick, and
 longer ones reach the motor windings and short them.
 
@@ -269,7 +268,7 @@ propellers.
 
 \at{26.5}
 \textbf{Step 6: top plate.} Close the frame with the top plate (15) and four
-more M3~x~8 screws (3) into the standoffs. The two plates and the standoffs
+more M3~$\times$~8 screws (3) into the standoffs. The two plates and the standoffs
 form a box, much stiffer in bending and torsion than either plate alone, for
 the same reason an I-beam is stiffer than a flat bar: material far from the
 middle carries the load.
@@ -480,9 +479,9 @@ The battery stores $6 \cdot 3.7~\text{V} \cdot 1.1~\text{Ah} =
 \end{equation}
 that is $\ptrack{minutes}$ minutes. The hover current of $4.2$~A is a gentle
 $3.8$C. Flying fast takes several times the hover power (full throttle on all
-four motors is a few kilowatts, over $100$~A or about $100$C), which is why real flights of
-this class last three to five minutes, and why the battery must be rated for
-high discharge rates.
+four motors is a few kilowatts, over $100$~A or about $100$C), which is why
+real flights of this class last three to five minutes, and why the battery
+must be rated for high discharge rates.
 
 \pgproblem{hover-time}
 
@@ -586,8 +585,8 @@ error $e = z - z_{\text{ref}}$:
 \begin{equation}\label{eq:pd-ode}
   m\,e'' + k_d\,e' + k_p\,e = 0,
 \end{equation}
-the damped spring of the differential equations book, with $k_p$ as the
-stiffness and $k_d$ as the friction.
+the damped spring of Chapter~5 of the Differential Equations book, with
+$k_p$ as the stiffness and $k_d$ as the friction.
 
 \begin{proposition}[PD stability]\label{prop:pd}
 If $k_p > 0$ and $k_d > 0$, every height error decays to $0$; the response is
@@ -672,8 +671,9 @@ $\sqrt2\,(152.4 + 5) \approx 223$~mm, in practice about 250~mm.
 What is the unloaded top speed of a 1950~KV motor on a 4S battery, and what
 KV would give the same speed as the 6S build?
 \begin{solution}
-$4 \cdot 3.7 = 14.8$~V, so $1950 \cdot 14.8 \approx 28\,900$~rpm. For
-$43\,300$~rpm on 14.8~V one needs about $43\,290/14.8 \approx 2900$~KV.
+$4 \cdot 3.7 = 14.8$~V, so $1950 \cdot 14.8 \approx 28\,900$~rpm. The 6S
+build turns $1950 \cdot 22.2 = 43\,290$~rpm; on 14.8~V that needs about
+$43\,290/14.8 \approx 2900$~KV.
 \end{solution}
 \end{exercise}
 
