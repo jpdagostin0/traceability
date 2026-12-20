@@ -82,7 +82,7 @@ end
 return function(scene)
   scene:section('Calculus 101', { source = 7 })
   scene:clear()
-  local randy = m.Randolph({ height = 2 }):to_corner(m.DL)
+  local randy = m.Randolph({ height = 2.8 }):to_corner(m.DL, 0.25)
   scene:add(randy)
 
   -- show_you
@@ -91,8 +91,7 @@ return function(scene)
   local arrow = m.Vector(m.DL, { color = m.WHITE })
   arrow:next_to(randy, m.UR)
   you:next_to(arrow:get_start(), m.UP)
-  randy:change('erm', title)
-  scene:play(m.Write(you), m.GrowArrow(arrow))
+  scene:play(m.Write(you), m.GrowArrow(arrow), randy:animate():change('erm', title))
   scene:wait()
   scene:play(m.Write(title, { run_time = 1 }))
   scene:play(m.FadeOut(m.VGroup(arrow, you)))
@@ -117,9 +116,8 @@ return function(scene)
     framed[i] = group
   end
   for i, group in ipairs(framed) do
-    local anims = { m.FadeIn(group) }
+    local anims = { m.FadeIn(group), randy:animate():change_mode(modes[i]) }
     if i >= 4 then anims[#anims + 1] = m.FadeOut(framed[i - 3]) end
-    randy:change_mode(modes[i])
     scene:play(unpack(anims))
     scene:wait()
     if i == 1 then scene:section('Examples and formulas', { source = 11 }) end
@@ -138,12 +136,10 @@ return function(scene)
   q_marks:move_to(mystery_box)
   local box = m.VGroup(mystery_box, q_marks)
   for i = #framed - 2, #framed do
-    randy:change_mode('erm')
-    scene:play(framed[i]:animate({ run_time = 1.5 }):shift(m.DOWN):fade(1))
+    scene:play(framed[i]:animate({ run_time = 1.5 }):shift(m.DOWN):fade(1), randy:animate({ run_time = 1.5 }):change_mode('erm'))
     scene:remove(framed[i])
   end
   scene:wait()
-  randy:change_mode('confused')
-  scene:play(m.FadeInFromDown(box), randy:animate():look_at(box))
+  scene:play(m.FadeInFromDown(box), randy:animate():change_mode('confused'):look_at(box))
   scene:wait(0.5)
 end

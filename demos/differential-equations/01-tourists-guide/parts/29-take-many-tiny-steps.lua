@@ -21,12 +21,16 @@ return function(scene)
   scene:add(ode)
   local staging = m.TeacherStudents(scene)
   scene:add(staging.creatures)
+  local morty = staging:get_teacher()
   staging:student_says(m.TexText('Yeah yeah, but how do \\\\ you actually \\emph{solve} it?'),
-    { index = 2, target_mode = 'sassy' })
-  staging:play_student_changes({ 'confused', 'sassy', 'confused' })
+    { index = 2, target_mode = 'sassy', added_anims = { morty:animate():change_mode('thinking') } })
+  staging:play_student_changes({ 'confused', 'sassy', 'confused' }, { look_at = ode })
   scene:wait()
-  staging:teacher_says(m.TexText('What do you mean \\\\ by “solve”?'), { target_mode = 'speaking' })
-  scene:wait(2)
+  local erm = {}
+  for i, student in ipairs(staging:get_students()) do erm[i] = student:animate():change_mode('erm') end
+  staging:teacher_says(m.TexText('What do you mean \\\\ by “solve”?'), { target_mode = 'speaking', added_anims = erm })
+  scene:play(staging:get_students()[2]:animate():change_mode('angry'))
+  scene:wait(1)
 
   -- SetupToTakingManyTinySteps
   scene:section('Take a step along the vector', { source = 1394 })

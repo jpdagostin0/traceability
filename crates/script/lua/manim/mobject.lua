@@ -564,7 +564,10 @@ end
 function Mobject:set_opacity(opacity)
   return each_leaf(self, function(leaf)
     leaf.stroke_opacity = opacity
-    if leaf.kind == 'text' or (leaf.fill_opacity or 0) > 0 or leaf.kind == 'dot' or leaf.kind == 'surface' then
+    -- `filled` remembers a fill faded to 0, so fading back in restores it
+    -- (pi creatures' eyes and bodies vanished for good after a fade to 0).
+    if (leaf.fill_opacity or 0) > 0 then leaf.filled = true end
+    if leaf.kind == 'text' or leaf.filled or leaf.kind == 'dot' or leaf.kind == 'surface' then
       leaf.fill_opacity = opacity
     end
   end)

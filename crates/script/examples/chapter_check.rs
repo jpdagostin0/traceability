@@ -67,7 +67,6 @@ fn main() {
     .unwrap_or_else(|| PathBuf::from(&arg));
     let source = std::fs::read_to_string(dir.join("scene.lua"))
         .unwrap_or_else(|e| panic!("{}: {e}", dir.display()));
-    let tex = std::fs::read_to_string(dir.join("chapter.tex")).expect("chapter.tex");
     let mut runtime = Runtime::new();
     runtime.set_files(project_files(&dir));
     let info = runtime
@@ -76,6 +75,17 @@ fn main() {
         .clone();
     let sections = &info.config.sections;
     let duration = info.config.duration;
+    // `--sections`: exact "scene_time<TAB>video_time<TAB>name" lines for tools (the
+    // video-comparison montage maps scene times to video times with them).
+    if std::env::args().nth(2).as_deref() == Some("--sections") {
+        println!("{duration}\t\tduration");
+        for s in sections {
+            let video = s.source.map_or(String::new(), |v| v.to_string());
+            println!("{}\t{video}\t{}", s.time, s.name);
+        }
+        return;
+    }
+    let tex = std::fs::read_to_string(dir.join("chapter.tex")).expect("chapter.tex");
     let text = scan(&tex);
 
     // Each section's length in video seconds.

@@ -14,10 +14,12 @@ local unpack = unpack or table.unpack
 function M.PiCreatureSays(creature, content, opts)
   opts = opts or {}
   local bubble = creature:get_bubble(content, opts)
-  if opts.target_mode then creature:change_mode(opts.target_mode) end
   local anims = { M.GrowFromCenter(bubble.shape), M.Write(bubble.content) }
-  if opts.look_at then
-    anims[#anims + 1] = creature:animate():look_at(opts.look_at)
+  if opts.target_mode or opts.look_at then
+    local change = creature:animate()
+    if opts.target_mode then change:change_mode(opts.target_mode) end
+    if opts.look_at then change:look_at(opts.look_at) end
+    anims[#anims + 1] = change
   end
   creature.bubble = bubble
   anims[#anims + 1] = { run_time = opts.run_time or 1.5 }
@@ -30,10 +32,14 @@ M.PiCreatureBubbleIntroduction = M.PiCreatureSays
 --- `opts.look_at` turns the eyes. Without a bubble it only waits.
 function M.RemovePiCreatureBubble(creature, opts)
   opts = opts or {}
-  if opts.target_mode then creature:change_mode(opts.target_mode) end
   local anims = {}
   if creature.bubble then anims[#anims + 1] = M.FadeOut(creature.bubble) end
-  if opts.look_at then anims[#anims + 1] = creature:animate():look_at(opts.look_at) end
+  if opts.target_mode or opts.look_at then
+    local change = creature:animate()
+    if opts.target_mode then change:change_mode(opts.target_mode) end
+    if opts.look_at then change:look_at(opts.look_at) end
+    anims[#anims + 1] = change
+  end
   creature.bubble = nil
   if #anims == 0 then anims[1] = M.Wait(opts.run_time or 1) end
   anims[#anims + 1] = { run_time = opts.run_time or 1 }
@@ -47,16 +53,16 @@ Staging.__index = Staging
 --- (Mortimer lower right, or Randolph lower left with `use_morty = false`)
 --- that says and thinks things and changes mode, as 3Blue1Brown's scenes do
 --- with `self.say`, `self.think` and `self.change_mode`. `opts.height`
---- (2.2), `opts.color`. The creature is `staging.pi_creature`; add it
---- yourself (manim adds it in `setup`).
+--- (2.8, as measured on the videos), `opts.color`. The creature is
+--- `staging.pi_creature`; add it yourself (manim adds it in `setup`).
 function M.PiCreatureScene(scene, opts)
   opts = opts or {}
-  local h = opts.height or 2.2
+  local h = opts.height or 2.8
   local creature
   if opts.use_morty == false then
-    creature = M.Randolph({ height = h, color = opts.color }):to_corner(M.DL, 0.4)
+    creature = M.Randolph({ height = h, color = opts.color }):to_corner(M.DL, 0.25)
   else
-    creature = M.Mortimer({ height = h, color = opts.color }):to_corner(M.DR, 0.4)
+    creature = M.Mortimer({ height = h, color = opts.color }):to_corner(M.DR, 0.25)
   end
   return setmetatable({ scene = scene, pi_creature = creature }, Staging)
 end

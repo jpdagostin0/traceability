@@ -1706,23 +1706,39 @@ function m.Homotopy(f, mob, opts) end
 ---@return manim.Animation
 function m.ApplyWave(mob, opts) end
 
----A pi creature stand-in (3b1b's character): a pi with eyes that look at things.
+---A pi creature (3b1b's character): a pi whose moods (`change_mode`) draw
+---their pose, eyelids and mouth, with eyes that look at things and blink.
 ---@class manim.PiCreature: manim.Mobject
 ---@field body manim.Mobject
----@field eyes manim.Mobject
----@field pupils manim.Mobject
+---@field mouth manim.Mobject
+---@field eyes manim.Mobject Two eyes, each with `iris` and `pupil`.
+---@field pupils manim.Mobject A fresh group of both pupils.
 ---@field mode string
 ---@field bubble? manim.Mobject
 local PiCreature = {}
----@param mode string Recorded only: the stand-in has no faces.
+---@param mode string 'plain', 'pondering', 'thinking', 'confused', 'happy', 'hooray', 'raise_right_hand', 'raise_left_hand', 'sassy', 'erm', 'angry', 'hesitant', 'tease', 'guilty', 'speaking', 'maybe', 'tired', 'surprised', 'horrified', 'shruggie', 'pleading', 'sad', 'well', 'dejected', 'concentrating', 'concerned_musician'; others draw 'plain'.
 ---@return self
 function PiCreature:change_mode(mode) end
+---@return string
+function PiCreature:get_mode() end
 ---@param target manim.Point|manim.Mobject
 ---@return self
 function PiCreature:look_at(target) end
 ---@param direction manim.Point
 ---@return self
 function PiCreature:look(direction) end
+---@return manim.Vec
+function PiCreature:get_looking_direction() end
+---@return manim.Vec
+function PiCreature:get_look_at_spot() end
+---@param other manim.PiCreature
+---@return self
+function PiCreature:make_eye_contact(other) end
+---Closes the eyes onto their bottom edge (`m.Blink` animates it).
+---@return self
+function PiCreature:blink() end
+---@return boolean
+function PiCreature:is_flipped() end
 ---@param mode string
 ---@param target? manim.Point|manim.Mobject
 ---@return self
@@ -1731,25 +1747,31 @@ function PiCreature:change(mode, target) end
 ---@param opts? { kind?: 'speech'|'thought', fill_opacity?: number }
 ---@return manim.Mobject
 function PiCreature:get_bubble(content, opts) end
----@param opts? { color?: manim.Color, height?: number, flip?: boolean, mode?: string }
+---@param opts? { color?: manim.Color, height?: number, flip?: boolean, flip_at_start?: boolean, mode?: string, start_corner?: manim.Point }
 ---@return manim.PiCreature
 function m.PiCreature(opts) end
----@param opts? { color?: manim.Color, height?: number }
+---@param opts? { color?: manim.Color, height?: number, flip?: boolean, mode?: string }
 ---@return manim.PiCreature
 function m.Randolph(opts) end
----@param opts? { color?: manim.Color, height?: number, flip?: boolean }
+---@param opts? { color?: manim.Color, height?: number, flip?: boolean, mode?: string }
 ---@return manim.PiCreature
 function m.Mortimer(opts) end
 ---@param creature manim.PiCreature
----@param opts? { run_time?: number }
+---@param opts? { run_time?: number, rate_func?: fun(t: number): number }
 ---@return manim.Animation
 function m.Blink(creature, opts) end
----A speech bubble around `content`, its tail at `opts.at`.
+---A speech bubble around `content`, its tail at `opts.at`; `kind = 'thought'`
+---draws a cloud with puffs leading to the tail instead.
+---@param content string|manim.Mobject
+---@param opts? { at?: manim.Point, direction?: manim.Point, fill_opacity?: number, kind?: 'speech'|'thought' }
+---@return manim.Mobject
+function m.SpeechBubble(content, opts) end
+---A thought bubble (a cloud and puffs) around `content`: `m.SpeechBubble`
+---with `kind = 'thought'`.
 ---@param content string|manim.Mobject
 ---@param opts? { at?: manim.Point, direction?: manim.Point, fill_opacity?: number }
 ---@return manim.Mobject
-function m.SpeechBubble(content, opts) end
-m.ThoughtBubble = m.SpeechBubble
+function m.ThoughtBubble(content, opts) end
 ---A lone creature says `content` (manim's PiCreatureSays): its bubble grows
 ---and the words are written over `run_time` (1.5); the bubble is kept in
 ---`creature.bubble`.
@@ -1820,11 +1842,12 @@ function TeacherStudents:student_says(content, opts) end
 ---@return self
 function TeacherStudents:remove_bubbles(run_time) end
 ---@param target manim.Point|manim.Mobject
----@param opts? { who?: manim.PiCreature[], run_time?: number }
+---@param opts? { who?: manim.PiCreature[], run_time?: number, added_anims?: manim.Animation[] }
 ---@return self
 function TeacherStudents:look_at(target, opts) end
----@param modes string[]
----@param opts? { look_at?: manim.Point|manim.Mobject, run_time?: number }
+---Each student takes its mood (nil keeps it) and looks at `opts.look_at` (the teacher's eyes; false keeps the eyes).
+---@param modes (string|nil)[]
+---@param opts? { look_at?: manim.Point|manim.Mobject|false, run_time?: number, added_anims?: manim.Animation[] }
 ---@return self
 function TeacherStudents:play_student_changes(modes, opts) end
 ---@param creature? manim.PiCreature
@@ -1837,7 +1860,7 @@ function TeacherStudents:get_students() end
 ---@return manim.Mobject
 function TeacherStudents:get_pi_creatures() end
 ---@param scene manim.Scene
----@param opts? { height?: number }
+---@param opts? { height?: number, student_colors?: manim.Color[], teacher_color?: manim.Color, student_scale_factor?: number }
 ---@return manim.TeacherStudents
 function m.TeacherStudents(scene, opts) end
 ---Where the teacher holds things up: above the teacher's upper left.
@@ -1937,6 +1960,7 @@ function m.ShowCreationThenFadeAround(mob, opts) end
 ---@param fallback? number
 ---@return number|nil
 function m.frame_time(fallback) end
+---A video icon: a rounded 16:9 outline with a filled play triangle.
 ---@param opts? { width?: number, color?: manim.Color }
 ---@return manim.Mobject
 function m.VideoIcon(opts) end
@@ -1951,6 +1975,7 @@ local Car = {}
 function Car:get_front_line() end
 ---@return manim.Mobject
 function Car:get_tires() end
+---A car seen from the side (light grey, manim's GREY_B, unless `opts.color`).
 ---@param opts? { length?: number, color?: manim.Color }
 ---@return manim.Car
 function m.Car(opts) end
