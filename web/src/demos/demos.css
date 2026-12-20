@@ -97,13 +97,15 @@
 }
 
 .demos-index a,
-.demos-crumbs a {
+.demos-crumbs a,
+.demos-neighbours a {
   color: var(--mk-cyan-text);
   text-decoration: none;
 }
 
 .demos-index a:hover,
-.demos-crumbs a:hover {
+.demos-crumbs a:hover,
+.demos-neighbours a:hover {
   text-decoration: underline;
 }
 
@@ -423,11 +425,6 @@
   gap: var(--space-4);
   padding-bottom: var(--space-6);
   font-size: var(--text-sm);
-}
-
-.demos-neighbours a {
-  color: var(--mk-cyan-text);
-  text-decoration: none;
 }
 
 .demos-reader-render {

@@ -350,6 +350,12 @@
   vertical-align: top;
 }
 
+/* A figure is a button (it shows the scene at its time): hovering says so. */
+.tex-pview-box:hover {
+  outline: 1px solid color-mix(in srgb, var(--tex-ink) 35%, transparent);
+  outline-offset: 2px;
+}
+
 .tex-pview-box:focus-visible {
   outline: var(--focus-ring);
   outline-offset: 2px;
