@@ -96,7 +96,10 @@ return function(scene)
   local compute = m.TexText('Compute')
   compute:next_to(matrix_copy, m.LEFT, m.MED_SMALL_BUFF)
   local words = m.VGroup(compute, matrix_copy, hundred)
-  local bubble = morty:get_bubble(words, { fill_opacity = 1 })
+  -- Sized like manim's 5 x 3 bubble, so the exponent stays inside it.
+  local pad = m.Rectangle({ width = math.max(3.4, words:get_width() + 0.6),
+    height = math.max(1.5, words:get_height() + 0.8), stroke_width = 0 }):move_to(words)
+  local bubble = morty:get_bubble(m.VGroup(words, pad), { fill_opacity = 1 })
   scene:play(m.FadeIn(morty))
   morty:change_mode('speaking')
   scene:add_foreground_mobject(bubble.shape)

@@ -11,9 +11,9 @@ return function(scene, ctx)
   C.start(scene, 'Mean m and product p', 162)
   local o = ctx.otf
   C.resume(scene, o.saved)
-  local eq_m = m.Tex('= ' .. C.M .. '\\quad \\text{(mean)}', { font_size = 40 })
+  local eq_m = m.Tex('= ' .. C.M .. '\\quad \\text{(mean)}')
   eq_m:next_to(o.tr_rhs, m.RIGHT)
-  local eq_p = m.Tex('= ' .. C.P .. '\\quad \\text{(product)}', { font_size = 40 })
+  local eq_p = m.Tex('= ' .. C.P .. '\\quad \\text{(product)}')
   eq_p:next_to(o.det_rhs, m.RIGHT)
 
   local form_lhs = o.lambdas:copy()

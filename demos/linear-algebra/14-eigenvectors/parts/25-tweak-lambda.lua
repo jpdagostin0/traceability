@@ -14,7 +14,8 @@ return function(scene)
   -- The diagonal entries are laid out as "2-0.00" (invisible); "2-" and a
   -- live decimal are drawn over them (TeX boxes follow the ink, so a
   -- \phantom would not reserve the room).
-  local matrix = m.Matrix({ { '2-0.00', '2' }, { '1', '3-0.00' } })
+  -- Columns wider apart than manim's 1.3: the "1" ran into "3-0.64".
+  local matrix = m.Matrix({ { '2-0.00', '2' }, { '1', '3-0.00' } }, { h_buff = 2.4 })
   matrix:add_background_rectangle()
   matrix:next_to(m.ORIGIN, m.LEFT, m.LARGE_BUFF)
   matrix:to_edge(m.UP)

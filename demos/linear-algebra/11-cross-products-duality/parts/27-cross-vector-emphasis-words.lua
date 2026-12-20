@@ -40,10 +40,14 @@ return function(scene)
   length[2]:set_color(m.BLUE)
   local geometry = m.VGroup(perp, length)
   geometry:arrange(m.DOWN, m.MED_SMALL_BUFF)
-  geometry:scale(0.7):next_to(sum.right, m.DOWN, m.MED_LARGE_BUFF)
+  geometry:scale(0.8):next_to(sum.right, m.DOWN, m.MED_LARGE_BUFF)
+  -- Room for the "=" between the two answers.
+  local gap = geometry:get_left()[1] - sum.det_text:get_right()[1]
+  if gap < 1 then geometry:shift(m.RIGHT * (1 - gap)) end
   scene:play(m.FadeIn(geometry))
+  -- Between the two answers (on the line itself it ran into the words).
   local same = m.Tex('=')
-  same:scale(1.5):move_to(sum.v_line):set_y(sum.det_text:get_y())
+  same:scale(1.5):move_to((sum.det_text:get_right() + geometry:get_left()) * 0.5):set_y(sum.det_text:get_y())
   local cross = m.Tex(C.ctex(C.vect_tex('p'), C.P_COLOR) .. ' = ' .. C.ctex(C.vect_tex('v'), C.V_COLOR)
     .. '\\times ' .. C.ctex(C.vect_tex('w'), C.W_COLOR))
   cross:next_to(geometry, m.DOWN, m.LARGE_BUFF):set_x(0)

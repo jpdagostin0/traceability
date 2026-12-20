@@ -32,7 +32,6 @@ return function(scene, ctx)
   local x, y, z = coords[1], coords[2], coords[3]
   for _, c in ipairs({ x, y, z }) do c:next_to(equals, m.LEFT) end
   local group = m.VGroup(x, y, z, equals, det_text, matrix, coord_column)
-  group:scale(0.8)
   group:to_corner(m.UL)
 
   scene:play(m.LaggedStart(
@@ -72,7 +71,6 @@ return function(scene, ctx)
   -- Signed, by the right-hand rule: the order of the columns matters.
   local signed = m.TexText('Signed volume:', 'right-hand rule')
   signed:arrange(m.DOWN, m.SMALL_BUFF, { aligned_edge = m.LEFT })
-  signed:scale(0.8)
   signed:next_to(group, m.DOWN, m.LARGE_BUFF, m.LEFT)
   view:turn(2, m.Write(signed))
   view:turn(8)
