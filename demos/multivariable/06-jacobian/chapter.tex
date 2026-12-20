@@ -25,8 +25,9 @@
 \begin{document}
 \maketitle
 
-So far our functions had one output: a height over the plane, a
-temperature in a room. Many functions have as many outputs as inputs.
+Most functions so far had one output, a height over the plane or a
+temperature in a room, or, like the parametric surfaces of Chapter~5, fewer
+inputs than outputs. Many functions have as many outputs as inputs.
 Changing from polar to Cartesian coordinates, $(r, \theta) \mapsto
 (r\cos\theta, r\sin\theta)$, is one; the map that a fluid flow makes from
 where particles start to where they are one second later is another. A
@@ -120,7 +121,7 @@ $T(R)$ and have $\lvert\det A\rvert$ times those areas.
 \begin{example}[Scalings and shears]\label{ex:scale-shear}
 The scaling $\bigl[\begin{smallmatrix} 2 & 0 \\ 0 & 3 \end{smallmatrix}\bigr]$
 stretches by $2$ horizontally and $3$ vertically, so it multiplies areas by
-$6$: the unit disc becomes an ellipse with semi-axes $2$ and $3$ and area
+$6$: the unit disk becomes an ellipse with semi-axes $2$ and $3$ and area
 $6\pi$. The shear $\bigl[\begin{smallmatrix} 1 & k \\ 0 & 1
 \end{smallmatrix}\bigr]$ slides each horizontal line sideways by $k$ times
 its height; it has determinant $1$ and preserves every area, however
@@ -284,7 +285,7 @@ A transformation $f$ is \emph{differentiable} at $\vec p$ if there is a
 matrix $L$ such that
 \begin{equation}\label{eq:linear-approx}
   f(\vec p + \vec h) = f(\vec p) + L\,\vec h + \vec E(\vec h),
-  \qquad \frac{\lVert\vec E(\vec h)\rVert}{\lVert\vec h\rVert} \to 0
+  \qquad \frac{\|\vec E(\vec h)\|}{\|\vec h\|} \to 0
 \end{equation}
 as $\vec h \to \vec 0$.
 \end{definition}
@@ -325,8 +326,10 @@ For \eqref{eq:f}, the four partial derivatives are
 $\partial_x(x + \sin y) = 1$, $\partial_y(x + \sin y) = \cos y$,
 $\partial_x(y + \sin x) = \cos x$ and $\partial_y(y + \sin x) = 1$, so
 \begin{equation}\label{eq:J}
-  J_f(x, y) = \begin{bmatrix} 1 & \cos y \\ \cos x & 1 \end{bmatrix},
-  \qquad \det J_f(x, y) = 1 - \cos x\cos y .
+  \begin{aligned}
+  J_f(x, y) &= \begin{bmatrix} 1 & \cos y \\ \cos x & 1 \end{bmatrix},\\
+  \det J_f(x, y) &= 1 - \cos x\cos y .
+  \end{aligned}
 \end{equation}
 Both are functions of the point (Figure~\ref{fig:detfunction}).
 \end{example}
@@ -344,7 +347,7 @@ Both are functions of the point (Figure~\ref{fig:detfunction}).
 \atsection{Plug in (-2, 1)}
 
 \begin{example}\label{ex:at-21}
-At the point the scene zooms in on, $\cos(-2) \approx -0.416$ (since $2$ is
+At the point of Figure~\ref{fig:warp}, $\cos(-2) \approx -0.416$ (since $2$ is
 a little more than $\pi/2$, its cosine is negative) and
 $\cos 1 \approx 0.540$, so
 \begin{equation*}
@@ -419,11 +422,11 @@ thin (Figure~\ref{fig:squash}).
 The examples suggest the main result of the chapter: the Jacobian
 determinant at a point is a \emph{local} version of the determinant of a
 matrix, not one area factor for the whole plane but one for each small
-neighbourhood.
+neighborhood.
 
 \begin{theorem}[Local area factor]\label{thm:local-area}
 Let $f$ have continuous partial derivatives near $\vec p$, and let $S_\varepsilon$
-be the square of side $\varepsilon$ centred at $\vec p$. Then
+be the square of side $\varepsilon$ centered at $\vec p$. Then
 \begin{equation*}
   \lim_{\varepsilon\to 0}\frac{\operatorname{area} f(S_\varepsilon)}
   {\operatorname{area} S_\varepsilon} = \bigl\lvert\det J_f(\vec p)\bigr\rvert .
@@ -433,11 +436,11 @@ be the square of side $\varepsilon$ centred at $\vec p$. Then
 \begin{proof}[Derivation]
 By \eqref{eq:linear-approx}, on $S_\varepsilon$ the map $f$ differs from the
 affine map $\vec p + \vec h \mapsto f(\vec p) + J_f(\vec p)\,\vec h$ by an
-error $\vec E(\vec h)$ with $\lVert\vec E\rVert$ small compared with
+error $\vec E(\vec h)$ with $\|\vec E\|$ small compared with
 $\varepsilon$. The affine map carries $S_\varepsilon$ to a parallelogram of
 area $\lvert\det J_f(\vec p)\rvert\,\varepsilon^2$
 (Theorem~\ref{thm:linear-area}); $f(S_\varepsilon)$ is that parallelogram
-with its boundary moved by at most $\max\lVert\vec E\rVert$, which changes
+with its boundary moved by at most $\max\|\vec E\|$, which changes
 the area by at most a constant times $\varepsilon\cdot\max\lVert\vec
 E\rVert$, small compared with $\varepsilon^2$. Dividing by $\varepsilon^2$
 and letting $\varepsilon \to 0$ gives the limit. (Making ``changes the area
@@ -446,9 +449,9 @@ $\det J_f(\vec p) = 0$ the limit is $0$.)
 \end{proof}
 
 So the Jacobian determinant answers the question: does $f$ stretch or squish
-a small neighbourhood of this point, and by how much? Values above $1$
+a small neighborhood of this point, and by how much? Values above $1$
 stretch, values between $0$ and $1$ squish, and a negative value means the
-neighbourhood is also flipped over. For \eqref{eq:f} the factor is about
+neighborhood is also flipped over. For \eqref{eq:f} the factor is about
 $1.23$ at $(-2, 1)$, about $0.46$ at $(0, 1)$, and in between it varies
 continuously by \eqref{eq:J}.
 
@@ -463,7 +466,7 @@ $\det J_f = 1 - \cos x\cos y$ lies between $0$ and $2$, so $f$ never
 reverses orientation. It is $0$ where $\cos x\cos y = 1$, that is where
 $x$ and $y$ are both even or both odd multiples of $\pi$ (such as the
 origin and $(\pi, \pi)$): there $J_f$ has two equal columns and $f$ crushes
-a neighbourhood towards a line to first order. It is largest, $2$, where
+a neighborhood toward a line to first order. It is largest, $2$, where
 $\cos x\cos y = -1$, such as $(\pi, 0)$. On the lines $x = \pm\pi/2$ and
 $y = \pm\pi/2$ it is exactly $1$.
 \end{solution}
@@ -491,7 +494,7 @@ transformation:
 \end{equation}
 provided $f$ is one-to-one on the interior of $D$. This is the
 change-of-variables formula of Chapter~7 in its simplest case, and it plays
-the role the area element $\lvert\vec r_t \times \vec r_s\rvert$ played for
+the role the area element $\|\vec r_t \times \vec r_s\|$ played for
 parametric surfaces in Chapter~5.
 
 \begin{example}[The exponential map]\label{ex:exp}
@@ -562,7 +565,7 @@ corollary
 This needs $\det J_f(\vec p) \ne 0$. Conversely, the \emph{inverse function
 theorem} (proved in analysis courses) says that if $f$ has continuous partial
 derivatives and $\det J_f(\vec p) \ne 0$, then $f$ has a differentiable
-inverse on a neighbourhood of $f(\vec p)$. A nonzero Jacobian determinant is
+inverse on a neighborhood of $f(\vec p)$. A nonzero Jacobian determinant is
 thus the condition for a transformation to be a valid local change of
 coordinates.
 
@@ -593,7 +596,7 @@ is the midpoint of the range.)
 
 \pgproblem{polar-jacobian}
 
-\subsection{Common mistakes}\label{sec:mistakes}
+\section{Common mistakes}\label{sec:mistakes}
 
 \begin{itemize}
   \item \emph{Transposing the matrix.} Rows belong to outputs, columns to
@@ -648,9 +651,9 @@ $e^{-x^2}$ over the whole line.
 
 \begin{exercise}
 Find $\det\begin{bmatrix} 2 & -1 \\ 1 & 3 \end{bmatrix}$ and the area of
-the image of the unit disc under this matrix.
+the image of the unit disk under this matrix.
 \begin{solution}
-$2\cdot 3 - (-1)\cdot 1 = 7$, so the disc (area $\pi$) becomes an ellipse
+$2\cdot 3 - (-1)\cdot 1 = 7$, so the disk (area $\pi$) becomes an ellipse
 of area $7\pi$.
 \end{solution}
 \end{exercise}
@@ -675,7 +678,7 @@ $f(1, 2) = (3, 2)$ and $J_f = \bigl[\begin{smallmatrix} 2x & 1 \\ y & x
 \end{smallmatrix}\bigr]$. With $\vec h = (0.1, -0.1)$, $J_f\vec h = (0.1,
 0.1)$, so the estimate is $(3.1, 2.1)$; exactly, $f(1.1, 1.9) = (3.11,
 2.09)$. The determinant is $2 - 2 = 0$: to first order, $f$ crushes a
-neighbourhood of $(1, 2)$ onto a line.
+neighborhood of $(1, 2)$ onto a line.
 \end{solution}
 \end{exercise}
 
@@ -692,9 +695,9 @@ $e^{2x}$: $1$ at $(0, 0)$ and $e^2 \approx 7.389$ at $(1, \pi/2)$.
 \begin{exercise}
 Near $\vec p$, a transformation $f$ has $\det J_f(\vec p) = 3$, and near
 $f(\vec p)$ a transformation $g$ has $\det J_g = -2$. What does $g\circ f$
-do to a small disc around $\vec p$?
+do to a small disk around $\vec p$?
 \begin{solution}
-By Corollary~\ref{cor:det-product} the local factor is $-6$: the disc
+By Corollary~\ref{cor:det-product} the local factor is $-6$: the disk
 becomes (approximately) an ellipse of six times its area, flipped over.
 \end{solution}
 \end{exercise}
@@ -705,8 +708,8 @@ one-to-one? What does that say about the inverse function theorem?
 \begin{solution}
 No: $E(x, y) = E(x, y + 2\pi)$. The inverse function theorem only gives an
 inverse near each point (here a branch of the logarithm), not a global one.
-A nonzero Jacobian guarantees that $f$ is one-to-one on small
-neighbourhoods, nothing more.
+For $f$ with continuous partial derivatives, a nonzero Jacobian guarantees
+that $f$ is one-to-one on small neighborhoods, nothing more.
 \end{solution}
 \end{exercise}
 
@@ -724,12 +727,12 @@ into parabolas: it preserves all areas without being linear.
 \end{exercise}
 
 \begin{exercise}
-Why must the yellow cell in the zoomed display of the scene be small for
-its image to look like a parallelogram, and why does the magnification not
+Why must the yellow cell in the zoomed display of Figure~\ref{fig:warp} be
+small for its image to look like a parallelogram, and why does the magnification not
 spoil this?
 \begin{solution}
 Local linearity says the error $\vec E(\vec h)$ is small compared with
-$\lVert\vec h\rVert$. Magnifying by $20$ multiplies both the cell and the
+$\|\vec h\|$. Magnifying by $20$ multiplies both the cell and the
 error by $20$, so their ratio, which is what the eye judges, stays the
 same; it is small because the cell is small, and it shrinks further for
 smaller cells.
@@ -741,12 +744,12 @@ smaller cells.
 \begin{exercise}
 For the sine map \eqref{eq:f}, use $\lvert\sin(b + k) - \sin b - k\cos
 b\rvert \le k^2/2$ (Taylor's theorem) to show that the error in
-\eqref{eq:linear-approx} satisfies $\lVert\vec E(\vec h)\rVert \le
-\tfrac12\lVert\vec h\rVert^2$. Check it against Example~\ref{ex:approx}.
+\eqref{eq:linear-approx} satisfies $\|\vec E(\vec h)\| \le
+\tfrac12\|\vec h\|^2$. Check it against Example~\ref{ex:approx}.
 \begin{solution}
 With $\vec h = (h, k)$, the first component of $\vec E$ is
 $\sin(y + k) - \sin y - k\cos y$, at most $k^2/2$ in size, and the second
-is at most $h^2/2$. So $\lVert\vec E\rVert \le \tfrac12\sqrt{k^4 + h^4} \le
+is at most $h^2/2$. So $\|\vec E\| \le \tfrac12\sqrt{k^4 + h^4} \le
 \tfrac12(h^2 + k^2)$. For $\vec h = (0.1, 0.05)$ the bound is $0.00625$,
 and the actual error was about $0.0047$.
 \end{solution}
