@@ -69,6 +69,8 @@ function Scene:add(...)
   for _, mob in ipairs({ ... }) do
     self:remove(mob)
     self.mobjects[#self.mobjects + 1] = mob
+    -- Clocked mobjects (AnimatedStreamLines, always_rotate) start here.
+    if mob.on_scene_add then mob:on_scene_add(self) end
   end
   self:_checkpoint()
   return self
@@ -114,13 +116,17 @@ function Scene:remove(...)
   for _, mob in ipairs({ ... }) do
     for _, member in ipairs(mob:get_family()) do gone[member] = true end
   end
+  local function holds_gone(mob)
+    local leaf = rawget(mob, 'leaf')
+    if gone[mob] or (leaf and gone[leaf]) then return true end
+    for _, sub in ipairs(mob.submobjects) do
+      if holds_gone(sub) then return true end
+    end
+    return false
+  end
   local function keep(mob, out)
     if gone[mob] then return end
-    local holds = false
-    for _, member in ipairs(mob:get_family()) do
-      if gone[member] then holds = true break end
-    end
-    if not holds then
+    if not holds_gone(mob) then
       out[#out + 1] = mob
       return
     end
@@ -131,7 +137,8 @@ function Scene:remove(...)
   local kept = {}
   for _, mob in ipairs(self.mobjects) do keep(mob, kept) end
   self.mobjects = kept
-  self:_checkpoint()
+  -- A play's finishing animations remove many mobjects: it checkpoints once.
+  if not self.finishing then self:_checkpoint() end
   return self
 end
 
@@ -250,10 +257,12 @@ function Scene:play(...)
   if #args == 0 then return self end
   if self.skipping then
     -- manim's skipping: the animations' end states, no time passes.
+    self.finishing = true
     for _, a in ipairs(args) do
       a:_begin(self)
       I.finish_animation(a, self)
     end
+    self.finishing = false
     self:_checkpoint()
     return self
   end
@@ -282,7 +291,9 @@ function Scene:play(...)
   -- Animations finish at the play's end: what they remove (FadeOut,
   -- ReplacementTransform) stays drawn while they run.
   self.time = t0 + run_time
+  self.finishing = true
   for _, a in ipairs(args) do I.finish_animation(a, self) end
+  self.finishing = false
   self:_checkpoint()
   return self
 end
@@ -669,7 +680,10 @@ function Scene:_draw_states(pl, ctx, camera)
     elseif leaf.kind == 'dynamic' then
       local built = leaf.builder()
       if built then
-        for _, sub in ipairs(built:family_leaves()) do self:_draw_one(pl, snapshot(sub), ctx, camera) end
+        -- Backings (a leaf's own `add_background_rectangle`) draw first.
+        local states = {}
+        for _, sub in ipairs(built:family_leaves()) do states[#states + 1] = snapshot(sub) end
+        for _, s in ipairs(backings_first(states)) do self:_draw_one(pl, s, ctx, camera) end
       end
     else
       local s = self:_history_state(leaf, frame.reader.time)

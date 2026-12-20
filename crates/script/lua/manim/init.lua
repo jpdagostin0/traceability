@@ -22,9 +22,8 @@ for _, part in ipairs({
   'creatures', 'graph_scene', 'bubbles', 'props', 'frame', 'layout', 'clock', 'speedometer',
   'solids', 'show_creation_then_destruction', 'title', 'teacher_holds_up', 'det_text', 'blob',
   'surface_mesh', 'torus', 'vector_draw', 'vector_field', 'phase_flow', 'curved_arrow',
-  'faceted_surface',
-  'v_fade', 'flash_around', 'show_creation_then_fade_out', 'cross', 'full_screen_fade_rectangle',
-  'match', 'cylinder',
+  'faceted_surface', 'v_fade', 'flash_around', 'show_creation_then_fade_out', 'cross',
+  'full_screen_fade_rectangle', 'match', 'cylinder', 'stream_lines',
 }) do
   require('manim.' .. part)
 end
