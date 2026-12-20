@@ -167,6 +167,51 @@ function C.term_tex(n, opts)
   return m.Tex(tex, { font_size = opts.font_size or 36 })
 end
 
+--- The tip of the first `k` vectors of `vectors` at scene time `t`.
+function C.chain_end(fc, vectors, k, t)
+  local cs = vectors:get_coefficients(t)
+  local clock = fc.vector_clock:get_value(t)
+  local c = vectors:get_center_point()
+  local x, y = c[1], c[2]
+  for i = 1, k do
+    local f = vectors.freqs[i]
+    local a = 2 * math.pi * f * clock
+    local q = cs[i]
+    x, y = x + q[1] * math.cos(a) - q[2] * math.sin(a), y + q[1] * math.sin(a) + q[2] * math.cos(a)
+  end
+  return m.vec(x, y, 0)
+end
+
+--- `get_vertically_falling_tracing`: the path of the first `k` vectors' tip
+--- since now, falling at `rate` units per second (a graph drawn downwards).
+function C.falling_tracing(fc, vectors, k, color, opts)
+  opts = opts or {}
+  local scene = fc.scene
+  local start = scene.time
+  local rate = opts.rate or 0.25
+  local width = m.ValueTracker(opts.stroke_width or 3)
+  local trace = m.always_redraw(function()
+    local now = C.now(scene)
+    local pts = {}
+    local n = math.max(1, math.floor((now - start) * 8))
+    for i = 0, n do
+      local s = start + (now - start) * i / n
+      local p = C.chain_end(fc, vectors, k, s)
+      pts[#pts + 1] = p + m.DOWN * (rate * (now - s))
+    end
+    return m.VMobject(pts, { color = color, stroke_width = width:get_value() })
+  end)
+  trace.width = width
+  return trace
+end
+
+--- The time being drawn (or the scene's time while building).
+function C.now(scene)
+  local I = require('manim.shared').I
+  if I.drawing and I.drawing.time then return I.drawing.time end
+  return scene.time
+end
+
 --- A scene class that keeps rotating vectors: clears the scene and returns a
 --- fresh helper.
 function C.fresh(scene, opts)

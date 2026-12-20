@@ -257,3 +257,108 @@ you do get an exact solution describing how the step function will evolve over t
 
 09:48.300 --> 09:52.400
 The key challenge in all of this, of course, is to find these coefficients.
+
+09:55.040 --> 10:01.991
+So far, we've been thinking about functions with real number outputs, but for the computations, I'd like to show you something more general than what
+
+10:01.991 --> 10:10.380
+Fourier originally did, applying to functions whose output can be any complex number in the 2D plane, which is where all these rotating vectors from the opening come back into play.
+
+10:12.040 --> 10:13.160
+Why the added complexity?
+
+10:13.420 --> 10:20.740
+Well, aside from being more general, in my view, the computations become cleaner, and it's easier to understand why they actually work.
+
+10:21.460 --> 10:29.040
+More importantly, it sets a good foundation for the ideas that will come up later on in the series, like the Laplace transform, and the importance of exponential functions.
+
+10:30.460 --> 10:38.160
+We'll still think of functions whose input is some real number on a finite interval, say from 0 up to 1 for simplicity, but whereas something like a temperature
+
+10:38.862 --> 10:45.700
+function will have outputs on the real number line, this broader view will let the outputs wander anywhere in the 2D complex plane.
+
+10:46.280 --> 10:53.900
+You might think of such a function as a drawing, with a pencil tip tracing out different points in the complex plane as the input ranges from 0 to 1.
+
+10:54.500 --> 11:01.097
+And instead of sine waves being the fundamental building block, as you saw at the start, we'll focus on breaking these functions down
+
+11:01.097 --> 11:04.035
+as a sum of little vectors, all rotating at some constant integer frequency.
+
+11:04.840 --> 11:12.160
+Functions with real number outputs are essentially really boring drawings, a one-dimensional pencil sketch.
+
+11:13.140 --> 11:21.160
+You might not be used to thinking of them like this, since usually we visualize such a function with a graph, but right now the path being drawn is only in the output space.
+
+11:26.580 --> 11:35.907
+If you do one of these decompositions into rotating vectors for a boring one-dimensional drawing, what will happen is that the vectors with frequency 1 and negative 1 will
+
+11:35.907 --> 11:39.920
+have the same length, and they'll be horizontal reflections of each other.
+
+11:40.660 --> 11:47.360
+When you just look at the sum of these two as they rotate, that sum stays fixed on the real number line, and it oscillates like a sine wave.
+
+11:48.080 --> 11:56.161
+If you haven't seen it before, this might be a really weird way to think about what a sine wave is, since we're used to looking at its graph rather than the output alone
+
+11:56.161 --> 12:04.480
+wandering on the real number line, but in the broader context of functions with complex number outputs, this oscillation on the horizontal line is what a sine wave looks like.
+
+12:06.080 --> 12:15.160
+Similarly, the pair of rotating vectors with frequencies 2 and negative 2 will add another sine wave component, and so on, with the sine waves we were looking
+
+12:15.210 --> 12:19.920
+for earlier now corresponding to pairs of vectors rotating in opposite directions.
+
+12:20.800 --> 12:30.360
+So the context that Fourier originally studied, breaking down real-valued functions into sine waves, is a special case of the more general idea of 2D drawings and rotating vectors.
+
+12:35.740 --> 12:42.297
+And at this point, maybe you don't trust me that widening our view to complex functions makes things easier to understand, but bear with me,
+
+12:42.297 --> 12:49.600
+it's really worth the added effort to see the fuller picture, and I think you'll be pleased with how clean the actual computation is in this broader context.
+
+12:50.260 --> 12:58.400
+You may also wonder why, if we're going to bump things up into two dimensions, we don't just talk about 2D vectors, what does the square root of negative one have to do with anything?
+
+12:59.260 --> 13:04.860
+Well, the heart and soul of Fourier series is the complex exponential, e to the i times t.
+
+13:05.640 --> 13:12.500
+As the input t ticks forward with time, this value walks around the unit circle at a rate of one unit per second.
+
+13:13.440 --> 13:21.280
+In the next video you'll see a quick intuition for why exponentiating imaginary numbers walks around circles like this from the perspective of differential equations.
+
+13:21.640 --> 13:28.160
+And beyond that, as the series progresses, I hope to give you some sense for why complex exponentials like this are actually very important.
+
+13:28.900 --> 13:35.800
+In theory, you could describe all of the Fourier series stuff purely in terms of vectors, and never breathe a word of i, the square root of negative one.
+
+13:36.460 --> 13:43.549
+The formulas would become more convoluted, but beyond that, leaving out the function e to the x would somehow no longer authentically
+
+13:43.549 --> 13:47.940
+reflect why this idea turns out to be so useful for solving differential equations.
+
+13:48.580 --> 13:54.349
+For right now, if you want, you can think of e to the i t as a notational shorthand for describing rotating vectors,
+
+13:54.349 --> 13:58.640
+but just keep in the back of your mind that it is more significant than mere shorthand.
+
+13:59.700 --> 14:07.160
+You'll notice I'm being a little loose with language using the words vector and complex numbers somewhat interchangeably, in large part because thinking of complex numbers
+
+14:07.597 --> 14:11.500
+as little arrows makes the idea of adding a lot of them together easier to visualize.
+
+14:12.500 --> 14:18.880
+Alright, armed with the function e to the i times t, let's write down a formula for each of these rotating vectors we're working with.

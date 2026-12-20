@@ -22,11 +22,15 @@ for _, part in ipairs({
   '10-solve-for-waves-nothing-else', '11-cycle-through-many-linear-combinations', '12-step-function-example',
   '13-which-waves-are-available', '14-alternate-boundary-conditions', '15-ask-question-of-graph',
   '16-comment-on-fouriers-immortality', '17-hang-on-there', '18-show-infinite-sum', '19-technical-nuances',
-  '20-break-down-step-function', '21-step-function-solution-formula',
+  '20-break-down-step-function', '21-step-function-solution-formula', '22-fourier-series-of-line-illustration',
+  '23-generalize-to-complex-functions', '24-clarify-input-and-output', '25-graph-for-flattened-pi',
+  '26-pi-fourier-series', '27-real-valued-function-fourier-series', '28-you-said-this-was-easier',
+  '29-ask-about-complex-not-vector', '30-simple-complex-exponent-example', '31-loose-with-language',
+  '32-demonstrate-adding-arrows', '33-t-ranging-from-0-to-1',
 }) do
   require('parts.' .. part)(scene)
 end
 
-scene:sync(593)
+scene:sync(858)
 
 scene:install()
