@@ -1,17 +1,22 @@
-% Adapted from 3Blue1Brown's "Nonsquare matrices as transformations between
-% dimensions" (Essence of Linear Algebra, chapter 8; scenes in
-% _2016/eola/footnote2.py of github.com/3b1b/videos). The scene (parts/) is a
-% port of that file's scenes, with the video's 3D shots redrawn, and
-% narration.vtt is the video's captions retimed onto it.
+% Chapter text: a textbook chapter on non-square matrices as linear maps
+% between spaces of different dimensions, read beside a port of
+% 3Blue1Brown's "Nonsquare matrices as transformations between dimensions"
+% (Essence of Linear Algebra, chapter 8; scenes in _2016/eola/footnote2.py of
+% github.com/3b1b/videos). The scene (parts/) ports that file's scenes, with
+% the video's 3D shots redrawn, and narration.vtt is the video's captions
+% retimed onto it. The text, proofs, examples and exercises are our own.
 % CC BY-NC-SA 4.0, see demos/LICENSE.
 %
-% Each passage starts with \atsection{<timeline section>}, so the reader
-% scrolls it into view while the scene plays that section; an anchor right
-% after a \section heading shows in the heading. Figure times are scene
-% seconds, checked against real-GPU frames (`just chapter-check`).
+% Coarse video anchors: each (sub)section the video covers starts with
+% \atsection{<timeline section>}; sections the video does not cover
+% (one-to-one and onto maps, rank-nullity for rectangular matrices,
+% composition, applications, common mistakes, the exercise set) have none,
+% and the reader skips them while it follows the video. Figure times are
+% scene seconds, checked against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
 \usepackage{amssymb}
+\usepackage{amsthm}
 
 \title{Nonsquare Matrices as Transformations Between Dimensions}
 \author{Essence of Linear Algebra, Chapter 8}
@@ -20,70 +25,109 @@
 \begin{document}
 \maketitle
 
-\atsection{Opening quote}
-The chapter opens with a professor's joke about a quiz that asked for the
-determinant of a $2\times 3$ matrix, and the students who earnestly tried to
-compute it. The joke works only if you already know why the question makes no
-sense. By the end of this short chapter you will: a determinant measures how a
-transformation scales areas or volumes \emph{within one space}, and a
-$2\times 3$ matrix does not map a space to itself.
+An old classroom joke has a quiz asking for the determinant of a
+$2\times 3$ matrix, and students earnestly trying to compute it. The joke
+only works for readers who see at once why the question makes no sense. By
+the end of this short chapter that will be clear: a determinant measures how
+a transformation changes sizes \emph{within one space}, and a $2\times 3$
+matrix does not send a space to itself.
 
-\section{Beyond square matrices}\label{sec:square}
+So far every matrix has been square: a $2\times 2$ matrix moved the plane,
+a $3\times 3$ matrix moved space. The rule that made matrices readable,
+``the columns are where the basis vectors land'', never needed the number of
+rows to equal the number of columns. This chapter drops that requirement.
+A matrix with $m$ rows and $n$ columns is a linear map from $n$-dimensional
+space to $m$-dimensional space, and everything from the previous chapters
+(column space, rank, null space, composition) carries over, with one new
+feature: the input and the output now live in different spaces.
+
+\section{Matrices of any shape}\label{sec:shape}
+
+\subsection{From square to rectangular}\label{sec:rect}
 \atsection{More footnotes}
 
-This is a short interlude between the main chapters. It asks what the
-pictures built so far say about matrices that are not square.
+A $2\times 2$ matrix has two columns, the landing places of $\hat\imath$ and
+$\hat\jmath$, each written with two coordinates because the output is the
+plane. A $3\times 3$ matrix has three columns, for $\hat\imath$, $\hat\jmath$,
+$\hat k$, each with three coordinates. In both cases the number of input
+basis vectors happened to equal the number of output coordinates. We now let
+them differ. Write $\mathbb{R}^n$ for the space of column vectors with $n$
+coordinates and $\vec e_1, \dots, \vec e_n$ for its standard basis vectors
+($\hat\imath, \hat\jmath, \hat k$ when $n = 3$).
 
-\atsection{2D to 2D: 2x2 matrices}
-Every transformation met so far stayed inside one space. A $2\times 2$ matrix
-took vectors of the plane to vectors of the plane: its two columns were the
-landing spots of $\hat\imath$ and $\hat\jmath$, each with two coordinates.
+\begin{definition}[Linear map]\label{def:linear}
+A function $T\colon\mathbb{R}^n\to\mathbb{R}^m$ is \emph{linear} if
+$T(\vec v + \vec w) = T(\vec v) + T(\vec w)$ and $T(c\vec v) = c\,T(\vec v)$
+for all vectors $\vec v, \vec w$ of $\mathbb{R}^n$ and scalars $c$.
+\end{definition}
 
-\atsection{3D to 3D: 3x3 matrices}
-Likewise a $3\times 3$ matrix took space to space, with three columns for the
-images of $\hat\imath$, $\hat\jmath$ and $\hat k$, each with three
-coordinates. In both cases the number of columns (input basis vectors) and
-the number of rows (coordinates of each output) happened to agree.
+\begin{definition}[Matrix of shape $m\times n$]\label{def:mn}
+An \emph{$m\times n$ matrix} has $m$ rows and $n$ columns. Its product with
+a vector $\vec x = (x_1, \dots, x_n)$ of $\mathbb{R}^n$ is the combination of
+its columns $\vec a_1, \dots, \vec a_n$,
+\begin{equation}\label{eq:product}
+  A\vec x = x_1\vec a_1 + x_2\vec a_2 + \dots + x_n\vec a_n ,
+\end{equation}
+a vector of $\mathbb{R}^m$.
+\end{definition}
 
+\begin{theorem}[Linear maps are matrices]\label{thm:matrix}
+For every linear map $T\colon\mathbb{R}^n\to\mathbb{R}^m$ there is exactly
+one $m\times n$ matrix $A$ with $T(\vec x) = A\vec x$ for all $\vec x$: its
+$j$-th column is $T(\vec e_j)$. Conversely, $\vec x\mapsto A\vec x$ is linear
+for every $m\times n$ matrix $A$.
+\end{theorem}
+
+\begin{proof}
+Write $\vec x = x_1\vec e_1 + \dots + x_n\vec e_n$. Linearity gives
+$T(\vec x) = x_1T(\vec e_1) + \dots + x_nT(\vec e_n)$, which is $A\vec x$ for
+the matrix with columns $T(\vec e_j)$; any matrix that works must have
+$A\vec e_j = T(\vec e_j)$ as its $j$-th column. Linearity of
+$\vec x\mapsto A\vec x$ is \eqref{eq:product} regrouped, exactly as for
+square matrices.
+\end{proof}
+
+\subsection{Reading the shape}\label{sec:reading}
 \atsection{Reading a 3x2 matrix}
-Nothing in the rule ``columns are where the basis vectors land'' requires
-that agreement. A matrix with three rows and two columns still has a column
-for $\hat\imath$ and a column for $\hat\jmath$; the only difference is that
-each landing spot is now written with three numbers. The question is what
-kind of transformation that describes.
 
-\atsection{Ponder it on your own}
-You already have every tool needed to answer it: linear maps, basis vectors,
-span and column space. It is worth trying to describe such a map before
-reading on.
+The shape of a matrix tells the dimensions of the spaces it connects:
+\begin{equation}\label{eq:shape}
+  A \text{ is } m\times n
+  \quad\Longleftrightarrow\quad
+  A\colon \mathbb{R}^n \to \mathbb{R}^m .
+\end{equation}
+There are $n$ columns, one per input basis vector, and $m$ rows, one per
+output coordinate. Note the order: the \emph{second} number is the input
+dimension. A $3\times 2$ matrix takes vectors of the plane to vectors of
+space; a $2\times 3$ matrix takes vectors of space to vectors of the plane;
+a $1\times 2$ matrix takes vectors of the plane to numbers.
+
+\begin{example}\label{ex:shape}
+$\begin{bmatrix} 1 & 2 \\ 0 & 1 \\ 3 & -1\end{bmatrix}$ is $3\times 2$,
+a map $\mathbb{R}^2\to\mathbb{R}^3$. It sends $(2, -1)$ to
+$2(1, 0, 3) - (2, 1, -1) = (0, -1, 7)$. Applying it to $(1, 2, 3)$ makes
+no sense: the input must have as many coordinates as the matrix has columns.
+\end{example}
 
 \section{From the plane into space}\label{sec:up}
+
+\subsection{The picture: two separate spaces}\label{sec:picture}
 \atsection{2D inputs, 3D outputs}
 
-There is nothing wrong with a function that takes a two-dimensional vector
-and returns a three-dimensional one. Call it $L$, so that
-$L(\vec v)$ is a point of space for every vector $\vec v$ of the plane.
+A linear map $L\colon\mathbb{R}^2\to\mathbb{R}^3$ assigns to each vector of
+the plane a vector of space. To picture it, draw where the points of the
+input grid end up. Linearity means what it always meant: grid lines land on
+lines, parallel lines stay parallel, evenly spaced lines stay evenly spaced,
+and the origin goes to the origin. So the image of the grid is a flat, evenly
+ruled sheet through the origin of space (or a line, or the origin itself).
 
-\atsection{Output in 3d}
-To picture $L$, draw where every point of the input grid ends up. The input
-plane is flat; its image lives in three-dimensional space.
-
-\atsection{Grid lines stay parallel and evenly spaced}
-Linearity means the same thing it always meant. Lines of the grid must land
-on lines, parallel grid lines must stay parallel, equally spaced lines must
-stay equally spaced, and the origin must stay fixed. For a map into space
-this forces the image of the grid to be a flat, evenly ruled sheet through
-the origin of space.
-
-\atsection{Input space beside output space}
-So the honest picture has two panels: the ordinary input plane on one side
-and, on the other, the output in space, where the grid has become a tilted
-sheet (Figure~\ref{fig:sides}).
-
-\atsection{Not just animation laziness}
-In earlier chapters inputs moved continuously to their outputs within one
-picture. That animation would be misleading here, and leaving it out is a
-deliberate choice.
+The faithful picture has two panels: the input plane on one side, and on the
+other the output in space, where the grid has become a tilted sheet
+(Figure~\ref{fig:sides}). Earlier chapters animated each input sliding to its
+output inside one picture; here that animation would mislead. A vector with
+two coordinates and a vector with three are different kinds of object, and
+the input plane is not a plane sitting inside space that gets tilted. It is
+a separate space, and $L$ is a correspondence between the two.
 
 \begin{figure}
   \centering
@@ -94,62 +138,55 @@ deliberate choice.
   \label{fig:sides}
 \end{figure}
 
-\atsection{Separate, unconnected spaces}
-A vector with two coordinates and a vector with three are different kinds of
-object. The input plane is not a plane sitting inside the output space that
-gets tilted; it is a separate space, and $L$ is a rule pairing each of its
-points with a point of another space. Keeping the two pictures apart is a
-reminder that there is no ``motion'' from one to the other, only a
-correspondence.
-
-\section{The matrix of a map between dimensions}\label{sec:columns}
+\subsection{A $3\times 2$ example}\label{sec:M}
 \atsection{Columns: where the basis vectors land}
 
-Encoding $L$ as a matrix follows exactly the same recipe as before. Write
-$\vec v = x\hat\imath + y\hat\jmath$. Linearity gives
-$L(\vec v) = x\,L(\hat\imath) + y\,L(\hat\jmath)$, so $L$ is known once the two
-landing spots are known, and these become the columns of its matrix.
+By Theorem~\ref{thm:matrix}, $L$ is known once $L(\hat\imath)$ and
+$L(\hat\jmath)$ are known.
 
-\atsection{i-hat to (2, -1, -2), j-hat to (0, 1, 1)}
-In the scene's example $\hat\imath$ lands on $(2, -1, -2)$ and $\hat\jmath$
-on $(0, 1, 1)$. Hence
+\begin{example}\label{ex:M}
+Suppose $\hat\imath$ lands on $(2, -1, -2)$ and $\hat\jmath$ on $(0, 1, 1)$.
+Then
 \begin{equation}\label{eq:M}
   M = \begin{bmatrix} 2 & 0 \\ -1 & 1 \\ -2 & 1 \end{bmatrix},\qquad
   M\begin{bmatrix} x \\ y \end{bmatrix}
   = x\begin{bmatrix} 2 \\ -1 \\ -2 \end{bmatrix}
   + y\begin{bmatrix} 0 \\ 1 \\ 1 \end{bmatrix}.
 \end{equation}
+The input $(3, 1)$ lands on $3(2, -1, -2) + (0, 1, 1) = (6, -2, -5)$. Row by
+row: $2\cdot 3 + 0 = 6$, $-3 + 1 = -2$, $-6 + 1 = -5$.
+\end{example}
 
-\textbf{Worked example.} The input $(3, 1)$ lands on
-$3(2, -1, -2) + (0, 1, 1) = (6, -2, -5)$. Matrix--vector multiplication
-computes this combination of columns, unchanged from the square case; the
-product $M\vec x$ only needs $\vec x$ to have as many entries as $M$ has
-columns.
-
-\atsection{Three rows, two columns}
-$M$ has three rows and two columns, a $3\times 2$ matrix in the usual
-``rows by columns'' convention. The general rule is
-\begin{equation}\label{eq:shape}
-  \underbrace{A}_{m\times n}\colon\ \mathbb R^n \to \mathbb R^m:
-\end{equation}
-$n$ columns, one per input basis vector, and $m$ rows, one per output
-coordinate. Note the order: the \emph{second} number is the input dimension.
-
+\subsection{Column space and rank}\label{sec:colspace}
 \atsection{Column space}
-The \emph{column space} of a matrix, the span of its columns, is the set of
-all its outputs. For $M$ it is spanned by two vectors of space that are not
-multiples of each other, so it is a plane through the origin of
-$\mathbb R^3$.
 
-\atsection{A plane through the origin: full rank}
-Its equation comes from a vector perpendicular to both columns. The vector
-$(1, -2, 2)$ works, since $2 + 2 - 4 = 0$ and $0 - 2 + 2 = 0$, so the column
-space is the plane $x - 2y + 2z = 0$; the output $(6, -2, -5)$ above passes
-the test, $6 + 4 - 10 = 0$. The rank of $M$, the dimension of its column
-space, is $2$, the same as the dimension of its input. In that sense $M$ is
-\emph{full rank}: no direction of the plane is crushed, and different inputs
-give different outputs (Figure~\ref{fig:colspace}). What $M$ cannot do is
-fill space: two columns span at most a plane.
+The definitions of Chapter~7 apply word for word: the \emph{column space}
+of an $m\times n$ matrix is the set of its outputs, the span of its columns,
+which lies in $\mathbb{R}^m$; the \emph{rank} is its dimension; the
+\emph{null space} is the set of inputs sent to $\vec 0$, which lies in
+$\mathbb{R}^n$.
+
+\begin{proposition}[Rank bounds]\label{prop:rank}
+An $m\times n$ matrix has rank at most $\min(m, n)$.
+\end{proposition}
+
+\begin{proof}
+The column space is spanned by $n$ vectors, so its dimension is at most $n$;
+it lies inside $\mathbb{R}^m$, so its dimension is at most $m$.
+\end{proof}
+
+\begin{definition}[Full rank]\label{def:full}
+An $m\times n$ matrix has \emph{full rank} if its rank is $\min(m, n)$.
+\end{definition}
+
+\begin{example}\label{ex:M-col}
+The two columns of $M$ are not multiples of each other, so they span a
+plane through the origin of $\mathbb{R}^3$: $M$ has rank $2$, full rank for a
+$3\times 2$ matrix (Figure~\ref{fig:colspace}). A normal vector to that plane
+is $(1, -2, 2)$, since $2 + 2 - 4 = 0$ and $0 - 2 + 2 = 0$; the column space
+is the plane $x - 2y + 2z = 0$. The output $(6, -2, -5)$ of
+Example~\ref{ex:M} passes: $6 + 4 - 10 = 0$.
+\end{example}
 
 \begin{figure}
   \centering
@@ -160,11 +197,11 @@ fill space: two columns span at most a plane.
   \label{fig:colspace}
 \end{figure}
 
-This has a direct meaning for linear systems. The equation $M\vec x = \vec v$
-is solvable exactly when $\vec v$ lies on that plane. For
-$\vec v = (2, 0, -1)$ the test gives $2 - 0 - 2 = 0$, and indeed the first row
-forces $x = 1$, the second $y = 1$, and the third checks out:
-$-2 + 1 = -1$. For $\vec v = (0, 0, 1)$ the test gives $2 \ne 0$: no input
+What $M$ cannot do is fill space: two columns span at most a plane. So the
+system $M\vec x = \vec v$, three equations in two unknowns, is solvable only
+for $\vec v$ on that plane. For $\vec v = (2, 0, -1)$: $2 - 0 - 2 = 0$, and
+indeed the first row forces $x = 1$, the second $y = 1$, and the third checks,
+$-2 + 1 = -1$. For $\vec v = (0, 0, 1)$ the test gives $2 \ne 0$, and no input
 reaches it.
 
 \begin{exercise}
@@ -181,112 +218,182 @@ input is $(2, 1)$.
 \end{solution}
 \end{exercise}
 
-\atsection{A 3x2 matrix in the wild}
-So the shape of a matrix alone tells you a lot. Meeting a $3\times 2$ matrix
-anywhere, you can read it as a map from two dimensions to three: two columns
-mean two input basis vectors, and three rows mean each of their images needs
-three coordinates. Its image is at most a plane in space.
+\subsection{One-to-one and onto}\label{sec:injective}
 
-\section{From space onto a plane}\label{sec:down}
+For maps between different spaces, ``invertible'' splits into two
+properties.
+
+\begin{definition}[One-to-one, onto]\label{def:injective}
+A map $T\colon\mathbb{R}^n\to\mathbb{R}^m$ is \emph{one-to-one} if different
+inputs give different outputs, and \emph{onto} if every vector of
+$\mathbb{R}^m$ is an output.
+\end{definition}
+
+\begin{proposition}\label{prop:injective}
+For an $m\times n$ matrix $A$:
+\begin{enumerate}
+  \item $A$ is one-to-one exactly when its null space is $\{\vec 0\}$,
+    exactly when its rank is $n$;
+  \item $A$ is onto exactly when its rank is $m$.
+\end{enumerate}
+In particular a matrix with more columns than rows ($n > m$) is never
+one-to-one, and one with more rows than columns ($m > n$) is never onto.
+\end{proposition}
+
+\begin{proof}
+(1) $A\vec x = A\vec y$ exactly when $\vec x - \vec y$ is in the null space,
+so outputs are distinct exactly when the null space is $\{\vec 0\}$; by
+rank--nullity (Theorem~\ref{thm:rank-nullity} below) that is rank $n$.
+(2) Onto means the column space is all of $\mathbb{R}^m$, which has
+dimension $m$. The last sentence follows from Proposition~\ref{prop:rank}.
+\end{proof}
+
+The matrix $M$ is one-to-one (rank $2 = n$) but not onto. Different points of
+the plane go to different points of the tilted sheet, so no information is
+lost; but most of space is never reached.
+
+\section{From space onto the plane}\label{sec:down}
+
+\subsection{A $2\times 3$ matrix}\label{sec:L}
 \atsection{A 2x3 matrix}
 
-Turn the shape around. A $2\times 3$ matrix has two rows and three columns.
-Before reading on, decide what it must mean.
-
-\atsection{Three basis vectors}
-Three columns mean three input basis vectors, so the inputs are
-three-dimensional.
-
-\atsection{Two coordinates for each landing spot}
-Two rows mean each landing spot has two coordinates, so the outputs lie in
-the plane. A $2\times 3$ matrix is a map from space to the plane.
+Turn the shape around. A $2\times 3$ matrix has three columns, so three input
+basis vectors: its inputs are three-dimensional. It has two rows, so each
+landing place has two coordinates: its outputs lie in the plane. A
+$2\times 3$ matrix is a map from space to the plane.
 
 \pgproblem{matrix-dimensions}
 
+\subsection{Squashing a dimension}\label{sec:squash}
 \atsection{3d input}
-The scene's example is
+
+\begin{example}\label{ex:L}
+The matrix
 \begin{equation}\label{eq:L}
-  L = \begin{bmatrix} 3 & 1 & -2 \\ 1 & 2 & -2 \end{bmatrix},
+  L = \begin{bmatrix} 3 & 1 & -2 \\ 1 & 2 & -2 \end{bmatrix}
 \end{equation}
-which sends $\hat\imath$ to $(3, 1)$, $\hat\jmath$ to $(1, 2)$ and
-$\hat k$ to $(-2, -2)$.
-
-\atsection{Space with three basis vectors}
-Its input is the whole of space with its three basis vectors and the cubic
-lattice they generate.
-
-\atsection{Squished onto the plane}
-The map flattens that lattice onto a plane, an uncomfortable thing to imagine
-undergoing. A whole dimension has to disappear, so some inputs must collide.
-Three vectors in a plane are always linearly dependent, and that dependence
-is a direction of space sent to zero. For $L$ the direction is $(2, 4, 5)$:
-\[
+sends $\hat\imath$ to $(3, 1)$, $\hat\jmath$ to $(1, 2)$ and $\hat k$ to
+$(-2, -2)$. It takes the cubic lattice of space and flattens it onto a plane
+(Figure~\ref{fig:top}). The first two images already span the plane, so $L$
+has rank $2$ and is onto. But a whole dimension disappears, and some inputs
+must collide: three vectors in a plane are always linearly dependent. Here
+$2(3, 1) + 4(1, 2) + 5(-2, -2) = (0, 0)$, so
+\begin{equation*}
   L\begin{bmatrix} 2 \\ 4 \\ 5 \end{bmatrix}
   = \begin{bmatrix} 6 + 4 - 10 \\ 2 + 8 - 10 \end{bmatrix}
-  = \begin{bmatrix} 0 \\ 0 \end{bmatrix}.
-\]
-The whole line through $(2, 4, 5)$ lands on the origin; it is the
-\emph{null space} of $L$.
-
-\atsection{Output in 2d}
-Seen from above, the output is an ordinary plane holding the three images
-$L(\hat\imath)$, $L(\hat\jmath)$ and $L(\hat k)$ (Figure~\ref{fig:top}). The
-images of the first two already span the plane, so the rank of $L$ is $2$
-and $L$ reaches every point of the plane. In general, for an $m\times n$
-matrix,
-\begin{equation}\label{eq:ranknullity}
-  \operatorname{rank} + \dim(\text{null space}) = n,
-\end{equation}
-the number of input dimensions: here $2 + 1 = 3$. Whatever does not survive
-into the column space is accounted for by the null space.
+  = \begin{bmatrix} 0 \\ 0 \end{bmatrix},
+\end{equation*}
+and the whole line through $(2, 4, 5)$, the null space of $L$, lands on the
+origin. Every line parallel to it lands on a single point.
+\end{example}
 
 \begin{figure}
   \centering
   \pview[time=193, width=0.85]
-  \caption{The output of the $2\times 3$ matrix $L$: an ordinary plane holding
-    $L(\hat\imath) = (3, 1)$, $L(\hat\jmath) = (1, 2)$ and
+  \caption{The output of the $2\times 3$ matrix $L$: an ordinary plane
+    holding $L(\hat\imath) = (3, 1)$, $L(\hat\jmath) = (1, 2)$ and
     $L(\hat k) = (-2, -2)$.}
   \label{fig:top}
 \end{figure}
 
-This also explains the opening quote. A determinant compares the size of a
-region before and after a map \emph{in the same space}. A $2\times 3$ matrix
-takes volumes of space to areas of a plane; there is no single factor to
-report, so the determinant is simply not defined.
+What does not survive into the column space is accounted for by the null
+space, for every shape of matrix.
+
+\begin{theorem}[Rank--nullity]\label{thm:rank-nullity}
+For an $m\times n$ matrix $A$,
+\begin{equation*}
+  \operatorname{rank} A + \dim\operatorname{Null}(A) = n ,
+\end{equation*}
+the dimension of the input space.
+\end{theorem}
+
+\begin{proof}
+The proof in Chapter~7 never used that the output space was the same as the
+input space: extend a basis of the null space to a basis of $\mathbb{R}^n$;
+the images of the added vectors form a basis of the column space.
+\end{proof}
+
+For $L$: $2 + 1 = 3$. For $M$: $2 + 0 = 2$.
+
+\begin{corollary}\label{cor:wide}
+If $n > m$, every $m\times n$ matrix has a nonzero null space: a homogeneous
+linear system with more unknowns than equations always has a nonzero
+solution.
+\end{corollary}
+
+\begin{proof}
+The rank is at most $m < n$, so the null space has dimension
+$n - \operatorname{rank} A > 0$.
+\end{proof}
 
 \pgproblem{drop-coordinate}
 
-\section{From the plane onto a line}\label{sec:line}
+\subsection{Why non-square matrices have no determinant}\label{sec:nodet}
+
+The determinant of a square matrix is the factor by which it scales areas
+(or volumes) \emph{in one space}: the image of the unit square is compared
+with the unit square. A $3\times 2$ matrix sends the unit square of the plane
+to a parallelogram in space. That parallelogram has an area, but there is no
+signed comparison with ``the'' unit square of space, and no notion of
+orientation that could flip. A $2\times 3$ matrix sends solids of space to
+regions of a plane, which have no volume, and solids of equal volume can
+have shadows of very different areas. So no number behaves like a determinant, and the quiz
+in the joke has no answer.
+
+\begin{remark}
+The area of the parallelogram spanned by the columns of a $3\times 2$
+matrix $A$ does have a formula: it is $\sqrt{\det(A^{\mathsf T}A)}$, where
+$A^{\mathsf T}A$ is a $2\times 2$ matrix. For $M$, $M^{\mathsf T}M =
+\begin{bmatrix} 9 & -3 \\ -3 & 2\end{bmatrix}$, with determinant $9$, so the
+image of the unit square has area $3$. This is a different quantity from a
+determinant (it is never negative, and it does not multiply under
+composition).
+\end{remark}
+
+\section{From the plane to the number line}\label{sec:line}
+
+\subsection{Maps to one dimension}\label{sec:functional}
 \atsection{2D inputs, 1D outputs}
 
-Dimensions can drop further. A map from the plane to one-dimensional space,
-the number line, takes a vector and returns a single number.
+Dimensions can drop further. A linear map from the plane to the number line
+takes a vector and returns a single number. Its matrix is $1\times 2$: one
+row, and in each of the two columns the number that a basis vector lands
+on. The grid picture is hard to read here, since the whole plane folds onto a
+line. A cleaner test of linearity uses dots.
 
-\atsection{2d space to the number line}
-Its matrix has one row and two columns: each column records the number that
-one basis vector lands on. The whole plane folds onto the line.
+\begin{proposition}[Evenly spaced dots]\label{prop:dots}
+If $T$ is linear, then for any point $\vec p$ and direction $\vec d$, the
+evenly spaced points $\vec p + k\vec d$ ($k = 0, 1, 2, \dots$) land on evenly
+spaced points $T(\vec p) + k\,T(\vec d)$, or all on one point when
+$T(\vec d) = 0$.
+\end{proposition}
 
-\atsection{Evenly spaced dots stay evenly spaced}
-Here the grid picture is hard to read, since the entire plane collapses onto
-one line. A cleaner test of linearity uses dots. Put evenly spaced dots on
-any line of the plane; after a linear map to the number line they must still
-be evenly spaced. The scene places $18$ dots along the line through
-$(-1, -1)$ in direction $(2, 1)$. The dot at $(-1 + 2a,\ -1 + a)$ lands on
-$(-1 + 2a) + 2(-1 + a) = -3 + 4a$, so equal steps in $a$ remain equal steps
-of $4$ times the size. A nonlinear function such as $x^2 + y$ would fail
-this test: the inputs $(0, 0)$, $(1, 0)$, $(2, 0)$ go to $0$, $1$, $4$.
+\begin{proof}
+$T(\vec p + k\vec d) = T(\vec p) + k\,T(\vec d)$ by linearity.
+\end{proof}
 
+\begin{example}\label{ex:dots}
+For the map $(x, y)\mapsto x + 2y$, dots along the line through $(-1, -1)$
+in the direction $(2, 1)$, at $(-1 + 2a, -1 + a)$, land on
+$(-1 + 2a) + 2(-1 + a) = -3 + 4a$: equal steps in $a$ give equal steps of $4$
+on the number line. A nonlinear function such as $(x, y)\mapsto x^2 + y$
+fails the test: $(0, 0)$, $(1, 0)$, $(2, 0)$ go to $0$, $1$, $4$.
+\end{example}
+
+\subsection{The $1\times 2$ matrix}\label{sec:row}
 \atsection{A 1x2 matrix}
-For the map in the scene, $\hat\imath$ lands on $1$ and $\hat\jmath$ on $2$,
-so its matrix is
+
+\begin{example}\label{ex:row}
+The map of Example~\ref{ex:dots} sends $\hat\imath$ to $1$ and $\hat\jmath$
+to $2$, so its matrix is
 \begin{equation}\label{eq:row}
   \begin{bmatrix} 1 & 2 \end{bmatrix},\qquad
   \begin{bmatrix} 1 & 2 \end{bmatrix}\begin{bmatrix} x \\ y \end{bmatrix} = x + 2y.
 \end{equation}
 For instance $(3, 1)$ lands on $3 + 2 = 5$ (Figure~\ref{fig:row}). Its null
-space is the line $x + 2y = 0$, the multiples of $(-2, 1)$: every point of
-that line lands on $0$, and every line parallel to it lands on a single
-number.
+space is the line $x + 2y = 0$, the multiples of $(-2, 1)$; every line
+parallel to it lands on a single number. Rank--nullity: $1 + 1 = 2$.
+\end{example}
 
 \begin{figure}
   \centering
@@ -313,36 +420,116 @@ $(2, 3) \mapsto 8 - 9 = -1$.
 
 \pgproblem{null-space-row}
 
-\section{Looking ahead}\label{sec:ahead}
-\atsection{Next video: dot products and duality}
+\section{Composing maps between different spaces}\label{sec:compose}
 
-The same habits of thought apply to everything else built so far. Composing
-maps between different spaces works as before, with one constraint: the
-output space of the first map must be the input space of the second. In
-matrix terms, $AB$ is defined when $A$ has as many columns as $B$ has rows,
-and an $m\times k$ matrix times a $k\times n$ matrix is $m\times n$. With $M$
-from \eqref{eq:M} and
-$N = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & -1 \end{bmatrix}$,
-\begin{equation}\label{eq:NM}
+Composition works as before, with one constraint: the output space of the
+first map must be the input space of the second.
+
+\begin{theorem}[Products of rectangular matrices]\label{thm:compose}
+If $B$ is $k\times n$ and $A$ is $m\times k$, then $AB$, the matrix of
+``first $B$, then $A$'', is $m\times n$, and its $j$-th column is $A$ applied
+to the $j$-th column of $B$. The product is not defined when the number of
+columns of $A$ differs from the number of rows of $B$.
+\end{theorem}
+
+\begin{proof}
+$B$ maps $\mathbb{R}^n\to\mathbb{R}^k$ and $A$ maps $\mathbb{R}^k\to
+\mathbb{R}^m$, so the composite maps $\mathbb{R}^n\to\mathbb{R}^m$. Its
+$j$-th column is the image of $\vec e_j$, which $B$ sends to its $j$-th
+column $\vec b_j$, and $A$ then to $A\vec b_j$.
+\end{proof}
+
+\begin{example}\label{ex:NM}
+With $M$ from \eqref{eq:M} and
+$N = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & -1 \end{bmatrix}$ ($2\times 3$),
+\begin{equation*}
   NM = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & -1 \end{bmatrix}
        \begin{bmatrix} 2 & 0 \\ -1 & 1 \\ -2 & 1 \end{bmatrix}
      = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix},
-\end{equation}
+\end{equation*}
 a map of the plane to itself: lifting the plane by $M$ and pressing it back
 by $N$ happens to swap $\hat\imath$ and $\hat\jmath$. The other order, $MN$,
-is $3\times 3$; it presses space onto a plane before lifting it, so its rank
+is $3\times 3$: it presses space onto a plane before lifting it, so its rank
 is at most $2$ and its determinant is $0$.
+\end{example}
 
 \pgproblem{compose-mn}
 
-\atsection{A preview of the dot product}
-Maps from a space to the number line turn out to be surprisingly meaningful.
-Applying the $1\times 2$ matrix $\begin{bmatrix} 3 & 1 \end{bmatrix}$ to
+\begin{proposition}\label{prop:rank-product}
+$\operatorname{rank}(AB) \le \min(\operatorname{rank} A,
+\operatorname{rank} B)$.
+\end{proposition}
+
+\begin{proof}
+Every output of $AB$ is an output of $A$, so the column space of $AB$ lies
+in that of $A$. And $AB$ applies $A$ to the column space of $B$; a linear
+map cannot raise the dimension of a span (it sends a spanning set to a
+spanning set of the image), so $\operatorname{rank}(AB) \le
+\operatorname{rank} B$.
+\end{proof}
+
+\section{Applications}\label{sec:applications}
+
+\paragraph{Cameras.} Drawing a 3D scene on a screen is a map from space to
+the plane. An orthographic camera looking down the $z$ axis is the
+$2\times 3$ matrix $\begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0\end{bmatrix}$: its
+null space, the viewing direction, is exactly what the picture cannot show.
+
+\paragraph{Data.} A table of $m$ measurements of $n$ quantities is an
+$m\times n$ matrix. Fitting a straight line $y = c_0 + c_1t$ to $m$ data
+points gives $m$ equations in $2$ unknowns, $A\vec c = \vec y$ with a tall
+$m\times 2$ matrix: usually $\vec y$ is not in the column space, which is
+why ``least squares'' looks for the point of the column space closest to it.
+
+\paragraph{Parametrised planes.} The plane in space through the origin
+spanned by $\vec u$ and $\vec v$ is the column space of the $3\times 2$
+matrix with columns $\vec u$, $\vec v$; the matrix is a parametrisation
+$(s, t)\mapsto s\vec u + t\vec v$.
+
+\section{Common mistakes}\label{sec:mistakes}
+
+\begin{itemize}
+  \item \emph{Swapping the dimensions.} An $m\times n$ matrix maps
+    $\mathbb{R}^n$ to $\mathbb{R}^m$: a $3\times 2$ matrix takes $2$-vectors.
+  \item \emph{Multiplying incompatible shapes.} $AB$ needs (columns of $A$) $=$
+    (rows of $B$). With $A$ $2\times 3$ and $B$ $2\times 3$, neither $AB$ nor
+    $BA$ exists.
+  \item \emph{Determinants or inverses of non-square matrices.} Neither
+    exists. A tall full-rank matrix has \emph{left} inverses ($NM = I$) and a
+    wide full-rank matrix has right inverses, but never two-sided ones.
+  \item \emph{Expecting $AB$ and $BA$ to have the same shape.} For $M$ and
+    $N$ above, $NM$ is $2\times 2$ and $MN$ is $3\times 3$.
+\end{itemize}
+
+\section{Summary}\label{sec:summary}
+
+\begin{itemize}
+  \item An $m\times n$ matrix is a linear map $\mathbb{R}^n\to\mathbb{R}^m$;
+    its $n$ columns are the images of the $n$ input basis vectors, each with
+    $m$ coordinates.
+  \item Input and output are separate spaces; the image of the input grid is
+    a flat, evenly ruled sheet through the origin of the output space.
+  \item Column space ($\subseteq\mathbb{R}^m$), null space
+    ($\subseteq\mathbb{R}^n$) and rank are defined as before;
+    $\operatorname{rank}\le\min(m, n)$ and
+    $\operatorname{rank} + \operatorname{nullity} = n$.
+  \item Tall matrices ($m > n$) are never onto; wide ones ($n > m$) are never
+    one-to-one and always have a nonzero null space.
+  \item $AB$ exists when $A$ has as many columns as $B$ has rows; an
+    $m\times k$ times a $k\times n$ is $m\times n$. Non-square matrices have
+    no determinant.
+\end{itemize}
+
+\section{Looking ahead}\label{sec:ahead}
+\atsection{Next video: dot products and duality}
+
+Maps from a space to the number line, $1\times n$ matrices, turn out to be
+surprisingly meaningful. Applying $\begin{bmatrix} 3 & 1 \end{bmatrix}$ to
 $(2, -1)$ gives $6 - 1 = 5$, the same arithmetic as the dot product of
-$(3, 1)$ and $(2, -1)$. The scene's last picture previews the geometry behind
-that coincidence: project $(2, -1)$ onto the line through $(3, 1)$ and scale
-by the length of $(3, 1)$. The next chapter makes this precise and uses it to
-explain what the dot product really measures.
+$(3, 1)$ and $(2, -1)$. The geometry behind that coincidence: project
+$(2, -1)$ onto the line through $(3, 1)$ and scale by the length of $(3, 1)$
+(Figure~\ref{fig:preview}). The next chapter makes this precise and uses it
+to explain what the dot product measures.
 
 \begin{figure}
   \centering
@@ -352,5 +539,121 @@ explain what the dot product really measures.
     of the scaled projection is the dot product.}
   \label{fig:preview}
 \end{figure}
+
+\section*{Exercises}
+
+\subsection*{Basic}
+
+\begin{exercise}
+For each shape, give the input and output spaces and the largest possible
+rank: $4\times 2$, $2\times 5$, $1\times 3$, $3\times 1$.
+\begin{solution}
+$\mathbb{R}^2\to\mathbb{R}^4$, rank $\le 2$; $\mathbb{R}^5\to\mathbb{R}^2$,
+rank $\le 2$; $\mathbb{R}^3\to\mathbb{R}$, rank $\le 1$;
+$\mathbb{R}\to\mathbb{R}^3$, rank $\le 1$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Write the matrix of $T\colon\mathbb{R}^3\to\mathbb{R}^2$,
+$T(x, y, z) = (x + y,\ y - z)$, and find its null space.
+\begin{solution}
+$\begin{bmatrix} 1 & 1 & 0 \\ 0 & 1 & -1\end{bmatrix}$. The null space solves
+$x + y = 0$, $y - z = 0$: $y = z$, $x = -z$, the line through $(-1, 1, 1)$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Let $A$ be $2\times 3$, $B$ be $3\times 4$ and $C$ be $4\times 2$. Which of
+$AB$, $BA$, $BC$, $CA$, $ABC$ are defined, and what are their shapes?
+\begin{solution}
+$AB$ is $2\times 4$; $BA$ is undefined ($4 \ne 2$); $BC$ is $3\times 2$; $CA$
+is $4\times 3$; $ABC$ is $2\times 2$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Find the column space of $\begin{bmatrix} 1 & 0 \\ 0 & 1 \\ 2 & -3
+\end{bmatrix}$ as an equation of a plane, and decide whether $(1, 1, -1)$
+is in it.
+\begin{solution}
+The outputs are $(x, y, 2x - 3y)$: the plane $z = 2x - 3y$. For $(1, 1, -1)$,
+$2 - 3 = -1$, so yes; it is the image of $(1, 1)$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Conceptual}
+
+\begin{exercise}
+Explain without computation why no $2\times 3$ matrix is one-to-one and no
+$3\times 2$ matrix is onto.
+\begin{solution}
+A $2\times 3$ matrix squeezes three dimensions into at most two; by
+rank--nullity at least one dimension of inputs is sent to $\vec 0$, so
+different inputs collide. A $3\times 2$ matrix has only two columns, which
+span at most a plane in space, so most of space is never reached.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Show that for every $3\times 2$ matrix $A$ and $2\times 3$ matrix $B$, the
+$3\times 3$ matrix $AB$ has determinant $0$. Is the same true of $BA$?
+\begin{solution}
+$AB$ first applies $B$, which sends space into the plane, then $A$, which
+sends the plane onto at most a plane in space. So the image of $AB$ has
+dimension at most $2$: space is flattened and $\det(AB) = 0$. No: $BA$ is
+$2\times 2$ and can be invertible, as $NM$ in Example~\ref{ex:NM} shows.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Why is ``the evenly spaced dots stay evenly spaced'' test a good test of
+linearity for maps to the number line, but not a complete one?
+\begin{solution}
+Every linear map passes it (Proposition~\ref{prop:dots}). But a translation
+such as $(x, y)\mapsto x + 2y + 1$ also passes it and is not linear: the test
+must be combined with ``the origin goes to $0$''. (Maps that pass both and are
+continuous are linear.)
+\end{solution}
+\end{exercise}
+
+\subsection*{Challenge}
+
+\begin{exercise}
+Find a $2\times 3$ matrix $N'$ with $N'M = I$ for the matrix $M$ of
+\eqref{eq:M}, and show that $MN'$ cannot be the $3\times 3$ identity.
+\begin{hint}
+Example~\ref{ex:NM} found a $2\times 3$ matrix $N$ with $NM$ the swap; swap
+the rows of $N$.
+\end{hint}
+\begin{solution}
+$N' = \begin{bmatrix} 0 & 1 & -1 \\ 1 & 0 & 1\end{bmatrix}$. Row times
+column: its first row with the columns of $M$ gives $0 - 1 + 2 = 1$ and
+$0 + 1 - 1 = 0$; its second row gives $2 + 0 - 2 = 0$ and $0 + 0 + 1 = 1$. So $N'M = I$. But $MN'$ has rank at most $2$
+(Proposition~\ref{prop:rank-product}), and $I$ has rank $3$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Find all $1\times 2$ matrices whose null space is the line $y = 3x$.
+\begin{solution}
+$\begin{bmatrix} a & b\end{bmatrix}$ must send $(1, 3)$ to $0$: $a + 3b = 0$.
+So the matrices are $c\begin{bmatrix} 3 & -1\end{bmatrix}$ with $c \ne 0$ ($c = 0$
+gives the zero map, whose null space is the whole plane).
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+For the $2\times 3$ matrix $L$ of \eqref{eq:L}, describe the set of all
+inputs that land on $(4, 3)$.
+\begin{hint}
+Find one solution with third coordinate $0$, then use the null space.
+\end{hint}
+\begin{solution}
+With $z = 0$: $3x + y = 4$, $x + 2y = 3$, so $x = 1$, $y = 1$. By the
+structure theorem of Chapter~7, the solutions are $(1, 1, 0) + t(2, 4, 5)$,
+a line in space parallel to the null space.
+\end{solution}
+\end{exercise}
 
 \end{document}

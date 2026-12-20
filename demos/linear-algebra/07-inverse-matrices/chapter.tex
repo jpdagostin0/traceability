@@ -1,14 +1,20 @@
-% Adapted from 3Blue1Brown's "Inverse matrices, column space and null space"
-% (Essence of Linear Algebra, chapter 7; scenes in _2016/eola/chapter6.py of
-% github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes
-% and narration.vtt is the video's captions retimed onto it.
+% Chapter text: a textbook chapter on linear systems, inverse matrices, rank,
+% column space and null space, read beside a port of 3Blue1Brown's "Inverse
+% matrices, column space and null space" (Essence of Linear Algebra, chapter
+% 7; scenes in _2016/eola/chapter6.py of github.com/3b1b/videos). The scene
+% (parts/) ports that file's scenes and narration.vtt is the video's captions
+% retimed onto it. The text, proofs, examples and exercises are our own.
 % CC BY-NC-SA 4.0, see demos/LICENSE.
 %
-% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}),
-% so the reader scrolls it into view while the scene plays that section. Figure
-% times are scene seconds, checked against real-GPU frames.
+% Coarse video anchors: each (sub)section the video covers starts with
+% \atsection{<timeline section>}; sections the video does not cover (the
+% 2x2 inverse formula, Gauss-Jordan elimination, rank-nullity, the
+% invertible matrix theorem, common mistakes, the exercise set) have none,
+% and the reader skips them while it follows the video. Figure times are
+% scene seconds, checked against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
+\usepackage{amsthm}
 
 \title{Inverse Matrices, Column Space and Null Space}
 \author{Essence of Linear Algebra, Chapter 7}
@@ -17,172 +23,163 @@
 \begin{document}
 \maketitle
 
-\atsection{Opening quote}
-Georg Cantor held that asking the right question is harder than answering it.
-This chapter is mostly about questions: when can a system of equations be
-solved, and what does its set of solutions look like?
+Many practical problems come down to a list of unknown numbers tied together
+by linear equations: currents in a circuit, prices in an economic model,
+weights in a fitted curve. Three questions come up every time. Is there a
+solution? Is there only one? If there are many, what does the set of all of
+them look like?
 
-\section{Seeing old ideas as transformations}\label{sec:intro}
+The methods for answering these questions by hand (elimination, row echelon
+form) are taught in every linear algebra course, and computers carry them out
+on systems with millions of unknowns. This chapter is about what those
+computations mean. A linear system is a question about a linear
+transformation: which input vectors land on a given output? Once it is seen
+that way, the answers are pictures. An invertible transformation can be
+played backwards, and then there is exactly one solution. A transformation
+that squashes space loses information; its \emph{column space} says which
+outputs can be reached, and its \emph{null space} says how many inputs share
+each output.
+
+\section{Linear systems as transformations}\label{sec:systems}
+
+\subsection{The geometric viewpoint}\label{sec:viewpoint}
 \atsection{Under the light of linear transformations}
 
-The aim of this chapter is to look at inverse matrices, column space, rank and
-null space through the picture of linear transformations built up so far.
+The plan for this chapter is to reread four standard notions, the inverse of
+a matrix, its column space, its rank and its null space, in terms of the
+picture built up so far: a matrix is a transformation of space that keeps
+grid lines parallel and evenly spaced and the origin fixed. Computation
+methods appear only briefly (Section~\ref{sec:gauss-jordan}). They are worth
+practising, but they are easier to learn once one knows what is being
+computed.
 
-\atsection{No computations}
-That means leaving out the methods for computing these things, such as Gaussian
-elimination and row echelon form. They matter, and a course will drill them,
-but the understanding they rest on is geometric.
-
-\atsection{Let the computers compute}
-In practice, software does the computing. The task for us is to know what is
-being computed and why.
-
-\section{Systems of linear equations}\label{sec:systems}
+\subsection{Linear equations and systems}\label{sec:linear}
 \atsection{Usefulness of matrices}
 
-Linear algebra is useful in a huge range of settings, largely because it lets
-us solve certain systems of equations.
+\begin{definition}[Linear equation, linear system]\label{def:system}
+A \emph{linear equation} in the unknowns $x_1, \dots, x_n$ has the form
+$a_1x_1 + a_2x_2 + \dots + a_nx_n = b$ for given numbers $a_1, \dots, a_n$
+(the \emph{coefficients}) and $b$. A \emph{linear system} is a list of such
+equations in the same unknowns; a \emph{solution} is a list of values for the
+unknowns satisfying all of them at once.
+\end{definition}
 
-\atsection{Voltages}
-The unknowns might be voltages in an electric circuit,
+The only thing that may happen to an unknown is that it is scaled by a
+constant, and the scaled unknowns are then added. Equations like
+$x^2 + y = 1$, $xy = 3$ or $\sin x + z = 0$ are not linear.
 
-\atsection{Stock prices}
-prices in a model of a market,
+To organise a system, move the unknowns to the left, line them up so that
+each unknown has its own column, and put the constants on the right; where an
+unknown is missing from an equation, write it with coefficient $0$.
 
-\atsection{Machine learning parameters}
-or the parameters of a machine-learning model.
-
-\atsection{Systems of equations}
-In each case there is a list of unknown variables and a list of equations
-relating them.
-
-\atsection{Complicated systems}
-In general such systems can be very complicated,
-
-\atsection{Linear equations}
-but in the special case of \emph{linear} equations they have a very particular
-form.
-
-\atsection{Scaled and added}
-In every equation, the only thing that happens to each variable is that it is
-scaled by some constant, and the scaled variables are added together.
-
-\atsection{Not allowed}
-No exponents, no products of variables, no functions like sine applied to
-them. Something like $x^2 + \sin y = 1$ is not linear.
-
-\atsection{Organizing the system}
-To organise a linear system, put all the variables on the left side, lined up
-so that the same variable is in the same column, and the constants on the right.
-Adding a zero coefficient where a variable is missing keeps the columns aligned.
-The scene's example has three equations in three unknowns:
+\begin{example}\label{ex:sys3}
+The system
 \begin{equation}\label{eq:sys3}
   \begin{aligned}
     2x + 5y + 3z &= -3, \\
     4x + 0y + 8z &= 0, \\
-    1x + 3y + 0z &= 2.
+    1x + 3y + 0z &= 2
   \end{aligned}
 \end{equation}
-
-\atsection{Linear system of equations}
-This is called a \emph{linear system of equations}.
-
-\atsection{Matrix-vector product}
-It looks a lot like a matrix-vector product. Indeed, collect the coefficients
-into a matrix, the unknowns into a vector and the constants into another
-vector:
-\begin{equation}\label{eq:Axv3}
+has its coefficients in a $3\times 3$ grid. The left sides are exactly the
+coordinates of a matrix--vector product, so the system is the single vector
+equation
+\begin{equation*}
   \begin{bmatrix} 2 & 5 & 3 \\ 4 & 0 & 8 \\ 1 & 3 & 0 \end{bmatrix}
   \begin{bmatrix} x \\ y \\ z \end{bmatrix}
   = \begin{bmatrix} -3 \\ 0 \\ 2 \end{bmatrix}.
-\end{equation}
+\end{equation*}
+\end{example}
 
-\atsection{Coefficients, variables, constants}
-Call these $A$ (the coefficients), $\vec x$ (the variables) and $\vec v$ (the
-constants). Every linear system is then one equation,
+In general, collect the coefficients into the \emph{coefficient matrix} $A$,
+the unknowns into a vector $\vec x$ and the constants into a vector $\vec v$.
+Every linear system is then
 \begin{equation}\label{eq:Axv}
   A\vec x = \vec v .
 \end{equation}
 
+\subsection{The geometric question}\label{sec:question}
 \atsection{A is a transformation}
-This is more than tidy notation. $A$ is a linear transformation, so solving
-$A\vec x = \vec v$ means looking for a vector $\vec x$ which, after the
-transformation, lands on $\vec v$.
 
-\atsection{Looking for x}
-Think of it this way: as space is squished and stretched by $A$, which vector
-ends up exactly on top of $\vec v$?
+The matrix form is more than bookkeeping. $A$ is a linear transformation, so
+\eqref{eq:Axv} asks: \emph{which vector $\vec x$ lands on $\vec v$ when $A$
+is applied?} Picture all of space being stretched and squashed by $A$, and
+look for the input that ends up exactly on top of $\vec v$
+(Figure~\ref{fig:lands}). Whether such an input exists, and how many there
+are, depends on what $A$ does to space as a whole.
 
 \begin{figure}
   \centering
   \pview[time=191, width=0.85]
-  \caption{Solving $A\vec x = \vec v$: the vector $\vec x$ is the one that the
-    transformation carries exactly onto the yellow vector $\vec v$.}
+  \caption{Solving $A\vec x = \vec v$: the vector $\vec x$ is the one that
+    the transformation carries exactly onto the yellow vector $\vec v$.}
   \label{fig:lands}
 \end{figure}
 
-\atsection{Think about what is happening}
-What happens to all of space under $A$ decides what the solutions can be. Keep
-that picture in mind for the rest of the chapter.
+\section{Invertible matrices}\label{sec:inverse}
 
-\section{When the determinant is not zero}\label{sec:inverse}
+\subsection{Two equations in two unknowns}\label{sec:two}
 \atsection{Two equations, two unknowns}
 
-To keep the pictures simple, take two equations in two unknowns. The scene's
-example is
+Take the smallest interesting case,
 \begin{equation}\label{eq:sys2}
   \begin{aligned}
     2x + 2y &= -4, \\
-    1x + 3y &= -1,
+    x + 3y &= -1,
   \end{aligned}
-  \qquad
+  \qquad\text{that is}\qquad
   \begin{bmatrix} 2 & 2 \\ 1 & 3 \end{bmatrix}
   \begin{bmatrix} x \\ y \end{bmatrix}
   = \begin{bmatrix} -4 \\ -1 \end{bmatrix}.
 \end{equation}
-Here $A$ is a $2 \times 2$ matrix and $\vec v$ a vector in the plane.
-
-\atsection{Squishing to a lower dimension}
-The solutions depend on whether $A$ squishes the plane into a lower dimension,
-a line or a point,
-
-\atsection{Keeping things 2D}
-or leaves everything spanning the full plane, as it was.
+Now $A$ is a transformation of the plane and $\vec v$ a vector in it. There
+are two very different cases. Either $A$ squashes the plane into something of
+lower dimension, a line or a point, which by Chapter~6 means $\det A = 0$; or
+it keeps the image two-dimensional, $\det A \ne 0$
+(Figure~\ref{fig:keep2d}). Here $\det A = 2\cdot 3 - 2\cdot 1 = 4$.
 
 \begin{figure}
   \centering
   \pview[time=233, width=0.85]
-  \caption{A transformation that keeps the plane two-dimensional: the columns
-    $(3, 0)$ and $(2, 1)$ still span the whole plane.}
+  \caption{A transformation that keeps the plane two-dimensional: the
+    columns $(3, 0)$ and $(2, 1)$ still span the whole plane.}
   \label{fig:keep2d}
 \end{figure}
 
-\atsection{Zero determinant}
-In the language of Chapter~6: either $\det A = 0$,
-
-\atsection{Nonzero determinant}
-or $\det A \neq 0$.
-
+\subsection{Playing the transformation in reverse}\label{sec:reverse}
 \atsection{Start with det not zero}
-Start with the more likely case, $\det A \neq 0$: space is not squished into a
-region of zero area.
 
-\atsection{Playing it in reverse}
-Then there is always exactly one vector that lands on $\vec v$, and you can find
-it by playing the transformation in reverse: follow $\vec v$ backwards as the
-grid unwinds to where it started.
+When $\det A \ne 0$ the plane is not squashed: the grid is distorted, but
+every grid square becomes a genuine parallelogram. Such a motion can be run
+backwards, unwinding the grid to where it started, and following $\vec v$
+backwards finds the one input that lands on it. Running $A$ backwards is
+itself a linear transformation (the grid lines are still parallel and evenly
+spaced when the film runs in reverse).
 
-\atsection{A new transformation}
-Playing $A$ in reverse is itself a linear transformation, called the
-\emph{inverse} of $A$ and written $A^{-1}$.
+\begin{definition}[Inverse, identity]\label{def:inverse}
+The \emph{identity matrix} $I$ is the matrix of the transformation that does
+nothing: its columns are the standard basis vectors. A square matrix $A$ is
+\emph{invertible} if there is a matrix $A^{-1}$, the \emph{inverse} of $A$,
+with
+\begin{equation}\label{eq:inverse}
+  A^{-1}A = I \quad\text{and}\quad AA^{-1} = I .
+\end{equation}
+\end{definition}
 
-\atsection{Rotation and its inverse}
-If $A$ is a counterclockwise quarter turn, then $A^{-1}$ is a clockwise quarter
-turn:
-\[
+In words: applying $A$ and then $A^{-1}$ (or the other way round) brings
+every vector back to where it started. A matrix has at most one inverse: if
+$B$ and $C$ both qualify, then $B = B(AC) = (BA)C = C$.
+
+\begin{example}\label{ex:rotation}
+The counterclockwise quarter turn is undone by the clockwise quarter turn
+(Figure~\ref{fig:rotinv}):
+\begin{equation*}
   \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}^{-1}
   = \begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix}.
-\]
+\end{equation*}
+Check one column of the product: the clockwise turn sends the first column
+$(0, 1)$ of the counterclockwise turn back to $(1, 0)$.
+\end{example}
 
 \begin{figure}
   \centering
@@ -192,57 +189,50 @@ turn:
   \label{fig:rotinv}
 \end{figure}
 
-\atsection{Shear and its inverse}
-If $A$ is the rightward shear that pushes $\hat\jmath$ one unit to the right,
-$A^{-1}$ is the leftward shear that pushes it one unit back:
-\[
+\begin{example}\label{ex:shear}
+The shear that pushes $\hat\jmath$ one unit to the right is undone by the
+shear that pushes it one unit back to the left:
+\begin{equation*}
   \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}^{-1}
   = \begin{bmatrix} 1 & -1 \\ 0 & 1 \end{bmatrix}.
-\]
+\end{equation*}
+A stretch by $3$ along the $x$ axis is undone by a stretch by $\frac{1}{3}$; a
+reflection is its own inverse.
+\end{example}
 
-\atsection{Inverse times A}
-In general $A^{-1}$ is the unique transformation with the property that applying
-$A$ and then $A^{-1}$ brings you back to where you started. Applying one
-transformation after another is matrix multiplication (Chapter~4), so
-\begin{equation}\label{eq:inverse}
-  A^{-1}A = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}.
-\end{equation}
-
-\atsection{The identity}
-The matrix on the right is the transformation that does nothing: it leaves
-$\hat\imath$ and $\hat\jmath$ where they are, so its columns are $(1, 0)$ and
-$(0, 1)$. It is called the \emph{identity} and written $I$.
-
-For $2 \times 2$ matrices there is a short formula for the inverse,
-\begin{equation}\label{eq:inv2}
-  \begin{bmatrix} a & b \\ c & d \end{bmatrix}^{-1}
-  = \frac{1}{ad - bc}\begin{bmatrix} d & -b \\ -c & a \end{bmatrix},
-\end{equation}
-which shows plainly why a zero determinant forbids an inverse.
-
-\pgproblem{inverse-2x2}
-
+\subsection{Solving a system with the inverse}\label{sec:solve}
 \atsection{Solving with the inverse}
-Once you have $A^{-1}$, which in practice a computer finds for you, you can
-solve \eqref{eq:Axv} by multiplying both sides by it:
 
-\atsection{x equals A inverse v}
+\begin{theorem}[Unique solution]\label{thm:unique}
+If $A$ is invertible, then for every $\vec v$ the system $A\vec x = \vec v$
+has exactly one solution,
 \begin{equation}\label{eq:solve}
-  A^{-1}A\vec x = A^{-1}\vec v
-  \quad\Longrightarrow\quad
   \vec x = A^{-1}\vec v .
 \end{equation}
-Geometrically: play the transformation in reverse and follow $\vec v$.
+\end{theorem}
 
-\textbf{Worked example.} For the system \eqref{eq:sys2}, $\det A = 2\cdot 3
-- 2\cdot 1 = 4$, so
-\[
-  \vec x = \frac14\begin{bmatrix} 3 & -2 \\ -1 & 2 \end{bmatrix}
+\begin{proof}
+It is a solution: $A(A^{-1}\vec v) = (AA^{-1})\vec v = I\vec v = \vec v$. It is
+the only one: if $A\vec x = \vec v$, multiply both sides by $A^{-1}$ on the
+left to get $A^{-1}A\vec x = A^{-1}\vec v$, that is $\vec x = A^{-1}\vec v$.
+\end{proof}
+
+Geometrically, \eqref{eq:solve} says: play the transformation in reverse and
+follow $\vec v$ (Figure~\ref{fig:reverse}).
+
+\begin{example}\label{ex:solve2}
+For \eqref{eq:sys2}, the formula of Theorem~\ref{thm:inv2} below gives
+\begin{equation*}
+  A^{-1} = \frac{1}{4}\begin{bmatrix} 3 & -2 \\ -1 & 2 \end{bmatrix},
+\end{equation*}
+so
+\begin{equation*}
+  \vec x = \frac{1}{4}\begin{bmatrix} 3 & -2 \\ -1 & 2 \end{bmatrix}
     \begin{bmatrix} -4 \\ -1 \end{bmatrix}
-  = \frac14\begin{bmatrix} -10 \\ 2 \end{bmatrix}
   = \begin{bmatrix} -2.5 \\ 0.5 \end{bmatrix}.
-\]
+\end{equation*}
 Check: $2(-2.5) + 2(0.5) = -4$ and $-2.5 + 3(0.5) = -1$.
+\end{example}
 
 \begin{figure}
   \centering
@@ -253,26 +243,77 @@ Check: $2(-2.5) + 2(0.5) = -4$ and $-2.5 + 3(0.5) = -1$.
   \label{fig:reverse}
 \end{figure}
 
-\atsection{One unique solution}
-With $\det A \neq 0$ there is always one, and only one, vector that lands on
-$\vec v$, and it is found by running the transformation backwards.
+\subsection{The inverse of a $2\times 2$ matrix}\label{sec:inv2}
 
+\begin{theorem}[$2\times 2$ inverse]\label{thm:inv2}
+A $2\times 2$ matrix $A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$ is
+invertible exactly when $\det A = ad - bc \ne 0$, and then
+\begin{equation}\label{eq:inv2}
+  A^{-1} = \frac{1}{ad - bc}\begin{bmatrix} d & -b \\ -c & a \end{bmatrix}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Multiplying out,
+\begin{equation*}
+  \begin{bmatrix} a & b \\ c & d \end{bmatrix}
+  \begin{bmatrix} d & -b \\ -c & a \end{bmatrix}
+  = \begin{bmatrix} ad - bc & 0 \\ 0 & ad - bc \end{bmatrix}
+  = (ad - bc)\,I ,
+\end{equation*}
+and the product in the other order is the same. So if $ad - bc \ne 0$,
+\eqref{eq:inv2} satisfies both equations in \eqref{eq:inverse}. If
+$ad - bc = 0$, an inverse is impossible: by the product rule of Chapter~6,
+$\det(A^{-1})\det(A) = \det I = 1$, which cannot hold when $\det A = 0$.
+\end{proof}
+
+The recipe: swap the diagonal entries, negate the other two, divide by the
+determinant. Dividing by the determinant matches the geometry: if $A$
+multiplies areas by $\det A$, then undoing it must multiply them by
+$1/\det A$.
+
+\pgproblem{inverse-2x2}
+
+\begin{proposition}[Algebra of inverses]\label{prop:inverse-algebra}
+If $A$ and $B$ are invertible $n\times n$ matrices, then so are $A^{-1}$ and
+$AB$, with
+\begin{equation*}
+  (A^{-1})^{-1} = A, \qquad (AB)^{-1} = B^{-1}A^{-1}.
+\end{equation*}
+\end{proposition}
+
+\begin{proof}
+The equations \eqref{eq:inverse} are symmetric in $A$ and $A^{-1}$. For the
+product,
+$(B^{-1}A^{-1})(AB) = B^{-1}(A^{-1}A)B = B^{-1}B = I$, and similarly
+$(AB)(B^{-1}A^{-1}) = I$.
+\end{proof}
+
+The order reverses for the same reason as putting on socks and then shoes:
+to undo it, take off the shoes first. $AB$ applies $B$ first, so its inverse
+must undo $A$ first.
+
+\subsection{Three equations in three unknowns}\label{sec:three}
 \atsection{Three equations, three unknowns}
-The same holds in higher dimensions. For three equations in three unknowns, a
-$3 \times 3$ matrix $A$ with $\det A \neq 0$ has exactly one solution of
-$A\vec x = \vec v$ for every $\vec v$. The scene's example is
-$\begin{bmatrix} 2 & 0 & -1 \\ 1 & 1 & 0 \\ 0 & 1 & 1 \end{bmatrix}$, with
-determinant $1$; it carries $\vec x = (1, 0.5, 1)$ to $(1, 1.5, 1.5)$.
 
-\atsection{Inverse exists}
-In that case the inverse $A^{-1}$ exists,
+Nothing changes in space. A $3\times 3$ matrix with $\det A \ne 0$ does not
+squash space into a plane, a line or a point; it can be played backwards;
+$A^{-1}$ exists, $A^{-1}A$ is the $3\times 3$ identity (columns $\hat\imath$,
+$\hat\jmath$, $\hat k$), and $A\vec x = \vec v$ has the unique solution
+$A^{-1}\vec v$ (Figure~\ref{fig:back3d}).
 
-\atsection{A inverse A is the identity}
-and $A^{-1}A$ is the $3 \times 3$ identity, the matrix with columns
-$\hat\imath$, $\hat\jmath$, $\hat k$.
-
-\atsection{Follow v back}
-Running $A^{-1}$ on $\vec v$ carries it back to the solution $\vec x$.
+\begin{example}\label{ex:three}
+The matrix
+$A = \begin{bmatrix} 2 & 0 & -1 \\ 1 & 1 & 0 \\ 0 & 1 & 1 \end{bmatrix}$
+has determinant $2(1 - 0) - 0 + (-1)(1 - 0) = 1$. It sends
+$\vec x = (1, 0.5, 1)$ to $\vec v = (1, 1.5, 1.5)$, and its inverse, computed
+in Example~\ref{ex:gauss-jordan},
+\begin{equation*}
+  A^{-1} = \begin{bmatrix} 1 & -1 & 1 \\ -1 & 2 & -1 \\ 1 & -2 & 2 \end{bmatrix},
+\end{equation*}
+carries $\vec v$ back: $A^{-1}(1, 1.5, 1.5) = (1 - 1.5 + 1.5,\
+-1 + 3 - 1.5,\ 1 - 3 + 3) = (1, 0.5, 1)$.
+\end{example}
 
 \begin{figure}
   \centering
@@ -283,63 +324,113 @@ Running $A^{-1}$ on $\vec v$ carries it back to the solution $\vec x$.
 \end{figure}
 
 \begin{exercise}
-Check that $(x, y, z) = (\tfrac{38}{7}, -\tfrac87, -\tfrac{19}{7})$ solves the
+Check that $(x, y, z) = (\tfrac{38}{7}, -\tfrac{8}{7}, -\tfrac{19}{7})$ solves the
 system \eqref{eq:sys3}. Why can there be no other solution?
 \begin{hint}
 Expand the determinant of the coefficient matrix along its first row.
 \end{hint}
 \begin{solution}
-$2\cdot\tfrac{38}{7} + 5\cdot(-\tfrac87) + 3\cdot(-\tfrac{19}{7})
+$2\cdot\tfrac{38}{7} + 5\cdot(-\tfrac{8}{7}) + 3\cdot(-\tfrac{19}{7})
 = \tfrac{76 - 40 - 57}{7} = -3$,
 $4\cdot\tfrac{38}{7} + 8\cdot(-\tfrac{19}{7}) = 0$ and
-$\tfrac{38}{7} + 3\cdot(-\tfrac87) = 2$. The determinant is
-$2(0 - 24) - 5(0 - 8) + 3(12 - 0) = 28 \ne 0$, so the coefficient matrix has an
-inverse and the solution $A^{-1}\vec v$ is unique.
+$\tfrac{38}{7} + 3\cdot(-\tfrac{8}{7}) = 2$. The determinant is
+$2(0 - 24) - 5(0 - 8) + 3(12 - 0) = 28 \ne 0$, so the coefficient matrix is
+invertible and the solution is unique by Theorem~\ref{thm:unique}.
 \end{solution}
 \end{exercise}
 
-\section{When the determinant is zero}\label{sec:noinverse}
+\subsection{Computing an inverse by elimination}\label{sec:gauss-jordan}
+
+For larger matrices the standard method is \emph{Gauss--Jordan elimination}.
+Write $A$ and $I$ side by side, $[\,A \mid I\,]$, and apply \emph{row
+operations} to both halves at once: swap two rows, multiply a row by a
+nonzero number, add a multiple of one row to another. Each operation is
+multiplication on the left by an invertible matrix, and it does not change
+the set of solutions of any system. Aim to turn the left half into $I$.
+If that succeeds, the right half has become $A^{-1}$; if a row of zeros
+appears on the left, $A$ is not invertible.
+
+\begin{example}\label{ex:gauss-jordan}
+For the matrix of Example~\ref{ex:three}, start from
+\begin{equation*}
+  \left[\begin{array}{ccc|ccc}
+    2 & 0 & -1 & 1 & 0 & 0 \\
+    1 & 1 & 0 & 0 & 1 & 0 \\
+    0 & 1 & 1 & 0 & 0 & 1
+  \end{array}\right].
+\end{equation*}
+Swap rows 1 and 2, then subtract twice the new row 1 from row 2; subtract
+the result's multiple from row 3 to clear the middle column:
+\begin{equation*}
+  \left[\begin{array}{ccc|ccc}
+    1 & 1 & 0 & 0 & 1 & 0 \\
+    0 & -2 & -1 & 1 & -2 & 0 \\
+    0 & 1 & 1 & 0 & 0 & 1
+  \end{array}\right]
+\end{equation*}
+and then
+\begin{equation*}
+  \left[\begin{array}{ccc|ccc}
+    1 & 1 & 0 & 0 & 1 & 0 \\
+    0 & 1 & 1 & 0 & 0 & 1 \\
+    0 & 0 & 1 & 1 & -2 & 2
+  \end{array}\right],
+\end{equation*}
+where the second step swapped rows 2 and 3 and added twice the new row 2 to
+row 3. Now clear upwards: row 2 minus row 3 gives $(0, 1, 0 \mid -1, 2, -1)$,
+and row 1 minus the new row 2 gives $(1, 0, 0 \mid 1, -1, 1)$. The right half
+is the inverse stated in Example~\ref{ex:three}.
+\end{example}
+
+\section{When the determinant is zero}\label{sec:singular}
+
+\subsection{No inverse}\label{sec:no-inverse}
 \atsection{No inverse}
 
-When $\det A = 0$, the transformation squishes space into a lower dimension and
-there is no inverse.
+\begin{theorem}[Zero determinant]\label{thm:no-inverse}
+If $\det A = 0$, then $A$ is not invertible. Moreover, there is a nonzero
+vector $\vec n$ with $A\vec n = \vec 0$, and every output $A\vec x$ is also
+the output of the different input $\vec x + \vec n$.
+\end{theorem}
 
-\atsection{No function does this}
-You cannot ``unsquish'' a line back into a plane. At least, no function can do
-that.
+\begin{proof}
+If $A^{-1}$ existed, the product rule would give $\det(A^{-1})\det A = 1$,
+impossible. For the second statement: $\det A = 0$ means the columns are
+linearly dependent (Chapter~6), so some combination
+$n_1\vec a_1 + \dots + n_k\vec a_k$ with not all $n_i = 0$ is $\vec 0$; that is
+$A\vec n = \vec 0$ for $\vec n = (n_1, \dots, n_k) \ne \vec 0$. Then
+$A(\vec x + \vec n) = A\vec x + \vec 0 = A\vec x$.
+\end{proof}
 
-\atsection{One input, many outputs}
-Unsquishing would mean sending each vector on the line back to a whole line of
-vectors, but a function gives one output per input. In the scene the matrix
-with columns $(2, 1)$ and $(-2, -1)$ squashes the plane onto the line through
-$(2, 1)$, and a whole line of inputs lands on $(4, 2)$: playing the
-transformation backwards would have to send $(4, 2)$ to all of them at once.
+Geometrically, a transformation with $\det A = 0$ squashes the plane onto a
+line (or space onto a plane or a line), and many inputs land on each output
+(Figure~\ref{fig:many}). ``Unsquishing'' would have to send one vector of the
+line back to a whole line of vectors, but a function returns one output for
+each input. No function, linear or not, can undo the squash.
+
+\begin{example}\label{ex:squash}
+The matrix with columns $(2, 1)$ and $(-2, -1)$ squashes the plane onto the
+line through $(2, 1)$: $A(x, y) = (x - y)(2, 1)$. Every input with
+$x - y = 2$, a whole line of them, lands on $(4, 2)$.
+\end{example}
 
 \begin{figure}
   \centering
   \pview[time=446, width=0.85]
-  \caption{The plane squashed onto a line: many inputs land on the same output
-    $(4, 2)$, so no function can undo the squish.}
+  \caption{The plane squashed onto a line ($\det A = 0$): many input
+    vectors land on the same output, so no function can undo the squish.}
   \label{fig:many}
 \end{figure}
 
-\atsection{Squished onto a plane}
-The same holds in three dimensions when space is squished onto a plane,
-
-\atsection{Squished onto a line}
-onto a line,
-
-\atsection{Squished onto a point}
-or onto a single point.
-
+\subsection{Solutions may still exist}\label{sec:lucky}
 \atsection{Solutions can still exist}
-Even without an inverse, a solution can still exist.
 
-\atsection{Lucky enough to be on the line}
-When the plane is squished onto a line, there are solutions exactly when
-$\vec v$ happens to lie on that line. For the squash above, $\vec v = (-4, -2)$
-is on the line through $(2, 1)$ and there are solutions; $\vec v = (1, -1)$ is
-not and there are none.
+Without an inverse, $A\vec x = \vec v$ can still have solutions: exactly when
+$\vec v$ lies on the line (or plane) onto which $A$ squashes everything. For
+the squash of Example~\ref{ex:squash}, $\vec v = (-4, -2)$ lies on the line
+through $(2, 1)$ and has the solutions $x - y = -2$; $\vec v = (1, -1)$ does
+not, and $A\vec x = (1, -1)$ has no solution at all
+(Figure~\ref{fig:lucky}).
 
 \begin{figure}
   \centering
@@ -351,182 +442,438 @@ not and there are none.
 
 \pgproblem{null-space-no-inverse}
 
+\subsection{Not all squashes are equal}\label{sec:squishier}
 \atsection{Some squishes feel squishier}
-Some zero-determinant cases are more restrictive than others.
 
-\atsection{Line versus plane}
-In three dimensions, squishing space onto a line is much more restrictive than
-squishing it onto a plane: a solution exists only if $\vec v$ lies on that
-line, rather than anywhere on a whole plane.
+In three dimensions a matrix with $\det A = 0$ may squash space onto a plane,
+or much further, onto a line, or onto the origin. Squashing onto a line is
+far more restrictive: then $A\vec x = \vec v$ has a solution only for the
+$\vec v$ on one line, rather than on a whole plane (Figure~\ref{fig:lineplane}).
+Both kinds of matrix have determinant $0$, so the determinant cannot tell
+them apart. The next section introduces the number that can.
 
 \begin{figure}
   \centering
   \pview[time=498, width=0.85]
-  \caption{A $3 \times 3$ matrix with determinant zero squishing space onto a
-    plane; the one before squished it onto a line, which leaves far fewer
-    reachable vectors.}
+  \caption{Line versus plane: a $3 \times 3$ matrix with determinant zero
+    about to squish space onto a plane. Squishing onto a line instead would
+    leave far fewer reachable vectors.}
   \label{fig:lineplane}
 \end{figure}
 
-\atsection{Both zero determinant}
-Yet both have determinant $0$. The determinant alone does not tell them apart.
-
 \section{Rank and column space}\label{sec:column}
+
+\subsection{Rank}\label{sec:rank}
 \atsection{New terminology}
 
-The language for this difference is \emph{rank}.
+\begin{definition}[Column space, rank]\label{def:column-space}
+The \emph{column space} of a matrix $A$ is the set of all its outputs,
+$\operatorname{Col}(A) = \{A\vec x\}$. The \emph{rank} of $A$ is the dimension
+of its column space: $0$ for a point, $1$ for a line, $2$ for a plane, $3$
+for all of space.
+\end{definition}
 
-\atsection{Rank 1}
-When the output of a transformation is a line (one-dimensional), the
-transformation has rank $1$.
+So the rank counts the dimensions that survive the transformation. A
+$2\times 2$ matrix has rank $2$ when it keeps the plane two-dimensional
+($\det \ne 0$), rank $1$ when it squashes the plane onto a line, rank $0$
+only for the zero matrix. A $3\times 3$ matrix has rank $3$ when
+$\det \ne 0$, and rank $2$, $1$ or $0$ when it squashes space onto a plane, a
+line or the origin. For $3\times 3$ matrices, rank $2$ means space has
+collapsed, but not as badly as rank $1$.
 
-\atsection{Rank 2}
-When all the outputs land on some two-dimensional plane, it has rank $2$.
-
-\atsection{Rank is the dimension of the output}
-So the \emph{rank} is the number of dimensions in the output.
-
-\atsection{Rank 2 is the best a 2x2 can be}
-For a $2 \times 2$ matrix, rank $2$ is the best it can be: the basis vectors
-keep spanning the whole plane and the determinant is nonzero.
-
-\atsection{Rank 2 for a 3x3}
-For a $3 \times 3$ matrix, rank $2$ means space has collapsed, though not as
-badly as rank $1$.
-
-\atsection{Rank 3}
-Rank $3$ means the determinant is nonzero and the output is still all of space.
-
+\subsection{The column space is the span of the columns}\label{sec:span}
 \atsection{Column space}
-The set of all possible outputs $A\vec v$, whether a line, a plane or all of
-space, is called the \emph{column space} of $A$.
 
-\atsection{Where the basis vectors land}
-The name is easy to see. The columns of the matrix say where the basis vectors
-land,
+The name ``column space'' comes from the following fact.
 
-\atsection{Span of the columns}
-and the span of those landed basis vectors gives every possible output. So
-\[
-  \text{column space of } A = \text{span of the columns of } A .
-\]
+\begin{theorem}\label{thm:column-span}
+The column space of $A$ is the span of its columns:
+\begin{equation*}
+  \operatorname{Col}(A) = \{x_1\vec a_1 + \dots + x_n\vec a_n\} ,
+\end{equation*}
+and the rank of $A$ is the largest number of linearly independent columns.
+\end{theorem}
 
-\at{590}
-For instance, the matrix
-$\begin{bmatrix} 1 & 0 & -1 \\ 1 & 1 & -2 \\ 0 & 1 & -1 \end{bmatrix}$ of the
-scene has third column $(-1, -2, -1) = -(1, 1, 0) - (0, 1, 1)$, so its three
-columns span only a plane: rank $2$. Its column space is the plane
-$x - y + z = 0$.
+\begin{proof}
+By the column picture of the matrix--vector product,
+$A\vec x = x_1\vec a_1 + \dots + x_n\vec a_n$; as $\vec x$ ranges over all
+vectors, this ranges over all combinations of the columns. The dimension of
+a span is the size of a largest independent subset of the spanning vectors
+(Chapter~2).
+\end{proof}
+
+The columns say where the basis vectors land; their span is everything one
+can reach by scaling and adding those landing spots.
+
+\begin{example}\label{ex:plane}
+In $\begin{bmatrix} 1 & 0 & -1 \\ 1 & 1 & -2 \\ 0 & 1 & -1 \end{bmatrix}$
+the third column is $(-1, -2, -1) = -(1, 1, 0) - (0, 1, 1)$, so the three
+columns span only the plane of the first two (Figure~\ref{fig:colspace}):
+rank $2$. A point $(x, y, z)$ lies on that plane exactly when
+$x - y + z = 0$ (both $(1, 1, 0)$ and $(0, 1, 1)$ satisfy it), so the system
+$A\vec x = \vec v$ is solvable exactly for the $\vec v$ with
+$v_1 - v_2 + v_3 = 0$.
+\end{example}
 
 \begin{figure}
   \centering
   \pview[time=597, width=0.85]
-  \caption{The column space as the span of the columns: here three columns
-    lying in one plane, so the outputs fill only that plane.}
+  \caption{The column space is the span of the columns, here of
+    $(1, 1, 0)$, $(0, 1, 1)$ and $(-1, -2, -1)$; $A\vec x = \vec v$ is
+    solvable exactly when $\vec v$ lies in it.}
   \label{fig:colspace}
 \end{figure}
 
-\atsection{Rank is the dimension of the column space}
-A more precise definition of rank, then: the number of dimensions in the column
-space.
+\begin{definition}[Full rank]\label{def:full-rank}
+An $m\times n$ matrix has \emph{full rank} when its rank is as large as
+possible. For a square matrix that means rank $n$, which by
+Chapter~6 is the same as $\det A \ne 0$.
+\end{definition}
 
-\atsection{Full rank}
-When the rank is as high as it can be, equal to the number of columns, the
-matrix has \emph{full rank}. The scene's example is
-$\begin{bmatrix} 2 & 5 & 1 \\ 3 & 1 & 4 \\ -4 & 0 & 0 \end{bmatrix}$, whose
-determinant is $-4\,(5\cdot 4 - 1\cdot 1) = -76 \ne 0$.
+\begin{example}\label{ex:full}
+$\begin{bmatrix} 2 & 5 & 1 \\ 3 & 1 & 4 \\ -4 & 0 & 0 \end{bmatrix}$ has full
+rank: expanding along the third row, $\det = -4(5\cdot 4 - 1\cdot 1) = -76
+\ne 0$.
+\end{example}
+
+\begin{example}\label{ex:P}
+Let $P = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & 1 \\ \tfrac{1}{2} & \tfrac{1}{2} & 1
+\end{bmatrix}$. Its third column $(1, 1, 1)$ is the sum of the first two,
+$(1, 0, \frac{1}{2})$ and $(0, 1, \frac{1}{2})$, so $P$ has rank $2$. Its column space
+is spanned by the first two columns, $x(1, 0, \frac{1}{2}) + y(0, 1, \frac{1}{2}) =
+(x, y, \frac{x + y}{2})$: the plane $z = \frac{x + y}{2}$.
+\end{example}
 
 \pgproblem{column-space-p}
 
 \section{The null space}\label{sec:null}
+
+\subsection{Vectors that land on the origin}\label{sec:kernel}
 \atsection{The origin is always in the column space}
 
-The zero vector is always in the column space, since a linear transformation
-keeps the origin fixed.
+The zero vector is always in the column space, since $A\vec 0 = \vec 0$. For
+a full-rank square matrix it is the \emph{only} input landing on $\vec 0$:
+an invertible map sends different inputs to different outputs. A matrix that
+squashes space sends a whole set of vectors onto the origin.
 
-\atsection{Only zero lands on zero}
-For a full-rank transformation, the only vector that lands on the origin is the
-zero vector itself.
+\begin{definition}[Null space]\label{def:null}
+The \emph{null space} (or \emph{kernel}) of $A$ is the set of inputs that
+land on the origin, $\operatorname{Null}(A) = \{\vec x : A\vec x = \vec 0\}$.
+Its dimension is the \emph{nullity} of $A$.
+\end{definition}
 
-\atsection{Vectors that land on zero}
-For matrices that are not of full rank, which squish to a smaller dimension, a
-whole bunch of vectors land on zero. In the plane, the matrix with columns
-$(1, -1)$ and $(-1, 1)$ squishes onto a line, and the entire line through
-$(1, 1)$ lands on the origin.
+\begin{proposition}\label{prop:subspace}
+The null space contains $\vec 0$, and sums and scalar multiples of vectors in
+it stay in it. So it is the origin, a line through the origin, a plane
+through the origin, or all of space.
+\end{proposition}
 
-\atsection{A line lands on the origin}
-In space, if a transformation squishes onto a plane, there is a whole line of
-vectors that lands on the origin. For the rank-$2$ matrix above it is the line
-through $(1, 1, 1)$: the three columns add up to $\vec 0$.
+\begin{proof}
+If $A\vec x = A\vec y = \vec 0$, then $A(\vec x + \vec y) = \vec 0 + \vec 0$
+and $A(c\vec x) = c\,\vec 0 = \vec 0$. A set of vectors containing $\vec 0$
+and closed under sums and multiples is the span of any largest independent
+subset of it, which has $0$, $1$, $2$ or $3$ vectors.
+\end{proof}
 
-\atsection{A plane lands on the origin}
-If space is squished onto a line, a whole plane of vectors lands on the origin.
-The scene's example $Q$ has rows $(0.5, 0.5, 0)$, $(1, 1, 0)$ and
-$(1.5, 1.5, 0)$, so
-\[
-  Q\begin{bmatrix} x \\ y \\ z \end{bmatrix}
-  = (x + y)\begin{bmatrix} 0.5 \\ 1 \\ 1.5 \end{bmatrix},
-\]
-and the whole plane $x + y = 0$ lands on the origin.
+\begin{example}\label{ex:nulls}
+\begin{enumerate}
+  \item $\begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}$ squashes the plane
+    onto the line through $(1, -1)$, and the whole line through $(1, 1)$
+    lands on the origin: $(1, 1)$ is sent to $(1 - 1, -1 + 1) = \vec 0$.
+  \item The rank-$2$ matrix of Example~\ref{ex:plane} squashes space onto a
+    plane, and a line lands on the origin: the line through $(1, 1, 1)$,
+    because its three columns add up to $\vec 0$.
+  \item The rank-$1$ matrix
+    $Q = \begin{bmatrix} 0.5 & 0.5 & 0 \\ 1 & 1 & 0 \\ 1.5 & 1.5 & 0
+    \end{bmatrix}$ sends $(x, y, z)$ to $(x + y)\,(0.5, 1, 1.5)$, so it
+    squashes space onto a line, and the whole plane $x + y = 0$ lands on the
+    origin (Figure~\ref{fig:rank1}).
+\end{enumerate}
+In all three, rank and nullity add up to the dimension of the input space:
+$1 + 1 = 2$, $2 + 1 = 3$, $1 + 2 = 3$.
+\end{example}
 
 \begin{figure}
   \centering
   \pview[time=694, width=0.85]
-  \caption{A rank-one matrix flattens all of space onto a line, so a whole
-    plane of vectors must land on the origin.}
+  \caption{A rank-one matrix flattens all of space onto a line; a whole
+    plane of input vectors must then land on the origin.}
   \label{fig:rank1}
 \end{figure}
 
-\atsection{Null space or kernel}
-\begin{quote}
-\textbf{Definition.} The set of vectors that land on the origin,
-$\{\vec x : A\vec x = \vec 0\}$, is the \emph{null space} or \emph{kernel} of
-$A$.
-\end{quote}
-It is the space of all vectors that become null, in the sense that they land
-on the zero vector. For square matrices the two dimensions always add up to
-the size: $\operatorname{rank} A + \dim(\text{null space}) = n$, as in
-$2 + 1 = 3$ and $1 + 2 = 3$ above.
+\subsection{The structure of the solution set}\label{sec:solutions}
+\atsection{Solutions when v is zero}
+
+When $\vec v = \vec 0$, the solutions of $A\vec x = \vec 0$ are by definition
+the null space. The null space also controls every other system.
+
+\begin{theorem}[Solutions of a linear system]\label{thm:solutions}
+Suppose $\vec x_p$ is one solution of $A\vec x = \vec v$. Then the solutions
+are exactly the vectors $\vec x_p + \vec n$ with $\vec n$ in the null space
+of $A$.
+\end{theorem}
+
+\begin{proof}
+$A(\vec x_p + \vec n) = \vec v + \vec 0 = \vec v$, so these are solutions.
+Conversely, if $A\vec x = \vec v$ then $A(\vec x - \vec x_p) = \vec v - \vec v
+= \vec 0$, so $\vec n = \vec x - \vec x_p$ is in the null space.
+\end{proof}
+
+So a linear system has no solution ($\vec v$ outside the column space),
+exactly one (the null space is $\{\vec 0\}$), or infinitely many (a shifted
+copy of the null space: a line, a plane, \dots). It never has exactly two.
+
+\begin{exercise}
+For $A = \begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}$, describe all
+solutions of $A\vec x = (3, -3)$.
+\begin{solution}
+$A(x, y) = (x - y)(1, -1)$, so the equation says $x - y = 3$. One solution
+is $(3, 0)$; the null space is the line of multiples of $(1, 1)$; all
+solutions are $(3, 0) + t(1, 1) = (3 + t, t)$, the line $y = x - 3$.
+\end{solution}
+\end{exercise}
 
 \pgproblem{rank-null-space}
 
-\atsection{Solutions when v is zero}
-In terms of equations: when $\vec v$ is the zero vector, the null space is
-exactly the set of solutions of $A\vec x = \vec 0$. And for any other $\vec v$
-with a solution $\vec x_p$, every solution is $\vec x_p$ plus a vector of the
-null space, since $A(\vec x_p + \vec n) = \vec v + \vec 0$.
+\subsection{Rank and nullity}\label{sec:rank-nullity}
 
-\begin{exercise}
-For $A = \begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}$, describe all solutions
-of $A\vec x = (3, -3)$.
-\begin{solution}
-$A(x, y) = (x - y)(1, -1)$, so the equation says $x - y = 3$. One solution is
-$(3, 0)$; the null space is the line of multiples of $(1, 1)$; all solutions are
-$(3, 0) + t(1, 1) = (3 + t, t)$, the line $y = x - 3$.
-\end{solution}
-\end{exercise}
+The examples suggest that what the column space gains the null space loses.
+
+\begin{theorem}[Rank--nullity]\label{thm:rank-nullity}
+For every matrix $A$ with $n$ columns,
+$\operatorname{rank} A + \operatorname{nullity} A = n$.
+\end{theorem}
+
+\begin{proof}
+Let $\vec n_1, \dots, \vec n_k$ be a basis of the null space and extend it to
+a basis $\vec n_1, \dots, \vec n_k, \vec u_1, \dots, \vec u_r$ of the whole
+input space, so $k + r = n$. Every output is $A$ of a combination of these;
+the $\vec n_i$ contribute nothing, so the outputs $A\vec u_1, \dots, A\vec u_r$
+span the column space. They are independent: if
+$c_1A\vec u_1 + \dots + c_rA\vec u_r = \vec 0$, then
+$c_1\vec u_1 + \dots + c_r\vec u_r$ is in the null space, hence a
+combination of the $\vec n_i$, and independence of the whole basis forces all
+$c_j = 0$. So the rank is $r = n - k$.
+\end{proof}
+
+\subsection{The invertible matrix theorem}\label{sec:imt}
+
+Collecting the chapter's results for a square matrix gives a list of
+conditions that all say the same thing.
+
+\begin{theorem}[Invertible matrix theorem]\label{thm:imt}
+For an $n\times n$ matrix $A$ ($n = 2$ or $3$), the following are
+equivalent:
+\begin{enumerate}
+  \item $A$ is invertible;
+  \item $\det A \ne 0$;
+  \item $A$ has rank $n$: its column space is all of $\mathbb{R}^n$;
+  \item the columns of $A$ are linearly independent;
+  \item the null space of $A$ is $\{\vec 0\}$;
+  \item $A\vec x = \vec v$ has exactly one solution for every $\vec v$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1)$\Rightarrow$(6) is Theorem~\ref{thm:unique}, and (6)$\Rightarrow$(5)
+with $\vec v = \vec 0$. (5)$\Rightarrow$(3) by rank--nullity. (3)$\Leftrightarrow$(4)
+by Theorem~\ref{thm:column-span}, and (4)$\Leftrightarrow$(2) is Chapter~6
+(the parallelepiped of the columns is flat exactly when they are dependent).
+Finally (2)$\Rightarrow$(1): if the image is not squashed, the
+transformation is one-to-one and onto, so it can be undone, and the undoing
+map is linear; for $2\times 2$ matrices Theorem~\ref{thm:inv2} gives it
+explicitly.
+\end{proof}
+
+\subsection{Common mistakes}\label{sec:mistakes}
+
+\begin{itemize}
+  \item \emph{Dividing by a matrix.} There is no ``$\vec v / A$''; and since
+    $AB \ne BA$ in general, ``$B/A$'' would not even say which side to
+    multiply on. Write $A^{-1}B$ or $BA^{-1}$.
+  \item \emph{Inverting a product in the same order.} $(AB)^{-1} = B^{-1}A^{-1}$,
+    not $A^{-1}B^{-1}$.
+  \item \emph{Inverting entry by entry.} The inverse of
+    $\begin{bmatrix} 2 & 0 \\ 0 & 4\end{bmatrix}$ is
+    $\begin{bmatrix} \frac{1}{2} & 0 \\ 0 & \frac{1}{4}\end{bmatrix}$, but for
+    non-diagonal matrices taking reciprocals of the entries is wrong.
+  \item \emph{``$\det A = 0$, so no solutions.''} A singular system has
+    either no solution or infinitely many; which one depends on $\vec v$.
+  \item \emph{Confusing the two spaces.} The column space lives among the
+    outputs, the null space among the inputs. For a $3\times 2$ matrix they
+    even live in spaces of different dimension (next chapter).
+\end{itemize}
 
 \section{Summary}\label{sec:summary}
 \atsection{The high level overview}
 
-The geometric view of linear systems, in short. Every system $A\vec x = \vec v$
-has a linear transformation $A$ behind it. When $A$ has an inverse, $\vec x =
-A^{-1}\vec v$ is the unique solution, found by playing the transformation
-backwards. When it does not, the column space says which $\vec v$ have
-solutions, and the null space says what the set of solutions looks like.
+\begin{itemize}
+  \item A linear system is one vector equation $A\vec x = \vec v$: find the
+    input that the transformation $A$ carries onto $\vec v$.
+  \item If $\det A \ne 0$, $A$ can be played backwards. Its inverse
+    satisfies $A^{-1}A = AA^{-1} = I$, and $\vec x = A^{-1}\vec v$ is the
+    unique solution. For $2\times 2$ matrices,
+    $A^{-1} = \frac{1}{ad - bc}\begin{bmatrix} d & -b \\ -c & a\end{bmatrix}$.
+  \item If $\det A = 0$, there is no inverse. The \emph{column space} (the
+    span of the columns, all outputs) says which $\vec v$ have solutions;
+    its dimension is the \emph{rank}.
+  \item The \emph{null space} is the set of inputs sent to $\vec 0$; all
+    solutions of a solvable system are one solution plus the null space.
+  \item $\operatorname{rank} + \operatorname{nullity} = $ number of columns.
+\end{itemize}
 
-\atsection{Much to learn}
-There is much more to learn about computing these things.
+These ideas are developed further in any full course, along with the
+computational methods, which the pictures here are meant to make easier to
+understand.
 
-\atsection{Not to learn it all now}
-The goal here was not to teach it all, but to give a picture that makes the
-later computations easier to understand.
-
+\section{Looking ahead}\label{sec:ahead}
 \atsection{Next video}
-The next chapter is a short footnote about non-square matrices.
 
-\atsection{What about nonsquare matrices?}
-Those transform between spaces of different dimensions, for instance from the
-plane into space.
+Every matrix in this chapter was square: it sent a space to itself. The next
+chapter looks at non-square matrices, which carry vectors from one space to
+a space of a different dimension, for instance from the plane into
+three-dimensional space. Column space, rank and null space make sense for
+them without change.
+
+\section*{Exercises}
+
+\subsection*{Basic}
+
+\begin{exercise}
+Write the system $3x - y = 5$, $x + 2y = 4$ as $A\vec x = \vec v$, decide
+whether it has a unique solution, and solve it with $A^{-1}$.
+\begin{solution}
+$A = \begin{bmatrix} 3 & -1 \\ 1 & 2\end{bmatrix}$, $\det A = 7 \ne 0$, so the
+solution is unique. $A^{-1} = \frac{1}{7}\begin{bmatrix} 2 & 1 \\ -1 &
+3\end{bmatrix}$ and $\vec x = \frac{1}{7}(10 + 4, -5 + 12) = (2, 1)$. Check:
+$6 - 1 = 5$, $2 + 2 = 4$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Find the inverse of $\begin{bmatrix} 4 & 7 \\ 2 & 6\end{bmatrix}$ and verify
+it.
+\begin{solution}
+$\det = 24 - 14 = 10$, so the inverse is
+$\frac{1}{10}\begin{bmatrix} 6 & -7 \\ -2 & 4\end{bmatrix}$. The product with
+the original matrix: first column $\frac{1}{10}(24 - 14, -8 + 8) = (1, 0)$,
+second column $\frac{1}{10}(42 - 42, -14 + 24) = (0, 1)$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Find the rank, the column space and the null space of
+$\begin{bmatrix} 1 & 2 \\ 2 & 4\end{bmatrix}$.
+\begin{solution}
+The second column is twice the first, so the rank is $1$. The column space is
+the line through $(1, 2)$; the null space is the line through $(2, -1)$,
+since $2(1, 2) - (2, 4) = \vec 0$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Find the null space of
+$\begin{bmatrix} 1 & 1 & 1 \\ 0 & 1 & 2 \\ 1 & 2 & 3\end{bmatrix}$ and its
+rank.
+\begin{solution}
+The equations are $x + y + z = 0$, $y + 2z = 0$ (the third row is the sum of
+the first two). So $y = -2z$ and $x = z$: the null space is the line through
+$(1, -2, 1)$. By rank--nullity the rank is $3 - 1 = 2$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Conceptual}
+
+\begin{exercise}
+Explain, with the picture of socks and shoes or with transformations, why
+$(AB)^{-1} = B^{-1}A^{-1}$ and not $A^{-1}B^{-1}$. Check it for
+$A = \begin{bmatrix} 1 & 1 \\ 0 & 1\end{bmatrix}$ and
+$B = \begin{bmatrix} 2 & 0 \\ 0 & 1\end{bmatrix}$.
+\begin{solution}
+$AB$ applies $B$ first and $A$ second; to return, undo $A$ first and then
+$B$, which is $B^{-1}A^{-1}$. Here $AB = \begin{bmatrix} 2 & 1 \\ 0 &
+1\end{bmatrix}$ with inverse $\frac{1}{2}\begin{bmatrix} 1 & -1 \\ 0 &
+2\end{bmatrix}$, and $B^{-1}A^{-1} = \begin{bmatrix} \frac{1}{2} & 0 \\ 0 &
+1\end{bmatrix}\begin{bmatrix} 1 & -1 \\ 0 & 1\end{bmatrix} =
+\begin{bmatrix} \frac{1}{2} & -\frac{1}{2} \\ 0 & 1\end{bmatrix}$, the same. But
+$A^{-1}B^{-1} = \begin{bmatrix} \frac{1}{2} & -1 \\ 0 & 1\end{bmatrix}$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Can a $3\times 3$ matrix have a plane as its column space and a plane as its
+null space? Can it have a line as both?
+\begin{solution}
+No: rank $2$ and nullity $2$ add to $4 \ne 3$, and rank $1$ with nullity $1$
+adds to $2 \ne 3$. (For $2\times 2$ matrices, a line as both is possible:
+see the Challenge exercises.)
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Show that if a linear system has two different solutions, it has infinitely
+many.
+\begin{solution}
+If $A\vec x_1 = A\vec x_2 = \vec v$ with $\vec x_1 \ne \vec x_2$, then
+$\vec n = \vec x_2 - \vec x_1 \ne \vec 0$ is in the null space, and so is every
+$t\vec n$. By Theorem~\ref{thm:solutions}, every $\vec x_1 + t\vec n$ is a
+solution, and these are different for different $t$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+For the floor projection $P(x, y, z) = (x, y, 0)$, find the column space and
+the null space, and explain geometrically why $P$ has no inverse.
+\begin{solution}
+The column space is the floor, the plane $z = 0$; the null space is the
+$z$ axis. Every vertical line is sent to a single point of the floor, so the
+height of the original point is lost and cannot be recovered: rank $2$,
+nullity $1$, $\det P = 0$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Challenge}
+
+\begin{exercise}
+Show that $N = \begin{bmatrix} 0 & 1 \\ 0 & 0\end{bmatrix}$ has
+$N^2 = 0$ and that its column space equals its null space. Prove that every
+nonzero $2\times 2$ matrix with $N^2 = 0$ has this property.
+\begin{solution}
+$N$ sends $\hat\imath\mapsto\vec 0$ and $\hat\jmath\mapsto\hat\imath$; doing it
+twice sends everything to $\vec 0$. Column space and null space are both the
+$x$ axis. In general, $N^2 = 0$ means $N(N\vec x) = \vec 0$, so the column space
+lies inside the null space. Since $N \ne 0$, the rank is at least $1$; by
+rank--nullity, $\operatorname{rank} + \operatorname{nullity} = 2$ with
+$\operatorname{rank}\le\operatorname{nullity}$, so both are $1$, and a line
+inside a line is that line.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+For which $k$ is $A = \begin{bmatrix} 1 & k \\ k & 4\end{bmatrix}$ not
+invertible? For each such $k$, describe the solutions of
+$A\vec x = (1, 2)$.
+\begin{solution}
+$\det A = 4 - k^2 = 0$ for $k = \pm 2$. For $k = 2$ the column space is the
+line through $(1, 2)$, which contains $\vec v$; the equations reduce to
+$x + 2y = 1$, so the solutions are $(1, 0) + t(-2, 1)$. For $k = -2$ the
+column space is the line through $(1, -2)$, which does not contain $(1, 2)$:
+there are no solutions.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Suppose $A$ and $B$ are $n\times n$ matrices with $AB = I$. Prove that
+$BA = I$ as well, so a one-sided inverse of a square matrix is automatically
+two-sided.
+\begin{hint}
+Use the product rule for determinants.
+\end{hint}
+\begin{solution}
+$\det A\,\det B = \det I = 1$, so $\det A \ne 0$ and $A$ has an inverse
+$A^{-1}$. Then $B = (A^{-1}A)B = A^{-1}(AB) = A^{-1}$, and so
+$BA = A^{-1}A = I$.
+\end{solution}
+\end{exercise}
 
 \end{document}
