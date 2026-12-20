@@ -476,3 +476,57 @@ though in that top right corner's case it's actually negative sine.
 
 18:58.680 --> 19:03.380
 So what we get from the computation is exactly the rotation matrix we had from before.
+
+19:07.160 --> 19:09.220
+To me, this is extremely beautiful.
+
+19:09.680 --> 19:14.800
+We have two completely different ways of reasoning about the same system, and they give us the same answer.
+
+19:15.480 --> 19:22.670
+It's reassuring that they do, but it's wild just how different the mode of thought is when you're chugging through this polynomial versus when you're
+
+19:22.670 --> 19:26.820
+geometrically reasoning about what a velocity perpendicular to a position must imply.
+
+19:27.720 --> 19:34.320
+Hopefully the fact that these line up inspires a little confidence in the claim that matrix exponents really do solve systems like this.
+
+19:35.340 --> 19:42.780
+This explains the computation we saw at the start, by the way, with the matrix that had negative pi and pi off the diagonals, producing the negative identity.
+
+19:43.560 --> 19:49.610
+This expression is exponentiating a 90 degree rotation matrix times pi, which is another way to describe what the Romeo-Juliet setup does after pi units of time.
+
+19:54.040 --> 20:01.680
+As we now know, that has the effect of rotating everything 180 degrees in this state space, which is the same as multiplying by negative 1.
+
+20:03.060 --> 20:08.980
+Also, for any of you familiar with imaginary number exponents, this particular example is ringing a ton of bells.
+
+20:09.360 --> 20:11.000
+It is 100% analogous.
+
+20:11.840 --> 20:19.000
+In fact, we could have framed the entire example where Romeo and Juliet's feelings were packaged into a complex number, and the rate of change of that complex number would
+
+20:20.587 --> 20:25.000
+have been i times itself, since multiplication by i also acts like a 90 degree rotation.
+
+20:25.840 --> 20:33.680
+The same exact line of reasoning, both analytic and geometric, would have led to this whole idea that e to the power i t describes rotation.
+
+20:34.460 --> 20:43.220
+These are actually two of many different examples throughout math and physics when you find yourself exponentiating some object which acts as a 90 degree rotation times time.
+
+20:43.980 --> 20:48.000
+It shows up with quaternions or many of the matrices that pop up in quantum mechanics.
+
+20:48.720 --> 20:55.978
+In all of these cases, we have this really neat general idea that if you take some operation that rotates 90 degrees in some plane,
+
+20:55.978 --> 21:04.510
+often it's a plane in some high dimensional space that we can't visualize, then what we get by exponentiating that operation times time is something that
+
+21:04.510 --> 21:07.280
+generates all other rotations in that same plane.
