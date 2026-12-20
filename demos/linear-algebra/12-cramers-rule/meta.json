@@ -2,8 +2,8 @@
   "title": "Cramer's rule, explained geometrically",
   "series": "linear-algebra",
   "order": 12,
-  "summary": "A coordinate of the unknown input is the area of a parallelogram; a matrix scales every area by its determinant, so each coordinate is a ratio of two determinants.",
-  "description": "On a grid, a matrix sends an unknown input to (3, 3); parallelograms built from a basis vector and the input change area by the determinant, giving the input's coordinates as ratios of determinants.",
+  "summary": "A coordinate of the unknown input is the signed area of a parallelogram; a matrix scales every area by its determinant, so each coordinate is a ratio of two determinants.",
+  "description": "A port of the video: a matrix sends a mystery input to a known output; the parallelogram of a basis vector and the input has signed area equal to a coordinate, every area scales by det(A), so each coordinate is a ratio of determinants.",
   "level": "intermediate",
   "sources": [
     {
@@ -16,6 +16,7 @@
     "url": "https://www.youtube.com/watch?v=jBsC34PxzoM"
   },
   "thumbnail": {
-    "time": 15.5
-  }
+    "time": 570
+  },
+  "narration": "video"
 }
