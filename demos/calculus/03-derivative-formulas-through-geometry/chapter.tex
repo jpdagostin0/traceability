@@ -28,8 +28,8 @@ approaches. This chapter computes it for the basic functions out of which
 almost every formula is built: powers $x^n$, the reciprocal $1/x$, the square
 root, the sine and the cosine. These are the functions that describe the
 world: oscillating springs, pendulums, alternating currents and sound waves
-are sines and cosines, areas and volumes are powers, and the next two
-chapters add exponentials and the rules for combining functions.
+are sines and cosines, areas and volumes are powers. The next two chapters
+add the rules for combining functions and the exponentials.
 
 The derivatives below usually appear as a table to memorise:
 $\frac{d}{dx}x^n = nx^{n-1}$, $\frac{d}{dx}\sin x = \cos x$,
@@ -273,7 +273,7 @@ factor (Figure~\ref{fig:expansion}):
   \pview[time=600, width=0.8]
   \caption{The nudged output $(x + dx)^n$ as a product of $n$ factors:
     $x^n$, plus $n$ terms with a single $dx$ that add to $nx^{n-1}\,dx$,
-    plus a multiple of $dx^2$.}
+    plus a multiple of $(dx)^2$.}
   \label{fig:expansion}
 \end{figure}
 
@@ -294,8 +294,8 @@ $2.001^4 - 16 = 0.032024008\ldots$, the extra $0.000024$ coming from the
 terms with $(dx)^2$ and higher.
 \end{example}
 
-Two consequences are worth stating now, although their general form
-belongs to Chapter~4. A constant factor passes through: a nudge changes
+Two consequences are worth stating now; their general form is in
+Chapter~4. A constant factor passes through: a nudge changes
 $c\,x^n$ by $c$ times the change of $x^n$, so
 $\frac{d}{dx}(c\,x^n) = cn\,x^{n-1}$. And changes of a sum add, so a
 polynomial is differentiated term by term:
