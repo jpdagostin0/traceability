@@ -287,6 +287,8 @@ fn estimate(text: &str) -> TextShape {
                 }
                 let hides = match name.as_str() {
                     "phantom" => true,
+                    // Style switches (`m.Tex` starts with `\\displaystyle`) draw nothing.
+                    "displaystyle" | "textstyle" | "scriptstyle" | "scriptscriptstyle" => false,
                     "textcolor" if chars.peek() == Some(&'{') => {
                         let color: String =
                             chars.by_ref().skip(1).take_while(|&c| c != '}').collect();

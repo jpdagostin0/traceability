@@ -14,7 +14,7 @@ local OM = C.col(m.YELLOW, '\\omega')
 local function vector_symbol(a, b) return C.get_vector_symbol(a, b):scale(0.9) end
 
 local function system(t1, t2)
-  local g = m.VGroup(m.Tex('{d \\over dt}', { display = true }), vector_symbol(t1 .. '(t)', t2 .. '(t)'), m.Tex('='),
+  local g = m.VGroup(m.Tex('{d \\over dt}'), vector_symbol(t1 .. '(t)', t2 .. '(t)'), m.Tex('='),
     vector_symbol(t2 .. '(t)', '-\\mu ' .. t2 .. '(t) - (g / L)\\sin\\big(' .. t1 .. '(t)\\big)'))
   g:arrange(m.RIGHT)
   return g

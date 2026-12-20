@@ -19,7 +19,7 @@ return function(scene)
   local vect = C.get_vector_symbol(x .. '(t)', y .. '(t)', z .. '(t)')
   local d_vect = C.get_vector_symbol('\\sigma\\big(' .. y .. '(t) - ' .. x .. '(t)\\big)',
     x .. '(t)\\big(\\rho - ' .. z .. '(t)\\big) - ' .. y .. '(t)', x .. '(t)' .. y .. '(t) - \\beta ' .. z .. '(t)')
-  local equation = m.VGroup(m.Tex('{d \\over dt}', { display = true }):scale(1.5), vect, m.Tex('='), d_vect)
+  local equation = m.VGroup(m.Tex('{d \\over dt}'):scale(1.5), vect, m.Tex('='), d_vect)
   equation:scale(0.8):arrange(m.RIGHT):to_edge(m.UP)
   local arrow = m.Vector(m.DOWN, { color = m.YELLOW }):next_to(equation, m.DOWN)
   scene:add(equation)

@@ -104,9 +104,9 @@ return function(scene)
 
   -- RabbitFoxEquation: the Lotka-Volterra equations.
   local eqs = m.Tex('{d' .. C.col(RABBIT_COLOR, 'R') .. ' \\over dt} = ' .. C.col(RABBIT_COLOR, 'R') ..
-    ' \\cdot (\\alpha - \\beta ' .. C.col(FOX_COLOR, 'F') .. ')', { display = true })
+    ' \\cdot (\\alpha - \\beta ' .. C.col(FOX_COLOR, 'F') .. ')')
   local eqs2 = m.Tex('{d' .. C.col(FOX_COLOR, 'F') .. ' \\over dt} = ' .. C.col(FOX_COLOR, 'F') ..
-    ' \\cdot (\\delta ' .. C.col(RABBIT_COLOR, 'R') .. ' - \\gamma)', { display = true })
+    ' \\cdot (\\delta ' .. C.col(RABBIT_COLOR, 'R') .. ' - \\gamma)')
   local equations = m.VGroup(eqs, eqs2):arrange(m.DOWN, m.LARGE_BUFF)
   equations:add_background_rectangle({ opacity = 0.85, buff = 0.3 })
   equations:to_edge(m.DOWN, 0.6)

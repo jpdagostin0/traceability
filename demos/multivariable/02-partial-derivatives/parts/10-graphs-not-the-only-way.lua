@@ -10,7 +10,7 @@ local G = require 'parts.graph'
 
 return function(scene)
   scene:section('One way to read the ratio', { source = 387 })
-  local ratio = G.hud('{\\partial f \\over \\partial y}', { display = true, font_size = 48 })
+  local ratio = G.hud('{\\partial f \\over \\partial y}', { font_size = 48 })
   -- Under the result card, clear of the graph.
   ratio:next_to(G.py_card, m.DOWN, m.MED_LARGE_BUFF):align_to(G.py_card, m.LEFT)
   ratio:add_background_rectangle()

@@ -970,7 +970,7 @@ fn matrices_lay_out_entries_between_brackets_like_manim() {
     assert_eq!(logs[4], "0.000 0.000");
     assert_eq!(logs[5], "3\t1");
     assert_eq!(logs[6], "true");
-    assert_eq!(logs[7], "-1\t$-1$\t$0.2$\ttrue");
+    assert_eq!(logs[7], "-1\t$\\displaystyle -1$\t$\\displaystyle 0.2$\ttrue");
     assert_eq!(logs[8], "true\ttrue");
     assert_eq!(logs[9], "0.500");
 }

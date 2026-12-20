@@ -11,8 +11,8 @@ return function(scene)
   scene:section('A system of differential equations', { source = 484 })
   scene:clear()
   -- Setup equations
-  local equations = m.VGroup(m.Tex('{dx \\over dt}', '=', '-', 'y(t)', { display = true }),
-    m.Tex('{dy \\over dt}', '=', 'x(t)', { display = true }))
+  local equations = m.VGroup(m.Tex('{dx \\over dt}', '=', '-', 'y(t)'),
+    m.Tex('{dy \\over dt}', '=', 'x(t)'))
   equations:arrange(m.RIGHT, m.LARGE_BUFF)
   equations:to_edge(m.UP, 1.5)
   local eq_rect = m.SurroundingRectangle(equations, { stroke_width = 2, buff = 0.25 })

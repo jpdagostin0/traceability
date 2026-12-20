@@ -51,7 +51,7 @@ return function(scene)
   local unit_tex = '\\left({' .. x2 .. ' - ' .. x1 .. ' \\over ||' .. x2 .. ' - ' .. x1 .. '||}\\right)'
   local inverse_tex = '\\left({1 \\over ||' .. x2 .. ' - ' .. x1 .. '||^2}\\right)'
   local law = m.Tex('F_1 = ' .. C.col(m.BLUE_C, 'm_1') .. C.col(m.YELLOW, A1), '=',
-    'G ' .. C.col(m.BLUE_C, 'm_1') .. C.col(brown, 'm_2'), unit_tex, inverse_tex, { display = true })
+    'G ' .. C.col(m.BLUE_C, 'm_1') .. C.col(brown, 'm_2'), unit_tex, inverse_tex)
   local law_width = law:get_width()
   law:set_width(math.min(law_width, 13)):to_edge(m.UP)
   local law_scale = law_width > 0 and law:get_width() / law_width or 1
@@ -84,14 +84,14 @@ return function(scene)
 
   -- Position derivative
   scene:section('Velocity and acceleration', { source = 277 })
-  local x_deriv = m.Tex('{d' .. x1 .. ' \\over dt}', '=', C.col(m.RED, V1), { display = true }):to_corner(m.UL)
-  local v_deriv = m.Tex('{d' .. C.col(m.RED, V1) .. ' \\over dt}', '=', { display = true })
+  local x_deriv = m.Tex('{d' .. x1 .. ' \\over dt}', '=', C.col(m.RED, V1)):to_corner(m.UL)
+  local v_deriv = m.Tex('{d' .. C.col(m.RED, V1) .. ' \\over dt}', '=')
   -- Make way (law.target): "F_1 = m_1" and the first m_1 fade, the rest
   -- closes up at the right edge as a_1 = G m_2 (...)(...), and v_deriv
   -- goes left of a_1. Whole Tex pieces, so braces and v_deriv see real ink.
-  local head = m.Tex(C.col(m.YELLOW, A1), '=', 'G' .. C.col(brown, 'm_2'), { display = true }):scale(law_scale)
-  local unit = m.Tex(unit_tex, { display = true }):scale(law_scale)
-  local inverse = m.Tex(inverse_tex, { display = true }):scale(law_scale)
+  local head = m.Tex(C.col(m.YELLOW, A1), '=', 'G' .. C.col(brown, 'm_2')):scale(law_scale)
+  local unit = m.Tex(unit_tex):scale(law_scale)
+  local inverse = m.Tex(inverse_tex):scale(law_scale)
   local row = m.VGroup(head, unit, inverse):arrange(m.RIGHT, 0.08)
   row:move_to(law, m.UP):to_edge(m.RIGHT)
   local brace_targets = m.VGroup(m.Brace(unit, m.DOWN), m.Brace(inverse, m.DOWN))

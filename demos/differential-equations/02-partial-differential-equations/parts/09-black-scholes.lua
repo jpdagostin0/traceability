@@ -16,7 +16,7 @@ return function(scene)
   title:next_to(m.UP * 2, m.UP)
   local equation = m.Tex('{\\partial V \\over \\partial t} + \\frac{1}{2} \\sigma^2 S^2 '
     .. '{\\partial^2 V \\over \\partial S^2} + rS {\\partial V \\over \\partial S} - rV = 0',
-    { display = true, font_size = 38 })
+    { font_size = 38 })
   equation:next_to(title, m.DOWN)
 
   local axes = m.Axes({ x_range = { -1, 20, 1 }, y_range = { 0, 10, 1 }, x_length = 10.5, y_length = 4 })

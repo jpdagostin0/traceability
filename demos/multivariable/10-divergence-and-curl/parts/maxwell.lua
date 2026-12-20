@@ -33,7 +33,7 @@ function X.build()
     '\\text{curl} \\, \\textbf{E} = -{\\partial \\textbf{B} \\over \\partial t}',
     '\\text{curl} \\, \\textbf{B} = \\mu_0 \\left( \\textbf{J} + \\varepsilon_0 {\\partial \\textbf{E} \\over \\partial t} \\right)',
   }) do
-    equations:add(m.Tex(colored(tex), { display = true }))
+    equations:add(m.Tex(colored(tex)))
   end
   equations:arrange(m.DOWN, m.MED_LARGE_BUFF)
   for _, eq in ipairs(equations.submobjects) do eq:align_to(equations, m.LEFT) end

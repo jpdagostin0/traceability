@@ -324,7 +324,7 @@ return function(scene)
 
   -- Show all cylinders
   scene:section('Add up every shell', { source = 461 })
-  local ikw = { font_size = 35, display = true }
+  local ikw = { font_size = 35 }
   local integral = C.row(C.ctex('\\int_0^\\infty', ikw), C.ctex('2 \\pi {r}', ikw), C.ctex('\\cdot e^{-{r}^2}', ikw),
     C.ctex('d{r}', ikw))
   integral:fix_in_frame():to_corner(m.UL)

@@ -28,7 +28,7 @@ end
 
 --- Where the fraction's first bar is: below the top "1".
 local function first_bar_y(frac)
-  local one = m.Tex('1', { display = true }):scale(frac.scale_factor or 1)
+  local one = m.Tex('1'):scale(frac.scale_factor or 1)
   return frac:get_top()[2] - one:get_height() - 0.08 * (frac.scale_factor or 1)
 end
 P.first_bar_y = first_bar_y
@@ -71,7 +71,7 @@ function P.set_equal_to_x(s)
   local scene, frac, morty, friend = s.scene, s.frac, s.morty, s.friend
   local k = frac.scale_factor or 1
   -- The inner fraction: everything under the first bar, after "1 +".
-  local one_plus = m.Tex('1+', { display = true }):scale(k)
+  local one_plus = m.Tex('1+'):scale(k)
   local bar_y = first_bar_y(frac)
   local left = frac:get_left()[1] + one_plus:get_width()
   local inner_rect = m.Rectangle({ width = math.max(0.1, frac:get_right()[1] - left + 0.1),
@@ -86,7 +86,7 @@ function P.set_equal_to_x(s)
   local new_x = m.Tex('x', { color = m.YELLOW }):scale(1.3)
   new_x:move_to(m.vec(left + 0.4, bar_y - 0.45, 0))
   local fixed_point_words = m.VGroup(m.TexText('Fixed point of'),
-    m.Tex('f(', 'x', ') = 1 + \\frac{1}{', 'x', '}', { display = true }))
+    m.Tex('f(', 'x', ') = 1 + \\frac{1}{', 'x', '}'))
   fixed_point_words[2][2]:set_color(m.YELLOW)
   fixed_point_words[2][4]:set_color(m.YELLOW)
   fixed_point_words:arrange(m.DOWN)
@@ -101,7 +101,7 @@ function P.set_equal_to_x(s)
   scene:play(inner:animate():scale(0.75):center():to_edge(m.LEFT),
     m.TransformFromCopy(x, new_x, { path_arc = -math.pi / 2 }))
   scene:wait()
-  local collapsed = m.Tex('1 + {1 \\over', 'x', '}', { display = true })
+  local collapsed = m.Tex('1 + {1 \\over', 'x', '}')
   collapsed:scale(k)
   collapsed[2]:set_color(m.YELLOW)
   collapsed:next_to(equals, m.LEFT)

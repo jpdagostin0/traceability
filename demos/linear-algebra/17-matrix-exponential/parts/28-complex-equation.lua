@@ -17,7 +17,7 @@ return function(scene)
   scene:clear()
   -- Equation
   local equation = m.Tex('\\frac{d}{dt}', '\\Big[', 'x(t)', '+', 'i', 'y(t)', '\\Big]', '=', 'i', '\\cdot', '\\Big[',
-    'x(t)', '+', 'i', 'y(t)', '\\Big]', { display = true })
+    'x(t)', '+', 'i', 'y(t)', '\\Big]')
   for _, i in ipairs({ 3, 12 }) do equation[i]:set_color(m.BLUE_B) end
   for _, i in ipairs({ 6, 15 }) do equation[i]:set_color(m.BLUE_D) end
   for _, i in ipairs({ 5, 9, 14 }) do equation[i]:set_color(m.RED) end

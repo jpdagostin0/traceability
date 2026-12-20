@@ -9,7 +9,7 @@ local m = require 'manim'
 return function(scene)
   scene:section('Try it on a calculator', { source = 487 })
   scene:clear()
-  local title = m.VGroup(m.Tex('f(x)'), m.Tex('='), m.Tex('1 + {1 \\over x}', { display = true }))
+  local title = m.VGroup(m.Tex('f(x)'), m.Tex('='), m.Tex('1 + {1 \\over x}'))
   title:arrange(m.RIGHT)
   title:to_corner(m.UL)
   title:set_color(m.YELLOW)

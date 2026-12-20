@@ -46,12 +46,11 @@ function C.tex(...)
   return m.Tex(unpack(args))
 end
 
---- Display-style `C.tex`.
+--- `C.tex` (display style, as every `m.Tex` now).
 function C.dtex(...)
   local args = { ... }
   local opts = {}
   if type(args[#args]) == 'table' then opts = table.remove(args) end
-  opts.display = true
   args[#args + 1] = opts
   return C.tex(unpack(args))
 end

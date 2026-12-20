@@ -152,7 +152,7 @@ function Gn.damped_spring_s_plane(scene)
     local r1, r2 = roots()
     return m.VGroup(m.GlowDot(plane:n2p(r1[1], r1[2])), m.GlowDot(plane:n2p(r2[1], r2[2])))
   end)
-  local equation = m.Tex(C.c(m.YELLOW, 's') .. ' = {-\\mu \\pm \\sqrt{\\mu^2 - 4mk} \\over 2m}', { display = true, font_size = 36 })
+  local equation = m.Tex(C.c(m.YELLOW, 's') .. ' = {-\\mu \\pm \\sqrt{\\mu^2 - 4mk} \\over 2m}', { font_size = 36 })
   equation:to_corner(m.UL, 0.4):shift(m.DOWN * 2)
   local s_point = equation:get_right() + m.RIGHT * 0.1
   local lines = m.always_redraw(function()

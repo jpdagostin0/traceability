@@ -16,9 +16,9 @@ return function(scene)
   title:to_edge(m.UP)
   scene:add(title)
   local original_equation = m.Tex('i\\hbar', '\\frac{\\partial}{\\partial t}', '|\\psi \\rangle', '=', '{H}',
-    '|\\psi \\rangle', { display = true })
+    '|\\psi \\rangle')
   local equation = m.Tex('\\frac{\\partial}{\\partial t}', '|\\psi \\rangle', '=', '\\frac{1}{i\\hbar}', '{H}',
-    '|\\psi \\rangle', { display = true })
+    '|\\psi \\rangle')
   original_equation:scale(1.5)
   equation:scale(1.5)
   original_equation[5]:set_color(m.GREY_A)

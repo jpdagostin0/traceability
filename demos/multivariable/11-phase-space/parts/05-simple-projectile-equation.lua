@@ -76,7 +76,7 @@ return function(scene)
     return m.Arrow(base, base + m.UP * unit * v_func(t), { buff = 0, color = m.RED })
   end
   local v_arrow = m.always_redraw(function() return v_vect(ball_point) end)
-  local v_label_tex = { m.Tex('{d' .. C.col(m.BLUE, 'y') .. ' \\over dt}(t)', { display = true }):scale(0.8),
+  local v_label_tex = { m.Tex('{d' .. C.col(m.BLUE, 'y') .. ' \\over dt}(t)'):scale(0.8),
     m.Tex(C.col(m.RED, '\\dot y') .. '(t)') }
   local v_state = { switch = math.huge }
   local v_brace = m.always_redraw(function()
@@ -95,7 +95,7 @@ return function(scene)
     return partial(v_func, m.RED, 2, t)
   end)
   local a_len = unit * G
-  local a_labels = { m.Tex('{d^2' .. C.col(m.BLUE, 'y') .. ' \\over dt^2}(t)', { display = true }):scale(0.8),
+  local a_labels = { m.Tex('{d^2' .. C.col(m.BLUE, 'y') .. ' \\over dt^2}(t)'):scale(0.8),
     m.Tex(C.col(m.YELLOW, '\\ddot y') .. '(t)') }
   local a_state = { switch = math.huge }
   local a_vect = m.always_redraw(function()

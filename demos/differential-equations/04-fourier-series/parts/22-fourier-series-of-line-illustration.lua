@@ -27,7 +27,7 @@ return function(scene)
   local target = axes2:plot(function(x) return 1 - 2 * x end):set_stroke(m.YELLOW, 3)
   local function nth(n, x) return 8 / PI ^ 2 / n ^ 2 * cos(PI * n * x) end
   local sum_tex = m.Tex('\\frac{8}{\\pi^2} \\Big( \\frac{\\cos(\\pi x)}{1^2} + \\frac{\\cos(3\\pi x)}{3^2} + '
-    .. '\\frac{\\cos(5\\pi x)}{5^2} + \\cdots \\Big)', { display = true }):scale(0.75)
+    .. '\\frac{\\cos(5\\pi x)}{5^2} + \\cdots \\Big)'):scale(0.75)
   sum_tex:next_to(axes1, m.DOWN, m.LARGE_BUFF):shift(m.RIGHT)
   local target_tex = m.Tex('1 - 2x'):scale(1.5)
   target_tex:next_to(axes2, m.DOWN):set_y(sum_tex:get_y())

@@ -36,7 +36,7 @@ function A.setup(scene, config)
 end
 
 function A.add_function_title(s)
-  local title = m.Tex('f(x)', '=', '1 +', '\\frac{1}{x}', { display = true })
+  local title = m.Tex('f(x)', '=', '1 +', '\\frac{1}{x}')
   title:to_edge(m.UP)
   s.scene:add(title)
   s.title = title
@@ -64,7 +64,7 @@ function A.show_arrows(s, sample_points)
   local alt_arrows = arrows_for(s, sample_points, function(x) return 1 / x end)
   -- A backing over "1 +", sized from the part on its own.
   local one_plus = s.title[3]
-  local probe = m.Tex('1 +', { display = true })
+  local probe = m.Tex('1 +')
   local one_plus_rect = m.Rectangle({ width = probe:get_width() + 0.2, height = probe:get_height() + 0.2,
     stroke_width = 0, fill_color = m.BLACK, fill_opacity = 0.8 })
   one_plus_rect:move_to(one_plus:get_center())
@@ -158,7 +158,7 @@ function A.zoom_in_on_phi(s)
   s.phi_tick:set_z_index(51)
   s.zcbr_group[#s.zcbr_group + 1] = s.phi_tick
   local title = s.title
-  local deriv_lhs = m.Tex('\\left|\\frac{df}{dx}(\\textcolor{yellow}{\\varphi})\\right|', { display = true })
+  local deriv_lhs = m.Tex('\\left|\\frac{df}{dx}(\\textcolor{yellow}{\\varphi})\\right|')
   local deriv_rhs = m.Tex('< 1')
   local approx_value = m.Tex(string.format('\\approx |%.2f|', -1 / PHI ^ 2))
   -- Centred in the strip left free by the title and the display, shrunk
@@ -196,7 +196,7 @@ function A.zoom_in_on_phi_bro(s)
   local local_sample_dots = NT.get_local_sample_dots(s, PHI_BRO)
   local values = { -0.65, -0.6, -0.55 }
   local deriv_text = m.Tex('\\left| \\frac{df}{dx}\\left(\\frac{-1}{\\varphi}\\right) \\right|',
-    string.format('\\approx |%.2f|', -1 / PHI_BRO ^ 2), '> 1', { display = true })
+    string.format('\\approx |%.2f|', -1 / PHI_BRO ^ 2), '> 1')
   local left, right = strip(s)
   if deriv_text:get_width() > right - left then deriv_text:set_width(right - left) end
   deriv_text:move_to(s.title_home)

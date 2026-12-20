@@ -61,7 +61,7 @@ function G.from_guess_to_laplace(scene)
   scene:play(m.LaggedStart(m.Create(guess_rect), m.FadeIn(guess_words, { lag_ratio = 0.1 }),
     m.Create(exp_rect), m.FadeIn(exp_words, { lag_ratio = 0.1 }), { lag_ratio = 0.25 }))
   scene:wait(3)
-  local laplace = m.Tex('\\int_0^\\infty x(t) e^{-' .. y('s') .. 't} dt', { font_size = 72, display = true })
+  local laplace = m.Tex('\\int_0^\\infty x(t) e^{-' .. y('s') .. 't} dt', { font_size = 72 })
   laplace:move_to(strategy[2])
   scene:play(m.FadeOut(m.VGroup(strategy[2][1], guess_rect, guess_words), { shift = m.DOWN }),
     m.FadeOut(strategy[1]), m.FadeOut(m.VGroup(exp_rect, exp_words), { shift = m.LEFT * 0.5 }),
@@ -108,7 +108,7 @@ function G.solve_for_s(scene)
   scene:section('Factor out e^{st}', { source = 831 })
   local eq4 = C.row({ est, '\\left( m' .. y('s') .. '^2 + \\mu ' .. y('s') .. ' + k \\right) = 0' })
   local eq5 = m.Tex('m' .. y('s') .. '^2 + \\mu ' .. y('s') .. ' + k', '= 0')
-  local eq6 = m.Tex(y('s') .. ' = {-\\mu \\pm \\sqrt{\\mu^2 - 4mk} \\over 2m}', { display = true })
+  local eq6 = m.Tex(y('s') .. ' = {-\\mu \\pm \\sqrt{\\mu^2 - 4mk} \\over 2m}')
   local lines = m.VGroup(eq4, eq5, eq6):arrange(m.DOWN, m.LARGE_BUFF, { aligned_edge = m.LEFT })
   lines:move_to(eq3, m.UL)
   scene:play(m.TransformMatchingTex(eq3, eq4, { path_arc = 30 * C.DEG, run_time = 1.5 }))

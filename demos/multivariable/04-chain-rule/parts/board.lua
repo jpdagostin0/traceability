@@ -34,7 +34,7 @@ function B.row(items, opts)
   for _, item in ipairs(items) do
     local tex, color = item, nil
     if type(item) == 'table' then tex, color = item[1], item[2] end
-    group:add(m.Tex(tex, { display = true, font_size = opts.font_size or 48, color = color or m.WHITE }))
+    group:add(m.Tex(tex, { font_size = opts.font_size or 48, color = color or m.WHITE }))
   end
   group:arrange(m.RIGHT, opts.buff or 0.15)
   return group

@@ -18,7 +18,7 @@ function CF.nested_one_plus_one_over_x(n_terms, bottom_term, opts)
   opts = opts or {}
   bottom_term = bottom_term or 'x'
   local tex = string.rep('1+ {1 \\over ', n_terms) .. bottom_term .. string.rep('}', n_terms)
-  local mob = m.Tex(tex, { display = true, font_size = opts.font_size, color = opts.color })
+  local mob = m.Tex(tex, { font_size = opts.font_size, color = opts.color })
   mob.n_terms = n_terms
   mob.tex = tex
   return mob

@@ -26,7 +26,7 @@ fn only_the_over_part_draws_the_bar() {
     };
     for (i, text) in logs.iter().enumerate() {
         assert!(
-            text.starts_with(&format!("${}", bar_group(i == 4))),
+            text.starts_with(&format!("$\\displaystyle {}", bar_group(i == 4))),
             "{i}: {text}"
         );
         assert!(text.ends_with("}}$"), "{text}");
@@ -47,18 +47,18 @@ fn top_level_over_wraps_the_whole_expression() {
         print(m.Tex('a', '=', 'b')[1].text)
     "#);
     assert!(
-        logs[0].starts_with("$\\textcolor{transparent}{"),
+        logs[0].starts_with("$\\displaystyle \\textcolor{transparent}{"),
         "{}",
         logs[0]
     );
     assert!(
-        logs[1].starts_with("$\\textcolor{currentColor}{"),
+        logs[1].starts_with("$\\displaystyle \\textcolor{currentColor}{"),
         "{}",
         logs[1]
     );
     assert_eq!(
         logs[3],
-        "$\\textcolor{currentColor}{a} \\textcolor{transparent}{=} \\textcolor{transparent}{b}$"
+        "$\\displaystyle \\textcolor{currentColor}{a} \\textcolor{transparent}{=} \\textcolor{transparent}{b}$"
     );
 }
 

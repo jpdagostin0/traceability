@@ -20,7 +20,7 @@ return function(scene)
   scene:add(graph)
   -- add_series
   local series = m.Tex('\\ln(x) \\rightarrow', '(x-1)', '-', '\\frac{(x-1)^2}{2}', '+', '\\frac{(x-1)^3}{3}', '-',
-    '\\frac{(x-1)^4}{4}', '+', '\\cdots', { display = true })
+    '\\frac{(x-1)^4}{4}', '+', '\\cdots')
   local lhs = m.VGroup()
   for i = 2, 10 do lhs:add(series[i]) end
   for n = 1, 4 do lhs[2 * n - 1]:set_color(p.colors[n + 1]) end

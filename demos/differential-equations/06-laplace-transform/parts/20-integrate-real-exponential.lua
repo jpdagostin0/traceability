@@ -15,7 +15,7 @@ return function(scene)
   L.flat(scene)
   local s = m.ValueTracker(1)
   local function f(t) return math.exp(-s:get_value() * t) end
-  local integral = L.tex('\\int_0^\\infty e^{-{s}t} dt', { font_size = 54, display = true }):set_x(1):to_edge(m.UP)
+  local integral = L.tex('\\int_0^\\infty e^{-{s}t} dt', { font_size = 54 }):set_x(1):to_edge(m.UP)
   local axes = m.Axes({ x_range = { 0, 15, 0.25 }, y_range = { 0, 1, 0.25 }, x_length = 60, y_length = 4,
     axis_config = { include_tip = false, stroke_width = 2 } })
   axes:shift(m.vec(-6.1, -3.0, 0) - axes:c2p(0, 0))
@@ -54,8 +54,8 @@ return function(scene)
   scene:wait()
   -- s = 1: area 1.
   scene:section('For s = 1 the area is 1', { source = 708 })
-  local simple = m.Tex('\\int_0^\\infty e^{-t} dt', { font_size = 48, display = true }):move_to(integral)
-  local anti = m.Tex('= \\big[-e^{-t}\\big]_0^\\infty', { font_size = 48, display = true }):next_to(simple, m.RIGHT)
+  local simple = m.Tex('\\int_0^\\infty e^{-t} dt', { font_size = 48 }):move_to(integral)
+  local anti = m.Tex('= \\big[-e^{-t}\\big]_0^\\infty', { font_size = 48 }):next_to(simple, m.RIGHT)
   local rhs = m.Tex('= 0 - (-1)', { font_size = 48 }):next_to(anti, m.RIGHT)
   -- The line starts at the integral (x = 1) as in the source, where
   -- MathJax's wider glyphs run past the frame's right edge: slide it left.
@@ -95,7 +95,7 @@ return function(scene)
   stretch:arrange(m.DOWN, m.MED_SMALL_BUFF):move_to(axes:c2p(0.5, 0.5) + m.vec(1.2, 0.3, 0))
   scene:play(m.FadeOut(simple), m.FadeIn(integral), m.FadeOut(eq_one), m.FadeOut(one))
   scene:play(m.ChangeValue(s, 5), m.FadeIn(stretch, { shift = 1.5 * m.LEFT }), m.FadeOut(arrow), { run_time = 8 })
-  local rhs_s = L.tex('= \\frac{1}{{s}}', { font_size = 60, display = true })
+  local rhs_s = L.tex('= \\frac{1}{{s}}', { font_size = 60 })
   scene:play(m.FadeOut(stretch), area_word:animate():move_to(axes:c2p(0.6, 0.33)), m.FadeOut(equals),
     m.FadeIn(rhs_s:next_to(axes:c2p(0.6, 0.33) + m.vec(0.7, 0, 0), m.RIGHT)), { run_time = 2 })
   -- s to zero: the area blows up.
@@ -127,7 +127,7 @@ return function(scene)
   local avg = (1 - math.exp(-s:get_value())) / s:get_value()
   local v_lines = m.VGroup(m.DashedLine(axes:c2p(0, 0), axes:c2p(0, 1.25), { stroke_width = 1 }),
     m.DashedLine(axes:c2p(1, 0), axes:c2p(1, 1.25), { stroke_width = 1 }))
-  local unit_int = L.tex('\\int_0^1 e^{-{s}t} dt', { font_size = 48, display = true }):move_to(v_lines, m.UP)
+  local unit_int = L.tex('\\int_0^1 e^{-{s}t} dt', { font_size = 48 }):move_to(v_lines, m.UP)
     :shift(0.6 * m.UP)
   local sv = s:get_value()
   local pile = L.area(axes, function(t) return math.exp(-sv * t) end, 0, 1)
@@ -175,7 +175,7 @@ return function(scene)
   for n = 1, 5 do
     local a = (math.exp(-sv * n) - math.exp(-sv * (n + 1))) / sv
     local vl = m.DashedLine(axes:c2p(n + 1, 0), axes:c2p(n + 1, 1.25), { stroke_width = 1 })
-    local ui = n < 5 and L.tex(string.format('\\int_%d^%d e^{-{s}t} dt', n, n + 1), { font_size = 40, display = true })
+    local ui = n < 5 and L.tex(string.format('\\int_%d^%d e^{-{s}t} dt', n, n + 1), { font_size = 40 })
       or m.Tex('\\cdots', { font_size = 90 })
     ui:move_to(m.vec(axes:c2p(n + 0.5, 0)[1], unit_int:get_y(), 0))
     local pl = L.area(axes, function() return a end, n, n + 1)
@@ -194,7 +194,7 @@ return function(scene)
     ints:add(ui)
   end
   local big_brace = m.Brace(ints, m.UP)
-  local whole = L.tex('\\int_0^\\infty e^{-{s}t} dt', { font_size = 90, display = true }):next_to(big_brace, m.UP, m.LARGE_BUFF)
+  local whole = L.tex('\\int_0^\\infty e^{-{s}t} dt', { font_size = 90 }):next_to(big_brace, m.UP, m.LARGE_BUFF)
   scene:play(m.GrowFromCenter(big_brace), m.FadeIn(whole))
   local hv = m.VGroup()
   for _, pl in ipairs(piles.submobjects) do

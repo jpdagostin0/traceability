@@ -14,7 +14,7 @@ local C = require 'parts.common'
 
 -- manim's t2c: {r}, {0} and {\\infty} in red.
 local function T(tex)
-  return C.ctex(tex, { font_size = 48, display = true },
+  return C.ctex(tex, { font_size = 48 },
     { ['{r}'] = '#FC6255', ['{0}'] = '#FC6255', ['{\\infty}'] = '#FC6255' })
 end
 
@@ -60,7 +60,7 @@ return function(scene)
   local anti = T('-e^{-{r}^2}')
   anti:next_to(integrand_rect, m.DOWN, 1.5):fix_in_frame()
   local arrow = m.Arrow(anti:get_top(), integrand_rect:get_bottom(), { color = m.YELLOW }):fix_in_frame()
-  local arrow_label = m.Tex('d \\over dr', { font_size = 48, display = true }):scale(0.75):next_to(arrow, m.RIGHT, m.MED_SMALL_BUFF):fix_in_frame()
+  local arrow_label = m.Tex('d \\over dr', { font_size = 48 }):scale(0.75):next_to(arrow, m.RIGHT, m.MED_SMALL_BUFF):fix_in_frame()
   scene:play(m.Create(integrand_rect), m.GrowArrow(arrow), m.FadeIn(arrow_label, { shift = m.UP }))
   scene:wait()
   scene:section('Its derivative', { source = 503 })

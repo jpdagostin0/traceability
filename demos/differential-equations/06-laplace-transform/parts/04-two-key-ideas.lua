@@ -15,7 +15,7 @@ return function(scene)
   local ideas = m.VGroup(
     m.VGroup(m.TexText('1)'), m.TexText('How to think about'), L.tex('e^{{s}{t}}', { font_size = 60 })),
     m.VGroup(m.TexText('2)'), m.TexText('Often, for functions in physics,'),
-      L.tex('f({t}) = \\sum_{n=1}^N c_n e^{s_n {t}}', { display = true }))
+      L.tex('f({t}) = \\sum_{n=1}^N c_n e^{s_n {t}}'))
   )
   for _, idea in ipairs(ideas.submobjects) do idea:arrange(m.RIGHT, 0.25) end
   ideas:arrange(m.DOWN, 1.0, { aligned_edge = m.LEFT })

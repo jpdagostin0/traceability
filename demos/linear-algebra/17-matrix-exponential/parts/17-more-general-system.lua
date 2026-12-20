@@ -11,7 +11,7 @@ return function(scene)
   scene:clear()
   local function row(v, a, b, c)
     local tex = m.Tex('{d' .. v .. ' \\over dt}', '=', a .. '\\cdot', 'x(t)', '+', b .. '\\cdot', 'y(t)', '+',
-      c .. '\\cdot', 'z(t)', { display = true })
+      c .. '\\cdot', 'z(t)')
     tex[4]:set_color(m.RED)
     tex[7]:set_color(m.GREEN)
     tex[10]:set_color(m.BLUE)

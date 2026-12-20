@@ -184,7 +184,7 @@ function T.d1_equation(opts)
   local G = m.interpolate_color(m.GREEN, m.GREEN, 0)
   local x, t = '{\\textcolor{' .. G .. '}{x}}', '{\\textcolor{' .. Y .. '}{t}}'
   return m.Tex('{\\partial T \\over \\partial ' .. t .. '}(' .. x .. ', ' .. t .. ') = \\alpha \\cdot '
-    .. '{\\partial^2 T \\over \\partial ' .. x .. '^2}(' .. x .. ', ' .. t .. ')', { display = true })
+    .. '{\\partial^2 T \\over \\partial ' .. x .. '^2}(' .. x .. ', ' .. t .. ')')
 end
 
 return T

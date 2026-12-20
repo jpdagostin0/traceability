@@ -20,7 +20,7 @@ local function hud_flash(mob)
 end
 
 -- get_d1_equation is display style (manim's align*).
-local D = { display = true }
+local D = {}
 
 -- EquationAboveSineAnalysis, played at its moment in the video.
 local function equation_above(scene)
@@ -66,8 +66,8 @@ return function(scene)
 
   -- show_derivatives (the camera moves 2 right; the formulas stay in frame)
   -- One Tex each: a multi-part Tex's edges are not its ink's (to_corner).
-  local deriv1 = A.tex('{\\partial {T} \\over \\partial {x}}({x}, 0) = \\cos\\left({x}\\right)', { display = true })
-  local deriv2 = A.tex('{\\partial^2 {T} \\over \\partial {x}^2}({x}, 0) = -\\sin\\left({x}\\right)', { display = true })
+  local deriv1 = A.tex('{\\partial {T} \\over \\partial {x}}({x}, 0) = \\cos\\left({x}\\right)')
+  local deriv2 = A.tex('{\\partial^2 {T} \\over \\partial {x}^2}({x}, 0) = -\\sin\\left({x}\\right)')
   deriv1:to_corner(m.UR)
   deriv2:next_to(deriv1, m.DOWN, 0.75, m.LEFT)
   -- World objects, as in manim: the camera's move brings them in.

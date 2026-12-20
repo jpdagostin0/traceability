@@ -14,7 +14,7 @@ return function(scene)
   local s0, s1, s2 = s[1], s[2], s[3]
   local morty = staging:get_teacher()
   scene:add(staging:get_pi_creatures())
-  local eq = m.Tex('{d \\over dt}', 'e^{rt}', '=', 'r', 'e^{rt}', { display = true })
+  local eq = m.Tex('{d \\over dt}', 'e^{rt}', '=', 'r', 'e^{rt}')
   eq[4]:set_color(m.TEAL)
   local bubble = s2:get_bubble(eq:copy():set_opacity(0), { kind = 'thought' })
   eq:move_to(bubble.content)

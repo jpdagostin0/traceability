@@ -15,7 +15,7 @@ return function(scene)
   local I = ctx.intro
   local F_group, randy = I.F_group, I.randy
   scene:add(I.laplace_word, I.transform_word, I.f_group, I.f_short, I.braces, I.right_arrow, F_group, randy)
-  local lt_def = L.row({ '\\int_0^\\infty', 'f({t})', 'e^{-{s}{t}}', 'd{t}' }, { font_size = 48, display = true, buff = 0.08 })
+  local lt_def = L.row({ '\\int_0^\\infty', 'f({t})', 'e^{-{s}{t}}', 'd{t}' }, { font_size = 48, buff = 0.08 })
   -- manim: at F(s)'s left; the taller integral goes under the mapsto arrow
   -- (it covered the arrow's tip and the F) and the braces grow around it.
   lt_def:next_to(F_group[3], m.DOWN, 0.1):align_to(F_group[4], m.LEFT)
@@ -79,7 +79,7 @@ return function(scene)
   end
   -- Plug in cos(t).
   scene:section('Plug in cos t', { source = 497 })
-  local cos_term = L.tex('\\cos({t})', { font_size = 48, display = true })
+  local cos_term = L.tex('\\cos({t})', { font_size = 48 })
   local frect = m.SurroundingRectangle(lt_def[2], { buff = 0.05, color = m.PINK, stroke_width = 2 })
   local circles = m.VGroup(m.Circle({ radius = 0.12, color = m.YELLOW, stroke_width = 1, fill_color = m.YELLOW, fill_opacity = 0.25 }):move_to(plane:n2p(0, 1)),
     m.Circle({ radius = 0.12, color = m.YELLOW, stroke_width = 1, fill_color = m.YELLOW, fill_opacity = 0.25 }):move_to(plane:n2p(0, -1)))

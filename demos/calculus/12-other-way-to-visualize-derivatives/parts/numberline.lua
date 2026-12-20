@@ -414,7 +414,7 @@ end
 --- df/dx(x) = rhs under the title, x and rhs in `color`.
 function NT.get_deriv_equation(s, x, rhs, color)
   color = color or m.RED
-  local eq = m.Tex('\\frac{df}{dx}(', tostring(x), ')', '=', tostring(rhs), { display = true })
+  local eq = m.Tex('\\frac{df}{dx}(', tostring(x), ')', '=', tostring(rhs))
   eq[2]:set_color(color)
   eq[5]:set_color(color)
   eq:next_to(s.title, m.DOWN, m.MED_LARGE_BUFF)

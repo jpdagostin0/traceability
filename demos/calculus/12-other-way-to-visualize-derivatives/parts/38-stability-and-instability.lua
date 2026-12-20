@@ -50,7 +50,7 @@ return function(scene)
   scene:section('The size of the derivative decides', { source = 758 })
   for k, char in ipairs({ '<', '>' }) do
     local label = k == 1 and stable_label or unstable_label
-    local deriv_label = m.Tex('\\big|', '\\frac{df}{dx}(', 'x', ')', '\\big|', char, '1', { display = true })
+    local deriv_label = m.Tex('\\big|', '\\frac{df}{dx}(', 'x', ')', '\\big|', char, '1')
     deriv_label[3]:set_color(m.YELLOW)
     deriv_label:next_to(label, m.UP)
     local dot_group = m.VGroup()

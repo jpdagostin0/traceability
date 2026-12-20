@@ -12,12 +12,11 @@ local SINE_COLOR, X_SQUARED_COLOR = m.BLUE, m.GREEN
 return function(scene)
   scene:section('Notice the pattern', { source = 730 })
   scene:clear()
-  local example = m.Tex('\\frac{d}{dx}', '\\sin(', 'x^2', ')', '=', '\\cos(', 'x^2', ')', '\\,2x',
-    { display = true })
+  local example = m.Tex('\\frac{d}{dx}', '\\sin(', 'x^2', ')', '=', '\\cos(', 'x^2', ')', '\\,2x')
   -- dg/dh and dh/dx stay whole fractions; their tops and bottoms (manim
   -- splits them) are found as halves of each fraction (see `half`).
   local general = m.Tex('\\frac{d}{dx}', 'g(', 'h(x)', ')', '=', '\\frac{dg}{dh}', '(', 'h(x)', ')',
-    '\\frac{dh}{dx}', '(x)', { display = true })
+    '\\frac{dh}{dx}', '(x)')
   example:to_edge(m.UP, m.LARGE_BUFF)
   example:shift(m.RIGHT)
   general:next_to(example, m.DOWN, 1.5 * m.LARGE_BUFF)

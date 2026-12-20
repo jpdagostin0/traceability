@@ -225,8 +225,7 @@ return function(scene)
 
   -- Write general form
   scene:section('The general form', { source = 607 })
-  local general_form = m.Tex('{d \\over dt}', '\\vec{\\textbf{v}}', '(t)', '=', '\\textbf{M}', '\\vec{\\textbf{v}}', '(t)',
-    { display = true })
+  local general_form = m.Tex('{d \\over dt}', '\\vec{\\textbf{v}}', '(t)', '=', '\\textbf{M}', '\\vec{\\textbf{v}}', '(t)')
   general_form[1]:set_color(m.RED_B)
   general_form[2]:set_color(m.GREY_B)
   general_form[6]:set_color(m.GREY_B)

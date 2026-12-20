@@ -14,7 +14,7 @@ return function(scene)
   scene:add(staging.creatures)
   -- One Tex: it is arranged in a row (multi-part edges are not their ink's).
   local eq = H.tex('{\\partial T \\over \\partial {t}}({x}, {t}) = \\alpha \\cdot '
-    .. '{\\partial^2 T \\over \\partial {x}^2}({x}, {t})', { display = true })
+    .. '{\\partial^2 T \\over \\partial {x}^2}({x}, {t})')
   local is_in = m.Tex('\\in'):scale(2)
   local words = m.TexText('Differential\\\\equations', { color = m.BLUE }):scale(1.5)
   local diffyq = m.VGroup(m.Brace(words, m.LEFT), words, m.Brace(words, m.RIGHT))

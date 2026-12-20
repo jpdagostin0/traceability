@@ -22,9 +22,8 @@ return function(scene)
   }
   local equations, variables, lhss, rhss = m.VGroup(), m.VGroup(), m.VGroup(), m.VGroup()
   for _, r in ipairs(rows) do
-    local lhs = m.Tex(col('\\frac{d^2 ' .. r[1] .. '}{dt^2}'), { display = true })
-    local rhs = m.Tex(col('= \\frac{' .. r[2] .. '}{' .. r[3] .. ' \\left((x_2 - x_1)^2 + (y_2 - y_1)^2\\right)^{3/2}}'),
-      { display = true })
+    local lhs = m.Tex(col('\\frac{d^2 ' .. r[1] .. '}{dt^2}'))
+    local rhs = m.Tex(col('= \\frac{' .. r[2] .. '}{' .. r[3] .. ' \\left((x_2 - x_1)^2 + (y_2 - y_1)^2\\right)^{3/2}}'))
     local eq = m.VGroup(lhs, rhs):arrange(m.RIGHT, 0.15)
     equations:add(eq)
     lhss:add(lhs)

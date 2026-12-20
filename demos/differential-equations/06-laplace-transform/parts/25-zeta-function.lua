@@ -15,7 +15,7 @@ return function(scene)
   card:set_height(4.5)
   card:shift(0.6 * m.DOWN)
   local formula = L.tex('\\frac{\\zeta\'({s})}{\\zeta({s})} = -\\sum_{p \\text{ prime}} \\sum_{k=1}^\\infty \\frac{\\ln p}{p^{k{s}}}',
-    { display = true, font_size = 44 }):to_edge(m.UP, m.MED_SMALL_BUFF)
+    { font_size = 44 }):to_edge(m.UP, m.MED_SMALL_BUFF)
   scene:play(m.FadeIn(card))
   scene:play(m.Write(formula))
   scene:wait(8)

@@ -61,7 +61,7 @@ function IG.run(scene, config, companion, final_wait)
     return m.VMobject(pts, { color = c.output_color, stroke_width = 4 })
   end)
 
-  local ode = m.Tex('{d \\over dt}', out .. '(t)', '=', c.k_tex, '\\cdot ' .. out .. '(t)', { display = true })
+  local ode = m.Tex('{d \\over dt}', out .. '(t)', '=', c.k_tex, '\\cdot ' .. out .. '(t)')
   ode:to_edge(m.UP)
   local exp_tex = m.Tex(out .. '(t) =', init, 'e^{' .. c.k_tex .. 't}')
   exp_tex:next_to(ode, m.DOWN, m.LARGE_BUFF)

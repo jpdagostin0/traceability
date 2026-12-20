@@ -400,6 +400,13 @@ local function split_by_map(strings, map)
   return out, colors
 end
 
+--- Whether `M.Tex` typesets `opts` in display style: manim's TexMobject
+--- (2015-2019) and manimgl's Tex both wrap the expression in `align*`.
+local function tex_display(opts)
+  if opts.display ~= nil then return opts.display end
+  return M.config.tex_display ~= false
+end
+
 --- TeX or text in parts: a group with one text mobject per string, laid out
 --- as the joined expression.
 local function tex_parts(strings, opts, text_mode)
@@ -419,13 +426,14 @@ local function tex_parts(strings, opts, text_mode)
   end
   if has_align then env = 'aligned' elseif has_break then env = 'gathered' end
   local size = (opts.font_size or 48) * font_unit()
-  local whole = compose(parts, true, env, opts.display)
+  local display = not text_mode and tex_display(opts)
+  local whole = compose(parts, true, env, display)
   local X0, Y0, X1, Y1 = pipeline.text.bounds(whole, size)
   local cx, cy = (X0 + X1) / 2, (Y0 + Y1) / 2
   local group = new_mobject('group')
   group.tex_string = table.concat(strings, separator)
   for k, src in ipairs(strings) do
-    local text = compose(parts, k, env, opts.display)
+    local text = compose(parts, k, env, display)
     local part = M.Text(text, { font_size = opts.font_size, color = colors[k] or opts.color, opacity = opts.opacity })
     local x0, y0, x1, y1 = pipeline.text.bounds(text, size)
     if x1 > x0 then
@@ -446,14 +454,16 @@ end
 --- `get_part_by_tex`, `set_color_by_tex`, and transforms between parts.
 --- Parts may split a group as manim's do (`'{dA', '\\over \\,', 'dx}'`);
 --- `\\`, `&` and `\over` at a part's top level are layout, and a part
---- starting with `^` or `_` is that script. `opts.display` typesets in
---- display style, as manim's align* does (full-size fractions and integrals).
+--- starting with `^` or `_` is that script. Typeset in display style, as
+--- every manim version's `align*` template does (full-size fractions, limits
+--- under sums); `opts.display = false` (or `M.config.tex_display = false`)
+--- typesets inline style instead.
 function M.Tex(...)
   local args = { ... }
   local opts = {}
   if type(args[#args]) == 'table' then opts = table.remove(args) end
   if #args == 1 and not opts.tex_to_color_map and not args[1]:find('\\\\', 1, true) then
-    local m = M.Text('$' .. (opts.display and '\\displaystyle ' or '') .. args[1] .. '$', opts)
+    local m = M.Text('$' .. (tex_display(opts) and '\\displaystyle ' or '') .. args[1] .. '$', opts)
     m.tex_string = args[1]
     return m
   end

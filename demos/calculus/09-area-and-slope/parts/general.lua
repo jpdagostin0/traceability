@@ -64,7 +64,7 @@ end
 
 --- The integral of f from a to b over b - a, its bounds coloured.
 function G.fraction()
-  local fraction = m.Tex('{\\displaystyle \\int', '^b', '_a', 'f(x)', '\\,dx', '\\over', 'b', '-', 'a}', { display = true })
+  local fraction = m.Tex('{\\displaystyle \\int', '^b', '_a', 'f(x)', '\\,dx', '\\over', 'b', '-', 'a}')
   fraction:set_color_by_tex('a', DEFAULTS.bound_colors[1])
   fraction:set_color_by_tex('b', DEFAULTS.bound_colors[2])
   fraction:set_color_by_tex('displaystyle', m.WHITE)

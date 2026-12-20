@@ -19,7 +19,7 @@ end
 
 --- d f / d <var> = <a> + <b>, terms as separate mobjects.
 local function partial_row(var, color, a, b)
-  local lhs = m.Tex('{\\partial f', '\\over', '\\partial', var .. '}', { display = true })
+  local lhs = m.Tex('{\\partial f', '\\over', '\\partial', var .. '}')
   lhs[4]:set_color(color)
   local row = m.VGroup(lhs, m.Tex('='), a, m.Tex('+'), b)
   row:arrange(m.RIGHT, m.MED_SMALL_BUFF)

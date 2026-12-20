@@ -154,12 +154,12 @@ function L.deriv_and_ic(const_str)
   local deriv
   if c ~= '' then
     deriv = C.row({ '\\frac{d}{d' .. t .. '}', 'e^{' .. c .. t .. '}', '=', c, '\\cdot', 'e^{' .. c .. t .. '}' },
-      { font_size = 72, display = true, center = true })
+      { font_size = 72, center = true })
   else
     -- No constant: an empty Tex ('{}') measures 4.5 units wide and pushed
     -- d/dt off the left edge, so the empty slots are points after the `=`.
     local row = C.row({ '\\frac{d}{d' .. t .. '}', 'e^{' .. t .. '}', '=', 'e^{' .. t .. '}' },
-      { font_size = 72, display = true, center = true })
+      { font_size = 72, center = true })
     local at = row[3]:get_right()
     deriv = m.VGroup(row[1], row[2], row[3], m.VectorizedPoint(at), m.VectorizedPoint(at), row[4])
   end

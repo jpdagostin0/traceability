@@ -9,9 +9,9 @@ local C = require 'parts.common'
 return function(scene)
   C.start(scene, 'The means match', 134)
   local A, B = C.COL_COLORS[1], C.COL_COLORS[2]
-  local lhs = m.Tex('{' .. C.tc(A, 'a') .. ' + ' .. C.tc(B, 'd') .. ' \\over 2}', { display = true })
+  local lhs = m.Tex('{' .. C.tc(A, 'a') .. ' + ' .. C.tc(B, 'd') .. ' \\over 2}')
   local eq = m.Tex('=')
-  local rhs = m.Tex('{' .. C.L1 .. ' + ' .. C.L2 .. ' \\over 2}', { display = true })
+  local rhs = m.Tex('{' .. C.L1 .. ' + ' .. C.L2 .. ' \\over 2}')
   local equation = m.VGroup(lhs, eq, rhs):arrange(m.RIGHT)
   local mlhs = m.Tex('\\text{mean}(' .. C.tc(A, 'a') .. ', ' .. C.tc(B, 'd') .. ')')
   local meq = m.Tex('=')

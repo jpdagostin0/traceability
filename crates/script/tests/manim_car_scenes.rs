@@ -87,5 +87,5 @@ fn rotate_needle_returns_and_counter_counts() {
         scene:install()
     "#);
     assert_eq!(logs[0], "-150.0");
-    assert_eq!(logs[1], "$7$");
+    assert_eq!(logs[1], "$\\displaystyle 7$");
 }

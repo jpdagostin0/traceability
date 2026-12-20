@@ -64,7 +64,7 @@ end
 local function tex(parts, opts)
   local row = m.VGroup()
   for _, p in ipairs(parts) do
-    row:add(m.Tex(C.color(p, opts and opts.extra), { display = true, font_size = opts and opts.font_size }))
+    row:add(m.Tex(C.color(p, opts and opts.extra), { font_size = opts and opts.font_size }))
   end
   row:arrange(m.RIGHT, opts and opts.buff or 0.15)
   return row

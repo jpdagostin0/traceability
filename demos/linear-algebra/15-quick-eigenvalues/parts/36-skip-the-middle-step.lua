@@ -55,8 +55,7 @@ return function(scene)
 
   scene:section('The quadratic formula never could have worked', { source = 713 })
   local a, b, c = C.tc(m.BLUE_B, 'a'), C.tc(m.BLUE_C, 'b'), C.tc(m.BLUE_D, 'c')
-  local quad_form = m.Tex('\\frac{-' .. b .. ' \\pm \\sqrt{\\,' .. b .. '^2 - 4' .. a .. c .. '}}{2' .. a .. '}',
-    { display = true })
+  local quad_form = m.Tex('\\frac{-' .. b .. ' \\pm \\sqrt{\\,' .. b .. '^2 - 4' .. a .. c .. '}}{2' .. a .. '}')
   local words = m.TexText('Never could\\\\ have worked!')
   local top = m.VGroup(quad_form, words)
   top:arrange(m.RIGHT, m.LARGE_BUFF)
