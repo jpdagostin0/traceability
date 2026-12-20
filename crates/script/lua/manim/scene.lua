@@ -680,7 +680,10 @@ function Scene:_draw_states(pl, ctx, camera)
     elseif leaf.kind == 'dynamic' then
       local built = leaf.builder()
       if built then
-        for _, sub in ipairs(built:family_leaves()) do self:_draw_one(pl, snapshot(sub), ctx, camera) end
+        -- Backings (a leaf's own `add_background_rectangle`) draw first.
+        local states = {}
+        for _, sub in ipairs(built:family_leaves()) do states[#states + 1] = snapshot(sub) end
+        for _, s in ipairs(backings_first(states)) do self:_draw_one(pl, s, ctx, camera) end
       end
     else
       local s = self:_history_state(leaf, frame.reader.time)

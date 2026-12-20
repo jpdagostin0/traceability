@@ -94,3 +94,28 @@ fn always_rotate_turns_a_copy_with_the_scene_clock() {
     "#);
     assert_eq!(logs[0], "0.00 1.00\ttrue");
 }
+
+#[test]
+fn redrawn_leaves_draw_their_own_backing_first() {
+    let logs = run(r#"
+        local scene = m.Scene()
+        local label = m.always_redraw(function()
+          local d = m.DecimalNumber(1.5)
+          d:add_background_rectangle()
+          return d
+        end)
+        scene:add(label)
+        scene:wait(1)
+        -- A pass that records what is drawn, in order.
+        local order = {}
+        local pass = setmetatable({}, { __index = function(_, name)
+          return function()
+            if name == 'polygon' or name == 'text' then order[#order + 1] = name end
+          end
+        end })
+        scene:draw(pass, 0.5)
+        print(table.concat(order, ' '))
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "polygon text");
+}
