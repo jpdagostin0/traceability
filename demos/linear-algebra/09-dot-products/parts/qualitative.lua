@@ -14,21 +14,21 @@ function Q.run(scene)
   C.vector_scene(scene)
   scene:lock_in_faded_grid()
   local ineq = C.row({ C.vec('v'), '\\cdot', C.vec('w'), '>', '0' })
-  local v_sym, comp = ineq[1], ineq[4]
+  local v_sym, w_sym, comp = ineq[1], ineq[3], ineq[4]
   ineq:to_edge(m.UP)
   ineq:add_background_rectangle()
   comp:set_color(m.GREEN)
   local equals = m.Tex('='):set_color(m.PINK):move_to(comp)
   local less_than = m.Tex('<'):set_color(m.RED):move_to(comp)
   v_sym:set_color(C.V_COLOR)
-  ineq[3]:set_color(C.W_COLOR)
+  w_sym:set_color(C.W_COLOR)
   local words = {}
   for i, t in ipairs({ { 'Similar directions', comp, m.GREEN }, { 'Perpendicular', equals, m.PINK },
     { 'Opposing directions', less_than, m.RED } }) do
     local word = m.TexText(t[1])
     word:set_color(t[3])
     word:add_background_rectangle()
-    word:next_to(t[2], m.DOWN, m.MED_SMALL_BUFF, m.LEFT)
+    word:next_to(ineq, m.DOWN, m.MED_SMALL_BUFF)
     words[i] = word
   end
 

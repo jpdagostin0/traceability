@@ -48,20 +48,14 @@ function C.get_vect_mob_projection(vector_to_project, stable_vector, opts)
   return v
 end
 
---- A row of separate Tex mobjects (each its own box, so braces and moves
---- fit them), bottoms aligned; `=`, `+`, `-` and `\cdot` sit on the axis.
+--- One Tex expression in parts (`row[i]` is the i-th string), typeset as
+--- a whole so every part keeps its baseline.
 function C.row(strings, opts)
   opts = opts or {}
-  local g = m.VGroup()
-  for _, s in ipairs(strings) do g:add(m.Tex(s, { font_size = opts.font_size })) end
-  g:arrange(m.RIGHT, opts.buff or 0.1, { aligned_edge = m.DOWN })
-  local k = (opts.font_size or 48) / 48
-  for i, s in ipairs(strings) do
-    if s == '=' or s == '+' or s == '-' or s == '\\cdot' or s == '>' or s == '<' then
-      g[i]:shift(m.UP * 0.08 * k)
-    end
-  end
-  return g
+  local args = {}
+  for i, s in ipairs(strings) do args[i] = s end
+  args[#args + 1] = { font_size = opts.font_size }
+  return m.Tex(unpack(args))
 end
 
 --- `L(v + w) = L(v) + L(w)` as a row, v and w coloured.
