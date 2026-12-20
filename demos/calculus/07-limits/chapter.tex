@@ -1,8 +1,13 @@
-% Adapted from 3Blue1Brown's "Limits, L'Hôpital's rule, and epsilon delta
-% definitions" (Essence of Calculus, chapter 7; scenes in _2017/eoc/chapter7.py
-% of github.com/3b1b/videos). The scene (parts/) is a port of that file's
-% scenes and narration.vtt is the video's captions retimed onto it.
+% Adapted from 3Blue1Brown's "Limits, L'Hopital's rule, and epsilon delta
+% definitions" (Essence of Calculus, chapter 7; scenes in
+% _2017/eoc/chapter7.py of github.com/3b1b/videos). The scene (parts/) is a
+% port of that file's scenes and narration.vtt is the video's captions
+% retimed onto it.
 % CC BY-NC-SA 4.0, see demos/LICENSE.
+%
+% Each passage starts with \atsection{<timeline section>}, so the reader
+% scrolls it into view while the scene plays that section. Figure times are
+% scene seconds, checked against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -13,135 +18,573 @@
 \begin{document}
 \maketitle
 
-\section{The derivative as a limit}\label{sec:derivative}
-For the cube function at $x = 2$, nudge the input by a genuine, finite
-amount $h$ and compare the change of output with the nudge:
-\begin{equation}\label{eq:quotient}
-  q(h) = \frac{(2 + h)^3 - 2^3}{h} = 12 + 6h + h^2 \qquad (h \neq 0).
-\end{equation}
-This is the slope of the secant through $(2, 8)$ and $(2 + h, (2+h)^3)$. The
-formula has a meaning for every $h$ except $h = 0$, where it reads $0/0$. Its
-graph is a parabola with a single point missing, the hole the scene draws at
-$(0, 12)$. As $h$ approaches 0 from either side the values close in on 12:
-at $h = \pm 0.02$ they are $11.8804$ and $12.1204$ (Figure~\ref{fig:hole}).
+\atsection{Opening quote}
+``Calculus required continuity, and continuity was supposed to require the
+infinitely little; but nobody could discover what the infinitely little might
+be.'' Bertrand Russell's complaint describes calculus as it stood for nearly
+two centuries. Limits are the answer that was eventually found: a way to
+make every statement of calculus precise without ever mentioning the
+infinitely little.
 
-\begin{quote}
-\textbf{Definition (derivative).}
-\[
-  \frac{df}{dx}(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}.
-\]
-\end{quote}
+\section{What a limit is for}\label{sec:intro}
+\atsection{This video: limits}
 
-So $\frac{d}{dx}x^3 = 12$ at $x = 2$, in agreement with $3x^2$. The notation
-$dx$ in earlier chapters can be read as a stand-in for a small but ordinary
-$h$, with the tacit understanding that we report the value the ratio
-approaches. Nothing is ever infinitely small; the limit is a statement about
-what happens for all sufficiently small, ordinary nudges.
+The previous chapters were about derivatives. Before moving on to integrals
+it is worth stopping on \emph{limits}.
+
+\atsection{A limit just means approach}
+The idea is not new. If you know what it means for one value to
+\emph{approach} another, you already know what a limit is; the subject mostly
+attaches precise notation to that intuition.
+
+\atsection{Three goals}
+Still, there are good reasons to look at it closely. The first is to see how
+the description of derivatives used so far lines up with the formal
+definition found in textbooks, and to be confident that treating $dx$ and
+$df$ as concrete, nonzero nudges is not just a device for intuition: it is
+backed by the formal definition in full rigour.
+Readers who have met the textbook definition and wondered how it
+relates to nudges like $dx = 0.001$ will find that the two say the same
+thing.
 
 \begin{figure}
   \centering
-  \pview[time=382, width=0.6]
-  \caption{The difference quotient of $x^3$ at 2 is undefined at $h = 0$, but
-    approaches 12 from both sides.}
+  \pview[time=62, width=0.8]
+  \caption{The three goals: the formal definition of a derivative,
+    the $(\epsilon, \delta)$ definition of limits, and L'H\^opital's
+    rule.}
+  \label{fig:goals}
+\end{figure}
+
+\atsection{Goal 2: epsilon-delta}
+The second is to say exactly what mathematicians mean by ``approach'', via
+the $\varepsilon$--$\delta$ definition of a limit.
+
+\atsection{Goal 3: L'Hopital's rule}
+The third is a clever technique for computing limits, L'H\^opital's rule.
+
+\section{The formal derivative}\label{sec:derivative}
+\atsection{Refresher: the derivative}
+
+Recall the picture. To find the derivative of a function $f$ at an input,
+say $x = 2$, nudge the input by a small $dx$ and look at the resulting
+change of the output, $df$. The ratio $df/dx$, the rise over run between
+the starting point of the graph and the nudged point, is almost the
+derivative.
+
+\atsection{dx approaches 0}
+The derivative itself is the value this ratio approaches as $dx$ approaches
+$0$.
+
+\atsection{df written out}
+Spelled out, $df$ is the difference $f(2 + dx) - f(2)$: the change in the
+output caused by the nudge $dx$.
+
+\atsection{Limit notation}
+To say that we want the value the ratio approaches as $dx \to 0$, we write
+``$\lim$'', for limit, with $dx \to 0$ beneath it:
+\begin{equation*}
+  \lim_{dx \to 0} \frac{f(2 + dx) - f(2)}{dx} .
+\end{equation*}
+For $f(x) = x^2$, for instance, the ratio is $\frac{(2 + dx)^2 -
+4}{dx} = \frac{4\,dx + (dx)^2}{dx} = 4 + dx$ for every nonzero $dx$, and
+as $dx$ approaches $0$ this approaches $4$, which is $2x$ at $x = 2$. The
+limit notation records exactly that last step: not the value at $dx = 0$,
+where the ratio is meaningless, but the value approached.
+
+\atsection{Lowercase d: the variable h}
+In practice you will almost never see a lowercase $d$ inside a limit like
+this. The convention is a different letter, $\Delta x$ or, very commonly,
+$h$. One way to think about it: symbols with a lowercase $d$, as in the
+derivative $df/dx$, already carry the idea of a limit built in, the idea that
+$dx$ will eventually go to $0$.
+
+\atsection{df/dx and the formal definition}
+So the left side of
+\begin{quote}
+\textbf{Definition (derivative).}
+\begin{equation}\label{eq:def}
+  \frac{df}{dx}(x) = \lim_{h \to 0} \frac{f(x + h) - f(x)}{h}
+\end{equation}
+\end{quote}
+is shorthand for what the right side spells out: what $df$ means, and the
+limit process made explicit. The right side is the formal definition of the
+derivative, the one found in any calculus textbook.
+
+\begin{figure}
+  \centering
+  \pview[time=180, width=0.8]
+  \caption{$\frac{df}{dx}(2)$ written out as the formal definition, the limit
+    as $h \to 0$ of $\frac{f(2 + h) - f(2)}{h}$.}
+  \label{fig:definition}
+\end{figure}
+
+\section{No infinitely small}\label{sec:rant}
+\atsection{Rant on infinitesimals}
+
+A point worth insisting on:
+
+\atsection{No infinitely small}
+nothing in the right side of \eqref{eq:def} refers to the paradoxical idea of
+an infinitely small change. Avoiding that idea is the whole point of limits.
+
+\atsection{h is the same as dx}
+The $h$ in the definition is exactly the $dx$ used throughout this book.
+
+\atsection{A finitely small nudge}
+It is a nudge to the input of $f$ of some nonzero, finitely small size, like
+$0.001$; the definition only asks what happens for arbitrarily small choices
+of it. The new letter is introduced, rather than $dx$, precisely to make clear
+that these changes are ordinary numbers with nothing infinitesimal about
+them.
+
+\atsection{Other views of dx}
+Other people read $dx$ differently.
+
+\atsection{dx is infinitely small?}
+Some interpret it as an infinitely small change, whatever that would mean.
+
+\atsection{dx is just a symbol?}
+Others say $dx$ and $df$ are just symbols, not to be taken seriously.
+
+\atsection{Back to the graph}
+This book takes neither view.
+
+\atsection{Ask what happens as dx approaches 0}
+You can, and should, read $dx$ as a concrete, finitely small nudge, as long
+as you remember to ask what happens as it approaches $0$. That reading builds
+stronger intuition for where the rules of calculus come from, as the previous
+chapters tried to show. And it is not merely a trick for intuition:
+everything said about derivatives with concrete small nudges is a
+translation of the formal definition \eqref{eq:def}.
+
+\atsection{End of the rant}
+In short, the fuss about limits is that they let us avoid talking about
+infinitely small changes, by asking instead what happens as the size of some
+small change approaches $0$.
+The same move will reappear for integrals, where an area is defined as the
+value that sums of ever thinner rectangles approach, again with every
+rectangle of ordinary, finite width.
+
+\section{What ``approach'' means}\label{sec:approach}
+\atsection{Goal 2: what approach means}
+
+That brings us to the second goal: understanding exactly what it means for
+one value to approach another.
+
+\atsection{A function with a hole}
+Consider the function
+\begin{equation}\label{eq:q}
+  q(h) = \frac{(2 + h)^3 - 2^3}{h} .
+\end{equation}
+It happens to be what comes out of the definition of the derivative of $x^3$
+at $x = 2$, but treat it as any function of the input $h$. Its graph looks
+like a smooth, continuous parabola, which makes sense: expanding the cube,
+$q(h) = 12 + 6h + h^2$ for every $h \ne 0$.
+
+\atsection{h = 0 gives 0/0}
+But at $h = 0$ the formula gives $0/0$, which is not defined.
+
+\atsection{The hole at h = 0}
+So the graph really has a hole at that point. One has to exaggerate to draw
+it, usually with an empty circle, but remember that the function is perfectly
+well defined for inputs as close to $0$ as you like.
+
+\atsection{The output approaches 12}
+As $h$ approaches $0$, the output, the height of the graph, approaches
+$12$, from either side: $q(0.1) = 12.61$, $q(-0.1) = 11.41$, $q(0.01) =
+12.0601$, $q(-0.01) = 11.9401$.
+
+\atsection{The limit is 12}
+We write $\displaystyle\lim_{h \to 0} q(h) = 12$. That is the derivative of
+$x^3$ at $2$, in agreement with $3x^2 = 12$.
+
+\begin{figure}
+  \centering
+  \pview[time=381, width=0.8]
+  \caption{The graph of $\frac{(2 + h)^3 - 2^3}{h}$: a parabola with a hole
+    at $h = 0$, where the formula reads $0/0$; the outputs approach $12$
+    from both sides.}
   \label{fig:hole}
 \end{figure}
 
-\section{The $\varepsilon$--$\delta$ definition}\label{sec:epsdelta}
-``Approaches'' needs a definition that does not itself appeal to motion.
-The standard one is phrased as a game. A challenger names a tolerance
-$\varepsilon > 0$ around the proposed limit $L$; you must answer with a
-distance $\delta > 0$ around the input $a$ such that every input within
-$\delta$ of $a$ (other than $a$ itself) has its output within $\varepsilon$
-of $L$.
+\atsection{What exactly do you mean by approach?}
+Now imagine you are inventing calculus and a sceptic asks: what exactly do you
+mean by ``approach''? It is an irritating question, since everyone knows what
+it means for one value to get closer to another. But let us look for an
+answer that leaves no room for doubt.
 
-\begin{quote}
-\textbf{Definition (limit).} $\lim_{x \to a} f(x) = L$ means: for every
-$\varepsilon > 0$ there is a $\delta > 0$ such that
-\[
-  0 < |x - a| < \delta \quad\Longrightarrow\quad |f(x) - L| < \varepsilon .
-\]
-\end{quote}
+\atsection{Ranges of inputs and outputs}
+Take a range of inputs within some distance of $0$, leaving out the
+forbidden point $0$ itself, and look at all the corresponding outputs: all
+the heights of the graph above that range.
 
-In the scene the pink lines $\varepsilon$ above and below the red line at 12
-bound the output range $(12 - \varepsilon, 12 + \varepsilon)$, and the yellow
-stretch of the $h$ axis is the input range $(-\delta, \delta)$, magnified in
-the inset; the part of the graph above it, also yellow, stays between the
-pink lines (Figure~\ref{fig:epsdelta}). For $q$ we can name $\delta$ exactly.
-Since $q(h) - 12 = 6h + h^2$, which increases with $h$ for $h > -3$, the
-binding side is $h > 0$, and solving $6h + h^2 = \varepsilon$ gives
-\begin{equation}\label{eq:delta}
-  \delta(\varepsilon) = \sqrt{9 + \varepsilon} - 3 .
-\end{equation}
-For $h < 0$ the error $6|h| - h^2$ is smaller still. With $\varepsilon = 1$
-this gives $\delta = \sqrt{10} - 3 \approx 0.162$; with $\varepsilon = 0.3$,
-$\delta \approx 0.0496$. However small the challenge, an answer exists, which
-is exactly what $\lim_{h \to 0} q(h) = 12$ asserts.
+\atsection{Shrinking the input range}
+As the input range closes in more and more tightly around $0$, the output
+range closes in more and more tightly around $12$. Crucially, the output range
+can be made \emph{as small as you want}.
+For $q$ this is easy to quantify: inputs within $0.1$ of $0$ give outputs
+between $11.41$ and $12.61$, a range of width $1.2$; inputs within $0.01$ give
+outputs between $11.9401$ and $12.0601$, width $0.12$. Shrinking the input
+range tenfold shrinks the output range about tenfold, with no floor.
 
 \begin{figure}
   \centering
-  \pview[time=582, width=0.6]
-  \caption{Every $\varepsilon$-band around 12 has a $\delta$-band around 0
-    (yellow, magnified in the inset) whose part of the graph stays inside it.}
+  \pview[time=422, width=0.8]
+  \caption{A range of inputs around $h = 0$ and the range of outputs above
+    it; shrinking the input range squeezes the outputs around $12$.}
+  \label{fig:ranges}
+\end{figure}
+
+\atsection{A limit that does not exist}
+For contrast, take a function that is also undefined at $0$ but jumps
+there.
+
+\atsection{Approaching 0 from each side}
+Coming at $h = 0$ from the right, it approaches the value $2$; coming from the
+left, it approaches $1$.
+
+\atsection{The limit is not defined}
+There is no single, unambiguous value that the function approaches as
+$h \to 0$, so the limit is simply not defined there.
+
+\atsection{Outputs that never narrow in}
+In terms of ranges: take any range of inputs around $0$ and look at the
+corresponding outputs. However much you shrink the input range, the outputs
+do not narrow in on a value; they straddle an interval that never gets
+shorter than $1$, the size of the jump.
+
+\begin{figure}
+  \centering
+  \pview[time=494, width=0.8]
+  \caption{A function that jumps at $h = 0$, approaching $2$ from the right
+    and $1$ from the left: $\lim_{h \to 0} f(h)$ is not defined, and
+    however small the input range, the range of outputs can't get smaller
+    than the jump.}
+  \label{fig:jump}
+\end{figure}
+
+\section{The $\varepsilon$--$\delta$ definition}\label{sec:epsdelta}
+\atsection{The epsilon-delta definition}
+
+Shrinking an input range around the limiting point and asking whether the
+output range can be shrunk without limit leads to the
+\emph{$\varepsilon$--$\delta$ definition} of limits. It is arguably more
+machinery than an introduction to calculus needs: nothing is new at the
+level of concepts. But it is a glimpse of real analysis, the field in which
+mathematicians make the intuitive ideas of calculus airtight.
+
+\atsection{When a limit exists}
+The main idea is already in place. When a limit exists, the output range can
+be made as small as you want; when it does not, the output range cannot be
+made smaller than some fixed size, however much the input range around the
+limiting point shrinks.
+
+\atsection{A distance epsilon around 12}
+Now say it precisely, for the example with limit $12$. Take any distance
+from $12$; it is customary to call it $\varepsilon$, and the intent is that
+$\varepsilon$ can be as small as you like.
+
+\atsection{A range of inputs within delta of 0}
+That the limit exists means you can always find a range of inputs around the
+limiting point, some distance $\delta$ around $0$, such that every input
+within $\delta$ of $0$ has its output within $\varepsilon$ of $12$.
+
+\begin{figure}
+  \centering
+  \pview[time=566, width=0.8]
+  \caption{A band of width $\varepsilon$ around $12$ and a range of inputs
+    within $\delta$ of $0$ (magnified in the inset) whose part of the graph
+    stays inside the band.}
   \label{fig:epsdelta}
 \end{figure}
 
-\textbf{A limit that does not exist.} Let $s(x) = 1$ for $x > 0$ and
-$s(x) = -1$ for $x < 0$. Propose any $L$ and take $\varepsilon = \tfrac12$.
-Every interval around 0, however short, contains inputs with output 1 and
-inputs with output $-1$, two numbers 2 apart, so they cannot both be within
-$\tfrac12$ of $L$. No $\delta$ answers, and $\lim_{x \to 0} s(x)$ does not
-exist.
-
-\section{L'H\^opital's rule}\label{sec:lhopital}
-Consider
-\begin{equation*}
-  \lim_{x \to 1} \frac{\sin(\pi x)}{x^2 - 1}.
-\end{equation*}
-At $x = 1$ both numerator and denominator are 0, so plugging in tells us
-nothing. The scene draws the quotient in blue, with a hole at $x = 1$, then
-$\sin(\pi x)$ in green and $x^2 - 1$ in yellow. Both green and yellow graphs cross
-zero at $x = 1$; what matters is how steeply. A small step $dx$ away from 1
-changes the numerator by about its derivative times $dx$,
-$\pi\cos(\pi)\,dx = -\pi\,dx$, and the denominator by about $2x\,dx = 2\,dx$.
-Near $x = 1$ the quotient is therefore close to
-\begin{equation}\label{eq:lhopital-example}
-  \frac{-\pi\,dx}{2\,dx} = -\frac{\pi}{2} \approx -1.5708 ,
-\end{equation}
-and the approximation improves as $dx$ shrinks. The scene's inset magnifies
-the graphs near $x = 1$ ten times and shows the two nudges for $dx = 0.06$,
-then $0.006$ (Figure~\ref{fig:lhopital}). At $x = 1.002$, for instance, the
-quotient is $-0.0062831 / 0.004004 \approx -1.5692$.
-
+\atsection{Any epsilon, however small}
+The key is that this holds for \emph{every} $\varepsilon$, however small:
+whatever $\varepsilon$ is named, a matching $\delta$ exists.
 \begin{quote}
-\textbf{Theorem (L'H\^opital's rule).} Let $f$ and $g$ be differentiable near
-$a$ with $f(a) = g(a) = 0$ and $g'(x) \neq 0$ for $x \neq a$ near $a$. If
-$\lim_{x \to a} f'(x)/g'(x)$ exists, then
-\[
-  \lim_{x \to a} \frac{f(x)}{g(x)} = \lim_{x \to a} \frac{f'(x)}{g'(x)} .
-\]
-In particular, if $f'$ and $g'$ are continuous at $a$ and $g'(a) \neq 0$, the
-limit is $f'(a)/g'(a)$.
+\textbf{Definition (limit).} $\displaystyle\lim_{x \to a} f(x) = L$ means:
+for every $\varepsilon > 0$ there is a $\delta > 0$ such that
+\begin{equation*}
+  0 < |x - a| < \delta \quad\Longrightarrow\quad |f(x) - L| < \varepsilon .
+\end{equation*}
 \end{quote}
+
+\textbf{Worked example.} For $q$ we can name the best $\delta$ exactly. Since
+$q(h) - 12 = 6h + h^2$, which increases with $h$ for $h > -3$, the binding
+side is $h > 0$, and solving $6h + h^2 = \varepsilon$ gives
+\begin{equation}\label{eq:delta}
+  \delta(\varepsilon) = \sqrt{9 + \varepsilon} - 3 .
+\end{equation}
+For $h < 0$ the error $6|h| - h^2$ is smaller still. The scene's challenges
+$\varepsilon = 2$, $1$ and $0.5$ are met by $\delta = 0.317$, $0.162$ and
+$0.082$; roughly, $\delta \approx \varepsilon/6$.
+
+\pgproblem{epsilon-delta-q}
+
+\pgproblem{epsilon-delta-line}
+
+\atsection{When a limit does not exist}
+When a limit does not exist, as for the jump,
+
+\atsection{Epsilon = 0.4}
+you can name an $\varepsilon$ small enough, such as $0.4$, that defeats every
+$\delta$.
+
+\atsection{No delta is small enough}
+However tiny $\delta$ is, the outputs above the input range include values
+near $1$ and values near $2$, a spread of $1$, too wide to fit within $0.4$ of
+any single number (that band has width $0.8$). There is no limiting output
+that everything is within $\varepsilon$ of.
 
 \begin{figure}
   \centering
-  \pview[time=866, width=0.6]
-  \caption{Numerator and denominator both vanish at $x = 1$; their ratio near
-    1 is the ratio of their slopes, $-\pi/2$.}
-  \label{fig:lhopital}
+  \pview[time=602, width=0.8]
+  \caption{For the jump, $\varepsilon = 0.4$: however small the range of
+    inputs around $0$, the outputs do not fit in a band of half-width $0.4$.}
+  \label{fig:counter}
 \end{figure}
 
-There is a pleasant reciprocity here. Derivatives are defined by limits of
-the form $0/0$, and L'H\^opital's rule uses derivatives to compute such
-limits. The rule cannot, however, be used to evaluate the very limits that
-define the derivatives it relies on: computing $\lim_{x\to0} \sin(x)/x$ with
-L'H\^opital presupposes $\frac{d}{dx}\sin x = \cos x$, which is usually
-proved from that limit.
+\begin{exercise}
+Let $u(h) = 1$ for $h < 0$ and $u(h) = 2$ for $h > 0$, the jump above. Show
+directly from the definition that $\lim_{h \to 0} u(h) = 1.5$ is false.
+\begin{solution}
+Take $\varepsilon = 0.4$. For any $\delta > 0$ the input $h = \delta/2$ has
+output $2$, and $|2 - 1.5| = 0.5 > 0.4$. So no $\delta$ works for this
+$\varepsilon$. The same argument with $\varepsilon = 0.4$ rules out every
+other candidate $L$ too, because $1$ and $2$ cannot both lie within $0.4$ of
+$L$.
+\end{solution}
+\end{exercise}
 
-\section*{Exercises}
-\pgproblem{lhopital-twice}
-\pgproblem{epsilon-delta-q}
-\pgproblem{epsilon-delta-line}
+\section{L'H\^opital's rule}\label{sec:lhopital}
+\atsection{Theory heavy}
+
+So far everything has been theory: limits used to define the derivative, and
+$\varepsilon$ and $\delta$ used to define the limit itself. To finish, a
+technique for actually computing limits.
+
+\atsection{Computing limits: L'Hopital's rule}
+Suppose you are studying the function
+\begin{equation*}
+  \frac{\sin(\pi x)}{x^2 - 1} ,
+\end{equation*}
+perhaps as a model of some damped oscillation. Plotting many points, the
+graph looks continuous.
+
+\atsection{A hole at x = 1}
+But $x = 1$ is a problem. There $\sin(\pi) = 0$, and the denominator is $0$
+too, so the function is not defined at that input and its graph should have
+a hole. (The same happens at $x = -1$; we focus on one hole.)
+
+\atsection{The graph approaches a value at 1}
+The graph clearly seems to approach a definite value there. How can we find
+it, if we cannot plug in $1$?
+
+\begin{figure}
+  \centering
+  \pview[time=692, width=0.8]
+  \caption{The graph of $\frac{\sin(\pi x)}{x^2 - 1}$: at $x = 1$ the
+    formula gives $\frac{\sin(\pi 1)}{1^2 - 1} = \frac00$, so what is the
+    limit as $x \to 1$?}
+  \label{fig:quotient}
+\end{figure}
+
+\atsection{Plug in 1.00001}
+One way to approximate it: plug in a number very close to $1$, like
+$1.00001$. The result is about $-1.5708$.
+
+\atsection{Is there a better way?}
+But is there a way to know the value exactly? A systematic process that takes
+an expression that looks like $0/0$ at some input and finds its limit there?
+
+\atsection{Derivatives return the favour}
+Limits let us define derivatives; now derivatives return the favour and help
+evaluate limits.
+
+\atsection{Numerator and denominator}
+Draw the graph of $\sin(\pi x)$ and the graph of $x^2 - 1$ separately, and
+focus on what happens near $x = 1$: both are $0$ there, both graphs cross the
+$x$-axis.
+
+\atsection{Zoom in on x = 1}
+In the same spirit as plugging in $1.00001$, zoom in on that point.
+
+\atsection{A nudge dx}
+Consider an input a tiny nudge $dx$ away from $1$.
+
+\atsection{The nudge to sin(pi x)}
+The value of $\sin(\pi x)$ is bumped down by an amount we can call
+$d(\sin(\pi x))$, caused by the nudge $dx$. By the chain rule it is about
+$\cos(\pi x)\,\pi\,dx$.
+
+\begin{figure}
+  \centering
+  \pview[time=782, width=0.8]
+  \caption{The graphs of $\sin(\pi x)$ and $x^2 - 1$ both cross zero at
+    $x = 1$; the zoomed inset shows the nudge $dx$ and the change
+    $d(\sin(\pi x))$ it causes, about $\cos(\pi x)\,\pi\,dx$.}
+  \label{fig:nudges}
+\end{figure}
+
+\atsection{Plug in x = 1}
+We started at $x = 1$, so plug in $x = 1$: the change is about
+$\cos(\pi)\,\pi\,dx$, proportional to $dx$ with constant of proportionality
+$\pi\cos(\pi)$.
+
+\atsection{cos(pi) = -1}
+Since $\cos(\pi) = -1$, the change is $-\pi\,dx$.
+
+\atsection{The nudge to x squared minus 1}
+Similarly the value of $x^2 - 1$ changes by $d(x^2 - 1)$, which by its
+derivative is about $2x\,dx$.
+
+\atsection{Plug in x = 1 again}
+At $x = 1$ that is $2\,dx$.
+
+\begin{figure}
+  \centering
+  \pview[time=845, width=0.8]
+  \caption{In the inset, the nudge $dx$ changes $\sin(\pi x)$ by
+    about $-\pi\,dx$ and $x^2 - 1$ by about $2x\,dx$, here $2\,dx$.}
+  \label{fig:two-nudges}
+\end{figure}
+
+\atsection{The ratio near 1}
+So for inputs a tiny nudge $dx$ away from $1$, the quotient is approximately
+\begin{equation}\label{eq:lhopital-example}
+  \frac{\sin(\pi x)}{x^2 - 1} \approx \frac{-\pi\,dx}{2\,dx} = -\frac{\pi}{2}
+  \approx -1.5708 ,
+\end{equation}
+the $dx$'s cancelling.
+
+\atsection{Smaller and smaller dx}
+Both approximations become more accurate for smaller and smaller $dx$, so
+$-\pi/2$ is the exact limit as $x \to 1$. At $x = 1.002$, for instance, the
+quotient is $-0.0062831/0.004004 \approx -1.5692$, and at $1.00001$ it is
+$-1.570788$.
+
+\atsection{The height of the hole}
+So the height of the hole in the original graph is exactly $-\pi/2$.
+Compare the plug-in approach: $1.00001$ gave $-1.570788$, a number that
+agrees with $-\pi/2 = -1.5707963\ldots$ to five digits but could never tell
+us that the exact answer involves $\pi$. The derivatives did.
+
+\begin{figure}
+  \centering
+  \pview[time=890, width=0.8]
+  \caption{Near $x = 1$ the quotient is the ratio of the two nudges,
+    $\frac{-\pi\,dx}{2\,dx} = -\frac{\pi}{2}$, the height of the hole.}
+  \label{fig:ratio}
+\end{figure}
+
+\atsection{Any two functions that are 0 at a}
+The argument is subtle, so run through it again in general. Take any two
+functions $f$ and $g$ that are both $0$ at a common input $x = a$.
+
+\atsection{Each looks like a line up close}
+The only requirement is that both have derivatives at $a$: zoomed in close
+enough, each looks like a line.
+If the line for $g$ were horizontal, $g'(a) = 0$, the denominator would
+change too little to compare with, and the rule as stated below would not
+apply; in that case one looks at higher derivatives, as in the exercise at
+the end of the chapter.
+
+\atsection{The limit as x approaches a}
+We cannot compute $f/g$ at the trouble point, where both are $0$, but we can
+ask about the ratio for inputs very close to $a$: the limit as $x \to a$.
+
+\atsection{A tiny nudge dx away from a}
+Think of a nearby input as a tiny nudge $dx$ away from $a$. The value of $f$
+there is about $\frac{df}{dx}(a)\,dx$, and the value of $g$ is about
+$\frac{dg}{dx}(a)\,dx$, since both start from $0$.
+
+\atsection{The ratio of the derivatives}
+So near $a$ the ratio $f/g$ is about $\frac{df}{dx}(a)\,dx$ divided by
+$\frac{dg}{dx}(a)\,dx$. The $dx$'s cancel, and because each approximation
+improves for smaller nudges, the ratio of the derivatives is the exact
+limit:
+\begin{quote}
+\textbf{L'H\^opital's rule.} If $f(a) = g(a) = 0$, $f$ and $g$ are
+differentiable at $a$ and $g'(a) \ne 0$, then
+\begin{equation}\label{eq:lhopital}
+  \lim_{x \to a} \frac{f(x)}{g(x)} = \frac{f'(a)}{g'(a)} .
+\end{equation}
+More generally, if $f'/g'$ has a limit at $a$, then $f/g$ has the same limit.
+\end{quote}
+It is a handy method: whenever an expression looks like $0/0$ at some input,
+differentiate the top and the bottom and plug in that input.
+
+\begin{figure}
+  \centering
+  \pview[time=980, width=0.8]
+  \caption{Any $f$ and $g$ that vanish at $x = a$: a nudge $dx$ away from $a$
+    gives $f \approx \frac{df}{dx}(a)\,dx$ and $g \approx
+    \frac{dg}{dx}(a)\,dx$, so their ratio approaches the ratio of the
+    derivatives.}
+  \label{fig:general}
+\end{figure}
+
 \pgproblem{factor-or-lhopital}
+
+\atsection{Example: sin(x) / x}
+A classic case where plugging in fails and the rule succeeds.
+\textbf{Worked example.} $\displaystyle\lim_{x \to 0}\frac{\sin x}{x}$: both
+parts vanish at $0$, and the rule gives $\cos(0)/1 = 1$. Numerically,
+$\sin(0.01)/0.01 \approx 0.99998$.
+
+\begin{figure}
+  \centering
+  \pview[time=998, width=0.8]
+  \caption{L'H\^opital's rule on $\lim_{x \to 0}\frac{\sin(x)}{x}$,
+    which looks like $0/0$: the ratio of derivatives is
+    $\frac{\cos(0)}{1}$.}
+  \label{fig:sinx}
+\end{figure}
+
+\atsection{Discovered by Johann Bernoulli}
+The rule is named after the Marquis de L'H\^opital, but it was discovered by
+Johann Bernoulli. L'H\^opital, a wealthy nobleman, paid Bernoulli for the
+rights to some of his mathematical discoveries and published them in his
+textbook.
+That textbook, \emph{Analyse des infiniment petits} of 1696, was the first
+textbook of differential calculus, and the rule has carried the
+Marquis's name ever since.
+
+\atsection{Derivative formulas can't come from it}
+Since a derivative is the limit of a fraction that looks like $0/0$, it is
+tempting to use L'H\^opital's rule to discover new derivative formulas. That
+would be cheating: the rule needs the derivative of the numerator, which is
+exactly what you do not know. For $\frac{d}{dx}e^x = \lim_{h \to 0}
+\frac{e^{x + h} - e^x}{h}$, applying the rule requires knowing the derivative
+of $e^x$ in the first place. Computing $\lim_{x\to0}\sin(x)/x$ by the rule,
+as above, presupposes $\frac{d}{dx}\sin x = \cos x$, whose usual proof
+relies on that very limit. Finding derivative formulas has no plug-and-chug
+method; it takes creativity, as in the earlier chapters, and that is a sign of
+doing something real.
+
+\pgproblem{lhopital-twice}
+
+\begin{exercise}
+Evaluate $\displaystyle\lim_{x \to 0}\frac{1 - \cos x}{x^2}$. Plugging in
+gives $0/0$; so does the first application of L'H\^opital's rule. What
+happens if you apply it twice? Check the answer numerically.
+\begin{hint}
+After one application the quotient is $\frac{\sin x}{2x}$, again $0/0$ at
+$0$.
+\end{hint}
+\begin{solution}
+Differentiating top and bottom gives $\frac{\sin x}{2x}$, and once more
+$\frac{\cos x}{2}$, which is $\frac12$ at $x = 0$. The general form of the
+rule (if $f'/g'$ has a limit, so does $f/g$, with the same value) justifies
+the chain: $\frac{\sin x}{2x} \to \frac12$, hence the original limit is
+$\frac12$ too. Numerically, $(1 - \cos 0.01)/0.0001 \approx 0.499996$.
+\end{solution}
+\end{exercise}
+
+\atsection{Next: integrals}
+The next chapter is about integrals and the fundamental theorem of calculus,
+another place where limits give a clear meaning to a delicate idea that
+flirts with infinity.
 
 \end{document}
