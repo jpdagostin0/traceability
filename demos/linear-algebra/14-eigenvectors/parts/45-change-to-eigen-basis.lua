@@ -23,7 +23,7 @@ return function(scene)
   local x_vector, v_vector = xs[#xs], vs[#vs]
   local words = C.boxed(m.TexText('Eigenvectors span space'))
   local new_words = C.boxed(m.TexText('Use eigenvectors as basis'))
-  for _, w in ipairs({ words, new_words }) do w:next_to(m.ORIGIN, m.DL, m.MED_SMALL_BUFF) end
+  for _, w in ipairs({ words, new_words }) do w:next_to(m.ORIGIN, m.DL, m.MED_SMALL_BUFF):shift_onto_screen() end
   scene:play(m.Write(words))
   local fades = {}
   for k = 1, #xs - 1 do fades[#fades + 1] = m.FadeOut(xs[k]) end

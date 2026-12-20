@@ -165,8 +165,9 @@ function C.lambda_to_diag(scene, lamb)
   local new_entries = m.VGroup()
   for i, l in ipairs({ lamb, lamb_copy }) do
     local entry = mm[i][i]
-    local minus = m.Tex('-')
-    local target_l = l:copy()
+    -- Drawn with the foreground matrix (its backing would hide them).
+    local minus = m.Tex('-'):set_z_index(100)
+    local target_l = l:copy():set_z_index(100)
     local group = m.VGroup(entry:copy(), minus, target_l):arrange(m.RIGHT, 0.1)
     group:move_to(entry)
     -- The second column moves right to make room for the first's lambda.
@@ -214,14 +215,19 @@ function C.show_determinant(scene, opts)
   local line = m.VGroup(lp1, a_t, rp1, lp2, d_t, rp2, minus, b_t, cdot, c_t)
   line:arrange(m.RIGHT, 0.1)
   line:next_to(equals, m.RIGHT)
+  -- The reader's frame is no wider than manim's: keep the line inside it.
+  local room = m.FRAME_X_RADIUS - 0.3 - line:get_left()[1]
+  if line:get_width() > room then line:scale(room / line:get_width(), { about_edge = m.LEFT }) end
   local parens = m.VGroup(lp1, rp1, lp2, rp2)
   local parens_back = m.BackgroundRectangle(m.VGroup(lp1, rp2))
   local new_rect = m.BackgroundRectangle(m.VGroup(minus, c_t))
 
   local brace = m.Brace(new_rect, m.DOWN)
   local brace_text = C.boxed(brace:get_text('Equals 0, so ignore'))
+  brace_text:shift_onto_screen()
   local brace2 = m.Brace(m.VGroup(lp1, rp2), m.DOWN)
   local brace_text2 = C.boxed(brace2:get_text('Quadratic polynomial in $\\lambda$'))
+  brace_text2:shift_onto_screen()
   local equals_0 = C.boxed(m.Tex('=0'):next_to(rp2, m.RIGHT))
   local final_brace = m.Brace(m.VGroup(lp1, equals_0), m.DOWN)
   local final_text = C.boxed(C.row(opts.roots, { colors = opts.root_colors, buff = 0.08 }):next_to(final_brace, m.DOWN))
@@ -348,7 +354,11 @@ end
 function C.rotate_90_setup(scene, coords)
   local t = { { 0, 1 }, { -1, 0 } }
   scene:setup_linear_transformation({ t_matrix = t })
-  local matrix = C.matrix_of(t)
+  -- Wide columns: SolveRotationEigenvalues writes -lambda into them.
+  local matrix = m.Matrix(C.transpose(t), { h_buff = 1.6 })
+  matrix:set_column_colors(m.X_COLOR, m.Y_COLOR)
+  matrix.rect = m.BackgroundRectangle(matrix)
+  matrix:add_to_back(matrix.rect)
   matrix:next_to(m.ORIGIN, m.LEFT)
   matrix:to_edge(m.UP)
   scene:add_foreground_mobject(matrix)

@@ -12,7 +12,7 @@ return function(scene)
   scene:wait()
   local mm = scene.matrix:get_mob_matrix()
   for i = 1, 2 do
-    local minus_lambda = m.Tex('-\\lambda', { color = C.LAMBDA }):move_to(mm[i][i])
+    local minus_lambda = m.Tex('-\\lambda', { color = C.LAMBDA }):move_to(mm[i][i]):set_z_index(100)
     scene:play(m.Transform(mm[i][i], minus_lambda))
   end
   scene:wait()
@@ -23,6 +23,7 @@ return function(scene)
   local line = C.row({ '(', '-\\lambda', ')', '(', '-\\lambda', ')', '-', '(', '1', ')', '(', '-1', ')' },
     { colors = { nil, C.LAMBDA, nil, nil, C.LAMBDA }, buff = 0.06 })
   line:next_to(equals, m.RIGHT)
+  line:scale(0.75, { about_edge = m.LEFT })
   local back = m.BackgroundRectangle(line)
   local groups = {
     { parens = { 1, 3, 4, 6 }, entries = { { mm[1][1], 2 }, { mm[2][2], 5 } } },

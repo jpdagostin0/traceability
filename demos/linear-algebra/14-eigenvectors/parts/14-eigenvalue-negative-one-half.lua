@@ -10,7 +10,9 @@ return function(scene)
   local t = { { 0.5, -1 }, { -1, 0.5 } }
   scene:setup_linear_transformation({ t_matrix = t, include_background_plane = false,
     foreground_plane_kwargs = { x_radius = m.FRAME_WIDTH, y_radius = m.FRAME_WIDTH, secondary_line_ratio = 0 } })
-  local matrix = C.matrix_of(t)
+  local matrix = m.Matrix({ { '0.5', '-1' }, { '-1', '0.5' } }, { h_buff = 1.6 })
+  matrix:set_column_colors(m.X_COLOR, m.Y_COLOR)
+  matrix:add_background_rectangle()
   matrix:next_to(m.ORIGIN, m.LEFT)
   matrix:to_edge(m.UP)
   scene:add_foreground_mobject(matrix)

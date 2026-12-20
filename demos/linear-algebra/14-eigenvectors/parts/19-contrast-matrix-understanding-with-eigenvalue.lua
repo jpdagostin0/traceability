@@ -16,7 +16,7 @@ return function(scene)
     { '\\cos(\\theta)\\cos(\\phi)', '-\\sin(\\phi)', '\\cos(\\theta)\\sin(\\phi)' },
     { '\\sin(\\theta)\\cos(\\phi)', '\\cos(\\theta)', '\\sin(\\theta)\\sin(\\phi)' },
     { '-\\sin(\\phi)', '0', '\\cos(\\phi)' },
-  }, { h_buff = 2.6 })
+  }, { h_buff = 3.8 })
   matrix:scale(0.7)
   axis_and_rotation:to_corner(m.UR)
   matrix:to_corner(m.UR)

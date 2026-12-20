@@ -8,7 +8,7 @@ local C = require 'parts.common'
 return function(scene)
   scene:section('Remains on its span', { source = 114 })
   C.example_scene(scene)
-  local vector = m.Vector({ 1, -1 })
+  local vector = m.Vector({ 1, -1 }, { color = m.YELLOW })
   local line = C.span_line({ 1, -1 }, 4)
   local words = m.VGroup(C.boxed(m.TexText('Vector remains on')), C.boxed(m.TexText('its own span')))
   words:arrange(m.DOWN, 0.1)

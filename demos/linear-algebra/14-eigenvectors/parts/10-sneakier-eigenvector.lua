@@ -8,7 +8,7 @@ local C = require 'parts.common'
 return function(scene)
   scene:section('A sneakier eigenvector', { source = 158 })
   C.example_scene(scene)
-  local vector = m.Vector({ -1, 1 })
+  local vector = m.Vector({ -1, 1 }, { color = m.YELLOW })
   local array = C.coords({ -1, 1 }, vector:get_color(), 0.7)
   array:next_to(vector:get_end(), m.LEFT)
   local target = array:copy():next_to(vector:get_end() * 2, m.LEFT)

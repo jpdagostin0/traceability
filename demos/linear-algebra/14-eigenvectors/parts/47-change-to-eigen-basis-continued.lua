@@ -7,6 +7,8 @@ local C = require 'parts.common'
 
 return function(scene)
   scene:section('The change of basis matrix', { source = 905 })
+  scene:clear()
+  scene:add(unpack(scene.saved_mobjects))
   local b1, b2 = scene.b1, scene.b2
   local to_fade = scene.to_fade
   for _, v in ipairs({ b1, b2 }) do
@@ -86,7 +88,8 @@ return function(scene)
   -- ask_about_power
   scene:section('The 100th power', { source = 962 })
   local morty = m.Mortimer({ height = 2.2 })
-  morty:to_edge(m.DOWN):shift(m.LEFT)
+  -- The stand-in faces left, so its bubble opens to the left: start further right.
+  morty:to_edge(m.DOWN):shift(m.RIGHT * 3)
   local matrix_copy = scene.matrix:copy():scale(0.7)
   local hundred = m.Tex('100'):scale(0.7)
   hundred:next_to(matrix_copy:get_corner(m.UR), m.RIGHT)

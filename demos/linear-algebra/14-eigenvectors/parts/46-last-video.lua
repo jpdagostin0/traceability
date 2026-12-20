@@ -18,6 +18,6 @@ return function(scene)
   scene:add(title)
   scene:play(m.Create(rect))
   scene:wait()
-  scene:clear()
-  scene:add(unpack(saved))
+  -- The next part brings the eigenvector scene back when the video does.
+  scene.saved_mobjects = saved
 end

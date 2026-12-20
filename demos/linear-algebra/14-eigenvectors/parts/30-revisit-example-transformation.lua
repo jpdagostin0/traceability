@@ -28,7 +28,7 @@ return function(scene)
   scene:section('Plug in lambda = 2', { source = 609 })
   for _, entry in ipairs(scene.diag_entries) do
     local l = entry[3]
-    local two = m.Tex('2', { color = C.LAMBDA }):move_to(l)
+    local two = m.Tex('2', { color = C.LAMBDA }):move_to(l):set_z_index(100)
     scene:play(m.Transform(l, two))
   end
   scene:play(m.Restore(scene.plane), m.Restore(scene.i_hat), m.Restore(scene.j_hat))

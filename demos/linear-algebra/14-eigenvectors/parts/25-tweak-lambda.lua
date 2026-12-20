@@ -11,17 +11,27 @@ return function(scene)
   scene:setup_linear_transformation({ t_matrix = t, include_background_plane = false,
     foreground_plane_kwargs = { x_radius = m.FRAME_WIDTH, y_radius = m.FRAME_WIDTH, secondary_line_ratio = 1 } })
   local lam = m.ValueTracker(0)
-  local matrix = m.Matrix({ { '2-\\phantom{0.00}', '2' }, { '1', '3-\\phantom{0.00}' } })
+  -- The diagonal entries are laid out as "2-0.00" (invisible); "2-" and a
+  -- live decimal are drawn over them (TeX boxes follow the ink, so a
+  -- \phantom would not reserve the room).
+  local matrix = m.Matrix({ { '2-0.00', '2' }, { '1', '3-0.00' } })
   matrix:add_background_rectangle()
   matrix:next_to(m.ORIGIN, m.LEFT, m.LARGE_BUFF)
   matrix:to_edge(m.UP)
   local mm = matrix:get_mob_matrix()
-  local slots = { mm[1][1]:get_right(), mm[2][2]:get_right() }
+  local heads, slots = m.VGroup(), {}
+  for i, head in ipairs({ '2-', '3-' }) do
+    local e = mm[i][i]
+    local h = m.Tex(head):move_to(e, m.LEFT)
+    heads:add(h)
+    slots[i] = h
+    e:set_opacity(0)
+  end
   local lambda_vals = m.always_redraw(function()
     local g = m.VGroup()
-    for _, p in ipairs(slots) do
+    for _, h in ipairs(slots) do
       local d = m.DecimalNumber(lam:get_value(), { color = C.LAMBDA })
-      d:move_to(p, m.RIGHT)
+      d:next_to(h, m.RIGHT, 0.05)
       g:add(d)
     end
     return g
@@ -41,7 +51,10 @@ return function(scene)
     d:move_to(det_rect, m.LEFT)
     return d
   end)
-  scene:add_foreground_mobject(matrix, brace, brace_text)
+  -- The widened matrix pushes det( off the left edge: shift it all in.
+  local dx = math.max(0, -m.FRAME_X_RADIUS + 0.3 - det_text:get_left()[1])
+  m.VGroup(matrix, heads, brace, brace_text, det_text, equals, det_rect):shift(m.RIGHT * dx)
+  scene:add_foreground_mobject(matrix, heads, brace, brace_text)
   scene:add(lambda_vals)
   scene:add_unit_square()
   scene:apply_transposed_matrix(t)
