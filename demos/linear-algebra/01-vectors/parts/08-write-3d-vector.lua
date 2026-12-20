@@ -8,7 +8,7 @@ local T = require 'parts.three-d'
 
 return function(scene)
   scene:section('Triplets of numbers', { source = 252 })
-  local array = m.Matrix({ '2', '1', '3' }):scale(1.5)
+  local array = m.Matrix({ '2', '1', '3' }):scale(2)
   array:move_to(m.RIGHT * 4.5)
   local entries = array:get_mob_matrix()
   local x, y, z = entries[1][1], entries[2][1], entries[3][1]
