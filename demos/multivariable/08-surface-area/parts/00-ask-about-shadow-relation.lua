@@ -57,9 +57,12 @@ return function(scene)
       mob:set_fill(m.interpolate_color(m.BLUE_E, m.YELLOW, a), 0.5 + 0.5 * a)
     end, o)
   end, sphere, { lag_ratio = 0.1, run_time = 4 }))
+  -- The title is wider than the shift leaves room for: keep it in frame.
+  sa_equation:generate_target()
+  sa_equation.target:shift(3 * m.LEFT):shift_onto_screen()
   scene:play(
     sphere:animate():scale(0.75):shift(3 * m.LEFT),
-    sa_equation:animate():shift(3 * m.LEFT)
+    m.MoveToTarget(sa_equation)
   )
   scene:wait(2)
 
