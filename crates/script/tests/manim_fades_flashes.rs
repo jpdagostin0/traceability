@@ -1,5 +1,5 @@
 //! Opacity fades (VFadeIn, VFadeInThenOut), FlashAround/FlashUnder,
-//! ShowCreationThenFadeOut, Cross and FullScreenFadeRectangle.
+//! ShowCreationThenFadeOut, Cross, FullScreenFadeRectangle and match_x/y.
 
 use pipeline_script::Runtime;
 
@@ -63,4 +63,16 @@ fn cross_and_fade_rectangle_cover_their_targets() {
     "#);
     assert_eq!(logs[0], "2\t5\t2.0");
     assert_eq!(logs[1], "true\t0.7");
+}
+
+#[test]
+fn match_x_and_y_line_up_centres() {
+    let (_, logs) = run(r#"
+        local a = m.Square():shift({ 2, 3, 0 })
+        local b = m.Circle():match_x(a)
+        local c = m.Circle():match_y({ 0, -1, 0 }):match_color(m.Dot(m.ORIGIN, { color = m.RED }))
+        print(b:get_x(), b:get_y(), c:get_y(), c:family_leaves()[1].stroke_color[1])
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "2\t0\t-1\t0.9882352941176471");
 }

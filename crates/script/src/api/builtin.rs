@@ -193,6 +193,11 @@ const MODULES: &[(&str, &str, &str)] = &[
         "manim/full_screen_fade_rectangle.lua",
         include_str!("../../lua/manim/full_screen_fade_rectangle.lua"),
     ),
+    (
+        "manim.match",
+        "manim/match.lua",
+        include_str!("../../lua/manim/match.lua"),
+    ),
 ];
 
 /// The path and source of built-in module `name`.

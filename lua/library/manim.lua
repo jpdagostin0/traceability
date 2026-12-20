@@ -166,6 +166,22 @@ function Mobject:match_width(other) end
 ---@param other manim.Mobject
 ---@return self
 function Mobject:match_height(other) end
+---Moves so its centre's x matches the target's (a mobject or point).
+---@param target manim.Mobject|manim.Vec
+---@return self
+function Mobject:match_x(target) end
+---Moves so its centre's y matches the target's.
+---@param target manim.Mobject|manim.Vec
+---@return self
+function Mobject:match_y(target) end
+---Moves so its centre's z matches the target's.
+---@param target manim.Mobject|manim.Vec
+---@return self
+function Mobject:match_z(target) end
+---Takes the other mobject's colour.
+---@param other manim.Mobject
+---@return self
+function Mobject:match_color(other) end
 ---Rotates by `angle` radians about `opts.axis` (`m.OUT`) through the centre.
 ---@param angle number
 ---@param opts? { axis?: manim.Point, about_point?: manim.Point, about_edge?: manim.Point }
