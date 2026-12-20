@@ -62,7 +62,9 @@ return function(scene)
     corner:animate():scale(0.55):to_corner(m.UL, 0.25),
     m.FadeIn(plane)
   )
-  corner:add_background_rectangle({ fill_opacity = 0.85, buff = 0.12 })
+  -- Opaque: translucent arrows (the field dimmed to 0.3) showed through a
+  -- 0.85 backing.
+  corner:add_background_rectangle({ fill_opacity = 1, buff = 0.12 })
   corner:fix_in_frame()
   scene:add_foreground_mobjects(corner)
   scene:play(m.LaggedStartMap(m.GrowArrow, field, { lag_ratio = 0.01, run_time = 3 }))
@@ -87,7 +89,8 @@ return function(scene)
   scene:wait(4)
   local doubled = m.Vector(p * 2, { color = m.YELLOW, stroke_width = 5, tip_length = 0.25 })
   local two = m.Tex('2', '\\vec{v}', { font_size = 36, color = m.YELLOW })
-  two:next_to(p * 2, m.RIGHT, m.SMALL_BUFF)
+  -- Above the tip: once moved to the point, right of it is off screen.
+  two:next_to(p * 2, m.UL, m.SMALL_BUFF)
   two:add_background_rectangle({ fill_opacity = 0.8 })
   scene:play(m.TransformFromCopy(position, doubled), m.FadeIn(two))
   scene:wait(2)
