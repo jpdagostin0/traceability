@@ -44,6 +44,28 @@ pub struct Heading {
     pub title: String,
 }
 
+/// A theorem-like block (`\begin{definition}`, `theorem`, `proof`, ...).
+#[derive(Clone, Debug)]
+pub struct Block {
+    pub line: usize,
+    pub at: usize,
+    /// The environment name without a star: `definition`, `theorem`, ...
+    pub kind: String,
+}
+
+/// Theorem-like environments the reader typesets (web/src/latex/theorems.ts).
+pub const BLOCK_KINDS: &[&str] = &[
+    "definition",
+    "theorem",
+    "proposition",
+    "lemma",
+    "corollary",
+    "example",
+    "remark",
+    "note",
+    "proof",
+];
+
 #[derive(Clone, Debug)]
 pub struct Problem {
     pub line: usize,
@@ -61,6 +83,63 @@ pub struct ChapterText {
     pub problems: Vec<Problem>,
     /// `\begin{exercise}` boxes, by line.
     pub exercises: Vec<(usize, usize)>,
+    /// Theorem-like blocks in document order.
+    pub blocks: Vec<Block>,
+}
+
+impl ChapterText {
+    /// Whether the heading at `heading` starts a passage: only spaces, blank
+    /// lines and `\label`s lie between it and the next anchor (the reader
+    /// shows the anchor in the heading), or it is directly followed by such
+    /// a heading (`\section{..}` then `\subsection{..}\atsection{..}`).
+    pub fn heading_anchored(&self, heading: &Heading) -> bool {
+        let Some(close) = group_end(&self.text, heading.at) else {
+            return false;
+        };
+        let Some(anchor) = self.anchors.iter().find(|a| a.at >= close) else {
+            return false;
+        };
+        let next_heading = self.headings.iter().find(|h| h.at >= close && h.at < anchor.at);
+        if let Some(next) = next_heading {
+            return only_labels(&self.text[close..next.at]) && self.heading_anchored(next);
+        }
+        only_labels(&self.text[close..anchor.at])
+    }
+
+    /// Where the passage starting at the anchor offset `start` ends: at the
+    /// next anchor or, before that, at a heading without an anchor (text the
+    /// video does not cover), as the reader does (web/src/demos/follow.ts
+    /// `passageRanges`).
+    pub fn passage_end(&self, start: usize) -> usize {
+        let next = self
+            .anchors
+            .iter()
+            .map(|a| a.at)
+            .find(|&a| a > start)
+            .unwrap_or(self.text.len());
+        self.headings
+            .iter()
+            .filter(|h| h.at > start && h.at < next && !self.heading_anchored(h))
+            .map(|h| h.at)
+            .next()
+            .unwrap_or(next)
+    }
+}
+
+/// Whether `between` holds nothing but spaces and `\label{...}`s.
+fn only_labels(between: &str) -> bool {
+    let mut rest = between.to_string();
+    while let Some(i) = rest.find("\\label{") {
+        let end = rest[i..].find('}').map_or(rest.len(), |e| i + e + 1);
+        rest.replace_range(i..end, "");
+    }
+    rest.trim().is_empty()
+}
+
+/// The offset after the title group of the sectioning command at `at`.
+fn group_end(text: &str, at: usize) -> Option<usize> {
+    let open = text[at..].find('{')? + at;
+    group(text, open).map(|(_, end)| end)
 }
 
 /// The source without `%` comments; an escaped `\%` stays.
@@ -392,6 +471,20 @@ pub fn scan(source: &str) -> ChapterText {
     for (at, _) in text.match_indices("\\begin{exercise}") {
         chapter.exercises.push((line_of(&text, at), at));
     }
+    for (at, _) in text.match_indices("\\begin{") {
+        let rest = &text[at + 7..];
+        let Some(close) = rest.find('}') else {
+            continue;
+        };
+        let name = rest[..close].trim_end_matches('*');
+        if BLOCK_KINDS.contains(&name) {
+            chapter.blocks.push(Block {
+                line: line_of(&text, at),
+                at,
+                kind: name.to_string(),
+            });
+        }
+    }
     chapter.text = text;
     chapter
 }
@@ -457,5 +550,18 @@ mod tests {
             word_count("It costs \\$300, or 50\\% of \\$600 \\\\ said $x$ once."),
             10
         );
+    }
+
+    #[test]
+    fn passages_end_at_headings_without_anchors() {
+        let tex = "\\section{A}\\label{a}\n\\atsection{One}\nText.\n\\subsection{Proof}\nMore.\n\\section{S}\n\\subsection{B}\n\\atsection{Two}\nB.\n\\section*{Exercises}\n\\begin{exercise}x\\end{exercise}\n\\begin{theorem}[T]\\end{theorem}\\begin{proof}\\end{proof}\\begin{definition*}\\end{definition*}\n";
+        let c = scan(tex);
+        let anchored: Vec<bool> = c.headings.iter().map(|h| c.heading_anchored(h)).collect();
+        assert_eq!(anchored, [true, false, true, true, false]);
+        let proof = c.headings[1].at;
+        assert_eq!(c.passage_end(c.anchors[0].at), proof);
+        assert_eq!(c.passage_end(c.anchors[1].at), c.headings[4].at);
+        let kinds: Vec<&str> = c.blocks.iter().map(|b| b.kind.as_str()).collect();
+        assert_eq!(kinds, ["theorem", "proof", "definition"]);
     }
 }

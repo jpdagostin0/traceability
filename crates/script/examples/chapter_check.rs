@@ -1,8 +1,11 @@
 //! Reports how a chapter's text lines up with its scene, for the authors
 //! writing chapter text for ported videos (demos/README.md, "Chapter text
 //! for ported videos"): the scene's timeline sections with their times, the
-//! text's anchors, figures, headings and problems in document order, the
-//! problems the text does not place, and the sections no passage covers.
+//! text's headings, anchors, figures, theorem-like blocks and questions in
+//! document order, structure counts (definitions, theorems, proofs,
+//! examples, exercises), the problems the text does not place, and which
+//! video sections the anchors reach (information: a textbook chapter
+//! anchors only the start of each (sub)section the video covers).
 //!
 //! cargo run -p pipeline-script --example chapter_check -- demos/<series>/<nn-slug>
 //! (`just chapter-check <series>/<nn-slug>`)
@@ -16,8 +19,11 @@ mod chapter_text;
 
 use chapter_text::{Target, same_section, scan, word_count};
 
-/// Words per minute of scene the guide asks for (at least).
-const TARGET_WPM: f64 = 150.0;
+/// The guide's minimum of exercise boxes (`\pgproblem` + `exercise`) per chapter.
+const MIN_EXERCISES: usize = 10;
+
+/// More anchors than this means the text still follows the video beat by beat.
+const MAX_ANCHORS: usize = 30;
 
 fn project_files(root: &Path) -> Files {
     fn walk(dir: &Path, root: &Path, files: &mut Files) {
@@ -71,10 +77,9 @@ fn main() {
     let sections = &info.config.sections;
     let duration = info.config.duration;
     let text = scan(&tex);
-    let mut problems_found = 0;
 
-    // Each section's end in scene time and its length in video seconds.
-    let video_end = |i: usize| {
+    // Each section's length in video seconds.
+    let video_length = |i: usize| {
         let next = sections.iter().skip(i + 1).find_map(|s| s.source);
         next.zip(sections[i].source).map(|(b, a)| b - a)
     };
@@ -92,7 +97,7 @@ fn main() {
         let video = s
             .source
             .map_or("     ".to_string(), |v| format!("{:>5}", clock(v)));
-        let length = video_end(i).map_or(String::new(), |l| format!("  [{l:.0} s of video]"));
+        let length = video_length(i).map_or(String::new(), |l| format!("  [{l:.0} s of video]"));
         println!("  {:>6}  {video}  {}{length}", clock(s.time), s.name);
     }
 
@@ -142,13 +147,16 @@ fn main() {
     }
 
     println!();
-    println!("TEXT (document order: headings, anchors, figures, questions; words per passage)");
+    println!(
+        "TEXT (document order; a passage runs from its anchor to the next anchor or to a heading without one)"
+    );
     enum Item<'a> {
         Heading(&'a chapter_text::Heading),
         Anchor(usize, f64, &'a str),
         Figure(&'a chapter_text::Figure),
         Problem(&'a chapter_text::Problem),
         Exercise(usize),
+        Block(&'a chapter_text::Block),
     }
     let mut items: Vec<(usize, Item)> = Vec::new();
     for h in &text.headings {
@@ -166,44 +174,42 @@ fn main() {
     for (line, at) in &text.exercises {
         items.push((*at, Item::Exercise(*line)));
     }
+    for b in &text.blocks {
+        items.push((b.at, Item::Block(b)));
+    }
     items.sort_by_key(|(at, _)| *at);
     let body_start = text.text.find("\\begin{document}").unwrap_or(0);
     let body_end = text
         .text
         .rfind("\\end{document}")
         .unwrap_or(text.text.len());
-    // Passage bounds: anchor offsets.
+    // Passages: from each anchor to the next anchor or an unanchored heading.
     let starts: Vec<(usize, f64)> = resolved.iter().map(|(at, _, t, _)| (*at, *t)).collect();
-    let passage_words = |i: usize| {
-        let from = starts[i].0;
-        let to = starts.get(i + 1).map_or(body_end, |s| s.0);
-        word_count(&text.text[from..to])
-    };
-    let passage_of = |at: usize| starts.iter().rposition(|s| s.0 <= at);
+    let ends: Vec<usize> = starts
+        .iter()
+        .map(|(at, _)| text.passage_end(*at).min(body_end))
+        .collect();
+    let passage_of = |at: usize| (0..starts.len()).rev().find(|&i| starts[i].0 <= at && at < ends[i]);
     let mut figure_warnings = Vec::new();
     for (at, item) in &items {
         match item {
-            Item::Heading(h) => println!(
-                "  {:>4}  {} {}",
-                h.line,
-                if h.level == "section" { "§" } else { "  ·" },
-                h.title
-            ),
+            Item::Heading(h) => {
+                let marker = if h.level == "section" { "§" } else { "  ·" };
+                let note = if text.heading_anchored(h) || passage_of(h.at).is_some() {
+                    ""
+                } else {
+                    "   (not in the video)"
+                };
+                println!("  {:>4}  {marker} {}{note}", h.line, h.title)
+            }
             Item::Anchor(line, t, raw) => {
                 let i = starts.iter().position(|s| s.0 == *at).unwrap_or(0);
                 let next = starts.get(i + 1).map_or(duration, |s| s.1);
-                let minutes = (next - t) / 60.0;
-                let words = passage_words(i);
-                let rate = if minutes > 0.0 {
-                    words as f64 / minutes
-                } else {
-                    0.0
-                };
+                let words = word_count(&text.text[starts[i].0..ends[i]]);
                 println!(
-                    "  {line:>4}      ▸ {:>6}  {raw}   {words} words / {:.1} min = {:.0} wpm",
+                    "  {line:>4}      ▸ {:>6}  {raw}   {words} words, {:.1} min of video",
                     clock(*t),
-                    minutes,
-                    rate
+                    (next - t) / 60.0
                 );
             }
             Item::Figure(f) => {
@@ -225,11 +231,9 @@ fn main() {
                     problems.push(format!("line {}: figure after the scene's end", f.line));
                 }
             }
-            Item::Problem(p) => {
-                problems_found += 1;
-                println!("  {:>4}        ?  \\pgproblem{{{}}}", p.line, p.name);
-            }
+            Item::Problem(p) => println!("  {:>4}        ?  \\pgproblem{{{}}}", p.line, p.name),
             Item::Exercise(line) => println!("  {line:>4}        ?  exercise"),
+            Item::Block(b) => println!("  {:>4}        ■  {}", b.line, b.kind),
         }
     }
 
@@ -249,41 +253,82 @@ fn main() {
         .unwrap_or_default();
     unplaced.sort();
 
-    // Sections whose stretch of scene time has no anchor in it.
-    let uncovered: Vec<&str> = sections
+    // Video sections reached by an anchor (information only).
+    let covered = sections
         .iter()
         .enumerate()
         .filter(|(i, s)| {
             let end = sections.get(i + 1).map_or(duration, |n| n.time);
-            !starts
+            starts
                 .iter()
                 .any(|(_, t)| *t >= s.time - 1e-6 && *t < end - 1e-6)
         })
-        .map(|(_, s)| s.name.as_str())
-        .collect();
+        .count();
 
+    // Structure counts.
+    let count = |kinds: &[&str]| text.blocks.iter().filter(|b| kinds.contains(&b.kind.as_str())).count();
+    let exercise_set = text
+        .headings
+        .iter()
+        .find(|h| h.level == "section" && h.title.trim() == "Exercises")
+        .map(|h| h.at);
+    let questions = text.problems.len() + text.exercises.len();
+    let in_set = exercise_set.map_or(0, |set| {
+        text.problems.iter().filter(|p| p.at > set).count()
+            + text.exercises.iter().filter(|(_, at)| *at > set).count()
+    });
     let words = word_count(&text.text[body_start..body_end]);
-    let figures_per_minute = text.figures.len() as f64 / (duration / 60.0);
+    let uncovered_words: usize = {
+        let mut covered_words = 0;
+        for i in 0..starts.len() {
+            covered_words += word_count(&text.text[starts[i].0..ends[i]]);
+        }
+        words.saturating_sub(covered_words)
+    };
     println!();
     println!("SUMMARY");
     println!(
-        "  words {words} ({:.0} per scene minute; target {TARGET_WPM:.0}+), anchors {}, figures {} ({figures_per_minute:.2}/min), problems placed {problems_found}, exercises {}",
-        words as f64 / (duration / 60.0),
-        resolved.len(),
-        text.figures.len(),
+        "  words {words} ({uncovered_words} in text the video does not cover), sections {}, figures {}",
+        text.headings.iter().filter(|h| h.level == "section").count(),
+        text.figures.len()
+    );
+    println!(
+        "  definitions {}, theorems {} (theorem/proposition/lemma/corollary), proofs {}, examples {}, remarks {}",
+        count(&["definition"]),
+        count(&["theorem", "proposition", "lemma", "corollary"]),
+        count(&["proof"]),
+        count(&["example"]),
+        count(&["remark", "note"])
+    );
+    println!(
+        "  exercise boxes {questions} (problems {}, exercises {}; {in_set} in the end-of-chapter set)",
+        text.problems.len(),
         text.exercises.len()
+    );
+    println!(
+        "  anchors {}, reaching {covered} of {} video sections (information: one anchor per covered (sub)section is enough)",
+        resolved.len(),
+        sections.len()
     );
     if !unplaced.is_empty() {
         println!(
-            "  unplaced problems (shown at the end): {}",
+            "  warning: unplaced problems (shown at the end): {}",
             unplaced.join(", ")
         );
     }
-    if !uncovered.is_empty() {
+    if questions < MIN_EXERCISES {
+        println!("  warning: {questions} exercise boxes; the guide asks for at least {MIN_EXERCISES}");
+    }
+    if exercise_set.is_none() {
+        println!("  warning: no \\section*{{Exercises}} set at the end");
+    }
+    if count(&["definition"]) == 0 || count(&["theorem", "proposition", "lemma", "corollary"]) == 0 {
+        println!("  warning: no definition or no theorem block: state the chapter's results in theorem-like environments");
+    }
+    if resolved.len() > MAX_ANCHORS {
         println!(
-            "  sections with no anchor of their own ({}): {}",
-            uncovered.len(),
-            uncovered.join("; ")
+            "  warning: {} anchors; anchor (sub)sections, not every beat of the video (about 10-25)",
+            resolved.len()
         );
     }
     for w in &figure_warnings {
