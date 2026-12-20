@@ -26,7 +26,7 @@ end
 function L.cabs(a, b) return sqrt(a * a + b * b) end
 
 --- Hex string of a manim colour, for `\textcolor`.
-function L.hex(c) return m.interpolate_color(c, c, 0) end
+function L.hex(c) return string.format('#%06X', m.interpolate_color(c, c, 0)) end
 L.S_HEX, L.T_HEX = L.hex(m.YELLOW), L.hex(m.BLUE)
 
 --- The videos' t2c = { "{s}": YELLOW, "{t}": BLUE }: `{s}`/`{t}` (and
