@@ -567,3 +567,73 @@
 .tex-exercise details[open] > summary {
   margin-bottom: var(--space-1);
 }
+
+/* amsthm-style blocks (latex/theorems.ts): definitions and results boxed, examples ruled, proofs plain. */
+.tex-thm {
+  margin: 1rem 0;
+}
+
+.tex-thm p + p {
+  text-indent: 0;
+  margin-top: 0.5em;
+}
+
+.tex-thm-head {
+  font-weight: 700;
+}
+
+.tex-thm-title {
+  font-weight: 400;
+}
+
+.tex-thm-definition,
+.tex-thm-theorem,
+.tex-thm-proposition,
+.tex-thm-lemma,
+.tex-thm-corollary {
+  padding: 0.6rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--tex-ink) 18%, transparent);
+}
+
+.tex-thm-definition {
+  border-left: 3px solid rgba(var(--mk-green-rgb), 0.75);
+}
+
+.tex-thm-theorem,
+.tex-thm-proposition,
+.tex-thm-lemma,
+.tex-thm-corollary {
+  border-left: 3px solid rgba(var(--mk-orange-rgb), 0.75);
+  background: color-mix(in srgb, var(--tex-ink) 3%, transparent);
+}
+
+.tex-thm-theorem > p:first-child,
+.tex-thm-proposition > p:first-child,
+.tex-thm-lemma > p:first-child,
+.tex-thm-corollary > p:first-child {
+  font-style: italic;
+}
+
+.tex-thm-theorem .tex-thm-head,
+.tex-thm-proposition .tex-thm-head,
+.tex-thm-lemma .tex-thm-head,
+.tex-thm-corollary .tex-thm-head {
+  font-style: normal;
+}
+
+.tex-thm-example {
+  padding-left: 0.9rem;
+  border-left: 2px solid color-mix(in srgb, var(--tex-ink) 25%, transparent);
+}
+
+.tex-thm-remark .tex-thm-head,
+.tex-thm-note .tex-thm-head,
+.tex-thm-proof .tex-thm-head {
+  font-weight: 400;
+  font-style: italic;
+}
+
+.tex-qed {
+  float: right;
+  margin-left: 0.5em;
+}

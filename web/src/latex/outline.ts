@@ -4,6 +4,7 @@ import { printRaw } from '@unified-latex/unified-latex-util-print-raw';
 import { sectionAnchor, timeAnchor, type AnchorSpec } from './anchors';
 import { argText, envName, isMacro, isStarred, lastArg, mark, marked, optionalArg } from './ast';
 import { numberedEnvironments, numberMath, stripLabels, type Counter, type Target } from './numbering';
+import { theoremKind } from './theorems';
 import { parseViewKeys, type ViewKeys } from './view';
 
 /** What the document says about itself, gathered before it is converted to HTML. */
@@ -33,6 +34,12 @@ export interface AnchorMark {
 /** On an `exercise` environment: its exercise number, shared with `\pgproblem`. */
 export interface ExerciseMark {
   number: number;
+}
+
+/** On a theorem-like environment: its anchor and number (null when unnumbered). */
+export interface TheoremMark {
+  id: string;
+  number: string | null;
 }
 
 /** On a numbered math environment: its anchor and the TeX rewritten with `\tag`s. */
@@ -106,6 +113,8 @@ export function outline(root: Ast.Root): Outline {
   let figures = 0;
   let tables = 0;
   let problems = 0;
+  let theorems = 0;
+  let theoremIds = 0;
   let current: Target = { id: '', number: '' };
   const label = (key: string, target: Target) => {
     if (key && !result.labels.has(key)) result.labels.set(key, target);
@@ -121,6 +130,7 @@ export function outline(root: Ast.Root): Outline {
         if (!isStarred(node)) {
           counters[level]++;
           counters.fill(0, level + 1);
+          if (level === 0) theorems = 0;
           number = counters.slice(0, level + 1).join('.');
           current = { id, number };
         }
@@ -159,6 +169,20 @@ export function outline(root: Ast.Root): Outline {
     }
     if (node.type === 'environment' && envName(node) === 'exercise') {
       mark<ExerciseMark>(node, { number: ++problems });
+      return;
+    }
+    const theorem = node.type === 'environment' ? theoremKind(node) : null;
+    if (node.type === 'environment' && theorem) {
+      const id = `tex-thm-${++theoremIds}`;
+      // Like \newtheorem{theorem}{Theorem}[section] with every kind sharing the counter.
+      const number = theorem.numbered ? (counters[0] > 0 ? `${counters[0]}.${++theorems}` : String(++theorems)) : null;
+      mark<TheoremMark>(node, { id, number });
+      // A label at the block's top level names the block.
+      node.content = node.content.filter((n) => {
+        if (!isMacro(n, 'label')) return true;
+        label(argText(n), { id, number: number ?? '' });
+        return false;
+      });
       return;
     }
     const isTable = node.type === 'environment' && tableEnvironments.has(envName(node));

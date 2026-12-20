@@ -4,10 +4,11 @@ import { htmlLike } from '@unified-latex/unified-latex-util-html-like';
 import { printRaw } from '@unified-latex/unified-latex-util-print-raw';
 import { argText, envName, isMacro, lastArg, marked, optionalArg, text } from './ast';
 import { anchorOccurrenceAttr, anchorSectionAttr, anchorTimeAttr } from './anchors';
-import type { AnchorMark, CaptionMark, ExerciseMark, FigureMark, FootnoteMark, HeadingMark, MathMark, Outline, ProblemMark, ViewMark } from './outline';
+import type { AnchorMark, CaptionMark, ExerciseMark, FigureMark, FootnoteMark, HeadingMark, MathMark, Outline, ProblemMark, TheoremMark, ViewMark } from './outline';
 import { numberedEnvironments } from './numbering';
 import { figureEnvironments, footnotesEnv, tableEnvironments, titleBlockEnv } from './outline';
 import { tabular } from './tabular';
+import { theoremEnvironments, theoremKind, theoremNote } from './theorems';
 import { parseViewKeys } from './view';
 
 type Attributes = Record<string, string>;
@@ -63,6 +64,28 @@ function exercise(env: Ast.Environment) {
     el('div', { className: 'tex-exercise-body' }, wrapPars(body)),
     ...reveals,
   ]);
+}
+
+/**
+ * `\begin{theorem}[note] ... \end{theorem}` and its kin: a box whose first
+ * paragraph opens with "Theorem 2.1 (note)."; a proof ends with a QED mark.
+ */
+function theorem(env: Ast.Environment) {
+  const kind = theoremKind(env);
+  if (!kind) return el('div', {}, wrapPars(env.content));
+  const mark = marked<TheoremMark>(env);
+  const note = theoremNote(env);
+  const head = [text(kind.word), ...(mark?.number ? [text(` ${mark.number}`)] : [])];
+  const noteNodes = note ? [text(' '), el('span', { className: 'tex-thm-title' }, [text('('), ...note, text(')')])] : [];
+  const lead = [el('span', { className: 'tex-thm-head' }, [...head, ...noteNodes, text('.')]), text(' ')];
+  // Leading blank lines would put the head in a paragraph of its own.
+  let start = 0;
+  while (start < env.content.length && ['whitespace', 'parbreak', 'comment'].includes(env.content[start].type)) start++;
+  const content = [...lead, ...env.content.slice(start)];
+  if (kind.kind === 'proof') content.push(el('span', { className: 'tex-qed', 'aria-label': 'End of proof' }, text('∎')));
+  const attributes: Attributes = { className: `tex-thm tex-thm-${kind.kind}` };
+  if (mark) attributes.id = mark.id;
+  return el('div', attributes, wrapPars(content));
 }
 
 function reference(outline: Outline, parenthesised: boolean) {
@@ -181,6 +204,9 @@ export function replacements(outline: Outline) {
     clearpage: nothing,
     tableofcontents: nothing,
     centering: nothing,
+    newtheorem: nothing,
+    theoremstyle: nothing,
+    qedhere: nothing,
     caption,
     pview: view,
     pgproblem: problem,
@@ -242,6 +268,7 @@ export function replacements(outline: Outline) {
 
   for (const name of [...figureEnvironments, ...tableEnvironments]) environmentReplacements[name] = figure;
   environmentReplacements.tabular = tabular;
+  for (const name of theoremEnvironments) environmentReplacements[name] = theorem;
 
   for (const env of numberedEnvironments) {
     for (const name of [env, `${env}*`]) {

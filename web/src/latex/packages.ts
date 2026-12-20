@@ -28,6 +28,17 @@ export const supported: PackageSupport[] = [
     commands: ['\\mathbb', '\\mathfrak', '\\varnothing', '\\leqslant'],
   },
   {
+    name: 'amsthm',
+    package: 'amsthm',
+    summary: 'Built-in theorem blocks numbered per section (one shared counter); \\newtheorem is accepted and ignored.',
+    commands: [
+      'definition, theorem, proposition, lemma, corollary, example (numbered; starred forms not)',
+      'remark, note, proof (with an end-of-proof mark)',
+      '\\begin{theorem}[name] for a note in the head',
+      '\\label inside a block for \\ref',
+    ],
+  },
+  {
     name: 'graphicx',
     package: 'graphicx',
     summary: 'Images from the project files.',

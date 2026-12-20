@@ -45,6 +45,31 @@ describe('latexToHast', () => {
     expect(elements(cells[1][2]).some((e) => (e.properties.className as string[] | undefined)?.includes('inline-math'))).toBe(true);
   });
 
+  it('sets theorem-like blocks numbered per section with notes, labels and a QED mark', () => {
+    const tree = latexToHast(
+      '\\newtheorem{theorem}{Theorem}[section]\n\\section{A}\n\\begin{definition}[Derivative]\\label{def:d}\nText.\\end{definition}\n\\begin{theorem}\nBody.\\end{theorem}\n\\section{B}\n\\begin{example}\nEx.\\end{example}\n\\begin{proof}\nDone.\\end{proof}\n\\begin{remark}R.\\end{remark}\nSee \\ref{def:d}.',
+    );
+    const blocks = elements(tree).filter((e) => (e.properties.className as string[] | undefined)?.includes('tex-thm'));
+    const textOf = (e: Element | RootContent): string =>
+      e.type === 'text' ? e.value : 'children' in e ? e.children.map(textOf).join('') : '';
+    const heads = blocks.map((b) => textOf(elements(b).find((e) => (e.properties.className as string[] | undefined)?.includes('tex-thm-head'))!));
+    expect(heads).toEqual(['Definition 1.1 (Derivative).', 'Theorem 1.2.', 'Example 2.1.', 'Proof.', 'Remark.']);
+    expect(blocks.map((b) => (b.properties.className as string[])[1])).toEqual([
+      'tex-thm-definition',
+      'tex-thm-theorem',
+      'tex-thm-example',
+      'tex-thm-proof',
+      'tex-thm-remark',
+    ]);
+    // The head opens the first paragraph; the proof ends with its mark.
+    expect(blocks[0].children[0].type === 'element' && blocks[0].children[0].tagName).toBe('p');
+    expect(textOf(blocks[0])).toContain('Definition 1.1 (Derivative). Text.');
+    expect(textOf(blocks[3]).trim().endsWith('∎')).toBe(true);
+    const ref = elements(tree).find((e) => e.tagName === 'a' && e.properties.href === `#${blocks[0].properties.id}`);
+    expect(ref && textOf(ref)).toBe('1.1');
+    expect(textOf(tree)).not.toContain('newtheorem');
+  });
+
   it('numbers captioned tables apart from figures', () => {
     const tree = latexToHast(
       '\\begin{figure}\\caption{A}\\end{figure}\\begin{table}\\caption{Parts}\\label{tab:bom}\\begin{tabular}{l}x\\end{tabular}\\end{table}See \\ref{tab:bom}.',

@@ -5,6 +5,7 @@ import type { Root } from 'hast';
 import { unified, type Plugin } from 'unified';
 import { outline } from './outline';
 import { replacements } from './replacements';
+import { theoremSignatures } from './theorems';
 
 const parser = getParser({
   macros: {
@@ -25,7 +26,11 @@ const parser = getParser({
     midrule: { signature: 'o' },
     bottomrule: { signature: 'o' },
     cline: { signature: 'm' },
+    newtheorem: { signature: 's m o m o' },
+    theoremstyle: { signature: 'm' },
+    qedhere: { signature: '' },
   },
+  environments: theoremSignatures,
 });
 
 // unified-latex is typed against an older major of unified; the plugin itself is compatible.
