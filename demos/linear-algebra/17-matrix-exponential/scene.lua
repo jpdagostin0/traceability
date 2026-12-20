@@ -22,11 +22,12 @@ for _, part in ipairs({
   '10-show-90-degree-rotation', '11-linear-algebra-wrapper', '12-basis-vectors-pull-out-columns',
   '13-columns-to-basis-vectors', '14-show-90-degree-rotation-column-by-column', '15-geometric-reasoning',
   '16-read-columns-of-rotation-matrix', '17-more-general-system', '18-from-2d-to-1d',
-  '19-schroedingers-equation-intro', '20-one-dimensional-case',
+  '19-schroedingers-equation-intro', '20-one-dimensional-case', '21-graph-of-exponential',
+  '22-compound-interest-population-and-epidemic', '23-simple-derivative-of-exp', '24-many-solutions',
 }) do
   require('parts.' .. part)(scene)
 end
 
-scene:sync(895)
+scene:sync(1006)
 
 scene:install()

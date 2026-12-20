@@ -377,3 +377,51 @@ This is when you have a single changing value, and its rate of change equals som
 
 14:51.200 --> 14:53.440
 So the bigger the value, the faster it grows.
+
+14:55.080 --> 15:03.580
+Most people are more comfortable visualizing this with a graph, where the higher the value of the graph, the steeper its slope, resulting in this ever-steepening upward curve.
+
+15:04.040 --> 15:08.090
+Just keep in mind that when we get to higher dimensional variance, graphs are a lot less helpful.
+
+15:08.880 --> 15:11.500
+This is a highly important equation in its own right.
+
+15:11.700 --> 15:16.000
+It's a very powerful concept when the rate of change of a value is proportional to the value itself.
+
+15:16.760 --> 15:24.296
+This is the equation governing things like compound interest, or the early stages of population growth before the effects of limited resources
+
+15:24.296 --> 15:29.020
+kick in, or the early stages of an epidemic while most of the population is susceptible.
+
+15:31.920 --> 15:37.360
+Calculus students all learn about how the derivative of e (rt) is r *e (rt) .
+
+15:38.440 --> 15:46.280
+In other words, this self-reinforcing growth phenomenon is the same thing as exponential growth, and e (rt) solves this equation.
+
+15:48.800 --> 15:54.000
+Actually, a better way to think about it is that there are many different solutions to this equation, one for each initial condition,
+
+15:55.432 --> 16:00.000
+something like an initial investment size or an initial population, which we'll just call x0.
+
+16:00.960 --> 16:09.860
+Notice, by the way, how the higher the value for x0, the higher the initial slope of the resulting solution, which should make complete sense given the equation.
+
+16:11.220 --> 16:22.720
+The function e (rt) is just a solution when the initial condition is 1, but if you multiply by any other initial condition, you get a new function which still satisfies this property.
+
+16:23.060 --> 16:29.960
+It still has a derivative which is r times itself, but this time it starts at x0 since e to the 0 is 1.
+
+16:30.780 --> 16:33.300
+This is worth highlighting before we generalize to more dimensions.
+
+16:33.800 --> 16:37.320
+Do not think of the exponential part as being a solution in and of itself.
+
+16:37.800 --> 16:42.380
+Think of it as something that acts on an initial condition in order to give a solution.
