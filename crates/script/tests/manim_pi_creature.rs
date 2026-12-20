@@ -162,3 +162,36 @@ fn a_creature_faded_to_zero_comes_back_whole() {
     assert_eq!(logs[0], "8\t8");
     assert_eq!(logs[1], "0\t1\ttrue");
 }
+
+#[test]
+fn every_mood_body_is_a_simple_outline() {
+    // A self-crossing outline fills with holes: bent arms showed blobs and
+    // loops by the face (hand-to-chin moods).
+    let logs = run(r#"
+        local bad = {}
+        local names = {}
+        for name in pairs(require('manim.shared').I.PI_CREATURE_MODES) do names[#names + 1] = name end
+        table.sort(names)
+        local function cross(a, b, c, d)
+          local function o(p, q, r) return (q[1] - p[1]) * (r[2] - p[2]) - (q[2] - p[2]) * (r[1] - p[1]) end
+          return o(a, b, c) * o(a, b, d) < 0 and o(c, d, a) * o(c, d, b) < 0
+        end
+        for _, name in ipairs(names) do
+          local r = m.Randolph({ mode = name })
+          for _, leaf in ipairs({ r.body, r.mouth }) do
+            local p, pts = leaf.points, {}
+            for i = 1, #p, 3 do pts[#pts + 1] = { p[i], p[i + 1] } end
+            local n, hit = #pts, false
+            for i = 1, n do
+              for j = i + 2, n do
+                if not (i == 1 and j == n) and cross(pts[i], pts[i % n + 1], pts[j], pts[j % n + 1]) then hit = true end
+              end
+            end
+            if hit then bad[#bad + 1] = name end
+          end
+        end
+        print(#names, table.concat(bad, ','))
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "26\t");
+}

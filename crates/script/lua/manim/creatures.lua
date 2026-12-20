@@ -112,35 +112,37 @@ end
 -- top and bottom edges' heights as quadratics in u), `a` the arms' bends
 -- in degrees (left, right; positive raises the hand), the outer share of
 -- each arm that bends (1, all of it, by default) and whether the left arm
--- is a plain bar (raised hands) instead of the glyph's hanging curl. Measured against the creatures in the
--- videos.
+-- is a plain bar instead of the glyph's hanging curl. Bends keep a radius
+-- above half the bar's thickness and the glyph's curl is never bent far:
+-- a self-overlapping outline fills with holes (blobs by the face).
+-- Measured against the creatures in the videos.
 local MODES = {
   plain = { m = { 0.03, 1.55, -1.64, 0.01, 0.01, -1.80, 0.01, 0 }, a = { 0, 0 } },
-  pondering = { l = { 0.65, -0.01, -0.18 }, r = { 0.67, -0.03, -0.2 }, m = { -0.96, 0.91, -1.49, -0.01, -0.02, -1.64, 0, 0 }, a = { -260, 0, 0.8 } },
-  thinking = { l = { 0.44, 0.03, -0.04 }, r = { 0.47, 0.04, -0.03 }, m = { -1.14, 0.91, -1.57, -0.07, 0.12, -1.72, -0.05, 0.07 }, a = { -260, 0, 0.8 } },
+  pondering = { l = { 0.65, -0.01, -0.18 }, r = { 0.67, -0.03, -0.2 }, m = { -0.96, 0.91, -1.49, -0.01, -0.02, -1.64, 0, 0 }, a = { -155, 0, 1, 1, true } },
+  thinking = { l = { 0.44, 0.03, -0.04 }, r = { 0.47, 0.04, -0.03 }, m = { -1.14, 0.91, -1.57, -0.07, 0.12, -1.72, -0.05, 0.07 }, a = { -155, 0, 1, 1, true } },
   confused = { l = { 0.56, 0, -0.39 }, r = { 0.93, 0.15, -0.36 }, m = { -1.09, 0.96, -1.25, -0.06, -0.05, -1.44, -0.03, -0.06 }, a = { 200, 0, 1, 1, true } },
   raise_right_hand = { m = { 0.79, 0.7, -1.39, 0, 0.01, -1.54, 0.01, 0 }, a = { 0, 60 } },
   raise_left_hand = { m = { -1.29, 0.72, -1.49, 0, 0.01, -1.64, 0.01, 0 }, a = { 60, 0, 1, 1, true } },
   happy = { m = { -0.09, 1.79, -1.48, -0.05, 0.33, -1.67, -0.07, 0.28 }, a = { 0, 0 } },
-  sassy = { l = { 0.8, -0.03, -0.28 }, m = { -0.16, 1.07, -1.35, -0.11, -0.14, -1.61, -0.04, -0.07 }, a = { -150, 0 } },
+  sassy = { l = { 0.8, -0.03, -0.28 }, m = { -0.16, 1.07, -1.35, -0.11, -0.14, -1.61, -0.04, -0.07 }, a = { -120, 0, 1, 1, true } },
   erm = { l = { 0.75, 0, -0.44 }, m = { -1.12, 0.68, -1.38, -0.03, -0.03, -1.68, 0.03, 0.04 }, a = { -70, 0 } },
   hooray = { m = { -0.14, 1.48, -1.36, 0.01, 0.02, -1.81, 0, 0.18 }, a = { 95, 90, 1, 1, true } },
   angry = { l = { 0.72, -0.13, -0.48 }, r = { 0.71, 0.1, -0.45 }, m = { -0.62, 1.29, -1.35, 0.03, -0.16, -1.51, 0.05, -0.19 }, a = { 35, 35, 1, 1, true } },
-  hesitant = { l = { 0.82, 0.04, -0.3 }, r = { 0.85, -0.01, -0.31 }, m = { -1.18, 0.97, -1.46, -0.03, -0.03, -1.68, 0.01, 0.05 }, a = { -150, 0 } },
-  tease = { l = { 0.68, 0.04, -0.29 }, r = { 0.69, 0.01, -0.35 }, m = { -1, 0.83, -1.54, 0, 0.13, -1.7, 0.02, 0.06 }, a = { -150, 0 } },
-  guilty = { l = { 0.67, 0.01, -0.34 }, r = { 0.72, -0.05, -0.4 }, m = { 0.03, 1.44, -1.44, 0, 0.01, -1.59, 0.01, 0 }, a = { -110, -20 } },
+  hesitant = { l = { 0.82, 0.04, -0.3 }, r = { 0.85, -0.01, -0.31 }, m = { -1.18, 0.97, -1.46, -0.03, -0.03, -1.68, 0.01, 0.05 }, a = { -130, 0, 1, 1, true } },
+  tease = { l = { 0.68, 0.04, -0.29 }, r = { 0.69, 0.01, -0.35 }, m = { -1, 0.83, -1.54, 0, 0.13, -1.7, 0.02, 0.06 }, a = { -130, 0, 1, 1, true } },
+  guilty = { l = { 0.67, 0.01, -0.34 }, r = { 0.72, -0.05, -0.4 }, m = { 0.03, 1.44, -1.44, 0, 0.01, -1.59, 0.01, 0 }, a = { -100, -20, 1, 1, true } },
   speaking = { m = { -0.11, 1.54, -1.36, -0.03, -0.01, -1.83, 0.14, 0.12 }, a = { -10, 20, 0.5, 0.5 } },
   maybe = { l = { 0.63, 0.05, -0.44 }, m = { -1.13, 1, -1.29, -0.05, 0.02, -1.5, -0.01, 0.02 }, a = { 50, 50, 1, 1, true } },
-  tired = { l = { 0.49, 0.03, -0.37 }, r = { 0.5, -0.03, -0.36 }, m = { 0.02, 1.43, -1, 0, 0.01, -1.1, 0.01, -0.05 }, a = { -160, -10 } },
+  tired = { l = { 0.49, 0.03, -0.37 }, r = { 0.5, -0.03, -0.36 }, m = { 0.02, 1.43, -1, 0, 0.01, -1.1, 0.01, -0.05 }, a = { -140, -10, 1, 1, true } },
   surprised = { m = { -0.01, 1.42, -1.41, -0.01, -0.08, -1.92, -0.01, 0.16 }, a = { 40, 40, 1, 1, true } },
   horrified = { m = { 0.05, 1.44, -1.28, -0.02, -0.16, -1.62, 0.01, -0.01 }, a = { 30, 30, 1, 1, true } },
   shruggie = { l = { 0.95, 0.06, -0.45 }, m = { 0.02, 1.32, -1.49, 0.34, 0.28, -1.75, 0.21, 0.23 }, a = { 80, 80, 1, 1, true } },
   pleading = { l = { 0.9, 0.06, -0.46 }, r = { 0.9, -0.05, -0.43 }, m = { -0.18, 1.39, -1.36, 0.02, -0.08, -1.71, 0.04, -0.02 }, a = { 50, 50, 1, 1, true } },
-  sad = { l = { 0.87, 0.2, -0.35 }, r = { 0.83, -0.12, -0.44 }, m = { 0.03, 1.44, -1.31, 0.01, -0.13, -1.48, 0.01, -0.17 }, a = { -110, -15 } },
-  well = { l = { 0.93, 0.05, -0.28 }, m = { -0.41, 1.07, -1.46, 0.02, 0.13, -1.69, 0.04, 0.1 }, a = { -110, 0 } },
-  dejected = { l = { 0.53, 0.01, -0.27 }, r = { 0.53, 0.01, -0.27 }, m = { 0.02, 1.44, -1.18, 0.01, -0.05, -1.33, 0.01, -0.06 }, a = { -160, -30 } },
-  concentrating = { l = { 0.45, -0.04, -0.02 }, r = { 0.46, 0.04, -0.03 }, m = { -0.53, 1.1, -1.49, -0.04, 0.04, -1.69, -0.03, 0.09 }, a = { -260, 0, 0.8 } },
-  concerned_musician = { l = { 0.7, 0.23, -0.13 }, r = { 0.7, -0.27, -0.12 }, m = { -1, 1.02, -1.27, -0.07, -0.06, -1.47, -0.07, -0.08 }, a = { -110, 0 } },
+  sad = { l = { 0.87, 0.2, -0.35 }, r = { 0.83, -0.12, -0.44 }, m = { 0.03, 1.44, -1.31, 0.01, -0.13, -1.48, 0.01, -0.17 }, a = { -100, -15, 1, 1, true } },
+  well = { l = { 0.93, 0.05, -0.28 }, m = { -0.41, 1.07, -1.46, 0.02, 0.13, -1.69, 0.04, 0.1 }, a = { -100, 0, 1, 1, true } },
+  dejected = { l = { 0.53, 0.01, -0.27 }, r = { 0.53, 0.01, -0.27 }, m = { 0.02, 1.44, -1.18, 0.01, -0.05, -1.33, 0.01, -0.06 }, a = { -140, -30, 1, 1, true } },
+  concentrating = { l = { 0.45, -0.04, -0.02 }, r = { 0.46, 0.04, -0.03 }, m = { -0.53, 1.1, -1.49, -0.04, 0.04, -1.69, -0.03, 0.09 }, a = { -155, 0, 1, 1, true } },
+  concerned_musician = { l = { 0.7, 0.23, -0.13 }, r = { 0.7, -0.27, -0.12 }, m = { -1, 1.02, -1.27, -0.07, -0.06, -1.47, -0.07, -0.08 }, a = { -100, 0, 1, 1, true } },
 }
 I.PI_CREATURE_MODES = MODES
 
@@ -512,18 +514,40 @@ function M.SpeechBubble(content, opts)
   if type(content) == 'string' then content = M.TexText(content) end
   local w = max(content:get_width() * 1.3 + 0.6, 2.5)
   local h = max(content:get_height() * 1.6 + 0.6, 1.4)
-  local pts = {}
-  local n = 64
-  -- An ellipse with a gap at the bottom left for the tail.
-  local gap0, gap1 = 1.25 * PI, 1.4 * PI
-  for i = 0, n do
-    local a = gap1 + (2 * PI - (gap1 - gap0)) * i / n
-    pts[#pts + 1] = { w / 2 * cos(a), h / 2 * sin(a), 0 }
-  end
   local tip = vec(-w * 0.45, -h * 0.95, 0)
-  pts[#pts + 1] = { tip[1], tip[2], tip[3] }
-  local shape = M.VMobject(pts, { closed = true, stroke_color = M.WHITE, stroke_width = 3,
-    fill_color = M.BLACK, fill_opacity = opts.fill_opacity or 0.8 })
+  local style = { closed = true, stroke_color = M.WHITE, stroke_width = 3,
+    fill_color = M.BLACK, fill_opacity = opts.fill_opacity or 0.8 }
+  local shape
+  if opts.kind == 'thought' then
+    -- A cloud (the ellipse with scalloped bumps) and three shrinking puffs
+    -- leading down to the tip, like 3b1b's ThoughtBubble.
+    local cloud, bumps, m = {}, 12, 192
+    for i = 0, m - 1 do
+      local a = 2 * PI * i / m
+      local k = 1 + 0.08 * abs(sin(bumps * a / 2))
+      cloud[#cloud + 1] = { k * w / 2 * cos(a), k * h / 2 * sin(a), 0 }
+    end
+    shape = M.VGroup(M.VMobject(cloud, style))
+    local edge = vec(w / 2 * cos(1.3 * PI), h / 2 * sin(1.3 * PI), 0)
+    for _, p in ipairs({ { 0.3, 0.13 }, { 0.62, 0.09 }, { 0.92, 0.055 } }) do
+      local c = edge + (tip - edge) * p[1]
+      local puff = M.Ellipse({ width = 2.4 * p[2] * h, height = 2 * p[2] * h })
+      puff:move_to(c)
+      puff:set_stroke(M.WHITE, 3):set_fill(M.BLACK, opts.fill_opacity or 0.8)
+      shape:add(puff)
+    end
+  else
+    -- An ellipse with a gap at the bottom left for the tail.
+    local pts = {}
+    local n = 64
+    local gap0, gap1 = 1.25 * PI, 1.4 * PI
+    for i = 0, n do
+      local a = gap1 + (2 * PI - (gap1 - gap0)) * i / n
+      pts[#pts + 1] = { w / 2 * cos(a), h / 2 * sin(a), 0 }
+    end
+    pts[#pts + 1] = { tip[1], tip[2], tip[3] }
+    shape = M.VMobject(pts, style)
+  end
   -- The ellipse's centre (the box centre sits lower: the tail hangs below).
   local middle = vec(0, 0, 0)
   if opts.direction and tovec(opts.direction)[1] > 0 then
@@ -537,7 +561,13 @@ function M.SpeechBubble(content, opts)
   if opts.at then bubble:shift(tovec(opts.at) - tip) end
   return bubble
 end
-M.ThoughtBubble = M.SpeechBubble
+--- A thought bubble: `M.SpeechBubble` with `kind = 'thought'` (a cloud
+--- and puffs).
+function M.ThoughtBubble(content, opts)
+  opts = opts or {}
+  if opts.kind == nil then opts.kind = 'thought' end
+  return M.SpeechBubble(content, opts)
+end
 
 --- A bubble from `creature` saying `content` (see `M.SpeechBubble`).
 function Creature:get_bubble(content, opts)
