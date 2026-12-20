@@ -77,25 +77,4 @@ function G.glow_dot(point, color)
   return m.GlowDot(point, { color = color or m.YELLOW })
 end
 
-return G.phase_rgb(func({ (p[1] - o[1]) / unit, (p[2] - o[2]) / unit }))
-  end)
-  local graph = m.Group(surface)
-  if opts.mesh ~= false then
-    local mesh = m.SurfaceMesh(surface, { resolution = opts.mesh_resolution or 31,
-      stroke_color = m.WHITE, stroke_width = 1, stroke_opacity = 0.15 })
-    graph:add(mesh)
-  end
-  graph.surface = surface
-  return graph
-end
-
---- A yellow dot with a glow (TrueDot + GlowDot).
-function G.glow_dot(point, color)
-  color = color or m.YELLOW
-  return m.VGroup(
-    m.Dot(point, { radius = 0.2, color = color, fill_opacity = 0.25 }),
-    m.Dot(point, { radius = 0.06, color = color })
-  )
-end
-
 return G

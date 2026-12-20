@@ -23,9 +23,9 @@ end
 --- `equilibrium` (ORIGIN).
 function S.spring_mass(x, opts)
   opts = opts or {}
-  return m.SpringMassSystem({ x0 = x, equilibrium_position = opts.equilibrium, equilibrium_length = opts.equilibrium_length,
-    mass_width = opts.mass_width, spring_radius = opts.spring_radius, n_spring_curls = opts.n_spring_curls,
-    mass_color = opts.mass_color, mass_label = opts.mass_label })
+  return m.SpringMassSystem({ x0 = x, equilibrium_position = opts.equilibrium,
+    equilibrium_length = opts.equilibrium_length, mass_width = opts.mass_width, spring_radius = opts.spring_radius,
+    n_spring_curls = opts.n_spring_curls, mass_color = opts.mass_color, mass_label = opts.mass_label })
 end
 
 --- The wind: arrows on a grid, all `force * RIGHT` (TimeVaryingVectorField).

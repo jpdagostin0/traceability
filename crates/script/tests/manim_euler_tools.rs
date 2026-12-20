@@ -28,7 +28,7 @@ fn v_fades_draw_redrawn_mobjects_and_remove_at_the_end() {
         scene:play(out)
         print(#scene.mobjects)
         local both = m.VFadeInThenOut(m.Square())
-        print(string.format('%.2f', both:_states(0.5)[1].stroke_opacity))
+        print(string.format('%.2f', both:_states(both.rate_func(0.5))[1].stroke_opacity))
         scene:install()
     "#);
     assert_eq!(logs[0], "1\t0.50");
