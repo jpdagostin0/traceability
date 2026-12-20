@@ -24,7 +24,7 @@
 \maketitle
 
 Chapter~5 defined the area of a parametric surface by an integral of the
-area element $\lvert\vec r_u \times \vec r_v\rvert$, and Chapter~7 showed how
+area element $\|\vec r_u \times \vec r_v\|$, and Chapter~7 showed how
 to evaluate such double integrals. This chapter applies those ideas to the
 most classical surface of all, the sphere, whose area $4\pi R^2$ was found by
 Archimedes more than two thousand years before calculus. We give his
@@ -41,10 +41,10 @@ shadow.
 A sphere of radius $R$ has surface area $4\pi R^2$.
 \end{theorem}
 
-A disc of radius $R$, the shadow the sphere casts under light from straight
+A disk of radius $R$, the shadow the sphere casts under light from straight
 above, has area $\pi R^2$. So the sphere's surface is exactly four times its
-shadow, or four discs' worth of area (Figure~\ref{fig:four}). A computation
-proves the formula; the aim here is also to see \emph{why} four discs
+shadow, or four disks' worth of area (Figure~\ref{fig:four}). A computation
+proves the formula; the aim here is also to see \emph{why} four disks
 should cover a sphere.
 
 \begin{figure}
@@ -55,9 +55,9 @@ should cover a sphere.
   \label{fig:four}
 \end{figure}
 
-One cannot simply cut the four discs into pieces and lay them on the sphere.
+One cannot simply cut the four disks into pieces and lay them on the sphere.
 No piece of a plane can be bent onto a sphere without stretching: a small
-disc of radius $\rho$ on a sphere of radius $R$ has circumference
+disk of radius $\rho$ on a sphere of radius $R$ has circumference
 $2\pi R\sin(\rho/R) < 2\pi\rho$ (measuring $\rho$ along the surface), so
 circles on a sphere are shorter than flat circles of the same radius, and
 any map from the plane onto the sphere must distort lengths. (Gauss showed
@@ -72,7 +72,7 @@ pieces and limits, which is to say through calculus.
 
 Wrap the sphere in a cylinder of the same radius $R$ and height $2R$,
 touching it along the equator. Its curved side, the ``label'' without the
-top and bottom discs, can be cut along a vertical line and unrolled into a
+top and bottom disks, can be cut along a vertical line and unrolled into a
 flat rectangle with no stretching at all: a cylinder, unlike a sphere, is
 made from a flat sheet. The rectangle has width $2\pi R$, the circumference,
 and height $2R$ (Figure~\ref{fig:unrolled}), so the label has area
@@ -87,7 +87,7 @@ $2\pi R\cdot 2R = 4\pi R^2$.
 \end{figure}
 
 Archimedes' theorem says that the sphere and the label have the \emph{same}
-area. Then Theorem~\ref{thm:sphere} follows at once, and even the four discs
+area. Then Theorem~\ref{thm:sphere} follows at once, and even the four disks
 appear: each can be reshaped into a triangle of base $2\pi R$ and height $R$
 (Section~\ref{sec:triangles}), and four such triangles fill the
 $2\pi R\times 2R$ rectangle (Figure~\ref{fig:preview}).
@@ -109,7 +109,7 @@ against a shadow of $2.25\pi \approx 7.07$.
 \subsection{The horizontal projection}\label{sec:projection}
 \atsection{Tiny rectangles projected}
 
-Put the centre of the sphere at the origin with the $z$-axis vertical. For a
+Put the center of the sphere at the origin with the $z$-axis vertical. For a
 point of the sphere other than the poles, let $d = \sqrt{x^2 + y^2}$ be its
 distance from the axis.
 
@@ -356,7 +356,7 @@ Pushed further, the question is what the area of a curved surface
 it; it is the definition. For a parametrized surface $\vec r(u, v)$ with
 parameter region $D$, one-to-one on the interior of $D$,
 \begin{equation}\label{eq:def}
-  A = \iint_D \lvert\vec r_u \times \vec r_v\rvert\,du\,dv
+  A = \iint_D \|\vec r_u \times \vec r_v\|\,du\,dv
 \end{equation}
 (Chapter~5): a small parameter rectangle is carried to a nearly flat
 parallelogram spanned by $\vec r_u\,du$ and $\vec r_v\,dv$. One can prove
@@ -387,10 +387,10 @@ $\cos\gamma$.
 For $f = \sqrt{R^2 - x^2 - y^2}$, $f_x = -x/f$ and $f_y = -y/f$, so
 $\sqrt{1 + f_x^2 + f_y^2} = R/\sqrt{R^2 - r^2}$. In polar coordinates
 (an improper integral, since the factor blows up at the rim),
-\begin{equation*}
-  A = \int_0^{2\pi}\!\!\int_0^R \frac{R\,r}{\sqrt{R^2 - r^2}}\,dr\,d\theta
-    = 2\pi R\Bigl[-\sqrt{R^2 - r^2}\Bigr]_0^R = 2\pi R^2 ,
-\end{equation*}
+\begin{align*}
+  A &= \int_0^{2\pi}\!\!\int_0^R \frac{R\,r}{\sqrt{R^2 - r^2}}\,dr\,d\theta\\
+    &= 2\pi R\Bigl[-\sqrt{R^2 - r^2}\Bigr]_0^R = 2\pi R^2 ,
+\end{align*}
 half of $4\pi R^2$, as it should be.
 \end{example}
 
@@ -430,7 +430,7 @@ $R$, so $A = \int_0^\pi 2\pi R\sin s\cdot R\,ds = 4\pi R^2$.
 \section{Circles as triangles}\label{sec:triangles}
 \atsection{Unwrap the circles}
 
-Now the promised picture of the four discs in the rectangle. Cut a disc of
+Now the promised picture of the four disks in the rectangle. Cut a disk of
 radius $R$ into thin concentric rings and unroll each ring into a thin
 strip. The ring at radius $r$ has length $2\pi r$; stacking the strips with
 the outermost at the bottom, their ends line up along a straight line,
@@ -442,7 +442,7 @@ form.
 Four such triangles fit exactly into the $2\pi R\times 2R$ rectangle
 (Figure~\ref{fig:triangles}): each half of the rectangle, $2\pi R$ by $R$,
 holds one triangle standing on its long side, and the two corners left over
-make a second one. So the four discs, unrolled, fill the unrolled label,
+make a second one. So the four disks, unrolled, fill the unrolled label,
 which has the same area as the sphere.
 
 \begin{figure}
@@ -460,9 +460,9 @@ which has the same area as the sphere.
 The sphere can also be compared with its shadow directly. Cut the sphere
 into thin rings by horizontal planes, and compare each ring with its shadow
 on the $xy$-plane. The shadows of the rings of the northern hemisphere fill
-the disc of radius $R$ (Figure~\ref{fig:shadows}). Label each ring by its
-polar angle $\theta$ from the north pole; successive rings differ by
-$d\theta$, so each has width $R\,d\theta$ along the sphere
+the disk of radius $R$ (Figure~\ref{fig:shadows}). Label each ring by its
+polar angle $\theta$ from the north pole (in this section $\theta$ is the
+polar angle, not the longitude); successive rings differ by $d\theta$, so each has width $R\,d\theta$ along the sphere
 (Figure~\ref{fig:theta}). The argument is a short sequence of exercises;
 work them before reading the solutions.
 
@@ -511,12 +511,12 @@ angle $2\theta$.
 \end{exercise}
 
 \begin{exercise}
-Conclude that the disc of radius $R$ has one fourth of the sphere's area.
+Conclude that the disk of radius $R$ has one fourth of the sphere's area.
 \begin{solution}
 As $\theta$ runs from $0$ to $\pi/2$ in steps $d\theta$, $2\theta$ runs
 from $0$ to $\pi$ in steps $2\,d\theta$: the northern shadows correspond to
 every second ring of the whole sphere, each with half that ring's area. As
-the rings get thinner, neighbouring rings have nearly equal areas, so every
+the rings get thinner, neighboring rings have nearly equal areas, so every
 second ring carries half the sphere's area $A$. Hence
 $\pi R^2 = \tfrac12\cdot\tfrac12 A$, that is $A = 4\pi R^2$. (In integrals:
 $\int_0^{\pi/2}2\pi R^2\sin\theta\cos\theta\,d\theta = \pi R^2$ and
@@ -539,7 +539,7 @@ to a direction $\vec u$, averaged over all directions $\vec u$, is one
 fourth of its surface area.
 \end{theorem}
 
-A sphere's shadow is the same disc of area $\pi R^2$ in every direction, so
+A sphere's shadow is the same disk of area $\pi R^2$ in every direction, so
 for the sphere the average is $\pi R^2$ and the theorem is
 Theorem~\ref{thm:sphere} (Figure~\ref{fig:convex}). For a unit cube, of
 surface area $6$, the shadows average $1.5$; the smallest, seen face on, is
@@ -556,14 +556,14 @@ $1$, and the largest, looking along a diagonal, is $\sqrt3 \approx 1.73$.
 \begin{proof}[Proof for convex polyhedra]
 Let the faces have areas $A_i$ and unit outward normals $\vec n_i$. By
 Lemma~\ref{lem:shadow}, face $i$ casts a shadow of area
-$A_i\lvert\vec n_i\cdot\vec u\rvert$ in direction $\vec u$. A line in
+$A_i\|\vec n_i\cdot\vec u\|$ in direction $\vec u$. A line in
 direction $\vec u$ that meets a convex body enters it through one face and
 leaves through another, so every point of the body's shadow is covered
 exactly twice by the faces' shadows (ignoring edges), and
 \begin{equation*}
-  \text{shadow}(\vec u) = \tfrac12\sum_i A_i\,\lvert\vec n_i\cdot\vec u\rvert .
+  \text{shadow}(\vec u) = \tfrac12\sum_i A_i\,\|\vec n_i\cdot\vec u\| .
 \end{equation*}
-The average of $\lvert\vec n\cdot\vec u\rvert$ over all directions $\vec u$
+The average of $\|\vec n\cdot\vec u\|$ over all directions $\vec u$
 is the same for every unit vector $\vec n$; taking $\vec n$ along the
 $z$-axis it is $\lvert\cos\varphi\rvert$ averaged over the unit sphere,
 \begin{equation*}
@@ -639,8 +639,8 @@ $2\pi R(0.1R)/(4\pi R^2) = 0.05$.
 Use Proposition~\ref{prop:revolution} to find the lateral area of a cone of
 base radius $r$ and height $h$.
 \begin{solution}
-Rotate $g = rs$, $h(s) = h(1 - s)$, $0 \le s \le 1$, with speed
-$\ell = \sqrt{r^2 + h^2}$: $A = \int_0^1 2\pi r s\,\ell\,ds = \pi r\ell$.
+Rotate the segment $\bigl(rs,\ h(1 - s)\bigr)$, $0 \le s \le 1$, with
+speed $\ell = \sqrt{r^2 + h^2}$: $A = \int_0^1 2\pi r s\,\ell\,ds = \pi r\ell$.
 \end{solution}
 \end{exercise}
 
@@ -669,7 +669,7 @@ Why does the argument of Section~\ref{sec:cancel} fail for an ellipsoid
 inside a cylinder? Does any version of Corollary~\ref{cor:zone} survive?
 \begin{solution}
 For an ellipsoid the tangent direction is no longer perpendicular to the
-segment from the centre, so the two triangles are not similar and the
+segment from the center, so the two triangles are not similar and the
 stretch and squash factors do not cancel. Zones of equal height then have
 different areas in general (an elongated ellipsoid's polar caps are smaller
 than its equatorial bands of the same height).
