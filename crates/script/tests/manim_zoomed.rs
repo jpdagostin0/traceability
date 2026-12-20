@@ -91,3 +91,43 @@ fn zoomed_displays_can_keep_stroke_widths() {
     );
     assert!((kept - 0.04 / 2.0).abs() < 1e-3, "{kept}");
 }
+
+#[test]
+fn zoomed_displays_can_leave_mobjects_out() {
+    // A horizontal line through the frame shows in the display (centred at
+    // (64/9 - 2, 2)) unless it is hidden from zoomed cameras; the main view
+    // still draws it.
+    let count = |hide: bool| -> (usize, usize) {
+        let (mut runtime, _) = run(&format!(
+            "local scene = m.ZoomedScene()
+             local line = m.Line({{ -1, 0, 0 }}, {{ 1, 0, 0 }}, {{ stroke_width = 4 }})
+             if {hide} then line:hide_in_zoomed_cameras() end
+             scene:add(line)
+             scene:activate_zooming()
+             scene:wait(1)
+             scene:install()"
+        ));
+        let frame = runtime.frame(0.5).unwrap();
+        let (cx, cy) = (64.0 / 9.0 - 2.0, 2.0);
+        let points: Vec<[f32; 3]> = frame
+            .drawing
+            .indices
+            .iter()
+            .map(|&i| frame.drawing.positions[i as usize])
+            .collect();
+        let in_display = points
+            .iter()
+            .filter(|p| (f64::from(p[0]) - cx).abs() < 1.6 && (f64::from(p[1]) - cy).abs() < 0.3)
+            .count();
+        let in_main = points
+            .iter()
+            .filter(|p| f64::from(p[0]).abs() <= 1.0 && f64::from(p[1]).abs() < 0.1)
+            .count();
+        (in_display, in_main)
+    };
+    let (shown, main_shown) = count(false);
+    let (hidden, main_hidden) = count(true);
+    assert!(shown > 0, "{shown}");
+    assert_eq!(hidden, 0);
+    assert!(main_shown > 0 && main_hidden == main_shown, "{main_shown} {main_hidden}");
+}

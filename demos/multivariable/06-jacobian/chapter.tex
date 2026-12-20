@@ -1,6 +1,9 @@
 % Adapted from 3Blue1Brown's (Grant Sanderson's) multivariable calculus videos
 % for Khan Academy, "The Jacobian determinant" and the local linearity videos
-% before it. CC BY-NC-SA 4.0, see demos/LICENSE.
+% before it. The scene (parts/) is a port of that video: its animations from
+% _2015/ka_playgrounds/jacobian_animations.py of github.com/3b1b/videos, its
+% blackboard stretches rebuilt from the captions; narration.vtt is the
+% video's captions retimed onto it. CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -42,7 +45,7 @@ union of small grid squares, every area is multiplied by exactly $6$.
 
 \begin{figure}
   \centering
-  \pview[time=5.5, width=0.8]
+  \pview[time=60, width=0.8]
   \caption{The linear map \eqref{eq:A}: the unit square becomes the
     parallelogram spanned by $(3, 0)$ and $(1, 2)$, of area $6$.}
   \label{fig:linear}
@@ -63,15 +66,18 @@ are crushed thin.
 
 \begin{figure}
   \centering
-  \pview[time=11.8, width=0.8]
-  \caption{The plane after $f(x, y) = (x + \sin y, y + \sin x)$. The fine
-    grid around $(-2, 1)$ is about to be magnified.}
+  \pview[time=176, width=0.8]
+  \caption{The plane after $f(x, y) = (x + \sin y, y + \sin x)$. The
+    yellow frame follows the point $(-2, 1)$; the display in the corner
+    shows it magnified 20 times.}
   \label{fig:warp}
 \end{figure}
 
 \section{Local linearity}\label{sec:local}
 Now zoom in on the image of the point $(-2, 1)$. Around it, the scene has
-drawn a fine grid of spacing $0.1$ before the transformation. After it, the
+drawn a fine grid of spacing $0.03$ before the transformation, and the
+display in the corner shows the yellow frame around the point magnified
+20 times. After it, the
 fine grid is still bent when seen from afar, but under magnification its
 lines are nearly straight, nearly parallel and nearly evenly spaced: the
 neighbourhood has undergone what looks like a linear transformation. This
@@ -104,13 +110,13 @@ Test the approximation with the step $\vec h = (0.1, 0.05)$: it predicts
 $f(-1.9, 1.05) \approx (-1.1585, 0.0907) + (0.1270, 0.0084) = (-1.0315,
 0.0991)$, while the exact value is $(-1.0326, 0.1037)$. The error is about
 $0.005$, small compared to the step, and it shrinks faster than the step
-does. In the scene the green and red arrows are the columns of $J(-2, 1)$
-scaled by the side $0.3$ of the yellow square, and they run along the edges
-of the square's image (Figure~\ref{fig:zoom}).
+does. In the scene the inner yellow square is one cell of the fine grid,
+of side $0.03$; its image is, up to that error, the parallelogram spanned
+by the columns of $J(-2, 1)$ scaled by $0.03$ (Figure~\ref{fig:zoom}).
 
 \begin{figure}
   \centering
-  \pview[time=17, width=0.8]
+  \pview[time=200, width=0.8]
   \caption{Zoomed in on $f(-2, 1)$: the fine grid looks linear, and the
     yellow square has become a near-parallelogram spanned by the columns
     of $J(-2, 1)$.}
@@ -134,32 +140,33 @@ For our example,
 At $(-2, 1)$ this is $1 - (-0.416)(0.540) \approx 1.225$: small areas grow
 by about $22\%$. At $(0, 1)$, where the scene zooms in next, it is $1 -
 \cos 1 \approx 0.460$: areas shrink to less than half, and the yellow square
-is squashed into a thin sliver (Figure~\ref{fig:squash}), because the
+is squashed flatter (Figure~\ref{fig:squash}), because the
 columns $(1, 1)$ and $(0.540, 1)$ of $J(0, 1)$ point in nearly the same
 direction.
 
 \begin{figure}
   \centering
-  \pview[time=29.5, width=0.8]
+  \pview[time=499, width=0.8]
   \caption{At $(0, 1)$ the columns of $J$ nearly line up, so the square is
     crushed to $46\%$ of its area.}
   \label{fig:squash}
 \end{figure}
 
-Finally the scene undoes the warp and draws \eqref{eq:detJ} as a surface
-over the input plane. Because $|\cos x\cos y| \le 1$, the determinant stays
+Picture \eqref{eq:detJ} as a height over the input plane. Because $|\cos x\cos y| \le 1$, the determinant stays
 between $0$ and $2$: this $f$ never flips orientation. It reaches $2$ where
 $\cos x\cos y = -1$, such as $(\pi, 0)$, and $0$ where $\cos x \cos y = 1$,
 such as the origin, where $J(0, 0)$ has two equal columns and $f$ crushes a
-neighbourhood onto nearly a line. Along the yellow lines $x = \pm\pi/2$ and
+neighbourhood onto nearly a line. Along the lines $x = \pm\pi/2$ and
 $y = \pm\pi/2$ the factor is exactly $1$: there $f$ moves small regions
-without changing their area (Figure~\ref{fig:surface}).
+without changing their area. The video works the determinant out on the
+blackboard (Figure~\ref{fig:surface}), rounding the cosines to two places,
+so it gets $1.227$ at $(-2, 1)$.
 
 \begin{figure}
   \centering
-  \pview[time=40, width=0.8]
-  \caption{The area factor $\det J(x, y) = 1 - \cos x\cos y$ as a height,
-    with the two values computed above marked. Yellow: $\det J = 1$.}
+  \pview[time=358, width=0.8]
+  \caption{The area factor $\det J(x, y) = 1 - \cos x\cos y$ worked out
+    from the Jacobian matrix of $f$.}
   \label{fig:surface}
 \end{figure}
 

@@ -3,7 +3,7 @@
   "series": "multivariable",
   "order": 6,
   "summary": "Functions from the plane to the plane as motions of a grid: up close a bent grid looks linear, the Jacobian matrix is that linear map, and its determinant is the local area scaling factor.",
-  "description": "A matrix turns the unit square into a parallelogram; then the plane's grid bends under a non-linear map, a zoom shows a small square becoming a parallelogram, and the Jacobian determinant rises as a surface.",
+  "description": "A matrix scales the unit square's area by its determinant; then f(x, y) = (x + sin y, y + sin x) warps the plane, a 20x zoom shows it looks linear up close, and det J = 1 - cos x cos y says how areas stretch there.",
   "level": "intermediate",
   "sources": [
     {
@@ -21,5 +21,6 @@
   },
   "thumbnail": {
     "time": 40
-  }
+  },
+  "narration": "video"
 }
