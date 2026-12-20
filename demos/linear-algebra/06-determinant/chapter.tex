@@ -1,13 +1,19 @@
-% Adapted from 3Blue1Brown's "The determinant"
-% (Essence of Linear Algebra, chapter 6). CC BY-NC-SA 4.0, see demos/LICENSE.
-% The scene (parts/) is a port of the video's scenes in _2016/eola/chapter5.py
-% of github.com/3b1b/videos, narrated with the video's captions.
+% Chapter text: a textbook chapter on the determinant, read beside a port of
+% 3Blue1Brown's "The determinant" (Essence of Linear Algebra, chapter 6;
+% scenes in _2016/eola/chapter5.py of github.com/3b1b/videos). The scene
+% (parts/) ports that file's scenes and narration.vtt is the video's captions
+% retimed onto it. The text, proofs, examples and exercises are our own.
+% CC BY-NC-SA 4.0, see demos/LICENSE.
 %
-% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}),
-% so the reader scrolls it into view while the scene plays that section. Figure
-% times are scene seconds, checked against real-GPU frames.
+% Coarse video anchors: each (sub)section the video covers starts with
+% \atsection{<timeline section>}; sections the video does not cover (the
+% proofs of the formulas, column operations, consequences of the product
+% rule, applications, common mistakes, the exercise set) have none, and the
+% reader skips them while it follows the video. Figure times are scene
+% seconds, checked against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
+\usepackage{amsthm}
 
 \title{The Determinant}
 \author{Essence of Linear Algebra, Chapter 6}
@@ -16,53 +22,61 @@
 \begin{document}
 \maketitle
 
-\atsection{Opening quote}
-Richard Hamming's motto, ``The purpose of computation is insight, not
-numbers'', fits the determinant well. Most people meet it as a formula to
-evaluate; this chapter is about what the number it produces means.
+The determinant is usually met as a formula, $ad - bc$ for a $2\times 2$
+matrix and something longer for a $3\times 3$ one, followed by a list of
+rules. Each rule is easy to apply and hard to remember, because the formula
+hides what the number measures. This chapter starts from the meaning instead.
+A linear transformation stretches some regions and squashes others, but it
+does so uniformly: every area in the plane (every volume in space) is
+multiplied by the same factor. That factor, with a sign recording whether the
+transformation flips the plane over, is the determinant. The formulas, and
+the rules, then follow from the picture.
 
-\section{How much does a transformation stretch?}\label{sec:stretch}
+We use the language of Chapters~3--5: a $2\times 2$ matrix
+$A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$ is the linear
+transformation sending $\hat\imath$ to its first column $(a, c)$ and
+$\hat\jmath$ to its second column $(b, d)$, and $AB$ means ``apply $B$, then
+$A$''.
+
+\section{How a linear transformation changes area}\label{sec:area}
+
+\subsection{Stretching and squishing}\label{sec:stretch}
 \atsection{Moving forward}
 
-Keep the picture of Chapters~3 and~4: a linear transformation is a motion of
-the plane that keeps grid lines parallel and evenly spaced and leaves the
-origin in place.
+Watch a few linear transformations of the plane. Some spread the grid out,
+some pull it together, and many do both in different directions. A natural
+first question about any of them is quantitative: \emph{by how much} does it
+stretch or squash things? To make that precise, mark a region of the plane
+and compare its area before and after.
 
-\atsection{Generally stretches space}
-Watching a few of them, you notice that some stretch the plane out,
-
-\atsection{Generally squishes space}
-while others squish it in.
-
-\atsection{How much stretching?}
-A natural question for understanding a transformation is \emph{how much} it
-stretches or squishes things.
-
-\atsection{How much are areas scaled?}
-More precisely: by what factor does the area of a region change? The scene
-marks a region in yellow and watches its area as the transformation plays.
-
+\subsection{Two examples: a stretch and a shear}\label{sec:examples}
 \atsection{Scaling i-hat by 3 and j-hat by 2}
-Take the matrix
-$\begin{bmatrix} 3 & 0 \\ 0 & 2 \end{bmatrix}$, which stretches $\hat\imath$ by
-a factor of $3$ and $\hat\jmath$ by a factor of $2$. Focus on the unit square,
-the square with sides $\hat\imath$ and $\hat\jmath$. After the transformation
-it is a $3$ by $2$ rectangle. Its area went from $1$ to $6$, so the
-transformation scales this area by $6$.
+
+The \emph{unit square} is the square with sides $\hat\imath$ and
+$\hat\jmath$; it has area $1$.
+
+\begin{example}\label{ex:diagonal}
+The matrix $\begin{bmatrix} 3 & 0 \\ 0 & 2 \end{bmatrix}$ stretches
+$\hat\imath$ by a factor of $3$ and $\hat\jmath$ by a factor of $2$. The unit
+square becomes a $3$ by $2$ rectangle, of area $6$
+(Figure~\ref{fig:diagonal}). A square of side $\frac12$ becomes a
+$\frac32$ by $1$ rectangle: its area also goes up by a factor of $6$.
+\end{example}
 
 \begin{figure}
   \centering
   \pview[time=76, width=0.85]
   \caption{The matrix with columns $(3, 0)$ and $(0, 2)$ turns the unit square
     into a $3$ by $2$ rectangle: its area is multiplied by $6$.}
-  \label{fig:area}
+  \label{fig:diagonal}
 \end{figure}
 
-\atsection{A shear keeps the area}
-Compare the shear $\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$, which keeps
-$\hat\imath$ fixed and tips $\hat\jmath$ over to $(1, 1)$. The unit square
-becomes a slanted parallelogram, but its base is still $1$ and its height is
-still $1$, so its area is still $1$. Shape changes; area does not.
+\begin{example}\label{ex:shear}
+The shear $\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$ keeps $\hat\imath$
+and tips $\hat\jmath$ over to $(1, 1)$. The unit square becomes a slanted
+parallelogram with base $1$ and height $1$, so its area is still $1$
+(Figure~\ref{fig:shear}). The shape changes, the area does not.
+\end{example}
 
 \begin{figure}
   \centering
@@ -72,74 +86,119 @@ still $1$, so its area is still $1$. Shape changes; area does not.
   \label{fig:shear}
 \end{figure}
 
-\section{One square tells the whole story}\label{sec:square}
+\subsection{One square tells the whole story}\label{sec:square}
 \atsection{This square tells everything}
 
-Knowing what happens to the area of the single unit square is enough to know
-what happens to the area of \emph{every} region.
+In both examples a smaller square changed its area by the same factor as the
+unit square. This is no accident.
 
-\atsection{Every grid square scales alike}
-The reason: a linear transformation keeps grid lines parallel and evenly
-spaced, so every square of the grid, wherever it is and whatever its size, turns
-into a copy of the same parallelogram, and its area is multiplied by the same
-factor as the unit square's.
+\begin{theorem}[Uniform area scaling]\label{thm:uniform}
+Let $T$ be a linear transformation of the plane, and let $k$ be the area of
+the image of the unit square. Then for every region $R$ of the plane (with a
+reasonable boundary),
+\begin{equation}\label{eq:uniform}
+  \operatorname{area}\bigl(T(R)\bigr) = k\cdot\operatorname{area}(R).
+\end{equation}
+\end{theorem}
 
-\atsection{A blob in grid squares}
-For a region that is not a square, a blob, approximate it by the grid squares
-inside it. Each of them is scaled by the same factor, so their total area is.
+\begin{proof}[Derivation]
+A full proof needs a careful definition of area; we give the argument that
+the definition makes rigorous. First, take a square $Q_h$ of side $h$ with a
+corner at the point $\vec p$ and sides along the axes. Its points are
+$\vec p + s\,\hat\imath + t\,\hat\jmath$ with $0 \le s, t \le h$, and by
+linearity they go to $T(\vec p) + s\,T(\hat\imath) + t\,T(\hat\jmath)$. That
+is the image of the unit square, scaled by $h$ and shifted to start at
+$T(\vec p)$. Scaling by $h$ multiplies areas by $h^2$ and shifting does not
+change them, so $\operatorname{area}(T(Q_h)) = k h^2 = k\cdot
+\operatorname{area}(Q_h)$.
 
-\atsection{Smaller squares}
-With finer grids the approximation gets better,
-
-\atsection{Smaller still}
-and in the limit it is exact. So the area of any region is multiplied by the
-same factor as the unit square.
+Next, a general region $R$. Cover the plane with a grid of squares of side
+$h$. The squares inside $R$ have total area slightly less than that of $R$;
+the squares meeting $R$, slightly more; and as $h \to 0$ both totals tend to
+$\operatorname{area}(R)$ (Figure~\ref{fig:blob}). Their images are
+non-overlapping parallelograms inside, respectively covering, $T(R)$, each
+with $k$ times the area of its square. So $\operatorname{area}(T(R))$ lies
+between $k$ times the two totals, and letting $h \to 0$ gives
+\eqref{eq:uniform}.
+\end{proof}
 
 \begin{figure}
   \centering
   \pview[time=148, width=0.85]
-  \caption{A blob filled with small grid squares. Each square, and so the blob,
-    has its area scaled by the same factor.}
+  \caption{A blob filled with small grid squares. Each square, and so the
+    blob, has its area scaled by the same factor.}
   \label{fig:blob}
 \end{figure}
 
+The key input is that a linear transformation keeps grid lines parallel and
+evenly spaced: every grid square, wherever it is, turns into a copy of the
+same parallelogram. A nonlinear map does not have this property, and its area
+factor changes from place to place (multivariable calculus calls the local
+factor the Jacobian determinant; see Section~\ref{sec:applications}).
+
 \section{The determinant}\label{sec:det}
+
+\subsection{Definition}\label{sec:definition}
 \atsection{The determinant}
 
-That factor has a name.
+The factor $k$ in Theorem~\ref{thm:uniform} deserves a name. For now we
+consider transformations that do not flip the plane over; the general
+definition, which adds a sign, comes in Section~\ref{sec:sign}.
 
-\begin{quote}
-\textbf{Definition.} The \emph{determinant} $\det A$ of a linear transformation
-of the plane, or of its $2 \times 2$ matrix $A$, is the factor by which it
-scales areas (with a sign, explained in Section~\ref{sec:sign}).
-\end{quote}
+\begin{definition}[Determinant, first version]\label{def:det}
+The \emph{determinant} of a linear transformation $T$ of the plane, or of its
+$2\times 2$ matrix $A$, written $\det(T)$ or $\det(A)$, is the factor by
+which $T$ multiplies areas: the area of the parallelogram spanned by the two
+columns of $A$.
+\end{definition}
 
-The scene's first example has columns $(3, 0)$ and $(2, 2)$: the unit square
-becomes a parallelogram with base $3$ and height $2$, so
-\[
-  \det\begin{bmatrix} 3 & 2 \\ 0 & 2 \end{bmatrix} = 6 .
-\]
+\begin{example}\label{ex:dets}
+Each determinant below is read off the parallelogram spanned by the
+columns.
+\begin{enumerate}
+  \item Columns $(3, 0)$ and $(2, 2)$: a parallelogram with base $3$ along
+    the $x$ axis and height $2$, so $\det = 6$.
+  \item Columns $(-1, -1)$ and $(1, -1)$: two perpendicular vectors of length
+    $\sqrt 2$, spanning a tilted square of area $2$. The transformation
+    rotates the plane and scales it by $\sqrt2$; areas double.
+  \item Columns $(0, -1.5)$ and $(2, 1)$: $\det = 3$, so every area is
+    tripled. (Check it with the formula of Section~\ref{sec:formula}:
+    $0\cdot 1 - 2\cdot(-1.5) = 3$.)
+  \item Columns $(0.5, -0.5)$ and $(0.5, 0.5)$: a square of side
+    $\frac{1}{\sqrt 2}$, so $\det = \frac12$ and areas are halved.
+\end{enumerate}
+\end{example}
 
-\atsection{A second example}
-In the second, $\hat\imath$ lands on $(-1, -1)$ and $\hat\jmath$ on $(1, -1)$,
-two perpendicular vectors of length $\sqrt2$: the square becomes a turned
-square of area $2$.
+\pgproblem{parallelogram-area}
 
-\atsection{Determinant 3}
-A determinant of $3$ means the transformation triples every area. The
-scene's example sends $\hat\imath$ to $(0, -1.5)$ and $\hat\jmath$ to $(2, 1)$.
-Another example: the matrix
-$A = \begin{bmatrix} 2 & 1 \\ -1 & 1 \end{bmatrix}$ from the start of the
-chapter also has determinant $3$.
-
-\atsection{Determinant one half}
-A determinant of $\tfrac12$ means areas are halved, as for the matrix with
-columns $(0.5, -0.5)$ and $(0.5, 0.5)$.
-
+\subsection{Determinant zero}\label{sec:zero}
 \atsection{Determinant 0: onto a line}
-A determinant of $0$ means the plane is squashed onto a line (or even a
-point), and every region ends up with no area at all. The scene's example has
-columns $(4, 2)$ and $(2, 1)$, one a multiple of the other.
+
+A determinant of $0$ means that the parallelogram spanned by the columns has
+no area: the transformation squashes the whole plane onto a line, or even onto
+the single point $\vec 0$ (Figure~\ref{fig:zero}). Every region ends up with
+area $0$.
+
+\begin{proposition}[Zero determinant]\label{prop:zero}
+For a $2\times 2$ matrix $A$ with columns $\vec a_1, \vec a_2$, the following
+are equivalent:
+\begin{enumerate}
+  \item $\det A = 0$;
+  \item the columns are linearly dependent: one of them is a multiple of the
+    other;
+  \item the image of the plane under $A$ is a line through the origin or the
+    origin alone.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The parallelogram spanned by $\vec a_1, \vec a_2$ has area $0$ exactly when
+it is flat, that is, when the two vectors lie on a common line through the
+origin; that is (1)$\Leftrightarrow$(2). The image of the plane is the set of
+all combinations $x\vec a_1 + y\vec a_2$, the span of the columns. Two
+vectors on a common line span that line (or only $\vec 0$, if both are zero),
+and two vectors not on a common line span the plane: (2)$\Leftrightarrow$(3).
+\end{proof}
 
 \begin{figure}
   \centering
@@ -149,52 +208,51 @@ columns $(4, 2)$ and $(2, 1)$, one a multiple of the other.
   \label{fig:zero}
 \end{figure}
 
-\atsection{Determinant 0: onto a point}
-The zero matrix squashes everything onto the origin, also determinant $0$.
-This case will matter a lot: checking whether $\det A = 0$ tells us whether the
-transformation squashes the plane into a lower dimension, which is the key test
-in the next chapter.
+\begin{example}\label{ex:zero}
+The columns $(4, 2)$ and $(2, 1)$ satisfy $(4, 2) = 2\,(2, 1)$, so
+$\begin{bmatrix} 4 & 2 \\ 2 & 1 \end{bmatrix}$ squashes the plane onto the
+line through $(2, 1)$. The zero matrix squashes it onto a point. In the
+next chapter this test becomes central: a system of equations $A\vec x =
+\vec v$ has exactly one solution for every $\vec v$ precisely when
+$\det A \ne 0$.
+\end{example}
 
-\pgproblem{parallelogram-area}
+\section{Orientation and negative determinants}\label{sec:sign}
 
-\atsection{The next few videos}
-The next few chapters lean on this understanding of the determinant.
-
-\atsection{Understanding first}
-For now, the aim is understanding, not applications.
-
-\atsection{Beauty now, uses later}
-Where determinants are useful will become clear as we go.
-
-\section{Negative determinants}\label{sec:sign}
+\subsection{Flipping the plane over}\label{sec:flip}
 \atsection{Not quite right}
 
-The definition so far is not quite complete.
+Definition~\ref{def:det} is not quite the whole story: determinants can be
+negative. The formula of Section~\ref{sec:formula} gives, for instance,
+$\det\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix} = -2$. Areas cannot be
+negative, so the sign must record something else.
 
-\atsection{Negative determinants}
-Determinants can be negative. For instance
-$\det\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix} = -2$. What could it mean to
-scale an area by a negative number?
+Consider the transformation with columns $(1, 1)$ and $(2, -1)$
+(Figure~\ref{fig:flip}). Before it, $\hat\jmath$ is a quarter turn
+counterclockwise from $\hat\imath$. After it, the image $(2, -1)$ of
+$\hat\jmath$ lies \emph{clockwise} from the image $(1, 1)$ of $\hat\imath$. If
+the plane were a sheet of paper, this transformation would have turned it
+over onto its other side.
 
-\atsection{Feels like flipping space}
-Look at the transformation with columns $(1, 1)$ and $(2, -1)$. It feels as if
-it flips the plane over.
+\begin{definition}[Orientation]\label{def:orientation}
+An ordered pair of non-parallel vectors $(\vec v, \vec w)$ is
+\emph{positively oriented} if $\vec w$ is less than a half turn
+counterclockwise from $\vec v$, and \emph{negatively oriented} otherwise. A
+linear transformation with $\det \ne 0$ \emph{preserves orientation} if it
+takes $(\hat\imath, \hat\jmath)$ to a positively oriented pair, and
+\emph{reverses orientation} otherwise.
+\end{definition}
 
-\atsection{Turning the sheet over}
-Picture the plane as a sheet of paper: this transformation turns it over onto
-its other side.
+\begin{definition}[Determinant]\label{def:signed}
+The \emph{determinant} of a $2\times 2$ matrix $A$ is the area of the
+parallelogram spanned by its columns, taken with a plus sign if $A$
+preserves orientation and a minus sign if it reverses it (and $0$ if the
+columns are parallel). Equivalently, it is the \emph{signed area} of the
+image of the unit square.
+\end{definition}
 
-\atsection{Inverting orientation}
-Transformations that do this are said to \emph{reverse} (or invert) the
-\emph{orientation} of the plane.
-
-\atsection{i-hat and j-hat swap sides}
-Another way to say it uses the basis vectors. Before the transformation,
-$\hat\jmath$ is to the \emph{left} of $\hat\imath$ (a quarter turn
-counterclockwise from it). After a transformation that reverses orientation,
-the image of $\hat\jmath$ is to the \emph{right} of the image of $\hat\imath$.
-In the example, $\hat\imath \mapsto (1, 1)$ and $\hat\jmath \mapsto (2, -1)$,
-and $(2, -1)$ is clockwise from $(1, 1)$.
+So $|\det A|$ is still the factor by which areas are scaled, and the sign of
+$\det A$ says whether the plane is flipped over.
 
 \begin{figure}
   \centering
@@ -205,203 +263,635 @@ and $(2, -1)$ is clockwise from $(1, 1)$.
   \label{fig:flip}
 \end{figure}
 
-\atsection{Determinant -3}
-Whenever orientation is reversed, the determinant is negative. Its absolute
-value still gives the factor by which areas are scaled: the example triples
-areas and flips the plane, so
-\[
-  \det\begin{bmatrix} 1 & 2 \\ 1 & -1 \end{bmatrix} = -3 .
-\]
-Likewise $B = \begin{bmatrix} -1 & 1 \\ 1 & 1 \end{bmatrix}$ sends
-$\hat\imath$ to $(-1, 1)$ and $\hat\jmath$ to $(1, 1)$, clockwise from it: it
-doubles areas and flips the plane, and $\det B = -2$.
+\begin{example}\label{ex:negative}
+The matrix $\begin{bmatrix} 1 & 2 \\ 1 & -1 \end{bmatrix}$ of
+Figure~\ref{fig:flip} triples areas and flips the plane, so its determinant is
+$-3$. The matrix $B = \begin{bmatrix} -1 & 1 \\ 1 & 1 \end{bmatrix}$ sends
+$\hat\imath$ to $(-1, 1)$ and $\hat\jmath$ to $(1, 1)$, which lies clockwise
+from it; the two columns are perpendicular of length $\sqrt2$, so
+$\det B = -2$. The reflection $\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$
+in the line $y = x$ swaps $\hat\imath$ and $\hat\jmath$: it keeps areas and
+reverses orientation, $\det = -1$.
+\end{example}
 
+\subsection{Why a negative number?}\label{sec:why-negative}
 \atsection{Why negative?}
-Why is a negative number the natural way to record a flip?
 
-\atsection{i-hat turns past j-hat}
-Watch a sequence of transformations in which $\hat\imath$ turns steadily
-towards $\hat\jmath$ and on past it, while $\hat\jmath$ stays put. These are the
-matrices with columns $(\cos\theta, \sin\theta)$ and $(0, 1)$, with
+Recording a flip by a minus sign could look like an arbitrary convention.
+It is not: it is what makes the determinant vary continuously. Turn
+$\hat\imath$ steadily towards $\hat\jmath$ and on past it, keeping
+$\hat\jmath$ fixed. These are the matrices
 \begin{equation}\label{eq:path}
-  \det\begin{bmatrix} \cos\theta & 0 \\ \sin\theta & 1 \end{bmatrix} = \cos\theta .
+  A_\theta = \begin{bmatrix} \cos\theta & 0 \\ \sin\theta & 1 \end{bmatrix},
+  \qquad 0 \le \theta \le 180^\circ.
 \end{equation}
-As $\hat\imath$ approaches $\hat\jmath$ the parallelogram gets thinner and its
-area falls towards $0$. At $\theta = 90^\circ$ the two vectors line up and the
-plane is squashed onto a line. Turning further, the area grows again, but now
-with orientation reversed. A quantity that falls steadily through zero
-naturally continues into negative values, and the graph of $\cos\theta$ does
-exactly that.
+The parallelogram spanned by the columns has base $1$ (along $\hat\jmath$)
+and width $|\cos\theta|$, so its area is $|\cos\theta|$. As $\hat\imath$
+approaches $\hat\jmath$ the parallelogram gets thinner, the area falls to $0$
+at $\theta = 90^\circ$, where the plane is squashed onto the $y$ axis, and
+then grows again with the orientation reversed. The signed area is
+$\cos\theta$, a smooth function that passes through zero; the unsigned area
+$|\cos\theta|$ has a corner there (Figure~\ref{fig:path}).
 
 \begin{figure}
   \centering
   \pview[time=335, width=0.85]
-  \caption{$\hat\imath$ turned past $\hat\jmath$: the graph of the determinant
-    against time has fallen through $0$ to negative values.}
+  \caption{$\hat\imath$ turned past $\hat\jmath$: the graph of the
+    determinant against time has fallen through $0$ to negative values.}
   \label{fig:path}
 \end{figure}
 
 \pgproblem{squash-k}
 
-\section{Three dimensions}\label{sec:volume}
+\section{Volumes in three dimensions}\label{sec:volume}
+
+\subsection{The unit cube and the parallelepiped}\label{sec:cube}
 \atsection{What about 3D?}
 
-For transformations of space the determinant tells how much
-\emph{volumes} are scaled.
+For a linear transformation of space the same reasoning applies to volumes.
+The role of the unit square is played by the \emph{unit cube}, with edges
+$\hat\imath$, $\hat\jmath$, $\hat k$. A linear transformation turns it into a
+slanted box whose three edges from the origin are the columns of the matrix.
 
-\atsection{The unit cube}
-The role of the unit square is now played by the unit cube, with edges
-$\hat\imath$, $\hat\jmath$ and $\hat k$, volume $1$. The scene's example is
-\[
-  M = \begin{bmatrix} 1 & 0 & 0.5 \\ 0.5 & 1 & 0 \\ 1 & 0 & 1 \end{bmatrix}.
-\]
+\begin{definition}[Parallelepiped]\label{def:parallelepiped}
+The \emph{parallelepiped} spanned by $\vec u, \vec v, \vec w$ in
+$\mathbb{R}^3$ is the set of points $s\vec u + t\vec v + r\vec w$ with
+$0 \le s, t, r \le 1$: a box whose faces are three pairs of parallel
+parallelograms.
+\end{definition}
 
-\atsection{Warped into a slanty cube}
-After the transformation the cube is warped into a slanted box.
+The derivation of Theorem~\ref{thm:uniform}, with cubes in place of squares,
+shows that a linear transformation of space multiplies every volume by the
+same factor, the volume of the image of the unit cube.
+
+\begin{definition}[Determinant of a $3\times 3$ matrix]\label{def:det3}
+The \emph{determinant} of a $3\times 3$ matrix is the volume of the
+parallelepiped spanned by its columns, with a plus sign if the matrix
+preserves orientation and a minus sign if it reverses it (orientation in
+space is defined in Section~\ref{sec:hand}).
+\end{definition}
+
+\begin{example}\label{ex:M}
+The matrix
+\begin{equation*}
+  M = \begin{bmatrix} 1 & 0 & 0.5 \\ 0.5 & 1 & 0 \\ 1 & 0 & 1 \end{bmatrix}
+\end{equation*}
+sends the unit cube to the parallelepiped spanned by $(1, 0.5, 1)$,
+$(0, 1, 0)$ and $(0.5, 0, 1)$ (Figure~\ref{fig:box}). The formula of
+Section~\ref{sec:formula} gives $\det M = \frac12$: every volume is halved.
+\end{example}
 
 \begin{figure}
   \centering
   \pview[time=376, width=0.85]
-  \caption{The unit cube after $M$: a parallelepiped spanned by the columns
-    $(1, 0.5, 1)$, $(0, 1, 0)$ and $(0.5, 0, 1)$, of volume $\tfrac12$.}
+  \caption{The unit cube after $M$ is warped into a slanted box, the
+    parallelepiped spanned by the columns $(1, 0.5, 1)$, $(0, 1, 0)$ and
+    $(0.5, 0, 1)$; its volume is $\det M = \tfrac12$.}
   \label{fig:box}
 \end{figure}
 
-\atsection{Parallelepiped}
-Such a box is called a \emph{parallelepiped}: its three edges from the origin are the
-columns of the matrix, here $(1, 0.5, 1)$, $(0, 1, 0)$ and $(0.5, 0, 1)$.
-
-\atsection{Determinant = volume}
-Since the cube had volume $1$, the volume of the parallelepiped is the factor
-by which every volume is scaled: the determinant. For $M$ it is $\tfrac12$
-(computed below).
-
+\subsection{Flattened space}\label{sec:flat}
 \atsection{Squished flat}
-A determinant of $0$ means space is squished onto something with zero volume:
-a plane, a line, or a point. The scene's example is
-$\begin{bmatrix} 1 & 0 & 1 \\ 0.5 & 1 & 1.5 \\ 1 & 0 & 1 \end{bmatrix}$, which
-flattens the cube onto a plane.
 
-\atsection{Linearly dependent columns}
-That happens exactly when the columns are linearly dependent; here the third
-column $(1, 1.5, 1)$ is the sum of the first two.
+A $3\times 3$ determinant is $0$ exactly when the parallelepiped is flat:
+space is squashed onto a plane, a line, or the origin. As in
+Proposition~\ref{prop:zero}, this happens exactly when the columns are
+linearly dependent, that is, when one of them is a combination of the
+others.
+
+\begin{example}\label{ex:flat}
+In
+$\begin{bmatrix} 1 & 0 & 1 \\ 0.5 & 1 & 1.5 \\ 1 & 0 & 1 \end{bmatrix}$ the
+third column $(1, 1.5, 1)$ is the sum of the first two. All three columns lie
+in the plane spanned by the first two, so the cube is flattened into that
+plane and the determinant is $0$.
+\end{example}
 
 \pgproblem{triangular-volume}
 
+\subsection{Orientation in space}\label{sec:hand}
 \atsection{Negative in 3D?}
-What does a negative determinant mean in three dimensions?
 
-\atsection{The right hand rule}
-Orientation in space is described by the \emph{right-hand rule}: point the
-index finger of your right hand along $\hat\imath$ and the middle finger along
-$\hat\jmath$; then the thumb points along $\hat k$.
+In space, orientation is described by the \emph{right-hand rule}. Point the
+index finger of the right hand along $\hat\imath$ and the middle finger along
+$\hat\jmath$; the thumb then points along $\hat k$. An ordered triple of
+vectors $(\vec u, \vec v, \vec w)$ is \emph{right-handed} (positively
+oriented) if the right hand can be arranged in the same way, index finger
+along $\vec u$, middle finger along $\vec v$, thumb along $\vec w$ (or at
+least on the same side of the plane of $\vec u, \vec v$); otherwise only the
+left hand fits, and the triple is \emph{left-handed}. A transformation
+preserves orientation when it sends $(\hat\imath, \hat\jmath, \hat k)$ to a
+right-handed triple, and then its determinant is positive.
 
-\atsection{Orientation reversed in 3D}
-If, after a transformation, this still works with the images of the three
-basis vectors, orientation is preserved and the determinant is positive.
+\begin{figure}
+  \centering
+  \pview[time=440, width=0.85]
+  \caption{The right-hand rule: index finger along $\hat\imath$, middle
+    finger along $\hat\jmath$, thumb along $\hat k$.}
+  \label{fig:hand}
+\end{figure}
 
-\atsection{The left hand rule}
-If instead only your left hand fits the images, orientation has been reversed
-and the determinant is negative. The scene's example swaps $\hat\imath$ and
-$\hat\jmath$ and tilts $\hat k$; its determinant is $-1$.
+\begin{example}\label{ex:left}
+The matrix $\begin{bmatrix} 0 & 1 & 0 \\ 1 & 0 & 0 \\ 0.3 & 0.3 & 1
+\end{bmatrix}$ sends $\hat\imath$ to $(0, 1, 0.3)$ and $\hat\jmath$ to
+$(1, 0, 0.3)$ (they trade places, each lifted a little) and keeps $\hat k$.
+The images now fit the left hand, not the right, and the determinant is
+$-1$: volumes are kept and orientation is reversed.
+\end{example}
 
 \section{Computing the determinant}\label{sec:formula}
+
+\subsection{The $2\times 2$ formula}\label{sec:formula2}
 \atsection{How to compute it?}
 
-How is the determinant computed?
-
-\atsection{The 2D formula}
-For a $2 \times 2$ matrix,
+\begin{theorem}[Determinant of a $2\times 2$ matrix]\label{thm:det2}
 \begin{equation}\label{eq:det2}
   \det\begin{bmatrix} a & b \\ c & d \end{bmatrix} = ad - bc .
 \end{equation}
+\end{theorem}
 
-\atsection{Where ad - bc comes from}
-Here is some intuition for it. Suppose $b = c = 0$. Then $\hat\imath$ is
-stretched by $a$ along the $x$-axis and $\hat\jmath$ by $d$ along the $y$-axis,
-the unit square becomes an $a$ by $d$ rectangle, and its area is $ad$.
-
-\atsection{A parallelogram with base a, height d}
-If only $c = 0$, the square becomes a parallelogram with base $a$ along the
-$x$-axis and height $d$: still area $ad$.
+Before proving it, here is where the two terms come from. If $b = c = 0$,
+$\hat\imath$ is stretched by $a$ and $\hat\jmath$ by $d$, the unit square
+becomes an $a$ by $d$ rectangle, and its area is $ad$. If only $c = 0$, the
+image of $\hat\jmath$ is tipped sideways to $(b, d)$; the unit square
+becomes a parallelogram with base $a$ along the $x$ axis and height $d$,
+still of area $ad$ (Figure~\ref{fig:formula}). When both $b$ and $c$ are
+nonzero, the term $bc$ measures how much the parallelogram is squashed along
+its diagonal.
 
 \begin{figure}
   \centering
   \pview[time=515, width=0.85]
-  \caption{With $c = 0$ the unit square becomes a parallelogram of base $a$ and
-    height $d$, so its area is still $ad$.}
+  \caption{With $c = 0$ the unit square becomes a parallelogram of base $a$
+    and height $d$, so its area is still $ad$.}
   \label{fig:formula}
 \end{figure}
 
-\atsection{b and c both nonzero}
-If both $b$ and $c$ are nonzero, the term $bc$ roughly says how much the
-parallelogram is stretched or squished along the diagonal.
+For positive entries with $ad > bc$ the full formula can be read off a
+picture. The parallelogram with sides $(a, c)$ and $(b, d)$ fits in an
+$(a + b)$ by $(c + d)$ rectangle. What the rectangle has outside the
+parallelogram is two right triangles with legs $a$ and $c$, two with legs
+$b$ and $d$, and two $b$ by $c$ rectangles in the corners. Hence
+\begin{align*}
+  \text{area} &= (a + b)(c + d) - ac - bd - 2bc\\
+  &= ad - bc .
+\end{align*}
+For $\begin{bmatrix} 3 & 1 \\ 1 & 2\end{bmatrix}$ that is
+$4\cdot 3 - 3 - 2 - 2 = 5 = 3\cdot 2 - 1\cdot 1$.
 
-\atsection{The full formula, for pondering}
-For positive entries a picture gives the full formula. Enclose the
-parallelogram in the $(a + b)$ by $(c + d)$ rectangle; the rest of the
-rectangle is two $a$ by $c$ right triangles, two $b$ by $d$ right triangles and
-two $b$ by $c$ rectangles. Hence
-\[
-  (a + b)(c + d) - ac - bd - 2bc = ad - bc .
-\]
+\subsection{Proof of the formula from three properties}\label{sec:proof2}
+
+Write $D(\vec v, \vec w)$ for the signed area of the parallelogram spanned by
+$\vec v$ and $\vec w$ (positive when $(\vec v, \vec w)$ is positively
+oriented), so that $\det A = D(\vec a_1, \vec a_2)$ for the columns of $A$.
+
+\begin{lemma}[Properties of signed area]\label{lem:properties}
+For all vectors $\vec u, \vec v, \vec w$ in the plane and scalars $s$:
+\begin{enumerate}
+  \item $D(\hat\imath, \hat\jmath) = 1$;
+  \item $D(\vec v, \vec v) = 0$;
+  \item $D$ is linear in each argument:
+    $D(\vec v, s\vec u + \vec w) = s\,D(\vec v, \vec u) + D(\vec v, \vec w)$,
+    and likewise in the first argument;
+  \item $D(\vec w, \vec v) = -D(\vec v, \vec w)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) is the unit square, and (2) is a flat parallelogram. For (3) fix
+$\vec v \ne \vec 0$. The parallelogram spanned by $\vec v$ and $\vec w$ has
+base $\|\vec v\|$ and height equal to the distance from the tip of $\vec w$
+to the line through $\vec v$, so $D(\vec v, \vec w) = \|\vec v\|\,h(\vec w)$,
+where $h(\vec w)$ is that distance counted positive on the counterclockwise
+side of $\vec v$ and negative on the other. Rotate the plane so that $\vec v$
+points along the positive $x$ axis; rotation is linear and keeps distances
+and sides, and $h(\vec w)$ becomes the $y$ coordinate of the rotated $\vec w$.
+A rotation followed by ``read the $y$ coordinate'' is linear, so $h$ is linear,
+and so is $D(\vec v, \cdot\,)$ (for $\vec v = \vec 0$ it is the zero
+function). For (4), first note that adding one side of a parallelogram to
+the other is a shear along that side, which keeps base, height and
+orientation: $D(\vec v + \vec w, \vec v) = D(\vec w, \vec v)$ and
+$D(\vec v + \vec w, \vec w) = D(\vec v, \vec w)$. Then by (2) and linearity
+in the second argument,
+\begin{align*}
+  0 &= D(\vec v + \vec w, \vec v + \vec w)\\
+  &= D(\vec v + \vec w, \vec v) + D(\vec v + \vec w, \vec w)\\
+  &= D(\vec w, \vec v) + D(\vec v, \vec w).
+\end{align*}
+Linearity in the first argument follows from (4) and linearity in the
+second.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:det2}]
+The columns are $a\hat\imath + c\hat\jmath$ and $b\hat\imath + d\hat\jmath$.
+Expanding by linearity in each argument,
+\begin{align*}
+  D(a\hat\imath + c\hat\jmath,\ b\hat\imath + d\hat\jmath)
+  &= ab\,D(\hat\imath, \hat\imath) + ad\,D(\hat\imath, \hat\jmath)\\
+  &\quad + cb\,D(\hat\jmath, \hat\imath) + cd\,D(\hat\jmath, \hat\jmath)\\
+  &= 0 + ad - bc + 0 .
+\end{align*}
+\end{proof}
 
 \begin{exercise}
-Check \eqref{eq:det2} against the chapter's examples:
+Check \eqref{eq:det2} against the pictures of this chapter:
 $\begin{bmatrix} 3 & 0 \\ 0 & 2 \end{bmatrix}$, the shear
 $\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$,
 $\begin{bmatrix} 4 & 2 \\ 2 & 1 \end{bmatrix}$ and
 $\begin{bmatrix} 1 & 2 \\ 1 & -1 \end{bmatrix}$.
 \begin{solution}
 $3\cdot 2 - 0 = 6$; $1\cdot 1 - 1\cdot 0 = 1$; $4\cdot 1 - 2\cdot 2 = 0$;
-$1\cdot(-1) - 2\cdot 1 = -3$. These are the areas (with sign) found by looking
-at the pictures.
+$1\cdot(-1) - 2\cdot 1 = -3$. These are the signed areas found from the
+pictures in Examples~\ref{ex:diagonal}, \ref{ex:shear}, \ref{ex:zero} and
+\ref{ex:negative}.
 \end{solution}
 \end{exercise}
 
+\subsection{The $3\times 3$ formula}\label{sec:formula3}
 \atsection{The 3D formula}
-For a $3 \times 3$ matrix, expanding along the first row,
-\begin{equation}\label{eq:det3}
+
+The signed volume $D(\vec u, \vec v, \vec w)$ of a parallelepiped has the same
+three properties: $D(\hat\imath, \hat\jmath, \hat k) = 1$, it is $0$ when two
+arguments are equal, and it is linear in each argument (base area times
+signed height, with the height a linear function). Swapping two arguments
+changes its sign.
+
+\begin{theorem}[Determinant of a $3\times 3$ matrix]\label{thm:det3}
+\begin{align*}
   \det\begin{bmatrix} a & b & c \\ d & e & f \\ g & h & i \end{bmatrix}
-  = a\,(ei - fh) - b\,(di - fg) + c\,(dh - eg) .
-\end{equation}
-For the example $M$ this gives
-$1\cdot(1 - 0) - 0 + 0.5\cdot(0 - 1) = \tfrac12$. The formula is hard to
-picture term by term, and that is fine: computers evaluate it; what matters is
-knowing what the result means.
+  &= a\,(ei - fh) - b\,(di - fg)\\
+  &\quad + c\,(dh - eg) .
+\end{align*}
+\end{theorem}
+
+\begin{proof}[Derivation]
+Write each column in terms of $\hat\imath, \hat\jmath, \hat k$ and expand $D$
+of the three columns by linearity in each argument. That gives $27$ terms
+like $a\,b\,h\,D(\hat\imath, \hat\imath, \hat k)$; every term with a repeated
+basis vector is $0$. The six that remain have the basis vectors in some
+order, and $D$ of a reordering of $(\hat\imath, \hat\jmath, \hat k)$ is $+1$
+or $-1$ according to whether it takes an even or odd number of swaps:
+\begin{align*}
+  &aei\,D(\hat\imath, \hat\jmath, \hat k) + ahf\,D(\hat\imath, \hat k, \hat\jmath)
+   + dbi\,D(\hat\jmath, \hat\imath, \hat k)\\
+  &+ dhc\,D(\hat\jmath, \hat k, \hat\imath) + gbf\,D(\hat k, \hat\imath, \hat\jmath)
+   + gec\,D(\hat k, \hat\jmath, \hat\imath)\\
+  &= aei - afh - bdi + cdh + bfg - ceg ,
+\end{align*}
+which regroups as the formula.
+\end{proof}
+
+The three $2\times 2$ determinants in the formula are the \emph{minors}
+obtained by deleting the first row and one column; the signs alternate
+$+, -, +$. This is the \emph{cofactor expansion} along the first row.
+
+\begin{example}\label{ex:M-det}
+For the matrix $M$ of Example~\ref{ex:M},
+$\det M = 1\cdot(1\cdot 1 - 0\cdot 0) - 0 + 0.5\cdot(0.5\cdot 0 - 1\cdot 1)
+= 1 - 0.5 = \frac12$.
+For $\begin{bmatrix} 2 & 0 & 1 \\ 1 & 3 & 0 \\ 0 & 1 & 4\end{bmatrix}$,
+$\det = 2(12 - 0) - 0 + 1(1 - 0) = 25$.
+\end{example}
+
+\begin{figure}
+  \centering
+  \pview[time=560, width=0.85]
+  \caption{The $3\times 3$ formula: each entry of the first row times the
+    $2\times 2$ determinant left when its row and column are deleted, with
+    alternating signs.}
+  \label{fig:det3}
+\end{figure}
+
+\subsection{Triangular matrices and column operations}\label{sec:triangular}
+
+The cofactor formula is fine for $3\times 3$ matrices and hopeless for large
+ones ($n!$ terms). In practice determinants are computed with two facts.
+
+\begin{proposition}\label{prop:shear}
+\begin{enumerate}
+  \item Adding a multiple of one column to another column does not change the
+    determinant.
+  \item The determinant of a triangular matrix (all entries above, or all
+    entries below, the diagonal are $0$) is the product of its diagonal
+    entries.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) By linearity and the vanishing on repeated arguments,
+$D(\vec u + s\vec v, \vec v, \vec w) = D(\vec u, \vec v, \vec w) +
+s\,D(\vec v, \vec v, \vec w) = D(\vec u, \vec v, \vec w)$; geometrically, a
+shear of the box along one face. (2) For an upper triangular $3\times 3$
+matrix the cofactor expansion along the first column leaves only
+$a_{11}$ times the $2\times 2$ determinant $a_{22}a_{33} - a_{23}\cdot 0$. For
+a lower triangular one the expansion along the first row does the same.
+\end{proof}
+
+\begin{example}\label{ex:column-ops}
+Compute $\det\begin{bmatrix} 1 & 2 & 3 \\ 2 & 5 & 7 \\ 1 & 3 & 10
+\end{bmatrix}$. Subtract $2$ times column 1 from column 2 and $3$ times
+column 1 from column 3; the columns become $(1, 2, 1)$, $(0, 1, 1)$,
+$(0, 1, 7)$. Subtract the new column 2 from column 3: $(0, 0, 6)$. The matrix
+is now lower triangular with diagonal $1, 1, 6$, so the determinant is $6$.
+\end{example}
 
 \pgproblem{scaled-determinant}
 
-\section{The product rule}\label{sec:product}
+\section{The determinant of a product}\label{sec:product}
+
+\subsection{The product rule}\label{sec:product-rule}
 \atsection{Quiz time}
 
-A question to finish with.
+Verifying $\det(AB) = \det(A)\det(B)$ from the formula \eqref{eq:det2} takes
+a page of algebra for $2\times 2$ matrices and is worse for larger ones. The
+geometric meaning makes it a one-line argument.
 
-\atsection{det(M1 M2) = det(M1) det(M2)}
-Explain in one sentence why
+\begin{figure}
+  \centering
+  \pview[time=590, width=0.85]
+  \caption{The product rule, $\det(M_1M_2) = \det(M_1)\det(M_2)$: hard to
+    verify from the formula, one sentence from the meaning.}
+  \label{fig:product}
+\end{figure}
+
+\begin{theorem}[Product rule]\label{thm:product}
+For square matrices $A$ and $B$ of the same size,
 \begin{equation}\label{eq:product}
-  \det(M_1 M_2) = \det(M_1)\,\det(M_2) .
+  \det(AB) = \det(A)\,\det(B).
 \end{equation}
-Trying to prove it from \eqref{eq:det2} is messy; the geometric argument is
-short (see the exercise).
+\end{theorem}
+
+\begin{proof}
+$AB$ means: apply $B$, then $A$. Applying $B$ multiplies every area (or
+volume) by $|\det B|$, and applying $A$ then multiplies every area by
+$|\det A|$, so $AB$ multiplies areas by $|\det A|\,|\det B|$. For the sign:
+$AB$ reverses orientation exactly when one of $A$, $B$ does and the other does
+not, which is when $\det A\,\det B < 0$; two flips cancel. If either
+determinant is $0$, that transformation flattens everything, and so does the
+composite.
+\end{proof}
+
+\begin{example}\label{ex:product}
+With $A = \begin{bmatrix} 2 & 1 \\ -1 & 1 \end{bmatrix}$ ($\det A = 3$) and
+$B = \begin{bmatrix} -1 & 1 \\ 1 & 1 \end{bmatrix}$ ($\det B = -2$),
+$AB = \begin{bmatrix} -1 & 3 \\ 2 & 0 \end{bmatrix}$ and
+$\det(AB) = 0 - 6 = -6 = 3\cdot(-2)$.
+\end{example}
+
+\pgproblem{product-determinant}
+
+\subsection{Consequences}\label{sec:consequences}
+
+\begin{corollary}\label{cor:consequences}
+For $n\times n$ matrices ($n = 2$ or $3$):
+\begin{enumerate}
+  \item $\det(cA) = c^n\det A$ for every scalar $c$;
+  \item if $A$ has an inverse (a matrix with $AA^{-1} = I$), then
+    $\det A \ne 0$ and $\det(A^{-1}) = 1/\det A$;
+  \item $\det(A^k) = (\det A)^k$;
+  \item $\det(A^{\mathsf T}) = \det A$, where $A^{\mathsf T}$ is the
+    transpose (rows and columns exchanged).
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1) $cA = (cI)A$, and $cI$ scales every edge of the unit square (cube) by $c$,
+so $\det(cI) = c^n$. (2) $\det(A)\det(A^{-1}) = \det(I) = 1$. (3) Repeat the
+product rule. (4) For $2\times 2$: $\det\begin{bmatrix} a & c \\ b &
+d\end{bmatrix} = ad - cb$. For $3\times 3$ compare the six terms
+$aei - afh - bdi + cdh + bfg - ceg$ of Theorem~\ref{thm:det3} with the six
+for the transpose: they are the same six products with the same signs.
+\end{proof}
+
+Property (4) means everything said about columns holds for rows as well: a
+matrix whose rows are dependent has determinant $0$, and adding a multiple of
+one row to another keeps the determinant (the basis of Gaussian elimination).
+
+\subsection{Common mistakes}\label{sec:mistakes}
+
+\begin{itemize}
+  \item $\det(A + B) \ne \det A + \det B$ in general: $\det(I + I) = 4$ for
+    $2\times 2$ matrices, not $2$.
+  \item $\det(cA) = c^n\det A$, not $c\det A$: doubling a $3\times 3$ matrix
+    multiplies volumes by $8$.
+  \item In the cofactor expansion the middle term carries a minus sign. Check
+    on the identity: $1\cdot(1 - 0) - 0 + 0 = 1$.
+  \item Only square matrices have determinants. A $3\times 2$ matrix sends
+    the plane into space; ``the factor by which it scales areas'' compares
+    areas in two different spaces and is not defined in the same way.
+  \item A determinant close to $0$ does not by itself mean a matrix is
+    ``nearly singular'': $0.1\,I$ in $3\times 3$ has determinant $0.001$ but
+    is perfectly well-behaved. Scale matters.
+\end{itemize}
+
+\section{Applications}\label{sec:applications}
+
+\paragraph{Area of a triangle.} The triangle with vertices $P$, $Q$, $R$ is
+half the parallelogram spanned by $Q - P$ and $R - P$, so its area is
+$\frac12\bigl|\det\begin{bmatrix} Q - P & R - P\end{bmatrix}\bigr|$. For
+$(1, 1)$, $(4, 2)$, $(2, 5)$ the edge vectors are $(3, 1)$ and $(1, 4)$, the
+determinant is $11$, and the area is $5.5$.
+
+\paragraph{Which side of a line?} The sign of $\det\begin{bmatrix} Q - P &
+R - P\end{bmatrix}$ says whether $R$ lies to the left of the directed line
+from $P$ to $Q$ (positive), to its right (negative) or on it (zero). This
+\emph{orientation test} is the basic step of computational geometry
+algorithms for convex hulls and polygon triangulation.
+
+\paragraph{Collinearity and coplanarity.} Three points are collinear exactly
+when that determinant is $0$; four points of space are coplanar exactly when
+the $3\times 3$ determinant of the three edge vectors from one of them is
+$0$.
+
+\paragraph{Change of variables.} For a nonlinear map, the area factor varies
+from point to point, and near each point it is the determinant of the best
+linear approximation (the Jacobian). This is why $dx\,dy = r\,dr\,d\theta$ in
+polar coordinates: the Jacobian determinant of $(r, \theta) \mapsto
+(r\cos\theta, r\sin\theta)$ is $r$.
+
+\section{Summary}\label{sec:summary}
+
+\begin{itemize}
+  \item A linear transformation multiplies every area (in space, every
+    volume) by the same factor: the area of the image of the unit square.
+  \item $\det A$ is that factor with a sign: negative when $A$ reverses
+    orientation (flips the plane over; turns a right-handed triple into a
+    left-handed one).
+  \item $\det A = 0$ exactly when $A$ squashes space into a lower dimension,
+    exactly when the columns are linearly dependent.
+  \item $\det\begin{bmatrix} a & b \\ c & d\end{bmatrix} = ad - bc$; the
+    $3\times 3$ formula is the cofactor expansion. Both follow from
+    normalisation, vanishing on repeated columns, and linearity in each
+    column.
+  \item $\det(AB) = \det A\,\det B$, hence $\det(A^{-1}) = 1/\det A$ and
+    $\det(cA) = c^n\det A$.
+\end{itemize}
+
+\section{Looking ahead}\label{sec:ahead}
+\atsection{Next video}
+
+The next chapter uses the determinant to answer a practical question: when
+does a system of linear equations $A\vec x = \vec v$ have exactly one
+solution? The answer, $\det A \ne 0$, leads to inverse matrices and to the
+column space and null space of a matrix.
+
+\section*{Exercises}
+
+\subsection*{Basic}
 
 \begin{exercise}
-Give the one-sentence explanation of \eqref{eq:product}.
+Compute the determinants of
+$\begin{bmatrix} 2 & 5 \\ 1 & 3\end{bmatrix}$,
+$\begin{bmatrix} 4 & -2 \\ 6 & -3\end{bmatrix}$ and
+$\begin{bmatrix} 0 & 1 \\ 1 & 0\end{bmatrix}$, and say in words what each
+transformation does to areas and orientation.
+\begin{solution}
+$6 - 5 = 1$: areas and orientation are kept. $-12 + 12 = 0$: the plane is
+squashed onto the line through $(2, 3)$ (the columns are $(4, 6)$ and
+$(-2, -3)$). $0 - 1 = -1$: areas are kept and orientation is reversed (the
+reflection in $y = x$).
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Find the area of the triangle with vertices $(1, 1)$, $(4, 2)$ and $(2, 5)$,
+and decide whether $(2, 5)$ lies to the left or to the right of the
+directed line from $(1, 1)$ to $(4, 2)$.
+\begin{solution}
+The edge vectors are $(3, 1)$ and $(1, 4)$, with determinant $12 - 1 = 11$.
+The area is $\frac{11}{2}$, and since $11 > 0$ the point $(2, 5)$ lies to the
+left.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Compute $\det\begin{bmatrix} 2 & 7 & -1 \\ 0 & 3 & 5 \\ 0 & 0 & -1
+\end{bmatrix}$ and describe what the transformation does to the unit cube's
+volume and orientation.
+\begin{solution}
+The matrix is triangular, so $\det = 2\cdot 3\cdot(-1) = -6$. Volumes are
+multiplied by $6$ and orientation is reversed.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+A $3\times 3$ matrix $A$ has $\det A = 3$. Find $\det(2A)$, $\det(-A)$,
+$\det(A^2)$ and $\det(A^{-1})$.
+\begin{solution}
+$2^3\cdot 3 = 24$; $(-1)^3\cdot 3 = -3$; $9$; $\frac13$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Conceptual}
+
+\begin{exercise}
+Explain in one sentence, without formulas, why
+$\det(M_1M_2) = \det(M_1)\det(M_2)$.
 \begin{hint}
 $M_1 M_2$ means: apply $M_2$, then $M_1$.
 \end{hint}
 \begin{solution}
-Applying $M_2$ scales every area by $\det M_2$, and then applying $M_1$ scales
-every area by $\det M_1$, so the composite $M_1 M_2$ scales areas by
-$\det M_1 \cdot \det M_2$ (with the signs combining as flips do: two flips
-cancel).
+Applying $M_2$ scales every area by $\det M_2$ and then applying $M_1$ scales
+every area by $\det M_1$, so doing both scales areas by the product (and two
+flips of orientation cancel, as two minus signs do).
 \end{solution}
 \end{exercise}
 
-\pgproblem{product-determinant}
+\begin{exercise}
+Show that every rotation of the plane has determinant $1$ and every reflection
+in a line through the origin has determinant $-1$, both from the pictures and
+from the matrices
+$\begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta
+\end{bmatrix}$ and $\begin{bmatrix} \cos 2\alpha & \sin 2\alpha \\
+\sin 2\alpha & -\cos 2\alpha \end{bmatrix}$ (reflection in the line at angle
+$\alpha$).
+\begin{solution}
+Rotations and reflections keep lengths and angles, so they keep areas; a
+rotation keeps orientation and a reflection flips it. From the formula,
+$\cos^2\theta + \sin^2\theta = 1$ and $-\cos^2 2\alpha - \sin^2 2\alpha = -1$.
+\end{solution}
+\end{exercise}
 
-\atsection{Next video}
-The next chapter uses the determinant to decide when a system of linear
-equations has a unique solution, through inverse matrices.
+\begin{exercise}
+Use \eqref{eq:det2} to prove directly that $\det A = 0$ exactly when one
+column of $A = \begin{bmatrix} a & b \\ c & d\end{bmatrix}$ is a multiple of
+the other.
+\begin{solution}
+If $(b, d) = s(a, c)$ then $ad - bc = asc - sac = 0$, and similarly if
+$(a, c)$ is a multiple of $(b, d)$. Conversely suppose $ad = bc$. If
+$(a, c) = \vec 0$ it is $0$ times the other column. Otherwise, say $a \ne 0$:
+then $d = bc/a$ and $(b, d) = \frac{b}{a}(a, c)$. If $a = 0$ then $c \ne 0$
+and $ad = bc$ gives $b = 0$, so $(b, d) = \frac{d}{c}(0, c)$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Without computing, explain why
+$\det\begin{bmatrix} 1 & 4 & 7 \\ 2 & 5 & 8 \\ 3 & 6 & 9\end{bmatrix} = 0$.
+\begin{hint}
+Compare the second column with the average of the other two.
+\end{hint}
+\begin{solution}
+$(4, 5, 6)$ is the average of $(1, 2, 3)$ and $(7, 8, 9)$, so the columns are
+linearly dependent: they lie in one plane, the parallelepiped is flat, and the
+determinant is $0$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Challenge}
+
+\begin{exercise}
+The \emph{shoelace formula}: show that the polygon with vertices
+$(x_1, y_1), \dots, (x_n, y_n)$, listed counterclockwise, has area
+$\frac12\sum_{i=1}^n (x_iy_{i+1} - x_{i+1}y_i)$ (indices mod $n$), and use
+it for the quadrilateral $(0, 0)$, $(4, 0)$, $(5, 3)$, $(1, 4)$.
+\begin{hint}
+Each term is $\det$ of two consecutive vertex vectors: twice the signed area
+of the triangle they form with the origin.
+\end{hint}
+\begin{solution}
+$\frac12(x_iy_{i+1} - x_{i+1}y_i)$ is the signed area of the triangle with
+vertices the origin, $P_i$ and $P_{i+1}$. Going around the polygon, these
+signed triangles add up to the polygon's area: regions outside the polygon
+are covered once positively and once negatively. For the quadrilateral the
+terms are $0$, $12 - 0 = 12$, $20 - 3 = 17$, $0$, so the area is
+$\frac{29}{2} = 14.5$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Show that
+$\det\begin{bmatrix} 1 & 1 & 1 \\ a & b & c \\ a^2 & b^2 & c^2\end{bmatrix}
+= (b - a)(c - a)(c - b)$. When is it $0$, and what does that mean for the
+columns?
+\begin{hint}
+Subtract the first column from the other two, then expand along the first
+row.
+\end{hint}
+\begin{solution}
+After the column operations the columns are $(1, a, a^2)$,
+$(0, b - a, b^2 - a^2)$, $(0, c - a, c^2 - a^2)$. Expanding along the first
+row, the determinant is $(b - a)(c^2 - a^2) - (c - a)(b^2 - a^2)
+= (b - a)(c - a)\bigl((c + a) - (b + a)\bigr) = (b - a)(c - a)(c - b)$.
+It is $0$ exactly when two of $a, b, c$ are equal, that is when two columns
+coincide. So three points $(a, a^2)$, $(b, b^2)$, $(c, c^2)$ on the parabola
+with distinct $x$ give independent columns.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Prove that there is only one function $D$ of two plane vectors with the
+three properties $D(\hat\imath, \hat\jmath) = 1$, $D(\vec v, \vec v) = 0$, and
+linearity in each argument. (So these properties \emph{characterise} the
+determinant.)
+\begin{solution}
+First, (4) of Lemma~\ref{lem:properties} follows from the other properties:
+$0 = D(\vec v + \vec w, \vec v + \vec w) = D(\vec v, \vec v) + D(\vec v, \vec w)
++ D(\vec w, \vec v) + D(\vec w, \vec w) = D(\vec v, \vec w) + D(\vec w, \vec v)$.
+Then the proof of Theorem~\ref{thm:det2} uses only these properties and
+computes $D(a\hat\imath + c\hat\jmath, b\hat\imath + d\hat\jmath) = ad - bc$.
+Any such $D$ is therefore given by the same formula.
+\end{solution}
+\end{exercise}
 
 \end{document}
