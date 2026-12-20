@@ -24,7 +24,8 @@ for _, part in ipairs({
   'surface_mesh', 'torus', 'vector_draw', 'vector_field', 'phase_flow', 'curved_arrow',
   'faceted_surface', 'v_fade', 'flash_around', 'show_creation_then_fade_out', 'cross',
   'full_screen_fade_rectangle', 'match', 'cylinder', 'stream_lines', 'temperature_to_color',
-  'show_increasing_subsets', 'dashed_vmobject', 'frame_time', 'marks',
+  'show_increasing_subsets', 'dashed_vmobject', 'frame_time', 'underline',
+  'change_decimal_to_value',
 }) do
   require('manim.' .. part)
 end

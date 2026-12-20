@@ -51,21 +51,38 @@ end
 --- field's magnitude along `colors` (DEFAULT_SCALAR_FIELD_COLORS) between
 --- `min_magnitude` (0.5) and `max_magnitude` (1.5); passing flashes take
 --- the colour where they are. Otherwise `color` (BLUE_D). `stroke_width`
---- (1). Lines keep `duration`.
+--- (1), `stroke_opacity` (1). Lines keep `duration`.
+--- manimgl's keywords (the 2020+ videos) work too: the grid from `x_range`/
+--- `y_range` (`{ min, max, step }`, -8..8 and -4..4 by 1) times `step_multiple`
+--- (0.5), jittered by `noise_factor` (half a y step); lines stop once
+--- `arc_len` long (or after `max_time_steps`, 200) and keep
+--- `n_samples_per_line` points; `magnitude_range`, `color_by_magnitude`,
+--- `stroke_color` and `seed`. Such lines flash over their own `duration`
+--- in AnimatedStreamLines, as manimgl's do.
 function M.StreamLines(func, opts)
   opts = opts or {}
-  local random = lcg(opts.random_seed or 1)
+  local random = lcg(opts.random_seed or opts.seed or 1)
   local cfg = opts.start_points_generator_config or {}
+  local gl = opts.arc_len or opts.x_range or opts.y_range or opts.step_multiple
+  if gl and not opts.start_points_generator_config then
+    local xr, yr = opts.x_range or { -8, 8, 1 }, opts.y_range or { -4, 4, 1 }
+    local mult = opts.step_multiple or 0.5
+    cfg = { x_min = xr[1], x_max = xr[2], y_min = yr[1], y_max = yr[2], delta_x = (xr[3] or 1) * mult,
+      delta_y = (yr[3] or 1) * mult, noise_factor = opts.noise_factor or (yr[3] or 1) / 2 }
+  end
   local starts = opts.start_points_generator and opts.start_points_generator(cfg) or grid_start_points(cfg, random)
   local virtual_time = opts.virtual_time or 3
   local dt = opts.dt or 0.05
-  local steps = max(1, floor(virtual_time / dt + 0.5))
-  local anchors = max(2, opts.n_anchors_per_line or 30)
-  local stride = math.ceil(steps / (anchors - 1))
+  local arc_len = gl and (opts.arc_len or 3)
+  local steps = arc_len and (opts.max_time_steps or 200) or max(1, floor(virtual_time / dt + 0.5))
+  local anchors = max(2, opts.n_samples_per_line or opts.n_anchors_per_line or (arc_len and 10) or 30)
+  -- manimgl's lines end by length: keep every step, thin out at the end.
+  local stride = arc_len and 1 or math.ceil(steps / (anchors - 1))
   local cutoff = (opts.cutoff_norm or 15) ^ 2
-  local by_magnitude = opts.color_lines_by_magnitude ~= false
+  local by_magnitude = opts.color_lines_by_magnitude ~= false and opts.color_by_magnitude ~= false
   local colors = opts.colors or M.DEFAULT_SCALAR_FIELD_COLORS
-  local lo, hi = opts.min_magnitude or 0.5, opts.max_magnitude or 1.5
+  local mr = opts.magnitude_range or {}
+  local lo, hi = opts.min_magnitude or mr[1] or 0.5, opts.max_magnitude or mr[2] or 1.5
   -- Magnitude colours, quantised to a shared palette.
   local LEVELS = 48
   local palette = {}
@@ -79,12 +96,13 @@ function M.StreamLines(func, opts)
   local lines = M.VGroup()
   lines.func = func
   lines.virtual_time = virtual_time
+  lines.flash_by_duration = arc_len and true or nil
   for _, start in ipairs(starts) do
     local p = I.tovec(start)
     local x, y, z = p[1], p[2], p[3] or 0
     local pts, mags = { x, y, z }, {}
     local total, count_ = 0, 0
-    local done = 0
+    local done, length = 0, 0
     for k = 1, steps do
       local v = func(vec(x, y, z))
       local vx, vy, vz = v[1] or 0, v[2] or 0, v[3] or 0
@@ -98,14 +116,26 @@ function M.StreamLines(func, opts)
         if #mags < #pts / 3 then mags[#mags + 1] = mag end
       end
       if x * x + y * y + z * z > cutoff or x ~= x then break end
+      length = length + mag * dt
+      if arc_len and length > arc_len then break end
     end
     if done % stride ~= 0 and done ~= steps then
       pts[#pts + 1], pts[#pts + 2], pts[#pts + 3] = x, y, z
     end
+    if arc_len and #pts / 3 > anchors then
+      -- n_samples_per_line points evenly spread over the steps taken.
+      local all, all_mags, count = pts, mags, #pts / 3
+      pts, mags = {}, {}
+      for k = 0, anchors - 1 do
+        local i = floor(k * (count - 1) / (anchors - 1) + 0.5)
+        pts[#pts + 1], pts[#pts + 2], pts[#pts + 3] = all[3 * i + 1], all[3 * i + 2], all[3 * i + 3]
+        mags[#mags + 1] = all_mags[min(i + 1, #all_mags)]
+      end
+    end
     local n = #pts / 3
     local moved = abs(pts[3 * n - 2] - pts[1]) + abs(pts[3 * n - 1] - pts[2]) + abs(pts[3 * n] - pts[3])
     if n >= 2 and moved > 1e-6 then
-      local line = M.VMobject({}, { stroke_width = width, color = plain })
+      local line = M.VMobject({}, { stroke_width = width, color = plain, stroke_opacity = opts.stroke_opacity })
       line.points = pts
       line.duration = done * dt
       if by_magnitude then
@@ -148,7 +178,8 @@ local AnimatedStreamLines = I.class('AnimatedStreamLines')
 --- while the scene runs (manim's AnimatedStreamLines): each line starts
 --- after a random delay of up to `lag_range` (4) seconds, then a window
 --- `time_width` (0.3) of it runs from start to end every `run_time` (4)
---- seconds. `line_anim_class = 'ShowPassingFlashWithThinningStrokeWidth'`
+--- seconds (manimgl-style lines: each over its own `duration`).
+--- `line_anim_class = 'ShowPassingFlashWithThinningStrokeWidth'`
 --- (or `thinning = true`) tapers each flash from its head (`n_segments`, 2).
 --- `warm_up` seconds (manim's `update(3)` before adding) skips the start-up.
 --- The clock starts when the scene adds it (or at `start_time`).
@@ -163,6 +194,7 @@ function M.AnimatedStreamLines(stream_lines, opts)
   mob.stream_lines = stream_lines
   mob.lag_range = opts.lag_range or 4
   mob.run_time = cfg.run_time or opts.run_time or 4
+  mob.by_duration = stream_lines.flash_by_duration and not (cfg.run_time or opts.run_time)
   mob.time_width = cfg.time_width or opts.time_width or 0.3
   local thinning = opts.thinning or opts.line_anim_class == 'ShowPassingFlashWithThinningStrokeWidth'
   mob.n_segments = thinning and (cfg.n_segments or opts.n_segments or 2) or 1
@@ -187,10 +219,11 @@ function AnimatedStreamLines:_build()
   local opacity = self.opacity:get_value()
   if opacity <= 0 then return out end
   local elapsed = t - (self.start_time or 0) + self.warm_up
-  local period, width, segs = self.run_time, self.time_width, self.n_segments
+  local width, segs = self.time_width, self.n_segments
   for i, line in ipairs(self.stream_lines.submobjects) do
     local local_t = elapsed - self.delays[i]
     if local_t > 0 then
+      local period = self.by_duration and max(line.duration or 1, 0.1) or self.run_time
       local alpha = (local_t % period) / period
       local pts = line.points
       local n = #pts / 3

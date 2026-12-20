@@ -2129,6 +2129,18 @@ function m.ApplyToCentersPhaseFlow(func, mob, opts) end
 ---@field color? manim.Color when not coloured by magnitude (BLUE_D)
 ---@field stroke_width? number (1)
 ---@field random_seed? integer jitter of the grid start points
+---@field stroke_opacity? number (1)
+---@field x_range? number[] manimgl: `{ min, max, step }` grid (-8, 8, 1)
+---@field y_range? number[] manimgl: `{ min, max, step }` grid (-4, 4, 1)
+---@field step_multiple? number manimgl: grid spacing in steps (0.5)
+---@field noise_factor? number manimgl: start-point jitter (half a y step)
+---@field arc_len? number manimgl: lines stop once this long (3)
+---@field max_time_steps? integer manimgl: (200)
+---@field n_samples_per_line? integer manimgl: points kept per line (10)
+---@field magnitude_range? number[] manimgl: `{ min, max }`
+---@field color_by_magnitude? boolean manimgl's name for color_lines_by_magnitude
+---@field stroke_color? manim.Color manimgl's name for color
+---@field seed? integer manimgl's name for random_seed
 ---Curves following `func` from a jittered grid of start points (manim's StreamLines).
 ---@param func fun(p: manim.Vec): manim.Point
 ---@param opts? manim.StreamLinesOpts

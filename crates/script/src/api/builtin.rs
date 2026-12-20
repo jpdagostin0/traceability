@@ -264,9 +264,14 @@ const MODULES: &[(&str, &str, &str)] = &[
         include_str!("../../lua/manim/frame_time.lua"),
     ),
     (
-        "manim.marks",
-        "manim/marks.lua",
-        include_str!("../../lua/manim/marks.lua"),
+        "manim.underline",
+        "manim/underline.lua",
+        include_str!("../../lua/manim/underline.lua"),
+    ),
+    (
+        "manim.change_decimal_to_value",
+        "manim/change_decimal_to_value.lua",
+        include_str!("../../lua/manim/change_decimal_to_value.lua"),
     ),
 ];
 

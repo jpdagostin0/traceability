@@ -119,3 +119,25 @@ fn redrawn_leaves_draw_their_own_backing_first() {
     "#);
     assert_eq!(logs[0], "polygon text");
 }
+
+#[test]
+fn manimgl_keywords_stop_lines_by_length() {
+    let logs = run(r#"
+        local scene = m.Scene()
+        -- Unit speed to the right: lines stop once arc_len (2) long, 10 points.
+        local lines = m.StreamLines(function(p) return m.vec(1, 0, 0) end, {
+          x_range = { 0, 1, 1 }, y_range = { 0, 0, 1 }, step_multiple = 1, noise_factor = 0,
+          arc_len = 2, n_samples_per_line = 10, color_by_magnitude = false, stroke_opacity = 0.5,
+        })
+        local first = lines[1]
+        local n = #first.points / 3
+        print(lines:len(), n, string.format('%.2f %.2f', first.points[3 * n - 2] - first.points[1], first.duration),
+          first.stroke_opacity)
+        -- Each line flashes over its own duration.
+        local anim = m.AnimatedStreamLines(lines, { lag_range = 0, time_width = 0.5, start_time = 0 })
+        print(anim.by_duration)
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "2\t10\t2.05 2.05\t0.5");
+    assert_eq!(logs[1], "true");
+}
