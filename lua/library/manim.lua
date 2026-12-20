@@ -26,6 +26,7 @@
 ---@field lag_ratio? number Stagger of submobjects (0 to 1).
 ---@field path_arc? number Transforms: points move along arcs of this angle (radians).
 ---@field path_arc_axis? manim.Point Axis of `path_arc`, `m.OUT` by default.
+---@field remover? boolean The animated mobject leaves the scene when the play ends.
 
 ---Options of shapes.
 ---@class manim.StyleOpts
@@ -1220,15 +1221,17 @@ function m.Arc(opts) end
 ---@return manim.Mobject
 function m.ArcBetweenPoints(start, end_, opts) end
 ---An arc with an arrow tip at `end_`: a group with fields `arc` and `tip`.
----@param start manim.Point
----@param end_ manim.Point
----@param opts? manim.StyleOpts|{ angle?: number, tip_length?: number }
+---`buff` (0) shortens both ends along the arc (manim's `Arrow(path_arc = a)`
+---is `{ angle = a, buff = 0.25 }`); mobject ends meet their boxes.
+---@param start manim.Point|manim.Mobject
+---@param end_ manim.Point|manim.Mobject
+---@param opts? manim.StyleOpts|{ angle?: number, path_arc?: number, buff?: number, tip_length?: number }
 ---@return manim.Mobject
 function m.CurvedArrow(start, end_, opts) end
 ---A curved arrow with tips at both ends: fields `arc` and `tips`.
----@param start manim.Point
----@param end_ manim.Point
----@param opts? manim.StyleOpts|{ angle?: number, tip_length?: number }
+---@param start manim.Point|manim.Mobject
+---@param end_ manim.Point|manim.Mobject
+---@param opts? manim.StyleOpts|{ angle?: number, path_arc?: number, buff?: number, tip_length?: number }
 ---@return manim.Mobject
 function m.CurvedDoubleArrow(start, end_, opts) end
 ---@param opts? manim.StyleOpts|{ radius?: number, arc_center?: manim.Point }

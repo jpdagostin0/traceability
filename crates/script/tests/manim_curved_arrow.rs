@@ -1,4 +1,5 @@
-//! ArcBetweenPoints, CurvedArrow and CurvedDoubleArrow.
+//! ArcBetweenPoints, CurvedArrow and CurvedDoubleArrow (with manim
+//! `Arrow(path_arc = ...)`'s buff and mobject ends).
 
 use pipeline_script::Runtime;
 
@@ -47,4 +48,19 @@ fn curved_arrows_end_in_tips() {
     assert_eq!(logs[0], "2\ttrue\ttrue");
     assert_eq!(logs[1], "2.00 0.00");
     assert_eq!(logs[2], "3\t-1.00");
+}
+
+#[test]
+fn curved_arrow_buff_and_mobject_ends() {
+    let logs = run(r#"
+        local a = m.CurvedArrow(m.LEFT, m.RIGHT, { angle = math.pi / 2, buff = 0.25 })
+        local s = a.arc:get_start()
+        print(string.format('%.2f %.2f', m.norm(s - m.LEFT), m.norm(a.tip:get_end() - m.RIGHT)))
+        local box = m.Square({ side_length = 2 }):shift(m.RIGHT * 3)
+        local b = m.CurvedArrow(m.ORIGIN, box, { angle = 0 })
+        print(string.format('%.2f %.2f', b.tip:get_end()[1], b.tip:get_end()[2]))
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "0.25 0.25");
+    assert_eq!(logs[1], "2.00 0.00");
 }

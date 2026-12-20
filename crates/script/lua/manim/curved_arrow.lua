@@ -62,11 +62,65 @@ local function tip_at_end(arc, opts, reverse)
   })
 end
 
---- An arc with an arrow tip at `end_` (`opts.angle`, `opts.tip_length`,
---- style options). A group: `arrow.arc` and `arrow.tip`.
+--- Where a line from `mob` towards `dir` leaves its bounding box (manim's
+--- `get_continuous_bounding_box_point`).
+local function box_point(mob, dir)
+  local lo, hi = mob:get_bounds()
+  local c, half = (lo + hi) / 2, (hi - lo) / 2
+  local s = 0
+  for k = 1, 3 do
+    if half[k] > 1e-9 then s = max(s, abs(dir[k]) / half[k]) end
+  end
+  if s == 0 then return c end
+  return c + dir / s
+end
+
+--- The ends of a curved arrow and its angle: mobject ends sit on their
+--- boxes facing each other (manim's `Line.pointify`), and `opts.buff` (0)
+--- shortens both ends along the arc (manim's `Arrow(path_arc = ...)`
+--- has buff 0.25).
+local function arrow_ends(start, end_, opts)
+  local a = I.is_mobject(start) and start:get_center() or tovec(start)
+  local b = I.is_mobject(end_) and end_:get_center() or tovec(end_)
+  if I.is_mobject(start) then a = box_point(start, b - a) end
+  if I.is_mobject(end_) then b = box_point(end_, a - b) end
+  local angle = opts.angle or opts.path_arc or PI / 2
+  local buff = opts.buff or 0
+  local length = norm(b - a)
+  if buff <= 0 or length < 1e-9 then return a, b, angle end
+  if abs(angle) < 1e-6 then
+    if 2 * buff >= length then return a, b, angle end
+    local u = (b - a) / length
+    return a + u * buff, b - u * buff, angle
+  end
+  local perp = vec(-(b - a)[2], (b - a)[1], 0) / length
+  local center = (a + b) / 2 + perp * (length / 2 / tan(angle / 2))
+  local radius = norm(a - center)
+  local trim = buff / radius
+  if 2 * trim >= abs(angle) then return a, b, angle end
+  local sign = angle > 0 and 1 or -1
+  local function turn(p, t)
+    local v = p - center
+    return center + vec(v[1] * cos(t) - v[2] * sin(t), v[1] * sin(t) + v[2] * cos(t), v[3])
+  end
+  return turn(a, sign * trim), turn(b, -sign * trim), angle - 2 * sign * trim
+end
+
+--- The arc of a curved arrow (options with the trimmed angle).
+local function arrow_arc(start, end_, opts)
+  local a, b, angle = arrow_ends(start, end_, opts)
+  local o = {}
+  for k, v in pairs(opts) do o[k] = v end
+  o.angle, o.path_arc, o.buff = angle, nil, nil
+  return M.ArcBetweenPoints(a, b, o)
+end
+
+--- An arc with an arrow tip at `end_` (`opts.angle` or `path_arc`,
+--- `opts.buff` (0), `opts.tip_length`, style options; mobject ends meet
+--- their boxes). A group: `arrow.arc` and `arrow.tip`.
 function M.CurvedArrow(start, end_, opts)
   opts = opts or {}
-  local arc = M.ArcBetweenPoints(start, end_, opts)
+  local arc = arrow_arc(start, end_, opts)
   local tip = tip_at_end(arc, opts)
   local group = M.VGroup(arc, tip)
   group.arc, group.tip = arc, tip
@@ -76,7 +130,7 @@ end
 --- A curved arrow with tips at both ends (`arrow.tips`).
 function M.CurvedDoubleArrow(start, end_, opts)
   opts = opts or {}
-  local arc = M.ArcBetweenPoints(start, end_, opts)
+  local arc = arrow_arc(start, end_, opts)
   local group = M.VGroup(arc, tip_at_end(arc, opts, true), tip_at_end(arc, opts))
   group.arc, group.tips = arc, M.VGroup(group[2], group[3])
   return group
