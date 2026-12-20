@@ -49,7 +49,6 @@ return function(scene)
   scene:section('Writing it in Python', { source = 1459 })
   C.reset(scene)
   local lines = m.VGroup()
-  local h = 0.26
   for i, entry in ipairs(CODE) do
     local text = entry[2]
     local mob
@@ -58,14 +57,14 @@ return function(scene)
     else
       local color = text:sub(1, 1) == '#' and m.GREY_B or m.WHITE
       mob = m.TexText('\\texttt{' .. text .. '}'):set_color(color)
-      mob:set_height(h * (mob:get_height() > 0 and 1 or 1))
+      mob:scale(0.5)
     end
     lines:add(mob)
   end
   local top = 3.6
   for i, mob in ipairs(lines.submobjects) do
     local indent = CODE[i][1]
-    mob:move_to(m.vec(0, top - (i - 1) * 0.255, 0))
+    mob:move_to(m.vec(0, top - (i - 1) * 0.255, 0), m.UP)
     mob:align_to(m.vec(-6.5 + indent * 0.6, 0, 0), m.LEFT)
   end
   local shown = 0

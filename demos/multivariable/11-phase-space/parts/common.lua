@@ -45,12 +45,26 @@ function C.pendulum_field(mu, g, L)
   return function(p) return m.pendulum_vector_field_func(p, mu, g, L) end
 end
 
+--- A filled heart of height 1 (the classic parametric heart curve).
+function C.heart(color)
+  local pts = {}
+  for i = 0, 64 do
+    local t = 2 * PI * i / 64
+    local x = 16 * math.sin(t) ^ 3
+    local y = 13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)
+    pts[#pts + 1] = m.vec(x, y, 0)
+  end
+  local heart = m.VMobject(pts, { color = color, fill_color = color, fill_opacity = 1, stroke_width = 1 })
+  heart:set_height(1):move_to(m.ORIGIN)
+  return heart
+end
+
 --- get_heart_var(i): a heart (blue 1, green 2) with its index.
 function C.get_heart_var(index)
   local color = index == 1 and m.BLUE_C or m.GREEN
-  local heart = m.Tex(C.col(color, '\\heartsuit')):set_height(0.7)
-  local n = m.Integer(index):scale(0.6)
-  n:move_to(heart:get_corner(m.DR))
+  local heart = C.heart(color):set_height(0.45)
+  local n = m.Tex(tostring(index)):scale(0.7)
+  n:next_to(heart, m.RIGHT, 0.04):align_to(heart, m.DOWN):shift(0.12 * m.DOWN)
   local g = m.VGroup(heart, n)
   g.heart_color = color
   return g
@@ -59,8 +73,8 @@ end
 --- get_heart_var_deriv(i): d(heart_i)/dt.
 function C.get_heart_var_deriv(index)
   local heart = C.get_heart_var(index)
-  local frac = m.Tex('{d \\phantom{\\heartsuit\\heartsuit} \\over dt}'):scale(2)
-  heart:move_to(frac):shift(m.UP * 0.45 + m.RIGHT * 0.15)
+  local frac = m.Tex('{d \\phantom{MM} \\over dt}'):scale(2)
+  heart:move_to(frac):shift(m.UP * 0.3 + m.RIGHT * 0.2)
   local g = m.VGroup(frac, heart)
   g.heart = heart
   return g

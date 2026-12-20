@@ -28,7 +28,7 @@ return function(scene)
     local x = 4 * seed / 2147483647
     seed = (seed * 16807) % 2147483647
     local y = 4 * seed / 2147483647
-    hearts:add(m.Tex(C.col(m.RED, '\\heartsuit')):scale(s):shift(m.vec(x, y, 0)))
+    hearts:add(C.heart(m.RED):scale(0.3 * s):shift(m.vec(x, y, 0)))
   end
   hearts:move_to(2 * m.DOWN)
   local fades = {}
@@ -55,8 +55,8 @@ return function(scene)
     scene:add(label, eq, d)
     return m.VGroup(label, eq), d
   end
-  local label1 = label_for(1, love1, m.BLUE_C, -3)
-  local label2 = label_for(2, love2, m.GREEN, 3)
+  local label1 = label_for(1, love1, m.BLUE_C, -4.6)
+  local label2 = label_for(2, love2, m.GREEN, 1.6)
   local function number_line(label)
     local nl = m.NumberLine({ x_range = { -8, 8, 2 }, length = 4, include_tip = false, stroke_width = 1 })
     nl:next_to(label, m.DOWN):shift(m.RIGHT * 0.6)
