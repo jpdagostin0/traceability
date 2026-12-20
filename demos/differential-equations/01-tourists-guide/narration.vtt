@@ -101,3 +101,39 @@ derivative, and that constant is determined by whatever the initial position is.
 
 04:08.340 --> 04:15.360
 And there you go, we just solved a differential equation, figuring out what a function is based on information about its rate of change.
+
+04:16.220 --> 04:21.700
+Things get more interesting when the forces acting on a body depend on where that body is.
+
+04:22.300 --> 04:27.830
+For example, studying the motion of planets, stars, and moons, gravity can no longer be considered a constant.
+
+04:28.510 --> 04:37.810
+Given two bodies, the pull on one of them is in the direction of the other, with a strength inversely proportional to the square of the distance between them.
+
+04:39.110 --> 04:47.763
+As always, the rate of change of position is velocity, but now the rate of change of velocity, acceleration, is some function of position,
+
+04:47.763 --> 04:56.730
+so you have this dance between two mutually interacting variables, reminiscent of the dance between the two moving bodies which they describe.
+
+05:00.379 --> 05:08.902
+This is reflective of the fact that often in differential equations, the puzzles you face involve finding a function whose derivative and
+
+05:08.902 --> 05:11.618
+or higher order derivatives are defined in terms of the function itself.
+
+05:13.990 --> 05:22.500
+In physics it's most common to work with second order differential equations, which means the highest derivative you find in this expression is a second derivative.
+
+05:23.350 --> 05:31.310
+Higher order differential equations would be ones involving third derivatives, fourth derivatives, and so on, puzzles with more intricate clues.
+
+05:32.330 --> 05:38.650
+The sensation you get when really meditating on one of these equations is one of solving an infinite continuous jigsaw puzzle.
+
+05:39.270 --> 05:49.013
+In a sense, you have to find infinitely many numbers, one for each point in time t, but they're constrained by a very specific way that these values intertwine with
+
+05:49.013 --> 05:53.350
+their own rate of change, and the rate of change of that rate of change.
