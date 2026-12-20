@@ -25,7 +25,8 @@ for _, part in ipairs({
   '14-solution-graph', '15-rearrange', '16-set-of-initial-conditions', '17-reference-guessing-exp',
   '18-from-guess-to-laplace', '19-solve-for-s', '20-but-springs-are-real', '21-pure-math-equation',
   '22-rotating-exponentials', '23-linearity-definition', '24-family-of-complex-solutions',
-  '25-complain',
+  '25-complain', '26-guess-sine', '27-family-of-real-solutions', '28-lets-generalize',
+  '29-damped-spring-s-plane',
 }) do
   require('parts.' .. part)(scene)
 end
