@@ -257,24 +257,24 @@ $\hat\imath$, $\hat\jmath$ and $\hat k$, volume $1$. The scene's example is
 \]
 
 \atsection{Warped into a slanty cube}
-After the transformation the cube is warped into a slanted box,
+After the transformation the cube is warped into a slanted box.
+
+\begin{figure}
+  \centering
+  \pview[time=376, width=0.85]
+  \caption{The unit cube after $M$: a parallelepiped spanned by the columns
+    $(1, 0.5, 1)$, $(0, 1, 0)$ and $(0.5, 0, 1)$, of volume $\tfrac12$.}
+  \label{fig:box}
+\end{figure}
 
 \atsection{Parallelepiped}
-called a \emph{parallelepiped}: its three edges from the origin are the
+Such a box is called a \emph{parallelepiped}: its three edges from the origin are the
 columns of the matrix, here $(1, 0.5, 1)$, $(0, 1, 0)$ and $(0.5, 0, 1)$.
 
 \atsection{Determinant = volume}
 Since the cube had volume $1$, the volume of the parallelepiped is the factor
 by which every volume is scaled: the determinant. For $M$ it is $\tfrac12$
 (computed below).
-
-\begin{figure}
-  \centering
-  \pview[time=400, width=0.85]
-  \caption{The unit cube after $M$: a parallelepiped spanned by the columns
-    $(1, 0.5, 1)$, $(0, 1, 0)$ and $(0.5, 0, 1)$, of volume $\tfrac12$.}
-  \label{fig:box}
-\end{figure}
 
 \atsection{Squished flat}
 A determinant of $0$ means space is squished onto something with zero volume:
@@ -304,14 +304,6 @@ basis vectors, orientation is preserved and the determinant is positive.
 If instead only your left hand fits the images, orientation has been reversed
 and the determinant is negative. The scene's example swaps $\hat\imath$ and
 $\hat\jmath$ and tilts $\hat k$; its determinant is $-1$.
-
-\begin{figure}
-  \centering
-  \pview[time=458, width=0.85]
-  \caption{After an orientation-reversing transformation of space, the images
-    of $\hat\imath$, $\hat\jmath$ and $\hat k$ match a left hand.}
-  \label{fig:left}
-\end{figure}
 
 \section{Computing the determinant}\label{sec:formula}
 \atsection{How to compute it?}
