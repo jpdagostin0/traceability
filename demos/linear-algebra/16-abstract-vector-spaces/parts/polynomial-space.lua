@@ -36,7 +36,8 @@ end
 
 function P.show_polynomial_cloud(scene)
   -- ThoughtBubble()[-1], the cloud, stretched to 6 units tall.
-  local cloud = m.Ellipse({ width = 6.5, height = 6, color = m.WHITE, stroke_width = 3 })
+  local cloud = m.ThoughtBubble(m.VectorizedPoint(), { fill_opacity = 0 }).shape[1]
+  cloud:stretch_to_fit_width(6.5):stretch_to_fit_height(6):set_stroke(m.WHITE, 3)
   cloud:center()
   local polys = m.VGroup(
     -- x^2 + 3x + 5 with the invisible leading 1 and trailing \cdot 1 that
