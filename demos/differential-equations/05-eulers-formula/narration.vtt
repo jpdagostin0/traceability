@@ -1,40 +1,835 @@
 WEBVTT
 
-00:00.300 --> 00:04.500
-With s equals one, green velocity equals position. It runs off.
+00:00.270 --> 00:08.910
+This is the first video in a trilogy aimed at demystifying the Laplace transform, a powerful tool for studying differential equations.
 
-00:04.600 --> 00:08.500
-Now s equals i: the pink velocity is perpendicular.
+00:09.400 --> 00:18.367
+Although we won't dig into the Laplace transform itself until the next two chapters, everything that we cover here sets up the mental frameworks and the prerequisite
 
-00:08.600 --> 00:13.400
-So it circles at unit speed, landing at cosine t plus i sine t.
+00:18.367 --> 00:22.000
+knowledge that make understanding that transform as easy as I know how.
 
-00:14.100 --> 00:17.000
-Lift time out: a yellow helix.
+00:22.680 --> 00:25.400
+This video is a lot more than just preamble, though.
 
-00:17.200 --> 00:20.000
-From the side, it is a cosine wave.
+00:25.400 --> 00:35.850
+It's a very fun lesson in its own right about how one of the most famous equations in all of math is enables a bizarre trick for solving an equation that is used ubiquitously throughout physics.
 
-00:20.100 --> 00:24.000
-A negative real part in s makes the gold helix shrink.
+00:36.650 --> 00:45.191
+The main characters throughout this chapter and the next two are exponential functions, and I'm always going to be writing these as e (st).
 
-00:24.200 --> 00:27.300
-From above, it spirals inward.
+00:45.191 --> 00:52.810
+Here we think of t as being time and then s as just some number determining which specific exponential we're talking about.
 
-00:28.200 --> 00:32.000
-A spring with friction mu. Its exponents solve a quadratic.
+00:53.210 --> 01:03.260
+One of the big aims of this video is to motivate using physics why it's useful to give s the freedom to take on not only real number values, but complex ones as well.
 
-00:32.100 --> 00:35.800
-No friction: roots at plus and minus two i.
+01:03.820 --> 01:08.000
+But wait a minute, what does it even mean to shove a complex number into an exponent?
 
-00:36.000 --> 00:39.500
-Add friction, and the roots slide left around the circle.
+01:08.380 --> 01:11.096
+Here I imagine there's a bit of a divide in the audience.
 
-00:39.700 --> 00:42.800
-Real part sets the decay, height the frequency.
+01:11.260 --> 01:19.740
+You see, there's some regular viewers of math videos online for whom the specific case of plugging in π times i is a little bit cliched by this point.
 
-00:43.100 --> 00:46.800
-At mu equals four they meet, then split apart.
+01:19.740 --> 01:28.640
+It is amply covered by many videos on YouTube, but on the other hand, most students find this to be an understandably baffling notion.
 
-00:47.000 --> 00:51.500
-No more oscillation. The mass creeps back to rest.
+01:28.640 --> 01:35.699
+Given how absolutely fundamental this is to everything that follows, even if you fall into that first camp, I hope you'll agree that it's worth kicking
+
+01:35.699 --> 01:40.560
+things off here by reviewing a very beautiful and visual way to understand what this idea is all about.
+
+01:41.040 --> 01:47.840
+The nice part is that what follows doubles as a gentle warm up for visualizing and thinking about differential equations.
+
+01:53.151 --> 01:57.141
+You start with the fact that e to the t is its own derivative.
+
+01:57.426 --> 02:01.314
+And really, you should think of this as what defines the number e.
+
+02:01.314 --> 02:10.916
+Exponentials with other bases will have derivatives that are proportional to themselves, but e is the special number such that that proportionality constant is 1.
+
+02:11.115 --> 02:16.583
+Now, very often in a calculus class, you visualize derivatives as slopes of graphs.
+
+02:16.583 --> 02:19.241
+That's all well and good, but it's not the only way.
+
+02:19.241 --> 02:22.359
+You should get in the habit of flexing your mind a bit more.
+
+02:22.740 --> 02:28.420
+For example, let's say you think of this as telling you the position of some point on the number line as a function of time.
+
+02:28.660 --> 02:36.820
+Then what the derivative expression is telling you is that at every moment the velocity vector must look identical to the position vector.
+
+02:36.900 --> 02:43.980
+And more specifically, because you know that e 0 equals 1, anything to the 0 is 1, you also have an initial condition.
+
+02:43.980 --> 02:46.100
+It's telling you you start at the number 1.
+
+02:46.260 --> 02:50.580
+So at the very first moment, the velocity is also 1, meaning it's pointed to the right.
+
+02:50.860 --> 02:54.460
+But the farther to the right the position gets, the faster it must move.
+
+02:54.860 --> 03:02.709
+So even if you had never heard of the function e t or exponential growth, this property alone is enough to give you a very visceral feeling
+
+03:02.709 --> 03:06.380
+for how it gives a value that grows and at an accelerating rate.
+
+03:06.830 --> 03:11.652
+But what if there was some constant in that exponent like e (2t)?
+
+03:11.841 --> 03:17.136
+Well, by the chain rule, the derivative is then two times the function itself.
+
+03:17.325 --> 03:24.404
+And reading this dynamically, it's telling you the velocity vector is always two times the position vector.
+
+03:24.593 --> 03:28.564
+Again, the farther to the right the position gets, the faster it must move.
+
+03:28.659 --> 03:32.500
+But this time the feeling is that that growth gets out of hand all the more quickly.
+
+03:33.250 --> 03:36.850
+What if that constant was negative, say negative 0.5?
+
+03:37.250 --> 03:43.810
+Well, once again, by the chain rule, the derivative of this function is minus 0.5 times the function itself.
+
+03:44.050 --> 03:53.230
+So at every moment in time, that velocity vector looks like a 180 degree rotation of the position vector, but scaled down to be half its length.
+
+03:53.310 --> 04:01.230
+This means you start moving to the left, but as you approach zero with a smaller position vector, that velocity must get proportionally smaller.
+
+04:01.390 --> 04:04.190
+So it approaches zero, but at an ever slowing pace.
+
+04:04.510 --> 04:06.500
+This, of course, is exponential decay.
+
+04:07.309 --> 04:10.248
+But now for the fun part, why we're here in the first place.
+
+04:10.413 --> 04:15.646
+What if that constant was an imaginary number i, the square root of negative one?
+
+04:16.090 --> 04:22.032
+Again, the chain rule tells us that the derivative of this function is going to be i times the function itself.
+
+04:22.631 --> 04:31.767
+Geometrically multiplying by i acts like a 90 degree rotation, so this is telling you velocity always has to be perpendicular to position.
+
+04:32.110 --> 04:40.910
+For anyone who's a little bit rusty or needs a quick review with complex numbers, let's say you have an arbitrary complex value a + bi, which you typically draw in the 2D plane.
+
+04:40.910 --> 04:46.030
+Like this, the easiest way to think about multiplying by i is to go component-by-component.
+
+04:46.030 --> 04:49.470
+a times i ends up on this vertical imaginary line.
+
+04:49.950 --> 04:54.750
+And then bi times i is b(i 2), which is -b.
+
+04:54.750 --> 04:57.630
+This is where you actually use the defining property of i.
+
+04:57.870 --> 05:01.870
+You'll notice each of those two individual components is rotated 90 degrees.
+
+05:01.950 --> 05:05.000
+So the sum as a whole also has to get rotated 90 degrees.
+
+05:05.630 --> 05:11.790
+Looking back at the equation, where this time, evidently we must be thinking about position as being in the complex plane.
+
+05:11.870 --> 05:19.140
+Even if you had never heard of raising e to an imaginary number, and even if it's not clear at first what that would actually mean,
+
+05:19.140 --> 05:28.000
+the expression is telling you that this value has to move in such a way that the velocity vector is always locked to be a 90 degree rotated copy of the position vector.
+
+05:28.855 --> 05:41.455
+The only motion that satisfies this criterion is rotation around a circle, and you can be more specific because the initial position is 1, that velocity vector always has a unit length.
+
+05:41.455 --> 05:43.727
+So this tells you how fast you have to move.
+
+05:43.918 --> 05:50.500
+Your point wanders around that circle in such a way that it traces one unit of arc length for every unit of time.
+
+05:51.388 --> 06:00.053
+For example, to get one of the most famous equations in all of math, if you wait for π units of time, you end up precisely halfway around the circle.
+
+06:00.053 --> 06:03.323
+This is why e (πi) is -1.
+
+06:04.053 --> 06:10.293
+One thing that's always worth emphasizing to any students initially confused by this expression is just how misleading the notation is.
+
+06:10.663 --> 06:21.220
+When you input a complex value, the expression really has very little to do with repeated multiplication, and honestly, not that much to do with the number e. The computation that it refers
+
+06:21.220 --> 06:26.023
+to is plugging in the input into this infinite polynomial, the Taylor series for e x.
+
+06:26.582 --> 06:34.823
+It's actually very fun, I think, to take a moment to interpret the literal meaning of plugging in something like π times i for each one of these polynomial terms.
+
+06:34.903 --> 06:46.730
+As you take a higher power, each extra factor of i rotates you another 90 degrees, and then the π n / (n!) terms initially grow, but then they shrink as that denominator takes over,
+
+06:46.730 --> 06:50.783
+and you end up with this spiraling sum that converges to minus one.
+
+06:51.379 --> 07:02.299
+Now, that said, it is not at all obvious, just looking at this infinite polynomial, that if you change the value t in the expression e (i*t), you're going to end up walking around a unit circle.
+
+07:02.385 --> 07:09.384
+This is why focusing on the property of being its own derivative is a lot more helpful than focusing on the underlying computation.
+
+07:09.904 --> 07:16.783
+In practice, people get used to using the expression e x as a notational shorthand here, and really think nothing of it.
+
+07:17.515 --> 07:25.832
+Throughout this lesson, I'm going to be pulling up a complex plane representing possible values for this number s. And for each point on this plane,
+
+07:25.832 --> 07:30.552
+I want you to be able to think about the corresponding exponential function e (st).
+
+07:30.552 --> 07:34.149
+We were just talking through what happens when s is equal to i.
+
+07:34.149 --> 07:38.026
+On the lower right I can show you how that output changes with time.
+
+07:38.196 --> 07:47.029
+And then on the top right, I might show a graph where, in order to fit it on the screen, I'll typically only graph the real part of that output with respect to time.
+
+07:47.114 --> 07:49.164
+In this case, it looks like a cosine wave.
+
+07:49.627 --> 07:56.245
+If s is a different imaginary number, something like two i, it means you rotate at a different rate.
+
+07:56.424 --> 07:58.347
+And on the one hand, this is obvious.
+
+07:58.347 --> 08:02.238
+Throwing in a 2 in front of the time obviously moves you twice as fast.
+
+08:02.551 --> 08:07.469
+But again, I think it's kind of fun to read what the derivative expression is telling you dynamically.
+
+08:07.648 --> 08:17.576
+In this case, you can read it as saying the velocity is always a copy of the position vector rotated 90 degrees, but stretched to have a length of 2.
+
+08:17.909 --> 08:25.349
+More generally, it's common to label this imaginary part with the Greek letter omega, which describes the angular frequency of the motion.
+
+08:25.509 --> 08:30.869
+In other words, how many radians of arc length does it traverse around the circle per unit time?
+
+08:31.509 --> 08:32.892
+This is just the imaginary axis.
+
+08:33.387 --> 08:36.858
+But what about when s has both a real and an imaginary part?
+
+08:36.943 --> 08:39.906
+Something like minus 0.5 plus i.
+
+08:40.668 --> 08:47.187
+On the one hand, you can split up the exponential, and this part here is telling you that the magnitude decays over time.
+
+08:47.356 --> 08:50.235
+And then this part is telling you that there's rotation.
+
+08:50.574 --> 08:55.982
+That's all well and good, but for fun, another way that you can think about it is to continue with the previous intuition.
+
+08:56.632 --> 09:07.435
+To understand what multiplication by any complex number looks like, you can ask what combination of rotation and stretching would place the vector at 1 onto this new value s. For this example here,
+
+09:07.435 --> 09:12.041
+that would look like rotating a little over 90 degrees and stretching it out a bit.
+
+09:12.201 --> 09:18.121
+So the derivative expression is telling you this is always the relationship between the position and velocity vectors.
+
+09:18.281 --> 09:23.961
+And I think geometrically, this gives you a very visceral way to see why the motion must be spiraling inwards.
+
+09:24.361 --> 09:33.452
+You'll sometimes hear engineers refer to this as the S plane, and which essentially means you should think of each point on that plane as encoding the entire function e (st).
+
+09:34.332 --> 09:39.932
+The imaginary part of s is always telling you how rapidly the function oscillates and in which direction.
+
+09:40.092 --> 09:44.572
+And then the real part of s is telling you whether the magnitude grows or shrinks.
+
+09:44.572 --> 09:50.332
+Positive real parts corresponding to exponential growth, negative real parts corresponding to exponential decay.
+
+09:52.092 --> 09:56.542
+This key equation telling us that velocity is some modified version of position.
+
+09:56.692 --> 09:59.332
+Is basically a differential equation.
+
+09:59.652 --> 10:11.092
+And for you and me, having just seen how an intuition for reading off a differential equation like this can explain what complex exponents mean, at least if you want e x to retain its core property.
+
+10:11.172 --> 10:20.982
+Let's flip this around to get back to our core question and see how a different set of differential equations can motivate why you would ever care about complex exponents in the first place.
+
+10:21.812 --> 10:29.272
+The easiest case to show you what I mean by this is a very central example used all throughout physics, where you imagine having a mass on a spring.
+
+10:29.432 --> 10:33.752
+We're going to describe the position of this mass as x, which will change over time.
+
+10:33.992 --> 10:36.952
+The value 0 is going to correspond to the equilibrium position.
+
+10:37.565 --> 10:43.021
+The derivative of this position versus time function, of course, gives you the velocity of that mass.
+
+10:43.109 --> 10:47.982
+And then the second derivative, the rate of change of the velocity, gives you its acceleration.
+
+10:48.592 --> 10:57.232
+The key feature of this spring setup is that the more you pull that spring to one side, the more strongly it accelerates the mass towards that equilibrium position.
+
+10:58.015 --> 11:08.998
+More specifically, we say that the force which is equal to mass times acceleration, that's Newton's second law, is often well approximated as k times the position.
+
+11:08.998 --> 11:12.703
+K here is just some positive proportionality constant.
+
+11:12.703 --> 11:14.562
+It tells you how strong the spring is.
+
+11:14.562 --> 11:18.455
+And this whole equation is telling you force is proportional to position.
+
+11:18.809 --> 11:28.387
+Now, the reason this example is used all throughout physics is because there are lots of other situations where you approximate a force and being proportional to some kind of offset.
+
+11:28.387 --> 11:33.962
+Often it's not exactly that, but as a first order approximation, it really helps you model what's going to happen.
+
+11:34.812 --> 11:38.172
+It's also common to include a term here proportional to the velocity.
+
+11:38.172 --> 11:39.692
+We call it a damping term.
+
+11:39.932 --> 11:43.532
+This Greek letter mu is representing another positive coefficient.
+
+11:43.612 --> 11:49.372
+And the negative sign is telling you the faster this mass is moving, the stronger that damping force.
+
+11:49.538 --> 11:52.921
+Maybe you think of it as friction, maybe you think of it as air resistance.
+
+11:53.159 --> 11:59.418
+I remember as a physics student, always being bothered by the fact that neither friction nor air resistance actually behave like this.
+
+11:59.418 --> 12:07.822
+But the better way to view it is that, again, this is a first order approximation of whatever the slowing forces might be on this mass.
+
+12:08.932 --> 12:11.292
+The point is, we now have a differential equation.
+
+12:11.292 --> 12:16.132
+The position over time is an unknown function, but we know it has to adhere to this constraint.
+
+12:16.132 --> 12:21.092
+And your physical intuition probably tells you loosely what you expect the solution to look like here.
+
+12:21.432 --> 12:29.482
+There's going to be some oscillation back and forth, and then as it loses energy to whatever those damping effects are, the amplitude of that oscillation is going to decay.
+
+12:30.094 --> 12:36.622
+I'm going to go ahead and take this equation and move everything to one side of it so that we're setting a bunch of stuff equal to zero.
+
+12:36.963 --> 12:42.463
+As a quick reminder, with differential equations, there's not one specific function that solves it, per se.
+
+12:42.463 --> 12:49.630
+For different initial positions where this mass might be, you're going to get distinct functions that also solve the equation.
+
+12:50.359 --> 12:57.609
+And that's actually only one out of two free parameters that we can change here, because all of these are solutions where the initial velocity is zero.
+
+12:57.859 --> 13:06.655
+But you could also imagine that the mass starts out with some other non-zero velocity, and every one of these combinations of an initial position and initial velocity
+
+13:06.655 --> 13:10.092
+corresponds to a distinct function that also solves the equation.
+
+13:10.412 --> 13:14.332
+So to solve this, really you're looking for a family of functions that solve it.
+
+13:14.412 --> 13:21.282
+And preferably, you'd like some way to be able to narrow down which member of that family solves it for your specific initial conditions.
+
+13:22.082 --> 13:23.442
+So how do you solve it?
+
+13:23.442 --> 13:32.425
+Well, there's this one very bizarre trick which I remember really bothered me when I was a calculus student who first saw it, which is where you simply guess that the answer
+
+13:32.425 --> 13:37.202
+looks like e (st), where s is just some constant, something that you're going to solve for.
+
+13:37.442 --> 13:43.762
+The reason this really bothered me is that guessing and checking like this sort of just feels like asking the student to know the answer ahead of time.
+
+13:44.212 --> 13:49.682
+And also your physical intuition is telling you that an exponential is probably not really how this mass on a spring behaves.
+
+13:50.532 --> 13:52.812
+And yes, this is, frankly, unsystematic.
+
+13:52.812 --> 14:01.084
+But the point I want to make is that a desire to make this trick more systematic and more generalizable is going to be one of the things that leads you and me to the Laplace transform.
+
+14:01.652 --> 14:04.682
+Right here, let's just run forward and see what it gives us.
+
+14:04.772 --> 14:10.972
+If that position versus time really did look like e (st), then when you take its derivative, you.
+
+14:11.042 --> 14:18.095
+You get the same function, but by the chain rule, you multiply it by s, and then the second derivative again looks like the same function,
+
+14:18.095 --> 14:23.682
+but it's picked up another factor of s. And then all of the other constants just kind of come along for the ride.
+
+14:24.162 --> 14:32.882
+What's very nice here is that you can factor out that e (st), and now everything that depends on time is tied up in this term right here.
+
+14:33.042 --> 14:36.082
+And moreover, exponentials will never equal zero.
+
+14:36.732 --> 14:41.772
+So if this equation is going to be true, it means that this part right here has to equal zero.
+
+14:42.172 --> 14:44.412
+So what you're left with is a piece of algebra.
+
+14:44.412 --> 14:50.682
+Solve this quadratic equation, one that looks kind of like a mirror image of the original differential equation that we had.
+
+14:51.324 --> 14:54.892
+The easiest case here is if we ignore that damping coefficient.
+
+14:55.052 --> 15:05.582
+Basically setting mu equal to zero with a little bit of rearrangement and taking a square root, what you find is that s is going to be plus or minus the square root of -k/m.
+
+15:05.582 --> 15:14.262
+Now, k and m are both positive numbers, so that means, whether you wanted it or not, i, the square root of negative one, has now entered the game.
+
+15:14.822 --> 15:23.462
+This square root of k/m term is something that I'm going to give the suggestive shorthand name omega. And rolling back, remember what it is that s represents.
+
+15:23.702 --> 15:28.682
+We were exploring the possibility that a solution to this equation looks like e (st).
+
+15:29.007 --> 15:33.002
+If we plug in these values for s, you now know what that means.
+
+15:33.162 --> 15:38.682
+Plugging in a purely imaginary term like this corresponds to oscillation in the complex plane.
+
+15:39.242 --> 15:46.442
+Now, on the one hand, that is very weird because obviously our mass on a spring needs a real valued solution, not these complex functions.
+
+15:46.602 --> 15:50.602
+But on the other hand, the idea of oscillating kind of matches what you want to find.
+
+15:50.922 --> 15:52.682
+And it matches it quantitatively too.
+
+15:52.842 --> 15:56.882
+Imagine that you increase that value k, meaning you have a stronger spring.
+
+15:56.962 --> 15:58.562
+Well, then omega goes up.
+
+15:58.562 --> 16:00.642
+So that corresponds to faster oscillation.
+
+16:00.642 --> 16:02.602
+And your physical intuition backs that up.
+
+16:02.602 --> 16:05.602
+A stronger spring probably would give you faster oscillation.
+
+16:06.962 --> 16:11.362
+Even still, the result, frankly, feels bizarre, if not obviously nonsense.
+
+16:11.522 --> 16:15.122
+I mean, the position of the mass on a spring is clearly a real number.
+
+16:15.442 --> 16:23.103
+And if you zoom out, really what's going on here is that we found for the pure mathematical equation divorced from any physics,
+
+16:23.103 --> 16:27.682
+there exists a complex valued function that solves it, namely e (i * omega * t).
+
+16:28.024 --> 16:37.040
+To connect this pure mathland answer to something that's actually physical, you need to squeeze out a real valued solution from this.
+
+16:37.486 --> 16:41.412
+And the animation on screen kind of gives you one indication of how you could do this.
+
+16:41.412 --> 16:48.283
+You could just ignore the imaginary part, only consider the real component of this solution that does actually work.
+
+16:48.461 --> 16:56.682
+But a better way to think about it, which will line up with the overall story I want to tell here that navigates towards Laplace transforms
+
+16:56.705 --> 17:00.322
+is to add up the two distinct complex solutions that we just found.
+
+17:01.042 --> 17:06.402
+When you add these rotating vectors tip to tail, the result stays constrained to the real number line.
+
+17:06.482 --> 17:14.682
+And in fact, the way that it oscillates on that number line over time looks like the function two times the cosine of that same frequency term times T.
+
+17:14.970 --> 17:23.682
+Now, the reason that you're allowed to just add two different solutions like this to get another solution is based on a critical property of our equation.
+
+17:23.962 --> 17:31.445
+It's what we call a linear equation, which means if you have two distinct functions that solve it, then when you add up those functions,
+
+17:31.445 --> 17:35.242
+that sum of the two functions also solves the differential equation.
+
+17:35.882 --> 17:38.122
+And actually you have more flexibility than that.
+
+17:38.202 --> 17:45.402
+If you scale each one of those functions by some constant and you add them up, that scaled sum is also a solution of the equation.
+
+17:46.156 --> 17:51.583
+Remember, in solving an equation like this, we're not just looking for one function or even two functions.
+
+17:51.896 --> 17:57.409
+We're looking for a family of a whole bunch of solutions that will depend on the initial conditions.
+
+17:57.754 --> 18:05.105
+In this case, when we tried our admittedly random looking guess, and the math came back to us with two distinct functions because it's linear,
+
+18:05.105 --> 18:11.252
+you can scale each one of those functions by some constant, add them together, and get a valid solution to the equation.
+
+18:11.572 --> 18:14.452
+And those scaling coefficients don't have to be real numbers.
+
+18:14.452 --> 18:20.212
+Those could also be complex numbers, which in this case affects the initial angle of each of those rotating vectors.
+
+18:21.012 --> 18:29.012
+The family of all possible functions you can get by tuning these two coefficients is the family of all possible solutions to the original equation.
+
+18:29.252 --> 18:32.132
+And most of these solutions are complex valued functions.
+
+18:32.292 --> 18:34.786
+But the real valued solutions are a special case of those.
+
+18:35.193 --> 18:37.781
+And which one you want depends on the initial conditions.
+
+18:38.115 --> 18:47.210
+For example, if the initial position is supposed to be 2 and the initial velocity is supposed to be 0, then you get a valid answer by setting both of these coefficients
+
+18:47.210 --> 18:51.649
+to be 1, basically meaning you're just adding the two solutions we found earlier.
+
+18:51.983 --> 18:57.409
+If the initial position is something different, then you simply scale both those constants by the same amount.
+
+18:59.330 --> 19:07.945
+Now, as presented so far, if this is supposed to be an example of why complex exponents are a natural and desirable thing, one of you could rightfully complain.
+
+19:08.112 --> 19:10.182
+This is all just needlessly complicated!
+
+19:10.282 --> 19:18.663
+If the so-called strategy is to just guess some function with a free parameter, it's not like it's hard to guess for this situation that a cosine or a sine would solve
+
+19:18.663 --> 19:23.682
+the equation, and you could have that frequency term be the free parameter that you're solving for.
+
+19:24.002 --> 19:34.182
+What you would find if you knew to make this guess, is that either cosine or sine can totally solve this equation, as long as you set that frequency to be the square root of k over m. And then,
+
+19:34.304 --> 19:42.567
+just as before, because this is a linear equation, you can get the full family of solutions by scaling both of these and adding them together.
+
+19:42.740 --> 19:46.380
+And this is another valid way to describe the family of solutions.
+
+19:46.846 --> 19:49.706
+Essentially, we're describing it with an alternate coordinate system.
+
+19:49.793 --> 19:55.253
+And you could argue this is a way more sensible coordinate system to use when we care about real solutions.
+
+19:55.513 --> 20:02.533
+Because in this case, all the real solutions are what you get simply by setting those scaling coefficients to be real numbers.
+
+20:02.706 --> 20:04.656
+Isn't this just way more sensible?
+
+20:04.656 --> 20:06.682
+Why complicate things with complex numbers?
+
+20:07.332 --> 20:12.612
+The value of putting exponentials front and center makes itself clear as soon as we try to generalize things.
+
+20:13.412 --> 20:20.512
+So far, when we solved for s, we got these two different values in the complex plane that are constrained to the imaginary line.
+
+20:20.752 --> 20:30.682
+And as you change what the constants k and m look like, you end up with different imaginary values that for your solution, correspond to distinct frequencies in the oscillation that you get.
+
+20:31.392 --> 20:37.792
+But think about what it means if we reintroduce that damping coefficient mu, setting it to something that's not equal to zero.
+
+20:38.112 --> 20:42.192
+Well, in this case, solving the equation looks like applying the quadratic formula.
+
+20:42.272 --> 20:45.433
+And you don't really need to dwell on the details of the algebra here.
+
+20:45.462 --> 20:56.502
+I'm just going to go ahead and show you what it looks like if I increase the value of that coefficient mu, and we see where the two corresponding solutions for S land in the complex plane.
+
+20:56.993 --> 21:02.800
+The salient feature is that they have not only an imaginary but also a negative real component.
+
+21:02.883 --> 21:11.006
+And just a few minutes ago, we talked all about what it looks like if you want to exponentiate something with a negative real part and an imaginary part,
+
+21:11.006 --> 21:18.387
+it both does decays and oscillates, where the real part tells you how much it decays, the imaginary part tells you how much it oscillates.
+
+21:18.470 --> 21:24.742
+In this case, what I'll do is graph for you the real component of that exponential, and it kind of matches what you would expect of the spring.
+
+21:25.652 --> 21:33.602
+One thing that's actually pretty fun here is how if you increase that damping coefficient mu enough, eventually the solutions no longer have any imaginary part
+
+21:33.602 --> 21:37.652
+and they only have a real component, meaning the solution just looks like decay.
+
+21:37.922 --> 21:40.642
+And when this happens, you call the spring overdamped.
+
+21:41.042 --> 21:43.882
+This whole example is called the damped harmonic oscillator.
+
+21:43.882 --> 21:49.682
+Like I said, it's very fundamental throughout physics, so just understanding it in its own right is a worthy enough task.
+
+21:50.562 --> 21:53.522
+But how far does this dumb little trick actually take us?
+
+21:53.761 --> 22:01.033
+The straightforward way that you can generalize it is for any equation that looks like this, where you're taking a bunch of higher order derivatives,
+
+22:01.033 --> 22:05.962
+you're scaling each one by some constant, you add them all up, and you set the result equal to zero.
+
+22:06.362 --> 22:09.682
+In that case, everything we just did works essentially the same way.
+
+22:10.042 --> 22:18.068
+If you substitute e (st) for x, then all of these derivative terms look just like that, but each one picks up an additional factor of s.
+
+22:18.068 --> 22:25.562
+This lets you factor out all of the exponential parts, leaving you with a certain polynomial in s that you want to equal zero.
+
+22:26.202 --> 22:34.784
+One of the most fundamental facts in algebra, literally called the fundamental theorem of algebra, is that polynomials can always be factored
+
+22:34.784 --> 22:43.682
+into linear terms like this, exposing n roots to the equation, as long as you give those roots the freedom to maybe take on complex number values.
+
+22:44.052 --> 22:50.372
+So, for example, if this was some fifth degree equation, your solutions might look something like this in the S-plane.
+
+22:50.452 --> 22:59.972
+Just like the oscillator example, this is basically the math telling you, hey, e (st) can absolutely be a valid solution as long as you set s equal to one of these values.
+
+23:00.512 --> 23:03.072
+And just as before, this is a linear equation.
+
+23:03.472 --> 23:08.682
+So you can find the family of all solutions by scaling each one of these exponentials and adding them together.
+
+23:09.632 --> 23:13.552
+All of these constants are like knobs and dials that you can tune to your heart's content.
+
+23:13.712 --> 23:19.472
+They can be real or they can be complex, allowing them to influence both the amplitude and the phase of each term.
+
+23:19.632 --> 23:22.512
+The specific values will depend on your initial conditions.
+
+23:22.832 --> 23:27.682
+I am glossing over a certain nuance when it comes to repeated roots, but this is the general idea.
+
+23:28.392 --> 23:32.792
+Unfortunately, most real world equations are not simple linear ones like this.
+
+23:33.032 --> 23:40.792
+For example, the equation for a damped harmonic oscillator has actually come up on this channel before in a video about optics, but it came with a twist.
+
+23:41.112 --> 23:46.472
+We were studying why light appears to slow down in a medium like glass, causing it to refract.
+
+23:46.632 --> 23:52.152
+And the key question was to understand why this depends on the color of that light, giving the effect of a prism.
+
+23:52.652 --> 24:00.850
+Now, I'm not going to recount all the details here, but what you need to know is that deep in that video, we were modeling charges inside the material, like glass,
+
+24:00.850 --> 24:02.812
+as little damped harmonic oscillators.
+
+24:03.132 --> 24:12.892
+These little charges wiggling about some equilibrium position, were being influenced by an external force, in this case, an incoming light wave, which oscillated up and down as a sine wave.
+
+24:12.972 --> 24:20.092
+And critically, the frequency of that incoming light would in general have nothing to do with the natural resonant frequency of the oscillator.
+
+24:20.702 --> 24:25.682
+So, in short, we were studying the same equation, but with this added term that looks like a certain cosine expression.
+
+24:26.622 --> 24:36.062
+Now, unlike the linear case, the family of solutions here does not look as simple as a linear combination of exponentials where you can freely tune all of those constants to your heart's content.
+
+24:36.462 --> 24:40.622
+And this dumb trick of just guessing e (st) certainly is not going to work.
+
+24:40.942 --> 24:45.662
+However, everything that we've discussed here does actually bring you a lot closer than you might expect.
+
+24:46.242 --> 24:51.682
+The solutions in this more complicated case do happen to look like a combination of four specific exponentials.
+
+24:52.722 --> 24:56.722
+It's just that, unlike the linear case, you can't freely tune all of the coefficients.
+
+24:56.882 --> 24:58.162
+It's a lot more constrained.
+
+24:58.482 --> 25:07.682
+In fact, the whole substance of that prism example comes down to understanding exactly how big these coefficients are as a function of that incoming light frequency.
+
+25:07.922 --> 25:14.654
+This is a surprisingly common outcome where the solutions to some differential equation that pops up in the real world looks like a
+
+25:14.654 --> 25:17.682
+certain combination of exponentials, but with particular coefficients.
+
+25:18.622 --> 25:28.062
+This ubiquity of exponentials is why engineers benefit from an intuitive understanding of points on the S-plane and how they can encode growth, decay, and oscillation.
+
+25:29.582 --> 25:34.682
+You can kind of think about these functions, e (st) as being like the atoms of calculus.
+
+25:35.100 --> 25:42.042
+What I mean by that is that complicated functions that describe our world can often be broken up into these parts.
+
+25:42.042 --> 25:50.682
+And as long as you give s the freedom to take on complex values, and by breaking it up that way, they become simpler to understand and to study.
+
+25:51.506 --> 26:02.909
+This becomes especially true if you allow for infinite combinations, potentially over a continuum of values for s rather than some discrete set.
+
+26:03.223 --> 26:07.682
+We're going to go deep with that idea, and it is hard to overstate how powerful it is.
+
+26:08.512 --> 26:15.320
+The key question is, given some unknown function and a differential equation describing it, even if you assume it can be broken up into
+
+26:15.320 --> 26:19.152
+exponential parts like this, how do you actually find what those parts are?
+
+26:19.712 --> 26:26.232
+Taking the forced harmonic oscillator, for example: How would you know that the solution is built out of four specific exponentials?
+
+26:26.232 --> 26:29.632
+How would you solve for the appropriate values of s in the exponents?
+
+26:29.711 --> 26:34.432
+And how would you solve for the corresponding coefficients for a particular initial condition?
+
+26:34.912 --> 26:40.682
+There is a tool for this job, and as you may have guessed by this point, it's something known as a Laplace Transform.
+
+26:41.592 --> 26:48.445
+If you watched the earlier chapter about Fourier series, a lot of what I'm saying here is probably ringing all kinds of bells:
+
+26:48.445 --> 26:55.352
+Imaginary exponentials as describing a kind of rotation breaking up general functions as a sum of those rotating exponentials.
+
+26:55.432 --> 26:57.592
+And there is absolutely a connection here.
+
+26:57.592 --> 27:05.527
+A big part of the story I want to tell is how this Laplace transform we are building up to extends the notion of Fourier series and Fourier transforms,
+
+27:05.527 --> 27:08.312
+applying to a much more general family of functions.
+
+27:09.032 --> 27:13.432
+We're going to go into much more detail in the next two chapters, but here's a high level preview.
+
+27:13.672 --> 27:22.072
+When you use a Laplace transform to solve a differential equation, it actually ends up looking remarkably similar to that dumb trick of substituting e (st).
+
+27:22.952 --> 27:30.231
+In the context of our dumb trick, the differential equation turned into algebra basically because the act of taking a derivative is
+
+27:30.231 --> 27:34.232
+the same as multiplication by s, at least for these specific functions.
+
+27:35.342 --> 27:40.622
+That same thing happens when you use a Laplace transform, and it's for essentially the same reason too.
+
+27:40.702 --> 27:50.222
+What that operation does is translate functions into a new language where these terms e (st), the atoms of calculus, are the fundamental units.
+
+27:50.541 --> 28:01.047
+Then again, the fact that differentiation in time looks like multiplication by s for these terms means that in this new language, derivatives start to look a lot like multiplication,
+
+28:01.047 --> 28:04.222
+and differential equations start to look like algebra.
+
+28:04.942 --> 28:15.022
+To see how exactly this transform is defined, how you can visualize what it's doing, and how to use it to concretely solve a nonlinear equation, come join me in the next chapter.

@@ -283,6 +283,21 @@ const MODULES: &[(&str, &str, &str)] = &[
         "manim/fourier_circles_scene.lua",
         include_str!("../../lua/manim/fourier_circles_scene.lua"),
     ),
+    (
+        "manim.glow_dot",
+        "manim/glow_dot.lua",
+        include_str!("../../lua/manim/glow_dot.lua"),
+    ),
+    (
+        "manim.complex_plane",
+        "manim/complex_plane.lua",
+        include_str!("../../lua/manim/complex_plane.lua"),
+    ),
+    (
+        "manim.spring_mass",
+        "manim/spring_mass.lua",
+        include_str!("../../lua/manim/spring_mass.lua"),
+    ),
 ];
 
 /// The path and source of built-in module `name`.
