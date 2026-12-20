@@ -9,5 +9,8 @@ return {
   '18-show-partial-derivative-symbols', '19-show-del-terms-as-tiny-nudges', '20-write-heat-equation-again',
   '21-show-curvature-to-rate-of-change', '22-contrast-pde-to-ode', '23-show-1d-and-3d-equations',
   '24-compare-inputs-of-general-case-to-1d', '25-show-cube-formation', '26-ask-about-where-equation-comes-from',
-  END = 481,
+  '27-discrete-setup', '28-ask-why-rewrite-it', '29-discrete-setup-second-difference',
+  '30-discrete-graph-stills', '31-transition-to-continuous-case', '32-two-body-equations', '33-show-many-v-lines',
+  '34-show-laplacian', '35-laplacian-intuition', '36-reference-khan-video', '37-ask-about-actually-solving',
+  END = 960,
 }
