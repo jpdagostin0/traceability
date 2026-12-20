@@ -187,6 +187,34 @@ function D.shuffle(group, seed)
   return group
 end
 
+--- A seeded normal sampler (Box-Muller on an LCG): `normal(sigma)`.
+function D.normal_source(seed)
+  local s = seed or 1
+  local function uniform()
+    s = (s * 16807) % 2147483647
+    return (s - 1) / 2147483646
+  end
+  return function(sigma)
+    local u1, u2 = math.max(uniform(), 1e-9), uniform()
+    return sigma * math.sqrt(-2 * math.log(u1)) * math.cos(2 * math.pi * u2)
+  end
+end
+
+--- A live number: `value()` typeset with `places` decimals (and a sign
+--- with `include_sign`) on a backing, placed by `place(mob)` each frame.
+function D.live_decimal(value, place, opts)
+  opts = opts or {}
+  return m.always_redraw(function()
+    local v = value()
+    local d = m.DecimalNumber(v, { num_decimal_places = opts.places or 2, include_sign = opts.include_sign,
+      color = opts.color })
+    if opts.scale then d:scale(opts.scale) end
+    if opts.background ~= false then d:add_background_rectangle() end
+    place(d)
+    return d
+  end)
+end
+
 --- Earth and Moon stand-ins for the original's photos: shaded discs.
 function D.earth(radius)
   local r = radius or 1

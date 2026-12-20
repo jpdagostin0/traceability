@@ -1,8 +1,9 @@
 -- IntroduceVectorField: dots become a field of arrows, fluid flows along
 -- it, then it becomes the pull of gravity around the Earth and Moon, the
--- field around a magnet, and fluid flow again.
+-- field around a magnet.
 --
--- Change: the Earth and Moon photos are drawn discs.
+-- Changes: the Earth and Moon photos are drawn discs; the class ends with
+-- fluid flow over the magnet's field, which the video cuts before.
 --
 -- Adapted from 3Blue1Brown's "Divergence and curl" (_2018/div_curl.py of
 -- github.com/3b1b/videos). CC BY-NC-SA 4.0, see demos/LICENSE.
@@ -19,7 +20,7 @@ local function show_fluid_flow(scene, field, wait_time)
 end
 
 return function(scene, ctx)
-  scene:section('Vector fields', { source = 5 })
+  scene:section('Vector fields', { source = 7 })
   scene:clear()
   D.add_plane(scene)
   D.add_title(scene)
@@ -30,7 +31,7 @@ return function(scene, ctx)
   for _, v in ipairs(field.submobjects) do dots:add(m.Dot(v:get_start(), { radius = 0.05 })) end
   scene:play(m.LaggedStartMap(m.GrowFromCenter, dots, { run_time = 2 }))
   scene:wait()
-  scene:play(m.LaggedStartMap(m.FadeOut, dots, { run_time = 2 }),
+  scene:play(m.FadeOut(dots, { run_time = 2, lag_ratio = 0.01 }),
     m.LaggedStartMap(m.GrowArrow, field, { run_time = 2 }))
   scene:remove(dots)
   scene:add(field)
@@ -70,5 +71,4 @@ return function(scene, ctx)
   scene:remove(earth, moon)
   field.func = magnetic_func
 
-  show_fluid_flow(scene, field, 2)
 end
