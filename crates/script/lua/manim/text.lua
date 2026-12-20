@@ -537,6 +537,25 @@ function M.format_number(v, places)
   return s
 end
 
+--- `v` as Python's `str()` prints a number in manim's matrices: 12
+--- significant digits at most (Python 2's float str, which the 2016-2018
+--- videos used), trailing zeros dropped (`0.5`, not `0.50`). With `float`,
+--- whole numbers keep a `.0` (`-3.0`), as numpy prints a matrix holding
+--- any non-integer entry.
+function M.py_str(v, float)
+  if v ~= v then return 'nan' end
+  if v == math.huge then return 'inf' elseif v == -math.huge then return '-inf' end
+  local s = string.format('%.12g', v)
+  if s:find('e', 1, true) then
+    -- Python writes 1e-05 and 1e+16 with two exponent digits at least.
+    s = s:gsub('e([+-])0*(%d%d)', 'e%1%2')
+  elseif float and not s:find('.', 1, true) then
+    s = s .. '.0'
+  end
+  if s == '-0' then s = '0' elseif s == '-0.0' then s = '0.0' end
+  return s
+end
+
 --- A number typeset with `num_decimal_places` (2) decimals.
 function M.DecimalNumber(value, opts)
   opts = opts or {}

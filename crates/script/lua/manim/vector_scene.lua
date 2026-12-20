@@ -30,7 +30,7 @@ local function round(x) return floor(x + 0.5) end
 --- as a column matrix (entries on backings) scaled by
 --- VECTOR_LABEL_SCALE_FACTOR, beside the tip: right of it when the vector
 --- points right, left otherwise. `opts.integer_labels` (true) rounds them
---- (false: two decimals, `-1.50`),
+--- (false: as numpy prints the floats, `-1.5`, `2.0`),
 --- `opts.n_dim` (2), `opts.color` (WHITE). The matrix's backing is
 --- `label.rect`, its first submobject.
 function M.vector_coordinate_label(vector_mob, opts)
@@ -44,10 +44,8 @@ function M.vector_coordinate_label(vector_mob, opts)
       if v == 0 then v = 0 end -- no "-0"
       entries[i] = string.format('%d', v)
     else
-      -- Two decimals, as the chapters' own decimal matrices show them.
-      v = round(v * 100) / 100
-      if v == 0 then v = 0 end
-      entries[i] = string.format('%.2f', v)
+      -- manim's Matrix of the float coordinates: str() of each, `.0` kept.
+      entries[i] = M.py_str(v, true)
     end
   end
   local label = M.Matrix(entries, { add_background_rectangles_to_entries = true })
