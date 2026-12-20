@@ -539,3 +539,69 @@ and then adds up this value, f of t times e to the negative n 2 pi i t times del
 
 21:34.440 --> 21:39.140
 There are fancier methods for more efficient numerical integration, but this gives the basic idea.
+
+21:39.980 --> 21:48.551
+And after you compute these 101 constants, each one determines an initial angle and magnitude for the little vectors, and then you just set them all rotating,
+
+21:48.551 --> 21:55.560
+adding them tip to tail as they go, and the path drawn out by the final tip is some approximation of the original path you fed in.
+
+21:56.260 --> 22:01.940
+As the number of vectors used approaches infinity, the approximation path gets more and more accurate.
+
+22:15.300 --> 22:23.237
+To bring this all back down to earth, consider the example we were looking at earlier, of a step function, which remember was useful for modeling the heat dissipation
+
+22:23.237 --> 22:26.660
+between two rods at different temperatures after they come into contact.
+
+22:27.780 --> 22:33.660
+Like any real number valued function, the step function is like a boring drawing that's confined to one dimension.
+
+22:34.400 --> 22:41.160
+But this one is an especially dull drawing, since for inputs between 0 and 0.5, the output just stays static at the number 1, and then it discontinuously
+
+22:43.943 --> 22:46.980
+jumps to negative 1 for inputs between 0.5 and 1.
+
+22:47.600 --> 22:54.964
+So in the Fourier series approximation, the vector sum stays really close to 1 for the first half of the cycle, then quickly jumps to negative 1,
+
+22:54.964 --> 22:57.840
+and stays close to that for the second half of the cycle.
+
+22:58.660 --> 23:05.840
+And remember, each pair of vectors rotating in opposite directions corresponds to one of the cosine waves we were looking at earlier.
+
+23:07.240 --> 23:14.532
+To find the coefficients, you would need to compute this integral, and for the ambitious viewers among you itching to work out some integrals by hand,
+
+23:14.532 --> 23:21.100
+this is one where you can actually do the calculus to get an exact answer, rather than just having a computer do it numerically for you.
+
+23:21.100 --> 23:29.040
+I'll leave it as an exercise to work this out, and to relate it back to the idea of cosine waves by pairing off the vectors that rotate in opposite directions.
+
+23:29.940 --> 23:37.853
+And for the even more ambitious, I'll leave another exercise up on the screen for how to relate this more general computation with what you might see in a textbook
+
+23:37.853 --> 23:42.100
+describing Fourier series only in terms of real valued functions with sines and cosines.
+
+23:43.000 --> 23:49.253
+By the way, if you're looking for more Fourier series content, I highly recommend the videos by Mathologer and The Coding Train,
+
+23:49.253 --> 23:52.840
+and I'd also recommend this blog post, links of course in the description.
+
+23:54.780 --> 24:01.880
+So on the one hand, this concludes our discussion of the heat equation, which was a little window into the study of partial differential equations.
+
+24:02.400 --> 24:07.080
+But on the other hand, this Fourier-to-Fourier series is a first glimpse at a deeper idea.
+
+24:07.660 --> 24:17.400
+Exponential functions, including their generalization into complex numbers and even matrices, play a very important role for differential equations, especially when it comes to linear equations.
+
+24:18.080 --> 24:26.900
+What you just saw, breaking down a function as a combination of these exponentials and using that to solve a differential equation, comes up again and again in different shapes and forms.

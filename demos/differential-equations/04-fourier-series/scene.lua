@@ -28,11 +28,14 @@ for _, part in ipairs({
   '29-ask-about-complex-not-vector', '30-simple-complex-exponent-example', '31-loose-with-language',
   '32-demonstrate-adding-arrows', '33-t-ranging-from-0-to-1', '34-label-rotating-vectors', '35-integral-trick',
   '36-swap-integral-and-sum', '37-footnote-on-swapping-integral-and-sum', '38-formula-out-of-context',
-  '39-show-range-of-cn-formulas', '40-describe-svg', '41-numerical-integration',
+  '39-show-range-of-cn-formulas', '40-describe-svg', '41-numerical-integration', '42-increase-order-of-approximation',
+  '43-show-step-function-in-2d-view', '44-step-function-integral', '45-general-challenge', '46-other-resources',
+  '47-exponentials-more-broadly',
 }) do
   require('parts.' .. part)(scene)
 end
 
-scene:sync(1298)
+-- The narration ends at 24:26; the closing thanks and end screen are not ported.
+scene:sync(1466)
 
 scene:install()
