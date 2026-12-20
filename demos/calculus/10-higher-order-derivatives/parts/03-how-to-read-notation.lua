@@ -34,7 +34,9 @@ local function add_graph(scene, s)
   local o, u = s.axes:c2p(0, 0)[2], s.axes:c2p(0, 1)[2] - s.axes:c2p(0, 0)[2]
   s.graph = s.axes:get_graph(function(x) return x * x end,
     { x_range = { -1, CONFIG.x_max }, color = m.BLUE, clip = { -1, (m.FRAME_HEIGHT / 2 - o) / u } })
-  local graph_label = s.axes:get_graph_label(s.graph, 'f(x)', { direction = m.LEFT, x_val = 3.3 })
+  -- manim's x_val 3.3 puts the label above the frame; shifted back on
+  -- screen it slid onto the curve. Lower, it keeps its gap.
+  local graph_label = s.axes:get_graph_label(s.graph, 'f(x)', { direction = m.LEFT, x_val = 3 })
   scene:add(s.axes, s.graph, graph_label)
 end
 
@@ -163,7 +165,7 @@ end
 local function write_second_derivative(scene, s)
   -- One part per glyph that moves on its own (parentheses, the d that
   -- becomes the exponent), where manim indexes the parts' letters.
-  local tex = m.Tex('{d', '(', 'd', 'f', ')', '\\over', '(', 'dx', ')', '^2}')
+  local tex = m.Tex('{d', '(', 'd', 'f', ')', '\\over', '(', 'dx', ')', '^2}', { display = true })
   tex:scale(0.8)
   tex:move_to(s.ddf, m.RIGHT)
   local color = s.ddf:get_color()

@@ -14,17 +14,15 @@ return function(scene)
   local teacher, students = staging:get_teacher(), staging:get_students()
   scene:add(staging:get_pi_creatures())
 
-  local clunky_deriv = m.Tex('{d', '\\big(', '{df', '\\over', 'dx}', '\\big)', '\\over', 'dx }')
+  local clunky_deriv = m.Tex('{d', '\\big(', '{df', '\\over', 'dx}', '\\big)', '\\over', 'dx }', { display = true })
   local c = clunky_deriv
   local numerator = m.VGroup(c[1], c[2], c[3], c[4], c[5], c[6])
   local denominator = m.VGroup(c[8])
   local lp, rp = c[2], c[6]
-  local dfs, overs, dxs = m.VGroup(c[3]), m.VGroup(c[4], c[7]), m.VGroup(c[5], c[8])
-  local df_over_dx = m.VGroup(c[3], c[4], c[5])
+  local dxs = m.VGroup(c[5], c[8])
   local d = c[1]
-  local d_over_dx = m.VGroup(d, c[7], c[8])
 
-  local d2f_over_dx2 = m.Tex('{d^2 f', '\\over', 'dx', '^2}')
+  local d2f_over_dx2 = m.Tex('{d^2 f', '\\over', 'dx', '^2}', { display = true })
   d2f_over_dx2:set_color_by_tex('dx', m.YELLOW)
   for _, mob in ipairs({ clunky_deriv, d2f_over_dx2 }) do mob:next_to(teacher, m.UL) end
 
@@ -55,17 +53,24 @@ return function(scene)
   scene:play(m.FadeOut(dx_to_zero))
 
   scene:section('Abbreviated: d squared f over dx squared', { source = 135 })
-  local k = c[8]:get_height() / c[5]:get_height()
-  local right_of_d_over_dx = d_over_dx:get_right()
-  scene:play(df_over_dx:animate():scale(k):move_to(right_of_d_over_dx, m.RIGHT),
-    m.FadeOut(m.VGroup(lp, rp)),
-    d_over_dx:animate():shift(m.LEFT * 0.8 + m.UP * 0.05))
+  -- manim scales df/dx up to the outer dx's size and slides it right of
+  -- d/dx (0.8 left, 0.05 up). Tex parts carry the whole expression's box,
+  -- so part geometry can't place that ink: morph the parts into a d/dx df/dx
+  -- typeset there instead.
+  local mid = m.Tex('{d', '\\over', 'dx}', '{df', '\\over', 'dx}', { display = true })
+  mid:move_to(clunky_deriv):shift(m.LEFT * 0.4 + m.UP * 0.05)
+  mid[3]:set_color(m.YELLOW)
+  mid[6]:set_color(m.YELLOW)
+  scene:play(m.ReplacementTransform(d, mid[1]), m.ReplacementTransform(c[7], mid[2]),
+    m.ReplacementTransform(c[8], mid[3]), m.ReplacementTransform(c[3], mid[4]),
+    m.ReplacementTransform(c[4], mid[5]), m.ReplacementTransform(c[5], mid[6]),
+    m.FadeOut(m.VGroup(lp, rp)))
   scene:wait()
   local pairs_ = {
-    { m.VGroup(d, dfs[1]), d2f_over_dx2[1] },
-    { overs, d2f_over_dx2[2] },
-    { dxs, d2f_over_dx2[3] },
-    { m.VGroup(dxs[2]:copy()), d2f_over_dx2[4] },
+    { m.VGroup(mid[1], mid[4]), d2f_over_dx2[1] },
+    { m.VGroup(mid[2], mid[5]), d2f_over_dx2[2] },
+    { m.VGroup(mid[3], mid[6]), d2f_over_dx2[3] },
+    { m.VGroup(mid[6]:copy()), d2f_over_dx2[4] },
   }
   local anims = {}
   for _, p in ipairs(pairs_) do anims[#anims + 1] = m.ReplacementTransform(p[1], p[2]) end
