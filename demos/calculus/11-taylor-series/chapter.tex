@@ -27,8 +27,8 @@ theorems as statements about collections of examples. Taylor series fit that
 view well: one example worked through carefully, the cosine near $0$,
 contains the whole theory. The idea is to replace a complicated function, near
 a point of interest, by a polynomial whose derivatives at that point agree
-with the function's. The result is the most used approximation technique in
-mathematics, physics and engineering, and, taken to infinitely many terms, a
+with the function's. The result is one of the most used approximation
+techniques in mathematics, physics and engineering, and, taken to infinitely many terms, a
 new way of writing functions such as $e^x$, $\sin x$ and $\ln x$ as
 ``infinitely long polynomials''.
 
@@ -366,7 +366,7 @@ At $x = 0.1$ this is $1.04875$ against $\sqrt{1.1} = 1.0488088$.
 
 The fundamental theorem gives a geometric reading of the second-order term.
 Let $A(x)$ be the area under a graph $g$ from a fixed left end to $x$ (the
-scene uses $g(x) = x(x - 1)(x - 2) + 2$). By Chapter~8, $A' = g$, so
+figure uses $g(x) = x(x - 1)(x - 2) + 2$). By Chapter~8, $A' = g$, so
 $A'' = g'$. Starting from a point $a$, estimate $A(x)$ by adding three
 pieces (Figure~\ref{fig:area-terms}):
 \begin{itemize}
@@ -389,7 +389,7 @@ and so on; each term is a finer detail of the strip's shape.
 \end{figure}
 
 \begin{exercise}
-For the scene's $g(x) = x(x - 1)(x - 2) + 2$, take $a = 2$ and $x = 2.5$.
+For the figure's $g(x) = x(x - 1)(x - 2) + 2$, take $a = 2$ and $x = 2.5$.
 Estimate the area under $g$ from $2$ to $2.5$ with the rectangle alone, then
 rectangle plus triangle, and compare with the exact value.
 \begin{hint}
@@ -761,8 +761,9 @@ Evaluate $\lim_{x\to 0}\frac{\sin x - x}{x^3}$ with Taylor series, and check
 against L'H\^opital's rule (Chapter~7).
 \begin{solution}
 $\sin x - x = -\frac{x^3}{6} + \frac{x^5}{120} - \cdots$, so the quotient is
-$-\frac16 + \frac{x^2}{120} - \cdots \to -\frac16$, as Chapter~7's three
-applications of L'H\^opital's rule give.
+$-\frac16 + \frac{x^2}{120} - \cdots \to -\frac16$, the negative of the
+limit $\lim_{x\to 0}\frac{x - \sin x}{x^3} = \frac16$ that Chapter~7 found
+with three applications of L'H\^opital's rule.
 \end{solution}
 \end{exercise}
 
