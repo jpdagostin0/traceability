@@ -11,7 +11,7 @@ local F = require 'parts.fluid_flow'
 return function(scene, ctx)
   scene:section('Four dimensions', { source = 52 })
   local formula = ctx.formula
-  scene:play(m.FadeOut(ctx.words), formula:animate():scale(0.7):to_corner(m.UL, 0.3))
+  scene:play(m.FadeOut(ctx.words), formula:animate():to_corner(m.UL, 0.3))
   local count = m.Tex('\\underbrace{(x, y)}_{2}', '\\rightarrow', '\\underbrace{(\\cdot, \\cdot)}_{2}')
   count:shift(m.UP * 0.5)
   local four = m.TexText('Graph: 2 + 2 = 4 dimensions')

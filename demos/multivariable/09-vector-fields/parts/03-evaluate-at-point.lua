@@ -19,7 +19,7 @@ return function(scene, ctx)
     m.DashedLine(axes:c2p(1, 0), p, { color = m.GREY_B }),
     m.DashedLine(axes:c2p(0, 2), p, { color = m.GREY_B }))
   local point_label = m.Tex('(1, 2)', { font_size = 36 })
-  point_label:next_to(dot, m.UR, m.SMALL_BUFF)
+  point_label:next_to(dot, m.DR, m.SMALL_BUFF)
   point_label:add_background_rectangle()
   scene:play(m.Create(guides), m.FadeIn(dot))
   scene:play(m.Write(point_label))

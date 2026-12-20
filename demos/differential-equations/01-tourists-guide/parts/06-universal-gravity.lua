@@ -48,11 +48,13 @@ return function(scene)
   scene:clear()
   local brown = m.interpolate_color(m.GREY_B, m.LIGHT_BROWN, 0.5)
   local x1, x2 = C.col(m.BLUE_C, X1), C.col(brown, X2)
+  local unit_tex = '\\left({' .. x2 .. ' - ' .. x1 .. ' \\over ||' .. x2 .. ' - ' .. x1 .. '||}\\right)'
+  local inverse_tex = '\\left({1 \\over ||' .. x2 .. ' - ' .. x1 .. '||^2}\\right)'
   local law = m.Tex('F_1 = ' .. C.col(m.BLUE_C, 'm_1') .. C.col(m.YELLOW, A1), '=',
-    'G ' .. C.col(m.BLUE_C, 'm_1') .. C.col(brown, 'm_2'),
-    '\\left({' .. x2 .. ' - ' .. x1 .. ' \\over ||' .. x2 .. ' - ' .. x1 .. '||}\\right)',
-    '\\left({1 \\over ||' .. x2 .. ' - ' .. x1 .. '||^2}\\right)', { display = true })
-  law:set_width(math.min(law:get_width(), 13)):to_edge(m.UP)
+    'G ' .. C.col(m.BLUE_C, 'm_1') .. C.col(brown, 'm_2'), unit_tex, inverse_tex, { display = true })
+  local law_width = law:get_width()
+  law:set_width(math.min(law_width, 13)):to_edge(m.UP)
+  local law_scale = law_width > 0 and law:get_width() / law_width or 1
   local force, unit_vect, inverse_square = law[1], law[4], law[5]
   local words = { 'Force on \\\\ mass 1', 'Unit vector \\\\ towards mass 2', 'Inverse square \\\\ law' }
   scene:add(law)
@@ -84,17 +86,27 @@ return function(scene)
   scene:section('Velocity and acceleration', { source = 277 })
   local x_deriv = m.Tex('{d' .. x1 .. ' \\over dt}', '=', C.col(m.RED, V1), { display = true }):to_corner(m.UL)
   local v_deriv = m.Tex('{d' .. C.col(m.RED, V1) .. ' \\over dt}', '=', { display = true })
-  local target = m.VGroup(law:copy(), braces[2]:copy(), braces[3]:copy(), labels[2]:copy(), labels[3]:copy())
-  target[1][1]:set_opacity(0)
-  target[1][2]:set_opacity(0)
-  target:to_edge(m.RIGHT):shift(m.DOWN * 1.5)
-  local tl, th = target[1]:get_bounds()
-  v_deriv:next_to(m.vec(tl[1] + 0.46 * (th[1] - tl[1]), (tl[2] + th[2]) / 2, 0), m.LEFT)
+  -- Make way (law.target): "F_1 = m_1" and the first m_1 fade, the rest
+  -- closes up at the right edge as a_1 = G m_2 (...)(...), and v_deriv
+  -- goes left of a_1. Whole Tex pieces, so braces and v_deriv see real ink.
+  local head = m.Tex(C.col(m.YELLOW, A1), '=', 'G' .. C.col(brown, 'm_2'), { display = true }):scale(law_scale)
+  local unit = m.Tex(unit_tex, { display = true }):scale(law_scale)
+  local inverse = m.Tex(inverse_tex, { display = true }):scale(law_scale)
+  local row = m.VGroup(head, unit, inverse):arrange(m.RIGHT, 0.08)
+  row:move_to(law, m.UP):to_edge(m.RIGHT)
+  local brace_targets = m.VGroup(m.Brace(unit, m.DOWN), m.Brace(inverse, m.DOWN))
+  local label_targets = m.VGroup(labels[2]:copy():next_to(brace_targets[1], m.DOWN),
+    labels[3]:copy():next_to(brace_targets[2], m.DOWN))
+  v_deriv:next_to(head, m.LEFT)
   scene:play(m.FadeInFromDown(x_deriv),
-    m.Transform(m.VGroup(law, braces[2], braces[3], labels[2], labels[3]), target),
+    m.ReplacementTransform(law[1], head[1]), m.ReplacementTransform(law[2], head[2]),
+    m.ReplacementTransform(law[3], head[3]), m.ReplacementTransform(law[4], unit),
+    m.ReplacementTransform(law[5], inverse),
+    m.Transform(m.VGroup(braces[2], braces[3], labels[2], labels[3]),
+      m.VGroup(brace_targets[1], brace_targets[2], label_targets[1], label_targets[2])),
     m.FadeOut(labels[1]), m.FadeOut(braces[1]))
   scene:play(m.ShowCreationThenDestruction(m.SurroundingRectangle(x_deriv)))
   scene:play(m.TransformFromCopy(x_deriv[3], v_deriv[1]), m.Write(v_deriv[2]))
-  scene:play(m.ShowCreationThenDestruction(m.SurroundingRectangle(target[1], { color = m.BLUE_C })))
+  scene:play(m.ShowCreationThenDestruction(m.SurroundingRectangle(row, { color = m.BLUE_C })))
   scene:wait(8)
 end

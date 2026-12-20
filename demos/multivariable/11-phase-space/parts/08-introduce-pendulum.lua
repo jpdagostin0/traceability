@@ -79,7 +79,9 @@ return function(scene)
 
   -- add_graph
   local axes = m.ThetaVsTAxes({ y_max = PI / 4, y_min = -PI / 4, y_unit = 2, x_max = 12 })
-  axes.y_axis_label:next_to(axes.y_axis, m.UP, 0)
+  -- manim's `y_axis.label.next_to(axes.y_axis, UP, buff=0)`: the y axis
+  -- holds the label there, so the label rises by its own height.
+  axes.y_axis_label:shift(m.UP * axes.y_axis_label:get_height())
   axes:to_corner(m.UL)
   local label_copy = m.Tex('\\theta'):move_to(pendulum:get_fixed_point() + m.vec(0.35, -1.2, 0))
   scene:move_camera({ zoom = 1, focus = m.ORIGIN, run_time = 3, added_anims = {

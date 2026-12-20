@@ -79,14 +79,20 @@ function H.live_number(value, opts)
   local unit = 0.5 * size / 48
   local g = m.VGroup()
   local x = 0
+  -- Glyph boxes are their ink: digits and the point sit on the baseline
+  -- (y = 0), the minus on the math axis; the digits end up centred.
   for ch in s:gmatch('.') do
     local w = (GLYPH[ch] or 0.5) * unit
     local glyph = m.Tex(ch, { font_size = size, color = opts.color })
-    glyph:move_to({ x + w / 2, 0, 0 })
+    if ch == '-' then
+      glyph:move_to({ x + w / 2, 0.25 * unit, 0 })
+    else
+      glyph:move_to({ x + w / 2, 0, 0 }, m.DOWN)
+    end
     g:add(glyph)
     x = x + w
   end
-  g:shift({ -x / 2, 0, 0 })
+  g:shift({ -x / 2, -0.33 * unit, 0 })
   return g
 end
 

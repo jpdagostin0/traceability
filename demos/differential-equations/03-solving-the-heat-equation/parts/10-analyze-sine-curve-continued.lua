@@ -19,17 +19,20 @@ local function hud_flash(mob)
   return m.ShowCreationThenFadeOut(m.SurroundingRectangle(mob, { color = m.YELLOW }):fix_in_frame())
 end
 
+-- get_d1_equation is display style (manim's align*).
+local D = { display = true }
+
 -- EquationAboveSineAnalysis, played at its moment in the video.
 local function equation_above(scene)
-  local lhs = H.tex('{\\partial T \\over \\partial {t}}({x},', '{t}', ')')
-  local rest = H.tex('= \\alpha \\cdot {\\partial^2 T \\over \\partial {x}^2}({x},', '{t}', ')')
+  local lhs = H.tex('{\\partial T \\over \\partial {t}}({x},', '{t}', ')', D)
+  local rest = H.tex('= \\alpha \\cdot {\\partial^2 T \\over \\partial {x}^2}({x},', '{t}', ')', D)
   local equation = m.VGroup(lhs, rest):arrange(m.RIGHT, 0.15)
-  equation:to_edge(m.UP)
+  equation:to_edge(m.UP, m.MED_SMALL_BUFF)
   -- manim shifts it 2 left; here that would cover the axis label.
   equation:shift(m.LEFT * 1.2)
   equation:fix_in_frame()
-  local zero1 = H.tex('{\\partial T \\over \\partial {t}}({x},', '0', ')'):move_to(lhs):fix_in_frame()
-  local zero2 = H.tex('= \\alpha \\cdot {\\partial^2 T \\over \\partial {x}^2}({x},', '0', ')'):move_to(rest):fix_in_frame()
+  local zero1 = H.tex('{\\partial T \\over \\partial {t}}({x},', '0', ')', D):move_to(lhs):fix_in_frame()
+  local zero2 = H.tex('= \\alpha \\cdot {\\partial^2 T \\over \\partial {x}^2}({x},', '0', ')', D):move_to(rest):fix_in_frame()
   local new_rhs = H.tex('= -\\alpha \\cdot T({x}, 0)')
   new_rhs:next_to(equation, m.RIGHT)
   new_rhs:shift(m.DOWN * m.SMALL_BUFF)
