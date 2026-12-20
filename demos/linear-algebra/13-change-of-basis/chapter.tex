@@ -3,6 +3,11 @@
 % The scene (parts/) is a port of that file's scenes and narration.vtt is the
 % video's captions retimed onto it.
 % CC BY-NC-SA 4.0, see demos/LICENSE.
+%
+% Each passage starts with \atsection{<timeline section>}, so the reader
+% scrolls it into view while the scene plays that section; an anchor right
+% after a \section heading shows in the heading. Figure times are scene
+% seconds, checked against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -13,131 +18,473 @@
 \begin{document}
 \maketitle
 
-\section{Coordinates depend on a choice}\label{sec:choice}
-When we write $\mathbf{v} = (4, 1)$ we are giving instructions: take $4$
-copies of $\hat\imath$ and $1$ copy of $\hat\jmath$ and add them. The pair
-of numbers encodes the vector only relative to the pair $\hat\imath,
-\hat\jmath$, which the standard grid makes look inevitable. It is not.
-Any two vectors that do not lie on a common line span the plane and can serve
-as a basis.
+\atsection{Opening quote}
+Poincar\'e called mathematics the art of giving the same name to different
+things. This chapter is about the reverse situation, which is just as
+common: one and the same vector, or transformation, receiving different
+names, that is, different coordinates, from people who describe space with
+different basis vectors.
 
-For the whole chapter fix the alternative basis
-\begin{equation}\label{eq:basis}
-  \mathbf{b}_1 = \begin{bmatrix} 1 \\ 1 \end{bmatrix}, \qquad
-  \mathbf{b}_2 = \begin{bmatrix} -1 \\ 2 \end{bmatrix},
-\end{equation}
-written, as everything here, in our standard coordinates. Someone who works in
-this basis draws a different grid: its lines run parallel to $\mathbf{b}_1$
-and $\mathbf{b}_2$ and are spaced by their lengths (Figure~\ref{fig:grids}).
-The origin is shared, because both systems agree that the zero vector is zero
-copies of anything, but the directions and the unit lengths are not.
+\section{What coordinates mean}\label{sec:coords}
+\atsection{Coordinates of a vector}
 
-The scene (a port of the video) follows Jennifer, who uses the basis
-$\mathbf{b}_1 = (2, 1)$, $\mathbf{b}_2 = (-1, 1)$: the vector we call
-$(3, 2)$ is $(\tfrac53, \tfrac13)$ to her, and her $(-1, 2)$ is our
-$(-4, 1)$. The text works the same steps with the basis above, so you can
-check one example against the other.
+A vector in the plane has a standard description by coordinates. The
+vector $(3, 2)$ is reached from its tail by moving $3$ units right and $2$
+units up.
+
+\atsection{Coordinates as scalars}
+In the language of linear algebra, each coordinate is a scalar, a number
+that stretches or squishes a vector.
+
+\atsection{i-hat and j-hat scaled}
+The first coordinate scales $\hat\imath$, the unit vector pointing right;
+the second scales $\hat\jmath$, the unit vector pointing up.
+
+\atsection{Tip to tail}
+The coordinates describe the tip-to-tail sum of the two scaled vectors:
+$(3, 2)$ means $3\hat\imath + 2\hat\jmath$ (Figure~\ref{fig:standard}).
 
 \begin{figure}
   \centering
-  \pview[time=260, width=0.85]
-  \caption{Jennifer's grid, drawn from her basis $\mathbf{b}_1 = (2, 1)$
-    (green) and $\mathbf{b}_2 = (-1, 1)$ (red). It is our grid after the
-    linear map that sends $\hat\imath \mapsto \mathbf{b}_1$ and
-    $\hat\jmath \mapsto \mathbf{b}_2$, and it shares our origin.}
+  \pview[time=53.5, width=0.85]
+  \caption{The standard coordinate system: the vector $(3, 2)$ is $3$ copies
+    of $\hat\imath$ plus $2$ copies of $\hat\jmath$.}
+  \label{fig:standard}
+\end{figure}
+
+\atsection{Implicit assumptions}
+So $\hat\imath$ and $\hat\jmath$ carry every hidden convention of the
+description: that the first number means rightward motion, that the second
+means upward motion, and how long one unit is. All of that comes from choosing
+those two vectors as the ones the coordinates scale.
+
+\atsection{Coordinate system and basis vectors}
+Any way of translating back and forth between vectors and lists of numbers
+is a \emph{coordinate system}, and $\hat\imath$, $\hat\jmath$ are the
+\emph{basis vectors} of the standard one.
+
+\begin{figure}
+  \centering
+  \pview[time=88.5, width=0.85]
+  \caption{A coordinate system pairs vectors with lists of numbers; $\hat\imath$
+    and $\hat\jmath$ are its basis vectors.}
+  \label{fig:system}
+\end{figure}
+
+\section{Jennifer's basis}\label{sec:jennifer}
+\atsection{Different basis vectors?}
+
+Nothing forces that choice. Any two vectors that do not lie on one line span
+the plane and can serve as a basis.
+
+\atsection{Jennifer}
+Imagine a friend, Jennifer, who uses a different pair of basis vectors,
+$\mathbf b_1$ and $\mathbf b_2$.
+
+\atsection{Her basis vectors b1 and b2}
+Her $\mathbf b_1$ points right and a little up; her $\mathbf b_2$ points left
+and up.
+
+\atsection{(3, 2) from both perspectives}
+Look again at the vector we call $(3, 2)$, our coordinates relative to
+$\hat\imath$ and $\hat\jmath$.
+
+\atsection{Her coordinates: (5/3, 1/3)}
+Jennifer describes the same arrow as $(\tfrac53, \tfrac13)$: to reach it she
+scales $\mathbf b_1$ by $\tfrac53$, scales $\mathbf b_2$ by $\tfrac13$ and adds
+(Figure~\ref{fig:twoways}). How to find those numbers comes later in the
+chapter.
+
+\begin{figure}
+  \centering
+  \pview[time=147.5, width=0.85]
+  \caption{One vector, two descriptions: $(3, 2)$ in our coordinates is
+    $\tfrac53\mathbf b_1 + \tfrac13\mathbf b_2$, so $(\tfrac53, \tfrac13)$ in
+    Jennifer's.}
+  \label{fig:twoways}
+\end{figure}
+
+\atsection{Her first coordinate scales b1}
+In general, when Jennifer writes coordinates $(a, b)$ she means
+$a\mathbf b_1 + b\mathbf b_2$. That is usually a completely different
+vector from the one we would mean by $(a, b)$.
+
+\atsection{How we describe her basis}
+To be precise: in our coordinates, her basis vectors are
+\begin{equation}\label{eq:basis}
+  \mathbf b_1 = \begin{bmatrix} 2 \\ 1 \end{bmatrix}, \qquad
+  \mathbf b_2 = \begin{bmatrix} -1 \\ 1 \end{bmatrix}.
+\end{equation}
+Check: $\tfrac53(2, 1) + \tfrac13(-1, 1) = (\tfrac{10 - 1}{3},
+\tfrac{5 + 1}{3}) = (3, 2)$.
+
+\atsection{In her system: (1, 0) and (0, 1)}
+In her own system, however, those two vectors have coordinates $(1, 0)$ and
+$(0, 1)$. They are what $(1, 0)$ and $(0, 1)$ \emph{mean} in her world.
+
+\atsection{Different languages}
+We are speaking different languages. Everyone looks at the same vectors in
+space, but describes them with different numbers. Neither language is more
+correct: our $\hat\imath$ and $\hat\jmath$ are just as arbitrary a choice as
+her $\mathbf b_1$ and $\mathbf b_2$, and to her it is our basis that looks
+oddly tilted. What has to be settled is only how to translate.
+
+\section{Grids are constructs}\label{sec:grids}
+\atsection{The square grid}
+
+The square grid drawn behind two-dimensional pictures in this series
+deserves a comment.
+
+\atsection{The grid is a construct}
+That grid is a construct, a way to visualise our coordinate system, and so it
+depends on our choice of basis.
+
+\atsection{Space has no grid}
+Space itself has no intrinsic grid.
+
+\atsection{Jennifer's grid}
+Jennifer may draw her own grid, made up in exactly the same way: lines
+parallel to $\mathbf b_1$ and $\mathbf b_2$, spaced by their lengths, as a
+visual aid for reading her coordinates (Figure~\ref{fig:grids}).
+
+\begin{figure}
+  \centering
+  \pview[time=241.5, width=0.85]
+  \caption{Jennifer's grid, drawn from her basis $\mathbf b_1 = (2, 1)$
+    and $\mathbf b_2 = (-1, 1)$: lines parallel to her basis vectors, spaced
+    by their lengths, just as made up as our square grid.}
   \label{fig:grids}
 \end{figure}
 
-\section{From their coordinates to ours}\label{sec:to-ours}
-Suppose someone using the new basis describes a vector as $(3, -1)$. They
-mean $3\mathbf{b}_1 - \mathbf{b}_2$, and we can carry out that instruction in
-our own coordinates:
-\begin{equation}\label{eq:to-ours}
-  3\begin{bmatrix} 1 \\ 1 \end{bmatrix} - 1\begin{bmatrix} -1 \\ 2 \end{bmatrix}
-  = \begin{bmatrix} 4 \\ 1 \end{bmatrix}.
-\end{equation}
-A linear combination of columns is exactly what a matrix-vector product
-computes, so this is
-\begin{equation}\label{eq:P}
-  \underbrace{\begin{bmatrix} 1 & -1 \\ 1 & 2 \end{bmatrix}}_{P}
-  \begin{bmatrix} 3 \\ -1 \end{bmatrix} = \begin{bmatrix} 4 \\ 1 \end{bmatrix}.
-\end{equation}
+\atsection{A shared origin}
+Her origin coincides with ours, because everyone agrees on what $(0, 0)$
+means: the vector obtained by scaling anything by $0$.
 
-\paragraph{Definition.} The \emph{change of basis matrix} of a basis
-$\mathbf{b}_1, \ldots, \mathbf{b}_n$ is the matrix $P$ whose columns are the
-$\mathbf{b}_i$ written in standard coordinates. If $[\mathbf{v}]_B$ denotes the
-coordinates of $\mathbf{v}$ in that basis, then
-$\mathbf{v} = P\,[\mathbf{v}]_B$.
+\atsection{Different axes and spacing}
+The directions of her axes and the spacing of her grid lines, though, depend
+on her choice of basis.
 
-Two descriptions of $P$ seem to contradict each other. Geometrically, $P$ is
-the transformation that moves \emph{our} grid onto \emph{theirs}: it sends
-$\hat\imath$ to $\mathbf{b}_1$ and $\hat\jmath$ to $\mathbf{b}_2$. Numerically,
-it converts \emph{their} coordinates into \emph{ours}. Both are right. Feed
-$P$ the numbers $(3, -1)$ read as our coordinates, the vector
-$3\hat\imath - \hat\jmath$; the transformation drags it along with the grid to
-$3\mathbf{b}_1 - \mathbf{b}_2$, which is the vector they meant
-(Figure~\ref{fig:translate}).
+\section{From her language to ours}\label{sec:to-ours}
+\atsection{How do we translate?}
+
+The natural question: how do we translate between the two coordinate
+systems?
+
+\atsection{Her (-1, 2) in our language}
+Suppose Jennifer describes a vector as $(-1, 2)$. What is it in our
+coordinates?
+
+\atsection{-1 times b1 plus 2 times b2}
+Her coordinates say that the vector is $-1\cdot\mathbf b_1 + 2\cdot\mathbf b_2$.
+
+\atsection{b1 and b2 in our coordinates}
+We know $\mathbf b_1$ and $\mathbf b_2$ in our coordinates,
+\eqref{eq:basis}.
+
+\atsection{-1 b1 + 2 b2, computed}
+So we can carry out her instruction in our language:
+\[
+  -1\begin{bmatrix} 2 \\ 1 \end{bmatrix} + 2\begin{bmatrix} -1 \\ 1 \end{bmatrix}.
+\]
+
+\atsection{(-4, 1)}
+Working it out gives $(-2 - 2,\ -1 + 2) = (-4, 1)$: that is our name for the
+vector she calls $(-1, 2)$ (Figure~\ref{fig:translate}).
 
 \begin{figure}
   \centering
-  \pview[time=323, width=0.85]
-  \caption{Jennifer's $(-1, 2)$ translated: $-1$ times $\mathbf{b}_1 = (2, 1)$
-    plus $2$ times $\mathbf{b}_2 = (-1, 1)$ is our $(-4, 1)$, the product of
-    the matrix with columns $\mathbf{b}_1, \mathbf{b}_2$ and her
-    coordinates.}
+  \pview[time=319.5, width=0.85]
+  \caption{Jennifer's $(-1, 2)$ translated: $-1$ times $\mathbf b_1 = (2, 1)$
+    plus $2$ times $\mathbf b_2 = (-1, 1)$ is our $(-4, 1)$.}
   \label{fig:translate}
 \end{figure}
 
-\section{From our coordinates to theirs}\label{sec:to-theirs}
-To go the other way we undo $P$. Since $\det P = 1\cdot 2 - (-1)\cdot 1 = 3
-\neq 0$, the inverse exists:
-\begin{equation}\label{eq:Pinv}
-  P^{-1} = \frac{1}{3}\begin{bmatrix} 2 & 1 \\ -1 & 1 \end{bmatrix},
-  \qquad
-  [\mathbf{v}]_B = P^{-1}\mathbf{v}.
+\atsection{Matrix-vector multiplication}
+Scaling each of her basis vectors by the matching coordinate and adding is
+exactly matrix--vector multiplication, with a matrix whose columns are her
+basis vectors in our language:
+\begin{equation}\label{eq:P}
+  \underbrace{\begin{bmatrix} 2 & -1 \\ 1 & 1 \end{bmatrix}}_{P}
+  \begin{bmatrix} -1 \\ 2 \end{bmatrix} = \begin{bmatrix} -4 \\ 1 \end{bmatrix}.
 \end{equation}
-For example $P^{-1}(4, 1) = \tfrac13(8 + 1, -4 + 1) = (3, -1)$, recovering
-the coordinates we started from. In general, the basis vectors of a system
-are the columns of $P$, and converting \emph{into} that system costs an
-inversion; this is the same reason solving a linear system is harder than
-evaluating one.
 
-\section{Translating a transformation}\label{sec:translate}
-Vectors are not the only things described in coordinates. A matrix records
-where the basis vectors land, so it too depends on the basis. Take the quarter
-turn counterclockwise. In our coordinates it is
-\begin{equation}\label{eq:M}
-  M = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix},
-\end{equation}
-because $\hat\imath$ lands on $(0, 1)$ and $\hat\jmath$ on $(-1, 0)$. How would
-someone working in the basis $\mathbf{b}_1, \mathbf{b}_2$ write the same
-rotation? Their matrix must take their coordinates of a vector to their
-coordinates of its image. We can build it from steps we already know: start
-with their coordinates, translate them into ours with $P$, rotate with $M$,
-and translate the result back with $P^{-1}$. Reading right to left,
-\begin{equation}\label{eq:conj}
-  P^{-1} M P
-  = \frac13\begin{bmatrix} 2 & 1 \\ -1 & 1 \end{bmatrix}
-    \begin{bmatrix} -1 & -2 \\ 1 & -1 \end{bmatrix}
-  = \frac13\begin{bmatrix} -1 & -5 \\ 2 & 1 \end{bmatrix},
-\end{equation}
-where the middle factor is $MP$. The columns are worth reading. The first says
-that the rotation carries $\mathbf{b}_1$ to $-\tfrac13\mathbf{b}_1 +
-\tfrac23\mathbf{b}_2$; in our coordinates that is $(-1, 1)$, which is indeed
-$(1, 1)$ turned by a quarter. The second says $M\mathbf{b}_2 =
--\tfrac53\mathbf{b}_1 + \tfrac13\mathbf{b}_2 = (-2, -1)$. The scene builds
-the same product for Jennifer's basis, reading right to left
-(Figure~\ref{fig:conj}).
+\pgproblem{to-standard-coords}
+
+\atsection{Chapter 3}
+Chapter 3 read matrix--vector multiplication as applying a linear
+transformation, and that reading explains what is happening here.
+
+\atsection{The change of basis matrix}
+$P$ is called the \emph{change of basis matrix}.
+
+\atsection{i-hat to b1}
+As a transformation, $P$ moves our basis vectors, the vectors we mean by
+$(1, 0)$ and $(0, 1)$, onto $\mathbf b_1$ and $\mathbf b_2$.
+
+\atsection{What she calls (1, 0) and (0, 1)}
+Those are the vectors Jennifer means by $(1, 0)$ and $(0, 1)$.
+
+\atsection{Applying the matrix to (-1, 2)}
+Apply this transformation to the vector \emph{we} would call $(-1, 2)$.
+Before the transformation it is $-1\cdot\hat\imath + 2\cdot\hat\jmath$.
+
+\atsection{The same combination of the new basis}
+A linear transformation keeps linear combinations: afterwards the vector is
+the same combination of where the basis vectors landed,
+$-1\cdot\mathbf b_1 + 2\cdot\mathbf b_2$.
+
+\atsection{The vector she meant}
+So $P$ takes our \emph{misreading} of Jennifer's coordinates, the vector we
+would get from the same numbers in our system, and moves it to the vector she
+actually meant (Figure~\ref{fig:meant}).
 
 \begin{figure}
   \centering
-  \pview[time=704, width=0.85]
-  \caption{How to translate a matrix: Jennifer's vector, the change of basis
-    matrix, our quarter turn and the inverse change of basis. Together they
-    give the quarter turn in her language, with columns
-    $(\tfrac13, \tfrac53)$ and $(-\tfrac23, -\tfrac13)$.}
+  \pview[time=415.5, width=0.85]
+  \caption{The change of basis matrix as a transformation: our $(-1, 2)$
+    rides along with the grid to $-1\cdot\mathbf b_1 + 2\cdot\mathbf b_2$,
+    the vector Jennifer meant.}
+  \label{fig:meant}
+\end{figure}
+
+\paragraph{Definition.} The \emph{change of basis matrix} of a basis
+$\mathbf b_1, \ldots, \mathbf b_n$ is the matrix $P$ whose columns are the
+$\mathbf b_i$ written in standard coordinates. If $[\mathbf v]_B$ denotes the
+coordinates of $\mathbf v$ in that basis, then
+$\mathbf v = P\,[\mathbf v]_B$.
+
+\atsection{It feels backwards}
+This often feels backwards at first.
+
+\atsection{Our grid to hers}
+Geometrically, $P$ moves \emph{our} grid onto \emph{hers}.
+
+\atsection{Her language to ours}
+Numerically, it translates coordinates from \emph{her} language into
+\emph{ours}. The way to reconcile the two is the reading above: $P$ turns our
+misconception of her meaning, the vector with her numbers in our system,
+into the vector she really means.
+
+\begin{figure}
+  \centering
+  \pview[time=441.5, width=0.85]
+  \caption{Why it feels backwards: the change of basis matrix moves our grid to
+    Jennifer's, yet translates coordinates from her language to ours.}
+  \label{fig:backwards}
+\end{figure}
+
+\section{From our language to hers}\label{sec:to-hers}
+\atsection{The inverse swaps them}
+
+Translating the other way undoes $P$.
+
+\atsection{The other way around}
+Early in the chapter, the vector with our coordinates $(3, 2)$ was said to
+have Jennifer's coordinates $(\tfrac53, \tfrac13)$. How was that found?
+
+\atsection{Take the inverse}
+Start with the change of basis matrix, which translates her language into
+ours, and take its inverse.
+
+\atsection{Playing it backwards}
+The inverse of a transformation plays it backwards (Chapter 7). For large
+matrices one lets a computer find it; in two dimensions,
+$\det P = 2\cdot 1 - (-1)\cdot 1 = 3$ and
+\begin{equation}\label{eq:Pinv}
+  P^{-1} = \frac{1}{3}\begin{bmatrix} 1 & 1 \\ -1 & 2 \end{bmatrix}.
+\end{equation}
+
+\atsection{Its columns}
+Its columns are $(\tfrac13, -\tfrac13)$ and $(\tfrac13, \tfrac23)$: these are
+$\hat\imath$ and $\hat\jmath$ written in Jennifer's coordinates. Check:
+$\tfrac13\mathbf b_1 - \tfrac13\mathbf b_2 = \tfrac13(2 + 1, 1 - 1) = (1, 0)$.
+
+\atsection{(3, 2) in her language}
+So the vector $(3, 2)$ is, in Jennifer's language,
+\[
+  P^{-1}\begin{bmatrix} 3 \\ 2 \end{bmatrix}
+  = \frac13\begin{bmatrix} 3 + 2 \\ -3 + 4 \end{bmatrix}
+  = \begin{bmatrix} 5/3 \\ 1/3 \end{bmatrix}
+\]
+(Figure~\ref{fig:inverse}).
+
+\begin{figure}
+  \centering
+  \pview[time=519.5, width=0.85]
+  \caption{The inverse change of basis matrix, with columns
+    $(\tfrac13, -\tfrac13)$ and $(\tfrac13, \tfrac23)$, translates our
+    $(3, 2)$ into Jennifer's $(\tfrac53, \tfrac13)$.}
+  \label{fig:inverse}
+\end{figure}
+
+\atsection{So that's translation}
+That is how individual vectors are translated between coordinate systems.
+
+\atsection{Summary of translation}
+In summary: the matrix whose columns are Jennifer's basis vectors, written in
+our coordinates, translates vectors from her language to ours,
+$\mathbf v = P\,[\mathbf v]_B$.
+
+\atsection{The inverse does the opposite}
+Its inverse translates from ours to hers, $[\mathbf v]_B = P^{-1}\mathbf v$.
+
+\textbf{Second worked example.} The same steps work for any basis. Take the
+\emph{practice basis} $(1, 1)$, $(-1, 2)$, used in the exercises, with
+change of basis matrix $Q = \begin{bmatrix} 1 & -1 \\ 1 & 2 \end{bmatrix}$.
+Its coordinates $(3, -1)$ mean $3(1, 1) - (-1, 2) = (4, 1)$ to us; and since
+$\det Q = 3$ and $Q^{-1} = \tfrac13\begin{bmatrix} 2 & 1 \\ -1 & 1
+\end{bmatrix}$, our $(4, 1)$ is $\tfrac13(8 + 1, -4 + 1) = (3, -1)$ in the
+practice basis, as it must be.
+
+\pgproblem{coords-in-basis}
+
+\section{Translating a transformation}\label{sec:transform}
+\atsection{Not only vectors}
+
+Vectors are not the only things described with coordinates.
+
+\atsection{Prerequisites}
+The next step uses matrices as transformations (Chapter 3) and matrix
+products as compositions (Chapter 4): a product $BA$ applies $A$ first and
+then $B$, so products are read from right to left. That convention matters
+below, where three matrices are multiplied and the order of the steps is the
+whole point.
+
+\atsection{A 90 degree rotation}
+Take a linear transformation, the $90^\circ$ counterclockwise rotation.
+
+\atsection{Follow i-hat and j-hat}
+To write its matrix we follow $\hat\imath$, which lands on $(0, 1)$, and
+$\hat\jmath$, which lands on $(-1, 0)$.
+
+\atsection{The columns of our matrix}
+Those landing spots are the columns:
+\begin{equation}\label{eq:M}
+  M = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}.
+\end{equation}
+
+\atsection{Tied to our choice of basis}
+This matrix is bound up with our basis twice over: we chose to follow
+$\hat\imath$ and $\hat\jmath$, and we recorded where they landed in our own
+coordinates (Figure~\ref{fig:rotation}).
+
+\begin{figure}
+  \centering
+  \pview[time=603.5, width=0.85]
+  \caption{The $90^\circ$ rotation in our language: $\hat\imath$ lands on
+    $(0, 1)$ and $\hat\jmath$ on $(-1, 0)$, the columns of its matrix.}
+  \label{fig:rotation}
+\end{figure}
+
+\atsection{The rotation, as Jennifer sees it}
+How would Jennifer describe the same rotation of space?
+
+\atsection{Translate the columns?}
+One might translate the columns of $M$ into her language. That is not quite
+right.
+
+\atsection{Those columns are our basis}
+Those columns record where \emph{our} basis vectors go. Jennifer's matrix
+must record where \emph{her} basis vectors land, written in \emph{her}
+coordinates.
+
+\begin{exercise}
+Translate the columns of $M$ into Jennifer's language with $P^{-1}$, and
+show that the resulting matrix does not describe the rotation for her: apply
+it to her $(1, 0)$, which is $\mathbf b_1$, and compare with the rotated
+$\mathbf b_1$.
+\begin{hint}
+Rotating $(2, 1)$ by $90^\circ$ gives $(-1, 2)$.
+\end{hint}
+\begin{solution}
+$P^{-1}(0, 1) = \tfrac13(1, 2)$ and $P^{-1}(-1, 0) = \tfrac13(-1, 1)$, so the
+naive matrix is $\tfrac13\begin{bmatrix} 1 & -1 \\ 2 & 1 \end{bmatrix}$ and
+sends her $(1, 0)$ to $(\tfrac13, \tfrac23)$, which is
+$\tfrac13\mathbf b_1 + \tfrac23\mathbf b_2 = (0, 1)$ in our coordinates. But
+the rotated $\mathbf b_1$ is $(-1, 2)$. The naive matrix describes where
+$\hat\imath$ goes, not where $\mathbf b_1$ goes.
+\end{solution}
+\end{exercise}
+
+\atsection{How to translate a matrix}
+Here is the standard way to build it.
+
+\atsection{A vector in Jennifer's language}
+Start with any vector written in Jennifer's language.
+
+\atsection{Translate it to our language}
+Instead of following it in her language, first translate it into ours with
+the change of basis matrix $P$, whose columns are her basis vectors in our
+language. That gives the same vector in our coordinates.
+
+\atsection{Apply the transformation}
+Then apply the rotation $M$, multiplying on the left. That says where the
+vector lands, still in our language.
+
+\atsection{Back to her language}
+Finally apply $P^{-1}$, again on the left, to express the result in her
+language.
+
+\atsection{Any vector}
+This works for every vector written in her language, so the composition of
+the three matrices is the rotation in Jennifer's language: it takes her
+coordinates of a vector to her coordinates of the rotated vector
+(Figure~\ref{fig:conj}). Read right to left: change of basis, transformation,
+inverse change of basis.
+
+\begin{figure}
+  \centering
+  \pview[time=699.5, width=0.85]
+  \caption{How to translate a matrix: a vector in Jennifer's language, the
+    change of basis matrix, our rotation and the inverse change of basis,
+    applied right to left.}
   \label{fig:conj}
 \end{figure}
+
+\atsection{The rotation in her language}
+For Jennifer's basis and the $90^\circ$ rotation,
+\begin{equation}\label{eq:conj}
+  P^{-1} M P
+  = \frac13\begin{bmatrix} 1 & 1 \\ -1 & 2 \end{bmatrix}
+    \begin{bmatrix} -1 & -1 \\ 2 & -1 \end{bmatrix}
+  = \frac13\begin{bmatrix} 1 & -2 \\ 5 & -1 \end{bmatrix},
+\end{equation}
+where the middle factor is $MP$, the rotated basis vectors
+$M\mathbf b_1 = (-1, 2)$ and $M\mathbf b_2 = (-1, -1)$ in our coordinates.
+Its columns are $(\tfrac13, \tfrac53)$ and $(-\tfrac23, -\tfrac13)$: the
+rotation carries $\mathbf b_1$ to $\tfrac13\mathbf b_1 + \tfrac53\mathbf b_2$,
+which is indeed $\tfrac13(2, 1) + \tfrac53(-1, 1) = (-1, 2)$.
+
+\atsection{Jennifer's rotation matrix at work}
+Jennifer can now rotate in her own language. Her vector $(1, 2)$, which is
+$\mathbf b_1 + 2\mathbf b_2 = (0, 3)$ to us, goes to
+\[
+  \frac13\begin{bmatrix} 1 & -2 \\ 5 & -1 \end{bmatrix}
+  \begin{bmatrix} 1 \\ 2 \end{bmatrix}
+  = \frac13\begin{bmatrix} -3 \\ 3 \end{bmatrix}
+  = \begin{bmatrix} -1 \\ 1 \end{bmatrix},
+\]
+and $-\mathbf b_1 + \mathbf b_2 = (-3, 0)$, which is $(0, 3)$ turned a
+quarter turn counterclockwise (Figure~\ref{fig:atwork}).
+
+\begin{figure}
+  \centering
+  \pview[time=731.5, width=0.85]
+  \caption{Jennifer's rotation matrix, with columns $(\tfrac13, \tfrac53)$ and
+    $(-\tfrac23, -\tfrac13)$, applied to her $(1, 2)$ gives her $(-1, 1)$:
+    the same vector, rotated by $90^\circ$.}
+  \label{fig:atwork}
+\end{figure}
+
+\pgproblem{shear-new-basis}
+
+\section{Mathematical empathy}\label{sec:empathy}
+\atsection{Mathematical empathy}
+
+An expression of the form $A^{-1}MA$ signals a kind of mathematical
+empathy. The middle matrix is a transformation as you see it; the outer two
+shift perspective into someone else's coordinates and back; the product is
+the same transformation as that other person sees it.
 
 \paragraph{Theorem.} If a linear map has matrix $M$ in standard coordinates
 and $P$ is the change of basis matrix of a basis $B$, then its matrix in $B$
@@ -146,19 +493,41 @@ is $P^{-1} M P$.
 Matrices related this way, $A' = P^{-1}AP$ for some invertible $P$, are
 called \emph{similar}. They are one transformation seen through two
 coordinate systems, so everything intrinsic to the transformation agrees
-between them: the determinant (how areas scale), the trace, the eigenvalues
-of the next chapter. Here $\det\bigl(\tfrac13\begin{bmatrix} -1 & -5 \\ 2 &
-1 \end{bmatrix}\bigr) = \tfrac19(-1 + 10) = 1$, as a rotation must have.
-Entries, on the other hand, are a matter of viewpoint: in the new basis the
-rotation looks nothing like a rotation matrix. Much of what follows is the
-search for a basis in which a given transformation looks as simple as
-possible.
+between them: the determinant (how areas scale), the trace, the
+eigenvalues of the next chapter. Here
+$\det\bigl(\tfrac13\begin{bmatrix} 1 & -2 \\ 5 & -1 \end{bmatrix}\bigr) =
+\tfrac19(-1 + 10) = 1$, as a rotation must have. Entries, on the other hand,
+are a matter of viewpoint: in Jennifer's basis the rotation looks nothing
+like a rotation matrix. That cuts both ways. A transformation whose matrix
+looks complicated in our basis may look very simple in a well-chosen one, and
+finding such a basis is often the fastest route to understanding the
+transformation.
 
-\section*{Exercises}
-\pgproblem{coords-in-basis}
-\pgproblem{to-standard-coords}
-\pgproblem{shear-new-basis}
 \pgproblem{similar-determinant}
+
+\begin{exercise}
+Translate the rotation $M$ into the practice basis $(1, 1)$, $(-1, 2)$,
+with $Q = \begin{bmatrix} 1 & -1 \\ 1 & 2 \end{bmatrix}$. Check that its
+determinant is $1$.
+\begin{hint}
+$MQ = \begin{bmatrix} -1 & -2 \\ 1 & -1 \end{bmatrix}$ and
+$Q^{-1} = \tfrac13\begin{bmatrix} 2 & 1 \\ -1 & 1 \end{bmatrix}$.
+\end{hint}
+\begin{solution}
+$Q^{-1}MQ = \tfrac13\begin{bmatrix} 2 & 1 \\ -1 & 1 \end{bmatrix}
+\begin{bmatrix} -1 & -2 \\ 1 & -1 \end{bmatrix}
+= \tfrac13\begin{bmatrix} -1 & -5 \\ 2 & 1 \end{bmatrix}$, with determinant
+$\tfrac19(-1 + 10) = 1$. Its first column says the rotation carries $(1, 1)$
+to $-\tfrac13(1, 1) + \tfrac23(-1, 2) = (-1, 1)$, which is $(1, 1)$ turned a
+quarter turn.
+\end{solution}
+\end{exercise}
+
+\atsection{Next video}
+Why care about other coordinate systems at all? The next chapter, on
+eigenvectors and eigenvalues, gives the most important reason: for many
+transformations there is a basis in which the matrix becomes very simple.
+
 \pgproblem{diagonal-in-eigenbasis}
 
 \end{document}

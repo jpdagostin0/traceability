@@ -12,7 +12,7 @@ $y = $c1 + 2 * $c2;
 $coords = Vector($c1, $c2);
 
 BEGIN_PGML
-Use the basis of this chapter, [`\mathbf b_1 = (1, 1)`] and
+Use the chapter's practice basis, [`\mathbf b_1 = (1, 1)`] and
 [`\mathbf b_2 = (-1, 2)`]. What are the coordinates of [`\mathbf v = ([$x], [$y])`]
 in this basis?
 
