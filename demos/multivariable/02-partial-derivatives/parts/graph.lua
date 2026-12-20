@@ -136,7 +136,8 @@ function G.nudge(along_x, h)
   local d = top - G.P
   local secant = m.Line(G.P - d * 0.6, top + d * 0.6, { color = m.GREEN, stroke_width = 3 })
   local run_label = m.Tex(along_x and '\\partial x' or '\\partial y', { font_size = 34 })
-  run_label:move_to(G.P + (corner - G.P) * 0.5 + m.vec(0, 0, 0.3))
+  -- Along y the rise sits right above the run's end: label the run below it.
+  run_label:move_to(G.P + (corner - G.P) * 0.5 + m.vec(0, 0, along_x and 0.3 or -0.35))
   local rise_label = m.Tex('\\partial f', { font_size = 34, color = m.YELLOW })
   rise_label:move_to(corner + (top - corner) * 0.5 + (along_x and m.vec(0.35, 0, 0) or m.vec(0, 0.4, 0)))
   return m.VGroup(run, rise, secant, run_label, rise_label)

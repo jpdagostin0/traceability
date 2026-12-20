@@ -11,7 +11,8 @@ local G = require 'parts.graph'
 return function(scene)
   scene:section('One way to read the ratio', { source = 387 })
   local ratio = G.hud('{\\partial f \\over \\partial y}', { display = true, font_size = 48 })
-  ratio:to_edge(m.DOWN, 0.5)
+  -- Under the result card, clear of the graph.
+  ratio:next_to(G.py_card, m.DOWN, m.MED_LARGE_BUFF):align_to(G.py_card, m.LEFT)
   ratio:add_background_rectangle()
   scene:play(m.FadeIn(ratio, { shift = m.UP * 0.3 }))
   scene:wait(2)
