@@ -39,8 +39,8 @@ This chapter gives the procedure two meanings. The first comes from
 \emph{related rates}, where both variables depend on time and the procedure
 is just the chain rule. The second comes from reading the equation as a
 statement about a \emph{function of two variables}, which is a first step
-into multivariable calculus. The chapter ends with a major payoff: the
-derivatives of inverse functions, in particular $\frac{d}{dx}\ln x =
+into multivariable calculus. The chapter ends with the derivatives of
+inverse functions, in particular $\frac{d}{dx}\ln x =
 \frac1x$.
 
 \section{A slope without a function}\label{sec:circle}
@@ -135,9 +135,9 @@ For the circle, $\frac{d}{dx}\bigl(x^2 + f(x)^2\bigr) = 2x + 2f(x)f'(x)$ and
 $\frac{d}{dx}25 = 0$, so $f'(x) = -x/f(x)$: equation \eqref{eq:slope}, and
 \eqref{eq:circle-d} is the same statement multiplied by $dx$. The proposition
 assumes that the curve is, near the point, the graph of a differentiable
-function. That is true wherever the resulting formula has a nonzero
-denominator (the \emph{implicit function theorem} of multivariable
-calculus); at $(5, 0)$, where \eqref{eq:slope} divides by $0$, the circle
+function. That is true wherever the coefficient of $dy/dx$ in the
+differentiated equation is nonzero (the \emph{implicit function theorem} of
+multivariable calculus, for equations with continuous partial derivatives); at $(5, 0)$, where \eqref{eq:slope} divides by $0$, the circle
 has a vertical tangent and is not a graph of $y$ over $x$ near the point.
 
 \begin{example}[An ellipse]\label{ex:ellipse}
@@ -498,8 +498,8 @@ For $x > 0$, $\dfrac{d}{dx}\,\ln x = \dfrac1x$.
 \begin{proof}
 Differentiate the identity $e^{\ln x} = x$ with the chain rule:
 $e^{\ln x}\cdot\frac{d}{dx}\ln x = 1$, and $e^{\ln x} = x$. (This assumes
-that $\ln$ is differentiable; Theorem~\ref{thm:inverse} below discusses that
-point.)
+that $\ln$ is differentiable, which Theorem~\ref{thm:inverse} below
+guarantees.)
 \end{proof}
 
 The graph of $1/x$ follows the slopes of $\ln x$: $2.5$ at $x = 0.4$, $1$ at
@@ -520,23 +520,23 @@ $(\ln 2.01 - \ln 2)/0.01 \approx 0.4988$.
 The argument works for every inverse function.
 
 \begin{theorem}[Derivative of an inverse]\label{thm:inverse}
-Let $f$ be differentiable and strictly monotone on an interval, with
-inverse $g$, so that $f(g(x)) = x$. If $g$ is differentiable at $x$ and
-$f'(g(x)) \ne 0$, then
+Let $f$ be differentiable and strictly monotone on an open interval, with
+inverse $g$, so that $f(g(x)) = x$. If $f'(g(x)) \ne 0$, then $g$ is
+differentiable at $x$ and
 \begin{equation}\label{eq:inverse}
   g'(x) = \frac{1}{f'(g(x))} .
 \end{equation}
 \end{theorem}
 
 \begin{proof}
-Differentiate $f(g(x)) = x$ with the chain rule:
+That $g$ is differentiable at $x$ is a standard result of analysis, which we
+accept here. Given that, differentiate $f(g(x)) = x$ with the chain rule:
 $f'(g(x))\,g'(x) = 1$.
 \end{proof}
 
 Geometrically, the graph of $g$ is the graph of $f$ reflected in the line
-$y = x$; reflection swaps rise and run, so slopes become reciprocals. (The
-theorem assumed that $g$ is differentiable; one can prove that this follows
-from $f'(g(x)) \ne 0$.) Theorem~\ref{thm:ln} is the case $f = \exp$:
+$y = x$; reflection swaps rise and run, so slopes become reciprocals.
+Theorem~\ref{thm:ln} is the case $f = \exp$:
 $\frac{d}{dx}\ln x = \frac{1}{e^{\ln x}} = \frac1x$.
 
 \begin{example}[Arcsine and arctangent]\label{ex:arc}
@@ -560,13 +560,16 @@ For every real $p$ and $x > 0$, $\dfrac{d}{dx}\,x^p = p\,x^{p - 1}$.
 \end{corollary}
 
 \begin{proof}
-Let $y = x^p$. Then $\ln y = p\ln x$. Differentiating both sides,
-$\frac{1}{y}\frac{dy}{dx} = \frac{p}{x}$, so
-$\frac{dy}{dx} = \frac{py}{x} = p\,x^{p-1}$.
+For $x > 0$, $x^p = e^{p\ln x}$. By the chain rule and
+Theorem~\ref{thm:ln},
+$\frac{d}{dx}x^p = e^{p\ln x}\cdot\frac{p}{x} = \frac{p\,x^p}{x} =
+p\,x^{p-1}$.
 \end{proof}
 
-Taking logarithms before differentiating turns products into sums and powers
-into multiples. It is especially useful when the variable appears in an
+The same result comes from \emph{logarithmic differentiation}: with
+$y = x^p$, $\ln y = p\ln x$, and differentiating both sides gives
+$\frac{1}{y}\frac{dy}{dx} = \frac{p}{x}$. Taking logarithms before
+differentiating turns products into sums and powers into multiples. It is especially useful when the variable appears in an
 exponent.
 
 \begin{example}[$x^x$]\label{ex:xx}
