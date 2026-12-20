@@ -13,10 +13,10 @@ $ra = Real($a);
 $rb = Real($b);
 
 BEGIN_PGML
-In the Playground, change [|w2|] in the third segment of the scene to
-[`(-1, 1)`], which is not on the line through [`\vec v = (2, 1)`], and watch the dots
-leave the teal line: [`\vec v`] and the new [`\vec w_2`] span the whole plane. For
-example, reach the point [`([$x], [$y])`]:
+The vector [`\vec w_2 = (-1, 1)`] is not on the line through
+[`\vec v = (2, 1)`], so the sums [`a\,\vec v + b\,\vec w_2`] are not stuck on a line:
+[`\vec v`] and [`\vec w_2`] span the whole plane. For example, reach the point
+[`([$x], [$y])`]:
 
 [`([$x], [$y]) = a\,\vec v + b\,\vec w_2`] with [`a =`] [_]{$ra}{6} and
 [`b =`] [_]{$rb}{6}.
@@ -29,7 +29,7 @@ END_PGML_HINT
 BEGIN_PGML_SOLUTION
 Adding the equations, [`3a = [@ $x + $y @]`], so [`a = [$a]`] and [`b = [$y] - [$a] = [$b]`].
 Since [`(2, 1)`] and [`(-1, 1)`] are not multiples of each other, every point can be
-reached this way, and the dots spread over the whole plane.
+reached this way, so the sums spread over the whole plane.
 END_PGML_SOLUTION
 
 ENDDOCUMENT();

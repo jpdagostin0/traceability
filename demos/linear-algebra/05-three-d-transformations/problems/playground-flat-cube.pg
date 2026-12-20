@@ -11,10 +11,10 @@ $row3 = Vector(0, 1, 0);
 $zero = Vector(0, 0, 0);
 
 BEGIN_PGML
-The scene's matrix is
-[`A = \begin{bmatrix} 1 & 0 & 0 \\ 1 & 1 & -1 \\ 0 & 1 & 1 \end{bmatrix}`]. In the
-Playground, change [|A|] so that [`\hat k`] lands on [`(1, 1, 0)`], the same place
-as [`\hat\imath`]. What are the new rows (Lua lists the rows)?
+Start from
+[`A = \begin{bmatrix} 1 & 0 & 0 \\ 1 & 1 & -1 \\ 0 & 1 & 1 \end{bmatrix}`] and change
+it so that [`\hat k`] lands on [`(1, 1, 0)`], the same place as [`\hat\imath`]. What
+are the new rows?
 
 First row: [_]{$row1}{12}
 

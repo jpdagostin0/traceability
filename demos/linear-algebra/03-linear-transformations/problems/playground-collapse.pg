@@ -10,9 +10,8 @@ Context('Vector');
 $kernel = Vector(0, 0);
 
 BEGIN_PGML
-In the Playground, change [|A|] in the scene to
-[`\begin{bmatrix} 2 & -1 \\ 4 & -2 \end{bmatrix}`] (Lua lists the rows) and watch the
-grid.
+The columns of [`\begin{bmatrix} 2 & -1 \\ 4 & -2 \end{bmatrix}`] are linearly
+dependent, so the transformation squashes the plane onto one line.
 
 The whole grid collapses onto the line [`y =`] [_]{$line}{10}
 

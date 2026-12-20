@@ -3,6 +3,10 @@
 % _2016/eola/chapter4.py of github.com/3b1b/videos). The scene (parts/) is a
 % port of that file's scenes and narration.vtt is the video's captions
 % retimed onto it. CC BY-NC-SA 4.0, see demos/LICENSE.
+%
+% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}),
+% so the reader scrolls it into view while the scene plays that section. Figure
+% times are scene seconds, checked against real-GPU frames.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -13,58 +17,168 @@
 \begin{document}
 \maketitle
 
-\section{Applying one transformation after another}\label{sec:composition}
-Take the quarter turn $R$ and the shear $S$ of Chapter~3:
+\atsection{Opening quote}
+Emil Artin, writing about proofs that involve matrices, claimed they can often
+be cut in half by throwing the matrices out. The quip has a serious point that
+this chapter makes concrete: a fact about matrices is usually clearest when the
+grid of numbers is replaced by the transformation it stands for.
+
+\section{Recap: matrices are transformations}\label{sec:recap}
+\atsection{Quick recap}
+
+Chapter~3 set up the picture we build on, so here it is again in brief.
+
+\atsection{Linear transformations}
+A \emph{linear transformation} is a function that takes vectors in and returns
+vectors, and that can be watched as a motion of the plane in which grid lines
+stay parallel and evenly spaced and the origin stays put. The scene's first
+example sends $\hat\imath$ to $(3, 0)$ and $\hat\jmath$ to $(1, 2)$.
+
+\atsection{Determined by the basis vectors}
+The key fact is that such a transformation is completely determined by where it
+sends the two basis vectors $\hat\imath$ and $\hat\jmath$.
+
+\atsection{A linear combination}
+The reason: every vector is a linear combination of the basis vectors. The
+scene's example is $\vec v = (-1, 2) = -1\,\hat\imath + 2\,\hat\jmath$.
+
+\atsection{After the transformation}
+After the transformation, $\vec v$ is the same combination of the
+\emph{transformed} basis vectors. In the scene $\hat\imath$ lands on $(2, 2)$
+and $\hat\jmath$ on $(-2, 1)$, so
+\[
+  T(\vec v) = -1\begin{bmatrix} 2 \\ 2 \end{bmatrix}
+            + 2\begin{bmatrix} -2 \\ 1 \end{bmatrix}
+            = \begin{bmatrix} -6 \\ 0 \end{bmatrix}.
+\]
+
+\begin{figure}
+  \centering
+  \pview[time=70, width=0.9]
+  \caption{After the transformation the yellow $\vec v = (x, y)$ lands on $x$
+    times the moved $\hat\imath$ plus $y$ times the moved $\hat\jmath$; for
+    the drawn $\vec v = (-1, 2)$ that is $(-6, 0)$.}
+  \label{fig:recap}
+\end{figure}
+
+\atsection{Record where they land}
+So we record the coordinates of where $\hat\imath$ and $\hat\jmath$ land as the
+two columns of a matrix: the first column $(a, c)$ is where $\hat\imath$ lands,
+the second column $(b, d)$ where $\hat\jmath$ lands.
+
+\atsection{Matrix-vector multiplication}
+Applying the transformation to a vector $(x, y)$ is then a matrix-vector
+product, $x$ times the first column plus $y$ times the second:
+\begin{equation}\label{eq:matvec}
+  \begin{bmatrix} a & b \\ c & d \end{bmatrix}
+  \begin{bmatrix} x \\ y \end{bmatrix}
+  = x\begin{bmatrix} a \\ c \end{bmatrix} + y\begin{bmatrix} b \\ d \end{bmatrix}
+  = \begin{bmatrix} ax + by \\ cx + dy \end{bmatrix}.
+\end{equation}
+
+\section{One transformation after another}\label{sec:composition}
+\atsection{Recap over}
+
+With the recap done, the new question of this chapter is what happens when two
+transformations are applied in a row.
+
+\atsection{One transformation, then another}
+Often we want to describe the effect of one transformation followed by
+another.
+
+\atsection{A rotation, then a shear}
+The running example is a quarter turn of the plane counterclockwise followed by
+the shear of Chapter~3:
 \[
   R = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix},
   \qquad
   S = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}.
 \]
-First rotate the plane, then shear the result. Grid lines stay straight,
-parallel and evenly spaced through both motions and the origin never moves,
-so the overall effect is a linear transformation. It is called the
-\emph{composition} of the two.
 
+\atsection{Composition}
+Grid lines stay straight, parallel and evenly spaced through both motions and
+the origin never moves, so the overall effect is again a linear
+transformation. It is called the \emph{composition} of the rotation and the
+shear.
+
+\atsection{The composition}
 Like every linear transformation, the composition is described by where
-$\hat\imath$ and $\hat\jmath$ end up. Follow them through the rotation and the
-shear (Figure~\ref{fig:rot-shear}). The rotation takes $\hat\imath$ to
-$(0, 1)$, and the shear takes $(0, 1)$ to $(1, 1)$. The rotation takes
-$\hat\jmath$ to $(-1, 0)$, which the shear leaves alone, since it only slides
-points sideways by their height. So the composition has the matrix
+$\hat\imath$ and $\hat\jmath$ end up. Follow them through both steps.
+
+\atsection{Where i-hat lands}
+The rotation takes $\hat\imath$ to $(0, 1)$, and the shear slides $(0, 1)$
+over to $(1, 1)$. That is the first column.
+
+\atsection{Where j-hat lands}
+The rotation takes $\hat\jmath$ to $(-1, 0)$. The shear leaves points on the
+$x$-axis alone (it slides each point sideways by its height, which is zero
+here), so $\hat\jmath$ ends at $(-1, 0)$: the second column. The composition
+has the matrix
 \begin{equation}\label{eq:composite}
   \begin{bmatrix} 1 & -1 \\ 1 & 0 \end{bmatrix}.
 \end{equation}
-Applying this single matrix in one motion produces exactly the same final
-grid (Figure~\ref{fig:one-step}).
 
 \begin{figure}
   \centering
-  \pview[time=179.5, width=0.9]
+  \pview[time=180, width=0.9]
   \caption{After the rotation and then the shear, $\hat\imath$ sits at
-    $(1, 1)$ and $\hat\jmath$ at $(-1, 0)$.}
+    $(1, 1)$ and $\hat\jmath$ at $(-1, 0)$: the columns of the composite
+    matrix.}
   \label{fig:rot-shear}
 \end{figure}
 
+\atsection{One single action}
+Applying this one matrix in a single motion moves the grid to exactly the same
+place as the rotation followed by the shear. The composite matrix captures the
+whole effect of the two steps as one action.
+
 \begin{figure}
   \centering
-  \pview[time=190, width=0.9]
-  \caption{The composite matrix applied in one motion gives the same grid.}
+  \pview[time=192, width=0.9]
+  \caption{The composite matrix
+    $\begin{bmatrix} 1 & -1 \\ 1 & 0 \end{bmatrix}$ applied in one motion
+    gives the same final grid.}
   \label{fig:one-step}
 \end{figure}
 
 \section{The product of two matrices}\label{sec:product}
+\atsection{A vector through both}
+
+Here is the same thing in symbols. Take a vector, say $(2, 3)$, and push it
+through the rotation and then through the shear.
+
+\atsection{The product of two matrices}
+First the rotation: multiply by $R$, giving
+$R(2, 3) = 2(0, 1) + 3(-1, 0) = (-3, 2)$.
+
+\atsection{Then the shear}
+Then the shear: multiply the result by $S$, giving
+$S(-3, 2) = (-3 + 2, 2) = (-1, 2)$.
+
+\atsection{The same as one matrix}
+Whatever vector we start with, the result must be the same as applying the
+composite matrix once: indeed
+$\begin{bmatrix} 1 & -1 \\ 1 & 0 \end{bmatrix}\begin{bmatrix} 2 \\ 3 \end{bmatrix}
+= (2 - 3, 2) = (-1, 2)$. So
+\[
+  S\,\bigl(R\,\vec v\bigr) = \begin{bmatrix} 1 & -1 \\ 1 & 0 \end{bmatrix}\vec v
+  \quad\text{for every } \vec v .
+\]
+
+\atsection{The product}
+It is natural to call this new matrix the \emph{product} of the two
+originals.
+
 \begin{quote}
 \textbf{Definition (matrix product).} For matrices $A$ and $B$, the product
 $AB$ is the matrix of the transformation ``apply $B$, then apply $A$''. For
 every vector $\vec v$,
-\[
+\begin{equation}\label{eq:def}
   (AB)\,\vec v = A\,(B\,\vec v).
-\]
+\end{equation}
 \end{quote}
 
-The order looks backwards at first, but it is the order of function
-notation: in $f(g(x))$ the function $g$ acts first. With $R$ and $S$ above,
-the rotation-then-shear is
+With $R$ and $S$ above, the rotation-then-shear is
 \[
   S R
   = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}
@@ -72,11 +186,107 @@ the rotation-then-shear is
   = \begin{bmatrix} 1 & -1 \\ 1 & 0 \end{bmatrix}.
 \]
 
+\begin{figure}
+  \centering
+  \pview[time=238, width=0.9]
+  \caption{The shear matrix times the rotation matrix equals the composite
+    matrix found by following $\hat\imath$ and $\hat\jmath$.}
+  \label{fig:product}
+\end{figure}
+
+\atsection{The forest of numbers}
+For now, before seeing how to compute it, take this as the meaning of a
+product: it is the overall effect of applying one transformation and then the
+other, and not just a pattern of entries.
+
+\atsection{Read right to left}
+Notice the order. The product is read \emph{right to left}: $SR$ means first
+$R$, then $S$.
+
+\atsection{Function notation}
+The order is inherited from function notation, where functions are written to
+the left of what they act on. In $f(g(x))$ the function $g$ acts first, and in
+$S(R\vec v)$ the matrix $R$ acts first.
+
+\pgproblem{stretch-and-turn}
+
 \section{Computing a product}\label{sec:computing}
-The definition tells us how to compute. The first column of $AB$ is where
-$\hat\imath$ lands. $B$ sends $\hat\imath$ to the first column of $B$, and $A$
-then moves that vector, so the first column of $AB$ is $A$ times the first
-column of $B$. The second column works the same way.
+\atsection{Another example}
+
+Now a second example, worked out numerically. Let $M_1$ be the matrix with
+columns $(1, 1)$ and $(-2, 0)$:
+\[
+  M_1 = \begin{bmatrix} 1 & -2 \\ 1 & 0 \end{bmatrix}.
+\]
+
+\atsection{M2}
+Let $M_2$ be the matrix with columns $(0, 1)$ and $(2, 0)$:
+\[
+  M_2 = \begin{bmatrix} 0 & 2 \\ 1 & 0 \end{bmatrix}.
+\]
+
+\atsection{M1 then M2}
+The total effect of applying $M_1$ and then $M_2$ is a new transformation, and
+we want its matrix $M_2 M_1$.
+
+\begin{figure}
+  \centering
+  \pview[time=306, width=0.9]
+  \caption{$M_1$ and then $M_2$ applied to the plane: $\hat\imath$ ends at
+    $(2, 1)$ and $\hat\jmath$ at $(0, -2)$, the columns of $M_2 M_1$.}
+  \label{fig:numeric}
+\end{figure}
+
+\atsection{Without the animations}
+This time, do it without watching: use only the entries of the two matrices.
+
+\atsection{Where i-hat goes}
+First, where does $\hat\imath$ go? After $M_1$, by definition, it is at the
+first column of $M_1$, namely $(1, 1)$.
+
+\atsection{Multiply it out}
+After $M_2$ it is at $M_2$ times that vector:
+\[
+  M_2 \begin{bmatrix} 1 \\ 1 \end{bmatrix}
+  = 1 \begin{bmatrix} 0 \\ 1 \end{bmatrix} + 1 \begin{bmatrix} 2 \\ 0 \end{bmatrix}
+  = \begin{bmatrix} 2 \\ 1 \end{bmatrix}.
+\]
+That is the first column of $M_2 M_1$.
+
+\atsection{Where j-hat goes}
+Likewise $M_1$ sends $\hat\jmath$ to its second column, $(-2, 0)$.
+
+\at{357}
+Applying $M_2$ to it gives
+$-2\,(0, 1) + 0\,(2, 0) = (0, -2)$, the second column. Hence
+\[
+  M_2 M_1
+  = \begin{bmatrix} 0 & 2 \\ 1 & 0 \end{bmatrix}
+    \begin{bmatrix} 1 & -2 \\ 1 & 0 \end{bmatrix}
+  = \begin{bmatrix} 2 & 0 \\ 1 & -2 \end{bmatrix}.
+\]
+
+\pgproblem{swap-order}
+
+\atsection{With variable entries}
+The same reasoning works for any two matrices. Let the first one applied be
+$\begin{bmatrix} e & f \\ g & h \end{bmatrix}$ and the second
+$\begin{bmatrix} a & b \\ c & d \end{bmatrix}$.
+
+\at{389}
+To follow $\hat\imath$, take the first column $(e, g)$ of the right-hand
+matrix: that is where $\hat\imath$ lands first.
+
+\at{397}
+Multiplying it by the left matrix, as in \eqref{eq:matvec}, scales the
+columns $(a, c)$ and $(b, d)$ by $e$ and $g$ and adds them:
+$e(a, c) + g(b, d) = (ae + bg,\, ce + dg)$.
+
+\at{417}
+For $\hat\jmath$, take the second column $(f, h)$ of the right-hand matrix,
+
+\at{424}
+and multiply it by the left matrix: $f(a, c) + h(b, d) = (af + bh,\, cf + dh)$.
 
 \begin{quote}
 \textbf{Rule (columns of a product).} Column $k$ of $AB$ is $A$ applied to
@@ -88,45 +298,60 @@ column $k$ of $B$. For $2 \times 2$ matrices,
 \end{equation}
 \end{quote}
 
-\textbf{Example.} Let
-$M_1 = \begin{bmatrix} 1 & -2 \\ 1 & 0 \end{bmatrix}$ and
-$M_2 = \begin{bmatrix} 0 & 2 \\ 1 & 0 \end{bmatrix}$, and apply $M_1$ first.
-$M_1$ sends $\hat\imath$ to its first column $(1, 1)$, and $M_2$ sends that
-to
+\begin{figure}
+  \centering
+  \pview[time=433, width=0.9]
+  \caption{The general product worked out column by column: each column of
+    the right matrix is multiplied by the left matrix.}
+  \label{fig:general}
+\end{figure}
+
+\atsection{The rote way}
+Formula \eqref{eq:rule} is the rule usually drilled, entry by entry, as in
 \[
-  M_2 \begin{bmatrix} 1 \\ 1 \end{bmatrix}
-  = 1 \begin{bmatrix} 0 \\ 1 \end{bmatrix} + 1 \begin{bmatrix} 2 \\ 0 \end{bmatrix}
-  = \begin{bmatrix} 2 \\ 1 \end{bmatrix}.
+  \begin{bmatrix} -3 & 1 \\ 2 & 5 \end{bmatrix}
+  \begin{bmatrix} 5 & 3 \\ 7 & -3 \end{bmatrix}
+  = \begin{bmatrix} -15 + 7 & -9 - 3 \\ 10 + 35 & 6 - 15 \end{bmatrix}
+  = \begin{bmatrix} -8 & -12 \\ 45 & -9 \end{bmatrix}.
 \]
-$M_1$ sends $\hat\jmath$ to $(-2, 0)$, and $M_2$ sends that to
-$-2\,(0, 1) + 0\,(2, 0) = (0, -2)$. Hence
-\[
-  M_2 M_1
-  = \begin{bmatrix} 0 & 2 \\ 1 & 0 \end{bmatrix}
-    \begin{bmatrix} 1 & -2 \\ 1 & 0 \end{bmatrix}
-  = \begin{bmatrix} 2 & 0 \\ 1 & -2 \end{bmatrix},
-\]
-which agrees with \eqref{eq:rule}. The scene first plays the two steps
-(Figure~\ref{fig:numeric}), then works out each column from the numbers.
+
+\atsection{Never forget what it represents}
+It is worth practising until it is routine, but always keep its meaning in
+mind: a product of matrices is one transformation applied after another. Read
+that way, many properties of matrix multiplication become easy to see.
+
+\pgproblem{product-columns}
+
+\section{Order matters}\label{sec:order}
+\atsection{Does order matter?}
+
+First property: does the order of the two matrices in a product matter? Think
+about it with a concrete pair before computing.
+
+\atsection{A shear}
+Take the shear, which fixes $\hat\imath$ and tips $\hat\jmath$ over to the
+right,
+
+\atsection{A rotation}
+and the quarter turn.
+
+\atsection{First shear, then rotation}
+Apply the shear first and then rotate. The shear keeps $\hat\imath$ at
+$(1, 0)$, which the rotation turns to $(0, 1)$; it moves $\hat\jmath$ to
+$(1, 1)$, which the rotation turns to $(-1, 1)$. The two basis vectors end up
+pointing close together.
 
 \begin{figure}
   \centering
-  \pview[time=305.5, width=0.9]
-  \caption{$M_1$ and then $M_2$: $\hat\imath$ ends at $(2, 1)$ and
-    $\hat\jmath$ at $(0, -2)$, the columns of $M_2 M_1$, still unknown
-    on the right.}
-  \label{fig:numeric}
+  \pview[time=492, width=0.9]
+  \caption{Shear first, then rotation: $\hat\imath$ ends at $(0, 1)$ and
+    $\hat\jmath$ at $(-1, 1)$, close together.}
+  \label{fig:shear-rot}
 \end{figure}
 
-It is worth practising the computation until it is routine, and also
-remembering what it means: when a product appears in a formula, picture two
-motions of the plane, one after the other.
-
-\section{Order matters, grouping does not}\label{sec:properties}
-\textbf{Order.} Shear first and rotate second, and the plane ends up
-somewhere else (Figure~\ref{fig:other-order}). The shear keeps $\hat\imath$
-at $(1, 0)$, which the rotation turns to $(0, 1)$; it moves $\hat\jmath$ to
-$(1, 1)$, which the rotation turns to $(-1, 1)$:
+\atsection{First rotation, then shear}
+Now rotate first and then shear, as before: $\hat\imath$ ends at $(1, 1)$ and
+$\hat\jmath$ at $(-1, 0)$, pointing far apart. The results differ, so
 \[
   R S
   = \begin{bmatrix} 0 & -1 \\ 1 & 1 \end{bmatrix}
@@ -134,33 +359,100 @@ $(1, 1)$, which the rotation turns to $(-1, 1)$:
   \begin{bmatrix} 1 & -1 \\ 1 & 0 \end{bmatrix}
   = S R.
 \]
-So matrix multiplication is \emph{not commutative}: in general
-$AB \neq BA$. Picturing the motions settles this at a glance, with no need
-to multiply anything out.
+Matrix multiplication is \emph{not commutative}: in general $AB \neq BA$.
 
 \begin{figure}
   \centering
-  \pview[time=493.5, width=0.9]
-  \caption{Shear first, then rotation: $\hat\imath$ ends at $(0, 1)$ and
-    $\hat\jmath$ at $(-1, 1)$, a different result.}
-  \label{fig:other-order}
+  \pview[time=511, width=0.9]
+  \caption{Rotation first, then shear: $\hat\imath$ ends at $(1, 1)$ and
+    $\hat\jmath$ at $(-1, 0)$, far apart. The two orders give different
+    transformations.}
+  \label{fig:rot-shear-again}
 \end{figure}
 
-\textbf{Grouping.} For three matrices,
-\begin{equation}\label{eq:assoc}
-  (AB)C = A(BC).
-\end{equation}
-Proving this from \eqref{eq:rule} takes a page of indices. As compositions
-it is immediate: both sides mean ``apply $C$, then $B$, then $A$''. The
-parentheses only say which two steps we choose to describe by a single
-matrix, not what happens to the plane. Matrix multiplication is therefore
-\emph{associative}, and we can write $ABC$ without parentheses.
+\atsection{No computations}
+Notice that nothing had to be multiplied out: picturing the two motions
+settles the question.
 
-\section*{Exercises}
-\pgproblem{product-columns}
-\pgproblem{stretch-and-turn}
-\pgproblem{quarter-turn-powers}
+\begin{exercise}
+Do the scaling $D = \begin{bmatrix} 2 & 0 \\ 0 & 2 \end{bmatrix}$ and the
+quarter turn $R$ commute? Answer by picturing both orders, then check with
+\eqref{eq:rule}.
+\begin{solution}
+They commute. $D$ doubles every vector, and doubling before or after a rotation
+about the origin gives the same result. Numerically
+$DR = RD = \begin{bmatrix} 0 & -2 \\ 2 & 0 \end{bmatrix}$.
+\end{solution}
+\end{exercise}
+
 \pgproblem{commuting-matrices}
-\pgproblem{swap-order}
+
+\section{Grouping does not matter}\label{sec:assoc}
+\atsection{Associativity}
+
+Second property: for three matrices $A$, $B$, $C$, does it matter whether we
+first compute $AB$ and then multiply by $C$ on the right, or first compute
+$BC$ and then multiply by $A$ on the left? The claim is that
+\begin{equation}\label{eq:assoc}
+  (AB)C = A(BC),
+\end{equation}
+that is, the placement of parentheses does not matter. This property is called
+\emph{associativity}.
+
+\atsection{Numerically}
+Proving \eqref{eq:assoc} from the entry formula \eqref{eq:rule} is possible,
+but it is a tedious page of indices that explains nothing.
+
+\atsection{Can you see why?}
+Thought of as compositions, it is nearly obvious. Try to see why before
+reading on.
+
+\atsection{(AB)C}
+The left side, $(AB)C$, means: apply $C$, then apply the transformation $AB$,
+which is ``$B$, then $A$''. In all: $C$, then $B$, then $A$.
+
+\atsection{A(BC)}
+The right side, $A(BC)$, means: apply $BC$, which is ``$C$, then $B$'', and
+then $A$. In all: $C$, then $B$, then $A$. The same three motions in the same
+order.
+
+\begin{figure}
+  \centering
+  \pview[time=584, width=0.9]
+  \caption{Three transformations applied one after another; grouping them as
+    $(AB)C$ or $A(BC)$ only changes which two are described by one matrix.}
+  \label{fig:three}
+\end{figure}
+
+\atsection{A good explanation}
+This is a genuine proof, not a trick, and a better one than the computation:
+it also explains why the property must hold. The parentheses only decide which
+two steps get described by a single matrix, never what happens to the plane.
+So we may write $ABC$ without parentheses.
+
+\begin{exercise}
+Check \eqref{eq:assoc} numerically for
+$A = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$,
+$B = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$ and
+$C = \begin{bmatrix} 2 & 0 \\ 0 & 1 \end{bmatrix}$.
+\begin{hint}
+$AB$ is the composite matrix \eqref{eq:composite}.
+\end{hint}
+\begin{solution}
+$AB = \begin{bmatrix} 1 & -1 \\ 1 & 0 \end{bmatrix}$, so
+$(AB)C = \begin{bmatrix} 2 & -1 \\ 2 & 0 \end{bmatrix}$.
+$BC = \begin{bmatrix} 0 & -1 \\ 2 & 0 \end{bmatrix}$, so
+$A(BC) = \begin{bmatrix} 2 & -1 \\ 2 & 0 \end{bmatrix}$. They agree.
+\end{solution}
+\end{exercise}
+
+\atsection{Go play}
+The best way to make this stick is to play: imagine two transformations, picture
+what happens when one follows the other, then compute the product and compare.
+
+\pgproblem{quarter-turn-powers}
+
+\atsection{Next video}
+The next chapter carries these ideas from the plane into three dimensions.
 
 \end{document}
