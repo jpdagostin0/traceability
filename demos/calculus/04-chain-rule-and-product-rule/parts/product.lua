@@ -86,7 +86,7 @@ function P.get_x_slider(s, x)
   local line = m.NumberLine({ x_range = { 0, s.slider_x_max, 0.25 }, length = s.slider_width, color = m.GREY })
   local numbers = {}
   for k = 0, s.slider_x_max do numbers[#numbers + 1] = k end
-  line:add_numbers(numbers, { direction = m.UP, buff = m.SMALL_BUFF, include_zero = true, font_size = 32 })
+  line:add_numbers(numbers, { direction = m.UP, buff = m.SMALL_BUFF, include_zero = true, font_size = 36 })
   for _, number in ipairs(line.numbers.submobjects) do number:add_background_rectangle() end
   line:move_to(s.slider_center)
   local triangle, x_mob = slider_handle(s, line, x)

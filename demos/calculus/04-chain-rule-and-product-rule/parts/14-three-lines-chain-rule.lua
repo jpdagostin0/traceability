@@ -36,7 +36,7 @@ end
 local function get_number_line(config)
   local number_line = m.NumberLine({ x_range = { config.x_min, config.x_max, 0.25 }, length = CONFIG.line_width,
     color = m.GREY })
-  number_line:add_numbers(config.numbers_to_show, { include_zero = true, font_size = 32 })
+  number_line:add_numbers(config.numbers_to_show, { include_zero = true, font_size = 36 })
   number_line:shift(m.UP * config.center_y)
   number_line:to_edge(m.LEFT, m.LARGE_BUFF)
   return number_line
