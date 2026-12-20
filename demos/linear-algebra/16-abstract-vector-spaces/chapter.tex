@@ -1,6 +1,7 @@
 % Adapted from 3Blue1Brown's "Abstract vector spaces" (Essence of Linear
 % Algebra, chapter 16; scenes in _2016/eola/chapter11.py of
-% github.com/3b1b/videos). CC BY-NC-SA 4.0, see demos/LICENSE.
+% github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes,
+% narrated with the video's captions. CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -18,7 +19,7 @@ that vectors can be added and scaled, subject to a few rules. Functions obey
 the same rules, so they are vectors too. This chapter adds and scales
 functions, shows that the derivative is a linear transformation, writes it
 as a matrix on polynomials, and states the axioms that define a vector
-space.
+space. The scene beside the text plays the whole video.
 \end{abstract}
 
 \section{Functions add and scale like vectors}\label{sec:functions}
@@ -31,15 +32,15 @@ value:
 This is the same recipe as adding vectors coordinate by coordinate, with
 one coordinate for every input $x$. A function is like a vector with
 infinitely many coordinates, indexed by the real numbers instead of by $1,
-2, \ldots, n$. In the scene the yellow bars are values of $g$; stacking each
-one on top of the blue graph of $f$ traces the green graph of $f + g$
-(Figure~\ref{fig:sum}).
+2, \ldots, n$. In the scene the red and yellow lines are the outputs of $f$
+and $g$; stacking each yellow line on the tip of the red one at the same
+input lands on the pink graph of $f + g$ (Figure~\ref{fig:sum}).
 
 \begin{figure}
   \centering
-  \pview[time=10.5, width=0.85]
-  \caption{The sum $f + g$ (green) is built point by point; $2f$ is the blue
-    graph stretched vertically.}
+  \pview[time=216, width=0.85]
+  \caption{The sum $f + g$ (pink) is built output by output: each value of
+    $g$ (yellow) is stacked on the value of $f$ (red) at the same input.}
   \label{fig:sum}
 \end{figure}
 
@@ -95,16 +96,18 @@ a matrix-vector product:
   \quad\longleftrightarrow\quad
   p'(x) = 1 + 6x - 3x^2,
 \end{equation}
-which agrees with differentiating term by term (Figure~\ref{fig:matrix}).
+which agrees with differentiating term by term. The scene does the same
+with the infinite matrix and $x^3 + 5x^2 + 4x + 5$ (Figure~\ref{fig:matrix}).
 For polynomials of every degree the same pattern continues in an infinite
 matrix with $1, 2, 3, \ldots$ just above the diagonal.
 
 \begin{figure}
   \centering
-  \pview[time=22, width=0.85]
-  \caption{The polynomial $p$ (teal), its derivative $p'$ (pink), and the
-    matrix of $\tfrac{d}{dx}$ in the basis $1, x, x^2, x^3$. The boxed
-    column is the derivative of $x^2$.}
+  \pview[time=666, width=0.85]
+  \caption{The matrix of $\tfrac{d}{dx}$ in the basis $1, x, x^2, x^3,
+    \ldots$ times the coordinates $(5, 4, 5, 1, 0, \ldots)$ of
+    $x^3 + 5x^2 + 4x + 5$ gives $(4, 10, 3, 0, \ldots)$, the coordinates of
+    $3x^2 + 10x + 4$.}
   \label{fig:matrix}
 \end{figure}
 
