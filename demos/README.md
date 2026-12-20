@@ -352,6 +352,12 @@ Translating the Python:
 | `Cross(mob)`, `FullScreenFadeRectangle()`, `Cylinder(...)` | `m.Cross(mob)`, `m.FullScreenFadeRectangle()`, `m.Cylinder({ radius, height })` |
 | `mob.match_x(other)`, `match_y`/`match_z`/`match_color`/`set_depth`/`match_depth` | `mob:match_x(other)`, ... |
 | `Anim(mob, remover=True)` | `m.Anim(mob, { remover = true })` |
+| `StreamLines(func, ...)`, `AnimatedStreamLines(lines, ...)` (2018 keywords or manimgl's `x_range`/`step_multiple`/`arc_len`) | `m.StreamLines(func, { ... })`, `m.AnimatedStreamLines(lines, { ... })` (add it: the clock starts then) |
+| updaters reading `self.time` / `dt` | `m.frame_time(fallback)` inside `m.always_redraw` |
+| `Underline`, `ChangeDecimalToValue`, `ShowIncreasingSubsets`, `DashedVMobject`, `ShowCreationThenFadeAround`, `GlowDot`, `ComplexPlane` | same names under `m.` |
+| `temperature_to_color`, `Pendulum`/`ThetaVsTAxes`, `FourierCirclesScene`/`VectorClock`, `SpringMassSystem`, `get_complex_graph`/`z_to_color` | `m.temperature_to_color`, `m.Pendulum`, `m.FourierCirclesScene(scene)`, `m.SpringMassSystem`/`m.spring_motion`, `m.get_complex_graph` |
+| `arrange_in_grid(h_buff=, v_buff=, aligned_edge=, fill_rows_first=False)` | `mob:arrange_in_grid({ h_buff, v_buff, aligned_edge, fill_rows_first = false })` |
+| manimgl code (2020+ videos): `Tex(..., font_size=48)` | set `m.config.font_size_for_unit_height = 144` at the top of `scene.lua` (manimgl's sizes, 3/4 of the older ones) |
 | `mob.become(other)` | `mob:become(other)` |
 
 When the original uses something the Lua manim lacks, add it to
