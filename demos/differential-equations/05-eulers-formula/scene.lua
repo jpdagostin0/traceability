@@ -20,7 +20,7 @@ scene:describe("A port of 3Blue1Brown's prelude to the Laplace transform: e^{st}
 for _, part in ipairs({
   '00-introduce-trilogy', '01-discuss-trilogy', '02-introduce-eulers-formula',
   '03-defining-property-of-exp', '04-introduce-physical-model', '05-imaginary-constant',
-  '06-multiplication-by-i', '07-imaginary-circle',
+  '06-multiplication-by-i', '07-imaginary-circle', '08-taylor-series', '09-s-plane',
 }) do
   require('parts.' .. part)(scene)
 end
