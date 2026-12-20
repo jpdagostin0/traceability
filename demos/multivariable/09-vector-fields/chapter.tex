@@ -4,6 +4,11 @@
 % scenes of _2015/ka_playgrounds/fluid_flow.py and _2018/div_curl.py, and
 % narration.vtt is the video's captions retimed onto it.
 % CC BY-NC-SA 4.0, see demos/LICENSE.
+%
+% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}
+% where a section name repeats), so the reader scrolls it into view while the
+% scene plays that section. Figure times are scene seconds, checked against
+% real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -15,136 +20,257 @@
 \maketitle
 
 \section{Functions from points to vectors}\label{sec:fields}
-A function such as
+\atsection{Introduce vector fields}
+
+Vector fields are everywhere in multivariable calculus, largely because they
+are everywhere in physics.
+
+\atsection{Fluid flow}
+The velocity of a moving fluid is one: at each point of the water there is a
+velocity, a vector.
+
+\atsection{Electrodynamics}
+Electric and magnetic fields are others, as is the gravitational pull at
+each point of space.
+
+\atsection{Same dimensions in and out}
+What these have in common is the shape of the function: its input and its
+output have the same number of dimensions. A point of the plane goes in, a
+vector of the plane comes out.
+
+\atsection{A function of x and y}
+Our running example takes a point $(x, y)$ and returns a two-dimensional
+vector whose components both depend on $x$ and $y$:
 \begin{equation}\label{eq:field}
-  \vec F(x, y) = \begin{bmatrix} y^3 - 9y \\ x^3 - 9x \end{bmatrix}
+  \vec F(x, y) = \begin{bmatrix} y^3 - 9y \\ x^3 - 9x \end{bmatrix}.
 \end{equation}
-has a two-dimensional input and a two-dimensional output. Plotting the pairs
-$(x, y, \vec F(x, y))$ would need four axes. The way out is to stay in the
-input plane and to attach to every point the vector the function returns
-there, drawn with its tail at the point.
+
+\begin{figure}
+  \centering
+  \pview[time=45, width=0.85]
+  \caption{The example field: the input $(x, y)$ and the two output
+    components $y^3 - 9y$ and $x^3 - 9x$.}
+  \label{fig:define}
+\end{figure}
+
+\atsection{Symmetric}
+The two components mirror each other, with the roles of $x$ and $y$ swapped.
+Nothing requires this; it just makes the picture prettier.
+
+\atsection{Four dimensions}
+How do we picture such a function? A graph would need two axes for the
+input and two more for the output: four dimensions in all, which no drawing
+can show.
+
+\begin{figure}
+  \centering
+  \pview[time=62, width=0.85]
+  \caption{Graphing the field would need $2 + 2 = 4$ dimensions: two for the
+    input $(x, y)$ and two for the output.}
+  \label{fig:fourd}
+\end{figure}
+
+\atsection{Only the input space}
+The way out is to draw only the input space, the $xy$ plane, and to attach to
+every point the vector the function returns there, drawn as an arrow with its
+tail at the point.
 
 \textbf{Definition.} A \emph{vector field} on a region of $\mathbb{R}^n$ is
 a function $\vec F$ that assigns to each point $\mathbf{p}$ of the region a
 vector $\vec F(\mathbf{p})$ in $\mathbb{R}^n$. We picture it by drawing
 $\vec F(\mathbf{p})$ as an arrow based at $\mathbf{p}$, for $\mathbf{p}$ on a
-grid.
+grid of sample points.
 
-Take the point $(1, 2)$. Substituting $x = 1$ and $y = 2$,
+\section{One arrow, worked out}\label{sec:probe}
+\atsection{The input point (1, 2)}
+
+Take the input point $(1, 2)$, one unit right and two up.
+
+\atsection{Evaluate f(1, 2)}
+Substitute $x = 1$ and $y = 2$. Note the crossing: the first component uses
+$y$, the second uses $x$:
 \begin{equation}\label{eq:probe}
-  \vec F(1, 2) = \begin{bmatrix} 2^3 - 9 \cdot 2 \\ 1^3 - 9 \cdot 1 \end{bmatrix}
-  = \begin{bmatrix} -10 \\ -8 \end{bmatrix}.
+  \vec F(1, 2) = \begin{bmatrix} 2^3 - 9 \cdot 2 \\ 1^3 - 9 \cdot 1
+  \end{bmatrix}.
 \end{equation}
-Drawn at its true size this arrow is more than twelve units long, far longer
-than the region we look at (Figure~\ref{fig:probe}). Its tail sits at
-$(1, 2)$, not at the origin: a vector field is a statement about each place
-separately.
+
+\atsection{Simplify}
+$2^3 - 18 = 8 - 18 = -10$ and $1 - 9 = -8$, so $\vec F(1, 2) = (-10, -8)$.
 
 \begin{figure}
   \centering
-  \pview[time=170, width=0.85]
-  \caption{The true-size vector $\vec F(1, 2) = (-10, -8)$ in yellow, moved
-    from the origin to start at the point $(1, 2)$.}
+  \pview[time=135, width=0.85]
+  \caption{The field evaluated at the input point $(1, 2)$:
+    $\vec F(1, 2) = (2^3 - 9\cdot 2,\ 1^3 - 9\cdot 1) = (-10, -8)$.}
+  \label{fig:evaluate}
+\end{figure}
+
+\atsection{Drawn from the origin}
+Drawn from the origin, as vectors usually are, this arrow goes ten units left
+and eight down. Its length is $\sqrt{100 + 64} = \sqrt{164} \approx 12.8$,
+far more than the window we are looking at.
+
+\atsection{Start it at the point}
+A vector is only a length and a direction; it can start anywhere. In a
+vector field each arrow starts at the input point it belongs to, so this one
+is drawn from $(1, 2)$, still ten left and eight down. A vector field is a
+statement about each place separately.
+
+\begin{figure}
+  \centering
+  \pview[time=179, width=0.85]
+  \caption{The true-size vector $\vec F(1, 2) = (-10, -8)$, moved from the
+    origin to start at the point $(1, 2)$; it runs far off the window.}
   \label{fig:probe}
 \end{figure}
 
+\pgproblem{evaluate-field}
+
 \section{Conventions for drawing a field}\label{sec:drawing}
-If every arrow were drawn to scale the picture would be a tangle of long
-arrows crossing each other. Two conventions keep it readable, and both are
-small lies worth knowing about.
-\begin{itemize}
-  \item \textbf{Lengths are compressed.} Long vectors are shortened, often
-    all the way to a common length. In the scene, the field
-    \eqref{eq:field} is drawn with every arrow $0.3$ units long; a second
-    field is then scaled roughly in proportion to the magnitude, capped so
-    that no arrow is longer than a grid step.
-  \item \textbf{Colour carries the magnitude.} The lost information returns
-    as colour, here running from dark blue (slow) through green and yellow to
-    red (fast). In the field \eqref{eq:field}, the magnitude grows like the
-    cube of the distance, so such a picture is yellow and red at its rim and
-    green inside.
-\end{itemize}
-The direction of each arrow is always exact. When reading a field picture,
-trust the directions and treat the lengths as a rough guide.
+\atsection{A vector at every point}
+
+Now repeat this at many points: on a grid, evaluate $\vec F$ and attach the
+result. Drawn at true size, the arrows are a mess. Away from the centre the
+cubes dominate; at $(3, 3)$, for instance, $\vec F = (27 - 27, 27 - 27) =
+(0, 0)$, but at $(4, 4)$ it is $(28, 28)$, an arrow nearly forty units long.
+
+\begin{figure}
+  \centering
+  \pview[time=200, width=0.85]
+  \caption{The field's vectors drawn at their true lengths from grid points: long
+    arrows cross the whole picture.}
+  \label{fig:mess}
+\end{figure}
+
+\atsection{Scale them down}
+So pictures of vector fields shrink the arrows. Strictly speaking the
+picture then misrepresents the vectors, but it shows what matters at a
+glance.
+
+\atsection{All the same length}
+A second small lie is common, especially in pictures drawn by software:
+every arrow gets the same length, here $0.3$ units, whatever the true
+magnitude. Only the direction is kept. The true lengths, which vary
+enormously, are gone.
+
+\begin{figure}
+  \centering
+  \pview[time=249, width=0.85]
+  \caption{The field \eqref{eq:field} on a grid, every arrow shortened to
+    the same length: only the directions are shown.}
+  \label{fig:same}
+\end{figure}
+
+\begin{exercise}
+In the equal-length picture, which way does the arrow at $(2, 0)$ point? At
+$(0, 2)$? At $(1, 1)$?
+\begin{hint}
+Evaluate $\vec F$ and keep only its direction.
+\end{hint}
+\begin{solution}
+$\vec F(2, 0) = (0, 8 - 18) = (0, -10)$: straight down. $\vec F(0, 2) =
+(8 - 18, 0) = (-10, 0)$: straight left. $\vec F(1, 1) = (1 - 9, 1 - 9) =
+(-8, -8)$: down and to the left at $45^\circ$.
+\end{solution}
+\end{exercise}
+
+\atsection{Colour shows length}
+Colour can bring back the lost information. The next field,
+$\vec G(x, y) = 0.05\,\big(y^3 - 4y,\ x^3 - 16x\big)$, is drawn with arrows
+of nearly equal length coloured by magnitude: warm colours (red) for long
+vectors, cool (blue) for short ones. At $(3, 1)$, for instance, $\vec G =
+(-0.15, -1.05)$ has magnitude about $1.06$, while near the origin and near
+$(\pm 4, \pm 2)$ the field vanishes and the arrows are blue.
+
+\begin{figure}
+  \centering
+  \pview[time=272, width=0.85]
+  \caption{A second field with its arrows coloured by magnitude: red for
+    long vectors, blue for short ones.}
+  \label{fig:colour}
+\end{figure}
+
+\atsection{Scaled roughly in proportion}
+Another convention scales each arrow roughly in proportion to its magnitude,
+but caps the length so no arrow is longer than the spacing of the grid. The
+blue arrows shrink almost to nothing while the red ones keep their size. The
+direction of each arrow is always exact. When reading a field picture, trust
+the directions and treat the lengths, and colours, as a rough guide.
 
 \section{Flow: following the arrows}\label{sec:flow}
-A field becomes much easier to understand once we imagine it as the
-velocity of a fluid. A particle dropped at $\mathbf{r}_0$ moves so that its
-velocity always equals the arrow under it:
+\at{291}
+
+The best way to get a feel for a vector field is to imagine it as the
+velocity of a fluid, a picture the next chapter develops. A particle dropped
+at $\mathbf{r}_0$ moves so that its velocity always equals the arrow under
+it:
 \begin{equation}\label{eq:ode}
-  \mathbf{r}'(t) = \vec F\bigl(\mathbf{r}(t)\bigr), \qquad \mathbf{r}(0) = \mathbf{r}_0.
+  \mathbf{r}'(t) = \vec F\bigl(\mathbf{r}(t)\bigr), \qquad \mathbf{r}(0) =
+  \mathbf{r}_0.
 \end{equation}
 \textbf{Definition.} A curve $\mathbf{r}(t)$ solving \eqref{eq:ode} is a
 \emph{trajectory} (also \emph{flow line} or \emph{streamline}) of $\vec F$.
 The map sending every starting point to where it has drifted after time $t$
 is the \emph{flow} of the field.
 
-A field we can solve by hand is the rotation field $\vec G(x, y) = (-y, x)$.
-The curve $\mathbf{r}(t) = (\cos t, \sin t)$ has velocity
-$(-\sin t, \cos t)$, which is exactly $\vec G$ evaluated at
-$(\cos t, \sin t)$, so the particles of this fluid travel around circles,
-one radian per unit of time.
+A field we can solve by hand is the rotation field $\vec R(x, y) = (-y, x)$.
+The curve $\mathbf{r}(t) = (\cos t, \sin t)$ has velocity $(-\sin t, \cos
+t)$, which is exactly $\vec R$ at $(\cos t, \sin t)$, so the particles of
+this fluid travel around circles, one radian per unit of time.
 
 For \eqref{eq:field} no such formula is at hand, and the scene integrates
-\eqref{eq:ode} numerically instead: each dot takes many small
-fourth-order Runge--Kutta steps (Figure~\ref{fig:flow}; the picture is
-drawn at half scale, so the eddies sit at $(\pm 1.5, 0)$ and
-$(0, \pm 1.5)$ there). Four eddies appear, turning around the points
-$(\pm 3, 0)$ and $(0, \pm 3)$, separated by streams that crash together and
-split apart at the origin and at the four corners $(\pm 3, \pm 3)$.
+\eqref{eq:ode} numerically: each dot takes many small steps. Four eddies
+appear, turning around the points $(\pm 3, 0)$ and $(0, \pm 3)$, separated
+by streams that crash together and split apart at the origin and at the
+four corners $(\pm 3, \pm 3)$. (The picture is drawn at half scale, so in
+it the eddies sit at $(\pm 1.5, 0)$ and $(0, \pm 1.5)$.)
 
 \begin{figure}
   \centering
   \pview[time=299, width=0.85]
-  \caption{Dots carried by the flow of \eqref{eq:field}. The eddies circle
-    the points where one coordinate is $\pm 3$ and the other is $0$.}
+  \caption{Dots carried by the flow of \eqref{eq:field}, drawn at half
+    scale. The eddies circle the points where one coordinate is $\pm 3$ and
+    the other is $0$.}
   \label{fig:flow}
 \end{figure}
 
-\section{Where the flow stands still}\label{sec:fixed}
+\pgproblem{trajectory-saddle}
+
 Points where $\vec F = \mathbf{0}$ are the \emph{equilibria} of the flow: a
-particle placed there never moves. For \eqref{eq:field} both
-$y^3 - 9y = y(y - 3)(y + 3)$ and $x^3 - 9x$ must vanish, so
-$x, y \in \{-3, 0, 3\}$: nine equilibria. They are not all alike. Near
-$(3, 0)$ write $x = 3 + u$, $y = v$ with $u, v$ small; dropping the
-higher powers of $u$ and $v$,
+particle placed there never moves. For \eqref{eq:field} both $y^3 - 9y =
+y(y - 3)(y + 3)$ and $x^3 - 9x$ must vanish, so $x, y \in \{-3, 0, 3\}$: nine
+equilibria. They are not all alike. Near $(3, 0)$ write $x = 3 + u$, $y = v$
+with $u, v$ small; dropping the higher powers of $u$ and $v$,
 \begin{equation}\label{eq:center}
   \begin{bmatrix} u \\ v \end{bmatrix}' \approx
   \begin{bmatrix} -9v \\ 18u \end{bmatrix},
 \end{equation}
 and $18u^2 + 9v^2$ stays constant along this motion (its derivative is
 $36u(-9v) + 18v(18u) = 0$). Nearby particles circle on small ellipses: a
-\emph{center}. Near the origin instead
-$(u, v)' \approx (-9v, -9u)$, which pulls points in along the line $u = v$
-and pushes them out along $u = -v$: a \emph{saddle}. The linear
-approximation of a field near an equilibrium decides what the flow does
-there, an idea that returns with phase space in Chapter~11.
+\emph{center}. Near the origin instead $(u, v)' \approx (-9v, -9u)$, which
+pulls points in along the line $u = v$ and pushes them out along $u = -v$: a
+\emph{saddle}. The linear approximation of a field near an equilibrium
+decides what the flow does there, an idea that returns with phase space in
+Chapter~11.
 
-\section{Fields in three dimensions}\label{sec:three}
-Nothing changes in space except the bookkeeping. The field
-\begin{equation}\label{eq:field3}
-  \vec F(x, y, z) = \begin{bmatrix} yz \\ xz \\ xy \end{bmatrix}
-\end{equation}
-attaches an arrow to every point of $\mathbb{R}^3$, and a picture of it is a
-lattice of arrows in space. This field happens to be a gradient,
-$\vec F = \nabla(xyz)$, so its particles always climb the function $xyz$ as
-steeply as possible: out of the octants where $xyz > 0$ they fly away from
-the origin, and the whole coordinate axes, where two coordinates are zero,
-stand still.
-
-On the diagonal $x = y = z = s$ the equation \eqref{eq:ode} reduces to
-$s' = s^2$. Starting at $s(0) = 1$ the solution is
-\begin{equation}\label{eq:blowup}
-  s(t) = \frac{1}{1 - t},
-\end{equation}
-which reaches infinity at $t = 1$: a trajectory can leave every bounded
-region in finite time, one reason flow pictures give their particles short
-lifetimes or stop them at the edge of the picture.
-
-\section*{Exercises}
-\pgproblem{evaluate-field}
 \pgproblem{conserved-quantity}
-\pgproblem{trajectory-saddle}
+
+\begin{exercise}
+The same ideas work in space. For $\vec F(x, y, z) = (yz, xz, xy)$, find the
+trajectory along the diagonal $x = y = z = s$ that starts at $s(0) = 1$. What
+happens as $t \to 1$?
+\begin{hint}
+On the diagonal each component of \eqref{eq:ode} reads $s' = s^2$.
+\end{hint}
+\begin{solution}
+Separating variables, $-1/s = t - 1$, so $s(t) = 1/(1 - t)$. It reaches
+infinity at $t = 1$: a trajectory can leave every bounded region in finite
+time, one reason flow pictures give their particles short lifetimes. This
+field is the gradient of $xyz$, so its particles climb $xyz$ as steeply as
+possible.
+\end{solution}
+\end{exercise}
+
 \pgproblem{not-gradient}
 
 \end{document}
