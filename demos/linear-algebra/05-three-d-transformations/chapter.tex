@@ -1,297 +1,846 @@
-% Adapted from 3Blue1Brown's "Three-dimensional linear transformations"
-% (Essence of Linear Algebra, chapter 5, by Grant Sanderson; scenes in
-% _2016/eola/footnote.py of github.com/3b1b/videos). The scene (parts/) is a
-% port of the video's scenes, narrated with the video's captions.
-% CC BY-NC-SA 4.0, see demos/LICENSE.
+% Chapter text: a textbook chapter on linear transformations of
+% three-dimensional space and their 3x3 matrices, read beside a port of
+% 3Blue1Brown's "Three-dimensional linear transformations" (Essence of Linear
+% Algebra, chapter 5; scenes in _2016/eola/footnote.py of
+% github.com/3b1b/videos). The scene (parts/) ports that file's scenes and
+% narration.vtt is the video's captions retimed onto it. The text, proofs,
+% examples and exercises are our own. CC BY-NC-SA 4.0, see demos/LICENSE.
 %
-% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}),
-% so the reader scrolls it into view while the scene plays that section. Figure
-% times are scene seconds, checked against real-GPU frames.
+% Coarse video anchors: each (sub)section the video covers starts with
+% \atsection{<timeline section>}; sections the video does not cover
+% (examples of 3x3 matrices, rotations by any angle, algebraic properties of
+% the product, common mistakes, the exercise set) have none, and the reader
+% skips them while it follows the video. Figure times are scene seconds,
+% checked against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
+\usepackage{amsthm}
 
-\title{Three-dimensional linear transformations}
+\title{Three-Dimensional Linear Transformations}
 \author{Essence of Linear Algebra, Chapter 5}
 \date{}
 
 \begin{document}
 \maketitle
 
-\atsection{Opening quote}
-The epigraph is an exchange from \emph{The Simpsons}: Lisa asks where her dad
-has gone, and Professor Frink explains, at length, that Homer has stumbled into
-the third dimension. This short chapter makes the same trip.
+The previous chapters built the central picture of the subject in the plane:
+a linear transformation moves every point of the plane at once, keeping the
+origin fixed and grid lines parallel and evenly spaced; it is pinned down by
+where the two basis vectors land, and recording those two landing places as
+columns gives its matrix. Matrix--vector products apply a transformation, and
+matrix products compose two of them.
 
-\section{Leaving flatland}\label{sec:flatland}
+None of this depended on the plane being two-dimensional. This short chapter
+redoes the whole construction in space, $\mathbb{R}^3$, where it produces
+$3\times 3$ matrices. The pictures are harder to draw, but the arguments are
+word for word the same, which is the best evidence that they were the right
+arguments. Along the way we meet the first genuinely three-dimensional
+examples: rotations about an axis, projections onto a plane, and rotations
+built as products of simpler ones.
+
+\section{Linear transformations of space}\label{sec:space}
+
+\subsection{From the plane to space}\label{sec:notation}
 \atsection{Quick footnote}
 
-This chapter is a footnote between the main chapters: a brief look at how the
-ideas of Chapters~3 and~4 work in three dimensions.
-
-\atsection{Two dimensions so far}
-So far every linear transformation took two-dimensional vectors to
-two-dimensional vectors: shears, rotations and stretches of the plane.
-
-\atsection{Mainly two dimensions}
-Most of the series stays in two dimensions, partly because the plane is easy to
-draw and to hold in mind. The more important reason is that the core ideas,
-once understood in the plane, carry over to higher dimensions with almost no
-change.
-
-\atsection{Peek outside flatland}
-Still, it is worth stepping out of the plane now and then, to see the same
-ideas at work in space.
-
-\section{Transformations of space}\label{sec:space}
-\atsection{A 3D transformation}
-
-Consider a linear transformation that takes three-dimensional vectors as inputs
-and produces three-dimensional vectors as outputs.
-
-\atsection{Transforming space}
-As in the plane, we picture it by moving all the points of space at once,
-represented by a lattice of grid lines, so that the grid lines stay parallel
-and evenly spaced and the origin stays fixed. The grid of unit cubes becomes a
-grid of identical slanted boxes.
-
-\begin{quote}
-\textbf{Definition.} A transformation $T$ of space is \emph{linear} if it
-keeps the origin fixed and keeps grid lines parallel and evenly spaced;
-algebraically, if $T(\vec v + \vec w) = T(\vec v) + T(\vec w)$ and
-$T(c\,\vec v) = c\,T(\vec v)$ for all vectors and scalars.
-\end{quote}
-
-\atsection{A vector and its output}
-Each point that moves stands for the vector with its tip at that point. The
-scene follows one of them, $(1, 2, 1)$.
-
-\atsection{Input and output}
-So what we really watch is every input vector moving over to its output.
-
-\section{Three basis vectors}\label{sec:basis}
-\atsection{Three basis vectors}
-
-As in two dimensions, a linear transformation of space is completely described
-by where the basis vectors go. Only now there are three of them.
-
-\atsection{i-hat, j-hat, k-hat}
-They are $\hat\imath$, the unit vector in the $x$ direction, $\hat\jmath$, the
-unit vector in the $y$ direction, and a new one, $\hat k$, the unit vector in
-the $z$ direction. In the scene they are green, red and blue. Every vector is
-a combination of them:
+We write $\mathbb{R}^3$ for the space of column vectors with three real
+coordinates and picture a vector as an arrow from the origin to the point
+$(x, y, z)$. The three \emph{standard basis vectors} are
+\begin{equation*}
+  \hat\imath = \begin{bmatrix} 1 \\ 0 \\ 0 \end{bmatrix},\quad
+  \hat\jmath = \begin{bmatrix} 0 \\ 1 \\ 0 \end{bmatrix},\quad
+  \hat k = \begin{bmatrix} 0 \\ 0 \\ 1 \end{bmatrix},
+\end{equation*}
+the unit vectors along the $x$, $y$ and $z$ axes (green, red and blue in the
+figures). Every vector is a combination of them, in exactly one way:
 \begin{equation}\label{eq:coords}
   \begin{bmatrix} x \\ y \\ z \end{bmatrix}
-  = x\,\hat\imath + y\,\hat\jmath + z\,\hat k.
+  = x\,\hat\imath + y\,\hat\jmath + z\,\hat k .
 \end{equation}
+The coordinates of a vector are the instructions ``scale $\hat\imath$ by
+$x$, $\hat\jmath$ by $y$, $\hat k$ by $z$, and add.'' Inline we often write a
+column vector as a row, $(x, y, z)$. The axes are \emph{right-handed}: if the
+fingers of the right hand curl from the positive $x$ axis to the positive $y$
+axis, the thumb points along the positive $z$ axis.
 
-\atsection{Follow only the basis vectors}
-The full lattice of space is a busy picture, so it often helps to follow only
-the three basis vectors as the transformation plays.
+\subsection{The definition}\label{sec:definition}
+\atsection{A 3D transformation}
 
-\begin{figure}
-  \centering
-  \pview[time=115, width=0.9]
-  \caption{Only the three basis vectors of space, $\hat\imath$ (green),
-    $\hat\jmath$ (red) and $\hat k$ (blue), drawn on the axes.}
-  \label{fig:basis}
-\end{figure}
+A transformation of space is a function $T\colon\mathbb{R}^3\to\mathbb{R}^3$:
+it takes a vector as input and returns a vector as output. As in the plane,
+``transformation'' suggests movement: we picture every input vector moving
+to the place of its output.
 
-\atsection{Where each lands}
-A faded copy of the original axes stays in the background, so the coordinates
-of each landing place can be read off. In the scene's example $\hat\imath$
-lands on $(1, 0, -1)$, $\hat\jmath$ on $(1, 1, 0)$ and $\hat k$ on
-$(1, 0, 1)$.
+\begin{definition}[Linear transformation]\label{def:linear}
+A transformation $T\colon\mathbb{R}^3\to\mathbb{R}^3$ is \emph{linear} if for
+all vectors $\vec v, \vec w$ and every scalar $c$,
+\begin{equation*}
+  T(\vec v + \vec w) = T(\vec v) + T(\vec w)
+  \quad\text{and}\quad
+  T(c\,\vec v) = c\,T(\vec v).
+\end{equation*}
+\end{definition}
 
-\atsection{A 3x3 matrix}
-Record those three landing places as the columns of a $3 \times 3$ matrix:
-\[
-  E = \begin{bmatrix} 1 & 1 & 1 \\ 0 & 1 & 0 \\ -1 & 0 & 1 \end{bmatrix}.
-\]
-Nine numbers describe the whole transformation.
+The two conditions together say that $T$ preserves linear combinations:
+$T(a\vec v + b\vec w) = a\,T(\vec v) + b\,T(\vec w)$, and by induction the same
+for combinations of any number of vectors. Taking $c = 0$ shows that a linear
+transformation fixes the origin, $T(\vec 0) = \vec 0$.
 
-\begin{figure}
-  \centering
-  \pview[time=139, width=0.9]
-  \caption{Where $\hat\imath$, $\hat\jmath$ and $\hat k$ land, against the
-    original axes, and the $3 \times 3$ matrix their coordinates make.}
-  \label{fig:apply}
-\end{figure}
+\subsection{The picture: a moving lattice}\label{sec:picture}
+\atsection{Transforming space}
 
-\pgproblem{matrix-3d}
-
-\section{A rotation}\label{sec:rotation}
-\atsection{Rotate about the y axis}
-
-A simple example: rotate all of space $90^\circ$ about the $y$-axis.
-
-\atsection{Following the basis vectors}
-This takes $\hat\imath$ to $(0, 0, -1)$, on the $z$-axis. It does not move
-$\hat\jmath$, which stays at $(0, 1, 0)$. And $\hat k$ moves over to the
-$x$-axis, at $(1, 0, 0)$.
-
-\atsection{The rotation matrix}
-Those three landing places are the columns of the rotation's matrix:
-\[
-  R_y = \begin{bmatrix} 0 & 0 & 1 \\ 0 & 1 & 0 \\ -1 & 0 & 0 \end{bmatrix}.
-\]
+To see a transformation of space we cannot draw every point, so we draw a
+lattice: the grid lines through the integer points, parallel to the three
+axes. A transformation moves the lattice, and its points carry the
+transformation's meaning: each point is the tip of an input vector, and where
+the point goes is the tip of the output (Figure~\ref{fig:lattice}).
 
 \begin{figure}
   \centering
-  \pview[time=175, width=0.9]
-  \caption{The quarter turn about the $y$-axis: $\hat\imath$ points down the
-    $z$-axis, $\hat\jmath$ stays, $\hat k$ lies along the $x$-axis; their
-    coordinates form the matrix.}
-  \label{fig:rotation}
+  \pview[time=70, width=0.85]
+  \caption{Space transformed by a linear map: the lattice of grid lines moves
+    as a whole, the origin stays put, and the grid lines remain straight,
+    parallel and evenly spaced.}
+  \label{fig:lattice}
 \end{figure}
 
-\pgproblem{quarter-turn-x}
+For a linear transformation the moved lattice has the same character as the
+old one: grid lines stay straight, parallel and evenly spaced, and the origin
+stays where it is. The grid of unit cubes becomes a grid of identical
+slanted boxes (parallelepipeds), possibly flattened. The reason is the
+definition: the points of a grid line along a direction $\vec d$ are
+$\vec p + t\vec d$, and these go to $T(\vec p) + t\,T(\vec d)$, which is again
+a line (or a single point, if $T(\vec d) = \vec 0$), with equally spaced points
+going to equally spaced points, and every line along $\vec d$ going to a line
+along the same $T(\vec d)$.
 
-\section{Matrix times vector}\label{sec:matvec}
-\atsection{Scale and add}
+\subsection{Examples and non-examples}\label{sec:examples}
 
-The reasoning for where a vector $(x, y, z)$ lands is the same as in two
-dimensions. Its coordinates are instructions: scale $\hat\imath$ by $x$,
-$\hat\jmath$ by $y$, $\hat k$ by $z$, and add, as in \eqref{eq:coords}. For
-$(1, 2, 1)$ that is $\hat\imath + 2\hat\jmath + \hat k$.
+\begin{example}\label{ex:linear}
+Three linear transformations of space.
+\begin{enumerate}
+  \item \emph{Scaling}: $T(x, y, z) = (2x, 3y, z)$ stretches by $2$ along the
+    $x$ axis and by $3$ along the $y$ axis. Both conditions hold coordinate by
+    coordinate.
+  \item \emph{Projection onto the floor}: $P(x, y, z) = (x, y, 0)$ drops
+    each point straight down onto the $xy$-plane.
+  \item \emph{Shear}: $S(x, y, z) = (x, y + 2z, z)$ slides each horizontal
+    slab $z = c$ sideways by $2c$ in the $y$ direction.
+\end{enumerate}
+\end{example}
 
-\atsection{After the transformation}
-The crucial point, as in the plane, is that this scale-and-add recipe works
-both before and after the transformation:
+\begin{example}\label{ex:nonlinear}
+Two transformations that are not linear.
+\begin{enumerate}
+  \item A \emph{translation} $T(\vec v) = \vec v + (1, 0, 0)$ moves the
+    origin to $(1, 0, 0)$, so it is not linear, even though it keeps grid
+    lines parallel and evenly spaced.
+  \item $T(x, y, z) = (x^2, y, z)$ fixes the origin but bends: $T(2\hat\imath)
+    = 4\hat\imath$, while $2\,T(\hat\imath) = 2\hat\imath$. The evenly spaced
+    points $0, \hat\imath, 2\hat\imath, 3\hat\imath$ land at $0$, $1$, $4$,
+    $9$ along the $x$ axis.
+\end{enumerate}
+\end{example}
+
+\begin{exercise}
+Which of these maps $\mathbb{R}^3\to\mathbb{R}^3$ are linear?
+(a) $T(x, y, z) = (z, x, y)$; (b) $T(x, y, z) = (x + y, 0, xz)$;
+(c) $T(x, y, z) = (x - y, 2z, 0)$; (d) $T(x, y, z) = (x, y, z + 1)$.
+\begin{solution}
+(a) and (c) are linear: each output coordinate is a fixed combination of the
+input coordinates, and both conditions hold coordinate by coordinate. (b) is
+not: $T(2, 0, 2) = (2, 0, 4)$ but $2\,T(1, 0, 1) = (2, 0, 2)$. (d) is not:
+$T(\vec 0) = (0, 0, 1) \ne \vec 0$.
+\end{solution}
+\end{exercise}
+
+\section{Three basis vectors determine everything}\label{sec:basis}
+
+\subsection{Following the basis vectors}\label{sec:follow}
+\atsection{Three basis vectors}
+
+The full lattice is a busy picture. The key fact, exactly as in the plane, is
+that we do not need it: three vectors carry all the information.
+
+\begin{theorem}[Linear maps are determined by the basis]\label{thm:determined}
+Let $T\colon\mathbb{R}^3\to\mathbb{R}^3$ be linear. Then for every vector,
 \begin{equation}\label{eq:follow}
   T\begin{bmatrix} x \\ y \\ z \end{bmatrix}
   = x\,T(\hat\imath) + y\,T(\hat\jmath) + z\,T(\hat k).
 \end{equation}
-Under the example $E$, the vector $(1, 2, 1)$ goes to
-\[
-  1\begin{bmatrix} 1 \\ 0 \\ -1 \end{bmatrix}
-  + 2\begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix}
-  + 1\begin{bmatrix} 1 \\ 0 \\ 1 \end{bmatrix}
-  = \begin{bmatrix} 4 \\ 2 \\ 0 \end{bmatrix}.
-\]
+Conversely, for any three vectors $\vec a, \vec b, \vec c$ of $\mathbb{R}^3$
+there is exactly one linear transformation with $T(\hat\imath) = \vec a$,
+$T(\hat\jmath) = \vec b$ and $T(\hat k) = \vec c$.
+\end{theorem}
+
+\begin{proof}
+By \eqref{eq:coords} and linearity,
+$T(x\hat\imath + y\hat\jmath + z\hat k) = x\,T(\hat\imath) + y\,T(\hat\jmath) +
+z\,T(\hat k)$. So two linear maps that agree on the three basis vectors agree
+everywhere, which gives uniqueness. For existence, define
+$T(x, y, z) = x\vec a + y\vec b + z\vec c$. Then
+\begin{align*}
+  T(\vec v + \vec w) &= (v_1 + w_1)\vec a + (v_2 + w_2)\vec b + (v_3 + w_3)\vec c\\
+  &= T(\vec v) + T(\vec w),
+\end{align*}
+and in the same way $T(c\vec v) = c\,T(\vec v)$; clearly $T(\hat\imath) =
+\vec a$ and so on.
+\end{proof}
+
+In words: a vector's coordinates are a recipe for building it from
+$\hat\imath, \hat\jmath, \hat k$, and a linear transformation respects the
+recipe. To know where $(x, y, z)$ goes, follow the recipe with the moved basis
+vectors instead of the old ones. So it is enough to watch the three basis
+vectors (Figure~\ref{fig:basis}).
 
 \begin{figure}
   \centering
-  \pview[time=203, width=0.9]
-  \caption{After the transformation the yellow vector $(1, 2, 1)$ is still
-    the same combination of the moved basis vectors:
-    $L(\vec v) = x\,L(\hat\imath) + y\,L(\hat\jmath) + z\,L(\hat k)$.}
-  \label{fig:after}
+  \pview[time=115, width=0.85]
+  \caption{The three basis vectors of space, $\hat\imath$ (green),
+    $\hat\jmath$ (red) and $\hat k$ (blue), drawn on the axes: a linear
+    transformation is known once we know where these three land.}
+  \label{fig:basis}
 \end{figure}
 
-\atsection{Matrix times vector}
-So to apply a matrix to a vector, multiply the coordinates by the matching
-columns and add the three results:
-\begin{equation}\label{eq:product}
-  \begin{bmatrix} a & b & c \\ d & e & f \\ g & h & i \end{bmatrix}
-  \begin{bmatrix} x \\ y \\ z \end{bmatrix}
-  = x \begin{bmatrix} a \\ d \\ g \end{bmatrix}
-  + y \begin{bmatrix} b \\ e \\ h \end{bmatrix}
-  + z \begin{bmatrix} c \\ f \\ i \end{bmatrix}.
-\end{equation}
-The scene's example is the matrix with rows $(0, 1, 2)$, $(3, 4, 5)$,
-$(6, 7, 8)$, whose product with $(x, y, z)$ is
-$(y + 2z,\; 3x + 4y + 5z,\; 6x + 7y + 8z)$.
+\subsection{The matrix of a transformation}\label{sec:matrix}
+\atsection{Where each lands}
 
-\begin{exercise}
-A transformation of space squashes everything onto the floor (the $xy$-plane)
-by sending each point straight down. Where do $\hat\imath$, $\hat\jmath$ and
-$\hat k$ land? Write its matrix and apply it to $(2, -1, 5)$.
-\begin{solution}
-$\hat\imath$ and $\hat\jmath$ stay put and $\hat k$ lands on the origin, so the
-matrix is $\begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 0 \end{bmatrix}$
-and $(2, -1, 5) \mapsto 2\hat\imath - \hat\jmath + 5\cdot\vec 0 = (2, -1, 0)$.
-\end{solution}
-\end{exercise}
+\begin{definition}[Matrix of a linear transformation]\label{def:matrix}
+The \emph{matrix} of a linear transformation $T$ of $\mathbb{R}^3$ is the
+$3\times 3$ array whose columns are the coordinates of
+$T(\hat\imath)$, $T(\hat\jmath)$ and $T(\hat k)$, in that order:
+\begin{equation*}
+  A = \begin{bmatrix}
+    | & | & | \\
+    T(\hat\imath) & T(\hat\jmath) & T(\hat k) \\
+    | & | & |
+  \end{bmatrix}.
+\end{equation*}
+\end{definition}
+
+Nine numbers describe the entire transformation of space. By
+Theorem~\ref{thm:determined} the correspondence goes both ways: every
+$3\times 3$ array of numbers is the matrix of exactly one linear
+transformation, the one sending the basis vectors to its columns.
+
+\begin{example}\label{ex:E}
+In Figure~\ref{fig:matrix}, $\hat\imath$ lands on $(1, 0, -1)$,
+$\hat\jmath$ on $(1, 1, 0)$ and $\hat k$ on $(1, 0, 1)$. A faded copy of the
+original axes lets us read these coordinates off. The matrix is
+\begin{equation*}
+  E = \begin{bmatrix} 1 & 1 & 1 \\ 0 & 1 & 0 \\ -1 & 0 & 1 \end{bmatrix}.
+\end{equation*}
+The images of $\hat\imath$ and $\hat k$ stay in the $xz$-plane, turned
+$45^\circ$ and stretched by $\sqrt2$; the image of $\hat\jmath$ leans
+towards the $x$ axis.
+\end{example}
+
+\begin{figure}
+  \centering
+  \pview[time=139, width=0.85]
+  \caption{Where $\hat\imath$, $\hat\jmath$ and $\hat k$ land, against the
+    faded original axes; their coordinates are the three columns of the
+    $3\times 3$ matrix.}
+  \label{fig:matrix}
+\end{figure}
+
+\pgproblem{matrix-3d}
+
+\subsection{A gallery of $3\times 3$ matrices}\label{sec:gallery}
+
+Reading the columns as landing places makes many matrices readable at a
+glance.
+
+\begin{example}\label{ex:gallery}
+\begin{enumerate}
+  \item The \emph{identity} $I = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\
+    0 & 0 & 1\end{bmatrix}$ leaves every basis vector, and hence everything,
+    where it is.
+  \item A \emph{diagonal} matrix $\begin{bmatrix} a & 0 & 0 \\ 0 & b & 0 \\
+    0 & 0 & c\end{bmatrix}$ scales the three axes by $a$, $b$, $c$; the
+    scaling of Example~\ref{ex:linear} is $a = 2$, $b = 3$, $c = 1$.
+  \item The projection $P$ of Example~\ref{ex:linear} keeps $\hat\imath$ and
+    $\hat\jmath$ and sends $\hat k$ to $\vec 0$:
+    $P = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 0 \\ 0 & 0 & 0\end{bmatrix}$.
+  \item The shear $S$ keeps $\hat\imath$, $\hat\jmath$ and sends $\hat k$ to
+    $(0, 2, 1)$: $S = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 2 \\ 0 & 0 &
+    1\end{bmatrix}$.
+  \item The reflection in the plane $y = x$ swaps $\hat\imath$ and
+    $\hat\jmath$ and keeps $\hat k$:
+    $\begin{bmatrix} 0 & 1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 & 1\end{bmatrix}$.
+\end{enumerate}
+\end{example}
 
 \pgproblem{projection-floor}
 
-\section{Multiplying $3 \times 3$ matrices}\label{sec:composition}
-\atsection{Multiplying matrices}
+\section{Rotations about the coordinate axes}\label{sec:rotation}
 
-Multiplying two $3 \times 3$ matrices also works as in Chapter~4.
+\subsection{A quarter turn}\label{sec:quarter}
+\atsection{Rotate about the y axis}
 
-\atsection{Two transformations in a row}
-Whenever two of them appear side by side, imagine first applying the
-transformation of the right-hand matrix and then that of the left-hand one. The
-scene applies the quarter turn $R_y$ first and then the example $E$; the
-product $E R_y$ is the matrix of the combined motion. Column by column, it is
-$E$ applied to the columns of $R_y$:
-\[
-  E R_y =
-  \begin{bmatrix} 1 & 1 & 1 \\ 0 & 1 & 0 \\ -1 & 0 & 1 \end{bmatrix}
-  \begin{bmatrix} 0 & 0 & 1 \\ 0 & 1 & 0 \\ -1 & 0 & 0 \end{bmatrix}
-  = \begin{bmatrix} -1 & 1 & 1 \\ 0 & 1 & 0 \\ -1 & 0 & -1 \end{bmatrix}.
-\]
-For instance the first column is $E(0, 0, -1) = -(1, 0, 1) = (-1, 0, -1)$.
+Rotate all of space by $90^\circ$ about the $y$ axis, turning the positive
+$z$ axis towards the positive $x$ axis. Points on the axis of rotation do not
+move, so $\hat\jmath$ stays at $(0, 1, 0)$. The other two basis vectors turn
+in the $xz$-plane: $\hat\imath$ ends up pointing down the $z$ axis, at
+$(0, 0, -1)$, and $\hat k$ moves onto the $x$ axis, at $(1, 0, 0)$
+(Figure~\ref{fig:rotation}). Recording the three landing places as columns,
+\begin{equation*}
+  R_y = \begin{bmatrix} 0 & 0 & 1 \\ 0 & 1 & 0 \\ -1 & 0 & 0 \end{bmatrix}.
+\end{equation*}
 
 \begin{figure}
   \centering
-  \pview[time=235, width=0.9]
-  \caption{Two transformations in a row: the right matrix's (the quarter turn
-    about $y$) first, then the left one's.}
+  \pview[time=175, width=0.85]
+  \caption{The quarter turn about the $y$ axis: $\hat\imath$ points down the
+    $z$ axis, $\hat\jmath$ stays on the axis of rotation, $\hat k$ lies along
+    the $x$ axis; their coordinates form the rotation's matrix.}
+  \label{fig:rotation}
+\end{figure}
+
+\begin{example}\label{ex:rotate-vector}
+Where does the quarter turn send $(2, 5, 3)$? By \eqref{eq:follow},
+$2(0, 0, -1) + 5(0, 1, 0) + 3(1, 0, 0) = (3, 5, -2)$. Check the picture: the
+$y$ coordinate is untouched, and the shadow $(2, 3)$ in the $xz$-plane turned
+a quarter to $(3, -2)$, which has the same length $\sqrt{13}$.
+\end{example}
+
+\pgproblem{quarter-turn-x}
+
+\subsection{Rotations by any angle}\label{sec:any-angle}
+
+The same reading of columns gives every rotation about a coordinate axis.
+We use the right-hand convention: a positive angle about an axis turns
+counterclockwise when seen from the positive end of the axis looking back
+at the origin.
+
+\begin{proposition}[Rotations about the axes]\label{prop:rotations}
+The rotations by an angle $\theta$ about the $x$, $y$ and $z$ axes have
+matrices ($c = \cos\theta$, $s = \sin\theta$)
+\begin{align*}
+  R_x(\theta) &= \begin{bmatrix} 1 & 0 & 0 \\ 0 & c & -s \\ 0 & s & c \end{bmatrix},\\
+  R_y(\theta) &= \begin{bmatrix} c & 0 & s \\ 0 & 1 & 0 \\ -s & 0 & c \end{bmatrix},\\
+  R_z(\theta) &= \begin{bmatrix} c & -s & 0 \\ s & c & 0 \\ 0 & 0 & 1 \end{bmatrix}.
+\end{align*}
+\end{proposition}
+
+\begin{proof}
+Take $R_z(\theta)$. The basis vector $\hat k$ lies on the axis and stays.
+The plane $z = 0$ is turned within itself like the plane of Chapter~3: the
+unit vector $\hat\imath$ goes to the unit vector at angle $\theta$, namely
+$(\cos\theta, \sin\theta, 0)$, and $\hat\jmath$, a quarter turn further on,
+goes to $(\cos(\theta + 90^\circ), \sin(\theta + 90^\circ), 0) =
+(-\sin\theta, \cos\theta, 0)$. These are the columns of $R_z(\theta)$. For
+$R_x$ the same argument applies to the $yz$-plane with $\hat\jmath$ in the
+role of $\hat\imath$ and $\hat k$ in the role of $\hat\jmath$. For $R_y$ the
+cyclic order of the axes is $z \to x \to y$: in the $zx$-plane $\hat k$
+plays the first role and $\hat\imath$ the second, so $\hat k \mapsto
+(\sin\theta, 0, \cos\theta)$ and $\hat\imath \mapsto (\cos\theta, 0,
+-\sin\theta)$. That is why the minus sign sits below the diagonal in $R_y$
+and above it in $R_x$ and $R_z$.
+\end{proof}
+
+With $\theta = 90^\circ$, $R_y(90^\circ)$ is the quarter turn $R_y$ above.
+
+\begin{remark}[A common sign slip]
+Copying the pattern of $R_z$ into $R_y$ (putting $-s$ in the top right corner)
+gives the rotation by $-\theta$. Checking one column against the picture,
+here ``$\hat\imath$ turns towards $-\hat k$ for small positive $\theta$'', is
+the quickest way to catch it.
+\end{remark}
+
+\section{Applying a matrix to a vector}\label{sec:matvec}
+
+\subsection{Scale and add, before and after}\label{sec:scale-add}
+\atsection{Scale and add}
+
+Theorem~\ref{thm:determined} is the whole computation. The coordinates
+$(x, y, z)$ say how to build the input from $\hat\imath, \hat\jmath, \hat k$;
+the output is built the same way from their images. Take the vector
+$(1, 2, 1) = \hat\imath + 2\hat\jmath + \hat k$ and the transformation $E$ of
+Example~\ref{ex:E}. After the transformation the input is still ``one of the
+first, two of the second, one of the third'', now of the moved vectors
+(Figure~\ref{fig:after}):
+\begin{equation*}
+  E\begin{bmatrix} 1 \\ 2 \\ 1 \end{bmatrix}
+  = 1\begin{bmatrix} 1 \\ 0 \\ -1 \end{bmatrix}
+  + 2\begin{bmatrix} 1 \\ 1 \\ 0 \end{bmatrix}
+  + 1\begin{bmatrix} 1 \\ 0 \\ 1 \end{bmatrix}
+  = \begin{bmatrix} 4 \\ 2 \\ 0 \end{bmatrix}.
+\end{equation*}
+
+\begin{figure}
+  \centering
+  \pview[time=203, width=0.85]
+  \caption{After the transformation the yellow vector $(1, 2, 1)$ is still
+    the same combination of the moved basis vectors:
+    $T(\vec v) = x\,T(\hat\imath) + y\,T(\hat\jmath) + z\,T(\hat k)$.}
+  \label{fig:after}
+\end{figure}
+
+\subsection{The matrix--vector product}\label{sec:product}
+\atsection{Matrix times vector}
+
+\begin{definition}[Matrix--vector product]\label{def:matvec}
+For a $3\times 3$ matrix $A$ with columns $\vec a_1, \vec a_2, \vec a_3$ and a
+vector $\vec x = (x, y, z)$,
+\begin{equation}\label{eq:columns}
+  A\vec x = x\,\vec a_1 + y\,\vec a_2 + z\,\vec a_3 .
+\end{equation}
+\end{definition}
+
+So $A\vec x$ is, by Theorem~\ref{thm:determined}, the image of $\vec x$ under
+the transformation whose matrix is $A$. Writing the entries out gives the
+familiar rule ``row times column'':
+\begin{align*}
+  \begin{bmatrix} a & b & c \\ d & e & f \\ g & h & i \end{bmatrix}
+  \begin{bmatrix} x \\ y \\ z \end{bmatrix}
+  &= x \begin{bmatrix} a \\ d \\ g \end{bmatrix}
+  + y \begin{bmatrix} b \\ e \\ h \end{bmatrix}
+  + z \begin{bmatrix} c \\ f \\ i \end{bmatrix}\\
+  &= \begin{bmatrix} ax + by + cz \\ dx + ey + fz \\ gx + hy + iz \end{bmatrix}.
+\end{align*}
+The first line is the \emph{column picture} (the output is a combination of
+the columns, weighted by the input's coordinates); the second is the
+\emph{row picture} (each output coordinate pairs one row with the input,
+multiplies and adds). They are the same numbers arranged differently: use
+the column picture to understand what a matrix does, and either to compute.
+
+\begin{example}\label{ex:rows}
+With rows $(0, 1, 2)$, $(3, 4, 5)$, $(6, 7, 8)$,
+\begin{equation*}
+  \begin{bmatrix} 0 & 1 & 2 \\ 3 & 4 & 5 \\ 6 & 7 & 8 \end{bmatrix}
+  \begin{bmatrix} x \\ y \\ z \end{bmatrix}
+  = \begin{bmatrix} y + 2z \\ 3x + 4y + 5z \\ 6x + 7y + 8z \end{bmatrix},
+\end{equation*}
+so for instance $(1, -2, 1)$ goes to $(0, 0, 0)$: the columns satisfy
+$\vec a_1 - 2\vec a_2 + \vec a_3 = \vec 0$, and this matrix squashes space
+onto a plane. (Chapter~6 measures such squashing with the determinant, and
+Chapter~7 studies the vectors that land on the origin.)
+\end{example}
+
+\begin{proposition}\label{prop:matvec-linear}
+For every $3\times 3$ matrix $A$, vectors $\vec v, \vec w$ and scalar $c$,
+$A(\vec v + \vec w) = A\vec v + A\vec w$ and $A(c\vec v) = c\,A\vec v$.
+\end{proposition}
+
+\begin{proof}
+By \eqref{eq:columns},
+$A(\vec v + \vec w) = (v_1 + w_1)\vec a_1 + (v_2 + w_2)\vec a_2 + (v_3 + w_3)\vec a_3$,
+which regroups as $A\vec v + A\vec w$; similarly for $c\vec v$.
+\end{proof}
+
+\begin{example}\label{ex:matvec-numbers}
+With the column picture,
+\begin{align*}
+  \begin{bmatrix} 1 & 2 & 0 \\ 0 & 1 & 3 \\ 4 & 0 & 1\end{bmatrix}
+  \begin{bmatrix} 2 \\ -1 \\ 1 \end{bmatrix}
+  &= 2\begin{bmatrix} 1 \\ 0 \\ 4\end{bmatrix} - \begin{bmatrix} 2 \\ 1 \\ 0\end{bmatrix}
+  + \begin{bmatrix} 0 \\ 3 \\ 1\end{bmatrix}\\
+  &= \begin{bmatrix} 0 \\ 2 \\ 9\end{bmatrix}.
+\end{align*}
+Row by row: $2 - 2 + 0 = 0$, $0 - 1 + 3 = 2$, $8 + 0 + 1 = 9$.
+\end{example}
+
+\section{Composition and matrix multiplication}\label{sec:composition}
+
+\subsection{Two transformations in a row}\label{sec:two}
+\atsection{Multiplying matrices}
+
+Applying one transformation and then another is again a linear
+transformation (Exercise at the end of the chapter), so it has a matrix. That
+matrix is what we call the product.
+
+\begin{definition}[Matrix product]\label{def:product}
+If $A$ and $B$ are the matrices of $T_A$ and $T_B$, the product $AB$ is the
+matrix of the composition $T_A\circ T_B$: \emph{first} apply $B$, \emph{then}
+$A$. So $(AB)\vec x = A(B\vec x)$ for every $\vec x$.
+\end{definition}
+
+The order is read right to left, like function composition $f(g(x))$: the
+matrix next to the vector acts first.
+
+\begin{theorem}[Computing the product]\label{thm:product}
+The $k$-th column of $AB$ is $A$ applied to the $k$-th column of $B$.
+Equivalently, the entry of $AB$ in row $i$ and column $k$ is
+\begin{equation}\label{eq:entry}
+  (AB)_{ik} = a_{i1}b_{1k} + a_{i2}b_{2k} + a_{i3}b_{3k} ,
+\end{equation}
+row $i$ of $A$ paired with column $k$ of $B$.
+\end{theorem}
+
+\begin{proof}
+The $k$-th column of the matrix of $T_A\circ T_B$ is where the $k$-th basis
+vector lands. $T_B$ sends it to the $k$-th column $\vec b_k$ of $B$, and $T_A$
+then sends that to $A\vec b_k$. Writing $A\vec b_k$ out with the row picture
+gives \eqref{eq:entry}.
+\end{proof}
+
+\begin{example}\label{ex:ERy}
+Apply the quarter turn $R_y$ first and then $E$ (Figure~\ref{fig:two}). The
+columns of $R_y$ are $(0, 0, -1)$, $(0, 1, 0)$, $(1, 0, 0)$, and $E$ sends
+them to minus its third column, its second column and its first column:
+\begin{align*}
+  E R_y &=
+  \begin{bmatrix} 1 & 1 & 1 \\ 0 & 1 & 0 \\ -1 & 0 & 1 \end{bmatrix}
+  \begin{bmatrix} 0 & 0 & 1 \\ 0 & 1 & 0 \\ -1 & 0 & 0 \end{bmatrix}\\
+  &= \begin{bmatrix} -1 & 1 & 1 \\ 0 & 1 & 0 \\ -1 & 0 & -1 \end{bmatrix}.
+\end{align*}
+In the other order, $R_y E$ has columns $R_y(1, 0, -1) = (-1, 0, -1)$,
+$R_y(1, 1, 0) = (0, 1, -1)$ and $R_y(1, 0, 1) = (1, 0, -1)$, a different
+matrix.
+\end{example}
+
+\begin{figure}
+  \centering
+  \pview[time=235, width=0.85]
+  \caption{Two transformations in a row: the right-hand matrix (the quarter
+    turn about $y$) acts first, then the left-hand one.}
   \label{fig:two}
 \end{figure}
 
 \pgproblem{rotation-after-a}
 
+\subsection{Why products of $3\times 3$ matrices matter}\label{sec:why}
 \atsection{Computer graphics and robotics}
-Products of $3 \times 3$ matrices matter in practice, in computer graphics and
-in robotics among other fields. A 3D renderer stores the orientation of every
-object as a $3 \times 3$ matrix and chains such matrices to place objects and
-the camera relative to each other; a robot arm's pose is a product of one
-rotation per joint.
 
+Products of $3\times 3$ matrices are everyday tools. A 3D renderer stores the
+orientation of each object as a rotation matrix and multiplies the matrices
+of nested parts (a wheel on a car on a ferry) to place everything relative
+to the camera. A robot arm's pose is the product of one rotation per joint.
+A molecule's orientation, a spacecraft's attitude and a phone's motion
+sensor fusion are all bookkept the same way. In each case, the only facts
+used are the two of this section: the product is composition, and the order
+matters.
+
+\subsection{Rotations built from simpler ones}\label{sec:build}
 \atsection{A rotation in 3D}
-Rotations in space are hard to describe directly. The scene's example turns a
-box by $120^\circ$ about the axis through $(1, -1, 1)$.
 
-\atsection{Broken into easier rotations}
-They become easier to grasp as a composition of simpler rotations. The same
-$120^\circ$ turn is a quarter turn about the $z$-axis followed by a quarter turn
-about the $x$-axis. Check it on the basis vectors: the first turn sends
-$\hat\imath \to \hat\jmath$, $\hat\jmath \to -\hat\imath$, $\hat k \to \hat k$, and
-the second sends $\hat\jmath \to \hat k$, $\hat k \to -\hat\jmath$ and fixes
-$\hat\imath$. Altogether $\hat\imath \to \hat k$, $\hat\jmath \to -\hat\imath$ and
-$\hat k \to -\hat\jmath$, which fixes $(1, -1, 1)$:
-$\hat\imath - \hat\jmath + \hat k \mapsto \hat k + \hat\imath - \hat\jmath$.
+A rotation of space about an oblique axis is hard to describe directly.
+Products help: it can often be written as a sequence of rotations about the
+coordinate axes, whose matrices we know.
+
+\begin{example}\label{ex:120}
+Turn space by $120^\circ$ about the axis through $(1, -1, 1)$. This equals a
+quarter turn about the $z$ axis followed by a quarter turn about the $x$ axis
+(Figure~\ref{fig:composite}). Check it on the basis vectors.
+$R_z(90^\circ)$ sends $\hat\imath \mapsto \hat\jmath$, $\hat\jmath\mapsto
+-\hat\imath$ and fixes $\hat k$; $R_x(90^\circ)$ sends $\hat\jmath\mapsto\hat k$,
+$\hat k\mapsto -\hat\jmath$ and fixes $\hat\imath$. Altogether
+$\hat\imath\mapsto\hat k$, $\hat\jmath\mapsto -\hat\imath$ and $\hat k\mapsto
+-\hat\jmath$, so
+\begin{equation*}
+  R_x(90^\circ)\,R_z(90^\circ) =
+  \begin{bmatrix} 0 & -1 & 0 \\ 0 & 0 & -1 \\ 1 & 0 & 0 \end{bmatrix}.
+\end{equation*}
+This matrix fixes $(1, -1, 1)$: $\hat\imath - \hat\jmath + \hat k \mapsto
+\hat k + \hat\imath - \hat\jmath$. It preserves lengths, fixes exactly the
+line through $(1, -1, 1)$, and applying it three times gives the identity
+(the vectors $\hat\imath$, $\hat k$, $-\hat\jmath$ are cycled), so it is a
+rotation about that line by a third of a turn.
+\end{example}
 
 \begin{figure}
   \centering
-  \pview[time=257, width=0.9]
+  \pview[time=257, width=0.85]
   \caption{A rotation of a box in space done as two easier quarter turns,
     first about $z$, then about $x$.}
   \label{fig:composite}
 \end{figure}
 
+\begin{remark}[Euler angles]
+Every rotation of space about an axis through the origin can be written as
+$R_z(\alpha)\,R_y(\beta)\,R_z(\gamma)$ for suitable angles; these are the
+\emph{Euler angles} of the rotation. We do not prove this here, but it is
+the reason three numbers suffice to specify an orientation in space.
+\end{remark}
+
+\subsection{Computing a product by hand}\label{sec:by-hand}
 \atsection{Multiplying numerically}
-Computing the product numerically follows the two-dimensional pattern: column
-$k$ of $AB$ is $A$ applied to column $k$ of $B$. The scene leaves the product
-of
-$\begin{bmatrix} 2 & -3 & 1 \\ -1 & 4 & 0 \\ 5 & -2 & -4 \end{bmatrix}$ and
-$\begin{bmatrix} 0 & 1 & 2 \\ 3 & 4 & 5 \\ 6 & 7 & 8 \end{bmatrix}$ as question
-marks, as a test of Chapter~4: reason out what the computation must be before
-doing it.
+
+Theorem~\ref{thm:product} turns a product into three matrix--vector products,
+one per column of the right-hand factor.
+
+\begin{figure}
+  \centering
+  \pview[time=280, width=0.85]
+  \caption{A product of two $3\times 3$ matrices, its entries still unknown:
+    reason out what the computation must be before doing it
+    (Example~\ref{ex:numeric}).}
+  \label{fig:numeric}
+\end{figure}
+
+\begin{example}\label{ex:numeric}
+Compute
+\begin{equation*}
+  M = \begin{bmatrix} 2 & -3 & 1 \\ -1 & 4 & 0 \\ 5 & -2 & -4 \end{bmatrix}
+  \begin{bmatrix} 0 & 1 & 2 \\ 3 & 4 & 5 \\ 6 & 7 & 8 \end{bmatrix}.
+\end{equation*}
+The right-hand matrix sends $\hat\imath$ to $(0, 3, 6)$; the left-hand matrix
+sends that to
+\begin{equation*}
+  0\begin{bmatrix} 2 \\ -1 \\ 5\end{bmatrix}
+  + 3\begin{bmatrix} -3 \\ 4 \\ -2\end{bmatrix}
+  + 6\begin{bmatrix} 1 \\ 0 \\ -4\end{bmatrix}
+  = \begin{bmatrix} -3 \\ 12 \\ -30\end{bmatrix},
+\end{equation*}
+the first column of $M$. The columns $(1, 4, 7)$ and $(2, 5, 8)$ go to
+$(-3, 15, -31)$ and $(-3, 18, -32)$, so
+\begin{equation*}
+  M = \begin{bmatrix} -3 & -3 & -3 \\ 12 & 15 & 18 \\ -30 & -31 & -32 \end{bmatrix}.
+\end{equation*}
+As a check by \eqref{eq:entry}, the entry in row 3, column 2 is
+$5\cdot 1 + (-2)\cdot 4 + (-4)\cdot 7 = 5 - 8 - 28 = -31$.
+\end{example}
 
 \begin{exercise}
-Compute that product. Start with its first column: where does the right-hand
-matrix send $\hat\imath$, and where does the left-hand matrix then send that
-vector?
+Compute the product of the same two matrices in the other order,
+$\begin{bmatrix} 0 & 1 & 2 \\ 3 & 4 & 5 \\ 6 & 7 & 8 \end{bmatrix}
+\begin{bmatrix} 2 & -3 & 1 \\ -1 & 4 & 0 \\ 5 & -2 & -4 \end{bmatrix}$, and
+compare.
 \begin{hint}
-The right-hand matrix sends $\hat\imath$ to its first column $(0, 3, 6)$. Then
-compute $0\cdot(2, -1, 5) + 3\cdot(-3, 4, -2) + 6\cdot(1, 0, -4)$.
+Its first column is the matrix of Example~\ref{ex:rows} applied to
+$(2, -1, 5)$.
 \end{hint}
 \begin{solution}
-The first column is $(0 - 9 + 6,\; 0 + 12 + 0,\; 0 - 6 - 24) = (-3, 12, -30)$.
-In the same way the columns $(1, 4, 7)$ and $(2, 5, 8)$ go to $(-3, 15, -31)$
-and $(-3, 18, -32)$, so the product is
-$\begin{bmatrix} -3 & -3 & -3 \\ 12 & 15 & 18 \\ -30 & -31 & -32 \end{bmatrix}$.
+The columns are $(9, 27, 45)$, $(0, -3, -6)$ and $(-8, -17, -26)$:
+\begin{equation*}
+  \begin{bmatrix} 9 & 0 & -8 \\ 27 & -3 & -17 \\ 45 & -6 & -26 \end{bmatrix},
+\end{equation*}
+nothing like $M$. For example the first column is
+$(-1 + 10,\ 6 - 4 + 25,\ 12 - 7 + 40)$.
 \end{solution}
 \end{exercise}
 
 \pgproblem{playground-flat-cube}
 
+\subsection{Algebraic properties of the product}\label{sec:properties}
+
+Thinking of products as compositions proves their algebra almost for free.
+
+\begin{theorem}[Properties of matrix multiplication]\label{thm:properties}
+For $3\times 3$ matrices $A$, $B$, $C$:
+\begin{enumerate}
+  \item (associativity) $(AB)C = A(BC)$;
+  \item (identity) $AI = IA = A$;
+  \item (distributivity) $A(B + C) = AB + AC$ and $(A + B)C = AC + BC$;
+  \item but in general $AB \ne BA$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Both sides send every $\vec x$ to $A(B(C\vec x))$: apply $C$, then $B$,
+then $A$. Matrices that act the same on every vector are equal, since their
+columns are the images of the basis vectors. (2) $I$ does nothing.
+(3) $A\bigl((B + C)\vec x\bigr) = A(B\vec x + C\vec x) = AB\vec x + AC\vec x$
+by Proposition~\ref{prop:matvec-linear}; the other law is similar.
+(4) Example~\ref{ex:ERy} computed $ER_y \ne R_yE$.
+\end{proof}
+
+Associativity is a statement that would take a page of index juggling from
+\eqref{eq:entry}; as a statement about doing three things in a row it is
+obvious. Non-commutativity also has a physical reading: turn a book a
+quarter about a vertical axis and then a quarter about a horizontal one, then
+start again and do the two turns in the opposite order. The book ends up in
+different positions.
+
+\subsection{Common mistakes}\label{sec:mistakes}
+
+\begin{itemize}
+  \item \emph{Reading the order left to right.} In $AB\vec x$, $B$ acts first.
+    ``Rotate, then shear'' is $S R$, not $R S$.
+  \item \emph{Rows for columns.} The landing place of $\hat\imath$ is the
+    first \emph{column}. Writing it as the first row gives the transpose,
+    which is a different transformation (for $R_y$ it is the rotation the
+    other way).
+  \item \emph{Translations as matrices.} No $3\times 3$ matrix moves the
+    origin, so ``shift everything by $(1, 0, 0)$'' has no $3\times 3$ matrix.
+    Graphics software gets around this by working with $4\times 4$ matrices
+    on vectors $(x, y, z, 1)$.
+  \item \emph{Cancelling.} $AB = AC$ does not imply $B = C$: the floor
+    projection $P$ forgets the third coordinate, so $PB = PC$ whenever $B$
+    and $C$ differ only in their third rows.
+\end{itemize}
+
+\section{Summary}\label{sec:summary}
+
+\begin{itemize}
+  \item A transformation $T$ of $\mathbb{R}^3$ is linear when it preserves
+    sums and scalar multiples. Geometrically: the origin stays, and grid
+    lines stay straight, parallel and evenly spaced.
+  \item A linear $T$ is determined by $T(\hat\imath)$, $T(\hat\jmath)$,
+    $T(\hat k)$, which may be chosen freely. Their coordinates are the
+    columns of its $3\times 3$ matrix.
+  \item $A\vec x = x\vec a_1 + y\vec a_2 + z\vec a_3$ (columns weighted by
+    coordinates), or row by row.
+  \item $AB$ is ``$B$ first, then $A$''; its $k$-th column is $A\vec b_k$.
+    The product is associative but not commutative.
+  \item Rotations about the axes have the matrices $R_x$, $R_y$, $R_z$ of
+    Proposition~\ref{prop:rotations}, and more complicated rotations are
+    products of them.
+\end{itemize}
+
+\section{Looking ahead}\label{sec:ahead}
 \atsection{Next video}
-The next chapter takes up the determinant: how much a transformation stretches
-or squishes areas and volumes.
+
+Every idea in this chapter would work in $\mathbb{R}^n$ with $n$ basis
+vectors and $n\times n$ matrices; nothing about the number three was used.
+The next chapter asks a quantitative question about a linear transformation:
+by how much does it stretch or squash areas in the plane, and volumes in
+space? The answer is the determinant. A transformation like the one in
+Example~\ref{ex:rows}, which flattens space onto a plane, will be the case
+where that factor is $0$.
+
+\section*{Exercises}
+
+\subsection*{Basic}
+
+\begin{exercise}
+Write the matrix that stretches space by $2$ along the $x$ axis, by $3$
+along the $y$ axis, and reflects it in the $xy$-plane ($z\mapsto -z$). Where
+does it send $(1, 1, 1)$?
+\begin{solution}
+$\begin{bmatrix} 2 & 0 & 0 \\ 0 & 3 & 0 \\ 0 & 0 & -1\end{bmatrix}$, and
+$(1, 1, 1)\mapsto(2, 3, -1)$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+The shear $S$ of Example~\ref{ex:gallery} has matrix
+$\begin{bmatrix} 1 & 0 & 0 \\ 0 & 1 & 2 \\ 0 & 0 & 1\end{bmatrix}$. Compute
+$S(1, 1, 1)$ with the column picture and with the row picture, and describe
+what $S$ does to the unit cube.
+\begin{solution}
+Columns: $(1, 0, 0) + (0, 1, 0) + (0, 2, 1) = (1, 3, 1)$. Rows: $1$,
+$1 + 2 = 3$, $1$. The bottom face of the cube stays; the top face (height
+$1$) slides by $2$ in the $y$ direction, so the cube becomes a slanted box
+with the same base and height.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Write $R_z(90^\circ)$ and $R_z(180^\circ)$, and check that
+$R_z(90^\circ)^2 = R_z(180^\circ)$.
+\begin{solution}
+$R_z(90^\circ) = \begin{bmatrix} 0 & -1 & 0 \\ 1 & 0 & 0 \\ 0 & 0 &
+1\end{bmatrix}$ and $R_z(180^\circ) = \begin{bmatrix} -1 & 0 & 0 \\ 0 & -1 & 0
+\\ 0 & 0 & 1\end{bmatrix}$. Squaring the first: its columns are sent to
+$R_z(90^\circ)(0, 1, 0) = (-1, 0, 0)$, $R_z(90^\circ)(-1, 0, 0) = (0, -1, 0)$
+and $(0, 0, 1)$, which are the columns of $R_z(180^\circ)$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Compute $\begin{bmatrix} 1 & 0 & 2 \\ 0 & 1 & 0 \\ 0 & 0 & 1\end{bmatrix}
+\begin{bmatrix} 1 & 0 & 0 \\ 3 & 1 & 0 \\ 0 & 0 & 1\end{bmatrix}$.
+\begin{solution}
+The columns of the right factor are $(1, 3, 0)$, $(0, 1, 0)$, $(0, 0, 1)$;
+the left factor sends them to $(1, 3, 0)$, $(0, 1, 0)$, $(2, 0, 1)$. The
+product is $\begin{bmatrix} 1 & 0 & 2 \\ 3 & 1 & 0 \\ 0 & 0 & 1\end{bmatrix}$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Conceptual}
+
+\begin{exercise}
+Prove that if $S$ and $T$ are linear transformations of $\mathbb{R}^3$, then
+so is $S\circ T$.
+\begin{solution}
+$S(T(\vec v + \vec w)) = S(T\vec v + T\vec w) = S(T\vec v) + S(T\vec w)$, using
+the linearity of $T$ and then of $S$; and
+$S(T(c\vec v)) = S(c\,T\vec v) = c\,S(T\vec v)$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+A linear transformation sends $(1, 1, 0)\mapsto(2, 0, 1)$,
+$(0, 1, 1)\mapsto(1, 1, 1)$ and $(1, 0, 1)\mapsto(1, 1, 0)$. Find its matrix.
+\begin{hint}
+Write $\hat\imath$, $\hat\jmath$ and $\hat k$ as combinations of the three
+given inputs; for example
+$\hat\imath = \frac12\bigl((1, 1, 0) - (0, 1, 1) + (1, 0, 1)\bigr)$.
+\end{hint}
+\begin{solution}
+By linearity $T(\hat\imath) = \frac12\bigl((2, 0, 1) - (1, 1, 1) + (1, 1,
+0)\bigr) = (1, 0, 0)$. Similarly
+$\hat\jmath = \frac12\bigl((1, 1, 0) + (0, 1, 1) - (1, 0, 1)\bigr)$ gives
+$T(\hat\jmath) = (1, 0, 1)$ and
+$\hat k = \frac12\bigl(-(1, 1, 0) + (0, 1, 1) + (1, 0, 1)\bigr)$ gives
+$T(\hat k) = (0, 1, 0)$. The matrix is
+$\begin{bmatrix} 1 & 1 & 0 \\ 0 & 0 & 1 \\ 0 & 1 & 0\end{bmatrix}$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Show that the floor projection $P$ satisfies $P^2 = P$ and explain the
+equation geometrically. Is there a rotation $R$ (other than $I$) with
+$R^2 = R$?
+\begin{solution}
+$P$ sends $(x, y, z)$ to $(x, y, 0)$, a point already on the floor, which $P$
+leaves alone; so applying $P$ twice is applying it once. For a rotation,
+$R^2 = R$ means $R(R\vec x) = R\vec x$, so $R$ fixes every vector of the form
+$R\vec x$. Every vector is of that form (rotate back first), so $R$ fixes
+everything and $R = I$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Compute where $R_z(90^\circ)\,R_x(90^\circ)$ and
+$R_x(90^\circ)\,R_z(90^\circ)$ send $\hat\imath$. What does the answer say
+about turning a book?
+\begin{solution}
+$R_x(90^\circ)$ fixes $\hat\imath$ and $R_z(90^\circ)$ then sends it to
+$\hat\jmath$, so the first product sends $\hat\imath\mapsto\hat\jmath$. In
+the other order, $R_z(90^\circ)$ sends $\hat\imath$ to $\hat\jmath$ and
+$R_x(90^\circ)$ sends that to $\hat k$. The products differ, so the order of
+two quarter turns of a book matters.
+\end{solution}
+\end{exercise}
+
+\subsection*{Challenge}
+
+\begin{exercise}
+Show that $R_z(\alpha)\,R_z(\beta) = R_z(\alpha + \beta)$ by multiplying the
+matrices, and deduce the addition formulas for $\cos(\alpha + \beta)$ and
+$\sin(\alpha + \beta)$.
+\begin{solution}
+Turning by $\beta$ and then by $\alpha$ about the same axis is turning by
+$\alpha + \beta$, so the identity holds geometrically. Multiplying out, the
+first column of the product is $R_z(\alpha)(\cos\beta, \sin\beta, 0) =
+(\cos\alpha\cos\beta - \sin\alpha\sin\beta,\ \sin\alpha\cos\beta +
+\cos\alpha\sin\beta,\ 0)$. Comparing with the first column
+$(\cos(\alpha + \beta), \sin(\alpha + \beta), 0)$ of $R_z(\alpha + \beta)$ gives
+both addition formulas.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Let $C = \begin{bmatrix} 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 0\end{bmatrix}$.
+Describe what $C$ does to the basis vectors, show that $C^3 = I$, and find a
+nonzero vector that $C$ fixes. What transformation is $C$?
+\begin{solution}
+$C$ sends $\hat\imath\to\hat\jmath\to\hat k\to\hat\imath$. Three
+applications return every basis vector to itself, so $C^3 = I$. It fixes
+$(1, 1, 1)$. $C$ is the rotation by $120^\circ$ about the axis through
+$(1, 1, 1)$: it fixes that axis, preserves lengths, and cycles the three
+axes with period three. (It equals $R_z(90^\circ)\,R_x(90^\circ)$.)
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Find all $3\times 3$ matrices $A$ that commute with
+$D = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 2 & 0 \\ 0 & 0 & 3\end{bmatrix}$, that
+is, $AD = DA$.
+\begin{hint}
+Compare the entries $(AD)_{ik}$ and $(DA)_{ik}$ using \eqref{eq:entry}.
+\end{hint}
+\begin{solution}
+Multiplying by $D$ on the right scales column $k$ of $A$ by $k$; on the left
+it scales row $i$ by $i$. So $(AD)_{ik} = k\,a_{ik}$ and $(DA)_{ik} =
+i\,a_{ik}$, and $AD = DA$ means $(k - i)\,a_{ik} = 0$ for all $i, k$. Every
+off-diagonal entry must be $0$: the matrices commuting with $D$ are exactly
+the diagonal matrices. Geometrically, $A$ must map each axis (the directions
+that $D$ stretches by different amounts) into itself.
+\end{solution}
+\end{exercise}
 
 \end{document}
