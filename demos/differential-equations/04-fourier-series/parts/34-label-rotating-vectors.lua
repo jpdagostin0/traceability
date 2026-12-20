@@ -14,6 +14,26 @@ local P = {}
 
 local LABEL_FREQS = { 0, 1, -1, 2, -2, 3 }
 
+--- `get_exp_tex`: OldTex at 48, scaled 0.9.
+local function exp_tex(n) return C.exp_tex(n, { font_size = 48 }):scale(0.9) end
+
+--- `get_cn_label`: c_n (scaled 0.9) left of the exp label's 0.9 target, the
+--- pair re-centred where the label was (the general one 1.3x about its top).
+local function cn_label(n, f_exp)
+  local target = f_exp:copy():scale(0.9)
+  local term = C.cn_tex(n, { font_size = 48 }):scale(0.9)
+  if type(n) == 'number' and n < 0 then
+    -- manim squeezes negative subscripts to 0.17 wide: a smaller script
+    -- keeps c_{-1}, c_{-2} inside their columns.
+    term = m.Tex('{\\textcolor{' .. C.GREEN .. '}{c}}_{\\scriptscriptstyle\\textcolor{' .. C.YELLOW .. '}{' .. n .. '}}',
+      { font_size = 43.2 })
+  end
+  term:next_to(target, m.LEFT, 0.06)
+  local pair = m.VGroup(target, term):move_to(f_exp, m.DOWN)
+  if type(n) == 'string' then pair:scale(1.3, { about_edge = m.UP }) end
+  return term, target
+end
+
 --- LabelRotatingVectors' CONFIG on the common helper.
 function P.new(scene, opts)
   local cfg = {
@@ -57,7 +77,7 @@ function P.run(scene)
   row:shift(m.DOWN * 0.5 + m.RIGHT * 0.25)
   local labels = row.labels
   labels:to_edge(m.UP, m.MED_SMALL_BUFF)
-  local freq_label = m.TexText('Frequencies:'):scale(0.75):to_edge(m.LEFT, m.SMALL_BUFF)
+  local freq_label = m.TexText('Frequencies:'):to_edge(m.LEFT, m.MED_SMALL_BUFF)
   freq_label:set_y(labels:get_y())
   m.VGroup(freq_label, labels):set_color(m.YELLOW)
   -- The row copies were placed before the shift: re-place them.
@@ -74,7 +94,8 @@ function P.run(scene)
   scene:add(rv, rc, row.dots, freq_label, labels)
 
   -- ask_about_labels
-  local formulas = m.TexText('Formulas:'):scale(0.75)
+  -- SMALL_BUFF (manim: MED_SMALL_BUFF) keeps a gap before c_{-2} in MathJax's wider glyphs.
+  local formulas = m.TexText('Formulas:')
   formulas:next_to(rc, m.DOWN)
   formulas:to_edge(m.LEFT, m.SMALL_BUFF)
   local q_marks = m.VGroup()
@@ -103,7 +124,7 @@ function P.run(scene)
   scene:section('One cycle per second', { source = 873 })
   local v1_rect = m.SurroundingRectangle(m.VGroup(rc[2], q_marks[2], labels[2]), { color = m.GREY, stroke_width = 2 })
   local f_exp = {}
-  f_exp[1] = C.exp_tex(1):scale(0.9):move_to(q_marks[2], m.DOWN)
+  f_exp[1] = exp_tex(1):move_to(q_marks[2], m.DOWN)
   scene:play(m.FadeOut(zero_vect), m.FadeIn(v1_rect))
   local vg1 = P.vector_in_plane(fc, vectors, 2)
   scene:play(m.FadeIn(vg1))
@@ -145,7 +166,7 @@ function P.run(scene)
   scene:section('The other direction', { source = 895 })
   local vgm1 = P.vector_in_plane(fc, vectors, 3)
   local cpsm1 = cps(-1)
-  f_exp[2] = C.exp_tex(-1):scale(0.9):move_to(q_marks[3], m.DOWN)
+  f_exp[2] = exp_tex(-1):move_to(q_marks[3], m.DOWN)
   scene:play(m.FadeIn(vgm1), m.FadeInFromDown(cpsm1))
   scene:wait(2)
   scene:play(m.FadeOut(q_marks[3], { shift = m.UP }), m.FadeInFromDown(f_exp[2]), v1_rect:animate():stretch(1.4, 1))
@@ -157,7 +178,7 @@ function P.run(scene)
   scene:section('Two rotations per second', { source = 904 })
   local vg2 = P.vector_in_plane(fc, vectors, 4)
   local cps2 = cps(2)
-  f_exp[3] = C.exp_tex(2):scale(0.9):move_to(q_marks[4], m.DOWN)
+  f_exp[3] = exp_tex(2):move_to(q_marks[4], m.DOWN)
   scene:play(m.FadeIn(vg2), m.FadeInFromDown(cps2))
   scene:wait()
   scene:play(m.FadeOut(q_marks[4], { shift = m.UP }), m.FadeInFromDown(f_exp[3]))
@@ -172,11 +193,11 @@ function P.run(scene)
 
   -- Show all formulas
   scene:section('All integers, positive and negative', { source = 920 })
-  local fm2 = C.exp_tex(-2):scale(0.9):move_to(q_marks[5], m.DOWN)
-  local f3 = C.exp_tex(3):scale(0.9):move_to(q_marks[6], m.DOWN)
-  local f1_new = C.exp_tex(1):scale(0.9):move_to(q_marks[2], m.DOWN)
-  local f0 = C.exp_tex(0):scale(0.9):move_to(q_marks[1], m.DOWN)
-  local f_general = C.exp_tex('n'):next_to(formulas, m.DOWN)
+  local fm2 = exp_tex(-2):move_to(q_marks[5], m.DOWN)
+  local f3 = exp_tex(3):move_to(q_marks[6], m.DOWN)
+  local f1_new = exp_tex(1):move_to(q_marks[2], m.DOWN)
+  local f0 = exp_tex(0):move_to(q_marks[1], m.DOWN)
+  local f_general = exp_tex('n'):next_to(formulas, m.DOWN)
   local v_lines = m.VGroup()
   local xs = {}
   for i = 1, 6 do xs[i] = rc[i].center_point[1] end
@@ -197,12 +218,13 @@ function P.run(scene)
   -- tweak_initial_states
   scene:section('A complex constant for each', { source = 940 })
   local cn_terms = m.VGroup()
+  local moves = {}
   for i, n in ipairs(LABEL_FREQS) do
-    local term = C.cn_tex(n):scale(0.8)
-    term:next_to(f_labels[i], m.LEFT, 0.06)
+    local term, target = cn_label(n, f_labels[i])
     cn_terms:add(term)
+    moves[i] = m.Transform(f_labels[i], target)
   end
-  local cn_general = C.cn_tex('n'):next_to(f_general, m.LEFT, 0.06)
+  local cn_general, general_target = cn_label('n', f_general)
   local new_coefs = {
     { 0.5, 0 }, m.complex_polar(1, TAU / 8), m.complex_polar(0.7, -TAU / 8), m.complex_polar(0.6, TAU / 3),
     m.complex_polar(1.1, -TAU / 12), m.complex_polar(0.3, TAU / 12),
@@ -213,8 +235,10 @@ function P.run(scene)
   scene:play(fc.vector_clock:animate_to(math.floor(fc.vector_clock:get_value())))
   local fades = { m.FadeInFromDown(cn_general) }
   for i = 1, 6 do fades[#fades + 1] = m.FadeInFromDown(cn_terms[i]) end
-  fades[#fades + 1] = { lag_ratio = 0.1 }
-  scene:play(m.LaggedStart(unpack(fades)), vectors:animate_coefficients(scaled), { run_time = 2 })
+  local shifts = { m.Transform(f_general, general_target) }
+  for i = 1, 6 do shifts[#shifts + 1] = moves[i] end
+  scene:play(m.LaggedStart(unpack(shifts)), m.LaggedStart(unpack(fades)), vectors:animate_coefficients(scaled),
+    { run_time = 2 })
   scene:wait()
   local flashes = {}
   for i = 1, 6 do
