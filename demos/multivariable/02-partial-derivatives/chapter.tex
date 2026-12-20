@@ -1,6 +1,8 @@
 % Adapted from 3Blue1Brown's multivariable calculus lessons for Khan Academy
-% ("Partial derivatives and graphs"; scenes in _2017/gradient.py of
+% ("Partial derivatives and graphs"; algebra after _2017/gradient.py of
 % github.com/3b1b/videos). CC BY-NC-SA 4.0, see demos/LICENSE.
+% The scene (parts/) is a port of that video, rebuilt from its captions, and
+% narration.vtt is the video's captions retimed onto it.
 \documentclass{article}
 \usepackage{amsmath}
 \usepackage{amssymb}
@@ -18,8 +20,8 @@ once, so ``the'' derivative is no longer a single number. The way out is to
 move in one coordinate direction at a time: hold one input fixed, and the
 graph becomes an ordinary curve with an ordinary slope. Those slopes are the
 partial derivatives. This chapter defines them, shows how to compute them,
-reads them off the graph of the saddle
-$f(x, y) = 1 + \tfrac14 (x^2 - y^2)$, and combines the two of them into the
+reads them off the graph of $f(x, y) = x^2 y + \sin y$ as slopes of
+slices, and combines the two of them into the
 tangent plane, the flat surface the graph looks like under a microscope.
 \end{abstract}
 
@@ -82,42 +84,56 @@ $\partial g / \partial y \approx -1.5576$: from there the ground falls in
 both coordinate directions, twice as fast along $y$.
 
 \section{Partial derivatives on the graph}\label{sec:graph}
-The scene shows the saddle \eqref{eq:saddle} and the point
-$P = (1, 1, f(1, 1)) = (1, 1, 1)$.
+The scene, a port of the video, works with
+\begin{equation}\label{eq:video-f}
+  f(x, y) = x^2 y + \sin y
+\end{equation}
+and the input $(-1, 1)$, above which the graph passes through
+$P = (-1, 1, 1 + \sin 1) \approx (-1, 1, 1.84)$. Heights are drawn at half
+scale so that the whole graph fits in the picture, which halves every slope
+you see on screen; the numbers below are the true ones.
 
-The plane $y = 1$ cuts the graph in the curve
-$z = f(x, 1) = \tfrac34 + \tfrac14 x^2$, an upward parabola (green). Its
-slope at $x = 1$ is $\tfrac12 \cdot 1 = \tfrac12$, the value of
-$\partial f / \partial x$ found above. The green tangent line touches the
-parabola at $P$, and the small step drawn there makes the slope visible: one
-unit of run in $x$ comes with half a unit of rise
-(Figure~\ref{fig:fx}).
+\textbf{Holding $y$ fixed.} With $y$ treated as a constant, $x^2 y$ is a
+constant times $x^2$ and $\sin y$ is a constant, so
+$\partial f / \partial x = 2xy + 0$, which is $2(-1)(1) = -2$ at $(-1, 1)$.
+On the graph, freezing $y = 1$ means slicing it with the vertical plane
+$y = 1$. The slice is the red curve $z = f(x, 1) = x^2 + \sin 1$, a
+parabola, and its slope at $x = -1$ is $2x = -2$. A nudge $\partial x$ in
+the input causes a change $\partial f$ in the height; as the nudge shrinks,
+the rise over run $\partial f / \partial x$ becomes the slope of the tangent
+line (Figure~\ref{fig:fx}).
 
 \begin{figure}
   \centering
-  \pview[time=15, width=0.8]
-  \caption{The slice $y = 1$, seen head-on. The tangent line at $P$ rises
-    $\tfrac12$ per unit of $x$: $\partial f / \partial x (1, 1) = \tfrac12$.}
+  \pview[time=205, width=0.8]
+  \caption{The slice $y = 1$, seen head-on, and its tangent line at $P$:
+    $\partial f / \partial x (-1, 1) = -2$.}
   \label{fig:fx}
 \end{figure}
 
-The plane $x = 1$ cuts the graph in $z = f(1, y) = \tfrac54 - \tfrac14 y^2$,
-a downward parabola (red). At $y = 1$ its slope is $-\tfrac12$, matching
-$\partial f / \partial y (1, 1)$; one unit of run in $y$ now means half a
-unit of \emph{fall} (Figure~\ref{fig:fy}). The same point of the same
-surface thus rises in one direction and falls in the other, which is what
-makes it a saddle.
+\textbf{Holding $x$ fixed.} Now $x^2$ is the constant: the derivative of a
+constant times $y$ is that constant, and $\sin y$ gives $\cos y$, so
+$\partial f / \partial y = x^2 + \cos y$, which is $1 + \cos 1 \approx 1.54$
+at $(-1, 1)$. The plane $x = -1$ cuts the graph in $z = f(-1, y) = y + \sin
+y$, whose slope $1 + \cos y$ at $y = 1$ is the same number: a little more
+than one (Figure~\ref{fig:fy}).
 
 \begin{figure}
   \centering
-  \pview[time=26.5, width=0.8]
-  \caption{The slice $x = 1$ and its tangent line: $\partial f / \partial y
-    (1, 1) = -\tfrac12$.}
+  \pview[time=331, width=0.8]
+  \caption{The slice $x = -1$ and its tangent line:
+    $\partial f / \partial y (-1, 1) = 1 + \cos 1 \approx 1.54$.}
   \label{fig:fy}
 \end{figure}
 
+Slopes of slices need a graph, and so a function with two inputs and one
+output. The idea behind them does not: a tiny step in one input, the change
+it causes in the output, and the ratio of the two as the step shrinks. That
+ratio still makes sense for functions with a hundred inputs or with vector
+outputs, where there is no graph to look at.
+
 \section{The tangent plane}\label{sec:plane}
-The green and red tangent lines both pass through $P$ and point in
+The two tangent lines at a point of the graph both pass through it and point in
 different directions, so together they determine a plane. Direction vectors
 for them are $(1, 0, f_x)$ and $(0, 1, f_y)$: one step in $x$ raises the
 height by $f_x$, one step in $y$ by $f_y$. The plane containing both is the
@@ -137,14 +153,7 @@ For the saddle at $(1, 1)$ the tangent plane is
 \begin{equation}\label{eq:saddle-plane}
   z = 1 + \tfrac12 (x - 1) - \tfrac12 (y - 1),
 \end{equation}
-the yellow plane of Figure~\ref{fig:plane}.
-
-\begin{figure}
-  \centering
-  \pview[time=33, width=0.8]
-  \caption{The tangent plane at $P$ contains both tangent lines.}
-  \label{fig:plane}
-\end{figure}
+which contains both of its tangent lines.
 
 How good is the approximation? Here we can compute the error exactly.
 Writing $x = 1 + u$ and $y = 1 + v$,
@@ -156,19 +165,10 @@ The error $\tfrac14(u^2 - v^2)$ is quadratic in the step: halve the
 distance to $P$ and the error shrinks by a factor of four. At $(1.2, 1.1)$,
 for instance, $f = 1.0575$ and $L = 1.05$, an error of $0.0075$. This is
 the precise sense in which the surface ``looks flat'' close to $P$, and it
-is what the camera shows when it dives towards the point
-(Figure~\ref{fig:zoom}): the surface hugs the plane, separating from it
-only far away. Notice also that the error vanishes when $u^2 = v^2$, so
+is what you would see zooming in on $P$: the surface hugs the plane,
+separating from it only far away. Notice also that the error vanishes when $u^2 = v^2$, so
 the saddle actually crosses its tangent plane along two lines through
 $P$, a feature no hill top or valley floor has.
-
-\begin{figure}
-  \centering
-  \pview[time=39.5, width=0.8]
-  \caption{Close to $P$ the graph and its tangent plane are hard to tell
-    apart.}
-  \label{fig:zoom}
-\end{figure}
 
 A caution: the mere existence of $f_x$ and $f_y$ at a point does not
 guarantee a tangent plane, since they only look along two lines. The
