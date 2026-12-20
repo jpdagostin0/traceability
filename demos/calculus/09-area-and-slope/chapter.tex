@@ -3,6 +3,11 @@
 % github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes
 % and narration.vtt is the video's captions retimed onto it.
 % CC BY-NC-SA 4.0, see demos/LICENSE.
+%
+% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}),
+% so the reader scrolls it into view while the scene plays that section; an
+% anchor right after a \section heading shows in the heading. Figure times are
+% scene seconds, checked against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -13,131 +18,461 @@
 \begin{document}
 \maketitle
 
-\section{Averaging infinitely many values}\label{sec:average}
-What is the average height of the arch $y = \sin x$ between $x = 0$ and
-$x = \pi$? For finitely many numbers, an average is a sum divided by a count.
-A function on an interval has infinitely many values, one for every $x$, so
-we cannot add them all; but we can sample. Cut $[0, \pi]$ into $N$ equal
-pieces, take the value at the midpoint $x_k$ of each piece and average:
-\begin{equation}\label{eq:sample}
-  \frac{1}{N} \sum_{k=1}^{N} \sin x_k .
-\end{equation}
-The scene samples the arch every $0.1$, then every $0.05$, and lays the
-heights side by side over the number of samples
-(Figure~\ref{fig:samples}). As $N$ grows the means settle down:
+\atsection{Opening quote}
+Gian-Carlo Rota once pointed out that saying mathematics consists of proving
+theorems is like saying a writer's job consists of writing sentences. The
+sentences are necessary, but the work is in what they are for. This chapter
+proves nothing new in the strict sense; its aim is a second way of
+\emph{seeing} the fundamental theorem.
+
+\section{The average of a continuous variable}\label{sec:question}
+\atsection{The average of a continuous variable}
+
+One common source of integrals is the problem of averaging a quantity that
+varies continuously. It is useful in its own right,
+
+\atsection{A new view of the fundamental theorem}
+and, more surprisingly, it gives a fresh explanation of why integrals and
+derivatives undo each other: why the area under one graph should have
+anything to do with the slope of another.
+
+\atsection{The average height of sin x}
+Our test case is the graph of $y = \sin x$ between $x = 0$ and $x = \pi$,
+half a period of the sine wave: a single arch rising from $0$ to $1$ at
+$x = \pi/2$ and falling back to $0$. What is the \emph{average height} of this
+arch over that interval?
+
+\begin{figure}
+  \centering
+  \pview[time=47, width=0.8]
+  \caption{The arch of $y = \sin x$ between $0$ and $\pi$. What is its average
+    height?}
+  \label{fig:arch}
+\end{figure}
+
+\atsection{Hours of daylight}
+The question is practical. Many cyclic phenomena follow sine waves. The
+number of hours of daylight as a function of the day of the year is one: in
+the scene it is modelled by
 \begin{equation*}
-  0.6533 \ (N = 4), \quad 0.6407 \ (N = 8), \quad 0.6376 \ (N = 16), \quad
-  0.6368 \ (N = 40).
+  12.4 + 2.7 \sin\bigl(2\pi x/365\bigr)
 \end{equation*}
-The value they approach is the natural definition of the average.
+hours on day $x$, oscillating between about $9.7$ and $15.1$ hours.
+
+\atsection{Solar panels}
+Someone planning solar panels wants to know how much sunlight to expect
+
+\atsection{Summer and winter months}
+over the summer half of the year compared with the winter half, and that is
+precisely the average of a sine function over half of its period.
 
 \begin{figure}
   \centering
-  \pview[time=165, width=0.6]
-  \caption{Thirty-one samples of $\sin x$, every $0.1$, added up over their
-    number.}
-  \label{fig:samples}
+  \pview[time=77, width=0.8]
+  \caption{Hours of daylight over a year follow a sine wave,
+    $12.4 + 2.7\sin(2\pi x/365)$; the summer and winter halves have different
+    average values.}
+  \label{fig:daylight}
 \end{figure}
 
-\section{From sums to an integral}\label{sec:integral}
-The key is to write $1/N$ in terms of the width of a piece,
-$dx = \pi/N$, so that $1/N = dx/\pi$:
-\begin{equation}\label{eq:sum-to-integral}
-  \frac{1}{N} \sum_{k=1}^{N} \sin x_k
-  = \frac{1}{\pi} \sum_{k=1}^{N} \sin(x_k)\,dx
-  \;\xrightarrow{\;N \to \infty\;}\;
-  \frac{1}{\pi} \int_0^{\pi} \sin x\,dx .
+\atsection{The constants}
+The daylight formula carries constants for the period, the amplitude and the
+offset. They change the arithmetic but not the method, so we work with the
+bare $\sin x$ on $[0, \pi]$. (Once the bare case is done, the constants are
+easy to put back; see the exercise at the end of
+Section~\ref{sec:compute}.)
+
+\section{From finite averages to an integral}\label{sec:finite}
+\atsection{The average of a continuous thing?}
+
+Still, ``the average of a continuous variable'' is a strange phrase.
+
+\atsection{The average of a finite set}
+An average normally belongs to finitely many numbers: add them up and divide
+by how many there are. The average of $3$, $5$ and $10$ is $18/3 = 6$.
+
+\atsection{Infinitely many values}
+Between $0$ and $\pi$, however, $\sin x$ takes infinitely many values, one for
+every $x$. Adding infinitely many numbers and dividing by infinity is not a
+calculation.
+
+\atsection{A continuum}
+This sensation is worth learning to recognise: wanting to add together
+infinitely many values attached to the points of a continuum, even though,
+taken literally, that makes no sense.
+
+\atsection{Use an integral, somehow}
+When it appears, an integral is almost always the answer. To find out how
+exactly, the reliable first step is to approximate the situation by a finite
+sum that \emph{does} make sense.
+
+\atsection{A finite sample}
+So sample the arch at finitely many evenly spaced points. In the scene the
+samples are $0.1$ apart: $x = 0.1, 0.2, \ldots, 3.1$, thirty-one points in all.
+For a finite sample the average is an honest calculation: add the thirty-one
+heights $\sin x$ and divide by thirty-one.
+
+\begin{figure}
+  \centering
+  \pview[time=166, width=0.8]
+  \caption{A finite sample: the heights of $\sin x$ every $0.1$, laid end to end
+    and added up, then divided by the number of samples.}
+  \label{fig:sample}
+\end{figure}
+
+\atsection{More sample points}
+If the average of all infinitely many heights means anything, it should be
+what these sample averages approach as the samples get denser. The scene
+halves the spacing to $0.05$, adding up sixty-two heights instead of
+thirty-one. More heights go into the sum, and the sample average should come
+closer to the true average.
+
+\atsection{Seems integral-ish}
+This already smells of the integral $\int_0^\pi \sin x\,dx$, even if the exact
+match is not clear yet.
+
+\atsection{Rectangles of width dx}
+Recall how that integral was set up. It also samples inputs spread along the
+interval, spaced $dx$ apart.
+
+\atsection{sin(x) times dx}
+But instead of adding the heights $\sin x$ and dividing by how many there
+are, it adds the products $\sin(x)\,dx$, the areas of thin rectangles. It
+adds up areas, not heights.
+
+\atsection{dx approaches 0}
+Strictly, the integral is not any one such sum but the value the sums
+approach as $dx \to 0$. Even so, it is easiest to reason with one concrete
+sum, with a definite $dx$ and a definite number of rectangles, and take the
+limit at the end.
+
+\begin{figure}
+  \centering
+  \pview[time=232, width=0.8]
+  \caption{The integral of $\sin x$ from $0$ to $\pi$: a sum of thin rectangles
+    of height $\sin x$ and width $dx$, approaching the area under the arch.}
+  \label{fig:rects}
+\end{figure}
+
+\atsection{Back to the average}
+The task is therefore to rewrite the sample average, the sum of heights
+divided by the number of samples, in terms of the spacing $dx$.
+
+\atsection{How many samples?}
+Suppose the spacing is $0.1$ and the samples run from $0$ to $\pi$. How many
+are there?
+
+\atsection{About pi over 0.1}
+Divide the length of the interval by the spacing: about $\pi/0.1 \approx
+31.4$. The true count has to be a whole number, $31$ in the scene, but for
+large samples rounding makes no difference to the limit.
+
+\atsection{pi over dx}
+In general, with spacing $dx$ the number of samples is about $\pi/dx$.
+
+\atsection{Distributing dx}
+Substituting this for the count,
+\begin{equation}\label{eq:rewrite}
+  \frac{\sin x_1 + \sin x_2 + \cdots + \sin x_N}{N}
+  \approx \frac{\sin x_1 + \cdots + \sin x_N}{\pi/dx}
+  = \frac{\sin(x_1)\,dx + \cdots + \sin(x_N)\,dx}{\pi} .
 \end{equation}
-The sum on the right is a Riemann sum, from the previous chapter. Each term
-$\sin(x_k)\,dx$ is a thin rectangle, and the sum approaches the area under
-the arch. So the average is the area divided by the width of the interval.
+Moving the $dx$ into the numerator and distributing it over the sum turns
+every term into $\sin(x)\,dx$, a thin rectangle's area. The numerator is
+exactly the kind of sum that defines an integral.
 
-\begin{quote}
-\textbf{Definition (average value).} The average of a continuous function
-$f$ on $[a, b]$ is
-\[
-  \bar f = \frac{1}{b - a} \int_a^b f(x)\,dx .
-\]
-Equivalently, $\bar f$ is the height of the rectangle on $[a, b]$ with the
-same area as the region under the graph.
-\end{quote}
-
-The area under the arch is $\int_0^\pi \sin x\,dx = [-\cos x]_0^\pi =
-1 - (-1) = 2$, so
+\atsection{The integral over pi}
+As the samples get denser, the numerator approaches $\int_0^\pi \sin x\,dx$,
+and the whole expression approaches
 \begin{equation}\label{eq:avg-sin}
-  \overline{\sin} = \frac{2}{\pi} \approx 0.6366 .
+  \text{average of } \sin x \text{ on } [0, \pi] =
+  \frac{1}{\pi}\int_0^\pi \sin x\,dx .
 \end{equation}
-In the scene the sum of the heights over $\pi/dx$ becomes the integral over
-$\pi$, the area divided by the width (Figure~\ref{fig:rectangle}). Note also how close the sample means came
-for modest $N$. Midpoint samples are accurate because the error over each
-piece is of second order in $dx$: for $N = 40$ the mean is off by only
-$1.6 \times 10^{-4}$.
+
+\atsection{Area over width}
+In words: \emph{the average height of the graph is its area divided by its
+width}. The units agree, and so does the picture: a rectangle on the same
+base with the same area as the region under the arch has exactly the average
+height.
 
 \begin{figure}
   \centering
-  \pview[time=332, width=0.6]
-  \caption{The average height of the arch is its area divided by its width
-    $\pi$.}
-  \label{fig:rectangle}
+  \pview[time=341, width=0.8]
+  \caption{The average height of the arch is the integral of $\sin x$ from $0$
+    to $\pi$ divided by $\pi$: area over width.}
+  \label{fig:area-width}
 \end{figure}
 
-\section{The average of slopes is the slope of the secant}\label{sec:slope}
-Now read the computation through the antiderivative $F(x) = -\cos x$, which
-the scene draws in green over the sine graph. The fundamental theorem rewrote the
-average as
-\begin{equation}\label{eq:secant}
-  \bar f = \frac{1}{b - a}\int_a^b f(x)\,dx = \frac{F(b) - F(a)}{b - a} ,
-\end{equation}
-and the right-hand side is the slope of the secant line through
-$(a, F(a))$ and $(b, F(b))$. For the arch, that is the line from $(0, -1)$
-to $(\pi, 1)$, of slope $2/\pi$.
+\textbf{Worked example.} With spacing $dx = 0.1$ the thirty-one heights
+$\sin(0.1), \sin(0.2), \ldots, \sin(3.1)$ add up to about $19.995$. Divided by
+the count $31$ this gives $0.6450$; divided by $\pi/dx \approx 31.42$ instead,
+as in \eqref{eq:rewrite}, it gives $0.6365$. With $dx = 0.05$ the sixty-two
+heights add up to $39.995$, giving $0.6451$ and $0.6365$. The second version
+is already within $0.0002$ of the limit $2/\pi \approx 0.6366$ found below;
+the first sits higher because the samples exclude both ends of the
+interval, where $\sin x$ is near zero, and that bias only fades slowly as the
+spacing shrinks. Both converge to the same value.
 
-Why should these agree? Because $f = F'$: the value of $\sin x$ at each
-point \emph{is} the slope of $-\cos x$ there. The yellow tangent line in the
-scene runs along the green graph, and its slope rises from 0 at $x = 0$ to 1
-at $x = \pi/2$ and falls back to 0 at $\pi$, exactly tracing the sine graph
-drawn along with it. Averaging $f$ therefore means averaging all the slopes of $F$ over the
-interval. And the average slope of a curve between two points is the slope
-of the line between them: a walk whose steepness averages $2/\pi$ over a
-horizontal distance $\pi$ climbs $\pi \cdot 2/\pi = 2$, the rise from $-1$
-to $1$.
+\section{Computing the average}\label{sec:compute}
+\atsection{Let's compute it}
 
-\begin{quote}
-\textbf{Two readings of one formula.} For $F' = f$,
-\[
-  \underbrace{\frac{1}{b - a}\int_a^b f(x)\,dx}_{\text{average height of } f}
-  \;=\;
-  \underbrace{\frac{F(b) - F(a)}{b - a}}_{\text{slope of the secant of } F} .
-\]
-\end{quote}
+Now compute \eqref{eq:avg-sin}.
 
-In the scene the red secant stays while the tangent sweeps from $0$ to $\pi$
-and back. Twice on the way its slope equals the average, $\sin x = 2/\pi$:
-at $x = \arcsin(2/\pi) \approx 0.690$ the tangent is parallel to the secant
-(Figure~\ref{fig:parallel}). The
-other such point is $\pi - 0.690 \approx 2.451$. That at least one such point
-always exists is the mean value theorem, which this picture makes plausible:
-a smooth curve cannot get from one end of a chord to the other without being
-parallel to the chord somewhere.
+\atsection{The antiderivative of sine}
+By the previous chapter, an integral is evaluated with an antiderivative: a
+function whose derivative is $\sin x$. The derivative of $\cos x$ is
+$-\sin x$, so negating it, $-\cos x$ has derivative $\sin x$. That is the
+antiderivative we want.
+
+\atsection{The slopes of minus cosine}
+A quick sanity check with the graph of $-\cos x$: at $x = 0$ it sits at its
+lowest point, $-1$, with slope $0$; its slope increases to a maximum of $1$
+at $x = \pi/2$; and it levels off again to slope $0$ at $x = \pi$, where it
+reaches $1$. The slope of $-\cos x$ at every point matches the height of the
+sine arch beneath it.
 
 \begin{figure}
   \centering
-  \pview[time=505.7, width=0.6]
-  \caption{Passing $x \approx 0.690$ the tangent of $-\cos x$ (yellow) is
-    parallel to the secant (red); both have slope $2/\pi$.}
+  \pview[time=396, width=0.8]
+  \caption{The graph of $-\cos x$ drawn with the sine wave, and a tangent line
+    sliding along it: its slope at each $x$ is the height $\sin x$.}
+  \label{fig:minus-cos}
+\end{figure}
+
+\atsection{Evaluating the integral}
+To evaluate $\int_0^\pi \sin x\,dx$, evaluate the antiderivative at the upper
+bound and subtract its value at the lower bound:
+
+\atsection{A change in height of 2}
+on the graph, that is the change in height of $-\cos x$ between $x = 0$ and
+$x = \pi$,
+\begin{equation*}
+  \int_0^\pi \sin x\,dx = (-\cos \pi) - (-\cos 0) = 1 - (-1) = 2 .
+\end{equation*}
+
+\atsection{The area is 2}
+The region under one arch of the sine wave has area exactly $2$, a pleasingly
+clean answer for a region bounded by a curve.
+
+\begin{figure}
+  \centering
+  \pview[time=428, width=0.8]
+  \caption{The rise of $-\cos x$ from $-1$ at $x = 0$ to $1$ at $x = \pi$ is
+    $2$, so the area under the sine arch is $2$.}
+  \label{fig:area-two}
+\end{figure}
+
+\atsection{Dividing by pi}
+Dividing by the width,
+\begin{equation*}
+  \text{average of } \sin x \text{ on } [0, \pi] = \frac{2}{\pi} \approx 0.64 .
+\end{equation*}
+So the arch, whose height ranges from $0$ to $1$, has an average height a
+little under two-thirds.
+
+\pgproblem{average-of-square}
+
+\begin{exercise}
+Put the constants back. Over the summer half of the year the daylight model
+$12.4 + 2.7\sin(2\pi x/365)$ runs through one arch of its sine wave above
+$12.4$. What is the average number of hours of daylight over that half
+year? And over the winter half?
+\begin{hint}
+Averages respect constants: the average of $c + k\,g$ is $c + k$ times the
+average of $g$. Stretching the input horizontally does not change the average
+height of an arch.
+\end{hint}
+\begin{solution}
+The summer half is one arch of $\sin$, stretched horizontally, so its average
+is $2/\pi$. The average daylight is $12.4 + 2.7 \cdot 2/\pi \approx 12.4 +
+1.72 = 14.12$ hours. In the winter half the sine is an upside-down arch with
+average $-2/\pi$, giving $12.4 - 1.72 \approx 10.68$ hours.
+\end{solution}
+\end{exercise}
+
+\section{Average height is average slope}\label{sec:slope}
+\atsection{A fraction of the antiderivative}
+
+Here is the promised second view of the fundamental theorem. Look at how the
+answer $2/\pi$ arose: it is the change in the antiderivative $-\cos x$ across
+the interval, divided by the length of the interval,
+\begin{equation*}
+  \frac{(-\cos \pi) - (-\cos 0)}{\pi - 0} = \frac{2}{\pi} .
+\end{equation*}
+
+\atsection{Rise over run}
+That fraction is a rise over a run: the slope of the straight line joining
+the point $(0, -1)$ on the graph of $-\cos x$ to the point $(\pi, 1)$.
+
+\begin{figure}
+  \centering
+  \pview[time=490, width=0.8]
+  \caption{The secant line of $-\cos x$ from $(0, -1)$ to $(\pi, 1)$: rise $2$
+    over run $\pi$, slope $2/\pi$, the average of $\sin x$.}
+  \label{fig:secant}
+\end{figure}
+
+\atsection{Sine is the slope of minus cosine}
+Why should a slope between two points be an average of $\sin x$? Because
+$\sin x$, by definition of the antiderivative, \emph{is} the slope of
+$-\cos x$ at each point.
+
+\atsection{The average tangent slope}
+So the average value of $\sin x$ on $[0, \pi]$ is the average of the slopes
+of all the tangent lines to $-\cos x$ between $0$ and $\pi$. Seen that way,
+the result is natural: the average slope of a curve over all its points in a
+range ought to be the overall slope from the start point to the end point. A
+road whose gradient averages $2/\pi$ over a horizontal distance $\pi$ climbs
+$\pi \cdot 2/\pi = 2$ in total, exactly the rise from $-1$ to $1$.
+
+As the tangent line sweeps along the curve its slope rises from $0$ to $1$ and
+falls back to $0$. Twice on the way it is exactly parallel to the secant,
+where $\sin x = 2/\pi$: at $x = \arcsin(2/\pi) \approx 0.690$ and at
+$x = \pi - 0.690 \approx 2.451$. That a smooth curve must be parallel to each
+of its chords somewhere is the \emph{mean value theorem}; this picture makes
+it believable.
+
+\begin{figure}
+  \centering
+  \pview[time=505.7, width=0.8]
+  \caption{Passing $x \approx 0.690$, the tangent to $-\cos x$ is parallel to
+    the secant: both have slope $2/\pi$.}
   \label{fig:parallel}
 \end{figure}
 
-This is the sense in which area and slope belong together. Integrals add up
-infinitely many small contributions $f(x)\,dx$; if each contribution is the
-rise of $F$ over a step $dx$, the sum of all the rises is the total rise
-$F(b) - F(a)$. Differentiating and integrating are the same relation read in
-two directions.
-
-\section*{Exercises}
-\pgproblem{average-of-square}
-\pgproblem{average-of-exp}
 \pgproblem{average-of-sine}
+
+\section{Any function}\label{sec:general}
+\atsection{The average of any function}
+
+To digest this, carry it out for a general function.
+
+\atsection{The integral over the width}
+For any $f$ on an interval $[a, b]$, the average value is the integral of $f$
+over the interval divided by the width:
+
+\begin{quote}
+\textbf{Definition (average value).} The average of a continuous function $f$
+on $[a, b]$ is
+\begin{equation}\label{eq:avg}
+  \bar f = \frac{1}{b - a}\int_a^b f(x)\,dx .
+\end{equation}
+\end{quote}
+
+\atsection{Signed area}
+Read it as the area under the graph divided by the width, with one caveat:
+the integral is a \emph{signed} area, so parts of the graph below the axis
+count negatively and pull the average down. In the scene,
+$f(x) = 0.09(x + 1)(x - 4)(x - 8)$ on $[1, 6]$ is positive up to $x = 4$ and
+negative after it. The positive part has area about $7.09$, the negative part
+about $3.00$, so $\int_1^6 f(x)\,dx \approx 4.09$ and $\bar f \approx 4.09/5
+\approx 0.82$.
+
+\begin{figure}
+  \centering
+  \pview[time=568, width=0.8]
+  \caption{A general $f$ on $[a, b]$: its average is the signed area under the
+    graph divided by $b - a$; area below the axis counts negative.}
+  \label{fig:general}
+\end{figure}
+
+\atsection{Samples spaced by dx}
+It helps to recall once more why this matches the everyday average. Sample
+points spaced $dx$ apart number about $(b - a)/dx$. Adding the values $f(x)$
+at the samples and dividing by that count is the same as adding the products
+$f(x)\,dx$ and dividing by $b - a$.
+
+\atsection{Finer samples}
+The integral differs from that only in letting $dx \to 0$, which corresponds
+to denser and denser samples, each a better approximation of the true
+average.
+
+\atsection{The antiderivative F}
+To evaluate the integral, find an antiderivative $F$ of $f$, a function with
+$F' = f$.
+
+\atsection{F(b) minus F(a)}
+The integral is $F(b) - F(a)$, the change in height of the graph of $F$
+between the two bounds.
+
+\begin{figure}
+  \centering
+  \pview[time=631, width=0.8]
+  \caption{The antiderivative $F$ of the general $f$, drawn through $0$ at the
+    lower bound: the integral is its change in height $F(b) - F(a)$.}
+  \label{fig:general-F}
+\end{figure}
+
+\atsection{Any constant will do}
+The scene draws the antiderivative that passes through $0$ at $x = a$, which
+is convenient but not necessary: shifting it up or down by any constant gives
+another valid antiderivative, and the change in height is the same.
+
+\atsection{Over b minus a}
+Dividing by the change in $x$,
+\begin{equation}\label{eq:two-readings}
+  \underbrace{\frac{1}{b - a}\int_a^b f(x)\,dx}_{\text{average height of } f}
+  \;=\;
+  \underbrace{\frac{F(b) - F(a)}{b - a}}_{\text{slope of the secant of } F} .
+\end{equation}
+
+\atsection{The slope between the endpoints}
+The average of $f$ is the slope of the graph of $F$ between the two endpoints.
+
+\atsection{Tangent slopes}
+And it should be, because $f(x)$ is the slope of the tangent to the graph of
+$F$ at each point; that is what $F' = f$ means. Averaging $f$ is averaging
+tangent slopes, and averaging tangent slopes gives the slope of the chord.
+For the example above, $F(6) - F(1) \approx 4.09$ over a run of $5$ gives the
+same $0.82$.
+
+\begin{figure}
+  \centering
+  \pview[time=683, width=0.8]
+  \caption{The secant of $F$ between $a$ and $b$, and tangent lines along $F$:
+    the average tangent slope equals the secant's slope.}
+  \label{fig:tangents}
+\end{figure}
+
+\pgproblem{average-of-exp}
+
+\atsection{Last video}
+So why do antiderivatives solve integrals? The previous chapter's argument,
+the sliver of area $f(x)\,dx$ added when the right end moves, remains the
+most direct intuition.
+
+\atsection{Comparing endpoints}
+This chapter adds a second one. Recast the problem of averaging a
+continuously varying quantity as the problem of averaging the slopes of many
+tangent lines, and the answer can be read off by comparing the two
+endpoints, without tallying up all the points in between.
+
 \pgproblem{average-velocity}
+
+\section{A second integral sensation}\label{sec:sensation}
+\atsection{A second integral sensation}
+
+The previous chapter named one feeling that should make you reach for an
+integral: a problem that can be approximated by cutting it into many small
+pieces and adding them up. Here is a second. Whenever an idea is clear in a
+finite setting and involves adding up several values, as an average of a
+list of numbers does, and you want to extend it to a continuous range of
+values, try phrasing it as an integral. The pattern comes up constantly,
+especially in probability, where averages over continuous ranges are called
+expected values.
+
+\begin{exercise}
+A rod $2$ metres long is heated so that the temperature at distance $x$ from
+one end is $T(x) = 20 + 15x^2$ degrees. What is the average temperature of the
+rod? Is it the temperature at the midpoint?
+\begin{hint}
+An antiderivative of $20 + 15x^2$ is $20x + 5x^3$.
+\end{hint}
+\begin{solution}
+$\bar T = \frac12 \int_0^2 (20 + 15x^2)\,dx = \frac12\bigl(40 + 40\bigr) =
+40$ degrees. The midpoint temperature is $T(1) = 35$, lower: the graph curves
+upwards, so the hot end pulls the average above the midpoint value.
+\end{solution}
+\end{exercise}
 
 \end{document}
