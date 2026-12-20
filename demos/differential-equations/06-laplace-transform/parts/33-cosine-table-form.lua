@@ -34,6 +34,12 @@ return function(scene)
     new[i]:move_to(old[i])
   end
   new[1]:scale(1.25, { about_edge = m.RIGHT })
+  -- With omega the split integral is wider than the frame's right edge
+  -- allows (it ran to x = 7.1): shrink it from its left end to fit.
+  local limit = m.FRAME_WIDTH / 2 - m.MED_SMALL_BUFF
+  local width = new[3]:get_width()
+  local room = limit - new[3]:get_left()[1]
+  if width > 0 and room < width then new[3]:scale(room / width, { about_edge = m.LEFT }) end
   for i = 1, 4 do anims[#anims + 1] = m.ReplacementTransform(old[i], new[i]) end
   local orect = m.SurroundingRectangle(new[1], { color = m.PINK, stroke_width = 2 })
   scene:play(m.Create(orect), anims[1])
