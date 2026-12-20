@@ -6,10 +6,29 @@ local sqrt, atan2, floor, abs, min, max, PI = math.sqrt, math.atan2, math.floor,
 local FONT_UNIT, tovec, rgb, Mobject, class, current = I.FONT_UNIT, I.tovec, I.rgb, I.Mobject, I.class, I.current
 local new_mobject, touch, VMobject, vmobject = I.new_mobject, I.touch, I.VMobject, I.vmobject
 
+--- Settings shared by every mobject made after they change (manimgl's
+--- `manim_config`). `font_size_for_unit_height` (nil) switches font sizes
+--- from the 2015-2019 manim's (font 48 = 2/3 unit per em) to manimgl's: a
+--- "0" is one unit tall at that font size (manimgl's default is 144, so the
+--- 2020+ videos' text is 3/4 the size of the older videos' at the same
+--- `font_size`). Set it once at the top of a scene.
+M.config = M.config or {}
+
+-- The height of the ink of a "0" per em of the TeX font (Computer Modern).
+local ZERO_EM = 0.666
+
+--- World units per em per point of font size, as `M.config` says.
+local function font_unit()
+  local f = M.config.font_size_for_unit_height
+  if f then return 1 / (f * ZERO_EM) end
+  return FONT_UNIT
+end
+I.font_unit = font_unit
+
 --- Text with inline TeX (`$...$`), drawn with `pl:text`.
 function M.Text(text, opts)
   opts = opts or {}
-  local size = (opts.font_size or 48) * FONT_UNIT
+  local size = (opts.font_size or 48) * font_unit()
   local w, h = pipeline.text.measure(text, size)
   w, h = max(w, 1e-3), max(h, 1e-3)
   local color = rgb(opts.color or M.WHITE)
@@ -350,7 +369,7 @@ local function tex_parts(strings, opts, text_mode)
     end
   end
   if has_align then env = 'aligned' elseif has_break then env = 'gathered' end
-  local size = (opts.font_size or 48) * FONT_UNIT
+  local size = (opts.font_size or 48) * font_unit()
   local whole = compose(parts, true, env, opts.display)
   local X0, Y0, X1, Y1 = pipeline.text.bounds(whole, size)
   local cx, cy = (X0 + X1) / 2, (Y0 + Y1) / 2

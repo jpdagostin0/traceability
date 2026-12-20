@@ -2465,6 +2465,11 @@ function FourierCirclesScene:run_one_cycle() end
 ---@return manim.FourierCirclesScene
 function m.FourierCirclesScene(scene, opts) end
 
+---Settings for mobjects made after they change (manimgl's `manim_config`).
+---@class manim.Config
+---@field font_size_for_unit_height? number manimgl's font sizes: a "0" is one unit tall at this size (144 in manimgl; nil keeps the 2015-2019 manim sizes, 3/4 of which manimgl's are)
+m.config = {}
+
 ---The base of every mobject, for adding methods.
 m.Mobject = Mobject
 
