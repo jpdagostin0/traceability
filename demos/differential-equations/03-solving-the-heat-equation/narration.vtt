@@ -1,49 +1,61 @@
 WEBVTT
 
-00:00.300 --> 00:02.800
-Two cosine heat waves on a rod.
+00:03.600 --> 00:08.240
+We last left off studying the heat equation in the one-dimensional case of a rod.
 
-00:02.900 --> 00:06.700
-Each one's curvature is minus k squared times the wave itself.
+00:08.800 --> 00:13.680
+The question is how the temperature distribution along such a rod will tend to change over time.
 
-00:06.900 --> 00:10.200
-So the red arrows point inward; the waves shrink.
+00:14.360 --> 00:17.480
+This gave us a nice first example for a partial differential equation.
 
-00:10.300 --> 00:12.000
-Yellow fades four times faster.
+00:18.060 --> 00:27.540
+It told us that the rate at which the temperature at a given point changes over time depends on the second derivative of that temperature at that point with respect to space.
 
-00:12.200 --> 00:16.500
-Insulate the ends: no heat leaves, so the slope there is zero.
+00:28.000 --> 00:30.420
+Where there's curvature in space, there's change in time.
 
-00:16.800 --> 00:21.800
-Dashed grey keeps its ends pinned. The orange rod flattens its ends at once.
+00:31.180 --> 00:33.674
+Here we're going to look at how to solve that equation.
 
-00:22.000 --> 00:24.800
-It settles at the average, two over pi.
+00:33.940 --> 00:37.660
+Actually, it's a little misleading to refer to all of this as solving an equation.
 
-00:25.300 --> 00:29.500
-Tilt the view: position across, time going back, temperature up.
+00:38.120 --> 00:45.000
+The PDE itself only describes one out of three constraints that our temperature function must satisfy if it's going to accurately describe heat flow.
 
-00:29.700 --> 00:32.200
-The blue wave decays over time.
+00:45.640 --> 00:55.520
+It must also satisfy certain boundary conditions, which is something we'll talk about momentarily, and a certain initial condition, that is, you don't get to choose how it looks at time t equals zero.
 
-00:32.300 --> 00:35.900
-In yellow, cosine of three x decays nine times faster.
+00:57.240 --> 01:00.600
+These added constraints are really where all of the challenge lies.
 
-00:36.000 --> 00:39.500
-The equation is linear, so their sum solves it too.
+01:01.260 --> 01:08.445
+There is a vast ocean of functions solving the PDE, in the sense that when you take their partial derivatives the thing is going to be equal,
 
-00:39.700 --> 00:41.800
-The green sum quickly smooths out.
+01:08.445 --> 01:12.240
+and a sizable subset of that ocean satisfies the right boundary conditions.
 
-00:42.300 --> 00:46.000
-A hot rod pressed against a cold one: a step.
+01:12.760 --> 01:23.300
+When Joseph Fourier solved this problem in 1822, his key contribution was to gain control of this ocean, turning all of the right knobs and dials, so as to be able to select from it the
 
-00:46.200 --> 00:51.000
-Add cosines one by one, and the yellow sum closes in on the step.
+01:23.300 --> 01:26.360
+particular solution fitting a given initial condition.
 
-00:51.600 --> 00:55.200
-Now let each wave decay at its own rate.
+01:27.620 --> 01:31.800
+We can think of his solution as being broken down into three fundamental observations.
 
-00:55.600 --> 00:59.400
-High frequencies vanish first, and the rod smooths out.
+01:32.440 --> 01:32.720
+1.
+
+01:33.100 --> 01:36.120
+Certain sine waves offer a really simple solution to this equation.
+
+01:36.880 --> 01:37.152
+2.
+
+01:37.580 --> 01:42.000
+If you know multiple solutions, the sum of these functions is also a solution.
+
+01:42.580 --> 01:47.380
+And number three, Most surprisingly, any function can be expressed as a sum of sine waves.

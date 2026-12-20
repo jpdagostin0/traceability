@@ -21,6 +21,14 @@
     {
       "file": "_2019/diffyq/part3/staging.py",
       "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part3/staging.py"
+    },
+    {
+      "file": "_2019/diffyq/part3/pi_creature_scenes.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part3/pi_creature_scenes.py"
+    },
+    {
+      "file": "_2019/diffyq/part2/heat_equation.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part2/heat_equation.py"
     }
   ],
   "video": {
@@ -29,5 +37,6 @@
   },
   "thumbnail": {
     "time": 40
-  }
+  },
+  "narration": "video"
 }
