@@ -1093,6 +1093,12 @@ function m.matrix3(matrix) end
 ---@param places? integer
 ---@return string
 function m.format_number(v, places) end
+---`v` as Python's str() printed it in manim's matrices: at most 12
+---significant digits, `0.5` (not `0.50`); `float` keeps `.0` on whole numbers.
+---@param v number
+---@param float? boolean
+---@return string
+function m.py_str(v, float) end
 
 ---@type manim.RateFunc
 function m.linear(t) end
@@ -1300,8 +1306,10 @@ function m.TexText(...) end
 ---`get_part_by_tex`, `set_color_by_tex`, transforms between parts. Parts may
 ---split a group as manim's do (`'{dA', '\\over', 'dx}'`); `\\\\`, `&` and
 ---`\\over` at a part's top level are layout, and a part starting with `^`/`_`
----is that script. `display = true` typesets in display style, as manim's
----align* does (full-size fractions and integrals).
+---is that script. Typeset in display style, as every manim version's
+---align* template does (full-size fractions, limits under sums);
+---`display = false` (or `m.config.tex_display = false`) typesets inline.
+---`m.TexText`'s `$...$` math stays inline, as in manim's TextMobject.
 ---@param ... string|manim.TexOpts
 ---@return manim.Mobject
 function m.Tex(...) end
@@ -1320,6 +1328,7 @@ function m.MathTex(...) end
 ---@field add_background_rectangles_to_entries? boolean
 ---@field include_background_rectangle? boolean
 ---@field font_size? number Scales the whole matrix from font size 48 (port extension).
+---@field numpy_floats? boolean Numbers print as `str()` of numpy's array (true): one non-integer entry makes every entry a float (`0.0`, `-1.5`, `2.0`), as manim's Matrix did through 2021; false prints each number on its own (2022+ manimgl).
 
 ---A matrix: `mob[1]` the entries, `mob[2]` the brackets.
 ---@class manim.Matrix: manim.Mobject
@@ -1860,7 +1869,7 @@ function TeacherStudents:get_students() end
 ---@return manim.Mobject
 function TeacherStudents:get_pi_creatures() end
 ---@param scene manim.Scene
----@param opts? { height?: number, student_colors?: manim.Color[], teacher_color?: manim.Color, student_scale_factor?: number }
+---@param opts? { height?: number, student_colors?: manim.Color[], teacher_color?: manim.Color, student_scale_factor?: number, background_color?: manim.Color|false }
 ---@return manim.TeacherStudents
 function m.TeacherStudents(scene, opts) end
 ---Where the teacher holds things up: above the teacher's upper left.
@@ -2011,6 +2020,16 @@ function m.ScreenRectangle(opts) end
 ---@param opts? manim.StyleOpts
 ---@return manim.Mobject
 function m.FullScreenRectangle(opts) end
+---@class manim.Screen: manim.Mobject
+---@field frame manim.Mobject The outline with its black backing.
+---@field content manim.Mobject What the screen shows.
+---A ScreenRectangle with what the video shows in it, not an empty frame:
+---`content` (a mobject, or a function returning one, built for a 4-unit
+---screen) scaled to fit inside `buff` (0.2) and centred, or else a title card
+---naming the referenced video (play icon, `title`, `subtitle`).
+---@param opts? manim.StyleOpts|{ height?: number, aspect_ratio?: number, content?: manim.Mobject|fun(): manim.Mobject, title?: string, subtitle?: string, buff?: number, title_color?: manim.Color, icon_color?: manim.Color }
+---@return manim.Screen
+function m.Screen(opts) end
 ---Plays 3b1b's opening quote: the quote fades in, then the author is written.
 ---@param scene manim.Scene
 ---@param config { quote: string[], quote_arg_separator?: string, highlighted_quote_terms?: table<string, manim.Color>, author: string, run_time?: number, wait?: number, font_size?: number }
@@ -2499,6 +2518,8 @@ function m.FourierCirclesScene(scene, opts) end
 ---Settings for mobjects made after they change (manimgl's `manim_config`).
 ---@class manim.Config
 ---@field font_size_for_unit_height? number The font size at which a "0" is one unit tall (nil = 144, manimgl's, which the 2015-2019 videos' TeX matches too)
+---@field tex_display? boolean `m.Tex` in display style (nil = true: every manim version's align*)
+---@field teacher_students_background? manim.Color TeacherStudentsScene's frame colour (nil = none, black: before December 2019; 2020+ videos use GREY_E)
 m.config = {}
 
 ---The base of every mobject, for adding methods.
