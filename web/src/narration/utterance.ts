@@ -7,8 +7,8 @@
 // own and joins sentences with a short silence.
 import type { NarrationCue } from './vtt';
 
-/** Seconds of silence between sentences of one utterance at speed 1 (Piper's own default is 0.2). */
-export const sentenceSilence = 0.3;
+/** Seconds of silence between sentences of one utterance at speed 1, as Piper adds (its own edges add about 0.15 s). */
+export const sentenceSilence = 0.2;
 
 /** Cues spoken together: indices `first..last` of the narration's cues. */
 export interface Utterance {

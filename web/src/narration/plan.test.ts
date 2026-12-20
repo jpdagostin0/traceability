@@ -52,18 +52,18 @@ describe('planNarration', () => {
       { first: 0, last: 1, duration: 4.5, marks: [0, 2.5] },
       { first: 2, last: 2, duration: 1, marks: [0] },
     ];
-    const plan = planNarration(split, spoken, 0, 10, 0.35);
+    const plan = planNarration(split, spoken, 0, 10, 0.25);
     // The voice is on "one two," until 3.5: the scene waits half a second at 3.
     expect(plan.holds).toEqual([{ at: 3, length: 0.5 }]);
     // "four." would start at 5.5, right where the voice stops: it waits for the pause.
     expect(plan.voices).toEqual([
       { index: 0, videoStart: 1 },
-      { index: 1, videoStart: 5.85 },
+      { index: 1, videoStart: 5.75 },
     ]);
     expect(videoCues(plan)).toEqual([
       { start: 1, end: 3.5, text: 'one two,' },
       { start: 3.5, end: 5.5, text: 'three.' },
-      { start: 5.85, end: 7.5, text: 'four.' },
+      { start: 5.75, end: 7.5, text: 'four.' },
     ]);
     expect(plan.duration).toBe(10.5);
   });

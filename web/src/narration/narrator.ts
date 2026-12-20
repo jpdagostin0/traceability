@@ -42,7 +42,7 @@ export interface AudioOut<S extends Speech> {
  * ran past its cue and the next cue starts right away, the next waits this
  * long, as a speaker pauses between sentences.
  */
-export const utterancePause = 0.35;
+export const utterancePause = 0.25;
 /** Seconds before its start an utterance's speech is scheduled. */
 const scheduleAhead = 0.1;
 /** Utterances synthesised ahead of the next one to speak. */

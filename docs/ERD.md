@@ -1184,8 +1184,9 @@ disabled), quality preset and "Include annotations".
   splits the text at clause marks itself, phonemises each clause and puts its
   mark (`,` `.` `?` `!` `:` `;`) back as a phoneme, the model's cue for
   pauses and intonation; each sentence is one model run (BOS, phonemes each
-  followed by the pad, EOS) and sentences are joined with 0.3 s of silence
-  (divided by the speed; Piper's default is 0.2 s). Inference scales are the
+  followed by the pad, EOS) and sentences are joined with 0.2 s of silence
+  (divided by the speed), as Piper does; with the model's own edges a
+  sentence pause measures about 0.4 s. Inference scales are the
   voice's own (`noise_scale` 0.333, `length_scale` 1, `noise_w` 0.333, as
   Piper uses them). The model runs on
   `onnxruntime-web/jspi` with the WebGPU execution provider when the browser
@@ -1235,7 +1236,7 @@ disabled), quality preset and "Include annotations".
   narrator synthesises the next utterance and the two after it ahead of the
   playhead and schedules one on the Web Audio clock when the playhead is
   within 0.1 s of its first cue's start, at `audio.now() + (start - time)`,
-  but at least `utterancePause` (0.35 s, divided by the speed) after the
+  but at least `utterancePause` (0.25 s, divided by the speed; about 0.4 s of silence with the model's edges) after the
   previous voice ended, so sentences keep a pause when a voice ran past its
   cue. While it speaks, the subtitle is the cue the voice is on (by
   `marks`; an `AudioOut.wake` alarm advances it while the engine's clock
