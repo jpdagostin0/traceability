@@ -49,6 +49,9 @@ function pipeline.conf(t)
     .. 'separates into an exploded view with numbered callouts.'
   t.timeline.duration = DURATION
   t.surface.segments = { 32, 8 }
+  -- Keep the reader pane's width (672 x 920) whole in narrower panes, which
+  -- otherwise cropped the arms and props at the sides.
+  t.view.frameAspect = 0.73
   local s = stepStart
   t.camera = {
     key(0, { 0, 3, 0 }, 0.6, 0.45, 48),
