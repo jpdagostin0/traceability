@@ -19,7 +19,7 @@ return function(scene)
   end
   screens:arrange(m.RIGHT, 0.75)
   screens:move_to(0.5 * m.DOWN)
-  local arrow = m.CurvedArrow(screens[1]:get_top(), screens[2]:get_top(), { angle = -0.4 * math.pi })
+  local arrow = m.CurvedArrow(screens[1]:get_top(), screens[2]:get_top(), { buff = 0.25, angle = -0.4 * math.pi })
   local words = m.Text('These necessarily imply'):next_to(arrow, m.UP)
   scene:add(screens)
   scene:wait()

@@ -150,8 +150,8 @@ return function(scene)
   -- Arrows
   local int_box = m.SurroundingRectangle(body, { color = m.BLUE, stroke_width = 2 })
   local arc = -0.5 * math.pi
-  local low_arrow = m.CurvedArrow(answer_box:get_bottom(), int_box:get_bottom(), { angle = arc })
-  local top_arrow = m.CurvedArrow(int_box:get_top(), answer_box:get_top(), { angle = arc })
+  local low_arrow = m.CurvedArrow(answer_box:get_bottom(), int_box:get_bottom(), { buff = 0.25, angle = arc })
+  local top_arrow = m.CurvedArrow(int_box:get_top(), answer_box:get_top(), { buff = 0.25, angle = arc })
   local low_words = m.Text('Derivative', { font_size = 30 }):next_to(low_arrow, m.DOWN, m.MED_SMALL_BUFF)
   local top_words = m.Text('Antiderivative', { font_size = 30 }):next_to(top_arrow, m.UP, m.MED_SMALL_BUFF)
   scene:play(

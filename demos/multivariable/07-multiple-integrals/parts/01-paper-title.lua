@@ -18,11 +18,9 @@ return function(scene)
   title:to_corner(m.UL)
   scene:play(m.Write(title, { run_time = 3, lag_ratio = 0.1 }))
   scene:wait()
-  -- FlashUnder: a flash along the underline.
-  local under = m.Line(part:get_corner(m.DL), part:get_corner(m.DR)):shift(0.1 * m.DOWN)
   scene:play(
     m.ApplyMethod(part, function(p) p:set_color(m.BLUE) end),
-    m.ShowPassingFlash(under, { time_width = 1.5, run_time = 2, color = m.BLUE })
+    m.FlashUnder(part, { time_width = 1.5, run_time = 2, color = m.BLUE })
   )
   scene:wait()
 end

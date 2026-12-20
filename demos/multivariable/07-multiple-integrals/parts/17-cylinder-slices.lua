@@ -121,7 +121,7 @@ return function(scene)
   scene:section('Plug in r', { source = 361 })
   local r_label_rect = m.SurroundingRectangle(labels[3], { buff = m.SMALL_BUFF, color = m.RED, stroke_width = 2 })
   local arrow_end = axes:c2p(-3, 3, 0) + 3.2 * m.LEFT + 0.25 * m.UP
-  local arrow = m.CurvedArrow(r_label_rect:get_top(), arrow_end, { angle = 45 * m.DEGREES, color = m.RED })
+  local arrow = m.CurvedArrow(r_label_rect, arrow_end, { buff = 0.25, angle = 45 * m.DEGREES, color = m.RED })
   scene:play(m.Create(r_label_rect))
   scene:play(m.Create(arrow))
   scene:wait()

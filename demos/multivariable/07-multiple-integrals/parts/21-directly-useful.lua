@@ -22,7 +22,7 @@ return function(scene)
   rects:to_edge(m.DOWN, 1.5)
   for i = 1, 2 do rects[i][2]:move_to(rects[i][1]) end
   scene:add(rects)
-  local arrow = m.CurvedArrow(rects[2]:get_top(), rects[1]:get_top(), { angle = 0.5 * math.pi })
+  local arrow = m.CurvedArrow(rects[2]:get_top(), rects[1]:get_top(), { buff = 0.25, angle = 0.5 * math.pi })
   local words = m.Text('Directly useful')
   words:next_to(arrow, m.UP)
   scene:play(m.Create(arrow), m.FadeIn(words, { lag_ratio = 0.1 }))

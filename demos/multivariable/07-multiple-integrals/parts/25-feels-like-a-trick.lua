@@ -21,7 +21,7 @@ return function(scene)
   scene:add(screen)
   local arrows = {}
   for i, w in ipairs(words) do
-    arrows[i] = m.CurvedArrow(w:get_right(), screen:get_top(), { angle = -0.3 * math.pi })
+    arrows[i] = m.CurvedArrow(w:get_right(), screen:get_top(), { buff = 0.25, angle = -0.3 * math.pi })
   end
   scene:play(m.Write(words[1], { run_time = 1 }), m.Create(arrows[1]))
   scene:wait(2)
