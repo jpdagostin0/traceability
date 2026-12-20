@@ -43,7 +43,7 @@ fn tex_text_keeps_text_macros() {
     "#);
     assert_eq!(logs[0], "true\ttrue");
     assert_eq!(logs[1], "true\ttrue");
-    assert_eq!(logs[2], "a \\foo b");
+    assert_eq!(logs[2], "$\\text{a $\\backslash$foo b}$");
     assert_eq!(logs[3], "true");
 }
 
@@ -56,4 +56,19 @@ fn hidden_parts_hide_their_own_colours() {
     "#);
     assert_eq!(logs[0], "true\ttrue");
     assert_eq!(logs[1], "true\ttrue");
+}
+
+/// LaTeX text mode: `\dots`, accents and spaces are TeX, a part that is
+/// only a space keeps it ("Compute the matrix e^{At}", not "matrixe^{At}").
+#[test]
+fn tex_text_is_latex_text_mode() {
+    let logs = run(r#"
+        print(m.TexText('\\dots').text)
+        print(m.TexText([[Schr\"odinger, L'H\^{o}pital, a\,b]]).text)
+        local t = m.TexText('Compute the', ' ', '$e^{At}$')
+        print(t[3].text:find('}\\ \\textcolor', 1, true) ~= nil)
+    "#);
+    assert_eq!(logs[0], "$\\text{\\ldots{}}$");
+    assert_eq!(logs[1], "$\\text{Schr\\\"odinger, L'H\\^{o}pital, a\\,b}$");
+    assert_eq!(logs[2], "true");
 }

@@ -193,6 +193,7 @@ fn text_becomes_tex() {
     assert_eq!(text::to_tex("50% & #1_a"), "\\text{50\\% \\& \\#1\\_a}");
     assert_eq!(text::to_tex("costs \\$5"), "\\text{costs \\$5}");
     assert_eq!(text::to_tex("$x"), "\\text{\\$x}");
+    assert_eq!(text::to_tex("a\\b"), "\\text{a$\\backslash$b}");
 }
 
 #[test]

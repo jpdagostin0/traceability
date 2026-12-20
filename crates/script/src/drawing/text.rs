@@ -76,7 +76,8 @@ pub fn to_tex(text: &str) -> String {
             tex.push_str("\\text{");
             for c in run.chars() {
                 match c {
-                    '\\' => tex.push_str("\\textbackslash "),
+                    // MathJax's text mode has no `\textbackslash`.
+                    '\\' => tex.push_str("$\\backslash$"),
                     '{' | '}' | '#' | '%' | '&' | '_' | '$' => {
                         tex.push('\\');
                         tex.push(c);

@@ -53,23 +53,50 @@ end
 -- so the part's place) is the whole expression's, the ink only the part's.
 
 -- Text-mode macros TexText keeps (MathJax's textmacros typesets them inside
--- `\\text{...}`); every other backslash is a literal one.
+-- `\\text{...}`) with their braced arguments.
 local TEXT_MACROS = {
   textcolor = true, color = true, textbf = true, textit = true, emph = true, underline = true,
   textrm = true, textsf = true, texttt = true,
 }
 
+-- Text-mode symbols textmacros lacks, as TeX it typesets (LaTeX's `\\dots`
+-- is an ellipsis; MathJax drew an error bar).
+local TEXT_SYMBOLS = {
+  dots = '\\ldots{}', ldots = '\\ldots{}', textellipsis = '\\ldots{}', textbackslash = '$\\backslash$',
+  quad = '\\quad{}', qquad = '\\qquad{}',
+}
+
+-- Accents (`\\"o`, `\\^{o}`) and spaces (`\\,`, `\\ `) textmacros has.
+local TEXT_ACCENTS, TEXT_SPACES = '[\'`%^"~=%.]', '[,;:! ]'
+
 --- TeX special characters of plain text escaped for `\\text{...}`. With
---- `macros`, TEXT_MACROS and the braces of their arguments stay TeX.
+--- `macros` (TexText), LaTeX's text mode: TEXT_MACROS and the braces of
+--- their arguments, accents, spaces and TEXT_SYMBOLS stay TeX; any other
+--- backslash is a literal one.
 local function escape_text(s, macros)
   local out, i, raw, after = {}, 1, 0, false
   while i <= #s do
     local c = s:sub(i, i)
     local name = macros and c == '\\' and s:match('^\\(%a+)', i)
+    local nxt = s:sub(i + 1, i + 1)
     if name and TEXT_MACROS[name] then
       out[#out + 1] = '\\' .. name
       i = i + 1 + #name
       after = true
+    elseif name and TEXT_SYMBOLS[name] then
+      out[#out + 1] = TEXT_SYMBOLS[name]
+      i = i + 1 + #name
+      -- The space after a control word only ends it.
+      if s:sub(i, i) == ' ' then i = i + 1 end
+      after = false
+    elseif macros and c == '\\' and nxt:match(TEXT_ACCENTS) then
+      out[#out + 1] = c .. nxt
+      i = i + 2
+      after = true
+    elseif macros and c == '\\' and nxt:match(TEXT_SPACES) then
+      out[#out + 1] = c .. nxt
+      i = i + 2
+      after = false
     elseif after and c == '{' then
       out[#out + 1] = c
       raw = raw + 1
@@ -84,7 +111,7 @@ local function escape_text(s, macros)
     else
       if not c:match('%s') then after = false end
       if c == '\\' then
-        out[#out + 1] = '\\textbackslash '
+        out[#out + 1] = '$\\backslash$'
       elseif c == '^' then
         out[#out + 1] = '\\^{}'
       elseif c == '~' then
@@ -165,7 +192,13 @@ local function split_part(src, text_mode)
     local content = table.concat(buf)
     buf = {}
     if content:match('^%s*$') then
-      if content ~= '' and #pieces > 0 then pieces[#pieces + 1] = { layout = content } end
+      -- Spaces between words are text (math mode would drop them): a part
+      -- that is only a space (`'Compute the', ' ', '$e^{At}$'`) keeps it.
+      if content ~= '' and text_mode then
+        pieces[#pieces + 1] = { layout = '\\ ' }
+      elseif content ~= '' and #pieces > 0 then
+        pieces[#pieces + 1] = { layout = content }
+      end
       return
     end
     if text_mode then
@@ -421,11 +454,10 @@ function M.TexText(...)
   local opts = {}
   if type(args[#args]) == 'table' then opts = table.remove(args) end
   if #args == 1 and not opts.tex_to_color_map and not args[1]:find('\\\\', 1, true) then
-    -- Text-mode macros (`\\textcolor`) take the TeX path: plain text would
-    -- show their backslashes.
-    local src, has_macro = args[1], false
-    for name in src:gmatch('\\(%a+)') do if TEXT_MACROS[name] then has_macro = true end end
-    local m = M.Text(has_macro and ('$' .. text_to_math(src) .. '$') or src, opts)
+    -- Commands (`\\textcolor`, `\\dots`, accents) take the TeX path: plain
+    -- text would show their backslashes.
+    local src = args[1]
+    local m = M.Text(src:find('\\', 1, true) and ('$' .. text_to_math(src) .. '$') or src, opts)
     m.tex_string = src
     return m
   end
