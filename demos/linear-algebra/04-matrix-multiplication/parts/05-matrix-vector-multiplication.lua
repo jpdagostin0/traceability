@@ -15,16 +15,16 @@ local function build_to_matrix(lt)
   lt:wait()
   local i_place = m.vector_coordinate_label(lt.i_hat)
   local j_place = m.vector_coordinate_label(lt.j_hat)
-  local i_coords = m.Matrix({ 'a', 'c' }):scale(m.VECTOR_LABEL_SCALE_FACTOR):move_to(i_place)
-  local j_coords = m.Matrix({ 'b', 'd' }):scale(m.VECTOR_LABEL_SCALE_FACTOR):move_to(j_place)
+  local i_coords = m.Matrix({ 'a', 'c' }):move_to(i_place)
+  local j_coords = m.Matrix({ 'b', 'd' }):move_to(j_place)
   i_coords:set_color(m.X_COLOR)
   j_coords:set_color(m.Y_COLOR)
   for _, coords in ipairs({ i_coords, j_coords }) do coords.rect = m.BackgroundRectangle(coords) end
 
   local concrete = m.Matrix({ { 'a', 'b' }, { 'c', 'd' } }, { add_background_rectangles_to_entries = true })
+  -- (manim shifted c down by half its height for 2016's centred entries;
+  -- ours share a baseline, so c stays level with d.)
   concrete:to_edge(m.UP)
-  local c = concrete:get_mob_matrix()[2][1]
-  c:shift(m.DOWN * (c:get_height() / 2))
 
   scene:play(m.Create(i_coords.rect), m.Write(i_coords))
   scene:play(m.Create(j_coords.rect), m.Write(j_coords))
@@ -93,17 +93,25 @@ local function multiply_by_vector(scene, matrix)
   local formula = m.VGroup(v[1][1]:copy(), col1, m.Tex('+'), v[2][1]:copy(), col2)
   formula:arrange(m.RIGHT, 0.1)
   formula:center()
-  local start = m.VGroup(v[1][1]:copy(), m.VGroup(mm[1][1]:copy(), mm[2][1]:copy()), m.VectorizedPoint(),
-    v[2][1]:copy(), m.VGroup(mm[1][2]:copy(), mm[2][2]:copy()))
+  -- Transform pairs leaves in order: each column starts as its entries plus
+  -- two points for the brackets to grow from, or column 2's last entry
+  -- lands on a backing (a dark d).
+  local function column_start(e1, e2)
+    local entries = m.VGroup(e1, e2)
+    local c = entries:get_center()
+    return m.VGroup(entries, m.VGroup(m.VectorizedPoint(c), m.VectorizedPoint(c)))
+  end
+  local start = m.VGroup(v[1][1]:copy(), column_start(mm[1][1]:copy(), mm[2][1]:copy()), m.VectorizedPoint(),
+    v[2][1]:copy(), column_start(mm[1][2]:copy(), mm[2][2]:copy()))
   scene:play(m.FadeOut(brace), m.FadeOut(words), m.Transform(start, formula, { run_time = 2, lag_ratio = 0 }))
   scene:wait()
 
   -- show_result
   local rows = {}
   for i, parts in ipairs({ { 'a', 'x', '+', 'b', 'y' }, { 'c', 'x', '+', 'd', 'y' } }) do
-    local row = m.VGroup()
-    for _, p in ipairs(parts) do row:add(m.Tex(p)) end
-    row:arrange(m.RIGHT, 0.1)
+    -- One Tex in parts (as chapter 3's show_result): separate terms spaced by
+    -- their boxes came out loose ("a x+b y").
+    local row = m.Tex(unpack(parts))
     row[1]:set_color(m.X_COLOR)
     row[4]:set_color(m.Y_COLOR)
     rows[i] = { row }
