@@ -218,9 +218,6 @@ return function(scene)
   lhs_derivative[3]:set_color(m.GREEN)
   lhs_derivative[8]:set_color(m.RED)
   lhs_derivative[9]:set_color(m.RED)
-  -- Smaller than the original's, to keep clear of the ladder's labels in
-  -- a frame without the original's margins.
-  lhs_derivative:scale(0.8)
   lhs_derivative:next_to(derivative_scaffold, m.DOWN, m.MED_LARGE_BUFF, m.RIGHT)
   equals_zero_copy:next_to(lhs_derivative, m.RIGHT)
   local dx_dt = m.VGroup(lhs_derivative[3], lhs_derivative[4], lhs_derivative[5])
@@ -251,9 +248,12 @@ return function(scene)
   -- bring_back_velocity_arrows
   scene:section('Bring back the rates', { source = 395.7 })
   local arrow_group = m.VGroup(st.dy_arrow, st.dy_label, st.dx_arrow, st.dx_label)
+  -- manim shifts 2 UP onto the faded derivative's line; the inline
+  -- fractions here are shorter, so move by the actual gap instead.
+  local rise = derivative:get_center()[2] - lhs_derivative:get_center()[2]
   L.reset_ladder(scene, st, { labels = true, added_anims = {
     m.FadeOut(m.VGroup(dx_group, dy_group)), m.FadeOut(derivative), m.FadeOut(equals_zero),
-    lhs_derivative:animate():shift(m.UP * 2),
+    lhs_derivative:animate():shift(m.UP * rise),
   } })
   scene:remove(shadow_ladder)
   scene:play(m.FadeIn(arrow_group))
@@ -269,7 +269,6 @@ return function(scene)
   new_lhs_derivative[2]:set_color(m.GREEN)
   new_lhs_derivative[3]:set_color(m.GREEN)
   new_lhs_derivative[8]:set_color(m.RED)
-  new_lhs_derivative:scale(0.8)
   new_lhs_derivative:next_to(lhs_derivative, m.DOWN, m.MED_LARGE_BUFF, m.RIGHT)
   -- Old part i of the derivative (2, x, dx/dt, +, 2, y, dy/dt, = 0) and
   -- its parts here and in the new line.
@@ -308,7 +307,6 @@ return function(scene)
   local solution = m.Tex('{dx', '\\over', 'dt}', '=', '{4', '\\over', '3}')
   solution[1]:set_color(m.GREEN)
   solution[3]:set_color(m.GREEN)
-  solution:scale(0.8)
   solution:next_to(new_lhs_derivative, m.DOWN, m.MED_LARGE_BUFF, m.RIGHT)
   local box = m.Rectangle({ color = m.YELLOW })
   box:replace(solution, nil, true)
