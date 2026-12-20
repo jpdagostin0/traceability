@@ -378,8 +378,9 @@ When the original uses something the Lua manim lacks, add it to
 `crates/script/lua/manim/` with a test in `crates/script/tests/manim_*.rs`
 and a stub in `lua/library/manim.lua` (then `just docs`), rather than working
 around it in the chapter: every port after yours needs it too. Pi creatures
-are stand-ins (a coloured pi with eyes and simple moods); the scenes keep
-their staging, not their acting.
+draw their moods (`change_mode` poses, lids and mouths, `look_at`, `Blink`)
+like manim's PiCreature; animate mood changes inside the play
+(`randy:animate():change_mode('hooray')`), since a bare `change_mode` jumps.
 
 ### Narration from the captions
 
