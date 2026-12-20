@@ -56,6 +56,7 @@ end
 --- are coloured by the field's magnitude along `colors`
 --- (DEFAULT_SCALAR_FIELD_COLORS) between `min_magnitude` (0.5) and
 --- `max_magnitude` (1.5); passing flashes take the colour where they are.
+--- Integration steps cover at most `max_step` (0.25) units.
 --- Otherwise `color` (BLUE_D). `stroke_width` (1). Lines keep `duration`.
 function M.StreamLines(func, opts)
   opts = opts or {}
@@ -73,7 +74,8 @@ function M.StreamLines(func, opts)
   lines.func = func
   lines.virtual_time = virtual_time
   for _, start in ipairs(starts) do
-    local path = M.flow_trajectory(func, start, virtual_time, samples, { escape = opts.cutoff_norm or 15 })
+    local path = M.flow_trajectory(func, start, virtual_time, samples,
+      { escape = opts.cutoff_norm or 15, max_step = opts.max_step or 0.25 })
     -- A stopped trajectory repeats its last point: drop the repeats.
     local n = #path / 3
     while n > 2 and path[3 * n - 2] == path[3 * n - 5] and path[3 * n - 1] == path[3 * n - 4] and path[3 * n] == path[3 * n - 3] do
@@ -132,7 +134,7 @@ local AnimatedStreamLines = I.class('AnimatedStreamLines')
 --- after a random delay of up to `lag_range` (4) seconds, then a window
 --- `time_width` (0.3) of it runs from start to end every `run_time` (4)
 --- seconds. `line_anim_class = 'ShowPassingFlashWithThinningStrokeWidth'`
---- (or `thinning = true`) tapers each flash from its head (`n_segments`, 3).
+--- (or `thinning = true`) tapers each flash from its head (`n_segments`, 2).
 --- `warm_up` seconds (manim's `update(3)` before adding) skips the start-up.
 --- The clock starts when the scene adds it (or at `start_time`).
 --- `opacity` is a ValueTracker: `fade_in`/`fade_out` animate it (manim's
@@ -148,7 +150,7 @@ function M.AnimatedStreamLines(stream_lines, opts)
   mob.run_time = cfg.run_time or opts.run_time or 4
   mob.time_width = cfg.time_width or opts.time_width or 0.3
   local thinning = opts.thinning or opts.line_anim_class == 'ShowPassingFlashWithThinningStrokeWidth'
-  mob.n_segments = thinning and (cfg.n_segments or opts.n_segments or 3) or 1
+  mob.n_segments = thinning and (cfg.n_segments or opts.n_segments or 2) or 1
   if thinning and not (cfg.time_width or opts.time_width) then mob.time_width = 0.3 end
   mob.warm_up = opts.warm_up or 0
   mob.start_time = opts.start_time

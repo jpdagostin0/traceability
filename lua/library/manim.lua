@@ -2015,6 +2015,7 @@ function m.ApplyToCentersPhaseFlow(func, mob, opts) end
 ---@field virtual_time? number flow time per line (3)
 ---@field n_anchors_per_line? integer points per line (30)
 ---@field cutoff_norm? number lines stop beyond this distance (15)
+---@field max_step? number longest integration step (0.25)
 ---@field color_lines_by_magnitude? boolean (true)
 ---@field colors? integer[] (DEFAULT_SCALAR_FIELD_COLORS)
 ---@field min_magnitude? number (0.5)
@@ -2045,7 +2046,7 @@ function AnimatedStreamLines:fade_out(opts) end
 ---@field line_anim_class? string 'ShowPassingFlash' | 'ShowPassingFlashWithThinningStrokeWidth'
 ---@field line_anim_config? { run_time?: number, time_width?: number, n_segments?: integer }
 ---@field thinning? boolean taper the flashes from their heads
----@field n_segments? integer tapering steps (3)
+---@field n_segments? integer tapering steps (2)
 ---@field warm_up? number seconds already run when added (manim's `update(3)`)
 ---@field start_time? number scene time the clock starts (when added)
 ---@field opacity? number (1)

@@ -67,7 +67,7 @@ fn animated_stream_lines_flash_along_lines_from_when_added() {
         print(anim.start_time, head(12), head(10), head(16))
         scene:play(anim:fade_out())
         print(scene:evaluate(13.5, function() return anim.builder():len() end))
-        -- Thinning: three tapering pieces per line.
+        -- Thinning: two tapering pieces per line.
         local thin = m.AnimatedStreamLines(lines, { lag_range = 0, line_anim_class = 'ShowPassingFlashWithThinningStrokeWidth' })
         scene:add(thin)
         scene:wait(2)
@@ -76,7 +76,7 @@ fn animated_stream_lines_flash_along_lines_from_when_added() {
     "#);
     assert_eq!(logs[0], "10\t3.00\tnone\t3.00");
     assert_eq!(logs[1], "0");
-    assert_eq!(logs[2], "3");
+    assert_eq!(logs[2], "2");
 }
 
 #[test]
