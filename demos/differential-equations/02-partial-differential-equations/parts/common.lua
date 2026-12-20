@@ -26,7 +26,7 @@ function C.start(scene, name, source, three_d)
   if not three_d then C.flat(scene) end
 end
 
-function C.hex(c) return m.interpolate_color(c, c, 0) end
+function C.hex(c) return string.format('#%06X', m.interpolate_color(c, c, 0)) end
 
 --- shared_constructs.temperature_to_color (the library's).
 C.temperature_to_color = m.temperature_to_color

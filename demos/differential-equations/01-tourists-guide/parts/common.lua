@@ -11,7 +11,7 @@ local C = {}
 local PI = math.pi
 
 --- `#rrggbb` of a manim colour, for \textcolor.
-function C.hex(c) return m.interpolate_color(c, c, 0) end
+function C.hex(c) return string.format('#%06X', m.interpolate_color(c, c, 0)) end
 
 --- TeX coloured with `\textcolor` (braced, as MathJax needs).
 function C.col(c, tex) return '{\\textcolor{' .. C.hex(c) .. '}{' .. tex .. '}}' end

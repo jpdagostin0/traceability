@@ -14,7 +14,7 @@ H.TAU = 2 * math.pi
 H.PI = math.pi
 
 -- Hex strings for \textcolor (m.GREEN etc. are numbers).
-local function hex(c) return m.interpolate_color(c, c, 0) end
+local function hex(c) return string.format('#%06X', m.interpolate_color(c, c, 0)) end
 H.hex = hex
 H.X_HEX, H.T_HEX = '#83C167', '#FFFF00'
 
