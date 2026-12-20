@@ -1,15 +1,21 @@
-% Adapted from 3Blue1Brown's (Grant Sanderson's) "Why pi is in the normal
+% Chapter text: a textbook chapter on double integrals, iterated integrals,
+% polar coordinates and change of variables, built around the Gaussian
+% integral, read beside a port of 3Blue1Brown's "Why pi is in the normal
 % distribution (beyond integral tricks)" (scenes in _2023/gauss_int/ of
-% github.com/3b1b/videos). The scene (parts/) is a port of the video's scenes
-% and narration.vtt is the video's captions retimed onto it.
-% CC BY-NC-SA 4.0, see demos/LICENSE.
+% github.com/3b1b/videos). The scene (parts/) ports that video's scenes and
+% narration.vtt is the video's captions retimed onto it. The text, proofs,
+% examples and exercises are our own. CC BY-NC-SA 4.0, see demos/LICENSE.
 %
-% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}
-% where a section name repeats), so the reader scrolls it into view while the
-% scene plays that section. Figure times are scene seconds, checked against
-% real-GPU frames (`just chapter-check`).
+% Coarse video anchors: each (sub)section the video covers starts with
+% \atsection{<timeline section>}; sections the video does not cover
+% (Riemann sums, Fubini's theorem, general regions, the general change of
+% variables, triple integrals, the exercise set) have none, and the reader
+% skips them while it follows the video. Figure times are scene seconds,
+% checked against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
 
 \title{Multiple Integrals and Change of Variables}
 \author{Multivariable Calculus, Chapter 7}
@@ -18,25 +24,33 @@
 \begin{document}
 \maketitle
 
-\section{A circle in a population formula}\label{sec:wigner}
+A single integral adds up a quantity spread along a line: the area under a
+curve, the mass of a wire. A \emph{double integral} adds up a quantity spread
+over a region of the plane: the volume under a surface, the mass of a plate,
+the probability that a random point lands in a region. This chapter defines
+double integrals, shows how to compute them as two single integrals one
+after the other (Fubini's theorem) and how to change variables in them, with
+polar coordinates as the main example and the Jacobian of Chapter~6 as the
+general tool.
+
+The thread running through the chapter is one famous integral,
+\begin{equation*}
+  \int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi},
+\end{equation*}
+which no method of single-variable calculus can evaluate, but which falls
+out of a double integral computed in two ways. At the end we ask why this
+function, and this $\pi$, appear in probability at all.
+
+\section{A question about $\pi$}\label{sec:question}
 \atsection{Wigner's anecdote}
 
-This chapter is about computing volumes with double integrals, and about
-the most famous double integral of all. We arrive at it through a story.
-
-\atsection{The unreasonable effectiveness}
-In 1960 the physicist Eugene Wigner published an essay with the memorable
-title \emph{The Unreasonable Effectiveness of Mathematics in the Natural
-Sciences}. Its subject is the strange habit that abstract mathematics has of
-turning out to describe the physical world, often in places its inventors
-never had in mind.
-
-\atsection{Two classmates}
-Wigner opens with a little parable. Two old school friends meet again. One
-has become a statistician who studies population trends, and he shows the
-other a paper of his. Like most papers of its kind it begins with the
-Gaussian distribution, and the statistician patiently explains the symbols:
-this one is the actual population, that one the average, and so on.
+The physicist Eugene Wigner began a celebrated essay on the ``unreasonable
+effectiveness of mathematics'' with a parable (Figure~\ref{fig:wigner}). A
+statistician shows an old classmate a paper on population trends. It opens
+with the normal distribution, and the classmate, puzzled by the symbols,
+asks what the $\pi$ in the formula is. Told that it is the ratio of a
+circle's circumference to its diameter, he concludes that he is being
+teased: surely the population has nothing to do with circles.
 
 \begin{figure}
   \centering
@@ -46,63 +60,32 @@ this one is the actual population, that one the average, and so on.
   \label{fig:wigner}
 \end{figure}
 
-\atsection{How can you know that?}
-The friend is sceptical. How could anyone know such things? And what is that
-symbol in the corner? It is $\pi$, says the statistician, the ratio of a
-circle's circumference to its diameter.
+The classmate deserves two answers. The first is a computation showing
+where the $\pi$ comes from; it is the classic application of double
+integrals, and most of this chapter builds the tools for it. The second is
+an explanation of why the Gaussian function, among all bell-shaped curves,
+is the one tied to circles; it occupies Section~\ref{sec:why}.
 
-\atsection{Pushing the joke too far}
-At that point the friend is sure his leg is being pulled. Populations are
-counts of people; surely they have nothing to do with circles.
-
-\atsection{Nothing to do with circles}
-Wigner uses the story to open a general discussion of mathematical concepts
-that reach far beyond their definitions. We will stay with the particular
-question it raises: why does $\pi$ appear in the formula for the normal
-distribution at all?
-
-\atsection{A classic proof}
-There is a well-known and very elegant computation that produces the $\pi$.
-It is a showcase for the two main techniques of this chapter: computing a
-volume by slicing it, and computing the same volume in polar coordinates.
-
-\atsection{Other explanations}
-The same computation, pushed into higher dimensions, also yields the volumes
-of balls in any number of dimensions; we return to that at the very end. But
-a proof of a formula is not quite the same thing as an explanation of it, and
-the friend in the story deserves an explanation.
-
-\atsection{Satisfy their disbelief}
-His objection is not that a particular function, handed to him without
-motivation, has a surprising integral. It is that circles and population
-statistics seem to live in different worlds.
-
-\atsection{Circles and populations}
-A full answer has to connect the two. Until we can say where a circle hides
-in a question about counting people, the task is not finished.
-
-\section{Where the $\pi$ enters}\label{sec:formula}
-\atsection{Last video}
-
-The normal distribution, also called the Gaussian distribution, is the
-distribution that the central limit theorem says appears whenever many small
-independent effects are added together.
-
+\subsection{The normal density}\label{sec:normal}
 \atsection{The bell curve's formula}
-Its usual formula, with mean $\mu$ and standard deviation $\sigma$, is
-\begin{equation}\label{eq:normal}
-  \frac{1}{\sigma\sqrt{2\pi}}\, e^{-(x - \mu)^2 / (2\sigma^2)} .
-\end{equation}
-Strip away the shift by $\mu$ and the rescaling by $\sigma$ and what remains
-is the bare bell curve $e^{-x^2}$. Every normal density is this one function,
-moved, stretched and multiplied by a constant.
 
-\atsection{Dividing out root pi}
-The constant is where $\pi$ comes in. A probability density must enclose
-total area $1$. We will see that the area under $e^{-x^2}$ is $\sqrt{\pi}$, so
-$e^{-x^2}/\sqrt{\pi}$ is a valid density; \eqref{eq:normal} is the same thing
-after the substitution $x \mapsto (x - \mu)/(\sigma\sqrt{2})$, which explains
-both the $2$ and the $\sigma$ beside the $\pi$.
+\begin{definition}[Normal distribution]\label{def:normal}
+The \emph{normal} (or Gaussian) distribution with mean $\mu$ and standard
+deviation $\sigma > 0$ has density
+\begin{equation}\label{eq:normal}
+  p(x) = \frac{1}{\sigma\sqrt{2\pi}}\, e^{-(x - \mu)^2/(2\sigma^2)} .
+\end{equation}
+\end{definition}
+
+A probability density must be non-negative with total integral $1$. Strip
+away the shift by $\mu$ and the rescaling by $\sigma$ and what remains is the
+bare bell curve $e^{-x^2}$ (Figure~\ref{fig:bell}); every normal density is
+this one function, moved, stretched and multiplied by a constant. The
+constant is the reciprocal of the area under the curve, so the $\pi$ in
+\eqref{eq:normal} must come from the value of
+\begin{equation}\label{eq:C}
+  C = \int_{-\infty}^{\infty} e^{-x^2}\,dx .
+\end{equation}
 
 \begin{figure}
   \centering
@@ -113,48 +96,31 @@ both the $2$ and the $\sigma$ beside the $\pi$.
   \label{fig:bell}
 \end{figure}
 
-\atsection{A three-step plan}
-So the first task is to compute that area. The second is harder and more
-interesting: explain why this particular function deserves its place in
-statistics at all.
+\begin{example}[From $C$ to the normal constant]\label{ex:normal-constant}
+Substituting $x = \mu + \sigma\sqrt2\,u$, so $dx = \sigma\sqrt2\,du$,
+\begin{equation*}
+  \int_{-\infty}^{\infty} e^{-(x - \mu)^2/(2\sigma^2)}\,dx
+  = \sigma\sqrt2\int_{-\infty}^{\infty} e^{-u^2}\,du = \sigma\sqrt2\,C .
+\end{equation*}
+Once we know $C = \sqrt\pi$, this is $\sigma\sqrt{2\pi}$, the constant in
+\eqref{eq:normal}.
+\end{example}
 
-\atsection{Many bulging functions}
-Many formulas give a curve that bulges in the middle and dies away on both
-sides: $1/(1 + x^2)$, $e^{-|x|}$, $\operatorname{sech} x$, and so on. Why
-should nature prefer $e^{-x^2}$? Ideally the reason it is special and the
-reason its area involves $\pi$ will turn out to be the same reason, and will
-connect to the central limit theorem, which is what makes normal
-distributions turn up in data in the first place.
+Many other functions also bulge in the middle and die away on both sides:
+$1/(1 + x^2)$, $e^{-\lvert x\rvert}$, $1/\cosh x$. Part of the classmate's
+puzzle is why nature should prefer $e^{-x^2}$, and Section~\ref{sec:why}
+answers it.
 
-\section{The area under the bell curve}\label{sec:area}
+\subsection{An integral without an elementary antiderivative}\label{sec:no-antiderivative}
 \atsection{The classic proof}
 
-We begin with the classic computation.
-
-\atsection{The area under a bell curve}
-The area under a curve is an integral. We want
-\begin{equation}\label{eq:C}
-  C = \int_{-\infty}^{\infty} e^{-x^2}\,dx .
-\end{equation}
-
-\atsection{Rectangles of width dx}
-Read the notation as a recipe. Cover the region with thin rectangles
-standing on the $x$ axis; the one at position $x$ has height $e^{-x^2}$, the
-value of the function there.
-
-\atsection{The width dx}
-Its width is a small number $dx$, so its area is $e^{-x^2}\,dx$.
-
-\atsection{Adding up the rectangles}
-The integral sign stands for adding the areas of all these rectangles, for
-$x$ from $-\infty$ to $\infty$.
-
-\atsection{Thinner and thinner}
-No particular width is meant. The integral is the value the sum approaches
-as the rectangles get thinner and thinner. With $dx = 0.5$ and heights
-taken at the multiples of $0.5$, for instance, the sum is already
-$0.5\,(1 + 2e^{-0.25} + 2e^{-1} + 2e^{-2.25} + 2e^{-4} + \cdots) \approx
-1.7725$, remarkably close to the limit.
+Read \eqref{eq:C} as a recipe: cover the region under the curve by thin
+rectangles of width $dx$ and height $e^{-x^2}$, add their areas, and let the
+width shrink (Figure~\ref{fig:rectangles}). Because the interval is
+infinite, \eqref{eq:C} is an \emph{improper} integral, the limit of
+$\int_{-a}^{b} e^{-x^2}\,dx$ as $a, b \to \infty$; it converges because
+$e^{-x^2} \le e^{1 - 2\lvert x\rvert}$ (as $(\lvert x\rvert - 1)^2 \ge 0$)
+and the latter has a finite integral.
 
 \begin{figure}
   \centering
@@ -164,69 +130,181 @@ $0.5\,(1 + 2e^{-0.25} + 2e^{-1} + 2e^{-2.25} + 2e^{-4} + \cdots) \approx
   \label{fig:rectangles}
 \end{figure}
 
-\atsection{Usually}
-Notation alone computes nothing. What calculus normally supplies is a
-procedure for finding such limits.
+\begin{example}\label{ex:riemann}
+With $dx = 0.5$ and heights taken at the multiples of $0.5$,
+\begin{equation*}
+  0.5\,\bigl(1 + 2e^{-0.25} + 2e^{-1} + 2e^{-2.25} + \cdots\bigr)
+  \approx 1.7724539,
+\end{equation*}
+already equal to $\sqrt{\pi} = 1.7724538\ldots$ to seven digits. Numbers do
+not prove an exact value, though.
+\end{example}
 
-\atsection{An antiderivative?}
-The procedure is the fundamental theorem: find a function $F$ with
-$F'(x) = e^{-x^2}$, and the integral from $a$ to $b$ is $F(b) - F(a)$.
+The usual exact procedure, the fundamental theorem of calculus, needs an
+antiderivative. Here it fails: a theorem of Liouville says that no
+antiderivative of $e^{-x^2}$ can be written by combining polynomials,
+roots, exponentials, logarithms and trigonometric functions finitely many
+times. An antiderivative does exist, $x \mapsto \int_0^x e^{-t^2}\,dt$
+(statisticians tabulate it as the \emph{error function},
+$\operatorname{erf} x = \frac{2}{\sqrt\pi}\int_0^x e^{-t^2}\,dt$), but
+knowing that it exists does not reveal its limit at infinity. A new idea is
+needed, and it comes from integrating over the plane.
 
-\atsection{Impossible}
-For this integrand that procedure fails. It can be proved (a theorem of
-Liouville's) that no antiderivative of $e^{-x^2}$ can be written in terms of
-the elementary functions.
+\section{Double integrals}\label{sec:double}
 
-\atsection{The antiderivative exists}
-This does not mean that there is no antiderivative. The function
-$x \mapsto \int_0^x e^{-t^2}\,dt$ is perfectly well defined and has the
-right derivative; up to a factor $2/\sqrt{\pi}$ it is the \emph{error
-function} $\operatorname{erf}$ of statistics tables.
+\subsection{Volume and Riemann sums}\label{sec:riemann}
 
-\atsection{Not the usual functions}
-It simply cannot be built out of polynomials, roots, exponentials,
-logarithms and trigonometric functions by any finite combination. Knowing
-that it exists does not tell us its limit at infinity.
+Let $f(x, y) \ge 0$ be defined on a rectangle $R = [a, b]\times[c, d]$. To
+find the volume of the solid between the rectangle and the graph of $f$,
+cut $R$ into a grid of small rectangles $R_{ij}$ of area $\Delta A_{ij}$,
+choose a sample point $(x_{ij}^*, y_{ij}^*)$ in each, and add up the volumes
+of the boxes with those bases and heights $f(x_{ij}^*, y_{ij}^*)$.
 
-\atsection{A new trick}
-So the area needs another idea.
+\begin{definition}[Double integral over a rectangle]\label{def:double}
+The \emph{double integral} of $f$ over $R$ is
+\begin{equation*}
+  \iint_R f\,dA = \lim \sum_{i, j} f(x_{ij}^*, y_{ij}^*)\,\Delta A_{ij},
+\end{equation*}
+the limit as the largest side of the small rectangles tends to $0$, when
+this limit exists and does not depend on the choice of sample points; $f$
+is then \emph{integrable} on $R$.
+\end{definition}
 
-\section{One dimension up}\label{sec:surface}
+Every continuous function on a closed rectangle is integrable. For
+$f \ge 0$ the integral is the volume under the graph; in general it counts
+volume below the $xy$-plane as negative. For a bounded region $D$ inside a
+rectangle $R$, set $f = 0$ outside $D$ and define
+$\iint_D f\,dA = \iint_R f\,dA$; this works for continuous $f$ and regions
+bounded by finitely many smooth curves. In particular
+$\operatorname{area}(D) = \iint_D 1\,dA$.
+
+\begin{proposition}[Properties]\label{prop:properties}
+For integrable $f$, $g$ and constants $a$, $b$:
+\begin{enumerate}
+  \item $\iint_D (af + bg)\,dA = a\iint_D f\,dA + b\iint_D g\,dA$;
+  \item if $f \le g$ on $D$, then $\iint_D f\,dA \le \iint_D g\,dA$;
+  \item if $D$ is split into $D_1$ and $D_2$ overlapping only along their
+    boundary, $\iint_D f\,dA = \iint_{D_1} f\,dA + \iint_{D_2} f\,dA$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Each holds for every Riemann sum (sums are linear, preserve inequalities and
+split over the small rectangles of $D_1$ and $D_2$), and limits preserve
+linearity and non-strict inequalities.
+\end{proof}
+
+\begin{example}[A midpoint sum]\label{ex:midpoint}
+For $f(x, y) = x^2 + y$ on $[0, 2]\times[0, 1]$, cut the rectangle into four
+cells of size $1\times 0.5$ and evaluate at their centres $(0.5\text{ or }
+1.5,\ 0.25\text{ or } 0.75)$. The four values are $0.5$, $1$, $2.5$ and $3$,
+so the midpoint sum is $0.5\cdot 7 = 3.5$. The exact value, computed below,
+is $11/3 \approx 3.667$.
+\end{example}
+
+\subsection{Iterated integrals and Fubini's theorem}\label{sec:fubini}
+
+Riemann sums define double integrals; they are rarely used to compute them.
+Instead, slice the solid. The plane $y = y_0$ cuts the solid under $f$ in a
+region of area $A(y_0) = \int_a^b f(x, y_0)\,dx$, and a thin slab of
+thickness $dy$ around it has volume about $A(y_0)\,dy$. Adding the slabs
+suggests $\iint_R f\,dA = \int_c^d A(y)\,dy$.
+
+\begin{theorem}[Fubini]\label{thm:fubini}
+If $f$ is continuous on $R = [a, b]\times[c, d]$, then
+\begin{equation*}
+  \iint_R f\,dA = \int_c^d\!\Bigl(\int_a^b f(x, y)\,dx\Bigr)dy
+  = \int_a^b\!\Bigl(\int_c^d f(x, y)\,dy\Bigr)dx .
+\end{equation*}
+\end{theorem}
+
+\begin{proof}[Proof sketch]
+Choose the Riemann sum with grid rows $y_{j-1} \le y \le y_j$ and sample
+points as follows: in row $j$, by the mean value theorem for integrals pick
+$y_j^*$ in the row, and within row $j$ sum over $i$ first. The inner sums
+$\sum_i f(x_i^*, y_j^*)\,\Delta x_i$ are Riemann sums of $A(y_j^*)$ and the
+outer sum $\sum_j A(y_j^*)\,\Delta y_j$ is a Riemann sum of $\int_c^d A$.
+Continuity of $f$ on the closed rectangle (hence uniform continuity) makes
+all these sums converge together. The other order is the same argument
+with the roles of $x$ and $y$ swapped.
+\end{proof}
+
+\begin{example}\label{ex:fubini}
+For Example~\ref{ex:midpoint},
+\begin{equation*}
+  \int_0^2\!\int_0^1 (x^2 + y)\,dy\,dx = \int_0^2\Bigl(x^2 + \frac12\Bigr)dx
+  = \frac83 + 1 = \frac{11}{3}.
+\end{equation*}
+In the other order, $\int_0^1\int_0^2 (x^2 + y)\,dx\,dy = \int_0^1
+\bigl(\tfrac83 + 2y\bigr)\,dy = \tfrac83 + 1$, the same.
+\end{example}
+
+\pgproblem{rectangle-both-orders}
+
+When the integrand is a product of a function of $x$ and a function of $y$,
+the two integrals separate completely.
+
+\begin{corollary}[Product integrands]\label{cor:product}
+If $g$ is continuous on $[a, b]$ and $h$ on $[c, d]$, then
+\begin{equation*}
+  \iint_{[a, b]\times[c, d]} g(x)\,h(y)\,dA
+  = \Bigl(\int_a^b g(x)\,dx\Bigr)\Bigl(\int_c^d h(y)\,dy\Bigr).
+\end{equation*}
+\end{corollary}
+
+\begin{proof}
+By Fubini, the left side is $\int_c^d\bigl(\int_a^b g(x)h(y)\,dx\bigr)dy$.
+In the inner integral $h(y)$ is a constant, so it equals
+$h(y)\int_a^b g$, and $\int_a^b g$ is a constant for the outer integral.
+\end{proof}
+
+\subsection{General regions}\label{sec:regions}
+
+Fubini's theorem extends to regions bounded by graphs. If
+$D = \{(x, y) : a \le x \le b,\ g_1(x) \le y \le g_2(x)\}$ (a region
+between two graphs over $[a, b]$), then
+\begin{equation*}
+  \iint_D f\,dA = \int_a^b\!\int_{g_1(x)}^{g_2(x)} f(x, y)\,dy\,dx ,
+\end{equation*}
+and similarly with the roles of $x$ and $y$ exchanged. The limits of the
+inner integral are where a vertical line at $x$ enters and leaves $D$.
+
+\begin{example}[A triangle]\label{ex:triangle}
+Over the triangle $0 \le y \le x \le 1$,
+\begin{equation*}
+  \iint_T (x + y)\,dA = \int_0^1\!\int_0^x (x + y)\,dy\,dx
+  = \int_0^1 \frac32 x^2\,dx = \frac12 .
+\end{equation*}
+\end{example}
+
+\begin{example}[Reversing the order]\label{ex:reverse}
+$\int_0^1\int_x^1 e^{y^2}\,dy\,dx$ cannot be done as written: $e^{y^2}$, like
+$e^{-y^2}$, has no elementary antiderivative. The region is the triangle
+$0 \le x \le y \le 1$; described the other way, $x$ runs from $0$ to $y$, so
+\begin{equation*}
+  \int_0^1\!\int_0^y e^{y^2}\,dx\,dy = \int_0^1 y\,e^{y^2}\,dy
+  = \frac{e - 1}{2} \approx 0.859 .
+\end{equation*}
+The order of integration can turn an impossible integral into an easy one.
+The Gaussian integral will be the most striking case.
+\end{example}
+
+\section{The Gaussian integral}\label{sec:gaussian}
+
+\subsection{One dimension up}\label{sec:up}
 \atsection{One dimension up}
 
-The idea is a strange one: instead of the area under a curve, compute the
-volume under a surface,
+The key move is to leave the line and compute a volume instead, the volume
+under the surface
 \begin{equation}\label{eq:surface}
-  z = f(x, y) = e^{-(x^2 + y^2)} .
+  z = e^{-(x^2 + y^2)} .
 \end{equation}
-
-\atsection{Who ordered another dimension?}
-Nothing about the original question asks for a second dimension. But with a
-hard problem it is often worth solving a close relative of it first; the
-relative may be easier, and its solution may shed light on the original.
-
-\atsection{Two inputs}
-The function \eqref{eq:surface} takes two inputs, which we picture as a
-point $(x, y)$ of the plane, and its graph is a surface over that plane.
-
-\atsection{The distance r}
-To evaluate it, measure the distance $r$ from the point to the origin,
-
-\atsection{Plug in r}
-and feed that distance to the one-variable bell curve:
-
-\atsection{e to the minus r squared}
-$f(x, y) = e^{-r^2}$.
-
-\atsection{Pythagoras}
-The segments from the origin to $(x, 0)$, from there up to $(x, y)$, and back
-to the origin form a right triangle with legs $|x|$, $|y|$ and hypotenuse
-$r$.
-
-\atsection{x squared plus y squared is r squared}
-So $x^2 + y^2 = r^2$, and the exponent in \eqref{eq:surface} is minus the
-squared distance to the origin. At $(1, 2)$, for example, $r^2 = 5$ and the
-height is $e^{-5} \approx 0.0067$.
+Nothing in the original question asks for a second dimension; the hope is
+that a closely related problem is easier and sheds light on the original.
+The point $(x, y)$ is at distance $r = \sqrt{x^2 + y^2}$ from the origin
+(Pythagoras, Figure~\ref{fig:triangle}), so the height \eqref{eq:surface} is
+$e^{-r^2}$: the bell curve applied to the distance. At $(1, 2)$, for example,
+$r^2 = 5$ and the height is $e^{-5} \approx 0.0067$.
 
 \begin{figure}
   \centering
@@ -237,174 +315,139 @@ height is $e^{-5} \approx 0.0067$.
   \label{fig:triangle}
 \end{figure}
 
-\atsection{Circular symmetry}
-The height therefore depends only on $r$. All points on one circle about the
-origin share one height, so the surface is unchanged by any rotation about
-the $z$ axis: it is a \emph{surface of revolution}, the bell curve spun
-around its axis of symmetry.
+So the height depends only on $r$: all points on a circle about the origin
+have the same height, and the surface is the bell curve spun about its axis.
+Such \emph{radial} (or circularly symmetric) functions are best cut into
+pieces that respect the symmetry.
 
-\atsection{Every circle has one height}
-Symmetry is something to exploit. When a problem has a symmetry, it is
-almost always worth cutting it into pieces that respect the symmetry.
+\begin{definition}[Integral over the plane]\label{def:improper}
+For continuous $f \ge 0$ on $\mathbb{R}^2$, $\iint_{\mathbb{R}^2} f\,dA$ is
+the limit of $\iint_{D_R} f\,dA$ over the discs $D_R$ of radius $R$ about
+the origin as $R \to \infty$ (possibly $+\infty$).
+\end{definition}
 
-\section{Volume by cylindrical shells}\label{sec:shells}
+Since $f \ge 0$, any growing family of regions that eventually contains
+every disc, such as the squares $[-a, a]^2$, gives the same limit: each
+square lies between the discs of radius $a$ and $a\sqrt2$, so its integral
+is squeezed between theirs (Proposition~\ref{prop:properties}).
+
+\subsection{Volume by cylindrical shells}\label{sec:shells}
 \atsection{Thin cylinders}
 
-Here the pieces that respect the symmetry are thin cylinders centred on the
-$z$ axis, each reaching from the floor up to the surface.
-
-\atsection{One cylindrical shell}
-Look at one of them, of radius $r$. Its wall is a curved rectangle.
-
-\atsection{A soup can label}
-Cut the wall along a vertical line and unroll it, like the label of a soup
-can: it becomes a flat rectangle.
-
-\atsection{Circumference}
-The rectangle's length is the circumference of the cylinder, $2\pi r$.
-
-\atsection{Height}
-Its height is the height of the surface at distance $r$, namely $e^{-r^2}$.
-The area of the wall is therefore $2\pi r\,e^{-r^2}$. For the shell the
-scene singles out, at $r = 0.7$, that is $2\pi(0.7)e^{-0.49} \approx
-4.398 \times 0.613 \approx 2.69$.
+Fill the solid under \eqref{eq:surface} with thin cylindrical shells
+centred on the $z$-axis, each reaching from the floor to the surface. The
+wall of the shell of radius $r$, cut along a vertical line and unrolled like
+the label of a can, is a rectangle of length $2\pi r$ (the circumference)
+and height $e^{-r^2}$ (Figure~\ref{fig:label}). Given a small thickness
+$dr$, the shell holds a volume of about $2\pi r\,e^{-r^2}\,dr$; for the shell
+at $r = 0.7$ with $dr = 0.1$ that is $2\pi(0.7)e^{-0.49}(0.1) \approx 0.27$.
 
 \begin{figure}
   \centering
   \pview[time=495, width=0.8]
-  \caption{One cylindrical shell under the surface, of radius $r$, and its
-    wall unrolled into a rectangle of length $2\pi r$ and height $e^{-r^2}$.}
+  \caption{One cylindrical shell of radius $r$ under the surface: its wall
+    has area $2\pi r\,e^{-r^2}$, circumference times height.}
   \label{fig:label}
 \end{figure}
 
-\atsection{A little thickness dr}
-A wall has no volume. Give it a small thickness $dr$; the shell then holds
-approximately the volume $2\pi r\,e^{-r^2}\,dr$, the area of the wall times
-its thickness. With $dr = 0.1$ the shell at $r = 0.7$ holds about $0.27$.
-
-\atsection{Add up every shell}
-The solid under the surface is filled by shells with $r$ running from $0$ to
-$\infty$, so its volume is the sum of the shell volumes.
-
-\atsection{Thinner and thinner shells}
-As $dr$ shrinks the shells fill the solid ever more exactly, and in the
-limit the sum becomes an integral.
+Adding the shells for $r$ from $0$ to $\infty$ and letting $dr$ shrink
+(Figure~\ref{fig:shells}),
+\begin{equation}\label{eq:shells}
+  V = \int_0^{\infty} 2\pi r\,e^{-r^2}\,dr .
+\end{equation}
+Three dimensions turned out easier than two: the circumference brought a
+factor $2r$, and $2r\,e^{-r^2}$ is the derivative of $-e^{-r^2}$ (chain
+rule). Hence
+\begin{equation*}
+  V = \pi\Bigl[-e^{-r^2}\Bigr]_0^{\infty} = \pi\,\bigl(0 - (-1)\bigr) = \pi
+\end{equation*}
+(Figure~\ref{fig:vpi}).
 
 \begin{figure}
   \centering
-  \pview[time=542, width=0.8]
-  \caption{The solid under $e^{-(x^2 + y^2)}$ filled with thin nested
-    cylindrical shells.}
+  \pview[time=530, width=0.8]
+  \caption{Thin nested cylindrical shells around the $z$-axis filling the
+    solid under $e^{-(x^2 + y^2)}$; their volumes add up to $V$.}
   \label{fig:shells}
 \end{figure}
-
-\atsection{The volume, by shells}
-\begin{equation}\label{eq:shells}
-  V = \int_0^{\infty} 2\pi r\, e^{-r^2}\,dr .
-\end{equation}
-One might expect three dimensions to be harder than two. Something helpful
-has happened instead.
-
-\atsection{Factor out pi}
-Take the constant $\pi$ outside: $V = \pi \int_0^\infty 2r\,e^{-r^2}\,dr$.
-
-\atsection{An antiderivative}
-The factor $2r$ that the circumference brought along is exactly what was
-missing. The integrand $2r\,e^{-r^2}$ does have an elementary
-antiderivative.
-
-\atsection{Its derivative}
-By the chain rule, the derivative of $-e^{-r^2}$ is $-e^{-r^2}\cdot(-2r) =
-2r\,e^{-r^2}$.
-
-\atsection{Evaluate}
-So
-\[
-  V = \pi \Big[ -e^{-r^2} \Big]_0^{\infty}
-    = \pi \Big( \lim_{r \to \infty} \big(-e^{-r^2}\big) - \big(-e^{0}\big)
-    \Big) .
-\]
-
-\atsection{The upper bound gives 0}
-As $r \to \infty$, $e^{-r^2} \to 0$, so the upper limit contributes $0$.
-
-\atsection{The lower bound gives -1}
-At $r = 0$ the antiderivative is $-e^0 = -1$, and subtracting it adds $1$.
-
-\atsection{All that is left is pi}
-The bracket equals $1$, and the factor in front is all that remains.
 
 \begin{figure}
   \centering
   \pview[time=600, width=0.8]
   \caption{The shell integral evaluated:
-    $\pi\int_0^\infty 2r\,e^{-r^2}\,dr = \pi\big[-e^{-r^2}\big]_0^\infty =
+    $\pi\int_0^\infty 2r\,e^{-r^2}\,dr = \pi\bigl[-e^{-r^2}\bigr]_0^\infty =
     \pi\,(0 - (-1)) = \pi$.}
   \label{fig:vpi}
 \end{figure}
 
-\atsection{Volume equals pi}
-\begin{equation}\label{eq:pi}
-  V = \iint_{\mathbb{R}^2} e^{-(x^2 + y^2)}\,dA = \pi .
-\end{equation}
-The same computation over the disc of radius $R$ alone gives
-$\pi(1 - e^{-R^2})$: about $1.986$ for $R = 1$, $2.716$ for $R = \sqrt 2$,
-and already $3.00$ of the total $3.14$ at $R \approx 1.77$.
+\begin{example}[Volume over a disc]\label{ex:disc-volume}
+Over the disc of radius $R$ alone the same computation gives
+$\pi\bigl(1 - e^{-R^2}\bigr)$: about $1.986$ for $R = 1$, $2.716$ for
+$R = \sqrt2$, and already $3.00$ of the total $3.14$ at $R = 1.77$. The bell
+is concentrated near its axis.
+\end{example}
 
 \pgproblem{gaussian-tail}
 
+\subsection{Polar coordinates}\label{sec:polar}
 \atsection{Where there is circular symmetry}
-That $\pi$ appears here is no surprise: the surface is round. The shell
-computation is a special case of changing to polar coordinates. A point is
-described by its distance $r$ from the origin and its angle $\theta$, with
-$x = r\cos\theta$, $y = r\sin\theta$. The small patch between radii $r$ and
-$r + dr$ and angles $\theta$ and $\theta + d\theta$ is nearly a rectangle with
-sides $dr$ and $r\,d\theta$, so
-\begin{equation}\label{eq:dA}
-  dA = r\,dr\,d\theta, \qquad
-  \iint_D f\,dA = \iint f(r\cos\theta, r\sin\theta)\, r\,dr\,d\theta .
-\end{equation}
-The factor $r$ is the Jacobian determinant of $(r, \theta) \mapsto
-(r\cos\theta, r\sin\theta)$ from Chapter~6. Check it with real numbers: the
-patch $1 \le r \le 1.2$, $0 \le \theta \le 0.3$ has exact area $\tfrac12(1.2^2
-- 1^2)(0.3) = 0.066$, and $r\,dr\,d\theta$ at the middle radius gives $1.1
-\cdot 0.2 \cdot 0.3 = 0.066$. Integrating over $\theta$ first gathers every
-patch at radius $r$ into one shell, which is why \eqref{eq:shells} has the
-factor $2\pi r$.
+
+The shell computation is a special case of a change to polar coordinates,
+$x = r\cos\theta$, $y = r\sin\theta$. The small region between radii $r$ and
+$r + \Delta r$ and angles $\theta$ and $\theta + \Delta\theta$ is nearly a
+rectangle with sides $\Delta r$ and $r\,\Delta\theta$, so its area is about
+$r\,\Delta r\,\Delta\theta$. The factor $r$ is the Jacobian determinant of
+$(r, \theta)\mapsto(r\cos\theta, r\sin\theta)$ (Chapter~6).
+
+\begin{theorem}[Double integrals in polar coordinates]\label{thm:polar}
+Let $D$ be the region $\alpha \le \theta \le \beta$, $h_1(\theta) \le r \le
+h_2(\theta)$, with $0 \le \beta - \alpha \le 2\pi$ and $0 \le h_1 \le h_2$
+continuous. For $f$ continuous on $D$,
+\begin{equation*}
+  \iint_D f\,dA = \int_\alpha^\beta\!\int_{h_1(\theta)}^{h_2(\theta)}
+  f(r\cos\theta, r\sin\theta)\,r\,dr\,d\theta .
+\end{equation*}
+\end{theorem}
+
+This is the case $T(r, \theta) = (r\cos\theta, r\sin\theta)$ of the change
+of variables theorem below, whose derivation it shares. For a radial
+function $f = F(r)$ on the disc of radius $R$, the $\theta$-integral just
+multiplies by $2\pi$, giving $\int_0^R 2\pi r\,F(r)\,dr$: integrating over
+$\theta$ first gathers all patches at radius $r$ into one shell.
+
+\begin{example}[Checking the area element]\label{ex:patch}
+The polar rectangle $1 \le r \le 1.2$, $0 \le \theta \le 0.3$ has exact area
+$\tfrac12(1.2^2 - 1^2)(0.3) = 0.066$ (a difference of two circular
+sectors), and $\int_0^{0.3}\int_1^{1.2} r\,dr\,d\theta$ gives the same.
+\end{example}
+
+\begin{example}[A hemisphere]\label{ex:hemisphere}
+The volume under $z = \sqrt{4 - x^2 - y^2}$ over the disc of radius $2$ is
+\begin{equation*}
+  \int_0^{2\pi}\!\int_0^2 \sqrt{4 - r^2}\,r\,dr\,d\theta
+  = 2\pi\Bigl[-\tfrac13(4 - r^2)^{3/2}\Bigr]_0^2 = \frac{16\pi}{3},
+\end{equation*}
+half the volume $\tfrac43\pi\cdot 2^3$ of a ball of radius $2$.
+\end{example}
 
 \pgproblem{disc-area-polar}
 
 \pgproblem{polar-moment}
 
-\section{Slicing the other way}\label{sec:slices}
+\subsection{Volume by slices}\label{sec:slices}
 \atsection{Directly useful}
 
-The volume $\pi$ is pleasant, but it is not the area $C$ we wanted. The two
-are related by computing the same volume a second way.
-
-\atsection{Slicing the other way}
-The general method for a volume under a graph is to slice it by parallel
-planes and add the areas of the slices.
-
-\atsection{Slices parallel to the x axis}
-Here, cut with the planes $y = \text{const}$, each parallel to the $x$ axis.
-
-\atsection{The slice at y = 0}
-The slice in the plane $y = 0$ looks exactly like the bell curve.
-
-\atsection{Plug in y = 0}
-It is: setting $y = 0$ in \eqref{eq:surface} leaves $e^{-x^2}$. To see what
-happens to the other slices, rewrite the function first.
-
-\atsection{It factors}
-Because exponents add when powers multiply,
+The volume $\pi$ is not yet the area $C$. To relate them, compute the same
+volume by slicing with the planes $y = \text{const}$, as in Fubini's
+theorem. Because exponents add when powers multiply,
 \begin{equation}\label{eq:factor}
-  e^{-(x^2 + y^2)} = e^{-x^2}\, e^{-y^2} .
+  e^{-(x^2 + y^2)} = e^{-x^2}\,e^{-y^2} .
 \end{equation}
-
-\atsection{A number times the bell curve}
-On a single slice $y$ is fixed, so $e^{-y^2}$ is just a number; on the slice
-$y = 0$ it is $1$.
+On the slice $y = 0$ the factor $e^{-y^2}$ is $1$ and the slice is the bell
+curve itself, of area $C$ (Figure~\ref{fig:slice0}). On the slice at any
+other $y$, $e^{-y^2}$ is a fixed number and the slice is the bell curve
+scaled vertically by it, of area $C\,e^{-y^2}$ (Figure~\ref{fig:slice}). At
+$y = -0.5$ the factor is $e^{-0.25} \approx 0.78$.
 
 \begin{figure}
   \centering
@@ -414,19 +457,6 @@ $y = 0$ it is $1$.
   \label{fig:slice0}
 \end{figure}
 
-\atsection{The area of this slice}
-So the area of the slice $y = 0$ is the area under the bell curve,
-
-\atsection{The mystery constant}
-the unknown constant $C$ of \eqref{eq:C}.
-
-\atsection{Other slices}
-Nothing distinguishes this slice. The slice at height $y$ is the bell curve
-multiplied by the number $e^{-y^2}$: the same shape squashed vertically, so
-its area is $e^{-y^2}\,C$. At $y = -0.5$ the factor is $e^{-0.25} \approx
-0.779$, at $y = -0.75$ it is $e^{-0.5625} \approx 0.570$, and at $y = -1$ it
-is $e^{-1} \approx 0.368$.
-
 \begin{figure}
   \centering
   \pview[time=700, width=0.8]
@@ -435,56 +465,37 @@ is $e^{-1} \approx 0.368$.
   \label{fig:slice}
 \end{figure}
 
-\atsection{Each slice the same shape}
-That every slice has the same shape is not true of most functions of two
-variables. It holds here only because of \eqref{eq:factor}: the function
-splits into a factor depending only on $x$ times a factor depending only on
-$y$.
+That every slice has the same shape is special: it happens exactly because
+the function factors as in \eqref{eq:factor}. Adding slabs of thickness $dy$,
+\begin{equation*}
+  V = \int_{-\infty}^{\infty} C\,e^{-y^2}\,dy = C\cdot C = C^2,
+\end{equation*}
+which is Corollary~\ref{cor:product} for the product $e^{-x^2}e^{-y^2}$.
 
-\atsection{Adding up the slices}
-Now add the slices. Give each a thickness $dy$ and integrate over $y$ from
-$-\infty$ to $\infty$:
-
-\atsection{The area of a slice}
-the slice at $y$ has area $C e^{-y^2}$,
-
-\atsection{The volume of a slice}
-so the slab of thickness $dy$ has volume $C e^{-y^2}\,dy$, and
-\begin{equation}\label{eq:slabs}
-  V = \int_{-\infty}^{\infty} C\, e^{-y^2}\,dy .
-\end{equation}
-This is the double integral as an iterated integral, \emph{Fubini's
-theorem}: $\iint f\,dA = \int \big( \int f(x, y)\,dx \big)\,dy$, with the
-two integrations in either order.
-
-\atsection{C is the mystery constant}
-Remember that $C$ is itself an integral, and \eqref{eq:slabs} is a very
-similar one.
-
-\atsection{Factor out C}
-Since $C$ does not depend on $y$ it comes outside, and what is left,
-$\int e^{-y^2}\,dy$, is the integral \eqref{eq:C} again with the variable
-renamed.
-
-\atsection{C squared}
-So $V = C \cdot C = C^2$: the volume under the surface is the square of the
-area under the curve.
-
+\subsection{The value of the Gaussian integral}\label{sec:value}
 \atsection{Three integrals}
-Taken alone this relates one unknown to another. But we found $V = \pi$ in
-\eqref{eq:pi}. Putting the three integrals side by side,
-\begin{equation}\label{eq:gauss}
-  C^2 = \iint e^{-(x^2 + y^2)}\,dA = \pi, \qquad
-  \int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi} \approx 1.7725 ,
-\end{equation}
-taking the positive root because the area is positive.
 
-\textbf{Worked example.} Slicing also works over bounded regions. Over the
-square $-1 \le x, y \le 1$ the volume is $\big(\int_{-1}^{1}
-e^{-x^2}\,dx\big)^2 \approx 1.4936^2 \approx 2.231$. The square contains the
-unit disc and lies inside the disc of radius $\sqrt 2$, whose volumes
-$1.986$ and $2.716$ we found by shells, and $2.231$ falls between them, as
-it must.
+\begin{theorem}[Gaussian integral]\label{thm:gauss}
+\begin{equation*}
+  \int_{-\infty}^{\infty} e^{-x^2}\,dx = \sqrt{\pi}.
+\end{equation*}
+\end{theorem}
+
+\begin{proof}
+Let $C_a = \int_{-a}^{a} e^{-x^2}\,dx$ and $S_a = [-a, a]^2$. By
+Corollary~\ref{cor:product}, $\iint_{S_a} e^{-(x^2 + y^2)}\,dA = C_a^2$. The
+square contains the disc of radius $a$ and lies inside the disc of radius
+$a\sqrt2$, and the integrand is positive, so by Example~\ref{ex:disc-volume}
+\begin{equation*}
+  \pi\bigl(1 - e^{-a^2}\bigr) \le C_a^2 \le \pi\bigl(1 - e^{-2a^2}\bigr).
+\end{equation*}
+As $a \to \infty$ both bounds tend to $\pi$, so $C_a^2 \to \pi$. Since
+$C_a > 0$, $C = \lim C_a = \sqrt\pi$.
+\end{proof}
+
+Three integrals have met (Figure~\ref{fig:three}): the volume $\pi$ found by
+shells, the same volume found by slices as $C^2$, and the area
+$C = \sqrt\pi \approx 1.7725$ under the bell curve.
 
 \begin{figure}
   \centering
@@ -495,26 +506,105 @@ it must.
   \label{fig:three}
 \end{figure}
 
-\pgproblem{rectangle-both-orders}
+\begin{example}[A bounded check]\label{ex:square}
+Over the square $-1 \le x, y \le 1$ the volume is $\bigl(\int_{-1}^1
+e^{-x^2}\,dx\bigr)^2 \approx 1.4936^2 \approx 2.231$, between the volumes
+$1.986$ and $2.716$ over the discs of radius $1$ and $\sqrt2$, as the proof
+requires.
+\end{example}
 
 \pgproblem{gaussian-scaled}
 
-\section{Beyond the trick}\label{sec:beyond}
+\section{Change of variables}\label{sec:change}
+
+Polar coordinates are one instance of a general rule: when a transformation
+$T$ carries a region $S$ of a $uv$-plane onto the region of integration,
+each small piece of $S$ is stretched by the local area factor
+$\lvert\det J_T\rvert$ of Chapter~6.
+
+\begin{theorem}[Change of variables]\label{thm:change}
+Let $T(u, v) = \bigl(x(u, v), y(u, v)\bigr)$ have continuous partial
+derivatives, be one-to-one on the interior of a region $S$, and carry $S$
+onto $D$. For $f$ continuous on $D$,
+\begin{equation*}
+  \iint_D f(x, y)\,dx\,dy = \iint_S f\bigl(T(u, v)\bigr)\,
+  \bigl\lvert\det J_T(u, v)\bigr\rvert\,du\,dv .
+\end{equation*}
+\end{theorem}
+
+\begin{proof}[Derivation]
+Cut $S$ into small rectangles $S_{ij}$ of area $\Delta u\,\Delta v$. Their
+images $T(S_{ij})$ cut $D$ into small curved pieces, and by the local area
+factor theorem of Chapter~6 each has area
+$\lvert\det J_T(u_i, v_j)\rvert\,\Delta u\,\Delta v$ up to an error small
+compared with $\Delta u\,\Delta v$. So the Riemann-type sum
+$\sum f\bigl(T(u_i, v_j)\bigr)\,\operatorname{area} T(S_{ij})$ for the left
+side is close to a Riemann sum for the right side, and the two sides agree
+in the limit. (A full proof controls the errors uniformly; it is given in
+analysis courses.)
+\end{proof}
+
+A useful memory aid is $dx\,dy = \bigl\lvert\frac{\partial(x, y)}{\partial(u,
+v)}\bigr\rvert\,du\,dv$, with the Jacobian determinant playing the part
+that $\lvert dx/du\rvert$ plays in a one-variable substitution.
+
+\begin{example}[Area of an ellipse]\label{ex:ellipse}
+$T(u, v) = (au, bv)$ carries the unit disc onto the ellipse
+$x^2/a^2 + y^2/b^2 \le 1$, with $\det J_T = ab$. So the ellipse has area
+$\iint_{\text{disc}} ab\,du\,dv = \pi ab$.
+\end{example}
+
+\begin{example}[A tilted square]\label{ex:tilted}
+Let $D$ be the region $0 \le x + y \le 1$, $0 \le x - y \le 2$. With
+$u = x + y$, $v = x - y$ it becomes the rectangle $[0, 1]\times[0, 2]$. The
+inverse map is $x = (u + v)/2$, $y = (u - v)/2$, with
+$\det J = -\tfrac12$, so
+\begin{equation*}
+  \iint_D (x + y)\,dA = \int_0^2\!\int_0^1 u\cdot\tfrac12\,du\,dv
+  = \tfrac12\cdot\tfrac12\cdot 2 = \tfrac12 .
+\end{equation*}
+\end{example}
+
+\subsection{Triple integrals}\label{sec:triple}
+
+Everything in this chapter extends to three variables. Riemann sums over
+small boxes define $\iiint_E f\,dV$; Fubini's theorem computes it as three
+nested single integrals; and a change of variables multiplies by the
+absolute value of a $3\times 3$ Jacobian determinant, the local volume
+factor. In cylindrical coordinates $dV = r\,dr\,d\theta\,dz$, and in
+spherical coordinates $dV = \rho^2\sin\varphi\,d\rho\,d\varphi\,d\theta$
+(the last challenge exercise of Chapter~6 computes that determinant).
+
+\begin{example}[A tetrahedron]\label{ex:tetra}
+The region $x, y, z \ge 0$, $x + y + z \le 1$ has volume
+\begin{equation*}
+  \int_0^1\!\int_0^{1 - x}\!\int_0^{1 - x - y} dz\,dy\,dx
+  = \int_0^1\!\int_0^{1 - x}(1 - x - y)\,dy\,dx = \frac16 .
+\end{equation*}
+\end{example}
+
+\begin{example}[The Gaussian in three dimensions]\label{ex:gauss3}
+By the three-variable version of Corollary~\ref{cor:product},
+$\iiint_{\mathbb{R}^3} e^{-(x^2 + y^2 + z^2)}\,dV = C^3 = \pi^{3/2}$. In
+spherical coordinates the same integral is
+$\int_0^\infty 4\pi\rho^2 e^{-\rho^2}\,d\rho$, adding spherical shells of
+area $4\pi\rho^2$; so $\int_0^\infty \rho^2 e^{-\rho^2}\,d\rho =
+\sqrt\pi/4$.
+\end{example}
+
+\section{Why the Gaussian?}\label{sec:why}
+
+\subsection{A proof is not an explanation}\label{sec:trick}
 \atsection{It feels like a trick}
 
-The argument is beautiful, but it leaves two things wanting. First, it feels
-like a trick that happens to work: nothing in it suggests how one might have
-thought of it.
-
-\at{818}
-Second, it does not answer the friend in Wigner's story. It explains why a
-round surface has $\pi$ in its volume, but not what circles have to do with
-populations.
-
-\at{827}
-So computing the area was only the first step. The next is to see that the
-proof is less arbitrary than it looks, by understanding where $e^{-x^2}$
-comes from in the first place.
+The computation of Theorem~\ref{thm:gauss} is elegant but leaves two things
+wanting. It feels like a trick: nothing in it suggests how one might have
+thought of moving up a dimension. And it does not answer Wigner's
+classmate: it shows why a \emph{round} surface has $\pi$ in its volume, but
+not what circles have to do with counting people. Two further steps are
+needed: explain where $e^{-x^2}$ comes from (Figure~\ref{fig:plan}), and
+connect that explanation to the central limit theorem, which is why
+normal distributions appear in data at all.
 
 \begin{figure}
   \centering
@@ -525,20 +615,15 @@ comes from in the first place.
   \label{fig:plan}
 \end{figure}
 
-\section{The Herschel--Maxwell derivation}\label{sec:herschel}
+\subsection{Two properties of a distribution in the plane}\label{sec:properties-hm}
 \atsection{The Herschel-Maxwell derivation}
-The second step of the plan begins with history.
 
-\atsection{Mathematician, scientist, inventor}
-John Herschel was one of the great all-round scientists of the nineteenth
-century.
-
-\atsection{Contributions}
-He worked in astronomy, chemistry, botany and the early days of photography,
-and he invented the cyanotype process behind the blueprint.
-
-\atsection{Saturn's moons}
-He also gave the moons of Saturn and Uranus the names they still carry.
+In 1850 the astronomer John Herschel (Figure~\ref{fig:herschel}) gave a
+short derivation of the Gaussian that answers the first question. Think of
+a probability distribution for points of the plane, such as where darts
+land on a board when all are aimed at the centre (Figure~\ref{fig:darts}).
+It is described by a density $f_2(x, y) \ge 0$ whose integral over a region
+is the probability of landing there.
 
 \begin{figure}
   \centering
@@ -548,16 +633,6 @@ He also gave the moons of Saturn and Uranus the names they still carry.
   \label{fig:herschel}
 \end{figure}
 
-\atsection{Where does this come from?}
-In 1850 he gave a short and elegant derivation of the Gaussian distribution
-that answers exactly our question of where $e^{-x^2}$ comes from.
-
-\atsection{A distribution in two dimensions}
-Suppose we want a probability distribution for points in the plane: say the
-landing points of darts thrown at a board, all aimed at the bullseye. Such a
-distribution is described by a density $f_2(x, y) \ge 0$ whose integral over
-any region gives the probability of landing in that region.
-
 \begin{figure}
   \centering
   \pview[time=898, width=0.8]
@@ -566,27 +641,18 @@ any region gives the probability of landing in that region.
   \label{fig:darts}
 \end{figure}
 
-\atsection{Two properties}
-Herschel asks for two properties, both of which seem modest.
-
-\atsection{A forced hand}
-Together they leave no choice: the density must have the shape
-$e^{-c(x^2 + y^2)}$. Someone who had never met a Gaussian would be led to it.
-
-\atsection{The spread}
-One parameter is still free, the constant $c$ that sets the spread,
-
-\atsection{A constant in front}
-and there will be a constant factor in front that makes the total
-probability $1$. The shape, however, is forced.
-
-\atsection{Property 1: only the distance}
-\emph{Property 1:} the density at a point depends only on its distance from
-the origin, not on its direction.
-
-\atsection{Turning the dartboard}
-For the darts this means that turning the board about its centre changes
-nothing: no direction is favoured.
+\begin{definition}[Herschel's properties]\label{def:herschel}
+A continuous positive density $f_2$ on the plane is
+\begin{enumerate}
+  \item \emph{isotropic} if it depends only on the distance from the origin:
+    $f_2(x, y) = f\bigl(\sqrt{x^2 + y^2}\bigr)$ for a function $f$ of one
+    variable (turning the board changes nothing,
+    Figure~\ref{fig:rotate});
+  \item \emph{independent} if the coordinates are independent random
+    variables, which for densities means $f_2(x, y) = g(x)\,h(y)$ for
+    functions $g$, $h$ of one variable (Figure~\ref{fig:indep}).
+\end{enumerate}
+\end{definition}
 
 \begin{figure}
   \centering
@@ -597,68 +663,29 @@ nothing: no direction is favoured.
   \label{fig:rotate}
 \end{figure}
 
-\atsection{A function of the radius}
-In symbols, there is a function $f$ of one variable with
-\begin{equation}\label{eq:radial}
-  f_2(x, y) = f(r),
-\end{equation}
-
-\at{968}
-where, as before, $r = \sqrt{x^2 + y^2}$ is the distance from $(x, y)$ to the
-origin.
-
-\atsection{Property 2: independence}
-\emph{Property 2:} the two coordinates are independent random variables.
-
-\atsection{Independent coordinates}
-Learning the $x$ coordinate of a dart tells us nothing about its $y$
-coordinate.
-
-\at{993}
-For densities, independence means that the joint density factors into a
-function of $x$ times a function of $y$:
-\begin{equation}\label{eq:indep}
-  f_2(x, y) = g(x)\, h(y) ,
-\end{equation}
-
 \begin{figure}
   \centering
   \pview[time=1000, width=0.8]
   \caption{Herschel's two properties: the density depends only on the
-    distance from the origin, $f_2(x, y) = f\big(\sqrt{x^2 + y^2}\big)$, and
+    distance from the origin, $f_2(x, y) = f\bigl(\sqrt{x^2 + y^2}\bigr)$, and
     the coordinates are independent, $f_2(x, y) = g(x)h(y)$.}
   \label{fig:indep}
 \end{figure}
 
-
-\atsection{The distribution of x}
-Here $g$ is the density of the $x$ coordinate alone: integrating $f_2$ over
-all $y$ leaves a multiple of $g(x)$.
-
-\atsection{The distribution of y}
-Likewise $h$ is the density of the $y$ coordinate alone. Independence is a
-strong requirement; most distributions in the plane do not satisfy it. A
-board where darts tend to land along one diagonal, for example, would make
-$y$ large whenever $x$ is large.
-
-\atsection{The same distribution}
-By the rotational symmetry of Property 1 the two axes look alike, so $g$ and
-$h$ must be the same function, and $f_2(x, y) = g(x)\,g(y)$.
-
-\atsection{Proportional to f}
-More is true: $g$ is proportional to $f$.
-
-\atsection{A point on the x axis}
-Evaluate both descriptions at a point $(r, 0)$ on the positive $x$ axis.
-Property 1 gives $f(r)$; Property 2 gives $g(r)\,g(0)$.
-
-\atsection{Some constant}
-Hence $f(r) = g(0)\, g(r)$ for every $r \ge 0$: the two functions differ by
-the constant factor $g(0)$.
-
-\atsection{Assume it is 1}
-It would be convenient if that factor were $1$, so that $f$ and $g$ were
-literally the same function. Let us simply assume it.
+Both seem modest; independence is the stronger one (darts that tend to
+land along one diagonal would make $y$ large whenever $x$ is). Together they
+leave no freedom. First, the two properties combine into one equation for
+$f$. By isotropy the axes look alike, so $g$ and $h$ are the same function
+up to constant factors, and we may take $f_2(x, y) = g(x)\,g(y)$. At a point
+$(r, 0)$ on the positive $x$-axis the two descriptions give
+$f(r) = g(r)\,g(0)$ (Figure~\ref{fig:axis}): $f$ and $g$ differ by the
+constant $g(0)$. Replacing $g$ by $g/g(0)$ and $f_2$ by $f_2/g(0)^2$, which
+changes nothing but the normalisation, we may assume $g(0) = 1$ and
+$f = g$. Then
+\begin{equation}\label{eq:functional}
+  f(x)\,f(y) = f\bigl(\sqrt{x^2 + y^2}\bigr)\quad\text{for all } x, y
+\end{equation}
+(Figure~\ref{fig:key}).
 
 \begin{figure}
   \centering
@@ -668,91 +695,28 @@ literally the same function. Let us simply assume it.
   \label{fig:axis}
 \end{figure}
 
-\atsection{Off by a constant}
-This makes the conclusion wrong by a constant factor, which costs nothing:
-at the end we rescale anyway so that the total probability is $1$. (Replacing
-$f$ by $g(0) f$ and $g$ by $g(0) g$ shows the assumption is harmless; see the
-exercise below.)
-
-\atsection{f and g are the same}
-With $f = g$, the two properties combine into an equation about $f$ alone.
-
-\atsection{What f means}
-Recall the meaning of $f$: for a point at distance $r$ from the origin,
-$f(r)$ is the probability density there, the relative likelihood of a dart
-landing near it.
-
-\atsection{It could have been anything}
-A priori $f$ could be any positive function. But Properties 1 and 2 say that
-evaluating $f$ at the two coordinates separately and multiplying must give
-$f$ at the distance:
-
-\atsection{The key equation}
-$f(x)\,f(y) = f(r)$.
-
-\atsection{With x and y}
-Written out,
-\begin{equation}\label{eq:functional}
-  f(x)\, f(y) = f\big(\sqrt{x^2 + y^2}\big) .
-\end{equation}
-
 \begin{figure}
   \centering
   \pview[time=1136, width=0.8]
-  \caption{The key equation $f(x)f(y) = f\big(\sqrt{x^2 + y^2}\big)$, the
+  \caption{The key equation $f(x)f(y) = f\bigl(\sqrt{x^2 + y^2}\bigr)$, the
     two properties combined.}
   \label{fig:key}
 \end{figure}
 
-\section{Solving a functional equation}\label{sec:functional}
+\subsection{The exponential functional equation}\label{sec:functional}
 \atsection{A functional equation}
 
-Equation \eqref{eq:functional} is a \emph{functional equation}. The unknown
-is not a number but a function.
-
-\atsection{For all x and y}
-The equation is required to hold for every pair of numbers $x$, $y$, and we
-want every function $f$ for which it does.
-
-\atsection{For example}
-We already know one solution, $f(x) = e^{-x^2}$, since
-$e^{-x^2} e^{-y^2} = e^{-(x^2 + y^2)}$. The goal, though, is to pretend we
-do not, and to find all solutions.
-
-\begin{exercise}
-Check that $f(x) = A e^{-cx^2}$ satisfies \eqref{eq:functional} only when
-$A = 1$ (or $A = 0$), and that with the factor $g(0)$ kept, the relation
-$f(r) = g(0) g(r)$ together with $f_2 = g(x)g(y)$ is satisfied by
-$g(x) = A e^{-cx^2}$ for every $A > 0$.
-\begin{hint}
-Compare the constant factors on the two sides of each equation.
-\end{hint}
-\begin{solution}
-$A e^{-cx^2} \cdot A e^{-cy^2} = A^2 e^{-c(x^2 + y^2)}$, while the right side of
-\eqref{eq:functional} is $A e^{-c(x^2 + y^2)}$, so $A^2 = A$ and $A \in \{0,
-1\}$. Without the assumption: $f_2(x, y) = A^2 e^{-c(x^2+y^2)}$, so
-$f(r) = A^2 e^{-cr^2}$ and $g(0)g(r) = A \cdot A e^{-cr^2}$, equal for every
-$A$. Assuming $g(0) = 1$ only fixed the normalisation.
-\end{solution}
-\end{exercise}
-
-\atsection{A helper function h}
-Functional equations can be hard, but this one yields to a substitution.
-Define $h(s) = f(\sqrt{s})$ for $s \ge 0$.
-
-\atsection{Said another way}
-Equivalently, $h(x^2) = f(x)$.
-
-\atsection{h for our example}
-For the known solution, $h(s) = e^{-s}$. (We are still pretending not to
-know this.)
-
-\atsection{Addition into multiplication}
-In terms of $h$, \eqref{eq:functional} reads, with $a = x^2$ and $b = y^2$,
+Equation \eqref{eq:functional} is a \emph{functional equation}: the unknown
+is a function, and the equation must hold for all $x$ and $y$. One solution
+is $e^{-x^2}$, since $e^{-x^2}e^{-y^2} = e^{-(x^2 + y^2)}$; we want all of
+them. The substitution $h(s) = f(\sqrt s)$ for $s \ge 0$, so that
+$h(x^2) = f(x)$, turns it into
 \begin{equation}\label{eq:cauchy}
-  h(a + b) = h(a)\, h(b) \qquad \text{for all } a, b \ge 0 .
+  h(a + b) = h(a)\,h(b)\qquad\text{for all } a, b \ge 0
 \end{equation}
-The function $h$ turns sums of inputs into products of outputs.
+(with $a = x^2$, $b = y^2$): $h$ turns sums of inputs into products of
+outputs (Figure~\ref{fig:cauchy}). That is the defining property of
+exponentials.
 
 \begin{figure}
   \centering
@@ -762,47 +726,22 @@ The function $h$ turns sums of inputs into products of outputs.
   \label{fig:cauchy}
 \end{figure}
 
-\atsection{Adding inputs, multiplying outputs}
-That property is what exponentials have, and we now show it forces $h$ to be
-one.
+\begin{lemma}\label{lem:cauchy}
+If $h : [0, \infty) \to (0, \infty)$ is continuous and satisfies
+\eqref{eq:cauchy}, then $h(s) = e^{cs}$ for a constant $c$, namely
+$c = \ln h(1)$.
+\end{lemma}
 
-\atsection{Any number of inputs}
-Applying \eqref{eq:cauchy} repeatedly, it holds for any number of inputs:
-$h(a_1 + \cdots + a_n) = h(a_1) \cdots h(a_n)$.
-
-\atsection{Whole numbers}
-Take whole-number inputs. Since $5 = 1 + 1 + 1 + 1 + 1$, we get $h(5) =
-h(1)^5$.
-
-\atsection{Any whole number n}
-In the same way $h(n) = h(1)^n$ for every whole number $n$.
-
-\atsection{Some number b}
-Call $h(1) = b$, the base. Then $h(n) = b^n$.
-
-\atsection{Rational inputs}
-The same holds for fractions: $h(p/q) = b^{p/q}$ for whole numbers $p$, $q$
-with $q \ge 1$.
-
-\atsection{A hint}
-To see it, add $p/q$ to itself $q$ times.
-
-\begin{exercise}
-Show that $h(p/q) = b^{p/q}$, using that densities are positive.
-\begin{hint}
-$q$ copies of $p/q$ add up to $p$.
-\end{hint}
-\begin{solution}
-By \eqref{eq:cauchy} with $q$ inputs, $h(p/q)^q = h(p/q + \cdots + p/q) = h(p)
-= b^p$. Since $h > 0$, taking the positive $q$-th root gives $h(p/q) =
-b^{p/q}$.
-\end{solution}
-\end{exercise}
-
-\atsection{Dense in the real line}
-Every real number is a limit of fractions: the rationals are \emph{dense} in
-the real line. Between any two numbers, however close, lie infinitely many
-fractions $p/q$, and at each of them we already know $h(p/q) = b^{p/q}$.
+\begin{proof}
+Let $b = h(1) > 0$. Applying \eqref{eq:cauchy} repeatedly gives
+$h(a_1 + \cdots + a_n) = h(a_1)\cdots h(a_n)$. With all $a_i = 1$,
+$h(n) = b^n$ for every whole number $n \ge 1$. For a fraction $p/q$ with
+$q \ge 1$, adding $q$ copies of $p/q$ gives $h(p/q)^q = h(p) = b^p$, and
+since $h > 0$, $h(p/q) = b^{p/q}$. Every $s \ge 0$ is a limit of such
+fractions (the rationals are dense, Figure~\ref{fig:dense}), so by
+continuity $h(s) = b^s = e^{cs}$ with $c = \ln b$. (Also $h(0) = h(0)^2$ gives
+$h(0) = 1 = b^0$.)
+\end{proof}
 
 \begin{figure}
   \centering
@@ -813,31 +752,8 @@ fractions $p/q$, and at each of them we already know $h(p/q) = b^{p/q}$.
   \label{fig:dense}
 \end{figure}
 
-\atsection{Continuity}
-If we also ask that $h$ be continuous, which no reasonable density would
-violate, then $h(s) = \lim h(p/q) = \lim b^{p/q} = b^s$ for every $s$.
-
-\atsection{Positive inputs}
-Strictly, for every $s \ge 0$, since $h$ was defined only there.
-
-\atsection{e to the c x}
-It is customary to write exponentials with base $e$: $b^s = e^{cs}$ with
-$c = \ln b$.
-
-\atsection{Exponentials with base e}
-Any exponential can be written this way, and using the base $e$ with a
-constant $c$ in the exponent keeps derivatives clean.
-
-\atsection{The form of f}
-Returning to $f(x) = h(x^2)$,
-\begin{equation}\label{eq:form}
-  f(r) = e^{c r^2} .
-\end{equation}
-This shape was not assumed anywhere. It came out of two requirements on a
-distribution in the plane: rotational symmetry and independent coordinates.
-As promised it is off by a constant factor, so the density is
-$f_2 = K e^{c(x^2 + y^2)}$, with $K$ chosen to make the volume under the
-graph equal to $1$.
+Returning to $f(x) = h(x^2)$ gives $f(r) = e^{cr^2}$ (Figure~\ref{fig:form}).
+This shape was not assumed anywhere.
 
 \begin{figure}
   \centering
@@ -847,12 +763,44 @@ graph equal to $1$.
   \label{fig:form}
 \end{figure}
 
-\atsection{The sign of c}
-One more condition fixes the sign of $c$.
+\begin{exercise}
+Check that $g(x) = Ae^{-ax^2}$ with any $A > 0$ satisfies both of Herschel's
+properties for $f_2(x, y) = g(x)g(y)$, and that $f(x) = Ae^{-ax^2}$
+satisfies \eqref{eq:functional} only for $A = 1$. Why is the normalisation
+$g(0) = 1$ harmless?
+\begin{solution}
+$g(x)g(y) = A^2e^{-a(x^2 + y^2)}$ is a function of $r$ and a product, so
+both properties hold for every $A$. In \eqref{eq:functional} the left side
+has the factor $A^2$ and the right side $A$, so $A^2 = A$, $A = 1$. The
+assumption $g(0) = 1$ only fixes the constant factor, which is determined
+at the end by requiring total probability $1$.
+\end{solution}
+\end{exercise}
 
-\atsection{c positive blows up}
-If $c > 0$ the surface grows without bound in every direction, the volume
-under it is infinite, and no constant $K$ can make it $1$.
+\subsection{The Herschel--Maxwell theorem}\label{sec:hm-theorem}
+\atsection{The sign of c}
+
+\begin{theorem}[Herschel--Maxwell]\label{thm:hm}
+A continuous, positive probability density on the plane that is isotropic
+and has independent coordinates is
+\begin{equation*}
+  f_2(x, y) = \frac{a}{\pi}\,e^{-a(x^2 + y^2)}
+\end{equation*}
+for some $a > 0$. Each coordinate is then normal with mean $0$ and
+standard deviation $\sigma = 1/\sqrt{2a}$.
+\end{theorem}
+
+\begin{proof}
+By the discussion above and Lemma~\ref{lem:cauchy},
+$f_2 = K e^{c(x^2 + y^2)}$ for constants $K > 0$ and $c$. If $c \ge 0$ the
+integrand is at least $K$ everywhere and the total volume is infinite
+(Figure~\ref{fig:blowup}), so no density has this form; hence $c = -a < 0$
+(Figure~\ref{fig:spread}). Substituting $x = u/\sqrt a$, $y = v/\sqrt a$
+(Jacobian $1/a$) in Theorem~\ref{thm:gauss} squared gives
+$\iint e^{-a(x^2 + y^2)}\,dA = \pi/a$, so $K = a/\pi$. Finally
+$g(x) \propto e^{-ax^2} = e^{-x^2/(2\sigma^2)}$ with $\sigma^2 = 1/(2a)$,
+which is \eqref{eq:normal} with $\mu = 0$.
+\end{proof}
 
 \begin{figure}
   \centering
@@ -862,15 +810,6 @@ under it is infinite, and no constant $K$ can make it $1$.
   \label{fig:blowup}
 \end{figure}
 
-\atsection{c must be negative}
-So $c < 0$, say $c = -a$ with $a > 0$. By \eqref{eq:gauss} and a substitution,
-the volume under $e^{-a(x^2 + y^2)}$ is $\pi / a$, so $K = a / \pi$.
-
-\atsection{c sets the spread}
-The size of $a$ controls the spread: a large $a$ gives a narrow peak, a small
-one a wide bell. With $a = 1/(2\sigma^2)$ each coordinate is normal with
-standard deviation $\sigma$, and we recover \eqref{eq:normal}.
-
 \begin{figure}
   \centering
   \pview[time=1448, width=0.8]
@@ -879,13 +818,13 @@ standard deviation $\sigma$, and we recover \eqref{eq:normal}.
   \label{fig:spread}
 \end{figure}
 
-\atsection{James Clerk Maxwell}
-Ten years later James Clerk Maxwell, better known for the equations of
-electromagnetism, found the same argument independently.
-
-\atsection{Molecules in a gas}
-He needed the distribution of the velocities of molecules in a gas, for the
-kinetic theory that grew into statistical mechanics.
+Ten years after Herschel, James Clerk Maxwell found the same argument for
+the velocities of molecules in a gas (Figure~\ref{fig:gas}). Velocities
+have three components, but the reasoning is identical: isotropy and
+independent components force a density proportional to
+$e^{-a(v_x^2 + v_y^2 + v_z^2)}$. This is the Maxwell velocity distribution,
+with $a = m/(2kT)$ for molecules of mass $m$ at temperature $T$: hotter
+gases have wider bells.
 
 \begin{figure}
   \centering
@@ -895,36 +834,17 @@ kinetic theory that grew into statistical mechanics.
   \label{fig:gas}
 \end{figure}
 
-\atsection{The same logic in 3D}
-Velocities have three components, so his version lives in three dimensions,
-but the argument is identical: isotropy and independent components force
-$e^{-a(v_x^2 + v_y^2 + v_z^2)}$. In physics this is the Maxwell velocity
-distribution, with $a = m/(2kT)$ for molecules of mass $m$ at temperature
-$T$: hotter gases have wider bells.
-
-\section{The proof, seen again}\label{sec:again}
+\subsection{The classic proof, seen again}\label{sec:again}
 \atsection{The defining property}
 
-Take this as the \emph{defining} property of the Gaussian: it is the
-distribution that is both rotationally symmetric and independent along each
-axis.
-
-\atsection{Circular symmetry was part of it}
-Then $\pi$ no longer looks out of place. Circular symmetry was built into the
-definition.
-
-\atsection{Less out of the blue}
-The classic proof also looks less like a trick. A basic strategy in problem
-solving is to use the features that define your objects. Someone who knew
-the Herschel--Maxwell characterisation would want to see both features at
-once, and they only become visible in two dimensions: the first step of the
-proof, the strange move up a dimension, is exactly what lets the defining
-property show itself.
-
-\atsection{Symmetry and factoring}
-After that the proof uses each feature once. Rotational symmetry let us
-compute the volume by shells, and factoring let us compute it by slices.
-Seen this way, using both is not luck but the natural thing to do.
+Take Theorem~\ref{thm:hm} as the \emph{defining} property of the Gaussian:
+it is the one distribution that is both rotationally symmetric and
+independent along the axes. Then $\pi$ is no longer out of place, since
+circular symmetry was part of the definition. The classic proof also stops
+looking like a trick. Both defining features only become visible in two
+dimensions, so moving up a dimension is the natural first step; after that
+the proof uses each feature once, rotational symmetry to compute the volume
+by shells and factoring to compute it by slices (Figure~\ref{fig:same}).
 
 \begin{figure}
   \centering
@@ -934,30 +854,23 @@ Seen this way, using both is not luck but the natural thing to do.
   \label{fig:same}
 \end{figure}
 
-\atsection{Still not entirely satisfying}
-The friend from Wigner's story might still object.
+The classmate might still object that a population count is one number,
+not a point of the plane. The remaining link is the central limit theorem:
+sums of many independent random quantities tend to a normal distribution.
+A key fact behind it is that the sum of two independent normal variables
+is again normal, and that fact has a proof by rotating the plane of the
+pair, using exactly the rotational symmetry found here. That story belongs
+to a course in probability.
 
-\atsection{That assumes we are in 2D}
-The Herschel--Maxwell derivation starts from a distribution in two or more
-dimensions. A population count, or a height, is one number; it is not
-obviously spatial at all.
-
-\atsection{What about the central limit theorem?}
-In practice normal distributions arise from the central limit theorem, from
-adding up many independent random quantities. To finish the story one has to
-explain why the function singled out by rotational symmetry and independence
-is also the limit of such sums. The short answer is that a sum of two
-independent normal variables is again normal, and that fact can be proved by
-rotating the plane of the pair; but that belongs to the next chapter of the
-story.
-
-\atsection{The next video}
-That last step is a story of its own.
-
+\subsection{Balls in higher dimensions}\label{sec:balls}
 \atsection{A footnote: balls in higher dimensions}
-A last application. The same trick, used in $n$ dimensions, computes the
-volume of balls of every dimension. The scene ends with the outline as a
-challenge; the exercise below walks through it.
+
+The same two computations, in $n$ dimensions, give the volume of the ball
+of every dimension (Figure~\ref{fig:balls}). By the $n$-variable version of
+Corollary~\ref{cor:product}, $\int_{\mathbb{R}^n}e^{-\lVert x\rVert^2}\,dV
+= \pi^{n/2}$; computed by shells, the same integral involves the
+$(n-1)$-dimensional size of the sphere of radius $r$. Comparing the two
+gives a formula for that size, as the last challenge exercise shows.
 
 \begin{figure}
   \centering
@@ -967,29 +880,178 @@ challenge; the exercise below walks through it.
   \label{fig:balls}
 \end{figure}
 
-\atsection{Challenge for the ambitious viewer}
+\section{Common mistakes}\label{sec:mistakes}
+
+\begin{itemize}
+  \item \emph{Forgetting the area element.} In polar coordinates
+    $dA = r\,dr\,d\theta$, not $dr\,d\theta$; in general the factor is
+    $\lvert\det J_T\rvert$. Without it the area of the unit disc would come
+    out as $2\pi$.
+  \item \emph{Constant limits on a non-rectangular region.} When the region
+    is not a rectangle, the inner limits depend on the outer variable.
+    Sketch the region and read the limits off a line crossing it.
+  \item \emph{Variables left over.} After an inner integral in $y$ with
+    limits depending on $x$, the result is a function of $x$ only; an outer
+    integral must produce a number.
+  \item \emph{Separating what does not factor.} Corollary~\ref{cor:product}
+    needs a product $g(x)h(y)$ \emph{and} a rectangle. $e^{-(x + y)^2}$
+    does not factor, and over a disc even $e^{-x^2}e^{-y^2}$ does not
+    separate.
+\end{itemize}
+
+\section{Summary}\label{sec:summary}
+
+\begin{itemize}
+  \item Double integrals are limits of Riemann sums; for $f \ge 0$ they are
+    volumes. Fubini's theorem computes them as iterated integrals in either
+    order.
+  \item Changing variables multiplies by the local area factor
+    $\lvert\det J_T\rvert$; for polar coordinates, $dA = r\,dr\,d\theta$.
+  \item Computing the volume under $e^{-(x^2 + y^2)}$ by shells gives $\pi$,
+    by slices $C^2$; hence $\int e^{-x^2}\,dx = \sqrt\pi$.
+  \item The Gaussian is the only distribution in the plane that is both
+    rotationally symmetric and independent along the axes, which is why
+    $\pi$ appears in it.
+\end{itemize}
+\begin{align*}
+  \iint_R f\,dA &= \int_c^d\!\int_a^b f\,dx\,dy, &
+  dx\,dy &= \Bigl\lvert\frac{\partial(x, y)}{\partial(u, v)}\Bigr\rvert\,du\,dv,\\
+  dA &= r\,dr\,d\theta, &
+  \int_{-\infty}^{\infty} e^{-x^2}\,dx &= \sqrt\pi .
+\end{align*}
+
+\section*{Exercises}
+
+\subsection*{Basic}
+
 \begin{exercise}
-Let $I_n = \int_{\mathbb{R}^n} e^{-(x_1^2 + \cdots + x_n^2)}\,dx_1 \cdots
-dx_n$, and let the boundary of the $n$-dimensional ball of radius $r$ have
-$(n-1)$-dimensional volume $C_n r^{n-1}$ (so $C_2 = 2\pi$, $C_3 = 4\pi$).
-(a) Show $I_n = \pi^{n/2}$. (b) Using shells, show $I_n = \int_0^\infty C_n
-r^{n-1} e^{-r^2}\,dr$. (c) Integrate by parts to get $I_n = \frac{n-2}{2}
-\frac{C_n}{C_{n-2}} I_{n-2}$, and deduce $C_n = \frac{2\pi}{n-2} C_{n-2}$.
-(d) Find $C_4$ and $C_5$.
+Compute $\iint_R (x + 2y)\,dA$ over $R = [0, 1]\times[0, 2]$ in both orders.
+\begin{solution}
+$\int_0^1\int_0^2 (x + 2y)\,dy\,dx = \int_0^1 (2x + 4)\,dx = 5$, and
+$\int_0^2\int_0^1 (x + 2y)\,dx\,dy = \int_0^2 \bigl(\tfrac12 + 2y\bigr)\,dy
+= 1 + 4 = 5$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Sketch the region of $\int_0^4\int_{\sqrt x}^2 f(x, y)\,dy\,dx$ and write the
+integral with the order reversed.
+\begin{solution}
+The region is $0 \le x \le 4$, $\sqrt x \le y \le 2$, which is
+$0 \le y \le 2$, $0 \le x \le y^2$: the integral is
+$\int_0^2\int_0^{y^2} f(x, y)\,dx\,dy$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Use polar coordinates to compute $\iint_Q xy\,dA$ over the quarter disc
+$Q$: $x, y \ge 0$, $x^2 + y^2 \le 1$.
+\begin{solution}
+$\int_0^{\pi/2}\int_0^1 r^2\cos\theta\sin\theta\,r\,dr\,d\theta =
+\tfrac14\cdot\tfrac12 = \tfrac18$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Find $\int_0^\infty e^{-x^2}\,dx$ and $\int_{-\infty}^\infty e^{-x^2/2}\,dx$.
+\begin{solution}
+By symmetry, $\sqrt\pi/2 \approx 0.886$. With $x = \sqrt2\,u$, the second
+is $\sqrt2\sqrt\pi = \sqrt{2\pi} \approx 2.507$, the constant of the
+standard normal density.
+\end{solution}
+\end{exercise}
+
+\subsection*{Conceptual}
+
+\begin{exercise}
+The function $e^{-(x^4 + y^4)}$ factors as $e^{-x^4}e^{-y^4}$. Which half of
+the classic proof still works for it, and which fails?
+\begin{solution}
+Slicing still gives volume $= \bigl(\int e^{-x^4}dx\bigr)^2$. But the
+function is not radial ($x^4 + y^4$ is not a function of $r$), so the shell
+computation does not apply, and the volume has to be found another way.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Give a density in the plane that is isotropic but not independent, and one
+that is independent but not isotropic. What does this say about
+Theorem~\ref{thm:hm}?
+\begin{solution}
+$\frac{1}{\pi}(1 + x^2 + y^2)^{-2}$ is isotropic (and has total integral
+$1$), but $f_2(x, 0)f_2(0, y)/f_2(0, 0) \ne f_2(x, y)$, so it is not a
+product. $\frac{\sqrt2}{\pi}e^{-(x^2 + 2y^2)}$ is a product but not
+isotropic. Both properties are needed for the theorem.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Why does the change-of-variables formula use $\lvert\det J_T\rvert$ rather
+than $\det J_T$, while the one-variable substitution rule
+$\int_a^b f(x(u))\,x'(u)\,du$ uses $x'(u)$ without absolute value?
+\begin{solution}
+In one variable the integral is oriented: if $x$ decreases, the limits
+swap, which supplies the missing sign. A double integral over a region has
+no orientation, and areas are positive, so the local factor must be
+$\lvert\det J_T\rvert$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Explain why the shell method for the volume under a radial surface
+$z = F(r)$ is the polar formula integrated over $\theta$ first.
+\begin{solution}
+$\int_0^{2\pi}\int_0^R F(r)\,r\,dr\,d\theta = \int_0^R
+\bigl(\int_0^{2\pi} d\theta\bigr) F(r)\,r\,dr = \int_0^R 2\pi r\,F(r)\,dr$,
+by Fubini's theorem in the $r\theta$-rectangle. The inner $\theta$-integral
+collects all patches at radius $r$ into a shell of circumference $2\pi r$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Challenge}
+
+\begin{exercise}
+Find the volume of the ball of radius $2$ with a cylindrical hole of radius
+$1$ drilled along a diameter.
+\begin{solution}
+In polar coordinates the remaining solid lies over $1 \le r \le 2$ with
+height $2\sqrt{4 - r^2}$: $\int_0^{2\pi}\int_1^2 2\sqrt{4 - r^2}\,r\,dr\,d\theta
+= 4\pi\cdot\tfrac13\cdot 3^{3/2} = 4\sqrt3\,\pi \approx 21.77$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+The Gamma function is $\Gamma(s) = \int_0^\infty t^{s - 1}e^{-t}\,dt$. Show
+that $\Gamma(\tfrac12) = \sqrt\pi$.
 \begin{hint}
-For (a) factor the integrand. For (c) take $u = r^{n-2}$ and $dv = r
-e^{-r^2}\,dr$. For (d) start from $C_2 = 2\pi$ and $C_3 = 4\pi$.
+Substitute $t = x^2$.
+\end{hint}
+\begin{solution}
+With $t = x^2$, $dt = 2x\,dx$ and $t^{-1/2} = 1/x$, so
+$\Gamma(\tfrac12) = \int_0^\infty 2e^{-x^2}\,dx = \sqrt\pi$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Let $I_n = \int_{\mathbb{R}^n} e^{-(x_1^2 + \cdots + x_n^2)}\,dV$, and let the
+sphere of radius $r$ in $\mathbb{R}^n$ have $(n-1)$-dimensional size
+$C_n r^{n-1}$ (so $C_2 = 2\pi$, $C_3 = 4\pi$). (a) Show $I_n = \pi^{n/2}$.
+(b) Using shells, show $I_n = \int_0^\infty C_n r^{n-1} e^{-r^2}\,dr$.
+(c) Integrate by parts to get $C_n = \frac{2\pi}{n-2} C_{n-2}$.
+(d) Find $C_4$ and the volume of the ball of radius $r$ in four dimensions.
+\begin{hint}
+For (c) take $u = r^{n-2}$ and $dv = r e^{-r^2}\,dr$, and use (b) for
+$n - 2$.
 \end{hint}
 \begin{solution}
 (a) The integrand factors into $n$ copies of $e^{-x_i^2}$, each integrating
-to $\sqrt\pi$. (b) The shell at radius $r$ has volume $C_n r^{n-1}\,dr$ and
+to $\sqrt\pi$. (b) The shell at radius $r$ has size $C_n r^{n-1}\,dr$ and
 height $e^{-r^2}$. (c) With $v = -\tfrac12 e^{-r^2}$ the boundary term
-vanishes and $\int_0^\infty r^{n-1}e^{-r^2}\,dr = \frac{n-2}{2}\int_0^\infty
-r^{n-3}e^{-r^2}\,dr$; the last integral is $I_{n-2}/C_{n-2}$ by (b). With
-(a), $\pi^{n/2} = \frac{n-2}{2}\frac{C_n}{C_{n-2}}\pi^{(n-2)/2}$, so $C_n =
-\frac{2\pi}{n-2}C_{n-2}$. (d) $C_4 = \pi C_2 = 2\pi^2$ and $C_5 =
-\frac{2\pi}{3} C_3 = \frac{8\pi^2}{3}$. The volume of the ball itself is
-$C_n r^n / n$: $\frac{\pi^2}{2} r^4$ in four dimensions.
+vanishes and $\int_0^\infty r^{n-1}e^{-r^2}\,dr = \frac{n-2}{2}
+\int_0^\infty r^{n-3}e^{-r^2}\,dr$, which is $\frac{n-2}{2}\,I_{n-2}/C_{n-2}$
+by (b). So $\pi^{n/2} = \frac{n-2}{2}\frac{C_n}{C_{n-2}}\pi^{(n-2)/2}$ and
+$C_n = \frac{2\pi}{n-2}C_{n-2}$. (d) $C_4 = \pi C_2 = 2\pi^2$; the ball's
+volume is $\int_0^r C_4 s^3\,ds = \frac{\pi^2}{2}r^4$.
 \end{solution}
 \end{exercise}
 

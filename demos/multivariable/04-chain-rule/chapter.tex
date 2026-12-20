@@ -1,16 +1,22 @@
-% Adapted from 3Blue1Brown's multivariable calculus lessons for Khan Academy
-% ("Multivariable chain rule intuition", "Vector form of the multivariable
-% chain rule"). The scene (parts/) is a port of "Multivariable chain rule
-% intuition", a blackboard video rebuilt from its captions in manim's style;
-% its last part follows ComputationalNetwork in _2018/mvcr.py of
-% github.com/3b1b/videos. CC BY-NC-SA 4.0, see demos/LICENSE.
+% Chapter text: a textbook chapter on the multivariable chain rule, read
+% beside a port of 3Blue1Brown (Grant Sanderson)'s Khan Academy lesson
+% "Multivariable chain rule intuition" (a blackboard video rebuilt in
+% manim's style from its captions; the network at the end follows
+% ComputationalNetwork in _2018/mvcr.py of github.com/3b1b/videos). The
+% scene (parts/) is that port and narration.vtt is the video's captions
+% retimed onto it. The text, proofs, examples and exercises are our own.
+% CC BY-NC-SA 4.0, see demos/LICENSE.
 %
-% Each passage starts with \atsection{<timeline section>}, so the reader
-% scrolls it into view while the scene plays that section. Figure times are
-% scene seconds, checked against real-GPU frames (`just chapter-check`).
+% Coarse video anchors: each (sub)section the video covers starts with
+% \atsection{<timeline section>}; sections the video does not cover
+% (differentiability, the proof, several parameters, implicit
+% differentiation, the exercise set) have none, and the reader skips them
+% while it follows the video. Figure times are scene seconds, checked
+% against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
 \usepackage{amssymb}
+\usepackage{amsthm}
 
 \title{The Multivariable Chain Rule}
 \author{Multivariable Calculus, Chapter 4}
@@ -19,94 +25,92 @@
 \begin{document}
 \maketitle
 
-\section{The rule and the picture}\label{sec:setup}
-\atsection{The chain rule}
-
-This chapter is about one formula, the \emph{multivariable chain rule}:
+A hiker walks across a hillside; the temperature of the air depends on where
+she stands, and where she stands depends on the time. How fast does the
+temperature she feels change? A quantity that depends on several variables,
+each of which depends on something else, is the typical situation in
+applications, and the tool that answers such questions is the
+\emph{multivariable chain rule}. In its simplest form it reads
 \begin{equation}\label{eq:chain}
   \frac{d}{dt} f\bigl(x(t), y(t)\bigr)
   = \frac{\partial f}{\partial x}\,\frac{dx}{dt}
   + \frac{\partial f}{\partial y}\,\frac{dy}{dt}.
 \end{equation}
-Rather than prove it, we build a picture in which it is the only sensible
-answer, so that you could have written it down yourself.
+This chapter explains where each term comes from by following a small nudge
+through the functions involved, proves the rule from a precise notion of
+differentiability, and then extends it: to any number of variables, to
+several parameters, to the vector form with the gradient of Chapter~3, and
+to implicit differentiation.
 
-\atsection{f takes the plane to a line}
-Start with the outer function. $f(x, y)$ has two inputs and one output, so
-it takes a point of the $xy$-plane to a point of a number line. Draw the
-plane in the middle of the picture and an output line to its right, with an
-arrow labelled $f(x, y)$ from one to the other.
+\section{Functions along a path}\label{sec:setup}
+\atsection{The chain rule}
 
-\atsection{t on its own line}
-The left side of \eqref{eq:chain} differentiates with respect to $t$, so
-$t$ needs a home too: a number line of its own, drawn on the left.
+The ingredients of \eqref{eq:chain} are two kinds of functions met in the
+previous chapters.
 
-\atsection{x(t) and y(t)}
-Two functions $x(t)$ and $y(t)$ each take the single number $t$ to a
-number.
-
-\atsection{The same input t}
-Because they share the input, the pair $(x(t), y(t))$ is a single point of
-the plane for each $t$. As $t$ runs along its line, the point traces a curve
-in the plane: a parametric curve, $t \mapsto (x(t), y(t))$.
-
-\atsection{Into the plane, then onto f}
-Composing the two stages, a number $t$ goes into the plane and from there
-onto the output line: $t \mapsto (x(t), y(t)) \mapsto f(x(t), y(t))$.
-
-\atsection{A single variable function}
-The whole trip, drawn as the long arrow from the $t$ line to the $f$ line,
+\begin{definition}[Path and composite]\label{def:composite}
+A \emph{path} in the plane is a pair of functions $x(t)$, $y(t)$ of one real
+variable, written $\mathbf r(t) = \bigl(x(t), y(t)\bigr)$. If $f(x, y)$ is a
+function of two variables defined along the path, the \emph{composite}
 \begin{equation}\label{eq:h}
-  h(t) = f\bigl(x(t), y(t)\bigr),
+  h(t) = f\bigl(x(t), y(t)\bigr) = f\bigl(\mathbf r(t)\bigr)
 \end{equation}
-is a function of one variable with one output, so it has an ordinary
-derivative $dh/dt$. Two-dimensional things happen in the middle, but the
-ends are one-dimensional. The question is how to find $h'(t)$ from the
-derivatives of the pieces, without first writing out $h$.
+is a function of the single variable $t$.
+\end{definition}
 
-\textbf{The scene's example.} The video keeps its functions abstract; the
-scene draws a concrete case to scale:
-\begin{equation}\label{eq:example}
-  x(t) = t, \qquad y(t) = \tfrac12 t^2, \qquad f(x, y) = x^2 y,
-\end{equation}
-at $t = 0.8$, where the point is $(0.8, 0.32)$ and $f = 0.2048$. Here
-$h(t) = t^2 \cdot \tfrac12 t^2 = \tfrac12 t^4$, which lets us check every
-step against a direct computation.
+The composite has one input and one output, so it has an ordinary
+derivative $h'(t) = dh/dt$. The chain rule computes it from the derivatives
+of the pieces: the ordinary derivatives $x'(t)$, $y'(t)$ of the path and
+the partial derivatives $f_x$, $f_y$ of $f$ (Chapter~2), without first
+writing out $h$ as a formula in $t$.
+
+\subsection{The picture: a line, a plane and a line}\label{sec:picture}
+\atsection{f takes the plane to a line}
+
+Draw each space the functions act on (Figure~\ref{fig:picture}). The
+variable $t$ lives on a number line. The path carries each $t$ to a point of
+the $xy$-plane; as $t$ runs along its line the point traces a curve. The
+function $f$ then carries each point of the plane to a number on a second
+line. The composite $h$ is the long trip from the first line to the last.
+Two-dimensional things happen in the middle, but both ends are
+one-dimensional, which is why the left side of \eqref{eq:chain} is an
+ordinary derivative.
 
 \begin{figure}
   \centering
   \pview[time=73, width=0.8]
   \caption{The number line of $t$, the $xy$-plane with the curve
     $(x(t), y(t))$, and the number line of outputs; the long arrow below is
-    the composition $t \mapsto f(x(t), y(t))$.}
+    the composite $t \mapsto f(x(t), y(t))$.}
   \label{fig:picture}
 \end{figure}
 
-\section{Nudges}\label{sec:nudges}
+\begin{example}[The running example]\label{ex:running}
+The scene draws the case
+\begin{equation}\label{eq:example}
+  x(t) = t, \qquad y(t) = \tfrac12 t^2, \qquad f(x, y) = x^2 y
+\end{equation}
+to scale. At $t = 0.8$ the point is $(0.8, 0.32)$ and $f = 0.2048$. Here
+the composite can be written out, $h(t) = t^2\cdot\tfrac12 t^2 = \tfrac12
+t^4$, so every step below can be checked against $h'(t) = 2t^3$, which is
+$1.024$ at $t = 0.8$.
+\end{example}
+
+\section{Following a nudge}\label{sec:nudges}
+
+\subsection{The picture: one nudge, three effects}\label{sec:nudge-picture}
 \atsection{What does the derivative mean?}
 
-The derivative $dh/dt$ compares two nudges: a tiny change in the input $t$
-and the change it produces at the far end. To understand
-\eqref{eq:chain}, follow one such nudge through the picture.
+A derivative compares a small change of the input with the change it causes
+in the output. So push $t$ a little, by $dt$, and follow the push through
+the picture (Figure~\ref{fig:nudges}). Moving $t$ moves the point
+$\mathbf r(t)$ a little along its curve, and moving the point changes the
+value of $f$ by some $df$. The derivative of the composite is the ratio
+$df/dt$ in the limit of tiny nudges.
 
-\atsection{A nudge dt}
-Push $t$ a little to the right, by $dt$ (the yellow arrow on the $t$ line).
-It is drawn large enough to see; think of it as tiny, and as shrinking
-towards zero.
-
-\atsection{It nudges the point in the plane}
-Moving $t$ moves the point $(x(t), y(t))$ a little along its curve, the
-white arrow in the plane.
-
-\atsection{and that changes f}
-And moving the point changes the value of $f$ there: a nudge $df$ on the
-output line (blue). The derivative of the composition is the ratio
-$df / dt$.
-
-\atsection{dx and dy}
-The nudge in the plane has two components: a horizontal change $dx$ (green)
-and a vertical change $dy$ (red). Each of them will contribute to $df$, and
-the chain rule is the bookkeeping of those contributions.
+The step in the plane has two components, a horizontal change $dx$ and a
+vertical change $dy$. Each of them changes $f$, and the chain rule is the
+bookkeeping of these two contributions.
 
 \begin{figure}
   \centering
@@ -116,129 +120,75 @@ the chain rule is the bookkeeping of those contributions.
   \label{fig:nudges}
 \end{figure}
 
-\section{From dt to dx and dy}\label{sec:dxdy}
+\subsection{From $dt$ to $dx$ and $dy$}\label{sec:dxdy}
 \atsection{Caused by dt}
 
-Both $dx$ and $dy$ exist only because of $dt$. The next step expresses each
-in terms of $dt$.
-
-\atsection{dx = (dx/dt) dt}
-The derivative $dx/dt$ is the ratio of a change in $x$ to the change in $t$
-that caused it. Turned around, the change in $x$ is that ratio times the
-change in $t$:
-\begin{equation}\label{eq:dx}
-  dx = \frac{dx}{dt}\, dt .
+Both $dx$ and $dy$ exist only because $t$ moved. For a differentiable
+function of one variable, a small change of the input is multiplied by the
+derivative:
+\begin{equation}\label{eq:dxdy}
+  dx \approx \frac{dx}{dt}\,dt, \qquad dy \approx \frac{dy}{dt}\,dt,
 \end{equation}
-In the example $dx/dt = 1$, and the scene's nudge $dt = 0.5$ gives
-$dx = 0.5$.
+with errors that are small even compared with $dt$
+(Figure~\ref{fig:dxdy}). In Leibniz's notation the $dt$'s seem to cancel,
+and that appearance is intended: $dx/dt$ is the limit of the ratios
+$\Delta x/\Delta t$, so for small steps it \emph{is} approximately a ratio
+of changes.
 
-\atsection{Cancel the dts}
-Written in Leibniz's notation, \eqref{eq:dx} looks like a fraction
-multiplied by its denominator, and the $dt$'s cancel. That reading is not a
-coincidence: it is exactly what the notation was designed to suggest.
-
-\atsection{dy = (dy/dt) dt}
-The vertical component works the same way:
-\begin{equation}\label{eq:dy}
-  dy = \frac{dy}{dt}\, dt .
-\end{equation}
-In the example $dy/dt = t = 0.8$, so $dy = 0.8 \times 0.5 = 0.4$.
-
-\atsection{Like fractions}
-Again the $dt$'s cancel as if these were fractions. For this purpose they
-behave like fractions, because for small nudges they \emph{are} ratios of
-small changes, up to an error that disappears in the limit.
+\begin{example}\label{ex:dxdy}
+In the running example $dx/dt = 1$ and $dy/dt = t = 0.8$. The scene's
+visible nudge $dt = 0.5$ gives $dx = 0.5$ and $dy \approx 0.4$. For a
+small nudge $dt = 0.01$ the estimates are $dx = 0.01$ and $dy = 0.008$;
+the exact change of $y$ is $\tfrac12(0.81^2 - 0.8^2) = 0.00805$, off by
+$\tfrac12(dt)^2 = 0.00005$, an error that shrinks much faster than $dt$.
+\end{example}
 
 \begin{figure}
   \centering
   \pview[time=217, width=0.8]
-  \caption{The two components of the nudge written as caused by $dt$:
+  \caption{The two components of the step written as caused by $dt$:
     $dx = \tfrac{dx}{dt}\,dt$ (green) and $dy = \tfrac{dy}{dt}\,dt$ (red).}
   \label{fig:dxdy}
 \end{figure}
 
+\subsection{Are differentials fractions?}\label{sec:fractions}
 \atsection{Mathematicians shaking their heads?}
-A careful mathematician may object that a derivative is a limit, not a
-quotient, and that one cannot cancel pieces of a limit. That objection is
-right about the definition.
 
-\atsection{A helpful mnemonic}
-But the cancelling is a reliable mnemonic, and more than a mnemonic: it
-encodes the real reason the rule holds, that small changes multiply by
-rates.
+A careful reader may object that a derivative is a limit and not a
+quotient, so cancelling $dt$'s is not an operation that has been defined.
+The objection is right about the definitions. The nudge argument is still
+sound in substance: each ``$\approx$'' hides an error term, and the proof
+in Section~\ref{sec:proof} shows that all those errors, divided by $dt$,
+tend to zero. Reading $dx/dt$ as ``change in $x$ per change in $t$'' is
+therefore a reliable way to set up a chain rule, and the cancelling of
+differentials is a check that the factors are the right ones.
 
-\atsection{The formal argument comes later}
-Turning nudges into a proof means keeping track of the error terms, showing
-that they are small compared with $dt$, and letting $dt \to 0$; a later
-chapter does that properly. Section~\ref{sec:vector} sketches it.
+\begin{remark}
+In the multivariable setting the cancellation needs more care than in one
+variable. The partial derivative $\partial f/\partial x$ measures the change
+of $f$ when $x$ moves and $y$ is \emph{frozen}, while along a path $y$
+moves too. That is why \eqref{eq:chain} has a sum of two products and why
+the notation keeps $\partial$ for partial and $d$ for ordinary derivatives:
+``cancelling'' $\partial x$ with $dx$ accounts for only part of $df$.
+\end{remark}
 
-\atsection{A fine thing to do}
-For building intuition, treating $dx/dt$ as a ratio of nudges is a fine
-thing to do, and it is the habit this chapter relies on.
+\section{Partial derivatives and the total change}\label{sec:partials}
 
-\begin{exercise}
-In the example \eqref{eq:example}, take $t = 0.8$ and a much smaller nudge
-$dt = 0.01$. Compute $dx$ and $dy$ from \eqref{eq:dx} and \eqref{eq:dy},
-and compare them with the exact changes $x(0.81) - x(0.8)$ and
-$y(0.81) - y(0.8)$.
-\begin{hint}
-$dx/dt = 1$ and $dy/dt = t$.
-\end{hint}
-\begin{solution}
-$dx = 0.01$ and $dy = 0.8 \times 0.01 = 0.008$. Exactly,
-$x(0.81) - x(0.8) = 0.01$ and $y(0.81) - y(0.8) = \tfrac12(0.6561 - 0.64) =
-0.00805$. The estimate for $y$ is off by $0.00005 = \tfrac12 (dt)^2$, an
-error that shrinks much faster than $dt$ itself.
-\end{solution}
-\end{exercise}
-
-\section{From dx and dy to df}\label{sec:partials}
+\subsection{The change due to $dx$ and the change due to $dy$}\label{sec:due}
 \atsection{What dx and dy are}
 
-So far: the nudge $dt$ produces nudges $dx$ and $dy$ in the plane, each a
-rate times $dt$. The remaining step is how those nudges change $f$.
+Take the horizontal component of the step on its own. A change of $x$ alone,
+with $y$ held still, is exactly what the partial derivative $f_x$ measures,
+so the change of $f$ caused by $dx$ is about $f_x\,dx$. Likewise the change
+caused by $dy$ is about $f_y\,dy$ (Figure~\ref{fig:contributions}).
 
-\atsection{How much does dx change f?}
-Take $dx$ on its own first. A change in $x$ alone, with $y$ held still, is
-exactly what a partial derivative measures.
-
-\atsection{The partial derivative}
-So the change in $f$ caused by $dx$ is approximately
-\begin{equation}\label{eq:dfx}
-  \frac{\partial f}{\partial x}\, dx ,
-\end{equation}
-the green mark on the output line. In the example
-$\partial f / \partial x = 2xy = 2(0.8)(0.32) = 0.512$, so a step $dx = 0.5$
-moves $f$ by about $0.256$.
-
-\atsection{The ratio of the nudges}
-The partial derivative is itself a ratio: the change in $f$ divided by the
-change in $x$ that caused it. Multiplying it by $dx$ gives that change in
-$f$ back, and once more the notation shows a $\partial x$ meeting a $dx$ as
-if they cancelled. (They are written differently on purpose:
-$\partial f / \partial x$ is a change in $f$ with $y$ frozen, while along
-the curve $y$ is moving too. That is why the cancellation alone cannot be
-the whole story.)
-
-\atsection{The change in f due to dx}
-Call \eqref{eq:dfx} the change in $f$ due to $dx$.
-
-\atsection{Not the only change}
-It is not the whole change in $f$, since the point also moved vertically.
-
-\atsection{The change in f due to dy}
-The vertical nudge contributes, in the same way,
-\begin{equation}\label{eq:dfy}
-  \frac{\partial f}{\partial y}\, dy ,
-\end{equation}
-the change in $f$ due to $dy$.
-
-\atsection{Proportional to dy}
-It is proportional to $dy$, with the partial derivative in $y$ as the
-constant of proportionality (the red mark on the output line). In the
-example $\partial f / \partial y = x^2 = 0.64$ and $dy = 0.4$, so it is also
-about $0.256$: the scene's numbers were chosen so that the two contributions
-are equal.
+\begin{example}\label{ex:contributions}
+In the running example $f_x = 2xy$ and $f_y = x^2$. At $(0.8, 0.32)$,
+$f_x = 0.512$ and $f_y = 0.64$. With the scene's step, $dx = 0.5$
+contributes about $0.512 \cdot 0.5 = 0.256$ and $dy = 0.4$ contributes about
+$0.64 \cdot 0.4 = 0.256$: the scene's numbers were chosen so that the two
+contributions are equal.
+\end{example}
 
 \begin{figure}
   \centering
@@ -249,103 +199,204 @@ are equal.
   \label{fig:contributions}
 \end{figure}
 
-\pgproblem{bug-temperature}
-
-\section{Adding the changes}\label{sec:total}
+\subsection{Adding the changes}\label{sec:total}
 \atsection{Two things change f}
 
-Two separate things changed $f$: the horizontal part of the step and the
-vertical part.
-
-\atsection{The total change in f}
-For small nudges the two effects simply add, because near a point the graph
-of $f$ is close to its tangent plane, on which changes in $x$ and $y$ raise
-the height independently:
+Two separate things changed $f$, the horizontal and the vertical part of
+the step, and for small steps their effects add:
 \begin{equation}\label{eq:df}
-  df \approx \frac{\partial f}{\partial x}\, dx + \frac{\partial f}{\partial y}\, dy .
+  df \approx \frac{\partial f}{\partial x}\,dx
+  + \frac{\partial f}{\partial y}\,dy .
 \end{equation}
+Why should they simply add? Near a point, the graph of a well-behaved $f$
+is close to its tangent plane (Chapter~2), and on a plane a change of $x$
+and a change of $y$ raise the height independently. The right side of
+\eqref{eq:df} is the \emph{total differential} of $f$; the next subsection
+makes ``well-behaved'' precise.
 
+\subsection{Differentiability}\label{sec:differentiable}
+
+\begin{definition}[Differentiable function of two variables]\label{def:diff}
+A function $f$ is \emph{differentiable} at the point $\mathbf p = (a, b)$
+if there are numbers $A$, $B$ such that for every step
+$\Delta\mathbf p = (\Delta x, \Delta y)$,
+\begin{equation}\label{eq:diff}
+  f(\mathbf p + \Delta\mathbf p) = f(\mathbf p) + A\,\Delta x + B\,\Delta y
+  + \varepsilon\,\lVert\Delta\mathbf p\rVert,
+\end{equation}
+where the factor $\varepsilon = \varepsilon(\Delta\mathbf p)$ tends to $0$
+as $\Delta\mathbf p \to \mathbf 0$. We set $\varepsilon(\mathbf 0) = 0$.
+\end{definition}
+
+Taking $\Delta y = 0$ and letting $\Delta x \to 0$ shows $A = f_x(a, b)$;
+likewise $B = f_y(a, b)$. So differentiability says that the tangent plane
+$z = f(a, b) + f_x\,\Delta x + f_y\,\Delta y$ approximates $f$ with an error
+that is small \emph{compared with the length of the step}, in every
+direction at once. Existence of the two partial derivatives alone does not
+guarantee this, as the next example shows; the following theorem, which we
+state without proof, gives a condition that is easy to check.
+
+\begin{theorem}\label{thm:c1}
+If $f_x$ and $f_y$ exist near $(a, b)$ and are continuous at $(a, b)$, then
+$f$ is differentiable at $(a, b)$.
+\end{theorem}
+
+Every function built from polynomials, exponentials, sines and the like by
+the usual operations is differentiable wherever its formula and its partial
+derivatives are defined and continuous.
+
+\begin{example}[Partials are not enough]\label{ex:counter}
+Let $f(x, y) = \dfrac{x^2 y}{x^2 + y^2}$ for $(x, y) \ne (0, 0)$ and
+$f(0, 0) = 0$. On both axes $f$ is $0$, so $f_x(0, 0) = f_y(0, 0) = 0$. Along
+the diagonal path $\mathbf r(t) = (t, t)$, however,
+$h(t) = t^3/(2t^2) = t/2$, so $h'(0) = \tfrac12$. Formula \eqref{eq:chain}
+would predict $0\cdot 1 + 0\cdot 1 = 0$. The chain rule fails here because
+$f$ is not differentiable at the origin: its graph has a crease there that
+no plane fits.
+\end{example}
+
+\section{The multivariable chain rule}\label{sec:rule}
+
+\subsection{Each term is a chain of causes}\label{sec:causes}
 \atsection{Caused by dx, caused by dt}
-Now substitute \eqref{eq:dx} into the first term. It becomes
-\begin{equation*}
-  \frac{\partial f}{\partial x}\,\frac{dx}{dt}\, dt :
-\end{equation*}
-a change in $f$ caused by a change in $x$, which was caused by $dt$.
 
-\atsection{The other way: y}
-The second term goes through $y$ instead.
-
-\atsection{A shift in y due to t}
-Substituting \eqref{eq:dy}, the shift in $y$ is itself due to $t$:
-\begin{equation*}
-  \frac{\partial f}{\partial y}\,\frac{dy}{dt}\, dt .
-\end{equation*}
-
-\atsection{dt, then dy, then df}
-Read from right to left, each term is a small story: $dt$ causes a nudge in
-one coordinate, which causes a nudge in $f$. Altogether
+Substitute \eqref{eq:dxdy} into \eqref{eq:df}:
 \begin{equation}\label{eq:df-dt}
-  df \approx \frac{\partial f}{\partial x}\,\frac{dx}{dt}\, dt
-  + \frac{\partial f}{\partial y}\,\frac{dy}{dt}\, dt .
+  df \approx \frac{\partial f}{\partial x}\,\frac{dx}{dt}\,dt
+  + \frac{\partial f}{\partial y}\,\frac{dy}{dt}\,dt .
 \end{equation}
+Read from right to left, each term is a short story: $dt$ causes a change
+in one coordinate, which causes a change in $f$. The first term travels
+through $x$, the second through $y$.
 
+\subsection{Statement}\label{sec:statement}
 \atsection{Divide by dt}
-Every term carries one factor $dt$. Dividing by it, and letting $dt$ shrink
-so that the approximations become exact, gives the rate of change of the
-composition:
-\begin{equation*}
-  \frac{df}{dt} = \frac{\partial f}{\partial x}\,\frac{dx}{dt}
-  + \frac{\partial f}{\partial y}\,\frac{dy}{dt}.
-\end{equation*}
+
+Every term of \eqref{eq:df-dt} carries one factor $dt$. Dividing by it and
+letting $dt$ shrink, so that the approximations become exact, gives the
+rule (Figure~\ref{fig:rule}).
 
 \begin{figure}
   \centering
   \pview[time=427, width=0.8]
-  \caption{The total change $df$, written with both terms caused by $dt$,
-    and below it the result of dividing by $dt$: the multivariable chain
-    rule.}
+  \caption{The two contributions $\tfrac{\partial f}{\partial x}\,dx$ and
+    $\tfrac{\partial f}{\partial y}\,dy$, and below them the result of
+    dividing the total change by $dt$: the multivariable chain rule.}
   \label{fig:rule}
 \end{figure}
 
-\atsection{The multivariable chain rule}
-That is \eqref{eq:chain}, with the partial derivatives evaluated at the
-point $(x(t), y(t))$.
-
-\textbf{Worked example.} For \eqref{eq:example} at $t = 0.8$:
+\begin{theorem}[Chain rule along a path]\label{thm:chain}
+Let $x(t)$ and $y(t)$ be differentiable at $t$, and let $f$ be
+differentiable at the point $\bigl(x(t), y(t)\bigr)$. Then
+$h(t) = f\bigl(x(t), y(t)\bigr)$ is differentiable at $t$ and
 \begin{equation*}
-  \frac{dh}{dt} = \underbrace{0.512 \times 1}_{\text{through } x}
-  + \underbrace{0.64 \times 0.8}_{\text{through } y} = 0.512 + 0.512 = 1.024 .
+  h'(t) = f_x\bigl(x(t), y(t)\bigr)\,x'(t) + f_y\bigl(x(t), y(t)\bigr)\,y'(t).
 \end{equation*}
-Directly, $h(t) = \tfrac12 t^4$ has $h'(t) = 2t^3$, and $2(0.8)^3 = 1.024$.
-The large nudge $dt = 0.5$ of the picture predicts $df \approx 0.512$, while
-the true change is $h(1.3) - h(0.8) \approx 1.223$; with $dt = 0.01$ the
-prediction $0.01024$ is within $2\%$ of the true $0.01043$. The rule is about
-small nudges.
+\end{theorem}
+
+Note where things are evaluated: the partial derivatives at the point
+$\mathbf r(t)$ of the plane, the path's derivatives at the number $t$.
+
+\begin{example}[The running example, finished]\label{ex:running-done}
+For \eqref{eq:example} at $t = 0.8$:
+\begin{equation*}
+  h'(0.8) = \underbrace{0.512 \cdot 1}_{\text{through } x}
+  + \underbrace{0.64 \cdot 0.8}_{\text{through } y} = 1.024 ,
+\end{equation*}
+which agrees with $h'(t) = 2t^3$. The picture's big step $dt = 0.5$
+predicts $df \approx 0.512$, far from the true change
+$h(1.3) - h(0.8) \approx 1.223$; with $dt = 0.01$ the prediction $0.01024$
+is within $2\%$ of the true change $0.01043$. The rule is about small
+nudges.
+\end{example}
+
+\subsection{Proof of the chain rule}\label{sec:proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:chain}]
+Fix $t$, write $(a, b) = \bigl(x(t), y(t)\bigr)$, and for $\Delta t \ne 0$ let
+$\Delta x = x(t + \Delta t) - x(t)$ and $\Delta y = y(t + \Delta t) - y(t)$.
+By \eqref{eq:diff},
+\begin{equation*}
+  \Delta h = f_x\,\Delta x + f_y\,\Delta y
+  + \varepsilon(\Delta x, \Delta y)\,\lVert(\Delta x, \Delta y)\rVert,
+\end{equation*}
+with $f_x$, $f_y$ evaluated at $(a, b)$. Divide by $\Delta t$:
+\begin{equation*}
+  \frac{\Delta h}{\Delta t} = f_x\,\frac{\Delta x}{\Delta t}
+  + f_y\,\frac{\Delta y}{\Delta t} \pm \varepsilon\,
+  \Bigl\lVert\Bigl(\frac{\Delta x}{\Delta t}, \frac{\Delta y}{\Delta t}\Bigr)\Bigr\rVert,
+\end{equation*}
+the sign being that of $\Delta t$. As $\Delta t \to 0$, the quotients
+$\Delta x/\Delta t$ and $\Delta y/\Delta t$ tend to $x'(t)$ and $y'(t)$, so
+the norm in the last term stays bounded. Also $\Delta x, \Delta y \to 0$,
+because differentiable functions are continuous, so
+$\varepsilon(\Delta x, \Delta y) \to 0$ (this holds also when
+$\Delta x = \Delta y = 0$, since $\varepsilon(0, 0) = 0$). The last term
+therefore tends to $0$ and $\Delta h/\Delta t \to f_x\,x'(t) + f_y\,y'(t)$.
+\end{proof}
+
+The proof is the nudge argument with its error terms kept. The error of
+the tangent plane is small compared with the length of the step in the
+plane, and that length is at most a constant times $|\Delta t|$; this is
+exactly where differentiability of $f$ (rather than mere existence of its
+partials) is needed.
+
+\subsection{Worked examples}\label{sec:examples}
+
+\begin{example}[Along a circle]\label{ex:circle}
+Let $f(x, y) = x^2 y$ and $\mathbf r(t) = (\cos t, \sin t)$. Then
+$f_x = 2xy$, $f_y = x^2$, $x' = -\sin t$, $y' = \cos t$, and
+\begin{align*}
+  h'(t) &= 2\cos t\sin t\,(-\sin t) + \cos^2 t\,\cos t\\
+  &= \cos^3 t - 2\cos t\sin^2 t .
+\end{align*}
+At $t = \pi/4$ both coordinates are $\tfrac{\sqrt2}{2}$ and
+$h'(\pi/4) = \tfrac{\sqrt2}{4} - \tfrac{\sqrt2}{2} = -\tfrac{\sqrt2}{4}
+\approx -0.354$. Differentiating $h(t) = \cos^2 t\sin t$ directly gives the
+same expression.
+\end{example}
+
+\begin{example}[A product rule in disguise]\label{ex:product}
+For $f(x, y) = xy$ with $x = g(t)$, $y = k(t)$ the chain rule gives
+$h'(t) = y\,g'(t) + x\,k'(t) = k(t)\,g'(t) + g(t)\,k'(t)$: the
+one-variable product rule is the special case $f(x, y) = xy$. Similarly
+$f(x, y) = x + y$ gives the sum rule.
+\end{example}
+
+\begin{example}[A related rate]\label{ex:cylinder}
+A metal cylinder is heated and squeezed at once: its radius grows at
+$0.1$~cm/s while its height shrinks at $0.3$~cm/s. How fast does its volume
+$V = \pi r^2 h$ change when $r = 2$~cm and $h = 5$~cm? By the chain rule,
+\begin{equation*}
+  \frac{dV}{dt} = \frac{\partial V}{\partial r}\frac{dr}{dt}
+  + \frac{\partial V}{\partial h}\frac{dh}{dt}
+  = 2\pi r h\,(0.1) + \pi r^2\,(-0.3).
+\end{equation*}
+That is $2\pi - 1.2\pi = 0.8\pi \approx 2.51$~cm$^3$/s: the growing radius
+wins.
+\end{example}
 
 \pgproblem{chain-rule-path}
 
-\section{Two routes from t to f}\label{sec:network}
+\pgproblem{bug-temperature}
+
+\section{Tree diagrams: paths from $t$ to $f$}\label{sec:network}
+
+\subsection{The dependency network}\label{sec:tree}
 \atsection{Composing nudges}
 
-The same bookkeeping fits in a small diagram: $t$ on the left, $x$ and $y$
-in the middle, $f$ on the right, and on each edge the derivative of the
-later quantity with respect to the earlier one.
+The bookkeeping fits in a small diagram: $t$ on the left, $x$ and $y$ in
+the middle, $f$ on the right, and on each edge the derivative of the later
+quantity with respect to the earlier one (Figure~\ref{fig:network}). Each
+term of \eqref{eq:chain} is the product of the derivatives along one route
+from $t$ to $f$; in each product the intermediate variable ``cancels''.
 
-\atsection{Partial f cancels with dx}
-On the upper route the factors are $dx/dt$ and $\partial f / \partial x$;
-in their product the $dx$ and $\partial x$ ``cancel'' to leave a change in
-$f$ per change in $t$.
-
-\atsection{and partial y with dy}
-The lower route does the same with $dy/dt$ and $\partial f / \partial y$.
-
+\subsection{Sum over paths}\label{sec:paths}
 \atsection{Two paths from t to f}
-So there are two paths from $t$ to $f$, and each term of \eqref{eq:chain}
-is the product of the derivatives along one path.
 
-\atsection{Each only part of the change}
-Neither path alone accounts for the change in $f$; each is the part of it
-that travels through one coordinate.
+Neither route accounts for the whole change of $f$; each carries the part of
+it that travels through one coordinate, and together they carry all of it.
+The same holds in any network of differentiable functions.
 
 \begin{figure}
   \centering
@@ -355,82 +406,381 @@ that travels through one coordinate.
   \label{fig:network}
 \end{figure}
 
-\atsection{Together, all of the change in f}
-Adding the two paths accounts for all of it. This is the general recipe:
-in any network of functions, multiply derivatives along each path from the
-input to the output and add over the paths.
+\begin{proposition}[Sum over paths]\label{prop:paths}
+In a network of differentiable functions where each quantity depends on
+earlier ones, the derivative of the output with respect to the input is the
+sum, over all paths from the input to the output, of the product of the
+(partial) derivatives along the edges of the path.
+\end{proposition}
 
-\textbf{A larger network.} In
+\begin{proof}
+For a network with one layer of intermediate variables $u_1, \dots, u_n$
+this is the chain rule in $n$ variables (Theorem~\ref{thm:nvar} below). A
+general network is built layer by layer; applying that case at each layer
+and expanding the products gives one product per path.
+\end{proof}
+
+\begin{example}[Two routes]\label{ex:network}
+In the network
 \begin{equation*}
   x \;\longrightarrow\; \begin{cases} f = x^2 \\ g = \cos(\pi x) \end{cases}
-    \;\longrightarrow\; h = f^2 g,
+    \;\longrightarrow\; h = f^2 g ,
 \end{equation*}
 a nudge to $x$ reaches $h$ through $f$ and through $g$:
-\begin{equation}\label{eq:network}
+\begin{equation*}
   \frac{dh}{dx} = \frac{\partial h}{\partial f}\frac{df}{dx}
     + \frac{\partial h}{\partial g}\frac{dg}{dx}
-  = (2fg)(2x) + (f^2)\bigl(-\pi \sin \pi x\bigr).
-\end{equation}
+  = 2fg\cdot 2x - f^2\,\pi\sin(\pi x).
+\end{equation*}
 At $x = \tfrac13$: $f = \tfrac19$, $g = \tfrac12$, so the first route gives
-$\tfrac19 \cdot \tfrac23 = \tfrac{2}{27} \approx 0.0741$ and the second
-$\tfrac{1}{81} \cdot (-\tfrac{\sqrt3}{2}\pi) \approx -0.0336$, a total of
-about $0.0405$. Writing $h = x^4 \cos \pi x$ and differentiating directly
-gives $4x^3 \cos \pi x - \pi x^4 \sin \pi x$, the same two terms. Organising
-such sums efficiently for networks with millions of paths, by working
-backwards from the output, is the backpropagation algorithm that trains
-neural networks.
+$\tfrac{2}{27} \approx 0.0741$ and the second
+$-\tfrac{\sqrt3\,\pi}{162} \approx -0.0336$, about $0.0405$ in all. Writing
+$h = x^4\cos\pi x$ and differentiating directly gives the same two terms.
+\end{example}
 
 \pgproblem{network-two-routes}
 
+\begin{remark}[Backpropagation]
+A neural network is a very large network of this kind, with millions of
+parameters feeding a single number, the error. Training it needs the
+derivative of the error with respect to every parameter. Listing the paths
+one by one would be hopeless; instead the sums over paths are organised by
+working backwards from the output, reusing at each node the sums already
+computed for the nodes after it. That reorganisation of the chain rule is
+the \emph{backpropagation} algorithm.
+\end{remark}
+
+\section{General forms of the chain rule}\label{sec:general}
+
+\subsection{More variables and the vector form}\label{sec:vector}
+
+Nothing in the argument used that there were two intermediate variables.
+
+\begin{theorem}[Chain rule in $n$ variables]\label{thm:nvar}
+If $x_1(t), \dots, x_n(t)$ are differentiable at $t$ and $f(x_1, \dots,
+x_n)$ is differentiable at $\mathbf r(t) = \bigl(x_1(t), \dots,
+x_n(t)\bigr)$, then
+\begin{equation*}
+  \frac{d}{dt} f\bigl(\mathbf r(t)\bigr)
+  = \sum_{i=1}^{n} \frac{\partial f}{\partial x_i}\,\frac{dx_i}{dt}
+  = \nabla f\bigl(\mathbf r(t)\bigr)\cdot\mathbf r'(t).
+\end{equation*}
+\end{theorem}
+
+The proof is that of Theorem~\ref{thm:chain} with $n$ terms. The dot
+product form explains the rule at a glance. Write the velocity as
+$\mathbf r'(t) = \lVert\mathbf r'(t)\rVert\,\mathbf u$ with $\mathbf u$ the
+unit direction of motion. Then
+\begin{equation}\label{eq:speed}
+  h'(t) = \lVert\mathbf r'(t)\rVert\, D_{\mathbf u} f ,
+\end{equation}
+the rate of change of $f$ in the direction of travel times the speed of
+travel. In particular, the path $\mathbf r(t) = \mathbf p + t\mathbf u$ gives
+back the formula $D_{\mathbf u}f(\mathbf p) = \nabla f(\mathbf p)\cdot
+\mathbf u$ of Chapter~3, now with a proof.
+
+\begin{corollary}[Gradients are perpendicular to level curves]\label{cor:perp}
+If $f$ is differentiable and a differentiable path $\mathbf r(t)$ stays on
+a level curve $f = c$, then $\nabla f(\mathbf r(t))\cdot\mathbf r'(t) = 0$.
+\end{corollary}
+
+\begin{proof}
+On the level curve $h(t) = f(\mathbf r(t)) = c$ is constant, so
+$0 = h'(t) = \nabla f\cdot\mathbf r'(t)$ by Theorem~\ref{thm:nvar}.
+\end{proof}
+
+\begin{example}[Three variables]\label{ex:three}
+For $f = xyz$ along $x = t$, $y = t^2$, $z = t^3$, the three paths give
+\begin{equation*}
+  \frac{df}{dt} = yz\cdot 1 + xz\cdot 2t + xy\cdot 3t^2 = 6t^5 ,
+\end{equation*}
+as it must, since $f = t^6$ along the path. At $t = 1$ the three routes
+contribute $1$, $2$ and $3$.
+\end{example}
+
+\pgproblem{level-off-times}
+
+\subsection{Several parameters}\label{sec:params}
+
+Often the intermediate variables depend on more than one parameter, for
+example $x = x(s, t)$ and $y = y(s, t)$. Holding $s$ fixed turns them into
+a path in $t$, and Theorem~\ref{thm:chain} applies; so with
+$z = f\bigl(x(s, t), y(s, t)\bigr)$,
+\begin{align*}
+  \frac{\partial z}{\partial s} &= \frac{\partial f}{\partial x}\frac{\partial x}{\partial s}
+    + \frac{\partial f}{\partial y}\frac{\partial y}{\partial s}, \\
+  \frac{\partial z}{\partial t} &= \frac{\partial f}{\partial x}\frac{\partial x}{\partial t}
+    + \frac{\partial f}{\partial y}\frac{\partial y}{\partial t}.
+\end{align*}
+In matrix form the row of partials of $z$ is the row of partials of $f$
+times the $2\times 2$ matrix of partials of $(x, y)$ with respect to
+$(s, t)$. That matrix is the \emph{Jacobian matrix} of the change of
+variables, the subject of Chapter~6: the chain rule in general says that
+the Jacobian of a composite is the product of the Jacobians.
+
+\begin{example}[Polar coordinates]\label{ex:polar}
+With $x = r\cos\theta$, $y = r\sin\theta$ and $z = f(x, y)$,
+\begin{equation*}
+  z_r = f_x\cos\theta + f_y\sin\theta, \qquad
+  z_\theta = -f_x\,r\sin\theta + f_y\,r\cos\theta .
+\end{equation*}
+For $f = xy$: $z_\theta = -y\,r\sin\theta + x\,r\cos\theta =
+r^2(\cos^2\theta - \sin^2\theta) = r^2\cos 2\theta$, which agrees with
+differentiating $z = r^2\cos\theta\sin\theta = \tfrac12 r^2\sin 2\theta$
+directly.
+\end{example}
+
+\begin{example}[Substitution]\label{ex:subst}
+For $z = e^{xy}$ with $x = s + t$ and $y = s - t$,
+\begin{align*}
+  z_s &= e^{xy}(y\cdot 1 + x\cdot 1) = 2s\,e^{s^2 - t^2},\\
+  z_t &= e^{xy}(y\cdot 1 - x\cdot 1) = -2t\,e^{s^2 - t^2},
+\end{align*}
+since $xy = s^2 - t^2$ and $x + y = 2s$, $y - x = -2t$.
+\end{example}
+
+\subsection{Implicit differentiation}\label{sec:implicit}
+
+A curve given by an equation $F(x, y) = 0$ is a level curve of $F$. If near
+a point it is the graph of a differentiable function $y(x)$, then
+$F\bigl(x, y(x)\bigr) = 0$ for all $x$ nearby, and the chain rule (with the
+path $x \mapsto (x, y(x))$) gives $F_x + F_y\,y'(x) = 0$.
+
+\begin{proposition}[Implicit differentiation]\label{prop:implicit}
+If $F$ is differentiable, $F\bigl(x, y(x)\bigr) = 0$ near $x_0$ for a
+differentiable $y(x)$, and $F_y \ne 0$ at $\bigl(x_0, y(x_0)\bigr)$, then
+\begin{equation*}
+  y'(x_0) = -\frac{F_x}{F_y}\quad\text{at } \bigl(x_0, y(x_0)\bigr).
+\end{equation*}
+\end{proposition}
+
+\begin{proof}
+The composite $x \mapsto F\bigl(x, y(x)\bigr)$ is the path
+$x \mapsto (x, y(x))$, with velocity $(1, y'(x))$, followed by $F$. It is
+constant, so by Theorem~\ref{thm:chain} its derivative
+$F_x\cdot 1 + F_y\,y'(x)$ is $0$. Solve for $y'(x_0)$, which is possible
+because $F_y \ne 0$.
+\end{proof}
+
+(The \emph{implicit function theorem} guarantees that such a $y(x)$
+exists when $F_x$, $F_y$ are continuous and $F_y \ne 0$; its proof belongs
+to a course in analysis.)
+
+\begin{example}[Folium of Descartes]\label{ex:folium}
+The curve $x^3 + y^3 = 6xy$ passes through $(3, 3)$. With
+$F = x^3 + y^3 - 6xy$, $F_x = 3x^2 - 6y = 9$ and $F_y = 3y^2 - 6x = 9$ there,
+so the slope is $-9/9 = -1$. No formula for $y(x)$ was needed.
+\end{example}
+
+\subsection{Applications: estimating errors}\label{sec:errors}
+
+The total differential \eqref{eq:df} is useful on its own, without any
+path: it estimates how much an output changes when several inputs change a
+little, for instance through measurement errors. With $n$ inputs,
+$df \approx \sum_i f_{x_i}\,dx_i$, and since the errors can have either
+sign, a worst-case bound adds absolute values:
+$\lvert df\rvert \lesssim \sum_i \lvert f_{x_i}\rvert\,\lvert dx_i\rvert$.
+
+\begin{example}[Propagating measurement errors]\label{ex:errors}
+A cylindrical tank is measured to have radius $r = 10$~m and height
+$h = 25$~m, with possible errors of $0.1$~m in $r$ and $0.2$~m in $h$. Its
+volume $V = \pi r^2 h = 2500\pi \approx 7854$~m$^3$ is uncertain by at most
+about
+\begin{equation*}
+  \lvert dV\rvert \approx 2\pi r h\,(0.1) + \pi r^2\,(0.2)
+  = 50\pi + 20\pi = 70\pi \approx 220\ \text{m}^3 .
+\end{equation*}
+Relative to $V$ that is $2.8\%$, which is also
+$2\,\frac{dr}{r} + \frac{dh}{h} = 2(1\%) + 0.8\%$: for a product of powers,
+relative errors add, weighted by the exponents. The radius, which enters
+squared, is the measurement worth improving.
+\end{example}
+
+\subsection{Common mistakes}\label{sec:mistakes}
+
+\begin{itemize}
+  \item \emph{Keeping only one path.} Writing $\frac{df}{dt} =
+    \frac{\partial f}{\partial x}\frac{dx}{dt}$ when $y$ also depends on
+    $t$. Draw the tree and count the paths.
+  \item \emph{Evaluating at the wrong place.} The partials of $f$ are
+    evaluated at the point $\mathbf r(t)$, not at $t$ or at the origin;
+    substitute $x(t)$, $y(t)$ into $f_x$, $f_y$ before simplifying.
+  \item \emph{Confusing $\partial$ and $d$.} $\partial f/\partial x$ holds
+    $y$ fixed; $df/dt$ along a path lets everything move. They differ
+    whenever $f$ depends on more than one moving variable.
+  \item \emph{Forgetting differentiability.} Existence of $f_x$ and $f_y$
+    is not enough (Example~\ref{ex:counter}).
+\end{itemize}
+As in one variable, a numerical check catches all of these: compare the
+formula with $\bigl(h(t + 0.001) - h(t)\bigr)/0.001$.
+
+\section{Summary}\label{sec:summary}
+
+For a differentiable $f$ and differentiable inner functions:
+\begin{align*}
+  \frac{d}{dt}f(x(t), y(t)) &= f_x\,x'(t) + f_y\,y'(t) \\
+  \frac{d}{dt}f(\mathbf r(t)) &= \nabla f(\mathbf r(t))\cdot\mathbf r'(t) \\
+  \frac{\partial z}{\partial s} &= f_x\,x_s + f_y\,y_s \\
+  y'(x) &= -F_x/F_y \quad\text{on } F(x, y) = 0
+\end{align*}
+\begin{itemize}
+  \item A nudge $dt$ makes nudges $dx = x'\,dt$ and $dy = y'\,dt$, each
+    changes $f$ by a partial derivative times itself, and the changes add.
+  \item In a dependency network, multiply derivatives along each path from
+    input to output and add over the paths.
+  \item The rule needs $f$ to be differentiable (a tangent plane with small
+    error), not only to have partial derivatives.
+\end{itemize}
+
+\section*{Exercises}
+
+\subsection*{Basic}
+
 \begin{exercise}
-A quantity $f(x, y, z)$ depends on three coordinates, each of which depends
-on $t$. Draw the network from $t$ to $f$, write down $\frac{d}{dt}
-f(x(t), y(t), z(t))$ by multiplying along paths and adding, and evaluate it
-for $f = xyz$ with $x = t$, $y = t^2$, $z = t^3$ at $t = 1$.
-\begin{hint}
-There are three paths now, one through each coordinate.
-\end{hint}
+Let $f(x, y) = x^2 + 3xy$ and $\mathbf r(t) = (\cos t, \sin t)$. Find
+$\frac{d}{dt}f(\mathbf r(t))$ at $t = 0$ with the chain rule, and check it
+by differentiating $f(\mathbf r(t))$ directly.
 \begin{solution}
-$\frac{df}{dt} = \frac{\partial f}{\partial x}\frac{dx}{dt} +
-\frac{\partial f}{\partial y}\frac{dy}{dt} + \frac{\partial f}{\partial z}
-\frac{dz}{dt}$. For $f = xyz$: $yz \cdot 1 + xz \cdot 2t + xy \cdot 3t^2$,
-which at $t = 1$ (the point $(1, 1, 1)$) is $1 + 2 + 3 = 6$. Directly,
-$f = t^6$ has derivative $6t^5 = 6$ at $t = 1$.
+$\nabla f = (2x + 3y, 3x) = (2, 3)$ at $(1, 0)$ and $\mathbf r'(0) = (0, 1)$,
+so the derivative is $3$. Directly, $h = \cos^2 t + 3\cos t\sin t$ has
+$h' = -2\cos t\sin t + 3\cos 2t$, which is $3$ at $t = 0$.
 \end{solution}
 \end{exercise}
 
-\section{Going further: vector form}\label{sec:vector}
-The right side of \eqref{eq:chain} is a dot product. With the gradient of
-Chapter~3 and the velocity $\mathbf r'(t) = (x'(t), y'(t))$ of the path
-$\mathbf r(t) = (x(t), y(t))$,
-\begin{equation}\label{eq:vector}
-  \frac{d}{dt} f(\mathbf r(t)) = \nabla f(\mathbf r(t)) \cdot \mathbf r'(t).
-\end{equation}
-In this form it holds unchanged for any number of variables. It also
-explains itself: $\mathbf r'(t) = \lvert \mathbf r'(t) \rvert\, \mathbf u$
-with $\mathbf u$ the unit direction of motion, so
-$h'(t) = \lvert \mathbf r'(t) \rvert\, D_{\mathbf u} f$: the rate of change
-of $f$ in the direction of travel, times the speed of travel. The error
-terms that the nudge argument ignores are those of the tangent-plane
-approximation, which shrink faster than the step; that is the core of the
-formal proof.
+\begin{exercise}
+Draw the tree diagram for $w = f(x, y, z)$ with $x$, $y$, $z$ functions of
+$(s, t)$, and write down $\partial w/\partial s$.
+\begin{solution}
+Three edges leave $w$ (to $x$, $y$, $z$) and each of these has edges to
+$s$ and $t$. The paths from $w$ to $s$ give
+$w_s = f_x\,x_s + f_y\,y_s + f_z\,z_s$.
+\end{solution}
+\end{exercise}
 
-\textbf{Worked example.} For $f(x, y) = x^2 y$ on the unit circle
-$\mathbf r(t) = (\cos t, \sin t)$, $\nabla f = (2xy,\ x^2)$ and
-$\mathbf r'(t) = (-\sin t, \cos t)$. At $t = \pi/4$ the point is
-$(\tfrac{\sqrt2}{2}, \tfrac{\sqrt2}{2})$, so $\nabla f = (1, \tfrac12)$ and
+\begin{exercise}
+Find the slope of the curve $x^2 + xy + y^2 = 7$ at the point $(1, 2)$.
+\begin{solution}
+$F_x = 2x + y = 4$ and $F_y = x + 2y = 5$, so $y' = -4/5$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+The radius of a cone grows at $2$~cm/s and its height shrinks at $1$~cm/s.
+How fast does its volume $V = \frac13\pi r^2 h$ change when $r = 3$~cm and
+$h = 4$~cm?
+\begin{solution}
+$V_r = \frac23\pi r h = 8\pi$ and $V_h = \frac13\pi r^2 = 3\pi$, so
+$dV/dt = 8\pi\cdot 2 + 3\pi\cdot(-1) = 13\pi \approx 40.8$~cm$^3$/s.
+\end{solution}
+\end{exercise}
+
+\subsection*{Conceptual}
+
+\begin{exercise}
+At the point $(1, 2)$, $f_x = 3$ and $f_y = -1$. A path passes through
+$(1, 2)$ at $t = 0$ with velocity $(4, 5)$. Find $h'(0)$ for
+$h = f\circ\mathbf r$. In which directions can a path pass through $(1, 2)$
+with $h'(0) = 0$?
+\begin{solution}
+$h'(0) = 3\cdot 4 - 1\cdot 5 = 7$. $h'(0) = 0$ exactly when the velocity is
+perpendicular to $\nabla f = (3, -1)$, that is along $\pm(1, 3)$ (or when
+the path is momentarily at rest): the directions tangent to the level
+curve.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Using \eqref{eq:speed}, explain why a hiker who wants the temperature to
+rise as fast as possible at a given walking speed should walk in the
+direction of $\nabla T$. What rate does she get?
+\begin{solution}
+At speed $v$, $h' = v\,D_{\mathbf u}T = v\,\nabla T\cdot\mathbf u$, which
+over unit vectors $\mathbf u$ is largest when $\mathbf u$ points along
+$\nabla T$; the rate is then $v\,\lVert\nabla T\rVert$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+For the function of Example~\ref{ex:counter}, compute $h(t) =
+f(t\cos\alpha, t\sin\alpha)$ for a fixed angle $\alpha$, and show that
+$h'(0) = \cos^2\alpha\sin\alpha$. Why does this show that no tangent plane
+fits $f$ at the origin?
+\begin{solution}
+$h(t) = t^3\cos^2\alpha\sin\alpha/t^2 = t\cos^2\alpha\sin\alpha$, so
+$h'(0) = \cos^2\alpha\sin\alpha$. If $f$ were differentiable at the origin,
+the chain rule would give $h'(0) = f_x\cos\alpha + f_y\sin\alpha = 0$ for
+every $\alpha$, since both partials are $0$ there. They are not $0$ for
+most $\alpha$ (for $\alpha = \pi/4$ it is $\sqrt2/4$), so $f$ is not
+differentiable there.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+In the picture of Section~\ref{sec:nudges}, the scene uses a large nudge
+$dt = 0.5$. Explain why the predicted change $df \approx 0.512$ is far from
+the true change $h(1.3) - h(0.8)$, and why that does not contradict the
+chain rule.
+\begin{solution}
+The chain rule describes the limit of $\Delta h/\Delta t$ as $\Delta t \to
+0$; for a large step the curvature of the path and of the graph of $f$
+matter. Here $h = \tfrac12 t^4$ grows much faster over $[0.8, 1.3]$ than
+its slope at $0.8$ suggests: the true change is about $1.223$. For small
+steps the prediction is accurate (within $2\%$ for $dt = 0.01$).
+\end{solution}
+\end{exercise}
+
+\subsection*{Challenge}
+
+\begin{exercise}
+A function is \emph{homogeneous of degree $k$} if $f(\lambda x, \lambda y) =
+\lambda^k f(x, y)$ for all $\lambda > 0$. Prove Euler's identity
+$x f_x + y f_y = k f$ for differentiable homogeneous $f$, and check it on
+$f = x^2 y + y^3$.
+\begin{hint}
+Differentiate both sides with respect to $\lambda$ and set $\lambda = 1$.
+\end{hint}
+\begin{solution}
+The left side is $f$ along the path $\lambda \mapsto (\lambda x, \lambda
+y)$, with velocity $(x, y)$; its derivative is
+$x f_x(\lambda x, \lambda y) + y f_y(\lambda x, \lambda y)$. The right side
+has derivative $k\lambda^{k-1}f(x, y)$. At $\lambda = 1$ these give
+$x f_x + y f_y = k f$. For $f = x^2 y + y^3$ (degree $3$):
+$x\cdot 2xy + y(x^2 + 3y^2) = 3x^2 y + 3y^3 = 3f$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Show that if $f$ has continuous second partial derivatives, then
 \begin{equation*}
-  h'(\tfrac{\pi}{4}) = -\frac{\sqrt2}{2} + \frac{\sqrt2}{4}
-    = -\frac{\sqrt2}{4} \approx -0.354 .
+  \frac{d^2}{dt^2}f(\mathbf r(t)) = \mathbf r'^{\mathsf T} H\,\mathbf r'
+  + \nabla f\cdot\mathbf r'' ,
 \end{equation*}
-Directly, $h(t) = \cos^2 t \sin t$ has $h'(t) = -2 \cos t \sin^2 t +
-\cos^3 t$, which at $\pi/4$ is $-(\tfrac{\sqrt2}{2})^3 = -\tfrac{\sqrt2}{4}$.
+where $H$ is the matrix of second partials of $f$. Check it for
+$f = x^2 y$ on the unit circle at $t = \pi/4$.
+\begin{solution}
+$h' = f_x x' + f_y y'$. Differentiating each product with the chain rule
+on $f_x$ and $f_y$: $\frac{d}{dt}f_x = f_{xx}x' + f_{xy}y'$, and so on, which
+collects into $\mathbf r'^{\mathsf T}H\mathbf r' + f_x x'' + f_y y''$. At
+$\pi/4$, with $a = \tfrac{\sqrt2}{2}$: $H = \bigl(\begin{smallmatrix} 2y &
+2x \\ 2x & 0\end{smallmatrix}\bigr)$, $\mathbf r' = (-a, a)$ and
+$\mathbf r'^{\mathsf T}H\mathbf r' = -\tfrac{\sqrt2}{2}$; $\nabla f = (1,
+\tfrac12)$ and $\mathbf r'' = (-a, -a)$ give $-\tfrac{3\sqrt2}{4}$. The sum
+is $-\tfrac{5\sqrt2}{4} \approx -1.768$, the second derivative of
+$\cos^2 t\sin t$ at $\pi/4$.
+\end{solution}
+\end{exercise}
 
-\textbf{Why the gradient is perpendicular to level curves.} If the path
-runs along a level curve, $h$ is constant, so \eqref{eq:vector} gives
-$\nabla f \cdot \mathbf r' = 0$: the gradient is perpendicular to every
-velocity tangent to the level curve.
-
-\pgproblem{level-off-times}
+\begin{exercise}
+Let $f(x, y) = g(x^2 + y^2)$ for a differentiable function $g$ of one
+variable. Show that $y f_x - x f_y = 0$, and interpret this with the polar
+formula for $z_\theta$ in Example~\ref{ex:polar}.
+\begin{solution}
+$f_x = 2x\,g'(x^2 + y^2)$ and $f_y = 2y\,g'(x^2 + y^2)$, so
+$y f_x - x f_y = 2xy\,g' - 2xy\,g' = 0$. By Example~\ref{ex:polar},
+$z_\theta = -y f_x + x f_y$ (as $r\sin\theta = y$, $r\cos\theta = x$), so
+the identity says $z_\theta = 0$: a function of the distance from the origin
+does not change as one walks around a circle about the origin.
+\end{solution}
+\end{exercise}
 
 \end{document}

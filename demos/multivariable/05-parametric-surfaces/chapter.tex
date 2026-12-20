@@ -1,12 +1,21 @@
-% Adapted from 3Blue1Brown's (Grant Sanderson's) multivariable calculus videos
-% for Khan Academy, "Parametric surfaces" and the parametric curve playground.
-% CC BY-NC-SA 4.0, see demos/LICENSE.
+% Chapter text: a textbook chapter on parametric curves and surfaces, read
+% beside a port of 3Blue1Brown (Grant Sanderson)'s Khan Academy lesson
+% "Parametric surfaces" (scenes after _2015/ka_playgrounds/parametric_curves.py
+% and _2020/surface_play.py of github.com/3b1b/videos). The scene (parts/)
+% is that port and narration.vtt is the video's captions retimed onto it.
+% The text, proofs, examples and exercises are our own. CC BY-NC-SA 4.0, see
+% demos/LICENSE.
 %
-% Each passage starts with \atsection{<timeline section>}, so the reader
-% scrolls it into view while the scene plays that section. Figure times are
-% scene seconds, checked against real-GPU frames (`just chapter-check`).
+% Coarse video anchors: each (sub)section the video covers starts with
+% \atsection{<timeline section>}; sections the video does not cover
+% (velocity, arc length, standard surfaces, tangent planes, surface area,
+% the exercise set) have none, and the reader skips them while it follows
+% the video. Figure times are scene seconds, checked against real-GPU
+% frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
 
 \title{Parametric Curves and Surfaces}
 \author{Multivariable Calculus, Chapter 5}
@@ -15,22 +24,9 @@
 \begin{document}
 \maketitle
 
-\section{Two numbers in, a point in space out}\label{sec:function}
-\atsection{A two-input, three-output function}
-
-This chapter is about a single, rather complicated-looking function and
-the way to make sense of it by picture rather than by algebra.
-
-\atsection{Two coordinates in}
-Its input is a pair of numbers $(t, s)$, a point of a two-dimensional
-parameter plane.
-
-\atsection{A vector out}
-Its output is a three-dimensional vector, which we will read as a point of
-space (the tip of the vector drawn from the origin).
-
-\atsection{Cosines and sines}
-Each component is a combination of cosines and sines of the two inputs:
+The functions of Chapter~1 had several inputs and one output, and we drew
+them as graphs. This chapter turns to functions whose \emph{output} is a
+vector. Consider
 \begin{equation}\label{eq:F}
   \vec F(t, s) = \begin{bmatrix}
     3\cos t + \cos t \cos s \\
@@ -38,24 +34,42 @@ Each component is a combination of cosines and sines of the two inputs:
     \sin s
   \end{bmatrix}.
 \end{equation}
-Staring at the formula does not reveal much. The strategy is to draw only
-the outputs, all of them at once, and see what shape they make.
+Two numbers go in and a point of space comes out. A graph of $\vec F$ would
+need five dimensions, and staring at the formula reveals little. The way to
+see such a function is to draw only its outputs, all of them at once: one
+input parameter traces a \emph{curve}, two trace a \emph{surface}. We start
+with curves, then read \eqref{eq:F} one step at a time until it reveals a
+familiar shape, and finally do calculus on such pictures: velocity and arc
+length for curves, tangent planes and surface area for surfaces.
 
+\section{Parametric curves}\label{sec:curves}
 \atsection{Last time: one parameter}
-The idea comes from \emph{parametric curves}, functions of one parameter
-with vector outputs, such as the spiral
+
+\begin{definition}[Parametric curve]\label{def:curve}
+A \emph{parametric curve} is a function $\vec r$ from an interval $I$ of real
+numbers to $\mathbb{R}^2$ or $\mathbb{R}^3$, written
+$\vec r(t) = \bigl(x(t), y(t)\bigr)$ or
+$\vec r(t) = \bigl(x(t), y(t), z(t)\bigr)$. The variable $t$ is the
+\emph{parameter}, and the set of all outputs $\{\vec r(t) : t \in I\}$ is the
+\emph{trace} of the curve.
+\end{definition}
+
+Instead of plotting inputs against outputs, draw only the output: think of
+$t$ as time and of $\vec r(t)$ as a vector from the origin whose tip moves.
+The path the tip leaves behind is the picture of the function
+(Figure~\ref{fig:spiral}). The picture forgets how fast the tip moved and
+which $t$ belongs to which point; the function keeps that information.
+
+\begin{example}[A spiral]\label{ex:spiral}
+For
 \begin{equation}\label{eq:spiral}
-  \vec r(t) = \tfrac12\,\big(t\cos t,\ t\sin t\big), \qquad 0 \le t \le 10 .
+  \vec r(t) = \tfrac12\,\bigl(t\cos t,\ t\sin t\bigr), \qquad 0 \le t \le 10,
 \end{equation}
-Drawing inputs against outputs would need three dimensions, so instead we
-draw only the output and let $t$ play the role of time: the vector
-$\vec r(t)$ swings around the origin while its tip traces a path. The path
-is the picture of the function. Here the distance from the origin is
-$\tfrac12 t$, growing while the angle $t$ turns, so the path is a spiral:
-$\vec r(0) = (0, 0)$, $\vec r(\pi) = (-\tfrac{\pi}{2}, 0)$ and
-$\vec r(2\pi) = (\pi, 0)$, one turn later and twice as far out.
-Function \eqref{eq:F} is the three-dimensional analogue with one more
-input, and its picture will be a surface rather than a curve.
+the distance from the origin is $\tfrac12 t$ and the angle is $t$, so the
+tip winds outwards while it turns: $\vec r(0) = (0, 0)$,
+$\vec r(\pi) = (-\tfrac{\pi}{2}, 0)$ and $\vec r(2\pi) = (\pi, 0)$, one turn
+later and twice as far out.
+\end{example}
 
 \begin{figure}
   \centering
@@ -65,45 +79,142 @@ input, and its picture will be a surface rather than a curve.
   \label{fig:spiral}
 \end{figure}
 
-\section{One input at a time: a single point}\label{sec:point}
+\begin{example}[Lines, circles, helices, graphs]\label{ex:standard-curves}
+\begin{itemize}
+  \item The line through the point $\vec p$ in the direction $\vec v$ is
+    $\vec r(t) = \vec p + t\,\vec v$.
+  \item The circle of radius $a$ about the origin is
+    $\vec r(t) = (a\cos t, a\sin t)$, $0 \le t \le 2\pi$; the pattern ``a
+    cosine and a sine of the same angle with the same coefficient'' always
+    means a circle.
+  \item The helix $\vec r(t) = (a\cos t, a\sin t, c\,t)$ circles the
+    $z$-axis while rising $2\pi c$ per turn.
+  \item The graph of a function $y = g(x)$ is the curve $\vec r(t) =
+    (t, g(t))$: graphs are special parametric curves.
+\end{itemize}
+\end{example}
+
+\subsection{Velocity and speed}\label{sec:velocity}
+
+Derivatives of vector functions are taken componentwise.
+
+\begin{definition}[Velocity]\label{def:velocity}
+The \emph{derivative} of $\vec r(t) = (x(t), y(t), z(t))$ is
+\begin{equation*}
+  \vec r\,'(t) = \lim_{h \to 0}\frac{\vec r(t + h) - \vec r(t)}{h}
+  = \bigl(x'(t), y'(t), z'(t)\bigr),
+\end{equation*}
+when the components are differentiable. It is called the \emph{velocity}
+of the curve, and its length $\lvert\vec r\,'(t)\rvert$ the \emph{speed}.
+\end{definition}
+
+The difference quotient is the chord from $\vec r(t)$ to $\vec r(t + h)$,
+scaled by $1/h$. As $h \to 0$ the chord turns into the direction in which
+the curve leaves $\vec r(t)$, so when $\vec r\,'(t) \ne \vec 0$ the velocity,
+drawn with its tail at $\vec r(t)$, is \emph{tangent} to the curve, and the
+line $\vec r(t_0) + u\,\vec r\,'(t_0)$ is the tangent line.
+
+\begin{example}[Speed along the spiral]\label{ex:spiral-speed}
+By the product rule in each component, the spiral \eqref{eq:spiral} has
+\begin{equation*}
+  \vec r\,'(t) = \tfrac12\,\bigl(\cos t - t\sin t,\ \sin t + t\cos t\bigr).
+\end{equation*}
+Squaring and adding, the mixed terms cancel and
+$\lvert\vec r\,'(t)\rvert = \tfrac12\sqrt{1 + t^2}$. At $t = 2\pi$ the
+point $(\pi, 0)$ moves with velocity $\tfrac12(1, 2\pi)$, mostly upward, at
+speed $\tfrac12\sqrt{1 + 4\pi^2} \approx 3.18$.
+\end{example}
+
+\begin{example}[Uniform circular motion]\label{ex:circular}
+A stone whirled on a string of length $a$ at angular speed $\omega$ moves
+along $\vec r(t) = (a\cos\omega t,\ a\sin\omega t)$. Its velocity
+$\vec r\,'(t) = a\omega\,(-\sin\omega t,\ \cos\omega t)$ is perpendicular to
+$\vec r(t)$ (tangent to the circle) with constant speed $a\omega$. The
+second derivative, the \emph{acceleration}, is
+$\vec r\,''(t) = -\omega^2\,\vec r(t)$: it points to the centre, with
+magnitude $a\omega^2 = (a\omega)^2/a$, the familiar $v^2/a$ of physics. The
+string must supply that pull.
+\end{example}
+
+\pgproblem{spiral-speed}
+
+\subsection{Arc length}\label{sec:arc-length}
+
+A curve traversed at speed $\lvert\vec r\,'\rvert$ covers, in a short time
+$\Delta t$, a distance of about $\lvert\vec r\,'(t)\rvert\,\Delta t$. Adding
+these up suggests the following definition. (It agrees with the limit of
+lengths of inscribed polygons, as is shown in analysis courses.)
+
+\begin{definition}[Arc length]\label{def:length}
+If $\vec r\,'$ is continuous on $[a, b]$, the \emph{length} of the curve
+$\vec r(t)$, $a \le t \le b$, is
+\begin{equation}\label{eq:length}
+  L = \int_a^b \lvert\vec r\,'(t)\rvert\,dt .
+\end{equation}
+\end{definition}
+
+\begin{theorem}[Length does not depend on the parametrization]\label{thm:reparam}
+Let $\phi : [c, d] \to [a, b]$ be differentiable with $\phi' > 0$,
+$\phi(c) = a$, $\phi(d) = b$, and let $\vec\rho(u) = \vec r(\phi(u))$. Then
+$\vec\rho$ and $\vec r$ have the same length.
+\end{theorem}
+
+\begin{proof}
+By the chain rule in each component, $\vec\rho\,'(u) =
+\vec r\,'(\phi(u))\,\phi'(u)$, so $\lvert\vec\rho\,'(u)\rvert =
+\lvert\vec r\,'(\phi(u))\rvert\,\phi'(u)$ since $\phi' > 0$. Substituting
+$t = \phi(u)$, $dt = \phi'(u)\,du$,
+\begin{equation*}
+  \int_c^d \lvert\vec r\,'(\phi(u))\rvert\,\phi'(u)\,du
+  = \int_a^b \lvert\vec r\,'(t)\rvert\,dt .
+\end{equation*}
+\end{proof}
+
+So length belongs to the traced path, not to the speed of travel, as long
+as the path is traversed once in one direction.
+
+\begin{example}[A helix]\label{ex:helix}
+The helix $\vec r(t) = (2\cos t,\ 2\sin t,\ 0.3\,t)$ has
+$\vec r\,'(t) = (-2\sin t,\ 2\cos t,\ 0.3)$ and constant speed
+$\sqrt{4 + 0.09} \approx 2.022$. Two turns have length
+$4\pi\sqrt{4.09} \approx 25.41$.
+\end{example}
+
+\begin{example}[The cycloid]\label{ex:cycloid}
+A point on the rim of a rolling wheel of radius $1$ traces the cycloid
+$\vec r(t) = (t - \sin t,\ 1 - \cos t)$. Its speed is
+$\sqrt{(1 - \cos t)^2 + \sin^2 t} = \sqrt{2 - 2\cos t} = 2\lvert\sin(t/2)\rvert$,
+so one arch, $0 \le t \le 2\pi$, has length
+$\int_0^{2\pi} 2\sin(t/2)\,dt = 8$: four times the wheel's diameter.
+\end{example}
+
+\pgproblem{helix-turn}
+
+\section{Parametric surfaces}\label{sec:surfaces}
+
+\begin{definition}[Parametric surface]\label{def:surface}
+A \emph{parametric surface} is a function $\vec r(t, s)$ from a region $D$
+of the $ts$-plane (the \emph{parameter domain}) to $\mathbb{R}^3$. The set of
+its outputs is the surface it \emph{parametrizes}.
+\end{definition}
+
+The function $\vec F$ of \eqref{eq:F} is one, with $D$ the whole plane. How
+do we find out what its outputs look like? The rest of this section reads it
+in three steps.
+
+\subsection{Evaluating at one input}\label{sec:point}
 \atsection{Evaluate at one input}
 
-The plainest way to get a feel for $\vec F$ is to evaluate it somewhere.
+The plainest first step is to evaluate at an input where the trigonometry
+is easy.
 
-\atsection{t = 0 and s = pi}
-Choose inputs where the trigonometry is easy: $t = 0$ and $s = \pi$.
-
-\atsection{Plug them in}
-Every cosine and sine in \eqref{eq:F} then takes one of four simple values.
-
-\atsection{cos 0 = 1}
-Both $\cos t$ factors become $\cos 0 = 1$.
-
-\atsection{sin 0 = 0}
-Both $\sin t$ factors become $\sin 0 = 0$, which already kills most of the
-second component.
-
-\atsection{cos pi = -1}
-Both $\cos s$ factors become $\cos \pi = -1$.
-
-\atsection{sin pi = 0}
-And the last component is $\sin \pi = 0$.
-
-\atsection{The top is two}
-\textbf{Worked example.} The first component is
-$3 \cdot 1 + 1 \cdot (-1) = 2$.
-
-\atsection{The rest is zero}
-The second is $3 \cdot 0 + 0 \cdot (-1) = 0$ and the third is $0$. So
-\begin{equation*}
-  \vec F(0, \pi) = (2, 0, 0).
-\end{equation*}
-
-\atsection{Two along the x-axis}
-The output is the point two units along the $x$-axis, and nothing else. One
-input gives one point. We could keep going, evaluating at many inputs and
-plotting each output, but it would take a very long time before the points
-suggested a shape.
+\begin{example}\label{ex:point}
+At $t = 0$, $s = \pi$: $\cos t = 1$, $\sin t = 0$, $\cos s = -1$,
+$\sin s = 0$. The first component of \eqref{eq:F} is
+$3\cdot 1 + 1\cdot(-1) = 2$, the second $3\cdot 0 + 0\cdot(-1) = 0$, the
+third $0$, so $\vec F(0, \pi) = (2, 0, 0)$: two units along the $x$-axis
+(Figure~\ref{fig:point}).
+\end{example}
 
 \begin{figure}
   \centering
@@ -113,60 +224,53 @@ suggested a shape.
   \label{fig:point}
 \end{figure}
 
+One input gives one point. Plotting outputs one at a time would take very
+long to suggest a shape, so the next step evaluates along whole lines of
+the parameter plane.
+
 \begin{exercise}
-Evaluate $\vec F(\tfrac{\pi}{2}, 0)$ and $\vec F(0, \tfrac{\pi}{2})$. Where
-do these points lie relative to the origin and the $z$-axis?
+Evaluate $\vec F(\tfrac{\pi}{2}, 0)$ and $\vec F(0, \tfrac{\pi}{2})$. How far
+are these points from the $z$-axis?
 \begin{hint}
 $\cos \tfrac{\pi}{2} = 0$ and $\sin \tfrac{\pi}{2} = 1$.
 \end{hint}
 \begin{solution}
-$\vec F(\tfrac{\pi}{2}, 0) = (0, 3 + 1, 0) = (0, 4, 0)$, four units along the
-$y$-axis. $\vec F(0, \tfrac{\pi}{2}) = (3, 0, 1)$, three units out along the
-$x$-axis and one unit up. All three points found so far lie at distance
-between $2$ and $4$ from the $z$-axis.
+$\vec F(\tfrac{\pi}{2}, 0) = (0, 4, 0)$, four units along the $y$-axis.
+$\vec F(0, \tfrac{\pi}{2}) = (3, 0, 1)$, at distance $3$ from the $z$-axis
+and height $1$. With $(2, 0, 0)$, all three points lie between $2$ and $4$
+units from the $z$-axis.
 \end{solution}
 \end{exercise}
 
-\section{Freezing one input}\label{sec:s-constant}
+\subsection{Coordinate curves}\label{sec:grid}
 \atsection{Hold one input constant}
 
-A better strategy freezes one of the inputs and lets the other vary. With
-one free parameter, the outputs form a curve, and curves are things we
-already know how to read.
+\begin{definition}[Coordinate curves]\label{def:grid}
+Fixing $s = s_0$ in a parametric surface $\vec r(t, s)$ gives a curve
+$t \mapsto \vec r(t, s_0)$, a \emph{$t$-curve}; fixing $t = t_0$ gives an
+\emph{$s$-curve} $s \mapsto \vec r(t_0, s)$. Together they are the
+\emph{coordinate curves} (or grid curves) of the parametrization: the images
+of the horizontal and vertical lines of the parameter plane.
+\end{definition}
 
-\atsection{s stays at pi}
-Keep $s = \pi$ fixed.
+Coordinate curves are curves, and curves we can read. For $\vec F$, fix
+$s = \pi$ and let $t$ run: only the values $\cos s = -1$ and
+$\sin s = 0$ may be substituted, while every $\cos t$ and $\sin t$ stays.
 
-\atsection{t ranges freely}
-Let $t$ run over all values. The outputs $\vec F(t, \pi)$ trace a curve in
-space, and its formula comes from substituting only for $s$.
-
-\atsection{Keep the values of s}
-The values worked out for $s = \pi$ above still stand: $\cos s = -1$ and
-$\sin s = 0$. The values for $t$ do not, since $t$ is no longer $0$.
-
-\atsection{3 cos t minus cos t}
-In the first component, $\cos t \cos s$ becomes $-\cos t$, so it reads
-$3\cos t - \cos t$.
-
-\atsection{3 sin t minus sin t}
-In the second, likewise, $3\sin t - \sin t$.
-
-\atsection{The bottom stays zero}
-The third is still $\sin \pi = 0$.
-
+\subsection{The circles with $s$ fixed}\label{sec:blue}
 \atsection{Two cos t, two sin t}
-Simplifying,
-\begin{equation}\label{eq:blue}
-  \vec F(t, \pi) = \big(2\cos t,\ 2\sin t,\ 0\big).
-\end{equation}
-This is the pattern of a circle: a cosine and a sine of the same angle,
-with the same coefficient.
 
-\atsection{A circle of radius two}
-So as $t$ runs, the point moves around a circle of radius $2$ in the
-$xy$-plane, centred on the origin. It passes through $(2, 0, 0)$ at
-$t = 0$, the point found first, as it must.
+\begin{example}[An $s$-fixed curve of $\vec F$]\label{ex:blue}
+With $s = \pi$, the first component is $3\cos t - \cos t$, the second
+$3\sin t - \sin t$, the third $\sin\pi = 0$:
+\begin{equation}\label{eq:blue}
+  \vec F(t, \pi) = \bigl(2\cos t,\ 2\sin t,\ 0\bigr).
+\end{equation}
+A cosine and a sine of the same angle with the same coefficient: a circle
+of radius $2$ in the $xy$-plane about the origin. It passes through
+$(2, 0, 0)$ at $t = 0$, the point of Example~\ref{ex:point}
+(Figure~\ref{fig:blue}).
+\end{example}
 
 \begin{figure}
   \centering
@@ -177,23 +281,18 @@ $t = 0$, the point found first, as it must.
   \label{fig:blue}
 \end{figure}
 
-\section{Freezing the other input}\label{sec:t-constant}
+\subsection{The circles with $t$ fixed}\label{sec:other}
 \atsection{Now t constant, s free}
 
-Now swap the roles: keep $t = 0$ and let $s$ run.
-
-\atsection{Draw it}
-The outputs again form a circle, but a different one: it stands upright in
-the $xz$-plane and also passes through $(2, 0, 0)$.
-
-\atsection{Why a circle?}
-With $\cos t = 1$ and $\sin t = 0$, formula \eqref{eq:F} reduces to
+\begin{example}[A $t$-fixed curve of $\vec F$]\label{ex:red}
+Keep $t = 0$ and let $s$ run. With $\cos t = 1$ and $\sin t = 0$,
 \begin{equation}\label{eq:red}
-  \vec F(0, s) = \big(3 + \cos s,\ 0,\ \sin s\big),
+  \vec F(0, s) = \bigl(3 + \cos s,\ 0,\ \sin s\bigr),
 \end{equation}
-a cosine and a sine of $s$ with coefficient $1$, shifted by $3$ in $x$: a
-circle of radius $1$ around the point $(3, 0, 0)$, in the vertical plane
-$y = 0$. At $s = \pi$ it is at $(2, 0, 0)$.
+a circle of radius $1$ about the point $(3, 0, 0)$, standing upright in the
+plane $y = 0$. At $s = \pi$ it too passes through $(2, 0, 0)$
+(Figure~\ref{fig:red}).
+\end{example}
 
 \begin{figure}
   \centering
@@ -205,36 +304,30 @@ $y = 0$. At $s = \pi$ it is at $(2, 0, 0)$.
 \end{figure}
 
 \begin{exercise}
-Hold $t = \tfrac{\pi}{2}$ fixed instead. Show that the curve
+Hold $t = \tfrac{\pi}{2}$ fixed instead. Show that
 $s \mapsto \vec F(\tfrac{\pi}{2}, s)$ is again a circle of radius $1$, and
-find its centre and the plane it lies in. What happens for a general fixed
-$t$?
+find its centre and plane. What happens for a general fixed $t$?
 \begin{hint}
-Factor $\cos t$ and $\sin t$ out of the first two components:
-$\vec F(t, s) = \big((3 + \cos s)\cos t,\ (3 + \cos s)\sin t,\ \sin s\big)$.
+Factor: $\vec F(t, s) = \bigl((3 + \cos s)\cos t,\ (3 + \cos s)\sin t,\
+\sin s\bigr)$.
 \end{hint}
 \begin{solution}
-$\vec F(\tfrac{\pi}{2}, s) = (0,\ 3 + \cos s,\ \sin s)$: a circle of radius $1$
-around $(0, 3, 0)$ in the plane $x = 0$. For general $t$ the point is at
-distance $3 + \cos s$ from the $z$-axis, in the direction of angle $t$, and
-at height $\sin s$: a circle of radius $1$ around $(3\cos t, 3\sin t, 0)$, in
-the vertical half-plane at angle $t$. It is the red circle rotated by $t$
-about the $z$-axis.
+$\vec F(\tfrac{\pi}{2}, s) = (0,\ 3 + \cos s,\ \sin s)$: a circle of radius
+$1$ about $(0, 3, 0)$ in the plane $x = 0$. For general $t$, the point is at
+distance $3 + \cos s$ from the $z$-axis in the direction of angle $t$, at
+height $\sin s$: the circle of \eqref{eq:red} rotated by the angle $t$ about
+the $z$-axis.
 \end{solution}
 \end{exercise}
 
-\section{Both inputs free: a torus}\label{sec:torus}
+\subsection{The torus}\label{sec:torus}
 \atsection{Both inputs run freely}
 
-Finally let both inputs vary. The exercise above suggests how to picture
-the result: for each $t$ the outputs with that $t$ form a circle of radius
-$1$, and changing $t$ rotates that circle about the $z$-axis.
-
-\atsection{The circle sweeps through space}
-So think of the red circle as moving: as $t$ runs from $0$ to $2\pi$ it
-sweeps once around the $z$-axis, its centre following the circle of radius
-$3$ in the $xy$-plane. Every point it passes through is an output of
-$\vec F$, and every output is passed through.
+The exercise shows how to picture all the outputs. For each $t$ the
+$s$-curve is a circle of radius $1$, and changing $t$ rotates that circle
+about the $z$-axis, its centre moving on the circle of radius $3$ in the
+$xy$-plane. As $t$ runs from $0$ to $2\pi$ the circle sweeps out a surface
+(Figure~\ref{fig:sweep}), a doughnut, called a \emph{torus}.
 
 \begin{figure}
   \centering
@@ -244,35 +337,50 @@ $\vec F$, and every output is passed through.
   \label{fig:sweep}
 \end{figure}
 
-\atsection{A donut: the torus}
-The surface it leaves behind is a doughnut, called in mathematics a
-\emph{torus}.
-
+\subsection{The general torus}\label{sec:general-torus}
 \atsection{A fancy way of drawing a torus}
-So the complicated formula \eqref{eq:F} is a way of drawing a torus. In
-general
+
+So the complicated formula \eqref{eq:F} is a way of drawing a torus. More
+generally, for $R > r > 0$,
 \begin{equation}\label{eq:torus}
-  \vec r(t, s) = \big((R + r\cos s)\cos t,\ (R + r\cos s)\sin t,\ r\sin s\big)
+  \vec r(t, s) = \begin{bmatrix}
+    (R + r\cos s)\cos t \\ (R + r\cos s)\sin t \\ r\sin s
+  \end{bmatrix}
 \end{equation}
-is the torus whose tube has radius $r$ and whose tube's centre-line is a
-circle of radius $R$; $\vec F$ is the case $R = 3$, $r = 1$. A function from
-a two-dimensional parameter space to three-dimensional space, drawn by its
-set of outputs, is a \emph{parametric surface}.
+is the torus whose tube has radius $r$ and whose centre-line is a circle of
+radius $R$; $\vec F$ is the case $R = 3$, $r = 1$. The picture can be
+confirmed by an equation.
 
-\atsection{Another video}
-Going the other way, starting from a torus and finding a formula like
-\eqref{eq:torus} for it, is the natural follow-up question, and the reason
-the formula has the shape it does: the factor $R + r\cos s$ is the distance
-from the $z$-axis, and $r \sin s$ the height, of a point at angle $s$ around
-the tube.
+\begin{proposition}\label{prop:torus}
+The outputs of \eqref{eq:torus} are exactly the points $(x, y, z)$ with
+\begin{equation*}
+  \Bigl(\sqrt{x^2 + y^2} - R\Bigr)^2 + z^2 = r^2 .
+\end{equation*}
+\end{proposition}
 
+\begin{proof}
+For an output, $\sqrt{x^2 + y^2} = R + r\cos s$ (which is positive since
+$R > r$) and $z = r\sin s$, so the left side is
+$r^2\cos^2 s + r^2\sin^2 s = r^2$. Conversely, given a solution, let
+$\rho = \sqrt{x^2 + y^2}$. Since $(\rho - R)^2 + z^2 = r^2$, there is an
+angle $s$ with $\rho - R = r\cos s$ and $z = r\sin s$; then $\rho > 0$, and
+there is an angle $t$ with $x = \rho\cos t$, $y = \rho\sin t$. These
+$(t, s)$ give the point.
+\end{proof}
+
+The proof also explains the formula: $R + r\cos s$ is the distance from the
+$z$-axis, and $r\sin s$ the height, of the point at angle $s$ around the
+tube, and $t$ turns that point about the $z$-axis.
+
+\subsection{The coordinate grid of the torus}\label{sec:torus-grid}
 \atsection{The red circle and the blue circle}
-The two circles found above are the two kinds of line drawn on the
-surface. Circles like the blue one, with $s$ fixed and $t$ running, go
-around the hole (at $s = \pi$ the innermost one, of radius $R - r = 2$);
-circles like the red one, with $t$ fixed, go around the tube. Every point of
-the torus lies on exactly one of each, which is what the grid of mesh lines
-shows.
+
+The two circles found above are the two families of coordinate curves.
+Curves like the blue one ($s$ fixed, $t$ running) go around the hole, with
+radius $R + r\cos s$, from $R - r = 2$ on the inside to $R + r = 4$ on the
+outside; curves like the red one ($t$ fixed) go around the tube, all of
+radius $r = 1$. Every point of the torus lies on one curve of each family,
+and the mesh drawn on it is that grid (Figure~\ref{fig:mesh}).
 
 \begin{figure}
   \centering
@@ -283,20 +391,22 @@ shows.
   \label{fig:mesh}
 \end{figure}
 
-\section{Going further: tangents, speed and area}\label{sec:further}
+\section{Surfaces as deformed rectangles}\label{sec:rectangle}
 \atsection{Parametric surfaces}
 
-The function \eqref{eq:F} is a picture of a two-dimensional input as a
-surface in three-dimensional space.
+A parametrization is more than its set of outputs: it is a way of laying
+the parameter plane onto the surface. Since $\cos$ and $\sin$ repeat every
+$2\pi$, the torus \eqref{eq:torus} is already covered by the rectangle
+$0 \le t \le 2\pi$, $0 \le s \le 2\pi$. Picture the rectangle as a sheet of
+rubber: roll it across $s$ until two opposite edges meet, making a tube,
+then bend the tube around the $z$-axis until its ends meet. Edges that meet
+carry the same points, and the result is the torus, with the rectangle's
+grid lines becoming the coordinate circles.
 
-Another way to see \eqref{eq:torus} is as a deformation of the parameter
-rectangle $0 \le t \le 2\pi$, $-\tfrac{\pi}{2} \le s \le \tfrac{3\pi}{2}$.
-Roll it up across $s$ until the two long edges meet, making a tube; then
-bend the tube around the $z$-axis until its ends meet. Since $\cos$ and
-$\sin$ repeat every $2\pi$, the edges that meet carry the same points, and
-the rolled-up rectangle is exactly the torus. A globe, itself a parametric
-surface painted by its two parameters, can be deformed in the same spirit
-into this torus, carrying its painted map along.
+Different surfaces can be images of the same rectangle. A globe with its
+map is a parametric surface too (latitude and longitude are its
+parameters), and deforming one parametrization into the other carries the
+map along (Figure~\ref{fig:morph}).
 
 \begin{figure}
   \centering
@@ -307,56 +417,349 @@ into this torus, carrying its painted map along.
   \label{fig:morph}
 \end{figure}
 
+\subsection{Standard parametrizations}\label{sec:standard}
+
+A few parametrizations are used so often that they are worth knowing by
+heart.
+
+\begin{example}[Graphs]\label{ex:graph}
+The graph of $z = f(x, y)$ over a region $D$ is parametrized by
+$\vec r(x, y) = \bigl(x, y, f(x, y)\bigr)$, with the coordinates themselves
+as parameters. Its coordinate curves are the slices of Chapter~2.
+\end{example}
+
+\begin{example}[Spheres]\label{ex:sphere}
+Measure the longitude $t$ around the $z$-axis and the angle $s$ down from
+the north pole. The sphere of radius $a$ about the origin is
+\begin{equation*}
+  \vec r(t, s) = \bigl(a\sin s\cos t,\ a\sin s\sin t,\ a\cos s\bigr),
+\end{equation*}
+$0 \le t \le 2\pi$, $0 \le s \le \pi$. The $t$-curves are the circles of
+latitude (radius $a\sin s$, height $a\cos s$); the $s$-curves are the
+meridians, half circles of length $\pi a$.
+\end{example}
+
+\begin{example}[Cylinders and cones]\label{ex:cylinder}
+The cylinder $x^2 + y^2 = a^2$ is $\vec r(t, z) = (a\cos t, a\sin t, z)$;
+the cone $z = \sqrt{x^2 + y^2}$ is $\vec r(t, u) = (u\cos t, u\sin t, u)$,
+$u \ge 0$.
+\end{example}
+
+\begin{example}[Surfaces of revolution]\label{ex:revolution}
+Rotating a curve $\bigl(g(s), h(s)\bigr)$ of the $xz$-plane, with $g > 0$,
+about the $z$-axis gives
+$\vec r(t, s) = \bigl(g(s)\cos t,\ g(s)\sin t,\ h(s)\bigr)$. The torus is
+the case of the circle $g = R + r\cos s$, $h = r\sin s$; the sphere that of
+the half circle $g = a\sin s$, $h = a\cos s$.
+\end{example}
+
 \pgproblem{sphere-parametrization}
 
-Calculus on such pictures starts with derivatives of the parametrization.
+\section{Tangent planes and normal vectors}\label{sec:tangent}
 
-\textbf{Curves.} For a curve $\vec r(t) = (x(t), y(t))$ the \emph{velocity
-vector} is $\vec r\,'(t) = (x'(t), y'(t))$, the limit of the chord
-$(\vec r(t + h) - \vec r(t))/h$. Drawn with its tail at $\vec r(t)$ it is
-tangent to the curve, and its length is the speed. For the spiral
-\eqref{eq:spiral},
-\begin{equation}\label{eq:spiral-velocity}
-  \vec r\,'(t) = \tfrac12\,\big(\cos t - t\sin t,\ \sin t + t\cos t\big),
-  \qquad |\vec r\,'(t)| = \tfrac12\sqrt{1 + t^2};
-\end{equation}
-at $t = 2\pi$ the point $(\pi, 0)$ moves at speed
-$\tfrac12\sqrt{1 + 4\pi^2} \approx 3.18$, mostly upward. In space the helix
-$\vec r(t) = (2\cos t,\ 2\sin t,\ 0.3\,t)$ has constant speed
-$\sqrt{4.09} \approx 2.022$, so two turns have length
-$\int_0^{4\pi} |\vec r\,'(t)|\,dt = 4\pi\sqrt{4.09} \approx 25.41$.
+Calculus on a parametric surface starts, as for curves, with derivatives of
+the parametrization. Along a $t$-curve the point moves with velocity
+$\vec r_t = \partial\vec r/\partial t$, along an $s$-curve with
+$\vec r_s = \partial\vec r/\partial s$ (each a vector of partial
+derivatives). Both are tangent to the surface.
 
-\pgproblem{spiral-speed}
+\begin{definition}[Regular point, normal vector]\label{def:normal}
+A point of a parametric surface $\vec r(t, s)$ is \emph{regular} if
+$\vec r_t \times \vec r_s \ne \vec 0$ there, that is, if $\vec r_t$ and
+$\vec r_s$ are not parallel. At a regular point the vector
+$\vec n = \vec r_t \times \vec r_s$ is a \emph{normal vector}, and the
+\emph{tangent plane} is the plane through the point perpendicular to it.
+\end{definition}
 
-\pgproblem{helix-turn}
+\begin{proposition}\label{prop:tangent}
+At a regular point $\vec r(t_0, s_0)$, every differentiable curve on the
+surface of the form $u \mapsto \vec r\bigl(t(u), s(u)\bigr)$ through the
+point has its velocity in the tangent plane.
+\end{proposition}
 
-\textbf{Surfaces.} Along a $t$-curve the point moves with velocity
-$\vec r_t = \partial \vec r / \partial t$, along an $s$-curve with
-$\vec r_s$. Both are tangent to the surface, so $\vec r_t \times \vec r_s$ is
-a normal vector, and a small parameter rectangle $\Delta t \times \Delta s$
-is carried onto a patch of area about
-$|\vec r_t \times \vec r_s|\,\Delta t\,\Delta s$. For the torus
-\eqref{eq:torus},
-\begin{equation}\label{eq:partials}
-  \vec r_t = \big(-(R + r\cos s)\sin t,\ (R + r\cos s)\cos t,\ 0\big), \qquad
-  \vec r_s = \big(-r\sin s\cos t,\ -r\sin s\sin t,\ r\cos s\big).
-\end{equation}
-\textbf{Worked example.} With $R = 2$, $r = 1$ at
-$(t, s) = (\tfrac{\pi}{4}, \tfrac{\pi}{3})$: $R + r\cos s = 2.5$,
-$\vec r_t \approx (-1.768,\ 1.768,\ 0)$,
-$\vec r_s \approx (-0.612,\ -0.612,\ 0.5)$ and
-$\vec r_t \times \vec r_s \approx (0.884,\ 0.884,\ 2.165)$, of length $2.5$.
-In general $|\vec r_t \times \vec r_s| = r\,(R + r\cos s)$: patches on the
-outside of the doughnut are stretched, those near the hole squeezed, and the
-total area is
-\begin{equation}\label{eq:torus-area}
-  A = \int_0^{2\pi}\!\!\int_{-\pi/2}^{3\pi/2} r\,(R + r\cos s)\,ds\,dt
-    = 4\pi^2 R r ,
-\end{equation}
-which for $\vec F$ ($R = 3$, $r = 1$) is $12\pi^2 \approx 118.4$.
+\begin{proof}
+By the chain rule (Chapter~4) in each component, the velocity is
+$\vec r_t\,t'(u) + \vec r_s\,s'(u)$, a combination of $\vec r_t$ and
+$\vec r_s$. Both are perpendicular to $\vec r_t \times \vec r_s$, hence so is
+the combination.
+\end{proof}
+
+\begin{example}[The top of the tube]\label{ex:top}
+For $\vec F$ ($R = 3$, $r = 1$) at $(t, s) = (0, \tfrac{\pi}{2})$, the point
+$(3, 0, 1)$ on top of the tube: from \eqref{eq:torus},
+\begin{align*}
+  \vec r_t &= \bigl(-(R + r\cos s)\sin t,\ (R + r\cos s)\cos t,\ 0\bigr)
+    = (0, 3, 0),\\
+  \vec r_s &= \bigl(-r\sin s\cos t,\ -r\sin s\sin t,\ r\cos s\bigr)
+    = (-1, 0, 0),
+\end{align*}
+and $\vec r_t \times \vec r_s = (0, 0, 3)$. The normal is vertical and the
+tangent plane is $z = 1$, as it should be at the top of the tube.
+\end{example}
+
+\begin{example}[A general point of a torus]\label{ex:torus-normal}
+In general, the cross product of the two partials is
+\begin{equation*}
+  \vec r_t \times \vec r_s = r(R + r\cos s)\,
+  \bigl(\cos s\cos t,\ \cos s\sin t,\ \sin s\bigr),
+\end{equation*}
+a multiple of the unit vector pointing from the centre of the tube's
+cross-section to the point. With $R = 2$, $r = 1$ at
+$(t, s) = (\tfrac{\pi}{4}, \tfrac{\pi}{3})$: $\vec r_t \approx
+(-1.768, 1.768, 0)$, $\vec r_s \approx (-0.612, -0.612, 0.5)$, and
+$\vec r_t \times \vec r_s \approx (0.884, 0.884, 2.165)$, of length
+$2.5 = 1\cdot(2 + \cos\tfrac{\pi}{3})$. Every point of a torus is regular.
+\end{example}
 
 \pgproblem{torus-vertical-normal}
 
+\begin{remark}
+Regularity belongs to the parametrization, not to the surface. In the
+sphere parametrization of Example~\ref{ex:sphere}, $\vec r_t = \vec 0$ at
+the poles ($s = 0, \pi$), where a whole $t$-curve collapses to one point, so
+the poles are not regular points of that parametrization, although the
+sphere is perfectly smooth there.
+\end{remark}
+
+\begin{example}[Normal to a graph]\label{ex:graph-normal}
+For $\vec r(x, y) = (x, y, f(x, y))$, $\vec r_x = (1, 0, f_x)$ and
+$\vec r_y = (0, 1, f_y)$, so
+$\vec r_x \times \vec r_y = (-f_x, -f_y, 1)$. Every point of a graph is
+regular, and the tangent plane is
+$z - z_0 = f_x\,(x - x_0) + f_y\,(y - y_0)$, the tangent plane of
+Chapter~2.
+\end{example}
+
+\section{Surface area}\label{sec:area}
+
+A small rectangle of the parameter plane, with sides $\Delta t$ and
+$\Delta s$ at $(t, s)$, is carried onto a small curved patch of the surface.
+Its sides are approximately the vectors $\vec r_t\,\Delta t$ and
+$\vec r_s\,\Delta s$, so the patch is close to the parallelogram they span,
+whose area is $\lvert\vec r_t \times \vec r_s\rvert\,\Delta t\,\Delta s$.
+Adding up the patches and refining the grid leads to the definition.
+
+\begin{definition}[Surface area]\label{def:area}
+If $\vec r$ is one-to-one on the interior of $D$ with continuous partial
+derivatives, the \emph{area} of the surface it parametrizes is
+\begin{equation}\label{eq:area}
+  A = \iint_D \lvert\vec r_t \times \vec r_s\rvert\,dt\,ds .
+\end{equation}
+The factor $\lvert\vec r_t \times \vec r_s\rvert$ is the \emph{area
+element}: the factor by which the parametrization stretches small areas.
+\end{definition}
+
+Double integrals over rectangles are computed as iterated integrals, one
+variable at a time (Chapter~7 treats them in general). As for curves, one
+can show that the area does not depend on the parametrization.
+
+\begin{example}[Area of a torus]\label{ex:torus-area}
+From Example~\ref{ex:torus-normal}, the area element of
+\eqref{eq:torus} is $r(R + r\cos s)$. Patches on the outside of the
+doughnut ($\cos s > 0$) are stretched, those near the hole squeezed. Over
+$0 \le t, s \le 2\pi$,
+\begin{equation*}
+  A = \int_0^{2\pi}\!\!\int_0^{2\pi} r(R + r\cos s)\,ds\,dt
+  = 2\pi\cdot 2\pi R r = 4\pi^2 R r ,
+\end{equation*}
+since the $\cos s$ term integrates to $0$. For $\vec F$ that is
+$12\pi^2 \approx 118.4$. Notice that $4\pi^2 Rr = (2\pi r)(2\pi R)$: the
+area is the length of the tube's cross-section times the length of its
+centre-line, as if the torus were a straight tube.
+\end{example}
+
+\begin{example}[Area of a sphere]\label{ex:sphere-area}
+For Example~\ref{ex:sphere}, $\lvert\vec r_t \times \vec r_s\rvert =
+a^2\sin s$, and
+\begin{equation*}
+  A = \int_0^{2\pi}\!\!\int_0^{\pi} a^2\sin s\,ds\,dt = 4\pi a^2 .
+\end{equation*}
+Chapter~8 explains this famous answer geometrically.
+\end{example}
+
+\begin{remark}[Looking ahead]
+A parametrization of a surface carries a region of the plane into space,
+and $\lvert\vec r_t \times \vec r_s\rvert$ measures how much it stretches
+areas. Chapter~6 studies the same question for maps from the plane to the
+plane, where the stretching factor becomes the determinant of the
+\emph{Jacobian} matrix, and Chapter~7 uses it to change variables in double
+integrals.
+\end{remark}
+
 \pgproblem{torus-area-element}
+
+\subsection{Common mistakes}\label{sec:mistakes}
+
+\begin{itemize}
+  \item \emph{Confusing a curve with its trace.} $(\cos t, \sin t)$ and
+    $(\cos 2t, \sin 2t)$ on $[0, 2\pi]$ have the same trace, but the second
+    goes around twice, and \eqref{eq:length} gives it length $4\pi$.
+    Length formulas assume each point is traversed once.
+  \item \emph{Forgetting the area element.} The area of a surface is not
+    the area of its parameter domain: $\iint_D dt\,ds$ for the torus would
+    be $4\pi^2$, whatever $R$ and $r$ are.
+  \item \emph{Wrong ranges.} A sphere needs $0 \le s \le \pi$, not $2\pi$;
+    the longer range covers it twice.
+  \item \emph{Mixing up the roles of the parameters.} Write down which
+    parameter is fixed along each family of coordinate curves before
+    reading off radii or lengths.
+\end{itemize}
+
+\section{Summary}\label{sec:summary}
+
+\begin{itemize}
+  \item A parametric curve $\vec r(t)$ is drawn by its outputs; its velocity
+    $\vec r\,'(t)$ is tangent to it, and its length is
+    $\int_a^b\lvert\vec r\,'(t)\rvert\,dt$, independent of the
+    parametrization.
+  \item A parametric surface $\vec r(t, s)$ is read through its coordinate
+    curves: fix one parameter and let the other run.
+  \item $\vec F$ of \eqref{eq:F} is the torus with radii $3$ and $1$, swept
+    out by a circle around the tube rotating about the $z$-axis.
+  \item $\vec r_t \times \vec r_s$ is normal to the surface, and
+    $\lvert\vec r_t \times \vec r_s\rvert$ is the area element:
+\end{itemize}
+\begin{align*}
+  L &= \int_a^b \lvert\vec r\,'(t)\rvert\,dt, &
+  A &= \iint_D \lvert\vec r_t \times \vec r_s\rvert\,dt\,ds .
+\end{align*}
+
+\section*{Exercises}
+
+\subsection*{Basic}
+
+\begin{exercise}
+Parametrize the line through $(1, 2, 3)$ and $(4, 0, 5)$ so that $t = 0$
+and $t = 1$ give the two points.
+\begin{solution}
+$\vec r(t) = (1, 2, 3) + t\,(3, -2, 2) = (1 + 3t,\ 2 - 2t,\ 3 + 2t)$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+For $\vec r(t) = (e^t\cos t,\ e^t\sin t)$ find the velocity at $t = 0$, the
+speed at any $t$, and the length for $0 \le t \le 1$.
+\begin{solution}
+$\vec r\,'(t) = e^t(\cos t - \sin t,\ \sin t + \cos t)$, which is $(1, 1)$
+at $t = 0$. The speed is $e^t\sqrt{2}$, and the length is
+$\sqrt2\,(e - 1) \approx 2.430$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Parametrize the part of the cylinder $x^2 + y^2 = 4$ with $0 \le z \le 3$,
+compute its area element, and find its area.
+\begin{solution}
+$\vec r(t, z) = (2\cos t, 2\sin t, z)$, $0 \le t \le 2\pi$,
+$0 \le z \le 3$. $\vec r_t \times \vec r_z = (2\cos t, 2\sin t, 0)$, of
+length $2$, so the area is $2\cdot 2\pi\cdot 3 = 12\pi$, the area of the
+rectangle the cylinder unrolls into.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Which surface does $\vec r(u, v) = (u\cos v,\ u\sin v,\ u^2)$,
+$u \ge 0$, parametrize? Describe its coordinate curves.
+\begin{solution}
+$x^2 + y^2 = u^2 = z$: the paraboloid $z = x^2 + y^2$. The $v$-curves are
+horizontal circles of radius $u$ at height $u^2$; the $u$-curves are
+parabolas in vertical half-planes through the $z$-axis.
+\end{solution}
+\end{exercise}
+
+\subsection*{Conceptual}
+
+\begin{exercise}
+Show that on the torus \eqref{eq:torus} the two families of coordinate
+curves meet at right angles. Is the same true for the sphere of
+Example~\ref{ex:sphere}?
+\begin{solution}
+$\vec r_t\cdot\vec r_s = (R + r\cos s)\,r\sin s\,(\sin t\cos t - \sin t\cos t)
++ 0 = 0$. For the sphere, $\vec r_t = (-a\sin s\sin t,\ a\sin s\cos t,\ 0)$
+and $\vec r_s = (a\cos s\cos t,\ a\cos s\sin t,\ -a\sin s)$, whose dot product
+is $0$ as well: meridians cross circles of latitude at right angles.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+The curves $(\cos t, \sin t)$ and $(\cos t^3, \sin t^3)$ for
+$0 \le t \le (2\pi)^{1/3}$ trace the same circle once. Explain without
+computing why they have the same length, and why the second has velocity
+$\vec 0$ at $t = 0$ even though the circle has a tangent line there.
+\begin{solution}
+The second is the first reparametrized by $\phi(t) = t^3$, increasing
+from $0$ to $2\pi$, so the substitution in Theorem~\ref{thm:reparam} applies
+(on $(0, (2\pi)^{1/3}]$, where $\phi' > 0$, which does not change the
+integral). Its velocity is $3t^2(-\sin t^3, \cos t^3)$, which vanishes at
+$t = 0$ because the point starts from rest. The tangent line belongs to the
+circle; a velocity of $\vec 0$ just fails to show it.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Why does the area formula \eqref{eq:area} use
+$\lvert\vec r_t \times \vec r_s\rvert$ and not
+$\lvert\vec r_t\rvert\,\lvert\vec r_s\rvert$? When are the two equal?
+\begin{solution}
+A small patch is close to a parallelogram with sides
+$\vec r_t\,\Delta t$ and $\vec r_s\,\Delta s$, whose area is the length of
+the cross product, $\lvert\vec r_t\rvert\lvert\vec r_s\rvert\sin\theta$,
+with $\theta$ the angle between the sides. The two agree exactly when the
+coordinate curves meet at right angles, as on the torus and the sphere.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+For a graph $z = f(x, y)$, show that the area element is
+$\sqrt{1 + f_x^2 + f_y^2}$. Why is it at least $1$?
+\begin{solution}
+By Example~\ref{ex:graph-normal}, $\vec r_x \times \vec r_y =
+(-f_x, -f_y, 1)$, of length $\sqrt{1 + f_x^2 + f_y^2} \ge 1$. A patch of the
+graph projects onto its shadow in the $xy$-plane, and tilting a patch only
+increases its area compared with its shadow.
+\end{solution}
+\end{exercise}
+
+\subsection*{Challenge}
+
+\begin{exercise}
+Find the area of the part of the paraboloid $z = x^2 + y^2$ with
+$z \le 1$.
+\begin{hint}
+Use the parametrization $(u\cos v, u\sin v, u^2)$, $0 \le u \le 1$.
+\end{hint}
+\begin{solution}
+$\vec r_u \times \vec r_v = (-2u^2\cos v,\ -2u^2\sin v,\ u)$, of length
+$u\sqrt{1 + 4u^2}$. So $A = 2\pi\int_0^1 u\sqrt{1 + 4u^2}\,du =
+2\pi\cdot\frac{1}{12}\bigl(5^{3/2} - 1\bigr) = \frac{\pi}{6}(5\sqrt5 - 1)
+\approx 5.330$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+For the surface of revolution of Example~\ref{ex:revolution}, show that
+the area element is $g(s)\sqrt{g'(s)^2 + h'(s)^2}$. Deduce Pappus's
+theorem: the area is the length of the rotated curve times the distance
+$2\pi\bar g$ travelled by its centroid, where $\bar g$ is the average of
+$g$ along the curve (with respect to arc length). Check it on the torus.
+\begin{solution}
+$\vec r_t = (-g\sin t, g\cos t, 0)$ and $\vec r_s = (g'\cos t, g'\sin t,
+h')$ are perpendicular, with lengths $g$ and $\sqrt{g'^2 + h'^2}$, so the
+area element is their product. Integrating over $t$ gives
+$A = 2\pi\int g\,\sqrt{g'^2 + h'^2}\,ds = 2\pi\,\bar g\,L$. For the torus,
+$L = 2\pi r$ and $\bar g = R$, so $A = 4\pi^2 Rr$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Show that one arch of the cycloid of Example~\ref{ex:cycloid} has length
+$8$ by computing the integral, and find the parameter $t$ at which the
+point has travelled half of that distance. Where is the point then?
+\begin{solution}
+$\int_0^{2\pi} 2\sin(t/2)\,dt = \bigl[-4\cos(t/2)\bigr]_0^{2\pi} = 8$. The
+distance travelled by time $T$ is $4 - 4\cos(T/2)$, which is $4$ at
+$T = \pi$: by symmetry, the top of the arch, $(\pi, 2)$.
+\end{solution}
+\end{exercise}
 
 \end{document}

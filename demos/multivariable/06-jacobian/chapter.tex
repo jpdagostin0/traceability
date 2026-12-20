@@ -1,16 +1,22 @@
-% Adapted from 3Blue1Brown's (Grant Sanderson's) multivariable calculus videos
-% for Khan Academy, "The Jacobian determinant" and the local linearity videos
-% before it. The scene (parts/) is a port of that video: its animations from
-% _2015/ka_playgrounds/jacobian_animations.py of github.com/3b1b/videos, its
-% blackboard stretches rebuilt from the captions; narration.vtt is the
-% video's captions retimed onto it. CC BY-NC-SA 4.0, see demos/LICENSE.
+% Chapter text: a textbook chapter on transformations of the plane, the
+% Jacobian matrix and the Jacobian determinant, read beside a port of
+% 3Blue1Brown (Grant Sanderson)'s Khan Academy lesson "The Jacobian
+% Determinant" (animations from _2015/ka_playgrounds/jacobian_animations.py
+% of github.com/3b1b/videos, blackboard stretches rebuilt from the
+% captions). The scene (parts/) is that port and narration.vtt is the
+% video's captions retimed onto it. The text, proofs, examples and
+% exercises are our own. CC BY-NC-SA 4.0, see demos/LICENSE.
 %
-% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}
-% where a section name repeats), so the reader scrolls it into view while the
-% scene plays that section. Figure times are scene seconds, checked against
-% real-GPU frames (`just chapter-check`).
+% Coarse video anchors: each (sub)section the video covers starts with
+% \atsection{<timeline section>}; sections the video does not cover
+% (differentiability, the chain rule in matrix form, inverses, the exercise
+% set) have none, and the reader skips them while it follows the video.
+% Figure times are scene seconds, checked against real-GPU frames
+% (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
 
 \title{Transformations and the Jacobian}
 \author{Multivariable Calculus, Chapter 6}
@@ -19,31 +25,45 @@
 \begin{document}
 \maketitle
 
-\section{Determinants, reviewed}\label{sec:review}
-\atsection{The Jacobian determinant}
+So far our functions had one output: a height over the plane, a
+temperature in a room. Many functions have as many outputs as inputs.
+Changing from polar to Cartesian coordinates, $(r, \theta) \mapsto
+(r\cos\theta, r\sin\theta)$, is one; the map that a fluid flow makes from
+where particles start to where they are one second later is another. A
+function from the plane to the plane can be pictured as a \emph{motion}:
+every point moves to its image, and a grid drawn on the plane is bent into
+a new pattern. This chapter shows that, however bent the pattern is, a
+smooth transformation looks like a linear map when you zoom in on one
+point. That linear map is the \emph{Jacobian matrix}, and its determinant,
+the \emph{Jacobian determinant}, says by what factor the transformation
+stretches or squishes small areas there. That factor is what makes
+changes of variables in double integrals possible (Chapter~7).
 
-The goal of this chapter is the \emph{Jacobian determinant} of a function
-from the plane to the plane: one number at each point that says how much
-the function stretches or squishes areas near that point. It combines two
-ideas, the determinant of a matrix and the local linearity of a smooth
-function, so we take them in turn.
+\section{Linear maps and area}\label{sec:linear}
 
+\subsection{The determinant}\label{sec:det}
 \atsection{Determinant review}
-Recall the determinant of a $2 \times 2$ matrix. Our example is
-\begin{equation}\label{eq:A}
-  A = \begin{bmatrix} 3 & 1 \\ 0 & 2 \end{bmatrix}.
-\end{equation}
 
-\atsection{Multiply the diagonals}
-Multiply the entries on the main diagonal, $3 \cdot 2 = 6$, and those on
-the other diagonal, $1 \cdot 0 = 0$.
-
-\atsection{Subtract the other diagonal}
-The determinant is the first product minus the second:
+\begin{definition}[Determinant of a $2\times 2$ matrix]\label{def:det}
+The \emph{determinant} of $A = \begin{bmatrix} a & b \\ c & d
+\end{bmatrix}$ is
 \begin{equation*}
-  \begin{vmatrix} a & b \\ c & d \end{vmatrix} = ad - bc ,
-  \qquad \det A = 3 \cdot 2 - 1 \cdot 0 = 6 .
+  \det A = \begin{vmatrix} a & b \\ c & d \end{vmatrix} = ad - bc ,
 \end{equation*}
+the product along the main diagonal minus the product along the other.
+\end{definition}
+
+\begin{example}\label{ex:det}
+For
+\begin{equation}\label{eq:A}
+  A = \begin{bmatrix} 3 & 1 \\ 0 & 2 \end{bmatrix},
+\end{equation}
+$\det A = 3\cdot 2 - 1\cdot 0 = 6$ (Figure~\ref{fig:review}). For the
+rotation $\bigl[\begin{smallmatrix} \cos\alpha & -\sin\alpha \\ \sin\alpha
+& \cos\alpha\end{smallmatrix}\bigr]$ it is $\cos^2\alpha + \sin^2\alpha =
+1$, and for the reflection $\bigl[\begin{smallmatrix} 1 & 0 \\ 0 &
+-1\end{smallmatrix}\bigr]$ it is $-1$.
+\end{example}
 
 \begin{figure}
   \centering
@@ -53,34 +73,17 @@ The determinant is the first product minus the second:
   \label{fig:review}
 \end{figure}
 
-\section{Determinants measure area}\label{sec:area}
+\subsection{The determinant as an area factor}\label{sec:area-factor}
 \atsection{The determinant scales areas}
 
-The formula $ad - bc$ has a geometric meaning, which is the one this
-chapter needs: it is the factor by which the matrix, viewed as a
-transformation of the plane, scales areas.
-
-\atsection{The matrix as a transformation}
-A matrix acts on the plane by sending each vector $\vec v$ to $A \vec v$.
-To watch it, draw a grid and move every point of the plane to its image.
-For a linear map the grid lines stay straight, parallel and evenly spaced;
-$\hat\imath = (1, 0)$ lands on the first column $(3, 0)$ and
-$\hat\jmath = (0, 1)$ on the second column $(1, 2)$.
-
-\atsection{The unit square}
-Focus on the unit square, the one with sides $\hat\imath$ and $\hat\jmath$,
-of area $1$.
-
-\atsection{How much does area stretch?}
-After the transformation it is the parallelogram spanned by the two
-columns. Because the grid stays evenly spaced, every other grid square
-becomes a copy of that same parallelogram, so whatever happens to the area
-of the unit square happens to every area.
-
-\atsection{Base 3, height 2}
-The parallelogram has a base of length $3$ along the $x$-axis and a height
-of $2$, so its area is $6$, exactly $\det A$. Any region, approximated by
-small grid squares, has its area multiplied by $6$.
+A matrix acts on the plane by sending each vector $\vec v$ to $A\vec v$.
+The linear map keeps grid lines straight, parallel and evenly spaced; it
+sends $\hat\imath = (1, 0)$ to the first column of $A$ and
+$\hat\jmath = (0, 1)$ to the second. The unit square, spanned by
+$\hat\imath$ and $\hat\jmath$, becomes the parallelogram spanned by the two
+columns (Figure~\ref{fig:linear}). For \eqref{eq:A} the columns are
+$(3, 0)$ and $(1, 2)$: a parallelogram with base $3$ on the $x$-axis and
+height $2$, of area $6 = \det A$.
 
 \begin{figure}
   \centering
@@ -91,39 +94,92 @@ small grid squares, has its area multiplied by $6$.
   \label{fig:linear}
 \end{figure}
 
+\begin{theorem}[Linear maps scale areas by $\lvert\det\rvert$]\label{thm:linear-area}
+Let $T(\vec v) = A\vec v$ for a $2\times 2$ matrix $A$. Then $T$ carries
+the unit square to a parallelogram of area $\lvert\det A\rvert$, and every
+region $R$ of area $\operatorname{area}(R)$ to a region of area
+$\lvert\det A\rvert\,\operatorname{area}(R)$.
+\end{theorem}
+
+\begin{proof}
+The image of the unit square is the parallelogram spanned by the columns
+$(a, c)$ and $(b, d)$. Viewed in space as $(a, c, 0)$ and $(b, d, 0)$, their
+cross product is $(0, 0, ad - bc)$, and the area of a parallelogram is the
+length of the cross product of its sides: $\lvert ad - bc\rvert$.
+
+A square of side $\varepsilon$ with corner $\vec p$ is $\vec p$ plus
+$\varepsilon$ times the unit square, and by linearity its image is $A\vec p$
+plus $\varepsilon$ times the parallelogram, of area
+$\lvert\det A\rvert\,\varepsilon^2$. So every grid square has its area
+multiplied by $\lvert\det A\rvert$. A region $R$ is approximated from
+inside and outside by unions of small grid squares, whose areas tend to
+$\operatorname{area}(R)$ as the grid is refined; their images approximate
+$T(R)$ and have $\lvert\det A\rvert$ times those areas.
+\end{proof}
+
+\begin{example}[Scalings and shears]\label{ex:scale-shear}
+The scaling $\bigl[\begin{smallmatrix} 2 & 0 \\ 0 & 3 \end{smallmatrix}\bigr]$
+stretches by $2$ horizontally and $3$ vertically, so it multiplies areas by
+$6$: the unit disc becomes an ellipse with semi-axes $2$ and $3$ and area
+$6\pi$. The shear $\bigl[\begin{smallmatrix} 1 & k \\ 0 & 1
+\end{smallmatrix}\bigr]$ slides each horizontal line sideways by $k$ times
+its height; it has determinant $1$ and preserves every area, however
+distorted shapes become. The matrix \eqref{eq:A} is a scaling followed by
+a shear, $\bigl[\begin{smallmatrix} 1 & 1/2 \\ 0 & 1
+\end{smallmatrix}\bigr]\bigl[\begin{smallmatrix} 3 & 0 \\ 0 & 2
+\end{smallmatrix}\bigr]$, which is why base times height gave its area.
+\end{example}
+
+\begin{remark}[Orientation]
+The sign of $\det A$ carries information too. If $\det A > 0$, the map keeps
+the orientation of the plane: $T(\hat\jmath)$ is still a counterclockwise
+turn (of less than $180^\circ$) from $T(\hat\imath)$. If $\det A < 0$, the
+map flips the plane over, like the reflection of Example~\ref{ex:det}. If
+$\det A = 0$, the two columns are parallel and the whole plane is crushed
+onto a line or a point.
+\end{remark}
+
 \begin{exercise}
-For a general matrix $\begin{bmatrix} a & b \\ 0 & d \end{bmatrix}$ with
-$a, d > 0$, explain with the base-times-height argument why the image of
-the unit square has area $ad$, whatever $b$ is. What changes if the lower
-left entry $c$ is not zero?
+For $\begin{bmatrix} a & b \\ 0 & d \end{bmatrix}$ with $a, d > 0$, explain
+with base times height why the image of the unit square has area $ad$,
+whatever $b$ is. What changes when the lower left entry $c$ is not zero?
 \begin{hint}
-Shifting the top edge sideways (a shear) does not change a parallelogram's
-base or height.
+Sliding the top side of a parallelogram along itself (a shear) changes
+neither its base nor its height.
 \end{hint}
 \begin{solution}
 The first column $(a, 0)$ is a base of length $a$ on the $x$-axis, and the
 second column $(b, d)$ puts the opposite side at height $d$; $b$ only
 slides that side sideways, so the area is $ad$. With $c \ne 0$ the base is
-tilted, and the area becomes $|ad - bc|$: the $bc$ term is the correction
+tilted and the area becomes $\lvert ad - bc\rvert$: the $bc$ term corrects
 for the tilt.
 \end{solution}
 \end{exercise}
 
-\section{A nonlinear transformation}\label{sec:nonlinear}
+\pgproblem{linear-area}
+
+\section{Transformations of the plane}\label{sec:transformations}
+
+\subsection{Picturing a function from the plane to the plane}\label{sec:picture}
 \atsection{A multivariable function}
 
-Now replace the matrix by a function with two inputs and two outputs, which
-we also picture as moving each point of the plane to a new place. The
-running example is
+\begin{definition}[Transformation]\label{def:transformation}
+A \emph{transformation} of the plane is a function
+$f : D \to \mathbb{R}^2$, $D \subseteq \mathbb{R}^2$, written
+$f(x, y) = \bigl(f_1(x, y), f_2(x, y)\bigr)$ with two \emph{component
+functions} $f_1$ and $f_2$.
+\end{definition}
+
+A graph of $f$ would need four dimensions, so instead we picture the
+outputs in the same plane as the inputs: each point moves to its image, and
+a grid moves with the points. The running example is
 \begin{equation}\label{eq:f}
   f(x, y) = \begin{bmatrix} f_1(x, y) \\ f_2(x, y) \end{bmatrix}
-  = \begin{bmatrix} x + \sin y \\ y + \sin x \end{bmatrix}.
+  = \begin{bmatrix} x + \sin y \\ y + \sin x \end{bmatrix}
 \end{equation}
-
-\atsection{x + sin(y), y + sin(x)}
-Each point is pushed sideways by $\sin y$ and up or down by $\sin x$, never
-by more than $1$. For instance $f(0, 0) = (0, 0)$ stays put, while
-$f(-2, 1) = (-2 + \sin 1,\ 1 + \sin(-2)) \approx (-1.159,\ 0.091)$.
+(Figure~\ref{fig:function}). Each point is pushed sideways by $\sin y$ and
+vertically by $\sin x$, never by more than $1$. The origin stays put, while
+$f(-2, 1) = (-2 + \sin 1,\ 1 - \sin 2) \approx (-1.159,\ 0.091)$.
 
 \begin{figure}
   \centering
@@ -133,25 +189,30 @@ $f(-2, 1) = (-2 + \sin 1,\ 1 + \sin(-2)) \approx (-1.159,\ 0.091)$.
   \label{fig:function}
 \end{figure}
 
-\atsection{Not at all linear}
-The pushes vary from place to place, so the grid lines come out wavy:
-this is not a linear transformation, and no single matrix describes it.
-Some cells of the grid swell while others are crushed thin, so there is
-no single area factor either.
+The pushes vary from place to place, so grid lines come out wavy. This is
+not a linear map, and no single matrix describes it: some cells of the grid
+swell while others are crushed thin, so there is no single area factor
+either.
 
-\section{Local linearity}\label{sec:local}
+\subsection{Local linearity}\label{sec:local}
 \atsection{Zooming in around (-2, 1)}
 
-But look closely. Mark the point $(-2, 1)$, take a small window around
-it (the outer yellow box), and watch that window magnified 20 times, in the
-display in the corner, while the transformation is applied.
+Look closely at one point, $(-2, 1)$. Take a small window around it and
+watch that window magnified $20$ times while the transformation is applied
+(Figures~\ref{fig:zoom} and~\ref{fig:warp}). Seen from afar the grid is
+bent; magnified near the image of $(-2, 1)$, its lines are nearly straight,
+nearly parallel and nearly evenly spaced. Up close the transformation looks
+linear. This is \emph{local linearity}, the two-dimensional version of a
+smooth graph looking like its tangent line under a microscope.
 
-\atsection{Locally linear}
-Seen from afar the grid is bent; under magnification, near the image of
-$(-2, 1)$, its lines are nearly straight, nearly parallel and nearly evenly
-spaced. Zoomed in, the transformation looks linear. This is \emph{local
-linearity}, the two-dimensional version of a smooth graph looking like its
-tangent line under a microscope.
+\begin{figure}
+  \centering
+  \pview[time=193, width=0.8]
+  \caption{Before the transformation: the lines through $(-2, 1)$ highlighted
+    and, in the display, the fine grid around the point magnified 20 times
+    with the inner yellow square, one cell of that grid.}
+  \label{fig:zoom}
+\end{figure}
 
 \begin{figure}
   \centering
@@ -163,77 +224,46 @@ tangent line under a microscope.
   \label{fig:warp}
 \end{figure}
 
-\atsection{The inner yellow box}
-The inner yellow box is a small square of the fine grid around the point,
-playing the part the unit square played for the matrix. After the
-transformation it is, up to a tiny error, a parallelogram.
-
-\begin{figure}
-  \centering
-  \pview[time=193, width=0.8]
-  \caption{Before the transformation: the lines through $(-2, 1)$ highlighted
-    and, in the display, the fine grid around the point magnified 20 times
-    with the inner yellow square, one cell of that grid.}
-  \label{fig:zoom}
-\end{figure}
-
-\atsection{Areas barely change}
-Comparing the box before and after, its area hardly changes. So near
-$(-2, 1)$ the function behaves like a linear map with determinant a little
-above $1$; the rest of the chapter finds that map and its determinant.
+A small square of the fine grid around the point (the yellow cell) plays
+the part that the unit square played for a matrix: after the transformation
+it is, up to a tiny error, a parallelogram, and comparing it before and
+after tells how $f$ changes areas near the point. Here its area grows only
+a little. The rest of the chapter identifies the linear map and computes
+its area factor.
 
 \section{The Jacobian matrix}\label{sec:jacobian}
+
+\subsection{Definition}\label{sec:jacobian-def}
 \atsection{The matrix of the zoomed-in map}
 
-Which linear map is it? A small step $(dx, 0)$ to the right changes the
-output by about
-$(\partial f_1/\partial x,\ \partial f_2/\partial x)\,dx$, and a small step
-$(0, dy)$ up changes it by about
-$(\partial f_1/\partial y,\ \partial f_2/\partial y)\,dy$. These two
-vectors play the roles of where $\hat\imath$ and $\hat\jmath$ land, so they
-are the columns of the matrix.
+Which linear map does $f$ look like near a point $\vec p$? A small step
+$(dx, 0)$ to the right changes the outputs by about
+$\bigl(\tfrac{\partial f_1}{\partial x}\,dx,\
+\tfrac{\partial f_2}{\partial x}\,dx\bigr)$, and a small step $(0, dy)$
+up changes them by about
+$\bigl(\tfrac{\partial f_1}{\partial y}\,dy,\
+\tfrac{\partial f_2}{\partial y}\,dy\bigr)$. These are the images of the
+small steps along $\hat\imath$ and $\hat\jmath$, so they are the columns of
+the matrix.
 
-\atsection{The Jacobian}
-\begin{quote}
-\textbf{Definition.} The \emph{Jacobian matrix} of $f = (f_1, f_2)$ at
-$(x, y)$ is
+\begin{definition}[Jacobian matrix and determinant]\label{def:jacobian}
+The \emph{Jacobian matrix} of $f = (f_1, f_2)$ at $(x, y)$ is
 \begin{equation}\label{eq:jacobian}
-  J(x, y) = \begin{bmatrix}
-    \partial f_1/\partial x & \partial f_1/\partial y \\
-    \partial f_2/\partial x & \partial f_2/\partial y
-  \end{bmatrix}.
+  J_f(x, y) = \begin{bmatrix}
+    \dfrac{\partial f_1}{\partial x} & \dfrac{\partial f_1}{\partial y} \\[1.5ex]
+    \dfrac{\partial f_2}{\partial x} & \dfrac{\partial f_2}{\partial y}
+  \end{bmatrix},
 \end{equation}
-\end{quote}
-Its first column holds the partial derivatives with respect to $x$, one for
-each component of the output.
+with all partial derivatives evaluated at $(x, y)$. Its determinant
+$\det J_f(x, y)$ is the \emph{Jacobian determinant} (often just ``the
+Jacobian''), also written $\dfrac{\partial(f_1, f_2)}{\partial(x, y)}$.
+\end{definition}
 
-\atsection{With respect to y}
-Its second column holds the partial derivatives with respect to $y$.
-
-\atsection{Close off the matrix}
-Each entry is itself a function of $x$ and $y$, so \eqref{eq:jacobian} is
-a matrix-valued function.
-
-\atsection{Evaluate at a point}
-Evaluated at a particular point it is an ordinary matrix of numbers: the
-linear map the function looks like when you zoom in there. In formulas,
-near $\vec p$,
-\begin{equation*}
-  f(\vec p + \vec h) \approx f(\vec p) + J(\vec p)\,\vec h .
-\end{equation*}
-
-\atsection{Its determinant}
-And the determinant of that matrix, the \emph{Jacobian determinant}
-$\det J(\vec p)$, is the factor by which $f$ scales small areas near
-$\vec p$.
-
-\begin{quote}
-\textbf{Result.} If $f$ has continuous partial derivatives, a small region
-of area $\Delta A$ near $\vec p$ is carried to a region of area
-approximately $|\det J(\vec p)|\,\Delta A$, with relative error going to
-$0$ as the region shrinks. The sign of $\det J$ tells whether $f$ keeps
-($+$) or reverses ($-$) orientation there.
-\end{quote}
+Row $i$ holds the partial derivatives of the $i$-th output; column $j$
+holds the partial derivatives with respect to the $j$-th input. Each entry
+is a function of the point, so \eqref{eq:jacobian} is a matrix-valued
+function; evaluated at a point it is a matrix of numbers, the linear map
+$f$ looks like when one zooms in there (Figure~\ref{fig:jacobian}).
 
 \begin{figure}
   \centering
@@ -244,50 +274,62 @@ $0$ as the region shrinks. The sign of $\det J$ tells whether $f$ keeps
   \label{fig:jacobian}
 \end{figure}
 
-\pgproblem{jacobian-square}
+\subsection{Differentiability and linear approximation}\label{sec:differentiable}
 
-\section{The example, worked out}\label{sec:example}
+``Looks linear up close'' has a precise meaning, the one already used for
+functions with one output in Chapter~4.
+
+\begin{definition}[Differentiable transformation]\label{def:differentiable}
+A transformation $f$ is \emph{differentiable} at $\vec p$ if there is a
+matrix $L$ such that
+\begin{equation}\label{eq:linear-approx}
+  f(\vec p + \vec h) = f(\vec p) + L\,\vec h + \vec E(\vec h),
+  \qquad \frac{\lVert\vec E(\vec h)\rVert}{\lVert\vec h\rVert} \to 0
+\end{equation}
+as $\vec h \to \vec 0$.
+\end{definition}
+
+\begin{theorem}\label{thm:jacobian}
+If $f$ is differentiable at $\vec p$, the matrix $L$ in
+\eqref{eq:linear-approx} is the Jacobian matrix $J_f(\vec p)$. Conversely,
+if the partial derivatives of $f_1$ and $f_2$ exist near $\vec p$ and are
+continuous at $\vec p$, then $f$ is differentiable at $\vec p$.
+\end{theorem}
+
+\begin{proof}
+For the first statement, take $\vec h = (h, 0)$ in
+\eqref{eq:linear-approx} and divide by $h$:
+$\bigl(f(\vec p + (h, 0)) - f(\vec p)\bigr)/h = L\,(1, 0) +
+\vec E/h$. As $h \to 0$ the left side tends to the vector of partial
+derivatives $(\partial f_1/\partial x, \partial f_2/\partial x)$ and
+$\vec E/h \to \vec 0$, so the first column of $L$ is that vector. The
+second column is found with $\vec h = (0, h)$. The converse is the
+corresponding theorem for real-valued functions in Chapter~4 (stated there
+without proof), applied to each component function, as the following
+remark explains.
+\end{proof}
+
+\begin{remark}
+A transformation is differentiable exactly when each of its component
+functions is, since \eqref{eq:linear-approx} is a pair of equations, one
+for each row. So everything in Chapter~4 about differentiability of
+real-valued functions applies row by row; the Jacobian matrix simply stacks
+the gradients of $f_1$ and $f_2$ as its rows.
+\end{remark}
+
+\subsection{The running example}\label{sec:example}
 \atsection{Our example}
 
-For \eqref{eq:f} each entry is a one-line partial derivative. In the top
-left, $\partial f_1 / \partial x$ of $x + \sin y$ is $1$.
-
-\atsection{Bottom right}
-In the bottom right, $\partial f_2 / \partial y$ of $y + \sin x$ is also
-$1$.
-
-\atsection{Cosine functions}
-The other two entries are cosines. The bottom left,
-$\partial f_2 / \partial x$ of $y + \sin x$, is $\cos x$.
-
-\atsection{cos(y)}
-The top right, $\partial f_1 / \partial y$ of $x + \sin y$, is $\cos y$.
-
-\atsection{Functions of x and y}
-So
+\begin{example}\label{ex:J}
+For \eqref{eq:f}, the four partial derivatives are
+$\partial_x(x + \sin y) = 1$, $\partial_y(x + \sin y) = \cos y$,
+$\partial_x(y + \sin x) = \cos x$ and $\partial_y(y + \sin x) = 1$, so
 \begin{equation}\label{eq:J}
-  J(x, y) = \begin{bmatrix} 1 & \cos y \\ \cos x & 1 \end{bmatrix},
+  J_f(x, y) = \begin{bmatrix} 1 & \cos y \\ \cos x & 1 \end{bmatrix},
+  \qquad \det J_f(x, y) = 1 - \cos x\cos y .
 \end{equation}
-a matrix whose entries depend on the point.
-
-\atsection{The determinant as a function}
-Its determinant is then a function of the point as well.
-
-\atsection{The same procedure}
-It is computed exactly as for the matrix of numbers at the start.
-
-\atsection{Take the diagonals}
-Take the two diagonals.
-
-\at{342}
-Multiply along each: $1 \cdot 1$ on the main diagonal and
-$\cos y \cos x$ on the other.
-
-\at{348}
-Subtract:
-\begin{equation}\label{eq:detJ}
-  \det J(x, y) = 1 - \cos x \cos y .
-\end{equation}
+Both are functions of the point (Figure~\ref{fig:detfunction}).
+\end{example}
 
 \begin{figure}
   \centering
@@ -298,29 +340,21 @@ Subtract:
   \label{fig:detfunction}
 \end{figure}
 
+\subsection{Stretching near $(-2, 1)$}\label{sec:stretch}
 \atsection{Plug in (-2, 1)}
-\textbf{Worked example.} At the point the scene zoomed in on,
-$\det J(-2, 1) = 1 - \cos(-2)\cos(1)$.
 
-\atsection{cos(-2)}
-$-2$ radians is a little beyond $-\pi/2$, so its cosine is negative:
-$\cos(-2) \approx -0.42$.
-
-\atsection{cos(1)}
-And $\cos 1 \approx 0.54$.
-
-\atsection{Their product}
-Their product is about $-0.227$ (with more digits, $-0.4161 \times 0.5403
-\approx -0.2248$).
-
-\atsection{The Jacobian determinant at (-2, 1)}
-So $\det J(-2, 1) \approx 1 + 0.227 = 1.227$ with the rounded cosines, or
-$1.225$ with more digits.
-
-\atsection{Stretched by about 1.2}
-That matches the zoomed-in picture: near $(-2, 1)$, small areas grow by a
-little over $20\%$, which is why the inner box looked only slightly bigger
-after the transformation.
+\begin{example}\label{ex:at-21}
+At the point the scene zooms in on, $\cos(-2) \approx -0.416$ (since $2$ is
+a little more than $\pi/2$, its cosine is negative) and
+$\cos 1 \approx 0.540$, so
+\begin{equation*}
+  \det J_f(-2, 1) = 1 - \cos(-2)\cos 1 \approx 1 + 0.225 = 1.225 .
+\end{equation*}
+With the cosines rounded to two digits, as in Figure~\ref{fig:at-21}, one
+gets $1.227$. Near $(-2, 1)$, small areas grow by a little over $20\%$,
+which is why the yellow cell looked only slightly larger after the
+transformation.
+\end{example}
 
 \begin{figure}
   \centering
@@ -331,40 +365,37 @@ after the transformation.
   \label{fig:at-21}
 \end{figure}
 
-As a check on the linear approximation itself, take the step
-$\vec h = (0.1, 0.05)$ from $(-2, 1)$. With
-$J(-2, 1) \approx \bigl[\begin{smallmatrix} 1 & 0.540 \\ -0.416 & 1
-\end{smallmatrix}\bigr]$ it predicts $f(-1.9, 1.05) \approx (-1.1585,
-0.0907) + (0.1270, 0.0084) = (-1.0315, 0.0991)$, while the exact value is
-$(-1.0326, 0.1037)$: an error of about $0.005$, small compared with the
-step.
+\begin{example}[Testing the linear approximation]\label{ex:approx}
+From $(-2, 1)$ take the step $\vec h = (0.1, 0.05)$. With
+$J_f(-2, 1) \approx \bigl[\begin{smallmatrix} 1 & 0.540 \\ -0.416 & 1
+\end{smallmatrix}\bigr]$, \eqref{eq:linear-approx} predicts
+\begin{align*}
+  f(-1.9, 1.05) &\approx (-1.1585, 0.0907) + (0.1270, 0.0084)\\
+  &= (-1.0315, 0.0991),
+\end{align*}
+while the exact value is $(-1.0326, 0.1037)$. The error, about $0.005$,
+is small compared with the step, whose length is about $0.11$; halving
+the step roughly quarters it.
+\end{example}
 
 \pgproblem{linear-approx}
 
-\section{A point where areas shrink}\label{sec:shrink}
+\subsection{Squishing near $(0, 1)$}\label{sec:squish}
 \atsection{Zoom in at (0, 1) instead}
 
-For contrast, move to the point $(0, 1)$.
-
-\atsection{Y still equals 1}
-The second coordinate is unchanged, so the $\cos y$ factor is still
-$\cos 1$.
-
-\atsection{cos(0) is exactly 1}
-The first is now $\cos 0$, which is exactly $1$.
-
-\atsection{The product is about 0.54}
-The product $\cos 0 \cos 1$ is therefore about $0.54$.
-
-\atsection{1 - 0.54 = 0.46}
-And
+\begin{example}\label{ex:at-01}
+At $(0, 1)$ the factor $\cos y$ is still $\cos 1 \approx 0.540$, but now
+$\cos x = \cos 0 = 1$, so
 \begin{equation*}
-  \det J(0, 1) = 1 - \cos 1 \approx 1 - 0.54 = 0.46 .
+  \det J_f(0, 1) = 1 - \cos 1 \approx 0.460
 \end{equation*}
-
-\atsection{Less than 1: areas get squished}
-A Jacobian determinant below $1$ means the function squishes small areas
-near the point, here to less than half their size.
+(Figure~\ref{fig:at-01}). A Jacobian determinant between $0$ and $1$ means
+that $f$ squishes small areas near the point, here to less than half.
+Geometrically, the columns of $J_f(0, 1) \approx \bigl[\begin{smallmatrix}
+1 & 0.54 \\ 1 & 1 \end{smallmatrix}\bigr]$, namely $(1, 1)$ and
+$(0.54, 1)$, point in similar directions, so the parallelogram they span is
+thin (Figure~\ref{fig:squash}).
+\end{example}
 
 \begin{figure}
   \centering
@@ -374,19 +405,6 @@ near the point, here to less than half their size.
   \label{fig:at-01}
 \end{figure}
 
-\atsection{Zooming in around (0, 1)}
-The animation confirms it: zooming in around $(0, 1)$ and applying the
-transformation, the grid again looks linear up close.
-
-\atsection{Areas contract}
-But this time the inner square shrinks. The columns of
-$J(0, 1) = \bigl[\begin{smallmatrix} 1 & 0.54 \\ 1 & 1
-\end{smallmatrix}\bigr]$, namely $(1, 1)$ and $(0.54, 1)$, point in nearly
-the same direction, so the parallelogram they span is thin.
-
-\atsection{Squished by 0.46}
-Its area is about $0.46$ of the square's.
-
 \begin{figure}
   \centering
   \pview[time=504, width=0.8]
@@ -395,47 +413,374 @@ Its area is about $0.46$ of the square's.
   \label{fig:squash}
 \end{figure}
 
+\section{The Jacobian determinant as a local area factor}\label{sec:local-factor}
+\atsection{A local area factor}
+
+The examples suggest the main result of the chapter: the Jacobian
+determinant at a point is a \emph{local} version of the determinant of a
+matrix, not one area factor for the whole plane but one for each small
+neighbourhood.
+
+\begin{theorem}[Local area factor]\label{thm:local-area}
+Let $f$ have continuous partial derivatives near $\vec p$, and let $S_\varepsilon$
+be the square of side $\varepsilon$ centred at $\vec p$. Then
+\begin{equation*}
+  \lim_{\varepsilon\to 0}\frac{\operatorname{area} f(S_\varepsilon)}
+  {\operatorname{area} S_\varepsilon} = \bigl\lvert\det J_f(\vec p)\bigr\rvert .
+\end{equation*}
+\end{theorem}
+
+\begin{proof}[Derivation]
+By \eqref{eq:linear-approx}, on $S_\varepsilon$ the map $f$ differs from the
+affine map $\vec p + \vec h \mapsto f(\vec p) + J_f(\vec p)\,\vec h$ by an
+error $\vec E(\vec h)$ with $\lVert\vec E\rVert$ small compared with
+$\varepsilon$. The affine map carries $S_\varepsilon$ to a parallelogram of
+area $\lvert\det J_f(\vec p)\rvert\,\varepsilon^2$
+(Theorem~\ref{thm:linear-area}); $f(S_\varepsilon)$ is that parallelogram
+with its boundary moved by at most $\max\lVert\vec E\rVert$, which changes
+the area by at most a constant times $\varepsilon\cdot\max\lVert\vec
+E\rVert$, small compared with $\varepsilon^2$. Dividing by $\varepsilon^2$
+and letting $\varepsilon \to 0$ gives the limit. (Making ``changes the area
+by at most'' rigorous needs some care with boundaries; when
+$\det J_f(\vec p) = 0$ the limit is $0$.)
+\end{proof}
+
+So the Jacobian determinant answers the question: does $f$ stretch or squish
+a small neighbourhood of this point, and by how much? Values above $1$
+stretch, values between $0$ and $1$ squish, and a negative value means the
+neighbourhood is also flipped over. For \eqref{eq:f} the factor is about
+$1.23$ at $(-2, 1)$, about $0.46$ at $(0, 1)$, and in between it varies
+continuously by \eqref{eq:J}.
+
 \begin{exercise}
 For $f(x, y) = (x + \sin y,\ y + \sin x)$, where in the plane is
-$\det J = 0$, and where is it largest? Does $f$ ever reverse orientation?
+$\det J_f = 0$, and where is it largest? Does $f$ ever reverse orientation?
 \begin{hint}
-Use \eqref{eq:detJ} and $-1 \le \cos x \cos y \le 1$.
+Use \eqref{eq:J} and $-1 \le \cos x\cos y \le 1$.
 \end{hint}
 \begin{solution}
-$\det J = 1 - \cos x\cos y$ lies between $0$ and $2$, so $f$ never reverses
-orientation. It is $0$ where $\cos x \cos y = 1$, i.e. where $x$ and $y$
-are both even multiples of $\pi$ or both odd multiples (such as the origin
-and $(\pi, \pi)$): there $J$ has two equal columns and $f$ crushes a
-neighbourhood towards a line. It is largest, $2$, where $\cos x \cos y =
--1$, such as $(\pi, 0)$ and $(0, \pi)$. Along the lines $x = \pm\pi/2$ and
+$\det J_f = 1 - \cos x\cos y$ lies between $0$ and $2$, so $f$ never
+reverses orientation. It is $0$ where $\cos x\cos y = 1$, that is where
+$x$ and $y$ are both even or both odd multiples of $\pi$ (such as the
+origin and $(\pi, \pi)$): there $J_f$ has two equal columns and $f$ crushes
+a neighbourhood towards a line to first order. It is largest, $2$, where
+$\cos x\cos y = -1$, such as $(\pi, 0)$. On the lines $x = \pm\pi/2$ and
 $y = \pm\pi/2$ it is exactly $1$.
 \end{solution}
 \end{exercise}
 
-\section{A local area factor}\label{sec:factor}
-\atsection{A local area factor}
+\begin{example}[A point where the factor is zero]\label{ex:zero}
+At the origin, $\det J_f(0, 0) = 1 - 1 = 0$ for \eqref{eq:f}: both columns
+of $J_f(0, 0) = \bigl[\begin{smallmatrix} 1 & 1 \\ 1 & 1
+\end{smallmatrix}\bigr]$ are $(1, 1)$, so to first order $f$ sends a small
+square around the origin onto a segment of the line $y = x$. The true image
+is not a segment but a thin sliver whose width is of second order: the
+square $\lvert x\rvert, \lvert y\rvert \le \varepsilon$ goes to a region
+of area much smaller than $\varepsilon^2$, as
+Theorem~\ref{thm:local-area} predicts.
+\end{example}
 
-The Jacobian determinant at a point is therefore a local version of the
-determinant of a matrix: not one factor for the whole plane, but a factor
-for each small neighbourhood. At $(-2, 1)$ it is about $1.23$, at $(0, 1)$
-about $0.46$, and in between it varies continuously by \eqref{eq:detJ}.
+\pgproblem{jacobian-square}
 
-\atsection{Stretch or squish a neighbourhood?}
-It answers the question: does the function stretch or squish a small
-neighbourhood of this point, and by how much? Values above $1$ stretch,
-values between $0$ and $1$ squish, and a negative value means the
-neighbourhood is also flipped over.
+\subsection{Areas of whole regions}\label{sec:regions}
 
-\pgproblem{linear-area}
+Adding up the local factors over a region gives its area after the
+transformation:
+\begin{equation}\label{eq:area-integral}
+  \operatorname{area} f(D) = \iint_D \bigl\lvert\det J_f\bigr\rvert\,dA ,
+\end{equation}
+provided $f$ is one-to-one on the interior of $D$. This is the
+change-of-variables formula of Chapter~7 in its simplest case, and it plays
+the role the area element $\lvert\vec r_t \times \vec r_s\rvert$ played for
+parametric surfaces in Chapter~5.
 
-\atsection{See you next video}
-This local area factor is what lets us change variables in double
-integrals in Chapter~7: when $f$ carries a region $D$ onto a region
-$f(D)$, its area is $\iint_D |\det J|\,dA$. The most common example is
-polar coordinates, $P(r, \theta) = (r\cos\theta, r\sin\theta)$, whose
-Jacobian determinant is $r$: a small polar rectangle $\Delta r \times
-\Delta\theta$ has area about $r\,\Delta r\,\Delta\theta$.
+\begin{example}[The exponential map]\label{ex:exp}
+Let $E(x, y) = (e^x\cos y,\ e^x\sin y)$. Then
+\begin{equation*}
+  J_E = \begin{bmatrix} e^x\cos y & -e^x\sin y \\ e^x\sin y & e^x\cos y
+  \end{bmatrix}, \qquad \det J_E = e^{2x} .
+\end{equation*}
+$E$ sends the rectangle $0 \le x \le 1$, $0 \le y \le \pi/2$ to the quarter
+annulus between the circles of radius $1$ and $e$ in the first quadrant (the
+point at angle $y$ and distance $e^x$). By \eqref{eq:area-integral} its area
+is $\int_0^{\pi/2}\!\int_0^1 e^{2x}\,dx\,dy = \tfrac{\pi}{2}\cdot
+\tfrac{e^2 - 1}{2} \approx 5.018$, which agrees with the geometric area
+$\tfrac14\pi(e^2 - 1)$ of a quarter annulus.
+\end{example}
+
+\section{Rules for Jacobians}\label{sec:rules}
+
+\subsection{The chain rule in matrix form}\label{sec:chain}
+
+\begin{theorem}[Chain rule]\label{thm:chain}
+If $f$ is differentiable at $\vec p$ and $g$ is differentiable at
+$f(\vec p)$, then $g\circ f$ is differentiable at $\vec p$ and
+\begin{equation*}
+  J_{g\circ f}(\vec p) = J_g\bigl(f(\vec p)\bigr)\,J_f(\vec p).
+\end{equation*}
+\end{theorem}
+
+\begin{proof}[Derivation]
+Entry $(i, j)$ of $J_{g\circ f}$ is the partial derivative of
+$g_i\bigl(f_1(x, y), f_2(x, y)\bigr)$ with respect to the $j$-th input. By the
+chain rule with several parameters (Chapter~4), it is
+$\frac{\partial g_i}{\partial u_1}\frac{\partial f_1}{\partial x_j} +
+\frac{\partial g_i}{\partial u_2}\frac{\partial f_2}{\partial x_j}$, which
+is row $i$ of $J_g$ times column $j$ of $J_f$. (Differentiability of the
+composite follows by combining the two error terms, as in Chapter~4.)
+\end{proof}
+
+In words: zoomed in, a composite of transformations looks like the product
+of the linear maps each looks like.
+
+\begin{corollary}\label{cor:det-product}
+$\det J_{g\circ f}(\vec p) = \det J_g\bigl(f(\vec p)\bigr)\cdot\det
+J_f(\vec p)$: local area factors multiply.
+\end{corollary}
+
+\begin{proof}
+For $2\times 2$ matrices $\det(MN) = \det M\det N$, which can be checked by
+multiplying out both sides.
+\end{proof}
+
+\begin{example}\label{ex:compose}
+Follow \eqref{eq:f} by $g(u, v) = (u + v,\ u - v)$, whose Jacobian
+$\bigl[\begin{smallmatrix} 1 & 1 \\ 1 & -1 \end{smallmatrix}\bigr]$ has
+determinant $-2$. Then $\det J_{g\circ f} = -2(1 - \cos x\cos y)$: near
+$(-2, 1)$ areas grow by about $2.45$ and are flipped over.
+\end{example}
+
+\subsection{Inverse transformations}\label{sec:inverse}
+
+If $g$ undoes $f$, so $g\bigl(f(\vec p)\bigr) = \vec p$ near $\vec p$, then
+$g\circ f$ is the identity, whose Jacobian is the identity matrix. By
+Theorem~\ref{thm:chain}, $J_g(f(\vec p)) = J_f(\vec p)^{-1}$, and by the
+corollary
+\begin{equation*}
+  \det J_g\bigl(f(\vec p)\bigr) = \frac{1}{\det J_f(\vec p)} .
+\end{equation*}
+This needs $\det J_f(\vec p) \ne 0$. Conversely, the \emph{inverse function
+theorem} (proved in analysis courses) says that if $f$ has continuous partial
+derivatives and $\det J_f(\vec p) \ne 0$, then $f$ has a differentiable
+inverse on a neighbourhood of $f(\vec p)$. A nonzero Jacobian determinant is
+thus the condition for a transformation to be a valid local change of
+coordinates.
+
+\subsection{Polar coordinates}\label{sec:polar}
+
+\begin{example}[Polar coordinates]\label{ex:polar}
+For $P(r, \theta) = (r\cos\theta,\ r\sin\theta)$,
+\begin{equation*}
+  J_P = \begin{bmatrix} \cos\theta & -r\sin\theta \\ \sin\theta &
+  r\cos\theta \end{bmatrix}, \qquad \det J_P = r .
+\end{equation*}
+A small polar rectangle $\Delta r\times\Delta\theta$ at radius $r$ has area
+about $r\,\Delta r\,\Delta\theta$: its sides are $\Delta r$ and an arc of
+length $r\,\Delta\theta$. The inverse map, $(x, y)\mapsto(r, \theta)$, has
+Jacobian determinant $1/r$ there. At the origin $\det J_P = 0$, and indeed
+polar coordinates fail to be a coordinate system there: every $\theta$
+gives the same point.
+\end{example}
+
+\begin{example}[A small polar rectangle]\label{ex:polar-rect}
+Near $r = 2$, take $1.95 \le r \le 2.05$ and an angle range of width
+$0.05$. The estimate $r\,\Delta r\,\Delta\theta = 2\cdot 0.1\cdot 0.05 =
+0.01$ agrees with the exact area of the annular sector,
+$\tfrac{0.05}{2}\,(2.05^2 - 1.95^2) = 0.025\cdot 0.4 = 0.01$. (The
+agreement is exact here because $\det J_P = r$ is linear in $r$ and $r = 2$
+is the midpoint of the range.)
+\end{example}
 
 \pgproblem{polar-jacobian}
+
+\subsection{Common mistakes}\label{sec:mistakes}
+
+\begin{itemize}
+  \item \emph{Transposing the matrix.} Rows belong to outputs, columns to
+    inputs. The determinant does not change under transposing, but the
+    linear approximation $J_f\,\vec h$ does.
+  \item \emph{Dropping the absolute value.} Areas scale by
+    $\lvert\det J_f\rvert$; the sign only records orientation.
+  \item \emph{Treating $\det J_f$ as a single number.} For a nonlinear map
+    it is a function of the point; evaluate it where you need it.
+  \item \emph{Forgetting one-to-one.} \eqref{eq:area-integral} counts
+    overlapping parts twice; the exponential map is $2\pi$-periodic in $y$,
+    so a rectangle of height more than $2\pi$ covers parts of the plane
+    twice.
+\end{itemize}
+
+\section{Looking ahead: change of variables}\label{sec:ahead}
+\atsection{See you next video}
+
+The local area factor is what lets one change variables in double
+integrals. If a transformation $T$ carries a region $D$ of the $uv$-plane
+one-to-one onto a region $T(D)$, then for a function $g$ on $T(D)$,
+\begin{equation*}
+  \iint_{T(D)} g\,dA = \iint_D g\bigl(T(u, v)\bigr)\,
+  \bigl\lvert\det J_T(u, v)\bigr\rvert\,du\,dv .
+\end{equation*}
+For polar coordinates this is $dA = r\,dr\,d\theta$. Chapter~7 develops
+double integrals and uses this formula to compute the integral of
+$e^{-x^2}$ over the whole line.
+
+\section{Summary}\label{sec:summary}
+
+\begin{itemize}
+  \item A $2\times 2$ matrix scales every area by $\lvert\det A\rvert$, and
+    its sign tells whether orientation is kept.
+  \item A differentiable transformation $f$ looks linear up close: near
+    $\vec p$, $f(\vec p + \vec h) \approx f(\vec p) + J_f(\vec p)\,\vec h$.
+  \item The Jacobian determinant $\det J_f(\vec p)$ is the local area
+    factor of $f$ at $\vec p$.
+  \item Jacobians multiply under composition, and invert under inverses.
+\end{itemize}
+\begin{align*}
+  J_f &= \begin{bmatrix} \partial_x f_1 & \partial_y f_1 \\
+    \partial_x f_2 & \partial_y f_2 \end{bmatrix}, &
+  J_{g\circ f} &= (J_g\circ f)\,J_f, \\
+  \operatorname{area} f(D) &= \iint_D \lvert\det J_f\rvert\,dA, &
+  \det J_P &= r .
+\end{align*}
+
+\section*{Exercises}
+
+\subsection*{Basic}
+
+\begin{exercise}
+Find $\det\begin{bmatrix} 2 & -1 \\ 1 & 3 \end{bmatrix}$ and the area of
+the image of the unit disc under this matrix.
+\begin{solution}
+$2\cdot 3 - (-1)\cdot 1 = 7$, so the disc (area $\pi$) becomes an ellipse
+of area $7\pi$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Compute the Jacobian matrix and determinant of $f(x, y) = (xy,\ x + y)$.
+Where does $f$ reverse orientation?
+\begin{solution}
+$J_f = \bigl[\begin{smallmatrix} y & x \\ 1 & 1 \end{smallmatrix}\bigr]$
+and $\det J_f = y - x$. Orientation is reversed where $y < x$, below the
+line $y = x$, on which the determinant vanishes.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Use the Jacobian at $(1, 2)$ to estimate $f(1.1, 1.9)$ for
+$f(x, y) = (x^2 + y,\ xy)$, and compare with the exact value. What is the
+local area factor at $(1, 2)$?
+\begin{solution}
+$f(1, 2) = (3, 2)$ and $J_f = \bigl[\begin{smallmatrix} 2x & 1 \\ y & x
+\end{smallmatrix}\bigr] = \bigl[\begin{smallmatrix} 2 & 1 \\ 2 & 1
+\end{smallmatrix}\bigr]$. With $\vec h = (0.1, -0.1)$, $J_f\vec h = (0.1,
+0.1)$, so the estimate is $(3.1, 2.1)$; exactly, $f(1.1, 1.9) = (3.11,
+2.09)$. The determinant is $2 - 2 = 0$: to first order, $f$ crushes a
+neighbourhood of $(1, 2)$ onto a line.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+For the exponential map of Example~\ref{ex:exp}, find the local area
+factor at $(0, 0)$ and at $(1, \pi/2)$.
+\begin{solution}
+$e^{2x}$: $1$ at $(0, 0)$ and $e^2 \approx 7.389$ at $(1, \pi/2)$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Conceptual}
+
+\begin{exercise}
+Near $\vec p$, a transformation $f$ has $\det J_f(\vec p) = 3$, and near
+$f(\vec p)$ a transformation $g$ has $\det J_g = -2$. What does $g\circ f$
+do to a small disc around $\vec p$?
+\begin{solution}
+By Corollary~\ref{cor:det-product} the local factor is $-6$: the disc
+becomes (approximately) an ellipse of six times its area, flipped over.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+The exponential map has $\det J_E = e^{2x} > 0$ everywhere. Is it
+one-to-one? What does that say about the inverse function theorem?
+\begin{solution}
+No: $E(x, y) = E(x, y + 2\pi)$. The inverse function theorem only gives an
+inverse near each point (here a branch of the logarithm), not a global one.
+A nonzero Jacobian guarantees that $f$ is one-to-one on small
+neighbourhoods, nothing more.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Explain, using Theorem~\ref{thm:linear-area}, why a transformation that is
+linear (not just locally) has a constant Jacobian determinant, and why the
+converse fails: give a nonlinear map with $\det J_f = 1$ everywhere.
+\begin{solution}
+If $f(\vec v) = A\vec v$, every partial derivative is a constant entry of
+$A$, so $J_f = A$ everywhere. Conversely, the shear-like map
+$f(x, y) = (x + y^2,\ y)$ has $J_f = \bigl[\begin{smallmatrix} 1 & 2y \\ 0 &
+1 \end{smallmatrix}\bigr]$ with determinant $1$, but bends vertical lines
+into parabolas: it preserves all areas without being linear.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Why must the yellow cell in the zoomed display of the scene be small for
+its image to look like a parallelogram, and why does the magnification not
+spoil this?
+\begin{solution}
+Local linearity says the error $\vec E(\vec h)$ is small compared with
+$\lVert\vec h\rVert$. Magnifying by $20$ multiplies both the cell and the
+error by $20$, so their ratio, which is what the eye judges, stays the
+same; it is small because the cell is small, and it shrinks further for
+smaller cells.
+\end{solution}
+\end{exercise}
+
+\subsection*{Challenge}
+
+\begin{exercise}
+For the sine map \eqref{eq:f}, use $\lvert\sin(b + k) - \sin b - k\cos
+b\rvert \le k^2/2$ (Taylor's theorem) to show that the error in
+\eqref{eq:linear-approx} satisfies $\lVert\vec E(\vec h)\rVert \le
+\tfrac12\lVert\vec h\rVert^2$. Check it against Example~\ref{ex:approx}.
+\begin{solution}
+With $\vec h = (h, k)$, the first component of $\vec E$ is
+$\sin(y + k) - \sin y - k\cos y$, at most $k^2/2$ in size, and the second
+is at most $h^2/2$. So $\lVert\vec E\rVert \le \tfrac12\sqrt{k^4 + h^4} \le
+\tfrac12(h^2 + k^2)$. For $\vec h = (0.1, 0.05)$ the bound is $0.00625$,
+and the actual error was about $0.0047$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+In three dimensions the Jacobian is a $3\times 3$ matrix and its
+determinant is the local \emph{volume} factor. Compute it for spherical
+coordinates
+$(\rho, \varphi, \theta) \mapsto (\rho\sin\varphi\cos\theta,\
+\rho\sin\varphi\sin\theta,\ \rho\cos\varphi)$.
+\begin{hint}
+Expand along the last row, or note that the three columns are mutually
+perpendicular and multiply their lengths.
+\end{hint}
+\begin{solution}
+The columns are $(\sin\varphi\cos\theta, \sin\varphi\sin\theta,
+\cos\varphi)$, $\rho(\cos\varphi\cos\theta, \cos\varphi\sin\theta,
+-\sin\varphi)$ and $\rho\sin\varphi(-\sin\theta, \cos\theta, 0)$: mutually
+perpendicular, of lengths $1$, $\rho$ and $\rho\sin\varphi$, and in
+right-handed order. The determinant is $\rho^2\sin\varphi$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Use the inverse rule of Section~\ref{sec:inverse} to find $\det J$ of
+$(x, y) \mapsto \bigl(\sqrt{x^2 + y^2},\ \operatorname{atan2}(y, x)\bigr)$
+without differentiating it, then check by differentiating
+$r = \sqrt{x^2 + y^2}$ and $\theta = \arctan(y/x)$ for $x > 0$.
+\begin{solution}
+It inverts polar coordinates, so its determinant is $1/r$. Directly:
+$r_x = x/r$, $r_y = y/r$, $\theta_x = -y/r^2$, $\theta_y = x/r^2$, and the
+determinant is $x^2/r^3 + y^2/r^3 = 1/r$.
+\end{solution}
+\end{exercise}
 
 \end{document}
