@@ -1,5 +1,8 @@
 % Adapted from 3Blue1Brown's "Cross products"
-% (Essence of Linear Algebra, chapter 10). CC BY-NC-SA 4.0, see demos/LICENSE.
+% (Essence of Linear Algebra, chapter 10; scenes in _2016/eola/chapter8.py of
+% github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes,
+% with the video's 3D shots redrawn, and narration.vtt is the video's captions
+% retimed onto it. CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -40,27 +43,38 @@ signed area:
   = v_1w_2 - v_2w_1 .
 \end{equation}
 
-The scene starts with $\vec v = (3, 1)$ and $\vec w = (1, 2)$, which gives
-$\vec v\times\vec w = 3\cdot 2 - 1\cdot 1 = 5$ (Figure~\ref{fig:pos}). Then
-$\vec w$ swings clockwise. The area shrinks to zero as $\vec w$ lines up
-with $\vec v$ and then grows again with a negative sign, reaching
-$-5.68$ when $\vec w$ is $35^\circ$ below the $x$ axis
-(Figure~\ref{fig:neg}).
+The scene (a port of the video) first takes $\vec v = (3, 2)$ and
+$\vec w = (2, -1)$. Here $\vec v$ is on the left of $\vec w$, so the product
+is negative: $3\cdot(-1) - 2\cdot 2 = -7$. Turning both vectors a quarter
+turn puts $\vec v$ on the right of $\vec w$ and the sign becomes positive
+(Figure~\ref{fig:pos}); turning them back brings the minus sign
+(Figure~\ref{fig:neg}). Later the scene works the example
+$\vec v = (-3, 1)$, $\vec w = (2, 1)$ through
+equation~\eqref{eq:det2}: $(-3)(1) - (2)(1) = -5$, a parallelogram of
+area $5$, negative because $\vec v$ is on the left of $\vec w$
+(Figure~\ref{fig:example2d}).
 
 \begin{figure}
   \centering
-  \pview[time=2, width=0.85]
-  \caption{$\vec w$ counterclockwise from $\vec v$: the parallelogram has
-    area $5$, so $\vec v\times\vec w = 5$.}
+  \pview[time=76, width=0.85]
+  \caption{$\vec v$ on the right of $\vec w$: the area counts positive.}
   \label{fig:pos}
 \end{figure}
 
 \begin{figure}
   \centering
-  \pview[time=7, width=0.85]
-  \caption{$\vec w$ swung clockwise past $\vec v$: the area is counted
+  \pview[time=80.5, width=0.85]
+  \caption{$\vec v$ on the left of $\vec w$: the area is counted
     negative.}
   \label{fig:neg}
+\end{figure}
+
+\begin{figure}
+  \centering
+  \pview[time=273, width=0.85]
+  \caption{The matrix with columns $(-3, 1)$ and $(2, 1)$ takes the unit
+    square to a parallelogram of area $5$, flipping orientation.}
+  \label{fig:example2d}
 \end{figure}
 
 Two things can be read off the picture. The product is largest, for given
@@ -87,33 +101,28 @@ There are two directions perpendicular to a parallelogram, and the
 right-hand rule picks one. It is the same orientation convention as in
 Chapter 6, and it makes $\hat\imath\times\hat\jmath = \hat k$.
 
-In the scene, $\vec v = (\tfrac32, 0, \tfrac12)$ and
-$\vec w = (0, \tfrac32, \tfrac12)$. The yellow arrow grows out of their
-parallelogram at right angles to it (Figure~\ref{fig:space}), and the
-readout shows its length, $2.49$.
-
-\begin{figure}
-  \centering
-  \pview[time=21, width=0.85]
-  \caption{$\vec v\times\vec w$ stands perpendicular to the parallelogram of
-    $\vec v$ and $\vec w$, and its length is the parallelogram's area.}
-  \label{fig:space}
-\end{figure}
-
-Then $\vec w$ turns. As it passes $\vec v$ the parallelogram flattens and
-the cross product shrinks to zero. Once $\vec w$ is on the other side, the
-right hand has to turn over and the cross product points down
-(Figure~\ref{fig:flip}). That is the three-dimensional version of the sign
-change in the plane, and it gives
+In the scene, $\vec v$ and $\vec w$ span a tilted parallelogram of area
+$2.5$, and the cross product grows out of it at right angles, $2.5$ long
+(Figure~\ref{fig:space}). Its negative is just as long and just as
+perpendicular (Figure~\ref{fig:flip}); only the right-hand rule tells the
+two apart. Swapping the factors turns the hand over, which gives
 \begin{equation}\label{eq:anti}
   \vec w\times\vec v = -\,\vec v\times\vec w .
 \end{equation}
 
 \begin{figure}
   \centering
-  \pview[time=29, width=0.85]
-  \caption{With $\vec w$ turned past $\vec v$, the cross product points to
-    the other side of the parallelogram.}
+  \pview[time=371, width=0.85]
+  \caption{$\vec v\times\vec w$ stands perpendicular to the parallelogram of
+    $\vec v$ and $\vec w$, and its length is the parallelogram's area.}
+  \label{fig:space}
+\end{figure}
+
+\begin{figure}
+  \centering
+  \pview[time=380, width=0.85]
+  \caption{Two vectors of the right length are perpendicular to the
+    parallelogram; the right-hand rule picks one.}
   \label{fig:flip}
 \end{figure}
 
@@ -138,17 +147,24 @@ Putting vectors in a matrix entry is not a legitimate determinant, and it
 is not obvious that the result should be perpendicular to $\vec v$ and
 $\vec w$ with the right length. Chapter 11 explains why it is.
 
-For the scene's vectors,
+The scene's example has $\vec v = 2\hat k$ and $\vec w = 2\hat\jmath$
+(Figure~\ref{fig:example3d}). They span a square of area $4$, and the
+right-hand rule points the cross product along the negative $x$ axis.
+The formula agrees:
 \begin{equation}\label{eq:example}
-  \begin{bmatrix} 3/2 \\ 0 \\ 1/2 \end{bmatrix}\times
-  \begin{bmatrix} 0 \\ 3/2 \\ 1/2 \end{bmatrix}
-  = \begin{bmatrix} 0 - \tfrac34 \\ 0 - \tfrac34 \\ \tfrac94 - 0 \end{bmatrix}
-  = \begin{bmatrix} -3/4 \\ -3/4 \\ 9/4 \end{bmatrix},
+  \begin{bmatrix} 0 \\ 0 \\ 2 \end{bmatrix}\times
+  \begin{bmatrix} 0 \\ 2 \\ 0 \end{bmatrix}
+  = \begin{bmatrix} 0\cdot 0 - 2\cdot 2 \\ 2\cdot 0 - 0\cdot 0 \\ 0\cdot 2 - 0\cdot 0 \end{bmatrix}
+  = \begin{bmatrix} -4 \\ 0 \\ 0 \end{bmatrix} = -4\,\hat\imath .
 \end{equation}
-whose length is $\tfrac34\sqrt{1 + 1 + 9} = \tfrac34\sqrt{11}\approx 2.49$.
-It is perpendicular to both factors, since
-$(\tfrac32)(-\tfrac34) + 0 + (\tfrac12)(\tfrac94) = 0$, and similarly for
-$\vec w$.
+
+\begin{figure}
+  \centering
+  \pview[time=433, width=0.85]
+  \caption{$2\hat k\times 2\hat\jmath = -4\,\hat\imath$: length $4$, the
+    square's area, pointing by the right-hand rule.}
+  \label{fig:example3d}
+\end{figure}
 
 \paragraph{Properties.} For all vectors and numbers $c$:
 $\vec w\times\vec v = -\vec v\times\vec w$;

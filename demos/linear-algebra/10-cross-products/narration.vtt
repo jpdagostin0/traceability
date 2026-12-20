@@ -1,31 +1,205 @@
 WEBVTT
 
-00:00.200 --> 00:03.000
-Teal v and maroon w span a parallelogram.
+00:09.200 --> 00:18.000
+Last video, I talked about the dot product, showing both the standard introduction to the topic, as well as a deeper view of how it relates to linear transformations.
 
-00:03.100 --> 00:06.500
-Its signed area is the cross product.
+00:18.760 --> 00:27.000
+I'd like to do the same thing for cross products, which also have a standard introduction along with a deeper understanding in the light of linear transformations, but this time I'm
 
-00:06.600 --> 00:09.800
-With w clockwise of v, the area is negative.
+00:27.192 --> 00:30.204
+dividing it into two separate videos.
 
-00:12.400 --> 00:15.200
-In space, the cross product is a vector.
+00:30.216 --> 00:40.200
+Here, I'll try to hit the main points that students are usually shown about the cross product, and in the next video, I'll be showing a view which is less commonly taught, but really
 
-00:15.600 --> 00:19.000
-It stands perpendicular to the parallelogram of v and w.
+00:41.040 --> 00:52.270
+satisfying when you learn it. We'll start in two dimensions. If you have two vectors, V and W, think about the parallelogram that they span out. What I mean by that is that if you take a copy
 
-00:19.200 --> 00:22.200
-Its length is the area of that parallelogram.
+00:52.280 --> 01:03.200
+of V and move its tail to the tip of W, and you take a copy of W and move its tail to the tip of V, the four vectors now on the screen enclose a certain parallelogram.
 
-00:22.400 --> 00:24.800
-As w turns, the cross product follows.
+01:04.120 --> 01:12.200
+The cross product of V and W, written with the X-shaped multiplication symbol, is the area of this parallelogram.
 
-00:25.000 --> 00:28.600
-Aligned with v, the area vanishes and the arrow shrinks.
+01:13.040 --> 01:23.710
+Well, almost. We also need to consider orientation. Basically, if V is on the right of W, then V cross W is positive and equal to the area of the parallelogram.
 
-00:28.800 --> 00:32.200
-Past v, it points the other way.
+01:23.720 --> 01:30.200
+But if V is on the left of W, then the cross product is negative, namely the negative area of that parallelogram.
 
-00:32.400 --> 00:35.200
-Turn w back, and it flips up again.
+01:30.760 --> 01:33.190
+Notice, this means that order matters.
+
+01:33.200 --> 01:40.200
+If you swapped V and W, instead taking W cross V, the cross product would become the negative of whatever it was before.
+
+01:41.160 --> 01:51.350
+The way I always remember the ordering here is that when you take the cross product of the two basis vectors in order, I hat cross J hat, the result should be positive. In fact, the order
+
+01:51.360 --> 01:54.910
+of your basis vectors is what defines orientation.
+
+01:54.920 --> 02:03.200
+So, since I hat is on the right of J hat, I remember that V cross W has to be positive whenever V is on the right of W.
+
+02:04.320 --> 02:25.980
+So, for example, with the vectors shown here, I'll just tell you that the area of that parallelogram is seven. And since V is on the left of W, the cross product should be negative. So, V cross
+
+02:26.000 --> 02:31.200
+W is -7.
+
+02:32.040 --> 02:36.200
+But, of course, you want to be able to compute this without someone telling you the area.
+
+02:36.805 --> 02:40.091
+This is where the determinant comes in.
+
+02:40.105 --> 02:50.950
+So, if you didn't see chapter five of this series where I talk about the determinant, now would be a really good time to go take a look. Even if you did see it, but it was a while ago, I'd
+
+02:50.960 --> 02:56.200
+recommend taking another look just to make sure those ideas are fresh in your mind.
+
+02:56.508 --> 03:10.072
+For the 2D cross product, V cross W, what you do is you write the coordinates of V as the first column of a matrix, and you take the coordinates of W and make them the second column. Then, you
+
+03:10.085 --> 03:14.200
+just compute the determinant.
+
+03:14.517 --> 03:31.200
+This is because a matrix whose columns represent V and W corresponds with a linear transformation that moves the basis vectors I hat and J hat to V and W.
+
+03:31.760 --> 03:42.590
+The determinant is all about measuring how areas change due to a transformation. And the prototypical area that we look at is the unit square resting on I hat and J hat. After the
+
+03:42.600 --> 03:53.070
+transformation, that square gets turned into the parallelogram that we care about. So, the determinant, which generally measures the factor by which areas are changed, gives the area of
+
+03:53.080 --> 03:57.200
+this parallelogram since it evolved from a square that started with area one.
+
+03:57.880 --> 04:09.200
+What's more, if V is on the left of W, it means that orientation was flipped during that transformation, which is what it means for the determinant to be negative.
+
+04:09.280 --> 04:26.200
+As an example, let's say V has coordinates -3 1, and W has coordinates 2 1. The determinant of the matrix those coordinates as columns is -3 * 1 2 * 1, which is -5.
+
+04:26.760 --> 04:36.200
+So, evidently, the area of the parallelogram they define is five. And since V is on the left of W, it should make sense that this value is negative.
+
+04:36.440 --> 04:44.267
+As with any new operation you learn, I'd recommend playing around with this notion a bit in your head just to get kind of an intuitive feel for what the cross product is all about.
+
+04:44.920 --> 04:53.750
+For example, you might notice that when two vectors are perpendicular, or at least close to being perpendicular, their cross product is larger than it would be if they were pointing in very
+
+04:53.760 --> 05:02.200
+similar directions, because the area of that parallelogram is larger when the sides are closer to being perpendicular.
+
+05:02.320 --> 05:14.150
+Something else you might notice is that if you were to scale up one of those vectors, perhaps multiplying V by three, then the area of that parallelogram is also scaled up by a factor of three.
+
+05:14.160 --> 05:23.200
+So, what this means for the operation is that 3V cross W will be exactly three times the value of V cross W.
+
+05:23.320 --> 05:38.987
+Now, even though all of this is a perfectly fine mathematical operation, what I just described is technically not the cross product. The true cross product is something that combines two
+
+05:39.010 --> 05:47.200
+different 3D vectors to get a new 3D vector.
+
+05:47.720 --> 05:53.200
+Just as before, we're still going to consider the parallelogram defined by the two vectors that we're crossing together.
+
+05:54.080 --> 06:02.200
+And the area of this parallelogram is still going to play a big role. To be concrete, let's say that the area is 2.5 for the vectors shown here.
+
+06:02.360 --> 06:06.200
+But as I said, the cross product is not a number, it's a vector.
+
+06:06.240 --> 06:12.200
+This new vector's length will be the area of that parallelogram, which in this case is 2.5.
+
+06:12.240 --> 06:17.200
+And the direction of that new vector is going to be perpendicular to the parallelogram.
+
+06:17.760 --> 06:25.200
+But which way, right? I mean, there are two possible vectors with length 2.5 that are perpendicular to a given plane.
+
+06:25.760 --> 06:28.110
+This is where the right-hand rule comes in.
+
+06:28.120 --> 06:31.630
+Point the forefinger of your right hand in the direction of V.
+
+06:31.640 --> 06:34.870
+Then stick out your middle finger in the direction of W.
+
+06:34.880 --> 06:43.200
+Then, when you point up your thumb, that's the direction of the cross product.
+
+06:43.440 --> 06:52.200
+For example, let's say that V was a vector with length two pointing straight up in the Z direction, and W is a vector with length two pointing in the pure Y direction.
+
+06:53.040 --> 07:02.190
+The parallelogram that they define in this simple example is actually a square, since they're perpendicular and have the same length. And the area of that square is four. So, their cross
+
+07:02.200 --> 07:04.200
+product should be a vector with length four.
+
+07:04.920 --> 07:11.200
+Using the right-hand rule, their cross product should point in the negative X direction.
+
+07:11.240 --> 07:20.200
+So, the cross product of these two vectors is -4 * I-hat.
+
+07:21.416 --> 07:36.200
+For more general computations, there is a formula that you could memorize if you wanted, but it's common and easier to instead remember a certain process involving the 3D determinant.
+
+07:36.800 --> 07:49.030
+Now, this process looks truly strange at first. You write down a 3D matrix where the second and third columns contain the coordinates of V and W. But for that first column, you write the basis
+
+07:49.040 --> 07:52.630
+vectors I-hat, J-hat, and K-hat.
+
+07:52.640 --> 07:56.350
+Then, you compute the determinant of this matrix.
+
+07:56.360 --> 07:58.390
+The silliness is probably clear here.
+
+07:58.400 --> 08:03.200
+What on earth does it mean to put in a vector as the entry of a matrix?
+
+08:03.809 --> 08:15.371
+Students are often told that this is just a notational trick. When you carry out the computations as if I-hat, J-hat, and K-hat were numbers, then you get some linear combination of those basis
+
+08:15.382 --> 08:19.600
+vectors.
+
+08:19.680 --> 08:29.550
+And the vector defined by that linear combination, students are told to just believe, is the unique vector perpendicular to V and W whose magnitude is the area of the appropriate
+
+08:29.560 --> 08:34.600
+parallelogram and whose direction obeys the right-hand rule.
+
+08:34.840 --> 08:41.430
+And sure, in some sense, this is just a notational trick, but there is a reason for doing it.
+
+08:41.440 --> 08:49.600
+It's not just a coincidence that the determinant is once again important. And putting the basis vectors in those slots is not just a random thing to do.
+
+08:49.760 --> 08:55.600
+To understand where all of this comes from, it helps to use the idea of duality that I introduced in the last video.
+
+08:56.461 --> 09:05.163
+This concept is a little bit heavy, though. So, I'm putting it in a separate follow-on video for any of you who are curious to learn more.
+
+09:05.176 --> 09:14.600
+Arguably, it falls outside the essence of linear algebra. The important part here is to know what that cross product vector geometrically represents.
+
+09:15.691 --> 09:25.418
+So, if you want to skip that next video, feel free. But for those of you who are willing to go a bit deeper and who are curious about the connection between this computation and the underlying
+
+09:25.430 --> 09:33.600
+geometry, the ideas that I'll talk about in the next video are just a really elegant piece of math.
