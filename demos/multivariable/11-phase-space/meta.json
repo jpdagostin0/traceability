@@ -3,16 +3,28 @@
   "series": "multivariable",
   "order": 11,
   "summary": "A damped pendulum's state is a point in a plane; its differential equation is a vector field there, and every motion is a trajectory sliding down an energy surface.",
-  "description": "A damped pendulum swings over the top while its angle and speed trace a path in a plane of arrows; particles flow along the field and an energy surface rises that the path slides down.",
+  "description": "A ball thrown upward, a pendulum and its angle, a grid of pendulums collapsing into a plane of states, the pendulum's vector field and flow, a love story with the same portrait, and Euler steps as a Python loop.",
   "level": "intermediate",
   "sources": [
+    {
+      "file": "_2019/diffyq/part1/pendulum.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part1/pendulum.py"
+    },
     {
       "file": "_2019/diffyq/part1/phase_space.py",
       "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part1/phase_space.py"
     },
     {
-      "file": "_2019/diffyq/part1/pendulum.py",
-      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part1/pendulum.py"
+      "file": "_2019/diffyq/part1/staging.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part1/staging.py"
+    },
+    {
+      "file": "_2019/diffyq/part1/wordy_scenes.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part1/wordy_scenes.py"
+    },
+    {
+      "file": "_2019/diffyq/part1/pi_scenes.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part1/pi_scenes.py"
     }
   ],
   "video": {
@@ -20,6 +32,7 @@
     "url": "https://www.youtube.com/watch?v=p_di4Zn4wz4"
   },
   "thumbnail": {
-    "time": 40
-  }
+    "time": 976
+  },
+  "narration": "video"
 }

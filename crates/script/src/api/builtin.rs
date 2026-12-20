@@ -239,6 +239,11 @@ const MODULES: &[(&str, &str, &str)] = &[
         include_str!("../../lua/manim/cylinder.lua"),
     ),
     (
+        "manim.pendulum",
+        "manim/pendulum.lua",
+        include_str!("../../lua/manim/pendulum.lua"),
+    ),
+    (
         "manim.stream_lines",
         "manim/stream_lines.lua",
         include_str!("../../lua/manim/stream_lines.lua"),

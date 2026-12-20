@@ -1,5 +1,8 @@
 % Adapted from 3Blue1Brown's "Differential equations, a tourist's guide |
-% DE1". CC BY-NC-SA 4.0, see demos/LICENSE.
+% DE1" (scenes in _2019/diffyq/part1/ of github.com/3b1b/videos). The scene
+% (parts/) is a port of the video's scenes, shared with differential
+% equations chapter 1, and narration.vtt is the video's captions retimed
+% onto it. CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -18,6 +21,8 @@ by collecting everything the equation needs into a \emph{state}, turning the
 equation into a vector field on the space of states, and reading the motion
 off the flow of that field, exactly as in Chapter~9. An energy function then
 explains, in a single picture, why every damped pendulum comes to rest.
+The scene beside the text is the video this chapter adapts, narrated with
+its own words.
 \end{abstract}
 
 \section{The pendulum equation}\label{sec:pendulum}
@@ -38,17 +43,18 @@ equation becomes $\ddot\theta = -(g/L)\theta$, solved by
 $\theta(t) = \theta_0 \cos\bigl(\sqrt{g/L}\,t\bigr)$, with period
 $T = 2\pi\sqrt{L/g}$. A pendulum of length $1\,$m has $T = 2\pi/\sqrt{9.8}
 \approx 2.01\,$s. For large angles this approximation fails and no
-elementary formula replaces it. The scene uses $g/L = 1$ and $\mu = 0.3$,
-and gives the pendulum a hard push: it starts at $\theta = -1.5$ (almost
-horizontal) with angular velocity $\dot\theta = 2.8$
-(Figure~\ref{fig:pendulum}).
+elementary formula replaces it. Below we take $g/L = 1$ and $\mu = 0.3$,
+and give the pendulum a hard push: it starts at $\theta = -1.5$ (almost
+horizontal) with angular velocity $\dot\theta = 2.8$. The scene's
+pendulum gets a similar push (Figure~\ref{fig:pendulum}).
 
 \begin{figure}
   \centering
-  \pview[time=9, width=0.85]
-  \caption{The pendulum and, below it, its state $(\theta, \dot\theta)$
+  \pview[time=995, width=0.85]
+  \caption{From the scene: a pendulum started at $\theta = 0$ with
+    $\dot\theta = 4$ and, around it, its state $(\theta, \dot\theta)$
     tracing a path through the phase plane. The push carries it over the top
-    ($\theta = \pi$) before it settles at $\theta = 2\pi$.}
+    ($\theta = \pi$) before it settles into a spiral further right.}
   \label{fig:pendulum}
 \end{figure}
 
@@ -72,12 +78,12 @@ The right-hand side of \eqref{eq:system} assigns a vector to every point of
 the phase plane: it is a vector field, and a solution of the equation is a
 curve whose velocity always equals the arrow under it, a trajectory in the
 sense of Chapter~9. For instance at $(\theta, \omega) = (\pi/2, 1)$, with
-the scene's constants, the arrow is $(1, -0.3 - 1) = (1, -1.3)$: the angle
+these constants, the arrow is $(1, -0.3 - 1) = (1, -1.3)$: the angle
 grows while the angular velocity drops, because gravity is pulling the bob
 back down.
 
-Each point of the trace in Figure~\ref{fig:pendulum} is one instant of the
-swing. The trace starts high (fast), dips almost to the axis as the bob
+Each point of such a trace is one instant of the swing. For the push above,
+the trace starts high (fast), dips almost to the axis as the bob
 creeps over the top at $\theta = \pi$, speeds up again on the way down, and
 then spirals into $(2\pi, 0)$: hanging straight down again, one full turn
 later.
@@ -110,10 +116,10 @@ one shrinks, the signature of a saddle.
 
 \begin{figure}
   \centering
-  \pview[time=27, width=0.85]
-  \caption{The vector field \eqref{eq:system} with $g/L = 1$,
-    $\mu = 0.3$, and particles following it. Spirals at $0$ and $2\pi$,
-    saddles at $\pm\pi$ and $3\pi$.}
+  \pview[time=976, width=0.85]
+  \caption{From the scene: the pendulum's vector field and stream lines
+    flowing along it (the video's constants). Spirals at $0$ and $\pm 2\pi$,
+    saddles at $\pm\pi$.}
   \label{fig:flow}
 \end{figure}
 
@@ -129,9 +135,10 @@ $\theta = \pi/3$: the arrow at $(1.0472, 0)$ is $(0, -0.866)$, so
 $\mathbf{s}_1 = (1.0472, -0.0866)$. The arrow there is
 $(-0.0866, 0.0260 - 0.8660) = (-0.0866, -0.8400)$, so
 $\mathbf{s}_2 = (1.0385, -0.1706)$. As $\Delta t \to 0$ the polygon
-approaches the true trajectory. The scene uses a refinement, the
-fourth-order Runge--Kutta method, which samples the field four times per
-step and is far more accurate for the same step size.
+approaches the true trajectory; the scene shows exactly this, shrinking
+$\Delta t$ from $0.5$ to $0.01$. Practical solvers use refinements such as
+the fourth-order Runge--Kutta method, which samples the field four times
+per step and is far more accurate for the same step size.
 
 \section{Energy: the landscape under the flow}\label{sec:energy}
 Why does every damped trajectory end at a spiral and never at the saddle?
@@ -151,23 +158,12 @@ kinetic plus potential. Along a solution, by the chain rule and
 Without damping ($\mu = 0$) it is constant, and trajectories run along the
 level curves of $E$.
 
-The last segment of the scene tilts the camera and raises the graph of
-$E$ over the phase plane (Figure~\ref{fig:energy}). The bottoms of the bowls
-are the resting states, where $E = 0$; the passes between them are the
-saddles, at height $E = 2$. The scene's trajectory starts at
+Picture the graph of $E$ raised over the phase plane: a landscape of bowls.
+The bottoms of the bowls are the resting states, where $E = 0$; the passes
+between them are the saddles, at height $E = 2$. The trajectory above starts at
 $E = \tfrac12 (2.8)^2 + 1 - \cos 1.5 \approx 4.85$, well above the pass, so
 it crosses into the next bowl; by the time it has lost enough energy to be
 trapped it is circling $(2\pi, 0)$, and it spirals down to the bottom.
-
-\begin{figure}
-  \centering
-  \pview[time=40, width=0.85]
-  \caption{The energy \eqref{eq:energy} as a surface (heights scaled by
-    $0.42$), with level curves at $E = 0.5, 1.2, 2, 3$. The trajectory of
-    Figure~\ref{fig:pendulum}, lifted onto the surface, slides down into a
-    bowl.}
-  \label{fig:energy}
-\end{figure}
 
 \section*{Exercises}
 \pgproblem{second-order-system}
