@@ -1,8 +1,13 @@
-% Adapted from 3Blue1Brown's "Implicit differentiation, what's going on here?"
-% (Essence of Calculus, chapter 6; scenes in _2017/eoc/chapter6.py of
+% Adapted from 3Blue1Brown's "Implicit differentiation, what's going on
+% here?" (Essence of Calculus, chapter 6; scenes in _2017/eoc/chapter6.py of
 % github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes
 % and narration.vtt is the video's captions retimed onto it.
 % CC BY-NC-SA 4.0, see demos/LICENSE.
+%
+% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}
+% where a section name repeats), so the reader scrolls it into view while the
+% scene plays that section. Figure times are scene seconds, checked against
+% real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -13,112 +18,332 @@
 \begin{document}
 \maketitle
 
-\section{A slope without a function}\label{sec:circle}
-The circle of radius 5 about the origin is the set of points with
-\begin{equation}\label{eq:circle}
-  x^2 + y^2 = 5^2 .
-\end{equation}
-Suppose we want the slope of its tangent line at $(3, 4)$. Zoomed in far
-enough, the circle near that point is indistinguishable from its tangent
-line, so the slope is the ratio $dy/dx$ of a tiny step along the curve: $dx$
-to the side, $dy$ up or down. The difficulty is that $y$ is not an output of
-$x$: each $x$ strictly between $-5$ and $5$ has two points above it, and
-neither variable is the input. The curve is defined \emph{implicitly}, by a
-relation between $x$ and $y$.
+\atsection{Opening quote}
+``Do not ask whether a statement is true until you know what it means,''
+wrote Errett Bishop. Implicit differentiation is a procedure that many
+students learn to carry out long before they know what it means. This
+chapter supplies the meaning.
 
-The procedure taught in most courses is to differentiate both sides of
-\eqref{eq:circle} as if they were functions:
-\begin{equation}\label{eq:circle-d}
-  2x\,dx + 2y\,dy = 0
-  \qquad\Longrightarrow\qquad
-  \frac{dy}{dx} = -\frac{x}{y}.
+\section{A slope without a function}\label{sec:circle}
+\atsection{Something weird}
+
+Here is a technique that tends to strike students of calculus as strange
+the first time they meet it.
+
+\atsection{A circle of radius 5}
+Take the circle of radius $5$ centred at the origin of the $xy$-plane. It is
+described by the equation
+\begin{equation}\label{eq:circle}
+  x^2 + y^2 = 5^2 :
 \end{equation}
-At $(3, 4)$ this gives $dy/dx = -3/4$, which agrees with geometry: the radius
-to $(3, 4)$ has slope $4/3$, and the tangent is perpendicular to it, with the
-negative reciprocal slope. The scene draws that tangent and zooms in on a
-step along it, split into its legs $dx$ (green) and $dy$ (red), before
-working out \eqref{eq:circle-d} (Figure~\ref{fig:circle}). The rest of the chapter explains what the two sides
-of \eqref{eq:circle-d} mean.
+every point of the circle is at distance $5$ from the origin, and by
+Pythagoras the squares of the two legs of the right triangle from the origin
+to $(x, y)$ add up to the square of the hypotenuse, $5^2$.
+
+\atsection{The slope of a tangent line}
+Suppose we want the slope of the line tangent to the circle at the point
+$(3, 4)$.
+
+\atsection{Perpendicular to the radius}
+With some geometry you might know that the tangent is perpendicular to the
+radius through that point. The radius to $(3, 4)$ has slope $4/3$, so the
+tangent has the negative reciprocal slope, $-3/4$. But suppose you did not
+know that, or wanted a technique that works for curves other than circles.
+
+\atsection{Zoom in on a tiny step}
+As with every tangent-slope problem, the key is to zoom in until the curve
+looks just like its tangent line, and to consider a tiny step along the
+curve. The vertical component of that step is $dy$, the horizontal component
+is $dx$, and the slope is rise over run, $dy/dx$.
+
+\atsection{Not the graph of a function}
+Unlike the slopes of earlier chapters, though, this curve is not the graph of
+a function, so we cannot simply ask how a nudge to an input changes an output.
+Here $x$ is not an input and $y$ is not an output: each $x$ strictly between
+$-5$ and $5$ has two points of the circle above and below it, and the two
+coordinates are just interdependent values tied together by an equation. A
+curve like this, the set of all points $(x, y)$ satisfying some relation
+between $x$ and $y$, is called an \emph{implicit curve}.
+
+For the circle one could still split the curve into two graphs, the upper
+half $y = \sqrt{25 - x^2}$ and the lower half $y = -\sqrt{25 - x^2}$, and
+differentiate the upper half with the chain rule: $\frac{dy}{dx} =
+\frac{-x}{\sqrt{25 - x^2}}$, which is $-\frac34$ at $x = 3$. But for most
+implicit curves no such formula for $y$ exists, and the method below never
+needs one.
 
 \begin{figure}
   \centering
-  \pview[time=185, width=0.9]
-  \caption{The tangent to $x^2 + y^2 = 25$ at $(3, 4)$ has slope $-x/y = -3/4$.}
+  \pview[time=110, width=0.8]
+  \caption{The circle $x^2 + y^2 = 5^2$ and its tangent line at
+    $(3, 4)$; the inset magnifies a tiny step along the curve with
+    components $dx$ and $dy$, and the slope is $dy/dx$.}
   \label{fig:circle}
 \end{figure}
 
-\section{Related rates: the sliding ladder}\label{sec:ladder}
-First, a situation where differentiating both sides is plainly justified. A
-ladder 5\,m long leans against a wall with its top 4\,m above the floor, so
-its foot is 3\,m from the wall. The top slides down at 1\,m/s. How fast does
-the foot move away from the wall at that moment?
+\atsection{Differentiate both sides}
+The procedure for finding $dy/dx$ on such a curve is the strange part.
+``Take the derivative of both sides'': $x^2$ becomes $2x\,dx$, $y^2$ becomes
+$2y\,dy$, and the constant $5^2$ on the right becomes $0$:
+\begin{equation}\label{eq:circle-d}
+  2x\,dx + 2y\,dy = 0 .
+\end{equation}
+What does it mean to differentiate an expression with two variables in it,
+and why do $dx$ and $dy$ get tacked on like this? Set the questions aside
+for a moment and push on: rearranging \eqref{eq:circle-d},
+\begin{equation}\label{eq:slope}
+  \frac{dy}{dx} = -\frac{x}{y} .
+\end{equation}
 
-Call the height of the top $y(t)$ and the distance of the foot from the wall
-$x(t)$. Whatever the ladder does, Pythagoras holds at every instant:
-\begin{equation}\label{eq:ladder}
-  x(t)^2 + y(t)^2 = 5^2 .
-\end{equation}
-The left side is a function of time that happens to be constant, so its
-derivative with respect to $t$ is zero. By the chain rule,
-\begin{equation}\label{eq:ladder-d}
-  2x\,\frac{dx}{dt} + 2y\,\frac{dy}{dt} = 0
-  \qquad\Longrightarrow\qquad
-  \frac{dx}{dt} = -\frac{y}{x}\,\frac{dy}{dt}.
-\end{equation}
-With $x = 3$, $y = 4$ and $dy/dt = -1$\,m/s this gives
-$dx/dt = -\tfrac{4}{3}\cdot(-1) = \tfrac{4}{3}$\,m/s. The scene lets the
-ladder slide down the wall, lets a small time $dt$ pass to show the changes
-$dx$ and $dy$, and works through \eqref{eq:ladder-d} to that answer
-(Figure~\ref{fig:ladder}). The answer holds only at that moment: the foot
-slows down as the ladder flattens, since $y/x$ shrinks.
+\atsection{The slope at (3, 4)}
+At $(3, 4)$ that is $-3/4$, in agreement with the geometry of the radius.
 
 \begin{figure}
   \centering
-  \pview[time=440, width=0.9]
-  \caption{Both ends of the ladder obey $x^2 + y^2 = 25$ at all times.
-    The current time in the scene is \ptime\,s.}
+  \pview[time=181, width=0.8]
+  \caption{Differentiating both sides of $x^2 + y^2 = 5^2$ gives
+    $2x\,dx + 2y\,dy = 0$, which rearranges to
+    $\frac{dy}{dx} = -\frac{x}{y}$.}
+  \label{fig:implicit}
+\end{figure}
+
+\atsection{Implicit differentiation}
+This procedure is called \emph{implicit differentiation}. The rest of the
+chapter explains how to read the derivative of an expression with two
+variables, starting from a problem where the meaning is plain.
+
+\section{Related rates: the sliding ladder}\label{sec:ladder}
+\atsection{A related rates problem}
+
+The connection is to another kind of calculus problem, a \emph{related rates}
+problem.
+
+\atsection{A sliding ladder}
+A ladder $5$\,m long leans against a wall. Its top starts $4$\,m above the
+ground, so by Pythagoras its foot is $3$\,m from the wall.
+
+\atsection{How fast does the bottom move?}
+The ladder is slipping so that its top drops at $1$\,m per second. At that
+first moment, how fast is the foot moving away from the wall?
+
+\atsection{Ponder the question}
+The distance from the foot to the wall is entirely determined by the height
+of the top, so there must be enough information to relate their rates of
+change. It is just not obvious how.
+
+\atsection{Give names: x(t) and y(t)}
+Start by naming the quantities. Let $y(t)$ be the height of the top of the
+ladder above the ground, written as a function of time because it changes,
+and $x(t)$ the distance from the foot to the wall. The key relation is
+Pythagoras,
+\begin{equation}\label{eq:ladder}
+  x(t)^2 + y(t)^2 = 5^2 ,
+\end{equation}
+and what makes it powerful is that it holds at every moment.
+
+\begin{figure}
+  \centering
+  \pview[time=280, width=0.8]
+  \caption{The $5$\,m ladder against the wall, its top dropping at
+    $1$\,m/s: the height $y$ of the top, the distance $x(t)$ of the foot, and
+    $x(t)^2 + y(t)^2 = 5^2$, true at all times.}
   \label{fig:ladder}
 \end{figure}
 
-Equations \eqref{eq:circle-d} and \eqref{eq:ladder-d} have the same shape. In
-the ladder problem every nudge comes from a common source, a small time step
-$dt$, and the derivative means ``rate of change of the left side with time''.
-In the circle problem, $dx$ and $dy$ float free; nothing tells them to come
-from a third variable. We need a meaning for $2x\,dx + 2y\,dy$ on its own.
+\atsection{Solve for x(t)?}
+One way forward: write $y(t) = 4 - t$ from the dropping rate, solve
+\eqref{eq:ladder} for $x(t) = \sqrt{25 - (4 - t)^2}$, and differentiate,
+using the chain rule a couple of times. That works, but there is a way of
+thinking about the same problem that generalises better.
+(Carried out, it gives $\frac{dx}{dt} = \frac{4 - t}{\sqrt{25 - (4 - t)^2}}$,
+which is $\frac43$ at $t = 0$.) The trouble is that this route depends on
+being able to solve for one variable, which for messier relations may be
+impossible.
 
-\section{What the derivative of an expression in two variables means}\label{sec:ds}
+\atsection{A function of time}
+The left side of \eqref{eq:ladder} is a function of time. It happens to equal
+a constant, so its value does not change as time passes, but it is still an
+expression in $t$, and we can treat it like any other.
+
+\atsection{Let dt seconds pass}
+In particular we can differentiate it: let a small time $dt$ pass, during
+which $y$ decreases a little and $x$ increases a little, and ask how much the
+expression changes.
+
+\atsection{The right side does not change}
+On one hand, the change is $0$: the expression equals a constant, and
+constants do not care about nudges in time.
+
+\atsection{Differentiate the left side}
+On the other hand, compute it. By the chain rule from Chapter~4 the
+derivative of $x(t)^2$ is $2x(t)\,\frac{dx}{dt}$: $2x\,dx$ is the change in
+$x^2$ caused by a change $dx$ in $x$, and we divide by $dt$. In the same way
+$y(t)^2$ changes at the rate $2y(t)\,\frac{dy}{dt}$. Hence
+\begin{equation}\label{eq:ladder-d}
+  2x\,\frac{dx}{dt} + 2y\,\frac{dy}{dt} = 0 ,
+\end{equation}
+which is another way of saying that $x^2 + y^2$ does not change while the
+ladder moves.
+
+\atsection{Bring back the rates}
+Now put in what we know about the first moment.
+
+\atsection{Plug in the start}
+At $t = 0$ the height is $y = 4$\,m, the distance is $x = 3$\,m, and since
+the top drops at $1$\,m/s, $dy/dt = -1$\,m/s. Then \eqref{eq:ladder-d} reads
+$2 \cdot 3 \cdot \frac{dx}{dt} + 2 \cdot 4 \cdot (-1) = 0$.
+
+\atsection{dx/dt = 4/3}
+Isolating the derivative gives $\dfrac{dx}{dt} = \dfrac{8}{6} =
+\dfrac43$\,m/s.
+
+\begin{figure}
+  \centering
+  \pview[time=433, width=0.8]
+  \caption{The derivative of $x(t)^2 + y(t)^2 = 5^2$ with respect to time,
+    $2x\,\frac{dx}{dt} + 2y\,\frac{dy}{dt} = 0$, with $x = 3$, $y = 4$ and
+    $\frac{dy}{dt} = -1$, gives $\frac{dx}{dt} = \frac43$.}
+  \label{fig:ladder-d}
+\end{figure}
+
+\textbf{Worked example.} Check with the explicit formula. With $y = 4 - t$,
+$x(t) = \sqrt{25 - (4 - t)^2}$. At $t = 0.01$, $x = \sqrt{25 - 15.9201} =
+\sqrt{9.0799} \approx 3.013287$, so over the first hundredth of a second the
+foot moves at about $0.013287/0.01 \approx 1.329$\,m/s, close to $4/3$. The
+answer holds only at that moment: as the top drops the ratio $y/x$ in
+$\frac{dx}{dt} = -\frac{y}{x}\frac{dy}{dt}$ changes. When the top is at
+$3$\,m the foot is at $4$\,m and moves at only $\frac34$\,m/s.
+
+\pgproblem{ladder-foot}
+
+\begin{exercise}
+The same ladder keeps sliding with its top dropping at $1$\,m/s. How fast
+does the foot move when the top is $1$\,m above the ground? What happens to
+the speed of the foot as the top nears the ground?
+\begin{solution}
+Then $x = \sqrt{25 - 1} = \sqrt{24} \approx 4.899$\,m and
+$\frac{dx}{dt} = -\frac{y}{x}\frac{dy}{dt} = \frac{1}{4.899} \approx
+0.204$\,m/s. As $y \to 0$ the foot's speed $y/x$ goes to $0$: near the
+ground the ladder is almost flat, and lowering its top barely moves its foot,
+just as near the bottom of the circle a vertical step changes $x$ very
+little.
+\end{solution}
+\end{exercise}
+
+\section{Two kinds of derivative}\label{sec:compare}
+\atsection{Compare the ladder and the circle}
+
+Put the ladder next to the circle.
+
+\atsection{The same equation, the same derivative}
+Both problems start from $x^2 + y^2 = 5^2$, and in both we differentiated each
+side, getting the same expression $2x\,dx + 2y\,dy$ (divided by $dt$ in the
+ladder's case).
+The ladder's foot and top, read as a point $(x, y)$, even move along the
+circle: as the ladder slides, the point $(x(t), y(t))$ traces the quarter of
+the circle of radius $5$ in the first quadrant, and its velocity
+$(\frac{dx}{dt}, \frac{dy}{dt}) = (\frac43, -1)$ at the start points along
+the tangent line, with slope $-1/\frac43 = -\frac34$.
+
+\atsection{For the ladder, a rate}
+For the ladder, the expressions were functions of time, so the derivative had
+a clear meaning: the rate at which the expression changes as time changes.
+
+\atsection{For the circle, no dt}
+For the circle, there is no small amount of time $dt$ that causes $x$ and $y$
+to change. The nudges $dx$ and $dy$ float free, tied to no common variable.
+To make sense of \eqref{eq:circle-d} we need a meaning for $2x\,dx + 2y\,dy$
+on its own.
+
+\begin{figure}
+  \centering
+  \pview[time=484, width=0.8]
+  \caption{The ladder and the circle side by side: for the ladder the
+    derivative of $x(t)^2 + y(t)^2$ is a rate; for the circle,
+    $2x\,dx + 2y\,dy = 0$ has no $dt$ behind its nudges.}
+  \label{fig:compare}
+\end{figure}
+
+\section{The change of a function of two variables}\label{sec:ds}
+\atsection{Name it S}
+
 Give the left side of \eqref{eq:circle} a name,
 \begin{equation*}
   S(x, y) = x^2 + y^2 .
 \end{equation*}
-$S$ assigns a number to every point of the plane. It is 25 on our circle,
-larger outside it and smaller inside, so the circle is one level set of $S$.
-Now take any small step
-$(dx, dy)$ from a point $(x, y)$, not necessarily along the circle. The
-\emph{differential}
+
+\atsection{A number for every point}
+$S$ is a function of two variables: it takes each point $(x, y)$ of the plane
+to a number. On the circle that number is $25$; step off the circle away
+from the centre and it is larger, step towards the origin and it is smaller.
+The circle is therefore one \emph{level set} of $S$: the set of points
+where $S$ takes the particular value $25$. The concentric circles of radius
+$4$ and $6$ are the level sets for $16$ and $36$. Any implicit curve can be
+read this way, as the set of points where some function of two variables
+has a fixed value, and the derivative question becomes: which small steps
+leave that value unchanged?
+
+\atsection{dS for a tiny step}
+To differentiate $S$ is to consider a tiny change to both variables at
+once, a step $dx$ in $x$ and $dy$ in $y$, in any direction of the plane, not
+necessarily along the circle, and to ask how much the value of $S$ changes.
+That change is $dS$, and the derivative expression gives it:
 \begin{equation}\label{eq:ds}
-  dS = 2x\,dx + 2y\,dy
+  dS = 2x\,dx + 2y\,dy ,
 \end{equation}
-is the approximate change of $S$ over that step: the change of $x^2$ caused
-by $dx$ plus the change of $y^2$ caused by $dy$. Like every derivative, it is
-an approximation that becomes exact in proportion as the step shrinks.
+the change in $x^2$ caused by $dx$ plus the change in $y^2$ caused by $dy$.
 
-\textbf{Example.} From $(3, 4)$ take $dx = -0.02$, $dy = -0.01$. Then
-$dS \approx 6(-0.02) + 8(-0.01) = -0.2$, while the true change is
-$2.98^2 + 3.99^2 - 25 = -0.1995$.
-
-A step stays on the circle exactly when it does not change $S$. To first
-order that means $dS = 0$, and \eqref{eq:circle-d} is precisely that
-condition. Strictly, $dS = 0$ describes steps along the \emph{tangent line};
-for tiny steps the tangent and the curve agree, which is all a slope needs.
-In the scene the zoomed canvas first shows the example step, then a step
-along the tangent, at whose both ends $S$ is 25 (Figure~\ref{fig:ds}).
+\atsection{dx = -0.02, dy = -0.01}
+\textbf{Worked example.} Start at $(3, 4)$ and take the step $dx = -0.02$,
+$dy = -0.01$. Then \eqref{eq:ds} predicts
+\begin{equation*}
+  dS \approx 2 \cdot 3 \cdot (-0.02) + 2 \cdot 4 \cdot (-0.01) = -0.12 - 0.08
+  = -0.2 ,
+\end{equation*}
+while the exact change is $2.98^2 + 3.99^2 - 25 = 8.8804 + 15.9201 - 25 =
+-0.1995$. The expression $2x\,dx + 2y\,dy$ is a recipe: given the starting
+point and the tiny step, it says how much $x^2 + y^2$ changes.
 
 \begin{figure}
   \centering
-  \pview[time=650, width=0.9]
-  \caption{Steps with $dS = 0$ are the steps along the tangent line.}
+  \pview[time=586, width=0.8]
+  \caption{$S(x, y) = x^2 + y^2$ assigns a number to every point; for the
+    step $dx = -0.02$, $dy = -0.01$ from $(3, 4)$, seen in the zoomed
+    canvas, $dS = 2(3)(-0.02) + 2(4)(-0.01)$.}
   \label{fig:ds}
+\end{figure}
+
+\pgproblem{step-estimate}
+
+\atsection{Only approximately}
+As always with derivatives, this is an approximation, one that becomes more
+and more accurate for smaller and smaller steps.
+
+\atsection{Steps along the circle: dS = 0}
+Now restrict to steps along the circle. Staying on the circle means the value
+of $S$ does not change: it starts at $25$ and must stay at $25$, so $dS = 0$.
+Setting $2x\,dx + 2y\,dy = 0$ is the condition under which a tiny step stays
+on the circle, and that is exactly what \eqref{eq:circle-d} says.
+
+\atsection{The tangent line, approximately}
+Strictly, the condition describes steps along the \emph{tangent line} to the
+circle, not along the circle itself, since \eqref{eq:ds} is only first-order
+accurate. For tiny steps the two are the same, and that is all a slope needs.
+
+\textbf{Worked example.} The step along the tangent at $(3, 4)$ with
+$dx = -0.04$ must have $6(-0.04) + 8\,dy = 0$, so $dy = 0.03$; its slope is
+$0.03/(-0.04) = -3/4$, as found before. At the end of that step $S =
+2.96^2 + 4.03^2 = 8.7616 + 16.2409 = 25.0025$: not exactly $25$, but off only
+by $0.0025 = 0.04^2 + 0.03^2$, the square of the step's length. Halving the
+step quarters that error, which is why the tangent and the circle agree to
+first order.
+
+\begin{figure}
+  \centering
+  \pview[time=654, width=0.8]
+  \caption{Steps with $dS = 2x\,dx + 2y\,dy = 0$ run along the tangent line
+    (inset), which for tiny steps is indistinguishable from the circle.}
+  \label{fig:ds-zero}
 \end{figure}
 
 \begin{quote}
@@ -128,49 +353,172 @@ $(dx, dy)$. Setting the two changes equal is the condition for the step to
 stay on the curve; solving for $dy/dx$ gives the slope.
 \end{quote}
 
-Nothing here is special to circles. The curve $\sin(x)\,y^2 = x$ is a family
-of U-shaped arcs. The product rule turns the change of the left side into
-$\sin(x)\cdot 2y\,dy + y^2\cos(x)\,dx$; the right side changes by $dx$.
-Equating them,
+\section{Other curves}\label{sec:other}
+\atsection{Other examples}
+
+Nothing was special about $x^2 + y^2 = 5^2$, and it helps to work through
+another example.
+
+\atsection{The curves sin(x) y^2 = x}
+Consider $\sin(x)\,y^2 = x$. Its solutions form a family of U-shaped curves
+in the plane: the points $(x, y)$ where the value of $\sin(x)\,y^2$ equals
+the value of $x$.
+
+\atsection{A tiny step}
+Take a tiny step $(dx, dy)$ from a point of the curve, not necessarily along
+it.
+
+\atsection{How much does each side change?}
+Differentiating each side of the equation says how much that side changes
+during the step.
+
+\atsection{Left d-right plus right d-left}
+On the left, the product rule of Chapter~4: left d-right plus right d-left,
 \begin{equation*}
-  \frac{dy}{dx} = \frac{1 - y^2\cos x}{2y\sin x}.
+  d\bigl(\sin(x)\,y^2\bigr) = \sin(x)\cdot 2y\,dy + y^2 \cos(x)\,dx .
 \end{equation*}
 
-\section{The derivative of the natural logarithm}\label{sec:ln}
-Implicit differentiation also produces new derivative formulas. The graph of
-$y = \ln x$ is the set of points with
-\begin{equation*}
-  e^{y} = x ,
-\end{equation*}
-which is what the logarithm means. We know how $e^y$ changes: by $e^y\,dy$.
-The right side changes by $dx$. A step along the graph keeps the two sides
-equal, so
-\begin{equation}\label{eq:ln}
-  e^{y}\,dy = dx
-  \qquad\Longrightarrow\qquad
-  \frac{dy}{dx} = \frac{1}{e^{y}} = \frac{1}{x},
-\end{equation}
-because $e^y = x$ on the curve. So $\frac{d}{dx}\ln x = \frac{1}{x}$. The
-scene slides a tangent line along the graph, then draws the graph of $1/x$,
-whose height above each $x$ is the tangent's slope there: 2.5 at $x = 0.4$, 1
-at $x = 1$, $0.5$ at $x = 2$ (Figure~\ref{fig:ln}).
+\atsection{The right side changes by dx}
+The right side is simply $x$, so it changes by exactly $dx$.
 
 \begin{figure}
   \centering
-  \pview[time=893, width=0.9]
-  \caption{The slope of $\ln x$ above $x$ is $1/x$, the pink graph.}
+  \pview[time=739, width=0.8]
+  \caption{The curves $\sin(x)\,y^2 = x$ with a tiny step $(dx, dy)$ in the
+    zoomed inset: the change of the left side,
+    $\sin(x)(2y\,dy) + y^2(\cos(x)\,dx)$, must equal the change $dx$ of the
+    right side.}
+  \label{fig:sin-curve}
+\end{figure}
+
+\atsection{Both sides change by the same amount}
+Setting the two changes equal says: whatever the step is, if it keeps us on
+the curve, both sides must change by the same amount, since that is the only
+way the equation can stay true:
+\begin{equation}\label{eq:sin-d}
+  \sin(x)\cdot 2y\,dy + y^2\cos(x)\,dx = dx .
+\end{equation}
+
+\atsection{Commonly, solve for dy/dx}
+What to do next depends on the problem, but the usual goal is the slope.
+Solving \eqref{eq:sin-d},
+\begin{equation*}
+  \frac{dy}{dx} = \frac{1 - y^2\cos x}{2y\sin x} .
+\end{equation*}
+
+\textbf{Worked example.} The point $(\pi/2, \sqrt{\pi/2}) \approx (1.5708,
+1.2533)$ lies on the curve, since $\sin(\pi/2) = 1$. There $\cos x = 0$, so
+the slope is $\frac{1}{2y} \approx 0.399$.
+
+\pgproblem{curve-slope}
+
+\section{The derivative of $\ln x$}\label{sec:ln}
+\atsection{New derivative formulas}
+
+Implicit differentiation also produces new derivative formulas. We know the
+derivative of $e^x$ is $e^x$; what is the derivative of its inverse, the
+natural logarithm $\ln x$?
+
+\begin{figure}
+  \centering
+  \pview[time=790, width=0.8]
+  \caption{The derivative of $e^x$ is $e^x$; the derivative of
+    its inverse, $\frac{d(\ln(x))}{dx}$, is still unknown.}
+  \label{fig:ln-question}
+\end{figure}
+
+\atsection{The graph of ln(x)}
+The graph of $\ln x$ can be treated as an implicit curve: the set of points
+$(x, y)$ with $y = \ln x$. Here $x$ and $y$ just happen to be less tangled
+than in the other examples.
+
+\atsection{Its slope is the derivative of ln(x)}
+The slope $dy/dx$ of this graph is the derivative of $\ln x$.
+
+\atsection{Rearrange: e^y = x}
+To find it, rewrite $y = \ln x$ as
+\begin{equation*}
+  e^y = x ,
+\end{equation*}
+which is exactly what the natural log means: $\ln x$ answers ``$e$ to the
+what equals $x$?''
+
+\at{835}
+We know the derivative of $e^y$, so differentiate both sides, asking how much
+a tiny step $(dx, dy)$ changes each side.
+
+\begin{figure}
+  \centering
+  \pview[time=841, width=0.8]
+  \caption{The graph of $y = \ln(x)$ read as $e^y = x$: a step
+    along it changes the two sides by $e^y\,dy$ and $dx$, which must be
+    equal.}
+  \label{fig:ln-step}
+\end{figure}
+
+\atsection{A tiny nudge}
+The left side changes by $e^y\,dy$, the right side by $dx$.
+
+\atsection{e^y dy must equal dx}
+For the step to stay on the curve the two changes must agree: $e^y\,dy =
+dx$.
+
+\atsection{dy/dx = 1/e^y = 1/x}
+Rearranging, the slope of the graph is $dy/dx = 1/e^y$. On the curve $e^y$ is
+by definition $x$, so
+\begin{equation}\label{eq:ln}
+  \frac{dy}{dx} = \frac{1}{e^y} = \frac{1}{x} .
+\end{equation}
+
+\atsection{The slope above x is 1/x}
+An expression for the slope of a graph written in terms of $x$ is the
+derivative of the function, so
+\begin{equation*}
+  \frac{d}{dx}\,\ln x = \frac1x .
+\end{equation*}
+The graph of $1/x$ follows the slope of the tangent to $\ln x$: $2.5$ at
+$x = 0.4$, $1$ at $x = 1$, $0.5$ at $x = 2$.
+
+\begin{figure}
+  \centering
+  \pview[time=892, width=0.8]
+  \caption{The graph of $\ln x$ with a tangent line, $\frac{dy}{dx} =
+    \frac1x$, and the graph of $1/x$ (pink), whose height above each $x$ is
+    the slope of that tangent.}
   \label{fig:ln}
 \end{figure}
 
-The pattern of this chapter, asking how an expression in several variables
-changes under a small step in all of them at once, is the starting point of
-multivariable calculus: $dS = 2x\,dx + 2y\,dy$ is the total differential of
-$S$, and its coefficients $(2x, 2y)$ form the gradient.
+\textbf{Worked example.} At $x = 2$ the predicted slope is $0.5$. Indeed
+$(\ln 2.01 - \ln 2)/0.01 \approx 0.4988$.
 
-\section*{Exercises}
-\pgproblem{curve-slope}
-\pgproblem{ladder-foot}
 \pgproblem{arcsin-derivative}
-\pgproblem{step-estimate}
+
+\atsection{A peek into multivariable calculus}
+All of this is a glimpse of multivariable calculus, which studies functions
+with several inputs and how they change when all the inputs are nudged at
+once. The expression $dS = 2x\,dx + 2y\,dy$ is the \emph{total differential}
+of $S$, and its coefficients $(2x, 2y)$ form what will be called the
+gradient. The key, as always, is a clear picture of which tiny nudges are at
+play and how they depend on each other.
+
+\begin{exercise}
+Use implicit differentiation on $xy = 6$ to find the slope of the curve at
+$(2, 3)$. Check the answer by writing the curve as the graph of $y = 6/x$.
+\begin{hint}
+By the product rule, the left side changes by $x\,dy + y\,dx$; the right side
+does not change.
+\end{hint}
+\begin{solution}
+$x\,dy + y\,dx = 0$, so $dy/dx = -y/x = -3/2$ at $(2, 3)$. As a graph,
+$\frac{d}{dx}\frac6x = -\frac{6}{x^2} = -\frac64 = -\frac32$.
+\end{solution}
+\end{exercise}
+
+\atsection{Next up: limits}
+The next chapter is about limits, and how they make the idea of a derivative
+formal. Throughout this chapter $dx$ and $dy$ were small but
+ordinary numbers, with every statement true only approximately and better
+for smaller steps; limits are the tool that makes ``better for smaller
+steps'' exact.
 
 \end{document}
