@@ -27,6 +27,7 @@ local function write_properties(scene)
   title:to_edge(m.UP)
   local h_line = m.Line(m.LEFT, m.RIGHT):scale(m.FRAME_X_RADIUS)
   h_line:next_to(title, m.DOWN)
+  scene.linearity_rule = h_line
   local tex_sets = {
     { { '\\text{Additivity: }' }, { 'L(', V, '+', W, ')' }, { '=', 'L(', V, ')', '+', 'L(', W, ')' } },
     { { '\\text{Scaling: }' }, { 'L(', 'c', V, ')' }, { '=', 'c', 'L(', V, ')' } },
@@ -160,8 +161,12 @@ local function add_words(scene)
   words:scale(0.9)
   words[2]:set_color(m.YELLOW)
   local bubble = randy:get_bubble(words, { fill_opacity = 0.8 })
+  bubble:shift(0.5 * m.DOWN)
   local group = m.VGroup(randy, bubble)
-  group:to_corner(m.DR, 0.2)
+  group:to_edge(m.RIGHT, 0)
+  -- Keep the bubble under the title's rule (the source's 6x4 bubble ends below it).
+  local over = bubble:get_top()[2] - (scene.linearity_rule:get_center()[2] - m.SMALL_BUFF)
+  if over > 0 then bubble:shift(over * m.DOWN) end
   group:set_z_index(200)
   scene:play(m.FadeIn(randy))
   randy:change_mode('speaking')

@@ -135,7 +135,10 @@ return function(scene)
   for i = 4, real_equation:len() do real_rhs:add(real_equation[i]) end
   local real_label = m.Text('Real number', { color = m.YELLOW, font_size = 24 })
   real_label:to_corner(m.UL, m.MED_SMALL_BUFF)
-  local real_arrow = m.Arrow(real_label:get_right(), real_equation[2]:get_left(), { buff = 0.1 })
+  -- manim's Arrow(real_label, x): from under the label to the superscript x
+  -- (a part's left edge is the whole formula's, so aim at its ink centre).
+  local real_arrow = m.Arrow(real_label:get_bottom() + m.vec(0, -0.05, 0),
+    real_equation[2]:get_center() + m.vec(-0.14, 0.06, 0), { buff = 0 })
   local taylor_brace = m.Brace(real_rhs, m.DOWN)
   local taylor_label = m.TexText('Taylor series'):next_to(taylor_brace, m.DOWN)
 
@@ -486,7 +489,9 @@ return function(scene)
   pi_mat:next_to(morty, m.UL)
   scene:play(morty:animate():change('raise_right_hand'), m.FadeIn(pi_mat, { shift = m.UP }))
   scene:play(m.Blink(morty))
-  scene:play(m.FadeOut(mat_rhs), m.FadeIn(pi_mat_rhs), m.ReplacementTransform(pi_mat, pi_mat_rhs[1]:copy()),
+  -- The landed copy stays on screen: it leaves with pi_mat_rhs below.
+  local pi_mat_landed = pi_mat_rhs[1]:copy()
+  scene:play(m.FadeOut(mat_rhs), m.FadeIn(pi_mat_rhs), m.ReplacementTransform(pi_mat, pi_mat_landed),
     morty:animate():change('tease'))
   scene:remove(pi_mat)
   scene:wait()
@@ -562,7 +567,7 @@ return function(scene)
   local new_mat_rhs = series(mat_tex, m.TEAL)
   new_mat_rhs:replace(pi_mat_rhs)
   local brace3 = m.Brace(new_mat_rhs, m.DOWN)
-  scene:play(m.FadeOut(pi_mat_rhs), m.FadeIn(new_mat_rhs), m.FadeOut(curr_sum_mob, { shift = m.DOWN }),
+  scene:play(m.FadeOut(pi_mat_rhs), m.FadeOut(pi_mat_landed), m.FadeIn(new_mat_rhs), m.FadeOut(curr_sum_mob, { shift = m.DOWN }),
     m.Transform(brace2, brace3), m.LaggedStartMap(m.FadeOut, m.VGroup(why2, epii, later_text), { shift = m.DOWN }),
     randy:animate():change('pondering', new_mat_rhs), morty:animate():change('pondering', new_mat_rhs))
   local cur = { { 1, 0, 0 }, { 0, 1, 0 }, { 0, 0, 1 } }

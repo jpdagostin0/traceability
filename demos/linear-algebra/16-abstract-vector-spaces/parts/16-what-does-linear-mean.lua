@@ -14,6 +14,7 @@ return function(scene)
   local cast = C.cast(staging)
   local words = m.TexText('What does it mean for \\\\ a transformation of functions \\\\ to be ', 'linear', '?')
   words[2]:set_color(m.BLUE)
+  -- 2016 bubbles shrink content to fit their fixed width; this keeps it on screen.
   words:scale(0.8)
   staging:student_says(words)
   staging:play_student_changes({ 'pondering' })

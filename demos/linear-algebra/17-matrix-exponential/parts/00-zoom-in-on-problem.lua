@@ -22,6 +22,8 @@ return function(scene)
   local image = m.ImageMobject('Exercise page', { height = m.FRAME_HEIGHT, aspect = 0.75,
     caption = 'Compute the matrix $e^{At}$ if A has the form...' })
   image.label:set_opacity(0.4)
+  -- At the page's foot: centred, it sat under "A =" and its matrices.
+  image.label:move_to(m.vec(0, -3.35, 0))
   local prob_rect = m.Rectangle({ width = 3.25, height = 0.35, color = m.BLUE, stroke_width = 2 })
   prob_rect:move_to(m.vec(-2.5, -2.5, 0))
   local examples_rect = m.Rectangle({ width = 2.0, height = 0.8, color = m.YELLOW, stroke_width = 3 })

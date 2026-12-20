@@ -15,8 +15,8 @@ local cos, sin, sqrt, TAU = math.cos, math.sin, math.sqrt, 2 * math.pi
 -- A square panel of side 3.6 centred at `x`, with a title and a caption.
 local function panel(x, title, caption, color)
   local frame = m.Square({ side_length = 3.6, color = m.GREY_B, stroke_width = 2 }):move_to({ x, -0.3, 0 })
-  local t = m.Text(title, { font_size = 32, color = color }):next_to(frame, m.UP, m.MED_SMALL_BUFF)
-  local c = m.Text(caption, { font_size = 24, color = m.GREY_A }):next_to(frame, m.DOWN, m.MED_SMALL_BUFF)
+  local t = m.Text(title, { font_size = 42, color = color }):next_to(frame, m.UP, m.MED_SMALL_BUFF)
+  local c = m.Text(caption, { font_size = 32, color = m.GREY_A }):next_to(frame, m.DOWN, m.MED_SMALL_BUFF)
   return hud(m.VGroup(frame, t, c))
 end
 

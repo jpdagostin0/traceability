@@ -17,9 +17,9 @@ return function(scene, ctx)
     m.FadeOut(ctx.formula), { run_time = 1.5 })
 
   local headers = hud(m.VGroup(
-    m.Text('input', { font_size = 34, color = m.GREEN }),
-    m.Text('output', { font_size = 34, color = m.RED }),
-    m.Text('graph', { font_size = 34, color = m.YELLOW })
+    m.Text('input', { font_size = 46, color = m.GREEN }),
+    m.Text('output', { font_size = 46, color = m.RED }),
+    m.Text('graph', { font_size = 46, color = m.YELLOW })
   ))
   local xs = { -3.5, -0.5, 3 }
   for k = 1, 3 do headers[k]:move_to({ xs[k], 2.3, 0 }) end
