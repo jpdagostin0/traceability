@@ -127,10 +127,13 @@ return function(scene)
 
   -- analyze_ratios
   scene:section('Adjacent over hypotenuse', { source = 957 })
-  local d_ratio = m.Tex('\\frac{d(\\sin(\\theta))}{d\\theta} = ')
-  local trig_ratio = m.Tex('\\frac{\\text{Adj.}}{\\text{Hyp.}}')
-  d_ratio:set_color_by_gradient(m.GREEN, m.MAROON_B)
-  trig_ratio:set_color_by_gradient(m.GREEN, m.MAROON_B)
+  -- Display style (manim's align*), numerators green, denominators maroon.
+  local green, maroon = string.format('#%06X', m.GREEN), string.format('#%06X', m.MAROON_B)
+  local function ratio(num, den)
+    return string.format('\\frac{\\textcolor{%s}{%s}}{\\textcolor{%s}{%s}}', green, num, maroon, den)
+  end
+  local d_ratio = m.Tex(ratio('d(\\sin(\\theta))', 'd\\theta') .. ' = ', { display = true })
+  local trig_ratio = m.Tex(ratio('\\text{Adj.}', '\\text{Hyp.}'), { display = true })
   local cos = m.Tex('= \\cos(\\theta)')
   cos:add_background_rectangle()
   local group = m.VGroup(d_ratio, trig_ratio, cos)

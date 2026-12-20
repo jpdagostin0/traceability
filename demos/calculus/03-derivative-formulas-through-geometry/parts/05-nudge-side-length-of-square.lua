@@ -250,9 +250,19 @@ local function run(scene, cfg, stop_at)
   scene:wait()
   section('At x = 3', 259)
   local x_mobs = { side_braces[1].label, side_braces[2].label, x }
-  for _, x_mob in ipairs(x_mobs) do
-    local number = m.Tex(string.format('(%d)', c.square_width))
-    number:move_to(x_mob)
+  local number_tex = string.format('(%d)', c.square_width)
+  for k, x_mob in ipairs(x_mobs) do
+    local number
+    if k < 3 then
+      -- manim: number.move_to(x_mob, LEFT), clear of the brace.
+      number = m.Tex(number_tex):move_to(x_mob, m.LEFT)
+    else
+      -- `x` is a part (whole-expression box): typeset "2(3)" whole, line
+      -- its 2 up with the 2 on screen and take the number from it.
+      local row = m.TexText('$2$', '$' .. number_tex .. '$')
+      row:shift(text[1]:get_center() - row[1]:get_center())
+      number = row[2]
+    end
     x_mob:save_state()
     x_mob.target = number
   end

@@ -96,6 +96,7 @@ local function run(scene, cfg, states)
   --- Copies of the screen into `states[name]`; at full speed, everything
   --- morphs into the dx = 0.02 replay's screen there (and back with `restore`).
   local function shrink_dx(name, restore)
+    local screen = { unpack(scene.mobjects) }
     local mobjects = {}
     for _, mob in ipairs(scene.mobjects) do if mob.copy then mobjects[#mobjects + 1] = mob end end
     local copies = {}
@@ -113,8 +114,19 @@ local function run(scene, cfg, states)
       movers = mobjects
     end
     local anims = {}
-    for i, mob in ipairs(movers) do
-      if targets[i] then anims[#anims + 1] = m.Transform(mob, targets[i]) end
+    -- Pair by shape (kind and submobject count) in screen order: the
+    -- replay skips animations, so a few mobjects join its screen in
+    -- another order than here.
+    local function sig(mob) return (mob.kind or '') .. '/' .. #mob.submobjects end
+    local used = {}
+    for _, mob in ipairs(movers) do
+      for j, target in ipairs(targets) do
+        if not used[j] and sig(target) == sig(mob) then
+          used[j] = true
+          anims[#anims + 1] = m.Transform(mob, target)
+          break
+        end
+      end
     end
     scene:play(unpack(anims))
     scene:wait()
@@ -122,8 +134,12 @@ local function run(scene, cfg, states)
       local back = {}
       for _, mob in ipairs(movers) do back[#back + 1] = m.Restore(mob) end
       scene:play(unpack(back))
+      -- manim's `self.mobjects = mobjects`: the screen list as it was, so
+      -- the next shrink pairs mobjects with the replay's in the same order
+      -- (re-adding them one by one broke up groups holding pieces).
       scene:remove(unpack(movers))
-      scene:add(unpack(mobjects))
+      scene.mobjects = screen
+      scene:_checkpoint()
     end
   end
 

@@ -22,5 +22,7 @@ return function(scene)
   scene:play(m.GrowFromCenter(bubble.shape), m.FadeOut(staging.bubbles[staging:get_teacher()]))
   staging.bubbles[staging:get_teacher()] = nil
   scene:wait()
-  scene:play(bubble.shape:animate():scale(12, { about_point = bubble.shape:get_center() }), { run_time = 2 })
+  -- 30: past the portrait reader pane's edges too (manim pushes everything
+  -- out to a circle of radius 11 around the bubble).
+  scene:play(bubble.shape:animate():scale(30, { about_point = bubble.shape:get_center() }), { run_time = 2 })
 end
