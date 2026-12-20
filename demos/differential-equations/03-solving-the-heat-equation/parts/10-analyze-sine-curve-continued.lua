@@ -57,8 +57,9 @@ return function(scene)
   scene:play(m.FadeOut(curve_segment))
 
   -- show_derivatives (the camera moves 2 right; the formulas stay in frame)
-  local deriv1 = A.tex('{\\partial {T} \\over \\partial {x}}({x}, 0)', '= \\cos\\left({x}\\right)', { display = true })
-  local deriv2 = A.tex('{\\partial^2 {T} \\over \\partial {x}^2}({x}, 0)', '= -\\sin\\left({x}\\right)', { display = true })
+  -- One Tex each: a multi-part Tex's edges are not its ink's (to_corner).
+  local deriv1 = A.tex('{\\partial {T} \\over \\partial {x}}({x}, 0) = \\cos\\left({x}\\right)', { display = true })
+  local deriv2 = A.tex('{\\partial^2 {T} \\over \\partial {x}^2}({x}, 0) = -\\sin\\left({x}\\right)', { display = true })
   deriv1:to_corner(m.UR)
   deriv2:next_to(deriv1, m.DOWN, 0.75, m.LEFT)
   -- World objects, as in manim: the camera's move brings them in.

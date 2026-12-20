@@ -70,16 +70,21 @@ return function(scene)
   local sum_tex = m.Tex('\\frac{4}{\\pi} \\Big(', '\\frac{\\cos(\\pi x)}{1}', '-\\frac{\\cos(3\\pi x)}{3}',
     '+\\frac{\\cos(5\\pi x)}{5}', '- \\cdots \\Big)', { display = true })
   sum_tex:scale(0.75)
-  sum_tex:next_to(axes1, m.DOWN, m.LARGE_BUFF)
-  sum_tex:shift(m.RIGHT)
+  -- Placed by a one-piece twin: a multi-part Tex's edges are not its ink's.
+  local twin = m.Tex('\\frac{4}{\\pi} \\Big(\\frac{\\cos(\\pi x)}{1} -\\frac{\\cos(3\\pi x)}{3}'
+    .. ' +\\frac{\\cos(5\\pi x)}{5} - \\cdots \\Big)', { display = true })
+  twin:scale(0.75)
+  twin:next_to(axes1, m.DOWN, m.LARGE_BUFF)
+  twin:shift(m.RIGHT)
+  sum_tex:move_to(twin)
   local target_func_tex = m.Tex('\\begin{cases} 1 & \\text{if } x < 0.5 \\\\ 0 & \\text{if } x = 0.5 \\\\ '
     .. '-1 & \\text{if } x > 0.5 \\end{cases}', { display = true })
   target_func_tex:next_to(axes2, m.DOWN)
   target_func_tex:match_y(sum_tex)
   local eq = m.Tex('=')
-  eq:move_to((target_func_tex:get_left() + sum_tex:get_right()) * 0.5)
+  eq:move_to((target_func_tex:get_left() + twin:get_right()) * 0.5)
   local range_words = m.TexText('For $0 \\le x \\le 1$')
-  range_words:next_to(m.VGroup(sum_tex, target_func_tex), m.DOWN)
+  range_words:next_to(m.VGroup(twin, target_func_tex), m.DOWN)
 
   scene:add(axes1, arrow, axes2)
   scene:add(sum_tex, eq, target_func_tex)

@@ -42,7 +42,6 @@ return function(scene)
   local bc_image = labeled_image('Boundary\\\\conditions', '(the rod\'s ends)')
   bc_image:set_height(3)
   bc_image:next_to(images[2], m.UP)
-  bc_image:shift(v_shift)
   local new_arrow0 = m.CurvedArrow(arrows[1]:get_start() + v_shift, bc_image:get_left() + m.LEFT * 0.1,
     { angle = -90 * H.DEG, color = m.WHITE })
   local new_mid_arrow = m.CurvedArrow(bc_image:get_bottom(), images[2]:get_top() + v_shift + m.UP * 0.1,

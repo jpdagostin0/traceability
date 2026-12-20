@@ -9,19 +9,19 @@
 local m = require 'manim'
 local H = require 'parts.heat'
 
-local function box(mob, color, w, h)
-  local r = m.Rectangle({ width = w, height = h, color = color or m.YELLOW, stroke_width = 3 })
-  r:move_to(mob:get_center())
-  return r
-end
-
 return function(scene)
   H.begin(scene, 'Checking the partial derivatives', 344)
-  local pde = H.tex('{\\partial T \\over \\partial {t}}', '=', '\\alpha \\cdot', '{\\partial^2 T \\over \\partial {x}^2}',
-    { display = true })
+  -- A row of separate terms, so each has its own box (boxes and labels
+  -- sit on the terms).
+  local function row(...)
+    local g = m.VGroup()
+    for _, t in ipairs({ ... }) do g:add(H.tex(t, { display = true })) end
+    return g:arrange(m.RIGHT, 0.15)
+  end
+  local pde = row('{\\partial T \\over \\partial {t}}', '=', '\\alpha \\cdot', '{\\partial^2 T \\over \\partial {x}^2}')
   pde:to_edge(m.UP)
   local new_rhs = H.tex('= -\\alpha \\cdot T', { display = true })
-  local top = m.VGroup(pde:copy(), new_rhs):arrange(m.RIGHT, 0.25)
+  local top = m.VGroup(pde:copy(), new_rhs):arrange(m.RIGHT, 0.2)
   top:center():to_edge(m.UP)
   local pde_target = top[1]
 
@@ -48,7 +48,7 @@ return function(scene)
   local q_mark = m.Tex('?', { color = m.RED })
   q_mark:next_to(pde[2], m.UP, 0.1)
   q_mark:shift(m.DOWN * 0.15)
-  local pde_ddx_rect = box(pde[4], m.GREEN, 1.25, 1.35)
+  local pde_ddx_rect = m.SurroundingRectangle(pde[4], { color = m.GREEN })
   local arrow1 = m.Arrow(m.ORIGIN, m.vec(0.4, -1.15, 0), { buff = 0, color = m.WHITE })
   arrow1:next_to(eq2_exp:get_corner(m.DL), m.DOWN, m.MED_LARGE_BUFF)
   local function ddx_label(arrow)
@@ -88,16 +88,15 @@ return function(scene)
 
   -- Partial derivative with respect to t.
   scene:section('The derivative in t', { source = 377 })
-  local pde_ddt_rect = box(pde[1], m.YELLOW, 1.0, 1.35)
+  local pde_ddt_rect = m.SurroundingRectangle(pde[1], { color = m.YELLOW })
   local dt_arrow = m.Arrow(arrow1:get_start(), arrow2:get_end() + m.RIGHT, { buff = 0, color = m.WHITE })
   dt_arrow:flip(m.UP)
   dt_arrow:next_to(m.VGroup(arrow1, arrow2), m.LEFT, m.MED_LARGE_BUFF)
   dt_arrow:shift(m.LEFT * 1.2)
   local dt_label = H.tex('{\\partial \\over \\partial {t}}', { display = true })
   dt_label:next_to(dt_arrow:get_center(), m.UL, m.SMALL_BUFF)
-  local rhs_copy = equation2:copy()
+  local rhs_copy = H.tex('\\sin\\left({x}\\right)', 'e^{-\\alpha {t}}')
   rhs_copy:next_to(dt_arrow:get_end(), m.DOWN)
-  rhs_copy:shift(m.LEFT * m.MED_LARGE_BUFF)
   rhs_copy:match_y(ddx)
   local minus_alpha = m.Tex('-\\alpha \\cdot')
   minus_alpha:next_to(rhs_copy, m.LEFT, 0.12)
@@ -108,7 +107,7 @@ return function(scene)
   scene:play(m.TransformFromCopy(pde_ddx_rect, pde_ddt_rect))
   scene:play(m.GrowArrow(dt_arrow), m.FadeTransform(pde[1]:copy(), dt_label))
   scene:wait()
-  scene:play(m.TransformFromCopy(equation2, rhs_copy))
+  scene:play(m.FadeTransform(eq2_sin:copy(), rhs_copy))
   scene:section('Minus alpha comes down', { source = 385 })
   scene:play(m.FadeIn(exp_alpha))
   scene:play(exp_alpha:animate():scale(1 / 0.7):set_color(m.WHITE):move_to(minus_alpha, m.LEFT),

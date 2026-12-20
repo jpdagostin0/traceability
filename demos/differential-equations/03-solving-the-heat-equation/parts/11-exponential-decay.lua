@@ -31,7 +31,7 @@ return function(scene)
   local axes = m.Axes({ x_range = { 0, 13, 1 }, y_range = { -4, 4, 1 }, axis_config = { color = m.GREY_B } })
   axes:scale(0.9)
   axes:to_edge(m.LEFT, m.LARGE_BUFF)
-  local x_extra = m.VGroup(m.TexText('Time'):next_to(axes.x_axis:get_end(), m.DR))
+  local x_extra = m.VGroup(m.TexText('Time'):next_to(axes.x_axis:get_end(), m.UP):shift(m.LEFT * 0.3))
   for x = 1, 12 do x_extra:add(m.Tex(tostring(x), { font_size = 24 }):next_to(axes:c2p(x, 0), m.DOWN, 0.1)) end
   local y_extra = m.VGroup(m.Tex('f', { color = m.YELLOW }):next_to(axes.y_axis:get_corner(m.UR), m.RIGHT))
   for y = -4, 4 do

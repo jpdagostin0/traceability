@@ -20,10 +20,10 @@ function P.build()
     m.TexText('2)', ' Boundary condition'),
     m.TexText('3)', ' Initial condition')
   )
-  items:scale(0.7)
-  items:arrange(m.RIGHT, m.LARGE_BUFF)
-  items:set_width(m.FRAME_WIDTH - 2)
-  items:next_to(title, m.DOWN, m.LARGE_BUFF)
+  items:scale(0.85)
+  -- Spread by centres (multi-part TexText edges are not their ink's).
+  local y = title:get_center()[2] - 1.3
+  for i, x in ipairs({ -4.6, 0, 4.6 }) do items[i]:move_to({ x, y, 0 }) end
   items[2]:set_color(m.MAROON_B)
   items[3]:set_color(m.RED)
   local pde = equation:copy():scale(0.6)

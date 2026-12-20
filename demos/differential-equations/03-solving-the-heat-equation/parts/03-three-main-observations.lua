@@ -21,9 +21,12 @@ return function(scene)
     m.TexText('2)', ' Linearity'),
     m.TexText('3)', ' Fourier series')
   )
-  observations:arrange(m.DOWN, 2 * m.LARGE_BUFF, { aligned_edge = m.LEFT })
-  observations:set_height(m.FRAME_HEIGHT - 2)
-  observations:to_corner(m.UL, m.LARGE_BUFF)
+  -- Lined up by their numbers (multi-part TexText edges are not their
+  -- ink's, so aligned_edge = LEFT would not line them up).
+  observations:scale(1.4)
+  for i, obs in ipairs(observations.submobjects) do
+    obs:shift(m.vec(-5.6 - obs[1]:get_center()[1], 2.4 - 2.4 * (i - 1) - obs:get_center()[2], 0))
+  end
 
   scene:add(fourier)
   scene:play(m.Create(bubble))
