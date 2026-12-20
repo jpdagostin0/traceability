@@ -3,6 +3,11 @@
 % github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes
 % and narration.vtt is the video's captions retimed onto it.
 % CC BY-NC-SA 4.0, see demos/LICENSE.
+%
+% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}),
+% so the reader scrolls it into view while the scene plays that section; an
+% anchor right after a \section heading shows in the heading. Figure times are
+% scene seconds, checked against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -13,113 +18,316 @@
 \begin{document}
 \maketitle
 
-\section{A function as a transformation}\label{sec:transformation}
-A graph places inputs and outputs on two perpendicular axes. Instead, put
-both on horizontal number lines, inputs above and outputs below, and think of
-a function as \emph{moving} each input to its output. For $f(x) = x^2$ the
-point $1$ stays at $1$, the point $2$ goes to $4$ and $3$ to $9$; the scene
-draws these as arrows from the upper line to the lower one.
+\atsection{Dear calculus student}
+This chapter is addressed to someone about to start a first calculus course.
 
-One arrow per input quickly becomes unreadable, so the scene drops a dot on
-every input from $0$ to $5$ in steps of $0.2$ and moves all of them at once
-(Figure~\ref{fig:stretch} shows the end state with faint copies left at the
-inputs). Evenly spaced inputs do not stay evenly spaced. Near $0$ the dots
-crowd together: $0.2$ and $0.4$ land on $0.04$ and $0.16$, only $0.12$
-apart. Near $3$ they spread out: $2.8$ and $3.0$ land on $7.84$ and $9$,
-$1.16$ apart. The function stretches some regions of the line and squishes
-others, by an amount that depends on where you look.
+\atsection{Calculus 101}
+Such a course holds a great deal of hard work.
+
+\atsection{Examples and formulas}
+It has elegant examples and clumsy ones, lovely connections to physics, and
+long lists of formulas to learn.
+
+\atsection{Stuck, then aha}
+There will be stretches of being stuck, a few moments when something suddenly
+makes sense, and a good deal of genuinely helpful graphical intuition along
+the way.
+
+\atsection{A topic you will not see}
+Yet one idea is missing from nearly every first course, and it can speed up
+learning considerably later on.
+
+\section{Beyond graphs}\label{sec:beyond}
+\atsection{Graphs, graphs, graphs}
+
+Almost all the visual intuition of a first year rests on graphs. The
+derivative is the slope of a graph; the integral is an area under a graph.
+
+\atsection{Complex to complex}
+But calculus does not stay with functions from numbers to numbers. A function
+from complex numbers to complex numbers has a two-dimensional input and a
+two-dimensional output, and its graph would need four dimensions.
+
+\atsection{R2 to R2}
+The same goes for a function taking points of the plane to points of the
+plane, $\mathbb{R}^2 \to \mathbb{R}^2$,
+
+\atsection{A changing vector field}
+or a vector field that changes in time, taking $(x, y, t)$ to a vector
+$(x', y')$. Such functions are pictured in other ways: domain colouring,
+arrows, moving grids.
+
+\atsection{Beyond functions of numbers}
+So if every intuition for the core ideas, the derivative first of all, is
+tied to graphs, there is an unnecessarily high conceptual wall between a
+first course and the topics that come after: multivariable calculus, complex
+analysis, differential geometry.
+
+\begin{figure}
+  \centering
+  \pview[time=84, width=0.8]
+  \caption{Where calculus goes after the first year: multivariable calculus,
+    complex analysis, differential geometry, where graphs are rarely
+    available.}
+  \label{fig:beyond}
+\end{figure}
+
+\atsection{The transformational view}
+This chapter describes another way to think about derivatives, which we will
+call the \emph{transformational view}. It carries over much more smoothly to
+those settings.
+
+\atsection{Ordinary and transformational visuals}
+After setting it up, we use it to settle a puzzle about an infinite
+fraction.
 
 \section{The derivative as a stretch factor}\label{sec:stretch}
-To make ``how much'' precise, take a short interval $[x, x + h]$ and
-compare the length of its image with its own length:
+\atsection{The standard derivative visual}
+
+First, the standard picture, so that we have something to compare with.
+
+\atsection{Derivative as slope}
+Graph a function from real numbers to real numbers. The derivative is the
+slope of the graph: a new function that, for each input $x$, returns the
+slope of the tangent line above $x$.
+
+\begin{figure}
+  \centering
+  \pview[time=130, width=0.8]
+  \caption{The familiar picture: the derivative at $x$ is the slope of the
+    tangent line to the graph above $x$.}
+  \label{fig:slope}
+\end{figure}
+
+\atsection{Not the definition}
+It is better not to take ``derivative = slope'' as the definition, though.
+
+\atsection{Sensitivity to nudges}
+More fundamentally, the derivative measures how sensitive a function is to
+tiny nudges of its input. The slope of the graph is one way of seeing that
+sensitivity, available only when the function is drawn as a graph.
+
+\atsection{Essence of calculus}
+That point of view, derivatives as ratios of tiny nudges, is the one the
+whole of this book has taken.
+
+\atsection{f(x) as a transformation}
+Now the new picture. Put the inputs and the outputs on two separate
+horizontal number lines, inputs above and outputs below, and think of the
+function as \emph{moving} each point of the input line to its output on the
+other line.
+
+\atsection{Stretching and squishing}
+In this picture the derivative measures how much the input line is
+stretched or squished in each region.
+
+\atsection{A zoomed view}
+That is, zoom in around one input and look at a few evenly spaced points
+near it. The derivative at that input tells how spread out, or how bunched
+together, those points are after the mapping.
+
+\begin{figure}
+  \centering
+  \pview[time=196, width=0.8]
+  \caption{The transformational view: a function moves each point of the input
+    line to its output on a second line; the derivative says how much
+    neighbourhoods are stretched or squished.}
+  \label{fig:transform}
+\end{figure}
+
+\atsection{Example?}
+An example makes this concrete.
+
+\section{The squaring map}\label{sec:square}
+\atsection{x squared as a transformation}
+
+Take $f(x) = x^2$. It sends $1$ to $1$, $2$ to $4$, $3$ to $9$; the scene
+draws these as arrows from the upper line to the lower one. One arrow per
+input quickly becomes unreadable, so the scene drops a dot on every input
+from $0$ to $5$ in steps of $0.2$ and moves all of them at once. Evenly
+spaced inputs do not stay evenly spaced. Near $0$ the dots crowd together:
+$0.2$ and $0.4$ land on $0.04$ and $0.16$, only $0.12$ apart. Near $3$ they
+spread out: $2.8$ and $3.0$ land on $7.84$ and $9$, $1.16$ apart. The
+function stretches some regions of the line and squishes others, by an
+amount that depends on where you look.
+
+\begin{figure}
+  \centering
+  \pview[time=219.5, width=0.8]
+  \caption{$x^2$ carries evenly spaced inputs (faint copies stay behind) to
+    outputs that crowd near $0$ and spread out further right.}
+  \label{fig:stretch}
+\end{figure}
+
+\atsection{Zoom in near 1}
+To make ``how much'' precise, take a short interval $[x, x + h]$ and compare
+the length of its image with its own length:
 \begin{equation}\label{eq:ratio}
   \frac{f(x + h) - f(x)}{h}.
 \end{equation}
 This is the same difference quotient that defines the slope of a secant
-line, now read as a ratio of lengths. For $f(x) = x^2$ and $h = 0.1$ it is
+line, now read as a ratio of lengths. For $x^2$ and $h = 0.1$ it is
 \begin{equation*}
-  \frac{(x + 0.1)^2 - x^2}{0.1} = 2x + 0.1 ,
+  \frac{(x + 0.1)^2 - x^2}{0.1} = 2x + 0.1 .
 \end{equation*}
-the number the scene shows over a pair of braces, one on an input interval
-and one on its image, as they slide along the lines (for the example
-$x + \tfrac12 \sin 2x$). For $x^2$ at $x = 1$ the image is $[1, 1.21]$, $2.1$
-times as long as $[1, 1.1]$. As
-$h$ shrinks the ratio tends to $2x$, and that limit is the derivative.
+Near the input $1$, which $x^2$ happens to send to $1$ as well, a cluster of
+points gets stretched out: the interval $[0.9, 1.1]$ of length $0.2$ goes to
+$[0.81, 1.21]$, of length $0.4$. It looks roughly like stretching by a
+factor of $2$.
+
+\atsection{Zoom in closer}
+The closer you zoom in, the more the local behaviour looks exactly like
+multiplication by $2$: the dots stay evenly spaced, twice as far apart, and
+those that started in the outer halves of the zoom window leave it. That is
+what $\frac{d}{dx}x^2 = 2$ at $x = 1$ means in the language of
+transformations.
+
+\begin{figure}
+  \centering
+  \pview[time=242.5, width=0.8]
+  \caption{Zoomed in near $x = 1$: $x^2$ looks like a stretch by $2$.}
+  \label{fig:zoom}
+\end{figure}
 
 \begin{quote}
 \textbf{Derivative as stretch factor.} For a function $f$ differentiable at
 $a$, an interval of small length $h$ around $a$ is mapped to an interval of
 length approximately $|f'(a)|\,h$. If $f'(a) > 0$ the image keeps its
 orientation, if $f'(a) < 0$ it is flipped. Equivalently, near $a$,
-\[
+\begin{equation*}
   f(a + \varepsilon) \approx f(a) + f'(a)\,\varepsilon :
-\]
+\end{equation*}
 seen up close, $f$ moves the neighbourhood of $a$ to the neighbourhood of
 $f(a)$ by multiplying offsets by the number $f'(a)$.
 \end{quote}
 
-\begin{figure}
-  \centering
-  \pview[time=219.5, width=0.6]
-  \caption{$x^2$ carries evenly spaced inputs (faint copies stay behind) to
-    outputs that crowd near $0$ and spread out further right.}
-  \label{fig:stretch}
-\end{figure}
+\atsection{Near 3: stretched by 6}
+Around the input $3$ a neighbourhood is stretched by about $6$: the interval
+$[2.9, 3.1]$ goes to $[8.41, 9.61]$, of length $1.2 = 6 \times 0.2$. That is
+what $f'(3) = 6$ looks like.
 
-\section{Zooming in}\label{sec:zoom}
-The approximation becomes exact in the limit, which is easiest to see by
-zooming in. A zoomed camera looks through a small frame at the input $1$
-and shows what it sees magnified ten times in the upper right; when the map
-runs, the frame follows the points down to the output $f(1) = 1$. Dots fill
-the window around $1$, and a second, closer zoom fills it again. Under that
-magnification the map looks
-like a uniform stretch: the dots stay evenly spaced, twice as far apart, and
-those that started in the outer halves of the window leave it
-(Figure~\ref{fig:zoom}). The interval $[0.9, 1.1]$ of length $0.2$ goes to
-$[0.81, 1.21]$ of length $0.4$.
+\pgproblem{cube-stretch}
 
-Near $x = \tfrac14$, where $f'(\tfrac14) = \tfrac12$, the same view shows a
-squish: $[0.15, 0.35]$ goes to $[0.0225, 0.1225]$, half as long. For $x^2$
-these factors are even exact, because
-$b^2 - a^2 = (b + a)(b - a)$ and $a + b$ is twice the midpoint. For a
-general function they are exact only in the limit, and the more you zoom in,
-the more uniform the stretch looks. A function whose zoomed-in view becomes
-a uniform scaling in this way is exactly a differentiable one.
-
-Two special cases look like this in the new picture. At $x = 0$, $f'(0) = 0$: a neighbourhood is squished to
-(almost) a point. At a negative input such as $x = -2$, $f'(-2) = -4$: the
-neighbourhood is stretched by $4$ and flipped end over end, since larger
-inputs give smaller outputs.
+\atsection{Near 1/4: squished by 1/2}
+Around the input $\tfrac14$ a small region is contracted by a factor of
+$\tfrac12$: $[0.15, 0.35]$ goes to $[0.0225, 0.1225]$, half as long. This is
+what a derivative smaller than $1$ looks like. For $x^2$ these factors are
+even exact for every interval centred on the point, because
+$b^2 - a^2 = (b + a)(b - a)$ and $a + b$ is twice the midpoint. For a general
+function they hold only in the limit, and the more you zoom in, the more
+uniform the stretch looks. A function whose zoomed-in view becomes a uniform
+scaling in this way is precisely a differentiable one.
 
 \begin{figure}
   \centering
-  \pview[time=242.5, width=0.6]
-  \caption{Zoomed in near $x = 1$: $x^2$ looks like a stretch by $2$.}
-  \label{fig:zoom}
+  \pview[time=276, width=0.8]
+  \caption{Zoomed in near $x = \tfrac14$: the neighbourhood is squished to
+    half its length, $f'(\tfrac14) = \tfrac12$.}
+  \label{fig:quarter}
 \end{figure}
 
-This view also explains the chain rule from Chapter 4 in one sentence. If
-$f$ stretches the neighbourhood of $x$ by $f'(x)$ and $g$ then stretches the
+\pgproblem{sqrt-squish}
+
+\atsection{Near 0, zoomed 10x}
+The input $0$ is more interesting. Zoomed in ten times it does not look like
+any uniform stretch or squish; for one thing, every output lands on the
+positive side, since squares are never negative.
+
+\atsection{Zoomed 100x}
+Zoom in a hundred times, though,
+
+\atsection{Zoomed 1000x}
+or a thousand times,
+
+\atsection{Zoomed 10000x: scale by 0}
+and the neighbourhood of $0$ looks more and more like it is collapsed onto
+$0$ itself: the interval $[-0.0001, 0.0001]$ goes to $[0, 10^{-8}]$, ten
+thousand times shorter. This is what a derivative of $0$ looks like: the
+local behaviour approaches multiplying the whole line by zero.
+
+\atsection{Zooming in more and more}
+It need not collapse to a point at any particular zoom. What matters is the
+limiting behaviour as the zoom grows without bound.
+
+\begin{figure}
+  \centering
+  \pview[time=325, width=0.8]
+  \caption{Zoomed in ten thousand times near $0$: the neighbourhood of $0$
+    is squeezed almost to a point, $f'(0) = 0$.}
+  \label{fig:zero}
+\end{figure}
+
+\atsection{Negative inputs}
+Negative inputs are instructive too.
+
+\atsection{Kind of cramped}
+Their outputs land where the outputs of positive inputs already go, so the
+picture gets crowded. That is a real weakness of drawing whole functions as
+transformations. For derivatives, however, only the local behaviour matters:
+what happens in a small range around one input.
+
+\atsection{Near -2: flipped and stretched}
+Around $-2$, a neighbourhood is not only stretched but also flipped end over
+end, since larger inputs give smaller outputs: $[-2.1, -1.9]$ goes to
+$[3.61, 4.41]$, with $-2.1$ landing on the right. Up close the action looks
+more and more like multiplying by $-4$, and $f'(-2) = -4$. This is what a
+negative derivative looks like.
+
+\begin{figure}
+  \centering
+  \pview[time=368, width=0.8]
+  \caption{Zoomed in near $x = -2$: the neighbourhood is stretched by $4$ and
+    flipped, $f'(-2) = -4$.}
+  \label{fig:negative}
+\end{figure}
+
+This view also explains the chain rule of Chapter~4 in one sentence. If $f$
+stretches the neighbourhood of $x$ by $f'(x)$ and $g$ then stretches the
 neighbourhood of $f(x)$ by $g'(f(x))$, the composite stretches by the
 product:
 \begin{equation}\label{eq:chain}
   (g \circ f)'(x) = g'(f(x))\,f'(x).
 \end{equation}
 
-\section{Fixed points and the golden ratio}\label{sec:fixed}
-Here is a problem where this view earns its keep. The infinite continued
-fraction
+\begin{exercise}
+Use the stretch-factor picture to find the derivative of $f(x) = 3x + 5$ at
+every point, and of $g(x) = -x$. Then use \eqref{eq:chain} to find the
+stretch factor of $x \mapsto (3x + 5)^2$ near $x = 1$.
+\begin{hint}
+$3x + 5$ stretches every interval by the same factor. For the composite,
+$3x + 5$ sends $1$ to $8$, and squaring stretches the neighbourhood of $8$ by
+$16$.
+\end{hint}
+\begin{solution}
+$3x + 5$ triples every interval and keeps its direction, so its derivative is
+$3$ everywhere; $-x$ keeps lengths but flips, so its derivative is $-1$. The
+composite stretches by $3$ near $1$ and then by $2 \cdot 8 = 16$ near $8$:
+$48$ in all, which is $\frac{d}{dx}(3x + 5)^2 = 6(3x + 5) = 48$ at $x = 1$.
+\end{solution}
+\end{exercise}
+
+\section{A puzzle about an infinite fraction}\label{sec:puzzle}
+\atsection{Is this useful?}
+
+All well and good, but does the view help to solve anything?
+
+\atsection{A puzzle about an infinite fraction}
+Here is a puzzle about the infinite continued fraction
 \begin{equation*}
   1 + \cfrac{1}{1 + \cfrac{1}{1 + \cfrac{1}{1 + \cdots}}}
 \end{equation*}
-is what you get by starting from some number and applying
-$f(x) = 1 + 1/x$ again and again. If the process settles on a value $x$, that
-value must satisfy $x = 1 + 1/x$, that is $x^2 = x + 1$, whose solutions are
-\begin{equation}\label{eq:fixed}
-  \varphi = \frac{1 + \sqrt5}{2} \approx 1.618
-  \qquad\text{and}\qquad
-  -\frac{1}{\varphi} = \frac{1 - \sqrt5}{2} \approx -0.618 .
-\end{equation}
+It is a well-known expression, but the question below goes somewhere less
+familiar, and the transformational view answers it.
+
+\atsection{Set it equal to x}
+The usual way to evaluate it is to call the whole thing $x$ and notice that
+the fraction contains a copy of itself below the first fraction bar.
+Replacing that copy by $x$ gives
+\begin{equation*}
+  x = 1 + \frac1x .
+\end{equation*}
+In other words we are looking for a \emph{fixed point} of the function
+$f(x) = 1 + 1/x$.
 
 \begin{quote}
 \textbf{Definition.} A \emph{fixed point} of $f$ is a number $x^*$ with
@@ -127,48 +335,221 @@ $f(x^*) = x^*$. In the transformation picture, it is a point that the map
 sends straight down to the same number on the output line.
 \end{quote}
 
-Both numbers are fixed points, yet starting from $1$ the iterates
-\begin{equation*}
-  1,\ 2,\ 1.5,\ 1.6667,\ 1.6,\ 1.625,\ 1.6154,\ 1.6190,\ \dots
-\end{equation*}
-(ratios of consecutive Fibonacci numbers) home in on $\varphi$, never on
-$-1/\varphi$. The scene does the same with a dot at every nonzero multiple of
-$0.05$ between $-10$ and $10$: apply $f$, carry the outputs back up to the input line,
-apply $f$ again. After a few rounds nearly every dot sits on top of $\varphi$
-(Figure~\ref{fig:cluster}). Even dots that start right next to $-1/\varphi$
-drift away from it.
+\atsection{Two solutions}
+But the equation $x = 1 + 1/x$, that is $x^2 = x + 1$, has two solutions:
+\begin{equation}\label{eq:fixed}
+  \varphi = \frac{1 + \sqrt5}{2} \approx 1.618
+  \qquad\text{and}\qquad
+  -\frac{1}{\varphi} = \frac{1 - \sqrt5}{2} \approx -0.618 .
+\end{equation}
+The first is the golden ratio.
 
 \begin{figure}
   \centering
-  \pview[time=750.5, width=0.6]
+  \pview[time=436, width=0.8]
+  \caption{Solving $1 + 1/x = x$: the graph of $1 + 1/x$ crosses the line
+    $y = x$ at the golden ratio $\varphi \approx 1.618$ (and again at
+    $-1/\varphi \approx -0.618$).}
+  \label{fig:two-solutions}
+\end{figure}
+
+\atsection{Phi's little brother}
+The second, $-1/\varphi$, could be called $\varphi$'s little brother: it
+shares almost every algebraic property of $\varphi$. Both satisfy
+$x^2 = x + 1$, both are equal to $1$ plus their reciprocal, and their sum is
+$1$ and their product $-1$. So is the infinite fraction equal to $-0.618$
+too?
+
+\atsection{Obviously not?}
+The first instinct says obviously not: every number in the expression is
+positive, so how could the whole be negative?
+
+\atsection{What does it mean?}
+To answer properly, we have to say what an infinite expression like this
+means.
+
+\atsection{Apply f again and again}
+One natural reading (not the only possible one) is a limit. Start from some
+number, say $1$, and apply $f(x) = 1 + 1/x$ again and again:
+\begin{equation*}
+  1, \quad 1 + \tfrac11, \quad 1 + \cfrac{1}{1 + \tfrac11}, \quad \ldots
+\end{equation*}
+Symbolically these look more and more like the infinite fraction, so the
+fraction should equal whatever this sequence approaches. From $1$ the values
+are
+\begin{equation*}
+  1,\ 2,\ 1.5,\ 1.6667,\ 1.6,\ 1.625,\ 1.6154,\ 1.6190,\ \dots,
+\end{equation*}
+ratios of consecutive Fibonacci numbers, homing in on $\varphi$.
+
+\atsection{A negative seed}
+Under this reading, a negative starting value can make the whole expression
+negative, so a negative answer is not absurd.
+
+\atsection{Seeded with -1/phi}
+Indeed, start with $-1/\varphi$ itself: applying $f$ gives back
+$-1/\varphi$, and again, and again. The sequence never moves, and its limit
+is $-0.618$.
+
+\atsection{Try it on a calculator}
+Still, there is a strong reason to prefer $\varphi$. Take a calculator, type
+any number, and repeatedly compute $1 + 1/x$ of the result. Whatever you
+start with,
+
+\atsection{Any seed ends at 1.618}
+you end up at $1.618\ldots$
+
+\atsection{Even next to phi's little brother}
+Even a negative start, even one very close to $\varphi$'s little brother,
+eventually drifts away from it and jumps over to $\varphi$. From
+$x_0 = -0.6$, for instance, the values are
+$-0.667$, $-0.5$, $-1$, $0$, and the next step would divide by zero; from
+$x_0 = -0.61$ they run $-0.639$, $-0.564$, $-0.773$, $-0.294$, $-2.40$,
+$0.583$, $2.71$, $1.37$, \ldots, after which they settle on $\varphi$. Why is
+one fixed point favoured over the other?
+
+\section{The cobweb picture}\label{sec:cobweb}
+\atsection{The cobweb on the graph}
+
+First, for contrast, the way the question is usually taught, with the graph
+of $y = 1 + 1/x$. From a starting value $x_0$, go vertically to the graph:
+the height is the output. To use that output as the next input, move
+horizontally to the diagonal $y = x$, where the $x$-coordinate equals the
+previous $y$-value. Then go vertically to the graph again, horizontally to
+the diagonal again, and so on. Starting at $x_0 = 1$ the path spirals into
+the crossing $(\varphi, \varphi)$.
+
+It works, but it is an awkward way to picture repeated application: you
+have to stop and think about which way to draw each segment. Whether the
+spider web closes in on a fixed point or spreads away from it depends on
+slopes, and it is a good exercise to work out how before reading on.
+
+\begin{figure}
+  \centering
+  \pview[time=648, width=0.8]
+  \caption{The cobweb of $x_{n+1} = 1 + 1/x_n$: vertical steps to the graph,
+    horizontal steps to $y = x$, closing in on the crossing
+    $(\varphi, \varphi)$.}
+  \label{fig:cobweb}
+\end{figure}
+
+\atsection{Away from one fixed point, towards the other}
+The web spirals inwards at $\varphi$ and outwards at $-1/\varphi$. It spirals
+rather than staircases because the slope of the graph is negative at both
+crossings, and it closes in at $\varphi$ because there the graph is flatter
+than the diagonal, its slope less than $1$ in size; at $-1/\varphi$ it is
+steeper, and the web flies apart.
+
+\begin{exercise}
+Without the transformational view: draw cobwebs for a straight line
+$y = m(x - p) + p$ through the fixed point $(p, p)$, for $m = 0.5$,
+$m = -0.5$, $m = 2$ and $m = -2$. Which of them close in on $p$, and which
+spiral?
+\begin{hint}
+Each round multiplies the distance $x_n - p$ by $m$.
+\end{hint}
+\begin{solution}
+Since $x_{n+1} - p = m\,(x_n - p)$, the distance is multiplied by $m$ each
+round. For $m = 0.5$ the web staircases in, for $m = -0.5$ it spirals in,
+for $m = 2$ it staircases out and for $m = -2$ it spirals out. Closing in
+depends on $|m| < 1$, spiralling on $m < 0$.
+\end{solution}
+\end{exercise}
+
+\section{The transformational view of the puzzle}\label{sec:transform-puzzle}
+\atsection{Lose the graphs}
+
+Now set the graph aside.
+
+\atsection{One plus one over x as a transformation}
+Look at $1 + 1/x$ as a transformation of the line.
+
+\atsection{Arrows from inputs to outputs}
+Draw arrows from sample inputs to their outputs. A pleasant surprise appears:
+the arrows outline a circle. The map $1/x$ alone produces that emergent
+circular pattern, and adding $1$ just shifts it over.
+
+\begin{figure}
+  \centering
+  \pview[time=709, width=0.8]
+  \caption{$1 + 1/x$ as a transformation: arrows from sample inputs to their
+    outputs form an emergent circular pattern.}
+  \label{fig:arrows}
+\end{figure}
+
+\atsection{Apply it again and again}
+Applying $f$ repeatedly is simple in this picture: let the map carry every
+input to its output, treat the outputs as new inputs, and apply the map
+again, as often as you like. The scene does this with a dot at every nonzero
+multiple of $0.05$ between $-10$ and $10$. It takes only a few rounds before
+nearly all the dots have clumped around $1.618$.
+
+\begin{figure}
+  \centering
+  \pview[time=750.5, width=0.8]
   \caption{After ten applications of $1 + 1/x$, the dots that started all
     over $[-10, 10]$ have gathered at $\varphi \approx 1.618$.}
   \label{fig:cluster}
 \end{figure}
 
-\section{Stretching decides stability}\label{sec:stability}
-The derivative $f'(x) = -1/x^2$ tells the two fixed points apart. Using
-$\varphi^2 = \varphi + 1 \approx 2.618$,
+\atsection{The two fixed points}
+Both $1.618$ and its little brother $-0.618$ stay in place in every round.
+The difference shows when we zoom in.
+
+\atsection{Near phi: contracted}
+Zoom in on a neighbourhood of $\varphi$. Under the map, the points there are
+pulled together towards $\varphi$: the derivative of $f$ at $\varphi$ has
+size less than $1$. With $f'(x) = -1/x^2$ and $\varphi^2 = \varphi + 1
+\approx 2.618$,
 \begin{equation}\label{eq:derivs}
   f'(\varphi) = -\frac{1}{\varphi^2} \approx -0.382 ,
   \qquad
   f'\!\left(-\frac{1}{\varphi}\right) = -\varphi^2 \approx -2.618 .
 \end{equation}
-Zoomed in around $\varphi$, every application of $f$ fixes $\varphi$ and
-multiplies the offsets of the neighbouring dots by about $-0.382$: they flip
-to the other side and come in to $38\%$ of their distance
-(Figure~\ref{fig:phi}). After $n$ rounds an offset $\varepsilon$ has become
-about $(-0.382)^n \varepsilon$, which goes to $0$. By the chain
-rule~\eqref{eq:chain} this is the derivative of the $n$-fold composite,
-$f'(\varphi)^n$. The data agree: the errors of the iterates from $1$ above
-are $-0.618$, $0.382$, $-0.118$, $0.049$, $-0.018$, $0.007$, and the ratio of
-successive errors settles at $-0.382$. In fact
-$f(\varphi + \varepsilon) - \varphi = -\varepsilon / (\varphi(\varphi +
-\varepsilon))$ exactly.
+Each application fixes $\varphi$ and multiplies the offsets of nearby points
+by about $-0.382$: they flip to the other side and come in to $38\%$ of their
+distance. Repeated application scrunches the neighbourhood ever smaller, like
+a gravitational pull towards $\varphi$. After $n$ rounds an offset
+$\varepsilon$ has become about $(-0.382)^n \varepsilon$; by the chain
+rule~\eqref{eq:chain} that is the derivative of the $n$-fold composite,
+$f'(\varphi)^n$. The data agree: the errors of the iterates from $1$ are
+$-0.618$, $0.382$, $-0.118$, $0.049$, $-0.018$, $0.007$, and the ratio of
+successive errors settles at $-0.382$.
 
-Around $-1/\varphi$ the same zoom shows offsets multiplied by about
-$-2.618$: the neighbourhood is flung apart, and any dot not exactly at the
-fixed point is pushed out of the window within a few rounds.
+\begin{figure}
+  \centering
+  \pview[time=764.5, width=0.8]
+  \caption{Zoomed in near $\varphi$, one application later: the dots are
+    flipped and squished by $1/\varphi^2 \approx 0.382$.}
+  \label{fig:phi}
+\end{figure}
+
+\pgproblem{golden-two-flips}
+
+\atsection{Near phi's little brother: repelled}
+What happens near the little brother? There the derivative has size greater
+than $1$, about $2.618$, so nearby points are pushed away from the fixed
+point, stretched by more than a factor of two each round. They are also
+flipped, since the derivative is negative, but for stability only the size
+matters. Any dot not exactly at $-1/\varphi$ is flung out of the zoom window
+within a few rounds.
+
+\begin{figure}
+  \centering
+  \pview[time=822, width=0.8]
+  \caption{Zoomed in near $-1/\varphi$: nearby points are flipped and pushed
+    away, stretched by about $2.6$ each round.}
+  \label{fig:brother}
+\end{figure}
+
+\atsection{Stable and unstable fixed points}
+In the usual terms, $\varphi$ is a \emph{stable} fixed point and
+$-1/\varphi$ an \emph{unstable} one. Something is stable if a small push
+tends to bring it back to where it was rather than further away.
+
+\atsection{The size of the derivative decides}
+So here is a very useful fact: the stability of a fixed point is decided by
+whether the size of the derivative there is smaller or larger than $1$.
 
 \begin{quote}
 \textbf{Theorem (attracting and repelling fixed points).} Let $x^*$ be a
@@ -182,50 +563,48 @@ $x_0 \neq x^*$ near $x^*$ is eventually pushed away.
 The proof is the stretch-factor picture made exact. By the mean value
 theorem, $f(x) - x^* = f(x) - f(x^*) = f'(\xi)(x - x^*)$ for some $\xi$
 between $x$ and $x^*$. If $|f'| \le L < 1$ on an interval around $x^*$, each
-step multiplies the distance by at most $L$, so after $n$ steps it is at
-most $L^n |x_0 - x^*|$.
+step multiplies the distance by at most $L$, so after $n$ steps it is at most
+$L^n |x_0 - x^*|$.
 
-For $1 + 1/x$ almost every start converges to $\varphi$. The exceptions are
-$-1/\varphi$ itself and the starting values that eventually land on $0$,
-where $f$ is undefined: $-1, -\tfrac12, -\tfrac23, -\tfrac35, \dots$, which
-crowd in on $-1/\varphi$.
+That is why the calculator always finds $\varphi$ and never its little
+brother. For $1 + 1/x$ almost every start converges to $\varphi$. The
+exceptions are $-1/\varphi$ itself and the starting values that eventually
+land on $0$, where $f$ is undefined: $-1, -\tfrac12, -\tfrac23, -\tfrac35,
+\dots$, which crowd in on $-1/\varphi$.
 
-\begin{figure}
-  \centering
-  \pview[time=764.5, width=0.6]
-  \caption{Zoomed in near $\varphi$, one application later: the dots are
-    flipped (red end now on the right) and squished by
-    $1/\varphi^2 \approx 0.382$.}
-  \label{fig:phi}
-\end{figure}
-
-The same iteration on the ordinary graph is a \emph{cobweb}: from
-$(x_0, 0)$ go up to the graph, across to the diagonal $y = x$, up or down to
-the graph again, and so on. Starting at $x_0 = 1$ the values are
-$2$, $1.5$, $1.6667$, $1.6$, $1.625$, \dots, and the
-path spirals into the crossing $(\varphi, \varphi)$
-(Figure~\ref{fig:cobweb}). It spirals rather than staircases because the
-slope there is negative, and it closes in because that slope is less than $1$
-in size: the graph is flatter than the diagonal at the crossing.
-
-\begin{figure}
-  \centering
-  \pview[time=624, width=0.6]
-  \caption{The cobweb of $x_{n+1} = 1 + 1/x_n$ from $x_0 = 1$ spirals
-    into $(\varphi, \varphi)$.}
-  \label{fig:cobweb}
-\end{figure}
-
-The transformational view generalizes where slopes do not: for a function
-from the plane to the plane, the derivative at a point is the linear map
-that the function looks like when you zoom in there, and fixed points are
-again attracting when that linear map shrinks everything.
-
-\section*{Exercises}
-\pgproblem{cube-stretch}
-\pgproblem{sqrt-squish}
-\pgproblem{cosine-iteration}
 \pgproblem{square-fixed-points}
-\pgproblem{golden-two-flips}
+
+\pgproblem{cosine-iteration}
+
+\section{What it all means}\label{sec:meaning}
+\atsection{A limit, or an algebraic object?}
+
+Should $\varphi$'s little brother count as a value of the infinite fraction?
+That is a choice. If the expression stands for a limiting process, every seed
+except $-1/\varphi$ itself (and the stray seeds that hit $0$) leads to
+$\varphi$, and putting the two on an equal footing seems silly.
+
+\atsection{Like the roots of a polynomial}
+But if the kind of mathematics you are doing treats the expression as a
+purely algebraic object, like the roots of a polynomial, then it simply has
+two values, both legitimate.
+
+\atsection{Not better than graphs}
+The point of the chapter is not that the transformational view beats graphs.
+For picturing a whole function, mapping one line onto another is often
+clumsy and impractical compared with a graph.
+
+\atsection{Flex those conceptual muscles}
+The point is that it deserves a place in a first course, because it makes
+one's understanding of the derivative more flexible: the derivative is a
+local stretch factor, not only a slope.
+
+\atsection{Beyond the first year}
+And its real value lies in what comes after single-variable calculus. For a
+function from the plane to the plane there is no slope to draw, but the
+transformational picture survives intact: the derivative at a point is the
+linear map that the function looks like when you zoom in there, and a fixed
+point attracts its neighbours when that linear map shrinks everything near
+it.
 
 \end{document}
