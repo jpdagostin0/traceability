@@ -18,10 +18,7 @@ local sin, cos, sqrt, atan2, floor, max, min, abs, TAU = math.sin, math.cos, mat
 local vec, tovec, rgb, new_mobject = I.vec, I.tovec, I.rgb, I.new_mobject
 
 --- The drawing time while drawing, else the scene's current time.
-local function now(scene)
-  if I.drawing and I.drawing.time then return I.drawing.time end
-  return scene.time
-end
+local function now(scene) return M.frame_time(scene.time) end
 
 -- A no-op animation that runs `on_begin(scene, run_time)` when its play
 -- starts (the play has set its run time by then).
@@ -36,7 +33,6 @@ local function marker(on_begin, opts)
   return a
 end
 
----------------------------------------------------------------------------
 -- Keyed values: a value over the scene time, set or ramped at scene times.
 
 local Keyed = {}
@@ -90,7 +86,6 @@ end
 
 I.Keyed = keyed
 
----------------------------------------------------------------------------
 -- The vector clock.
 
 local Clock = {}
@@ -171,7 +166,6 @@ function Clock:animate_to(v, opts)
   end, opts)
 end
 
----------------------------------------------------------------------------
 -- Complex numbers are `{ re, im }` pairs.
 
 local function cabs(c) return sqrt(c[1] * c[1] + c[2] * c[2]) end
@@ -191,7 +185,6 @@ end
 --- `{ r cos(angle), r sin(angle) }`: `r e^{i angle}`.
 function M.complex_polar(r, angle) return { r * cos(angle), r * sin(angle) } end
 
----------------------------------------------------------------------------
 -- The scene helper.
 
 local FC = {}
@@ -319,7 +312,6 @@ function M.sample_closed_path(p, n)
   return xs, ys
 end
 
----------------------------------------------------------------------------
 -- Rotating vectors.
 
 local Vectors = {}

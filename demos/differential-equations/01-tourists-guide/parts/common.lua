@@ -103,10 +103,7 @@ end
 
 --- The scene time being drawn (or the scene's time while building): for
 --- `always_redraw` builders that change at a moment of the timeline.
-function C.now(scene)
-  local I = require('manim.shared').I
-  return I.drawing and I.drawing.time or scene.time
-end
+function C.now(scene) return m.frame_time(scene.time) end
 
 --- manim's DashedVMobject of the polyline through `pts`: `num_dashes`
 --- separate dashes (cheaper to draw than a long dashed path).

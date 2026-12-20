@@ -58,8 +58,7 @@ end
 -- The scene time "now": the drawn frame's while drawing, else the
 -- swinging scene's.
 local function now(p)
-  if I.drawing then return I.drawing.time end
-  return p.swing_scene and p.swing_scene.time or 0
+  return M.frame_time(p.swing_scene and p.swing_scene.time or 0)
 end
 
 --- The angle and angular velocity at scene time `t` (now by default).
@@ -326,7 +325,7 @@ function ThetaVsTAxes:get_live_drawn_graph(pendulum, t0, opts)
   local step = 1 / 30
   local cache = {} -- points at s = i * step, computed once
   return M.always_redraw(function()
-    local t = I.drawing and I.drawing.time or t0
+    local t = M.frame_time(t0)
     local span = min(t_max, t - t0)
     if span <= 0 then return M.VGroup() end
     local n = floor(span / step)

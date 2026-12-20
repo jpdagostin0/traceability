@@ -74,7 +74,7 @@ return function(scene)
     local i = 3 * k
     return path[i + 1] + (path[i + 4] - path[i + 1]) * f, path[i + 2] + (path[i + 5] - path[i + 2]) * f
   end
-  local function now() return require('manim.shared').I.drawing and require('manim.shared').I.drawing.time or scene.time end
+  local function now() return m.frame_time(scene.time) end
   local function animals(group, index)
     return m.always_redraw(function()
       local counts = { pop_at(now()) }

@@ -206,11 +206,7 @@ function C.falling_tracing(fc, vectors, k, color, opts)
 end
 
 --- The time being drawn (or the scene's time while building).
-function C.now(scene)
-  local I = require('manim.shared').I
-  if I.drawing and I.drawing.time then return I.drawing.time end
-  return scene.time
-end
+function C.now(scene) return m.frame_time(scene.time) end
 
 --- A scene class that keeps rotating vectors: clears the scene and returns a
 --- fresh helper.

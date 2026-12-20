@@ -13,7 +13,6 @@
 -- while T1 and T3 are animated; here the three heights are simulated once
 -- over the planned moves (`Trio`), so any frame can be drawn on its own.
 local m = require 'manim'
-local shared = require 'manim.shared'
 local C = require 'parts.common'
 local H = require 'parts.heat'
 
@@ -93,10 +92,7 @@ function Trio:at(t)
   return s[#s]
 end
 
-local function now(scene)
-  local d = shared.I.drawing
-  return d and d.time or scene.time
-end
+local function now(scene) return m.frame_time(scene.time) end
 
 -- Setup --------------------------------------------------------------------
 
