@@ -203,6 +203,26 @@ const MODULES: &[(&str, &str, &str)] = &[
         "manim/faceted_surface.lua",
         include_str!("../../lua/manim/faceted_surface.lua"),
     ),
+    (
+        "manim.v_fade",
+        "manim/v_fade.lua",
+        include_str!("../../lua/manim/v_fade.lua"),
+    ),
+    (
+        "manim.glow_dot",
+        "manim/glow_dot.lua",
+        include_str!("../../lua/manim/glow_dot.lua"),
+    ),
+    (
+        "manim.complex_plane",
+        "manim/complex_plane.lua",
+        include_str!("../../lua/manim/complex_plane.lua"),
+    ),
+    (
+        "manim.spring_mass",
+        "manim/spring_mass.lua",
+        include_str!("../../lua/manim/spring_mass.lua"),
+    ),
 ];
 
 /// The path and source of built-in module `name`.

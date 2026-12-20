@@ -1390,9 +1390,23 @@ function m.Axes(opts) end
 ---@param opts? { x_range?: number[], y_range?: number[], x_length?: number, y_length?: number, axis_config?: manim.AxisOpts, background_line_style?: { stroke_color?: manim.Color, stroke_width?: number, stroke_opacity?: number }, faded_line_ratio?: integer }
 ---@return manim.NumberPlane
 function m.NumberPlane(opts) end
----@param opts? { x_range?: number[], y_range?: number[] }
----@return manim.NumberPlane
+---A number plane for complex numbers: `n2p(x, y)` and `p2n(p)` (returns
+---x, y); `add_coordinate_labels` labels the vertical axis i, 2i, -i, ...
+---@param opts? { x_range?: number[], y_range?: number[], x_length?: number, y_length?: number, width?: number, height?: number, background_line_style?: { stroke_color?: manim.Color, stroke_width?: number, stroke_opacity?: number }, faded_line_ratio?: integer }
+---@return manim.ComplexPlane
 function m.ComplexPlane(opts) end
+---@class manim.ComplexPlane: manim.NumberPlane
+local ComplexPlane = {}
+---The complex number at point `p`, as its real and imaginary parts.
+---@param p manim.Point
+---@return number, number
+function ComplexPlane:p2n(p) end
+---Labels the real axis with numbers and the imaginary one with multiples of i.
+---@param x_values? number[]
+---@param y_values? number[]
+---@param opts? { font_size?: number, buff?: number }
+---@return manim.Mobject
+function ComplexPlane:add_coordinate_labels(x_values, y_values, opts) end
 ---Level curves `f(x, y) = level` by marching squares: a group of paths,
 ---one per curve, each with its `level`.
 ---@param f fun(x: number, y: number): number
@@ -2135,5 +2149,45 @@ function m.get_det_text(matrix, determinant, opts) end
 ---@param opts? { height?: number, random_seed?: number, random_nudge_size?: number, color?: manim.Color, stroke_color?: manim.Color, fill_color?: manim.Color, fill_opacity?: number }
 ---@return manim.Mobject
 function m.Blob(opts) end
+
+---Fades in a mobject, `always_redraw` members included (manim's VFadeIn).
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.VFadeIn(mob, opts) end
+---Fades out and removes a mobject, `always_redraw` members included.
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.VFadeOut(mob, opts) end
+---Fades a mobject in and back out over the run time.
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.VFadeInThenOut(mob, opts) end
+---A dot with a soft glow (manimgl's GlowDot); `dot.core` is its centre.
+---@param point? manim.Point
+---@param opts? { color?: manim.Color, radius?: number, glow_factor?: number, core_radius?: number }
+---@return manim.Mobject
+function m.GlowDot(point, opts) end
+---@class manim.SpringMassSystem: manim.Mobject
+---@field spring manim.Mobject
+---@field mass manim.Mobject
+local SpringMassSystem = {}
+---Moves the mass to offset `x` from equilibrium, stretching the spring.
+---@param x number
+---@return manim.SpringMassSystem
+function SpringMassSystem:set_x(x) end
+---@return number
+function SpringMassSystem:get_x() end
+---A spring from a fixed point to a labelled square mass (3b1b's
+---SrpingMassSystem), drawn at offset `x0`.
+---@param opts? { x0?: number, v0?: number, k?: number, mu?: number, direction?: manim.Point, equilibrium_position?: manim.Point, equilibrium_length?: number, spring_stroke_color?: manim.Color, spring_stroke_width?: number, spring_radius?: number, n_spring_curls?: integer, mass_width?: number, mass_color?: manim.Color, mass_label?: string|false }
+---@return manim.SpringMassSystem
+function m.SpringMassSystem(opts) end
+---The motion of m x'' + mu x' + k x = force(t) from x0, v0: `f(t) -> x, v`.
+---@param opts? { x0?: number, v0?: number, k?: number, mu?: number, m?: number, force?: fun(t: number): number, dt?: number }
+---@return fun(t: number): number, number
+function m.spring_motion(opts) end
 
 return m
