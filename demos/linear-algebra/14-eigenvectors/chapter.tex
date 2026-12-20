@@ -1,6 +1,8 @@
 % Adapted from 3Blue1Brown's "Eigenvectors and eigenvalues" (Essence of
 % Linear Algebra, chapter 14; scenes in _2016/eola/chapter10.py of
-% github.com/3b1b/videos). CC BY-NC-SA 4.0, see demos/LICENSE.
+% github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes
+% and narration.vtt is the video's captions retimed onto it.
+% CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -18,6 +20,11 @@ and the factor is the eigenvalue. This chapter watches them in the plane,
 finds a rotation axis in space as an eigenvector, turns the definition into
 the equation $\det(A - \lambda I) = 0$, and shows why a basis of
 eigenvectors makes a matrix diagonal.
+
+The scene is a port of the video: its example is the matrix with columns
+$(3, 0)$ and $(1, 2)$, whose eigenvectors fill the $x$ axis (eigenvalue
+$3$) and the line through $(-1, 1)$ (eigenvalue $2$). The text below works
+a second example by hand.
 \end{abstract}
 
 \section{Vectors that stay on their line}\label{sec:stay}
@@ -33,9 +40,9 @@ dashed line through $\mathbf{w}$ (Figure~\ref{fig:off}).
 
 \begin{figure}
   \centering
-  \pview[time=7.9, width=0.85]
-  \caption{Under $A$, the vector $\mathbf{w} = (-1, 1)$ lands on $(0, -2)$,
-    off the dashed line it spanned.}
+  \pview[time=105.5, width=0.85]
+  \caption{In the video's example, the matrix with columns $(3, 0)$ and
+    $(1, 2)$ knocks the vector $(2, 1)$ off the line it spanned.}
   \label{fig:off}
 \end{figure}
 
@@ -63,9 +70,10 @@ $\lambda_2 = -1$.
 
 \begin{figure}
   \centering
-  \pview[time=16.5, width=0.85]
-  \caption{The yellow eigenvector is doubled and the pink one is reversed;
-    each dashed line is carried onto itself.}
+  \pview[time=209, width=0.85]
+  \caption{The video's example: vectors on the $x$ axis are stretched by
+    $3$, those on the line through $(-1, 1)$ by $2$; both lines are carried
+    onto themselves.}
   \label{fig:eigen}
 \end{figure}
 
@@ -83,16 +91,15 @@ which sends $\hat\imath \to \hat\jmath$, $\hat\jmath \to \hat k$ and $\hat k
 \to \hat\imath$. Applying it three times returns everything to where it
 started, and in fact it is a rotation by a third of a turn ($120^\circ$). Its
 axis is the line through $(1, 1, 1)$, because $R(1, 1, 1) = (1, 1, 1)$.
-The teal triangle with corners at the tips of the three basis vectors turns
-onto itself about that axis (Figure~\ref{fig:axis}). Describing a rotation by
+The faces of the unit cube turn with the basis vectors about that axis (Figure~\ref{fig:axis}). Describing a rotation by
 its axis and an angle is far more telling than listing nine entries, and the
 eigenvector is what supplies the axis.
 
 \begin{figure}
   \centering
-  \pview[time=29.5, width=0.85]
-  \caption{Two thirds of a turn about $(1, 1, 1)$ have passed. The yellow
-    axis is an eigenvector of $R$ with eigenvalue $1$.}
+  \pview[time=258, width=0.85]
+  \caption{A turn about $(1, 1, 1)$. The vector along the axis is an
+    eigenvector of $R$ with eigenvalue $1$.}
   \label{fig:axis}
 \end{figure}
 
@@ -159,7 +166,17 @@ their powers are computed entry by entry, so
 \begin{equation}\label{eq:power}
   A^{k} = P\begin{bmatrix} 2^{k} & 0 \\ 0 & (-1)^{k} \end{bmatrix}P^{-1},
 \end{equation}
-which turns the hundredth power of $A$ into arithmetic. A basis made of
+which turns the hundredth power of $A$ into arithmetic. The video does the
+same for its example (Figure~\ref{fig:diag}).
+
+\begin{figure}
+  \centering
+  \pview[time=940, width=0.85]
+  \caption{The change of basis matrix with columns $(1, 0)$ and $(-1, 1)$ and
+    its inverse around the video's example give the diagonal matrix of its
+    eigenvalues $3$ and $2$.}
+  \label{fig:diag}
+\end{figure} A basis made of
 eigenvectors is called an \emph{eigenbasis}; it exists when there are
 enough independent eigenvectors to span the space, which fails for the
 shear and (over the reals) for the rotation above.
