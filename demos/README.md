@@ -106,7 +106,14 @@ lists, `\pview[time=..., yaw=..., ...]` figures, which show the scene and move
 the render there when clicked, the scene macros `\ptime` and
 `\ptrack{name}`, and `\includegraphics{file}` for images in the chapter
 folder. Write in a textbook voice, in your own words: the chapters adapt the
-videos, they are not transcripts.
+videos, they are not transcripts. Chapters have no abstract (the reader
+follows the video from the first line; the cards' blurb is `meta.json`
+`summary`).
+
+Passages are tied to the scene with `\atsection{<timeline section>}` or
+`\at{<scene seconds>}` at their start, so the reader scrolls the text with
+the video; questions go in the flow with `\pgproblem{name}` and
+`\begin{exercise}`. See [Chapter text for ported videos](#chapter-text-for-ported-videos).
 
 ### `scene.lua`
 
@@ -150,14 +157,19 @@ Unroll each ring and it is almost a rectangle: its length is two pi r.
 
 Exercises are [WeBWorK](https://openwebwork.org/) problems, one per file in
 the chapter's `problems/` folder (lowercase name, digits and dashes), placed
-in `chapter.tex` with `\pgproblem{<name>}`, usually after
-`\section*{Exercises}`:
+in `chapter.tex` with `\pgproblem{<name>}` where the text has prepared the
+question (in its own paragraph, after the passage it tests), or after
+`\section*{Exercises}` at the end:
 
 ```latex
-\section*{Exercises}
-\pgproblem{lhopital-twice}
-\pgproblem{epsilon-delta-q}
+... so the total error is proportional to $dr$.
+
+\pgproblem{ring-error}
 ```
+
+A problem file the text does not place is still shown, under "More
+exercises" at the end of the chapter, and `npm test` lists it as a warning
+(not a failure) so the content passes can place it.
 
 The reader numbers them Exercise 7.1, 7.2, ... and shows answer blanks with
 a live preview, Check, Show hint, Show answer and New version (the PDF
@@ -406,6 +418,108 @@ should line up with what the narration describes). Set `"narration":
 - Long scenes: an updater that rebuilds hundreds of mobjects each frame
   (Riemann rectangles following a slider) is the usual slow frame; build
   the mobjects directly from coordinates, as `get_riemann_rectangles` does.
+
+## Chapter text for ported videos
+
+The reader shows the chapter text beside the scene and, while the scene
+plays, scrolls the text so the passage for the current moment is in view
+(marked by a bar in the left margin). The reader can scroll away (a
+"Follow video" button brings the text back), click a passage's time chip to
+play from there, and turn on "Pause at questions" (the pause icon in the
+head bar), which stops the scene where a passage ending in a question gives
+way to the next. `demos/calculus/01-essence-of-calculus` is the worked
+example. Its text follows the 17-minute video section by section: 62
+anchors, 14 figures, 5 problems and 3 exercises placed inline.
+
+### Anchors
+
+Start each passage with an anchor naming where it belongs on the scene's
+timeline:
+
+```latex
+\section{Unrolling one ring}\label{sec:unroll}
+\atsection{Straighten it out}
+
+Imagine cutting the ring along one radius ...
+
+\atsection{Approximate as a rectangle}
+Rather than work out the exact shape, treat the band as a rectangle ...
+```
+
+- `\atsection{<name>}` names a timeline section, a `scene:section(name,
+  ...)` of the scene (case and spacing are ignored). Prefer it: it survives
+  retiming the scene.
+- `\at{<seconds>}` names a scene time (not a video time), for a beat inside
+  a long section.
+- An anchor written right after `\section{...}` (and `\label`) shows in the
+  heading; elsewhere it shows as a small time chip at the start of its
+  paragraph. A passage runs from its anchor to the next one, so figures,
+  equations and questions after an anchor belong to its passage.
+- Anchors must go forwards in time, in document order, and name sections the
+  scene has: `cargo test --test demos` fails otherwise. Every section should
+  get an anchor; a section of a few seconds may share a passage with its
+  neighbour.
+- A chapter with no anchors follows its figures' times instead (coarser).
+
+### Questions
+
+- `\pgproblem{name}` (a WeBWorK problem, above) in its own paragraph right
+  after the passage that prepares it.
+- `\begin{exercise} ... \end{exercise}` for a question without answer
+  blanks (a sketch, a short argument), with optional collapsed
+  `\begin{hint}` and `\begin{solution}` inside. Exercises and problems share
+  one numbering (Exercise 1.1, 1.2, ...).
+- "Pause at questions" stops where the passage holding the question ends,
+  so put the question at the end of the passage it tests, not before the
+  explanation.
+- Aim for a question every 2-4 minutes of video; every problem file should
+  be placed (unplaced ones show at the end and are listed by `npm test` and
+  `just chapter-check`).
+
+### Figures
+
+`\pview[time=<scene seconds>, width=0.8]` shows the scene at that time.
+Pick the moment when the picture the caption describes is complete (after
+its animation, before the next one starts), inside the figure's passage
+(`just chapter-check` warns about a figure outside its passage's time span),
+and check every figure's frame on the real GPU:
+
+```sh
+cd $TMPDIR/gpu-shoot   # the shared cage, see the skill reference
+flock lock node reader-frames.mjs --port <dev port> \
+  --page '#/textbooks/<series>/<nn-slug>' --times 106,152,235 --out $TMPDIR/frames
+```
+
+Look at each PNG (the render pane with the subtitle) and make the caption say
+exactly what it shows; when a frame is mid-animation, move the time. Aim for
+a figure every 1-2 minutes of video.
+
+### Length and style
+
+- Cover every timeline section in order, in your own words: the video's
+  ideas, our prose. Use the captions only as source material; never copy or
+  closely paraphrase sentences.
+- About 150-250 words of prose per minute of video (the pilot: about 3,100
+  words for 17 minutes), plus worked examples with real numbers (checked:
+  compute them), equations numbered when referred to, and a section heading
+  every 1-3 minutes.
+- Textbook voice: definitions in `\emph`, worked examples headed
+  `\textbf{Worked example.}`, no "in this video", no narration of the scene
+  ("now the circle turns green"); say what the picture means.
+- No abstract.
+
+### `just chapter-check`
+
+```sh
+just chapter-check calculus/01-essence-of-calculus
+```
+
+prints the scene's sections (scene time, video time, length), then the text
+in document order: headings, anchors with words per passage, figures with
+their times and captions, questions; then a summary (words, anchors,
+figures per minute), problems the text does not place, sections with no
+anchor of their own, figures outside their passage, and errors (unknown
+section, anchors going backwards). Run it before and after each chapter.
 
 ## Adding a chapter
 
