@@ -57,6 +57,10 @@ return function(scene)
   local simple = m.Tex('\\int_0^\\infty e^{-t} dt', { font_size = 48, display = true }):move_to(integral)
   local anti = m.Tex('= \\big[-e^{-t}\\big]_0^\\infty', { font_size = 48, display = true }):next_to(simple, m.RIGHT)
   local rhs = m.Tex('= 0 - (-1)', { font_size = 48 }):next_to(anti, m.RIGHT)
+  -- The line starts at the integral (x = 1) as in the source, where
+  -- MathJax's wider glyphs run past the frame's right edge: slide it left.
+  local over = rhs:get_right()[1] - (m.FRAME_WIDTH / 2 - m.MED_SMALL_BUFF)
+  if over > 0 then m.VGroup(simple, anti, rhs):shift(over * m.LEFT) end
   local eq_one = m.Tex('= 1', { font_size = 60 }):next_to(area_word, m.RIGHT)
   local one = m.Tex('1', { font_size = 60 }):move_to(axes:c2p(0.35, 0.35))
   scene:play(m.FadeOut(integral), m.FadeIn(simple), m.FadeOut(slider), m.FadeOut(knob))
