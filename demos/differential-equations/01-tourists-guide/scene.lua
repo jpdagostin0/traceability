@@ -21,12 +21,13 @@ for _, part in ipairs({
   '13-set-aside-seeking-solution', '14-visualize-states', '15-introduce-vector-field',
   '16-breaking-second-order', '17-show-pendulum-phase-flow', '18-show-high-velocity-case',
   '19-tweak-mu', '20-from-ode-to-vector-field', '21-three-bodies', '22-write-phase-space',
-  '23-gleick-quote', '24-spectrum-of-starting-states', '25-ask-about-stability',
+  '23-gleick-quote', '24-spectrum-of-starting-states', '25-ask-about-stability', '26-love-example',
+  '27-love-phase-space', '28-compare-physics-to-love',
 }) do
   require('parts.' .. part)(scene)
 end
 
 -- Partial port: the video continues past here.
-scene:sync(1259)
+scene:sync(1377)
 
 scene:install()

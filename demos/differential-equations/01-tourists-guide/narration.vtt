@@ -501,8 +501,62 @@ Physical intuition for the pendulum makes the answer here kind of obvious, but h
 21:08.069 --> 21:13.500
 say if they arose in some completely different less intuitive context?
 
-21:13.785 --> 21:22.369
+21:13.767 --> 21:21.812
 We'll go over how to compute the answers to questions like this in following videos, and the intuition for the relevant computations are guided heavily by
 
-21:22.369 --> 21:28.500
+21:21.812 --> 21:28.500
 the thought of looking at small regions in space around a fixed point, and asking whether the flow tends to contract or expand.
+
+21:28.500 --> 21:32.500
+And speaking of attraction and stability, let's take a brief side-step to talk about love.
+
+21:32.500 --> 21:39.419
+The Strogatz quote that I mentioned earlier comes from a whimsical column in the New York Times on the mathematics of modelling affection,
+
+21:39.419 --> 21:43.500
+an example well worth pilfering to illustrate that we're not just talking about physics here.
+
+21:44.110 --> 21:58.584
+Imagine you've been flirting with someone, but there's been some frustrating inconsistency to how mutual your affection seems, and perhaps during a moment when you turn your attention towards physics
+
+21:58.584 --> 22:10.500
+to keep your mind off the romantic turmoil, mulling over the broken-up pendulum equations, you suddenly understand the on-again-off-again dynamics of your flirtation.
+
+22:10.826 --> 22:15.013
+You've noticed that your own affection tends to increase when your
+
+22:15.013 --> 22:21.063
+companion seems interested in you, but decrease when they seem colder. That is, the rate of change for your love is proportional to their feelings for you.
+
+22:22.500 --> 22:31.500
+But this sweetheart of yours is precisely the opposite, strangely attracted to you when you seem uninterested, but turned off once you seem too keen.
+
+22:31.500 --> 22:35.327
+The phase space for these equations looks very similar to the center part of your pendulum diagram.
+
+22:35.500 --> 22:42.921
+The two of you will go back and forth between affection and repulsion in an endless cycle.
+
+22:45.519 --> 22:51.500
+A metaphor of pendulum swings in your feelings would not just be apt, but mathematically verified.
+
+22:52.090 --> 23:02.824
+In fact, if your partner's feelings were further slowed when they feel themselves too in love, let's say out of a fear of being made vulnerable, we'd have a term matching the friction in the pendulum,
+
+23:02.824 --> 23:07.010
+and you too would be destined to an inward spiral towards mutual ambivalence.
+
+23:07.590 --> 23:08.810
+I hear wedding bells already.
+
+23:09.810 --> 23:18.929
+The point is that two very different-seeming laws of dynamics, one from physics, involving a single variable, and another from, uh, chemistry, with two variables,
+
+23:18.929 --> 23:24.670
+actually have a very similar structure, easier to recognize when you're looking at the phase diagram.
+
+23:25.390 --> 23:34.710
+Most notably, even though the equations are different, for example there's no sine function in the romance equations, the phase space exposes an underlying similarity nevertheless.
+
+23:35.730 --> 23:43.550
+In other words, you're not just studying a pendulum right now, the tactics you develop to study one case have a tendency to transfer to many others.
