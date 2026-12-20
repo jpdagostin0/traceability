@@ -142,9 +142,7 @@ $v(1) = 7$ to $v(1.25) = 8.4375$\,m/s. Replace this quarter second of motion
 by motion at one constant velocity, any value between $7$ and $8.44$. Which
 one does not matter in the end: whatever value is chosen differs from the
 true velocity on the interval by at most the change of $v$ across it, and
-that change goes to $0$ with $dt$. (The scene shows this by racing the real
-car against jerky ones: with five jumps the jerky car drifts away, with
-twenty it stays nearly level.)
+that change goes to $0$ with $dt$.
 
 For definiteness use the velocity at the \emph{left} end of each interval.
 On $[1, 1.25]$ the rectangle has height $7$ and width $0.25$, so the
@@ -218,8 +216,7 @@ theorem as given. Piecewise continuous functions with finitely many jumps are
 integrable too.
 
 \begin{example}[Left sums for the car]\label{ex:left-sums}
-With the widths the scene steps through, the left sums for $v(t) = t(8 - t)$
-are
+The left sums for $v(t) = t(8 - t)$ with ever smaller widths are
 
 \begin{tabular}{c|ccccc}
   $dt$ & $1$ & $\tfrac12$ & $\tfrac14$ & $\tfrac18$ & $\tfrac1{16}$ \\
@@ -273,7 +270,8 @@ $\frac{512}{3} - 32\,dt + \frac43 dt^2$. Hence
   \quad (dt\to 0).
 \end{equation*}
 The error is only of order $dt^2$, although each rectangle's error is of
-order $dt^2$ and there are $8/dt$ of them. The reason: on the rising half the
+order $dt^2$ and there are $8/dt$ of them, which would suggest an error of
+order $dt$. The reason: on the rising half the
 rectangles lie under the curve, on the falling half above it, and because
 $v(0) = v(8)$ the first-order errors cancel.
 \end{example}
@@ -296,9 +294,8 @@ step'', is an area under the graph of the rate.
   \item Mass $= \int \rho\,dx$, from the density of a rod.
   \item Volume of water $= \int r\,dt$, from a flow rate.
 \end{itemize}
-The construction works for any graph: the scene fills the region under
-$y = \sin x + 1$ and under the bell curve $y = e^{-x^2}$ of probability in
-the same way (Figure~\ref{fig:bell}).
+The construction works for any graph, for instance $y = \sin x + 1$ or the
+bell curve $y = e^{-x^2}$ of probability (Figure~\ref{fig:bell}).
 
 \begin{figure}
   \centering
@@ -310,8 +307,8 @@ the same way (Figure~\ref{fig:bell}).
 
 \subsection{Properties of the integral}\label{sec:properties}
 
-The following follow directly from the definition, because each holds for
-every Riemann sum and therefore for the limit. Let $f$ and $g$ be integrable
+The following properties hold for every Riemann sum and therefore for the
+limit. Let $f$ and $g$ be integrable
 on the intervals involved and $c$ a constant.
 
 \begin{theorem}[Properties of definite integrals]\label{thm:properties}
