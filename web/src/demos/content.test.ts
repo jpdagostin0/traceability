@@ -2,11 +2,12 @@
 // bundled catalogue lists exactly those folders.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it } from 'vitest';
 import seriesJson from '../../../demos/series.json';
 import { chapters, chaptersOf, checkChapter, coverChapter, findChapter, series } from './catalog';
 import { adaptedWordsPerSecond, maxWordsPerSecond, parseNarration } from '../narration/vtt';
 import { chapterMeta, license, seriesList } from './types';
+import { sourceAnchors, unplacedProblems } from '../latex/anchors';
 
 const demos = join(import.meta.dirname, '../../../demos');
 
@@ -16,6 +17,13 @@ const folders = series.flatMap((s) => {
   return readdirSync(dir)
     .filter((name) => statSync(join(dir, name)).isDirectory())
     .map((slug) => ({ series: s.id, slug, dir: join(dir, slug) }));
+});
+
+/** Problems a chapter's text does not place yet: shown at its end, listed for the content authors. */
+const unplaced: string[] = [];
+
+afterAll(() => {
+  if (unplaced.length > 0) console.warn(`Problems not placed in their chapter's text (shown at the end):\n  ${unplaced.join('\n  ')}`);
 });
 
 describe('demos', () => {
@@ -88,6 +96,19 @@ describe('demos', () => {
           expect(text.slice(0, 600), file).toContain(license.name);
         }
         expect(readFileSync(join(folder.dir, 'chapter.tex'), 'utf8')).toContain('\\begin{document}');
+      });
+
+      it('has readable video anchors and no abstract', () => {
+        const tex = readFileSync(join(folder.dir, 'chapter.tex'), 'utf8');
+        // The reader follows the video; the card's summary comes from meta.json.
+        expect(tex, 'chapter.tex').not.toContain('\\begin{abstract}');
+        const anchors = sourceAnchors(tex);
+        expect(anchors.filter((a) => a.spec === null).map((a) => `line ${a.line}: ${a.raw}`)).toEqual([]);
+        // Times written as seconds must not go backwards (sections are checked against the scene by cargo test).
+        const times = anchors.flatMap((a) => (a.spec?.time !== undefined ? [a.spec.time] : []));
+        expect(times.filter((t, i) => i > 0 && t < times[i - 1])).toEqual([]);
+        const problems = existsSync(join(folder.dir, 'problems')) ? readdirSync(join(folder.dir, 'problems')).map((f) => `problems/${f}`) : [];
+        for (const name of unplacedProblems(tex, problems)) unplaced.push(`${folder.series}/${folder.slug}: ${name}`);
       });
 
       it('has a well-formed narration, if any', () => {
