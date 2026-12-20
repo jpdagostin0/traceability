@@ -60,7 +60,7 @@ end
 
 -- The formula's scale once the 3D graph is on screen (in the top-left
 -- corner, with worked columns under it and notes in the top-right corner).
-S.TOP_SCALE = 0.55
+S.TOP_SCALE = 0.73
 
 --- Puts fixed-in-frame `col` under the corner formula, left-aligned.
 function S.under(col, formula)
@@ -76,9 +76,9 @@ function S.axes()
     axis_config = { color = m.GREY_B },
   })
   local labels = m.VGroup(
-    m.Tex('x', { font_size = 36 }):move_to({ 5.5, 0, 0 }),
-    m.Tex('y', { font_size = 36 }):move_to({ 0, 5.5, 0 }),
-    m.Tex('z', { font_size = 36 }):move_to({ 0, 0, 3.0 })
+    m.Tex('x', { font_size = 48 }):move_to({ 5.5, 0, 0 }),
+    m.Tex('y', { font_size = 48 }):move_to({ 0, 5.5, 0 }),
+    m.Tex('z', { font_size = 48 }):move_to({ 0.45, 0, 2.6 }) -- beside the tip, clear of the corner columns
   )
   return axes, labels
 end
@@ -111,7 +111,7 @@ end
 --- A short HUD line of TeX (fixed in frame).
 function S.note(...)
   local args = { ... }
-  local opts = { font_size = 34 }
+  local opts = { font_size = 45 }
   local tex = m.Tex(unpack(args)):scale(opts.font_size / 48)
   tex:fix_in_frame()
   return tex

@@ -16,14 +16,14 @@ return function(scene)
   scene:section('Evaluate at one input', { source = 42 })
   scene:clear()
   scene:set_camera_orientation(S.FLAT_VIEW)
-  local formula = S.formula({ at = { 0, 3.0, 0 }, scale = 0.62 })
+  local formula = S.formula({ at = { 0, 3.0, 0 }, scale = 0.83 })
   scene:add(formula)
   scene:wait(2)
 
   local AT = { 0, -1.5, 0 }
   local lhs = '\\vec F(' .. t('0') .. ', ' .. s('\\pi') .. ')'
   local function step(top, middle, bottom)
-    return S.column(lhs, { top, middle, bottom }, { at = AT, scale = 0.7 })
+    return S.column(lhs, { top, middle, bottom }, { at = AT, scale = 0.93 })
   end
 
   scene:section('t = 0 and s = pi', { source = 51 })
@@ -75,18 +75,18 @@ return function(scene)
   -- The output as a point in space.
   scene:section('Two along the x-axis', { source = 122 })
   local axes, labels = S.axes()
-  local corner = formula:copy():scale(S.TOP_SCALE / 0.62):to_corner(m.UL, 0.3)
-  local result = S.under(S.column(lhs, { v('2'), v('0'), v('0') }, { scale = 0.5 }), corner)
+  local corner = formula:copy():scale(S.TOP_SCALE / 0.83):to_corner(m.UL, 0.3)
+  local result = S.under(S.column(lhs, { v('2'), v('0'), v('0') }, { scale = 0.67 }), corner)
   scene:play(
     m.FadeOut(t_value), m.FadeOut(s_value),
-    formula:animate():scale(S.TOP_SCALE / 0.62):to_corner(m.UL, 0.3),
+    formula:animate():scale(S.TOP_SCALE / 0.83):to_corner(m.UL, 0.3),
     m.Transform(shown, result),
     { run_time = 1.5 })
   scene:move_camera(S.view(S.GRAPH_VIEW, { run_time = 2.5,
     added_anims = { m.Create(axes, { run_time = 2.5 }), m.FadeIn(labels) } }))
   local P = S.F(0, math.pi)
   local dot = m.Dot(P, { color = m.YELLOW, radius = 0.1 })
-  local dot_label = m.Tex('(2, 0, 0)', { font_size = 36, color = m.YELLOW }):move_to({ P[1], P[2], P[3] + 0.55 })
+  local dot_label = m.Tex('(2, 0, 0)', { font_size = 48, color = m.YELLOW }):move_to({ P[1], P[2], P[3] + 0.55 })
   scene:play(m.FadeIn(dot, { scale = 3 }), m.FadeIn(dot_label))
   scene:wait(4)
   scene:play(m.Flash(P, { color = m.YELLOW }))

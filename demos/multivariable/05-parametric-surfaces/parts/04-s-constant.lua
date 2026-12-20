@@ -37,7 +37,7 @@ return function(scene)
     v('0'),
   }
   local function column(entries)
-    return S.under(S.column(lhs, entries, { scale = 0.5 }), st.formula)
+    return S.under(S.column(lhs, entries, { scale = 0.67 }), st.formula)
   end
 
   scene:section('Keep the values of s', { source = 180 })
@@ -74,7 +74,7 @@ return function(scene)
   scene:add(mover)
   scene:play(m.Create(circle), m.ChangeValue(tt, 2 * math.pi), { run_time = 4, rate_func = m.linear })
   local radius = m.Line({ 0, 0, 0 }, { 0, 2, 0 }, { color = m.WHITE, stroke_width = 3 })
-  local radius_label = m.Tex('2', { font_size = 36 }):move_to({ -0.35, 1, 0.3 })
+  local radius_label = m.Tex('2', { font_size = 48 }):move_to({ -0.35, 1, 0.3 })
   scene:play(m.Create(radius), m.FadeIn(radius_label))
   scene:wait(5.5)
   scene:play(m.Flash(S.F(0, math.pi), { color = m.YELLOW }))
