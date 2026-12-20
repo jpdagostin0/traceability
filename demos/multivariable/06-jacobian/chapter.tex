@@ -4,6 +4,11 @@
 % _2015/ka_playgrounds/jacobian_animations.py of github.com/3b1b/videos, its
 % blackboard stretches rebuilt from the captions; narration.vtt is the
 % video's captions retimed onto it. CC BY-NC-SA 4.0, see demos/LICENSE.
+%
+% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}
+% where a section name repeats), so the reader scrolls it into view while the
+% scene plays that section. Figure times are scene seconds, checked against
+% real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -14,109 +19,214 @@
 \begin{document}
 \maketitle
 
-\section{Functions as transformations}\label{sec:motion}
-A function $f(x, y) = (f_1(x, y), f_2(x, y))$ has two inputs and two
-outputs, so its graph would live in four dimensions. Instead we draw the
-input plane and let each point move to where $f$ sends it. A grid of
-horizontal and vertical lines makes the motion visible: wherever the grid
-ends up stretched, sheared, rotated or folded, $f$ is doing that to the
-plane.
+\section{Determinants, reviewed}\label{sec:review}
+\atsection{The Jacobian determinant}
 
-The simplest case is a linear map, $f(\vec v) = A\vec v$. In the scene,
+The goal of this chapter is the \emph{Jacobian determinant} of a function
+from the plane to the plane: one number at each point that says how much
+the function stretches or squishes areas near that point. It combines two
+ideas, the determinant of a matrix and the local linearity of a smooth
+function, so we take them in turn.
+
+\atsection{Determinant review}
+Recall the determinant of a $2 \times 2$ matrix. Our example is
 \begin{equation}\label{eq:A}
-  A = \begin{bmatrix} 3 & 1 \\ 0 & 2 \end{bmatrix}
+  A = \begin{bmatrix} 3 & 1 \\ 0 & 2 \end{bmatrix}.
 \end{equation}
-sends $\hat\imath = (1, 0)$ to its first column $(3, 0)$ (green) and
-$\hat\jmath = (0, 1)$ to its second column $(1, 2)$ (red). Grid lines stay
-straight, parallel and evenly spaced, so every unit square of the grid goes
-to the same parallelogram, the one spanned by the columns
-(Figure~\ref{fig:linear}). Its area is the determinant,
-$\det A = 3 \cdot 2 - 1 \cdot 0 = 6$. Since any region is approximately a
-union of small grid squares, every area is multiplied by exactly $6$.
+
+\atsection{Multiply the diagonals}
+Multiply the entries on the main diagonal, $3 \cdot 2 = 6$, and those on
+the other diagonal, $1 \cdot 0 = 0$.
+
+\atsection{Subtract the other diagonal}
+The determinant is the first product minus the second:
+\begin{equation*}
+  \begin{vmatrix} a & b \\ c & d \end{vmatrix} = ad - bc ,
+  \qquad \det A = 3 \cdot 2 - 1 \cdot 0 = 6 .
+\end{equation*}
 
 \begin{figure}
   \centering
-  \pview[time=60, width=0.8]
+  \pview[time=44, width=0.8]
+  \caption{The determinant of $\begin{bmatrix} 3 & 1 \\ 0 & 2 \end{bmatrix}$
+    by its diagonals: $3 \cdot 2 - 1 \cdot 0 = 6$.}
+  \label{fig:review}
+\end{figure}
+
+\section{Determinants measure area}\label{sec:area}
+\atsection{The determinant scales areas}
+
+The formula $ad - bc$ has a geometric meaning, which is the one this
+chapter needs: it is the factor by which the matrix, viewed as a
+transformation of the plane, scales areas.
+
+\atsection{The matrix as a transformation}
+A matrix acts on the plane by sending each vector $\vec v$ to $A \vec v$.
+To watch it, draw a grid and move every point of the plane to its image.
+For a linear map the grid lines stay straight, parallel and evenly spaced;
+$\hat\imath = (1, 0)$ lands on the first column $(3, 0)$ and
+$\hat\jmath = (0, 1)$ on the second column $(1, 2)$.
+
+\atsection{The unit square}
+Focus on the unit square, the one with sides $\hat\imath$ and $\hat\jmath$,
+of area $1$.
+
+\atsection{How much does area stretch?}
+After the transformation it is the parallelogram spanned by the two
+columns. Because the grid stays evenly spaced, every other grid square
+becomes a copy of that same parallelogram, so whatever happens to the area
+of the unit square happens to every area.
+
+\atsection{Base 3, height 2}
+The parallelogram has a base of length $3$ along the $x$-axis and a height
+of $2$, so its area is $6$, exactly $\det A$. Any region, approximated by
+small grid squares, has its area multiplied by $6$.
+
+\begin{figure}
+  \centering
+  \pview[time=121, width=0.8]
   \caption{The linear map \eqref{eq:A}: the unit square becomes the
-    parallelogram spanned by $(3, 0)$ and $(1, 2)$, of area $6$.}
+    parallelogram spanned by $(3, 0)$ and $(1, 2)$, with base $3$, height
+    $2$ and area $6$.}
   \label{fig:linear}
 \end{figure}
 
-\section{A nonlinear example}\label{sec:nonlinear}
-Our running example is
+\begin{exercise}
+For a general matrix $\begin{bmatrix} a & b \\ 0 & d \end{bmatrix}$ with
+$a, d > 0$, explain with the base-times-height argument why the image of
+the unit square has area $ad$, whatever $b$ is. What changes if the lower
+left entry $c$ is not zero?
+\begin{hint}
+Shifting the top edge sideways (a shear) does not change a parallelogram's
+base or height.
+\end{hint}
+\begin{solution}
+The first column $(a, 0)$ is a base of length $a$ on the $x$-axis, and the
+second column $(b, d)$ puts the opposite side at height $d$; $b$ only
+slides that side sideways, so the area is $ad$. With $c \ne 0$ the base is
+tilted, and the area becomes $|ad - bc|$: the $bc$ term is the correction
+for the tilt.
+\end{solution}
+\end{exercise}
+
+\section{A nonlinear transformation}\label{sec:nonlinear}
+\atsection{A multivariable function}
+
+Now replace the matrix by a function with two inputs and two outputs, which
+we also picture as moving each point of the plane to a new place. The
+running example is
 \begin{equation}\label{eq:f}
-  f(x, y) = \big(x + \sin y,\ \ y + \sin x\big).
+  f(x, y) = \begin{bmatrix} f_1(x, y) \\ f_2(x, y) \end{bmatrix}
+  = \begin{bmatrix} x + \sin y \\ y + \sin x \end{bmatrix}.
 \end{equation}
-Each point is nudged sideways by $\sin y$ and up or down by $\sin x$, never
-by more than $1$, but the nudges vary from place to place, so the grid lines
-come out wavy (Figure~\ref{fig:warp}). For instance $f(0, 0) = (0, 0)$
-stays put while $f(-2, 1) = (-2 + \sin 1,\ 1 + \sin(-2)) \approx (-1.159,\
-0.091)$. Nothing like a single matrix describes this motion, and areas are
-clearly not scaled uniformly: some cells of the grid swell while others
-are crushed thin.
+
+\atsection{x + sin(y), y + sin(x)}
+Each point is pushed sideways by $\sin y$ and up or down by $\sin x$, never
+by more than $1$. For instance $f(0, 0) = (0, 0)$ stays put, while
+$f(-2, 1) = (-2 + \sin 1,\ 1 + \sin(-2)) \approx (-1.159,\ 0.091)$.
 
 \begin{figure}
   \centering
-  \pview[time=176, width=0.8]
-  \caption{The plane after $f(x, y) = (x + \sin y, y + \sin x)$. The
-    yellow frame follows the point $(-2, 1)$; the display in the corner
-    shows it magnified 20 times.}
+  \pview[time=155, width=0.8]
+  \caption{The function \eqref{eq:f} written as a vector of two component
+    functions, $x + \sin(y)$ and $y + \sin(x)$.}
+  \label{fig:function}
+\end{figure}
+
+\atsection{Not at all linear}
+The pushes vary from place to place, so the grid lines come out wavy:
+this is not a linear transformation, and no single matrix describes it.
+Some cells of the grid swell while others are crushed thin, so there is
+no single area factor either.
+
+\section{Local linearity}\label{sec:local}
+\atsection{Zooming in around (-2, 1)}
+
+But look closely. Mark the point $(-2, 1)$, take a small window around
+it (the outer yellow box), and watch that window magnified 20 times, in the
+display in the corner, while the transformation is applied.
+
+\atsection{Locally linear}
+Seen from afar the grid is bent; under magnification, near the image of
+$(-2, 1)$, its lines are nearly straight, nearly parallel and nearly evenly
+spaced. Zoomed in, the transformation looks linear. This is \emph{local
+linearity}, the two-dimensional version of a smooth graph looking like its
+tangent line under a microscope.
+
+\begin{figure}
+  \centering
+  \pview[time=177, width=0.8]
+  \caption{The plane after $f(x, y) = (x + \sin y, y + \sin x)$: the grid
+    is wavy, but the display in the corner, the neighbourhood of the image
+    of $(-2, 1)$ magnified 20 times, shows nearly straight, evenly spaced
+    lines and the yellow square turned into a near-parallelogram.}
   \label{fig:warp}
 \end{figure}
 
-\section{Local linearity}\label{sec:local}
-Now zoom in on the image of the point $(-2, 1)$. Around it, the scene has
-drawn a fine grid of spacing $0.03$ before the transformation, and the
-display in the corner shows the yellow frame around the point magnified
-20 times. After it, the
-fine grid is still bent when seen from afar, but under magnification its
-lines are nearly straight, nearly parallel and nearly evenly spaced: the
-neighbourhood has undergone what looks like a linear transformation. This
-is \emph{local linearity}, the two-dimensional version of a graph looking
-like its tangent line under a microscope.
-
-Which linear map? A small step $(dx, 0)$ to the right changes the output by
-about $(\partial f_1/\partial x,\ \partial f_2/\partial x)\,dx$, and a small
-step $(0, dy)$ up by $(\partial f_1/\partial y,\ \partial f_2/\partial y)\,dy$.
-So these two vectors play the roles of where $\hat\imath$ and $\hat\jmath$
-land, and they are the columns of the matrix.
-\begin{quote}
-\textbf{Definition.} The \emph{Jacobian matrix} of $f = (f_1, f_2)$ at
-$(x, y)$ is
-\[
-  J(x, y) = \begin{bmatrix}
-    \partial f_1/\partial x & \partial f_1/\partial y \\
-    \partial f_2/\partial x & \partial f_2/\partial y
-  \end{bmatrix},
-\]
-and near the point $f(\vec p + \vec h) \approx f(\vec p) + J(\vec p)\,\vec h$.
-\end{quote}
-For \eqref{eq:f},
-\begin{equation}\label{eq:J}
-  J(x, y) = \begin{bmatrix} 1 & \cos y \\ \cos x & 1 \end{bmatrix},
-  \qquad
-  J(-2, 1) \approx \begin{bmatrix} 1 & 0.540 \\ -0.416 & 1 \end{bmatrix}.
-\end{equation}
-Test the approximation with the step $\vec h = (0.1, 0.05)$: it predicts
-$f(-1.9, 1.05) \approx (-1.1585, 0.0907) + (0.1270, 0.0084) = (-1.0315,
-0.0991)$, while the exact value is $(-1.0326, 0.1037)$. The error is about
-$0.005$, small compared to the step, and it shrinks faster than the step
-does. In the scene the inner yellow square is one cell of the fine grid,
-of side $0.03$; its image is, up to that error, the parallelogram spanned
-by the columns of $J(-2, 1)$ scaled by $0.03$ (Figure~\ref{fig:zoom}).
+\atsection{The inner yellow box}
+The inner yellow box is a small square of the fine grid around the point,
+playing the part the unit square played for the matrix. After the
+transformation it is, up to a tiny error, a parallelogram.
 
 \begin{figure}
   \centering
-  \pview[time=200, width=0.8]
-  \caption{Zoomed in on $f(-2, 1)$: the fine grid looks linear, and the
-    yellow square has become a near-parallelogram spanned by the columns
-    of $J(-2, 1)$.}
+  \pview[time=193, width=0.8]
+  \caption{Before the transformation: the lines through $(-2, 1)$ highlighted
+    and, in the display, the fine grid around the point magnified 20 times
+    with the inner yellow square, one cell of that grid.}
   \label{fig:zoom}
 \end{figure}
 
-\section{The Jacobian determinant}\label{sec:det}
-A linear map scales areas by its determinant, so near a point $f$ scales
-small areas by the determinant of its Jacobian.
+\atsection{Areas barely change}
+Comparing the box before and after, its area hardly changes. So near
+$(-2, 1)$ the function behaves like a linear map with determinant a little
+above $1$; the rest of the chapter finds that map and its determinant.
+
+\section{The Jacobian matrix}\label{sec:jacobian}
+\atsection{The matrix of the zoomed-in map}
+
+Which linear map is it? A small step $(dx, 0)$ to the right changes the
+output by about
+$(\partial f_1/\partial x,\ \partial f_2/\partial x)\,dx$, and a small step
+$(0, dy)$ up changes it by about
+$(\partial f_1/\partial y,\ \partial f_2/\partial y)\,dy$. These two
+vectors play the roles of where $\hat\imath$ and $\hat\jmath$ land, so they
+are the columns of the matrix.
+
+\atsection{The Jacobian}
+\begin{quote}
+\textbf{Definition.} The \emph{Jacobian matrix} of $f = (f_1, f_2)$ at
+$(x, y)$ is
+\begin{equation}\label{eq:jacobian}
+  J(x, y) = \begin{bmatrix}
+    \partial f_1/\partial x & \partial f_1/\partial y \\
+    \partial f_2/\partial x & \partial f_2/\partial y
+  \end{bmatrix}.
+\end{equation}
+\end{quote}
+Its first column holds the partial derivatives with respect to $x$, one for
+each component of the output.
+
+\atsection{With respect to y}
+Its second column holds the partial derivatives with respect to $y$.
+
+\atsection{Close off the matrix}
+Each entry is itself a function of $x$ and $y$, so \eqref{eq:jacobian} is
+a matrix-valued function.
+
+\atsection{Evaluate at a point}
+Evaluated at a particular point it is an ordinary matrix of numbers: the
+linear map the function looks like when you zoom in there. In formulas,
+near $\vec p$,
+\begin{equation*}
+  f(\vec p + \vec h) \approx f(\vec p) + J(\vec p)\,\vec h .
+\end{equation*}
+
+\atsection{Its determinant}
+And the determinant of that matrix, the \emph{Jacobian determinant}
+$\det J(\vec p)$, is the factor by which $f$ scales small areas near
+$\vec p$.
+
 \begin{quote}
 \textbf{Result.} If $f$ has continuous partial derivatives, a small region
 of area $\Delta A$ near $\vec p$ is carried to a region of area
@@ -124,51 +234,208 @@ approximately $|\det J(\vec p)|\,\Delta A$, with relative error going to
 $0$ as the region shrinks. The sign of $\det J$ tells whether $f$ keeps
 ($+$) or reverses ($-$) orientation there.
 \end{quote}
-For our example,
-\begin{equation}\label{eq:detJ}
-  \det J(x, y) = 1 \cdot 1 - \cos y \cos x = 1 - \cos x \cos y .
-\end{equation}
-At $(-2, 1)$ this is $1 - (-0.416)(0.540) \approx 1.225$: small areas grow
-by about $22\%$. At $(0, 1)$, where the scene zooms in next, it is $1 -
-\cos 1 \approx 0.460$: areas shrink to less than half, and the yellow square
-is squashed flatter (Figure~\ref{fig:squash}), because the
-columns $(1, 1)$ and $(0.540, 1)$ of $J(0, 1)$ point in nearly the same
-direction.
 
 \begin{figure}
   \centering
-  \pview[time=499, width=0.8]
-  \caption{At $(0, 1)$ the columns of $J$ nearly line up, so the square is
-    crushed to $46\%$ of its area.}
+  \pview[time=282, width=0.8]
+  \caption{The Jacobian determinant at $(-2, 1)$: the determinant of the
+    matrix of partial derivatives of $f_1$ and $f_2$, evaluated at the
+    point.}
+  \label{fig:jacobian}
+\end{figure}
+
+\pgproblem{jacobian-square}
+
+\section{The example, worked out}\label{sec:example}
+\atsection{Our example}
+
+For \eqref{eq:f} each entry is a one-line partial derivative. In the top
+left, $\partial f_1 / \partial x$ of $x + \sin y$ is $1$.
+
+\atsection{Bottom right}
+In the bottom right, $\partial f_2 / \partial y$ of $y + \sin x$ is also
+$1$.
+
+\atsection{Cosine functions}
+The other two entries are cosines. The bottom left,
+$\partial f_2 / \partial x$ of $y + \sin x$, is $\cos x$.
+
+\atsection{cos(y)}
+The top right, $\partial f_1 / \partial y$ of $x + \sin y$, is $\cos y$.
+
+\atsection{Functions of x and y}
+So
+\begin{equation}\label{eq:J}
+  J(x, y) = \begin{bmatrix} 1 & \cos y \\ \cos x & 1 \end{bmatrix},
+\end{equation}
+a matrix whose entries depend on the point.
+
+\atsection{The determinant as a function}
+Its determinant is then a function of the point as well.
+
+\atsection{The same procedure}
+It is computed exactly as for the matrix of numbers at the start.
+
+\atsection{Take the diagonals}
+Take the two diagonals.
+
+\at{342}
+Multiply along each: $1 \cdot 1$ on the main diagonal and
+$\cos y \cos x$ on the other.
+
+\at{348}
+Subtract:
+\begin{equation}\label{eq:detJ}
+  \det J(x, y) = 1 - \cos x \cos y .
+\end{equation}
+
+\begin{figure}
+  \centering
+  \pview[time=356, width=0.8]
+  \caption{The Jacobian matrix of $f$, with entries $1$, $\cos(y)$,
+    $\cos(x)$, $1$, and its determinant $1 - \cos(x)\cos(y)$ as a function
+    of the point.}
+  \label{fig:detfunction}
+\end{figure}
+
+\atsection{Plug in (-2, 1)}
+\textbf{Worked example.} At the point the scene zoomed in on,
+$\det J(-2, 1) = 1 - \cos(-2)\cos(1)$.
+
+\atsection{cos(-2)}
+$-2$ radians is a little beyond $-\pi/2$, so its cosine is negative:
+$\cos(-2) \approx -0.42$.
+
+\atsection{cos(1)}
+And $\cos 1 \approx 0.54$.
+
+\atsection{Their product}
+Their product is about $-0.227$ (with more digits, $-0.4161 \times 0.5403
+\approx -0.2248$).
+
+\atsection{The Jacobian determinant at (-2, 1)}
+So $\det J(-2, 1) \approx 1 + 0.227 = 1.227$ with the rounded cosines, or
+$1.225$ with more digits.
+
+\atsection{Stretched by about 1.2}
+That matches the zoomed-in picture: near $(-2, 1)$, small areas grow by a
+little over $20\%$, which is why the inner box looked only slightly bigger
+after the transformation.
+
+\begin{figure}
+  \centering
+  \pview[time=426, width=0.8]
+  \caption{The determinant evaluated at $(-2, 1)$: $\cos(-2) \approx -0.42$,
+    $\cos(1) \approx 0.54$, their product about $-0.227$, so
+    $\det J(-2, 1) \approx 1.227$ (boxed).}
+  \label{fig:at-21}
+\end{figure}
+
+As a check on the linear approximation itself, take the step
+$\vec h = (0.1, 0.05)$ from $(-2, 1)$. With
+$J(-2, 1) \approx \bigl[\begin{smallmatrix} 1 & 0.540 \\ -0.416 & 1
+\end{smallmatrix}\bigr]$ it predicts $f(-1.9, 1.05) \approx (-1.1585,
+0.0907) + (0.1270, 0.0084) = (-1.0315, 0.0991)$, while the exact value is
+$(-1.0326, 0.1037)$: an error of about $0.005$, small compared with the
+step.
+
+\pgproblem{linear-approx}
+
+\section{A point where areas shrink}\label{sec:shrink}
+\atsection{Zoom in at (0, 1) instead}
+
+For contrast, move to the point $(0, 1)$.
+
+\atsection{Y still equals 1}
+The second coordinate is unchanged, so the $\cos y$ factor is still
+$\cos 1$.
+
+\atsection{cos(0) is exactly 1}
+The first is now $\cos 0$, which is exactly $1$.
+
+\atsection{The product is about 0.54}
+The product $\cos 0 \cos 1$ is therefore about $0.54$.
+
+\atsection{1 - 0.54 = 0.46}
+And
+\begin{equation*}
+  \det J(0, 1) = 1 - \cos 1 \approx 1 - 0.54 = 0.46 .
+\end{equation*}
+
+\atsection{Less than 1: areas get squished}
+A Jacobian determinant below $1$ means the function squishes small areas
+near the point, here to less than half their size.
+
+\begin{figure}
+  \centering
+  \pview[time=487, width=0.8]
+  \caption{The same computation at $(0, 1)$: $\cos(0) = 1$, so
+    $\det J(0, 1) \approx 1 - 0.54 = 0.46$, less than $1$.}
+  \label{fig:at-01}
+\end{figure}
+
+\atsection{Zooming in around (0, 1)}
+The animation confirms it: zooming in around $(0, 1)$ and applying the
+transformation, the grid again looks linear up close.
+
+\atsection{Areas contract}
+But this time the inner square shrinks. The columns of
+$J(0, 1) = \bigl[\begin{smallmatrix} 1 & 0.54 \\ 1 & 1
+\end{smallmatrix}\bigr]$, namely $(1, 1)$ and $(0.54, 1)$, point in nearly
+the same direction, so the parallelogram they span is thin.
+
+\atsection{Squished by 0.46}
+Its area is about $0.46$ of the square's.
+
+\begin{figure}
+  \centering
+  \pview[time=504, width=0.8]
+  \caption{Zoomed in on the image of $(0, 1)$: the yellow square is squashed
+    into a thin parallelogram of about $46\%$ of its area.}
   \label{fig:squash}
 \end{figure}
 
-Picture \eqref{eq:detJ} as a height over the input plane. Because $|\cos x\cos y| \le 1$, the determinant stays
-between $0$ and $2$: this $f$ never flips orientation. It reaches $2$ where
-$\cos x\cos y = -1$, such as $(\pi, 0)$, and $0$ where $\cos x \cos y = 1$,
-such as the origin, where $J(0, 0)$ has two equal columns and $f$ crushes a
-neighbourhood onto nearly a line. Along the lines $x = \pm\pi/2$ and
-$y = \pm\pi/2$ the factor is exactly $1$: there $f$ moves small regions
-without changing their area. The video works the determinant out on the
-blackboard (Figure~\ref{fig:surface}), rounding the cosines to two places,
-so it gets $1.227$ at $(-2, 1)$.
+\begin{exercise}
+For $f(x, y) = (x + \sin y,\ y + \sin x)$, where in the plane is
+$\det J = 0$, and where is it largest? Does $f$ ever reverse orientation?
+\begin{hint}
+Use \eqref{eq:detJ} and $-1 \le \cos x \cos y \le 1$.
+\end{hint}
+\begin{solution}
+$\det J = 1 - \cos x\cos y$ lies between $0$ and $2$, so $f$ never reverses
+orientation. It is $0$ where $\cos x \cos y = 1$, i.e. where $x$ and $y$
+are both even multiples of $\pi$ or both odd multiples (such as the origin
+and $(\pi, \pi)$): there $J$ has two equal columns and $f$ crushes a
+neighbourhood towards a line. It is largest, $2$, where $\cos x \cos y =
+-1$, such as $(\pi, 0)$ and $(0, \pi)$. Along the lines $x = \pm\pi/2$ and
+$y = \pm\pi/2$ it is exactly $1$.
+\end{solution}
+\end{exercise}
 
-\begin{figure}
-  \centering
-  \pview[time=358, width=0.8]
-  \caption{The area factor $\det J(x, y) = 1 - \cos x\cos y$ worked out
-    from the Jacobian matrix of $f$.}
-  \label{fig:surface}
-\end{figure}
+\section{A local area factor}\label{sec:factor}
+\atsection{A local area factor}
 
-This is the factor that will let us change variables in double integrals
-in Chapter~7: when $f$ carries a region $D$ onto a region $f(D)$, its area
-is $\iint_D |\det J|\,dA$.
+The Jacobian determinant at a point is therefore a local version of the
+determinant of a matrix: not one factor for the whole plane, but a factor
+for each small neighbourhood. At $(-2, 1)$ it is about $1.23$, at $(0, 1)$
+about $0.46$, and in between it varies continuously by \eqref{eq:detJ}.
 
-\section*{Exercises}
+\atsection{Stretch or squish a neighbourhood?}
+It answers the question: does the function stretch or squish a small
+neighbourhood of this point, and by how much? Values above $1$ stretch,
+values between $0$ and $1$ squish, and a negative value means the
+neighbourhood is also flipped over.
+
 \pgproblem{linear-area}
-\pgproblem{jacobian-square}
-\pgproblem{linear-approx}
+
+\atsection{See you next video}
+This local area factor is what lets us change variables in double
+integrals in Chapter~7: when $f$ carries a region $D$ onto a region
+$f(D)$, its area is $\iint_D |\det J|\,dA$. The most common example is
+polar coordinates, $P(r, \theta) = (r\cos\theta, r\sin\theta)$, whose
+Jacobian determinant is $r$: a small polar rectangle $\Delta r \times
+\Delta\theta$ has area about $r\,\Delta r\,\Delta\theta$.
+
 \pgproblem{polar-jacobian}
 
 \end{document}
