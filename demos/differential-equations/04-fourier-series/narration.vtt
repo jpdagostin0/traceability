@@ -1,40 +1,43 @@
 WEBVTT
 
-00:00.300 --> 00:02.800
-The step from the last chapter.
+00:05.120 --> 00:10.700
+Here, we look at the math behind an animation like this one, what's known as a complex Fourier series.
 
-00:02.900 --> 00:07.000
-Each cosine below adds one term to the yellow sum.
+00:11.240 --> 00:20.100
+Each little vector is rotating at some constant integer frequency, and when you add them together, tip to tail, the final tip draws out some shape over time.
 
-00:07.300 --> 00:11.000
-With twenty five terms, it hugs the step closely.
+00:21.220 --> 00:28.620
+By tweaking the initial size and angle of each vector, we can make it draw pretty much anything we want, and here you'll see how.
 
-00:12.200 --> 00:17.500
-Now go complex. Three arrows: one fixed, two turning in opposite directions.
+00:31.120 --> 00:36.120
+Before diving into it all, I want you to take a moment to just linger on how striking this is.
 
-00:18.200 --> 00:22.400
-With nine arrows, tip to tail, the tip roughly traces pi.
+00:37.200 --> 00:40.900
+This particular animation has 300 rotating arrows in total.
 
-00:22.700 --> 00:28.500
-Forty one arrows, each with its own length and start angle, draw it almost exactly.
+00:41.420 --> 00:44.960
+Go full screen for this if you can, the intricacy is worth it.
 
-00:31.000 --> 00:33.500
-To find each arrow, average the outline.
+00:50.440 --> 00:57.960
+Think about this, the action of each individual arrow is perhaps the simplest thing you could imagine, rotation at a steady rate.
 
-00:33.600 --> 00:37.200
-First spin the teal curve backward at speed n.
+00:58.600 --> 01:06.538
+And yet the collection of all added together is anything but simple, and the mind-boggling complexity is put into an even sharper focus the farther we
 
-00:37.300 --> 00:41.000
-The red average then lands on arrow n, in yellow.
+01:06.538 --> 01:11.480
+zoom in, revealing the contributions of the littlest, quickest, and downright frenetic arrows.
 
-00:41.100 --> 00:44.600
-Every arrow comes from one such average.
+01:12.300 --> 01:21.859
+When you consider the chaotic frenzy you're looking at, and the clockwork rigidity underlying all the motions, it's bizarre how the swarm acts with a kind of coordination to trace
 
-00:46.000 --> 00:50.500
-Back to the step, now with arrows in matching pairs.
+01:21.859 --> 01:23.400
+out some very specific shape.
 
-00:50.700 --> 00:55.200
-Each pair cancels sideways, so the tip stays on the real line.
+01:23.840 --> 01:31.080
+And unlike much of the emergent complexity you find elsewhere in nature, this is something that we have the math to describe and to control completely.
 
-00:55.400 --> 00:57.700
-Over time, it draws the step.
+01:31.660 --> 01:41.560
+Just by tuning the starting conditions, nothing more, we can make this swarm conspire in all of the right ways to draw anything you want, provided you have enough little arrows.
+
+01:42.180 --> 01:46.520
+What's even crazier is that the ultimate formula for all of this is incredibly short.
