@@ -16,8 +16,8 @@ mod chapter_text;
 
 use chapter_text::{Target, same_section, scan, word_count};
 
-/// Words of text per minute of video the guide asks for.
-const TARGET_WPM: f64 = 90.0;
+/// Words per minute of scene the guide asks for (at least).
+const TARGET_WPM: f64 = 150.0;
 
 fn project_files(root: &Path) -> Files {
     fn walk(dir: &Path, root: &Path, files: &mut Files) {
