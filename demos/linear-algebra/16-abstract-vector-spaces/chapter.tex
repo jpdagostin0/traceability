@@ -1,15 +1,19 @@
-% Adapted from 3Blue1Brown's "Abstract vector spaces" (Essence of Linear
-% Algebra, chapter 16; scenes in _2016/eola/chapter11.py of
-% github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes,
-% narrated with the video's captions. CC BY-NC-SA 4.0, see demos/LICENSE.
+% Chapter text: a textbook chapter on abstract vector spaces, read beside a
+% port of 3Blue1Brown's "Abstract vector spaces" (Essence of Linear Algebra,
+% chapter 16; scenes in _2016/eola/chapter11.py of github.com/3b1b/videos).
+% The scene (parts/) ports that file's scenes and narration.vtt is the
+% video's captions retimed onto it. The text, proofs, examples and exercises
+% are our own. CC BY-NC-SA 4.0, see demos/LICENSE.
 %
-% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}),
-% so the reader scrolls it into view while the scene plays that section. Two
-% section names occur twice on the timeline ("Another coordinate system",
-% "Scaling"); their second occurrences are anchored with \at{130} and
-% \at{443}. Figure times are scene seconds, checked on real-GPU frames.
+% Coarse video anchors: each (sub)section the video covers starts with
+% \atsection{<timeline section>}; sections the video does not cover (more
+% operators, consequences of the axioms, subspaces, common mistakes, the
+% exercise set) have none, and the reader skips them while it follows the
+% video. Figure times are scene seconds, checked against real-GPU frames
+% (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
+\usepackage{amsthm}
 
 \title{Abstract Vector Spaces}
 \author{Essence of Linear Algebra, Chapter 16}
@@ -18,126 +22,140 @@
 \begin{document}
 \maketitle
 
-\atsection{Opening quote}
-The last chapter opens with a complaint from Vladimir Arnold: axioms handed
-out without motivation, he wrote, mostly serve to keep newcomers out of a
-subject and to make it look more imposing. The chapter takes the complaint
-seriously. It ends with the axioms of a vector space, but only after showing
-the problem they solve.
+Every chapter so far has worked with vectors that were arrows in the plane or
+in space, or the columns of numbers that describe them. Yet the same
+machinery (linear combinations, linear maps, matrices, determinants,
+eigenvectors) turns up in places with no arrows at all: in calculus, where
+the derivative behaves like a matrix; in differential equations, whose
+solutions add and scale; in signal processing, where sounds are added and
+amplified. This chapter asks what all these settings share. The answer is a
+short list of rules, the axioms of a \emph{vector space}, and the point of the
+chapter is to see why such a list is the right answer rather than an
+arbitrary formality.
 
 \section{What is a vector?}\label{sec:what}
 \atsection{What are vectors?}
 
-The very first chapter asked what a vector is, and the answer then was
-deliberately double: an arrow in space, or a list of numbers, with
-coordinates as the bridge between the two. Now that the whole series is
-behind us, the question deserves another look.
+From the first chapter on, a vector in the plane has had two faces: an arrow
+from the origin, and a pair of numbers, the arrow's coordinates. Which one is
+the vector?
 
-\atsection{Arrow or list of numbers?}
-Is a two-dimensional vector fundamentally an arrow in the plane that happens
-to be described by a pair of numbers? Or is it fundamentally the pair of
-numbers, which happens to be drawn as an arrow? Or are both just faces of
-something else?
-
-\atsection{Lists of numbers in any dimension}
-The list view has clear advantages. It is precise, and it makes higher
-dimensions concrete: a four-dimensional vector is just four numbers, and a
-vector in $100$ dimensions is a list of $100$ numbers you can add and scale
-like any other.
+The list of numbers has strong advantages. It is precise, and it makes
+higher dimensions easy: a vector in four dimensions is just a quadruple
+$(x_1, x_2, x_3, x_4)$, and a vector in $100$ dimensions is a list of $100$
+numbers, added and scaled entry by entry (Figure~\ref{fig:lists}). Without
+lists, ``four-dimensional space'' is a vague geometric idea; with them it is
+the set $\mathbb{R}^4$ of all quadruples.
 
 \begin{figure}
   \centering
   \pview[time=54, width=0.8]
-  \caption{Vectors as lists: a 4D vector is four numbers, a 5D vector five,
-    a 100D vector a hundred.}
+  \caption{Vectors as lists of numbers: a four-dimensional vector is four
+    numbers, a hundred-dimensional one a hundred.}
   \label{fig:lists}
 \end{figure}
 
-\atsection{Four dimensions, vaguely}
-Without lists, ``four-dimensional space'' is a hazy geometric idea that is
-hard to talk about without gesturing; with them, it is simply the set of all
-quadruples of numbers.
-
+\subsection{Coordinates are a choice}\label{sec:choice}
 \atsection{Many coordinate systems}
-And yet anyone who uses linear algebra for long, especially after getting
-used to changing bases, comes to feel that the space is there first and the
-coordinates come after. A choice of basis vectors is a choice of language, and
-there are many languages; the same arrow has different coordinates in each.
 
-\atsection{Determinant and eigenvectors}
-The central notions of the subject do not care which language is spoken. The
-determinant is the factor by which a transformation scales areas. Eigenvectors
-are the vectors that stay on their own span.
+On the other hand, Chapter~13 showed that coordinates depend on a choice of
+basis. The same arrow has coordinates $(3, 2)$ in the standard basis and
+different coordinates in any other one; a basis is a language for describing
+vectors, and there are infinitely many languages. The things linear algebra
+cares most about do not depend on the language. The determinant of a
+transformation is the factor by which it scales areas; an eigenvector is a
+vector that stays on its own line. Both are statements about the
+transformation acting on space, and neither mentions coordinates
+(Figure~\ref{fig:invariant}).
 
 \begin{figure}
   \centering
   \pview[time=116, width=0.8]
-  \caption{A transformation's determinant (the scaled yellow area) and its
-    eigenvectors (pink lines) are properties of the transformation itself,
-    not of a coordinate system.}
+  \caption{The determinant (the factor by which the yellow area is scaled)
+    and the eigenvectors (the pink lines that stay put) belong to the
+    transformation, not to the grid used to describe it.}
   \label{fig:invariant}
 \end{figure}
 
-\atsection{Another coordinate system}
-Both are statements about space. Describe the same transformation in another
-coordinate system and the matrix changes, but the area factor and the lines
-that stay put do not.
+In matrix language, describing a transformation with matrix $A$ in the basis
+given by the columns of an invertible matrix $P$ produces the matrix
+$P^{-1}AP$ (Chapter~13). The coordinate-free nature of the determinant and of
+eigenvalues becomes a theorem.
 
-\at{130}
-Change the grid once more and the same is true. The determinant and the
-eigenvalues come out identical every time, because they belong to the
-transformation and not to the grid used to describe it.
+\begin{definition}[Similar matrices]\label{def:similar}
+Two $n\times n$ matrices $A$ and $B$ are \emph{similar} if $B = P^{-1}AP$
+for some invertible matrix $P$.
+\end{definition}
 
-\atsection{What is space?}
-So if vectors are not fundamentally lists of numbers, and their real nature
-is something spatial, we have to ask what ``space'' means here. The answer
-will not be a picture. It will be a description of what can be done with
-vectors, and the rest of the chapter builds up to it through an example far
-from arrows.
+\begin{theorem}[Invariants of a transformation]\label{thm:invariants}
+Similar matrices have the same determinant and the same characteristic
+polynomial, hence the same eigenvalues.
+\end{theorem}
 
-\section{Functions are vectors too}\label{sec:functions}
+\begin{proof}
+The determinant is multiplicative and $\det(P^{-1}) = 1/\det P$, so
+$\det(P^{-1}AP) = \det(P)^{-1}\det(A)\det(P) = \det A$. For the
+characteristic polynomial, $P^{-1}AP - \lambda I = P^{-1}(A - \lambda I)P$,
+because $P^{-1}(\lambda I)P = \lambda I$; taking determinants and using the
+first part gives $\det(P^{-1}AP - \lambda I) = \det(A - \lambda I)$ for every
+$\lambda$.
+\end{proof}
+
+\begin{example}\label{ex:similar}
+Let $A = \begin{bmatrix} 3 & 1 \\ 0 & 2 \end{bmatrix}$ and take the basis
+$(2, 1)$, $(-1, 1)$, so $P = \begin{bmatrix} 2 & -1 \\ 1 & 1 \end{bmatrix}$.
+Then
+\begin{equation*}
+  P^{-1}AP = \begin{bmatrix} 3 & 0 \\ -1 & 2 \end{bmatrix}.
+\end{equation*}
+The entries all changed, but both matrices have determinant $6$ and
+characteristic polynomial $\lambda^2 - 5\lambda + 6$, with eigenvalues $2$ and
+$3$.
+\end{example}
+
+So if the deepest facts about vectors do not depend on coordinates, the
+list of numbers cannot be what a vector \emph{is}. But the arrow cannot be
+the whole story either, as the next section shows: there are objects that
+are neither arrows nor lists and still behave exactly like vectors.
+
+\section{Functions are vectors}\label{sec:functions}
 \atsection{Other vector-ish things}
 
-The way in is through an example that is neither an arrow nor a list of
-numbers but still behaves like a vector: functions.
+Consider real-valued functions of a real variable: $f(x) = x^2$,
+$g(x) = \sin x$, $h(x) = e^{-x}$, or any graph at all. Nothing about them
+looks like an arrow. But they can be added and scaled.
 
-\atsection{Many functions}
-Consider real functions $f(x)$, $g(x)$, and so on, graphs of any shape.
-
+\subsection{Adding and scaling functions}\label{sec:pointwise}
 \atsection{Adding two functions}
-Two functions can be added, and the result is another function, $f + g$.
 
-\atsection{Output by output}
-Its value at any input, say $x = -4$, is the sum of the values of $f$ and $g$
-at that same input: $(f + g)(-4) = f(-4) + g(-4)$.
+\begin{definition}[Pointwise operations]\label{def:pointwise}
+For functions $f, g\colon \mathbb{R}\to\mathbb{R}$ and a number $c$, the sum
+$f + g$ and the multiple $cf$ are the functions
+\begin{align}
+  (f + g)(x) &= f(x) + g(x), \label{eq:add}\\
+  (cf)(x) &= c\,f(x). \label{eq:scale}
+\end{align}
+\end{definition}
 
-\atsection{At every input x}
-Stated for every input at once,
-\begin{equation}\label{eq:add}
-  (f + g)(x) = f(x) + g(x).
-\end{equation}
-In the picture, each value of $g$ is stacked on top of the value of $f$ at
-the same input, and the tops trace out the graph of $f + g$.
+To find $f + g$ at an input, say $x = -4$, add the outputs of $f$ and $g$ at
+$-4$. Doing this at every input stacks the graph of $g$ on top of the graph
+of $f$ (Figure~\ref{fig:sum}). Scaling by $c$ stretches every output by the
+same factor (Figure~\ref{fig:scale}).
 
 \begin{figure}
   \centering
   \pview[time=219, width=0.8]
   \caption{The sum $f + g$ (pink) built input by input: at each $x$ the
-    output of $g$ is stacked on the output of $f$, giving $(f + g)(x) = f(x)
-    + g(x)$.}
+    output of $g$ is stacked on the output of $f$.}
   \label{fig:sum}
 \end{figure}
 
-\atsection{Coordinate by coordinate}
-This is the rule for adding vectors coordinate by coordinate, $(x_1, y_1,
-z_1) + (x_2, y_2, z_2) = (x_1 + x_2, y_1 + y_2, z_1 + z_2)$, with one
-``coordinate'' for every input $x$, so infinitely many of them.
-
-\atsection{Scaling a function}
-A function can also be scaled by a number $c$: scale every output,
-\begin{equation}\label{eq:scale}
-  (cf)(x) = c\,f(x).
-\end{equation}
+These are the coordinate-wise rules of $\mathbb{R}^n$ in disguise. A vector
+$(v_1, \dots, v_n)$ is a function from the index set $\{1, \dots, n\}$ to
+$\mathbb{R}$, $i\mapsto v_i$, and adding vectors adds the values index by
+index. A function $f$ on $\mathbb{R}$ is the same kind of object with one
+``coordinate'' $f(x)$ for every real number $x$: infinitely many coordinates,
+added and scaled one at a time.
 
 \begin{figure}
   \centering
@@ -147,9 +165,12 @@ A function can also be scaled by a number $c$: scale every output,
   \label{fig:scale}
 \end{figure}
 
-\atsection{Scaling coordinate by coordinate}
-Again this is the coordinate-by-coordinate rule for scaling a vector, with
-infinitely many coordinates.
+\begin{example}\label{ex:pointwise}
+Let $f(x) = x^2$ and $g(x) = 3 - x$. Then $(f + g)(x) = x^2 - x + 3$, so
+$(f + g)(-4) = 16 + 7 = 23$, the sum of $f(-4) = 16$ and $g(-4) = 7$. The
+combination $2f - 5g$ is $x\mapsto 2x^2 + 5x - 15$. The zero function
+$x\mapsto 0$ plays the role of the zero vector: $f + 0 = f$ for every $f$.
+\end{example}
 
 \begin{exercise}
 Let $f(x) = x^2$ and $g(x) = 1 - x$. Compute $(f + g)(-4)$ and $(3f)(-4)$,
@@ -160,19 +181,24 @@ $2f - 3g$ sends $x$ to $2x^2 - 3(1 - x) = 2x^2 + 3x - 3$.
 \end{solution}
 \end{exercise}
 
+\subsection{Operators}\label{sec:operators}
 \atsection{Adding and scaling}
-Adding and scaling are the only things vectors really do. So the tools of
-linear algebra, first built for arrows in space (linear transformations, null
-spaces, dot products, eigenvectors), should make sense for functions as well.
 
-\atsection{Functions too}
-In particular there should be linear transformations of functions: rules
-that take in one function and give back another.
+Adding and scaling are the only operations the earlier chapters ever
+performed on vectors. So everything built from them (linear combinations,
+span, linear transformations, null spaces, eigenvectors) should make sense
+for functions too. In particular there should be transformations that take
+a function and return another function.
 
-\atsection{The derivative}
-The most familiar one comes from calculus. The derivative takes a function
-and returns a function; for example it sends $\tfrac19 x^3 - x$ to
-$\tfrac13 x^2 - 1$.
+\begin{definition}[Operator]\label{def:operator}
+A transformation whose inputs and outputs are functions is called an
+\emph{operator}.
+\end{definition}
+
+The most familiar operator is the derivative $\frac{d}{dx}$. It sends
+$\frac19 x^3 - x$ to $\frac13 x^2 - 1$ (Figure~\ref{fig:derivative}), $\sin x$
+to $\cos x$, and $e^{2x}$ to $2e^{2x}$. The word ``operator'' is the
+function-space name for ``transformation''; the idea is the same.
 
 \begin{figure}
   \centering
@@ -182,70 +208,105 @@ $\tfrac13 x^2 - 1$.
   \label{fig:derivative}
 \end{figure}
 
-\atsection{Operators}
-A transformation of functions is often called an \emph{operator}. The word is
-different; the meaning is the same.
-
-\section{What linear means}\label{sec:linear}
+\section{Linear maps}\label{sec:linear}
 \atsection{What does linear mean?}
 
-For arrows in the plane, a transformation was called linear if grid lines
-stayed parallel and evenly spaced. That description has no meaning for
-functions, so it needs replacing.
+For transformations of the plane, ``linear'' meant that grid lines stay
+parallel and evenly spaced, with the origin fixed. That description needs a
+grid, and a space of functions has no grid to look at. The replacement is
+algebraic.
 
-\atsection{Formal definition of linearity}
-The replacement is more abstract and more symbolic than the pictures of
-Chapter~3. What it buys is generality: it applies to functions just as well
-as to arrows.
+\begin{definition}[Linear map]\label{def:linear}
+Let $V$ and $W$ be sets on which addition and scaling are defined (vector
+spaces, Section~\ref{sec:axioms}). A map $L\colon V\to W$ is \emph{linear}
+if for all $\mathbf v, \mathbf w \in V$ and every number $c$,
+\begin{align}
+  L(\mathbf v + \mathbf w) &= L(\mathbf v) + L(\mathbf w)
+    &&\text{(additivity)}, \label{eq:additive}\\
+  L(c\mathbf v) &= c\,L(\mathbf v)
+    &&\text{(scaling)}. \label{eq:homog}
+\end{align}
+\end{definition}
 
-\paragraph{Definition.} A transformation $L$ is \emph{linear} if, for all
-vectors $\mathbf{v}$, $\mathbf{w}$ and every number $c$,
-\begin{equation}\label{eq:linear}
-  L(\mathbf{v} + \mathbf{w}) = L(\mathbf{v}) + L(\mathbf{w})
-  \quad\text{(additivity)},\qquad
-  L(c\mathbf{v}) = c\,L(\mathbf{v})
-  \quad\text{(scaling)}.
-\end{equation}
-
-\atsection{Additivity}
-\emph{Additivity} says: adding two vectors and then transforming the sum gives
-the same result as transforming each and adding the results.
-
-\atsection{Scaling}
-The \emph{scaling} property says the same for multiples: scaling and then
-transforming agrees with transforming and then scaling by the same number.
+Additivity says that adding two vectors and then applying $L$ gives the
+same result as applying $L$ to each and adding the results; scaling says the
+same for multiples (Figure~\ref{fig:linear}). Together: linear maps preserve
+the two operations.
 
 \begin{figure}
   \centering
   \pview[time=361, width=0.8]
-  \caption{The formal definition of linearity, additivity and scaling, over
+  \caption{The definition of linearity, additivity and scaling, written over
     a transformed plane.}
   \label{fig:linear}
 \end{figure}
 
-\atsection{Preserving addition and scaling}
-In short, linear transformations \emph{preserve} vector addition and scalar
-multiplication.
+\begin{proposition}[Linear combinations]\label{prop:combos}
+If $L$ is linear, then $L(\mathbf 0) = \mathbf 0$ and
+\begin{equation}\label{eq:combo}
+  L(c_1\mathbf v_1 + \dots + c_k\mathbf v_k)
+  = c_1L(\mathbf v_1) + \dots + c_kL(\mathbf v_k)
+\end{equation}
+for all vectors $\mathbf v_i$ and numbers $c_i$.
+\end{proposition}
+
+\begin{proof}
+By scaling with $c = 0$, $L(\mathbf 0) = L(0\,\mathbf 0) = 0\,L(\mathbf 0)
+= \mathbf 0$ (that $0\,\mathbf u = \mathbf 0$ for every vector is proved from
+the axioms in Proposition~\ref{prop:consequences}). For \eqref{eq:combo},
+induct on $k$: the case $k = 1$ is \eqref{eq:homog}, and additivity splits off
+the last term, $L(\mathbf u + c_k\mathbf v_k) = L(\mathbf u) + c_kL(\mathbf
+v_k)$ with $\mathbf u = c_1\mathbf v_1 + \dots + c_{k-1}\mathbf v_{k-1}$.
+\end{proof}
+
+\begin{example}\label{ex:which-linear}
+On functions, $L_1(f) = f(3)$ is linear (a function to numbers), since
+$(f + g)(3) = f(3) + g(3)$ and $(cf)(3) = cf(3)$. So is $L_3(f) = x\,f(x)$.
+But $L_2(f) = f + 1$ is not: it sends the zero function to the constant $1$,
+violating $L(\mathbf 0) = \mathbf 0$. Nor is $L_4(f) = f^2$: $L_4(2f) = 4f^2$,
+while $2L_4(f) = 2f^2$.
+\end{example}
 
 \pgproblem{which-linear}
 
-\atsection{Grid lines parallel and evenly spaced}
-The old picture is this definition seen in the special case of the plane:
-additivity and scaling are exactly what keeps grid lines parallel and evenly
-spaced.
+For the plane, the two pictures agree. Additivity and scaling force a line
+of evenly spaced points $\mathbf p + k\mathbf d$ to go to the evenly spaced
+points $L(\mathbf p) + kL(\mathbf d)$, which is the grid picture; conversely,
+a map that keeps grid lines parallel and evenly spaced and fixes the origin
+satisfies \eqref{eq:additive} and \eqref{eq:homog}.
 
+\subsection{A linear map is determined by a basis}\label{sec:basis-determines}
 \atsection{Determined by the basis vectors}
-The most important consequence is the one that makes matrix-vector
-multiplication work: a linear transformation is completely determined by
-where it sends the basis vectors.
 
-\atsection{Scale and add the moved basis vectors}
-Every vector is some combination of the basis vectors, and by
-\eqref{eq:linear} its image is the same combination of their images.
-\textbf{Worked example.} The matrix $\begin{bmatrix} 3 & 1 \\ 1 & 2
-\end{bmatrix}$ sends $\hat\imath$ to $(3, 1)$ and $\hat\jmath$ to $(1, 2)$, so
-it sends $(-1, 2) = -\hat\imath + 2\hat\jmath$ to $-(3, 1) + 2(1, 2) = (-1,
-3)$.
+The consequence of linearity that made matrices possible holds in any
+setting.
+
+\begin{theorem}\label{thm:determined}
+Let $\mathbf b_1, \dots, \mathbf b_n$ be a basis of $V$ and let
+$\mathbf w_1, \dots, \mathbf w_n$ be any vectors of $W$. There is exactly one
+linear map $L\colon V\to W$ with $L(\mathbf b_j) = \mathbf w_j$ for every $j$,
+namely
+\begin{equation*}
+  L(c_1\mathbf b_1 + \dots + c_n\mathbf b_n) = c_1\mathbf w_1 + \dots + c_n\mathbf w_n .
+\end{equation*}
+\end{theorem}
+
+\begin{proof}
+Uniqueness: every $\mathbf v\in V$ is a combination $\sum c_j\mathbf b_j$, and
+by \eqref{eq:combo} any linear $L$ with $L(\mathbf b_j) = \mathbf w_j$ sends it
+to $\sum c_j\mathbf w_j$. Existence: the coefficients $c_j$ of $\mathbf v$ are
+unique (that is what a basis means), so the formula defines a map; the
+coefficients of $\mathbf v + \mathbf v'$ are $c_j + c'_j$ and those of
+$a\mathbf v$ are $ac_j$, so the map is additive and scales.
+\end{proof}
+
+\begin{example}\label{ex:matrix-combo}
+The matrix $\begin{bmatrix} 3 & 1 \\ 1 & 2 \end{bmatrix}$ sends
+$\hat\imath$ to $(3, 1)$ and $\hat\jmath$ to $(1, 2)$. So it sends
+$(-1, 2) = -\hat\imath + 2\hat\jmath$ to $-(3, 1) + 2(1, 2) = (-1, 3)$
+(Figure~\ref{fig:combination}): the same combination of the moved basis
+vectors.
+\end{example}
 
 \begin{figure}
   \centering
@@ -256,94 +317,154 @@ it sends $(-1, 2) = -\hat\imath + 2\hat\jmath$ to $-(3, 1) + 2(1, 2) = (-1,
   \label{fig:combination}
 \end{figure}
 
+\subsection{The derivative is linear}\label{sec:d-linear}
 \atsection{The derivative is linear}
-This is as true for functions as for arrows. Calculus students use the
-linearity of the derivative constantly, usually without calling it that.
 
-\atsection{Derivative is linear}
-``The derivative of a sum is the sum of the derivatives'' is additivity:
-$\tfrac{d}{dx}(x^3 + x^2) = \tfrac{d}{dx}x^3 + \tfrac{d}{dx}x^2$. Either way
-the answer is $3x^2 + 2x$: differentiating the sum directly agrees with
-differentiating the two pieces and adding. Nothing about this is special to
-these two functions, which is exactly what it means for an operator to be
-additive.
+\begin{theorem}[Linearity of the derivative]\label{thm:d-linear}
+On the differentiable functions, $\frac{d}{dx}$ is linear:
+\begin{equation*}
+  (f + g)' = f' + g', \qquad (cf)' = c\,f'.
+\end{equation*}
+\end{theorem}
 
-\at{443}
-``Constants come out of a derivative'' is scaling: $\tfrac{d}{dx}(4x^3) =
-4\tfrac{d}{dx}x^3$.
+\begin{proof}
+Write $\Delta f = f(x + h) - f(x)$. Then $\Delta(f + g) = \Delta f + \Delta g$
+and $\Delta(cf) = c\,\Delta f$, because the operations are pointwise. Divide
+by $h$ and let $h\to 0$: the limit of a sum is the sum of the limits and
+constants come out of limits.
+\end{proof}
+
+Every calculus student uses this daily, usually without the name. ``The
+derivative of a sum is the sum of the derivatives'' is additivity:
+$\frac{d}{dx}(x^3 + x^2) = 3x^2 + 2x$, whether the sum is differentiated
+directly or term by term. ``Constants come out'' is scaling:
+$\frac{d}{dx}(4x^3) = 4\cdot 3x^2 = 12x^2$ (Figure~\ref{fig:dlinear}).
 
 \begin{figure}
   \centering
   \pview[time=450, width=0.8]
-  \caption{The derivative is linear: additivity, and the scaling property
-    $\tfrac{d}{dx}(4x^3) = 4\tfrac{d}{dx}(x^3)$.}
+  \caption{The scaling property $L(c\vec v) = cL(\vec v)$ in calculus
+    clothing: $\tfrac{d}{dx}(4x^3) = 4\tfrac{d}{dx}(x^3)$.}
   \label{fig:dlinear}
 \end{figure}
 
-\section{The derivative as a matrix}\label{sec:matrix}
+\subsection{More linear operators}\label{sec:more-operators}
+
+Many operations of calculus and analysis are linear maps. Each claim below
+follows from \eqref{eq:add} and \eqref{eq:scale} in one line.
+\begin{itemize}
+  \item Integration from $0$: $J(f)(x) = \int_0^x f(t)\,dt$, by linearity of
+    the integral.
+  \item Evaluation at a point: $f\mapsto f(a)$, a linear map to $\mathbb{R}$.
+  \item Multiplication by a fixed function: $f\mapsto x f(x)$, or
+    $f\mapsto e^x f(x)$.
+  \item Shifting: $S_h(f)(x) = f(x + h)$.
+  \item Any combination of these: $f\mapsto f'' + 3f' - 2f$, the left side of
+    a linear differential equation.
+\end{itemize}
+Not linear: $f\mapsto f + 1$, $f\mapsto f^2$, $f\mapsto \sin(f)$,
+$f\mapsto |f(0)|$.
+
+\section{Bases, coordinates and matrices}\label{sec:matrix}
 \atsection{The derivative as a matrix?}
 
-To press the parallel home, describe the derivative by a matrix. Spaces of
-functions tend to be infinite-dimensional, which makes this a little
-delicate, but it works.
+Matrices describe linear maps once bases are chosen. To see the derivative
+as a matrix, we need a space of functions with a basis. Spaces of functions
+tend to be infinite-dimensional, so we start with the polynomials.
 
-\atsection{All polynomials}
-Restrict attention to polynomials, such as $x^2 + 3x + 5$ or $4x^7 - 5x^2$.
-Each one has finitely many terms, but the space contains polynomials of every
-degree.
-
+\subsection{Polynomials and the basis of powers}\label{sec:polys}
 \atsection{Choosing a basis}
-Coordinates need a basis. Polynomials are already written as sums of scaled
-powers of $x$, so the powers of $x$ are the natural choice.
 
-\atsection{Basis functions}
-The basis functions are
+\begin{definition}[Span, independence, basis, dimension]\label{def:basis}
+In a vector space $V$, the \emph{span} of $\mathbf v_1, \dots, \mathbf v_k$ is
+the set of their linear combinations. The vectors are \emph{linearly
+independent} if $c_1\mathbf v_1 + \dots + c_k\mathbf v_k = \mathbf 0$ only for
+$c_1 = \dots = c_k = 0$. A \emph{basis} is a linearly independent set whose
+span is $V$ (for infinite sets, ``combination'' always means a combination of
+finitely many members). If $V$ has a basis of $n$ vectors, every basis has $n$
+vectors, and $n$ is the \emph{dimension} of $V$; if no finite set spans $V$,
+it is \emph{infinite-dimensional}.
+\end{definition}
+
+Let $\mathcal P$ be the set of all polynomials, such as $x^2 + 3x + 5$ or
+$4x^7 - 5x^2$, and $\mathcal P_n$ the polynomials of degree at most $n$.
+Polynomials are already written as combinations of powers of $x$, so the
+natural basis is
 \begin{equation}\label{eq:basis}
-  b_0(x) = 1, \quad b_1(x) = x, \quad b_2(x) = x^2, \quad b_3(x) = x^3,
-  \quad \ldots
+  b_k(x) = x^k \qquad (k = 0, 1, 2, \ldots),
 \end{equation}
-They play the part that $\hat\imath$, $\hat\jmath$ and $\hat k$ played for
-arrows.
+that is $1, x, x^2, x^3, \ldots$
+(Figure~\ref{fig:basis}). These functions play the part that
+$\hat\imath$, $\hat\jmath$, $\hat k$ played for arrows.
 
 \begin{figure}
   \centering
   \pview[time=522, width=0.8]
-  \caption{The space of all polynomials with its basis functions $b_0 = 1$,
-    $b_1 = x$, $b_2 = x^2$, $b_3 = x^3$, \ldots; $x^2 + 3x + 5$ is already a
-    combination of them.}
+  \caption{The space of all polynomials with its basis functions
+    $b_0 = 1$, $b_1 = x$, $b_2 = x^2$, $b_3 = x^3$, \ldots}
   \label{fig:basis}
 \end{figure}
 
-\atsection{Arbitrarily large degree}
-Since degrees are unbounded, there are infinitely many basis functions, and a
-polynomial treated as a vector has infinitely many coordinates.
+\begin{proposition}\label{prop:powers}
+The powers $1, x, x^2, \dots, x^n$ are linearly independent. Hence
+$\mathcal P_n$ has dimension $n + 1$, and $\mathcal P$ is
+infinite-dimensional.
+\end{proposition}
 
-\atsection{Coordinates of a polynomial}
-The polynomial $x^2 + 3x + 5$ is $5b_0 + 3b_1 + 1b_2$, so its coordinates
-are $(5, 3, 1, 0, 0, \ldots)$, followed by zeros forever.
+\begin{proof}
+Suppose $p(x) = c_0 + c_1x + \dots + c_nx^n$ is the zero function. Setting
+$x = 0$ gives $c_0 = 0$. Differentiating $k$ times and setting $x = 0$ gives
+$k!\,c_k = 0$, so every $c_k = 0$. The powers span $\mathcal P_n$ by
+definition, so they are a basis of $n + 1$ vectors. Finally, finitely many
+polynomials have a largest degree $d$, and their combinations never reach
+$x^{d+1}$; so no finite set spans $\mathcal P$.
+\end{proof}
+
+The coordinates of a polynomial in this basis are its coefficients, constant
+term first. The polynomial $x^2 + 3x + 5 = 5b_0 + 3b_1 + 1b_2$ has coordinates
+$(5, 3, 1, 0, 0, \ldots)$ (Figure~\ref{fig:coords}), and $4x^7 - 5x^2$ has
+coordinates $(0, 0, -5, 0, 0, 0, 0, 4, 0, \ldots)$. Since the degrees are
+unbounded, a polynomial has infinitely many coordinates, but only finitely
+many of them are nonzero.
 
 \begin{figure}
   \centering
   \pview[time=560, width=0.8]
-  \caption{The coordinates of $x^2 + 3x + 5$ in the basis of powers: $(5, 3,
-    1, 0, 0, \ldots)$.}
+  \caption{The coordinates of $x^2 + 3x + 5$ in the basis of powers:
+    $(5, 3, 1, 0, 0, \ldots)$.}
   \label{fig:coords}
 \end{figure}
 
-\atsection{4x^7 - 5x^2}
-Likewise $4x^7 - 5x^2$ has coordinates $(0, 0, -5, 0, 0, 0, 0, 4, 0,
-\ldots)$.
-
-\atsection{Finitely many nonzero coordinates}
-Every polynomial has finitely many terms, so its coordinates are a finite
-string of numbers followed by an infinite tail of zeros.
-
+\subsection{The matrix of a linear map}\label{sec:matrix-of}
 \atsection{The derivative matrix}
-In this basis the derivative is an infinite matrix, zero everywhere except
-for the positive integers $1, 2, 3, \ldots$ running along the diagonal just
-above the main one:
+
+\begin{definition}[Matrix of a linear map]\label{def:matrix-of}
+Let $L\colon V\to W$ be linear, $\mathbf b_1, \dots, \mathbf b_n$ a basis of
+$V$ and $\mathbf c_1, \dots, \mathbf c_m$ a basis of $W$. The \emph{matrix of
+$L$} in these bases is the $m\times n$ matrix $[L]$ whose $j$-th column holds
+the coordinates of $L(\mathbf b_j)$ in the basis $\mathbf c_1, \dots,
+\mathbf c_m$.
+\end{definition}
+
+\begin{theorem}\label{thm:matrix-acts}
+For every $\mathbf v\in V$, the coordinates of $L(\mathbf v)$ are $[L]$ times
+the coordinates of $\mathbf v$: $[L(\mathbf v)] = [L]\,[\mathbf v]$.
+\end{theorem}
+
+\begin{proof}
+If $\mathbf v = \sum_j v_j\mathbf b_j$, then
+$L(\mathbf v) = \sum_j v_jL(\mathbf b_j)$ by \eqref{eq:combo}. Taking
+coordinates (itself a linear operation), $[L(\mathbf v)] = \sum_j
+v_j[L(\mathbf b_j)]$: the combination of the columns of $[L]$ with weights
+$v_j$, which is $[L][\mathbf v]$.
+\end{proof}
+
+For the derivative on polynomials, $\frac{d}{dx}x^k = kx^{k-1}$, so column
+$k$ (counting from $0$) has the single entry $k$ in row $k - 1$. The matrix
+is zero except for $1, 2, 3, \ldots$ on the diagonal just above the main one
+(Figure~\ref{fig:dmatrix}):
 \begin{equation}\label{eq:Dinf}
-  \frac{d}{dx} = \begin{bmatrix}
+  \frac{d}{dx} \longleftrightarrow \begin{bmatrix}
     0 & 1 & 0 & 0 & \cdots \\
     0 & 0 & 2 & 0 & \cdots \\
     0 & 0 & 0 & 3 & \cdots \\
@@ -351,6 +472,8 @@ above the main one:
     \vdots & \vdots & \vdots & \vdots & \ddots
   \end{bmatrix}.
 \end{equation}
+The matrix is infinite, but every coordinate list has finitely many nonzero
+entries, so each entry of a product is a finite sum.
 
 \begin{figure}
   \centering
@@ -361,44 +484,27 @@ above the main one:
   \label{fig:dmatrix}
 \end{figure}
 
-\atsection{Watch it in action}
-The quickest way to believe it is to use it.
-
-\atsection{x^3 + 5x^2 + 4x + 5}
-Take $x^3 + 5x^2 + 4x + 5$, with coordinates $(5, 4, 5, 1, 0, \ldots)$, and
-multiply the matrix by that column.
-
-\atsection{Coordinate 1 of the result}
-The first row meets the column in only one nonzero product, $1 \cdot 4$, so
-the constant term of the result is $4$: the derivative of $4x$.
-
-\atsection{Coordinate 2 of the result}
-The second row gives $2 \cdot 5 = 10$, the coefficient of $x$: the
-derivative of $5x^2$ is $10x$.
-
-\atsection{Coordinate 3 of the result}
-The third row gives $3 \cdot 1 = 3$, from $x^3 \mapsto 3x^2$, and every later
-row gives $0$. The product is $(4, 10, 3, 0, \ldots)$, the coordinates of
-$3x^2 + 10x + 4$, which is indeed the derivative.
+\begin{example}\label{ex:d-acts}
+The polynomial $x^3 + 5x^2 + 4x + 5$ has coordinates $(5, 4, 5, 1, 0,
+\ldots)$. Row $1$ of \eqref{eq:Dinf} meets this column in one nonzero
+product, $1\cdot 4$; row $2$ gives $2\cdot 5 = 10$; row $3$ gives $3\cdot 1 =
+3$; later rows give $0$. The product $(4, 10, 3, 0, \ldots)$ is the coordinate
+list of $3x^2 + 10x + 4$, which is the derivative (Figure~\ref{fig:product}).
+\end{example}
 
 \begin{figure}
   \centering
   \pview[time=665, width=0.8]
   \caption{The derivative matrix times $(5, 4, 5, 1, 0, \ldots)$, the
-    coordinates of $x^3 + 5x^2 + 4x + 5$, gives $(1 \cdot 4, 2 \cdot 5, 3 \cdot
-    1, 0, \ldots)$, the coordinates of $3x^2 + 10x + 4$.}
+    coordinates of $x^3 + 5x^2 + 4x + 5$, gives $(1 \cdot 4, 2 \cdot 5,
+    3 \cdot 1, 0, \ldots)$, the coordinates of $3x^2 + 10x + 4$.}
   \label{fig:product}
 \end{figure}
 
-\atsection{Pause and ponder}
-Linearity is what makes this possible, and it also says how to build the
-matrix: differentiate each basis function and write the coordinates of the
-result as a column. Since $\tfrac{d}{dx}x^k = kx^{k-1}$, column $k$ has the
-single entry $k$ in row $k - 1$.
-
-\textbf{Worked example.} On polynomials of degree at most $3$ this gives a
-$4 \times 4$ matrix:
-\begin{equation}\label{eq:D}
+\begin{example}\label{ex:D3}
+On $\mathcal P_3$, with basis $1, x, x^2, x^3$, the derivative has the
+$4\times 4$ matrix
+\begin{equation*}
   D = \begin{bmatrix}
     0 & 1 & 0 & 0 \\
     0 & 0 & 2 & 0 \\
@@ -408,27 +514,68 @@ $4 \times 4$ matrix:
   \qquad
   D\begin{bmatrix} 2 \\ 1 \\ 3 \\ -1 \end{bmatrix}
   = \begin{bmatrix} 1 \\ 6 \\ -3 \\ 0 \end{bmatrix},
-\end{equation}
-which says that $p(x) = 2 + x + 3x^2 - x^3$ has derivative $1 + 6x - 3x^2$.
-Matrix facts become calculus facts: the column of zeros means the constants
-are sent to zero, which is why antiderivatives are only defined up to a
-constant, and $D^4 = 0$ says that the fourth derivative of a cubic vanishes.
+\end{equation*}
+which says that $2 + x + 3x^2 - x^3$ has derivative $1 + 6x - 3x^2$. Matrix
+facts become calculus facts. The first column is zero: constants
+differentiate to $0$, so the null space of $D$ is the constants, which is
+why antiderivatives are determined only up to a constant. The last row is
+zero: no cubic differentiates to something with an $x^3$ term, so the column
+space is $\mathcal P_2$. The rank--nullity count $3 + 1 = 4$ is the
+dimension of $\mathcal P_3$. And $D^4 = 0$: the fourth derivative of a cubic
+vanishes.
+\end{example}
 
 \pgproblem{derivative-matrix}
 
+\subsection{Composition is matrix multiplication}\label{sec:compose}
 \atsection{Members of the same family}
-So multiplying a matrix by a vector and differentiating a function, which
-look like entirely different operations, are two members of one family. Even
-composition carries over: differentiating twice is multiplying by the matrix
-twice, so the second derivative has the matrix $D^2$.
+
+Matrix--vector multiplication and differentiation look like unrelated
+operations; Theorem~\ref{thm:matrix-acts} says they are two members of one
+family. The correspondence also respects composition.
+
+\begin{theorem}\label{thm:compose}
+If $T\colon U\to V$ and $S\colon V\to W$ are linear, so is $S\circ T$, and in
+fixed bases of $U$, $V$, $W$,
+\begin{equation*}
+  [S\circ T] = [S]\,[T].
+\end{equation*}
+\end{theorem}
+
+\begin{proof}
+Linearity of $S\circ T$: $S(T(\mathbf u + \mathbf u')) = S(T\mathbf u +
+T\mathbf u') = S(T\mathbf u) + S(T\mathbf u')$, and likewise for multiples. By
+Theorem~\ref{thm:matrix-acts} applied twice, $[S(T\mathbf u)] = [S][T\mathbf
+u] = [S][T][\mathbf u]$ for every $\mathbf u$. Taking $\mathbf u$ to be the
+basis vectors shows the columns of $[S\circ T]$ and of $[S][T]$ agree.
+\end{proof}
+
+In particular the second derivative has the matrix $D^2$, the third $D^3$,
+and so on.
 
 \pgproblem{second-derivative-matrix}
 
+\subsection{A dictionary}\label{sec:dictionary}
 \atsection{Inner products, eigenfunctions}
-Most ideas of the series carry over to functions, sometimes under a new name.
-Linear transformations become \emph{linear operators}, the dot product
-becomes an \emph{inner product}, and eigenvectors become
-\emph{eigenfunctions}: functions that an operator only scales.
+
+Most of linear algebra carries over to functions, often under a new name
+(Figure~\ref{fig:names}).
+\begin{itemize}
+  \item Linear transformations become \emph{linear operators}.
+  \item The dot product becomes an \emph{inner product}, for example
+    $\langle f, g\rangle = \int_{-\pi}^{\pi} f(x)g(x)\,dx$, which is
+    symmetric, linear in each argument and positive, like the dot product
+    of Chapter~9. With it, $\sin$ and $\cos$ are orthogonal:
+    $\int_{-\pi}^{\pi} \sin x\cos x\,dx = 0$.
+  \item Eigenvectors become \emph{eigenfunctions}: nonzero $f$ with
+    $L(f) = \lambda f$. Every exponential is an eigenfunction of the
+    derivative, $\frac{d}{dx}e^{\lambda x} = \lambda e^{\lambda x}$, and
+    $\sin(kx)$ is an eigenfunction of $\frac{d^2}{dx^2}$ with eigenvalue
+    $-k^2$.
+  \item The null space of an operator is the set of solutions of a
+    homogeneous equation: the null space of $f\mapsto f'' + f$ is the set of
+    solutions of $y'' + y = 0$.
+\end{itemize}
 
 \begin{figure}
   \centering
@@ -448,71 +595,89 @@ of $f'$ and $f$ for a polynomial $f$.
 \begin{solution}
 $\tfrac{d}{dx}e^{3x} = 3e^{3x}$, so $e^{3x}$ is an eigenfunction with
 eigenvalue $3$; in general $e^{\lambda x}$ has eigenvalue $\lambda$. For a
-nonzero polynomial $f$ of degree $n \ge 1$, $f'$ has degree $n - 1$, so
-$f' = \lambda f$ forces $\lambda = 0$ and then $f' = 0$, a contradiction. So
-the only polynomial eigenfunctions are the nonzero constants, with eigenvalue
-$0$: in \eqref{eq:D} only the first basis vector is sent to a multiple of
-itself.
+polynomial $f$ of degree $n \ge 1$, $f'$ has degree $n - 1$, so $f' =
+\lambda f$ forces $\lambda = 0$ and then $f' = 0$, which contradicts
+$n \ge 1$. So the only polynomial eigenfunctions are the nonzero constants,
+with eigenvalue $0$: in the matrix $D$ of Example~\ref{ex:D3} only the first
+basis vector is sent to a multiple of itself.
 \end{solution}
 \end{exercise}
 
-\section{Vector spaces and their axioms}\label{sec:axioms}
-\atsection{Back to the question}
+\subsection{More operators as matrices}\label{sec:more-matrices}
 
-Back to the question of what a vector is.
+The recipe of Definition~\ref{def:matrix-of} applies to every operator of
+Section~\ref{sec:more-operators}, and between spaces of different
+dimensions.
 
-\atsection{Vector spaces}
-Mathematics is full of vector-ish things: arrows, lists of numbers,
-functions, and whatever else someone defines with a reasonable notion of
-adding and scaling. Collections like these are called \emph{vector spaces}.
+\begin{example}[Integration]\label{ex:integration}
+Let $J\colon\mathcal P_2\to\mathcal P_3$, $J(p)(x) = \int_0^x p(t)\,dt$. It
+sends $1\mapsto x$, $x\mapsto\frac12x^2$, $x^2\mapsto\frac13x^3$, so in the
+bases of powers
+\begin{equation*}
+  [J] = \begin{bmatrix}
+    0 & 0 & 0 \\
+    1 & 0 & 0 \\
+    0 & \tfrac12 & 0 \\
+    0 & 0 & \tfrac13
+  \end{bmatrix}.
+\end{equation*}
+With $D\colon\mathcal P_3\to\mathcal P_2$ the $3\times 4$ derivative
+matrix, $DJ = I_3$ (differentiating an integral gives the function back),
+but $JD$ is the $4\times 4$ diagonal matrix with entries $0, 1, 1, 1$:
+integrating a derivative loses the constant term, $J(p') = p - p(0)$. Both
+halves of the fundamental theorem of calculus are visible in the matrices.
+\end{example}
 
-\atsection{The tools of linear algebra}
-For any of them, all the tools of linear algebra (linear transformations,
-null spaces, eigenvectors, dot products) should apply. A few examples beyond
-arrows: the polynomials of degree at most $3$, a four-dimensional space with
-basis $1, x, x^2, x^3$; all real functions, an infinite-dimensional one; and
-the solutions of the differential equation $y'' + y = 0$, which add and scale
-into other solutions and form a two-dimensional space with basis $\sin x$,
-$\cos x$.
+\begin{example}[Multiplication by $x$]\label{ex:times-x}
+$M\colon\mathcal P_2\to\mathcal P_3$, $M(p)(x) = xp(x)$, shifts coordinates
+down: its matrix has $1$s just below the main diagonal, and
+$M(5 - x + 2x^2)$ has coordinates $(0, 5, -1, 2)$, that is
+$5x - x^2 + 2x^3$.
+\end{example}
 
 \pgproblem{shift-matrix}
 
-\atsection{You as a mathematician}
-Imagine developing linear algebra yourself. You want every definition and
-theorem to apply to all vector-ish things at once, not just to the one
-example you had in mind; does $A\mathbf{v} = \lambda\mathbf{v}$, or $\det(A
-- \lambda I) = 0$, make sense for functions too?
+\section{Vector spaces}\label{sec:axioms}
+\atsection{Back to the question}
 
-\atsection{Y'all's crazy vector spaces}
-But you cannot think in advance about every strange kind of vector space
-other people might invent.
+Arrows, lists of numbers, functions, polynomials, the solutions of
+$y'' + y = 0$: mathematics is full of collections with a reasonable notion of
+adding and scaling. All the tools of linear algebra (linear maps, null
+spaces, bases, determinants, eigenvectors) should apply to every one of them.
+If you were developing the theory, you would want each definition and
+theorem to cover all these cases at once, including cases other people will
+invent later that you cannot foresee. The way to do that is to list the rules
+that addition and scaling must obey, and to use nothing else.
 
-\atsection{Rules for addition and scaling}
-Instead you write down a list of rules that vector addition and scaling must
-obey.
-
+\subsection{The axioms}\label{sec:the-axioms}
 \atsection{Axioms}
-These rules are the \emph{axioms} of a vector space. The modern theory uses
-eight:
 
-\paragraph{Definition.} A \emph{vector space} is a set $V$ with an addition
-$\mathbf{u} + \mathbf{v}$ and a scaling $a\mathbf{v}$ by numbers, such that
-for all $\mathbf{u}, \mathbf{v}, \mathbf{w}$ in $V$ and numbers $a, b$:
+\begin{definition}[Vector space]\label{def:vector-space}
+A \emph{vector space} (over $\mathbb{R}$) is a set $V$, whose elements are
+called vectors, with an addition that assigns to $\mathbf u, \mathbf v\in V$
+a vector $\mathbf u + \mathbf v\in V$ and a scaling that assigns to a number
+$a$ and $\mathbf v\in V$ a vector $a\mathbf v\in V$, such that for all
+$\mathbf u, \mathbf v, \mathbf w\in V$ and numbers $a, b$:
 \begin{enumerate}
-  \item $\mathbf{u} + (\mathbf{v} + \mathbf{w}) = (\mathbf{u} + \mathbf{v}) +
-    \mathbf{w}$;
-  \item $\mathbf{v} + \mathbf{w} = \mathbf{w} + \mathbf{v}$;
-  \item there is a zero vector $\mathbf{0}$ with $\mathbf{0} + \mathbf{v} =
-    \mathbf{v}$ for all $\mathbf{v}$;
-  \item every $\mathbf{v}$ has a vector $-\mathbf{v}$ with $\mathbf{v} +
-    (-\mathbf{v}) = \mathbf{0}$;
-  \item $a(b\mathbf{v}) = (ab)\mathbf{v}$;
-  \item $1\mathbf{v} = \mathbf{v}$;
-  \item $a(\mathbf{v} + \mathbf{w}) = a\mathbf{v} + a\mathbf{w}$;
-  \item $(a + b)\mathbf{v} = a\mathbf{v} + b\mathbf{v}$.
+  \item $\mathbf u + (\mathbf v + \mathbf w) = (\mathbf u + \mathbf v) +
+    \mathbf w$;
+  \item $\mathbf v + \mathbf w = \mathbf w + \mathbf v$;
+  \item there is a vector $\mathbf 0$ with $\mathbf 0 + \mathbf v = \mathbf v$
+    for all $\mathbf v$;
+  \item every $\mathbf v$ has a vector $-\mathbf v$ with
+    $\mathbf v + (-\mathbf v) = \mathbf 0$;
+  \item $a(b\mathbf v) = (ab)\mathbf v$;
+  \item $1\mathbf v = \mathbf v$;
+  \item $a(\mathbf v + \mathbf w) = a\mathbf v + a\mathbf w$;
+  \item $(a + b)\mathbf v = a\mathbf v + b\mathbf v$.
 \end{enumerate}
-Read them as a checklist that addition and scaling behave the way you would
-expect.
+\end{definition}
+
+The rules are a checklist that addition and scaling behave as they do for
+arrows (Figure~\ref{fig:axioms}). Note what the definition does not say: it
+never says what a vector is. The results apply to anything that passes the
+checklist; replacing $\mathbb{R}$ by $\mathbb{C}$ gives complex vector
+spaces, used in quantum mechanics.
 
 \begin{figure}
   \centering
@@ -522,6 +687,32 @@ expect.
   \label{fig:axioms}
 \end{figure}
 
+\begin{example}[Vector spaces]\label{ex:spaces}
+Each of these, with the evident addition and scaling, satisfies the axioms.
+\begin{enumerate}
+  \item $\mathbb{R}^n$, with entry-wise operations: dimension $n$.
+  \item The $m\times n$ matrices, added and scaled entry by entry:
+    dimension $mn$, with a basis of matrices having one entry $1$ and the
+    rest $0$.
+  \item All functions $\mathbb{R}\to\mathbb{R}$, with the pointwise
+    operations \eqref{eq:add}, \eqref{eq:scale}; the zero vector is the zero
+    function and $-f$ is $x\mapsto -f(x)$. Infinite-dimensional.
+  \item The polynomials $\mathcal P$ and $\mathcal P_n$; the continuous
+    functions on an interval; the differentiable functions.
+  \item The solutions of $y'' + y = 0$: if $y_1$ and $y_2$ solve it, so does
+    $c_1y_1 + c_2y_2$. Every solution is $c_1\cos x + c_2\sin x$ (a fact
+    from the theory of differential equations), so this space has dimension
+    $2$ with basis $\cos$, $\sin$.
+\end{enumerate}
+\end{example}
+
+\begin{example}[Not vector spaces]\label{ex:nonspaces}
+The polynomials of degree exactly $3$ fail: $(x^3 + 1) + (-x^3 + x) = x + 1$
+has degree $1$, so addition leaves the set, and there is no zero vector in
+it. The functions with $f(0) = 1$ fail for the same reasons. The vectors
+$(x, y)$ with $x \ge 0$ fail axiom~4: $(1, 0)$ has no negative in the set.
+\end{example}
+
 \begin{exercise}
 Do the functions $f$ with $f(0) = 1$ form a vector space under the usual
 addition and scaling? Do the functions with $f(0) = 0$?
@@ -530,14 +721,24 @@ The first set does not: if $f(0) = g(0) = 1$ then $(f + g)(0) = 2$, so sums
 leave the set, and the zero function is not in it. The second set does: sums
 and multiples of functions vanishing at $0$ still vanish there, the zero
 function belongs to it, and the eight rules hold because they hold for all
-functions.
+functions (Theorem~\ref{thm:subspace}).
 \end{solution}
 \end{exercise}
 
+\pgproblem{degree-exactly-three}
+
+\subsection{Working from the axioms}\label{sec:working}
 \atsection{An interface}
-The axioms are not laws of nature. They are an interface between the person
-proving theorems and everyone who wants to use them in a new kind of vector
-space.
+
+The axioms are not laws of nature discovered about arrows. They are an
+interface between two groups of people (Figure~\ref{fig:interface}). Someone
+who invents a new kind of vector (functions, sequences, polynomials, or
+something stranger) only has to check eight rules, and then every theorem of
+linear algebra is theirs to use. Someone who proves theorems never has to
+think about any particular kind of vector, as long as each proof uses
+nothing but the axioms. This is why textbooks define a linear map by
+additivity and scaling rather than by grid lines: the grid picture is the
+better first intuition, but it describes only one vector space.
 
 \begin{figure}
   \centering
@@ -547,54 +748,319 @@ space.
   \label{fig:interface}
 \end{figure}
 
-\atsection{A vector space of pi creatures}
-Someone who defines a strange vector space (say, of pi creatures, with some
-rule for adding and scaling them) only has to check the eight rules before
-using every result of linear algebra.
+Here is what working from the axioms looks like. Facts that are obvious for
+arrows have to be derived, and the derivations then hold in every vector
+space at once.
 
-\pgproblem{degree-exactly-three}
+\begin{proposition}[First consequences of the axioms]\label{prop:consequences}
+In every vector space:
+\begin{enumerate}
+  \item the zero vector is unique, and each $\mathbf v$ has only one negative;
+  \item $0\mathbf v = \mathbf 0$ for every vector $\mathbf v$;
+  \item $a\mathbf 0 = \mathbf 0$ for every number $a$;
+  \item $(-1)\mathbf v = -\mathbf v$.
+\end{enumerate}
+\end{proposition}
 
-\atsection{Working abstractly}
-And the person proving results never has to think about pi creatures. It is
-enough to prove each result from the axioms alone; then it applies to any
-vector space, including ones nobody had imagined. This is why results are
-stated abstractly, in terms of the axioms, rather than for arrows or for
-functions.
+\begin{proof}
+(1) If $\mathbf 0$ and $\mathbf 0'$ both satisfy axiom~3, then
+$\mathbf 0' = \mathbf 0 + \mathbf 0' = \mathbf 0' + \mathbf 0 = \mathbf 0$
+(axioms~3, 2, 3). If $\mathbf v + \mathbf w = \mathbf 0$ and
+$\mathbf v + \mathbf w' = \mathbf 0$, then
+$\mathbf w = \mathbf w + (\mathbf v + \mathbf w') = (\mathbf w + \mathbf v)
++ \mathbf w' = \mathbf 0 + \mathbf w' = \mathbf w'$ (axioms~3, 1, 2, 3).
 
-\atsection{Textbooks are abstract}
-It is also why nearly every textbook defines a linear transformation by
-additivity and scaling instead of by grid lines staying parallel and evenly
-spaced. The grid picture is more intuitive and, for a first encounter,
-more helpful, but it only describes one kind of vector space.
+(2) By axiom~8, $0\mathbf v = (0 + 0)\mathbf v = 0\mathbf v + 0\mathbf v$.
+Adding $-(0\mathbf v)$ to both sides and using axioms~1, 4 and 3 leaves
+$\mathbf 0 = 0\mathbf v$.
 
+(3) The same argument with axiom~7: $a\mathbf 0 = a(\mathbf 0 + \mathbf 0)
+= a\mathbf 0 + a\mathbf 0$.
+
+(4) By axioms~6 and 8 and part (2),
+$\mathbf v + (-1)\mathbf v = 1\mathbf v + (-1)\mathbf v = (1 - 1)\mathbf v
+= \mathbf 0$, so $(-1)\mathbf v$ is a negative of $\mathbf v$, and by (1) it is
+the negative.
+\end{proof}
+
+None of these steps mentions arrows, functions or coordinates. A proof like
+this is written once and holds for polynomials, matrices, solutions of
+differential equations and any space defined in the future.
+
+\subsection{Subspaces}\label{sec:subspaces}
+
+Most vector spaces met in practice sit inside a larger one, and then only two
+of the axioms need checking.
+
+\begin{definition}[Subspace]\label{def:subspace}
+A \emph{subspace} of a vector space $V$ is a nonempty subset $W\subseteq V$
+that is \emph{closed} under addition and scaling: $\mathbf v + \mathbf w\in W$
+and $a\mathbf v\in W$ whenever $\mathbf v, \mathbf w\in W$.
+\end{definition}
+
+\begin{theorem}[Subspace test]\label{thm:subspace}
+A subspace of $V$, with the operations of $V$, is a vector space.
+\end{theorem}
+
+\begin{proof}
+Closure makes the operations land in $W$. Axioms~1, 2 and 5--8 are equations
+between vectors of $V$, so they hold in $W$ because they hold in $V$. For
+axiom~3, pick any $\mathbf v\in W$; then $\mathbf 0 = 0\mathbf v\in W$ by
+Proposition~\ref{prop:consequences}(2) and closure. For axiom~4,
+$-\mathbf v = (-1)\mathbf v\in W$ by part (4).
+\end{proof}
+
+\begin{example}\label{ex:subspaces}
+\begin{enumerate}
+  \item $\mathcal P_n$ is a subspace of $\mathcal P$, which is a subspace of
+    the space of all functions.
+  \item The null space of any linear map $L\colon V\to W$,
+    $\{\mathbf v : L(\mathbf v) = \mathbf 0\}$, is a subspace of $V$, and its
+    image is a subspace of $W$: if $L\mathbf v = L\mathbf w = \mathbf 0$, then
+    $L(\mathbf v + \mathbf w) = \mathbf 0$ and $L(a\mathbf v) = \mathbf 0$.
+    So the solutions of $y'' + y = 0$ form a vector space because they are the
+    null space of $f\mapsto f'' + f$.
+  \item $\{p\in\mathcal P_2 : p(1) = 0\}$ is a subspace (the null space of
+    evaluation at $1$), with basis $x - 1$, $x^2 - 1$ and dimension $2$.
+  \item The line $y = 2x + 1$ in $\mathbb{R}^2$ is not a subspace: it misses
+    the origin.
+\end{enumerate}
+\end{example}
+
+\subsection{So what is a vector?}\label{sec:so-what}
 \atsection{So what are vectors?}
-So the mathematician's answer to ``what is a vector?'' is to decline the
-question. In the modern theory the form vectors take does not matter. Arrows,
-lists of numbers, functions, pi creatures: anything will do, as long as
-adding and scaling follow the rules.
 
-\atsection{What is 3?}
-Compare the question ``what is the number $3$?'' Whenever $3$ shows up
-concretely, it counts some triple of things, but mathematics treats it as an
-abstraction of all triples, so that one idea covers them all. Vectors have
-many embodiments too, and the notion of a vector space abstracts them into a
-single idea.
+The modern answer to the question this chapter began with is to decline it.
+A vector is an element of a vector space; what form it takes (arrow, list,
+function, polynomial) does not matter, as long as addition and scaling obey
+the axioms. Compare the question ``what is the number $3$?'' Every time $3$
+appears concretely it counts some particular triple of things, and the number
+itself is the abstraction that covers all triples at once; nobody asks which
+triple is the real $3$. A vector space abstracts the many embodiments of
+vectors in the same way.
 
-\atsection{Think concretely}
-Still, the best way to begin is concrete: arrows in the plane, rooted at the
-origin, that you can see and move.
+That abstraction has a price: definitions stated in terms of axioms are
+harder to picture. The way to pay it is to keep a concrete model in mind,
+arrows in the plane, and to check each abstract statement against it. The
+gain is generality: everything learned about arrows applies to every space
+that satisfies the rules.
 
-\atsection{The price of generality}
-Abstractness is the price of generality. The tools learned on arrows apply
-far more widely, and that is the reason textbooks and lectures phrase them,
-well, abstractly.
+\section{Common mistakes}\label{sec:mistakes}
 
+\begin{remark}
+\emph{Forgetting closure.} A set of functions or polynomials is a vector
+space only if sums and multiples stay in the set. ``Degree exactly $n$'' and
+``$f(0) = 1$'' fail; ``degree at most $n$'' and ``$f(0) = 0$'' pass. The
+quickest test: is the zero vector in the set?
+\end{remark}
+
+\begin{remark}
+\emph{Confusing linear with affine.} A map $f\mapsto L(f) + g$ with a fixed
+nonzero $g$ is not linear, even though its graph-like formula looks
+``linear''. Likewise the solutions of $y'' + y = 1$ do not form a vector
+space; they are one particular solution plus the null space of
+$f\mapsto f'' + f$.
+\end{remark}
+
+\begin{remark}
+\emph{Off-by-one dimensions.} $\mathcal P_n$ has dimension $n + 1$, not $n$:
+the constant $1$ is a basis vector. When writing the matrix of an operator,
+list the basis in a fixed order (here constant term first) and keep to it,
+or the columns come out permuted.
+\end{remark}
+
+\begin{remark}
+\emph{Assuming the zero vector is the number $0$.} In an unusual vector space
+the zero vector can look like anything (in the first Challenge exercise it
+is the number $1$). Only the axioms say what it does.
+\end{remark}
+
+\section{Summary}\label{sec:summary}
 \atsection{That's a wrap}
-That ends the series. If the chapters made sense, you have the intuitions on
-which the rest of linear algebra is built. Fluency comes only from working
-problems, but with the right pictures in mind that work goes much faster.
 
-\atsection{Good luck}
-Good luck with your further study.
+\begin{itemize}
+  \item A \emph{vector space} is a set with an addition and a scaling that
+    obey eight axioms. Arrows, $\mathbb{R}^n$, matrices, polynomials and
+    functions are all vector spaces; what a vector \emph{is} does not matter.
+  \item A map is \emph{linear} if $L(\mathbf v + \mathbf w) = L\mathbf v +
+    L\mathbf w$ and $L(c\mathbf v) = cL\mathbf v$. The derivative, integration
+    and evaluation at a point are linear operators on functions.
+  \item A linear map is determined by what it does to a basis. In chosen bases
+    it has a matrix, whose $j$-th column is the coordinates of the image of
+    the $j$-th basis vector; composition is matrix multiplication.
+  \item In the basis $1, x, x^2, \ldots$ the derivative has $1, 2, 3, \ldots$
+    just above the diagonal; $\mathcal P_n$ has dimension $n + 1$ and
+    $\mathcal P$ is infinite-dimensional.
+  \item Dot products, eigenvectors and null spaces become inner products,
+    eigenfunctions ($e^{\lambda x}$ for $\frac{d}{dx}$) and solution sets of
+    homogeneous equations.
+  \item Results proved from the axioms alone (Proposition~\ref{prop:consequences},
+    the subspace test) hold in every vector space at once.
+\end{itemize}
+
+\section{Looking ahead}\label{sec:ahead}
+
+The next chapter puts this point of view to work. The differential equation
+$\mathbf x'(t) = A\mathbf x(t)$ is solved by the \emph{matrix exponential}
+$e^{tA}$, defined by the same power series as $e^x$; the second Challenge
+exercise below shows that the derivative, viewed as a matrix, has an
+exponential too.
+
+\section*{Exercises}
+
+\subsection*{Basic}
+
+\begin{exercise}
+Find the coordinates of $p(x) = 3 - 2x + 7x^3$ in the basis $1, x, x^2, x^3$,
+and use the matrix $D$ of Example~\ref{ex:D3} to find $p'$.
+\begin{solution}
+$[p] = (3, -2, 0, 7)$ and $D[p] = (-2, 0, 21, 0)$, so $p'(x) = -2 + 21x^2$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Which of these maps are linear? (a) $T(p) = p(0) + p'(1)$ on polynomials;
+(b) $T(f)(x) = f(x) + x$; (c) $T(f)(x) = f(x^2)$; (d) $T(A) = \det A$ on
+$2\times 2$ matrices.
+\begin{solution}
+(a) Linear: evaluation and differentiation are linear, and so are their sums.
+(b) Not linear: $T(0) = x \ne 0$. (c) Linear: $(f + g)(x^2) = f(x^2) +
+g(x^2)$ and $(cf)(x^2) = cf(x^2)$. (d) Not linear: $\det(2I) = 4 \ne 2\det I$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Is $\{p\in\mathcal P_2 : p(1) = 0\}$ a subspace of $\mathcal P_2$? Is
+$\{(x, y)\in\mathbb{R}^2 : xy = 0\}$ a subspace of $\mathbb{R}^2$?
+\begin{solution}
+The first is: if $p(1) = q(1) = 0$ then $(p + q)(1) = 0$ and $(cp)(1) = 0$.
+The second is not: $(1, 0)$ and $(0, 1)$ are in it, but their sum $(1, 1)$
+is not.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Write the matrix of $T(p) = p' + p$ on $\mathcal P_2$ in the basis
+$1, x, x^2$, and use it to compute $T(x^2 - 3)$.
+\begin{solution}
+$T(1) = 1$, $T(x) = 1 + x$, $T(x^2) = 2x + x^2$, so
+$[T] = \begin{bmatrix} 1 & 1 & 0 \\ 0 & 1 & 2 \\ 0 & 0 & 1 \end{bmatrix}$.
+The coordinates of $x^2 - 3$ are $(-3, 0, 1)$, and $[T](-3, 0, 1) = (-3, 2, 1)$:
+$T(x^2 - 3) = x^2 + 2x - 3$, which matches $2x + (x^2 - 3)$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Conceptual}
+
+\begin{exercise}
+Show that the trace, $\operatorname{tr}\begin{bmatrix} a & b \\ c & d
+\end{bmatrix} = a + d$, is a linear map from the space of $2\times 2$
+matrices to $\mathbb{R}$. Give its $1\times 4$ matrix in the basis of
+matrices with a single entry $1$ (in the order $a, b, c, d$).
+\begin{solution}
+The trace of a sum is the sum of the traces, and $\operatorname{tr}(cA) =
+c\operatorname{tr}A$, entry by entry. The basis matrices have traces $1, 0,
+0, 1$, so the matrix is $\begin{bmatrix} 1 & 0 & 0 & 1\end{bmatrix}$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Find the eigenvalues and eigenvectors of the matrix $D$ of
+Example~\ref{ex:D3}. Is $D$ diagonalisable? What does the answer say about
+the derivative on cubics?
+\begin{hint}
+$D$ is upper triangular.
+\end{hint}
+\begin{solution}
+The characteristic polynomial is $\lambda^4$, so the only eigenvalue is $0$,
+and the eigenvectors are the null space of $D$, the multiples of
+$(1, 0, 0, 0)$: the constants. One independent eigenvector in a
+four-dimensional space is too few for an eigenbasis, so $D$ is not
+diagonalisable. In calculus terms, the only polynomials the derivative
+merely rescales are the constants, as the exercise in
+Section~\ref{sec:dictionary} found.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Do the solutions of $y'' + y = 1$ form a vector space? Show that the
+difference of two solutions solves $y'' + y = 0$, and describe all solutions.
+\begin{solution}
+No: the zero function is not a solution ($0 + 0 \ne 1$). If $y_1$ and $y_2$
+solve it, then $(y_1 - y_2)'' + (y_1 - y_2) = 1 - 1 = 0$. The constant $1$ is
+one solution, so every solution is $1 + c_1\cos x + c_2\sin x$: a particular
+solution plus the null space of $f\mapsto f'' + f$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+With the inner product $\langle f, g\rangle = \int_{-\pi}^{\pi}
+f(x)g(x)\,dx$, show that $\sin x$ and $\sin 2x$ are orthogonal and compute
+the length $\|\sin\| = \sqrt{\langle\sin, \sin\rangle}$.
+\begin{hint}
+$\sin a\sin b = \frac12\bigl(\cos(a - b) - \cos(a + b)\bigr)$ and
+$\sin^2 x = \frac12(1 - \cos 2x)$.
+\end{hint}
+\begin{solution}
+$\int_{-\pi}^{\pi}\sin x\sin 2x\,dx = \frac12\int_{-\pi}^{\pi}(\cos x -
+\cos 3x)\,dx = 0$, since each cosine integrates to $0$ over a whole number of
+periods. $\int_{-\pi}^{\pi}\sin^2 x\,dx = \frac12\cdot 2\pi = \pi$, so
+$\|\sin\| = \sqrt{\pi}$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Challenge}
+
+\begin{exercise}
+Let $V$ be the positive real numbers with the ``addition''
+$x\oplus y = xy$ and the ``scaling'' $c\odot x = x^c$. Show that $V$ is a
+vector space. What is its zero vector? The negative of $x$? Show that
+$\ln\colon V\to\mathbb{R}$ is a linear map with a linear inverse, and
+conclude that $V$ has dimension $1$.
+\begin{solution}
+Each axiom becomes a law of exponents: $x(yz) = (xy)z$, $xy = yx$,
+$1\cdot x = x$ (so the zero vector is the number $1$), $x\cdot x^{-1} = 1$ (the
+negative of $x$ is $1/x$), $(x^b)^a = x^{ab}$, $x^1 = x$, $(xy)^a = x^ay^a$,
+$x^{a+b} = x^ax^b$. The logarithm turns $\oplus$ into $+$ and $\odot$ into
+multiplication: $\ln(xy) = \ln x + \ln y$, $\ln(x^c) = c\ln x$; its inverse
+$\exp$ is linear for the same reason. So $V$ is a copy of $\mathbb{R}$, with
+basis the single vector $e$ (every $x = (\ln x)\odot e$).
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Let $S(p)(x) = p(x + 1)$ on $\mathcal P_3$. Find its matrix in the basis
+$1, x, x^2, x^3$, and verify that $[S] = I + D + \tfrac12D^2 + \tfrac16D^3$
+with $D$ from Example~\ref{ex:D3}. Explain the identity with Taylor's
+formula. (Chapter~17 writes the right side as $e^D$.)
+\begin{solution}
+The images $1$, $x + 1$, $x^2 + 2x + 1$, $x^3 + 3x^2 + 3x + 1$ give
+$[S] = \begin{bmatrix} 1 & 1 & 1 & 1 \\ 0 & 1 & 2 & 3 \\ 0 & 0 & 1 & 3 \\
+0 & 0 & 0 & 1\end{bmatrix}$. With $D^2$ having entries $2$ and $6$ above
+the second diagonal and $D^3$ a single $6$ in the corner, $I + D + \frac12D^2
++ \frac16D^3$ is the same matrix. Taylor's formula for a cubic is exact:
+$p(x + 1) = p(x) + p'(x) + \frac12p''(x) + \frac16p'''(x)$, and the higher
+derivatives vanish, so the series $\sum D^k/k!$ stops.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Show that $e^x$, $e^{2x}$, $e^{3x}$ are linearly independent functions.
+More generally, show that eigenvectors of one linear operator with distinct
+eigenvalues are linearly independent, in any vector space.
+\begin{hint}
+If $c_1e^x + c_2e^{2x} + c_3e^{3x} = 0$, apply $\frac{d}{dx} - 1$ to kill
+the first term.
+\end{hint}
+\begin{solution}
+Suppose $c_1e^x + c_2e^{2x} + c_3e^{3x} = 0$. Applying $\frac{d}{dx} - 1$
+gives $c_2e^{2x} + 2c_3e^{3x} = 0$; applying $\frac{d}{dx} - 2$ gives
+$c_3e^{3x} = 0$, so $c_3 = 0$, then $c_2 = 0$, then $c_1 = 0$. In general, if
+$L\mathbf v_i = \lambda_i\mathbf v_i$ with distinct $\lambda_i$ and $\sum
+c_i\mathbf v_i = \mathbf 0$, applying $\prod_{i \ne k}(L - \lambda_i)$ leaves
+$c_k\prod_{i\ne k}(\lambda_k - \lambda_i)\mathbf v_k = \mathbf 0$, so
+$c_k = 0$ for each $k$. Only linearity and the axioms were used.
+\end{solution}
+\end{exercise}
 
 \end{document}
