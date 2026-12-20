@@ -17,7 +17,7 @@ B.Y = m.RED_C
 
 --- Display-style TeX in `color`.
 function B.tex(s, color, size)
-  return m.Tex(s, { display = true, color = color, font_size = size or 44 })
+  return m.Tex(s, { display = true, color = color, font_size = size or 59 })
 end
 
 --- Writes mobjects onto the board (1.5 s by default).
@@ -32,7 +32,7 @@ end
 function B.matrix(rows, opts)
   opts = opts or {}
   return m.Matrix(rows, {
-    element_to_mobject_config = { display = true, font_size = opts.font_size or 44 },
+    element_to_mobject_config = { display = true, font_size = opts.font_size or 59 },
     h_buff = opts.h_buff or 1.6, v_buff = opts.v_buff or 1.1,
     element_alignment_corner = m.ORIGIN,
   })

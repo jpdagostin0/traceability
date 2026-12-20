@@ -34,7 +34,7 @@ function B.row(items, opts)
   for _, item in ipairs(items) do
     local tex, color = item, nil
     if type(item) == 'table' then tex, color = item[1], item[2] end
-    group:add(m.Tex(tex, { display = true, font_size = opts.font_size or 36, color = color or m.WHITE }))
+    group:add(m.Tex(tex, { display = true, font_size = opts.font_size or 48, color = color or m.WHITE }))
   end
   group:arrange(m.RIGHT, opts.buff or 0.15)
   return group
@@ -66,12 +66,12 @@ end
 --- Builds the picture: number line t, the xy plane with the path, the
 --- number line of outputs f, and their labels. Fields go into `b`.
 function B.build(b)
-  b.formula = B.chain_rule(36)
+  b.formula = B.chain_rule(48)
   b.formula:move_to({ 0, 4.4, 0 })
 
   b.t_line = m.NumberLine({ x_range = { 0, 1.6, 0.4 }, length = 2.0, color = m.GREY_B })
   b.t_line:move_to({ -3.9, 1.4, 0 })
-  b.t_label = m.Tex('t', { color = B.T_COLOR, font_size = 40 }):next_to(b.t_line, m.UP, 0.2, m.LEFT)
+  b.t_label = m.Tex('t', { color = B.T_COLOR, font_size = 53 }):next_to(b.t_line, m.UP, 0.2, m.LEFT)
 
   b.plane = m.NumberPlane({
     x_range = { -0.5, 2, 0.5 }, y_range = { -0.5, 1.5, 0.5 }, x_length = 2.75, y_length = 2.2,
@@ -79,7 +79,7 @@ function B.build(b)
     axis_config = { stroke_width = 2, color = m.GREY_A },
   })
   b.plane:move_to({ 0, 2.1, 0 })
-  b.plane_label = m.Tex('xy', { font_size = 30, color = m.GREY_A }):next_to(b.plane, m.UP, 0.1)
+  b.plane_label = m.Tex('xy', { font_size = 40, color = m.GREY_A }):next_to(b.plane, m.UP, 0.1)
     :align_to(b.plane, m.RIGHT)
   local pts = {}
   for k = 0, 64 do
@@ -90,17 +90,17 @@ function B.build(b)
 
   b.f_line = m.NumberLine({ x_range = { -0.2, 1.4, 0.2 }, length = 2.0, color = m.GREY_B })
   b.f_line:move_to({ 3.9, 1.4, 0 })
-  b.f_label = m.Tex('f', { color = B.F_COLOR, font_size = 40 }):next_to(b.f_line, m.UP, 0.2, m.RIGHT)
+  b.f_label = m.Tex('f', { color = B.F_COLOR, font_size = 53 }):next_to(b.f_line, m.UP, 0.2, m.RIGHT)
 
   b.xy_arrow = m.CurvedArrow(b.t_line:get_right() + m.vec(0, 0.35, 0), b.plane:get_left() + m.vec(-0.1, 0.4, 0),
     { angle = -math.pi / 3, color = m.GREY_A, stroke_width = 3, tip_length = 0.2 })
   b.xy_labels = m.VGroup(
-    m.Tex('x(t)', { font_size = 30, color = B.X_COLOR }),
-    m.Tex('y(t)', { font_size = 30, color = B.Y_COLOR })
+    m.Tex('x(t)', { font_size = 40, color = B.X_COLOR }),
+    m.Tex('y(t)', { font_size = 40, color = B.Y_COLOR })
   ):arrange(m.DOWN, 0.08):next_to(b.xy_arrow, m.UP, 0.1)
   b.f_arrow = m.CurvedArrow(b.plane:get_right() + m.vec(0.1, 0.4, 0), b.f_line:get_left() + m.vec(0, 0.35, 0),
     { angle = -math.pi / 3, color = m.GREY_A, stroke_width = 3, tip_length = 0.2 })
-  b.f_arrow_label = m.Tex('f(x, y)', { font_size = 30, color = B.F_COLOR }):next_to(b.f_arrow, m.UP, 0.1)
+  b.f_arrow_label = m.Tex('f(x, y)', { font_size = 40, color = B.F_COLOR }):next_to(b.f_arrow, m.UP, 0.1)
 
   b.t_dot = m.Dot(b.t_line:n2p(B.T0), { color = B.T_COLOR })
   b.xy_dot = m.Dot(b.plane:c2p(B.X0, B.Y0), { color = m.WHITE })

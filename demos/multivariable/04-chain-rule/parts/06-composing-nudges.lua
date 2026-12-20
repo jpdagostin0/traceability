@@ -12,7 +12,7 @@ local B = require 'parts.board'
 
 --- A node of the network: the variable with a white box around it.
 local function node(tex, color, point)
-  local label = m.Tex(tex, { font_size = 44, color = color }):move_to(point)
+  local label = m.Tex(tex, { font_size = 59, color = color }):move_to(point)
   local box = m.Rectangle({ width = 0.8, height = 0.8, color = m.WHITE, stroke_width = 2 }):move_to(point)
   return m.VGroup(label, box)
 end
@@ -45,7 +45,7 @@ return function(scene, b)
 
   -- show_four_derivatives: each edge's factor.
   local function on_edge(tex, color, line, dir)
-    return m.Tex(tex, { display = true, font_size = 30, color = color }):next_to(line:get_center(), dir, 0.12)
+    return m.Tex(tex, { display = true, font_size = 40, color = color }):next_to(line:get_center(), dir, 0.12)
   end
   local derivs = m.VGroup(
     on_edge(B.DXDT_TEX, B.X_COLOR, tx, m.UL), on_edge(B.DYDT_TEX, B.Y_COLOR, ty, m.DL),

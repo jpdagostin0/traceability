@@ -15,7 +15,7 @@ return function(scene)
   scene:clear()
   scene:set_camera_orientation(S.FLAT_VIEW)
 
-  local formula = S.formula({ at = { 0, 0.8, 0 }, scale = 0.72 })
+  local formula = S.formula({ at = { 0, 0.8, 0 }, scale = 0.96 })
   scene:play(m.Write(formula, { run_time = 2 }))
 
   scene:section('Two coordinates in', { source = 2 })

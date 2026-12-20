@@ -128,10 +128,14 @@ return function(scene)
 
   -- MysteryConstant, the overlay naming C.
   scene:section('The mystery constant', { source = 620 })
+  -- The video's overlay sits on the frame's top edge; here the slice's
+  -- label is there, so the overlay goes to the bottom edge, on backings.
   local eq_C = C.ctex('= C', { font_size = 24 }, { C = '#FC6255' })
-  eq_C:to_edge(m.UP):shift(3 * m.LEFT)
+  eq_C:to_edge(m.DOWN):shift(3 * m.LEFT)
   local words = m.Text('Mystery Constant', { font_size = 56, color = m.RED })
-  words:next_to(m.ORIGIN, m.RIGHT):to_edge(m.UP)
+  words:next_to(m.ORIGIN, m.RIGHT):to_edge(m.DOWN)
+  eq_C:add_background_rectangle()
+  words:add_background_rectangle()
   local mc_arrow = m.Arrow(words:get_left(), eq_C:get_right(), { color = m.RED })
   local overlay = m.VGroup(eq_C, words, mc_arrow):fix_in_frame()
   scene:play(m.Write(words), m.FadeIn(eq_C, { shift = m.LEFT }), m.GrowArrow(mc_arrow))

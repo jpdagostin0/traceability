@@ -36,7 +36,7 @@ return function(scene)
   scene:play(m.ReplacementTransform(e[2][1], second), { run_time = 2 })
 
   scene:section('Not at all linear', { source = 157 })
-  local note = m.TexText('Not linear', { font_size = 40, color = m.GREY_B })
+  local note = m.TexText('Not linear', { font_size = 53, color = m.GREY_B })
   note:next_to(group, m.DOWN, 0.8)
   scene:play(m.FadeIn(note))
   B.ctx.f = m.VGroup(lhs, mat:get_brackets(), first, second)

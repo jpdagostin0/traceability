@@ -53,7 +53,7 @@ return function(scene, b)
   scene:section('A single variable function', { source = 66 })
   b.long_arrow = m.CurvedArrow(b.t_line:get_bottom() + m.vec(0, -0.2, 0), b.f_line:get_bottom() + m.vec(0, -0.2, 0),
     { angle = math.pi / 5, color = m.GREY_A, stroke_width = 3, tip_length = 0.2 })
-  b.long_label = m.Tex('f(x(t), y(t))', { font_size = 30, color = B.F_COLOR }):next_to(b.long_arrow, m.DOWN, 0.1)
+  b.long_label = m.Tex('f(x(t), y(t))', { font_size = 40, color = B.F_COLOR }):next_to(b.long_arrow, m.DOWN, 0.1)
   scene:play(m.Create(b.long_arrow, { run_time = 1.5 }), m.Write(b.long_label))
   scene:wait(2)
   scene:play(m.Indicate(b.plane, { color = m.WHITE, scale_factor = 1.05 }))
