@@ -1,0 +1,179 @@
+-- Shared staging and helpers of quick_eigen.py: the colours, `det_path_anim`,
+-- `get_diag_rects`, `get_mod_mat`, `get_det_mod_mat`, and the camera. One
+-- ThreeDScene plays every Scene class of the video: the 2D ones look straight
+-- down on the xy plane (manim's 2D frame), the few 3D shots (spin
+-- measurements, spinning spheres, a general direction) orbit the same space.
+--
+-- Adapted from 3Blue1Brown's "A quick trick for computing eigenvalues"
+-- (_2021/quick_eigen.py of github.com/3b1b/videos). CC BY-NC-SA 4.0, see
+-- demos/LICENSE.
+local m = require 'manim'
+
+local C = {}
+
+C.COL_COLORS = { m.MAROON_B, m.MAROON_C }
+C.EIGEN_COLORS = { m.TEAL_A, m.TEAL_D }
+C.MEAN_COLOR = m.BLUE_B
+C.PROD_COLOR = m.BLUE_D
+
+--- '#rrggbb' of a manim colour, for `\textcolor`.
+function C.hex(color)
+  return string.format('#%06x', color)
+end
+
+--- `\textcolor{color}{tex}`.
+function C.tc(color, tex)
+  return '\\textcolor{' .. C.hex(color) .. '}{' .. tex .. '}'
+end
+
+C.L1 = C.tc(C.EIGEN_COLORS[1], '\\lambda_1')
+C.L2 = C.tc(C.EIGEN_COLORS[2], '\\lambda_2')
+C.LAMBDA = C.tc(C.EIGEN_COLORS[2], '\\lambda')
+C.M = C.tc(C.MEAN_COLOR, 'm')
+C.P = C.tc(C.PROD_COLOR, 'p')
+
+--- manim's 2D camera: straight down on the xy plane, the whole frame.
+function C.flat(scene)
+  scene:set_camera_orientation({ phi = 0, theta = -90 * m.DEGREES, zoom = 1, focus = { 0, 0, 0 } })
+end
+
+--- Starts a Scene class: a section at video second `source`, a clean
+--- screen and the flat camera.
+function C.start(scene, name, source)
+  scene:section(name, { source = source })
+  scene:stop_ambient_camera_rotation()
+  scene:clear()
+  C.flat(scene)
+end
+
+--- A smooth path through `points` (Catmull-Rom, `n` samples per span).
+function C.smooth_path(points, opts)
+  local pts = {}
+  for i = 1, #points do pts[i] = m.tovec(points[i]) end
+  local out = {}
+  local n = 12
+  for i = 1, #pts - 1 do
+    local p0, p1, p2, p3 = pts[math.max(1, i - 1)], pts[i], pts[i + 1], pts[math.min(#pts, i + 2)]
+    for k = 0, n - 1 do
+      local t = k / n
+      local t2, t3 = t * t, t * t * t
+      local p = (p1 * 2 + (p2 - p0) * t + (p0 * 2 - p1 * 5 + p2 * 4 - p3) * t2
+        + (p1 * 3 - p0 - p2 * 3 + p3) * t3) * 0.5
+      out[#out + 1] = { p[1], p[2], p[3] }
+    end
+  end
+  local last = pts[#pts]
+  out[#out + 1] = { last[1], last[2], last[3] }
+  return m.VMobject(out, opts)
+end
+
+--- The flash tracing ad - bc over a 2x2 matrix mobject (`det_path_anim`).
+function C.det_path_anim(matrix, run_time)
+  local e = matrix:get_entries().submobjects
+  local path = C.smooth_path({
+    matrix:get_corner(m.UL), e[1]:get_center(), e[4]:get_center(), e[2]:get_center(), e[3]:get_center(),
+    matrix:get_corner(m.DL),
+  }, { stroke_color = m.BLUE, stroke_width = 3 })
+  return m.VShowPassingFlash(path, { time_width = 1, run_time = run_time or 2, rate_func = m.linear })
+end
+
+--- Rectangles around the diagonal (or off-diagonal) entries.
+function C.get_diag_rects(matrix, color, off_diagonal)
+  local e = matrix:get_entries().submobjects
+  local picks = off_diagonal and { e[2], e[3] } or { e[1], e[4] }
+  local g = m.VGroup()
+  for _, entry in ipairs(picks) do
+    g:add(m.SurroundingRectangle(entry, { buff = m.SMALL_BUFF, color = color or C.MEAN_COLOR }))
+  end
+  return g
+end
+
+--- [[a - λ, b], [c, d - λ]] with the λs in the eigenvalue colour.
+function C.get_mod_mat(rows, opts)
+  opts = opts or {}
+  return m.Matrix({
+    { rows[1][1] .. ' - ' .. C.LAMBDA, rows[1][2] },
+    { rows[2][1], rows[2][2] .. ' - ' .. C.LAMBDA },
+  }, { h_buff = opts.h_buff or 1.3, v_buff = opts.v_buff or 0.8 })
+end
+
+--- "det( mod_mat )": the word, stretched parentheses and the matrix.
+function C.get_det_mod_mat(mod_mat)
+  local h = mod_mat:get_height()
+  local lp = m.Tex('(')
+  local rp = m.Tex(')')
+  for _, p in ipairs({ lp, rp }) do p:stretch(2, 2):set_height(h) end
+  lp:next_to(mod_mat, m.LEFT, m.SMALL_BUFF)
+  rp:next_to(mod_mat, m.RIGHT, m.SMALL_BUFF)
+  local parens = m.VGroup(lp, rp)
+  local det = m.Text('det')
+  det:next_to(parens, m.LEFT, m.SMALL_BUFF)
+  return m.VGroup(det, parens, mod_mat)
+end
+
+--- A row of separate Tex mobjects (real boxes each, unlike Tex parts, so
+--- rectangles and `next_to` fit every piece), `buff` (0.1) apart.
+function C.row(texs, buff, opts)
+  local g = m.VGroup()
+  for _, t in ipairs(texs) do g:add(type(t) == 'string' and m.Tex(t, opts) or t) end
+  g:arrange(m.RIGHT, buff or 0.1)
+  return g
+end
+
+--- The screen's mobjects, to `resume` after a cutaway.
+function C.stash(scene)
+  local saved = {}
+  for i, mob in ipairs(scene.mobjects) do saved[i] = mob end
+  return saved
+end
+
+--- Clears the scene and puts `saved` back as it was.
+function C.resume(scene, saved)
+  scene:clear()
+  scene.mobjects = {}
+  for i, mob in ipairs(saved) do scene.mobjects[i] = mob end
+  scene:add()
+end
+
+--- Animations turning `creatures` to look at `target` (with `mode`).
+function C.look(creatures, target, mode)
+  local out = {}
+  for _, c in ipairs(creatures) do
+    if mode then
+      out[#out + 1] = c:animate():change(mode, target)
+    else
+      out[#out + 1] = c:animate():look_at(target)
+    end
+  end
+  return out
+end
+
+--- The students' moods (`modes`) and gaze at `target`, as animations
+--- (manim's `self.change_students(...)` inside a play).
+function C.change_students(staging, modes, target)
+  local out = {}
+  for i, s in ipairs(staging:get_students()) do
+    local mode = modes[i]
+    if target then
+      out[#out + 1] = s:animate():change(mode, target)
+    else
+      out[#out + 1] = s:animate():change_mode(mode)
+    end
+  end
+  return out
+end
+
+--- `play(list..., opts)` for a list of animations plus extras.
+function C.play(scene, ...)
+  local args = {}
+  for _, x in ipairs({ ... }) do
+    if type(x) == 'table' and getmetatable(x) == nil and x[1] ~= nil then
+      for _, a in ipairs(x) do args[#args + 1] = a end
+    else
+      args[#args + 1] = x
+    end
+  end
+  scene:play(unpack(args))
+end
+
+return C

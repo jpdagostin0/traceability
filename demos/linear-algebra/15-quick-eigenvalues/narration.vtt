@@ -1,31 +1,112 @@
 WEBVTT
 
-00:00.300 --> 00:02.500
-The diagonal: eight and six.
+00:00.000 --> 00:08.883
+This is a video for anyone who already knows what eigenvalues and eigenvectors are, and who might enjoy a quick way to compute them in the case of 2x2 matrices.
 
-00:02.600 --> 00:04.300
-Their mean, m: seven.
+00:09.980 --> 00:15.100
+If you're unfamiliar with eigenvalues, go ahead and take a look at this video here, which is actually meant to introduce them.
 
-00:04.400 --> 00:06.300
-The determinant, p, is forty.
+00:16.080 --> 00:21.685
+You can skip ahead if all you want to do is see the trick, but if possible I'd like you to rediscover it for yourself.
 
-00:06.400 --> 00:09.300
-The eigenvalues sit evenly around m, d away.
+00:21.980 --> 00:24.030
+So for that, let's lay out a little background.
 
-00:09.400 --> 00:12.400
-Their product is m squared minus d squared.
+00:24.660 --> 00:34.041
+As a quick reminder, if the effect of a linear transformation on a given vector is to scale that vector by some constant, we call it an eigenvector of the transformation,
 
-00:12.700 --> 00:14.900
-A yellow square of side m.
+00:34.041 --> 00:40.000
+and we call the relevant scaling factor the corresponding eigenvalue, often denoted with the letter lambda.
 
-00:15.000 --> 00:17.800
-Cut the pink corner, then move the strip.
+00:41.240 --> 00:50.400
+When you write this as an equation, and you rearrange a little bit, what you see is that if the number lambda is an eigenvalue of a matrix A,
 
-00:17.900 --> 00:20.400
-m squared equals p plus d squared.
+00:50.930 --> 00:59.400
+then the matrix A minus lambda times the identity must send some non-zero vector, namely the corresponding eigenvector, to the zero vector,
 
-00:20.500 --> 00:22.600
-Here, d is three.
+01:00.551 --> 01:03.712
+which in turn means that the determinant of this modified matrix must be zero.
 
-00:22.700 --> 00:24.600
-The eigenvalues: four and ten.
+01:07.520 --> 01:13.347
+Okay, that's all a little bit of a mouthful to say, but again, I'm assuming that all of this is review for any of you watching.
+
+01:14.220 --> 01:22.839
+So, the usual way to compute eigenvalues, how I used to do it and how I believe most students are taught to carry it out, is to subtract the unknown value
+
+01:22.839 --> 01:27.260
+lambda off the diagonals, and then solve for the determinant is equal to zero.
+
+01:29.160 --> 01:37.860
+Doing this always involves a few extra steps to expand out and simplify to get a clean quadratic polynomial, what's known as the characteristic polynomial of the matrix.
+
+01:38.760 --> 01:47.940
+The eigenvalues are the roots of this polynomial, so to find them you have to apply the quadratic formula, which itself typically requires one or two more steps of simplification.
+
+01:49.160 --> 01:56.080
+Honestly, the process isn't terrible, but at least for two by two matrices, there is a much more direct way you can get at the answer.
+
+01:56.800 --> 02:04.627
+And if you want to rediscover this trick, there's only three relevant facts you need to know, each of which is worth knowing in its own right and can help you with other problem solving.
+
+02:05.220 --> 02:12.320
+Number one, the trace of a matrix, which is the sum of these two diagonal entries, is equal to the sum of the eigenvalues.
+
+02:13.100 --> 02:20.860
+Or, another way to phrase it, more useful for our purposes, is that the mean of the two eigenvalues is the same as the mean of these two diagonal entries.
+
+02:22.400 --> 02:30.360
+Number two, the determinant of a matrix, our usual ad-bc formula, is equal to the product of the two eigenvalues.
+
+02:31.460 --> 02:38.500
+And this should kind of make sense if you understand that eigenvalues describe how much an operator stretches space in a particular direction,
+
+02:38.500 --> 02:43.160
+and that the determinant describes how much an operator scales areas, or volumes, as a whole.
+
+02:44.200 --> 02:50.400
+Now before getting to the third fact, notice how you can essentially read these first two values out of the matrix without really writing much down.
+
+02:51.160 --> 02:52.765
+Take this matrix here as an example.
+
+02:53.220 --> 02:59.220
+Straight away, you can know that the mean of the eigenvalues is the same as the mean of 8 and 6, which is 7.
+
+03:00.980 --> 03:08.480
+Likewise, most linear algebra students are pretty well practiced at finding the determinant, which in this case works out to be 48 minus 8.
+
+03:09.640 --> 03:13.100
+So right away, you know that the product of the two eigenvalues is 40.
+
+03:14.180 --> 03:22.960
+Now take a moment to see if you can derive what will be our third relevant fact, which is how you can quickly recover two numbers when you know their mean and you know their product.
+
+03:23.860 --> 03:25.243
+Here, let's focus on this example.
+
+03:25.600 --> 03:32.094
+You know that the two values are evenly spaced around the number 7, so they look like 7 plus or minus something, let's call that something d for distance.
+
+03:35.960 --> 03:38.780
+You also know that the product of these two numbers is 40.
+
+03:41.000 --> 03:46.100
+Now to find d, notice that this product expands really nicely, it works out as a difference of squares.
+
+03:46.960 --> 03:49.260
+So from there, you can find d.
+
+03:50.600 --> 03:55.800
+d squared is 7 squared minus 40, or 9, which means that d itself is 3.
+
+03:58.780 --> 04:03.500
+In other words, the two values for this very specific example work out to be 4 and 10.
+
+04:04.080 --> 04:10.574
+But our goal is a quick trick, and you wouldn't want to think through this each time, so let's wrap up what we just did in a general formula.
+
+04:11.040 --> 04:18.080
+For any mean m and product p, the distance squared is always going to be m squared minus p.
+
+04:19.960 --> 04:30.860
+This gives the third key fact, which is that when two numbers have a mean m and a product p, you can write those two numbers as m plus or minus the square root of m squared minus p.

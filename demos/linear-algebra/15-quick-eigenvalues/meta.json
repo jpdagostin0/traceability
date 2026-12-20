@@ -3,7 +3,7 @@
   "series": "linear-algebra",
   "order": 15,
   "summary": "For a 2×2 matrix the eigenvalues are m ± √(m² − p), with m the mean of the diagonal and p the determinant; a number line and a cut-up square show why.",
-  "description": "A 2 by 2 matrix with its eigenvalues found from the mean 7 and product 40 of its diagonal, shown as a square of side 7 cut and rearranged into a rectangle of area 40 plus a small square.",
+  "description": "The eigenvalues of a 2 by 2 matrix read straight off it: the mean of its diagonal, the determinant, and m plus or minus the square root of m squared minus p, ported scene by scene from the video.",
   "level": "intermediate",
   "sources": [
     {
@@ -17,5 +17,6 @@
   },
   "thumbnail": {
     "time": 24.5
-  }
+  },
+  "narration": "video"
 }
