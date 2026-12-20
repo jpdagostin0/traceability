@@ -8,7 +8,11 @@ local X = {}
 
 X.FADED_OPACITY = 0.3
 
-local function hex(c) return m.interpolate_color(c, c, 0) end
+local function hex(c)
+  local h = m.interpolate_color(c, c, 0)
+  if type(h) == 'number' then return string.format('#%06x', h) end
+  return h
+end
 
 -- tex_to_color_map E: BLUE, B: YELLOW, as \textcolor inside one Tex each.
 local function colored(tex)

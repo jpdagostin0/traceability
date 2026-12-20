@@ -34,7 +34,7 @@ end
 
 --- get_operator_text: "div F(x0, y0) corresponds to average of".
 function N.operator_text(operator)
-  local text = m.TexText(operator .. '\\,', '$\\textbf{F}(x_0, y_0)\\,$', ' corresponds to average of')
+  local text = m.TexText(operator .. ' ', '$\\textbf{F}(x_0, y_0)$', ' corresponds to average of')
   text[1]:set_color(m.YELLOW)
   text:scale(N.SF)
   text:add_background_rectangle()

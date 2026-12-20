@@ -30,6 +30,9 @@ return function(scene, ctx)
   dot_product:scale(sf)
   local group = m.VGroup(div_text, dot_product)
   group:arrange(m.RIGHT, sf * m.MED_SMALL_BUFF)
+  -- Kept inside the zoomed frame (this TeX is wider than manim's).
+  local max_width = 0.95 * m.FRAME_WIDTH * sf
+  if group:get_width() > max_width then group:set_width(max_width) end
   group:next_to(point + m.UP * (m.FRAME_HEIGHT / 2 * sf), m.DOWN, sf * m.MED_SMALL_BUFF)
   dot_product:add_background_rectangle()
   local brace = m.Brace(dot_product, m.DOWN, { buff = m.SMALL_BUFF * sf })

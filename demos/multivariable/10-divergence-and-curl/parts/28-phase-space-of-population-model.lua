@@ -15,6 +15,13 @@ local P = require 'parts.populations'
 
 local ORIGIN = m.vec(-5, -2.5, 0)
 
+local function hex(c)
+  local h = m.interpolate_color(c, c, 0)
+  if type(h) == 'number' then return string.format('#%06x', h) end
+  return h
+end
+local GREY_HEX, FOX_HEX = hex(m.GREY_B), hex(D.FOX_COLOR)
+
 -- A fraction d[animal] / dt.
 local function rate(animal)
   local num = m.VGroup(m.Tex('d'), animal)
@@ -55,6 +62,7 @@ return function(scene)
     label:arrange(m.RIGHT, m.MED_SMALL_BUFF)
     if i == 1 then
       label:next_to(axes.x_axis, m.RIGHT)
+      label:shift_onto_screen()
     else
       label:next_to(axes.y_axis, m.UP)
       label:shift(m.RIGHT * (axes.y_axis:get_x() - label[1]:get_x()))
@@ -74,9 +82,8 @@ return function(scene)
     local o = show_pair:get_value()
     if o <= 0 then return m.VGroup() end
     local cx, cy = axes:point_to_coords(dot:get_center())
-    local g = m.VGroup(m.Tex('('), m.Integer(math.floor(cx + 0.5)):set_color(m.GREY_B), m.Tex(','),
-      m.Integer(math.floor(cy + 0.5)):set_color(D.FOX_COLOR), m.Tex(')'))
-    g:arrange(m.RIGHT, 0.05)
+    local g = m.VGroup(m.Tex(string.format('(\\textcolor{%s}{%d}, \\textcolor{%s}{%d})', GREY_HEX,
+      math.floor(cx + 0.5), FOX_HEX, math.floor(cy + 0.5))))
     g:add_background_rectangle()
     g:next_to(dot, m.UR, m.SMALL_BUFF)
     g:set_opacity(o)

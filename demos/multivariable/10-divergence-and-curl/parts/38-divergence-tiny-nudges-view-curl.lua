@@ -24,6 +24,9 @@ return function(scene, ctx)
   cross_product:add_background_rectangle({ opacity = 1 })
   local group = m.VGroup(curl_text, cross_product)
   group:arrange(m.RIGHT, sf * m.MED_SMALL_BUFF)
+  -- Kept inside the zoomed frame (this TeX is wider than manim's).
+  local max_width = 0.95 * m.FRAME_WIDTH * sf
+  if group:get_width() > max_width then group:set_width(max_width) end
   group:next_to(point + m.UP * (m.FRAME_HEIGHT / 2 * sf), m.DOWN * sf)
   local down = m.DOWN * sf
   scene:play(m.FadeOut(state.dot_product, { shift = down }))
