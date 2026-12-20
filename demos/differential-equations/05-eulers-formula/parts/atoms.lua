@@ -32,8 +32,8 @@ function A.general_linear_equation(scene)
   scene:section('Any linear equation', { source = 1268 })
   C.fresh(scene)
   local xc = m.color_gradient({ m.BLUE, m.TEAL }, 4)
-  local ode = m.Tex('a_n ' .. C.c(xc[1], 'x^{(n)}(t)') .. ' + \\cdots + ', 'a_2 ' .. C.c(xc[2], "x''(t)") .. ' + a_1 ' ..
-    C.c(xc[3], "x'(t)") .. ' + a_0 ' .. C.c(xc[4], 'x(t)'), '= 0')
+  local ode = C.row({ 'a_n ' .. C.c(xc[1], 'x^{(n)}(t)') .. ' + \\cdots + ', 'a_2 ' .. C.c(xc[2], "x''(t)") .. ' + a_1 ' ..
+    C.c(xc[3], "x'(t)") .. ' + a_0 ' .. C.c(xc[4], 'x(t)'), '= 0' })
   ode:to_edge(m.UP)
   scene:play(m.FadeIn(m.VGroup(ode[2], ode[3]), { shift = m.UP }))
   scene:wait()
@@ -52,7 +52,7 @@ function A.general_linear_equation(scene)
   local exp_version = m.Tex('a_n \\left(' .. s_ .. '^n ' .. e .. '\\right) + \\cdots + a_2 \\left(' .. s_ .. '^2 ' .. e ..
     '\\right) + a_1 \\left(' .. s_ .. e .. '\\right) + a_0 ' .. e .. ' = 0')
   exp_version:next_to(ode, m.DOWN, m.MED_LARGE_BUFF)
-  local factored = m.Tex(e, '\\left(', 'a_n ' .. s_ .. '^n + \\cdots + a_2 ' .. s_ .. '^2 + a_1 ' .. s_ .. ' + a_0', '\\right) = 0')
+  local factored = C.row({ e, '\\big(', 'a_n ' .. s_ .. '^n + \\cdots + a_2 ' .. s_ .. '^2 + a_1 ' .. s_ .. ' + a_0', '\\big) = 0' })
   factored:move_to(exp_version)
   scene:play(m.FadeTransform(ode:copy(), exp_version, { run_time = 4 }))
   scene:wait()
@@ -64,8 +64,8 @@ function A.general_linear_equation(scene)
   -- Fundamental theorem of algebra: linear factors
   scene:section('Factored into roots', { source = 1304 })
   local terms = { '(' .. s_ .. ' - s_1)', '(' .. s_ .. ' - s_2)', '(' .. s_ .. ' - s_3)', '\\cdots', '(' .. s_ .. ' - s_n)' }
-  local fully = m.Tex('a_n', unpack(terms))
-  fully:scale(42 / 48):next_to(poly_rect, m.DOWN)
+  local fully = C.row({ 'a_n', unpack(terms) }, { font_size = 42 })
+  fully:next_to(poly_rect, m.DOWN)
   scene:play(m.FadeIn(fully))
   scene:wait()
   local plane = m.ComplexPlane({ x_range = { -3, 3 }, y_range = { -3, 3 }, width = 4.5, height = 4.5,
@@ -229,7 +229,7 @@ function A.forced_solution_form(scene)
     parts[#parts + 1] = C.c(m.BLUE, 'c_' .. n)
     parts[#parts + 1] = 'e^{' .. y('s_' .. n) .. ' t}'
   end
-  local solution = m.Tex(unpack(parts))
+  local solution = C.row(parts)
   solution:to_edge(m.RIGHT)
   local first_two = m.VGroup(unpack(solution.submobjects, 1, 6))
   local last_two = m.VGroup(unpack(solution.submobjects, 7))
@@ -325,6 +325,7 @@ function A.atoms_of_calculus(scene)
   C.fresh(scene)
   local expr = m.Tex('e^{' .. y('s_n') .. ' t}', { font_size = 72 }):to_edge(m.RIGHT, m.LARGE_BUFF)
   local rect = m.SurroundingRectangle(expr, { buff = m.SMALL_BUFF, color = m.YELLOW, stroke_width = 2 })
+  scene:add(expr)
   local words = m.TexText('Atoms of', '\\\\', 'Calculus', { font_size = 60 })
   words:set_x(m.FRAME_WIDTH / 5):set_y(3)
   local arrow = m.CurvedArrow(words:get_right(), rect:get_top(), { angle = -C.PI / 2, color = m.YELLOW })
@@ -347,7 +348,7 @@ function A.breaking_down_functions(scene)
     if n > 1 then parts[#parts + 1] = '+' end
     parts[#parts + 1] = C.c(m.BLUE, 'c_' .. n) .. 'e^{' .. y('s_' .. n) .. ' t}'
   end
-  local solution = m.Tex(unpack(parts)):next_to(out_plane, m.UP)
+  local solution = C.row(parts):next_to(out_plane, m.UP)
   scene:add(solution)
   local T = m.ValueTracker(0)
   local colors = m.color_gradient({ m.PINK, m.MAROON_B }, 5)

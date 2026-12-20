@@ -84,7 +84,7 @@ end
 --- The equation m x'' = -k x - mu x' in parts, coloured like x, x', x''.
 local function equation1()
   local c = C.COEF
-  return m.Tex('m', C.c(c[3], "x''(t)"), '=', '-k', C.c(c[1], 'x(t)'), '-\\mu', C.c(c[2], "x'(t)"))
+  return C.row({ 'm', C.c(c[3], "x''(t)"), '=', '-k', C.c(c[1], 'x(t)'), '-\\mu', C.c(c[2], "x'(t)") })
 end
 
 function B.spring_equation(scene)
@@ -184,7 +184,7 @@ function B.rearrange(scene)
   scene:section('Everything on one side', { source = 719 })
   local s = B.state
   local c = C.COEF
-  local eq2 = m.Tex('m', C.c(c[3], "x''(t)"), '+\\mu', C.c(c[2], "x'(t)"), '+k', C.c(c[1], 'x(t)'), '= 0')
+  local eq2 = C.row({ 'm', C.c(c[3], "x''(t)"), '+\\mu', C.c(c[2], "x'(t)"), '+k', C.c(c[1], 'x(t)'), '= 0' })
   eq2:move_to(s.equation, m.UL)
   scene:play(m.TransformMatchingTex(s.equation, eq2, { path_arc = C.PI / 4 }))
   B.state.equation2 = eq2

@@ -46,13 +46,11 @@ return function(scene)
   P.play_time_forward(scene, st, C.TAU - 2)
 
   -- Show the derivative
-  local deriv = m.Tex('\\frac{d}{dt}', C.est('2i'), '=', C.c(C.S_COLOR, '2'), C.c(C.S_COLOR, 'i'),
-    '\\cdot', C.est('2i'), { display = true })
-  local shift = m.vec(axes:c2p(0, 0)[1] - exp_plane:get_left()[1], 0, 0)
-  deriv:next_to(exp_plane:get_corner(m.UR) + shift, m.RIGHT, m.MED_SMALL_BUFF, m.UP)
+  local deriv = C.row({ '\\frac{d}{dt}', C.est('2i'), '=', C.c(C.S_COLOR, '2'), C.c(C.S_COLOR, 'i'),
+    '\\cdot', C.est('2i') }, { display = true, center = true })
+  deriv:next_to(axes, m.DOWN, 0.6):align_to(axes, m.LEFT)
   C.frame_to(scene, m.vec(1, 0, 0), 9.25, { added_anims = {
-    m.ReplacementTransform(exp_2it, deriv[2], { path_arc = -C.PI / 2 }), m.Write(deriv[1]),
-    exp_plane:animate():shift(shift) } })
+    m.ReplacementTransform(exp_2it, deriv[2], { path_arc = -C.PI / 2 }), m.Write(deriv[1]) } })
   scene:play(m.Write(deriv[3]), m.TransformFromCopy(deriv[2], deriv[7], { path_arc = -C.PI / 2 }),
     m.FadeIn(deriv[4]), m.FadeIn(deriv[5]), m.Write(deriv[6]), { run_time = 1.5 })
   scene:wait()

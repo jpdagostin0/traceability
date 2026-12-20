@@ -79,6 +79,21 @@ function C.curve(f, t0, t1, n, opts)
   return m.VMobject(pts, opts)
 end
 
+--- An equation as a row of separate Tex terms (Tex parts share the whole
+--- expression's box, so boxes and braces around a part need terms of their
+--- own). Each term gets the same strut so the baselines line up; `opts.center`
+--- centres them instead (for rows with fractions). `opts.buff` (0.08).
+function C.row(terms, opts)
+  opts = opts or {}
+  local g = m.VGroup()
+  for _, t in ipairs(terms) do
+    local tex = opts.center and t or ('\\vphantom{(x^2)}' .. t)
+    g:add(m.Tex(tex, { font_size = opts.font_size, display = opts.display, color = opts.color }))
+  end
+  g:arrange(m.RIGHT, opts.buff or 0.08, { aligned_edge = not opts.center and m.DOWN or nil })
+  return g
+end
+
 --- A placeholder card for footage the port cannot show (photos, other
 --- channels' thumbnails, clips from another video).
 function C.card(title, caption, opts)

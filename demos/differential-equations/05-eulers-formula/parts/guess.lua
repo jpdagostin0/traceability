@@ -16,7 +16,7 @@ local y = function(t) return C.c(m.YELLOW, t) end
 --- m x'' + mu x' + k x = 0 in parts.
 function G.equation2()
   local c = C.COEF
-  return m.Tex('m', C.c(c[3], "x''(t)"), '+\\mu', C.c(c[2], "x'(t)"), '+k', C.c(c[1], 'x(t)'), '= 0')
+  return C.row({ 'm', C.c(c[3], "x''(t)"), '+\\mu', C.c(c[2], "x'(t)"), '+k', C.c(c[1], 'x(t)'), '= 0' })
 end
 
 function G.reference_guessing_exp(scene)
@@ -51,7 +51,7 @@ function G.from_guess_to_laplace(scene)
   scene:section('A strategy', { source = 797 })
   C.fresh(scene)
   local strategy = m.VGroup(m.Text('“Strategy”', { font_size = 72, color = m.GREY_A }),
-    m.TexText('Guess', ' $x(t) = e^{' .. y('s') .. 't}$', { font_size = 72 }))
+    m.VGroup(m.TexText('Guess', { font_size = 72 }), m.Tex('x(t) = e^{' .. y('s') .. 't}', { font_size = 72 })):arrange(m.RIGHT, 0.3))
   strategy:arrange(m.DOWN)
   scene:add(strategy)
   local exp_rect = m.SurroundingRectangle(strategy[2][2], { buff = m.SMALL_BUFF, color = m.PINK })
@@ -80,7 +80,7 @@ function G.solve_for_s(scene)
   scene:add(eq2)
   -- Hypothesis of e^{st}
   local hyp = m.VGroup(m.Text('Hypothesis: '), m.Tex(C.c(m.TEAL, 'x(t)') .. ' = e^{' .. y('s') .. 't}'))
-  hyp:arrange(m.RIGHT):to_corner(m.UR)
+  hyp:arrange(m.RIGHT):scale(0.8):to_corner(m.UR):shift(m.DOWN * 0.9)
   local sub_hyp = m.TexText('(For some $' .. y('s') .. '$)', { font_size = 36, color = m.GREY_B }):next_to(hyp[2], m.DOWN)
   scene:play(m.TransformFromCopy(eq2[6], hyp[2], { path_arc = C.PI / 4 }), m.Write(hyp[1]))
   scene:wait()
@@ -90,7 +90,7 @@ function G.solve_for_s(scene)
   -- Plug it in
   scene:section('Plug it in', { source = 812 })
   local est = 'e^{' .. y('s') .. 't}'
-  local eq3 = m.Tex('m', y('s') .. '^2 ' .. est, '+\\mu', y('s') .. ' ' .. est, '+k', est, '= 0')
+  local eq3 = C.row({ 'm', y('s') .. '^2 ' .. est, '+\\mu', y('s') .. ' ' .. est, '+k', est, '= 0' })
   eq3:next_to(eq2, m.DOWN, m.LARGE_BUFF, m.LEFT)
   for _, pair in ipairs({ { 6, 6 }, { 4, 4 }, { 2, 2 } }) do
     local src, dst = eq2[pair[1]], eq3[pair[2]]
@@ -106,7 +106,7 @@ function G.solve_for_s(scene)
 
   -- Factor and solve
   scene:section('Factor out e^{st}', { source = 831 })
-  local eq4 = m.Tex(est, '\\left( m' .. y('s') .. '^2 + \\mu ' .. y('s') .. ' + k \\right) = 0')
+  local eq4 = C.row({ est, '\\left( m' .. y('s') .. '^2 + \\mu ' .. y('s') .. ' + k \\right) = 0' })
   local eq5 = m.Tex('m' .. y('s') .. '^2 + \\mu ' .. y('s') .. ' + k', '= 0')
   local eq6 = m.Tex(y('s') .. ' = {-\\mu \\pm \\sqrt{\\mu^2 - 4mk} \\over 2m}', { display = true })
   local lines = m.VGroup(eq4, eq5, eq6):arrange(m.DOWN, m.LARGE_BUFF, { aligned_edge = m.LEFT })
@@ -136,7 +136,7 @@ function G.solve_for_s(scene)
   local boxes = m.VGroup(m.SurroundingRectangle(m.VGroup(eq2[3], eq2[4]), { color = c[2], stroke_width = 2 }))
   boxes:set_fill(m.BLACK, 0.8)
   scene:play(m.FadeIn(boxes))
-  local simple = m.Tex(y('s') .. ' = \\pm i', '\\sqrt{k / m}'):next_to(eq5, m.DOWN, m.LARGE_BUFF, m.RIGHT)
+  local simple = C.row({ y('s') .. ' = \\pm i', '\\sqrt{k / m}' }):next_to(eq5, m.DOWN, m.LARGE_BUFF, m.RIGHT)
   local omega_brace = m.Brace(simple[2], m.DOWN, { buff = m.SMALL_BUFF })
   local omega = omega_brace:get_tex('\\omega'):set_color(m.PINK)
   scene:play(m.FadeIn(simple))

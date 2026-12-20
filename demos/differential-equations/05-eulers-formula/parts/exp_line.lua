@@ -151,8 +151,8 @@ end
 function L.deriv_and_ic(const_str)
   local c = const_str and const_str ~= '' and C.c(C.CONST_COLOR, const_str) or ''
   local t = C.c(m.GREY_B, 't')
-  local deriv = m.Tex('\\frac{d}{d' .. t .. '}', 'e^{' .. c .. t .. '}', '=',
-    c ~= '' and c or '{}', c ~= '' and '\\cdot' or '{}', 'e^{' .. c .. t .. '}', { font_size = 72, display = true })
+  local deriv = C.row({ '\\frac{d}{d' .. t .. '}', 'e^{' .. c .. t .. '}', '=',
+    c ~= '' and c or '{}', c ~= '' and '\\cdot' or '{}', 'e^{' .. c .. t .. '}' }, { font_size = 72, display = true, center = true })
   local ic = m.Tex('e^{' .. C.c(m.GREY_B, '0') .. '} = 1', { font_size = 72 })
   local group = m.VGroup(deriv, ic):arrange(m.RIGHT, m.LARGE_BUFF)
   group:to_edge(m.UP)
