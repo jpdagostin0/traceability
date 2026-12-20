@@ -75,8 +75,10 @@ function theorem(env: Ast.Environment) {
   if (!kind) return el('div', {}, wrapPars(env.content));
   const mark = marked<TheoremMark>(env);
   const note = theoremNote(env);
-  const head = [text(kind.word), ...(mark?.number ? [text(` ${mark.number}`)] : [])];
-  const noteNodes = note ? [text(' '), el('span', { className: 'tex-thm-title' }, [text('('), ...note, text(')')])] : [];
+  // amsthm: a proof's note replaces the word (`\begin{proof}[Proof of Theorem 2.1]`).
+  const replaced = kind.kind === 'proof' && note !== null;
+  const head = replaced ? note : [text(kind.word), ...(mark?.number ? [text(` ${mark.number}`)] : [])];
+  const noteNodes = note && !replaced ? [text(' '), el('span', { className: 'tex-thm-title' }, [text('('), ...note, text(')')])] : [];
   const lead = [el('span', { className: 'tex-thm-head' }, [...head, ...noteNodes, text('.')]), text(' ')];
   // Leading blank lines would put the head in a paragraph of its own.
   let start = 0;
