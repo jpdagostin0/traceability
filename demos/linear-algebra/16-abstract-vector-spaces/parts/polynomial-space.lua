@@ -94,6 +94,7 @@ function P.list_basis_functions(scene)
     m.Tex('x^2', { color = m.Z_COLOR }), m.Tex('x^3', { color = m.MAROON_B }))
   basis:arrange(m.DOWN, 0.75 * m.LARGE_BUFF, { aligned_edge = m.LEFT })
   basis:to_edge(m.RIGHT, m.MED_LARGE_BUFF)
+  basis:shift(m.UP * (h_line:get_bottom()[2] - m.MED_LARGE_BUFF - basis:get_top()[2]))
   local dots = m.Tex('\\vdots')
   dots:next_to(basis, m.DOWN, m.MED_SMALL_BUFF, m.LEFT)
 
@@ -113,6 +114,7 @@ function P.list_basis_functions(scene)
   scene:play(m.Write(dots))
   scene:wait()
   P.basis, P.basis_functions = basis, basis_functions
+  P.basis_title, P.h_line, P.dots = title, h_line, dots
 end
 
 function P.show_example_coordinates(scene)
@@ -213,7 +215,10 @@ function P.derivative_as_matrix(scene)
   equals:next_to(matrix, m.LEFT)
   deriv:next_to(equals, m.LEFT)
 
-  scene:play(m.FadeIn(deriv), m.FadeIn(equals))
+  -- The basis column fades to make room for the product (port change: at
+  -- this Tex size the product row would run over it).
+  local column = m.VGroup(P.basis_title, P.h_line, P.basis, P.dots, unpack(P.basis_functions))
+  scene:play(m.FadeIn(deriv), m.FadeIn(equals), m.FadeOut(column))
   scene:play(m.Write(matrix))
   scene:wait()
   local saved = diag_entries:copy()
