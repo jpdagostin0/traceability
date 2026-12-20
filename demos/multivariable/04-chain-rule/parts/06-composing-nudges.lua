@@ -73,10 +73,12 @@ return function(scene, b)
   local bottom_lines = m.VGroup(ty, yf)
   scene:play(m.FadeOut(y_slashes),
     rect:animate():become(m.SurroundingRectangle(m.VGroup(r[3], r[4]), { color = m.TEAL, buff = 0.1 })))
-  B.flash(scene, top_lines, { lag_ratio = 1 })
+  scene:play(m.ShowCreationThenDestruction(top_lines:copy():set_stroke(m.YELLOW, 6),
+    { lag_ratio = 1, run_time = 1.5 }))
   scene:section('Each only part of the change', { source = 453 })
   scene:play(rect:animate():become(m.SurroundingRectangle(m.VGroup(r[6], r[7]), { color = m.TEAL, buff = 0.1 })))
-  B.flash(scene, bottom_lines, { lag_ratio = 1 })
+  scene:play(m.ShowCreationThenDestruction(bottom_lines:copy():set_stroke(m.YELLOW, 6),
+    { lag_ratio = 1, run_time = 1.5 }))
   -- One long caption here needs a second more than the video gives it.
   scene:wait(2.5)
 
@@ -86,9 +88,8 @@ return function(scene, b)
   for _ = 1, 2 do
     local a = top_lines:copy():set_stroke(m.YELLOW, 6)
     local c = bottom_lines:copy():set_stroke(m.YELLOW, 6)
-    scene:play(m.Create(a, { rate_func = m.there_and_back, lag_ratio = 1, run_time = 1.5 }),
-      m.Create(c, { rate_func = m.there_and_back, lag_ratio = 1, run_time = 1.5 }))
-    scene:remove(a, c)
+    scene:play(m.ShowCreationThenDestruction(a, { lag_ratio = 1, run_time = 1.5 }),
+      m.ShowCreationThenDestruction(c, { lag_ratio = 1, run_time = 1.5 }))
   end
   scene:play(m.FadeOut(rect))
   scene:wait(1)

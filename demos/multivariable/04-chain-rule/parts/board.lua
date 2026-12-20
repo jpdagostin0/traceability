@@ -53,16 +53,6 @@ function B.chain_rule(font_size)
   }, { font_size = font_size })
 end
 
---- Draws `mob` (a copy, yellow and thick) and undraws it again, for manim's
---- ShowCreationThenDestruction (not in the library on this branch).
-function B.flash(scene, mob, opts)
-  opts = opts or {}
-  local copy = mob:copy():set_stroke(opts.color or m.YELLOW, opts.stroke_width or 6)
-  scene:play(m.Create(copy, { rate_func = m.there_and_back, run_time = opts.run_time or 1.5,
-    lag_ratio = opts.lag_ratio }))
-  scene:remove(copy)
-end
-
 --- A short red slash over `half` ('lower': a cancelled denominator, 'upper':
 --- a numerator) of `mob`, or over all of it.
 function B.slash(mob, half)
