@@ -95,8 +95,8 @@ return function(scene)
   scene:section('Each spike is an exponential piece', { source = 425 })
   L.reorient(scene, -10, 85, { -2.18 + 3.75, 0.45, 3.12 }, 11.52, 6)
   L.reorient(scene, 33, 85, { -1.81 + 3.75, 0.13, 2.44 }, 12.25, 6)
-  L.reorient(scene, 0, 0, { 2.5, 0, 0 }, 10, 4, { lt_graph:animate():set_opacity(0.3),
-    pieces:animate():set_opacity(0.4) })
+  lt_graph.graph:set_opacity(0.3)
+  L.reorient(scene, 0, 0, { 2.5, 0, 0 }, 10, 4, { pieces:animate():set_opacity(0.4) })
   for _, icon in ipairs(key.submobjects) do icon:set_opacity(1) end
   scene:play(m.FadeIn(key), m.FadeIn(wl))
   scene:wait(2)

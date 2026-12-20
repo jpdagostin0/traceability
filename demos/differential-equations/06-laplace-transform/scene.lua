@@ -45,12 +45,19 @@ for _, part in ipairs({
   '27-transform-of-exponentials',
   '28-break-down-laplace-transform',
   '29-exponentials-to-poles',
+  '30-cosine-symbolically',
+  '31-laplace-transform-of-cos',
+  '32-laplace-fourier-contrast',
+  '33-cosine-table-form',
+  '34-oh-look-at-the-time',
+  '35-alternate-break-down',
+  '36-levels-of-understanding',
 }) do
   require('parts.' .. part)(scene)
 end
 
--- The narration ends at 1569 s.
-scene:sync(1569)
+-- The narration ends at 34:21 (2061 s); the end screen is not ported.
+scene:sync(2061)
 
 scene:describe('The Laplace transform taken apart: e to the s t over the s-plane, the integral of f(t) e^{-st} as '
   .. 'averages over unit intervals added tip to tail, and |F(s)| over the s-plane with poles above the exponents '

@@ -683,3 +683,216 @@ The Laplace transform of an exponential function, e (at), is a new function of s
 
 26:07.080 --> 26:15.120
 This is that key idea I alluded to earlier, poles in the transformed function expose exponential pieces of the original.
+
+26:15.740 --> 26:21.040
+The final step to fleshing out that idea, is to convince ourselves that this works for combinations.
+
+26:21.900 --> 26:25.300
+As an example, let's pull back in our good friend the cosine of t.
+
+26:25.760 --> 26:34.860
+And here we have two options for how to study this, we can think it through symbolically, and then after, for fun, let's plug it into that same visual machine and see what it looks like.
+
+26:36.580 --> 26:45.120
+Alright, so symbolically, as we discussed earlier, a cosine can be broken up as 0.5 e (it) + 0.5 e (-it).
+
+26:45.860 --> 26:50.540
+What you can do next from here is break this outer expression into two different pieces.
+
+26:51.240 --> 26:59.880
+One that looks like half times the transform of e (it), and another which looks like half times the transform of e (-it).
+
+27:00.560 --> 27:09.016
+In the lingo, the way that you would phrase this is that the Laplace transform is linear, meaning if you have a scaled sum of some stuff on the inside,
+
+27:09.016 --> 27:14.120
+you can break everything apart to the same scaled sum of the transforms of those inner parts.
+
+27:14.800 --> 27:25.080
+In our case, because we just saw how to take the transform of simple exponential functions, this whole expression here can be collapsed to look like 1 divided by s - i.
+
+27:25.280 --> 27:27.360
+A thing with a simple pole at i.
+
+27:27.980 --> 27:34.120
+And then this whole expression can collapse to become 1 over s + i, a thing with a pole at negative i.
+
+27:35.080 --> 27:43.880
+So when you read this whole expression, the sum of two fractions, the image that should pop into your head is a plot with two different spikes above i and negative i.
+
+27:44.400 --> 27:54.638
+And in fact, if we have a little fun and we try plugging the expression cosine of t, e (-st), into that big complex integrating machine that we built up,
+
+27:54.638 --> 27:58.920
+you do indeed see a plot that has poles above i and negative i.
+
+27:59.340 --> 28:07.180
+This time, the diagram is notably more complicated, and if I'm honest with you, the symbolic reasoning is probably the easier way to understand the final answer.
+
+28:07.740 --> 28:10.640
+But you and I are here to have a little fun, aren't we?
+
+28:10.640 --> 28:13.920
+Delving into each piston and valve of the machine that we're working with.
+
+28:14.209 --> 28:19.370
+So let's see if we can take a minute or two to try to make sense out of what exactly we're looking at.
+
+28:19.900 --> 28:26.800
+Once again, on the upper right, I'm showing the function inside the integral, the cosine of t times e (-st).
+
+28:27.440 --> 28:29.712
+But now it's a lot more of a chaotic squiggle.
+
+28:29.920 --> 28:37.220
+To build a little intuition, let me set s equal to a small, purely imaginary value, say 0.2 i.
+
+28:37.900 --> 28:48.580
+On that plot in the upper right, I'll go ahead and add a vector that's just showing the e (st) part, which for the small imaginary value of s simply rotates very slowly.
+
+28:49.260 --> 28:59.920
+In the full function, that term gets multiplied by cosine, so the path that it would trace out would oscillate back and forth, giving us this nice flower petal pattern.
+
+29:01.400 --> 29:11.720
+As before, the way we're visualizing the integral is by taking averages along various unit intervals and then adding those together, like a big tip-to-tail vector sum.
+
+29:12.540 --> 29:15.560
+In this case, the diagram of adding those vectors is actually quite nice.
+
+29:15.720 --> 29:18.436
+It looks like going around and around in a little star pattern.
+
+29:18.880 --> 29:21.380
+And strictly speaking, this does not converge.
+
+29:21.380 --> 29:25.500
+What's being plotted up on the left is the analytic continuation.
+
+29:26.320 --> 29:34.710
+If you wanted this to converge, you can add even just a little bit of a real component to that value s, meaning that the function decays a bit as time
+
+29:34.710 --> 29:43.380
+goes out to infinity, and even a little bit of decay will be enough to cause this sum, down on the lower right, to converge to a clear, unambiguous value.
+
+29:44.200 --> 29:52.800
+Now notice what happens as I increase the imaginary part, and the frequency of our exponential gets closer to the frequency of the cosine.
+
+29:55.500 --> 29:59.680
+What you get is more and more alignment, resulting in a bigger total integral.
+
+30:00.460 --> 30:07.894
+In fact, when that imaginary part is 1, meaning the oscillation of the exponential exactly lines up with the oscillation of the cosine,
+
+30:07.894 --> 30:16.720
+then the path that it traces out remains entirely confined to the right side of the plane, and the result is that the integral kind of gets jettisoned out to the right.
+
+30:17.680 --> 30:29.540
+From there, if I were to decrease the real part of s, meaning less and less decay, then the integral gets closer and closer to infinity, hence why we see a pole above that value.
+
+30:30.840 --> 30:37.351
+And by the way, stepping back, for any of you who happened to watch the video I did many years ago about the Fourier transform,
+
+30:37.351 --> 30:41.760
+if all of this looks strikingly familiar, it's because it's basically the same thing.
+
+30:41.760 --> 30:48.720
+When s is a purely imaginary number, the Laplace transform is nearly identical to the Fourier transform.
+
+30:49.480 --> 30:56.413
+It's not quite the same expression, the lower bound on our integral is zero, not negative infinity, and there's varying conventions about the
+
+30:56.413 --> 30:59.560
+constants in that exponent, but the essence is really the same.
+
+31:00.380 --> 31:11.255
+Now this relationship between Fourier transforms and Laplace transforms will play a much bigger role in our story in a following chapter, but right here I wanted to quickly highlight how, in a sense,
+
+31:11.255 --> 31:13.660
+this Laplace transform is a generalization.
+
+31:14.060 --> 31:20.680
+What it does is probe at how well a function lines up, not just with purely imaginary exponentials, but with any exponential.
+
+31:21.680 --> 31:30.169
+Now, looking back at our symbolic result for the Laplace transform of the cosine of t, if you were to go and look this up, say in a big table of Laplace transforms,
+
+31:30.169 --> 31:31.996
+this is actually not how it would look.
+
+31:32.480 --> 31:40.780
+First of all, it's common and useful to consider a more general cosine wave that has an arbitrary angular frequency omega on the inside.
+
+31:41.100 --> 31:45.820
+The only change here is that everywhere you see an i, you replace it with omega times i.
+
+31:46.340 --> 31:51.860
+So you can read that final expression as telling you there are poles at omega i and negative omega i.
+
+31:52.300 --> 31:55.238
+But even still, this is not what you would see in a table.
+
+31:55.300 --> 32:00.500
+Let me go ahead and just run some algebra on autopilot here that's going to combine those two terms.
+
+32:00.980 --> 32:06.720
+And when all the dust settles, what you end up with is s divided by s squared plus omega squared.
+
+32:07.680 --> 32:10.180
+Now this is the expression you would actually see.
+
+32:10.740 --> 32:17.520
+And in fact, the reason I bring it up is I want to talk about how the entire logic of this example could flow the other way around.
+
+32:18.060 --> 32:27.440
+Imagine you did not already know ahead of time that a cosine can be broken up as a sum of two exponentials, but you were very savvy with integration by parts.
+
+32:28.140 --> 32:36.720
+I won't walk through details here, but you can directly calculate this equality here, essentially directly computing the definition for the transform.
+
+32:37.600 --> 32:47.475
+From there, you could use a process that is fancifully called partial fraction decomposition to break apart this fraction into the two pieces that clearly expose the
+
+32:47.475 --> 32:53.100
+poles at omega i and negative omega i, and which also exposes those coefficients of one half.
+
+32:54.240 --> 32:59.500
+This in turn would be enough to tell you what the exponential pieces lurking inside are.
+
+33:00.000 --> 33:05.260
+That flow of the logic is actually a lot more reflective of what it feels like to use this transform in practice.
+
+33:06.380 --> 33:12.720
+On that note, our next step is to take this machine for a test drive and see what it looks like to solve an actual differential equation.
+
+33:13.380 --> 33:20.065
+Now my original plan was to conclude this video with a worked example, but looking at the time and considering this is all part of a series anyway,
+
+33:20.065 --> 33:26.660
+it's probably a little better to give you the chance to stand up, stretch out, reflect on everything, and let's put that in a follow-on chapter.
+
+33:27.380 --> 33:37.900
+The key takeaway for this video is how when a function can be broken into exponential pieces, the Laplace transform exposes what those pieces are as poles above the s-plane.
+
+33:38.360 --> 33:41.720
+But I want you to know we are not done understanding its full generality.
+
+33:42.360 --> 33:46.720
+Most functions cannot be expressed as discrete sums of exponentials like this.
+
+33:46.800 --> 33:54.500
+Nevertheless, the transform offers a very powerful way to express many many more functions as combinations of exponentials.
+
+33:55.020 --> 33:58.680
+It's just you combine over a continuous range, not a discrete one.
+
+33:59.360 --> 34:09.260
+Turning back to that analogy of driving a car versus learning how an engine works, there is a third even deeper level of understanding, which is knowing how to build a car for yourself.
+
+34:09.900 --> 34:17.842
+In the final chapter of this sequence, I want to show you how you could reinvent the Laplace transform from scratch, how it relates to Fourier
+
+34:17.842 --> 34:25.840
+transforms and Fourier inversion, and how to think about it for a much broader family of functions beyond these discrete sums of exponentials.
+
+34:26.300 --> 34:28.300
+I'll see you there.
