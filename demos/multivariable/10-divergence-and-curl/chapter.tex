@@ -46,7 +46,7 @@ Recall from Chapter~9 that a vector field attaches a vector to every point of
 a region: the velocity of a fluid at that point, the gravitational pull a
 mass would feel there, the strength and direction of a magnetic field. When
 the vectors' lengths vary a lot, a picture of the field shortens the long
-arrows and lets colour hint at their true lengths (Figure~\ref{fig:field}).
+arrows and lets color hint at their true lengths (Figure~\ref{fig:field}).
 Directions are exact; lengths are only a guide.
 
 \begin{figure}
@@ -62,7 +62,7 @@ Directions are exact; lengths are only a guide.
 
 Physical fields usually change with time: the velocity of a river at a
 fixed place changes as the flood rises, an electric field changes as the
-charges producing it move. Such a field is a function $\vec F(\mathbf{p}, t)$
+charges producing it move. Such a field is a function $\vec F(\vec p, t)$
 of position and time. In this chapter the fields are \emph{static}, not
 depending on $t$, until Maxwell's equations in Section~\ref{sec:maxwell}.
 Most examples are in the plane, $\vec F = (P, Q)$ with $P$ and $Q$ functions
@@ -84,7 +84,7 @@ partial derivatives.
 
 A productive habit is to understand a field that describes one thing by
 pretending it describes another. Read a gravitational field as the velocity
-of a fluid: the imagined fluid pours in towards each mass and disappears
+of a fluid: the imagined fluid pours in toward each mass and disappears
 there. Read the velocity of a fluid as the downhill direction of a landscape,
 $-\nabla f$ for some height function $f$: is there such a landscape, and
 what does its shape say about the flow (Figure~\ref{fig:hill})? Chapter~9
@@ -146,29 +146,29 @@ leaves a small region around it.
 
 \begin{definition}[Flux across a curve]\label{def:flux}
 Let $C$ be a closed curve in the plane bounding a region, and let
-$\mathbf{n}$ be the outward unit normal vector along $C$. The \emph{flux}
+$\vec n$ be the outward unit normal vector along $C$. The \emph{flux}
 of $\vec F$ across $C$ is
 \begin{equation}\label{eq:flux}
-  \Phi(C) = \oint_C \vec F\cdot\mathbf{n}\,ds,
+  \Phi(C) = \oint_C \vec F\cdot\vec n\,ds,
 \end{equation}
 the integral, with respect to arc length, of the outward component of
 $\vec F$.
 \end{definition}
 
 If $\vec F$ is the velocity of a fluid of unit density, a short piece of $C$
-of length $ds$ lets through $(\vec F\cdot\mathbf{n})\,ds$ units of area of
+of length $ds$ lets through $(\vec F\cdot\vec n)\,ds$ units of area of
 fluid per unit time (only the normal component carries fluid across; the
 tangential component slides along the curve). So $\Phi(C)$ is the net rate
 at which fluid leaves the region: positive when more leaves than enters.
 
 \begin{definition}[Divergence]\label{def:div}
-The \emph{divergence} of $\vec F$ at the point $\mathbf{p}$ is the outward
+The \emph{divergence} of $\vec F$ at the point $\vec p$ is the outward
 flux per unit area,
 \begin{equation}\label{eq:div-def}
-  \operatorname{div}\vec F(\mathbf{p})
-  = \lim_{C \to \mathbf{p}} \frac{\Phi(C)}{\operatorname{Area}(C)},
+  \operatorname{div}\vec F(\vec p)
+  = \lim_{C \to \vec p} \frac{\Phi(C)}{\operatorname{Area}(C)},
 \end{equation}
-the limit as the curve $C$ shrinks onto $\mathbf{p}$. It is also written
+the limit as the curve $C$ shrinks onto $\vec p$. It is also written
 $\nabla\cdot\vec F$. Points with positive divergence are \emph{sources},
 points with negative divergence \emph{sinks}.
 \end{definition}
@@ -177,7 +177,7 @@ The divergence turns out to be a simple combination of partial derivatives.
 
 \begin{theorem}[Divergence in coordinates]\label{thm:div}
 If $\vec F = (P, Q)$ has continuous first partial derivatives, then for
-squares $C$ centred at $\mathbf{p}$ the limit \eqref{eq:div-def} exists and
+squares $C$ centered at $\vec p$ the limit \eqref{eq:div-def} exists and
 \begin{equation}\label{eq:div}
   \operatorname{div}\vec F = \frac{\partial P}{\partial x}
   + \frac{\partial Q}{\partial y}.
@@ -187,22 +187,23 @@ $\operatorname{div}\vec F = P_x + Q_y + R_z$.
 \end{theorem}
 
 \begin{proof}
-Let $\mathbf{p} = (a, b)$ and let $S$ be the square
+Let $\vec p = (a, b)$ and let $S$ be the square
 $[a - h, a + h]\times[b - h, b + h]$, of area $4h^2$. On its right edge
-$\mathbf{n} = (1, 0)$ and $\vec F\cdot\mathbf{n} = P$; on its left edge
-$\mathbf{n} = (-1, 0)$ and $\vec F\cdot\mathbf{n} = -P$. The two vertical
+$\vec n = (1, 0)$ and $\vec F\cdot\vec n = P$; on its left edge
+$\vec n = (-1, 0)$ and $\vec F\cdot\vec n = -P$. The two vertical
 edges together contribute
-\begin{equation*}
-  \int_{b-h}^{b+h} \bigl[P(a + h, y) - P(a - h, y)\bigr]\,dy
-  = \int_{b-h}^{b+h}\!\int_{a-h}^{a+h} P_x(x, y)\,dx\,dy,
-\end{equation*}
+\begin{align*}
+  &\int_{b-h}^{b+h} \bigl[P(a + h, y) - P(a - h, y)\bigr]\,dy\\
+  &\qquad= \int_{b-h}^{b+h}\!\int_{a-h}^{a+h} P_x(x, y)\,dx\,dy
+  = \iint_S P_x\,dA,
+\end{align*}
 by the fundamental theorem of calculus in $x$. The horizontal edges give, in
 the same way, the double integral of $Q_y$ over $S$. So
 \begin{equation*}
   \Phi(S) = \iint_S \bigl(P_x + Q_y\bigr)\,dA.
 \end{equation*}
 Divided by $4h^2$ this is the average of the continuous function
-$P_x + Q_y$ over $S$, which tends to its value at $\mathbf{p}$ as
+$P_x + Q_y$ over $S$, which tends to its value at $\vec p$ as
 $h \to 0$. In space the same computation on a cube adds the $R_z$ term.
 \end{proof}
 
@@ -248,7 +249,7 @@ $\operatorname{div}\vec F = \cos x + \cos y$, which is $2$ at the origin,
 $-2$ at the four points $(\pm\pi, \pm\pi)$ and $0$ at $(\pi, 0)$. Near the
 origin $\vec F \approx (x, y)$ points straight out: a source. Check the
 flux directly on the square $[-h, h]^2$: on the right edge
-$\vec F\cdot\mathbf{n} = \sin h$, so that edge (of length $2h$) contributes
+$\vec F\cdot\vec n = \sin h$, so that edge (of length $2h$) contributes
 $2h\sin h$, and each of the other three edges gives the same by symmetry.
 Then
 \begin{equation*}
@@ -262,11 +263,11 @@ axis and leaves along the other, and the two balance.
 \pgproblem{flux-circle}
 
 \begin{example}[Radial fields]\label{ex:radial}
-In $\mathbb{R}^n$ the radial field $\mathbf{r} = (x_1, \dots, x_n)$ has
+In $\mathbb{R}^n$ the radial field $\vec r = (x_1, \dots, x_n)$ has
 divergence $1 + 1 + \dots + 1 = n$, the same at every point: every point is
 an equally strong source. For the inverse-square field
-$\mathbf{r}/\lvert\mathbf{r}\rvert^3$ in space, a computation (Challenge
-Exercise~1 at the end of the chapter) gives divergence $0$ away from the
+$\vec r/\|\vec r\|^3$ in space, a computation (the first Challenge
+exercise at the end of the chapter) gives divergence $0$ away from the
 origin: although the arrows point away from the origin everywhere, they
 weaken exactly fast enough that every small box away from the origin lets
 out as much as it takes in. All the source sits at the origin.
@@ -279,7 +280,7 @@ A vector field on the plane takes a point and returns a vector. Its
 divergence takes a point and returns a single number, measuring how much
 the point acts as a source or a sink: $\operatorname{div}\vec F$ is a new
 \emph{scalar} function. Its value at a point depends on the field in a small
-neighbourhood of the point, not just on the vector there, which is why it
+neighborhood of the point, not just on the vector there, which is why it
 is a kind of derivative (Figure~\ref{fig:divfn}).
 
 \begin{example}\label{ex:divfn}
@@ -354,7 +355,7 @@ In particular, the flow of an incompressible field preserves areas.
 \end{proposition}
 
 \begin{proof}[Derivation]
-We give the argument for a small square $S$ of side $h$ around $\mathbf{p}$;
+We give the argument for a small square $S$ of side $h$ around $\vec p$;
 the general case follows by cutting $R$ into small squares. In a short time
 $dt$ each edge of $S$ moves by about $\vec F\,dt$. Only the normal
 component changes the area: the right edge moves outward by about
@@ -382,7 +383,7 @@ without changing area.
 
 For the curl we again look at the flow near a point, but now ask how much it
 turns around the point. Drop a small twig, or a paddle wheel, into the
-fluid with its centre pinned in place but free to turn. If the fluid pushes
+fluid with its center pinned in place but free to turn. If the fluid pushes
 harder on one side of it than on the other, it spins
 (Figure~\ref{fig:wheels}).
 
@@ -390,33 +391,33 @@ harder on one side of it than on the other, it spins
 The \emph{circulation} of $\vec F$ around a closed curve $C$, traversed
 counterclockwise, is
 \begin{equation}\label{eq:circulation}
-  \Gamma(C) = \oint_C \vec F\cdot\mathbf{T}\,ds,
+  \Gamma(C) = \oint_C \vec F\cdot\vec T\,ds,
 \end{equation}
 the integral of the tangential component of $\vec F$ along $C$
-($\mathbf{T}$ the counterclockwise unit tangent).
+($\vec T$ the counterclockwise unit tangent).
 \end{definition}
 
 \begin{definition}[Curl in the plane]\label{def:curl}
 The \emph{curl} (or \emph{scalar curl}) of a planar field $\vec F$ at
-$\mathbf{p}$ is the circulation per unit area,
+$\vec p$ is the circulation per unit area,
 \begin{equation}\label{eq:curl-def}
-  \operatorname{curl}\vec F(\mathbf{p})
-  = \lim_{C\to\mathbf{p}}\frac{\Gamma(C)}{\operatorname{Area}(C)}.
+  \operatorname{curl}\vec F(\vec p)
+  = \lim_{C\to\vec p}\frac{\Gamma(C)}{\operatorname{Area}(C)}.
 \end{equation}
 Positive curl means counterclockwise turning, negative curl clockwise
 turning.
 \end{definition}
 
 \begin{remark}
-Counterclockwise as positive is the standard convention, the one the
-scene's labels use, and the one that matches the three-dimensional curl
-below. Some informal treatments, the narration among them, call clockwise
-rotation positive in the plane.
+Counterclockwise as positive is the standard convention, and the one that
+matches the three-dimensional curl below; the labels in the figures follow
+it. Some informal treatments, the video's narration among them, call
+clockwise rotation positive in the plane.
 \end{remark}
 
 \begin{theorem}[Curl in coordinates]\label{thm:curl}
 If $\vec F = (P, Q)$ has continuous first partial derivatives, then for
-squares centred at $\mathbf{p}$ the limit \eqref{eq:curl-def} exists and
+squares centered at $\vec p$ the limit \eqref{eq:curl-def} exists and
 \begin{equation}\label{eq:curl}
   \operatorname{curl}\vec F = \frac{\partial Q}{\partial x}
   - \frac{\partial P}{\partial y}.
@@ -425,8 +426,8 @@ squares centred at $\mathbf{p}$ the limit \eqref{eq:curl-def} exists and
 
 \begin{proof}
 Use the square $S$ of Theorem~\ref{thm:div}. Counterclockwise, the right
-edge is traversed upwards ($\mathbf{T} = (0, 1)$, integrand $Q$) and the
-left edge downwards (integrand $-Q$); they give
+edge is traversed upward ($\vec T = (0, 1)$, integrand $Q$) and the
+left edge downward (integrand $-Q$); they give
 \begin{equation*}
   \int_{b-h}^{b+h}\bigl[Q(a + h, y) - Q(a - h, y)\bigr]\,dy
   = \iint_S Q_x\,dA.
@@ -531,10 +532,10 @@ the origin
   Q_x = \frac{y^2 - x^2}{(x^2 + y^2)^2} = P_y,
 \end{equation*}
 so $\operatorname{curl}\vec V = 0$. The fluid is faster close to the origin,
-and a twig away from the centre feels faster fluid on its inner end, which
+and a twig away from the center feels faster fluid on its inner end, which
 turns it one way, while the circular motion of the whole turns it the other
 way; the two effects cancel exactly. Its circulation around the unit circle
-is nevertheless $2\pi$ (the integrand $\vec V\cdot\mathbf{T}$ is $1$ all
+is nevertheless $2\pi$ (the integrand $\vec V\cdot\vec T$ is $1$ all
 the way around): all the circulation is concentrated at the origin, where
 the field is not defined.
 \end{example}
@@ -546,7 +547,7 @@ the field is not defined.
 \begin{theorem}\label{thm:identities}
 For functions and fields with continuous second partial derivatives,
 \begin{equation*}
-  \nabla\times(\nabla f) = \mathbf{0}
+  \nabla\times(\nabla f) = \vec 0
   \quad\text{and}\quad
   \nabla\cdot(\nabla\times\vec F) = 0.
 \end{equation*}
@@ -601,7 +602,7 @@ reading makes the equation easy to remember and to use.
 
 \begin{example}[A point charge]\label{ex:coulomb}
 A point charge $q$ at the origin has the field
-$\vec E = \dfrac{q}{4\pi\varepsilon_0}\dfrac{\mathbf{r}}{\lvert\mathbf{r}\rvert^3}$.
+$\vec E = \dfrac{q}{4\pi\varepsilon_0}\dfrac{\vec r}{\|\vec r\|^3}$.
 Away from the origin its divergence is $0$ (Example~\ref{ex:radial}), as
 Gauss's law requires where $\rho = 0$. On a sphere of radius $a$ the field is
 normal to the sphere with size $q/(4\pi\varepsilon_0a^2)$, so the flux out
@@ -634,12 +635,12 @@ The last two equations tie the way each field changes in time to the curl
 of the other: a changing magnetic field makes the electric field curl
 (Faraday's law, the principle of every generator), and a current or a
 changing electric field makes the magnetic field curl. In empty space
-($\rho = 0$, $\vec J = \mathbf{0}$) this back-and-forth sustains itself, and
-the equations have travelling-wave solutions in which $\vec E$ and $\vec B$
+($\rho = 0$, $\vec J = \vec 0$) this back-and-forth sustains itself, and
+the equations have traveling-wave solutions in which $\vec E$ and $\vec B$
 oscillate at right angles to each other and to the direction of travel
 (Figure~\ref{fig:light}). Their speed is $1/\sqrt{\mu_0\varepsilon_0}
 \approx 2.998\times 10^8$~m/s: the speed of light, which is how Maxwell
-recognised light as an electromagnetic wave.
+recognized light as an electromagnetic wave.
 
 \begin{figure}
   \centering
@@ -746,7 +747,7 @@ differentiating it. Then $\nabla\cdot(P, Q, R) = P_x + Q_y + R_z$, and the
 determinant recipe for the cross product,
 \begin{equation*}
   \nabla\times\vec F = \begin{vmatrix}
-    \mathbf{i} & \mathbf{j} & \mathbf{k}\\
+    \hat\imath & \hat\jmath & \hat k\\
     \partial_x & \partial_y & \partial_z\\
     P & Q & R
   \end{vmatrix},
@@ -759,15 +760,15 @@ cross product.
 \subsection{Steps and differences}\label{sec:steps}
 \atsection{A tiny step}
 
-Take a small step $\mathbf{s}$ from a point $\mathbf{p}$ and look at how the
-field changes along it, $\Delta\vec F = \vec F(\mathbf{p} + \mathbf{s}) -
-\vec F(\mathbf{p})$ (Figure~\ref{fig:step}). If the change tends to point
+Take a small step $\vec s$ from a point $\vec p$ and look at how the
+field changes along it, $\Delta\vec F = \vec F(\vec p + \vec s) -
+\vec F(\vec p)$ (Figure~\ref{fig:step}). If the change tends to point
 the same way as the step, the fluid farther out moves outward faster than
 the fluid nearer in: the flow spreads, positive divergence. If the change
 tends to point against the step, the flow converges: negative divergence.
 If the change tends to point at right angles to the step, the fluid turns:
 curl. The dot product measures alignment and the two-dimensional cross
-product $\mathbf{a}\times\mathbf{b} = a_1b_2 - a_2b_1$ measures
+product $\vec a\times\vec b = a_1b_2 - a_2b_1$ measures
 perpendicularity with a sign for the turning direction, and the precise
 statement is an average over all step directions.
 
@@ -780,64 +781,64 @@ statement is an average over all step directions.
 \end{figure}
 
 \begin{theorem}[Divergence and curl as averages]\label{thm:average}
-Let $\vec F$ be differentiable at $\mathbf{p}$ and let
-$\mathbf{s}_\theta = \epsilon(\cos\theta, \sin\theta)$. Then, as
-$\epsilon\to 0$,
+Let $\vec F$ be differentiable at $\vec p$ and let
+$\vec s_\theta = h(\cos\theta, \sin\theta)$. Then, as
+$h\to 0$,
 \begin{align*}
-  \frac{1}{2\pi}\int_0^{2\pi}\mathbf{s}_\theta\cdot\Delta\vec F\,d\theta
-  &= \frac{\epsilon^2}{2}\operatorname{div}\vec F(\mathbf{p}) + o(\epsilon^2),\\
-  \frac{1}{2\pi}\int_0^{2\pi}\mathbf{s}_\theta\times\Delta\vec F\,d\theta
-  &= \frac{\epsilon^2}{2}\operatorname{curl}\vec F(\mathbf{p}) + o(\epsilon^2),
+  \frac{1}{2\pi}\int_0^{2\pi}\vec s_\theta\cdot\Delta\vec F\,d\theta
+  &= \frac{h^2}{2}\operatorname{div}\vec F(\vec p) + o(h^2),\\
+  \frac{1}{2\pi}\int_0^{2\pi}\vec s_\theta\times\Delta\vec F\,d\theta
+  &= \frac{h^2}{2}\operatorname{curl}\vec F(\vec p) + o(h^2),
 \end{align*}
-where $\Delta\vec F = \vec F(\mathbf{p} + \mathbf{s}_\theta) -
-\vec F(\mathbf{p})$.
+where $\Delta\vec F = \vec F(\vec p + \vec s_\theta) -
+\vec F(\vec p)$.
 \end{theorem}
 
 \begin{proof}
-By differentiability, $\Delta\vec F = J\mathbf{s}_\theta +
-o(\epsilon)$ with $J = \begin{bmatrix} a & b\\ c & d\end{bmatrix} =
-\begin{bmatrix} P_x & P_y\\ Q_x & Q_y\end{bmatrix}$ at $\mathbf{p}$, so it
-suffices to average $\mathbf{s}\cdot J\mathbf{s}$ and
-$\mathbf{s}\times J\mathbf{s}$. Write $\mathbf{s} = \epsilon(\cos\theta,
+By differentiability, $\Delta\vec F = J\vec s_\theta +
+o(h)$ with $J = \begin{bmatrix} a & b\\ c & d\end{bmatrix} =
+\begin{bmatrix} P_x & P_y\\ Q_x & Q_y\end{bmatrix}$ at $\vec p$, so it
+suffices to average $\vec s\cdot J\vec s$ and
+$\vec s\times J\vec s$. Write $\vec s = h(\cos\theta,
 \sin\theta)$; then
 \begin{align*}
-  \mathbf{s}\cdot J\mathbf{s} &= \epsilon^2\bigl(a\cos^2\theta
+  \vec s\cdot J\vec s &= h^2\bigl(a\cos^2\theta
     + (b + c)\cos\theta\sin\theta + d\sin^2\theta\bigr),\\
-  \mathbf{s}\times J\mathbf{s} &= \epsilon^2\bigl(c\cos^2\theta
+  \vec s\times J\vec s &= h^2\bigl(c\cos^2\theta
     + (d - a)\cos\theta\sin\theta - b\sin^2\theta\bigr).
 \end{align*}
 Over a full turn $\cos^2\theta$ and $\sin^2\theta$ average $\frac12$ and
-$\cos\theta\sin\theta$ averages $0$, leaving $\frac{\epsilon^2}{2}(a + d)$
-and $\frac{\epsilon^2}{2}(c - b)$, which are $\frac{\epsilon^2}{2}(P_x + Q_y)$
-and $\frac{\epsilon^2}{2}(Q_x - P_y)$.
+$\cos\theta\sin\theta$ averages $0$, leaving $\frac{h^2}{2}(a + d)$
+and $\frac{h^2}{2}(c - b)$, which are $\frac{h^2}{2}(P_x + Q_y)$
+and $\frac{h^2}{2}(Q_x - P_y)$.
 \end{proof}
 
 \begin{corollary}[A twig spins at half the curl]\label{cor:twig}
-Points of a small twig through $\mathbf{p}$ carried by the fluid turn about
-$\mathbf{p}$ with angular velocity, averaged over the twig's directions,
-$\tfrac12\operatorname{curl}\vec F(\mathbf{p})$.
+Points of a small twig through $\vec p$ carried by the fluid turn about
+$\vec p$ with angular velocity, averaged over the twig's directions,
+$\tfrac12\operatorname{curl}\vec F(\vec p)$.
 \end{corollary}
 
 \begin{proof}
-A point at $\mathbf{p} + \mathbf{s}$ moves relative to $\mathbf{p}$ with
-velocity $\Delta\vec F$, and its angular velocity about $\mathbf{p}$ is
-$(\mathbf{s}\times\Delta\vec F)/\lvert\mathbf{s}\rvert^2$. Averaging with
-Theorem~\ref{thm:average} and dividing by $\epsilon^2$ gives
+A point at $\vec p + \vec s$ moves relative to $\vec p$ with
+velocity $\Delta\vec F$, and its angular velocity about $\vec p$ is
+$(\vec s\times\Delta\vec F)/\|\vec s\|^2$. Averaging with
+Theorem~\ref{thm:average} and dividing by $h^2$ gives
 $\frac12\operatorname{curl}\vec F$ in the limit.
 \end{proof}
 
 \begin{exercise}
 Verify Theorem~\ref{thm:average} directly for $\vec F = (x, y)$ and for
 $\vec F = (-y, x)$ at the origin, using steps
-$\mathbf{s} = \epsilon(\cos\theta, \sin\theta)$.
+$\vec s = h(\cos\theta, \sin\theta)$.
 \begin{solution}
-For $(x, y)$, $\Delta\vec F = \mathbf{s}$, so
-$\mathbf{s}\cdot\Delta\vec F = \epsilon^2$ in every direction (average
-$\epsilon^2 = \frac{\epsilon^2}{2}\cdot 2$, divergence $2$) and
-$\mathbf{s}\times\Delta\vec F = 0$ (curl $0$). For $(-y, x)$,
-$\Delta\vec F = \epsilon(-\sin\theta, \cos\theta)$ is perpendicular to the
+For $(x, y)$, $\Delta\vec F = \vec s$, so
+$\vec s\cdot\Delta\vec F = h^2$ in every direction (average
+$h^2 = \frac{h^2}{2}\cdot 2$, divergence $2$) and
+$\vec s\times\Delta\vec F = 0$ (curl $0$). For $(-y, x)$,
+$\Delta\vec F = h(-\sin\theta, \cos\theta)$ is perpendicular to the
 step, so every dot product is $0$ (divergence $0$) and every cross product
-is $\epsilon^2$ (curl $2$).
+is $h^2$ (curl $2$).
 \end{solution}
 \end{exercise}
 
@@ -860,7 +861,7 @@ in all directions of space, produces the vector curl \eqref{eq:curl-3d}.
   \label{fig:cross}
 \end{figure}
 
-\subsection{Common mistakes}\label{sec:mistakes}
+\section{Common mistakes}\label{sec:mistakes}
 
 \begin{itemize}
   \item \emph{Mixing up the partials.} Divergence uses each component's
@@ -893,10 +894,10 @@ For $\vec F = (P, Q)$ in the plane and $(P, Q, R)$ in space:
     zero divergence are incompressible.
   \item Curl is circulation per unit area; a twig in the flow spins at half
     the curl. Counterclockwise is positive.
-  \item Both are averages over small steps $\mathbf{s}$ of
-    $\mathbf{s}\cdot\Delta\vec F$ and $\mathbf{s}\times\Delta\vec F$,
+  \item Both are averages over small steps $\vec s$ of
+    $\vec s\cdot\Delta\vec F$ and $\vec s\times\Delta\vec F$,
     which is what the $\nabla\cdot$ and $\nabla\times$ notation records.
-  \item $\nabla\times\nabla f = \mathbf{0}$ and
+  \item $\nabla\times\nabla f = \vec 0$ and
     $\nabla\cdot(\nabla\times\vec F) = 0$.
   \item Maxwell's equations: $\nabla\cdot\vec E = \rho/\varepsilon_0$,
     $\nabla\cdot\vec B = 0$, and the curls of $\vec E$ and $\vec B$ are
@@ -935,7 +936,7 @@ Compute $\nabla\cdot\vec F$ and $\nabla\times\vec F$ for
 $\vec F = (yz,\ xz,\ xy)$ and for $\vec G = (y,\ -x,\ z)$.
 \begin{solution}
 $\nabla\cdot\vec F = 0$ and $\nabla\times\vec F = (x - x,\ y - y,\ z - z)
-= \mathbf{0}$ ($\vec F = \nabla(xyz)$). $\nabla\cdot\vec G = 0 + 0 + 1 = 1$
+= \vec 0$ ($\vec F = \nabla(xyz)$). $\nabla\cdot\vec G = 0 + 0 + 1 = 1$
 and $\nabla\times\vec G = (0, 0, -1 - 1) = (0, 0, -2)$: a clockwise rotation
 about the $z$-axis seen from above, plus a spreading along it.
 \end{solution}
@@ -945,8 +946,8 @@ about the $z$-axis seen from above, plus a spreading along it.
 Compute the outward flux of $\vec F = (x, 0)$ across the unit circle
 directly, and compare with $\operatorname{div}\vec F$ times the area.
 \begin{solution}
-On the circle $\mathbf{n} = (\cos\theta, \sin\theta)$ and
-$\vec F\cdot\mathbf{n} = \cos^2\theta$, so the flux is
+On the circle $\vec n = (\cos\theta, \sin\theta)$ and
+$\vec F\cdot\vec n = \cos^2\theta$, so the flux is
 $\int_0^{2\pi}\cos^2\theta\,d\theta = \pi$. The divergence is $1$ and the
 area is $\pi$: they agree, as the divergence theorem predicts.
 \end{solution}
@@ -1005,25 +1006,25 @@ the arrows are also all the same length (a constant field) are both zero.
 \begin{exercise}
 Prove the product rule $\nabla\cdot(f\vec F) = \nabla f\cdot\vec F +
 f\,\nabla\cdot\vec F$. Use it to show that in space
-$\nabla\cdot\bigl(\mathbf{r}/\lvert\mathbf{r}\rvert^n\bigr) =
-(3 - n)/\lvert\mathbf{r}\rvert^n$ away from the origin. For which $n$ is the
+$\nabla\cdot\bigl(\vec r/\|\vec r\|^n\bigr) =
+(3 - n)/\|\vec r\|^n$ away from the origin. For which $n$ is the
 field incompressible?
 \begin{hint}
-$\nabla\lvert\mathbf{r}\rvert = \mathbf{r}/\lvert\mathbf{r}\rvert$, so
-$\nabla\lvert\mathbf{r}\rvert^{-n} = -n\,\mathbf{r}/\lvert\mathbf{r}\rvert^{n+2}$.
+$\nabla\|\vec r\| = \vec r/\|\vec r\|$, so
+$\nabla\|\vec r\|^{-n} = -n\,\vec r/\|\vec r\|^{n+2}$.
 \end{hint}
 \begin{solution}
 $(fP)_x + (fQ)_y + (fR)_z = f_xP + f_yQ + f_zR + f(P_x + Q_y + R_z)$. With
-$f = \lvert\mathbf{r}\rvert^{-n}$ and $\vec F = \mathbf{r}$ ($\nabla\cdot
-\mathbf{r} = 3$):
-$\nabla\cdot(f\mathbf{r}) = -n\,\mathbf{r}\cdot\mathbf{r}/\lvert\mathbf{r}\rvert^{n+2}
-+ 3\lvert\mathbf{r}\rvert^{-n} = (3 - n)\lvert\mathbf{r}\rvert^{-n}$. Only
+$f = \|\vec r\|^{-n}$ and $\vec F = \vec r$ ($\nabla\cdot
+\vec r = 3$):
+$\nabla\cdot(f\vec r) = -n\,\vec r\cdot\vec r/\|\vec r\|^{n+2}
++ 3\|\vec r\|^{-n} = (3 - n)\|\vec r\|^{-n}$. Only
 $n = 3$, the inverse-square law, is incompressible.
 \end{solution}
 \end{exercise}
 
 \begin{exercise}
-For a linear field $\vec F(\mathbf{x}) = A\mathbf{x}$ with
+For a linear field $\vec F(\vec x) = A\vec x$ with
 $A = \begin{bmatrix} a & b\\ c & d\end{bmatrix}$, the flow moves a region $R$
 in a short time $dt$ to approximately $(I + dt\,A)R$. Use the determinant to
 show that the area changes at the rate $(a + d)\cdot\operatorname{Area}(R)$,
@@ -1032,7 +1033,7 @@ confirming Proposition~\ref{prop:area}.
 $\det(I + dt\,A) = (1 + a\,dt)(1 + d\,dt) - bc\,dt^2 = 1 + (a + d)\,dt +
 (ad - bc)\,dt^2$. So the area becomes $\operatorname{Area}(R)(1 + (a + d)\,dt
 + O(dt^2))$, and its rate of change is $(a + d)\operatorname{Area}(R)$. The
-divergence of $A\mathbf{x}$ is $a + d$, the trace of $A$.
+divergence of $A\vec x$ is $a + d$, the trace of $A$.
 \end{solution}
 \end{exercise}
 

@@ -50,10 +50,10 @@ previous chapters.
 
 \begin{definition}[Path and composite]\label{def:composite}
 A \emph{path} in the plane is a pair of functions $x(t)$, $y(t)$ of one real
-variable, written $\mathbf r(t) = \bigl(x(t), y(t)\bigr)$. If $f(x, y)$ is a
+variable, written $\vec r(t) = \bigl(x(t), y(t)\bigr)$. If $f(x, y)$ is a
 function of two variables defined along the path, the \emph{composite}
 \begin{equation}\label{eq:h}
-  h(t) = f\bigl(x(t), y(t)\bigr) = f\bigl(\mathbf r(t)\bigr)
+  h(t) = f\bigl(x(t), y(t)\bigr) = f\bigl(\vec r(t)\bigr)
 \end{equation}
 is a function of the single variable $t$.
 \end{definition}
@@ -86,7 +86,7 @@ ordinary derivative.
 \end{figure}
 
 \begin{example}[The running example]\label{ex:running}
-The scene draws the case
+The figures draw the case
 \begin{equation}\label{eq:example}
   x(t) = t, \qquad y(t) = \tfrac12 t^2, \qquad f(x, y) = x^2 y
 \end{equation}
@@ -104,7 +104,7 @@ $1.024$ at $t = 0.8$.
 A derivative compares a small change of the input with the change it causes
 in the output. So push $t$ a little, by $dt$, and follow the push through
 the picture (Figure~\ref{fig:nudges}). Moving $t$ moves the point
-$\mathbf r(t)$ a little along its curve, and moving the point changes the
+$\vec r(t)$ a little along its curve, and moving the point changes the
 value of $f$ by some $df$. The derivative of the composite is the ratio
 $df/dt$ in the limit of tiny nudges.
 
@@ -136,8 +136,9 @@ $\Delta x/\Delta t$, so for small steps it \emph{is} approximately a ratio
 of changes.
 
 \begin{example}\label{ex:dxdy}
-In the running example $dx/dt = 1$ and $dy/dt = t = 0.8$. The scene's
-visible nudge $dt = 0.5$ gives $dx = 0.5$ and $dy \approx 0.4$. For a
+In the running example $dx/dt = 1$ and $dy/dt = t = 0.8$. The large nudge
+$dt = 0.5$ drawn in Figure~\ref{fig:dxdy} gives $dx = 0.5$ and
+$dy \approx 0.4$. For a
 small nudge $dt = 0.01$ the estimates are $dx = 0.01$ and $dy = 0.008$;
 the exact change of $y$ is $\tfrac12(0.81^2 - 0.8^2) = 0.00805$, off by
 $\tfrac12(dt)^2 = 0.00005$, an error that shrinks much faster than $dt$.
@@ -184,10 +185,10 @@ caused by $dy$ is about $f_y\,dy$ (Figure~\ref{fig:contributions}).
 
 \begin{example}\label{ex:contributions}
 In the running example $f_x = 2xy$ and $f_y = x^2$. At $(0.8, 0.32)$,
-$f_x = 0.512$ and $f_y = 0.64$. With the scene's step, $dx = 0.5$
+$f_x = 0.512$ and $f_y = 0.64$. With the drawn step, $dx = 0.5$
 contributes about $0.512 \cdot 0.5 = 0.256$ and $dy = 0.4$ contributes about
-$0.64 \cdot 0.4 = 0.256$: the scene's numbers were chosen so that the two
-contributions are equal.
+$0.64 \cdot 0.4 = 0.256$: with these numbers the two contributions happen
+to be equal.
 \end{example}
 
 \begin{figure}
@@ -217,15 +218,15 @@ makes ``well-behaved'' precise.
 \subsection{Differentiability}\label{sec:differentiable}
 
 \begin{definition}[Differentiable function of two variables]\label{def:diff}
-A function $f$ is \emph{differentiable} at the point $\mathbf p = (a, b)$
+A function $f$ is \emph{differentiable} at the point $\vec p = (a, b)$
 if there are numbers $A$, $B$ such that for every step
-$\Delta\mathbf p = (\Delta x, \Delta y)$,
+$\Delta\vec p = (\Delta x, \Delta y)$,
 \begin{equation}\label{eq:diff}
-  f(\mathbf p + \Delta\mathbf p) = f(\mathbf p) + A\,\Delta x + B\,\Delta y
-  + \varepsilon\,\lVert\Delta\mathbf p\rVert,
+  f(\vec p + \Delta\vec p) = f(\vec p) + A\,\Delta x + B\,\Delta y
+  + \varepsilon\,\|\Delta\vec p\|,
 \end{equation}
-where the factor $\varepsilon = \varepsilon(\Delta\mathbf p)$ tends to $0$
-as $\Delta\mathbf p \to \mathbf 0$. We set $\varepsilon(\mathbf 0) = 0$.
+where the factor $\varepsilon = \varepsilon(\Delta\vec p)$ tends to $0$
+as $\Delta\vec p \to \vec 0$. We set $\varepsilon(\vec 0) = 0$.
 \end{definition}
 
 Taking $\Delta y = 0$ and letting $\Delta x \to 0$ shows $A = f_x(a, b)$;
@@ -248,7 +249,7 @@ derivatives are defined and continuous.
 \begin{example}[Partials are not enough]\label{ex:counter}
 Let $f(x, y) = \dfrac{x^2 y}{x^2 + y^2}$ for $(x, y) \ne (0, 0)$ and
 $f(0, 0) = 0$. On both axes $f$ is $0$, so $f_x(0, 0) = f_y(0, 0) = 0$. Along
-the diagonal path $\mathbf r(t) = (t, t)$, however,
+the diagonal path $\vec r(t) = (t, t)$, however,
 $h(t) = t^3/(2t^2) = t/2$, so $h'(0) = \tfrac12$. Formula \eqref{eq:chain}
 would predict $0\cdot 1 + 0\cdot 1 = 0$. The chain rule fails here because
 $f$ is not differentiable at the origin: its graph has a crease there that
@@ -295,7 +296,7 @@ $h(t) = f\bigl(x(t), y(t)\bigr)$ is differentiable at $t$ and
 \end{theorem}
 
 Note where things are evaluated: the partial derivatives at the point
-$\mathbf r(t)$ of the plane, the path's derivatives at the number $t$.
+$\vec r(t)$ of the plane, the path's derivatives at the number $t$.
 
 \begin{example}[The running example, finished]\label{ex:running-done}
 For \eqref{eq:example} at $t = 0.8$:
@@ -318,13 +319,13 @@ $\Delta x = x(t + \Delta t) - x(t)$ and $\Delta y = y(t + \Delta t) - y(t)$.
 By \eqref{eq:diff},
 \begin{equation*}
   \Delta h = f_x\,\Delta x + f_y\,\Delta y
-  + \varepsilon(\Delta x, \Delta y)\,\lVert(\Delta x, \Delta y)\rVert,
+  + \varepsilon(\Delta x, \Delta y)\,\|(\Delta x, \Delta y)\|,
 \end{equation*}
 with $f_x$, $f_y$ evaluated at $(a, b)$. Divide by $\Delta t$:
 \begin{equation*}
   \frac{\Delta h}{\Delta t} = f_x\,\frac{\Delta x}{\Delta t}
   + f_y\,\frac{\Delta y}{\Delta t} \pm \varepsilon\,
-  \Bigl\lVert\Bigl(\frac{\Delta x}{\Delta t}, \frac{\Delta y}{\Delta t}\Bigr)\Bigr\rVert,
+  \Bigl\|\Bigl(\frac{\Delta x}{\Delta t}, \frac{\Delta y}{\Delta t}\Bigr)\Bigr\|,
 \end{equation*}
 the sign being that of $\Delta t$. As $\Delta t \to 0$, the quotients
 $\Delta x/\Delta t$ and $\Delta y/\Delta t$ tend to $x'(t)$ and $y'(t)$, so
@@ -344,7 +345,7 @@ partials) is needed.
 \subsection{Worked examples}\label{sec:examples}
 
 \begin{example}[Along a circle]\label{ex:circle}
-Let $f(x, y) = x^2 y$ and $\mathbf r(t) = (\cos t, \sin t)$. Then
+Let $f(x, y) = x^2 y$ and $\vec r(t) = (\cos t, \sin t)$. Then
 $f_x = 2xy$, $f_y = x^2$, $x' = -\sin t$, $y' = \cos t$, and
 \begin{align*}
   h'(t) &= 2\cos t\sin t\,(-\sin t) + \cos^2 t\,\cos t\\
@@ -444,9 +445,9 @@ $h = x^4\cos\pi x$ and differentiating directly gives the same two terms.
 A neural network is a very large network of this kind, with millions of
 parameters feeding a single number, the error. Training it needs the
 derivative of the error with respect to every parameter. Listing the paths
-one by one would be hopeless; instead the sums over paths are organised by
-working backwards from the output, reusing at each node the sums already
-computed for the nodes after it. That reorganisation of the chain rule is
+one by one would be hopeless; instead the sums over paths are organized by
+working backward from the output, reusing at each node the sums already
+computed for the nodes after it. That reorganization of the chain rule is
 the \emph{backpropagation} algorithm.
 \end{remark}
 
@@ -458,35 +459,35 @@ Nothing in the argument used that there were two intermediate variables.
 
 \begin{theorem}[Chain rule in $n$ variables]\label{thm:nvar}
 If $x_1(t), \dots, x_n(t)$ are differentiable at $t$ and $f(x_1, \dots,
-x_n)$ is differentiable at $\mathbf r(t) = \bigl(x_1(t), \dots,
+x_n)$ is differentiable at $\vec r(t) = \bigl(x_1(t), \dots,
 x_n(t)\bigr)$, then
 \begin{equation*}
-  \frac{d}{dt} f\bigl(\mathbf r(t)\bigr)
+  \frac{d}{dt} f\bigl(\vec r(t)\bigr)
   = \sum_{i=1}^{n} \frac{\partial f}{\partial x_i}\,\frac{dx_i}{dt}
-  = \nabla f\bigl(\mathbf r(t)\bigr)\cdot\mathbf r'(t).
+  = \nabla f\bigl(\vec r(t)\bigr)\cdot\vec r\,'(t).
 \end{equation*}
 \end{theorem}
 
 The proof is that of Theorem~\ref{thm:chain} with $n$ terms. The dot
 product form explains the rule at a glance. Write the velocity as
-$\mathbf r'(t) = \lVert\mathbf r'(t)\rVert\,\mathbf u$ with $\mathbf u$ the
+$\vec r\,'(t) = \|\vec r\,'(t)\|\,\vec u$ with $\vec u$ the
 unit direction of motion. Then
 \begin{equation}\label{eq:speed}
-  h'(t) = \lVert\mathbf r'(t)\rVert\, D_{\mathbf u} f ,
+  h'(t) = \|\vec r\,'(t)\|\, D_{\vec u} f ,
 \end{equation}
 the rate of change of $f$ in the direction of travel times the speed of
-travel. In particular, the path $\mathbf r(t) = \mathbf p + t\mathbf u$ gives
-back the formula $D_{\mathbf u}f(\mathbf p) = \nabla f(\mathbf p)\cdot
-\mathbf u$ of Chapter~3, now with a proof.
+travel. In particular, the path $\vec r(t) = \vec p + t\vec u$ gives
+back the formula $D_{\vec u}f(\vec p) = \nabla f(\vec p)\cdot
+\vec u$ of Chapter~3, now with a proof.
 
 \begin{corollary}[Gradients are perpendicular to level curves]\label{cor:perp}
-If $f$ is differentiable and a differentiable path $\mathbf r(t)$ stays on
-a level curve $f = c$, then $\nabla f(\mathbf r(t))\cdot\mathbf r'(t) = 0$.
+If $f$ is differentiable and a differentiable path $\vec r(t)$ stays on
+a level curve $f = c$, then $\nabla f(\vec r(t))\cdot\vec r\,'(t) = 0$.
 \end{corollary}
 
 \begin{proof}
-On the level curve $h(t) = f(\mathbf r(t)) = c$ is constant, so
-$0 = h'(t) = \nabla f\cdot\mathbf r'(t)$ by Theorem~\ref{thm:nvar}.
+On the level curve $h(t) = f(\vec r(t)) = c$ is constant, so
+$0 = h'(t) = \nabla f\cdot\vec r\,'(t)$ by Theorem~\ref{thm:nvar}.
 \end{proof}
 
 \begin{example}[Three variables]\label{ex:three}
@@ -586,24 +587,24 @@ A cylindrical tank is measured to have radius $r = 10$~m and height
 $h = 25$~m, with possible errors of $0.1$~m in $r$ and $0.2$~m in $h$. Its
 volume $V = \pi r^2 h = 2500\pi \approx 7854$~m$^3$ is uncertain by at most
 about
-\begin{equation*}
-  \lvert dV\rvert \approx 2\pi r h\,(0.1) + \pi r^2\,(0.2)
-  = 50\pi + 20\pi = 70\pi \approx 220\ \text{m}^3 .
-\end{equation*}
+\begin{align*}
+  \lvert dV\rvert &\approx 2\pi r h\,(0.1) + \pi r^2\,(0.2)\\
+  &= 50\pi + 20\pi = 70\pi \approx 220\ \text{m}^3 .
+\end{align*}
 Relative to $V$ that is $2.8\%$, which is also
 $2\,\frac{dr}{r} + \frac{dh}{h} = 2(1\%) + 0.8\%$: for a product of powers,
 relative errors add, weighted by the exponents. The radius, which enters
 squared, is the measurement worth improving.
 \end{example}
 
-\subsection{Common mistakes}\label{sec:mistakes}
+\section{Common mistakes}\label{sec:mistakes}
 
 \begin{itemize}
   \item \emph{Keeping only one path.} Writing $\frac{df}{dt} =
     \frac{\partial f}{\partial x}\frac{dx}{dt}$ when $y$ also depends on
     $t$. Draw the tree and count the paths.
   \item \emph{Evaluating at the wrong place.} The partials of $f$ are
-    evaluated at the point $\mathbf r(t)$, not at $t$ or at the origin;
+    evaluated at the point $\vec r(t)$, not at $t$ or at the origin;
     substitute $x(t)$, $y(t)$ into $f_x$, $f_y$ before simplifying.
   \item \emph{Confusing $\partial$ and $d$.} $\partial f/\partial x$ holds
     $y$ fixed; $df/dt$ along a path lets everything move. They differ
@@ -619,13 +620,14 @@ formula with $\bigl(h(t + 0.001) - h(t)\bigr)/0.001$.
 For a differentiable $f$ and differentiable inner functions:
 \begin{align*}
   \frac{d}{dt}f(x(t), y(t)) &= f_x\,x'(t) + f_y\,y'(t) \\
-  \frac{d}{dt}f(\mathbf r(t)) &= \nabla f(\mathbf r(t))\cdot\mathbf r'(t) \\
+  \frac{d}{dt}f(\vec r(t)) &= \nabla f(\vec r(t))\cdot\vec r\,'(t) \\
   \frac{\partial z}{\partial s} &= f_x\,x_s + f_y\,y_s \\
   y'(x) &= -F_x/F_y \quad\text{on } F(x, y) = 0
 \end{align*}
 \begin{itemize}
-  \item A nudge $dt$ makes nudges $dx = x'\,dt$ and $dy = y'\,dt$, each
-    changes $f$ by a partial derivative times itself, and the changes add.
+  \item A nudge $dt$ makes nudges $dx = x'\,dt$ and $dy = y'\,dt$; each
+    changes $f$ by the matching partial derivative times the nudge, and the
+    changes add.
   \item In a dependency network, multiply derivatives along each path from
     input to output and add over the paths.
   \item The rule needs $f$ to be differentiable (a tangent plane with small
@@ -637,11 +639,11 @@ For a differentiable $f$ and differentiable inner functions:
 \subsection*{Basic}
 
 \begin{exercise}
-Let $f(x, y) = x^2 + 3xy$ and $\mathbf r(t) = (\cos t, \sin t)$. Find
-$\frac{d}{dt}f(\mathbf r(t))$ at $t = 0$ with the chain rule, and check it
-by differentiating $f(\mathbf r(t))$ directly.
+Let $f(x, y) = x^2 + 3xy$ and $\vec r(t) = (\cos t, \sin t)$. Find
+$\frac{d}{dt}f(\vec r(t))$ at $t = 0$ with the chain rule, and check it
+by differentiating $f(\vec r(t))$ directly.
 \begin{solution}
-$\nabla f = (2x + 3y, 3x) = (2, 3)$ at $(1, 0)$ and $\mathbf r'(0) = (0, 1)$,
+$\nabla f = (2x + 3y, 3x) = (2, 3)$ at $(1, 0)$ and $\vec r\,'(0) = (0, 1)$,
 so the derivative is $3$. Directly, $h = \cos^2 t + 3\cos t\sin t$ has
 $h' = -2\cos t\sin t + 3\cos 2t$, which is $3$ at $t = 0$.
 \end{solution}
@@ -679,7 +681,7 @@ $dV/dt = 8\pi\cdot 2 + 3\pi\cdot(-1) = 13\pi \approx 40.8$~cm$^3$/s.
 \begin{exercise}
 At the point $(1, 2)$, $f_x = 3$ and $f_y = -1$. A path passes through
 $(1, 2)$ at $t = 0$ with velocity $(4, 5)$. Find $h'(0)$ for
-$h = f\circ\mathbf r$. In which directions can a path pass through $(1, 2)$
+$h = f\circ\vec r$. In which directions can a path pass through $(1, 2)$
 with $h'(0) = 0$?
 \begin{solution}
 $h'(0) = 3\cdot 4 - 1\cdot 5 = 7$. $h'(0) = 0$ exactly when the velocity is
@@ -694,9 +696,9 @@ Using \eqref{eq:speed}, explain why a hiker who wants the temperature to
 rise as fast as possible at a given walking speed should walk in the
 direction of $\nabla T$. What rate does she get?
 \begin{solution}
-At speed $v$, $h' = v\,D_{\mathbf u}T = v\,\nabla T\cdot\mathbf u$, which
-over unit vectors $\mathbf u$ is largest when $\mathbf u$ points along
-$\nabla T$; the rate is then $v\,\lVert\nabla T\rVert$.
+At speed $v$, $h' = v\,D_{\vec u}T = v\,\nabla T\cdot\vec u$, which
+over unit vectors $\vec u$ is largest when $\vec u$ points along
+$\nabla T$; the rate is then $v\,\|\nabla T\|$.
 \end{solution}
 \end{exercise}
 
@@ -716,8 +718,7 @@ differentiable there.
 \end{exercise}
 
 \begin{exercise}
-In the picture of Section~\ref{sec:nudges}, the scene uses a large nudge
-$dt = 0.5$. Explain why the predicted change $df \approx 0.512$ is far from
+The figures of Section~\ref{sec:nudges} use a large nudge $dt = 0.5$. Explain why the predicted change $df \approx 0.512$ is far from
 the true change $h(1.3) - h(0.8)$, and why that does not contradict the
 chain rule.
 \begin{solution}
@@ -752,19 +753,19 @@ $x\cdot 2xy + y(x^2 + 3y^2) = 3x^2 y + 3y^3 = 3f$.
 \begin{exercise}
 Show that if $f$ has continuous second partial derivatives, then
 \begin{equation*}
-  \frac{d^2}{dt^2}f(\mathbf r(t)) = \mathbf r'^{\mathsf T} H\,\mathbf r'
-  + \nabla f\cdot\mathbf r'' ,
+  \frac{d^2}{dt^2}f(\vec r(t)) = \vec r\,'^{\mathsf T} H\,\vec r\,'
+  + \nabla f\cdot\vec r\,'' ,
 \end{equation*}
 where $H$ is the matrix of second partials of $f$. Check it for
 $f = x^2 y$ on the unit circle at $t = \pi/4$.
 \begin{solution}
 $h' = f_x x' + f_y y'$. Differentiating each product with the chain rule
 on $f_x$ and $f_y$: $\frac{d}{dt}f_x = f_{xx}x' + f_{xy}y'$, and so on, which
-collects into $\mathbf r'^{\mathsf T}H\mathbf r' + f_x x'' + f_y y''$. At
+collects into $\vec r\,'^{\mathsf T}H\vec r\,' + f_x x'' + f_y y''$. At
 $\pi/4$, with $a = \tfrac{\sqrt2}{2}$: $H = \bigl(\begin{smallmatrix} 2y &
-2x \\ 2x & 0\end{smallmatrix}\bigr)$, $\mathbf r' = (-a, a)$ and
-$\mathbf r'^{\mathsf T}H\mathbf r' = -\tfrac{\sqrt2}{2}$; $\nabla f = (1,
-\tfrac12)$ and $\mathbf r'' = (-a, -a)$ give $-\tfrac{3\sqrt2}{4}$. The sum
+2x \\ 2x & 0\end{smallmatrix}\bigr)$, $\vec r\,' = (-a, a)$ and
+$\vec r\,'^{\mathsf T}H\vec r\,' = -\tfrac{\sqrt2}{2}$; $\nabla f = (1,
+\tfrac12)$ and $\vec r\,'' = (-a, -a)$ give $-\tfrac{3\sqrt2}{4}$. The sum
 is $-\tfrac{5\sqrt2}{4} \approx -1.768$, the second derivative of
 $\cos^2 t\sin t$ at $\pi/4$.
 \end{solution}

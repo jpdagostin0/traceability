@@ -46,7 +46,7 @@ $f(x, y)$. The set of values $\{f(x, y) : (x, y)\in D\}$ is its
 $f(x_1, \dots, x_n)$ to each point of a domain in $\mathbb{R}^n$.
 \end{definition}
 
-So a function of two variables has a two-dimensional input and a
+A function of two variables has a two-dimensional input and a
 one-dimensional output. The example used throughout the chapter is
 \begin{equation}\label{eq:f}
   f(x, y) = x^2 + y^2,
@@ -72,7 +72,7 @@ largest set of points where the formula makes sense.
     meaningful domain $r > 0$, $h > 0$; $V(2, 5) = 20\pi \approx 62.8$.
   \item $g(x, y) = \sqrt{9 - x^2 - y^2}$ needs $x^2 + y^2 \le 9$: its domain
     is the closed disk of radius $3$ about the origin, and its range is
-    $[0, 3]$ ($0$ on the boundary circle, $3$ at the centre).
+    $[0, 3]$ ($0$ on the boundary circle, $3$ at the center).
   \item $h(x, y) = \ln(y - x^2)$ needs $y > x^2$: the region strictly above
     the parabola $y = x^2$. Its range is all of $\mathbb{R}$, since
     $y - x^2$ takes every positive value.
@@ -148,8 +148,8 @@ The \emph{graph} of $f$ is the set of points
 
 Plotting a few points of \eqref{eq:f}, $(0, 0, 0)$, $(1, 0, 1)$, $(-1, 1, 2)$,
 $(2, 1, 5)$, already suggests a shape. All infinitely many of them together
-form a \emph{surface} (Figure~\ref{fig:surface}): for $x^2 + y^2$ a bowl, a
-``three-dimensional parabola'', called a \emph{paraboloid}. For a continuous
+form a \emph{surface} (Figure~\ref{fig:surface}); for $x^2 + y^2$ it is a
+bowl, a ``three-dimensional parabola'' called a \emph{paraboloid}. For a continuous
 $f$ the graph is a surface lying over the domain, and it is read exactly like
 a curve: the inputs live on the horizontal $xy$-plane, and the output at
 $(x, y)$ is the height of the surface above that point.
@@ -196,7 +196,8 @@ slices) of the graph.
 For $f(x, y) = x^2 + y^2$ the trace in $y = c$ is $z = x^2 + c^2$, the
 parabola $z = x^2$ lifted by $c^2$; the trace $y = 0$ is exactly the graph of
 $g(x) = x^2$ from Section~\ref{sec:oned}. The traces in $x = c$ are parabolas
-too. That is why the surface looks like a parabola turned about its axis.
+too, and the horizontal slices are circles about the $z$-axis: the surface
+is the parabola $z = x^2$ turned about its axis.
 \end{example}
 
 \begin{example}\label{ex:egg-crate}
@@ -218,8 +219,8 @@ Chapter~2.
 \section{Changing the function, changing the graph}\label{sec:change}
 \atsection{Changing the function}
 
-A good test of whether the picture is understood is to predict how the graph
-changes when the formula does. Take
+To test the picture, predict how the graph changes when the formula does.
+Take
 \begin{equation}\label{eq:half}
   \tfrac12 f(x, y) = \tfrac12\,(x^2 + y^2).
 \end{equation}
@@ -249,11 +250,11 @@ $xy$-plane means small outputs; a graph far above or below it, large ones.
 The general rules are the same as for graphs of one variable.
 
 \begin{proposition}[Transforming graphs]\label{prop:transform}
-Let $f$ be a function of two variables and $c, k, a, b$ numbers.
+Let $f$ be a function of two variables and $c, k, a, b$ numbers, $c \ne 0$.
 \begin{enumerate}
   \item The graph of $c\,f$ is the graph of $f$ stretched vertically by the
-    factor $c$ (squashed if $|c| < 1$, and flipped through the $xy$-plane if
-    $c < 0$).
+    factor $|c|$ (squashed if $|c| < 1$), and flipped through the $xy$-plane if
+    $c < 0$.
   \item The graph of $f + k$ is the graph of $f$ moved up by $k$.
   \item The graph of $(x, y)\mapsto f(x - a, y - b)$ is the graph of $f$
     moved horizontally by $(a, b)$.
@@ -261,8 +262,8 @@ Let $f$ be a function of two variables and $c, k, a, b$ numbers.
 \end{proposition}
 
 \begin{proof}
-(1) $(x, y, z)$ lies on the graph of $f$ exactly when $(x, y, cz)$ lies on
-the graph of $cf$. (2) Likewise with $(x, y, z + k)$. (3) $(x, y, z)$ lies
+(1) Since $c \ne 0$, $(x, y, z)$ lies on the graph of $f$ exactly when
+$(x, y, cz)$ lies on the graph of $cf$. (2) Likewise with $(x, y, z + k)$. (3) $(x, y, z)$ lies
 on the graph of $f$ exactly when $(x + a, y + b, z)$ lies on the graph of the
 shifted function, since $f\bigl((x + a) - a, (y + b) - b\bigr) = f(x, y)$.
 \end{proof}
@@ -275,7 +276,7 @@ height of each above the point $(1, 2)$?
 $2(x^2 + y^2)$ doubles every height: a steeper bowl, height $10$ over
 $(1, 2)$. $x^2 + y^2 + 1$ lifts the whole bowl one unit, so its lowest point
 is $(0, 0, 1)$ and the height over $(1, 2)$ is $6$. $-(x^2 + y^2)$ reflects
-the bowl through the $xy$-plane into a dome opening downwards, with height
+the bowl through the $xy$-plane into a dome opening downward, with height
 $-5$ over $(1, 2)$.
 \end{solution}
 \end{exercise}
@@ -294,8 +295,8 @@ A graph needs one dimension for each input and each output. A function with
 two inputs and one output needs $2 + 1 = 3$, exactly the space we can draw.
 A function with three inputs and two outputs would need a five-dimensional
 graph (Figure~\ref{fig:dims}), and even the temperature $T(x, y, z)$ in a
-room, three inputs and one output, would need four. So graphs are a special
-picture, available for few functions.
+room, three inputs and one output, would need four. Graphs are therefore a
+special picture, available for only a few functions.
 
 \begin{figure}
   \centering
@@ -308,14 +309,14 @@ picture, available for few functions.
 \begin{exercise}
 For each function, count the input and output dimensions and the dimension a
 graph of it would need: $f(x, y) = x^2 + y^2$; the helix
-$\mathbf r(t) = (\cos t, \sin t, t)$; the temperature $T(x, y, z)$; the
-plane field $\mathbf v(x, y) = (-y, x)$. Which of them can be drawn as a
+$\vec r(t) = (\cos t, \sin t, t)$; the temperature $T(x, y, z)$; the
+plane field $\vec v(x, y) = (-y, x)$. Which of them can be drawn as a
 graph?
 \begin{solution}
-$f$: $2 + 1 = 3$. The helix: $1 + 3 = 4$. $T$: $3 + 1 = 4$. $\mathbf v$:
+$f$: $2 + 1 = 3$. The helix: $1 + 3 = 4$. $T$: $3 + 1 = 4$. $\vec v$:
 $2 + 2 = 4$. Only $f$ has a graph we can draw; the others need the pictures of
 the next section (the helix is drawn as a path in its output space, $T$ by
-level surfaces, $\mathbf v$ as arrows in its input plane).
+level surfaces, $\vec v$ as arrows in its input plane).
 \end{solution}
 \end{exercise}
 
@@ -354,10 +355,10 @@ Functions with other shapes of input and output have their own pictures, each
 showing only part of the information (Figure~\ref{fig:other}).
 \begin{itemize}
   \item A \emph{parametric function} has one input and several outputs, such
-    as the helix $\mathbf r(t) = (\cos t, \sin t, t)$. It is drawn in its
+    as the helix $\vec r(t) = (\cos t, \sin t, t)$. It is drawn in its
     output space as the path traced out while the input (think: time) runs.
   \item A \emph{vector field} has as many outputs as inputs, such as
-    $\mathbf v(x, y) = (-y, x)$. It is drawn in its input space, with the
+    $\vec v(x, y) = (-y, x)$. It is drawn in its input space, with the
     output at each point drawn as an arrow attached there.
 \end{itemize}
 Later chapters develop each: parametric surfaces in Chapter~5 and vector
@@ -580,7 +581,7 @@ The height above $(x, y)$ depends only on the distance $r$ to the origin, and
 equals the height of the graph of $g$ at $r$; so every vertical half-plane
 through the $z$-axis cuts the graph in a copy of the graph of $g$, which is
 what turning it about the axis produces. For $g(r) = e^{-r^2}$ the graph is a
-bell with peak $1$ at the origin, falling towards $0$ far away. The level
+bell with peak $1$ at the origin, falling toward $0$ far away. The level
 curve $e^{-r^2} = c$ is the circle of radius $\sqrt{-\ln c}$, for instance
 $\sqrt{\ln 2} \approx 0.83$ at $c = \frac12$.
 \end{solution}
