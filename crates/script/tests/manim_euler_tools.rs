@@ -6,7 +6,9 @@ use pipeline_script::Runtime;
 /// Loads `body` (with `m` the manim module) and returns what it printed.
 fn run(body: &str) -> Vec<String> {
     let mut runtime = Runtime::new();
-    let source = format!("local m = require 'manim'\n{body}\nif not pipeline.draw then function pipeline.draw() end end");
+    let source = format!(
+        "local m = require 'manim'\n{body}\nif not pipeline.draw then function pipeline.draw() end end"
+    );
     runtime
         .load(&source)
         .unwrap_or_else(|e| panic!("{e}\n{source}"));
