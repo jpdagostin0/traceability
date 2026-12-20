@@ -245,6 +245,12 @@ end
 --- group with an `\over` is wrapped in its owner's colour, so only the part
 --- holding the `\over` draws the bar (as manim's parts do). `display`
 --- typesets in display style.
+--- A hidden part's own colours turned transparent too: an inner
+--- `\\textcolor{red}{x}` would otherwise show through every other part.
+local function hide_colors(s)
+  return (s:gsub('\\textcolor%s*%b{}', '\\textcolor{transparent}'):gsub('\\color%s*%b{}', '\\color{transparent}'))
+end
+
 local function compose(parts, shown, env, display)
   local owners = env and {} or bar_owners(parts)
   local out, n = {}, 1
@@ -262,9 +268,10 @@ local function compose(parts, shown, env, display)
   local dangling = false
   for k, pieces in ipairs(parts) do
     local color = (shown == true or shown == k) and 'currentColor' or 'transparent'
+    local function body(s) return color == 'transparent' and hide_colors(s) or s end
     for _, p in ipairs(pieces) do
       if p.script then
-        out[#out + 1] = p.layout .. '{\\textcolor{' .. color .. '}{' .. p.content .. '}}'
+        out[#out + 1] = p.layout .. '{\\textcolor{' .. color .. '}{' .. body(p.content) .. '}}'
         dangling = false
       elseif p.layout == '{' then
         out[#out + 1] = '{'
@@ -277,7 +284,7 @@ local function compose(parts, shown, env, display)
         out[#out + 1] = p.layout
         dangling = p.dangling or (dangling and p.layout:match('^%s*$') ~= nil)
       else
-        local group = '\\textcolor{' .. color .. '}{' .. p.content .. '}'
+        local group = '\\textcolor{' .. color .. '}{' .. body(p.content) .. '}'
         -- A colour group around `\\lim` (or `\\sum`, ...) would make it an
         -- ordinary symbol with its limits beside it, not under it.
         if BIG_OPERATORS[p.content:match('^%s*\\(%a+)%s*$') or ''] then

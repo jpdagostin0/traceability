@@ -46,3 +46,14 @@ fn tex_text_keeps_text_macros() {
     assert_eq!(logs[2], "a \\foo b");
     assert_eq!(logs[3], "true");
 }
+
+#[test]
+fn hidden_parts_hide_their_own_colours() {
+    let logs = run(r#"
+        local t = m.Tex('a', '\\textcolor{#FF0000}{b}', '{\\color{blue} c}')
+        print(t[1].text:find('#FF0000', 1, true) == nil, t[1].text:find('blue', 1, true) == nil)
+        print(t[2].text:find('\\textcolor{#FF0000}{b}', 1, true) ~= nil, t[3].text:find('\\color{blue}', 1, true) ~= nil)
+    "#);
+    assert_eq!(logs[0], "true\ttrue");
+    assert_eq!(logs[1], "true\ttrue");
+}
