@@ -43,10 +43,10 @@ $A$''.
 \subsection{Stretching and squishing}\label{sec:stretch}
 \atsection{Moving forward}
 
-Watch a few linear transformations of the plane. Some spread the grid out,
-some pull it together, and many do both in different directions. A natural
-first question about any of them is quantitative: \emph{by how much} does it
-stretch or squash things? To make that precise, mark a region of the plane
+Some linear transformations of the plane spread the grid out, some pull it
+together, and many do both in different directions. A natural first question
+about any of them is quantitative: \emph{by how much} does it stretch or
+squash things? To make that precise, mark a region of the plane
 and compare its area before and after.
 
 \subsection{Two examples: a stretch and a shear}\label{sec:examples}
@@ -157,7 +157,7 @@ Each determinant below is read off the parallelogram spanned by the
 columns.
 \begin{enumerate}
   \item Columns $(3, 0)$ and $(2, 2)$: a parallelogram with base $3$ along
-    the $x$ axis and height $2$, so $\det = 6$.
+    the $x$-axis and height $2$, so $\det = 6$.
   \item Columns $(-1, -1)$ and $(1, -1)$: two perpendicular vectors of length
     $\sqrt 2$, spanning a tilted square of area $2$. The transformation
     rotates the plane and scales it by $\sqrt2$; areas double.
@@ -288,7 +288,7 @@ $\hat\jmath$ fixed. These are the matrices
 The parallelogram spanned by the columns has base $1$ (along $\hat\jmath$)
 and width $|\cos\theta|$, so its area is $|\cos\theta|$. As $\hat\imath$
 approaches $\hat\jmath$ the parallelogram gets thinner, the area falls to $0$
-at $\theta = 90^\circ$, where the plane is squashed onto the $y$ axis, and
+at $\theta = 90^\circ$, where the plane is squashed onto the $y$-axis, and
 then grows again with the orientation reversed. The signed area is
 $\cos\theta$, a smooth function that passes through zero; the unsigned area
 $|\cos\theta|$ has a corner there (Figure~\ref{fig:path}).
@@ -414,10 +414,10 @@ Before proving it, here is where the two terms come from. If $b = c = 0$,
 $\hat\imath$ is stretched by $a$ and $\hat\jmath$ by $d$, the unit square
 becomes an $a$ by $d$ rectangle, and its area is $ad$. If only $c = 0$, the
 image of $\hat\jmath$ is tipped sideways to $(b, d)$; the unit square
-becomes a parallelogram with base $a$ along the $x$ axis and height $d$,
-still of area $ad$ (Figure~\ref{fig:formula}). When both $b$ and $c$ are
-nonzero, the term $bc$ measures how much the parallelogram is squashed along
-its diagonal.
+becomes a parallelogram with base $a$ along the $x$-axis and height $d$,
+still of area $ad$ (Figure~\ref{fig:formula}). When $b$ and $c$ are both
+nonzero, both sides are tilted, and the term $bc$ is the correction for that,
+as the next picture shows.
 
 \begin{figure}
   \centering
@@ -464,9 +464,9 @@ base $\|\vec v\|$ and height equal to the distance from the tip of $\vec w$
 to the line through $\vec v$, so $D(\vec v, \vec w) = \|\vec v\|\,h(\vec w)$,
 where $h(\vec w)$ is that distance counted positive on the counterclockwise
 side of $\vec v$ and negative on the other. Rotate the plane so that $\vec v$
-points along the positive $x$ axis; rotation is linear and keeps distances
-and sides, and $h(\vec w)$ becomes the $y$ coordinate of the rotated $\vec w$.
-A rotation followed by ``read the $y$ coordinate'' is linear, so $h$ is linear,
+points along the positive $x$-axis; rotation is linear and keeps distances
+and sides, and $h(\vec w)$ becomes the $y$-coordinate of the rotated $\vec w$.
+A rotation followed by ``read the $y$-coordinate'' is linear, so $h$ is linear,
 and so is $D(\vec v, \cdot\,)$ (for $\vec v = \vec 0$ it is the zero
 function). For (4), first note that adding one side of a parallelogram to
 the other is a shear along that side, which keeps base, height and
@@ -527,7 +527,7 @@ changes its sign.
 \begin{proof}[Derivation]
 Write each column in terms of $\hat\imath, \hat\jmath, \hat k$ and expand $D$
 of the three columns by linearity in each argument. That gives $27$ terms
-like $a\,b\,h\,D(\hat\imath, \hat\imath, \hat k)$; every term with a repeated
+like $a\,b\,f\,D(\hat\imath, \hat\imath, \hat\jmath)$; every term with a repeated
 basis vector is $0$. The six that remain have the basis vectors in some
 order, and $D$ of a reordering of $(\hat\imath, \hat\jmath, \hat k)$ is $+1$
 or $-1$ according to whether it takes an even or odd number of swaps:
@@ -581,10 +581,14 @@ ones ($n!$ terms). In practice determinants are computed with two facts.
 (1) By linearity and the vanishing on repeated arguments,
 $D(\vec u + s\vec v, \vec v, \vec w) = D(\vec u, \vec v, \vec w) +
 s\,D(\vec v, \vec v, \vec w) = D(\vec u, \vec v, \vec w)$; geometrically, a
-shear of the box along one face. (2) For an upper triangular $3\times 3$
-matrix the cofactor expansion along the first column leaves only
-$a_{11}$ times the $2\times 2$ determinant $a_{22}a_{33} - a_{23}\cdot 0$. For
-a lower triangular one the expansion along the first row does the same.
+shear of the box along one face. (2) Expand along the first row
+(Theorem~\ref{thm:det3}). For an upper triangular $3\times 3$ matrix the
+minors of $a_{12}$ and $a_{13}$ contain the column $(0, 0)$ below $a_{11}$, so
+they vanish, and the minor of $a_{11}$ is $a_{22}a_{33} - a_{23}\cdot 0$. For a
+lower triangular one $a_{12} = a_{13} = 0$, and the minor of $a_{11}$ is
+$a_{22}a_{33} - 0\cdot a_{32}$. Either way the determinant is
+$a_{11}a_{22}a_{33}$; the $2\times 2$ case is immediate from
+\eqref{eq:det2}.
 \end{proof}
 
 \begin{example}\label{ex:column-ops}
@@ -602,9 +606,9 @@ is now lower triangular with diagonal $1, 1, 6$, so the determinant is $6$.
 \subsection{The product rule}\label{sec:product-rule}
 \atsection{Quiz time}
 
-Verifying $\det(AB) = \det(A)\det(B)$ from the formula \eqref{eq:det2} takes
-a page of algebra for $2\times 2$ matrices and is worse for larger ones. The
-geometric meaning makes it a one-line argument.
+Verifying $\det(AB) = \det(A)\det(B)$ from the formula \eqref{eq:det2} is a
+tedious computation for $2\times 2$ matrices and much worse for larger ones.
+The geometric meaning makes it a one-line argument.
 
 \begin{figure}
   \centering
@@ -852,8 +856,8 @@ of the triangle they form with the origin.
 \begin{solution}
 $\frac12(x_iy_{i+1} - x_{i+1}y_i)$ is the signed area of the triangle with
 vertices the origin, $P_i$ and $P_{i+1}$. Going around the polygon, these
-signed triangles add up to the polygon's area: regions outside the polygon
-are covered once positively and once negatively. For the quadrilateral the
+signed triangles add up to the polygon's area: the signed areas of the parts
+that lie outside the polygon cancel. For the quadrilateral the
 terms are $0$, $12 - 0 = 12$, $20 - 3 = 17$, $0$, so the area is
 $\frac{29}{2} = 14.5$.
 \end{solution}
