@@ -22,7 +22,7 @@ return function(scene)
     frame:set_height(factor * display_height)
     s.cfg.local_coordinate_num_decimal_places = math.floor(-math.log10(factor) + 0.5)
     local label = ({ [0.1] = '10', [0.01] = '100', [0.001] = '1,000', [0.0001] = '10,000' })[factor]
-    local zoom_words = m.TexText('Zoomed', label .. 'x \\\\', 'near 0')
+    local zoom_words = m.TexText('Zoomed', label .. 'x \\\\', 'near 0', { arg_separator = ' ' })
     zoom_words:next_to(s.display, m.DOWN)
     zoom_words:shift_onto_screen()
     local sample_dots = NT.get_local_sample_dots(s, x)

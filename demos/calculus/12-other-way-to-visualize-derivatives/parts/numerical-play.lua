@@ -41,7 +41,7 @@ return function(scene, cfg)
   number_line:move_to(m.DOWN * 2)
   local numbers = {}
   for k = math.ceil(nl.x_min), math.floor(nl.x_max) do numbers[#numbers + 1] = k end
-  number_line:add_numbers(numbers, { font_size = 32, include_zero = true })
+  number_line:add_numbers(numbers, { font_size = 36, include_zero = true })
   scene:add(number_line)
 
   -- add_phi_label

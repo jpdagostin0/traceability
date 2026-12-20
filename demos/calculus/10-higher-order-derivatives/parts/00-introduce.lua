@@ -13,7 +13,7 @@ return function(scene)
   local teacher = staging:get_teacher()
   scene:add(staging:get_pi_creatures())
 
-  local words = m.TexText('Next up is \\\\', 'Taylor series')
+  local words = m.TexText('Next up is \\\\', 'Taylor series', { arg_separator = ' ' })
   words:set_color_by_tex('Taylor', m.BLUE)
   local derivs = {}
   for n = 2, 4 do

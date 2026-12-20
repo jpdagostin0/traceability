@@ -14,8 +14,8 @@ G.func_graph_color, G.identity_graph_color = m.GREEN, m.BLUE
 function G.setup(scene)
   local axes = m.GraphAxes({ x_min = -6, x_max = 6, x_axis_width = 12, y_min = -4, y_max = 5,
     y_axis_height = 8, y_axis_label = '', graph_origin = m.DOWN * 0.5 })
-  axes.x_axis:add_numbers({ -6, -4, -2, 2, 4, 6 }, { font_size = 28 })
-  axes.y_axis:add_numbers({ -2, 2 }, { font_size = 28, direction = m.RIGHT })
+  axes.x_axis:add_numbers({ -6, -4, -2, 2, 4, 6 }, { font_size = 36 })
+  axes.y_axis:add_numbers({ -2, 2 }, { font_size = 36, direction = m.RIGHT })
   scene:add(axes)
   return { scene = scene, axes = axes }
 end

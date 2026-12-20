@@ -25,7 +25,7 @@ return function(scene)
   local one_fourth_point = NT.get_input_point(s, x)
   local one_fourth_arrow = m.Vector(m.UP * 0.5, { color = m.WHITE })
   one_fourth_arrow:next_to(one_fourth_point, m.DOWN, m.SMALL_BUFF)
-  local one_fourth_label = m.Tex('0.25', { font_size = 28 })
+  local one_fourth_label = m.Tex('0.25', { font_size = 36 })
   one_fourth_label:next_to(one_fourth_arrow, m.DOWN, m.SMALL_BUFF)
   local first_added_anims = { m.FadeIn(one_fourth_label), m.GrowArrow(one_fourth_arrow) }
   NT.zoom_in_on_input(s, x, { pop_out = false, local_sample_dots = local_sample_dots,

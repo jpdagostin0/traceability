@@ -32,7 +32,8 @@ return function(scene)
   end
 
   scene:section('Recap: the area as a function of T', { source = 1028 })
-  scene:play(m.FadeOut(rects))
+  -- AreaIsDerivative fades the axis numbers out before the T label comes.
+  scene:play(m.FadeOut(rects), m.FadeOut(axes.x_axis.numbers))
   local A = V.area(scene, axes, graph)
   A.area = A:get_area(0, 0.01)
   scene:add(A.area)

@@ -143,6 +143,14 @@ function A.show_phi_and_phi_bro(s)
   s.phi_arrow, s.phi_bro_arrow = phi_arrow, phi_bro_arrow
 end
 
+--- The free strip between the title in the corner and the zoomed display
+--- (manim's video-sized text overlaps the display there): its x range.
+local function strip(s)
+  local left = s.title:copy():to_corner(m.UL):get_right()[1] + m.MED_SMALL_BUFF
+  local right = s.display:get_left()[1] - m.MED_SMALL_BUFF
+  return left, right
+end
+
 function A.zoom_in_on_phi(s)
   local scene = s.scene
   local local_sample_dots = NT.get_local_sample_dots(s, PHI, { dot_radius = 0.005, sample_radius = 1 })
@@ -153,9 +161,14 @@ function A.zoom_in_on_phi(s)
   local deriv_lhs = m.Tex('\\left|\\frac{df}{dx}(\\textcolor{yellow}{\\varphi})\\right|', { display = true })
   local deriv_rhs = m.Tex('< 1')
   local approx_value = m.Tex(string.format('\\approx |%.2f|', -1 / PHI ^ 2))
-  -- Smaller than manim's and right of centre, clear of the title in the corner.
-  s.title_home = s.title_home + m.RIGHT * 0.6
-  for _, mob in ipairs({ deriv_lhs, deriv_rhs, approx_value }) do mob:scale(0.7) end
+  -- Centred in the strip left free by the title and the display, shrunk
+  -- only if the final line (lhs, approx, rhs) does not fit there.
+  local left, right = strip(s)
+  local width = deriv_lhs:get_width() + approx_value:get_width() + deriv_rhs:get_width() + 2 * m.MED_SMALL_BUFF
+  if width > right - left then
+    for _, mob in ipairs({ deriv_lhs, deriv_rhs, approx_value }) do mob:scale((right - left) / width) end
+  end
+  s.title_home = m.vec((left + right) / 2, s.title_home[2], 0)
   deriv_rhs:next_to(deriv_lhs, m.RIGHT)
   m.VGroup(deriv_lhs, deriv_rhs):move_to(s.title_home)
   approx_value:move_to(s.title_home)
@@ -184,7 +197,8 @@ function A.zoom_in_on_phi_bro(s)
   local values = { -0.65, -0.6, -0.55 }
   local deriv_text = m.Tex('\\left| \\frac{df}{dx}\\left(\\frac{-1}{\\varphi}\\right) \\right|',
     string.format('\\approx |%.2f|', -1 / PHI_BRO ^ 2), '> 1', { display = true })
-  deriv_text:scale(0.7)
+  local left, right = strip(s)
+  if deriv_text:get_width() > right - left then deriv_text:set_width(right - left) end
   deriv_text:move_to(s.title_home)
   local w = frame:get_width() * 4 / frame:get_height()
   scene:play(frame:animate({ run_time = 2 }):stretch_to_fit_height(4):stretch_to_fit_width(w):center(),

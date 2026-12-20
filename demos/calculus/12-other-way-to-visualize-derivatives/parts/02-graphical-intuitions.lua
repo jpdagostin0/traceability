@@ -16,10 +16,10 @@ return function(scene)
     secant_line_color = m.RED })
   local rects = axes:get_riemann_rectangles(graph, { x_range = { 2, 8 }, dx = 0.05, stroke_width = 0 })
 
-  local deriv_text = m.TexText('Derivative $\\rightarrow$', 'slope')
+  local deriv_text = m.TexText('Derivative $\\rightarrow$', 'slope', { arg_separator = ' ' })
   deriv_text[2]:set_color(m.RED)
   deriv_text:to_edge(m.UP)
-  local integral_text = m.TexText('Integral $\\rightarrow$', 'area')
+  local integral_text = m.TexText('Integral $\\rightarrow$', 'area', { arg_separator = ' ' })
   integral_text[2]:set_color(m.BLUE)
   integral_text:next_to(deriv_text, m.DOWN)
 

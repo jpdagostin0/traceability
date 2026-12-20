@@ -22,7 +22,7 @@ return function(scene)
   local function get_arrow()
     local arrow = m.Tex('\\rightarrow'):stretch(1.5, 1)
     arrow:next_to(line[line:len()], m.RIGHT)
-    local tex = m.Tex('f(x)', { color = m.YELLOW, font_size = 24 })
+    local tex = m.Tex('f(x)', { color = m.YELLOW, font_size = 38 })
     tex:next_to(arrow, m.UP, m.SMALL_BUFF)
     return m.VGroup(arrow, tex)
   end

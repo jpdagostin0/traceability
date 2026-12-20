@@ -49,7 +49,6 @@ return function(scene)
   local poly_around_pi = m.Tex(unpack(parts))
   poly_around_pi[3]:set_color(p.colors[1])
   for k = 1, 4 do poly_around_pi[3 + 3 * k - 1]:set_color(p.colors[k + 1]) end
-  poly_around_pi:scale(0.85)
   if poly_around_pi:get_width() > m.FRAME_WIDTH - 1 then poly_around_pi:set_width(m.FRAME_WIDTH - 1) end
   poly_around_pi:add_background_rectangle()
   poly_around_pi:to_corner(m.UL)
