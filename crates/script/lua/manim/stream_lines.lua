@@ -1,0 +1,236 @@
+-- Stream lines: trajectories of a vector field drawn as curves (manim's
+-- StreamLines) and flashes running along them over and over
+-- (AnimatedStreamLines), the flowing fluid of the 2018 divergence and curl
+-- scenes. Also the scene clock for ambient motion (`m.scene_time`,
+-- `m.always_rotate`): a scene is a timeline, so anything manim moves with a
+-- dt updater is drawn from the time being shown instead.
+
+local shared = require 'manim.shared'
+local M, I = shared.M, shared.I
+local floor, sqrt, min, max, abs = math.floor, math.sqrt, math.min, math.max, math.abs
+local vec, rgb, new_mobject = I.vec, I.rgb, I.new_mobject
+
+--- The scene time being drawn (inside `always_redraw` builders and
+--- animation states), or nil while the scene is being built.
+function M.scene_time()
+  return I.drawing and I.drawing.time or nil
+end
+
+-- A small LCG in [0, 1): deterministic and independent of math.random.
+local function lcg(seed)
+  local s = floor(seed or 1) % 2147483647
+  if s <= 0 then s = s + 2147483646 end
+  return function()
+    s = (s * 16807) % 2147483647
+    return (s - 1) / 2147483646
+  end
+end
+
+--- manim's start points: a grid `delta_x` by `delta_y` (0.5) over
+--- `x_min..x_max` (-8..8) and `y_min..y_max` (-4..4), `n_repeats` (1) times,
+--- each point pushed up and right by up to `noise_factor` (delta_y / 2).
+local function grid_start_points(cfg, random)
+  local x0, x1 = cfg.x_min or -8, cfg.x_max or 8
+  local y0, y1 = cfg.y_min or -4, cfg.y_max or 4
+  local dx, dy = cfg.delta_x or 0.5, cfg.delta_y or 0.5
+  local noise = cfg.noise_factor or dy / 2
+  local out = {}
+  for _ = 1, cfg.n_repeats or 1 do
+    for i = 0, floor((x1 - x0) / dx + 1e-6) do
+      for j = 0, floor((y1 - y0) / dy + 1e-6) do
+        out[#out + 1] = vec(x0 + i * dx + noise * random(), y0 + j * dy + noise * random(), 0)
+      end
+    end
+  end
+  return out
+end
+
+--- Curves following `func` from many start points for `virtual_time` (3)
+--- each (manim's StreamLines). Start points come from
+--- `start_points_generator(start_points_generator_config)` (a list of
+--- points) or a jittered grid (`x_min`, `x_max`, `y_min`, `y_max`,
+--- `delta_x`, `delta_y`, `n_repeats`, `noise_factor` in
+--- `start_points_generator_config`; seeded by `random_seed`). Each line has
+--- `n_anchors_per_line` (30) points evenly spaced in time and stops
+--- beyond `cutoff_norm` (15). With `color_lines_by_magnitude` (true) lines
+--- are coloured by the field's magnitude along `colors`
+--- (DEFAULT_SCALAR_FIELD_COLORS) between `min_magnitude` (0.5) and
+--- `max_magnitude` (1.5); passing flashes take the colour where they are.
+--- Otherwise `color` (BLUE_D). `stroke_width` (1). Lines keep `duration`.
+function M.StreamLines(func, opts)
+  opts = opts or {}
+  local random = lcg(opts.random_seed or 1)
+  local cfg = opts.start_points_generator_config or {}
+  local starts = opts.start_points_generator and opts.start_points_generator(cfg) or grid_start_points(cfg, random)
+  local virtual_time = opts.virtual_time or 3
+  local samples = max(2, (opts.n_anchors_per_line or 30) - 1)
+  local by_magnitude = opts.color_lines_by_magnitude ~= false
+  local colors = opts.colors or M.DEFAULT_SCALAR_FIELD_COLORS
+  local lo, hi = opts.min_magnitude or 0.5, opts.max_magnitude or 1.5
+  local width = opts.stroke_width or 1
+  local plain = rgb(opts.color or opts.stroke_color or M.BLUE_D)
+  local lines = M.VGroup()
+  lines.func = func
+  lines.virtual_time = virtual_time
+  for _, start in ipairs(starts) do
+    local path = M.flow_trajectory(func, start, virtual_time, samples, { escape = opts.cutoff_norm or 15 })
+    -- A stopped trajectory repeats its last point: drop the repeats.
+    local n = #path / 3
+    while n > 2 and path[3 * n - 2] == path[3 * n - 5] and path[3 * n - 1] == path[3 * n - 4] and path[3 * n] == path[3 * n - 3] do
+      n = n - 1
+    end
+    local pts = {}
+    for k = 1, 3 * n do pts[k] = path[k] end
+    local moved = abs(pts[3 * n - 2] - pts[1]) + abs(pts[3 * n - 1] - pts[2]) + abs(pts[3 * n] - pts[3])
+    if n >= 2 and moved > 1e-6 then
+      local line = M.VMobject({}, { stroke_width = width, color = plain })
+      line.points = pts
+      line.duration = virtual_time * (n - 1) / samples
+      if by_magnitude then
+        local list, total = {}, 0
+        for k = 1, n do
+          local v = func(vec(pts[3 * k - 2], pts[3 * k - 1], pts[3 * k]))
+          local mag = sqrt((v[1] or 0) ^ 2 + (v[2] or 0) ^ 2 + (v[3] or 0) ^ 2)
+          list[k] = rgb(M.color_by_magnitude(mag, lo, hi, colors))
+          total = total + mag
+        end
+        line.sample_colors = list
+        line.stroke_color = rgb(M.color_by_magnitude(total / n, lo, hi, colors))
+      end
+      lines:add(line)
+    end
+  end
+  return lines
+end
+
+-- The stretch of a polyline (flat points, n of them) from fraction a to b
+-- of its samples, interpolated at the ends.
+local function slice(points, n, a, b)
+  local out = {}
+  local function put(s)
+    local k = min(floor(s), n - 2)
+    local f = s - k
+    local i = 3 * k
+    out[#out + 1] = points[i + 1] + (points[i + 4] - points[i + 1]) * f
+    out[#out + 1] = points[i + 2] + (points[i + 5] - points[i + 2]) * f
+    out[#out + 1] = points[i + 3] + (points[i + 6] - points[i + 3]) * f
+  end
+  local s0, s1 = a * (n - 1), b * (n - 1)
+  put(s0)
+  for k = floor(s0) + 1, math.ceil(s1) - 1 do
+    local i = 3 * k
+    out[#out + 1], out[#out + 2], out[#out + 3] = points[i + 1], points[i + 2], points[i + 3]
+  end
+  put(s1)
+  return out
+end
+
+local AnimatedStreamLines = I.class('AnimatedStreamLines')
+
+--- Flashes passing along every line of `stream_lines` again and again
+--- while the scene runs (manim's AnimatedStreamLines): each line starts
+--- after a random delay of up to `lag_range` (4) seconds, then a window
+--- `time_width` (0.3) of it runs from start to end every `run_time` (4)
+--- seconds. `line_anim_class = 'ShowPassingFlashWithThinningStrokeWidth'`
+--- (or `thinning = true`) tapers each flash from its head (`n_segments`, 3).
+--- `warm_up` seconds (manim's `update(3)` before adding) skips the start-up.
+--- The clock starts when the scene adds it (or at `start_time`).
+--- `opacity` is a ValueTracker: `fade_in`/`fade_out` animate it (manim's
+--- VFadeIn/VFadeOut of the animation's mobject).
+function M.AnimatedStreamLines(stream_lines, opts)
+  opts = opts or {}
+  local cfg = opts.line_anim_config or {}
+  local random = lcg(opts.random_seed or 7)
+  local mob = new_mobject('dynamic', {})
+  setmetatable(mob, AnimatedStreamLines)
+  mob.stream_lines = stream_lines
+  mob.lag_range = opts.lag_range or 4
+  mob.run_time = cfg.run_time or opts.run_time or 4
+  mob.time_width = cfg.time_width or opts.time_width or 0.3
+  local thinning = opts.thinning or opts.line_anim_class == 'ShowPassingFlashWithThinningStrokeWidth'
+  mob.n_segments = thinning and (cfg.n_segments or opts.n_segments or 3) or 1
+  if thinning and not (cfg.time_width or opts.time_width) then mob.time_width = 0.3 end
+  mob.warm_up = opts.warm_up or 0
+  mob.start_time = opts.start_time
+  mob.opacity = M.ValueTracker(opts.opacity or 1)
+  mob.delays = {}
+  for i = 1, #stream_lines.submobjects do mob.delays[i] = mob.lag_range * random() end
+  mob.builder = function() return mob:_build() end
+  return mob
+end
+
+function AnimatedStreamLines:on_scene_add(scene)
+  if self.start_time == nil then self.start_time = scene.time end
+end
+
+function AnimatedStreamLines:_build()
+  local t = M.scene_time()
+  local out = M.VGroup()
+  if not t then return out end
+  local opacity = self.opacity:get_value()
+  if opacity <= 0 then return out end
+  local elapsed = t - (self.start_time or 0) + self.warm_up
+  local period, width, segs = self.run_time, self.time_width, self.n_segments
+  for i, line in ipairs(self.stream_lines.submobjects) do
+    local local_t = elapsed - self.delays[i]
+    if local_t > 0 then
+      local alpha = (local_t % period) / period
+      local pts = line.points
+      local n = #pts / 3
+      for k = 1, segs do
+        -- Thinning: the widest window is the faintest, the head the thickest.
+        local tw = width * (segs - k + 1) / segs
+        local upper = alpha * (1 + tw)
+        local a, b = max(0, upper - tw), min(1, upper)
+        if b - a > 1e-6 then
+          local piece = new_mobject('path', {
+            points = slice(pts, n, a, b), closed = false,
+            stroke_color = line.sample_colors and line.sample_colors[floor(b * (n - 1) + 0.5) + 1] or line.stroke_color,
+            stroke_width = line.stroke_width * k / segs, stroke_opacity = (line.stroke_opacity or 1) * opacity,
+            fill_opacity = 0,
+          })
+          out:add(piece)
+        end
+      end
+    end
+  end
+  return out
+end
+
+--- Fades the flashing in over `run_time` (1).
+function AnimatedStreamLines:fade_in(opts)
+  self.opacity:set_value(0)
+  return M.ChangeValue(self.opacity, 1, opts)
+end
+
+--- Fades the flashing out over `run_time` (1).
+function AnimatedStreamLines:fade_out(opts)
+  return M.ChangeValue(self.opacity, 0, opts)
+end
+
+local AlwaysRotate = I.class('AlwaysRotate')
+
+--- `mob` turning at `rate` radians per second (manim's always_rotate)
+--- about `about_point` (its centre) from when the scene adds it (or
+--- `start_time`): a mobject drawn as a rotated copy of `mob` at each time.
+--- Add the returned mobject instead of `mob`.
+function M.always_rotate(mob, opts)
+  opts = opts or {}
+  local r = new_mobject('dynamic', {})
+  setmetatable(r, AlwaysRotate)
+  r.rotating = mob
+  r.rate = opts.rate or (20 * math.pi / 180)
+  r.about_point = opts.about_point
+  r.start_time = opts.start_time
+  r.builder = function()
+    local t = M.scene_time() or r.start_time or 0
+    local copy = mob:copy()
+    copy:rotate(r.rate * (t - (r.start_time or 0)), { about_point = r.about_point or mob:get_center() })
+    return copy
+  end
+  return r
+end
+
+function AlwaysRotate:on_scene_add(scene)
+  if self.start_time == nil then self.start_time = scene.time end
+end

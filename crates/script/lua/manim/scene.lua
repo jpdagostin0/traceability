@@ -69,6 +69,8 @@ function Scene:add(...)
   for _, mob in ipairs({ ... }) do
     self:remove(mob)
     self.mobjects[#self.mobjects + 1] = mob
+    -- Clocked mobjects (AnimatedStreamLines, always_rotate) start here.
+    if mob.on_scene_add then mob:on_scene_add(self) end
   end
   self:_checkpoint()
   return self

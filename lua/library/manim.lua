@@ -2009,6 +2009,61 @@ function m.PhaseFlow(func, mob, opts) end
 ---@return manim.Animation
 function m.ApplyToCentersPhaseFlow(func, mob, opts) end
 
+---@class manim.StreamLinesOpts
+---@field start_points_generator? fun(cfg: table): manim.Point[]
+---@field start_points_generator_config? { x_min?: number, x_max?: number, y_min?: number, y_max?: number, delta_x?: number, delta_y?: number, n_repeats?: integer, noise_factor?: number }
+---@field virtual_time? number flow time per line (3)
+---@field n_anchors_per_line? integer points per line (30)
+---@field cutoff_norm? number lines stop beyond this distance (15)
+---@field color_lines_by_magnitude? boolean (true)
+---@field colors? integer[] (DEFAULT_SCALAR_FIELD_COLORS)
+---@field min_magnitude? number (0.5)
+---@field max_magnitude? number (1.5)
+---@field color? manim.Color when not coloured by magnitude (BLUE_D)
+---@field stroke_width? number (1)
+---@field random_seed? integer jitter of the grid start points
+---Curves following `func` from a jittered grid of start points (manim's StreamLines).
+---@param func fun(p: manim.Vec): manim.Point
+---@param opts? manim.StreamLinesOpts
+---@return manim.Mobject
+function m.StreamLines(func, opts) end
+---@class manim.AnimatedStreamLines: manim.Mobject
+---@field opacity manim.Mobject a ValueTracker scaling the flashes' opacity
+local AnimatedStreamLines = {}
+---Fades the flashing in (a ChangeValue of `opacity` from 0 to 1).
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function AnimatedStreamLines:fade_in(opts) end
+---Fades the flashing out (a ChangeValue of `opacity` to 0).
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function AnimatedStreamLines:fade_out(opts) end
+---@class manim.AnimatedStreamLinesOpts
+---@field lag_range? number random start delay per line (4)
+---@field run_time? number seconds per flash (4)
+---@field time_width? number flash length as a fraction of the line (0.3)
+---@field line_anim_class? string 'ShowPassingFlash' | 'ShowPassingFlashWithThinningStrokeWidth'
+---@field line_anim_config? { run_time?: number, time_width?: number, n_segments?: integer }
+---@field thinning? boolean taper the flashes from their heads
+---@field n_segments? integer tapering steps (3)
+---@field warm_up? number seconds already run when added (manim's `update(3)`)
+---@field start_time? number scene time the clock starts (when added)
+---@field opacity? number (1)
+---@field random_seed? integer
+---Flashes running along every stream line again and again while the scene plays (manim's AnimatedStreamLines).
+---@param stream_lines manim.Mobject
+---@param opts? manim.AnimatedStreamLinesOpts
+---@return manim.AnimatedStreamLines
+function m.AnimatedStreamLines(stream_lines, opts) end
+---The scene time being drawn (in `always_redraw` builders), or nil while building.
+---@return number?
+function m.scene_time() end
+---A copy of `mob` turning at `rate` rad/s (20 degrees) about `about_point` from when it is added (manim's always_rotate). Add the result instead of `mob`.
+---@param mob manim.Mobject
+---@param opts? { rate?: number, about_point?: manim.Point, start_time?: number }
+---@return manim.Mobject
+function m.always_rotate(mob, opts) end
+
 ---The base of every mobject, for adding methods.
 m.Mobject = Mobject
 
