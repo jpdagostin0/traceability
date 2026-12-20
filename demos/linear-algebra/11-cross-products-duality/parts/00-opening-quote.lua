@@ -10,9 +10,9 @@ return function(scene)
   scene:clear()
   m.play_opening_quote(scene, {
     quote = {
-      'From [Grothendieck], I have also learned not', 'to take glory in the ',
-      'difficulty of a proof:', 'difficulty means we have not understood.',
-      'The idea is to be able to ', 'paint a landscape', 'in which the proof is obvious.',
+      'From [Grothendieck], I have also learned not \\\\', 'to take glory in the ',
+      'difficulty of a proof:', '\\\\ difficulty means we have not understood. \\\\',
+      'The idea is to be able to ', 'paint a landscape', '\\\\ in which the proof is obvious.',
     },
     highlighted_quote_terms = { ['difficulty of a proof:'] = m.RED, ['paint a landscape'] = m.GREEN },
     author = 'Pierre Deligne',

@@ -118,7 +118,7 @@ function D.write_function(scene)
   local variables = {}
   for n, s in ipairs({ 'x', 'y', 'z' }) do
     local var = m.Tex(s)
-    var:scale(S.u_entries[n]:get_height() / math.max(var:get_height(), 1e-3) * 0.75)
+    var:scale(S.matrix:get_height() / 2.6 * 0.8)
     var:move_to(S.u_entries[n])
     variables[n] = var
   end
@@ -200,8 +200,7 @@ function D.introduce_dual_vector(scene)
   local dual_dot = m.VGroup(dual_vector, cdot)
   dual_dot:arrange(m.RIGHT, 0.15)
   dual_dot:next_to(func_input.target, m.LEFT)
-  local matrix_words = m.TexText('$1 \\times 3$ matrix encoding the', '3d-to-1d linear transformation')
-  matrix_words[2]:next_to(matrix_words[1], m.DOWN, m.SMALL_BUFF)
+  local matrix_words = m.TexText('$1 \\times 3$ matrix encoding the \\\\ 3d-to-1d linear transformation')
   matrix_words:scale(0.8)
   matrix_words:next_to(matrix, m.DOWN, 1.5)
   matrix_words:shift_onto_screen()
@@ -259,9 +258,8 @@ function D.expand_dot_product(scene)
     pieces[n] = { p_t = p_t, x_t = x_t, syms = m.VGroup(p_sym, x_sym) }
   end
   dot_components:arrange(m.RIGHT, 0.15)
-  dot_components:set_height(0.5)
-  dot_components:next_to(m.ORIGIN, m.LEFT)
-  dot_components:shift(m.DOWN * 0.8 + m.LEFT * 2.2)
+  dot_components:set_height(0.45)
+  dot_components:move_to(m.vec(-6.6 + dot_components:get_width() / 2, -0.9, 0))
   local dot_arrow = m.Arrow(S.p_array:get_corner(m.DR), dot_components:get_top(), { color = m.WHITE })
   to_fade:add(dot_arrow)
   scene:play(m.Create(dot_arrow))
@@ -306,7 +304,8 @@ function D.expand_dot_product(scene)
   cross_components:arrange(m.DOWN, m.MED_SMALL_BUFF)
   for _, c in ipairs(cross_components.submobjects) do c:set_x(cross_components:get_left()[1] + c:get_width() / 2) end
   cross_components:set_height(math.min(cross_components:get_height(), 2.6))
-  if cross_components:get_width() > 6.2 then cross_components:set_width(6.2) end
+  local room = 6.6 - dot_components:get_right()[1] - 0.3
+  if cross_components:get_width() > room then cross_components:set_width(room) end
   cross_components:next_to(dot_components, m.RIGHT, 0.25)
   cross_components:align_to(dot_components, m.UP)
 
@@ -347,7 +346,7 @@ function D.expand_dot_product(scene)
   local hats = {}
   for n, s in ipairs({ '\\hat{\\imath}', '\\hat{\\jmath}', '\\hat{k}' }) do
     local hat = m.Tex(s, { color = ({ m.X_COLOR, m.Y_COLOR, m.Z_COLOR })[n] })
-    hat:set_height(S.u_entries[n]:get_height() * 1.1)
+    hat:scale(S.matrix:get_height() / 2.6 * 0.8)
     hat:move_to(S.u_entries[n])
     hats[n] = hat
   end

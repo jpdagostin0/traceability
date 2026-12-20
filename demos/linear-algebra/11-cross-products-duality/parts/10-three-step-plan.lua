@@ -30,7 +30,6 @@ return function(scene)
   steps[2][2]:set_color_by_gradient(m.BLUE, m.YELLOW)
   steps[3][2]:set_color(C.P_COLOR)
   local group = m.VGroup(steps[1], steps[2], steps[3])
-  for _, s in ipairs(steps) do s:arrange(m.RIGHT, 0.15) end
   group:arrange(m.DOWN, m.LARGE_BUFF)
   for _, s in ipairs(steps) do s:set_x(group:get_left()[1] + s:get_width() / 2) end
   if group:get_width() > 13 then group:set_width(13) end

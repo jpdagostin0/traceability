@@ -16,11 +16,10 @@ return function(scene)
   rect:set_width(m.FRAME_X_RADIUS - 1)
   local left_rect = rect:copy():shift(m.DOWN / 2):to_edge(m.LEFT)
   local right_rect = rect:copy():shift(m.DOWN / 2):to_edge(m.RIGHT)
-  local chapter5 = m.TexText('Chapter 5', 'Determinants')
-  local chapter7 = m.TexText('Chapter 7:', 'Dot products and duality')
+  local chapter5 = m.TexText('Chapter 5 \\\\ Determinants')
+  local chapter7 = m.TexText('Chapter 7: \\\\ Dot products and duality')
   for _, pair in ipairs({ { chapter5, left_rect }, { chapter7, right_rect } }) do
     local chapter, r = pair[1], pair[2]
-    chapter[2]:next_to(chapter[1], m.DOWN, m.SMALL_BUFF)
     if chapter:get_width() > r:get_width() then chapter:set_width(r:get_width()) end
     chapter:next_to(r, m.UP)
   end
