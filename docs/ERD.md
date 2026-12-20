@@ -1343,7 +1343,8 @@ demos/<series>/<nn-slug>/
                                   level,
                                   sources [{ file, url }], video { title, url },
                                   thumbnail { time, camera? }, draft?
-  chapter.tex                     the text (the dialect LaTeX > Packages lists)
+  chapter.tex                     the text (the dialect LaTeX > Packages lists),
+                                  no abstract; passages anchored to the scene
   scene.lua                       the scene
   ...                             modules, images, data: project files
 ```
@@ -1407,6 +1408,33 @@ book › Chapter N: title, a `nav` labelled Breadcrumb with links to the home
 and the book page and `aria-current` on the chapter); the chapter's foot links
 the previous and next chapters in reading order.
 
+#### Following the video
+
+`\at{<scene seconds>}` and `\atsection{<timeline section>}` (case and
+spacing ignored) tie the passage they start to the scene: the typesetter
+(`latex/anchors.ts`, `outline.ts`) turns each into a time chip, an anchor
+written right after a sectioning command into a chip in the heading. A
+passage runs from its anchor's top-level block (or the heading just above it)
+to the next anchor's; a chapter without anchors uses its figures' times. In
+the reader (`demos/useFollowVideo.ts`, `passages.ts`, pure mapping in
+`follow.ts`) the text pane follows the scene's time: the current passage's
+top sits just under the head bar, a passage taller than the pane scrolls
+through in step with the scene until the next one starts, and a bar in the
+page's left margin (`--app-accent`) marks it, gliding between passages.
+Scrolls are smooth, or instant under `prefers-reduced-motion`; seeks scroll
+too. The wheel, touch, PageUp/PageDown and arrow keys in the pane, its
+scrollbar, an in-page link or a text selection stop following; "Follow
+video" (floating at the bottom of the pane) resumes, and clicking a time
+chip seeks the scene there and resumes. Anchors that go backwards (a recap)
+are skipped by the mapping. "Pause at questions" (a toggle in the head bar,
+off by default, `traceability.reader.v1` in localStorage) pauses playback
+where a passage holding a question (`\pgproblem`, `exercise`) gives way to
+the next and scrolls the question into view. `cargo test --test demos`
+checks every anchor against the scene (known section, within the duration,
+never backwards in document order) and every figure time;
+`just chapter-check <series>/<slug>` reports sections, anchors, figures,
+questions, words per passage and uncovered sections for the authors.
+
 Text and render are panes of a react-resizable-panels group: a divider with a
 grip that takes the mouse, touch and the arrow keys (it is a focusable ARIA
 separator), with minimum sizes for both panes; a double-click resets it to
@@ -1429,7 +1457,12 @@ in the reader from the chapter folder (`ProblemSource`, provided by
 `Reader.tsx` from the loaded chapter files), in the playground from the
 project files (re-read when they change). Problems are numbered in document
 order, `Exercise <chapter>.<n>` in the reader and `Exercise <n>` in the
-playground. The engine and math.js load as a lazy chunk only when a page
+playground. They sit in the flow of the text, after the passage that
+prepares them; problem files a chapter does not place are appended under
+"More exercises" (`withUnplacedProblems`), and the content test lists them
+as a warning. The `exercise` environment is a question box without answer
+blanks, numbered with the problems, holding collapsed `hint` and `solution`
+environments (left out of the PDF). The engine and math.js load as a lazy chunk only when a page
 shows a problem.
 
 - `perl.ts` tokenizes and parses the Perl subset (scalar and array
