@@ -128,3 +128,63 @@ This applies just as well in the limit, as the size of these time steps approach
 
 04:17.399 --> 04:27.020
 So unlike other temperature distributions, sine waves are peculiar in that they'll get scaled down uniformly, looking like some constant times sine of x for all times t.
+
+04:29.760 --> 04:37.580
+Now when you see that the rate at which some value changes is proportional to that value itself, your mind should burn with the thought of an exponential.
+
+04:38.240 --> 04:46.500
+And if it's not, or if you're a little rusty on the idea of taking derivatives of exponentials, or what makes the number e special, I'd recommend you take a look at this video.
+
+04:47.360 --> 04:54.580
+The upshot is that the derivative of e to some constant times t is equal to that constant times itself.
+
+04:56.000 --> 05:04.335
+If the rate at which your investment grows, for example, is always 0.05 times the total value, then its value over time is
+
+05:04.335 --> 05:09.960
+going to look like e to the 0.05 times t times whatever the initial investment was.
+
+05:10.500 --> 05:18.920
+If the rate at which the count of carbon-14 atoms in an old bone changes is always equal to some negative constant times that count itself,
+
+05:18.920 --> 05:26.680
+then over time that number will look approximately like e to that negative constant times t times whatever the initial count was.
+
+05:28.160 --> 05:36.662
+So when you look at our heat equation, and you know that for a sine wave, the right hand side is going to be negative alpha times the temperature function itself,
+
+05:36.662 --> 05:43.130
+hopefully it won't be too surprising to propose that the solution is to scale down by a factor of e to the negative alpha t.
+
+05:44.830 --> 05:47.150
+Here, go ahead and check the partial derivatives.
+
+05:47.670 --> 05:52.500
+The proposed function of x and t is sine of x times e to the negative alpha t.
+
+05:53.330 --> 06:00.500
+Taking the second partial derivative with respect to x, that e to the negative alpha t term looks like a constant, it doesn't have any x in it.
+
+06:00.910 --> 06:10.030
+So it just comes along for the ride, as if it was any other constant, like 2, and the first derivative with respect to x is cosine of x times e to the negative alpha t.
+
+06:10.710 --> 06:17.290
+Likewise, the second partial derivative with respect to x becomes negative sine of x times e to the negative alpha t.
+
+06:18.230 --> 06:25.835
+And on the flip side, if you look at the partial derivative with respect to t, that sine of x term now looks like a constant, since it doesn't have a t in it.
+
+06:26.390 --> 06:31.190
+So we get negative alpha times e to the negative alpha t times sine of x.
+
+06:31.650 --> 06:35.710
+So indeed, this function does make the partial differential equation true.
+
+06:37.050 --> 06:44.190
+And oh, if it was only that simple, this narrative flow could be so nice, we would just beeline directly to the delicious Fourier series conclusion.
+
+06:44.630 --> 06:49.610
+Sadly, nature is not so nice, knocking us off onto an annoying but highly necessary detour.
+
+06:50.350 --> 06:59.870
+Here's the thing, even if nature were to somehow produce a temperature distribution on this rod, which looks like this perfect sine wave, the exponential decay is not actually how it would evolve.

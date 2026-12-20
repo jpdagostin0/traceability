@@ -22,11 +22,13 @@ for _, part in ipairs({
   '00-last-chapter-wrapper', '01-three-constraints', '02-ocean-of-possibilities', '03-three-main-observations',
   '04-fourier-series-illustration', '05-simple-cos-exp-graph', '06-add-multiple-solutions',
   '07-break-down-a-function', '08-analyze-sine-curve', '09-sine-curve-is-unrealistic',
-  '10-analyze-sine-curve-continued',
+  '10-analyze-sine-curve-continued', '11-exponential-decay', '12-investment-growth', '13-carbon-decay-curve',
+  '14-sine-wave-scaled-by-exp', '15-show-sin-exp-derivatives', '16-if-only', '17-boundary-condition-interlude',
+  '18-giant-cross',
 }) do
   require('parts.' .. part)(scene)
 end
 
-scene:sync(269)
+scene:sync(420)
 
 scene:install()

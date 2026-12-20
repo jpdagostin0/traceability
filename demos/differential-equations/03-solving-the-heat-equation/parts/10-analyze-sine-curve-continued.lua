@@ -131,5 +131,5 @@ return function(scene)
   local a0 = factor ^ 6
   -- The wave keeps shrinking smoothly: a0 e^{-0.1 t} over ten seconds.
   scene:play(m.ChangeValue(A.amp, a0 * exp(-1),
-    { rate_func = function(t) return (1 - exp(-t)) / (1 - exp(-1)) end }), { run_time = 9.5 })
+    { rate_func = function(t) return (1 - exp(-t)) / (1 - exp(-1)) end }), { run_time = 9 })
 end
