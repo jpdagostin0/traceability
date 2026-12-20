@@ -1,43 +1,607 @@
 WEBVTT
 
-00:00.300 --> 00:03.000
-A damped spring, driven by a force.
+00:00.000 --> 00:08.500
+I want to show you this simple simulation that I put together that has a mass on a spring, but it's being influenced by an external force that oscillates back and forth.
 
-00:03.100 --> 00:07.500
-It starts at rest. The pink arrow is the cosine force.
+00:09.200 --> 00:16.880
+Now, if there was no external force and you pull out this mass and you just let it go, the spring has some kind of natural frequency that it wants to oscillate at.
 
-00:07.700 --> 00:12.300
-The teal graph wobbles at first, then settles into a steady rhythm.
+00:17.460 --> 00:24.540
+But here, when I'm adding that external force, like a wind blowing back and forth, it oscillates at a distinct, unrelated frequency.
 
-00:13.300 --> 00:16.900
-Differentiating becomes multiplying by s, minus the starting value.
+00:25.000 --> 00:29.380
+What I want you to notice is how in the beginning, you get this very irregular looking behavior.
 
-00:17.000 --> 00:19.800
-For exponentials, you can check it directly.
+00:29.380 --> 00:34.920
+It gets kind of stronger, and then weaker, and then stronger again, before eventually it settles into a rhythm.
 
-00:20.600 --> 00:23.000
-Transform the whole equation.
+00:35.600 --> 00:37.400
+What specifically is going on there?
 
-00:23.100 --> 00:25.400
-Solve for X: calculus became algebra.
+00:37.760 --> 00:46.360
+How could you mathematically analyze what exactly this weird, wibbly startup trajectory is, and could you predict how long it takes before the system hits its stride?
 
-00:26.200 --> 00:30.000
-Plot the size of X over the s plane.
+00:46.680 --> 00:51.520
+And when it does hit that stride, could you predict exactly how big the swings back and forth are?
 
-00:30.200 --> 00:35.800
-Four spikes rise. Each one is a pole, where the denominator is zero.
+00:52.560 --> 00:58.020
+One of the most powerful tools for studying systems like this and many, many others is the Laplace transform.
 
-00:36.000 --> 00:39.400
-Yellow poles sit at plus and minus two i.
+00:58.020 --> 01:05.400
+And today, I want to show you exactly how it looks to use this tool to study differential equations and analyze dynamic systems.
 
-00:39.500 --> 00:43.000
-Teal poles at minus one, plus or minus i.
+01:06.580 --> 01:10.000
+For context, this is the third chapter in a sequence all about this Laplace transform.
 
-00:43.200 --> 00:46.000
-The teal poles give a decaying wobble.
+01:10.940 --> 01:17.110
+And as a very quick recap, in the first chapter, you and I became acquainted with functions that look like e to the s times t,
 
-00:46.100 --> 00:48.500
-The yellow poles, a steady swing.
+01:17.110 --> 01:22.300
+where s is a complex number, and the output of these functions kind of spirals through the complex plane.
 
-00:48.700 --> 00:52.800
-Add them, and the white curve is the motion of the spring.
+01:22.720 --> 01:32.560
+The key concept you have to have in your mind is what engineers call the s-plane, which is the complex plane representing all possible values of this term s in the exponent.
+
+01:33.080 --> 01:41.700
+The idea is to think of each point of the plane as encoding the entire function e to the s times t, and the primary takeaway is that bigger
+
+01:41.700 --> 01:50.940
+imaginary values of s correspond to functions with more oscillation, then negative real parts reflect decay, and positive real parts reflect growth.
+
+01:51.320 --> 02:00.540
+The reason we care is that many functions in nature can be broken down into exponential pieces, so what we want is a machine that exposes how that breakdown looks.
+
+02:00.860 --> 02:06.660
+This is the key motivation for what Laplace transforms even are, and we unpacked that in some detail through the last chapter.
+
+02:07.200 --> 02:15.207
+Again, in the spirit of a quick recap, the rough way this transform looks is that it takes a function of time and translates it into a new language,
+
+02:15.207 --> 02:18.940
+turning it into a new function whose input is this complex number s.
+
+02:19.480 --> 02:30.352
+The key conclusion from last time is that if your function really can be broken into exponential pieces, then when you plot this new transformed version over the s-plane,
+
+02:30.352 --> 02:36.300
+poles in that plot correspond to the exponential pieces hiding inside the original function.
+
+02:37.940 --> 02:41.440
+Symbolically, this amounts to two key properties that I want you to remember.
+
+02:41.940 --> 02:52.874
+Number one, if you pump in an exponential function, something like e to the a times t, it transforms into one divided by s minus a, an expression which you should see in
+
+02:52.874 --> 02:57.920
+your mind's eye as a function over the s-plane with a pole above the value a.
+
+02:58.940 --> 03:01.040
+Number two, the transform is linear.
+
+03:01.620 --> 03:10.008
+What this means is if you have a scaled sum of functions and then you transform them, it's the same as applying the transform to each individual function
+
+03:10.008 --> 03:12.640
+and taking that same scaled sum of the results.
+
+03:13.080 --> 03:21.368
+So for example, if your function going in really does look like a combination of exponential terms, then what comes out looks like this sum of fractions,
+
+03:21.368 --> 03:25.160
+which you should read in an expression with multiple different poles.
+
+03:25.660 --> 03:28.760
+Each pole reflects one of those exponential pieces.
+
+03:29.968 --> 03:37.881
+These two properties alone already give you a glimpse of why this is a helpful tool for getting a qualitative sense for the dynamics of some situation.
+
+03:38.581 --> 03:47.143
+If you have some system evolving over time, and with techniques I'll show you shortly, you're able to find its Laplace transform, then when you see poles in this transform
+
+03:47.143 --> 03:51.048
+with imaginary values, that tells you, hey, there's some kind of oscillation.
+
+03:51.378 --> 04:02.938
+If those poles have negative real values, that indicates a tendency to decay towards zero, but any poles with a positive real part would indicate instability, a tendency to explode away from zero.
+
+04:03.600 --> 04:12.040
+Often when you're studying physics, you don't know immediately what function describes a dynamic system, but you do know a differential equation describing it.
+
+04:12.320 --> 04:18.000
+What's neat is that there's a way to go directly from such a differential equation to the Laplace transform of its solution.
+
+04:18.860 --> 04:29.860
+This is useful both as an intermediate step to finding an exact solution you can circle on your page, but also equally importantly, it's a meaningful representation of the system in its own right.
+
+04:31.020 --> 04:38.741
+The ability to do this is going to rely on a third key property that is worth remembering, one that explains how exactly Laplace transforms can
+
+04:38.741 --> 04:43.060
+convert differential equations into algebra, hence making them easier to solve.
+
+04:43.554 --> 04:45.500
+Here's how it looks.
+
+04:45.500 --> 04:54.064
+If you take the derivative of some function, little f of t, with respect to time, and then you take a Laplace transform of that derivative,
+
+04:54.064 --> 05:00.260
+the effect is the same as if you had first applied the transform to the original function, and then multiplied that result by s, at least almost.
+
+05:03.680 --> 05:13.040
+There's also this additional term where you subtract off the initial condition, subtracting the value of your original function, little f, at the time t equals zero.
+
+05:13.770 --> 05:21.240
+So in other words, the transform turns differentiation in the time domain into multiplication over in the s domain.
+
+05:21.820 --> 05:29.967
+Now, this should feel very reminiscent of the fact that, for exponential functions, differentiation in time is the same as multiplication by s,
+
+05:29.967 --> 05:34.240
+and it's no coincidence that ultimately the underlying reason is the same.
+
+05:35.040 --> 05:40.570
+Now, at first glance, when you look at this rule, that little minus f of zero term might seem like kind of an annoying
+
+05:40.570 --> 05:44.460
+quirk to an otherwise very elegant equation, but really it's a feature, not a bug.
+
+05:44.880 --> 05:51.260
+As you apply this to differential equations, this little quirk means you have a built-in way to account for initial conditions.
+
+05:51.780 --> 05:54.960
+Now, I can hear you asking, why is this property true?
+
+05:55.060 --> 05:56.221
+Where does it come from?
+
+05:56.260 --> 06:04.100
+How exactly is this connected to the idea of differentiating an exponential, and where does that minus f of zero term come from in the first place?
+
+06:04.760 --> 06:06.440
+I will, of course, explain this.
+
+06:06.620 --> 06:14.760
+In fact, I can think of three ways to explain it, but let's postpone those for just a minute and instead dive into how you actually use this property in practice.
+
+06:15.340 --> 06:23.260
+The example I want to show starts with the simple harmonic oscillator, which is something you and I studied two chapters ago where you might imagine a mass on a spring.
+
+06:23.860 --> 06:33.881
+As a reminder, one component of the force that acts on that mass pulls it towards a middle position with a strength that's proportional to its distance away from that middle.
+
+06:34.080 --> 06:35.960
+We write that as negative k times x.
+
+06:36.460 --> 06:47.740
+And it's also common to include a damping force, which acts by slowing down this mass's movement with a strength proportional to its velocity, again using some negative proportionality constant.
+
+06:48.480 --> 06:54.307
+And then the algebra always ends up looking very nice if we move all of these terms to just one side of the equation, like this.
+
+06:54.500 --> 06:58.260
+With no further modification, this right here is a very friendly linear equation.
+
+06:59.000 --> 07:07.932
+We talked all about how to solve it simply by substituting in e to the st, which, depending on your perspective, is either a frustratingly unmotivated guess,
+
+07:07.932 --> 07:16.920
+or that's just the established procedure you do once you've learned the fundamental fact that linear equations like this always have an exponential solution.
+
+07:17.600 --> 07:25.129
+That's all previous material, but this time we're going to imagine there is a third force acting on the mass, some kind of external force,
+
+07:25.129 --> 07:33.040
+which in our example will oscillate back and forth according to a cosine function, like a wind with periodic gusts to the left and to the right.
+
+07:33.560 --> 07:40.260
+Importantly, the frequency of this external force will generally have nothing to do with the natural resonant frequency for the spring.
+
+07:40.900 --> 07:47.940
+And this is not an arbitrary example that came up for us before on this channel when we studied why light slows down in a medium like glass.
+
+07:47.940 --> 07:57.260
+In that context, once we were deep into the video, the relevant oscillator was a little charge inside the material, and the external force was an incoming light wave.
+
+07:57.980 --> 08:04.800
+Faced with an equation like this, which is no longer a linear equation, it's more complicated to solve, here's a preview of the general strategy.
+
+08:05.360 --> 08:13.592
+What you do is you take a Laplace transform of all of the terms, and then you can solve that result to reveal the transformed version of the solution,
+
+08:13.592 --> 08:21.220
+and then from there you can invert the process to recover that solution in our usual language, in the time domain instead of the s domain.
+
+08:22.120 --> 08:26.392
+Okay, that's the high-level view, but let's roll up our sleeves and actually step through this piece by piece.
+
+08:27.140 --> 08:36.113
+Following the usual convention, I'm going to write the transform for little x of t as capital X of s, and then using the rule that we just talked all about,
+
+08:36.113 --> 08:44.799
+the transform for its derivative is going to look like s times capital X, all minus an initial condition, which I'm going to write as little x naught.
+
+08:45.540 --> 08:48.034
+And then for the second derivative, what should that look like?
+
+08:48.333 --> 08:51.716
+This is actually a good chance to pause and try it out as an exercise.
+
+08:52.327 --> 08:56.154
+It basically looks like applying that key rule we just talked about, but twice in a row.
+
+08:57.100 --> 09:05.500
+Applying it once, you get that the transform of the second derivative should look like s times the transform of the first derivative, all minus x prime of zero.
+
+09:05.820 --> 09:09.600
+That term is the same as the initial velocity, so I'll write it as v naught.
+
+09:09.600 --> 09:14.980
+This is where, in the whole procedure, that part of the initial condition is kind of automatically accounted for.
+
+09:15.542 --> 09:24.160
+And from here, you can substitute in the Laplace transform of that derivative as, again, s times capital X of s, all minus an initial condition.
+
+09:24.840 --> 09:32.724
+We can distribute a couple terms here, substitute it back up in what we had, and if we bring along those other constants, m, mu, and k for the ride,
+
+09:32.724 --> 09:36.160
+we get this kind of large but not wholly unreasonable expression.
+
+09:36.240 --> 09:44.100
+And what I want to draw your attention to are these three terms here, the ones that include a component of capital X of s.
+
+09:44.540 --> 09:50.920
+If we add those together and factor out the whole capital X part, what we're left with is a nice little quadratic polynomial.
+
+09:51.540 --> 09:59.060
+What would be very clean and pretty is if that's all we had, but messing up the elegance is that we have all of these initial condition terms kind of riding along.
+
+09:59.540 --> 10:06.059
+And I say they're messing up the elegance, but again I want to point out it actually is very nice to have a baked-in way to incorporate initial conditions,
+
+10:06.059 --> 10:08.331
+that's not going to be some added step later on.
+
+10:08.620 --> 10:19.300
+Nevertheless, for the sake of a clean initial example, let's assume that both the initial position and the initial velocity are zero, so our spring on a mass starts off completely stationary.
+
+10:19.840 --> 10:23.445
+Keep in mind, for a more general solution, you might want to keep these constants around.
+
+10:23.860 --> 10:32.583
+What's nice about ignoring them is that it shines a light on a characteristic pattern of applying Laplace transforms, where this part of our differential equation,
+
+10:32.583 --> 10:40.825
+the left-hand side on the top, basically gets turned into a polynomial that looks like a kind of mirror image of it, one that has all the same constants,
+
+10:40.825 --> 10:47.140
+and where each higher-order derivative, like that x double prime, turns into some power of s, in this case s squared.
+
+10:47.600 --> 10:49.872
+That is really the essence of why this tool works.
+
+10:50.240 --> 10:54.160
+Differential expressions turn into polynomials, and polynomials are something we can do algebra with.
+
+10:54.980 --> 11:01.335
+But of course, for this example, what makes it interesting is that we have this other oscillating force on the right-hand side,
+
+11:01.335 --> 11:06.940
+and taking a Laplace transform of a cosine expression is something we talked all about in the previous episode.
+
+11:07.560 --> 11:16.139
+In practice, this is the kind of thing you would either have memorized or look up, but if you want to pause, I think this is a good chance for an exercise to take a
+
+11:16.139 --> 11:23.411
+moment and see if you remember why the transform of a cosine expression should have two different poles, in this case one pole at omega i,
+
+11:23.411 --> 11:33.560
+and the other pole at negative omega i, and take a moment to quickly gut check that that lines up with the expression you're looking at here, with this denominator s squared plus omega squared.
+
+11:33.920 --> 11:41.406
+What I really want to pop into your mind's eye when you see that in the denominator is the idea of poles at omega i and omega negative i,
+
+11:41.406 --> 11:47.800
+and with a nice intuition of the s-plane, that should feel in your bones like oscillation with a frequency of omega.
+
+11:48.460 --> 11:54.120
+The next step when it comes to just pushing around the symbols on the page is to divide out by this component here.
+
+11:54.540 --> 12:03.160
+And with that, you now have an exact final expression, fully describing, well not the solution of your system, but the Laplace transform of its solution.
+
+12:04.040 --> 12:11.928
+As I previewed, the final step will be to invert the Laplace transform process, revealing the original mystery function, but before that, even just at this step,
+
+12:11.928 --> 12:18.160
+I want you to notice how by seeing this transformed version, you already get a lot of intuition for the dynamics of the system.
+
+12:18.700 --> 12:27.740
+Remember, the key question over in the s domain is where are all the poles, and this expression has a pole wherever its denominator is equal to zero.
+
+12:28.500 --> 12:33.000
+In this example, there are four different values of s that make this denominator zero.
+
+12:34.040 --> 12:41.260
+Two of them come from the roots of this polynomial here, the one I described as a mirror image of the harmonic oscillator equation.
+
+12:41.660 --> 12:44.598
+Any of you who watched the previous chapters will remember how this looks.
+
+12:44.920 --> 12:54.880
+It amounts to applying the quadratic formula, and as you tweak the constants k, mu, and m, the roots of that polynomial fall in different places on the S-plane.
+
+12:55.320 --> 13:02.280
+But generally, they have a negative real part, and, assuming the damping coefficient is not too big, they have an imaginary part.
+
+13:02.680 --> 13:09.620
+And when you see points on the S-plane like that, what should pop into your mind's eye is the notion of oscillation with some kind of decay.
+
+13:10.020 --> 13:19.940
+In other words, even when you add this external force to the oscillator, the solution of the unforced oscillator, what it would do on its own, is still lurking inside.
+
+13:20.360 --> 13:25.160
+Hidden somewhere in there is the oscillation matching the natural resonant frequency of the spring system.
+
+13:25.900 --> 13:36.662
+The other poles of our transformed function come from the roots of this part right here, which are omega i and negative omega i, and those correspond to the cosine external force.
+
+13:36.980 --> 13:46.640
+In other words, another component of the final dynamics, really the dominant component in this case, is a tendency to oscillate in sync with that external force.
+
+13:47.680 --> 13:48.841
+And this should feel intuitive.
+
+13:49.100 --> 13:55.866
+If you go and push a kid on a swing, but with a frequency that doesn't necessarily match the natural resonant frequency of the swing,
+
+13:55.866 --> 14:03.040
+what ultimately happens to their motion is that they also oscillate in a way that matches your frequency, not the natural one of the swring.
+
+14:04.380 --> 14:13.980
+Here, this might all make a little bit more sense if I return back to that simulation that I opened with, that has a graph on the top showing the position of this mass on a spring over time.
+
+14:14.360 --> 14:22.771
+Again, notice how that graph has this weird initial startup period where it's sort of wibbling about finding its stride, but eventually it does fall into that rhythm
+
+14:22.771 --> 14:26.900
+and follow this consistent sine wave pattern, synced up with the external force.
+
+14:27.700 --> 14:32.820
+What's going on here is that the solution can be thought of as a sum of two different components.
+
+14:33.200 --> 14:45.060
+One component corresponds to those poles on the left half of the S-plane, and it matches a solution to the unforced equation, what the spring would do without any external influence.
+
+14:45.480 --> 14:54.647
+The other component corresponds to the two poles of the Laplace transform on the imaginary axis, meaning it's pure oscillation with no growth or decay,
+
+14:54.647 --> 14:58.160
+and it's simply a cosine wave matching the rhythm of that external force.
+
+14:59.140 --> 15:07.160
+From this perspective, you can recognize how that initial period of wibbling about corresponds to the time when that first component is still relevant.
+
+15:07.580 --> 15:17.840
+You have these two distinct frequencies competing with each other, and that first one has not yet decayed away into obscurity, but eventually it does, leaving behind only the pure cosine.
+
+15:19.340 --> 15:24.280
+Okay, okay, okay, I hear some of you saying, that's all well and good, but what is the actual solution?
+
+15:24.400 --> 15:28.480
+I have an exam tomorrow, and I need to circle some expression at the bottom of my paper.
+
+15:28.900 --> 15:34.960
+Well, if you do want an exact analytic solution, this next part is not exactly fun, but it is straightforward.
+
+15:36.020 --> 15:43.160
+If you have a fraction like this one that we found, and you know the roots of its denominator, like the four roots that we just discussed,
+
+15:43.540 --> 15:50.080
+you can break it up as a sum of four fractions where the denominator of each one looks like s minus one of those roots.
+
+15:50.600 --> 15:54.205
+The work you have to do goes into solving for these constants up in the numerator.
+
+15:54.720 --> 15:57.960
+There's a process for it, it's called partial fraction decomposition.
+
+15:57.960 --> 16:04.898
+I'm not going to walk through the details, I don't think you want me to walk through the details, but I'll leave up the key idea as a little on-screen note.
+
+16:05.360 --> 16:13.069
+Once you do solve for those constants, because you know that an exponential term transforms into a simple fraction, like the ones we're looking at,
+
+16:13.069 --> 16:16.320
+inverting the process amounts to inverting that one key rule.
+
+16:16.620 --> 16:20.160
+You turn each of these fractions into the appropriate exponential term.
+
+16:20.580 --> 16:28.000
+So the locations of each pole, those roots of the denominator, correspond to the values in the exponents sitting in front of the time t.
+
+16:28.520 --> 16:34.860
+And those constants that you have to put in the work to solve for remain as the constants in front of each of these exponentials.
+
+16:35.800 --> 16:43.056
+If you're the kind of person who likes homework and enjoys digging into the formulas, and you choose to take on the challenge of solving for those constants,
+
+16:43.056 --> 16:46.217
+there's one very interesting conclusion of that exercise I want you to focus on.
+
+16:47.080 --> 16:51.236
+Look at the first two terms, corresponding to the poles +ωi and -ωi.
+
+16:51.236 --> 17:03.160
+When you solve for the two relevant constants, the expressions you get are not quite the same, but if mu is very close to zero, each one is approximately this shared expression that we can factor out.
+
+17:04.000 --> 17:08.640
+Now, you know that two imaginary exponentials like this combine to make a cosine.
+
+17:08.900 --> 17:14.160
+So this part you're looking at is that final steady-state cosine rhythm that the mass eventually falls into.
+
+17:14.860 --> 17:24.160
+And inside that big expression that you solve for, the exercise I want to leave you with as homework is to think deeply about how the amplitude of this final expression depends on the difference
+
+17:26.113 --> 17:31.160
+between the resonant frequency of the spring and the frequency of that external force.
+
+17:31.779 --> 17:36.060
+In particular, what happens as both of those frequencies get closer together?
+
+17:36.360 --> 17:41.720
+And how might this be relevant to anyone wishing to build a bridge that they don't want to wobble into ruin?
+
+17:43.360 --> 17:50.957
+Stepping out from the trees to look over the forest, you see what I mean about how Laplace transforms can turn a differential equation into
+
+17:50.957 --> 17:57.460
+algebra, and how it's all rooted in this third key property where a derivative in time turns into multiplication by s.
+
+17:58.160 --> 18:02.862
+So naturally, the burning question is, why is this property true in the first place?
+
+18:03.332 --> 18:06.493
+And like I said, I can think of three different ways to explain it.
+
+18:06.603 --> 18:15.260
+One that's elementary but limited, one that's general but a bit opaque, and then there's my favorite, which requires a little added theory to describe.
+
+18:15.840 --> 18:18.260
+The first one is actually not a complete explanation.
+
+18:18.720 --> 18:25.680
+The idea is that any time you see a new formula in math, it's never a bad idea to just try it out on an example you know well.
+
+18:26.020 --> 18:27.625
+That way you build a little intuition.
+
+18:28.220 --> 18:31.158
+In this case, what's an example that you and I know very well?
+
+18:31.460 --> 18:41.988
+Well, we have emphasized to death the fact that if you pump in an exponential function, something like e to the a t, then its Laplace transform looks like 1 divided by s minus a.
+
+18:42.160 --> 18:44.100
+So let's see what happens for this example.
+
+18:44.380 --> 18:47.160
+You know how to take the derivative of an exponential like this.
+
+18:47.380 --> 18:50.260
+It's delightfully simple, you just multiply by that constant a.
+
+18:50.880 --> 18:57.200
+And then, because of linearity, this means the Laplace transform also just picks up that added factor of a.
+
+18:57.863 --> 19:00.130
+And at first, this actually seems wrong.
+
+19:00.359 --> 19:02.917
+It seems inconsistent with the desired conclusion.
+
+19:03.500 --> 19:07.597
+We're not multiplying by s, the input of our new transformed function.
+
+19:08.000 --> 19:14.660
+Instead, the thing we're multiplying by is this random constant a that characterizes what specific exponential we happened to throw in.
+
+19:15.500 --> 19:18.420
+But this is really just a matter of some gentle algebraic massaging.
+
+19:18.940 --> 19:27.660
+Notice what happens if I add this fraction, s minus a over s minus a, which is the same as adding 1, so I have to subtract off 1 to account for it.
+
+19:28.220 --> 19:34.660
+When you combine these two fractions here, you get some nice cancellation in the numerator, leaving behind this clean factor of s.
+
+19:35.420 --> 19:38.660
+And you'll notice we're now subtracting off something from the whole expression, 1.
+
+19:39.360 --> 19:42.040
+And that happens to be the initial condition.
+
+19:42.400 --> 19:46.900
+It's what you get if you plug in t equals 0 to the original function we pumped in.
+
+19:47.480 --> 19:50.280
+So in fact, it really is consistent with the desired conclusion.
+
+19:51.140 --> 19:58.660
+Now of course, this is just one very specific function, this is not a general explanation, but it holds within it the seeds of much more generality.
+
+19:59.460 --> 20:06.660
+If you like exercises, take a moment to convince yourself that this result is also true for any combination of exponential functions.
+
+20:07.380 --> 20:13.720
+This really just amounts to leaning hard on linearity again, both linearity of the transform and of the derivative.
+
+20:14.420 --> 20:22.301
+This is still not a complete explanation, it only applies to combinations of exponentials, but to be fair that includes every example we've seen so far,
+
+20:22.301 --> 20:29.820
+and an overarching theme of this whole series will be how many, many things really can be broken into exponentials with the right point of view.
+
+20:30.920 --> 20:35.636
+The second explanation I want to at least briefly flash up here is the one that you'll see in most textbooks.
+
+20:35.880 --> 20:43.660
+The idea is to simply pull up the definition of a Laplace transform, which somewhat bizarrely we actually haven't had to look at ever since the last chapter,
+
+20:43.979 --> 20:46.920
+and then to evaluate it, you apply integration by parts.
+
+20:47.400 --> 20:54.400
+This is another case where I think it's best to just leave the details on screen for any curious and calculus-savvy students who want to pause and think it through.
+
+20:54.960 --> 21:02.332
+It's a perfectly fine and tidy derivation, really short actually, but sometimes I feel like whenever you appeal to integration by parts,
+
+21:02.332 --> 21:06.660
+you can almost see the intuition evaporating away from the audience in front of you.
+
+21:07.520 --> 21:18.380
+And in this case, if you stop and ask yourself where that times s really came from, or why we're subtracting an initial condition, both of them kind of feel like things that happened to fall out.
+
+21:18.980 --> 21:28.740
+The third explanation, at least in my own head, is what really shows why the property is not just true, but woven into the fabric of what a Laplace transform was born to do.
+
+21:29.100 --> 21:35.260
+The caveat is that it requires understanding something we haven't talked about yet, known as the inverse Laplace transform.
+
+21:35.800 --> 21:38.072
+This is something you might have already started wondering about.
+
+21:38.340 --> 21:45.704
+If you look back at our differential equation example, in that very last step where we inverted the process to recover the original function,
+
+21:45.704 --> 21:53.800
+a perfectly reasonable question to ask would be how is this supposed to work if you can't necessarily break the result into these clean fractional pieces?
+
+21:54.380 --> 22:04.960
+That question is very closely tied to the question of what Laplace transforms mean if your original function cannot be broken down into a discrete sum of exponential pieces in the first place.
+
+22:06.200 --> 22:09.361
+This inverse transform is a big enough topic that it deserves its own chapter.
+
+22:10.580 --> 22:14.660
+For example, it involves a fun new concept for us known as a contour integral.
+
+22:15.360 --> 22:24.564
+What I'd like to do with that next chapter is walk through how you could reinvent this tool for yourself, starting from a desire to create something that has this third key
+
+22:24.564 --> 22:29.220
+property we've been focusing on, where derivatives turn into a kind of multiplication.
+
+22:29.820 --> 22:37.660
+I think there's a very natural storyline where slowly tugging on a certain logical thread leads you to inventing both the Laplace transform and its inversion formula as a unified pair.
+
+22:40.669 --> 22:44.982
+Along the way, you also get to see how it relates to Fourier transforms and Fourier inversion.
+
+22:45.965 --> 22:50.660
+If you're feeling up for a jaunt into the deeper theory of the subject, come join me in the next chapter.

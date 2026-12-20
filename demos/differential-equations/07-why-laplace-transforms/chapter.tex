@@ -1,7 +1,9 @@
 % Adapted from 3Blue1Brown's "Why Laplace transforms are so useful" (scenes
-% in _2025/laplace/derivatives.py, derivative_supplements.py and
-% integration.py of github.com/3b1b/videos). CC BY-NC-SA 4.0, see
-% demos/LICENSE.
+% in _2025/laplace/derivatives.py, derivative_supplements.py, shm.py,
+% exponentials.py and main_equations.py, helpers from integration.py, of
+% github.com/3b1b/videos). The scene (parts/) is a port of the video's scenes
+% and narration.vtt is the video's captions retimed onto it.
+% CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -50,10 +52,11 @@ steps in one sweep.
 
 \begin{figure}
   \centering
-  \pview[time=8, width=0.85]
-  \caption{The block, pulled by the spring and pushed by the pink force
-    $\cos 2t$, and its displacement $x(t)$. It starts at rest and settles
-    into a steady oscillation.}
+  \pview[time=40, width=0.85]
+  \caption{The block, pulled by the spring and pushed by a wind that blows
+    back and forth as $F_0 \cos \omega t$, and its displacement over time.
+    It starts at rest, wobbles irregularly, then settles into a steady
+    rhythm.}
   \label{fig:oscillator}
 \end{figure}
 
@@ -98,10 +101,11 @@ second derivative:
 
 \begin{figure}
   \centering
-  \pview[time=19, width=0.85]
+  \pview[time=314, width=0.85]
   \caption{The derivative rule as a square: differentiating in time and
     transforming gives the same result as transforming and then multiplying
-    by $s$ and subtracting $f(0)$. Below, the check on $e^{at}$.}
+    by $s$ and subtracting $f(0)$. Later in the scene, the check on
+    $e^{at}$.}
   \label{fig:rule}
 \end{figure}
 
@@ -136,9 +140,10 @@ remains is to recognise which function of time it belongs to.
 
 \begin{figure}
   \centering
-  \pview[time=25, width=0.85]
-  \caption{The transformed equation, then the coefficient of $X(s)$
-    collected, then the division.}
+  \pview[time=585, width=0.85]
+  \caption{The transformed equation (with the general oscillator's $m$,
+    $\mu$, $k$ and initial conditions $x_0$, $v_0$), and below it the
+    terms holding $X(s)$ collected into a quadratic.}
   \label{fig:algebra}
 \end{figure}
 
@@ -172,17 +177,19 @@ showed.
 
 \begin{figure}
   \centering
-  \pview[time=31, width=0.85]
-  \caption{$|X(s)|$ as a surface over the complex $s$-plane, coloured by
-    the phase of $X(s)$. Its four spikes are the poles.}
+  \pview[time=772, width=0.85]
+  \caption{$|X(s)|$ for $m = 1$, $\mu = 2$, $k = 2$, $\omega = 2$ as a
+    surface over the complex $s$-plane, coloured by the phase of $X(s)$.
+    Its four spikes are the poles.}
   \label{fig:surface}
 \end{figure}
 
 \begin{figure}
   \centering
-  \pview[time=40.5, width=0.85]
-  \caption{From above: every colour meets at each pole. The yellow poles
-    come from the driving force, the teal ones from the oscillator itself.}
+  \pview[time=790, width=0.85]
+  \caption{From above: every colour meets at each pole. The boxed pair
+    $-1 \pm i$ comes from the oscillator itself, the pair $\pm 2i$ from the
+    driving force.}
   \label{fig:poles}
 \end{figure}
 
@@ -227,10 +234,11 @@ oscillator's own.
 
 \begin{figure}
   \centering
-  \pview[time=52, width=0.85]
-  \caption{The two pole pairs and their terms: the yellow steady
-    oscillation from $\pm 2i$, the teal transient from $-1 \pm i$, and their
-    sum $x(t)$ in white.}
+  \pview[time=916, width=0.85]
+  \caption{The spring's graph (top) as the sum of a decaying oscillation,
+    the unforced oscillator's own motion (green), and a cosine at the wind's
+    frequency (yellow); the highlighted start-up stretch is where the first
+    has not yet died away.}
   \label{fig:split}
 \end{figure}
 

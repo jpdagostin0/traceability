@@ -3,7 +3,7 @@
   "series": "differential-equations",
   "order": 7,
   "summary": "The rule L{f′} = sF(s) − f(0) turns a linear differential equation into algebra: a driven, damped oscillator is solved by transforming, dividing, finding the poles and splitting into partial fractions.",
-  "description": "A block on a spring driven back and forth while its position is graphed; the derivative rule and the transformed equation; a colourful surface over the complex plane with four spikes; and the graph split into a dying part and a steady wave.",
+  "description": "A spring pushed by a back-and-forth wind and its graph, the s-plane and the transform's key properties, the derivative rule, the driven oscillator solved step by step, its four poles over the s-plane, and partial fractions.",
   "level": "advanced",
   "sources": [
     {
@@ -17,6 +17,18 @@
     {
       "file": "_2025/laplace/integration.py",
       "url": "https://github.com/3b1b/videos/blob/master/_2025/laplace/integration.py"
+    },
+    {
+      "file": "_2025/laplace/shm.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2025/laplace/shm.py"
+    },
+    {
+      "file": "_2025/laplace/exponentials.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2025/laplace/exponentials.py"
+    },
+    {
+      "file": "_2025/laplace/main_equations.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2025/laplace/main_equations.py"
     }
   ],
   "video": {
@@ -25,5 +37,6 @@
   },
   "thumbnail": {
     "time": 31
-  }
+  },
+  "narration": "video"
 }
