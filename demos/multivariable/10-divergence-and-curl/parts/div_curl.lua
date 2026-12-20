@@ -150,7 +150,8 @@ D.vector_field_config = { delta_x = 0.5, delta_y = 0.5 }
 
 --- Stream lines and their animation for `func`. The original seeds lines
 --- every 1/8 to 1/4 unit; this keeps one per `delta` (0.6) unit, jittered,
---- so a frame stays a few hundred flashes.
+--- so a frame stays a few hundred flashes, drawn 2 wide (1) to keep the
+--- sparser flow as visible.
 function D.stream(func, opts)
   opts = opts or {}
   local cfg = opts.start_points_generator_config or {}
@@ -161,7 +162,7 @@ function D.stream(func, opts)
     start_points_generator = opts.start_points_generator,
     virtual_time = opts.virtual_time or 3,
     min_magnitude = opts.min_magnitude, max_magnitude = opts.max_magnitude,
-    colors = opts.colors, stroke_width = opts.stroke_width,
+    colors = opts.colors, stroke_width = opts.stroke_width or 2,
     color_lines_by_magnitude = opts.color_lines_by_magnitude,
     random_seed = opts.random_seed,
   })
@@ -198,21 +199,6 @@ function D.normal_source(seed)
     local u1, u2 = math.max(uniform(), 1e-9), uniform()
     return sigma * math.sqrt(-2 * math.log(u1)) * math.cos(2 * math.pi * u2)
   end
-end
-
---- A live number: `value()` typeset with `places` decimals (and a sign
---- with `include_sign`) on a backing, placed by `place(mob)` each frame.
-function D.live_decimal(value, place, opts)
-  opts = opts or {}
-  return m.always_redraw(function()
-    local v = value()
-    local d = m.DecimalNumber(v, { num_decimal_places = opts.places or 2, include_sign = opts.include_sign,
-      color = opts.color })
-    if opts.scale then d:scale(opts.scale) end
-    if opts.background ~= false then d:add_background_rectangle() end
-    place(d)
-    return d
-  end)
 end
 
 --- Earth and Moon stand-ins for the original's photos: shaded discs.
