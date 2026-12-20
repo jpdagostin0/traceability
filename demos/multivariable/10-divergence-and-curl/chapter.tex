@@ -3,6 +3,11 @@
 % github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes
 % in the video's order, narrated with the video's captions. CC BY-NC-SA 4.0,
 % see demos/LICENSE.
+%
+% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}
+% where a section name repeats), so the reader scrolls it into view while the
+% scene plays that section. Figure times are scene seconds, checked against
+% real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -13,38 +18,141 @@
 \begin{document}
 \maketitle
 
-\section{Sources and sinks}\label{sec:sources}
-Think of a planar field $\vec F = (P, Q)$ as the velocity of a fluid, as in
-Chapter~9. Draw a small circle around a point and watch the fluid for an
-instant. If more fluid leaves the circle than enters it, something inside is
-pouring fluid out: the point is a \emph{source}. If more enters than leaves,
-the point is a \emph{sink}.
+\section{Vector fields, again}\label{sec:fields}
+\atsection{Divergence and curl}
 
-The field
-\begin{equation}\label{eq:div-field}
-  \vec F(x, y) = \begin{bmatrix} \sin x \\ \sin y \end{bmatrix}
-\end{equation}
-shows both. Near the origin $\sin x \approx x$ and $\sin y \approx y$, so
-the arrows point straight away from the origin and the fluid streams
-outward. Near $(\pi, \pi)$, $\sin x \approx -(x - \pi)$ and the arrows all
-point back in; the fluid piles up there. The same happens at each of the
-four points $(\pm\pi, \pm\pi)$. The scene shows the same thing for the
-field of a few electric charges (Figure~\ref{fig:sources}): the fluid
-springs out of the positive charges and vanishes into the negative ones.
+This chapter introduces the two basic derivatives of a vector field:
+\emph{divergence}, which measures how much a field spreads out from a point,
+and \emph{curl}, which measures how much it turns around a point.
+
+\atsection{Vector fields}
+Recall from Chapter~9 that a vector field attaches a vector, a magnitude and
+a direction, to every point of space.
+
+\atsection{Fluid flow}
+The vectors might be the velocities of the particles of a fluid,
+
+\atsection{Gravity}
+the gravitational force a mass would feel at each point,
+
+\atsection{Magnetic field}
+or the strength and direction of a magnetic field.
+
+\atsection{Quick note on drawing these}
+A reminder about pictures: drawn to scale, the long vectors clutter
+everything.
+
+\atsection{Shortening long vectors}
+So the long arrows are shortened, and colour hints at the true length. The
+directions are exact; the lengths are only a guide.
 
 \begin{figure}
   \centering
-  \pview[time=156, width=0.85]
-  \caption{The field of eight charges with its flow. Rings of arrows around
-    the positive charges all point outward: those points are sources.}
-  \label{fig:sources}
+  \pview[time=45, width=0.85]
+  \caption{A vector field drawn with its long arrows shortened and
+    coloured by their true magnitude.}
+  \label{fig:field}
+\end{figure}
+
+\atsection{Fields that change over time}
+Physical fields generally change with time. The velocity of a real fluid at
+a fixed place varies as the surrounding flow evolves; wind comes in gusts.
+Such a field is a function $\vec F(x, y, t)$ of position and time.
+
+\atsection{A changing electric field}
+An electric field changes as the charges producing it move.
+
+\atsection{Three-dimensional fields}
+Here we consider only \emph{static} fields, which do not change with time
+(a steady state), and mostly fields in the plane, $\vec F = (P, Q)$ with $P$
+and $Q$ functions of $x$ and $y$. Everything extends to three dimensions, and
+we say how as we go.
+
+\begin{figure}
+  \centering
+  \pview[time=85, width=0.85]
+  \caption{A three-dimensional vector field, $\vec F(x, y, z) = (yz, xz, xy)$,
+    drawn as a lattice of arrows in space.}
+  \label{fig:threed}
+\end{figure}
+
+\section{Borrowing a picture}\label{sec:borrow}
+\atsection{Gravity as a fluid flow}
+
+A habit that pays off: understand a field that describes one phenomenon by
+pretending it describes another. Suppose a field of gravitational forces
+were instead the velocity of a fluid.
+
+\atsection{What would the flow look like?}
+What would that fluid do, and what would its behaviour tell us about
+gravity? It would pour inward toward each mass and vanish there.
+
+\atsection{Flow as the downhill direction of a hill}
+Or read a fluid's velocity field as the downhill direction on a landscape,
+the negative gradient $-\nabla f$ of a height function $f$. Is there such a
+landscape? If there is, what does its shape say about the flow? (Chapter~9's
+exercise shows that not every field is a gradient.)
+
+\begin{figure}
+  \centering
+  \pview[time=118, width=0.85]
+  \caption{A flow read as the downhill direction of a landscape: the
+    streamlines run down the slopes of a height function.}
+  \label{fig:hill}
+\end{figure}
+
+\atsection{Illustrated by flow, useful elsewhere}
+Divergence and curl are easiest to feel for a fluid, so we describe them
+that way, even for fields, like electric fields, where nothing flows.
+
+\begin{figure}
+  \centering
+  \pview[time=132, width=0.85]
+  \caption{Divergence and curl: illustrated by fluid flow, useful for electricity
+    and magnetism, Stokes' theorem and phase flow.}
+  \label{fig:venn}
 \end{figure}
 
 \section{Divergence}\label{sec:divergence}
-The net outflow through a closed curve $C$ is the \emph{flux}
-$\oint_C \vec F \cdot \mathbf{n}\, ds$, where $\mathbf{n}$ is the outward
-unit normal. Shrinking the curve onto a point and dividing by the enclosed
-area gives a density of outflow, and that density has a simple formula.
+\atsection{Sources and sinks}
+
+Read a field as the velocity of a fluid and watch it.
+
+\atsection{Imagine a fluid}
+For most fields the fluid behaves in a way no real fluid could.
+
+\atsection{Sources}
+Around some points fluid seems to appear from nowhere and stream outward: a
+\emph{source}.
+
+\begin{figure}
+  \centering
+  \pview[time=158, width=0.85]
+  \caption{The field of several charges read as a fluid: around some points the
+    arrows on a small ring all point outward. These points are sources.}
+  \label{fig:sources}
+\end{figure}
+
+\atsection{Sinks}
+Around others it streams inward and disappears: a \emph{sink}.
+
+\begin{figure}
+  \centering
+  \pview[time=166, width=0.85]
+  \caption{Around other points the arrows on a small ring all point inward: these
+    points are sinks.}
+  \label{fig:sinks}
+\end{figure}
+
+\atsection{Divergence at a point}
+The \emph{divergence} of a field at a point measures how strongly the fluid
+flows out of (positive) or into (negative) small regions around that point.
+At every source it is positive.
+
+To make that precise, measure the net outflow through a closed curve $C$,
+the \emph{flux} $\oint_C \vec F \cdot \mathbf{n}\, ds$, where $\mathbf{n}$ is
+the outward unit normal. Divide by the enclosed area and shrink the curve
+onto the point.
 
 \textbf{Definition.} The \emph{divergence} of $\vec F = (P, Q)$ at a point
 $\mathbf{p}$ is the outward flux per unit area around $\mathbf{p}$,
@@ -56,13 +164,34 @@ $\mathbf{p}$ is the outward flux per unit area around $\mathbf{p}$,
 In three dimensions the curve becomes a closed surface, the area a volume,
 and the formula gains the term $\partial R / \partial z$.
 
-\textbf{Worked example.} Take the square $[-h, h]^2$ around the origin for
-the field \eqref{eq:div-field}. On the right edge $x = h$ the outward normal
-is $(1, 0)$ and $\vec F \cdot \mathbf{n} = \sin h$, so that edge (of length
-$2h$) contributes $2h \sin h$. On the left edge $\mathbf{n} = (-1, 0)$ and
-$\vec F \cdot \mathbf{n} = -\sin(-h) = \sin h$, another $2h \sin h$; the top
-and bottom edges give the same by symmetry. The flux is $8h \sin h$ and the
-area $4h^2$, so
+\atsection{Slow flow in, fast flow out}
+The fluid need not flow away in every direction. In the field $\vec F =
+(3\sigma(x), 0)$, with $\sigma$ the logistic sigmoid, all the fluid moves to
+the right, but it speeds up as it goes: slow fluid enters a small box from
+the left and fast fluid leaves on the right. More leaves than arrives, so
+the divergence is positive: $\partial P / \partial x = 3\sigma'(x) > 0$,
+largest ($0.75$) at $x = 0$.
+
+\begin{figure}
+  \centering
+  \pview[time=200, width=0.85]
+  \caption{Flow entering slowly from one side and leaving quickly on the
+    other: the divergence at the point is positive even though nothing flows
+    away from it in every direction.}
+  \label{fig:slowfast}
+\end{figure}
+
+\atsection{Negative divergence at sinks}
+If more fluid enters a small region around a point than leaves it, the
+divergence there is negative, as at every sink.
+
+\textbf{Worked example.} The field $\vec F(x, y) = (\sin x, \sin y)$ has a
+source at the origin (near it, $\vec F \approx (x, y)$ points straight
+out) and sinks at the four points $(\pm\pi, \pm\pi)$. Take the square
+$[-h, h]^2$ around the origin. On the right edge $x = h$ the outward normal is
+$(1, 0)$ and $\vec F \cdot \mathbf{n} = \sin h$, so that edge (of length $2h$)
+contributes $2h\sin h$; each of the other three edges gives the same by
+symmetry. The flux is $8h\sin h$ and the area $4h^2$, so
 \[
   \frac{8h \sin h}{4h^2} = \frac{2 \sin h}{h} \longrightarrow 2
   \quad (h \to 0).
@@ -72,23 +201,70 @@ the origin, $-2$ at the sinks $(\pm\pi, \pm\pi)$, and $0$ at points such as
 $(\pi, 0)$, where as much fluid arrives along one axis as leaves along the
 other.
 
-A divergence is a scalar function: it takes a point and returns one number,
-which depends on the field in a small neighbourhood of the point, much as a
-derivative does. The scene reads it off at a moving point while bursts of
-flow leave or enter a small ring around it (Figure~\ref{fig:surface}).
+\pgproblem{flux-circle}
+
+\atsection{A function of points}
+Remember that a vector field is a function with two-dimensional inputs and
+two-dimensional outputs.
+
+\atsection{Divergence as a new function}
+Its divergence is a new function, $\operatorname{div}\vec F$. It takes one
+point as input and returns a single number, a scalar, measuring how much the
+point acts as a source or a sink. The number depends on the field in a small
+neighbourhood of the point, not only on the vector at the point: in that
+sense divergence is a kind of derivative. For the scene's field $(\sin(x +
+y), \sin(xy/3))$, for instance, $\operatorname{div}\vec F = \cos(x + y) +
+\tfrac{x}{3}\cos(xy/3)$, which is $1$ at the origin and about $0.07 +
+0.08 = 0.15$ at $(0.25, -1.75)$.
 
 \begin{figure}
   \centering
-  \pview[time=246, width=0.85]
-  \caption{$\operatorname{div} \vec F$ as a new function: its value at the
-    pink point, with the field's vectors on a ring around it.}
-  \label{fig:surface}
+  \pview[time=258, width=0.85]
+  \caption{$\operatorname{div} \vec F$ as a new function, read off at a
+    moving point: $\operatorname{div}\vec F(0.25, -1.75) \approx +0.15$ for
+    the field $(\sin(x + y), \sin(xy/3))$.}
+  \label{fig:divfn}
 \end{figure}
 
+\atsection{Incompressible flow}
+For a real fluid like water, which cannot be compressed, no region can gain
+or lose fluid: whatever flows in must flow out. So the velocity field of an
+incompressible fluid has divergence zero everywhere, a strong restriction
+on which fields can describe real flows.
+
+\atsection{Flow around a wing}
+The flow of air around a wing (at low speed, where air behaves as
+incompressible) is such a field: it bends around the obstacle without
+piling up anywhere. Flow past a cylinder is the classic example,
+$\vec F = \big(1 - \frac{x^2 - y^2}{r^4},\ -\frac{2xy}{r^4}\big)$ with $r^2 =
+x^2 + y^2$; its divergence is zero away from the cylinder.
+
+\begin{exercise}
+Check that $\vec F = (1 - (x^2 - y^2)/r^4,\ -2xy/r^4)$ has divergence $0$ at
+the point $(2, 0)$ by computing the two partial derivatives there.
+\begin{hint}
+On the $x$ axis, $P = 1 - 1/x^2$. For $\partial Q / \partial y$ at $y = 0$,
+only the factor $y$ in $-2xy/r^4$ needs differentiating.
+\end{hint}
+\begin{solution}
+On the $x$ axis $P = 1 - x^2/x^4 = 1 - x^{-2}$, so $\partial P / \partial x =
+2x^{-3} = 0.25$ at $x = 2$. At $y = 0$, $\partial Q / \partial y = -2x/r^4 =
+-2x/x^4 = -2/x^3 = -0.25$. The sum is $0$.
+\end{solution}
+\end{exercise}
+
 \section{Curl}\label{sec:curl}
-Now place a tiny paddle wheel in the fluid, pinned at its centre but free to
-turn. If the fluid moves faster on one side of the wheel than on the other,
-the wheel spins. The rate measures the local rotation of the flow.
+\atsection{Curl}
+
+For the \emph{curl} at a point we again look at the flow nearby, but now ask
+how much it tends to rotate around the point.
+
+\atsection{Rotation}
+Drop a twig in the fluid with its centre pinned in place, free to turn. Does
+it spin? Faster fluid on one side than the other makes it turn. The
+standard convention, which the scene's labels follow, counts
+counterclockwise rotation as positive curl and clockwise as negative (some
+texts, and the narration, use the opposite sign in two dimensions).
 
 The circulation $\oint_C \vec F \cdot d\mathbf{r}$ adds up the component of
 $\vec F$ along a closed curve, counterclockwise. Its density is the curl.
@@ -100,35 +276,43 @@ the counterclockwise circulation per unit area,
   \oint_{C} \vec F \cdot d\mathbf{r}
   = \frac{\partial Q}{\partial x} - \frac{\partial P}{\partial y}.
 \end{equation}
-A paddle wheel at $\mathbf{p}$ turns at angular velocity
-$\tfrac12 \operatorname{curl} \vec F(\mathbf{p})$; positive means
-counterclockwise.
-
-Turning every arrow of \eqref{eq:div-field} a quarter turn gives the field
-\begin{equation}\label{eq:curl-field}
-  \vec G(x, y) = \begin{bmatrix} -\sin y \\ \sin x \end{bmatrix},
-\end{equation}
-which is \eqref{eq:div-field} rotated by a quarter turn at every point. Its
-curl is $\cos x + \cos y$ again. Around the square $[-h, h]^2$ each edge
-contributes $2h \sin h$ in the counterclockwise direction (on the bottom edge,
-for instance, $\vec G \cdot (1, 0) = -\sin(-h) = \sin h$), so the circulation
-per area is $2 \sin h / h \to 2$, matching the formula: a wheel at the
-origin turns counterclockwise, wheels at $(\pi, \pi)$ and $(-\pi, -\pi)$,
-where the curl is $-2$, turn clockwise, and a wheel at $(\pi, 0)$, where the
-curl is $0$, does not turn, although the fluid around it moves. In the
-scene, arrows turn around the points where its four-swirl field circulates
-(Figure~\ref{fig:wheels}).
+A twig at $\mathbf{p}$ turns at angular velocity
+$\tfrac12 \operatorname{curl} \vec F(\mathbf{p})$.
 
 \begin{figure}
   \centering
-  \pview[time=297, width=0.85]
-  \caption{The four-swirl field: counterclockwise rotation left and right
-    ($\operatorname{curl} \vec F > 0$), clockwise above and below.}
+  \pview[time=300, width=0.85]
+  \caption{The four-swirl field: the flow turns counterclockwise around
+    some points ($\operatorname{curl} \vec F > 0$) and clockwise around
+    others ($\operatorname{curl} \vec F < 0$).}
   \label{fig:wheels}
 \end{figure}
 
-Rotation in the plane happens about an axis perpendicular to it, which is
-why curl in space is a vector:
+\atsection{Shear}
+The vectors around a point need not all point around it for the curl to be
+non-zero.
+
+\atsection{Slow below, fast above}
+In the shear field $\vec F = (0.5\,y, 0)$ all the fluid moves horizontally,
+along straight lines, but faster higher up. A twig feels a stronger push on
+its upper end than on its lower one and turns clockwise: the curl is $0 -
+0.5 = -0.5$ everywhere.
+
+\begin{figure}
+  \centering
+  \pview[time=328, width=0.85]
+  \caption{Slow flow below, fast flow above: a twig in the shear flow turns
+    clockwise.}
+  \label{fig:shear}
+\end{figure}
+
+\pgproblem{shear-curl}
+
+\atsection{Curl in three dimensions}
+Curl is really a three-dimensional idea. Rotation in space happens about an
+axis, so the curl of a field in space is a vector, pointing along the axis
+of the local rotation by the right-hand rule, with length measuring its
+strength:
 \begin{equation}\label{eq:curl-3d}
   \nabla \times \vec F =
   \begin{bmatrix}
@@ -138,39 +322,31 @@ why curl in space is a vector:
   \end{bmatrix}.
 \end{equation}
 For a planar field ($R = 0$, no $z$-dependence) only the last entry is left,
-and it is \eqref{eq:curl-def}. For \eqref{eq:curl-field},
-$\nabla \times \vec G = (\cos x + \cos y)\,\hat k$: arrows standing up
-over the counterclockwise eddies and down over the clockwise ones, by the
-right-hand rule.
+and it is \eqref{eq:curl-def}: the two-dimensional curl is the one number
+that remains.
 
-\section{Two cautions}\label{sec:cautions}
-Both quantities are local, and both can surprise.
-\begin{itemize}
-  \item \textbf{Straight flow can have curl.} The shear field $(y, 0)$ moves
-    along straight horizontal lines, yet its curl is $0 - 1 = -1$
-    everywhere: the fluid above a wheel moves faster to the right than the
-    fluid below, so every wheel turns clockwise (the scene drops a twig in
-    such a flow, Figure~\ref{fig:shear}).
-  \item \textbf{Swirling flow can be curl-free.} The vortex
-    $(-y, x)/(x^2 + y^2)$ circles the origin, but away from the origin its
-    curl is $0$; the faster inner fluid and the slower outer fluid exactly
-    balance on a small wheel.
-\end{itemize}
-\begin{figure}
-  \centering
-  \pview[time=325, width=0.85]
-  \caption{Slow flow below, fast flow above: a twig in the shear flow turns
-    clockwise.}
-  \label{fig:shear}
-\end{figure}
+\atsection{Curl at various points}
+Turning every arrow of $(\sin x, \sin y)$ a quarter turn gives $\vec G(x, y)
+= (-\sin y, \sin x)$, whose curl is $\cos x + \cos y$. Around the square
+$[-h, h]^2$ each edge contributes $2h\sin h$ counterclockwise, so the
+circulation per area is $2\sin h / h \to 2$, matching the formula. A twig at
+the origin turns counterclockwise, twigs at $(\pm\pi, \pm\pi)$, where the
+curl is $-2$, clockwise, and a twig at $(\pi, 0)$, where the curl is $0$,
+does not turn although the fluid around it moves.
 
-Likewise the field $(yz, xz, xy)$ of Chapter~9 has divergence
-$0 + 0 + 0 = 0$ and curl $(x - x, y - y, z - z) = \mathbf{0}$, though its
-particles race away to infinity.
+Two cautions. Straight flow can have curl, as the shear field shows. And
+swirling flow can be curl-free: the vortex $(-y, x)/(x^2 + y^2)$ circles the
+origin, but away from the origin its curl is $0$; faster fluid on the inner
+side of a twig and slower fluid on the outer side balance exactly.
+
+\pgproblem{div-curl-at-point}
 
 \section{Maxwell's equations}\label{sec:maxwell}
-Electromagnetism is the standard place where both operators appear
-together. With $\vec E$ the electric field, $\vec B$ the magnetic field,
+\atsection{Maxwell's equations}
+
+Divergence and curl matter far beyond fluids. Electricity and magnetism are
+governed by four equations, Maxwell's equations, written in exactly this
+language. With $\vec E$ the electric field, $\vec B$ the magnetic field,
 $\rho$ the charge density and $\vec J$ the current density, in a vacuum,
 \begin{align}
   \nabla \cdot \vec E &= \frac{\rho}{\varepsilon_0}, &
@@ -179,23 +355,236 @@ $\rho$ the charge density and $\vec J$ the current density, in a vacuum,
   \nabla \times \vec B &= \mu_0 \vec J + \mu_0 \varepsilon_0
     \frac{\partial \vec E}{\partial t}. \label{eq:maxwell-curl}
 \end{align}
-Read with this chapter's pictures: positive charges are sources of
-$\vec E$ and negative charges sinks; the magnetic field has neither sources
-nor sinks; a changing magnetic field makes the electric field swirl, and
-currents and changing electric fields make the magnetic field swirl
-(Figure~\ref{fig:maxwell}).
+
+\atsection{Gauss's law}
+The first, \emph{Gauss's law}, says that the divergence of the electric
+field at a point is proportional to the charge density there.
 
 \begin{figure}
   \centering
-  \pview[time=383, width=0.85]
-  \caption{Maxwell's equations written with div and curl.}
+  \pview[time=393, width=0.85]
+  \caption{Maxwell's equations, written with divergence and curl; the first
+    is Gauss's law.}
   \label{fig:maxwell}
 \end{figure}
 
-\section*{Exercises}
-\pgproblem{div-curl-at-point}
-\pgproblem{flux-circle}
-\pgproblem{shear-curl}
+\atsection{Charges as sources and sinks}
+Read as a fluid: positive charges are sources of an imagined electric fluid,
+negative charges are sinks, and where there is no charge the fluid flows
+incompressibly, like water. There is no actual electric fluid, but the
+reading makes the equation easy to remember and to use.
+
+\atsection{No magnetic sources}
+The second says the magnetic field has divergence zero everywhere. Its
+imagined fluid has no sources and no sinks. Physically: there are no
+magnetic monopoles, no isolated north or south poles playing the part that
+positive and negative charges play for $\vec E$.
+
+\atsection{Magnetic field of two wires}
+The field of two wires carrying current illustrates it: its field lines
+circle the wires and close on themselves, never starting or ending.
+
+\begin{figure}
+  \centering
+  \pview[time=448, width=0.85]
+  \caption{The magnetic field of two wires: the flow circles around them
+    with no sources or sinks, $\nabla \cdot \vec B = 0$.}
+  \label{fig:wires}
+\end{figure}
+
+\atsection{The curl equations}
+The last two equations say that the way each field changes in time is tied
+to the curl of the other. These are genuinely three-dimensional statements.
+
+\atsection{Light waves}
+The point here is only that div and curl appear where nothing flows. The
+back-and-forth between these two equations, a changing $\vec B$ making $\vec
+E$ curl and a changing $\vec E$ making $\vec B$ curl, is what lets
+electromagnetic waves, light among them, travel through empty space.
+
+\begin{figure}
+  \centering
+  \pview[time=472, width=0.85]
+  \caption{An electromagnetic wave: the electric field $\vec E$ and the magnetic
+    field $\vec B$ oscillating at right angles as the wave travels.}
+  \label{fig:light}
+\end{figure}
+
 \pgproblem{div-of-curl}
+
+\section{Fields that are not about space}\label{sec:phase}
+\atsection{Non-spatial problems}
+
+Often the same ideas help in problems that do not look spatial at all.
+
+\atsection{Predators and prey}
+A classic from differential equations: track the sizes of two populations,
+say rabbits and the foxes that eat them.
+
+\atsection{Phase space}
+The state of the system at a moment, the pair of population sizes, is a
+point of a plane, called the \emph{phase space} of the system.
+
+\begin{figure}
+  \centering
+  \pview[time=514, width=0.85]
+  \caption{The state of the predator--prey system as one point of the
+    plane: $20$ rabbits (horizontal axis) and $40$ foxes (vertical axis).}
+  \label{fig:phase}
+\end{figure}
+
+\atsection{Differential equations}
+How each population changes depends on the current state: how fast each
+species breeds, how readily foxes catch rabbits. Written out, these rates
+form a system of differential equations, for instance the Lotka--Volterra
+model with $x$ rabbits and $y$ foxes,
+\begin{equation}\label{eq:lv}
+  x' = 0.05\,(30x - xy), \qquad y' = 0.05\,(xy - 30y).
+\end{equation}
+
+\atsection{A vector for each pair}
+To each point, each pair of population sizes, attach the vector $(x', y')$
+of rates of change. With many foxes and few rabbits, both numbers fall: the
+foxes go hungry and the few rabbits are eaten faster than they breed. At
+$(x, y) = (20, 40)$, \eqref{eq:lv} gives $x' = 0.05(600 - 800) = -10$ and
+$y' = 0.05(800 - 1200) = -20$. Each vector says in which direction, and how
+quickly, the state is moving. The field describes no physical space; it
+describes how a two-variable system evolves. (With more than two or three
+numbers in the state, the phase space has more dimensions, one reason
+mathematicians care about the geometry of higher dimensions.)
+
+\atsection{Phase flow}
+The flow of this field is the \emph{phase flow} of the differential
+equations. It shows at a glance how every possible starting state evolves.
+
+\begin{figure}
+  \centering
+  \pview[time=604, width=0.85]
+  \caption{The phase flow of the predator--prey equations: states circle
+    around the balance point.}
+  \label{fig:lv}
+\end{figure}
+
+\atsection{Questions about the flow}
+Divergence and curl inform such questions. Do the populations settle at a
+particular pair of values, or run away from some? Are there cycles, and are
+the cycles stable? For \eqref{eq:lv} the populations balance at $(30, 30)$,
+where both rates vanish, and states circle around that point.
+
+\atsection{Tools beyond div and curl}
+A full analysis uses more tools than these two (Chapter~11 shows some), but
+the habits of mind they build carry over.
+
+\begin{exercise}
+Compute the divergence of the field \eqref{eq:lv}. Where in the phase plane
+does the flow spread out, and where does it contract?
+\begin{solution}
+$\partial x'/\partial x + \partial y'/\partial y = 0.05(30 - y) + 0.05(x -
+30) = 0.05(x - y)$. Areas of states grow where there are more rabbits than
+foxes ($x > y$) and shrink where $y > x$; at the balance point $(30, 30)$ the
+divergence is $0$.
+\end{solution}
+\end{exercise}
+
+\section{Nabla, dot and cross}\label{sec:nabla}
+\atsection{How to compute them}
+
+To really own these ideas, compute them and practise: the formulas
+\eqref{eq:div-def} and \eqref{eq:curl-def} turn every question into partial
+derivatives.
+
+\atsection{Notation}
+One point about notation deserves attention.
+
+\atsection{Nabla notation}
+The divergence is usually written as a dot product $\nabla \cdot \vec F$ and
+the curl as a cross product $\nabla \times \vec F$, where $\nabla$ (``nabla''
+or ``del'') is treated as a vector of derivative operators.
+
+\atsection{A vector of derivatives}
+Formally, $\nabla = \big( \frac{\partial}{\partial x},
+\frac{\partial}{\partial y}, \frac{\partial}{\partial z} \big)$, and
+``multiplying'' a component by $\frac{\partial}{\partial x}$ means
+differentiating it. Then $\nabla \cdot (P, Q, R) = P_x + Q_y + R_z$, and the
+cross product's determinant recipe gives exactly \eqref{eq:curl-3d}.
+
+\atsection{Dot and cross products}
+This is often called a mere mnemonic. There is more to it: divergence really
+is related to the dot product, and curl to the cross product.
+
+\atsection{A tiny step}
+Take a small step $\mathbf{s}$ from a point $\mathbf{p}$. The field at the
+new point differs a little from the field at $\mathbf{p}$; the difference
+$\Delta \vec F = \vec F(\mathbf{p} + \mathbf{s}) - \vec F(\mathbf{p})$ is what
+differential calculus studies.
+
+\begin{figure}
+  \centering
+  \pview[time=735, width=0.85]
+  \caption{A small step from a point, and the difference between the field
+    vectors at its two ends.}
+  \label{fig:step}
+\end{figure}
+
+\atsection{The dot product}
+The dot product measures how well two vectors are aligned.
+
+\atsection{Step dot difference}
+Where the divergence is positive, the product $\mathbf{s} \cdot \Delta \vec F$
+tends to be positive.
+
+\atsection{All step directions}
+In fact the divergence is, up to scale, the average of $\mathbf{s} \cdot
+\Delta\vec F$ over all step directions. For small steps of length $\epsilon$
+in the plane, $\Delta \vec F \approx J\mathbf{s}$ with $J$ the Jacobian
+matrix, and averaging $\mathbf{s} \cdot J\mathbf{s}$ over the circle gives
+$\tfrac{\epsilon^2}{2}(P_x + Q_y)$.
+
+\atsection{Outward flow}
+If a step in some direction changes the vector in that same direction,
+fluid is carried outward faster the farther out it goes: outward flow,
+positive divergence.
+
+\atsection{Inward flow}
+If the change points against the step, the dot products are negative and
+the flow is inward: negative divergence.
+
+\begin{exercise}
+Verify the averaging formula for $\vec F = (x, y)$ and for $\vec F = (-y,
+x)$, using steps $\mathbf{s} = \epsilon(\cos\theta, \sin\theta)$.
+\begin{solution}
+For $(x, y)$, $\Delta\vec F = \mathbf{s}$, so $\mathbf{s} \cdot \Delta \vec F
+= \epsilon^2$ for every direction: average $\epsilon^2 = \tfrac{\epsilon^2}{2}
+\cdot 2$, and the divergence is $2$. For $(-y, x)$, $\Delta \vec F =
+\epsilon(-\sin\theta, \cos\theta)$ is perpendicular to the step, so every dot
+product is $0$: divergence $0$. Its cross product $\mathbf{s} \times \Delta
+\vec F = \epsilon^2$ for every step, matching curl $2$.
+\end{solution}
+\end{exercise}
+
+\atsection{The cross product}
+The two-dimensional cross product $\mathbf{s} \times \Delta\vec F = s_1
+\Delta F_2 - s_2 \Delta F_1$ measures how perpendicular the two vectors are,
+with a sign for the turning direction.
+
+\atsection{Step cross difference}
+Where the curl is non-zero, $\mathbf{s} \times \Delta \vec F$ tends to have
+its sign, and the curl is the average of this cross product over all step
+directions, rescaled the same way: $\tfrac{\epsilon^2}{2}(Q_x - P_y)$.
+
+\atsection{Clockwise rotation}
+If a step in one direction changes the vector at right angles to the step,
+the fluid tends to rotate: the sign of the cross product tells which way.
+When the changes turn clockwise from the steps, the curl is negative, and a
+twig placed there spins clockwise.
+
+\begin{figure}
+  \centering
+  \pview[time=830, width=0.85]
+  \caption{Steps in every direction around a point and the changes they cause,
+    turned at right angles to the steps: the curl is the average of
+    $\text{step} \times \text{difference}$.}
+  \label{fig:cross}
+\end{figure}
 
 \end{document}
