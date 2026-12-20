@@ -3,6 +3,10 @@
 % github.com/3b1b/videos). The scene (parts/) is a port of that file's
 % scenes and narration.vtt is the video's captions retimed onto it.
 % CC BY-NC-SA 4.0, see demos/LICENSE.
+%
+% Each passage starts with \atsection{<timeline section>}, so the reader
+% scrolls it into view while the scene plays that section. Figure times are
+% scene seconds, checked against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -13,155 +17,538 @@
 \begin{document}
 \maketitle
 
-\section{The question}\label{sec:question}
-The flat shadow of a sphere of radius $R$, cast by light from straight
-above, is a disc of area $\pi R^2$. The sphere itself is curved, so its area
-cannot be found by cutting it into flat rectangles exactly; any grid of
-latitude and longitude lines on it (Figure~\ref{fig:sphere}) cuts it into
-patches that bulge. What we can do is cut it into many small patches, each
-nearly flat, and add up their areas in the limit. The trick is to arrange
-the patches so the sum is easy.
+\section{Four times its shadow}\label{sec:question}
+\atsection{Surface area 4 pi R squared}
+
+A sphere of radius $R$ has surface area $4\pi R^2$. The formula invites a
+question. A disc of the same radius, the flat shadow the sphere casts under
+light from straight above, has area $\pi R^2$, so the sphere's surface is
+exactly four times its shadow.
+
+\atsection{Four circles}
+A proof that computes $4\pi R^2$ is one thing. Seeing \emph{why} four discs'
+worth of area should cover a sphere is another, and that is the goal of this
+chapter. Along the way we meet the idea behind every surface area
+computation in multivariable calculus: approximate a curved surface by
+small flat pieces, and add up their areas in the limit.
 
 \begin{figure}
   \centering
-  \pview[time=22, width=0.8]
-  \caption{A sphere of radius $R$, cut into little rectangles, and four
-    discs of radius $R$, each of area $\pi R^2$.}
-  \label{fig:sphere}
+  \pview[time=32, width=0.8]
+  \caption{A sphere of radius $R$ beside four discs of radius $R$: the
+    sphere's surface area equals their combined area $4\pi R^2$.}
+  \label{fig:four}
 \end{figure}
 
-\section{Archimedes' projection}\label{sec:projection}
-Wrap the sphere in a cylinder of the same radius $R$ and height $2R$,
-touching it along the equator. Now move each point of the sphere straight
-outward, horizontally and away from the vertical axis, until it hits the
-cylinder. The north pole is stretched into the top rim, the equator stays
-put, and every other circle of latitude is pushed out to radius $R$ at the
-same height. In the scene the sphere, cut into little checkerboard
-rectangles, turns into the cylinder piece by piece
-(Figure~\ref{fig:cylinder}). The scene is a port of the video's scenes,
-narrated with its captions; its second half proves the same result by
-comparing rings of the sphere with their shadows.
+\atsection{Fitting circles onto the sphere}
+It would be lovely to cut the four discs into pieces and lay them straight
+onto the sphere. That cannot work exactly. A sphere is curved in every
+direction and a disc is flat: no piece of paper, however cut, lies smoothly
+on a ball without wrinkling or tearing. Any comparison between the two has
+to pass through small pieces and limits.
+
+\atsection{Two proofs}
+We give two arguments. The first is Archimedes' classical comparison of the
+sphere with the cylinder around it, one of the gems of geometry. The second
+compares thin rings of the sphere directly with their shadows on a plane,
+and is set out as a sequence of exercises. A last remark shows that the
+factor four is not special to spheres at all: it holds, on average, for every
+convex body.
+
+\section{Archimedes' cylinder}\label{sec:cylinder}
+\atsection{Sphere onto cylinder}
+
+Wrap the sphere in a cylinder of the same radius $R$ and the same height
+$2R$, touching it along the equator. The claim is that the sphere's surface
+has the same area as the curved side of this cylinder.
+
+\atsection{The label of the cylinder}
+The curved side, without the top and bottom discs, is what we might call the
+cylinder's label.
+
+\atsection{Unwrap the label}
+Cut the label along a vertical line and unroll it. It lies flat as a
+rectangle, with no stretching at all: a cylinder, unlike a sphere, can be
+built from a flat sheet.
+
+\atsection{2 pi R by 2R}
+The rectangle's width is the circumference of the cylinder, $2\pi R$, and
+its height is the height of the sphere, $2R$.
 
 \begin{figure}
   \centering
-  \pview[time=99, width=0.8]
-  \caption{After the projection: each rectangle of the sphere has become a
-    rectangle of the cylinder, wider and shorter.}
-  \label{fig:cylinder}
-\end{figure}
-
-Measure positions on the sphere by the longitude $\theta$ and the angle
-$\varphi$ from the north pole. Take a small patch with sides $d\theta$ and
-$d\varphi$ at polar angle $\varphi$, and see what the projection does to its
-two sides.
-\begin{itemize}
-  \item \textbf{Width.} The horizontal side runs along a circle of latitude
-    of radius $R\sin\varphi$, so it has length $R\sin\varphi\,d\theta$. On
-    the cylinder the same circle has radius $R$, so the side becomes
-    $R\,d\theta$: it is stretched by the factor $1/\sin\varphi$.
-  \item \textbf{Height.} The other side runs down a meridian and has length
-    $R\,d\varphi$. It is tilted, and since the projection keeps heights and
-    the cylinder is vertical, only its vertical extent survives: the height
-    $z = R\cos\varphi$ changes by $R\sin\varphi\,d\varphi$. It is squashed by
-    the factor $\sin\varphi$.
-\end{itemize}
-\begin{quote}
-\textbf{Theorem (Archimedes).} The horizontal projection of a sphere onto
-the cylinder around it preserves area: the stretch $1/\sin\varphi$ and the
-squash $\sin\varphi$ cancel for every small patch, and hence for every
-region.
-\end{quote}
-Here it is with numbers. Take $R = 1.5$ and a patch spanning $30^\circ$
-($\pi/6$) of longitude and $\varphi$ from $30^\circ$ to $45^\circ$. On the
-cylinder it is a rectangle $R\,\pi/6 \approx 0.785$ wide and $R(\cos
-30^\circ - \cos 45^\circ) \approx 0.238$ tall, of area $0.1872$. On the
-sphere its area is $R^2 (\pi/6)(\cos 30^\circ - \cos 45^\circ) \approx
-0.1872$ (we will justify this formula in Section~\ref{sec:integral}).
-Figure~\ref{fig:patch} shows one rectangle of the scene, the horizontal
-lines projecting its corners, and its wider, shorter image.
-
-\begin{figure}
-  \centering
-  \pview[time=192, width=0.8]
-  \caption{One rectangle projected horizontally (yellow lines): its width
-    grows by $1/\sin\varphi$ and its height shrinks by $\sin\varphi$.}
-  \label{fig:patch}
-\end{figure}
-
-\section{Unrolling the cylinder}\label{sec:unroll}
-Since the projection keeps areas, the sphere's area equals the cylinder's.
-Cut the cylinder along a vertical line and unroll it: it becomes a rectangle
-of width $2\pi R$ (the circumference) and height $2R$
-(Figure~\ref{fig:unrolled}). Hence
-\begin{equation}\label{eq:area}
-  A_{\text{sphere}} = 2\pi R \cdot 2R = 4\pi R^2 = 4 \cdot \pi R^2 .
-\end{equation}
-For $R = 1.5$ this is $9\pi \approx 28.27$, against a
-shadow of $2.25\pi \approx 7.07$.
-
-\begin{figure}
-  \centering
-  \pview[time=120, width=0.8]
-  \caption{The cylinder unrolled into a $2\pi R$ by $2R$ rectangle, of area
-    $4\pi R^2$.}
+  \pview[time=124, width=0.8]
+  \caption{The cylinder's label unrolled into a flat rectangle; its width is the
+    circumference $2\pi R$.}
   \label{fig:unrolled}
 \end{figure}
 
-The same argument gives more. A slice of the sphere between two horizontal
-planes a distance $h$ apart projects onto a band of the cylinder of height
-$h$, so
-\begin{equation}\label{eq:hatbox}
-  A_{\text{zone}} = 2\pi R\,h ,
+\atsection{2 pi R times 2R}
+\begin{equation}\label{eq:area}
+  A_{\text{sphere}} = A_{\text{label}} = 2\pi R \cdot 2R = 4\pi R^2 .
 \end{equation}
-which depends only on $h$, not on where the slice is taken. For the Earth
-($R \approx 6371$ km, total area $\approx 5.10 \times 10^8$ km$^2$), the
-region north of the Arctic Circle at latitude $66.56^\circ$ is a cap of
-height $h = R(1 - \sin 66.56^\circ) \approx 526$ km, so its area is about
-$2\pi \cdot 6371 \cdot 526 \approx 2.10 \times 10^7$ km$^2$, only
-$h/2R \approx 4.1\%$ of the planet.
+For a sphere of radius $1.5$, for instance, that is $9\pi \approx 28.27$,
+against a shadow of $2.25\pi \approx 7.07$.
 
-\section{The surface area integral}\label{sec:integral}
-Chapter~5 described how a parametric surface $\vec r(u, v)$ carries a small
-parameter rectangle $du \times dv$ onto a patch of area $|\vec r_u \times
-\vec r_v|\,du\,dv$.
-\begin{quote}
-\textbf{Definition.} The \emph{area} of a parametric surface over a
-parameter region $D$ is $A = \iint_D |\vec r_u \times \vec r_v|\,du\,dv$,
-the limit of the sums of the areas of small, nearly flat patches.
-\end{quote}
-For the sphere,
-$\vec r(\theta, \varphi) = (R\sin\varphi\cos\theta,\ R\sin\varphi\sin\theta,\
-R\cos\varphi)$ with $0 \le \theta \le 2\pi$ and $0 \le \varphi \le \pi$, and
-\[
-  \vec r_\theta = R\sin\varphi\,(-\sin\theta, \cos\theta, 0), \qquad
-  \vec r_\varphi = R\,(\cos\varphi\cos\theta, \cos\varphi\sin\theta,
-  -\sin\varphi).
-\]
-These are perpendicular, of lengths $R\sin\varphi$ and $R$ (the width and
-the slanted height of Section~\ref{sec:projection}), so $|\vec r_\theta
-\times \vec r_\varphi| = R^2 \sin\varphi$ and
-\begin{equation}\label{eq:integral}
-  A = \int_0^{2\pi} \!\! \int_0^{\pi} R^2 \sin\varphi\,d\varphi\,d\theta
-    = 2\pi R^2 \big[-\cos\varphi\big]_0^{\pi} = 4\pi R^2 .
-\end{equation}
-The area element $R^2\sin\varphi\,d\theta\,d\varphi = (R\,d\theta)(R\sin
-\varphi\,d\varphi)$ is exactly the area of the projected patch on the
-cylinder: computing the integral and following Archimedes are the same
-calculation.
+\atsection{Four circles unwrapped}
+The four discs can even be seen inside this rectangle. Each disc can be
+reshaped, without changing its area, into a triangle of base $2\pi R$ and
+height $R$, and four such triangles tile the $2\pi R \times 2R$ rectangle.
+We come back to this in Section~\ref{sec:triangles}.
 
 \begin{figure}
   \centering
-  \pview[time=762, width=0.8]
-  \caption{The second proof: the shadows of the northern rings fill a disc
-    of radius $R$, each half the area of every other ring of the sphere.}
-  \label{fig:final}
+  \pview[time=148, width=0.8]
+  \caption{The unrolled label, $2\pi R$ by $2R$ with area $4\pi R^2$, and below
+    it discs of radius $R$ unrolled into triangles of base $2\pi R$ and
+    height $R$.}
+  \label{fig:preview}
 \end{figure}
 
-\section*{Exercises}
-\pgproblem{sphere-radius}
-\pgproblem{cap-area}
+\atsection{But why?}
+All of this rests on the claim that the sphere and the label have equal
+areas, and that is the part that needs a reason.
+
+\section{Projecting rectangles}\label{sec:projection}
+\atsection{Tiny rectangles projected}
+
+Cover the sphere with small rectangles cut by circles of latitude and
+meridians. Move each point of the sphere horizontally, straight away from
+the vertical axis, until it meets the cylinder, as if lamps on the $z$ axis
+cast its shadow outward onto the label. Each rectangle of the sphere lands
+on a rectangle of the label, and the claim is that the two have the same
+area.
+
+\begin{figure}
+  \centering
+  \pview[time=184, width=0.8]
+  \caption{The sphere covered by small rectangles, each projected
+    horizontally outward onto the cylinder around it.}
+  \label{fig:project}
+\end{figure}
+
+\atsection{One rectangle}
+Follow one rectangle.
+
+\atsection{Width and height}
+Call its side along a circle of latitude its \emph{width} and its side along
+a meridian its \emph{height}. The projection changes both, in opposite
+directions.
+
+\atsection{Width scaled up}
+The width is stretched. A circle of latitude near the north pole is small,
+and the projection carries it out to the full radius $R$ of the cylinder, so
+widths near the poles grow a great deal. Near the equator the latitude
+circles are already almost as large as the cylinder and the width barely
+changes.
+
+\atsection{Shadows squish}
+The height is shrunk. A shadow is foreshortened when the object casting it
+is tilted with respect to the light, the way the shadow of a book you tilt
+gets thinner.
+
+\begin{figure}
+  \centering
+  \pview[time=246, width=0.8]
+  \caption{A tilted flat piece and its shadow on a plane: the more it is tilted,
+    the more the shadow is squashed.}
+  \label{fig:squish}
+\end{figure}
+
+\atsection{Height scaled down}
+Near the poles the rectangles lie almost flat, nearly horizontal, so the
+horizontal projection flattens their heights a lot. Near the equator they
+stand almost vertical, parallel to the cylinder, and their heights barely
+change. The two effects pull in opposite directions, and both are strongest
+near the poles. The point of the argument is that they cancel exactly.
+
+\section{The stretch and the squash}\label{sec:cancel}
+\atsection{Cut away half the sphere}
+
+To see the details, cut the sphere in half. Name the radius of the sphere
+$R$, and for one rectangle let $d$ be its distance from the $z$ axis.
+
+\atsection{Tinier and tinier rectangles}
+The distance $d$ depends slightly on which point of the rectangle we
+measure from. As the rectangles shrink that difference becomes negligible,
+and small rectangles are the only ones that matter, since that is when the
+approximation approaches the true area. For definiteness measure $d$ from
+the rectangle's lower edge.
+
+\atsection{Similar triangles}
+Now the width. Draw the triangle with the rectangle's lower edge as its base
+and its apex on the $z$ axis at the same height. Its long sides have length
+$d$. The projection carries the base to the edge of the image on the
+cylinder, which is the base of a similar, larger triangle with the same
+apex and long sides of length $R$. Hence
+\begin{equation}\label{eq:width}
+  \frac{\text{width on the cylinder}}{\text{width on the sphere}} =
+  \frac{R}{d} .
+\end{equation}
+
+\begin{figure}
+  \centering
+  \pview[time=364, width=0.8]
+  \caption{The width: two similar triangles with apex on the $z$ axis, with
+    long sides $d$ (to the rectangle) and $R$ (to the cylinder).}
+  \label{fig:similar}
+\end{figure}
+
+\atsection{A cross-section}
+The height is best seen in a vertical cross-section through the axis and the
+rectangle: a circle of radius $R$, the vertical axis, and the cylinder's two
+vertical walls.
+
+\atsection{The little triangle}
+In this cross-section the rectangle's height is a short segment of the
+circle, nearly straight, and its projection is the vertical extent of that
+segment. Together they form a small right triangle: the height on the
+sphere is the hypotenuse, the height on the cylinder is the vertical leg.
+
+\atsection{Tangent perpendicular to radius}
+The key fact for any geometry with circles: a tangent line is perpendicular
+to the radius at the point of tangency. Draw the radius to the rectangle,
+of length $R$, and the horizontal segment of length $d$ from the axis to the
+same point. With the vertical axis they form a second right triangle, with
+hypotenuse $R$ and horizontal leg $d$.
+
+\atsection{Tweak the parameter}
+Slide the rectangle up and down the sphere and watch the two triangles. As
+the rectangle approaches the pole, both flatten together; at the equator
+both become tall. That they change in step suggests they are similar.
+
+\atsection{Alpha and beta}
+To prove it, call the angles of the large triangle $\alpha$ (between the
+radius and the horizontal) and $\beta$ (between the radius and the axis), so
+$\alpha + \beta = 90^\circ$. At the point on the circle, the tangent is at
+$90^\circ$ to the radius; together with $\beta$ and the angle the small
+triangle's hypotenuse makes with the vertical, those angles fill a straight
+line, so that last angle is $\alpha$. The little triangle therefore has
+angles $\alpha$, $\beta$ and $90^\circ$ as well: the two triangles are
+similar.
+
+\begin{figure}
+  \centering
+  \pview[time=485, width=0.8]
+  \caption{The cross-section: the little triangle (height on the sphere as
+    hypotenuse, height on the cylinder as a leg) is similar to the triangle
+    with hypotenuse $R$ and horizontal leg $d$; both have angles $\alpha$,
+    $\beta$ and $90^\circ$.}
+  \label{fig:alpha}
+\end{figure}
+
+\atsection{Why are we doing this?}
+Recall the goal: the factor by which the projection shrinks the height.
+
+\atsection{Height squished by R over d}
+That factor is the ratio of the vertical leg to the hypotenuse of the little
+triangle. In the similar large triangle the corresponding sides are $d$ and
+$R$, so
+\begin{equation}\label{eq:height}
+  \frac{\text{height on the cylinder}}{\text{height on the sphere}} =
+  \frac{d}{R} .
+\end{equation}
+Multiplying \eqref{eq:width} and \eqref{eq:height}, the projected rectangle
+has area $\frac{R}{d}\cdot\frac{d}{R} = 1$ times the original: the
+stretch and the squash cancel exactly.
+
+\begin{figure}
+  \centering
+  \pview[time=524, width=0.8]
+  \caption{The little triangle in close-up: by similarity, the height on the
+    sphere is $R/d$ times the height on the cylinder, the same factor by
+    which the width grows.}
+  \label{fig:squishfactor}
+\end{figure}
+
+\textbf{Worked example.} On a sphere of radius $R = 1.5$, take a rectangle
+at distance $d = 0.75$ from the axis (polar angle $30^\circ$, since $\sin
+30^\circ = 0.5$). Its width is doubled by the projection and its height
+halved. Near the equator, at $d = 1.47$, the factors are only $1.02$ and
+$0.98$.
+
 \pgproblem{projection-latitude}
+
+\atsection{Not a rotation in general}
+A curiosity: in the scene each projected rectangle looks like the original
+turned through $90^\circ$. That is not true in general.
+
+\atsection{The parameterization}
+It happens here because of how the sphere was cut.
+
+\atsection{Sides d to R}
+The rectangles use the same angle step $\Delta$ in longitude and in polar
+angle, so a rectangle at distance $d$ from the axis has width $d\,\Delta$ and
+height $R\,\Delta$: its sides are in the ratio $d : R$.
+
+\atsection{A 90 degree rotation}
+Scaling the width by $R/d$ and the height by $d/R$ turns a $d$-by-$R$
+rectangle into an $R$-by-$d$ one, the same rectangle turned on its side.
+
+\atsection{Rotate every piece}
+That suggests a curious animation: instead of projecting, turn each piece
+through $90^\circ$ and slide it into place, and the pieces of the sphere
+reassemble into the cylinder.
+
+\begin{figure}
+  \centering
+  \pview[time=574, width=0.8]
+  \caption{The pieces of the sphere, each turned through $90^\circ$,
+    rearranged into the cylinder.}
+  \label{fig:rotate}
+\end{figure}
+
+\section{What surface area means}\label{sec:meaning}
+\atsection{Thinking critically}
+
+A critical reader may still object.
+
+\atsection{Rectangles only approximate}
+The rectangles only approximate the sphere and the cylinder; neither surface
+is really made of flat pieces.
+
+\atsection{Finer and finer coverings}
+The answer is the limit. For every covering, the rectangles on the sphere
+and their images on the cylinder have equal total areas. As the coverings
+get finer the first totals approach the sphere's area and the second the
+cylinder's, so the two limits are equal.
+
+\begin{figure}
+  \centering
+  \pview[time=607, width=0.8]
+  \caption{Finer and finer coverings of the sphere by rectangles, each matched by
+    the same total area on the cylinder.}
+  \label{fig:finer}
+\end{figure}
+
+\atsection{What is surface area?}
+Pushed further, the question becomes: what \emph{is} the area of a curved
+surface? Approximation by small flat pieces is not only a tool for
+computing it; it is the definition. For a surface given parametrically by
+$\vec r(u, v)$, a small parameter rectangle $du \times dv$ is carried to a
+nearly flat parallelogram spanned by $\vec r_u\,du$ and $\vec r_v\,dv$, so
+\begin{equation}\label{eq:def}
+  A = \iint_D |\vec r_u \times \vec r_v|\,du\,dv .
+\end{equation}
+For the sphere $\vec r(\theta, \varphi) = (R\sin\varphi\cos\theta,
+R\sin\varphi\sin\theta, R\cos\varphi)$, with $\varphi$ the angle from the
+north pole and $\theta$ the longitude, the two partial derivatives are
+perpendicular with lengths $R\sin\varphi$ (the width, $d = R\sin\varphi$)
+and $R$ (the slanted height), so
+\begin{equation}\label{eq:integral}
+  A = \int_0^{2\pi}\!\!\int_0^{\pi} R^2 \sin\varphi\,d\varphi\,d\theta
+    = 2\pi R^2 \big[-\cos\varphi\big]_0^{\pi} = 4\pi R^2 .
+\end{equation}
+The area element $R^2\sin\varphi\,d\varphi\,d\theta = (R\,d\theta)(R\sin
+\varphi\,d\varphi)$ is precisely the area of the projected patch on the
+cylinder: the integral and Archimedes' argument are the same computation.
+
 \pgproblem{polar-cap-integral}
+
+\atsection{Calculus without the jargon}
+The projection argument is calculus without the vocabulary: approximate by
+small pieces, compare piece by piece, pass to the limit. Arguments like this
+need no background and make good preparation for calculus, since the core
+idea is in place before the definitions that make it precise.
+
+A consequence worth knowing: a slice of the sphere between two horizontal
+planes a distance $h$ apart projects onto a band of the label of height $h$,
+so its area is
+\begin{equation}\label{eq:hatbox}
+  A_{\text{zone}} = 2\pi R\,h ,
+\end{equation}
+regardless of where the slice is taken. North of the Arctic Circle (latitude
+$66.56^\circ$) the Earth ($R \approx 6371$ km) has a cap of height $h =
+R(1 - \sin 66.56^\circ) \approx 526$ km, so the Arctic covers only
+$h / 2R \approx 4.1\%$ of the planet.
+
+\pgproblem{cap-area}
+
+\section{Circles as triangles}\label{sec:triangles}
+\atsection{Unwrap the circles}
+
+Now the promised picture of the four discs in the rectangle. Cut a disc into
+thin concentric rings and unroll each ring into a thin strip.
+
+\atsection{The calculus series}
+This is the same construction that opens the study of integrals.
+
+\atsection{Rings become slices}
+The ring at radius $r$ has length $2\pi r$. Stacking the unrolled strips with
+the outermost at the bottom, each becomes a horizontal slice of the figure.
+
+\atsection{A line, not a curve}
+Because the length $2\pi r$ grows in proportion to $r$, the ends of the
+strips line up along a straight line. The stack is a triangle with base
+$2\pi R$ and height $R$, of area $\tfrac12 \cdot 2\pi R \cdot R = \pi R^2$.
+
+\atsection{Four triangles fill the rectangle}
+Four such triangles fit exactly into the $2\pi R$ by $2R$ rectangle. Each
+half of the rectangle, $2\pi R$ by $R$, holds one triangle standing on its
+long side, and the two corners left over are right triangles that together
+make a second one. So the four discs, unrolled, fill the unrolled label of the
+cylinder, which carries the same area as the sphere.
+
+\begin{figure}
+  \centering
+  \pview[time=701, width=0.8]
+  \caption{Discs of radius $R$ unrolled into triangles of base $2\pi R$ and
+    height $R$, beside the $2\pi R \times 2R$ rectangle that four of them
+    fill.}
+  \label{fig:triangles}
+\end{figure}
+
+\section{A second proof: rings and their shadows}\label{sec:rings}
+\atsection{A direct connection?}
+
+Can the sphere be compared with its shadow directly, without the cylinder?
+Yes, with a little trigonometry, though the cylinder remains the more elegant
+argument.
+
+\atsection{Exercises, not lectures}
+The best way to learn mathematics is to do it, so this proof is a guided
+sequence of exercises.
+
+\atsection{Nobody likes homework}
+Take paper and pencil: working through them is worth far more than reading
+the answers.
+
+\atsection{Rings and their shadows}
+Cut the sphere into thin rings by planes parallel to the $xy$ plane, and
+compare each ring with its shadow on the $xy$ plane.
+
+\atsection{Shadows of the northern rings}
+The shadows of the rings of the northern hemisphere fit together into a disc
+of radius $R$, the shadow of the whole sphere.
+
+\begin{figure}
+  \centering
+  \pview[time=766, width=0.8]
+  \caption{The sphere seen from above: the shadows of its northern rings fill a
+    disc of radius $R$.}
+  \label{fig:shadows}
+\end{figure}
+
+\atsection{Every other ring}
+The plan: match these shadows with every second ring of the whole sphere.
+Before reading on, try to guess how the matching could go.
+
+\atsection{The angle theta}
+Label each ring by the angle $\theta$ between the $z$ axis and the line from
+the centre to the ring (the polar angle, written $\varphi$ in
+Section~\ref{sec:meaning}). It runs from $0$ at the north pole to $\pi$ at the
+south pole. Successive rings differ by $d\theta$, so each ring has width
+$R\,d\theta$ along the sphere.
+
+\begin{figure}
+  \centering
+  \pview[time=809, width=0.8]
+  \caption{One ring of the sphere at polar angle $\theta$, of width $R\,d\theta$
+    along the sphere's surface.}
+  \label{fig:theta}
+\end{figure}
+
+\atsection{Question 1}
+\begin{exercise}
+What is the circumference of the ring at angle $\theta$, in terms of $R$ and
+$\theta$? Multiply by the width $R\,d\theta$ to approximate the ring's area.
+\begin{hint}
+The ring is a circle whose radius is the distance from the ring to the $z$
+axis.
+\end{hint}
+\begin{solution}
+The ring's radius is $R\sin\theta$, so its circumference is $2\pi R\sin
+\theta$ and its area is approximately $2\pi R\sin\theta \cdot R\,d\theta =
+2\pi R^2 \sin\theta\,d\theta$.
+\end{solution}
+\end{exercise}
+
+\atsection{Integrate?}
+Integrating $2\pi R^2\sin\theta$ from $0$ to $\pi$ already gives $4\pi R^2$,
+but the aim is to see the connection with the shadow, not just the number.
+
+\atsection{Question 2}
+\begin{exercise}
+What is the area of the shadow of the ring at angle $\theta$ on the $xy$
+plane, in terms of $R$, $\theta$ and $d\theta$?
+\begin{hint}
+Use the little right triangle of Section~\ref{sec:cancel}: by how much does
+the projection straight down shorten the ring's width $R\,d\theta$?
+\end{hint}
+\begin{solution}
+The shadow is a thin ring of the same circumference $2\pi R\sin\theta$. The
+width $R\,d\theta$ is tilted by $\theta$ from the horizontal, so its shadow
+has width $R\cos\theta\,d\theta$. The area is $2\pi R^2 \sin\theta\cos
+\theta\,d\theta$.
+\end{solution}
+\end{exercise}
+
+\atsection{Question 3}
+\begin{exercise}
+Each shadow has exactly half the area of one of the rings on the sphere, but
+not the ring directly above it. Which ring?
+\begin{hint}
+$2\sin\theta\cos\theta = \sin 2\theta$.
+\end{hint}
+\begin{solution}
+The shadow's area is $2\pi R^2\sin\theta\cos\theta\,d\theta = \tfrac12 \cdot
+2\pi R^2 \sin(2\theta)\,d\theta$: half the area of the ring at angle
+$2\theta$.
+\end{solution}
+\end{exercise}
+
+\atsection{Question 4}
+\begin{exercise}
+Use Question 3 to describe the correspondence between the shadows of the
+northern rings, which together form a disc of radius $R$, and every second
+ring of the sphere.
+\begin{solution}
+As $\theta$ runs over $0, d\theta, 2\,d\theta, \dots$ up to $\pi/2$, the
+angle $2\theta$ runs over $0, 2\,d\theta, 4\,d\theta, \dots$ up to $\pi$.
+The shadow of the northern ring at $\theta$ corresponds to the ring at
+$2\theta$, so the shadows match every second ring of the whole sphere, from
+pole to pole, each shadow with half the area of its ring.
+\end{solution}
+\end{exercise}
+
+\atsection{Question 5}
+\begin{exercise}
+Conclude that the disc has exactly one fourth the area of the sphere, as the
+rings become thinner.
+\begin{solution}
+The disc's area $\pi R^2$ is the sum of the shadows, which is half the total
+area of every second ring. As the rings get thinner, neighbouring rings have
+nearly equal areas, so every second ring holds half the sphere's area. Hence
+$\pi R^2 = \tfrac12 \cdot \tfrac12 A$, that is $A = 4\pi R^2$.
+\end{solution}
+\end{exercise}
+
+\pgproblem{sphere-radius}
+
 \pgproblem{painted-hemisphere}
+
+\section{Every convex shape}\label{sec:convex}
+\atsection{Any convex shape}
+
+The factor four is a special case of a general theorem of Cauchy. For any
+convex body, average the area of its shadow over all directions of the
+light: the average is exactly one fourth of its surface area. A sphere's
+shadow is the same disc in every direction, so for the sphere the average is
+just $\pi R^2$. For a unit cube the surface area is $6$, so its shadows
+average $1.5$: the smallest shadow, seen face on, is $1$, and the largest,
+looking along a diagonal, is $\sqrt 3 \approx 1.73$.
+
+\begin{figure}
+  \centering
+  \pview[time=958, width=0.8]
+  \caption{A convex shape and its shadow: averaged over all orientations,
+    the shadow's area is one fourth of the surface area.}
+  \label{fig:convex}
+\end{figure}
+
+\atsection{Another day}
+Why this holds for every convex shape is a story for another time; one route
+is to cut the surface into small flat pieces and show that each piece's
+shadow averages one fourth of its area.
 
 \end{document}
