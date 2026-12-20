@@ -33,7 +33,12 @@ end
 function J.small_bubble(pi, opts)
   opts = opts or {}
   local holder = m.Rectangle({ width = opts.width or 1.9, height = opts.height or 1.6 })
-  local b = pi:get_bubble(holder, { kind = 'thought', fill_opacity = opts.fill_opacity or 0.8 })
+  local left = pi:get_center()[1] < 0
+  local b = m.SpeechBubble(holder, { kind = 'thought', fill_opacity = opts.fill_opacity or 0.8,
+    direction = left and m.RIGHT or m.LEFT })
+  -- Above the creature, kept in the frame (get_small_bubble).
+  b:next_to(pi, m.UP, m.MED_SMALL_BUFF)
+  b:shift_onto_screen()
   local shape = b.shape
   shape.content_center = holder:get_center()
   shape:set_z_index(BUBBLE_Z)
