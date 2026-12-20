@@ -65,8 +65,12 @@ return function(scene)
   end
   local group = m.VGroup(delx, delt, pd_words)
   local shifted = group:copy():shift(m.DOWN * 1.6)
-  local rect_t = m.SurroundingRectangle(shifted[2].num, { buff = m.SMALL_BUFF, stroke_width = 2, color = m.YELLOW })
-  local rect_x = m.SurroundingRectangle(shifted[1].num, { buff = m.SMALL_BUFF, stroke_width = 2, color = m.GREEN })
+  -- A copy's `num` field still names the original's numerator: box the
+  -- originals and move the boxes with the group.
+  local rect_t = m.SurroundingRectangle(delt.num, { buff = m.SMALL_BUFF, stroke_width = 2, color = m.YELLOW })
+    :shift(m.DOWN * 1.6)
+  local rect_x = m.SurroundingRectangle(delx.num, { buff = m.SMALL_BUFF, stroke_width = 2, color = m.GREEN })
+    :shift(m.DOWN * 1.6)
   scene:play(m.Write(words[2]), m.Transform(group, shifted), m.Create(rect_t))
   scene:play(m.Write(words[1]), m.Create(rect_x))
   scene:wait()

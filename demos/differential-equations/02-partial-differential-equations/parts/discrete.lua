@@ -290,16 +290,18 @@ function D.focus_on_three_points(st)
     end
     return g
   end)
-  local avg_label = m.always_redraw(function()
-    return m.Tex('\\frac{T_1 + T_3}{2}', { font_size = 30 }):next_to(m.vec(h.ox - 0.2, avg(), 0), m.LEFT, SMALL)
-  end)
-  local avg_rect = m.always_redraw(function()
-    local center = m.vec(h.ox - 0.2 - SMALL - 0.45, avg(), 0)
-    return m.Rectangle({ width = 1.05, height = 0.85, color = m.YELLOW, stroke_width = 3 }):move_to(center)
-  end)
+  -- average_label: {T_1 + T_3 \\over 2} scaled 0.5 (display style), boxed by
+  -- a SurroundingRectangle, the words matching the box's width above it.
+  local function label_at()
+    return m.Tex('{T_1 + T_3 \\over 2}', { display = true, font_size = 24 })
+      :next_to(m.vec(h.ox - 0.2, avg(), 0), m.LEFT, SMALL)
+  end
+  local function rect_at() return m.SurroundingRectangle(label_at(), { color = m.YELLOW }) end
+  local avg_label = m.always_redraw(label_at)
+  local avg_rect = m.always_redraw(rect_at)
   local avg_words = m.always_redraw(function()
-    return m.TexText('Neighbor\\\\average', { font_size = 26, color = m.YELLOW })
-      :next_to(m.vec(h.ox - 0.75, avg() + 0.42, 0), m.UP, SMALL)
+    local rect = rect_at()
+    return m.TexText('Neighbor\\\\average', { color = m.YELLOW }):match_width(rect):next_to(rect, m.UP, SMALL)
   end)
   scene:play(m.Create(h13), m.FadeOut(h.y_numbers), m.FadeIn(avg_label))
   scene:play(m.FadeIn(pointer), m.Create(avg_arrows))
