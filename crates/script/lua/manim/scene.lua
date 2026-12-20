@@ -667,10 +667,7 @@ function Scene:_draw_states(pl, ctx, camera)
         for _, s in ipairs(backings_first(states_of[owner])) do self:_draw_one(pl, s, ctx, camera) end
       end
     elseif leaf.kind == 'dynamic' then
-      local built = leaf.builder()
-      if built then
-        for _, sub in ipairs(built:family_leaves()) do self:_draw_one(pl, snapshot(sub), ctx, camera) end
-      end
+      self:_draw_dynamic(pl, self:_history_state(leaf, frame.reader.time) or leaf, ctx, camera)
     else
       local s = self:_history_state(leaf, frame.reader.time)
       if s then self:_draw_one(pl, s, ctx, camera) end
@@ -708,9 +705,30 @@ local function in_view(s, view, frame_height)
   return c
 end
 
+--- Draws what a redrawn (`always_redraw`) leaf builds from its state `s`:
+--- the builder gets the state (its style fields as animated), and the
+--- state's `stroke_opacity` fades everything built (unless the leaf is
+--- `styled`: its builder applies the style itself), so FadeIn/FadeOut and
+--- style Transforms of a redrawn mobject show while they run.
+function Scene:_draw_dynamic(pl, s, ctx, camera)
+  local built = s.builder and s.builder(s)
+  if not built then return end
+  local fade = s.stroke_opacity or 1
+  if fade <= 0 then return end
+  for _, sub in ipairs(built:family_leaves()) do
+    local state = snapshot(sub)
+    if fade < 1 and not (s.source or s).styled then
+      state.stroke_opacity = (state.stroke_opacity or 1) * fade
+      state.fill_opacity = (state.fill_opacity or 0) * fade
+    end
+    self:_draw_one(pl, state, ctx, camera)
+  end
+end
+
 --- Draws a state; fixed-in-frame ones in 3D wait for `_draw_hud`.
 function Scene:_draw_one(pl, s, ctx, camera)
   if s.kind == 'value' or s.kind == 'group' then return end
+  if s.kind == 'dynamic' then return self:_draw_dynamic(pl, s, ctx, camera) end
   if s.fixed_in_frame then
     if self.three_d and camera then
       ctx.hud[#ctx.hud + 1] = s
