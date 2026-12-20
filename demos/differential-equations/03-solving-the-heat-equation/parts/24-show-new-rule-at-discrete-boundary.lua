@@ -75,17 +75,38 @@ local function discrete(scene, step, alpha, duration, opts)
   local picture = m.always_redraw(function()
     local Ts = temps()
     local g = m.VGroup()
-    local lines, pieces, dots = m.VGroup(), m.VGroup(), m.VGroup()
-    for i, x in ipairs(xs) do
-      local p = axes:c2p(x, Ts[i])
-      local color = sim:y_to_color(Ts[i])
-      lines:add(v_class(axes:c2p(x, 0), p - m.vec(0, dot_radius, 0), { stroke_width = opts.v_line_width or 2,
-        stroke_opacity = opts.v_line_opacity }))
-      pieces:add(m.Line(axes:c2p(x, 0) - m.vec(piece_w / 2, 0, 0), axes:c2p(x, 0) + m.vec(piece_w / 2, 0, 0),
-        { color = color, stroke_width = 5 }))
-      dots:add(m.Dot(p, { radius = dot_radius, color = color }))
+    if step < 0.05 then
+      -- Hundreds of points: the lines as one zigzag path (they merge into
+      -- a sheet anyway), the dots and rod pieces as coloured runs.
+      local zig, run, piece = {}, {}, {}
+      local per = 10
+      for i, x in ipairs(xs) do
+        local base, top = axes:c2p(x, 0), axes:c2p(x, Ts[i])
+        if i % 2 == 1 then zig[#zig + 1] = base; zig[#zig + 1] = top
+        else zig[#zig + 1] = top; zig[#zig + 1] = base end
+        run[#run + 1] = top
+        piece[#piece + 1] = base
+        if #run > per or i == #xs then
+          local color = sim:y_to_color(Ts[i - floor(#run / 2)])
+          g:add(m.VMobject(run, { color = color, stroke_width = 4 }))
+          g:add(m.VMobject(piece, { color = color, stroke_width = 5 }))
+          run, piece = { top }, { base }
+        end
+      end
+      g:add_to_back(m.VMobject(zig, { color = m.WHITE, stroke_width = 1, stroke_opacity = opts.v_line_opacity or 0.5 }))
+    else
+      local lines, pieces, dots = m.VGroup(), m.VGroup(), m.VGroup()
+      for i, x in ipairs(xs) do
+        local p = axes:c2p(x, Ts[i])
+        local color = sim:y_to_color(Ts[i])
+        lines:add(v_class(axes:c2p(x, 0), p - m.vec(0, dot_radius, 0), { stroke_width = opts.v_line_width or 2,
+          stroke_opacity = opts.v_line_opacity }))
+        pieces:add(m.Line(axes:c2p(x, 0) - m.vec(piece_w / 2, 0, 0), axes:c2p(x, 0) + m.vec(piece_w / 2, 0, 0),
+          { color = color, stroke_width = 5 }))
+        dots:add(m.Dot(p, { radius = dot_radius, color = color }))
+      end
+      g:add(lines, pieces, dots)
     end
-    g:add(lines, pieces, dots)
     if opts.flat_lines then
       for _, i in ipairs({ 1, #xs }) do
         local p = axes:c2p(xs[i], Ts[i])

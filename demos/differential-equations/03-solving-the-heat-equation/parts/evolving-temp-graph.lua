@@ -148,14 +148,21 @@ function E:T(x, t)
   if t <= 0 or not self.prepared then return self:initial_function(x) end
   local c = self.coefs
   local k0 = PI / self.L
+  -- The decay factors depend on t only: computed once per moment.
+  if self._t ~= t then
+    local a = self.alpha_eff * k0 * k0 * t
+    local d = {}
+    for n = 1, #c do
+      local v = exp(-a * n * n)
+      if v < 1e-6 then break end
+      d[n] = c[n] * v
+    end
+    self._t, self._d = t, d
+  end
+  local d = self._d
   local u = (x - self.cfg.graph_x_min) * k0
   local s = c[0]
-  local a = self.alpha_eff * k0 * k0 * t
-  for n = 1, #c do
-    local d = exp(-a * n * n)
-    if d < 1e-6 then break end
-    s = s + c[n] * cos(n * u) * d
-  end
+  for n = 1, #d do s = s + d[n] * cos(n * u) end
   return s
 end
 
