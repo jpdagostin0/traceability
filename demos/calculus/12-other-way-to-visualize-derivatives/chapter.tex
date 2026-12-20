@@ -1,15 +1,20 @@
-% Adapted from 3Blue1Brown's "The other way to visualize derivatives"
-% (Essence of Calculus, chapter 12; scenes in _2018/alt_calc.py of
-% github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes
-% and narration.vtt is the video's captions retimed onto it.
+% Chapter text: a textbook chapter on the derivative as a local stretch
+% factor and on fixed-point iteration, read beside a port of 3Blue1Brown's
+% "The other way to visualize derivatives" (Essence of Calculus, chapter 12;
+% scenes in _2018/alt_calc.py of github.com/3b1b/videos). The scene (parts/)
+% ports that file's scenes and narration.vtt is the video's captions retimed
+% onto it. The text, proofs, examples and exercises are our own.
 % CC BY-NC-SA 4.0, see demos/LICENSE.
 %
-% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}),
-% so the reader scrolls it into view while the scene plays that section; an
-% anchor right after a \section heading shows in the heading. Figure times are
-% scene seconds, checked against real-GPU frames (`just chapter-check`).
+% Coarse video anchors: each (sub)section the video covers starts with
+% \atsection{<timeline section>}; sections the video does not cover (local
+% linearity and its proof, the proof of the stability theorem, speed of
+% convergence and Newton's method, applications, the exercise set) have
+% none, and the reader skips them while it follows the video. Figure times
+% are scene seconds, checked against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
+\usepackage{amsthm}
 
 \title{The Other Way to Visualize Derivatives}
 \author{Essence of Calculus, Chapter 12}
@@ -18,50 +23,34 @@
 \begin{document}
 \maketitle
 
-\atsection{Dear calculus student}
-This chapter is addressed to someone about to start a first calculus course.
+A first course in calculus pictures almost everything with graphs: the
+derivative is the slope of a tangent line, the integral an area under a
+curve. Those pictures serve well as long as functions take one number to one
+number, and they stop working the moment a function takes points of the
+plane to points of the plane, or complex numbers to complex numbers. This
+chapter develops a second picture of the derivative that survives that
+step. A function is drawn as a motion of one number line onto another, and
+the derivative at a point is the factor by which the motion stretches or
+squeezes the line near that point.
 
-\atsection{Calculus 101}
-Such a course holds a great deal of hard work.
-
-\atsection{Examples and formulas}
-It has elegant examples and clumsy ones, lovely connections to physics, and
-long lists of formulas to learn.
-
-\atsection{Stuck, then aha}
-There will be stretches of being stuck, a few moments when something suddenly
-makes sense, and a good deal of genuinely helpful graphical intuition along
-the way.
-
-\atsection{A topic you will not see}
-Yet one idea is missing from nearly every first course, and it can speed up
-learning considerably later on.
+The second half of the chapter puts the picture to work on a concrete
+question: what number is meant by the infinite continued fraction
+$1 + 1/(1 + 1/(1 + \cdots))$? Answering it leads to iteration, fixed
+points, and a criterion for when repeated application of a function settles
+down, which is one of the most used facts in numerical computation.
 
 \section{Beyond graphs}\label{sec:beyond}
 \atsection{Graphs, graphs, graphs}
 
-Almost all the visual intuition of a first year rests on graphs. The
-derivative is the slope of a graph; the integral is an area under a graph.
-
-\atsection{Complex to complex}
-But calculus does not stay with functions from numbers to numbers. A function
-from complex numbers to complex numbers has a two-dimensional input and a
-two-dimensional output, and its graph would need four dimensions.
-
-\atsection{R2 to R2}
-The same goes for a function taking points of the plane to points of the
-plane, $\mathbb{R}^2 \to \mathbb{R}^2$,
-
-\atsection{A changing vector field}
-or a vector field that changes in time, taking $(x, y, t)$ to a vector
-$(x', y')$. Such functions are pictured in other ways: domain colouring,
-arrows, moving grids.
-
-\atsection{Beyond functions of numbers}
-So if every intuition for the core ideas, the derivative first of all, is
-tied to graphs, there is an unnecessarily high conceptual wall between a
-first course and the topics that come after: multivariable calculus, complex
-analysis, differential geometry.
+The graph of $f\colon\mathbb{R}\to\mathbb{R}$ is the set of points
+$(x, f(x))$ in the plane: one dimension for the input, one for the output.
+That count is the problem. A function from complex numbers to complex
+numbers has a two-dimensional input and a two-dimensional output, so its
+graph lives in four dimensions. A map of the plane to itself,
+$\mathbb{R}^2\to\mathbb{R}^2$, is in the same position, and a vector field
+that changes in time, taking $(x, y, t)$ to a vector, would need five.
+Such functions are pictured in other ways: by colouring the domain, by
+drawing arrows, or by watching a grid move.
 
 \begin{figure}
   \centering
@@ -72,24 +61,25 @@ analysis, differential geometry.
   \label{fig:beyond}
 \end{figure}
 
-\atsection{The transformational view}
-This chapter describes another way to think about derivatives, which we will
-call the \emph{transformational view}. It carries over much more smoothly to
-those settings.
-
-\atsection{Ordinary and transformational visuals}
-After setting it up, we use it to settle a puzzle about an infinite
-fraction.
+If every intuition for the derivative is tied to slopes of graphs, the step
+from a first course to multivariable calculus, complex analysis or
+differential geometry is steeper than it needs to be. The rest of this
+chapter builds an intuition that does not need a graph, checks that it says
+exactly what the usual definition says, and then uses it.
 
 \section{The derivative as a stretch factor}\label{sec:stretch}
+
+\subsection{Slope, and what slope stands for}\label{sec:slope}
 \atsection{The standard derivative visual}
 
-First, the standard picture, so that we have something to compare with.
-
-\atsection{Derivative as slope}
-Graph a function from real numbers to real numbers. The derivative is the
-slope of the graph: a new function that, for each input $x$, returns the
-slope of the tangent line above $x$.
+Recall the definition. A function $f$ is \emph{differentiable} at $a$ if the
+limit
+\begin{equation}\label{eq:derivative}
+  f'(a) = \lim_{h\to 0}\frac{f(a + h) - f(a)}{h}
+\end{equation}
+exists. On the graph, the difference quotient is the slope of the secant
+line through $(a, f(a))$ and $(a + h, f(a + h))$, and its limit is the slope
+of the tangent line (Figure~\ref{fig:slope}).
 
 \begin{figure}
   \centering
@@ -99,32 +89,21 @@ slope of the tangent line above $x$.
   \label{fig:slope}
 \end{figure}
 
-\atsection{Not the definition}
-It is better not to take ``derivative = slope'' as the definition, though.
+The slope is a picture of the derivative, not the thing itself. What
+\eqref{eq:derivative} measures is \emph{sensitivity}: if the input is nudged
+by a small $h$, the output moves by about $f'(a)\,h$. The tangent line is one
+way to see that ratio, and it is available only when the function is drawn
+as a graph.
 
-\atsection{Sensitivity to nudges}
-More fundamentally, the derivative measures how sensitive a function is to
-tiny nudges of its input. The slope of the graph is one way of seeing that
-sensitivity, available only when the function is drawn as a graph.
-
-\atsection{Essence of calculus}
-That point of view, derivatives as ratios of tiny nudges, is the one the
-whole of this book has taken.
-
+\subsection{Two number lines}\label{sec:two-lines}
 \atsection{f(x) as a transformation}
-Now the new picture. Put the inputs and the outputs on two separate
-horizontal number lines, inputs above and outputs below, and think of the
-function as \emph{moving} each point of the input line to its output on the
-other line.
 
-\atsection{Stretching and squishing}
-In this picture the derivative measures how much the input line is
-stretched or squished in each region.
-
-\atsection{A zoomed view}
-That is, zoom in around one input and look at a few evenly spaced points
-near it. The derivative at that input tells how spread out, or how bunched
-together, those points are after the mapping.
+Here is a picture that needs no graph. Draw the inputs on one horizontal
+number line and the outputs on a second one below it, and think of $f$ as
+\emph{moving} each point $x$ of the upper line to the point $f(x)$ of the
+lower line. A whole function is then a motion of the line: some stretches
+of it are pulled apart, some are pushed together, some are flipped, and
+several points may land on the same output.
 
 \begin{figure}
   \centering
@@ -135,21 +114,37 @@ together, those points are after the mapping.
   \label{fig:transform}
 \end{figure}
 
-\atsection{Example?}
-An example makes this concrete.
+To see the derivative at $a$ in this picture, look only at a short interval
+around $a$ and at where it goes. Mark a few evenly spaced points near $a$,
+apply $f$, and compare the spacing of the images with the spacing of the
+originals.
 
-\section{The squaring map}\label{sec:square}
+\begin{definition}[Stretch factor of an interval]\label{def:stretch}
+For a function $f$ and an interval $[x, x + h]$ with $h \ne 0$, the
+\emph{stretch factor} of $f$ on the interval is
+\begin{equation*}
+  \frac{f(x + h) - f(x)}{h}:
+\end{equation*}
+the signed length of the image of the endpoints divided by the length of
+the interval. It is positive when $f$ keeps the order of the endpoints and
+negative when it swaps them.
+\end{definition}
+
+This is the difference quotient again, read as a ratio of lengths instead of
+the slope of a secant. Definition~\eqref{eq:derivative} therefore says: the
+derivative $f'(a)$ is the limit of the stretch factors of shorter and
+shorter intervals at $a$.
+
+\subsection{The squaring map}\label{sec:square}
 \atsection{x squared as a transformation}
 
-Take $f(x) = x^2$. It sends $1$ to $1$, $2$ to $4$, $3$ to $9$; the scene
-draws these as arrows from the upper line to the lower one. One arrow per
-input quickly becomes unreadable, so the scene drops a dot on every input
-from $0$ to $5$ in steps of $0.2$ and moves all of them at once. Evenly
-spaced inputs do not stay evenly spaced. Near $0$ the dots crowd together:
-$0.2$ and $0.4$ land on $0.04$ and $0.16$, only $0.12$ apart. Near $3$ they
-spread out: $2.8$ and $3.0$ land on $7.84$ and $9$, $1.16$ apart. The
-function stretches some regions of the line and squishes others, by an
-amount that depends on where you look.
+Take $f(x) = x^2$. It sends $1$ to $1$, $2$ to $4$ and $3$ to $9$. Drop a
+dot on every input from $0$ to $5$ in steps of $0.2$ and move all of them at
+once (Figure~\ref{fig:stretch}). The evenly spaced inputs do not stay evenly
+spaced. Near $0$ the dots crowd together: $0.2$ and $0.4$ land on $0.04$ and
+$0.16$, only $0.12$ apart. Near $3$ they spread out: $2.8$ and $3.0$ land on
+$7.84$ and $9$, which are $1.16$ apart. The map stretches some regions and
+squeezes others, by an amount that depends on where one looks.
 
 \begin{figure}
   \centering
@@ -159,28 +154,13 @@ amount that depends on where you look.
   \label{fig:stretch}
 \end{figure}
 
-\atsection{Zoom in near 1}
-To make ``how much'' precise, take a short interval $[x, x + h]$ and compare
-the length of its image with its own length:
-\begin{equation}\label{eq:ratio}
-  \frac{f(x + h) - f(x)}{h}.
-\end{equation}
-This is the same difference quotient that defines the slope of a secant
-line, now read as a ratio of lengths. For $x^2$ and $h = 0.1$ it is
-\begin{equation*}
-  \frac{(x + 0.1)^2 - x^2}{0.1} = 2x + 0.1 .
-\end{equation*}
-Near the input $1$, which $x^2$ happens to send to $1$ as well, a cluster of
-points gets stretched out: the interval $[0.9, 1.1]$ of length $0.2$ goes to
-$[0.81, 1.21]$, of length $0.4$. It looks roughly like stretching by a
-factor of $2$.
-
-\atsection{Zoom in closer}
-The closer you zoom in, the more the local behaviour looks exactly like
-multiplication by $2$: the dots stay evenly spaced, twice as far apart, and
-those that started in the outer halves of the zoom window leave it. That is
-what $\frac{d}{dx}x^2 = 2$ at $x = 1$ means in the language of
-transformations.
+\begin{example}[Near $1$: a stretch by $2$]\label{ex:near-one}
+The interval $[0.9, 1.1]$, of length $0.2$, goes to $[0.81, 1.21]$, of length
+$0.4$: a stretch factor of $2$. Zooming in further does not change the
+answer, and the dots inside stay evenly spaced, now twice as far apart
+(Figure~\ref{fig:zoom}). Seen up close, $x^2$ acts near $1$ like the map
+``multiply offsets by $2$'', and indeed $f'(1) = 2$.
+\end{example}
 
 \begin{figure}
   \centering
@@ -189,34 +169,13 @@ transformations.
   \label{fig:zoom}
 \end{figure}
 
-\begin{quote}
-\textbf{Derivative as stretch factor.} For a function $f$ differentiable at
-$a$, an interval of small length $h$ around $a$ is mapped to an interval of
-length approximately $|f'(a)|\,h$. If $f'(a) > 0$ the image keeps its
-orientation, if $f'(a) < 0$ it is flipped. Equivalently, near $a$,
-\begin{equation*}
-  f(a + \varepsilon) \approx f(a) + f'(a)\,\varepsilon :
-\end{equation*}
-seen up close, $f$ moves the neighbourhood of $a$ to the neighbourhood of
-$f(a)$ by multiplying offsets by the number $f'(a)$.
-\end{quote}
-
-\atsection{Near 3: stretched by 6}
-Around the input $3$ a neighbourhood is stretched by about $6$: the interval
-$[2.9, 3.1]$ goes to $[8.41, 9.61]$, of length $1.2 = 6 \times 0.2$. That is
-what $f'(3) = 6$ looks like.
-
-\pgproblem{cube-stretch}
-
-\atsection{Near 1/4: squished by 1/2}
-Around the input $\tfrac14$ a small region is contracted by a factor of
-$\tfrac12$: $[0.15, 0.35]$ goes to $[0.0225, 0.1225]$, half as long. This is
-what a derivative smaller than $1$ looks like. For $x^2$ these factors are
-even exact for every interval centred on the point, because
-$b^2 - a^2 = (b + a)(b - a)$ and $a + b$ is twice the midpoint. For a general
-function they hold only in the limit, and the more you zoom in, the more
-uniform the stretch looks. A function whose zoomed-in view becomes a uniform
-scaling in this way is precisely a differentiable one.
+\begin{example}[Near $3$ and near $\tfrac14$]\label{ex:three-quarter}
+Around $3$, the interval $[2.9, 3.1]$ goes to $[8.41, 9.61]$, of length
+$1.2 = 6\times 0.2$: a stretch by $6 = f'(3)$. Around $\tfrac14$, the
+interval $[0.15, 0.35]$ goes to $[0.0225, 0.1225]$, of length $0.1$: half of
+$0.2$, a squeeze by $\tfrac12 = f'(\tfrac14)$ (Figure~\ref{fig:quarter}). A
+derivative between $0$ and $1$ looks like a contraction.
+\end{example}
 
 \begin{figure}
   \centering
@@ -226,28 +185,25 @@ scaling in this way is precisely a differentiable one.
   \label{fig:quarter}
 \end{figure}
 
+For $x^2$ these factors are exact on every interval centred at the point,
+not only in the limit: $b^2 - a^2 = (b + a)(b - a)$, and $a + b$ is twice
+the midpoint. For other functions the stretch factor of an interval varies
+with its length and settles only as the interval shrinks.
+
+\pgproblem{cube-stretch}
+
 \pgproblem{sqrt-squish}
 
+\subsection{A derivative of zero}\label{sec:zero}
 \atsection{Near 0, zoomed 10x}
-The input $0$ is more interesting. Zoomed in ten times it does not look like
-any uniform stretch or squish; for one thing, every output lands on the
-positive side, since squares are never negative.
 
-\atsection{Zoomed 100x}
-Zoom in a hundred times, though,
-
-\atsection{Zoomed 1000x}
-or a thousand times,
-
-\atsection{Zoomed 10000x: scale by 0}
-and the neighbourhood of $0$ looks more and more like it is collapsed onto
-$0$ itself: the interval $[-0.0001, 0.0001]$ goes to $[0, 10^{-8}]$, ten
-thousand times shorter. This is what a derivative of $0$ looks like: the
-local behaviour approaches multiplying the whole line by zero.
-
-\atsection{Zooming in more and more}
-It need not collapse to a point at any particular zoom. What matters is the
-limiting behaviour as the zoom grows without bound.
+The input $0$ behaves differently. Zoomed in ten times, the neighbourhood
+of $0$ does not look like any uniform stretch: every output is on the
+positive side, since squares are never negative, and the points near $0$
+fold over onto each other. Zoom in a hundred, a thousand, ten thousand
+times, and the neighbourhood looks more and more as if it were collapsed
+onto $0$ itself. The interval $[-0.0001, 0.0001]$ goes to $[0, 10^{-8}]$,
+twenty thousand times shorter.
 
 \begin{figure}
   \centering
@@ -257,21 +213,26 @@ limiting behaviour as the zoom grows without bound.
   \label{fig:zero}
 \end{figure}
 
+A derivative of $0$ looks like multiplication by zero: the whole
+neighbourhood is crushed onto the image point. No particular zoom has to
+show a perfect collapse; what matters is the trend as the zoom grows without
+bound.
+
+\subsection{Negative derivatives: flips}\label{sec:negative}
 \atsection{Negative inputs}
-Negative inputs are instructive too.
 
-\atsection{Kind of cramped}
-Their outputs land where the outputs of positive inputs already go, so the
-picture gets crowded. That is a real weakness of drawing whole functions as
-transformations. For derivatives, however, only the local behaviour matters:
-what happens in a small range around one input.
+Negative inputs of $x^2$ land where the positive ones already go, so the
+whole-function picture gets crowded. That is a real weakness of drawing an
+entire function as a motion of the line. For the derivative, however, only
+one neighbourhood at a time matters.
 
-\atsection{Near -2: flipped and stretched}
-Around $-2$, a neighbourhood is not only stretched but also flipped end over
-end, since larger inputs give smaller outputs: $[-2.1, -1.9]$ goes to
-$[3.61, 4.41]$, with $-2.1$ landing on the right. Up close the action looks
-more and more like multiplying by $-4$, and $f'(-2) = -4$. This is what a
-negative derivative looks like.
+\begin{example}[Near $-2$]\label{ex:minus-two}
+The interval $[-2.1, -1.9]$ goes to $[3.61, 4.41]$, of length $0.8$, four
+times $0.2$; and the left end $-2.1$ lands on the right end $4.41$. The
+neighbourhood is stretched by $4$ and turned end over end, so up close $x^2$
+acts near $-2$ like multiplication by $-4$, and $f'(-2) = -4$
+(Figure~\ref{fig:negative}).
+\end{example}
 
 \begin{figure}
   \centering
@@ -281,68 +242,153 @@ negative derivative looks like.
   \label{fig:negative}
 \end{figure}
 
-This view also explains the chain rule of Chapter~4 in one sentence. If $f$
-stretches the neighbourhood of $x$ by $f'(x)$ and $g$ then stretches the
-neighbourhood of $f(x)$ by $g'(f(x))$, the composite stretches by the
-product:
-\begin{equation}\label{eq:chain}
-  (g \circ f)'(x) = g'(f(x))\,f'(x).
+Collecting the cases: the size $|f'(a)|$ says how much a neighbourhood of
+$a$ is stretched ($>1$) or squeezed ($<1$), the sign says whether it keeps
+its orientation ($+$) or is flipped ($-$), and $f'(a) = 0$ means it is
+crushed to a point.
+
+\subsection{Local linearity}\label{sec:local-linearity}
+
+The zoomed pictures suggest a precise statement: a function is
+differentiable at $a$ exactly when, seen through a strong enough microscope
+at $a$, it looks like multiplication of offsets by one number.
+
+\begin{theorem}[Local linearity]\label{thm:local-linear}
+$f$ is differentiable at $a$ with derivative $f'(a) = m$ if and only if
+\begin{equation}\label{eq:linear-approx}
+  f(a + h) = f(a) + m\,h + r(h), \qquad \lim_{h\to 0}\frac{r(h)}{h} = 0 .
 \end{equation}
+\end{theorem}
+
+\begin{proof}
+Define $r(h) = f(a + h) - f(a) - m h$. Then
+$r(h)/h = \bigl(f(a + h) - f(a)\bigr)/h - m$, which tends to $0$ exactly when
+the difference quotient tends to $m$.
+\end{proof}
+
+In the two-line picture, \eqref{eq:linear-approx} says: put the point $a$
+and its image $f(a)$ at the centres of two microscopes with the same
+magnification $1/h$. The image of $a + th$ sits at offset $mt + r(th)/h$
+from $f(a)$, and the error term $r(th)/h$ vanishes as the magnification
+grows. Under the microscope the map becomes $t \mapsto mt$, a pure stretch
+(or squeeze, or flip, or collapse).
+
+\begin{proposition}[Images of short intervals]\label{prop:image-length}
+Let $f$ have a continuous derivative near $a$, and let $I$ be an interval of
+length $\ell$ containing $a$. Then the image $f(I)$ is an interval of length
+$|f'(\xi)|\,\ell$ for some $\xi$ in $I$ when $f$ is monotonic on $I$, and in
+all cases
+\begin{equation*}
+  \frac{\text{length of } f(I)}{\ell} \to |f'(a)| \quad\text{as } \ell \to 0 .
+\end{equation*}
+\end{proposition}
+
+\begin{proof}
+If $f'(a) \ne 0$, continuity of $f'$ keeps it of one sign on a small
+interval around $a$, so $f$ is monotonic there and $f(I)$ runs from $f$ of
+one endpoint $p$ to $f$ of the other $q$. By the mean value theorem
+$f(q) - f(p) = f'(\xi)(q - p)$ for some $\xi$ between them, which gives the
+first claim; as $\ell\to 0$, $\xi\to a$ and $|f'(\xi)| \to |f'(a)|$. If
+$f'(a) = 0$, for every $\varepsilon > 0$ we have $|f'| < \varepsilon$ on a
+small interval around $a$, and by the mean value theorem any two points of
+$I$ inside it have images less than $\varepsilon\ell$ apart, so the ratio is
+below $\varepsilon$.
+\end{proof}
+
+\subsection{The chain rule in one sentence}\label{sec:chain}
+
+The stretch-factor picture makes the chain rule of Chapter~4 nearly
+obvious. If $f$ stretches the neighbourhood of $x$ by $f'(x)$, and $g$ then
+stretches the neighbourhood of $f(x)$ by $g'(f(x))$, the two motions in
+sequence stretch the neighbourhood of $x$ by the product.
+
+\begin{corollary}[Chain rule]\label{cor:chain}
+If $f$ is differentiable at $x$ and $g$ at $f(x)$, then
+\begin{equation}\label{eq:chain}
+  (g\circ f)'(x) = g'(f(x))\,f'(x).
+\end{equation}
+In particular, for the $n$-fold composite $f^{\circ n} = f\circ\cdots\circ f$
+and a point $x^*$ with $f(x^*) = x^*$,
+\begin{equation}\label{eq:power}
+  (f^{\circ n})'(x^*) = f'(x^*)^n .
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:local-linear}, $f(x + h) = f(x) + f'(x)h + r(h)$ and
+$g(y + k) = g(y) + g'(y)k + s(k)$ with $y = f(x)$, $r(h)/h \to 0$ and
+$s(k)/k \to 0$ (set $s(0) = 0$). Put $k = f'(x)h + r(h)$, which tends to $0$
+with $h$ and satisfies $|k| \le C|h|$ for small $h$. Then
+\begin{equation*}
+  g(f(x + h)) = g(y) + g'(y)f'(x)\,h + g'(y)\,r(h) + s(k),
+\end{equation*}
+and both $g'(y)r(h)/h$ and $s(k)/h$ tend to $0$ (the second because
+$|s(k)/h| \le C|s(k)/k|$ when $k \ne 0$). By Theorem~\ref{thm:local-linear}
+again, $(g\circ f)'(x) = g'(y)f'(x)$. For \eqref{eq:power}, apply the rule
+$n$ times; every intermediate point is $x^*$ itself.
+\end{proof}
+
+\begin{example}\label{ex:chain}
+$x\mapsto 3x + 5$ stretches every interval by $3$; $y\mapsto y^2$ stretches
+the neighbourhood of $8$ by $16$. So $x\mapsto (3x + 5)^2$ stretches the
+neighbourhood of $1$, which goes to $8$, by $3\cdot 16 = 48$. Directly,
+$\frac{d}{dx}(3x + 5)^2 = 6(3x + 5) = 48$ at $x = 1$.
+\end{example}
 
 \begin{exercise}
-Use the stretch-factor picture to find the derivative of $f(x) = 3x + 5$ at
-every point, and of $g(x) = -x$. Then use \eqref{eq:chain} to find the
-stretch factor of $x \mapsto (3x + 5)^2$ near $x = 1$.
+Use the stretch-factor picture, not the rules, to find the derivative of
+$x\mapsto 3x + 5$ and of $x\mapsto -x$ at every point. Then explain with it
+why the derivative of an inverse function is $(f^{-1})'(f(a)) = 1/f'(a)$
+when $f'(a) \ne 0$.
 \begin{hint}
-$3x + 5$ stretches every interval by the same factor. For the composite,
-$3x + 5$ sends $1$ to $8$, and squaring stretches the neighbourhood of $8$ by
-$16$.
+The inverse function undoes the motion: it moves the image interval back
+onto the original one.
 \end{hint}
 \begin{solution}
-$3x + 5$ triples every interval and keeps its direction, so its derivative is
-$3$ everywhere; $-x$ keeps lengths but flips, so its derivative is $-1$. The
-composite stretches by $3$ near $1$ and then by $2 \cdot 8 = 16$ near $8$:
-$48$ in all, which is $\frac{d}{dx}(3x + 5)^2 = 6(3x + 5) = 48$ at $x = 1$.
+$3x + 5$ triples every interval and keeps its direction: derivative $3$
+everywhere. $-x$ keeps lengths and flips: derivative $-1$. If $f$ stretches
+the neighbourhood of $a$ by $f'(a)$ onto a neighbourhood of $f(a)$, the
+inverse moves that neighbourhood back, so it must stretch by $1/f'(a)$ (with
+the same sign); the chain rule confirms it, since
+$(f^{-1}\circ f)(x) = x$ has stretch factor $1$.
 \end{solution}
 \end{exercise}
 
-\section{A puzzle about an infinite fraction}\label{sec:puzzle}
-\atsection{Is this useful?}
+\section{Iteration and fixed points}\label{sec:iteration}
 
-All well and good, but does the view help to solve anything?
-
+\subsection{An infinite continued fraction}\label{sec:fraction}
 \atsection{A puzzle about an infinite fraction}
-Here is a puzzle about the infinite continued fraction
-\begin{equation*}
-  1 + \cfrac{1}{1 + \cfrac{1}{1 + \cfrac{1}{1 + \cdots}}}
-\end{equation*}
-It is a well-known expression, but the question below goes somewhere less
-familiar, and the transformational view answers it.
 
-\atsection{Set it equal to x}
-The usual way to evaluate it is to call the whole thing $x$ and notice that
-the fraction contains a copy of itself below the first fraction bar.
-Replacing that copy by $x$ gives
+Consider the infinite continued fraction
+\begin{equation}\label{eq:cf}
+  1 + \cfrac{1}{1 + \cfrac{1}{1 + \cfrac{1}{1 + \cdots}}}
+\end{equation}
+The standard trick for evaluating it is to call it $x$ and notice that the
+part below the first fraction bar is a copy of the whole expression.
+Replacing that copy by $x$ gives the equation
 \begin{equation*}
   x = 1 + \frac1x .
 \end{equation*}
-In other words we are looking for a \emph{fixed point} of the function
-$f(x) = 1 + 1/x$.
+So $x$ should be a number that $f(x) = 1 + 1/x$ leaves where it is.
 
-\begin{quote}
-\textbf{Definition.} A \emph{fixed point} of $f$ is a number $x^*$ with
-$f(x^*) = x^*$. In the transformation picture, it is a point that the map
-sends straight down to the same number on the output line.
-\end{quote}
+\begin{definition}[Fixed point]\label{def:fixed}
+A \emph{fixed point} of a function $f$ is a number $x^*$ with
+$f(x^*) = x^*$. On the graph it is a point where $y = f(x)$ meets the
+diagonal $y = x$; in the two-line picture it is a point that the motion
+carries straight down to the same number.
+\end{definition}
 
-\atsection{Two solutions}
-But the equation $x = 1 + 1/x$, that is $x^2 = x + 1$, has two solutions:
+Multiplying $x = 1 + 1/x$ by $x$ gives $x^2 = x + 1$, a quadratic with two
+roots:
 \begin{equation}\label{eq:fixed}
-  \varphi = \frac{1 + \sqrt5}{2} \approx 1.618
-  \qquad\text{and}\qquad
+  \varphi = \frac{1 + \sqrt5}{2} \approx 1.618,
+  \qquad
   -\frac{1}{\varphi} = \frac{1 - \sqrt5}{2} \approx -0.618 .
 \end{equation}
-The first is the golden ratio.
+The first is the golden ratio. The second, which we will call $\varphi$'s
+\emph{little brother}, shares nearly all of $\varphi$'s algebra: it also
+satisfies $x^2 = x + 1$ and $x = 1 + 1/x$; the two sum to $1$ and multiply
+to $-1$.
 
 \begin{figure}
   \centering
@@ -353,76 +399,76 @@ The first is the golden ratio.
   \label{fig:two-solutions}
 \end{figure}
 
-\atsection{Phi's little brother}
-The second, $-1/\varphi$, could be called $\varphi$'s little brother: it
-shares almost every algebraic property of $\varphi$. Both satisfy
-$x^2 = x + 1$, both are equal to $1$ plus their reciprocal, and their sum is
-$1$ and their product $-1$. So is the infinite fraction equal to $-0.618$
-too?
+Does the infinite fraction equal $-0.618$ as well? The quick answer, that a
+fraction built from positive numbers cannot be negative, assumes we already
+know what an infinite expression means. The trick above only shows that
+\emph{if} \eqref{eq:cf} has a value, the value solves $x^2 = x + 1$.
 
-\atsection{Obviously not?}
-The first instinct says obviously not: every number in the expression is
-positive, so how could the whole be negative?
-
+\subsection{What an infinite expression means}\label{sec:meaning-iteration}
 \atsection{What does it mean?}
-To answer properly, we have to say what an infinite expression like this
-means.
 
-\atsection{Apply f again and again}
-One natural reading (not the only possible one) is a limit. Start from some
-number, say $1$, and apply $f(x) = 1 + 1/x$ again and again:
+One natural meaning, though not the only one, is a limit. Start from a
+number $x_0$ and apply $f$ again and again:
 \begin{equation*}
-  1, \quad 1 + \tfrac11, \quad 1 + \cfrac{1}{1 + \tfrac11}, \quad \ldots
+  x_{n+1} = f(x_n) = 1 + \frac{1}{x_n} .
 \end{equation*}
-Symbolically these look more and more like the infinite fraction, so the
-fraction should equal whatever this sequence approaches. From $1$ the values
-are
+With $x_0 = 1$ the terms are $1$, $1 + \tfrac11$,
+$1 + \cfrac{1}{1 + \tfrac11}$, \dots, finite pieces that look more and more
+like \eqref{eq:cf}. The fraction is then defined as $\lim x_n$, if the limit
+exists.
+
+\begin{definition}[Iteration, orbit]\label{def:orbit}
+\emph{Iterating} $f$ from a \emph{seed} $x_0$ means forming
+$x_1 = f(x_0)$, $x_2 = f(x_1)$, and so on; the sequence
+$x_0, x_1, x_2, \dots$ is the \emph{orbit} of $x_0$. We write
+$x_n = f^{\circ n}(x_0)$.
+\end{definition}
+
+\begin{proposition}\label{prop:limit-fixed}
+If $f$ is continuous and an orbit converges, $x_n \to L$, with $L$ in the
+domain of $f$, then $L$ is a fixed point of $f$.
+\end{proposition}
+
+\begin{proof}
+$L = \lim x_{n+1} = \lim f(x_n) = f(\lim x_n) = f(L)$, using continuity at
+$L$ in the third step.
+\end{proof}
+
+So any limit of iteration is a fixed point, but which fixed point (if any)
+depends on the seed.
+
+\begin{example}[Seeds for $1 + 1/x$]\label{ex:seeds}
+From $x_0 = 1$ the orbit is
 \begin{equation*}
   1,\ 2,\ 1.5,\ 1.6667,\ 1.6,\ 1.625,\ 1.6154,\ 1.6190,\ \dots,
 \end{equation*}
-ratios of consecutive Fibonacci numbers, homing in on $\varphi$.
+ratios of consecutive Fibonacci numbers, approaching $\varphi$. From
+$x_0 = -1/\varphi$ the orbit is constant, so it converges to $-0.618$: with
+a negative seed a negative value is not absurd at all. A calculator tells a
+different story for nearly every other seed: type any number, press
+``$1 + 1/x$'' repeatedly, and the display ends at $1.618\ldots$ Even
+$x_0 = -0.61$, very close to the little brother, drifts away:
+$-0.639$, $-0.564$, $-0.773$, $-0.294$, $-2.40$, $0.583$, $2.71$, $1.37$,
+\dots, and then settles on $\varphi$.
+\end{example}
 
-\atsection{A negative seed}
-Under this reading, a negative starting value can make the whole expression
-negative, so a negative answer is not absurd.
+Some seeds have no orbit at all: $x_0 = -0.6$ gives $-0.667$, $-0.5$, $-1$,
+$0$, and $f(0)$ is undefined. The seeds that eventually hit $0$ are $-1$,
+$-\tfrac12$, $-\tfrac23$, $-\tfrac35$, $-\tfrac58$, \dots, negatives of ratios
+of Fibonacci numbers, and they crowd in on $-1/\varphi$. Apart from these and
+$-1/\varphi$ itself, every seed is drawn to $\varphi$. Why is one fixed point
+preferred over the other?
 
-\atsection{Seeded with -1/phi}
-Indeed, start with $-1/\varphi$ itself: applying $f$ gives back
-$-1/\varphi$, and again, and again. The sequence never moves, and its limit
-is $-0.618$.
-
-\atsection{Try it on a calculator}
-Still, there is a strong reason to prefer $\varphi$. Take a calculator, type
-any number, and repeatedly compute $1 + 1/x$ of the result. Whatever you
-start with,
-
-\atsection{Any seed ends at 1.618}
-you end up at $1.618\ldots$
-
-\atsection{Even next to phi's little brother}
-Even a negative start, even one very close to $\varphi$'s little brother,
-eventually drifts away from it and jumps over to $\varphi$. From
-$x_0 = -0.6$, for instance, the values are
-$-0.667$, $-0.5$, $-1$, $0$, and the next step would divide by zero; from
-$x_0 = -0.61$ they run $-0.639$, $-0.564$, $-0.773$, $-0.294$, $-2.40$,
-$0.583$, $2.71$, $1.37$, \ldots, after which they settle on $\varphi$. Why is
-one fixed point favoured over the other?
-
-\section{The cobweb picture}\label{sec:cobweb}
+\subsection{The cobweb picture}\label{sec:cobweb}
 \atsection{The cobweb on the graph}
 
-First, for contrast, the way the question is usually taught, with the graph
-of $y = 1 + 1/x$. From a starting value $x_0$, go vertically to the graph:
-the height is the output. To use that output as the next input, move
-horizontally to the diagonal $y = x$, where the $x$-coordinate equals the
-previous $y$-value. Then go vertically to the graph again, horizontally to
-the diagonal again, and so on. Starting at $x_0 = 1$ the path spirals into
-the crossing $(\varphi, \varphi)$.
-
-It works, but it is an awkward way to picture repeated application: you
-have to stop and think about which way to draw each segment. Whether the
-spider web closes in on a fixed point or spreads away from it depends on
-slopes, and it is a good exercise to work out how before reading on.
+The usual way to see an orbit uses the graph of $f$ together with the
+diagonal $y = x$. From $x_0$, go vertically to the graph: the height is
+$x_1$. To use $x_1$ as the next input, go horizontally to the diagonal,
+where the $x$-coordinate equals that height. Then vertically to the graph
+again, horizontally to the diagonal again, and so on. The path is a
+\emph{cobweb}; from $x_0 = 1$ it spirals into the crossing
+$(\varphi, \varphi)$ (Figure~\ref{fig:cobweb}).
 
 \begin{figure}
   \centering
@@ -433,41 +479,53 @@ slopes, and it is a good exercise to work out how before reading on.
   \label{fig:cobweb}
 \end{figure}
 
+\subsection{Reading a cobweb}\label{sec:cobweb-reading}
 \atsection{Away from one fixed point, towards the other}
-The web spirals inwards at $\varphi$ and outwards at $-1/\varphi$. It spirals
-rather than staircases because the slope of the graph is negative at both
-crossings, and it closes in at $\varphi$ because there the graph is flatter
-than the diagonal, its slope less than $1$ in size; at $-1/\varphi$ it is
-steeper, and the web flies apart.
+
+Near a fixed point $x^*$ the graph is close to its tangent line, of slope
+$m = f'(x^*)$, and for a line through $(x^*, x^*)$ the cobweb is easy to
+analyse: if $f(x) = x^* + m(x - x^*)$, then
+\begin{equation*}
+  x_{n+1} - x^* = m\,(x_n - x^*),
+\end{equation*}
+so each round multiplies the distance to the fixed point by $m$. The web
+closes in when $|m| < 1$ and flies apart when $|m| > 1$; it staircases when
+$m > 0$ and spirals when $m < 0$, because each step lands on the other side.
+For $1 + 1/x$ the slope is negative at both crossings, so both webs spiral;
+the graph is flatter than the diagonal at $\varphi$ and steeper at
+$-1/\varphi$.
+
+The cobweb works, but it is an awkward way to watch repeated application:
+each step needs two segments, and the diagonal is bookkeeping that turns
+outputs back into inputs.
 
 \begin{exercise}
-Without the transformational view: draw cobwebs for a straight line
-$y = m(x - p) + p$ through the fixed point $(p, p)$, for $m = 0.5$,
-$m = -0.5$, $m = 2$ and $m = -2$. Which of them close in on $p$, and which
-spiral?
+Draw the cobwebs of the lines $y = m(x - 2) + 2$ through the fixed point
+$(2, 2)$ for $m = 0.5$, $m = -0.5$, $m = 2$ and $m = -2$, starting at
+$x_0 = 3$. Which close in on $2$, and which spiral?
 \begin{hint}
-Each round multiplies the distance $x_n - p$ by $m$.
+Each round multiplies the distance $x_n - 2$ by $m$.
 \end{hint}
 \begin{solution}
-Since $x_{n+1} - p = m\,(x_n - p)$, the distance is multiplied by $m$ each
-round. For $m = 0.5$ the web staircases in, for $m = -0.5$ it spirals in,
-for $m = 2$ it staircases out and for $m = -2$ it spirals out. Closing in
-depends on $|m| < 1$, spiralling on $m < 0$.
+The distances are $1, m, m^2, \dots$ For $m = 0.5$: $3, 2.5, 2.25, \dots$, a
+staircase in. For $m = -0.5$: $3, 1.5, 2.25, 1.875, \dots$, a spiral in. For
+$m = 2$: $3, 4, 6, 10, \dots$, a staircase out. For $m = -2$:
+$3, 0, 6, -2, \dots$, a spiral out. Closing in depends on $|m| < 1$,
+spiralling on $m < 0$.
 \end{solution}
 \end{exercise}
 
-\section{The transformational view of the puzzle}\label{sec:transform-puzzle}
+\section{The transformational view of iteration}\label{sec:transform-iteration}
+
+\subsection{Iterating a motion of the line}\label{sec:iterate-motion}
 \atsection{Lose the graphs}
 
-Now set the graph aside.
-
-\atsection{One plus one over x as a transformation}
-Look at $1 + 1/x$ as a transformation of the line.
-
-\atsection{Arrows from inputs to outputs}
-Draw arrows from sample inputs to their outputs. A pleasant surprise appears:
-the arrows outline a circle. The map $1/x$ alone produces that emergent
-circular pattern, and adding $1$ just shifts it over.
+In the two-line picture, iteration needs no diagonal: the map moves every
+point of the line, and applying it again simply moves the moved points
+again. Drawing arrows from sample inputs of $1 + 1/x$ to their outputs shows
+a surprise: the arrows outline a circle (Figure~\ref{fig:arrows}). The
+pattern comes from $x\mapsto 1/x$, which pairs $x$ with $1/x$ (arcs joining
+the two points); adding $1$ shifts the landing points over by one.
 
 \begin{figure}
   \centering
@@ -477,12 +535,14 @@ circular pattern, and adding $1$ just shifts it over.
   \label{fig:arrows}
 \end{figure}
 
+\subsection{Everything gathers at the golden ratio}\label{sec:gather}
 \atsection{Apply it again and again}
-Applying $f$ repeatedly is simple in this picture: let the map carry every
-input to its output, treat the outputs as new inputs, and apply the map
-again, as often as you like. The scene does this with a dot at every nonzero
-multiple of $0.05$ between $-10$ and $10$. It takes only a few rounds before
-nearly all the dots have clumped around $1.618$.
+
+Place a dot at every nonzero multiple of $0.05$ between $-10$ and $10$ and
+apply the map, then apply it to the outputs, and again. After a few rounds
+almost every dot has gathered near $1.618$ (Figure~\ref{fig:cluster}). The
+two fixed points never move, but their neighbourhoods behave in opposite
+ways, and the derivative explains it.
 
 \begin{figure}
   \centering
@@ -492,29 +552,22 @@ nearly all the dots have clumped around $1.618$.
   \label{fig:cluster}
 \end{figure}
 
-\atsection{The two fixed points}
-Both $1.618$ and its little brother $-0.618$ stay in place in every round.
-The difference shows when we zoom in.
-
+\subsection{Zooming in on the fixed points}\label{sec:zoom-fixed}
 \atsection{Near phi: contracted}
-Zoom in on a neighbourhood of $\varphi$. Under the map, the points there are
-pulled together towards $\varphi$: the derivative of $f$ at $\varphi$ has
-size less than $1$. With $f'(x) = -1/x^2$ and $\varphi^2 = \varphi + 1
-\approx 2.618$,
+
+The derivative of $f(x) = 1 + 1/x$ is $f'(x) = -1/x^2$. Using
+$\varphi^2 = \varphi + 1 \approx 2.618$,
 \begin{equation}\label{eq:derivs}
-  f'(\varphi) = -\frac{1}{\varphi^2} \approx -0.382 ,
+  f'(\varphi) = -\frac{1}{\varphi^2} \approx -0.382,
   \qquad
   f'\!\left(-\frac{1}{\varphi}\right) = -\varphi^2 \approx -2.618 .
 \end{equation}
-Each application fixes $\varphi$ and multiplies the offsets of nearby points
-by about $-0.382$: they flip to the other side and come in to $38\%$ of their
-distance. Repeated application scrunches the neighbourhood ever smaller, like
-a gravitational pull towards $\varphi$. After $n$ rounds an offset
-$\varepsilon$ has become about $(-0.382)^n \varepsilon$; by the chain
-rule~\eqref{eq:chain} that is the derivative of the $n$-fold composite,
-$f'(\varphi)^n$. The data agree: the errors of the iterates from $1$ are
-$-0.618$, $0.382$, $-0.118$, $0.049$, $-0.018$, $0.007$, and the ratio of
-successive errors settles at $-0.382$.
+Under a microscope at $\varphi$, one application of $f$ fixes the centre and
+multiplies every offset by about $-0.382$: the dots flip to the other side
+and come in to $38\%$ of their distance (Figure~\ref{fig:phi}). Repeating
+it squeezes the neighbourhood ever smaller, a pull towards $\varphi$. By
+\eqref{eq:power}, after $n$ rounds an offset $\varepsilon$ has become about
+$(-0.382)^n\varepsilon$.
 
 \begin{figure}
   \centering
@@ -524,15 +577,23 @@ successive errors settles at $-0.382$.
   \label{fig:phi}
 \end{figure}
 
+\begin{example}[Errors of the orbit from $1$]\label{ex:errors}
+The orbit from $x_0 = 1$ has errors $x_n - \varphi$ equal to
+\begin{equation*}
+  -0.618,\ 0.382,\ -0.118,\ 0.049,\ -0.018,\ 0.007,\ -0.003,\ \dots
+\end{equation*}
+They alternate in sign, and the ratio of successive errors settles at
+$-0.382 = f'(\varphi)$. Each step gains about $0.42$ decimal digits, since
+$\log_{10}(1/0.382) \approx 0.42$.
+\end{example}
+
 \pgproblem{golden-two-flips}
 
-\atsection{Near phi's little brother: repelled}
-What happens near the little brother? There the derivative has size greater
-than $1$, about $2.618$, so nearby points are pushed away from the fixed
-point, stretched by more than a factor of two each round. They are also
-flipped, since the derivative is negative, but for stability only the size
-matters. Any dot not exactly at $-1/\varphi$ is flung out of the zoom window
-within a few rounds.
+Near the little brother the derivative has size $\varphi^2 \approx 2.618$,
+greater than $1$. A microscope at $-1/\varphi$ shows the dots pushed away
+from the centre, flipped and stretched by more than a factor of two each
+round (Figure~\ref{fig:brother}); a dot not exactly at $-1/\varphi$ leaves
+the field of view within a few rounds.
 
 \begin{figure}
   \centering
@@ -542,69 +603,385 @@ within a few rounds.
   \label{fig:brother}
 \end{figure}
 
+\subsection{Stable and unstable fixed points}\label{sec:stability}
 \atsection{Stable and unstable fixed points}
-In the usual terms, $\varphi$ is a \emph{stable} fixed point and
-$-1/\varphi$ an \emph{unstable} one. Something is stable if a small push
-tends to bring it back to where it was rather than further away.
 
-\atsection{The size of the derivative decides}
-So here is a very useful fact: the stability of a fixed point is decided by
-whether the size of the derivative there is smaller or larger than $1$.
+\begin{definition}[Attracting and repelling]\label{def:attracting}
+A fixed point $x^*$ of $f$ is \emph{attracting} (or \emph{stable}) if there
+is an interval around $x^*$ such that every orbit starting in it converges
+to $x^*$. It is \emph{repelling} (or \emph{unstable}) if there is an
+interval around $x^*$ that every orbit starting in it, other than the
+constant one, eventually leaves.
+\end{definition}
 
-\begin{quote}
-\textbf{Theorem (attracting and repelling fixed points).} Let $x^*$ be a
-fixed point of $f$ with $f'$ continuous near $x^*$. If $|f'(x^*)| < 1$, then
-for every starting value close enough to $x^*$ the iterates
-$x_{n+1} = f(x_n)$ converge to $x^*$, the distance shrinking by a factor of
-about $|f'(x^*)|$ per step. If $|f'(x^*)| > 1$, every starting value
-$x_0 \neq x^*$ near $x^*$ is eventually pushed away.
-\end{quote}
+A marble at the bottom of a bowl is stable: a small push brings it back. A
+marble balanced on top of a dome is unstable: a small push sends it away.
+The stretch-factor picture predicts which case occurs from one number.
 
-The proof is the stretch-factor picture made exact. By the mean value
-theorem, $f(x) - x^* = f(x) - f(x^*) = f'(\xi)(x - x^*)$ for some $\xi$
-between $x$ and $x^*$. If $|f'| \le L < 1$ on an interval around $x^*$, each
-step multiplies the distance by at most $L$, so after $n$ steps it is at most
-$L^n |x_0 - x^*|$.
+\begin{theorem}[Derivative test for fixed points]\label{thm:stability}
+Let $x^*$ be a fixed point of $f$, with $f'$ continuous near $x^*$.
+\begin{enumerate}
+  \item If $|f'(x^*)| < 1$, then $x^*$ is attracting. Moreover, for every $L$
+    with $|f'(x^*)| < L < 1$ there is an interval around $x^*$ on which
+    $|x_n - x^*| \le L^n|x_0 - x^*|$.
+  \item If $|f'(x^*)| > 1$, then $x^*$ is repelling.
+\end{enumerate}
+\end{theorem}
 
-That is why the calculator always finds $\varphi$ and never its little
-brother. For $1 + 1/x$ almost every start converges to $\varphi$. The
-exceptions are $-1/\varphi$ itself and the starting values that eventually
-land on $0$, where $f$ is undefined: $-1, -\tfrac12, -\tfrac23, -\tfrac35,
-\dots$, which crowd in on $-1/\varphi$.
+For $1 + 1/x$, Theorem~\ref{thm:stability} with \eqref{eq:derivs} says
+$\varphi$ attracts and $-1/\varphi$ repels. That is why the calculator
+always finds $\varphi$ and never its little brother.
 
 \pgproblem{square-fixed-points}
 
+\subsection{Proof of the derivative test}\label{sec:stability-proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:stability}]
+(1) Since $f'$ is continuous and $|f'(x^*)| < L$, there is $\delta > 0$ with
+$|f'(x)| \le L$ for $|x - x^*| \le \delta$. Let $x$ be in that interval. By
+the mean value theorem,
+\begin{equation*}
+  f(x) - x^* = f(x) - f(x^*) = f'(\xi)(x - x^*)
+\end{equation*}
+for some $\xi$ between $x$ and $x^*$, so
+$|f(x) - x^*| \le L|x - x^*|$. In particular $f(x)$ is again within
+$\delta$ of $x^*$, and by induction every $x_n$ is, with
+$|x_n - x^*| \le L^n|x_0 - x^*| \to 0$.
+
+(2) Choose $\delta > 0$ and $K > 1$ with $|f'(x)| \ge K$ for
+$|x - x^*| \le \delta$. As long as $x_n$ stays in that interval, the same
+argument gives $|x_{n+1} - x^*| \ge K|x_n - x^*|$, so
+$|x_n - x^*| \ge K^n|x_0 - x^*|$. If $x_0 \ne x^*$ the right side
+eventually exceeds $\delta$, so the orbit leaves the interval.
+\end{proof}
+
+\begin{remark}[The borderline case]
+When $|f'(x^*)| = 1$ the test says nothing. $\sin x$ has the fixed point $0$
+with $\sin'(0) = 1$, and its orbits do converge to $0$, but very slowly:
+from $x_0 = 1$, after $1000$ steps the value is still about $0.055$. For
+$x + x^3$, also with derivative $1$ at its fixed point $0$, every orbit with
+$x_0 > 0$ runs away. A microscope that shows a stretch factor of exactly
+$1$ cannot decide; the next terms of the Taylor series must.
+\end{remark}
+
+\begin{remark}[Common mistake]
+Stability depends on the \emph{size} of $f'(x^*)$, not its sign. A negative
+derivative makes the orbit alternate around the fixed point (the cobweb
+spirals); whether it converges is decided by $|f'(x^*)|$ alone. Also, the
+test is about the derivative \emph{at the fixed point}: $1 + 1/x$ has
+$|f'(x)| > 1$ for $|x| < 1$, yet orbits that pass through that region still
+end at $\varphi$.
+\end{remark}
+
 \pgproblem{cosine-iteration}
 
-\section{What it all means}\label{sec:meaning}
+\subsection{Speed of convergence and Newton's method}\label{sec:newton}
+
+The proof shows more than convergence: near an attracting fixed point the
+error is multiplied by about $|f'(x^*)|$ per step. This is \emph{linear
+convergence}, a fixed number of correct digits gained per step. The smaller
+$|f'(x^*)|$, the faster; and $f'(x^*) = 0$ is best of all.
+
+\begin{proposition}[Superattracting fixed points]\label{prop:quadratic}
+If $f$ has a continuous second derivative near a fixed point $x^*$ and
+$f'(x^*) = 0$, then near $x^*$
+\begin{equation*}
+  |x_{n+1} - x^*| \le C\,|x_n - x^*|^2
+\end{equation*}
+for some constant $C$: the number of correct digits roughly doubles each
+step.
+\end{proposition}
+
+\begin{proof}
+Taylor's theorem with remainder at $x^*$ gives
+$f(x) = f(x^*) + f'(x^*)(x - x^*) + \tfrac12 f''(\xi)(x - x^*)^2$ for some
+$\xi$ between $x$ and $x^*$. With $f(x^*) = x^*$ and $f'(x^*) = 0$,
+$|f(x) - x^*| \le \tfrac12\max|f''|\,|x - x^*|^2$.
+\end{proof}
+
+Newton's method is designed to land in this case. To solve $g(x) = 0$ it
+iterates
+\begin{equation*}
+  N(x) = x - \frac{g(x)}{g'(x)} .
+\end{equation*}
+A root $r$ of $g$ with $g'(r) \ne 0$ is a fixed point of $N$, and
+$N'(x) = g(x)g''(x)/g'(x)^2$ vanishes at $r$.
+
+\begin{example}[Square roots]\label{ex:newton-sqrt}
+For $g(x) = x^2 - 2$, Newton's map is $N(x) = \frac{x}{2} + \frac1x$. From
+$x_0 = 1$:
+\begin{equation*}
+  1.5,\quad 1.41667,\quad 1.4142157,\quad 1.41421356237,
+\end{equation*}
+with errors about $0.086$, $0.0025$, $2.1\times 10^{-6}$ and
+$1.6\times 10^{-12}$: the exponent doubles each step. Compare $1 + 1/x$,
+which needs about $25$ steps to reach $\varphi$ to ten digits.
+\end{example}
+
+\section{What the infinite fraction equals}\label{sec:value}
 \atsection{A limit, or an algebraic object?}
 
-Should $\varphi$'s little brother count as a value of the infinite fraction?
-That is a choice. If the expression stands for a limiting process, every seed
-except $-1/\varphi$ itself (and the stray seeds that hit $0$) leads to
-$\varphi$, and putting the two on an equal footing seems silly.
+Should $-1/\varphi$ count as a value of \eqref{eq:cf}? That is a choice of
+meaning, and the analysis above makes the choice informed. If the
+expression stands for the limit of the iteration, every seed except
+$-1/\varphi$ itself and the stray seeds that reach $0$ leads to $\varphi$,
+and putting the two fixed points on an equal footing would be odd: one is
+the outcome of almost every experiment, the other of none that is not
+started exactly on it.
 
-\atsection{Like the roots of a polynomial}
-But if the kind of mathematics you are doing treats the expression as a
-purely algebraic object, like the roots of a polynomial, then it simply has
-two values, both legitimate.
+If instead the expression is treated as an algebraic object, defined only
+by the relation $x = 1 + 1/x$ it satisfies, then it has two values, as a
+polynomial has several roots, and both are equally legitimate.
 
+\begin{example}[A nested radical]\label{ex:radical}
+The expression $\sqrt{1 + \sqrt{1 + \sqrt{1 + \cdots}}}$ leads, by the same
+trick, to $x = \sqrt{1 + x}$, so $x^2 = x + 1$ again, now with the
+condition $x \ge 0$; only $\varphi$ survives. Read as the iteration of
+$g(x) = \sqrt{1 + x}$ from $x_0 = 1$: $1.414$, $1.554$, $1.598$, $1.612$,
+$1.616$, \dots\ The derivative $g'(\varphi) = 1/(2\sqrt{1 + \varphi}) =
+1/(2\varphi) \approx 0.309$ is positive and less than $1$, so the orbit
+staircases into $\varphi$ from below.
+\end{example}
+
+\begin{exercise}
+Give a meaning to $x = 2 + \cfrac{1}{2 + \cfrac{1}{2 + \cdots}}$ by
+iteration, find its value, and decide whether the other root of the
+equation is attracting or repelling.
+\begin{hint}
+Iterate $f(x) = 2 + 1/x$; its fixed points solve $x^2 = 2x + 1$.
+\end{hint}
+\begin{solution}
+The fixed points are $1 \pm \sqrt2$, that is $2.414$ and $-0.414$. Since
+$f'(x) = -1/x^2$, $|f'(1 + \sqrt2)| = 1/(3 + 2\sqrt2) \approx 0.172 < 1$
+(attracting) and $|f'(1 - \sqrt2)| = 1/(3 - 2\sqrt2) \approx 5.83 > 1$
+(repelling). As a limit, the fraction equals $1 + \sqrt2$.
+\end{solution}
+\end{exercise}
+
+\section{Graphs and transformations}\label{sec:compare}
 \atsection{Not better than graphs}
-The point of the chapter is not that the transformational view beats graphs.
-For picturing a whole function, mapping one line onto another is often
-clumsy and impractical compared with a graph.
 
-\atsection{Flex those conceptual muscles}
-The point is that it deserves a place in a first course, because it makes
-one's understanding of the derivative more flexible: the derivative is a
-local stretch factor, not only a slope.
+The two-line picture does not replace graphs. For seeing a whole function
+at once (where it increases, its maxima, its asymptotes), a graph is far
+clearer than a tangle of arrows between two lines. What the transformational
+view adds is flexibility: the derivative becomes a local stretch factor,
+not only a slope, and that reading makes some facts immediate. The chain
+rule is the product of successive stretches, the derivative of an inverse is
+the reciprocal stretch, and the stability of a fixed point is whether the
+local stretch shrinks or grows.
 
+\subsection{Beyond one dimension}\label{sec:higher}
 \atsection{Beyond the first year}
-And its real value lies in what comes after single-variable calculus. For a
-function from the plane to the plane there is no slope to draw, but the
-transformational picture survives intact: the derivative at a point is the
-linear map that the function looks like when you zoom in there, and a fixed
-point attracts its neighbours when that linear map shrinks everything near
+
+The real payoff comes after single-variable calculus. A function
+$F\colon\mathbb{R}^2\to\mathbb{R}^2$ has no slope, but it moves the plane,
+and under a microscope at a point $\vec p$ it looks like a \emph{linear}
+transformation of the plane: a $2\times 2$ matrix, the \emph{Jacobian}
+$DF(\vec p)$, so that $F(\vec p + \vec h) \approx F(\vec p) + DF(\vec p)\vec h$.
+This is Theorem~\ref{thm:local-linear} with the number $m$ replaced by a
+matrix. Lengths are no longer scaled by a single factor (the matrix may
+stretch one direction and squeeze another), and the area scale factor is
+the determinant of $DF(\vec p)$. The derivative test becomes: a fixed point
+attracts when every eigenvalue of the Jacobian there has size less than $1$.
+
+\begin{example}[A complex derivative]\label{ex:complex}
+The complex map $z\mapsto z^2$ has derivative $2z$. Near $z = 1 + i$ it acts
+like multiplication by $2(1 + i)$: a rotation by $45^\circ$ combined with a
+stretch by $|2(1 + i)| = 2\sqrt2 \approx 2.83$. A tiny square near $1 + i$
+comes out as a tiny square, turned and enlarged. No graph is needed to see
 it.
+\end{example}
+
+The linear algebra chapters of this collection develop exactly the
+language that statement needs: matrices as transformations, their
+composition, and determinants.
+
+\subsection{Applications}\label{sec:applications}
+
+\paragraph{Error propagation.} A measurement $x$ with a small error $\Delta x$
+gives $f(x)$ with error about $|f'(x)|\,\Delta x$: the stretch factor
+amplifies or damps errors. Measuring the side of a square as
+$10.0 \pm 0.1$~cm gives its area as $100 \pm 2$~cm$^2$, since $x^2$
+stretches the neighbourhood of $10$ by $20$.
+
+\paragraph{Numerical solvers.} Most equations are solved on a computer by
+iterating a map whose fixed point is the solution: Newton's method, the
+Babylonian square root, fixed-point forms of Kepler's equation. Their speed
+and reliability are governed by $|f'(x^*)|$, as in
+Section~\ref{sec:newton}.
+
+\paragraph{Population models.} The logistic map $x\mapsto rx(1 - x)$ models
+a population with limited resources. For $r = 2.5$ its fixed point $0.6$ has
+derivative $-0.5$ and attracts: the population settles. For $r = 3.2$ the
+fixed point $0.6875$ has derivative $-1.2$ and repels, and the population
+oscillates between two values instead (Exercise at the end of the chapter).
+
+\section{Summary}\label{sec:summary}
+
+\begin{itemize}
+  \item A function $f\colon\mathbb{R}\to\mathbb{R}$ can be drawn as a motion
+    of one number line onto another. The derivative $f'(a)$ is the factor by
+    which the motion stretches a tiny neighbourhood of $a$: $|f'(a)| > 1$
+    stretches, $|f'(a)| < 1$ squeezes, $f'(a) < 0$ flips, $f'(a) = 0$
+    crushes.
+  \item Precisely, $f(a + h) = f(a) + f'(a)h + r(h)$ with $r(h)/h \to 0$
+    (local linearity), and the chain rule multiplies stretch factors:
+    $(g\circ f)'(x) = g'(f(x))f'(x)$.
+  \item A fixed point solves $f(x^*) = x^*$; limits of iteration are fixed
+    points. It attracts when $|f'(x^*)| < 1$ and repels when
+    $|f'(x^*)| > 1$; the case $|f'(x^*)| = 1$ is undecided.
+  \item Near an attracting fixed point the error is multiplied by about
+    $f'(x^*)$ each step; $f'(x^*) = 0$ (Newton's method) doubles the
+    correct digits each step.
+  \item $1 + 1/(1 + 1/(1 + \cdots))$, read as a limit, is
+    $\varphi = (1 + \sqrt5)/2$: $|f'(\varphi)| = 1/\varphi^2 \approx 0.382$,
+    while the other root $-1/\varphi$ has $|f'| = \varphi^2 \approx 2.618$.
+  \item In several variables the stretch factor becomes a matrix, the
+    Jacobian, and the picture carries over where slopes do not.
+\end{itemize}
+
+\section*{Exercises}
+
+\subsection*{Basic}
+
+\begin{exercise}
+For $f(x) = x^3$, find the stretch factor of the interval $[1.9, 2.1]$ and
+compare it with $f'(2)$.
+\begin{solution}
+$f(1.9) = 6.859$ and $f(2.1) = 9.261$, so the factor is
+$2.402/0.2 = 12.01$, close to $f'(2) = 12$. (For $x^3$ the factor of a
+centred interval is $3a^2 + h^2$, here $12 + 0.01$.)
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+At which points does $f(x) = x^3 - 3x$ flip neighbourhoods, and where does
+it crush them to a point?
+\begin{solution}
+$f'(x) = 3x^2 - 3$ is negative for $-1 < x < 1$ (flips) and zero at
+$x = \pm 1$ (crushes). Elsewhere it keeps orientation.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Find the fixed points of $f(x) = x^2 - 2$ and classify each.
+\begin{solution}
+$x^2 - 2 = x$ gives $x = 2$ and $x = -1$. With $f'(x) = 2x$:
+$|f'(2)| = 4$ and $|f'(-1)| = 2$, so both repel.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Iterating $x\mapsto e^{-x}$ from any seed converges to the solution of
+$x = e^{-x}$, about $0.567$. Explain why with the derivative test, and say
+whether the iterates alternate.
+\begin{solution}
+The derivative $-e^{-x}$ equals $-x^* \approx -0.567$ at the fixed point
+(since $e^{-x^*} = x^*$). Its size is less than $1$, so the fixed point
+attracts, and the negative sign makes the iterates alternate above and below
+it.
+\end{solution}
+\end{exercise}
+
+\subsection*{Conceptual}
+
+\begin{exercise}
+Explain with stretch factors why a function with $f'(x) > 0$ everywhere on
+an interval is increasing there, and why $f'(a) = 0$ does not force a
+maximum or minimum at $a$ (consider $x^3$ at $0$).
+\begin{solution}
+A positive stretch factor near every point means every tiny interval keeps
+its orientation, so the image of a longer interval, made of tiny ones laid
+end to end, keeps its order too (formally, the mean value theorem). For
+$x^3$ at $0$ the neighbourhood is crushed, but small negative inputs still go
+to negative outputs and positive to positive: the order is kept even though
+the factor is $0$, so $0$ is neither a maximum nor a minimum.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+A $2$-cycle of $f$ is a pair $a \ne b$ with $f(a) = b$ and $f(b) = a$. Show
+that it attracts orbits of $f\circ f$ when $|f'(a)f'(b)| < 1$.
+\begin{hint}
+$a$ is a fixed point of $f\circ f$; use the chain rule.
+\end{hint}
+\begin{solution}
+$(f\circ f)(a) = f(b) = a$, so $a$ is a fixed point of $f\circ f$, and by
+\eqref{eq:chain} $(f\circ f)'(a) = f'(f(a))f'(a) = f'(b)f'(a)$. The
+derivative test applied to $f\circ f$ gives the claim (the same for $b$).
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Why can't a continuous map $f$ have two attracting fixed points with no
+other fixed point between them, if $f$ is differentiable?
+\begin{hint}
+Look at the sign of $f(x) - x$ just to the right of the first fixed point
+and just to the left of the second.
+\end{hint}
+\begin{solution}
+Let $p < q$ be attracting with no fixed point between. At an attracting
+fixed point $|f'| < 1$, so $f'(p) - 1 < 0$ and $g(x) = f(x) - x$ has
+$g'(p) < 0$: $g$ is negative just right of $p$. Likewise $g'(q) < 0$, so
+$g$ is positive just left of $q$. By the intermediate value theorem $g$ has
+a zero between them, a fixed point, contradicting the assumption. Between
+two attracting fixed points there is always another one (typically a
+repelling one).
+\end{solution}
+\end{exercise}
+
+\subsection*{Challenge}
+
+\begin{exercise}
+For the logistic map $f(x) = 3.2x(1 - x)$: find the nonzero fixed point,
+show it repels, and check numerically that orbits settle on a $2$-cycle
+$\{a, b\}$ with $a \approx 0.513$, $b \approx 0.799$. Is the cycle
+attracting?
+\begin{solution}
+$3.2(1 - x) = 1$ gives $x^* = 0.6875$, and $f'(x) = 3.2(1 - 2x)$ gives
+$f'(x^*) = -1.2$: repelling. Iterating from $0.5$ settles on $a = 0.5130$,
+$b = 0.7995$. By the previous Conceptual exercise the cycle attracts
+because $|f'(a)f'(b)| = |3.2(1 - 2a)\cdot 3.2(1 - 2b)| \approx 0.16 < 1$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Show that the orbit of $1 + 1/x$ from $x_0 = 1$ consists of ratios of
+consecutive Fibonacci numbers $F_{n+2}/F_{n+1}$ ($F_1 = F_2 = 1$), and use
+$x_n - \varphi \approx C(-1/\varphi^2)^n$ to estimate how many steps give
+$\varphi$ to $10$ correct digits.
+\begin{solution}
+If $x_n = F_{n+2}/F_{n+1}$ then
+$1 + 1/x_n = (F_{n+1} + F_{n+2})/F_{n+2} = F_{n+3}/F_{n+2}$, and
+$x_0 = 1 = F_2/F_1$. Each step multiplies the error by about $0.382$, i.e.
+gains $\log_{10}\varphi^2 \approx 0.418$ digits. Starting from an error of
+about $0.6$, ten digits need about $(10 - 0.2)/0.418 \approx 23$ steps; in fact $25$ steps bring the
+error below $5\times 10^{-11}$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+The derivative test gives a sufficient condition, not a necessary one. Let
+$f(x) = x - x^3$. Show that $0$ is an attracting fixed point although
+$f'(0) = 1$, and show that the orbit from a small $x_0 > 0$ satisfies
+$1/x_{n+1}^2 \approx 1/x_n^2 + 2$, so that $x_n \approx 1/\sqrt{2n}$ for large
+$n$. How does this compare with the speed of convergence at a fixed point
+with $|f'(x^*)| = 0.5$?
+\begin{hint}
+For $0 < x < 1$, $0 < x - x^3 < x$. For the speed, expand
+$(1 - x^2)^{-2} \approx 1 + 2x^2$.
+\end{hint}
+\begin{solution}
+For $0 < x < 1$ the next value lies in $(0, x)$, and for $-1 < x < 0$ in
+$(x, 0)$; so orbits from $(-1, 1)$ shrink in size monotonically, converge, and
+by Proposition~\ref{prop:limit-fixed} their limit is a fixed point, which can
+only be $0$. Next, $1/x_{n+1}^2 = x_n^{-2}(1 - x_n^2)^{-2} \approx
+x_n^{-2}(1 + 2x_n^2) = x_n^{-2} + 2$, so $1/x_n^2$ grows by about $2$ per step
+and $x_n \approx 1/\sqrt{2n}$: after $1000$ steps from $0.5$ the value is
+still about $0.022$. With $|f'(x^*)| = 0.5$ the error halves every step, so
+$1000$ steps would give an error near $2^{-1000}$: algebraic convergence
+against geometric.
+\end{solution}
+\end{exercise}
 
 \end{document}
