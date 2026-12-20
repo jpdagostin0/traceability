@@ -121,7 +121,7 @@ return function(scene)
   scene:section('Average each term on its own', { source = 1077 })
   local braces = m.VGroup()
   for i = 1, #NS do braces:add(m.Brace(si.groups[i], m.DOWN, { buff = m.SMALL_BUFF })) end
-  scene:play(m.LaggedStartMap(m.GrowFromCenter, braces))
+  scene:play(m.LaggedStartMap(m.GrowFromCenter, braces), m.FadeOut(soa))
   local diagrams = {}
   local results = {}
   local function show_individual_average(i, n, cn_tex)

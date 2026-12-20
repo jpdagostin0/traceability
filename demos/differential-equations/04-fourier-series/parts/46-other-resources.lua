@@ -15,7 +15,7 @@ return function(scene)
   thumbs:set_width(m.FRAME_WIDTH - 1)
   local names = { m.TexText('Mathologer'), m.TexText('The Coding Train') }
   for i = 1, 2 do
-    names[i]:scale(1.5):next_to(thumbs[i], m.UP)
+    names[i]:scale(1.2):next_to(thumbs[i], m.UP)
     thumbs[i]:add(names[i])
     scene:play(m.FadeInFromDown(names[i]), m.GrowFromCenter(thumbs[i]))
     scene:wait()

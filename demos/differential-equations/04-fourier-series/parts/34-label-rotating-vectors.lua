@@ -57,7 +57,7 @@ function P.run(scene)
   row:shift(m.DOWN * 0.5 + m.RIGHT * 0.25)
   local labels = row.labels
   labels:to_edge(m.UP, m.MED_SMALL_BUFF)
-  local freq_label = m.TexText('Frequencies:'):to_edge(m.LEFT, m.MED_SMALL_BUFF)
+  local freq_label = m.TexText('Frequencies:'):scale(0.75):to_edge(m.LEFT, m.SMALL_BUFF)
   freq_label:set_y(labels:get_y())
   m.VGroup(freq_label, labels):set_color(m.YELLOW)
   -- The row copies were placed before the shift: re-place them.
@@ -74,9 +74,9 @@ function P.run(scene)
   scene:add(rv, rc, row.dots, freq_label, labels)
 
   -- ask_about_labels
-  local formulas = m.TexText('Formulas:')
+  local formulas = m.TexText('Formulas:'):scale(0.75)
   formulas:next_to(rc, m.DOWN)
-  formulas:to_edge(m.LEFT, m.MED_SMALL_BUFF)
+  formulas:to_edge(m.LEFT, m.SMALL_BUFF)
   local q_marks = m.VGroup()
   for i = 1, 6 do q_marks:add(m.Tex('??'):next_to(rc[i].center_point + m.DOWN * 0.6, m.DOWN)) end
   formulas:set_y(q_marks:get_y())

@@ -62,6 +62,12 @@ function P.setup(scene, opts)
   plusses:add(m.Tex('+'):scale(0.7):move_to((ordered[#ordered]:get_right() + rdots:get_left()) / 2))
   local ft_eq = m.Tex('f({\\textcolor{' .. C.PINK .. '}{t}})', '=')
   ft_eq:next_to(ldots, m.LEFT)
+  -- Keep the whole sum on screen.
+  local sum = m.VGroup(ft_eq, ldots, terms, plusses, rdots)
+  if sum:get_width() > m.FRAME_WIDTH - 0.6 then
+    sum:set_width(m.FRAME_WIDTH - 0.6)
+    sum:set_x(0)
+  end
   scene:add(terms, plusses, ldots, rdots, ft_eq)
   fc.terms, fc.plusses, fc.ft_eq = terms, plusses, ft_eq
   fc.path_fn = IO.path_function(fc.path_points)
