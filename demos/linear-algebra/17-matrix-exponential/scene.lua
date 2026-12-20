@@ -25,11 +25,11 @@ for _, part in ipairs({
   '19-schroedingers-equation-intro', '20-one-dimensional-case', '21-graph-of-exponential',
   '22-compound-interest-population-and-epidemic', '23-simple-derivative-of-exp', '24-many-solutions',
   '25-solutions-to-matrix-equation', '26-exp-rot-matrix-computation', '27-two-views-and-rotating-by-pi',
-  '28-complex-equation', '29-rotations-in-other-settings',
+  '28-complex-equation', '29-rotations-in-other-settings', '30-schrodinger-sum', '31-basic-vector-field-idea',
 }) do
   require('parts.' .. part)(scene)
 end
 
-scene:sync(1269)
+scene:sync(1425)
 
 scene:install()

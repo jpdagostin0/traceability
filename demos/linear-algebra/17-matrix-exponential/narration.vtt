@@ -530,3 +530,60 @@ often it's a plane in some high dimensional space that we can't visualize, then 
 
 21:04.510 --> 21:07.280
 generates all other rotations in that same plane.
+
+21:09.100 --> 21:13.240
+One of the more complicated variations on this same theme is Schrodinger's equation.
+
+21:13.840 --> 21:18.780
+It's not just that this has the derivative of a state equals some matrix times that state form.
+
+21:19.020 --> 21:25.880
+The nature of the relevant matrix here is such that the equation also describes a kind of rotation, though in many applications of
+
+21:25.880 --> 21:28.596
+Schrodinger's equation it'll be a rotation in a kind of function space.
+
+21:30.520 --> 21:34.800
+It's a little more involved though because typically there's a combination of many different rotations.
+
+21:35.220 --> 21:43.047
+It takes time to really dig into this equation and I would love to do that in a later chapter, but right now I cannot help but at least allude to the fact that this
+
+21:44.073 --> 21:53.520
+imaginary unit i that sits so impishly in such a fundamental equation for all of the universe is playing basically the same role as the matrix from our Romeo-Juliet example.
+
+21:54.160 --> 22:03.226
+What this i communicates is that the rate of change of a certain state is, in a sense, perpendicular to that state, and hence that the way things
+
+22:03.226 --> 22:07.040
+have to evolve over time will involve a kind of oscillation.
+
+22:11.120 --> 22:14.480
+But matrix exponentiation can do so much more than just rotation.
+
+22:15.020 --> 22:19.040
+You can always visualize these sorts of differential equations using a vector field.
+
+22:20.240 --> 22:29.604
+The idea is that this equation tells us the velocity of a state is entirely determined by its position, so what we do is go to every point in the space and draw a little
+
+22:29.604 --> 22:34.480
+vector indicating what the velocity of a state must be if it passes through that point.
+
+22:35.340 --> 22:41.400
+For our type of equation, this means that we go to each point v in space and we attach the vector M times v.
+
+22:54.020 --> 23:04.407
+To intuitively understand how any given initial condition will evolve, you let it flow along this field with a velocity always matching whatever vector it's sitting on at any given point in time.
+
+23:05.910 --> 23:15.956
+So if the claim is that solutions to this equation look like e to the Mt times some initial condition, it means you can visualize what the matrix e to the Mt does by
+
+23:15.956 --> 23:19.117
+letting every possible initial condition flow along this field for t units of time.
+
+23:25.130 --> 23:32.230
+The transition from start to finish is described by whatever matrix pops out from the computation for e to the Mt.
+
+23:33.590 --> 23:44.390
+In our main example with the 90 degree rotation matrix, the vector field looks like this, and as we saw e to the Mt describes rotation in that case, which lines up with flow along this field.
