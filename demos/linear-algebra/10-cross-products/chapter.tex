@@ -23,20 +23,18 @@
 \maketitle
 
 The dot product of Chapter~9 turns two vectors into a number that measures
-how much they point the same way. The cross product measures the opposite
-thing: how far apart their directions are, in the form of the area of the
-parallelogram they span. In the plane this is again a number, a signed area.
-In three-dimensional space something special happens: the area, together
-with the direction perpendicular to the parallelogram, makes a \emph{vector},
-and that vector is the cross product. It is an operation that only makes
-full sense in three dimensions, and it is used constantly in geometry and
-physics: normals to planes, areas of triangles in space, torque, angular
-velocity, the force on a moving charge.
+how much they point the same way. The cross product measures how far they
+are from pointing the same way, through the area of the parallelogram they
+span. In the plane this is again a number, a signed area. In
+three-dimensional space the area, together with the direction perpendicular
+to the parallelogram, makes a \emph{vector}, and that vector is the cross
+product. It only makes full sense in three dimensions, and geometry and
+physics use it constantly: normals to planes, areas of triangles in space,
+torque, angular velocity, the force on a moving charge.
 
-This chapter gives the standard treatment: the geometric definition, the
-formulas, and proofs that the two agree. The next chapter explains
-\emph{why} the computation produces the geometry, through the duality of
-Chapter~9.
+This chapter gives the geometric definition and the coordinate formula, and
+proves that they agree. The next chapter explains \emph{why} the computation
+produces the geometry, through the duality of Chapter~9.
 
 \section{The cross product in the plane}\label{sec:plane}
 
@@ -75,7 +73,7 @@ on the right of $\vec w$, negative when $\vec v$ is on the left
 Swapping the factors swaps which vector is on the right, so the
 two-dimensional cross product is \emph{antisymmetric}:
 \begin{equation}\label{eq:anti2}
-  \vec w\times\vec v = -\,\vec v\times\vec w .
+  \vec w\times\vec v = -\vec v\times\vec w .
 \end{equation}
 The sign convention is anchored by the basis: $\hat\imath\times\hat\jmath =
 +1$, the unit square traversed in the positive (counterclockwise) sense.
@@ -100,8 +98,8 @@ $\vec v\times\vec w = -7$ (Figure~\ref{fig:seven}).
 \subsection{Computing it with a determinant}\label{sec:det2}
 \atsection{How do you compute this?}
 
-Being told the area is not a method. The determinant of Chapter~6 supplies
-one.
+Knowing that the answer is an area does not say how to compute it. The
+determinant of Chapter~6 does.
 
 \begin{theorem}[Determinant formula]\label{thm:det2}
 For $\vec v = (v_1, v_2)$ and $\vec w = (w_1, w_2)$,
@@ -179,7 +177,7 @@ $\|\vec w\|\sin\theta$. (4) follows from (3), or from Chapter~6: the
 determinant vanishes exactly for dependent columns.
 \end{proof}
 
-Property (3) says that, for given lengths, the product is largest in size
+Property (3) says that, for given lengths, the product is largest in absolute value
 when the vectors are perpendicular ($\sin\theta = 1$) and shrinks to $0$ as
 they line up, since a parallelogram with nearly parallel sides is thin. The
 perpendicular vectors $(2, 2)$ and $(2, -2)$ give $2\cdot(-2) - 2\cdot 2 =
@@ -213,8 +211,8 @@ with zero area.
 \subsection{A vector, not a number}\label{sec:vector}
 \atsection{Technically not the cross product}
 
-The planar operation is good mathematics, but it is not what is usually
-meant by ``the cross product''. The genuine cross product takes two vectors
+The planar operation is useful, but it is not what is usually meant by
+``the cross product''. The cross product proper takes two vectors
 of three-dimensional space and returns a third vector of space. Compare the
 dot product, which works in any dimension and always returns a number:
 $(4, 7)\cdot(2, 5) = 43$ and $(3, 8, 1, 6, 2)\cdot(5, 0, 7, 4, 9) = 64$. The
@@ -264,13 +262,15 @@ For vectors $\vec v, \vec w$ of $\mathbb{R}^3$, the \emph{cross product}
 $\vec v\times\vec w$ is the vector
 \begin{enumerate}
   \item whose length is the area of the parallelogram spanned by $\vec v$
-    and $\vec w$, $\|\vec v\|\,\|\vec w\|\sin\theta$;
+    and $\vec w$, that is $\|\vec v\|\,\|\vec w\|\sin\theta$ with
+    $\theta$ the angle between them;
   \item which is perpendicular to both $\vec v$ and $\vec w$;
   \item which points so that $(\vec v, \vec w, \vec v\times\vec w)$ is
     right-handed.
 \end{enumerate}
-If $\vec v$ and $\vec w$ are parallel, the area is $0$ and
-$\vec v\times\vec w = \vec 0$.
+If $\vec v$ and $\vec w$ are parallel (in particular if one of them is
+$\vec 0$), the area is $0$ and $\vec v\times\vec w = \vec 0$; conditions
+2 and 3 only apply otherwise.
 \end{definition}
 
 Swapping the factors turns the hand over, so again
@@ -418,7 +418,8 @@ works for $\vec w$.
 \end{proof}
 
 \begin{lemma}[Lagrange's identity]\label{lem:lagrange}
-$\|\vec c\|^2 = \|\vec v\|^2\|\vec w\|^2 - (\vec v\cdot\vec w)^2$, and hence
+$\|\vec c\|^2 = \|\vec v\|^2\|\vec w\|^2 - (\vec v\cdot\vec w)^2$. Hence,
+for nonzero $\vec v, \vec w$ at angle $\theta$,
 $\|\vec c\| = \|\vec v\|\,\|\vec w\|\sin\theta$.
 \end{lemma}
 
@@ -428,8 +429,9 @@ $(v_iw_j - v_jw_i)^2$ over the three pairs $i < j$. The right side is
 $\sum_i v_i^2\sum_j w_j^2 - \bigl(\sum_i v_iw_i\bigr)^2$; the terms with
 $i = j$ cancel, and for each pair $i < j$ what remains is
 $v_i^2w_j^2 + v_j^2w_i^2 - 2v_iw_iv_jw_j = (v_iw_j - v_jw_i)^2$. Finally
-$\|\vec v\|^2\|\vec w\|^2 - (\vec v\cdot\vec w)^2 = \|\vec v\|^2\|\vec
-w\|^2(1 - \cos^2\theta)$ by Chapter~9.
+$\|\vec v\|^2\|\vec w\|^2 - (\vec v\cdot\vec w)^2 =
+\|\vec v\|^2\|\vec w\|^2(1 - \cos^2\theta)$ by Chapter~9, and
+$\sin\theta \ge 0$ for $0 \le \theta \le \pi$.
 \end{proof}
 
 For Example~\ref{ex:formula}: $14\cdot 77 - 32^2 = 1078 - 1024 = 54$, the
@@ -440,7 +442,8 @@ The vector $\vec c$ of \eqref{eq:formula} is $\vec v\times\vec w$.
 \end{theorem}
 
 \begin{proof}
-If $\vec v, \vec w$ are parallel, $\vec c = \vec 0$ by
+If $\vec v, \vec w$ are parallel (or one is $\vec 0$), then
+$\|\vec v\|^2\|\vec w\|^2 = (\vec v\cdot\vec w)^2$, so $\vec c = \vec 0$ by
 Lemma~\ref{lem:lagrange}. Otherwise Lemmas~\ref{lem:perp}
 and~\ref{lem:lagrange} give the right length and a direction perpendicular
 to the parallelogram, so $\vec c$ is one of the two candidates. For the
@@ -462,7 +465,7 @@ For vectors $\vec u, \vec v, \vec w$ of space and a scalar $c$:
   \item $(c\vec v)\times\vec w = c\,(\vec v\times\vec w)$ and
     $\vec u\times(\vec v + \vec w) = \vec u\times\vec v + \vec u\times\vec w$;
   \item $\vec v\times\vec w = \vec 0$ exactly when $\vec v$, $\vec w$ are
-    parallel;
+    parallel (or one is $\vec 0$);
   \item (triple product) $\vec u\cdot(\vec v\times\vec w) = \det\begin{bmatrix}
     \vec u & \vec v & \vec w\end{bmatrix}$, the signed volume of the
     parallelepiped spanned by $\vec u, \vec v, \vec w$.
@@ -472,13 +475,15 @@ For vectors $\vec u, \vec v, \vec w$ of space and a scalar $c$:
 \begin{proof}
 (1)--(2) can be read off \eqref{eq:formula}: each coordinate is a $2\times 2$
 determinant of $\vec v$ and $\vec w$, which is antisymmetric and linear in
-each. (3) is Lemma~\ref{lem:lagrange} with $\sin\theta = 0$. (4) Expanding
+each. (3) By Lemma~\ref{lem:lagrange}, $\vec v\times\vec w = \vec 0$ exactly
+when $|\vec v\cdot\vec w| = \|\vec v\|\,\|\vec w\|$, the equality case of
+Cauchy--Schwarz (Chapter~9). (4) Expanding
 $\det[\vec u\ \vec v\ \vec w]$ along its first column gives
 $u_1(v_2w_3 - v_3w_2) - u_2(v_1w_3 - v_3w_1) + u_3(v_1w_2 - v_2w_1)$, which is
 $\vec u\cdot\vec c$.
 \end{proof}
 
-Geometrically, (4) says: the volume of a slanted box is its base area
+Geometrically, (4) says that the volume of a slanted box is its base area
 $\|\vec v\times\vec w\|$ times its height, the component of $\vec u$ along
 the base's normal. Three vectors lie in one plane exactly when the triple
 product vanishes.
@@ -565,7 +570,7 @@ uniform field.
 \section{Looking ahead}\label{sec:ahead}
 \atsection{Remember duality?}
 
-The determinant trick \eqref{eq:trick} works for a reason. Chapter~9 showed
+The determinant trick \eqref{eq:trick} is no accident. Chapter~9 showed
 that every linear map from space to the number line is the dot product with
 some vector, its dual. The map $\vec x\mapsto\det[\vec x\ \vec v\ \vec w]$,
 the signed volume of the box spanned by $\vec x$, $\vec v$ and $\vec w$, is
@@ -645,8 +650,9 @@ plane spanned by $\vec v$ and $\vec w$.
 \begin{solution}
 $\vec v\times\vec w$ is perpendicular to that plane. A vector perpendicular to
 it (as $\vec v\times(\vec v\times\vec w)$ is) lies in the plane perpendicular
-to $\vec v\times\vec w$, which is the plane of $\vec v$ and $\vec w$ (when
-they are not parallel).
+to $\vec v\times\vec w$, which is the plane of $\vec v$ and $\vec w$. (If
+$\vec v$ and $\vec w$ are parallel, $\vec v\times\vec w = \vec 0$ and the
+result is $\vec 0$, which lies in every plane through the origin.)
 \end{solution}
 \end{exercise}
 
