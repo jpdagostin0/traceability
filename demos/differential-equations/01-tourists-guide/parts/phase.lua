@@ -68,6 +68,19 @@ function P.field_func(plane, cfg)
   end
 end
 
+--- The same field in plain coordinates scaled by the plane's units
+--- (cheaper: for stream lines and flows that run many steps).
+function P.fast_field_func(cfg, mu, xu, yu)
+  cfg = cfg or P.BIG
+  xu, yu = xu or 1, yu or 1
+  local k = math.sqrt(cfg.gravity / cfg.length)
+  mu = mu or cfg.damping or 0.1
+  return function(p)
+    local x, y = p[1] / xu, p[2] / yu
+    return m.vec(y * xu, (-k * math.sin(x) - mu * y) * yu, 0)
+  end
+end
+
 --- A driver of the state (theta, omega): `track()` holds it at the two
 --- trackers; `flow(cfg, T)` lets the pendulum's physics carry it from the
 --- current state. `get(t)` reads it at scene time t (the drawn time).

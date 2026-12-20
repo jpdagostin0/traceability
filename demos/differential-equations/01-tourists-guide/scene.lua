@@ -18,12 +18,14 @@ for _, part in ipairs({
   '03-ode-vs-pde-in-frames', '04-show-gravity-acceleration', '05-simple-projectile-equation',
   '06-universal-gravity', '07-define-ode', '08-introduce-pendulum', '09-analyze-pendulum-force',
   '10-simple-dampened-pendulum', '11-really-hard-to-solve', '12-reason-for-solution',
-  '13-set-aside-seeking-solution', '14-visualize-states',
+  '13-set-aside-seeking-solution', '14-visualize-states', '15-introduce-vector-field',
+  '16-breaking-second-order', '17-show-pendulum-phase-flow', '18-show-high-velocity-case',
+  '19-tweak-mu', '20-from-ode-to-vector-field',
 }) do
   require('parts.' .. part)(scene)
 end
 
 -- Partial port: the video continues past here.
-scene:sync(805)
+scene:sync(1042)
 
 scene:install()

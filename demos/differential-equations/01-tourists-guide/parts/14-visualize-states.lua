@@ -242,6 +242,6 @@ return function(scene)
   local seg2 = driver:flow(30)
   scene:remove(sub_traj)
   scene:add(P.trajectory(scene, plane, seg2, { stroke_width = 3 }))
-  scene:wait(20)
+  scene:wait(16)
   state.pendulum:unfollow(scene)
 end

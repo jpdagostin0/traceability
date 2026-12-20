@@ -127,5 +127,20 @@ function C.dashed_curve(pts, num_dashes, opts)
   return g
 end
 
+--- The scene's current mobjects, to `resume` after a cutaway.
+function C.stash(scene)
+  local saved = {}
+  for i, mob in ipairs(scene.mobjects) do saved[i] = mob end
+  return saved
+end
+
+--- Clears the scene and puts `saved` back as it was.
+function C.resume(scene, saved)
+  scene:clear()
+  scene.mobjects = {}
+  for i, mob in ipairs(saved) do scene.mobjects[i] = mob end
+  scene:add()
+end
+
 C.PI = PI
 return C

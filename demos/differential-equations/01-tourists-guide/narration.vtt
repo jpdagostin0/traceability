@@ -320,3 +320,99 @@ Since we're modeling this as losing some of its energy to air resistance, this t
 
 13:22.850 --> 13:29.110
 Our point is, in a sense, attracted to the origin, where theta and theta dot both equal 0.
+
+13:32.850 --> 13:39.683
+With this space, we can visualize a differential equation as a vector field.
+
+13:40.650 --> 13:42.477
+Here, let me show you what I mean.
+
+13:42.687 --> 13:46.537
+The pendulum state is a vector, theta, theta dot.
+
+13:47.212 --> 13:51.887
+Maybe you think of that as an arrow from the origin, or maybe you think of it as a point.
+
+13:52.437 --> 13:56.500
+What matters is that it has two coordinates, each a function of time.
+
+13:57.170 --> 14:06.230
+Taking the derivative of that vector gives you its rate of change, the direction and speed that it will tend to move in this diagram.
+
+14:07.170 --> 14:14.470
+That derivative is a new vector, theta dot theta double dot, which we visualize as being attached to the relevant point in space.
+
+14:17.290 --> 14:19.340
+Take a moment to interpret what this is saying.
+
+14:19.870 --> 14:25.730
+The first component for this rate of change vector is theta dot, which is also a coordinate in our space.
+
+14:26.290 --> 14:34.970
+The higher up we are in the diagram, the more the point tends to move to the right, and the lower we are, the more it tends to move to the left.
+
+14:37.830 --> 14:45.850
+The vertical component is theta double dot, which our differential equation lets us rewrite entirely in terms of theta and theta dot itself.
+
+14:46.450 --> 14:54.500
+In other words, the first derivative of our state vector is some function of that vector itself, with most of the intricacy tied up in that second coordinate.
+
+14:54.790 --> 15:00.770
+Doing the same at all points of this space will show how that state tends to change from any position.
+
+15:01.770 --> 15:09.150
+As is typical with vector fields, we artificially scale down the vectors when we draw them to prevent clutter, but use color to loosely indicate magnitude.
+
+15:10.450 --> 15:17.030
+Notice we've effectively broken up a single second-order equation into a system of two first-order equations.
+
+15:17.730 --> 15:27.500
+You might even give theta dot a different name, to emphasize that we're really thinking of two separate values, intertwined via this mutual effect they have on one another's rate of change.
+
+15:28.090 --> 15:30.890
+This is a common trick in the study of differential equations.
+
+15:31.350 --> 15:38.500
+Instead of thinking about higher order changes of a single value, we often prefer to think of the first derivative of vector values.
+
+15:39.450 --> 15:44.270
+In this form, we have a wonderful visual way to think about what solving the equation means.
+
+15:44.710 --> 15:51.909
+As our system evolves from some initial state, our point in this space will move along some trajectory in such a
+
+15:51.909 --> 15:57.630
+way that at every moment, the velocity of that point matches the vector from this field.
+
+15:58.290 --> 16:09.630
+And again, keep in mind, this velocity is not the same thing as the physical velocity of the pendulum, it's a more abstract rate of change, encoding the rates of change for both theta and theta dot.
+
+16:10.730 --> 16:19.890
+You might find it fun to pause for a moment and think through what exactly some of these trajectory lines say about the possible ways the pendulum evolves from different starting conditions.
+
+16:22.930 --> 16:32.350
+For example, in regions where theta dot is quite high, the vectors guide the point to travel to the right quite a ways before settling down into an inward spiral.
+
+16:33.170 --> 16:41.990
+This corresponds to a pendulum with a high enough initial velocity that it fully rotates around several times before settling into a decaying back and forth.
+
+16:44.710 --> 16:46.270
+Having a little more fun?
+
+16:46.770 --> 16:56.500
+When I tweak this air resistance term, mu, say increasing it, you can immediately see how this will result in trajectories that spiral inward faster, which is to say the pendulum slows down faster.
+
+16:59.630 --> 17:06.990
+That's obvious when I call it the air resistance term, but imagine that you saw these equations out of context, not knowing that they described a pendulum.
+
+17:07.510 --> 17:16.090
+It's not obvious just looking at them that increasing this value of mu means the system as a whole tends towards some attracting state faster.
+
+17:16.890 --> 17:22.590
+So getting some software to draw these vector fields for you can be a great way to build an intuition for how they behave.
+
+17:23.430 --> 17:32.370
+What's wonderful is that any system of ordinary differential equations can be described by a vector field like this, so it's a very general way to get a feel for them.
+
+17:32.970 --> 17:35.500
+Usually, though, they have many more dimensions.
