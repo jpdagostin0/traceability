@@ -1,42 +1,47 @@
-% Adapted from 3Blue1Brown's "Visualizing the chain rule and product rule"
-% (Essence of Calculus, chapter 4; scenes in _2017/eoc/chapter4.py of
-% github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes
-% and narration.vtt is the video's captions retimed onto it.
-% CC BY-NC-SA 4.0, see demos/LICENSE.
+% Chapter text: a textbook chapter on the sum, product and chain rules,
+% read beside a port of 3Blue1Brown's "Visualizing the chain rule and product
+% rule" (Essence of Calculus, chapter 4; scenes in _2017/eoc/chapter4.py of
+% github.com/3b1b/videos). The scene (parts/) ports that file's scenes and
+% narration.vtt is the video's captions retimed onto it. The text, proofs,
+% examples and exercises are our own. CC BY-NC-SA 4.0, see demos/LICENSE.
 %
-% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}
-% where a section name repeats), so the reader scrolls it into view while the
-% scene plays that section. Figure times are scene seconds, checked against
-% real-GPU frames (`just chapter-check`).
+% Coarse video anchors: each (sub)section the video covers starts with
+% \atsection{<timeline section>}; sections the video does not cover (proofs,
+% the quotient rule, the exercise set) have none, and the reader skips them
+% while it follows the video. Figure times are scene seconds, checked
+% against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
+\usepackage{amsthm}
 
-\title{Visualizing the Chain Rule and Product Rule}
+\title{The Sum, Product and Chain Rules}
 \author{Essence of Calculus, Chapter 4}
 \date{}
 
 \begin{document}
 \maketitle
 
-\atsection{Opening quote}
-``Using the chain rule is like peeling an onion: you have to deal with each
-layer at a time, and if it is too big you will start crying,'' an anonymous
-professor once warned. This chapter gives pictures for the three rules that
-do most of the work of differentiation, the sum rule, the product rule and
-the chain rule, so that each layer can be peeled with a reason in mind.
+The derivatives of a handful of basic functions, $x^n$, $\sin x$, $\cos x$
+and $1/x$, were worked out in the previous chapter, each from a picture of
+a tiny nudge. Almost every function met in practice is assembled from such
+basic pieces. This chapter supplies the three rules that turn the derivatives
+of the pieces into the derivative of the whole: the \emph{sum rule}, the
+\emph{product rule} and the \emph{chain rule}. Each comes with a picture that
+makes it plausible and a proof from the definition of the derivative.
+Together with the quotient rule, which follows from them, they are enough to
+differentiate any function written with the usual operations.
 
-\section{Combining functions}\label{sec:combine}
+\section{Building functions from simple pieces}\label{sec:pieces}
 \atsection{Derivatives of simple functions}
 
-Chapter~3 found the derivatives of simple functions, $x^n$, $\sin x$ and
-$1/x$, each with a picture that explains where the formula comes from.
-
-\atsection{Modeling the world}
-The functions that model the world, though, are rarely that simple. They mix
-and adjust the simple ones. A spring that bounces and settles, for instance,
-might have length $2 + e^{-4t}\cos(20t)$ at time $t$: an oscillation
-$\cos(20t)$, damped by the decaying factor $e^{-4t}$, around a rest length of
-$2$.
+Functions that describe real things are rarely as simple as $x^3$ or
+$\sin x$. The length of a spring that is plucked and then settles might be
+\begin{equation*}
+  \ell(t) = 2 + e^{-4t}\cos(20t),
+\end{equation*}
+a rest length of $2$, plus an oscillation $\cos(20t)$ whose size is damped by
+the decaying factor $e^{-4t}$ (Figure~\ref{fig:spring}). Each ingredient is a
+basic function; what makes $\ell$ complicated is how they are combined.
 
 \begin{figure}
   \centering
@@ -46,28 +51,31 @@ $2$.
   \label{fig:spring}
 \end{figure}
 
-\atsection{Combining functions}
-So the next step is to differentiate combinations of functions. As before,
-the goal is not a list of formulas to memorise but a picture for each rule
-that shows where it comes from.
-
+\subsection{Three ways to combine functions}\label{sec:combine}
 \atsection{Add, multiply, compose}
-There are essentially three ways to combine two functions: add them, multiply
-them, or put one inside the other, which is called \emph{composition}.
 
-\atsection{Subtraction and division}
-Subtraction is nothing new: $g - h$ is $g + (-1)\cdot h$, a sum with a
-product by a constant.
+Two functions $g$ and $h$ can be combined into a new function in essentially
+three ways.
 
-\atsection{Division}
-Division is nothing new either: $g/h$ is $g \cdot (1/h)$, the product of $g$
-with the composition of $h$ and the function $1/x$, whose derivative
-Chapter~3 found.
+\begin{definition}[Sum, product, composition]\label{def:combine}
+Let $g$ and $h$ be functions of a real variable.
+\begin{itemize}
+  \item Their \emph{sum} is the function $g + h$ with $(g + h)(x) = g(x) + h(x)$.
+  \item Their \emph{product} is the function $gh$ with $(gh)(x) = g(x)\,h(x)$.
+  \item The \emph{composition} of $g$ with $h$ is the function $g \circ h$
+    with $(g\circ h)(x) = g\bigl(h(x)\bigr)$, defined wherever $h(x)$ lies in
+    the domain of $g$. We call $h$ the \emph{inner} function and $g$ the
+    \emph{outer} function.
+\end{itemize}
+\end{definition}
 
-\atsection{A monstrous expression}
-Most functions you meet are built by layering these three kinds of
-combination, and there is no limit to how monstrous the result can get:
-think of something like $e^{\sin x}\cos\bigl(\frac{1}{x^3} + x^3\bigr)$.
+The other familiar operations reduce to these three. A difference is a sum
+with a product by a constant, $g - h = g + (-1)\cdot h$. A quotient is a
+product with a composition, $g/h = g\cdot r\circ h$, where $r(y) = 1/y$ is
+the reciprocal function, whose derivative $-1/y^2$ we already know. So once we
+know how derivatives behave under sums, products and compositions, every
+expression built from basic functions can be differentiated, no matter how
+deeply its operations are nested (Figure~\ref{fig:monster}).
 
 \begin{figure}
   \centering
@@ -79,66 +87,83 @@ think of something like $e^{\sin x}\cos\bigl(\frac{1}{x^3} + x^3\bigr)$.
   \label{fig:monster}
 \end{figure}
 
+\subsection{Reading the structure of an expression}\label{sec:structure}
 \atsection{Peel through the layers}
-But if you know how derivatives behave under each of the three combinations,
-you can peel through the layers of any such expression one step at a time.
 
-\textbf{Worked example.} Peel $x^2\sin(x^3)$. The outermost layer is a
-product of $x^2$ and $\sin(x^3)$, so the product rule applies first. One of
-its factors, $\sin(x^3)$, is a composition, so inside the product rule the
-chain rule is needed:
-\begin{equation*}
-  \frac{d}{dx}\,x^2\sin(x^3) = x^2 \cdot \cos(x^3)\,3x^2 + \sin(x^3)\cdot 2x .
-\end{equation*}
-At $x = 1$ this is $3\cos 1 + 2\sin 1 \approx 3.304$, and a nudge of
-$0.0001$ changes the function by $0.0003304$, as predicted. Each layer
-contributes one rule; the order is read from the outside in.
+To differentiate a complicated expression, first decide which operation was
+applied \emph{last} when the expression is evaluated. That outermost operation
+decides which rule to use first; the rule then asks for derivatives of
+smaller pieces, which are handled the same way.
 
-\atsection{Sum, product, composition}
-So the questions are: if the derivatives of two functions are known, what is
-the derivative of their sum, of their product, and of their composition?
+\begin{example}\label{ex:structure}
+Consider $F(x) = e^{\sin x}\cos\bigl(\tfrac{1}{x^3} + x^3\bigr)$. To evaluate
+it at a number you would compute $e^{\sin x}$ and
+$\cos\bigl(\frac{1}{x^3} + x^3\bigr)$ separately and multiply them at the
+end, so $F$ is a \emph{product}. Its first factor is a composition (outer
+$e^y$, inner $\sin x$). Its second factor is also a composition (outer
+$\cos y$, inner $\frac{1}{x^3} + x^3$), and that inner function is a sum. The
+derivative of $F$ will need the product rule once, the chain rule twice and
+the sum rule once, applied from the outside in.
+\end{example}
+
+\subsection{Notation}\label{sec:notation}
+
+We recall the definition of the derivative and fix notation.
+
+\begin{definition}[Derivative]\label{def:derivative}
+A function $f$ is \emph{differentiable} at $x$ if the limit
+\begin{equation}\label{eq:derivative}
+  f'(x) = \lim_{\Delta x\to 0} \frac{f(x + \Delta x) - f(x)}{\Delta x}
+\end{equation}
+exists. The number $f'(x)$ is the \emph{derivative} of $f$ at $x$.
+\end{definition}
+
+If $y = f(x)$, the derivative is also written $\dfrac{dy}{dx}$,
+$\dfrac{df}{dx}$ or $\dfrac{d}{dx}f(x)$ (Leibniz's notation). In the
+nudge language of the earlier chapters, a small change $dx$ in the input
+produces a change
+\begin{equation}\label{eq:differential}
+  df \approx f'(x)\,dx
+\end{equation}
+in the output, with an error that is small even compared with $dx$. The
+pictures in this chapter all work with \eqref{eq:differential}: they find
+$df$ for a combined function as a multiple of $dx$, and that multiple is the
+derivative. The proofs work with \eqref{eq:derivative}.
 
 \section{The sum rule}\label{sec:sum}
 \atsection{The sum rule}
 
-The sum is the easiest case:
-\begin{quote}
-\textbf{Sum rule.} The derivative of a sum of two functions is the sum of
-their derivatives,
+\begin{theorem}[Sum rule]\label{thm:sum}
+If $g$ and $h$ are differentiable at $x$, then so is $g + h$, and
 \begin{equation}\label{eq:sum}
-  \frac{d}{dx}\bigl(g(x) + h(x)\bigr) = \frac{dg}{dx} + \frac{dh}{dx} .
+  \frac{d}{dx}\bigl(g(x) + h(x)\bigr) = g'(x) + h'(x).
 \end{equation}
-\end{quote}
+\end{theorem}
 
-\atsection{Thinking it through}
-Even so, it pays to work through what this means in terms of nudges, because
-the product and the composition will need exactly the same kind of thinking
-and their answers are not so obvious.
-
-\atsection{f(x) = sin(x) + x squared}
-Take $f(x) = \sin(x) + x^2$. For each input, $f$ adds the values of $\sin x$
-and $x^2$ at that input.
-
-\atsection{Stacking at x = 0.5}
-Picture it at $x = 0.5$. The height of the sine graph there is a vertical
-bar of length $\sin(0.5) \approx 0.479$; the height of the parabola is a
-slightly shorter bar, $(0.5)^2 = 0.25$. The value of $f$ is the length you get
-by stacking one bar on the other, about $0.729$.
-
-\atsection{Nudge to 0.5 + dx}
-For the derivative, nudge the input to $0.5 + dx$ (the scene uses $dx =
-0.05$).
-
-\atsection{The change df}
-The difference between the values of $f$ at the two inputs is $df$.
-
-\atsection{d sine plus d x squared}
-In the stacked picture it is clear that the change in total height is the
-change in the sine bar, $d(\sin x)$, plus the change in the parabola bar,
-$d(x^2)$:
+\begin{proof}
+The difference quotient of the sum is the sum of the difference quotients:
 \begin{equation*}
-  df = d(\sin x) + d(x^2) .
+  \frac{\bigl(g + h\bigr)(x + \Delta x) - \bigl(g + h\bigr)(x)}{\Delta x}
+  = \frac{g(x + \Delta x) - g(x)}{\Delta x} + \frac{h(x + \Delta x) - h(x)}{\Delta x}.
 \end{equation*}
+As $\Delta x \to 0$ the two terms on the right tend to $g'(x)$ and $h'(x)$,
+and the limit of a sum is the sum of the limits.
+\end{proof}
+
+\subsection{The picture: stacked heights}\label{sec:sum-picture}
+\atsection{f(x) = sin(x) + x squared}
+
+Take $f(x) = \sin x + x^2$. At $x = 0.5$, draw the value of $\sin x$ as a
+vertical bar of height $\sin 0.5 \approx 0.479$, and stack on top of it a bar
+of height $0.5^2 = 0.25$. The total height, about $0.729$, is $f(0.5)$. Now
+nudge the input to $0.5 + dx$. Each bar changes a little, and the stack
+changes by the sum of the two changes:
+\begin{equation*}
+  df = d(\sin x) + d(x^2) \approx \cos(x)\,dx + 2x\,dx.
+\end{equation*}
+Dividing by $dx$ gives $f'(x) = \cos x + 2x$ (Figure~\ref{fig:sum}). Nothing
+about the two bars interacts: that is why the sum rule is the easiest of the
+three.
 
 \begin{figure}
   \centering
@@ -149,65 +174,49 @@ $d(x^2)$:
   \label{fig:sum}
 \end{figure}
 
-\atsection{d sine is about cos(x) dx}
-The derivative of the sine is the cosine, and that statement has a concrete
-meaning here: the small change $d(\sin x)$ is about $\cos(x)\,dx$. It is
-proportional to the nudge $dx$, and the constant of proportionality is the
-cosine of the input we started from, $\cos(0.5) \approx 0.878$.
+\begin{example}\label{ex:sum-numbers}
+With $dx = 0.05$ at $x = 0.5$, the sine bar grows by
+$\sin 0.55 - \sin 0.5 \approx 0.0433$; the estimate $\cos(0.5)\,dx$ gives
+$0.0439$. The parabola bar grows by $0.55^2 - 0.25 = 0.0525$, against the
+estimate $2(0.5)(0.05) = 0.05$. The stack grows by about $0.0958$, and the
+sum rule predicts $f'(0.5)\,dx = (0.878 + 1)(0.05) \approx 0.0939$. The
+estimates improve as $dx$ shrinks; the derivative is exactly
+$f'(0.5) = \cos 0.5 + 1 \approx 1.878$.
+\end{example}
 
-\atsection{d of x squared is about 2x dx}
-Likewise, since the derivative of $x^2$ is $2x$, the parabola bar changes by
-about $2x\,dx$, here $2(0.5)\,dx = dx$.
+The sum rule extends to any finite number of terms by applying it
+repeatedly: $(g_1 + \dots + g_n)' = g_1' + \dots + g_n'$.
 
-\atsection{df over dx}
-Dividing by $dx$, the ratio of the change in the sum to the change in $x$ is
-\begin{equation*}
-  \frac{df}{dx} = \cos(x) + 2x ,
-\end{equation*}
-the sum of the derivatives of the parts.
-
-\textbf{Worked example.} At $x = 0.5$ with $dx = 0.05$: the sine bar grows by
-$\sin(0.55) - \sin(0.5) \approx 0.0433$ (predicted: $0.878 \cdot 0.05 \approx
-0.0439$) and the parabola bar by $0.55^2 - 0.25 = 0.0525$ (predicted:
-$0.05$). The derivative is $\cos(0.5) + 1 \approx 1.878$.
+\begin{exercise}
+Differentiate $q(x) = x^3 + \cos x$ and find the slope of its graph at
+$x = \pi/2$.
+\begin{solution}
+$q'(x) = 3x^2 - \sin x$, so $q'(\pi/2) = \frac{3\pi^2}{4} - 1 \approx
+6.402$.
+\end{solution}
+\end{exercise}
 
 \section{The product rule}\label{sec:product}
+
+\subsection{Products are different}\label{sec:products-differ}
 \atsection{Products are different}
 
-Products behave differently, and seeing why again means thinking in tiny
-nudges. The derivative of a product is \emph{not} the product of the
-derivatives.
+It is tempting to guess that the derivative of a product is the product of
+the derivatives. A single example shows that this is wrong. Take
+$g(x) = h(x) = x$: each factor has derivative $1$, so the guess predicts
+$\frac{d}{dx}(x\cdot x) = 1$, while in fact $\frac{d}{dx}x^2 = 2x$. The
+previous chapter's square already explained the $2x$: when both sides of a
+square of side $x$ grow by $dx$, the area gains \emph{two} thin strips, one
+along each side. The product rule is that picture for rectangles whose sides
+are any two functions.
 
-\atsection{Not graphs for products}
-Graphs are not much help here: the graph of $\sin(x)\,x^2$ does not visibly
-contain the graphs of its two factors.
-A quick test shows that the naive guess, the product of the derivatives,
-must be wrong. Take $x \cdot x = x^2$: each factor has derivative $1$, and
-the product of those is $1$, but the derivative of $x^2$ is $2x$. The square
-of Chapter~3 already showed why: growing both sides of a square adds two
-strips, one for each side, and the product rule will turn out to be exactly
-that picture for rectangles whose sides are any two functions.
-
+\subsection{The picture: a product as an area}\label{sec:product-picture}
 \atsection{A product as an area}
-At almost every level of mathematics, a product of two things is easiest to
-understand as an area. So set up a box whose sides are $\sin x$ and $x^2$.
-What does that mean? Since these are functions of $x$, think of the sides
-as adjustable: they depend on a number $x$ that you can slide freely up and
-down.
 
-\atsection{The top side changes as sin(x)}
-Watch the top side, whose length is $\sin x$. As $x$ increases from $0$ the
-side grows to length $1$ while the sine climbs to its peak at $\pi/2$, then
-it shrinks again as the sine comes back down. The other side, at the same
-time, always has length $x^2$.
-
-\atsection{f(x) is the area of the box}
-So $f(x) = \sin(x)\,x^2$ is the area of this box.
-
-
-\atsection{Nudge x by dx}
-For the derivative, ask how a tiny change $dx$ in $x$ changes this area: what
-is the resulting $df$?
+Let $f(x) = \sin(x)\,x^2$. Draw a rectangle of width $\sin x$ and height
+$x^2$; its area is $f(x)$. Both side lengths depend on $x$, so think of $x$
+as a dial: as it turns from $0$ towards $\pi/2$ the width grows to $1$, then
+shrinks again, while the height keeps growing (Figure~\ref{fig:box}).
 
 \begin{figure}
   \centering
@@ -218,24 +227,20 @@ is the resulting $df$?
   \label{fig:box}
 \end{figure}
 
-\atsection{The nudge changes both sides}
-The nudge changes the width by some small $d(\sin x)$ and the height by some
-small $d(x^2)$, so the box gains three pieces of new area.
-
-\atsection{The bottom strip, sin(x) d(x squared)}
-A thin rectangle along the bottom, whose area is its width, $\sin x$, times
-its thin height, $d(x^2)$.
-
-\atsection{The right strip, x squared d(sin(x))}
-A thin rectangle on the right side, whose area is its height, $x^2$, times
-its thin width, $d(\sin x)$.
-
-\atsection{Ignore the corner}
-And a small piece in the corner, of area $d(\sin x)\,d(x^2)$. This one we
-ignore: it is proportional to $(dx)^2$, and as we have seen before such
-terms are negligible as $dx \to 0$. So
+Nudge $x$ by $dx$. The width changes by $d(\sin x)$ and the height by
+$d(x^2)$, and the rectangle gains three pieces of area
+(Figure~\ref{fig:product}):
+\begin{itemize}
+  \item a strip along the bottom, of area $\sin(x)\,d(x^2)$;
+  \item a strip along the side, of area $x^2\,d(\sin x)$;
+  \item a small corner, of area $d(\sin x)\,d(x^2)$.
+\end{itemize}
+Both changes are roughly proportional to $dx$, so the corner is roughly
+proportional to $(dx)^2$. Divided by $dx$, it still tends to $0$, so it does
+not contribute to the derivative:
 \begin{equation}\label{eq:df-product}
-  df \approx \sin(x)\,d(x^2) + x^2\,d(\sin x) .
+  df \approx \sin(x)\,d(x^2) + x^2\,d(\sin x)
+     \approx \bigl(\sin(x)\cdot 2x + x^2\cos x\bigr)\,dx.
 \end{equation}
 
 \begin{figure}
@@ -248,32 +253,15 @@ terms are negligible as $dx \to 0$. So
   \label{fig:product}
 \end{figure}
 
-\atsection{Beefy changes, small in principle}
-The set-up is much like the square of Chapter~3. The picture uses beefy
-changes so that we can see them, but in principle $dx$ is very small, and
-so are $d(x^2)$ and $d(\sin x)$.
-
-\textbf{Worked example.} The scene's box sits at $x = 0.75$, where
-$\sin 0.75 \approx 0.6816$, and is nudged by $dx = 0.1$. The bottom strip
-has area $0.6816 \cdot (0.85^2 - 0.75^2) \approx 0.1091$, the side strip
-$0.5625 \cdot (\sin 0.85 - \sin 0.75) \approx 0.0392$, and the corner,
-$0.0111$, is still visible: the box grows by $0.1594$ in all. With $dx =
-0.01$ the strips are $0.0103$ and $0.0041$ and the corner has shrunk to
-$0.0001$, a share that keeps shrinking in proportion to $dx$.
-
-\atsection{Expand the derivative}
-Now use what we know about the two factors: $d(x^2) \approx 2x\,dx$ and
-$d(\sin x) \approx \cos(x)\,dx$.
-
-\at{452}
-Dividing by $dx$,
-\begin{equation*}
-  \frac{df}{dx} = \sin(x)\cdot 2x + x^2 \cos(x) ,
-\end{equation*}
-sine times the derivative of $x^2$, plus $x^2$ times the derivative of sine.
-At $x = 0.75$ this is $0.6816 \cdot 1.5 + 0.5625 \cdot 0.7317 \approx 1.434$,
-and for the small nudge above the two strips give $(0.0103 + 0.0041)/0.01
-\approx 1.439$, already close (with the corner included, $1.450$).
+\begin{example}\label{ex:box-numbers}
+At $x = 0.75$ with a visible nudge $dx = 0.1$: the bottom strip has area
+$\sin(0.75)\,(0.85^2 - 0.75^2) \approx 0.6816 \cdot 0.16 \approx 0.1091$, the
+side strip $0.5625\,(\sin 0.85 - \sin 0.75) \approx 0.0392$, and the corner
+$0.0111$. With $dx = 0.01$ the strips are about $0.0103$ and $0.0041$ and the
+corner only about $0.0001$: shrinking $dx$ tenfold shrank the strips tenfold
+but the corner a hundredfold. The derivative at $0.75$ is
+$\sin(0.75)\cdot 1.5 + 0.5625\cos(0.75) \approx 1.434$ (Figure~\ref{fig:product-rule}).
+\end{example}
 
 \begin{figure}
   \centering
@@ -284,34 +272,24 @@ and for the small nudge above the two strips give $(0.0103 + 0.0041)/0.01
   \label{fig:product-rule}
 \end{figure}
 
+\subsection{Statement}\label{sec:product-rule}
 \atsection{Any two functions g and h}
-Nothing here is specific to sine and $x^2$. The same argument works for any
-two functions $g$ and $h$:
-\begin{quote}
-\textbf{Product rule.} If $f(x) = g(x)\,h(x)$, then $df = g\,dh + h\,dg$, so
+
+Nothing in the picture used anything special about $\sin x$ and $x^2$.
+
+\begin{theorem}[Product rule]\label{thm:product}
+If $g$ and $h$ are differentiable at $x$, then so is $gh$, and
 \begin{equation}\label{eq:product}
-  \frac{d}{dx}\bigl(g(x)\,h(x)\bigr) = g(x)\,\frac{dh}{dx} +
-  h(x)\,\frac{dg}{dx} .
+  \frac{d}{dx}\bigl(g(x)\,h(x)\bigr) = g(x)\,h'(x) + h(x)\,g'(x).
 \end{equation}
-\end{quote}
+In differentials: $d(gh) = g\,dh + h\,dg$.
+\end{theorem}
 
-\atsection{A mnemonic}
-Some people remember the pattern with a sing-song phrase.
-
-\atsection{Left d right, right d left}
-\emph{Left d-right, right d-left.} For $\sin(x)\,x^2$: ``left d-right'' is
-the left function, $\sin x$, times the derivative of the right one, $2x$;
-then add ``right d-left'', the right function, $x^2$, times the derivative
-of the left one, $\cos x$.
-
-\atsection{Strange out of context}
-Presented out of context as a rule to remember, this would seem rather
-arbitrary.
-
-\atsection{What each term represents}
-With the adjustable box in mind it is not: left d-right is the area of the
-strip along the bottom, and right d-left is the area of the strip on the
-side.
+A common mnemonic is ``left d-right plus right d-left'': the left factor
+times the derivative of the right one, plus the right factor times the
+derivative of the left one. Each term is one of the two strips of the
+rectangle (Figure~\ref{fig:mnemonic}); the corner is what the rule leaves
+out.
 
 \begin{figure}
   \centering
@@ -324,50 +302,117 @@ side.
 
 \pgproblem{product-rule}
 
+\subsection{Proof of the product rule}\label{sec:product-proof}
+
+The proof needs one fact: a differentiable function cannot jump.
+
+\begin{lemma}\label{lem:continuous}
+If $g$ is differentiable at $x$, then $g$ is continuous at $x$:
+$g(x + \Delta x) \to g(x)$ as $\Delta x \to 0$.
+\end{lemma}
+
+\begin{proof}
+For $\Delta x \neq 0$,
+$g(x + \Delta x) - g(x) = \dfrac{g(x + \Delta x) - g(x)}{\Delta x}\cdot\Delta x$.
+As $\Delta x\to 0$ the first factor tends to $g'(x)$ and the second to $0$,
+so the product tends to $g'(x)\cdot 0 = 0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:product}]
+Write $\Delta g = g(x + \Delta x) - g(x)$ and $\Delta h = h(x + \Delta x) -
+h(x)$. The change of the product splits into the two strips of the picture,
+except that the bottom strip uses the new width (it absorbs the corner):
+\begin{align*}
+  g(x + \Delta x)\,h(x + \Delta x) - g(x)\,h(x)
+  &= g(x + \Delta x)\,\bigl(h(x + \Delta x) - h(x)\bigr) \\
+  &\quad + h(x)\,\bigl(g(x + \Delta x) - g(x)\bigr).
+\end{align*}
+Divide by $\Delta x$:
+\begin{equation*}
+  \frac{\Delta(gh)}{\Delta x} = g(x + \Delta x)\,\frac{\Delta h}{\Delta x}
+  + h(x)\,\frac{\Delta g}{\Delta x}.
+\end{equation*}
+As $\Delta x\to 0$, $g(x + \Delta x) \to g(x)$ by Lemma~\ref{lem:continuous},
+$\Delta h/\Delta x \to h'(x)$ and $\Delta g/\Delta x \to g'(x)$. The limit is
+$g(x)h'(x) + h(x)g'(x)$.
+\end{proof}
+
+\subsection{Constant multiples}\label{sec:constant}
 \atsection{Multiplying by a constant}
-Multiplying by a constant is simpler still. The derivative of $2\sin x$ is
-the constant times the derivative of the function, $2\cos x$.
 
-\atsection{A box with a constant side}
-In the box picture, one side is fixed at $2$, so a nudge adds only one strip,
-of length $2$ and width $d(\sin x)$: the corner and the other strip never
-appear. In general $\frac{d}{dx}\bigl(c\,g(x)\bigr) = c\,\frac{dg}{dx}$.
-At $x = 1$, for instance, $2\cos 1 \approx 1.081$; a nudge of $0.01$ changes
-$2\sin x$ by $2(\sin 1.01 - \sin 1) \approx 0.0107$, a ratio of $1.07$.
+A constant function $c$ has derivative $0$, so the product rule gives at
+once:
 
-\begin{exercise}
-Use the sum rule, the constant rule and the power rule to differentiate
-$p(x) = 4x^3 - 5x^2 + 7$, and find the slope of its graph at $x = 2$.
-\begin{solution}
-$p'(x) = 12x^2 - 10x$ (the constant $7$ does not change, so it contributes
-$0$). At $x = 2$: $48 - 20 = 28$.
-\end{solution}
-\end{exercise}
+\begin{corollary}[Constant multiple rule]\label{cor:constant}
+If $g$ is differentiable at $x$ and $c$ is a constant, then
+$\dfrac{d}{dx}\bigl(c\,g(x)\bigr) = c\,g'(x)$.
+\end{corollary}
+
+\begin{proof}
+By the product rule, $(c\,g)' = c\,g' + g\cdot 0 = c\,g'$.
+\end{proof}
+
+In the rectangle picture one side is fixed at length $c$, so a nudge adds only
+the strip of length $c$ and width $dg$: no second strip and no corner. For
+example, $\frac{d}{dx}(2\sin x) = 2\cos x$; at $x = 1$ this is about $1.081$.
+Combined with the sum rule, the corollary says that differentiation is
+\emph{linear}:
+\begin{equation}\label{eq:linear}
+  \bigl(a\,g + b\,h\bigr)' = a\,g' + b\,h' \quad\text{for constants } a, b.
+\end{equation}
+In particular every polynomial can be differentiated term by term:
+$\frac{d}{dx}\bigl(4x^3 - 5x^2 + 7\bigr) = 12x^2 - 10x$.
+
+\subsection{Worked examples}\label{sec:product-examples}
+
+\begin{example}\label{ex:x3sin}
+$\dfrac{d}{dx}\bigl(x^3\sin x\bigr) = x^3\cos x + 3x^2\sin x$. At
+$x = \pi/2$ the first term vanishes and the derivative is
+$3(\pi/2)^2 = 3\pi^2/4 \approx 7.402$.
+\end{example}
+
+\begin{example}\label{ex:poly-product}
+For $p(x) = (x^2 + 1)(x^3 - 2x)$ the product rule gives
+\begin{equation*}
+  p'(x) = (x^2 + 1)(3x^2 - 2) + (x^3 - 2x)(2x) = 5x^4 - 3x^2 - 2.
+\end{equation*}
+Expanding first, $p(x) = x^5 - x^3 - 2x$, gives the same answer, a useful
+check.
+\end{example}
+
+\begin{example}[Three factors]\label{ex:three}
+Apply the product rule twice, treating $uvw$ as $(uv)\,w$:
+\begin{equation*}
+  (uvw)' = (uv)'\,w + uv\,w' = u'vw + uv'w + uvw'.
+\end{equation*}
+Each factor takes its turn being differentiated while the others stay put;
+geometrically, a box of volume $uvw$ gains three thin slabs, one on each of
+three faces. For instance
+$\frac{d}{dx}\bigl(x\sin x\cos x\bigr) = \sin x\cos x + x\cos^2 x - x\sin^2 x$.
+\end{example}
+
+\begin{example}[Square of a function]\label{ex:square}
+With $h = g$ the product rule gives $\frac{d}{dx}g(x)^2 = 2g(x)g'(x)$: a
+square of side $g$ gains two strips of area $g\,dg$. So
+$\frac{d}{dx}\sin^2 x = 2\sin x\cos x$.
+\end{example}
 
 \pgproblem{square-of-function}
 
 \section{The chain rule}\label{sec:chain}
+
+\subsection{Composition as a chain of number lines}\label{sec:lines}
 \atsection{Function composition}
 
-Besides adding and multiplying, the other common way to combine functions,
-and one that comes up all the time, is to put one function inside another.
-Take $x^2$ and feed it into the sine, giving $\sin(x^2)$. What is the
-derivative of this new function?
-
-\atsection{Three number lines}
-To think it through we use yet another picture, a reminder that there are
-many ways to visualize these things. Draw three number lines: the top one
-holds the value of $x$, the second holds $x^2$, and the third holds
-$\sin(x^2)$. The function $x^2$ takes you from the first line to the second,
-and the sine takes you from the second to the third.
-
-\atsection{x squared, then sine}
-Each point on the top line therefore drags a point on the second line and
-one on the third along with it.
-
-\atsection{Move x up to 3}
-Move $x$ up to $3$, for instance: the second point stays pegged at $x^2$ and
-moves up to $9$.
+The third combination puts one function inside another. Take
+$f(x) = \sin(x^2)$: square first, then take the sine. Graphs are of little
+help in seeing how the two stages interact, so use a different picture.
+Draw three number lines (Figure~\ref{fig:lines}). The first holds the input
+$x$; the second holds $h = x^2$; the third holds $\sin(h) = \sin(x^2)$. The
+inner function carries points of the first line to the second, the outer
+function carries points of the second line to the third. Moving $x$ to $3$,
+for instance, moves the second point to $9$ and the third to
+$\sin 9 \approx 0.412$.
 
 \begin{figure}
   \centering
@@ -378,35 +423,22 @@ moves up to $9$.
   \label{fig:lines}
 \end{figure}
 
-\atsection{sin(9)}
-The point on the third line goes to $\sin(9) \approx 0.412$.
-
-
-\at{625}
-For the derivative, nudge the value of $x$ by a little $dx$.
-
+\subsection{Following a nudge}\label{sec:follow}
 \atsection{Start at x = 1.5}
-It helps to start from an actual number, say $x = 1.5$ (the scene nudges it
-by $dx = 0.1$).
 
-\atsection{d(x squared)}
-The nudge to the second value, the change in $x^2$ caused by $dx$, is
-$d(x^2)$. We could expand it right away as $2x\,dx$, which at our input is
-$2(1.5)\,dx = 3\,dx$, but for now it is better to keep it written as
-$d(x^2)$.
-
-\atsection{Call x squared h}
-Go one step further and give $x^2$ its own name, $h$, so that the nudge on
-the second line is called $dh$.
-
-\atsection{d sine of h}
-Then the third value is pegged at $\sin(h)$, and its change is
-$d(\sin h)$, the tiny change caused by the nudge $dh$.
-
-\atsection{A negative change}
-In the scene the third point moves to the left while the second moves to the
-right. That just means that $d(\sin h)$ is negative: near $h = 2.25$ the
-sine is decreasing.
+Start at $x = 1.5$ and nudge it by $dx$. The point on the second line moves
+by $dh = d(x^2) \approx 2x\,dx = 3\,dx$. That nudge is the input change for the
+outer function, so the third point moves by
+\begin{equation*}
+  d(\sin h) \approx \cos(h)\,dh.
+\end{equation*}
+Here $h = 2.25$ and $\cos 2.25 \approx -0.628$ is negative: the sine is
+decreasing there, so the third point moves \emph{left} while the others move
+right (Figure~\ref{fig:chain}). Substituting $h = x^2$ and $dh \approx 2x\,dx$,
+\begin{equation}\label{eq:sin-x2}
+  d\bigl(\sin(x^2)\bigr) \approx \cos(x^2)\cdot 2x\,dx,
+  \qquad\text{so}\qquad \frac{d}{dx}\sin(x^2) = 2x\cos(x^2).
+\end{equation}
 
 \begin{figure}
   \centering
@@ -416,32 +448,13 @@ sine is decreasing.
   \label{fig:chain}
 \end{figure}
 
-\atsection{cos(h) dh}
-Now use the derivative of the sine: $d(\sin h) \approx \cos(h)\,dh$. That is
-what it means for the derivative of sine to be cosine.
-
-\atsection{Unfold h back into x squared}
-Unfolding, replace $h$ by $x^2$: the nudge on the bottom line is about
-$\cos(x^2)\,d(x^2)$.
-
-\atsection{d(x squared) is about 2x dx}
-Unfold once more: the intermediate nudge $d(x^2)$ is about $2x\,dx$, so
-\begin{equation}\label{eq:sin-x2}
-  d\bigl(\sin(x^2)\bigr) \approx \cos(x^2)\cdot 2x\,dx .
-\end{equation}
-
-\atsection{For example, at 1.5}
-It is a good habit to read such an expression back as a statement about
-numbers. Starting at $x = 1.5$, it says the nudge on the third line is
-about $\cos(1.5^2)\cdot 2(1.5)$ times $dx$: proportional to $dx$, with the
-derivative as the constant of proportionality.
-
-\textbf{Worked example.} $\cos(2.25) \approx -0.6282$, so the derivative at
-$1.5$ is $-0.6282 \cdot 3 \approx -1.885$. With the scene's $dx = 0.1$ the
-second point moves by exactly $1.6^2 - 2.25 = 0.31$ (estimate: $3 \cdot 0.1 =
-0.3$), and the third by $\sin 2.56 - \sin 2.25 \approx -0.2287$, a ratio of
-$-2.287$. Smaller nudges bring the ratio towards the derivative: $-1.926$
-for $dx = 0.01$, $-1.905$ for $dx = 0.005$.
+\begin{example}\label{ex:chain-numbers}
+At $x = 1.5$ the derivative is $\cos(2.25)\cdot 3 \approx -1.885$. With
+$dx = 0.1$ the second point moves from $2.25$ to $1.6^2 = 2.56$, by $0.31$
+(estimate $0.3$), and the third moves by $\sin 2.56 - \sin 2.25 \approx
+-0.229$, a ratio of about $-2.29$. With $dx = 0.01$ the ratio is $-1.926$, and
+it approaches $-1.885$ as $dx \to 0$ (Figure~\ref{fig:unfolded}).
+\end{example}
 
 \begin{figure}
   \centering
@@ -454,33 +467,42 @@ for $dx = 0.01$, $-1.905$ for $dx = 0.005$.
 
 \pgproblem{sine-of-square}
 
+\subsection{Statement}\label{sec:chain-rule}
 \atsection{Notice the pattern}
-Look at the shape of the result $\cos(x^2)\cdot 2x$: the derivative of the
-outside function, the cosine, still takes the unaltered inside function $x^2$
-as its input, and it is multiplied by the derivative of the inside function.
 
-\at{778}
-Nothing is special about sine and $x^2$. For any two functions $g$ and $h$,
-the derivative of the composition $g(h(x))$ is the derivative of $g$
-evaluated at $h(x)$, times the derivative of $h$.
+In $2x\cos(x^2)$ the derivative of the outer function, $\cos$, is evaluated
+at the \emph{unchanged} inner value $x^2$, and then multiplied by the
+derivative of the inner function. The same reasoning works for any pair of
+functions.
 
-\atsection{The chain rule}
-\begin{quote}
-\textbf{Chain rule.} If $f(x) = g(h(x))$, then
+\begin{theorem}[Chain rule]\label{thm:chain}
+If $h$ is differentiable at $x$ and $g$ is differentiable at $h(x)$, then
+$g\circ h$ is differentiable at $x$, and
 \begin{equation}\label{eq:chain}
-  \frac{df}{dx} = \frac{dg}{dh}\bigl(h(x)\bigr)\,\frac{dh}{dx}(x) .
+  \frac{d}{dx}\,g\bigl(h(x)\bigr) = g'\bigl(h(x)\bigr)\,h'(x).
 \end{equation}
-\end{quote}
+\end{theorem}
 
+\begin{remark}
+In words: the derivative of the outside, evaluated at the inside, times the
+derivative of the inside. The two most common mistakes are forgetting the
+factor $h'(x)$ and evaluating $g'$ at $x$ instead of at $h(x)$.
+\end{remark}
+
+\subsection{Leibniz form}\label{sec:leibniz}
 \atsection{dg over dh}
-The derivative of $g$ is written $dg/dh$, not $dg/dx$. Symbolically, that is
-a reminder that what you feed into it is the intermediate value $h(x)$. But
-it also says what this derivative represents. On the three lines we did not
-know at first how the bottom nudge depended on $dx$; that was the whole
-question. What we could do was express the bottom nudge as a multiple of the
-nudge on the middle line, $d(\sin h) \approx \cos(h)\,dh$: a derivative with
-respect to the intermediate variable $h$. Only afterwards did we unfold $dh$
-in terms of $dx$.
+
+Name the intermediate quantity: $u = h(x)$ and $y = g(u)$. Then
+\eqref{eq:chain} reads
+\begin{equation}\label{eq:chain-leibniz}
+  \frac{dy}{dx} = \frac{dy}{du}\,\frac{du}{dx},
+\end{equation}
+where $dy/du$ is evaluated at $u = h(x)$ (Figure~\ref{fig:chain-rule}).
+Writing the outer derivative as $dy/du$ rather than $dy/dx$ records what it
+measures: the response of the output to a nudge of the \emph{intermediate}
+variable, exactly as on the number lines, where the bottom nudge was first
+expressed as a multiple of the middle nudge, and only then the middle nudge
+as a multiple of $dx$.
 
 \begin{figure}
   \centering
@@ -491,17 +513,14 @@ in terms of $dx$.
   \label{fig:chain-rule}
 \end{figure}
 
-\atsection{The dh cancel}
-Read \eqref{eq:chain} as a product of two ratios: a tiny change in the final
-output $g$ divided by the tiny change in $h$ that caused it, times that tiny
-change in $h$ divided by the tiny change in $x$ that caused \emph{it}. The
-$dh$'s cancel, leaving the ratio of the change in the final output to the
-change in the input that, through a chain of events, brought it about.
-
-\atsection{More than a notational trick}
-That cancellation is not just a convenience of notation. It reflects what
-really happens to the tiny nudges: $dh$ is the same small nudge, produced by
-the first step and fed to the second.
+Formula \eqref{eq:chain-leibniz} looks like a fraction in which $du$ cancels.
+That appearance is not an accident of notation: the nudge $du$ produced by the
+first stage is the very same nudge consumed by the second, so rates of change
+multiply along a chain (Figure~\ref{fig:cancel}). If $u$ changes $3$ times as
+fast as $x$, and $y$ changes $-0.63$ times as fast as $u$, then $y$ changes
+$3\cdot(-0.63)$ times as fast as $x$. But $dy/du$ is not literally a
+quotient of numbers, and the proof below must handle the case where the
+cancellation would divide by zero.
 
 \begin{figure}
   \centering
@@ -512,46 +531,416 @@ the first step and fed to the second.
   \label{fig:cancel}
 \end{figure}
 
+\subsection{Proof of the chain rule}\label{sec:chain-proof}
+
+The obvious attempt writes
+\begin{equation*}
+  \frac{g(h(x + \Delta x)) - g(h(x))}{\Delta x}
+  = \frac{g(h(x + \Delta x)) - g(h(x))}{h(x + \Delta x) - h(x)}\cdot
+    \frac{h(x + \Delta x) - h(x)}{\Delta x}
+\end{equation*}
+and lets $\Delta x \to 0$. It fails when $h(x + \Delta x) = h(x)$ for some
+small $\Delta x \ne 0$ (a constant inner function, or one that oscillates
+through its value infinitely often near $x$), because the first fraction is
+then $0/0$. The fix is to replace that fraction by a function that is defined
+everywhere.
+
+\begin{proof}[Proof of Theorem~\ref{thm:chain}]
+Let $u = h(x)$ and define, for small $k$,
+\begin{equation*}
+  Q(k) = \begin{cases}
+    \dfrac{g(u + k) - g(u)}{k}, & k \ne 0,\\[1ex]
+    g'(u), & k = 0.
+  \end{cases}
+\end{equation*}
+Because $g$ is differentiable at $u$, $Q(k) \to g'(u) = Q(0)$ as $k\to 0$:
+$Q$ is continuous at $0$. By construction
+\begin{equation*}
+  g(u + k) - g(u) = Q(k)\,k \quad\text{for every small } k,
+\end{equation*}
+including $k = 0$, where both sides vanish. Now put
+$k = \Delta u = h(x + \Delta x) - h(x)$. Then
+\begin{equation*}
+  \frac{g(h(x + \Delta x)) - g(h(x))}{\Delta x}
+  = Q(\Delta u)\,\frac{\Delta u}{\Delta x}.
+\end{equation*}
+As $\Delta x \to 0$, $\Delta u \to 0$ by Lemma~\ref{lem:continuous}, so
+$Q(\Delta u) \to Q(0) = g'(u)$ by the continuity of $Q$ at $0$; and
+$\Delta u/\Delta x \to h'(x)$. The limit is $g'(h(x))\,h'(x)$.
+\end{proof}
+
+\subsection{Worked examples}\label{sec:chain-examples}
+
+\begin{example}[Linear inner function]\label{ex:linear-inner}
+For constants $a, b$: $\dfrac{d}{dx}\,g(ax + b) = a\,g'(ax + b)$. So
+$\frac{d}{dx}\cos(5x) = -5\sin(5x)$ and
+$\frac{d}{dx}(1 + 3x)^5 = 5(1 + 3x)^4\cdot 3 = 15(1 + 3x)^4$. A linear inner
+function only rescales the input: it speeds up or slows down the outer
+function by the factor $a$.
+\end{example}
+
+\begin{example}[General power rule]\label{ex:power}
+With the outer function $y = u^n$, the chain rule gives
+\begin{equation}\label{eq:general-power}
+  \frac{d}{dx}\bigl(h(x)\bigr)^n = n\bigl(h(x)\bigr)^{n-1}h'(x).
+\end{equation}
+For $\sqrt{1 + x^2} = (1 + x^2)^{1/2}$ (the power rule holds for the exponent
+$\tfrac12$; one of the challenge exercises proves it),
+\begin{equation*}
+  \frac{d}{dx}\sqrt{1 + x^2} = \frac{1}{2}(1 + x^2)^{-1/2}\cdot 2x
+  = \frac{x}{\sqrt{1 + x^2}},
+\end{equation*}
+which is $2/\sqrt5 \approx 0.894$ at $x = 2$. A numerical check:
+$\bigl(\sqrt{1 + 2.001^2} - \sqrt 5\bigr)/0.001 \approx 0.8945$.
+\end{example}
+
+\begin{example}[A chain of three]\label{ex:three-chain}
+For $F(x) = \sin\bigl(\cos(x^2)\bigr)$ there are three stages,
+$x \mapsto x^2 \mapsto \cos(x^2) \mapsto \sin(\cos(x^2))$, and the rates
+multiply along the chain:
+\begin{equation*}
+  F'(x) = \cos\bigl(\cos(x^2)\bigr)\cdot\bigl(-\sin(x^2)\bigr)\cdot 2x.
+\end{equation*}
+At $x = 1$: $\cos(\cos 1)\cdot(-\sin 1)\cdot 2 \approx -1.443$. In Leibniz
+form, with $u = x^2$ and $v = \cos u$,
+$\frac{dy}{dx} = \frac{dy}{dv}\frac{dv}{du}\frac{du}{dx}$.
+\end{example}
+
+\subsection{Rates that multiply}\label{sec:rates}
+
+The Leibniz form makes the chain rule a statement about rates with units.
+If a quantity $y$ depends on $u$, and $u$ depends on $x$, then
+\begin{equation*}
+  \frac{dy}{dx}\ \Bigl[\frac{\text{units of } y}{\text{units of } x}\Bigr]
+  = \frac{dy}{du}\ \Bigl[\frac{\text{units of } y}{\text{units of } u}\Bigr]
+  \cdot \frac{du}{dx}\ \Bigl[\frac{\text{units of } u}{\text{units of } x}\Bigr],
+\end{equation*}
+and the units cancel as the differentials seem to. Checking units is a quick
+way to catch a chain rule set up the wrong way round.
+
+\begin{example}[Climbing in the cold]\label{ex:climb}
+On a mountain the air temperature falls by about $6.5\,^\circ$C per
+kilometre of altitude: $dT/da = -6.5\,^\circ$C/km. A hiker climbs at
+$da/dt = 0.4$~km/h. Then
+\begin{equation*}
+  \frac{dT}{dt} = \frac{dT}{da}\,\frac{da}{dt}
+  = (-6.5)(0.4) = -2.6\ {}^\circ\text{C per hour}.
+\end{equation*}
+The temperature the hiker feels changes because the hiker moves, not because
+the weather does: the time dependence enters only through the altitude.
+\end{example}
+
+\begin{example}[Kinetic energy of a falling stone]\label{ex:energy}
+A stone dropped from rest has speed $v = gt$ after $t$ seconds, and kinetic
+energy $E = \frac12 m v^2$. By the chain rule
+$\frac{dE}{dt} = \frac{dE}{dv}\frac{dv}{dt} = m v\cdot g$. For a stone of
+$m = 0.5$~kg after $t = 2$~s (with $g = 9.8$~m/s$^2$, so $v = 19.6$~m/s),
+$dE/dt = 0.5\cdot 19.6\cdot 9.8 \approx 96$~W: the rate at which gravity
+does work on the stone, $m g\cdot v$, force times velocity.
+\end{example}
+
 \begin{exercise}
-Differentiate $\sqrt{1 + x^2}$ by the chain rule and evaluate the result at
-$x = 2$. Then check it numerically with the nudge $dx = 0.001$.
+Differentiate $\sin^3(2x + 1)$, that is $\bigl(\sin(2x + 1)\bigr)^3$.
 \begin{hint}
-The outer function is $\sqrt{u}$, with derivative $\frac{1}{2\sqrt u}$; the
-inner function is $u = 1 + x^2$.
+Three stages: $x\mapsto 2x + 1$, then $\sin$, then the cube.
 \end{hint}
 \begin{solution}
-$\dfrac{d}{dx}\sqrt{1 + x^2} = \dfrac{1}{2\sqrt{1 + x^2}}\cdot 2x =
-\dfrac{x}{\sqrt{1 + x^2}}$, which is $2/\sqrt5 \approx 0.8944$ at $x = 2$.
-Numerically, $\bigl(\sqrt{1 + 2.001^2} - \sqrt5\bigr)/0.001 \approx 0.8945$.
-The usual mistakes are forgetting the inner derivative $2x$, or evaluating
-the outer derivative at $x$ instead of at $1 + x^2$.
+$3\sin^2(2x + 1)\cdot\cos(2x + 1)\cdot 2 = 6\sin^2(2x + 1)\cos(2x + 1)$.
 \end{solution}
 \end{exercise}
 
 \pgproblem{chain-rule}
 
-\section{Practice}\label{sec:practice}
+\section{Using the rules together}\label{sec:together}
 \atsection{Sum, product and chain rule}
 
-These are the three basic tools for differentiating functions built from
-smaller pieces: the sum rule, the product rule and the chain rule.
+The sum, product and chain rules, with the derivatives of the basic
+functions, differentiate any expression built from them. Work from the
+outside in: identify the last operation, apply its rule, and repeat on the
+pieces that rule asks for.
 
-\atsection{Practice}
-Knowing what the rules say is very different from applying them fluently to a
-genuinely hairy expression. Watching or reading about the mechanics is no
-substitute for doing them; the computations only become easy with practice,
-and the exercises in this chapter are a start.
+\begin{example}\label{ex:peel}
+$F(x) = x^2\sin(x^3)$ is a product, so the product rule comes first; its
+factor $\sin(x^3)$ is a composition, so the chain rule is used inside it:
+\begin{equation*}
+  F'(x) = x^2\cdot\cos(x^3)\,3x^2 + \sin(x^3)\cdot 2x
+  = 3x^4\cos(x^3) + 2x\sin(x^3).
+\end{equation*}
+At $x = 1$, $F'(1) = 3\cos 1 + 2\sin 1 \approx 3.304$.
+\end{example}
+
+\begin{example}\label{ex:monster}
+Return to $F(x) = e^{\sin x}\cos\bigl(\tfrac{1}{x^3} + x^3\bigr)$ from
+Example~\ref{ex:structure}. Granting $\frac{d}{dy}e^y = e^y$ (the subject of
+the next chapter),
+\begin{align*}
+  F'(x) &= e^{\sin x}\cos x\cdot\cos\Bigl(\frac{1}{x^3} + x^3\Bigr)\\
+  &\quad - e^{\sin x}\sin\Bigl(\frac{1}{x^3} + x^3\Bigr)
+     \Bigl(3x^2 - \frac{3}{x^4}\Bigr).
+\end{align*}
+Each factor of each term can be traced to one rule.
+\end{example}
+
+\begin{example}[Choosing the order]\label{ex:order}
+$G(x) = \sqrt{x}\,\cos(x^2) + \dfrac{1}{(1 + x^2)^3}$. The last operation is
+the sum, so $G'$ is the sum of two derivatives. The first term is a product
+(product rule) whose second factor is a composition (chain rule); the second
+term is $(1 + x^2)^{-3}$, a power of a function (general power rule):
+\begin{equation*}
+  G'(x) = \frac{\cos(x^2)}{2\sqrt x} - 2x\sqrt x\,\sin(x^2)
+  - \frac{6x}{(1 + x^2)^4}.
+\end{equation*}
+Writing $1/(1 + x^2)^3$ as a negative power avoids the quotient rule
+altogether; choosing a convenient form before differentiating often saves
+work.
+\end{example}
+
+\subsection{Common mistakes}\label{sec:mistakes}
+
+Most errors with these rules are one of a few kinds.
+\begin{itemize}
+  \item \emph{Multiplying derivatives.} $(gh)' \ne g'h'$ and
+    $(g/h)' \ne g'/h'$. The test case $x\cdot x$ exposes the first at once.
+  \item \emph{Dropping the inner derivative.} $\frac{d}{dx}\cos(3x)$ is
+    $-3\sin(3x)$, not $-\sin(3x)$. Whenever the input of a function is
+    anything other than plain $x$, a chain rule factor is due.
+  \item \emph{Evaluating the outer derivative at the wrong place.}
+    $\frac{d}{dx}\sin(x^2)$ is $\cos(x^2)\,2x$, not $\cos(x)\,2x$: the outer
+    derivative sees the inner \emph{value}.
+  \item \emph{Composition order.} $\sin^2 x = (\sin x)^2$ and $\sin(x^2)$
+    are different functions with different derivatives, $2\sin x\cos x$ and
+    $2x\cos(x^2)$.
+  \item \emph{Sign in the quotient rule.} The numerator is
+    $g'h - gh'$, in that order.
+\end{itemize}
+A numerical check catches all of them: compare the formula at one point
+with $\bigl(F(x + 0.001) - F(x)\bigr)/0.001$.
+
+The mechanics only become fluent with practice; the exercises at the end of
+the chapter are graded for that purpose.
 
 \pgproblem{sine-squared}
 
-\atsection{Where these rules come from}
-What a picture can offer is where the rules come from: they are not arbitrary
-facts to drill but natural patterns that anyone could discover by thinking
-patiently about what a derivative means.
+\section{The quotient rule}\label{sec:quotient}
 
+Division needs no new idea: it is a product with a composition.
+
+\begin{theorem}[Quotient rule]\label{thm:quotient}
+If $g$ and $h$ are differentiable at $x$ and $h(x) \ne 0$, then
+\begin{equation}\label{eq:quotient}
+  \frac{d}{dx}\,\frac{g(x)}{h(x)} = \frac{g'(x)\,h(x) - g(x)\,h'(x)}{h(x)^2}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+First, $1/h = r\circ h$ with $r(y) = 1/y$ and $r'(y) = -1/y^2$, so by the
+chain rule $\bigl(1/h\bigr)' = -h'/h^2$. Then by the product rule
+\begin{equation*}
+  \Bigl(g\cdot\frac{1}{h}\Bigr)' = g'\cdot\frac{1}{h} + g\cdot\Bigl(-\frac{h'}{h^2}\Bigr)
+  = \frac{g'h - gh'}{h^2}.
+\end{equation*}
+(We used that $1/h$ is differentiable at $x$; the chain rule provides this,
+since $r$ is differentiable at $h(x) \ne 0$.)
+\end{proof}
+
+The order in the numerator matters: ``low d-high minus high d-low, over low
+squared''. Getting it backwards changes the sign.
+
+\begin{example}[Tangent]\label{ex:tan}
+$\dfrac{d}{dx}\tan x = \dfrac{d}{dx}\dfrac{\sin x}{\cos x}
+= \dfrac{\cos x\cos x - \sin x\,(-\sin x)}{\cos^2 x}
+= \dfrac{1}{\cos^2 x} = \sec^2 x$.
+\end{example}
+
+\begin{example}\label{ex:rational}
+$\dfrac{d}{dx}\dfrac{x}{x^2 + 1} = \dfrac{(x^2 + 1) - x\cdot 2x}{(x^2 + 1)^2}
+= \dfrac{1 - x^2}{(x^2 + 1)^2}$. At $x = 0.5$ this is $0.75/1.5625 = 0.48$.
+The derivative is zero at $x = \pm 1$, where the graph has its highest and
+lowest points.
+\end{example}
+
+\section{Looking ahead: implicit differentiation}\label{sec:ahead}
 \atsection{Next video}
-The scene closes with a preview of implicit differentiation (Chapter~6),
-where an equation like $x^2 + y^2 = 1$ turns into $2x\,dx + 2y\,dy = 0$;
-before that, Chapter~5 turns to exponential functions and the number $e$.
+
+The chain rule also differentiates quantities that are tied together by an
+equation rather than given by a formula. On the circle $x^2 + y^2 = 25$, think
+of $y$ as a function of $x$ near the point $(3, 4)$. Differentiating both
+sides, with the chain rule on $y^2$, gives
+\begin{equation*}
+  2x + 2y\,\frac{dy}{dx} = 0, \qquad \frac{dy}{dx} = -\frac{x}{y},
+\end{equation*}
+so the tangent at $(3, 4)$ has slope $-3/4$. In differentials the same
+computation reads $2x\,dx + 2y\,dy = 0$. Chapter~6 develops this
+\emph{implicit differentiation}. When both quantities depend on time, the
+chain rule relates their rates (\emph{related rates}): a spherical balloon of
+volume $V = \frac43\pi r^3$ whose radius grows at $dr/dt = 0.2$~cm/s has
+$dV/dt = 4\pi r^2\,dr/dt$, which at $r = 5$~cm is $20\pi \approx
+62.8$~cm$^3$/s. Before that, Chapter~5 finds the derivative of $e^x$, the
+last basic function this chapter's examples borrowed.
+
+\section{Summary}\label{sec:summary}
+
+For functions $g$, $h$ differentiable at the relevant points and constants
+$a$, $b$, $c$:
+\begin{align*}
+  (a\,g + b\,h)' &= a\,g' + b\,h' && \text{(sum and constant multiple)}\\
+  (gh)' &= g\,h' + h\,g' && \text{(product)}\\
+  \Bigl(\frac{g}{h}\Bigr)' &= \frac{g'h - gh'}{h^2} && \text{(quotient, } h \ne 0)\\
+  \bigl(g\circ h\bigr)'(x) &= g'\bigl(h(x)\bigr)\,h'(x) && \text{(chain)}
+\end{align*}
+\begin{itemize}
+  \item The sum rule: changes add. The product rule: a rectangle gains two
+    strips; the corner is second order. The chain rule: rates multiply along
+    a chain of dependencies, $\frac{dy}{dx} = \frac{dy}{du}\frac{du}{dx}$.
+  \item To differentiate an expression, find its last operation and work
+    from the outside in.
+  \item Differentiable functions are continuous (Lemma~\ref{lem:continuous});
+    the proofs of the product and chain rules rest on that fact.
+\end{itemize}
+
+\section*{Exercises}
+
+\subsection*{Basic}
+
+\begin{exercise}
+Differentiate $p(x) = 4x^3 - 5x^2 + 7$ and find the slope of its graph at
+$x = 2$.
+\begin{solution}
+$p'(x) = 12x^2 - 10x$, so $p'(2) = 48 - 20 = 28$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Differentiate with the product rule, then check by expanding first:
+$(x^2 + 1)(x^3 - 2x)$ and $(2x - 1)(x + 3)$.
+\begin{solution}
+$5x^4 - 3x^2 - 2$ (Example~\ref{ex:poly-product}). For the second,
+$2(x + 3) + (2x - 1) = 4x + 5$; expanded, $2x^2 + 5x - 3$ has derivative
+$4x + 5$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Differentiate $\cos(5x^2)$, $(2x - 3)^7$ and $\sqrt{4 - x^2}$.
+\begin{solution}
+$-10x\sin(5x^2)$; $14(2x - 3)^6$; $\dfrac{-x}{\sqrt{4 - x^2}}$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Differentiate $\dfrac{x^2}{x + 1}$ and $\dfrac{\sin x}{x}$.
+\begin{solution}
+$\dfrac{2x(x + 1) - x^2}{(x + 1)^2} = \dfrac{x^2 + 2x}{(x + 1)^2}$, and
+$\dfrac{x\cos x - \sin x}{x^2}$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Conceptual}
+
+\begin{exercise}
+Suppose $g(1) = 2$, $g'(1) = -1$, $h(1) = 3$, $h'(1) = 4$ and $h'(2) = 6$.
+Find $(gh)'(1)$, $(g/h)'(1)$ and $(h\circ g)'(1)$.
+\begin{solution}
+$(gh)'(1) = g'h + gh' = -3 + 8 = 5$.
+$(g/h)'(1) = (g'h - gh')/h^2 = (-3 - 8)/9 = -11/9$.
+$(h\circ g)'(1) = h'(g(1))\,g'(1) = h'(2)\cdot(-1) = -6$: the chain rule
+needs $h'$ at $g(1) = 2$, not at $1$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+A student writes $\frac{d}{dx}\sin(2x) = \cos(2x)$. Show numerically that
+this is wrong at $x = 0$, and explain in terms of nudges what was forgotten.
+\begin{solution}
+$\bigl(\sin(0.002) - \sin 0\bigr)/0.001 \approx 2.000$, not $\cos 0 = 1$. A
+nudge $dx$ moves the inner value $2x$ by $2\,dx$, twice as far, so the sine
+responds twice as much: $\frac{d}{dx}\sin(2x) = 2\cos(2x)$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Show that the derivative of an even function ($f(-x) = f(x)$) is odd, and
+the derivative of an odd function is even.
+\begin{hint}
+Differentiate both sides of $f(-x) = f(x)$ with the chain rule.
+\end{hint}
+\begin{solution}
+Differentiating $f(-x) = f(x)$ gives $-f'(-x) = f'(x)$, so $f'$ is odd. For
+an odd function, $f(-x) = -f(x)$ gives $-f'(-x) = -f'(x)$, so $f'$ is even.
+Example: $\cos$ is even and $\cos' = -\sin$ is odd.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+In the rectangle picture of the product rule, what is the exact change
+$\Delta(gh)$ in terms of $g$, $h$, $\Delta g$, $\Delta h$? Use it to explain
+why the corner term does not contribute to the derivative.
+\begin{solution}
+$\Delta(gh) = g\,\Delta h + h\,\Delta g + \Delta g\,\Delta h$. Divided by
+$\Delta x$, the last term is $\frac{\Delta g}{\Delta x}\,\Delta h$, which
+tends to $g'(x)\cdot 0 = 0$ because $h$ is continuous.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+The graph of $f$ passes through $(2, 5)$ with slope $3$ there. Find the slope
+of the graph of $F(x) = f(x)^2$ at $x = 2$, of $G(x) = f(2x)$ at $x = 1$, and
+of $H(x) = x\,f(x)$ at $x = 2$.
+\begin{solution}
+$F'(2) = 2f(2)f'(2) = 30$; $G'(1) = 2f'(2) = 6$;
+$H'(2) = f(2) + 2f'(2) = 11$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+A spherical balloon is inflated so that its volume grows at
+$30$~cm$^3$/s. How fast is its radius growing when the radius is $10$~cm?
+\begin{solution}
+$dV/dt = 4\pi r^2\,dr/dt$, so $dr/dt = 30/(400\pi) \approx 0.0239$~cm/s.
+\end{solution}
+\end{exercise}
+
+\subsection*{Challenge}
+
+\begin{exercise}
+Use the chain rule on the identity $\bigl(\sqrt x\bigr)^2 = x$ to find the
+derivative of $\sqrt x$ for $x > 0$, assuming it exists. Then do the same
+with $\bigl(x^{1/q}\bigr)^q = x$ to get $\frac{d}{dx}x^{1/q} =
+\frac1q x^{1/q - 1}$, and combine with \eqref{eq:general-power} to get the
+power rule for every rational exponent $p/q$.
+\begin{solution}
+$2\sqrt x\cdot(\sqrt x)' = 1$, so $(\sqrt x)' = \frac{1}{2\sqrt x}$. In
+general $q\,(x^{1/q})^{q-1}(x^{1/q})' = 1$ gives
+$(x^{1/q})' = \frac{1}{q}x^{(1 - q)/q} = \frac1q x^{1/q - 1}$. Then
+$x^{p/q} = (x^{1/q})^p$ has derivative
+$p\,x^{(p-1)/q}\cdot\frac1q x^{1/q - 1} = \frac pq x^{p/q - 1}$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Show that $(uv)'' = u''v + 2u'v' + uv''$, and guess the formula for
+$(uv)'''$.
+\begin{solution}
+$(uv)' = u'v + uv'$; differentiating again,
+$u''v + u'v' + u'v' + uv'' = u''v + 2u'v' + uv''$. The pattern follows the
+binomial coefficients: $(uv)''' = u'''v + 3u''v' + 3u'v'' + uv'''$ (Leibniz's
+rule).
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Let $h(x) = x^2\sin(1/x)$ for $x \ne 0$ and $h(0) = 0$. Show that $h$ takes
+the value $0$ at points arbitrarily close to $0$. Explain why this breaks the
+``obvious'' proof of the chain rule for $g\circ h$ at $x = 0$, and why the
+proof in Section~\ref{sec:chain-proof} still works.
+\begin{solution}
+$h(1/(n\pi)) = 0$ for every integer $n$, and $1/(n\pi) \to 0$. At those
+$\Delta x$, $h(\Delta x) - h(0) = 0$, so the quotient
+$\frac{g(h(\Delta x)) - g(h(0))}{h(\Delta x) - h(0)}$ is undefined
+infinitely often near $0$ and its limit makes no sense. The proof with $Q$
+never divides by $\Delta u$: when $\Delta u = 0$ both sides of
+$g(u + \Delta u) - g(u) = Q(\Delta u)\,\Delta u$ are $0$.
+\end{solution}
+\end{exercise}
 
 \end{document}
