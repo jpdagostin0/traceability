@@ -1,16 +1,20 @@
-% Adapted from 3Blue1Brown's "But what is a Fourier series? From heat flow
-% to drawing with circles | DE4" (scenes in _2019/diffyq/part4/ of
-% github.com/3b1b/videos). The scene (parts/) is a port of the video's
-% scenes and narration.vtt is the video's captions retimed onto it.
-% CC BY-NC-SA 4.0, see demos/LICENSE.
+% Chapter text: a textbook chapter on Fourier series (cosine series for the
+% heat equation, convergence, complex Fourier series, the coefficient
+% formula), read beside a port of 3Blue1Brown's "But what is a Fourier
+% series? From heat flow to drawing with circles | DE4" (scenes in
+% _2019/diffyq/part4/ of github.com/3b1b/videos). The scene (parts/) ports
+% that folder's scenes and narration.vtt is the video's captions retimed onto
+% it. The text, proofs, examples and exercises are our own. CC BY-NC-SA 4.0,
+% see demos/LICENSE.
 %
-% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}),
-% so the reader scrolls it into view while the scene plays that section; an
-% anchor right after a \section heading shows in the heading. Figure times are
-% scene seconds, checked against real-GPU frames (`just chapter-check`).
+% Coarse video anchors: each (sub)section the video covers starts with
+% \atsection{<timeline section>}; sections the video does not cover (proofs,
+% orthogonality of cosines, Parseval, the exercise set) have none, and the
+% reader skips them while it follows the video. Figure times are scene
+% seconds, checked against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
-\usepackage{amssymb}
+\usepackage{amsthm}
 
 \title{Fourier Series}
 \author{Differential Equations, Chapter 4}
@@ -19,96 +23,83 @@
 \begin{document}
 \maketitle
 
-\section{Drawing with rotating arrows}\label{sec:arrows}
+Chapter~3 solved the heat equation on an insulated rod whenever the starting
+temperature is a finite sum of the allowed cosine waves: each wave decays at
+its own exponential rate and the solution is the sum. What was left open is
+Fourier's bold claim that \emph{every} reasonable starting profile, even one
+with a jump, is such a sum, possibly with infinitely many terms. This chapter
+makes the claim precise, shows how to find the coefficients, and then
+generalises it to complex-valued functions, where the waves become arrows
+rotating in the plane. The result, the Fourier series, is one of the most
+widely used tools in mathematics, physics and engineering.
+
+\section{Drawing with rotating arrows}\label{sec:drawing}
 \atsection{Rotating vectors draw an eighth note}
 
-This chapter explains the mathematics behind a striking kind of animation, a
-\emph{complex Fourier series}. Many arrows each rotate at a constant
-whole-number frequency; placed tip to tail, they form a chain, and the tip of
-the last arrow traces a shape as time goes on. Here the shape is a musical
-eighth note.
-
-\atsection{Each vector of the top row}
-The arrows differ only in their speed of rotation, their length and their
-starting angle. Choosing the lengths and angles is all it takes to make the
-chain draw almost anything.
-
-\atsection{The same vectors draw a gear}
-With different starting sizes and angles, the same frequencies draw a gear
-instead.
-
-\atsection{300 rotating arrows}
-It is worth pausing on how strange this is. The animation uses $300$ arrows,
-and each does the simplest thing imaginable, turning at a steady rate. Yet
-their sum is anything but simple.
+Take a collection of arrows, each of fixed length and each rotating at a
+constant whole number of turns per unit time: one arrow does not move, one
+turns once per unit time, one turns once the other way, one twice, and so
+on. Place them tip to tail. As time runs from $0$ to $1$ every arrow returns
+to where it started, so the tip of the last arrow traces a closed curve. By
+choosing each arrow's length and starting angle, and using enough arrows,
+the traced curve can be made to imitate essentially any closed drawing: an
+eighth note, a gear, or the outline of a symbol (Figure~\ref{fig:arrows}).
+With $300$ arrows the match is close enough that differences only show
+under strong magnification.
 
 \begin{figure}
   \centering
   \pview[time=48, width=0.8]
-  \caption{A chain of $300$ rotating arrows, each turning at its own whole
+  \caption{A chain of 300 rotating arrows, each turning at its own whole
     number of revolutions per cycle, traces a drawing with the tip of the
     last arrow.}
   \label{fig:arrows}
 \end{figure}
 
-\atsection{Zoomed in ten times}
-Zooming in on the tip reveals the smallest and fastest arrows, whirling
-frantically,
-
-\atsection{Zoomed in a hundred times}
-and still, under all that rigid clockwork, the swarm moves in concert to
-trace one specific curve. Unlike most complexity found in nature, this one
-can be described, and controlled, completely: tune the starting conditions
-and nothing else, and with enough arrows the chain will draw whatever you
-like.
-
+\subsection{The formula we are heading for}\label{sec:formula-preview}
 \atsection{The formula}
-Even better, the formula that does it, the one this chapter builds up to, is
-remarkably short:
-\begin{equation}\label{eq:coefficient-preview}
-  c_n = \int_0^1 f(t)\,e^{-n 2\pi i t}\,dt .
+
+The recipe for the arrows is a single integral. If the drawing is the
+complex-valued function $f(t)$, $0 \le t \le 1$, the arrow turning $n$ times
+per unit time has starting position
+\begin{equation}\label{eq:preview}
+  c_n = \int_0^1 f(t)\,e^{-2\pi i n t}\,dt.
 \end{equation}
+By the end of the chapter every symbol in this formula will have a meaning
+(Figure~\ref{fig:formula}). The route goes through the problem that started
+it all: heat flow in a rod.
 
 \begin{figure}
   \centering
-  \pview[time=110, width=0.7]
+  \pview[time=110, width=0.8]
   \caption{The formula for the coefficient of each rotating arrow, an
     integral of the drawing $f(t)$ against $e^{-n 2\pi i t}$.}
   \label{fig:formula}
 \end{figure}
 
-\section{Back to heat}\label{sec:heat}
-\atsection{Where this video sits}
-
-Fourier series are often introduced differently, as a way to break a
-real-valued function into a sum of sine waves. That is a special case of the
-rotating arrows, and it is where Fourier himself started, so we start there
-too.
-
-\atsection{Fourier thinking}
-This chapter finishes the story of the heat equation from Chapters~2 and~3,
-the problem Fourier was working on when he found his idea.
-
-\atsection{This one is about Fourier series}
-It can be read on its own: all we need from before is a short summary.
-
+\section{Fourier's question}\label{sec:question}
 \atsection{Who cares?}
-The heat equation describes how the temperature along a rod changes in time,
-and it models many other phenomena unrelated to heat: the spreading of a
-dye, the blurring of an image, the smoothing of a random walk's
-probabilities. It is hard to apply directly to an arbitrary starting
-temperature, because each point's change depends on the shape of the whole
-profile around it, but it is easy for one special kind.
 
+Why would anyone want to write a function as a sum of waves? Because for
+many equations, waves are the easiest functions to handle, and the heat
+equation is the clearest example.
+
+\subsection{Sums of decaying cosines}\label{sec:cosines}
 \atsection{A simple solution: decaying cosine waves}
-If the starting profile is a cosine wave whose frequency is tuned so that it
-is flat at both ends, it simply shrinks exponentially in time. On a rod of
-length $L = 1$ the allowed waves are $\cos(n\pi x)$ for $n = 0, 1, 2,
-\dots$, and
-\begin{equation}\label{eq:mode}
-  T(x, t) = \cos(n\pi x)\,e^{-\alpha (n\pi)^2 t},
+
+Recall the setting of Chapter~3: a rod $0 \le x \le L$ with insulated ends,
+whose temperature satisfies $T_t = \alpha T_{xx}$ with $T_x = 0$ at both
+ends. We use $L = 1$ in this chapter. The waves that fit are
+\begin{equation}\label{eq:modes}
+  \cos(n\pi x)\,e^{-\alpha n^2\pi^2 t}, \qquad n = 0, 1, 2, \dots,
 \end{equation}
-so higher frequencies decay faster, in proportion to $n^2$.
+and because the equation is linear, sums of solutions and constant multiples
+of solutions are solutions (Figure~\ref{fig:sum}). So for any constants
+$a_n$,
+\begin{equation}\label{eq:heat-sum}
+  T(x, t) = a_0 + \sum_{n=1}^{N} a_n\cos(n\pi x)\,e^{-\alpha n^2\pi^2 t}
+\end{equation}
+is a solution, with starting profile $a_0 + \sum a_n\cos(n\pi x)$.
 
 \begin{figure}
   \centering
@@ -116,69 +107,38 @@ so higher frequencies decay faster, in proportion to $n^2$.
   \caption{The heat equation above three solutions drawn as surfaces over
     position and time: two decaying cosine waves and, after the equals sign,
     their sum.}
-  \label{fig:decay}
+  \label{fig:sum}
 \end{figure}
 
-\atsection{The heat equation is linear}
-The heat equation is \emph{linear}:
-
-\atsection{Sums of solutions are solutions}
-if two functions solve it, so does their sum,
-
-\atsection{Scaled by constants}
-and so does any constant multiple of a solution. These constants are dials
-we can turn to build custom solutions. The property is easy to verify, since
-derivatives respect sums and constant multiples, and it is enormously
-important.
-
-\atsection{An infinite family of solutions}
-It means we can take the family \eqref{eq:mode}, scale some members by
-constants of our choosing,
-
-\atsection{Their sum is a solution too}
-and add them, to solve the heat equation for any initial profile that is a
-combination of these cosines:
-\begin{equation}\label{eq:sum}
-  T(x, t) = \sum_{n} a_n \cos(n\pi x)\,e^{-\alpha (n\pi)^2 t}.
-\end{equation}
-
-\atsection{Higher frequencies decay faster}
-Because the high frequencies decay fastest, such a sum smooths out over time:
-the high-frequency terms vanish quickly and the low ones dominate. All the
-complexity of how heat spreads in the rod is captured by the different decay
-rates of the pure frequencies. The wave with $n = 3$ decays nine times as
-fast as the one with $n = 1$, and $n = 10$ a hundred times as fast.
+Each term decays at a rate proportional to $n^2$, so in such a sum the
+high-frequency ripples die out first and the profile smooths
+(Figure~\ref{fig:combination}). That is the qualitative behaviour of heat
+flow, now in a formula.
 
 \begin{figure}
   \centering
   \pview[time=256, width=0.8]
   \caption{Cosine solutions scaled by constants ($\times 0.81$, $\times
-    -0.53$, \dots) along the top, and their sum as a surface over position
-    and time: the ripples die out first and the profile smooths.}
-  \label{fig:smooth}
+    -0.53$, \dots) along the top, and their sum as a surface over position and
+    time: the ripples die out first and the profile smooths.}
+  \label{fig:combination}
 \end{figure}
 
-\section{Fourier's question}\label{sec:question}
-\atsection{Fourier gains immortality}
-
-Here is where Fourier earned his place in history.
-
-\atsection{Only for sums of waves?}
-At this point most people would stop: the heat equation is solved for waves
-and sums of waves, but real temperature profiles do not look like that.
-
-\atsection{Many linear combinations}
-Many shapes can be made from a few cosines, but not every shape.
-
+\subsection{The step function}\label{sec:step}
 \atsection{Two rods brought together}
-Take two rods, each at a uniform temperature, and bring them into contact.
-What happens just afterwards?
 
-\atsection{One degree and minus one degree}
-To keep the numbers simple, let the left rod be at $1^\circ$, the right rod
-at $-1^\circ$, and the total length $L = 1$. The initial profile is a
-\emph{step function}: $f(x) = 1$ for $x < \tfrac12$ and $-1$ for $x >
-\tfrac12$.
+But is every starting profile of this form? Take the case that started
+Chapter~2: two rods brought together, here one at $1^\circ$ and one at
+$-1^\circ$ (Figure~\ref{fig:step}). The starting temperature is the
+\emph{step function}
+\begin{equation}\label{eq:step}
+  s(x) = \begin{cases} 1, & 0 \le x < \tfrac12,\\ -1, & \tfrac12 < x \le 1.
+  \end{cases}
+\end{equation}
+It is flat, then jumps: about as unlike a wave as a function can be. A
+finite sum of cosines is smooth and cannot jump, so no finite sum equals
+$s$. Yet sums of more and more cosines can come closer and closer to it
+(Figure~\ref{fig:partial-sums}).
 
 \begin{figure}
   \centering
@@ -188,30 +148,21 @@ at $-1^\circ$, and the total length $L = 1$. The initial profile is a
   \label{fig:step}
 \end{figure}
 
-\atsection{So unlike a sine wave}
-It is about as far from a wave as a function can be: flat almost everywhere,
-and discontinuous in the middle.
-
-\atsection{A sum of cosine waves}
-Fourier nevertheless asked how to express it as a sum of sine waves, and,
-more boldly, how to express \emph{any} initial profile that way.
-
 \begin{figure}
   \centering
   \pview[time=322, width=0.8]
-  \caption{The step with several partial sums of its cosine series laid over it: smooth waves bunching up into the flat halves and the jump.}
-  \label{fig:sums}
+  \caption{The step with several partial sums of its cosine series laid over
+    it: smooth waves bunching up into the flat halves and the jump.}
+  \label{fig:partial-sums}
 \end{figure}
 
-\atsection{Which waves are available}
-And under a constraint: only waves satisfying the boundary condition may be
-used, which for insulated ends means the cosines $\cos(n\pi x/L)$ whose
-frequencies are whole multiples of a base frequency.
-
-\atsection{Other boundary conditions, other waves}
-A different boundary condition gives a different toolbox. If the ends were
-held at fixed temperature, the building blocks would be $\sin(n\pi x/L)$
-instead.
+The cosines are the available building blocks because of the boundary
+condition. Other boundary conditions supply other blocks: with the ends
+held at a fixed temperature the blocks are $\sin(n\pi x)$
+(Figure~\ref{fig:sines}). Fourier's question in every case is the same:
+can an arbitrary function be built from the blocks? His affirmative answer,
+and the techniques it led to, are why his name is attached to so much of
+modern analysis, from the Fourier transform to Fourier optics.
 
 \begin{figure}
   \centering
@@ -219,203 +170,192 @@ instead.
   \caption{The alternate toolbox: with the ends held at a fixed temperature
     the available waves are $\sin(1(\pi/L)x)$, $\sin(2(\pi/L)x)$,
     $\sin(3(\pi/L)x)$, \dots{} instead of cosines.}
-  \label{fig:toolbox}
+  \label{fig:sines}
 \end{figure}
-
-\atsection{Asking a new question}
-Progress in mathematics often comes from asking a new question rather than
-answering an old one.
-
-\atsection{Fourier's name everywhere}
-Fourier's name is now attached to the idea of breaking functions and
-patterns into simple oscillations, an idea whose reach in signal processing,
-quantum mechanics, image compression and number theory goes far beyond what
-he could have imagined. Yet it began with a question about heat that seems to
-have nothing to do with oscillations, a hint of how widely applicable it is.
 
 \section{Infinite sums}\label{sec:infinite}
 \atsection{None of these sums is the step}
 
-An objection: every finite sum of cosines is only an approximation. It is
-never perfectly flat (unless it is constant), and never discontinuous.
-
-\atsection{An infinite sum of cosines}
-Fourier allowed infinite sums. The step turns out to equal
+For the step, the answer turns out to be
 \begin{equation}\label{eq:step-series}
-  f(x) = \frac{4}{\pi}\left(\cos(\pi x) - \frac{\cos(3\pi x)}{3} +
-  \frac{\cos(5\pi x)}{5} - \frac{\cos(7\pi x)}{7} + \cdots\right),
+  s(x) = \frac{4}{\pi}\Bigl(\cos(\pi x) - \frac{\cos(3\pi x)}{3}
+  + \frac{\cos(5\pi x)}{5} - \cdots\Bigr),
 \end{equation}
-with coefficients $1, -\tfrac13, \tfrac15, -\tfrac17, \dots$ on the odd
-frequencies, all scaled by $4/\pi$. Section~\ref{sec:step2d} shows where
-these numbers come from.
+odd frequencies only, with amplitudes $4/(n\pi)$ and alternating signs
+(Section~\ref{sec:cosine-series} derives it). No finite part of the sum is
+the step, but the more terms are included, the closer the sum hugs it
+(Figure~\ref{fig:closing}). To say what the infinite sum means we need the
+notion of convergence.
 
 \begin{figure}
   \centering
   \pview[time=424, width=0.8]
-  \caption{Partial sums of the cosine series~\eqref{eq:step-series} closing
-    in on the step.}
-  \label{fig:partial}
+  \caption{Partial sums of the cosine series closing in on the step.}
+  \label{fig:closing}
 \end{figure}
 
-\atsection{What does an infinite sum mean?}
-What does an infinite sum mean? It helps to start with numbers.
-
+\subsection{Infinite sums of numbers}\label{sec:numbers}
 \atsection{An infinite sum of numbers}
-The sum $1 - \tfrac13 + \tfrac15 - \tfrac17 + \cdots$ is said to equal
-$\pi/4$. Every partial sum is a rational number and never equals the
-irrational $\pi/4$, but the partial sums ($1$, $0.6667$, $0.8667$, $0.7238$,
-$0.8349$, \dots) get, and stay, arbitrarily close to $\pi/4 \approx 0.7854$.
-``The infinite sum equals $\pi/4$'' is shorthand for exactly that.
+
+\begin{definition}[Convergent series]\label{def:series}
+A series $\sum_{k=0}^{\infty} u_k$ of numbers \emph{converges} to $S$ if its
+partial sums $S_N = u_0 + u_1 + \dots + u_{N-1}$ approach $S$: for every
+$\varepsilon > 0$ there is an $N_0$ with $|S_N - S| < \varepsilon$ for all
+$N \ge N_0$. Then we write $\sum_{k=0}^{\infty} u_k = S$.
+\end{definition}
+
+An infinite sum is never ``computed'' by adding forever; it is the limit of
+the finite sums.
+
+\begin{example}[Leibniz's series]\label{ex:leibniz}
+The series $1 - \tfrac13 + \tfrac15 - \tfrac17 + \cdots$ has partial sums
+$1$, $0.667$, $0.867$, \dots; after $10$ terms the sum is $0.7605$, after
+$100$ terms $0.7829$, after $466$ terms $0.784862$ (Figure~\ref{fig:leibniz}).
+They approach $\pi/4 \approx 0.785398$, slowly, alternating above and below
+it. Setting $x = 0$ in \eqref{eq:step-series}, where $s(0) = 1$, gives
+exactly this series times $4/\pi$: the step's series at one point is a
+famous formula for $\pi$.
+\end{example}
 
 \begin{figure}
   \centering
   \pview[time=460, width=0.8]
   \caption{Partial sums of $1 - \frac13 + \frac15 - \cdots$ on a number line:
-    after $466$ terms the sum is $0.784862$, close to $\pi/4 \approx
+    after 466 terms the sum is $0.784862$, close to $\pi/4 \approx
     0.7854$.}
   \label{fig:leibniz}
 \end{figure}
 
-\atsection{Many inputs in parallel}
-For functions it is the same, for every input at once.
-
+\subsection{Convergence one input at a time}\label{sec:pointwise}
 \atsection{Follow a single input}
-Fix one input $x$ and watch the partial sums at that input. For $x <
-\tfrac12$ they approach $1$. At $x = 0.25$, for example, one term gives
-$0.900$, three terms $1.020$, a hundred terms $0.996$.
 
-\atsection{Inputs above one half}
-For $x > \tfrac12$ they approach $-1$.
+An infinite sum of \emph{functions} is many infinite sums of numbers in
+parallel, one for each input.
 
-\atsection{The input one half}
-At $x = \tfrac12$ itself every cosine in the sum is zero, so the limit is
-$0$. For \eqref{eq:step-series} to hold exactly, the step must therefore be
-given the value $0$ at the jump, halfway between $1$ and $-1$. Just as an
-infinite sum of rational numbers can be irrational, an infinite sum of
-smooth, wavy functions can be a flat, discontinuous one. Limits allow
-qualitative changes that finite sums never could.
+\begin{definition}[Pointwise convergence]\label{def:pointwise}
+A series of functions $\sum u_k(x)$ converges \emph{pointwise} to $f$ on a
+set if, for each $x$ in the set separately, the series of numbers
+$\sum u_k(x)$ converges to $f(x)$.
+\end{definition}
+
+Follow a single input of \eqref{eq:step-series}, say $x = 0.4$. The partial
+sums with $1$, $3$, $10$ and $54$ waves are about $0.393$, $0.991$, $0.901$
+and $1.015$: they wander, then settle towards $s(0.4) = 1$. At any input
+above $\tfrac12$ they settle towards $-1$. At the jump itself, $x =
+\tfrac12$, every cosine $\cos(n\pi/2)$ with odd $n$ is $0$, so every
+partial sum is exactly $0$, the midpoint of the jump
+(Figure~\ref{fig:one-input}). So the series converges pointwise to $s$ on
+$[0, 1]$ provided we define $s(\tfrac12) = 0$.
 
 \begin{figure}
   \centering
   \pview[time=531, width=0.8]
-  \caption{Partial sums of the step's series at one input: with $54$ waves the sum is close to $1$ to the left of $\tfrac12$, close to $-1$ to the right, and exactly $0$ at $\tfrac12$.}
-  \label{fig:inputs}
+  \caption{Partial sums of the step's series at one input: with 54 waves the
+    sum is close to $1$ to the left of $\frac12$, close to $-1$ to the right,
+    and exactly $0$ at $\frac12$.}
+  \label{fig:one-input}
 \end{figure}
 
+\subsection{What the theory guarantees}\label{sec:nuances}
 \atsection{Technical nuances}
-Some technical questions are being set aside. Does it matter for the heat
-flow that the step is forced to be $0$ at the jump?
 
-\atsection{Nuance 2}
-What does it even mean to solve a PDE with a discontinuous initial
-condition?
+Several questions are hiding here. Does every function have such a series?
+Does it converge? To the function? And is the infinite sum of solutions of
+the heat equation still a solution? Answering them carefully is the
+business of real analysis; the main result, which we state without proof,
+is reassuring.
 
-\atsection{Nuance 3}
-Is a limit of solutions of the heat equation itself a solution?
+\begin{definition}[Piecewise smooth]\label{def:piecewise}
+A function on an interval is \emph{piecewise smooth} if the interval splits
+into finitely many pieces on each of which the function and its derivative
+are continuous and have one-sided limits at the ends of the piece.
+\end{definition}
 
-\atsection{Nuance 4}
-And does every function have a Fourier series? If not, which do not?
+\begin{theorem}[Dirichlet's convergence theorem]\label{thm:dirichlet}
+Let $f$ be piecewise smooth on $[0, 1]$. Its cosine series
+(Section~\ref{sec:cosine-series}) converges at every $x$ in $(0, 1)$ to
+$\tfrac12\bigl(f(x^-) + f(x^+)\bigr)$, the average of the left and right
+limits. In particular it converges to $f(x)$ wherever $f$ is continuous.
+\end{theorem}
 
-\atsection{Real analysis answers these}
-These are the questions real analysis was built to answer. The short version:
-for a piecewise smooth $f$ the series converges to $f(x)$ wherever $f$ is
-continuous and to the midpoint of the jump where it is not; near a jump the
-partial sums overshoot by about $9\%$ of the jump however many terms are
-taken (the \emph{Gibbs phenomenon}), but the overshoot is squeezed into an
-ever thinner band.
+The proof needs tools (the Dirichlet kernel and the Riemann--Lebesgue lemma)
+beyond this chapter. The same theorem holds for the complex series of
+Section~\ref{sec:complex-series}, with periodic $f$.
 
+\begin{remark}[Gibbs phenomenon]
+Convergence at each point does not mean the graphs look alike everywhere.
+Next to a jump, the partial sums of \eqref{eq:step-series} overshoot: their
+maximum is about $1.1798$ with $10$ waves, $1.1790$ with $50$, and tends to
+$\frac{2}{\pi}\int_0^\pi \frac{\sin u}{u}\,du \approx 1.1790$, about $9\%$ of
+the jump height above the top, however many terms are taken. The overshoot
+only gets narrower. The wiggles of Figure~\ref{fig:closing} near the jump
+are this effect.
+\end{remark}
+
+\subsection{The two rods, solved}\label{sec:two-rods}
 \atsection{Each wave decays on its own}
-The payoff: attach to each cosine in \eqref{eq:step-series} its own decay
-factor and add up all infinitely many,
 
-\atsection{The exact solution}
-\begin{equation}\label{eq:step-solution}
+Granting that the infinite sum of solutions is still a solution (true here,
+because the exponentials make the series of every derivative converge for
+$t > 0$), each wave of \eqref{eq:step-series} decays on its own, and the
+temperature of the two rods is
+\begin{equation}\label{eq:two-rods}
   T(x, t) = \frac{4}{\pi}\sum_{k=0}^{\infty}
-  \frac{(-1)^k}{2k+1}\cos\bigl((2k+1)\pi x\bigr)\,e^{-\alpha (2k+1)^2\pi^2 t}.
+  \frac{(-1)^k}{2k + 1}\cos\bigl((2k + 1)\pi x\bigr)\,
+  e^{-\alpha(2k + 1)^2\pi^2 t}
 \end{equation}
-That is the exact evolution of the two rods. In 1822 it made Fourier
-immortal.
-
-Two features of \eqref{eq:step-solution} are worth reading off. First, the
-sharp corner is made of the high frequencies, and those decay fastest: the
-jump rounds off almost instantly, while the gentle $\cos(\pi x)$ wave lingers.
-Second, after a short time only that first term matters, so the rod's
-profile looks like a single cosine shrinking towards the average temperature
-$0$. Any initial profile ends the same way: its slowest surviving wave sets
-the final approach.
+(Figure~\ref{fig:exact}). For $t > 0$ the terms shrink so fast that a few of
+them give the temperature to high accuracy: at the moment when $\alpha\pi^2
+t = 1$, the first term at $x = 0$ is $\frac4\pi e^{-1} \approx 0.4684$, and
+the second changes it by only $\frac{4}{3\pi}e^{-9} \approx 5\times
+10^{-5}$.
 
 \begin{figure}
   \centering
   \pview[time=592, width=0.8]
-  \caption{The exact solution for the two rods,
-    $\frac{4}{\pi}\bigl(\cos(\pi x)\,e^{-\alpha\pi^2 t} - \frac13\cos(3\pi
-    x)\,e^{-9\alpha\pi^2 t} + \cdots\bigr)$, beside the rod and its
-    decaying waves.}
+  \caption{The exact solution for the two rods, $\frac{4}{\pi}\bigl(\cos(\pi
+    x)e^{-\alpha\pi^2 t} - \frac13\cos(3\pi x)e^{-9\alpha\pi^2 t} +
+    \cdots\bigr)$, beside the rod and its decaying waves.}
   \label{fig:exact}
 \end{figure}
 
 \begin{exercise}
-Take $\alpha = 1/\pi^2$ in \eqref{eq:step-solution}, so that the $k$th term
-decays like $e^{-(2k+1)^2 t}$. Compute the temperature at the left end,
-$T(0, t)$, at $t = 0.5$ using the first one, two and three terms. How much do
-the second and third terms change the answer?
+In \eqref{eq:two-rods}, at the time when the leading term has decayed to
+half its starting size, what fraction of its starting size does the second
+term have?
 \begin{hint}
-At $x = 0$ every cosine is $1$, so $T(0, t) = \frac{4}{\pi}\bigl(e^{-t} -
-\frac13 e^{-9t} + \frac15 e^{-25t} - \cdots\bigr)$.
+The second term decays $9$ times as fast.
 \end{hint}
 \begin{solution}
-One term: $\frac{4}{\pi}e^{-0.5} \approx 0.7723$. Two terms: $\frac{4}{\pi}
-\bigl(e^{-0.5} - \frac13 e^{-4.5}\bigr) \approx 0.7675$. The third term adds
-$\frac{4}{5\pi}e^{-12.5} \approx 10^{-6}$, so $T(0, 0.5) \approx 0.7675$. By
-half a time unit the step's profile is almost a pure cosine: the second term
-changes the value by $0.005$ and the third by nothing visible.
+The leading term is halved when $e^{-\alpha\pi^2 t} = \frac12$. The second
+term carries $e^{-9\alpha\pi^2 t} = (\frac12)^9 = \frac{1}{512}$ of its
+starting size.
 \end{solution}
 \end{exercise}
 
 \section{Complex-valued functions}\label{sec:complex}
 \atsection{Real-valued functions so far}
 
-The real work is finding the coefficients. So far the functions have had
-real outputs.
-
-\atsection{Generalizing to complex outputs}
-For the computation it is better to allow complex outputs: functions whose
-values can be any complex number in the plane. That is where the rotating
-arrows come back. The computation becomes cleaner and easier to understand,
-and it prepares the ground for later ideas such as the Laplace transform and
-the central role of exponentials.
-
-\atsection{A sum of two rotations}
-The input is still a real number in a finite interval, say from $0$ to $1$,
-but the output may wander anywhere in the complex plane.
-
-\atsection{Input space and output space}
-Think of such a function as a drawing: as the input runs from $0$ to $1$, a
-pencil traces the output in the plane.
-
-\atsection{The output wanders the plane}
-The building blocks are no longer sine waves but arrows rotating at constant
-whole-number frequencies.
+So far every function has been real-valued. The drawings at the start of
+the chapter are functions whose \emph{outputs} are complex numbers: as the
+input $t$ runs over $[0, 1]$, the output $f(t)$ wanders around the complex
+plane and traces a picture (Figure~\ref{fig:complex-f}). The input space is
+the interval, the output space the plane; the drawing is the set of
+outputs.
 
 \begin{figure}
   \centering
   \pview[time=659, width=0.8]
   \caption{A complex-valued function as a drawing: as the input runs over
     $[0, 1]$ (the slider), the output traces a $\pi$ in the complex plane.}
-  \label{fig:drawing}
+  \label{fig:complex-f}
 \end{figure}
 
-\atsection{A real-valued function}
-A function with real outputs is then a very dull drawing, a pencil confined
-to one line.
-
-\atsection{The usual graph of it}
-We usually picture such a function by its graph, but here only the output
-counts: the point moving back and forth on the real line.
-
-\atsection{Rotating vectors draw a pi}
-Compare a genuine two-dimensional drawing, such as a $\pi$ traced by rotating
-arrows,
+A real-valued function is the special case whose outputs stay on the real
+line: its ``drawing'' is a boring back-and-forth along one dimension, and its
+usual graph is a more informative picture. Rotating arrows can trace the
+outline of a symbol (Figure~\ref{fig:pi}); they can equally trace a motion
+along the real line, as we see next.
 
 \begin{figure}
   \centering
@@ -425,18 +365,17 @@ arrows,
   \label{fig:pi}
 \end{figure}
 
-\atsection{A boring one-dimensional drawing}
-with the decomposition of a one-dimensional drawing.
-
+\subsection{Real waves from pairs of rotations}\label{sec:pairs}
 \atsection{Frequencies 1 and -1 pair up}
-For a real-valued function, the arrows with frequencies $1$ and $-1$ have
-the same length and are mirror images of each other across the real axis.
-Their sum stays on the real line and oscillates there like a sine wave:
-\[
-  c\,e^{2\pi i t} + \bar c\,e^{-2\pi i t} = 2\,\mathrm{Re}\bigl(c\,e^{2\pi i
-  t}\bigr) = 2|c|\cos(2\pi t + \arg c).
-\]
-That is what a sine wave looks like when only its output is drawn.
+
+Take two arrows of the same length $r$, one turning counterclockwise and one
+clockwise at the same rate, starting together on the real axis. They are
+mirror images of each other in the real axis at every moment, so their
+imaginary parts cancel and their sum moves back and forth along the real
+line (Figure~\ref{fig:pair}): its position is $2r\cos(2\pi t)$, a cosine
+wave. Arrows of frequencies $2$ and $-2$ give $\cos(4\pi t)$, and so on.
+Pairs starting at other angles give shifted waves, so pairs of opposite
+rotations produce every real wave (see the third Basic exercise).
 
 \begin{figure}
   \centering
@@ -446,115 +385,80 @@ That is what a sine wave looks like when only its output is drawn.
   \label{fig:pair}
 \end{figure}
 
-\atsection{Then 2 and -2}
-The pair with frequencies $2$ and $-2$ adds another sine wave, of twice the
-frequency,
-
-\atsection{Pairs of opposite rotations}
-and so on: the sine waves of the real theory are pairs of arrows turning in
-opposite directions. Fourier's original setting is a special case of
-drawings made by rotating arrows.
-
 \pgproblem{two-arrows}
 
-\atsection{This was easier?}
-The wider view may not look simpler yet, but the computation will turn out
-cleaner.
-
+\subsection{Euler's formula}\label{sec:euler}
 \atsection{Why complex numbers, not vectors?}
-Why complex numbers rather than plain two-dimensional vectors?
 
-\atsection{e to the i t}
-Because the heart of Fourier series is the complex exponential $e^{it}$. As
-$t$ increases, $e^{it} = \cos t + i\sin t$ walks around the unit circle at
-one unit of arc per unit of time. The next chapter explains why, from the
-point of view of differential equations; in short, $\frac{d}{dt}e^{it} =
-i\,e^{it}$, and multiplying by $i$ turns an arrow by a quarter turn. So the
-velocity of the point $e^{it}$ is always perpendicular to its position and of
-length $1$: the motion of a point going round the unit circle at unit
-speed. Replacing $t$ by $2\pi n t$ makes it go round $n$ times per unit of
-time.
+Arrows in the plane could be treated as two-dimensional vectors, but
+complex numbers do more work, because rotation is multiplication. The key
+fact is Euler's formula, which Chapter~5 studies in depth.
+
+\begin{theorem}[Euler's formula]\label{thm:euler}
+For every real $\theta$, $e^{i\theta} = \cos\theta + i\sin\theta$.
+\end{theorem}
+
+\begin{proof}[Sketch]
+Let $z(\theta) = e^{-i\theta}(\cos\theta + i\sin\theta)$. By the product rule,
+$z' = -ie^{-i\theta}(\cos\theta + i\sin\theta) + e^{-i\theta}(-\sin\theta +
+i\cos\theta) = e^{-i\theta}\bigl(-i\cos\theta + \sin\theta - \sin\theta +
+i\cos\theta\bigr) = 0$, so $z$ is constant, equal to $z(0) = 1$. (This uses
+that $\frac{d}{d\theta}e^{c\theta} = ce^{c\theta}$ also for complex $c$,
+which Chapter~5 justifies.)
+\end{proof}
+
+So $e^{it}$ is the point at angle $t$ on the unit circle, and as $t$
+increases it walks around the circle at unit speed (Figure~\ref{fig:eit}).
+Consequently:
+\begin{itemize}
+  \item $e^{2\pi i t}$ turns once counterclockwise as $t$ runs from $0$ to
+    $1$, and $e^{2\pi i n t}$ turns $n$ times (clockwise if $n < 0$).
+  \item Multiplying by $e^{i\varphi}$ rotates by $\varphi$; multiplying by a
+    positive real $r$ scales by $r$. So $c\,e^{2\pi i n t}$, for a complex
+    number $c = re^{i\varphi}$, is an arrow of length $r$ that starts at
+    angle $\varphi$ and turns $n$ times.
+  \item Adding $e^{i\theta}$ and $e^{-i\theta}$ cancels the imaginary
+    parts: $\cos\theta = \tfrac12(e^{i\theta} + e^{-i\theta})$ and $\sin
+    \theta = \tfrac{1}{2i}(e^{i\theta} - e^{-i\theta})$.
+\end{itemize}
+The notation $e^{it}$ is more than shorthand: exponentials turn sums of
+exponents into products, $e^{i(a + b)} = e^{ia}e^{ib}$, which is why the
+coefficient computation below collapses so neatly.
 
 \begin{figure}
   \centering
-  \pview[time=800, width=0.7]
+  \pview[time=800, width=0.8]
   \caption{The complex exponential $e^{it}$ walking around the unit circle as
     $t$ increases.}
   \label{fig:eit}
 \end{figure}
 
-\atsection{More than shorthand}
-Everything here could be written with vectors and no $i$ at all, but the
-formulas would be messier and, worse, would hide why the idea is so useful
-for differential equations: exponentials are the functions that derivatives
-treat most simply. For now $e^{it}$ can be read as shorthand for a rotating
-arrow, but it is more than that.
+\section{Complex Fourier series}\label{sec:complex-series}
 
-\atsection{Loose with language}
-Below, ``vector'' and ``complex number'' are used
-interchangeably: picturing complex numbers as arrows makes adding many of them
-easy to see.
-
-\section{Labelling the arrows}\label{sec:labels}
+\subsection{Labelling the arrows}\label{sec:labels}
 \atsection{Adding vectors tip to tail}
 
-Now write a formula for each rotating arrow.
-
-\atsection{t from 0 to 1}
-The input $t$ runs from $0$ to $1$.
-
-\atsection{Labeling the rotating vectors}
-Start every arrow pointing at the number $1$.
-
-\atsection{Each starts at the number 1}
-The simplest is the constant one, which stays at $1$: it
-``rotates'' at frequency $0$.
-
-\atsection{One cycle per second}
-The arrow turning once per unit of time is $e^{2\pi i t}$; the $2\pi$ makes
-it cover the whole circle as $t$ goes from $0$ to $1$.
-
-\atsection{Slowed down by a factor of ten}
-(The animation runs ten times slower, to be easier on the eyes.)
-
-\atsection{The other direction}
-The arrow turning once per unit of time the other way, clockwise, is
-$e^{-2\pi i t}$.
-
-\atsection{Two rotations per second}
-Two turns per unit of time is $e^{2 \cdot 2\pi i t}$, the factor $2$ in the
-exponent recording the extra distance covered.
-
-\atsection{All integers, positive and negative}
-In general the arrow with frequency $n$, for every integer $n$ positive or
-negative, is $e^{n 2\pi i t}$. The constant arrow fits the pattern as
-$e^{0 \cdot 2\pi i t} = 1$.
+Index the rotating arrows by their frequency: for every integer $n$,
+positive, negative or zero, the arrow $e^{2\pi i n t}$ starts at the number
+$1$ and turns $n$ times as $t$ runs from $0$ to $1$
+(Figure~\ref{fig:labels}). The arrow with $n = 0$ stands still.
 
 \begin{figure}
   \centering
   \pview[time=939, width=0.8]
   \caption{The rotating arrows labelled by frequency: $e^{n 2\pi i t}$ for
-    $n = 0, \pm 1, \pm 2, \dots$, each turning $n$ times as $t$ runs from
-    $0$ to $1$.}
+    $n = 0, \pm 1, \pm 2, \dots$, each turning $n$ times as $t$ runs from $0$
+    to $1$.}
   \label{fig:labels}
 \end{figure}
 
+\subsection{A coefficient for each arrow}\label{sec:coefficients}
 \atsection{A complex constant for each}
-What we control is each arrow's starting size and direction. Multiply each by
-a complex constant $c_n$:
-\begin{equation}\label{eq:series}
-  f(t) = \sum_{n=-\infty}^{\infty} c_n\,e^{n 2\pi i t}
-  = \cdots + c_{-1}e^{-2\pi i t} + c_0 + c_1 e^{2\pi i t} + c_2 e^{2 \cdot
-  2\pi i t} + \cdots
-\end{equation}
 
-\atsection{c0 = 0.5}
-For a constant arrow of length $0.5$ instead of $1$, take $c_0 = 0.5$.
-
-\atsection{c1 rotates and scales}
-For the once-per-unit arrow to start at $45^\circ$ with length $0.3$, take
-$c_1 = 0.3\,e^{(\pi/4) i} \approx 0.2121 + 0.2121\,i$: multiplying by
-$e^{(\pi/4)i}$ rotates by $45^\circ$ and multiplying by $0.3$ scales.
+To control each arrow's length and starting angle, multiply it by a complex
+constant $c_n$. For example $c_0 = 0.5$ is a fixed arrow of length $\frac12$,
+and $c_1 = 0.3e^{i\pi/4}$ makes the frequency-$1$ arrow start at $45^\circ$
+with length $0.3$ (Figure~\ref{fig:c1}).
 
 \begin{figure}
   \centering
@@ -565,280 +469,546 @@ $e^{(\pi/4)i}$ rotates by $45^\circ$ and multiplying by $0.3$ scales.
   \label{fig:c1}
 \end{figure}
 
-\atsection{Every vector has its constant}
-Every arrow in the infinite family carries its own constant, fixing its
-starting angle and length.
+\begin{definition}[Complex Fourier series]\label{def:complex-series}
+A \emph{complex Fourier series} is a sum
+\begin{equation}\label{eq:complex-series}
+  f(t) = \sum_{n = -\infty}^{\infty} c_n\,e^{2\pi i n t}
+  = \cdots + c_{-1}e^{-2\pi i t} + c_0 + c_1 e^{2\pi i t} + \cdots
+\end{equation}
+with complex constants $c_n$, understood as the limit of the symmetric
+partial sums $\sum_{n=-N}^{N}$. It defines a function of period $1$.
+\end{definition}
 
-\atsection{The sum of all the vectors}
-The goal: given a function $f(t)$, say the one drawing the eighth note as
-$t$ runs from $0$ to $1$, find the constants $c_n$ that make
-\eqref{eq:series} true, one at a time, from the data of $f$ alone.
+The tip of the chain of arrows at time $t$ is the partial sum at $t$. So
+drawing a picture with arrows is the same problem as writing the function
+$f$ whose outputs make up the picture as a Fourier series: find the
+$c_n$.
 
-\section{Finding the coefficients}\label{sec:coefficients}
+\section{Finding the coefficients}\label{sec:finding}
+
+\subsection{The constant term is the average}\label{sec:average}
 \atsection{The constant term}
 
-The constant term is the easiest.
-
-\atsection{The centre of mass}
-It is a kind of centre of mass of the drawing. Sample $f$ at many evenly
-spaced inputs between $0$ and $1$ and average the outputs; as the samples get
-finer, the average approaches $c_0$.
+Start with $c_0$. Every arrow other than $c_0$ turns a whole number of times
+as $t$ runs over $[0, 1]$, so on average it sits at the origin, like a point
+moving uniformly around a circle. The average of the whole drawing is then
+$c_0$: the centre of mass of the drawing, if its points are sampled at evenly
+spaced times (Figure~\ref{fig:samples}). As the samples get denser, the
+average of samples becomes an integral.
 
 \begin{figure}
   \centering
   \pview[time=1036, width=0.8]
   \caption{The drawing $f(t)$ sampled at evenly spaced times (pink): the
     average of the samples approaches the constant term $c_0$.}
-  \label{fig:mass}
+  \label{fig:samples}
 \end{figure}
 
-\atsection{An integral is an average}
-Finer and finer averages of samples are an integral: $c_0 = \int_0^1 f(t)\,
-dt$. (An average divides by the length of the interval, which here is $1$.)
-For example, the drawing $f(t) = 0.5 + e^{2\pi i t}$ is a unit circle centred
-at $0.5$; its samples spread evenly around that circle, and their average,
-the integral, is the centre $0.5 = c_0$.
+\begin{lemma}[Orthogonality]\label{lem:orth}
+For an integer $k$,
+\begin{equation*}
+  \int_0^1 e^{2\pi i k t}\,dt = \begin{cases} 1, & k = 0,\\ 0, & k \ne 0.
+  \end{cases}
+\end{equation*}
+\end{lemma}
 
-\atsection{Swapping the integral and the sum}
-Why does this pick out $c_0$? Apply the integral to the whole sum
-\eqref{eq:series}. The average of a sum is the sum of the averages,
+\begin{proof}
+For $k = 0$ the integrand is $1$. For $k \ne 0$, an antiderivative is
+$e^{2\pi i k t}/(2\pi i k)$, and $e^{2\pi i k} = 1 = e^0$, so the integral
+is $0$. (Equivalently, the real and imaginary parts, $\cos(2\pi kt)$ and
+$\sin(2\pi kt)$, run through $|k|$ whole periods and average to $0$.)
+\end{proof}
 
-\atsection{Average each term on its own}
-so instead of averaging the moving tip, average each arrow separately and add
-the results. Every arrow with $n \ne 0$ makes a whole number of turns around
-$0$ as $t$ runs from $0$ to $1$, so its average is $0$:
-\begin{equation}\label{eq:orthogonality}
-  \int_0^1 e^{k 2\pi i t}\,dt = \begin{cases} 1, & k = 0, \\ 0, & k \ne 0
-  \text{ an integer}. \end{cases}
-\end{equation}
-(For $k \ne 0$ the antiderivative $e^{k 2\pi i t}/(k 2\pi i)$ takes the same
-value at both ends.) Only the constant arrow survives, and its average is
-the number it sits on, $c_0$. Averaging kills every term but $c_0$.
+So $\int_0^1 f(t)\,dt = \sum_n c_n\int_0^1 e^{2\pi i n t}\,dt = c_0$,
+swapping the integral and the sum (justified for a finite sum, and for the
+series under conditions discussed in Section~\ref{sec:nuances}).
 
-\pgproblem{orthogonality}
-
+\subsection{Every other coefficient}\label{sec:cn}
 \atsection{What about c2?}
-Now the clever part. How do we get another coefficient, say $c_2$?
 
-\atsection{Make the c2 vector hold still}
-First multiply $f(t)$ by something that makes the $c_2$ arrow hold still:
-$e^{-2 \cdot 2\pi i t}$.
-
-\atsection{Each frequency shifts down by two}
-Multiplying exponentials adds their exponents, so every frequency drops by
-$2$. The $c_{-1}$ arrow now turns $-3$ times, the formerly constant $c_0$
-arrow turns $-2$ times, and every arrow except the $c_2$ one makes a whole,
-nonzero number of turns.
-
-\atsection{Only c2 survives}
-Averaging the modified function therefore kills everything except $c_2$:
-\[
-  c_2 = \int_0^1 f(t)\,e^{-2 \cdot 2\pi i t}\,dt .
-\]
-
-\textbf{Worked example.} Let $f(t) = 0.5 + 0.3\,e^{(\pi/4)i}\,e^{2\pi i t} +
-0.2\,e^{2 \cdot 2\pi i t}$, three arrows. Multiplying by $e^{-2 \cdot 2\pi i
-t}$ gives $0.5\,e^{-2 \cdot 2\pi i t} + 0.3\,e^{(\pi/4)i}\,e^{-2\pi i t} +
-0.2$: the first arrow now turns twice backwards, the second once backwards,
-and the third stands still. Their averages over $[0, 1]$ are $0$, $0$ and
-$0.2$, so the integral returns $c_2 = 0.2$, as it should.
+To isolate $c_2$, make its arrow stand still: multiply $f(t)$ by
+$e^{-2\cdot 2\pi i t}$. This shifts every frequency down by $2$, so the term
+$c_2e^{2\pi i\,2t}$ becomes the constant $c_2$ and every other term still
+turns a nonzero whole number of times. Averaging kills everything except
+$c_2$ (Figure~\ref{fig:c2}).
 
 \begin{figure}
   \centering
   \pview[time=1201, width=0.8]
-  \caption{The average of $f(t)\,e^{-2 \cdot 2\pi i t}$ taken term by term:
-    every shifted arrow averages to $0$ except the one that now holds still,
-    which leaves $c_2$.}
+  \caption{The average of $f(t)e^{-2\cdot 2\pi i t}$ taken term by term: every
+    shifted arrow averages to $0$ except the one that now holds still, which
+    leaves $c_2$.}
   \label{fig:c2}
 \end{figure}
 
-\atsection{The general formula}
-Nothing about $2$ was special. For every integer $n$,
+\begin{theorem}[Fourier coefficients]\label{thm:coefficients}
+If $f(t) = \sum_{n=-N}^{N} c_n e^{2\pi i n t}$ for $t$ in $[0, 1]$, then for
+every integer $m$,
 \begin{equation}\label{eq:coefficient}
-  c_n = \int_0^1 f(t)\,e^{-n 2\pi i t}\,dt .
+  c_m = \int_0^1 f(t)\,e^{-2\pi i m t}\,dt,
 \end{equation}
+where $c_m = 0$ for $|m| > N$. The same holds for an infinite series that
+converges uniformly on $[0, 1]$.
+\end{theorem}
 
-\atsection{Footnote on swapping}
-(Swapping the integral with an infinite sum needs justification, which real
-analysis supplies for well-behaved $f$.)
+\begin{proof}
+Multiply by $e^{-2\pi i m t}$, using $e^{a}e^{b} = e^{a + b}$:
+\begin{equation*}
+  f(t)\,e^{-2\pi i m t} = \sum_{n=-N}^{N} c_n\,e^{2\pi i (n - m) t}.
+\end{equation*}
+Integrate term by term. By Lemma~\ref{lem:orth} the term with $n = m$ gives
+$c_m$ and every other term gives $0$. For a uniformly convergent series,
+term-by-term integration is allowed, and the same computation applies.
+\end{proof}
 
+\subsection{The general formula}\label{sec:general}
 \atsection{Out of context}
-Out of context \eqref{eq:coefficient} looks forbidding. Read it as two steps:
-modify the drawing so that the $n$th arrow holds still, then average, which
-kills all the moving arrows and leaves only the still one. All the complexity
-of the drawings at the start of the chapter is in this one short expression.
 
-\atsection{One integral per n}
-That is exactly how such animations are made: treat the path as a complex
-function and compute \eqref{eq:coefficient} for a range of $n$.
+For any function $f$ on $[0, 1]$ (integrable, complex-valued) one
+\emph{defines} its Fourier coefficients by \eqref{eq:coefficient}. Out of
+context the formula looks opaque; in context it says: rotate the drawing
+at frequency $-n$, so that the $n$-th arrow stands still, and average. One
+integral per $n$ gives one arrow per $n$. Whether the resulting series adds
+back up to $f$ is the convergence question of Section~\ref{sec:nuances}, and
+for piecewise smooth periodic $f$ the answer is yes, at every point of
+continuity.
+
+\begin{example}[Reading coefficients off]\label{ex:read-off}
+If $f(t) = 3 - 2ie^{2\pi i t} + 5e^{-6\pi i t}$, then $c_0 = 3$, $c_1 =
+-2i$, $c_{-3} = 5$ and all other $c_n = 0$: by Theorem~\ref{thm:coefficients}
+the integral only recovers what is there.
+\end{example}
+
+\pgproblem{orthogonality}
+
+\begin{example}[A pulse]\label{ex:pulse}
+Let $f(t) = 1$ for $0 \le t < a$ and $0$ for $a \le t < 1$, with $0 < a < 1$.
+Then $c_0 = a$ and, for $n \ne 0$,
+\begin{equation*}
+  c_n = \int_0^a e^{-2\pi i n t}\,dt = \frac{1 - e^{-2\pi i n a}}{2\pi i n}.
+\end{equation*}
+Since $|1 - e^{-i\theta}| = 2|\sin(\theta/2)|$, the arrows have lengths
+$|c_n| = |\sin(\pi n a)|/(\pi|n|)$. For $a = \tfrac14$: $|c_1| =
+\frac{\sqrt2}{2\pi} \approx 0.2251$, $|c_2| = \frac{1}{2\pi} \approx 0.1592$,
+$|c_3| \approx 0.0750$. The lengths fall off like $1/|n|$, slowly, because
+of the jumps.
+\end{example}
 
 \pgproblem{pulse-coefficients}
 
-\section{Computing a drawing}\label{sec:compute}
+\section{Computing a drawing}\label{sec:computing}
 \atsection{The path comes from an SVG}
 
-The path itself can come from an SVG file, a format that describes an image
-by mathematical curves rather than pixels, so the map $f(t)$ from a time
-parameter to points of the plane is given. The drawing of $\pi$ uses $101$
-arrows, $n = -50, \dots, 50$.
+In practice the drawing comes from a file: an SVG path describes the curve,
+and sampling it at evenly spaced parameters gives complex numbers $f(t_k)$
+(Figure~\ref{fig:svg}). The integrals \eqref{eq:coefficient} are then
+approximated by averages over the samples, a Riemann sum:
+\begin{equation}\label{eq:riemann}
+  c_n \approx \frac{1}{M}\sum_{k=0}^{M-1} f\Bigl(\frac{k}{M}\Bigr)\,
+  e^{-2\pi i n k/M}.
+\end{equation}
+This sum, computed for all $n$ at once, is the \emph{discrete Fourier
+transform}, and the fast Fourier transform algorithm computes it in about
+$M\log M$ operations instead of $M^2$.
 
 \begin{figure}
   \centering
   \pview[time=1277, width=0.8]
-  \caption{Where the drawing comes from: the eighth note read from an SVG file, with one sample value $f(t) = 0.369 - 0.783i$.}
+  \caption{Where the drawing comes from: the eighth note read from an SVG
+    file, with one sample value $f(t) = 0.369 - 0.783i$.}
   \label{fig:svg}
 \end{figure}
 
-\atsection{Integrating numerically}
-Each integral is computed numerically: cut $[0, 1]$ into many small pieces of
-size $\Delta t$ and add up $f(t)\,e^{-n 2\pi i t}\,\Delta t$ over the pieces.
-Smarter quadrature methods are faster, but this is the idea.
-
-\textbf{Worked example.} For the step of Section~\ref{sec:step2d} ($1$ on the
-first half of $[0, 1]$, $-1$ on the second), take four samples at the
-midpoints $t = \tfrac18, \tfrac38, \tfrac58, \tfrac78$ with $\Delta t =
-\tfrac14$. Then
-\[
-  c_1 \approx \tfrac14\bigl(e^{-\pi i/4} + e^{-3\pi i/4} - e^{-5\pi i/4} -
-  e^{-7\pi i/4}\bigr) = -0.7071\,i .
-\]
-With $16$ samples the sum gives $-0.6407\,i$, with $100$ samples
-$-0.6367\,i$, closing in on the exact value $c_1 = -2i/\pi \approx
--0.6366\,i$.
-
-Each computed
-constant fixes one arrow's starting angle and length; set them all turning,
-add them tip to tail, and the last tip approximates the original path.
-
-\atsection{More vectors, better approximation}
-As the number of arrows grows, the approximation gets better and better.
-
-How fast depends on the drawing. The size of $c_n$ measures how much of the
-path's shape lives at frequency $n$. A smooth, gently curving path has
-coefficients that shrink very quickly, so a few dozen arrows already draw it
-well. A path with sharp corners has coefficients that fall off only like
-$1/n^2$, and a path with a jump, like the step below, only like $1/n$: such
-drawings need many more arrows, and near a jump the chain always overshoots
-a little (the Gibbs phenomenon again). The fast, tiny arrows seen under the
-zoom at the start of the chapter are exactly those slowly shrinking
-high-frequency terms, adding the fine detail of corners and sharp turns.
+With the coefficients computed for $n = -N, \dots, N$, the arrows are
+sorted, conventionally by frequency $0, 1, -1, 2, -2, \dots$, and chained.
+More arrows give a better approximation, and because the coefficients of a
+smooth drawing shrink quickly, a few hundred arrows reproduce it closely
+(Figure~\ref{fig:many}).
 
 \begin{figure}
   \centering
   \pview[time=1333, width=0.8]
-  \caption{The eighth note approximated with $250$ arrows: with this many
-    the traced path is close to the original drawing.}
-  \label{fig:more}
+  \caption{The eighth note approximated with 250 arrows: with this many the
+    traced path is close to the original drawing.}
+  \label{fig:many}
 \end{figure}
 
-\section{The step function, again}\label{sec:step2d}
+\begin{example}[A four-sample transform]\label{ex:dft}
+Sample the drawing $f(t) = e^{2\pi i t}$ (the unit circle) at $t = 0,
+\frac14, \frac12, \frac34$: the values are $1, i, -1, -i$. With $M = 4$,
+\eqref{eq:riemann} gives $c_0 \approx \frac14(1 + i - 1 - i) = 0$ and
+$c_1 \approx \frac14(1\cdot 1 + i\cdot(-i) + (-1)(-1) + (-i)(i)) = 1$,
+exactly right. But it also gives $c_5 \approx 1$, because $e^{-2\pi i 5k/4}
+= e^{-2\pi i k/4}$ at these samples: with $M$ samples, frequencies that
+differ by $M$ cannot be told apart (\emph{aliasing}), so only $|n| < M/2$
+should be trusted.
+\end{example}
+
+\section{The step function as a drawing}\label{sec:step-again}
 \atsection{The step function as a drawing}
 
-Bring it back to the step function of the two rods. Like every real-valued
-function, it is a one-dimensional drawing, and an especially dull one:
-
-\atsection{Its output jumps from 1 to -1}
-the output sits at $1$ for $0 < t < \tfrac12$ and jumps to $-1$ for
-$\tfrac12 < t < 1$.
-
-\atsection{Pairs of vectors trace the step}
-So the tip of the Fourier chain stays close to $1$ for the first half of the
-cycle, jumps quickly to $-1$, and stays close to it for the second half. Each
-pair of arrows turning in opposite directions is one of the waves of the
-heat-equation solution.
+The step can be viewed as a drawing too. On $[0, 1]$ let
+\begin{equation*}
+  f(t) = 1 \text{ for } 0 < t < \tfrac12, \qquad f(t) = -1 \text{ for }
+  \tfrac12 < t < 1:
+\end{equation*}
+the output sits at $1$ for half the time and jumps to $-1$. Its
+coefficients follow from \eqref{eq:coefficient}. For $n \ne 0$,
+\begin{align*}
+  c_n &= \int_0^{1/2} e^{-2\pi i n t}\,dt - \int_{1/2}^1 e^{-2\pi i n t}\,dt\\
+  &= \frac{1 - (-1)^n}{2\pi i n} - \frac{(-1)^n - 1}{2\pi i n}
+  = \frac{1 - (-1)^n}{\pi i n},
+\end{align*}
+which is $\frac{2}{\pi i n}$ for odd $n$ and $0$ for even $n$; and $c_0 =
+0$. The arrows come in pairs $n$, $-n$ of equal length $\frac{2}{\pi|n|}$,
+and the tip of the chain stays on the real axis (Figure~\ref{fig:step-arrows}).
 
 \begin{figure}
   \centering
   \pview[time=1380, width=0.8]
   \caption{Pairs of arrows for the step: the tip of the chain stays on the
-    real axis, here near $-1$ at $t = 0.78$, and the green curve below records
-    its position over time.}
-  \label{fig:step2d}
+    real axis, here near $-1$ at $t = 0.78$, and the green curve below
+    records its position over time.}
+  \label{fig:step-arrows}
 \end{figure}
 
+\subsection{Real form of a Fourier series}\label{sec:real-form}
 \atsection{Challenges}
-For this step the integrals can be done by hand.
+
+Pairing $n$ with $-n$ turns a complex series into sines and cosines
+(Figure~\ref{fig:challenges}).
 
 \begin{figure}
   \centering
   \pview[time=1398, width=0.8]
-  \caption{The step's coefficients worked out, $c_n = \frac{2}{n\pi i}$ for odd $n$ and $0$ otherwise, and the challenges: turn the pairs into sines, then into cosines.}
-  \label{fig:challenge}
+  \caption{The step's coefficients worked out, $c_n = \frac{2}{n\pi i}$ for
+    odd $n$ and $0$ otherwise, and the challenges: turn the pairs into
+    sines, then into cosines.}
+  \label{fig:challenges}
 \end{figure}
 
-\begin{exercise}
-Compute $c_n = \int_0^1 f(t)\,e^{-n 2\pi i t}\,dt$ for the step $f = 1$ on
-$(0, \tfrac12)$, $f = -1$ on $(\tfrac12, 1)$. Then pair $c_n$ with
-$c_{-n}$ and show that each pair is a real sine wave. How does the result
-relate to \eqref{eq:step-series}?
-\begin{hint}
-Split the integral at $t = \tfrac12$ and use $e^{-n\pi i} = (-1)^n$.
-\end{hint}
-\begin{solution}
-$c_0 = 0$. For $n \ne 0$, $\int_0^{1/2} e^{-n2\pi i t}dt = \frac{1 -
-(-1)^n}{n 2\pi i}$ and $\int_{1/2}^1 e^{-n2\pi i t}dt = \frac{(-1)^n -
-1}{n2\pi i}$, so $c_n = \frac{1 - (-1)^n}{n\pi i}$: zero for even $n$ and
-$\frac{2}{n\pi i} = -\frac{2i}{n\pi}$ for odd $n$. A pair gives
-$c_n e^{n2\pi i t} + c_{-n}e^{-n2\pi i t} = -\frac{2i}{n\pi}\bigl(2i\sin(n2\pi
-t)\bigr) = \frac{4}{n\pi}\sin(2\pi n t)$. So $f(t) = \frac{4}{\pi}\bigl(\sin
-2\pi t + \frac13\sin 6\pi t + \frac15\sin 10\pi t + \cdots\bigr)$. Shifting
-by a quarter period, $t = \tfrac{x}{2} + \tfrac14$, turns each
-$\sin(2\pi n t)$ for odd $n$ into $\pm\cos(n\pi x)$ with the signs $+, -, +,
-\dots$, which gives \eqref{eq:step-series} on the rod $0 \le x \le 1$.
-\end{solution}
-\end{exercise}
+\begin{theorem}[Real Fourier series]\label{thm:real}
+Let $f$ be real-valued with coefficients $c_n$. Then $c_{-n} =
+\overline{c_n}$, and with
+\begin{equation*}
+  a_n = 2\int_0^1 f(t)\cos(2\pi n t)\,dt, \qquad
+  b_n = 2\int_0^1 f(t)\sin(2\pi n t)\,dt
+\end{equation*}
+($n \ge 1$) we have $c_n = \frac12(a_n - ib_n)$ and
+\begin{equation*}
+  c_ne^{2\pi i n t} + c_{-n}e^{-2\pi i n t}
+  = a_n\cos(2\pi n t) + b_n\sin(2\pi n t).
+\end{equation*}
+So the series is $c_0 + \sum_{n \ge 1}\bigl(a_n\cos 2\pi nt + b_n\sin
+2\pi nt\bigr)$.
+\end{theorem}
 
-\atsection{A more ambitious challenge}
-A harder exercise connects the general formula to the real-valued version
-found in textbooks. For real $f$, $c_{-n} = \overline{c_n}$; writing $c_n =
-\tfrac12(a_n - i b_n)$, the pair of arrows $n$ and $-n$ becomes $a_n\cos(2\pi
-n t) + b_n\sin(2\pi n t)$, with $a_n = 2\int_0^1 f(t)\cos(2\pi n t)\,dt$ and
-$b_n = 2\int_0^1 f(t)\sin(2\pi n t)\,dt$.
+\begin{proof}
+Since $f$ is real, conjugating \eqref{eq:coefficient} gives $\overline{c_n}
+= \int_0^1 f(t)e^{2\pi i n t}\,dt = c_{-n}$. By Euler's formula
+$e^{-2\pi i n t} = \cos(2\pi nt) - i\sin(2\pi nt)$, so $c_n = \frac12(a_n -
+ib_n)$. Finally, for any complex $w$, $w + \overline{w} = 2\operatorname{Re}
+w$; with $w = c_ne^{2\pi i n t} = \frac12(a_n - ib_n)(\cos 2\pi nt + i\sin
+2\pi nt)$ the real part is $\frac12(a_n\cos 2\pi nt + b_n\sin 2\pi nt)$.
+\end{proof}
 
-The same argument, run on a function $f$ given on a rod $[0, L]$ and
-extended to an even function of period $2L$, gives the cosine series that
-the heat equation with insulated ends needs:
+\begin{example}[The step as a sine series]\label{ex:step-sine}
+For the step, $c_n = \frac{2}{\pi i n} = -\frac{2i}{\pi n}$ for odd $n$, so
+$a_n = 0$ and $b_n = \frac{4}{\pi n}$:
+\begin{equation*}
+  f(t) = \frac{4}{\pi}\Bigl(\sin 2\pi t + \frac{\sin 6\pi t}{3} +
+  \frac{\sin 10\pi t}{5} + \cdots\Bigr).
+\end{equation*}
+At $t = \tfrac14$ the sines are $1, -1, 1, \dots$ and the series is
+$\frac4\pi(1 - \frac13 + \frac15 - \cdots) = 1$, Leibniz's series again.
+\end{example}
+
+\subsection{Cosine series on an interval}\label{sec:cosine-series}
+
+The heat equation on a rod $[0, L]$ needs \emph{cosines} $\cos(n\pi x/L)$,
+which have period $2L$, not $L$. They come from the complex series by a
+trick: extend $f$ from $[0, L]$ to an even function on $[-L, L]$, which has
+only cosine terms. The coefficients can be found directly from an
+orthogonality relation.
+
+\begin{lemma}[Orthogonality of cosines]\label{lem:cos-orth}
+For integers $m, n \ge 0$,
+\begin{equation*}
+  \int_0^L \cos\frac{m\pi x}{L}\cos\frac{n\pi x}{L}\,dx =
+  \begin{cases} 0, & m \ne n,\\ L/2, & m = n \ge 1,\\ L, & m = n = 0.
+  \end{cases}
+\end{equation*}
+\end{lemma}
+
+\begin{proof}
+Use $\cos A\cos B = \frac12\bigl(\cos(A - B) + \cos(A + B)\bigr)$. For an
+integer $k \ne 0$, $\int_0^L\cos(k\pi x/L)\,dx = \frac{L}{k\pi}\sin(k\pi) =
+0$. If $m \ne n$, both $m - n$ and $m + n$ are nonzero, so both terms give
+$0$. If $m = n \ge 1$, the first term is $\frac12\int_0^L 1\,dx = L/2$ and
+the second is $0$. If $m = n = 0$ the integrand is $1$.
+\end{proof}
+
+\begin{theorem}[Cosine series]\label{thm:cosine-series}
+If $f(x) = a_0 + \sum_{n=1}^{N} a_n\cos(n\pi x/L)$ on $[0, L]$, then $a_0 = \frac{1}{L}\int_0^L f(x)\,dx$ and
 \begin{equation}\label{eq:cosine-coefficients}
-  f(x) = a_0 + \sum_{n \ge 1} a_n \cos\frac{n\pi x}{L}, \quad
-  a_0 = \frac{1}{L}\int_0^L f\,dx, \quad
-  a_n = \frac{2}{L}\int_0^L f(x) \cos\frac{n\pi x}{L}\,dx .
+  a_n = \frac{2}{L}\int_0^L f(x)\cos\frac{n\pi x}{L}\,dx \quad (n \ge 1).
 \end{equation}
+\end{theorem}
 
-\textbf{Worked example.} For $f(x) = x$ on $[0, \pi]$, $a_0 = \pi/2$ and,
-integrating by parts, $a_n = \frac{2}{\pi n^2}\bigl((-1)^n - 1\bigr)$: that
-is $-\frac{4}{\pi n^2}$ for odd $n$ and $0$ for even $n$. A rod with
-insulated ends starting at $T(x, 0) = x$ (and $\alpha = 1$) therefore evolves
-as
-\[
-  T(x, t) = \frac{\pi}{2} - \frac{4}{\pi}\Big(\cos x\, e^{-t}
-  + \frac{\cos 3x}{9}\, e^{-9t} + \frac{\cos 5x}{25}\, e^{-25t} + \cdots\Big).
-\]
-As a check, at $x = 0$, $t = 0$ the bracket is $1 + \frac19 + \frac1{25} +
-\cdots = \frac{\pi^2}{8}$, so $T(0, 0) = \frac{\pi}{2} - \frac{4}{\pi}\cdot
-\frac{\pi^2}{8} = 0$, as it should be. These coefficients fall off like
-$1/n^2$ rather than the step's $1/n$, because $f(x) = x$ has no jump, and the
-series converges much faster.
+\begin{proof}
+Multiply by $\cos(m\pi x/L)$ and integrate over $[0, L]$. By
+Lemma~\ref{lem:cos-orth} only the term $n = m$ survives, giving $a_m L/2$
+for $m \ge 1$ and $a_0 L$ for $m = 0$.
+\end{proof}
+
+For a general piecewise smooth $f$, one defines $a_n$ by
+\eqref{eq:cosine-coefficients}, and Theorem~\ref{thm:dirichlet} says the
+series converges to $f$ wherever $f$ is continuous.
+
+\begin{example}[The step on the rod]\label{ex:step-cosine}
+For the step \eqref{eq:step} on $[0, 1]$: $a_0 = 0$ and
+\begin{equation*}
+  a_n = 2\int_0^{1/2}\cos(n\pi x)\,dx - 2\int_{1/2}^1\cos(n\pi x)\,dx
+  = \frac{4\sin(n\pi/2)}{n\pi}.
+\end{equation*}
+This is $\frac{4}{\pi}$, $0$, $-\frac{4}{3\pi}$, $0$, $\frac{4}{5\pi}$, \dots,
+which proves \eqref{eq:step-series}.
+\end{example}
+
+\begin{example}[A ramp]\label{ex:ramp}
+For $f(x) = x$ on $[0, L]$: $a_0 = L/2$, and integrating by parts,
+\begin{equation*}
+  a_n = \frac{2}{L}\int_0^L x\cos\frac{n\pi x}{L}\,dx
+  = \frac{2L}{n^2\pi^2}\bigl((-1)^n - 1\bigr),
+\end{equation*}
+which is $-\frac{4L}{n^2\pi^2}$ for odd $n$ and $0$ for even $n$. For $L = 2$,
+$a_1 \approx -0.8106$ and $a_3 \approx -0.0901$. The coefficients fall off
+like $1/n^2$, faster than the step's $1/n$, because the ramp's even
+extension has corners but no jumps.
+\end{example}
+
+\subsection{Solving the heat equation in general}\label{sec:general-solution}
+\atsection{A more ambitious challenge}
+
+Putting the pieces together gives Fourier's solution of the insulated rod
+problem for any piecewise smooth starting profile $f$.
+
+\begin{theorem}[Fourier's solution]\label{thm:fourier-solution}
+Let $f$ be piecewise smooth on $[0, L]$ with cosine coefficients $a_n$ as in
+\eqref{eq:cosine-coefficients}. Then
+\begin{equation}\label{eq:general-heat}
+  T(x, t) = a_0 + \sum_{n=1}^{\infty} a_n\cos\frac{n\pi x}{L}\,
+  e^{-\alpha(n\pi/L)^2 t}
+\end{equation}
+solves $T_t = \alpha T_{xx}$ with $T_x(0, t) = T_x(L, t) = 0$ for $t > 0$,
+and $T(x, t) \to f(x)$ as $t \to 0^+$ at every point where $f$ is
+continuous.
+\end{theorem}
+
+\begin{proof}[Outline]
+The coefficients $a_n$ are bounded (by $2\max|f|$). For $t \ge t_0 > 0$ the
+factors $e^{-\alpha(n\pi/L)^2 t}$ shrink faster than any power of $n$, so the
+series and the series of its $x$- and $t$-derivatives converge uniformly;
+they may then be differentiated term by term, and each term solves the PDE
+and the boundary condition. The statement as $t \to 0^+$ uses
+Theorem~\ref{thm:dirichlet} and a further argument from analysis, which we
+omit.
+\end{proof}
 
 \pgproblem{ramp-cosine-series}
 
-\atsection{Other resources}
-Many other good introductions to Fourier series exist, from popular videos
-to interactive essays; they are worth seeking out for other points of view.
-
+\section{Looking ahead}\label{sec:ahead}
 \atsection{Exponentials more broadly}
-This closes the story of the heat equation, a first look at partial
-differential equations. It also opens a bigger one. Exponentials, real,
-complex and later even with matrices in the exponent, play a central role in
-differential equations, especially linear ones. Breaking a function into
-exponentials and using them to solve an equation will come back again and
-again, in the Laplace transform and the matrix exponential of the following
-chapters.
+
+The thread running through this chapter is the exponential $e^{st}$. For
+the heat equation the relevant exponentials were $e^{-\alpha\lambda t}$ in
+time and $e^{\pm i\omega x}$ (hidden in cosines) in space; for drawings,
+$e^{2\pi i n t}$. Exponentials are the functions whose derivative is a
+multiple of themselves, and that is why linear equations with constant
+coefficients are solved by them. Chapter~5 develops this with Euler's
+formula and the motion of a spring, Chapters~6 and~7 extend sums of
+exponentials to integrals (the Laplace transform), and Chapter~8 even puts
+matrices in the exponent (Figure~\ref{fig:ahead}).
 
 \begin{figure}
   \centering
   \pview[time=1460, width=0.8]
-  \caption{A glimpse ahead: the exponential of a matrix, $\exp\left(\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix} t\right)$, is the rotation matrix with entries $\cos t$ and $\pm\sin t$.}
-  \label{fig:matrix}
+  \caption{A glimpse ahead: the exponential of a matrix,
+    $\exp\bigl(\begin{bmatrix} 0 & -1\\ 1 & 0\end{bmatrix}t\bigr)$, is the
+    rotation matrix with entries $\cos t$ and $\pm\sin t$.}
+  \label{fig:ahead}
 \end{figure}
+
+\subsection{Common mistakes}\label{sec:mistakes}
+
+\begin{itemize}
+  \item \emph{Sign of the exponent.} The coefficient integral uses
+    $e^{-2\pi i n t}$ (undo the rotation); the series uses $e^{+2\pi i n t}$.
+  \item \emph{The factor $2$.} In real and cosine series, $a_n$ for $n \ge 1$
+    carries $\frac{2}{L}$ but $a_0$ carries $\frac{1}{L}$, because $\cos^2$
+    averages to $\frac12$ while $1^2$ averages to $1$.
+  \item \emph{Expecting equality at a jump.} The series converges to the
+    midpoint of the jump, not to either side.
+  \item \emph{Expecting the overshoot to vanish.} Near a jump, partial sums
+    overshoot by about $9\%$ of the jump however many terms are used (Gibbs).
+  \item \emph{Wrong period.} On $[0, L]$ the rod's cosines are $\cos(n\pi
+    x/L)$; the complex series on $[0, 1]$ uses $e^{2\pi i n t}$. Mixing them
+    up halves or doubles every frequency.
+\end{itemize}
+
+\section{Summary}\label{sec:summary}
+
+\begin{itemize}
+  \item A function on $[0, 1]$ (real or complex valued) has the Fourier series
+    $f(t) = \sum_{n\in\mathbb{Z}} c_ne^{2\pi i n t}$ with
+    \begin{equation*}
+      c_n = \int_0^1 f(t)\,e^{-2\pi i n t}\,dt,
+    \end{equation*}
+    because $\int_0^1 e^{2\pi i k t}\,dt = 0$ for $k \ne 0$. Geometrically:
+    arrows of length $|c_n|$ turning $n$ times, chained tip to tail.
+  \item For piecewise smooth $f$ the series converges to $f$ at points of
+    continuity and to the midpoint at jumps (Dirichlet); near jumps the
+    Gibbs overshoot persists.
+  \item For real $f$, pairs $\pm n$ combine into $a_n\cos 2\pi nt + b_n\sin
+    2\pi nt$; on a rod $[0, L]$ the cosine series has $a_n = \frac{2}{L}
+    \int_0^L f\cos\frac{n\pi x}{L}\,dx$.
+  \item The insulated rod with starting profile $f$ has temperature $a_0 +
+    \sum a_n\cos\frac{n\pi x}{L}e^{-\alpha(n\pi/L)^2 t}$.
+\end{itemize}
+
+\section*{Exercises}
+
+\subsection*{Basic}
+
+\begin{exercise}
+Find the Fourier coefficients $c_n$ of $f(t) = \cos(2\pi t) + 2\sin(4\pi t)$
+by writing the sines and cosines as exponentials.
+\begin{solution}
+$\cos 2\pi t = \frac12(e^{2\pi it} + e^{-2\pi it})$ and $2\sin 4\pi t =
+\frac{1}{i}(e^{4\pi it} - e^{-4\pi it})$. So $c_{\pm1} = \frac12$, $c_2 =
+\frac1i = -i$, $c_{-2} = i$, all others $0$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Compute $c_0$ and $c_1$ for $f(t) = t$ on $[0, 1]$.
+\begin{hint}
+For $c_1$, integrate by parts.
+\end{hint}
+\begin{solution}
+$c_0 = \int_0^1 t\,dt = \frac12$. $c_1 = \int_0^1 te^{-2\pi it}\,dt =
+\bigl[\frac{te^{-2\pi it}}{-2\pi i}\bigr]_0^1 + \frac{1}{2\pi i}\int_0^1
+e^{-2\pi it}\,dt = \frac{1}{-2\pi i} + 0 = \frac{i}{2\pi}$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Show that an arrow pair $c\,e^{2\pi it} + \overline{c}\,e^{-2\pi it}$ with
+$c = re^{i\varphi}$ equals $2r\cos(2\pi t + \varphi)$, a real wave of
+amplitude $2r$ shifted by $\varphi$.
+\begin{solution}
+The two terms are conjugates, so the sum is twice the real part of
+$re^{i(2\pi t + \varphi)}$, which is $2r\cos(2\pi t + \varphi)$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Write down the solution of the insulated rod problem on $[0, 1]$ with
+$\alpha = 0.1$ starting from $f(x) = x$, keeping terms through $n = 3$.
+\begin{solution}
+By Example~\ref{ex:ramp} with $L = 1$: $T \approx \frac12 -
+\frac{4}{\pi^2}\cos(\pi x)e^{-0.1\pi^2 t} - \frac{4}{9\pi^2}\cos(3\pi x)
+e^{-0.9\pi^2 t}$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Conceptual}
+
+\begin{exercise}
+Why must the coefficients of a drawing made of $N$ arrows be found all at
+once by integrals, rather than one arrow at a time by trial and error? What
+property of the exponentials makes the integrals independent of each other?
+\begin{solution}
+Changing one arrow changes the drawing everywhere, so local fitting does not
+work. Orthogonality (Lemma~\ref{lem:orth}) makes each integral see only its
+own arrow: the others average to zero, so each $c_n$ can be computed
+without knowing the rest.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+The step's coefficients fall off like $1/n$, the ramp's like $1/n^2$, and
+the coefficients of $\cos^2(\pi x)$ are zero beyond $n = 2$. Relate the
+speed of fall-off to the smoothness of the function, and explain why
+smoother starting profiles are easier to compute with in the heat equation.
+\begin{solution}
+Jumps force $1/n$, corners $1/n^2$, and a function that is itself a finite
+sum of waves has finitely many terms. Smoother functions need fewer terms
+for a given accuracy. In the heat equation every coefficient is further
+multiplied by $e^{-\alpha(n\pi/L)^2t}$, so for $t > 0$ all profiles quickly
+become easy; the slow fall-off matters only near $t = 0$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+The partial sums of the step's series at $x = \tfrac12$ are all exactly $0$.
+Does that contradict Dirichlet's theorem, given that $s(\tfrac12)$ was
+undefined (or could be set to $1$)?
+\begin{solution}
+No. The theorem promises convergence to $\frac12(s(\frac12^-) +
+s(\frac12^+)) = \frac12(1 - 1) = 0$ at the jump, whatever value $s$ is given
+there. A single point does not affect any integral, so the series cannot
+know $s(\frac12)$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Challenge}
+
+\begin{exercise}
+(Parseval's identity.) For a finite sum $f = \sum_{n=-N}^N c_ne^{2\pi int}$,
+show that $\int_0^1|f(t)|^2\,dt = \sum_{n=-N}^N|c_n|^2$. Assuming it holds
+for the step (it does), deduce $1 + \frac19 + \frac1{25} + \cdots =
+\frac{\pi^2}{8}$.
+\begin{hint}
+$|f|^2 = f\overline{f}$; expand the double sum and use
+Lemma~\ref{lem:orth}.
+\end{hint}
+\begin{solution}
+$f\overline f = \sum_{m,n}c_m\overline{c_n}e^{2\pi i(m - n)t}$, and only the
+terms $m = n$ survive integration, giving $\sum|c_n|^2$. For the step,
+$|f|^2 = 1$, and $|c_n|^2 = \frac{4}{\pi^2n^2}$ for odd $n$ (both signs), so
+$1 = 2\cdot\frac{4}{\pi^2}\sum_{n\text{ odd}>0}\frac{1}{n^2}$, giving
+$\sum_{n\text{ odd}}\frac1{n^2} = \frac{\pi^2}{8}$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Let $g(t) = f(t - \tau)$ be a drawing $f$ delayed by $\tau$ (both of period
+$1$). Show that $g$'s coefficients are $e^{-2\pi i n\tau}c_n$. What does
+this mean for the arrows?
+\begin{solution}
+Substitute $u = t - \tau$ in $\int_0^1 f(t - \tau)e^{-2\pi int}\,dt$; by
+periodicity the range can stay $[0, 1]$, giving $e^{-2\pi in\tau}\int_0^1
+f(u)e^{-2\pi inu}\,du$. Each arrow keeps its length and is turned back by
+$n$ times the angle $2\pi\tau$: exactly where it would have been $\tau$
+earlier.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Show that if $f$ has period $1$ and a continuous derivative, then the
+coefficients of $f'$ are $2\pi in\,c_n$. Explain why this makes
+differentiation ``diagonal'' and how it reproduces the decay rates of the
+heat equation.
+\begin{solution}
+Integrate by parts: $\int_0^1 f'(t)e^{-2\pi int}\,dt = [fe^{-2\pi int}]_0^1 +
+2\pi in\int_0^1 fe^{-2\pi int}\,dt$, and the bracket vanishes by
+periodicity. So differentiation multiplies the $n$-th coefficient by $2\pi
+in$ and does not mix coefficients. Twice: $-4\pi^2n^2c_n$. The heat equation
+$T_t = \alpha T_{xx}$ becomes $\dot c_n = -4\pi^2n^2\alpha c_n$ for each $n$
+separately, so $c_n(t) = c_n(0)e^{-4\pi^2n^2\alpha t}$, the exponential
+decay at a rate growing with $n^2$.
+\end{solution}
+\end{exercise}
 
 \end{document}
