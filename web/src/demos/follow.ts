@@ -51,6 +51,36 @@ export function followTarget(passages: readonly Passage[], time: number, end: nu
 }
 
 /**
+ * Where each passage ends: at the next passage's start, or earlier at a
+ * heading that starts no passage (`breaks`, block indices). A chapter's
+ * text goes beyond the video (proofs, extra examples, exercise sets) under
+ * headings without an anchor; those blocks belong to no passage, so the
+ * text skips them while following and the highlight never covers them.
+ */
+export function passageRanges<T extends { start: number }>(
+  starts: readonly T[],
+  breaks: readonly number[],
+  total: number,
+): (T & { end: number })[] {
+  return starts.map((passage, i) => {
+    const next = starts[i + 1]?.start ?? total;
+    const cut = breaks.find((b) => b > passage.start && b < next);
+    return { ...passage, end: cut ?? next };
+  });
+}
+
+/**
+ * The time "Pause at questions" stops for a question in block `index`: when
+ * the next passage after it starts, so a question inside a passage or in
+ * the uncovered text after it waits until the video moves on. Null before
+ * the first passage and after the last.
+ */
+export function questionStop(passages: readonly { start: number; time: number }[], index: number): number | null {
+  if (passages.length === 0 || index < passages[0].start) return null;
+  return passages.find((p) => p.start > index)?.time ?? null;
+}
+
+/**
  * Times sorted for following: anchors whose time is unknown are dropped,
  * and an anchor earlier than the one before it (a recap pointing back) is
  * dropped too, so the mapping stays monotonic.

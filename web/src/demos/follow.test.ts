@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { followTarget, lead, monotonic, passageIndex, reachedStop, shouldScroll, type Passage } from './follow';
+import { followTarget, lead, monotonic, passageIndex, passageRanges, questionStop, reachedStop, shouldScroll, type Passage } from './follow';
 
 const passages: Passage[] = [
   { time: 10, top: 100, bottom: 400 },
@@ -84,5 +84,47 @@ describe('shouldScroll', () => {
   it('skips small moves', () => {
     expect(shouldScroll(100, 110)).toBe(false);
     expect(shouldScroll(100, 140)).toBe(true);
+  });
+});
+
+describe('passageRanges', () => {
+  const starts = [
+    { start: 2, time: 10 },
+    { start: 6, time: 60 },
+    { start: 12, time: 200 },
+  ];
+
+  it('ends a passage at the next anchor without uncovered headings', () => {
+    expect(passageRanges(starts, [], 20).map((p) => p.end)).toEqual([6, 12, 20]);
+  });
+
+  it('ends a passage at a heading without an anchor, leaving the text after it uncovered', () => {
+    // A proof subsection at block 4 and an exercise set at block 15.
+    expect(passageRanges(starts, [0, 4, 6, 15], 20).map((p) => [p.start, p.end])).toEqual([
+      [2, 4],
+      [6, 12],
+      [12, 15],
+    ]);
+  });
+});
+
+describe('questionStop', () => {
+  const passages = [
+    { start: 2, time: 10 },
+    { start: 6, time: 60 },
+    { start: 12, time: 200 },
+  ];
+
+  it('stops when the video moves on to the next passage after the question', () => {
+    expect(questionStop(passages, 3)).toBe(60);
+    // In uncovered text after passage 0 (blocks 4-5): still before passage 1.
+    expect(questionStop(passages, 5)).toBe(60);
+    expect(questionStop(passages, 6)).toBe(200);
+  });
+
+  it('never stops before the first passage or after the last', () => {
+    expect(questionStop(passages, 1)).toBeNull();
+    expect(questionStop(passages, 14)).toBeNull();
+    expect(questionStop([], 3)).toBeNull();
   });
 });

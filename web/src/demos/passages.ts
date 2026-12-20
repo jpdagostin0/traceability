@@ -2,7 +2,7 @@
 // (from the time chips, else the figures) and the questions in them.
 import type { TimelineSection } from '../engine/types';
 import { anchorTime, type AnchorSpec } from '../latex/anchors';
-import { monotonic, type Passage } from './follow';
+import { monotonic, passageRanges, questionStop, type Passage } from './follow';
 
 export interface Layout {
   passages: (Passage & { start: number; end: number })[];
@@ -15,6 +15,9 @@ export interface Layout {
 }
 
 const headings = new Set(['H2', 'H3', 'H4', 'H5', 'H6']);
+
+/** `\section`, `\subsection`, `\subsubsection` (not `\paragraph`): where uncovered text can start. */
+const sectionHeadings = new Set(['H2', 'H3', 'H4']);
 
 /** The top-level block of `page` holding `node`. */
 function blockOf(page: Element, node: Element): Element | null {
@@ -42,7 +45,8 @@ function figureTime(box: Element): number | null {
 
 /**
  * The passages of the chapter in `pane`: each explicit anchor (`\at`,
- * `\atsection`) starts one at its block (or at the heading just above it);
+ * `\atsection`) starts one at its block (or at the heading just above it)
+ * and it runs to the next anchor or to the next heading without one;
  * a chapter without anchors falls back to its figures' times.
  */
 export function readLayout(pane: HTMLElement, sections: readonly TimelineSection[]): Layout | null {
@@ -72,17 +76,23 @@ export function readLayout(pane: HTMLElement, sections: readonly TimelineSection
   const paneTop = pane.getBoundingClientRect().top - pane.scrollTop;
   const top = (el: Element) => el.getBoundingClientRect().top - paneTop;
   const bottom = (el: Element) => el.getBoundingClientRect().bottom - paneTop;
-  const passages = starts.map(({ start, time }, i) => {
-    const end = starts[i + 1]?.start ?? blocks.length;
-    return { time, start, end, top: top(blocks[start]), bottom: bottom(blocks[end - 1]) };
-  });
+  // Section headings without an anchor start text the video does not cover.
+  const breaks = blocks.flatMap((block, index) =>
+    sectionHeadings.has(block.tagName) && !block.querySelector('.tex-at') && !starts.some((s) => s.start === index) ? [index] : [],
+  );
+  const passages = passageRanges(starts, breaks, blocks.length).map(({ start, end, time }) => ({
+    time,
+    start,
+    end,
+    top: top(blocks[start]),
+    bottom: bottom(blocks[end - 1]),
+  }));
 
   const questions: Layout['questions'] = [];
   blocks.forEach((block, index) => {
     if (!block.matches('.pg-problem, .tex-exercise, .tex-pgproblem') && !block.querySelector('.pg-problem')) return;
-    const p = passages.findIndex((passage) => passage.start <= index && index < passage.end);
-    const stop = p >= 0 ? passages[p + 1]?.time : undefined;
-    if (stop !== undefined) questions.push({ block, stop });
+    const stop = questionStop(passages, index);
+    if (stop !== null) questions.push({ block, stop });
   });
 
   const pageRect = page.getBoundingClientRect();
