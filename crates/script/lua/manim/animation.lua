@@ -697,10 +697,10 @@ function M.FocusOn(focus, opts)
   opts = opts or {}
   local point = type(focus) == 'table' and focus.get_center and focus:get_center() or I.tovec(focus)
   local color = opts.color or M.GREY
-  local spot = M.Dot(M.ORIGIN, { radius = M.FRAME_WIDTH, color = color, fill_opacity = 0 })
-  spot.stroke_width = 0
-  local target = M.Dot(point, { radius = 1e-3, color = color, fill_opacity = opts.opacity or 0.2 })
-  target.stroke_width = 0
+  -- Circles, not Dots: `pl:dot` facets show at a frame-sized radius.
+  local spot = M.Circle({ radius = M.FRAME_WIDTH, stroke_width = 0, fill_color = color, fill_opacity = 0 })
+  local target = M.Circle({ radius = 1e-3, stroke_width = 0, fill_color = color, fill_opacity = opts.opacity or 0.2 })
+  target:move_to(point)
   return M.Transform(spot, target, { run_time = opts.run_time or 1, remover = true })
 end
 
