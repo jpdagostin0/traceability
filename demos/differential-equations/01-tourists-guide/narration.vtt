@@ -137,3 +137,24 @@ In a sense, you have to find infinitely many numbers, one for each point in time
 
 05:49.013 --> 05:53.350
 their own rate of change, and the rate of change of that rate of change.
+
+05:54.070 --> 06:00.810
+To get a feel for what studying these can look like, I want you to take some time digging into a deceptively simple example, a pendulum.
+
+06:01.410 --> 06:06.500
+How does this angle theta that it makes with the vertical change as a function of time?
+
+06:07.530 --> 06:14.270
+This is often given as an example in introductory physics classes of harmonic motion, meaning it oscillates like a sine wave.
+
+06:14.270 --> 06:24.670
+More specifically, one with a period of 2 pi times the square root of l over g, where l is the length of the pendulum and g is the strength of gravity.
+
+06:26.210 --> 06:32.500
+However, these formulas are actually lies, or rather, approximations which only work in the realm of small angles.
+
+06:33.450 --> 06:41.055
+If you were to go and measure an actual pendulum, what you'd find is that as you pull it out farther, the period is longer than what the high school physics formulas would suggest.
+
+06:47.318 --> 06:54.845
+And when you pull it out really far, this value of theta plotted versus time doesn't even look like a sine wave anymore.

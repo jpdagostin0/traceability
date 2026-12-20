@@ -94,5 +94,38 @@ function C.now(scene)
   return I.drawing and I.drawing.time or scene.time
 end
 
+--- manim's DashedVMobject of the polyline through `pts`: `num_dashes`
+--- separate dashes (cheaper to draw than a long dashed path).
+function C.dashed_curve(pts, num_dashes, opts)
+  local lengths, total = { 0 }, 0
+  for i = 2, #pts do
+    local d = pts[i] - pts[i - 1]
+    total = total + math.sqrt(d[1] * d[1] + d[2] * d[2] + d[3] * d[3])
+    lengths[i] = total
+  end
+  local function at(s)
+    local lo, hi = 1, #pts
+    while hi - lo > 1 do
+      local mid = math.floor((lo + hi) / 2)
+      if lengths[mid] <= s then lo = mid else hi = mid end
+    end
+    local seg = lengths[hi] - lengths[lo]
+    local f = seg > 0 and (s - lengths[lo]) / seg or 0
+    return pts[lo] + (pts[hi] - pts[lo]) * f, lo, hi
+  end
+  local g = m.VGroup()
+  local step = total / num_dashes
+  for k = 0, num_dashes - 1 do
+    local a, b = k * step, (k + 0.5) * step
+    local pa, _, ia = at(a)
+    local pb, lb = at(b)
+    local dash = { pa }
+    for i = ia, lb do dash[#dash + 1] = pts[i] end
+    dash[#dash + 1] = pb
+    g:add(m.VMobject(dash, opts))
+  end
+  return g
+end
+
 C.PI = PI
 return C
