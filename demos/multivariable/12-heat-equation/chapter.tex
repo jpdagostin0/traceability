@@ -35,7 +35,7 @@ $\partial T/\partial t = \alpha\,\partial^2T/\partial x^2$. It explains what
 each symbol means, derives the equation twice (from a row of discrete points
 and from conservation of energy), interprets the second derivative and its
 multivariable form, the Laplacian, as a comparison of a point with the
-average of its neighbours, and finds the first exact solutions, the
+average of its neighbors, and finds the first exact solutions, the
 exponentially decaying waves that Fourier used to solve the equation
 completely.
 
@@ -46,7 +46,7 @@ completely.
 
 Picture a thin metal plate. At one moment every point of the plate has its
 own temperature, so the state of the plate is a function $T(x, y)$ of two
-variables. As in Chapter~1 such a function can be shown by colouring each
+variables. As in Chapter~1 such a function can be shown by coloring each
 point (red hot, blue cold) or by its graph, a surface whose height above
 $(x, y)$ is the temperature there (Figure~\ref{fig:plate}). Heat flows from
 warm places to cool ones, so this function changes: the hot patches spread
@@ -68,7 +68,7 @@ whole function evolves.
 A one-dimensional version is easier. Take two rods, one uniformly at
 $90^\circ$ and one at $10^\circ$, and press them end to end. Heat flows from
 the hot rod into the cold one; the sharp step in temperature at the joint
-softens into a smooth curve, and over time the temperature evens out towards
+softens into a smooth curve, and over time the temperature evens out toward
 the average, $50^\circ$ (Figure~\ref{fig:rods}). If the outer ends are
 insulated no heat leaves, and the average stays $50^\circ$ throughout.
 
@@ -287,12 +287,11 @@ five dimensions. We stay mostly with the rod.
 \subsection{A row of points}\label{sec:discrete}
 \atsection{Where does it come from?}
 
-Where does \eqref{eq:heat} come from? Replace the rod by finitely many
-points in a row, a ``pixelated'' rod, each with a single temperature. The
-rule for each point is easy to guess: a point whose two neighbours are, on
-average, hotter than it warms up, and one whose neighbours are cooler cools
+Replace the rod by finitely many points in a row, a ``pixelated'' rod, each with a single temperature. The
+rule for each point is easy to guess: a point whose two neighbors are, on
+average, hotter than it warms up, and one whose neighbors are cooler cools
 down, faster the bigger the gap (Newton's law of cooling). For three
-neighbouring points with temperatures $T_1$, $T_2$, $T_3$
+neighboring points with temperatures $T_1$, $T_2$, $T_3$
 (Figure~\ref{fig:three}),
 \begin{equation}\label{eq:avg}
   \frac{dT_2}{dt} = \kappa\Bigl(\frac{T_1 + T_3}{2} - T_2\Bigr)
@@ -312,16 +311,16 @@ for a constant $\kappa > 0$. This is a system of ODEs, one per point.
 \atsection{Differences}
 
 To see a second derivative appear, rewrite the right side in terms of the
-differences between neighbours, $\Delta T_1 = T_2 - T_1$ and
+differences between neighbors, $\Delta T_1 = T_2 - T_1$ and
 $\Delta T_2 = T_3 - T_2$.
 
 \begin{definition}[Second difference]\label{def:second-diff}
 The \emph{second difference} of three consecutive values is the difference
 of their differences,
-\begin{equation*}
-  \Delta\Delta T_1 = \Delta T_2 - \Delta T_1 = T_1 - 2T_2 + T_3
-  = 2\Bigl(\frac{T_1 + T_3}{2} - T_2\Bigr).
-\end{equation*}
+\begin{align*}
+  \Delta\Delta T_1 &= \Delta T_2 - \Delta T_1 = T_1 - 2T_2 + T_3\\
+  &= 2\Bigl(\frac{T_1 + T_3}{2} - T_2\Bigr).
+\end{align*}
 \end{definition}
 
 So \eqref{eq:avg} reads
@@ -332,11 +331,15 @@ So \eqref{eq:avg} reads
 minus signs, $T_3$ a plus, and $T_2$ appears twice with a minus; half of
 $-2T_2$ is the $-T_2$ of \eqref{eq:avg}.) The second difference is zero
 exactly when the three values lie on a line, positive when they bend upward
-(the middle value below the average of its neighbours), and negative when
+(the middle value below the average of its neighbors), and negative when
 they bend downward (Figures~\ref{fig:diffdiff} and~\ref{fig:final}).
 
+Figures~\ref{fig:diffdiff} and~\ref{fig:final} write the constant $\kappa$
+as $\alpha$; it becomes the $\alpha$ of \eqref{eq:heat} only after the
+rescaling of Section~\ref{sec:limit}.
+
 \begin{example}\label{ex:second-diff}
-With $T_1 = 20$, $T_2 = 50$, $T_3 = 40$, the neighbour average is $30$, so
+With $T_1 = 20$, $T_2 = 50$, $T_3 = 40$, the neighbor average is $30$, so
 \eqref{eq:avg} gives $\kappa(30 - 50) = -20\kappa$. The differences are
 $\Delta T_1 = 30$ and $\Delta T_2 = -10$, so $\Delta\Delta T_1 = -40$ and
 \eqref{eq:second-diff} gives $\frac{\kappa}{2}(-40) = -20\kappa$. Both say
@@ -366,7 +369,7 @@ the middle point cools at $20\kappa$ degrees per unit time.
 \atsection{Smaller and smaller steps}
 
 Now let the points crowd together, a distance $h$ apart. The differences
-between neighbours shrink to zero, so rates are measured instead: the change
+between neighbors shrink to zero, so rates are measured instead: the change
 per unit length. The second difference divided by $h^2$ becomes the second
 derivative.
 
@@ -390,8 +393,8 @@ right side tends to $f''(x)$.
 \end{proof}
 
 With points $h$ apart, choose the constant in \eqref{eq:avg} as
-$\kappa = 2\alpha/h^2$ (closer points exchange heat faster; Conceptual
-Exercise~3 explains why). Then \eqref{eq:second-diff} becomes
+$\kappa = 2\alpha/h^2$ (closer points exchange heat faster; the third
+Conceptual exercise at the end of the chapter explains why). Then \eqref{eq:second-diff} becomes
 \begin{equation*}
   \frac{dT_i}{dt} = \alpha\,\frac{T_{i-1} - 2T_i + T_{i+1}}{h^2},
 \end{equation*}
@@ -404,12 +407,12 @@ Where the graph curves upward the slope increases as you move right, and the
 second derivative is positive; where it curves downward it is negative
 (Figure~\ref{fig:curvature}). The lemma gives this a second meaning, worth
 remembering far beyond heat: \emph{a second derivative measures how a value
-compares with the average of its neighbours},
+compares with the average of its neighbors},
 \begin{equation*}
   \frac{f(x - h) + f(x + h)}{2} - f(x) \approx \frac{h^2}{2}f''(x).
 \end{equation*}
 Read this way, the heat equation is almost mechanical: each point drifts
-towards the average of the points around it.
+toward the average of the points around it.
 
 \begin{figure}
   \centering
@@ -428,7 +431,7 @@ gravity: the state is a few numbers, and the system gives the second time
 derivative of each coordinate as a formula in all of them
 (Figure~\ref{fig:ode}). In the discrete rod the state is $N$ temperatures,
 and \eqref{eq:avg} is a system of $N$ ODEs in which each rate depends only on
-the immediate neighbours. The heat equation is the limit: infinitely many
+the immediate neighbors. The heat equation is the limit: infinitely many
 values, one per point, each changing at a rate given not by an algebraic
 formula in the others but by a derivative in space. Its phase space, in the
 sense of Chapter~11, is a space of functions.
@@ -504,36 +507,36 @@ any dimension is $\partial T/\partial t = \alpha\nabla^2 T$.
   \label{fig:laplacian}
 \end{figure}
 
-\subsection{Average of the neighbours}\label{sec:mean}
+\subsection{Average of the neighbors}\label{sec:mean}
 \atsection{Neighbours all around}
 
 The Laplacian keeps the meaning of the second derivative, with the
-neighbours now all around the point rather than to its left and right.
+neighbors now all around the point rather than to its left and right.
 
 \begin{proposition}[Laplacian and circle averages]\label{prop:mean}
-Let $T$ have continuous second partial derivatives near $\mathbf{p}$ in the
+Let $T$ have continuous second partial derivatives near $\vec p$ in the
 plane, and let $\bar T(r)$ be the average of $T$ over the circle of radius $r$
-about $\mathbf{p}$. Then
+about $\vec p$. Then
 \begin{equation*}
-  \bar T(r) - T(\mathbf{p}) = \frac{r^2}{4}\nabla^2 T(\mathbf{p}) + o(r^2).
+  \bar T(r) - T(\vec p) = \frac{r^2}{4}\nabla^2 T(\vec p) + o(r^2).
 \end{equation*}
 \end{proposition}
 
 \begin{proof}
 By the second-order Taylor expansion, at
-$\mathbf{p} + (r\cos\theta, r\sin\theta)$,
+$\vec p + (r\cos\theta, r\sin\theta)$,
 \begin{align*}
-  T &= T(\mathbf{p}) + r(T_x\cos\theta + T_y\sin\theta)\\
+  T &= T(\vec p) + r(T_x\cos\theta + T_y\sin\theta)\\
   &\quad + \tfrac{r^2}{2}\bigl(T_{xx}\cos^2\theta + 2T_{xy}\cos\theta\sin\theta
   + T_{yy}\sin^2\theta\bigr) + o(r^2),
 \end{align*}
-with derivatives at $\mathbf{p}$. Average over $\theta \in [0, 2\pi]$:
+with derivatives at $\vec p$. Average over $\theta \in [0, 2\pi]$:
 $\cos\theta$, $\sin\theta$ and $\cos\theta\sin\theta$ average $0$, while
 $\cos^2\theta$ and $\sin^2\theta$ average $\frac12$. What remains is
-$T(\mathbf{p}) + \frac{r^2}{4}(T_{xx} + T_{yy}) + o(r^2)$.
+$T(\vec p) + \frac{r^2}{4}(T_{xx} + T_{yy}) + o(r^2)$.
 \end{proof}
 
-So $\nabla^2 T(\mathbf{p}) > 0$ means $\mathbf{p}$ is colder than the
+So $\nabla^2 T(\vec p) > 0$ means $\vec p$ is colder than the
 average of its surroundings, and the heat equation warms it.
 
 \subsection{Divergence of the gradient}\label{sec:divgrad}
@@ -645,7 +648,7 @@ $50$.
 
 \pgproblem{insulated-rod}
 
-\subsection{Common mistakes}\label{sec:mistakes}
+\section{Common mistakes}\label{sec:mistakes}
 
 \begin{itemize}
   \item \emph{First versus second derivative.} The time derivative is
@@ -668,8 +671,8 @@ $50$.
     $T(x, t)$.
   \item $T_t$ is the rate of change at a fixed point, $T_x$ the slope along
     the rod at a fixed time, $T_{xx}$ the curvature of the profile.
-  \item Discrete version: each point relaxes towards the average of its
-    neighbours, $\dot T_i = \kappa\bigl(\frac{T_{i-1} + T_{i+1}}{2} -
+  \item Discrete version: each point relaxes toward the average of its
+    neighbors, $\dot T_i = \kappa\bigl(\frac{T_{i-1} + T_{i+1}}{2} -
     T_i\bigr)$; second differences divided by $h^2$ tend to second
     derivatives.
   \item Physical derivation: conservation of energy plus Fourier's law
@@ -737,7 +740,7 @@ moment? Is the profile a steady state if the ends are insulated?
 $T_{xx} = 0$, so at that moment no interior point changes. With insulated
 ends, though, the profile must meet each end horizontally ($T_x = 0$), and
 here $T_x = 3$: the profile is not compatible with insulated ends, it bends
-near them at once and evolves towards the constant $35$, its average. A
+near them at once and evolves toward the constant $35$, its average. A
 linear profile is a steady state only when the ends are held at fixed
 temperatures, here $20$ and $50$.
 \end{solution}
@@ -757,7 +760,7 @@ decay slowly. Halving the length scale of a feature quarters its lifetime.
 
 \begin{exercise}
 In the discrete derivation the constant was taken as $\kappa = 2\alpha/h^2$.
-Explain physically why the exchange rate between neighbouring points must
+Explain physically why the exchange rate between neighboring points must
 grow like $1/h^2$ when the points get closer, rather than stay constant.
 \begin{solution}
 Each piece holds heat in proportion to its length $h$, and the heat flowing
