@@ -40,7 +40,7 @@ local function equation_above(scene)
   scene:play(zero2:animate():fade(0.5))
   scene:play(m.ShowCreationThenFadeAround(zero1))
   scene:play(m.ShowCreationThenFadeAround(new_rhs))
-  scene:wait()
+  scene:wait(0.5)
   return m.VGroup(zero1, zero2, new_rhs)
 end
 

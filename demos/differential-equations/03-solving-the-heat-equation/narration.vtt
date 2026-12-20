@@ -111,80 +111,161 @@ The derivative of sine of x is cosine of x, whose derivative in turn is negative
 03:37.540 --> 03:42.620
 The amount the wave curves is, in a sense, equal and opposite to its height at each point.
 
-03:45.456 --> 03:53.211
+03:45.440 --> 03:52.907
 So at least at time t equals 0, this has the peculiar effect that each point changes its temperature at a rate proportional to the temperature
 
-03:53.211 --> 03:57.440
+03:52.907 --> 03:56.980
 of the point itself, with the same proportionality constant across all points.
 
-03:58.680 --> 04:07.128
+03:58.180 --> 04:06.628
 So after some tiny time step, everything scales down by the same factor, and after that, it's still the same sine curve shape, just scaled down a bit,
 
-04:07.128 --> 04:11.940
+04:06.628 --> 04:11.440
 so the same logic applies, and the next time step would scale it down uniformly again.
 
-04:12.420 --> 04:16.820
+04:11.920 --> 04:16.320
 This applies just as well in the limit, as the size of these time steps approaches 0.
 
-04:17.399 --> 04:27.020
+04:16.899 --> 04:26.520
 So unlike other temperature distributions, sine waves are peculiar in that they'll get scaled down uniformly, looking like some constant times sine of x for all times t.
 
-04:29.760 --> 04:37.580
+04:29.260 --> 04:37.080
 Now when you see that the rate at which some value changes is proportional to that value itself, your mind should burn with the thought of an exponential.
 
-04:38.240 --> 04:46.500
+04:37.740 --> 04:46.000
 And if it's not, or if you're a little rusty on the idea of taking derivatives of exponentials, or what makes the number e special, I'd recommend you take a look at this video.
 
-04:47.360 --> 04:54.580
+04:46.860 --> 04:54.080
 The upshot is that the derivative of e to some constant times t is equal to that constant times itself.
 
-04:56.000 --> 05:04.335
+04:55.500 --> 05:03.835
 If the rate at which your investment grows, for example, is always 0.05 times the total value, then its value over time is
 
-05:04.335 --> 05:09.960
+05:03.835 --> 05:09.460
 going to look like e to the 0.05 times t times whatever the initial investment was.
 
-05:10.500 --> 05:18.920
+05:10.000 --> 05:18.420
 If the rate at which the count of carbon-14 atoms in an old bone changes is always equal to some negative constant times that count itself,
 
-05:18.920 --> 05:26.680
+05:18.420 --> 05:26.180
 then over time that number will look approximately like e to that negative constant times t times whatever the initial count was.
 
-05:28.160 --> 05:36.662
+05:27.660 --> 05:36.162
 So when you look at our heat equation, and you know that for a sine wave, the right hand side is going to be negative alpha times the temperature function itself,
 
-05:36.662 --> 05:43.130
+05:36.162 --> 05:42.630
 hopefully it won't be too surprising to propose that the solution is to scale down by a factor of e to the negative alpha t.
 
-05:44.830 --> 05:47.150
+05:44.330 --> 05:46.650
 Here, go ahead and check the partial derivatives.
 
-05:47.670 --> 05:52.500
+05:47.170 --> 05:52.000
 The proposed function of x and t is sine of x times e to the negative alpha t.
 
-05:53.330 --> 06:00.500
+05:52.830 --> 06:00.000
 Taking the second partial derivative with respect to x, that e to the negative alpha t term looks like a constant, it doesn't have any x in it.
 
-06:00.910 --> 06:10.030
+06:00.410 --> 06:09.530
 So it just comes along for the ride, as if it was any other constant, like 2, and the first derivative with respect to x is cosine of x times e to the negative alpha t.
 
-06:10.710 --> 06:17.290
+06:10.210 --> 06:16.790
 Likewise, the second partial derivative with respect to x becomes negative sine of x times e to the negative alpha t.
 
-06:18.230 --> 06:25.835
+06:17.730 --> 06:25.335
 And on the flip side, if you look at the partial derivative with respect to t, that sine of x term now looks like a constant, since it doesn't have a t in it.
 
-06:26.390 --> 06:31.190
+06:25.890 --> 06:30.690
 So we get negative alpha times e to the negative alpha t times sine of x.
 
-06:31.650 --> 06:35.710
+06:31.150 --> 06:35.210
 So indeed, this function does make the partial differential equation true.
 
-06:37.050 --> 06:44.190
+06:36.550 --> 06:43.690
 And oh, if it was only that simple, this narrative flow could be so nice, we would just beeline directly to the delicious Fourier series conclusion.
 
-06:44.630 --> 06:49.610
+06:44.130 --> 06:49.110
 Sadly, nature is not so nice, knocking us off onto an annoying but highly necessary detour.
 
-06:50.350 --> 06:59.870
+06:49.850 --> 06:59.370
 Here's the thing, even if nature were to somehow produce a temperature distribution on this rod, which looks like this perfect sine wave, the exponential decay is not actually how it would evolve.
+
+07:00.010 --> 07:04.910
+Assuming that no heat flows in or out of the rod, here's what that evolution would actually look like.
+
+07:05.190 --> 07:11.050
+The points on the left are heated up a little at first, and those on the right are cooled down by their neighbors to the interior.
+
+07:12.330 --> 07:22.916
+In fact, let me give you an even simpler solution to the PDE which fails to describe actual heat flow, a straight line, that is, the temperature function will be some non-zero constant times x,
+
+07:22.916 --> 07:24.077
+and never change over time.
+
+07:24.710 --> 07:34.690
+The second partial derivative with respect to x is indeed zero, I mean there is no curvature, and its partial derivative with respect to time is also zero, since it never changes over time.
+
+07:36.290 --> 07:43.370
+And yet, if I throw this into the simulator, it does actually change over time, slowly approaching a uniform temperature at the mean value.
+
+07:44.430 --> 07:50.554
+What's going on here is that the simulation I'm using treats the two boundary points of the rod differently from how it treats all the others,
+
+07:50.554 --> 07:53.810
+which is a more accurate reflection of what would actually happen in nature.
+
+07:54.630 --> 08:02.277
+If you'll recall from the last video, the intuition for where that second derivative with respect to x actually came from was rooted in having each
+
+08:02.277 --> 08:06.050
+point tend towards the average value of its two neighbors on either side.
+
+08:06.690 --> 08:09.184
+But at the boundary, there is no neighbor to one side.
+
+08:09.250 --> 08:17.497
+If we went back to thinking of the discrete version, modeling only finitely many points on this rod, you could have each boundary point tend towards its one neighbor at
+
+08:17.497 --> 08:19.450
+a rate proportional to their difference.
+
+08:20.730 --> 08:28.490
+As we do this for higher and higher resolutions, notice how pretty much immediately after the clock starts, our distribution looks flat at either of those two boundary points.
+
+08:29.990 --> 08:41.010
+In fact, in the limiting case, as these finer and finer discretized setups approach a continuous curve, the slope of our curve at the boundary will be zero for all times after the start.
+
+08:42.530 --> 08:49.010
+One way this is often described is that the slope at any given point is proportional to the rate of heat flow at that point.
+
+08:50.130 --> 08:56.190
+So if you want to model the restriction that no heat flows into or out of the rod, the slope at either end will be zero.
+
+08:57.170 --> 09:02.610
+That's somewhat hand-wavy and incomplete, I know, so if you want the fuller details, I've left links and resources in the description.
+
+09:03.453 --> 09:12.891
+Taking the example of a straight line, whose slope at the boundary points is decidedly not zero, as soon as the clock starts, those boundary values will shift infinitesimally such that the slope
+
+09:12.891 --> 09:17.100
+there suddenly becomes zero and remains that way through the remainder of the evolution.
+
+09:17.630 --> 09:21.610
+In other words, finding a function satisfying the heat equation itself is not enough.
+
+09:21.750 --> 09:27.100
+It must also satisfy the property that it's flat at each of those endpoints for all times greater than zero.
+
+09:28.630 --> 09:40.630
+Phrased more precisely, the partial derivative with respect to x of our temperature function at 0T and at LT must be zero for all times T greater than zero, where L is the length of the rod.
+
+09:41.450 --> 09:50.186
+This is an example of a boundary condition, and pretty much any time you have to solve a partial differential equation in practice, there will also be some boundary condition
+
+09:50.186 --> 09:54.330
+hanging along for the ride, which demands just as much attention as the PDE itself.
+
+09:55.190 --> 10:01.389
+All of this may make it feel like we've gotten nowhere, but the function which is a sine wave in space and an exponential decay in time
+
+10:01.389 --> 10:06.130
+actually gets us quite close, we just need to tweak it a little bit so that it's flat at both endpoints.

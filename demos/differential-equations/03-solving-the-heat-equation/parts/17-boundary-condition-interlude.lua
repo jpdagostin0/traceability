@@ -78,5 +78,5 @@ return function(scene)
   scene:play(m.Transform(l_group, l_target), m.Transform(r_group, r_target),
     m.FadeOut(m.VGroup(arrows, new_mid_arrow)))
   scene:play(m.GrowFromCenter(brace), m.FadeIn(nv_text, { shift = m.RIGHT }))
-  scene:wait()
+  scene:wait(0.5)
 end

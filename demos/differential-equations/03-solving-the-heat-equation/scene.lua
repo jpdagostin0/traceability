@@ -24,11 +24,14 @@ for _, part in ipairs({
   '07-break-down-a-function', '08-analyze-sine-curve', '09-sine-curve-is-unrealistic',
   '10-analyze-sine-curve-continued', '11-exponential-decay', '12-investment-growth', '13-carbon-decay-curve',
   '14-sine-wave-scaled-by-exp', '15-show-sin-exp-derivatives', '16-if-only', '17-boundary-condition-interlude',
-  '18-giant-cross',
+  '18-giant-cross', '19-simulate-real-sine-curve', '20-straight-line-3d-graph', '21-derivatives-of-linear-function',
+  '22-simulate-linear-graph', '23-boundary-condition-reference', '24-show-new-rule-at-discrete-boundary',
+  '25-flat-edges-continuous-evolution', '26-slope-to-heat-flow', '27-closer-look-at-straight-line',
+  '28-write-out-boundary-condition', '29-so-we-got-nowhere',
 }) do
   require('parts.' .. part)(scene)
 end
 
-scene:sync(420)
+scene:sync(607)
 
 scene:install()
