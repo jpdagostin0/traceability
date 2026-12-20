@@ -44,7 +44,8 @@ end
 --- `start_points_generator(start_points_generator_config)` (a list of
 --- points) or a jittered grid (`x_min`, `x_max`, `y_min`, `y_max`,
 --- `delta_x`, `delta_y`, `n_repeats`, `noise_factor` in
---- `start_points_generator_config`; seeded by `random_seed`). As in manim,
+--- `start_points_generator_config` or the options themselves; seeded by
+--- `random_seed`). As in manim,
 --- lines are Euler steps of `dt` (0.05) that stop beyond `cutoff_norm`
 --- (15), kept as at most `n_anchors_per_line` (30) points evenly spaced in
 --- time. With `color_lines_by_magnitude` (true) lines are coloured by the
@@ -63,6 +64,10 @@ function M.StreamLines(func, opts)
   opts = opts or {}
   local random = lcg(opts.random_seed or opts.seed or 1)
   local cfg = opts.start_points_generator_config or {}
+  -- The 2019 code also takes the grid keys directly.
+  for _, k in ipairs({ 'x_min', 'x_max', 'y_min', 'y_max', 'delta_x', 'delta_y', 'n_repeats', 'noise_factor' }) do
+    if opts[k] ~= nil and cfg[k] == nil then cfg[k] = opts[k] end
+  end
   local gl = opts.arc_len or opts.x_range or opts.y_range or opts.step_multiple
   if gl and not opts.start_points_generator_config then
     local xr, yr = opts.x_range or { -8, 8, 1 }, opts.y_range or { -4, 4, 1 }

@@ -69,7 +69,8 @@ return function(scene)
   scene:section('The field with more friction', { source = 1003 })
   scene:play(m.ChangeValue(mu, 0.9, { run_time = 5 }))
   local lines = m.StreamLines(P.fast_field_func(P.BIG, 0.9), { delta_x = 0.7, delta_y = 0.7, x_min = -7.5, x_max = 7.5,
-    max_magnitude = 3 })
-  scene:add(m.AnimatedStreamLines(lines, scene.time))
+    max_magnitude = 3, stroke_width = 2 })
+  scene:add(m.AnimatedStreamLines(lines, {
+    line_anim_class = 'ShowPassingFlashWithThinningStrokeWidth', line_anim_config = { run_time = 3, n_segments = 3 } }))
   scene:wait(14)
 end
