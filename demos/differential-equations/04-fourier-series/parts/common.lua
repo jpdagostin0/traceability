@@ -137,9 +137,9 @@ end
 
 --- The colour of the frequency `n` in labels (YELLOW) and t (PINK).
 C.T_COLOR, C.N_COLOR = '#FF862F', '#FFFF00'
-local PINK = m.interpolate_color(m.PINK, m.PINK, 0)
-local YELLOW = m.interpolate_color(m.YELLOW, m.YELLOW, 0)
-local GREEN = m.interpolate_color(m.GREEN, m.GREEN, 0)
+-- \textcolor needs '#RRGGBB' strings (a number renders white).
+local function hex(c) return string.format('#%06X', c) end
+local PINK, YELLOW, GREEN = hex(m.PINK), hex(m.YELLOW), hex(m.GREEN)
 C.PINK, C.YELLOW, C.GREEN = PINK, YELLOW, GREEN
 
 --- `get_exp_tex`: e^{n * 2 pi i t} with n yellow and t pink (n = nil: e^{2 pi i t}).

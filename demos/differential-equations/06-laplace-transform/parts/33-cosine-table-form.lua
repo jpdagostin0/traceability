@@ -20,28 +20,20 @@ return function(scene)
   scene:wait(4)
   -- A general angular frequency omega.
   scene:section('Frequency omega', { source = 1885 })
-  local kw = { font_size = 40, display = true }
+  local kw = { display = true }
   local new = {
     L.tex('\\cos({w}{t})', kw), L.tex(lt_string('\\cos({w}{t})'), kw),
-    L.tex('=' .. lt_string('\\left(\\frac{1}{2} e^{i{w}{t}} + \\frac{1}{2} e^{-i{w}{t}}\\right)'), kw),
-    L.tex('\\frac{1}{2} \\frac{1}{{s} - {w} i} + \\frac{1}{2} \\frac{1}{{s} + {w} i}', { font_size = 50, display = true }),
+    L.tex('=' .. lt_string('\\left(\\frac{1}{2} e^{i{w}{t}} {+} \\frac{1}{2} e^{-i{w}{t}}\\right)'), kw),
+    L.tex('\\frac{1}{2} \\frac{1}{{s} - {w} i} + \\frac{1}{2} \\frac{1}{{s} + {w} i}', kw),
   }
   local old = { S.cos_t, S.lt_def, S.split_inside, S.pole_sum }
   local anims = {}
-  -- The longer top row: cos, the arrow, the definition and its expansion.
-  new[1]:move_to(old[1], m.RIGHT)
-  new[2]:next_to(S.arrow, m.RIGHT)
-  new[3]:next_to(new[2], m.RIGHT)
-  local room = 6.9 - S.arrow:get_right()[1] - 0.4
-  local need = new[2]:get_width() + new[3]:get_width() + 0.25
-  if need > room then
-    local k = room / need
-    new[2]:scale(k)
-    new[3]:scale(k)
-    new[2]:next_to(S.arrow, m.RIGHT)
-    new[3]:next_to(new[2], m.RIGHT, 0.1)
+  -- manim: each new piece takes the old one's width and place.
+  for i = 1, 4 do
+    new[i]:match_width(old[i])
+    new[i]:move_to(old[i])
   end
-  new[4]:move_to(old[4])
+  new[1]:scale(1.25, { about_edge = m.RIGHT })
   for i = 1, 4 do anims[#anims + 1] = m.ReplacementTransform(old[i], new[i]) end
   local orect = m.SurroundingRectangle(new[1], { color = m.PINK, stroke_width = 2 })
   scene:play(m.Create(orect), anims[1])
@@ -61,11 +53,16 @@ return function(scene)
   }
   local mobs = {}
   for i, t in ipairs(steps) do
-    mobs[i] = L.tex(t, { font_size = 40, display = true })
+    mobs[i] = L.tex(t, { display = true })
+    -- The first steps run past the zoomed-out frame's left edge (x = -8) in
+    -- MathJax's wider glyphs: shrink just those to fit.
+    local room = lower_arrow:get_left()[1] - m.MED_SMALL_BUFF - (-8 + 0.2)
+    if mobs[i]:get_width() > room then mobs[i]:set_width(room) end
     mobs[i]:next_to(lower_arrow, m.LEFT)
-    mobs[i]:shift_onto_screen()
   end
-  scene:play(m.Write(lower_arrow), m.FadeIn(mobs[1]), { run_time = 2 })
+  -- frame.animate.set_height(8.5, about_edge=DR)
+  scene:move_camera({ zoom = 8 / 8.5, focus = { -0.444, 0.25, 0 }, run_time = 2,
+    added_anims = { m.Write(lower_arrow), m.FadeIn(mobs[1]) } })
   for i = 2, #mobs do
     scene:play(m.ReplacementTransform(mobs[i - 1], mobs[i]))
     scene:wait(i == #mobs and 1 or 0.6)
@@ -87,6 +84,7 @@ return function(scene)
   local stash = {}
   for _, mob in ipairs(scene.mobjects) do stash[#stash + 1] = mob end
   scene:clear()
+  L.flat(scene)
   local ibp = {
     'X = \\int_0^\\infty \\cos({w}{t}) e^{-{s}{t}} d{t}',
     'X = \\frac{{s}}{{w}} \\int_0^\\infty \\sin({w}{t}) e^{-{s}{t}} d{t}',
@@ -101,6 +99,7 @@ return function(scene)
   col:to_edge(m.LEFT, m.LARGE_BUFF)
   local randy = m.Randolph({ height = 2 }):to_corner(m.DR)
   local rule = m.Tex('\\int u \\, dv = uv - \\int v \\, du'):next_to(randy, m.UP, m.MED_LARGE_BUFF)
+  rule:shift_onto_screen()
   randy:look_at(col)
   scene:add(randy)
   scene:play(m.FadeIn(rule, { shift = m.UP }))
@@ -108,6 +107,7 @@ return function(scene)
   scene:play(randy:animate():look_at(col[#col.submobjects]))
   scene:wait(3)
   scene:clear()
+  scene:set_camera_orientation({ zoom = 8 / 8.5, focus = { -0.444, 0.25, 0 } })
   scene:add(unpack(stash))
   -- Partial fractions expose the poles.
   scene:section('Partial fractions', { source = 1950 })

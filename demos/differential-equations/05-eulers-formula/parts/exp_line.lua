@@ -151,8 +151,29 @@ end
 function L.deriv_and_ic(const_str)
   local c = const_str and const_str ~= '' and C.c(C.CONST_COLOR, const_str) or ''
   local t = C.c(m.GREY_B, 't')
-  local deriv = C.row({ '\\frac{d}{d' .. t .. '}', 'e^{' .. c .. t .. '}', '=',
-    c ~= '' and c or '{}', c ~= '' and '\\cdot' or '{}', 'e^{' .. c .. t .. '}' }, { font_size = 72, display = true, center = true })
+  local deriv
+  if c ~= '' then
+    deriv = C.row({ '\\frac{d}{d' .. t .. '}', 'e^{' .. c .. t .. '}', '=', c, '\\cdot', 'e^{' .. c .. t .. '}' },
+      { font_size = 72, display = true, center = true })
+  else
+    -- No constant: an empty Tex ('{}') measures 4.5 units wide and pushed
+    -- d/dt off the left edge, so the empty slots are points after the `=`.
+    local row = C.row({ '\\frac{d}{d' .. t .. '}', 'e^{' .. t .. '}', '=', 'e^{' .. t .. '}' },
+      { font_size = 72, display = true, center = true })
+    local at = row[3]:get_right()
+    deriv = m.VGroup(row[1], row[2], row[3], m.VectorizedPoint(at), m.VectorizedPoint(at), row[4])
+  end
+  -- Gaps around `=` and `\\cdot` clear the term boxes (SurroundingRectangle's
+  -- buff); the row's even 0.08 put `=` against them. None after d/dt.
+  local gaps = { 0.04, 0.32, 0.32, 0.28, 0.28 }
+  for i = 2, 6 do
+    local prev, part = deriv[i - 1], deriv[i]
+    local y = part:get_center()[2]
+    local gap = gaps[i - 1]
+    if part:get_width() == 0 then gap = 0 elseif prev:get_width() == 0 then gap = 0.32 end
+    part:next_to(prev, m.RIGHT, gap)
+    part:set_y(y)
+  end
   local ic = m.Tex('e^{' .. C.c(m.GREY_B, '0') .. '} = 1', { font_size = 72 })
   local group = m.VGroup(deriv, ic):arrange(m.RIGHT, m.LARGE_BUFF)
   group:to_edge(m.UP)

@@ -20,10 +20,14 @@ return function(scene)
     C.dtex('= \\Big[f(@t) e^{-@s@t} \\Big]_0^\\infty - \\int_0^\\infty f(@t) (-@s) e^{-@s@t} d@t'),
     C.dtex('= -f(0) + @s \\int_0^\\infty f(@t) e^{-@s@t} d@t'),
     C.dtex('=', ' @s', ' \\mathcal{L}\\big\\{f(@t)\\big\\}', ' -f(0)'))
-  lines:arrange(m.DOWN, 0.3, { aligned_edge = m.LEFT })
-  for i = 2, 4 do lines[i]:shift(m.RIGHT * 2.3) end
-  lines:next_to(ibp_rule, m.DOWN, 0.7):align_to(ibp_rule, m.LEFT)
-  if lines:get_width() > 13 then lines:set_width(13) end
+  lines:arrange(m.DOWN, nil, { aligned_edge = m.LEFT })
+  -- Lines 2-4 start under line 1's `=` (a part's box is the whole line's,
+  -- so measure the left side alone; a thick space precedes the `=`).
+  local lhs_width = C.dtex("\\mathcal{L}\\big\\{f'(@t)\\big\\}"):get_width()
+  local eq_x = lines[1]:get_left()[1] + lhs_width + 0.14
+  for i = 2, 4 do lines[i]:align_to(m.vec(eq_x, 0, 0), m.LEFT) end
+  lines:next_to(ibp_rule, m.DOWN, m.LARGE_BUFF, m.LEFT)
+  lines:shift_onto_screen()
 
   -- Show Definition
   local definition = lines[1]
@@ -43,7 +47,10 @@ return function(scene)
   -- Show remaining lines
   scene:section('A short derivation', { source = 1238 })
   scene:play(m.Restore(definition))
-  scene:play(m.FadeTransform(ibp_rule[2]:copy(), lines[2]))
+  -- A FadeTransform from the rule dragged it across line 1; fade the line in
+  -- under it while the rule flashes.
+  scene:play(m.FadeIn(lines[2], { shift = m.DOWN * 0.5 }),
+    m.ShowCreationThenDestruction(m.SurroundingRectangle(ibp_rule[2], { color = m.YELLOW, stroke_width = 2 }), { run_time = 1 }))
   scene:wait()
   for i = 3, 4 do
     scene:play(m.FadeIn(lines[i], { shift = m.DOWN * 0.5 }))

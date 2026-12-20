@@ -17,7 +17,7 @@ return function(scene)
     morty:animate():change('tease'),
   } })
   scene:wait(2)
-  staging:student_says('But...what is\nthe actual answer?', { index = 2, target_mode = 'maybe', added_anims = {
+  staging:student_says('But...what is\\\\ the actual answer?', { index = 2, target_mode = 'maybe', added_anims = {
     morty:animate():change('guilty'),
   } })
   scene:wait()

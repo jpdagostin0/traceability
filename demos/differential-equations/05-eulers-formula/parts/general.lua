@@ -116,17 +116,28 @@ function Gn.damped_spring_s_plane(scene)
   local colors = { m.interpolate_color(m.RED, m.TEAL, 0), m.interpolate_color(m.RED, m.TEAL, 0.5), m.TEAL }
   local names = { 'm', '\\mu', 'k' }
   local trackers = { m.ValueTracker(1), m.ValueTracker(0), m.ValueTracker(3) }
+  local function build(i, value)
+    local line = m.NumberLine({ x_range = { 0, 5, 1 }, length = 1.5, tick_size = 0.05 })
+    line:rotate(C.PI / 2)
+    local p = line:n2p(value)
+    local tip = m.Polygon(p, p + m.vec(0.2, 0.05, 0), p + m.vec(0.2, -0.05, 0),
+      { stroke_width = 0, fill_color = colors[i], fill_opacity = 1 })
+    local label = m.Tex(C.c(colors[i], names[i]) .. string.format(' = %.2f', value), { font_size = 36 })
+    label:next_to(tip, m.RIGHT, m.SMALL_BUFF)
+    return m.VGroup(line, tip, label)
+  end
+  -- manim: the three sliders (labels at 0.00) arranged with MED_LARGE_BUFF
+  -- and set above the plane's left edge; each line keeps its place.
+  local layout = m.VGroup(build(1, 0), build(2, 0), build(3, 0))
+  layout:arrange(m.RIGHT, m.MED_LARGE_BUFF)
+  layout:next_to(plane, m.UP, nil, m.LEFT)
+  local line_centers = {}
+  for i = 1, 3 do line_centers[i] = layout[i][1]:get_center() end
   local function slider(i)
     return m.always_redraw(function()
-      local line = m.NumberLine({ x_range = { 0, 5, 1 }, length = 1.5, tick_size = 0.05 })
-      line:rotate(C.PI / 2)
-      line:next_to(plane, m.UP, m.MED_SMALL_BUFF, m.LEFT):shift(m.RIGHT * (i - 1) * 2)
-      local p = line:n2p(trackers[i]:get_value())
-      local tip = m.Polygon(p, p + m.vec(0.2, 0.05, 0), p + m.vec(0.2, -0.05, 0),
-        { stroke_width = 0, fill_color = colors[i], fill_opacity = 1 })
-      local label = m.Tex(C.c(colors[i], names[i]) .. string.format(' = %.2f', trackers[i]:get_value()), { font_size = 36 })
-      label:next_to(tip, m.RIGHT, m.SMALL_BUFF)
-      return m.VGroup(line, tip, label)
+      local g = build(i, trackers[i]:get_value())
+      g:shift(line_centers[i] - g[1]:get_center())
+      return g
     end)
   end
   local sliders = { slider(1), slider(2), slider(3) }
@@ -141,7 +152,7 @@ function Gn.damped_spring_s_plane(scene)
     local r1, r2 = roots()
     return m.VGroup(m.GlowDot(plane:n2p(r1[1], r1[2])), m.GlowDot(plane:n2p(r2[1], r2[2])))
   end)
-  local equation = m.Tex(C.c(m.YELLOW, 's') .. ' = {-\\mu \\pm \\sqrt{\\mu^2 - 4mk} \\over 2m}', { display = true })
+  local equation = m.Tex(C.c(m.YELLOW, 's') .. ' = {-\\mu \\pm \\sqrt{\\mu^2 - 4mk} \\over 2m}', { display = true, font_size = 36 })
   equation:to_corner(m.UL, 0.4):shift(m.DOWN * 2)
   local s_point = equation:get_right() + m.RIGHT * 0.1
   local lines = m.always_redraw(function()
@@ -179,7 +190,8 @@ function Gn.damped_spring_s_plane(scene)
   local graph = m.always_redraw(function() return axes:plot(func, { color = m.TEAL, stroke_width = 3, samples = 300 }) end)
   local graph_label = m.Tex('\\text{Re}[e^{' .. C.c(m.YELLOW, 's') .. 't}]', { font_size = 72 })
   graph_label:next_to(axes:get_corner(m.UL), m.DL)
-  C.frame_to(scene, m.vec(-1, 0.67, 0), 12, { run_time = 3, added_anims = { m.FadeIn(axes), m.VFadeIn(graph), m.Write(graph_label) } })
+  -- manim: frame.set_height(12, about_point=4 UP + 2 LEFT) -> centre (1, -2).
+  C.frame_to(scene, m.vec(1, -2, 0), 12, { run_time = 3, added_anims = { m.FadeIn(axes), m.VFadeIn(graph), m.Write(graph_label) } })
   scene:wait()
   local envelope = m.always_redraw(function()
     local r1 = roots()

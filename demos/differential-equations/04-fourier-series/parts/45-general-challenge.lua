@@ -10,7 +10,7 @@ local C = require 'parts.common'
 return function(scene)
   scene:section('A more ambitious challenge', { source = 1408 })
   scene:clear()
-  local LP = m.interpolate_color(m.PINK, m.WHITE, 0.25)
+  local LP = string.format('#%06X', m.interpolate_color(m.PINK, m.WHITE, 0.25))
   local t, dt, n = '{\\textcolor{' .. LP .. '}{t}}', '{\\textcolor{' .. LP .. '}{dt}}', '{\\textcolor{' .. C.YELLOW .. '}{n}}'
   local title = m.TexText('More ambitious challenge'):scale(1.5):set_color(m.BLUE)
   title:to_edge(m.UP, m.MED_SMALL_BUFF)

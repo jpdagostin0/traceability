@@ -11,7 +11,7 @@ local C = require 'parts.common'
 return function(scene)
   scene:section('Exponentials more broadly', { source = 1433 })
   scene:clear()
-  local LP = m.interpolate_color(m.PINK, m.WHITE, 0.25)
+  local LP = string.format('#%06X', m.interpolate_color(m.PINK, m.WHITE, 0.25))
   local t, n = '{\\textcolor{' .. LP .. '}{t}}', '{\\textcolor{' .. C.YELLOW .. '}{n}}'
   local formula = m.Tex('f(' .. t .. ') = \\sum_{n = -\\infty}^\\infty c_' .. n .. ' e^{' .. n .. ' \\cdot 2\\pi i ' .. t
     .. '}', { display = true })

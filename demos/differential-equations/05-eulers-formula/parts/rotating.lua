@@ -270,7 +270,8 @@ function R.family_of_complex_solutions(scene)
     local g = m.VGroup(m.Tex(C.c(m.BLUE, 'c_1') .. ' = ' .. ctext(a, b), { font_size = 40 }),
       m.Tex(C.c(m.BLUE, 'c_2') .. ' = ' .. ctext(cc, dd), { font_size = 40 }))
     g:arrange(m.DOWN, m.MED_LARGE_BUFF, { aligned_edge = m.LEFT })
-    g:to_corner(m.UR):shift(m.LEFT * 0.5 + m.DOWN * 1.2)
+    -- Beside the plane: the complex values are wider than manim's decimals.
+    g:next_to(right, m.RIGHT, m.MED_SMALL_BUFF, m.UP)
     return g
   end)
   C.tick(scene, T, 2, { m.FadeIn(right), m.FadeOut(brace), m.FadeOut(m.VGroup(equation, arrow, strategy)) })

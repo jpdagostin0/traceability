@@ -15,6 +15,7 @@ local C = require 'parts.common'
 local floor, PI, TAU = math.floor, math.pi, 2 * math.pi
 
 local Y, P_, LP = C.YELLOW, C.PINK, m.interpolate_color(m.PINK, m.WHITE, 0.25)
+local LPX = string.format('#%06X', LP)
 
 local function n_str(n)
   if type(n) == 'number' and n < 0 then return '-' .. (-n) end
@@ -28,7 +29,7 @@ local function term(n, k)
     .. '}} \\cdot 2\\pi i {\\textcolor{' .. P_ .. '}{t}}}', { font_size = 36 })
 end
 local function int() return m.Tex('\\int_0^1', { display = true, font_size = 36 }) end
-local function dt() return m.Tex('{\\textcolor{' .. LP .. '}{dt}}', { font_size = 36 }) end
+local function dt() return m.Tex('{\\textcolor{' .. LPX .. '}{dt}}', { font_size = 36 }) end
 local function tx(s) return m.Tex(s, { font_size = 36 }) end
 
 local NS = { -1, 0, 1, 2 }
@@ -243,7 +244,7 @@ return function(scene)
   -- add_general_expression
   scene:section('The general formula', { source = 1202 })
   local expression = m.Tex('c_{\\textcolor{' .. Y .. '}{n}} = \\int_0^1 f({\\textcolor{' .. P_ .. '}{t}})'
-    .. 'e^{-{\\textcolor{' .. Y .. '}{n}} \\cdot 2\\pi i {\\textcolor{' .. P_ .. '}{t}}}{\\textcolor{' .. LP .. '}{dt}}',
+    .. 'e^{-{\\textcolor{' .. Y .. '}{n}} \\cdot 2\\pi i {\\textcolor{' .. P_ .. '}{t}}}{\\textcolor{' .. LPX .. '}{dt}}',
     { display = true })
   local rect = m.SurroundingRectangle(expression, { buff = m.MED_SMALL_BUFF })
   rect:set_fill(m.GREY_D, 1)

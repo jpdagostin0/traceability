@@ -20,7 +20,9 @@ return function(scene)
   local mini_group = m.VGroup()
   for j = 1, 4 do
     local n = 2 * j - 1
-    local a = R.axes({ y_min = -1.25, y_max = 1.25, y_step = 0.25, x_length = 3.2, y_length = 1.3 })
+    -- manim: copies of the main axes (6.5 x 5.5) scaled to fit four in a
+    -- column, so ~1.5 wide; 3.2 ran under the clock's Time label.
+    local a = R.axes({ y_min = -1.25, y_max = 1.25, y_step = 0.25, x_length = 1.5, y_length = 1.3 })
     a:set_stroke(nil, 1)
     local t1 = m.Tex(n == 1 and '1' or ('1/' .. n), { font_size = 22 }):next_to(a:c2p(0, 1), m.LEFT, 0.12)
     local t2 = m.Tex(n == 1 and '-1' or ('-1/' .. n), { font_size = 22 }):next_to(a:c2p(0, -1), m.LEFT, 0.12)
