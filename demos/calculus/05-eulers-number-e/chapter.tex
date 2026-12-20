@@ -29,8 +29,8 @@ functions, and Chapter~4 the rules for combining them. One important family
 is still missing: the \emph{exponential functions} $2^t$, $3^t$, $10^t$,
 which describe anything that grows or decays by a fixed factor per unit of
 time, from bacteria and compound interest to radioactive decay and cooling
-coffee. This chapter differentiates them. The answer has a striking shape:
-every exponential function is proportional to its own derivative. Asking
+coffee. This chapter differentiates them, with a striking result: every
+exponential function is proportional to its own derivative. Asking
 for the base where the constant of proportionality is exactly $1$ produces
 the number $e = 2.71828\ldots$, and with it the natural logarithm. Fran\c{c}ois
 le Lionnais called $e^x$ a phoenix rising from its own ashes, because it is
@@ -94,8 +94,7 @@ billionth of a day, per unit of time,
 \end{equation}
 (Figure~\ref{fig:tempting}). Unlike the square and the cube of Chapter~3,
 the exponential offers no obvious geometric picture in which one piece
-\emph{is} $d(2^t)$. The exploration that follows plays with numbers instead
-of shapes.
+\emph{is} $d(2^t)$, so we work with numbers instead of shapes.
 
 \begin{figure}
   \centering
@@ -139,8 +138,8 @@ As in \eqref{eq:factor},
 $\frac{a^{t + h} - a^t}{h} = a^t\,\frac{a^h - 1}{h}$, so the derivative at
 $t$ exists exactly when the derivative at $0$ does, and then equals $a^t$
 times it. That the slope at $0$ exists (the graph of $a^t$ has a tangent at
-$t = 0$) is a fact of analysis that we accept; the table below shows the
-quotients settling down. 
+$t = 0$) is a fact of analysis that we accept here; the table below shows
+the quotients settling down.
 \end{proof}
 
 So the slope of the graph of $a^t$ at any point is a fixed multiple of the
@@ -343,7 +342,7 @@ $e = 1 + 1 + \frac{1}{2!} + \frac{1}{3!} + \cdots$.
 \section{Every exponential is $e^{ct}$}\label{sec:ect}
 \atsection{The chain rule}
 
-Since $e$ is its own derivative, the functions $e^{ct}$ are easy to
+Since $e^t$ is its own derivative, the functions $e^{ct}$ are easy to
 differentiate. By the chain rule of Chapter~4, the outer function $e^u$
 gives back itself and the inner function $u = ct$ contributes the factor $c$.
 On three number lines holding $t$, $3t$ and $e^{3t}$, a nudge $dt$ moves
@@ -363,8 +362,8 @@ For every constant $c$, $\dfrac{d}{dt}\,e^{ct} = c\,e^{ct}$.
 \end{theorem}
 
 \begin{proof}
-Besides the chain rule, there is a proof by the growth constant:
-$e^{ct} = (e^c)^t$, so by Theorem~\ref{thm:proportional} and
+By the chain rule with the inner function $ct$, the derivative is
+$e^{ct}\cdot c$. Alternatively, $e^{ct} = (e^c)^t$, so by Theorem~\ref{thm:proportional} and
 Proposition~\ref{prop:L-rules} its derivative is
 $L(e^c)\,e^{ct} = c\,L(e)\,e^{ct} = c\,e^{ct}$.
 \end{proof}
@@ -395,7 +394,7 @@ $c = \ln a$ gives the derivative $(\ln a)\,a^t$. Comparing with
 \end{proof}
 
 The mystery constants are natural logarithms: $\ln 2 = 0.693147\ldots$,
-$\ln 3 = 1.098612\ldots$, $\ln 8 = 3\ln 2 = 2.079442\ldots$
+$\ln 3 = 1.098612\ldots$, $\ln 8 = 3\ln 2 = 2.079441\ldots$
 (Figure~\ref{fig:ln2}). Bases above $e$ have constants above $1$, bases
 between $1$ and $e$ constants between $0$ and $1$, and bases below $1$
 negative constants.
@@ -464,7 +463,8 @@ and $\frac{d}{dt}e^{\sin t} = \cos t\,e^{\sin t}$.
 \end{example}
 
 \begin{example}[Exponentials beat powers]\label{ex:race}
-Compare $2^t$ with $t^2$. At $t = 4$ they are equal ($16$); at $t = 10$,
+Compare $2^t$ with $t^2$. They are equal at $t = 2$ and at $t = 4$
+($16$); at $t = 10$,
 $2^{10} = 1024$ against $100$. The ratio of the growth rate to the size
 explains it: for $2^t$ the ratio $\frac{(2^t)'}{2^t} = \ln 2$ is constant,
 while for $t^2$ it is $\frac{2t}{t^2} = \frac{2}{t}$, which tends to $0$.
