@@ -19,13 +19,9 @@ local shared = require 'manim.shared'
 for _, part in ipairs({
   'vector', 'color', 'rate', 'path', 'mobject', 'geometry', 'text', 'matrix', 'coordinates',
   'three_d', 'graph', 'animation', 'draw', 'scene', 'zoomed', 'vector_scene', 'transformation',
-  'creatures', 'graph_scene', 'bubbles', 'props', 'frame', 'layout', 'clock', 'speedometer', 'solids',
-  'show_creation_then_destruction', 'title', 'teacher_holds_up', 'det_text', 'blob',
-  'surface_mesh',
-  'torus', 'vector_draw',
-  'vector_field',
-  'phase_flow',
-  'curved_arrow',
+  'creatures', 'graph_scene', 'bubbles', 'props', 'frame', 'layout', 'clock', 'speedometer',
+  'solids', 'show_creation_then_destruction', 'title', 'teacher_holds_up', 'det_text', 'blob',
+  'surface_mesh', 'torus', 'vector_draw', 'vector_field', 'phase_flow', 'curved_arrow',
   'faceted_surface',
 }) do
   require('manim.' .. part)
