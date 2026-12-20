@@ -92,7 +92,9 @@ function E:setup_axes()
   axes:center():to_edge(m.UP)
   if self.cfg.y_axis_label ~= false then
     local label = m.TexText(self.cfg.temp_text or 'Temperature')
-    label:next_to(axes.y_axis:get_top(), m.RIGHT, 0.2)
+    -- manim's get_y_axis_label: down and right of the axis top (clear of
+    -- the tip), then up to the frame's edge.
+    label:next_to(axes.y_axis:get_top(), m.DR, m.MED_SMALL_BUFF)
     label:to_edge(m.UP)
     axes.y_axis.label = label
     axes.y_axis:add(label)
