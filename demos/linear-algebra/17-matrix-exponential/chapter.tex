@@ -1,5 +1,7 @@
 % Adapted from 3Blue1Brown's "How (and why) to raise e to the power of a
-% matrix" (scenes in _2021/matrix_exp.py of github.com/3b1b/videos).
+% matrix" (scenes in _2021/matrix_exp.py of github.com/3b1b/videos). The
+% scene (parts/) is a port of that file's scenes and narration.vtt is the
+% video's captions retimed onto it.
 % CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
@@ -90,16 +92,18 @@ started: $e^{2\pi J} = I$ (Figure~\ref{fig:rotation}).
 
 \begin{figure}
   \centering
-  \pview[time=4.5, width=0.85]
-  \caption{The field $\vec v \mapsto J\vec v$. At the white position vector
-    the velocity (pink) is the same vector turned a quarter turn.}
+  \pview[time=708, width=0.85]
+  \caption{Romeo and Juliet's state as an arrow in the plane. Its velocity
+    (red) is the same arrow turned a quarter turn, so it keeps its length and
+    the arrow sweeps out a circle.}
   \label{fig:field}
 \end{figure}
 
 \begin{figure}
   \centering
-  \pview[time=9, width=0.85]
-  \caption{Particles carried by the flow move on circles: $e^{Jt}$ is the
+  \pview[time=1420, width=0.85]
+  \caption{The field $\vec v \mapsto J\vec v$ with its stream lines. The
+    square carried by the flow turns without changing shape: $e^{Jt}$ is the
     rotation by angle $t$.}
   \label{fig:rotation}
 \end{figure}
@@ -119,17 +123,10 @@ applies to $(X + Y)^k$. The identity commutes with everything, so
 \end{equation}
 Every particle still turns one radian per unit of time, but its distance
 from the origin shrinks by the factor $e^{-t/4}$: after one full turn it is
-at $e^{-\pi/2} \approx 0.21$ of its starting distance (Figure~\ref{fig:spiral}).
+at $e^{-\pi/2} \approx 0.21$ of its starting distance.
 The rule does fail for non-commuting matrices, which is one reason matrix
 exponentials need care.
 
-\begin{figure}
-  \centering
-  \pview[time=24.5, width=0.85]
-  \caption{The flow of $A = -\tfrac14 I + J$ after one full turn. Each
-    particle has turned once and shrunk toward the origin by $e^{-\pi/2}$.}
-  \label{fig:spiral}
-\end{figure}
 
 \section{Eigenvectors make it computable}\label{sec:eigen}
 Computing the series directly is rarely practical. Eigenvectors make it
