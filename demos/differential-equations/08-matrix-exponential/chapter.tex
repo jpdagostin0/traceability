@@ -151,7 +151,7 @@ clear in Section~\ref{sec:rj-exp}.
 \end{figure}
 
 \begin{definition}[Matrix norm]\label{def:norm}
-For an $n\times n$ matrix $A$ let $\|A\| = \max_{|\vec v| = 1}|A\vec v|$, the
+For an $n\times n$ matrix $A$ let $\|A\| = \max_{|\mathbf{v}| = 1}|A\mathbf{v}|$, the
 largest factor by which $A$ stretches a vector.
 \end{definition}
 
@@ -161,9 +161,9 @@ $A$ has absolute value at most $\|A\|$.
 \end{lemma}
 
 \begin{proof}
-$|AB\vec v| \le \|A\|\,|B\vec v| \le \|A\|\,\|B\|\,|\vec v|$; the triangle
+$|AB\mathbf{v}| \le \|A\|\,|B\mathbf{v}| \le \|A\|\,\|B\|\,|\mathbf{v}|$; the triangle
 inequality gives the second claim. The entry $a_{ij}$ is the $i$-th
-coordinate of $A\vec e_j$, so $|a_{ij}| \le |A\vec e_j| \le \|A\|$.
+coordinate of $A\mathbf{e}_j$, so $|a_{ij}| \le |A\mathbf{e}_j| \le \|A\|$.
 \end{proof}
 
 \begin{theorem}[Convergence]\label{thm:converge}
@@ -259,9 +259,9 @@ starts to fall.
 \atsection{A state space}
 
 Treat the changing quantities as the coordinates of one point, the
-\emph{state} $\vec v = \begin{bmatrix} x \\ y \end{bmatrix}$, in the plane (in
+\emph{state} $\mathbf{v} = \begin{bmatrix} x \\ y \end{bmatrix}$, in the plane (in
 $n$-dimensional space for $n$ quantities). As time passes the state moves, and
-its derivative $\vec v\,' = (x', y')$ is a velocity vector in that
+its derivative $\mathbf{v}' = (x', y')$ is a velocity vector in that
 \emph{state space} (Figure~\ref{fig:state}). The right sides of \eqref{eq:rj}
 are a matrix times the state:
 \begin{equation}\label{eq:matrix-form}
@@ -281,9 +281,9 @@ are a matrix times the state:
 
 \begin{definition}[Linear system]\label{def:system}
 A \emph{linear system with constant coefficients} is an equation
-$\vec v\,'(t) = M\vec v(t)$ for a vector-valued function $\vec v(t)$ in
+$\mathbf{v}'(t) = M\mathbf{v}(t)$ for a vector-valued function $\mathbf{v}(t)$ in
 $\mathbb{R}^n$ (or $\mathbb{C}^n$) and a constant $n\times n$ matrix $M$. An
-\emph{initial value problem} adds $\vec v(0) = \vec v_0$.
+\emph{initial value problem} adds $\mathbf{v}(0) = \mathbf{v}_0$.
 \end{definition}
 
 \begin{example}[A spring as a system]\label{ex:spring-system}
@@ -308,9 +308,9 @@ Before any series, \eqref{eq:matrix-form} can be solved by looking at it.
 Recall how to read a matrix as a transformation of the plane.
 
 \begin{proposition}[Columns]\label{prop:columns}
-The columns of a matrix $A$ are $A\vec e_1$ and $A\vec e_2$, the images of
+The columns of a matrix $A$ are $A\mathbf{e}_1$ and $A\mathbf{e}_2$, the images of
 the basis vectors, and $A\begin{bmatrix} a \\ b \end{bmatrix} =
-a\,A\vec e_1 + b\,A\vec e_2$.
+a\,A\mathbf{e}_1 + b\,A\mathbf{e}_2$.
 \end{proposition}
 
 \begin{proof}
@@ -325,7 +325,7 @@ For example $\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}
 + 6\begin{bmatrix} 2 \\ 4 \end{bmatrix} = \begin{bmatrix} 17 \\ 39
 \end{bmatrix}$ (Figure~\ref{fig:columns}). The matrix
 $J = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$ of \eqref{eq:matrix-form}
-sends $\vec e_1$ to $(0, 1)$ and $\vec e_2$ to $(-1, 0)$: it is the
+sends $\mathbf{e}_1$ to $(0, 1)$ and $\mathbf{e}_2$ to $(-1, 0)$: it is the
 counterclockwise rotation by $90^\circ$.
 
 \begin{figure}
@@ -339,8 +339,8 @@ counterclockwise rotation by $90^\circ$.
 
 So the system says: the velocity of the state is the state turned by
 $90^\circ$. A velocity perpendicular to the position has no component
-towards or away from the origin, so $|\vec v|$ stays constant (indeed
-$\frac{d}{dt}|\vec v|^2 = 2\vec v\cdot J\vec v = 0$), and the state moves on a
+towards or away from the origin, so $|\mathbf{v}|$ stays constant (indeed
+$\frac{d}{dt}|\mathbf{v}|^2 = 2\mathbf{v}\cdot J\mathbf{v} = 0$), and the state moves on a
 circle about the origin. The velocity is as long as the radius, so the state
 turns at one radian per unit time and completes a revolution in time $2\pi$
 (Figure~\ref{fig:circle}).
@@ -357,8 +357,8 @@ The rotation by angle $t$ is
 \begin{equation}\label{eq:rotation}
   R(t) = \begin{bmatrix} \cos t & -\sin t \\ \sin t & \cos t \end{bmatrix}
 \end{equation}
-(its columns are $\vec e_1$ and $\vec e_2$ turned by $t$), so the state at time
-$t$ is $\vec v(t) = R(t)\vec v_0$:
+(its columns are $\mathbf{e}_1$ and $\mathbf{e}_2$ turned by $t$), so the state at time
+$t$ is $\mathbf{v}(t) = R(t)\mathbf{v}_0$:
 \begin{equation}\label{eq:rj-solution}
   x(t) = x_0\cos t - y_0\sin t, \qquad y(t) = x_0\sin t + y_0\cos t .
 \end{equation}
@@ -446,10 +446,10 @@ For every square matrix $M$,
 \begin{equation}\label{eq:deriv}
   \frac{d}{dt}e^{Mt} = M\,e^{Mt} = e^{Mt}M,
 \end{equation}
-and the initial value problem $\vec v\,' = M\vec v$, $\vec v(0) = \vec v_0$
+and the initial value problem $\mathbf{v}' = M\mathbf{v}$, $\mathbf{v}(0) = \mathbf{v}_0$
 has exactly one solution,
 \begin{equation}\label{eq:solution}
-  \vec v(t) = e^{Mt}\,\vec v_0 .
+  \mathbf{v}(t) = e^{Mt}\,\mathbf{v}_0 .
 \end{equation}
 \end{theorem}
 
@@ -459,7 +459,7 @@ proof is in Section~\ref{sec:proof}; first, what it gives.
 \begin{example}\label{ex:nilpotent-flow}
 For $N = \begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}$ (the textbook's second
 matrix), Example~\ref{ex:nilpotent} gives
-$\vec v(t) = \begin{bmatrix} 1 & t \\ 0 & 1 \end{bmatrix}\vec v_0$:
+$\mathbf{v}(t) = \begin{bmatrix} 1 & t \\ 0 & 1 \end{bmatrix}\mathbf{v}_0$:
 $y$ stays at $y_0$ and $x = x_0 + y_0t$. This is the system $x' = y$, $y' = 0$:
 uniform motion, with $x$ a position and $y$ a constant velocity.
 \end{example}
@@ -469,8 +469,8 @@ uniform motion, with $x$ a position and $y$ a constant velocity.
 \subsection{Romeo and Juliet by the series}\label{sec:rj-exp}
 \atsection{Computing e to the Mt}
 
-By Theorem~\ref{thm:main} the Romeo and Juliet solutions are $e^{Jt}\vec v_0$;
-by the geometry they are $R(t)\vec v_0$. So the two matrices should agree. The
+By Theorem~\ref{thm:main} the Romeo and Juliet solutions are $e^{Jt}\mathbf{v}_0$;
+by the geometry they are $R(t)\mathbf{v}_0$. So the two matrices should agree. The
 powers of $J$ repeat with period four, as four quarter turns make a full turn:
 \begin{equation*}
   J^0 = I,\quad J^1 = J,\quad J^2 = -I,\quad J^3 = -J,\quad J^4 = I,\ \dots
@@ -528,8 +528,8 @@ in if $a < 0$ and out if $a > 0$. The eigenvalues of $A$ are $a \pm bi$.
 The pattern is general: exponentiating an operation that acts as a quarter
 turn in some plane, times $t$, produces all the rotations in that plane
 (Figure~\ref{fig:plane3d}). In three dimensions the matrix of
-$\vec v \mapsto \vec\omega\times\vec v$ exponentiates to the rotation about the
-axis $\vec\omega$ at angular speed $|\vec\omega|$. The common property of these
+$\mathbf{v} \mapsto \boldsymbol{\omega}\times\mathbf{v}$ exponentiates to the rotation about the
+axis $\boldsymbol{\omega}$ at angular speed $|\boldsymbol{\omega}|$. The common property of these
 matrices is skew-symmetry.
 
 \begin{figure}
@@ -563,23 +563,23 @@ state, so the state oscillates.
 \section{Flows}\label{sec:flows}
 \atsection{Picturing the equation as a vector field}
 
-The equation $\vec v\,' = M\vec v$ says that the velocity of a state depends
-only on where it is. Draw at every point $\vec v$ of the state space the
-arrow $M\vec v$: a \emph{vector field} (Figure~\ref{fig:field}). For $J$, the
+The equation $\mathbf{v}' = M\mathbf{v}$ says that the velocity of a state depends
+only on where it is. Draw at every point $\mathbf{v}$ of the state space the
+arrow $M\mathbf{v}$: a \emph{vector field} (Figure~\ref{fig:field}). For $J$, the
 arrow at $(2, 1)$ is $J(2, 1) = (-1, 2)$, perpendicular to the position and as
 long. A solution is a path that always moves with the arrow it is on.
 
 \begin{figure}
   \centering
   \pview[time=1372, width=0.85]
-  \caption{The equation as a vector field: at each point $\vec v$ the arrow
-    $M\vec v$ is the velocity a state there must have.}
+  \caption{The equation as a vector field: at each point $\mathbf{v}$ the arrow
+    $M\mathbf{v}$ is the velocity a state there must have.}
   \label{fig:field}
 \end{figure}
 
 \begin{definition}[Flow]\label{def:flow}
-The \emph{flow} of $\vec v\,' = M\vec v$ for time $t$ is the map $\Phi_t$
-sending each initial state $\vec v_0$ to the state $\vec v(t)$ of the solution
+The \emph{flow} of $\mathbf{v}' = M\mathbf{v}$ for time $t$ is the map $\Phi_t$
+sending each initial state $\mathbf{v}_0$ to the state $\mathbf{v}(t)$ of the solution
 starting there.
 \end{definition}
 
@@ -593,7 +593,7 @@ the rotation of the whole plane (Figure~\ref{fig:rotation-field}).
 \begin{figure}
   \centering
   \pview[time=1423, width=0.85]
-  \caption{The rotation field $J\vec v$: flowing along it turns the whole
+  \caption{The rotation field $J\mathbf{v}$: flowing along it turns the whole
     plane (the unit square, after $t = 2.5$, has turned by $2.5$ radians),
     and $e^{2.5J} \approx \begin{bmatrix} -0.8 & -0.6 \\ 0.6 & -0.8
     \end{bmatrix}$.}
@@ -601,7 +601,7 @@ the rotation of the whole plane (Figure~\ref{fig:rotation-field}).
 \end{figure}
 
 A computer follows a flow in small steps: over a short time $\Delta t$ the
-state moves from $\vec v$ to $\vec v + \Delta t\,M\vec v = (I + M\Delta t)\vec v$
+state moves from $\mathbf{v}$ to $\mathbf{v} + \Delta t\,M\mathbf{v} = (I + M\Delta t)\mathbf{v}$
 (Euler's method). Taking $n$ steps of size $t/n$ applies $(I + Mt/n)^n$, and
 as $n \to \infty$ this tends to $e^{Mt}$, as $(1 + rt/n)^n \to e^{rt}$ for
 compound interest. For $\pi J$ the products with $n = 10$, $100$, $1000$ have
@@ -622,8 +622,8 @@ and squeezes along the other (Figure~\ref{fig:saddle}).
 
 \begin{example}[The saddle's exponential]\label{ex:saddle}
 $M(1, 1) = (1, 1)$ and $M(1, -1) = -(1, -1)$: eigenvectors with eigenvalues
-$1$ and $-1$. On an eigenvector $\vec w$ with eigenvalue $\lambda$, every power
-acts as $\lambda^k$, so $e^{Mt}\vec w = e^{\lambda t}\vec w$. Alternatively,
+$1$ and $-1$. On an eigenvector $\mathbf{w}$ with eigenvalue $\lambda$, every power
+acts as $\lambda^k$, so $e^{Mt}\mathbf{w} = e^{\lambda t}\mathbf{w}$. Alternatively,
 $M^2 = I$, so the even powers are $I$ and the odd ones $M$:
 \begin{equation*}
   e^{Mt} = \cosh t\,I + \sinh t\,M
@@ -653,8 +653,8 @@ If $M = PDP^{-1}$ with $D$ diagonal, with entries $\lambda_1, \dots,
   e^{Mt} = P\,e^{Dt}P^{-1}, \qquad
   e^{Dt} = \operatorname{diag}\bigl(e^{\lambda_1t}, \dots, e^{\lambda_nt}\bigr).
 \end{equation}
-Equivalently, if $\vec v_0 = \sum_j a_j\vec w_j$ in a basis of eigenvectors,
-then $e^{Mt}\vec v_0 = \sum_j a_je^{\lambda_jt}\vec w_j$.
+Equivalently, if $\mathbf{v}_0 = \sum_j a_j\mathbf{w}_j$ in a basis of eigenvectors,
+then $e^{Mt}\mathbf{v}_0 = \sum_j a_je^{\lambda_jt}\mathbf{w}_j$.
 \end{theorem}
 
 \begin{proof}
@@ -674,7 +674,8 @@ of a Laplace transform.
 
 \begin{example}\label{ex:diag-example}
 $M = \begin{bmatrix} 1 & 2 \\ 2 & 1 \end{bmatrix}$ has eigenvalue $3$ on
-$(1, 1)$ and $-1$ on $(1, -1)$. Writing $\vec v_0 = (x_0, y_0)$ in that basis,
+$(1, 1)$ and $-1$ on $(1, -1)$. Theorem~\ref{thm:diag} with
+$P = \begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$ gives
 \begin{equation*}
   e^{Mt} = \frac12\begin{bmatrix} e^{3t} + e^{-t} & e^{3t} - e^{-t} \\
   e^{3t} - e^{-t} & e^{3t} + e^{-t} \end{bmatrix},
@@ -693,20 +694,20 @@ case follows because diagonalisable matrices are dense and both sides are
 continuous in $M$.)
 \end{proof}
 
-So $e^{M}$ is always invertible, and the flow of $\vec v\,' = M\vec v$ scales
+So $e^{M}$ is always invertible, and the flow of $\mathbf{v}' = M\mathbf{v}$ scales
 areas (volumes) by $e^{t\operatorname{tr}M}$: the trace is the rate at which the
 flow expands. The rotation and the saddle have trace $0$ and keep areas.
 
 \pgproblem{trace-det}
 
-\section{Why $e^{Mt}\vec v_0$ solves the equation}\label{sec:proof}
+\section{Why $e^{Mt}\mathbf{v}_0$ solves the equation}\label{sec:proof}
 \atsection{From time 0 to time t}
 
 It remains to prove Theorem~\ref{thm:main}. The idea fits in one picture
-(Figure~\ref{fig:proof}): write out the series for $e^{Mt}\vec v_0$,
+(Figure~\ref{fig:proof}): write out the series for $e^{Mt}\mathbf{v}_0$,
 \begin{equation*}
-  e^{Mt}\vec v_0 = \vec v_0 + tM\vec v_0 + \frac{t^2}{2!}M^2\vec v_0
-  + \frac{t^3}{3!}M^3\vec v_0 + \cdots,
+  e^{Mt}\mathbf{v}_0 = \mathbf{v}_0 + tM\mathbf{v}_0 + \frac{t^2}{2!}M^2\mathbf{v}_0
+  + \frac{t^3}{3!}M^3\mathbf{v}_0 + \cdots,
 \end{equation*}
 and differentiate term by term. $M$ is constant, so the power rule acts on
 the coefficients, $\frac{d}{dt}\frac{t^k}{k!} = \frac{t^{k-1}}{(k-1)!}$, and the
@@ -731,15 +732,15 @@ convergence. Hence
   = M\sum_{j \ge 0}\frac{t^j}{j!}M^j = M\,e^{Mt},
 \end{equation*}
 and the $M$ can be factored out on the right just as well. \emph{Existence.}
-$\vec v(t) = e^{Mt}\vec v_0$ has $\vec v\,' = Me^{Mt}\vec v_0 = M\vec v$ and
-$\vec v(0) = I\vec v_0 = \vec v_0$. \emph{Uniqueness.} Let $\vec u$ be any
-solution and $\vec w(t) = e^{-Mt}\vec u(t)$. By the product rule (valid for
+$\mathbf{v}(t) = e^{Mt}\mathbf{v}_0$ has $\mathbf{v}' = Me^{Mt}\mathbf{v}_0 = M\mathbf{v}$ and
+$\mathbf{v}(0) = I\mathbf{v}_0 = \mathbf{v}_0$. \emph{Uniqueness.} Let $\mathbf{u}$ be any
+solution and $\mathbf{w}(t) = e^{-Mt}\mathbf{u}(t)$. By the product rule (valid for
 matrix products, entry by entry) and \eqref{eq:deriv},
 \begin{equation*}
-  \vec w\,' = -e^{-Mt}M\vec u + e^{-Mt}M\vec u = \vec 0,
+  \mathbf{w}' = -e^{-Mt}M\mathbf{u} + e^{-Mt}M\mathbf{u} = \mathbf{0},
 \end{equation*}
-so $\vec w$ is constant, $\vec w(t) = \vec w(0) = \vec u(0) = \vec v_0$. By
-Theorem~\ref{thm:sum}, $\vec u(t) = e^{Mt}\vec w(t) = e^{Mt}\vec v_0$.
+so $\mathbf{w}$ is constant, $\mathbf{w}(t) = \mathbf{w}(0) = \mathbf{u}(0) = \mathbf{v}_0$. By
+Theorem~\ref{thm:sum}, $\mathbf{u}(t) = e^{Mt}\mathbf{w}(t) = e^{Mt}\mathbf{v}_0$.
 \end{proof}
 
 The proof is the one-dimensional proof of Theorem~\ref{thm:oned} with
@@ -749,8 +750,8 @@ fact that $e^{-Mt}$ inverts $e^{Mt}$.
 \subsection{Connections}\label{sec:connections}
 
 The Laplace transform of Chapters~6 and~7 solves the same systems. Transforming
-$\vec v\,' = M\vec v$ entry by entry gives $s\vec V - \vec v_0 = M\vec V$, so
-$\vec V(s) = (sI - M)^{-1}\vec v_0$, and comparing with \eqref{eq:solution},
+$\mathbf{v}' = M\mathbf{v}$ entry by entry gives $s\mathbf{V} - \mathbf{v}_0 = M\mathbf{V}$, so
+$\mathbf{V}(s) = (sI - M)^{-1}\mathbf{v}_0$, and comparing with \eqref{eq:solution},
 $\mathcal{L}\{e^{Mt}\} = (sI - M)^{-1}$. Its entries are rational functions
 whose poles are the eigenvalues of $M$, the roots of $\det(sI - M)$: poles of
 the transform and eigenvalues of the matrix are the same exponents seen from
@@ -765,9 +766,9 @@ polynomial.
     $\|e^M\| \le e^{\|M\|}$.
   \item $e^{A + B} = e^Ae^B$ when $AB = BA$ (not in general); $e^{M}$ is
     invertible with inverse $e^{-M}$, and $\det e^{M} = e^{\operatorname{tr}M}$.
-  \item $\frac{d}{dt}e^{Mt} = Me^{Mt}$, and $\vec v\,' = M\vec v$,
-    $\vec v(0) = \vec v_0$ has the unique solution $e^{Mt}\vec v_0$.
-  \item $e^{Mt}$ is the flow of the vector field $M\vec v$ for time $t$.
+  \item $\frac{d}{dt}e^{Mt} = Me^{Mt}$, and $\mathbf{v}' = M\mathbf{v}$,
+    $\mathbf{v}(0) = \mathbf{v}_0$ has the unique solution $e^{Mt}\mathbf{v}_0$.
+  \item $e^{Mt}$ is the flow of the vector field $M\mathbf{v}$ for time $t$.
   \item Skew-symmetric $M$ (such as $J$) give rotations,
     $e^{Jt} = R(t)$; $e^{\pi J} = -I$ is Euler's $e^{i\pi} = -1$.
   \item With $M = PDP^{-1}$: $e^{Mt} = Pe^{Dt}P^{-1}$; the eigenvalues are the
@@ -781,18 +782,18 @@ polynomial.
 \begin{exercise}
 Compute $e^{At}$ for $A = \begin{bmatrix} -1 & 0 \\ 0 & 3 \end{bmatrix}$ and
 for $A = \begin{bmatrix} 0 & 2 \\ 0 & 0 \end{bmatrix}$, and solve
-$\vec v\,' = A\vec v$, $\vec v(0) = (1, 1)$ for each.
+$\mathbf{v}' = A\mathbf{v}$, $\mathbf{v}(0) = (1, 1)$ for each.
 \begin{solution}
 $\begin{bmatrix} e^{-t} & 0 \\ 0 & e^{3t} \end{bmatrix}$, so
-$\vec v = (e^{-t}, e^{3t})$. The second squares to $0$:
+$\mathbf{v} = (e^{-t}, e^{3t})$. The second squares to $0$:
 $e^{At} = \begin{bmatrix} 1 & 2t \\ 0 & 1 \end{bmatrix}$ and
-$\vec v = (1 + 2t, 1)$.
+$\mathbf{v} = (1 + 2t, 1)$.
 \end{solution}
 \end{exercise}
 
 \begin{exercise}
-Write $x'' + 3x' + 2x = 0$ as a system $\vec v\,' = M\vec v$ for
-$\vec v = (x, x')$, and find the eigenvalues of $M$.
+Write $x'' + 3x' + 2x = 0$ as a system $\mathbf{v}' = M\mathbf{v}$ for
+$\mathbf{v} = (x, x')$, and find the eigenvalues of $M$.
 \begin{solution}
 $M = \begin{bmatrix} 0 & 1 \\ -2 & -3 \end{bmatrix}$. Its characteristic
 polynomial is $\lambda^2 + 3\lambda + 2 = (\lambda + 1)(\lambda + 2)$:
@@ -850,12 +851,12 @@ on its circle (bounded, not decaying).
 \end{exercise}
 
 \begin{exercise}
-Show that $\frac{d}{dt}|\vec v|^2 = 0$ for solutions of
-$\vec v\,' = A\vec v$ when $A^{\mathsf T} = -A$, and connect this with
+Show that $\frac{d}{dt}|\mathbf{v}|^2 = 0$ for solutions of
+$\mathbf{v}' = A\mathbf{v}$ when $A^{\mathsf T} = -A$, and connect this with
 Proposition~\ref{prop:skew}.
 \begin{solution}
-$\frac{d}{dt}(\vec v\cdot\vec v) = 2\vec v\cdot A\vec v$, and
-$\vec v\cdot A\vec v = (A^{\mathsf T}\vec v)\cdot\vec v = -\vec v\cdot A\vec v$,
+$\frac{d}{dt}(\mathbf{v}\cdot\mathbf{v}) = 2\mathbf{v}\cdot A\mathbf{v}$, and
+$\mathbf{v}\cdot A\mathbf{v} = (A^{\mathsf T}\mathbf{v})\cdot\mathbf{v} = -\mathbf{v}\cdot A\mathbf{v}$,
 so it is $0$. Lengths are constant along the flow, which is what orthogonality
 of $e^{At}$ says.
 \end{solution}

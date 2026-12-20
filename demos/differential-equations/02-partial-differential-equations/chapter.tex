@@ -30,8 +30,8 @@ string and the price of an option all have a value at \emph{every point} of
 some region, so their state is a whole function. The laws governing such
 states relate rates of change in time to rates of change in space, and they
 are called \emph{partial differential equations}. This chapter introduces
-the most important of them, the heat equation: what it says, how to read
-it, and where it comes from.
+the most studied of them, the heat equation: what it says, how to read it,
+and where it comes from.
 
 \section{The heat equation}\label{sec:heat}
 \atsection{The heat equation}
@@ -93,8 +93,7 @@ diffusivity}.
 The symbols $\partial T/\partial t$ and $\partial^2 T/\partial x^2$ are
 partial derivatives, defined in Section~\ref{sec:partials}. In words: the
 rate at which the temperature at a point changes in time is proportional to
-the second derivative of the temperature in space at that point. Making
-sense of that sentence, and justifying it, is the business of the chapter.
+the second derivative of the temperature in space at that point.
 
 \subsection{Diffusion everywhere}\label{sec:diffusion}
 \atsection{Brownian motion}
@@ -113,7 +112,6 @@ spreads by random local exchanges obeys it, and it is often called the
   \item \emph{Finance.} The Black--Scholes equation for the price of an
     option becomes \eqref{eq:heat} after a change of variables.
 \end{itemize}
-Time spent understanding this one equation is repaid many times.
 
 \subsection{Ordinary versus partial}\label{sec:ode-pde}
 \atsection{Chapter 1 and chapter 2}
@@ -144,16 +142,19 @@ exceptions that can be solved exactly, and the next two chapters do so.
 
 \begin{definition}[Linear equation]\label{def:linear}
 A differential equation for $T$ is \emph{linear} if it has the form
-$\mathcal{L}[T] = 0$ where $\mathcal{L}$ is a linear operator:
+$\mathcal{L}[T] = f$, where $f$ does not depend on $T$ and $\mathcal{L}$ is
+a linear operator:
 $\mathcal{L}[aT_1 + bT_2] = a\,\mathcal{L}[T_1] + b\,\mathcal{L}[T_2]$ for
-all functions $T_1, T_2$ and constants $a, b$.
+all functions $T_1, T_2$ and constants $a, b$. It is \emph{homogeneous} if
+$f = 0$; then any linear combination of solutions is again a solution (the
+\emph{superposition principle}).
 \end{definition}
 
-The heat equation is linear, with $\mathcal{L}[T] = \partial T/\partial t -
-\alpha\,\partial^2 T/\partial x^2$, because derivatives of sums are sums of
-derivatives. The pendulum equation is not, because of the $\sin\theta$.
-Linearity is the property that makes the heat equation solvable, as the next
-section previews.
+The heat equation is linear and homogeneous, with $\mathcal{L}[T] =
+\partial T/\partial t - \alpha\,\partial^2 T/\partial x^2$, because
+derivatives of sums are sums of derivatives. The pendulum equation is not
+linear, because of the $\sin\theta$. Superposition is the property that
+makes the heat equation solvable, as the next section previews.
 
 \begin{exercise}
 Classify each equation by order, ODE or PDE, and linear or not:
@@ -915,9 +916,10 @@ $H$ is constant, so $L\,T_\infty = H(\infty) = H(0) = \int_0^L T(x, 0)\,dx$.
 
 For the joined rods, half at $90^\circ$ and half at $10^\circ$, this gives
 $T_\infty = 50^\circ$, the value the simulation approaches. The discrete rod
-agrees with Proposition~\ref{prop:modes} too: the sampled cosines
-$\cos(kx_i)$ are exactly the patterns that \eqref{eq:scaled} only shrinks,
-at rates $\frac{4\alpha}{(\Delta x)^2}\sin^2\frac{k\,\Delta x}{2}$. With
+agrees with Proposition~\ref{prop:modes} too: for $N$ cells of width
+$\Delta x = \pi/N$ with insulated ends, the cosines sampled at the cell
+centres, $\cos\bigl(k(i - \tfrac12)\Delta x\bigr)$, are exactly the patterns
+that \eqref{eq:scaled} only shrinks, at rates $\frac{4\alpha}{(\Delta x)^2}\sin^2\frac{k\,\Delta x}{2}$. With
 eight cells on $[0, \pi]$ these are $0.987\alpha$, $3.80\alpha$ and
 $8.01\alpha$ for $k = 1, 2, 3$, close to the continuous $\alpha$, $4\alpha$,
 $9\alpha$.
@@ -949,7 +951,8 @@ step of the joined rods, can be written that way.
     $30e^{-2t}\sin(3x)$ the factor $e^{-2t}$ is a constant.
   \item \emph{Sign of the equation.} $T_t = +\alpha T_{xx}$ with $\alpha >
     0$. With a minus sign hills would grow and the equation would run heat
-    backwards in time, a problem with no stable solutions.
+    backwards in time, an ill-posed problem in which the tiniest ripples
+    grow without bound.
   \item \emph{Ignoring the boundary.} A function can satisfy the PDE and
     still not describe the rod, because it violates the boundary condition
     (Example~\ref{ex:parabola}).

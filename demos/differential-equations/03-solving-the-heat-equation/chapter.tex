@@ -33,8 +33,7 @@ The method, due to Fourier, has three ingredients: special solutions that
 keep their shape, the fact that solutions can be added, and a way of
 writing a starting profile as a sum of those special shapes. Along the way
 the ends of the rod turn out to matter as much as the equation itself. The
-ingredients reappear throughout mathematics and physics, and this rod is
-the clearest place to learn them.
+same ingredients reappear throughout mathematics and physics.
 
 \section{The problem to solve}\label{sec:problem}
 
@@ -135,9 +134,9 @@ wave evolve on its own, and add the results.
   \centering
   \pview[time=132, width=0.8]
   \caption{The third observation in action: the step on $0 \le x \le 1$
-    ($1$, then $-1$, with the value $0$ at the jump) as an infinite sum of
-    the cosines $\cos(\pi x)$, $\cos(3\pi x)/3$, $\cos(5\pi x)/5$, \dots{}
-    with alternating signs.}
+    ($1$, then $-1$, with the value $0$ at the jump) as $4/\pi$ times an
+    infinite sum of the cosines $\cos(\pi x)$, $\cos(3\pi x)/3$,
+    $\cos(5\pi x)/5$, \dots{} with alternating signs.}
   \label{fig:fourier}
 \end{figure}
 
@@ -182,10 +181,9 @@ first Challenge exercise).
 
 Why do waves cooperate with the heat equation? Start with the simplest
 case, ignoring constants: at $t = 0$ the temperature is $T(x, 0) = \sin x$
-(measured from whatever we call zero). A rod with a perfectly sinusoidal
-temperature is not a realistic physical situation, but idealised cases,
-even unrealistic ones, are often the best first step towards the general
-case.
+(measured from whatever we call zero). A perfectly sinusoidal temperature
+is unrealistic, but it is the right first case
+(Section~\ref{sec:idealise}).
 
 \subsection{Curvature proportional to height}\label{sec:curvature}
 \atsection{How much the sine curve curves}
@@ -538,9 +536,9 @@ the decay four times as fast, tripling it nine times
 Copper has $\alpha \approx 1.16\times 10^{-4}$~m$^2$/s (Chapter~2). On a
 rod of length $L = 1$~m the slowest wave that fits, $\cos(\pi x/L)$
 (Section~\ref{sec:eigen}), decays at the rate $\alpha\pi^2/L^2 \approx
-1.15\times 10^{-3}$ per second, so its amplitude halves every $\ln
-2/(1.15\times 10^{-3}) \approx 604$~s, about ten minutes. The wave
-$\cos(2\pi x/L)$ halves every $604/4 \approx 151$~s and $\cos(3\pi x/L)$
+1.145\times 10^{-3}$ per second, so its amplitude halves every $\ln
+2/(1.145\times 10^{-3}) \approx 605$~s, about ten minutes. The wave
+$\cos(2\pi x/L)$ halves every $605/4 \approx 151$~s and $\cos(3\pi x/L)$
 every $67$~s.
 \end{example}
 
