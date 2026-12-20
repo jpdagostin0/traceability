@@ -203,6 +203,11 @@ const MODULES: &[(&str, &str, &str)] = &[
         "manim/faceted_surface.lua",
         include_str!("../../lua/manim/faceted_surface.lua"),
     ),
+    (
+        "manim.fourier_circles_scene",
+        "manim/fourier_circles_scene.lua",
+        include_str!("../../lua/manim/fourier_circles_scene.lua"),
+    ),
 ];
 
 /// The path and source of built-in module `name`.

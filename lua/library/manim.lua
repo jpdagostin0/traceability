@@ -2009,6 +2009,158 @@ function m.PhaseFlow(func, mob, opts) end
 ---@return manim.Animation
 function m.ApplyToCentersPhaseFlow(func, mob, opts) end
 
+---@alias manim.Complex { [1]: number, [2]: number } a complex number `{ re, im }`
+
+---A clock running at `rate` through every play and wait (manim's `vector_clock`
+---ValueTracker with its incrementing updater), a function of the scene time.
+---@class manim.VectorClock
+local VectorClock = {}
+---The value at the drawing time (or the scene's current time, or `t`).
+---@param t? number
+---@return number
+function VectorClock:get_value(t) end
+---@param v number
+---@return manim.VectorClock
+function VectorClock:set_value(v) end
+---@param d number
+---@return manim.VectorClock
+function VectorClock:increment_value(d) end
+---Stops the clock from the scene's current time on.
+function VectorClock:suspend_updating() end
+function VectorClock:resume_updating() end
+---Units per scene second (manim's `slow_factor`).
+---@param rate number
+function VectorClock:set_rate(rate) end
+---@return number
+function VectorClock:get_rate() end
+---An animation moving the clock to `v` over its play (smooth by default).
+---@param v number
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function VectorClock:animate_to(v, opts) end
+---@param scene manim.Scene
+---@param opts? { rate?: number, value?: number }
+---@return manim.VectorClock
+function m.VectorClock(scene, opts) end
+---`r e^{i angle}` as `{ re, im }`.
+---@param r number
+---@param angle number
+---@return manim.Complex
+function m.complex_polar(r, angle) end
+---`n` points (x and y arrays indexed from 0) spread evenly by arc length along
+---the closed path through the flat xyz list `p`.
+---@param p number[]
+---@param n integer
+---@return number[], number[]
+function m.sample_closed_path(p, n) end
+
+---manim's `get_rotating_vectors` group: one redrawn arrow per frequency, chained tip to tail.
+---@class manim.RotatingVectors: manim.Mobject
+---@field freqs integer[]
+---@field vector_config table
+local RotatingVectors = {}
+---@param t? number
+---@return manim.Complex[]
+function RotatingVectors:get_coefficients(t) end
+---Jumps to new coefficients (complex pairs or real numbers) from the scene's current time.
+---@param list (manim.Complex|number)[]
+---@return manim.RotatingVectors
+function RotatingVectors:set_coefficients(list) end
+---An animation interpolating the coefficients (`opts.morph`: straight moves of each vector).
+---@param list (manim.Complex|number)[]
+---@param opts? manim.AnimationOpts|{ morph?: boolean }
+---@return manim.Animation
+function RotatingVectors:animate_coefficients(list, opts) end
+---manim's transition_to_alt_path: each vector moves in a straight line to its new place.
+---@param list (manim.Complex|number)[]
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function RotatingVectors:morph_to(list, opts) end
+---@param p manim.Point
+---@return manim.RotatingVectors
+function RotatingVectors:set_center(p) end
+---@return manim.Vec
+function RotatingVectors:get_center_point() end
+---The chain's points now (index 0 is the start).
+---@return table<integer, manim.Vec>
+function RotatingVectors:get_ends() end
+---The last tip now.
+---@return manim.Vec
+function RotatingVectors:get_end() end
+---@param i integer
+---@return manim.Vec, manim.Vec
+function RotatingVectors:get_start_and_end(i) end
+---A redrawn copy of vector `i` starting at `center`, scaled by `opts.scale`.
+---@param i integer
+---@param center manim.Point|fun(): manim.Point
+---@param opts? { scale?: number, color?: manim.Color, stroke_width?: number, vector_config?: table }
+---@return manim.Mobject
+function RotatingVectors:get_vector_copy(i, center, opts) end
+
+---FourierCirclesScene's CONFIG and methods on a scene (3b1b's diffyq part 2).
+---@class manim.FourierCirclesScene
+---@field scene manim.Scene
+---@field vector_clock manim.VectorClock
+---@field n_vectors integer
+---@field slow_factor number
+---@field center_point manim.Vec
+---@field colors manim.Color[]
+---@field vector_config table
+---@field circle_config table
+---@field drawn_path_color manim.Color
+---@field drawn_path_stroke_width number
+---@field max_circle_stroke_width number
+---@field parametric_function_step_size number
+local FourierCirclesScene = {}
+---@return number
+function FourierCirclesScene:get_slow_factor() end
+---@return number
+function FourierCirclesScene:get_vector_time() end
+---0, 1, -1, 2, -2, ... (`n` or `n_vectors` of them).
+---@param n? integer
+---@return integer[]
+function FourierCirclesScene:get_freqs(n) end
+---@return manim.Complex[]
+function FourierCirclesScene:get_coefficients() end
+---c_n of a closed path (a VMobject or points) relative to `center_point`.
+---@param path manim.Mobject|manim.Point[]|number[]
+---@param opts? { freqs?: integer[], n_samples?: integer }
+---@return manim.Complex[]
+function FourierCirclesScene:get_coefficients_of_path(path, opts) end
+---@param opts? { freqs?: integer[], coefficients?: (manim.Complex|number)[], center?: manim.Point, vector_config?: table }
+---@return manim.RotatingVectors
+function FourierCirclesScene:get_rotating_vectors(opts) end
+---One redrawn circle per vector.
+---@param vectors manim.RotatingVectors
+---@param opts? { color?: manim.Color, stroke_width?: number, stroke_opacity?: number }
+---@return manim.Mobject
+function FourierCirclesScene:get_circles(vectors, opts) end
+---The circle of vector `i` (a copy at `opts.center`, scaled by `opts.scale`).
+---@param vectors manim.RotatingVectors
+---@param i integer
+---@param opts? { color?: manim.Color, stroke_width?: number, stroke_opacity?: number, center?: manim.Point|fun(): manim.Point, scale?: number }
+---@return manim.Mobject
+function FourierCirclesScene:get_circle(vectors, i, opts) end
+---@param circles manim.Mobject
+---@return manim.Mobject
+function FourierCirclesScene:set_decreasing_stroke_widths(circles) end
+---The static curve the vector sum traces for t in [0, 1].
+---@param vectors manim.RotatingVectors
+---@param opts? { color?: manim.Color, stroke_width?: number, samples?: integer }
+---@return manim.VMobject
+function FourierCirclesScene:get_vector_sum_path(vectors, opts) end
+---The traced path, faded just ahead of the last tip (manim's path fader).
+---@param vectors manim.RotatingVectors
+---@param opts? { color?: manim.Color, stroke_width?: number, fade_rate?: number, samples?: integer, pieces?: integer, to_tip?: boolean, lag?: number }
+---@return manim.Mobject
+function FourierCirclesScene:get_drawn_path(vectors, opts) end
+---Waits one turn of the base frequency (1 / slow factor).
+function FourierCirclesScene:run_one_cycle() end
+---@param scene manim.Scene
+---@param opts? table CONFIG overrides
+---@return manim.FourierCirclesScene
+function m.FourierCirclesScene(scene, opts) end
+
 ---The base of every mobject, for adding methods.
 m.Mobject = Mobject
 
