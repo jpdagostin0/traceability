@@ -9,9 +9,9 @@ $i = Vector(-2, 0);
 $j = Vector(2, 2);
 
 BEGIN_PGML
-The scene's third segment applies [`M_1 = \begin{bmatrix} 1 & -2 \\ 1 & 0 \end{bmatrix}`]
-first and then [`M_2 = \begin{bmatrix} 0 & 2 \\ 1 & 0 \end{bmatrix}`]. In the
-Playground, swap [|M1|] and [|M2|] there, so that [`M_2`] comes first. Where do
+The scene's second example applies [`M_1 = \begin{bmatrix} 1 & -2 \\ 1 & 0 \end{bmatrix}`]
+first and then [`M_2 = \begin{bmatrix} 0 & 2 \\ 1 & 0 \end{bmatrix}`]. Swap the
+order, so that [`M_2`] comes first and [`M_1`] second. Where do
 [`\hat\imath`] and [`\hat\jmath`] end up now?
 
 [`\hat\imath`] ends at [_]{$i}{10} and [`\hat\jmath`] at [_]{$j}{10}
