@@ -27,12 +27,12 @@ area grows. This chapter defines it properly. The usual slogan, that a
 derivative is an \emph{instantaneous rate of change}, turns out to be
 self-contradictory when read literally, and understanding why is the best
 route to the correct definition. We start from a moving car, where everyone
-has an intuition for ``speed at a moment'', turn that intuition into
+has an intuition for ``speed at a moment'', turn it into
 \emph{average velocity} over a short interval, and then define the
 derivative as the value those averages approach. Along the way we compute
 derivatives from the definition, interpret them as slopes of tangent lines
-and as best approximations, and resolve a genuine paradox about a car that
-seems to be both moving and not moving.
+and as best approximations, and resolve a paradox about a car that seems to
+be both moving and not moving.
 
 Einstein once remarked that as far as mathematics is about reality it is
 not certain, and as far as it is certain it is not about reality. The
@@ -57,10 +57,9 @@ the hands are turning (Figure~\ref{fig:oxymoron}).
   \label{fig:oxymoron}
 \end{figure}
 
-Yet the idea of a speed at a moment is something everybody uses. The
-achievement of Newton, Leibniz and their successors was to capture that
-intuition with a piece of mathematics that makes perfect sense. That piece of
-mathematics is the derivative, and this chapter builds it.
+Yet everybody uses the idea of a speed at a moment. The achievement of
+Newton, Leibniz and their successors was to capture that intuition with a
+piece of mathematics that makes perfect sense: the derivative.
 
 \section{Position and velocity}\label{sec:car}
 \atsection{A car from A to B}
@@ -88,8 +87,8 @@ car covers little ground per second; where it is steep, a lot. The
 the velocity against time and you get a bump: near zero at the start,
 largest halfway through (about $25$ m/s), zero again at the end
 (Figure~\ref{fig:graphs}). A different position function, a gentler start
-or a harder stop, gives a different velocity function. The question of the
-chapter is exactly how velocity is determined by position.
+or a harder stop, gives a different velocity function. The question of this
+chapter is how, exactly, position determines velocity.
 
 \begin{figure}
   \centering
@@ -139,8 +138,7 @@ On the other hand, the velocity graph assigns a velocity to each single time
 $t$: it is a function with one time as input (Figure~\ref{fig:two-times}).
 So we want a quantity attached to individual instants that can only be
 computed from pairs of instants. That tension is the paradox of the
-derivative, and resolving it is the key to rates of change everywhere in
-science.
+derivative.
 
 \begin{figure}
   \centering
@@ -439,10 +437,9 @@ approaches $3t^2$.
 \subsection{Messy and simple}\label{sec:messy}
 \atsection{Messy and simple}
 
-The algebra above is not something to repeat every time; that the
-derivative of $t^3$ is $3t^2$ is one of the facts used on sight, and the
-next chapter derives it, and several other formulas, from pictures. The
-point of doing it once is the contrast it shows. For a step $dt$ of a
+There is no need to repeat this algebra every time: $\frac{d}{dt}t^3 =
+3t^2$ is a fact to use on sight, and the next chapter derives it and several
+other formulas from pictures. The point of doing it once is the contrast. For a step $dt$ of a
 specific size, the change in $t^3$ is a mess:
 $3t^2\,dt + 3t\,(dt)^2 + (dt)^3$. Ask instead what the ratio approaches, and
 everything but the part proportional to $dt$ is allowed to disappear,
@@ -514,7 +511,7 @@ Example~\ref{ex:average} were settling towards.
 
 \subsection{The derivative as the best approximation}\label{sec:linear}
 
-The contrast between ``messy'' and ``simple'' can be stated as a theorem.
+The contrast between ``messy'' and ``simple'' is a theorem.
 Near a point, a differentiable function is almost a linear one, and the
 tangent line is the best such approximation.
 
@@ -579,8 +576,8 @@ always makes sense for it.
 \section{An actual paradox}\label{sec:paradox}
 \atsection{Time for an actual paradox}
 
-A concrete derivative lets us exhibit the kind of paradox that awaits anyone
-who takes ``instantaneous rate of change'' literally. Let the car move with
+A concrete derivative exposes the paradox that awaits anyone who takes
+``instantaneous rate of change'' literally. Let the car move with
 $s(t) = t^3$ and look at the moment $t = 0$. Is the car moving at that
 moment?
 
@@ -670,7 +667,7 @@ $0$.
 \atsection{Next videos}
 
 With the definition in hand, the next chapters compute derivatives quickly.
-Chapter~3 finds the derivatives of powers, of $\sin$ and of $1/x$ from
+Chapter~3 finds the derivatives of powers, of the sine and of $1/x$ from
 pictures, Chapter~4 the rules for sums, products and compositions, and
 Chapter~5 the derivative of the exponential function.
 
