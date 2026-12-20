@@ -243,6 +243,26 @@ const MODULES: &[(&str, &str, &str)] = &[
         "manim/stream_lines.lua",
         include_str!("../../lua/manim/stream_lines.lua"),
     ),
+    (
+        "manim.temperature_to_color",
+        "manim/temperature_to_color.lua",
+        include_str!("../../lua/manim/temperature_to_color.lua"),
+    ),
+    (
+        "manim.show_increasing_subsets",
+        "manim/show_increasing_subsets.lua",
+        include_str!("../../lua/manim/show_increasing_subsets.lua"),
+    ),
+    (
+        "manim.dashed_vmobject",
+        "manim/dashed_vmobject.lua",
+        include_str!("../../lua/manim/dashed_vmobject.lua"),
+    ),
+    (
+        "manim.frame_time",
+        "manim/frame_time.lua",
+        include_str!("../../lua/manim/frame_time.lua"),
+    ),
 ];
 
 /// The path and source of built-in module `name`.

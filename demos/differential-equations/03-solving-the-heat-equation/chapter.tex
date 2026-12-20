@@ -1,6 +1,7 @@
 % Adapted from 3Blue1Brown's "Solving the heat equation | DE3" (scenes in
-% _2019/diffyq/part3/ of github.com/3b1b/videos). CC BY-NC-SA 4.0, see
-% demos/LICENSE.
+% _2019/diffyq/part3/ of github.com/3b1b/videos). The scene (parts/) is a
+% port of the video's scenes and narration.vtt is the video's captions
+% retimed onto it. CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 \usepackage{amssymb}
@@ -54,8 +55,8 @@ $T = \cos(kx)$,
 so the curvature at every point is the height times $-k^2$. Every point
 therefore falls towards zero at a rate proportional to its own height, with
 the same factor everywhere, and the graph shrinks without changing shape.
-The arrows in Figure~\ref{fig:waves} show $\partial T/\partial t$ along two
-such waves.
+The red arrows in Figure~\ref{fig:waves} show the second derivative along
+the wave $\sin x$: everywhere it is minus the height.
 
 To make this exact, look for a solution $T(x, t) = A(t)\cos(kx)$.
 Substituting into \eqref{eq:heat} gives $A'(t)\cos(kx) = -\alpha k^2 A(t)
@@ -75,9 +76,8 @@ the heat equation \eqref{eq:heat}.
 
 The decay rate $\alpha k^2$ grows with the \emph{square} of the
 frequency. Doubling the frequency makes the wave fade four times as fast,
-tripling it nine times as fast; in the scene the two waves run on the same
-clock, and the $\cos 2x$ wave is gone while $\cos x$ still has more than a
-fifth of its height. Physically, a rapidly wiggling temperature puts hot and cold
+tripling it nine times as fast; the scene shows frequencies one and two
+side by side on the same clock. Physically, a rapidly wiggling temperature puts hot and cold
 spots close together, so heat has only a short way to go.
 
 \textbf{Worked example.} Copper has $\alpha \approx 1.11 \times 10^{-4}\
@@ -91,11 +91,10 @@ $70\ \mathrm{s}$.
 
 \begin{figure}
   \centering
-  \pview[time=6, width=0.85]
-  \caption{The waves $\cos x$ (top) and $\cos 2x$ (bottom) on $[0, \pi]$
-    with $\alpha = 1$, at $t \approx 0.6$. The red arrows show
-    $\partial T/\partial t = -k^2 T$; the dots on the left track the
-    amplitudes $e^{-t}$ and $e^{-4t}$.}
+  \pview[time=222, width=0.85]
+  \caption{The starting temperature $T(x, 0) = \sin x$ on $[0, 2\pi]$. The
+    dashed curve is its second derivative $-\sin x$ and the red arrows point
+    from the graph towards it: the curvature is minus the height.}
   \label{fig:waves}
 \end{figure}
 
@@ -133,23 +132,22 @@ when $kL$ is a multiple of $\pi$. The allowed waves are
 \end{equation}
 with $n = 0$ the constant solution.
 
-Figure~\ref{fig:boundary} shows why this matters. The dashed curve is
-$\sin(x)\,e^{-t}$ on $[0, \pi]$: it solves the PDE, but its ends stay at
-temperature $0$ while its slope there is not zero. It describes a rod whose
-ends are clamped to ice, and heat leaks out until nothing is left. The
-orange curve is the insulated rod started from the same profile. Its ends
-flatten at once, no heat escapes, and it settles at the average of
-$\sin x$ over $[0, \pi]$, namely $2/\pi \approx 0.637$. A straight-line
+Figure~\ref{fig:boundary} shows why this matters. On $[0, 2\pi]$ the
+function $\sin(x)\,e^{-t}$ solves the PDE, but its slope at the ends is not
+zero: it would describe heat leaking through the ends. The insulated rod
+started from $\sin x$ behaves differently. Its left end warms and its right
+end cools at first, its ends flatten at once, no heat escapes, and it
+settles at the average of $\sin x$ over $[0, 2\pi]$, namely $0$. A straight-line
 profile $T(x, 0) = x$ behaves the same way: its curvature is zero, so the
 interior does not move at first, but the ends must bend flat immediately,
 so a sloped line is not a steady state of an insulated rod.
 
 \begin{figure}
   \centering
-  \pview[time=23.5, width=0.85]
-  \caption{Starting from $\sin x$: the dashed curve $\sin(x)e^{-t}$ (ends
-    held at $0$) and the insulated rod (orange), whose ends are flat and
-    which tends to the average $2/\pi$.}
+  \pview[time=428, width=0.85]
+  \caption{The insulated rod started from $\sin x$, a few seconds in: the
+    ends are flat, and the arrows show the second derivative driving each
+    point.}
   \label{fig:boundary}
 \end{figure}
 
@@ -172,12 +170,12 @@ solves both the PDE and the boundary condition, and its initial profile is
 $a_0 + \sum a_n \cos(n\pi x / L)$. Each wave decays on its own schedule,
 untouched by the others.
 
-Seen as surfaces over the $(x, t)$-plane (Figure~\ref{fig:sum}), the
-solution $\cos(x) e^{-t}$ is a gentle sheet that sinks slowly as $t$
-grows, $\tfrac12 \cos(3x) e^{-9t}$ is a rippled sheet that flattens almost
-immediately, and their sum is the surface whose height is the sum of the
-two heights. The white slice moving back in time is the rod's profile at
-one moment: early on it shows both waves, later only the slow one.
+Seen as surfaces over the $(x, t)$-plane (Figure~\ref{fig:sum}), each
+cosine solution is a sheet that sinks as $t$ grows, the faster the higher
+its frequency, and the sum of two solutions is the surface whose height is
+the sum of the two heights. A slice of such a surface at one time is the
+rod's profile at that moment: early on it shows every wave, later only the
+slow ones.
 
 \textbf{Worked example.} With $L = \pi$ and $\alpha = 1$, start from
 $T(x, 0) = 3 + 2\cos x - \cos 3x$. Then
@@ -192,9 +190,9 @@ temperature, as conservation of heat in an insulated rod demands.
 
 \begin{figure}
   \centering
-  \pview[time=40, width=0.85]
-  \caption{The solution $\cos(x)e^{-t} + \tfrac12\cos(3x)e^{-9t}$ over
-    $0 \le x \le \pi$, $0 \le t \le 1.5$, with a slice at one moment.}
+  \pview[time=150, width=0.85]
+  \caption{Two cosine solutions as surfaces over $(x, t)$, and their sum,
+    which is again a solution.}
   \label{fig:sum}
 \end{figure}
 
@@ -225,16 +223,16 @@ at once: attach to each wave its decay factor,
   \frac{(-1)^{(n-1)/2}}{n} \cos(nx)\, e^{-\alpha n^2 t}.
 \]
 The jump is made of high frequencies, which fade first, so the corner
-rounds off within a moment and soon only the $\cos x$ term is visible
-(the end of the scene). Two questions remain, and
+rounds off within a moment and soon only the $\cos x$ term is visible.
+Two questions remain, and
 they are the subject of Chapter~4: where the coefficients $4/(n\pi)$ come
 from, and which functions can be written as such series at all.
 
 \begin{figure}
   \centering
-  \pview[time=50.5, width=0.85]
-  \caption{Partial sums of the cosine series of the step, with the rod
-    coloured by temperature below.}
+  \pview[time=130, width=0.85]
+  \caption{Partial sums of the cosine series of a step, here on
+    $0 \le x \le 1$ (the waves $\cos(n\pi x)$), closing in on the step.}
   \label{fig:step}
 \end{figure}
 
