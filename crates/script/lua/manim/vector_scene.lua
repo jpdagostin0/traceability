@@ -68,6 +68,54 @@ local VectorScene = setmetatable({}, { __index = I.Scene })
 VectorScene.__index = VectorScene
 I.VectorScene = VectorScene
 
+-- `cls` and its bases up to (not including) Scene.
+local function own_chain(cls)
+  local list = {}
+  local c = cls
+  while type(c) == 'table' and c ~= I.Scene do
+    list[#list + 1] = c
+    local mt = getmetatable(c)
+    c = mt and mt.__index
+  end
+  return list
+end
+
+local function contains(list, x)
+  for _, c in ipairs(list) do if c == x then return true end end
+  return false
+end
+
+local mixes = {}
+
+--- The class a scene of class `current` gets when it becomes a `cls`
+--- (VectorScene, LinearTransformationScene): `cls` itself for a plain
+--- scene, the current class when it already is one, else (a ZoomedScene)
+--- a class with `cls`'s methods over the current class's, so setting up an
+--- LTS on a ZoomedScene keeps zooming.
+function I.scene_class(cls, current)
+  if current == nil or current == I.Scene or current == cls then return cls end
+  local chain = own_chain(cls)
+  if contains(own_chain(current), cls) then return current end
+  if current.mixin and contains(own_chain(current.mixin), cls) then return current end
+  if contains(chain, current) then return cls end
+  local base = current
+  if current.mixin and contains(chain, current.mixin) then base = current.mix_base end
+  mixes[cls] = mixes[cls] or {}
+  local mixed = mixes[cls][base]
+  if not mixed then
+    mixed = setmetatable({}, { __index = function(_, k)
+      for _, c in ipairs(chain) do
+        local v = rawget(c, k)
+        if v ~= nil then return v end
+      end
+      return base[k]
+    end })
+    mixed.__index, mixed.mixin, mixed.mix_base = mixed, cls, base
+    mixes[cls][base] = mixed
+  end
+  return mixed
+end
+
 --- A 2D scene with VectorScene's methods (`add_plane`, `add_vector`,
 --- `label_vector`, `vector_to_coords`, ...). Options are the Scene's
 --- (`three_d = true` for chapters that go on to 3D), plus
@@ -80,11 +128,11 @@ function M.VectorScene(opts)
 end
 
 --- Gives this scene VectorScene's methods from now on (a scene that already
---- has them, a LinearTransformationScene included, keeps its class) and
---- returns it.
+--- has them, a LinearTransformationScene included, keeps its class; a
+--- ZoomedScene keeps zooming) and returns it.
 function I.Scene:setup_vector_scene(opts)
   opts = opts or {}
-  if self.vector_to_coords == nil then setmetatable(self, VectorScene) end
+  setmetatable(self, I.scene_class(VectorScene, getmetatable(self)))
   self.basis_vector_stroke_width = opts.basis_vector_stroke_width or self.basis_vector_stroke_width or 6
   return self
 end

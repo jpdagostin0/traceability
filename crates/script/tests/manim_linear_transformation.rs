@@ -121,3 +121,36 @@ fn titles_unit_squares_and_forgotten_mobjects() {
     assert_eq!(logs[1], "true\t1.0");
     assert_eq!(logs[2], "1.0 2.0");
 }
+
+#[test]
+fn a_zoomed_scene_keeps_zooming_as_a_linear_transformation_scene() {
+    let logs = run(r#"
+        local scene = m.ZoomedScene()
+        scene:setup_linear_transformation({ show_basis_vectors = false })
+        print(type(scene.activate_zooming), type(scene.apply_matrix), type(scene.add_vector))
+        local cls = getmetatable(scene)
+        -- Setting up again, or as a VectorScene, keeps the same class.
+        scene:setup_linear_transformation()
+        scene:setup_vector_scene()
+        print(getmetatable(scene) == cls, #scene.moving_vectors)
+        scene:activate_zooming()
+        scene:apply_matrix({ { 2, 0 }, { 0, 1 } }, { run_time = 1 })
+        print(string.format('%.1f', scene.i_hat:get_end()[1]), scene:duration())
+        -- A VectorScene set up on a zoomed scene first, then an LTS.
+        local other = m.ZoomedScene()
+        other:setup_vector_scene()
+        print(type(other.activate_zooming), type(other.vector_to_coords), other.apply_matrix == nil)
+        other:setup_linear_transformation()
+        print(type(other.activate_zooming), type(other.apply_matrix), getmetatable(other) == cls)
+        -- Plain scenes still get the plain classes.
+        local plain = m.Scene()
+        plain:setup_linear_transformation()
+        print(plain.activate_zooming == nil, getmetatable(plain) ~= cls)
+    "#);
+    assert_eq!(logs[0], "function\tfunction\tfunction");
+    assert_eq!(logs[1], "true\t2");
+    assert_eq!(logs[2], "2.0\t1");
+    assert_eq!(logs[3], "function\tfunction\ttrue");
+    assert_eq!(logs[4], "function\tfunction\ttrue");
+    assert_eq!(logs[5], "true\ttrue");
+}

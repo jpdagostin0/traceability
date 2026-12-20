@@ -53,10 +53,11 @@ end
 --- `basis_vector_stroke_width` 6). Plane kwargs also take manim's 2016
 --- `x_radius`, `y_radius` and `secondary_line_ratio`. Every list of what
 --- moves starts empty; `leave_ghost_vectors`, `t_matrix` ({{3, 0}, {1, 2}}).
---- Can be called again to start the next manim scene. Returns the scene.
+--- Can be called again to start the next manim scene; a ZoomedScene keeps
+--- its zooming methods. Returns the scene.
 function I.Scene:setup_linear_transformation(opts)
   opts = opts or {}
-  setmetatable(self, LinearTransformationScene)
+  setmetatable(self, I.scene_class(LinearTransformationScene, getmetatable(self)))
   if opts.clear ~= false then self:clear() end
   self.background_mobjects, self.foreground_mobjects, self.transformable_mobjects = {}, {}, {}
   self.moving_vectors, self.transformable_labels, self.moving_mobjects = {}, {}, {}
