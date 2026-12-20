@@ -23,6 +23,8 @@ for _, part in ipairs({
   'solids', 'show_creation_then_destruction', 'title', 'teacher_holds_up', 'det_text', 'blob',
   'surface_mesh', 'torus', 'vector_draw', 'vector_field', 'phase_flow', 'curved_arrow',
   'faceted_surface',
+  'v_fade', 'flash_around', 'show_creation_then_fade_out', 'cross', 'full_screen_fade_rectangle',
+  'match',
 }) do
   require('manim.' .. part)
 end
