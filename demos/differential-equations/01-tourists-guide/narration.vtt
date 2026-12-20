@@ -416,3 +416,93 @@ What's wonderful is that any system of ordinary differential equations can be de
 
 17:32.970 --> 17:35.500
 Usually, though, they have many more dimensions.
+
+17:36.220 --> 17:42.980
+For example, consider the famous three-body problem, which is to predict how three masses in three-dimensional space evolve if
+
+17:42.980 --> 17:47.970
+they act on each other with gravity, and if you know their initial positions and velocities.
+
+17:48.790 --> 17:54.070
+Each mass has three coordinates describing its position, and three more describing its momentum.
+
+17:54.770 --> 18:01.190
+So the system has 18 degrees of freedom in total, and hence an 18-dimensional space of possible states.
+
+18:01.750 --> 18:03.470
+It's a bizarre thought, isn't it?
+
+18:03.730 --> 18:12.717
+A single point meandering through an 18-dimensional space that we cannot visualize, obediently taking steps through time based on whatever vector it happens to
+
+18:12.717 --> 18:20.970
+be sitting on from moment to moment, completely encoding the positions and the momenta of the three masses we see in ordinary, physical 3D space.
+
+18:22.150 --> 18:28.462
+In practice, you can reduce the number of dimensions here by taking advantage of the symmetries of your setup, but the point that more
+
+18:28.462 --> 18:32.230
+degrees of freedom results in higher dimensional state spaces remains the same.
+
+18:34.790 --> 18:38.030
+In math, we often call a space like this a phase space.
+
+18:38.590 --> 18:46.500
+You'll hear me use that term broadly for spaces encoding all kinds of states of changing systems, but you should know that in the context of physics,
+
+18:46.709 --> 18:54.610
+especially Hamiltonian mechanics, the term is often reserved for a more special case, namely a space whose axes represent position and momentum.
+
+18:55.390 --> 19:02.992
+So a physicist would agree that the 18-dimensional space describing the three-body problem is a phase space, but they might ask that we make a couple
+
+19:02.992 --> 19:06.870
+of modifications to our pendulum setup for it to properly deserve the term.
+
+19:07.750 --> 19:16.750
+For those of you who just watched the block collision video, the planes we worked with there would be called phase spaces by math folk, though a physicist might prefer other terminology.
+
+19:17.390 --> 19:20.330
+Just know that the specific meaning may depend on your context.
+
+19:21.370 --> 19:29.083
+It may seem like a simple idea, depending on how well indoctrinated you are to modern ways of thinking about math, but it's worth keeping in mind
+
+19:29.083 --> 19:36.500
+that it took humanity quite a while to really embrace thinking of dynamics spatially like this, especially when the dimensions get very large.
+
+19:37.390 --> 19:51.500
+In his book Chaos, the author James Gleick describes phase space as, "One of the most powerful inventions of modern science".
+
+19:52.216 --> 20:10.500
+One reason its powerful is that you can ask questions, not just about a single initial condition but about a whole spectrum of initial states.
+
+20:11.017 --> 20:20.222
+The collection of all possible trajectories is reminiscent of a moving fluid.
+
+20:20.222 --> 20:22.500
+So we call it phase flow.
+
+20:23.290 --> 20:27.950
+To take one example of why phase flow is a fruitful idea, consider the question of stability.
+
+20:27.950 --> 20:39.500
+The origin of our space corresponds to the pendulum standing still, and so does this point over here, representing when the pendulum is perfectly balanced upright.
+
+20:39.691 --> 20:48.433
+These are the so-called fixed points of our system, and one natural question to ask is whether or not they're stable, that is,
+
+20:48.433 --> 20:55.926
+will tiny nudges to the system result in a state that tends back towards that fixed point, or away from it?
+
+20:56.590 --> 21:08.069
+Physical intuition for the pendulum makes the answer here kind of obvious, but how would you think about stability just looking at the equations,
+
+21:08.069 --> 21:13.500
+say if they arose in some completely different less intuitive context?
+
+21:13.785 --> 21:22.369
+We'll go over how to compute the answers to questions like this in following videos, and the intuition for the relevant computations are guided heavily by
+
+21:22.369 --> 21:28.500
+the thought of looking at small regions in space around a fixed point, and asking whether the flow tends to contract or expand.

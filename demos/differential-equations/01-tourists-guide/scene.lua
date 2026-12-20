@@ -20,12 +20,13 @@ for _, part in ipairs({
   '10-simple-dampened-pendulum', '11-really-hard-to-solve', '12-reason-for-solution',
   '13-set-aside-seeking-solution', '14-visualize-states', '15-introduce-vector-field',
   '16-breaking-second-order', '17-show-pendulum-phase-flow', '18-show-high-velocity-case',
-  '19-tweak-mu', '20-from-ode-to-vector-field',
+  '19-tweak-mu', '20-from-ode-to-vector-field', '21-three-bodies', '22-write-phase-space',
+  '23-gleick-quote', '24-spectrum-of-starting-states', '25-ask-about-stability',
 }) do
   require('parts.' .. part)(scene)
 end
 
 -- Partial port: the video continues past here.
-scene:sync(1042)
+scene:sync(1259)
 
 scene:install()

@@ -17,7 +17,7 @@ return function(scene)
   scene:wait(2)
   local seg = ph.driver:flow(40)
   scene:add(P.trajectory(scene, ph.plane, seg, { color = m.WHITE, stroke_width = 3 }), ph.dot)
-  scene:wait(22)
+  scene:wait(12)
   ph.state.pendulum:unfollow(scene)
 
   -- ShowPendulumPhaseFlow: a wider plane (0.8 per unit of theta, -9..9).
