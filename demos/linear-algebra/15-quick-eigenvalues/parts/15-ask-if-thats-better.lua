@@ -19,5 +19,5 @@ return function(scene)
   scene:wait(2)
   scene:play(randy:animate():change('pondering', m.UL))
   scene:play(m.Blink(randy))
-  scene:wait()
+  scene:wait(7)
 end
