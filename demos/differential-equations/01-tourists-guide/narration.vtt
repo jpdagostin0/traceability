@@ -272,3 +272,51 @@ What do you hold in your head, or what visualization can you get some software t
 
 11:17.345 --> 11:21.310
 governed by these laws, might evolve depending on its starting conditions?
+
+11:22.230 --> 11:25.330
+You might be tempted to try imagining the graph of theta vs.
+
+11:25.450 --> 11:31.230
+t, and somehow interpreting how this slope, position, and curvature all interrelate with each other.
+
+11:31.750 --> 11:37.133
+However, what will turn out to be both easier and more general is to start by visualizing all possible states in a two-dimensional plane.
+
+11:43.690 --> 11:49.890
+What I mean by the state of the pendulum is that you can describe it with two numbers, the angle and the angular velocity.
+
+11:50.430 --> 11:58.730
+You can freely change either one of those two values without necessarily changing the other, but the acceleration is purely a function of those two values.
+
+11:59.490 --> 12:05.070
+So each point of this two-dimensional plane fully describes the pendulum at any given moment.
+
+12:05.890 --> 12:08.828
+You might think of these as all possible initial conditions of that pendulum.
+
+12:10.130 --> 12:18.430
+If you know the initial angle and the angular velocity, that's enough to predict how the system will evolve as time moves forward.
+
+12:20.710 --> 12:25.050
+If you haven't worked with them before, these sorts of diagrams can take a little getting used to.
+
+12:25.050 --> 12:34.430
+What you're looking at now, this inward spiral, is a fairly typical trajectory for our pendulum, so take a moment to think carefully about what is being represented.
+
+12:36.570 --> 12:42.750
+Notice how at the start, as theta decreases, theta dot, the y-coordinate, gets more negative.
+
+12:43.490 --> 12:49.210
+Which makes sense, because the pendulum moves faster in the leftward direction as it approaches the bottom.
+
+12:50.090 --> 13:00.330
+Keep in mind, even though the velocity vector on this pendulum is pointed to the left, the value of that velocity is always being represented by the vertical component of our space.
+
+13:01.030 --> 13:09.350
+It's important to remind yourself that this state space is an abstract thing, and is distinct from the physical space where the pendulum itself lives and moves.
+
+13:11.300 --> 13:22.290
+Since we're modeling this as losing some of its energy to air resistance, this trajectory spirals inward, meaning the peak velocity and peak displacement each go down a bit with each swing.
+
+13:22.850 --> 13:29.110
+Our point is, in a sense, attracted to the origin, where theta and theta dot both equal 0.
