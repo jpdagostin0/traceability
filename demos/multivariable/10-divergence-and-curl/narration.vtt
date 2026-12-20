@@ -1,40 +1,73 @@
 WEBVTT
 
-00:00.200 --> 00:03.400
-F is sine x, sine y, drawn as arrows.
+00:00.000 --> 00:04.760
+Today, you and I are going to get into divergence and curl.
 
-00:03.600 --> 00:06.400
-Think of it as a flowing fluid.
+00:07.820 --> 00:12.140
+To make sure we're all on the same page, let's begin by talking about vector fields.
 
-00:06.600 --> 00:09.600
-Green circles a source, where fluid spreads out.
+00:12.760 --> 00:19.480
+Essentially a vector field is what you get if you associate each point in space with a vector, some magnitude and direction.
 
-00:09.700 --> 00:12.400
-Red marks a sink, where it gathers.
+00:20.060 --> 00:25.443
+Maybe those vectors represent the velocities of particles of fluid at each point in space, or maybe they represent the force of gravity at
 
-00:12.600 --> 00:15.000
-Divergence measures that outflow at each point.
+00:28.093 --> 00:32.736
+many different points in space, or maybe a magnetic field strength.
 
-00:15.200 --> 00:18.200
-Here it is cosine x plus cosine y.
+00:34.105 --> 00:43.177
+Quick note on drawing these, often if you were to draw the vectors to scale, the longer ones end up just cluttering up the whole thing,
 
-00:18.400 --> 00:21.200
-Peaks are sources; valleys are sinks.
+00:43.177 --> 00:50.640
+so it's common to basically lie a little and artificially shorten ones that are too long, maybe using color to give some vague sense of length.
 
-00:21.600 --> 00:25.000
-Now a new field: minus sine y, sine x.
+00:51.640 --> 00:55.280
+In principle, vector fields in physics might change over time.
 
-00:25.400 --> 00:28.800
-This fluid swirls. Paddle wheels show how it turns.
+00:55.640 --> 01:03.860
+In almost all real-world fluid flow, the velocities of particles in a given region of space will change over time in response to the surrounding context.
 
-00:29.000 --> 00:31.400
-Yellow wheels turn counterclockwise, purple clockwise.
+01:04.380 --> 01:07.240
+Wind is not a constant, it comes in gusts.
 
-00:31.600 --> 00:34.400
-Their spin rate is half the curl.
+01:07.540 --> 01:12.020
+An electric field changes as the charged particles characterizing it move around.
 
-00:34.600 --> 00:37.800
-The curl stands up: yellow arrows up, purple down.
+01:13.040 --> 01:18.500
+But here we'll just be looking at static vector fields, which maybe you think of as describing a steady-state system.
 
-00:38.200 --> 00:41.800
-It is cosine x plus cosine y, along z.
+01:19.460 --> 01:25.600
+Also, while such vectors could in principle be three-dimensional, or even higher, we're just going to be looking at two dimensions.
+
+01:26.420 --> 01:31.500
+An important idea which regularly goes unsaid is that you can often understand a vector field which represents one physical phenomenon
+
+01:33.886 --> 01:38.120
+better by imagining what if it represented a different physical phenomenon.
+
+01:38.860 --> 01:41.576
+What if these vectors describing gravitational force instead defined a fluid flow?
+
+01:43.740 --> 01:45.160
+What would that flow look like?
+
+01:45.540 --> 01:49.920
+And what can the properties of that flow tell us about the original gravitational force?
+
+01:50.540 --> 01:55.780
+And what if the vectors defining a fluid flow were thought of as describing the downhill direction of a certain hill?
+
+01:56.500 --> 01:57.883
+Does such a hill even exist?
+
+01:58.220 --> 02:01.280
+And if so, what does it tell us about the original flow?
+
+02:02.020 --> 02:04.340
+These sorts of questions can be surprisingly helpful.
+
+02:04.740 --> 02:12.293
+For example, the ideas of divergence and curl are particularly viscerally understood when the vector field is thought of as representing fluid flow,
+
+02:12.293 --> 02:17.600
+even if the field you're looking at is really meant to describe something else, like an electric field.
