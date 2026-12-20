@@ -128,8 +128,9 @@ $\sin t = \frac{1}{2i}e^{it} - \frac{1}{2i}e^{-it}$.
 \end{figure}
 
 \begin{example}[Springs]\label{ex:springs}
-In Chapter~5 an overdamped spring released from rest at $x = 1$ moved like
-$x(t) = \frac43 e^{-t} - \frac13 e^{-4t}$: two real exponents, $-1$ and $-4$.
+The overdamped spring $x'' + 5x' + 4x = 0$ of Chapter~5, released from rest
+at $x = 1$, moves like $x(t) = \frac43 e^{-t} - \frac13 e^{-4t}$: two real
+exponents, $-1$ and $-4$.
 An underdamped spring moves like $e^{-t/2}\cos\bigl(\frac{\sqrt{15}}{2}t\bigr)$,
 which by \eqref{eq:cos-split} is a combination of two exponentials with the
 complex exponents $-\frac12 \pm \frac{\sqrt{15}}{2}i$: the real part is the
@@ -1276,9 +1277,8 @@ $0$ but integrable, so the transform still exists.)
 \end{exercise}
 
 \begin{exercise}
-Show that if $f$ is of exponential order $c$ then $F$ is differentiable on
-$\operatorname{Re}s > c$, at least for real $s$, with
-$F'(s) = -\mathcal{L}\{t f(t)\}(s)$. Use it to rederive
+Show that if $f$ is of exponential order $c$, then $F$ is differentiable at
+every real $s > c$, with $F'(s) = -\mathcal{L}\{t f(t)\}(s)$. Use it to rederive
 $\mathcal{L}\{t\} = 1/s^2$ and to find $\mathcal{L}\{t\cos t\}$.
 \begin{solution}
 Differentiating under the integral sign (justified by the bound
