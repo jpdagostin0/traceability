@@ -23,7 +23,9 @@ for _, part in ipairs({
   '06-multiplication-by-i', '07-imaginary-circle', '08-taylor-series', '09-s-plane',
   '10-odes-to-exp', '11-basic-spring', '12-spring-equation', '13-damping-force-demo',
   '14-solution-graph', '15-rearrange', '16-set-of-initial-conditions', '17-reference-guessing-exp',
-  '18-from-guess-to-laplace', '19-solve-for-s',
+  '18-from-guess-to-laplace', '19-solve-for-s', '20-but-springs-are-real', '21-pure-math-equation',
+  '22-rotating-exponentials', '23-linearity-definition', '24-family-of-complex-solutions',
+  '25-complain',
 }) do
   require('parts.' .. part)(scene)
 end
