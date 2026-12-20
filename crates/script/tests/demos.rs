@@ -1,10 +1,13 @@
 //! Every chapter scene in `demos/` loads with its folder's files and
 //! evaluates across its timeline, and its narration fits that timeline, so
-//! a broken chapter fails CI.
+//! a broken chapter fails CI. The chapter text's anchors and figures must
+//! point into the scene (`chapter_text`).
 
 use std::path::{Path, PathBuf};
 
 use pipeline_script::{Files, Runtime};
+
+mod chapter_text;
 
 fn demos_dir() -> PathBuf {
     // Cargo sets the variable when it runs the test too. The compile-time
@@ -106,6 +109,9 @@ fn every_chapter_scene_runs_across_its_timeline() {
                 );
             }
         }
+        if let Ok(tex) = std::fs::read_to_string(chapter.join("chapter.tex")) {
+            check_text(&name, &tex, &info.config.sections, info.config.duration);
+        }
         let frames = 24;
         for i in 0..=frames {
             let time = info.config.duration * f64::from(i) / f64::from(frames);
@@ -115,6 +121,51 @@ fn every_chapter_scene_runs_across_its_timeline() {
             assert!(
                 frame.mesh.positions.iter().flatten().all(|c| c.is_finite()),
                 "{name} at {time}: position"
+            );
+        }
+    }
+}
+
+/// The chapter text's anchors and figures point into the scene: every
+/// `\atsection` names one of its timeline sections, every time is within
+/// its duration, and the anchors' times never go backwards.
+fn check_text(name: &str, tex: &str, sections: &[pipeline_script::config::Section], duration: f64) {
+    use chapter_text::{Target, same_section, scan};
+    let text = scan(tex);
+    let mut previous: Option<(usize, f64)> = None;
+    for anchor in &text.anchors {
+        let line = anchor.line;
+        let time = match &anchor.target {
+            Target::Time(t) => *t,
+            Target::Section(section) => {
+                sections
+                    .iter()
+                    .find(|s| same_section(&s.name, section))
+                    .unwrap_or_else(|| {
+                        panic!("{name}/chapter.tex:{line}: no timeline section named {section:?}")
+                    })
+                    .time
+            }
+            Target::Bad(raw) => panic!("{name}/chapter.tex:{line}: unreadable anchor {raw}"),
+        };
+        assert!(
+            (0.0..=duration).contains(&time),
+            "{name}/chapter.tex:{line}: anchor at {time} s, outside the scene's {duration} s"
+        );
+        if let Some((before, t)) = previous {
+            assert!(
+                time >= t - 1e-6,
+                "{name}/chapter.tex:{line}: anchor at {time:.1} s comes before line {before}'s {t:.1} s"
+            );
+        }
+        previous = Some((line, time));
+    }
+    for figure in &text.figures {
+        if let Some(time) = figure.time {
+            assert!(
+                (0.0..=duration).contains(&time),
+                "{name}/chapter.tex:{}: figure at {time} s, outside the scene's {duration} s",
+                figure.line
             );
         }
     }
