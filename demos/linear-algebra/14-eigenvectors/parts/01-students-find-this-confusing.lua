@@ -18,7 +18,7 @@ return function(scene)
   local b1 = staging:student_says(m.TexText('Why are we doing this?'), { index = 1, run_time = 2 })
   local q1 = b1.content:copy()
   scene:add(q1)
-  local q1_target = q1:copy():scale(0.8):move_to(m.vec(0, -0.2, 0)):to_edge(m.LEFT)
+  local q1_target = q1:copy():scale(0.8):move_to(m.vec(0, 0.25, 0)):to_edge(m.LEFT)
   local b2 = staging:student_says(m.TexText('What does this actually mean?'), { index = 3,
     added_anims = { m.Transform(q1, q1_target) } })
   local q2 = b2.content:copy()
