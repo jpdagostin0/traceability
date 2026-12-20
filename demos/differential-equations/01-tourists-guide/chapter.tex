@@ -1,15 +1,19 @@
-% Adapted from 3Blue1Brown's "Differential equations, a tourist's guide |
-% DE1" (scenes in _2019/diffyq/part1/ of github.com/3b1b/videos). The scene
-% (parts/) is a port of the video's scenes and narration.vtt is the video's
-% captions retimed onto it. CC BY-NC-SA 4.0, see demos/LICENSE.
+% Chapter text: a first textbook chapter on ordinary differential equations,
+% read beside a port of 3Blue1Brown's "Differential equations, a tourist's
+% guide | DE1" (scenes in _2019/diffyq/part1/ of github.com/3b1b/videos). The
+% scene (parts/) ports the video's scenes, shared with multivariable/11, and
+% narration.vtt is the video's captions retimed onto it. The text, proofs,
+% examples and exercises are our own. CC BY-NC-SA 4.0, see demos/LICENSE.
 %
-% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>},
-% used where two sections share a name), so the reader scrolls it into view
-% while the scene plays that section; an anchor right after a \section
-% heading shows in the heading. Figure times are scene seconds, checked
-% against real-GPU frames (`just chapter-check`).
+% Coarse video anchors: each (sub)section the video covers starts with
+% \atsection{<timeline section>}; sections the video does not cover
+% (exponential growth, existence and uniqueness, the harmonic oscillator,
+% the error of Euler's method, the exercise set) have none, and the reader
+% skips them while it follows the video. Figure times are scene seconds,
+% checked against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
+\usepackage{amsthm}
 
 \title{Differential Equations, a Tourist's Guide}
 \author{Differential Equations, Chapter 1}
@@ -21,50 +25,66 @@
 \atsection{Strogatz on differential equations}
 Ever since Newton, the laws of physics have been written as differential
 equations, and the same language now describes populations, epidemics,
-chemical reactions and markets. Learning to read it changes how you look at
-almost any system that changes in time.
+chemical reactions, electrical circuits and markets. A differential equation
+does not say what a quantity is; it says how the quantity changes, given
+where it is now. This first chapter is a tour. It defines the basic terms,
+solves the simplest equations exactly, derives the equation of a pendulum and
+shows why it has no useful formula for its solution, and then introduces the
+two tools that replace formulas: the \emph{phase space}, which shows every
+solution at once as the flow of a vector field, and \emph{numerical
+methods}, which compute solutions step by step. Later chapters return to each
+stop on the tour: partial differential equations and Fourier series
+(Chapters~2--4), exponentials and the Laplace transform (Chapters~5--7) and
+linear systems (Chapter~8).
 
-\section{Equations of change}\label{sec:change}
+\section{Equations of change}\label{sec:intro}
+
+\subsection{Why change is easier to describe}\label{sec:why}
 \atsection{A tour of differential equations}
 
-This book is a tour of the subject: the big picture of what differential
-equations are and how people think about them, with stops along the way to
-work through specific examples in detail. You need the basics of calculus,
-derivatives and integrals; later chapters use some linear algebra.
+Differential equations arise whenever it is easier to describe how something
+changes than what it is. It is hard to say why a rabbit population has
+exactly the size it has today, but easy to say why it grows or shrinks:
+rabbits breed in proportion to their number, and foxes eat them in
+proportion to how often the two meet. In Newtonian mechanics motion is
+described through forces, and a force fixes an \emph{acceleration}, the rate
+of change of velocity, which is itself the rate of change of position
+(Figure~\ref{fig:force}).
 
-\atsection{When change is easier to describe}
-Differential equations appear whenever it is easier to describe how
-something changes than to say what it is.
+\begin{figure}
+  \centering
+  \pview[time=75, width=0.8]
+  \caption{Forces determine acceleration, the rate of change of velocity:
+    Newton's laws are statements about change.}
+  \label{fig:force}
+\end{figure}
 
-\atsection{Foxes and rabbits}
-Nobody can write down a formula for the number of rabbits in a field next
-spring. But it is easy to say why the number changes: rabbits breed, so they
-increase in proportion to how many there are, and foxes eat them, so they
-decrease in proportion to how often foxes and rabbits meet. A law like that
-is a statement about the \emph{rate of change} of the population, and the
-population itself is whatever function obeys it.
+\begin{definition}[Ordinary differential equation]\label{def:ode}
+An \emph{ordinary differential equation} (ODE) for an unknown function
+$x(t)$ is an equation relating $t$, $x$ and derivatives
+$\dot x, \ddot x, \dots, x^{(n)}$. Its \emph{order} is the highest derivative
+that appears. A \emph{solution} on an interval $I$ is an $n$ times
+differentiable function that satisfies the equation at every $t \in I$.
+\end{definition}
 
-\atsection{Love and force}
-The same goes for feelings: it can be easier to say why your affection for
-someone is growing or fading than to explain its present level.
+Time derivatives are written with dots: $\dot x = dx/dt$,
+$\ddot x = d^2x/dt^2$. An equation is \emph{linear} if $x$ and its
+derivatives appear only to the first power, multiplied by functions of $t$
+(as in $\ddot x + 3\dot x + 2x = \cos t$), and \emph{autonomous} if $t$ does
+not appear explicitly (as in $\dot x = x^2$).
 
-\atsection{Force and acceleration}
-In Newtonian mechanics the pattern is built in. Forces determine
-accelerations, and acceleration is a rate of change, of velocity, which is
-itself the rate of change of position.
-
+\subsection{Ordinary and partial}\label{sec:odepde}
 \atsection{Ordinary and partial}
-Differential equations come in two kinds. An \emph{ordinary differential
-equation} (ODE) involves an unknown function of a single input, usually time.
-A \emph{partial differential equation} (PDE) involves an unknown function of
-several inputs and its partial derivatives.
 
-\atsection{Partial differential equations}
-A PDE usually describes a whole continuum of values changing together: the
-temperature at every point of a solid, or the velocity of a fluid at every
-point of space. PDEs are the subject of the next chapter. This one is about
-ODEs, where only finitely many values change. The single input need not be
-time, but time is the typical case and the one we use throughout.
+When the unknown depends on one variable, usually time, the equation is
+\emph{ordinary}. When it depends on several, such as the temperature
+$T(x, t)$ at position $x$ along a rod at time $t$, the equation involves
+partial derivatives and is a \emph{partial differential equation} (PDE),
+like the heat equation $\partial T/\partial t = \alpha\,\partial^2T/\partial
+x^2$ (Figure~\ref{fig:odepde}). An ODE describes finitely many numbers
+changing; a PDE describes a continuum of values, one per point of space,
+changing together. This chapter is about ODEs; Chapter~2 begins the study of
+PDEs.
 
 \begin{figure}
   \centering
@@ -72,347 +92,329 @@ time, but time is the typical case and the one we use throughout.
   \caption{The two kinds: an ordinary differential equation (here the
     pendulum's) has one input, a partial differential equation (here the
     heat equation) has several.}
-  \label{fig:kinds}
+  \label{fig:odepde}
 \end{figure}
 
-\section{A thrown ball}\label{sec:ball}
+\section{First solutions}\label{sec:first}
+
+\subsection{A thrown ball}\label{sec:ball}
 \atsection{Gravitational acceleration}
 
-Physics offers easy examples to start with. Near the surface of the Earth,
-gravity makes every free object accelerate downward at $g \approx 9.8$
-metres per second per second.
-
-\atsection{Velocity every second}
-Unpacked, that means: record the object's velocity vector once a second, and
-each new vector has gained an extra $9.8$ m/s pointing down.
-
-\atsection{The same downward step}
-The horizontal part of the velocity never changes; the vertical part drops by
-the same amount every second.
-
-\atsection{The height of a thrown ball}
-That is already a differential equation. Let $y(t)$ be the height of the
-ball at time $t$. Its derivative is the vertical velocity, and the derivative
-of that is the vertical acceleration, which is the constant $-g$.
+Near the Earth's surface gravity accelerates everything downward at
+$g \approx 9.8\ \mathrm{m/s^2}$: recorded once a second, the velocity of a
+thrown ball gains the same downward step of $9.8$~m/s each time. If $y(t)$ is
+the height, $\dot y$ is the vertical velocity and $\ddot y$ the vertical
+acceleration (Figure~\ref{fig:ball}), so
+\begin{equation}\label{eq:fall}
+  \ddot y = -g.
+\end{equation}
 
 \begin{figure}
   \centering
   \pview[time=190, width=0.8]
   \caption{The arc of a thrown ball, with its height $y(t)$, vertical
-    velocity $y'(t)$ and acceleration $y''(t) = -g$.}
+    velocity and acceleration $-g$.}
   \label{fig:ball}
 \end{figure}
 
-\atsection{Dot notation}
-Physicists write time derivatives with dots: $\dot y = dy/dt$ and $\ddot y =
-d^2y/dt^2$.
+\begin{proposition}[Direct integration]\label{prop:integrate}
+If $f$ is continuous on an interval $I$ containing $t_0$, the solutions of
+$\dot x = f(t)$ on $I$ are exactly $x(t) = x_0 + \int_{t_0}^t f(s)\,ds$, one
+for each value $x_0 = x(t_0)$.
+\end{proposition}
 
-\atsection{y double dot is -g}
-The law of the thrown ball is then
-\begin{equation}\label{eq:fall}
-  \ddot y(t) = -g .
-\end{equation}
+\begin{proof}
+By the fundamental theorem of calculus this $x$ has $\dot x = f$. If $x$ and
+$\tilde x$ are two solutions, $(x - \tilde x)' = 0$ on $I$, so by the mean
+value theorem $x - \tilde x$ is constant; it is $0$ if they agree at $t_0$.
+\end{proof}
 
-\atsection{Integrating for velocity}
-This one can be solved by integrating, that is, by running the question
-backwards. Which functions have derivative $-g$? All of the form $\dot y(t)
-= -gt + v_0$. The constant $v_0$ is not fixed by the equation; it is the
-\emph{initial condition}, the velocity at $t = 0$.
+\begin{example}[The ball's flight]\label{ex:ball}
+Integrating \eqref{eq:fall} once gives $\dot y = -gt + v_0$, and again,
+\begin{equation*}
+  y(t) = -\tfrac12 gt^2 + v_0t + y_0 .
+\end{equation*}
+A second-order equation produced two constants, the initial velocity $v_0$
+and the initial height $y_0$. A ball thrown up at $v_0 = 14.7$~m/s from
+$y_0 = 0$ peaks when $\dot y = 0$, at $t = 1.5$~s and height
+$14.7\cdot 1.5 - 4.9\cdot 1.5^2 \approx 11.0$~m, and lands at $t = 3$~s.
+\end{example}
 
-\atsection{Integrating for position}
-Which functions have $-gt + v_0$ as derivative? Integrating again,
-\[
-  y(t) = -\tfrac12 g t^2 + v_0 t + y_0 ,
-\]
-with a second free constant, the starting height $y_0$. One law, and a whole
-family of solutions: one for each choice of starting height and starting
-velocity. We have solved a differential equation, recovering a function from
-information about its rates of change.
+\begin{definition}[Initial value problem]\label{def:ivp}
+An \emph{initial value problem} for an $n$-th order ODE prescribes, at one
+time $t_0$, the values $x(t_0), \dot x(t_0), \dots, x^{(n-1)}(t_0)$. A
+family of solutions with $n$ free constants, from which every solution is
+obtained by choosing them, is a \emph{general solution}.
+\end{definition}
 
-\begin{exercise}
-A ball is thrown straight up at $v_0 = 14.7$ m/s from a height of $y_0 = 2$
-m, with $g = 9.8$ m/s$^2$. When does it reach its highest point, how high is
-that, and when does it hit the ground?
-\begin{hint}
-At the top $\dot y = 0$. For the landing time solve $y(t) = 0$ with the
-quadratic formula.
-\end{hint}
-\begin{solution}
-$\dot y = -9.8t + 14.7 = 0$ at $t = 1.5$ s, where $y = -4.9 \cdot 2.25 +
-14.7 \cdot 1.5 + 2 = 13.025$ m. Then $-4.9t^2 + 14.7t + 2 = 0$ gives $t =
-\bigl(14.7 + \sqrt{14.7^2 + 39.2}\bigr)/9.8 \approx 3.13$ s.
-\end{solution}
-\end{exercise}
-
-\section{Forces that depend on position}\label{sec:gravity}
+\subsection{When the force depends on position}\label{sec:bodies}
 \atsection{Two bodies}
 
-Things become interesting when the force on a body depends on where the body
-is. For planets, stars and moons gravity is no longer a constant.
-
-\atsection{The law of gravitation}
-For two bodies, each is pulled towards the other with a strength inversely
-proportional to the square of the distance between them.
-
-\atsection{Velocity and acceleration}
-The derivative of position is still velocity, but now the derivative of
-velocity, the acceleration, is a function of the position. Position and
-velocity are locked in a back-and-forth, each one's change set by the other,
-much like the two bodies circling each other.
+Integration worked only because the right side of \eqref{eq:fall} does not
+involve $y$. For a planet orbiting a star of mass $M$ fixed at the origin,
+Newton's law of gravitation gives an acceleration towards the star, inversely
+proportional to the squared distance:
+\begin{equation}\label{eq:kepler}
+  \ddot{\mathbf{x}} = -GM\,\frac{\mathbf{x}}{\lvert\mathbf{x}\rvert^3}.
+\end{equation}
+Now position determines acceleration, acceleration changes velocity, and
+velocity changes position (Figure~\ref{fig:bodies}); the right side cannot be
+integrated without already knowing $\mathbf{x}(t)$. This is the typical
+situation: a differential equation is a puzzle asking for a function whose
+rates of change are given in terms of the function itself. For a graph of
+$x$ against $t$, a second-order equation ties together its height, slope and
+curvature at every point; the order tells how many derivatives the puzzle
+involves (the deflection of a loaded beam obeys a fourth-order equation).
 
 \begin{figure}
   \centering
   \pview[time=298, width=0.8]
   \caption{Two bodies under gravity: the derivative of position is velocity,
-    and the derivative of velocity is $Gm_2$ times a unit vector towards the
-    other body times the inverse square of the distance.}
+    and the derivative of velocity points towards the other body with
+    strength inversely proportional to the squared distance.}
   \label{fig:bodies}
 \end{figure}
 
-\atsection{A differential equation}
-This is typical. A differential equation asks for a function whose
-derivatives (first, second, or higher) are given in terms of the function
-itself.
+\subsection{Exponential growth}\label{sec:exp}
 
-\atsection{Height, slope, curvature}
-Graphically, the clue ties together the height of the graph, its slope and
-its curvature at every moment.
+The simplest equation whose right side involves the unknown is
+\begin{equation}\label{eq:exp}
+  \dot x = kx,
+\end{equation}
+growth (or decay, for $k < 0$) at a rate proportional to the current size:
+money at continuously compounded interest, a bacterial colony with plenty of
+food, a radioactive sample.
 
-\atsection{Higher order}
-The \emph{order} of the equation is its highest derivative. Physics mostly
-produces second-order equations, because forces fix accelerations; equations
-with third or fourth derivatives are puzzles with more intricate clues.
+\begin{theorem}\label{thm:exp}
+For every constant $k$ and every $x_0$, the only solution of \eqref{eq:exp}
+on $\mathbb{R}$ with $x(0) = x_0$ is $x(t) = x_0e^{kt}$.
+\end{theorem}
 
-\atsection{An infinite jigsaw puzzle}
-Working on one feels like solving an infinite, continuous jigsaw puzzle: you
-must find infinitely many numbers, one for each moment $t$, and they must fit
-together through their own rate of change and the rate of change of that.
+\begin{proof}
+$x_0e^{kt}$ is a solution, since its derivative is $kx_0e^{kt}$. If $x$ is
+any solution, the product rule gives
+$\frac{d}{dt}\bigl(x(t)e^{-kt}\bigr) = \dot xe^{-kt} - kxe^{-kt} = 0$, so
+$x(t)e^{-kt}$ is constant, equal to its value $x_0$ at $t = 0$.
+\end{proof}
+
+\begin{example}[Doubling time]\label{ex:double}
+A population with $\dot x = 0.4x$ ($t$ in years) doubles whenever $e^{0.4t}
+= 2$, that is every $\ln 2/0.4 \approx 1.73$ years, whatever its size. A
+sample decaying with $k = -\ln 2/5730$ per year (carbon-14) halves every
+$5730$ years.
+\end{example}
+
+\pgproblem{exponential-growth}
+
+\subsection{Existence and uniqueness}\label{sec:existence}
+
+Every example so far had exactly one solution for each initial condition.
+That is the normal situation, but not automatic.
+
+\begin{example}[Non-uniqueness]\label{ex:nonunique}
+The initial value problem $\dot x = 3x^{2/3}$, $x(0) = 0$ has the solution
+$x = 0$ and also $x = t^3$ (check: $\frac{d}{dt}t^3 = 3t^2 = 3(t^3)^{2/3}$).
+A ball balanced on the tip of such a ``landscape'' could stay or leave at any
+moment.
+\end{example}
+
+\begin{example}[Blow-up]\label{ex:blowup}
+The solution of $\dot x = x^2$, $x(0) = 1$, is $x = 1/(1 - t)$, which tends to
+infinity as $t \to 1$: solutions can cease to exist in finite time even
+though the equation makes sense for all $x$.
+\end{example}
+
+The trouble in the first example is that $3x^{2/3}$ is not differentiable
+at $x = 0$. The following theorem, whose proof (by successive approximation)
+is beyond this chapter, says that smoothness rules this out.
+
+\begin{theorem}[Existence and uniqueness]\label{thm:exist}
+Let $\vec F(t, \mathbf{x})$ have continuous first partial derivatives near
+$(t_0, \mathbf{x}_0)$. Then the system $\dot{\mathbf{x}} = \vec F(t,
+\mathbf{x})$ has exactly one solution with $\mathbf{x}(t_0) = \mathbf{x}_0$
+on some interval around $t_0$, and it continues for as long as it stays
+bounded.
+\end{theorem}
 
 \section{The pendulum}\label{sec:pendulum}
+
+\subsection{Small swings and simple harmonic motion}\label{sec:small}
 \atsection{A pendulum}
 
-To see what studying a real equation involves, take a deceptively simple
-example: a pendulum. How does its angle $\theta$ from the vertical change in
-time?
-
-\atsection{Simple harmonic motion}
-Introductory physics says the pendulum swings in \emph{simple harmonic
-motion}: $\theta$ oscillates like a sine wave, with period
+A pendulum is a weight, the \emph{bob}, on a rod of length $L$ swinging from
+a pivot; let $\theta(t)$ be the angle of the rod from the vertical, in
+radians, positive to the right. Introductory physics says it oscillates like
+a cosine, $\theta(t) = \theta_0\cos(\sqrt{g/L}\,t)$, with period
 \begin{equation}\label{eq:period}
   T_0 = 2\pi\sqrt{L/g},
 \end{equation}
-where $L$ is the length of the pendulum and $g$ the strength of gravity.
+about $2.007$~s for a $1$~m pendulum, independent of the amplitude.
 
+\subsection{Large swings}\label{sec:large}
 \atsection{Formulas are lies}
-That formula is only an approximation, valid for small angles.
 
-\atsection{Pulling it out farther}
-Measure a real pendulum and you find that the farther you pull it out, the
-longer its period is than \eqref{eq:period} predicts.
-
-\atsection{Ninety degrees}
-Released from $90^\circ$ it is already noticeably slower than the formula.
+That is only an approximation. Released from $90^\circ$ a real pendulum
+takes about $18\%$ longer than \eqref{eq:period}
+(Figure~\ref{fig:ninety}); released from $175^\circ$ it takes nearly three
+times as long, and its graph no longer looks like a cosine at all
+(Figure~\ref{fig:far}).
 
 \begin{figure}
   \centering
   \pview[time=405, width=0.8]
-  \caption{Released from $90^\circ$: the pendulum's angle $\theta(t)$ (green)
-    falls behind the dashed small-angle prediction $\theta_0\cos(\sqrt{g/L}\,
-    t)$.}
+  \caption{Released from $90^\circ$: the pendulum's angle $\theta(t)$ falls
+    behind the dashed small-angle prediction $\theta_0\cos(\sqrt{g/L}\,t)$.}
   \label{fig:ninety}
 \end{figure}
-
-\atsection{Pulled out really far}
-Released from near the top, its graph of $\theta$ against $t$ no longer even
-looks like a sine wave: the bob lingers near the top and then rushes through
-the bottom.
-
-\textbf{Worked example.} Take $g/L = 4$, so \eqref{eq:period} gives $T_0 =
-\pi \approx 3.142$ s, and release the pendulum at rest without friction. The
-true periods (computed from the exact formula with a complete elliptic
-integral) are about $3.298$ s from $50^\circ$, $3.708$ s from $90^\circ$ and
-$9.040$ s from $175^\circ$: $5\%$, $18\%$ and nearly three times longer than
-the small-angle answer.
 
 \begin{figure}
   \centering
   \pview[time=416, width=0.8]
-  \caption{The pendulum released from $175^\circ$: its angle against time
-    lags far behind the dashed small-angle sine wave and is flattened at
-    the top of each swing.}
+  \caption{Released from $175^\circ$: the angle against time lags far behind
+    the dashed small-angle cosine and is flattened at the top of each swing.}
   \label{fig:far}
 \end{figure}
 
+\subsection{Deriving the equation}\label{sec:derive}
 \atsection{Setting up the equation}
-To find out what is really happening, set up the differential equation.
-Measure the position of the bob by its distance $x$ along the arc. With
-$\theta$ in radians, $x = L\theta$.
 
-\atsection{Gravity}
-Gravity pulls the bob straight down with acceleration $g$,
+\begin{proposition}[Pendulum equation]\label{prop:pendulum}
+For a bob on a rigid massless rod of length $L$, with gravity $g$ and
+friction proportional to the angular velocity with constant $\mu \ge 0$,
+\begin{equation}\label{eq:pendulum}
+  \ddot\theta = -\mu\,\dot\theta - \frac{g}{L}\sin\theta .
+\end{equation}
+\end{proposition}
 
-\atsection{Components of gravity}
-but the rod constrains the bob to its circle, so only the component of
-gravity along the direction of motion, tangent to the circle, matters.
-
-\atsection{The same angle}
-A little geometry shows that the angle between the downward gravity vector
-and the rod's direction equals $\theta$ (both are measured from the
-vertical, between lines that are perpendicular in pairs).
-
-\atsection{g sine theta}
-So the tangential component of gravity has size $g\sin\theta$, pointing back
-towards the bottom: the acceleration along the arc is $-g\sin\theta$.
+\begin{proof}[Derivation]
+Measure the bob's position by the signed distance $x = L\theta$ along its
+circular arc from the bottom. The rod keeps the bob on the circle, so only
+the component of gravity tangent to the arc moves it along the arc. The
+vertical through the pivot and the line of gravity through the bob are
+parallel and the rod crosses both, so gravity meets the rod at the angle
+$\theta$; its tangential component has size $g\sin\theta$ and points back
+towards the bottom (Figure~\ref{fig:arc}). Thus $\ddot x = -g\sin\theta$,
+and $\ddot x = L\ddot\theta$. Air resistance and friction at the pivot are
+modelled by a term $-\mu\dot\theta$ opposing the motion. Checks: at
+$\theta = 0$ there is no tangential force; at $\theta = 90^\circ$ the
+horizontal bob starts in free fall.
+\end{proof}
 
 \begin{figure}
   \centering
   \pview[time=470, width=0.8]
-  \caption{Gravity's pull $-g$ on the bob and its component $g\sin\theta$
-    along the arc, on which the bob's position is $x = L\theta$.}
-  \label{fig:components}
+  \caption{Gravity's pull on the bob and its component $g\sin\theta$ along
+    the arc, on which the bob's position is $x = L\theta$.}
+  \label{fig:arc}
 \end{figure}
-
-\atsection{The sign of theta}
-Take $\theta$ positive when the pendulum is to the right of vertical and
-negative to the left. The minus sign says the acceleration always points
-against the displacement.
-
-\atsection{Acceleration}
-So $\ddot x = -g\sin\theta$.
-
-\atsection{Checking it at other angles}
-A quick sanity check: at $\theta = 0$, $\sin 0 = 0$ and there is no
-acceleration along the motion, as for a hanging bob; at $\theta = 90^\circ$,
-$\sin\theta = 1$ and the bob accelerates as in free fall, as it should with
-the rod horizontal.
-
-\atsection{Theta double dot}
-Since $x = L\theta$, $\ddot x = L\ddot\theta$, and
-$\ddot\theta = -\frac{g}{L}\sin\theta$.
-
-\atsection{Air resistance}
-To be more realistic, add air resistance, modelled as proportional to the
-angular velocity: a term $-\mu\dot\theta$, where the constant $\mu$ gathers up
-air drag, friction at the pivot and everything else that drains energy:
-\begin{equation}\label{eq:pendulum}
-  \ddot\theta(t) = -\mu\,\dot\theta(t) - \frac{g}{L}\sin\bigl(\theta(t)\bigr).
-\end{equation}
 
 \begin{figure}
   \centering
   \pview[time=539, width=0.8]
-  \caption{The damped pendulum equation~\eqref{eq:pendulum}: an air
-    resistance term $-\mu\dot\theta$ added to the pull of gravity.}
-  \label{fig:damped}
+  \caption{The damped pendulum equation: an air resistance term
+    $-\mu\dot\theta$ added to the pull of gravity.}
+  \label{fig:damped-eq}
 \end{figure}
 
+\subsection{Linearisation and the harmonic oscillator}\label{sec:linearise}
+\atsection{A juicy differential equation}
+
+One might think the $\sin$ in \eqref{eq:pendulum} is where the sine-wave
+motion comes from. The truth is nearly the opposite: in \eqref{eq:pendulum}
+the angle is the \emph{input} of a sine, while in the textbook solution it
+is the \emph{output} of a cosine. The textbook solution comes from
+\emph{linearising}: for small angles $\sin\theta \approx \theta$, and
+without friction
+\begin{equation}\label{eq:sho}
+  \ddot\theta = -\omega^2\theta, \qquad \omega = \sqrt{g/L}.
+\end{equation}
+
+\begin{theorem}[Harmonic oscillator]\label{thm:sho}
+Every solution of \eqref{eq:sho} on $\mathbb{R}$ is
+$\theta(t) = A\cos\omega t + B\sin\omega t$ with $A = \theta(0)$ and
+$B = \dot\theta(0)/\omega$. All of them have period $2\pi/\omega$.
+\end{theorem}
+
+\begin{proof}
+These functions solve \eqref{eq:sho}: differentiating twice multiplies
+$\cos\omega t$ and $\sin\omega t$ by $-\omega^2$, and the constants match the
+initial values. For uniqueness let $d$ be the difference of two solutions
+with the same initial values. Then $d$ solves \eqref{eq:sho}, and
+$E = \dot d^2 + \omega^2d^2$ has
+$\dot E = 2\dot d\ddot d + 2\omega^2d\dot d = 2\dot d(\ddot d + \omega^2d) =
+0$, so $E$ is constant, equal to its initial value $0$. Hence $d = 0$.
+\end{proof}
+
 \begin{exercise}
-Linearise \eqref{eq:pendulum} without friction for small angles. Which
-solution do you get, and does its period match \eqref{eq:period}? Why is
-$\sin\theta \approx \theta$ a poor approximation at $175^\circ$?
-\begin{hint}
-Replace $\sin\theta$ by $\theta$ and try $\theta = \theta_0\cos(\omega t)$.
-\end{hint}
+How long does a $2.5$~m pendulum take for one small swing back and forth
+($g = 9.8\ \mathrm{m/s^2}$)? How long must a pendulum be to have a period of
+exactly $2$~s?
 \begin{solution}
-$\ddot\theta = -(g/L)\theta$ is solved by $\theta_0\cos(\omega t)$ with
-$\omega^2 = g/L$, so the period is $2\pi/\omega = 2\pi\sqrt{L/g}$, which is
-\eqref{eq:period}. At $175^\circ \approx 3.05$ rad, $\sin\theta \approx 0.087$
-while $\theta \approx 3.05$: the true restoring pull is about thirty-five
-times weaker than the linear model claims, so the bob drifts slowly near the
-top and the period is much longer.
+$T_0 = 2\pi\sqrt{2.5/9.8} \approx 3.17$~s. For $T_0 = 2$,
+$L = g(T_0/2\pi)^2 = 9.8/\pi^2 \approx 0.993$~m.
 \end{solution}
 \end{exercise}
 
-\section{Why solutions are rare}\label{sec:hard}
-\atsection{A juicy differential equation}
+The $\sin\theta$ in the true equation is exactly why large swings are not
+sinusoidal: once $\sin\theta$ falls noticeably below $\theta$, the restoring
+force is weaker than the linear model says, and the swing is slower. With
+damping, the linearised equation $\ddot\theta + \mu\dot\theta + \omega^2\theta
+= 0$ can still be solved: trying $\theta = e^{rt}$ gives the
+\emph{characteristic equation} $r^2 + \mu r + \omega^2 = 0$, and for small
+$\mu$ its roots $r = -\mu/2 \pm i\sqrt{\omega^2 - \mu^2/4}$ describe an
+oscillation decaying like $e^{-\mu t/2}$. Exponentials with complex
+exponents are the subject of Chapter~5.
 
-Equation~\eqref{eq:pendulum} is a good example to learn from: not easy to
-solve, but not so hard that we can learn nothing from it.
-
-\atsection{Sine in the equation}
-It is tempting to connect the sine in the equation with the sine wave of the
-textbook answer. The truth is the opposite: the sine in the equation is
-exactly why real pendulums do \emph{not} swing in a sine wave.
-
-\atsection{Sine takes theta as input}
-In the equation the sine takes $\theta$ as its input, whereas in the
-approximate solution $\theta$ is the output of a sine. These are different
-roles, and the approximation \eqref{eq:period} comes from replacing
-$\sin\theta$ by $\theta$, which only works for small angles.
-
-\atsection{Really hard to solve}
-The pendulum also illustrates a hard truth: most differential equations are
-very hard to solve.
-
+\subsection{Solutions that do not help}\label{sec:nosolution}
 \atsection{An exact solution}
-Without the friction term, an exact formula does exist, but it is involved:
-it is built from elliptic functions, defined by integrals and inverse
-integral problems. The period alone is $T = 4K\bigl(\sin(\theta_0/2)\bigr)
-/\sqrt{g/L}$, with $K$ the complete elliptic integral of the first kind.
+
+Without damping, \eqref{eq:pendulum} can just barely be solved exactly,
+with Jacobi's elliptic functions (Figure~\ref{fig:elliptic}). With damping no
+closed form is known.
 
 \begin{figure}
   \centering
   \pview[time=608, width=0.8]
   \caption{The exact solution of the frictionless pendulum, written with the
-    Jacobi elliptic function $\mathrm{sn}$ and the elliptic integral $K(k)$,
-    where $k = \sin(\theta_0/2)$.}
-  \label{fig:exact}
+    Jacobi elliptic function $\operatorname{sn}$ and the elliptic integral
+    $K(k)$, where $k = \sin(\theta_0/2)$.}
+  \label{fig:elliptic}
 \end{figure}
 
-\atsection{Why find a solution}
-Why do we want solutions at all? To compute things, and to understand the
-dynamics. With the pendulum's exact solution, both are simply handed off to
-the problem of computing and understanding these new special functions. The
-simplest equations are different: $\dot x = kx$ is solved by $x(t) =
-x_0 e^{kt}$, a formula that is easy to evaluate and that tells you at a
-glance that the quantity grows (or decays) exponentially.
+Why want a formula at all? For two reasons: to \emph{understand} the motion
+and to \emph{compute} with it. For $\dot x = kx$ the formula $x_0e^{kt}$ does
+both: its graph shows the growth at a glance, and its series computes any
+value (Figure~\ref{fig:why}). A formula in unfamiliar functions does neither
+until one learns those functions. So the study of differential equations
+often goes straight from the equation to understanding, with phase space,
+and to numbers, with numerical methods.
 
 \begin{figure}
   \centering
   \pview[time=617, width=0.8]
   \caption{Why solutions are worth having: for $\dot x = kx$ the solution
-    $x_0 e^{kt}$ gives both understanding (its graph) and computation (its
+    $x_0e^{kt}$ gives both understanding (its graph) and computation (its
     series).}
   \label{fig:why}
 \end{figure}
 
-\pgproblem{exponential-growth}
+\section{Phase space}\label{sec:phase}
 
-\atsection{Pendulum: no solution to use}
-With the friction term put back, no exact solution in terms of known
-functions exists at all.
-
-\atsection{Straight to understanding}
-One could of course name the unknown solution and call it a new function,
-but that is pointless unless it helps us compute or understand. So the study
-of differential equations often takes a short cut: skip the formula, which is
-out of reach, and get understanding and numbers directly from the equation.
-
-\atsection{Theta's personality}
-For the pendulum, what picture helps you see every way it might move, from
-every starting condition? One option is to imagine the graph of $\theta$
-against $t$ and reason about how its height, slope and curvature constrain
-each other. That turns out to be neither the easiest nor the most general
-approach.
-
-\section{The space of states}\label{sec:states}
+\subsection{States}\label{sec:states}
 \atsection{All possible states}
 
-A better picture is a plane of all possible \emph{states} of the pendulum.
+The pendulum at a given moment has an angle $\theta$ and an angular velocity
+$\dot\theta$, and either can be chosen independently. These two numbers
+determine the acceleration through \eqref{eq:pendulum}, hence the whole
+future. So the possible situations are the points of a plane
+(Figure~\ref{fig:states}).
 
-\atsection{A grid of states}
-Its state at any moment is described by two numbers: the angle $\theta$ and
-the angular velocity $\dot\theta$.
-
-\atsection{Points of a plane}
-Either number can be changed without the other, and the equation gives the
-angular acceleration from the two of them.
-
-\atsection{A state is a pair of numbers}
-So each point of a plane, with $\theta$ on the horizontal axis and
-$\dot\theta$ on the vertical axis, describes the pendulum completely at one
-instant: a possible initial condition. Knowing the point is enough to predict
-the whole future.
+\begin{definition}[State, phase space]\label{def:state}
+The \emph{state} of a system is a list of numbers that, with the equations,
+determines its future. The set of all states is the \emph{state space} or
+\emph{phase space}; as the system evolves its state traces a
+\emph{trajectory} in it.
+\end{definition}
 
 \begin{figure}
   \centering
@@ -420,36 +422,19 @@ the whole future.
   \caption{The state space of the pendulum: each point $(\theta,
     \dot\theta)$ stands for a pendulum at one angle moving at one angular
     velocity.}
-  \label{fig:grid}
+  \label{fig:states}
 \end{figure}
 
-\atsection{Acceleration depends on both}
-That is the point: given the two numbers, \eqref{eq:pendulum} gives the
-acceleration.
-
+\subsection{One trajectory}\label{sec:trajectory}
 \atsection{One trajectory}
-As the pendulum swings, its state traces a curve in this plane. A typical
-damped swing traces an inward spiral.
 
-\atsection{Theta-dot goes negative}
-Follow it from the start. A pendulum released on the right begins with
-$\theta > 0$ and $\dot\theta = 0$. As it falls towards the bottom, $\theta$
-decreases and $\dot\theta$, the vertical coordinate, becomes more and more
-negative: the bob speeds up leftwards.
-
-\atsection{Velocity is the vertical coordinate}
-Even though the bob's velocity points left in the physical picture, in the
-state plane its angular velocity is a height.
-
-\atsection{Abstract and physical}
-Keep the two spaces apart: the state space is an abstract construction,
-separate from the physical space in which the pendulum swings.
-
-\atsection{Spiralling in}
-Because air resistance drains energy, each swing reaches a slightly smaller
-angle and a slightly smaller top speed, so the curve spirals inwards. The
-state is attracted to the origin, $\theta = \dot\theta = 0$: the pendulum at
-rest at the bottom.
+A damped pendulum released at a large angle falls towards the bottom,
+gaining speed, overshoots, slows as it climbs the other side, and turns back
+from a slightly smaller angle. In the $(\theta, \dot\theta)$-plane this is
+half a turn around the origin, and the loss of energy each swing makes the
+trajectory an inward spiral towards the origin, the pendulum at rest hanging
+down (Figure~\ref{fig:spiral}). The phase plane is abstract: ``the bob moves
+left'' appears as ``the point lies below the horizontal axis''.
 
 \begin{figure}
   \centering
@@ -459,328 +444,231 @@ rest at the bottom.
   \label{fig:spiral}
 \end{figure}
 
-\section{The equation as a vector field}\label{sec:field}
+\subsection{First-order systems}\label{sec:system}
 \atsection{A vector field}
 
-In this space, the differential equation becomes a vector field.
-
-\atsection{The state as a vector}
-Write the state as a vector $(\theta, \dot\theta)$, as an arrow from the
-origin or just a point; what matters is that its two coordinates change in
-time.
-
-\atsection{Its derivative}
-Its time derivative $(\dot\theta, \ddot\theta)$ is the rate of change of the
-state: the direction and speed in which the state point moves.
-
-\atsection{Attached to the point}
-Draw that derivative as an arrow attached to the state point itself.
-
-\atsection{The first coordinate}
-Its first component is $\dot\theta$, which is the state's own vertical
-coordinate. So above the horizontal axis the arrows point right, and the
-higher the point the more they point right; below the axis they point left.
-
-\atsection{The second coordinate}
-Its second component is $\ddot\theta$, which \eqref{eq:pendulum} expresses
-entirely in terms of $\theta$ and $\dot\theta$. So the derivative of the
-state vector is a function of the state vector:
+Write the state as a vector and differentiate it: with $\omega = \dot\theta$,
 \begin{equation}\label{eq:system}
-  \frac{d}{dt}\begin{bmatrix} \theta \\ \dot\theta \end{bmatrix}
-  = \begin{bmatrix} \dot\theta \\ -\mu\,\dot\theta - \frac{g}{L}\sin\theta
-  \end{bmatrix},
+  \frac{d}{dt}\begin{bmatrix}\theta\\ \omega\end{bmatrix}
+  = \begin{bmatrix}\omega\\ -\mu\omega - \frac{g}{L}\sin\theta\end{bmatrix}.
 \end{equation}
-with the interesting part in the second coordinate.
-
-\atsection{The whole field}
-Doing this at every point gives a \emph{vector field}, which shows how the
-state tends to change from anywhere. As usual the arrows are drawn shortened
-to avoid clutter, with colour indicating their true length.
+The right side depends only on the state: it is a vector field on the phase
+plane, an arrow at every state showing how that state is changing
+(Figures~\ref{fig:field} and~\ref{fig:firstorder}). One second-order
+equation has become a system of two first-order equations.
 
 \begin{figure}
   \centering
   \pview[time=907, width=0.8]
-  \caption{The pendulum's vector field \eqref{eq:system}: at each state an
-    arrow shows how the state is changing, drawn shortened and coloured by
-    its length.}
+  \caption{The pendulum's vector field: at each state an arrow shows how the
+    state is changing, drawn shortened and coloured by its length.}
   \label{fig:field}
 \end{figure}
-
-\atsection{Two first order equations}
-We have split one second-order equation into a system of two first-order
-equations.
-
-\atsection{Calling it omega}
-Giving $\dot\theta$ its own name, $\omega$, makes the point: there are two
-separate quantities, $\theta$ and $\omega$, each driving the other's rate of
-change, $\dot\theta = \omega$ and $\dot\omega = -\mu\omega -
-\frac{g}{L}\sin\theta$.
 
 \begin{figure}
   \centering
   \pview[time=925, width=0.8]
   \caption{One second-order ODE for $\theta$ rewritten as a system of two
     first-order ODEs for the vector $(\theta, \omega)$.}
-  \label{fig:first-order}
+  \label{fig:firstorder}
 \end{figure}
 
-\atsection{A common trick}
-This is a standard move. Rather than higher derivatives of one quantity, we
-prefer first derivatives of a vector of quantities. An equation of order $n$
-becomes a first-order system for the unknown and its first $n - 1$
-derivatives.
+\begin{proposition}[Reduction to first order]\label{prop:reduce}
+The equation $x^{(n)} = f(t, x, \dot x, \dots, x^{(n-1)})$ is equivalent to
+the first-order system for $\mathbf{s} = (x, \dot x, \dots, x^{(n-1)})$:
+\begin{equation*}
+  \dot s_1 = s_2,\ \dots,\ \dot s_{n-1} = s_n,\quad
+  \dot s_n = f(t, s_1, \dots, s_n).
+\end{equation*}
+An initial condition for the system is one point $\mathbf{s}(t_0)$, that is,
+$n$ numbers.
+\end{proposition}
 
+\begin{proof}
+If $x$ solves the equation, $\mathbf{s}$ as defined solves the system. If
+$\mathbf{s}$ solves the system, the first $n - 1$ equations say
+$s_k = x^{(k-1)}$ for $x = s_1$, and the last one is the original equation.
+\end{proof}
+
+So every ODE, of any order, is a first-order system $\dot{\mathbf{s}} =
+\vec F(t, \mathbf{s})$, and Theorem~\ref{thm:exist} applies to all of them.
+
+\subsection{Following the field}\label{sec:follow}
 \atsection{Following the field}
-Now solving the equation has a clear picture. From any initial state, the
-state point moves so that at every moment its velocity equals the arrow of
-the field under it. Its path is a \emph{trajectory}. That velocity is not the
-bob's physical velocity; it is an abstract rate of change that records how
-both $\theta$ and $\omega$ change.
+
+A solution of \eqref{eq:system} is a curve whose velocity at every moment is
+the arrow at its current point: from any starting state, the state point
+flows along the field (Figure~\ref{fig:follow}). By uniqueness exactly one
+trajectory passes through each state, so trajectories never cross, and the
+whole family of them, the \emph{phase portrait}, shows every motion of the
+pendulum at once. A pendulum pushed hard from the bottom appears as a state
+high above the axis; it is carried far to the right, over the top several
+times, before it settles into a spiral around $\theta = 2\pi k$, the same
+hanging position $k$ turns later. Raising the friction $\mu$ makes all the
+spirals tighten faster (Figure~\ref{fig:mu}): nothing in the formula
+announces that, but the picture shows it at once.
 
 \begin{figure}
   \centering
   \pview[time=968, width=0.8]
   \caption{Trajectories following the field: from every starting state, the
     state point moves along the arrows.}
-  \label{fig:flow}
+  \label{fig:follow}
 \end{figure}
-
-\atsection{Phase flow}
-Letting many states flow at once shows every possible motion of the
-pendulum together.
-
-\atsection{A high starting velocity}
-For instance, where $\dot\theta$ is large the arrows carry the point far to
-the right before it settles into an inward spiral: a pendulum pushed hard
-enough goes over the top several times before decaying into ordinary
-swings. Each spiral centre $\theta = 2\pi k$ is the same physical position.
-
-\atsection{Turning up the air resistance}
-Raising $\mu$, from $0.1$ to $0.9$ in the scene, makes the trajectories spiral
-in faster: the pendulum settles sooner.
-
-\atsection{The field with more friction}
-That is obvious once we know $\mu$ is air resistance. But looking at the bare
-equations, out of context, it would not be obvious that a larger $\mu$ means
-the system approaches its resting state faster. A computer drawing of the
-field shows it at once.
 
 \begin{figure}
   \centering
   \pview[time=1026, width=0.8]
-  \caption{The field with the air resistance $\mu$ raised to $0.9$: the arrows
-    turn inward and trajectories spiral quickly into the resting states.}
-  \label{fig:friction}
+  \caption{The field with the air resistance $\mu$ raised to $0.9$: the
+    arrows turn inward and trajectories spiral quickly into the resting
+    states.}
+  \label{fig:mu}
 \end{figure}
 
-\section{Phase space}\label{sec:phase}
+\begin{example}[Energy]\label{ex:energy}
+For the pendulum, $E = \frac12\omega^2 + \frac{g}{L}(1 - \cos\theta)$
+(kinetic plus potential energy, per unit $mL^2$) changes along solutions at
+the rate
+\begin{equation*}
+  \dot E = \omega\dot\omega + \tfrac{g}{L}\sin\theta\,\omega
+  = \omega\bigl(-\mu\omega - \tfrac{g}{L}\sin\theta\bigr)
+  + \tfrac{g}{L}\sin\theta\,\omega = -\mu\omega^2 .
+\end{equation*}
+Without friction $E$ is constant and each trajectory lies on a level curve of
+$E$: closed loops for swings, wavy lines for rotations over the top,
+separated by the level $E = 2g/L$ through the upside-down states. With
+friction $E$ decreases whenever the pendulum moves, which is why the
+trajectories spiral in.
+\end{example}
+
+\subsection{Phase space in general}\label{sec:general}
 \atsection{Any system is a vector field}
 
-Every system of ODEs can be pictured as a vector field this way, so the
-picture is completely general. Usually, though, there are far more than two
-dimensions.
-
-\atsection{The three body problem}
-The \emph{three-body problem} asks how three masses in space move under their
-mutual gravity, given their initial positions and velocities.
-
-\atsection{Eighteen numbers}
-Each mass has three position coordinates and three momentum coordinates.
-
-\atsection{A point in 18 dimensions}
-So the system has $18$ degrees of freedom and an $18$-dimensional space of
-states. The whole system is a single point moving through that space,
-stepping along whatever vector it sits on, and its coordinates encode the
-positions and momenta of all three bodies. Symmetries of the problem (the
-centre of mass, total momentum) let one cut the dimension down somewhat, but
-more degrees of freedom always mean a higher-dimensional state space.
+Any system of ODEs is pictured this way, as a vector field on its space of
+states, usually of more than two dimensions. Three bodies under mutual
+gravity need three coordinates of position and three of momentum each:
+eighteen numbers, so the whole motion is one point moving through an
+eighteen-dimensional space (Figure~\ref{fig:three}). In physics
+``phase space'' usually means such a space of positions and momenta;
+mathematicians use it for the state space of any system. Released together,
+many initial states flow along the field like particles of a fluid, the
+\emph{phase flow} (Figure~\ref{fig:flow}), and questions about all initial
+conditions at once become questions about this flow.
 
 \begin{figure}
   \centering
   \pview[time=1112, width=0.8]
-  \caption{Three bodies moving under their mutual gravity, with their
-    trails. Their positions and momenta, eighteen numbers in all, are a
-    single point of an $18$-dimensional state space.}
-  \label{fig:three-body}
+  \caption{Three bodies moving under their mutual gravity, with their trails.
+    Their positions and momenta, eighteen numbers in all, are a single point
+    of an eighteen-dimensional state space.}
+  \label{fig:three}
 \end{figure}
-
-\begin{exercise}
-How many dimensions does the state space have for $N$ bodies moving in
-space? For two bodies moving in a plane? Rewritten as a first-order system
-like \eqref{eq:system}, how many first-order equations does the plane
-problem have?
-\begin{hint}
-Count position and momentum (or velocity) coordinates per body.
-\end{hint}
-\begin{solution}
-$N$ bodies in space have $3N$ position and $3N$ momentum coordinates, a
-$6N$-dimensional state space ($18$ for $N = 3$). Two bodies in a plane have
-$2 \cdot 2 + 2 \cdot 2 = 8$ coordinates, so the second-order equations become
-a system of $8$ first-order equations.
-\end{solution}
-\end{exercise}
-
-\atsection{Phase space}
-Such a space is called a \emph{phase space}.
-
-\atsection{Position and momentum}
-We use the term loosely for the state space of any changing system. In
-physics, and especially in Hamiltonian mechanics, it often means something
-narrower: a space whose axes are positions and momenta. A physicist would
-accept the $18$-dimensional three-body space as a phase space, but would
-want the pendulum's axes changed slightly (momentum instead of angular
-velocity) before using the term.
-
-\atsection{The block collision puzzle}
-The planes used to analyse the famous puzzle of counting collisions between
-two sliding blocks are phase spaces in the mathematicians' sense too. The
-meaning depends on context.
-
-\atsection{Thinking of dynamics spatially}
-The idea may seem natural now, but it took a long time for people to accept
-thinking about dynamics as geometry, especially in high dimensions.
-
-\atsection{One of the most powerful inventions}
-James Gleick, in his book \emph{Chaos}, calls phase space one of the most
-powerful inventions of modern science.
-
-\atsection{A spectrum of initial states}
-One source of its power is that it lets you ask questions not just about one
-initial condition but about a whole range of them at once.
-
-\at{1211}
-The collection of all trajectories looks like a moving fluid, so it is called
-\emph{phase flow}.
 
 \begin{figure}
   \centering
   \pview[time=1220, width=0.8]
   \caption{Phase flow: many starting states carried along the field at once,
     like particles in a fluid.}
-  \label{fig:phase-flow}
+  \label{fig:flow}
 \end{figure}
 
+\subsection{Fixed points and stability}\label{sec:stability}
 \atsection{Fixed points}
-A good example of what the flow is for is \emph{stability}. The origin is the
-pendulum hanging still. The point $(\pi, 0)$ is also motionless: the pendulum
-perfectly balanced upside down. Points where the field vanishes are the
-\emph{fixed points} of the system.
 
-For \eqref{eq:system} the field vanishes when both components do:
-$\dot\theta = 0$ and then $\frac{g}{L}\sin\theta = 0$, so $\theta = k\pi$
-for any integer $k$. Even multiples of $\pi$ are the same physical state,
-hanging straight down, reached after the pendulum has gone over the top some
-number of times; odd multiples are the balanced, upside-down state. In the
-phase portrait the first kind are the centres the spirals wind into, and the
-second kind sit between them, where trajectories approach from two
-directions and leave in two others.
+\begin{definition}[Equilibrium, stability]\label{def:stable}
+An \emph{equilibrium} (fixed point) of $\dot{\mathbf{s}} = \vec F(\mathbf{s})$
+is a state $\mathbf{e}$ with $\vec F(\mathbf{e}) = \mathbf{0}$. It is
+\emph{stable} if solutions starting near it stay near it, \emph{asymptotically
+stable} if they moreover approach it, and \emph{unstable} otherwise.
+\end{definition}
 
-\atsection{Stable or not}
-Is a fixed point stable? That is, after a tiny nudge, does the state return
-to it, or run away?
+The pendulum's equilibria are $\omega = 0$, $\sin\theta = 0$: hanging down
+($\theta = 0, \pm 2\pi, \dots$) and balanced upside down
+($\theta = \pm\pi, \dots$). Intuition says the first is stable and the
+second is not; the equations say so through \emph{linearisation}. Near
+$(0, 0)$, $\sin\theta \approx \theta$ and \eqref{eq:system} becomes
+$\dot{\mathbf{u}} = A\mathbf{u}$ with
+$A = \begin{bmatrix} 0 & 1\\ -g/L & -\mu\end{bmatrix}$. With $g/L = 3.0625$
+and $\mu = 0.2$ its eigenvalues are $-0.1 \pm 1.747\,i$, both with negative
+real part, and every solution of the linear system decays like
+$e^{-0.1t}$: a stable spiral. Near $(\pi, 0)$, $\sin(\pi + u) \approx -u$
+gives $\begin{bmatrix} 0 & 1\\ 3.0625 & -0.2\end{bmatrix}$ with eigenvalues
+$1.653$ and $-1.853$: one direction grows, an unstable \emph{saddle}. The
+general principle (an equilibrium is asymptotically stable when every
+eigenvalue of the linearisation has negative real part, unstable when one
+has positive real part) is made precise with the matrix exponential of
+Chapter~8.
 
-\atsection{Nudging them}
-For the pendulum physical intuition answers at once: hanging down is stable,
-standing up is not. But how would you see that from the equations alone, if
-they came from a less familiar setting?
+\begin{exercise}
+Find the eigenvalues and eigenvectors of the linearisation at $(\pi, 0)$
+when $\mu = 0$ and $g/L = 1$, and describe the motion of nearby states.
+\begin{solution}
+The matrix $\begin{bmatrix} 0 & 1\\ 1 & 0\end{bmatrix}$ has eigenvalue $1$
+with eigenvector $(1, 1)$ and $-1$ with $(1, -1)$. States along $(1, -1)$
+(tipping towards the top and slowing) approach the balance point like
+$e^{-t}$; states along $(1, 1)$ fall away like $e^{t}$. A saddle: unstable.
+\end{solution}
+\end{exercise}
 
-\atsection{How to compute stability}
-Later chapters compute this. The idea is to look at a small region around a
-fixed point and ask whether the flow squeezes it inward or stretches it
-outward. Near the origin $\sin\theta \approx \theta$ makes the system
-linear: with $g/L = 4$ and $\mu = 0.6$ its matrix is
-$\begin{bmatrix} 0 & 1 \\ -4 & -0.6 \end{bmatrix}$, whose eigenvalues
-$\lambda = -0.3 \pm 1.977\,i$ describe rotation at about $1.98$ radians per
-second with amplitude shrinking like $e^{-0.3t}$: a stable spiral.
-
-\section{The phase space of love}\label{sec:love}
+\section{A linear system: love}\label{sec:love}
 \atsection{A side step into love}
 
-On the subject of attraction and stability, a short detour.
+Phase space is not only for physics. In a light-hearted column, Strogatz
+modelled an inconsistent romance: let $x$ be your affection and $y$ theirs.
+Your affection grows when they seem interested and fades when they seem
+cold; they are drawn to you when you seem aloof and put off when you seem
+keen:
+\begin{equation}\label{eq:love}
+  \dot x = a\,y, \qquad \dot y = -b\,x, \qquad a, b > 0.
+\end{equation}
 
-\atsection{A whimsical column}
-Strogatz's line about differential equations comes from a playful newspaper
-column on modelling affection, a good reminder that the subject is not only
-about physics.
-
-\atsection{Flirting with someone}
-Suppose you have been flirting with someone and their interest seems
-maddeningly inconsistent. Then, thinking about pendulums to take your mind
-off it, you suddenly understand the dynamics.
-
-\atsection{Your rule}
-Your affection $x$ grows when your companion seems interested and shrinks
-when they seem cold: $\dot x = a\,y$, where $y$ is their affection.
-
-\atsection{Their rule}
-They do the opposite, drawn to you when you seem indifferent and put off when
-you seem too keen: $\dot y = -b\,x$.
-
-\atsection{The phase space of love}
-The phase space of $(x, y)$
-
-\atsection{An endless cycle}
-looks like the middle of the pendulum's portrait without friction: the state
-circles the origin for ever, between mutual affection and mutual coolness.
-Indeed $\frac{d}{dt}(b x^2 + a y^2) = 2bx\,ay + 2ay(-bx) = 0$, so every
-trajectory runs around an ellipse $b x^2 + a y^2 = \text{const}$.
+\begin{example}[An endless cycle]\label{ex:love}
+Differentiating the first equation and using the second,
+$\ddot x = a\dot y = -ab\,x$: a harmonic oscillator \eqref{eq:sho} with
+$\omega = \sqrt{ab}$. By Theorem~\ref{thm:sho}, starting from $(x_0, 0)$,
+\begin{equation*}
+  x = x_0\cos(\sqrt{ab}\,t), \qquad y = \dot x/a
+  = -x_0\sqrt{b/a}\,\sin(\sqrt{ab}\,t).
+\end{equation*}
+The quantity $bx^2 + ay^2$ is constant, so states go round ellipses forever
+(Figure~\ref{fig:love}). With $a = 0.5$, $b = 0.3$ each cycle takes
+$2\pi/\sqrt{0.15} \approx 16.2$ units of time.
+\end{example}
 
 \begin{figure}
   \centering
   \pview[time=1369, width=0.8]
   \caption{The phase space of love, $\dot x = ay$ and $\dot y = -bx$: from
-    every possible initial condition the state circles the origin in an
-    endless cycle.}
+    every initial condition the state circles the origin in an endless
+    cycle.}
   \label{fig:love}
 \end{figure}
 
-\atsection{A resistance term}
-If your partner's affection also slows down when they feel too attached, a
-term $-\mu y$ in $\dot y$, the model gains a friction term like the
-pendulum's, and the cycle becomes an inward spiral towards mutual
-indifference.
-
 \pgproblem{love-cycle}
 
-\atsection{Physics and love}
-Two very different laws, one from mechanics with one variable and one from
-romance with two, have the same structure, which their phase portraits make
-plain.
+If your partner's feelings also cool when they feel too strongly, their rule
+gains a term $-\mu y$: $\dot y = -bx - \mu y$. Then $\ddot x + \mu\dot x +
+ab\,x = 0$, the damped linear oscillator, and the cycle becomes an inward
+spiral towards mutual indifference; for $a = 0.5$, $b = 0.3$, $\mu = 0.2$
+the characteristic roots are $-0.1 \pm 0.374\,i$. Mechanics and romance, one
+equation with a sine and one without, have the same kind of phase portrait,
+and the methods learned for one transfer to the other.
 
-\atsection{Similar phase spaces}
-The equations differ (there is no sine in the romance model), but the phase
-spaces reveal the likeness. Methods developed for one system transfer to
-many others.
-
-\section{Computing solutions}\label{sec:euler}
+\section{Numerical solutions}\label{sec:euler}
 \atsection{How do you actually solve it?}
 
-Phase portraits give understanding. What about numbers, say the angle of the
-pendulum at time $t = 10$?
+How is $\theta(10)$ actually computed? Imitate the equation with finite time
+steps: from the current state, move for time $\Delta t$ along the arrow you
+are on (the true arrow, not the shortened one of a picture), and repeat.
 
-\atsection{Take a step along the vector}
-Simulate what nature would do, with finite time steps instead of
-infinitesimals. From the current state, take a step of $\Delta t$ times the
-field vector there:
+\begin{definition}[Euler's method]\label{def:euler}
+For $\dot{\mathbf{s}} = \vec F(\mathbf{s})$, $\mathbf{s}(0) = \mathbf{s}_0$,
+and a step $\Delta t > 0$, set
 \begin{equation}\label{eq:euler}
-  \mathbf s_{k+1} = \mathbf s_k + \Delta t\,\vec F(\mathbf s_k).
+  \mathbf{s}_{k+1} = \mathbf{s}_k + \Delta t\,\vec F(\mathbf{s}_k).
 \end{equation}
-This is \emph{Euler's method}.
-
-\atsection{The arrows are scaled down}
-Remember that the drawn arrows are shortened; each step uses the true
-vector.
-
-\atsection{Many little steps}
-Repeating the step, the final position approximates the state at time $t$,
-the sum of all the steps. With the large step $\Delta t = 0.5$ the result is
-far off: the polygon overshoots the spiral it is meant to follow.
-
-\textbf{Worked example.} With $g/L = 4$, $\mu = 0.6$, start $(\theta,
-\omega) = (2, 0)$ and $\Delta t = 0.3$: the field there is $(0, -4\sin 2) =
-(0, -3.6372)$, so $\mathbf s_1 = (2, -1.0912)$. There the field is
-$(-1.0912,\ 0.6 \cdot 1.0912 - 4\sin 2) = (-1.0912, -2.9825)$, so $\mathbf
-s_2 = (1.6727, -1.9859)$.
+Then $\mathbf{s}_k$ approximates $\mathbf{s}(k\,\Delta t)$.
+\end{definition}
 
 \begin{figure}
   \centering
@@ -788,31 +676,33 @@ s_2 = (1.6727, -1.9859)$.
   \caption{Euler's method with $\Delta t = 0.5$ from $\theta_0 = \pi/3$: each
     step follows the field vector at its start, and the polygon strays from
     the true trajectory.}
-  \label{fig:euler}
+  \label{fig:euler-big}
 \end{figure}
 
-\atsection{A smaller time step}
-The error comes from the step size. With $\Delta t = 0.01$ the polygon is
-indistinguishable from the true curve; it just needs more steps.
-
-\atsection{A thousand steps}
-Reaching $\theta(10)$ then takes $1000$ steps.
+\begin{example}[The step size matters]\label{ex:euler-pend}
+For the pendulum with $g/L = 3.0625$ and $\mu = 0.2$, from rest at
+$\theta_0 = \pi/3$, twenty steps of $\Delta t = 0.5$ end at $\theta \approx
+12.2$ at $t = 10$: the computed pendulum gained energy and went over the top
+twice, while the real one only swings with shrinking amplitude
+(Figure~\ref{fig:euler-big}). A thousand steps of $\Delta t = 0.01$ give
+$\theta(10) \approx -0.178$, against $-0.141$ from a far more precise
+computation.
+\end{example}
 
 \pgproblem{euler-oscillator}
 
+\subsection{In code}\label{sec:code}
 \atsection{Writing it in Python}
-Repeating a simple step a thousand times is exactly what computers are for.
-A short program does it: define the constants ($g = 9.8$, $L = 2$, $\mu =
-0.1$), a function returning $\ddot\theta$ from $\theta$ and $\dot\theta$ by
-\eqref{eq:pendulum}, and the initial state $\theta = \pi/3$ ($60^\circ$),
-$\dot\theta = 0$. Then loop over time steps of $\Delta t = 0.01$ from $0$ to
-$t$: each pass adds $\dot\theta\,\Delta t$ to $\theta$ and
-$\ddot\theta\,\Delta t$ to $\dot\theta$. At the end, return $\theta$. This is
-solving a differential equation \emph{numerically}.
 
-\textbf{Worked example.} Running that loop to $t = 10$ gives $\theta(10)
-\approx -0.412$. With $\Delta t = 0.0001$ it gives $-0.4245$, so the step
-$0.01$ is off by about $0.013$ radians, a little under a degree.
+A computer makes a thousand repetitions trivial. A program for
+\eqref{eq:pendulum} needs the constants ($g = 9.8$, $L = 2$, $\mu = 0.1$),
+a function returning $\ddot\theta$ from $\theta$ and $\dot\theta$, and a loop
+that at each step of $\Delta t = 0.01$ increases $\theta$ by
+$\dot\theta\,\Delta t$ and $\dot\theta$ by $\ddot\theta\,\Delta t$
+(Figure~\ref{fig:code}). From $\theta_0 = \pi/3$ at rest, the first step sets
+$\dot\theta = 0.01\cdot(-4.9\sin(\pi/3)) \approx -0.0424$, the second moves
+$\theta$ to about $1.0468$; run to $t = 10$ the loop returns
+$\theta(10) \approx -0.412$, close to the accurate $-0.424$.
 
 \begin{figure}
   \centering
@@ -822,49 +712,87 @@ $0.01$ is off by about $0.013$ radians, a little under a degree.
   \label{fig:code}
 \end{figure}
 
-\atsection{Accuracy and efficiency}
-Practical numerical methods are much more refined, balancing accuracy
-against cost; Runge--Kutta methods, for instance, sample the field several
-times per step and have errors proportional to $\Delta t^4$ instead of
-$\Delta t$. The loop above shows the core idea.
+\subsection{How accurate is Euler's method?}\label{sec:accuracy}
+
+\begin{proposition}[Local error]\label{prop:local}
+If the solution $x(t)$ of $\dot x = f(x)$ has a continuous second derivative
+with $\lvert\ddot x\rvert \le M$, one Euler step from the exact value
+$x(t)$ misses $x(t + \Delta t)$ by at most $\frac12 M\,\Delta t^2$.
+\end{proposition}
+
+\begin{proof}
+Taylor's theorem gives $x(t + \Delta t) = x(t) + \Delta t\,\dot x(t) +
+\frac12\Delta t^2\ddot x(\xi)$ for some $\xi$, and the Euler step is
+$x(t) + \Delta t\,f(x(t)) = x(t) + \Delta t\,\dot x(t)$.
+\end{proof}
+
+Reaching a fixed time $t$ takes $t/\Delta t$ steps, so the local errors add
+up to something of order $\Delta t$ (if the equation does not amplify them
+too much): Euler's method is \emph{first order}. Halving the step halves the
+error and doubles the work.
+
+\begin{example}\label{ex:euler-exp}
+For $\dot x = x$, $x(0) = 1$, each step multiplies by $1 + \Delta t$, so
+$x(1) \approx (1 + \Delta t)^{1/\Delta t}$. With $\Delta t = 0.1$ this is
+$1.1^{10} \approx 2.594$ (error $0.125$), with $\Delta t = 0.01$ it is
+$1.01^{100} \approx 2.705$ (error $0.0135$), against $e \approx 2.718$: ten
+times smaller steps, about ten times smaller error. As $\Delta t \to 0$ the
+Euler values tend to $e$, the limit that defines it.
+\end{example}
+
+\begin{proposition}[Stability of Euler's method]\label{prop:stab}
+For $\dot x = \lambda x$ with complex $\lambda$, Euler's method gives
+$x_k = (1 + \lambda\Delta t)^kx_0$. It decays to $0$ exactly when
+$\lvert 1 + \lambda\Delta t\rvert < 1$.
+\end{proposition}
+
+\begin{proof}
+Each step multiplies by $1 + \lambda\Delta t$, and
+$\lvert(1 + \lambda\Delta t)^k\rvert = \lvert 1 + \lambda\Delta t\rvert^k$
+tends to $0$ if and only if the base has modulus less than $1$.
+\end{proof}
+
+For the frictionless oscillator, $\lambda = \pm i\omega$ and
+$\lvert 1 + i\omega\Delta t\rvert = \sqrt{1 + \omega^2\Delta t^2} > 1$ for
+every step: Euler's method always spirals outward and pumps in energy, which
+is what flung the pendulum of Example~\ref{ex:euler-pend} over the top.
+Practical solvers, such as the fourth-order Runge--Kutta method (error
+proportional to $\Delta t^4$), use several samples of the field per step and
+adapt the step size.
 
 \pgproblem{euler-stability}
 
+\subsection{Exact solutions still matter}\label{sec:exact}
 \atsection{Exact solutions, when possible}
-So the lack of exact solutions does not stop us. The next chapters do find
-exact solutions where they exist, and use them to understand the many cases
-where they do not.
 
-The pattern is worth stating plainly, since it runs through the rest of the
-book. An exact solution, when one exists, is the best tool there is: it
-shows the whole family of motions at once and how each depends on the
-parameters. When none exists, the phase portrait gives the qualitative
-answer (where trajectories go, which fixed points attract), and a numerical
-method gives the quantitative one for any particular start. Most real work
-uses all three.
+Exact solutions, where they exist, remain valuable: the frictionless
+pendulum's formula (Figure~\ref{fig:exact}) gives the period for every
+amplitude, and exact solutions of simpler equations, like the harmonic
+oscillator, explain the behaviour near equilibria of the ones that cannot be
+solved. Much of this book is about the equations that can be solved exactly,
+the linear ones.
 
 \begin{figure}
   \centering
   \pview[time=1598, width=0.8]
   \caption{An exact solution when one exists: the frictionless pendulum's
-    angle written with the Jacobi amplitude function $\mathrm{am}$, its two
-    constants fixed by the initial conditions.}
-  \label{fig:exact-again}
+    angle written with the Jacobi amplitude function, its two constants
+    fixed by the initial conditions.}
+  \label{fig:exact}
 \end{figure}
 
 \section{Chaos}\label{sec:chaos}
 \atsection{It gets worse}
 
-There is a further limit.
-
-\atsection{Chaos theory}
-Chaos theory, one of the great developments of the twentieth century, shows
-that even with a solution, or with a perfect simulation, prediction can be
-limited.
-
-\atsection{Small variations}
-For some systems, tiny differences in initial conditions, of the size any
-real measurement leaves, grow into completely different trajectories.
+Even exact knowledge of the equations does not guarantee prediction. In a
+\emph{chaotic} system, trajectories starting very close together separate
+roughly like $e^{\lambda t}$ for some $\lambda > 0$, so an initial
+uncertainty of $10^{-6}$ grows to size $1$ in a time of about
+$\ln(10^6)/\lambda \approx 13.8/\lambda$, and measuring a million times
+more precisely only doubles the useful forecast. The three-body problem and
+the weather are chaotic. In a phase \emph{plane}, like the unforced
+pendulum's, chaos is impossible, since trajectories cannot cross; it needs
+at least three dimensions of state (Figure~\ref{fig:chaos}).
 
 \begin{figure}
   \centering
@@ -875,14 +803,187 @@ real measurement leaves, grow into completely different trajectories.
   \label{fig:chaos}
 \end{figure}
 
-\atsection{The three body problem, again}
-The three-body problem is one such system.
+It may seem cruel that the universe writes its laws as equations that cannot
+be solved, or whose solutions cannot predict far ahead. There is also
+comfort in it: much of the complexity around us lives in the mathematics of
+simple laws, which can be studied.
 
-\atsection{Back to the quote}
-It seems almost cruel that the language of the universe is full of riddles
-we cannot solve, or whose solutions would be useless for long-range
-prediction. But it is also reassuring: the complexity of the world can be
-captured by this mathematics, and is not hidden in a mismatch between our
-models and reality.
+\subsection{Common mistakes}\label{sec:mistakes}
+
+\begin{itemize}
+  \item \emph{Forgetting initial conditions.} A second-order equation needs
+    two, position and velocity; $y(0)$ alone does not fix the ball's flight.
+  \item \emph{Over-trusting linearisation.} $\sin\theta \approx \theta$ is
+    good at $10^\circ$ (period $0.2\%$ off) and poor at $90^\circ$ ($18\%$).
+  \item \emph{Phase space is not physical space.} A point of the pendulum's
+    phase plane is an angle and an angular velocity.
+  \item \emph{Large Euler steps.} A step comparable with the time scale of the
+    motion can give qualitatively wrong answers, such as a pendulum gaining
+    energy.
+  \item \emph{Assuming uniqueness.} Without smoothness
+    (Example~\ref{ex:nonunique}) one initial condition can have several
+    solutions.
+\end{itemize}
+
+\section{Summary}\label{sec:summary}
+
+\begin{itemize}
+  \item An ODE relates an unknown function of one variable to its
+    derivatives; its order is the highest derivative. Initial values of
+    $x, \dot x, \dots, x^{(n-1)}$ pick out one solution of a smooth $n$-th
+    order equation.
+  \item Solved exactly: $\dot x = f(t)$ by integration; $\dot x = kx$ by
+    $x_0e^{kt}$; $\ddot x = -\omega^2x$ by $A\cos\omega t + B\sin\omega t$.
+  \item The pendulum $\ddot\theta = -\mu\dot\theta - \frac{g}{L}\sin\theta$
+    has no useful closed form; linearising gives the harmonic oscillator.
+  \item Any ODE is a first-order system $\dot{\mathbf{s}} = \vec F(\mathbf{s})$,
+    a vector field on phase space whose trajectories are the solutions.
+    Equilibria are zeros of $\vec F$; their stability comes from the
+    eigenvalues of the linearisation.
+  \item Euler's method $\mathbf{s}_{k+1} = \mathbf{s}_k + \Delta t\,
+    \vec F(\mathbf{s}_k)$ has local error $O(\Delta t^2)$ and global error
+    $O(\Delta t)$.
+  \item Chaotic systems magnify small differences exponentially.
+\end{itemize}
+
+\section*{Exercises}
+
+\subsection*{Basic}
+
+\begin{exercise}
+Give the order of each equation, and say whether it is linear and whether it
+is autonomous: (a) $\dot x = t^2x$; (b) $\ddot x + \sin x = 0$;
+(c) $x^{(4)} = x$; (d) $\dot x = x(1 - x)$.
+\begin{solution}
+(a) First order, linear, not autonomous. (b) Second order, nonlinear,
+autonomous. (c) Fourth order, linear, autonomous. (d) First order, nonlinear
+(logistic), autonomous.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Solve $\ddot y = -9.8$ with $y(0) = 2$ and $\dot y(0) = 4.9$. When does the
+ball reach its highest point, and how high is it?
+\begin{solution}
+$y = 2 + 4.9t - 4.9t^2$. The top is at $\dot y = 4.9 - 9.8t = 0$, $t = 0.5$,
+where $y = 2 + 2.45 - 1.225 = 3.225$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Write $\ddot x + 3\dot x + 2x = 0$ as a first-order system, find its
+equilibrium, and verify that $x = e^{-t}$ and $x = e^{-2t}$ are solutions.
+\begin{solution}
+$\dot x = v$, $\dot v = -2x - 3v$; the equilibrium is $(0, 0)$. For
+$x = e^{rt}$: $r^2 + 3r + 2 = (r + 1)(r + 2) = 0$, so $r = -1$ and $r = -2$
+work.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Take three Euler steps of size $0.1$ for $\dot x = -2x$, $x(0) = 1$, and
+compare with $e^{-0.6}$.
+\begin{solution}
+Each step multiplies by $0.8$: $0.8$, $0.64$, $0.512$. The exact value is
+$e^{-0.6} \approx 0.549$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Conceptual}
+
+\begin{exercise}
+Explain why the period of a real pendulum is longer than $2\pi\sqrt{L/g}$,
+using only the inequality $\sin\theta < \theta$ for $0 < \theta$.
+\begin{solution}
+The restoring acceleration $\frac{g}{L}\sin\theta$ is smaller than the
+linear model's $\frac{g}{L}\theta$ at every angle away from $0$, so at each
+point of its swing the real pendulum is pulled back less strongly and moves
+more slowly. It takes longer to complete a swing, and more so for larger
+amplitudes, where the two differ more.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Can two different solutions of the pendulum system \eqref{eq:system} pass
+through the same state at the same time? At different times? Explain with
+Theorem~\ref{thm:exist}.
+\begin{solution}
+Not at the same time: the system is smooth, so the solution through a state
+at a given time is unique. At different times, yes, but then one is the
+other shifted in time: since the system is autonomous, $\mathbf{s}(t + c)$ is
+a solution whenever $\mathbf{s}(t)$ is, and both pass through the same
+state, so they are the same trajectory traversed at different moments.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+The love equations \eqref{eq:love} and the frictionless pendulum both have
+closed trajectories. What conserved quantity is responsible in each case,
+and what happens to it when a friction or resistance term is added?
+\begin{solution}
+For love, $bx^2 + ay^2$; for the pendulum, the energy
+$\frac12\omega^2 + \frac{g}{L}(1 - \cos\theta)$. A conserved quantity
+confines each trajectory to one level curve, here a closed loop. With
+friction the pendulum's energy decreases at the rate $\mu\omega^2$; with
+resistance $bx^2 + ay^2$ decreases at the rate $2a\mu y^2$. Both then
+decrease along trajectories, which spiral inward.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+A student says: ``Euler's method with $\Delta t = 0.001$ is exact enough for
+anything.'' Give two reasons this can fail.
+\begin{solution}
+For a chaotic system any error, however small, grows exponentially, so over
+long times no step size is enough. And even for tame systems a fast time
+scale (a stiff equation, such as $\dot x = -10^5x$) requires
+$\lvert 1 + \lambda\Delta t\rvert < 1$, here $\Delta t < 2\times 10^{-5}$,
+or the computed solution blows up.
+\end{solution}
+\end{exercise}
+
+\subsection*{Challenge}
+
+\begin{exercise}
+Show that $\dot x = \sqrt{\lvert x\rvert}$, $x(0) = 0$ has infinitely many
+solutions on $[0, \infty)$. Which hypothesis of Theorem~\ref{thm:exist}
+fails?
+\begin{hint}
+Try $x = 0$ for $t \le c$ and $x = (t - c)^2/4$ for $t > c$.
+\end{hint}
+\begin{solution}
+For $t > c$, $\dot x = (t - c)/2 = \sqrt{(t - c)^2/4}$, and at $t = c$ both
+pieces have value and derivative $0$, so for every $c \ge 0$ this is a
+solution. The function $\sqrt{\lvert x\rvert}$ is not differentiable at
+$x = 0$ (its slope is infinite there), so the smoothness hypothesis fails.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Apply Euler's method to the frictionless oscillator $\dot x = v$,
+$\dot v = -cx$ and show that each step multiplies the energy
+$E = \frac12v^2 + \frac{c}{2}x^2$ by exactly $1 + c\,\Delta t^2$. After
+time $t$, by roughly what factor has the energy grown?
+\begin{solution}
+$x' = x + \Delta t\,v$ and $v' = v - c\Delta t\,x$, so
+$v'^2 + cx'^2 = v^2 - 2c\Delta t\,xv + c^2\Delta t^2x^2 + cx^2 +
+2c\Delta t\,xv + c\Delta t^2v^2 = (1 + c\Delta t^2)(v^2 + cx^2)$. After
+$t/\Delta t$ steps the factor is $(1 + c\Delta t^2)^{t/\Delta t} \approx
+e^{c\,t\,\Delta t}$, close to $1$ only when $c\,t\,\Delta t$ is small.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Show that the energy $E = \frac12\omega^2 + \frac{g}{L}(1 - \cos\theta)$
+implies that a frictionless pendulum released from rest at $\theta_0$
+reaches the bottom with angular speed $2\sqrt{g/L}\,\sin(\theta_0/2)$, and
+find the smallest speed at the bottom that carries it over the top.
+\begin{solution}
+Conservation: $\frac{g}{L}(1 - \cos\theta_0) = \frac12\omega^2$, and
+$1 - \cos\theta_0 = 2\sin^2(\theta_0/2)$, so
+$\omega = 2\sqrt{g/L}\,\sin(\theta_0/2)$. Going over the top needs energy
+above $2g/L$, that is $\omega > 2\sqrt{g/L}$, the limit $\theta_0 \to \pi$.
+\end{solution}
+\end{exercise}
 
 \end{document}
