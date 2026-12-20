@@ -1,4 +1,4 @@
-//! `m.config.font_size_for_unit_height`: manimgl's font sizes.
+//! `m.config.font_size_for_unit_height`: font sizes (manimgl's by default).
 
 use pipeline_script::Runtime;
 
@@ -13,15 +13,26 @@ fn run(body: &str) -> Vec<String> {
 }
 
 #[test]
-fn manimgl_font_sizes_are_three_quarters() {
+fn default_sizes_are_manimgls() {
     let logs = run(r#"
-        local old_tex, old_text = m.Tex('x^2'):get_height(), m.Text('Word'):get_width()
-        m.config.font_size_for_unit_height = 144
         local tex, text = m.Tex('x^2'):get_height(), m.Text('Word'):get_width()
+        m.config.font_size_for_unit_height = 144
+        local gl_tex, gl_text = m.Tex('x^2'):get_height(), m.Text('Word'):get_width()
+        m.config.font_size_for_unit_height = 108
+        local big = m.Tex('x^2'):get_height()
         m.config.font_size_for_unit_height = nil
-        print(string.format('%.2f %.2f', tex / old_tex, text / old_text))
-        print(string.format('%.2f', m.Tex('x^2'):get_height() / old_tex))
+        print(string.format('%.2f %.2f %.2f', gl_tex / tex, gl_text / text, big / tex))
     "#);
-    assert_eq!(logs[0], "0.75 0.75");
-    assert_eq!(logs[1], "1.00");
+    assert_eq!(logs[0], "1.00 1.00 1.33");
+}
+
+/// Font 48 is half a unit per em: the size of the TeX measured in the
+/// 2016-2019 videos, so their 14.22-unit-wide layouts stay in the frame.
+#[test]
+fn font_48_is_half_a_unit_per_em() {
+    let logs = run(r#"
+        local t = m.Text('W')
+        print(string.format('%.3f', t:get_height() / t.text_height))
+    "#);
+    assert_eq!(logs[0], "0.501");
 }

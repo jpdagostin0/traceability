@@ -46,9 +46,9 @@ function M.GraphAxes(config)
     end
     return out
   end
-  if c.x_labeled_nums then axes.x_axis:add_numbers(labeled(c.x_labeled_nums), { font_size = 28 }) end
+  if c.x_labeled_nums then axes.x_axis:add_numbers(labeled(c.x_labeled_nums), { font_size = 36 }) end
   if c.y_labeled_nums then
-    axes.y_axis:add_numbers(labeled(c.y_labeled_nums), { font_size = 28, direction = M.LEFT })
+    axes.y_axis:add_numbers(labeled(c.y_labeled_nums), { font_size = 36, direction = M.LEFT })
   end
   if c.x_axis_label and c.x_axis_label ~= '' then
     local label = M.TexText(c.x_axis_label)

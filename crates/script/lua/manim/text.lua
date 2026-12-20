@@ -3,25 +3,26 @@
 local shared = require 'manim.shared'
 local M, I = shared.M, shared.I
 local sqrt, atan2, floor, abs, min, max, PI = math.sqrt, math.atan2, math.floor, math.abs, math.min, math.max, math.pi
-local FONT_UNIT, tovec, rgb, Mobject, class, current = I.FONT_UNIT, I.tovec, I.rgb, I.Mobject, I.class, I.current
+local tovec, rgb, Mobject, class, current = I.tovec, I.rgb, I.Mobject, I.class, I.current
 local new_mobject, touch, VMobject, vmobject = I.new_mobject, I.touch, I.VMobject, I.vmobject
 
 --- Settings shared by every mobject made after they change (manimgl's
---- `manim_config`). `font_size_for_unit_height` (nil) switches font sizes
---- from the 2015-2019 manim's (font 48 = 2/3 unit per em) to manimgl's: a
---- "0" is one unit tall at that font size (manimgl's default is 144, so the
---- 2020+ videos' text is 3/4 the size of the older videos' at the same
---- `font_size`). Set it once at the top of a scene.
+--- `manim_config`). `font_size_for_unit_height` (144, manimgl's): the font
+--- size at which a "0" is one unit tall, so font 48 is 1/2 unit per em.
+--- Measured on the videos (2016 eola, 2017 eoc, 2019 diffyq), the older
+--- manim's TeX has this size too, within ~7% (108, font 48 = 2/3 unit per
+--- em, made the ports' text 4/3 too large and wide formulas left the
+--- frame). Set it once at the top of a scene.
 M.config = M.config or {}
 
 -- The height of the ink of a "0" per em of the TeX font (Computer Modern).
 local ZERO_EM = 0.666
+-- manimgl's default `font_size_for_unit_height`.
+local UNIT_HEIGHT_FONT = 144
 
 --- World units per em per point of font size, as `M.config` says.
 local function font_unit()
-  local f = M.config.font_size_for_unit_height
-  if f then return 1 / (f * ZERO_EM) end
-  return FONT_UNIT
+  return 1 / ((M.config.font_size_for_unit_height or UNIT_HEIGHT_FONT) * ZERO_EM)
 end
 I.font_unit = font_unit
 

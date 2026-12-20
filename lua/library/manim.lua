@@ -2467,7 +2467,7 @@ function m.FourierCirclesScene(scene, opts) end
 
 ---Settings for mobjects made after they change (manimgl's `manim_config`).
 ---@class manim.Config
----@field font_size_for_unit_height? number manimgl's font sizes: a "0" is one unit tall at this size (144 in manimgl; nil keeps the 2015-2019 manim sizes, 3/4 of which manimgl's are)
+---@field font_size_for_unit_height? number The font size at which a "0" is one unit tall (nil = 144, manimgl's, which the 2015-2019 videos' TeX matches too)
 m.config = {}
 
 ---The base of every mobject, for adding methods.

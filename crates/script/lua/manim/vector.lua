@@ -63,10 +63,8 @@ M.PI, M.TAU = PI, TAU
 
 --- World units per unit of manim's stroke width.
 local STROKE_UNIT = 0.01
---- World units per em per point of font size: font size 48 is 2/3 of a unit.
-local FONT_UNIT = 1 / 72
 
-I.FONT_UNIT, I.STROKE_UNIT, I.cross, I.dot, I.norm, I.normalize = FONT_UNIT, STROKE_UNIT, cross, dot, norm, normalize
+I.STROKE_UNIT, I.cross, I.dot, I.norm, I.normalize = STROKE_UNIT, cross, dot, norm, normalize
 I.tovec, I.vec = tovec, vec
 
 --- A 3x3 table of rows from a 2x2 / 3x3 table of rows or a `mat` Matrix.

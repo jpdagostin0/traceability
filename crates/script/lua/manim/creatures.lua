@@ -320,6 +320,9 @@ function M.MoveCar(car, point, opts)
   return M.ApplyMethod(car, function(c) c:move_to(point) end, opts)
 end
 
+-- OpeningQuote's `text_size`, `\Large`.
+local QUOTE_FONT_SIZE = 48 * 1.44
+
 --- Plays 3b1b's chapter opening: `config.quote` (a list of strings joined
 --- by `quote_arg_separator`, a space; `\\` breaks lines) fades in word
 --- group by word group, `highlighted_quote_terms` coloured, then the
@@ -327,15 +330,16 @@ end
 function M.play_opening_quote(scene, config)
   local parts = {}
   for _, s in ipairs(config.quote) do parts[#parts + 1] = s end
-  parts[#parts + 1] = { arg_separator = config.quote_arg_separator or ' ', font_size = config.font_size or 40 }
+  local size = config.font_size or QUOTE_FONT_SIZE
+  parts[#parts + 1] = { arg_separator = config.quote_arg_separator or ' ', font_size = size }
   local quote = M.TexText(unpack(parts))
   for term, color in pairs(config.highlighted_quote_terms or {}) do
     quote:set_color_by_tex(term, color)
   end
+  quote:to_edge(M.UP, 1)
   if quote:get_width() > M.FRAME_WIDTH - 1 then quote:set_width(M.FRAME_WIDTH - 1) end
-  quote:to_edge(M.UP)
-  local author = M.TexText('-' .. config.author, { color = M.YELLOW, font_size = 40 })
-  author:next_to(quote, M.DOWN, M.MED_LARGE_BUFF)
+  local author = M.TexText('-' .. config.author, { color = M.YELLOW, font_size = size })
+  author:next_to(quote, M.DOWN, 1)
   scene:play(M.FadeIn(quote, { lag_ratio = 0.5, rate_func = M.linear, run_time = config.run_time or 5 }))
   scene:wait(2)
   scene:play(M.Write(author, { run_time = 3 }))
