@@ -1,28 +1,142 @@
 WEBVTT
 
-00:00.300 --> 00:03.500
-The Laplace transform of the constant one.
+00:00.000 --> 00:07.647
+What you're looking at, a somewhat complicated diagram that you and I are going to build up in this video, is a visualization unpacking the meaning
 
-00:03.600 --> 00:07.600
-The gold arrow turns and shrinks over time.
+00:07.647 --> 00:11.600
+behind one of the most powerful tools used to study differential equations.
 
-00:07.700 --> 00:10.800
-Added tip to tail, they spiral in.
+00:12.280 --> 00:14.460
+It's known as the Laplace transform.
 
-00:10.900 --> 00:13.800
-The teal path lands on one over s.
+00:18.640 --> 00:26.023
+This is one of those tools where, as a student, you can learn how to use it to solve equations, and yet be left completely in the dark about what it's actually doing.
 
-00:14.000 --> 00:17.000
-Now graph its size over the s plane.
+00:26.860 --> 00:31.920
+Think about learning how to drive a car versus learning how an internal combustion engine works.
 
-00:17.100 --> 00:21.000
-For e to the minus t, one spike at minus one.
+00:32.759 --> 00:38.380
+Both are worthy pursuits, one is not necessarily better than the other, and in fact driving is probably more practical.
 
-00:21.200 --> 00:26.400
-For cosine of two t, two spikes, at plus and minus two i.
+00:39.100 --> 00:45.000
+But there is something deeply satisfying about popping open the hood and understanding the mechanism inside.
 
-00:27.200 --> 00:31.000
-The transform is linear: the sum has all three spikes.
+00:45.860 --> 00:53.720
+Similarly, our main goal with this video is to pop the hood and show you some of the beautiful math that awaits us inside this object.
 
-00:32.800 --> 00:37.400
-From above, the poles show the exponents hiding in f.
+00:54.200 --> 00:59.580
+And strictly speaking, a lot of what I want to show is not necessary if your only goal is to solve equations.
+
+01:00.200 --> 01:06.668
+That said, for the differential equation students among you, I think the content here should make the stuff you have to memorize a lot more
+
+01:06.668 --> 01:14.114
+memorable, and after dissecting this machine, studying it piece by piece, you and I will take everything for a test drive and see what it looks like to solve a
+
+01:14.114 --> 01:16.580
+concrete and very interesting differential equation.
+
+01:17.120 --> 01:23.840
+Now before I just plop down the definition on the screen, let's talk about what problem the Laplace transform is trying to solve.
+
+01:24.580 --> 01:29.860
+We set up a lot of this in the previous chapter, and there are two primary ideas worth restating here.
+
+01:30.240 --> 01:41.100
+Number one, you need to understand exponential functions, and I'm always going to be writing these as e (st) t represents time, and then s is a number.
+
+01:41.340 --> 01:49.680
+It determines what specific exponential we're talking about, but very importantly for this topic, we're going to give s the freedom to take on complex number values.
+
+01:50.100 --> 02:00.000
+We covered this much more thoroughly in the previous chapter, but the quick summary is that if s has an imaginary part, the output of your function rotates in the complex plane as time ticks forward.
+
+02:01.260 --> 02:11.920
+When the real part of s is negative, the magnitude is decaying towards zero over time, but if it happens to be positive, that would mean the magnitude grows, namely growing exponentially.
+
+02:12.640 --> 02:21.420
+If any of that feels shaky or if you want to understand why it's true, do watch the previous chapter, but from this point forward, I'm assuming everybody is comfortable with this notion.
+
+02:22.440 --> 02:23.880
+Why do we care, though?
+
+02:24.020 --> 02:25.680
+Why the hubbub about these functions?
+
+02:26.320 --> 02:35.500
+Well, it's because of the second thing you need to know, which is that a lot of functions, especially those arising in physics, can be expressed as combinations of exponential pieces.
+
+02:36.420 --> 02:42.000
+There's one very friendly example that's going to be helpful to return to repeatedly throughout this lesson, the cosine of t.
+
+02:42.720 --> 02:48.840
+This undulating function can be broken up as a sum of two purely imaginary exponentials.
+
+02:49.340 --> 02:58.022
+Basically, if you take e (it), that gives you rotation counterclockwise, and e (-it) rotates the other way, so when you add these two together,
+
+02:58.022 --> 03:09.800
+perhaps imagining adding two rotating vectors tip to tail, the imaginary parts cancel each other out, and what you're left with is something whose output remains locked to the real number line,
+
+03:09.800 --> 03:11.000
+oscillating back and forth.
+
+03:11.500 --> 03:21.360
+Now as it stands, this sum goes between negative two and positive two, but a cosine only goes between negative one and one, so finally you multiply everything by one half.
+
+03:23.040 --> 03:27.080
+More complicated functions might break down into more exponential pieces.
+
+03:27.440 --> 03:35.186
+For example, later in this lesson, you and I are going to dig into something called the driven harmonic oscillator, which is basically a mass on a spring
+
+03:35.186 --> 03:39.540
+that's influenced by some external force, in our case, one that oscillates over time.
+
+03:39.540 --> 03:46.680
+As a spoiler, the solution to the equation describing that ends up looking like a sum of four exponential pieces.
+
+03:47.200 --> 03:56.560
+Two of those pieces oscillate and decay in a way that matches the natural resonant frequency of the spring, and then the other two oscillate in a way that matches the external force.
+
+03:57.040 --> 04:05.413
+So for cases like this and many others, what we would like is some sort of tool, some sort of mathematical machine where you can pump in a function,
+
+04:05.413 --> 04:14.860
+or even a differential equation describing that function, and that machine will somehow reveal for us what specific exponential pieces that function breaks down into.
+
+04:15.260 --> 04:21.000
+That is, it exposes what these values s in the exponent all are, as well as what the corresponding coefficients are.
+
+04:21.940 --> 04:25.920
+Now you might be wondering why exponential pieces, why not focus on something else.
+
+04:26.260 --> 04:35.000
+The short answer is that for these functions, when you take a derivative, it looks precisely the same as multiplying by some number, namely s.
+
+04:35.100 --> 04:45.598
+What you'll see by the end is how this means that same machine that lets us dissect functions into exponential pieces also allows us to turn differential equations into
+
+04:45.598 --> 04:51.660
+algebra, essentially because everywhere you see a derivative, it turns into multiplication by s.
+
+04:53.320 --> 05:03.219
+Now in a context like this one where we are so focused on complex-valued exponentials, engineers have a special name for this complex plane that I'm depicting on the left,
+
+05:03.219 --> 05:07.000
+representing all possible values for that term s in the exponent.
+
+05:07.440 --> 05:09.880
+They call it, well, the s-plane.
+
+05:10.560 --> 05:19.900
+A helpful mental image is to think of each individual point on the s-plane as encoding the entire exponential function e (st).
+
+05:20.360 --> 05:29.480
+For this picture, the graphs I'm showing only depict the real component of the output, but keep in mind, each point is representing the full complex-valued function.
+
+05:29.980 --> 05:31.720
+These graphs are enough for intuition though.
+
+05:31.720 --> 05:41.520
+You'll notice how bigger imaginary parts correspond to faster oscillation, and then as your eyes scan from left to right, the real part reflects either decay or growth.
