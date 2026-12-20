@@ -22,12 +22,13 @@ for _, part in ipairs({
   '16-breaking-second-order', '17-show-pendulum-phase-flow', '18-show-high-velocity-case',
   '19-tweak-mu', '20-from-ode-to-vector-field', '21-three-bodies', '22-write-phase-space',
   '23-gleick-quote', '24-spectrum-of-starting-states', '25-ask-about-stability', '26-love-example',
-  '27-love-phase-space', '28-compare-physics-to-love',
+  '27-love-phase-space', '28-compare-physics-to-love', '29-take-many-tiny-steps',
+  '30-write-ode-solving-code', '31-it-gets-worse', '32-revisit-quote',
 }) do
   require('parts.' .. part)(scene)
 end
 
--- Partial port: the video continues past here.
-scene:sync(1377)
+-- The narration ends at 26:55; the Patreon thanks and end screen are not ported.
+scene:sync(1615)
 
 scene:install()

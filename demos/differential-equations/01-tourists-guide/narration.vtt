@@ -560,3 +560,105 @@ Most notably, even though the equations are different, for example there's no si
 
 23:35.730 --> 23:43.550
 In other words, you're not just studying a pendulum right now, the tactics you develop to study one case have a tendency to transfer to many others.
+
+23:45.950 --> 23:52.650
+Okay, so phase diagrams are a nice way to build understanding, but what about actually computing the answer to our equation?
+
+23:53.610 --> 24:02.210
+One way to do this is to essentially simulate what the universe would do, but using finite time steps instead of the infinitesimals and limits defining calculus.
+
+24:02.930 --> 24:11.350
+The basic idea is that if you're at some point in this phase diagram, take a step based on the vector you're sitting on for a small time step, delta t.
+
+24:11.350 --> 24:15.490
+Specifically, take a step equal to delta t times that vector.
+
+24:16.350 --> 24:22.250
+As a reminder, in drawing these vector fields, the magnitude for each vector has been artificially scaled down to prevent clutter.
+
+24:23.410 --> 24:31.850
+When you do this repeatedly, your final location will be an approximation of theta t, where t is the sum of all those time steps.
+
+24:32.830 --> 24:40.270
+If you think about what's being shown right now, though, and what that would imply for the pendulum's movement, you'd probably agree that this is grossly inaccurate.
+
+24:40.710 --> 24:45.210
+But that's only because the time step delta t of 0.5 is way too big.
+
+24:45.710 --> 24:53.500
+If we turned it down, say to 0.01, you can get a much more accurate approximation, it just takes more repeated steps is all.
+
+24:54.370 --> 24:59.070
+In this case, computing theta of 10 requires 1000 little steps.
+
+24:59.850 --> 25:07.500
+Luckily, we live in a world with computers, so repeating a simple task 1000 times is as simple as articulating that task with a programming language.
+
+25:08.090 --> 25:13.150
+In fact, let's finish things off by writing a little python program that computes theta of t for us.
+
+25:13.770 --> 25:21.770
+What it has to do is make use of the differential equation, which returns the second derivative of theta as a function of theta and theta dot.
+
+25:22.730 --> 25:28.450
+You start off by defining two variables, theta and theta dot, each in terms of some initial conditions.
+
+25:29.090 --> 25:34.890
+In this case I'll have theta start at pi thirds, which is 60 degrees, and theta dot start at 0.
+
+25:35.550 --> 25:46.210
+Next, write a loop that corresponds to taking many little time steps between 0 and time t, each of size delta t, which I'm setting here to be 0.01.
+
+25:47.070 --> 25:55.030
+In each step of this loop, increase theta by theta dot times delta t, and increase theta dot by theta double dot times delta t,
+
+25:55.030 --> 25:59.730
+where theta double dot can be computed based on the differential equation.
+
+26:00.410 --> 26:04.150
+After all these little time steps, simply return the value of theta.
+
+26:05.190 --> 26:07.910
+This is called solving a differential equation numerically.
+
+26:08.550 --> 26:17.150
+Numerical methods can get way more sophisticated and intricate than this to better balance the tradeoff between accuracy and efficiency, but this loop gives the basic idea.
+
+26:19.030 --> 26:26.950
+So even though it sucks that we can't always find exact solutions, there are still meaningful ways to study differential equations in the face of this inability.
+
+26:27.290 --> 26:35.856
+In the following videos, we'll look at several methods for finding exact solutions when it's possible, but one theme I'd like to focus on is how these
+
+26:35.856 --> 26:40.310
+exact solutions can also help us to study the more general, unsolvable cases.
+
+26:41.487 --> 26:43.000
+But it gets worse.
+
+26:43.690 --> 26:51.149
+Just as there's a limit to how far exact analytic solutions can get us, one of the great fields to have emerged in the last century, chaos theory,
+
+26:51.149 --> 26:57.330
+has exposed that there are further limits on how well we can use these systems for prediction with or without solutions.
+
+26:58.210 --> 27:09.010
+Specifically, we know that for some systems, small variations to the initial conditions, say the kind due to necessarily imperfect measurements, result in wildly different trajectories.
+
+27:09.530 --> 27:12.000
+We've even built some good understanding for why this happens.
+
+27:12.830 --> 27:17.000
+The three-body problem, for example, is known to have seeds of chaos within it.
+
+27:17.930 --> 27:25.500
+So looking back at the quote from earlier, it seems almost cruel of the universe to fill its language with riddles that we either can't solve,
+
+27:25.500 --> 27:30.031
+or where we know that any solution would be useless for long-term prediction anyway.
+
+27:30.544 --> 27:34.479
+It is cruel, but then again it should also be reassuring.
+
+27:35.184 --> 27:44.400
+It gives some hope that the complexity we see in the world around us can be studied somewhere in this math, and that it's not hidden away in the mismatch between model and reality.
