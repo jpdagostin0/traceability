@@ -92,7 +92,8 @@ vertical lines into circles.
 Linear algebra restricts itself to transformations that are far easier to
 understand. Geometrically they have two properties:
 \begin{itemize}
-  \item every line remains a line (nothing is curved), and
+  \item every line remains a line (nothing is curved; a transformation that
+    squashes the plane may collapse a line to a single point), and
   \item the origin remains fixed.
 \end{itemize}
 The map $(x, y)\mapsto(x + \cos y,\ y + \sin x)$ fails the first test:
@@ -229,9 +230,8 @@ $\vec v = (-1, 2) = -\hat\imath + 2\hat\jmath$. Then
   T(\vec v) = -1\begin{bmatrix} 1 \\ -2 \end{bmatrix} + 2\begin{bmatrix} 3 \\ 0 \end{bmatrix}
   = \begin{bmatrix} 5 \\ 2 \end{bmatrix},
 \end{equation*}
-which is where $\vec v$ lands when the transformation is played
-(Figure~\ref{fig:follow}): watching the motion is not needed to know it. In
-general this $T$ sends $(x, y)$ to $x(1, -2) + y(3, 0) = (x + 3y,\ -2x)$; for
+which is where $\vec v$ lands in Figure~\ref{fig:follow}; the motion itself
+is not needed to find it. In general this $T$ sends $(x, y)$ to $x(1, -2) + y(3, 0) = (x + 3y,\ -2x)$; for
 instance $(2, 1)\mapsto(5, -4)$.
 \end{example}
 
