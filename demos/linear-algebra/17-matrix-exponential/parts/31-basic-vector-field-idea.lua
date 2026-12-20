@@ -173,7 +173,4 @@ return function(scene)
   scene:section('The flow is e to the Mt', { source = 1398 })
   scene:play(m.ChangeValue(time_tracker, 3, { run_time = 6, rate_func = m.linear }))
   scene:wait(4)
-  scene:play(m.ChangeValue(time_tracker, 0, { run_time = 2 }))
-  scene:play(m.ChangeValue(time_tracker, 3, { run_time = 6, rate_func = m.linear }))
-  scene:wait(2)
 end
