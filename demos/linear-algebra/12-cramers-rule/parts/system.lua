@@ -107,6 +107,8 @@ function S.from_system_to_matrix(st)
   local system_in_lines = st.system
   local matrix_system = C.LinearSystem(st.matrix, st.output_vect, { height = 2 })
   matrix_system:center()
+  -- Three rows of equations reach lower: keep the matrix form clear of them.
+  if #st.matrix > 2 then matrix_system:shift(m.DOWN * 1.2) end
   st.matrix_system = matrix_system
 
   local corner_rect = m.SurroundingRectangle(matrix_system, { buff = m.MED_SMALL_BUFF })

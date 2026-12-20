@@ -8,10 +8,11 @@ local m = require 'manim'
 local C = require 'parts.common'
 local A = require 'parts.areas'
 
-return function(scene)
+return function(scene, ctx)
   scene:section('The same for x', { source = 565 })
   local st = A.fast_forward(scene, 1, { scales = 576 })
   A.transform_space(st)
   scene:section('Solve for x', { source = 593 })
   A.solve_for_coord(st)
+  ctx.areas = st
 end
