@@ -97,7 +97,7 @@ which is $0$ only if every $v_i$ is $0$.
 Positivity lets the dot product measure length.
 
 \begin{definition}[Length, unit vector]\label{def:length}
-The \emph{length} (or \emph{norm}) of $\vec v$ is
+As in Chapter~1, the \emph{length} (or \emph{norm}) of $\vec v$ is
 $\|\vec v\| = \sqrt{\vec v\cdot\vec v} = \sqrt{v_1^2 + \dots + v_n^2}$. A
 \emph{unit vector} is a vector of length $1$. For $\vec v \ne \vec 0$, the
 vector $\hat v = \vec v/\|\vec v\|$ is the unit vector in the direction of
@@ -451,8 +451,8 @@ vectors perpendicular to $(2, 7)$.
 Forget for a moment the connection between dot products and projection, and
 build a functional from geometry alone. Lay a copy of the number line through
 the origin of the plane at some angle, and let $\hat u$ be the unit vector
-pointing to its number $1$ (Figure~\ref{fig:uhat}). In the scene the line is
-tilted by $30^\circ$, so $\hat u = (\cos 30^\circ, \sin 30^\circ) \approx
+pointing to its number $1$ (Figure~\ref{fig:uhat}). In the figures the line
+is tilted by $30^\circ$, so $\hat u = (\cos 30^\circ, \sin 30^\circ) \approx
 (0.866, 0.5)$. Define $P\colon\mathbb{R}^2\to\mathbb{R}$: project a vector
 perpendicularly onto the line and read off the number where it lands.
 
@@ -475,9 +475,9 @@ lie on top of the line.
 The matrix of $P$ is $\begin{bmatrix} P(\hat\imath) & P(\hat\jmath)\end{bmatrix}$.
 Where does $\hat\imath$ land? Both $\hat\imath$ and $\hat u$ are unit vectors,
 so the line bisecting the angle between them is a mirror that swaps them and
-swaps the $x$ axis with the tilted line. Projecting $\hat\imath$ onto the
+swaps the $x$-axis with the tilted line. Projecting $\hat\imath$ onto the
 tilted line is therefore the mirror image of projecting $\hat u$ onto the
-$x$ axis, and the latter just reads off the first coordinate $u_x$. So
+$x$-axis, and the latter just reads off the first coordinate $u_x$. So
 $P(\hat\imath) = u_x$ (Figure~\ref{fig:basis}), and the same argument gives
 $P(\hat\jmath) = u_y$.
 
@@ -611,6 +611,33 @@ surprising. Here the two kinds are vectors and linear functionals. Graph
 theory, projective geometry and optimisation have dualities of their own.
 \end{remark}
 
+\section{Applications}\label{sec:applications}
+
+\paragraph{Work.} A constant force $\vec F$ moving an object along a
+displacement $\vec d$ does work $W = \vec F\cdot\vec d$: only the component of
+the force along the motion counts. A force of $(3, 4)$~N pushing a box
+$(5, 0)$~m along the floor does $15$~J of work; the vertical $4$~N does none.
+
+\paragraph{Lines and planes.} The line $ax + by = c$ is the set of points
+whose dot product with $\vec n = (a, b)$ is $c$, so $\vec n$ is perpendicular
+to it: the level sets of the functional $\vec w\mapsto\vec n\cdot\vec w$ are
+parallel lines (planes, in $\mathbb{R}^3$). The distance from a point
+$\vec p$ to the line is $|\vec n\cdot\vec p - c|/\|\vec n\|$.
+
+\paragraph{Similarity.} In data analysis, two lists of measurements are
+compared by the cosine of the angle between them,
+$\vec v\cdot\vec w/(\|\vec v\|\,\|\vec w\|)$, which ignores overall scale. It
+is $1$ for lists that are positive multiples of each other and $0$ for
+orthogonal ones.
+
+\paragraph{Gradients.} For a differentiable function $f$ of several
+variables, the best linear approximation to the change of $f$ near a point is
+a linear functional of the displacement; its dual vector is the
+\emph{gradient} $\nabla f$, and $df \approx \nabla f\cdot d\vec x$. That is why
+the gradient points in the direction of steepest increase: Cauchy--Schwarz
+says $\nabla f\cdot\hat u$ is largest when the unit vector $\hat u$ points along
+$\nabla f$.
+
 \section{Summary}\label{sec:summary}
 \atsection{To sum up: projections}
 
@@ -630,32 +657,6 @@ theory, projective geometry and optimisation have dualities of their own.
   \item A vector can be thought of as an arrow or as the functional it
     encodes; sometimes the second reading is the important one.
 \end{itemize}
-
-\section{Applications}\label{sec:applications}
-
-\paragraph{Work.} A constant force $\vec F$ moving an object along a
-displacement $\vec d$ does work $W = \vec F\cdot\vec d$: only the component of
-the force along the motion counts. A force of $(3, 4)$~N pushing a box
-$(5, 0)$~m along the floor does $15$~J of work; the vertical $4$~N does none.
-
-\paragraph{Lines and planes.} The line $ax + by = c$ is the set of points
-whose dot product with $\vec n = (a, b)$ is $c$, so $\vec n$ is perpendicular
-to it: the level sets of the functional $\vec w\mapsto\vec n\cdot\vec w$ are
-parallel lines (planes, in $\mathbb{R}^3$). The distance from a point
-$\vec p$ to the line is $|\vec n\cdot\vec p - c|/\|\vec n\|$.
-
-\paragraph{Similarity.} In data analysis, two lists of measurements are
-compared by the cosine of the angle between them,
-$\vec v\cdot\vec w/(\|\vec v\|\,\|\vec w\|)$, which ignores overall scale. It
-is $1$ for proportional lists and $0$ for lists with nothing in common.
-
-\paragraph{Gradients.} For a differentiable function $f$ of several
-variables, the best linear approximation to the change of $f$ near a point is
-a linear functional of the displacement; its dual vector is the
-\emph{gradient} $\nabla f$, and $df \approx \nabla f\cdot d\vec x$. That is why
-the gradient points in the direction of steepest increase: Cauchy--Schwarz
-says $\nabla f\cdot\hat u$ is largest when the unit vector $\hat u$ points along
-$\nabla f$.
 
 \section{Looking ahead}\label{sec:ahead}
 \atsection{Next video: cross products}
