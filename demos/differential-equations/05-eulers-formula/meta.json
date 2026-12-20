@@ -3,7 +3,7 @@
   "series": "differential-equations",
   "order": 5,
   "summary": "Exponentials are the functions whose rate of change is proportional to their value. Read as motion, e^{it} circles at unit speed, and the roots of m s² + μ s + k = 0 tell a spring how fast to oscillate and decay.",
-  "description": "A point in the complex plane grows along the real axis, then circles with velocity at right angles to its position; time lifts the circle into a helix; a spring oscillates while two roots slide in the s-plane.",
+  "description": "A port of the video: e^{st} as motion whose velocity is s times its position, from e^t on a number line to e^{it} on the unit circle; the s-plane; a mass on a spring solved by guessing e^{st}; a Laplace transform preview.",
   "level": "intermediate",
   "sources": [
     {
@@ -17,6 +17,10 @@
     {
       "file": "_2025/laplace/prequel_equations.py",
       "url": "https://github.com/3b1b/videos/blob/master/_2025/laplace/prequel_equations.py"
+    },
+    {
+      "file": "_2019/diffyq/part5/staging.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part5/staging.py"
     }
   ],
   "video": {
@@ -24,6 +28,7 @@
     "url": "https://www.youtube.com/watch?v=-j8PzkZ70Lg"
   },
   "thumbnail": {
-    "time": 12
-  }
+    "time": 545
+  },
+  "narration": "video"
 }
