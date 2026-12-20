@@ -179,8 +179,9 @@ return function(scene)
   local equals_dx = m.Tex('=', 'dx')
   equals_dx:scale(0.9)
   equals_dx[2]:set_color(m.GREEN)
-  -- Opaque: the plane's y tick "2" sits right under the "=".
-  equals_dx = backed(equals_dx, { fill_opacity = 1 })
+  -- Opaque and reaching back over the gap to the left side: the plane's
+  -- y tick "2" sits right there.
+  equals_dx = backed(equals_dx, { fill_opacity = 1, buff = m.SMALL_BUFF })
   equals_dx:next_to(lhs_derivative, m.RIGHT, m.SMALL_BUFF)
   local circle = m.Circle({ color = m.GREEN })
   circle:replace(rhs)
