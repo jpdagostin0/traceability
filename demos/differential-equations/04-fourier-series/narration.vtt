@@ -440,3 +440,102 @@ Normally, since I'm framing this all in terms of averages, you would divide the 
 
 17:41.870 --> 17:43.160
 average are the same thing.
+
+17:43.800 --> 17:47.740
+There's a very nice way to think about why this integral would pull out c0.
+
+17:48.540 --> 17:57.760
+Remember, we want to think of this function as a sum of rotating vectors, so consider this integral, this continuous average, as being applied to that whole sum.
+
+17:58.620 --> 18:03.740
+The average of a sum like this is the same as the sum over the averages of each part.
+
+18:07.240 --> 18:10.400
+You can read this move as a sort of subtle shift in perspective.
+
+18:10.680 --> 18:18.528
+Rather than looking at the sum of all the vectors at each point in time and taking the average value they sweep out, look at the average of an
+
+18:18.528 --> 18:22.700
+individual vector as t goes from 0 to 1, and then add up all these averages.
+
+18:23.640 --> 18:31.960
+But each of these vectors just makes a whole number of rotations around 0, so its average value as t ranges from 0 to 1 will be 0.
+
+18:32.500 --> 18:34.600
+The only exception is the constant term.
+
+18:35.100 --> 18:42.000
+Since it stays static and doesn't rotate, its average value is just whatever number it happened to start on, which is c0.
+
+18:42.760 --> 18:48.660
+So doing this average over the whole function is a sort of clever way to kill all the terms that aren't c0.
+
+18:49.200 --> 18:50.720
+But here's the actual clever part.
+
+18:51.020 --> 18:56.960
+Let's say you wanted to compute a different term, like c2, sitting in front of the vector rotating two cycles per second.
+
+18:57.580 --> 19:06.600
+The trick is to first multiply f of t by something that makes that vector hold still, sort of the mathematical equivalent of giving a smartphone to an overactive child.
+
+19:07.420 --> 19:15.660
+Specifically, if you multiply the whole function by e to the negative 2 times 2 pi i times t, think about what happens to each term.
+
+19:17.800 --> 19:26.480
+Since multiplying exponentials results in adding what's in the exponent, the frequency term in each of our exponents gets shifted down by 2.
+
+19:30.820 --> 19:37.880
+So now, as we do our averages of each term, that c-1 vector spins around negative 3 times with an average of 0.
+
+19:38.720 --> 19:46.140
+The c0 vector, previously constant, now rotates twice as t ranges from 0 to 1, so its average is also 0.
+
+19:47.680 --> 19:54.900
+And likewise, all vectors other than the c2 term make some whole number of rotations, meaning they average out to be 0.
+
+19:56.440 --> 20:02.840
+So taking the average of this modified function is a clever way to kill all the terms other than c2.
+
+20:03.520 --> 20:11.160
+And of course, there's nothing special about the number 2 here, you could replace it with any other n, and you have a general formula for cn, which is what we're looking for.
+
+20:11.820 --> 20:21.394
+Out of context, this expression might look complicated, but remember, you can read it as first modifying our function, our 2d drawing, so as to make the nth little vector hold still,
+
+20:21.394 --> 20:26.940
+and then performing an average which kills all the moving vectors and leaves you only with the still part.
+
+20:27.620 --> 20:28.336
+Isn't that crazy?
+
+20:28.660 --> 20:37.040
+All of the complexity in these decompositions you're seeing of drawings into sums of many rotating vectors is entirely captured in this little expression.
+
+20:37.700 --> 20:41.980
+So when I'm rendering these animations, that's exactly what I'm having the computer do.
+
+20:42.440 --> 20:50.220
+It treats the path like a complex function, and for a certain range of values n, it computes this integral to find the coefficient c of n.
+
+20:52.240 --> 20:58.968
+For those of you curious about where the data for a path itself comes from, I'm going the easy route and just having the program read in an SVG,
+
+20:58.968 --> 21:03.980
+which is a file format that defines the image in terms of mathematical curves rather than with pixel values.
+
+21:04.440 --> 21:10.120
+So the mapping f of t from a time parameter to points in space basically comes predefined.
+
+21:11.700 --> 21:18.640
+In what's shown right now, I'm using 101 rotating vectors, computing the values of n from negative 50 up to 50.
+
+21:19.280 --> 21:27.813
+In practice, each of these integrals is computed numerically, basically meaning it chops up the unit interval into many small pieces of size delta t,
+
+21:27.813 --> 21:33.900
+and then adds up this value, f of t times e to the negative n 2 pi i t times delta t, for each one of them.
+
+21:34.440 --> 21:39.140
+There are fancier methods for more efficient numerical integration, but this gives the basic idea.
