@@ -1719,6 +1719,50 @@ function m.ShowCreationThenDestruction(mob, opts) end
 ---@param opts? manim.AnimationOpts|{ time_width?: number }
 ---@return manim.Animation
 function m.ShowPassingFlash(mob, opts) end
+---Fades in without moving (manim's VFadeIn).
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.VFadeIn(mob, opts) end
+---Fades out without moving and removes the mobject.
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.VFadeOut(mob, opts) end
+---Fades in and back out (there_and_back), then removes the mobject.
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.VFadeInThenOut(mob, opts) end
+---manim's VShowPassingFlash (the same as ShowPassingFlash).
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts|{ time_width?: number }
+---@return manim.Animation
+function m.VShowPassingFlash(mob, opts) end
+---A flash passing once around a surrounding rectangle (YELLOW, 1 s).
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts|{ buff?: number, color?: manim.Color, stroke_width?: number, time_width?: number }
+---@return manim.Animation
+function m.FlashAround(mob, opts) end
+---A flash passing along a line under the mobject (YELLOW, 1 s).
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts|{ buff?: number, color?: manim.Color, stroke_width?: number, time_width?: number }
+---@return manim.Animation
+function m.FlashUnder(mob, opts) end
+---Draws the mobject, then fades it out and removes it (2 s).
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.ShowCreationThenFadeOut(mob, opts) end
+---An X of two red lines over the mobject's bounding box.
+---@param mob manim.Mobject
+---@param opts? { stroke_color?: manim.Color, color?: manim.Color, stroke_width?: number|number[] }
+---@return manim.Mobject
+function m.Cross(mob, opts) end
+---A black veil (opacity 0.7) covering the frame `scale` (3) times over.
+---@param opts? { fill_color?: manim.Color, fill_opacity?: number, scale?: number }
+---@return manim.Mobject
+function m.FullScreenFadeRectangle(opts) end
 ---@param opts? { width?: number, color?: manim.Color }
 ---@return manim.Mobject
 function m.VideoIcon(opts) end

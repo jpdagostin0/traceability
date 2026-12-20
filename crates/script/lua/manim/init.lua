@@ -21,6 +21,7 @@ for _, part in ipairs({
   'three_d', 'graph', 'animation', 'draw', 'scene', 'zoomed', 'vector_scene', 'transformation',
   'creatures', 'graph_scene', 'bubbles', 'props', 'frame', 'layout', 'clock', 'speedometer', 'solids',
   'show_creation_then_destruction', 'title', 'teacher_holds_up', 'det_text', 'blob',
+  'v_fade', 'flash_around', 'show_creation_then_fade_out', 'cross', 'full_screen_fade_rectangle',
 }) do
   require('manim.' .. part)
 end
