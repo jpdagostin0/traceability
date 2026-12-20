@@ -2086,6 +2086,17 @@ function ThetaVsTAxes:get_live_drawn_graph(pendulum, t0, opts) end
 ---@param opts? { x_max?: number, y_max?: number, y_min?: number, x_unit?: number, y_unit?: number, x_step?: number, number_step?: number }
 ---@return manim.ThetaVsTAxes
 function m.ThetaVsTAxes(opts) end
+---Lines following `func` from a grid of starts (manim's StreamLines); each keeps `line_points`.
+---@param func fun(p: manim.Vec): manim.Point
+---@param opts? { x_min?: number, x_max?: number, y_min?: number, y_max?: number, delta_x?: number, delta_y?: number, virtual_time?: number, n_anchors?: integer, colors?: manim.Color[], min_magnitude?: number, max_magnitude?: number, stroke_width?: number, min_length?: number }
+---@return manim.Mobject
+function m.StreamLines(func, opts) end
+---Passing flashes along every line from scene time `t0` (AnimatedStreamLines); a redrawn mobject.
+---@param lines manim.Mobject
+---@param t0 number
+---@param opts? { run_time?: number, time_width?: number, stroke_width?: number, n_segments?: integer }
+---@return manim.Mobject
+function m.AnimatedStreamLines(lines, t0, opts) end
 ---The damped pendulum field (theta, omega) -> (omega, -sqrt(g/L) sin theta - mu omega).
 ---@param point manim.Point
 ---@param mu? number
