@@ -144,6 +144,10 @@ docs *args:
 narrate scene captions *args:
     cargo run -q --release -p pipeline-script --example narrate -- {{scene}} {{captions}} {{args}}
 
+# Lines a chapter's text up with its scene: sections, anchors, figures, questions, unplaced problems and uncovered sections. `just chapter-check calculus/01-essence-of-calculus`
+chapter-check chapter:
+    cargo run -q --release -p pipeline-script --example chapter_check -- {{chapter}}
+
 # Installs the web dependencies.
 npm:
     cd web && npm ci
