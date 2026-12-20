@@ -1,5 +1,6 @@
 //! Layout helpers: shift_onto_screen, space_out_submobjects, add_to_back,
-//! the unit interval and GraphScene ticks from x_leftmost_tick.
+//! arrange_in_grid, the unit interval and GraphScene ticks from
+//! x_leftmost_tick.
 
 use pipeline_script::Runtime;
 
@@ -56,4 +57,20 @@ fn shift_onto_screen_and_space_out() {
     assert_eq!(logs[0], "6.11 -3.00");
     assert_eq!(logs[1], "0");
     assert_eq!(logs[2], "1.00 -1.00 3.00");
+}
+
+#[test]
+fn grid_fills_columns_on_an_edge() {
+    let logs = run(r#"
+        local a, b = m.Square({ side_length = 1 }), m.Square({ side_length = 1 })
+        local c, d = m.Square({ side_length = 2 }), m.Square({ side_length = 1 })
+        local g = m.VGroup(a, b, c, d)
+        g:arrange_in_grid({ h_buff = 1, v_buff = 3, aligned_edge = m.LEFT, fill_rows_first = false })
+        local function f(x) return string.format('%.1f', x) end
+        -- Cells are 2 wide and tall: columns 3 apart, rows 5; a, b are column 1.
+        print(f(c:get_left()[1] - a:get_left()[1]), f(a:get_center()[2] - b:get_center()[2]),
+          f(d:get_left()[1] - b:get_left()[1]))
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "3.0\t5.0\t3.0");
 }

@@ -247,7 +247,7 @@ function Mobject:align_to(target, direction) end
 ---@param opts? { aligned_edge?: manim.Point, center?: boolean }
 ---@return self
 function Mobject:arrange(direction, buff, opts) end
----@param opts? { rows?: integer, cols?: integer, buff?: number }
+---@param opts? { rows?: integer, cols?: integer, n_rows?: integer, n_cols?: integer, buff?: number, h_buff?: number, v_buff?: number, aligned_edge?: manim.Point, fill_rows_first?: boolean }
 ---@return self
 function Mobject:arrange_in_grid(opts) end
 ---@param color manim.Color

@@ -459,17 +459,31 @@ function Mobject:arrange(direction, buff, opts)
   return self
 end
 
---- Lays the submobjects out in a grid of `opts.rows` or `opts.cols`.
+--- Lays the submobjects out in a grid of `opts.rows` or `opts.cols` (also
+--- `n_rows`/`n_cols`), cells as big as the largest submobject, `buff` (or
+--- `h_buff`/`v_buff`) apart, filled row by row unless `fill_rows_first =
+--- false`, each on its cell's `aligned_edge` (centred by default).
 function Mobject:arrange_in_grid(opts)
   opts = opts or {}
   local n = #self.submobjects
-  local cols = opts.cols or (opts.rows and math.ceil(n / opts.rows)) or math.ceil(sqrt(n))
+  local rows_given, cols_given = opts.rows or opts.n_rows, opts.cols or opts.n_cols
+  local cols = cols_given or (rows_given and math.ceil(n / rows_given)) or math.ceil(sqrt(n))
+  local rows = rows_given or math.ceil(n / cols)
   local buff = opts.buff or M.MED_SMALL_BUFF
+  local h_buff, v_buff = opts.h_buff or buff, opts.v_buff or buff
+  local edge = opts.aligned_edge and tovec(opts.aligned_edge)
   local w, h = 0, 0
   for _, s in ipairs(self.submobjects) do w, h = max(w, s:get_width()), max(h, s:get_height()) end
   for i, s in ipairs(self.submobjects) do
     local r, c = floor((i - 1) / cols), (i - 1) % cols
-    s:move_to(vec(c * (w + buff), -r * (h + buff), 0))
+    if opts.fill_rows_first == false then c, r = floor((i - 1) / rows), (i - 1) % rows end
+    local center = vec(c * (w + h_buff), -r * (h + v_buff), 0)
+    -- `aligned_edge`: each submobject on that edge of its cell (manimgl).
+    if edge then
+      s:move_to(center + vec(edge[1] * w / 2, edge[2] * h / 2, 0), edge)
+    else
+      s:move_to(center)
+    end
   end
   return self:center()
 end
