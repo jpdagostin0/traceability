@@ -4,6 +4,11 @@
 % port of that file's scenes, with the video's 3D shots redrawn, and
 % narration.vtt is the video's captions retimed onto it.
 % CC BY-NC-SA 4.0, see demos/LICENSE.
+%
+% Each passage starts with \atsection{<timeline section>}, so the reader
+% scrolls it into view while the scene plays that section; an anchor right
+% after a \section heading shows in the heading. Figure times are scene
+% seconds, checked against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
 \usepackage{amssymb}
@@ -15,134 +20,309 @@
 \begin{document}
 \maketitle
 
-\section{Reading the shape of a matrix}\label{sec:shape}
-A linear transformation $T$ from $\mathbb R^n$ to $\mathbb R^m$ is still
-determined by what it does to the input's basis vectors: if
-$\vec x = x_1\hat e_1 + \dots + x_n\hat e_n$, then
-$T(\vec x) = x_1 T(\hat e_1) + \dots + x_n T(\hat e_n)$. Each $T(\hat e_k)$
-is a vector of the output space, with $m$ coordinates. Writing those images
-side by side as columns gives a matrix with $m$ rows, one per output
-coordinate, and $n$ columns, one per input basis vector:
-\begin{equation}\label{eq:shape}
-  \underbrace{A}_{m\times n}\colon\ \mathbb R^n \to \mathbb R^m.
-\end{equation}
-Multiplying the matrix by the column of coordinates of $\vec x$ computes
-exactly that combination of columns, so matrix--vector multiplication works
-unchanged. The only new rule is that the product $A\vec x$ is defined when
-the number of columns of $A$ matches the length of $\vec x$.
+\atsection{Opening quote}
+The chapter opens with a professor's joke about a quiz that asked for the
+determinant of a $2\times 3$ matrix, and the students who earnestly tried to
+compute it. The joke works only if you already know why the question makes no
+sense. By the end of this short chapter you will: a determinant measures how a
+transformation scales areas or volumes \emph{within one space}, and a
+$2\times 3$ matrix does not map a space to itself.
+
+\section{Beyond square matrices}\label{sec:square}
+\atsection{More footnotes}
+
+This is a short interlude between the main chapters. It asks what the
+pictures built so far say about matrices that are not square.
+
+\atsection{2D to 2D: 2x2 matrices}
+Every transformation met so far stayed inside one space. A $2\times 2$ matrix
+took vectors of the plane to vectors of the plane: its two columns were the
+landing spots of $\hat\imath$ and $\hat\jmath$, each with two coordinates.
+
+\atsection{3D to 3D: 3x3 matrices}
+Likewise a $3\times 3$ matrix took space to space, with three columns for the
+images of $\hat\imath$, $\hat\jmath$ and $\hat k$, each with three
+coordinates. In both cases the number of columns (input basis vectors) and
+the number of rows (coordinates of each output) happened to agree.
+
+\atsection{Reading a 3x2 matrix}
+Nothing in the rule ``columns are where the basis vectors land'' requires
+that agreement. A matrix with three rows and two columns still has a column
+for $\hat\imath$ and a column for $\hat\jmath$; the only difference is that
+each landing spot is now written with three numbers. The question is what
+kind of transformation that describes.
+
+\atsection{Ponder it on your own}
+You already have every tool needed to answer it: linear maps, basis vectors,
+span and column space. It is worth trying to describe such a map before
+reading on.
 
 \section{From the plane into space}\label{sec:up}
-Take
-\begin{equation}\label{eq:M}
-  M = \begin{bmatrix} 2 & 0 \\ -1 & 1 \\ -2 & 1 \end{bmatrix}.
-\end{equation}
-It has two columns, so its inputs are vectors of the plane, and three rows,
-so its outputs live in space: $\hat\imath$ goes to $(2, -1, -2)$ and
-$\hat\jmath$ to $(0, 1, 1)$. Every input $(x, y)$ lands on
-$x(2, -1, -2) + y(0, 1, 1)$. This is the video's example. The scene first
-draws a grid flat on the floor and lifts it: the grid lines stay parallel and
-evenly spaced, but they now lie in a tilted plane through the origin
-(Figure~\ref{fig:up}). Then it shows the input plane beside the output, to
-stress that the two live in separate spaces.
+\atsection{2D inputs, 3D outputs}
+
+There is nothing wrong with a function that takes a two-dimensional vector
+and returns a three-dimensional one. Call it $L$, so that
+$L(\vec v)$ is a point of space for every vector $\vec v$ of the plane.
+
+\atsection{Output in 3d}
+To picture $L$, draw where every point of the input grid ends up. The input
+plane is flat; its image lives in three-dimensional space.
+
+\atsection{Grid lines stay parallel and evenly spaced}
+Linearity means the same thing it always meant. Lines of the grid must land
+on lines, parallel grid lines must stay parallel, equally spaced lines must
+stay equally spaced, and the origin must stay fixed. For a map into space
+this forces the image of the grid to be a flat, evenly ruled sheet through
+the origin of space.
+
+\atsection{Input space beside output space}
+So the honest picture has two panels: the ordinary input plane on one side
+and, on the other, the output in space, where the grid has become a tilted
+sheet (Figure~\ref{fig:sides}).
+
+\atsection{Not just animation laziness}
+In earlier chapters inputs moved continuously to their outputs within one
+picture. That animation would be misleading here, and leaving it out is a
+deliberate choice.
 
 \begin{figure}
   \centering
-  \pview[time=58, width=0.85]
-  \caption{$M$ lifts the plane into space. The images of $\hat\imath$ and
-    $\hat\jmath$ span a tilted plane through the origin.}
-  \label{fig:up}
+  \pview[time=69, width=0.85]
+  \caption{Input space beside output space: the plane with $\hat\imath$ and
+    $\hat\jmath$ on the left, and on the right its image under $L$, a tilted
+    grid through the origin of three-dimensional space.}
+  \label{fig:sides}
 \end{figure}
 
-That tilted plane is the column space of $M$. You can find its equation from
-the two columns: a normal vector is $(1, -2, 2)$, since
-$2 + 2 - 4 = 0$ and $0 - 2 + 2 = 0$, so the plane is $x - 2y + 2z = 0$. The
-whole of space is not reached, and cannot be: two columns span at most a
-plane. The rank of $M$ is $2$, which equals its number of columns, so it is
-\emph{full rank} as a map; it loses nothing from its input, but it cannot fill
-its output. In particular the equation $M\vec x = \vec v$ has a solution only
-for targets $\vec v$ on that plane.
+\atsection{Separate, unconnected spaces}
+A vector with two coordinates and a vector with three are different kinds of
+object. The input plane is not a plane sitting inside the output space that
+gets tilted; it is a separate space, and $L$ is a rule pairing each of its
+points with a point of another space. Keeping the two pictures apart is a
+reminder that there is no ``motion'' from one to the other, only a
+correspondence.
+
+\section{The matrix of a map between dimensions}\label{sec:columns}
+\atsection{Columns: where the basis vectors land}
+
+Encoding $L$ as a matrix follows exactly the same recipe as before. Write
+$\vec v = x\hat\imath + y\hat\jmath$. Linearity gives
+$L(\vec v) = x\,L(\hat\imath) + y\,L(\hat\jmath)$, so $L$ is known once the two
+landing spots are known, and these become the columns of its matrix.
+
+\atsection{i-hat to (2, -1, -2), j-hat to (0, 1, 1)}
+In the scene's example $\hat\imath$ lands on $(2, -1, -2)$ and $\hat\jmath$
+on $(0, 1, 1)$. Hence
+\begin{equation}\label{eq:M}
+  M = \begin{bmatrix} 2 & 0 \\ -1 & 1 \\ -2 & 1 \end{bmatrix},\qquad
+  M\begin{bmatrix} x \\ y \end{bmatrix}
+  = x\begin{bmatrix} 2 \\ -1 \\ -2 \end{bmatrix}
+  + y\begin{bmatrix} 0 \\ 1 \\ 1 \end{bmatrix}.
+\end{equation}
+
+\textbf{Worked example.} The input $(3, 1)$ lands on
+$3(2, -1, -2) + (0, 1, 1) = (6, -2, -5)$. Matrix--vector multiplication
+computes this combination of columns, unchanged from the square case; the
+product $M\vec x$ only needs $\vec x$ to have as many entries as $M$ has
+columns.
+
+\atsection{Three rows, two columns}
+$M$ has three rows and two columns, a $3\times 2$ matrix in the usual
+``rows by columns'' convention. The general rule is
+\begin{equation}\label{eq:shape}
+  \underbrace{A}_{m\times n}\colon\ \mathbb R^n \to \mathbb R^m:
+\end{equation}
+$n$ columns, one per input basis vector, and $m$ rows, one per output
+coordinate. Note the order: the \emph{second} number is the input dimension.
+
+\atsection{Column space}
+The \emph{column space} of a matrix, the span of its columns, is the set of
+all its outputs. For $M$ it is spanned by two vectors of space that are not
+multiples of each other, so it is a plane through the origin of
+$\mathbb R^3$.
+
+\atsection{A plane through the origin: full rank}
+Its equation comes from a vector perpendicular to both columns. The vector
+$(1, -2, 2)$ works, since $2 + 2 - 4 = 0$ and $0 - 2 + 2 = 0$, so the column
+space is the plane $x - 2y + 2z = 0$; the output $(6, -2, -5)$ above passes
+the test, $6 + 4 - 10 = 0$. The rank of $M$, the dimension of its column
+space, is $2$, the same as the dimension of its input. In that sense $M$ is
+\emph{full rank}: no direction of the plane is crushed, and different inputs
+give different outputs (Figure~\ref{fig:colspace}). What $M$ cannot do is
+fill space: two columns span at most a plane.
+
+\begin{figure}
+  \centering
+  \pview[time=135, width=0.85]
+  \caption{The column space of the $3\times 2$ matrix is a plane through the
+    origin of space. Its dimension, $2$, matches the input's, so the matrix
+    is full rank.}
+  \label{fig:colspace}
+\end{figure}
+
+This has a direct meaning for linear systems. The equation $M\vec x = \vec v$
+is solvable exactly when $\vec v$ lies on that plane. For
+$\vec v = (2, 0, -1)$ the test gives $2 - 0 - 2 = 0$, and indeed the first row
+forces $x = 1$, the second $y = 1$, and the third checks out:
+$-2 + 1 = -1$. For $\vec v = (0, 0, 1)$ the test gives $2 \ne 0$: no input
+reaches it.
+
+\begin{exercise}
+Is $(4, -1, -3)$ in the column space of $M$? If so, find the input that
+lands on it.
+\begin{hint}
+Check the plane's equation $x - 2y + 2z = 0$, then read $x$ off the first row
+of $M\vec x$.
+\end{hint}
+\begin{solution}
+$4 + 2 - 6 = 0$, so it is. The first row gives $2x = 4$, so $x = 2$; the
+second gives $-2 + y = -1$, so $y = 1$; the third checks: $-4 + 1 = -3$. The
+input is $(2, 1)$.
+\end{solution}
+\end{exercise}
+
+\atsection{A 3x2 matrix in the wild}
+So the shape of a matrix alone tells you a lot. Meeting a $3\times 2$ matrix
+anywhere, you can read it as a map from two dimensions to three: two columns
+mean two input basis vectors, and three rows mean each of their images needs
+three coordinates. Its image is at most a plane in space.
 
 \section{From space onto a plane}\label{sec:down}
-In the other direction, a $2\times 3$ matrix takes three-dimensional inputs
-to two-dimensional outputs. The video's example is
+\atsection{A 2x3 matrix}
+
+Turn the shape around. A $2\times 3$ matrix has two rows and three columns.
+Before reading on, decide what it must mean.
+
+\atsection{Three basis vectors}
+Three columns mean three input basis vectors, so the inputs are
+three-dimensional.
+
+\atsection{Two coordinates for each landing spot}
+Two rows mean each landing spot has two coordinates, so the outputs lie in
+the plane. A $2\times 3$ matrix is a map from space to the plane.
+
+\pgproblem{matrix-dimensions}
+
+\atsection{3d input}
+The scene's example is
 \begin{equation}\label{eq:L}
   L = \begin{bmatrix} 3 & 1 & -2 \\ 1 & 2 & -2 \end{bmatrix},
 \end{equation}
 which sends $\hat\imath$ to $(3, 1)$, $\hat\jmath$ to $(1, 2)$ and
-$\hat k$ to $(-2, -2)$. The scene draws the output plane as the floor, so
-the lattice of space is pressed flat into it (Figure~\ref{fig:down}); the
-camera then looks straight down, and all that remains is a two-dimensional
-picture with three arrows in it (Figure~\ref{fig:top}).
+$\hat k$ to $(-2, -2)$.
 
-\begin{figure}
-  \centering
-  \pview[time=188, width=0.85]
-  \caption{$L$ presses the lattice of space into the plane. The blue
-    $\hat k$ lands on $(-2, -2)$.}
-  \label{fig:down}
-\end{figure}
+\atsection{Space with three basis vectors}
+Its input is the whole of space with its three basis vectors and the cubic
+lattice they generate.
 
-\begin{figure}
-  \centering
-  \pview[time=194, width=0.85]
-  \caption{Seen from above, the output of $L$ is an ordinary plane holding
-    the images of three basis vectors.}
-  \label{fig:top}
-\end{figure}
+\atsection{Squished onto the plane}
+The map flattens that lattice onto a plane, an uncomfortable thing to imagine
+undergoing. A whole dimension has to disappear, so some inputs must collide.
+Three vectors in a plane are always linearly dependent, and that dependence
+is a direction of space sent to zero. For $L$ the direction is $(2, 4, 5)$:
+\[
+  L\begin{bmatrix} 2 \\ 4 \\ 5 \end{bmatrix}
+  = \begin{bmatrix} 6 + 4 - 10 \\ 2 + 8 - 10 \end{bmatrix}
+  = \begin{bmatrix} 0 \\ 0 \end{bmatrix}.
+\]
+The whole line through $(2, 4, 5)$ lands on the origin; it is the
+\emph{null space} of $L$.
 
-A simpler example to compute with is
-\begin{equation}\label{eq:N}
-  N = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & -1 \end{bmatrix},
-\end{equation}
-which sends $\hat\imath$ to $(1, 0)$, $\hat\jmath$ to $(0, 1)$ and
-$\hat k$ to $(1, -1)$.
-
-Three vectors in a plane are always linearly dependent, so a map from
-$\mathbb R^3$ to $\mathbb R^2$ always sends some line to the origin. Here
-$N(-1, 1, 1)^{\mathsf T} = (-1 + 0 + 1,\ 0 + 1 - 1) = (0, 0)$, so the null
-space contains the line through $(-1, 1, 1)$; since $N$ has rank $2$, that
-line is the whole null space. In general, for an $m\times n$ matrix,
+\atsection{Output in 2d}
+Seen from above, the output is an ordinary plane holding the three images
+$L(\hat\imath)$, $L(\hat\jmath)$ and $L(\hat k)$ (Figure~\ref{fig:top}). The
+images of the first two already span the plane, so the rank of $L$ is $2$
+and $L$ reaches every point of the plane. In general, for an $m\times n$
+matrix,
 \begin{equation}\label{eq:ranknullity}
   \operatorname{rank} + \dim(\text{null space}) = n,
 \end{equation}
-the number of input dimensions: whatever does not survive into the column
-space is accounted for by the null space.
-
-\section{From the plane onto a line}\label{sec:line}
-The smallest interesting case is a $1\times 2$ matrix, a map from the plane
-to the number line. Its two entries are simply the numbers that
-$\hat\imath$ and $\hat\jmath$ land on. For
-$\begin{bmatrix} 1 & 2 \end{bmatrix}$,
-\begin{equation}\label{eq:row}
-  \begin{bmatrix} 1 & 2 \end{bmatrix}\begin{bmatrix} x \\ y \end{bmatrix} = x + 2y.
-\end{equation}
-Near the end the scene places a row of 18 yellow dots, evenly spaced, along
-the line through $(-1, -1)$ in the direction $(2, 1)$, and applies the map.
-The whole plane collapses onto the number line, and the dot at
-$(-1 + 2a,\ -1 + a)$ lands at $(-1 + 2a) + 2(-1 + a) = -3 + 4a$: equal
-steps in $a$ stay equal steps on the line (Figure~\ref{fig:line}). This is what linearity looks
-like for a map to one dimension. A nonlinear function of the plane, such as
-$x^2 + y$, would scatter evenly spaced inputs unevenly.
+the number of input dimensions: here $2 + 1 = 3$. Whatever does not survive
+into the column space is accounted for by the null space.
 
 \begin{figure}
   \centering
-  \pview[time=224, width=0.85]
-  \caption{$\begin{bmatrix} 1 & 2\end{bmatrix}$ sends the plane onto the
-    number line; evenly spaced dots stay evenly spaced.}
-  \label{fig:line}
+  \pview[time=193, width=0.85]
+  \caption{The output of the $2\times 3$ matrix $L$: an ordinary plane holding
+    $L(\hat\imath) = (3, 1)$, $L(\hat\jmath) = (1, 2)$ and
+    $L(\hat k) = (-2, -2)$.}
+  \label{fig:top}
 \end{figure}
 
-Maps from a space to the number line are so common that they have their own
-name, \emph{linear functionals}, and their own chapter. The next chapter
-shows that applying a $1\times 2$ matrix is the same computation as taking a
-dot product, and builds a geometric reading of the dot product on that fact.
+This also explains the opening quote. A determinant compares the size of a
+region before and after a map \emph{in the same space}. A $2\times 3$ matrix
+takes volumes of space to areas of a plane; there is no single factor to
+report, so the determinant is simply not defined.
 
-\section{Composition and shapes}\label{sec:composition}
-Composing maps between different spaces works as before, with one
-constraint: the output space of the first map has to be the input space of
-the second. In matrix terms, the product $AB$ is defined when the number of
-columns of $A$ equals the number of rows of $B$, and an $m\times k$ matrix
-times a $k\times n$ matrix is $m\times n$. For instance
+\pgproblem{drop-coordinate}
+
+\section{From the plane onto a line}\label{sec:line}
+\atsection{2D inputs, 1D outputs}
+
+Dimensions can drop further. A map from the plane to one-dimensional space,
+the number line, takes a vector and returns a single number.
+
+\atsection{2d space to the number line}
+Its matrix has one row and two columns: each column records the number that
+one basis vector lands on. The whole plane folds onto the line.
+
+\atsection{Evenly spaced dots stay evenly spaced}
+Here the grid picture is hard to read, since the entire plane collapses onto
+one line. A cleaner test of linearity uses dots. Put evenly spaced dots on
+any line of the plane; after a linear map to the number line they must still
+be evenly spaced. The scene places $18$ dots along the line through
+$(-1, -1)$ in direction $(2, 1)$. The dot at $(-1 + 2a,\ -1 + a)$ lands on
+$(-1 + 2a) + 2(-1 + a) = -3 + 4a$, so equal steps in $a$ remain equal steps
+of $4$ times the size. A nonlinear function such as $x^2 + y$ would fail
+this test: the inputs $(0, 0)$, $(1, 0)$, $(2, 0)$ go to $0$, $1$, $4$.
+
+\atsection{A 1x2 matrix}
+For the map in the scene, $\hat\imath$ lands on $1$ and $\hat\jmath$ on $2$,
+so its matrix is
+\begin{equation}\label{eq:row}
+  \begin{bmatrix} 1 & 2 \end{bmatrix},\qquad
+  \begin{bmatrix} 1 & 2 \end{bmatrix}\begin{bmatrix} x \\ y \end{bmatrix} = x + 2y.
+\end{equation}
+For instance $(3, 1)$ lands on $3 + 2 = 5$ (Figure~\ref{fig:row}). Its null
+space is the line $x + 2y = 0$, the multiples of $(-2, 1)$: every point of
+that line lands on $0$, and every line parallel to it lands on a single
+number.
+
+\begin{figure}
+  \centering
+  \pview[time=238, width=0.85]
+  \caption{The $1\times 2$ matrix $\begin{bmatrix} 1 & 2\end{bmatrix}$:
+    $\hat\imath$ lands on $1$ and $\hat\jmath$ on $2$ of the number line,
+    and those two numbers are its entries.}
+  \label{fig:row}
+\end{figure}
+
+\begin{exercise}
+A linear map from the plane to the number line sends $(1, 0)$ to $4$ and
+$(1, 1)$ to $1$. Find its matrix and the number it assigns to $(2, 3)$.
+\begin{hint}
+$(1, 1) = \hat\imath + \hat\jmath$, so its image is the sum of the two
+entries.
+\end{hint}
+\begin{solution}
+$\hat\imath \mapsto 4$, and $4 + b = 1$ gives $\hat\jmath \mapsto -3$. The
+matrix is $\begin{bmatrix} 4 & -3 \end{bmatrix}$, and
+$(2, 3) \mapsto 8 - 9 = -1$.
+\end{solution}
+\end{exercise}
+
+\pgproblem{null-space-row}
+
+\section{Looking ahead}\label{sec:ahead}
+\atsection{Next video: dot products and duality}
+
+The same habits of thought apply to everything else built so far. Composing
+maps between different spaces works as before, with one constraint: the
+output space of the first map must be the input space of the second. In
+matrix terms, $AB$ is defined when $A$ has as many columns as $B$ has rows,
+and an $m\times k$ matrix times a $k\times n$ matrix is $m\times n$. With $M$
+from \eqref{eq:M} and
+$N = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & -1 \end{bmatrix}$,
 \begin{equation}\label{eq:NM}
   NM = \begin{bmatrix} 1 & 0 & 1 \\ 0 & 1 & -1 \end{bmatrix}
        \begin{bmatrix} 2 & 0 \\ -1 & 1 \\ -2 & 1 \end{bmatrix}
@@ -150,13 +330,27 @@ times a $k\times n$ matrix is $m\times n$. For instance
 \end{equation}
 a map of the plane to itself: lifting the plane by $M$ and pressing it back
 by $N$ happens to swap $\hat\imath$ and $\hat\jmath$. The other order, $MN$,
-is a $3\times 3$ matrix; it presses space onto a plane and lifts the result
-into space again, so its rank is at most $2$ and its determinant is $0$.
+is $3\times 3$; it presses space onto a plane before lifting it, so its rank
+is at most $2$ and its determinant is $0$.
 
-\section*{Exercises}
-\pgproblem{matrix-dimensions}
-\pgproblem{drop-coordinate}
 \pgproblem{compose-mn}
-\pgproblem{null-space-row}
+
+\atsection{A preview of the dot product}
+Maps from a space to the number line turn out to be surprisingly meaningful.
+Applying the $1\times 2$ matrix $\begin{bmatrix} 3 & 1 \end{bmatrix}$ to
+$(2, -1)$ gives $6 - 1 = 5$, the same arithmetic as the dot product of
+$(3, 1)$ and $(2, -1)$. The scene's last picture previews the geometry behind
+that coincidence: project $(2, -1)$ onto the line through $(3, 1)$ and scale
+by the length of $(3, 1)$. The next chapter makes this precise and uses it to
+explain what the dot product really measures.
+
+\begin{figure}
+  \centering
+  \pview[time=260, width=0.85]
+  \caption{A preview of the next chapter: $(2, -1)$ projected onto the number
+    line through $(3, 1)$, then scaled by the length of $(3, 1)$. The length
+    of the scaled projection is the dot product.}
+  \label{fig:preview}
+\end{figure}
 
 \end{document}
