@@ -19,7 +19,7 @@ return function(scene)
   scene:add(task)
 
   -- Top line: det of the modified matrix = (3 - l)(1 - l) - (1)(4)
-  local mod = m.Matrix({ { '3 - ' .. T('\\lambda'), '1' }, { '4', '1 - ' .. T('\\lambda') } }, { h_buff = 1.4 })
+  local mod = m.Matrix({ { '3 - ' .. T('\\lambda'), '1' }, { '4', '1 - ' .. T('\\lambda') } }, { h_buff = 2.0 })
   local det_expression = C.get_det_mod_mat(mod)
   local eq = m.Tex('=')
   local rhs = C.row({ '(3 - ' .. T('\\lambda') .. ')', '(1 - ' .. T('\\lambda') .. ')', '-', '(1)', '(4)' })

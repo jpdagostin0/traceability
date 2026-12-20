@@ -9,50 +9,73 @@ local C = require 'parts.common'
 
 local function snap(t) return t ^ 5 end
 
+--- The formula with only the pieces in `shown` drawn (the rest are
+--- phantoms, so every state has the same size and lines up).
+local function state(shown)
+  local function piece(k, tex) return shown[k] and tex or ('\\phantom{' .. tex .. '}') end
+  local radical = shown.sqrt and '\\sqrt' or '\\phantom'
+  local src = piece('m', C.M) .. ' ' .. piece('pm', '\\pm') .. ' ' .. radical .. '{\\,' .. piece('m2', C.M)
+    .. piece('sq', '^2') .. ' ' .. piece('minus', '-') .. ' ' .. piece('p', C.P) .. '}'
+  local t = m.Tex(src)
+  t:set_height(2)
+  return t
+end
+
 return function(scene)
-  local form = m.Tex(C.M, '\\pm', '\\sqrt{\\,', C.M, '^2', '-', C.P, '}', { font_size = 48 })
-  form:set_height(2)
-  local mm, pm, sqrt, m2, squared, minus, p = form[1], form[2], form[3], form[4], form[5], form[6], form[7]
+  local shown = {}
+  local function show(key)
+    shown[key] = true
+    return state(shown)
+  end
+  local mm = show('m')
   local mean = m.Text('mean', { color = m.WHITE })
   mean:next_to(mm, m.DOWN)
-  mean:shift(m.vec(mm:get_center()[1] - mean:get_center()[1], 0, 0))
-  local product = m.Text('product', { color = m.WHITE })
-  product:move_to(p:get_center() + m.vec(0, -1.6, 0))
-  local plus = m.Tex('+')
-  local minus_sign = m.Tex('-')
-  local signs = m.VGroup(plus, minus_sign)
-  signs:scale(2.5)
-  signs:arrange(m.DOWN, 2)
-  signs:move_to(pm:get_center())
+  mean:shift(m.vec(-mm:get_width() * 0.42, 0, 0))
+  scene:play(m.FadeIn(mm, { scale = 0.5, rate_func = snap, run_time = 0.5 }))
+  scene:add(mean)
+  scene:wait(0.4)
+  local pm_x = mm:get_left()[1] + mm:get_width() * 0.2
+  local plus = m.Tex('+'):scale(2.5):move_to(m.vec(pm_x, 1, 0))
+  local minus_sign = m.Tex('-'):scale(2.5):move_to(m.vec(pm_x, -1, 0))
   local plus_word = m.Text('plus', { color = m.YELLOW })
   plus_word:next_to(plus, m.UP)
   local minus_word = m.Text('minus', { color = m.YELLOW })
   minus_word:next_to(minus_sign, m.DOWN)
-
-  scene:play(m.FadeIn(mm, { scale = 0.5, rate_func = snap, run_time = 0.5 }))
-  scene:add(mean)
-  scene:wait(0.4)
   scene:add(plus, plus_word)
   scene:wait(0.2)
   scene:add(minus_sign, minus_word)
   scene:wait(0.2)
-  scene:play(m.ReplacementTransform(signs, pm, { run_time = 0.5 }),
+  local s2 = show('pm')
+  scene:play(m.ReplacementTransform(m.VGroup(mm, plus, minus_sign), s2, { run_time = 0.5 }),
     m.FadeOut(m.VGroup(plus_word, minus_word, mean), { run_time = 0.5 }))
 
-  local outline = sqrt:copy()
+  local cur = s2
+  local function reveal(key, run_time, extra)
+    local nxt = show(key)
+    local anims = { m.FadeIn(nxt, { run_time = run_time }), m.FadeOut(cur, { run_time = run_time }) }
+    for _, a in ipairs(extra or {}) do anims[#anims + 1] = a end
+    scene:play(unpack(anims))
+    cur = nxt
+    return nxt
+  end
+  local s3 = reveal('sqrt', 1)
+  local outline = s3:copy()
   outline:set_color(m.YELLOW)
-  scene:play(m.FadeIn(sqrt, { rate_func = m.squish_rate_func(m.smooth, 0.25, 0.75) }),
-    m.VShowPassingFlash(outline, { time_width = 2 }), { run_time = 1 })
-  scene:play(m.TransformFromCopy(mm, m2, { path_arc = -120 * m.DEGREES, run_time = 0.6 }))
-  scene:play(m.FadeTransform(m2:copy(), squared, { run_time = 0.5 }))
-  scene:play(m.FadeIn(minus, { run_time = 0.5 }))
+  scene:play(m.VShowPassingFlash(outline, { time_width = 2, run_time = 0.6 }))
+  reveal('m2', 0.6)
+  reveal('sq', 0.5)
+  reveal('minus', 0.5)
   scene:wait(0.2)
-  scene:play(m.FadeIn(p, { scale = 0.5, rate_func = snap, run_time = 0.5 }))
+  local final = reveal('p', 0.5)
+  local product = m.Text('product', { color = m.WHITE })
+  product:next_to(final, m.DOWN)
+  product:shift(m.vec(final:get_width() * 0.3, 0, 0))
   scene:add(product)
   scene:wait(0.4)
-  scene:play(m.Flash(p, { flash_radius = 1, run_time = 0.5, color = C.PROD_COLOR }))
+  scene:play(m.Flash(final:get_right() + m.vec(-final:get_width() * 0.08, 0, 0),
+    { flash_radius = 1, run_time = 0.5, color = C.PROD_COLOR }))
   scene:wait(0.3)
   scene:remove(product)
   scene:wait()
-  return form
+  return final
 end

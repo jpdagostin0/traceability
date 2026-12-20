@@ -9,7 +9,7 @@ local C = require 'parts.common'
 
 return function(scene)
   C.start(scene, 'A general direction (a, b, c)', 583)
-  scene:set_camera_orientation({ phi = 70 * m.DEGREES, theta = (-30 - 90) * m.DEGREES, zoom = 0.9,
+  scene:set_camera_orientation({ phi = 70 * m.DEGREES, theta = (-30 - 90) * m.DEGREES, zoom = 1.4,
     focus = { 0, 0, 0.5 } })
   scene:begin_ambient_camera_rotation(0.01)
   local axes = m.ThreeDAxes({ x_range = { -2, 2, 1 }, y_range = { -2, 2, 1 }, z_range = { -4, 4, 1 },

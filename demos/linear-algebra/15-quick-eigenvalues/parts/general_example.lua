@@ -25,13 +25,14 @@ return function(scene, matrix, final_simplification)
   local diag_rects = C.get_diag_rects(mat)
   scene:play(m.FadeIn(m.VGroup(mean_eq[1], mean_eq[2]), { shift = 0.25 * m.UP }))
   scene:play(m.LaggedStartMap(m.ShowCreation, diag_rects, { lag_ratio = 0.3, run_time = 1 }))
-  scene:play(m.FadeTransform(diag_rects[1]:copy(), mean_eq[3]), m.FadeTransform(diag_rects[2]:copy(), mean_eq[3]:copy()))
+  scene:play(m.FadeTransform(diag_rects[1]:copy(), mean_eq[3]), m.FadeTransform(diag_rects[2]:copy(), mean_eq[3]))
   scene:play(m.FadeOut(diag_rects))
 
-  local formula = m.Tex(mean_tex, '\\pm \\sqrt{\\,', mean_tex, '^2 - ', prod_tex .. '}', { font_size = 60 })
+  local formula = C.mp_formula(mean_tex, prod_tex, { font_size = 60 })
   formula:next_to(mat, m.RIGHT, 1.5)
-  scene:play(m.Write(formula[2]), m.Write(formula[4]), m.FadeTransform(mean_eq[3]:copy(), formula[1]),
-    m.FadeTransform(mean_eq[3]:copy(), formula[3]))
+  local sqrt_a = formula:sqrt_tex(true, false)
+  scene:play(m.Write(formula.pm), m.FadeTransform(mean_eq[3]:copy(), formula.mean),
+    m.FadeTransform(mean_eq[3]:copy(), sqrt_a))
   scene:wait()
 
   local P = function(s) return C.tc(C.COL_COLORS[1], s) end
@@ -43,7 +44,7 @@ return function(scene, matrix, final_simplification)
     m.VFadeInThenOut(C.get_diag_rects(mat, m.YELLOW, true), { run_time = 1.5 }))
   scene:wait()
   scene:play(m.Write(m.VGroup(prod_eq[6], prod_eq[7])))
-  scene:play(m.FadeTransform(prod_eq[7]:copy(), formula[5]))
+  scene:play(m.FadeTransform(prod_eq[7]:copy(), formula.sqrt), m.FadeOut(sqrt_a))
   scene:wait()
 
   local inside = m.format_number(mean * mean - prod)

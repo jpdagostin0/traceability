@@ -27,23 +27,20 @@ return function(scene)
   scene:wait(3)
 
   scene:section('Start writing the formula', { source = 298 })
-  local shift_vect = 5 * m.LEFT
+  local shift_vect = 6.5 * m.LEFT
   local arrow = m.Vector(0.75 * m.RIGHT)
   arrow:next_to(mat, m.RIGHT)
   local two = C.tc(C.MEAN_COLOR, '2')
-  local formula = m.Tex(C.L1 .. ', \\, ' .. C.L2 .. ' =', two, '\\pm \\sqrt{\\,', two, '^2 -',
-    C.tc(C.PROD_COLOR, '(-1)'), '}')
+  local formula = C.mp_formula(two, C.tc(C.PROD_COLOR, '(-1)'), { lhs = C.L1 .. ', \\, ' .. C.L2 .. ' =' })
   formula:next_to(arrow, m.RIGHT)
   m.VGroup(formula, arrow):shift(shift_vect)
-  local twos = m.VGroup(formula[2], formula[4])
-  local min1 = formula[6]
-  local m_rects = m.VGroup(C.part_rect(formula[2], '2', { buff = 0, color = C.MEAN_COLOR }),
-    C.part_rect(formula[4], '2', { buff = 0, color = C.MEAN_COLOR }))
-  local p_rect = C.part_rect(min1, '(-1)', { buff = 0, color = C.PROD_COLOR })
-  local visible = m.VGroup(formula[1], formula[3], formula[5], formula[7])
+  local m_rects = m.VGroup(C.part_rect(formula.mean, '2', { buff = 0, color = C.MEAN_COLOR }),
+    formula:inner_rect('mean', { buff = 0, color = C.MEAN_COLOR }))
+  local p_rect = formula:inner_rect('prod', { buff = 0, color = C.PROD_COLOR })
+  local sqrt0, sqrt1 = formula:sqrt_tex(false, false), formula:sqrt_tex(true, false)
   scene:remove(bubble)
   C.play(scene, m.FadeOut(bubble), mat:animate():shift(shift_vect), m.FadeIn(arrow, { shift = shift_vect }),
-    m.FadeIn(visible), m.FadeIn(m_rects), m.FadeIn(p_rect),
+    m.FadeIn(m.VGroup(formula.lhs, formula.pm, sqrt0)), m.FadeIn(m_rects), m.FadeIn(p_rect),
     C.change_students(staging, { 'pondering', 'pondering', 'pondering' }, m.ORIGIN))
   C.play(scene, teacher:animate():change('tease', formula), C.look(students, formula))
   scene:wait()
@@ -55,13 +52,13 @@ return function(scene)
   C.play(scene, m.Write(m.VGroup(m_eq[1], m_eq[2])), C.look(all, m_eq))
   C.play(scene, m.ShowCreation(diag_rects), teacher:animate():change('tease', diag_rects), C.look(students, diag_rects))
   scene:wait()
-  C.play(scene, m.FadeTransform(diag_rects[1]:copy(), m_eq[3]), m.FadeTransform(diag_rects[2]:copy(), m_eq[3]:copy()),
+  C.play(scene, m.FadeTransform(diag_rects[1]:copy(), m_eq[3]), m.FadeTransform(diag_rects[2]:copy(), m_eq[3]),
     C.look(all, m_eq[3]))
   scene:wait(2)
-  for i = 1, 2 do
-    C.play(scene, m.TransformFromCopy(m_eq[3], twos[i]), m.FadeOut(m_rects[i]),
-      teacher:animate():change('raise_right_hand', twos), C.look(students, twos, 'thinking'))
-  end
+  C.play(scene, m.TransformFromCopy(m_eq[3], formula.mean), m.FadeOut(m_rects[1]),
+    teacher:animate():change('raise_right_hand', formula), C.look(students, formula, 'thinking'))
+  C.play(scene, m.TransformFromCopy(m_eq[3], sqrt1), m.FadeOut(sqrt0), m.FadeOut(m_rects[2]),
+    teacher:animate():change('raise_right_hand', formula), C.look(students, formula, 'thinking'))
   scene:wait()
 
   scene:section('The product is 3 - 4 = -1', { source = 323 })
@@ -74,23 +71,23 @@ return function(scene)
     C.change_students(staging, { 'erm', 'hesitant', 'thinking' }, prod_eq))
   scene:play(C.det_path_anim(mat, 1))
   local e = mat:get_entries()
-  scene:play(m.FadeIn(prod_eq[2]), m.FadeTransform(e[1]:copy(), prod_eq[3]), m.FadeTransform(e[4]:copy(), prod_eq[3]:copy()),
+  scene:play(m.FadeIn(prod_eq[2]), m.FadeTransform(e[1]:copy(), prod_eq[3]), m.FadeTransform(e[4]:copy(), prod_eq[3]),
     m.VFadeInThenOut(C.get_diag_rects(mat, m.YELLOW)), teacher:animate():change('coin_flip_1'))
-  scene:play(m.FadeIn(prod_eq[4]), m.FadeTransform(e[2]:copy(), prod_eq[5]), m.FadeTransform(e[3]:copy(), prod_eq[5]:copy()),
+  scene:play(m.FadeIn(prod_eq[4]), m.FadeTransform(e[2]:copy(), prod_eq[5]), m.FadeTransform(e[3]:copy(), prod_eq[5]),
     m.VFadeInThenOut(C.get_diag_rects(mat, m.YELLOW, true)))
   scene:wait()
   C.play(scene, m.Write(m.VGroup(prod_eq[6], prod_eq[7])),
     C.change_students(staging, { 'tease', 'tease', 'happy' }, prod_eq:get_right()))
-  C.play(scene, m.FadeOut(p_rect), m.FadeTransform(prod_eq[7]:copy(), min1),
-    teacher:animate():change('raise_left_hand', min1), C.look(students, min1))
+  C.play(scene, m.FadeOut(p_rect), m.FadeTransform(prod_eq[7]:copy(), formula.sqrt), m.FadeOut(sqrt1),
+    teacher:animate():change('raise_left_hand', formula.sqrt), C.look(students, formula.sqrt))
   scene:wait()
   scene:play(prod_eq:animate():scale(0.7):next_to(m_eq, m.UP):to_edge(m.LEFT))
   scene:wait(2)
 
   scene:section('2 plus or minus the root of 5', { source = 334 })
   local rhs = m.Tex(two .. '\\pm\\sqrt{5}')
-  local rest = m.VGroup(formula[2], formula[3], formula[4], formula[5], formula[6], formula[7])
-  rhs:move_to(formula[2], m.LEFT)
+  local rest = m.VGroup(formula.mean, formula.pm, formula.sqrt)
+  rhs:move_to(formula.mean, m.LEFT)
   scene:play(teacher:animate():change('tease', rhs), m.TransformFromCopy(rest, rhs), rest:animate():shift(m.UP))
   scene:wait()
 end

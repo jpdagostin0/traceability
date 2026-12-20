@@ -94,7 +94,7 @@ function C.get_mod_mat(rows, opts)
   return m.Matrix({
     { rows[1][1] .. ' - ' .. C.LAMBDA, rows[1][2] },
     { rows[2][1], rows[2][2] .. ' - ' .. C.LAMBDA },
-  }, { h_buff = opts.h_buff or 1.3, v_buff = opts.v_buff or 0.8 })
+  }, { h_buff = opts.h_buff or 2.0, v_buff = opts.v_buff or 0.8 })
 end
 
 --- "det( mod_mat )": the word, stretched parentheses and the matrix.
@@ -107,7 +107,7 @@ function C.get_det_mod_mat(mod_mat)
   rp:next_to(mod_mat, m.RIGHT, m.SMALL_BUFF)
   local parens = m.VGroup(lp, rp)
   local det = m.Text('det')
-  det:next_to(parens, m.LEFT, m.SMALL_BUFF)
+  det:next_to(parens, m.LEFT, m.MED_SMALL_BUFF)
   return m.VGroup(det, parens, mod_mat)
 end
 
@@ -139,7 +139,7 @@ function C.pauli_lhss_and_matrices()
     lhss:add(m.Tex('\\sigma_' .. c .. ' = ', { color = C.PAULI_COLORS[i] }))
   end
   local rows = { { { '0', '1' }, { '1', '0' } }, { { '0', '-i' }, { 'i', '0' } }, { { '1', '0' }, { '0', '-1' } } }
-  for _, r in ipairs(rows) do matrices:add(m.Matrix(r, { h_buff = 0.7, v_buff = 0.7 })) end
+  for _, r in ipairs(rows) do matrices:add(m.Matrix(r, { h_buff = 1.0, v_buff = 0.7 })) end
   lhss:arrange(m.DOWN, 2.5)
   for i = 1, 3 do
     matrices[i]:set_height(1.5)
@@ -183,6 +183,54 @@ function C.sphere_mesh(radius, axis, color, n_lon, n_lat)
     g:add(m.VMobject(pts, style))
   end
   return g
+end
+
+--- "m +- sqrt(m^2 - p)" as a row of whole Tex mobjects (a radical can't be
+--- split into Tex parts): `mean`, `pm` and `sqrt`, where `formula:sqrt_tex(
+--- show_mean, show_prod)` makes the radical with either inner piece hidden
+--- (same size, so it can replace `sqrt` in place), and `inner_rect('mean' |
+--- 'prod', opts)` a rectangle around an inner piece. `mean_tex`/`prod_tex`
+--- are TeX (coloured); `opts.font_size`, `opts.lhs` (TeX put in front).
+function C.mp_formula(mean_tex, prod_tex, opts)
+  opts = opts or {}
+  local fo = opts.font_size and { font_size = opts.font_size } or nil
+  local function sqrt_tex(show_mean, show_prod)
+    local mt = show_mean and mean_tex or ('\\phantom{' .. mean_tex .. '}')
+    local pt = show_prod and prod_tex or ('\\phantom{' .. prod_tex .. '}')
+    return m.Tex('\\sqrt{\\,' .. mt .. '^2 - ' .. pt .. '}', fo)
+  end
+  local items = {}
+  if opts.lhs then items[#items + 1] = m.Tex(opts.lhs, fo) end
+  local mean = m.Tex(mean_tex, fo)
+  local pm = m.Tex('\\pm', fo)
+  local sqrt = sqrt_tex(true, true)
+  items[#items + 1] = mean
+  items[#items + 1] = pm
+  items[#items + 1] = sqrt
+  local row = C.row(items, 0.12)
+  row.lhs = opts.lhs and items[1] or nil
+  row.mean, row.pm, row.sqrt = mean, pm, sqrt
+  function row:sqrt_tex(show_mean, show_prod)
+    local t = sqrt_tex(show_mean, show_prod)
+    t:move_to(self.sqrt)
+    return t
+  end
+  function row:inner_rect(which, ropts)
+    local content = m.Tex('\\,' .. mean_tex .. '^2 - ' .. prod_tex, fo)
+    local lo, hi = self.sqrt:get_bounds()
+    local sign = (hi[1] - lo[1]) - content:get_width()
+    local y = lo[2] + content:get_height() / 2
+    local probe
+    if which == 'mean' then
+      probe = m.Tex(mean_tex, fo)
+      probe:move_to(m.vec(lo[1] + sign + 0.08 + probe:get_width() / 2, y, 0))
+    else
+      probe = m.Tex(prod_tex, fo)
+      probe:move_to(m.vec(hi[1] - probe:get_width() / 2, y, 0))
+    end
+    return m.SurroundingRectangle(probe, ropts)
+  end
+  return row
 end
 
 --- The screen's mobjects, to `resume` after a cutaway.

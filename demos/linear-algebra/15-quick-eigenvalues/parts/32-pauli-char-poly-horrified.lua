@@ -13,10 +13,10 @@ return function(scene, ctx)
   C.resume(scene, o.saved)
   local Y = function(i, s) return C.tc(o.colors[i], s) end
   local mod_mat = m.Matrix({ { Y(3, 'c') .. ' - ' .. C.LAMBDA, Y(1, 'a') .. ' - ' .. Y(2, 'b') .. 'i' },
-    { Y(1, 'a') .. ' + ' .. Y(2, 'b') .. 'i', '-' .. Y(3, 'c') .. ' - ' .. C.LAMBDA } }, { h_buff = 2.0 })
+    { Y(1, 'a') .. ' + ' .. Y(2, 'b') .. 'i', '-' .. Y(3, 'c') .. ' - ' .. C.LAMBDA } }, { h_buff = 2.8 })
   local char_poly = C.get_det_mod_mat(mod_mat)
-  char_poly:next_to(o.randy, m.UL)
-  char_poly:shift_onto_screen()
+  char_poly:next_to(o.randy, m.UP)
+  char_poly:to_edge(m.LEFT)
   local randy = o.randy
   scene:play(m.TransformFromCopy(o.full_mat, char_poly, { run_time = 2 }),
     randy:animate():change('raise_left_hand', char_poly))

@@ -30,7 +30,7 @@ return function(scene, ctx)
   rows:to_corner(m.UR, m.LARGE_BUFF)
   local Y = function(i, s) return C.tc(colors[i], s) end
   local full_mat = m.Matrix({ { Y(3, 'c'), Y(1, 'a') .. ' - ' .. Y(2, 'b') .. 'i' },
-    { Y(1, 'a') .. ' + ' .. Y(2, 'b') .. 'i', '-' .. Y(3, 'c') } }, { h_buff = 1.5 })
+    { Y(1, 'a') .. ' + ' .. Y(2, 'b') .. 'i', '-' .. Y(3, 'c') } }, { h_buff = 2.2 })
   full_mat:next_to(row2, m.DOWN, m.LARGE_BUFF)
   scene:play(m.TransformFromCopy(o.lhss, row1))
   scene:wait()

@@ -120,224 +120,224 @@ But even still, it's a fact that's worth memorizing so it's at the tip of your f
 04:46.920 --> 04:54.970
 In fact, my friend Tim from the channel A Capella Science wrote us a nice quick jingle to make it a little bit more memorable: "m plus or minus squared root of m squared minus p".
 
-04:58.028 --> 05:04.565
+04:58.628 --> 05:05.165
 Let me show you how this works, say for the matrix ((3, 1), (4, 1)).
 
-05:05.100 --> 05:10.927
+05:05.700 --> 05:11.527
 You start by bringing to mind the formula, maybe stating it all in your head ("m plus or minus squared root of m squared minus p").
 
-05:13.200 --> 05:18.620
+05:13.800 --> 05:19.220
 But when you write it down, you fill in the appropriate values for m and p as you go.
 
-05:19.340 --> 05:29.700
+05:19.940 --> 05:30.300
 So in this example, the mean of the eigenvalues is the same as the mean of 3 and 1, which is 2, so the thing you start writing is 2 plus or minus the square root of 2 squared minus.
 
-05:30.540 --> 05:41.000
+05:31.140 --> 05:41.600
 Then the product of the eigenvalues is the determinant, which in this example is 3 times 1 minus 1 times 4, or negative 1, so that's the final thing you fill in, which means the eigenvalues are 2 plus
 
-05:43.717 --> 05:45.760
+05:44.317 --> 05:46.360
 or minus the square root of 5.
 
-05:47.300 --> 05:53.500
+05:47.900 --> 05:54.100
 You might recognize that this is the same matrix I was using at the beginning, but notice how much more directly we can get at the answer.
 
-05:55.140 --> 05:56.180
+05:55.740 --> 05:56.780
 Here, try another one.
 
-05:56.440 --> 06:01.480
+05:57.040 --> 06:02.080
 This time, the mean of the eigenvalues is the same as the mean of 2 and 8, which is 5.
 
-06:02.100 --> 06:08.372
+06:02.700 --> 06:08.972
 So again, you start writing out the formula, but this time writing 5 in place of m ("m plus or minus squared root of m squared minus ...").
 
-06:09.980 --> 06:15.300
+06:10.580 --> 06:15.900
 And then the determinant is 2 times 8 minus 7 times 1, or 9 ("... p").
 
-06:16.520 --> 06:25.240
+06:17.120 --> 06:25.840
 So in this example, the eigenvalues look like 5 plus or minus the square root of 16, which simplifies even further as 9 and 1.
 
-06:26.420 --> 06:31.620
+06:27.020 --> 06:32.220
 You see what I mean about how you can basically just start writing down the eigenvalues while you're staring at the matrix?
 
-06:32.280 --> 06:35.160
+06:32.880 --> 06:35.760
 It's typically just the tiniest bit of simplification at the end.
 
-06:36.060 --> 06:42.720
+06:36.660 --> 06:43.320
 Honestly, I've found myself using this trick a lot when I'm sketching quick notes related to linear algebra and want to use small matrices as examples.
 
-06:43.180 --> 06:51.810
+06:43.780 --> 06:52.410
 I've been working on a video about matrix exponents, where eigenvalues pop up a lot, and I realize it's just very handy if students can read out the eigenvalues from small examples without
 
-06:51.810 --> 06:55.620
+06:52.410 --> 06:56.220
 losing the main line of thought by getting bogged down in a different calculation.
 
-06:56.740 --> 07:02.460
+06:57.340 --> 07:03.060
 As another fun example, take a look at this set of three different matrices, which comes up a lot in quantum mechanics.
 
-07:02.760 --> 07:04.520
+07:03.360 --> 07:05.120
 They're known as the Pauli spin matrices.
 
-07:05.600 --> 07:11.420
+07:06.200 --> 07:12.020
 If you know quantum mechanics, you'll know that the eigenvalues of matrices are highly relevant to the physics that they describe.
 
-07:12.220 --> 07:18.220
+07:12.820 --> 07:18.820
 And if you don't know quantum mechanics, let this just be a little glimpse of how these computations are actually very relevant to real applications.
 
-07:19.540 --> 07:22.880
+07:20.140 --> 07:23.480
 The mean of the diagonal entries in all three cases is zero.
 
-07:24.560 --> 07:30.060
+07:25.160 --> 07:30.660
 So the mean of the eigenvalues in all of these cases is zero, which makes our formula look especially simple.
 
-07:32.380 --> 07:35.800
+07:32.980 --> 07:36.400
 What about the products of the eigenvalues, the determinants of these matrices?
 
-07:36.700 --> 07:39.560
+07:37.300 --> 07:40.160
 For the first one, it's 0 minus 1, or negative 1.
 
-07:40.200 --> 07:45.200
+07:40.800 --> 07:45.800
 The second one also looks like 0 minus 1, but it takes a moment more to see because of the complex numbers.
 
-07:45.840 --> 07:48.360
+07:46.440 --> 07:48.960
 And the final one looks like -1 minus 0.
 
-07:49.060 --> 07:52.920
+07:49.660 --> 07:53.520
 So in all cases, the eigenvalues simplify to be plus and minus 1.
 
-07:53.720 --> 08:00.214
+07:54.320 --> 08:00.814
 Although in this case, you really don't need a formula to find two values if you know that they're evenly spaced around 0 and their product is negative 1.
 
-08:01.640 --> 08:10.000
+08:02.240 --> 08:10.600
 If you're curious, in the context of quantum mechanics, these matrices describe observations you might make about a particle's spin in the x, y, or z direction.
 
-08:10.672 --> 08:21.733
+08:11.272 --> 08:22.333
 And the fact that their eigenvalues are plus and minus 1 corresponds with the idea that the values for the spin that you would observe would be either entirely in one direction
 
-08:21.733 --> 08:26.824
+08:22.333 --> 08:27.424
 or entirely in another, as opposed to something continuously ranging in between.
 
-08:28.320 --> 08:35.520
+08:28.920 --> 08:36.120
 Maybe you'd wonder how exactly this works, or why you would use 2x2 matrices that have complex numbers to describe spin in three dimensions.
 
-08:36.100 --> 08:39.927
+08:36.700 --> 08:40.527
 Those would be fair questions, just outside the scope of what I want to talk about here.
 
-08:40.480 --> 08:47.564
+08:41.080 --> 08:48.164
 You know, it's funny, I wrote this section because I wanted some case where you have 2x2 matrices that aren't just toy examples or homework problems,
 
-08:47.564 --> 08:51.700
+08:48.164 --> 08:52.300
 ones where they actually come up in practice, and quantum mechanics is great for that.
 
-08:51.700 --> 08:58.000
+08:52.300 --> 08:58.600
 The thing is, after I made it, I realized that the whole example kind of undercuts the point that I'm trying to make.
 
-08:58.740 --> 09:06.100
+08:59.340 --> 09:06.700
 For these specific matrices, when you use the traditional method, the one with characteristic polynomials, it's essentially just as fast.
 
-09:06.220 --> 09:07.640
+09:06.820 --> 09:08.240
 It might actually be faster.
 
-09:08.400 --> 09:10.450
+09:09.000 --> 09:11.050
 I mean, take a look at the first one.
 
-09:10.800 --> 09:20.000
+09:11.400 --> 09:20.600
 The relevant determinant directly gives you a characteristic polynomial of lambda squared minus 1, and clearly that has roots of plus and minus 1.
 
-09:21.008 --> 09:24.512
+09:21.608 --> 09:25.112
 Same answer when you do the second matrix, lambda squared minus 1.
 
-09:26.880 --> 09:35.740
+09:27.480 --> 09:36.340
 And as for the last matrix, forget about doing any computations, traditional or otherwise, it's already a diagonal matrix, so those diagonal entries are the eigenvalues.
 
-09:37.350 --> 09:40.406
+09:37.950 --> 09:41.006
 However, the example is not totally lost to our cause.
 
-09:40.880 --> 09:49.560
+09:41.480 --> 09:50.160
 Where you will actually feel the speedup is in the more general case, where you take a linear combination of these three matrices and then try to compute the eigenvalues.
 
-09:50.320 --> 09:55.920
+09:50.920 --> 09:56.520
 You might write this as a times the first one, plus b times the second, plus c times the third.
 
-09:56.521 --> 10:03.350
+09:57.121 --> 10:03.950
 In quantum mechanics, this would describe spin observations in a general direction of a vector with coordinates (a, b, c).
 
-10:05.118 --> 10:13.125
+10:05.718 --> 10:13.725
 More specifically, you should assume that this vector is normalized, meaning a squared plus b squared plus c squared is equal to 1.
 
-10:14.100 --> 10:19.500
+10:14.700 --> 10:20.100
 When you look at this new matrix, it's immediate to see that the mean of the eigenvalues is still 0.
 
-10:20.100 --> 10:26.400
+10:20.700 --> 10:27.000
 And you might also enjoy pausing for a brief moment to confirm that the product of those eigenvalues is still -1.
 
-10:28.890 --> 10:32.880
+10:29.490 --> 10:33.480
 And then from there, concluding what the eigenvalues must be.
 
-10:34.830 --> 10:42.385
+10:35.430 --> 10:42.985
 And this time, the characteristic polynomial approach would be by comparison a lot more cumbersome, definitely harder to do in your head.
 
-10:43.980 --> 10:49.860
+10:44.580 --> 10:50.460
 To be clear, using the mean product formula is not fundamentally different from finding roots of the characteristic polynomial.
 
-10:50.240 --> 10:52.512
+10:50.840 --> 10:53.112
 I mean, it can't be, they're solving the same problem.
 
-10:53.060 --> 10:57.998
+10:53.660 --> 10:58.598
 One way to think about this actually is that the mean product formula is a nice way to solve quadratics in general.
 
-10:58.500 --> 11:00.560
+10:59.100 --> 11:01.160
 And some viewers of the channel may recognize this.
 
-11:01.440 --> 11:08.844
+11:02.040 --> 11:09.444
 Think about it, when you're trying to find the roots of a quadratic, given the coefficients, that's another situation where you know the sum of two values,
 
-11:08.844 --> 11:12.227
+11:09.444 --> 11:12.827
 and you also know their product, but you're trying to recover the original two values.
 
-11:14.460 --> 11:25.780
+11:15.060 --> 11:26.380
 Specifically, if the polynomial is normalized, so that this leading coefficient is 1, then the mean of the roots will be -1/2 times this linear coefficient, which is -1 times the sum of those roots.
 
-11:26.933 --> 11:30.533
+11:27.533 --> 11:31.133
 With the example on the screen, that makes the mean 5.
 
-11:32.880 --> 11:37.420
+11:33.480 --> 11:38.020
 And the product of the roots is even easier, it's just the constant term, no adjustments needed.
 
-11:38.240 --> 11:44.290
+11:38.840 --> 11:44.890
 So from there, you would apply the mean product formula, and that gives you the roots ("m plus or minus squared root of m squared minus p").
 
-11:46.040 --> 11:51.120
+11:46.640 --> 11:51.720
 And on the one hand, you could think of this as a lighter weight version of the traditional quadratic formula.
 
-11:51.860 --> 11:57.243
+11:52.460 --> 11:57.843
 But the real advantage is not just that it's fewer symbols to memorize, it's that each one of them carries more meaning with it.
 
-11:57.840 --> 12:04.382
+11:58.440 --> 12:04.982
 I mean, the whole point of this eigenvalue trick is that because you can read out the mean and product directly from looking at the matrix,
 
-12:04.382 --> 12:12.000
+12:04.982 --> 12:12.600
 you don't need to go through the intermediate step of setting up the characteristic polynomial.
 
-12:12.420 --> 12:17.000
+12:13.020 --> 12:17.600
 You can jump straight to writing down the roots without ever explicitly thinking about what the polynomial looks like.
 
-12:17.840 --> 12:22.820
+12:18.440 --> 12:23.420
 But to do that, we need a version of the quadratic formula where the terms carry some kind of meaning.
 
-12:24.437 --> 12:31.464
+12:25.037 --> 12:32.064
 I realize this is a very specific trick for a very specific audience, but it's something I wish I knew in college, so if you happen to know
 
-12:31.464 --> 12:35.155
+12:32.064 --> 12:35.755
 any students who might benefit from this, consider sharing it with them.
 
-12:35.822 --> 12:43.276
+12:36.422 --> 12:43.876
 The hope is that it's not just one more thing that you memorize, but that the framing reinforces some other nice facts that are worth knowing,
 
-12:43.276 --> 12:46.793
+12:43.876 --> 12:47.393
 like how the trace and the determinant are related to eigenvalues.
 
-12:47.560 --> 12:56.620
+12:48.160 --> 12:57.220
 If you want to prove those facts, by the way, take a moment to expand out the characteristic polynomial for a general matrix, and then think hard about the meaning of each of these coefficients.
 
-12:59.413 --> 13:07.463
+13:00.040 --> 13:08.090
 Many thanks to Tim for ensuring that this mean product formula will stay stuck in all of our heads for at least a few months: "m plus or minus squared root of m squared minus p".

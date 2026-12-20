@@ -11,9 +11,9 @@ return function(scene, ctx)
   C.start(scene, 'Mean m and product p', 162)
   local o = ctx.otf
   C.resume(scene, o.saved)
-  local eq_m = m.TexText('=', ' $' .. C.M .. '$', '\\quad (mean)', { arg_separator = ' ' })
+  local eq_m = m.Tex('= ' .. C.M .. '\\quad \\text{(mean)}', { font_size = 40 })
   eq_m:next_to(o.tr_rhs, m.RIGHT)
-  local eq_p = m.TexText('=', ' $' .. C.P .. '$', '\\quad (product)', { arg_separator = ' ' })
+  local eq_p = m.Tex('= ' .. C.P .. '\\quad \\text{(product)}', { font_size = 40 })
   eq_p:next_to(o.det_rhs, m.RIGHT)
 
   local form_lhs = o.lambdas:copy()
@@ -68,7 +68,7 @@ return function(scene, ctx)
   scene:remove(diag_rects)
   scene:play(m.TransformFromCopy(diag_rects, mean_rect),
     m.FadeTransform(ex_mat:get_entries()[1]:copy(), m_eq[3]),
-    m.FadeTransform(ex_mat:get_entries()[4]:copy(), m_eq[3]:copy()))
+    m.FadeTransform(ex_mat:get_entries()[4]:copy(), m_eq[3]))
   scene:play(m.Blink(randy))
   scene:wait()
 

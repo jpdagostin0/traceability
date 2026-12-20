@@ -22,8 +22,7 @@ return function(scene, ctx)
 
   local full_mat = o.full_mat
   local randy = m.Randolph({ height = 2 })
-  randy:next_to(full_mat, m.LEFT)
-  randy:to_edge(m.DOWN)
+  randy:to_corner(m.DL)
   local diag_rects = C.get_diag_rects(full_mat)
   local m_eq = m.Tex(C.M .. ' = 0')
   local p_eq = m.Tex(C.P .. ' = ??')

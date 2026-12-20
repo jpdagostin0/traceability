@@ -15,9 +15,9 @@ return function(scene)
   local L = C.tc(C.EIGEN_COLORS[1], '\\lambda')
   local char_poly = m.Tex(L .. '^2 - 4' .. L .. ' - 1')
   local two = C.tc(C.MEAN_COLOR, '2')
-  local mp_formula = m.Tex(two, '\\pm \\sqrt{\\,', two, '^2 -', C.tc(C.PROD_COLOR, '(-1)'), '}')
+  local mp_formula = C.mp_formula(two, C.tc(C.PROD_COLOR, '(-1)'))
   local group = m.VGroup(matrix, char_poly, mp_formula)
-  group:arrange(m.RIGHT, 2)
+  group:arrange(m.RIGHT, 1.2)
   local labels = m.VGroup(m.TexText('Matrix', { color = C.COL_COLORS[1] }),
     m.TexText('Characteristic\\\\ polynomial', { color = C.EIGEN_COLORS[1] }),
     m.TexText('Eigenvalues', { color = C.MEAN_COLOR }))
@@ -42,10 +42,10 @@ return function(scene)
   scene:wait()
   scene:section('Read the mean and product off the matrix', { source = 706 })
   scene:play(m.VFadeInThenOut(C.get_diag_rects(matrix), { run_time = 2 }),
-    m.LaggedStart(m.ShowCreationThenFadeOut(C.part_rect(mp_formula[1], '2', { buff = 0.1, color = m.WHITE })),
-      m.ShowCreationThenFadeOut(C.part_rect(mp_formula[3], '2', { buff = 0.1, color = m.WHITE }))))
+    m.LaggedStart(m.ShowCreationThenFadeOut(m.SurroundingRectangle(mp_formula.mean, { buff = 0.1, color = m.WHITE })),
+      m.ShowCreationThenFadeOut(mp_formula:inner_rect('mean', { buff = 0.1, color = m.WHITE }))))
   scene:play(C.det_path_anim(matrix),
-    m.ShowCreationThenFadeOut(C.part_rect(mp_formula[5], '(-1)', { buff = 0.1, color = m.WHITE })))
+    m.ShowCreationThenFadeOut(mp_formula:inner_rect('prod', { buff = 0.1, color = m.WHITE })))
   scene:wait()
   scene:section('Jump straight to the roots', { source = 708 })
   scene:play(m.Transform(arrows[1], arrows[3]), m.Transform(arrows[2], arrows[3]:copy()),
