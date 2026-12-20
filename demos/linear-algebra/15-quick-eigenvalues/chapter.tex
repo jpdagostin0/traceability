@@ -1,6 +1,8 @@
 % Adapted from 3Blue1Brown's "A quick trick for computing eigenvalues"
 % (Essence of Linear Algebra, chapter 15; scenes in _2021/quick_eigen.py of
-% github.com/3b1b/videos). CC BY-NC-SA 4.0, see demos/LICENSE.
+% github.com/3b1b/videos). The scene (parts/) is a port of that file's
+% scenes in the video's order, and narration.vtt is the video's captions
+% retimed onto it. CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -17,7 +19,8 @@ $\det(A - \lambda I)$ into a quadratic and solves it. A shorter route reads
 two numbers straight off the matrix, the mean of the diagonal and the
 determinant, and writes the eigenvalues down in one line. This chapter
 explains the three facts behind the shortcut, shows on a number line and
-with a cut-up square why it works, and applies it to a few matrices.
+with a cut-up square why it works, and applies it to a few matrices. The
+scene beside the text plays the whole video.
 \end{abstract}
 
 \section{Two facts read off the matrix}\label{sec:facts}
@@ -70,9 +73,9 @@ In the example $d^2 = 49 - 40 = 9$, $d = 3$, and the eigenvalues are $7 - 3
 
 \begin{figure}
   \centering
-  \pview[time=10.5, width=0.85]
+  \pview[time=243, width=0.85]
   \caption{The eigenvalues sit symmetrically about their mean $m = 7$, at
-    distance $d$ on each side.}
+    distance $d = 3$ on each side.}
   \label{fig:line}
 \end{figure}
 
@@ -92,18 +95,10 @@ $m$. Cut a $d \times d$ square from one corner. What remains is an L shape
 made of an $m \times (m - d)$ block and an $(m - d) \times d$ strip. Move the
 strip to the side of the block, turned a quarter turn, and the L becomes a
 rectangle of width $m + d$ and height $m - d$, whose area is
-$\lambda_1\lambda_2 = p$ (Figure~\ref{fig:square}). The original square is
+$\lambda_1\lambda_2 = p$. The original square is
 therefore $p$ plus the small corner square: $m^2 = p + d^2$. With our
 numbers, $49 = 40 + 9$, the rectangle being $10 \times 4$ and the corner $3
 \times 3$.
-
-\begin{figure}
-  \centering
-  \pview[time=24.5, width=0.85]
-  \caption{The square of side $m = 7$, cut and rearranged: a $10 \times 4$
-    rectangle of area $p = 40$ and a corner square of area $d^2 = 9$.}
-  \label{fig:square}
-\end{figure}
 
 \section{Examples}\label{sec:examples}
 \begin{itemize}

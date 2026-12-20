@@ -275,3 +275,69 @@ And then from there, concluding what the eigenvalues must be.
 
 10:34.830 --> 10:42.385
 And this time, the characteristic polynomial approach would be by comparison a lot more cumbersome, definitely harder to do in your head.
+
+10:43.980 --> 10:49.860
+To be clear, using the mean product formula is not fundamentally different from finding roots of the characteristic polynomial.
+
+10:50.240 --> 10:52.512
+I mean, it can't be, they're solving the same problem.
+
+10:53.060 --> 10:57.998
+One way to think about this actually is that the mean product formula is a nice way to solve quadratics in general.
+
+10:58.500 --> 11:00.560
+And some viewers of the channel may recognize this.
+
+11:01.440 --> 11:08.844
+Think about it, when you're trying to find the roots of a quadratic, given the coefficients, that's another situation where you know the sum of two values,
+
+11:08.844 --> 11:12.227
+and you also know their product, but you're trying to recover the original two values.
+
+11:14.460 --> 11:25.780
+Specifically, if the polynomial is normalized, so that this leading coefficient is 1, then the mean of the roots will be -1/2 times this linear coefficient, which is -1 times the sum of those roots.
+
+11:26.933 --> 11:30.533
+With the example on the screen, that makes the mean 5.
+
+11:32.880 --> 11:37.420
+And the product of the roots is even easier, it's just the constant term, no adjustments needed.
+
+11:38.240 --> 11:44.290
+So from there, you would apply the mean product formula, and that gives you the roots ("m plus or minus squared root of m squared minus p").
+
+11:46.040 --> 11:51.120
+And on the one hand, you could think of this as a lighter weight version of the traditional quadratic formula.
+
+11:51.860 --> 11:57.243
+But the real advantage is not just that it's fewer symbols to memorize, it's that each one of them carries more meaning with it.
+
+11:57.840 --> 12:04.382
+I mean, the whole point of this eigenvalue trick is that because you can read out the mean and product directly from looking at the matrix,
+
+12:04.382 --> 12:12.000
+you don't need to go through the intermediate step of setting up the characteristic polynomial.
+
+12:12.420 --> 12:17.000
+You can jump straight to writing down the roots without ever explicitly thinking about what the polynomial looks like.
+
+12:17.840 --> 12:22.820
+But to do that, we need a version of the quadratic formula where the terms carry some kind of meaning.
+
+12:24.437 --> 12:31.464
+I realize this is a very specific trick for a very specific audience, but it's something I wish I knew in college, so if you happen to know
+
+12:31.464 --> 12:35.155
+any students who might benefit from this, consider sharing it with them.
+
+12:35.822 --> 12:43.276
+The hope is that it's not just one more thing that you memorize, but that the framing reinforces some other nice facts that are worth knowing,
+
+12:43.276 --> 12:46.793
+like how the trace and the determinant are related to eigenvalues.
+
+12:47.560 --> 12:56.620
+If you want to prove those facts, by the way, take a moment to expand out the characteristic polynomial for a general matrix, and then think hard about the meaning of each of these coefficients.
+
+12:59.413 --> 13:07.463
+Many thanks to Tim for ensuring that this mean product formula will stay stuck in all of our heads for at least a few months: "m plus or minus squared root of m squared minus p".

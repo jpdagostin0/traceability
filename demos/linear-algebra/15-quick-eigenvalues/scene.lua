@@ -32,12 +32,14 @@ for _, part in ipairs({
   '24-spin-measurements', '25-heres-the-thing', '26-pauli-char-poly',
   '27-not-all-hope-is-lost', '28-pauli-combinations', '29-general-direction',
   '30-pauli-eigen-computations', '31-two-values-evenly-space-around-zero', '32-pauli-char-poly-horrified',
+  '33-mp-is-solving-char-poly', '34-quadratic-polynomials', '35-simpler-quadratic-formula',
+  '36-skip-the-middle-step', '37-general-char-poly', '38-jingle-reprise',
 }) do
   require('parts.' .. part)(scene, ctx)
 end
 
--- Ported so far up to 10:25.
-scene:sync(625)
+-- The narration ends at 12:41 with the jingle; the A Cappella Science plug after it is dropped.
+scene:sync(761)
 
 -- Lines, text and flat shapes: flat shading keeps their colours.
 function pipeline.conf(t)
