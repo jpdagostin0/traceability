@@ -3,6 +3,10 @@
 % CC BY-NC-SA 4.0, see demos/LICENSE. The scene (parts/) is a port of the
 % video's scenes (_2016/eola/chapter2.py of github.com/3b1b/videos), narrated
 % with the video's captions.
+%
+% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}),
+% so the reader scrolls it into view while the scene plays that section. Figure
+% times are scene seconds, checked against real-GPU frames.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -13,41 +17,159 @@
 \begin{document}
 \maketitle
 
-\section{Coordinates scale the basis vectors}\label{sec:basis}
-The plane comes with two special vectors of length one: $\hat\imath$
-(``i-hat''), pointing one unit to the right along the $x$-axis, and
-$\hat\jmath$ (``j-hat''), pointing one unit up along the $y$-axis. In the
-scene they are green and red.
+\atsection{Opening quote}
+The chapter opens with a remark of Angus K.\ Rodgers: mathematics asks for a
+small dose not of genius but of \emph{imaginative freedom}, which in a larger
+dose would be insanity. The freedom needed here is modest but real: the
+freedom to stop treating the usual coordinate axes as the only way to name a
+vector.
 
-Read the vector $(3, -2)$ with these two in mind. Its first coordinate
-stretches $\hat\imath$ to three times its length; its second flips
-$\hat\jmath$ and doubles it. Adding the two scaled vectors tip to tail, as in
-Chapter~1, lands exactly on the point $(3, -2)$:
+\section{Coordinates are scalars}\label{sec:basis}
+\atsection{Last video: coordinates}
+
+Chapter~1 set up three things: adding vectors tip to tail, multiplying a
+vector by a number (a \emph{scalar}), and the dictionary between pairs of
+numbers and arrows in the plane that starts at the origin. A pair such as
+$(3, -2)$ says ``walk three units right, then two units down''.
+
+\atsection{A subtlety}
+Most readers have used coordinates long before meeting linear algebra, so
+that dictionary looks like nothing new. There is, however, a second way to
+read a pair of numbers, and it is the reading the rest of the subject is
+built on.
+
+\atsection{Coordinates as scalars}
+Instead of thinking of $3$ and $-2$ as distances along axes, think of each of
+them as a \emph{scalar}: a number whose job is to stretch, squish or flip some
+vector.
+
+\atsection{Each coordinate is a scalar}
+That raises the obvious question of which vectors are being scaled. The answer
+is two special vectors that the $xy$ coordinate system carries with it.
+
+\atsection{i-hat and j-hat}
+The first, written $\hat\imath$ and read ``i-hat'', has length one and points
+to the right along the $x$-axis. The second, $\hat\jmath$ (``j-hat''), has
+length one and points straight up along the $y$-axis. They are the unit
+vectors in the $x$ and $y$ directions; in the scene $\hat\imath$ is green and
+$\hat\jmath$ is red.
+
+\atsection{Scaling i-hat and j-hat}
+Now read $(3, -2)$ again. The first coordinate stretches $\hat\imath$ to three
+times its length, giving $3\hat\imath = (3, 0)$. The second coordinate flips
+$\hat\jmath$ over and doubles it, giving $-2\hat\jmath = (0, -2)$.
+
+\atsection{A sum of scaled vectors}
+Placing the two scaled vectors tip to tail, as in Chapter~1, lands exactly on
+the point $(3, -2)$ (Figure~\ref{fig:coords}):
 \begin{equation}\label{eq:coords}
   \begin{bmatrix} 3 \\ -2 \end{bmatrix}
   = 3\,\hat\imath + (-2)\,\hat\jmath
   = 3 \begin{bmatrix} 1 \\ 0 \end{bmatrix} + (-2) \begin{bmatrix} 0 \\ 1 \end{bmatrix}.
 \end{equation}
-So a pair of coordinates is a pair of scalars, and the vector is what you get
-by scaling $\hat\imath$ and $\hat\jmath$ by them and adding
-(Figure~\ref{fig:coords}). Together, $\hat\imath$ and $\hat\jmath$ are called
-the \emph{basis} of the standard coordinate system.
+So the vector a pair of coordinates describes is a \emph{sum of two scaled
+vectors}. This modest-looking operation, scale two vectors and add the
+results, is the thread that runs through the whole chapter.
 
 \begin{figure}
   \centering
-  \pview[time=78, width=0.9]
-  \caption{$(3, -2)$ as $3\hat\imath$ (green) followed by $-2\hat\jmath$
-    (red).}
+  \pview[time=90, width=0.9]
+  \caption{The vector $(3, -2)$ built as $3\hat\imath$ (green, along the
+    $x$-axis) followed by $-2\hat\jmath$ (red, pointing down).}
   \label{fig:coords}
 \end{figure}
 
-Nothing forces that choice. Any two vectors could serve as the ``units''
-that coordinates scale. With other basis vectors the same pair of numbers
-names a different vector, which is why coordinates only mean something once
-the basis is fixed. Chapter~13 of the series is about translating between
-such choices.
+\atsection{The basis vectors}
+The pair $\hat\imath$, $\hat\jmath$ has a name: it is the \emph{basis} of the
+$xy$ coordinate system. For now the word means exactly this: when coordinates
+are read as scalars, the basis vectors are the things those scalars scale. A
+sharper definition comes at the end of the chapter.
+
+\at{103}
+The second example works the same way. The vector $(-5, 2)$ is
+$-5\hat\imath + 2\hat\jmath$: flip $\hat\imath$ and stretch it by five, stretch
+$\hat\jmath$ by two, and add. Every pair $(x, y)$ is read like this, as
+$x\hat\imath + y\hat\jmath$.
+
+\begin{figure}
+  \centering
+  \pview[time=120, width=0.9]
+  \caption{The second example: $(-5, 2)$ read as $-5\hat\imath + 2\hat\jmath$,
+    the two scaled basis vectors placed tip to tail.}
+  \label{fig:second}
+\end{figure}
+
+\section{Choosing a different basis}\label{sec:other-basis}
+\atsection{A different basis?}
+
+Once coordinates are understood as scalars applied to $\hat\imath$ and
+$\hat\jmath$, a subtle point appears: nothing forces us to use those two
+vectors. Any other pair could play their role, and the result would be a
+perfectly sensible coordinate system of its own.
+
+\atsection{Other basis vectors}
+For the rest of the 2D discussion take
+\[
+  \vec v = \begin{bmatrix} 1 \\ 2 \end{bmatrix}, \qquad
+  \vec w = \begin{bmatrix} 3 \\ -1 \end{bmatrix},
+\]
+one pointing up and to the right, the other down and to the right. In the
+scene $\vec v$ is drawn in pink and $\vec w$ in blue.
+
+\atsection{Scale, then add}
+Pick two scalars, say $a$ and $b$. Scale $\vec v$ by $a$, scale $\vec w$ by $b$,
+and add the two results tip to tail. The tip of the sum $a\vec v + b\vec w$
+is one point of the plane.
+
+\atsection{Every choice of scalars}
+Here is the question worth pausing on: as $a$ and $b$ range over all real
+numbers, which vectors can the sum reach? For this pair the answer is
+\emph{every} vector in the plane. One way to convince yourself: by adjusting
+$a$ alone you can slide along the direction of $\vec v$ as far as you like,
+by adjusting $b$ you can slide along $\vec w$, and since those directions are
+different, the two slides together can carry the tip anywhere.
+
+\begin{figure}
+  \centering
+  \pview[time=158, width=0.9]
+  \caption{The combination $1.25\,\vec v + 0.5\,\vec w$ for $\vec v = (1, 2)$
+    and $\vec w = (3, -1)$: the scaled vectors placed tip to tail and their
+    sum, one moment while the scalars $a$ and $b$ change.}
+  \label{fig:free}
+\end{figure}
+
+\atsection{Compared with i-hat and j-hat}
+This new basis still sets up a two-way dictionary between pairs of numbers
+and vectors, but a different one. In the $\vec v$, $\vec w$ basis the pair
+$(2, 1)$ names the vector
+\[
+  2\begin{bmatrix} 1 \\ 2 \end{bmatrix} + 1\begin{bmatrix} 3 \\ -1 \end{bmatrix}
+  = \begin{bmatrix} 5 \\ 3 \end{bmatrix},
+\]
+which in the standard basis is $(5, 3)$, not $(2, 1)$. Whenever vectors are
+written down as numbers, a choice of basis is hidden in the notation.
+Chapter~13 explains how to translate between such choices; for now it is
+enough to notice that the choice exists.
+
+\begin{exercise}
+In the basis $\vec v = (1, 2)$, $\vec w = (3, -1)$, which vector (in standard
+coordinates) has coordinates $(-1, 1)$? And which pair of coordinates
+$(a, b)$ in this basis names the standard vector $(7, 0)$?
+\begin{hint}
+For the second part solve $a + 3b = 7$ and $2a - b = 0$.
+\end{hint}
+\begin{solution}
+$-\vec v + \vec w = (-1 + 3, -2 - 1) = (2, -3)$. For $(7, 0)$ the second
+equation gives $b = 2a$, so $a + 6a = 7$, $a = 1$ and $b = 2$; check:
+$(1, 2) + 2(3, -1) = (7, 0)$.
+\end{solution}
+\end{exercise}
 
 \section{Linear combinations}\label{sec:combinations}
+\atsection{Linear combination}
+
+The operation of scaling vectors and adding the results gets a name.
+
 \begin{quote}
 \textbf{Definition (linear combination).} For vectors $\vec v$ and $\vec w$
 and scalars $a$ and $b$, the vector
@@ -59,13 +181,50 @@ used for any number of vectors: $a_1 \vec v_1 + a_2 \vec v_2 + \cdots + a_k
 \vec v_k$.
 \end{quote}
 
-The name fits a simple experiment. Fix $b$ and let $a$ vary: the tip of
-$a\vec v + b\vec w$ moves along a straight line parallel to $\vec v$. Each
-scalar on its own moves the tip along a line, and that is where ``linear''
-comes from.
+\atsection{Why "linear"?}
+Why the word ``linear''? The history of the term is another matter, but a
+picture makes it feel right.
 
-\textbf{Example.} Take $\vec v = (2, 1)$ and $\vec w = (-1, 1)$. To reach the
-point $(1, 5)$ we need $a$ and $b$ with
+\atsection{Fix one scalar: a line}
+Freeze $b$ at some value and let only $a$ change. The sum $a\vec v + b\vec w$
+then starts from the fixed point $b\vec w$ and moves in steps of $\vec v$, so
+its tip traces a straight line through $b\vec w$ parallel to $\vec v$.
+Freezing $a$ instead gives a line parallel to $\vec w$. Each scalar on its own
+moves the tip along a line.
+
+\begin{figure}
+  \centering
+  \pview[time=219, width=0.9]
+  \caption{With one scalar held fixed, the tip of $a\vec v + b\vec w$ moves
+    along a straight line as the other scalar changes.}
+  \label{fig:lines}
+\end{figure}
+
+\atsection{Both scalars free}
+Letting both scalars vary at once, two outcomes are possible. For most pairs
+of vectors, every point of the plane can be reached: each sum the scene reaches
+is left behind, and the sums point in every direction.
+
+\begin{figure}
+  \centering
+  \pview[time=234, width=0.9]
+  \caption{Sums $a\vec v + b\vec w$ for several choices of $a$ and $b$, each
+    left behind as the scalars move on: they point in every direction.}
+  \label{fig:lattice}
+\end{figure}
+
+\atsection{When the vectors line up}
+In the unlucky case where the two vectors point along the same line, the tip
+is stuck on that line through the origin. The scene uses $(3, 2)$ and
+$(1.5, 1)$: the second is half the first, so
+$a(3, 2) + b(1.5, 1) = (a + \tfrac b2)(3, 2)$ is always a multiple of $(3, 2)$.
+
+\atsection{Both could be zero}
+There is a third, degenerate possibility: if both vectors are the zero vector,
+every combination is $\vec 0$ and the tip never leaves the origin.
+
+\textbf{Worked example.} Take $\vec v = (2, 1)$ and $\vec w = (-1, 1)$, which
+do not line up. To reach the point $(1, 5)$ we need $a$ and $b$ with
 \begin{equation}\label{eq:solve}
   a \begin{bmatrix} 2 \\ 1 \end{bmatrix} + b \begin{bmatrix} -1 \\ 1 \end{bmatrix}
   = \begin{bmatrix} 1 \\ 5 \end{bmatrix},
@@ -75,108 +234,269 @@ point $(1, 5)$ we need $a$ and $b$ with
 Adding the two equations gives $3a = 6$, so $a = 2$ and $b = 3$. Check:
 $2(2, 1) + 3(-1, 1) = (4 - 3, 2 + 3) = (1, 5)$.
 
-In the scene the two scalars change continuously, for $\vec v = (1, 2)$ and
-$\vec w = (3, -1)$. The maroon arrow is $a\vec v$, the blue arrow $b\vec w$
-starts at its tip, the pink arrow is their sum, and the numbers beside the
-labels show $a$ and $b$ (Figure~\ref{fig:free}).
-
-\begin{figure}
-  \centering
-  \pview[time=150, width=0.9]
-  \caption{A linear combination $a\vec v + b\vec w$ with both scalars
-    changing.}
-  \label{fig:free}
-\end{figure}
+\pgproblem{combination-coefficients}
 
 \section{Span}\label{sec:span}
+\atsection{Span}
+
 \begin{quote}
 \textbf{Definition (span).} The \emph{span} of a set of vectors is the set
 of all their linear combinations.
 \end{quote}
 
-For $\vec v = (2, 1)$ and $\vec w = (-1, 1)$ the span is the whole plane:
-the computation in \eqref{eq:solve} works for any target $(x, y)$, giving
-$a = (x + y)/3$ and $b = (2y - x)/3$. In the scene each sum it reaches stays
-behind, and the copies spread over the plane (Figure~\ref{fig:lattice});
-all real scalars fill it.
-
-\begin{figure}
-  \centering
-  \pview[time=231, width=0.9]
-  \caption{Sums $a\vec v + b\vec w$ left behind for several choices of $a$
-    and $b$.}
-  \label{fig:lattice}
-\end{figure}
-
-Now replace $\vec w$ by $(-1, -\tfrac12) = -\tfrac12 \vec v$, which lies on the
-line through $\vec v$. Every combination is then
+\atsection{The span of most pairs}
+In this language: the span of most pairs of vectors in the plane is the whole
+plane. For $\vec v = (2, 1)$ and $\vec w = (-1, 1)$ the computation in
+\eqref{eq:solve} works for any target $(x, y)$ and gives
 \[
-  a\,\vec v + b\left(-\tfrac12 \vec v\right) = \left(a - \tfrac b2\right)\vec v,
+  a = \frac{x + y}{3}, \qquad b = \frac{2y - x}{3},
 \]
-a multiple of $\vec v$, so however $a$ and $b$ move, the tip never leaves
-that line (Figure~\ref{fig:line}). If both vectors are zero, the span is just
-the origin. Those are the only three possibilities in the plane: a point, a
-line through the origin, or everything.
+so nothing is out of reach.
+
+\pgproblem{playground-span}
+
+\atsection{When they line up: a line}
+When the two vectors line up, their span is a single line through the origin.
+The scene's pair is $(1, 2)$ and $(0.5, 1)$, and every combination is
+\[
+  a\begin{bmatrix} 1 \\ 2 \end{bmatrix} + b\begin{bmatrix} 0.5 \\ 1 \end{bmatrix}
+  = \left(a + \tfrac b2\right)\begin{bmatrix} 1 \\ 2 \end{bmatrix},
+\]
+the line $y = 2x$. However the scalars move, the sums never leave it.
+
+Asking for a span is asking a very basic question: starting from a few
+vectors and using only the two fundamental operations of linear algebra,
+vector addition and scalar multiplication, what can be built?
+
+\pgproblem{dependent-span}
+
+\section{Vectors as points}\label{sec:points}
+\atsection{Vectors vs. points}
+
+Spans are sets of infinitely many vectors, and drawing them all as arrows is
+hopeless.
+
+\atsection{Vectors on a line as points}
+A whole family of arrows lying along one line is already a crowded picture.
+The standard way out is to represent each vector by a single point, the point
+where its tip sits, always with the tail at the origin. The family of vectors
+whose tips lie on a line is then simply the line itself.
+
+\atsection{All vectors as points}
+In the same way, all two-dimensional vectors at once become all the points of
+the plane: the arrows are dropped and what remains is the flat, infinite sheet
+of 2D space.
 
 \begin{figure}
   \centering
-  \pview[time=290, width=0.9]
-  \caption{When $\vec w$ is a multiple of $\vec v$, every combination stays
-    on one line: the span is that line.}
-  \label{fig:line}
+  \pview[time=352, width=0.9]
+  \caption{All vectors of the plane at once, each pictured by the point at its
+    tip: with the arrows left out, what remains is the flat sheet of the plane
+    itself.}
+  \label{fig:points}
 \end{figure}
 
-When we think about many vectors at once, it helps to picture each one as the
-point at its tip rather than as an arrow. A span is then a set of points: the
-plane, a line or the origin.
+\atsection{Arrows or points?}
+A useful rule of thumb: a vector on its own is best pictured as an arrow; a
+collection of vectors is best pictured as a set of points.
 
-\textbf{Three dimensions.} Two vectors in space that do not lie on one line
-span a plane through the origin (Figure~\ref{fig:sheet}). A third vector either lies in that plane,
-and adds nothing, or points out of it, and then its multiples slide the plane
-through all of space, so the three span everything.
+\atsection{The span as points}
+With that convention the two answers about span become pictures. The span of
+most pairs of plane vectors is the entire sheet of the plane; the span of a
+pair that lines up is just a line through the origin.
+
+\begin{exercise}
+Describe the span of $(2, -1)$ and $(-4, 2)$ as a set of points, by an
+equation.
+\begin{solution}
+$(-4, 2) = -2\,(2, -1)$, so every combination is a multiple of $(2, -1)$ and
+the span is the line through the origin and $(2, -1)$, namely
+$y = -\tfrac12 x$.
+\end{solution}
+\end{exercise}
+
+\section{Span in three dimensions}\label{sec:3d}
+\atsection{Into three dimensions}
+
+The idea of span becomes richer in three-dimensional space, where there is
+room for more than ``a line or everything''.
+
+\atsection{The span of two 3D vectors?}
+Take two vectors in space that do not point along the same line. What is the
+set of all their linear combinations?
+
+\atsection{Two vectors in space}
+The scene uses
+\[
+  \vec v = \begin{bmatrix} 2 \\ 1 \\ 0.5 \end{bmatrix}, \qquad
+  \vec w = \begin{bmatrix} -1 \\ 2 \\ 1 \end{bmatrix}.
+\]
+The definition is unchanged: scale each and add.
+
+\atsection{Turning two knobs}
+Imagine two knobs, one setting $a$ and one setting $b$. Turning them scales the
+two vectors, their sum moves, and its tip wanders. Each sum the scene reaches
+leaves a dot behind.
+
+\atsection{The span is a flat sheet}
+All those tips lie on a flat sheet through the origin, a plane in space. That
+sheet, or more precisely the set of vectors whose tips lie on it, is the span
+of $\vec v$ and $\vec w$ (Figure~\ref{fig:sheet}).
+
+\textbf{Worked example.} Which plane is it? A point $(x, y, z)$ is in the span
+when $(x, y, z) = a(2, 1, 0.5) + b(-1, 2, 1)$, that is
+\[
+  x = 2a - b, \qquad y = a + 2b, \qquad z = 0.5a + b .
+\]
+The last two give $z = \tfrac12 (a + 2b) = \tfrac12 y$, whatever $a$ and $b$
+are. So the span is the plane $z = y/2$. Both vectors satisfy it:
+$0.5 = 1/2$ and $1 = 2/2$.
 
 \begin{figure}
   \centering
-  \pview[time=422, width=0.9]
-  \caption{The tips of $a\vec v + b\vec w$ for vectors in space lie on a flat
-    sheet through the origin: their span.}
+  \pview[time=432, width=0.9]
+  \caption{Two vectors in space and the tips of many combinations
+    $a\vec v + b\vec w$: they all lie on one flat sheet through the origin, the
+    span of the pair.}
   \label{fig:sheet}
 \end{figure}
 
+\pgproblem{span-in-space}
+
+\atsection{A third vector}
+Now add a third vector $\vec u$ and ask for the span of all three.
+
+\atsection{Three scalars}
+A linear combination of three vectors is defined the same way: choose three
+scalars, scale each vector by its own, add:
+\[
+  a\vec v + b\vec w + c\vec u .
+\]
+The span is again the set of all such combinations.
+
+\atsection{Varying three scalars}
+As the three scalars change together, the tip of the sum moves around space.
+Where it can go depends on where $\vec u$ points.
+
+\atsection{Two cases}
+There are two cases.
+
+\atsection{u on the sheet}
+\emph{Case 1: $\vec u$ lies in the span of $\vec v$ and $\vec w$.} The scene's
+first choice is $\vec u = 0.6\vec v - 0.7\vec w = (1.9, -0.8, -0.4)$, which
+satisfies $z = y/2$. Adding multiples of $\vec u$ never leaves the sheet, so
+the span of the three is still the same plane: the third vector brings nothing
+new.
+
+\atsection{Case 2}
+\emph{Case 2: $\vec u$ is not on the sheet.} A randomly chosen third vector
+almost certainly lands here.
+
+\atsection{u off the sheet}
+The scene's second choice is $\vec u = (0.5, -1.5, 2)$. Here $y/2 = -0.75$
+while $z = 2$, so $\vec u$ points out of the plane.
+
+\atsection{Sweeping the sheet through space}
+Because $\vec u$ points in a new direction, it unlocks all of space. One way
+to see it: each value of $c$ shifts the whole span sheet of $\vec v$ and
+$\vec w$ by $c\vec u$, and as $c$ runs over all real numbers the shifted
+sheets sweep through every point of space (Figure~\ref{fig:sweep}).
+
+\begin{figure}
+  \centering
+  \pview[time=508, width=0.9]
+  \caption{The span sheet of $\vec v$ and $\vec w$ shifted by multiples of a
+    third vector $\vec u$ that points off it: the sheet sweeps through space.}
+  \label{fig:sweep}
+\end{figure}
+
+\atsection{Three scalars, three dimensions}
+Another way to say the same thing: three freely chosen scalars give three
+independent directions of motion, which is exactly what is needed to fill
+three dimensions.
+
+\begin{exercise}
+Is $(3, 4, 2)$ in the span of $\vec v = (2, 1, 0.5)$ and
+$\vec w = (-1, 2, 1)$? If so, find $a$ and $b$ with
+$a\vec v + b\vec w = (3, 4, 2)$. Is $(1, 0, 1)$ in it?
+\begin{hint}
+Use the plane $z = y/2$ from the worked example.
+\end{hint}
+\begin{solution}
+$(3, 4, 2)$ satisfies $z = y/2$, so it is in the span. Solving $2a - b = 3$
+and $a + 2b = 4$ gives $a = 2$, $b = 1$; check the last entry:
+$0.5 \cdot 2 + 1 = 2$. The point $(1, 0, 1)$ has $z = 1 \ne 0 = y/2$, so it is
+not in the span.
+\end{solution}
+\end{exercise}
+
 \section{Linear independence and bases}\label{sec:independence}
-A vector that is already a combination of the others contributes nothing new
-to their span. This is the idea of dependence.
+\atsection{Linearly dependent}
+
+In Case~1, and in the plane when two vectors line up, at least one of the
+vectors is redundant: it can be removed without shrinking the span. This
+situation has a name.
 
 \begin{quote}
 \textbf{Definition (linear dependence).} Vectors $\vec v_1, \ldots, \vec v_k$
-are \emph{linearly dependent} if one of them is a linear combination of the
-others; equivalently, if
-$a_1 \vec v_1 + \cdots + a_k \vec v_k = \vec 0$ for some scalars that are not
-all zero. Otherwise they are \emph{linearly independent}.
+are \emph{linearly dependent} if one of them can be removed without reducing
+their span; equivalently, if one of them is a linear combination of the
+others. Otherwise they are \emph{linearly independent}.
 \end{quote}
 
-$(2, 1)$ and $(-1, -\tfrac12)$ are dependent, because
-$1\cdot(2, 1) + 2\cdot(-1, -\tfrac12) = \vec 0$. $(2, 1)$ and $(-1, 1)$ are
-independent: $a(2, 1) + b(-1, 1) = \vec 0$ forces $2a = b$ and $a = -b$,
-hence $a = b = 0$.
+\atsection{One is a combination of the others}
+The second phrasing explains the first: a vector that is already a combination
+of the others already lies in their span, so it adds nothing.
 
-\begin{quote}
-\textbf{Definition (basis).} A \emph{basis} of a space is a set of linearly
-independent vectors that spans it.
-\end{quote}
+\atsection{Dependent: one is a combination}
+For two vectors, dependence means $\vec w = a\vec v$ for some scalar $a$ (or
+$\vec v = \vec 0$). For three, it means something like
+$\vec u = a\vec v + b\vec w$; Case~1 had $a = 0.6$ and $b = -0.7$.
 
-Spanning means every vector can be written as a combination; independence
-means it can be written in only one way, since two different ways would
-subtract to a combination equal to $\vec 0$ with scalars not all zero. A basis
-therefore gives every vector a unique list of coordinates. In the plane every
-basis has exactly two vectors, and in space exactly three; that number is the
-\emph{dimension}.
+A version that does not single out one vector: the vectors are dependent
+exactly when some combination with scalars not all zero gives the zero vector.
+For instance $(2, 1)$ and $(-1, -\tfrac12)$ are dependent, because
+$1\cdot(2, 1) + 2\cdot(-1, -\tfrac12) = \vec 0$.
 
-\section*{Exercises}
-\pgproblem{combination-coefficients}
-\pgproblem{dependent-span}
+\atsection{Independent: none is}
+If instead each vector really adds a new dimension to the span, none of them
+is a combination of the others, and they are linearly independent. For
+example $(2, 1)$ and $(-1, 1)$ are independent: $a(2, 1) + b(-1, 1) = \vec 0$
+forces $2a = b$ and $a = -b$, hence $a = b = 0$.
+
 \pgproblem{dependent-c}
-\pgproblem{span-in-space}
-\pgproblem{playground-span}
+
+\atsection{Quiz time}
+With these words in hand, the earlier, informal notion of a basis can be made
+precise.
+
+\atsection{Technical definition of basis}
+\begin{quote}
+\textbf{Definition (basis).} A \emph{basis} of a vector space is a set of
+linearly independent vectors that spans the space.
+\end{quote}
+
+\begin{exercise}
+Earlier, a basis was described as ``the vectors that coordinates scale''.
+Explain why that description calls for exactly the two conditions in the
+definition: spanning and linear independence.
+\begin{hint}
+Coordinates should exist for every vector, and each vector should have only
+one list of coordinates.
+\end{hint}
+\begin{solution}
+For every vector to have coordinates, every vector must be a linear
+combination of the basis vectors: they must span the space. For the
+coordinates to be well defined, no vector may have two different lists.
+If $\sum a_i \vec v_i = \sum b_i \vec v_i$ with $a_i \ne b_i$ for some $i$,
+then $\sum (a_i - b_i)\vec v_i = \vec 0$ with scalars not all zero, which is
+dependence; so independence is exactly uniqueness. In the plane every basis
+has two vectors and in space three: that number is the \emph{dimension}.
+\end{solution}
+\end{exercise}
+
+\atsection{Next video}
+The next chapter takes up matrices, and the idea that a matrix describes a
+way of transforming space.
 
 \end{document}
