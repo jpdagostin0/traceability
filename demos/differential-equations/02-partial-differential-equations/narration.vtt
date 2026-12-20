@@ -140,3 +140,66 @@ But there's also the rate at which a single point on the rod changes with time, 
 
 05:45.030 --> 05:51.410
 Each one of these derivatives tells only part of the story for how this temperature function changes, so we call them partial derivatives.
+
+05:51.990 --> 05:58.730
+To emphasize this point, the notation changes a little, replacing the letter D with a special curly D, sometimes called del.
+
+05:59.510 --> 06:04.570
+Personally, I think it's a little silly to change the notation for this since it's essentially the same operation.
+
+06:05.130 --> 06:15.090
+I would rather see notation that emphasizes that the delT terms up in the numerators refer to different changes, one is a small change to temperature after a small change
+
+06:15.090 --> 06:19.750
+in time, the other is a small change to temperature after a small step in space.
+
+06:22.650 --> 06:29.200
+To reiterate a point I made in the calculus series, I do think it's healthy to initially read derivatives like this as a literal
+
+06:29.200 --> 06:34.430
+ratio between a small change to the function's output and the small change to the input that caused it.
+
+06:34.850 --> 06:42.079
+Just keep in mind that what this notation is meant to encode is the limit of that ratio for smaller and smaller nudges to the input,
+
+06:42.079 --> 06:45.830
+rather than a specific value of the ratio for a finitely small nudge.
+
+06:46.070 --> 06:49.890
+This goes for partial derivatives just as much as it does for ordinary derivatives.
+
+06:53.430 --> 06:57.030
+The heat equation is written in terms of these partial derivatives.
+
+06:57.530 --> 07:03.630
+It tells us that the way this function changes with respect to time depends on how it changes with respect to space.
+
+07:04.070 --> 07:09.170
+More specifically, it's proportional to the second partial derivative with respect to x.
+
+07:09.830 --> 07:18.130
+At a high level, the intuition is that at points where the temperature distribution curves, it tends to change more quickly in the direction of that curvature.
+
+07:18.710 --> 07:23.750
+Since a rule like this is written using partial derivatives, we call it a partial differential equation.
+
+07:24.450 --> 07:30.244
+This has the funny result that to an outsider, the name sounds like a tamer version of ordinary differential equations,
+
+07:30.244 --> 07:37.150
+when quite to the contrary, partial differential equations tend to tell a much richer story than ODEs, and are much harder to solve in general.
+
+07:37.790 --> 07:43.450
+The general heat equation applies to bodies in any number of dimensions, which would mean more inputs to our temperature function,
+
+07:44.105 --> 07:48.010
+but it'll be easiest for us to stay focused on the one-dimensional case of a rod.
+
+07:48.550 --> 07:54.190
+As it is, graphing this in a way which gives time its own axis already pushes our visuals into the third dimension.
+
+07:55.770 --> 07:58.770
+So I threw out this equation, but where does this come from?
+
+07:59.010 --> 08:01.060
+How could you think up something like this yourself?

@@ -22,13 +22,13 @@ local function tangent(f, alpha, length, color)
 end
 T.tangent = tangent
 
-function T.catchup_contrast(scene)
-  scene:force_skipping()
+function T.catchup_contrast(scene, nested)
+  if not nested then scene:force_skipping() end
   local st = T.setup(scene)
   st.rod_word = m.VGroup()
   T.show_x_axis(st)
   T.show_surface(st)
-  scene:revert_to_original_skipping_status()
+  if not nested then scene:revert_to_original_skipping_status() end
   return st
 end
 

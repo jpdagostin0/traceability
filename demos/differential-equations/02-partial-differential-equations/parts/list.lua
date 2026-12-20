@@ -6,5 +6,8 @@ return {
   '06-write-heat-equation', '07-reactions-to-initial-heat-equation', '08-brownian-motion', '09-black-scholes',
   '10-contrast-chapters-1-and-2', '11-fourier-series-intro', '12-fourier-of-f', '13-fourier-series-intro-background',
   '14-talk-through-1d-heat-graph', '15-two-graph-type-titles', '16-pendulum-recap', '17-contrast-x-changes-to-t-changes',
-  END = 351,
+  '18-show-partial-derivative-symbols', '19-show-del-terms-as-tiny-nudges', '20-write-heat-equation-again',
+  '21-show-curvature-to-rate-of-change', '22-contrast-pde-to-ode', '23-show-1d-and-3d-equations',
+  '24-compare-inputs-of-general-case-to-1d', '25-show-cube-formation', '26-ask-about-where-equation-comes-from',
+  END = 481,
 }
