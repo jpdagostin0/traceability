@@ -263,6 +263,14 @@ pub fn word_count(tex: &str) -> usize {
                     name.push(n);
                     chars.next();
                 }
+                // A control symbol (`\$300`, `50\%`) is the character itself:
+                // an escaped dollar must not open math.
+                if name.is_empty() {
+                    if let Some(symbol) = chars.next() {
+                        text.push(if symbol == '\\' { ' ' } else { symbol });
+                    }
+                    continue;
+                }
                 // Arguments that are names, not prose: `\label{fig:x}`, `\begin{figure}`, `\pview[...]`.
                 if NON_PROSE.contains(&name.as_str()) {
                     for (open, close) in [('[', ']'), ('{', '}')] {
@@ -414,6 +422,10 @@ mod tests {
         assert_eq!(
             word_count("A ring of radius $r$, unrolled \\emph{flat}."),
             7
+        );
+        assert_eq!(
+            word_count("It costs \\$300, or 50\\% of \\$600 \\\\ said $x$ once."),
+            10
         );
     }
 }
