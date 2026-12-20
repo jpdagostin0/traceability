@@ -1,6 +1,12 @@
 % Adapted from 3Blue1Brown's "Cramer's rule, explained geometrically"
 % (Essence of Linear Algebra, chapter 12; scenes in _2018/cramer.py of
 % github.com/3b1b/videos). CC BY-NC-SA 4.0, see demos/LICENSE.
+%
+% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}
+% where a section name repeats), so the reader scrolls it into view while the
+% scene plays that section; an anchor right after a \section heading shows in
+% the heading. Figure times are scene seconds, checked against real-GPU
+% frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -11,123 +17,385 @@
 \begin{document}
 \maketitle
 
-\section{A system as a puzzle about a transformation}\label{sec:puzzle}
-Take the system
-\begin{equation}\label{eq:system}
-  \begin{aligned} 2x - y &= 3 \\ x + y &= 3 \end{aligned}
-  \qquad\Longleftrightarrow\qquad
-  \underbrace{\begin{bmatrix} 2 & -1 \\ 1 & 1 \end{bmatrix}}_{A}
-  \begin{bmatrix} x \\ y \end{bmatrix} =
-  \begin{bmatrix} 3 \\ 3 \end{bmatrix}.
-\end{equation}
-Read geometrically, $A$ is a transformation of the plane: its first column
-$(2, 1)$ is where $\hat\imath$ lands and its second column $(-1, 1)$ is where
-$\hat\jmath$ lands. Somewhere in the input plane there is a vector
-$\mathbf{v} = (x, y)$ that $A$ carries onto $\mathbf{b} = (3, 3)$, and the
-system asks which one.
+\atsection{Opening quote}
+``Computers are useless. They can only give you answers,'' Picasso is
+supposed to have said. This chapter is about a method for solving linear
+systems that no computer should use, and that is worth learning anyway,
+because of what it shows about why the answers are what they are.
 
-Throughout we assume $\det A \neq 0$. Then $A$ does not flatten the plane
-onto a line, every output has exactly one input, and the puzzle has exactly
-one answer. (Here $\det A = 2\cdot 1 - (-1)\cdot 1 = 3$.) Elimination finds
-it quickly; Cramer's rule is slower in practice, but it explains \emph{why}
-the answer depends on the numbers the way it does.
+\section{Why study a slow method?}\label{sec:why}
+\atsection{Leave it to computers}
 
-\section{A tempting idea that fails}\label{sec:dot}
-The $x$ coordinate of $\mathbf{v}$ is the dot product $\mathbf{v}\cdot\hat\imath$
-and the $y$ coordinate is $\mathbf{v}\cdot\hat\jmath$. After the
-transformation we know $A\hat\imath$, $A\hat\jmath$ and $A\mathbf{v} =
-\mathbf{b}$, so it would be convenient if $A\mathbf{v}\cdot A\hat\imath$ were
-still $x$. For most matrices it is not: a transformation that stretches or
-shears changes dot products, and two perpendicular vectors usually stop
-being perpendicular.
+Chapter 7 treated linear systems of equations geometrically but said little
+about how to actually compute their solutions. Number crunching is usually
+left to machines.
 
-The matrices that do preserve every dot product are the
-\emph{orthonormal} ones, whose columns are perpendicular unit vectors:
-rotations and reflections. For them the idea works perfectly, and the
-solution of $A\mathbf{v} = \mathbf{b}$ is simply
-$x = \mathbf{a}_1\cdot\mathbf{b}$, $y = \mathbf{a}_2\cdot\mathbf{b}$, where
-$\mathbf{a}_1, \mathbf{a}_2$ are the columns. For the general case we need a
-description of a coordinate that changes in a \emph{predictable} way under
-any linear map. Determinants supply one.
+\atsection{A computer}
+A computer will solve a system like
+\[
+  \begin{aligned}
+    4x - 8y + 3z &= -3 \\ 2x - 5z &= 9 \\ 7x - y + 6z &= 2
+  \end{aligned}
+\]
+in an instant. Still, working through a computational method by hand is a
+good test of understanding: it is where the ideas have to produce numbers.
 
-\section{Coordinates as areas}\label{sec:areas}
-Look at the parallelogram spanned by $\hat\imath$ and $\mathbf{v} = (x, y)$.
-Its base $\hat\imath$ has length $1$ and its height above that base is $y$,
-so its area is $y$. Counting area with a sign, as determinants do, makes
-this exact for negative $y$ too:
-\begin{equation}\label{eq:area-y}
-  \det\begin{bmatrix} 1 & x \\ 0 & y \end{bmatrix} = y.
-\end{equation}
-Symmetrically, the parallelogram spanned by $\mathbf{v}$ and $\hat\jmath$
-(in that order) has signed area
-$\det\begin{bmatrix} x & 0 \\ y & 1\end{bmatrix} = x$.
-Figure~\ref{fig:area} shows the first parallelogram for our mystery vector.
-In three dimensions the same trick works with volumes: the $z$ coordinate of
-$\mathbf{v}$ is the signed volume of the parallelepiped spanned by
-$\hat\imath$, $\hat\jmath$ and $\mathbf{v}$, and so on for the other
-coordinates.
+\atsection{Cramer's rule}
+The method here is \emph{Cramer's rule}, which writes each unknown as a
+ratio of two determinants. For the system above, for instance, it gives
+$x = 500/350 = 10/7$.
 
 \begin{figure}
   \centering
-  \pview[time=371, width=0.85]
-  \caption{In the scene's example the parallelogram spanned by
-    $\hat\imath$ (green) and the mystery input (pink) has area
-    $1 \times y$.}
+  \pview[time=45.5, width=0.85]
+  \caption{Cramer's rule as a preview: each unknown is a ratio of two
+    determinants, with the system's matrix in the denominator.}
+  \label{fig:preview}
+\end{figure}
+
+\atsection{Prerequisites}
+The background needed is determinants (Chapter 6), a little about dot
+products (Chapter 9) and linear systems (Chapter 7).
+
+\atsection{Not the most efficient}
+It should be said at once that Cramer's rule is not a good way to compute.
+
+\atsection{Gaussian elimination}
+Gaussian elimination is always faster. Each determinant of an
+$n\times n$ matrix costs about as much as solving the whole system by
+elimination, and the rule needs $n + 1$ of them.
+
+\atsection{Why learn it?}
+Why learn it, then? It is a cultural excursion with real benefits: it ties
+determinants and linear systems together in one picture, which consolidates
+both, and the final result is simply beautiful to think about, far more so
+than elimination. It also has theoretical uses: it shows at a glance that
+the solution depends on the entries of the system through ratios of
+polynomials.
+
+\section{A system as a puzzle}\label{sec:puzzle}
+\atsection{Two equations, two unknowns}
+
+The setting is a linear system, here with two unknowns $x$ and $y$ and two
+equations. The scene's example is
+\begin{equation}\label{eq:system1}
+  \begin{aligned} 3x + 2y &= -4 \\ -x + 2y &= -2. \end{aligned}
+\end{equation}
+
+\atsection{Larger systems}
+Everything below works for any number of unknowns, as long as there are as
+many equations as unknowns; two dimensions are simply easier to picture.
+
+\atsection{As a matrix}
+As in Chapter 7, the system is a matrix equation: a known matrix applied to
+an unknown vector,
+\[
+  \begin{bmatrix} 3 & 2 \\ -1 & 2 \end{bmatrix}
+  \begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} -4 \\ -2 \end{bmatrix}.
+\]
+
+\atsection{The output vector}
+The output of the transformation is known, $(-4, -2)$.
+
+\atsection{Columns}
+The matrix's columns say how it acts: $\hat\imath$ lands on $(3, -1)$ and
+$\hat\jmath$ on $(2, 2)$.
+
+\atsection{Which input?}
+So the system is a puzzle: which input vector $(x, y)$ lands on $(-4, -2)$?
+
+\atsection{A linear combination}
+Equivalently, the known output is the combination $x$ times the first
+column plus $y$ times the second, and the task is to find the weights:
+\[
+  x\begin{bmatrix} 3 \\ -1 \end{bmatrix} + y\begin{bmatrix} 2 \\ 2 \end{bmatrix}
+  = \begin{bmatrix} -4 \\ -2 \end{bmatrix}.
+\]
+
+\atsection{Zero determinant}
+What kind of answer to expect depends on the determinant. If it is zero,
+the transformation squashes the plane onto a line or a point, and either no
+input reaches the output or infinitely many do. The scene's example
+$\begin{bmatrix} 3 & -2 \\ 1 & -2/3 \end{bmatrix}$ has determinant
+$-2 + 2 = 0$: it flattens the plane onto the line through $(3, 1)$, which
+$(1, 2)$ is not on, so no input reaches $(1, 2)$.
+
+\pgproblem{singular-cramer}
+
+\atsection{Nonzero determinant}
+This chapter assumes a nonzero determinant. Then the outputs still fill the
+whole plane, every input lands on exactly one output, and every output
+comes from exactly one input. For \eqref{eq:system1},
+$\det = 3\cdot 2 - 2\cdot(-1) = 8$, so there is exactly one answer
+(Figure~\ref{fig:puzzle}).
+
+\begin{figure}
+  \centering
+  \pview[time=200.5, width=0.85]
+  \caption{The puzzle: the matrix moves $\hat\imath$ and $\hat\jmath$ to its
+    columns, and some unknown input lands on the known output
+    $(-4, -2)$.}
+  \label{fig:puzzle}
+\end{figure}
+
+\section{A tempting idea that fails}\label{sec:dot}
+\atsection{Wrong, but helpful}
+
+A first idea is wrong, but it points in the right direction.
+
+\atsection{Coordinates as dot products}
+The $x$ coordinate of the unknown input $\mathbf{v}$ is its dot product with
+the first basis vector $(1, 0)$, and the $y$ coordinate is its dot product
+with $(0, 1)$.
+
+\atsection{Transformed dot products?}
+After the transformation, all three vectors are known: $A\hat\imath$ and
+$A\hat\jmath$ are the columns, and $A\mathbf{v}$ is the output. If the dot
+products of the transformed vectors were still $x$ and $y$, the system would
+be solved by two dot products.
+
+\atsection{Not at all true}
+Unfortunately that is false for almost every transformation.
+
+\atsection{Dot products change}
+Dot products are usually changed by a transformation. In the scene,
+$\vec v = (1, 2)$ and $\vec w = (2, 1)$ point roughly the same way, with
+$\vec v\cdot\vec w = 4$. The matrix
+$\begin{bmatrix} 2 & -5/3 \\ -5/3 & 2 \end{bmatrix}$ pulls them apart, to
+$(-4/3, 7/3)$ and $(7/3, -4/3)$, whose dot product is
+$-56/9 \approx -6.2$: even the sign changed (Figure~\ref{fig:dotchange}).
+
+\begin{figure}
+  \centering
+  \pview[time=258.5, width=0.85]
+  \caption{Two vectors with a positive dot product, pulled apart by a
+    transformation until their dot product is negative.}
+  \label{fig:dotchange}
+\end{figure}
+
+\atsection{Perpendicular no more}
+Perpendicular vectors, with dot product $0$, usually stop being
+perpendicular. The matrix $\begin{bmatrix} 2 & 2 \\ 0 & -1\end{bmatrix}$ sends
+$\hat\imath$ and $\hat\jmath$ to $(2, 0)$ and $(2, -1)$, whose dot product is
+$4$. Most transformations stretch vectors, and dot products tend to grow.
+
+\begin{exercise}
+Check the numbers in the last two paragraphs: apply
+$\begin{bmatrix} 2 & -5/3 \\ -5/3 & 2 \end{bmatrix}$ to $(1, 2)$ and
+$(2, 1)$ and compute the new dot product; then compute the dot product of
+the columns of $\begin{bmatrix} 2 & 2 \\ 0 & -1\end{bmatrix}$.
+\begin{solution}
+$(1, 2)\mapsto(2 - 10/3,\ -5/3 + 4) = (-4/3, 7/3)$ and
+$(2, 1)\mapsto(4 - 5/3,\ -10/3 + 2) = (7/3, -4/3)$. Their dot product is
+$-28/9 - 28/9 = -56/9$, against $1\cdot 2 + 2\cdot 1 = 4$ before. The columns
+$(2, 0)$ and $(2, -1)$ have dot product $4 \ne 0$.
+\end{solution}
+\end{exercise}
+
+\atsection{Orthonormal}
+The transformations that do preserve every dot product have a name:
+\emph{orthonormal}. They keep the basis vectors perpendicular and of unit
+length, so their columns are perpendicular unit vectors.
+
+\atsection{Rotations}
+Rotations are the main example (reflections are the others): rigid motions
+with no stretching, squishing or shearing.
+
+\atsection{An orthonormal system}
+For an orthonormal matrix the tempting idea works. The scene uses the
+rotation by $30^\circ$,
+\[
+  \begin{bmatrix} \cos 30^\circ & -\sin 30^\circ \\
+    \sin 30^\circ & \cos 30^\circ \end{bmatrix}
+  \begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} 1 \\ 2 \end{bmatrix}.
+\]
+
+\atsection{Back to the input}
+Dotting the output with each column gives the same numbers as dotting the
+unknown input with each basis vector, and those are its coordinates.
+
+\atsection{x and y as dot products}
+So $x$ is the first column dotted with the output and $y$ the second column
+dotted with the output:
+$x = 0.866 + 0.5\cdot 2 \approx 1.87$ and
+$y = -0.5 + 0.866\cdot 2 \approx 1.23$ (Figure~\ref{fig:ortho}).
+
+\begin{figure}
+  \centering
+  \pview[time=333.5, width=0.85]
+  \caption{An orthonormal system: the rotation preserves dot products, so
+    each coordinate of the input is a column of the matrix dotted with the
+    output.}
+  \label{fig:ortho}
+\end{figure}
+
+\pgproblem{orthonormal-solve}
+
+\section{Coordinates as areas}\label{sec:areas}
+\atsection{A super specific case}
+
+Why bring this up if it fails in general? Because it says what to look for:
+a geometric description of an input's coordinates that changes in a
+\emph{predictable} way under the transformation. Someone who has been
+thinking about determinants might find one.
+
+\atsection{y as an area}
+Take the parallelogram spanned by $\hat\imath$ and the unknown input
+$\mathbf{v} = (x, y)$.
+
+\atsection{Area}
+Its base, $\hat\imath$, has length $1$, and its height above that base is
+the $y$ coordinate of $\mathbf{v}$, so its area is $y$
+(Figure~\ref{fig:area}). It is a roundabout way to describe a coordinate.
+
+\begin{figure}
+  \centering
+  \pview[time=377.5, width=0.85]
+  \caption{The parallelogram spanned by $\hat\imath$ and the input: its base
+    is $1$ and its height is $y$, so its area is $y$.}
   \label{fig:area}
 \end{figure}
 
-\section{Let the matrix act}\label{sec:act}
-Now apply $A$ to the whole plane, the parallelogram included. Two facts
-from earlier chapters tell us what we get.
-\begin{itemize}
-  \item The image of the parallelogram spanned by $\hat\imath$ and
-    $\mathbf{v}$ is the parallelogram spanned by $A\hat\imath = \mathbf{a}_1$
-    and $A\mathbf{v} = \mathbf{b}$. Both vectors are \emph{known}.
-  \item A linear map multiplies every signed area by the same factor,
-    $\det A$.
-\end{itemize}
-So the new area is $\det A \cdot y$, and we can also compute it directly as
-the determinant of the matrix with columns $\mathbf{a}_1$ and $\mathbf{b}$.
-Setting the two equal and dividing by $\det A$ gives $y$. For our system
-(Figure~\ref{fig:solve-y}):
-\begin{equation}\label{eq:solve-y}
-  y = \frac{\det\begin{bmatrix} 2 & 3 \\ 1 & 3 \end{bmatrix}}{\det A}
-    = \frac{2\cdot 3 - 3\cdot 1}{3} = \frac{3}{3} = 1.
+\atsection{Run with me}
+It is an odd way to talk about coordinates, but it is about to pay off.
+
+\atsection{Signed area}
+More precisely, use the \emph{signed} area, as in the determinant chapter,
+with $\hat\imath$ as the first of the two vectors. Then an input with a
+negative $y$ coordinate gives a negative area, and in all cases
+\begin{equation}\label{eq:area-y}
+  \det\begin{bmatrix} 1 & x \\ 0 & y \end{bmatrix} = y .
 \end{equation}
+
+\pgproblem{negative-y-orientation}
+
+\atsection{x as an area}
+Symmetrically, the parallelogram spanned by $\mathbf{v}$ and $\hat\jmath$,
+in that order, has signed area $x$:
+$\det\begin{bmatrix} x & 0 \\ y & 1\end{bmatrix} = x$.
+
+\atsection{z as a dot product}
+The idea extends to three dimensions. Normally the $z$ coordinate of a
+vector is its dot product with $\hat k$.
+
+\atsection{The input parallelepiped}
+Instead, take the parallelepiped spanned by $\hat\imath$, $\hat\jmath$ and
+the vector.
+
+\atsection{Top view, side view}
+Its base is the unit square on $\hat\imath$ and $\hat\jmath$, of area $1$,
+so its volume equals its height, which is the vector's $z$ coordinate
+(Figure~\ref{fig:volume}).
 
 \begin{figure}
   \centering
-  \pview[time=570, width=0.85]
-  \caption{In the scene's example, after $A$ the parallelogram is spanned
-    by the first column $(2, 0)$ and the output $(4, 2)$; its area is
-    $\det A$ times $y$, so $y$ is a ratio of two determinants.}
+  \pview[time=455.5, width=0.85]
+  \caption{The parallelepiped on $\hat\imath$, $\hat\jmath$ and the input
+    vector: its base is the unit square, so its volume is the vector's $z$
+    coordinate.}
+  \label{fig:volume}
+\end{figure}
+
+\atsection{Coordinates as volumes}
+Likewise each coordinate is the volume of the parallelepiped spanned by the
+vector together with all the basis vectors except the one for that
+coordinate, with the vector in that coordinate's slot.
+
+\atsection{Signed volume}
+Again the volume must be signed, using the right-hand rule, so the order of
+the three vectors matters and negative coordinates come out negative:
+\[
+  x = \det\bigl[\,\mathbf{v}\ \ \hat\jmath\ \ \hat k\,\bigr],\quad
+  y = \det\bigl[\,\hat\imath\ \ \mathbf{v}\ \ \hat k\,\bigr],\quad
+  z = \det\bigl[\,\hat\imath\ \ \hat\jmath\ \ \mathbf{v}\,\bigr].
+\]
+
+\begin{figure}
+  \centering
+  \pview[time=483.5, width=0.85]
+  \caption{Coordinates as signed volumes: $x$ is the determinant of the matrix with
+    columns $(x, y, z)$, $\hat\jmath$ and $\hat k$, the signed volume of
+    the parallelepiped they span.}
+  \label{fig:signedvol}
+\end{figure}
+
+\section{Let the matrix act}\label{sec:act}
+\atsection{Areas scale by det(A)}
+
+Why describe coordinates this way? Under a transformation these areas do
+not stay the same, but they change predictably. This is the central fact
+about determinants: \emph{every} area is multiplied by the same factor,
+$\det A$. For the rest of the chapter the scene uses
+\[
+  A = \begin{bmatrix} 2 & -1 \\ 0 & 1 \end{bmatrix},\qquad
+  \mathbf{v} = \begin{bmatrix} 3 \\ 2 \end{bmatrix},\qquad
+  A\mathbf{v} = \begin{bmatrix} 4 \\ 2 \end{bmatrix},\qquad \det A = 2,
+\]
+pretending that only $A$ and the output $(4, 2)$ are known.
+
+\atsection{This parallelogram}
+Look at the parallelogram spanned by the first column of $A$, $(2, 0)$,
+where $\hat\imath$ lands, and the output $(4, 2)$, where $\mathbf{v}$ lands.
+What is its area?
+
+\atsection{Scaled by det(A)}
+It is the image of the parallelogram spanned by $\hat\imath$ and
+$\mathbf{v}$, whose area was $y$. So its area is $\det A\cdot y$.
+
+\atsection{Solve for y}
+Hence $y$ is this new area divided by $\det A$.
+
+\atsection{Where the input lands}
+The new area can be computed from known data alone: the output is known, so
+form the matrix whose first column is that of $A$ and whose second column is
+the output, and take its determinant:
+\begin{equation}\label{eq:solve-y}
+  y = \frac{\det\begin{bmatrix} 2 & 4 \\ 0 & 2 \end{bmatrix}}{\det A}
+    = \frac{4}{2} = 2 .
+\end{equation}
+Using only the matrix and the output, half the system is solved
+(Figure~\ref{fig:solve-y}).
+
+\begin{figure}
+  \centering
+  \pview[time=576.5, width=0.85]
+  \caption{After the transformation the parallelogram is spanned by the
+    first column $(2, 0)$ and the output $(4, 2)$. Its area is $\det A$
+    times $y$, so $y$ is a ratio of two determinants.}
   \label{fig:solve-y}
 \end{figure}
 
-The same argument works with the parallelogram spanned by $\mathbf{v}$ and $\hat\jmath$, whose area
-is $x$. Its image is spanned by $\mathbf{b}$ and the second column
-$\mathbf{a}_2 = (-1, 1)$:
+\atsection{The same for x}
+The same argument gives $x$. The parallelogram spanned by $\mathbf{v}$ and
+$\hat\jmath$ has area $x$.
+
+\at{601}
+Its image is spanned by the output and the second column of $A$, and its
+area has been multiplied by $\det A$, so it is $\det A\cdot x$.
+
+\atsection{Solve for x}
+Computing that area as a determinant, with the output as the first column
+and the second column of $A$ as the second:
 \begin{equation}\label{eq:solve-x}
-  x = \frac{\det\begin{bmatrix} 3 & -1 \\ 3 & 1 \end{bmatrix}}{\det A}
-    = \frac{3\cdot 1 - (-1)\cdot 3}{3} = \frac{6}{3} = 2.
+  x = \frac{\det\begin{bmatrix} 4 & -1 \\ 2 & 1 \end{bmatrix}}{\det A}
+    = \frac{4 + 2}{2} = 3 .
 \end{equation}
-Indeed $2\cdot 2 - 1 = 3$ and $2 + 1 = 3$ (Figure~\ref{fig:solve-x}).
+Again only the numbers that appear in the system were used
+(Figure~\ref{fig:solve-x}).
 
 \begin{figure}
   \centering
-  \pview[time=636, width=0.85]
-  \caption{The parallelogram spanned by the input and $\hat\jmath$ before
-    the transformation is spanned by the output and the second column after
-    it: in the scene's example $x = 6 / 2 = 3$.}
+  \pview[time=635.5, width=0.85]
+  \caption{The parallelogram of the input and $\hat\jmath$ becomes the
+    parallelogram of the output and the second column; dividing its area by
+    $\det A$ gives $x$.}
   \label{fig:solve-x}
 \end{figure}
 
-\section{The rule in general}\label{sec:rule}
-Nothing in the argument used the size of the system. In $n$ dimensions the
-$i$-th coordinate of $\mathbf{v}$ is the signed volume of the parallelepiped
-spanned by the standard basis vectors with $\mathbf{v}$ in the $i$-th slot;
-$A$ maps it to the parallelepiped spanned by the columns of $A$ with
-$\mathbf{b}$ in the $i$-th slot, and scales its volume by $\det A$.
+\section{The rule}\label{sec:rule}
+\at{638}
+
+This is \emph{Cramer's rule}.
 
 \paragraph{Theorem (Cramer's rule).} Let $A$ be an $n\times n$ matrix with
 $\det A \neq 0$, and let $A_i$ be $A$ with its $i$-th column replaced by
@@ -136,19 +404,85 @@ $\mathbf{b}$. The unique solution of $A\mathbf{x} = \mathbf{b}$ is
   x_i = \frac{\det A_i}{\det A}, \qquad i = 1, \ldots, n.
 \end{equation}
 
-A word on cost: each determinant of an $n \times n$ matrix takes on the
-order of $n^3$ operations by elimination, and the rule needs $n + 1$ of
-them, so Gaussian elimination, which solves the system in one pass, is the
-better tool for computation. Cramer's rule earns its place in theory: it
-shows that the solution depends continuously (indeed rationally) on the
-entries of $A$ and $\mathbf{b}$, and it ties together systems, areas and
-determinants in one picture.
+\atsection{Plug in: x}
+As a sanity check on the example: the top determinant for $x$ is
+$4 + 2 = 6$ and the bottom one is $2$, so $x = 3$, which is indeed the first
+coordinate of the input $(3, 2)$ we started from.
 
-\section*{Exercises}
+\atsection{Plug in: y}
+For $y$ the rule gives $4/2 = 2$, the second coordinate. Applied to the
+first system \eqref{eq:system1}, it gives
+$x = \det\begin{bmatrix} -4 & 2 \\ -2 & 2\end{bmatrix}/8 = -4/8 = -1/2$ and
+$y = \det\begin{bmatrix} 3 & -4 \\ -1 & -2\end{bmatrix}/8 = -10/8 = -5/4$;
+substituting, $3(-\tfrac12) + 2(-\tfrac54) = -4$ and
+$\tfrac12 + 2(-\tfrac54) = -2$.
+
+\begin{figure}
+  \centering
+  \pview[time=669.5, width=0.85]
+  \caption{Plugging in: $y = \det\begin{bmatrix} 2 & 4 \\ 0 & 2 \end{bmatrix} /
+    \det A = 4/2 = 2$, the second coordinate of the input $(3, 2)$.}
+  \label{fig:plugin}
+\end{figure}
+
 \pgproblem{cramer-2x2}
-\pgproblem{orthonormal-solve}
-\pgproblem{singular-cramer}
+
+\section{Three dimensions and beyond}\label{sec:three}
+\atsection{Three dimensions}
+
+The case of three or more dimensions works the same way, and it is worth
+reconstructing before reading on. There is a known $3\times 3$ matrix and a
+known output, the right-hand side of the system, and the task is the input
+that lands there. The scene's system is
+\[
+  \begin{bmatrix} 3 & 2 & -7 \\ 1 & 2 & -4 \\ 4 & 0 & 1 \end{bmatrix}
+  \begin{bmatrix} x \\ y \\ z \end{bmatrix} =
+  \begin{bmatrix} 4 \\ 2 \\ 5 \end{bmatrix}.
+\]
+
+\atsection{Transform the parallelepiped}
+The $z$ coordinate of the input is the volume of the parallelepiped on
+$\hat\imath$, $\hat\jmath$ and the input. After the transformation, that
+parallelepiped is spanned by the first two columns and the output, and its
+volume has been multiplied by $\det A$ (Figure~\ref{fig:parallelepiped}).
+
+\begin{figure}
+  \centering
+  \pview[time=710.5, width=0.85]
+  \caption{In three dimensions: the parallelepiped on $\hat\imath$,
+    $\hat\jmath$ and the input is carried to one spanned by two columns of
+    the matrix and the output, its volume multiplied by $\det A$.}
+  \label{fig:parallelepiped}
+\end{figure}
+
+\atsection{Pause and ponder}
+Computing that volume as a determinant gives the rule \eqref{eq:cramer}. For
+the scene's system, $\det A = 28$ and replacing the third column by the
+output gives determinant $4$, so $z = 4/28 = 1/7$; the same recipe gives
+$x = 34/28 = 17/14$ and $y = 19/28$.
+
+\begin{exercise}
+Verify the solution $(x, y, z) = \bigl(\tfrac{17}{14}, \tfrac{19}{28},
+\tfrac17\bigr)$ of the three-dimensional system by substituting it into the
+three equations.
+\begin{solution}
+$3\cdot\tfrac{34}{28} + 2\cdot\tfrac{19}{28} - 7\cdot\tfrac{4}{28}
+= \tfrac{102 + 38 - 28}{28} = \tfrac{112}{28} = 4$;
+$\tfrac{34}{28} + 2\cdot\tfrac{19}{28} - 4\cdot\tfrac{4}{28}
+= \tfrac{34 + 38 - 16}{28} = 2$;
+$4\cdot\tfrac{34}{28} + \tfrac{4}{28} = \tfrac{140}{28} = 5$.
+\end{solution}
+\end{exercise}
+
+\atsection{Think it through}
+Working out a generalisation yourself, and convincing yourself that and why
+it works, is where the real learning happens. In $n$ dimensions the $i$-th
+coordinate of the input is the signed volume of the parallelepiped spanned by
+the basis vectors with the input in the $i$-th slot; the transformation
+turns it into the parallelepiped of the columns of $A$ with the output in
+that slot, and multiplies its volume by $\det A$. That is all of Cramer's
+rule.
+
 \pgproblem{cramer-x3}
-\pgproblem{negative-y-orientation}
 
 \end{document}
