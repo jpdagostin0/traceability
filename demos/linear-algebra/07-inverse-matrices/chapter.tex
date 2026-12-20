@@ -417,8 +417,8 @@ $x - y = 2$, a whole line of them, lands on $(4, 2)$.
 \begin{figure}
   \centering
   \pview[time=446, width=0.85]
-  \caption{The plane squashed onto a line: many inputs land on the same
-    output $(4, 2)$, so no function can undo the squish.}
+  \caption{The plane squashed onto a line ($\det A = 0$): many input
+    vectors land on the same output, so no function can undo the squish.}
   \label{fig:many}
 \end{figure}
 
@@ -455,9 +455,9 @@ them apart. The next section introduces the number that can.
 \begin{figure}
   \centering
   \pview[time=498, width=0.85]
-  \caption{A $3 \times 3$ matrix with determinant zero squishing space onto a
-    plane; the one before squished it onto a line, which leaves far fewer
-    reachable vectors.}
+  \caption{Line versus plane: a $3 \times 3$ matrix with determinant zero
+    about to squish space onto a plane. Squishing onto a line instead would
+    leave far fewer reachable vectors.}
   \label{fig:lineplane}
 \end{figure}
 
@@ -518,8 +518,9 @@ $v_1 - v_2 + v_3 = 0$.
 \begin{figure}
   \centering
   \pview[time=597, width=0.85]
-  \caption{The column space as the span of the columns: here three columns
-    lying in one plane, so the outputs fill only that plane.}
+  \caption{The column space is the span of the columns, here of
+    $(1, 1, 0)$, $(0, 1, 1)$ and $(-1, -2, -1)$; $A\vec x = \vec v$ is
+    solvable exactly when $\vec v$ lies in it.}
   \label{fig:colspace}
 \end{figure}
 
@@ -595,8 +596,8 @@ $1 + 1 = 2$, $2 + 1 = 3$, $1 + 2 = 3$.
 \begin{figure}
   \centering
   \pview[time=694, width=0.85]
-  \caption{A rank-one matrix flattens all of space onto a line, so a whole
-    plane of vectors must land on the origin.}
+  \caption{A rank-one matrix flattens all of space onto a line; a whole
+    plane of input vectors must then land on the origin.}
   \label{fig:rank1}
 \end{figure}
 
