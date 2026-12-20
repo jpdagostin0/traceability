@@ -246,8 +246,34 @@ function Scene:_checkpoint()
   end
 end
 
+--- Gives every animation of a play the play's options, as manim: `run_time`,
+--- `rate_func`, `lag_ratio`, and the rest (`path_arc`, `path_arc_axis`,
+--- `remover`, ...) as the 2015-2019 manim's `update_config` did.
+local function apply_play_options(args, opts)
+  local extra
+  for k, v in pairs(opts) do
+    if k ~= 'run_time' and k ~= 'rate_func' and k ~= 'lag_ratio' then
+      extra = extra or {}
+      extra[k] = v
+    end
+  end
+  for _, a in ipairs(args) do
+    if opts.run_time then a.run_time = opts.run_time end
+    if opts.rate_func then a.rate_func = opts.rate_func end
+    if opts.lag_ratio then a.lag_ratio = opts.lag_ratio end
+    if extra then
+      -- A fresh table: callers share option tables between animations.
+      local own = {}
+      for k, v in pairs(a.opts or {}) do own[k] = v end
+      for k, v in pairs(extra) do own[k] = v end
+      a.opts = own
+    end
+  end
+end
+
 --- Plays animations together, then moves the scene clock on.
---- The last argument may be `{ run_time, rate_func, lag_ratio }`.
+--- The last argument may be `{ run_time, rate_func, lag_ratio, ... }`; its
+--- options apply to every animation (`path_arc` too).
 function Scene:play(...)
   local args = { ... }
   local opts = {}
@@ -255,6 +281,9 @@ function Scene:play(...)
     opts = table.remove(args)
   end
   if #args == 0 then return self end
+  -- As in manim, a run time given to `play` is every animation's; without
+  -- one each keeps its own and the play lasts as long as the longest.
+  apply_play_options(args, opts)
   if self.skipping then
     -- manim's skipping: the animations' end states, no time passes.
     self.finishing = true
@@ -266,19 +295,9 @@ function Scene:play(...)
     self:_checkpoint()
     return self
   end
-  -- As in manim, a run time given to `play` is every animation's; without
-  -- one each keeps its own and the play lasts as long as the longest.
-  local run_time = opts.run_time
-  if not run_time then
-    run_time = 0
-    for _, a in ipairs(args) do run_time = max(run_time, a.run_time) end
-  end
-  for _, a in ipairs(args) do
-    if opts.run_time then a.run_time = opts.run_time end
-    if opts.rate_func then a.rate_func = opts.rate_func end
-    if opts.lag_ratio then a.lag_ratio = opts.lag_ratio end
-    a:_begin(self)
-  end
+  local run_time = 0
+  for _, a in ipairs(args) do run_time = max(run_time, a.run_time) end
+  for _, a in ipairs(args) do a:_begin(self) end
   self:_checkpoint()
   local t0 = self.time
   local claims = {}
