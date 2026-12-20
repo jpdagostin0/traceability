@@ -14,6 +14,8 @@ const parser = getParser({
     ptrack: { signature: 'm' },
     pview: { signature: 'o' },
     pgproblem: { signature: 'm' },
+    at: { signature: 'm' },
+    atsection: { signature: 'm' },
     includegraphics: { signature: 's o m' },
     textsc: { signature: 'm' },
     textup: { signature: 'm' },

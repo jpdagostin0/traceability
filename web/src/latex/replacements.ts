@@ -3,7 +3,8 @@ import { wrapPars } from '@unified-latex/unified-latex-to-hast';
 import { htmlLike } from '@unified-latex/unified-latex-util-html-like';
 import { printRaw } from '@unified-latex/unified-latex-util-print-raw';
 import { argText, envName, isMacro, lastArg, marked, optionalArg, text } from './ast';
-import type { CaptionMark, FigureMark, FootnoteMark, HeadingMark, MathMark, Outline, ProblemMark, ViewMark } from './outline';
+import { anchorSectionAttr, anchorTimeAttr } from './anchors';
+import type { AnchorMark, CaptionMark, ExerciseMark, FigureMark, FootnoteMark, HeadingMark, MathMark, Outline, ProblemMark, ViewMark } from './outline';
 import { numberedEnvironments } from './numbering';
 import { figureEnvironments, footnotesEnv, tableEnvironments, titleBlockEnv } from './outline';
 import { tabular } from './tabular';
@@ -25,8 +26,42 @@ function heading(tag: string) {
     const number = mark?.number ? [el('span', { className: 'tex-secnum' }, text(mark.number))] : [];
     const attributes: Attributes = { className: 'tex-heading' };
     if (mark) attributes.id = mark.id;
-    return el(tag, attributes, [...number, ...lastArg(node)]);
+    const chip = mark?.anchor ? [anchorChip(mark.anchor)] : [];
+    return el(tag, attributes, [...number, ...lastArg(node), ...chip]);
   };
+}
+
+/** A placeholder the React pass turns into a time chip that seeks the scene (`\at`, `\atsection`). */
+function anchorChip(anchor: AnchorMark) {
+  const attributes: Attributes = { className: 'tex-at', 'data-at-raw': anchor.raw };
+  if (anchor.spec?.time !== undefined) attributes[anchorTimeAttr] = String(anchor.spec.time);
+  if (anchor.spec?.section !== undefined) attributes[anchorSectionAttr] = anchor.spec.section;
+  return el('span', attributes);
+}
+
+function anchor(node: Ast.Macro) {
+  return anchorChip(marked<AnchorMark>(node) ?? { spec: null, raw: `\\${node.content}` });
+}
+
+const isHtmlTag = (node: Ast.Node, tag: string) => isMacro(node, `html-tag:${tag}`);
+
+/** `hint` and `solution` inside an `exercise`: collapsed until opened. */
+function reveal(label: string) {
+  return (env: Ast.Environment) =>
+    el('details', { className: `tex-exercise-${label.toLowerCase()}` }, [el('summary', {}, text(label)), ...wrapPars(env.content)]);
+}
+
+/** `\begin{exercise} ... \end{exercise}`: a numbered question box; its hints and solutions go last. */
+function exercise(env: Ast.Environment) {
+  const number = marked<ExerciseMark>(env)?.number ?? 0;
+  const isReveal = (n: Ast.Node) =>
+    (n.type === 'environment' && ['hint', 'solution'].includes(envName(n))) || isHtmlTag(n, 'details');
+  const body = env.content.filter((n) => !isReveal(n));
+  const reveals = env.content.filter(isReveal);
+  return el('div', { className: 'tex-exercise', 'data-exercise': String(number) }, [
+    el('div', { className: 'tex-exercise-body' }, wrapPars(body)),
+    ...reveals,
+  ]);
 }
 
 function reference(outline: Outline, parenthesised: boolean) {
@@ -148,6 +183,8 @@ export function replacements(outline: Outline) {
     caption,
     pview: view,
     pgproblem: problem,
+    at: anchor,
+    atsection: anchor,
     includegraphics: graphic,
     maketitle: titleBlock(outline),
     section: heading('h2'),
@@ -194,6 +231,9 @@ export function replacements(outline: Outline) {
         el('div', { className: 'tex-abstract-title' }, text('Abstract')),
         ...wrapPars(env.content),
       ]),
+    exercise,
+    hint: reveal('Hint'),
+    solution: reveal('Solution'),
     quote: block('blockquote', 'tex-quote'),
     quotation: block('blockquote', 'tex-quote'),
     description,

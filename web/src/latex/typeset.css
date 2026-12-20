@@ -433,6 +433,12 @@
   background: var(--tex-paper);
 }
 
+/* Time chips and collapsed hints are for the screen. */
+.tex-page.tex-page-print .tex-at,
+.tex-page.tex-page-print .tex-exercise details {
+  display: none;
+}
+
 /* Paper does not scroll: a display a hair too tall must not grow a scrollbar. */
 .tex-page.tex-page-print div.tex-display,
 .tex-page.tex-page-print .display-math,
@@ -495,4 +501,69 @@
   color: var(--mk-red-text);
   font-family: var(--app-font-mono);
   font-size: 0.85em;
+}
+
+/* \at / \atsection: the scene time a passage belongs to; clicking plays from there. */
+.tex-at {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.15em;
+  margin: 0 0.4em 0 0;
+  padding: 0 0.35em;
+  border: 1px solid color-mix(in srgb, var(--tex-ink) 22%, transparent);
+  border-radius: 0;
+  background: transparent;
+  color: var(--mk-comment-text);
+  font-family: var(--app-font-mono);
+  font-size: 0.7rem;
+  font-weight: 400;
+  line-height: 1.5;
+  text-indent: 0;
+  vertical-align: 0.1em;
+  cursor: pointer;
+}
+
+.tex-at:hover:not(:disabled),
+.tex-at:focus-visible {
+  border-color: var(--mk-green-text);
+  color: var(--mk-green-text);
+}
+
+.tex-at:focus-visible {
+  outline: var(--focus-ring);
+}
+
+.tex-at.is-unknown {
+  color: var(--mk-red-text);
+  cursor: default;
+}
+
+.tex-at .bi {
+  font-size: 0.85em;
+}
+
+.tex-heading .tex-at {
+  float: right;
+  margin: 0.35em 0 0 0.5em;
+}
+
+/* \begin{exercise}: a question in the flow of the text, styled like a WeBWorK problem. */
+.tex-exercise .tex-exercise-body p + p {
+  text-indent: 0;
+  margin-top: 0.5em;
+}
+
+.tex-exercise details {
+  margin-top: var(--space-2);
+}
+
+.tex-exercise summary {
+  color: var(--mk-comment-text);
+  font-family: var(--app-font-mono);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.tex-exercise details[open] > summary {
+  margin-bottom: var(--space-1);
 }

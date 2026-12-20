@@ -3,6 +3,8 @@ import { toJsxRuntime, type Components, type ExtraProps } from 'hast-util-to-jsx
 import type { ComponentProps, MouseEvent, ReactNode } from 'react';
 import { Fragment, jsx, jsxs } from 'react/jsx-runtime';
 import { PGProblem } from '../webwork/PGProblem';
+import { AnchorChip } from './AnchorChip';
+import { Exercise } from './Exercise';
 import { Graphic } from './Graphic';
 import { PView } from './PView';
 import { TexMath } from './TexMath';
@@ -30,6 +32,12 @@ function Span({ node, ...props }: ComponentProps<'span'> & ExtraProps) {
   const data = props as Record<string, unknown>;
   const graphic = data['data-graphic'];
   if (typeof graphic === 'string') return <Graphic path={graphic} options={String(data['data-options'] ?? '')} />;
+  const raw = data['data-at-raw'];
+  if (typeof raw === 'string') {
+    const time = data['data-at-time'];
+    const section = data['data-at-section'];
+    return <AnchorChip raw={raw} time={typeof time === 'string' ? time : undefined} section={typeof section === 'string' ? section : undefined} />;
+  }
   if (names.includes('inline-math')) return <TexMath tex={textOf(node)} display={false} />;
   if (names.includes('macro')) {
     const name = names.find((n) => n.startsWith('macro-'))?.slice('macro-'.length) ?? '';
@@ -49,6 +57,8 @@ function Div({ node, ...props }: ComponentProps<'div'> & ExtraProps) {
   if (typeof view === 'string') return <PView keys={view} />;
   const problem = data['data-pgproblem'];
   if (typeof problem === 'string') return <PGProblem name={problem} number={Number(data['data-number'])} />;
+  const exercise = data['data-exercise'];
+  if (typeof exercise === 'string') return <Exercise number={Number(exercise)}>{props.children}</Exercise>;
   if (classes(props).includes('display-math')) return <TexMath tex={textOf(node)} display />;
   return <div {...props} />;
 }

@@ -83,6 +83,8 @@ export const sceneMacros: LatexCommand[] = [
   { name: 'pvolume', detail: 'scene', info: 'Volume measured from the current frame.' },
   { name: 'parea', detail: 'scene', info: 'Surface area measured from the current frame.' },
   { name: 'ptrack', args: ['name'], detail: 'scene', info: 'Current value of the track declared with this name.' },
+  { name: 'at', args: ['seconds'], detail: 'scene', info: 'The scene time this passage belongs to: a chip that plays from there.' },
+  { name: 'atsection', args: ['section'], detail: 'scene', info: 'The timeline section this passage belongs to, by name.' },
 ];
 
 /** An environment offered by `\begin` completion. */
@@ -114,6 +116,7 @@ export const latexEnvironments: LatexEnvironment[] = [
   { name: 'description', detail: 'labelled list', body: '\t\\item[${label}] ${}' },
   { name: 'center', detail: 'text' },
   { name: 'quote', detail: 'text' },
+  { name: 'exercise', detail: 'question box', body: '\t${question}\n\t\\begin{hint}${}\\end{hint}\n\t\\begin{solution}${}\\end{solution}' },
   { name: 'tabular', detail: 'table', args: '{${cc}}', body: '\t${a} & ${b} \\\\' },
   { name: 'verbatim', detail: 'text' },
 ];

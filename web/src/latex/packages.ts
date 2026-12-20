@@ -43,13 +43,20 @@ export const supported: PackageSupport[] = [
     name: 'Traceability',
     package: null,
     summary: 'Live values and views of the running scene; no package needed (or available in real LaTeX).',
-    commands: ['\\pview[time=, yaw=, pitch=, radius=, focus={x, y, z}, width=]', '\\ptime', '\\pvolume', '\\parea', '\\ptrack{name}'],
+    commands: [
+      '\\pview[time=, yaw=, pitch=, radius=, focus={x, y, z}, width=]',
+      '\\ptime',
+      '\\pvolume',
+      '\\parea',
+      '\\ptrack{name}',
+      '\\at{seconds}, \\atsection{timeline section}: the scene time a passage belongs to',
+    ],
   },
   {
     name: 'WeBWorK',
     package: null,
     summary: 'Interactive exercises: problems/<name>.pg in the project files, written in a subset of WeBWorK PG/PGML.',
-    commands: ['\\pgproblem{name}'],
+    commands: ['\\pgproblem{name}', 'exercise environment with hint and solution'],
   },
   {
     name: 'Document',

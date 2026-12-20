@@ -1,6 +1,7 @@
 import type * as Ast from '@unified-latex/unified-latex-types';
 import { SKIP, visit } from '@unified-latex/unified-latex-util-visit';
-import { argText, envName, isMacro, isStarred, lastArg, mark, optionalArg } from './ast';
+import { timeAnchor, type AnchorSpec } from './anchors';
+import { argText, envName, isMacro, isStarred, lastArg, mark, marked, optionalArg } from './ast';
 import { numberedEnvironments, numberMath, stripLabels, type Counter, type Target } from './numbering';
 import { parseViewKeys, type ViewKeys } from './view';
 
@@ -18,6 +19,19 @@ export interface Outline {
 export interface HeadingMark {
   id: string;
   number: string | null;
+  /** An anchor written right after the heading, shown in it. */
+  anchor?: AnchorMark;
+}
+
+/** On `\at`/`\atsection`: what it names (null when unreadable) and the macro as written. */
+export interface AnchorMark {
+  spec: AnchorSpec | null;
+  raw: string;
+}
+
+/** On an `exercise` environment: its exercise number, shared with `\pgproblem`. */
+export interface ExerciseMark {
+  number: number;
 }
 
 /** On a numbered math environment: its anchor and the TeX rewritten with `\tag`s. */
@@ -131,11 +145,19 @@ export function outline(root: Ast.Root): Outline {
         case 'pgproblem':
           mark<ProblemMark>(node, { number: ++problems });
           return SKIP;
+        case 'at':
+        case 'atsection':
+          mark<AnchorMark>(node, anchorMark(node));
+          return SKIP;
         case 'footnote':
           result.footnotes.push(structuredClone(lastArg(node)));
           mark<FootnoteMark>(node, { number: result.footnotes.length });
           return SKIP;
       }
+      return;
+    }
+    if (node.type === 'environment' && envName(node) === 'exercise') {
+      mark<ExerciseMark>(node, { number: ++problems });
       return;
     }
     const isTable = node.type === 'environment' && tableEnvironments.has(envName(node));
@@ -177,7 +199,44 @@ export function outline(root: Ast.Root): Outline {
   if (at >= 0) content[at] = { type: 'environment', env: titleBlockEnv, content: [] };
   if (result.footnotes.length > 0) content.push({ type: 'environment', env: footnotesEnv, content: [] });
   gobbleSpaces(root);
+  hoistAnchors(root);
   return result;
+}
+
+function anchorMark(node: Ast.Macro): AnchorMark {
+  const arg = argText(node);
+  const spec = node.content === 'at' ? timeAnchor(arg) : arg ? { section: arg } : null;
+  return { spec, raw: `\\${node.content}{${arg}}` };
+}
+
+/** Between a heading and its anchor: spaces, comments, labels and blank lines. */
+const skippable = (node: Ast.Node) =>
+  node.type === 'whitespace' || node.type === 'comment' || node.type === 'parbreak' || isMacro(node, 'label');
+
+/** An anchor written right after `\section{...}` (and friends) moves into the heading. */
+function hoistAnchors(root: Ast.Root) {
+  visit(
+    root,
+    (nodes) => {
+      for (let i = 0; i < nodes.length; i++) {
+        const heading = nodes[i];
+        if (!isMacro(heading) || !headingLevels.includes(heading.content)) continue;
+        let j = i + 1;
+        while (j < nodes.length && skippable(nodes[j])) j++;
+        const anchor = nodes[j];
+        if (!isMacro(anchor, 'at', 'atsection')) continue;
+        const headingMark = marked<HeadingMark>(heading);
+        const anchorData = marked<AnchorMark>(anchor);
+        if (!headingMark || !anchorData) continue;
+        mark<HeadingMark>(heading, { ...headingMark, anchor: anchorData });
+        // The blank line after a hoisted anchor would leave an empty paragraph.
+        let end = j + 1;
+        while (end < nodes.length && (nodes[end].type === 'whitespace' || nodes[end].type === 'parbreak')) end++;
+        nodes.splice(j, end - j);
+      }
+    },
+    { includeArrays: true, test: Array.isArray },
+  );
 }
 
 /** Commands without arguments that print text, after which TeX skips a space. */
