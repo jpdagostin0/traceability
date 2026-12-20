@@ -1,101 +1,79 @@
-% Adapted from 3Blue1Brown's "Linear transformations and matrices"
-% (Essence of Linear Algebra, chapter 3; scenes in _2016/eola/chapter3.py of
-% github.com/3b1b/videos, by Grant Sanderson). The scene (parts/) is a port
-% of that file's scenes and narration.vtt is the video's captions retimed
-% onto it. CC BY-NC-SA 4.0, see demos/LICENSE.
+% Chapter text: a textbook chapter on linear transformations of the plane and
+% their matrices, read beside a port of 3Blue1Brown's "Linear transformations
+% and matrices" (Essence of Linear Algebra, chapter 3; scenes in
+% _2016/eola/chapter3.py of github.com/3b1b/videos). The scene (parts/) ports
+% that file's scenes and narration.vtt is the video's captions retimed onto
+% it. The text, proofs, examples and exercises are our own.
+% CC BY-NC-SA 4.0, see demos/LICENSE.
 %
-% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}),
-% so the reader scrolls it into view while the scene plays that section. Figure
-% times are scene seconds, checked against real-GPU frames.
+% Coarse video anchors: each (sub)section the video covers starts with
+% \atsection{<timeline section>}; sections the video does not cover (the
+% algebraic properties and their proofs, more examples, applications, the
+% exercise set) have none, and the reader skips them while it follows the
+% video. Figure times are scene seconds, checked against real-GPU frames
+% (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
+\usepackage{amsthm}
 
-\title{Linear transformations and matrices}
+\title{Linear Transformations and Matrices}
 \author{Essence of Linear Algebra, Chapter 3}
 \date{}
 
 \begin{document}
 \maketitle
 
-\atsection{Opening quote}
-The epigraph is Morpheus's line from \emph{The Matrix}: nobody can be told what
-the Matrix is, it has to be seen. Taken at face value it is surprisingly good
-advice about matrices in linear algebra too, and this chapter is about learning
-to see them.
-
-\section{Why this chapter matters}\label{sec:intro}
-\atsection{Introduction}
-
-If one idea had to be singled out as the key that makes the rest of linear
-algebra fall into place, it would be the one in this chapter: a matrix is a
-\emph{linear transformation} of space, and multiplying a matrix by a vector
-means applying that transformation. Many first courses skip this picture and
-teach only the arithmetic.
-
-\atsection{Two dimensions for now}
-Everything below is in two dimensions, where the pictures are easiest to draw.
-The same ideas work in three dimensions (Chapter~5) and in any number of
-dimensions.
-
-\atsection{The memorised rule}
-The arithmetic in question is the rule for multiplying a matrix by a vector,
-usually learned as a pattern of products and sums:
-\[
-  \begin{bmatrix} 1 & -3 \\ 2 & 4 \end{bmatrix}
-  \begin{bmatrix} 5 \\ 7 \end{bmatrix}
+A matrix is usually introduced as a grid of numbers with a rule for
+multiplying it by a vector, learned as a pattern of products and sums:
+\begin{equation*}
+  \begin{bmatrix} 1 & -3 \\ 2 & 4 \end{bmatrix}\begin{bmatrix} 5 \\ 7 \end{bmatrix}
   = \begin{bmatrix} 1\cdot 5 + (-3)\cdot 7 \\ 2\cdot 5 + 4\cdot 7 \end{bmatrix}
   = \begin{bmatrix} -16 \\ 38 \end{bmatrix}.
-\]
-By the end of the chapter this rule will no longer need memorising: it will be
-the only sensible answer to a geometric question.
+\end{equation*}
+This chapter introduces matrices the other way round. It starts from
+functions that move the whole plane, singles out the ones that keep grid
+lines straight, parallel and evenly spaced (the \emph{linear}
+transformations), and shows that each of them is completely described by four
+numbers. Written in a square, those four numbers are the matrix, and the
+rule above is forced on us. Seeing a matrix as a motion of space is the single
+idea that makes the rest of linear algebra (products, determinants, inverses,
+eigenvectors) intuitive. As Morpheus says of the Matrix in the film, no one can
+be told what it is; it has to be seen.
 
-\section{Transformations as motion}\label{sec:motion}
+Everything is done in the plane $\mathbb{R}^2$, where the pictures are
+easiest; Chapter~5 repeats it in space, and the algebra works in any
+dimension.
+
+\section{Transformations of the plane}\label{sec:transformations}
+
+\subsection{Functions from vectors to vectors}\label{sec:functions}
 \atsection{Linear transformation}
 
-Start with the two words of the term \emph{linear transformation}, the second
-one first.
+\begin{definition}[Transformation]\label{def:transformation}
+A \emph{transformation} of the plane is a function
+$T\colon\mathbb{R}^2\to\mathbb{R}^2$: it takes a vector $\vec v$ as input and
+returns a vector $T(\vec v)$ as output.
+\end{definition}
 
-\atsection{A function of numbers}
-A \emph{transformation} is just a function: something that takes an input and
-produces an output for it.
+``Function'' would do, but ``transformation'' suggests the right picture:
+$T$ \emph{moves} each input vector to its output. To see what $T$ does to
+all vectors at once, picture each vector as the point at its tip (as in
+Chapter~2) and watch every point of the plane travel to its image. A grid of
+lines drawn on the plane is carried along and shows the motion; a faded copy
+of the original grid stays behind for comparison.
 
-\atsection{Vectors in, vectors out}
-In linear algebra the inputs and outputs are vectors. A transformation $T$ of
-the plane assigns to each input vector $\vec v$ an output vector
-$T(\vec v)$.
-
-\atsection{Why "transformation"?}
-If ``transformation'' means the same as ``function'', why have a second word?
-Because it suggests a way to picture the input--output relation: as
-\emph{movement}.
-
-\atsection{One vector moves}
-For a single input, imagine the arrow $\vec v$ physically moving over to the
-arrow $T(\vec v)$.
-
-\atsection{Every vector moves}
-To understand the whole transformation, imagine every possible input moving
-to its output at the same moment.
-
+\subsection{Watching a transformation}\label{sec:watching}
 \atsection{Vectors as points}
-That many arrows at once is an unreadable picture, so we use the convention
-from Chapter~2 and represent each vector by the point at its tip. Applying a
-transformation is then a motion of every point of the plane to some other
-point.
 
-\atsection{An infinite grid}
-To see the overall shape of the motion, follow the points on an infinite square
-grid, or the grid lines through them, as they move.
-
-\atsection{A grid in the background}
-A faded copy of the original grid stays behind in the background, so the moved
-grid can be compared with where it started.
-
-\atsection{Squishing and morphing space}
-Watched this way, transformations look like the plane itself being squished,
-stretched and bent. The first example in the scene moves $(x, y)$ to
-$\bigl(\tfrac12(x^2 - y^2),\, xy\bigr)$, which (in the language of complex
-numbers) is $z \mapsto z^2/2$.
+General transformations can bend the plane in complicated ways. The map
+\begin{equation*}
+  (x, y)\mapsto\bigl(\tfrac12(x^2 - y^2),\ xy\bigr)
+\end{equation*}
+(which, for readers who know complex numbers, is $z\mapsto z^2/2$) curves the
+grid lines and crowds them together near the origin
+(Figure~\ref{fig:squish}). The map $(x, y)\mapsto(e^x\cos y,\ e^x\sin y)$,
+the complex exponential, wraps horizontal lines into rays from the origin and
+vertical lines into circles.
 
 \begin{figure}
   \centering
@@ -106,42 +84,23 @@ numbers) is $z \mapsto z^2/2$.
   \label{fig:squish}
 \end{figure}
 
-\atsection{Exponential}
-The second example is the complex exponential,
-$(x, y) \mapsto (e^x \cos y,\, e^x \sin y)$, which wraps horizontal grid lines
-into rays from the origin and vertical ones into circles.
+\section{Linear transformations}\label{sec:linear}
 
-\atsection{Arbitrary transformations}
-Arbitrary transformations can be very complicated, and the third example is
-deliberately wild.
-
-\section{What makes a transformation linear}\label{sec:linear}
+\subsection{The geometric idea}\label{sec:geometric}
 \atsection{What makes one linear}
 
-Linear algebra restricts itself to a special class of transformations that are
-much easier to understand: the linear ones.
-
-\atsection{Two properties}
-Geometrically, a transformation is linear when it has two properties. The
-scene's example is the transformation with matrix
-$\begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$ (the meaning of the matrix comes
-later in the chapter).
-
-\atsection{Lines remain lines}
-First, every line stays a line: nothing gets curved.
-
-\atsection{The origin remains fixed}
-Second, the origin stays where it is.
-
-\begin{quote}
-\textbf{Definition (linear transformation, geometric).} A transformation of
-the plane is \emph{linear} if all lines remain lines and the origin remains
-fixed.
-\end{quote}
-
-\atsection{Not linear: lines curve}
-The map $(x, y) \mapsto (x + \cos y,\, y + \sin x)$ fails the first test:
-straight grid lines come out wavy.
+Linear algebra restricts itself to transformations that are far easier to
+understand. Geometrically they have two properties:
+\begin{itemize}
+  \item every line remains a line (nothing is curved), and
+  \item the origin remains fixed.
+\end{itemize}
+The map $(x, y)\mapsto(x + \cos y,\ y + \sin x)$ fails the first test:
+straight grid lines come out wavy (Figure~\ref{fig:curvy}). A translation,
+which shifts every point by the same vector, keeps lines straight but moves
+the origin. A subtler example fixes the origin and keeps every horizontal and
+vertical grid line straight, yet bends a diagonal line into a curve
+(Figure~\ref{fig:sneaky}): checking the grid lines alone is not enough.
 
 \begin{figure}
   \centering
@@ -151,18 +110,6 @@ straight grid lines come out wavy.
   \label{fig:curvy}
 \end{figure}
 
-\atsection{Not linear: the origin moves}
-The second example keeps every line straight but shifts the whole plane, so the
-origin moves: also not linear.
-
-\atsection{A sneaky one}
-The third example is sneaky. It fixes the origin, and the horizontal and
-vertical grid lines stay straight.
-
-\atsection{Diagonal lines curve}
-But a diagonal line bends into a curve. Checking only the grid lines is not
-enough: \emph{every} line must stay straight.
-
 \begin{figure}
   \centering
   \pview[time=203, width=0.9]
@@ -171,110 +118,131 @@ enough: \emph{every} line must stay straight.
   \label{fig:sneaky}
 \end{figure}
 
+\subsection{Parallel and evenly spaced}\label{sec:algebraic}
 \atsection{Parallel and evenly spaced}
-A handier way to think of the two rules: under a linear transformation, grid
-lines remain \emph{parallel and evenly spaced}. The scene shows it with
-$\hat\imath \mapsto (3, 0)$ and $\hat\jmath \mapsto (1, 2)$: the squares of the
-grid all become copies of one parallelogram.
 
-There is also an algebraic form of the definition, the one used in proofs:
-$T$ is linear when
+A more useful way to say it: under a linear transformation, grid lines
+remain \emph{parallel and evenly spaced}, so every square of the grid becomes
+a copy of one and the same parallelogram. The precise definition is
+algebraic: it asks the transformation to respect the two operations of
+Chapter~1.
+
+\begin{definition}[Linear transformation]\label{def:linear}
+A transformation $T\colon\mathbb{R}^2\to\mathbb{R}^2$ is \emph{linear} if for
+all vectors $\vec v, \vec w$ and scalars $c$
 \begin{equation}\label{eq:linear}
   T(\vec v + \vec w) = T(\vec v) + T(\vec w)
   \quad\text{and}\quad
-  T(c\,\vec v) = c\,T(\vec v)
+  T(c\,\vec v) = c\,T(\vec v).
 \end{equation}
-for all vectors $\vec v, \vec w$ and all scalars $c$. Taking $c = 0$ shows
-$T(\vec 0) = \vec 0$, so the origin cannot move.
+\end{definition}
 
-\atsection{Rotation}
-Some linear transformations, like rotations about the origin, are easy to
-describe in words.
+The first property (\emph{additivity}) says that adding then transforming is
+the same as transforming then adding; the second (\emph{homogeneity}) says
+the same for scaling.
+
+\begin{proposition}[Linear maps keep combinations]\label{prop:combinations}
+If $T$ is linear, then $T(\vec 0) = \vec 0$ and
+\begin{equation}\label{eq:combination}
+  T(c_1\vec v_1 + \dots + c_k\vec v_k) = c_1T(\vec v_1) + \dots + c_kT(\vec v_k)
+\end{equation}
+for all vectors $\vec v_i$ and scalars $c_i$.
+\end{proposition}
+
+\begin{proof}
+$T(\vec 0) = T(0\cdot\vec 0) = 0\cdot T(\vec 0) = \vec 0$. For
+\eqref{eq:combination}, additivity splits the sum term by term (by induction
+on $k$), and homogeneity pulls each $c_i$ out.
+\end{proof}
+
+\begin{theorem}[Lines, parallels, even spacing]\label{thm:lines}
+Let $T$ be linear. The line through $\vec p$ with direction $\vec d$ is
+carried to the line through $T(\vec p)$ with direction $T(\vec d)$ (or to the
+single point $T(\vec p)$ if $T(\vec d) = \vec 0$). Parallel lines go to
+parallel lines (or points), and evenly spaced points $\vec p + k\vec d$ go to
+evenly spaced points $T(\vec p) + kT(\vec d)$.
+\end{theorem}
+
+\begin{proof}
+The points of the line are $\vec p + t\vec d$ for real $t$, and by
+\eqref{eq:combination} $T(\vec p + t\vec d) = T(\vec p) + t\,T(\vec d)$. As $t$
+varies this runs over the line through $T(\vec p)$ with direction
+$T(\vec d)$, or stays at $T(\vec p)$. Parallel lines share the direction
+$\vec d$, so their images share the direction $T(\vec d)$; and integer
+$t = k$ gives the evenly spaced points.
+\end{proof}
+
+\begin{remark}
+The converse holds under a mild condition: a transformation that is one to
+one and onto, carries every line to a line, and fixes the origin is linear.
+That is a classical theorem of geometry, and its proof is longer than this
+chapter allows. In practice the algebraic definition \eqref{eq:linear} is
+used for proofs and the grid picture for intuition.
+\end{remark}
+
+\begin{example}[Checking linearity]\label{ex:check}
+$T(x, y) = (2x + y,\ x - 3y)$ is linear: for $\vec v = (x_1, y_1)$ and
+$\vec w = (x_2, y_2)$ both coordinates of $T(\vec v + \vec w)$ split into the
+corresponding coordinates of $T(\vec v)$ and $T(\vec w)$, and
+$T(cx, cy) = (c(2x + y), c(x - 3y))$. On the other hand
+$S(x, y) = (x + 1, y)$ is not, since $S(\vec 0) = (1, 0)$; and
+$Q(x, y) = (x^2, y)$ is not, since $Q(2, 0) = (4, 0) \ne 2Q(1, 0) = (2, 0)$.
+\end{example}
 
 \pgproblem{which-linear}
 
-\section{Following the basis vectors}\label{sec:basis}
+\section{Matrices}\label{sec:matrices}
+
+\subsection{Following the basis vectors}\label{sec:basis}
 \atsection{Describing them numerically}
 
-Others, like the one with $\hat\imath \mapsto (-1, 1)$ and
-$\hat\jmath \mapsto (3, 2)$ in the scene, are hard to put into words. How can
-any linear transformation be described with numbers?
+How can a linear transformation be described with numbers, say to a
+computer that has to draw it? It is enough to record where the two basis
+vectors $\hat\imath$ and $\hat\jmath$ land. Everything else follows.
 
-\atsection{A formula for the computer}
-Make the question practical. Suppose you are programming an animation: what
-formula would you give the computer so that, given the coordinates of an input
-vector, it returns the coordinates of the output?
-
-\atsection{Follow i-hat and j-hat}
-The answer is that it is enough to record where the two basis vectors
-$\hat\imath$ and $\hat\jmath$ land. Everything else follows.
-
-\atsection{v = -1 i-hat + 2 j-hat}
-Take the vector $\vec v = (-1, 2)$, that is,
-$\vec v = -1\,\hat\imath + 2\,\hat\jmath$.
-
-\atsection{Play a transformation}
-Now apply a transformation and follow all three vectors.
-
-\atsection{The same combination}
-Because grid lines stay parallel and evenly spaced, $\vec v$ ends up as the
-same combination of the \emph{moved} basis vectors:
-\begin{equation}\label{eq:follow}
-  T(\vec v) = T(-\hat\imath + 2\hat\jmath) = -1\,T(\hat\imath) + 2\,T(\hat\jmath).
+\begin{theorem}[Determined by the basis]\label{thm:basis}
+Let $T$ be linear, and let $T(\hat\imath) = (a, c)$ and $T(\hat\jmath) = (b, d)$.
+Then for every vector $(x, y)$,
+\begin{equation}\label{eq:basis}
+  T\begin{bmatrix} x \\ y \end{bmatrix}
+  = x\begin{bmatrix} a \\ c \end{bmatrix} + y\begin{bmatrix} b \\ d \end{bmatrix}
+  = \begin{bmatrix} ax + by \\ cx + dy \end{bmatrix}.
 \end{equation}
-It started as $-1$ copies of $\hat\imath$ plus $2$ copies of $\hat\jmath$,
-and it ends as $-1$ copies of where $\hat\imath$ went plus $2$ copies of where
-$\hat\jmath$ went. This is the rule \eqref{eq:linear} at work.
+In particular, two linear transformations that agree on $\hat\imath$ and
+$\hat\jmath$ agree everywhere.
+\end{theorem}
 
-\atsection{Read off where i-hat and j-hat land}
-The faded background grid lets us read the result off. In the scene
-$\hat\imath$ lands on $(1, -2)$, and $\hat\jmath$ lands on the $x$-axis at
-$(3, 0)$.
+\begin{proof}
+$(x, y) = x\hat\imath + y\hat\jmath$, so by Proposition~\ref{prop:combinations}
+$T(x, y) = x\,T(\hat\imath) + y\,T(\hat\jmath)$.
+\end{proof}
 
-\atsection{Deduce where v lands}
-So $\vec v$ must land on
-\[
-  -1\begin{bmatrix} 1 \\ -2 \end{bmatrix} + 2\begin{bmatrix} 3 \\ 0 \end{bmatrix}
-  = \begin{bmatrix} -1 + 6 \\ 2 + 0 \end{bmatrix}.
-\]
+In the grid picture: a vector that was $-1$ times $\hat\imath$ plus $2$ times
+$\hat\jmath$ before the motion is $-1$ times the moved $\hat\imath$ plus $2$
+times the moved $\hat\jmath$ after it, because the grid is carried along
+evenly.
 
-\atsection{(5, 2)}
-Adding up gives $T(\vec v) = (5, 2)$.
+\begin{example}\label{ex:basis}
+Suppose $T(\hat\imath) = (1, -2)$ and $T(\hat\jmath) = (3, 0)$, and take
+$\vec v = (-1, 2) = -\hat\imath + 2\hat\jmath$. Then
+\begin{equation*}
+  T(\vec v) = -1\begin{bmatrix} 1 \\ -2 \end{bmatrix} + 2\begin{bmatrix} 3 \\ 0 \end{bmatrix}
+  = \begin{bmatrix} 5 \\ 2 \end{bmatrix},
+\end{equation*}
+which is where $\vec v$ lands when the transformation is played
+(Figure~\ref{fig:follow}): watching the motion is not needed to know it. In
+general this $T$ sends $(x, y)$ to $x(1, -2) + y(3, 0) = (x + 3y,\ -2x)$; for
+instance $(2, 1)\mapsto(5, -4)$.
+\end{example}
 
 \begin{figure}
   \centering
   \pview[time=330, width=0.9]
   \caption{After the transformation: $\hat\imath$ has landed on $(1, -2)$,
-    $\hat\jmath$ on $(3, 0)$, and $\vec v$ on
-    $-1\,(1, -2) + 2\,(3, 0) = (5, 2)$. The faded grid is where the plane
-    started.}
+    $\hat\jmath$ on $(3, 0)$, and $\vec v$ on $-1(1, -2) + 2(3, 0) = (5, 2)$.
+    The faded grid is where the plane started.}
   \label{fig:follow}
 \end{figure}
-
-\atsection{Just watch it}
-Of course, with the animation in front of us we could simply read $(5, 2)$ off
-the moved grid.
-
-\atsection{Now without watching}
-The point is that the computation does not need the animation at all: the
-landing places of $\hat\imath$ and $\hat\jmath$ suffice.
-
-\atsection{General coordinates}
-Do the same for a general vector $(x, y) = x\hat\imath + y\hat\jmath$.
-
-\atsection{x times where i-hat lands}
-It lands on $x$ times $(1, -2)$,
-
-\atsection{y times where j-hat lands}
-plus $y$ times $(3, 0)$:
-
-\atsection{(1x + 3y, -2x + 0y)}
-\[
-  x\begin{bmatrix} 1 \\ -2 \end{bmatrix} + y\begin{bmatrix} 3 \\ 0 \end{bmatrix}
-  = \begin{bmatrix} 1x + 3y \\ -2x + 0y \end{bmatrix}.
-\]
-This is the formula the computer needs: give it any $(x, y)$ and it returns the
-output. For instance $(2, 1)$ goes to $(5, -4)$.
 
 \begin{exercise}
 A linear transformation sends $\hat\imath$ to $(2, 1)$ and $\hat\jmath$ to
@@ -285,113 +253,83 @@ In general $(x, y) \mapsto x(2, 1) + y(-1, 3) = (2x - y,\; x + 3y)$.
 \end{solution}
 \end{exercise}
 
-\section{Matrices}\label{sec:matrices}
+\subsection{The matrix of a transformation}\label{sec:matrix}
 \atsection{Four numbers}
 
 So a linear transformation of the plane is completely described by four
-numbers: the two coordinates of where $\hat\imath$ lands and the two
-coordinates of where $\hat\jmath$ lands.
+numbers: the two coordinates of $T(\hat\imath)$ and the two of
+$T(\hat\jmath)$. They are packaged as the columns of a square array.
 
-\atsection{A 2x2 matrix}
-We package them as the columns of a $2 \times 2$ grid of numbers, a
-\emph{matrix}.
+\begin{definition}[Matrix of a linear transformation]\label{def:matrix}
+The \emph{matrix} of a linear transformation $T$ of the plane is the
+$2\times 2$ array whose first column is $T(\hat\imath)$ and whose second
+column is $T(\hat\jmath)$:
+\begin{equation*}
+  A = \begin{bmatrix} a & b \\ c & d \end{bmatrix},
+  \qquad T(\hat\imath) = \begin{bmatrix} a \\ c \end{bmatrix},\quad
+  T(\hat\jmath) = \begin{bmatrix} b \\ d \end{bmatrix}.
+\end{equation*}
+\end{definition}
 
-\begin{quote}
-\textbf{Definition (matrix of a transformation).} The matrix of a linear
-transformation $T$ of the plane has $T(\hat\imath)$ as its first column and
-$T(\hat\jmath)$ as its second. For the example above,
-\[
-  T(\hat\imath) = \begin{bmatrix} 1 \\ -2 \end{bmatrix},\;
-  T(\hat\jmath) = \begin{bmatrix} 3 \\ 0 \end{bmatrix}
-  \quad\Longrightarrow\quad
-  \begin{bmatrix} 1 & 3 \\ -2 & 0 \end{bmatrix}.
-\]
-\end{quote}
+The transformation of Example~\ref{ex:basis} has matrix
+$\begin{bmatrix} 1 & 3 \\ -2 & 0 \end{bmatrix}$.
 
-\atsection{Apply it to a vector}
-To apply a transformation given by its matrix to a vector, take the vector's
-coordinates, multiply each by the corresponding column, and add. The scene's
-example is the transformation with $\hat\imath \mapsto (3, -2)$ and
-$\hat\jmath \mapsto (2, 1)$, applied to $(5, 7)$.
+\begin{definition}[Matrix--vector product]\label{def:product}
+For a $2\times 2$ matrix $A$ with columns $\vec a_1, \vec a_2$ and a vector
+$\vec x = (x, y)$, the product $A\vec x$ is the combination of the columns
+with the entries of $\vec x$ as weights:
+\begin{equation}\label{eq:product}
+  \begin{bmatrix} a & b \\ c & d \end{bmatrix}\begin{bmatrix} x \\ y \end{bmatrix}
+  = x\begin{bmatrix} a \\ c \end{bmatrix} + y\begin{bmatrix} b \\ d \end{bmatrix}
+  = \begin{bmatrix} ax + by \\ cx + dy \end{bmatrix}.
+\end{equation}
+\end{definition}
 
-\atsection{Scale the columns and add}
-\[
-  \begin{bmatrix} 3 & 2 \\ -2 & 1 \end{bmatrix}
-  \begin{bmatrix} 5 \\ 7 \end{bmatrix}
+With these definitions, Theorem~\ref{thm:basis} reads $T(\vec x) = A\vec x$:
+\emph{applying a linear transformation is multiplying by its matrix}. The
+right side of \eqref{eq:product} is the familiar ``row times column'' rule:
+the first entry pairs the first row $(a, b)$ with $(x, y)$, the second entry
+the second row. Both readings compute the same numbers, but the column
+reading says what they mean.
+
+\begin{example}\label{ex:product}
+\begin{equation*}
+  \begin{bmatrix} 3 & 2 \\ -2 & 1 \end{bmatrix}\begin{bmatrix} 5 \\ 7 \end{bmatrix}
   = 5\begin{bmatrix} 3 \\ -2 \end{bmatrix} + 7\begin{bmatrix} 2 \\ 1 \end{bmatrix}
-  = \begin{bmatrix} 15 + 14 \\ -10 + 7 \end{bmatrix}
-  = \begin{bmatrix} 29 \\ -3 \end{bmatrix}.
-\]
-This is the step ``add the scaled versions of the new basis vectors''.
+  = \begin{bmatrix} 29 \\ -3 \end{bmatrix}
+\end{equation*}
+(Figure~\ref{fig:columns}). By rows: $3\cdot 5 + 2\cdot 7 = 29$ and
+$-2\cdot 5 + 1\cdot 7 = -3$.
+\end{example}
 
 \begin{figure}
   \centering
   \pview[time=427, width=0.9]
-  \caption{The matrix $\begin{bmatrix} 3 & 2 \\ -2 & 1 \end{bmatrix}$ applied
-    to $(5, 7)$: its columns, scaled by $5$ and $7$, are added.}
-  \label{fig:apply}
+  \caption{The matrix $\begin{bmatrix} 3 & 2 \\ -2 & 1 \end{bmatrix}$
+    applied to $(5, 7)$: its columns, scaled by $5$ and $7$, are added.}
+  \label{fig:columns}
 \end{figure}
-
-\pgproblem{matrix-from-basis}
-
-\atsection{The general case}
-Now the most general case, a matrix with entries $a, b, c, d$. It is still only
-a package of the information that describes a transformation.
-
-\atsection{Columns are where the basis lands}
-Read its first column $(a, c)$ as the place where $\hat\imath$ lands, and its
-second column $(b, d)$ as the place where $\hat\jmath$ lands.
-
-\atsection{Apply it to (x, y)}
-Applied to a vector $(x, y)$, the transformation gives $x$ times the first
-column plus $y$ times the second:
-
-\atsection{(ax + by, cx + dy)}
-\begin{quote}
-\textbf{Matrix-vector product.}
-\begin{equation}\label{eq:product}
-  \begin{bmatrix} a & b \\ c & d \end{bmatrix}
-  \begin{bmatrix} x \\ y \end{bmatrix}
-  = x \begin{bmatrix} a \\ c \end{bmatrix} + y \begin{bmatrix} b \\ d \end{bmatrix}
-  = \begin{bmatrix} a x + b y \\ c x + d y \end{bmatrix}.
-\end{equation}
-\end{quote}
-
-\atsection{Matrix-vector multiplication}
-The right-hand side could be taken as the \emph{definition} of matrix-vector
-multiplication, with the matrix written on the left of the vector as if it
-were a function, and it could be drilled without any picture. That is the rule
-from the start of the chapter.
-
-\atsection{Where all the intuition is}
-But the middle form is where the understanding lives.
-
-\atsection{Columns as transformed basis vectors}
-Read the columns as the transformed basis vectors, and the product as the
-matching linear combination of them. Then the formula is not a convention to
-memorise but a consequence of following $\hat\imath$ and $\hat\jmath$.
 
 \pgproblem{matrix-times-vector}
 
-\section{Examples}\label{sec:examples}
+\pgproblem{matrix-from-basis}
+
+\subsection{Reading a matrix: rotations and shears}\label{sec:examples}
 \atsection{A 90 degree rotation}
 
-\textbf{Rotation.} Rotate the plane $90^\circ$ counterclockwise.
+To find the matrix of a transformation described in words, ask where
+$\hat\imath$ and $\hat\jmath$ go.
 
-\atsection{Where i-hat lands}
-$\hat\imath$ moves up to $(0, 1)$.
-
-\atsection{Where j-hat lands}
-$\hat\jmath$ moves left to $(-1, 0)$. Those are the columns of the matrix.
-
-\atsection{Multiply any vector by it}
-To rotate any vector, multiply by that matrix:
-\[
-  \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}
-  \begin{bmatrix} x \\ y \end{bmatrix}
-  = \begin{bmatrix} -y \\ x \end{bmatrix}.
-\]
-For example $(1, 2)$ turns into $(-2, 1)$.
+\begin{example}[Quarter turn]\label{ex:rotation}
+The counterclockwise rotation by $90^\circ$ sends $\hat\imath$ to
+$(0, 1)$ and $\hat\jmath$ to $(-1, 0)$ (Figure~\ref{fig:rotation}), so its
+matrix is
+\begin{equation*}
+  R = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix},
+  \qquad R\begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} -y \\ x \end{bmatrix}.
+\end{equation*}
+For example $R(3, 1) = (-1, 3)$.
+\end{example}
 
 \begin{figure}
   \centering
@@ -402,27 +340,13 @@ For example $(1, 2)$ turns into $(-2, 1)$.
   \label{fig:rotation}
 \end{figure}
 
-\pgproblem{clockwise-quarter-turn}
-
-\atsection{A shear}
-\textbf{Shear.} A transformation with a special name, the \emph{shear}.
-
-\at{543}
-In a shear $\hat\imath$ stays where it is, so the first column of the matrix
-is $(1, 0)$.
-
-\at{547}
-$\hat\jmath$ tips over to $(1, 1)$, which becomes the second column.
-
-\at{553}
-Applying the shear to a vector is again just multiplication:
-\[
-  \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}
-  \begin{bmatrix} x \\ y \end{bmatrix}
-  = \begin{bmatrix} x + y \\ y \end{bmatrix}.
-\]
-Each horizontal line slides along itself by its height $y$, so the squares of
-the grid lean over into parallelograms.
+\begin{example}[Shear]\label{ex:shear}
+The \emph{shear} that keeps $\hat\imath$ fixed and tips $\hat\jmath$ over to
+$(1, 1)$ has matrix $\begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$ and sends
+$(x, y)$ to $(x + y,\ y)$: each horizontal line slides sideways by its
+height, so the grid squares lean into parallelograms
+(Figure~\ref{fig:shear}). For example $(2, 3)\mapsto(5, 3)$.
+\end{example}
 
 \begin{figure}
   \centering
@@ -433,15 +357,67 @@ the grid lean over into parallelograms.
   \label{fig:shear}
 \end{figure}
 
-\atsection{The other way around}
-Now the reverse question: given a matrix, what does its transformation look
-like? Take the matrix with columns $(1, 2)$ and $(3, 1)$ and try to picture
-it before reading on.
+\pgproblem{clockwise-quarter-turn}
 
-\atsection{From a matrix to its transformation}
-Move $\hat\imath$ to $(1, 2)$, then move $\hat\jmath$ to $(3, 1)$, and let the
-rest of the plane come along so that grid lines stay parallel and evenly
-spaced. That motion is the transformation.
+\subsection{A catalogue of plane transformations}\label{sec:catalogue}
+
+The same question, ``where do $\hat\imath$ and $\hat\jmath$ go?'', gives the
+matrices of all the common transformations.
+
+\begin{proposition}[Rotation by an angle]\label{prop:rotation}
+The counterclockwise rotation by $\theta$ about the origin is linear with
+matrix
+\begin{equation*}
+  R_\theta = \begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}.
+\end{equation*}
+\end{proposition}
+
+\begin{proof}
+A rotation about the origin keeps the origin and carries a parallelogram
+with a corner at the origin to a congruent one, so it carries tip-to-tail
+sums to tip-to-tail sums; it also keeps lengths and carries a line through
+the origin to a line through the origin, so it respects scaling. Hence it is
+linear. $\hat\imath$ is the point at angle $0$ on the unit circle and goes to
+the point at angle $\theta$, $(\cos\theta, \sin\theta)$. $\hat\jmath$ is at
+angle $90^\circ$ and goes to angle $\theta + 90^\circ$, the point
+$(-\sin\theta, \cos\theta)$.
+\end{proof}
+
+\begin{example}\label{ex:catalogue}
+\begin{itemize}
+  \item Rotation by $30^\circ$:
+    $\begin{bmatrix} \sqrt3/2 & -1/2 \\ 1/2 & \sqrt3/2 \end{bmatrix}$, so
+    $(2, 0)\mapsto(\sqrt3, 1)$.
+  \item Scaling by $k$ in every direction: $\begin{bmatrix} k & 0 \\ 0 & k\end{bmatrix}$;
+    stretching only horizontally by $k$: $\begin{bmatrix} k & 0 \\ 0 & 1\end{bmatrix}$.
+  \item Reflection across the line $y = x$: it swaps $\hat\imath$ and
+    $\hat\jmath$, so $\begin{bmatrix} 0 & 1 \\ 1 & 0\end{bmatrix}$.
+    Reflection across the $x$-axis: $\begin{bmatrix} 1 & 0 \\ 0 & -1\end{bmatrix}$.
+  \item Projection onto the $x$-axis (drop each point vertically onto it):
+    $\begin{bmatrix} 1 & 0 \\ 0 & 0\end{bmatrix}$.
+  \item The identity, which moves nothing:
+    $I = \begin{bmatrix} 1 & 0 \\ 0 & 1\end{bmatrix}$. The zero map sends
+    everything to $\vec 0$: all four entries $0$.
+\end{itemize}
+\end{example}
+
+\begin{remark}[Common mistakes]
+The columns, not the rows, are where the basis vectors land: writing
+$T(\hat\imath)$ as the first \emph{row} gives the matrix of a different
+transformation (the transpose). And the order of factors matters:
+$A\vec x$ is defined, $\vec x A$ is not (for a column $\vec x$).
+\end{remark}
+
+\section{From a matrix back to its transformation}\label{sec:reverse}
+\atsection{The other way around}
+
+Every $2\times 2$ matrix describes a linear transformation: read its columns
+as the landing places of $\hat\imath$ and $\hat\jmath$, move those two
+vectors there, and let the rest of the plane follow so that grid lines stay
+parallel and evenly spaced. For
+$\begin{bmatrix} 1 & 3 \\ 2 & 1 \end{bmatrix}$, $\hat\imath$ goes to
+$(1, 2)$ and $\hat\jmath$ to $(3, 1)$ (Figure~\ref{fig:reverse}); the vector
+$(1, 1)$ goes to their sum $(4, 3)$.
 
 \begin{figure}
   \centering
@@ -452,17 +428,35 @@ spaced. That motion is the transformation.
   \label{fig:reverse}
 \end{figure}
 
+\subsection{Dependent columns}\label{sec:dependent}
 \atsection{Linearly dependent columns}
-If the two columns are linearly dependent, one is a multiple of the other, and
-$\hat\imath$ and $\hat\jmath$ land on the same line through the origin. The
-whole plane is then squashed onto that line, the one-dimensional span of the
-two columns. The scene's example has columns $(2, 1)$ and $(-2, -1)$:
-\[
-  \begin{bmatrix} 2 & -2 \\ 1 & -1 \end{bmatrix}
-  \begin{bmatrix} x \\ y \end{bmatrix}
-  = (x - y)\begin{bmatrix} 2 \\ 1 \end{bmatrix},
-\]
-every output a multiple of $(2, 1)$, on the line $y = x/2$.
+
+\begin{proposition}[The image is the span of the columns]\label{prop:image}
+The set of all outputs $A\vec x$ of a $2\times 2$ matrix $A$ is the span of
+its columns. If the columns are linearly dependent, the transformation
+squashes the whole plane onto a line through the origin (or onto the origin,
+if $A$ is the zero matrix); if they are independent, every vector of the
+plane is an output.
+\end{proposition}
+
+\begin{proof}
+By \eqref{eq:product}, $A\vec x$ is a linear combination of the columns with
+weights $x, y$, and every such combination arises; so the outputs form the
+span of the columns. The rest is the description of spans of two plane
+vectors in Chapter~2: they span the plane exactly when they are independent,
+and otherwise a line or the origin.
+\end{proof}
+
+\begin{example}\label{ex:collapse}
+The columns $(2, 1)$ and $(-2, -1)$ of
+$\begin{bmatrix} 2 & -2 \\ 1 & -1 \end{bmatrix}$ are dependent, and
+\begin{equation*}
+  \begin{bmatrix} 2 & -2 \\ 1 & -1 \end{bmatrix}\begin{bmatrix} x \\ y \end{bmatrix}
+  = (x - y)\begin{bmatrix} 2 \\ 1 \end{bmatrix}:
+\end{equation*}
+every output lies on the line $y = x/2$ (Figure~\ref{fig:dependent}). All
+vectors with $x = y$ are sent to $\vec 0$.
+\end{example}
 
 \begin{figure}
   \centering
@@ -474,48 +468,216 @@ every output a multiple of $(2, 1)$, on the line $y = x/2$.
 
 \pgproblem{playground-collapse}
 
-\section{Summary}\label{sec:summary}
+\section{Matrices are linear transformations}\label{sec:correspondence}
 \atsection{To sum up}
 
-Linear transformations move the plane so that grid lines stay parallel and
-evenly spaced and the origin stays fixed.
+The two directions together give the central fact of the chapter.
 
-\atsection{Matrices describe them}
-Each one is described by a handful of numbers, the coordinates of where the
-basis vectors land, and a matrix is the language for writing them down: its
-columns are those landing places, and multiplying a vector by the matrix
-computes where the transformation sends it. In the scene's last example the
-columns $(3, 1)$ and $(1, 2)$ send $(-1, 2)$ to
-$-1\,(3, 1) + 2\,(1, 2) = (-1, 3)$.
+\begin{theorem}[Matrices and linear transformations]\label{thm:correspondence}
+For every $2\times 2$ matrix $A$, the map $\vec x\mapsto A\vec x$ is a linear
+transformation of the plane, and its matrix is $A$. Conversely, every linear
+transformation $T$ of the plane is $\vec x\mapsto A\vec x$ for exactly one
+matrix $A$, the matrix of $T$.
+\end{theorem}
+
+\begin{proof}
+Write $A = [\vec a_1\ \vec a_2]$. By \eqref{eq:product},
+$A(\vec v + \vec w) = (v_1 + w_1)\vec a_1 + (v_2 + w_2)\vec a_2 = A\vec v +
+A\vec w$ and $A(c\vec v) = cv_1\vec a_1 + cv_2\vec a_2 = c\,A\vec v$, so the
+map is linear; it sends $\hat\imath = (1, 0)$ to $\vec a_1$ and $\hat\jmath$
+to $\vec a_2$, so its matrix is $A$. Conversely, Theorem~\ref{thm:basis}
+says $T(\vec x) = A\vec x$ for the matrix $A$ of $T$; and if also
+$T(\vec x) = B\vec x$, then the columns of $B$ are $B\hat\imath =
+T(\hat\imath)$ and $B\hat\jmath = T(\hat\jmath)$, the columns of $A$.
+\end{proof}
+
+\begin{example}\label{ex:final}
+The matrix with columns $(3, 1)$ and $(1, 2)$ sends $(-1, 2)$ to
+$-1(3, 1) + 2(1, 2) = (-1, 3)$. The linear transformation with
+$T(1, 0) = (2, 5)$ and $T(1, 1) = (3, 3)$ has $T(\hat\jmath) = T(1, 1) -
+T(1, 0) = (1, -2)$, so its matrix is
+$\begin{bmatrix} 2 & 1 \\ 5 & -2 \end{bmatrix}$.
+\end{example}
+
+Everything here works in $\mathbb{R}^n$: an $n\times n$ matrix has the images
+of $\vec e_1, \dots, \vec e_n$ as its columns, and $A\vec x = x_1\vec a_1 +
+\dots + x_n\vec a_n$. Chapter~8 even lets the input and output spaces have
+different dimensions.
+
+\subsection{Applications}\label{sec:applications}
+
+\paragraph{Computer graphics.} A drawing program rotates, scales or slants
+a shape by multiplying the coordinates of every point by one $2\times 2$
+matrix: each point costs four multiplications, whatever the transformation.
+Rotating the square with corners $(0, 0)$, $(1, 0)$, $(1, 1)$, $(0, 1)$ by
+$90^\circ$ needs only the products $R(1, 0) = (0, 1)$,
+$R(1, 1) = (-1, 1)$ and $R(0, 1) = (-1, 0)$.
+
+\paragraph{Linear systems.} The system $3x + 2y = 29$, $-2x + y = -3$ asks
+for the input that the matrix of Example~\ref{ex:product} sends to
+$(29, -3)$, and the answer is $(5, 7)$. Solving linear equations is running a
+transformation backwards; Chapter~7 develops this.
+
+\paragraph{Moving populations.} Each year $10\%$ of a city's population moves
+to the suburbs and $5\%$ of the suburbs' moves to the city. If $(c, s)$ are
+the two populations, next year's are
+$\begin{bmatrix} 0.9 & 0.05 \\ 0.1 & 0.95 \end{bmatrix}\begin{bmatrix} c \\ s \end{bmatrix}$,
+a linear transformation applied once a year. From $(600, 400)$ (thousands)
+it gives $(560, 440)$.
+
+\section{Summary}\label{sec:summary}
+\atsection{Every matrix is a transformation}
+
+\begin{itemize}
+  \item A linear transformation keeps grid lines parallel and evenly spaced
+    and the origin fixed; algebraically, $T(\vec v + \vec w) = T(\vec v) +
+    T(\vec w)$ and $T(c\vec v) = cT(\vec v)$.
+  \item It is determined by $T(\hat\imath)$ and $T(\hat\jmath)$: $T(x, y) =
+    x\,T(\hat\imath) + y\,T(\hat\jmath)$.
+  \item Its matrix has those two vectors as columns, and $A\vec x$ is the
+    combination of the columns weighted by the entries of $\vec x$.
+  \item Every matrix is a linear transformation and every linear
+    transformation is a matrix. Read every matrix you meet as a motion of
+    space.
+  \item The outputs form the span of the columns: dependent columns squash
+    the plane onto a line.
+\end{itemize}
+
+\section{Looking ahead}\label{sec:ahead}
+\atsection{Next video}
+
+Applying one transformation after another is again a linear transformation.
+The next chapter finds its matrix, and that is what multiplying two matrices
+means. Chapter~16 returns to Definition~\ref{def:linear} in a setting where
+vectors need not be arrows at all.
+
+\section*{Exercises}
+
+\subsection*{Basic}
 
 \begin{exercise}
-Without computing a product, explain why
-$\begin{bmatrix} a & b \\ c & d \end{bmatrix}\begin{bmatrix} 1 \\ 0 \end{bmatrix}$
-is the first column of the matrix. Then find the matrix $M$ with
-$M(1, 0) = (2, 5)$ and $M(1, 1) = (3, 3)$.
-\begin{hint}
-$(1, 1) = \hat\imath + \hat\jmath$, so $M(1, 1) = M\hat\imath + M\hat\jmath$.
-\end{hint}
+Compute $\begin{bmatrix} 2 & -1 \\ 0 & 3 \end{bmatrix}\begin{bmatrix} 4 \\ -2 \end{bmatrix}$
+both as a combination of columns and by rows.
 \begin{solution}
-$(1, 0)$ is $\hat\imath$, and the first column is by definition where
-$\hat\imath$ lands. For the second part, $M\hat\imath = (2, 5)$ and
-$M\hat\jmath = M(1, 1) - M\hat\imath = (3, 3) - (2, 5) = (1, -2)$, so
-$M = \begin{bmatrix} 2 & 1 \\ 5 & -2 \end{bmatrix}$.
+$4(2, 0) - 2(-1, 3) = (10, -6)$; by rows, $2\cdot 4 + (-1)(-2) = 10$ and
+$0\cdot 4 + 3\cdot(-2) = -6$.
 \end{solution}
 \end{exercise}
 
-\atsection{Every matrix is a transformation}
-The main lesson: whenever you see a matrix, read it as a transformation of
-space. Matrix multiplication, determinants, change of basis and eigenvalues,
-the topics of the coming chapters, all become clearer with that reading.
+\begin{exercise}
+Find the matrix of the reflection across the $y$-axis and of the rotation by
+$180^\circ$. What do you notice about the second?
+\begin{solution}
+Reflection: $\hat\imath\mapsto(-1, 0)$, $\hat\jmath\mapsto(0, 1)$, matrix
+$\begin{bmatrix} -1 & 0 \\ 0 & 1 \end{bmatrix}$. Half turn:
+$\begin{bmatrix} -1 & 0 \\ 0 & -1 \end{bmatrix} = -I$, the same as scaling
+by $-1$.
+\end{solution}
+\end{exercise}
 
-\atsection{Next video}
-The next chapter uses it at once, to understand what it means to multiply two
-matrices.
+\begin{exercise}
+Which are linear? (a) $T(x, y) = (y, x)$; (b) $T(x, y) = (x, |y|)$;
+(c) $T(x, y) = (0, 2x - y)$; (d) $T(x, y) = (x, y + 2)$.
+\begin{solution}
+(a) and (c) are linear, with matrices
+$\begin{bmatrix} 0 & 1 \\ 1 & 0\end{bmatrix}$ and
+$\begin{bmatrix} 0 & 0 \\ 2 & -1\end{bmatrix}$. (b) fails homogeneity:
+$T(0, -1) = (0, 1)$ but $-T(0, 1) = (0, -1)$. (d) moves the origin.
+\end{solution}
+\end{exercise}
 
-\atsection{The formal definition}
-For the record, the formal definition is the algebraic one in
-\eqref{eq:linear}: additivity and scaling. Chapter~16 returns to it, where
-vectors need not be arrows at all.
+\begin{exercise}
+A linear $T$ has $T(1, 2) = (5, 1)$ and $T(0, 1) = (2, 1)$. Find its matrix.
+\begin{solution}
+$T(\hat\jmath) = (2, 1)$, and $T(\hat\imath) = T(1, 2) - 2T(0, 1) =
+(1, -1)$. Matrix $\begin{bmatrix} 1 & 2 \\ -1 & 1 \end{bmatrix}$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Conceptual}
+
+\begin{exercise}
+Explain why a linear transformation carries the midpoint of a segment to the
+midpoint of the image segment, and why it carries a parallelogram to a
+parallelogram (possibly flattened).
+\begin{solution}
+The midpoint of $\vec p, \vec q$ is $\tfrac12\vec p + \tfrac12\vec q$, which goes
+to $\tfrac12T(\vec p) + \tfrac12T(\vec q)$ by \eqref{eq:combination}. A
+parallelogram has corners $\vec p$, $\vec p + \vec u$, $\vec p + \vec v$,
+$\vec p + \vec u + \vec v$; they go to $T\vec p$, $T\vec p + T\vec u$,
+$T\vec p + T\vec v$, $T\vec p + T\vec u + T\vec v$, again a parallelogram,
+flat if $T\vec u$ and $T\vec v$ are parallel.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Can a linear transformation of the plane send $(1, 1)$ to $(1, 0)$,
+$(1, -1)$ to $(0, 1)$, and $(2, 0)$ to $(3, 3)$?
+\begin{solution}
+No: $(2, 0) = (1, 1) + (1, -1)$, so linearity forces
+$T(2, 0) = (1, 0) + (0, 1) = (1, 1) \ne (3, 3)$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Show that a transformation satisfying only additivity,
+$T(\vec v + \vec w) = T(\vec v) + T(\vec w)$, already satisfies
+$T(\vec 0) = \vec 0$ and $T(n\vec v) = nT(\vec v)$ for every integer $n$.
+\begin{solution}
+$T(\vec 0) = T(\vec 0 + \vec 0) = 2T(\vec 0)$, so $T(\vec 0) = \vec 0$.
+Induction gives $T(n\vec v) = T((n - 1)\vec v) + T(\vec v) = nT(\vec v)$ for
+$n \ge 1$, and $T(-\vec v) + T(\vec v) = T(\vec 0) = \vec 0$ handles negative
+$n$. (Extending to all real scalars needs a further assumption such as
+continuity; that is why homogeneity is part of the definition.)
+\end{solution}
+\end{exercise}
+
+\subsection*{Challenge}
+
+\begin{exercise}
+Use the matrices $R_\alpha$, $R_\beta$ and the fact that rotating by $\beta$
+and then by $\alpha$ is rotating by $\alpha + \beta$ to derive the addition
+formulas for $\cos(\alpha + \beta)$ and $\sin(\alpha + \beta)$.
+\begin{hint}
+Follow $\hat\imath$: first to $(\cos\beta, \sin\beta)$, then apply $R_\alpha$
+to that vector.
+\end{hint}
+\begin{solution}
+$R_\alpha(\cos\beta, \sin\beta) = \cos\beta\,(\cos\alpha, \sin\alpha) +
+\sin\beta\,(-\sin\alpha, \cos\alpha)$. This must equal
+$(\cos(\alpha + \beta), \sin(\alpha + \beta))$, so
+$\cos(\alpha + \beta) = \cos\alpha\cos\beta - \sin\alpha\sin\beta$ and
+$\sin(\alpha + \beta) = \sin\alpha\cos\beta + \cos\alpha\sin\beta$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Find the matrix of the projection onto the line $y = x$ (each point moves
+perpendicularly onto the line) and of the reflection across it, and check
+that the reflection equals twice the projection minus $I$.
+\begin{solution}
+$\hat\imath$ projects to $(\tfrac12, \tfrac12)$ and so does $\hat\jmath$:
+$P = \begin{bmatrix} 1/2 & 1/2 \\ 1/2 & 1/2\end{bmatrix}$. Reflection swaps
+them: $F = \begin{bmatrix} 0 & 1 \\ 1 & 0\end{bmatrix}$, and
+$2P - I = \begin{bmatrix} 0 & 1 \\ 1 & 0\end{bmatrix}$. Geometrically, the
+reflection of $\vec x$ is $\vec x + 2(P\vec x - \vec x)$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+A linear transformation $T$ of the plane has $T(1, 2) = (3, 6)$ and
+$T(1, -1) = (-1, 1)$. Find its matrix and describe what it does to the lines
+$y = 2x$ and $y = -x$.
+\begin{solution}
+$\hat\imath = \tfrac13(1, 2) + \tfrac23(1, -1)$ and
+$\hat\jmath = \tfrac13(1, 2) - \tfrac13(1, -1)$. So
+$T\hat\imath = (1, 2) + \tfrac23(-1, 1) = (\tfrac13, \tfrac83)$ and
+$T\hat\jmath = (1, 2) - \tfrac13(-1, 1) = (\tfrac43, \tfrac53)$; the matrix is
+$\tfrac13\begin{bmatrix} 1 & 4 \\ 8 & 5\end{bmatrix}$. It stretches the line
+$y = 2x$ along itself by $3$ and flips the line $y = -x$ onto itself
+(scale $-1$): directions that a transformation only scales are its
+eigenvectors, the subject of Chapter~14.
+\end{solution}
+\end{exercise}
 
 \end{document}
