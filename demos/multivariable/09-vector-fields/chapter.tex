@@ -45,14 +45,14 @@ chapters, on divergence and curl and on phase space.
 Three kinds of vector field come up again and again.
 \begin{itemize}
   \item \emph{Velocity fields.} In a steadily moving fluid, the velocity of
-    the fluid at the point $\mathbf{p}$ is a vector $\vec v(\mathbf{p})$. A
+    the fluid at the point $\vec p$ is a vector $\vec v(\vec p)$. A
     leaf floating on the water moves with that velocity wherever it is.
   \item \emph{Force fields.} The gravitational pull of the Earth on a unit
-    mass at $\mathbf{p}$ points towards the Earth's centre and is weaker
-    farther away; the electric field $\vec E(\mathbf{p})$ is the force a unit
-    positive charge would feel at $\mathbf{p}$.
+    mass at $\vec p$ points toward the Earth's center and is weaker
+    farther away; the electric field $\vec E(\vec p)$ is the force a unit
+    positive charge would feel at $\vec p$.
   \item \emph{Gradient fields.} For any differentiable function $f$, the
-    gradient $\nabla f(\mathbf{p})$ (Chapter~3) is a vector at every point,
+    gradient $\nabla f(\vec p)$ (Chapter~3) is a vector at every point,
     pointing in the direction in which $f$ increases fastest.
 \end{itemize}
 The physical fields are drawn the same way as the gradient fields of
@@ -76,10 +76,10 @@ dimensions.
 
 \begin{definition}[Vector field]\label{def:field}
 Let $D$ be a region of $\mathbb{R}^n$. A \emph{vector field} on $D$ is a
-function $\vec F$ that assigns to each point $\mathbf{p}$ of $D$ a vector
-$\vec F(\mathbf{p})$ in $\mathbb{R}^n$. In the plane we write its components
+function $\vec F$ that assigns to each point $\vec p$ of $D$ a vector
+$\vec F(\vec p)$ in $\mathbb{R}^n$. In the plane we write its components
 as $\vec F(x, y) = \bigl(P(x, y), Q(x, y)\bigr)$, or
-$\vec F = P\,\mathbf{i} + Q\,\mathbf{j}$; in space,
+$\vec F = P\,\hat\imath + Q\,\hat\jmath$; in space,
 $\vec F = (P, Q, R)$. The field is \emph{continuous} or
 \emph{differentiable} when its component functions are.
 \end{definition}
@@ -104,9 +104,9 @@ point, to be read as a velocity or a force \emph{at} that point.
     circle about the origin through its point, and the arrows circulate
     counterclockwise.
   \item The \emph{inverse-square field}
-    $\vec E(\mathbf{r}) = \mathbf{r}/\lvert\mathbf{r}\rvert^3$ on
+    $\vec E(\vec r) = \vec r/\|\vec r\|^3$ on
     $\mathbb{R}^3$ without the origin points away from the origin with
-    length $1/\lvert\mathbf{r}\rvert^2$. Up to a constant it is the
+    length $1/\|\vec r\|^2$. Up to a constant it is the
     electric field of a point charge, and its negative is the gravitational
     field of a point mass.
 \end{itemize}
@@ -163,8 +163,8 @@ is the point it belongs to.
 
 \begin{definition}[Picture of a vector field]\label{def:picture}
 A \emph{picture} (or \emph{plot}) of a vector field $\vec F$ on a region of
-the plane is a grid of sample points $\mathbf{p}$ with, at each sample point,
-an arrow from $\mathbf{p}$ in the direction of $\vec F(\mathbf{p})$.
+the plane is a grid of sample points $\vec p$ with, at each sample point,
+an arrow from $\vec p$ in the direction of $\vec F(\vec p)$.
 \end{definition}
 
 \begin{example}[One arrow, worked out]\label{ex:probe}
@@ -225,19 +225,19 @@ Three conventions are common.
     a lot still has arrows that are too long in one place and invisible in
     another.
   \item \emph{Equal lengths.} Every arrow is drawn with the same length,
-    showing only the direction of $\vec F(\mathbf{p})$, that is, the unit
-    vector $\vec F(\mathbf{p})/\lvert\vec F(\mathbf{p})\rvert$ times a fixed
+    showing only the direction of $\vec F(\vec p)$, that is, the unit
+    vector $\vec F(\vec p)/\|\vec F(\vec p)\|$ times a fixed
     length. This is the default of much plotting software
     (Figure~\ref{fig:same}). It hides the magnitude completely, and it
-    cannot show the points where $\vec F = \mathbf{0}$, where there is no
+    cannot show the points where $\vec F = \vec 0$, where there is no
     direction to draw.
-  \item \emph{Colour or capped lengths.} Arrows are nearly equal in length
-    but coloured by magnitude, or their length grows with the magnitude up
+  \item \emph{Color or capped lengths.} Arrows are nearly equal in length
+    but colored by magnitude, or their length grows with the magnitude up
     to a cap no longer than the grid spacing (Figures~\ref{fig:colour}
     and~\ref{fig:capped}).
 \end{enumerate}
 In every convention the direction of each arrow is exact. Read a field
-picture for its directions; treat its lengths and colours as a rough guide to
+picture for its directions; treat its lengths and colors as a rough guide to
 magnitude.
 
 \begin{figure}
@@ -263,14 +263,14 @@ $45^\circ$.
 \end{solution}
 \end{exercise}
 
-\subsection{Colour for magnitude}\label{sec:colour}
+\subsection{Color for magnitude}\label{sec:colour}
 \atsection{Colour shows length}
 
-The second field of the scene is
+The second field in the figures is
 \begin{equation}\label{eq:swirls}
   \vec G(x, y) = \tfrac{1}{20}\bigl(y^3 - 4y,\ x^3 - 16x\bigr),
 \end{equation}
-drawn with arrows of nearly equal length coloured by magnitude: warm colours
+drawn with arrows of nearly equal length colored by magnitude: warm colors
 (red) for long vectors, cool ones (blue) for short vectors. At $(3, 1)$, for
 instance, $\vec G = (-0.15, -1.05)$, of magnitude about $1.06$. The field
 vanishes where both $y^3 - 4y = y(y - 2)(y + 2)$ and
@@ -313,7 +313,7 @@ A rough sketch of a planar field $\vec F = (P, Q)$ needs only signs.
   \item Between the nullclines the signs of $P$ and $Q$ are constant, so the
     arrows point into one quadrant of directions (up-right, up-left, and so
     on).
-  \item Where both nullclines cross, $\vec F = \mathbf{0}$.
+  \item Where both nullclines cross, $\vec F = \vec 0$.
 \end{itemize}
 
 \begin{example}\label{ex:sketch}
@@ -330,7 +330,7 @@ $(x, y) \in \{-3, 0, 3\}^2$ are the zeros of the field.
 \begin{example}\label{ex:sketch-saddle}
 For $\vec H(x, y) = (x, -y)$ the nullclines are the axes. In the first
 quadrant the arrows point right and down, in the second left and down, and
-so on: arrows come in along the $y$-axis towards the origin and leave along
+so on: arrows come in along the $y$-axis toward the origin and leave along
 the $x$-axis. Section~\ref{sec:flow} shows that particles in this field
 move along hyperbolas $xy = \text{constant}$.
 \end{example}
@@ -352,8 +352,8 @@ the force points ``downhill''.)
 \begin{example}\label{ex:gradients}
 The radial field $(x, y)$ is $\nabla\bigl(\tfrac12(x^2 + y^2)\bigr)$. The
 constant field $(1, 0)$ is $\nabla x$. The inverse-square field
-$\mathbf{r}/\lvert\mathbf{r}\rvert^3$ is $\nabla(-1/\lvert\mathbf{r}\rvert)$:
-with $\rho = \lvert\mathbf{r}\rvert$,
+$\vec r/\|\vec r\|^3$ is $\nabla(-1/\|\vec r\|)$:
+with $\rho = \|\vec r\|$,
 $\partial\rho/\partial x = x/\rho$, so
 $\frac{\partial}{\partial x}(-1/\rho) = x/\rho^3$, and likewise for $y$ and
 $z$.
@@ -404,15 +404,15 @@ $\nabla f = (2xy + y^3,\ x^2 + 3xy^2)$.
 \begin{remark}
 The test \eqref{eq:test} is necessary, not sufficient. The field
 $(-y, x)/(x^2 + y^2)$ passes it on the plane without the origin and yet is
-no gradient there (Challenge Exercise~3 at the end of the chapter). On a
-region without holes, such as the whole plane or a disc, the test is also
+no gradient there (the last Challenge exercise of the chapter). On a
+region without holes, such as the whole plane or a disk, the test is also
 sufficient; the proof needs line integrals, the subject of a later course.
 \end{remark}
 
 \subsection{Gradients and level curves}\label{sec:level}
 
 Chapter~3 showed that the gradient of $f$ at a point is perpendicular to the
-level curve of $f$ through that point and points towards higher values. So a
+level curve of $f$ through that point and points toward higher values. So a
 picture of a gradient field is a picture of a landscape: every arrow points
 straight uphill, across the contour lines, and is long where the contours are
 crowded. A field with arrows circulating around a point, such as the rotation
@@ -425,20 +425,20 @@ Corollary~\ref{cor:no-cycles} below turns this into a proof.
 
 The best way to understand a vector field is to read it as the velocity of
 a fluid and to watch where the fluid goes (Figure~\ref{fig:flow}). A
-particle dropped into the fluid at $\mathbf{r}_0$ moves so that its velocity
+particle dropped into the fluid at $\vec r_0$ moves so that its velocity
 always equals the arrow under it.
 
 \begin{definition}[Trajectory, flow]\label{def:trajectory}
 Let $\vec F$ be a vector field on $D$. A \emph{trajectory} (also \emph{flow
 line}, \emph{integral curve} or \emph{streamline}) of $\vec F$ is a
-differentiable curve $\mathbf{r}(t)$ in $D$ with
+differentiable curve $\vec r(t)$ in $D$ with
 \begin{equation}\label{eq:ode}
-  \mathbf{r}'(t) = \vec F\bigl(\mathbf{r}(t)\bigr)
+  \vec r\,'(t) = \vec F\bigl(\vec r(t)\bigr)
 \end{equation}
 for every $t$ in an interval. The trajectory \emph{starts at}
-$\mathbf{r}_0$ if $\mathbf{r}(0) = \mathbf{r}_0$. The \emph{flow} of
-$\vec F$ is the map $\Phi_t$ that sends every starting point $\mathbf{r}_0$
-to the point $\mathbf{r}(t)$ its trajectory reaches at time $t$.
+$\vec r_0$ if $\vec r(0) = \vec r_0$. The \emph{flow} of
+$\vec F$ is the map $\Phi_t$ that sends every starting point $\vec r_0$
+to the point $\vec r(t)$ its trajectory reaches at time $t$.
 \end{definition}
 
 In components, \eqref{eq:ode} for a planar field $\vec F = (P, Q)$ is the
@@ -464,7 +464,7 @@ the current position (Chapter~11 treats this Euler's method in detail).
 
 \begin{example}[Rotation]\label{ex:rotation}
 For $\vec R = (-y, x)$ the system is $x' = -y$, $y' = x$. The curve
-$\mathbf{r}(t) = (a\cos t, a\sin t)$ has velocity $(-a\sin t,\ a\cos t)$,
+$\vec r(t) = (a\cos t, a\sin t)$ has velocity $(-a\sin t,\ a\cos t)$,
 which is $\vec R$ at $(a\cos t, a\sin t)$; so it is the trajectory starting
 at $(a, 0)$. Every particle travels counterclockwise around a circle about
 the origin, at one radian per unit of time, taking time $2\pi$ for a full
@@ -494,8 +494,8 @@ is beyond this chapter; we state it and use its consequences.
 
 \begin{theorem}[Existence and uniqueness of trajectories]\label{thm:exist}
 Let $\vec F$ have continuous first partial derivatives on an open region
-$D$. For every $\mathbf{r}_0$ in $D$ there is exactly one trajectory of
-$\vec F$ starting at $\mathbf{r}_0$, defined on some interval
+$D$. For every $\vec r_0$ in $D$ there is exactly one trajectory of
+$\vec F$ starting at $\vec r_0$, defined on some interval
 $-\varepsilon < t < \varepsilon$; it can be continued for as long as it
 stays in a bounded closed part of $D$.
 \end{theorem}
@@ -508,18 +508,18 @@ equilibrium can never reach one in finite time.
 \end{corollary}
 
 \begin{proof}
-Suppose $\mathbf{r}_1(t_1) = \mathbf{r}_2(t_2) = \mathbf{q}$. The curves
-$\mathbf{r}_1(t + t_1)$ and $\mathbf{r}_2(t + t_2)$ are both trajectories
+Suppose $\vec r_1(t_1) = \vec r_2(t_2) = \vec q$. The curves
+$\vec r_1(t + t_1)$ and $\vec r_2(t + t_2)$ are both trajectories
 (the field does not depend on $t$, so shifting time preserves
-\eqref{eq:ode}) and both start at $\mathbf{q}$, so by uniqueness they are
-equal. If a trajectory reached an equilibrium $\mathbf{e}$ (a point with
-$\vec F(\mathbf{e}) = \mathbf{0}$), it would meet the constant trajectory
-$\mathbf{r}(t) = \mathbf{e}$, so it would be that constant trajectory.
+\eqref{eq:ode}) and both start at $\vec q$, so by uniqueness they are
+equal. If a trajectory reached an equilibrium $\vec e$ (a point with
+$\vec F(\vec e) = \vec 0$), it would meet the constant trajectory
+$\vec r(t) = \vec e$, so it would be that constant trajectory.
 \end{proof}
 
 \begin{remark}
-Smoothness matters. The trajectory of a field can still leave every bounded
-region in finite time (Challenge Exercise~1 below shows one doing so), which
+Even for a smooth field, a trajectory can leave every bounded region in
+finite time (the first Challenge exercise below shows one doing so), which
 is why the theorem only promises a trajectory for a while.
 \end{remark}
 
@@ -531,8 +531,8 @@ that does not change along them.
 
 \begin{definition}[Conserved quantity]\label{def:conserved}
 A differentiable function $H$ is a \emph{conserved quantity} (or \emph{first
-integral}) of the field $\vec F$ if $H\bigl(\mathbf{r}(t)\bigr)$ is constant
-along every trajectory $\mathbf{r}(t)$.
+integral}) of the field $\vec F$ if $H\bigl(\vec r(t)\bigr)$ is constant
+along every trajectory $\vec r(t)$.
 \end{definition}
 
 \begin{proposition}\label{prop:conserved}
@@ -548,14 +548,14 @@ Trajectories then run along level curves of $H$.
 \begin{proof}
 By the multivariable chain rule (Chapter~4), along a trajectory
 \begin{equation*}
-  \frac{d}{dt}H\bigl(\mathbf{r}(t)\bigr)
-  = \nabla H\bigl(\mathbf{r}(t)\bigr)\cdot\mathbf{r}'(t)
-  = \nabla H\bigl(\mathbf{r}(t)\bigr)\cdot\vec F\bigl(\mathbf{r}(t)\bigr).
+  \frac{d}{dt}H\bigl(\vec r(t)\bigr)
+  = \nabla H\bigl(\vec r(t)\bigr)\cdot\vec r\,'(t)
+  = \nabla H\bigl(\vec r(t)\bigr)\cdot\vec F\bigl(\vec r(t)\bigr).
 \end{equation*}
 If \eqref{eq:conserved} holds, the derivative is zero and $H$ is constant.
-Conversely, if $H$ is conserved, take any point $\mathbf{p}$ and the
+Conversely, if $H$ is conserved, take any point $\vec p$ and the
 trajectory starting there (Theorem~\ref{thm:exist}); its derivative at
-$t = 0$ is $\nabla H(\mathbf{p})\cdot\vec F(\mathbf{p})$, and it must be
+$t = 0$ is $\nabla H(\vec p)\cdot\vec F(\vec p)$, and it must be
 zero.
 \end{proof}
 
@@ -586,25 +586,25 @@ eddies.
 
 \pgproblem{conserved-quantity}
 
-\subsection{Equilibria and their neighbourhoods}\label{sec:equilibria}
+\subsection{Equilibria and their neighborhoods}\label{sec:equilibria}
 
 \begin{definition}[Equilibrium]\label{def:equilibrium}
-A point $\mathbf{e}$ with $\vec F(\mathbf{e}) = \mathbf{0}$ is an
+A point $\vec e$ with $\vec F(\vec e) = \vec 0$ is an
 \emph{equilibrium} (or \emph{fixed point}, or \emph{stagnation point}) of the
-field. The constant curve $\mathbf{r}(t) = \mathbf{e}$ is a trajectory: a
+field. The constant curve $\vec r(t) = \vec e$ is a trajectory: a
 particle placed there never moves.
 \end{definition}
 
 Near an equilibrium the field is small, and what the flow does there is
 decided by the field's linear approximation. Writing
-$\mathbf{r} = \mathbf{e} + \mathbf{u}$ with $\mathbf{u}$ small,
+$\vec r = \vec e + \vec u$ with $\vec u$ small,
 \begin{equation}\label{eq:linearize}
-  \vec F(\mathbf{e} + \mathbf{u}) \approx \vec F(\mathbf{e}) + J\,\mathbf{u}
-  = J\,\mathbf{u},
+  \vec F(\vec e + \vec u) \approx \vec F(\vec e) + J\,\vec u
+  = J\,\vec u,
 \end{equation}
-where $J$ is the Jacobian matrix of $\vec F$ at $\mathbf{e}$ (Chapter~6).
-The trajectories near $\mathbf{e}$ look like those of the linear field
-$\mathbf{u}' = J\mathbf{u}$.
+where $J$ is the Jacobian matrix of $\vec F$ at $\vec e$ (Chapter~6).
+The trajectories near $\vec e$ look like those of the linear field
+$\vec u\,' = J\vec u$.
 
 \begin{example}[Centres and saddles of the running example]\label{ex:classify}
 The Jacobian of \eqref{eq:field} is
@@ -612,10 +612,10 @@ The Jacobian of \eqref{eq:field} is
   J(x, y) = \begin{bmatrix} 0 & 3y^2 - 9 \\ 3x^2 - 9 & 0 \end{bmatrix}.
 \end{equation*}
 At $(3, 0)$ it is $\begin{bmatrix} 0 & -9 \\ 18 & 0 \end{bmatrix}$, so near
-$(3, 0)$, with $\mathbf{u} = (u, v)$, $u' \approx -9v$ and $v' \approx 18u$.
+$(3, 0)$, with $\vec u = (u, v)$, $u' \approx -9v$ and $v' \approx 18u$.
 Then $18u^2 + 9v^2$ is constant (its derivative is
 $36u(-9v) + 18v(18u) = 0$): nearby particles go around small ellipses, a
-\emph{centre}. Their angular frequency is $\sqrt{9\cdot 18} = 9\sqrt2
+\emph{center}. Their angular frequency is $\sqrt{9\cdot 18} = 9\sqrt2
 \approx 12.73$, so a lap takes about $2\pi/12.73 \approx 0.49$ time units.
 At the origin, $J = \begin{bmatrix} 0 & -9 \\ -9 & 0 \end{bmatrix}$, and
 $u' \approx -9v$, $v' \approx -9u$. Along the line $u = v$ this gives
@@ -624,7 +624,7 @@ $u' = -9u$ (particles are pulled in); along $u = -v$ it gives $u' = 9u$
 $J = \begin{bmatrix} 0 & 18 \\ 18 & 0 \end{bmatrix}$, are saddles too.
 \end{example}
 
-Chapter~11 develops this classification (centres, saddles, spirals, stable
+Chapter~11 develops this classification (centers, saddles, spirals, stable
 and unstable points) for the phase space of a pendulum.
 
 \subsection{Gradient flows climb}\label{sec:gradient-flow}
@@ -632,15 +632,15 @@ and unstable points) for the phase space of a pendulum.
 \begin{proposition}\label{prop:climb}
 Along a trajectory of a gradient field $\nabla f$,
 \begin{equation*}
-  \frac{d}{dt}f\bigl(\mathbf{r}(t)\bigr) = \bigl\lvert\nabla f\bigl(\mathbf{r}(t)\bigr)\bigr\rvert^2 \ \ge\ 0,
+  \frac{d}{dt}f\bigl(\vec r(t)\bigr) = \bigl\lvert\nabla f\bigl(\vec r(t)\bigr)\bigr\rvert^2 \ \ge\ 0,
 \end{equation*}
 with equality only at equilibria. Particles in a gradient field climb $f$,
 as steeply as possible.
 \end{proposition}
 
 \begin{proof}
-By the chain rule, $\frac{d}{dt}f(\mathbf{r}) = \nabla f(\mathbf{r})\cdot
-\mathbf{r}' = \nabla f(\mathbf{r})\cdot\nabla f(\mathbf{r})$.
+By the chain rule, $\frac{d}{dt}f(\vec r) = \nabla f(\vec r)\cdot
+\vec r\,' = \nabla f(\vec r)\cdot\nabla f(\vec r)$.
 \end{proof}
 
 \begin{corollary}\label{cor:no-cycles}
@@ -649,18 +649,18 @@ other than equilibria.
 \end{corollary}
 
 \begin{proof}
-On a closed trajectory, $\mathbf{r}(T) = \mathbf{r}(0)$ for some $T > 0$, so
-$f(\mathbf{r}(T)) - f(\mathbf{r}(0)) = 0$. But that difference is the
+On a closed trajectory, $\vec r(T) = \vec r(0)$ for some $T > 0$, so
+$f(\vec r(T)) - f(\vec r(0)) = 0$. But that difference is the
 integral of $\lvert\nabla f\rvert^2 \ge 0$ over $[0, T]$, so the integrand
-is zero for all $t$, and $\nabla f(\mathbf{r}(t)) = \mathbf{r}'(t) =
-\mathbf{0}$: the particle never moves.
+is zero for all $t$, and $\nabla f(\vec r(t)) = \vec r\,'(t) =
+\vec 0$: the particle never moves.
 \end{proof}
 
 The rotation field has closed trajectories (circles), so
 Corollary~\ref{cor:no-cycles} confirms again that it is no gradient. The same
 goes for \eqref{eq:field}, whose eddies are closed loops.
 
-\subsection{Common mistakes}\label{sec:mistakes}
+\section{Common mistakes}\label{sec:mistakes}
 
 \begin{itemize}
   \item \emph{Swapping the components.} In \eqref{eq:field} the first
@@ -700,22 +700,22 @@ way, as flows on a \emph{phase space}.
 
 \begin{itemize}
   \item A vector field on $D \subseteq \mathbb{R}^n$ assigns a vector
-    $\vec F(\mathbf{p}) \in \mathbb{R}^n$ to each point $\mathbf{p}$. It is
+    $\vec F(\vec p) \in \mathbb{R}^n$ to each point $\vec p$. It is
     drawn as arrows attached to sample points; directions are exact, lengths
-    are scaled, equalised, capped or shown by colour.
+    are scaled, equalized, capped or shown by color.
   \item Nullclines ($P = 0$, $Q = 0$) and sign patterns give a quick sketch;
     their crossings are the equilibria.
   \item A gradient field $\vec F = \nabla f$ has
     $\partial P/\partial y = \partial Q/\partial x$ (necessary, not
     sufficient). Its arrows point uphill, perpendicular to the level curves,
     and its trajectories climb $f$: no closed trajectories.
-  \item A trajectory satisfies $\mathbf{r}'(t) = \vec F(\mathbf{r}(t))$; for
+  \item A trajectory satisfies $\vec r\,'(t) = \vec F(\vec r(t))$; for
     smooth fields it exists and is unique, so trajectories never cross.
   \item $H$ is conserved along the flow if and only if
     $\nabla H\cdot\vec F = 0$; Hamiltonian fields $(H_y, -H_x)$ conserve
     $H$, and their trajectories lie on level curves of $H$.
   \item Near an equilibrium the flow looks like that of the linear field
-    $J\mathbf{u}$: centres, saddles and more.
+    $J\vec u$: centers, saddles and more.
 \end{itemize}
 
 \section*{Exercises}
@@ -733,7 +733,7 @@ $(1, 1)$ points straight up, the one at $(0, 1)$ straight left.
 
 \begin{exercise}
 Write down a vector field on the plane that (a) points straight down with
-length $2$ everywhere; (b) at each point is a unit vector pointing towards
+length $2$ everywhere; (b) at each point is a unit vector pointing toward
 the origin; (c) circulates clockwise around the origin.
 \begin{solution}
 (a) $(0, -2)$. (b) $-(x, y)/\sqrt{x^2 + y^2}$, defined away from the origin.
@@ -756,7 +756,7 @@ Compute the gradient field of $f(x, y) = x^2 + 3y^2$ and its value at
 $(1, 1)$. Check that this vector is perpendicular to the level curve
 $x^2 + 3y^2 = 4$ at $(1, 1)$.
 \begin{solution}
-$\nabla f = (2x, 6y)$, so $\nabla f(1, 1) = (2, 6)$. Parametrise the
+$\nabla f = (2x, 6y)$, so $\nabla f(1, 1) = (2, 6)$. Parametrize the
 ellipse near $(1, 1)$ by $x = 2\cos s$, $y = (2/\sqrt3)\sin s$; at $(1, 1)$,
 $s = \pi/3$ and the tangent is $(-2\sin s,\ (2/\sqrt3)\cos s) = (-\sqrt3,\
 1/\sqrt3)$. Its dot product with $(2, 6)$ is $-2\sqrt3 + 6/\sqrt3 = 0$.
@@ -773,7 +773,7 @@ anyway.
 At a zero the direction is undefined, and nearby arrows have the same length
 as everywhere else. But around an isolated zero the directions usually turn
 quickly (they point in, out or around in different places), so the zeros sit
-where neighbouring arrows disagree sharply; nullclines, where the arrows are
+where neighboring arrows disagree sharply; nullclines, where the arrows are
 horizontal or vertical, meet there.
 \end{solution}
 \end{exercise}
@@ -851,17 +851,17 @@ origin. Show that $\vec A$ passes the cross-partials test, but that it is not
 a gradient field there.
 \begin{hint}
 Look at $\theta(t) = $ the polar angle along the unit circle
-$\mathbf{r}(t) = (\cos t, \sin t)$, and compute
-$\frac{d}{dt}f(\mathbf{r}(t))$ for a supposed potential $f$.
+$\vec r(t) = (\cos t, \sin t)$, and compute
+$\frac{d}{dt}f(\vec r(t))$ for a supposed potential $f$.
 \end{hint}
 \begin{solution}
 $P_y = \dfrac{-(x^2 + y^2) + 2y^2}{(x^2 + y^2)^2} = \dfrac{y^2 - x^2}{(x^2 + y^2)^2}$
 and $Q_x = \dfrac{(x^2 + y^2) - 2x^2}{(x^2 + y^2)^2}$, the same. If
-$\vec A = \nabla f$, then along $\mathbf{r}(t) = (\cos t, \sin t)$,
-$\frac{d}{dt}f(\mathbf{r}) = \vec A(\mathbf{r})\cdot\mathbf{r}' =
+$\vec A = \nabla f$, then along $\vec r(t) = (\cos t, \sin t)$,
+$\frac{d}{dt}f(\vec r) = \vec A(\vec r)\cdot\vec r\,' =
 (-\sin t, \cos t)\cdot(-\sin t, \cos t) = 1$, so
-$f(\mathbf{r}(2\pi)) - f(\mathbf{r}(0)) = 2\pi$. But $\mathbf{r}(2\pi) =
-\mathbf{r}(0)$, a contradiction. (Locally $\vec A = \nabla\theta$, the polar
+$f(\vec r(2\pi)) - f(\vec r(0)) = 2\pi$. But $\vec r(2\pi) =
+\vec r(0)$, a contradiction. (Locally $\vec A = \nabla\theta$, the polar
 angle, which cannot be defined continuously all the way around the origin.)
 \end{solution}
 \end{exercise}
