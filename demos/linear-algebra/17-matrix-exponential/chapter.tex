@@ -27,11 +27,11 @@ The equation $x'(t) = r\,x(t)$, a quantity growing at a rate proportional to
 itself, is solved by $x(t) = e^{rt}x_0$. Many systems in physics, biology
 and engineering have several quantities changing together, each at a rate
 that depends linearly on all of them. Such a system is one vector equation
-$\mathbf v'(t) = A\mathbf v(t)$ with a square matrix $A$, and its solution
-is, remarkably, $\mathbf v(t) = e^{At}\mathbf v_0$ with a \emph{matrix} in the
-exponent. This chapter defines that exponential, proves that it solves the
-equation, shows how to picture it as a flow, and shows how to compute it.
-It uses matrices as linear transformations (Chapters~3 and~4), eigenvectors
+$\vec v'(t) = A\vec v(t)$ with a square matrix $A$, and its solution
+is, remarkably, $\vec v(t) = e^{At}\vec v_0$ with a \emph{matrix} in the
+exponent. Below we define that exponential, prove that it solves the
+equation, picture it as a flow and compute it. The prerequisites are
+matrices as linear transformations (Chapters~3 and~4), eigenvectors
 (Chapter~14) and the view of operators from Chapter~16.
 
 \section{A matrix in the exponent}\label{sec:intro}
@@ -63,7 +63,7 @@ mechanics.
 For a real number $x$, the exponential function has the Taylor series
 \begin{equation}\label{eq:taylor}
   e^{x} = \sum_{n=0}^{\infty} \frac{x^n}{n!}
-  = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots,
+  = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots ,
 \end{equation}
 which converges for every $x$. For real numbers this is a theorem about a
 function defined some other way (as the inverse of $\ln$, or as the solution
@@ -103,7 +103,7 @@ entry by entry (Theorem~\ref{thm:converges}).
 \end{definition}
 
 $A$ must be square so that $A^2 = AA$ is defined. Powers are repeated
-products: for the scene's matrix
+products: for the matrix of Figure~\ref{fig:cube},
 \begin{equation*}
   A = \begin{bmatrix} 3 & 1 & 4 \\ 1 & 5 & 9 \\ 2 & 6 & 5 \end{bmatrix},
   \qquad
@@ -111,7 +111,7 @@ products: for the scene's matrix
   \end{bmatrix},
 \end{equation*}
 where, for instance, the top left entry is $3\cdot 3 + 1\cdot 1 + 4\cdot 2 =
-18$, and $A^3 = A\,A^2$ (Figure~\ref{fig:cube}). Dividing by $k!$ scales
+18$, and $A^3 = A\,A^2$. Dividing by $k!$ scales
 every entry, and the terms are added entry by entry. Writing $e^A$ rather
 than $\exp(A)$ is an abbreviation, and a reminder that the definition is
 borrowed from the numbers: it is not a power of $e$.
@@ -178,7 +178,7 @@ however large the entries. Large entries only delay the collapse.
 Defining $e^A$ by a series can look like an arbitrary abuse of notation.
 Historically it ran the other way: specific problems (systems of
 differential equations) came first, and the series is the definition that
-makes their solution formula $e^{At}\mathbf v_0$ true. Read a definition as
+makes their solution formula $e^{At}\vec v_0$ true. Read a definition as
 the end point of such a process, not as its start.
 \end{remark}
 
@@ -226,8 +226,8 @@ any coefficients.
 \atsection{A state space}
 
 Package the two numbers as the \emph{state vector}
-$\mathbf v(t) = (x(t), y(t))$, a point (or an arrow) in the plane. As time
-passes the point moves, and its velocity is $\mathbf v'(t) = (x'(t),
+$\vec v(t) = (x(t), y(t))$, a point (or an arrow) in the plane. As time
+passes the point moves, and its velocity is $\vec v'(t) = (x'(t),
 y'(t))$ (Figure~\ref{fig:velocity}).
 
 \begin{figure}
@@ -249,50 +249,49 @@ The top row is Juliet's rule, the bottom row Romeo's (Figure~\ref{fig:general}).
 \begin{definition}[Linear system]\label{def:system}
 A \emph{linear system with constant coefficients} is an equation
 \begin{equation}\label{eq:ode}
-  \mathbf v'(t) = A\,\mathbf v(t)
+  \vec v'(t) = A\,\vec v(t)
 \end{equation}
-for a vector-valued function $\mathbf v\colon\mathbb{R}\to\mathbb{R}^n$, with
+for a vector-valued function $\vec v\colon\mathbb{R}\to\mathbb{R}^n$, with
 a fixed $n\times n$ matrix $A$. An \emph{initial value problem} adds a
-condition $\mathbf v(0) = \mathbf v_0$.
+condition $\vec v(0) = \vec v_0$.
 \end{definition}
 
 \begin{figure}
   \centering
   \pview[time=615, width=0.8]
   \caption{The system written with the $90^\circ$ rotation matrix: the rate
-    of change of $\mathbf v$ is $M\mathbf v$.}
+    of change of $\vec v$ is $M\vec v$.}
   \label{fig:general}
 \end{figure}
 
-Every linear differential equation of higher order with constant
-coefficients is such a system in disguise. For example $x'' + 3x' + 2x = 0$ becomes \eqref{eq:ode} for the
-state $(x, x')$, with $A = \begin{bmatrix} 0 & 1 \\ -2 & -3\end{bmatrix}$:
+Every homogeneous linear differential equation of higher order with
+constant coefficients is such a system in disguise. For example,
+$x'' + 3x' + 2x = 0$ becomes \eqref{eq:ode} for the state $(x, x')$, with $A = \begin{bmatrix} 0 & 1 \\ -2 & -3\end{bmatrix}$:
 the first row says $(x)' = x'$, the second says $(x')' = -2x - 3x'$.
 
 \subsection{Solving the rotation system by geometry}\label{sec:geometry}
 \atsection{A 90 degree rotation matrix}
 
-Write $J = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$ (the scene's
-$M$). Its columns say
-where the basis vectors go: $(1, 0)\mapsto(0, 1)$ and $(0, 1)\mapsto(-1, 0)$,
+Write $J = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$ (called $M$ in
+the figures). Its columns say where the basis vectors go: $(1, 0)\mapsto(0, 1)$ and $(0, 1)\mapsto(-1, 0)$,
 both turned a quarter turn counterclockwise; so $J$ turns every vector by
-$90^\circ$. The equation $\mathbf v' = J\mathbf v$ therefore says that the
+$90^\circ$. The equation $\vec v' = J\vec v$ therefore says that the
 velocity is always the position turned by $90^\circ$.
 
 \begin{proposition}\label{prop:circle}
-Every solution of $\mathbf v' = J\mathbf v$ moves on a circle about the
+Every solution of $\vec v' = J\vec v$ moves on a circle about the
 origin, with constant speed equal to its radius; it turns one radian per
 unit of time, and makes a full turn in time $2\pi$.
 \end{proposition}
 
 \begin{proof}
-$\frac{d}{dt}\|\mathbf v\|^2 = 2\,\mathbf v\cdot\mathbf v' =
-2\,\mathbf v\cdot J\mathbf v = 0$, because $J\mathbf v$ is perpendicular to
-$\mathbf v$; so the radius $r = \|\mathbf v\|$ is constant. The speed is
-$\|J\mathbf v\| = \|\mathbf v\| = r$, since rotation preserves length.
+$\frac{d}{dt}\|\vec v\|^2 = 2\,\vec v\cdot\vec v' =
+2\,\vec v\cdot J\vec v = 0$, because $J\vec v$ is perpendicular to
+$\vec v$; so the radius $r = \|\vec v\|$ is constant. The speed is
+$\|J\vec v\| = \|\vec v\| = r$, since rotation preserves length.
 Covering arc length $r$ per unit time on a circle of radius $r$ is turning one
-radian per unit time, and the turn is counterclockwise because $J\mathbf v$
-is $\mathbf v$ turned counterclockwise.
+radian per unit time, and the turn is counterclockwise because $J\vec v$
+is $\vec v$ turned counterclockwise.
 \end{proof}
 
 \begin{figure}
@@ -328,7 +327,7 @@ to $(-\sin t, \cos t)$, so it has the matrix
   R(t) = \begin{bmatrix} \cos t & -\sin t \\ \sin t & \cos t \end{bmatrix}.
 \end{equation}
 By Proposition~\ref{prop:circle}, the state at time $t$ is the initial state
-turned by $t$ radians, $\mathbf v(t) = R(t)\mathbf v_0$
+turned by $t$ radians, $\vec v(t) = R(t)\vec v_0$
 (Figure~\ref{fig:applied}). In coordinates,
 \begin{align*}
   x(t) &= x_0\cos t - y_0\sin t, \\
@@ -369,7 +368,7 @@ $\frac{d}{dt}\bigl(e^{-rt}x(t)\bigr) = -re^{-rt}x + e^{-rt}rx = 0$, so
 $e^{-rt}x(t)$ is constant, equal to its value $x_0$ at $t = 0$.
 \end{proof}
 
-The right way to read the formula, before moving to more dimensions: the
+Before moving to more dimensions, note how to read the formula: the
 exponential $e^{rt}$ is not itself \emph{the} solution, but a factor that
 \emph{acts on} an initial condition and carries it to its value at time $t$
 (Figure~\ref{fig:general1d}).
@@ -398,12 +397,12 @@ $t = \ln 2 / 0.05 \approx 13.9$ years.
 The scalar formula carries over word for word.
 
 \begin{theorem}[Solution of linear systems]\label{thm:solution}
-For every $n\times n$ matrix $A$ and every $\mathbf v_0\in\mathbb{R}^n$,
+For every $n\times n$ matrix $A$ and every $\vec v_0\in\mathbb{R}^n$,
 \begin{equation}\label{eq:sol}
-  \mathbf v(t) = e^{At}\,\mathbf v_0
+  \vec v(t) = e^{At}\,\vec v_0
 \end{equation}
-is the unique solution of $\mathbf v' = A\mathbf v$ with
-$\mathbf v(0) = \mathbf v_0$.
+is the unique solution of $\vec v' = A\vec v$ with
+$\vec v(0) = \vec v_0$.
 \end{theorem}
 
 The time-dependent matrix $e^{At}$ carries every initial condition to its
@@ -413,8 +412,8 @@ checks that the formula agrees with what we know.
 \subsection{The rotation system, by series}\label{sec:rotation-exp}
 \atsection{Computing e to the Mt}
 
-For Romeo and Juliet, Section~\ref{sec:rotation} found $\mathbf v(t) =
-R(t)\mathbf v_0$, so Theorem~\ref{thm:solution} predicts $e^{Jt} = R(t)$.
+For Romeo and Juliet, Section~\ref{sec:rotation} found $\vec v(t) =
+R(t)\vec v_0$, so Theorem~\ref{thm:solution} predicts $e^{Jt} = R(t)$.
 Compute from the definition. The powers of $J$ cycle with period four,
 \begin{equation*}
   J^2 = -I, \quad J^3 = -J, \quad J^4 = I, \quad J^5 = J, \ldots,
@@ -459,7 +458,7 @@ this kind of shortcut trustworthy.
   \centering
   \pview[time=1195, width=0.8]
   \caption{Both views side by side: the system, its solution
-    $e^{Mt}\mathbf v_0$, and the rotation by angle $t$ it describes.}
+    $e^{Mt}\vec v_0$, and the rotation by angle $t$ it describes.}
   \label{fig:twoviews}
 \end{figure}
 
@@ -501,29 +500,29 @@ Quaternions and the Pauli matrices of quantum mechanics are further instances
 \section{The flow of a vector field}\label{sec:field}
 \atsection{Picturing the equation as a vector field}
 
-The equation $\mathbf v' = A\mathbf v$ says that the velocity of a state
-depends only on where the state is. So attach to each point $\mathbf v$ of
-the plane the arrow $A\mathbf v$: the velocity any state must have when it
+The equation $\vec v' = A\vec v$ says that the velocity of a state
+depends only on where the state is. So attach to each point $\vec v$ of
+the plane the arrow $A\vec v$: the velocity any state must have when it
 passes there (Figure~\ref{fig:field}). A solution is a path that follows the
 arrows, its velocity at every moment equal to the arrow under it.
 
 \begin{figure}
   \centering
   \pview[time=1370, width=0.8]
-  \caption{The vector field of $\mathbf v' = M\mathbf v$: at each point
-    $\mathbf v$ the arrow $M\mathbf v$ is attached.}
+  \caption{The vector field of $\vec v' = M\vec v$: at each point
+    $\vec v$ the arrow $M\vec v$ is attached.}
   \label{fig:field}
 \end{figure}
 
 \begin{definition}[Flow]\label{def:flow}
-The \emph{flow} of $\mathbf v' = A\mathbf v$ for time $t$ is the map
+The \emph{flow} of $\vec v' = A\vec v$ for time $t$ is the map
 $\Phi_t\colon\mathbb{R}^n\to\mathbb{R}^n$ sending each initial condition
-$\mathbf v_0$ to the state $\mathbf v(t)$ of the solution through it.
+$\vec v_0$ to the state $\vec v(t)$ of the solution through it.
 \end{definition}
 
 By Theorem~\ref{thm:solution}, $\Phi_t$ is the linear map $e^{At}$. That it is
-linear at all is a property of the equation: if $\mathbf v_1$ and
-$\mathbf v_2$ are solutions then so is $c_1\mathbf v_1 + c_2\mathbf v_2$
+linear at all is a property of the equation: if $\vec v_1$ and
+$\vec v_2$ are solutions then so is $c_1\vec v_1 + c_2\vec v_2$
 (the solutions form a vector space, in the sense of Chapter~16), so letting
 every point of the plane flow for time $t$ moves a grid to a grid. The matrix
 $e^{At}$ is that motion, pictured as a transformation of the whole plane
@@ -560,7 +559,7 @@ diagonal and squashes along the other, more and more as $t$ grows.
   \centering
   \pview[time=1460, width=0.8]
   \caption{The more Shakespearean pair, $x' = y$, $y' = x$: the field of
-    $M\mathbf v$ for $M$ with ones off the diagonal pushes states away along
+    $M\vec v$ for $M$ with ones off the diagonal pushes states away along
     one diagonal.}
   \label{fig:hyper}
 \end{figure}
@@ -568,14 +567,14 @@ diagonal and squashes along the other, more and more as $t$ grows.
 The prediction is exact, and eigenvectors make it so.
 
 \begin{proposition}[Exponentials on eigenvectors]\label{prop:eigen}
-If $A\mathbf u = \lambda\mathbf u$, then $e^{At}\mathbf u = e^{\lambda t}\mathbf u$.
+If $A\vec u = \lambda\vec u$, then $e^{At}\vec u = e^{\lambda t}\vec u$.
 So along an eigenvector the flow is ordinary exponential growth or decay.
 \end{proposition}
 
 \begin{proof}
-$A^k\mathbf u = \lambda^k\mathbf u$ for every $k$, so
-$e^{At}\mathbf u = \sum_k \frac{t^k}{k!}A^k\mathbf u = \sum_k
-\frac{(\lambda t)^k}{k!}\mathbf u = e^{\lambda t}\mathbf u$.
+$A^k\vec u = \lambda^k\vec u$ for every $k$, so
+$e^{At}\vec u = \sum_k \frac{t^k}{k!}A^k\vec u = \sum_k
+\frac{(\lambda t)^k}{k!}\vec u = e^{\lambda t}\vec u$.
 \end{proof}
 
 \begin{example}\label{ex:saddle}
@@ -614,21 +613,21 @@ and $A$ can be factored out on the right just as well.
 \begin{figure}
   \centering
   \pview[time=1560, width=0.8]
-  \caption{Differentiating the series for $e^{Mt}\mathbf v_0$ term by term:
+  \caption{Differentiating the series for $e^{Mt}\vec v_0$ term by term:
     the power rule cancels the factorials and an $M$ factors out.}
   \label{fig:proof}
 \end{figure}
 
 \begin{proof}[Proof of Theorem~\ref{thm:solution}]
-Existence: by the lemma, $\frac{d}{dt}(e^{At}\mathbf v_0) =
-A(e^{At}\mathbf v_0)$, and $e^{A\cdot 0} = I$, so $e^{At}\mathbf v_0$ solves
+Existence: by the lemma, $\frac{d}{dt}(e^{At}\vec v_0) =
+A(e^{At}\vec v_0)$, and $e^{A\cdot 0} = I$, so $e^{At}\vec v_0$ solves
 the initial value problem. Uniqueness: first, $e^{At}e^{-At} = I$, because
 the product $P(t) = e^{At}e^{-At}$ has derivative $Ae^{At}e^{-At} -
 e^{At}Ae^{-At} = 0$ (the lemma, and $e^{At}A = Ae^{At}$) and $P(0) = I$. Now
-let $\mathbf v$ be any solution and $\mathbf w(t) = e^{-At}\mathbf v(t)$.
-Then $\mathbf w' = -Ae^{-At}\mathbf v + e^{-At}A\mathbf v = \mathbf 0$, so
-$\mathbf w$ is constant, $\mathbf w(t) = \mathbf v_0$, and
-$\mathbf v(t) = e^{At}\mathbf w(t) = e^{At}\mathbf v_0$.
+let $\vec v$ be any solution and $\vec w(t) = e^{-At}\vec v(t)$.
+Then $\vec w' = -Ae^{-At}\vec v + e^{-At}A\vec v = \vec 0$, so
+$\vec w$ is constant, $\vec w(t) = \vec v_0$, and
+$\vec v(t) = e^{At}\vec w(t) = e^{At}\vec v_0$.
 \end{proof}
 
 The uniqueness argument is the one used for $x' = rx$ in
@@ -672,18 +671,18 @@ If $A = PDP^{-1}$ with $D = \operatorname{diag}(\lambda_1, \dots,
 \begin{equation*}
   e^{At} = P\,\operatorname{diag}(e^{\lambda_1t}, \dots, e^{\lambda_nt})\,P^{-1}.
 \end{equation*}
-Equivalently: write $\mathbf v_0 = c_1\mathbf u_1 + \dots + c_n\mathbf u_n$ in
-the eigenbasis; then $\mathbf v(t) = c_1e^{\lambda_1t}\mathbf u_1 + \dots +
-c_ne^{\lambda_nt}\mathbf u_n$.
+Equivalently: write $\vec v_0 = c_1\vec u_1 + \dots + c_n\vec u_n$ in
+the eigenbasis; then $\vec v(t) = c_1e^{\lambda_1t}\vec u_1 + \dots +
+c_ne^{\lambda_nt}\vec u_n$.
 \end{corollary}
 
 \begin{example}\label{ex:diag-solve}
-Solve $\mathbf v' = A\mathbf v$, $A = \begin{bmatrix} 1 & 2 \\ 2 & 1
-\end{bmatrix}$, $\mathbf v(0) = (3, 1)$. The eigenvectors are $(1, 1)$ with
+Solve $\vec v' = A\vec v$, $A = \begin{bmatrix} 1 & 2 \\ 2 & 1
+\end{bmatrix}$, $\vec v(0) = (3, 1)$. The eigenvectors are $(1, 1)$ with
 eigenvalue $3$ and $(1, -1)$ with eigenvalue $-1$, and $(3, 1) = 2(1, 1) +
 1(1, -1)$. So
 \begin{equation*}
-  \mathbf v(t) = 2e^{3t}\begin{bmatrix} 1 \\ 1 \end{bmatrix}
+  \vec v(t) = 2e^{3t}\begin{bmatrix} 1 \\ 1 \end{bmatrix}
   + e^{-t}\begin{bmatrix} 1 \\ -1 \end{bmatrix}
   = \begin{bmatrix} 2e^{3t} + e^{-t} \\ 2e^{3t} - e^{-t} \end{bmatrix}.
 \end{equation*}
@@ -773,8 +772,8 @@ Check $AB = BA$ before splitting an exponential.
 \end{remark}
 
 \begin{remark}
-\emph{Order of factors.} The solution is $e^{At}\mathbf v_0$, with the matrix
-on the left of the column vector; $\mathbf v_0e^{At}$ is not even defined.
+\emph{Order of factors.} The solution is $e^{At}\vec v_0$, with the matrix
+on the left of the column vector; $\vec v_0e^{At}$ is not even defined.
 \end{remark}
 
 \begin{remark}
@@ -803,7 +802,7 @@ role of $J$: the rate of change is perpendicular to the state.
 
 \paragraph{Compartment models.} Drug concentrations in blood and tissue,
 populations in age classes, or charge in coupled circuits often obey
-$\mathbf v' = A\mathbf v$. The eigenvalues of $A$ decide everything
+$\vec v' = A\vec v$. The eigenvalues of $A$ decide everything
 qualitative: all real parts negative means every state decays to $0$; a
 positive real part means some states grow without bound; imaginary parts mean
 oscillation.
@@ -813,14 +812,14 @@ oscillation.
 \begin{itemize}
   \item $e^A = \sum_k A^k/k!$ converges for every square matrix; it is a
     definition borrowed from the Taylor series of $e^x$, not a power of $e$.
-  \item $\mathbf v(t) = e^{At}\mathbf v_0$ is the unique solution of
-    $\mathbf v' = A\mathbf v$, $\mathbf v(0) = \mathbf v_0$, because
+  \item $\vec v(t) = e^{At}\vec v_0$ is the unique solution of
+    $\vec v' = A\vec v$, $\vec v(0) = \vec v_0$, because
     $\frac{d}{dt}e^{At} = Ae^{At}$.
-  \item $e^{At}$ is the flow of the vector field $\mathbf v\mapsto A\mathbf v$:
+  \item $e^{At}$ is the flow of the vector field $\vec v\mapsto A\vec v$:
     let every point drift along the arrows for time $t$.
   \item $e^{Jt}$ is rotation by $t$ for the $90^\circ$ rotation $J$; this is
     the matrix version of $e^{it} = \cos t + i\sin t$, and $e^{\pi J} = -I$.
-  \item On an eigenvector, $e^{At}\mathbf u = e^{\lambda t}\mathbf u$; for
+  \item On an eigenvector, $e^{At}\vec u = e^{\lambda t}\vec u$; for
     diagonalisable $A = PDP^{-1}$, $e^{At} = Pe^{Dt}P^{-1}$.
   \item $e^{A+B} = e^Ae^B$ when $AB = BA$; $\det e^A = e^{\operatorname{tr}A}$.
 \end{itemize}
@@ -830,8 +829,9 @@ oscillation.
 
 Eigenvectors turn the hopeless-looking infinite sum into something
 computable, as Section~\ref{sec:computing} showed for diagonalisable and
-triangular matrices. The general case is the Jordan form: every matrix is
-similar to a sum $D + N$ of a diagonal and a nilpotent matrix that commute,
+triangular matrices. The general case is the Jordan form: over the complex
+numbers every matrix is similar to a sum $D + N$ of a diagonal and a
+nilpotent matrix that commute,
 so $e^{At} = Pe^{Dt}e^{Nt}P^{-1}$, exponentials times polynomials in $t$.
 The same ideas extend from matrices to operators on function spaces, where
 the heat and wave equations are solved by exponentials of derivative
@@ -852,12 +852,12 @@ the identity with a $t$ in the top right corner.
 \end{exercise}
 
 \begin{exercise}
-Write $x'' - x = 0$ as a system $\mathbf v' = A\mathbf v$ for $\mathbf v =
+Write $x'' - x = 0$ as a system $\vec v' = A\vec v$ for $\vec v =
 (x, x')$, and compare $A$ with the matrix of \eqref{eq:hyper}.
 \begin{solution}
 $(x)' = x'$ and $(x')' = x$, so $A = \begin{bmatrix} 0 & 1 \\ 1 & 0
 \end{bmatrix}$, the same matrix. So $x(t) = x(0)\cosh t + x'(0)\sinh t$, the
-first row of $e^{At}\mathbf v_0$.
+first row of $e^{At}\vec v_0$.
 \end{solution}
 \end{exercise}
 
@@ -873,10 +873,10 @@ $\operatorname{tr}A = 4$.
 \end{exercise}
 
 \begin{exercise}
-Solve $\mathbf v' = \begin{bmatrix} -1 & 0 \\ 0 & 2\end{bmatrix}\mathbf v$
-with $\mathbf v(0) = (4, 1)$, and describe the path of the state.
+Solve $\vec v' = \begin{bmatrix} -1 & 0 \\ 0 & 2\end{bmatrix}\vec v$
+with $\vec v(0) = (4, 1)$, and describe the path of the state.
 \begin{solution}
-$\mathbf v(t) = (4e^{-t}, e^{2t})$. The first coordinate decays, the second
+$\vec v(t) = (4e^{-t}, e^{2t})$. The first coordinate decays, the second
 grows: the state approaches the $y$ axis while running off upwards, along
 the curve $y = (4/x)^2$, since $e^{2t} = (e^{-t})^{-2} = (4/x)^2$.
 \end{solution}
@@ -896,28 +896,28 @@ commute (both are multiples of $A$), so property (1) applies.
 \end{exercise}
 
 \begin{exercise}
-Show that the columns of $e^{At}$ are solutions of $\mathbf v' = A\mathbf v$,
+Show that the columns of $e^{At}$ are solutions of $\vec v' = A\vec v$,
 and identify their initial conditions. Why does this make $e^{At}$ the
 ``fundamental matrix'' of the system?
 \begin{solution}
-The $j$-th column is $e^{At}\mathbf e_j$, the solution starting at
-$\mathbf e_j$. Every solution is $e^{At}\mathbf v_0 = \sum_j v_{0j}\,
-(e^{At}\mathbf e_j)$, a combination of the columns: they are a basis of the
+The $j$-th column is $e^{At}\vec e_j$, the solution starting at
+$\vec e_j$. Every solution is $e^{At}\vec v_0 = \sum_j v_{0j}\,
+(e^{At}\vec e_j)$, a combination of the columns: they are a basis of the
 $n$-dimensional space of solutions.
 \end{solution}
 \end{exercise}
 
 \begin{exercise}
 Let $A$ be skew-symmetric, $A^{\mathsf T} = -A$. Show that every solution of
-$\mathbf v' = A\mathbf v$ keeps its length, and conclude that $e^{At}$ is an
+$\vec v' = A\vec v$ keeps its length, and conclude that $e^{At}$ is an
 orthogonal matrix. Which earlier result is the case $A = J$?
 \begin{hint}
-Differentiate $\|\mathbf v\|^2 = \mathbf v^{\mathsf T}\mathbf v$.
+Differentiate $\|\vec v\|^2 = \vec v^{\mathsf T}\vec v$.
 \end{hint}
 \begin{solution}
-$\frac{d}{dt}\mathbf v^{\mathsf T}\mathbf v = (A\mathbf v)^{\mathsf T}\mathbf v
-+ \mathbf v^{\mathsf T}A\mathbf v = \mathbf v^{\mathsf T}(A^{\mathsf T} +
-A)\mathbf v = 0$. So $e^{At}$ preserves the length of every vector; a linear
+$\frac{d}{dt}\vec v^{\mathsf T}\vec v = (A\vec v)^{\mathsf T}\vec v
++ \vec v^{\mathsf T}A\vec v = \vec v^{\mathsf T}(A^{\mathsf T} +
+A)\vec v = 0$. So $e^{At}$ preserves the length of every vector; a linear
 map preserving lengths preserves dot products (polarisation, Chapter~9), so
 $(e^{At})^{\mathsf T}e^{At} = I$. For $A = J$ this is
 Proposition~\ref{prop:circle}.
@@ -941,13 +941,15 @@ equation for the state $(x, x')$; indeed $x = e^{-t}\cos t$ is a solution.)
 \begin{exercise}
 Let $D$ be the matrix of $\frac{d}{dx}$ on polynomials of degree at most $3$
 (Chapter~16). Compute $e^{hD}$ and show that it sends $p(x)$ to $p(x + h)$.
-What is the corresponding statement for all smooth functions?
+What is the corresponding statement for functions that are not polynomials?
 \begin{solution}
 $D^4 = 0$, so $e^{hD} = I + hD + \frac{h^2}{2}D^2 + \frac{h^3}{6}D^3$, and
 applied to $p$ this is $p + hp' + \frac{h^2}{2}p'' + \frac{h^3}{6}p'''$, the
 Taylor expansion of $p(x + h)$, exact for cubics. For analytic functions
-$e^{h\,d/dx}f(x) = \sum_k\frac{h^k}{k!}f^{(k)}(x) = f(x + h)$: the derivative
-generates translations, as $J$ generates rotations.
+$e^{h\,d/dx}f(x) = \sum_k\frac{h^k}{k!}f^{(k)}(x) = f(x + h)$ whenever the
+Taylor series of $f$ at $x$ converges to $f$ on $[x, x + h]$ (for $f(x) =
+e^{x}$ or $\sin x$ always; for merely smooth functions it can fail): the
+derivative generates translations, as $J$ generates rotations.
 \end{solution}
 \end{exercise}
 
