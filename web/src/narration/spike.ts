@@ -23,7 +23,7 @@ export async function spike(text: string, speaker = 0) {
   const t1 = performance.now();
   const runs = [];
   for (let i = 0; i < 3; i++) {
-    worker.postMessage({ type: 'speak', id: i, text, speaker, rate: 1 });
+    worker.postMessage({ type: 'speak', id: i, segments: [text], voice: { speaker, pitch: null }, rate: 1 });
     const audio = (await next('audio')) as Extract<WorkerReply, { type: 'audio' }>;
     runs.push({ ms: Math.round(audio.ms), seconds: audio.audio.length / audio.sampleRate, peak: Math.max(...audio.audio.slice(0, 50000).map(Math.abs)) });
   }

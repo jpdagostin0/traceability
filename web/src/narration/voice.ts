@@ -15,13 +15,15 @@ export interface VoiceAudio {
   sampleRate: number;
   /** Seconds of audio. */
   duration: number;
+  /** Seconds into the audio where each requested segment's words begin (the first is about 0). */
+  marks: number[];
   /** Milliseconds spent synthesising and reshaping the pitch, for measurements. */
   ms?: { synthesis: number; pitch: number };
 }
 
 interface Job {
   id: number;
-  text: string;
+  segments: string[];
   voice: VoiceChoice;
   rate: number;
   resolve: (audio: VoiceAudio) => void;
@@ -66,13 +68,13 @@ export class Voice {
     this.post({ type: 'init' });
   }
 
-  /** Speaks `text` in `voice`; `rate` > 1 is faster. */
-  speak(text: string, voice: VoiceChoice, rate: number, signal: AbortSignal): Promise<VoiceAudio> {
+  /** Speaks `segments` (one utterance, e.g. the cues of one sentence) in `voice`; `rate` > 1 is faster. */
+  speak(segments: string[], voice: VoiceChoice, rate: number, signal: AbortSignal): Promise<VoiceAudio> {
     if (signal.aborted) return Promise.reject(aborted());
     if (this.status.state === 'failed') return Promise.reject(new Error(this.status.message));
     this.start();
     return new Promise((resolve, reject) => {
-      const job: Job = { id: this.nextId++, text, voice, rate, resolve, reject, signal };
+      const job: Job = { id: this.nextId++, segments, voice, rate, resolve, reject, signal };
       signal.addEventListener('abort', () => {
         const index = this.queue.indexOf(job);
         if (index >= 0) this.queue.splice(index, 1);
@@ -92,7 +94,7 @@ export class Voice {
     const job = this.queue.shift();
     if (!job) return;
     this.running = job;
-    this.post({ type: 'speak', id: job.id, text: job.text, voice: job.voice, rate: job.rate });
+    this.post({ type: 'speak', id: job.id, segments: job.segments, voice: job.voice, rate: job.rate });
   }
 
   private fail(message: string) {
@@ -120,6 +122,7 @@ export class Voice {
           samples: reply.audio,
           sampleRate: reply.sampleRate,
           duration: reply.audio.length / reply.sampleRate,
+          marks: reply.marks,
           ms: { synthesis: reply.ms, pitch: reply.pitchMs },
         });
       } else job.reject(new Error(reply.message));
