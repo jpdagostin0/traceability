@@ -48,19 +48,32 @@ local T2C = { ['{x}'] = '#58C4DD', ['{y}'] = '#FFFF00', ['{r}'] = '#FC6255' }
 --- `{y}` and `{r}` (or the keys of `colors`, to hex colours) is coloured.
 --- Coloured parts made by `tex_to_color_map` drift apart when labels in
 --- space turn to face the camera, and in display style.
-function C.ctex(tex, opts, colors)
-  for key, hex in pairs(colors or T2C) do
-    local out, i = {}, 1
-    while true do
-      local a, b = tex:find(key, i, true)
-      if not a then break end
-      out[#out + 1] = tex:sub(i, a - 1) .. '{\\textcolor{' .. hex .. '}' .. key .. '}'
-      i = b + 1
+function C.colorize(tex, colors)
+  colors = colors or T2C
+  local keys = {}
+  for key in pairs(colors) do keys[#keys + 1] = key end
+  table.sort(keys, function(a, b) return #a > #b or (#a == #b and a < b) end)
+  -- One pass, longest key first at each position, so inserted colours
+  -- (`#58C4DD` holds a `C`) are never matched again.
+  local out, i = {}, 1
+  while i <= #tex do
+    local hit
+    for _, key in ipairs(keys) do
+      if tex:sub(i, i + #key - 1) == key then hit = key break end
     end
-    out[#out + 1] = tex:sub(i)
-    tex = table.concat(out)
+    if hit then
+      out[#out + 1] = '{\\textcolor{' .. colors[hit] .. '}' .. hit .. '}'
+      i = i + #hit
+    else
+      out[#out + 1] = tex:sub(i, i)
+      i = i + 1
+    end
   end
-  return m.Tex(tex, opts)
+  return table.concat(out)
+end
+
+function C.ctex(tex, opts, colors)
+  return m.Tex(C.colorize(tex, colors), opts)
 end
 
 --- A row of separately typeset terms (each its own Tex, so boxes, arrows

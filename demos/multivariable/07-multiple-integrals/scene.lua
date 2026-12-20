@@ -32,6 +32,15 @@ end
 require('parts.08-circles-to-population')(scene, 743)
 require('parts.11-three-step-plan')(scene, 752)
 
-scene:sync(771)
+for _, part in ipairs({
+  '26-herschel-maxwell-title', '27-herschel-description', '28-gaussian-question', '29-two-d-gaussian',
+  '30-two-properties', '31-talk-about-sign-of-constant-3d', '32-maxwells-equations',
+  '33-statistical-mechanics-in-3d', '34-defining-property', '35-implication-pip',
+  '36-react-to-defining-property', '37-next-video', '38-n-dimensional-ball-grid', '39-final-exercise',
+}) do
+  require('parts.' .. part)(scene)
+end
+
+scene:sync(1455)
 
 scene:install()

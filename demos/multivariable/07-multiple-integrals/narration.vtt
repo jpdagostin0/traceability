@@ -380,3 +380,315 @@ Like I said, it's the first step, not the last, and as our next step, let's see 
 
 13:53.725 --> 14:00.850
 as you might first think, and how it relates to an explanation for where this function e to the negative x squared is coming from in the first place.
+
+14:06.900 --> 14:16.750
+John Herschel was this mathematician slash scientist slash inventor who really did all sorts of things throughout the 19th century.
+
+14:17.350 --> 14:26.750
+He made contributions in chemistry, astronomy, photography, botany, he invented the blueprint and named many of the moons in our solar system,
+
+14:26.849 --> 14:33.410
+and in the midst of all of this, he also offered a very elegant little derivation for the Gaussian distribution in 1850.
+
+14:34.750 --> 14:47.958
+The setup is to imagine that you want to describe some kind of probability distribution in two-dimensional space.
+
+14:48.686 --> 14:59.450
+For instance, maybe you want to model the probability density for hits on a dartboard.
+
+15:00.810 --> 15:08.014
+What Herschel showed is that if you want this distribution to satisfy two pretty reasonable seeming properties, your hand is unexpectedly forced,
+
+15:08.014 --> 15:16.310
+and even if you had never heard of a Gaussian in your life, you would be inexorably drawn to use a function with the shape e to the negative x squared plus y squared.
+
+15:16.890 --> 15:24.037
+You do have one degree of freedom to control the spread of that distribution, and of course there's going to be some constant sitting in front to make sure it's
+
+15:24.037 --> 15:28.370
+normalized, but the point is that we're forced into this very specific kind of bell curve shape.
+
+15:29.230 --> 15:37.750
+The first of these two properties is that the probability density around each point depends only on its distance from the origin, not on its direction.
+
+15:39.110 --> 15:50.432
+So on a dartboard with everybody aiming for the bullseye, this would mean that you could rotate the board and it would make no difference for the distribution.
+
+15:55.470 --> 16:03.276
+Mathematically, this means that the function describing your probability distribution, which I'll call f2 since it takes in two inputs x and y,
+
+16:03.276 --> 16:07.370
+well it can be expressed as some single variable function of the radius r.
+
+16:08.030 --> 16:14.570
+And just to spell it out, r is the distance between the point xy and the origin, the square root of x squared plus y squared.
+
+16:15.850 --> 16:26.224
+Property number two is that the x and y coordinates of each point are independent from each other, which is to say if you learn the x coordinate of a point,
+
+16:26.224 --> 16:30.603
+it would give you no information about the y coordinate.
+
+16:32.850 --> 16:39.258
+The way this looks as an equation is that our function, which describes the probability density around each point on the xy plane,
+
+16:39.258 --> 16:46.750
+can be factored into two different parts, one of which can be purely written in terms of x, this is the distribution of the x coordinate, I'm giving it the name g,
+
+16:47.342 --> 16:53.750
+and the other part is purely in terms of y, this would be the distribution for the y coordinate, which I'm temporarily calling h.
+
+16:54.190 --> 17:01.930
+But if you combine this with the assumption that things are radially symmetric, both of these should be the same distribution, the behavior on each axis should look the same.
+
+17:02.230 --> 17:06.280
+So we could also write this as g of x times g of y, it's the same function.
+
+17:06.590 --> 17:12.811
+And more than that, this function is actually going to be proportional to the one we were looking at, the one that describes our probability
+
+17:12.811 --> 17:15.750
+density as a function of the radius, the distance away from the origin.
+
+17:16.490 --> 17:21.530
+To see this, imagine you were to analyze a point that was on the x-axis, a distance r away from the origin.
+
+17:22.050 --> 17:30.730
+Then the two distinct ways to express our function based on the two different properties tells us that f of r has to equal some constant multiplied by g of r.
+
+17:30.870 --> 17:35.250
+So these functions f and g are basically the same thing, just up to some constant multiple.
+
+17:36.650 --> 17:37.590
+And you know what?
+
+17:37.590 --> 17:43.830
+It would be really nice if we could just assume that that constant was one, so that f and g were literally the same function.
+
+17:44.450 --> 17:49.350
+And what I'm going to do, which might feel a little bit cheeky, is just assume that that is the case.
+
+17:50.016 --> 17:53.400
+What this means is that our answer is going to be a little bit wrong.
+
+17:53.590 --> 17:59.590
+The function that we will deduce describing this distribution will be off by some constant factor.
+
+18:00.203 --> 18:09.696
+But that's no big deal, because in the end we can just rescale to make sure the area under the curve is one, like we always do with probability distributions.
+
+18:10.270 --> 18:16.590
+Now, if f and g are the same thing, this gives us a very nice little equation purely in terms of the function f.
+
+18:17.330 --> 18:18.950
+Remember what this function f is.
+
+18:19.250 --> 18:28.010
+If you have some point in the xy-plane, a distance r from the origin, then f of r tells you the relative likelihood of that point showing up in the random process.
+
+18:28.430 --> 18:31.430
+More specifically, it gives the probability density of that point.
+
+18:31.910 --> 18:38.675
+At the outset, this function could have been anything, but Herschel's two different properties evidently imply something kind of funny
+
+18:38.675 --> 18:48.570
+about it, which is that if we take the x and y coordinates of that point on the plane and evaluate this function on them separately, taking f of x times f of y, it should give us the same result.
+
+18:49.010 --> 18:56.930
+Or if you prefer, we could expand out the meaning of that distance r as the square root of x squared plus y squared, and this is what our key equation looks like.
+
+18:57.750 --> 19:01.630
+This kind of equation is what's known in the business as a functional equation.
+
+19:01.730 --> 19:03.750
+We're not solving for an unknown number.
+
+19:03.816 --> 19:15.850
+Instead, we're saying that the equation is true for all possible numbers x and y, and the thing we're trying to find is an unknown function.
+
+19:19.230 --> 19:25.304
+In the back of your mind, you can think we already know one function that satisfies this property, e to the negative x squared,
+
+19:25.304 --> 19:29.130
+and as a sanity check, you might verify for yourself that it does satisfy that.
+
+19:29.750 --> 19:36.550
+Of course, the point is to pretend that you don't know that, and to instead deduce what all of the functions are which satisfy this property.
+
+19:37.170 --> 19:42.170
+In general, functional equations can be quite tricky, but let me show you how you can solve this one.
+
+19:42.830 --> 19:50.710
+First, it's nice to introduce a little helper function that I'll call h of x, which will be defined as our mystery function evaluated at the square root of x.
+
+19:51.150 --> 19:54.750
+Said another way, h of x squared is the same thing as f of x.
+
+19:55.450 --> 20:04.110
+For example, in the back of your mind where you know that e to the negative x squared will happen to be one of the answers, this little helper function h would be e to the negative x.
+
+20:04.110 --> 20:06.510
+But again, we're pretending like we don't know that.
+
+20:06.890 --> 20:13.448
+The reason for doing this is that the key property for f looks a little bit nicer if we phrase it in terms of this helper function h,
+
+20:13.448 --> 20:23.310
+because now what it's saying is if you take two arbitrary positive numbers and you add them up and evaluate h, it's the same thing as evaluating h on them separately and then multiplying the results.
+
+20:23.795 --> 20:26.470
+In a sense, it turns addition into multiplication.
+
+20:27.247 --> 20:32.186
+Some of you might see where this is going, but let's take a moment to walk through why this forces our hand.
+
+20:32.690 --> 20:43.630
+As a next step, you might want to pause and convince yourself that if this property is true for the sum of two numbers, this property also must be true if we add up an arbitrary number of inputs.
+
+20:45.050 --> 20:50.270
+To get a feel for why this is so constraining, think about plugging in a whole number, something like h of 5.
+
+20:51.050 --> 20:59.750
+Because you can write 5 as 1 plus 1 plus 1 plus 1 plus 1, this key property means that it must equal h of 1 multiplied by itself five times.
+
+21:00.510 --> 21:02.510
+Of course, there's nothing special about 5.
+
+21:02.630 --> 21:09.370
+I could have chosen any whole number n, and we'd be forced to conclude that the function looks like some number raised to the power n.
+
+21:10.510 --> 21:14.590
+And let's go ahead and give that number a name, like b for the base of our exponential.
+
+21:15.830 --> 21:25.592
+As a little mini exercise here, see if you can pause and take a moment to convince yourself that the same is true for a rational input, that if you plug in p over q to this function,
+
+21:25.592 --> 21:28.810
+it must look like this base b raised to the power p over q.
+
+21:30.230 --> 21:34.950
+And as a hint, you might want to think about adding that input to itself q different times.
+
+21:39.610 --> 21:58.750
+And then because rational numbers are dense in the real number line, if we make one more pretty reasonable assumption that we only care about
+
+21:59.724 --> 22:08.330
+continuous functions, this is enough to force your hand completely and say that h has to be an exponential function, b to the power x, for all real number inputs x.
+
+22:09.092 --> 22:12.521
+I guess to be more precise I should say for all positive real inputs.
+
+22:12.521 --> 22:16.201
+The way we defined h, it's only taking in positive numbers.
+
+22:17.250 --> 22:27.530
+Now, as we've gone over before, instead of writing down exponential functions as some base raised to the power x, mathematicians often like to write them as e to the power of some constant c times x.
+
+22:28.010 --> 22:35.254
+Making the choice to always use e as a base while letting that constant c determine which specific exponential function you're talking about just
+
+22:35.254 --> 22:39.250
+makes everything much easier any time calculus comes wandering along your path.
+
+22:40.390 --> 22:47.230
+And so this means that our target function f has to look like e to the power of some constant times x squared.
+
+22:48.350 --> 22:52.870
+The beauty is that that function is no longer something that was merely handed down to us from on high.
+
+22:53.510 --> 23:01.859
+Instead we started with these two different premises for how we wanted a distribution in two dimensions to behave, and we were drawn to the conclusion that the shape of
+
+23:01.859 --> 23:09.910
+the expression describing that distribution as a function of the radius away from the origin has to be e to the power of some constant times that radius squared.
+
+23:11.070 --> 23:14.675
+You'll remember I said earlier this answer will be off by a factor of a constant.
+
+23:14.850 --> 23:22.610
+We need to rescale it to make it a valid probability distribution, and geometrically you might think of that as scaling it so that the volume under the surface is equal to one.
+
+23:24.764 --> 23:42.187
+Now you might notice that for positive values of this constant in the exponent c, our function blows up to infinity in all directions, so the volume under that surface would be infinite,
+
+23:42.187 --> 23:44.900
+meaning it's not possible to renormalize.
+
+23:45.150 --> 23:47.750
+You can't turn it into a probability distribution.
+
+23:48.990 --> 24:07.250
+And that leaves us with the last constraint, which is that this constant in the exponent has to be a negative number, and the specific value of that number determines the spread of the distribution.
+
+24:10.250 --> 24:16.315
+Ten years after Herschel wrote this, James Clerk Maxwell, who's most well known for having written down the fundamental equations
+
+24:16.315 --> 24:20.170
+for electricity and magnetism, independently stumbled across the same derivation.
+
+24:20.595 --> 24:31.250
+In his case he was doing it in three dimensions since he was doing statistical mechanics and he was deriving a formula for the distribution
+
+24:31.631 --> 24:37.250
+for velocities of molecules in a gas, but the logic all works out the same.
+
+24:38.130 --> 24:45.250
+For you and me, if we view this as the defining property of a Gaussian, then it's a little bit less surprising that pi might make an appearance.
+
+24:46.190 --> 24:49.730
+After all, circular symmetry was part of this defining property.
+
+24:50.450 --> 24:55.166
+More than that, it makes the clever proof that we saw earlier feel a little bit less out of the blue.
+
+24:55.450 --> 25:04.135
+I mean, a key problem-solving principle in math is to use the defining features of your setup, and if you had been primed by this Herschel-Maxwell derivation,
+
+25:04.135 --> 25:12.766
+where the defining property for a Gaussian is this coincidence of having a distribution that's both radially symmetric and also independent along each axis,
+
+25:12.766 --> 25:23.430
+then the very first step of our proof, which seemed so strange bumping the problem up one dimension, was really just a way of opening the door to let that defining property make itself visible.
+
+25:24.290 --> 25:32.890
+And if you think back, the essence of the proof came down to using that radial symmetry on the one hand, and then also using the ability to factor the function on the other.
+
+25:33.570 --> 25:40.490
+From this standpoint, using both those facts feels less like a trick that happened to work, and more like an inevitable necessity.
+
+25:42.570 --> 25:48.210
+Nevertheless, thinking once again of our statistician's friend, this is still not entirely satisfying.
+
+25:48.630 --> 25:56.287
+Using the Herschel-Maxwell derivation, saying this property of a multi-dimensional distribution is what defines a Gaussian, well that presumes that we're
+
+25:56.287 --> 25:59.890
+already in some kind of multi-dimensional situation in the first place.
+
+26:00.370 --> 26:06.890
+Much more commonly, the way that a normal distribution arises in practice doesn't feel spatial or geometric at all.
+
+26:07.130 --> 26:12.550
+It stems from the central limit theorem, which is all about adding together many different independent variables.
+
+26:13.070 --> 26:20.409
+So to bring it all home here, what we need to do is explain why the function that's characterized by this Herschel-Maxwell derivation should be the same
+
+26:20.409 --> 26:24.030
+thing as the function that sits at the heart of the central limit theorem.
+
+26:24.909 --> 26:33.994
+And at this point, those of you following along are probably going to make fun of me, I think it makes sense to pull this last step out as its own video.
+
+26:34.660 --> 26:36.580
+Oh, and one final footnote here.
+
+26:36.780 --> 26:44.501
+After making a Patreon post about this particular project, one patron, who's a mathematician named Kevin Ega, shared something completely delightful that
+
+26:44.501 --> 26:53.180
+I had never seen before, which is that if you apply this integration trick in higher dimensions, it lets you derive the formulas for volumes of higher dimensional spheres.
+
+26:53.660 --> 26:59.180
+It's a very fun exercise, I'm leaving the details up on the screen for any viewers who are comfortable with integration by parts.
