@@ -126,5 +126,5 @@ return function(scene)
   scene:wait()
   full_label = L.tip_label(s, true)
   scene:play(m.VFadeOut(tip_label), m.VFadeIn(full_label))
-  let_time_pass(scene, s, 20, false)
+  let_time_pass(scene, s, 16, false)
 end

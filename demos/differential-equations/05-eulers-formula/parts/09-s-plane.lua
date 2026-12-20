@@ -36,7 +36,6 @@ return function(scene)
 
   -- Let time tick forward; the frame widens to show the graph.
   P.play_time_forward(scene, st, 3 * C.TAU)
-  scene:wait()
   C.frame_to(scene, m.vec(1.5, 0, 0), 10, { run_time = 3, added_anims = { m.ChangeValue(st.t, 0, { run_time = 3 }) } })
 
   -- Set s to 2i, then add vectors
@@ -44,7 +43,7 @@ return function(scene)
   local exp_2it = C.backed(m.Tex(C.est('2i'), { font_size = 60 })):move_to(exp_label, m.RIGHT)
   scene:play(P.set_s(st, 0, 2, { run_time = 2 }))
   scene:play(m.FadeOut(exp_label, { shift = m.UP * 0.5 }), m.FadeIn(exp_2it, { shift = m.UP * 0.5 }))
-  P.play_time_forward(scene, st, C.TAU)
+  P.play_time_forward(scene, st, C.TAU - 2)
 
   -- Show the derivative
   local deriv = m.Tex('\\frac{d}{dt}', C.est('2i'), '=', C.c(C.S_COLOR, '2'), C.c(C.S_COLOR, 'i'),
@@ -162,7 +161,7 @@ return function(scene)
   scene:play(m.Write(title))
   P.play_time_forward(scene, st, C.TAU)
   st.t:set_value(0)
-  for _, v in ipairs({ { -0.1, -2 }, { -0.1, 0.5 }, { 0.05, 0.5 }, { -0.5, 0.5 }, { -0.1, 0.5 } }) do
+  for _, v in ipairs({ { -0.1, 0.5 }, { 0.05, 0.5 }, { -0.5, 0.5 } }) do
     scene:play(P.set_s(st, v[1], v[2], { run_time = 4 }))
   end
 end

@@ -45,7 +45,6 @@ function G.reference_guessing_exp(scene)
   staging:look_at(morty, { who = stds })
   scene:wait(2)
   scene:play(m.Blink(stds[3]))
-  scene:wait(3)
 end
 
 function G.from_guess_to_laplace(scene)

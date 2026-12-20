@@ -103,7 +103,6 @@ function Gn.lets_generalize(scene)
   scene:add(morty)
   scene:play(m.PiCreatureSays(morty, "Let's\\\\ generalize!", { target_mode = 'hooray' }))
   scene:play(m.Blink(morty))
-  scene:wait(3)
 end
 
 function Gn.damped_spring_s_plane(scene)

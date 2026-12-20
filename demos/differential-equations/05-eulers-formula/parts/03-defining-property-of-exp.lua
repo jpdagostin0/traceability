@@ -105,5 +105,5 @@ return function(scene)
   end)
   scene:play(m.VFadeIn(slope))
   -- The video cuts to the number line while t moves on.
-  scene:play(m.ChangeValue(tt, 2.35, { run_time = 4 }))
+  scene:play(m.ChangeValue(tt, 2.35, { run_time = 1 }))
 end

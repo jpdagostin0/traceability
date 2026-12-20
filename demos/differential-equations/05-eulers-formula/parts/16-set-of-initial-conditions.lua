@@ -114,7 +114,7 @@ return function(scene)
   -- Let it play
   local everyone = {}
   for r = 1, rows do for c = 1, cols do everyone[#everyone + 1] = springs[r][c] end end
-  S.run_many(scene, everyone, 12)
+  S.run_many(scene, everyone, 8)
 
   -- Add graphs
   local all_solutions = m.VGroup()

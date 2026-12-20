@@ -25,7 +25,6 @@ return function(scene)
   C.frame_to(scene, m.ORIGIN, nil, { added_anims = {
     m.TransformFromCopy(laplace[4], laplace[1], { path_arc = -C.PI / 2 }), m.Write(laplace[2]) } })
   scene:play(m.Write(name))
-  scene:wait()
 
   -- Show trilogy
   local background = m.FullScreenRectangle():set_fill(m.GREY_E, 1):scale(3)
