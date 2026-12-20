@@ -26,9 +26,9 @@
 Calculus is usually met as a long list of rules: derivatives of powers,
 sines and exponentials, the product and chain rules, integration techniques,
 Taylor series. Each rule can be memorised and applied without any idea of
-where it came from. This chapter takes the opposite route. It starts from one
+where it came from. This chapter goes the other way. It starts from one
 concrete question, \emph{why is the area of a circle $\pi R^2$?}, and follows
-it until the three central ideas of the subject appear on their own:
+it until the three central ideas of the subject appear:
 \begin{itemize}
   \item the \emph{integral}, a way of adding up infinitely many infinitely
     small pieces, which turns out to be an area under a graph;
@@ -39,11 +39,10 @@ it until the three central ideas of the subject appear on their own:
 \end{itemize}
 David Hilbert described the art of mathematics as finding the special case
 that already holds the germs of the general idea. The circle is such a case.
-The chapter is a survey: the ideas it introduces are defined informally here
-and developed in later chapters (the derivative in Chapter~2, limits in
-Chapter~7, integrals and the fundamental theorem in Chapter~8).
-The arguments, however, are real arguments, and where a step relies on
-something proved later we say so.
+The ideas are defined informally here and developed in later chapters (the
+derivative in Chapter~2, limits in Chapter~7, integrals and the fundamental
+theorem in Chapter~8). The arguments, however, are real arguments, and where
+a step relies on something proved later we say so.
 
 \section{The area of a disc}\label{sec:disc}
 \atsection{The area of a circle}
@@ -158,8 +157,8 @@ $\pi(4.1)(0.1) = 0.41\pi$, while \eqref{eq:ring} gives $0.40\pi$. The
 relative error is $0.01/0.41 \approx 2.4\%$. With $dr = 0.01$ it is
 $0.0001/0.0401 \approx 0.25\%$. In general the error is $\pi\,(dr)^2$, so
 the relative error is $dr/(2r + dr)$: proportional to $dr$. Halving the
-thickness halves the relative error of every ring (except the very
-innermost one, which is small anyway).
+thickness roughly halves the relative error of every ring (the innermost
+one, a small disc, is tiny anyway).
 \end{example}
 
 \section{Adding up the rings}\label{sec:sum}
@@ -255,8 +254,8 @@ triangle whose base is the radius and whose height is the circumference
 
 \subsection{A proof by squeezing}\label{sec:squeeze}
 
-The picture is convincing; the bounds of Lemma~\ref{lem:ring} turn it into a
-proof. We need one classical sum.
+The bounds of Lemma~\ref{lem:ring} turn the picture into a proof. We need
+one classical sum.
 
 \begin{lemma}[Sum of the first integers]\label{lem:gauss}
 For every whole number $n \ge 1$,
@@ -295,10 +294,9 @@ however large. A fixed non-negative number below every $\pi R^2/N$ must be
 $0$, so $A = \pi R^2$.
 \end{proof}
 
-The proof shows the structure of every argument in this chapter: an
-approximation that is too small, one that is too large, and a gap between
-them that can be made as small as we like. Notice also how the errors
-behave. Each ring's error, $\pi\,(dr)^2$, is \emph{second order} in $dr$,
+Every argument in this chapter has the same structure: an approximation
+that is too small, one that is too large, and a gap between them that can be
+made as small as we like. Note also how the errors behave. Each ring's error, $\pi\,(dr)^2$, is \emph{second order} in $dr$,
 while the number of rings, $R/dr$, grows only like $1/dr$. Their product,
 the total error $\pi R\,dr$, still goes to zero.
 
@@ -320,9 +318,9 @@ error was of order $(dr)^2$, and that is what made the method work.
 \section{Integrals: areas under graphs}\label{sec:integrals}
 \atsection{Think like a mathematician}
 
-Finding the formula $\pi R^2$ was not the real point. The method is the
-point, because it works for problems where no formula is known in advance.
-Here are its ingredients, in general form.
+The formula $\pi R^2$ is not the real point; the method is, because it
+works for problems where no formula is known in advance. In general form its
+ingredients are these.
 
 \begin{enumerate}
   \item A quantity that is hard to compute directly (the area of the disc)
@@ -505,10 +503,10 @@ the area under the graph of $f$ between $a$ and $x$. (The variable of
 integration is renamed $t$ so that $x$ can name the right end.)
 \end{definition}
 
-For $f(x) = x^2$ and $a = 0$ we now want the whole function $A$, not only
-the number $A(3)$. That sounds harder, but a function can be studied
+For $f(x) = x^2$ and $a = 0$ we now look for the whole function $A$, not
+only the number $A(3)$. That sounds harder, but a function can be studied
 through how it \emph{changes}, and that is where the second big idea enters.
-For now $A$ is a mystery: we know what it means, not what formula it has
+For now we know what $A$ means, not what formula it has
 (Figure~\ref{fig:integral}).
 
 \begin{figure}
@@ -577,8 +575,7 @@ for areas is a method for all of them.
 \section{How the area changes: derivatives}\label{sec:derivative}
 \atsection{Play with the idea}
 
-When a question is hard, it helps to play with the objects involved and see
-how they behave. Here there are two functions: $f(x) = x^2$, which defines
+Two functions are involved: $f(x) = x^2$, which defines
 the graph, and $A(x)$, the area under it. How are they related?
 
 Suppose the right end sits at $x$ and we nudge it to $x + dx$. The area
@@ -667,15 +664,16 @@ definite value, and Chapter~7 makes ``approaches'' precise. In this
 language, the discovery of this section is the following theorem.
 
 \begin{theorem}[Rate of change of the area]\label{thm:ftc1}
-Let $f$ be continuous and $A(x) = \int_a^x f(t)\,dt$. Then $A$ has a
-derivative at every $x$, and
+Let $f$ be continuous on an interval $I$ containing $a$, and let
+$A(x) = \int_a^x f(t)\,dt$ for $x$ in $I$. Then $A$ has a derivative at
+every interior point $x$ of $I$, and
 \begin{equation}\label{eq:ftc1}
   \frac{dA}{dx} = f(x) .
 \end{equation}
 \end{theorem}
 
-In words: the rate at which the area under a graph grows is the height of
-the graph. The next subsection proves it, granting two facts about areas
+In words: the area under a graph grows at a rate equal to the height of
+the graph. The next subsection proves this, granting two facts about areas
 and continuous functions that a course in analysis justifies.
 
 \pgproblem{area-under-line}
@@ -735,8 +733,8 @@ difference $F(b) - F(a)$ is often written $\bigl[F(x)\bigr]_a^b$.
 
 The proof uses one fact that follows from the mean value theorem of a
 first course in analysis: a function whose derivative is $0$ at every point
-of an interval is constant there. (Physically: a car whose speedometer reads $0$ all the time does not
-move.)
+of an interval is constant there. (Physically: a car whose speedometer reads
+$0$ all the time does not move.)
 
 \begin{proof}[Proof of Theorem~\ref{thm:ftc}]
 Let $A(x) = \int_a^x f(t)\,dt$. By Theorem~\ref{thm:ftc1}, $A' = f = F'$,
@@ -772,9 +770,9 @@ sum with four rectangles, $0.5\,(0 + 0.125 + 1 + 3.375) = 2.25$, is still
 far from $4$.
 \end{example}
 
-\begin{example}[An arch of the cosine]\label{ex:cos-ftc}
-$\sin$ is an antiderivative of $\cos$, so the area under one quarter wave
-is $\int_0^{\pi/2}\cos x\,dx = \sin\frac{\pi}{2} - \sin 0 = 1$. The answer is
+\begin{example}[A quarter wave of the cosine]\label{ex:cos-ftc}
+The sine is an antiderivative of the cosine, so the area under one quarter
+wave is $\int_0^{\pi/2}\cos x\,dx = \sin\frac{\pi}{2} - \sin 0 = 1$. The answer is
 a whole number even though the curve involves $\pi$.
 \end{example}
 
@@ -806,8 +804,7 @@ $2^3 - 0 = 8$ m, with no triangle in sight.
 \subsection{What comes next}\label{sec:next}
 \atsection{What comes next}
 
-This chapter took the high-level view. The derivative was found by asking
-how an area changes; Chapter~2 studies it on its own, as an instantaneous
+The derivative appeared here by asking how an area changes; Chapter~2 studies it on its own, as an instantaneous
 rate of change, and Chapters~3 to~6 build the rules for computing it. The
 integral and the fundamental theorem return in Chapter~8, with the details
 filled in, and Chapter~9 reads the theorem as a statement about averages.
