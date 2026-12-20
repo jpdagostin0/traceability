@@ -1,5 +1,7 @@
 % Adapted from 3Blue1Brown's "But what is a partial differential equation?
-% | DE2". CC BY-NC-SA 4.0, see demos/LICENSE.
+% | DE2". CC BY-NC-SA 4.0, see demos/LICENSE. The scene (parts/) is a port
+% of the video's scenes (_2019/diffyq/part2/ of github.com/3b1b/videos),
+% narrated with its captions; the text below is our own.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -87,10 +89,10 @@ missing one ($T_0 = T_1$ and $T_{N+1} = T_N$).
 
 \begin{figure}
   \centering
-  \pview[time=4, width=0.8]
-  \caption{Eight cells at $90^\circ$, $20^\circ$ and $40^\circ$, coloured by
-    temperature on the rod below, with arrows for $dT_i/dt$. The dashed
-    chord joins cells~2 and~4; cell~3 moves toward its midpoint.}
+  \pview[time=528, width=0.8]
+  \caption{Three neighbouring points of the video's discrete rod: $T_2$
+    moves toward the average of $T_1$ and $T_3$ (the yellow pointer on the
+    axis), at a rate proportional to the gap.}
   \label{fig:cells}
 \end{figure}
 
@@ -126,11 +128,10 @@ because their curvature is huge; broad hills and valleys go slowly.
 
 \begin{figure}
   \centering
-  \pview[time=21, width=0.8]
-  \caption{The 64-cell rod, close to the continuous profile, at time
-    $t \approx 0.09$ with $\alpha = 1$. Arrows show
-    $\partial T/\partial t = \alpha\,\partial^2 T/\partial x^2$: red where
-    the profile is concave up, blue where it is concave down.}
+  \pview[time=66, width=0.8]
+  \caption{A temperature profile over a rod, coloured by temperature, with
+    arrows of length proportional to $\partial^2 T/\partial x^2$: up where
+    the profile is concave up, down where it is concave down.}
   \label{fig:profile}
 \end{figure}
 
@@ -143,7 +144,7 @@ than one. The cell rods behave the same way: the eigenvectors of the second
 difference with mirrored ends are the sampled cosines $\cos(k x_i)$, decaying
 at the rates $(4\alpha/\Delta x^2)\sin^2(k\,\Delta x/2)$. With eight cells
 these are $0.987$, $3.80$, $8.01$ for $k = 1, 2, 3$, close to the continuous
-$1$, $4$, $9$. That is how the scene computes every rod, and how Chapter~3
+$1$, $4$, $9$. That is how Chapter~3
 will solve the heat equation for any starting profile: by writing it as a
 sum of cosines.
 
@@ -175,10 +176,10 @@ temperature:
 
 \begin{figure}
   \centering
-  \pview[time=41, width=0.8]
-  \caption{$T(x, t)$ as a surface for $0 \le t \le 1.2$. The yellow curve is
-    a profile at fixed $t$, sweeping toward the flat $45^\circ$ state; the
-    blue curve is the history of the point $x = \pi/8$.}
+  \pview[time=258, width=0.8]
+  \caption{$T(x, t)$ as a surface over the $(x, t)$-plane, with slices at
+    fixed times; a slicing plane carries the profile back through time while
+    it flattens.}
   \label{fig:surface}
 \end{figure}
 

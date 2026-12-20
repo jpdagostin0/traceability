@@ -1,5 +1,8 @@
 % Adapted from 3Blue1Brown's "But what is a partial differential
-% equation? | DE2". CC BY-NC-SA 4.0, see demos/LICENSE.
+% equation? | DE2". CC BY-NC-SA 4.0, see demos/LICENSE. The scene (parts/) is
+% a port of the video's scenes (_2019/diffyq/part2/ of github.com/3b1b/videos),
+% shared with Differential Equations, Chapter 2, and narrated with the
+% video's captions; the text below is our own.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -24,10 +27,11 @@ derivative becomes the divergence of the gradient.
 \section{Temperature as a function of two variables}\label{sec:setup}
 Lay a thin rod along $[0, L]$ and write $T(x, t)$ for the temperature at
 position $x$ and time $t$. At each moment $x \mapsto T(x, t)$ is a graph
-over the rod; as time passes that graph changes. The scene starts with two
-rods of temperature $1$ and $-1$ (in some units, relative to a reference)
-pressed together, so that $T(x, 0)$ is a step, and with the ends
-insulated, so no heat leaves the rod (Figure~\ref{fig:rod}).
+over the rod; as time passes that graph changes. Take two rods of
+temperature $1$ and $-1$ (in some units, relative to a reference) pressed
+together, so that $T(x, 0)$ is a step, and insulate the ends, so no heat
+leaves the rod; the scene does the same with rods at $90^\circ$ and
+$10^\circ$.
 
 The function has two partial derivatives with different meanings.
 $\partial T / \partial x$ is the slope of the graph at one instant: how
@@ -63,16 +67,15 @@ through the ends.
 The equation has a geometric reading. Where the graph is concave up
 ($T_{xx} > 0$) the point is colder than the average around it and warms;
 where it is concave down it cools. The arrows in Figure~\ref{fig:rod} show
-$\partial T / \partial t$ at fifteen points, proportional to the curvature:
-blue arrows push the hot side down, red ones push the cold side up, and the
-corners of the step, where the curvature is largest, change fastest.
+$\partial T / \partial t$ along a wavy profile, proportional to the
+curvature: up where the graph is concave up, down where it is concave down.
+The corners of a step, where the curvature is largest, change fastest.
 
 \begin{figure}
   \centering
-  \pview[time=5, width=0.85]
-  \caption{The rod at $t = 0.08$ (with $\alpha = 1$, $L = \pi$): the graph
-    of $T$, arrows showing $\partial T / \partial t$, and the rod coloured
-    by temperature.}
+  \pview[time=66, width=0.85]
+  \caption{A rod coloured by temperature, the graph of $T$ over it, and
+    arrows showing $\partial T / \partial t$.}
   \label{fig:rod}
 \end{figure}
 
@@ -80,18 +83,17 @@ corners of the step, where the curvature is largest, change fastest.
 Since $T$ depends on two variables, its full history is a single surface:
 the graph of $T$ over the $(x, t)$-plane. The scene tilts the camera to show
 it (Figure~\ref{fig:surface}). Each slice $t = \text{const}$ is the rod's
-temperature at one moment, the curve the yellow line sweeps; each slice
+temperature at one moment, the curve the slicing plane sweeps; each slice
 $x = \text{const}$ is the temperature history of one point. In these terms,
 \eqref{eq:heat} says that the slope of the surface in the $t$-direction is
 $\alpha$ times its curvature in the $x$-direction. The cliff at $t = 0$
-collapses quickly and the surface flattens toward the average temperature,
-which here is $0$.
+collapses quickly and the surface flattens toward the average temperature.
 
 \begin{figure}
   \centering
-  \pview[time=22, width=0.85]
-  \caption{$T(x, t)$ for $0 \le t \le 2$ as a surface, with the current
-    slice in yellow.}
+  \pview[time=258, width=0.85]
+  \caption{$T(x, t)$ as a surface over the $(x, t)$-plane, with slices at
+    fixed times and a slicing plane carrying the profile through time.}
   \label{fig:surface}
 \end{figure}
 
@@ -123,7 +125,7 @@ so with $\alpha = 1$,
   T(x, t) = \frac{4}{\pi}\left(\cos x \, e^{-t} - \frac{\cos 3x}{3}\, e^{-9t}
   + \frac{\cos 5x}{5}\, e^{-25t} - \cdots\right).
 \end{equation}
-The scene sums the first $21$ terms. A wave with $n = 3$ fades nine times as
+A wave with $n = 3$ fades nine times as
 fast as the $n = 1$ wave, so sharp features vanish first and the slowest
 wave soon dominates. At the left end, at $t = 1$:
 $T(0, 1) \approx \frac{4}{\pi}e^{-1} = 1.273 \times 0.368 \approx 0.468$,
@@ -148,18 +150,17 @@ rises when that flow converges there, i.e.\ by minus its divergence
 (Chapter~10).
 
 On the square $[0, \pi]^2$ with insulated edges, the products
-$\cos(mx)\cos(ny)\,e^{-\alpha(m^2 + n^2)t}$ solve \eqref{eq:heat2}; the scene
-adds ten of them with $(m, n)$ from $(1, 0)$ to $(4, 1)$, draws $T$ as a
-surface coloured from blue (cold) to red (hot), and lets it evolve
-(Figure~\ref{fig:plate}). The $(4, 1)$ wave decays at rate $17$, the
-$(1, 0)$ and $(0, 1)$ waves at rate $1$, so the ripples melt away and a
-gentle tilt remains.
+$\cos(mx)\cos(ny)\,e^{-\alpha(m^2 + n^2)t}$ solve \eqref{eq:heat2}, and so
+do their sums. A $(4, 1)$ wave decays at rate $17$, the $(1, 0)$ and
+$(0, 1)$ waves at rate $1$, so the ripples melt away and a gentle tilt
+remains. Figure~\ref{fig:plate} shows a plate whose temperature is such a
+sum of waves (sines there), as colour and as a graph.
 
 \begin{figure}
   \centering
-  \pview[time=34, width=0.85]
-  \caption{The temperature of an insulated square plate, a sum of ten
-    cosine modes, early in its evolution.}
+  \pview[time=35, width=0.85]
+  \caption{A plate's temperature as colour (left) and as a graph (right),
+    early in its evolution.}
   \label{fig:plate}
 \end{figure}
 
