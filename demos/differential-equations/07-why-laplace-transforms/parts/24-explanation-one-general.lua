@@ -19,18 +19,22 @@ return function(scene)
 
   -- ExplanationOneTitle, in the frame's upper left.
   local title = m.VGroup(m.Text('Explanation #1: Try it for'), C.tex('e^{a@t}'))
-  title:arrange(m.RIGHT, 0.25)
-  title:scale(0.6)
+  title:arrange(m.RIGHT)
+  title[2]:shift(m.SMALL_BUFF * m.UP)
+  -- The video shrinks the diagram into a screen under the title (an edit,
+  -- not in the code); over the full-size diagram the title is smaller.
+  title:scale(0.75)
   title:fix_in_frame()
-  title:to_corner(m.UL)
+  title:to_corner(m.UL, m.MED_SMALL_BUFF)
   local alt = C.tex('c_1 e^{a_1 @t} + c_2 e^{a_2 @t} + \\cdots + c_n e^{a_n @t}')
-  alt:scale(0.6)
+  alt:scale(0.75)
   alt:fix_in_frame()
   alt:move_to(title[2], m.LEFT)
   local ponder = m.Text('(Pause and ponder to taste)', { color = m.GREY_B })
-  ponder:scale(0.6)
+  ponder:scale(0.75)
   ponder:fix_in_frame()
-  ponder:next_to(title, m.DOWN, 0.2):align_to(title, m.LEFT)
+  ponder:move_to(title)
+  ponder:to_edge(m.RIGHT, m.MED_SMALL_BUFF)
   scene:play(m.FadeIn(title))
   scene:play(m.Write(ponder))
   scene:wait()
@@ -45,8 +49,7 @@ return function(scene)
     C.tex("f'(@t) = \\sum_{n=1}^N @c_n \\cdot a_n e^{a_n @t}", kw),
     C.dtex('\\sum_{n=1}^N \\left( @c_n {@s \\over @s - a_n} - @c_n \\right)', kw),
   }
-  for i = 1, 3 do sums[i]:move_to(eat[i], m.LEFT) end
-  sums[4]:move_to(clean, m.LEFT)
+  for i, corner in ipairs({ m.DR, m.UR, m.DL, m.UL }) do sums[i]:move_to(eat[i], corner) end
   local lt_arrows, deriv_arrow, s_mult_arrow = D.lt_arrows, D.deriv_arrow, D.s_mult_arrow
   local anims = {}
   for i = 1, 3 do anims[#anims + 1] = m.TransformMatchingShapes(eat[i], sums[i]) end

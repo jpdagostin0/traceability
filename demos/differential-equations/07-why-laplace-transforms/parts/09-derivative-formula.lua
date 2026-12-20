@@ -33,11 +33,10 @@ return function(scene)
   local Fs = C.tex('F(@s)', kw)
   local dft = C.tex("f'(@t)", kw)
   local sFs = C.tex('@s', 'F(@s)', ' - ', 'f(0)', kw)
-  ft:move_to({ -2.6, 2.3, 0 }, m.LEFT)
-  dft:move_to({ 2.2, 2.3, 0 }, m.LEFT)
-  Fs:move_to({ -2.6, -1.7, 0 }, m.LEFT)
-  sFs:move_to({ 2.2, -1.7, 0 }, m.LEFT)
   local terms = m.VGroup(ft, Fs, dft, sFs)
+  terms:arrange_in_grid({ h_buff = 2.0, v_buff = 3.0, aligned_edge = m.LEFT, fill_rows_first = false })
+  terms:to_edge(m.UP, m.LARGE_BUFF)
+  terms:shift(m.RIGHT)
   D.terms = terms
 
   local dist = (ft:get_bottom()[2] - Fs:get_top()[2]) - 0.5
@@ -118,9 +117,9 @@ return function(scene)
   morty:next_to(randy, m.LEFT, 2.0)
   local quirk = m.VGroup(sFs[3], sFs[4])
   local quirk_rect = C.rect({ sFs[3], sFs[4] }, { color = m.RED, stroke_width = 5 })
-  local ic_words = m.Text('Initial\nCondition', { font_size = 72 })
-  -- (above the box: the portrait pane has no room to its right)
-  ic_words:next_to(quirk_rect, m.UP, 0.9):shift(m.RIGHT * 0.8)
+  local ic_words = m.VGroup(m.Text('Initial', { font_size = 72 }), m.Text('Condition', { font_size = 72 }))
+  ic_words:arrange(m.DOWN, 0.15)
+  ic_words:next_to(quirk, m.UR, m.LARGE_BUFF)
   local ic_arrow = m.CurvedArrow(ic_words:get_bottom(), quirk_rect:get_right(), { angle = -90 * m.DEGREES })
 
   C.frame_to(scene, { 2.0, -0.79 }, 9.49, { added_anims = {
