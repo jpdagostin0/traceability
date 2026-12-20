@@ -3,7 +3,7 @@
   "series": "linear-algebra",
   "order": 16,
   "summary": "Functions add and scale like arrows, so they are vectors too. The derivative is a linear operator, a matrix on polynomials, and the vector space axioms say what all these objects share.",
-  "description": "Graphs of functions are added and scaled point by point like vectors; then a cubic polynomial's coefficients are shown as a column vector that the derivative's matrix maps to the coefficients of its derivative.",
+  "description": "A port of the video: vectors as arrows or lists of numbers, functions added and scaled output by output, the derivative as a linear operator and as an infinite matrix acting on polynomial coordinates, and the eight axioms of a vector space.",
   "level": "intermediate",
   "sources": [
     {
@@ -16,6 +16,7 @@
     "url": "https://www.youtube.com/watch?v=TgKwz5Ikpc8"
   },
   "thumbnail": {
-    "time": 22
-  }
+    "time": 216
+  },
+  "narration": "video"
 }
