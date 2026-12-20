@@ -1760,12 +1760,18 @@ function m.Mortimer(opts) end
 ---@param opts? { run_time?: number, rate_func?: fun(t: number): number }
 ---@return manim.Animation
 function m.Blink(creature, opts) end
----A speech bubble around `content`, its tail at `opts.at`.
+---A speech bubble around `content`, its tail at `opts.at`; `kind = 'thought'`
+---draws a cloud with puffs leading to the tail instead.
+---@param content string|manim.Mobject
+---@param opts? { at?: manim.Point, direction?: manim.Point, fill_opacity?: number, kind?: 'speech'|'thought' }
+---@return manim.Mobject
+function m.SpeechBubble(content, opts) end
+---A thought bubble (a cloud and puffs) around `content`: `m.SpeechBubble`
+---with `kind = 'thought'`.
 ---@param content string|manim.Mobject
 ---@param opts? { at?: manim.Point, direction?: manim.Point, fill_opacity?: number }
 ---@return manim.Mobject
-function m.SpeechBubble(content, opts) end
-m.ThoughtBubble = m.SpeechBubble
+function m.ThoughtBubble(content, opts) end
 ---A lone creature says `content` (manim's PiCreatureSays): its bubble grows
 ---and the words are written over `run_time` (1.5); the bubble is kept in
 ---`creature.bubble`.
@@ -1954,6 +1960,7 @@ function m.ShowCreationThenFadeAround(mob, opts) end
 ---@param fallback? number
 ---@return number|nil
 function m.frame_time(fallback) end
+---A video icon: a rounded 16:9 outline with a filled play triangle.
 ---@param opts? { width?: number, color?: manim.Color }
 ---@return manim.Mobject
 function m.VideoIcon(opts) end
@@ -1968,6 +1975,7 @@ local Car = {}
 function Car:get_front_line() end
 ---@return manim.Mobject
 function Car:get_tires() end
+---A car seen from the side (light grey, manim's GREY_B, unless `opts.color`).
 ---@param opts? { length?: number, color?: manim.Color }
 ---@return manim.Car
 function m.Car(opts) end
