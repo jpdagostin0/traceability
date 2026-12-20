@@ -12,7 +12,7 @@ $det = Real(1);
 
 BEGIN_PGML
 Translate the shear [`S = \begin{bmatrix} 1 & [$k] \\ 0 & 1 \end{bmatrix}`] into the
-basis [`\mathbf b_1 = (1, 1)`], [`\mathbf b_2 = (-1, 2)`] of this chapter, that is,
+basis [`\mathbf b_1 = (1, 1)`], [`\mathbf b_2 = (-1, 2)`] (the chapter's practice basis), that is,
 compute [`P^{-1}SP`] with [`P = \begin{bmatrix} 1 & -1 \\ 1 & 2 \end{bmatrix}`].
 
 First column of [`P^{-1}SP`]: [_]{$col1}{16}
