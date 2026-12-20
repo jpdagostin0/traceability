@@ -8,7 +8,8 @@ local m = require 'manim'
 return function(scene)
   scene:section('This series pushed them back', { source = 27 })
   scene:clear()
-  local randy = m.Randolph():to_corner(m.DL)
+  -- RandolphScene's Randolph is about 2.2 tall in the video (measured).
+  local randy = m.Randolph({ height = 2.2 }):to_corner(m.DL)
   -- 2016 manim rotated about the origin: Randolph ends in the lower right.
   randy:flip(m.UP, { about_point = m.ORIGIN })
   local title = m.TexText('Essence of linear algebra')
