@@ -87,5 +87,12 @@ function C.reset(scene)
   scene:set_camera_orientation({ zoom = 1, focus = m.ORIGIN })
 end
 
+--- The scene time being drawn (or the scene's time while building): for
+--- `always_redraw` builders that change at a moment of the timeline.
+function C.now(scene)
+  local I = require('manim.shared').I
+  return I.drawing and I.drawing.time or scene.time
+end
+
 C.PI = PI
 return C
