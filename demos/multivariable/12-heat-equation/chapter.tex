@@ -3,6 +3,11 @@
 % a port of the video's scenes (_2019/diffyq/part2/ of github.com/3b1b/videos),
 % shared with Differential Equations, Chapter 2, and narrated with the
 % video's captions; the text below is our own.
+%
+% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}),
+% so the reader scrolls it into view while the scene plays that section; an
+% anchor right after a \section heading shows in the heading. Figure times are
+% scene seconds, checked against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -13,150 +18,605 @@
 \begin{document}
 \maketitle
 
-\section{Temperature as a function of two variables}\label{sec:setup}
-Lay a thin rod along $[0, L]$ and write $T(x, t)$ for the temperature at
-position $x$ and time $t$. At each moment $x \mapsto T(x, t)$ is a graph
-over the rod; as time passes that graph changes. Take two rods of
-temperature $1$ and $-1$ (in some units, relative to a reference) pressed
-together, so that $T(x, 0)$ is a step, and insulate the ends, so no heat
-leaves the rod; the scene does the same with rods at $90^\circ$ and
-$10^\circ$.
+\section{Temperature that changes in time}\label{sec:setup}
+\atsection{The tour, part two}
 
-The function has two partial derivatives with different meanings.
-$\partial T / \partial x$ is the slope of the graph at one instant: how
-temperature varies along the rod. $\partial T / \partial t$ is how fast the
-temperature at one fixed point is changing. A law of heat flow has to say
-how the second is determined by the shape of the graph.
+The previous chapter looked at \emph{ordinary} differential equations, where
+a handful of numbers (the angle of a pendulum, its angular velocity) change
+with time. This chapter brings in the tools of multivariable calculus: we meet
+an equation whose unknown is a whole function of several variables, and whose
+law of change is written with partial derivatives.
 
-\section{From neighbours to the heat equation}\label{sec:derivation}
-Start with three small pieces of the rod at temperatures $T_1, T_2, T_3$.
-Newton's law of cooling says heat flows from hot to cold at a rate
-proportional to the difference, so the middle piece changes at the rate
-\begin{equation}\label{eq:discrete}
-  \frac{dT_2}{dt} = \kappa\bigl((T_1 - T_2) + (T_3 - T_2)\bigr)
-  = \kappa\,(T_1 - 2T_2 + T_3).
-\end{equation}
-With $T_1 = 20$, $T_2 = 50$ and $T_3 = 40$, the bracket is
-$20 - 100 + 40 = -40$: the middle cools, because it is hotter than the
-average $30$ of its neighbours. The quantity $T_1 - 2T_2 + T_3$ is a
-\emph{second difference}, the difference of the two differences $T_3 - T_2$
-and $T_2 - T_1$. If the pieces are $\Delta x$ apart, dividing it by
-$(\Delta x)^2$ approximates the second derivative, and letting
-$\Delta x \to 0$ (with the constant rescaled to $\alpha$) gives:
+\atsection{The heat equation}
+The example is the \emph{heat equation}, the law that describes how
+temperature spreads through a solid. It is the most important example of a
+\emph{partial differential equation} (PDE), and it gives a new meaning to two
+ideas from earlier chapters: partial derivatives and the Laplacian.
 
-\textbf{The heat equation.}
-\begin{equation}\label{eq:heat}
-  \frac{\partial T}{\partial t} = \alpha \, \frac{\partial^2 T}{\partial x^2},
-\end{equation}
-where $\alpha > 0$, the \emph{thermal diffusivity}, depends on the material.
-Insulated ends add the \emph{boundary conditions}
-$\partial T / \partial x = 0$ at $x = 0$ and $x = L$: no slope, so no flow
-through the ends.
+\atsection{A plate with many temperatures}
+Picture a thin metal plate. At one moment every point of the plate has its own
+temperature, so the state of the plate is a function $T(x, y)$ of two
+variables. Heat flows from warm spots to cool ones, so that function cannot
+stay as it is: the hot patches spread out and fade, the cold patches warm up.
+The question is how exactly the whole function evolves.
 
-The equation has a geometric reading. Where the graph is concave up
-($T_{xx} > 0$) the point is colder than the average around it and warms;
-where it is concave down it cools. The arrows in Figure~\ref{fig:rod} show
-$\partial T / \partial t$ along a wavy profile, proportional to the
-curvature: up where the graph is concave up, down where it is concave down.
-The corners of a step, where the curvature is largest, change fastest.
+\atsection{Colour and graph}
+A function of two variables can be shown in the two ways of Chapter~1: by
+colouring each point of its domain (red hot, blue cold) or by its graph, a
+surface whose height above $(x, y)$ is the temperature there. Figure~\ref{fig:plate}
+shows both at once.
 
 \begin{figure}
   \centering
-  \pview[time=66, width=0.85]
-  \caption{A rod coloured by temperature, the graph of $T$ over it, and
-    arrows showing $\partial T / \partial t$.}
-  \label{fig:rod}
-\end{figure}
-
-\section{The solution as a surface}\label{sec:surface}
-Since $T$ depends on two variables, its full history is a single surface:
-the graph of $T$ over the $(x, t)$-plane. The scene tilts the camera to show
-it (Figure~\ref{fig:surface}). Each slice $t = \text{const}$ is the rod's
-temperature at one moment, the curve the slicing plane sweeps; each slice
-$x = \text{const}$ is the temperature history of one point. In these terms,
-\eqref{eq:heat} says that the slope of the surface in the $t$-direction is
-$\alpha$ times its curvature in the $x$-direction. The cliff at $t = 0$
-collapses quickly and the surface flattens toward the average temperature.
-
-\begin{figure}
-  \centering
-  \pview[time=258, width=0.85]
-  \caption{$T(x, t)$ as a surface over the $(x, t)$-plane, with slices at
-    fixed times and a slicing plane carrying the profile through time.}
-  \label{fig:surface}
-\end{figure}
-
-\section{Solving with cosine waves}\label{sec:fourier}
-Try a cosine that keeps its shape and only shrinks,
-$T(x, t) = \cos(kx)\, e^{-\alpha k^2 t}$. Then
-\[
-  \frac{\partial T}{\partial t} = -\alpha k^2 \cos(kx)\, e^{-\alpha k^2 t},
-  \qquad
-  \frac{\partial^2 T}{\partial x^2} = -k^2 \cos(kx)\, e^{-\alpha k^2 t},
-\]
-so \eqref{eq:heat} holds for every $k$. The boundary condition
-$T_x = -k\sin(kx)e^{-\alpha k^2 t} = 0$ at $x = L$ requires
-$k = n\pi / L$. Because the equation is linear, sums of solutions are
-solutions, and so is any series
-\begin{equation}\label{eq:series}
-  T(x, t) = a_0 + \sum_{n=1}^{\infty} a_n \cos\!\left(\frac{n\pi x}{L}\right)
-  e^{-\alpha (n\pi/L)^2 t}.
-\end{equation}
-\textbf{Theorem (Fourier).} Every reasonable initial temperature $T(x, 0)$
-on $[0, L]$ is a cosine series, with $a_0$ its average and
-$a_n = \frac{2}{L}\int_0^L T(x, 0)\cos(n\pi x / L)\,dx$; then
-\eqref{eq:series} is the solution.
-
-\textbf{Worked example.} For the step on $[0, \pi]$ ($T = 1$ on the left
-half, $-1$ on the right), $a_0 = 0$ and $a_n = \frac{4}{n\pi}\sin\frac{n\pi}{2}$,
-so with $\alpha = 1$,
-\begin{equation}\label{eq:step}
-  T(x, t) = \frac{4}{\pi}\left(\cos x \, e^{-t} - \frac{\cos 3x}{3}\, e^{-9t}
-  + \frac{\cos 5x}{5}\, e^{-25t} - \cdots\right).
-\end{equation}
-A wave with $n = 3$ fades nine times as
-fast as the $n = 1$ wave, so sharp features vanish first and the slowest
-wave soon dominates. At the left end, at $t = 1$:
-$T(0, 1) \approx \frac{4}{\pi}e^{-1} = 1.273 \times 0.368 \approx 0.468$,
-and the other terms change only the fourth decimal.
-
-Insulated ends conserve heat: $\frac{d}{dt}\int_0^L T\,dx =
-\alpha\int_0^L T_{xx}\,dx = \alpha\,[T_x]_0^L = 0$, which is why the
-average $a_0$ never changes.
-
-\section{A plate: the Laplacian}\label{sec:plate}
-On a plate the temperature is $T(x, y, t)$, and the same neighbour argument
-in both directions gives
-\begin{equation}\label{eq:heat2}
-  \frac{\partial T}{\partial t} =
-  \alpha\left(\frac{\partial^2 T}{\partial x^2} + \frac{\partial^2 T}{\partial y^2}\right)
-  = \alpha\, \nabla \cdot (\nabla T).
-\end{equation}
-The operator $\nabla \cdot \nabla = \nabla^2$ is the \emph{Laplacian}. The
-second form connects the last three chapters: heat flows down the gradient,
-as a vector field $-\nabla T$ (Chapter~9), and the temperature at a point
-rises when that flow converges there, i.e.\ by minus its divergence
-(Chapter~10).
-
-On the square $[0, \pi]^2$ with insulated edges, the products
-$\cos(mx)\cos(ny)\,e^{-\alpha(m^2 + n^2)t}$ solve \eqref{eq:heat2}, and so
-do their sums. A $(4, 1)$ wave decays at rate $17$, the $(1, 0)$ and
-$(0, 1)$ waves at rate $1$, so the ripples melt away and a gentle tilt
-remains. Figure~\ref{fig:plate} shows a plate whose temperature is such a
-sum of waves (sines there), as colour and as a graph.
-
-\begin{figure}
-  \centering
-  \pview[time=35, width=0.85]
-  \caption{A plate's temperature as colour (left) and as a graph (right),
-    early in its evolution.}
+  \pview[time=33, width=0.8]
+  \caption{A plate's temperature shown two ways: as colour on the plate
+    (left) and as the height of a surface over it (right). Bumps in the
+    surface are the warm patches.}
   \label{fig:plate}
 \end{figure}
 
-\section*{Exercises}
-\pgproblem{decay-factor}
+\section{Two rods in contact}\label{sec:rods}
+\atsection{Two rods brought together}
+
+A one-dimensional version is easier to study. Take two rods, one uniformly at
+$90^\circ$ and one at $10^\circ$, and press them end to end. Heat flows from
+the hot rod into the cold one, and over time the temperature along the joined
+rod evens out towards the average, $50^\circ$. The ends are insulated, so no
+heat leaves, and the average stays $50^\circ$ throughout. What we do not yet
+know is the exact profile of temperature along the rod at each moment.
+
+\begin{figure}
+  \centering
+  \pview[time=58, width=0.8]
+  \caption{The joined rods twelve time units after contact. The step from
+    $90^\circ$ to $10^\circ$ has become a smooth curve, warmer on the left,
+    cooler on the right; the rod beneath is coloured by the same
+    temperatures.}
+  \label{fig:rods}
+\end{figure}
+
+\atsection{Rates of change along the rod}
+As with every differential equation, describing the whole evolution at once
+is hard, while describing how the state changes in the next instant is easy.
+The law will say: given the temperature profile now, here is how fast each
+point's temperature is changing.
+
+\atsection{The heat equation, written}
+That law is written with derivatives, but of a new kind. With $T(x, t)$ the
+temperature at position $x$ along the rod and time $t$,
+\begin{equation}\label{eq:heat}
+  \frac{\partial T}{\partial t}(x, t) = \alpha\,
+  \frac{\partial^2 T}{\partial x^2}(x, t),
+\end{equation}
+where $\alpha > 0$ is a constant of the material. Reading this equation is
+most of the work of this chapter.
+
+\begin{figure}
+  \centering
+  \pview[time=78, width=0.7]
+  \caption{The heat equation~\eqref{eq:heat}: the rate of change of $T$ in
+    time is $\alpha$ times its second partial derivative in space.}
+  \label{fig:equation}
+\end{figure}
+
+\atsection{First reactions}
+If the curly $\partial$ symbols look intimidating, that is fine: by the end of
+the chapter each symbol will have a concrete picture behind it.
+
+\atsection{Brownian motion}
+The same equation reappears far from metal rods. A pollen grain jostled by
+water molecules wanders in a \emph{Brownian motion}, and the probability of
+finding it near a point spreads out according to the heat equation.
+
+\atsection{Black-Scholes}
+The Black--Scholes equation for pricing options, a cornerstone of
+mathematical finance, becomes the heat equation after a change of variables.
+Diffusion of dye in water, of chemicals through a membrane, and of
+probability in random walks all follow the same pattern, so understanding
+this one equation pays off many times.
+
+\atsection{Chapter 1 and chapter 2}
+Most differential equations cannot be solved in closed form, which is why the
+previous chapter leaned on phase spaces and simulation. PDEs are usually
+harder still: their unknown is not a few numbers but infinitely many values,
+one for each point, all changing together.
+
+\section{A glimpse of Fourier series}\label{sec:fourier}
+\atsection{Fourier series}
+
+The heat equation is a happy exception: it can be solved exactly. Joseph
+Fourier did so at the start of the nineteenth century, and in the process
+invented what we now call \emph{Fourier series}. The differential equations
+book develops them in its next chapters; here is a preview.
+
+\atsection{A hundred circles draw an f}
+Take many arrows, each rotating at a constant whole-number frequency (once
+per second, twice, three times, and so on in both directions), and add them
+tip to tail. The tip of the last arrow traces a curve. With a hundred arrows
+whose lengths and starting angles are chosen well, that curve can be made to
+look like a handwritten letter f; more arrows give a closer match. Choosing
+the lengths and angles is enough to approximate essentially any closed curve.
+
+\atsection{Circles and a square wave}
+That this has anything to do with heat is surprising. The link is that the
+same sums of rotating parts, written with sines and cosines, can build any
+starting temperature profile, even a sharp step like the one of the two rods,
+and each piece evolves under the heat equation in a simple way.
+
+\begin{figure}
+  \centering
+  \pview[time=207, width=0.8]
+  \caption{Circles stacked tip to tail: the height of the last tip, traced
+    out to the right, approximates a square wave, the shape of a
+    temperature step.}
+  \label{fig:square}
+\end{figure}
+
+\section{A function of space and time}\label{sec:surface}
+\atsection{Temperature along a rod}
+
+First we must be precise about the function we are studying.
+
+\atsection{The rod}
+The rod lies along an $x$-axis, from $x = 0$ to $x = 10$ in the pictures.
+
+\atsection{Points labelled by x}
+Each point of the rod is labelled by a single number $x$, and its temperature
+at one moment is a value we can plot above it. The plot is the graph of a
+one-variable function, temperature against position.
+
+\atsection{T(x, t)}
+But the profile changes as time runs, so the temperature really has two
+inputs: $T(x, t)$, the temperature at position $x$ and time $t$.
+
+\begin{figure}
+  \centering
+  \pview[time=243, width=0.8]
+  \caption{The rod's temperature profile at one moment. The marked point at
+    $x = 2\pi \approx 6.283$ has the temperature $T(x, t)$ given by the
+    height of the curve above it.}
+  \label{fig:profile}
+\end{figure}
+
+\atsection{Time gets an axis}
+A function of two variables has a graph that is a surface. Put position on
+one horizontal axis and time on the other; above each $(x, t)$ plot the
+temperature. A slice of this surface at a fixed time $t$ is the rod's profile
+at that moment; a slice at a fixed position $x$ is the history of one point.
+The surface records the entire evolution in one picture.
+
+\begin{figure}
+  \centering
+  \pview[time=266, width=0.8]
+  \caption{The graph of $T(x, t)$ over the $(x, t)$-plane. Moving along the
+    time axis, the jagged starting profile flattens out.}
+  \label{fig:surface}
+\end{figure}
+
+\atsection{Not the same graph}
+Do not confuse this surface with the graph of the plate in
+Figure~\ref{fig:plate}. There both horizontal axes were directions in space,
+and time was the animation; here one horizontal axis \emph{is} time.
+
+\atsection{Two ways to show time}
+When reading about PDEs, always ask which convention is in use: is time drawn
+as an axis, or shown by things moving? Both describe the same function.
+
+\section{Two partial derivatives}\label{sec:partials}
+\atsection{Chapter 1: a handful of numbers}
+
+The pendulum of the previous chapter had a state of two numbers, the angle
+$\theta$ and the angular velocity $\dot\theta$, and its law gave their
+derivatives with respect to time. When the state is a whole function, there
+is more than one rate of change to talk about.
+
+\atsection{Two inputs, two rates of change}
+Because $T$ has one input for space and one for time, it has the two partial
+derivatives of Chapter~2, and each measures something different.
+
+\atsection{Changes with x}
+$\partial T / \partial x$ is how fast the temperature changes as you move
+along the rod at a frozen instant. On the surface, it is the slope of the
+curve you get by slicing parallel to the $x$-axis. As a ratio: take a tiny
+step $\partial x$ along the rod, observe the resulting tiny change in
+temperature, and divide.
+
+\begin{figure}
+  \centering
+  \pview[time=330, width=0.8]
+  \caption{The surface of $T(x, t)$ cut by slices of constant time; along each
+    slice the slope is $\partial T / \partial x$.}
+  \label{fig:xslices}
+\end{figure}
+
+\atsection{Changes with t}
+$\partial T / \partial t$ is how fast the temperature at one fixed point
+changes as time passes: the slope of the surface sliced parallel to the time
+axis.
+
+\atsection{Partial derivatives}
+Neither derivative alone tells the whole story of how $T$ changes, which is
+why they are called \emph{partial}. The curly $\partial$ signals that only one
+input is being moved while the other is held fixed.
+
+\begin{figure}
+  \centering
+  \pview[time=378, width=0.7]
+  \caption{The two partial derivatives side by side: the change in $T$ caused
+    by a step $\partial t$ in time, and the change caused by a step $\partial
+    x$ in space.}
+  \label{fig:partials}
+\end{figure}
+
+\atsection{Partial symbols as tiny nudges}
+The operation itself is the ordinary derivative; what differs is which input
+gets nudged. It helps to remember that the two $\partial T$'s in the numerators
+are different changes: one is the change in temperature after a small step in
+time, the other after a small step in space. Reading $\partial T/\partial x$
+as a literal ratio of small changes is a healthy first habit, as long as you
+remember that the symbol means the limit of that ratio as the nudge shrinks to
+zero, not its value for one particular small nudge.
+
+\textbf{Worked example.} Let $T(x, t) = 50 + 20\,e^{-t}\cos x$. Holding $t$
+fixed, $\partial T/\partial x = -20\,e^{-t}\sin x$; holding $x$ fixed,
+$\partial T/\partial t = -20\,e^{-t}\cos x$. At $x = 0$, $t = 0$ the first is
+$0$ (the profile has a peak there) and the second is $-20$ degrees per unit
+time (the peak is cooling).
+
+\section{Reading the heat equation}\label{sec:read}
+\atsection{The heat equation, read}
+
+Equation~\eqref{eq:heat} says that the rate of change in time at a point is
+proportional to the \emph{second} partial derivative in space at that point:
+how the slope of the profile itself is changing as you move along the rod.
+
+\begin{figure}
+  \centering
+  \pview[time=427, width=0.7]
+  \caption{The heat equation, a partial differential equation: the time
+    derivative of $T$ equals $\alpha$ times its second $x$-derivative.}
+  \label{fig:pde}
+\end{figure}
+
+\atsection{Curvature and rate of change}
+Geometrically, $\partial^2 T / \partial x^2$ measures how the profile curves.
+Where it bends upwards (concave up) the temperature rises; where it bends
+downwards it falls. Bumps sink, dips fill in, and the sharpest bends change
+fastest, so the profile flattens over time.
+
+\begin{exercise}
+In the worked example $T(x, t) = 50 + 20\,e^{-t}\cos x$, compute
+$\partial^2 T/\partial x^2$ and check that $T$ satisfies the heat equation.
+For which $\alpha$? At $x = \pi$, is the temperature rising or falling, and
+does that agree with the shape of the profile there?
+\begin{hint}
+Differentiate $\cos x$ twice; the constant $50$ and the factor $e^{-t}$ do not
+depend on $x$.
+\end{hint}
+\begin{solution}
+$\partial^2 T/\partial x^2 = -20\,e^{-t}\cos x = \partial T/\partial t$, so
+the heat equation holds with $\alpha = 1$. At $x = \pi$,
+$\partial T/\partial t = 20\,e^{-t} > 0$: the temperature rises. The profile
+$50 + 20e^{-t}\cos x$ has its minimum at $x = \pi$, where it is concave up,
+and the dip fills in, as the equation predicts.
+\end{solution}
+\end{exercise}
+
+\atsection{Partial is not tamer}
+Because it is written with partial derivatives, \eqref{eq:heat} is a partial
+differential equation. The name makes PDEs sound like a modest variant of
+ordinary ones, but the reverse is true: PDEs describe far richer behaviour and
+are generally much harder to solve.
+
+\atsection{One dimension and three}
+The heat equation is not limited to rods. For a solid body the temperature
+depends on three coordinates, and each spatial direction contributes its own
+second derivative:
+\begin{equation}\label{eq:heat3}
+  \frac{\partial T}{\partial t} = \alpha\left(\frac{\partial^2 T}{\partial x^2}
+  + \frac{\partial^2 T}{\partial y^2} + \frac{\partial^2 T}{\partial z^2}\right).
+\end{equation}
+
+\atsection{More inputs}
+More dimensions mean more inputs to $T$: $T(x, y, z, t)$ has four.
+
+\atsection{From a point to a cube}
+We stay with the rod. Even there, giving time its own axis already makes the
+graph three-dimensional; a body in space would need a five-dimensional graph.
+
+\section{Where the equation comes from}\label{sec:discrete}
+\atsection{Where does it come from?}
+
+So far the equation has been handed to us. How could someone arrive at it?
+
+\atsection{A discrete version}
+Replace the rod by finitely many points in a row, each with a single
+temperature: a pixelated rod.
+
+\atsection{Time passes in steps}
+In this simplified world the rule is easy to guess.
+
+\atsection{Points and neighbours}
+A point whose two neighbours are, on average, hotter than it warms up; one
+whose neighbours are cooler on average cools down. Everything follows from
+making this precise.
+
+\atsection{Three points}
+Focus on three neighbouring points $x_1, x_2, x_3$ with temperatures
+$T_1, T_2, T_3$. The quantity to watch is how the middle temperature compares
+with the average of its neighbours,
+\[
+  \frac{T_1 + T_3}{2} - T_2 .
+\]
+If this is positive, $T_2$ is cooler than its surroundings and rises, faster
+the bigger the gap; if it is negative, $T_2$ falls at a rate proportional to
+the gap.
+
+\begin{figure}
+  \centering
+  \pview[time=540, width=0.8]
+  \caption{Three neighbouring points with temperatures $T_1$, $T_2$, $T_3$.
+    The neighbour average $(T_1 + T_3)/2$ is marked on the temperature axis;
+    here it is below $T_2$, so the difference is negative and $T_2$ cools.}
+  \label{fig:three}
+\end{figure}
+
+\atsection{The rate of T2}
+Written as a differential equation,
+\begin{equation}\label{eq:avg}
+  \frac{dT_2}{dt} = \alpha\left(\frac{T_1 + T_3}{2} - T_2\right),
+\end{equation}
+with $\alpha$ a constant of proportionality.
+
+\atsection{Differences}
+To see a second derivative appear, rewrite the right-hand side in terms of the
+two differences between neighbours, $T_2 - T_1$ and $T_3 - T_2$:
+\begin{equation}\label{eq:diffs}
+  \frac{dT_2}{dt} = \frac{\alpha}{2}\bigl((T_3 - T_2) - (T_2 - T_1)\bigr).
+\end{equation}
+
+\atsection{A quick check}
+The two forms agree, as expanding shows.
+
+\atsection{Half of T1}
+In \eqref{eq:diffs}, $T_1$ appears with two minus signs, so with a plus, and
+the factor $\tfrac12$ out front gives $\tfrac12 T_1$, as in \eqref{eq:avg}.
+$T_3$ also appears once with a plus. $T_2$ appears twice with a minus, and
+half of $-2T_2$ is the single $-T_2$ of \eqref{eq:avg}.
+
+\textbf{Worked example.} With $T_1 = 20$, $T_2 = 50$, $T_3 = 40$, the
+neighbour average is $30$, so \eqref{eq:avg} gives $\alpha(30 - 50) =
+-20\alpha$. In \eqref{eq:diffs} the differences are $T_3 - T_2 = -10$ and
+$T_2 - T_1 = 30$, so $\tfrac{\alpha}{2}(-10 - 30) = -20\alpha$. Both say the
+middle point cools at $20\alpha$ degrees per unit time.
+
+\atsection{Why rewrite it?}
+The second form is one step closer to the language of derivatives, because
+differences between neighbours are what derivatives are made of.
+
+\atsection{Difference of differences}
+Name the differences $\Delta T_1 = T_2 - T_1$ and $\Delta T_2 = T_3 - T_2$.
+The right-hand side is unchanged; only the point of view is new. Instead of
+comparing $T_2$ with its neighbours' average, we compare the two differences:
+\[
+  \frac{dT_2}{dt} = \frac{\alpha}{2}\,(\Delta T_2 - \Delta T_1).
+\]
+
+\begin{figure}
+  \centering
+  \pview[time=616, width=0.8]
+  \caption{The rewritten rule: $\frac{\alpha}{2}$ times the difference of
+    differences $\Delta T_2 - \Delta T_1$, with both differences marked as
+    vertical gaps beside the three points.}
+  \label{fig:diffdiff}
+\end{figure}
+
+\atsection{A gut check}
+The new reading makes sense in each case. If the two differences are equal,
+the three temperatures lie on a straight line, the average of $T_1$ and $T_3$
+is exactly $T_2$, and $T_2$ does not change. If $\Delta T_2 > \Delta T_1$ the
+temperatures bend upwards, the neighbour average lies above $T_2$, and $T_2$
+rises. If $\Delta T_2 < \Delta T_1$ they bend downwards and $T_2$ falls.
+
+\atsection{Second difference}
+The difference of the differences is written compactly as $\Delta\Delta T_1$
+and called a \emph{second difference}. It is just another way to say how far
+$T_2$ is from the average of its neighbours: $\Delta\Delta T_1 =
+2\left(\frac{T_1 + T_3}{2} - T_2\right)$. The factor $2$ hardly matters, since
+the law already carries an unknown constant.
+
+\atsection{The final expression}
+So the discrete law is
+\begin{equation}\label{eq:second-diff}
+  \frac{dT_2}{dt} = \frac{\alpha}{2}\,\Delta\Delta T_1 :
+\end{equation}
+each point's temperature changes at a rate proportional to the second
+difference around it.
+
+\begin{figure}
+  \centering
+  \pview[time=689, width=0.8]
+  \caption{The discrete heat law: $dT_2/dt$ is $\frac{\alpha}{2}$ times the
+    second difference $\Delta\Delta T_1$, the difference of the two
+    neighbouring differences.}
+  \label{fig:final}
+\end{figure}
+
 \pgproblem{second-differences}
-\pgproblem{insulated-rod}
+
+\section{The continuous limit}\label{sec:continuous}
+\atsection{Smaller and smaller steps}
+
+Now let the points crowd together. In the limit of a continuous rod, the
+second difference becomes the second derivative.
+
+\atsection{The continuous case}
+Instead of temperature differences between points a fixed step $\Delta x$
+apart, calculus looks at what happens as the step shrinks to zero. The
+differences themselves shrink to zero too, so we measure rates instead: the
+change in temperature per unit distance, $\partial T/\partial x$. The intuition
+from the discrete case survives: to know how a point compares with its
+neighbours, look at how the rate of change itself changes from one side to the
+other. Concretely, Taylor's theorem gives
+\[
+  T(x - \Delta x) - 2T(x) + T(x + \Delta x) \approx
+  \frac{\partial^2 T}{\partial x^2}\,(\Delta x)^2,
+\]
+so a second difference divided by $(\Delta x)^2$ tends to the second
+derivative. Absorbing $(\Delta x)^2$ and the factor $\tfrac12$ into the
+constant turns \eqref{eq:second-diff} into \eqref{eq:heat}.
+
+\atsection{The second derivative}
+In symbols, the rate of change of the rate of change is
+$\frac{\partial}{\partial x}\left(\frac{\partial T}{\partial x}\right) =
+\frac{\partial^2 T}{\partial x^2}$, the second partial derivative of $T$ with
+respect to $x$.
+
+\atsection{Curvature}
+Where the graph curves upwards, the slope increases as you move right: the
+second derivative is positive. Where it curves downwards, the slope decreases
+and the second derivative is negative. This is worth remembering far beyond
+heat: \emph{a second derivative measures how a value compares with the average
+of its neighbours.}
+
+\begin{figure}
+  \centering
+  \pview[time=778, width=0.8]
+  \caption{A jagged temperature profile with the second derivative written
+    above it. Peaks bend downwards (negative second derivative), valleys bend
+    upwards (positive).}
+  \label{fig:curvature}
+\end{figure}
+
+\atsection{Each point tends to its neighbours}
+Read this way, the heat equation is almost mechanical: curved spots flatten
+out because each point simply drifts towards the average of the points around
+it.
+
+\section{PDEs as infinitely many ODEs}\label{sec:systems}
+\atsection{Ordinary equations: a few numbers}
+
+Compare a system of ordinary differential equations. For two bodies pulling on
+each other by gravity, the state is a few numbers, the coordinates of each
+body, and the system gives the second time derivative of each coordinate as a
+formula in all the others.
+
+\begin{figure}
+  \centering
+  \pview[time=829, width=0.8]
+  \caption{The gravitational two-body problem as a system of ODEs: the
+    acceleration of each coordinate, on the left, depends on the other
+    coordinates, on the right.}
+  \label{fig:ode}
+\end{figure}
+
+\atsection{Infinitely many values}
+In the heat equation there are infinitely many values, one per point of the
+rod, and the rate of change of each depends on the others too, but helpfully
+only on its immediate neighbours, in the limiting sense captured by a
+derivative in space. So the right-hand side is not an algebraic formula in the
+other values but a derivative with respect to $x$. One PDE is like a system of
+infinitely many ODEs, one for each point of the rod.
+
+\begin{exercise}
+Split a rod of length $1$ into $N$ equal pieces. Following
+\eqref{eq:avg}, how many ODEs describe the discrete rod? If the pieces are
+$\Delta x = 1/N$ apart and the constant in \eqref{eq:avg} is chosen as
+$2\alpha/(\Delta x)^2$, what does the law for an interior piece $T_i$ become
+in terms of $T_{i-1}$, $T_i$, $T_{i+1}$, and what does it tend to as
+$N \to \infty$?
+\begin{hint}
+Write the right-hand side of \eqref{eq:avg} as a second difference divided by
+$(\Delta x)^2$.
+\end{hint}
+\begin{solution}
+There are $N$ temperatures, so $N$ coupled ODEs (the end pieces have only one
+neighbour each). For an interior piece,
+$\frac{dT_i}{dt} = \frac{2\alpha}{(\Delta x)^2}\left(\frac{T_{i-1} +
+T_{i+1}}{2} - T_i\right) = \alpha\,\frac{T_{i-1} - 2T_i + T_{i+1}}{(\Delta
+x)^2}$, which tends to $\alpha\,\partial^2 T/\partial x^2$, the heat
+equation~\eqref{eq:heat}.
+\end{solution}
+\end{exercise}
+
+\section{The Laplacian}\label{sec:laplacian}
+\atsection{The Laplacian}
+
+For a plate or a solid, \eqref{eq:heat3} adds the second derivatives in every
+spatial direction. That sum is common enough to have a name, the
+\emph{Laplacian},
+\[
+  \nabla^2 T = \frac{\partial^2 T}{\partial x^2} + \frac{\partial^2 T}{\partial
+  y^2} + \frac{\partial^2 T}{\partial z^2},
+\]
+so the heat equation in any dimension is $\partial T/\partial t = \alpha
+\nabla^2 T$. The Laplacian is the multivariable second derivative, and its
+meaning is the same as in one dimension.
+
+\begin{figure}
+  \centering
+  \pview[time=895, width=0.7]
+  \caption{The three-dimensional heat equation, with the sum of the three
+    second partial derivatives gathered into the Laplacian $\nabla^2 T$.}
+  \label{fig:laplacian}
+\end{figure}
+
+\atsection{Neighbours all around}
+$\nabla^2 T$ still measures how a point differs from the average of its
+neighbours, except that the neighbours now lie in a whole circle (or sphere)
+around it, not just to the left and right.
+
+\atsection{Khan Academy videos}
+With the earlier chapters in hand there is a second reading. Heat flows down
+the temperature gradient: the flow is the vector field $-\nabla T$, built from
+the gradient of Chapter~3 and pictured as in Chapter~9.
+
+\atsection{The Khan Academy logo}
+The temperature at a point rises when that flow converges into it, that is,
+at the rate of minus the divergence of the flow (Chapter~10). Since
+$-\nabla \cdot (-\nabla T) = \nabla \cdot \nabla T$, the Laplacian is the
+\emph{divergence of the gradient}:
+\[
+  \frac{\partial T}{\partial t} = \alpha\,\nabla \cdot (\nabla T) =
+  \alpha\,\nabla^2 T .
+\]
+
 \pgproblem{plate-mode}
+
+\section{Toward solving it}\label{sec:solve}
+\atsection{Solving it}
+
+Being able to read a PDE, to see points relaxing towards their neighbours in
+the symbols, is a real skill. The next question is what it means to
+\emph{solve} one: to find a function $T(x, t)$ that satisfies the equation for
+every $x$ and $t$ and matches a given starting profile. A first candidate is
+$T(x, t) = \sin(ax)\,e^{-\alpha a^2 t}$, a sine wave that keeps its shape and
+shrinks exponentially; differentiating once in $t$ and twice in $x$ gives the
+same factor $-\alpha a^2$, so it satisfies \eqref{eq:heat}.
+
+\begin{figure}
+  \centering
+  \pview[time=950, width=0.7]
+  \caption{What does it mean to solve the heat equation? A candidate
+    solution, $T(x, t) = \sin(ax)\,e^{-\alpha a^2 t}$, beside the equation.}
+  \label{fig:solve}
+\end{figure}
+
+\pgproblem{decay-factor}
+
+\atsection{Fourier}
+A single wave cannot match the step between the two rods, but because the
+equation is linear, sums of such waves solve it too, each decaying at its own
+rate. Fourier's insight was that every reasonable starting profile is such a
+sum. On a rod with insulated ends the waves are cosines $\cos(n\pi x/L)$, and
+\[
+  T(x, t) = a_0 + \sum_{n=1}^{\infty} a_n \cos\!\left(\frac{n\pi x}{L}\right)
+  e^{-\alpha (n\pi/L)^2 t}.
+\]
+A wave with $n = 3$ decays nine times as fast as the $n = 1$ wave, so sharp
+features vanish first and the profile settles to its average $a_0$, which
+insulated ends never change.
+
+\pgproblem{insulated-rod}
 
 \end{document}
