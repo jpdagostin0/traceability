@@ -11,7 +11,7 @@ local C = require 'parts.common'
 local G = require 'parts.complex_graph'
 
 return function(scene)
-  C.start(scene, 'The four poles', 766)
+  C.start(scene, 'The four poles', 758)
   local F_0, mass, k, mu, omega = 1, 1, 2, 2, 2
   local function func(s)
     local s2 = G.mul(s, s)

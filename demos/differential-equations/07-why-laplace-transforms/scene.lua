@@ -24,11 +24,12 @@ for _, part in ipairs({
   '08-key-property-three', '09-derivative-formula', '10-damped-spring-equation',
   '11-forced-oscillator-equation', '12-light-in-glass', '13-preview-strategy', '14-walk-through-equation-solution',
   '15-show-solution-poles', '16-push-a-swing', '17-spring-graph-components',
+  '18-what-is-the-answer', '19-partial-fraction-decomposition', '20-ode-to-algebra', '21-three-explanations',
 }) do
   require('parts.' .. part)(scene)
 end
 
--- Ported so far up to 15:15.
-scene:sync(915)
+-- Ported so far up to 18:16.
+scene:sync(1096)
 
 scene:install()

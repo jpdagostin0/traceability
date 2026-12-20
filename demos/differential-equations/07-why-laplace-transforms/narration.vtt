@@ -327,62 +327,152 @@ In this example, there are four different values of s that make this denominator
 12:34.040 --> 12:41.260
 Two of them come from the roots of this polynomial here, the one I described as a mirror image of the harmonic oscillator equation.
 
-12:41.660 --> 12:44.920
+12:41.660 --> 12:44.598
 Any of you who watched the previous chapters will remember how this looks.
 
-12:44.920 --> 12:51.414
+12:44.920 --> 12:54.880
 It amounts to applying the quadratic formula, and as you tweak the constants k, mu, and m, the roots of that polynomial fall in different places on the S-plane.
 
-12:58.176 --> 13:08.989
+12:55.320 --> 13:02.280
 But generally, they have a negative real part, and, assuming the damping coefficient is not too big, they have an imaginary part.
 
-13:09.610 --> 13:17.370
+13:02.680 --> 13:09.620
 And when you see points on the S-plane like that, what should pop into your mind's eye is the notion of oscillation with some kind of decay.
 
-13:17.770 --> 13:27.690
+13:10.020 --> 13:19.940
 In other words, even when you add this external force to the oscillator, the solution of the unforced oscillator, what it would do on its own, is still lurking inside.
 
-13:28.110 --> 13:32.910
+13:20.360 --> 13:25.160
 Hidden somewhere in there is the oscillation matching the natural resonant frequency of the spring system.
 
-13:33.650 --> 13:44.412
+13:25.900 --> 13:36.662
 The other poles of our transformed function come from the roots of this part right here, which are omega i and negative omega i, and those correspond to the cosine external force.
 
-13:44.730 --> 13:54.390
+13:36.980 --> 13:46.640
 In other words, another component of the final dynamics, really the dominant component in this case, is a tendency to oscillate in sync with that external force.
 
-13:55.430 --> 13:56.591
+13:47.680 --> 13:48.841
 And this should feel intuitive.
 
-13:56.850 --> 14:03.616
+13:49.100 --> 13:55.866
 If you go and push a kid on a swing, but with a frequency that doesn't necessarily match the natural resonant frequency of the swing,
 
-14:03.616 --> 14:10.790
+13:55.866 --> 14:03.040
 what ultimately happens to their motion is that they also oscillate in a way that matches your frequency, not the natural one of the swring.
 
-14:12.130 --> 14:21.730
+14:04.380 --> 14:13.980
 Here, this might all make a little bit more sense if I return back to that simulation that I opened with, that has a graph on the top showing the position of this mass on a spring over time.
 
-14:22.110 --> 14:30.521
+14:14.360 --> 14:22.771
 Again, notice how that graph has this weird initial startup period where it's sort of wibbling about finding its stride, but eventually it does fall into that rhythm
 
-14:30.521 --> 14:34.650
+14:22.771 --> 14:26.900
 and follow this consistent sine wave pattern, synced up with the external force.
 
-14:35.450 --> 14:40.570
+14:27.700 --> 14:32.820
 What's going on here is that the solution can be thought of as a sum of two different components.
 
-14:40.950 --> 14:52.810
+14:33.200 --> 14:45.060
 One component corresponds to those poles on the left half of the S-plane, and it matches a solution to the unforced equation, what the spring would do without any external influence.
 
-14:53.230 --> 15:02.397
+14:45.480 --> 14:54.647
 The other component corresponds to the two poles of the Laplace transform on the imaginary axis, meaning it's pure oscillation with no growth or decay,
 
-15:02.397 --> 15:05.910
+14:54.647 --> 14:58.160
 and it's simply a cosine wave matching the rhythm of that external force.
 
-15:06.890 --> 15:14.910
+14:59.140 --> 15:07.160
 From this perspective, you can recognize how that initial period of wibbling about corresponds to the time when that first component is still relevant.
 
-15:15.330 --> 15:25.590
+15:07.580 --> 15:17.840
 You have these two distinct frequencies competing with each other, and that first one has not yet decayed away into obscurity, but eventually it does, leaving behind only the pure cosine.
+
+15:19.340 --> 15:24.280
+Okay, okay, okay, I hear some of you saying, that's all well and good, but what is the actual solution?
+
+15:24.400 --> 15:28.480
+I have an exam tomorrow, and I need to circle some expression at the bottom of my paper.
+
+15:28.900 --> 15:34.960
+Well, if you do want an exact analytic solution, this next part is not exactly fun, but it is straightforward.
+
+15:36.020 --> 15:43.160
+If you have a fraction like this one that we found, and you know the roots of its denominator, like the four roots that we just discussed,
+
+15:43.540 --> 15:50.080
+you can break it up as a sum of four fractions where the denominator of each one looks like s minus one of those roots.
+
+15:50.600 --> 15:54.205
+The work you have to do goes into solving for these constants up in the numerator.
+
+15:54.720 --> 15:57.960
+There's a process for it, it's called partial fraction decomposition.
+
+15:57.960 --> 16:04.898
+I'm not going to walk through the details, I don't think you want me to walk through the details, but I'll leave up the key idea as a little on-screen note.
+
+16:05.360 --> 16:13.069
+Once you do solve for those constants, because you know that an exponential term transforms into a simple fraction, like the ones we're looking at,
+
+16:13.069 --> 16:16.320
+inverting the process amounts to inverting that one key rule.
+
+16:16.620 --> 16:20.160
+You turn each of these fractions into the appropriate exponential term.
+
+16:20.580 --> 16:28.000
+So the locations of each pole, those roots of the denominator, correspond to the values in the exponents sitting in front of the time t.
+
+16:28.520 --> 16:34.860
+And those constants that you have to put in the work to solve for remain as the constants in front of each of these exponentials.
+
+16:35.800 --> 16:43.056
+If you're the kind of person who likes homework and enjoys digging into the formulas, and you choose to take on the challenge of solving for those constants,
+
+16:43.056 --> 16:46.217
+there's one very interesting conclusion of that exercise I want you to focus on.
+
+16:47.080 --> 16:51.236
+Look at the first two terms, corresponding to the poles +ωi and -ωi.
+
+16:51.236 --> 17:03.160
+When you solve for the two relevant constants, the expressions you get are not quite the same, but if mu is very close to zero, each one is approximately this shared expression that we can factor out.
+
+17:04.000 --> 17:08.640
+Now, you know that two imaginary exponentials like this combine to make a cosine.
+
+17:08.900 --> 17:14.160
+So this part you're looking at is that final steady-state cosine rhythm that the mass eventually falls into.
+
+17:14.860 --> 17:24.160
+And inside that big expression that you solve for, the exercise I want to leave you with as homework is to think deeply about how the amplitude of this final expression depends on the difference
+
+17:26.113 --> 17:31.160
+between the resonant frequency of the spring and the frequency of that external force.
+
+17:31.779 --> 17:36.060
+In particular, what happens as both of those frequencies get closer together?
+
+17:36.360 --> 17:41.720
+And how might this be relevant to anyone wishing to build a bridge that they don't want to wobble into ruin?
+
+17:43.360 --> 17:50.957
+Stepping out from the trees to look over the forest, you see what I mean about how Laplace transforms can turn a differential equation into
+
+17:50.957 --> 17:57.460
+algebra, and how it's all rooted in this third key property where a derivative in time turns into multiplication by s.
+
+17:58.160 --> 18:02.560
+So naturally, the burning question is, why is this property true in the first place?
+
+18:03.000 --> 18:06.060
+And like I said, I can think of three different ways to explain it.
+
+18:06.060 --> 18:14.160
+One that's elementary but limited, one that's general but a bit opaque, and then there's my favorite, which requires a little added theory to describe.
+
+18:14.740 --> 18:17.160
+The first one is actually not a complete explanation.
+
+18:17.620 --> 18:20.160
+The idea is that any time you see a new formula in math,

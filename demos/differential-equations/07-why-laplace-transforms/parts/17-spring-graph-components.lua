@@ -89,7 +89,7 @@ return function(scene)
   scene:remove(cos_graph)
   scene:add(faded)
   scene:play(left_highlight:animate():set_fill(nil, 0.1),
-    m.Create(trace, { run_time = 11, rate_func = m.linear }),
-    m.Create(shm_graph:copy(), { run_time = 11, rate_func = m.linear }),
-    m.Create(cos_graph, { run_time = 11, rate_func = m.linear }))
+    m.Create(trace, { run_time = 9, rate_func = m.linear }),
+    m.Create(shm_graph:copy(), { run_time = 9, rate_func = m.linear }),
+    m.Create(cos_graph, { run_time = 9, rate_func = m.linear }))
 end
