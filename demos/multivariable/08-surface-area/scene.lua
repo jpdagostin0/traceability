@@ -17,13 +17,14 @@ for _, part in ipairs({
   '03-map-sphere-onto-cylinder', '04-unfold-circles', '05-but-why', '06-show-projection',
   '07-justify-length-stretch', '08-limit-view-to-cross-section', '09-justify-height-squish',
   '10-same-effect-as-rotating', '11-rotate-all-pieces', '12-thinking-critically', '13-sequence-of-spheres',
-  '14-what-is-surface-area',
+  '14-what-is-surface-area', '15-role-of-calculus', '16-unwrapped-circle-logic', '17-ask-about-direct-connection',
+  '18-exercises-give-learning',
 }) do
   local run = require('parts.' .. part)
   if type(run) == 'table' then run = run.run end
   run(scene)
 end
 
-scene:sync(605)
+scene:sync(726)
 
 scene:install()

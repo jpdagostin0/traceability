@@ -257,3 +257,48 @@ I mean, as you get really aggressively philosophical about what we even mean by 
 
 10:16.782 --> 10:25.000
 just aids in our problem-solving toolbox, they end up serving as a way to rigorously define the idea of area in the context of smooth curved surfaces.
+
+10:26.000 --> 10:29.760
+This kind of reasoning is essentially calculus, just without any of the jargon.
+
+10:30.360 --> 10:39.646
+In fact, I think neat geometric arguments like this, which require no background in calculus to understand, can serve as a great way to tee things up for new calculus students,
+
+10:39.646 --> 10:47.560
+so that they have the core ideas already in their head before seeing the definitions which make them precise, rather than going the other way around.
+
+10:49.140 --> 10:58.840
+Alright, so as I said before, if you're the kind of person who's just itching to see a direct connection to these four circles, one nice way to do that is to unwrap those circles into triangles.
+
+10:59.620 --> 11:06.000
+If this is something you haven't seen before, I go into much more detail about why this works in the first video of the calculus series.
+
+11:06.660 --> 11:12.960
+The basic idea is to relate thin concentric rings of the circle with horizontal slices of this triangle.
+
+11:13.660 --> 11:24.000
+Because the circumference of each such ring increases linearly in proportion to the radius, always 2 pi times that radius, when you unwrap them all and line them up like this,
+
+11:24.691 --> 11:33.200
+their ends will form a straight line, as opposed to some other curved shape, which gives us a triangle with base 2 pi r, and height r.
+
+11:34.260 --> 11:41.920
+And four of these unwrapped circles fit perfectly into our rectangle, which is in some sense an unwrapped version of the sphere's surface.
+
+11:43.300 --> 11:50.689
+Now that's pretty satisfying, but you might nevertheless be wondering if there's some way to relate this sphere directly to a circle with the same radius,
+
+11:50.689 --> 11:53.520
+rather than going through this intermediary of a cylinder.
+
+11:54.240 --> 12:02.440
+I do have proof for you to this effect, leveraging a little trigonometry, though I have to admit I still think the comparison to the cylinder wins out on raw elegance.
+
+12:03.280 --> 12:10.368
+Now I'm a big believer that the best way to really learn math is to do problems for yourself, which is a bit hypocritical coming from a channel
+
+12:10.368 --> 12:18.000
+essentially consisting of lectures, so I'm going to try something a little different here, and present the proof as a heavily-guided sequence of exercises.
+
+12:18.820 --> 12:26.203
+Yes, I know that's less fun, and it means you have to pull out some paper to do a little work, but I guarantee you will get more out of it this way.

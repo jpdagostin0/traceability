@@ -114,6 +114,7 @@ function F.add_four_circles(scene, st)
     triangle.target:move_to(rect, i <= 2 and m.UP or m.DOWN)
   end
 
+  if st.revert_before_triangles then scene:revert_to_original_skipping_status() end
   scene:play(m.FadeIn(triangles))
   scene:remove(circles)
   scene:add(triangles:copy(), triangles, st.area_label)

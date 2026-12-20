@@ -19,29 +19,38 @@ U.CIRCLE_STYLE = { color = m.GREY_BROWN, stroke_width = 2 }
 U.RINGS = 50
 local SAMPLES = 24
 
---- The rings of a disc of `radius` centred on `center`, unwrapped by
---- `unwrap_factor`; ring k of `U.RINGS` has radius k/U.RINGS of it.
-function U.get_unwrapped_circle(radius, unwrap_factor, center, style)
+--- Ring `k` of `U.RINGS` (radius k/U.RINGS of `radius`) of a disc centred
+--- on `center`, unwrapped by `unwrap_factor`.
+function U.get_ring(radius, k, unwrap_factor, center, style)
   style = style or U.CIRCLE_STYLE
-  local rings = m.VGroup()
   local c = m.tovec(center or m.ORIGIN)
-  for k = 1, U.RINGS do
-    local r = radius * k / U.RINGS
-    local r_factor = 1 + 3 * (r / radius)
-    local alpha = math.min(math.max(unwrap_factor ^ r_factor, 0), 0.9999)
-    local angle = TAU * (1 - alpha)
-    local length = TAU * r
-    local arc_radius = angle > 0 and length / angle or 0
-    local pts = {}
-    -- Arc from -90 degrees, centred so its lowest point is r below `center`.
-    local ox, oy = c[1], c[2] - r + arc_radius
-    for i = 0, SAMPLES do
-      local a = -math.pi / 2 + angle * i / SAMPLES
-      pts[#pts + 1] = { ox + arc_radius * cos(a), oy + arc_radius * sin(a), c[3] }
-    end
-    rings:add(m.VMobject(pts, { color = style.color, stroke_width = style.stroke_width }))
+  local r = radius * k / U.RINGS
+  local r_factor = 1 + 3 * (r / radius)
+  local alpha = math.min(math.max(unwrap_factor ^ r_factor, 0), 0.9999)
+  local angle = TAU * (1 - alpha)
+  local length = TAU * r
+  local arc_radius = angle > 0 and length / angle or 0
+  local pts = {}
+  -- Arc from -90 degrees, centred so its lowest point is r below `center`.
+  local ox, oy = c[1], c[2] - r + arc_radius
+  for i = 0, SAMPLES do
+    local a = -math.pi / 2 + angle * i / SAMPLES
+    pts[#pts + 1] = { ox + arc_radius * cos(a), oy + arc_radius * sin(a), c[3] }
   end
+  return m.VMobject(pts, { color = style.color, stroke_width = style.stroke_width })
+end
+
+--- The rings of a disc of `radius` centred on `center`, unwrapped by
+--- `unwrap_factor` (manim's get_unwrapped_circle).
+function U.get_unwrapped_circle(radius, unwrap_factor, center, style)
+  local rings = m.VGroup()
+  for k = 1, U.RINGS do rings:add(U.get_ring(radius, k, unwrap_factor, center, style)) end
   return rings
+end
+
+--- The index of the ring at proportion `prop` (get_submob_from_prop).
+function U.ring_index(prop)
+  return math.min(math.floor(prop * U.RINGS), U.RINGS - 1) + 1
 end
 
 --- UnwrappedCircleLogic.get_submob_from_prop.
