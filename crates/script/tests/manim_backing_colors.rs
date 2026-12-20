@@ -43,3 +43,28 @@ fn matrix_columns_and_gradients_keep_entry_backings() {
     assert_eq!(logs[0], "true\ttrue");
     assert_eq!(logs[1], "true");
 }
+
+/// Indicate tints the mobject, not its backing; FocusOn is a spotlight
+/// that leaves the mobject alone and is gone afterwards (it used to be an
+/// Indicate in yellow, which turned backings into yellow blocks).
+#[test]
+fn indicate_and_focus_on_keep_backings_dark() {
+    let logs = run(r#"
+        local scene = m.Scene()
+        local t = m.Tex('=0', { color = m.YELLOW }):add_background_rectangle()
+        scene:add(t)
+        scene:play(m.FocusOn(t))
+        print(#scene.mobjects, scene.time)
+        local states = m.Indicate(t, { color = m.RED })
+        states:_begin(scene)
+        for _, s in ipairs(states:_states(1)) do
+            if s.source.backing then print('backing', s.fill_color[1], s.fill_color[2]) end
+        end
+        local text
+        for _, leaf in ipairs(t:family_leaves()) do if not leaf.backing then text = leaf end end
+        print(text.fill_color[1], text.fill_color[2])
+    "#);
+    assert_eq!(logs[0], "1\t1");
+    assert_eq!(logs[1], "backing\t0\t0");
+    assert_eq!(logs[2], "1\t1");
+}

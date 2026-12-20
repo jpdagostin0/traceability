@@ -2030,7 +2030,13 @@ function m.IncrementNumber(num_mob, opts) end
 m.OldTex = m.Tex
 m.OldTexText = m.TexText
 m.Rotating = m.Rotate
-m.FocusOn = m.Indicate
+
+---A translucent spotlight shrinking from the whole frame onto `focus` (manim's FocusOn); the mobject is untouched.
+---@param focus manim.Mobject|manim.Vec
+---@param opts? { opacity?: number, color?: manim.Color, run_time?: number }
+---@return manim.Animation
+function m.FocusOn(focus, opts) end
+
 m.WiggleOutThenIn = m.Indicate
 m.TransformMatchingShapes = m.ReplacementTransform
 

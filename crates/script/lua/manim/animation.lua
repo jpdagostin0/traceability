@@ -678,15 +678,32 @@ function Indicate:_states(alpha)
       for d = 0, 2 do pts[k + d] = c[d + 1] + (s.points[k + d] - c[d + 1]) * grow end
     end
     g.points = pts
-    if g.stroke_color then g.stroke_color = lerp_rgb(g.stroke_color, self.color, alpha) end
-    if g.fill_color then g.fill_color = lerp_rgb(g.fill_color, self.color, alpha) end
+    -- Backings keep their colour (manim's BackgroundRectangle ignores
+    -- colour changes); a yellow FocusOn turned "= 0"'s backing into a block.
+    local backing = s.source and s.source.backing
+    if g.stroke_color and not backing then g.stroke_color = lerp_rgb(g.stroke_color, self.color, alpha) end
+    if g.fill_color and not backing then g.fill_color = lerp_rgb(g.fill_color, self.color, alpha) end
     if g.radius then g.radius = g.radius * grow end
     out[#out + 1] = g
   end
   return out
 end
 
-M.FocusOn = M.Indicate
+--- manim's FocusOn: a translucent grey spotlight shrinking from the whole
+--- frame onto `focus` (a mobject or point); the mobject itself is untouched.
+--- `opts.opacity` (0.2), `opts.color` (GREY), `opts.run_time` (1 here; 2 in
+--- manim, kept at 1 so ported scenes keep their timing).
+function M.FocusOn(focus, opts)
+  opts = opts or {}
+  local point = type(focus) == 'table' and focus.get_center and focus:get_center() or I.tovec(focus)
+  local color = opts.color or M.GREY
+  local spot = M.Dot(M.ORIGIN, { radius = M.FRAME_WIDTH, color = color, fill_opacity = 0 })
+  spot.stroke_width = 0
+  local target = M.Dot(point, { radius = 1e-3, color = color, fill_opacity = opts.opacity or 0.2 })
+  target.stroke_width = 0
+  return M.Transform(spot, target, { run_time = opts.run_time or 1, remover = true })
+end
+
 M.WiggleOutThenIn = M.Indicate
 
 --- Lines flying out of a point and vanishing.
