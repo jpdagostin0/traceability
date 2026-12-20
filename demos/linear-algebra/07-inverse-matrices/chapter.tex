@@ -247,8 +247,9 @@ Check: $2(-2.5) + 2(0.5) = -4$ and $-2.5 + 3(0.5) = -1$.
 \begin{figure}
   \centering
   \pview[time=352, width=0.85]
-  \caption{Playing the transformation in reverse: the grid unwinds and the
-    yellow $\vec v$ is carried back to the solution $\vec x$.}
+  \caption{Solving $A\vec x = \vec v$ when $\det A \neq 0$: play the
+    transformation in reverse and follow the yellow $\vec v$ back, so
+    $\vec x = A^{-1}\vec v$.}
   \label{fig:reverse}
 \end{figure}
 
@@ -361,9 +362,9 @@ line, rather than anywhere on a whole plane.
 \begin{figure}
   \centering
   \pview[time=498, width=0.85]
-  \caption{Two $3 \times 3$ matrices with determinant zero: one squishes space
-    onto a plane, the other onto a line, which leaves far fewer reachable
-    vectors.}
+  \caption{A $3 \times 3$ matrix with determinant zero squishing space onto a
+    plane; the one before squished it onto a line, which leaves far fewer
+    reachable vectors.}
   \label{fig:lineplane}
 \end{figure}
 
@@ -471,8 +472,8 @@ and the whole plane $x + y = 0$ lands on the origin.
 \begin{figure}
   \centering
   \pview[time=694, width=0.85]
-  \caption{A rank-one matrix flattens space onto a line; a whole plane of
-    vectors lands on the origin.}
+  \caption{A rank-one matrix flattens all of space onto a line, so a whole
+    plane of vectors must land on the origin.}
   \label{fig:rank1}
 \end{figure}
 
