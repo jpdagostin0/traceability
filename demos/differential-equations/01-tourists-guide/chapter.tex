@@ -101,7 +101,7 @@ PDEs.
 \atsection{Gravitational acceleration}
 
 Near the Earth's surface gravity accelerates everything downward at
-$g \approx 9.8\ \mathrm{m/s^2}$: recorded once a second, the velocity of a
+$g \approx 9.8$~m/s$^2$: recorded once a second, the velocity of a
 thrown ball gains the same downward step of $9.8$~m/s each time. If $y(t)$ is
 the height, $\dot y$ is the vertical velocity and $\ddot y$ the vertical
 acceleration (Figure~\ref{fig:ball}), so
@@ -214,8 +214,8 @@ That is the normal situation, but not automatic.
 \begin{example}[Non-uniqueness]\label{ex:nonunique}
 The initial value problem $\dot x = 3x^{2/3}$, $x(0) = 0$ has the solution
 $x = 0$ and also $x = t^3$ (check: $\frac{d}{dt}t^3 = 3t^2 = 3(t^3)^{2/3}$).
-A ball balanced on the tip of such a ``landscape'' could stay or leave at any
-moment.
+So does $x = 0$ up to any time $c > 0$ followed by $x = (t - c)^3$: one
+initial condition, infinitely many futures.
 \end{example}
 
 \begin{example}[Blow-up]\label{ex:blowup}
@@ -229,11 +229,12 @@ at $x = 0$. The following theorem, whose proof (by successive approximation)
 is beyond this chapter, says that smoothness rules this out.
 
 \begin{theorem}[Existence and uniqueness]\label{thm:exist}
-Let $\vec F(t, \mathbf{x})$ have continuous first partial derivatives near
-$(t_0, \mathbf{x}_0)$. Then the system $\dot{\mathbf{x}} = \vec F(t,
-\mathbf{x})$ has exactly one solution with $\mathbf{x}(t_0) = \mathbf{x}_0$
-on some interval around $t_0$, and it continues for as long as it stays
-bounded.
+Let $\mathbf{F}(t, \mathbf{x})$ and its first partial derivatives be
+continuous on an open set containing $(t_0, \mathbf{x}_0)$. Then the system
+$\dot{\mathbf{x}} = \mathbf{F}(t, \mathbf{x})$ has exactly one solution with
+$\mathbf{x}(t_0) = \mathbf{x}_0$ on some interval around $t_0$. If
+$\mathbf{F}$ is continuously differentiable for all $t$ and $\mathbf{x}$,
+the solution can be continued for as long as it stays bounded.
 \end{theorem}
 
 \section{The pendulum}\label{sec:pendulum}
@@ -348,7 +349,7 @@ $\dot E = 2\dot d\ddot d + 2\omega^2d\dot d = 2\dot d(\ddot d + \omega^2d) =
 
 \begin{exercise}
 How long does a $2.5$~m pendulum take for one small swing back and forth
-($g = 9.8\ \mathrm{m/s^2}$)? How long must a pendulum be to have a period of
+($g = 9.8$~m/s$^2$)? How long must a pendulum be to have a period of
 exactly $2$~s?
 \begin{solution}
 $T_0 = 2\pi\sqrt{2.5/9.8} \approx 3.17$~s. For $T_0 = 2$,
@@ -492,7 +493,7 @@ $s_k = x^{(k-1)}$ for $x = s_1$, and the last one is the original equation.
 \end{proof}
 
 So every ODE, of any order, is a first-order system $\dot{\mathbf{s}} =
-\vec F(t, \mathbf{s})$, and Theorem~\ref{thm:exist} applies to all of them.
+\mathbf{F}(t, \mathbf{s})$, and Theorem~\ref{thm:exist} applies to all of them.
 
 \subsection{Following the field}\label{sec:follow}
 \atsection{Following the field}
@@ -577,8 +578,8 @@ conditions at once become questions about this flow.
 \atsection{Fixed points}
 
 \begin{definition}[Equilibrium, stability]\label{def:stable}
-An \emph{equilibrium} (fixed point) of $\dot{\mathbf{s}} = \vec F(\mathbf{s})$
-is a state $\mathbf{e}$ with $\vec F(\mathbf{e}) = \mathbf{0}$. It is
+An \emph{equilibrium} (fixed point) of $\dot{\mathbf{s}} = \mathbf{F}(\mathbf{s})$
+is a state $\mathbf{e}$ with $\mathbf{F}(\mathbf{e}) = \mathbf{0}$. It is
 \emph{stable} if solutions starting near it stay near it, \emph{asymptotically
 stable} if they moreover approach it, and \emph{unstable} otherwise.
 \end{definition}
@@ -614,7 +615,7 @@ $e^{-t}$; states along $(1, 1)$ fall away like $e^{t}$. A saddle: unstable.
 \section{A linear system: love}\label{sec:love}
 \atsection{A side step into love}
 
-Phase space is not only for physics. In a light-hearted column, Strogatz
+Phase space is not only for physics. In a light-hearted note, Strogatz
 modelled an inconsistent romance: let $x$ be your affection and $y$ theirs.
 Your affection grows when they seem interested and fades when they seem
 cold; they are drawn to you when you seem aloof and put off when you seem
@@ -651,9 +652,9 @@ If your partner's feelings also cool when they feel too strongly, their rule
 gains a term $-\mu y$: $\dot y = -bx - \mu y$. Then $\ddot x + \mu\dot x +
 ab\,x = 0$, the damped linear oscillator, and the cycle becomes an inward
 spiral towards mutual indifference; for $a = 0.5$, $b = 0.3$, $\mu = 0.2$
-the characteristic roots are $-0.1 \pm 0.374\,i$. Mechanics and romance, one
-equation with a sine and one without, have the same kind of phase portrait,
-and the methods learned for one transfer to the other.
+the characteristic roots are $-0.1 \pm 0.374\,i$. Near its resting state
+the damped pendulum has the same kind of phase portrait, so the methods
+learned for one transfer to the other.
 
 \section{Numerical solutions}\label{sec:euler}
 \atsection{How do you actually solve it?}
@@ -663,10 +664,10 @@ steps: from the current state, move for time $\Delta t$ along the arrow you
 are on (the true arrow, not the shortened one of a picture), and repeat.
 
 \begin{definition}[Euler's method]\label{def:euler}
-For $\dot{\mathbf{s}} = \vec F(\mathbf{s})$, $\mathbf{s}(0) = \mathbf{s}_0$,
+For $\dot{\mathbf{s}} = \mathbf{F}(\mathbf{s})$, $\mathbf{s}(0) = \mathbf{s}_0$,
 and a step $\Delta t > 0$, set
 \begin{equation}\label{eq:euler}
-  \mathbf{s}_{k+1} = \mathbf{s}_k + \Delta t\,\vec F(\mathbf{s}_k).
+  \mathbf{s}_{k+1} = \mathbf{s}_k + \Delta t\,\mathbf{F}(\mathbf{s}_k).
 \end{equation}
 Then $\mathbf{s}_k$ approximates $\mathbf{s}(k\,\Delta t)$.
 \end{definition}
@@ -837,12 +838,12 @@ simple laws, which can be studied.
     $x_0e^{kt}$; $\ddot x = -\omega^2x$ by $A\cos\omega t + B\sin\omega t$.
   \item The pendulum $\ddot\theta = -\mu\dot\theta - \frac{g}{L}\sin\theta$
     has no useful closed form; linearising gives the harmonic oscillator.
-  \item Any ODE is a first-order system $\dot{\mathbf{s}} = \vec F(\mathbf{s})$,
+  \item Any ODE is a first-order system $\dot{\mathbf{s}} = \mathbf{F}(\mathbf{s})$,
     a vector field on phase space whose trajectories are the solutions.
-    Equilibria are zeros of $\vec F$; their stability comes from the
+    Equilibria are zeros of $\mathbf{F}$; their stability comes from the
     eigenvalues of the linearisation.
   \item Euler's method $\mathbf{s}_{k+1} = \mathbf{s}_k + \Delta t\,
-    \vec F(\mathbf{s}_k)$ has local error $O(\Delta t^2)$ and global error
+    \mathbf{F}(\mathbf{s}_k)$ has local error $O(\Delta t^2)$ and global error
     $O(\Delta t)$.
   \item Chaotic systems magnify small differences exponentially.
 \end{itemize}
