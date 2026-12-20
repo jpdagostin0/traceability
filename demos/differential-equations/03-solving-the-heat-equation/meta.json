@@ -3,7 +3,7 @@
   "series": "differential-equations",
   "order": 3,
   "summary": "Cosine waves keep their shape under the heat equation and decay at the rate αk²; insulated ends select the frequencies nπ/L, and linearity lets sums of such waves solve the equation for other starting temperatures.",
-  "description": "Temperature graphs along a rod decay: cosine waves shrink in place, a sine bump flattens at insulated ends, two wave surfaces over position and time add up, and a step built from cosines smooths out.",
+  "description": "A port of 3Blue1Brown's video: the three constraints on a temperature function, sine waves that decay exponentially, why insulated ends force flat boundaries, and the cosine waves whose frequencies fit the rod.",
   "level": "intermediate",
   "sources": [
     {
@@ -36,7 +36,7 @@
     "url": "https://www.youtube.com/watch?v=ToIXSwZ1pJU"
   },
   "thumbnail": {
-    "time": 40
+    "time": 760
   },
   "narration": "video"
 }
