@@ -133,11 +133,11 @@ function A.show_coord_parallelogram(st, opts)
   scene:play(m.FadeIn(ip))
   scene:play(
     m.ShowCreationThenDestruction(m.SurroundingRectangle(basis_labels[non_index])),
-    C.removing(m.GrowArrow(basis_vectors[non_index]:copy()))
+    m.GrowArrow(basis_vectors[non_index]:copy(), { remover = true })
   )
   scene:play(
     m.ShowCreationThenDestruction(m.SurroundingRectangle(input_vect_label)),
-    C.removing(m.GrowArrow(input_vect_mob:copy()))
+    m.GrowArrow(input_vect_mob:copy(), { remover = true })
   )
   scene:wait()
   section(st, 'area', 'Area')
@@ -506,7 +506,7 @@ function A.solve_for_coord(st)
   scene:remove(replaced_column)
   local shown_column = replaced_column:copy()
   shown_column:set_opacity(1)
-  scene:play(C.removing(m.Transform(output_vect_label.elements:copy(), shown_column)))
+  scene:play(m.Transform(output_vect_label.elements:copy(), shown_column, { remover = true }))
   replaced_column:set_opacity(1)
   scene:add(replaced_column)
   scene:wait()

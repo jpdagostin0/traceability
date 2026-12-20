@@ -8,7 +8,7 @@ local C = require 'parts.common'
 
 return function(scene)
   scene:section('Not at all true', { source = 231 })
-  local rect = C.fade_rectangle(0.7)
+  local rect = m.FullScreenFadeRectangle()
   rect:set_z_index(200)
   local words = m.TexText('Not at all \\\\ True')
   words:set_color(m.RED)

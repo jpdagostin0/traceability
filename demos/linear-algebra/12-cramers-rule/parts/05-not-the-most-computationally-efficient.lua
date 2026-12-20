@@ -10,7 +10,7 @@ local C = require 'parts.common'
 return function(scene)
   scene:section('Not the most efficient', { source = 51 })
   scene:clear()
-  scene:add(C.fade_rectangle(0.7))
+  scene:add(m.FullScreenFadeRectangle())
   local words = m.TexText('Not the most \\\\ computationally efficient')
   words:set_color(m.RED)
   words:set_width(m.FRAME_WIDTH - 2 * m.MED_LARGE_BUFF)

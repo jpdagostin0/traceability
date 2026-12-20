@@ -143,25 +143,6 @@ function C.teacher_students(scene)
   return staging
 end
 
---- A rectangle filling the frame in black at `opacity` (manim's
---- FullScreenFadeRectangle), three frames tall for tall reader panes.
-function C.fade_rectangle(opacity)
-  local r = m.Rectangle({ width = 3 * m.FRAME_WIDTH, height = 3 * m.FRAME_HEIGHT, stroke_width = 0,
-    fill_color = m.BLACK, fill_opacity = opacity or 0.7 })
-  return r
-end
-
---- An animation of a copy of `mob` that leaves nothing behind (manim's
---- `remover=True`): the copy is taken out of the scene when the play ends.
-function C.removing(anim)
-  local finish = anim._finish
-  anim._finish = function(self, scene)
-    finish(self, scene)
-    scene:remove(self.mobject)
-  end
-  return anim
-end
-
 --- Plays `anims` (a list) with `opts`.
 function C.play(scene, anims, opts)
   local list = {}
