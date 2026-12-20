@@ -32,8 +32,17 @@ return function(scene)
     '{1 \\over \\sigma \\sqrt{2\\pi}} e^{-{1 \\over 2} \\left({x \\over \\sigma}\\right)^2}',
     '{1 \\over \\sigma \\sqrt{2\\pi}} e^{-{1 \\over 2} \\left({x - \\mu \\over \\sigma}\\right)^2}',
   }
+  -- tex_to_color_map would split sigma and mu out of a left/right pair,
+  -- typesetting unbalanced parts (a white error bar): colour those whole.
+  local hex = { ['\\mu'] = string.format('#%06X', m.PINK), ['\\sigma'] = string.format('#%06X', m.RED) }
   local formulas = {}
-  for i, t in ipairs(texs) do formulas[i] = m.Tex(t, kw) end
+  for i, t in ipairs(texs) do
+    if t:find('\\left', 1, true) then
+      formulas[i] = C.ctex(t, { font_size = kw.font_size }, hex)
+    else
+      formulas[i] = m.Tex(t, kw)
+    end
+  end
 
   local morty = m.Mortimer()
   morty:to_edge(m.DOWN):shift(3 * m.RIGHT)
