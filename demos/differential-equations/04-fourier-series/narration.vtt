@@ -362,3 +362,81 @@ as little arrows makes the idea of adding a lot of them together easier to visua
 
 14:12.500 --> 14:18.880
 Alright, armed with the function e to the i times t, let's write down a formula for each of these rotating vectors we're working with.
+
+14:19.280 --> 14:23.774
+For right now, think of each of them as starting pointing one unit to the right at the number 1.
+
+14:24.240 --> 14:33.420
+The easiest vector to describe is the constant one, which stays at the number 1, never moving, or if you prefer, it's quote-unquote rotating just at a frequency of 0.
+
+14:34.260 --> 14:40.380
+Then there will be the vector rotating one cycle every second, which we write as e to the 2 pi i times t.
+
+14:40.900 --> 14:47.600
+That 2 pi is there because as t goes from 0 to 1, it needs to cover a distance of 2 pi along the circle.
+
+14:48.860 --> 14:54.720
+Technically in what's being shown, it's actually one cycle every 10 seconds so things aren't too dizzying, I'm slowing everything down by a factor of 10.
+
+14:56.480 --> 15:02.900
+We also have a vector rotating at one cycle per second in the other direction, e to the negative 2 pi i times t.
+
+15:05.460 --> 15:17.900
+Similarly, the one going two rotations per second is e to the 2 times 2 pi i times t, where that 2 times 2 pi in the exponent describes how much distance is covered in one second.
+
+15:21.760 --> 15:29.960
+And we go on like this over all integers, both positive and negative, with a general formula of e to the n times 2 pi times i t.
+
+15:30.500 --> 15:37.151
+Notice, this makes it more consistent to write that constant vector as e to the 0 times 2 pi times i t, which feels like an awfully
+
+15:37.151 --> 15:40.780
+complicated way to write the number 1, but at least it fits the pattern.
+
+15:41.660 --> 15:48.060
+The control that we have, the set of knobs and dials we get to turn, is the initial size and direction of each of these numbers.
+
+15:48.640 --> 15:54.160
+The way we control that is by multiplying each one by some complex constant, which I'll call c sub n.
+
+15:55.040 --> 16:03.020
+For example, if we wanted the constant vector not to be at the number 1, but to have a length of 0.5, c sub 0 would be 0.5.
+
+16:03.700 --> 16:11.881
+If we wanted the vector rotating at 1 cycle per second to start off at an angle of 45 degrees, we'd multiply it by a complex number which has the effect
+
+16:11.881 --> 16:16.160
+of rotating it by that much, which you can write as e to the pi fourths times i.
+
+16:16.800 --> 16:22.960
+And if its initial length needed to be 0.3, then the coefficient c sub 1 would be 0.3 times that amount.
+
+16:23.920 --> 16:33.060
+Likewise, everyone in our infinite family of rotating vectors has some complex constant being multiplied into it, which determines its initial angle and its total magnitude.
+
+16:33.980 --> 16:47.221
+Our goal is to express any arbitrary function f of t, say this one that draws an eighth note as t goes from 0 to 1, as a sum of terms like this, so we need some way of picking out these constants
+
+16:47.221 --> 16:50.600
+one by one, given the data of the function itself.
+
+16:53.000 --> 16:55.700
+The easiest of these to find is the constant term.
+
+16:56.240 --> 16:59.640
+This term represents a sort of center of mass for the full drawing.
+
+17:00.160 --> 17:11.779
+If you were to sample a bunch of evenly spaced values for the input t as it ranges from 0 to 1, the average of all the outputs of the function for those samples would be the constant term c0.
+
+17:12.519 --> 17:20.400
+Or more accurately, as you consider finer and finer samples, the average of the outputs for these samples approaches c0 in the limit.
+
+17:21.160 --> 17:29.660
+What I'm describing, finer and finer sums of a function for samples of t from the input range, is an integral, an integral of f of t from 0 to 1.
+
+17:31.980 --> 17:41.870
+Normally, since I'm framing this all in terms of averages, you would divide the integral by the length of the input range, but that length is 1, so in this case, taking an integral and taking an
+
+17:41.870 --> 17:43.160
+average are the same thing.
