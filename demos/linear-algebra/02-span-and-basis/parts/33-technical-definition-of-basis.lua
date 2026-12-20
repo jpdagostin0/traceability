@@ -11,11 +11,14 @@ return function(scene)
   scene:clear()
   local title = m.TexText('Technical definition of basis:')
   title:to_edge(m.UP)
-  local definition = m.TexText('The', ' basis', ' of a vector space is a set of', ' linearly independent',
-    ' vectors that', ' span', ' the full space')
+  -- 2016 TexText wrapped at LaTeX's text width, after "linearly": set_width
+  -- scaled two lines, not one long line.
+  local definition = m.TexText('The', ' basis', ' of a vector space is a set of', ' linearly',
+    ' \\\\ independent', ' vectors that', ' span', ' the full space')
   definition[2]:set_color(m.BLUE)
   definition[4]:set_color(m.GREEN)
-  definition[6]:set_color(m.YELLOW)
+  definition[5]:set_color(m.GREEN)
+  definition[7]:set_color(m.YELLOW)
   definition:set_width(m.FRAME_WIDTH - 1)
   scene:add(title)
   scene:play(m.Write(definition))
