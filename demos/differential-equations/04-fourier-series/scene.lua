@@ -19,11 +19,13 @@ for _, part in ipairs({
   '00-complex-fourier-series-example', '01-fourier-of-fourier', '02-fourier-of-fourier-zoomed-in',
   '03-fourier-of-fourier-100x-zoom', '04-fourier-series-formula', '05-relation-to-other-videos',
   '06-why-would-you-care', '07-show-linearity', '08-combine-several-solutions', '09-fourier-gains-immortality',
-  '10-solve-for-waves-nothing-else', '11-cycle-through-many-linear-combinations',
+  '10-solve-for-waves-nothing-else', '11-cycle-through-many-linear-combinations', '12-step-function-example',
+  '13-which-waves-are-available', '14-alternate-boundary-conditions', '15-ask-question-of-graph',
+  '16-comment-on-fouriers-immortality', '17-hang-on-there',
 }) do
   require('parts.' .. part)(scene)
 end
 
-scene:sync(274)
+scene:sync(402)
 
 scene:install()

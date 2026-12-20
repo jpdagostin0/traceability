@@ -110,3 +110,60 @@ I think most normal people at this stage would say, well, I can solve the heat e
 
 04:29.721 --> 04:37.000
 a wave, or a sum of waves, but what a shame it is that most real world distributions don't at all look like that.
+
+04:37.800 --> 04:46.300
+I mean, for example, let's say you brought together two rods which were each at some uniform temperature, and you wanted to know what happens immediately after they come into contact.
+
+04:48.060 --> 04:57.900
+To make the number simple, let's say the temperature of the left rod is 1 degree, and the right rod is negative 1 degree, and that the total length, L, of the combined two rods is 1.
+
+04:57.900 --> 05:08.106
+What this means is our initial temperature distribution is a step function, which is so obviously different from a sine wave, or the sum of sine waves, don't you think?
+
+05:08.691 --> 05:13.805
+I mean, it's almost entirely flat, not wavy, and for god's sake it's even discontinuous!
+
+05:14.600 --> 05:17.700
+And yet Fourier thought to ask a question which seems absurd.
+
+05:18.300 --> 05:20.794
+How do you express this as a sum of sine waves?
+
+05:21.120 --> 05:25.340
+Even more boldly, how do you express any initial distribution as a sum of sine waves?
+
+05:25.800 --> 05:27.760
+And it's more constrained than just that!
+
+05:28.120 --> 05:36.458
+You have to restrict yourself to adding waves which satisfy a certain boundary condition, and as we saw last video, that means working with these cosine functions whose
+
+05:36.458 --> 05:40.000
+frequencies are all some whole number multiple of a given base frequency.
+
+05:40.920 --> 05:48.293
+And by the way, if you were working with some different boundary condition, say that the endpoints have to stay fixed, you'd have a different set of waves at
+
+05:48.293 --> 05:52.540
+your disposal to piece together, in this case replacing that cosine expression with a sine.
+
+05:53.560 --> 05:59.560
+It's strange how often progress in math looks more like asking a new question rather than simply answering old ones.
+
+06:00.240 --> 06:09.000
+Fourier really does have a kind of immortality now, with his name essentially synonymous with the idea of breaking down functions and patterns as combinations of simple oscillations.
+
+06:09.700 --> 06:16.940
+It's really hard to overstate just how important and far-reaching that idea turned out to be, well beyond anything Fourier himself could have imagined.
+
+06:17.600 --> 06:24.600
+And yet, the origin of all this is a piece of physics which, at first glance, has nothing to do with frequencies and oscillations.
+
+06:25.280 --> 06:29.300
+If nothing else, this should give you a hint about the general applicability of Fourier series.
+
+06:30.040 --> 06:37.084
+Now hang on, I hear some of you saying, none of these sums of sine waves that you're showing are actually the step function, they're all just approximations.
+
+06:37.544 --> 06:45.509
+And it's true, any finite sum of sine waves will never be perfectly flat, except for a constant function, nor will it be discontinuous.
