@@ -27,9 +27,9 @@
 In one variable, the derivative answers a single question: how fast does the
 output change as the input moves? A function of two variables has a whole
 circle of directions in which its input can move, and its graph may rise in
-some of them and fall in others. The simplest way to get a handle on this is
-to move one input at a time while the others are held still. The rates of
-change found this way are the \emph{partial derivatives}. This chapter
+some of them and fall in others. The simplest approach is to move one input at
+a time while the others are held still. The rates of change found this way
+are the \emph{partial derivatives}. This chapter
 defines them, shows how to compute them with the rules you already know,
 explains what they mean on a graph and without one, and uses them to build
 the tangent plane, the multivariable version of the tangent line.
@@ -38,9 +38,8 @@ Throughout, the running example is
 \begin{equation}\label{eq:video-f}
   f(x, y) = x^2 y + \sin y
 \end{equation}
-near the input $(-1, 1)$. It is a deliberately lopsided function: one term
-couples the inputs and the other depends on $y$ alone, so the two partial
-derivatives will look quite different.
+near the input $(-1, 1)$. One term couples the inputs and the other depends
+on $y$ alone, so the two partial derivatives look quite different.
 
 \section{Partial derivatives}\label{sec:define}
 \atsection{The partial derivative with respect to x}
@@ -71,9 +70,9 @@ directly above it is the point
   P &= \bigl(-1,\ 1,\ f(-1, 1)\bigr) = (-1,\ 1,\ 1 + \sin 1) \\
     &\approx (-1,\ 1,\ 1.84).
 \end{align*}
-(The scene draws heights at half scale so that the corners of the graph,
-where $|f|$ reaches about $5$, stay in view. That halves every slope seen on
-screen; the numbers in the text are the true ones.)
+(The figures draw heights at half scale so that the corners of the graph
+stay in view. That halves every slope seen on screen; the numbers in the
+text are the true ones.)
 
 \section{Computing partial derivatives}\label{sec:compute}
 \atsection{Treat y as a constant}
@@ -191,7 +190,7 @@ quotient
   \frac{f(-1 + h, 1) - f(-1, 1)}{h} &= \frac{(-1 + h)^2 - 1}{h} \\
   &= -2 + h.
 \end{align*}
-The scene's first step is $h = 0.9$, with secant slope $-1.1$; at $h = 0.25$
+The first step drawn is $h = 0.9$, with secant slope $-1.1$; at $h = 0.25$
 the slope is $-1.75$, at $h = 0.01$ it is $-1.99$. As $h\to 0$ the secant
 turns into the tangent line, of slope exactly $-2$: the algebra and the
 geometry agree.
@@ -233,7 +232,7 @@ along
 \end{equation}
 a straight line $z = y$ with a sine wave added, climbing steadily with small
 wiggles (Figure~\ref{fig:slice-x}). Its slope at $P$ is $\partial f/\partial
-y(-1, 1)$; the picture shows a tangent a little steeper than one-to-one.
+y(-1, 1)$; the tangent is a little steeper than one-to-one.
 
 \begin{figure}
   \centering
@@ -273,7 +272,7 @@ expression, as Proposition~\ref{prop:ordinary} says it must.
 \atsection{When there is no graph}
 
 ``The slope of a slice'' is the standard picture, and for two inputs and one
-output it is a good one. But many functions have no graph to slice: a
+output it is a good one. Many functions, however, have no graph to slice: a
 function with a vector output, or one with a hundred inputs, whose graph
 would need a hundred and one dimensions. Partial derivatives make perfect
 sense for both. The idea behind \eqref{eq:fx} and \eqref{eq:fy} is a ratio:
@@ -365,16 +364,21 @@ At $P$ the two tangent lines, one in each slicing plane, have direction
 vectors $(1, 0, f_x)$ and $(0, 1, f_y)$: a step in $x$ raises the height by
 $f_x$, a step in $y$ by $f_y$. Together they span a plane through $P$.
 
-\begin{definition}[Tangent plane, linearisation]\label{def:tangent}
+\begin{definition}[Tangent plane, linearization]\label{def:tangent}
 If $f$ has continuous partial derivatives near $(a, b)$, the \emph{tangent
 plane} to its graph at $(a, b, f(a, b))$ is
 \begin{equation}\label{eq:tangent-plane}
   z = f(a, b) + f_x(a, b)\,(x - a) + f_y(a, b)\,(y - b).
 \end{equation}
-The right side, $L(x, y)$, is the \emph{linearisation} (linear
-approximation) of $f$ at $(a, b)$; such $f$ are called
-\emph{differentiable}.
+The right side, $L(x, y)$, is the \emph{linearization} (linear
+approximation) of $f$ at $(a, b)$.
 \end{definition}
+
+A function is called \emph{differentiable} at $(a, b)$ when
+$f(x, y) - L(x, y)$ is small compared with the distance from $(x, y)$ to
+$(a, b)$. Continuous partial derivatives guarantee this; for functions with
+continuous second partials the error is even quadratic in the step, as the
+next example shows.
 
 \begin{example}\label{ex:video-plane}
 For \eqref{eq:video-f} at $(-1, 1)$,
@@ -403,7 +407,7 @@ saddle crosses its tangent plane along two lines.
 
 \pgproblem{saddle-flat}
 
-\begin{example}[Estimating with the linearisation]\label{ex:estimate}
+\begin{example}[Estimating with the linearization]\label{ex:estimate}
 Estimate $2.1 \cdot 0.9^2$ with $k(x, y) = xy^2$ at $(2, 1)$: $k = 2$,
 $k_x = y^2 = 1$, $k_y = 2xy = 4$, so
 $k(2.1, 0.9) \approx 2 + 1(0.1) + 4(-0.1) = 1.7$. The true value is $1.701$.
@@ -453,7 +457,8 @@ factor; the derivative is a number about $f$, not about the drawing.
     change in output to the small change in one input that caused it.
   \item Mixed partials agree when continuous: $f_{xy} = f_{yx}$.
   \item The tangent plane $z = f(a, b) + f_x(x - a) + f_y(y - b)$ approximates
-    a differentiable $f$ with an error quadratic in the step.
+    a differentiable $f$ with an error small compared with the step (quadratic
+    in it when the second partials are continuous).
 \end{itemize}
 
 \section*{Exercises}
@@ -498,7 +503,7 @@ $f_x = 3x^2 - 3y^2$, so $f_{xy} = -6y$; $f_y = -6xy + 4y^3$, so $f_{yx} =
 
 \begin{exercise}
 The temperature on a plate is $T(x, y)$, with $x$ east and $y$ north. At a
-point, $T_x = 3$ and $T_y = -2$ (degrees per metre). Estimate the change in
+point, $T_x = 3$ and $T_y = -2$ (degrees per meter). Estimate the change in
 temperature after moving $0.1$ m east and $0.2$ m north.
 \begin{solution}
 $\Delta T \approx T_x\,\Delta x + T_y\,\Delta y = 3(0.1) - 2(0.2) = -0.1$
@@ -553,7 +558,7 @@ $w_t = -e^{-t}\sin x$ and $w_{xx} = -e^{-t}\sin x$.
 
 \begin{exercise}
 Let $f(x, y) = \dfrac{xy}{x^2 + y^2}$ for $(x, y) \ne (0, 0)$ and $f(0, 0) =
-0$ (the function from the last exercises of Chapter~1). Show that
+0$ (the function from the Challenge exercises of Chapter~1). Show that
 $f_x(0, 0)$ and $f_y(0, 0)$ exist, but $f$ is not even continuous at the
 origin. Why does this not contradict Definition~\ref{def:tangent}?
 \begin{solution}
