@@ -61,7 +61,7 @@ function Keyed:at(t)
   if k.t1 and t < k.t1 then
     return self.lerp(k.v0, k.v1, k.rate_func((t - k.t0) / (k.t1 - k.t0))), k
   end
-  return k.v1 or k.v0, k
+  return k.v_end or k.v1 or k.v0, k
 end
 
 function Keyed:push(key)
@@ -82,7 +82,10 @@ end
 function Keyed:ramp(v, t0, run_time, rate_func)
   local from = self:at(t0)
   if run_time <= 0 or self.scene.skipping then return self:push({ t0 = t0, v0 = v }) end
-  self:push({ t0 = t0, v0 = from, v1 = v, t1 = t0 + run_time, rate_func = rate_func or I.smooth })
+  local rf = rate_func or I.smooth
+  -- A rate function ending elsewhere than 1 (there_and_back) ends there.
+  local v_end = math.abs(rf(1) - 1) > 1e-9 and self.lerp(from, v, rf(1)) or nil
+  self:push({ t0 = t0, v0 = from, v1 = v, t1 = t0 + run_time, rate_func = rf, v_end = v_end })
 end
 
 I.Keyed = keyed
@@ -460,8 +463,9 @@ function Vectors:animate_coefficients(list, opts)
   return marker(function(scene, run_time, rate_func)
     local from = vs.coefs:at(scene.time)
     if scene.skipping or run_time <= 0 then return vs.coefs:push({ t0 = scene.time, v0 = cs }) end
+    local v_end = math.abs(rate_func(1) - 1) > 1e-9 and lerp_coefs(from, cs, rate_func(1)) or nil
     vs.coefs:push({ t0 = scene.time, v0 = from, v1 = cs, t1 = scene.time + run_time, rate_func = rate_func,
-      morph = opts.morph })
+      morph = opts.morph, v_end = v_end })
   end, opts)
 end
 function Vectors:morph_to(list, opts)
