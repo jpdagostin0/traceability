@@ -21,12 +21,13 @@ scene:describe('A port of the video: a spring driven by a back-and-forth wind an
 for _, part in ipairs({
   '00-spring-in-the-wind', '01-title-card', '02-quick-recap', '03-recap-s-plane', '04-move-around-poles',
   '05-key-properties', '06-move-around-poles-dynamics', '07-translate-equation-and-invert',
-  '08-key-property-three',
+  '08-key-property-three', '09-derivative-formula', '10-damped-spring-equation',
+  '11-forced-oscillator-equation', '12-light-in-glass', '13-preview-strategy', '14-walk-through-equation-solution',
 }) do
   require('parts.' .. part)(scene)
 end
 
--- Ported so far up to 4:42.
-scene:sync(282)
+-- Ported so far up to 12:45.
+scene:sync(765)
 
 scene:install()

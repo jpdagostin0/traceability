@@ -34,5 +34,5 @@ return function(scene)
   scene:wait()
   scene:play(m.Write(deriv_prop[4]), morty:animate():change('raise_right_hand', deriv_prop[4]))
   scene:play(m.Blink(morty))
-  scene:wait()
+  scene:wait(2)
 end
