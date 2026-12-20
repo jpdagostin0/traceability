@@ -67,7 +67,7 @@ For the cubic \eqref{eq:f},
 \subsection{The picture: bending}\label{sec:bending}
 \atsection{Curving up}
 
-The quickest way to read the sign of $f''$ from a graph is from how it bends.
+The sign of $f''$ can be read from how a graph bends.
 Where the graph curves upwards like a cup, the slope increases from left to
 right, so $f'' > 0$; for the cubic that is $x > 4$, where the slope is still
 negative on $4 < x < 6.31$ but growing (Figure~\ref{fig:tangent}). Where the
@@ -165,7 +165,7 @@ Example~\ref{ex:x4}.
 \begin{example}[The cubic's hump and trough]\label{ex:cubic-extrema}
 For \eqref{eq:f}, $f'(x) = 0$ at $x = 4 \pm \frac{4}{\sqrt3}$, that is
 $x \approx 1.69$ and $x \approx 6.31$. There $f'' = 0.6x - 2.4 = \pm
-\frac{2.4}{\sqrt3} \approx \mp 1.39$ (negative at $1.69$, positive at
+\frac{2.4}{\sqrt3} \approx \pm 1.39$ (negative at $1.69$, positive at
 $6.31$): a local maximum, then a local minimum. The inflection point is where
 $f'' = 0$, at $x = 4$, midway between them, as for every cubic.
 \end{example}
@@ -205,8 +205,8 @@ Their difference, the change in how the function changes, is the
 \begin{equation}\label{eq:ddf}
   d(df) = df_2 - df_1 = f(x + 2\,dx) - 2f(x + dx) + f(x),
 \end{equation}
-written $d^2 f$. In the scene $f(x) = x^2$, $x = 2$ and $dx = 0.4$ (large
-enough to see): $df_1 = 2.4^2 - 2^2 = 1.76$, $df_2 = 2.8^2 - 2.4^2 = 2.08$
+written $d^2 f$. For $f(x) = x^2$, $x = 2$ and $dx = 0.4$ (large enough to
+see): $df_1 = 2.4^2 - 2^2 = 1.76$, $df_2 = 2.8^2 - 2.4^2 = 2.08$
 and $d(df) = 0.32$ (Figure~\ref{fig:steps}).
 
 \begin{figure}
@@ -245,7 +245,8 @@ If $f''$ is continuous near $x$, then
 \end{figure}
 
 For $f(x) = x^2$ the second difference is exactly $2h^2$ for every $x$ and
-$h$, so the quotient is exactly $2 = f''$; in the scene, $0.32/0.16 = 2$.
+$h$, so the quotient is exactly $2 = f''$; in Figure~\ref{fig:steps},
+$0.32/0.16 = 2$.
 
 \begin{exercise}
 For $f(x) = x^3$, compute the second difference
@@ -308,8 +309,8 @@ velocity $v = ds/dt$ and the second derivative is the \emph{acceleration},
 \begin{equation*}
   a(t) = \frac{dv}{dt} = \frac{d^2 s}{dt^2}.
 \end{equation*}
-In the scene a car starts at rest and stops at rest after ten seconds. With
-$u = t/10$, its position (in metres) is
+Consider a car that starts at rest and stops at rest after ten seconds. With
+$u = t/10$, let its position (in metres) be
 \begin{equation*}
   s(t) = 10\bigl(10u^3(1 - u)^2 + 5u^4(1 - u) + u^5\bigr),
 \end{equation*}
@@ -509,7 +510,7 @@ Explain with the second difference why $f'' > 0$ means that the midpoint of
 any short chord lies above the graph.
 \begin{solution}
 With the central form, $f(x + h) - 2f(x) + f(x - h) > 0$ for small $h$ when
-$f''(x) > 0$, i.e. $\frac12\bigl(f(x - h) + f(x + h)\bigr) > f(x)$: the
+$f''(x) > 0$, that is, $\frac12\bigl(f(x - h) + f(x + h)\bigr) > f(x)$: the
 midpoint of the chord from $x - h$ to $x + h$ is above the graph at $x$.
 \end{solution}
 \end{exercise}
