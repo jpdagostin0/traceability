@@ -9,15 +9,14 @@ local C = require 'parts.common'
 
 return function(scene)
   C.start(scene, 'More inputs', 463)
-  local three = C.tex({ 'T(', '{x}', ',', '{y}', ',', '{z}', ',', '{t}', ')' }, { font_size = 96, buff = 0.06 })
+  local three = C.tex({ 'T(', '{x},', '{y},', '{z},', '{t})' }, { font_size = 96, buff = 0.12 })
   three:to_edge(m.UP)
-  local one = C.tex({ 'T(', '{x}', ',', '{t}', ')' }, { font_size = 96, buff = 0.06 })
+  local one = C.tex({ 'T(', '{x},', '{t})' }, { font_size = 96, buff = 0.12 })
   one:to_edge(m.UP)
   scene:play(m.FadeInFromDown(three))
-  scene:play(m.LaggedStart(C.flash_around(three[2]), C.flash_around(three[4]), C.flash_around(three[6]),
+  scene:play(m.LaggedStart(C.flash_around(three[2]), C.flash_around(three[3]), C.flash_around(three[4]),
     { lag_ratio = 0.3 }))
   scene:wait()
   scene:play(m.ReplacementTransform(m.VGroup(three[1], three[2]), m.VGroup(one[1], one[2])),
-    m.ReplacementTransform(m.VGroup(three[7], three[8], three[9]), m.VGroup(one[3], one[4], one[5])),
-    m.FadeOut(m.VGroup(three[3], three[4], three[5], three[6]), { scale = 0 }))
+    m.ReplacementTransform(three[5], one[3]), m.FadeOut(m.VGroup(three[3], three[4]), { scale = 0 }))
 end

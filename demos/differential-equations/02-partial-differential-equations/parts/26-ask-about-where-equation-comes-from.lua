@@ -10,6 +10,7 @@ local C = require 'parts.common'
 return function(scene)
   C.start(scene, 'Where does it come from?', 475)
   local staging = m.TeacherStudents(scene)
+  scene:add(staging:get_pi_creatures())
   local teacher = staging:get_teacher()
   local equation = C.d1_equation()
   equation:move_to(staging:get_hold_up_spot(), m.DOWN)

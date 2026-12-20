@@ -25,6 +25,7 @@ return function(scene)
   local target = title:copy()
   local row = m.VGroup(heat, arrow1, physics, arrow2, target)
   row:arrange(m.RIGHT, m.MED_SMALL_BUFF)
+  row:set_width(math.min(row:get_width(), 13))
   row:to_edge(m.UP)
 
   local image = m.ImageMobject('Joseph Fourier', { height = 5 })

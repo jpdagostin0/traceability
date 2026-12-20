@@ -102,7 +102,7 @@ end
 
 function D.new(scene)
   local h = H.new({
-    kind = 'sines', alpha = 0.1, shift = m.LEFT * m.MED_SMALL_BUFF,
+    kind = 'sines', alpha = 0.1, shift = m.RIGHT * 0.3,
     freq_amplitude_pairs = { { 1, 0.5 }, { 2, 1 }, { 3, 0.5 }, { 4, 0.3 }, { 5, 0.3 }, { 7, 0.2 }, { 21, 0.1 } },
   })
   local st = { scene = scene, h = h, xs = {}, index = 3 }
@@ -315,7 +315,7 @@ function D.focus_on_three_points(st)
   -- The formula and its value.
   local formula = C.tex({ '\\Big(', '\\frac{T_1 + T_3}{2}', '-', 'T_2', '\\Big)' }, { buff = 0.1 })
   formula:to_corner(m.UR, m.MED_LARGE_BUFF)
-  formula:shift(m.LEFT * 1.7)
+  formula:shift(m.LEFT * 1.9)
   local brace = m.Brace(formula, m.DOWN)
   local diff_value = m.always_redraw(function()
     local y = st.ys()

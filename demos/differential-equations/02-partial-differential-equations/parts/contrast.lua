@@ -90,7 +90,7 @@ function T.show_changes_with_t(st, wait)
   local line = m.always_redraw(function() return tangent(f, alpha:get_value(), 2) end)
   local plane = m.Surface(function(t, z) local p = h:P(x0, z, t) return { p[1], p[2], p[3] } end,
     { u_range = { -1, 10 }, v_range = { -10, 100 }, resolution = { 1, 1 }, color = m.WHITE, opacity = 0.1 })
-  scene:move_camera({ theta = -20 * DEG, focus = st.focus + m.LEFT * 4, run_time = 1 })
+  scene:move_camera({ theta = -20 * DEG, zoom = 0.55, focus = st.focus + m.LEFT * 2, run_time = 1 })
   scene:play(m.Create(t_graph, { run_time = 1 }), m.FadeIn(plane, { run_time = 2 }), m.FadeIn(line),
     m.ChangeValue(alpha, 1, { run_time = 8 }))
   scene:begin_ambient_camera_rotation(-0.02)

@@ -12,6 +12,7 @@ local C = require 'parts.common'
 return function(scene)
   C.start(scene, 'Khan Academy videos', 915)
   local staging = m.TeacherStudents(scene)
+  scene:add(staging:get_pi_creatures())
   local teacher = staging:get_teacher()
   local screen = staging:get_screen()
   scene:add(screen)

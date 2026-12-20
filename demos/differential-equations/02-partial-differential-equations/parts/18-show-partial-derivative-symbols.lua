@@ -64,7 +64,7 @@ return function(scene)
     words[i] = w
   end
   local group = m.VGroup(delx, delt, pd_words)
-  local shifted = group:copy():shift(m.DOWN)
+  local shifted = group:copy():shift(m.DOWN * 1.6)
   local rect_t = m.SurroundingRectangle(shifted[2].num, { buff = m.SMALL_BUFF, stroke_width = 2, color = m.YELLOW })
   local rect_x = m.SurroundingRectangle(shifted[1].num, { buff = m.SMALL_BUFF, stroke_width = 2, color = m.GREEN })
   scene:play(m.Write(words[2]), m.Transform(group, shifted), m.Create(rect_t))

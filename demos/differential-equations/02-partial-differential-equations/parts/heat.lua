@@ -79,6 +79,16 @@ end
 
 -- Temperatures -------------------------------------------------------------
 
+--- The decay rate of the sine wave of frequency `f`: temp_func's own
+--- alpha f^2 (`decay = 'formula'`, TalkThrough1DHeatGraph's surface), or the
+--- heat equation's alpha (2 pi f / 10)^2, which manim's numerically stepped
+--- graphs follow (the default).
+function H:rate(f)
+  if self.decay == 'formula' then return self.alpha * f * f end
+  local w = 2 * PI * f / 10
+  return self.alpha * w * w
+end
+
 function H:T(x, t)
   t = t or 0
   if self.kind == 'step' then
@@ -98,7 +108,7 @@ function H:T(x, t)
   end
   local nx, s = 2 * PI * x / 10, 0
   for _, fa in ipairs(self.freq_amplitude_pairs) do
-    s = s + fa[2] * sin(fa[1] * nx) * exp(-(self.alpha * fa[1] ^ 2) * t)
+    s = s + fa[2] * sin(fa[1] * nx) * exp(-self:rate(fa[1]) * t)
   end
   return 50 + 20 * s
 end
@@ -119,7 +129,7 @@ function H:d2T(x, t)
   local k0, nx, s = 2 * PI / 10, 2 * PI * x / 10, 0
   for _, fa in ipairs(self.freq_amplitude_pairs) do
     local w = fa[1] * k0
-    s = s - w * w * fa[2] * sin(fa[1] * nx) * exp(-(self.alpha * fa[1] ^ 2) * t)
+    s = s - w * w * fa[2] * sin(fa[1] * nx) * exp(-self:rate(fa[1]) * t)
   end
   return 20 * s
 end

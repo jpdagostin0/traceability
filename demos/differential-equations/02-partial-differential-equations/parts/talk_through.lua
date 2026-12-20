@@ -23,7 +23,7 @@ T.FRONT = { phi = 90 * DEG, theta = -90 * DEG, zoom = 1, focus = m.ORIGIN }
 
 function T.setup(scene)
   local h = H.new({
-    kind = 'sines', alpha = 0.1, three_d = true,
+    kind = 'sines', alpha = 0.1, three_d = true, decay = 'formula',
     freq_amplitude_pairs = { { 1, 0.5 }, { 2, 1 }, { 3, 0.5 }, { 4, 0.3 }, { 5, 0.3 }, { 7, 0.2 } },
   })
   local st = { h = h, scene = scene }

@@ -19,8 +19,6 @@ end
 
 return function(scene)
   C.start(scene, 'The tour, part two', 0)
-  local backdrop = m.Rectangle({ width = 60, height = 40, fill_color = m.GREY_E, fill_opacity = 1, stroke_width = 0 })
-  backdrop:set_z_index(-20)
   local title = m.TexText('A Tourist\'s Guide \\\\to Differential\\\\Equations', { font_size = 72 })
   title:to_corner(m.UR)
 
@@ -47,7 +45,7 @@ return function(scene)
   ode[1]:set_color(m.BLUE)
   pde[1]:set_color(m.YELLOW)
 
-  scene:add(backdrop, title, line, thumbnails, dots, ode)
+  scene:add(title, line, thumbnails, dots, ode)
   local zoom = 8 / (1.3 * thumbnails[1]:get_height())
   scene:move_camera({ zoom = zoom, focus = thumbnails[1]:get_center(), run_time = 1 })
   scene:move_camera({ zoom = 1, focus = m.ORIGIN, run_time = 3 })

@@ -37,7 +37,7 @@ function P.cells_up_to(p, count, time)
   local left, top = p.center[1] - h / 2, p.center[2] + h / 2
   local g = m.VGroup()
   local function rect(x0, x1, y0, y1, res)
-    local s = m.Surface(function(u, v) return { u, v, 0 } end,
+    local s = m.Surface(function(u, v) return { u, v, 0.01 } end,
       { u_range = { x0, x1 }, v_range = { y0, y1 }, resolution = res, opacity = 1 })
     s:set_color_by_function(function(q) return C.temperature_to_color(P.temp(p, q, time)) end)
     g:add(s)

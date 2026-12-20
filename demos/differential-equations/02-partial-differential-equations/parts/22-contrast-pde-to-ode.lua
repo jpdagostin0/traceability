@@ -11,6 +11,7 @@ local C = require 'parts.common'
 return function(scene)
   C.start(scene, 'Partial is not tamer', 444)
   local staging = m.TeacherStudents(scene)
+  scene:add(staging:get_pi_creatures())
   local teacher, students = staging:get_teacher(), staging:get_students()
   local student = students[3]
   local function words(first, color)

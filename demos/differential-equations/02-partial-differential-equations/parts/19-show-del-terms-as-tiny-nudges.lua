@@ -64,12 +64,12 @@ return function(scene)
 
   -- show_del_t: along the temperature of the point x = 0.75 through time.
   local x0 = 0.75
-  scene:move_camera({ phi = 80 * DEG, theta = -10 * DEG, focus = st.focus + m.LEFT * 4, run_time = 2 })
+  scene:move_camera({ phi = 80 * DEG, theta = -10 * DEG, zoom = 0.55, focus = st.focus + m.LEFT * 2, run_time = 2 })
   nudge(scene, st, function(t) return h:P(x0, h:T(x0, t), t) end, 1, 1, 2, 't', m.YELLOW,
     { m.IN * 0.35, m.RIGHT * 0.1 + m.UP * 0.4 })
 
   -- show_del_x: along the graph at time 0.
-  scene:move_camera({ phi = 80 * DEG, theta = -90 * DEG, focus = st.focus, run_time = 2 })
+  scene:move_camera({ phi = 80 * DEG, theta = -90 * DEG, zoom = 0.7, focus = st.focus, run_time = 2 })
   nudge(scene, st, function(x) return h:P(x, h:T(x, 0), 0) end, 3, 0.5, 1, 'x', m.GREEN,
     { m.IN * 0.35, m.RIGHT * 0.45 })
 end

@@ -14,6 +14,7 @@ return function(scene)
   for i, mob in ipairs(scene.mobjects) do saved[i] = mob end
   scene:clear()
   local staging = m.TeacherStudents(scene)
+  scene:add(staging:get_pi_creatures())
   staging:student_says('Why?', { index = 2 })
   staging:teacher_says('One step closer\\\\to derivatives')
   staging:play_student_changes({ 'thinking', 'thinking', 'thinking' }, { look_at = m.vec(-4, 2, 0) })
