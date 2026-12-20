@@ -11,7 +11,7 @@ local C = require 'parts.common'
 return function(scene)
   scene:section('Integrating numerically', { source = 1278 })
   scene:clear()
-  local LP = m.interpolate_color(m.PINK, m.WHITE, 0.25)
+  local LP = string.format('#%06X', m.interpolate_color(m.PINK, m.WHITE, 0.25))
   local function c(s) return '{\\textcolor{' .. LP .. '}{' .. s .. '}}' end
   local n = '{\\textcolor{' .. C.YELLOW .. '}{n}}'
   local title = m.TexText('Integrate numerically'):scale(1.5):to_edge(m.UP)

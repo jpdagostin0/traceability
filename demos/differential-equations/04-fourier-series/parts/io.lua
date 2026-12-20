@@ -11,7 +11,7 @@ local floor = math.floor
 
 local IO = {}
 
-local PINK = m.interpolate_color(m.PINK, m.PINK, 0)
+local PINK = string.format('#%06X', m.PINK)
 IO.PINK = PINK
 
 --- `get_complex_plane`: unit 2, with coordinates and a "Complex plane" label.

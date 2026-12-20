@@ -80,7 +80,7 @@ return function(scene)
     return m.VGroup(g1, g2)
   end)
   local circle = m.Circle({ radius = 2, color = m.GREY_BROWN, stroke_width = 1 }):move_to(plane:n2p(0))
-  local BL = m.interpolate_color(m.BLUE, m.BLUE, 0)
+  local BL = string.format('#%06X', m.BLUE)
   local formula = m.Tex('2\\cos(x) =', '{\\textcolor{' .. BL .. '}{e^{ix}}}', '+',
     '{\\textcolor{' .. v2color .. '}{e^{-ix}}}')
   formula:next_to(m.ORIGIN, m.UP, 0.75)

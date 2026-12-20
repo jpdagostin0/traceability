@@ -10,7 +10,7 @@ local C = require 'parts.common'
 return function(scene)
   scene:section('Challenges', { source = 1386 })
   scene:clear()
-  local LP = m.interpolate_color(m.PINK, m.WHITE, 0.25)
+  local LP = string.format('#%06X', m.interpolate_color(m.PINK, m.WHITE, 0.25))
   local t, dt, n = '{\\textcolor{' .. LP .. '}{t}}', '{\\textcolor{' .. LP .. '}{dt}}', '{\\textcolor{' .. C.YELLOW .. '}{n}}'
   local cn = m.Tex('c_' .. n .. ' = \\int_0^1 \\text{step}(' .. t .. ') e^{-' .. n .. '\\cdot 2\\pi i ' .. t .. '}' .. dt,
     { display = true })

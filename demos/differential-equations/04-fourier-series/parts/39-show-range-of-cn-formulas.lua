@@ -10,7 +10,7 @@ local C = require 'parts.common'
 return function(scene)
   scene:section('One integral per n', { source = 1236 })
   scene:clear()
-  local LP = m.interpolate_color(m.PINK, m.WHITE, 0.25)
+  local LP = string.format('#%06X', m.interpolate_color(m.PINK, m.WHITE, 0.25))
   local formulas = m.VGroup()
   for _, n in ipairs({ -50, false, -1, 0, 1, false, 50 }) do
     if n == false then
