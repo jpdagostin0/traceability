@@ -81,8 +81,9 @@ function C.title_and_screen(scene, text, opts)
   if opts.width then title:set_width(opts.width) end
   if opts.height then title:set_height(opts.height) end
   title:to_edge(m.UP, opts.buff)
-  local rect = m.Rectangle({ width = 16, height = 9, color = m.BLUE })
-  rect:set_height(6)
+  -- The video plays the named chapter in the screen: a title card for it.
+  local rect = m.Screen({ height = 6, color = m.BLUE, title = opts.card, subtitle = 'Essence of linear algebra',
+    content = opts.content })
   rect:next_to(title, m.DOWN)
   scene:add(title)
   scene:play(m.Create(rect))

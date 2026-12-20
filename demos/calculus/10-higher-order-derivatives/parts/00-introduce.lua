@@ -25,7 +25,15 @@ return function(scene)
   local second_deriv = derivs[1]
   second_deriv:save_state()
   local card_dot = m.Dot(m.ORIGIN, { radius = m.SMALL_BUFF })
-  local screen_rect = m.ScreenRectangle({ height = 4 })
+  -- The Taylor series video in the screen: its sin(x) near x = 0 (a still).
+  local screen_rect = m.Screen({ height = 4, content = function()
+    local axes = m.Axes({ x_range = { -7, 7, 1 }, y_range = { -2, 2, 1 }, width = 6.4, height = 2.6 })
+    local graph = axes:plot(math.sin, { color = m.BLUE })
+    local near = m.Tex('\\text{Near } x = 0', { font_size = 24 })
+    local approx = m.Tex('\\sin(x) \\approx x', { font_size = 24, color = m.BLUE })
+    m.VGroup(near, approx):arrange(m.DOWN, 0.15):next_to(axes:c2p(2.5, 2), m.DR, 0)
+    return m.VGroup(axes, graph, near, approx)
+  end })
   screen_rect:move_to(m.UP * 3, m.UP)
 
   scene:wait(3)
