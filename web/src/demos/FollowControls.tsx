@@ -5,7 +5,7 @@ export function FollowButton({ following, onResume }: { following: boolean; onRe
   return (
     <div className="demos-follow-dock">
       {!following && (
-        <button type="button" className="btn demos-follow" onClick={onResume} data-testid="demo-follow">
+        <button type="button" className="btn btn-primary demos-follow" onClick={onResume} data-testid="demo-follow">
           <i className="bi bi-arrow-down-circle" aria-hidden /> Follow video
         </button>
       )}

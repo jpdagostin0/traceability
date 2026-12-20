@@ -21,15 +21,16 @@
   height: var(--control-h-sm);
 }
 
+/* Filled with the text green: its label on it keeps 4.5:1 in both themes. */
 .btn-primary {
   --bs-btn-color: var(--mk-background);
-  --bs-btn-bg: var(--mk-green);
-  --bs-btn-border-color: var(--mk-green);
+  --bs-btn-bg: var(--mk-green-text);
+  --bs-btn-border-color: var(--mk-green-text);
   --bs-btn-hover-color: var(--mk-background);
-  --bs-btn-hover-bg: color-mix(in srgb, var(--mk-green) 86%, var(--mk-foreground));
+  --bs-btn-hover-bg: color-mix(in srgb, var(--mk-green-text) 86%, var(--mk-foreground));
   --bs-btn-hover-border-color: var(--bs-btn-hover-bg);
   --bs-btn-active-color: var(--mk-background);
-  --bs-btn-active-bg: color-mix(in srgb, var(--mk-green) 74%, var(--mk-foreground));
+  --bs-btn-active-bg: color-mix(in srgb, var(--mk-green-text) 74%, var(--mk-foreground));
   --bs-btn-active-border-color: var(--bs-btn-active-bg);
   --bs-btn-disabled-color: var(--mk-background);
   --bs-btn-disabled-bg: var(--mk-comment);
