@@ -1,5 +1,7 @@
 % Adapted from 3Blue1Brown's "Differential equations, a tourist's guide |
-% DE1". CC BY-NC-SA 4.0, see demos/LICENSE.
+% DE1" (scenes in _2019/diffyq/part1/ of github.com/3b1b/videos). The scene
+% (parts/) is a port of the video's scenes and narration.vtt is the video's
+% captions retimed onto it. CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -18,7 +20,8 @@ is easy to write down and has no solution in elementary functions, which is
 the typical situation. We will understand it anyway: by packing everything
 the equation needs into a \emph{state}, reading the equation as a vector
 field on the space of states, and following that field in small steps on a
-computer.
+computer. The scene beside the text is the video's tour, narrated with its
+own words.
 \end{abstract}
 
 \section{Equations of change}\label{sec:change}
@@ -54,10 +57,10 @@ reaches $e^{3} \approx 20.09$ at $t = 6$, far above the picture.
 
 \begin{figure}
   \centering
-  \pview[time=8.5, width=0.8]
-  \caption{The slope field of $\dot x = 0.5\,x$ and solutions starting at
-    $x_0 = \pm 0.2, \pm 0.6, \pm 1.5, \pm 3$; the one through $x_0 = 1$ is
-    highlighted. The line $x = 0$ is a solution too: an equilibrium.}
+  \pview[time=617, width=0.8]
+  \caption{From the scene: $\dot x = kx$, its solution $x_0 e^{kt}$ and the
+    graph that gives understanding, beside the series that gives
+    computation.}
   \label{fig:slopes}
 \end{figure}
 
@@ -79,21 +82,21 @@ oscillations $\theta(t) = \theta_0\cos\bigl(\sqrt{g/L}\,t\bigr)$ with period
 \begin{equation}\label{eq:period}
   T_0 = 2\pi\sqrt{L/g} .
 \end{equation}
-The scene takes $g/L = 4$, so $T_0 = \pi \approx 3.142$ seconds, and
-releases three frictionless pendulums at rest from $20^\circ$, $90^\circ$
-and $160^\circ$ (Figure~\ref{fig:swings}). Their true periods are about
-$3.166$, $3.708$ and $6.307$ seconds: the small-angle period is accurate to
-$1\%$ at $20^\circ$ and off by a factor of two at $160^\circ$, where the
-bob lingers near the top. The pale red curve is the small-angle formula for
-the $160^\circ$ pendulum: by the time the real bob has swung across once,
-the formula has swung across and back.
+Take $g/L = 4$, so $T_0 = \pi \approx 3.142$ seconds, and release three
+frictionless pendulums at rest from $20^\circ$, $90^\circ$ and
+$160^\circ$. Their true periods are about $3.166$, $3.708$ and $6.307$
+seconds: the small-angle period is accurate to $1\%$ at $20^\circ$ and off
+by a factor of two at $160^\circ$, where the bob lingers near the top. The
+scene shows the same drift (Figure~\ref{fig:swings}): released from
+$175^\circ$, the real angle falls behind the dashed small-angle cosine at
+once.
 
 \begin{figure}
   \centering
-  \pview[time=24, width=0.8]
-  \caption{Three undamped pendulums ($g/L = 4$) and their angles $\theta(t)$
-    over 12 seconds. The pale curve $\theta_0\cos(2t)$ is the small-angle
-    prediction for $\theta_0 = 160^\circ$.}
+  \pview[time=417, width=0.8]
+  \caption{An undamped pendulum released from $175^\circ$ and its angle
+    $\theta(t)$ (green) against the small-angle prediction
+    $\theta_0\cos(\sqrt{g/L}\,t)$ (dashed).}
   \label{fig:swings}
 \end{figure}
 
@@ -129,7 +132,7 @@ $(x, y)$ as its phase space; its solutions run around the ellipses
 $b\,x^2 + a\,y^2 = \text{const}$, an endless cycle.
 
 In the pendulum's phase plane (Figure~\ref{fig:loops}), the three motions
-of Figure~\ref{fig:swings} become closed loops: each state returns to
+released from rest become closed loops: each state returns to
 itself after one period. Without friction the energy
 $E = \tfrac12\omega^2 + \tfrac{g}{L}(1 - \cos\theta)$ is constant along a
 solution, so the loops are level curves of $E$. The fastest point of the
@@ -139,10 +142,10 @@ $(1, -4)$: the angle increases while gravity brakes the swing.
 
 \begin{figure}
   \centering
-  \pview[time=33.8, width=0.8]
-  \caption{The frictionless pendulum's phase plane: the three motions of
-    Figure~\ref{fig:swings} as closed loops, and the vector field
-    \eqref{eq:system} with $\mu = 0$, coloured by length.}
+  \pview[time=902, width=0.8]
+  \caption{The pendulum's phase plane in the scene: the state picture in
+    the corner, the vector field \eqref{eq:system} coloured by length (drawn
+    shortened), and the state's own arrow.}
   \label{fig:loops}
 \end{figure}
 
@@ -160,10 +163,9 @@ like $e^{-0.3 t}$.
 
 \begin{figure}
   \centering
-  \pview[time=42, width=0.8]
-  \caption{With friction $\mu = 0.6$ the field turns inward and the same
-    three releases spiral into the resting state $(0, 0)$. The frictionless
-    loops are left faintly for comparison.}
+  \pview[time=1026, width=0.8]
+  \caption{With the friction $\mu$ raised to $0.9$ the field turns inward
+    and the flow spirals into the resting states quickly.}
   \label{fig:spirals}
 \end{figure}
 
@@ -198,17 +200,18 @@ continuous derivatives, the error of Euler's method at a fixed time $T$ is
 at most $C\,\Delta t$ for a constant $C$ depending on $\vec F$, $T$ and the
 start. Halving the step roughly halves the error.
 
-The end of the scene shrinks $\Delta t$ from $0.3$ to $0.01$; the polygon
-collapses onto the true spiral. Practical solvers, such as the
+The scene follows the video's choice, $\Delta t = 0.5$ from
+$(\pi/3, 0)$, which is far too coarse, then shrinks $\Delta t$ to $0.01$;
+the polygon collapses onto the true spiral. Practical solvers, such as the
 fourth-order Runge--Kutta method that computed the white curve, sample the
 field several times per step and have errors like $C\,\Delta t^4$.
 
 \begin{figure}
   \centering
-  \pview[time=49.5, width=0.8]
-  \caption{Euler's method with $\Delta t = 0.3$ (yellow, one dot per step)
-    against the true solution (white) from $(2, 0)$. Later the scene
-    shrinks $\Delta t$ to $0.01$.}
+  \pview[time=1469, width=0.8]
+  \caption{Euler's method in the scene: steps of $\Delta t = 0.5$ along the
+    field from $(\pi/3, 0)$, each a field arrow at its true length. Later
+    the scene shrinks $\Delta t$ to $0.01$.}
   \label{fig:euler}
 \end{figure}
 

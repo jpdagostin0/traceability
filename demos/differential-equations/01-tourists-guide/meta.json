@@ -3,7 +3,7 @@
   "series": "differential-equations",
   "order": 1,
   "summary": "Equations that describe change: slope fields, the pendulum, phase space and its vector field, and Euler's method for the many equations no formula solves.",
-  "description": "A slope field fills with exponential curves; three pendulums swing above their angle graphs; their motions become loops and then spirals in a plane of arrows; a yellow polygon of Euler steps closes in on the true path.",
+  "description": "A ball thrown upward, a pendulum and its angle, a grid of pendulums collapsing into a plane of states, the pendulum's vector field and flow, a love story with the same portrait, and Euler steps as a Python loop.",
   "level": "introductory",
   "sources": [
     {
@@ -21,6 +21,10 @@
     {
       "file": "_2019/diffyq/part1/wordy_scenes.py",
       "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part1/wordy_scenes.py"
+    },
+    {
+      "file": "_2019/diffyq/part1/pi_scenes.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part1/pi_scenes.py"
     }
   ],
   "video": {
@@ -28,7 +32,7 @@
     "url": "https://www.youtube.com/watch?v=p_di4Zn4wz4"
   },
   "thumbnail": {
-    "time": 40
+    "time": 976
   },
   "narration": "video"
 }
