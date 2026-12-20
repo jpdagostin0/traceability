@@ -40,11 +40,13 @@ fn tex_text_keeps_text_macros() {
         print(plain.text)
         local parts = m.TexText('Det is', '\\textcolor{red}{negative}', { arg_separator = ' ' })
         print(parts[2].text:find('\\textcolor{red}{negative}', 1, true) ~= nil)
+        print(m.TexText('\\textcolor{#58C4DD}{O}DEs {\\color{#FF0000} x}').text)
     "#);
     assert_eq!(logs[0], "true\ttrue");
     assert_eq!(logs[1], "true\ttrue");
     assert_eq!(logs[2], "$\\text{a $\\backslash$foo b}$");
     assert_eq!(logs[3], "true");
+    assert_eq!(logs[4], "$\\text{\\textcolor{#58C4DD}{O}DEs \\{\\color{#FF0000} x\\}}$");
 }
 
 #[test]

@@ -83,6 +83,14 @@ local function escape_text(s, macros)
       out[#out + 1] = '\\' .. name
       i = i + 1 + #name
       after = true
+      -- A colour argument (`{#58C4DD}`, `{red}`) is a name, not text: its
+      -- `#` would otherwise turn into a literal `\#` and the colour fail.
+      local color = (name == 'textcolor' or name == 'color') and s:match('^%b{}', i)
+      if color then
+        out[#out + 1] = color
+        i = i + #color
+        after = name == 'textcolor' and s:sub(i, i) == '{'
+      end
     elseif name and TEXT_SYMBOLS[name] then
       out[#out + 1] = TEXT_SYMBOLS[name]
       i = i + 1 + #name
