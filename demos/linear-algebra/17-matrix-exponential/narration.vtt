@@ -1,25 +1,184 @@
 WEBVTT
 
-00:00.300 --> 00:02.500
-Here, v prime equals A v.
+00:00.000 --> 00:08.900
+Let me pull out an old differential equations textbook that I learned from in college, and let's turn to this funny little exercise in here that asks the reader to
 
-00:02.600 --> 00:05.200
-Velocity, in pink, is perpendicular to position.
+00:08.900 --> 00:17.200
+compute 'E' to the power 'A' 't', where 'A' we're told is going to be a matrix, and the insinuation seems to be that the results will also be a matrix.
 
-00:05.300 --> 00:08.400
-So every point moves in a circle.
+00:18.460 --> 00:21.398
+It then offers several examples for what you might plug in for 'A'.
 
-00:08.600 --> 00:12.400
-The solution, e to the A t, rotates by t.
+00:22.240 --> 00:29.386
+Now, take it out of context, putting a matrix into an exponent like this probably seems like total nonsense, but what it refers to is an extremely
 
-00:12.700 --> 00:15.000
-Now give A a small shrink.
+00:29.386 --> 00:33.000
+beautiful operation, and the reason it shows up in this book is that it's useful!
 
-00:15.100 --> 00:18.000
-Points still circle, but drift inward.
+00:33.880 --> 00:37.080
+It's used to solve a very important class of differential equations.
 
-00:18.200 --> 00:22.000
-A rotation, scaled by e to the minus t over four.
+00:37.800 --> 00:44.000
+In turn, given that the universe is often written in the language of differential equations, you see this pop up in physics all the time too,
 
-00:22.200 --> 00:24.600
-Every orbit spirals into the origin.
+00:44.522 --> 00:48.860
+especially in quantum mechanics, where matrix exponents are littered throughout the place.
+
+00:49.140 --> 00:50.800
+They play a particularly prominent role.
+
+00:51.240 --> 00:59.480
+This has a lot to do with Schrodinger's equation, which we'll touch on a bit later, and it may also help in understanding your romantic relationships, but again, all in due time.
+
+01:05.420 --> 01:15.274
+A big part of the reason I want to cover this topic is that there is an extremely nice way to visualize what matrix exponents are actually doing using flow that not a lot of people seem to talk about,
+
+01:15.274 --> 01:23.600
+but for the bulk of this chapter, let's start by laying out what exactly the operation is, and see if we can get a feel for what kinds of problems it helps us to solve.
+
+01:24.060 --> 01:30.280
+The first thing you should know is that this is not some bizarre way to multiply the constant 'E' by itself multiple times.
+
+01:30.780 --> 01:32.607
+You would be right to call that nonsense.
+
+01:33.020 --> 01:40.000
+The actual definition is related to a certain infinite polynomial for describing real number powers of 'E', what we call its Taylor series.
+
+01:40.800 --> 01:50.620
+For example, if I took the number 2 and plugged it into this polynomial, then as you add more and more terms, each of which looks like some power of 2 divided by some factorial.
+
+01:53.960 --> 02:01.000
+The sum approaches a number near 7.389, and this number is precisely 'E' times 'E'.
+
+02:01.980 --> 02:11.140
+If you increment this input by one, then somewhat miraculously, no matter where you started from, the effect on the output is always to multiply it by another factor of 'E'.
+
+02:12.260 --> 02:22.290
+For reasons that you're going to see in a bit, mathematicians became interested in plugging all kinds of things into this polynomial, things like complex numbers, and for our purposes today, matrices,
+
+02:22.290 --> 02:25.700
+even when those objects do not immediately make sense as exponents.
+
+02:26.660 --> 02:32.020
+What some authors do is give this infinite polynomial the name 'exp' when you plug in more exotic inputs.
+
+02:32.520 --> 02:40.000
+It's a gentle nod to the connection that this has to exponential functions in the case of real numbers, even though obviously these inputs don't make sense as exponents.
+
+02:40.960 --> 02:49.697
+However, an equally common convention is to give a much less gentle nod to the connection and just abbreviate the whole thing as 'E' to the power of whatever object you're
+
+02:49.697 --> 02:54.500
+plugging in, whether that's a complex number or a matrix or all sorts of more exotic objects.
+
+02:55.220 --> 03:00.260
+So while this equation is a theorem for real numbers, it's a definition for more exotic inputs.
+
+03:01.040 --> 03:03.900
+Cynically, you could call this a blatant abuse of notation.
+
+03:04.720 --> 03:09.720
+More charitably, you might view it as an example of the beautiful cycle between discovery and invention in math.
+
+03:10.700 --> 03:16.400
+In either case, plugging in a matrix even to a polynomial might seem a little strange, so let's be clear on what we mean here.
+
+03:16.900 --> 03:19.940
+The matrix has to have the same number of rows and columns.
+
+03:20.460 --> 03:24.680
+That way you can multiply it by itself according to the usual rules of matrix multiplication.
+
+03:25.360 --> 03:27.520
+This is what we mean by squaring it.
+
+03:28.100 --> 03:35.740
+Similarly, if you were to take that result and then multiply it by the original matrix again, this is what we mean by cubing the matrix.
+
+03:37.640 --> 03:42.820
+If you carry on like this, you can take any whole number power of a matrix, it's perfectly sensible.
+
+03:43.320 --> 03:47.520
+In this context, powers still mean exactly what you would expect, repeated multiplication.
+
+03:53.840 --> 04:02.440
+Each term in this polynomial is scaled by one divided by some factorial, and with matrices, all that means is that you multiply each component by that number.
+
+04:03.280 --> 04:08.820
+Likewise, it always makes sense to add together two matrices, this is something you again do term by term.
+
+04:09.540 --> 04:17.353
+The astute among you might ask how sensible it is to take this out to infinity, which would be a great question, one that I'm largely going to postpone the answer to,
+
+04:17.353 --> 04:19.847
+but I can show you one pretty fun example here now.
+
+04:20.440 --> 04:25.220
+Take this 2x2 matrix that has negative pi and pi sitting off its diagonal entries.
+
+04:25.540 --> 04:26.923
+Let's see what the sum gives.
+
+04:27.280 --> 04:33.520
+The first term is the identity matrix, this is actually what we mean by definition when we raise a matrix to the zeroth power.
+
+04:34.460 --> 04:42.173
+Then we add the matrix itself, which gives us the pi off the diagonal terms, and then add half of the matrix squared, and continuing on I'll have the
+
+04:42.173 --> 04:50.300
+computer keep adding more and more terms, each of which requires taking one more matrix product to get the new power, and then adding it to a running tally.
+
+04:51.160 --> 04:58.200
+And as it keeps going, it seems to be approaching a stable value, which is around negative one times the identity matrix.
+
+04:58.880 --> 05:02.100
+In this sense, we say the infinite sum equals that negative identity.
+
+05:03.040 --> 05:07.534
+By the end of this video, my hope is that this particular fact comes to make total sense to you.
+
+05:07.920 --> 05:12.400
+For any of you familiar with Euler's famous identity, this is essentially the matrix version of that.
+
+05:13.020 --> 05:20.634
+It turns out that in general, no matter what matrix you start with, as you add more and more terms, you eventually approach some stable value,
+
+05:20.634 --> 05:24.120
+though sometimes it can take quite a while before you get there.
+
+05:26.600 --> 05:37.540
+Just seeing the definition like this in isolation raises all kinds of questions, most notably, why would mathematicians and physicists be interested in torturing their poor matrices this way?
+
+05:37.900 --> 05:39.505
+What problems are they trying to solve?
+
+05:40.340 --> 05:49.415
+And if you're anything like me, a new operation is only satisfying when you have a clear view of what it's trying to do, some sense of how to predict the output based on the input before you
+
+05:49.415 --> 05:50.800
+actually crunch the numbers.
+
+05:51.520 --> 05:57.900
+How on earth could you have predicted that the matrix with pi off the diagonals results in a negative identity matrix like this?
+
+05:59.100 --> 06:03.380
+Often in math you should view the definition not as a starting point, but as a target.
+
+06:03.920 --> 06:11.000
+Contrary to the structure of textbooks, mathematicians do not start by making definitions and then listing a lot of theorems and proving them and then showing some examples.
+
+06:11.720 --> 06:15.220
+The process of discovering math typically goes the other way around.
+
+06:15.460 --> 06:24.239
+They start by chewing on specific problems, and then generalizing those problems, then coming up with constructs that might be helpful in those general cases,
+
+06:24.239 --> 06:28.240
+and only then do you write down a new definition, or extend an old one.
+
+06:29.380 --> 06:34.040
+As to what sorts of specific examples might motivate matrix exponents, two come to mind.
+
+06:34.460 --> 06:37.500
+One involving relationships, and the other quantum mechanics.
