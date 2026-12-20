@@ -76,5 +76,5 @@ return function(scene)
   scene:play(m.FadeIn(q_marks, { shift = 0.5 * m.LEFT }), m.Write(final_arrows))
   scene:wait()
   scene:play(m.Transform(final_arrows, tilted_final_arrows), m.Transform(q_marks, m.VGroup(final_q_mark, final_q_mark:copy())))
-  scene:wait(4)
+  scene:wait(11)
 end

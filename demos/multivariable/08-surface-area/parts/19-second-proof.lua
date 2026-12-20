@@ -266,7 +266,7 @@ function S.ask_about_ring_circumference(scene, st)
   scene:move_camera({ phi = 70 * DEG, theta = -70 * DEG, added_anims = {
     m.FadeIn(to_fade), m.FadeOut(circle), m.FadeOut(q, { shift = 0.5 * m.UP }), m.FadeInFromDown(prompt),
   } })
-  scene:wait(6)
+  scene:wait(22)
   scene:play(m.FadeOut(prompt))
 end
 

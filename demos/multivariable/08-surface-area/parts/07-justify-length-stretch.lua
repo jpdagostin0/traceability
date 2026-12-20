@@ -220,6 +220,7 @@ function J.run(scene)
   C.cutaway(scene, J.tinier_and_tinier_rectangles)
   scene:section('Similar triangles', { source = 312 })
   J.show_similar_triangles(scene, st)
+  scene:wait(9)
 end
 
 return J

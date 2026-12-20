@@ -135,6 +135,7 @@ function F.run(scene)
   local st = F.show_rectangle_with_formula(scene)
   scene:section('Four circles unwrapped', { source = 124 })
   F.add_four_circles(scene, st)
+  scene:wait(6)
   return st
 end
 

@@ -39,6 +39,6 @@ return function(scene)
     scene:wait()
     scene:move_camera({ phi = 0, theta = -90 * m.DEGREES, focus = m.ORIGIN, zoom = 1, run_time = 2 })
   end
-  scene:wait(4)
+  scene:wait(18)
   scene:play(m.FadeOut(thumbnails), m.FadeOut(title))
 end

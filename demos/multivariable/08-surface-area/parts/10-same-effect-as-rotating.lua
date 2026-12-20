@@ -99,4 +99,5 @@ return function(scene)
   scene:section('A 90 degree rotation', { source = 525 })
   scene:clear()
   same_effect_as_rotating(scene, 1, 2)
+  scene:wait(4)
 end

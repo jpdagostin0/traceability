@@ -96,6 +96,7 @@ return function(scene)
   for _, prop in ipairs({ 0.2, 0.8, 0.5 }) do
     scene:play(m.ChangeValue(highlight_prop_tracker, prop, { run_time = 2 }))
   end
+  scene:wait(8)
 
   -- Show line
   scene:section('A line, not a curve', { source = 663 })

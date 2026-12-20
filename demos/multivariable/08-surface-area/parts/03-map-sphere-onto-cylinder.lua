@@ -77,5 +77,5 @@ return function(scene)
   scene:play(m.Create(top_line), m.FadeIn(two_pi_R, { shift = 0.5 * m.OUT }))
   scene:wait()
   scene:play(m.Create(side_line), m.FadeIn(two_R, { shift = 0.5 * m.RIGHT }))
-  scene:wait()
+  scene:wait(8)
 end

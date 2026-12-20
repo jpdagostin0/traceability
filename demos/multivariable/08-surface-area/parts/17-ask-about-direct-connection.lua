@@ -60,5 +60,5 @@ return function(scene)
   staging:play_student_changes({ 'erm', 'sassy', 'raise_right_hand' })
   scene:wait(2)
   staging:look_at(group)
-  scene:wait(2)
+  scene:wait(9)
 end

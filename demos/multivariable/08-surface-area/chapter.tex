@@ -1,5 +1,8 @@
 % Adapted from 3Blue1Brown's (Grant Sanderson's) "But why is a sphere's
-% surface area four times its shadow?". CC BY-NC-SA 4.0, see demos/LICENSE.
+% surface area four times its shadow?" (scenes in _2018/sphere_area.py of
+% github.com/3b1b/videos). The scene (parts/) is a port of that file's
+% scenes and narration.vtt is the video's captions retimed onto it.
+% CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -31,9 +34,9 @@ the patches so the sum is easy.
 
 \begin{figure}
   \centering
-  \pview[time=3, width=0.8]
-  \caption{A sphere of radius $R$ with latitude and longitude lines, and its
-    shadow, a disc of area $\pi R^2$.}
+  \pview[time=22, width=0.8]
+  \caption{A sphere of radius $R$, cut into little rectangles, and four
+    discs of radius $R$, each of area $\pi R^2$.}
   \label{fig:sphere}
 \end{figure}
 
@@ -43,14 +46,17 @@ touching it along the equator. Now move each point of the sphere straight
 outward, horizontally and away from the vertical axis, until it hits the
 cylinder. The north pole is stretched into the top rim, the equator stays
 put, and every other circle of latitude is pushed out to radius $R$ at the
-same height. In the scene the sphere is swelling into the cylinder, carrying
-its grid and one yellow patch along (Figure~\ref{fig:cylinder}).
+same height. In the scene the sphere, cut into little checkerboard
+rectangles, turns into the cylinder piece by piece
+(Figure~\ref{fig:cylinder}). The scene is a port of the video's scenes,
+narrated with its captions; its second half proves the same result by
+comparing rings of the sphere with their shadows.
 
 \begin{figure}
   \centering
-  \pview[time=8.5, width=0.8]
-  \caption{After the projection: the sphere has become the cylinder, and
-    the patch is wider and shorter.}
+  \pview[time=99, width=0.8]
+  \caption{After the projection: each rectangle of the sphere has become a
+    rectangle of the cylinder, wider and shorter.}
   \label{fig:cylinder}
 \end{figure}
 
@@ -75,20 +81,20 @@ the cylinder around it preserves area: the stretch $1/\sin\varphi$ and the
 squash $\sin\varphi$ cancel for every small patch, and hence for every
 region.
 \end{quote}
-The yellow patch shows it with numbers. With $R = 1.5$, it spans $30^\circ$
+Here it is with numbers. Take $R = 1.5$ and a patch spanning $30^\circ$
 ($\pi/6$) of longitude and $\varphi$ from $30^\circ$ to $45^\circ$. On the
 cylinder it is a rectangle $R\,\pi/6 \approx 0.785$ wide and $R(\cos
 30^\circ - \cos 45^\circ) \approx 0.238$ tall, of area $0.1872$. On the
 sphere its area is $R^2 (\pi/6)(\cos 30^\circ - \cos 45^\circ) \approx
-0.1872$ (we will justify this formula in Section~\ref{sec:integral}). The
-zoomed view in Figure~\ref{fig:patch} shows the original patch, the
-horizontal rays, and its wider, shorter image.
+0.1872$ (we will justify this formula in Section~\ref{sec:integral}).
+Figure~\ref{fig:patch} shows one rectangle of the scene, the horizontal
+lines projecting its corners, and its wider, shorter image.
 
 \begin{figure}
   \centering
-  \pview[time=15, width=0.8]
-  \caption{The patch close up: projected horizontally (white rays), its
-    width grows by $1/\sin\varphi$ and its height shrinks by $\sin\varphi$.}
+  \pview[time=192, width=0.8]
+  \caption{One rectangle projected horizontally (yellow lines): its width
+    grows by $1/\sin\varphi$ and its height shrinks by $\sin\varphi$.}
   \label{fig:patch}
 \end{figure}
 
@@ -100,12 +106,12 @@ of width $2\pi R$ (the circumference) and height $2R$
 \begin{equation}\label{eq:area}
   A_{\text{sphere}} = 2\pi R \cdot 2R = 4\pi R^2 = 4 \cdot \pi R^2 .
 \end{equation}
-For the scene's sphere, $R = 1.5$, this is $9\pi \approx 28.27$, against a
+For $R = 1.5$ this is $9\pi \approx 28.27$, against a
 shadow of $2.25\pi \approx 7.07$.
 
 \begin{figure}
   \centering
-  \pview[time=24.5, width=0.8]
+  \pview[time=120, width=0.8]
   \caption{The cylinder unrolled into a $2\pi R$ by $2R$ rectangle, of area
     $4\pi R^2$.}
   \label{fig:unrolled}
@@ -155,9 +161,9 @@ calculation.
 
 \begin{figure}
   \centering
-  \pview[time=34, width=0.8]
-  \caption{Rolled back up: the sphere's area is $4\pi R^2$, four times its
-    shadow.}
+  \pview[time=762, width=0.8]
+  \caption{The second proof: the shadows of the northern rings fill a disc
+    of radius $R$, each half the area of every other ring of the sphere.}
   \label{fig:final}
 \end{figure}
 
