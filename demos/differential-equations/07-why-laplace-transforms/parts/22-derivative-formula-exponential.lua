@@ -27,11 +27,12 @@ return function(scene)
     C.tex("f'(@t)", ' = ', 'a \\cdot ', 'e^{a@t}', kw),
     C.dtex('{a \\over @s - a}', kw),
   }
-  eat[1]:move_to(ft, m.LEFT)
-  eat[2]:move_to(Fs, m.LEFT)
-  eat[3]:move_to(dft, m.LEFT)
-  eat[4]:move_to(sFs, m.LEFT)
-  eat[3]:shift(m.LEFT * 0.5)
+  -- for term, eat_term, corner in zip(terms, eat_terms, [DR, UR, DL, UL])
+  eat[1]:move_to(ft, m.DR)
+  eat[2]:move_to(Fs, m.UR)
+  eat[3]:move_to(dft, m.DL)
+  eat[4]:move_to(sFs, m.UL)
+  eat[4]:align_to(eat[2], m.DOWN)
 
   scene:remove(ft)
   scene:play(m.ReplacementTransform(ft, eat[1][1]), m.Write(eat[1][2]),

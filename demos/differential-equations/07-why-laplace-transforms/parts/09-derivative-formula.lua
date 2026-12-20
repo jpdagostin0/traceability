@@ -119,7 +119,8 @@ return function(scene)
   local quirk = m.VGroup(sFs[3], sFs[4])
   local quirk_rect = C.rect({ sFs[3], sFs[4] }, { color = m.RED, stroke_width = 5 })
   local ic_words = m.Text('Initial\nCondition', { font_size = 72 })
-  ic_words:next_to(quirk_rect, m.UR, 0.7)
+  -- (above the box: the portrait pane has no room to its right)
+  ic_words:next_to(quirk_rect, m.UP, 0.9):shift(m.RIGHT * 0.8)
   local ic_arrow = m.CurvedArrow(ic_words:get_bottom(), quirk_rect:get_right(), { angle = -90 * m.DEGREES })
 
   C.frame_to(scene, { 2.0, -0.79 }, 9.49, { added_anims = {

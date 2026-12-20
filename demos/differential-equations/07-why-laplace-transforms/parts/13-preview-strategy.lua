@@ -32,9 +32,9 @@ return function(scene)
   scene:wait()
 
   -- Add domain backgrounds
-  local time_domain = m.Rectangle({ width = 14.22, height = 8 * 0.55, color = m.BLUE, stroke_width = 3 })
+  local time_domain = m.Rectangle({ width = 13.4, height = 8 * 0.55, color = m.BLUE, stroke_width = 3 })
   time_domain:move_to({ 0, 4 - 8 * 0.55 / 2, 0 })
-  local s_domain = m.Rectangle({ width = 14.22, height = 8 * 0.45, color = m.YELLOW, stroke_width = 3 })
+  local s_domain = m.Rectangle({ width = 13.4, height = 8 * 0.45, color = m.YELLOW, stroke_width = 3 })
   s_domain:move_to({ 0, -4 + 8 * 0.45 / 2, 0 })
   local time_label = m.Text('Time domain'):next_to(time_domain:get_corner(m.UL), m.DR)
   local s_label = m.Text('s domain', { color = m.YELLOW }):next_to(s_domain:get_corner(m.UL), m.DR)

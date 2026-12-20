@@ -10,7 +10,7 @@ local C = require 'parts.common'
 return function(scene)
   C.start(scene, 'Laplace transform', 52)
   local bg = m.FullScreenRectangle():set_fill(m.GREY_E, 1):set_stroke(nil, 0)
-  bg:scale(3)
+  bg:scale(3):shift(m.IN * 0.05)
   scene:add(bg)
   local title = m.Text('Laplace Transform', { font_size = 72 }):to_edge(m.UP)
   scene:play(m.Write(title))

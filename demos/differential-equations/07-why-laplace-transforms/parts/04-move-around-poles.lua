@@ -80,7 +80,10 @@ return function(scene)
   P.amp = function() return 1 end
   P.func = P.time_func(0.4)
   local time_graph = m.always_redraw(function()
-    return axes:plot(P.graph_func or P.func, { x_range = { 0, 15 }, samples = 300, color = m.BLUE, stroke_width = 2 })
+    local f = P.graph_func or P.func
+    -- set_clip_plane: the graph stays inside the axes.
+    local function clipped(t) return math.max(-2, math.min(2, f(t))) end
+    return axes:plot(clipped, { x_range = { 0, 15 }, samples = 300, color = m.BLUE, stroke_width = 2 })
       :fix_in_frame()
   end)
   scene:add(axes, time_graph)

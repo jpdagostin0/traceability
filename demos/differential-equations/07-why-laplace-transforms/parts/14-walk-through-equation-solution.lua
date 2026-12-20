@@ -23,10 +23,11 @@ return function(scene)
 
   -- Transform of the full equation
   local L = C.tex('m', '\\Big(', '@s^2 X(@s)', ' - @s @p - @q', '\\Big)', ' +', ' \\mu', '\\Big(', '@s X(@s)',
-    ' - @p', '\\Big)', ' +', ' k', ' X(@s)')
+    ' - @p', '\\Big)', ' +', ' k', ' X(@s)', { font_size = 40 })
   L:move_to({ 0, 1.3, 0 })
   local x_lt, dx_lt, ddx_lt = { L[14] }, { L[9], L[10] }, { L[3], L[4] }
-  local F = C.tex('X(@s)', '\\big(', 'm', '@s^2', ' +', ' \\mu', '@s', ' +', ' k', '\\big)', ' - m @q - (m@s + \\mu)@p')
+  local F = C.tex('X(@s)', '\\big(', 'm', '@s^2', ' +', ' \\mu', '@s', ' +', ' k', '\\big)', ' - m @q - (m@s + \\mu)@p',
+    { font_size = 40 })
   F:next_to(L, m.DOWN, 1.5)
 
   local xt_rect = C.rect(xt, { buff = 0.05, color = XC[1], stroke_width = 2 })

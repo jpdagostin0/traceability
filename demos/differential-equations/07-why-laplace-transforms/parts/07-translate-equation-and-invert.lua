@@ -9,7 +9,7 @@ local C = require 'parts.common'
 
 return function(scene)
   C.start(scene, 'From an equation to algebra', 242)
-  local kw = { font_size = 60 }
+  local kw = { font_size = 44 }
   local lhs = C.tex('m @a + \\mu @v + k @x = F_0 \\cos(@w t)', kw)
   local rhs1 = C.dtex('m @s^2 X(@s) + \\mu @s X(@s) + k X(@s) = \\frac{F_0 @s}{(@s^2 + @w^2)}', kw)
   local rhs2 = C.dtex('X(@s) \\left( m @s^2 + \\mu @s + k \\right) = \\frac{F_0 @s}{(@s^2 + @w^2)}', kw)
@@ -17,7 +17,7 @@ return function(scene)
   lhs:move_to({ 0, 2, 0 })
   for _, r in ipairs({ rhs1, rhs2, rhs3 }) do r:move_to({ 0, -2, 0 }) end
   for _, t in ipairs({ lhs, rhs1, rhs2, rhs3 }) do
-    if t:get_width() > 13 then t:set_width(13) end
+    if t:get_width() > 12.5 then t:set_width(12.5) end
   end
   local arrow = m.Arrow({ 0, lhs:get_bottom()[2] - 0.3, 0 }, { 0, rhs1:get_top()[2] + 0.3, 0 },
     { buff = 0, stroke_width = 6, tip_length = 0.3 })
@@ -27,12 +27,12 @@ return function(scene)
   local algebra_word = m.Text('Algebra'):next_to(rhs1, m.DOWN)
 
   -- Domain backgrounds
-  local time_domain = m.Rectangle({ width = 14.22, height = 4, fill_color = m.BLACK, fill_opacity = 1,
-    stroke_color = m.BLUE, stroke_width = 2 }):move_to({ 0, 2, 0 })
-  local s_domain = m.Rectangle({ width = 14.22, height = 4, fill_color = m.GREY_E, fill_opacity = 1,
-    stroke_color = m.YELLOW, stroke_width = 2 }):move_to({ 0, -2, 0 })
-  local time_label = m.Text('Time domain'):next_to(time_domain:get_corner(m.UL), m.DR)
-  local s_label = m.Text('s domain'):next_to(s_domain:get_corner(m.UL), m.DR)
+  local time_domain = m.Rectangle({ width = 13.4, height = 4, fill_color = m.BLACK, fill_opacity = 1,
+    stroke_color = m.BLUE, stroke_width = 2 }):move_to({ 0, 2, -0.05 })
+  local s_domain = m.Rectangle({ width = 13.4, height = 4, fill_color = m.GREY_E, fill_opacity = 1,
+    stroke_color = m.YELLOW, stroke_width = 2 }):move_to({ 0, -2, -0.05 })
+  local time_label = m.Text('Time domain'):next_to(time_domain:get_corner(m.UL), m.DR, 0.35)
+  local s_label = m.Text('s domain'):next_to(s_domain:get_corner(m.UL), m.DR, 0.35)
   scene:add(time_domain, time_label, s_domain, s_label)
 
   -- Do the algebra
