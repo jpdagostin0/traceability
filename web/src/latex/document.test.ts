@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Element, Root, RootContent } from 'hast';
 import { latexToHast } from './document';
+import { renderTex } from './katex';
 
 /** Every element of the tree, depth first. */
 function elements(node: Root | RootContent): Element[] {
@@ -83,5 +84,21 @@ describe('latexToHast', () => {
     expect(table?.properties.className).toEqual(['tex-figure', 'tex-table']);
     const ref = elements(tree).find((e) => e.tagName === 'a' && e.properties.href === '#tex-tab-1');
     expect(ref).toBeDefined();
+  });
+  it('reads digit arguments inside matrices as TeX does (\\frac12 & 0)', () => {
+    const tree = latexToHast(
+      '$\\begin{bmatrix} 0 & \\frac12 & 0 \\\\ \\sqrt2 & 0 & \\frac 1 3 \\end{bmatrix}$ and\n\\begin{equation*}\\begin{pmatrix} \\frac12 & 1 \\end{pmatrix}\\end{equation*}',
+    );
+    const math = elements(tree).map((e) => {
+      const tex = e.properties.dataTex;
+      if (typeof tex === 'string') return tex;
+      const inline = (e.properties.className as string[] | undefined)?.includes('inline-math');
+      return inline ? e.children.map((c) => (c.type === 'text' ? c.value : '')).join('') : null;
+    }).filter((t): t is string => t !== null);
+    expect(math).toHaveLength(2);
+    expect(math[0]).toContain('\\frac{1}{2}&0');
+    expect(math[0]).toContain('\\sqrt{2}');
+    expect(math[1]).toContain('\\frac{1}{2}');
+    for (const tex of math) expect(renderTex(tex, true).error).toBeUndefined();
   });
 });

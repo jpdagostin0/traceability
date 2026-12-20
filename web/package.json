@@ -40,6 +40,7 @@
     "@unified-latex/unified-latex-util-parse": "^1.8.4",
     "@unified-latex/unified-latex-util-pgfkeys": "^1.8.4",
     "@unified-latex/unified-latex-util-print-raw": "^1.8.4",
+    "@unified-latex/unified-latex-util-trim": "^1.8.4",
     "@unified-latex/unified-latex-util-visit": "^1.8.4",
     "@zenfs/core": "^3.0.0",
     "@zenfs/dom": "^1.4.0",
