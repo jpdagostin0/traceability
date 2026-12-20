@@ -1,15 +1,19 @@
-% Adapted from 3Blue1Brown's "Eigenvectors and eigenvalues" (Essence of
+% Chapter text: a textbook chapter on eigenvectors and eigenvalues, read
+% beside a port of 3Blue1Brown's "Eigenvectors and eigenvalues" (Essence of
 % Linear Algebra, chapter 14; scenes in _2016/eola/chapter10.py of
-% github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes
-% and narration.vtt is the video's captions retimed onto it.
-% CC BY-NC-SA 4.0, see demos/LICENSE.
+% github.com/3b1b/videos). The scene (parts/) ports that file's scenes and
+% narration.vtt is the video's captions retimed onto it. The text, proofs,
+% examples and exercises are our own. CC BY-NC-SA 4.0, see demos/LICENSE.
 %
-% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}),
-% so the reader scrolls it into view while the scene plays that section. The
-% timeline has two sections named "Its determinant": the second is anchored
-% with \at{720}. Figure times are scene seconds, checked on real-GPU frames.
+% Coarse video anchors: each (sub)section the video covers starts with
+% \atsection{<timeline section>}; sections the video does not cover
+% (eigenspaces, multiplicities, independence of eigenvectors, applications,
+% the exercise set) have none, and the reader skips them while it follows
+% the video. Figure times are scene seconds, checked against real-GPU frames
+% (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
+\usepackage{amsthm}
 
 \title{Eigenvectors and Eigenvalues}
 \author{Essence of Linear Algebra, Chapter 14}
@@ -18,58 +22,35 @@
 \begin{document}
 \maketitle
 
-\atsection{Opening quote}
-The chapter opens with a remark by Serge Lang comparing mathematics to music:
-asked what music means to them, few people would answer ``the manipulation of
-notes''. Eigenvectors are a good test of that idea. They can be treated purely
-as a recipe for manipulating numbers in a matrix, or they can be understood as
-a statement about what a transformation \emph{does}. This chapter aims for the
-second.
+A linear transformation is usually written down as a matrix, that is, as a
+list of where the standard basis vectors land. That description is complete
+but says little about what the transformation \emph{does}. Eigenvectors are
+the directions a transformation singles out by itself: the lines that it
+maps onto themselves, stretching or flipping them but not turning them. Once
+they are known, many questions about the transformation (its powers, its
+long-run behaviour, its axis if it is a rotation) become simple.
 
-\section{Why the topic has a reputation}\label{sec:reputation}
-\atsection{Students find this confusing}
-
-Eigenvectors and eigenvalues have a reputation for being the point where
-linear algebra stops making sense. Students learn to compute them, often
-quite efficiently, while still unable to say why anyone would want them or
-what the numbers mean.
-
-\atsection{Viewer comments}
-That makes them a natural target for a visual treatment, and it is the topic
-people most often ask to see drawn.
-
-\atsection{Not so bad}
-The ideas themselves are not especially deep, and the standard textbook
-treatments are mostly sound. The difficulty lies elsewhere.
-
-\atsection{Many prerequisites}
-Eigenvectors sit on top of almost everything that came before. You need to
-read a matrix as a linear transformation, with its columns as the landing
-places of the basis vectors. You need the determinant as the factor by which
-areas change, and in particular the fact that a zero determinant means space
-is squashed into a lower dimension. You need to know when a linear system
-$M\mathbf{x} = \mathbf{0}$ has solutions other than $\mathbf{x} =
-\mathbf{0}$. And to see why eigenvectors are useful, you need change of basis.
-When eigenvectors feel mysterious, the cause is usually a weak spot in one of
-these four, so it is worth glancing back at whichever chapter feels least
-secure.
+The topic has a reputation for being where linear algebra stops making
+sense, and the usual reason is a weak prerequisite rather than a hard idea.
+This chapter uses four of them: a matrix as a transformation whose columns
+are the images of the basis vectors (Chapter~3); the determinant as the
+factor by which areas scale, zero exactly when space is flattened
+(Chapter~6); the fact that $M\mathbf x = \mathbf 0$ has a nonzero solution
+exactly when $\det M = 0$ (Chapter~7); and change of basis (Chapter~13).
 
 \section{Vectors that stay on their line}\label{sec:stay}
 \atsection{An example transformation}
 
-Work in the plane with the transformation that sends $\hat\imath$ to $(3, 0)$
-and $\hat\jmath$ to $(1, 2)$. Its matrix has those landing places as columns:
+Consider the transformation of the plane that sends $\hat\imath$ to $(3, 0)$
+and $\hat\jmath$ to $(1, 2)$:
 \begin{equation}\label{eq:A}
   A = \begin{bmatrix} 3 & 1 \\ 0 & 2 \end{bmatrix}.
 \end{equation}
-
-\atsection{Knocked off its span}
 Pick a vector and look at its \emph{span}, the line through the origin and
-its tip. After the transformation the vector usually points somewhere off
-that line. For instance $(1, 1)$ goes to $A(1, 1) = (4, 2)$, and $(4, 2)$ is
-not a multiple of $(1, 1)$. There is no reason to expect anything else: the
-vector's new position would have to land on one particular line out of
-infinitely many.
+its tip. Most vectors are knocked off their span by the transformation: for
+instance $A(1, 1) = (4, 2)$, which is not a multiple of $(1, 1)$
+(Figure~\ref{fig:off}). That is what one should expect, since the image
+would have to land on one particular line out of infinitely many.
 
 \begin{figure}
   \centering
@@ -80,55 +61,42 @@ infinitely many.
   \label{fig:off}
 \end{figure}
 
+\subsection{Two special lines}\label{sec:lines}
 \atsection{Remains on its span}
-A few special vectors do stay on their own span. For such a vector the
-transformation acts like multiplication by a number: it stretches the vector,
-squashes it, perhaps flips it, but does not turn it.
 
-\atsection{i-hat stays on its span}
-For $A$ in \eqref{eq:A}, $\hat\imath$ is one of them. Its span is the $x$
-axis, and the first column of the matrix says $\hat\imath$ lands on $(3, 0) =
-3\hat\imath$, still on the $x$ axis, three times as long.
-
-\atsection{The whole x-axis}
-Linearity spreads this to the whole line: any vector on the $x$ axis is
-$c\,\hat\imath$, and $A(c\,\hat\imath) = c\,A\hat\imath = 3c\,\hat\imath$. So
-every vector on the $x$ axis is stretched by $3$ and stays on its span.
-
-\atsection{A sneakier eigenvector}
-A less obvious direction also survives. Take $\mathbf{v} = (-1, 1)$:
-\[
-  A\mathbf{v} = \begin{bmatrix} 3 & 1 \\ 0 & 2 \end{bmatrix}
-  \begin{bmatrix} -1 \\ 1 \end{bmatrix}
-  = \begin{bmatrix} -3 + 1 \\ 2 \end{bmatrix}
-  = \begin{bmatrix} -2 \\ 2 \end{bmatrix} = 2\mathbf{v}.
-\]
-Nothing in the matrix's columns advertises this; it has to be found.
-
-\atsection{The whole diagonal line}
-Again linearity carries the property along the whole line: every multiple of
-$(-1, 1)$, that is every vector on the diagonal line $y = -x$, is stretched by
-a factor of $2$ and stays on that line.
-
-\atsection{Only these stay on their span}
-For this transformation that is the complete list. Vectors on the $x$ axis are
-stretched by $3$, vectors on the line $y = -x$ are stretched by $2$, and every
-other vector is turned at least a little, leaving its span. Section
-\ref{sec:revisit} will show how to be sure nothing was missed.
+Some vectors do stay on their span, and for them the transformation acts
+like multiplication by a number. For $A$ there are two such lines.
+\begin{itemize}
+  \item The $x$ axis. The first column says $A\hat\imath = (3, 0) =
+    3\hat\imath$, and by linearity $A(c\hat\imath) = 3c\hat\imath$: every
+    vector on the $x$ axis is stretched by $3$.
+  \item The line $y = -x$. For $\mathbf v = (-1, 1)$,
+    $A\mathbf v = (-3 + 1, 2) = (-2, 2) = 2\mathbf v$, so every vector on
+    this line is stretched by $2$. Nothing in the columns of $A$ advertises
+    this direction; it has to be found.
+\end{itemize}
+Every other vector is turned at least a little. Section~\ref{sec:compute}
+proves that the list is complete.
 
 \section{Eigenvectors and eigenvalues}\label{sec:define}
 \atsection{Eigenvectors and eigenvalues}
 
-\paragraph{Definition.} A nonzero vector $\mathbf{v}$ is an
-\emph{eigenvector} of a linear transformation $A$ if $A\mathbf{v}$ lies on the
-span of $\mathbf{v}$, that is,
+\begin{definition}[Eigenvector, eigenvalue]\label{def:eigen}
+Let $A$ be an $n\times n$ matrix. A \emph{nonzero} vector $\mathbf v$ is an
+\emph{eigenvector} of $A$ if
 \begin{equation}\label{eq:def}
-  A\mathbf{v} = \lambda\mathbf{v}
+  A\mathbf v = \lambda\mathbf v
 \end{equation}
-for some number $\lambda$, the \emph{eigenvalue} that belongs to
-$\mathbf{v}$. The eigenvalue is the factor by which the eigenvector is
-stretched or squashed. For the matrix \eqref{eq:A}, $\hat\imath$ is an
-eigenvector with eigenvalue $3$ and $(-1, 1)$ is one with eigenvalue $2$.
+for some number $\lambda$, the \emph{eigenvalue} of $\mathbf v$. A number
+$\lambda$ is an eigenvalue of $A$ if it has an eigenvector.
+\end{definition}
+
+Geometrically, $\mathbf v$ stays on its own span and $\lambda$ is the factor
+by which it is stretched. For \eqref{eq:A}, $\hat\imath$ is an eigenvector
+with eigenvalue $3$ and $(-1, 1)$ is one with eigenvalue $2$
+(Figure~\ref{fig:eigen}). The zero vector is excluded because
+$A\mathbf 0 = \lambda\mathbf 0$ for every $\lambda$, which would make every
+number an eigenvalue.
 
 \begin{figure}
   \centering
@@ -139,21 +107,38 @@ eigenvector with eigenvalue $3$ and $(-1, 1)$ is one with eigenvalue $2$.
   \label{fig:eigen}
 \end{figure}
 
-\atsection{Negative eigenvalues?}
-Nothing requires the eigenvalue to be bigger than $1$, or even positive.
-Values between $0$ and $1$ shrink the vector; a negative value sends it to
-the other side of the origin, still on the same line; and $\lambda = 0$
-flattens it onto the origin.
+\begin{proposition}[Eigenspaces]\label{prop:eigenspace}
+For each eigenvalue $\lambda$ of $A$, the set
+$E_\lambda = \{\mathbf v : A\mathbf v = \lambda\mathbf v\}$, the
+eigenvectors of $\lambda$ together with $\mathbf 0$, is closed under addition
+and scalar multiplication. It is called the \emph{eigenspace} of $\lambda$.
+\end{proposition}
 
-\atsection{Eigenvalue negative one half}
-\textbf{Worked example.} The scene's second transformation has the matrix
-\[
-  B = \begin{bmatrix} 0.5 & -1 \\ -1 & 0.5 \end{bmatrix}.
-\]
-Try $\mathbf{u} = (1, 1)$: $B\mathbf{u} = (0.5 - 1, -1 + 0.5) = (-0.5, -0.5)
-= -\tfrac12\mathbf{u}$. The vector is flipped and halved, so it is an
-eigenvector with eigenvalue $-\tfrac12$. What matters is not the size or sign
-of the factor but that the vector stays on its line.
+\begin{proof}
+If $A\mathbf v = \lambda\mathbf v$ and $A\mathbf w = \lambda\mathbf w$, then
+$A(\mathbf v + \mathbf w) = \lambda(\mathbf v + \mathbf w)$ and
+$A(c\mathbf v) = \lambda(c\mathbf v)$ by linearity.
+\end{proof}
+
+So eigenvectors never come alone: with $\mathbf v$, the whole line through it
+consists of eigenvectors with the same eigenvalue, and an eigenspace can be
+a line, a plane, or more.
+
+\subsection{Negative and fractional eigenvalues}\label{sec:negative}
+\atsection{Negative eigenvalues?}
+
+An eigenvalue need not be larger than $1$, or positive. A value between $0$
+and $1$ shrinks the eigenvector; a negative value flips it to the other side
+of the origin, on the same line; and $\lambda = 0$ sends it to the origin.
+What makes a vector an eigenvector is that it stays on its line, not how it
+is scaled.
+
+\begin{example}\label{ex:half}
+For $B = \begin{bmatrix} 0.5 & -1 \\ -1 & 0.5 \end{bmatrix}$ and
+$\mathbf u = (1, 1)$, $B\mathbf u = (0.5 - 1, -1 + 0.5) = -\frac12\mathbf u$:
+an eigenvector with eigenvalue $-\frac12$, flipped and halved
+(Figure~\ref{fig:half}).
+\end{example}
 
 \begin{figure}
   \centering
@@ -171,34 +156,28 @@ diagonal direction.
 Try $(1, -1)$.
 \end{hint}
 \begin{solution}
-$B(1, -1) = (0.5 + 1, -1 - 0.5) = (1.5, -1.5) = 1.5\,(1, -1)$, so $(1, -1)$ is
-an eigenvector with eigenvalue $\tfrac32$: the line $y = -x$ is stretched by
-half again while the line $y = x$ is flipped and halved.
+$B(1, -1) = (0.5 + 1, -1 - 0.5) = 1.5\,(1, -1)$, so $(1, -1)$ is an
+eigenvector with eigenvalue $\frac32$: the line $y = -x$ is stretched by half
+again while the line $y = x$ is flipped and halved.
 \end{solution}
 \end{exercise}
 
-\section{An axis of rotation}\label{sec:axis}
+\subsection{Axes of rotation}\label{sec:axis}
 \atsection{3D rotation}
 
-Here is one reason to care.
+A rotation of space turns every vector about a line through the origin, the
+axis. A vector on the axis does not move at all, so it is an eigenvector
+with eigenvalue $1$; conversely, an eigenvector with eigenvalue $1$ of a
+rotation lies on its axis.
 
-\atsection{A rotation in space}
-Consider a rotation of three-dimensional space. Every vector turns about some
-line through the origin.
-
-\atsection{An eigenvector of the rotation}
-A vector on that line is not moved at all, so it certainly stays on its span:
-it is an eigenvector.
-
-\atsection{Eigenvector: axis of rotation}
-Conversely, finding an eigenvector of a rotation means finding its axis. The
-scene rotates space by a third of a turn about the line through $(1, 1, 1)$,
-which carries $\hat\imath$ to $\hat\jmath$, $\hat\jmath$ to $\hat k$ and $\hat
-k$ back to $\hat\imath$. Its matrix is
+\begin{example}\label{ex:rotation}
+The rotation by a third of a turn about the line through $(1, 1, 1)$ carries
+$\hat\imath \mapsto \hat\jmath \mapsto \hat k \mapsto \hat\imath$, so
 \begin{equation}\label{eq:R}
   R = \begin{bmatrix} 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix},
 \end{equation}
-and indeed $R(1, 1, 1) = (1, 1, 1)$.
+and indeed $R(1, 1, 1) = (1, 1, 1)$ (Figure~\ref{fig:axis}).
+\end{example}
 
 \begin{figure}
   \centering
@@ -209,91 +188,86 @@ and indeed $R(1, 1, 1) = (1, 1, 1)$.
   \label{fig:axis}
 \end{figure}
 
-\atsection{Axis and angle versus the matrix}
-An axis and an angle (here $(1, 1, 1)$ and $120^\circ$) describe a rotation in
-a way a person can picture. The nine entries of a general rotation matrix,
-full of products of sines and cosines, do not. The eigenvector is what turns
-the second description into the first.
-
-\atsection{Eigenvalue 1}
-Since a rotation never changes lengths, the eigenvalue of the axis vector must
-be exactly $1$.
-
-\atsection{A common pattern}
-This is a pattern that recurs throughout linear algebra.
-
-\atsection{Columns as landing spots}
-Reading a matrix's columns as the landing places of the basis vectors always
-tells you what the transformation does, but it tells you in the language of
-one particular coordinate system, and that system may have nothing to do
-with the transformation. Eigenvectors and eigenvalues describe the
-transformation in terms of directions it singles out itself, independent of
-the coordinates you happened to choose.
+An axis and an angle are a description of a rotation that a person can
+picture; the nine entries of a rotation matrix are not. The eigenvector is
+what converts the second description into the first. The same is true more
+generally: the columns of a matrix describe a transformation in the language
+of one coordinate system, which may have nothing to do with the
+transformation, while eigenvectors and eigenvalues describe it in terms of
+directions it picks out itself.
 
 \section{Computing eigenvalues}\label{sec:compute}
-\atsection{Not every detail of computation}
-
-Computing eigenvectors efficiently for large matrices is a subject of its
-own. What follows is the reasoning behind the computation, which is all that
-is needed to understand what the numbers mean.
-
 \atsection{A v = lambda v}
-Start from \eqref{eq:def}. Given $A$, we are looking for every number
-$\lambda$ and every nonzero vector $\mathbf{v}$ that make it true.
 
-\atsection{Two kinds of multiplication}
-The two sides are different kinds of product: on the left a matrix times a
-vector, on the right a number times a vector. To compare them, write the
-right side as a matrix product too.
-
-\atsection{Scaling as a matrix}
-The transformation that multiplies every vector by $\lambda$ sends each basis
-vector to $\lambda$ times itself, so its matrix has $\lambda$ down the
-diagonal and zeros elsewhere. That matrix is $\lambda I$, where $I$ is the
-identity matrix. Equation \eqref{eq:def} becomes $A\mathbf{v} = (\lambda
-I)\mathbf{v}$, and moving everything to one side,
+To solve \eqref{eq:def} for both $\lambda$ and $\mathbf v$, first make the two
+sides products of the same kind. Multiplying by $\lambda$ is the
+transformation with matrix $\lambda I$ ($\lambda$ down the diagonal, $0$
+elsewhere), so \eqref{eq:def} reads $A\mathbf v = (\lambda I)\mathbf v$, or
 \begin{equation}\label{eq:rewrite}
-  (A - \lambda I)\mathbf{v} = \mathbf{0}.
+  (A - \lambda I)\mathbf v = \mathbf 0
 \end{equation}
+(Figure~\ref{fig:lambdaI}). This is a linear system with matrix
+$A - \lambda I$, and the question is whether it has a \emph{nonzero}
+solution.
 
 \begin{figure}
   \centering
   \pview[time=402, width=0.8]
-  \caption{The defining equation with the scalar on the right rewritten as the
-    matrix $\lambda I$, so that both sides are matrix-vector products.}
+  \caption{The defining equation with the scalar on the right rewritten as
+    the matrix $\lambda I$, so that both sides are matrix-vector products.}
   \label{fig:lambdaI}
 \end{figure}
 
-\atsection{A linear system}
-Equation \eqref{eq:rewrite} is a linear system: we want a vector that the new
-matrix $A - \lambda I$ sends to zero. The zero vector always works, which is
-useless; an eigenvector must be nonzero.
+\begin{definition}[Characteristic polynomial]\label{def:charpoly}
+The \emph{characteristic polynomial} of an $n\times n$ matrix $A$ is
+$p_A(\lambda) = \det(A - \lambda I)$. It is a polynomial of degree $n$ in
+$\lambda$.
+\end{definition}
 
-\atsection{We need a zero determinant}
-A matrix can send a nonzero vector to zero only if its transformation
-squashes space into a lower dimension, so that a whole line collapses onto
-the origin. That happens exactly when its determinant is zero. Hence:
-
-\paragraph{Theorem.} $\lambda$ is an eigenvalue of $A$ if and only if
+\begin{theorem}[Eigenvalues are roots]\label{thm:char}
+$\lambda$ is an eigenvalue of $A$ if and only if
 \begin{equation}\label{eq:char}
-  \det(A - \lambda I) = 0.
+  \det(A - \lambda I) = 0 ,
 \end{equation}
-For an $n \times n$ matrix the left side is a polynomial of degree $n$ in
-$\lambda$, the \emph{characteristic polynomial} of $A$.
+and the eigenvectors of $\lambda$ are the nonzero solutions of
+$(A - \lambda I)\mathbf v = \mathbf 0$, that is, $E_\lambda$ is the null space
+of $A - \lambda I$.
+\end{theorem}
 
+\begin{proof}
+By \eqref{eq:rewrite}, $\lambda$ is an eigenvalue exactly when
+$A - \lambda I$ sends some nonzero vector to $\mathbf 0$. A matrix does that
+exactly when it flattens space into a lower dimension, that is, exactly when
+its determinant is $0$ (Chapter~7). That $p_A$ is a polynomial of degree $n$
+follows from the expansion of the determinant: every term is a product of
+$n$ entries of $A - \lambda I$, and only the product of the diagonal entries
+contributes $(-\lambda)^n$.
+\end{proof}
+
+\subsection{The picture: turning a dial}\label{sec:dial}
 \atsection{Tweak lambda}
-\textbf{Worked example.} Take the matrix with columns $(2, 1)$ and $(2, 3)$
-(until Section~\ref{sec:revisit}, $A$ stands for this matrix), and picture
-$\lambda$ as a dial. Subtracting $\lambda$ from both diagonal
-entries changes the matrix, and with it the determinant:
-\[
+
+Think of $\lambda$ as a dial. Turning it subtracts more or less from the
+diagonal of $A$, which changes the transformation $A - \lambda I$ and its
+determinant. The eigenvalues are the settings at which the determinant
+passes through $0$ and the transformation flattens the plane.
+
+\begin{example}\label{ex:dial}
+Let $C = \begin{bmatrix} 2 & 2 \\ 1 & 3 \end{bmatrix}$. Then
+\begin{equation*}
+  \begin{aligned}
   \det\begin{bmatrix} 2 - \lambda & 2 \\ 1 & 3 - \lambda \end{bmatrix}
-  = (2 - \lambda)(3 - \lambda) - 2 = \lambda^2 - 5\lambda + 4
-  = (\lambda - 1)(\lambda - 4).
-\]
-At $\lambda = 0$ the determinant is $4$; as the dial turns up it shrinks and
-reaches zero at $\lambda = 1$. There the tweaked transformation squashes the
-plane flat.
+  &= (2 - \lambda)(3 - \lambda) - 2 \\
+  &= (\lambda - 1)(\lambda - 4).
+  \end{aligned}
+\end{equation*}
+At $\lambda = 0$ the determinant is $4$; it shrinks as the dial turns up and
+reaches $0$ at $\lambda = 1$ (Figure~\ref{fig:tweak}). There
+$C - I = \begin{bmatrix} 1 & 2 \\ 1 & 2 \end{bmatrix}$ flattens the plane
+onto a line and sends the line $x + 2y = 0$, through $(2, -1)$, to zero. So
+$(2, -1)$ is an eigenvector with eigenvalue $1$: $C(2, -1) = (4 - 2,
+2 - 3) = (2, -1)$, a vector that does not move (Figure~\ref{fig:fixed}).
+\end{example}
 
 \begin{figure}
   \centering
@@ -303,77 +277,56 @@ plane flat.
   \label{fig:tweak}
 \end{figure}
 
-\atsection{Unravel it}
-It is worth spelling out what that one number means.
-
-\atsection{Squished onto a line}
-At $\lambda = 1$, $A - I$ squashes the plane onto a line, so some nonzero
-$\mathbf{v}$ is sent to zero. Solving
-\[
-  (A - I)\mathbf{v} = \begin{bmatrix} 1 & 2 \\ 1 & 2 \end{bmatrix}\mathbf{v}
-  = \mathbf{0}
-\]
-gives $x + 2y = 0$, the line through $\mathbf{v} = (2, -1)$.
-
-\atsection{An eigenvector with eigenvalue 1}
-Because $(A - I)\mathbf{v} = \mathbf{0}$ means $A\mathbf{v} = \mathbf{v}$,
-that vector is an eigenvector of the original $A$, and with eigenvalue $1$ it
-does not move at all. Check: $A(2, -1) = (4 - 2, 2 - 3) = (2, -1)$.
-
 \begin{figure}
   \centering
   \pview[time=544, width=0.8]
-  \caption{The matrix with columns $(2, 1)$ and $(2, 3)$ applied to the plane:
-    the yellow eigenvector on its pink span stays where it was, since its
-    eigenvalue is $1$.}
+  \caption{The matrix with columns $(2, 1)$ and $(2, 3)$ applied to the
+    plane: the yellow eigenvector on its pink span stays where it was, since
+    its eigenvalue is $1$.}
   \label{fig:fixed}
 \end{figure}
 
-\atsection{The line of reasoning}
-Read the chain once more, in order: $\det(A - \lambda I) = 0$, so $A - \lambda
-I$ flattens space, so some nonzero vector goes to zero, so $A$ only scales
-that vector by $\lambda$.
+The chain of reasoning, once more: $\det(A - \lambda I) = 0$, so
+$A - \lambda I$ flattens space, so it sends some nonzero $\mathbf v$ to
+$\mathbf 0$, so $A\mathbf v = \lambda\mathbf v$. Without the link between
+a zero determinant and nonzero solutions, \eqref{eq:char} looks like a
+formula from nowhere; with it, it is a prediction.
 
 \begin{exercise}
-The characteristic polynomial above has a second root, $\lambda = 4$. Find the
-eigenvectors that belong to it, and check one directly.
+The characteristic polynomial of $C$ has a second root, $\lambda = 4$. Find
+the eigenvectors that belong to it, and check one directly.
 \begin{hint}
-Solve $(A - 4I)\mathbf{v} = \mathbf{0}$ with $A - 4I = \begin{bmatrix} -2 & 2 \\
-1 & -1 \end{bmatrix}$.
+Solve $(C - 4I)\mathbf v = \mathbf 0$ with $C - 4I = \begin{bmatrix} -2 & 2
+\\ 1 & -1 \end{bmatrix}$.
 \end{hint}
 \begin{solution}
-Both rows say $x = y$, so the eigenvectors are the nonzero multiples of $(1,
-1)$. Check: $A(1, 1) = (2 + 2, 1 + 3) = (4, 4) = 4\,(1, 1)$.
+Both rows say $x = y$, so the eigenvectors are the nonzero multiples of
+$(1, 1)$. Check: $C(1, 1) = (2 + 2, 1 + 3) = 4\,(1, 1)$.
 \end{solution}
 \end{exercise}
 
-\atsection{Without determinants?}
-This step is where shaky prerequisites show. Without the link between a zero
-determinant and nonzero solutions of a linear system, $\det(A - \lambda I) =
-0$ looks like a formula pulled from nowhere; with it, the formula says
-something you could have predicted.
-
-\section{The first example, computed}\label{sec:revisit}
+\subsection{The procedure, and the first example revisited}\label{sec:procedure}
 \atsection{Back to the first example}
 
-Return to \eqref{eq:A}, the matrix with columns $(3, 0)$ and $(1, 2)$.
+To find the eigenvalues and eigenvectors of $A$:
+\begin{enumerate}
+  \item compute $p_A(\lambda) = \det(A - \lambda I)$ and find its roots;
+  \item for each root $\lambda$, solve $(A - \lambda I)\mathbf v = \mathbf 0$;
+    the nonzero solutions are the eigenvectors.
+\end{enumerate}
 
-\atsection{Its determinant}
-Subtract $\lambda$ from the diagonal and take the determinant. The matrix is
-triangular, so the determinant is the product of the diagonal:
+\begin{example}\label{ex:first}
+For \eqref{eq:A}, $A - \lambda I$ is triangular, so
 \begin{equation}\label{eq:charA}
   \det\begin{bmatrix} 3 - \lambda & 1 \\ 0 & 2 - \lambda \end{bmatrix}
-  = (3 - \lambda)(2 - \lambda).
+  = (3 - \lambda)(2 - \lambda),
 \end{equation}
-It vanishes only at $\lambda = 2$ and $\lambda = 3$, so these are the only
-possible eigenvalues. This is the promised proof that Section~\ref{sec:stay}
-missed nothing.
-
-\atsection{Plug in lambda = 2}
-For $\lambda = 2$ the matrix becomes $\begin{bmatrix} 1 & 1 \\ 0 & 0
-\end{bmatrix}$, which sends $(x, y)$ to zero exactly when $x + y = 0$: the
-diagonal line spanned by $(-1, 1)$. For $\lambda = 3$ it is $\begin{bmatrix} 0
-& 1 \\ 0 & -1 \end{bmatrix}$, which needs $y = 0$: the $x$ axis.
+with roots $2$ and $3$ only: Section~\ref{sec:stay} missed nothing. For
+$\lambda = 2$, $A - 2I = \begin{bmatrix} 1 & 1 \\ 0 & 0 \end{bmatrix}$ kills
+$(x, y)$ exactly when $x + y = 0$, the line through $(-1, 1)$
+(Figure~\ref{fig:plug}). For $\lambda = 3$, $A - 3I = \begin{bmatrix} 0 & 1
+\\ 0 & -1 \end{bmatrix}$ needs $y = 0$: the $x$ axis.
+\end{example}
 
 \begin{figure}
   \centering
@@ -383,84 +336,92 @@ diagonal line spanned by $(-1, 1)$. For $\lambda = 3$ it is $\begin{bmatrix} 0
   \label{fig:plug}
 \end{figure}
 
-\atsection{The unaltered matrix}
-Those vectors, sent to zero by $A - 2I$, are exactly the ones the original
-$A$ stretches by $2$.
+The example generalises.
 
-\textbf{Worked example.} The same procedure on
-\begin{equation}\label{eq:M}
-  M = \begin{bmatrix} 1 & 1 \\ 2 & 0 \end{bmatrix}
-\end{equation}
-gives $\det(M - \lambda I) = (1 - \lambda)(-\lambda) - 2 = \lambda^2 - \lambda
-- 2 = (\lambda - 2)(\lambda + 1)$. For $\lambda = 2$, $M - 2I = \begin{bmatrix}
--1 & 1 \\ 2 & -2 \end{bmatrix}$ needs $x = y$: the line through $(1, 1)$, and
-indeed $M(1, 1) = (2, 2)$. For $\lambda = -1$, $M + I = \begin{bmatrix} 2 & 1
-\\ 2 & 1 \end{bmatrix}$ needs $y = -2x$: the line through $(1, -2)$, which $M$
-flips, $M(1, -2) = (-1, 2)$.
+\begin{proposition}[Triangular matrices]\label{prop:triangular}
+The eigenvalues of a triangular matrix are its diagonal entries.
+\end{proposition}
+
+\begin{proof}
+$A - \lambda I$ is triangular with diagonal entries $a_{ii} - \lambda$, and
+the determinant of a triangular matrix is the product of its diagonal, so
+$p_A(\lambda) = (a_{11} - \lambda)\cdots(a_{nn} - \lambda)$.
+\end{proof}
 
 \pgproblem{triangular-eigen}
 
-\section{When eigenvectors are scarce or plentiful}\label{sec:cases}
+\begin{example}\label{ex:M}
+For $M = \begin{bmatrix} 1 & 1 \\ 2 & 0 \end{bmatrix}$,
+$p_M(\lambda) = (1 - \lambda)(-\lambda) - 2 = (\lambda - 2)(\lambda + 1)$.
+For $\lambda = 2$, $M - 2I = \begin{bmatrix} -1 & 1 \\ 2 & -2 \end{bmatrix}$
+needs $x = y$: the line through $(1, 1)$, and $M(1, 1) = (2, 2)$. For
+$\lambda = -1$, $M + I = \begin{bmatrix} 2 & 1 \\ 2 & 1 \end{bmatrix}$ needs
+$y = -2x$: the line through $(1, -2)$, which $M$ flips,
+$M(1, -2) = (-1, 2)$.
+\end{example}
+
+\begin{example}\label{ex:three}
+For $N = \begin{bmatrix} 2 & 1 & 0 \\ 1 & 2 & 0 \\ 0 & 0 & 3 \end{bmatrix}$,
+expanding along the last row gives
+$p_N(\lambda) = (3 - \lambda)\bigl((2 - \lambda)^2 - 1\bigr) =
+(3 - \lambda)^2(1 - \lambda)$. For $\lambda = 1$ the eigenspace is the line
+through $(1, -1, 0)$. For $\lambda = 3$, $N - 3I$ has rows $(-1, 1, 0)$,
+$(1, -1, 0)$, $(0, 0, 0)$, so its null space is the whole plane $x = y$,
+spanned by $(1, 1, 0)$ and $(0, 0, 1)$: an eigenspace of dimension $2$.
+\end{example}
+
+\section{How many eigenvectors?}\label{sec:cases}
+
+\subsection{None: rotations of the plane}\label{sec:none}
 \atsection{Maybe no eigenvectors}
 
-A transformation of the plane need not have any eigenvectors at all.
-
-\atsection{A 90 degree rotation}
-The quarter turn has matrix $\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$:
-$\hat\imath$ goes to $(0, 1)$ and $\hat\jmath$ to $(-1, 0)$.
-
-\atsection{Every vector leaves its span}
-Every nonzero vector is turned through $90^\circ$, so none stays on its line.
-
-\atsection{Eigenvalues of the rotation}
-The computation agrees:
-\[
+The quarter turn $\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$ turns every
+nonzero vector through $90^\circ$, so no vector stays on its line. The
+computation agrees:
+\begin{equation*}
   \det\begin{bmatrix} -\lambda & -1 \\ 1 & -\lambda \end{bmatrix}
-  = \lambda^2 + 1,
-\]
-whose roots are the imaginary numbers $i$ and $-i$. No real root, no
-eigenvector in the plane. The complex roots are not an accident: multiplying
-by $i$ turns the complex plane through $90^\circ$, and in general complex
-eigenvalues go with some kind of rotation.
+  = \lambda^2 + 1
+\end{equation*}
+has no real roots, only $\pm i$ (Figure~\ref{fig:rot}). This is no
+accident: multiplying by $i$ turns the complex plane through $90^\circ$, and
+complex eigenvalues always signal some rotation.
 
 \begin{figure}
   \centering
   \pview[time=693, width=0.8]
-  \caption{The characteristic polynomial of the quarter turn, $\lambda^2 + 1$,
-    with roots $i$ and $-i$, and a note on complex eigenvalues and rotation.}
+  \caption{The characteristic polynomial of the quarter turn,
+    $\lambda^2 + 1$, with roots $i$ and $-i$, and a note on complex
+    eigenvalues and rotation.}
   \label{fig:rot}
 \end{figure}
 
+\subsection{One line: a shear}\label{sec:shear}
 \atsection{A shear}
-A \emph{shear} $S$ keeps $\hat\imath$ where it is and pushes $\hat\jmath$ one
-unit to the right, so its matrix has columns $(1, 0)$ and $(1, 1)$.
 
-\atsection{Eigenvalue 1 along the x-axis}
-Every vector on the $x$ axis stays fixed, so each is an eigenvector with
-eigenvalue $1$, and these are the only ones.
-
-\at{720}
-The determinant confirms it: $\det\begin{bmatrix} 1 - \lambda & 1 \\ 0 & 1 -
-\lambda \end{bmatrix} = (1 - \lambda)^2$, which has the single root $\lambda =
-1$, and $(S - I)\mathbf{v} = (y, 0)$ vanishes only when $y = 0$. One
-eigenvalue, one line of eigenvectors, matching the picture.
+The shear $S = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$ fixes
+$\hat\imath$ and pushes $\hat\jmath$ to $(1, 1)$. Its characteristic
+polynomial is $(1 - \lambda)^2$, with the single root $1$, and
+$(S - I)(x, y) = (y, 0)$ vanishes only for $y = 0$. So the eigenvectors fill
+only the $x$ axis (Figure~\ref{fig:shear}): a root counted twice, but a
+single line.
 
 \begin{figure}
   \centering
   \pview[time=739, width=0.8]
-  \caption{The shear: its characteristic polynomial $(1 - \lambda)^2$ has the
-    single root $\lambda = 1$, and the eigenvectors (yellow) fill only the $x$
-    axis.}
+  \caption{The shear: its characteristic polynomial $(1 - \lambda)^2$ has
+    the single root $\lambda = 1$, and the eigenvectors (yellow) fill only
+    the $x$ axis.}
   \label{fig:shear}
 \end{figure}
 
+\subsection{Everything: a uniform scaling}\label{sec:scaling}
 \atsection{More than a line of eigenvectors}
-A single eigenvalue does not always mean a single line of eigenvectors.
 
-\atsection{Scale everything by 2}
-The matrix $2I = \begin{bmatrix} 2 & 0 \\ 0 & 2 \end{bmatrix}$ multiplies
-every vector by $2$. Its only eigenvalue is $2$, since $\det(2I - \lambda I) =
-(2 - \lambda)^2$, yet every nonzero vector in the plane is an eigenvector.
+The matrix $2I$ multiplies every vector by $2$. Its only eigenvalue is $2$,
+since $\det(2I - \lambda I) = (2 - \lambda)^2$, yet every nonzero vector is
+an eigenvector (Figure~\ref{fig:scale}). The characteristic polynomials of
+$S$ and $2I$ have the same shape, a double root, but the eigenspaces have
+different dimensions.
 
 \begin{figure}
   \centering
@@ -470,31 +431,58 @@ every vector by $2$. Its only eigenvalue is $2$, since $\det(2I - \lambda I) =
   \label{fig:scale}
 \end{figure}
 
-\atsection{Pause and ponder}
-Before moving on, it is worth sorting the examples so far by how many
-eigenvectors they have: the rotation none, the shear one line, the matrix
-\eqref{eq:A} two lines, and $2I$ the whole plane.
-
 \pgproblem{swap-reflection}
 
-\section{Eigenbases}\label{sec:eigenbasis}
+\subsection{Multiplicities and independence}\label{sec:multiplicity}
+
+\begin{definition}[Multiplicities]\label{def:multiplicity}
+The \emph{algebraic multiplicity} of an eigenvalue $\lambda$ is its
+multiplicity as a root of $p_A$; its \emph{geometric multiplicity} is the
+dimension of $E_\lambda$ (the number of independent eigenvectors it has).
+\end{definition}
+
+For the shear, $\lambda = 1$ has algebraic multiplicity $2$ and geometric
+multiplicity $1$; for $2I$, both are $2$; in Example~\ref{ex:three},
+$\lambda = 3$ has both equal to $2$. In general the geometric multiplicity is
+at least $1$ and at most the algebraic one (Exercise in the Challenge set
+for the $2\times 2$ case).
+
+\begin{theorem}[Distinct eigenvalues give independent eigenvectors]\label{thm:independent}
+Eigenvectors $\mathbf v_1, \dots, \mathbf v_k$ of $A$ with distinct
+eigenvalues $\lambda_1, \dots, \lambda_k$ are linearly independent.
+\end{theorem}
+
+\begin{proof}
+By induction on $k$; one nonzero vector is independent. Suppose
+$c_1\mathbf v_1 + \dots + c_k\mathbf v_k = \mathbf 0$. Apply $A$, and
+separately multiply by $\lambda_k$:
+\begin{align*}
+  c_1\lambda_1\mathbf v_1 + \dots + c_k\lambda_k\mathbf v_k &= \mathbf 0, \\
+  c_1\lambda_k\mathbf v_1 + \dots + c_k\lambda_k\mathbf v_k &= \mathbf 0 .
+\end{align*}
+Subtracting, $c_1(\lambda_1 - \lambda_k)\mathbf v_1 + \dots +
+c_{k-1}(\lambda_{k-1} - \lambda_k)\mathbf v_{k-1} = \mathbf 0$. By induction
+the first $k - 1$ vectors are independent, so each
+$c_i(\lambda_i - \lambda_k) = 0$, and since the eigenvalues are distinct,
+$c_1 = \dots = c_{k-1} = 0$. Then $c_k\mathbf v_k = \mathbf 0$ gives
+$c_k = 0$.
+\end{proof}
+
+\section{Eigenbases and diagonalisation}\label{sec:eigenbasis}
 \atsection{Eigenbasis}
 
-The last idea of the chapter builds directly on change of basis.
+\begin{definition}[Diagonal matrix, eigenbasis]\label{def:eigenbasis}
+A \emph{diagonal matrix} has zeros everywhere off the diagonal; we write
+$\operatorname{diag}(d_1, \dots, d_n)$. An \emph{eigenbasis} of $A$ is a basis
+of $\mathbb{R}^n$ consisting of eigenvectors of $A$.
+\end{definition}
 
-\atsection{Basis vectors as eigenvectors}
-Suppose the basis vectors themselves are eigenvectors, say $\hat\imath$ is
-scaled by $-1$ and $\hat\jmath$ by $2$. Their landing places are $(-1, 0)$ and
-$(0, 2)$, so the matrix is
-\[
-  \begin{bmatrix} -1 & 0 \\ 0 & 2 \end{bmatrix}:
-\]
-the eigenvalues sit on the diagonal and every other entry is zero.
-
-\atsection{Diagonal matrices}
-A matrix whose entries off the diagonal are all zero is a \emph{diagonal
-matrix}. Reading it is immediate: every basis vector is an eigenvector, and
-the diagonal entries are their eigenvalues.
+If the basis vectors themselves are eigenvectors, say $A\hat\imath =
+-\hat\imath$ and $A\hat\jmath = 2\hat\jmath$, then the columns of $A$ are
+$(-1, 0)$ and $(0, 2)$, and $A = \operatorname{diag}(-1, 2)$. Conversely a
+diagonal matrix is read at a glance: every standard basis vector is an
+eigenvector, with the diagonal entry in its column as eigenvalue
+(Figure~\ref{fig:diagonal}).
 
 \begin{figure}
   \centering
@@ -504,27 +492,30 @@ the diagonal entries are their eigenvalues.
   \label{fig:diagonal}
 \end{figure}
 
+\subsection{Powers}\label{sec:powers}
 \atsection{Multiplying again and again}
-Diagonal matrices are pleasant in many ways; one of the most useful is how
-easily they are applied many times over.
 
-\atsection{A hundred times}
-A diagonal matrix only scales each basis vector, so applying it $100$ times
-scales each basis vector by the $100$th power of its eigenvalue:
-\[
+Diagonal matrices are easy to apply many times: each basis vector is only
+scaled, so applying the matrix $k$ times scales it by the $k$-th power,
+\begin{equation*}
+  \operatorname{diag}(d_1, \dots, d_n)^k = \operatorname{diag}(d_1^k, \dots, d_n^k);
+\end{equation*}
+for example
+\begin{equation*}
   \begin{bmatrix} 3 & 0 \\ 0 & 2 \end{bmatrix}^{100}
   = \begin{bmatrix} 3^{100} & 0 \\ 0 & 2^{100} \end{bmatrix}.
-\]
-The same argument shows that an eigenvector of $A$ with eigenvalue $\lambda$
-is an eigenvector of $A^k$ with eigenvalue $\lambda^k$.
+\end{equation*}
+The same reasoning shows that an eigenvector of $A$ with eigenvalue
+$\lambda$ is an eigenvector of $A^k$ with eigenvalue $\lambda^k$:
+$A^k\mathbf v = A^{k-1}(\lambda\mathbf v) = \dots = \lambda^k\mathbf v$.
 
 \pgproblem{eigen-of-square}
 
-\atsection{A non-diagonal matrix}
-Compare a matrix like $\begin{bmatrix} 3 & 4 \\ 1 & 1 \end{bmatrix}$. Its
-square is $\begin{bmatrix} 13 & 16 \\ 4 & 5 \end{bmatrix}$, its cube
+A non-diagonal matrix gives no such shortcut. For
+$\begin{bmatrix} 3 & 4 \\ 1 & 1 \end{bmatrix}$ the square is
+$\begin{bmatrix} 13 & 16 \\ 4 & 5 \end{bmatrix}$ and the cube
 $\begin{bmatrix} 55 & 68 \\ 17 & 21 \end{bmatrix}$, and no pattern in the
-entries makes the $100$th power easy to write down by hand.
+entries makes the hundredth power easy to write down (Figure~\ref{fig:nondiag}).
 
 \begin{figure}
   \centering
@@ -534,40 +525,49 @@ entries makes the $100$th power easy to write down by hand.
   \label{fig:nondiag}
 \end{figure}
 
-\atsection{What are the odds?}
-Basis vectors rarely happen to be eigenvectors.
-
+\subsection{Diagonalisation}\label{sec:diagonalise}
 \atsection{Eigenvectors that span the plane}
-But when a transformation has enough eigenvectors to span the space, as
-\eqref{eq:A} does with $(1, 0)$ and $(-1, 1)$, we can choose those as a new
-basis.
 
-\atsection{Last chapter: change of basis}
-Recall how a transformation is rewritten in another coordinate system.
+Standard basis vectors are rarely eigenvectors. But if $A$ has enough
+eigenvectors to form a basis, Chapter~13 says how to describe $A$ in that
+basis: put the basis vectors as columns of a change of basis matrix $P$ and
+form $P^{-1}AP$.
 
-\atsection{The change of basis matrix}
-Write the new basis vectors, in our coordinates, as the columns of the
-\emph{change of basis matrix}. With the two eigenvectors of \eqref{eq:A},
-\[
-  P = \begin{bmatrix} 1 & -1 \\ 0 & 1 \end{bmatrix},
-  \qquad
-  P^{-1} = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}.
-\]
+\begin{theorem}[Diagonalisation]\label{thm:diag}
+Let $\mathbf v_1, \dots, \mathbf v_n$ be a basis of $\mathbb{R}^n$ and
+$P = [\,\mathbf v_1\ \cdots\ \mathbf v_n\,]$. Then
+$P^{-1}AP = \operatorname{diag}(\lambda_1, \dots, \lambda_n)$ if and only if
+each $\mathbf v_i$ is an eigenvector of $A$ with eigenvalue $\lambda_i$.
+Equivalently $A = PDP^{-1}$, and then $A^k = PD^kP^{-1}$ for every $k$.
+\end{theorem}
 
-\atsection{Sandwich the transformation}
-The product $P^{-1}AP$ describes the same transformation in the new
-coordinates: $P$ translates a vector from the new language to ours, $A$
-transforms it, $P^{-1}$ translates the result back.
+\begin{proof}
+$P^{-1}AP = D$ is the same as $AP = PD$. The $i$-th column of $AP$ is
+$A\mathbf v_i$, and the $i$-th column of $PD$ is $\lambda_i\mathbf v_i$; the
+two matrices agree exactly when $A\mathbf v_i = \lambda_i\mathbf v_i$ for
+every $i$. For the powers, $(PDP^{-1})^k = PD(P^{-1}P)D\cdots(P^{-1}P)DP^{-1}
+= PD^kP^{-1}$.
+\end{proof}
 
-\atsection{Diagonal in the eigenbasis}
-When the new basis vectors are eigenvectors, the transformation only scales
-each of them, so the sandwich must come out diagonal with the eigenvalues on
-the diagonal. Here $AP = \begin{bmatrix} 3 & -2 \\ 0 & 2 \end{bmatrix}$ and
+In the language of Chapter~13: in an eigenbasis the transformation only
+scales each basis vector, so its matrix there must be diagonal with the
+eigenvalues on the diagonal. A matrix that has an eigenbasis is called
+\emph{diagonalisable}.
+
+\begin{example}\label{ex:diag}
+For \eqref{eq:A}, with the eigenvectors $(1, 0)$ and $(-1, 1)$,
+\begin{equation*}
+  P = \begin{bmatrix} 1 & -1 \\ 0 & 1 \end{bmatrix}, \qquad
+  P^{-1} = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix},
+\end{equation*}
+$AP = \begin{bmatrix} 3 & -2 \\ 0 & 2 \end{bmatrix}$, and
 \begin{equation}\label{eq:diag}
   P^{-1}AP = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}
   \begin{bmatrix} 3 & -2 \\ 0 & 2 \end{bmatrix}
-  = \begin{bmatrix} 3 & 0 \\ 0 & 2 \end{bmatrix}.
+  = \begin{bmatrix} 3 & 0 \\ 0 & 2 \end{bmatrix}
 \end{equation}
+(Figure~\ref{fig:diag}).
+\end{example}
 
 \begin{figure}
   \centering
@@ -578,62 +578,249 @@ the diagonal. Here $AP = \begin{bmatrix} 3 & -2 \\ 0 & 2 \end{bmatrix}$ and
   \label{fig:diag}
 \end{figure}
 
-\atsection{An eigenbasis}
-A basis made of eigenvectors is an \emph{eigenbasis}.
-
-\atsection{The 100th power}
-\textbf{Worked example.} From \eqref{eq:diag}, $A = PDP^{-1}$ with $D =
-\mathrm{diag}(3, 2)$, and the inner factors cancel in a power: $A^{100} =
-PD^{100}P^{-1}$. So
-\[
-  A^{100} = \begin{bmatrix} 1 & -1 \\ 0 & 1 \end{bmatrix}
-  \begin{bmatrix} 3^{100} & 0 \\ 0 & 2^{100} \end{bmatrix}
-  \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}
+\begin{example}\label{ex:power}
+By Theorem~\ref{thm:diag},
+\begin{equation*}
+  A^{100} = P\begin{bmatrix} 3^{100} & 0 \\ 0 & 2^{100} \end{bmatrix}P^{-1}
   = \begin{bmatrix} 3^{100} & 3^{100} - 2^{100} \\ 0 & 2^{100} \end{bmatrix}.
-\]
-Putting $1$ in place of $100$ gives back $A$, a quick check. The same works for
-$M$ in \eqref{eq:M}, whose eigenbasis $(1, 1)$, $(1, -2)$ gives $P^{-1}MP =
-\mathrm{diag}(2, -1)$.
+\end{equation*}
+Putting $1$ in place of $100$ gives back $A$; with $5$ it gives
+$\begin{bmatrix} 243 & 211 \\ 0 & 32 \end{bmatrix}$, which direct
+multiplication confirms.
+\end{example}
 
 \pgproblem{verify-diagonalization}
 
 \pgproblem{power-via-eigen}
 
-\atsection{Not every matrix}
-Not every transformation has an eigenbasis. The shear's eigenvectors fill a
-single line, which cannot span the plane, and the quarter turn has no real
-eigenvectors at all. When an eigenbasis exists, though, powers and many other
-matrix computations become arithmetic on the diagonal.
+\begin{corollary}\label{cor:distinct}
+An $n\times n$ matrix with $n$ distinct real eigenvalues is diagonalisable.
+\end{corollary}
 
+\begin{proof}
+One eigenvector for each eigenvalue gives $n$ vectors, independent by
+Theorem~\ref{thm:independent}, hence a basis of $\mathbb{R}^n$.
+\end{proof}
+
+Not every matrix is diagonalisable over the real numbers. The shear's
+eigenvectors fill one line, which cannot span the plane; the quarter turn
+has no real eigenvectors at all. In general $A$ is diagonalisable exactly
+when the geometric multiplicities of its eigenvalues add up to $n$.
+
+\subsection{A puzzle}\label{sec:puzzle}
 \atsection{A puzzle}
-The chapter ends with a puzzle that shows an eigenbasis producing a surprising
-formula.
 
-\atsection{The prompt}
 \begin{exercise}
 Let $F = \begin{bmatrix} 0 & 1 \\ 1 & 1 \end{bmatrix}$. Compute $F^2$, $F^3$
 and $F^4$ and describe the pattern. Then find the eigenvalues of $F$ and use
 an eigenbasis to give a formula for $F^n$.
 \begin{hint}
 The entries are Fibonacci numbers. The characteristic polynomial is
-$\lambda^2 - \lambda - 1$; an eigenvector for the eigenvalue $\lambda$ is $(1,
-\lambda)$.
+$\lambda^2 - \lambda - 1$; an eigenvector for the eigenvalue $\lambda$ is
+$(1, \lambda)$.
 \end{hint}
 \begin{solution}
-$F^2 = \begin{bmatrix} 1 & 1 \\ 1 & 2 \end{bmatrix}$, $F^3 = \begin{bmatrix} 1
-& 2 \\ 2 & 3 \end{bmatrix}$, $F^4 = \begin{bmatrix} 2 & 3 \\ 3 & 5
-\end{bmatrix}$: $F^n$ has entries $f_{n-1}, f_n, f_n, f_{n+1}$ with $f_1 = f_2
-= 1$ and each term the sum of the two before. The eigenvalues are $\varphi =
-\tfrac{1 + \sqrt5}{2}$ and $\psi = \tfrac{1 - \sqrt5}{2}$, with eigenvectors
-$(1, \varphi)$ and $(1, \psi)$. With $P$ having those columns, $F^n =
-P\,\mathrm{diag}(\varphi^n, \psi^n)P^{-1}$, and reading off the top right entry
-gives $f_n = \dfrac{\varphi^n - \psi^n}{\sqrt5}$, a closed formula for the
-Fibonacci numbers.
+$F^2 = \begin{bmatrix} 1 & 1 \\ 1 & 2 \end{bmatrix}$,
+$F^3 = \begin{bmatrix} 1 & 2 \\ 2 & 3 \end{bmatrix}$,
+$F^4 = \begin{bmatrix} 2 & 3 \\ 3 & 5 \end{bmatrix}$: $F^n$ has entries
+$f_{n-1}, f_n, f_n, f_{n+1}$ with $f_1 = f_2 = 1$ and each term the sum of
+the two before. The eigenvalues are $\varphi = \frac{1 + \sqrt5}{2}$ and
+$\psi = \frac{1 - \sqrt5}{2}$, with eigenvectors $(1, \varphi)$ and
+$(1, \psi)$. With $P$ having those columns,
+$F^n = P\operatorname{diag}(\varphi^n, \psi^n)P^{-1}$, and the top right
+entry gives $f_n = (\varphi^n - \psi^n)/\sqrt5$, a closed formula for the
+Fibonacci numbers (for $n = 10$, $f_{10} = 55$).
 \end{solution}
 \end{exercise}
 
+\section{Applications}\label{sec:applications}
+
+\paragraph{Long-run behaviour.} Suppose each year $10\%$ of a city's
+residents move to the suburbs and $20\%$ of suburban residents move to the
+city. With $(c, s)$ the two populations, next year's are
+$M(c, s)$ with $M = \begin{bmatrix} 0.9 & 0.2 \\ 0.1 & 0.8 \end{bmatrix}$.
+The eigenvalues are $1$, with eigenvector $(2, 1)$, and $0.7$, with
+eigenvector $(-1, 1)$. Starting from $(600, 400)$, write
+$(600, 400) = \frac{1000}{3}(2, 1) + \frac{200}{3}(-1, 1)$; then after $k$
+years
+\begin{equation*}
+  M^k\begin{bmatrix} 600 \\ 400 \end{bmatrix}
+  = \frac{1000}{3}\begin{bmatrix} 2 \\ 1 \end{bmatrix}
+  + \frac{200}{3}(0.7)^k\begin{bmatrix} -1 \\ 1 \end{bmatrix},
+\end{equation*}
+which approaches $(666.7, 333.3)$: the eigenvector of eigenvalue $1$ is the
+steady state, and the other eigenvalue says how fast it is approached.
+Google's original PageRank is the same idea for the web's link matrix.
+
+\paragraph{Differential equations.} The system
+$\mathbf x'(t) = A\mathbf x(t)$ has the solutions $e^{\lambda t}\mathbf v$
+for each eigenpair, and with an eigenbasis every solution is a combination
+of them (Chapter~17, on the matrix exponential).
+
+\paragraph{Principal axes and vibrations.} Symmetric matrices always have an
+eigenbasis of perpendicular vectors (the spectral theorem). Their
+eigenvectors are the principal axes of an ellipse or a rigid body, the
+directions of greatest variance of data (principal component analysis), and
+the normal modes of a vibrating structure, whose eigenvalues give the
+squared frequencies.
+
+\begin{remark}[Common mistakes]
+\begin{itemize}
+  \item Counting $\mathbf 0$ as an eigenvector, or forgetting that
+    eigenvectors come in whole lines (any nonzero multiple works).
+  \item Solving $(A - \lambda I)\mathbf v = \mathbf 0$ for a $\lambda$ that is
+    not a root of $p_A$: the only solution is $\mathbf 0$.
+  \item Subtracting $\lambda$ from every entry instead of only the diagonal.
+  \item Reading eigenvalues off the diagonal of a matrix that is not
+    triangular.
+  \item Assuming a double root gives two independent eigenvectors (the
+    shear).
+\end{itemize}
+\end{remark}
+
+\section{Summary}\label{sec:summary}
+
+\begin{itemize}
+  \item An eigenvector of $A$ is a nonzero $\mathbf v$ with
+    $A\mathbf v = \lambda\mathbf v$: it stays on its span, scaled by the
+    eigenvalue $\lambda$. The eigenvectors of $\lambda$ with $\mathbf 0$ form
+    the eigenspace $E_\lambda$.
+  \item $\lambda$ is an eigenvalue exactly when $\det(A - \lambda I) = 0$;
+    then $E_\lambda$ is the null space of $A - \lambda I$. Triangular
+    matrices have their diagonal entries as eigenvalues.
+  \item A rotation of the plane has no real eigenvectors, a shear one line,
+    a uniform scaling every vector. Eigenvectors with distinct eigenvalues
+    are independent.
+  \item If $A$ has an eigenbasis $P$, then $P^{-1}AP$ is diagonal with the
+    eigenvalues on the diagonal, and $A^k = PD^kP^{-1}$.
+\end{itemize}
+
+\section{Looking ahead}\label{sec:ahead}
 \atsection{Next: abstract vector spaces}
-The last chapter of the series steps back and asks what a vector really is,
-once arrows and lists of numbers are seen as two instances of one idea.
+
+The next chapter gives a shortcut for the eigenvalues of $2\times 2$
+matrices. After that, the series steps back and asks what a vector really is,
+once arrows, lists of numbers and functions are seen as instances of one
+idea.
+
+\section*{Exercises}
+
+\subsection*{Basic}
+
+\begin{exercise}
+Find the eigenvalues and eigenvectors of
+$\begin{bmatrix} 4 & 1 \\ 2 & 3 \end{bmatrix}$.
+\begin{solution}
+$p(\lambda) = (4 - \lambda)(3 - \lambda) - 2 = \lambda^2 - 7\lambda + 10 =
+(\lambda - 5)(\lambda - 2)$. For $5$: $\begin{bmatrix} -1 & 1 \\ 2 & -2
+\end{bmatrix}$ needs $x = y$, eigenvector $(1, 1)$. For $2$:
+$\begin{bmatrix} 2 & 1 \\ 2 & 1 \end{bmatrix}$ needs $y = -2x$, eigenvector
+$(1, -2)$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Without computing a determinant, give the eigenvalues and eigenvectors of
+the reflection across the line $y = x$, $\begin{bmatrix} 0 & 1 \\ 1 & 0
+\end{bmatrix}$. Then confirm with the characteristic polynomial.
+\begin{solution}
+Vectors on the line are fixed: $(1, 1)$, eigenvalue $1$. Vectors
+perpendicular to it are flipped: $(1, -1)$, eigenvalue $-1$. Indeed
+$p(\lambda) = \lambda^2 - 1$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Find the eigenvalues of $\begin{bmatrix} 5 & -2 \\ 6 & -2 \end{bmatrix}$ and
+diagonalise it.
+\begin{solution}
+$p(\lambda) = (5 - \lambda)(-2 - \lambda) + 12 = \lambda^2 - 3\lambda + 2 =
+(\lambda - 1)(\lambda - 2)$. For $1$: $\begin{bmatrix} 4 & -2 \\ 6 & -3
+\end{bmatrix}$ gives $(1, 2)$. For $2$: $\begin{bmatrix} 3 & -2 \\ 6 & -4
+\end{bmatrix}$ gives $(2, 3)$. With $P = \begin{bmatrix} 1 & 2 \\ 2 & 3
+\end{bmatrix}$, $P^{-1}AP = \operatorname{diag}(1, 2)$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Conceptual}
+
+\begin{exercise}
+Show that $A$ is invertible exactly when $0$ is not an eigenvalue, and that
+then the eigenvalues of $A^{-1}$ are the reciprocals of those of $A$, with
+the same eigenvectors.
+\begin{solution}
+$0$ is an eigenvalue exactly when $\det(A - 0I) = \det A = 0$. If
+$A\mathbf v = \lambda\mathbf v$ with $\lambda \ne 0$, apply $A^{-1}$:
+$\mathbf v = \lambda A^{-1}\mathbf v$, so $A^{-1}\mathbf v =
+\lambda^{-1}\mathbf v$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Explain geometrically why the projection onto a line through the origin in
+the plane has eigenvalues $1$ and $0$, and identify the eigenvectors.
+\begin{solution}
+Vectors on the line are left alone (eigenvalue $1$); vectors perpendicular to
+the line are sent to $\mathbf 0$ (eigenvalue $0$). Every other vector is
+moved onto the line, off its own span.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Show that similar matrices have the same characteristic polynomial, hence
+the same eigenvalues. How are their eigenvectors related?
+\begin{hint}
+$P^{-1}AP - \lambda I = P^{-1}(A - \lambda I)P$.
+\end{hint}
+\begin{solution}
+$\det(P^{-1}AP - \lambda I) = \det\bigl(P^{-1}(A - \lambda I)P\bigr) =
+\det(A - \lambda I)$. If $A\mathbf v = \lambda\mathbf v$ then
+$(P^{-1}AP)(P^{-1}\mathbf v) = \lambda P^{-1}\mathbf v$: the eigenvectors
+of $P^{-1}AP$ are $P^{-1}$ times those of $A$, the same vectors written in
+the new basis.
+\end{solution}
+\end{exercise}
+
+\subsection*{Challenge}
+
+\begin{exercise}
+Find all eigenvalues and eigenvectors of
+$\begin{bmatrix} 2 & 0 & 0 \\ 0 & 2 & 1 \\ 0 & 0 & 2 \end{bmatrix}$. Is it
+diagonalisable?
+\begin{solution}
+It is triangular, so the only eigenvalue is $2$, with algebraic multiplicity
+$3$. $A - 2I$ has the single nonzero entry $1$ in row 2, column 3, so its
+null space is $z = 0$: the plane spanned by $(1, 0, 0)$ and $(0, 1, 0)$,
+geometric multiplicity $2$. Two independent eigenvectors cannot span
+$\mathbb{R}^3$, so it is not diagonalisable.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Find the complex eigenvalues of $\begin{bmatrix} 1 & -1 \\ 1 & 1
+\end{bmatrix}$ and interpret the matrix geometrically.
+\begin{hint}
+Write it as $\sqrt2$ times a rotation matrix.
+\end{hint}
+\begin{solution}
+$p(\lambda) = (1 - \lambda)^2 + 1$, with roots $1 \pm i$. The matrix is
+$\sqrt2\begin{bmatrix} \cos 45^\circ & -\sin 45^\circ \\ \sin 45^\circ &
+\cos 45^\circ \end{bmatrix}$: a rotation by $45^\circ$ followed by scaling by
+$\sqrt2$. The eigenvalues $\sqrt2\,e^{\pm i\pi/4}$ encode exactly that
+scale and angle.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Show that for a $2\times 2$ matrix with a double eigenvalue $\lambda$, either
+$A = \lambda I$ or the eigenspace $E_\lambda$ is a single line.
+\begin{solution}
+$E_\lambda$ is the null space of $A - \lambda I$. If it is the whole plane,
+$A - \lambda I$ sends everything to $\mathbf 0$, so $A = \lambda I$.
+Otherwise it is a line (it is not $\{\mathbf 0\}$, because $\lambda$ is an
+eigenvalue). So a non-scalar $2\times 2$ matrix with a repeated eigenvalue
+is never diagonalisable, as for the shear.
+\end{solution}
+\end{exercise}
 
 \end{document}
