@@ -66,7 +66,7 @@ For
   \vec r(t) = \tfrac12\,\bigl(t\cos t,\ t\sin t\bigr), \qquad 0 \le t \le 10,
 \end{equation}
 the distance from the origin is $\tfrac12 t$ and the angle is $t$, so the
-tip winds outwards while it turns: $\vec r(0) = (0, 0)$,
+tip winds outward while it turns: $\vec r(0) = (0, 0)$,
 $\vec r(\pi) = (-\tfrac{\pi}{2}, 0)$ and $\vec r(2\pi) = (\pi, 0)$, one turn
 later and twice as far out.
 \end{example}
@@ -105,7 +105,7 @@ The \emph{derivative} of $\vec r(t) = (x(t), y(t), z(t))$ is
   = \bigl(x'(t), y'(t), z'(t)\bigr),
 \end{equation*}
 when the components are differentiable. It is called the \emph{velocity}
-of the curve, and its length $\lvert\vec r\,'(t)\rvert$ the \emph{speed}.
+of the curve, and its length $\|\vec r\,'(t)\|$ the \emph{speed}.
 \end{definition}
 
 The difference quotient is the chord from $\vec r(t)$ to $\vec r(t + h)$,
@@ -120,7 +120,7 @@ By the product rule in each component, the spiral \eqref{eq:spiral} has
   \vec r\,'(t) = \tfrac12\,\bigl(\cos t - t\sin t,\ \sin t + t\cos t\bigr).
 \end{equation*}
 Squaring and adding, the mixed terms cancel and
-$\lvert\vec r\,'(t)\rvert = \tfrac12\sqrt{1 + t^2}$. At $t = 2\pi$ the
+$\|\vec r\,'(t)\| = \tfrac12\sqrt{1 + t^2}$. At $t = 2\pi$ the
 point $(\pi, 0)$ moves with velocity $\tfrac12(1, 2\pi)$, mostly upward, at
 speed $\tfrac12\sqrt{1 + 4\pi^2} \approx 3.18$.
 \end{example}
@@ -131,7 +131,7 @@ along $\vec r(t) = (a\cos\omega t,\ a\sin\omega t)$. Its velocity
 $\vec r\,'(t) = a\omega\,(-\sin\omega t,\ \cos\omega t)$ is perpendicular to
 $\vec r(t)$ (tangent to the circle) with constant speed $a\omega$. The
 second derivative, the \emph{acceleration}, is
-$\vec r\,''(t) = -\omega^2\,\vec r(t)$: it points to the centre, with
+$\vec r\,''(t) = -\omega^2\,\vec r(t)$: it points to the center, with
 magnitude $a\omega^2 = (a\omega)^2/a$, the familiar $v^2/a$ of physics. The
 string must supply that pull.
 \end{example}
@@ -140,8 +140,8 @@ string must supply that pull.
 
 \subsection{Arc length}\label{sec:arc-length}
 
-A curve traversed at speed $\lvert\vec r\,'\rvert$ covers, in a short time
-$\Delta t$, a distance of about $\lvert\vec r\,'(t)\rvert\,\Delta t$. Adding
+A curve traversed at speed $\|\vec r\,'\|$ covers, in a short time
+$\Delta t$, a distance of about $\|\vec r\,'(t)\|\,\Delta t$. Adding
 these up suggests the following definition. (It agrees with the limit of
 lengths of inscribed polygons, as is shown in analysis courses.)
 
@@ -149,24 +149,24 @@ lengths of inscribed polygons, as is shown in analysis courses.)
 If $\vec r\,'$ is continuous on $[a, b]$, the \emph{length} of the curve
 $\vec r(t)$, $a \le t \le b$, is
 \begin{equation}\label{eq:length}
-  L = \int_a^b \lvert\vec r\,'(t)\rvert\,dt .
+  L = \int_a^b \|\vec r\,'(t)\|\,dt .
 \end{equation}
 \end{definition}
 
 \begin{theorem}[Length does not depend on the parametrization]\label{thm:reparam}
-Let $\phi : [c, d] \to [a, b]$ be differentiable with $\phi' > 0$,
+Let $\phi : [c, d] \to [a, b]$ have a continuous derivative $\phi' > 0$,
 $\phi(c) = a$, $\phi(d) = b$, and let $\vec\rho(u) = \vec r(\phi(u))$. Then
 $\vec\rho$ and $\vec r$ have the same length.
 \end{theorem}
 
 \begin{proof}
 By the chain rule in each component, $\vec\rho\,'(u) =
-\vec r\,'(\phi(u))\,\phi'(u)$, so $\lvert\vec\rho\,'(u)\rvert =
-\lvert\vec r\,'(\phi(u))\rvert\,\phi'(u)$ since $\phi' > 0$. Substituting
+\vec r\,'(\phi(u))\,\phi'(u)$, so $\|\vec\rho\,'(u)\| =
+\|\vec r\,'(\phi(u))\|\,\phi'(u)$ since $\phi' > 0$. Substituting
 $t = \phi(u)$, $dt = \phi'(u)\,du$,
 \begin{equation*}
-  \int_c^d \lvert\vec r\,'(\phi(u))\rvert\,\phi'(u)\,du
-  = \int_a^b \lvert\vec r\,'(t)\rvert\,dt .
+  \int_c^d \|\vec r\,'(\phi(u))\|\,\phi'(u)\,du
+  = \int_a^b \|\vec r\,'(t)\|\,dt .
 \end{equation*}
 \end{proof}
 
@@ -198,9 +198,8 @@ of the $ts$-plane (the \emph{parameter domain}) to $\mathbb{R}^3$. The set of
 its outputs is the surface it \emph{parametrizes}.
 \end{definition}
 
-The function $\vec F$ of \eqref{eq:F} is one, with $D$ the whole plane. How
-do we find out what its outputs look like? The rest of this section reads it
-in three steps.
+The function $\vec F$ of \eqref{eq:F} is one, with $D$ the whole plane. The
+rest of this section finds out what its outputs look like, in three steps.
 
 \subsection{Evaluating at one input}\label{sec:point}
 \atsection{Evaluate at one input}
@@ -224,9 +223,9 @@ third $0$, so $\vec F(0, \pi) = (2, 0, 0)$: two units along the $x$-axis
   \label{fig:point}
 \end{figure}
 
-One input gives one point. Plotting outputs one at a time would take very
-long to suggest a shape, so the next step evaluates along whole lines of
-the parameter plane.
+One input gives one point. Plotting outputs one at a time would take a long
+time to suggest a shape, so the next step evaluates along whole lines of the
+parameter plane.
 
 \begin{exercise}
 Evaluate $\vec F(\tfrac{\pi}{2}, 0)$ and $\vec F(0, \tfrac{\pi}{2})$. How far
@@ -306,7 +305,7 @@ plane $y = 0$. At $s = \pi$ it too passes through $(2, 0, 0)$
 \begin{exercise}
 Hold $t = \tfrac{\pi}{2}$ fixed instead. Show that
 $s \mapsto \vec F(\tfrac{\pi}{2}, s)$ is again a circle of radius $1$, and
-find its centre and plane. What happens for a general fixed $t$?
+find its center and plane. What happens for a general fixed $t$?
 \begin{hint}
 Factor: $\vec F(t, s) = \bigl((3 + \cos s)\cos t,\ (3 + \cos s)\sin t,\
 \sin s\bigr)$.
@@ -325,7 +324,7 @@ the $z$-axis.
 
 The exercise shows how to picture all the outputs. For each $t$ the
 $s$-curve is a circle of radius $1$, and changing $t$ rotates that circle
-about the $z$-axis, its centre moving on the circle of radius $3$ in the
+about the $z$-axis, its center moving on the circle of radius $3$ in the
 $xy$-plane. As $t$ runs from $0$ to $2\pi$ the circle sweeps out a surface
 (Figure~\ref{fig:sweep}), a doughnut, called a \emph{torus}.
 
@@ -347,7 +346,7 @@ generally, for $R > r > 0$,
     (R + r\cos s)\cos t \\ (R + r\cos s)\sin t \\ r\sin s
   \end{bmatrix}
 \end{equation}
-is the torus whose tube has radius $r$ and whose centre-line is a circle of
+is the torus whose tube has radius $r$ and whose centerline is a circle of
 radius $R$; $\vec F$ is the case $R = 3$, $r = 1$. The picture can be
 confirmed by an equation.
 
@@ -488,10 +487,10 @@ the combination.
 For $\vec F$ ($R = 3$, $r = 1$) at $(t, s) = (0, \tfrac{\pi}{2})$, the point
 $(3, 0, 1)$ on top of the tube: from \eqref{eq:torus},
 \begin{align*}
-  \vec r_t &= \bigl(-(R + r\cos s)\sin t,\ (R + r\cos s)\cos t,\ 0\bigr)
-    = (0, 3, 0),\\
-  \vec r_s &= \bigl(-r\sin s\cos t,\ -r\sin s\sin t,\ r\cos s\bigr)
-    = (-1, 0, 0),
+  \vec r_t &= \bigl(-(R + r\cos s)\sin t,\ (R + r\cos s)\cos t,\ 0\bigr)\\
+    &= (0, 3, 0),\\
+  \vec r_s &= \bigl(-r\sin s\cos t,\ -r\sin s\sin t,\ r\cos s\bigr)\\
+    &= (-1, 0, 0),
 \end{align*}
 and $\vec r_t \times \vec r_s = (0, 0, 3)$. The normal is vertical and the
 tangent plane is $z = 1$, as it should be at the top of the tube.
@@ -503,7 +502,7 @@ In general, the cross product of the two partials is
   \vec r_t \times \vec r_s = r(R + r\cos s)\,
   \bigl(\cos s\cos t,\ \cos s\sin t,\ \sin s\bigr),
 \end{equation*}
-a multiple of the unit vector pointing from the centre of the tube's
+a multiple of the unit vector pointing from the center of the tube's
 cross-section to the point. With $R = 2$, $r = 1$ at
 $(t, s) = (\tfrac{\pi}{4}, \tfrac{\pi}{3})$: $\vec r_t \approx
 (-1.768, 1.768, 0)$, $\vec r_s \approx (-0.612, -0.612, 0.5)$, and
@@ -536,16 +535,16 @@ A small rectangle of the parameter plane, with sides $\Delta t$ and
 $\Delta s$ at $(t, s)$, is carried onto a small curved patch of the surface.
 Its sides are approximately the vectors $\vec r_t\,\Delta t$ and
 $\vec r_s\,\Delta s$, so the patch is close to the parallelogram they span,
-whose area is $\lvert\vec r_t \times \vec r_s\rvert\,\Delta t\,\Delta s$.
+whose area is $\|\vec r_t \times \vec r_s\|\,\Delta t\,\Delta s$.
 Adding up the patches and refining the grid leads to the definition.
 
 \begin{definition}[Surface area]\label{def:area}
 If $\vec r$ is one-to-one on the interior of $D$ with continuous partial
 derivatives, the \emph{area} of the surface it parametrizes is
 \begin{equation}\label{eq:area}
-  A = \iint_D \lvert\vec r_t \times \vec r_s\rvert\,dt\,ds .
+  A = \iint_D \|\vec r_t \times \vec r_s\|\,dt\,ds .
 \end{equation}
-The factor $\lvert\vec r_t \times \vec r_s\rvert$ is the \emph{area
+The factor $\|\vec r_t \times \vec r_s\|$ is the \emph{area
 element}: the factor by which the parametrization stretches small areas.
 \end{definition}
 
@@ -565,11 +564,11 @@ $0 \le t, s \le 2\pi$,
 since the $\cos s$ term integrates to $0$. For $\vec F$ that is
 $12\pi^2 \approx 118.4$. Notice that $4\pi^2 Rr = (2\pi r)(2\pi R)$: the
 area is the length of the tube's cross-section times the length of its
-centre-line, as if the torus were a straight tube.
+centerline, as if the torus were a straight tube.
 \end{example}
 
 \begin{example}[Area of a sphere]\label{ex:sphere-area}
-For Example~\ref{ex:sphere}, $\lvert\vec r_t \times \vec r_s\rvert =
+For Example~\ref{ex:sphere}, $\|\vec r_t \times \vec r_s\| =
 a^2\sin s$, and
 \begin{equation*}
   A = \int_0^{2\pi}\!\!\int_0^{\pi} a^2\sin s\,ds\,dt = 4\pi a^2 .
@@ -579,7 +578,7 @@ Chapter~8 explains this famous answer geometrically.
 
 \begin{remark}[Looking ahead]
 A parametrization of a surface carries a region of the plane into space,
-and $\lvert\vec r_t \times \vec r_s\rvert$ measures how much it stretches
+and $\|\vec r_t \times \vec r_s\|$ measures how much it stretches
 areas. Chapter~6 studies the same question for maps from the plane to the
 plane, where the stretching factor becomes the determinant of the
 \emph{Jacobian} matrix, and Chapter~7 uses it to change variables in double
@@ -588,7 +587,7 @@ integrals.
 
 \pgproblem{torus-area-element}
 
-\subsection{Common mistakes}\label{sec:mistakes}
+\section{Common mistakes}\label{sec:mistakes}
 
 \begin{itemize}
   \item \emph{Confusing a curve with its trace.} $(\cos t, \sin t)$ and
@@ -610,18 +609,18 @@ integrals.
 \begin{itemize}
   \item A parametric curve $\vec r(t)$ is drawn by its outputs; its velocity
     $\vec r\,'(t)$ is tangent to it, and its length is
-    $\int_a^b\lvert\vec r\,'(t)\rvert\,dt$, independent of the
+    $\int_a^b\|\vec r\,'(t)\|\,dt$, independent of the
     parametrization.
   \item A parametric surface $\vec r(t, s)$ is read through its coordinate
     curves: fix one parameter and let the other run.
   \item $\vec F$ of \eqref{eq:F} is the torus with radii $3$ and $1$, swept
     out by a circle around the tube rotating about the $z$-axis.
   \item $\vec r_t \times \vec r_s$ is normal to the surface, and
-    $\lvert\vec r_t \times \vec r_s\rvert$ is the area element:
+    $\|\vec r_t \times \vec r_s\|$ is the area element:
 \end{itemize}
 \begin{align*}
-  L &= \int_a^b \lvert\vec r\,'(t)\rvert\,dt, &
-  A &= \iint_D \lvert\vec r_t \times \vec r_s\rvert\,dt\,ds .
+  L &= \int_a^b \|\vec r\,'(t)\|\,dt, &
+  A &= \iint_D \|\vec r_t \times \vec r_s\|\,dt\,ds .
 \end{align*}
 
 \section*{Exercises}
@@ -698,12 +697,12 @@ circle; a velocity of $\vec 0$ just fails to show it.
 
 \begin{exercise}
 Why does the area formula \eqref{eq:area} use
-$\lvert\vec r_t \times \vec r_s\rvert$ and not
-$\lvert\vec r_t\rvert\,\lvert\vec r_s\rvert$? When are the two equal?
+$\|\vec r_t \times \vec r_s\|$ and not
+$\|\vec r_t\|\,\|\vec r_s\|$? When are the two equal?
 \begin{solution}
 A small patch is close to a parallelogram with sides
 $\vec r_t\,\Delta t$ and $\vec r_s\,\Delta s$, whose area is the length of
-the cross product, $\lvert\vec r_t\rvert\lvert\vec r_s\rvert\sin\theta$,
+the cross product, $\|\vec r_t\|\|\vec r_s\|\sin\theta$,
 with $\theta$ the angle between the sides. The two agree exactly when the
 coordinate curves meet at right angles, as on the torus and the sphere.
 \end{solution}
@@ -740,7 +739,7 @@ $u\sqrt{1 + 4u^2}$. So $A = 2\pi\int_0^1 u\sqrt{1 + 4u^2}\,du =
 For the surface of revolution of Example~\ref{ex:revolution}, show that
 the area element is $g(s)\sqrt{g'(s)^2 + h'(s)^2}$. Deduce Pappus's
 theorem: the area is the length of the rotated curve times the distance
-$2\pi\bar g$ travelled by its centroid, where $\bar g$ is the average of
+$2\pi\bar g$ traveled by its centroid, where $\bar g$ is the average of
 $g$ along the curve (with respect to arc length). Check it on the torus.
 \begin{solution}
 $\vec r_t = (-g\sin t, g\cos t, 0)$ and $\vec r_s = (g'\cos t, g'\sin t,
@@ -754,10 +753,10 @@ $L = 2\pi r$ and $\bar g = R$, so $A = 4\pi^2 Rr$.
 \begin{exercise}
 Show that one arch of the cycloid of Example~\ref{ex:cycloid} has length
 $8$ by computing the integral, and find the parameter $t$ at which the
-point has travelled half of that distance. Where is the point then?
+point has traveled half of that distance. Where is the point then?
 \begin{solution}
 $\int_0^{2\pi} 2\sin(t/2)\,dt = \bigl[-4\cos(t/2)\bigr]_0^{2\pi} = 8$. The
-distance travelled by time $T$ is $4 - 4\cos(T/2)$, which is $4$ at
+distance traveled by time $T$ is $4 - 4\cos(T/2)$, which is $4$ at
 $T = \pi$: by symmetry, the top of the arch, $(\pi, 2)$.
 \end{solution}
 \end{exercise}
