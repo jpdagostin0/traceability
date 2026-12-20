@@ -65,3 +65,18 @@ fn decimals_count_to_their_value() {
     "#);
     assert_eq!(logs[0], "3");
 }
+
+#[test]
+fn frame_time_drives_redraws() {
+    let logs = run(r#"
+        local scene = m.Scene()
+        print(m.frame_time(-1))
+        local dot = m.always_redraw(function() return m.Dot(m.RIGHT * m.frame_time(0)) end)
+        scene:add(dot)
+        scene:wait(4)
+        print(scene:evaluate(2.5, function() return dot:get_center()[1] end))
+        scene:install()
+    "#);
+    assert_eq!(logs[0], "-1");
+    assert_eq!(logs[1], "2.5");
+}

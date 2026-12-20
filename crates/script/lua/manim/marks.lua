@@ -1,6 +1,6 @@
 -- Small marks and number animations from manimlib missing elsewhere:
--- Cross, Underline, FlashAround, ShowIncreasingSubsets and
--- ChangeDecimalToValue.
+-- Cross, Underline, FlashAround, ShowIncreasingSubsets,
+-- ChangeDecimalToValue, and the frame time for time-driven redraws.
 
 local shared = require 'manim.shared'
 local M, I = shared.M, shared.I
@@ -70,4 +70,13 @@ function M.ChangeDecimalToValue(dec, value, opts)
   end, opts)
   dec.value = value
   return a
+end
+
+--- The scene time of the frame being drawn, inside `always_redraw`
+--- builders (manim updaters reading `self.time`); `fallback` (nil) while the
+--- scene is being built.
+function M.frame_time(fallback)
+  local d = I.drawing
+  if d and d.time then return d.time end
+  return fallback
 end

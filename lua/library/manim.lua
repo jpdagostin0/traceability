@@ -1988,6 +1988,10 @@ function m.ShowIncreasingSubsets(mob, opts) end
 ---@param opts? { num_decimal_places?: integer, edge?: manim.Point, run_time?: number, rate_func?: fun(t: number): number }
 ---@return manim.Animation
 function m.ChangeDecimalToValue(dec, value, opts) end
+---The scene time of the frame being drawn, inside `always_redraw` builders; `fallback` while building.
+---@param fallback? number
+---@return number?
+function m.frame_time(fallback) end
 
 ---The base of every mobject, for adding methods.
 m.Mobject = Mobject
