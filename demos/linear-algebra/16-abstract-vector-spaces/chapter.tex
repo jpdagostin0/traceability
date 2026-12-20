@@ -28,10 +28,9 @@ machinery (linear combinations, linear maps, matrices, determinants,
 eigenvectors) turns up in places with no arrows at all: in calculus, where
 the derivative behaves like a matrix; in differential equations, whose
 solutions add and scale; in signal processing, where sounds are added and
-amplified. This chapter asks what all these settings share. The answer is a
-short list of rules, the axioms of a \emph{vector space}, and the point of the
-chapter is to see why such a list is the right answer rather than an
-arbitrary formality.
+amplified. What all these settings share is a short list of rules, the
+axioms of a \emph{vector space}. This chapter arrives at that list and
+explains why it is the right answer rather than an arbitrary formality.
 
 \section{What is a vector?}\label{sec:what}
 \atsection{What are vectors?}
@@ -219,11 +218,11 @@ algebraic.
 \begin{definition}[Linear map]\label{def:linear}
 Let $V$ and $W$ be sets on which addition and scaling are defined (vector
 spaces, Section~\ref{sec:axioms}). A map $L\colon V\to W$ is \emph{linear}
-if for all $\mathbf v, \mathbf w \in V$ and every number $c$,
+if for all $\vec v, \vec w \in V$ and every number $c$,
 \begin{align}
-  L(\mathbf v + \mathbf w) &= L(\mathbf v) + L(\mathbf w)
+  L(\vec v + \vec w) &= L(\vec v) + L(\vec w)
     &&\text{(additivity)}, \label{eq:additive}\\
-  L(c\mathbf v) &= c\,L(\mathbf v)
+  L(c\vec v) &= c\,L(\vec v)
     &&\text{(scaling)}. \label{eq:homog}
 \end{align}
 \end{definition}
@@ -242,36 +241,36 @@ the two operations.
 \end{figure}
 
 \begin{proposition}[Linear combinations]\label{prop:combos}
-If $L$ is linear, then $L(\mathbf 0) = \mathbf 0$ and
+If $L$ is linear, then $L(\vec 0) = \vec 0$ and
 \begin{equation}\label{eq:combo}
-  L(c_1\mathbf v_1 + \dots + c_k\mathbf v_k)
-  = c_1L(\mathbf v_1) + \dots + c_kL(\mathbf v_k)
+  L(c_1\vec v_1 + \dots + c_k\vec v_k)
+  = c_1L(\vec v_1) + \dots + c_kL(\vec v_k)
 \end{equation}
-for all vectors $\mathbf v_i$ and numbers $c_i$.
+for all vectors $\vec v_i$ and numbers $c_i$.
 \end{proposition}
 
 \begin{proof}
-By scaling with $c = 0$, $L(\mathbf 0) = L(0\,\mathbf 0) = 0\,L(\mathbf 0)
-= \mathbf 0$ (that $0\,\mathbf u = \mathbf 0$ for every vector is proved from
+By scaling with $c = 0$, $L(\vec 0) = L(0\,\vec 0) = 0\,L(\vec 0)
+= \vec 0$ (that $0\,\vec u = \vec 0$ for every vector is proved from
 the axioms in Proposition~\ref{prop:consequences}). For \eqref{eq:combo},
 induct on $k$: the case $k = 1$ is \eqref{eq:homog}, and additivity splits off
-the last term, $L(\mathbf u + c_k\mathbf v_k) = L(\mathbf u) + c_kL(\mathbf
-v_k)$ with $\mathbf u = c_1\mathbf v_1 + \dots + c_{k-1}\mathbf v_{k-1}$.
+the last term, $L(\vec u + c_k\vec v_k) = L(\vec u) + c_kL(\vec v_k)$ with
+$\vec u = c_1\vec v_1 + \dots + c_{k-1}\vec v_{k-1}$.
 \end{proof}
 
 \begin{example}\label{ex:which-linear}
 On functions, $L_1(f) = f(3)$ is linear (a function to numbers), since
 $(f + g)(3) = f(3) + g(3)$ and $(cf)(3) = cf(3)$. So is $L_3(f) = x\,f(x)$.
 But $L_2(f) = f + 1$ is not: it sends the zero function to the constant $1$,
-violating $L(\mathbf 0) = \mathbf 0$. Nor is $L_4(f) = f^2$: $L_4(2f) = 4f^2$,
+violating $L(\vec 0) = \vec 0$. Nor is $L_4(f) = f^2$: $L_4(2f) = 4f^2$,
 while $2L_4(f) = 2f^2$.
 \end{example}
 
 \pgproblem{which-linear}
 
 For the plane, the two pictures agree. Additivity and scaling force a line
-of evenly spaced points $\mathbf p + k\mathbf d$ to go to the evenly spaced
-points $L(\mathbf p) + kL(\mathbf d)$, which is the grid picture; conversely,
+of evenly spaced points $\vec p + k\vec d$ to go to the evenly spaced
+points $L(\vec p) + kL(\vec d)$, which is the grid picture; conversely,
 a map that keeps grid lines parallel and evenly spaced and fixes the origin
 satisfies \eqref{eq:additive} and \eqref{eq:homog}.
 
@@ -282,22 +281,22 @@ The consequence of linearity that made matrices possible holds in any
 setting.
 
 \begin{theorem}\label{thm:determined}
-Let $\mathbf b_1, \dots, \mathbf b_n$ be a basis of $V$ and let
-$\mathbf w_1, \dots, \mathbf w_n$ be any vectors of $W$. There is exactly one
-linear map $L\colon V\to W$ with $L(\mathbf b_j) = \mathbf w_j$ for every $j$,
+Let $\vec b_1, \dots, \vec b_n$ be a basis of $V$ and let
+$\vec w_1, \dots, \vec w_n$ be any vectors of $W$. There is exactly one
+linear map $L\colon V\to W$ with $L(\vec b_j) = \vec w_j$ for every $j$,
 namely
 \begin{equation*}
-  L(c_1\mathbf b_1 + \dots + c_n\mathbf b_n) = c_1\mathbf w_1 + \dots + c_n\mathbf w_n .
+  L(c_1\vec b_1 + \dots + c_n\vec b_n) = c_1\vec w_1 + \dots + c_n\vec w_n .
 \end{equation*}
 \end{theorem}
 
 \begin{proof}
-Uniqueness: every $\mathbf v\in V$ is a combination $\sum c_j\mathbf b_j$, and
-by \eqref{eq:combo} any linear $L$ with $L(\mathbf b_j) = \mathbf w_j$ sends it
-to $\sum c_j\mathbf w_j$. Existence: the coefficients $c_j$ of $\mathbf v$ are
+Uniqueness: every $\vec v\in V$ is a combination $\sum c_j\vec b_j$, and
+by \eqref{eq:combo} any linear $L$ with $L(\vec b_j) = \vec w_j$ sends it
+to $\sum c_j\vec w_j$. Existence: the coefficients $c_j$ of $\vec v$ are
 unique (that is what a basis means), so the formula defines a map; the
-coefficients of $\mathbf v + \mathbf v'$ are $c_j + c'_j$ and those of
-$a\mathbf v$ are $ac_j$, so the map is additive and scales.
+coefficients of $\vec v + \vec v'$ are $c_j + c'_j$ and those of
+$a\vec v$ are $ac_j$, so the map is additive and scales.
 \end{proof}
 
 \begin{example}\label{ex:matrix-combo}
@@ -376,9 +375,9 @@ tend to be infinite-dimensional, so we start with the polynomials.
 \atsection{Choosing a basis}
 
 \begin{definition}[Span, independence, basis, dimension]\label{def:basis}
-In a vector space $V$, the \emph{span} of $\mathbf v_1, \dots, \mathbf v_k$ is
+In a vector space $V$, the \emph{span} of $\vec v_1, \dots, \vec v_k$ is
 the set of their linear combinations. The vectors are \emph{linearly
-independent} if $c_1\mathbf v_1 + \dots + c_k\mathbf v_k = \mathbf 0$ only for
+independent} if $c_1\vec v_1 + \dots + c_k\vec v_k = \vec 0$ only for
 $c_1 = \dots = c_k = 0$. A \emph{basis} is a linearly independent set whose
 span is $V$ (for infinite sets, ``combination'' always means a combination of
 finitely many members). If $V$ has a basis of $n$ vectors, every basis has $n$
@@ -393,7 +392,7 @@ natural basis is
 \begin{equation}\label{eq:basis}
   b_k(x) = x^k \qquad (k = 0, 1, 2, \ldots),
 \end{equation}
-that is $1, x, x^2, x^3, \ldots$
+that is $1, x, x^2, x^3, \dots$
 (Figure~\ref{fig:basis}). These functions play the part that
 $\hat\imath$, $\hat\jmath$, $\hat k$ played for arrows.
 
@@ -439,24 +438,24 @@ many of them are nonzero.
 \atsection{The derivative matrix}
 
 \begin{definition}[Matrix of a linear map]\label{def:matrix-of}
-Let $L\colon V\to W$ be linear, $\mathbf b_1, \dots, \mathbf b_n$ a basis of
-$V$ and $\mathbf c_1, \dots, \mathbf c_m$ a basis of $W$. The \emph{matrix of
+Let $L\colon V\to W$ be linear, $\vec b_1, \dots, \vec b_n$ a basis of
+$V$ and $\vec c_1, \dots, \vec c_m$ a basis of $W$. The \emph{matrix of
 $L$} in these bases is the $m\times n$ matrix $[L]$ whose $j$-th column holds
-the coordinates of $L(\mathbf b_j)$ in the basis $\mathbf c_1, \dots,
-\mathbf c_m$.
+the coordinates of $L(\vec b_j)$ in the basis $\vec c_1, \dots,
+\vec c_m$.
 \end{definition}
 
 \begin{theorem}\label{thm:matrix-acts}
-For every $\mathbf v\in V$, the coordinates of $L(\mathbf v)$ are $[L]$ times
-the coordinates of $\mathbf v$: $[L(\mathbf v)] = [L]\,[\mathbf v]$.
+For every $\vec v\in V$, the coordinates of $L(\vec v)$ are $[L]$ times
+the coordinates of $\vec v$: $[L(\vec v)] = [L]\,[\vec v]$.
 \end{theorem}
 
 \begin{proof}
-If $\mathbf v = \sum_j v_j\mathbf b_j$, then
-$L(\mathbf v) = \sum_j v_jL(\mathbf b_j)$ by \eqref{eq:combo}. Taking
-coordinates (itself a linear operation), $[L(\mathbf v)] = \sum_j
-v_j[L(\mathbf b_j)]$: the combination of the columns of $[L]$ with weights
-$v_j$, which is $[L][\mathbf v]$.
+If $\vec v = \sum_j v_j\vec b_j$, then
+$L(\vec v) = \sum_j v_jL(\vec b_j)$ by \eqref{eq:combo}. Taking
+coordinates (itself a linear operation), $[L(\vec v)] = \sum_j
+v_j[L(\vec b_j)]$: the combination of the columns of $[L]$ with weights
+$v_j$, which is $[L][\vec v]$.
 \end{proof}
 
 For the derivative on polynomials, $\frac{d}{dx}x^k = kx^{k-1}$, so column
@@ -486,9 +485,9 @@ entries, so each entry of a product is a finite sum.
 
 \begin{example}\label{ex:d-acts}
 The polynomial $x^3 + 5x^2 + 4x + 5$ has coordinates $(5, 4, 5, 1, 0,
-\ldots)$. Row $1$ of \eqref{eq:Dinf} meets this column in one nonzero
-product, $1\cdot 4$; row $2$ gives $2\cdot 5 = 10$; row $3$ gives $3\cdot 1 =
-3$; later rows give $0$. The product $(4, 10, 3, 0, \ldots)$ is the coordinate
+\ldots)$. The first row of \eqref{eq:Dinf} meets this column in one nonzero
+product, $1\cdot 4$; the second gives $2\cdot 5 = 10$; the third gives
+$3\cdot 1 = 3$; later rows give $0$. The product $(4, 10, 3, 0, \ldots)$ is the coordinate
 list of $3x^2 + 10x + 4$, which is the derivative (Figure~\ref{fig:product}).
 \end{example}
 
@@ -543,11 +542,12 @@ fixed bases of $U$, $V$, $W$,
 \end{theorem}
 
 \begin{proof}
-Linearity of $S\circ T$: $S(T(\mathbf u + \mathbf u')) = S(T\mathbf u +
-T\mathbf u') = S(T\mathbf u) + S(T\mathbf u')$, and likewise for multiples. By
-Theorem~\ref{thm:matrix-acts} applied twice, $[S(T\mathbf u)] = [S][T\mathbf
-u] = [S][T][\mathbf u]$ for every $\mathbf u$. Taking $\mathbf u$ to be the
-basis vectors shows the columns of $[S\circ T]$ and of $[S][T]$ agree.
+Linearity of $S\circ T$: $S(T(\vec u + \vec u')) = S(T\vec u +
+T\vec u') = S(T\vec u) + S(T\vec u')$, and likewise for multiples. By
+Theorem~\ref{thm:matrix-acts} applied twice,
+$[S(T\vec u)] = [S][T\vec u] = [S][T][\vec u]$ for every $\vec u$. Taking
+$\vec u$ to be the basis vectors shows the columns of $[S\circ T]$ and of
+$[S][T]$ agree.
 \end{proof}
 
 In particular the second derivative has the matrix $D^2$, the third $D^3$,
@@ -654,22 +654,22 @@ that addition and scaling must obey, and to use nothing else.
 
 \begin{definition}[Vector space]\label{def:vector-space}
 A \emph{vector space} (over $\mathbb{R}$) is a set $V$, whose elements are
-called vectors, with an addition that assigns to $\mathbf u, \mathbf v\in V$
-a vector $\mathbf u + \mathbf v\in V$ and a scaling that assigns to a number
-$a$ and $\mathbf v\in V$ a vector $a\mathbf v\in V$, such that for all
-$\mathbf u, \mathbf v, \mathbf w\in V$ and numbers $a, b$:
+called vectors, with an addition that assigns to $\vec u, \vec v\in V$
+a vector $\vec u + \vec v\in V$ and a scaling that assigns to a number
+$a$ and $\vec v\in V$ a vector $a\vec v\in V$, such that for all
+$\vec u, \vec v, \vec w\in V$ and numbers $a, b$:
 \begin{enumerate}
-  \item $\mathbf u + (\mathbf v + \mathbf w) = (\mathbf u + \mathbf v) +
-    \mathbf w$;
-  \item $\mathbf v + \mathbf w = \mathbf w + \mathbf v$;
-  \item there is a vector $\mathbf 0$ with $\mathbf 0 + \mathbf v = \mathbf v$
-    for all $\mathbf v$;
-  \item every $\mathbf v$ has a vector $-\mathbf v$ with
-    $\mathbf v + (-\mathbf v) = \mathbf 0$;
-  \item $a(b\mathbf v) = (ab)\mathbf v$;
-  \item $1\mathbf v = \mathbf v$;
-  \item $a(\mathbf v + \mathbf w) = a\mathbf v + a\mathbf w$;
-  \item $(a + b)\mathbf v = a\mathbf v + b\mathbf v$.
+  \item $\vec u + (\vec v + \vec w) = (\vec u + \vec v) +
+    \vec w$;
+  \item $\vec v + \vec w = \vec w + \vec v$;
+  \item there is a vector $\vec 0$ with $\vec 0 + \vec v = \vec v$
+    for all $\vec v$;
+  \item every $\vec v$ has a vector $-\vec v$ with
+    $\vec v + (-\vec v) = \vec 0$;
+  \item $a(b\vec v) = (ab)\vec v$;
+  \item $1\vec v = \vec v$;
+  \item $a(\vec v + \vec w) = a\vec v + a\vec w$;
+  \item $(a + b)\vec v = a\vec v + b\vec v$.
 \end{enumerate}
 \end{definition}
 
@@ -755,31 +755,31 @@ space at once.
 \begin{proposition}[First consequences of the axioms]\label{prop:consequences}
 In every vector space:
 \begin{enumerate}
-  \item the zero vector is unique, and each $\mathbf v$ has only one negative;
-  \item $0\mathbf v = \mathbf 0$ for every vector $\mathbf v$;
-  \item $a\mathbf 0 = \mathbf 0$ for every number $a$;
-  \item $(-1)\mathbf v = -\mathbf v$.
+  \item the zero vector is unique, and each $\vec v$ has only one negative;
+  \item $0\vec v = \vec 0$ for every vector $\vec v$;
+  \item $a\vec 0 = \vec 0$ for every number $a$;
+  \item $(-1)\vec v = -\vec v$.
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-(1) If $\mathbf 0$ and $\mathbf 0'$ both satisfy axiom~3, then
-$\mathbf 0' = \mathbf 0 + \mathbf 0' = \mathbf 0' + \mathbf 0 = \mathbf 0$
-(axioms~3, 2, 3). If $\mathbf v + \mathbf w = \mathbf 0$ and
-$\mathbf v + \mathbf w' = \mathbf 0$, then
-$\mathbf w = \mathbf w + (\mathbf v + \mathbf w') = (\mathbf w + \mathbf v)
-+ \mathbf w' = \mathbf 0 + \mathbf w' = \mathbf w'$ (axioms~3, 1, 2, 3).
+(1) If $\vec 0$ and $\vec 0'$ both satisfy axiom~3, then
+$\vec 0' = \vec 0 + \vec 0' = \vec 0' + \vec 0 = \vec 0$
+(axioms~3, 2, 3). If $\vec v + \vec w = \vec 0$ and
+$\vec v + \vec w' = \vec 0$, then
+$\vec w = \vec w + (\vec v + \vec w') = (\vec w + \vec v)
++ \vec w' = \vec 0 + \vec w' = \vec w'$ (axioms~2 and~3, then 1, 2, 3).
 
-(2) By axiom~8, $0\mathbf v = (0 + 0)\mathbf v = 0\mathbf v + 0\mathbf v$.
-Adding $-(0\mathbf v)$ to both sides and using axioms~1, 4 and 3 leaves
-$\mathbf 0 = 0\mathbf v$.
+(2) By axiom~8, $0\vec v = (0 + 0)\vec v = 0\vec v + 0\vec v$.
+Adding $-(0\vec v)$ to both sides and using axioms~1, 4 and 3 leaves
+$\vec 0 = 0\vec v$.
 
-(3) The same argument with axiom~7: $a\mathbf 0 = a(\mathbf 0 + \mathbf 0)
-= a\mathbf 0 + a\mathbf 0$.
+(3) The same argument with axiom~7: $a\vec 0 = a(\vec 0 + \vec 0)
+= a\vec 0 + a\vec 0$.
 
 (4) By axioms~6 and 8 and part (2),
-$\mathbf v + (-1)\mathbf v = 1\mathbf v + (-1)\mathbf v = (1 - 1)\mathbf v
-= \mathbf 0$, so $(-1)\mathbf v$ is a negative of $\mathbf v$, and by (1) it is
+$\vec v + (-1)\vec v = 1\vec v + (-1)\vec v = (1 - 1)\vec v
+= \vec 0$, so $(-1)\vec v$ is a negative of $\vec v$, and by (1) it is
 the negative.
 \end{proof}
 
@@ -794,8 +794,8 @@ of the axioms need checking.
 
 \begin{definition}[Subspace]\label{def:subspace}
 A \emph{subspace} of a vector space $V$ is a nonempty subset $W\subseteq V$
-that is \emph{closed} under addition and scaling: $\mathbf v + \mathbf w\in W$
-and $a\mathbf v\in W$ whenever $\mathbf v, \mathbf w\in W$.
+that is \emph{closed} under addition and scaling: $\vec v + \vec w\in W$
+and $a\vec v\in W$ whenever $\vec v, \vec w\in W$.
 \end{definition}
 
 \begin{theorem}[Subspace test]\label{thm:subspace}
@@ -805,9 +805,9 @@ A subspace of $V$, with the operations of $V$, is a vector space.
 \begin{proof}
 Closure makes the operations land in $W$. Axioms~1, 2 and 5--8 are equations
 between vectors of $V$, so they hold in $W$ because they hold in $V$. For
-axiom~3, pick any $\mathbf v\in W$; then $\mathbf 0 = 0\mathbf v\in W$ by
+axiom~3, pick any $\vec v\in W$; then $\vec 0 = 0\vec v\in W$ by
 Proposition~\ref{prop:consequences}(2) and closure. For axiom~4,
-$-\mathbf v = (-1)\mathbf v\in W$ by part (4).
+$-\vec v = (-1)\vec v\in W$ by part (4).
 \end{proof}
 
 \begin{example}\label{ex:subspaces}
@@ -815,9 +815,10 @@ $-\mathbf v = (-1)\mathbf v\in W$ by part (4).
   \item $\mathcal P_n$ is a subspace of $\mathcal P$, which is a subspace of
     the space of all functions.
   \item The null space of any linear map $L\colon V\to W$,
-    $\{\mathbf v : L(\mathbf v) = \mathbf 0\}$, is a subspace of $V$, and its
-    image is a subspace of $W$: if $L\mathbf v = L\mathbf w = \mathbf 0$, then
-    $L(\mathbf v + \mathbf w) = \mathbf 0$ and $L(a\mathbf v) = \mathbf 0$.
+    $\{\vec v : L(\vec v) = \vec 0\}$, is a subspace of $V$: if
+    $L\vec v = L\vec w = \vec 0$, then $L(\vec v + \vec w) = \vec 0$ and
+    $L(a\vec v) = \vec 0$. Likewise its image is a subspace of $W$, since
+    $L\vec v + L\vec w = L(\vec v + \vec w)$ and $aL\vec v = L(a\vec v)$.
     So the solutions of $y'' + y = 0$ form a vector space because they are the
     null space of $f\mapsto f'' + f$.
   \item $\{p\in\mathcal P_2 : p(1) = 0\}$ is a subspace (the null space of
@@ -882,8 +883,8 @@ is the number $1$). Only the axioms say what it does.
   \item A \emph{vector space} is a set with an addition and a scaling that
     obey eight axioms. Arrows, $\mathbb{R}^n$, matrices, polynomials and
     functions are all vector spaces; what a vector \emph{is} does not matter.
-  \item A map is \emph{linear} if $L(\mathbf v + \mathbf w) = L\mathbf v +
-    L\mathbf w$ and $L(c\mathbf v) = cL\mathbf v$. The derivative, integration
+  \item A map is \emph{linear} if $L(\vec v + \vec w) = L\vec v +
+    L\vec w$ and $L(c\vec v) = cL\vec v$. The derivative, integration
     and evaluation at a point are linear operators on functions.
   \item A linear map is determined by what it does to a basis. In chosen bases
     it has a matrix, whose $j$-th column is the coordinates of the image of
@@ -901,7 +902,7 @@ is the number $1$). Only the axioms say what it does.
 \section{Looking ahead}\label{sec:ahead}
 
 The next chapter puts this point of view to work. The differential equation
-$\mathbf x'(t) = A\mathbf x(t)$ is solved by the \emph{matrix exponential}
+$\vec x'(t) = A\vec x(t)$ is solved by the \emph{matrix exponential}
 $e^{tA}$, defined by the same power series as $e^x$; the second Challenge
 exercise below shows that the derivative, viewed as a matrix, has an
 exponential too.
@@ -1056,9 +1057,9 @@ the first term.
 Suppose $c_1e^x + c_2e^{2x} + c_3e^{3x} = 0$. Applying $\frac{d}{dx} - 1$
 gives $c_2e^{2x} + 2c_3e^{3x} = 0$; applying $\frac{d}{dx} - 2$ gives
 $c_3e^{3x} = 0$, so $c_3 = 0$, then $c_2 = 0$, then $c_1 = 0$. In general, if
-$L\mathbf v_i = \lambda_i\mathbf v_i$ with distinct $\lambda_i$ and $\sum
-c_i\mathbf v_i = \mathbf 0$, applying $\prod_{i \ne k}(L - \lambda_i)$ leaves
-$c_k\prod_{i\ne k}(\lambda_k - \lambda_i)\mathbf v_k = \mathbf 0$, so
+$L\vec v_i = \lambda_i\vec v_i$ with distinct $\lambda_i$ and $\sum
+c_i\vec v_i = \vec 0$, applying $\prod_{i \ne k}(L - \lambda_i)$ leaves
+$c_k\prod_{i\ne k}(\lambda_k - \lambda_i)\vec v_k = \vec 0$, so
 $c_k = 0$ for each $k$. Only linearity and the axioms were used.
 \end{solution}
 \end{exercise}
