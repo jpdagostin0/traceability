@@ -1,7 +1,9 @@
 % Adapted from 3Blue1Brown's "The Physics of Euler's Formula | Laplace
 % Transform Prelude" (scenes in _2025/laplace/exponentials.py, shm.py and
-% prequel_equations.py of github.com/3b1b/videos). CC BY-NC-SA 4.0, see
-% demos/LICENSE.
+% prequel_equations.py, and _2019/diffyq/part5/staging.py, of
+% github.com/3b1b/videos). The scene (parts/) is a port of the video's
+% scenes and narration.vtt is the video's captions retimed onto it.
+% CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 \usepackage{amssymb}
@@ -71,10 +73,10 @@ gives intuition.
 
 \begin{figure}
   \centering
-  \pview[time=4.4, width=0.8]
-  \caption{The rule $x' = x$: the point (yellow) sits at $e^{t}$ on the real
-    axis, and its velocity (green) is an arrow as long as its position
-    vector (white).}
+  \pview[time=158.5, width=0.8]
+  \caption{The rule $x' = x$: the point sits at $e^{t}$ on the number line,
+    and its velocity (green) is an arrow as long as its position vector
+    (blue).}
   \label{fig:growth}
 \end{figure}
 
@@ -114,10 +116,10 @@ and a full turn takes $2\pi$, so $e^{2\pi i} = 1$.
 
 \begin{figure}
   \centering
-  \pview[time=8.6, width=0.8]
-  \caption{The rule $x' = i\,x$: the velocity (pink) is the position
-    turned $90^\circ$. The point walks the unit circle at unit speed; its
-    shadows on the axes are $\cos t$ (blue) and $\sin t$ (red).}
+  \pview[time=357, width=0.8]
+  \caption{The rule $x' = i\,x$: the velocity (green) is the position
+    (blue) turned $90^\circ$. The point walks the unit circle at unit
+    speed, so after time $\pi$ it is at $-1$.}
   \label{fig:circle}
 \end{figure}
 
@@ -134,19 +136,19 @@ origin. Viewed this way the complex plane is called the
 \emph{$s$-plane}.
 
 To see a rotation as an oscillation, add time as a third direction. The
-point $e^{it}$ traced out over time is a helix
-(Figure~\ref{fig:helix}); seen from the side, so that only the real part
-shows, the helix is the wave $\cos t$. With $s = -0.2 + i$ the helix
-narrows as it rises and the side view is the decaying wave
-$e^{-0.2t}\cos t$. Oscillation and decay are the imaginary and real parts
+point $e^{it}$ traced out over time is a helix; seen from the side, so
+that only the real part shows, the helix is the wave $\cos t$. With
+$s = -0.2 + i$ the helix narrows as it rises and the side view is the
+decaying wave $e^{-0.2t}\cos t$; the scene graphs this real part beside
+the $s$-plane (Figure~\ref{fig:splane}). Oscillation and decay are the imaginary and real parts
 of one complex rate.
 
 \begin{figure}
   \centering
-  \pview[time=17, width=0.8]
-  \caption{Time runs out of the plane: $e^{it}$ becomes a helix whose real
-    part, seen from the side, is $\cos t$.}
-  \label{fig:helix}
+  \pview[time=545, width=0.8]
+  \caption{The $s$-plane (left) with $s = -0.5 + i$: $e^{st}$ spirals in
+    towards $0$ (lower right) and its real part is a decaying wave (top).}
+  \label{fig:splane}
 \end{figure}
 
 \section{The harmonic oscillator}\label{sec:oscillator}
@@ -183,9 +185,9 @@ solution, and the two constants match any initial position and velocity.
 
 \paragraph{Example.} Take $m = 1$, $k = 4$, released from $x(0) = 1$ at
 rest. Then $\omega = 2$, $x(t) = \cos 2t$, and one full oscillation takes
-$2\pi/\omega = \pi \approx 3.14$ seconds. The first part of the spring
-scene shows exactly this motion, with the two roots $\pm 2i$ on the
-imaginary axis of the $s$-plane.
+$2\pi/\omega = \pi \approx 3.14$ seconds. The scene's rotating exponentials show
+this motion: $e^{i\omega t}$ and $e^{-i\omega t}$ turn opposite ways and
+add up to $2\cos\omega t$, which stays on the real line.
 
 \section{Damping and the roots of the characteristic equation}\label{sec:damping}
 Friction proportional to velocity adds a force $-\mu x'$:
@@ -237,18 +239,18 @@ out almost at once; the slow root $-1$ sets how long the return takes.
 
 \begin{figure}
   \centering
-  \pview[time=42.4, width=0.8]
-  \caption{Underdamped, $\mu = 1$: the roots (yellow) have moved left on
-    the circle $|s| = 2$. Their real part $-\tfrac12$ gives the envelope
-    $\pm e^{-t/2}$ (grey), their imaginary part the frequency.}
+  \pview[time=1263, width=0.8]
+  \caption{Underdamped: the roots (glowing) of $m s^2 + \mu s + k$ have a
+    negative real part, which gives the decaying envelope (white), and an
+    imaginary part, which gives the frequency.}
   \label{fig:under}
 \end{figure}
 
 \begin{figure}
   \centering
-  \pview[time=51.5, width=0.8]
-  \caption{Overdamped, $\mu = 5$: two real roots $-1$ and $-4$, and the mass
-    returns without oscillating.}
+  \pview[time=1298, width=0.8]
+  \caption{Overdamped: with enough damping both roots are real and
+    negative, and the solution decays without oscillating.}
   \label{fig:over}
 \end{figure}
 
