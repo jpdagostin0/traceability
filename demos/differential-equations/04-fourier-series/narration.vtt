@@ -41,3 +41,72 @@ Just by tuning the starting conditions, nothing more, we can make this swarm con
 
 01:42.180 --> 01:46.520
 What's even crazier is that the ultimate formula for all of this is incredibly short.
+
+01:52.960 --> 02:00.560
+Now often, Fourier series are described in terms of something that looks a little different, functions of real numbers being broken down as a sum of sine waves.
+
+02:01.260 --> 02:07.906
+That turns out to be a special case of this more general rotating vector phenomenon that we'll build up to, but it's where Fourier himself started,
+
+02:07.906 --> 02:10.844
+and there's good reason for us to start the story there as well.
+
+02:11.420 --> 02:17.560
+Technically, this is the third video in a sequence about the heat equation, what Fourier was working on when he developed his big idea.
+
+02:18.200 --> 02:25.337
+I would like to teach you about Fourier series in a way that doesn't depend on you coming from those chapters, but if you have at least a high-level idea for
+
+02:25.337 --> 02:32.000
+the problem from physics which originally motivated this piece of math, it gives some indication for just how unexpectedly far-reaching Fourier series are.
+
+02:32.820 --> 02:40.591
+All you need to know is that we had a certain equation which tells us how the temperature distribution on a rod would evolve over time,
+
+02:40.591 --> 02:44.820
+and incidentally it also describes many other phenomena unrelated to heat.
+
+02:44.820 --> 02:53.233
+While it's hard to directly use this equation to figure out what will happen to an arbitrary heat distribution, there's a simple solution if the initial function just
+
+02:53.233 --> 02:58.120
+happens to look like a cosine wave, with the frequency tuned so that it's flat at each end point.
+
+02:58.560 --> 03:07.960
+Specifically, as you graph what happens over time, these waves simply get scaled down exponentially, with higher frequency waves having a faster exponential decay.
+
+03:10.360 --> 03:20.000
+The heat equation happens to be what's known in the business as a linear equation, meaning if you know two solutions and add them up, that sum is a new solution.
+
+03:20.880 --> 03:27.400
+You can even scale them each by some constant, which gives you some dials to turn to construct a custom function solving the equation.
+
+03:29.240 --> 03:34.000
+This is a fairly straightforward property that you can verify for yourself, but it's incredibly important.
+
+03:34.080 --> 03:41.043
+It means we can take our infinite family of solutions, these exponentially decaying cosine waves, scale a few of them by some
+
+03:41.043 --> 03:49.500
+custom constants of our choosing, and combine them to get a solution for a new, tailor-made initial condition, which is some combination of cosine waves.
+
+03:50.200 --> 04:00.072
+One important thing I'd like you to notice is that when you combine these waves, because the higher frequency ones decay faster, the sum you construct will tend to smooth out over time,
+
+04:00.072 --> 04:05.380
+as all the high frequency terms quickly go to zero, leaving only the low frequency terms dominating.
+
+04:06.100 --> 04:12.524
+So in a funny way, all of the complexity in the evolution of this heat distribution which the heat equation implies is captured by this
+
+04:12.524 --> 04:16.019
+difference in the decay rates for the different pure frequency components.
+
+04:18.053 --> 04:21.306
+It's at this point that Fourier gains immortality.
+
+04:22.279 --> 04:29.000
+I think most normal people at this stage would say, well, I can solve the heat equation when the initial distribution just happens to look like
+
+04:29.721 --> 04:37.000
+a wave, or a sum of waves, but what a shame it is that most real world distributions don't at all look like that.

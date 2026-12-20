@@ -17,11 +17,13 @@ scene:describe('Chains of vectors rotating at whole-number speeds draw shapes; F
 
 for _, part in ipairs({
   '00-complex-fourier-series-example', '01-fourier-of-fourier', '02-fourier-of-fourier-zoomed-in',
-  '03-fourier-of-fourier-100x-zoom', '04-fourier-series-formula',
+  '03-fourier-of-fourier-100x-zoom', '04-fourier-series-formula', '05-relation-to-other-videos',
+  '06-why-would-you-care', '07-show-linearity', '08-combine-several-solutions', '09-fourier-gains-immortality',
+  '10-solve-for-waves-nothing-else', '11-cycle-through-many-linear-combinations',
 }) do
   require('parts.' .. part)(scene)
 end
 
-scene:sync(112)
+scene:sync(274)
 
 scene:install()
