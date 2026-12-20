@@ -1854,6 +1854,30 @@ function m.Cross(mob, opts) end
 ---@param opts? { fill_color?: manim.Color, fill_opacity?: number, scale?: number }
 ---@return manim.Mobject
 function m.FullScreenFadeRectangle(opts) end
+---Heat colours, cold to hot: BLUE, TEAL, GREEN, YELLOW, red.
+---@type manim.Color[]
+m.TEMPERATURE_COLORS = {}
+---The colour of a temperature on a scale from `min_temp` (-1, blue) to `max_temp` (1, red).
+---@param temp number
+---@param min_temp? number
+---@param max_temp? number
+---@return manim.Color
+function m.temperature_to_color(temp, min_temp, max_temp) end
+---Shows the first `int_func(alpha * n)` submobjects at each moment (`int_func` math.floor).
+---@param group manim.Mobject
+---@param opts? manim.AnimationOpts|{ int_func?: fun(x: number): integer }
+---@return manim.Animation
+function m.ShowIncreasingSubsets(group, opts) end
+---A copy drawn as `num_dashes` (15) dashes per path.
+---@param vmob manim.Mobject
+---@param opts? { num_dashes?: integer }
+---@return manim.Mobject
+function m.DashedVMobject(vmob, opts) end
+---Draws a rectangle (YELLOW) around the mobject, then fades it out (2 s).
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts|{ surrounding_rectangle_config?: { buff?: number, color?: manim.Color, stroke_color?: manim.Color, stroke_width?: number } }
+---@return manim.Animation
+function m.ShowCreationThenFadeAround(mob, opts) end
 ---@param opts? { width?: number, color?: manim.Color }
 ---@return manim.Mobject
 function m.VideoIcon(opts) end

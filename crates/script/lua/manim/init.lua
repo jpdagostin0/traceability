@@ -24,7 +24,7 @@ for _, part in ipairs({
   'surface_mesh', 'torus', 'vector_draw', 'vector_field', 'phase_flow', 'curved_arrow',
   'faceted_surface',
   'v_fade', 'flash_around', 'show_creation_then_fade_out', 'cross', 'full_screen_fade_rectangle',
-  'match',
+  'match', 'temperature_to_color', 'show_increasing_subsets', 'dashed_vmobject',
 }) do
   require('manim.' .. part)
 end
