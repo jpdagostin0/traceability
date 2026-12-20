@@ -85,11 +85,11 @@ function J.label_d(scene, st, iterations)
   st.d_line, st.d_label = d_line, d_label
 end
 
---- TinierAndTinerRectangles: ever finer coverings of the sphere (12, 18
---- and 24 rings instead of 12 to 192: the finest would be 75 000 faces).
+--- TinierAndTinerRectangles: ever finer coverings of the sphere (10, 15
+--- and 20 rings instead of 12 to 192: the finest would be 75 000 faces).
 function J.tinier_and_tinier_rectangles(scene)
   local spheres = {}
-  for _, n in ipairs({ 12, 18, 24 }) do
+  for _, n in ipairs({ 10, 15, 20 }) do
     spheres[#spheres + 1] = C.get_sphere({ resolution = { n, 2 * n }, stroke_width = 0 })
   end
   scene:set_camera_orientation({ phi = C.DEFAULT_CAMERA.phi, theta = C.DEFAULT_CAMERA.theta, zoom = 1, focus = m.ORIGIN })

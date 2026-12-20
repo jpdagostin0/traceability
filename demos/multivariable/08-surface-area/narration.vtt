@@ -302,3 +302,90 @@ essentially consisting of lectures, so I'm going to try something a little diffe
 
 12:18.820 --> 12:26.203
 Yes, I know that's less fun, and it means you have to pull out some paper to do a little work, but I guarantee you will get more out of it this way.
+
+12:27.520 --> 12:39.396
+At a high level, the approach will be to cut the sphere into many thin rings parallel to the xy-plane, and compare the area of these rings to the area of their shadows on the xy-plane.
+
+12:40.081 --> 12:48.000
+All of the shadows of the rings from, say, the northern hemisphere, make up a circle with the same radius as the sphere, right?
+
+12:48.520 --> 12:55.000
+The main idea will be to show a correspondence between these ring shadows and every second ring on the sphere.
+
+12:55.680 --> 13:00.360
+Challenge mode here is to pause now and see if you can predict how that comparison might go.
+
+13:03.040 --> 13:10.680
+Let's label each one of these rings based on the angle theta between a line from the sphere's center to that ring, and the z-axis.
+
+13:11.600 --> 13:19.800
+So theta ranges from 0 at the north pole all the way up to 180 degrees at the south pole, which is to say from 0 to pi radians.
+
+13:20.440 --> 13:29.920
+And let's call the change in the angle from one ring to the next d-theta, which means the thickness of those rings will be the radius R times d-theta.
+
+13:31.960 --> 13:33.560
+All right, structured exercise time.
+
+13:34.000 --> 13:35.640
+We'll ease in with a warm-up.
+
+13:35.840 --> 13:43.100
+Question number one, what is the circumference of this ring, say, at the inner edge, in terms of R and theta?
+
+13:45.040 --> 13:52.372
+Once you have that, go ahead and multiply the answer by the thickness, R times d-theta, to get an approximation for the ring's area,
+
+13:52.372 --> 13:57.760
+an approximation that will get better and better as you chop up the sphere more and more finely.
+
+14:01.120 --> 14:10.400
+At this point, if you know your calculus, you could integrate, but our goal is not just to find the answer, it's to feel the connection between the sphere and its shadow.
+
+14:11.240 --> 14:21.920
+So question number two, what is the area of the shadow of one of these rings on the x-y plane, again expressed in terms of R, theta, and d-theta?
+
+14:22.380 --> 14:27.520
+For this one, it might be helpful to think back to that tiny little right triangle we were talking about earlier.
+
+14:32.360 --> 14:40.460
+Question number three, and this is really the heart of it, each one of these rings' shadows has precisely half the area of one of the rings on the sphere.
+
+14:41.060 --> 14:44.500
+It's not the one that's an angle theta straight above it, but another one.
+
+14:45.000 --> 14:46.580
+The question is, which one?
+
+14:47.140 --> 14:51.760
+As a hint, you might want to reference some trig identities for this one.
+
+14:57.420 --> 15:04.249
+Question number four, I said at the outset that there's a correspondence between all of the shadows from the northern hemisphere,
+
+15:04.249 --> 15:08.220
+which make up a circle with radius R, and every second ring on the sphere.
+
+15:08.960 --> 15:13.900
+Use your answer to the last question to spell out what exactly that correspondence is.
+
+15:19.080 --> 15:21.560
+And for question five, bring it on home.
+
+15:21.840 --> 15:30.720
+Why does this imply that the area of the circle is exactly one-fourth the surface area of the sphere, particularly as we consider thinner and thinner rings?
+
+15:31.620 --> 15:37.000
+If you want answers or hints, I'm quite sure that people in comments and on Reddit will have them waiting for you.
+
+15:38.160 --> 15:46.840
+And finally, I would be remiss not to make at least a brief mention of the fact that the surface area of a sphere is a very specific instance of a much more general fact.
+
+15:47.200 --> 15:56.192
+If you take any convex shape and look at the average area of all of its shadows, averaged over all possible orientations in 3D space,
+
+15:56.192 --> 16:01.000
+that average will be exactly one-fourth the surface area of your shape.
+
+16:02.800 --> 16:07.000
+As to why this is true, I'll have to leave those details for another day.
