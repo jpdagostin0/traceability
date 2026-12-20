@@ -48,7 +48,7 @@ return function(scene)
 
   -- add_sine_wave
   local graph = MS.graph(axes, tr)
-  local sin_label = hud(MS.tex('\\sin\\left({x}\\right)'):move_to(m.vec(-2.6, 2.75, 0)))
+  local sin_label = hud(MS.tex('\\sin\\left({x}\\right)'):move_to(m.vec(-2.9, 3.5, 0)))
   scene:play(m.Create(graph), m.Write(sin_label))
   scene:wait()
 
