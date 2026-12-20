@@ -3,7 +3,7 @@
   "series": "linear-algebra",
   "order": 9,
   "summary": "The dot product as projection, and why it equals multiplying coordinates: projecting onto a line is a linear map to the number line, its 1x2 matrix is a vector on its side, and every such map has a dual vector.",
-  "description": "A vector w turns around the origin while its projection onto v and the dot product readout change sign; then the grid and a row of dots are projected onto a tilted number line.",
+  "description": "A port of the video: the dot product as pairing up coordinates and as projection, linear maps from the plane to the number line and their 1 by 2 matrices, projection onto a tilted number line, and the duality between such maps and vectors.",
   "level": "introductory",
   "sources": [
     {
@@ -16,6 +16,7 @@
     "url": "https://www.youtube.com/watch?v=LyGKycYT2v0"
   },
   "thumbnail": {
-    "time": 7
-  }
+    "time": 127.5
+  },
+  "narration": "video"
 }
