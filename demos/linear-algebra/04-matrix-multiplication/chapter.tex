@@ -187,7 +187,8 @@ is its \emph{inverse} $A^{-1}$, the subject of Chapter~7.
 \subsection{Following the basis vectors numerically}\label{sec:numeric}
 \atsection{Another example}
 
-Without any animation, the product can be found from the entries alone. Let
+The product can also be found from the entries alone, without a picture.
+Let
 \begin{equation*}
   M_1 = \begin{bmatrix} 1 & -2 \\ 1 & 0 \end{bmatrix},
   \qquad
@@ -327,15 +328,16 @@ There are matrices with $AB \ne BA$; for example
 \end{theorem}
 
 \begin{proof}
-The pictures above show different final positions of $\hat\imath$, so the
-two transformations differ; \eqref{eq:rule} confirms the two matrices.
+Shear-then-rotate sends $\hat\imath$ to $(0, 1)$ and rotate-then-shear sends
+it to $(1, 1)$, so the two transformations differ; \eqref{eq:rule} gives the
+two matrices.
 \end{proof}
 
 Some pairs do commute: any two rotations (both orders rotate by the sum of
 the angles), any matrix with $I$ or with a multiple $kI$ (scaling by $k$
 before or after a linear map gives the same result), and any matrix with its
-own powers. A uniform scaling commutes with everything, and by the
-checkpoint problem below it is the only kind of matrix that does.
+own powers. So a uniform scaling $kI$ commutes with every matrix, and the
+checkpoint problem below shows that no other matrix does.
 
 \begin{exercise}
 Do the uniform scaling $D = \begin{bmatrix} 2 & 0 \\ 0 & 2 \end{bmatrix}$
