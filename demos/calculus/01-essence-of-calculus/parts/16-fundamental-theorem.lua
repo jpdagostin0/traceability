@@ -14,7 +14,7 @@ return function(scene)
   scene:section('The fundamental theorem', { source = 920 })
   scene:clear()
   -- The area picture as AreaUnderParabola leaves it, without playing it.
-  local p = P.new({ graph_origin = m.DOWN * 2 + m.LEFT * 6.4, x_axis_width = 4.6, y_axis_height = 4.4 })
+  local p = P.new({ graph_origin = m.DOWN * 3 + m.LEFT * 5.4, x_axis_width = 5.2, y_axis_height = 4.4 })
   scene:force_skipping()
   P.setup_axes(scene, p)
   P.show_graph(scene, p)

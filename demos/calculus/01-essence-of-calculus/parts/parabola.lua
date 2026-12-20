@@ -23,7 +23,7 @@ function P.new(config)
   for k, v in pairs(DEFAULTS) do p[k] = v end
   for k, v in pairs(config or {}) do p[k] = v end
   p.axes = m.GraphAxes({
-    x_max = p.x_max, x_axis_width = p.x_axis_width, x_labeled_nums = p.x_labeled_nums,
+    x_max = p.x_max, x_axis_width = p.x_axis_width, y_axis_height = p.y_axis_height, x_labeled_nums = p.x_labeled_nums,
     y_min = p.y_min, y_max = p.y_max, y_tick_frequency = p.y_tick_frequency,
     y_labeled_nums = p.y_labeled_nums, graph_origin = p.graph_origin,
     x_axis_label = p.x_axis_label, y_axis_label = p.y_axis_label,
