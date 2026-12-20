@@ -30,7 +30,7 @@ local function get_antiderivative_difference(lower_bound, upper_bound, integral)
   local result = m.VGroup(m.Tex('='), parts[1], m.Tex('-'), parts[2])
   result.left_part, result.right_part = parts[1], parts[2]
   result:arrange(m.RIGHT)
-  result:scale(0.7)
+  result:scale(0.9)
   result:next_to(integral or p.integral, m.RIGHT)
   return result
 end

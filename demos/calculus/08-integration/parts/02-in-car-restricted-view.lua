@@ -29,11 +29,15 @@ return function(scene)
   speedometer_title:to_corner(m.UL)
   speedometer:next_to(speedometer_title, m.DOWN)
 
-  local square = m.Square({ stroke_color = m.WHITE })
-  square:replace(m.VGroup(speedometer, speedometer_title), nil, true)
-  square:scale(1.5)
+  -- manim keeps half the square (pointwise_become_partial 0.25..0.75 of
+  -- UL, UR, DR, DL): its right and bottom sides frame the corner view.
+  local box = m.Square({ stroke_color = m.WHITE })
+  box:replace(m.VGroup(speedometer, speedometer_title))
+  box:scale(1.5)
+  local square = m.VMobject({ box:get_corner(m.UR), box:get_corner(m.DR), box:get_corner(m.DL) },
+    { stroke_color = m.WHITE })
 
-  local time_label = m.TexText('Time (in seconds):', '0')
+  local time_label = m.TexText('Time (in seconds):', '0', { arg_separator = ' ' })
   time_label:shift(m.UP * 2)
 
   local dots = m.VGroup(m.Dot(point_A), m.Dot(point_B))
