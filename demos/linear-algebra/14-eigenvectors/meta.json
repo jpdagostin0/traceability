@@ -2,8 +2,8 @@
   "title": "Eigenvectors and eigenvalues",
   "series": "linear-algebra",
   "order": 14,
-  "summary": "The vectors a transformation only stretches or flips, how to find them with det(A − λI) = 0, a rotation axis as an eigenvector, and why an eigenbasis makes a matrix diagonal.",
-  "description": "A matrix moves most vectors off their lines while two lines of vectors are only stretched or flipped; then in 3D a rotation by 120 degrees turns the axes into each other around a fixed axis.",
+  "summary": "A port of the video: most vectors are knocked off their span, eigenvectors are only scaled by their eigenvalue, a 3D rotation's axis is one, det(A - λI) = 0 finds the eigenvalues, rotations and shears have few eigenvectors, and an eigenbasis makes a matrix diagonal.",
+  "description": "The matrix with columns (3, 0) and (1, 2) stretches the x axis by 3 and the line through (-1, 1) by 2; a rotation turns about its eigenvector; tweaking lambda drives det(A - λI) to zero; an eigenbasis makes the matrix diagonal.",
   "level": "intermediate",
   "sources": [
     {
@@ -16,6 +16,7 @@
     "url": "https://www.youtube.com/watch?v=PFDu9oVAE-g"
   },
   "thumbnail": {
-    "time": 16.5
-  }
+    "time": 209
+  },
+  "narration": "video"
 }
