@@ -23,11 +23,12 @@ for _, part in ipairs({
   '05-key-properties', '06-move-around-poles-dynamics', '07-translate-equation-and-invert',
   '08-key-property-three', '09-derivative-formula', '10-damped-spring-equation',
   '11-forced-oscillator-equation', '12-light-in-glass', '13-preview-strategy', '14-walk-through-equation-solution',
+  '15-show-solution-poles', '16-push-a-swing', '17-spring-graph-components',
 }) do
   require('parts.' .. part)(scene)
 end
 
--- Ported so far up to 12:45.
-scene:sync(765)
+-- Ported so far up to 15:15.
+scene:sync(915)
 
 scene:install()

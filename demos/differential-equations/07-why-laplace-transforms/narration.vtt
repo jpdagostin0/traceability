@@ -330,5 +330,59 @@ Two of them come from the roots of this polynomial here, the one I described as 
 12:41.660 --> 12:44.920
 Any of you who watched the previous chapters will remember how this looks.
 
-12:44.920 --> 12:49.160
-It amounts to applying the quadratic formula, and as you tweak the constants k,
+12:44.920 --> 12:51.414
+It amounts to applying the quadratic formula, and as you tweak the constants k, mu, and m, the roots of that polynomial fall in different places on the S-plane.
+
+12:58.176 --> 13:08.989
+But generally, they have a negative real part, and, assuming the damping coefficient is not too big, they have an imaginary part.
+
+13:09.610 --> 13:17.370
+And when you see points on the S-plane like that, what should pop into your mind's eye is the notion of oscillation with some kind of decay.
+
+13:17.770 --> 13:27.690
+In other words, even when you add this external force to the oscillator, the solution of the unforced oscillator, what it would do on its own, is still lurking inside.
+
+13:28.110 --> 13:32.910
+Hidden somewhere in there is the oscillation matching the natural resonant frequency of the spring system.
+
+13:33.650 --> 13:44.412
+The other poles of our transformed function come from the roots of this part right here, which are omega i and negative omega i, and those correspond to the cosine external force.
+
+13:44.730 --> 13:54.390
+In other words, another component of the final dynamics, really the dominant component in this case, is a tendency to oscillate in sync with that external force.
+
+13:55.430 --> 13:56.591
+And this should feel intuitive.
+
+13:56.850 --> 14:03.616
+If you go and push a kid on a swing, but with a frequency that doesn't necessarily match the natural resonant frequency of the swing,
+
+14:03.616 --> 14:10.790
+what ultimately happens to their motion is that they also oscillate in a way that matches your frequency, not the natural one of the swring.
+
+14:12.130 --> 14:21.730
+Here, this might all make a little bit more sense if I return back to that simulation that I opened with, that has a graph on the top showing the position of this mass on a spring over time.
+
+14:22.110 --> 14:30.521
+Again, notice how that graph has this weird initial startup period where it's sort of wibbling about finding its stride, but eventually it does fall into that rhythm
+
+14:30.521 --> 14:34.650
+and follow this consistent sine wave pattern, synced up with the external force.
+
+14:35.450 --> 14:40.570
+What's going on here is that the solution can be thought of as a sum of two different components.
+
+14:40.950 --> 14:52.810
+One component corresponds to those poles on the left half of the S-plane, and it matches a solution to the unforced equation, what the spring would do without any external influence.
+
+14:53.230 --> 15:02.397
+The other component corresponds to the two poles of the Laplace transform on the imaginary axis, meaning it's pure oscillation with no growth or decay,
+
+15:02.397 --> 15:05.910
+and it's simply a cosine wave matching the rhythm of that external force.
+
+15:06.890 --> 15:14.910
+From this perspective, you can recognize how that initial period of wibbling about corresponds to the time when that first component is still relevant.
+
+15:15.330 --> 15:25.590
+You have these two distinct frequencies competing with each other, and that first one has not yet decayed away into obscurity, but eventually it does, leaving behind only the pure cosine.
