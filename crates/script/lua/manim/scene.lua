@@ -116,13 +116,17 @@ function Scene:remove(...)
   for _, mob in ipairs({ ... }) do
     for _, member in ipairs(mob:get_family()) do gone[member] = true end
   end
+  local function holds_gone(mob)
+    local leaf = rawget(mob, 'leaf')
+    if gone[mob] or (leaf and gone[leaf]) then return true end
+    for _, sub in ipairs(mob.submobjects) do
+      if holds_gone(sub) then return true end
+    end
+    return false
+  end
   local function keep(mob, out)
     if gone[mob] then return end
-    local holds = false
-    for _, member in ipairs(mob:get_family()) do
-      if gone[member] then holds = true break end
-    end
-    if not holds then
+    if not holds_gone(mob) then
       out[#out + 1] = mob
       return
     end
