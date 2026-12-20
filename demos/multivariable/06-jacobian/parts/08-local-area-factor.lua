@@ -23,7 +23,7 @@ return function(scene)
 
   scene:section('Stretch or squish a neighbourhood?', { source = 514 })
   local words = m.TexText('How much do areas change', 'near a point?',
-    { font_size = 44, arg_separator = ' ' })
+    { font_size = 59, arg_separator = ' ' })
   words:arrange(m.DOWN, 0.2)
   words:next_to(values, m.DOWN, 0.8)
   scene:wait(4)
