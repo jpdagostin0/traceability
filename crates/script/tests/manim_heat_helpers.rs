@@ -1,5 +1,5 @@
 //! Heat-video helpers: temperature_to_color, ShowIncreasingSubsets,
-//! DashedVMobject and ShowCreationThenFadeAround.
+//! DashedVMobject, ShowCreationThenFadeAround and frame_time.
 
 use pipeline_script::Runtime;
 
@@ -65,4 +65,24 @@ fn dashed_copies_and_fade_around() {
     assert_eq!(logs[0], "0.15\tnil");
     assert_eq!(logs[1], "2\t2");
     assert!(drawn(&mut runtime, 1.0) > drawn(&mut runtime, 2.0));
+}
+
+#[test]
+fn frame_time_follows_the_drawn_frame() {
+    let (mut runtime, logs) = run(r#"
+        local scene = m.Scene()
+        print(m.frame_time(-1))
+        local dot = m.always_redraw(function()
+            return m.Dot({ m.frame_time(0), 0, 0 })
+        end)
+        scene:add(dot)
+        scene:wait(4)
+        print(scene:evaluate(2.5, function() return m.frame_time() end))
+        scene:install()
+    "#);
+    assert_eq!(logs[0], "-1");
+    assert_eq!(logs[1], "2.5");
+    let x1 = runtime.frame(1.0).unwrap().drawing.positions[0][0];
+    let x3 = runtime.frame(3.0).unwrap().drawing.positions[0][0];
+    assert!(x3 > x1, "{x1} {x3}");
 }

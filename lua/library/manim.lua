@@ -1878,6 +1878,10 @@ function m.DashedVMobject(vmob, opts) end
 ---@param opts? manim.AnimationOpts|{ surrounding_rectangle_config?: { buff?: number, color?: manim.Color, stroke_color?: manim.Color, stroke_width?: number } }
 ---@return manim.Animation
 function m.ShowCreationThenFadeAround(mob, opts) end
+---The scene time of the frame being drawn (inside `always_redraw` builders), else `fallback`.
+---@param fallback? number
+---@return number|nil
+function m.frame_time(fallback) end
 ---@param opts? { width?: number, color?: manim.Color }
 ---@return manim.Mobject
 function m.VideoIcon(opts) end

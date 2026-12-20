@@ -248,6 +248,11 @@ const MODULES: &[(&str, &str, &str)] = &[
         "manim/dashed_vmobject.lua",
         include_str!("../../lua/manim/dashed_vmobject.lua"),
     ),
+    (
+        "manim.frame_time",
+        "manim/frame_time.lua",
+        include_str!("../../lua/manim/frame_time.lua"),
+    ),
 ];
 
 /// The path and source of built-in module `name`.
