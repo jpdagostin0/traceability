@@ -23,6 +23,7 @@ for _, part in ipairs({
   'show_creation_then_destruction', 'title', 'teacher_holds_up', 'det_text', 'blob',
   'surface_mesh',
   'torus', 'vector_draw',
+  'vector_field',
 }) do
   require('manim.' .. part)
 end

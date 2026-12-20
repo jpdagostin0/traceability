@@ -1,37 +1,169 @@
 WEBVTT
 
-00:00.300 --> 00:04.000
-A function of x and y, drawn as a contour map.
+00:01.000 --> 00:08.590
+So here I'd like to talk about what the gradient means in the context of the graph of a function. So in the last video I defined the gradient.
 
-00:04.200 --> 00:08.400
-Each arrow is the gradient: both partial derivatives as one vector.
+00:08.600 --> 00:19.890
+Um, but let me just take a function here and the one that I have graphed is x squared plus y squared. F of x y equals x squared plus y squared. So two dimensional input, which we think about
 
-00:08.600 --> 00:10.600
-Now take a point, P.
+00:19.900 --> 00:26.790
+as being kind of the x y plane and then a one dimensional output that's just the height of the graph above that plane.
 
-00:10.700 --> 00:14.100
-Green x part plus red y part: the yellow gradient.
+00:26.800 --> 00:37.690
+And I defined in the last video the gradient to be a certain operator. An operator just means you taking a function and you output another function and we use this upside down triangle.
 
-00:14.200 --> 00:17.100
-A white unit vector u sweeps around P.
+00:37.700 --> 00:43.000
+So it gives you another function that's also of x and y, but this time it has a vector valued output.
 
-00:17.200 --> 00:20.100
-Slope along u: the gradient's shadow on it.
+00:43.600 --> 00:58.000
+And the two components of its output are the partial derivatives, partial of f with respect to x and the partial of f with respect to y.
 
-00:20.200 --> 00:22.200
-Along the gradient, it peaks.
+00:58.200 --> 01:01.000
+So for a function like this we actually evaluated it.
 
-00:22.300 --> 00:24.800
-Turn a quarter more: zero slope.
+01:01.300 --> 01:13.890
+Let's take a look. Um, the very the first one is taking the derivative with respect to x. So it looks at x and says you look like a variable to me. I'm going to take your derivative. You're 2 x.
 
-00:24.900 --> 00:29.000
-The level curve through P is perpendicular to the gradient.
+01:13.900 --> 01:15.000
+2 x.
 
-00:29.200 --> 00:34.400
-Now tilt the view. The graph of f rises out of its contour map.
+01:15.900 --> 01:22.000
+Uh, but the y component just looks like a constant as far as the partial x is concerned and the derivative of a constant is zero.
 
-00:35.400 --> 00:41.400
-A yellow point climbs by always following the gradient: the path of steepest ascent.
+01:22.800 --> 01:31.072
+But when you take the partial derivative with respect to y, things reverse. It looks at the x component and says you look like a constant. Your derivative is zero. But it looks at the y component
 
-00:42.000 --> 00:47.500
-The gradient points the steepest way uphill, and its length says how steep.
+01:31.100 --> 01:32.900
+and says ah, you look like a variable.
+
+01:32.900 --> 01:36.000
+Your derivative is 2 y.
+
+01:36.700 --> 01:45.590
+So this ultimate function that we get the gradient, which takes in a two variable input x y, some point on this plane, but outputs a vector, can nicely be visualized with a vector field. And I
+
+01:45.600 --> 01:55.000
+have another video on vector fields if you're feeling unsure, but I want you to just take a take a moment, pause if you need to and guess or try to think about what vector field this will look like.
+
+01:55.350 --> 02:02.000
+I'm going to show you in a moment, but what's it going to look like? The one that it in x y and outputs 2 x 2 y.
+
+02:02.392 --> 02:06.882
+All right. Have you done it? Have you thought about what it's going to look like?
+
+02:06.892 --> 02:08.482
+Here's what we get.
+
+02:08.492 --> 02:11.000
+It's a bunch of vectors pointing away from the origin.
+
+02:11.692 --> 02:22.682
+And the basic reason for that is that if you have any given input point, and say it's got coordinates x y, then the vector that that input point represents would, you know, if it went
+
+02:22.692 --> 02:32.082
+from the origin here, that's what that vector looks like, but the output is two times that vector. So when we attach that output to the original point, you get something that's two times that
+
+02:32.092 --> 02:35.982
+original vector, but pointing in the same direction, which is away from the origin.
+
+02:35.992 --> 02:38.000
+I kind of drew it poorly here.
+
+02:38.292 --> 02:45.682
+Um and of course, when we draw vector fields, we don't usually draw them to scale. Uh you scale them down just so that things don't look as cluttered.
+
+02:45.692 --> 02:53.075
+That's why everything here, they all look the same length, but color indicates length. So you should think of these red guys as being really long, the blue ones as being really short.
+
+02:53.392 --> 02:56.482
+So what does this have to do with the graph of the function?
+
+02:56.492 --> 02:58.000
+There's actually a really cool interpretation.
+
+02:58.792 --> 03:04.282
+So imagine that you are just walking along this graph. You know, you're a hiker and this is a mountain.
+
+03:04.292 --> 03:10.382
+And you picture yourself at any old point on this graph. Let's say What color should I use?
+
+03:10.392 --> 03:12.442
+Let's say you're sitting at a point like this.
+
+03:12.892 --> 03:23.282
+And you say, what direction should I walk to increase my altitude the fastest? You want to get uphill as quickly as possible. And from that point, you might walk, you know, what looks like straight up
+
+03:23.292 --> 03:28.000
+there. You certainly wouldn't go around in this way. You wouldn't go down. So you might go straight up there.
+
+03:28.592 --> 03:39.582
+And if you project your point down onto the input space, so it's this is the point above which you are, that vector, the one that's going to get you going uphill the fastest, the
+
+03:39.592 --> 03:44.000
+direction you should walk for this graph, it should kind of make sense, is directly away from the origin.
+
+03:44.892 --> 03:48.682
+Cuz here, I'll erase this cuz once I start moving things, that won't stick.
+
+03:48.692 --> 03:57.282
+Um if you would look at things from the very bottom, any point that you are on the mountain, on the graph here, and you uh when you want to increase the fastest, you should
+
+03:57.292 --> 04:05.884
+just go directly away from the origin cuz that's when it's the steepest. And all of these vectors are also pointing directly away from the So people will say the gradient points
+
+04:05.894 --> 04:08.484
+in the direction of steepest ascent.
+
+04:08.494 --> 04:14.384
+That might even be worth writing down.
+
+04:14.394 --> 04:19.000
+Direction of steepest ascent.
+
+04:19.894 --> 04:25.684
+And let's just see what that looks like in the context of another example. So I'll pull up another graph here.
+
+04:25.694 --> 04:33.000
+Pull up another graph and its vector field. So this graph it's all negative values. It's all below the XY plane and it's got these two different peaks.
+
+04:33.894 --> 04:39.000
+And I've also drawn the gradient field, which is the word for the vector field representing the gradient on top.
+
+04:39.794 --> 04:49.884
+And you'll notice near the peak all of the all of the vectors are pointing kind of in the uphill direction, sort of telling you to go towards that peak in some way. And you
+
+04:49.894 --> 04:58.884
+know, as you get a feel around you can see here this very top one, like the point that it's stemming from corresponds with something just a little bit shy of the peak there.
+
+04:58.894 --> 05:01.284
+And everybody's telling you to go uphill.
+
+05:01.294 --> 05:08.000
+Each vector is telling you which way to walk to increase the altitude on the graph the fastest. It's the direction of steepest ascent.
+
+05:08.294 --> 05:11.010
+And that's what the direction means, but what is the length mean?
+
+05:12.159 --> 05:18.000
+Well, if you take a look take a look at these red vectors here. So red means that they should be considered very very long.
+
+05:18.494 --> 05:27.284
+And the graph itself the point they correspond to on the graph is just way off screen for us because this graph gets really steep and really negative very fast. So the points
+
+05:27.294 --> 05:37.000
+these correspond to have really really steep slopes, whereas these blue ones over here, you know, it's kind of a relatively shallow slope. By the time you get into the peak things start leveling off.
+
+05:37.094 --> 05:48.218
+So the length of the gradient vector actually tells you the steepness of that direction of steepest ascent. Uh but one thing I want to point out here it doesn't really make sense immediately
+
+05:48.229 --> 05:55.000
+looking at it why just throwing the partial derivatives into a vector is going to give you this direction of steepest ascent.
+
+05:55.294 --> 06:05.084
+Uh ultimately it will. We're going to talk through that and I hope to make that connection pretty clear, but unless you're some kind of intuitive genius, I don't I don't think that connection is
+
+06:05.094 --> 06:12.137
+at all obvious at first. But you will see it in due time. It's going to require something called the directional derivative.
+
+06:12.148 --> 06:15.000
+See you next video.
