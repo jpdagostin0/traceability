@@ -14,7 +14,7 @@ return function(scene)
     local layer = m.VGroup()
     for j = 1, num_nodes do
       local node = m.Circle({ radius = 0.5, color = m.YELLOW })
-      local sym = m.Tex(string.format('x_{%d, %d}', i - 1, j - 1)):scale(0.6)
+      local sym = m.Tex(string.format('x_{%d, %d}', i - 1, j - 1))
       sym:move_to(node)
       layer:add(m.VGroup(node, sym))
     end
