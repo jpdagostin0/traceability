@@ -61,3 +61,27 @@ fn top_level_over_wraps_the_whole_expression() {
         "$\\textcolor{currentColor}{a} \\textcolor{transparent}{=} \\textcolor{transparent}{b}$"
     );
 }
+
+/// manim's `'1 + \\frac{1}{', 'x', '}'`: the `\frac` whose denominator is
+/// in later parts becomes an owned `\over` group, not a `\frac` cut off by
+/// its part's colour group (a MathJax error bar on the GPU).
+#[test]
+fn a_frac_left_open_becomes_an_owned_over() {
+    let logs = run(r#"
+        local tex = m.Tex('f(', 'x', ') = 1 + \\frac{1}{', 'x', '}')
+        print(tex[3].text)
+        print(tex[4].text)
+    "#);
+    // Part 3 owns the bar and its numerator; part 4 is the denominator.
+    assert!(!logs[0].contains("\\frac"), "{}", logs[0]);
+    assert!(
+        logs[0].contains("{\\textcolor{currentColor}{\\textcolor{currentColor}{1 }\\over"),
+        "{}",
+        logs[0]
+    );
+    assert!(
+        logs[1].contains("{\\textcolor{transparent}{\\textcolor{transparent}{1 }\\over"),
+        "{}",
+        logs[1]
+    );
+}

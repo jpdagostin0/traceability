@@ -184,6 +184,13 @@ end
 --- braces that open or close in another part, and the `^`/`_` of a part
 --- that starts with a script (its first token is the script's content).
 local function split_part(src, text_mode)
+  if not text_mode then
+    -- A part ending in `\\frac{a}{` (manim's `'1 + \\frac{1}{', 'x', '}'`)
+    -- leaves the denominator to later parts; as `{a \\over ` the bar is a
+    -- layout `\\over` this part owns, instead of a `\\frac` cut off by the
+    -- part's colour group (a MathJax error bar).
+    src = src:gsub('\\frac%s*(%b{})%s*{%s*$', function(num) return '{' .. num:sub(2, -2) .. ' \\over ' end)
+  end
   -- `depth` counts braces, `env` open environments: `\\` and `&` inside
   -- either (a bmatrix's rows and columns) are content, not layout.
   local pieces, buf, depth, env, i = {}, {}, 0, 0, 1
