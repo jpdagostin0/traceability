@@ -136,7 +136,7 @@ function C.name_determinant(scene, cfg)
   scene:add_unit_square({ color = m.YELLOW_E, opacity = 0.5 })
   local title = m.TexText('The', '“determinant”', 'of a transformation', { arg_separator = ' ' })
   title[2]:set_color(m.YELLOW)
-  scene:add_title(title, { scale_factor = 1, buff = 0.3 })
+  scene:add_title(title)
 
   local matrix = C.matrix_of(t)
   matrix:next_to(scene.title_mobject, m.DOWN, 0.5)

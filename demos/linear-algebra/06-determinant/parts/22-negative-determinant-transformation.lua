@@ -7,7 +7,7 @@ local m = require 'manim'
 return function(scene)
   scene:section('Feels like flipping space', { source = 234 })
   scene:setup_linear_transformation()
-  scene:add_title('Feels like flipping space', { scale_factor = 1, buff = 0.3 })
+  scene:add_title('Feels like flipping space')
   scene:wait()
   scene:apply_transposed_matrix({ { 1, 1 }, { 2, -1 } })
   scene:wait()

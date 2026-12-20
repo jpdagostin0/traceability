@@ -8,13 +8,11 @@ local C = require 'parts.common'
 return function(scene)
   scene:section('The right hand rule', { source = 418 })
   scene:clear()
-  -- The hand is an SVG the port cannot show: a titled card stands in.
-  local hand = m.ImageMobject('Right hand', { height = 3, aspect = 1, caption = 'hand outline' })
+  local hand = require('parts.hand')(false)
   local v1 = m.Vector({ -1.75, 0.5 })
   local v2 = m.Vector({ -1.4, -0.7 })
   local v3 = m.Vector({ 0, 1.7 })
   local vects = { v1, v2, v3 }
-  
   local labels = {}
   for i, tex in ipairs({ '\\hat{\\imath}', '\\hat{\\jmath}', '\\hat{k}' }) do
     labels[i] = m.Tex(tex):scale(1.5)
@@ -22,7 +20,7 @@ return function(scene)
   labels[1]:next_to(v1:get_end(), m.UP)
   labels[2]:next_to(v2:get_end(), m.DOWN)
   labels[3]:next_to(v3:get_end(), m.UP)
-  scene:play(m.Create(hand.frame, { run_time = 2, rate_func = m.linear }), m.FadeIn(hand.label))
+  scene:play(m.Create(hand.outline, { run_time = 2, rate_func = m.linear }), m.FadeIn(hand.inlines))
   scene:wait()
   local colors = { m.X_COLOR, m.Y_COLOR, m.Z_COLOR }
   for i = 1, 3 do

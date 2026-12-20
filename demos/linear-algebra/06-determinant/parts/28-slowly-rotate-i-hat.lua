@@ -12,7 +12,7 @@ return function(scene)
   local length, height = 4, 1.2
   local t_axis = m.Line(m.ORIGIN, m.RIGHT * length, { color = m.WHITE, stroke_width = 2 })
   local det_axis = m.Line(m.DOWN * height, m.UP * height, { color = m.WHITE, stroke_width = 2 })
-  local graph = m.FunctionGraph(function(x) return height * 0.85 * math.cos(math.pi * x / length) end,
+  local graph = m.FunctionGraph(function(x) return height * 0.5 * math.cos(math.pi * x / length) end,
     { x_range = { 0, length, length / 120 }, color = m.YELLOW })
   local det_word = m.TexText('Det'):scale(0.8)
   det_word:next_to(det_axis, m.RIGHT, m.SMALL_BUFF, m.UP)
