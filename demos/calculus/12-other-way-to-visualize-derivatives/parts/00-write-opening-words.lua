@@ -25,11 +25,12 @@ return function(scene)
   local list1 = words_of('Dear calculus student,')
   local list2 = words_of("You're about to go through your first course. Like "
     .. 'any new topic, it will take some hard work to understand,')
-  local words1, words2 = text_of(list1, 40), text_of(list2, 30)
+  -- Both \Large, then the group is set to the frame width (manim).
+  local words1, words2 = text_of(list1, 69), text_of(list2, 69)
   words1:next_to(words2, m.UP, m.LARGE_BUFF, m.LEFT)
   local group = m.VGroup(words1, words2)
   local max_w = m.FRAME_WIDTH - 2 * m.LARGE_BUFF
-  if group:get_width() > max_w then group:set_width(max_w) end
+  group:set_width(max_w)
   group:to_edge(m.UP)
 
   local letter_wait = 0.05

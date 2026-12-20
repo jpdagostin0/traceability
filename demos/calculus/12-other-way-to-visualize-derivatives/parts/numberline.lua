@@ -64,7 +64,7 @@ function NT.number_line(cfg, zero_point, stroke_width)
       numbers = {}
       for k = ceil(cfg.x_min - 1e-9), floor(cfg.x_max + 1e-9) do numbers[#numbers + 1] = k end
     end
-    line:add_numbers(numbers, { font_size = cfg.font_size or 28, include_zero = true })
+    line:add_numbers(numbers, { font_size = cfg.font_size or 36, include_zero = true })
   end
   line:shift(m.tovec(zero_point) - line:n2p(0))
   return line
@@ -395,7 +395,7 @@ end
 function NT.get_stretch_words(s, factor, color, less_than_one)
   color = color or m.RED
   local factor_str = '$' .. tostring(factor) .. '$'
-  local words = m.TexText('Scale \\\\ by', factor_str, { font_size = 48 * 0.7 })
+  local words = m.TexText('Scale \\\\ by', factor_str, { font_size = 48 * 0.7, arg_separator = ' ' })
   words:set_color_by_tex(factor_str, color)
   local la, ra
   if type(factor) == 'number' and factor < 0 then
