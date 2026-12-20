@@ -3,6 +3,11 @@
 % github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes
 % and narration.vtt is the video's captions retimed onto it.
 % CC BY-NC-SA 4.0, see demos/LICENSE.
+%
+% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}
+% where a section name repeats), so the reader scrolls it into view while the
+% scene plays that section. Figure times are scene seconds, checked against
+% real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -13,133 +18,595 @@
 \begin{document}
 \maketitle
 
-\section{Speed needs two moments}\label{sec:speed}
-A car drives along a straight road. After $t$ seconds it has covered $s(t)$
-metres. The graph of $s$ against $t$ records the whole trip
-(Figure~\ref{fig:trip}). Our main example will be $s(t) = t^3$: after one
-second the car is $1$\,m from the start and after two seconds $8$\,m.
+\atsection{Opening quote}
+``So far as the theories of mathematics are about reality, they are not
+certain; so far as they are certain, they are not about reality.'' Einstein's
+remark is a fair warning for this chapter. The derivative began as an attempt
+to describe something physical, the speed of a moving body, and it ended as a
+precise mathematical object. The two are close relatives, but they are not
+the same thing, and confusing them is the source of a genuine paradox.
+
+\section{An oxymoron}\label{sec:oxymoron}
+\atsection{Goals}
+
+The aim of the chapter is to say exactly what a derivative is. That sounds
+modest, but the topic hides some subtlety, and a careless definition leads
+straight into contradictions. So there is a second aim: to see what those
+contradictions are and how the real definition steps around them.
+
+\atsection{Instantaneous rate of change}
+The derivative is usually described as an \emph{instantaneous rate of
+change}. Read that phrase slowly and it starts to look self-contradictory.
+A rate of change compares the state of something at one time with its state
+at another. An instant is a single time.
+
+\atsection{Change needs two moments}
+Change is a relation between two moments; restrict your attention to one
+moment and there is nothing left to compare, so there is no room for change at
+all. A photograph of a clock tells you the time, not how fast the hands are
+moving. Whatever the derivative is, it cannot literally be a change that
+happens at one point in time.
 
 \begin{figure}
   \centering
-  \pview[time=103, width=0.8]
-  \caption{A car that covers $100$\,m in $10$\,s: its distance--time graph
-    $s(t)$, traced as the clock runs, shallow, then steep, then shallow.}
-  \label{fig:trip}
+  \pview[time=55, width=0.8]
+  \caption{``Instantaneous rate of change'': an instant is one point in time,
+    while a change needs several points in time to compare.}
+  \label{fig:oxymoron}
 \end{figure}
 
-What is the car's speed at $t = 1$? A single photograph of the car at that
-moment cannot tell us: it shows a position, not a motion. Every way of
-actually measuring a speed compares two moments. Between $t$ and $t + dt$ the
-car covers a distance $ds = s(t + dt) - s(t)$, and its \emph{average speed}
-over that interval is
-\begin{equation}\label{eq:average}
-  \frac{ds}{dt} = \frac{s(t + dt) - s(t)}{dt} .
-\end{equation}
-On the graph this ratio is a slope: rise $ds$ over run $dt$, the slope of the
-\emph{secant line} through the points of the graph above $t$ and $t + dt$.
+\atsection{Fathers of calculus}
+Seeing that the phrase is, taken literally, nonsense is what makes the
+achievement of Newton, Leibniz and their successors visible. They wanted to
+capture the intuition behind ``speed at an instant'', which everybody has,
+with a piece of mathematics that is perfectly sensible. The derivative is
+that piece of mathematics, and the rest of the chapter builds it.
 
-\textbf{Worked example.} At $t = 1$ with $dt = 0.5$: $s(1.5) = 3.375$, so
-$ds = 2.375$\,m and the average speed is $2.375 / 0.5 = 4.75$\,m/s. With
-$dt = 0.1$: $s(1.1) = 1.331$, $ds = 0.331$ and $ds/dt = 3.31$\,m/s. With
-$dt = 0.01$: $ds = 0.030301$ and $ds/dt = 3.0301$\,m/s. The averages settle
-down towards $3$.
+\section{Distance and velocity}\label{sec:car}
+\atsection{A car from A to B}
+
+Our running example is a car on a straight road. It starts at rest at a point
+$A$, speeds up, then slows down and stops at a point $B$ that is $100$ metres
+away, and the whole trip takes $10$ seconds.
+
+\atsection{Graphing the drive}
+The trip can be recorded as a graph. Put time on the horizontal axis, from
+$0$ to $10$ seconds, and the distance travelled so far on the vertical axis,
+from $0$ to $100$ metres.
+
+\atsection{Distance traveled}
+Each time $t$ is a point on the horizontal axis, and the height of the graph
+above it is the total distance the car has covered by that time.
+
+\atsection{s of t}
+We call this distance function $s(t)$; the letter $d$ would be more natural,
+but in calculus $d$ is already reserved for small differences, as in $dt$.
+In the scene the car follows a smooth S-shaped curve,
+$s(t) = 100\,\sigma(t/10)$, where $\sigma$ rises smoothly from $0$ to $1$
+with its steepest point in the middle. After one second the car has covered
+only about $1.1$\,m, after three seconds about $11.4$\,m, and after five
+seconds exactly half the trip, $50$\,m.
+
+\atsection{Steeper means faster}
+The shape of the graph reflects the motion. At first the curve is shallow:
+the car is slow to start and covers little ground in the first second. In
+the middle seconds it is steep, because each second adds more distance than
+the one before. Near the end it flattens again as the car brakes to a halt.
+The \emph{steepness} of the distance graph is how fast the car is going.
+
+\atsection{The velocity graph}
+Plot the car's velocity, in metres per second, against time and you get a
+bump. It starts near zero, climbs to a maximum halfway through the trip
+(about $25$\,m/s for this curve), and falls back to zero at the end, the
+moments when the distance graph is flattest.
 
 \begin{figure}
   \centering
-  \pview[time=700, width=0.8]
-  \caption{For $s(t) = t^3$ at $t = 2$ with $dt = 0.25$: run $dt$ (yellow)
-    and rise $ds$ (blue), and the ratio $\bigl(s(2 + dt) - s(2)\bigr)/dt$.}
+  \pview[time=170, width=0.8]
+  \caption{The car's distance $s(t)$ over its $10$-second trip (blue S-curve)
+    and its velocity $v(t)$ (green bump), largest at $t = 5$ where $s$ is
+    steepest.}
+  \label{fig:graphs}
+\end{figure}
+
+\atsection{Other distance functions}
+The two graphs are clearly tied together: a different distance function, a
+car that starts more gently or brakes more abruptly, gives a different
+velocity function. The question this chapter answers is \emph{how} velocity
+is determined by distance: given the function $s(t)$, what exactly is
+$v(t)$?
+
+\atsection{What velocity means}
+To answer it we have to be honest about what ``velocity at a time $t$''
+means.
+
+\section{Velocity at a moment?}\label{sec:moment}
+\atsection{The speedometer}
+
+Informally, the velocity at a moment is what the speedometer shows at that
+moment. We also expect it to be large when the distance graph is steep,
+when the car covers a lot of distance per unit of time.
+
+\atsection{Velocity in a moment?}
+But here is the snag.
+
+\atsection{A snapshot of a car}
+Show someone a single photograph of the car and ask how fast it is going.
+They cannot tell: a snapshot records a position, and a position contains no
+information about motion.
+
+\atsection{Two moments to compare}
+To measure speed you need two moments. Note the car's position at each,
+divide the distance between them by the time between them, and you have a
+speed in metres per second. That is all velocity has ever meant: distance
+per unit of time.
+
+\atsection{One time in, one velocity out}
+Yet the velocity graph assigns a velocity to each single value of $t$. It is
+a function with one time as its input.
+
+\atsection{Two times on the distance graph}
+Any actual computation of velocity, on the other hand, reads the distance
+graph at two separate times: the change in distance divided by the change in
+time.
+
+\atsection{Paradoxical}
+So we want a quantity attached to individual instants that can only be
+computed from pairs of instants. If that seems strange, it should: it is the
+same tension the inventors of calculus had to resolve, and resolving it is
+the key to understanding rates of change everywhere in science, not just for
+cars.
+
+\begin{figure}
+  \centering
+  \pview[time=284, width=0.8]
+  \caption{The paradox on the graph: the velocity $v(t)$ takes one time as
+    input, but computing it means comparing two times, a change in distance
+    over a change in time; a puzzled $\pi$ creature looks on.}
+  \label{fig:two-times}
+\end{figure}
+
+\section{Small changes}\label{sec:small}
+\atsection{First, the real world}
+
+Start with the physical car, and only afterwards turn to pure mathematics.
+
+\atsection{Two very close moments}
+A real speedometer cannot measure anything at a single instant either. A
+reasonable design measures how far the car goes in a very short time. Say
+that at $t = 3$\,s the car has gone $20$\,m and at $t = 3.01$\,s it has
+gone $20.21$\,m (illustrative numbers). Then its speed is
+\begin{equation*}
+  \frac{20.21 - 20}{3.01 - 3} = \frac{0.21\text{ m}}{0.01\text{ s}}
+  = 21\text{ m/s}.
+\end{equation*}
+
+\begin{figure}
+  \centering
+  \pview[time=315, width=0.8]
+  \caption{The speedometer's view: $20$\,m at $3$\,s and $20.21$\,m at
+    $3.01$\,s, so the velocity is the change in distance over the change in
+    time, $(20.21 - 20)/(3.01 - 3)$ metres per second.}
+  \label{fig:speedometer}
+\end{figure}
+
+\atsection{Over a small time}
+The physical device sidesteps the paradox: it never computes a speed at an
+instant, only over a very small interval of time.
+
+
+\atsection{dt and ds}
+Name the two small differences. The step in time is $dt$, here $0.01$\,s,
+and the resulting step in distance is $ds$, here $0.21$\,m. The velocity at
+time $t$ is then their ratio,
+\begin{equation}\label{eq:ratio}
+  v(t) \approx \frac{ds}{dt} = \frac{s(t + dt) - s(t)}{dt}.
+\end{equation}
+At this stage $dt$ and $ds$ are ordinary numbers with sizes.
+
+\atsection{Zooming in at t = 3}
+The ratio has a clean picture on the distance graph. Zoom in on the point of
+the graph above $t = 3$. A step $dt$ to the right moves along the time axis,
+and the graph rises by $ds$ over that step, since the vertical axis measures
+distance.
+
+\atsection{ds over dt is rise over run}
+So $ds/dt$ is rise over run: the slope of the line through two very close
+points of the graph. Velocity is steepness, made into a number.
+
+\begin{figure}
+  \centering
+  \pview[time=375, width=0.8]
+  \caption{Zoomed in on the distance graph near $t = 3$: the run $dt$
+    (yellow) and the rise $ds$ (blue) between two close points, so that
+    $ds/dt$ is rise over run.}
+  \label{fig:rise-run}
+\end{figure}
+
+\atsection{A function of t}
+Nothing was special about $t = 3$. Choose any time $t$, form the same ratio
+there, and you get a number; so $ds/dt$ is itself a function of $t$, and
+that function is the velocity.
+
+\atsection{How the computer drew it}
+In fact the green velocity bump was drawn exactly this way. Fix $dt =
+0.01$. For many times $t$ between $0$ and $10$, compute $s(t + 0.01) -
+s(t)$, the distance covered in the next hundredth of a second, and divide by
+$0.01$. Plotting these ratios against $t$ gives the curve.
+
+\textbf{Worked example.} For the scene's S-curve, $s(3) \approx 11.4037$
+and $s(3.01) \approx 11.5105$, so $ds \approx 0.1068$\,m and
+\begin{equation*}
+  \frac{ds}{dt} \approx \frac{0.1068}{0.01} \approx 10.7\text{ m/s}
+\end{equation*}
+at $t = 3$. At $t = 5$, in the middle of the trip, the same recipe gives
+about $25.3$\,m/s, the top of the bump.
+
+\begin{figure}
+  \centering
+  \pview[time=438, width=0.8]
+  \caption{How the velocity curve was drawn: with $dt = 0.01$, the value
+    $\frac{ds}{dt}(t) = \frac{s(t + dt) - s(t)}{dt}$ at each time $t$ traces
+    $v(t)$ under the distance graph.}
+  \label{fig:computer}
+\end{figure}
+
+\atsection{Any distance function}
+The recipe works for any distance function: give it any curve $s(t)$ and it
+produces the corresponding velocity curve.
+
+\atsection{Pause and reflect}
+This is the moment to make sure the idea is solid: velocity is obtained from
+distance by looking at tiny changes and dividing. The rest of the chapter
+turns this into the definition of the derivative and then faces the paradox
+directly.
+
+\begin{exercise}
+Using the speedometer's numbers, suppose that at $t = 3.02$\,s the car has
+gone $20.43$\,m. What speed does the speedometer report for the interval from
+$3.01$ to $3.02$\,s? Is the car speeding up or slowing down?
+\begin{solution}
+$(20.43 - 20.21)/0.01 = 22$\,m/s, more than the $21$\,m/s of the previous
+hundredth of a second, so over these intervals the car is speeding up.
+\end{solution}
+\end{exercise}
+
+\section{The derivative}\label{sec:derivative}
+\atsection{The true derivative}
+
+The ratio $ds/dt$, a small change in $s$ divided by the small change in $t$
+that caused it, is \emph{almost} the derivative.
+
+\atsection{Specific values of dt}
+A speedometer uses an actual interval, and the drawing program used the
+actual value $dt = 0.01$. In pure mathematics, though, the derivative is not
+the ratio for any particular $dt$, whether $0.1$, $0.01$ or $0.0000001$.
+
+\atsection{As dt approaches 0}
+It is the value that the ratio \emph{approaches} as $dt$ approaches $0$:
+\begin{quote}
+\textbf{Definition (derivative).} The \emph{derivative} of $s$ at $t$ is
+\begin{equation}\label{eq:def}
+  \frac{ds}{dt}(t) = \lim_{dt \to 0} \frac{s(t + dt) - s(t)}{dt},
+\end{equation}
+when this limit exists. It is also written $s'(t)$.
+\end{quote}
+
+\atsection{Secant lines}
+What it means for the ratio to approach something has a clear picture. For
+any particular $dt$, the ratio is the slope of the line through two points
+of the graph, the points above $t$ and $t + dt$: a \emph{secant line}.
+
+\begin{figure}
+  \centering
+  \pview[time=520, width=0.8]
+  \caption{The definition of the derivative (top left) and, for a large
+    $dt$, the secant line through two points of a distance graph, with its
+    run $dt$ and rise $ds$.}
   \label{fig:secant}
 \end{figure}
 
-\section{The derivative as a limit}\label{sec:limit}
-The number the averages approach does not depend on any particular choice of
-$dt$. That number is what we mean by the speed at the instant $t$.
+\atsection{dt approaches 0}
+Now shrink $dt$, in the scene from $2$ seconds down to $0.01$. The second
+point slides along the curve towards the first, and the secant line swings
+around until it touches the graph at the single point above $t$ without
+crossing it. The limiting line is the \emph{tangent line} at $t$. So the
+derivative, honestly defined, is not the rise over run between two nearby
+points; it is the slope of the tangent line at one point.
 
-\begin{quote}
-\textbf{Definition (derivative).} The \emph{derivative} of $s$ at $t$ is
-\begin{equation*}
-  s'(t) = \frac{ds}{dt}(t) = \lim_{dt \to 0} \frac{s(t + dt) - s(t)}{dt},
-\end{equation*}
-when this limit exists. Geometrically it is the slope of the \emph{tangent
-line} to the graph at $t$, the line that the secants approach.
-\end{quote}
+\atsection{What dt is not}
+Notice what this does \emph{not} say. It does not say the derivative is what
+happens when $dt$ is ``infinitely small'', whatever that might mean. It also
+does not say that we put $dt = 0$ into the ratio: that would give $0/0$,
+which is meaningless. In the definition $dt$ is always a finite, nonzero
+number; the only thing that happens to it is that it approaches $0$.
 
-The paradox dissolves once we read the definition carefully. It never divides
-by zero and never looks at a single moment in isolation. It looks at every
-small interval and asks what the ratios tend to. A derivative is not a rate of
-change \emph{in} an instant; it is the best constant approximation of the rate
-of change \emph{near} an instant. In practice ``$dt$'' in the notation
-$ds/dt$ is best read as ``a small but nonzero step, in the limit''.
-
-\section{Computing a derivative exactly}\label{sec:exact}
-For $s(t) = t^3$ the limit can be found by algebra. Expand the cube:
-\begin{equation}\label{eq:expand}
-  s(t + dt) = (t + dt)^3 = t^3 + 3t^2\,dt + 3t\,(dt)^2 + (dt)^3 .
-\end{equation}
-Subtract $t^3$ and divide by $dt$:
-\begin{equation}\label{eq:ratio}
-  \frac{ds}{dt} = 3t^2 + 3t\,dt + (dt)^2 .
-\end{equation}
-This holds for every nonzero $dt$, not just in a limit. Now let $dt \to 0$: the
-last two terms vanish, and
-\begin{equation}\label{eq:result}
-  \frac{d}{dt}\, t^3 = 3t^2 .
-\end{equation}
-Equation \eqref{eq:ratio} also explains the numbers of the worked example: at
-$t = 1$ the average is $3 + 3\,dt + dt^2$, which is $4.75$ for $dt = 0.5$ and
-$3.0301$ for $dt = 0.01$. The error $3t\,dt + dt^2$ shrinks in proportion
-to $dt$. The scene shows the same thing at $t = 2$: as $dt$ shrinks from
-$0.25$ to $0.001$, the secant swings onto the tangent, the terms containing
-$dt$ fade, and $3 \cdot 2^2 = 12$ is left (Figure~\ref{fig:tangent}).
+\atsection{The tangent along the graph}
+This is a clever way out. Change at an instant still makes no sense, but the
+limit lets us talk about the rate of change \emph{at} a time without ever
+looking at one instant alone. It flirts with the paradox without touching
+it. And it comes with a picture: slide the point along the graph and the
+tangent line follows it, steep where the car is fast and flat where it is
+slow.
 
 \begin{figure}
   \centering
-  \pview[time=781, width=0.8]
-  \caption{With $dt = 0.001$ the secant is indistinguishable from the tangent
-    at $t = 2$, whose slope is $3 \cdot 2^2 = 12$.}
+  \pview[time=593, width=0.8]
+  \caption{The tangent line at a point of the graph: the line the secants
+    approach as $dt \to 0$, whose slope is the derivative there.}
   \label{fig:tangent}
 \end{figure}
 
-The terms that vanish are worth a second look. $3t^2\,dt$ is proportional to
-$dt$; $3t\,(dt)^2$ and $(dt)^3$ are much smaller still when $dt$ is small. A
-derivative is exactly the coefficient of the part of the change that is
-proportional to $dt$:
-\begin{equation*}
-  s(t + dt) \approx s(t) + s'(t)\,dt .
-\end{equation*}
-This linear approximation will be the main tool of the next chapter, which
-reads off derivatives from pictures in the same way.
+\atsection{Best constant approximation}
+Because change in an instant remains meaningless, the healthiest way to read
+the slope of the tangent is as the \emph{best constant approximation} of the
+rate of change \emph{near} a point. Over a small enough interval around $t$
+the car moves almost as if its speed were the constant $s'(t)$, and no other
+constant does better.
 
-\section{The moment $t = 0$}\label{sec:zero}
-Slide the tangent along the graph. It steepens as $t$ grows (slope $12$ at
-$t = 2$) and flattens as $t$ decreases. At $t = 0$ it is horizontal: $s'(0) =
-3 \cdot 0^2 = 0$. The car is momentarily at rest. Yet it is about to move, and
-by $t = 1$ it has covered a metre. How does it ever get going if its speed at
-the start is zero?
+\atsection{Notation: d means approaching}
+A word on notation. So far $dt$ has meant a small change in $t$ with an
+actual size and $ds$ the resulting change in $s$, and that is a good way to
+think of them. In calculus, however, writing the letter $d$ announces an
+intention: eventually we will see what happens as $dt \to 0$. The derivative
+is written $ds/dt$ even though it is not really a fraction, but the value a
+fraction approaches for smaller and smaller nudges in $t$.
 
-The resolution is that ``speed zero at $t = 0$'' is a statement about the
-limit of averages, nothing more. The average speed over $[0, dt]$ is
-$dt^3/dt = dt^2$: positive for every $dt > 0$, but smaller than any positive
-number once $dt$ is small enough. For $dt = 0.1$ the car covers just
-$0.001$\,m at an average of $0.01$\,m/s. The car does move in every interval,
-only so slowly at first that the best constant approximation of its speed
-near $t = 0$ is zero (Figure~\ref{fig:zero}). The speed itself, $3t^2$, is
-positive at every later moment.
+\begin{exercise}
+Someone argues: ``The derivative is $ds/dt$ with $dt = 0$; since $ds = 0$
+too, the derivative of every function is $0/0$.'' What is wrong with the
+argument?
+\begin{solution}
+The definition never sets $dt = 0$. For each nonzero $dt$ the ratio $ds/dt$
+is an ordinary number; the derivative is the value those numbers approach as
+$dt$ gets close to $0$, which can be any finite number (or fail to exist).
+Evaluating the ratio at $dt = 0$ is not part of the definition.
+\end{solution}
+\end{exercise}
+
+\section{Computing a derivative exactly}\label{sec:cube}
+\atsection{An example should help}
+
+It might seem that asking what a ratio approaches makes it harder to
+compute. Oddly, it makes it easier, and an example shows why.
+
+\atsection{s(t) = t cubed}
+Suppose the car's distance is exactly $s(t) = t^3$ metres.
+
+\atsection{One cubed, two cubed}
+After $1$ second it has gone $1^3 = 1$\,m, after $2$ seconds $2^3 = 8$\,m,
+after $3$ seconds $27$\,m, and so on.
+
+\atsection{Bear with me}
+The calculation below has several steps, but they lead to something simple,
+and it is the kind of calculation one does once, to understand where a rule
+comes from, and then never again.
+
+\atsection{ds over dt at t = 2}
+Let us find the velocity $ds/dt$ at $t = 2$. For now $dt$ is a concrete
+nudge with an actual size; we let it go to $0$ at the end.
+
+\atsection{The change in distance}
+The change in distance between $2$ and $2 + dt$ seconds is $s(2 + dt) -
+s(2)$, and the ratio is that divided by $dt$.
+
+\atsection{t cubed}
+For $s(t) = t^3$ the numerator is $(2 + dt)^3 - 2^3$.
 
 \begin{figure}
   \centering
-  \pview[time=928, width=0.8]
-  \caption{At $t = 0$ the tangent is flat: $s'(0) = 0$, although $s(t) > 0$
-    for every $t > 0$.}
+  \pview[time=718, width=0.8]
+  \caption{The graph of $s(t) = t^3$ with a step $dt$ (yellow) after $t = 2$
+    and the rise $ds$ (blue) it causes, and the ratio written out:
+    $\frac{ds}{dt}(2) = \frac{(2 + dt)^3 - (2)^3}{dt}$.}
+  \label{fig:cube-step}
+\end{figure}
+
+\atsection{Bear with me again}
+Again, the details matter here, so we work them out in full.
+
+\atsection{Expanding (2 + dt) cubed}
+Expanding the cube,
+\begin{equation}\label{eq:expand}
+  (2 + dt)^3 - 2^3 = 2^3 + 3(2)^2\,dt + 3(2)\,(dt)^2 + (dt)^3 - 2^3 .
+\end{equation}
+It looks like a mess, but it simplifies.
+
+\atsection{The 2 cubed terms cancel}
+The two $2^3$ terms cancel. Every term that remains contains a factor $dt$,
+so dividing by $dt$ removes one factor from each:
+\begin{equation}\label{eq:quotient}
+  \frac{ds}{dt}(2) = \frac{(2 + dt)^3 - 2^3}{dt}
+  = 3(2)^2 + 3(2)\,dt + (dt)^2 .
+\end{equation}
+
+\atsection{Terms that contain dt}
+This is exact for every nonzero $dt$: the ratio is $3(2)^2 = 12$ plus two
+terms that each contain $dt$.
+
+\textbf{Worked example.} With the scene's first step $dt = 0.25$,
+\eqref{eq:quotient} gives $12 + 1.5 + 0.0625 = 13.5625$; directly,
+$(2.25^3 - 8)/0.25 = (11.390625 - 8)/0.25 = 13.5625$. With $dt = 0.1$ the
+ratio is $12.61$, with $dt = 0.01$ it is $12.0601$, and with $dt = 0.001$ it
+is $12.006001$.
+
+\begin{figure}
+  \centering
+  \pview[time=770, width=0.8]
+  \caption{The expanded quotient: after the $2^3$ terms cancel, the ratio
+    is $3(2)^2$ plus terms marked ``Contains $dt$''.}
+  \label{fig:contains-dt}
+\end{figure}
+
+\at{773}
+Now ask what happens as $dt$ approaches $0$, that is, for smaller and
+smaller changes in time. The terms $3(2)\,dt$ and $(dt)^2$ approach $0$, so
+we can ignore them entirely. Getting rid of any particular $dt$ got rid of
+most of the complication.
+
+\atsection{A slope of 12}
+What is left is the clean number $3(2)^2 = 12$. Geometrically, the tangent
+line to the graph of $t^3$ at $t = 2$ has slope exactly $12$: at that moment
+the car's speed is best approximated by $12$\,m/s.
+
+\begin{figure}
+  \centering
+  \pview[time=801, width=0.8]
+  \caption{As $dt \to 0$ the quotient becomes $3(2)^2$, and the secant
+    turns into the tangent at $t = 2$, of slope $12$.}
+  \label{fig:slope-12}
+\end{figure}
+
+\atsection{The derivative of t cubed}
+Nothing depended on the time being $2$. Running the same steps with $t$ in
+place of $2$,
+\begin{equation*}
+  \frac{(t + dt)^3 - t^3}{dt} = 3t^2 + 3t\,dt + (dt)^2
+  \;\longrightarrow\; 3t^2 ,
+\end{equation*}
+so
+\begin{equation}\label{eq:cube}
+  \frac{d}{dt}\,t^3 = 3t^2 .
+\end{equation}
+
+\pgproblem{average-speed}
+
+\atsection{That's beautiful}
+Step back and look at what happened. The definition of the derivative is an
+elaborate idea: tiny changes in distance divided by tiny changes in time,
+and not any one of them but the value they approach. Yet the outcome is the
+plain expression $3t^2$.
+
+\atsection{You wouldn't do this every time}
+In practice nobody repeats this algebra. That the derivative of $t^3$ is
+$3t^2$ is one of the facts every calculus student learns to use on sight.
+
+\atsection{The next video}
+The next chapter gives geometric ways to see this and several other
+derivative formulas, without expanding anything.
+
+\atsection{Messy and simple}
+The point of showing the algebra is the contrast it reveals. If $dt$ has a
+specific size, the change in $t^3$ is a mess:
+$\bigl(3t^2\,dt + 3t\,(dt)^2 + (dt)^3\bigr)/dt$. Ask instead what the ratio
+approaches as $dt \to 0$, and most of the mess is allowed to disappear,
+leaving $3t^2$. That simplification is the heart of why calculus is useful.
+A handy consequence: the derivative is the coefficient of the part of the
+change that is proportional to $dt$, so for small $dt$
+\begin{equation}\label{eq:linear}
+  s(t + dt) \approx s(t) + s'(t)\,dt .
+\end{equation}
+
+\begin{figure}
+  \centering
+  \pview[time=880, width=0.8]
+  \caption{The contrast: with $dt$ of a specific size the quotient for $t^3$
+    is messy; as $dt \to 0$ it is simply $3t^2$.}
+  \label{fig:messy}
+\end{figure}
+
+\pgproblem{t-squared-derivative}
+
+\pgproblem{falling-ball}
+
+\pgproblem{cube-estimate}
+
+\section{An actual paradox}\label{sec:paradox}
+\atsection{Time for an actual paradox}
+
+A concrete derivative also lets us exhibit the kind of paradox that awaits
+anyone who takes ``instantaneous rate of change'' too literally.
+
+\atsection{Is the car moving at t = 0?}
+Imagine the car really moves according to $s(t) = t^3$, and look at the
+moment $t = 0$, the very start.
+
+\atsection{The question}
+Is the car moving at that moment?
+
+\atsection{The derivative at 0}
+On the one hand, its speed there is the derivative, $3t^2$, which at $t = 0$
+is $3 \cdot 0^2 = 0$.
+
+\atsection{A flat tangent}
+Visually, the tangent line to the graph at $t = 0$ is perfectly flat. The
+car's ``instantaneous velocity'' is zero, which seems to say plainly that it
+is not moving.
+
+\begin{figure}
+  \centering
+  \pview[time=932, width=0.8]
+  \caption{At $t = 0$ the derivative of $t^3$ is $3(0)^2 = 0$: the tangent is
+    flat. Is the car moving at time $t = 0$?}
   \label{fig:zero}
 \end{figure}
 
-\section*{Exercises}
-\pgproblem{average-speed}
-\pgproblem{t-squared-derivative}
-\pgproblem{falling-ball}
-\pgproblem{cube-estimate}
+\atsection{If not at 0, when?}
+On the other hand, if the car does not start moving at time $0$, when does
+it start? Not at any later time $t > 0$: by then it has already covered
+$t^3 > 0$ metres. Pause on this before reading on.
+
+\atsection{The question makes no sense}
+The trouble is the question itself. ``Is it moving at this instant'' refers
+to change in a single moment, and no such thing exists. It is simply not
+what the derivative measures.
+
+\at{961}
+What $s'(0) = 0$ does mean is that the best constant approximation of the
+car's velocity \emph{around} $t = 0$ is $0$ metres per second.
+
+\atsection{A tiny movement}
+Look at an actual interval. Between $t = 0$ and $t = 0.1$\,s the car does
+move: it covers $(0.1)^3 = 0.001$\,m. That is small, and above all it is
+small \emph{compared with the time}, an average of only
+$0.001/0.1 = 0.01$\,m/s.
+
+\atsection{Meters per second approach 0}
+And for smaller intervals the ratio is smaller still: over $[0, 0.0001]$ the
+car covers $(0.0001)^3 = 10^{-12}$\,m at an average of $10^{-8}$\,m/s. In
+general the average over $[0, dt]$ is $dt^3/dt = dt^2$. That these averages
+approach $0$ as $dt \to 0$ is exactly what $s'(0) = 0$ says.
+
+\begin{figure}
+  \centering
+  \pview[time=999, width=0.8]
+  \caption{Over the first $0.0001$\,s the car moves $(0.0001)^3$\,m, an
+    average speed of $0.00000001$\,m/s: the ratio of metres to seconds
+    approaches $0$.}
+  \label{fig:tiny}
+\end{figure}
+
+\atsection{Not static, just approximated}
+But the car is not static. Approximating its motion near $t = 0$ by a
+constant velocity of $0$ is only an approximation, the best constant one,
+and over every interval, however short, the car moves.
+
 \pgproblem{flat-at-zero}
+
+\begin{exercise}
+For $s(t) = t^3$, how short must the interval $[0, h]$ be for the car's
+average speed over it to be below $1$ millimetre per second? Below
+$1$ micrometre per second?
+\begin{hint}
+The average speed over $[0, h]$ is $h^3/h = h^2$ metres per second.
+\end{hint}
+\begin{solution}
+We need $h^2 < 0.001$, so $h < \sqrt{0.001} \approx 0.0316$\,s; and
+$h^2 < 10^{-6}$ gives $h < 0.001$\,s. Every target, however small, is met by
+short enough intervals: that is what it means for the averages to approach
+$0$.
+\end{solution}
+\end{exercise}
+
+\atsection{Best constant approximation for rate of change}
+So when you hear the derivative called an ``instantaneous rate of change'',
+an intrinsically oxymoronic phrase, read it as shorthand for \emph{the best
+constant approximation for the rate of change around a point}, defined by
+the limit \eqref{eq:def}.
+
+\atsection{Next videos}
+The coming chapters look at derivatives in different settings: how to
+compute them quickly, what they look like in geometric and physical
+problems, and why they are useful, always with pictures first.
 
 \end{document}
