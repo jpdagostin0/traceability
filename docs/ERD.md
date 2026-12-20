@@ -1416,7 +1416,10 @@ tie the passage they start to the scene: the typesetter
 (`latex/anchors.ts`, `outline.ts`) turns each into a time chip, an anchor
 written right after a sectioning command into a chip in the heading. A
 passage runs from its anchor's top-level block (or the heading just above it)
-to the next anchor's; a chapter without anchors uses its figures' times. In
+to the next anchor's, or to an earlier `\section`/`\subsection` heading
+without an anchor: text under such headings (proofs, exercise sets, anything
+the video does not cover) belongs to no passage and is skipped while
+following. A chapter without anchors uses its figures' times. In
 the reader (`demos/useFollowVideo.ts`, `passages.ts`, pure mapping in
 `follow.ts`) the text pane follows the scene's time: the current passage's
 top sits just under the head bar, a passage taller than the pane scrolls
@@ -1429,12 +1432,21 @@ video" (floating at the bottom of the pane) resumes, and clicking a time
 chip seeks the scene there and resumes. Anchors that go backwards (a recap)
 are skipped by the mapping. "Pause at questions" (a toggle in the head bar,
 off by default, `traceability.reader.v1` in localStorage) pauses playback
-where a passage holding a question (`\pgproblem`, `exercise`) gives way to
-the next and scrolls the question into view. `cargo test --test demos`
+when the scene reaches the first passage after a question (`\pgproblem`,
+`exercise`) and scrolls the question into view. `cargo test --test demos`
 checks every anchor against the scene (known section, within the duration,
 never backwards in document order) and every figure time;
 `just chapter-check <series>/<slug>` reports sections, anchors, figures,
-questions, words per passage and uncovered sections for the authors.
+theorem-like blocks, questions, structure counts and the video sections the
+anchors reach for the authors.
+
+Chapter text uses the amsthm environments, built into the typesetter
+(`latex/theorems.ts`): `definition`, `theorem`, `proposition`, `lemma`,
+`corollary` and `example` numbered per section with one shared counter
+(starred forms unnumbered), `remark`, `note` and `proof` (ending with ∎)
+unnumbered; an optional `[note]` goes into the head (a proof's replaces it),
+a `\label` inside names the block. `\newtheorem` and `\theoremstyle` are
+accepted and ignored.
 
 Text and render are panes of a react-resizable-panels group: a divider with a
 grip that takes the mouse, touch and the arrow keys (it is a focusable ARIA

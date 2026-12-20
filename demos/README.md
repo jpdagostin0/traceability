@@ -105,15 +105,17 @@ Playground lists what is supported): `\section`, equations and `align`,
 lists, `\pview[time=..., yaw=..., ...]` figures, which show the scene and move
 the render there when clicked, the scene macros `\ptime` and
 `\ptrack{name}`, and `\includegraphics{file}` for images in the chapter
-folder. Write in a textbook voice, in your own words: the chapters adapt the
-videos, they are not transcripts. Chapters have no abstract (the reader
-follows the video from the first line; the cards' blurb is `meta.json`
-`summary`).
+folder, and the amsthm environments (`definition`, `theorem`, `example`,
+`proof`, ...). A chapter is a textbook chapter on its topic in our own words,
+with definitions, theorems and proofs, worked examples and exercises; the
+video is an illustration beside it, not its outline. Chapters have no
+abstract (the cards' blurb is `meta.json` `summary`).
 
-Passages are tied to the scene with `\atsection{<timeline section>}` or
-`\at{<scene seconds>}` at their start, so the reader scrolls the text with
-the video; questions go in the flow with `\pgproblem{name}` and
-`\begin{exercise}`. See [Chapter text for ported videos](#chapter-text-for-ported-videos).
+The start of each (sub)section the video covers is tied to the scene with
+`\atsection{<timeline section>}` or `\at{<scene seconds>}`, so the reader
+scrolls the text with the video; questions go in the flow with
+`\pgproblem{name}` and `\begin{exercise}`. See [Chapter text for ported
+videos](#chapter-text-for-ported-videos).
 
 ### `scene.lua`
 
@@ -421,69 +423,149 @@ should line up with what the narration describes). Set `"narration":
 
 ## Chapter text for ported videos
 
-The reader shows the chapter text beside the scene and, while the scene
-plays, scrolls the text so the passage for the current moment is in view
-(marked by a bar in the left margin). The reader can scroll away (a
-"Follow video" button brings the text back), click a passage's time chip to
-play from there, and turn on "Pause at questions" (the pause icon in the
-head bar), which stops the scene where a passage ending in a question gives
-way to the next. `demos/calculus/01-essence-of-calculus` is the worked
-example. Its text follows the 17-minute video section by section: 62
-anchors, 14 figures, 5 problems and 3 exercises placed inline.
+A chapter's text is a **textbook chapter on the video's topic** that stands
+on its own without the video, at the level of a good open textbook
+(OpenStax Calculus, Active Calculus, Strang or Axler for linear algebra,
+Strogatz for differential equations). It is not a retelling of the video:
+the video is one illustration beside it. The reader shows the text beside
+the scene and, while the scene plays, scrolls the text to the (sub)section
+the video is on (marked by a bar in the left margin); text the video does
+not cover is passed over. The models are
+`demos/calculus/04-chain-rule-and-product-rule` and
+`demos/linear-algebra/09-dot-products`; read both before writing one.
 
-### Anchors
+### Structure
 
-Start each passage with an anchor naming where it belongs on the scene's
-timeline:
+Organise the chapter by the mathematics, not by the video's timeline:
+
+1. A short motivation before the first section (no abstract, no heading).
+2. Sections for the main ideas, each with:
+   - **definitions** in `\begin{definition}[Name] ... \end{definition}`;
+   - **results** stated precisely in `theorem`, `proposition`, `lemma` or
+     `corollary`, each followed by a `proof` (or a careful derivation when a
+     full proof is beyond the chapter's level; say so);
+   - the video's **picture** as the intuition or the proof idea (a
+     `\subsection{The picture: ...}` with its figures), not as the whole
+     content;
+   - **worked examples** in `\begin{example}`, several per main idea and of
+     increasing difficulty, with full solutions and checked numbers (compute
+     them in Python; numbers from the scene's constants where a figure shows
+     them);
+   - a checkpoint question (`\pgproblem` or `exercise`) where the idea has
+     been prepared.
+3. What a textbook chapter on the topic has even when the video does not:
+   alternative notation (Leibniz form), general versions (longer chains, $n$
+   dimensions), derived rules (quotient rule), standard inequalities
+   (Cauchy--Schwarz), proofs from the definitions, **common mistakes** (a
+   `remark` or a short subsection), **applications/connections**, and a
+   pointer to what comes next.
+4. `\section{Summary}` of the key results (a list or an `align*` of the
+   formulas).
+5. `\section*{Exercises}` with `\subsection*{Basic}`,
+   `\subsection*{Conceptual}` and `\subsection*{Challenge}`.
+
+Length follows from the content (the models have about 3,300-3,600 words by
+`just chapter-check`'s count, which skips display math; 4,000-8,000 by
+`wc -w`), not from the video's length. Own words throughout: the captions
+are source material only, never copy or closely paraphrase Grant's
+sentences. Exercises adapted from an open textbook must be compatible with
+CC BY-NC-SA (OpenStax is CC BY-NC-SA 4.0 or CC BY 4.0) and named in the
+header comment with the book, section and licence.
+
+Header comment: the video, the 3b1b/videos file, that the scene ports it and
+the text, proofs, examples and exercises are ours, the licence line, and a
+note that anchors are coarse (copy the models' header).
+
+### Theorem-like environments
+
+Load `\usepackage{amsthm}` (the reader has them built in; `\newtheorem` is
+accepted and ignored):
+
+| Environment | Shows as |
+| --- | --- |
+| `definition` | boxed, green rule, "Definition 2.1" |
+| `theorem`, `proposition`, `lemma`, `corollary` | boxed, shaded, italic body, "Theorem 2.2" |
+| `example` | ruled at the left, "Example 2.3" |
+| `remark`, `note` | unnumbered, italic head |
+| `proof` | unnumbered, ends with ∎; `\begin{proof}[Proof of Theorem~\ref{thm:x}]` replaces the head |
+
+The numbered ones share one counter per `\section` (like
+`\newtheorem{theorem}{Theorem}[section]`); starred forms (`theorem*`) are
+unnumbered. `\begin{theorem}[Chain rule]` adds a note to the head; a
+`\label` inside the block makes `\ref` print its number. Keep anchors,
+figures and questions outside these blocks.
+
+### Anchors (coarse)
+
+Put one anchor at the start of each textbook (sub)section that the video
+covers, naming where the video starts on that idea:
 
 ```latex
-\section{Unrolling one ring}\label{sec:unroll}
-\atsection{Straighten it out}
+\section{The chain rule}\label{sec:chain}
 
-Imagine cutting the ring along one radius ...
+\subsection{Composition as a chain of number lines}\label{sec:lines}
+\atsection{Function composition}
 
-\atsection{Approximate as a rectangle}
-Rather than work out the exact shape, treat the band as a rectangle ...
+... text, figures, examples ...
+
+\subsection{Proof of the chain rule}\label{sec:chain-proof}
+
+... no anchor: the video does not prove it ...
 ```
 
-- `\atsection{<name>}` names a timeline section, a `scene:section(name,
-  ...)` of the scene (case and spacing are ignored). Prefer it: it survives
-  retiming the scene. A name several sections share means the first of them;
-  `\atsection[2]{<name>}` is the second (and so on).
-- `\at{<seconds>}` names a scene time (not a video time), for a beat inside
-  a long section.
-- An anchor written right after `\section{...}` (and `\label`) shows in the
-  heading; elsewhere it shows as a small time chip at the start of its
-  paragraph. A passage runs from its anchor to the next one, so figures,
-  equations and questions after an anchor belong to its passage.
+- `\atsection{<name>}` names a timeline section, a `scene:section(name, ...)`
+  of the scene (case and spacing are ignored); `\atsection[2]{<name>}` is the
+  second section of that name. `\at{<scene seconds>}` names a scene time.
+  Prefer `\atsection`: it survives retiming.
+- Write the anchor right after the heading (and `\label`): it shows in the
+  heading. A `\section` heading directly followed by an anchored
+  `\subsection` belongs to that passage.
+- A passage runs from its anchor to the next anchor **or to the next
+  `\section`/`\subsection` heading without an anchor**, whichever comes
+  first. Text under an unanchored heading (proofs, extra examples, the
+  quotient rule, applications, the exercise set) belongs to no passage: the
+  reader skips it while following, and its questions pause playback when the
+  video moves on to the next passage. So put material the video does not
+  cover under its own unanchored heading, and keep what the video covers
+  under the anchored one.
+- Expect about 10-25 anchors per chapter (the models: 15 and 14), not one per
+  timeline section. Choose for each anchored (sub)section the timeline
+  section where the video starts on that idea; it is fine that most timeline
+  sections get no anchor.
 - Anchors must go forwards in time, in document order, and name sections the
-  scene has: `cargo test --test demos` fails otherwise. Every section should
-  get an anchor; a section of a few seconds may share a passage with its
-  neighbour.
-- A chapter with no anchors follows its figures' times instead (coarser).
+  scene has: `cargo test --test demos` fails otherwise. When the video treats
+  ideas in an order the mathematics doesn't (the video does constant
+  multiples after the product rule), either follow the video's order in that
+  part of the chapter or leave the out-of-order part unanchored.
+- Text before the first anchor (the motivation) shows while the video's
+  opening plays.
 
 ### Questions
 
-- `\pgproblem{name}` (a WeBWorK problem, above) in its own paragraph right
-  after the passage that prepares it.
-- `\begin{exercise} ... \end{exercise}` for a question without answer
-  blanks (a sketch, a short argument), with optional collapsed
-  `\begin{hint}` and `\begin{solution}` inside. Exercises and problems share
-  one numbering (Exercise 1.1, 1.2, ...).
-- "Pause at questions" stops where the passage holding the question ends,
-  so put the question at the end of the passage it tests, not before the
-  explanation.
-- Aim for a question every 2-4 minutes of video; every problem file should
-  be placed (unplaced ones show at the end and are listed by `npm test` and
-  `just chapter-check`).
+- `\pgproblem{name}` (a WeBWorK problem, above) in its own paragraph after
+  the passage or example that prepares it; every `problems/*.pg` must be
+  placed (unplaced ones show at the end and are listed by `npm test` and
+  `just chapter-check`). Add new `.pg` problems where randomised answer
+  checking helps (computations with numbers or formulas), following the
+  Exercises spec above.
+- `\begin{exercise} ... \end{exercise}` for questions without answer blanks
+  (an argument, a proof, an explanation), with collapsed `\begin{hint}` and
+  `\begin{solution}` inside. Every exercise needs a solution. Exercises and
+  problems share one numbering (Exercise 4.1, 4.2, ...). Don't `\label`
+  exercises (`\ref` can't print their chapter-prefixed numbers).
+- At least 10 exercise boxes per chapter: checkpoints in the sections plus an
+  end-of-chapter set graded basic, conceptual, challenge.
+- "Pause at questions" stops when the video moves past the passage (or the
+  uncovered text after it) that holds the question.
 
 ### Figures
 
-`\pview[time=<scene seconds>, width=0.8]` shows the scene at that time.
-Pick the moment when the picture the caption describes is complete (after
-its animation, before the next one starts), inside the figure's passage
-(`just chapter-check` warns about a figure outside its passage's time span),
-and check every figure's frame on the real GPU:
+`\pview[time=<scene seconds>, width=0.8]` in a `figure` with a `\caption`
+shows the scene at that time; clicking it plays from there. Keep scene
+figures where they illustrate the mathematics, inside an anchored passage
+whose time span holds the figure's time (`just chapter-check` warns
+otherwise). Pick the moment when the picture the caption describes is
+complete, and check every figure's frame on the real GPU:
 
 ```sh
 cd $TMPDIR/gpu-shoot   # the shared cage, see the skill reference
@@ -492,35 +574,39 @@ flock lock node reader-frames.mjs --port <dev port> \
 ```
 
 Look at each PNG (the render pane with the subtitle) and make the caption say
-exactly what it shows; when a frame is mid-animation, move the time. Aim for
-a figure every 1-2 minutes of video.
+exactly what it shows; when a frame is mid-animation, move the time.
 
-### Length and style
+### Style
 
-- Cover every timeline section in order, in your own words: the video's
-  ideas, our prose. Use the captions only as source material; never copy or
-  closely paraphrase sentences.
-- About 150-250 words of prose per minute of video (the pilot: about 3,100
-  words for 17 minutes), plus worked examples with real numbers (checked:
-  compute them), equations numbered when referred to, and a section heading
-  every 1-3 minutes.
-- Textbook voice: definitions in `\emph`, worked examples headed
-  `\textbf{Worked example.}`, no "in this video", no narration of the scene
-  ("now the circle turns green"); say what the picture means.
-- No abstract.
+- Textbook voice: no "in this video", "Chapter 3 found", "so the next step
+  is", no narration of the scene ("now the circle turns green"); say what
+  the picture means. Refer to figures by `Figure~\ref{fig:x}`.
+- Notation once, early (a `\subsection{Notation}` when the topic needs it).
+- Display math short enough for the ~520 px reader column; split long lines
+  with `align*`. Equations get `\label`s when referred to.
+- Stick to constructs the typesetter supports (the LaTeX > Packages dialog
+  lists them): `itemize`/`enumerate`/`description`, `tabular`, ``...'' quotes;
+  there is no `center` environment.
 
 ### `just chapter-check`
 
 ```sh
-just chapter-check calculus/01-essence-of-calculus
+just chapter-check calculus/04-chain-rule-and-product-rule
 ```
 
 prints the scene's sections (scene time, video time, length), then the text
-in document order: headings, anchors with words per passage, figures with
-their times and captions, questions; then a summary (words, anchors,
-figures per minute), problems the text does not place, sections with no
-anchor of their own, figures outside their passage, and errors (unknown
-section, anchors going backwards). Run it before and after each chapter.
+in document order: headings (those starting text the video does not cover
+are marked "not in the video"), anchors with the words of their passage and
+the minutes of video they span, figures with times and captions,
+theorem-like blocks (■) and questions (?); then a summary: words (and how
+many are in uncovered text), sections, figures, definitions, theorems,
+proofs, examples, remarks, exercise boxes (and how many in the
+end-of-chapter set), anchors and how many of the video's sections they
+reach (information only). Warnings: unplaced problems, fewer than 10
+exercise boxes, no `\section*{Exercises}`, no definition or theorem block,
+more than 30 anchors, figures outside their passage. Errors (exit 1):
+unknown section names, anchors going backwards, figures past the scene's
+end.
 
 ## Adding a chapter
 
