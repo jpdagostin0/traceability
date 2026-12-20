@@ -27,6 +27,10 @@
   content: '\f117';
 }
 
+.bi-arrow-down-circle::before {
+  content: '\f119';
+}
+
 .bi-arrow-left::before {
   content: '\f12f';
 }
@@ -269,6 +273,10 @@
 
 .bi-palette::before {
   content: '\f4b1';
+}
+
+.bi-pause-circle::before {
+  content: '\f4c2';
 }
 
 .bi-pause-fill::before {

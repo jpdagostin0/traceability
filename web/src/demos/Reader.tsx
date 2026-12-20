@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useEngine } from "../engine/react";
+import { AnchorSeek } from "../latex/AnchorChip";
+import { withUnplacedProblems } from "../latex/anchors";
 import { GraphicSource } from "../latex/Graphic";
 import { Typeset } from "../latex/Typeset";
 import { engineLease } from "../project/lease";
@@ -13,6 +15,8 @@ import { OpenInPlayground } from "./OpenInPlayground";
 import { ReaderSplit } from "./ReaderSplit";
 import { ReaderView } from "./ReaderView";
 import { TranscriptButton } from "./TranscriptButton";
+import { FollowButton, PauseAtQuestionsButton } from "./FollowControls";
+import { useFollowVideo } from "./useFollowVideo";
 import { chapterScene } from "./scene";
 import { adaptation, license, type Chapter, type ChapterContent } from "./types";
 
@@ -117,7 +121,13 @@ export function Reader({ chapter }: { chapter: Chapter }) {
   const engine = useEngine();
   const { content, error } = useContent(chapter);
   const text = useRef<HTMLDivElement>(null);
+  const rule = useRef<HTMLDivElement>(null);
   usePlaybackKeys(true);
+  const follow = useFollowVideo(text, rule, content !== null);
+  const tex = useMemo(
+    () => (content ? withUnplacedProblems(content.tex, content.files.map((f) => f.path)) : ""),
+    [content]
+  );
 
   useEffect(() => {
     if (!content) return;
@@ -151,11 +161,12 @@ export function Reader({ chapter }: { chapter: Chapter }) {
   return (
     <ReaderSplit
       text={
-        <div className="demos-reader-text" ref={text}>
+        <div className="demos-reader-text" ref={text} data-following={follow.following}>
           <div className="demos-reader-head">
             <Breadcrumbs book={book} chapter={chapter} />
             {chapter.meta.draft && <span className="demos-badge">Draft</span>}
             <div className="demos-reader-actions">
+              <PauseAtQuestionsButton />
               <TranscriptButton chapter={chapter} content={content} />
               <OpenInPlayground chapter={chapter} />
             </div>
@@ -168,7 +179,9 @@ export function Reader({ chapter }: { chapter: Chapter }) {
           {content ? (
             <GraphicSource value={resolveImage}>
               <ProblemSource value={problems}>
-                <Typeset source={content.tex} />
+                <AnchorSeek value={follow.seek}>
+                  <Typeset source={tex} />
+                </AnchorSeek>
               </ProblemSource>
             </GraphicSource>
           ) : (
@@ -184,6 +197,8 @@ export function Reader({ chapter }: { chapter: Chapter }) {
           )}
           <Attribution chapter={chapter} />
           <Neighbours chapter={chapter} />
+          <div className="demos-follow-rule" ref={rule} hidden aria-hidden />
+          <FollowButton following={follow.following} onResume={follow.resume} />
         </div>
       }
       render={
