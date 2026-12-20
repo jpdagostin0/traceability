@@ -28,7 +28,7 @@ function C.polar(r, theta) return r * cos(theta), r * sin(theta) end
 function C.cmul(a, b, c, d) return a * c - b * d, a * d + b * c end
 
 --- Hex string of a colour, for `\textcolor`.
-function C.hex(color) return m.interpolate_color(color, color, 0) end
+function C.hex(color) return string.format('#%06X', m.interpolate_color(color, color, 0)) end
 
 --- `tex` coloured (braced, so it is safe after `^` or `_`).
 function C.c(color, tex) return '{\\textcolor{' .. C.hex(color) .. '}{' .. tex .. '}}' end
