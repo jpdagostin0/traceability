@@ -2055,8 +2055,9 @@ function Pendulum:end_swinging(scene) end
 ---@param scene manim.Scene
 ---@param tracker manim.Mobject|{ get_value: fun(self): number }
 ---@param omega_tracker? manim.Mobject|{ get_value: fun(self): number }
+---@param opts? { offset?: fun(): manim.Vec }
 ---@return manim.Pendulum
-function Pendulum:follow(scene, tracker, omega_tracker) end
+function Pendulum:follow(scene, tracker, omega_tracker, opts) end
 ---Ends `follow` at the tracker's angle.
 ---@param scene manim.Scene
 ---@return manim.Pendulum

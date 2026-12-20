@@ -210,11 +210,18 @@ end
 --- the scene shows a copy redrawn at the tracker's angle until `unfollow`.
 --- `omega_tracker` drives the velocity vector. Anything with a
 --- `get_value` method works as a tracker (a function of scene time too).
-function Pendulum:follow(scene, tracker, omega_tracker)
+--- `opts.offset()` (a vector) shifts the drawn pendulum, e.g. to keep it
+--- in a corner of a moving camera (manim's MaintainPositionRelativeTo).
+function Pendulum:follow(scene, tracker, omega_tracker, opts)
   self.tracker, self.omega_tracker = tracker, omega_tracker
   local template = self:copy()
   local p = self
-  self.live = M.always_redraw(function() return pose(p, template:copy(), p:state_at()) end)
+  local offset = opts and opts.offset
+  self.live = M.always_redraw(function()
+    local g = template:copy()
+    if offset then g:shift(offset()) end
+    return pose(p, g, p:state_at())
+  end)
   self.swinging = true
   scene:remove(self)
   scene:add(self.live)
