@@ -3,7 +3,7 @@
   "series": "differential-equations",
   "order": 8,
   "summary": "e raised to a matrix, defined by its power series, solves every linear system v′ = Av: Romeo and Juliet's coupled feelings, the series for e^{πJ} = −I, rotations from skew-symmetric matrices, and how eigenvalues sort flows into growth, decay and oscillation.",
-  "description": "Two love meters rise and fall as a dot circles a plane; a zigzag path of partial sums closes in on a point; a grid turns half a turn; then four vector fields with dots flowing along them and a square carried by each flow.",
+  "description": "A port of the video: the Taylor series for e to a matrix and its partial sums, Romeo and Juliet as a point circling in a state plane, rotation matrices, and flows along vector fields.",
   "level": "advanced",
   "sources": [
     {
@@ -17,5 +17,6 @@
   },
   "thumbnail": {
     "time": 46
-  }
+  },
+  "narration": "video"
 }
