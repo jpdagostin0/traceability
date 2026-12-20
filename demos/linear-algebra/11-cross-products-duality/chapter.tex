@@ -1,15 +1,20 @@
-% Adapted from 3Blue1Brown's "Cross products in the light of linear
+% Chapter text: a textbook chapter on the cross product seen through duality,
+% read beside a port of 3Blue1Brown's "Cross products in the light of linear
 % transformations" (Essence of Linear Algebra, chapter 11; scenes in
-% _2016/eola/chapter8p2.py of github.com/3b1b/videos). The scene (parts/) is a
-% port of that file's scenes, narrated with the video's captions.
+% _2016/eola/chapter8p2.py of github.com/3b1b/videos). The scene (parts/)
+% ports that file's scenes and narration.vtt is the video's captions retimed
+% onto it. The text, proofs, examples and exercises are our own.
 % CC BY-NC-SA 4.0, see demos/LICENSE.
 %
-% Each passage starts with \atsection{<timeline section>}, so the reader
-% scrolls it into view while the scene plays that section; an anchor right
-% after a \section heading shows in the heading. Figure times are scene
-% seconds, checked against real-GPU frames (`just chapter-check`).
+% Coarse video anchors: each (sub)section the video covers starts with
+% \atsection{<timeline section>}; sections the video does not cover
+% (Lagrange's identity, algebraic properties, applications, the exercise
+% set) have none, and the reader skips them while it follows the video.
+% Figure times are scene seconds, checked against real-GPU frames
+% (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
+\usepackage{amsthm}
 
 \title{Cross Products in the Light of Linear Transformations}
 \author{Essence of Linear Algebra, Chapter 11}
@@ -18,80 +23,111 @@
 \begin{document}
 \maketitle
 
-\atsection{Opening quote}
-Pierre Deligne credited Grothendieck with teaching him not to take pride in
-a hard proof: difficulty means the subject is not yet understood, and the
-goal is to paint a landscape in which the proof becomes obvious. This
-chapter tries to do that for the cross product. The previous chapter stated
-its computation and its geometry side by side; here we find the landscape
-in which they are visibly the same thing.
+The cross product of two vectors in space is usually introduced twice. First
+as a recipe: write a $3\times 3$ determinant with the basis vectors in one
+column and expand. Then as a geometric object: a vector perpendicular to the
+two inputs, as long as the area of their parallelogram, pointing by the
+right-hand rule. That the recipe produces the geometric object is normally
+checked by algebra, which confirms it without explaining it.
 
-\section{The puzzle}\label{sec:puzzle}
+This chapter explains it. The key is the duality of Chapter~9: every linear
+map from space to the number line is the dot product with exactly one vector.
+We build such a map out of two vectors $\vec v$ and $\vec w$, the signed
+volume of the box they span with a third, variable vector, and compute its
+dual vector twice: once by algebra, which gives the recipe, and once by
+geometry, which gives the perpendicular vector. A map has only one dual
+vector, so the two descriptions agree. A good proof, in the spirit of the
+opening quote, is one that makes the result look inevitable.
+
+Throughout, vectors live in $\mathbb{R}^3$, $\hat\imath, \hat\jmath, \hat k$
+are the standard basis vectors, and $[\,\vec a\ \ \vec b\ \ \vec c\,]$
+denotes the $3\times 3$ matrix with columns $\vec a$, $\vec b$, $\vec c$.
+
+\section{The cross product and its two descriptions}\label{sec:two}
 \atsection{The determinant trick}
 
-Recall how a three-dimensional cross product $\vec v\times\vec w$ is
-computed in practice.
+\begin{definition}[Cross product]\label{def:cross}
+The \emph{cross product} of $\vec v = (v_1, v_2, v_3)$ and
+$\vec w = (w_1, w_2, w_3)$ is the vector
+\begin{equation}\label{eq:formula}
+  \vec v\times\vec w
+  = \begin{bmatrix} v_2w_3 - v_3w_2 \\ v_3w_1 - v_1w_3 \\ v_1w_2 - v_2w_1 \end{bmatrix}.
+\end{equation}
+\end{definition}
 
-\atsection{Columns v and w}
-Build a $3\times 3$ matrix whose second column holds the coordinates of
-$\vec v$ and whose third column holds those of $\vec w$.
-
-\atsection{i-hat, j-hat, k-hat}
-Fill the first column with the symbols $\hat\imath$, $\hat\jmath$, $\hat k$,
-and pretend for the sake of the computation that they are numbers.
-
-\atsection{Its determinant}
-Then take the determinant:
+The formula is rarely remembered as it stands. Instead one writes the
+coordinates of $\vec v$ and $\vec w$ as the second and third columns of a
+matrix, puts the \emph{symbols} $\hat\imath, \hat\jmath, \hat k$ in the first
+column, and expands the determinant as if they were numbers:
 \begin{equation}\label{eq:trick}
   \vec v\times\vec w = \det\begin{bmatrix}
     \hat\imath & v_1 & w_1 \\ \hat\jmath & v_2 & w_2 \\ \hat k & v_3 & w_3
   \end{bmatrix}.
 \end{equation}
-
-\atsection{Chug along}
-Carrying out the computation without worrying about what it means yields a
-number times $\hat\imath$, plus a number times $\hat\jmath$, plus a number
-times $\hat k$.
+Expanding along the first column gives $\hat\imath$ times a $2\times 2$
+minor, minus $\hat\jmath$ times another, plus $\hat k$ times a third, and the
+three coefficients are the three coordinates in \eqref{eq:formula}
+(Figure~\ref{fig:chug}). As a determinant, \eqref{eq:trick} is nonsense: a
+matrix whose entries are partly vectors and partly numbers has no
+determinant. Part of the purpose of this chapter is to say what it really
+means.
 
 \begin{figure}
   \centering
   \pview[time=68.5, width=0.85]
-  \caption{The determinant trick carried out: the basis vectors in the first column
-    pick up three combinations of the coordinates of $\vec v$ and $\vec w$,
-    one for each of $\hat\imath$, $\hat\jmath$, $\hat k$.}
+  \caption{The determinant trick carried out: the basis vectors in the first
+    column pick up three combinations of the coordinates of $\vec v$ and
+    $\vec w$, one for each of $\hat\imath$, $\hat\jmath$, $\hat k$.}
   \label{fig:chug}
 \end{figure}
 
-\atsection{Some number}
-How you organise the expansion does not matter; any method gives the same
-three numbers. \textbf{Worked example.} For $\vec v = (2, 0, 1)$ and
-$\vec w = (0, 3, 1)$, expanding along the first column gives
-\[
-  \hat\imath\,(0\cdot 1 - 1\cdot 3) - \hat\jmath\,(2\cdot 1 - 1\cdot 0)
-  + \hat k\,(2\cdot 3 - 0\cdot 0) = -3\,\hat\imath - 2\,\hat\jmath + 6\,\hat k .
-\]
-
-\atsection{A vector}
-Those three numbers are read as the coordinates of a vector, here
-$(-3, -2, 6)$. In general:
-\begin{equation}\label{eq:formula}
+\begin{example}\label{ex:first}
+For $\vec v = (2, 0, 1)$ and $\vec w = (0, 3, 1)$,
+\begin{align*}
   \vec v\times\vec w
-  = \begin{bmatrix} v_2w_3 - v_3w_2 \\ v_3w_1 - v_1w_3 \\ v_1w_2 - v_2w_1 \end{bmatrix}.
-\end{equation}
+  &= \hat\imath\,(0\cdot 1 - 1\cdot 3) - \hat\jmath\,(2\cdot 1 - 1\cdot 0)
+     + \hat k\,(2\cdot 3 - 0\cdot 0) \\
+  &= -3\,\hat\imath - 2\,\hat\jmath + 6\,\hat k = (-3, -2, 6).
+\end{align*}
+\end{example}
 
+\begin{example}\label{ex:basis}
+For the basis vectors themselves, \eqref{eq:formula} gives
+\begin{equation*}
+  \hat\imath\times\hat\jmath = \hat k, \qquad
+  \hat\jmath\times\hat k = \hat\imath, \qquad
+  \hat k\times\hat\imath = \hat\jmath,
+\end{equation*}
+and reversing the order flips each sign: $\hat\jmath\times\hat\imath = -\hat k$.
+A vector crossed with itself is $\vec 0$, since every coordinate of
+\eqref{eq:formula} becomes $v_iv_j - v_jv_i$.
+\end{example}
+
+\subsection{The geometric description}\label{sec:geometric}
 \atsection{The geometric properties}
-Students are then asked to accept that this vector has three geometric
-properties (Figure~\ref{fig:properties}).
 
-\atsection{Area of the parallelogram}
-Its length is the area of the parallelogram spanned by $\vec v$ and $\vec w$.
+The geometric description of $\vec v\times\vec w$ makes no mention of
+coordinates (Figure~\ref{fig:properties}).
 
-\atsection{Perpendicular to v and w}
-It is perpendicular to both $\vec v$ and $\vec w$.
+\begin{theorem}[Geometry of the cross product]\label{thm:geometry}
+For all $\vec v, \vec w$ in $\mathbb{R}^3$:
+\begin{enumerate}
+  \item $\|\vec v\times\vec w\|$ is the area of the parallelogram spanned by
+    $\vec v$ and $\vec w$, that is $\|\vec v\|\,\|\vec w\|\sin\theta$ where
+    $\theta$ is the angle between them;
+  \item $\vec v\times\vec w$ is perpendicular to both $\vec v$ and $\vec w$;
+  \item when $\vec v\times\vec w \ne \vec 0$, the triple
+    $(\vec v, \vec w, \vec v\times\vec w)$ is right-handed: with the index
+    finger of the right hand along $\vec v$ and the middle finger along
+    $\vec w$, the thumb points along $\vec v\times\vec w$.
+\end{enumerate}
+\end{theorem}
 
-\atsection{The right hand rule}
-Its direction follows the right-hand rule: index finger along $\vec v$,
-middle finger along $\vec w$, and the thumb points along the result.
+The three properties determine the vector. Perpendicularity fixes the line
+it lies on (when $\vec v$, $\vec w$ are not parallel), the area fixes its
+length, and the right-hand rule picks one of the two directions along the
+line. The proof is the subject of Sections~\ref{sec:functional}
+to~\ref{sec:geometry-dual}.
 
 \begin{figure}
   \centering
@@ -102,101 +138,132 @@ middle finger along $\vec w$, and the thumb points along the result.
   \label{fig:properties}
 \end{figure}
 
+\subsection{Verification by brute force}\label{sec:brute}
 \atsection{Brute force}
-These facts can be confirmed by brute force. For instance, dotting
-\eqref{eq:formula} with $\vec v$ gives
-$v_1(v_2w_3 - v_3w_2) + v_2(v_3w_1 - v_1w_3) + v_3(v_1w_2 - v_2w_1)$, and the
-six terms cancel in pairs, so the result is perpendicular to $\vec v$. For
-the worked example, $(-3, -2, 6)\cdot(2, 0, 1) = -6 + 6 = 0$ and
-$(-3, -2, 6)\cdot(0, 3, 1) = -6 + 6 = 0$, and its length is
-$\sqrt{9 + 4 + 36} = 7$. Since $\vec v\cdot\vec w = 1$,
-$\|\vec v\|^2\|\vec w\|^2 - (\vec v\cdot\vec w)^2 = 5\cdot 10 - 1 = 49$,
-which is the squared area of their parallelogram, so the length is right too.
 
+Properties~1 and~2 can be checked directly from \eqref{eq:formula}. Dotting
+it with $\vec v$ gives
+\begin{equation*}
+  v_1(v_2w_3 - v_3w_2) + v_2(v_3w_1 - v_1w_3) + v_3(v_1w_2 - v_2w_1),
+\end{equation*}
+and the six terms cancel in pairs, so $(\vec v\times\vec w)\cdot\vec v = 0$;
+the same happens with $\vec w$. For the length there is a classical identity.
+
+\begin{proposition}[Lagrange's identity]\label{prop:lagrange}
+For all $\vec v, \vec w$ in $\mathbb{R}^3$,
+\begin{equation}\label{eq:lagrange}
+  \|\vec v\times\vec w\|^2 = \|\vec v\|^2\,\|\vec w\|^2 - (\vec v\cdot\vec w)^2 .
+\end{equation}
+Consequently $\|\vec v\times\vec w\| = \|\vec v\|\,\|\vec w\|\sin\theta$.
+\end{proposition}
+
+\begin{proof}
+Both sides are polynomials in the six coordinates; expanding them gives the
+same terms. The left side is a sum over the three pairs $i < j$ of
+$(v_iw_j - v_jw_i)^2 = v_i^2w_j^2 + v_j^2w_i^2 - 2v_iw_iv_jw_j$. On the right,
+$\bigl(\sum v_i^2\bigr)\bigl(\sum w_j^2\bigr)$ contains every $v_i^2w_j^2$,
+and subtracting $\bigl(\sum v_iw_i\bigr)^2$ removes the terms with $i = j$ and
+leaves $-2v_iw_iv_jw_j$ for each pair $i < j$. For the consequence, write
+$\vec v\cdot\vec w = \|\vec v\|\,\|\vec w\|\cos\theta$, so the right side is
+$\|\vec v\|^2\|\vec w\|^2(1 - \cos^2\theta)$, and take square roots
+($\sin\theta \ge 0$ for $0 \le \theta \le \pi$). The parallelogram has base
+$\|\vec v\|$ and height $\|\vec w\|\sin\theta$.
+\end{proof}
+
+\begin{example}\label{ex:check}
+In Example~\ref{ex:first}, $(-3, -2, 6)\cdot(2, 0, 1) = -6 + 6 = 0$ and
+$(-3, -2, 6)\cdot(0, 3, 1) = -6 + 6 = 0$. The length is
+$\sqrt{9 + 4 + 36} = 7$, and Lagrange's identity agrees:
+$\|\vec v\|^2\|\vec w\|^2 - (\vec v\cdot\vec w)^2 = 5\cdot 10 - 1^2 = 49$.
+\end{example}
+
+\subsection{Why brute force is not enough}\label{sec:better}
 \atsection{But we can do better}
-Such verifications are convincing but unenlightening. They check that the
-formula works without saying why anyone would think of it. There is a much
-better argument.
 
-\atsection{Prerequisites}
-It uses two earlier ideas.
+The checks prove properties 1 and 2, but say nothing about why
+\eqref{eq:trick} has a column of basis vectors in it, or why a
+determinant, of all things, should produce a perpendicular vector. They also
+leave the right-hand rule (property~3) to a separate continuity argument.
+The rest of the chapter replaces them by an explanation that uses two earlier
+ideas: the determinant as a signed volume (Chapter~6) and duality
+(Chapter~9).
 
-\atsection{Chapter 7}
-One is the determinant as a signed volume (Chapter 6). The other is
-duality (Chapter 9).
-
-\section{Duality, briefly}\label{sec:duality}
+\section{Duality, revisited}\label{sec:duality}
 \atsection{Quick duality review}
 
-Duality says that every linear transformation from a space to the number
-line corresponds to a unique vector of that space: applying the
-transformation is the same as taking the dot product with that vector.
-
-\atsection{Transform and dot product}
-The numerical reason: such a transformation has a matrix with a single row,
-each entry recording the number on which one basis vector lands.
-
-\atsection{Turned on its side}
-Multiplying that one-row matrix by a vector is the same computation as
-dotting the vector with the matrix turned upright:
-\[
+A \emph{linear functional} on $\mathbb{R}^3$ is a linear map
+$L\colon\mathbb{R}^3\to\mathbb{R}$. Like every linear map it is determined by
+where it sends the basis vectors, so its matrix has a single row,
+$\begin{bmatrix} L(\hat\imath) & L(\hat\jmath) & L(\hat k)\end{bmatrix}$.
+Multiplying a one-row matrix by a vector is the same computation as a dot
+product with that row stood upright:
+\begin{equation*}
   \begin{bmatrix} a & b & c \end{bmatrix}\begin{bmatrix} x \\ y \\ z \end{bmatrix}
   = ax + by + cz
   = \begin{bmatrix} a \\ b \\ c \end{bmatrix}\cdot\begin{bmatrix} x \\ y \\ z \end{bmatrix}.
-\]
+\end{equation*}
+Chapter~9 turned this into a theorem.
 
-\atsection{In the mathematical wild}
-So whenever a linear map to the number line turns up, however it was
-defined, a vector can be matched to it.
+\begin{theorem}[Duality]\label{thm:duality}
+For every linear functional $L$ on $\mathbb{R}^3$ there is exactly one vector
+$\vec p$, the \emph{dual vector} of $L$, with $L(\vec x) = \vec p\cdot\vec x$
+for every $\vec x$. Its coordinates are $L(\hat\imath)$, $L(\hat\jmath)$,
+$L(\hat k)$.
+\end{theorem}
 
-\atsection{Dual vector}
-That vector is the map's \emph{dual vector}: applying the map equals dotting
-with it. For example, the map $L(x, y, z) = 2x - y + 3z$ has the $1\times 3$
-matrix $\begin{bmatrix} 2 & -1 & 3 \end{bmatrix}$, so its dual vector is
-$(2, -1, 3)$, and $L(\vec x) = (2, -1, 3)\cdot\vec x$. Geometrically, $L$
-projects onto the line through $(2, -1, 3)$ and scales by its length
-$\sqrt{14}$. The inputs that $L$ sends to $0$ form the plane perpendicular to
-the dual vector.
+\begin{proof}
+Existence is the computation above. If $\vec p$ and $\vec p\,'$ both work,
+then $(\vec p - \vec p\,')\cdot\vec x = 0$ for every $\vec x$; taking
+$\vec x = \vec p - \vec p\,'$ gives $\|\vec p - \vec p\,'\|^2 = 0$.
+\end{proof}
 
-\section{The plan}\label{sec:plan}
+The uniqueness half is the one this chapter leans on: if two descriptions of
+a vector both satisfy $L(\vec x) = \vec p\cdot\vec x$ for all $\vec x$, they
+describe the same vector. Geometrically the dot product with $\vec p$
+projects $\vec x$ onto the line through $\vec p$ and multiplies the signed
+length of the projection by $\|\vec p\|$.
+
+\begin{example}\label{ex:dual}
+$L(x, y, z) = 2x - y + 3z$ has matrix $\begin{bmatrix} 2 & -1 & 3\end{bmatrix}$
+and dual vector $(2, -1, 3)$. It projects onto the line through $(2, -1, 3)$
+and scales by $\sqrt{14}$, and the inputs it sends to $0$ form the plane
+through the origin perpendicular to $(2, -1, 3)$.
+\end{example}
+
+\subsection{The plan}\label{sec:plan}
 \atsection{The plan}
 
-The cross product is a neat instance of this, and the argument runs in
-three steps.
+The argument has three steps.
+\begin{enumerate}
+  \item From $\vec v$ and $\vec w$, define a linear functional $f$ on
+    $\mathbb{R}^3$ (Section~\ref{sec:functional}).
+  \item Compute its dual vector from the formula for $f$. It will be the
+    vector \eqref{eq:formula} given by the determinant trick
+    (Section~\ref{sec:computed}).
+  \item Find its dual vector from the geometry of $f$. It will be the vector
+    of Theorem~\ref{thm:geometry} (Section~\ref{sec:geometry-dual}).
+\end{enumerate}
+By uniqueness in Theorem~\ref{thm:duality}, steps 2 and 3 find the same
+vector, which proves Theorem~\ref{thm:geometry}.
 
-\atsection{Step 1}
-Use $\vec v$ and $\vec w$ to define a linear map $f$ from three-dimensional
-space to the number line.
+\section{Signed volume as a linear functional}\label{sec:functional}
 
-\atsection{Step 2}
-Find its dual vector $\vec p$ by computation. It will turn out to be given by
-the determinant trick \eqref{eq:trick}.
-
-\atsection{Step 3}
-Find the same dual vector by geometry. It will turn out to be perpendicular
-to $\vec v$ and $\vec w$, as long as their parallelogram's area, and
-oriented by the right-hand rule.
-
-\atsection{Computation and geometry}
-A map has only one dual vector, so the computation and the geometry must
-describe the same vector. Understanding $f$ is what connects them.
-
-\section{A volume that depends on one vector}\label{sec:function}
+\subsection{The two-dimensional analogue}\label{sec:twod}
 \atsection{The 2D cross product}
 
-First recall the two-dimensional cross product of $\vec v$ and $\vec w$.
-
-\atsection{Columns of a matrix}
-Put the coordinates of $\vec v$ in the first column of a $2\times 2$ matrix
-and those of $\vec w$ in the second.
-
-\atsection{Just the determinant}
-Take the determinant: an ordinary number from an ordinary matrix, with no
-basis vectors in strange places.
-
-\atsection{Area of a parallelogram}
-Geometrically it is the signed area of the parallelogram spanned by
-$\vec v$ and $\vec w$, negative when their orientation is reversed.
+In the plane, the analogous operation takes two vectors and returns a
+\emph{number}: the determinant of the $2\times 2$ matrix with columns
+$\vec v$ and $\vec w$,
+\begin{equation*}
+  \vec v\times\vec w = \det\begin{bmatrix} v_1 & w_1 \\ v_2 & w_2 \end{bmatrix}
+  = v_1w_2 - v_2w_1 .
+\end{equation*}
+This is a genuine determinant, and it is the signed area of the
+parallelogram spanned by $\vec v$ and $\vec w$: positive when $\vec w$ lies
+counterclockwise from $\vec v$, negative otherwise. For $(3, 1)$ and $(1, 2)$
+it is $3\cdot 2 - 1\cdot 1 = 5$ (Figure~\ref{fig:twod}). Note that this is
+also the third coordinate of $(3, 1, 0)\times(1, 2, 0)$ from
+\eqref{eq:formula}.
 
 \begin{figure}
   \centering
@@ -207,21 +274,23 @@ $\vec v$ and $\vec w$, negative when their orientation is reversed.
   \label{fig:twod}
 \end{figure}
 
-\atsection{What a student might think}
-Someone guessing at a three-dimensional analogue without knowing the real
-cross product might try the following.
-
+\subsection{Three vectors and signed volume}\label{sec:volume}
 \atsection{Three vectors}
-Take three vectors $\vec u$, $\vec v$, $\vec w$ of space as the columns of a
-$3\times 3$ matrix, and compute its determinant.
 
-\atsection{A parallelepiped}
-By Chapter 6 this is the volume of the parallelepiped spanned by the three
-vectors (Figure~\ref{fig:solid}).
+The naive three-dimensional analogue takes \emph{three} vectors.
 
-\atsection{Signed volume}
-It is a signed volume: positive when $\vec u$, $\vec v$, $\vec w$ form a
-right-handed triple, negative otherwise.
+\begin{definition}[Signed volume]\label{def:volume}
+The \emph{signed volume} of an ordered triple $\vec u, \vec v, \vec w$ in
+$\mathbb{R}^3$ is $\det[\,\vec u\ \ \vec v\ \ \vec w\,]$. Its absolute value
+is the volume of the parallelepiped spanned by the three vectors; its sign is
+positive when the triple is right-handed and negative when it is left-handed
+(Figure~\ref{fig:solid}).
+\end{definition}
+
+The geometric reading is Chapter~6's: the matrix sends the unit cube to the
+parallelepiped, and the determinant is the factor by which volumes change,
+with a negative sign when orientation is reversed. The signed volume is $0$
+exactly when the three vectors lie in a plane.
 
 \begin{figure}
   \centering
@@ -231,27 +300,27 @@ right-handed triple, negative otherwise.
   \label{fig:solid}
 \end{figure}
 
+\subsection{Fixing two vectors}\label{sec:fix}
 \atsection{Not the real cross product}
-This is not the cross product: that takes two vectors and returns a vector,
-while this takes three and returns a number. Yet it is very close. The
-trick is to stop treating all three vectors alike: keep two of them as the
-data, and let the third become the input of a function.
 
-\atsection{u as a variable}
-Let the first vector vary: call it $\vec x = (x, y, z)$, with $\vec v$ and
-$\vec w$ held fixed.
+Signed volume is not the cross product: it takes three vectors and returns a
+number, while the cross product takes two and returns a vector. The step
+that relates them is to treat the three vectors differently: keep $\vec v$
+and $\vec w$ as fixed data and let the first vector vary.
 
-\atsection{A function}
-The result is a function from space to the number line:
+\begin{definition}[The functional of $\vec v$ and $\vec w$]\label{def:f}
+For fixed $\vec v, \vec w$ in $\mathbb{R}^3$, define
+$f\colon\mathbb{R}^3\to\mathbb{R}$ by
 \begin{equation}\label{eq:f}
-  f\!\left(\begin{bmatrix} x \\ y \\ z \end{bmatrix}\right)
-  = \det\begin{bmatrix} x & v_1 & w_1 \\ y & v_2 & w_2 \\ z & v_3 & w_3 \end{bmatrix}.
+  f(\vec x) = \det\begin{bmatrix} x & v_1 & w_1 \\ y & v_2 & w_2 \\ z & v_3 & w_3 \end{bmatrix},
+  \qquad \vec x = (x, y, z).
 \end{equation}
+\end{definition}
 
-\atsection{The volume as a function of u}
-Geometrically, $f$ takes a vector, builds the parallelepiped on it and on
-$\vec v$ and $\vec w$, and returns its signed volume
-(Figure~\ref{fig:moving}).
+Geometrically $f$ takes a vector, builds the parallelepiped on it together
+with $\vec v$ and $\vec w$, and returns its signed volume
+(Figure~\ref{fig:moving}). The definition looks unmotivated, and that is
+honest: its value only shows once its dual vector is computed.
 
 \begin{figure}
   \centering
@@ -262,82 +331,84 @@ $\vec v$ and $\vec w$, and returns its signed volume
   \label{fig:moving}
 \end{figure}
 
-\atsection{Why are we doing this?}
-Why define this function?
-
-\atsection{Where does this come from?}
-Nothing so far suggests it.
-
-\atsection{Out of the blue}
-At this point it does seem to come from nowhere.
-
-\atsection{The key}
-But it is the key. Studying its properties is what explains the cross
-product. The plan of Section~\ref{sec:plan} needed a linear map built from
-$\vec v$ and $\vec w$; this is that map, and the rest of the chapter
-computes its dual vector twice.
-
+\subsection{Linearity}\label{sec:linear}
 \atsection{This function is linear}
-The crucial property is that $f$ is linear. Algebraically, a determinant is
-linear in each of its columns. Geometrically, the volume is the area of the
-base parallelogram times the signed height of $\vec x$ above it; heights
-add when vectors add and scale when vectors scale, so $f$ respects both
-operations.
+
+\begin{proposition}\label{prop:linear}
+The function $f$ of Definition~\ref{def:f} is linear.
+\end{proposition}
+
+\begin{proof}
+Expand the determinant along its first column:
+\begin{equation}\label{eq:expand}
+  \begin{aligned}
+    f(\vec x) &= x\,(v_2w_3 - v_3w_2) - y\,(v_1w_3 - v_3w_1) \\
+              &\quad + z\,(v_1w_2 - v_2w_1).
+  \end{aligned}
+\end{equation}
+The coefficients of $x$, $y$, $z$ depend only on $\vec v$ and $\vec w$, so
+$f(\vec x)$ is a fixed linear combination of the coordinates of $\vec x$, and
+such a function respects sums and scalar multiples.
+\end{proof}
+
+There is also a geometric reason. The volume of a parallelepiped is the area
+of its base, the parallelogram of $\vec v$ and $\vec w$, times its height,
+the signed distance of the tip of $\vec x$ from the plane of the base.
+Heights add when vectors are added and scale when vectors are scaled, so
+$f$ does too (Figure~\ref{fig:linear}). The same reasoning shows that the
+determinant is linear in each of its columns, a fact that is often taken as
+part of its definition.
+
+\begin{figure}
+  \centering
+  \pview[time=413.5, width=0.85]
+  \caption{The function $f$: the variable vector $(x, y, z)$ in the first
+    column of a determinant whose other columns are $\vec v$ and $\vec w$. It
+    is linear.}
+  \label{fig:linear}
+\end{figure}
 
 \begin{exercise}
-Let $\vec v = (1, 0, 0)$ and $\vec w = (0, 1, 0)$. Compute $f(\vec x)$ from
-\eqref{eq:f}, and check directly that $f(\vec a + \vec b) = f(\vec a) +
-f(\vec b)$ and $f(c\vec a) = cf(\vec a)$.
+Let $\vec v = \hat\imath$ and $\vec w = \hat\jmath$. Compute $f(\vec x)$ from
+\eqref{eq:f} and describe $f$ geometrically.
 \begin{hint}
 Expand the determinant along its first column; most terms vanish.
 \end{hint}
 \begin{solution}
 $f(x, y, z) = \det\begin{bmatrix} x & 1 & 0 \\ y & 0 & 1 \\ z & 0 & 0
-\end{bmatrix} = z$. Taking the third coordinate is linear: the third
-coordinate of $\vec a + \vec b$ is the sum of theirs, and that of $c\vec a$
-is $c$ times $a_3$. Geometrically, the base is the unit square in the
-$xy$ plane and $z$ is the height.
+\end{bmatrix} = z$. The base is the unit square in the $xy$ plane, so the
+volume is the signed height $z$; $f$ reads off the third coordinate, and its
+dual vector is $\hat k = \hat\imath\times\hat\jmath$.
 \end{solution}
 \end{exercise}
 
-\begin{figure}
-  \centering
-  \pview[time=413.5, width=0.85]
-  \caption{The function $f$: the variable vector $(x, y, z)$ in the first column
-    of a determinant whose other columns are $\vec v$ and $\vec w$. It is
-    linear.}
-  \label{fig:linear}
-\end{figure}
-
-\section{The dual vector by computation}\label{sec:compute}
+\section{The dual vector, computed}\label{sec:computed}
 \atsection{A 1 by 3 matrix}
 
-Being linear from three dimensions to one, $f$ has a $1\times 3$ matrix.
-
-\atsection{Turn it on its side}
-By duality the matrix can be stood upright, and $f$ becomes a dot product
-with a fixed vector.
-
-\atsection{The vector p}
-Call that vector $\vec p$. It is defined by the property
+Being linear, $f$ has a $1\times 3$ matrix, and by Theorem~\ref{thm:duality}
+it is the dot product with a unique vector $\vec p$:
 \begin{equation}\label{eq:dual}
   \vec p\cdot\begin{bmatrix} x \\ y \\ z \end{bmatrix}
   = \det\begin{bmatrix} x & v_1 & w_1 \\ y & v_2 & w_2 \\ z & v_3 & w_3 \end{bmatrix}
-  \qquad\text{for every } (x, y, z).
+  \quad\text{for every } (x, y, z).
 \end{equation}
+Equation \eqref{eq:dual} is the precise question the cross product answers.
 
-\atsection{What this means computationally}
-On the left, the dot product is a number times $x$ plus a number times $y$
-plus a number times $z$, the numbers being the coordinates of $\vec p$.
-
-\atsection{Organising the determinant}
-On the right, expanding the determinant along its first column also gives
-something times $x$, plus something times $y$, plus something times $z$:
-\begin{equation}\label{eq:expand}
-  f(\vec x) = x\,(v_2w_3 - v_3w_2) + y\,(v_3w_1 - v_1w_3) + z\,(v_1w_2 - v_2w_1).
+\begin{theorem}[The dual vector of signed volume]\label{thm:computed}
+The dual vector of $f$ is $\vec v\times\vec w$ as defined by
+\eqref{eq:formula}. Equivalently, for all $\vec x, \vec v, \vec w$,
+\begin{equation}\label{eq:triple}
+  \det[\,\vec x\ \ \vec v\ \ \vec w\,] = (\vec v\times\vec w)\cdot\vec x .
 \end{equation}
-Matching coefficients, the coordinates of $\vec p$ are exactly these
-combinations of the coordinates of $\vec v$ and $\vec w$ (Figure~\ref{fig:expand}).
+\end{theorem}
+
+\begin{proof}
+The left side of \eqref{eq:dual} is $p_1x + p_2y + p_3z$; the right side is
+\eqref{eq:expand}. Two linear expressions in $x, y, z$ that agree for every
+$(x, y, z)$ have the same coefficients (take $\vec x = \hat\imath, \hat\jmath,
+\hat k$), so $p_1 = v_2w_3 - v_3w_2$, $p_2 = v_3w_1 - v_1w_3$ and
+$p_3 = v_1w_2 - v_2w_1$: exactly \eqref{eq:formula}.
+\end{proof}
 
 \begin{figure}
   \centering
@@ -349,46 +420,40 @@ combinations of the coordinates of $\vec v$ and $\vec w$ (Figure~\ref{fig:expand
   \label{fig:expand}
 \end{figure}
 
+\subsection{What the determinant trick means}\label{sec:meaning}
 \atsection{Plugging in i-hat, j-hat, k-hat}
-That is the cross product formula \eqref{eq:formula}, and anyone who has
-done the determinant trick will recognise the bookkeeping. Collecting the
-coefficients of $x$, $y$ and $z$ is the same as putting $\hat\imath$,
-$\hat\jmath$, $\hat k$ in the first column and collecting the coefficient of
-each.
 
-\atsection{Coordinates of a vector}
-Writing the basis vectors there is simply a signal that those coefficients
-are to be read as the coordinates of a vector, the vector $\vec p$.
+Compare the proof with the trick \eqref{eq:trick}. Collecting the
+coefficients of $x$, $y$, $z$ in \eqref{eq:expand} is the same bookkeeping as
+putting $\hat\imath, \hat\jmath, \hat k$ in the first column and collecting
+the coefficient of each (Figure~\ref{fig:expand}). The basis vectors in the
+trick are placeholders whose only job is to mark the three coefficients as
+the coordinates of a vector. So the trick is not nonsense after all: it is
+shorthand for ``the vector $\vec p$ whose dot product with $(x, y, z)$ is
+the determinant with $(x, y, z)$ in the first column''.
 
-\atsection{What vector p?}
-So the strange computation \eqref{eq:trick} answers one precise question:
-\emph{which vector $\vec p$, dotted with any $(x, y, z)$, gives the
-determinant of the matrix with columns $(x, y, z)$, $\vec v$ and $\vec w$?}
-
-\textbf{Worked example.} In the scene, $\vec v = (1.6, -0.6, 0.3)$ and
-$\vec w = (0.5, 1.5, 0.4)$. Then
-\[
-  \vec p = \bigl((-0.6)(0.4) - (0.3)(1.5),\ (0.3)(0.5) - (1.6)(0.4),\
-  (1.6)(1.5) - (-0.6)(0.5)\bigr) = (-0.69,\ -0.49,\ 2.7).
-\]
-For the scene's resting position of the variable vector, $\vec x = (0.4,
--1.0, 1.7)$, the signed volume is
-$\vec p\cdot\vec x = -0.276 + 0.49 + 4.59 = 4.804$.
+\begin{example}\label{ex:scene}
+The scene uses $\vec v = (1.6, -0.6, 0.3)$ and $\vec w = (0.5, 1.5, 0.4)$.
+Then
+\begin{align*}
+  p_1 &= (-0.6)(0.4) - (0.3)(1.5) = -0.69, \\
+  p_2 &= (0.3)(0.5) - (1.6)(0.4) = -0.49, \\
+  p_3 &= (1.6)(1.5) - (-0.6)(0.5) = 2.7 .
+\end{align*}
+For the variable vector at rest, $\vec x = (0.4, -1.0, 1.7)$, the signed
+volume is $\vec p\cdot\vec x = -0.276 + 0.49 + 4.59 = 4.804$, which is also
+what the $3\times 3$ determinant gives.
+\end{example}
 
 \pgproblem{dual-of-det}
 
-\section{The dual vector by geometry}\label{sec:geometry}
+\section{The dual vector, by geometry}\label{sec:geometry-dual}
 \atsection{Now for the cool part}
 
-Now ask the same question again, but answer it with pictures instead of
-algebra.
-
-\atsection{Geometrically}
-The question becomes geometric when the determinant is read as a volume.
-
-\atsection{The same question, geometrically}
-\emph{Which vector $\vec p$, dotted with any $(x, y, z)$, gives the signed
-volume of the parallelepiped spanned by $(x, y, z)$, $\vec v$ and $\vec w$?}
+Now answer the same question \eqref{eq:dual} without coordinates: which
+vector $\vec p$ has the property that $\vec p\cdot\vec x$ is the signed
+volume of the parallelepiped on $\vec x$, $\vec v$ and $\vec w$, for every
+$\vec x$ (Figure~\ref{fig:question})?
 
 \begin{figure}
   \centering
@@ -399,24 +464,23 @@ volume of the parallelepiped spanned by $(x, y, z)$, $\vec v$ and $\vec w$?}
   \label{fig:question}
 \end{figure}
 
+\subsection{Volume as base times height}\label{sec:base}
 \atsection{Dot product as projection}
-Recall the geometric meaning of a dot product $\vec p\cdot\vec x$: project
-$\vec x$ onto the line through $\vec p$\dots
 
-\atsection{Length of projection times length of p}
-\dots and multiply the signed length of the projection by the length of
-$\vec p$.
-
-\atsection{The volume, another way}
-Now compute the volume in a matching way.
-
-\at{641}
-Take the base, the parallelogram of $\vec v$ and $\vec w$, and its area $A$.
-
-\atsection{The perpendicular component}
-Multiply $A$ not by the length of $\vec x$ but by its component
-perpendicular to the base, the height of the parallelepiped
-(Figure~\ref{fig:height}).
+Put the two sides of the question in the same form.
+\begin{itemize}
+  \item A dot product $\vec p\cdot\vec x$ projects $\vec x$ onto the line
+    through $\vec p$ and multiplies the signed length of that projection by
+    $\|\vec p\|$.
+  \item A volume is the area $A$ of the base (the parallelogram of $\vec v$
+    and $\vec w$) times the height. The height is the component of $\vec x$
+    perpendicular to the base: the signed length of the projection of
+    $\vec x$ onto the line perpendicular to $\vec v$ and $\vec w$
+    (Figure~\ref{fig:height}).
+\end{itemize}
+Both are ``project onto a line, then multiply by a number''. They match when
+the line through $\vec p$ is the line perpendicular to the base and
+$\|\vec p\| = A$ (Figure~\ref{fig:dual}).
 
 \begin{figure}
   \centering
@@ -427,17 +491,6 @@ perpendicular to the base, the height of the parallelepiped
   \label{fig:height}
 \end{figure}
 
-\atsection{Project onto a perpendicular line}
-In other words, $f$ projects $\vec x$ onto the line perpendicular to both
-$\vec v$ and $\vec w$\dots
-
-\atsection{Times the area}
-\dots and multiplies the projection's length by $A$.
-
-\atsection{A dot product with a perpendicular vector}
-That is exactly a dot product with a vector lying on the perpendicular line
-and having length $A$ (Figure~\ref{fig:dual}).
-
 \begin{figure}
   \centering
   \pview[time=681.5, width=0.85]
@@ -447,26 +500,35 @@ and having length $A$ (Figure~\ref{fig:dual}).
   \label{fig:dual}
 \end{figure}
 
+\subsection{Orientation}\label{sec:signs}
 \atsection{The signs line up}
-One choice remains: which of the two directions along the line. Choose the
-one given by the right-hand rule from $\vec v$ to $\vec w$. Then the dot
-product is positive exactly when $\vec x$ lies on that side of the base,
-which is exactly when $(\vec x, \vec v, \vec w)$ is right-handed, the case
-in which the determinant is positive. (Moving the first column to the end
-takes two column swaps, which leave the sign alone, so $(\vec x, \vec v,
-\vec w)$ and $(\vec v, \vec w, \vec x)$ have the same orientation.) Volumes
-below the base come out negative on both sides of the equation.
 
-\atsection{We found p}
-So the vector $\vec p = A\,\hat n$, where $\hat n$ is the right-hand unit
-normal, satisfies the defining property \eqref{eq:dual}:
-\begin{equation}\label{eq:result}
-  \det\bigl[\,\vec x\ \ \vec v\ \ \vec w\,\bigr] = (\vec v\times\vec w)\cdot\vec x
-  \qquad\text{for every } \vec x .
-\end{equation}
-For the scene's vectors, $\|\vec p\| = \sqrt{0.4761 + 0.2401 + 7.29} =
-\sqrt{8.0062} \approx 2.83$, the area of their parallelogram
-(Figure~\ref{fig:wander}).
+Of the two vectors of length $A$ on the perpendicular line, take $\vec p$ on
+the side given by the right-hand rule from $\vec v$ to $\vec w$. Then
+$\vec p\cdot\vec x > 0$ exactly when $\vec x$ lies on that side of the plane
+of the base, which is exactly when $(\vec v, \vec w, \vec x)$ is
+right-handed. Moving a column of a determinant from the front to the back
+takes two swaps, and each swap changes the sign, so
+$\det[\,\vec x\ \ \vec v\ \ \vec w\,] = \det[\,\vec v\ \ \vec w\ \ \vec x\,]$:
+the triples $(\vec x, \vec v, \vec w)$ and $(\vec v, \vec w, \vec x)$ have the
+same orientation. The signs on both sides of \eqref{eq:dual} agree.
+
+\begin{proposition}\label{prop:geometric-dual}
+Let $\vec v, \vec w$ be non-parallel, $A$ the area of their parallelogram and
+$\hat n$ the unit vector perpendicular to both for which
+$(\vec v, \vec w, \hat n)$ is right-handed. Then $\vec p = A\,\hat n$
+satisfies $\vec p\cdot\vec x = \det[\,\vec x\ \ \vec v\ \ \vec w\,]$ for every
+$\vec x$.
+\end{proposition}
+
+\begin{proof}
+Write $\vec x = h\,\hat n + \vec b$ with $\vec b$ in the plane of $\vec v$
+and $\vec w$; then $h = \hat n\cdot\vec x$ is the signed height of $\vec x$
+above the base, and $\vec p\cdot\vec x = A\,h$. The parallelepiped on
+$\vec x, \vec v, \vec w$ has volume $A\,|h|$ (base times height), and its
+orientation is that of $(\vec v, \vec w, \vec x)$, which is right-handed when
+$h > 0$ and left-handed when $h < 0$. So the signed volume is $A\,h$.
+\end{proof}
 
 \begin{figure}
   \centering
@@ -476,74 +538,311 @@ For the scene's vectors, $\|\vec p\| = \sqrt{0.4761 + 0.2401 + 7.29} =
   \label{fig:wander}
 \end{figure}
 
+For the scene's vectors, $\|\vec p\| = \sqrt{0.69^2 + 0.49^2 + 2.7^2} =
+\sqrt{8.0062} \approx 2.83$, and Lagrange's identity gives the same value for
+the area of the parallelogram of $\vec v$ and $\vec w$
+(Figure~\ref{fig:wander}).
+
 \pgproblem{parallelepiped-volume}
 
+\subsection{Computation meets geometry}\label{sec:meet}
 \atsection{Computation meets geometry}
-The vector produced by the notational trick must therefore be this
-geometric vector. That is the underlying reason the computation and the
-geometry of the cross product agree.
+
+\begin{proof}[Proof of Theorem~\ref{thm:geometry}]
+If $\vec v$ and $\vec w$ are parallel, the parallelogram has area $0$, and
+\eqref{eq:triple} gives $(\vec v\times\vec w)\cdot\vec x = 0$ for every
+$\vec x$ (the three columns are dependent), so $\vec v\times\vec w = \vec 0$
+and all three statements hold (the third is vacuous). Otherwise
+Theorem~\ref{thm:computed} and Proposition~\ref{prop:geometric-dual} give two
+vectors, $\vec v\times\vec w$ and $A\,\hat n$, that are both dual to $f$. By
+the uniqueness in Theorem~\ref{thm:duality} they are equal. So
+$\vec v\times\vec w$ is perpendicular to $\vec v$ and $\vec w$, has length
+$A$, and points by the right-hand rule.
+\end{proof}
+
+This is the whole explanation: the determinant trick computes the dual
+vector of the signed-volume functional, the geometric description is the
+same dual vector seen through ``volume is base times height'', and a
+functional has only one dual vector.
+
+\section{Algebraic properties}\label{sec:algebra}
+
+Identity \eqref{eq:triple} turns facts about determinants into facts about
+cross products, usually more quickly than the coordinate formula.
+
+\begin{theorem}[Algebra of the cross product]\label{thm:algebra}
+For all vectors $\vec u, \vec v, \vec w$ and scalars $c$:
+\begin{enumerate}
+  \item (anticommutativity) $\vec w\times\vec v = -\,\vec v\times\vec w$, and
+    in particular $\vec v\times\vec v = \vec 0$;
+  \item (bilinearity) $(\vec u + \vec v)\times\vec w = \vec u\times\vec w +
+    \vec v\times\vec w$ and $(c\vec v)\times\vec w = c\,(\vec v\times\vec w)$,
+    and likewise in the second argument;
+  \item $\vec v\times\vec w = \vec 0$ exactly when $\vec v$ and $\vec w$ are
+    parallel (one is a multiple of the other).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Each identity is checked by dotting both sides with an arbitrary $\vec x$:
+two vectors with the same dot product with every $\vec x$ are equal
+(Theorem~\ref{thm:duality}). (1) Swapping the last two columns of
+$\det[\,\vec x\ \ \vec v\ \ \vec w\,]$ changes its sign. (2) The determinant
+is linear in its second column. (3) $\|\vec v\times\vec w\| =
+\|\vec v\|\,\|\vec w\|\sin\theta$ is $0$ exactly when one vector is $\vec 0$ or
+$\theta$ is $0$ or $\pi$.
+\end{proof}
+
+\begin{definition}[Scalar triple product]\label{def:triple}
+The \emph{scalar triple product} of $\vec u, \vec v, \vec w$ is
+$\vec u\cdot(\vec v\times\vec w) = \det[\,\vec u\ \ \vec v\ \ \vec w\,]$.
+\end{definition}
+
+Because a cyclic permutation of the columns is two swaps,
+$\vec u\cdot(\vec v\times\vec w) = \vec v\cdot(\vec w\times\vec u) =
+\vec w\cdot(\vec u\times\vec v)$, and because the dot product is symmetric,
+$\vec u\cdot(\vec v\times\vec w) = (\vec u\times\vec v)\cdot\vec w$: the dot
+and the cross can be exchanged.
+
+\begin{example}\label{ex:volume}
+The parallelepiped on $\vec u = (1, 2, 3)$, $\vec v = (0, 1, 4)$,
+$\vec w = (5, 6, 0)$: here $\vec v\times\vec w = (1\cdot 0 - 4\cdot 6,\
+4\cdot 5 - 0\cdot 0,\ 0\cdot 6 - 1\cdot 5) = (-24, 20, -5)$, and
+$\vec u\cdot(\vec v\times\vec w) = -24 + 40 - 15 = 1$. The volume is $1$ and
+the triple is right-handed.
+\end{example}
+
+\begin{example}\label{ex:coplanar}
+Are $(1, 2, 3)$, $(4, 5, 6)$, $(7, 8, 9)$ coplanar? First
+$(1, 2, 3)\times(4, 5, 6) = (12 - 15,\ 12 - 6,\ 5 - 8) = (-3, 6, -3)$; then
+$(-3, 6, -3)\cdot(7, 8, 9) = -21 + 48 - 27 = 0$. The signed volume is $0$, so
+the three vectors lie in one plane (indeed the third is twice the second
+minus the first).
+\end{example}
+
+\pgproblem{coplanar-x}
+
+\pgproblem{parallel-cross-zero}
+
+\begin{remark}[Common mistakes]
+\begin{itemize}
+  \item The cross product is \emph{not} commutative: order matters, and
+    reversing it reverses the vector.
+  \item It is \emph{not} associative: $(\hat\imath\times\hat\imath)\times
+    \hat\jmath = \vec 0$, but $\hat\imath\times(\hat\imath\times\hat\jmath) =
+    \hat\imath\times\hat k = -\hat\jmath$.
+  \item The middle coordinate of \eqref{eq:formula} is $v_3w_1 - v_1w_3$; the
+    expansion along the first column carries a minus sign on $\hat\jmath$,
+    which is easy to drop.
+  \item $\vec v\times\vec w = \vec 0$ does not mean that one of the vectors is
+    $\vec 0$, only that they are parallel.
+  \item The cross product exists in $\mathbb{R}^3$ only. In $\mathbb{R}^n$
+    the same construction (fix $n - 1$ vectors, take the determinant with a
+    variable first column) gives a vector perpendicular to $n - 1$ vectors,
+    not to two.
+\end{itemize}
+\end{remark}
 
 \section{Summary}\label{sec:summary}
 \atsection{To sum up}
 
-The argument began with a linear map from space to the number line built
-from $\vec v$ and $\vec w$: the signed volume $f(\vec x) = \det[\vec x\
-\vec v\ \vec w]$.
-
-\atsection{Its dual vector}
-Then it described the dual vector of $f$ in two ways. In both, the vector
-$\vec p$ is characterised by the same equation, \eqref{eq:dual}; only the
-reasoning used to solve it differs.
-
-\atsection{Computationally}
-Computationally, the dual vector comes from putting $\hat\imath$,
-$\hat\jmath$, $\hat k$ in the first column and taking the determinant.
-
-\atsection{Perpendicular, with the area as length}
-Geometrically, the dual vector must be perpendicular to $\vec v$ and
-$\vec w$, with length equal to the area of their parallelogram and direction
-by the right-hand rule.
+\begin{itemize}
+  \item For fixed $\vec v, \vec w$, the signed volume
+    $f(\vec x) = \det[\,\vec x\ \ \vec v\ \ \vec w\,]$ is a linear functional
+    on $\mathbb{R}^3$, so it has a unique dual vector.
+  \item Computed from the cofactor expansion, the dual vector is
+    \eqref{eq:formula}; the determinant trick \eqref{eq:trick} is shorthand
+    for that computation.
+  \item Read geometrically (volume is base times height), the dual vector is
+    perpendicular to $\vec v$ and $\vec w$, has the area of their
+    parallelogram as its length, and points by the right-hand rule.
+  \item Both are the dual of the same functional, so they are the same
+    vector, $\vec v\times\vec w$, and
+    $\det[\,\vec x\ \ \vec v\ \ \vec w\,] = (\vec v\times\vec w)\cdot\vec x$.
+  \item Algebraic properties follow from those of determinants:
+    anticommutativity, bilinearity, $\vec v\times\vec w = \vec 0$ for parallel
+    vectors, the cyclic symmetry of the triple product. Lagrange's identity
+    $\|\vec v\times\vec w\|^2 = \|\vec v\|^2\|\vec w\|^2 - (\vec v\cdot\vec w)^2$
+    gives the length.
+\end{itemize}
 
 \begin{figure}
   \centering
   \pview[time=777.5, width=0.85]
-  \caption{The summary: the linear map $f$ from space to the number line, and its
-    dual vector found by computation (the determinant trick) and by geometry
-    (perpendicular, with the area as its length).}
+  \caption{The summary: the linear map $f$ from space to the number line, and
+    its dual vector found by computation (the determinant trick) and by
+    geometry (perpendicular, with the area as its length).}
   \label{fig:summary}
 \end{figure}
 
-\atsection{The same vector}
-Both describe the dual vector of the same map, and a map has only one, so
-they are the same vector. Identity \eqref{eq:result} has quick
-consequences. Taking $\vec x = \vec v$ gives a determinant with two equal
-columns, so $(\vec v\times\vec w)\cdot\vec v = 0$; likewise for $\vec w$.
-The volume of the parallelepiped on any three vectors is the \emph{scalar
-triple product} $\vec x\cdot(\vec v\times\vec w)$. And swapping two columns
-flips a determinant's sign, so $\vec w\times\vec v = -\vec v\times\vec w$.
+\section{Applications}\label{sec:applications}
 
-\pgproblem{coplanar-x}
+\paragraph{Normals and planes.} The plane through points $A$, $B$, $C$ has
+normal $\vec n = (B - A)\times(C - A)$ and equation $\vec n\cdot\vec x =
+\vec n\cdot A$. For $A = (1, 0, 0)$, $B = (0, 2, 0)$, $C = (0, 0, 3)$:
+$\vec n = (-1, 2, 0)\times(-1, 0, 3) = (6, 3, 2)$, and the plane is
+$6x + 3y + 2z = 6$.
+
+\paragraph{Areas and distances.} The triangle $ABC$ has half the area of
+the parallelogram on $B - A$ and $C - A$: here $\frac12\|(6, 3, 2)\| =
+\frac72$. The distance from a point $Q$ to the plane is the height
+$|\vec n\cdot(Q - A)|/\|\vec n\|$; for $Q = (1, 1, 1)$ it is
+$|6 + 3 + 2 - 6|/7 = 5/7$.
+
+\paragraph{Torque and angular velocity.} A force $\vec F$ applied at
+position $\vec r$ from a pivot has torque $\vec\tau = \vec r\times\vec F$:
+its length is the force times the lever arm, its direction the axis of the
+turning it causes. Pushing with $(0, 10, 0)$~N at $(0.5, 0, 0)$~m gives
+$\vec\tau = (0, 0, 5)$~N\,m, a turn about the $z$ axis. Likewise a body
+spinning with angular velocity $\vec\omega$ moves its point $\vec r$ with
+velocity $\vec\omega\times\vec r$.
+
+\paragraph{Duality beyond three dimensions.} The pattern of this chapter,
+``a multilinear quantity with one slot left open is a linear functional, hence
+a vector'', reappears in physics and differential geometry, where it is
+called the Hodge dual.
+
+\section{Looking ahead}\label{sec:ahead}
+\atsection{Next video}
+
+This completes the treatment of dot and cross products. The next chapters
+return to the transformations themselves: how to translate the coordinates
+of vectors and the matrices of transformations between two different bases.
+
+\section*{Exercises}
+
+\subsection*{Basic}
 
 \begin{exercise}
-Use \eqref{eq:result} to show that $\vec v\times\vec w = \vec 0$ whenever
-$\vec w = k\vec v$, without using the coordinate formula.
+Compute $(2, -1, 1)\times(1, 3, -2)$ and check that the result is
+perpendicular to both factors. What is the area of the parallelogram they
+span?
 \begin{solution}
-If $\vec w = k\vec v$, the three columns $\vec x$, $\vec v$, $k\vec v$ are
-linearly dependent for every $\vec x$, so they span at most a plane and the
-parallelepiped has zero volume. Thus $(\vec v\times\vec w)\cdot\vec x = 0$
-for every $\vec x$; taking $\vec x = \vec v\times\vec w$ gives
-$\|\vec v\times\vec w\|^2 = 0$.
+$\bigl((-1)(-2) - (1)(3),\ (1)(1) - (2)(-2),\ (2)(3) - (-1)(1)\bigr) =
+(-1, 5, 7)$. Dot products: $-2 - 5 + 7 = 0$ and $-1 + 15 - 14 = 0$. Area
+$\sqrt{1 + 25 + 49} = \sqrt{75} = 5\sqrt3 \approx 8.66$.
 \end{solution}
 \end{exercise}
 
-\pgproblem{parallel-cross-zero}
+\begin{exercise}
+Find a unit vector perpendicular to both $(1, 1, 0)$ and $(0, 1, 1)$.
+\begin{solution}
+$(1, 1, 0)\times(0, 1, 1) = (1\cdot 1 - 0\cdot 1,\ 0\cdot 0 - 1\cdot 1,\
+1\cdot 1 - 1\cdot 0) = (1, -1, 1)$, of length $\sqrt3$; so
+$\frac{1}{\sqrt3}(1, -1, 1)$ (or its negative).
+\end{solution}
+\end{exercise}
 
-\atsection{Next video}
-That completes the story of dot and cross products.
+\begin{exercise}
+Use $\det[\,\vec x\ \ \vec v\ \ \vec w\,] = (\vec v\times\vec w)\cdot\vec x$
+to compute the volume of the parallelepiped on $(1, 0, 2)$, $(0, 3, 0)$ and
+$(1, 1, 1)$.
+\begin{solution}
+With $\vec x = (1, 0, 2)$, $\vec v = (0, 3, 0)$, $\vec w = (1, 1, 1)$:
+$\vec v\times\vec w = (3\cdot 1 - 0\cdot 1,\ 0\cdot 1 - 0\cdot 1,\
+0\cdot 1 - 3\cdot 1) = (3, 0, -3)$, and $(3, 0, -3)\cdot(1, 0, 2) = -3$. The
+volume is $3$ (the triple is left-handed).
+\end{solution}
+\end{exercise}
 
-\atsection{Change of basis preview}
-The next topic is central to linear algebra: change of basis, how to
-translate between the coordinates that different observers attach to the
-same vectors.
+\subsection*{Conceptual}
+
+\begin{exercise}
+Without computing coordinates, explain why
+$(\vec v\times\vec w)\cdot\vec v = 0$ using
+$\det[\,\vec x\ \ \vec v\ \ \vec w\,] = (\vec v\times\vec w)\cdot\vec x$.
+\begin{solution}
+Put $\vec x = \vec v$: the matrix has two equal columns, so the
+parallelepiped is flat and its determinant is $0$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+The functional $g(\vec x) = \det[\,\vec v\ \ \vec x\ \ \vec w\,]$ puts the
+variable vector in the \emph{middle} column. What is its dual vector?
+\begin{hint}
+One column swap turns it into $f$.
+\end{hint}
+\begin{solution}
+Swapping the first two columns changes the sign, so
+$g(\vec x) = -\det[\,\vec x\ \ \vec v\ \ \vec w\,] = -(\vec v\times\vec w)\cdot\vec x
+= (\vec w\times\vec v)\cdot\vec x$. Its dual vector is
+$\vec w\times\vec v = -\,\vec v\times\vec w$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+In the plane, fix one vector $\vec v = (a, b)$ and let
+$g(\vec x) = \det[\,\vec x\ \ \vec v\,]$ for $\vec x \in \mathbb{R}^2$. Find
+the dual vector of $g$, and describe it geometrically in the spirit of
+Section~\ref{sec:geometry-dual}.
+\begin{solution}
+$g(x, y) = xb - ya$, so the dual vector is $(b, -a)$: $\vec v$ rotated a
+quarter turn clockwise. It is perpendicular to $\vec v$ and has length
+$\|\vec v\|$, the ``base'' of a parallelogram in the plane, and the area of
+the parallelogram on $\vec x$ and $\vec v$ is that base times the component
+of $\vec x$ perpendicular to $\vec v$. This is the two-dimensional version of
+the cross product as a dual vector: one vector in, one vector out.
+\end{solution}
+\end{exercise}
+
+\subsection*{Challenge}
+
+\begin{exercise}
+Prove the expansion of the vector triple product,
+$\vec u\times(\vec v\times\vec w) = (\vec u\cdot\vec w)\,\vec v -
+(\vec u\cdot\vec v)\,\vec w$.
+\begin{hint}
+Both sides are linear in each of $\vec u$, $\vec v$, $\vec w$, so it is
+enough to check basis vectors. Or: the left side is perpendicular to
+$\vec v\times\vec w$, so it lies in the plane of $\vec v$ and $\vec w$.
+\end{hint}
+\begin{solution}
+Both sides are linear in each argument (Theorem~\ref{thm:algebra} and
+linearity of the dot product), so it suffices to check $\vec u, \vec v,
+\vec w$ among $\hat\imath, \hat\jmath, \hat k$. If $\vec v = \vec w$ both
+sides are $\vec 0$. Up to relabelling the axes cyclically and the
+antisymmetry in $\vec v, \vec w$, take $\vec v = \hat\imath$,
+$\vec w = \hat\jmath$, so $\vec v\times\vec w = \hat k$. For
+$\vec u = \hat\imath$: left $\hat\imath\times\hat k = -\hat\jmath$, right
+$0\cdot\hat\imath - 1\cdot\hat\jmath$. For $\vec u = \hat\jmath$: left
+$\hat\jmath\times\hat k = \hat\imath$, right $1\cdot\hat\imath -
+0\cdot\hat\jmath$. For $\vec u = \hat k$: left $\vec 0$, right $\vec 0$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Let $R$ be a rotation of space (a $3\times 3$ matrix with $R^{\mathsf T}R = I$
+and $\det R = 1$). Show that $R\vec v\times R\vec w = R(\vec v\times\vec w)$,
+so the cross product does not depend on how the axes are turned.
+\begin{hint}
+Dot both sides with $R\vec x$ and use $\det(R\,M) = \det R\,\det M$.
+\end{hint}
+\begin{solution}
+For every $\vec x$,
+$(R\vec v\times R\vec w)\cdot R\vec x = \det[\,R\vec x\ \ R\vec v\ \ R\vec w\,]
+= \det R\,\det[\,\vec x\ \ \vec v\ \ \vec w\,] = (\vec v\times\vec w)\cdot\vec x$.
+Since $R$ preserves dot products, $(\vec v\times\vec w)\cdot\vec x =
+R(\vec v\times\vec w)\cdot R\vec x$. So the two vectors have the same dot
+product with every $R\vec x$, which is every vector ($R$ is invertible), and
+they are equal. For a reflection ($\det R = -1$) the sign flips: the
+right-hand rule becomes a left-hand rule in the mirror.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Show that four points $A, B, C, D$ in space lie in one plane exactly when
+$(B - A)\cdot\bigl((C - A)\times(D - A)\bigr) = 0$, and use it to decide
+whether $(1, 0, 0)$, $(0, 2, 0)$, $(0, 0, 3)$ and $(1, 1, -1.5)$ are
+coplanar.
+\begin{solution}
+The points are coplanar exactly when the three edge vectors from $A$ lie in a
+plane through the origin, that is when their signed volume is $0$. With
+$A = (1, 0, 0)$: $(C - A)\times(D - A) = (-1, 0, 3)\times(0, 1, -1.5) =
+(0\cdot(-1.5) - 3\cdot 1,\ 3\cdot 0 - (-1)(-1.5),\ (-1)(1) - 0\cdot 0) =
+(-3, -1.5, -1)$, and $(B - A)\cdot(-3, -1.5, -1) = (-1, 2, 0)\cdot(-3, -1.5,
+-1) = 3 - 3 = 0$. They are coplanar: $D$ satisfies $6x + 3y + 2z = 6$.
+\end{solution}
+\end{exercise}
 
 \end{document}
