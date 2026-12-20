@@ -27,11 +27,15 @@ for _, part in ipairs({
   '18-giant-cross', '19-simulate-real-sine-curve', '20-straight-line-3d-graph', '21-derivatives-of-linear-function',
   '22-simulate-linear-graph', '23-boundary-condition-reference', '24-show-new-rule-at-discrete-boundary',
   '25-flat-edges-continuous-evolution', '26-slope-to-heat-flow', '27-closer-look-at-straight-line',
-  '28-write-out-boundary-condition', '29-so-we-got-nowhere',
+  '28-write-out-boundary-condition', '29-so-we-got-nowhere', '30-manipulate-sin-exp-surface',
+  '31-show-freq-cos-exp-decay', '32-show-harmonics', '33-show-harmonic-surfaces', '34-worry-about-generality',
+  '35-seek-idealized',
 }) do
   require('parts.' .. part)(scene)
 end
 
-scene:sync(607)
+-- The narration ends at 13:51 (two seconds more let the last line finish);
+-- the end screen is not ported.
+scene:sync(834)
 
 scene:install()

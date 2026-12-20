@@ -14,6 +14,11 @@ local A = require 'parts.sine-analysis'
 local TAU = 2 * math.pi
 local sin, exp = math.sin, math.exp
 
+-- A flash around a fixed-in-frame mobject (its rectangle fixed too).
+local function hud_flash(mob)
+  return m.ShowCreationThenFadeOut(m.SurroundingRectangle(mob, { color = m.YELLOW }):fix_in_frame())
+end
+
 -- EquationAboveSineAnalysis, played at its moment in the video.
 local function equation_above(scene)
   local lhs = H.tex('{\\partial T \\over \\partial {t}}({x},', '{t}', ')')
@@ -31,15 +36,15 @@ local function equation_above(scene)
   new_rhs:fix_in_frame()
 
   scene:add(equation)
-  scene:play(m.ShowCreationThenFadeAround(rest))
+  scene:play(hud_flash(rest))
   scene:wait()
   scene:play(m.FadeTransform(lhs, zero1), m.FadeTransform(rest, zero2))
   scene:wait()
   scene:play(m.FadeIn(new_rhs))
   scene:wait()
   scene:play(zero2:animate():fade(0.5))
-  scene:play(m.ShowCreationThenFadeAround(zero1))
-  scene:play(m.ShowCreationThenFadeAround(new_rhs))
+  scene:play(hud_flash(zero1))
+  scene:play(hud_flash(new_rhs))
   scene:wait(0.5)
   return m.VGroup(zero1, zero2, new_rhs)
 end

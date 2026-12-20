@@ -42,5 +42,5 @@ return function(scene)
       m.Line(b + m.LEFT, b + m.RIGHT, { stroke_opacity = 0.5 }))
   end)
   scene:play(m.Create(slope_lines))
-  sim:run_clock(8)
+  sim:run_clock(7.9)
 end
