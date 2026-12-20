@@ -1962,6 +1962,33 @@ function m.StreamLines(func, opts) end
 ---@return manim.Mobject
 function m.AnimatedStreamLines(stream_lines, opts) end
 
+---Two red strokes across `mob`'s bounding box (manim's Cross).
+---@param mob manim.Mobject
+---@param opts? { stroke_color?: manim.Color, color?: manim.Color, stroke_width?: number }
+---@return manim.Mobject
+function m.Cross(mob, opts) end
+---A line under `mob`, `buff` (SMALL_BUFF) below it (manim's Underline).
+---@param mob manim.Mobject
+---@param opts? { buff?: number, color?: manim.Color, stroke_width?: number }
+---@return manim.Mobject
+function m.Underline(mob, opts) end
+---A flash running once around a rectangle about `mob` (manim's FlashAround; YELLOW, time_width 1).
+---@param mob manim.Mobject
+---@param opts? { buff?: number, color?: manim.Color, stroke_width?: number, time_width?: number, run_time?: number, rate_func?: fun(t: number): number }
+---@return manim.Animation
+function m.FlashAround(mob, opts) end
+---Shows `mob`'s submobjects one more at a time (manim's ShowIncreasingSubsets).
+---@param mob manim.Mobject
+---@param opts? manim.AnimationOpts
+---@return manim.Animation
+function m.ShowIncreasingSubsets(mob, opts) end
+---Counts a DecimalNumber to `value` (manim's ChangeDecimalToValue).
+---@param dec manim.Mobject
+---@param value number
+---@param opts? { num_decimal_places?: integer, edge?: manim.Point, run_time?: number, rate_func?: fun(t: number): number }
+---@return manim.Animation
+function m.ChangeDecimalToValue(dec, value, opts) end
+
 ---The base of every mobject, for adding methods.
 m.Mobject = Mobject
 
