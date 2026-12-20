@@ -28,19 +28,8 @@ end
 
 function C.hex(c) return m.interpolate_color(c, c, 0) end
 
-local TEMP_COLORS = { m.BLUE, m.TEAL, m.GREEN, m.YELLOW, 0xFF0000 }
-
---- shared_constructs.temperature_to_color: BLUE (min) .. TEAL .. GREEN ..
---- YELLOW .. red (max).
-function C.temperature_to_color(temp, min_temp, max_temp)
-  min_temp, max_temp = min_temp or -1, max_temp or 1
-  local alpha = (temp - min_temp) / (max_temp - min_temp)
-  alpha = math.max(0, math.min(1, alpha))
-  local n = #TEMP_COLORS - 1
-  local r = alpha * n
-  local i = math.min(n - 1, math.floor(r))
-  return m.interpolate_color(TEMP_COLORS[i + 1], TEMP_COLORS[i + 2], r - i)
-end
+--- shared_constructs.temperature_to_color (the library's).
+C.temperature_to_color = m.temperature_to_color
 
 --- shared_constructs.two_d_temp_func.
 local TWO_D = {
