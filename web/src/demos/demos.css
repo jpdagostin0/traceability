@@ -243,10 +243,12 @@
   min-height: 0;
 }
 
+/* A container: the head bar compacts by the text pane's width, not the window's. */
 .demos-reader-text {
   position: relative;
   height: 100%;
   overflow: auto;
+  container: reader-text / inline-size;
   background: var(--mk-surface);
 }
 
@@ -354,6 +356,14 @@
   white-space: nowrap;
 }
 
+/* In a narrow bar the book's name gives way too, never the bar's buttons. */
+.demos-crumbs li:not(:first-child, [aria-current]) {
+  flex: 0 1 auto;
+  min-width: 4rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* The current page gives way first when the bar is narrow. */
 .demos-crumbs li[aria-current] {
   flex: 0 1 auto;
@@ -376,7 +386,14 @@
 .demos-reader-actions {
   display: flex;
   flex: none;
+  align-items: center;
   gap: var(--space-2);
+}
+
+/* Every head bar control is one small height, the icon button too. */
+.demos-reader-actions .btn-icon {
+  height: var(--control-h-sm);
+  min-width: var(--control-h-sm);
 }
 
 .demos-open {
@@ -484,6 +501,19 @@
   display: flex;
   flex-direction: column;
   height: 100%;
+  container: reader-view / inline-size;
+}
+
+/* A phone-wide render pane: the scrubber may shrink and the clock drops the
+   duration, so the last control stays on screen. */
+@container reader-view (max-width: 28rem) {
+  .demos-view-controls .readout-muted {
+    display: none;
+  }
+
+  .demos-view-controls .timeline {
+    min-width: 3rem;
+  }
 }
 
 .demos-view-canvas {
@@ -495,15 +525,25 @@
   inset: 0;
 }
 
-/* ReaderSplit stacks the panes at the same width; the head bar keeps to one
-   line by dropping the chapter title (the page shows it) and the button label. */
-@media (max-width: 800px) {
-  .demos-crumb-title,
+/* The head bar keeps to one line in a narrow text pane: the chapter title goes
+   first (the page shows it), then the button labels, and the book's name
+   gives way with an ellipsis rather than running under the buttons. */
+@container reader-text (max-width: 48rem) {
+  .demos-crumb-title {
+    display: none;
+  }
+
+  .demos-crumbs li[aria-current] {
+    flex: none;
+  }
+}
+
+@container reader-text (max-width: 36rem) {
   .demos-open-label {
     display: none;
   }
 
   .demos-reader-head {
-    padding: var(--space-2) var(--space-3);
+    padding: 0 var(--space-3);
   }
 }
