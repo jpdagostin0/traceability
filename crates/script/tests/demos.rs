@@ -135,19 +135,21 @@ fn check_text(name: &str, tex: &str, sections: &[pipeline_script::config::Sectio
     let mut previous: Option<(usize, f64)> = None;
     for anchor in &text.anchors {
         let line = anchor.line;
-        let time = match &anchor.target {
-            Target::Time(t) => *t,
-            Target::Section(section) => {
-                sections
+        let time =
+            match &anchor.target {
+                Target::Time(t) => *t,
+                Target::Section(section, nth) => sections
                     .iter()
-                    .find(|s| same_section(&s.name, section))
+                    .filter(|s| same_section(&s.name, section))
+                    .nth(nth - 1)
                     .unwrap_or_else(|| {
-                        panic!("{name}/chapter.tex:{line}: no timeline section named {section:?}")
+                        panic!(
+                            "{name}/chapter.tex:{line}: no timeline section {nth} named {section:?}"
+                        )
                     })
-                    .time
-            }
-            Target::Bad(raw) => panic!("{name}/chapter.tex:{line}: unreadable anchor {raw}"),
-        };
+                    .time,
+                Target::Bad(raw) => panic!("{name}/chapter.tex:{line}: unreadable anchor {raw}"),
+            };
         assert!(
             (0.0..=duration).contains(&time),
             "{name}/chapter.tex:{line}: anchor at {time} s, outside the scene's {duration} s"

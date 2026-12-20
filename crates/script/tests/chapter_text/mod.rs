@@ -11,7 +11,9 @@
 #[derive(Clone, Debug, PartialEq)]
 pub enum Target {
     Time(f64),
-    Section(String),
+    /// A section name and which of the sections called so it is (1-based:
+    /// `\atsection[2]{name}`).
+    Section(String, usize),
     /// Unreadable: the macro as written.
     Bad(String),
 }
@@ -300,12 +302,28 @@ pub fn scan(source: &str) -> ChapterText {
     let mut chapter = ChapterText::default();
     for name in ["at", "atsection"] {
         for (at, after) in macros(&text, name) {
-            let arg = group(&text, skip_spaces(&text, after));
-            let target = match (&arg, name) {
-                (Some((value, _)), "at") => parse_seconds(value)
+            let mut start = skip_spaces(&text, after);
+            // `\atsection[n]{name}`: the n-th section of that name.
+            let mut nth = Some(1);
+            if name == "atsection" && text[start..].starts_with('[') {
+                let close = text[start..].find(']').map_or(text.len(), |e| start + e);
+                let count = text[start + 1..close].trim();
+                nth = if count.is_empty() {
+                    Some(1)
+                } else {
+                    count.parse().ok().filter(|&n| n > 0)
+                };
+                start = skip_spaces(&text, (close + 1).min(text.len()));
+            }
+            let arg = group(&text, start);
+            let target = match (&arg, name, nth) {
+                (Some((value, _)), "at", _) => parse_seconds(value)
                     .map_or_else(|| Target::Bad(format!("\\at{{{value}}}")), Target::Time),
-                (Some((value, _)), _) if !value.trim().is_empty() => {
-                    Target::Section(value.trim().to_string())
+                (Some((value, _)), _, Some(nth)) if !value.trim().is_empty() => {
+                    Target::Section(value.trim().to_string(), nth)
+                }
+                (Some((value, _)), _, None) => {
+                    Target::Bad(format!("\\atsection[...]{{{value}}} (a count from 1)"))
                 }
                 _ => Target::Bad(format!("\\{name} without a {{...}} argument")),
             };
@@ -405,7 +423,7 @@ mod tests {
         assert_eq!(
             targets,
             vec![
-                (2, Target::Section("One ring".into())),
+                (2, Target::Section("One ring".into(), 1)),
                 (4, Target::Time(12.5)),
                 (4, Target::Bad("\\at{x}".into())),
                 (
@@ -422,6 +440,18 @@ mod tests {
         assert_eq!(
             word_count("A ring of radius $r$, unrolled \\emph{flat}."),
             7
+        );
+        assert_eq!(
+            scan("\\atsection[2]{A}\n\\atsection [ 3 ] {B} \\atsection[0]{C}")
+                .anchors
+                .into_iter()
+                .map(|a| a.target)
+                .collect::<Vec<_>>(),
+            [
+                Target::Section("A".into(), 2),
+                Target::Section("B".into(), 3),
+                Target::Bad("\\atsection[...]{C} (a count from 1)".into()),
+            ]
         );
         assert_eq!(
             word_count("It costs \\$300, or 50\\% of \\$600 \\\\ said $x$ once."),

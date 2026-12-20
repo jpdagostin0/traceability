@@ -36,7 +36,15 @@ function Span({ node, ...props }: ComponentProps<'span'> & ExtraProps) {
   if (typeof raw === 'string') {
     const time = data['data-at-time'];
     const section = data['data-at-section'];
-    return <AnchorChip raw={raw} time={typeof time === 'string' ? time : undefined} section={typeof section === 'string' ? section : undefined} />;
+    const occurrence = data['data-at-occurrence'];
+    return (
+      <AnchorChip
+        raw={raw}
+        time={typeof time === 'string' ? time : undefined}
+        section={typeof section === 'string' ? section : undefined}
+        occurrence={typeof occurrence === 'string' ? occurrence : undefined}
+      />
+    );
   }
   if (names.includes('inline-math')) return <TexMath tex={textOf(node)} display={false} />;
   if (names.includes('macro')) {

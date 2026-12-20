@@ -12,11 +12,12 @@ const selectSections = (s: EngineState) => s.info?.sections;
  * `\at{seconds}` / `\atsection{name}`: a small chip with the scene time its
  * passage belongs to; clicking it moves the scene there.
  */
-export function AnchorChip({ time, section, raw }: { time?: string; section?: string; raw: string }) {
+export function AnchorChip({ time, section, occurrence, raw }: { time?: string; section?: string; occurrence?: string; raw: string }) {
   const engine = useEngine();
   const seekOverride = useContext(AnchorSeek);
   const sections = useEngineState(selectSections);
-  const spec: AnchorSpec | null = time !== undefined ? { time: Number(time) } : section !== undefined ? { section } : null;
+  const spec: AnchorSpec | null =
+    time !== undefined ? { time: Number(time) } : section !== undefined ? { section, occurrence: occurrence ? Number(occurrence) : undefined } : null;
   const at = spec && sections ? anchorTime(spec, sections) : spec?.time ?? null;
   const known = at !== null;
   const label = known ? clock(at) : '?';
@@ -35,6 +36,7 @@ export function AnchorChip({ time, section, raw }: { time?: string; section?: st
       className={`tex-at${known ? '' : ' is-unknown'}`}
       data-at-time={time}
       data-at-section={section}
+      data-at-occurrence={occurrence}
       title={title}
       aria-label={title}
       disabled={!known}

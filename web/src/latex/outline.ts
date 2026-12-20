@@ -1,6 +1,7 @@
 import type * as Ast from '@unified-latex/unified-latex-types';
 import { SKIP, visit } from '@unified-latex/unified-latex-util-visit';
-import { timeAnchor, type AnchorSpec } from './anchors';
+import { printRaw } from '@unified-latex/unified-latex-util-print-raw';
+import { sectionAnchor, timeAnchor, type AnchorSpec } from './anchors';
 import { argText, envName, isMacro, isStarred, lastArg, mark, marked, optionalArg } from './ast';
 import { numberedEnvironments, numberMath, stripLabels, type Counter, type Target } from './numbering';
 import { parseViewKeys, type ViewKeys } from './view';
@@ -205,8 +206,10 @@ export function outline(root: Ast.Root): Outline {
 
 function anchorMark(node: Ast.Macro): AnchorMark {
   const arg = argText(node);
-  const spec = node.content === 'at' ? timeAnchor(arg) : arg ? { section: arg } : null;
-  return { spec, raw: `\\${node.content}{${arg}}` };
+  const nth = node.content === 'atsection' ? optionalArg(node) : null;
+  const occurrence = nth ? printRaw(nth) : null;
+  const spec = node.content === 'at' ? timeAnchor(arg) : sectionAnchor(arg, occurrence);
+  return { spec, raw: `\\${node.content}${occurrence !== null ? `[${occurrence}]` : ''}{${arg}}` };
 }
 
 /** Between a heading and its anchor: spaces, comments, labels and blank lines. */

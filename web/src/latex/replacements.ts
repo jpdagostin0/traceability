@@ -3,7 +3,7 @@ import { wrapPars } from '@unified-latex/unified-latex-to-hast';
 import { htmlLike } from '@unified-latex/unified-latex-util-html-like';
 import { printRaw } from '@unified-latex/unified-latex-util-print-raw';
 import { argText, envName, isMacro, lastArg, marked, optionalArg, text } from './ast';
-import { anchorSectionAttr, anchorTimeAttr } from './anchors';
+import { anchorOccurrenceAttr, anchorSectionAttr, anchorTimeAttr } from './anchors';
 import type { AnchorMark, CaptionMark, ExerciseMark, FigureMark, FootnoteMark, HeadingMark, MathMark, Outline, ProblemMark, ViewMark } from './outline';
 import { numberedEnvironments } from './numbering';
 import { figureEnvironments, footnotesEnv, tableEnvironments, titleBlockEnv } from './outline';
@@ -36,6 +36,7 @@ function anchorChip(anchor: AnchorMark) {
   const attributes: Attributes = { className: 'tex-at', 'data-at-raw': anchor.raw };
   if (anchor.spec?.time !== undefined) attributes[anchorTimeAttr] = String(anchor.spec.time);
   if (anchor.spec?.section !== undefined) attributes[anchorSectionAttr] = anchor.spec.section;
+  if (anchor.spec?.occurrence !== undefined) attributes[anchorOccurrenceAttr] = String(anchor.spec.occurrence);
   return el('span', attributes);
 }
 

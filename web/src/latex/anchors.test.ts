@@ -24,6 +24,25 @@ describe('anchors', () => {
     expect(anchorTime({ section: 'Nope' }, sections)).toBeNull();
   });
 
+  it('picks a repeated section name by its occurrence', () => {
+    const repeated = [...sections, { time: 120, name: 'Opening Quote' }];
+    expect(anchorTime({ section: 'Opening quote' }, repeated)).toBe(0);
+    expect(anchorTime({ section: 'Opening quote', occurrence: 2 }, repeated)).toBe(120);
+    expect(anchorTime({ section: 'Opening quote', occurrence: 3 }, repeated)).toBeNull();
+    expect(sourceAnchors('\\atsection[2]{Opening quote} \\atsection[0]{x} \\atsection[]{y}').map((a) => a.spec)).toEqual([
+      { section: 'Opening quote', occurrence: 2 },
+      null,
+      { section: 'y' },
+    ]);
+    const tree = latexToHast('Text \\atsection[2]{Opening quote} here.');
+    const chip = elements(tree).find((e) => e.properties.dataAtRaw !== undefined)!;
+    expect([chip.properties.dataAtSection, chip.properties.dataAtOccurrence, chip.properties.dataAtRaw]).toEqual([
+      'Opening quote',
+      '2',
+      '\\atsection[2]{Opening quote}',
+    ]);
+  });
+
   it('formats chip times', () => {
     expect(clock(0)).toBe('0:00');
     expect(clock(95.5)).toBe('1:35');

@@ -448,7 +448,8 @@ Rather than work out the exact shape, treat the band as a rectangle ...
 
 - `\atsection{<name>}` names a timeline section, a `scene:section(name,
   ...)` of the scene (case and spacing are ignored). Prefer it: it survives
-  retiming the scene.
+  retiming the scene. A name several sections share means the first of them;
+  `\atsection[2]{<name>}` is the second (and so on).
 - `\at{<seconds>}` names a scene time (not a video time), for a beat inside
   a long section.
 - An anchor written right after `\section{...}` (and `\label`) shows in the

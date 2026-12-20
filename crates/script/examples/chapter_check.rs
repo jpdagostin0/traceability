@@ -102,10 +102,30 @@ fn main() {
     for a in &text.anchors {
         match &a.target {
             Target::Time(t) => resolved.push((a.at, a.line, *t, format!("\\at{{{t}}}"))),
-            Target::Section(name) => match sections.iter().find(|s| same_section(&s.name, name)) {
-                Some(s) => resolved.push((a.at, a.line, s.time, format!("\\atsection{{{name}}}"))),
-                None => problems.push(format!("line {}: no section named {name:?}", a.line)),
-            },
+            Target::Section(name, nth) => {
+                match sections
+                    .iter()
+                    .filter(|s| same_section(&s.name, name))
+                    .nth(nth - 1)
+                {
+                    Some(s) => {
+                        let count = if *nth > 1 {
+                            format!("[{nth}]")
+                        } else {
+                            String::new()
+                        };
+                        resolved.push((
+                            a.at,
+                            a.line,
+                            s.time,
+                            format!("\\atsection{count}{{{name}}}"),
+                        ))
+                    }
+                    None => {
+                        problems.push(format!("line {}: no section {nth} named {name:?}", a.line))
+                    }
+                }
+            }
             Target::Bad(raw) => problems.push(format!("line {}: unreadable {raw}", a.line)),
         }
     }

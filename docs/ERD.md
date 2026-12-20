@@ -1411,7 +1411,8 @@ the previous and next chapters in reading order.
 #### Following the video
 
 `\at{<scene seconds>}` and `\atsection{<timeline section>}` (case and
-spacing ignored) tie the passage they start to the scene: the typesetter
+spacing ignored; `\atsection[n]{...}` is the n-th section of that name)
+tie the passage they start to the scene: the typesetter
 (`latex/anchors.ts`, `outline.ts`) turns each into a time chip, an anchor
 written right after a sectioning command into a chip in the heading. A
 passage runs from its anchor's top-level block (or the heading just above it)

@@ -4,12 +4,19 @@
 // collects the chips in document order to scroll the text with the scene.
 import type { TimelineSection } from '../engine/types';
 
-/** What an anchor names: a scene time in seconds, or a timeline section. */
-export type AnchorSpec = { time: number; section?: undefined } | { section: string; time?: undefined };
+/**
+ * What an anchor names: a scene time in seconds, or a timeline section; a
+ * name several sections share picks one by `occurrence` (1-based, default 1:
+ * `\atsection[2]{name}` is the second section called `name`).
+ */
+export type AnchorSpec =
+  | { time: number; section?: undefined; occurrence?: undefined }
+  | { section: string; occurrence?: number; time?: undefined };
 
 /** Data attributes the chip carries, read back by the reader. */
 export const anchorTimeAttr = 'data-at-time';
 export const anchorSectionAttr = 'data-at-section';
+export const anchorOccurrenceAttr = 'data-at-occurrence';
 
 /** The anchor `\at{arg}` writes, or null when the argument is not a number of seconds >= 0. */
 export function timeAnchor(arg: string): AnchorSpec | null {
@@ -24,10 +31,20 @@ export function sameSection(a: string, b: string): boolean {
   return norm(a) === norm(b);
 }
 
+/** The anchor `\atsection[occurrence]{name}` writes, or null without a name or with a bad count. */
+export function sectionAnchor(name: string, occurrence: string | null = null): AnchorSpec | null {
+  const section = name.trim();
+  if (!section) return null;
+  const n = occurrence?.trim() ?? '';
+  if (n === '') return { section };
+  return /^[1-9]\d*$/.test(n) ? { section, occurrence: Number(n) } : null;
+}
+
 /** The anchor's scene time: its seconds, or its section's start; null for an unknown section. */
 export function anchorTime(spec: AnchorSpec, sections: readonly TimelineSection[]): number | null {
   if (spec.time !== undefined) return spec.time;
-  return sections.find((s) => sameSection(s.name, spec.section))?.time ?? null;
+  const named = sections.filter((s) => sameSection(s.name, spec.section));
+  return named[(spec.occurrence ?? 1) - 1]?.time ?? null;
 }
 
 /** `m:ss` (or `h:mm:ss`) for a chip. */
@@ -54,13 +71,13 @@ export function stripComments(source: string): string {
   return source.replace(/(^|[^\\])%.*$/gm, '$1');
 }
 
-/** Every `\at{...}` and `\atsection{...}` in `source`, in order. */
+/** Every `\at{...}` and `\atsection[n]{...}` in `source`, in order. */
 export function sourceAnchors(source: string): SourceAnchor[] {
   const text = stripComments(source);
   const anchors: SourceAnchor[] = [];
-  for (const match of text.matchAll(/\\(at|atsection)\s*\{([^}]*)\}/g)) {
+  for (const match of text.matchAll(/\\(at|atsection)\s*(?:\[([^\]]*)\])?\s*\{([^}]*)\}/g)) {
     const line = text.slice(0, match.index).split('\n').length;
-    const spec = match[1] === 'at' ? timeAnchor(match[2]) : match[2].trim() ? { section: match[2].trim() } : null;
+    const spec = match[1] === 'at' ? timeAnchor(match[3]) : sectionAnchor(match[3], match[2] ?? null);
     anchors.push({ spec, raw: match[0], line });
   }
   return anchors;

@@ -27,7 +27,8 @@ function chipSpec(chip: Element): AnchorSpec | null {
   const time = chip.getAttribute('data-at-time');
   if (time !== null && time !== '') return { time: Number(time) };
   const section = chip.getAttribute('data-at-section');
-  return section ? { section } : null;
+  const occurrence = chip.getAttribute('data-at-occurrence');
+  return section ? { section, occurrence: occurrence ? Number(occurrence) : undefined } : null;
 }
 
 function figureTime(box: Element): number | null {

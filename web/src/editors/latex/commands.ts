@@ -84,7 +84,7 @@ export const sceneMacros: LatexCommand[] = [
   { name: 'parea', detail: 'scene', info: 'Surface area measured from the current frame.' },
   { name: 'ptrack', args: ['name'], detail: 'scene', info: 'Current value of the track declared with this name.' },
   { name: 'at', args: ['seconds'], detail: 'scene', info: 'The scene time this passage belongs to: a chip that plays from there.' },
-  { name: 'atsection', args: ['section'], detail: 'scene', info: 'The timeline section this passage belongs to, by name.' },
+  { name: 'atsection', args: ['section'], detail: 'scene', info: 'The timeline section this passage belongs to, by name; \\atsection[2]{name} is the second section of that name.' },
 ];
 
 /** An environment offered by `\begin` completion. */
