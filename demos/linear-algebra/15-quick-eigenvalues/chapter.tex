@@ -29,23 +29,24 @@ two facts that are worth knowing for their own sake: the sum of the
 eigenvalues is the trace, and their product is the determinant. For a
 $2\times 2$ matrix these two numbers determine the eigenvalues completely,
 and a one-line formula, $m \pm \sqrt{m^2 - p}$, produces them from the
-matrix without writing the characteristic polynomial down. This chapter
-proves the two facts, derives the formula, applies it (among other places to
-the spin matrices of quantum mechanics), and explains why it is the
-quadratic formula in disguise. It assumes Chapter~14.
+matrix without writing the characteristic polynomial down. Below we prove
+the two facts, derive the formula, apply it (among other places to the spin
+matrices of quantum mechanics), and show that it is the quadratic formula in
+disguise. Chapter~14 is assumed throughout.
 
 \section{Review: eigenvalues as roots}\label{sec:review}
 \atsection{An eigenvector is only scaled}
 
-A nonzero $\mathbf v$ is an eigenvector of $A$ with eigenvalue $\lambda$ when
-$A\mathbf v = \lambda\mathbf v$, equivalently $(A - \lambda I)\mathbf v =
-\mathbf 0$. The matrix $A - \lambda I$ then sends a nonzero vector to zero,
+A nonzero $\vec v$ is an eigenvector of $A$ with eigenvalue $\lambda$ when
+$A\vec v = \lambda\vec v$, equivalently $(A - \lambda I)\vec v =
+\vec 0$. The matrix $A - \lambda I$ then sends a nonzero vector to zero,
 so it squashes space into a lower dimension and
 \begin{equation}\label{eq:det}
   \det(A - \lambda I) = 0 .
 \end{equation}
-Conversely every root of \eqref{eq:det} is an eigenvalue (Chapter~14). For the matrix $\begin{bmatrix} 3 & 1 \\ 0 & 2 \end{bmatrix}$ and
-$\lambda = 2$, for instance, $A - 2I = \begin{bmatrix} 1 & 1 \\ 0 & 0
+Conversely every real root of \eqref{eq:det} is an eigenvalue
+(Chapter~14). For the matrix $\begin{bmatrix} 3 & 1 \\ 0 & 2 \end{bmatrix}$
+and $\lambda = 2$, for instance, $A - 2I = \begin{bmatrix} 1 & 1 \\ 0 & 0
 \end{bmatrix}$ flattens the plane onto the $x$ axis.
 
 \subsection{The usual computation}\label{sec:usual}
@@ -81,7 +82,7 @@ the characteristic polynomial is
   \label{fig:usual}
 \end{figure}
 
-None of these steps is hard, but for $2\times 2$ matrices all of them after
+None of these steps is hard, but for $2\times 2$ matrices everything after
 looking at the matrix can be skipped.
 
 \section{Trace and determinant}\label{sec:facts}
@@ -128,11 +129,11 @@ $p$ is their \emph{product}, the determinant.
 \atsection{Eigenvalues stretch, determinants scale area}
 
 The product rule has a geometric reading. Suppose $A$ has two independent
-eigenvectors $\mathbf v_1, \mathbf v_2$ with real eigenvalues
+eigenvectors $\vec v_1, \vec v_2$ with real eigenvalues
 $\lambda_1, \lambda_2$. Then $A$ stretches the plane by $\lambda_1$ along
-$\mathbf v_1$ and by $\lambda_2$ along $\mathbf v_2$, so the parallelogram
-spanned by $\mathbf v_1$ and $\mathbf v_2$ is carried to the one spanned by
-$\lambda_1\mathbf v_1$ and $\lambda_2\mathbf v_2$, and its signed area is
+$\vec v_1$ and by $\lambda_2$ along $\vec v_2$, so the parallelogram
+spanned by $\vec v_1$ and $\vec v_2$ is carried to the one spanned by
+$\lambda_1\vec v_1$ and $\lambda_2\vec v_2$, and its signed area is
 multiplied by $\lambda_1\lambda_2$. The determinant is the factor by which
 \emph{every} area is multiplied, so $\det A = \lambda_1\lambda_2$. For
 $\begin{bmatrix} 2 & 2 \\ 1 & 2 \end{bmatrix}$ the eigenvalues are
@@ -416,7 +417,7 @@ determinants are $0 - 1 = -1$, $0 - (-i)(i) = -1$ (since $(-i)(i) = -i^2 =
 1$) and $-1 - 0 = -1$. So each Pauli matrix has eigenvalues $\pm 1$
 (Figure~\ref{fig:pauli}), matching the experimental fact that a spin
 measurement along an axis yields one of two opposite values and nothing in
-between.
+between (in units of $\hbar/2$, the spin of an electron).
 \end{example}
 
 \begin{figure}
@@ -560,10 +561,10 @@ $\begin{bmatrix} 1 & 2 \\ 2 & 1 \end{bmatrix}$,
 $\begin{bmatrix} 6 & -2 \\ 2 & 1 \end{bmatrix}$ and
 $\begin{bmatrix} 5 & 3 \\ 3 & -3 \end{bmatrix}$.
 \begin{solution}
-$m = 1$, $p = -3$: $1 \pm 2$, i.e.\ $3, -1$.
+$m = 1$, $p = -3$: $1 \pm 2$, that is $3$ and $-1$.
 $m = \frac72$, $p = 6 + 4 = 10$: $\frac72 \pm \sqrt{\frac{49}{4} - 10} =
-\frac72 \pm \frac32$, i.e.\ $5, 2$.
-$m = 1$, $p = -15 - 9 = -24$: $1 \pm 5$, i.e.\ $6, -4$.
+\frac72 \pm \frac32$, that is $5$ and $2$.
+$m = 1$, $p = -15 - 9 = -24$: $1 \pm 5$, that is $6$ and $-4$.
 \end{solution}
 \end{exercise}
 
@@ -577,12 +578,11 @@ not real.
 \end{exercise}
 
 \begin{exercise}
-Find the eigenvalues and an eigenvector for each of
-$\begin{bmatrix} 7 & -2 \\ 3 & 2 \end{bmatrix}$, using
-Proposition~\ref{prop:eigvec}.
+Find the eigenvalues of $\begin{bmatrix} 7 & -2 \\ 3 & 2 \end{bmatrix}$ and
+an eigenvector for each, using Proposition~\ref{prop:eigvec}.
 \begin{solution}
 $m = \frac92$, $p = 14 + 6 = 20$: $\frac92 \pm \sqrt{\frac{81}{4} - 20} =
-\frac92 \pm \frac12$, i.e.\ $5$ and $4$. Eigenvectors $(b, \lambda - a)$:
+\frac92 \pm \frac12$, that is $5$ and $4$. Eigenvectors $(b, \lambda - a)$:
 $(-2, -2)$, or $(1, 1)$, for $5$; $(-2, -3)$, or $(2, 3)$, for $4$. Check:
 $(7 - 2, 3 + 2) = (5, 5)$ and $(14 - 6, 6 + 6) = (8, 12) = 4(2, 3)$.
 \end{solution}
@@ -594,10 +594,10 @@ $(7 - 2, 3 + 2) = (5, 5)$ and $(14 - 6, 6 + 6) = (8, 12) = 4(2, 3)$.
 A $2\times 2$ matrix has trace $0$. What can you say about its eigenvalues?
 Give an example of each possible case.
 \begin{solution}
-$m = 0$, so $\lambda = \pm\sqrt{-p}$: a pair $\pm r$ if $\det < 0$ (e.g.
-$\sigma_z$), a double $0$ if $\det = 0$ (e.g. $\begin{bmatrix} 0 & 1 \\ 0 & 0
-\end{bmatrix}$), a purely imaginary pair if $\det > 0$ (e.g. the quarter
-turn, $\pm i$).
+$m = 0$, so $\lambda = \pm\sqrt{-p}$: a real pair $\pm r$ if $\det A < 0$
+(for example $\sigma_z$), a double $0$ if $\det A = 0$ (for example
+$\begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}$), and a purely imaginary pair
+if $\det A > 0$ (for example the quarter turn, $\pm i$).
 \end{solution}
 \end{exercise}
 
@@ -652,7 +652,7 @@ $\det(A^{-1})$, and the eigenvalues of $A + 2I$.
 The eigenvalues of $A$ are $2 \pm \sqrt{4 - 3} = 3, 1$. Those of $A^{-1}$ are
 $\frac13, 1$: trace $\frac43$, determinant $\frac13$. Those of $A + 2I$ are
 $5, 3$ (adding $2I$ adds $2$ to each eigenvalue, since
-$(A + 2I)\mathbf v = (\lambda + 2)\mathbf v$).
+$(A + 2I)\vec v = (\lambda + 2)\vec v$).
 \end{solution}
 \end{exercise}
 
@@ -660,7 +660,7 @@ $(A + 2I)\mathbf v = (\lambda + 2)\mathbf v$).
 A $2\times 2$ real matrix $A$ satisfies $A^2 = -I$. Show that
 $\operatorname{tr}A = 0$ and $\det A = 1$.
 \begin{hint}
-If $A\mathbf v = \lambda\mathbf v$, what is $A^2\mathbf v$?
+If $A\vec v = \lambda\vec v$, what is $A^2\vec v$?
 \end{hint}
 \begin{solution}
 Any eigenvalue (complex, with a complex eigenvector) satisfies
