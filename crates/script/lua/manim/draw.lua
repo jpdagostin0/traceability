@@ -30,6 +30,33 @@ local function axis_tip_fade(a, b, eye)
   return 1 - x * x * (3 - 2 * x)
 end
 
+-- Manim's 3D light (9 DOWN + 7 LEFT + 10 OUT), in manim coordinates.
+local LIGHT = I.vec(-7, -9, 10)
+
+--- `color` lit as manim's `get_shaded_rgb` does for a face through `pts`
+--- (manim coordinates): brighter facing the light, darker facing away.
+local function shaded(color, pts)
+  local n = count(pts)
+  if n < 3 then return color end
+  -- Newell's normal of the polygon and its centre.
+  local nx, ny, nz, cx, cy, cz = 0, 0, 0, 0, 0, 0
+  for i = 1, n do
+    local j = i % n + 1
+    local a, b = 3 * i - 2, 3 * j - 2
+    local x1, y1, z1, x2, y2, z2 = pts[a], pts[a + 1], pts[a + 2], pts[b], pts[b + 1], pts[b + 2]
+    nx, ny, nz = nx + (y1 - y2) * (z1 + z2), ny + (z1 - z2) * (x1 + x2), nz + (x1 - x2) * (y1 + y2)
+    cx, cy, cz = cx + x1, cy + y1, cz + z1
+  end
+  local len = math.sqrt(nx * nx + ny * ny + nz * nz)
+  if len < 1e-12 then return color end
+  local lx, ly, lz = LIGHT[1] - cx / n, LIGHT[2] - cy / n, LIGHT[3] - cz / n
+  local ll = math.sqrt(lx * lx + ly * ly + lz * lz)
+  local f = 0.5 * ((nx * lx + ny * ly + nz * lz) / (len * ll)) ^ 3
+  if f < 0 then f = f * 0.5 end
+  local function clip(x) return x < 0 and 0 or (x > 1 and 1 or x) end
+  return { clip(color[1] + f), clip(color[2] + f), clip(color[3] + f) }
+end
+
 --- Draws one leaf state with the pass.
 local function draw_state(pl, s, ctx)
   local kind = s.kind
@@ -40,7 +67,9 @@ local function draw_state(pl, s, ctx)
     -- opacity a lets (1 - a) of sRGB through there, (1 - a)^2.2 here.
     if s.source and s.source.backing and fill < 1 then fill = 1 - (1 - fill) ^ BLEND_GAMMA end
     if fill > 0 and count(s.fill_points or pts) >= 3 then
-      pl:polygon(s.fill_points or pts, { fill = s.fill_color, fillOpacity = fill, style = ctx.style })
+      local color = s.fill_color
+      if s.shade_in_3d and ctx.three_d then color = shaded(color, pts) end
+      pl:polygon(s.fill_points or pts, { fill = color, fillOpacity = fill, style = ctx.style })
     end
     if (s.stroke_width or 0) > 0 and (s.stroke_opacity or 1) > 0 and count(pts) >= 2 then
       local o = stroke_opts(s, 1, ctx)

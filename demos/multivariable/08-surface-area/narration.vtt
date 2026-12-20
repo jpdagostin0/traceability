@@ -1,28 +1,391 @@
 WEBVTT
 
-00:00.200 --> 00:02.700
-What is the area of a sphere?
+00:02.820 --> 00:12.480
+Some of you may have seen in school that the surface area of a sphere is 4 pi R squared, a suspiciously suggestive formula given that it's a clean multiple of the more
 
-00:02.800 --> 00:05.100
-Its shadow: pi R squared.
+00:12.480 --> 00:16.000
+popular pi R squared, the area of a circle with the same radius.
 
-00:05.200 --> 00:08.600
-Push every point sideways onto the cylinder around it.
+00:17.356 --> 00:20.680
+But have you ever wondered why this is true?
 
-00:09.200 --> 00:15.100
-Up close, the patch stretches sideways and squashes in height by the same factor.
+00:21.372 --> 00:33.612
+And I don't just mean proving the 4 pi R squared formula, I mean viscerally feeling to your bones a connection between this surface area and these four circles.
 
-00:15.200 --> 00:17.800
-So its area does not change.
+00:34.280 --> 00:42.680
+How lovely would it be if there were some subtle shift in perspective that shows how you could nicely and perfectly fit these four circles onto the sphere's surface?
 
-00:18.200 --> 00:21.600
-Unroll the cylinder into a flat rectangle.
+00:43.620 --> 00:50.321
+Nothing can be quite that simple since the curvature of a sphere's surface is different from the curvature of a flat plane,
 
-00:21.700 --> 00:24.600
-Two pi R wide, two R tall.
+00:50.321 --> 00:55.060
+which is why trying to fit, say, a piece of paper around the sphere just doesn't work.
 
-00:24.700 --> 00:28.000
-Area four pi R squared: four times the shadow.
+00:56.160 --> 01:03.060
+Nevertheless, I would like to show you two separate ways of thinking about the surface area that connect it in a satisfying way to these circles.
 
-00:28.300 --> 00:33.800
-Roll it back up. The sphere's area is four times its shadow.
+01:03.460 --> 01:12.440
+The first comes from a classic, one of the true gems of geometry that I think all math students should experience the same way all English students should read at least some Shakespeare.
+
+01:13.160 --> 01:18.880
+The second line of reasoning is something of my own, which draws a more direct line between the sphere and its shadow.
+
+01:19.600 --> 01:29.760
+And lastly, I'll share why this fourfold relation is not unique to spheres, but is instead one specific instance of a much more general fact for all convex shapes in three dimensions.
+
+01:30.720 --> 01:39.217
+Starting with the bird's eye view here, the idea for the first approach is to show that the surface area of the sphere is the same as the area of a cylinder
+
+01:39.217 --> 01:48.603
+with the same radius and the same height as that sphere, or rather, a cylinder without the top and bottom, what you might call the label of that cylinder.
+
+01:49.400 --> 01:54.000
+And once you have that, you can unwrap that label to understand it simply as a rectangle.
+
+01:54.920 --> 02:05.140
+The width of this rectangle comes from the cylinder's circumference, so it's 2 pi times R, and the height comes from the height of the sphere, which is 2 times the radius.
+
+02:06.125 --> 02:11.000
+And this already gives us the formula, 4 pi R squared when we multiply the two.
+
+02:11.660 --> 02:18.800
+But in the spirit of mathematical playfulness, it's nice to see how four circles with radius R can actually fit into this picture.
+
+02:19.620 --> 02:28.300
+The idea will be to unwrap each circle into a triangle without changing its area, and then to fit those nicely into the unfolded cylinder label.
+
+02:28.780 --> 02:30.385
+More on that in a couple minutes.
+
+02:30.950 --> 02:37.500
+The more pressing question is, why on earth should the sphere be related to the cylinder in this way?
+
+02:38.300 --> 02:41.660
+The way I'm animating it is already suggestive of how this might work.
+
+02:42.380 --> 02:52.118
+The idea is to approximate the area of the sphere with many tiny rectangles covering it, and to show how if you project these rectangles directly outward,
+
+02:52.118 --> 03:01.793
+as if casting a shadow by little lights positioned on the z-axis, pointing parallel to the xy-plane, the projection of each rectangle onto the cylinder,
+
+03:01.793 --> 03:06.220
+surprisingly, ends up having the same area as the original rectangle.
+
+03:08.180 --> 03:14.060
+But why should that be?
+
+03:16.260 --> 03:18.620
+There are two competing effects at play here.
+
+03:18.960 --> 03:26.100
+For one of these rectangles, let's call the side along the latitude lines its width, and the side along the longitude lines its height.
+
+03:26.620 --> 03:32.600
+On the one hand, as the rectangle is projected outward, its width will get scaled up.
+
+03:35.040 --> 03:40.940
+For rectangles towards the poles, that length is scaled up quite a bit, since they're projected over a longer distance.
+
+03:42.840 --> 03:46.320
+But for those closer to the equator, the effect might be close to nothing.
+
+03:48.940 --> 03:58.960
+But on the other hand, because these rectangles are at a slant with respect to the z-direction, during this projection, the height of each rectangle will get scaled down.
+
+03:59.640 --> 04:02.480
+Think about holding some flat object and looking at its shadow.
+
+04:03.020 --> 04:07.980
+As you reorient that object, the shadow looks more or less squished for some angles.
+
+04:08.960 --> 04:15.280
+Take a look, those rectangles towards the poles are quite slanted this way, so their height will get squished down by a lot.
+
+04:15.760 --> 04:22.600
+For those closer to the equator, oriented somewhere closer to parallel to the z-axis, the effect is not as much.
+
+04:23.120 --> 04:29.120
+It will turn out that these two effects of stretching the width and squishing the height cancel each other out perfectly.
+
+04:30.860 --> 04:34.900
+Already, as a rough sketch, wouldn't you agree that this is a very pretty way of reasoning?
+
+04:35.560 --> 04:42.296
+Of course, the meat here comes from showing why these two competing effects cancel each other out, and in some ways the details fleshing
+
+04:42.296 --> 04:46.160
+this out are just as pretty as the zoomed out structure of the full argument.
+
+04:46.500 --> 04:48.000
+So let's dig in.
+
+04:48.660 --> 04:52.932
+Let me go ahead and cut away half of the sphere so that we can get a better look.
+
+04:53.120 --> 04:57.480
+For any mathematical problem solving, it never hurts to start by giving things names.
+
+04:58.060 --> 05:06.740
+So let's say that the radius of the sphere is r, and for one specific rectangle, let's call the distance between that rectangle and the z-axis d.
+
+05:08.200 --> 05:14.500
+You could rightfully complain that the distance d is a little ambiguous, depending on which point of that rectangle you're going from.
+
+05:14.680 --> 05:26.140
+But for tinier and tinier rectangles, that ambiguity will become negligible, and tinier and tinier is when this approximation with rectangles gets closer to the true surface area anyway.
+
+05:27.020 --> 05:31.800
+To choose an arbitrary standard, let's say that d is the distance from the bottom of the rectangle.
+
+05:32.720 --> 05:37.980
+To think about projecting this out to the cylinder, we'll picture two similar triangles.
+
+05:38.620 --> 05:47.180
+The first one shares its base with the base of the rectangle on the sphere, and has a tip at the same height but on the z-axis, a distance d away.
+
+05:48.260 --> 05:56.960
+The second triangle is a scaled-up version of this, scaled so that it just barely reaches the cylinder, meaning its long side now has a length R.
+
+05:57.800 --> 06:05.120
+So the ratio of their bases, which is how much our rectangle's width gets stretched out, is R divided by d.
+
+06:06.960 --> 06:07.898
+What about the height?
+
+06:08.200 --> 06:11.200
+How precisely does that get scaled down as we project?
+
+06:11.920 --> 06:14.500
+Again, let's slice a cross-section for a cleaner view.
+
+06:15.200 --> 06:19.360
+In fact, why don't we go ahead and completely focus our view to this two-dimensional cross-section.
+
+06:20.120 --> 06:31.000
+To think about the projection, let's make a little right triangle, like this, where what was the height of our spherical rectangle is the hypotenuse, and the projection is one of the legs.
+
+06:31.820 --> 06:42.800
+Pro tip, any time you're doing geometry with circles or spheres, keep in the forefront of your mind that anything tangent to the circle is perpendicular to the radius drawn to that point of tangency.
+
+06:43.580 --> 06:47.520
+It's crazy just how helpful that one little fact can be for making progress.
+
+06:48.460 --> 06:54.260
+In our case, once we draw that radial line, together with the distance d, we have another right triangle.
+
+06:55.140 --> 07:01.660
+And often in geometry, I like to imagine tweaking the parameters of a setup and imagining how the relevant shapes change.
+
+07:01.660 --> 07:05.500
+This helps to make guesses about what the relations might be.
+
+07:06.080 --> 07:13.760
+In this case, you might predict that the two triangles I've drawn are similar to each other, since their shapes seem to change in concert with each other.
+
+07:14.520 --> 07:18.160
+This is indeed true, but as always, don't take my word for it.
+
+07:18.460 --> 07:20.400
+See if you can justify this for yourself.
+
+07:21.200 --> 07:23.660
+Again, it never hurts to give more names to things.
+
+07:23.980 --> 07:27.780
+Maybe let's call this angle alpha, and this other one beta.
+
+07:27.780 --> 07:35.960
+Since this is a right triangle, we know that alpha plus beta plus 90 degrees must be 180 degrees.
+
+07:36.800 --> 07:41.660
+Now let's zoom in on our little triangle and see if we can figure out what its angles might be.
+
+07:42.200 --> 07:52.680
+Notice this 90 degree angle, which comes from the radius being perpendicular to the tangent, and how when it's combined with this beta here and some other little angle, it forms a straight line.
+
+07:53.280 --> 07:55.960
+So that other little angle must be alpha.
+
+07:56.520 --> 08:07.500
+This lets us fill out a few more values, which reveals that this little triangle also has angles alpha, beta, and 90 degrees, so it is indeed similar to the big one.
+
+08:09.474 --> 08:17.328
+Deep in the weeds like this, it's sometimes easy to forget why we're doing this.
+
+08:18.240 --> 08:29.140
+Remember, what we want to know is how much the height of the sphere rectangle gets squished down as we project it out, and that's the ratio of this little hypotenuse to the leg on the right side.
+
+08:29.140 --> 08:35.300
+By the similarity with the big triangle, the ratio of those two sides is again R divided by d.
+
+08:35.960 --> 08:45.480
+So indeed, as this rectangle gets projected outward, the effect of stretching out the width is perfectly cancelled out by how much that height is getting squished due to the slant.
+
+08:46.760 --> 08:52.260
+As a fun side note, you might notice that it looks like the projected rectangle is a 90 degree rotation of the original.
+
+08:52.800 --> 09:04.800
+This would not at all be true in general, but by a lovely coincidence, the way I'm parameterizing the sphere results in rectangles where the ratio of the width to the height starts out as d to r.
+
+09:05.500 --> 09:15.660
+So for this very specific case, rescaling the width by r over d, and rescaling the height by d over r, actually does have the effect of a 90 degree rotation.
+
+09:16.800 --> 09:24.558
+And this lends itself to a rather bizarre way to animate the relation, where instead of projecting each rectangular piece as if casting a shadow,
+
+09:24.558 --> 09:29.320
+you can rotate each one of them 90 degrees, and rearrange them all to make the cylinder.
+
+09:36.045 --> 09:44.000
+Now if you're really thinking critically, you might still not be satisfied that this shows us what the surface area of the sphere is,
+
+09:44.065 --> 09:48.000
+because all of these little rectangles only approximate the relevant areas.
+
+09:48.860 --> 09:55.580
+Well, the idea is that this approximation gets closer and closer to the true value for finer and finer coverings.
+
+09:56.020 --> 10:03.891
+And since for any specific covering, the sphere rectangles have the same area as the cylinder rectangles, whatever value each of these
+
+10:03.891 --> 10:08.120
+two series of approximations are approaching must actually be the same.
+
+10:09.000 --> 10:16.782
+I mean, as you get really aggressively philosophical about what we even mean by surface area, these sorts of rectangular approximations are not
+
+10:16.782 --> 10:25.000
+just aids in our problem-solving toolbox, they end up serving as a way to rigorously define the idea of area in the context of smooth curved surfaces.
+
+10:26.000 --> 10:29.760
+This kind of reasoning is essentially calculus, just without any of the jargon.
+
+10:30.360 --> 10:39.646
+In fact, I think neat geometric arguments like this, which require no background in calculus to understand, can serve as a great way to tee things up for new calculus students,
+
+10:39.646 --> 10:47.560
+so that they have the core ideas already in their head before seeing the definitions which make them precise, rather than going the other way around.
+
+10:49.140 --> 10:58.840
+Alright, so as I said before, if you're the kind of person who's just itching to see a direct connection to these four circles, one nice way to do that is to unwrap those circles into triangles.
+
+10:59.620 --> 11:06.000
+If this is something you haven't seen before, I go into much more detail about why this works in the first video of the calculus series.
+
+11:06.660 --> 11:12.960
+The basic idea is to relate thin concentric rings of the circle with horizontal slices of this triangle.
+
+11:13.660 --> 11:24.000
+Because the circumference of each such ring increases linearly in proportion to the radius, always 2 pi times that radius, when you unwrap them all and line them up like this,
+
+11:24.691 --> 11:33.200
+their ends will form a straight line, as opposed to some other curved shape, which gives us a triangle with base 2 pi r, and height r.
+
+11:34.260 --> 11:41.920
+And four of these unwrapped circles fit perfectly into our rectangle, which is in some sense an unwrapped version of the sphere's surface.
+
+11:43.300 --> 11:50.689
+Now that's pretty satisfying, but you might nevertheless be wondering if there's some way to relate this sphere directly to a circle with the same radius,
+
+11:50.689 --> 11:53.520
+rather than going through this intermediary of a cylinder.
+
+11:54.240 --> 12:02.440
+I do have proof for you to this effect, leveraging a little trigonometry, though I have to admit I still think the comparison to the cylinder wins out on raw elegance.
+
+12:03.280 --> 12:10.368
+Now I'm a big believer that the best way to really learn math is to do problems for yourself, which is a bit hypocritical coming from a channel
+
+12:10.368 --> 12:18.000
+essentially consisting of lectures, so I'm going to try something a little different here, and present the proof as a heavily-guided sequence of exercises.
+
+12:18.820 --> 12:26.203
+Yes, I know that's less fun, and it means you have to pull out some paper to do a little work, but I guarantee you will get more out of it this way.
+
+12:27.520 --> 12:39.396
+At a high level, the approach will be to cut the sphere into many thin rings parallel to the xy-plane, and compare the area of these rings to the area of their shadows on the xy-plane.
+
+12:40.081 --> 12:48.000
+All of the shadows of the rings from, say, the northern hemisphere, make up a circle with the same radius as the sphere, right?
+
+12:48.520 --> 12:55.000
+The main idea will be to show a correspondence between these ring shadows and every second ring on the sphere.
+
+12:55.680 --> 13:00.360
+Challenge mode here is to pause now and see if you can predict how that comparison might go.
+
+13:03.040 --> 13:10.680
+Let's label each one of these rings based on the angle theta between a line from the sphere's center to that ring, and the z-axis.
+
+13:11.600 --> 13:19.800
+So theta ranges from 0 at the north pole all the way up to 180 degrees at the south pole, which is to say from 0 to pi radians.
+
+13:20.440 --> 13:29.920
+And let's call the change in the angle from one ring to the next d-theta, which means the thickness of those rings will be the radius R times d-theta.
+
+13:31.960 --> 13:33.560
+All right, structured exercise time.
+
+13:34.000 --> 13:35.640
+We'll ease in with a warm-up.
+
+13:35.840 --> 13:43.100
+Question number one, what is the circumference of this ring, say, at the inner edge, in terms of R and theta?
+
+13:45.040 --> 13:52.372
+Once you have that, go ahead and multiply the answer by the thickness, R times d-theta, to get an approximation for the ring's area,
+
+13:52.372 --> 13:57.760
+an approximation that will get better and better as you chop up the sphere more and more finely.
+
+14:01.120 --> 14:10.400
+At this point, if you know your calculus, you could integrate, but our goal is not just to find the answer, it's to feel the connection between the sphere and its shadow.
+
+14:11.240 --> 14:21.920
+So question number two, what is the area of the shadow of one of these rings on the x-y plane, again expressed in terms of R, theta, and d-theta?
+
+14:22.380 --> 14:27.520
+For this one, it might be helpful to think back to that tiny little right triangle we were talking about earlier.
+
+14:32.360 --> 14:40.460
+Question number three, and this is really the heart of it, each one of these rings' shadows has precisely half the area of one of the rings on the sphere.
+
+14:41.060 --> 14:44.500
+It's not the one that's an angle theta straight above it, but another one.
+
+14:45.000 --> 14:46.580
+The question is, which one?
+
+14:47.140 --> 14:51.760
+As a hint, you might want to reference some trig identities for this one.
+
+14:57.420 --> 15:04.249
+Question number four, I said at the outset that there's a correspondence between all of the shadows from the northern hemisphere,
+
+15:04.249 --> 15:08.220
+which make up a circle with radius R, and every second ring on the sphere.
+
+15:08.960 --> 15:13.900
+Use your answer to the last question to spell out what exactly that correspondence is.
+
+15:19.080 --> 15:21.560
+And for question five, bring it on home.
+
+15:21.840 --> 15:30.720
+Why does this imply that the area of the circle is exactly one-fourth the surface area of the sphere, particularly as we consider thinner and thinner rings?
+
+15:31.620 --> 15:37.000
+If you want answers or hints, I'm quite sure that people in comments and on Reddit will have them waiting for you.
+
+15:38.160 --> 15:46.840
+And finally, I would be remiss not to make at least a brief mention of the fact that the surface area of a sphere is a very specific instance of a much more general fact.
+
+15:47.200 --> 15:56.192
+If you take any convex shape and look at the average area of all of its shadows, averaged over all possible orientations in 3D space,
+
+15:56.192 --> 16:01.000
+that average will be exactly one-fourth the surface area of your shape.
+
+16:02.800 --> 16:07.000
+As to why this is true, I'll have to leave those details for another day.
