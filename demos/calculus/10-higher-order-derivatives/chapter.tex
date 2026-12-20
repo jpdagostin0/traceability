@@ -3,6 +3,11 @@
 % github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes
 % and narration.vtt is the video's captions retimed onto it.
 % CC BY-NC-SA 4.0, see demos/LICENSE.
+%
+% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}),
+% so the reader scrolls it into view while the scene plays that section; an
+% anchor right after a \section heading shows in the heading. Figure times are
+% scene seconds, checked against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -13,134 +18,299 @@
 \begin{document}
 \maketitle
 
+\atsection{Next up: Taylor series}
+The next chapter, on Taylor series, leans constantly on derivatives of
+derivatives. This short chapter is a footnote that collects what is needed.
+
+\atsection{Second, third, fourth derivatives}
+If second, third and fourth derivatives are already familiar, you can go
+straight on to Chapter~11. So far the series has dealt only with the first
+derivative, so for completeness here is a quick look at the higher ones.
+
+\atsection{Mainly the second derivative}
+We concentrate on the second derivative and on two ways to picture it: as the
+bending of a graph and as the acceleration of a moving object. The third,
+fourth and later derivatives follow the same pattern one level further up.
+
 \section{The derivative of the derivative}\label{sec:second}
-Our example throughout is the cubic
+\atsection{The derivative as a slope}
+
+For a function $f(x)$, the derivative $f'(x)$ is the slope of the graph above
+the point $x$: a steep upward slope means a large derivative, a downward slope
+a negative one. Our example throughout is the cubic
 \begin{equation}\label{eq:f}
-  f(x) = 0.1\,x(x - 4)(x - 8) + 4 = 0.1x^3 - 1.2x^2 + 3.2x + 4 .
+  f(x) = 0.1\,x(x - 4)(x - 8) + 4 = 0.1x^3 - 1.2x^2 + 3.2x + 4 ,
 \end{equation}
-Its derivative is $f'(x) = 0.3x^2 - 2.4x + 3.2$. As the tangent line slides
-along the graph in the scene, its slope starts at $3.2$, falls to zero at the
-top of the hump ($x \approx 1.69$), keeps falling until $x = 4$, where the
-graph is steepest downhill with slope $-1.6$, and then rises again through
-zero at the bottom of the trough ($x \approx 6.31$). The slope is a function
-of $x$ in its own right, and its rate of change is the \emph{second
-derivative}:
+with derivative $f'(x) = 0.3x^2 - 2.4x + 3.2$. As the tangent line slides
+along the graph, its slope starts at $3.2$, falls to zero at the top of the
+hump ($x \approx 1.69$), keeps falling until $x = 4$, where the graph runs
+downhill most steeply with slope $-1.6$, and then rises again through zero at
+the bottom of the trough ($x \approx 6.31$).
+
+\atsection{The derivative of the derivative}
+The slope is itself a function of $x$, and it has its own rate of change.
+That rate is the \emph{second derivative}, the derivative of the derivative:
 \begin{equation}\label{eq:f2}
   f''(x) = \frac{d}{dx}\Bigl(\frac{df}{dx}\Bigr) = 0.6x - 2.4 .
 \end{equation}
+It says how the slope is changing.
 
-Where $f'' > 0$ the slope increases and the graph bends upward like a cup
-(concave up, as for $x > 4$); where $f'' < 0$ it bends downward like a cap
-(concave down, $x < 4$). At $x = 4$ the bending changes direction: an
-\emph{inflection point}. In Figure~\ref{fig:tangent} the tangent slides
-through the stretch where the graph curves upward: its slope is negative but
-increasing.
+\atsection{Curving up}
+The quickest way to read it off a graph is from the way the graph bends.
+Where the graph curves upwards, like a cup, the slope is increasing, so
+$f'' > 0$. For our cubic that is the stretch $x > 4$: on $4 < x < 8$ the slope
+is still negative but growing towards zero and beyond.
 
 \begin{figure}
   \centering
-  \pview[time=74, width=0.6]
-  \caption{The tangent to $f$ in the stretch $4 < x < 8$ (pink) where the
-    graph curves upward, so the slope increases and $f'' > 0$.}
+  \pview[time=74, width=0.8]
+  \caption{The tangent to $f$ in the stretch $4 < x < 8$ (pink), where the
+    graph curves upward: the slope increases and $f'' > 0$.}
   \label{fig:tangent}
 \end{figure}
 
-How strongly a graph bends is how large $f''$ is. The scene compares three
-graphs through the point $(4, 2)$: the narrow parabola $5(x - 4)^2 + 2$ has
-$f''(4) = 10$, the wide one $0.2(x - 4)^2 + 2$ has $f''(4) = 0.4$, and the
-line $(x - 4) + 2$, which does not bend at all, has $f''(4) = 0$. Its slope
-never changes.
+\atsection{Curving down}
+Where the graph curves downwards, like a cap, the slope is decreasing and
+$f'' < 0$: here, the stretch $x < 4$. At $x = 4$ the bending switches
+direction. A point like that, where $f''$ changes sign, is called an
+\emph{inflection point}.
 
-\section{Reading $d^2f/dx^2$}\label{sec:notation}
-Leibniz' notation for the second derivative,
-\begin{equation*}
-  \frac{d^2 f}{dx^2},
-\end{equation*}
-looks odd until we unpack it as a ratio of small quantities, in the spirit of
-the earlier chapters. Start at $x_0 = 6$ and take two successive steps of the
-same size $dx$. The first step raises $f$ by $df_1 = f(x_0 + dx) - f(x_0)$,
-the second by $df_2 = f(x_0 + 2dx) - f(x_0 + dx)$. If the slope did not
-change, the two rises would be equal. The difference
-\begin{equation}\label{eq:ddf}
-  d(df) = df_2 - df_1 = f(x_0 + 2\,dx) - 2f(x_0 + dx) + f(x_0)
-\end{equation}
-is the change in the change. Each rise is roughly proportional to
-$dx$, and so is the change of the slope between the two steps, so $d(df)$ is
-proportional to $dx^2$. The second derivative is the constant of
-proportionality:
+\pgproblem{sine-concavity}
 
-\begin{quote}
-\textbf{The second derivative as a ratio.}
-\[
-  f''(x) = \lim_{dx \to 0} \frac{f(x + 2\,dx) - 2f(x + dx) + f(x)}{dx^2},
-  \qquad \text{written} \qquad \frac{d^2 f}{dx^2} = \frac{d(df)}{(dx)^2}.
-\]
-\end{quote}
-
-The ``$d^2 f$'' on top abbreviates $d(df)$; the ``$dx^2$'' below means
-$(dx)^2$, not $d(x^2)$.
-
-\textbf{Example.} With $dx = 1$: $f(6) = 1.6$, $f(7) = 1.9$, $f(8) = 4$, so
-$df_1 = 0.3$, $df_2 = 2.1$ and $d(df)/dx^2 = 1.8$. With $dx = 0.12$,
-$d(df) = 0.0183$ and the ratio is $1.272$, close to $f''(6) = 1.2$. For this
-cubic the ratio is in fact exactly $f''(x_0 + dx) = 1.2 + 0.6\,dx$, so the
-error shrinks in proportion to $dx$. The scene takes the steps on the simpler
-graph of $x^2$, from $x = 2$ with $dx = 0.4$ (Figure~\ref{fig:steps}); for
-$x^2$ the change in the change is $2\,(dx)^2$ whatever $x$ and $dx$ are, so
-the ratio is exactly $2$, the second derivative of $x^2$.
+\atsection{A big second derivative at 4}
+The size of $f''$ measures how sharply the graph bends. Compare three graphs
+through the point $(4, 2)$. The narrow parabola $5(x - 4)^2 + 2$ has
+$f''(4) = 10$: its slope races from $-10$ at $x = 3$ to $+10$ at $x = 5$.
 
 \begin{figure}
   \centering
-  \pview[time=198, width=0.6]
+  \pview[time=99, width=0.8]
+  \caption{A narrow parabola through $(4, 2)$: its tangent slope increases
+    rapidly around $x = 4$, so the second derivative there is large.}
+  \label{fig:narrow}
+\end{figure}
+
+\atsection{A smaller second derivative}
+The wide parabola $0.2(x - 4)^2 + 2$ also bends upward at $x = 4$, so its
+second derivative is positive too, but only $f''(4) = 0.4$: over the same
+two units its slope only goes from $-0.4$ to $0.4$.
+
+\atsection{No curvature, zero}
+The line $(x - 4) + 2$ does not bend at all. Its slope is $1$ everywhere,
+never changing, so its second derivative is $0$.
+
+\pgproblem{cubic-inflection}
+
+\section{Reading $d^2f/dx^2$}\label{sec:notation}
+\atsection{Notation}
+
+How should the second derivative be written?
+
+\atsection{A small change to the derivative}
+One honest option is to follow the meaning: a small change in the derivative
+$df/dx$, divided by a small change in $x$,
+\begin{equation*}
+  \frac{d\bigl(\frac{df}{dx}\bigr)}{dx} .
+\end{equation*}
+
+\atsection{Both dx approach 0}
+As always with the letter $d$, the real object is the value this ratio
+approaches as the small changes, both $dx$'s here, go to $0$.
+
+\atsection{Abbreviated: d squared f over dx squared}
+That is clumsy to write, so it is abbreviated
+\begin{equation*}
+  \frac{d^2 f}{dx^2} ,
+\end{equation*}
+read ``d squared f, d x squared''.
+
+\atsection{How does one read that?}
+The abbreviation is not needed for the intuition, but it does have a sensible
+reading as a ratio of small quantities, in the spirit of the earlier
+chapters.
+
+\atsection{Two steps of size dx}
+Choose an input and take two successive steps to the right, each of size
+$dx$.
+
+\atsection{Big steps here, tiny in principle}
+The scene uses the graph of $x^2$, starting at $x = 2$ with $dx = 0.4$, so
+that the pieces are big enough to see; in principle $dx$ should be thought of
+as tiny.
+
+\atsection{df1 and df2}
+The first step changes the function by some amount $df_1 = f(x + dx) - f(x)$.
+The second step changes it by a similar but slightly different amount,
+$df_2 = f(x + 2\,dx) - f(x + dx)$. For $x^2$ from $x = 2$:
+$df_1 = 2.4^2 - 2^2 = 1.76$ and $df_2 = 2.8^2 - 2.4^2 = 2.08$.
+
+\atsection{The change in the change, ddf}
+The difference between the two changes, the change in how the function
+changes, is written $d(df)$, or $ddf$:
+\begin{equation}\label{eq:ddf}
+  d(df) = df_2 - df_1 = f(x + 2\,dx) - 2f(x + dx) + f(x) .
+\end{equation}
+In the example $d(df) = 2.08 - 1.76 = 0.32$.
+
+\begin{figure}
+  \centering
+  \pview[time=198, width=0.8]
   \caption{Two steps of size $dx = 0.4$ from $x = 2$ under $f(x) = x^2$. The
-    rises $df_1 = 1.76$ and $df_2 = 2.08$ differ by $d(df) = 0.32 = 2\,(dx)^2$.}
+    rises $df_1 = 1.76$ and $df_2 = 2.08$ differ by $d(df) = 0.32$.}
   \label{fig:steps}
 \end{figure}
 
-Nothing stops us from continuing. $f'''(x) = 0.6$ for our cubic, and every
-derivative after that is zero; a polynomial of degree $n$ has $n + 1$
-nonzero derivatives at most, counting itself. The next chapter uses exactly
-this to build polynomial approximations of other functions.
+\atsection{Proportional to dx squared}
+This second-order change is very small, typically proportional to
+$(dx)^2$. Each rise is roughly the slope times $dx$, and the slope itself
+changes by roughly $f''\,dx$ from one step to the next, so the two rises
+differ by about $f''\,dx \cdot dx$.
 
-\section{Position, velocity, acceleration}\label{sec:motion}
-The most familiar second derivative is acceleration. Let $s(t)$ be the
-distance a car has travelled along a track at time $t$. Then
+\atsection{dx = 0.01 gives about 0.0001}
+So with $dx = 0.01$ one expects $d(df)$ to be on the scale of
+$(0.01)^2 = 0.0001$, a hundred times smaller than $dx$ itself.
+
+\atsection{d(df) over (dx) squared}
+The second derivative is the size of that change in the change compared with
+$(dx)^2$; more precisely, the value their ratio approaches as $dx \to 0$:
+
+\begin{quote}
+\textbf{The second derivative as a ratio.}
 \begin{equation*}
-  v(t) = \frac{ds}{dt}, \qquad
-  a(t) = \frac{dv}{dt} = \frac{d^2 s}{dt^2}.
+  f''(x) = \lim_{dx \to 0}
+  \frac{f(x + 2\,dx) - 2f(x + dx) + f(x)}{dx^2} .
 \end{equation*}
-In the scene the car starts and stops at rest over ten seconds: with
-$u = t/10$, its distance is $s = 10\,(10u^3(1 - u)^2 + 5u^4(1 - u) + u^5)$, a
-smooth step from $0$ to $10$. Its velocity $v = 30u^2(1 - u)^2$ is a bump,
-rising to $1.875$ at $t = 5$ and falling back to zero, and its acceleration
-$a = 6u(1 - u)(1 - 2u)$ is positive for the first half of the trip, while the
-car speeds up, and negative for the second half, while it slows down
-(Figure~\ref{fig:motion}). For the cubic~\eqref{eq:f} as a position the same
-reading works: the point sets off at $3.2$ units per second, slows while
-$f'' < 0$, turns back at $t \approx 1.69$, is fastest backwards at the
-inflection point $t = 4$, and turns forward again at $t \approx 6.31$.
+\end{quote}
+For $x^2$ the change in the change is $2\,(dx)^2$ whatever $x$ and $dx$ are,
+so the ratio is exactly $2$, in the example $0.32/0.16$. That is the second
+derivative of $x^2$.
+
+\atsection{No parentheses on the bottom}
+The letter $d$ is not a number multiplying $f$, but for compactness $d(df)$ is
+written $d^2 f$, and $(dx)^2$ is written $dx^2$ without the parentheses. The
+bottom means the square of $dx$, not a small change in $x^2$.
+
+\begin{exercise}
+For $f(x) = x^3$, compute the change in the change
+$d(df) = f(x + 2\,dx) - 2f(x + dx) + f(x)$ exactly, divide it by $(dx)^2$, and
+let $dx \to 0$. Does the result agree with differentiating $x^3$ twice?
+\begin{hint}
+Expand $(x + 2\,dx)^3$ and $(x + dx)^3$; most terms cancel.
+\end{hint}
+\begin{solution}
+$d(df) = 6x\,(dx)^2 + 6\,(dx)^3$, so $d(df)/(dx)^2 = 6x + 6\,dx \to 6x$. That
+matches $\frac{d}{dx}(3x^2) = 6x$. The leftover $6\,dx$ is the error of using
+finite steps, and it vanishes with $dx$.
+\end{solution}
+\end{exercise}
 
 \begin{figure}
   \centering
-  \pview[time=298, width=0.6]
+  \pview[time=234, width=0.8]
+  \caption{The notation unpacked: $d^2f/dx^2$ is the change in the change,
+    $d(df)$, over the square of the step, $(dx)^2$.}
+  \label{fig:notation}
+\end{figure}
+
+\textbf{Worked example.} Take the cubic \eqref{eq:f} at $x = 6$, where
+$f''(6) = 1.2$. With $dx = 1$: $f(6) = 1.6$, $f(7) = 1.9$, $f(8) = 4$, so
+$df_1 = 0.3$, $df_2 = 2.1$ and $d(df)/dx^2 = 1.8$. With $dx = 0.1$:
+$f(6.1) = 1.5661$ and $f(6.2) = 1.5448$, so $df_1 = -0.0339$,
+$df_2 = -0.0213$, $d(df) = 0.0126$ and the ratio is $0.0126/0.01 = 1.26$.
+Both rises are negative (the graph is still going down) but the second is
+less negative: the slope is increasing. For this cubic the ratio is exactly
+$f''(x + dx) = 1.2 + 0.6\,dx$, so the error shrinks in proportion to $dx$.
+
+\pgproblem{second-difference}
+
+\atsection{Footnote: the exterior derivative}
+A side remark: there is a part of mathematics where this $d$ does get a
+meaning of its own, the \emph{exterior derivative} of differential geometry.
+It is a different idea from the intuitions of this series, and nothing here
+depends on it.
+
+\section{Position, velocity, acceleration}\label{sec:motion}
+\atsection{The second derivative as acceleration}
+
+The most physical reading of the second derivative is acceleration.
+
+\atsection{Distance traveled against time}
+Take motion along a line and let $s(t)$ be the distance travelled after $t$
+seconds. In the scene a car starts at rest and stops at rest ten seconds
+later; with $u = t/10$ its distance is
+\begin{equation*}
+  s(t) = 10\bigl(10u^3(1 - u)^2 + 5u^4(1 - u) + u^5\bigr),
+\end{equation*}
+a smooth climb from $0$ to $10$.
+
+\atsection{Velocity}
+Its derivative is the velocity, $v = ds/dt = 30u^2(1 - u)^2$, a bump that
+rises from zero to a maximum of $30/16 = 1.875$ at $t = 5$ and falls back to
+zero.
+
+\atsection{Acceleration}
+The second derivative of position is the rate of change of velocity, the
+\emph{acceleration}:
+\begin{equation*}
+  a(t) = \frac{dv}{dt} = \frac{d^2 s}{dt^2} = 6u(1 - u)(1 - 2u) .
+\end{equation*}
+
+\atsection{Speeding up}
+It is positive for the first half of the trip, while the car speeds up. That
+is the push you feel into the back of the seat, or more precisely the seat
+pushing you forward.
+
+\atsection{Slowing down}
+It is negative for the second half, while the car slows down: a negative
+acceleration is braking.
+
+\begin{figure}
+  \centering
+  \pview[time=298, width=0.8]
   \caption{The car's acceleration: positive (green) over the first half of
     the trip, while it speeds up, negative (red) over the second half, while
     it slows down.}
   \label{fig:motion}
 \end{figure}
 
-Several things can be read off the stacks at a glance. The zeros of $v$ are
-the turning points of $s$. The zero of $a$ is the inflection point of $s$
-and the extremum of $v$. And the sign of $a$ is the concavity of $s$: a
-positive acceleration bends the position graph upward. Acceleration is what
-you feel in a car: constant velocity, however large, is undetectable from
-inside, but a change of velocity presses you into your seat. The third
-derivative, the rate of change of acceleration, is called \emph{jerk}, a fair
-description of what a sudden change of acceleration feels like.
+The three stacked graphs can be read against each other. The zeros of $v$ are
+the turning points of $s$; the zero of $a$, at $t = 5$, is the inflection
+point of $s$ and the maximum of $v$; and the sign of $a$ is the concavity of
+$s$. Acceleration is what you actually feel in a car: constant velocity,
+however large, is undetectable from inside, but a change of velocity presses
+you into the seat.
 
-\section*{Exercises}
-\pgproblem{cubic-inflection}
-\pgproblem{sine-concavity}
 \pgproblem{thrown-ball}
-\pgproblem{second-difference}
+
+\atsection{Jerk}
+The third derivative, the rate of change of acceleration, is called
+\emph{jerk}, and that is its real name. A non-zero jerk means the strength of
+the acceleration is changing, which is exactly what a jolt feels like. For
+our car, $\frac{d^3 s}{dt^3} = 0.6\,(1 - 6u + 6u^2)$, positive at the start,
+when the acceleration is building up, and negative around the middle of the
+trip.
+
+\begin{exercise}
+For the cubic \eqref{eq:f}, find $f'''(x)$ and all higher derivatives. How
+many of the derivatives $f, f', f'', \ldots$ are not identically zero, and
+how does that generalise to a polynomial of degree $n$?
+\begin{hint}
+Each derivative lowers the degree of a polynomial by one.
+\end{hint}
+\begin{solution}
+$f'''(x) = 0.6$ and $f^{(4)} = f^{(5)} = \cdots = 0$. Four of them, $f$, $f'$,
+$f''$, $f'''$, are not zero. A polynomial of degree $n$ has at most $n + 1$
+derivatives (counting itself) that are not identically zero; the $n$-th
+derivative is the constant $n!$ times its leading coefficient.
+\end{solution}
+\end{exercise}
+
+\section{What comes next}\label{sec:next}
+\atsection{Next: Taylor series}
+
+One of the main uses of higher derivatives is approximating functions:
+knowing $f$, $f'$, $f''$, $f'''$, \ldots{} at a single point turns out to
+pin down a polynomial that imitates $f$ near that point. That is the subject
+of the next chapter.
 
 \end{document}
