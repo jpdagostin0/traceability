@@ -168,6 +168,21 @@ const MODULES: &[(&str, &str, &str)] = &[
         "manim/blob.lua",
         include_str!("../../lua/manim/blob.lua"),
     ),
+    (
+        "manim.vector_field",
+        "manim/vector_field.lua",
+        include_str!("../../lua/manim/vector_field.lua"),
+    ),
+    (
+        "manim.phase_flow",
+        "manim/phase_flow.lua",
+        include_str!("../../lua/manim/phase_flow.lua"),
+    ),
+    (
+        "manim.stream_lines",
+        "manim/stream_lines.lua",
+        include_str!("../../lua/manim/stream_lines.lua"),
+    ),
 ];
 
 /// The path and source of built-in module `name`.

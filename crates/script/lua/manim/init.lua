@@ -21,6 +21,7 @@ for _, part in ipairs({
   'three_d', 'graph', 'animation', 'draw', 'scene', 'zoomed', 'vector_scene', 'transformation',
   'creatures', 'graph_scene', 'bubbles', 'props', 'frame', 'layout', 'clock', 'speedometer', 'solids',
   'show_creation_then_destruction', 'title', 'teacher_holds_up', 'det_text', 'blob',
+  'vector_field', 'phase_flow', 'stream_lines',
 }) do
   require('manim.' .. part)
 end
