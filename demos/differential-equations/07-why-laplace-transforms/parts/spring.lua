@@ -8,53 +8,24 @@ local m = require 'manim'
 
 local S = {}
 
---- x'' = -k x - mu x' + F_0 cos(omega t), m = 1, integrated with RK4 at
---- `dt` up to `t_max`; returns x(t) (linear between samples).
+--- x'' = -k x - mu x' + F_0 cos(omega t) (`m.spring_motion`, m = 1) from
+--- `x0`, `v0`, held at its value at `t_max`; returns x(t).
 function S.solve(cfg)
-  local k, mu, F_0, omega = cfg.k or 3, cfg.mu or 0.1, cfg.F_0 or 1, cfg.omega or 2
-  local dt, t_max = cfg.dt or 1 / 120, cfg.t_max or 40
-  local function force(t, x, v) return -k * x - mu * v + F_0 * math.cos(omega * t) end
-  local xs = { cfg.x0 or 0 }
-  local x, v = cfg.x0 or 0, cfg.v0 or 0
-  local n = math.ceil(t_max / dt)
-  for i = 1, n do
-    local t = (i - 1) * dt
-    local k1x, k1v = v, force(t, x, v)
-    local k2x, k2v = v + dt / 2 * k1v, force(t + dt / 2, x + dt / 2 * k1x, v + dt / 2 * k1v)
-    local k3x, k3v = v + dt / 2 * k2v, force(t + dt / 2, x + dt / 2 * k2x, v + dt / 2 * k2v)
-    local k4x, k4v = v + dt * k3v, force(t + dt, x + dt * k3x, v + dt * k3v)
-    x = x + dt / 6 * (k1x + 2 * k2x + 2 * k3x + k4x)
-    v = v + dt / 6 * (k1v + 2 * k2v + 2 * k3v + k4v)
-    xs[i + 1] = x
-  end
+  local F_0, omega, t_max = cfg.F_0 or 1, cfg.omega or 2, cfg.t_max or 40
+  local motion = m.spring_motion({ k = cfg.k or 3, mu = cfg.mu or 0.1, x0 = cfg.x0, v0 = cfg.v0, dt = cfg.dt,
+    force = function(t) return F_0 * math.cos(omega * t) end })
   return function(t)
-    local f = math.max(0, math.min(t, t_max)) / dt
-    local i = math.floor(f)
-    local a, b = xs[i + 1] or x, xs[i + 2] or x
-    return a + (b - a) * (f - i)
+    return (motion(math.min(t, t_max)))
   end
 end
 
---- The spring and mass with the mass `x` right of `equilibrium` (ORIGIN).
+--- The spring and mass (`m.SpringMassSystem`) with the mass `x` right of
+--- `equilibrium` (ORIGIN).
 function S.spring_mass(x, opts)
   opts = opts or {}
-  local eq = opts.equilibrium or { 0, 0, 0 }
-  local length, mass_width = opts.equilibrium_length or 7, opts.mass_width or 1
-  local fixed_x = eq[1] - (length - 0.5 * mass_width)
-  local mass_center = eq[1] + x
-  local spring_end = mass_center - mass_width / 2 + 0.1
-  local radius, curls = opts.spring_radius or 0.25, opts.n_spring_curls or 8
-  local pts = {}
-  local n = curls * 16
-  for i = 0, n do
-    local u = i / n
-    pts[#pts + 1] = { fixed_x + (spring_end - fixed_x) * u, eq[2] - radius * math.sin(2 * math.pi * curls * u), 0 }
-  end
-  local spring = m.VMobject(pts, { color = m.GREY_B, stroke_width = 2 })
-  local mass = m.Square({ side_length = mass_width, fill_color = opts.mass_color or m.BLUE_E, fill_opacity = 1,
-    stroke_color = m.WHITE, stroke_width = 1 }):move_to({ mass_center, eq[2], 0 })
-  local label = m.Tex(opts.mass_label or 'm', { font_size = 36 }):move_to(mass:get_center())
-  return m.VGroup(spring, mass, label)
+  return m.SpringMassSystem({ x0 = x, equilibrium_position = opts.equilibrium, equilibrium_length = opts.equilibrium_length,
+    mass_width = opts.mass_width, spring_radius = opts.spring_radius, n_spring_curls = opts.n_spring_curls,
+    mass_color = opts.mass_color, mass_label = opts.mass_label })
 end
 
 --- The wind: arrows on a grid, all `force * RIGHT` (TimeVaryingVectorField).

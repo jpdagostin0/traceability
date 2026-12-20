@@ -1,5 +1,5 @@
--- get_complex_graph (integration.py): |f(s)| as a surface over an s-plane,
--- coloured by the phase of f(s), with a faint mesh.
+-- The s-plane, complex arithmetic and the library's get_complex_graph
+-- (integration.py) as this chapter calls them.
 --
 -- Adapted from 3Blue1Brown's "Why Laplace transforms are so useful"
 -- (_2025/laplace/integration.py of github.com/3b1b/videos).
@@ -21,17 +21,6 @@ function G.abs(a) return math.sqrt(a[1] * a[1] + a[2] * a[2]) end
 function G.exp(a)
   local r = math.exp(a[1])
   return { r * math.cos(a[2]), r * math.sin(a[2]) }
-end
-
---- z_to_color: hue from the phase, saturation 0.5, lightness 0.5.
-function G.phase_rgb(z, sat, lum)
-  sat, lum = sat or 0.5, lum or 0.5
-  local h = (math.atan2(z[2], z[1]) / (2 * math.pi)) % 1
-  local function f(n)
-    local k = (n + h * 12) % 12
-    return lum - sat * math.min(lum, 1 - lum) * math.max(-1, math.min(k - 3, 9 - k, 1))
-  end
-  return { f(0), f(8), f(4) }
 end
 
 --- An s-plane (manim's ComplexPlane with coordinate labels): `plane.n2p`.
@@ -69,25 +58,26 @@ function G.s_plane(opts)
   return group
 end
 
---- The graph of `func({ re, im })` over `s_plane`: Group(surface, mesh).
---- Heights are capped smoothly at `cap` so poles stay spikes.
+--- The graph of `func({ re, im })` over `s_plane` (`m.get_complex_graph`):
+--- Group(surface, mesh), heights capped softly at `cap`.
 function G.complex_graph(s_plane, func, opts)
   opts = opts or {}
-  local xr, yr = s_plane.x_range, s_plane.y_range
-  local unit = s_plane.unit
-  local cap = opts.cap or 6
-  local res = opts.resolution or 61
-  local o = s_plane.n2p({ 0, 0 })
-  local function height(z)
-    local a = unit * G.abs(func(z)) * (opts.scale or 1)
-    return cap * (1 - math.exp(-a / cap))
-  end
-  local surface = m.Surface(function(u, v)
-    return { o[1] + u * unit, o[2] + v * unit, height({ u, v }) }
-  end, { u_range = { opts.min_real or xr[1], xr[2] }, v_range = { yr[1], yr[2] },
-    resolution = { res, res }, color = m.BLUE_D, opacity = opts.opacity or 0.7 })
-  surface:set_color_by_function(function(p)
-    return G.phase_rgb(func({ (p[1] - o[1]) / unit, (p[2] - o[2]) / unit }))
+  local graph = m.get_complex_graph(s_plane.plane, function(x, y)
+    local z = func({ x, y })
+    return z[1], z[2]
+  end, { min_real = opts.min_real, resolution = opts.resolution or 61, opacity = opts.opacity,
+    mesh_resolution = opts.mesh ~= false and (opts.mesh_resolution or 31), max_height = opts.cap or 6,
+    z_scale = opts.scale })
+  graph.surface = graph.graph
+  return graph
+end
+
+--- A glowing dot (manimgl's GlowDot), yellow by default.
+function G.glow_dot(point, color)
+  return m.GlowDot(point, { color = color or m.YELLOW })
+end
+
+return G.phase_rgb(func({ (p[1] - o[1]) / unit, (p[2] - o[2]) / unit }))
   end)
   local graph = m.Group(surface)
   if opts.mesh ~= false then
