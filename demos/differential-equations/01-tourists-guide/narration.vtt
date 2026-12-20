@@ -158,3 +158,51 @@ If you were to go and measure an actual pendulum, what you'd find is that as you
 
 06:47.318 --> 06:54.845
 And when you pull it out really far, this value of theta plotted versus time doesn't even look like a sine wave anymore.
+
+06:59.410 --> 07:03.690
+To understand what's really going on, first things first, let's set up the differential equation.
+
+07:04.270 --> 07:12.790
+We'll measure the position of the pendulum's weight as a distance x along this arc, and if the angle theta we care about is measured in radians,
+
+07:12.790 --> 07:17.050
+we can write x as l times theta, where l is the length of the pendulum.
+
+07:17.850 --> 07:28.930
+As usual, gravity pulls down with an acceleration of g, but because the pendulum constrains the motion of this mass, we have to look at the component of this acceleration in the direction of motion.
+
+07:29.728 --> 07:37.024
+A little geometry exercise for you is to show that this little angle here is the same as theta.
+
+07:41.510 --> 07:50.970
+So the component of gravity in the direction of motion opposite this angle will be negative g times sine of theta.
+
+07:52.630 --> 07:58.590
+Here we're considering theta to be positive when the pendulum is swung to the right, and negative when it's swung to the left.
+
+07:59.150 --> 08:05.590
+This minus sign in the acceleration indicates that it's always pointed in the opposite direction from displacement.
+
+08:06.950 --> 08:13.150
+So what we have is that the second derivative of x, the acceleration, is negative g times sine of theta.
+
+08:14.050 --> 08:18.010
+As always, it's nice to do a quick gut check that our formula makes physical sense.
+
+08:18.610 --> 08:24.350
+When theta is zero, sine of zero is zero, so there's no acceleration in the direction of movement.
+
+08:24.830 --> 08:31.150
+When theta is 90 degrees, sine of theta is 1, so the acceleration is the same as it would be for freefall.
+
+08:31.810 --> 08:33.010
+Alright, that checks out.
+
+08:33.650 --> 08:42.050
+And because x is L times theta, that means the second derivative of theta is negative g over L times sine of theta.
+
+08:42.830 --> 08:49.970
+To be a little more realistic, let's add in a term to account for the air resistance, which maybe we model as being proportional to the velocity.
+
+08:50.550 --> 09:00.830
+We'll write this as negative mu times theta dot, where mu is some constant that encapsulates all the air resistance and friction and such that determines how quickly the pendulum loses energy.

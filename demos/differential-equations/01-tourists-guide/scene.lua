@@ -16,12 +16,12 @@ local scene = m.Scene({ title = "Differential equations, a tourist's guide", fit
 for _, part in ipairs({
   '00-strogatz-quote', '01-tour-of-differential-equations', '02-when-change-is-easier',
   '03-ode-vs-pde-in-frames', '04-show-gravity-acceleration', '05-simple-projectile-equation',
-  '06-universal-gravity', '07-define-ode', '08-introduce-pendulum',
+  '06-universal-gravity', '07-define-ode', '08-introduce-pendulum', '09-analyze-pendulum-force',
 }) do
   require('parts.' .. part)(scene)
 end
 
 -- Partial port: the video continues past here.
-scene:sync(414)
+scene:sync(535)
 
 scene:install()
