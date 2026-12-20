@@ -2,6 +2,11 @@
 % _2019/diffyq/part3/ of github.com/3b1b/videos). The scene (parts/) is a
 % port of the video's scenes and narration.vtt is the video's captions
 % retimed onto it. CC BY-NC-SA 4.0, see demos/LICENSE.
+%
+% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}),
+% so the reader scrolls it into view while the scene plays that section; an
+% anchor right after a \section heading shows in the heading. Figure times are
+% scene seconds, checked against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
 \usepackage{amssymb}
@@ -13,222 +18,529 @@
 \begin{document}
 \maketitle
 
-\section{What a solution has to satisfy}\label{sec:constraints}
-Put the rod along $[0, L]$. A solution is a function $T(x, t)$ that meets
-three separate demands.
-\begin{enumerate}
-  \item \emph{The PDE.} For $0 < x < L$ and $t > 0$,
-  \begin{equation}\label{eq:heat}
-    \frac{\partial T}{\partial t} = \alpha\,\frac{\partial^2 T}{\partial x^2},
-  \end{equation}
-  where the diffusivity $\alpha > 0$ is a property of the material.
-  \item \emph{The boundary condition.} What happens at the ends. We take
-  the ends to be insulated, which Section~\ref{sec:boundary} turns into
-  $T_x(0, t) = T_x(L, t) = 0$.
-  \item \emph{The initial condition.} A given starting profile
-  $T(x, 0) = f(x)$.
-\end{enumerate}
-The PDE alone has far too many solutions; the boundary and initial
-conditions together pick out one. The strategy is to find many solutions
-of the first two conditions that are easy to write down, and then to build
-the third out of them.
+\atsection{Last chapter}
+Chapter~2 built the heat equation for a rod: the temperature $T(x, t)$ at
+position $x$ and time $t$ changes in time at a rate proportional to its
+second derivative in space,
+\begin{equation}\label{eq:heat}
+  \frac{\partial T}{\partial t}(x, t) = \alpha\,\frac{\partial^2 T}{\partial
+  x^2}(x, t),
+\end{equation}
+with a diffusivity $\alpha > 0$ that depends on the material. Where the
+profile curves, it changes. This chapter is about solving that equation.
 
-\section{Waves that keep their shape}\label{sec:waves}
-The equation says that a point warms or cools at a rate proportional to the
-curvature of the graph there. Most profiles change shape as they evolve,
-because curvature and height are unrelated. A cosine is the exception: for
-$T = \cos(kx)$,
-\[
-  \frac{\partial^2}{\partial x^2}\cos(kx) = -k^2 \cos(kx),
-\]
-so the curvature at every point is the height times $-k^2$. Every point
-therefore falls towards zero at a rate proportional to its own height, with
-the same factor everywhere, and the graph shrinks without changing shape.
-The red arrows in Figure~\ref{fig:waves} show the second derivative along
-the wave $\sin x$: everywhere it is minus the height.
+\section{What a solution must satisfy}\label{sec:constraints}
+\atsection{Three constraints}
 
-To make this exact, look for a solution $T(x, t) = A(t)\cos(kx)$.
-Substituting into \eqref{eq:heat} gives $A'(t)\cos(kx) = -\alpha k^2 A(t)
-\cos(kx)$, an ordinary differential equation for the amplitude,
-\[
-  A'(t) = -\alpha k^2 A(t), \qquad A(t) = A(0)\,e^{-\alpha k^2 t}.
-\]
-This is the equation of exponential decay, the same one that governs a
-radioactive sample or, with the sign flipped, money growing at a fixed
-interest rate: the rate of change is proportional to the amount present.
+``Solving the equation'' undersells the task. The PDE is only one of
+three conditions that a temperature function must meet to describe real heat
+flow in a rod of length $L$.
 
-\begin{quote}
-\textbf{Proposition.} For every $k$, the functions
-$\cos(kx)\,e^{-\alpha k^2 t}$ and $\sin(kx)\,e^{-\alpha k^2 t}$ solve
-the heat equation \eqref{eq:heat}.
-\end{quote}
+\atsection{Boundary condition}
+It must obey a \emph{boundary condition}, a rule about what happens at the
+ends of the rod, discussed in detail below.
 
-The decay rate $\alpha k^2$ grows with the \emph{square} of the
-frequency. Doubling the frequency makes the wave fade four times as fast,
-tripling it nine times as fast; the scene shows frequencies one and two
-side by side on the same clock. Physically, a rapidly wiggling temperature puts hot and cold
-spots close together, so heat has only a short way to go.
-
-\textbf{Worked example.} Copper has $\alpha \approx 1.11 \times 10^{-4}\
-\mathrm{m^2/s}$. On a rod of length $L = 1\ \mathrm{m}$, the wave
-$\cos(\pi x / L)$ decays at the rate
-$\alpha \pi^2 / L^2 \approx 1.10 \times 10^{-3}\ \mathrm{s^{-1}}$, so its
-half-life is $\ln 2 / (1.10 \times 10^{-3}) \approx 633\ \mathrm{s}$,
-about $10.5$ minutes. The wave $\cos(2\pi x / L)$ has half-life
-$633 / 4 \approx 158\ \mathrm{s}$ and $\cos(3 \pi x / L)$ about
-$70\ \mathrm{s}$.
+\atsection{Initial condition}
+And it must match an \emph{initial condition}: the profile at $t = 0$ is
+given, $T(x, 0) = f(x)$, and we do not get to choose it.
 
 \begin{figure}
   \centering
-  \pview[time=222, width=0.85]
-  \caption{The starting temperature $T(x, 0) = \sin x$ on $[0, 2\pi]$. The
-    dashed curve is its second derivative $-\sin x$ and the red arrows point
-    from the graph towards it: the curvature is minus the height.}
-  \label{fig:waves}
+  \pview[time=55, width=0.8]
+  \caption{The three constraints on a solution: the heat equation itself, a
+    boundary condition at the ends of the rod, and an initial condition at
+    time zero.}
+  \label{fig:constraints}
 \end{figure}
+
+\atsection{An ocean of solutions}
+The extra conditions are where the difficulty lies. A vast ocean of functions
+satisfy the PDE alone, and a large part of that ocean satisfies the boundary
+condition too. Fourier, who solved this problem in 1822, found a way to steer
+through that ocean, adjusting the right parameters to pick out the one
+solution that fits any given starting profile.
+
+\section{Fourier's three observations}\label{sec:plan}
+\atsection{Three main observations}
+
+His solution rests on three observations. First, certain sine waves are
+very simple solutions of the equation.
+
+\atsection{Observation 2}
+Second, the sum of solutions is again a solution.
+
+\atsection{Observation 3}
+Third, almost any function can be written as a sum of sine waves.
+
+\atsection{Fourier series}
+The third is the surprising one. Mathematicians can construct pathological
+exceptions, but essentially every profile met in practice, including ones
+with jumps, is a sum of sine waves, possibly infinitely many: its
+\emph{Fourier series}. Why would anyone want to break a function into sine
+waves? Because in many problems sine waves are easier to handle than anything
+else, and the heat equation shows why very clearly.
+
+\begin{figure}
+  \centering
+  \pview[time=132, width=0.8]
+  \caption{The third observation in action: the step on $0 \le x \le 1$
+    ($1$, then $-1$, with the value $0$ at the jump) as an infinite sum of
+    the cosines $\cos(\pi x)$, $\cos(3\pi x)/3$, $\cos(5\pi x)/5$, \dots{}
+    with alternating signs.}
+  \label{fig:fourier}
+\end{figure}
+
+\atsection{A cosine solution}
+For a single wave the second derivative is clean, so solving the heat
+equation for it is easy.
+
+\atsection{Adding solutions}
+Solutions add, so solving for each wave of a sum solves for the sum.
+
+\begin{figure}
+  \centering
+  \pview[time=144, width=0.8]
+  \caption{Two solutions of the heat equation, drawn as surfaces over $(x, t)$, and their sum, which is again a solution.}
+  \label{fig:add}
+\end{figure}
+
+\atsection{Breaking down a function}
+Put together: break the starting profile into waves, solve for each, and add
+the results. That is a recipe for any initial profile. The rest of this
+chapter works out the first step and the boundary condition; Chapter~4
+handles the breaking down.
+
+\section{Why sine waves are special}\label{sec:sine}
+\atsection{What is so special about sine?}
+
+Why do sine waves cooperate with the heat equation? To avoid constants, start
+with the simplest case: at $t = 0$ the temperature is $T(x, 0) = \sin x$.
+
+\atsection{But that would never happen}
+A rod whose temperature happens to be exactly $\sin x$ (around whatever
+temperature we call zero) is absurd as physics. But idealised examples, even
+unrealistic ones, are often the right first step towards the general case.
+
+\atsection{How much the sine curve curves}
+The right-hand side of \eqref{eq:heat} asks how much the profile curves.
+
+\atsection{Derivatives of sine}
+The derivative of $\sin x$ is $\cos x$, and the derivative of that is $-\sin
+x$.
+
+\atsection{Curvature matches height}
+So the curvature at each point is equal and opposite to the height there:
+$\partial^2 T/\partial x^2 = -T$.
+
+\atsection{At time zero}
+At $t = 0$, then, every point changes temperature at a rate proportional to
+its own temperature, $\partial T/\partial t = -\alpha T$, with the same
+constant everywhere.
+
+\begin{figure}
+  \centering
+  \pview[time=233, width=0.8]
+  \caption{The profile $T(x, 0) = \sin x$ with red arrows from the graph to its second derivative $-\sin x$: at time zero each point changes at $-\alpha$ times its own height.}
+  \label{fig:curvature}
+\end{figure}
+
+\atsection{One time step after another}
+After a tiny time step, every point has shrunk by the same factor, so the
+profile is still a sine curve, only smaller, and the same reasoning applies
+again for the next step. In the limit of infinitely small steps, the sine
+wave keeps its shape for all time and only its size changes: $T(x, t) =
+A(t)\sin x$. Most profiles change shape as they evolve, because curvature and
+height have nothing to do with each other. Sine waves are the exception.
+
+\atsection{Exponential decay}
+A quantity whose rate of change is proportional to itself means an
+exponential.
+
+\atsection{A refresher on e}
+Recall what makes $e$ special:
+
+\atsection{The derivative of an exponential}
+\[
+  \frac{d}{dt} e^{ct} = c\,e^{ct},
+\]
+so $A(t) = A(0)e^{ct}$ is the solution of $A' = cA$.
+
+\atsection{Investment growth}
+If an investment grows at $0.05$ times its value per year, its value is the
+initial amount times $e^{0.05 t}$; it doubles every $\ln 2/0.05 \approx 13.9$
+years, and in $60$ years grows by a factor $e^{3} \approx 20$.
+
+\begin{figure}
+  \centering
+  \pview[time=308, width=0.8]
+  \caption{Money growing at $0.05$ times its value: $\frac{d}{dt}M(t) = 0.05\,M(t)$, so $M(t) = M_0 e^{0.05 t}$, an exponential curve.}
+  \label{fig:invest}
+\end{figure}
+
+\atsection{Carbon-14 decay}
+If the number of carbon-14 atoms in an old bone changes at a negative
+constant times itself, the count is the initial count times $e^{-kt}$. For
+carbon-14 the half-life is about $5730$ years, so $k = \ln 2 / 5730 \approx
+1.21 \times 10^{-4}$ per year.
+
+\atsection{A sine wave scaled by an exponential}
+For the sine wave, the rate is $-\alpha$ times the temperature, so the
+natural guess is
+\begin{equation}\label{eq:sinexp}
+  T(x, t) = \sin(x)\,e^{-\alpha t}.
+\end{equation}
+
+\begin{figure}
+  \centering
+  \pview[time=342, width=0.8]
+  \caption{The proposed solution $\sin(x)e^{-\alpha t}$ as a surface over
+    $(x, t)$: a sine wave in space that decays exponentially in time.}
+  \label{fig:sinexp}
+\end{figure}
+
+\section{Checking the guess}\label{sec:check}
+\atsection{Checking the partial derivatives}
+
+Check it against \eqref{eq:heat}.
+
+\atsection{The proposed solution}
+The candidate is $T = \sin(x)\,e^{-\alpha t}$.
+
+\atsection{Two derivatives in x}
+For derivatives in $x$, the factor $e^{-\alpha t}$ contains no $x$,
+
+\atsection{The exponential comes along}
+so it rides along like any constant: $\partial T/\partial x = \cos(x)\,
+e^{-\alpha t}$.
+
+\atsection{Second derivative in x}
+Again: $\partial^2 T/\partial x^2 = -\sin(x)\,e^{-\alpha t}$.
+
+\atsection{The derivative in t}
+For the derivative in $t$, $\sin x$ is the constant,
+
+\atsection{Minus alpha comes down}
+and $\partial T/\partial t = -\alpha\,e^{-\alpha t}\sin x$.
+
+\atsection{It solves the equation}
+That is $\alpha$ times the second $x$-derivative, so \eqref{eq:sinexp}
+satisfies the heat equation.
+
+\begin{figure}
+  \centering
+  \pview[time=394, width=0.8]
+  \caption{Both sides checked: the derivative in $t$ and $\alpha$ times the second derivative in $x$ are both $-\alpha \sin(x)\,e^{-\alpha t}$.}
+  \label{fig:check}
+\end{figure}
+
+\begin{exercise}
+Check in the same way that $T(x, t) = \sin(x)\,e^{-\alpha t} + 3$ solves
+\eqref{eq:heat}, and that $T(x, t) = \sin(x)\,e^{-2\alpha t}$ does not. What
+goes wrong in the second case?
+\begin{hint}
+Adding a constant does not change any derivative.
+\end{hint}
+\begin{solution}
+Adding $3$ leaves every partial derivative unchanged, so the first function
+works. For the second, $\partial T/\partial t = -2\alpha T$ but $\alpha\,
+\partial^2 T/\partial x^2 = -\alpha T$: it decays twice as fast as the
+curvature allows.
+\end{solution}
+\end{exercise}
+
+\atsection{If only}
+If that were all, we could go straight to Fourier series: write the starting
+profile as a sum of sine waves, let each one decay by its own exponential,
+and add them back up. Nature insists on a detour first, because a real rod
+has ends, and what happens at the ends turns out to rule out most of the
+waves we have just found.
 
 \section{Boundary conditions}\label{sec:boundary}
-The heat equation was derived from a rule about neighbours: a piece of the
-rod changes temperature in proportion to how much it differs from the
-pieces beside it. In a model with pieces $T_1, \dots, T_N$ spaced
-$\Delta x$ apart, an interior piece obeys
-$\dot T_j = \kappa (T_{j-1} - 2T_j + T_{j+1})$. An end piece has only one
-neighbour, and with no heat passing through the end the rule becomes
-\[
-  \dot T_1 = \kappa\,(T_2 - T_1).
-\]
-That is the interior rule with a phantom neighbour $T_0 = T_1$ outside the
-rod. In the limit $\Delta x \to 0$ the condition $T_0 = T_1$ becomes a
-condition on the slope:
+\atsection{A detour through boundary conditions}
 
-\begin{quote}
-\textbf{Insulated ends.} $\dfrac{\partial T}{\partial x}(0, t) =
-\dfrac{\partial T}{\partial x}(L, t) = 0$ for all $t > 0$.
-\end{quote}
+Even if a rod somehow started with a perfect sine-shaped profile,
 
-The same condition comes from Fourier's law of conduction, which says that
-heat flows at a rate proportional to $-T_x$: zero slope at an end means no
-flow through it. Whatever the starting profile, the graph is flat at the
-ends for every $t > 0$.
+\atsection{This would not happen}
+it would not decay as \eqref{eq:sinexp} says.
 
-Which waves respect this? The slope of $\sin(kx)$ at $x = 0$ is $k$, so
-sines are out (except the trivial $k = 0$). The slope of $\cos(kx)$ is
-$-k\sin(kx)$, which vanishes at $x = 0$, and vanishes at $x = L$ exactly
-when $kL$ is a multiple of $\pi$. The allowed waves are
+\atsection{What would really happen}
+With no heat flowing in or out of the rod, the real evolution is different.
+The points at the left end warm up a little at first, and those at the right
+end are cooled by their neighbours on the inside, instead of the whole wave
+shrinking uniformly.
+
+\begin{figure}
+  \centering
+  \pview[time=430, width=0.8]
+  \caption{A rod started from $\sin x$ with no heat flowing in or out, ten
+    time units in: the ends are flat and the profile is levelling out
+    towards its average, not shrinking as a sine wave.}
+  \label{fig:real-sine}
+\end{figure}
+
+\atsection{A straight line}
+An even simpler example shows the problem. Take a straight line, $T(x, t) =
+cx$ for a nonzero constant $c$, never changing.
+
+\atsection{Derivatives of a straight line}
+Its second derivative in $x$ is zero (no curvature),
+
+\atsection{And in time}
+and its time derivative is zero (it never changes), so it satisfies
+\eqref{eq:heat}.
+
+\atsection{The straight line in the simulator}
+Yet a simulation of real heat flow changes it: the line tilts towards a flat
+profile at its average value.
+
+\begin{figure}
+  \centering
+  \pview[time=462, width=0.8]
+  \caption{A straight-line profile in the heat simulation: although it solves
+    the PDE, it slowly levels out to its mean value.}
+  \label{fig:line}
+\end{figure}
+
+\atsection{Different rules at the boundary}
+The simulation treats the two end points differently from the others, which
+is what happens in a real rod.
+
+\atsection{No neighbour on one side}
+The second derivative came from each point moving towards the average of
+its two neighbours. An end point has only one neighbour.
+
+\atsection{The discrete version}
+In the discrete model with finitely many points, let each end point move
+towards its single neighbour at a rate proportional to their difference:
+$\dot T_1 = \kappa (T_2 - T_1)$, while interior points keep $\dot T_j =
+\kappa (T_{j-1} - 2T_j + T_{j+1})$.
+
+\pgproblem{end-piece}
+
+\atsection{Finer and finer}
+Repeat this with more and more points.
+
+\atsection{Finer still}
+Almost as soon as the clock starts,
+
+\atsection{Flat at the ends}
+the profile looks flat at both ends.
+
+\atsection{Tiny steps}
+The finer the model, the sooner the ends flatten.
+
+\atsection{The continuous limit}
+In the continuous limit, the slope at each end is zero at every time after the
+start.
+
+\begin{figure}
+  \centering
+  \pview[time=520, width=0.8]
+  \caption{The continuous limit: shortly after the start, the profile is
+    flat at both ends, and stays flat for all $t > 0$.}
+  \label{fig:flat}
+\end{figure}
+
+\atsection{Slope and heat flow}
+Another way to say it: the heat flow at a point is proportional to the slope
+of the profile there, with heat running downhill (Fourier's law of
+conduction, flux $= -K\,\partial T/\partial x$). No heat through the ends
+means zero slope at the ends. This argument is brief; the full story
+belongs to a course on PDEs.
+
+\begin{figure}
+  \centering
+  \pview[time=540, width=0.8]
+  \caption{Heat flow and slope: at each marked point heat flows downhill at a rate proportional to the slope of the profile there.}
+  \label{fig:flow}
+\end{figure}
+
+\atsection{A closer look at the straight line}
+For the straight line, whose ends are anything but flat, the end values
+shift by an infinitesimal amount the instant the clock starts, so that the
+slopes there become zero, and they stay zero for the rest of the evolution.
+
+\atsection{Writing out the boundary condition}
+So satisfying the PDE is not enough. A solution must also be flat at both ends
+for every positive time.
+
+\atsection{The boundary condition}
+Precisely:
+\begin{equation}\label{eq:bc}
+  \frac{\partial T}{\partial x}(0, t) = \frac{\partial T}{\partial x}(L, t) = 0
+  \quad\text{for all } t > 0,
+\end{equation}
+with $L$ the length of the rod. This is a \emph{boundary condition}, and
+nearly every PDE solved in practice comes with one that needs as much care as
+the equation itself.
+
+\begin{figure}
+  \centering
+  \pview[time=593, width=0.8]
+  \caption{The boundary condition~\eqref{eq:bc} for a rod with insulated
+    ends: the partial derivative in $x$ vanishes at $x = 0$ and $x = L$ for
+    every positive time.}
+  \label{fig:bc}
+\end{figure}
+
+\section{Waves that fit the rod}\label{sec:fit}
+\atsection{So we got nowhere?}
+
+It may look as if we have made no progress, but \eqref{eq:sinexp} is close.
+It only needs adjusting to be flat at both ends.
+
+\atsection{From sine to cosine}
+First use a cosine instead of a sine. It is the same wave shifted by a
+quarter period, and it is flat at $x = 0$.
+
+\atsection{Derivatives of cosine}
+Its second derivative is also minus itself,
+
+\atsection{The cosine solution}
+so for the same reasons $\cos(x)\,e^{-\alpha t}$ satisfies the PDE.
+
+\atsection{Changing the frequency}
+To make it flat at the right end too, change the frequency. That changes the
+second derivative: higher frequencies curve more sharply, lower ones more
+gently.
+
+\atsection{Omega times x}
+Write the wave as $\cos(\omega x)$. A larger $\omega$ makes the wave
+oscillate faster, because the cosine's input grows faster with $x$.
+
+\atsection{The chain rule}
+By the chain rule, $\frac{\partial}{\partial x}\cos(\omega x) = -\omega
+\sin(\omega x)$ and $\frac{\partial^2}{\partial x^2}\cos(\omega x) =
+-\omega^2\cos(\omega x)$.
+
+\atsection{The right-hand side picks up omega squared}
+The right-hand side of \eqref{eq:heat} now carries a factor $\omega^2$,
+
+\atsection{Rebalancing the exponential}
+so the exponential must decay with an extra $\omega^2$ to balance it:
+\begin{equation}\label{eq:cosexp}
+  T(x, t) = \cos(\omega x)\,e^{-\alpha\omega^2 t}.
+\end{equation}
+
+\atsection{Frequency one}
+This is intuitive: a profile full of sharp bends evolves to equilibrium
+faster,
+
+\atsection{Frequency one against two}
+and quadratically so. Doubling the frequency makes the decay four times as
+fast; tripling it, nine times.
+
+\begin{figure}
+  \centering
+  \pview[time=704, width=0.8]
+  \caption{Frequencies one and two side by side on the same clock: the wave
+    with twice the frequency fades four times as fast.}
+  \label{fig:freqs}
+\end{figure}
+
+\textbf{Worked example.} Copper has $\alpha \approx 1.11 \times 10^{-4}\
+\mathrm{m^2/s}$. On a rod of length $L = 1$ m the slowest wave
+$\cos(\pi x/L)$ decays at the rate $\alpha\pi^2/L^2 \approx 1.10 \times
+10^{-3}\ \mathrm{s^{-1}}$, so its half-life is $\ln 2/(1.10 \times 10^{-3})
+\approx 633$ s, about ten and a half minutes. The wave $\cos(2\pi x/L)$ has
+half-life $633/4 \approx 158$ s, and $\cos(3\pi x/L)$ about $70$ s.
+
+\pgproblem{decay-half-life}
+
+\atsection{Harmonics}
+Which frequencies fit the boundary condition at $x = L$? The slope
+$-\omega\sin(\omega x)$ must vanish there.
+
+\atsection{As x runs up to L}
+The lowest frequency that works is $\omega = \pi/L$: as $x$ runs from $0$ to
+$L$, the cosine's input runs from $0$ to $\pi$, half a period, ending flat at
+a trough.
+
+\begin{figure}
+  \centering
+  \pview[time=724, width=0.8]
+  \caption{The lowest allowed wave, $\cos((\pi/L)\,x)$: flat at $x = 0$ and, half a period later, flat again at $x = L$.}
+  \label{fig:lowest}
+\end{figure}
+
+\atsection{Whole multiples of pi over L}
+The others are like harmonics of a string: all whole-number multiples
+$\omega = n\pi/L$ of this base frequency.
+
+\atsection{Even zero works}
+Even $n = 0$ works: it gives a constant, a perfectly good solution, boundary
+condition and all.
+
+\pgproblem{allowed-frequencies}
+
+\atsection{An infinite family of solutions}
+We now have an infinite family of functions satisfying both the PDE and the
+boundary condition:
 \begin{equation}\label{eq:modes}
   \cos\!\Big(\frac{n\pi x}{L}\Big)\,e^{-\alpha (n\pi/L)^2 t},
-  \qquad n = 0, 1, 2, \dots,
+  \qquad n = 0, 1, 2, \dots
 \end{equation}
-with $n = 0$ the constant solution.
-
-Figure~\ref{fig:boundary} shows why this matters. On $[0, 2\pi]$ the
-function $\sin(x)\,e^{-t}$ solves the PDE, but its slope at the ends is not
-zero: it would describe heat leaking through the ends. The insulated rod
-started from $\sin x$ behaves differently. Its left end warms and its right
-end cools at first, its ends flatten at once, no heat escapes, and it
-settles at the average of $\sin x$ over $[0, 2\pi]$, namely $0$. A straight-line
-profile $T(x, 0) = x$ behaves the same way: its curvature is zero, so the
-interior does not move at first, but the ends must bend flat immediately,
-so a sloped line is not a steady state of an insulated rod.
-
-\begin{figure}
-  \centering
-  \pview[time=428, width=0.85]
-  \caption{The insulated rod started from $\sin x$, a few seconds in: the
-    ends are flat, and the arrows show the second derivative driving each
-    point.}
-  \label{fig:boundary}
-\end{figure}
-
-\section{Linearity: adding solutions}\label{sec:linearity}
-The heat equation is \emph{linear}: if $T_1$ and $T_2$ are solutions and
-$c_1, c_2$ are constants, then
-\begin{align*}
-  \frac{\partial}{\partial t}(c_1 T_1 + c_2 T_2)
-  &= c_1 \alpha \frac{\partial^2 T_1}{\partial x^2} + c_2 \alpha \frac{\partial^2 T_2}{\partial x^2} \\
-  &= \alpha \frac{\partial^2}{\partial x^2}(c_1 T_1 + c_2 T_2),
-\end{align*}
-because derivatives respect sums and constant multiples. The insulated
-boundary condition is linear too (a sum of functions with zero slope at
-the ends has zero slope there). So every finite combination
-\begin{equation}\label{eq:sum}
+The formulas are getting more intricate, as they should for a genuinely hard
+problem, but all of it comes from one observation: a sine curve in space
+times an exponential decay in time fits an equation that relates the second
+derivative in space to the first derivative in time. Because the PDE and the
+boundary condition are both linear, any finite sum of these functions,
+\[
   T(x, t) = a_0 + \sum_{n=1}^{N} a_n \cos\!\Big(\frac{n\pi x}{L}\Big)\,
-  e^{-\alpha (n\pi/L)^2 t}
-\end{equation}
-solves both the PDE and the boundary condition, and its initial profile is
-$a_0 + \sum a_n \cos(n\pi x / L)$. Each wave decays on its own schedule,
-untouched by the others.
-
-Seen as surfaces over the $(x, t)$-plane (Figure~\ref{fig:sum}), each
-cosine solution is a sheet that sinks as $t$ grows, the faster the higher
-its frequency, and the sum of two solutions is the surface whose height is
-the sum of the two heights. A slice of such a surface at one time is the
-rod's profile at that moment: early on it shows every wave, later only the
-slow ones.
+  e^{-\alpha (n\pi/L)^2 t},
+\]
+satisfies both as well, and its starting profile is $a_0 + \sum a_n
+\cos(n\pi x/L)$. Chapter~4 shows how to choose the coefficients to match any
+initial condition.
 
 \textbf{Worked example.} With $L = \pi$ and $\alpha = 1$, start from
-$T(x, 0) = 3 + 2\cos x - \cos 3x$. Then
-\[
-  T(x, t) = 3 + 2 e^{-t}\cos x - e^{-9t}\cos 3x .
-\]
-At the left end at $t = 0.5$: $T(0, 0.5) = 3 + 2e^{-0.5} - e^{-4.5}
-\approx 3 + 1.2131 - 0.0111 = 4.2020$, compared with $4$ at $t = 0$. The
-end warmed, because the cold dip of $-\cos 3x$ there vanished quickly. As
-$t \to \infty$ every wave dies and $T \to 3$, the average starting
-temperature, as conservation of heat in an insulated rod demands.
+$T(x, 0) = 3 + 2\cos x - \cos 3x$. Then $T(x, t) = 3 + 2e^{-t}\cos x -
+e^{-9t}\cos 3x$. At the left end at $t = 0.5$: $T(0, 0.5) = 3 + 2e^{-0.5} -
+e^{-4.5} \approx 3 + 1.2131 - 0.0111 = 4.2020$, compared with $4$ at $t =
+0$. The end warmed, because the cold dip of $-\cos 3x$ there vanished
+quickly. As $t \to \infty$, $T \to 3$, the average starting temperature.
 
 \begin{figure}
   \centering
-  \pview[time=150, width=0.85]
-  \caption{Two cosine solutions as surfaces over $(x, t)$, and their sum,
-    which is again a solution.}
-  \label{fig:sum}
+  \pview[time=784, width=0.8]
+  \caption{The family~\eqref{eq:modes} as surfaces over $(x, t)$: each fits
+    the boundary condition, and the higher the frequency, the faster it sinks
+    to zero.}
+  \label{fig:family}
 \end{figure}
 
-\section{Toward arbitrary initial conditions}\label{sec:fourier}
-The method so far handles any initial profile that is a finite sum of
-allowed cosines. The profile from Chapter~2 is not one: two rods at
-temperatures $1$ and $-1$ pressed together give a step, $f(x) = 1$ for
-$x < \pi/2$ and $-1$ for $x > \pi/2$ (with $L = \pi$). No finite sum of
-smooth cosines has a jump.
-
-An \emph{infinite} sum can. With the coefficients
-$a_n = \frac{4}{n\pi}\sin\frac{n\pi}{2}$, that is,
-\begin{equation}\label{eq:step}
-  f(x) = \frac{4}{\pi}\Big(\cos x - \frac{\cos 3x}{3} + \frac{\cos 5x}{5}
-  - \frac{\cos 7x}{7} + \cdots\Big),
-\end{equation}
-the partial sums close in on the step (Figure~\ref{fig:step}). Near the
-jump they overshoot by about $9\%$ of its height, an overshoot (the Gibbs
-phenomenon) that narrows as terms are added but never shrinks. Away from
-the jump the convergence is real: at $x = 0$ the series is
-$\frac{4}{\pi}(1 - \frac13 + \frac15 - \cdots) = \frac{4}{\pi}\cdot
-\frac{\pi}{4} = 1$, Leibniz's series in disguise.
-
-Granting \eqref{eq:step}, linearity solves the heat equation for the step
-at once: attach to each wave its decay factor,
-\[
-  T(x, t) = \frac{4}{\pi}\sum_{n \text{ odd}}
-  \frac{(-1)^{(n-1)/2}}{n} \cos(nx)\, e^{-\alpha n^2 t}.
-\]
-The jump is made of high frequencies, which fade first, so the corner
-rounds off within a moment and soon only the $\cos x$ term is visible.
-Two questions remain, and
-they are the subject of Chapter~4: where the coefficients $4/(n\pi)$ come
-from, and which functions can be written as such series at all.
-
-\begin{figure}
-  \centering
-  \pview[time=130, width=0.85]
-  \caption{Partial sums of the cosine series of a step, here on
-    $0 \le x \le 1$ (the waves $\cos(n\pi x)$), closing in on the step.}
-  \label{fig:step}
-\end{figure}
-
-\section*{Exercises}
-\pgproblem{decay-half-life}
-\pgproblem{allowed-frequencies}
-\pgproblem{end-piece}
 \pgproblem{superposition}
+
+\section{Recurring themes}\label{sec:themes}
+\atsection{Frequent themes}
+
+This long look at one example introduces ideas that recur throughout the
+subject. First, the boundary got its own rule, while the differential
+equation described only the interior. That split is normal, especially for
+PDEs.
+
+\begin{exercise}
+Suppose instead that both ends of the rod are held at temperature $0$ (by
+ice baths), so the boundary condition is $T(0, t) = T(L, t) = 0$. Which of
+the waves $\sin(\omega x)e^{-\alpha\omega^2 t}$ and $\cos(\omega x)
+e^{-\alpha\omega^2 t}$ satisfy it, and for which $\omega$? Where does the
+temperature end up?
+\begin{hint}
+Check the value, not the slope, at $x = 0$ and $x = L$.
+\end{hint}
+\begin{solution}
+Cosines are $1$ at $x = 0$, so they fail. Sines vanish at $0$, and at $L$
+exactly when $\omega L$ is a multiple of $\pi$: $\omega = n\pi/L$ with $n =
+1, 2, \dots$ ($n = 0$ gives the zero function). Every such wave decays, so
+the whole rod tends to $0$, the temperature of the ice; heat leaves through
+the ends.
+\end{solution}
+\end{exercise}
+
+\atsection{Seek idealized problems}
+Second, we broke a general problem into simple, idealised cases. That
+strategy is everywhere, and the simple cases very often turn out to be
+mixtures of sine waves and exponentials, far beyond the heat equation. Later
+chapters show why.
 
 \end{document}
