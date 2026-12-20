@@ -25,6 +25,13 @@ local function animation(class_table, mob, opts)
   return a
 end
 
+--- Ends animation `a` in `scene`; with `remover = true` in its options the
+--- animated mobject leaves the scene too (manim's `remover=True`).
+function I.finish_animation(a, scene)
+  a:_finish(scene)
+  if a.opts and a.opts.remover and a.mobject then scene:remove(a.mobject) end
+end
+
 local function anim_class(base)
   local c = setmetatable({}, { __index = base or Animation })
   c.__index = c
@@ -840,7 +847,7 @@ function Group:_begin(scene)
     for _, j in ipairs(order) do
       local _, e = self:_window(j)
       if e <= s + 1e-9 and not self.finished[j] then
-        self.animations[j]:_finish(scene)
+        I.finish_animation(self.animations[j], scene)
         self.finished[j] = true
       end
     end
@@ -850,7 +857,7 @@ end
 
 function Group:_finish(scene)
   for i, child in ipairs(self.animations) do
-    if not self.finished[i] then child:_finish(scene) end
+    if not self.finished[i] then I.finish_animation(child, scene) end
   end
 end
 

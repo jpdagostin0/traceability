@@ -106,7 +106,7 @@ function Scene:animate_secant_slope_group_change(group, opts)
   local anim = M.SecantSlopeGroupChange(group, opts)
   if opts.run_time == 0 then
     anim:_begin(self)
-    anim:_finish(self)
+    I.finish_animation(anim, self)
     self:_checkpoint()
     return self
   end

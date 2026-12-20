@@ -345,7 +345,7 @@ function LinearTransformationScene:apply_function(f, opts)
   if run_time == 0 then
     for _, a in ipairs(anims) do
       a:_begin(self)
-      a:_finish(self)
+      I.finish_animation(a, self)
     end
     self:_checkpoint()
     return self

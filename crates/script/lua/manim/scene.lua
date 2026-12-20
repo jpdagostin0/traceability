@@ -252,7 +252,7 @@ function Scene:play(...)
     -- manim's skipping: the animations' end states, no time passes.
     for _, a in ipairs(args) do
       a:_begin(self)
-      a:_finish(self)
+      I.finish_animation(a, self)
     end
     self:_checkpoint()
     return self
@@ -282,7 +282,7 @@ function Scene:play(...)
   -- Animations finish at the play's end: what they remove (FadeOut,
   -- ReplacementTransform) stays drawn while they run.
   self.time = t0 + run_time
-  for _, a in ipairs(args) do a:_finish(self) end
+  for _, a in ipairs(args) do I.finish_animation(a, self) end
   self:_checkpoint()
   return self
 end
