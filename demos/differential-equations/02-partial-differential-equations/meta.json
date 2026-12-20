@@ -3,8 +3,9 @@
   "series": "differential-equations",
   "order": 2,
   "summary": "Temperature along a rod depends on place and time. Letting each piece trade heat with its neighbours, then shrinking the pieces, gives the heat equation: a rate in time equals a second derivative in space.",
-  "description": "Eight cells of a rod at 90, 20 and 40 degrees warm and cool with arrows; the cells shrink into a smooth profile that flattens toward 45 degrees; then temperature rises as a surface over position and time.",
+  "description": "Two rods and a plate whose temperatures even out, the heat equation, circles drawing an f, temperature as a surface over position and time, and a row of points whose second difference becomes a second derivative.",
   "level": "intermediate",
+  "narration": "video",
   "sources": [
     {
       "file": "_2019/diffyq/part2/heat_equation.py",
@@ -13,6 +14,22 @@
     {
       "file": "_2019/diffyq/part2/wordy_scenes.py",
       "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part2/wordy_scenes.py"
+    },
+    {
+      "file": "_2019/diffyq/part2/staging.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part2/staging.py"
+    },
+    {
+      "file": "_2019/diffyq/part2/pi_scenes.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part2/pi_scenes.py"
+    },
+    {
+      "file": "_2019/diffyq/part2/fourier_series.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part2/fourier_series.py"
+    },
+    {
+      "file": "_2019/diffyq/part2/shared_constructs.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part2/shared_constructs.py"
     }
   ],
   "video": {
