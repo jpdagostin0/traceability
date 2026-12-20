@@ -47,6 +47,12 @@ describe('TexRenderer', () => {
     expect(tex.toPaths('\\mathbb{R}')).toMatch(/\t/);
   });
 
+  it('typesets accented letters at once, one glyph each', async () => {
+    await tex.ready;
+    expect(tex.toPaths('\\text{Schrödinger}')?.split('\n')).toHaveLength(11);
+    expect(tex.toPaths('\\text{Fourier, Poincaré, Hôpital}')).not.toBeNull();
+  });
+
   it('typesets the alphabets scenes use without loading glyphs on demand', async () => {
     await tex.ready;
     const loads: string[] = [];

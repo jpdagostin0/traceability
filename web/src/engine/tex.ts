@@ -21,8 +21,12 @@ export type Matrix = [number, number, number, number, number, number];
 /** MathJax font units (1000 per em, y down after its flip) to em units, y up. */
 const fontUnits: Matrix = [0.001, 0, 0, -0.001, 0, 0];
 
-/** Glyph ranges MathJax loads on demand, fetched up front so typesetting stays synchronous. */
-const preloaded = ['double-struck', 'calligraphic', 'script', 'fraktur', 'arrows', 'symbols', 'accents', 'math', 'marrows', 'mshapes'];
+/**
+ * Glyph ranges MathJax loads on demand, fetched up front so typesetting stays
+ * synchronous (`latin`: accented letters such as the ö of Schrödinger, which
+ * came out as a blank otherwise).
+ */
+const preloaded = ['latin', 'double-struck', 'calligraphic', 'script', 'fraktur', 'arrows', 'symbols', 'accents', 'math', 'marrows', 'mshapes'];
 
 const dynamicFiles = import.meta.glob('/node_modules/@mathjax/mathjax-newcm-font/mjs/svg/dynamic/*.js');
 
