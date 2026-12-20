@@ -8,12 +8,13 @@ Context('Vector');
 $sum = Vector(1, 3);
 
 BEGIN_PGML
-In the Playground, change the vectors [|a|] and [|b|] of the scene's second
-segment to [`(2, 1)`] and [`(-1, 2)`], and the sum to match. What is the sum?
+Add [`\vec a = (2, 1)`] and [`\vec b = (-1, 2)`] the way the chapter's
+four-step path does: walk the steps of [`\vec a`], then those of [`\vec b`],
+and regroup the horizontal and vertical steps. What is the sum?
 
 [`\vec a + \vec b =`] [_]{$sum}{12}
 
-Then check your answer against the arrows.
+Enter a vector with angle brackets, like [|<1, 2>|].
 END_PGML
 
 BEGIN_PGML_HINT
@@ -21,8 +22,9 @@ Add the two vectors entry by entry.
 END_PGML_HINT
 
 BEGIN_PGML_SOLUTION
-[`(2, 1) + (-1, 2) = (2 - 1, 1 + 2) = [$sum]`]: in the scene, the second arrow drawn
-from the tip of the first ends at [`(1, 3)`].
+Walk [`2`] right, [`1`] up, [`1`] left, [`2`] up: in all [`2 - 1 = 1`] right and
+[`1 + 2 = 3`] up, so the sum is [$sum]. Drawn tip to tail, the arrow [`\vec b`]
+starting at the tip of [`\vec a`] ends at [`(1, 3)`].
 END_PGML_SOLUTION
 
 ENDDOCUMENT();
