@@ -45,12 +45,12 @@ Heat flows from warmer regions into cooler ones, so the temperature
 distribution changes. To predict how, it is not enough to track a few
 numbers: the state at time $t$ is a function $T(x, y, t)$ that assigns a
 temperature to each point $(x, y)$ of the plate. One can picture it by
-colour, or as a surface whose height over each point is the temperature.
+color, or as a surface whose height over each point is the temperature.
 
 \begin{figure}
   \centering
   \pview[time=20, width=0.8]
-  \caption{A plate coloured by temperature, red for hot and blue for cold.
+  \caption{A plate colored by temperature, red for hot and blue for cold.
     The temperature of one marked point is read off: $T = 57.9^\circ$.}
   \label{fig:plate}
 \end{figure}
@@ -107,7 +107,7 @@ spreads by random local exchanges obeys it, and it is often called the
     position, then $p$ satisfies \eqref{eq:heat}, with $\alpha$ set by the
     temperature and viscosity of the water.
   \item \emph{Chemistry and biology.} The concentration of a dye in still
-    water, of oxygen in tissue, or of a signalling molecule between cells
+    water, of oxygen in tissue, or of a signaling molecule between cells
     diffuses the same way.
   \item \emph{Finance.} The Black--Scholes equation for the price of an
     option becomes \eqref{eq:heat} after a change of variables.
@@ -175,7 +175,7 @@ invented what are now called \emph{Fourier series}. The idea is to write a
 function as a sum of simple oscillations. For drawings in the plane, the
 oscillations are arrows of fixed length spinning at whole-number speeds,
 added tip to tail; with a hundred well-chosen arrows the tip of the chain
-traces a recognisable letter, and with more arrows any closed curve can be
+traces a recognizable letter, and with more arrows any closed curve can be
 approximated as closely as desired.
 
 For a function of one variable, the same idea writes it as a sum of sines
@@ -265,7 +265,7 @@ Geometrically, $\partial T/\partial x$ is the slope of the surface in
 Figure~\ref{fig:surface} when sliced parallel to the $x$-axis, and $\partial
 T/\partial t$ the slope when sliced parallel to the $t$-axis. Physically,
 $\partial T/\partial x$ is the temperature gradient along the rod (degrees
-per metre), and $\partial T/\partial t$ is how fast one point warms or cools
+per meter), and $\partial T/\partial t$ is how fast one point warms or cools
 (degrees per second). Each describes only part of how $T$ changes, hence the
 name, and the curly $\partial$ is a reminder that other variables are being
 held fixed (Figure~\ref{fig:partials}).
@@ -283,7 +283,7 @@ as the ratio of a tiny change in $T$ to the tiny step in $x$ that caused it.
 The two $\partial T$'s in $\partial T/\partial x$ and $\partial T/\partial
 t$ are different changes, one caused by a step in space and one by a step
 in time, so the notation should not be read as a fraction that can be
-cancelled. And the symbol means the \emph{limit} of the ratio, not its value
+canceled. And the symbol means the \emph{limit} of the ratio, not its value
 for any particular small step.
 
 Partial derivatives can be taken again. The second partial derivatives are
@@ -350,7 +350,7 @@ of the current profile there. The second derivative measures concavity.
     ($T_{xx} = 0$) does not change at all.
 \end{itemize}
 So hills sink, valleys fill, sharp corners round off first, and every
-profile heads towards flat (Figure~\ref{fig:evolving}).
+profile heads toward flat (Figure~\ref{fig:evolving}).
 
 \begin{figure}
   \centering
@@ -380,7 +380,7 @@ This is the germ of the \emph{maximum principle}: a solution of the heat
 equation cannot create a new hot spot hotter than everything around it.
 Despite the name, a partial differential equation is not a partial or
 simpler kind of differential equation; its solutions have more freedom and
-richer behaviour, and the theory is correspondingly harder.
+richer behavior, and the theory is correspondingly harder.
 
 \subsection{More space dimensions}\label{sec:dims}
 \atsection{One dimension and three}
@@ -418,8 +418,8 @@ heat equation appears when the points are packed infinitely closely.
 \subsection{Newton's law of cooling}\label{sec:newton}
 \atsection{Points and neighbours}
 
-The rule for neighbouring points: a point whose neighbours are on average
-hotter than it warms up, and one whose neighbours are on average cooler cools
+The rule for neighboring points: a point whose neighbors are on average
+hotter than it warms up, and one whose neighbors are on average cooler cools
 down. For just two bodies in contact this is Newton's law of cooling: heat
 flows from the hotter to the colder at a rate proportional to the difference
 in temperature.
@@ -457,29 +457,29 @@ $\ln 2/(2\kappa) \approx 0.69$ time units.
 \subsection{Three points in a row}\label{sec:three}
 \atsection{Three points}
 
-Now take three neighbouring points $x_1, x_2, x_3$, equally spaced, with
+Now take three neighboring points $x_1, x_2, x_3$, equally spaced, with
 temperatures $T_1, T_2, T_3$. The middle point trades heat with both
-neighbours, so compare $T_2$ with their average $(T_1 + T_3)/2$. If the
+neighbors, so compare $T_2$ with their average $(T_1 + T_3)/2$. If the
 average is above $T_2$, the middle point warms, faster for a bigger gap; if
 below, it cools (Figure~\ref{fig:three}):
 \begin{equation}\label{eq:avg}
   \frac{dT_2}{dt} = \alpha'\Bigl(\frac{T_1 + T_3}{2} - T_2\Bigr)
 \end{equation}
 for a constant $\alpha' > 0$. This is Newton's law applied to both
-neighbours at once: adding $\kappa(T_1 - T_2) + \kappa(T_3 - T_2)$ gives
+neighbors at once: adding $\kappa(T_1 - T_2) + \kappa(T_3 - T_2)$ gives
 \eqref{eq:avg} with $\alpha' = 2\kappa$.
 
 \begin{figure}
   \centering
   \pview[time=540, width=0.8]
-  \caption{Three points of the discrete rod. The neighbour average $(T_1 +
+  \caption{Three points of the discrete rod. The neighbor average $(T_1 +
     T_3)/2$, marked on the temperature axis, lies below $T_2$, so the gap is
     negative and the middle point cools.}
   \label{fig:three}
 \end{figure}
 
 The same right-hand side can be rearranged around the differences between
-neighbours (Figure~\ref{fig:rewrite}):
+neighbors (Figure~\ref{fig:rewrite}):
 \begin{equation}\label{eq:diffs}
   \frac{dT_2}{dt} = \frac{\alpha'}{2}\bigl((T_3 - T_2) - (T_2 - T_1)\bigr).
 \end{equation}
@@ -512,7 +512,7 @@ In this notation \eqref{eq:diffs} reads $dT_2/dt = \frac{\alpha'}{2}\,
 second difference around it (Figure~\ref{fig:second}). A gut check:
 \begin{itemize}
   \item If $\Delta T_1 = \Delta T_2$, the three points lie on a line, $T_2$
-    equals its neighbours' average and nothing changes.
+    equals its neighbors' average and nothing changes.
   \item If $\Delta T_2 > \Delta T_1$, the points bend upwards, the average
     is above $T_2$, and $T_2$ rises.
   \item If $\Delta T_2 < \Delta T_1$, they bend downwards and $T_2$ falls.
@@ -521,7 +521,7 @@ second difference around it (Figure~\ref{fig:second}). A gut check:
 \begin{lemma}\label{lem:second-difference}
 For any three values,
 $\Delta\Delta T_1 = 2\Bigl(\dfrac{T_1 + T_3}{2} - T_2\Bigr)$: the second
-difference is twice the amount by which the neighbours' average exceeds the
+difference is twice the amount by which the neighbors' average exceeds the
 middle value.
 \end{lemma}
 
@@ -543,10 +543,10 @@ system of $N$ coupled linear ODEs,
   \frac{dT_i}{dt} = \kappa\,\bigl(T_{i-1} - 2T_i + T_{i+1}\bigr),
   \qquad i = 1, \dots, N.
 \end{equation}
-An end point has only one neighbour. If the rod's ends are insulated, the
-end point exchanges heat with that neighbour alone, which is the same as
+An end point has only one neighbor. If the rod's ends are insulated, the
+end point exchanges heat with that neighbor alone, which is the same as
 setting $T_0 = T_1$ and $T_{N+1} = T_N$ (the end point acts as its own
-missing neighbour).
+missing neighbor).
 
 \begin{proposition}[Discrete conservation]\label{prop:discrete-conservation}
 With $T_0 = T_1$ and $T_{N+1} = T_N$, solutions of \eqref{eq:cells} keep the
@@ -557,7 +557,7 @@ total $T_1 + \dots + T_N$ constant.
 Write $\kappa(T_{i-1} - 2T_i + T_{i+1}) = \kappa(T_{i+1} - T_i) - \kappa(T_i
 - T_{i-1})$. Summing over $i = 1, \dots, N$ telescopes to
 $\kappa(T_{N+1} - T_N) - \kappa(T_1 - T_0) = 0$. Each exchange moves heat
-from one point to a neighbour and none leaves the row.
+from one point to a neighbor and none leaves the row.
 \end{proof}
 
 \pgproblem{second-difference}
@@ -568,7 +568,7 @@ from one point to a neighbour and none leaves the row.
 \atsection{Smaller and smaller steps}
 
 Now let the points crowd together with spacing $\Delta x$
-(Figure~\ref{fig:bars}). Raw differences between neighbours shrink to zero,
+(Figure~\ref{fig:bars}). Raw differences between neighbors shrink to zero,
 so we track rates instead: the temperature change per unit length,
 $\Delta T/\Delta x$, which tends to the slope $\partial T/\partial x$
 (Figure~\ref{fig:slope}). The second difference, measured the same way,
@@ -625,7 +625,7 @@ f''''(x)$).
 
 Let the points of the discrete rod sit at $x_i = i\,\Delta x$, with $T_i(t)$
 the temperature at $x_i$. How should $\kappa$ depend on the spacing? The heat
-flowing through the gap between two neighbours is proportional to the
+flowing through the gap between two neighbors is proportional to the
 temperature gradient across it, $(T_{i+1} - T_i)/\Delta x$, which brings
 one factor $1/\Delta x$; and a cell of length $\Delta x$ holds heat in
 proportion to its length, so a given inflow changes its temperature in
@@ -641,15 +641,15 @@ and by Theorem~\ref{thm:second-quotient} the right side tends to $\alpha\,
 \eqref{eq:scaled} is the heat equation \eqref{eq:heat}.
 
 The general lesson is worth keeping: \emph{a second derivative compares a
-value with the average of its neighbours}. By Lemma~\ref{lem:second-difference}
+value with the average of its neighbors}. By Lemma~\ref{lem:second-difference}
 and Theorem~\ref{thm:second-quotient},
 \begin{equation}\label{eq:average}
   \frac{f(x - h) + f(x + h)}{2} - f(x) \approx \frac{h^2}{2}\,f''(x)
 \end{equation}
-for small $h$. Positive $f''$ means the neighbours are higher on average, as
+for small $h$. Positive $f''$ means the neighbors are higher on average, as
 in a valley; negative means they are lower. The heat equation then says
-what one could almost have guessed: each point drifts towards the average of
-its neighbours, and curved regions flatten out.
+what one could almost have guessed: each point drifts toward the average of
+its neighbors, and curved regions flatten out.
 
 \begin{exercise}
 A rod has temperature $T(x) = a + bx$, a straight line. Show that it does not
@@ -660,7 +660,7 @@ Compute $\partial^2 T/\partial x^2$. For the ends, see
 Section~\ref{sec:solutions}.
 \end{hint}
 \begin{solution}
-$T_{xx} = 0$, so $T_t = 0$: every point equals its neighbours' average and
+$T_{xx} = 0$, so $T_t = 0$: every point equals its neighbors' average and
 nothing changes in the interior. Insulated ends require $T_x = 0$ at the
 ends, so $b = 0$ and only constant profiles are steady there. A tilted line
 stays if the ends are held at fixed temperatures $T(0) = a$ and $T(L) = a +
@@ -703,7 +703,7 @@ Copper has $K \approx 401$~W/(m\,K), $\rho \approx 8960$~kg/m$^3$ and
 $c \approx 385$~J/(kg\,K), so $\alpha \approx 401/(8960\cdot 385) \approx
 1.16\times 10^{-4}$~m$^2$/s. The units of $\alpha$ are length squared per
 time, as \eqref{eq:heat} requires: $T_t$ is degrees per second and $T_{xx}$
-degrees per metre squared. A temperature difference spreads over a distance
+degrees per meter squared. A temperature difference spreads over a distance
 $\ell$ in a time of order $\ell^2/\alpha$, about $86$~s for $\ell =
 10$~cm of copper; doubling the distance quadruples the time.
 \end{example}
@@ -716,7 +716,7 @@ state made of a few numbers, and each equation gives the rate of change of
 one number as a formula in the others. The heat equation has the same
 structure with a continuum of numbers: one temperature for each point of the
 rod. Each point's rate of change depends on the others, but only on its
-immediate neighbours, which is why the right-hand side is a derivative in
+immediate neighbors, which is why the right-hand side is a derivative in
 space rather than an algebraic formula (Figure~\ref{fig:many}). The system
 \eqref{eq:scaled} with $N$ points is a finite truncation of this infinite
 system, and its phase space has dimension $N$.
@@ -743,7 +743,7 @@ Four cells at $(90, 90, 10, 10)$ with insulated ends and $r = 0.25$. The
 second differences are $(0, -80, 80, 0)$, so one step gives
 $(90, 70, 30, 10)$ and a second step $(85, 65, 35, 15)$. The total, $200$,
 stays the same (Proposition~\ref{prop:discrete-conservation}), and the
-profile flattens towards the average $50$.
+profile flattens toward the average $50$.
 \end{example}
 
 \subsection{A warning about step size}\label{sec:stability}
@@ -763,7 +763,7 @@ therefore forces $\Delta t$ down by a factor of four.
 \begin{exercise}
 Which cell in the row of temperatures $(80, 60, 30, 50, 50)$ changes fastest
 under \eqref{eq:cells} at this instant, and in which direction? Treat the
-end cells as their own missing neighbour. What is the dimension of the phase
+end cells as their own missing neighbor. What is the dimension of the phase
 space of this discrete rod?
 \begin{hint}
 For each cell compute $T_{i-1} - 2T_i + T_{i+1}$, with $T_0 = T_1$ and
@@ -773,7 +773,7 @@ $T_6 = T_5$.
 The second differences are $80 - 160 + 60 = -20$, $80 - 120 + 30 = -10$,
 $60 - 60 + 50 = 50$, $30 - 100 + 50 = -20$ and $50 - 100 + 50 = 0$. Cell~3
 (at $30^\circ$) changes fastest, warming, because it sits well below the
-average of its neighbours. The state is five numbers, so the phase space is
+average of its neighbors. The state is five numbers, so the phase space is
 five-dimensional.
 \end{solution}
 \end{exercise}
@@ -801,12 +801,12 @@ values on a small circle or sphere around it (Figure~\ref{fig:ring}).
   \centering
   \pview[time=914, width=0.8]
   \caption{A temperature surface over a plate, with a point and a ring of
-    neighbours around it: the Laplacian compares the point with their
+    neighbors around it: the Laplacian compares the point with their
     average.}
   \label{fig:ring}
 \end{figure}
 
-\begin{proposition}[Laplacian as a neighbour average]\label{prop:ring}
+\begin{proposition}[Laplacian as a neighbor average]\label{prop:ring}
 Let $f(x, y)$ have continuous partial derivatives up to third order near
 $\mathbf{p}$, and let $A(r)$ be the average of $f$ over the circle of radius
 $r$ about $\mathbf{p}$. Then
@@ -918,7 +918,7 @@ For the joined rods, half at $90^\circ$ and half at $10^\circ$, this gives
 $T_\infty = 50^\circ$, the value the simulation approaches. The discrete rod
 agrees with Proposition~\ref{prop:modes} too: for $N$ cells of width
 $\Delta x = \pi/N$ with insulated ends, the cosines sampled at the cell
-centres, $\cos\bigl(k(i - \tfrac12)\Delta x\bigr)$, are exactly the patterns
+centers, $\cos\bigl(k(i - \tfrac12)\Delta x\bigr)$, are exactly the patterns
 that \eqref{eq:scaled} only shrinks, at rates $\frac{4\alpha}{(\Delta x)^2}\sin^2\frac{k\,\Delta x}{2}$. With
 eight cells on $[0, \pi]$ these are $0.987\alpha$, $3.80\alpha$ and
 $8.01\alpha$ for $k = 1, 2, 3$, close to the continuous $\alpha$, $4\alpha$,
@@ -943,7 +943,7 @@ step of the joined rods, can be written that way.
 \subsection{Common mistakes}\label{sec:mistakes}
 
 \begin{itemize}
-  \item \emph{Treating $\partial$'s as cancelling fractions.} The $\partial
+  \item \emph{Treating $\partial$'s as canceling fractions.} The $\partial
     T$ in $\partial T/\partial t$ and in $\partial T/\partial x$ are
     different changes; $\frac{\partial T}{\partial t}\big/\frac{\partial
     T}{\partial x}$ is not $\frac{\partial x}{\partial t}$ in general.
@@ -969,13 +969,13 @@ step of the joined rods, can be written that way.
     particles, probability and more.
   \item $T_x$ and $T_t$ are ordinary derivatives with the other variable
     held fixed: slopes of the surface $T(x, t)$ along the two axes.
-  \item A second derivative compares a value with its neighbours' average:
+  \item A second derivative compares a value with its neighbors' average:
     \begin{equation*}
       \frac{f(x - h) + f(x + h)}{2} - f(x) \approx \frac{h^2}{2}f''(x).
     \end{equation*}
-    The heat equation says each point drifts towards its neighbours'
+    The heat equation says each point drifts toward its neighbors'
     average; curved regions flatten, sharp features first.
-  \item Derivation: Newton's law of cooling between neighbouring cells gives
+  \item Derivation: Newton's law of cooling between neighboring cells gives
     $\dot T_i = \kappa\,\Delta\Delta T_{i-1}$; with $\kappa = \alpha/(\Delta
     x)^2$ the limit is the heat equation. Physically $\alpha = K/(c\rho)$.
   \item Solving needs an initial condition and boundary conditions; with

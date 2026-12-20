@@ -84,10 +84,10 @@ $\mathcal{L}\{e^{at}f(t)\} = F(s - a)$.
   \label{fig:sum}
 \end{figure}
 
-\subsection{Reading behaviour from poles}\label{sec:stability}
+\subsection{Reading behavior from poles}\label{sec:stability}
 \atsection{Moving the poles}
 
-The correspondence \eqref{eq:sum} lets one read the long-term behaviour of $f$
+The correspondence \eqref{eq:sum} lets one read the long-term behavior of $f$
 from the positions of the poles of $F$, without inverting anything. A pole off
 the real axis means oscillation, a pole in the left half-plane means decay,
 and one pole in the right half-plane is enough for exponential growth.
@@ -98,7 +98,7 @@ $t \to \infty$. A linear system is \emph{(asymptotically) stable} if every
 solution of its unforced equation decays.
 \end{definition}
 
-\begin{theorem}[Poles and long-term behaviour]\label{thm:poles}
+\begin{theorem}[Poles and long-term behavior]\label{thm:poles}
 Let $f(t) = \sum_{n=1}^N c_n e^{a_nt}$ with distinct exponents $a_n$ and
 nonzero weights $c_n$, so that $F$ has simple poles exactly at the $a_n$.
 \begin{enumerate}
@@ -263,7 +263,7 @@ frequency $\omega_0 = \sqrt{k/m}$. The equation is far from a toy: it is the
 standard model of a charge bound in a material and shaken by a light wave.
 How strongly the charges respond depends on how close the light's frequency
 is to their natural one, and that dependence is why light slows down in glass
-by a different amount for each colour, and why a prism splits white light.
+by a different amount for each color, and why a prism splits white light.
 
 \subsection{The strategy}\label{sec:strategy}
 \atsection{The strategy}
@@ -398,7 +398,7 @@ Starting from rest, Theorem~\ref{thm:ivp} gives the transform of the solution
 \end{equation}
 This is not yet $x(t)$, but it is an exact description of the motion, and
 every feature of it, its frequencies, its decay rates and its long-run
-behaviour, can be read from where the denominator vanishes.
+behavior, can be read from where the denominator vanishes.
 
 \begin{figure}
   \centering
@@ -437,7 +437,7 @@ $x'' + 2x' + 2x = \cos 2t$ from rest. Then
   X(s) = \frac{s}{(s^2 + 4)(s^2 + 2s + 2)},
 \end{equation}
 with poles $\pm 2i$ (the force) and $-1 \pm i$ (the spring), the four points
-where all colours meet in Figure~\ref{fig:surface}. The pair $-1 \pm i$ means
+where all colors meet in Figure~\ref{fig:surface}. The pair $-1 \pm i$ means
 a term oscillating at frequency $1$ and fading like $e^{-t}$; the pair
 $\pm 2i$ a term oscillating at frequency $2$ forever.
 \end{example}
@@ -446,8 +446,8 @@ $\pm 2i$ a term oscillating at frequency $2$ forever.
   \centering
   \pview[time=782, width=0.85]
   \caption{$X(s)$ for $m = 1$, $\mu = 2$, $k = 2$, $\omega = 2$ seen from
-    above the $s$-plane, coloured by the direction of $X(s)$: every colour
-    meets at each of the four labelled poles.}
+    above the $s$-plane, colored by the direction of $X(s)$: every color
+    meets at each of the four labeled poles.}
   \label{fig:surface}
 \end{figure}
 
@@ -510,7 +510,7 @@ $\frac{F_0}{2}\bigl(\frac{e^{i\omega t}}{p(i\omega)} +
 
 So the start-up wobble of Figure~\ref{fig:wind} is the transient: the
 spring's own oscillation, at frequency about $\operatorname{Im}s_+$, adding
-to and cancelling the steady oscillation at frequency $\omega$ while it
+to and canceling the steady oscillation at frequency $\omega$ while it
 lasts (Figure~\ref{fig:split}). When it has faded, only the steady cosine is
 left.
 
@@ -556,7 +556,7 @@ each pole becomes an exponent and each residue a weight,
 \end{figure}
 
 \begin{example}[The four residues]\label{ex:residues}
-For \eqref{eq:Xexample}: at $r = 2i$, cancelling $(s - 2i)$ and setting
+For \eqref{eq:Xexample}: at $r = 2i$, canceling $(s - 2i)$ and setting
 $s = 2i$ gives
 \begin{equation*}
   c = \frac{2i}{4i\,\bigl((2i)^2 + 4i + 2\bigr)} = \frac{1}{2(-2 + 4i)}
@@ -912,10 +912,10 @@ it unstable. $s^2 + 0.1s + 9$: real part $-0.05$, stable.
 
 \begin{exercise}
 For the spring in the wind ($m = 1$, $k = 3$, $\mu = 0.25$, $F_0 = 1$), find
-the driving frequency that maximises the steady amplitude
+the driving frequency that maximizes the steady amplitude
 \eqref{eq:amplitude}, and the maximal amplitude.
 \begin{hint}
-Minimise $D(w) = (k - mw)^2 + \mu^2w$ over $w = \omega^2$.
+Minimize $D(w) = (k - mw)^2 + \mu^2w$ over $w = \omega^2$.
 \end{hint}
 \begin{solution}
 $D'(w) = -2m(k - mw) + \mu^2 = 0$ gives $w = \frac km - \frac{\mu^2}{2m^2}

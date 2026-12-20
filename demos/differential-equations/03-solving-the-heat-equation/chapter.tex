@@ -355,16 +355,16 @@ If that were all, we could go straight to Fourier series. But a real rod
 has ends, and the ends rule out most of the waves just found. Even if an
 insulated rod started with a perfect sine profile, it would not evolve as
 \eqref{eq:sinexp} says (Figure~\ref{fig:real-sine}). The end points, which
-have a neighbour on one side only, behave differently from the rest: the
-profile goes flat at the ends and levels out towards its average, instead
+have a neighbor on one side only, behave differently from the rest: the
+profile goes flat at the ends and levels out toward its average, instead
 of shrinking uniformly to zero.
 
 \begin{figure}
   \centering
   \pview[time=430, width=0.8]
   \caption{A rod started from $\sin x$ with no heat flowing in or out, ten
-    time units in: the ends are flat and the profile is levelling out
-    towards its average, not shrinking as a sine wave.}
+    time units in: the ends are flat and the profile is leveling out
+    toward its average, not shrinking as a sine wave.}
   \label{fig:real-sine}
 \end{figure}
 
@@ -375,7 +375,7 @@ An even simpler example isolates the problem. Take $T(x, t) = cx$ with a
 constant $c \ne 0$, never changing. Its second derivative in $x$ is zero
 and its time derivative is zero, so it satisfies \eqref{eq:heat}. Yet a
 simulation of an insulated rod started from this line does not keep it: the
-line flattens towards its average value (Figure~\ref{fig:line}). On an
+line flattens toward its average value (Figure~\ref{fig:line}). On an
 insulated rod heat cannot flow steadily from the hot end to the cold end,
 because it has nowhere to come from and nowhere to go.
 
@@ -391,9 +391,9 @@ because it has nowhere to come from and nowhere to go.
 \atsection{Different rules at the boundary}
 
 The resolution is that the end points obey a different rule. In Chapter~2's
-discrete model each interior point moves towards the average of its two
-neighbours. An end point has only one neighbour, and with no heat exchanged
-beyond the end it moves towards that neighbour alone:
+discrete model each interior point moves toward the average of its two
+neighbors. An end point has only one neighbor, and with no heat exchanged
+beyond the end it moves toward that neighbor alone:
 \begin{align*}
   \dot T_1 &= \kappa\,(T_2 - T_1),\\
   \dot T_j &= \kappa\,(T_{j-1} - 2T_j + T_{j+1}) \quad (1 < j < N),\\
@@ -404,7 +404,7 @@ beyond the end it moves towards that neighbour alone:
 
 Repeat the simulation with more and more points. Almost as soon as the
 clock starts, the profile looks flat at both ends, and the finer the model,
-the sooner that happens: the end point is pulled towards its neighbour at a
+the sooner that happens: the end point is pulled toward its neighbor at a
 rate $\kappa = \alpha/(\Delta x)^2$ that grows without bound. In the
 continuous limit, the slope at each end is zero at every time after the
 start (Figure~\ref{fig:flat}).
@@ -452,7 +452,7 @@ condition}.
 
 So satisfying the PDE is not enough: a solution must also satisfy
 \eqref{eq:bc} (Figure~\ref{fig:bc}). The PDE governs the interior and the
-boundary condition the ends. That division of labour is typical: nearly
+boundary condition the ends. That division of labor is typical: nearly
 every PDE solved in practice comes with boundary conditions that need as
 much care as the equation.
 
@@ -595,7 +595,7 @@ $\cos(n\pi x/L)$ \emph{eigenfunctions}: they are the functions that the
 operator $X \mapsto -X''$, restricted to functions satisfying the boundary
 condition, merely rescales. The analogy with the eigenvectors of a matrix,
 which the matrix merely rescales, is exact, and it is the reason the
-solution in Theorem~\ref{thm:finite} looks like diagonalising a matrix.
+solution in Theorem~\ref{thm:finite} looks like diagonalizing a matrix.
 \end{remark}
 
 \pgproblem{allowed-frequencies}
@@ -697,10 +697,10 @@ subject.
     through Euler's formula.
 \end{itemize}
 
-\subsection{Idealise first}\label{sec:idealise}
+\subsection{Idealize first}\label{sec:idealise}
 \atsection{Seek idealized problems}
 
-A general problem was broken into idealised cases: a sinusoidal start, a
+A general problem was broken into idealized cases: a sinusoidal start, a
 straight line, a single frequency. None is realistic on its own, but each
 isolates one feature, and the realistic case was assembled from them. The
 same strategy (understand the simplest pieces exactly, then combine) runs

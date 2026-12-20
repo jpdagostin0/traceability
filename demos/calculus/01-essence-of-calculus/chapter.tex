@@ -25,7 +25,7 @@
 
 Calculus is usually met as a long list of rules: derivatives of powers,
 sines and exponentials, the product and chain rules, integration techniques,
-Taylor series. Each rule can be memorised and applied without any idea of
+Taylor series. Each rule can be memorized and applied without any idea of
 where it came from. This chapter goes the other way. It starts from one
 concrete question, \emph{why is the area of a circle $\pi R^2$?}, and follows
 it until the three central ideas of the subject appear:
@@ -44,51 +44,51 @@ derivative in Chapter~2, limits in Chapter~7, integrals and the fundamental
 theorem in Chapter~8). The arguments, however, are real arguments, and where
 a step relies on something proved later we say so.
 
-\section{The area of a disc}\label{sec:disc}
+\section{The area of a disk}\label{sec:disc}
 \atsection{The area of a circle}
 
 Throughout, $\pi$ is \emph{defined} as the ratio of a circle's circumference
 to its diameter, so a circle of radius $r$ has circumference $2\pi r$. The
-question is whether that fact alone forces the area of a disc of radius $R$
+question is whether that fact alone forces the area of a disk of radius $R$
 to be $\pi R^2$.
 
 The difficulty is the curved boundary. The only areas we can compute
 directly belong to straight-edged figures: rectangles, triangles, and
-polygons assembled from them. Any argument must therefore cut the disc into
+polygons assembled from them. Any argument must therefore cut the disk into
 pieces that are nearly straight-edged, compute with those, and control the
 error. That is the pattern of the whole chapter.
 
 \begin{figure}
   \centering
   \pview[time=106, width=0.8]
-  \caption{The question of the chapter: a disc of radius $R$ and its area
+  \caption{The question of the chapter: a disk of radius $R$ and its area
     $\pi R^2$. Beside it, a preview of the answer: a stack of thin strips
-    that will turn out to be the disc's rings, laid out flat.}
+    that will turn out to be the disk's rings, laid out flat.}
   \label{fig:question}
 \end{figure}
 
-\subsection{Cutting the disc into rings}\label{sec:rings}
+\subsection{Cutting the disk into rings}\label{sec:rings}
 \atsection{Concentric rings}
 
-There are many ways to cut a disc: into wedges like pizza slices, into
+There are many ways to cut a disk: into wedges like pizza slices, into
 parallel strips, into a grid of small squares. Each leads somewhere. We cut
 it into thin \emph{concentric rings} (Figure~\ref{fig:rings}), because that
-cut respects the disc's symmetry: every ring is a scaled copy of every other,
+cut respects the disk's symmetry: every ring is a scaled copy of every other,
 so whatever we learn about one ring holds for all of them.
 
 \begin{definition}[Ring]\label{def:ring}
 For $0 \le r$ and $dr > 0$, the \emph{ring} (or annulus) of inner radius $r$
-and thickness $dr$ is the set of points whose distance from the centre lies
+and thickness $dr$ is the set of points whose distance from the center lies
 between $r$ and $r + dr$.
 \end{definition}
 
-Choose a whole number $N$ and set $dr = R/N$. The disc of radius $R$ is then
+Choose a whole number $N$ and set $dr = R/N$. The disk of radius $R$ is then
 the union of the $N$ rings with inner radii
 \begin{equation*}
   r = 0,\ dr,\ 2\,dr,\ \ldots,\ (N - 1)\,dr ,
 \end{equation*}
 which meet only along their boundary circles. The innermost ``ring'' is a
-small disc of radius $dr$. In the figures $R = 3$ and $dr = 0.1$, so
+small disk of radius $dr$. In the figures $R = 3$ and $dr = 0.1$, so
 $N = 30$.
 
 The symbol $dr$ is read ``a small difference in $r$'': it is a single
@@ -99,7 +99,7 @@ consist of watching what happens as we pick it smaller and smaller.
 \begin{figure}
   \centering
   \pview[time=152, width=0.8]
-  \caption{The disc of radius $3$ cut into thin concentric rings of equal
+  \caption{The disk of radius $3$ cut into thin concentric rings of equal
     thickness.}
   \label{fig:rings}
 \end{figure}
@@ -158,13 +158,13 @@ relative error is $0.01/0.41 \approx 2.4\%$. With $dr = 0.01$ it is
 $0.0001/0.0401 \approx 0.25\%$. In general the error is $\pi\,(dr)^2$, so
 the relative error is $dr/(2r + dr)$: proportional to $dr$. Halving the
 thickness roughly halves the relative error of every ring (the innermost
-one, a small disc, is tiny anyway).
+one, a small disk, is tiny anyway).
 \end{example}
 
 \section{Adding up the rings}\label{sec:sum}
 \atsection{Summing the rings}
 
-The disc's area is the sum of the areas of its rings, so by
+The disk's area is the sum of the areas of its rings, so by
 \eqref{eq:ring} it is approximately
 \begin{equation}\label{eq:ring-sum}
   \sum_{k=0}^{N-1} 2\pi (k\,dr)\,dr
@@ -224,7 +224,7 @@ With $R = 3$ and $dr = 0.1$ the sum \eqref{eq:ring-sum} is
 \end{align*}
 Using the outer radii instead,
 $0.02\pi\,(1 + 2 + \cdots + 30) = 0.02\pi\cdot 465 = 9.3\pi \approx 29.22$.
-By Lemma~\ref{lem:ring} the area of the disc lies between these two numbers.
+By Lemma~\ref{lem:ring} the area of the disk lies between these two numbers.
 \end{example}
 
 \pgproblem{ring-sum}
@@ -238,8 +238,8 @@ base $R$ and height $2\pi R$. Its area is
   \tfrac12 \cdot R \cdot 2\pi R = \pi R^2 .
 \end{equation}
 For $R = 3$ this is $9\pi \approx 28.27$, between the two sums of
-Example~\ref{ex:thirty}. In one sentence: peel the disc into infinitely thin
-rings, unroll each, and stack them by radius; the disc unwraps into a
+Example~\ref{ex:thirty}. In one sentence: peel the disk into infinitely thin
+rings, unroll each, and stack them by radius; the disk unwraps into a
 triangle whose base is the radius and whose height is the circumference
 (Figure~\ref{fig:triangle}).
 
@@ -271,8 +271,8 @@ Write the sum $S$ forwards and backwards and add the two lines term by term:
 \end{align*}
 \end{proof}
 
-\begin{theorem}[Area of a disc]\label{thm:disc}
-A disc of radius $R$ has area $\pi R^2$.
+\begin{theorem}[Area of a disk]\label{thm:disc}
+A disk of radius $R$ has area $\pi R^2$.
 \end{theorem}
 
 \begin{proof}
@@ -323,7 +323,7 @@ works for problems where no formula is known in advance. In general form its
 ingredients are these.
 
 \begin{enumerate}
-  \item A quantity that is hard to compute directly (the area of the disc)
+  \item A quantity that is hard to compute directly (the area of the disk)
     is approximated by a sum of many small pieces (the rings).
   \item Each piece has the form $f(x)\,dx$: a value of some function $f$ at
     a point $x$ (here $2\pi r$), times the spacing $dx$ between consecutive
@@ -414,7 +414,7 @@ the velocity hardly changes, so the car covers about $v(t)\,dt$. The total
 distance is approximately $\sum v(t)\,dt$, a Riemann sum, and the
 approximation improves as $dt$ shrinks. Hence
 \begin{equation}\label{eq:distance}
-  \text{distance travelled} = \int_a^b v(t)\,dt ,
+  \text{distance traveled} = \int_a^b v(t)\,dt ,
 \end{equation}
 the area under the velocity graph (Figure~\ref{fig:car}).
 
@@ -428,7 +428,7 @@ the area under the velocity graph (Figure~\ref{fig:car}).
 \end{figure}
 
 \begin{example}[Steady acceleration]\label{ex:car}
-A car starts from rest with $v(t) = 2t$ metres per second. With steps of
+A car starts from rest with $v(t) = 2t$ meters per second. With steps of
 $dt = 0.5$ s over $3$ seconds, the left sum is
 $0.5\,(0 + 1 + 2 + 3 + 4 + 5) = 7.5$ m, too small, since the car is faster
 at the end of each step than at its start. With $dt = 0.25$ s it is
@@ -463,7 +463,7 @@ area in disguise.
 \section{The area under a parabola}\label{sec:parabola}
 \atsection{Areas under other graphs}
 
-For the disc we were lucky: the region under the graph was a triangle. The
+For the disk we were lucky: the region under the graph was a triangle. The
 simplest curved case is the parabola $y = x^2$. What is the area under it
 from $x = 0$ to $x = 3$ (Figure~\ref{fig:parabola})?
 
@@ -706,7 +706,7 @@ squeeze together.
 Theorem~\ref{thm:ftc1} turns the area problem around. To find $A$ we do not
 need to add up slivers; we need a function whose derivative is $f$. Once you
 are fluent with derivatives (the subject of Chapters~2 to~6), you can often
-recognise one. For instance, Chapter~3 shows that $x^3/3$ grows at rate
+recognize one. For instance, Chapter~3 shows that $x^3/3$ grows at rate
 $x^2$; so does $A$; two functions with the same rate of change everywhere
 differ by a constant, and both vanish at $0$, so $A(x) = x^3/3$, as the brute
 force of Theorem~\ref{thm:parabola} confirmed.
@@ -755,10 +755,10 @@ $11.375$ found with six rectangles. Likewise
 $\int_1^2 x^2\,dx = \frac83 - \frac13 = \frac73 \approx 2.333$.
 \end{example}
 
-\begin{example}[The disc, the other way round]\label{ex:disc-ftc}
+\begin{example}[The disk, the other way round]\label{ex:disc-ftc}
 $F(r) = \pi r^2$ has $F'(r) = 2\pi r$, so
 $\int_0^R 2\pi r\,dr = \pi R^2 - 0$. Read backwards, Theorem~\ref{thm:ftc1}
-says something geometric: when the radius of a disc grows by $dr$, the area
+says something geometric: when the radius of a disk grows by $dr$, the area
 grows by a thin ring of area about $2\pi r\,dr$, so the rate of change of
 the area with respect to the radius is the circumference.
 \end{example}
@@ -814,7 +814,7 @@ filled in, and Chapter~9 reads the theorem as a statement about averages.
 \begin{itemize}
   \item A ring of radius $r$ and thickness $dr$ has area about $2\pi r\,dr$,
     with error $\pi\,(dr)^2$. Adding the rings and squeezing between inner
-    and outer sums proves that a disc has area $\pi R^2$.
+    and outer sums proves that a disk has area $\pi R^2$.
   \item A quantity approximated by sums $\sum f(x)\,dx$ whose error vanishes
     as $dx \to 0$ equals the area under the graph of $f$, the integral
     $\int_a^b f(x)\,dx$.
@@ -876,7 +876,7 @@ $\frac{81}{4} - \frac14 = 20$.
 \subsection*{Conceptual}
 
 \begin{exercise}
-The proof of Theorem~\ref{thm:disc} used rings. Cut the disc instead into
+The proof of Theorem~\ref{thm:disc} used rings. Cut the disk instead into
 $n$ thin wedges (pizza slices) and rearrange them, alternately pointing up
 and down, into a strip. What shape does the strip approach as $n$ grows,
 and what area does that give?

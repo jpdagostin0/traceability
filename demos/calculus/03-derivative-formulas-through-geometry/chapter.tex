@@ -31,7 +31,7 @@ world: oscillating springs, pendulums, alternating currents and sound waves
 are sines and cosines, areas and volumes are powers. The next two chapters
 add the rules for combining functions and the exponentials.
 
-The derivatives below usually appear as a table to memorise:
+The derivatives below usually appear as a table to memorize:
 $\frac{d}{dx}x^n = nx^{n-1}$, $\frac{d}{dx}\sin x = \cos x$,
 $\frac{d}{dx}\cos x = -\sin x$, and so on. Each entry, however, comes from a
 picture of a small nudge: a square that grows, a cube that grows, a
@@ -431,7 +431,7 @@ tends to $1/x^{2m}$. The product tends to $-mx^{m-1}/x^{2m} = -mx^{-m-1}$.
 \end{proof}
 
 For fractional exponents $x^{1/q}$, the argument for the square root
-generalises: if $s = x^{1/q}$ then $s^q = x$, and nudging both sides gives
+generalizes: if $s = x^{1/q}$ then $s^q = x$, and nudging both sides gives
 $qs^{q-1}\,ds \approx dx$, so $ds/dx = \frac{1}{q}s^{1-q} =
 \frac1q x^{1/q - 1}$. Combined with the chain rule of Chapter~4 this extends
 the power rule to every rational exponent, and with the exponential
@@ -455,12 +455,12 @@ is $\frac{1}{12}$, so $\sqrt[3]{8.12} \approx 2 + \frac{0.12}{12} = 2.01$
 \atsection{Trigonometric functions}
 
 We use the description of the trigonometric functions by the \emph{unit
-circle}, the circle of radius $1$ centred at the origin.
+circle}, the circle of radius $1$ centered at the origin.
 
 \begin{definition}[Radians, sine and cosine]\label{def:trig}
 Given a number $\theta$, start at the point $(1, 0)$ and walk
 counterclockwise along the unit circle a distance $\theta$ (clockwise if
-$\theta < 0$). The angle at the centre is then $\theta$ \emph{radians}, and
+$\theta < 0$). The angle at the center is then $\theta$ \emph{radians}, and
 the point reached is $(\cos\theta, \sin\theta)$.
 \end{definition}
 
@@ -590,7 +590,7 @@ satisfy
 \begin{equation*}
   \tfrac12\sin h \le \tfrac12 h \le \tfrac12\tan h .
 \end{equation*}
-(The sector's area $h/2$ is the fraction $h/2\pi$ of the disc's area $\pi$.)
+(The sector's area $h/2$ is the fraction $h/2\pi$ of the disk's area $\pi$.)
 Dividing by $\frac12\sin h > 0$ and taking reciprocals,
 $\cos h \le \frac{\sin h}{h} \le 1$. As $h \to 0^+$, $\cos h \to 1$, so the
 quotient is squeezed to $1$; since $\frac{\sin h}{h}$ is even in $h$, the
@@ -814,11 +814,11 @@ $\Delta s \to 0$.
 \begin{exercise}
 The proof of Lemma~\ref{lem:trig-limits} used the area of a sector. Explain
 why using the formula for the area of a sector is not circular here, given
-that the area of a disc was derived in Chapter~1 from the circumference
+that the area of a disk was derived in Chapter~1 from the circumference
 $2\pi r$.
 \begin{solution}
-The sector of angle $h$ is the fraction $h/(2\pi)$ of the disc, because arc
-length and area are shared equally among equal sectors; the disc's area
+The sector of angle $h$ is the fraction $h/(2\pi)$ of the disk, because arc
+length and area are shared equally among equal sectors; the disk's area
 $\pi$ came from the definition of $\pi$ through the circumference, by the
 ring argument of Chapter~1, which used no derivative of sine. So no
 statement about $\frac{\sin h}{h}$ was assumed in advance.

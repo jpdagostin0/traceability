@@ -436,7 +436,7 @@ the total. Fast decay puts nearly all the area near $t = 0$.
 \subsection{Integrals as sums of averages}\label{sec:averages}
 \atsection{Another interpretation}
 
-Area does not generalise to complex values, but another reading of the
+Area does not generalize to complex values, but another reading of the
 integral does. The integral of $g$ over an interval of length $1$ is the
 \emph{average value} of $g$ on that interval (average times length, and the
 length is $1$). Splitting $[0, \infty)$ into unit intervals,
@@ -446,14 +446,14 @@ length is $1$). Splitting $[0, \infty)$ into unit intervals,
 \end{equation}
 whenever the integral converges, where $A_n$ is the average of $g$ on
 $[n, n + 1]$. This needs no graph: it makes sense for
-complex values, where the average of $g$ on $[n, n + 1]$ is the centre of mass
+complex values, where the average of $g$ on $[n, n + 1]$ is the center of mass
 of the points $g(t)$ visits during that interval (Figure~\ref{fig:bars}).
 
 \begin{figure}
   \centering
   \pview[time=838, width=0.8]
   \caption{The integral as a sum of averages: the area over each unit
-    interval levelled off into a bar whose height is the average there.}
+    interval leveled off into a bar whose height is the average there.}
   \label{fig:bars}
 \end{figure}
 
@@ -470,7 +470,7 @@ $0.632/(1 - 0.368) = 1$, the area \eqref{eq:area-one}.
 Now let $s$ be complex. As $t$ runs from $0$ to $\infty$, $e^{-st}$ moves
 through the complex plane, turning at rate $-\operatorname{Im}s$ and shrinking
 like $e^{-t\operatorname{Re}s}$. Its average over $[0, 1]$ is an arrow from the
-origin to the centre of mass of the arc it traces in that time; the average
+origin to the center of mass of the arc it traces in that time; the average
 over $[1, 2]$ is a second arrow, added tip to tail, and so on. The arrows form
 a spiral, and the point it winds into is the integral
 (Figure~\ref{fig:spiral}).
@@ -500,7 +500,7 @@ $e^{-s} = e^{-\operatorname{Re}s}e^{-i\operatorname{Im}s}$ scales and turns.
 For $s = i$ the first arrow is
 $A_0 = \int_0^1 e^{-it}\,dt = \frac{1 - e^{-i}}{i} = \sin 1 - i(1 - \cos 1)
 \approx 0.841 - 0.460i$, a point inside the unit circle and below the real
-axis: the centre of mass of the arc from $1$ to $e^{-i}$.
+axis: the center of mass of the arc from $1$ to $e^{-i}$.
 \end{example}
 
 \begin{theorem}[Transform of $1$]\label{thm:one}
@@ -534,10 +534,10 @@ at $T = 10$: the spiral closes in slowly when the real part of $s$ is small.
 
 Let $s$ wander over the right half-plane. At $s = 1$ there is no turning and
 the arrows stack up along the real axis, ending at $1$, as the area said.
-Moving $s$ towards $0$ along the real axis slows the decay and the end point
+Moving $s$ toward $0$ along the real axis slows the decay and the end point
 runs off to infinity. Moving $s$ vertically away from the real axis makes the
 integrand turn faster, the arrows point in more directions and cancel more,
-and the end point moves towards $0$. Plotting $|F(s)| = 1/|s|$ as a height
+and the end point moves toward $0$. Plotting $|F(s)| = 1/|s|$ as a height
 above each $s$ gives a surface that depends only on the distance from $s$ to
 $0$ (Figure~\ref{fig:trace}): height $0.5$ at $|s| = 2$, height $10$ at
 $|s| = 0.1$. At $s = 1 + i$, for example, $F = 0.5 - 0.5i$ at height
@@ -552,16 +552,16 @@ $|F| \approx 0.707$.
 \end{figure}
 
 The height shows only the size of the complex value $F(s)$. The surfaces in
-this book also colour each point by the \emph{direction} (argument) of $F(s)$,
+this book also color each point by the \emph{direction} (argument) of $F(s)$,
 so that size and direction are both visible (Figure~\ref{fig:surface}). For
-$F(s) = 1/s$ the argument of $F$ is minus the argument of $s$, so the colours
-run once around the colour wheel as $s$ goes once around $0$.
+$F(s) = 1/s$ the argument of $F$ is minus the argument of $s$, so the colors
+run once around the color wheel as $s$ goes once around $0$.
 
 \begin{figure}
   \centering
   \pview[time=1073, width=0.8]
   \caption{The full graph of $|\int_0^\infty e^{-st}dt|$ over the right
-    half-plane, coloured by the direction of the value; it rises steeply near
+    half-plane, colored by the direction of the value; it rises steeply near
     $s = 0$.}
   \label{fig:surface}
 \end{figure}
@@ -573,9 +573,9 @@ The surface stops at the imaginary axis. To the left, $e^{-st}$ grows and the
 spiral of averages flies outwards, so the integral diverges. On the imaginary
 axis itself, $s = i\omega$, the partial integral
 $(1 - e^{-i\omega T})/(i\omega)$ runs forever around a circle of radius
-$1/|\omega|$ centred at $1/(i\omega)$ (Theorem~\ref{thm:one}). Yet as $s$
+$1/|\omega|$ centered at $1/(i\omega)$ (Theorem~\ref{thm:one}). Yet as $s$
 approaches $i\omega$ from the right, the limits do approach the point
-$1/(i\omega)$, the centre of that circle; approaching $s = i$ they approach
+$1/(i\omega)$, the center of that circle; approaching $s = i$ they approach
 $1/i = -i$ (Figure~\ref{fig:minus-i}). The formula $1/s$ clearly ``wants'' to
 take those values. The next section explains in what sense it may.
 
@@ -640,7 +640,7 @@ the same sum, product, quotient and chain rules as for real functions.
 
 \begin{theorem}[Uniqueness of continuation]\label{thm:identity}
 Let $U$ be a connected open set and $G$, $H$ holomorphic on $U$. If $G = H$ on
-some disc inside $U$, then $G = H$ on all of $U$.
+some disk inside $U$, then $G = H$ on all of $U$.
 \end{theorem}
 
 This is the identity theorem of complex analysis; its proof (through power
@@ -872,7 +872,7 @@ $\cos t\,e^{-st}$ produces the surface with two poles above $\pm i$
     continuation.
   \item Give $s$ a small positive real part and the integrand decays, so the
     sum of averages settles on a definite value.
-  \item Raise $\operatorname{Im}s$ towards $1$. The factor $e^{-st}$ turns
+  \item Raise $\operatorname{Im}s$ toward $1$. The factor $e^{-st}$ turns
     more and more in step with the cosine's oscillation, the averages cancel
     less, and the value grows.
   \item At $s = a + i$ the integrand is $\frac12 e^{-at} + \frac12
@@ -1200,7 +1200,7 @@ as $|\operatorname{Im}s|$ grows with $\operatorname{Re}s$ fixed, and check it
 against $|1/s|$.
 \begin{solution}
 A larger imaginary part makes $e^{-st}$ turn faster, so each unit-interval
-average is the centre of mass of a longer arc, closer to the origin, and
+average is the center of mass of a longer arc, closer to the origin, and
 successive arrows point in more different directions and cancel. In formulas,
 $|1/s| = 1/\sqrt{\sigma^2 + \omega^2}$ decreases as $|\omega|$ grows.
 \end{solution}

@@ -152,7 +152,7 @@ obtained by choosing them, is a \emph{general solution}.
 
 Integration worked only because the right side of \eqref{eq:fall} does not
 involve $y$. For a planet orbiting a star of mass $M$ fixed at the origin,
-Newton's law of gravitation gives an acceleration towards the star, inversely
+Newton's law of gravitation gives an acceleration toward the star, inversely
 proportional to the squared distance:
 \begin{equation}\label{eq:kepler}
   \ddot{\mathbf{x}} = -GM\,\frac{\mathbf{x}}{\lvert\mathbf{x}\rvert^3}.
@@ -170,7 +170,7 @@ involves (the deflection of a loaded beam obeys a fourth-order equation).
   \centering
   \pview[time=298, width=0.8]
   \caption{Two bodies under gravity: the derivative of position is velocity,
-    and the derivative of velocity points towards the other body with
+    and the derivative of velocity points toward the other body with
     strength inversely proportional to the squared distance.}
   \label{fig:bodies}
 \end{figure}
@@ -295,9 +295,9 @@ the component of gravity tangent to the arc moves it along the arc. The
 vertical through the pivot and the line of gravity through the bob are
 parallel and the rod crosses both, so gravity meets the rod at the angle
 $\theta$; its tangential component has size $g\sin\theta$ and points back
-towards the bottom (Figure~\ref{fig:arc}). Thus $\ddot x = -g\sin\theta$,
+toward the bottom (Figure~\ref{fig:arc}). Thus $\ddot x = -g\sin\theta$,
 and $\ddot x = L\ddot\theta$. Air resistance and friction at the pivot are
-modelled by a term $-\mu\dot\theta$ opposing the motion. Checks: at
+modeled by a term $-\mu\dot\theta$ opposing the motion. Checks: at
 $\theta = 0$ there is no tangential force; at $\theta = 90^\circ$ the
 horizontal bob starts in free fall.
 \end{proof}
@@ -318,14 +318,14 @@ horizontal bob starts in free fall.
   \label{fig:damped-eq}
 \end{figure}
 
-\subsection{Linearisation and the harmonic oscillator}\label{sec:linearise}
+\subsection{Linearization and the harmonic oscillator}\label{sec:linearise}
 \atsection{A juicy differential equation}
 
 One might think the $\sin$ in \eqref{eq:pendulum} is where the sine-wave
 motion comes from. The truth is nearly the opposite: in \eqref{eq:pendulum}
 the angle is the \emph{input} of a sine, while in the textbook solution it
 is the \emph{output} of a cosine. The textbook solution comes from
-\emph{linearising}: for small angles $\sin\theta \approx \theta$, and
+\emph{linearizing}: for small angles $\sin\theta \approx \theta$, and
 without friction
 \begin{equation}\label{eq:sho}
   \ddot\theta = -\omega^2\theta, \qquad \omega = \sqrt{g/L}.
@@ -360,7 +360,7 @@ $L = g(T_0/2\pi)^2 = 9.8/\pi^2 \approx 0.993$~m.
 The $\sin\theta$ in the true equation is exactly why large swings are not
 sinusoidal: once $\sin\theta$ falls noticeably below $\theta$, the restoring
 force is weaker than the linear model says, and the swing is slower. With
-damping, the linearised equation $\ddot\theta + \mu\dot\theta + \omega^2\theta
+damping, the linearized equation $\ddot\theta + \mu\dot\theta + \omega^2\theta
 = 0$ can still be solved: trying $\theta = e^{rt}$ gives the
 \emph{characteristic equation} $r^2 + \mu r + \omega^2 = 0$, and for small
 $\mu$ its roots $r = -\mu/2 \pm i\sqrt{\omega^2 - \mu^2/4}$ describe an
@@ -430,11 +430,11 @@ determines its future. The set of all states is the \emph{state space} or
 \subsection{One trajectory}\label{sec:trajectory}
 \atsection{One trajectory}
 
-A damped pendulum released at a large angle falls towards the bottom,
+A damped pendulum released at a large angle falls toward the bottom,
 gaining speed, overshoots, slows as it climbs the other side, and turns back
 from a slightly smaller angle. In the $(\theta, \dot\theta)$-plane this is
 half a turn around the origin, and the loss of energy each swing makes the
-trajectory an inward spiral towards the origin, the pendulum at rest hanging
+trajectory an inward spiral toward the origin, the pendulum at rest hanging
 down (Figure~\ref{fig:spiral}). The phase plane is abstract: ``the bob moves
 left'' appears as ``the point lies below the horizontal axis''.
 
@@ -442,7 +442,7 @@ left'' appears as ``the point lies below the horizontal axis''.
   \centering
   \pview[time=809, width=0.8]
   \caption{One damped swing as a curve in state space: an inward spiral
-    towards the origin, the pendulum hanging at rest.}
+    toward the origin, the pendulum hanging at rest.}
   \label{fig:spiral}
 \end{figure}
 
@@ -463,7 +463,7 @@ equation has become a system of two first-order equations.
   \centering
   \pview[time=907, width=0.8]
   \caption{The pendulum's vector field: at each state an arrow shows how the
-    state is changing, drawn shortened and coloured by its length.}
+    state is changing, drawn shortened and colored by its length.}
   \label{fig:field}
 \end{figure}
 
@@ -587,7 +587,7 @@ stable} if they moreover approach it, and \emph{unstable} otherwise.
 The pendulum's equilibria are $\omega = 0$, $\sin\theta = 0$: hanging down
 ($\theta = 0, \pm 2\pi, \dots$) and balanced upside down
 ($\theta = \pm\pi, \dots$). Intuition says the first is stable and the
-second is not; the equations say so through \emph{linearisation}. Near
+second is not; the equations say so through \emph{linearization}. Near
 $(0, 0)$, $\sin\theta \approx \theta$ and \eqref{eq:system} becomes
 $\dot{\mathbf{u}} = A\mathbf{u}$ with
 $A = \begin{bmatrix} 0 & 1\\ -g/L & -\mu\end{bmatrix}$. With $g/L = 3.0625$
@@ -597,17 +597,17 @@ $e^{-0.1t}$: a stable spiral. Near $(\pi, 0)$, $\sin(\pi + u) \approx -u$
 gives $\begin{bmatrix} 0 & 1\\ 3.0625 & -0.2\end{bmatrix}$ with eigenvalues
 $1.653$ and $-1.853$: one direction grows, an unstable \emph{saddle}. The
 general principle (an equilibrium is asymptotically stable when every
-eigenvalue of the linearisation has negative real part, unstable when one
+eigenvalue of the linearization has negative real part, unstable when one
 has positive real part) is made precise with the matrix exponential of
 Chapter~8.
 
 \begin{exercise}
-Find the eigenvalues and eigenvectors of the linearisation at $(\pi, 0)$
+Find the eigenvalues and eigenvectors of the linearization at $(\pi, 0)$
 when $\mu = 0$ and $g/L = 1$, and describe the motion of nearby states.
 \begin{solution}
 The matrix $\begin{bmatrix} 0 & 1\\ 1 & 0\end{bmatrix}$ has eigenvalue $1$
 with eigenvector $(1, 1)$ and $-1$ with $(1, -1)$. States along $(1, -1)$
-(tipping towards the top and slowing) approach the balance point like
+(tipping toward the top and slowing) approach the balance point like
 $e^{-t}$; states along $(1, 1)$ fall away like $e^{t}$. A saddle: unstable.
 \end{solution}
 \end{exercise}
@@ -616,7 +616,7 @@ $e^{-t}$; states along $(1, 1)$ fall away like $e^{t}$. A saddle: unstable.
 \atsection{A side step into love}
 
 Phase space is not only for physics. In a light-hearted note, Strogatz
-modelled an inconsistent romance: let $x$ be your affection and $y$ theirs.
+modeled an inconsistent romance: let $x$ be your affection and $y$ theirs.
 Your affection grows when they seem interested and fades when they seem
 cold; they are drawn to you when you seem aloof and put off when you seem
 keen:
@@ -651,7 +651,7 @@ $2\pi/\sqrt{0.15} \approx 16.2$ units of time.
 If your partner's feelings also cool when they feel too strongly, their rule
 gains a term $-\mu y$: $\dot y = -bx - \mu y$. Then $\ddot x + \mu\dot x +
 ab\,x = 0$, the damped linear oscillator, and the cycle becomes an inward
-spiral towards mutual indifference; for $a = 0.5$, $b = 0.3$, $\mu = 0.2$
+spiral toward mutual indifference; for $a = 0.5$, $b = 0.3$, $\mu = 0.2$
 the characteristic roots are $-0.1 \pm 0.374i$. Near its resting state
 the damped pendulum has the same kind of phase portrait, so the methods
 learned for one transfer to the other.
@@ -770,7 +770,7 @@ adapt the step size.
 Exact solutions, where they exist, remain valuable: the frictionless
 pendulum's formula (Figure~\ref{fig:exact}) gives the period for every
 amplitude, and exact solutions of simpler equations, like the harmonic
-oscillator, explain the behaviour near equilibria of the ones that cannot be
+oscillator, explain the behavior near equilibria of the ones that cannot be
 solved. Much of this book is about the equations that can be solved exactly,
 the linear ones.
 
@@ -815,7 +815,7 @@ simple laws, which can be studied.
 \begin{itemize}
   \item \emph{Forgetting initial conditions.} A second-order equation needs
     two, position and velocity; $y(0)$ alone does not fix the ball's flight.
-  \item \emph{Over-trusting linearisation.} $\sin\theta \approx \theta$ is
+  \item \emph{Over-trusting linearization.} $\sin\theta \approx \theta$ is
     good at $10^\circ$ (period $0.2\%$ off) and poor at $90^\circ$ ($18\%$).
   \item \emph{Phase space is not physical space.} A point of the pendulum's
     phase plane is an angle and an angular velocity.
@@ -837,11 +837,11 @@ simple laws, which can be studied.
   \item Solved exactly: $\dot x = f(t)$ by integration; $\dot x = kx$ by
     $x_0e^{kt}$; $\ddot x = -\omega^2x$ by $A\cos\omega t + B\sin\omega t$.
   \item The pendulum $\ddot\theta = -\mu\dot\theta - \frac{g}{L}\sin\theta$
-    has no useful closed form; linearising gives the harmonic oscillator.
+    has no useful closed form; linearizing gives the harmonic oscillator.
   \item Any ODE is a first-order system $\dot{\mathbf{s}} = \mathbf{F}(\mathbf{s})$,
     a vector field on phase space whose trajectories are the solutions.
     Equilibria are zeros of $\mathbf{F}$; their stability comes from the
-    eigenvalues of the linearisation.
+    eigenvalues of the linearization.
   \item Euler's method $\mathbf{s}_{k+1} = \mathbf{s}_k + \Delta t\,
     \mathbf{F}(\mathbf{s}_k)$ has local error $O(\Delta t^2)$ and global error
     $O(\Delta t)$.

@@ -28,7 +28,7 @@ but says little about what the transformation \emph{does}. Eigenvectors are
 the directions a transformation singles out by itself: the lines that it
 maps onto themselves, stretching or flipping them but not turning them. Once
 they are known, many questions about the transformation (its powers, its
-long-run behaviour, its axis if it is a rotation) become simple.
+long-run behavior, its axis if it is a rotation) become simple.
 
 The topic has a reputation for being where linear algebra stops making
 sense; the usual cause is a shaky prerequisite rather than a hard idea. This
@@ -336,7 +336,7 @@ $(x, y)$ exactly when $x + y = 0$, the line through $(-1, 1)$
   \label{fig:plug}
 \end{figure}
 
-The example generalises.
+The example generalizes.
 
 \begin{proposition}[Triangular matrices]\label{prop:triangular}
 The eigenvalues of a triangular matrix are its diagonal entries.
@@ -468,7 +468,7 @@ $c_1 = \dots = c_{k-1} = 0$. Then $c_k\vec v_k = \vec 0$ gives
 $c_k = 0$.
 \end{proof}
 
-\section{Eigenbases and diagonalisation}\label{sec:eigenbasis}
+\section{Eigenbases and diagonalization}\label{sec:eigenbasis}
 \atsection{Eigenbasis}
 
 \begin{definition}[Diagonal matrix, eigenbasis]\label{def:eigenbasis}
@@ -525,7 +525,7 @@ entries makes the hundredth power easy to write down (Figure~\ref{fig:nondiag}).
   \label{fig:nondiag}
 \end{figure}
 
-\subsection{Diagonalisation}\label{sec:diagonalise}
+\subsection{Diagonalization}\label{sec:diagonalise}
 \atsection{Eigenvectors that span the plane}
 
 Standard basis vectors are rarely eigenvectors. But if $A$ has enough
@@ -533,7 +533,7 @@ eigenvectors to form a basis, Chapter~13 says how to describe $A$ in that
 basis: put the basis vectors as columns of a change of basis matrix $P$ and
 form $P^{-1}AP$.
 
-\begin{theorem}[Diagonalisation]\label{thm:diag}
+\begin{theorem}[Diagonalization]\label{thm:diag}
 Let $\vec v_1, \dots, \vec v_n$ be a basis of $\mathbb{R}^n$ and
 $P = [\,\vec v_1\ \cdots\ \vec v_n\,]$. Then
 $P^{-1}AP = \operatorname{diag}(\lambda_1, \dots, \lambda_n)$ if and only if
@@ -552,7 +552,7 @@ every $i$. For the powers, $(PDP^{-1})^k = PD(P^{-1}P)D\cdots(P^{-1}P)DP^{-1}
 In the language of Chapter~13: in an eigenbasis the transformation only
 scales each basis vector, so its matrix there must be diagonal with the
 eigenvalues on the diagonal. A matrix that has an eigenbasis is called
-\emph{diagonalisable}.
+\emph{diagonalizable}.
 
 \begin{example}\label{ex:diag}
 For \eqref{eq:A}, with the eigenvectors $(1, 0)$ and $(-1, 1)$,
@@ -594,7 +594,7 @@ multiplication confirms.
 \pgproblem{power-via-eigen}
 
 \begin{corollary}\label{cor:distinct}
-An $n\times n$ matrix with $n$ distinct real eigenvalues is diagonalisable.
+An $n\times n$ matrix with $n$ distinct real eigenvalues is diagonalizable.
 \end{corollary}
 
 \begin{proof}
@@ -602,9 +602,9 @@ One eigenvector for each eigenvalue gives $n$ vectors, independent by
 Theorem~\ref{thm:independent}, hence a basis of $\mathbb{R}^n$.
 \end{proof}
 
-Not every matrix is diagonalisable over the real numbers. The shear's
+Not every matrix is diagonalizable over the real numbers. The shear's
 eigenvectors fill one line, which cannot span the plane; the quarter turn
-has no real eigenvectors at all. In general $A$ is diagonalisable exactly
+has no real eigenvectors at all. In general $A$ is diagonalizable exactly
 when the geometric multiplicities of its eigenvalues add up to $n$.
 
 \subsection{A puzzle}\label{sec:puzzle}
@@ -635,7 +635,7 @@ Fibonacci numbers (for $n = 10$, $f_{10} = 55$).
 
 \section{Applications}\label{sec:applications}
 
-\paragraph{Long-run behaviour.} Suppose each year $10\%$ of a city's
+\paragraph{Long-run behavior.} Suppose each year $10\%$ of a city's
 residents move to the suburbs and $20\%$ of suburban residents move to the
 city. With $(c, s)$ the two populations, next year's are
 $M(c, s)$ with $M = \begin{bmatrix} 0.9 & 0.2 \\ 0.1 & 0.8 \end{bmatrix}$.
@@ -732,7 +732,7 @@ $p(\lambda) = \lambda^2 - 1$.
 
 \begin{exercise}
 Find the eigenvalues of $\begin{bmatrix} 5 & -2 \\ 6 & -2 \end{bmatrix}$ and
-diagonalise it.
+diagonalize it.
 \begin{solution}
 $p(\lambda) = (5 - \lambda)(-2 - \lambda) + 12 = \lambda^2 - 3\lambda + 2 =
 (\lambda - 1)(\lambda - 2)$. For $1$: $\begin{bmatrix} 4 & -2 \\ 6 & -3
@@ -786,13 +786,13 @@ the new basis.
 \begin{exercise}
 Find all eigenvalues and eigenvectors of
 $\begin{bmatrix} 2 & 0 & 0 \\ 0 & 2 & 1 \\ 0 & 0 & 2 \end{bmatrix}$. Is it
-diagonalisable?
+diagonalizable?
 \begin{solution}
 It is triangular, so the only eigenvalue is $2$, with algebraic multiplicity
 $3$. $A - 2I$ has the single nonzero entry $1$ in row 2, column 3, so its
 null space is $z = 0$: the plane spanned by $(1, 0, 0)$ and $(0, 1, 0)$,
 geometric multiplicity $2$. Two independent eigenvectors cannot span
-$\mathbb{R}^3$, so it is not diagonalisable.
+$\mathbb{R}^3$, so it is not diagonalizable.
 \end{solution}
 \end{exercise}
 
@@ -819,7 +819,7 @@ $E_\lambda$ is the null space of $A - \lambda I$. If it is the whole plane,
 $A - \lambda I$ sends everything to $\vec 0$, so $A = \lambda I$.
 Otherwise it is a line (it is not $\{\vec 0\}$, because $\lambda$ is an
 eigenvalue). So a non-scalar $2\times 2$ matrix with a repeated eigenvalue
-is never diagonalisable, as for the shear.
+is never diagonalizable, as for the shear.
 \end{solution}
 \end{exercise}
 

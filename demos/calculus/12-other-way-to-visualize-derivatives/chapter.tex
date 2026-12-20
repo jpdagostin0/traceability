@@ -49,7 +49,7 @@ numbers has a two-dimensional input and a two-dimensional output, so its
 graph lives in four dimensions. A map of the plane to itself,
 $\mathbb{R}^2\to\mathbb{R}^2$, is in the same position, and a vector field
 that changes in time, taking $(x, y, t)$ to a vector, would need five.
-Such functions are pictured in other ways: by colouring the domain, by
+Such functions are pictured in other ways: by coloring the domain, by
 drawing arrows, or by watching a grid move.
 
 \begin{figure}
@@ -110,7 +110,7 @@ several points may land on the same output.
   \pview[time=196, width=0.8]
   \caption{The transformational view: a function moves each point of the input
     line to its output on a second line; the derivative says how much
-    neighbourhoods are stretched or squished.}
+    neighborhoods are stretched or squished.}
   \label{fig:transform}
 \end{figure}
 
@@ -180,12 +180,12 @@ derivative between $0$ and $1$ looks like a contraction.
 \begin{figure}
   \centering
   \pview[time=276, width=0.8]
-  \caption{Zoomed in near $x = \tfrac14$: the neighbourhood is squished to
+  \caption{Zoomed in near $x = \tfrac14$: the neighborhood is squished to
     half its length, $f'(\tfrac14) = \tfrac12$.}
   \label{fig:quarter}
 \end{figure}
 
-For $x^2$ these factors are exact on every interval centred at the point,
+For $x^2$ these factors are exact on every interval centered at the point,
 not only in the limit: $b^2 - a^2 = (b + a)(b - a)$, and $a + b$ is twice
 the midpoint. For other functions the stretch factor of an interval varies
 with its length and settles only as the interval shrinks.
@@ -197,24 +197,24 @@ with its length and settles only as the interval shrinks.
 \subsection{A derivative of zero}\label{sec:zero}
 \atsection{Near 0, zoomed 10x}
 
-The input $0$ behaves differently. Zoomed in ten times, the neighbourhood
+The input $0$ behaves differently. Zoomed in ten times, the neighborhood
 of $0$ does not look like any uniform stretch: every output is on the
 positive side, since squares are never negative, and the points near $0$
 fold over onto each other. Zoom in a hundred, a thousand, ten thousand
-times, and the neighbourhood looks more and more as if it were collapsed
+times, and the neighborhood looks more and more as if it were collapsed
 onto $0$ itself. The interval $[-0.0001, 0.0001]$ goes to $[0, 10^{-8}]$,
 twenty thousand times shorter.
 
 \begin{figure}
   \centering
   \pview[time=325, width=0.8]
-  \caption{Zoomed in ten thousand times near $0$: the neighbourhood of $0$
+  \caption{Zoomed in ten thousand times near $0$: the neighborhood of $0$
     is squeezed almost to a point, $f'(0) = 0$.}
   \label{fig:zero}
 \end{figure}
 
 A derivative of $0$ looks like multiplication by zero: the whole
-neighbourhood is crushed onto the image point. No particular zoom has to
+neighborhood is crushed onto the image point. No particular zoom has to
 show a perfect collapse; what matters is the trend as the zoom grows without
 bound.
 
@@ -224,12 +224,12 @@ bound.
 Negative inputs of $x^2$ land where the positive ones already go, so the
 whole-function picture gets crowded. That is a real weakness of drawing an
 entire function as a motion of the line. For the derivative, however, only
-one neighbourhood at a time matters.
+one neighborhood at a time matters.
 
 \begin{example}[Near $-2$]\label{ex:minus-two}
 The interval $[-2.1, -1.9]$ goes to $[3.61, 4.41]$, of length $0.8$, four
 times $0.2$; and the left end $-2.1$ lands on the right end $4.41$. The
-neighbourhood is stretched by $4$ and turned end over end, so up close $x^2$
+neighborhood is stretched by $4$ and turned end over end, so up close $x^2$
 acts near $-2$ like multiplication by $-4$, and $f'(-2) = -4$
 (Figure~\ref{fig:negative}).
 \end{example}
@@ -237,12 +237,12 @@ acts near $-2$ like multiplication by $-4$, and $f'(-2) = -4$
 \begin{figure}
   \centering
   \pview[time=368, width=0.8]
-  \caption{Zoomed in near $x = -2$: the neighbourhood is stretched by $4$ and
+  \caption{Zoomed in near $x = -2$: the neighborhood is stretched by $4$ and
     flipped, $f'(-2) = -4$.}
   \label{fig:negative}
 \end{figure}
 
-Collecting the cases: the size $|f'(a)|$ says how much a neighbourhood of
+Collecting the cases: the size $|f'(a)|$ says how much a neighborhood of
 $a$ is stretched ($>1$) or squeezed ($<1$), the sign says whether it keeps
 its orientation ($+$) or is flipped ($-$), and $f'(a) = 0$ means it is
 crushed to a point.
@@ -267,7 +267,7 @@ the difference quotient tends to $m$.
 \end{proof}
 
 In the two-line picture, \eqref{eq:linear-approx} says: put the point $a$
-and its image $f(a)$ at the centres of two microscopes with the same
+and its image $f(a)$ at the centers of two microscopes with the same
 magnification $1/h$. The image of $a + th$ sits at offset $mt + r(th)/h$
 from $f(a)$, and the error term $r(th)/h$ vanishes as the magnification
 grows. Under the microscope the map becomes $t \mapsto mt$, a pure stretch
@@ -298,9 +298,9 @@ below $\varepsilon$.
 \subsection{The chain rule in one sentence}\label{sec:chain}
 
 The stretch-factor picture makes the chain rule of Chapter~4 nearly
-obvious. If $f$ stretches the neighbourhood of $x$ by $f'(x)$, and $g$ then
-stretches the neighbourhood of $f(x)$ by $g'(f(x))$, the two motions in
-sequence stretch the neighbourhood of $x$ by the product.
+obvious. If $f$ stretches the neighborhood of $x$ by $f'(x)$, and $g$ then
+stretches the neighborhood of $f(x)$ by $g'(f(x))$, the two motions in
+sequence stretch the neighborhood of $x$ by the product.
 
 \begin{corollary}[Chain rule]\label{cor:chain}
 If $f$ is differentiable at $x$ and $g$ at $f(x)$, then
@@ -330,8 +330,8 @@ $n$ times; every intermediate point is $x^*$ itself.
 
 \begin{example}\label{ex:chain}
 $x\mapsto 3x + 5$ stretches every interval by $3$; $y\mapsto y^2$ stretches
-the neighbourhood of $8$ by $16$. So $x\mapsto (3x + 5)^2$ stretches the
-neighbourhood of $1$, which goes to $8$, by $3\cdot 16 = 48$. Directly,
+the neighborhood of $8$ by $16$. So $x\mapsto (3x + 5)^2$ stretches the
+neighborhood of $1$, which goes to $8$, by $3\cdot 16 = 48$. Directly,
 $\frac{d}{dx}(3x + 5)^2 = 6(3x + 5) = 48$ at $x = 1$.
 \end{example}
 
@@ -347,8 +347,8 @@ onto the original one.
 \begin{solution}
 $3x + 5$ triples every interval and keeps its direction: derivative $3$
 everywhere. $-x$ keeps lengths and flips: derivative $-1$. If $f$ stretches
-the neighbourhood of $a$ by $f'(a)$ onto a neighbourhood of $f(a)$, the
-inverse moves that neighbourhood back, so it must stretch by $1/f'(a)$ (with
+the neighborhood of $a$ by $f'(a)$ onto a neighborhood of $f(a)$, the
+inverse moves that neighborhood back, so it must stretch by $1/f'(a)$ (with
 the same sign); the chain rule confirms it, since
 $(f^{-1}\circ f)(x) = x$ has stretch factor $1$.
 \end{solution}
@@ -484,7 +484,7 @@ $(\varphi, \varphi)$ (Figure~\ref{fig:cobweb}).
 
 Near a fixed point $x^*$ the graph is close to its tangent line, of slope
 $m = f'(x^*)$, and for a line through $(x^*, x^*)$ the cobweb is easy to
-analyse: if $f(x) = x^* + m(x - x^*)$, then
+analyze: if $f(x) = x^* + m(x - x^*)$, then
 \begin{equation*}
   x_{n+1} - x^* = m\,(x_n - x^*),
 \end{equation*}
@@ -511,7 +511,7 @@ The distances are $1, m, m^2, \dots$ For $m = 0.5$: $3, 2.5, 2.25, \dots$, a
 staircase in. For $m = -0.5$: $3, 1.5, 2.25, 1.875, \dots$, a spiral in. For
 $m = 2$: $3, 4, 6, 10, \dots$, a staircase out. For $m = -2$:
 $3, 0, 6, -2, \dots$, a spiral out. Closing in depends on $|m| < 1$,
-spiralling on $m < 0$.
+spiraling on $m < 0$.
 \end{solution}
 \end{exercise}
 
@@ -541,7 +541,7 @@ the two points); adding $1$ shifts the landing points over by one.
 Place a dot at every nonzero multiple of $0.05$ between $-10$ and $10$ and
 apply the map, then apply it to the outputs, and again. After a few rounds
 almost every dot has gathered near $1.618$ (Figure~\ref{fig:cluster}). The
-two fixed points never move, but their neighbourhoods behave in opposite
+two fixed points never move, but their neighborhoods behave in opposite
 ways, and the derivative explains it.
 
 \begin{figure}
@@ -562,10 +562,10 @@ $\varphi^2 = \varphi + 1 \approx 2.618$,
   \qquad
   f'\!\left(-\frac{1}{\varphi}\right) = -\varphi^2 \approx -2.618 .
 \end{equation}
-Under a microscope at $\varphi$, one application of $f$ fixes the centre and
+Under a microscope at $\varphi$, one application of $f$ fixes the center and
 multiplies every offset by about $-0.382$: the dots flip to the other side
 and come in to $38\%$ of their distance (Figure~\ref{fig:phi}). Repeating
-it squeezes the neighbourhood ever smaller, a pull towards $\varphi$. By
+it squeezes the neighborhood ever smaller, a pull toward $\varphi$. By
 \eqref{eq:power}, after $n$ rounds an offset $\varepsilon$ has become about
 $(-0.382)^n\varepsilon$.
 
@@ -591,7 +591,7 @@ $\log_{10}(1/0.382) \approx 0.42$.
 
 Near the little brother the derivative has size $\varphi^2 \approx 2.618$,
 greater than $1$. A microscope at $-1/\varphi$ shows the dots pushed away
-from the centre, flipped and stretched by more than a factor of two each
+from the center, flipped and stretched by more than a factor of two each
 round (Figure~\ref{fig:brother}); a dot not exactly at $-1/\varphi$ leaves
 the field of view within a few rounds.
 
@@ -802,7 +802,7 @@ composition, determinants and eigenvalues.
 gives $f(x)$ with error about $|f'(x)|\,\Delta x$: the stretch factor
 amplifies or damps errors. Measuring the side of a square as
 $10.0 \pm 0.1$~cm gives its area as $100 \pm 2$~cm$^2$, since $x^2$
-stretches the neighbourhood of $10$ by $20$.
+stretches the neighborhood of $10$ by $20$.
 
 \paragraph{Numerical solvers.} Most equations are solved on a computer by
 iterating a map whose fixed point is the solution: Newton's method, the
@@ -822,7 +822,7 @@ chapter).
 \begin{itemize}
   \item A function $f\colon\mathbb{R}\to\mathbb{R}$ can be drawn as a motion
     of one number line onto another. The derivative $f'(a)$ is the factor by
-    which the motion stretches a tiny neighbourhood of $a$: $|f'(a)| > 1$
+    which the motion stretches a tiny neighborhood of $a$: $|f'(a)| > 1$
     stretches, $|f'(a)| < 1$ squeezes, $f'(a) < 0$ flips, $f'(a) = 0$
     crushes.
   \item Precisely, $f(a + h) = f(a) + f'(a)h + r(h)$ with $r(h)/h \to 0$
@@ -851,12 +851,12 @@ compare it with $f'(2)$.
 \begin{solution}
 $f(1.9) = 6.859$ and $f(2.1) = 9.261$, so the factor is
 $2.402/0.2 = 12.01$, close to $f'(2) = 12$. (For $x^3$ the factor of a
-centred interval is $3a^2 + h^2$, here $12 + 0.01$.)
+centered interval is $3a^2 + h^2$, here $12 + 0.01$.)
 \end{solution}
 \end{exercise}
 
 \begin{exercise}
-At which points does $f(x) = x^3 - 3x$ flip neighbourhoods, and where does
+At which points does $f(x) = x^3 - 3x$ flip neighborhoods, and where does
 it crush them to a point?
 \begin{solution}
 $f'(x) = 3x^2 - 3$ is negative for $-1 < x < 1$ (flips) and zero at
@@ -894,7 +894,7 @@ maximum or minimum at $a$ (consider $x^3$ at $0$).
 A positive stretch factor near every point means every tiny interval keeps
 its orientation, so the image of a longer interval, made of tiny ones laid
 end to end, keeps its order too (formally, the mean value theorem). For
-$x^3$ at $0$ the neighbourhood is crushed, but small negative inputs still go
+$x^3$ at $0$ the neighborhood is crushed, but small negative inputs still go
 to negative outputs and positive to positive: the order is kept even though
 the factor is $0$, so $0$ is neither a maximum nor a minimum.
 \end{solution}

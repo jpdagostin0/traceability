@@ -339,7 +339,7 @@ counterclockwise rotation by $90^\circ$.
 
 So the system says: the velocity of the state is the state turned by
 $90^\circ$. A velocity perpendicular to the position has no component
-towards or away from the origin, so $|\mathbf{v}|$ stays constant (indeed
+toward or away from the origin, so $|\mathbf{v}|$ stays constant (indeed
 $\frac{d}{dt}|\mathbf{v}|^2 = 2\mathbf{v}\cdot J\mathbf{v} = 0$), and the state moves on a
 circle about the origin. The velocity is as long as the radius, so the state
 turns at one radian per unit time and completes a revolution in time $2\pi$
@@ -516,7 +516,7 @@ $a + bi$. Since $aI$ and $bJ$ commute, Theorem~\ref{thm:sum} gives
 \begin{equation*}
   e^{At} = e^{at}e^{bJt} = e^{at}R(bt):
 \end{equation*}
-solutions turn at rate $b$ while their length changes like $e^{at}$, spiralling
+solutions turn at rate $b$ while their length changes like $e^{at}$, spiraling
 in if $a < 0$ and out if $a > 0$. The eigenvalues of $A$ are $a \pm bi$.
 \end{example}
 
@@ -646,7 +646,7 @@ $t = 5$, $\cosh 5 \approx \sinh 5 \approx 74.2$.
 
 The series is the definition; eigenvalues are how one computes.
 
-\begin{theorem}[Diagonalisable matrices]\label{thm:diag}
+\begin{theorem}[Diagonalizable matrices]\label{thm:diag}
 If $M = PDP^{-1}$ with $D$ diagonal, with entries $\lambda_1, \dots,
 \lambda_n$, then
 \begin{equation}\label{eq:diag}
@@ -687,10 +687,10 @@ so $e^{M} \approx \begin{bmatrix} 10.23 & 9.86 \\ 9.86 & 10.23 \end{bmatrix}$.
 $\det e^{M} = e^{\operatorname{tr}M}$.
 \end{proposition}
 
-\begin{proof}[Proof for diagonalisable $M$]
+\begin{proof}[Proof for diagonalizable $M$]
 $\det e^{M} = \det(Pe^{D}P^{-1}) = \det e^{D} = e^{\lambda_1}\cdots e^{\lambda_n}
 = e^{\lambda_1 + \cdots + \lambda_n} = e^{\operatorname{tr}M}$. (The general
-case follows because diagonalisable matrices are dense and both sides are
+case follows because diagonalizable matrices are dense and both sides are
 continuous in $M$.)
 \end{proof}
 
@@ -877,7 +877,7 @@ $s^2 + 1$ and inverse $\frac{1}{s^2 + 1}\begin{bmatrix} s & -1 \\ 1 & s
 \end{exercise}
 
 \begin{exercise}
-Prove that $(I + M/n)^n \to e^{M}$ for diagonalisable $M$.
+Prove that $(I + M/n)^n \to e^{M}$ for diagonalizable $M$.
 \begin{solution}
 With $M = PDP^{-1}$, $(I + M/n)^n = P(I + D/n)^nP^{-1}$, and $(I + D/n)^n$ is
 diagonal with entries $(1 + \lambda_j/n)^n \to e^{\lambda_j}$ (also for

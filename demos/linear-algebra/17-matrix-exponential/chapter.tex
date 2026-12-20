@@ -551,7 +551,7 @@ A more Shakespearean pair is carried away by each other's feelings:
 At $(1, 1)$ the arrow is $(1, 1)$, pointing straight away from the origin; at
 $(1, -1)$ it is $(-1, 1)$, pointing straight back
 (Figure~\ref{fig:hyper}). States in the half-plane $x + y > 0$ are carried off
-towards ever greater mutual affection, those with $x + y < 0$ towards ever
+toward ever greater mutual affection, those with $x + y < 0$ toward ever
 greater mutual dislike. The field predicts that $e^{At}$ stretches along one
 diagonal and squashes along the other, more and more as $t$ grows.
 
@@ -665,7 +665,7 @@ series. (4) Powers of a diagonal matrix are diagonal with entries
 $\lambda_i^k$, so the series runs entry by entry.
 \end{proof}
 
-\begin{corollary}[Diagonalisable matrices]\label{cor:diag}
+\begin{corollary}[Diagonalizable matrices]\label{cor:diag}
 If $A = PDP^{-1}$ with $D = \operatorname{diag}(\lambda_1, \dots,
 \lambda_n)$ (the columns of $P$ an eigenbasis of $A$), then
 \begin{equation*}
@@ -723,7 +723,7 @@ inwards. Since $I$ commutes with $J$,
   e^{At} = e^{-t/4}e^{Jt}
   = e^{-t/4}\begin{bmatrix} \cos t & -\sin t \\ \sin t & \cos t \end{bmatrix}:
 \end{equation*}
-states still turn one radian per unit time while spiralling in, and after
+states still turn one radian per unit time while spiraling in, and after
 one full turn they are at $e^{-\pi/2} \approx 0.21$ of their starting
 distance.
 \end{example}
@@ -820,7 +820,7 @@ oscillation.
   \item $e^{Jt}$ is rotation by $t$ for the $90^\circ$ rotation $J$; this is
     the matrix version of $e^{it} = \cos t + i\sin t$, and $e^{\pi J} = -I$.
   \item On an eigenvector, $e^{At}\vec u = e^{\lambda t}\vec u$; for
-    diagonalisable $A = PDP^{-1}$, $e^{At} = Pe^{Dt}P^{-1}$.
+    diagonalizable $A = PDP^{-1}$, $e^{At} = Pe^{Dt}P^{-1}$.
   \item $e^{A+B} = e^Ae^B$ when $AB = BA$; $\det e^A = e^{\operatorname{tr}A}$.
 \end{itemize}
 
@@ -828,7 +828,7 @@ oscillation.
 \atsection{Next time}
 
 Eigenvectors turn the hopeless-looking infinite sum into something
-computable, as Section~\ref{sec:computing} showed for diagonalisable and
+computable, as Section~\ref{sec:computing} showed for diagonalizable and
 triangular matrices. The general case is the Jordan form: over the complex
 numbers every matrix is similar to a sum $D + N$ of a diagonal and a
 nilpotent matrix that commute,
@@ -918,7 +918,7 @@ Differentiate $\|\vec v\|^2 = \vec v^{\mathsf T}\vec v$.
 $\frac{d}{dt}\vec v^{\mathsf T}\vec v = (A\vec v)^{\mathsf T}\vec v
 + \vec v^{\mathsf T}A\vec v = \vec v^{\mathsf T}(A^{\mathsf T} +
 A)\vec v = 0$. So $e^{At}$ preserves the length of every vector; a linear
-map preserving lengths preserves dot products (polarisation, Chapter~9), so
+map preserving lengths preserves dot products (polarization, Chapter~9), so
 $(e^{At})^{\mathsf T}e^{At} = I$. For $A = J$ this is
 Proposition~\ref{prop:circle}.
 \end{solution}

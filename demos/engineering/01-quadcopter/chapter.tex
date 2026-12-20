@@ -50,11 +50,11 @@ scene:
 \end{description}
 
 The parameters that shape the frame are in Table~\ref{tab:params}; everything
-else is derived. The arms reach half the wheelbase from the centre, so the
+else is derived. The arms reach half the wheelbase from the center, so the
 motors sit on the corners of a square whose diagonal is the wheelbase; the
 standoffs set the gap between the plates, and the stack posts follow the
 standard 30.5~mm mounting pattern of the electronics. Change the wheelbase and
-the arms, the motor positions, the propeller clearance, the centre of mass and
+the arms, the motor positions, the propeller clearance, the center of mass and
 every mass below follow on the next run.
 
 \begin{table}
@@ -86,7 +86,7 @@ Parameter & Meaning & Value \\
 \subsection{Masses from geometry}\label{sec:masses}
 
 A part is a list of placed solids (boxes, cylinders, cones, spheres) and
-either a \emph{density}, for parts cut from stock, or a catalogue
+either a \emph{density}, for parts cut from stock, or a catalog
 \emph{mass}, for parts that are bought. The CAD module knows each solid's
 volume exactly, so the mass of a made part is
 \begin{equation}\label{eq:mass}
@@ -96,7 +96,7 @@ summed over its solids, provided the solids do not overlap.
 
 \begin{example}[The bottom plate]\label{ex:plate}
 The bottom plate is one box of $42 \times 120 \times 2.5~\text{mm} =
-12.6~\text{cm}^3$ of carbon fibre ($\rho = 1.6~\text{g/cm}^3$), which makes
+12.6~\text{cm}^3$ of carbon fiber ($\rho = 1.6~\text{g/cm}^3$), which makes
 $20.2$~g. An arm is a bar and a round motor pad; the bar stops exactly where
 the pad's circle is as wide as the arm, so the two solids touch without
 overlapping and no volume is counted twice.
@@ -133,7 +133,7 @@ the assembly and in the exploded view (Section~\ref{sec:exploded}).
 1 & 1 & Bottom plate & 42~$\times$~120 mm, 2.5 mm carbon & \ptrack{m-bottom} \\
 2 & 4 & Arm & 110 mm reach, 12~$\times$~5 mm carbon & \ptrack{m-arm} \\
 3 & 12 & M3~$\times$~8 screw & steel socket head & \ptrack{m-m3x8} \\
-4 & 4 & Standoff & M3, 30 mm aluminium & \ptrack{m-standoff} \\
+4 & 4 & Standoff & M3, 30 mm aluminum & \ptrack{m-standoff} \\
 5 & 4 & Stack post & M3 nylon, 18 mm & \ptrack{m-post} \\
 6 & 2 & Camera side plate & 28~$\times$~30 mm, 2 mm carbon & \ptrack{m-side} \\
 7 & 4 & Motor & 2207, 1950 KV & \ptrack{m-motor} \\
@@ -207,7 +207,7 @@ new frame.
 \end{figure}
 
 \at{8.5}
-\textbf{Step 2: standoffs and stack posts.} Screw the four aluminium
+\textbf{Step 2: standoffs and stack posts.} Screw the four aluminum
 standoffs (4) onto the plate and the four nylon stack posts (5) through the
 arms on the 30.5~mm pattern. Fit the two camera side plates (6) at the front.
 The posts are nylon so that they break, not the frame or the electronics, in
@@ -223,7 +223,7 @@ a hard crash: a designed weak point.
 
 \at{13}
 \textbf{Step 3: motors.} Seat each motor (7) on its arm pad with the wires
-facing the centre and fix it with four M3~$\times$~6 screws (8) from below, with
+facing the center and fix it with four M3~$\times$~6 screws (8) from below, with
 threadlocker. Use screws no longer than 6~mm: the arm is 5~mm thick, and
 longer ones reach the motor windings and short them.
 
@@ -282,14 +282,14 @@ middle carries the load.
 
 \at{31}
 \textbf{Step 7: battery.} Stick the rubber pad (16) on the top plate, set the
-battery (17) on it centred over the motors, and pull the strap (18) tight.
+battery (17) on it centered over the motors, and pull the strap (18) tight.
 Check the balance on two fingertips under the arms.
 
 \begin{figure}
   \centering
   \pview[time=34.5]
   \caption{Step 7: the battery (17) on its pad (16), held by the strap (18),
-    centred over the motors.}
+    centered over the motors.}
   \label{fig:step7}
 \end{figure}
 
@@ -326,7 +326,7 @@ propellers up and lifts into a hover: the moment to check that it can fly.
 
 \begin{proposition}[Tip clearance]\label{prop:clearance}
 For motors on the corners of a square with diagonal $w$ (the wheelbase) and
-propellers of diameter $D$, neighbouring tips miss each other by
+propellers of diameter $D$, neighboring tips miss each other by
 \begin{equation}\label{eq:clearance}
   c = \frac{w}{\sqrt{2}} - D .
 \end{equation}
@@ -334,7 +334,7 @@ propellers of diameter $D$, neighbouring tips miss each other by
 
 \begin{proof}
 A square with diagonal $w$ has side $s = w/\sqrt2$, the distance between
-neighbouring motor axes. Each propeller reaches $D/2$ from its axis, towards
+neighboring motor axes. Each propeller reaches $D/2$ from its axis, toward
 the other along the side, so the gap is $s - 2\cdot\frac D2$.
 \end{proof}
 
@@ -344,31 +344,31 @@ frame flexes, and the scene warns.
 
 \pgproblem{prop-clearance}
 
-\subsection{Centre of mass}\label{sec:cg}
+\subsection{Center of mass}\label{sec:cg}
 \at{41.5}
 
-The quadcopter balances when its centre of mass lies on the vertical line
-through the middle of the four motors, the \emph{thrust centre}.
+The quadcopter balances when its center of mass lies on the vertical line
+through the middle of the four motors, the \emph{thrust center}.
 
-\begin{proposition}[Centre of mass of an assembly]\label{prop:cg}
-If part $k$ has mass $m_k$ and centre of mass $\mathbf{r}_k$, the assembly has
-centre of mass
+\begin{proposition}[Center of mass of an assembly]\label{prop:cg}
+If part $k$ has mass $m_k$ and center of mass $\mathbf{r}_k$, the assembly has
+center of mass
 \begin{equation}\label{eq:cg}
   \mathbf{r}_{\text{cm}} = \frac{\sum_k m_k \mathbf{r}_k}{\sum_k m_k} .
 \end{equation}
 \end{proposition}
 
 \begin{proof}
-The centre of mass of a body is $\frac1m\int \mathbf{r}\,dm$. Split the
+The center of mass of a body is $\frac1m\int \mathbf{r}\,dm$. Split the
 integral over the parts: $\int_{\text{part }k}\mathbf{r}\,dm = m_k\mathbf{r}_k$
 by the definition of $\mathbf{r}_k$, and $\sum_k m_k = m$.
 \end{proof}
 
-The model places every part, so \eqref{eq:cg} is computed exactly. The centre
+The model places every part, so \eqref{eq:cg} is computed exactly. The center
 of mass is the yellow dot in the overview and the hover: $\ptrack{cgz}$~mm
 forwards and $\ptrack{cgy}$~mm above the bottom plate. The camera at the front
 and the transmitter and antenna at the back nearly cancel, so the battery
-belongs in the middle; moving its 185~g by 10~mm moves the centre of mass by
+belongs in the middle; moving its 185~g by 10~mm moves the center of mass by
 $185 \cdot 10 / \ptrack{auw} \approx 3.8$~mm. An offset is not fatal (the
 flight controller trims it out by running the motors on one side harder) but
 those motors then work harder all the time, and the quadcopter flies
@@ -410,12 +410,12 @@ with the square of the rotor speed, hover needs about $\sqrt{0.088} \approx
 How much power does it take to hang in the air? A rotor makes thrust by
 pushing air down; by Newton's third law the air pushes the rotor up. The
 simplest model, \emph{momentum theory}, replaces the rotor by an
-\emph{actuator disc} of area $A$ that the air passes through with a speed
+\emph{actuator disk} of area $A$ that the air passes through with a speed
 $v_i$ (the \emph{induced velocity}), and ignores swirl, blade drag and tip
 losses.
 
 \begin{proposition}[Ideal hover power]\label{prop:momentum}
-An actuator disc of area $A$ holding up a thrust $T$ in still air of density
+An actuator disk of area $A$ holding up a thrust $T$ in still air of density
 $\rho$ induces the velocity $v_i = \sqrt{T/(2\rho A)}$ and needs the power
 \begin{equation}\label{eq:hover}
   P_{\text{ideal}} = T\,v_i = \frac{T^{3/2}}{\sqrt{2 \rho A}} .
@@ -424,20 +424,20 @@ $\rho$ induces the velocity $v_i = \sqrt{T/(2\rho A)}$ and needs the power
 
 \begin{proof}
 Air arrives from rest far above and leaves far below with speed $w$. The mass
-flow through the disc is $\dot m = \rho A v_i$. Momentum: the thrust equals
+flow through the disk is $\dot m = \rho A v_i$. Momentum: the thrust equals
 the momentum given to the air per second, $T = \dot m\,w$. Energy: the power
 delivered equals the kinetic energy given to the air per second,
 $P = \frac12\dot m\,w^2$; it is also the force on the air times the speed of
-the air at the disc, $P = T v_i = \dot m\,w\,v_i$. Comparing the two
+the air at the disk, $P = T v_i = \dot m\,w\,v_i$. Comparing the two
 expressions for $P$ gives $w = 2v_i$: the slipstream speeds up to twice the
-speed at the disc. Then $T = \rho A v_i\cdot 2v_i = 2\rho A v_i^2$, so
+speed at the disk. Then $T = \rho A v_i\cdot 2v_i = 2\rho A v_i^2$, so
 $v_i = \sqrt{T/(2\rho A)}$ and $P = Tv_i = T^{3/2}/\sqrt{2\rho A}$.
 \end{proof}
 
 The formula says why big propellers are efficient: for the same thrust,
-doubling the disc area cuts the ideal power by the factor $\sqrt2$. It also
+doubling the disk area cuts the ideal power by the factor $\sqrt2$. It also
 says that power grows like the weight to the power $\frac32$, the root of the
-mass spiral described at the start. The quantity $T/A$ is the \emph{disc
+mass spiral described at the start. The quantity $T/A$ is the \emph{disk
 loading}; here $\ptrack{loading}$~g/cm$^2$.
 
 \begin{definition}[Figure of merit, efficiency]\label{def:fom}
@@ -450,7 +450,7 @@ $P_{\text{battery}} = P_{\text{ideal}}/(\mathrm{FM}\cdot\eta)$.
 \end{definition}
 
 \begin{example}[Hover power]\label{ex:hover}
-One rotor lifts $T = 0.4924 \cdot 9.81/4 = 1.21$~N with a disc of area
+One rotor lifts $T = 0.4924 \cdot 9.81/4 = 1.21$~N with a disk of area
 $A = \pi(0.1295/2)^2 = 0.0132~\text{m}^2$. Then $v_i = \sqrt{1.21/(2 \cdot
 1.225 \cdot 0.0132)} \approx 6.1$~m/s and $P_{\text{ideal}} = 1.21 \cdot 6.1
 \approx 7.4$~W per rotor, $29.5$~W for four. A small propeller reaches
@@ -501,7 +501,7 @@ eight percent more hover time.
 
 The return diminishes as the battery grows: past some battery mass fraction,
 more battery shortens the flight (Challenge exercise). Designers of
-long-endurance multirotors therefore choose large, slow propellers (low disc
+long-endurance multirotors therefore choose large, slow propellers (low disk
 loading) before they choose large batteries.
 
 \section{Control basics}\label{sec:control}
@@ -517,7 +517,7 @@ four thrusts.
 Number the motors front right (1, clockwise propeller), back left (2,
 clockwise), front left (3, counter-clockwise) and back right (4,
 counter-clockwise), with thrusts $T_1, \dots, T_4$. The motors sit at
-$a = 110/\sqrt2 \approx 77.8$~mm from the centre lines. Each propeller's
+$a = 110/\sqrt2 \approx 77.8$~mm from the center lines. Each propeller's
 reaction torque on the frame is $\kappa T_j$, opposite to its rotation, with a
 small constant $\kappa$ (a length) set by the propeller.
 
@@ -626,7 +626,7 @@ in the bill of materials.
   \centering
   \pview[time=49]
   \caption{The exploded view: every part moved out along its own explosion
-    vector and labelled with its item number from the bill of materials.}
+    vector and labeled with its item number from the bill of materials.}
   \label{fig:exploded}
 \end{figure}
 
@@ -640,9 +640,9 @@ bill of materials, the assembly steps and the flight checks together.
 
 \begin{itemize}
   \item Masses of made parts follow from geometry, $m = \rho\sum V_i$; the
-    centre of mass is the mass-weighted mean of part centres. Battery and
+    center of mass is the mass-weighted mean of part centers. Battery and
     motors are two thirds of the mass.
-  \item Neighbouring propellers clear by $c = w/\sqrt2 - D$.
+  \item Neighboring propellers clear by $c = w/\sqrt2 - D$.
   \item Thrust-to-weight $\tau = T_{\max}/(mg)$; here about 11.
   \item Momentum theory: $P_{\text{ideal}} = T^{3/2}/\sqrt{2\rho A}$, and the
     battery supplies $P_{\text{ideal}}/(\mathrm{FM}\,\eta)$.
@@ -678,7 +678,7 @@ $43\,290/14.8 \approx 2900$~KV.
 \end{exercise}
 
 \begin{exercise}
-The battery is moved 5~mm backwards. Where does the centre of mass move, and
+The battery is moved 5~mm backwards. Where does the center of mass move, and
 does the scene warn (limit 3~mm)?
 \begin{solution}
 By $185 \cdot 5/492.4 \approx 1.9$~mm backwards, within the 3~mm limit, so no
@@ -702,10 +702,10 @@ quadcopter.
 
 \begin{exercise}
 Momentum theory says $P \propto T^{3/2}/\sqrt A$. Explain in words why a
-larger disc needs less power for the same thrust.
+larger disk needs less power for the same thrust.
 \begin{solution}
 Thrust is momentum per second, $\dot m\,w$; power is kinetic energy per
-second, $\frac12\dot m w^2$. A larger disc moves more air, so it reaches the
+second, $\frac12\dot m w^2$. A larger disk moves more air, so it reaches the
 same momentum flow with a smaller speed $w$, and kinetic energy grows with the
 square of the speed: moving a lot of air slowly is cheaper than moving a
 little air fast.

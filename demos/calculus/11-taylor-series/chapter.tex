@@ -230,7 +230,7 @@ $j < k$ (by the chain rule, the inner derivative of $x - a$ is $1$). At
 $x = a$ every term with $j > k$ vanishes, and $j = k$ leaves $k!\,c_k$.
 \end{proof}
 
-\subsection{Centring at another point}\label{sec:centre}
+\subsection{Centering at another point}\label{sec:centre}
 \atsection{Approximating near another point}
 
 To approximate near an input $a$ other than $0$, write the polynomial in
@@ -490,7 +490,7 @@ The sine and cosine also equal their Taylor series at every $x$, though far
 from $0$ many terms are needed: at $x = 6$ the sine's partial sums swing
 through $-30$, $34.8$, $-20.7$, $7.03$ before settling on
 $\sin 6 = -0.279$. Often, though, a Taylor series converges only near its
-centre.
+center.
 
 Take $\ln x$ at $a = 1$. Its derivatives are $\frac1x, -\frac{1}{x^2},
 \frac{2}{x^3}, -\frac{6}{x^4}, \ldots$, so $f^{(n)}(1) = (-1)^{n+1}(n - 1)!$
@@ -499,7 +499,7 @@ and the coefficients are $(-1)^{n+1}/n$:
   \ln x = (x - 1) - \frac{(x - 1)^2}{2} + \frac{(x - 1)^3}{3} - \cdots .
 \end{equation}
 No factorial survives to tame the powers. At $x = 1.5$ the partial sums
-$0.5, 0.375, 0.4167, 0.4010, 0.4073, \ldots$ oscillate towards
+$0.5, 0.375, 0.4167, 0.4010, 0.4073, \ldots$ oscillate toward
 $\ln 1.5 = 0.405465$. At $x = 2.5$ they run
 $1.5, 0.375, 1.5, 0.234, 1.753, -0.145, 2.296, -0.908, \ldots$, swinging ever
 more wildly: the series diverges, although $\ln 2.5 = 0.916$ is perfectly
@@ -509,7 +509,7 @@ well defined (Figure~\ref{fig:ln}).
   \centering
   \pview[time=1350, width=0.8]
   \caption{Partial sums of the series for $\ln x$ at $x = 1$: convergent
-    within distance $1$ of the centre, divergent at $x = 2.5$.}
+    within distance $1$ of the center, divergent at $x = 2.5$.}
   \label{fig:ln}
 \end{figure}
 
@@ -524,7 +524,7 @@ We state this without proof; it follows from comparing the series with a
 geometric one. For $\ln x$ at $1$, $|c_k/c_{k+1}| = (k + 1)/k \to 1$, so
 $R = 1$: the series converges on $(0, 2]$ and diverges beyond. For $e^x$,
 $|c_k/c_{k+1}| = k + 1 \to \infty$, so $R = \infty$. The logarithm's radius
-is $1$ because $\ln x$ blows up at $0$, at distance $1$ from the centre, and
+is $1$ because $\ln x$ blows up at $0$, at distance $1$ from the center, and
 the series cannot see past that distance in any direction, not even to the
 right, where $\ln x$ is smooth.
 
@@ -625,8 +625,8 @@ $3\times 10^{-7}$.
 \begin{itemize}
   \item Forgetting the factorials: the coefficient is $f^{(k)}(a)/k!$, not
     $f^{(k)}(a)$.
-  \item Evaluating the derivatives at $x$ instead of at the centre $a$.
-  \item Using powers of $x$ for a polynomial centred at $a \ne 0$; they must
+  \item Evaluating the derivatives at $x$ instead of at the center $a$.
+  \item Using powers of $x$ for a polynomial centered at $a \ne 0$; they must
     be powers of $x - a$.
   \item Trusting a Taylor series outside its radius of convergence, where the
     partial sums diverge even though the function is fine.
@@ -653,7 +653,7 @@ information reaches.
     small angles); $\sin x \approx x$; $e^x \approx 1 + x + \frac{x^2}{2}$.
   \item A series converges if its partial sums have a limit;
     $\sum r^k = \frac{1}{1 - r}$ for $|r| < 1$.
-  \item Power series converge within a radius $R$ of their centre:
+  \item Power series converge within a radius $R$ of their center:
     $R = \infty$ for $e^x$, $\sin$, $\cos$; $R = 1$ for $\ln x$ at $1$.
   \item Taylor's inequality: $|f(x) - P_n(x)| \le M|x - a|^{n+1}/(n + 1)!$
     when $|f^{(n+1)}| \le M$.

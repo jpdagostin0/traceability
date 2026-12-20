@@ -57,8 +57,8 @@ $v(7) = 7$.
 \begin{figure}
   \centering
   \pview[time=116, width=0.8]
-  \caption{The car's velocity over its eight-second trip, modelled by
-    $v(t) = t(8 - t)$ metres per second: zero at both ends, $16$ at $t = 4$.}
+  \caption{The car's velocity over its eight-second trip, modeled by
+    $v(t) = t(8 - t)$ meters per second: zero at both ends, $16$ at $t = 4$.}
   \label{fig:velocity}
 \end{figure}
 
@@ -91,7 +91,7 @@ horizontal line, and velocity $\times$ time is the area of the rectangle under
 it (Figure~\ref{fig:constant}).
 
 Calling a distance an area makes sense once units are attached. The
-horizontal axis measures seconds, the vertical axis metres per second, so a
+horizontal axis measures seconds, the vertical axis meters per second, so a
 unit of area on this plot is $1\,\text{s}\cdot 1\,\text{m/s} = 1$\,m. Area on
 a velocity--time plot is a length.
 
@@ -99,7 +99,7 @@ a velocity--time plot is a length.
   \centering
   \pview[time=218, width=0.8]
   \caption{Constant velocity: $10$\,m/s for $8$ seconds covers
-    $10 \times 8 = 80$ metres, the area of the rectangle under the flat
+    $10 \times 8 = 80$ meters, the area of the rectangle under the flat
     velocity graph.}
   \label{fig:constant}
 \end{figure}
@@ -183,7 +183,7 @@ the real car better, the area of that region is the exact distance.
   \pview[time=505, width=0.8]
   \caption{Very thin rectangles nearly fill the region under the velocity
     graph between $t = 0$ and $t = 8$; their total is the distance
-    travelled.}
+    traveled.}
   \label{fig:riemann}
 \end{figure}
 
@@ -224,7 +224,7 @@ The left sums for $v(t) = t(8 - t)$ with ever smaller widths are
   sum & $84$ & $85$ & $85.25$ & $85.3125$ & $85.328125$
 \end{tabular}
 
-They climb towards $256/3 = 85.33\ldots$, which
+They climb toward $256/3 = 85.33\ldots$, which
 Section~\ref{sec:evaluate} derives. Each falls short by exactly
 $\tfrac43\,dt^2$ (Example~\ref{ex:exact-sum}), so halving $dt$ cuts the error
 by four.
@@ -355,7 +355,7 @@ It is the distance function we are looking for.
   \centering
   \pview[time=640, width=0.8]
   \caption{The area under the velocity graph from $0$ to a movable right end
-    $T$ is the distance travelled by time $T$, $s(T)$.}
+    $T$ is the distance traveled by time $T$, $s(T)$.}
   \label{fig:area-T}
 \end{figure}
 
@@ -516,8 +516,8 @@ $\int\Bigl(\sqrt x + \frac{2}{x^2}\Bigr)dx = \frac23 x^{3/2} - \frac2x + C$.
 
 \begin{remark}
 There is no product rule or chain rule for antiderivatives that works every
-time. Antidifferentiation is a search, guided by recognising a known
-derivative; techniques for organising that search (substitution, integration
+time. Antidifferentiation is a search, guided by recognizing a known
+derivative; techniques for organizing that search (substitution, integration
 by parts) come later.
 \end{remark}
 
@@ -552,7 +552,7 @@ $s(7) - s(1)$:
   \int_1^7 t(8 - t)\,dt &= F(7) - F(1)\\
   &= \Bigl(196 - \frac{343}{3}\Bigr) - \Bigl(4 - \frac13\Bigr) = 78 \ \text{m}.
 \end{align*}
-So the car covers $78$ of its $85.33$ metres between $t = 1$ and $t = 7$.
+So the car covers $78$ of its $85.33$ meters between $t = 1$ and $t = 7$.
 Any antiderivative gives the same answer: with $F + 5$ in place of $F$ the
 $5$ cancels in the subtraction.
 
@@ -602,7 +602,7 @@ all the steps telescope,
   &\bigl(F(x_1) - F(x_0)\bigr) + \bigl(F(x_2) - F(x_1)\bigr) + \cdots \\
   &\quad + \bigl(F(x_n) - F(x_{n-1})\bigr) = F(x_n) - F(x_0),
 \end{align*}
-every intermediate value cancelling.
+every intermediate value canceling.
 
 \subsection{Proof of part 2}\label{sec:ftc-proof}
 
@@ -641,7 +641,7 @@ $\displaystyle\int_1^2 \frac{dx}{x^2} = \Bigl[-\frac1x\Bigr]_1^2
 
 \begin{example}[Work done by a spring]\label{ex:spring}
 A spring with constant $k = 200$\,N/m pulls back with force $F(x) = 200x$
-newtons when stretched $x$ metres. The work needed to stretch it from
+newtons when stretched $x$ meters. The work needed to stretch it from
 $0.1$\,m to $0.3$\,m is
 \begin{equation*}
   W = \int_{0.1}^{0.3} 200x\,dx = \bigl[100x^2\bigr]_{0.1}^{0.3}
@@ -792,13 +792,13 @@ rule.
 \subsection*{Conceptual}
 
 \begin{exercise}
-Water flows into a tank at $r(t) = 20 - 2t$ litres per minute for
+Water flows into a tank at $r(t) = 20 - 2t$ liters per minute for
 $0 \le t \le 10$. What does $\int_0^{10} r(t)\,dt$ mean, and what is it? What
 are the units of a Riemann sum term $r(t_k)\,\Delta t$?
 \begin{solution}
 It is the volume of water added in the ten minutes:
-$\bigl[20t - t^2\bigr]_0^{10} = 100$ litres. A term is
-(litres/minute)(minutes) = litres.
+$\bigl[20t - t^2\bigr]_0^{10} = 100$ liters. A term is
+(liters/minute)(minutes) = liters.
 \end{solution}
 \end{exercise}
 
