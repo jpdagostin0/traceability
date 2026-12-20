@@ -287,17 +287,17 @@ function ThetaVsTAxes:get_live_drawn_graph(pendulum, t0, opts)
   local color = opts.color or M.GREEN
   local width = opts.stroke_width or 3
   local axes = self
+  local step = 1 / 30
+  local cache = {} -- points at s = i * step, computed once
   return M.always_redraw(function()
     local t = I.drawing and I.drawing.time or t0
     local span = min(t_max, t - t0)
     if span <= 0 then return M.VGroup() end
+    local n = floor(span / step)
+    for i = #cache, n do cache[i + 1] = axes:c2p(i * step, pendulum:get_theta(t0 + i * step)) end
     local pts = {}
-    local n = max(2, floor(span * 30))
-    for i = 0, n do
-      local s = span * i / n
-      local q = axes:c2p(s, pendulum:get_theta(t0 + s))
-      pts[#pts + 1] = q
-    end
+    for i = 1, n + 1 do pts[i] = cache[i] end
+    pts[#pts + 1] = axes:c2p(span, pendulum:get_theta(t0 + span))
     return M.VMobject(pts, { color = color, stroke_width = width })
   end)
 end
