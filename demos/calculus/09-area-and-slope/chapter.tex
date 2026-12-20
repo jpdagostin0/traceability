@@ -52,7 +52,7 @@ $0 \le x \le \pi$, rising from $0$ to $1$ at $x = \pi/2$ and back to $0$
 \end{figure}
 
 The question is practical, because many cyclic quantities follow sine waves.
-The hours of daylight on day $x$ of the year are modelled in the scene by
+The hours of daylight on day $x$ of the year can be modelled by
 \begin{equation*}
   12.4 + 2.7\sin\bigl(2\pi x/365\bigr),
 \end{equation*}
@@ -147,9 +147,11 @@ up to about $19.995$. Divided by the count $31$ this is $0.6450$; divided by
 $\pi/dx \approx 31.42$, as in the rewritten form, it is $0.6365$. With spacing
 $0.05$ the sixty-two heights add to $39.995$, giving $0.6451$ and $0.6365$.
 The second version is within $0.0002$ of the limit $2/\pi \approx 0.6366$
-found below. The first sits higher because the samples leave out the ends of
-the interval, where $\sin x$ is near $0$; that bias fades only slowly, but
-both versions converge to the same value.
+found below. The first sits higher because the samples stop at $3.1$ and
+leave out the stretch up to $\pi$, where $\sin x$ is near $0$, while the count
+still divides as if the samples filled the interval. For both spacings that
+stretch has the same length, so the bias has not shrunk yet; it vanishes as
+the spacing goes to $0$, and both versions converge to the same value.
 \end{example}
 
 \section{The average of the sine arch}\label{sec:compute}
@@ -271,7 +273,7 @@ samples denser and gives \eqref{eq:avg}.
 \atsection{Signed area}
 
 The integral is a signed area, so where the graph is below the axis it pulls
-the average down. In the scene, $f(x) = 0.09(x + 1)(x - 4)(x - 8)$ on
+the average down. For example, $f(x) = 0.09(x + 1)(x - 4)(x - 8)$ on
 $[1, 6]$ is positive up to $x = 4$ and negative after
 (Figure~\ref{fig:general}). The positive part has area $7.0875$, the negative
 part $3.0$, so
@@ -348,7 +350,7 @@ $\bar v = (256/3)/8 = 32/3 \approx 10.67$\,m/s over the whole trip.
 
 \subsection{The mean value theorems}\label{sec:mvt}
 
-In both examples the average was actually \emph{attained}: the sine arch has
+The average of the sine arch is actually \emph{attained}: the arch has
 height $2/\pi$ at $x \approx 0.690$. For continuous functions this always
 happens. The proof uses two facts about a continuous $f$ on a closed interval
 $[a, b]$, which belong to a course in analysis and which we take as known:
@@ -390,7 +392,7 @@ The mean value theorem is true even without assuming $F'$ continuous (with
 $c$ strictly between $a$ and $b$); that version is proved from Rolle's
 theorem in analysis courses. It is the fact behind several results used
 earlier: a function with zero derivative is constant, and a function with
-positive derivative is increasing (Exercise at the end of the chapter).
+positive derivative is increasing (an exercise at the end of the chapter).
 
 \begin{example}\label{ex:x-squared}
 The average of $x^2$ on $[0, 3]$ is $\frac13\int_0^3 x^2\,dx =
@@ -421,7 +423,7 @@ this fails (Example~\ref{ex:x-squared}).
 \begin{example}[Root mean square voltage]\label{ex:rms}
 Household voltage is about $V(t) = V_0\sin(\omega t)$. Its average over a full
 period is $0$, which says nothing about the power delivered, which is
-proportional to $V^2$. Since $\sin^2 = \frac12(1 - \cos 2\theta)$, the
+proportional to $V^2$. Since $\sin^2\theta = \frac12(1 - \cos 2\theta)$, the
 average of $\sin^2$ over a period is $\frac12$, and the \emph{root mean
 square} voltage is $\sqrt{\overline{V^2}} = V_0/\sqrt2$. A peak of
 $170$\,V gives $V_{\text{rms}} \approx 120$\,V, the number printed on
@@ -441,7 +443,7 @@ upwards, so the hot end pulls the average up.
   \item Forgetting to divide by $b - a$: $\int_a^b f$ is a total, not an
     average.
   \item Averaging the endpoint values, $\frac12\bigl(f(a) + f(b)\bigr)$:
-    right for linear $f$ only. For the sine arch it gives $0$.
+    right for linear $f$, wrong in general. For the sine arch it gives $0$.
   \item Confusing the average of $f$ with the average of $F$, or reading
     $\bar f$ off the graph of $F$ as a height instead of a slope.
 \end{itemize}
@@ -572,7 +574,7 @@ By the mean value theorem for integrals, $f(c) = \bar f = 0$ for some $c$.
 
 \begin{exercise}
 Show that the average of $\sin^2 x$ over $[0, \pi]$ is $\frac12$, without the
-identity $\sin^2 = \frac12(1 - \cos 2x)$, by comparing it with the average
+identity $\sin^2 x = \frac12(1 - \cos 2x)$, by comparing it with the average
 of $\cos^2 x$.
 \begin{hint}
 Shift the interval: $\cos x = \sin(x + \pi/2)$, and $\sin^2$ has period $\pi$.
