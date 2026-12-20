@@ -128,7 +128,7 @@ return function(scene)
 
   -- Show Pythagorean equations
   local r_func = C.ctex('= e^{-{r}^2}')
-  r_func:match_height(label2d):scale(0.6)
+  r_func:match_height(label2d):scale(0.8)
   r_func:next_to(label3d, m.RIGHT, m.MED_SMALL_BUFF)
   r_func:fix_in_frame()
   local pythag = C.ctex('{x}^2 + {y}^2 = {r}^2')
@@ -250,7 +250,9 @@ return function(scene)
   local rect_side = m.Line(on_rect(-0.5, -0.5), on_rect(-0.5, 0.5), { color = m.PINK, stroke_width = 3 })
   local pre_rect = G.get_cylinder(axes, r)
   scene:add(pre_rect)
-  scene:move_camera({ zoom = 8 / 7, focus = m.vec(1.0, 0.15, 1.0), run_time = 2, added_anims = {
+  -- manim's focus is (1, 0.15, 1); 0.6 higher keeps the label hanging above
+  -- the cylinder clear of the formulas in the top-left corner.
+  scene:move_camera({ zoom = 8 / 7, focus = m.vec(1.0, 0.15, 1.6), run_time = 2, added_anims = {
     m.ApplyMethod(pre_rect, function(p) p:scale(0.95):shift(m.vec(0, 0, H + 1.0)) end, { run_time = 2 }),
   } })
   scene:play(m.ReplacementTransform(pre_rect, rect, { run_time = 2 }))
@@ -277,12 +279,21 @@ return function(scene)
   scene:section('Height', { source = 435 })
   scene:play(m.FadeOut(rim_circle), m.FadeOut(rect_top), m.Create(rect_side), m.Create(height_line))
   scene:play(
-    m.ApplyMethod(height_word, function(w) w:scale(0.75):next_to(area_eq2[3], m.DOWN, m.SMALL_BUFF) end),
+    m.ApplyMethod(height_word, function(w)
+      -- manim: under the e^{-r^2} brace, left-aligned; kept clear of
+      -- (Circumference), which is wider than 2 pi r.
+      w:scale(0.75):next_to(area_eq2[3], m.DOWN, m.SMALL_BUFF, m.LEFT)
+      local gap = circ_word:get_right()[1] + m.SMALL_BUFF - w:get_left()[1]
+      if gap > 0 then w:shift(gap * m.RIGHT) end
+    end),
     m.FadeIn(area_eq2[3], { shift = 0.3 * m.LEFT })
   )
   scene:wait()
+  -- manim fades these over 1 s of the 15 s move; move_camera's run_time
+  -- applies to its added animations, so the fade finishes in the first 15th.
+  local first_second = { rate_func = function(t) return m.smooth(math.min(1, 15 * t)) end }
   scene:move_camera(G.orient(-15, 66, { focus = m.ORIGIN, zoom = 2, run_time = 15, added_anims = {
-    m.FadeOut(rect), m.FadeOut(rect_side), m.FadeOut(height_line),
+    m.FadeOut(rect, first_second), m.FadeOut(rect_side, first_second), m.FadeOut(height_line, first_second),
   } }))
 
   -- Show thickness
