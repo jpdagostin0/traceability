@@ -110,3 +110,63 @@ For any mean m and product p, the distance squared is always going to be m squar
 
 04:19.960 --> 04:30.860
 This gives the third key fact, which is that when two numbers have a mean m and a product p, you can write those two numbers as m plus or minus the square root of m squared minus p.
+
+04:32.500 --> 04:39.480
+This is decently fast to re-derive on the fly if you ever forget it, and it's essentially just a rephrasing of the difference of squares formula.
+
+04:40.260 --> 04:43.620
+But even still, it's a fact that's worth memorizing so it's at the tip of your fingers.
+
+04:43.620 --> 04:51.670
+In fact, my friend Tim from the channel A Capella Science wrote us a nice quick jingle to make it a little bit more memorable: "m plus or minus squared root of m squared minus p".
+
+04:54.728 --> 05:01.265
+Let me show you how this works, say for the matrix ((3, 1), (4, 1)).
+
+05:01.800 --> 05:07.627
+You start by bringing to mind the formula, maybe stating it all in your head ("m plus or minus squared root of m squared minus p").
+
+05:09.900 --> 05:15.320
+But when you write it down, you fill in the appropriate values for m and p as you go.
+
+05:16.040 --> 05:26.400
+So in this example, the mean of the eigenvalues is the same as the mean of 3 and 1, which is 2, so the thing you start writing is 2 plus or minus the square root of 2 squared minus.
+
+05:27.240 --> 05:37.700
+Then the product of the eigenvalues is the determinant, which in this example is 3 times 1 minus 1 times 4, or negative 1, so that's the final thing you fill in, which means the eigenvalues are 2 plus
+
+05:40.417 --> 05:42.460
+or minus the square root of 5.
+
+05:44.000 --> 05:50.200
+You might recognize that this is the same matrix I was using at the beginning, but notice how much more directly we can get at the answer.
+
+05:51.840 --> 05:52.880
+Here, try another one.
+
+05:53.140 --> 05:58.180
+This time, the mean of the eigenvalues is the same as the mean of 2 and 8, which is 5.
+
+05:58.800 --> 06:05.072
+So again, you start writing out the formula, but this time writing 5 in place of m ("m plus or minus squared root of m squared minus ...").
+
+06:06.680 --> 06:12.000
+And then the determinant is 2 times 8 minus 7 times 1, or 9 ("... p").
+
+06:13.220 --> 06:21.940
+So in this example, the eigenvalues look like 5 plus or minus the square root of 16, which simplifies even further as 9 and 1.
+
+06:23.120 --> 06:28.320
+You see what I mean about how you can basically just start writing down the eigenvalues while you're staring at the matrix?
+
+06:28.980 --> 06:31.860
+It's typically just the tiniest bit of simplification at the end.
+
+06:32.760 --> 06:39.420
+Honestly, I've found myself using this trick a lot when I'm sketching quick notes related to linear algebra and want to use small matrices as examples.
+
+06:39.880 --> 06:48.510
+I've been working on a video about matrix exponents, where eigenvalues pop up a lot, and I realize it's just very handy if students can read out the eigenvalues from small examples without
+
+06:48.510 --> 06:52.320
+losing the main line of thought by getting bogged down in a different calculation.

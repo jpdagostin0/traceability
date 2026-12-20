@@ -120,6 +120,15 @@ function C.row(texs, buff, opts)
   return g
 end
 
+--- A rectangle around the ink of Tex part `part` (parts have the whole
+--- expression's box): `tex` typeset alone gives the size, the part's centre
+--- the place. `opts` as for SurroundingRectangle.
+function C.part_rect(part, tex, opts)
+  local probe = m.Tex(tex, opts and opts.font_size and { font_size = opts.font_size } or nil)
+  probe:move_to(part:get_center())
+  return m.SurroundingRectangle(probe, opts)
+end
+
 --- The screen's mobjects, to `resume` after a cutaway.
 function C.stash(scene)
   local saved = {}

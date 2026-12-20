@@ -26,12 +26,15 @@ for _, part in ipairs({
   '06-det-equation-line-of-reasoning', '07-typical-computation', '08-outline-three-facts',
   '09-means-match', '10-outline-three-facts-det', '11-show-squishing-and-stretching',
   '12-outline-three-facts-example', '13-mean-product-example', '14-outline-three-facts-formula',
+  '15-ask-if-thats-better', '16-outstanding-channel', '17-jingle-animation',
+  '18-example1', '19-same-example-wrapper', '20-example2',
+  '21-example3',
 }) do
   require('parts.' .. part)(scene, ctx)
 end
 
--- Ported so far up to 4:30.
-scene:sync(270)
+-- Ported so far up to 6:49.
+scene:sync(409)
 
 -- Lines, text and flat shapes: flat shading keeps their colours.
 function pipeline.conf(t)
