@@ -15,7 +15,7 @@ return function(scene)
     'Frink:',
     'Well, it should be obvious to even the most \\\\ dimwitted individual who holds an advanced degree \\\\ in hyperbolic topology that Homer Simpson has stumbled \\\\ into...(dramatic pause)...',
     'the third dimension.',
-    { font_size = 36 })
+    { arg_separator = ' ' })
   words:set_width(m.FRAME_WIDTH - 2)
   words:to_edge(m.UP)
   words[1]:set_color(m.YELLOW)

@@ -51,6 +51,10 @@ function P.construct(scene, config)
   matrix:to_edge(m.DOWN)
   S.hud(everything)
   S.hud(matrix)
+  -- The source wrote the columns on a black screen of their own; over the 3D
+  -- picture a backing keeps the axes from running through them.
+  local backing = S.hud(m.BackgroundRectangle(everything, { buff = 0.15, fill_opacity = 0.85 }))
+  scene:add(backing)
 
   local start_entries, target_entries = {}, {}
   for j, array in ipairs(arrays) do

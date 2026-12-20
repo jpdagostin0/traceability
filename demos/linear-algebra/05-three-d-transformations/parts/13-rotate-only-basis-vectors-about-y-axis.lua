@@ -24,14 +24,17 @@ return function(scene, ctx)
   local labels = S.basis_labels()
   scene:add(axes, basis, labels)
   scene:wait()
-  -- i-hat to (0, 0, -1) on the z axis.
+  -- Offsets keep each label off its vector: j-hat points away from the
+  -- camera, so its label sits to the left of the tip, not on it.
+  local OFFSETS = { m.vec(0, 0, -0.35), m.vec(-0.95, 0, 0.3), m.vec(0.25, 0, -0.6) }
   local function landing(k, coords)
     local where = m.Tex(string.format('(%d, %d, %d)', coords[1], coords[2], coords[3]),
       { color = ({ m.X_COLOR, m.Y_COLOR, m.Z_COLOR })[k], font_size = 36 })
     local p = m.vec(coords[1], coords[2], coords[3])
-    where:move_to(p * 1.25 + m.vec(0, 0, -0.35))
+    where:move_to(p * 1.25 + OFFSETS[k])
     return where
   end
+  -- i-hat to (0, 0, -1) on the z axis.
   scene:play(rotate(basis[1]), m.FadeOut(labels[1]))
   local i_where = landing(1, S.column(S.ROTATE_Y, 1))
   scene:play(m.FadeIn(i_where))
