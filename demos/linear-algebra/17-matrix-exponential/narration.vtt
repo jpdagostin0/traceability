@@ -332,3 +332,48 @@ The active viewers among you might also enjoy taking a moment to pause and confi
 
 13:07.844 --> 13:11.940
 t really do satisfy the system of differential equations that we started with.
+
+13:17.740 --> 13:25.000
+The mathematician in you might wonder if it's possible to solve not just this specific system, but equations like it for any other matrix, no matter its coefficients.
+
+13:27.120 --> 13:31.160
+To ask this question is to set yourself up to rediscover matrix exponents.
+
+13:31.780 --> 13:39.163
+The main goal for today is for you to understand how this equation lets you intuitively picture the operation which we write as e raised to a matrix, and on the flip side,
+
+13:40.967 --> 13:45.480
+how being able to compute matrix exponents lets you explicitly solve this equation.
+
+13:46.520 --> 13:54.960
+A much less whimsical example is Schrodinger's famous equation, which is the fundamental equation describing how systems in quantum mechanics change over time.
+
+13:55.680 --> 14:02.320
+It looks pretty intimidating, and I mean it's quantum mechanics so of course it will, but it's actually not that different from the Romeo-Juliet setup.
+
+14:03.020 --> 14:05.280
+This symbol here refers to a certain vector.
+
+14:05.800 --> 14:11.000
+It's a vector that packages together all the information you might care about in a system, like the various particles' positions and momenta.
+
+14:12.240 --> 14:16.900
+It's analogous to our simpler 2D vector that encoded all the information about Romeo and Juliet.
+
+14:17.840 --> 14:23.600
+The equation says that the rate at which this state vector changes looks like a certain matrix times itself.
+
+14:24.560 --> 14:32.033
+There are a number of things that make Schrodinger's equation notably more complicated, but in the back of your mind you might think of it as a target point
+
+14:32.033 --> 14:38.260
+that you and I can build up to, with simpler examples like Romeo and Juliet offering more friendly stepping stones along the way.
+
+14:39.540 --> 14:45.000
+Actually the simplest example, which is tied to ordinary real number powers of e, is the one-dimensional case.
+
+14:45.400 --> 14:49.672
+This is when you have a single changing value, and its rate of change equals some constant times itself.
+
+14:51.200 --> 14:53.440
+So the bigger the value, the faster it grows.
