@@ -20,8 +20,10 @@ return function(scene)
   neq:scale(1.5):move_to(eq)
 
   scene:play(m.Write(l_m1), m.Write(l_m2), m.Write(eq))
-  scene:play(m.Transform(l_m1:copy(), r_m1), m.Transform(l_m2:copy(), r_m2),
-    { run_time = 2, path_arc = -math.pi })
+  -- manim's play(..., path_arc = -pi) arcs every animation; the library's
+  -- play options don't carry path_arc, so each Transform gets it.
+  scene:play(m.Transform(l_m1:copy(), r_m1, { path_arc = -math.pi }),
+    m.Transform(l_m2:copy(), r_m2, { path_arc = -math.pi }), { run_time = 2 })
   scene:play(m.Write(q_marks))
   scene:wait()
   scene:play(m.Transform(m.VGroup(eq, q_marks), m.VGroup(neq), { lag_ratio = 0.5 }))

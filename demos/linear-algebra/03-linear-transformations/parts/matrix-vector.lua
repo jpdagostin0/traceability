@@ -17,8 +17,8 @@ function P.build_to_matrix(scene, lt, abstract)
   local j_coords = m.vector_coordinate_label(lt.j_hat)
   if abstract then
     local new_i, new_j = m.Matrix({ 'a', 'c' }), m.Matrix({ 'b', 'd' })
-    new_i:scale(m.VECTOR_LABEL_SCALE_FACTOR):move_to(i_coords)
-    new_j:scale(m.VECTOR_LABEL_SCALE_FACTOR):move_to(j_coords)
+    new_i:move_to(i_coords)
+    new_j:move_to(j_coords)
     i_coords, j_coords = new_i, new_j
   end
   i_coords:set_color(m.X_COLOR)
@@ -123,8 +123,16 @@ function P.multiply_by_vector(scene, matrix, abstract)
   formula:arrange(m.RIGHT, 0.1)
   formula:center()
   local copy = matrix:copy():get_mob_matrix()
-  local formula_start = m.VGroup(v1:copy(), m.VGroup(copy[1][1], copy[2][1]), m.VectorizedPoint(),
-    v2:copy(), m.VGroup(copy[1][2], copy[2][2]))
+  -- Transform pairs leaves in order: each column starts as its entries plus
+  -- two points for the brackets to grow from, or column 2's last entry
+  -- lands on a backing (a dark d).
+  local function column_start(e1, e2)
+    local entries = m.VGroup(e1, e2)
+    local c = entries:get_center()
+    return m.VGroup(entries, m.VGroup(m.VectorizedPoint(c), m.VectorizedPoint(c)))
+  end
+  local formula_start = m.VGroup(v1:copy(), column_start(copy[1][1], copy[2][1]), m.VectorizedPoint(),
+    v2:copy(), column_start(copy[1][2], copy[2][2]))
   scene:play(m.FadeOut(brace), m.FadeOut(words), m.Transform(formula_start, formula, { run_time = 2 }))
   scene:wait()
   return vector, formula_start
