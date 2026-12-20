@@ -137,8 +137,9 @@ return function(scene)
   C.reset(scene)
   local you = m.Randolph({ color = m.BLUE_C }):flip():to_corner(m.DR)
   local period_eq = m.Tex('\\text{Period} = 2\\pi', '\\sqrt{\\,' .. C.L .. ' / ' .. C.G .. '}')
-  local theta_eq = m.Tex('\\theta(t) = \\theta_0 \\cos\\left(', '\\sqrt{\\,' .. C.L .. ' / ' .. C.G .. '}',
-    '\\cdot t\\right)')
+  -- `\left(` and `\right)` in different parts are a MathJax error: `\Big`.
+  local theta_eq = m.Tex('\\theta(t) = \\theta_0 \\cos\\Big(', '\\sqrt{\\,' .. C.L .. ' / ' .. C.G .. '}',
+    '\\cdot t\\Big)')
   local equations = m.VGroup(theta_eq, period_eq):arrange(m.DOWN, m.LARGE_BUFF)
   local words = m.TexText('Starting angle')
   words:next_to(theta_eq, m.UL):shift(m.UP + 0.5 * m.RIGHT + m.RIGHT * 0.6)

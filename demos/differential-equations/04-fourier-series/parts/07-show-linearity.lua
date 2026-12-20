@@ -59,7 +59,7 @@ return function(scene)
   local BLUE = m.interpolate_color(m.BLUE, m.BLUE, 0)
   local GREEN = m.interpolate_color(m.GREEN, m.GREEN, 0)
   local function sol_label(ax)
-    local label = m.TexText('Solution \\textcolor{' .. GREEN .. '}{$\\checkmark$}', { font_size = 30 })
+    local label = m.TexText('Solution $\\textcolor{' .. string.format('#%06X', GREEN) .. '}{\\checkmark}$', { font_size = 30 })
     label:move_to(ax:c2p(ax.x_max / 2, 0, ax.z_min) + m.DOWN * 0.45)
     return label
   end
