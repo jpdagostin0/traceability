@@ -6,7 +6,9 @@
 -- placed and sized like manim's PiCreature (eyes resting on the bar,
 -- pupils 0.4 of the eye with a highlight, `look` moving them to the rim).
 -- Fields and methods follow manim (`body`, `eyes`, `mouth`, `change_mode`,
--- `look_at`, `blink`), so scenes port line by line.
+-- `look_at`, `blink`), so scenes port line by line. Also here: speech
+-- bubbles, the teacher-and-students staging, the video series icons, the
+-- car and the opening quote.
 
 local shared = require 'manim.shared'
 local M, I = shared.M, shared.I
