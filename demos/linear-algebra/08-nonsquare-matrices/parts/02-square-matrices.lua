@@ -13,9 +13,9 @@ local A2 = { { 3, 1 }, { 1, 2 } }
 local A3 = { { 1, 0, 1 }, { 1, 1, 0 }, { 0, 1, 1 } }
 
 local function matrix_card(rows, label)
-  local matrix = m.Matrix(rows, { font_size = 36 })
+  local matrix = m.Matrix(rows)
   matrix:set_column_colors(m.X_COLOR, m.Y_COLOR, m.Z_COLOR)
-  local words = m.TexText(label, { font_size = 36, color = m.YELLOW })
+  local words = m.TexText(label, { color = m.YELLOW })
   local card = m.VGroup(matrix, words):arrange(m.DOWN, 0.2)
   card:add_background_rectangle({ fill_opacity = 0.85, buff = 0.15 })
   card:to_corner(m.UL, 0.3)

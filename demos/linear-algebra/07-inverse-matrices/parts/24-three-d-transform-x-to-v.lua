@@ -19,7 +19,6 @@ return function(scene)
   local system = m.VGroup(
     m.Tex('2x + 0y - 1z = 1'), m.Tex('1x + 1y + 0z = 1.5'), m.Tex('0x + 1y + 1z = 1.5'))
   system:arrange(m.DOWN, nil, { aligned_edge = m.RIGHT })
-  system:scale(0.8)
   system:to_corner(m.UL)
   system:add_background_rectangle()
   local equation = C.row({ 'A', C.vec('x'), '=', C.vec('v') })

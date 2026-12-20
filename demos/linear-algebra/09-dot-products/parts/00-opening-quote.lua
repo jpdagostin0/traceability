@@ -37,7 +37,7 @@ return function(scene)
     text:next_to(line.speaker, m.RIGHT, 0.2, m.UP)
   end
   lines:arrange(m.DOWN, 0.35, { aligned_edge = m.LEFT })
-  if lines:get_width() > m.FRAME_WIDTH - 1 then lines:set_width(m.FRAME_WIDTH - 1) end
+  lines:set_width(m.FRAME_WIDTH - 1)
   lines:to_edge(m.UP)
 
   for _, line in ipairs(lines.submobjects) do
