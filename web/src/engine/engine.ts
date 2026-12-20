@@ -327,7 +327,7 @@ export function createEngine(options: EngineOptions = {}): Engine {
       const time = Math.max(state.time, Math.min(holdAt, info.duration));
       if (!state.held) requestFrame(time);
       set({ time, held: true });
-      raf = requestAnimationFrame(tick);
+      if (state.playing) raf = requestAnimationFrame(tick);
       return;
     }
     let time = state.time + dt;
@@ -342,7 +342,8 @@ export function createEngine(options: EngineOptions = {}): Engine {
     }
     set({ time, held: false });
     requestFrame(time);
-    raf = requestAnimationFrame(tick);
+    // A listener may have paused on this tick (the reader's "Pause at questions").
+    if (state.playing) raf = requestAnimationFrame(tick);
   };
 
   function pause() {
