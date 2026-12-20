@@ -1,15 +1,20 @@
-% Adapted from 3Blue1Brown's "The essence of calculus"
-% (Essence of Calculus, chapter 1; scenes in _2017/eoc/chapter1.py of
-% github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes
-% and narration.vtt is the video's captions retimed onto it.
-% CC BY-NC-SA 4.0, see demos/LICENSE.
+% Chapter text: a textbook chapter introducing integrals, derivatives and the
+% fundamental theorem of calculus, read beside a port of 3Blue1Brown's "The
+% essence of calculus" (Essence of Calculus, chapter 1; scenes in
+% _2017/eoc/chapter1.py of github.com/3b1b/videos). The scene (parts/) ports
+% that file's scenes and narration.vtt is the video's captions retimed onto
+% it. The text, proofs, examples and exercises are our own. CC BY-NC-SA 4.0,
+% see demos/LICENSE.
 %
-% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}),
-% so the reader scrolls it into view while the scene plays that section; an
-% anchor right after a \section heading shows in the heading. Figure times are
-% scene seconds, checked against real-GPU frames (`just chapter-check`).
+% Coarse video anchors: each (sub)section the video covers starts with
+% \atsection{<timeline section>}; sections the video does not cover (the
+% squeeze proof, sums of powers, the parabola by brute force, the proofs of
+% the fundamental theorem, the exercise set) have none, and the reader skips
+% them while it follows the video. Figure times are scene seconds, checked
+% against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
+\usepackage{amsthm}
 
 \title{The Essence of Calculus}
 \author{Essence of Calculus, Chapter 1}
@@ -18,86 +23,79 @@
 \begin{document}
 \maketitle
 
-\atsection{Opening quote}
-David Hilbert once described the art of doing mathematics as finding the
-special case that already contains all the germs of generality. This chapter
-is built on exactly such a case. We take one familiar fact from geometry, the
-area of a circle, and look at it so closely that the main ideas of calculus
-come out of it on their own: the integral, the derivative, and the theorem
-that ties the two together.
+Calculus is usually met as a long list of rules: derivatives of powers,
+sines and exponentials, the product and chain rules, integration techniques,
+Taylor series. Each rule can be memorised and applied without any idea of
+where it came from. This chapter takes the opposite route. It starts from one
+concrete question, \emph{why is the area of a circle $\pi R^2$?}, and follows
+it until the three central ideas of the subject appear on their own:
+\begin{itemize}
+  \item the \emph{integral}, a way of adding up infinitely many infinitely
+    small pieces, which turns out to be an area under a graph;
+  \item the \emph{derivative}, the rate at which a quantity responds to a
+    small change in its input;
+  \item the \emph{fundamental theorem of calculus}, which says that each of
+    these undoes the other.
+\end{itemize}
+David Hilbert described the art of mathematics as finding the special case
+that already holds the germs of the general idea. The circle is such a case.
+The chapter is a survey: the ideas it introduces are defined informally here
+and developed in later chapters (the derivative in Chapter~2, limits in
+Chapter~7, integrals and the fundamental theorem in Chapter~8).
+The arguments, however, are real arguments, and where a step relies on
+something proved later we say so.
 
-\section{Calculus you could have invented}\label{sec:invent}
-\atsection{Introduction}
-
-Calculus is often taught as a long list of results to be learned by heart.
-There are formulas for the derivatives of powers, sines and exponentials,
-the product rule and the chain rule, implicit differentiation, the statement
-that integration and differentiation undo each other, Taylor series, and much
-more. Each of these can be memorised and applied without any sense of where
-it came from.
-
-\atsection{Rules to memorize}
-This series takes the opposite approach. Every rule will be met at the moment
-it becomes necessary, as the natural answer to a question we were already
-asking, and every rule will come with a picture that makes it believable.
-The list of formulas is still the destination; the route is different.
-
-\atsection{Invent calculus}
-The standard to hold the chapters to is this: after each one, you should feel
-that you could have discovered its ideas yourself. Being told why a statement
-is true is not the same as producing it from nothing, and nobody expects you
-to reinvent three centuries of mathematics in an afternoon. But at every step
-it is worth asking whether an early mathematician, drawing the right diagram
-and following a hunch, could plausibly have stumbled on the same truth. In
-this first chapter the diagram is a circle.
-
-\section{A question about a circle}\label{sec:circle}
+\section{The area of a disc}\label{sec:disc}
 \atsection{The area of a circle}
 
-You almost certainly know that a circle of radius $R$ encloses an area of
-$\pi R^2$. The question here is not \emph{what} the area is but \emph{why}.
-Is there a natural way to see that formula appear, starting from nothing more
-than the definition of $\pi$ as the ratio of a circle's circumference to its
-diameter, so that a circle of radius $r$ has circumference $2\pi r$?
+Throughout, $\pi$ is \emph{defined} as the ratio of a circle's circumference
+to its diameter, so a circle of radius $r$ has circumference $2\pi r$. The
+question is whether that fact alone forces the area of a disc of radius $R$
+to be $\pi R^2$.
+
+The difficulty is the curved boundary. The only areas we can compute
+directly belong to straight-edged figures: rectangles, triangles, and
+polygons assembled from them. Any argument must therefore cut the disc into
+pieces that are nearly straight-edged, compute with those, and control the
+error. That is the pattern of the whole chapter.
 
 \begin{figure}
   \centering
   \pview[time=106, width=0.8]
   \caption{The question of the chapter: a disc of radius $R$ and its area
-    $\pi R^2$. Beside it, a preview of the answer: a stack of thin strips that
-    will turn out to be the disc's rings, laid out flat.}
+    $\pi R^2$. Beside it, a preview of the answer: a stack of thin strips
+    that will turn out to be the disc's rings, laid out flat.}
   \label{fig:question}
 \end{figure}
 
-\atsection{Integrals and derivatives}
-Pursuing this one question honestly leads to three of the central ideas of
-the subject. Adding up many thin pieces will lead us to \emph{integrals}.
-Asking how fast an accumulated quantity grows will lead us to
-\emph{derivatives}. And the observation that each of these undoes the other
-is the \emph{fundamental theorem of calculus}. None of them needs to be
-assumed; each will be forced on us by the problem.
-
-\section{Cutting the disc into rings}\label{sec:rings}
-\atsection{One ring}
-
-To make things concrete, take a circle of radius $3$; the scene labels its
-radius with that number. We want its area, and the only areas we know how to
-compute directly belong to straight-edged shapes: rectangles, triangles and
-the shapes built from them. The difficulty is entirely in the curved edge.
-
-\atsection{Cutting up the area}
-A natural first move is to cut the disc into pieces and rearrange them into
-something we can measure. There are many ways to try this. Wedges cut like
-slices of a pie, strips cut parallel to a diameter, a grid of little squares:
-each of these leads somewhere interesting, and some lead to a proof. We will
-follow one particular choice.
-
+\subsection{Cutting the disc into rings}\label{sec:rings}
 \atsection{Concentric rings}
-Cut the disc into many thin concentric rings, like the growth rings of a tree.
-This choice respects the symmetry of the circle: every ring looks the same as
-every other, apart from its size, so whatever we learn about one ring we learn
-about all of them. When a problem has a symmetry, cutting it in a way that
-keeps the symmetry tends to pay off.
+
+There are many ways to cut a disc: into wedges like pizza slices, into
+parallel strips, into a grid of small squares. Each leads somewhere. We cut
+it into thin \emph{concentric rings} (Figure~\ref{fig:rings}), because that
+cut respects the disc's symmetry: every ring is a scaled copy of every other,
+so whatever we learn about one ring holds for all of them.
+
+\begin{definition}[Ring]\label{def:ring}
+For $0 \le r$ and $dr > 0$, the \emph{ring} (or annulus) of inner radius $r$
+and thickness $dr$ is the set of points whose distance from the centre lies
+between $r$ and $r + dr$.
+\end{definition}
+
+Choose a whole number $N$ and set $dr = R/N$. The disc of radius $R$ is then
+the union of the $N$ rings with inner radii
+\begin{equation*}
+  r = 0,\ dr,\ 2\,dr,\ \ldots,\ (N - 1)\,dr ,
+\end{equation*}
+which meet only along their boundary circles. The innermost ``ring'' is a
+small disc of radius $dr$. In the figures $R = 3$ and $dr = 0.1$, so
+$N = 30$.
+
+The symbol $dr$ is read ``a small difference in $r$'': it is a single
+symbol, not $d$ times $r$. For now it simply names a small positive number,
+the spacing we chose. Its value is ours to pick, and the whole argument will
+consist of watching what happens as we pick it smaller and smaller.
 
 \begin{figure}
   \centering
@@ -107,35 +105,19 @@ keeps the symmetry tends to pay off.
   \label{fig:rings}
 \end{figure}
 
-\atsection{Take one ring}
-Pick one of the rings, with inner radius $r$, somewhere between $0$ and $3$.
-The plan has two parts. First, find a simple expression for the area of a
-ring like this one, in terms of $r$. Second, find a good way to add up the
-areas of all the rings. If both parts succeed, the total is the area of the
-disc.
-
-\section{Unrolling one ring}\label{sec:unroll}
+\subsection{The picture: unrolling a ring}\label{sec:unroll}
 \atsection{Straighten it out}
 
-Imagine cutting the ring along one radius and bending it out straight. The
-result is a long, thin band. Its inner edge was the circle of radius $r$, so
-it has length $2\pi r$; its outer edge was a slightly larger circle and is a
-little longer. So the band is not quite a rectangle: it is a very flat
-trapezoid.
-
-\atsection{Approximate as a rectangle}
-Rather than work out the exact shape, treat the band as a rectangle. Its
-length is the circumference of the ring, $2\pi r$. Its other side is the
-thickness of the ring, which depends only on how finely we chose to cut the
-disc. That choice was arbitrary, so give it a name: call the thickness $dr$,
-read ``a small difference in $r$'', the change in radius from one ring to the
-next. In the scene $dr = 0.1$, which cuts the disc of radius $3$ into $30$
-rings. With this notation,
+Cut one ring along a radius and bend it out straight. Its inner edge had
+length $2\pi r$ and becomes the bottom of a thin band; its outer edge had
+length $2\pi(r + dr)$ and becomes the slightly longer top. The band is
+nearly a rectangle of length $2\pi r$ and height $dr$
+(Figure~\ref{fig:unrolled}), and so
 \begin{equation}\label{eq:ring}
-  \text{area of the ring} \approx 2\pi r \, dr .
+  \text{area of the ring} \approx 2\pi r\,dr .
 \end{equation}
-Reading $dr$ as a single symbol rather than as $d$ times $r$ is the first of
-many conventions of calculus notation; here it simply names a small number.
+The approximation is not exact, since the top of the band is longer than the
+bottom. The next lemma says exactly how far off it can be.
 
 \begin{figure}
   \centering
@@ -145,173 +127,217 @@ many conventions of calculus notation; here it simply names a small number.
   \label{fig:unrolled}
 \end{figure}
 
-\textbf{How wrong is the approximation?} We can measure it exactly. The ring
-between radii $r$ and $r + dr$ is the difference of two discs, and if we
-allow ourselves the formula we are trying to explain, its area is
-\begin{equation*}
-  \pi (r + dr)^2 - \pi r^2 = 2\pi r\,dr + \pi\,(dr)^2 .
-\end{equation*}
-The error of \eqref{eq:ring} is the last term, $\pi\,(dr)^2$. For the ring
-with $r = 2$ and $dr = 0.1$ the exact area is $0.41\pi$ and the approximation
-gives $0.40\pi$: off by about $2.5\%$. With $dr = 0.01$ the error drops to
-$0.25\%$ of the ring. The relative error is $dr/(2r)$, so it shrinks in
-proportion to $dr$: the thinner the ring, the closer the long sides of the
-band are to having the same length.
+\begin{lemma}[Ring bounds]\label{lem:ring}
+The area $a(r)$ of the ring with inner radius $r$ and thickness $dr$
+satisfies
+\begin{equation}\label{eq:ring-bounds}
+  2\pi r\,dr \;\le\; a(r) \;\le\; 2\pi(r + dr)\,dr .
+\end{equation}
+\end{lemma}
 
-\atsection{Move forward with the approximation}
-So we accept \eqref{eq:ring}, knowing that it is slightly wrong, and knowing
-that it becomes more accurate the more finely we slice the disc. This attitude
-is the heart of the method. We will not need the error term again; what
-matters is that it vanishes as $dr$ shrinks, and we will see shortly that the
-errors of all the rings together vanish too.
+\begin{proof}[Derivation]
+Cut the ring along many radii into $m$ equal thin pieces. Each piece is
+bounded by two short radial segments of length $dr$, an inner arc of length
+$2\pi r/m$ and an outer arc of length $2\pi(r + dr)/m$. For large $m$ the
+arcs are nearly straight and the piece is nearly a trapezoid with parallel
+sides of those lengths and height $dr$, of area
+\begin{equation*}
+  \tfrac12\Bigl(\frac{2\pi r}{m} + \frac{2\pi(r + dr)}{m}\Bigr)dr
+  = \frac{\pi(2r + dr)\,dr}{m} .
+\end{equation*}
+Adding the $m$ pieces gives $a(r) = \pi(2r + dr)\,dr = 2\pi r\,dr +
+\pi\,(dr)^2$, which lies between the two bounds in \eqref{eq:ring-bounds}.
+Turning ``nearly a trapezoid'' into a proof needs a precise definition of
+the area of a curved region (the integral of Section~\ref{sec:riemann});
+here we take the lemma as a geometric fact.
+\end{proof}
+
+\begin{example}[How wrong is one ring?]\label{ex:one-ring}
+For the ring with $r = 2$ and $dr = 0.1$ the area is
+$\pi(4.1)(0.1) = 0.41\pi$, while \eqref{eq:ring} gives $0.40\pi$. The
+relative error is $0.01/0.41 \approx 2.4\%$. With $dr = 0.01$ it is
+$0.0001/0.0401 \approx 0.25\%$. In general the error is $\pi\,(dr)^2$, so
+the relative error is $dr/(2r + dr)$: proportional to $dr$. Halving the
+thickness halves the relative error of every ring (except the very
+innermost one, which is small anyway).
+\end{example}
 
 \section{Adding up the rings}\label{sec:sum}
 \atsection{Summing the rings}
 
-Now the second part of the plan. The area of the disc is approximately the
-sum of the areas of all the rings,
-\begin{equation}\label{eq:sum}
-  \text{area of the disc} \approx \sum 2\pi r\,dr ,
+The disc's area is the sum of the areas of its rings, so by
+\eqref{eq:ring} it is approximately
+\begin{equation}\label{eq:ring-sum}
+  \sum_{k=0}^{N-1} 2\pi (k\,dr)\,dr
+  = 2\pi r_0\,dr + 2\pi r_1\,dr + \cdots + 2\pi r_{N-1}\,dr ,
 \end{equation}
-where $r$ runs over the inner radii of the rings. In a sum like this most of
-the work is bookkeeping, so it pays to be precise about which values of $r$
-appear.
-
-\atsection{Values of r}
-The smallest ring sits at the centre, with inner radius $0$. The next starts
-at $dr$, the next at $2\,dr$, and so on up to the outermost ring, whose inner
-radius is just short of $3$: with $dr = 0.1$ the radii are
-$0, 0.1, 0.2, \ldots, 2.9$. Notice that consecutive values of $r$ are exactly
-$dr$ apart. The number $dr$ plays two roles in \eqref{eq:sum}: it is a factor
-in every term, and it is the spacing between the values of $r$.
+where $r_k = k\,dr$ is the inner radius of the $k$-th ring. The number $dr$
+plays two roles in this sum: it is a factor of every term, and it is the
+spacing between consecutive values of $r$. That double role is the key to
+everything that follows.
 
 \begin{figure}
   \centering
   \pview[time=284, width=0.8]
-  \caption{The ring areas $2\pi r\,dr$ listed beside the disc, and the inner
-    radii $r = 0, 0.1, 0.2, \ldots$ marked on an $r$-axis, $dr$ apart.}
+  \caption{The rings listed as a sum, each of area about $2\pi r\,dr$, and
+    the inner radii marked on an $r$-axis from $0$ to $3$, $dr$ apart.}
   \label{fig:values}
 \end{figure}
 
+\subsection{The picture: rectangles under a line}\label{sec:staircase}
 \atsection{Rectangles on the r axis}
-That double role suggests a picture. For each ring, draw its approximating
-rectangle standing upright on the $r$-axis, with its base running from $r$ to
-$r + dr$ and its height equal to $2\pi r$. Because each base has width $dr$
-and the bases start $dr$ apart, the rectangles fit snugly side by side with no
-gaps and no overlaps. The total area of the rectangles is exactly the sum
-\eqref{eq:sum}.
 
-\atsection{The height of one rectangle}
-Take the rectangle standing on $r = 0.6$, for example. Its height is
-$2\pi(0.6) = 1.2\pi \approx 3.77$, the circumference of the ring with inner
-radius $0.6$, and its area is $1.2\pi \cdot 0.1 \approx 0.377$, the
-approximate area of that ring.
+Draw each term of \eqref{eq:ring-sum} as a rectangle standing on an
+$r$-axis: the term for $r_k$ becomes a rectangle with base from $r_k$ to
+$r_k + dr$ and height $2\pi r_k$. Because the bases have width $dr$ and start
+$dr$ apart, the rectangles sit side by side with no gaps and no overlaps, and
+their total area is exactly the sum \eqref{eq:ring-sum}.
 
-\atsection{Rescaling}
-These rectangles get tall quickly. The last one, at $r = 2.9$, has height
-$5.8\pi \approx 18.2$, and the circumference of the whole circle,
-$2\pi \cdot 3$, is almost $19$. To fit them on screen the scene shrinks the
-vertical axis relative to the horizontal one. That changes how the picture
-looks but not the numbers: areas are still read off as base times height in
-the units of each axis.
-
-\atsection{The graph of 2 pi r}
-Now draw the graph of the function $2\pi r$ over the same axis. It is a
-straight line through the origin with slope $2\pi$. The top-left corner of
-every rectangle lies exactly on this line, because the height of the
-rectangle at $r$ was chosen to be $2\pi r$. The rectangles form a staircase
-just under the line.
+The top-left corner of every rectangle lies on the graph of the function
+$r \mapsto 2\pi r$, a line through the origin with slope $2\pi$. So the
+rectangles form a staircase just under that line (Figure~\ref{fig:staircase}).
+For example the rectangle standing on $r = 0.6$ has height
+$1.2\pi \approx 3.77$, the circumference of that ring, and area
+$1.2\pi\cdot 0.1 \approx 0.377$, the approximate area of the ring. The
+rectangles grow tall quickly (the last has height $5.8\pi \approx 18.2$), so
+the figure draws the vertical axis at a smaller scale than the horizontal
+one; areas are still base times height in each axis's own units.
 
 \begin{figure}
   \centering
   \pview[time=338, width=0.8]
-  \caption{The thirty rectangles side by side under the graph of $2\pi r$, on
-    a vertical axis scaled down to fit.}
+  \caption{The thirty rectangles side by side under the graph of $2\pi r$,
+    on a vertical axis scaled down to fit.}
   \label{fig:staircase}
 \end{figure}
 
-\atsection{Each rectangle approximates a ring}
-Remember what each rectangle stands for: one ring of the disc, approximated
-by a rectangle of area $2\pi r\,dr$. The approximation for each ring improves
-as $dr$ shrinks. The question is what happens to the whole staircase.
+As $dr$ shrinks, the staircase hugs the line more and more closely. Its
+total area approaches the area of the region under the line between $r = 0$
+and $r = R$, and at the same time each ring's approximation improves. Both
+facts point to the same answer.
 
-\textbf{Worked example.} With $R = 3$ and $dr = 0.1$ the rectangles stand on
-$r = 0.1k$ for $k = 0, 1, \ldots, 29$, so their total area is
+\begin{example}[The sum for thirty rings]\label{ex:thirty}
+With $R = 3$ and $dr = 0.1$ the sum \eqref{eq:ring-sum} is
 \begin{align*}
   \sum_{k=0}^{29} 2\pi (0.1k)(0.1)
   &= 0.02\pi\,(0 + 1 + \cdots + 29) \\
   &= 0.02\pi \cdot 435 = 8.7\pi \approx 27.33 .
 \end{align*}
-The true area, if the formula is right, is $9\pi \approx 28.27$. The gap,
-$0.3\pi$, is exactly the thirty error terms $\pi\,(dr)^2 = 0.01\pi$ from
-Section~\ref{sec:unroll} added together. In general, $N$ rings of thickness
-$dr = R/N$ miss the area by $N \pi\,(dr)^2 = \pi R\,dr$. Each error is of size
-$(dr)^2$ while the number of rings grows only like $1/dr$, so the total error
-is proportional to $dr$ and goes to zero with it. With $dr = 0.01$ the gap is
-already down to $0.03\pi$.
+Using the outer radii instead,
+$0.02\pi\,(1 + 2 + \cdots + 30) = 0.02\pi\cdot 465 = 9.3\pi \approx 29.22$.
+By Lemma~\ref{lem:ring} the area of the disc lies between these two numbers.
+\end{example}
 
 \pgproblem{ring-sum}
 
-\pgproblem{ring-error}
-
-\atsection{Smaller and smaller dr}
-At first it might seem that shrinking $dr$ makes the problem worse: three
-hundred or three thousand rectangles instead of thirty, each with an awkward
-decimal area. But look at the picture instead of the arithmetic. As $dr$
-shrinks, the staircase hugs the line more and more closely, and its total
-area approaches the area of the region under the line, between $r = 0$ and
-$r = 3$.
-
-\section{The triangle}\label{sec:triangle}
+\subsection{The triangle}\label{sec:triangle}
 \atsection{The area of the triangle}
 
-That region is a triangle, and triangles we can measure. Its base runs along
-the $r$-axis from $0$ to $3$, and its height is the value of the line at the
-right end, $2\pi \cdot 3$. Its area is half the base times the height,
-\begin{equation*}
-  \tfrac12 \cdot 3 \cdot 2\pi \cdot 3 = 9\pi = \pi \cdot 3^2 .
-\end{equation*}
-Nothing about the number $3$ mattered. For a circle of radius $R$ the
-triangle has base $R$ and height $2\pi R$, so
-\begin{equation}\label{eq:area}
-  \text{area of the disc} = \tfrac12 \cdot R \cdot 2\pi R = \pi R^2 .
+The region under the line $2\pi r$ from $0$ to $R$ is a right triangle with
+base $R$ and height $2\pi R$. Its area is
+\begin{equation}\label{eq:triangle}
+  \tfrac12 \cdot R \cdot 2\pi R = \pi R^2 .
 \end{equation}
-
-\atsection{The circle unwraps into the triangle}
-One way to remember the argument is as a single motion: peel the disc into
-infinitely thin rings, unroll each one, and stack them by radius. The circle
-unwraps into a triangle whose height is the circumference and whose base is
-the radius. Whatever you think of mathematics in general, that is a lovely
-argument.
+For $R = 3$ this is $9\pi \approx 28.27$, between the two sums of
+Example~\ref{ex:thirty}. In one sentence: peel the disc into infinitely thin
+rings, unroll each, and stack them by radius; the disc unwraps into a
+triangle whose base is the radius and whose height is the circumference
+(Figure~\ref{fig:triangle}).
 
 \begin{figure}
   \centering
   \pview[time=404, width=0.8]
   \caption{In the limit the staircase becomes the triangle under $2\pi r$,
-    with base $R$ and height $2\pi R$; its area $\tfrac12 \cdot R \cdot 2\pi R$
-    is $\pi R^2$.}
+    with base $R$ and height $2\pi R$; its area $\tfrac12 \cdot R \cdot 2\pi
+    R$ is $\pi R^2$.}
   \label{fig:triangle}
 \end{figure}
 
+\subsection{A proof by squeezing}\label{sec:squeeze}
+
+The picture is convincing; the bounds of Lemma~\ref{lem:ring} turn it into a
+proof. We need one classical sum.
+
+\begin{lemma}[Sum of the first integers]\label{lem:gauss}
+For every whole number $n \ge 1$,
+$\displaystyle 1 + 2 + \cdots + n = \frac{n(n + 1)}{2}$.
+\end{lemma}
+
+\begin{proof}
+Write the sum $S$ forwards and backwards and add the two lines term by term:
+\begin{align*}
+  S &= 1 + 2 + \cdots + n,\\
+  S &= n + (n - 1) + \cdots + 1,\\
+  2S &= (n + 1) + (n + 1) + \cdots + (n + 1) = n(n + 1).
+\end{align*}
+\end{proof}
+
+\begin{theorem}[Area of a disc]\label{thm:disc}
+A disc of radius $R$ has area $\pi R^2$.
+\end{theorem}
+
+\begin{proof}
+Let $A$ be the area, fix $N$ and put $dr = R/N$. By Lemma~\ref{lem:ring},
+summed over the rings with $r = k\,dr$, $k = 0, \ldots, N - 1$,
+\begin{equation*}
+  \sum_{k=0}^{N-1} 2\pi k\,(dr)^2 \;\le\; A \;\le\; \sum_{k=0}^{N-1} 2\pi(k + 1)(dr)^2 .
+\end{equation*}
+By Lemma~\ref{lem:gauss} the left sum is
+$2\pi (dr)^2\,\frac{(N - 1)N}{2} = \pi R^2\bigl(1 - \frac1N\bigr)$ and the
+right sum is $2\pi (dr)^2\,\frac{N(N + 1)}{2} = \pi R^2\bigl(1 +
+\frac1N\bigr)$. So
+\begin{equation*}
+  \pi R^2 - \frac{\pi R^2}{N} \;\le\; A \;\le\; \pi R^2 + \frac{\pi R^2}{N}
+  \quad\text{for every } N.
+\end{equation*}
+The number $|A - \pi R^2|$ is therefore at most $\pi R^2/N$ for every $N$,
+however large. A fixed non-negative number below every $\pi R^2/N$ must be
+$0$, so $A = \pi R^2$.
+\end{proof}
+
+The proof shows the structure of every argument in this chapter: an
+approximation that is too small, one that is too large, and a gap between
+them that can be made as small as we like. Notice also how the errors
+behave. Each ring's error, $\pi\,(dr)^2$, is \emph{second order} in $dr$,
+while the number of rings, $R/dr$, grows only like $1/dr$. Their product,
+the total error $\pi R\,dr$, still goes to zero.
+
+\pgproblem{ring-error}
+
 \pgproblem{outer-radius}
 
-\section{What just happened}\label{sec:recap}
+\begin{remark}[When the method fails]
+Approximations that look better and better do not always give the right
+answer in the limit. Approximate the diagonal of a unit square by a
+staircase of $n$ horizontal and $n$ vertical steps. As $n$ grows, the
+staircase lies closer and closer to the diagonal, yet its length is always
+$2$, never the diagonal's $\sqrt2 \approx 1.414$. The error of each step is
+\emph{first order} in the step size, not second order, and $n$ first-order
+errors add up to something that does not vanish. With the rings, each
+error was of order $(dr)^2$, and that is what made the method work.
+\end{remark}
+
+\section{Integrals: areas under graphs}\label{sec:integrals}
 \atsection{Think like a mathematician}
 
-Finding the formula was not the point. A mathematician cares at least as much
-about \emph{why the method worked}, because a method that worked once may work
-again on problems where we have no formula to compare against. The step from
-an approximation to an exact answer was subtle, and it is worth replaying
-slowly.
+Finding the formula $\pi R^2$ was not the real point. The method is the
+point, because it works for problems where no formula is known in advance.
+Here are its ingredients, in general form.
 
-\atsection{Recap: a sum of small values}
-We had a hard problem, the area of a disc, and we approximated its answer by a
-sum of many small numbers.
-
-\atsection{Each ring is about 2 pi r dr}
-Each of those numbers had the form $2\pi r\,dr$, one for each value of $r$
-from $0$ up to just below $3$. The small number $dr$ was our choice: the
-thickness of the rings, $0.1$ in the scene.
+\begin{enumerate}
+  \item A quantity that is hard to compute directly (the area of the disc)
+    is approximated by a sum of many small pieces (the rings).
+  \item Each piece has the form $f(x)\,dx$: a value of some function $f$ at
+    a point $x$ (here $2\pi r$), times the spacing $dx$ between consecutive
+    points (here $dr$).
+  \item The approximation improves as $dx$ shrinks, and its error goes to
+    zero.
+\end{enumerate}
+Point 2 lets us draw each piece as a rectangle of width $dx$ and height
+$f(x)$ standing under the graph of $f$, so the sum is the total area of a
+staircase of rectangles. Point 3 says the sum tends to the true quantity;
+meanwhile the staircase fills the region under the graph. Both limits
+agree, so \emph{the quantity equals the area under the graph of $f$}.
 
 \begin{figure}
   \centering
@@ -322,36 +348,6 @@ thickness of the rings, $0.1$ in the scene.
   \label{fig:recap}
 \end{figure}
 
-\atsection{Two things to notice}
-Two features of this sum made everything work.
-
-\atsection{dr is the spacing}
-First, $dr$ appeared twice: as a factor in each term $2\pi r\,dr$, and as
-the step between consecutive values of $r$. That is what allowed us to draw
-each term as a rectangle of width $dr$ and to pack the rectangles side by
-side.
-
-\atsection{Smaller dr}
-Second, the smaller we chose $dr$, the better the sum approximated the
-answer. A smaller $dr$ is a better approximation of the \emph{original}
-problem, not merely a different one.
-
-\atsection{Rectangles under 2 pi r}
-Because of the first feature, the sum could be seen as the total area of thin
-rectangles under the graph of a function, $2\pi r$ in this case.
-
-\atsection{The sum approaches the area}
-Because of the second, letting $dr$ shrink gave better and better
-approximations of the original problem while the total area of the rectangles
-approached the area under the graph. Both sequences have one limit, so the
-answer to the original question, with no approximation left in it, equals the
-area under the graph.
-
-\atsection{Area under a graph}
-That is the move to remember: \emph{a hard problem that can be approximated by
-a sum of many small pieces, in the right way, is equivalent to finding an
-area under a graph}.
-
 \begin{figure}
   \centering
   \pview[time=512, width=0.8]
@@ -360,112 +356,128 @@ area under a graph}.
   \label{fig:pattern}
 \end{figure}
 
-Mathematicians write the area under the graph of $f$ between $a$ and $b$ with
-an elongated S, for \emph{sum}:
-\begin{quote}
-\textbf{Notation (integral, informal).} Cut the interval $[a, b]$ into $N$
-steps of width $dx = (b - a)/N$ at the points $x_0, x_1, \ldots, x_{N-1}$.
-Then
-\begin{equation*}
-  \int_a^b f(x)\,dx = \lim_{N \to \infty} \sum_{k=0}^{N-1} f(x_k)\,dx ,
-\end{equation*}
-the area between the graph of $f$ and the $x$-axis (counted negative where
-the graph is below the axis).
-\end{quote}
-The $dx$ in the notation is a reminder of the width of the slices. The disc
-calculation reads $\int_0^R 2\pi r\,dr = \pi R^2$. Sums like these are called
-\emph{Riemann sums}; Chapter~8 examines them in detail.
+\subsection{Riemann sums and the integral}\label{sec:riemann}
 
-\section{Other sums of small pieces}\label{sec:car}
+The sums in point 2 have a name.
+
+\begin{definition}[Riemann sum]\label{def:riemann}
+Let $f$ be a function on an interval $[a, b]$. Cut $[a, b]$ into $n$ pieces
+of width $dx = (b - a)/n$ with left endpoints $x_k = a + k\,dx$,
+$k = 0, \ldots, n - 1$. The \emph{left Riemann sum} of $f$ is
+\begin{equation*}
+  L_n = \sum_{k=0}^{n-1} f(x_k)\,dx ,
+\end{equation*}
+and the \emph{right Riemann sum} $R_n$ uses the right endpoints
+$x_{k+1}$ instead.
+\end{definition}
+
+\begin{definition}[Definite integral, informal]\label{def:integral}
+If the Riemann sums of $f$ on $[a, b]$ approach a single number as
+$n \to \infty$ (equivalently $dx \to 0$), that number is the \emph{definite
+integral} of $f$ from $a$ to $b$, written
+\begin{equation*}
+  \int_a^b f(x)\,dx = \lim_{n\to\infty} \sum_{k=0}^{n-1} f(x_k)\,dx .
+\end{equation*}
+For $f \ge 0$ it is the area of the region between the graph of $f$ and the
+$x$-axis over $[a, b]$; where $f < 0$ the area counts as negative.
+\end{definition}
+
+The integral sign is an elongated S, for \emph{sum}, and the $dx$ is a
+reminder of the width of the slices: the notation records the Riemann sum it
+came from. Chapter~7 makes ``approach'' precise, and Chapter~8 returns to
+Riemann sums; we take for granted that a continuous function on $[a, b]$
+always has an integral. In this language
+Theorem~\ref{thm:disc} reads
+\begin{equation*}
+  \int_0^R 2\pi r\,dr = \pi R^2 .
+\end{equation*}
+The letter used for the variable does not matter: $\int_0^R 2\pi r\,dr$ and
+$\int_0^R 2\pi x\,dx$ are the same number.
+
+\begin{example}[Left and right sums of a line]\label{ex:line-sums}
+For $f(x) = x$ on $[0, 2]$ with $n = 4$, $dx = 0.5$:
+$L_4 = 0.5(0 + 0.5 + 1 + 1.5) = 1.5$ and
+$R_4 = 0.5(0.5 + 1 + 1.5 + 2) = 2.5$. The region is a triangle of area
+$\frac12\cdot 2\cdot 2 = 2$, the average of the two. For an increasing
+function the left sum is too small and the right sum too large, and their
+difference, $(f(b) - f(a))\,dx$, is the total height of the staircase
+times the step width; it goes to zero with $dx$.
+\end{example}
+
+\subsection{Distance from velocity}\label{sec:car}
 \atsection{Other integral problems}
 
-The pattern turns up far beyond geometry. Many problems in mathematics and
-science can be broken into the sum of many small quantities, and whenever the
-breaking up has the two features of Section~\ref{sec:recap}, the problem
-becomes an area under a graph.
-
-\atsection{A moving car}
-Take a car whose speedometer reading changes over time, and ask how far it
-travels in a given interval. If the speed were constant, distance would be
-speed times time. It is not constant, so cut the interval into many short
-steps of length $dt$.
-
-\atsection{Velocity times dt}
-During one short step starting at time $t$ the velocity hardly changes, so the
-distance covered is approximately $v(t)\,dt$. The total distance is
-approximately the sum of $v(t)\,dt$ over all the steps. As in the circle,
-$dt$ is both a factor in each term and the spacing between consecutive
-values of $t$, so each term is the area of a thin rectangle of width $dt$
-and height $v(t)$, standing under the graph of the velocity.
-
-\atsection{dt approaches zero}
-As $dt$ shrinks, the approximation of the distance improves and the
-rectangles fill out the region under the velocity graph. So the distance
-travelled equals the area under the graph of $v(t)$ over the interval.
+The same pattern appears whenever a total is built from many small
+contributions. A car's speedometer reading $v(t)$ changes over time; how far
+does the car travel between $t = a$ and $t = b$? If the speed were constant,
+distance would be speed times time. It is not, so cut the time interval
+into short steps of length $dt$. During one short step starting at time $t$
+the velocity hardly changes, so the car covers about $v(t)\,dt$. The total
+distance is approximately $\sum v(t)\,dt$, a Riemann sum, and the
+approximation improves as $dt$ shrinks. Hence
+\begin{equation}\label{eq:distance}
+  \text{distance travelled} = \int_a^b v(t)\,dt ,
+\end{equation}
+the area under the velocity graph (Figure~\ref{fig:car}).
 
 \begin{figure}
   \centering
   \pview[time=578, width=0.8]
   \caption{The moving car: each short step adds about $v(t)\,dt$ to the
-    distance, and in the limit the distance is the area under the graph of the
-    velocity.}
+    distance, and in the limit the distance is the area under the graph of
+    the velocity.}
   \label{fig:car}
 \end{figure}
 
-\textbf{Worked example.} A car starts from rest and speeds up steadily, with
-$v(t) = 2t$ metres per second, for $3$ seconds. With steps of $dt = 0.5$ s,
-the velocities at the start of each step are $0, 1, 2, 3, 4, 5$, so the
-estimate is $(0 + 1 + 2 + 3 + 4 + 5) \cdot 0.5 = 7.5$ m. The estimate is too
-low, since the car is faster at the end of each step than at its start. The
-region under the graph of $v$ is a triangle with base $3$ and height $6$, so
-the exact distance is $\tfrac12 \cdot 3 \cdot 6 = 9$ m. Halving $dt$ halves
-the shortfall, exactly as with the rings.
+\begin{example}[Steady acceleration]\label{ex:car}
+A car starts from rest with $v(t) = 2t$ metres per second. With steps of
+$dt = 0.5$ s over $3$ seconds, the left sum is
+$0.5\,(0 + 1 + 2 + 3 + 4 + 5) = 7.5$ m, too small, since the car is faster
+at the end of each step than at its start. With $dt = 0.25$ s it is
+$8.25$ m, and with $dt = 0.1$ s it is $8.7$ m. The region under the graph is
+a triangle with base $3$ and height $6$, so the exact distance is
+$\frac12\cdot 3\cdot 6 = 9$ m. The shortfall, $1.5$, $0.75$, $0.3$, is
+proportional to $dt$.
+\end{example}
 
 \begin{exercise}
 A cyclist brakes steadily from $4$ m/s to rest over $4$ seconds, so her
-velocity is $v(t) = 4 - t$ for $0 \le t \le 4$. How far does she travel while
-braking? Estimate it first with steps of $dt = 1$ s, then find it exactly.
+velocity is $v(t) = 4 - t$ for $0 \le t \le 4$. Estimate the braking
+distance with steps of $dt = 1$ s, then find it exactly.
 \begin{hint}
 Sketch the graph of $v$. For the estimate, use the velocity at the start of
-each step; for the exact value, find the area of the region under the graph.
+each step; for the exact value, find the area under the graph.
 \end{hint}
 \begin{solution}
-The estimate is $(4 + 3 + 2 + 1) \cdot 1 = 10$ m, too high because she slows
-down during each step. The region under the graph is a triangle with base $4$
-and height $4$, so she travels exactly $\tfrac12 \cdot 4 \cdot 4 = 8$ m.
+The estimate is $(4 + 3 + 2 + 1)\cdot 1 = 10$ m, too large because she
+slows down during each step. The region under the graph is a triangle with
+base $4$ and height $4$, so she travels exactly $\frac12\cdot 4\cdot 4 = 8$
+m.
 \end{solution}
 \end{exercise}
 
-\atsection{Confusion}
-Later chapters return to examples like this one in detail, so do not worry if
-it feels quick. The point for now is the shape of the reasoning, which is the
-same as for the circle.
+Other quantities built the same way: the work done by a varying force,
+$\int F(x)\,dx$; the mass of a rod of varying density, $\int \rho(x)\,dx$;
+the water that flows into a tank at a varying rate, $\int q(t)\,dt$; the
+total change of any quantity from its rate of change. Each of these is an
+area in disguise.
 
 \section{The area under a parabola}\label{sec:parabola}
 \atsection{Areas under other graphs}
 
-Having solved one problem by recasting it as an area under a graph, a
-mathematician naturally starts to wonder about areas under other graphs. For
-the circle we were lucky: the region was a triangle. What if the graph is
-curved?
+For the disc we were lucky: the region under the graph was a triangle. The
+simplest curved case is the parabola $y = x^2$. What is the area under it
+from $x = 0$ to $x = 3$ (Figure~\ref{fig:parabola})?
 
-\atsection{The area under a parabola}
-The simplest curved example is the parabola $y = x^2$. What is the area of the
-region under it, above the $x$-axis, between $x = 0$ and $x = 3$?
-
-\atsection{Rectangles under x squared}
-We can certainly estimate it with rectangles. With six rectangles of width
-$0.5$, using the height at the left end of each, the estimate is
-\begin{equation*}
-  0.5\,(0 + 0.25 + 1 + 2.25 + 4 + 6.25) = 6.875 ,
-\end{equation*}
-and with the heights at the right ends it is
-$0.5\,(0.25 + 1 + 2.25 + 4 + 6.25 + 9) = 11.375$. The true area lies between
-the two.
-
-\atsection{What is the area?}
-Narrower rectangles squeeze the two estimates together, but they never hand
-us the exact value. There is no triangle hiding under this curve.
+Rectangles give estimates. With six rectangles of width $0.5$,
+\begin{align*}
+  L_6 &= 0.5\,(0 + 0.25 + 1 + 2.25 + 4 + 6.25) = 6.875,\\
+  R_6 &= 0.5\,(0.25 + 1 + 2.25 + 4 + 6.25 + 9) = 11.375,
+\end{align*}
+and since $x^2$ increases on $[0, 3]$ the area lies between them. Narrower
+rectangles squeeze the bounds together ($L_{100} \approx 8.865$,
+$R_{100} \approx 9.135$), but no triangle hides under this curve to hand us
+the exact value.
 
 \begin{figure}
   \centering
@@ -477,22 +489,27 @@ us the exact value. There is no triangle hiding under this curve.
 
 \pgproblem{rectangles-x-squared}
 
-\atsection{A hard question}
-The question is genuinely hard, and it helps to change it slightly.
-
+\subsection{The area function}\label{sec:area-function}
 \atsection{A variable right end}
-Keep the left end of the region fixed at $0$ but let the right end move. For
-each value $x$ of the right end there is an area; call it $A(x)$, the area
-under $y = x^2$ between $0$ and $x$. Instead of asking for one number, $A(3)$,
-we ask for the whole function $A$. That looks like a harder question. It
-turns out to be easier, because a function can be studied by how it
-\emph{changes}.
 
-\atsection{The integral of x squared}
-A function like $A(x)$, giving the area under a graph from a fixed left end to
-a variable right end, is called an \emph{integral} of the function that
-defines the graph; here, an integral of $x^2$. Calculus has the tools to find
-it, but for now $A$ is a mystery: we know what it means, not what it is.
+A hard question often becomes easier when it is made more general. Keep the
+left end at $0$ but let the right end move.
+
+\begin{definition}[Area function]\label{def:area-function}
+For a function $f$ and a fixed number $a$, the \emph{area function}
+(or \emph{accumulation function}) of $f$ from $a$ is
+\begin{equation*}
+  A(x) = \int_a^x f(t)\,dt ,
+\end{equation*}
+the area under the graph of $f$ between $a$ and $x$. (The variable of
+integration is renamed $t$ so that $x$ can name the right end.)
+\end{definition}
+
+For $f(x) = x^2$ and $a = 0$ we now want the whole function $A$, not only
+the number $A(3)$. That sounds harder, but a function can be studied
+through how it \emph{changes}, and that is where the second big idea enters.
+For now $A$ is a mystery: we know what it means, not what formula it has
+(Figure~\ref{fig:integral}).
 
 \begin{figure}
   \centering
@@ -502,32 +519,78 @@ it, but for now $A$ is a mystery: we know what it means, not what it is.
   \label{fig:integral}
 \end{figure}
 
-\atsection{Who cares about area?}
-Why care about areas under curves at all? Not for the geometry. As
-Section~\ref{sec:car} showed, many practical questions that can be
-approximated by adding up many small things turn into a question about the
-area under some graph. Distance from velocity, work from force, mass from
-density, total change from a rate of change: each is an area in disguise.
+\subsection{The parabola by brute force}\label{sec:archimedes}
 
-\section{Playing with the idea}\label{sec:play}
+With one more classical sum the Riemann sums of $x^2$ can be computed
+exactly. This is how Archimedes found the area of a parabolic segment,
+some two thousand years before calculus.
+
+\begin{lemma}[Sum of squares]\label{lem:squares}
+For every whole number $n \ge 1$,
+$\displaystyle 1^2 + 2^2 + \cdots + n^2 = \frac{n(n + 1)(2n + 1)}{6}$.
+\end{lemma}
+
+\begin{proof}
+By induction on $n$. For $n = 1$ both sides are $1$. If the formula holds
+for $n$, then
+\begin{align*}
+  \sum_{k=1}^{n+1} k^2 &= \frac{n(n + 1)(2n + 1)}{6} + (n + 1)^2\\
+  &= \frac{(n + 1)\bigl(2n^2 + 7n + 6\bigr)}{6}\\
+  &= \frac{(n + 1)(n + 2)(2n + 3)}{6},
+\end{align*}
+which is the formula for $n + 1$.
+\end{proof}
+
+\begin{theorem}[Area under a parabola]\label{thm:parabola}
+For $b > 0$, $\displaystyle\int_0^b x^2\,dx = \frac{b^3}{3}$.
+\end{theorem}
+
+\begin{proof}
+Cut $[0, b]$ into $n$ pieces of width $dx = b/n$. The right sum is
+\begin{equation*}
+  R_n = \sum_{k=1}^{n} \Bigl(\frac{kb}{n}\Bigr)^2\frac{b}{n}
+  = \frac{b^3}{n^3}\sum_{k=1}^{n} k^2
+  = \frac{b^3}{6}\cdot\frac{(n + 1)(2n + 1)}{n^2},
+\end{equation*}
+and the left sum, which omits the term $k = n$ and includes $k = 0$, is
+$L_n = R_n - b^2\,dx = R_n - b^3/n$. As $n \to \infty$,
+$\frac{(n + 1)(2n + 1)}{n^2} = \bigl(1 + \frac1n\bigr)\bigl(2 + \frac1n\bigr)
+\to 2$, so $R_n \to b^3/3$, and $L_n \to b^3/3$ too. The area lies between
+$L_n$ and $R_n$ for every $n$, so it equals $b^3/3$.
+\end{proof}
+
+So $A(x) = x^3/3$, and the area under $x^2$ from $0$ to $3$ is exactly
+$27/3 = 9$. The proof works, but it needed a lucky formula for
+$\sum k^2$. For $x^3$ we would need $\sum k^3$, for $\sin x$ a trigonometric
+sum, and for most functions no such formula exists. The rest of the chapter
+finds a far better route.
+
+\subsection{Why care about areas?}\label{sec:why-area}
+\atsection{Who cares about area?}
+
+Areas under curves matter not for their geometry but because of
+Section~\ref{sec:car}: every quantity that can be approximated by a sum of
+many small products $f(x)\,dx$ is such an area. Distance from velocity, work
+from force, mass from density, total change from a rate of change: a method
+for areas is a method for all of them.
+
+\section{How the area changes: derivatives}\label{sec:derivative}
 \atsection{Play with the idea}
 
-When a question is genuinely hard, attacking it head-on is rarely the best
-policy. A better one is to play: explore the objects involved with no
-particular goal and get to know how they behave.
+When a question is hard, it helps to play with the objects involved and see
+how they behave. Here there are two functions: $f(x) = x^2$, which defines
+the graph, and $A(x)$, the area under it. How are they related?
 
-\atsection{A(x) and x squared}
-Here there are two functions to play with: $x^2$, which defines the graph, and
-$A(x)$, which gives the area under it. How are they related?
-
-\atsection{A nudge dx}
-Suppose the right end sits at some $x$, and we nudge it a tiny bit to the
-right, to $x + dx$.
-
-\atsection{The sliver dA}
-The area grows by a thin sliver; call its area $dA$, a small difference in
-area. The sliver is almost a rectangle: its width is $dx$ and its height is
-about the height of the graph at $x$, which is $x^2$.
+Suppose the right end sits at $x$ and we nudge it to $x + dx$. The area
+grows by a thin sliver; call the extra area $dA$. The sliver is almost a
+rectangle of width $dx$ and height $x^2$, the height of the graph at $x$
+(Figure~\ref{fig:sliver}). So
+\begin{equation}\label{eq:dA}
+  dA \approx x^2\,dx, \qquad\text{or}\qquad \frac{dA}{dx} \approx x^2 ,
+\end{equation}
+and the approximation improves as $dx$ shrinks: the curved top of the sliver
+matters less and less. We still do not know $A$, but we know a property it
+must have at every point.
 
 \begin{figure}
   \centering
@@ -537,36 +600,19 @@ about the height of the graph at $x$, which is $x^2$.
   \label{fig:sliver}
 \end{figure}
 
-\atsection{A smaller dx}
-The smaller the nudge, the more the sliver looks like a rectangle: the curved
-top matters less and less.
-
-\atsection{dA is about x squared dx}
-So the change in the area is approximately the height times the width,
-\begin{equation}\label{eq:dA}
-  dA \approx x^2\,dx, \qquad\text{or}\qquad \frac{dA}{dx} \approx x^2 .
-\end{equation}
-In words: the ratio of a tiny change in $A$ to the tiny change in $x$ that
-caused it is about the height of the graph at that point. And this
-approximation improves as $dx$ shrinks.
-
-\atsection{A remains a mystery}
-Notice what this does and does not tell us. We still do not know $A(x)$. But
-we know a property that $A$ must have, a property linking $A$ to $x^2$ at
-every point.
-
-\section{A strong clue}\label{sec:clue}
+\subsection{A strong clue in numbers}\label{sec:clue}
 \atsection{Two nearby inputs}
 
-To see the property as a statement about numbers, pick two nearby inputs, for
-instance $3$ and $3.001$.
-
-\atsection{The change in A over 0.001}
-The change in the area between them is $A(3.001) - A(3)$. Divide it by the
-change in the input, $0.001$. According to \eqref{eq:dA},
+As a statement about numbers, \eqref{eq:dA} says, for instance, that
 \begin{equation*}
   \frac{A(3.001) - A(3)}{0.001} \approx 3^2 = 9 .
 \end{equation*}
+Theorem~\ref{thm:parabola} lets us check: with $A(x) = x^3/3$ the ratio is
+$(3.001^3 - 27)/0.003 \approx 9.0030$, within $0.04\%$ of $9$. With the
+cruder nudge $0.1$ the ratio is $(3.1^3 - 27)/0.3 \approx 9.303$: still near
+$9$, but visibly above it, because the graph rises across the wide sliver
+(Figure~\ref{fig:clue}). Nothing was special about $3$: at every $x$ the
+ratio is close to $x^2$, and closer for smaller nudges.
 
 \begin{figure}
   \centering
@@ -576,46 +622,26 @@ change in the input, $0.001$. According to \eqref{eq:dA},
   \label{fig:clue}
 \end{figure}
 
-\textbf{Checking the clue.} Later chapters will show that $A(x) = x^3/3$;
-let us borrow that to see how good the approximation is. Then
-\begin{equation*}
-  \frac{A(3.001) - A(3)}{0.001} = \frac{3.001^3 - 27}{3 \cdot 0.001}
-  = \frac{0.027009001}{0.003} \approx 9.003 ,
-\end{equation*}
-within $0.04\%$ of $9$. With the cruder nudge $dx = 0.1$ the same ratio is
-$(3.1^3 - 27)/0.3 \approx 9.303$: still near $9$, but visibly above it,
-because the graph rises across a wide sliver.
-
-\atsection{True at every input}
-Nothing was special about $3$. At every input $x$, the ratio of the change in
-$A$ to a tiny change in $x$ is about $x^2$. That does not immediately tell us
-what $A$ is, but it is a very strong clue.
-
 \begin{exercise}
-Use the formula $A(x) = x^3/3$ to compute $\dfrac{A(2.001) - A(2)}{0.001}$.
-What does \eqref{eq:dA} predict it should be close to?
+Use $A(x) = x^3/3$ to compute $\dfrac{A(2.001) - A(2)}{0.001}$. What does
+\eqref{eq:dA} predict it should be close to?
 \begin{hint}
 $2.001^3 = 8.012006001$.
 \end{hint}
 \begin{solution}
-$\dfrac{8.012006001 - 8}{3 \cdot 0.001} = \dfrac{0.012006001}{0.003} \approx
-4.002$, close to the prediction $2^2 = 4$.
+$\dfrac{8.012006001 - 8}{3 \cdot 0.001} = \dfrac{0.012006001}{0.003}
+\approx 4.002$, close to the prediction $2^2 = 4$.
 \end{solution}
 \end{exercise}
 
-\section{Derivatives}\label{sec:derivative}
+\subsection{The derivative}\label{sec:derivative-def}
 \atsection{Any graph}
 
-There was nothing special about the parabola either. Take any function $f$,
-and let $A(x)$ be the area under its graph from a fixed left end to $x$.
-Nudging $x$ by $dx$ adds a sliver that is nearly a rectangle of width $dx$
-and height $f(x)$, so
-\begin{equation*}
-  \frac{dA}{dx} \approx f(x) .
-\end{equation*}
-
-\atsection{Better as dx approaches 0}
-Again, the approximation gets better and better as $dx$ gets smaller.
+Nothing was special about the parabola either. For any function $f$ and its
+area function $A$, a nudge $dx$ adds a sliver that is nearly a rectangle of
+width $dx$ and height $f(x)$, so $dA/dx \approx f(x)$, better and better as
+$dx \to 0$ (Figure~\ref{fig:any}). The value that such a ratio approaches has
+a name.
 
 \begin{figure}
   \centering
@@ -625,59 +651,319 @@ Again, the approximation gets better and better as $dx$ gets smaller.
   \label{fig:any}
 \end{figure}
 
-\atsection{The derivative}
-Here we have stumbled into the second big idea of calculus. The ratio
-$dA/dx$ is called the \emph{derivative} of $A$; more precisely, the
-derivative is the value this ratio approaches as $dx$ gets smaller and
-smaller. Loosely, a derivative measures how sensitive a function is to small
-changes in its input. What we found is that the derivative of an area
-function is the height of the graph:
-\begin{equation}\label{eq:ftc}
+\begin{definition}[Derivative, informal]\label{def:derivative}
+The \emph{derivative} of a function $F$ at $x$ is the number that the ratio
+\begin{equation*}
+  \frac{F(x + dx) - F(x)}{dx}
+\end{equation*}
+approaches as $dx$ approaches $0$, when there is one. It is written $F'(x)$
+or $\dfrac{dF}{dx}$.
+\end{definition}
+
+The derivative measures how sensitive $F$ is to small changes of its input:
+near $x$, a nudge $dx$ changes $F$ by about $F'(x)\,dx$. Chapter~2 develops
+the idea, including why a ratio of two vanishing quantities can have a
+definite value, and Chapter~7 makes ``approaches'' precise. In this
+language, the discovery of this section is the following theorem.
+
+\begin{theorem}[Rate of change of the area]\label{thm:ftc1}
+Let $f$ be continuous and $A(x) = \int_a^x f(t)\,dt$. Then $A$ has a
+derivative at every $x$, and
+\begin{equation}\label{eq:ftc1}
   \frac{dA}{dx} = f(x) .
 \end{equation}
+\end{theorem}
+
+In words: the rate at which the area under a graph grows is the height of
+the graph. The next subsection proves it, granting two facts about areas
+and continuous functions that a course in analysis justifies.
 
 \pgproblem{area-under-line}
 
-\atsection{Next: derivatives}
-The next chapter is devoted to derivatives: what ``approaches'' means, and why
-a ratio of two vanishing quantities can have a definite value. As the series
-goes on you will see many ways to picture a derivative, depending on the
-function and on how you imagine the tiny nudges to its input and output.
+\subsection{Proof of the rate theorem}\label{sec:ftc1-proof}
 
-\section{The fundamental theorem}\label{sec:ftc}
+\begin{proof}[Proof of Theorem~\ref{thm:ftc1}]
+Take $dx > 0$ (negative nudges are similar). The extra area is
+$A(x + dx) - A(x) = \int_x^{x+dx} f(t)\,dt$, the area of the sliver. On the
+short interval $[x, x + dx]$ the continuous function $f$ has a smallest value
+$m$ and a largest value $M$ (the extreme value theorem). The sliver
+contains the rectangle of height $m$ and is contained in the rectangle of
+height $M$ over the same base, so
+\begin{gather*}
+  m\,dx \le A(x + dx) - A(x) \le M\,dx,\quad\text{hence}\\
+  m \le \frac{A(x + dx) - A(x)}{dx} \le M .
+\end{gather*}
+As $dx \to 0$ the interval shrinks to the point $x$, and since $f$ is
+continuous, both $m$ and $M$ approach $f(x)$. The ratio is trapped between
+them, so it approaches $f(x)$ as well.
+\end{proof}
+
+The proof is the sliver picture with the word ``nearly'' made honest: the
+sliver is not a rectangle, but it lies between two rectangles whose heights
+squeeze together.
+
+\section{The fundamental theorem of calculus}\label{sec:ftc}
 \atsection{A problem-solving tool}
 
-Derivatives matter because they solve problems, and our exploration has
-already shown one way. They are the key to integrals. Once you are fluent at
-computing derivatives, you can face a situation like the parabola's, where
-the function $A$ is unknown but its derivative is known to be $x^2$, and work
-backwards to what $A$ must be. Chapter~3 shows that $x^3/3$ grows at rate
-$x^2$; since $A(0) = 0$, this pins down $A(x) = x^3/3$, and the area under the
-parabola from $0$ to $3$ is exactly $27/3 = 9$, between our estimates $6.875$
-and $11.375$.
+Theorem~\ref{thm:ftc1} turns the area problem around. To find $A$ we do not
+need to add up slivers; we need a function whose derivative is $f$. Once you
+are fluent with derivatives (the subject of Chapters~2 to~6), you can often
+recognise one. For instance, Chapter~3 shows that $x^3/3$ grows at rate
+$x^2$; so does $A$; two functions with the same rate of change everywhere
+differ by a constant, and both vanish at $0$, so $A(x) = x^3/3$, as the brute
+force of Theorem~\ref{thm:parabola} confirmed.
 
-\atsection{The fundamental theorem}
-This back and forth, in which the derivative of the area under a graph gives
-back the function that defines the graph, is the \emph{fundamental theorem of
-calculus}, equation~\eqref{eq:ftc}. It ties together the two big ideas,
-integrals and derivatives, and shows that each is the inverse of the other.
+\begin{definition}[Antiderivative]\label{def:antiderivative}
+A function $F$ is an \emph{antiderivative} of $f$ on an interval if
+$F'(x) = f(x)$ for every $x$ in the interval.
+\end{definition}
+
+\begin{theorem}[Fundamental theorem of calculus]\label{thm:ftc}
+Let $f$ be continuous on $[a, b]$ and let $F$ be any antiderivative of $f$
+there. Then
+\begin{equation}\label{eq:ftc}
+  \int_a^b f(x)\,dx = F(b) - F(a) .
+\end{equation}
+\end{theorem}
+
+Together, Theorems~\ref{thm:ftc1} and~\ref{thm:ftc} say that integrals and
+derivatives are inverse operations: differentiating the area function gives
+back $f$, and integrating a rate of change gives back the total change. The
+difference $F(b) - F(a)$ is often written $\bigl[F(x)\bigr]_a^b$.
+
+\subsection{Proof of the fundamental theorem}\label{sec:ftc-proof}
+
+The proof uses one fact that follows from the mean value theorem of a
+first course in analysis: a function whose derivative is $0$ at every point
+of an interval is constant there. (Physically: a car whose speedometer reads $0$ all the time does not
+move.)
+
+\begin{proof}[Proof of Theorem~\ref{thm:ftc}]
+Let $A(x) = \int_a^x f(t)\,dt$. By Theorem~\ref{thm:ftc1}, $A' = f = F'$,
+so the difference $A - F$ has derivative $0$ on $[a, b]$ and is therefore a
+constant $C$. At $x = a$ the area is $A(a) = 0$, so $C = -F(a)$ and
+$A(x) = F(x) - F(a)$. At $x = b$ this reads $\int_a^b f = F(b) - F(a)$.
+\end{proof}
+
+\subsection{Worked examples}\label{sec:ftc-examples}
+
+These examples borrow derivatives from Chapter~3: $\frac{d}{dx}x^n =
+nx^{n-1}$ and $\frac{d}{dx}\sin x = \cos x$.
+
+\begin{example}[The parabola again]\label{ex:parabola-ftc}
+$F(x) = x^3/3$ has $F'(x) = x^2$, so
+$\int_0^3 x^2\,dx = \frac{27}{3} - 0 = 9$, inside the bounds $6.875$ and
+$11.375$ found with six rectangles. Likewise
+$\int_1^2 x^2\,dx = \frac83 - \frac13 = \frac73 \approx 2.333$.
+\end{example}
+
+\begin{example}[The disc, the other way round]\label{ex:disc-ftc}
+$F(r) = \pi r^2$ has $F'(r) = 2\pi r$, so
+$\int_0^R 2\pi r\,dr = \pi R^2 - 0$. Read backwards, Theorem~\ref{thm:ftc1}
+says something geometric: when the radius of a disc grows by $dr$, the area
+grows by a thin ring of area about $2\pi r\,dr$, so the rate of change of
+the area with respect to the radius is the circumference.
+\end{example}
+
+\begin{example}[A cubic]\label{ex:cubic-ftc}
+$F(x) = x^4/4$ has $F'(x) = x^3$, so $\int_0^2 x^3\,dx = 16/4 = 4$. Brute
+force would have needed a formula for $1^3 + 2^3 + \cdots + n^3$; the left
+sum with four rectangles, $0.5\,(0 + 0.125 + 1 + 3.375) = 2.25$, is still
+far from $4$.
+\end{example}
+
+\begin{example}[An arch of the cosine]\label{ex:cos-ftc}
+$\sin$ is an antiderivative of $\cos$, so the area under one quarter wave
+is $\int_0^{\pi/2}\cos x\,dx = \sin\frac{\pi}{2} - \sin 0 = 1$. The answer is
+a whole number even though the curve involves $\pi$.
+\end{example}
+
+\begin{example}[Distance]\label{ex:car-ftc}
+For the car with $v(t) = 2t$, the position $s(t) = t^2$ has $s'(t) = 2t$,
+so the distance in the first $3$ seconds is $s(3) - s(0) = 9$ m, as the
+triangle gave. With $v(t) = 3t^2$ m/s the distance over $[0, 2]$ is
+$2^3 - 0 = 8$ m, with no triangle in sight.
+\end{example}
+
+\subsection{Common mistakes}\label{sec:mistakes}
+
+\begin{itemize}
+  \item \emph{Reading $dx$ as $d$ times $x$.} It is one symbol, a small
+    change in $x$. In $\int f(x)\,dx$ it records the width of the slices.
+  \item \emph{Confusing $A$ and $f$.} The graph's height at $x$ is $f(x)$;
+    the area up to $x$ is $A(x)$. The theorem says the \emph{slope} of $A$
+    equals the \emph{height} of $f$, not that they are equal.
+  \item \emph{Forgetting signs.} Area below the $x$-axis counts as negative
+    in $\int_a^b f$: $\int_0^{2\pi}\sin x\,dx = 0$ even though the curve
+    encloses plenty of area.
+  \item \emph{Trusting every approximation.} A sum of small pieces tends to
+    the right answer only when the error of each piece is small compared with
+    the piece itself (the staircase remark in Section~\ref{sec:squeeze}).
+  \item \emph{Dropping $-F(a)$.} The theorem gives $F(b) - F(a)$; only when
+    $F(a) = 0$ is the answer $F(b)$.
+\end{itemize}
+
+\subsection{What comes next}\label{sec:next}
+\atsection{What comes next}
+
+This chapter took the high-level view. The derivative was found by asking
+how an area changes; Chapter~2 studies it on its own, as an instantaneous
+rate of change, and Chapters~3 to~6 build the rules for computing it. The
+integral and the fundamental theorem return in Chapter~8, with the details
+filled in, and Chapter~9 reads the theorem as a statement about averages.
+
+\section{Summary}\label{sec:summary}
+
+\begin{itemize}
+  \item A ring of radius $r$ and thickness $dr$ has area about $2\pi r\,dr$,
+    with error $\pi\,(dr)^2$. Adding the rings and squeezing between inner
+    and outer sums proves that a disc has area $\pi R^2$.
+  \item A quantity approximated by sums $\sum f(x)\,dx$ whose error vanishes
+    as $dx \to 0$ equals the area under the graph of $f$, the integral
+    $\int_a^b f(x)\,dx$.
+  \item The area function $A(x) = \int_a^x f(t)\,dt$ grows at the rate of
+    the graph's height: $dA/dx = f(x)$.
+  \item Fundamental theorem: if $F' = f$, then $\int_a^b f(x)\,dx = F(b) -
+    F(a)$. Integrals and derivatives undo each other.
+\end{itemize}
+\begin{align*}
+  \int_0^R 2\pi r\,dr &= \pi R^2, \qquad
+  \int_0^b x^2\,dx = \frac{b^3}{3},\\
+  \frac{d}{dx}\int_a^x f(t)\,dt &= f(x), \qquad
+  \int_a^b F'(x)\,dx = F(b) - F(a).
+\end{align*}
+
+\section*{Exercises}
+
+\subsection*{Basic}
 
 \begin{exercise}
-Check the theorem on the simplest graph there is. Let $f(x) = c$, a constant,
-and let $A(x)$ be the area under its graph from $0$ to $x$. Find $A(x)$, then
-find $dA/dx$ directly from the formula.
+Compute the left and right Riemann sums of $f(x) = x^2$ on $[0, 2]$ with
+four rectangles, and compare them with the exact area.
 \begin{solution}
-The region is a rectangle of width $x$ and height $c$, so $A(x) = cx$. Then
-$\dfrac{A(x + dx) - A(x)}{dx} = \dfrac{c\,dx}{dx} = c$ for every $dx$, so
-$dA/dx = c = f(x)$, as the theorem says.
+$dx = 0.5$. $L_4 = 0.5\,(0 + 0.25 + 1 + 2.25) = 1.75$ and
+$R_4 = 0.5\,(0.25 + 1 + 2.25 + 4) = 3.75$. The exact area is
+$2^3/3 = 8/3 \approx 2.667$, between them.
 \end{solution}
 \end{exercise}
 
-\atsection{What comes next}
-This chapter was only a high-level view. The rest of the series fills in the
-details: derivatives first, then their rules, then integrals and more. At
-every step the hope is the same as here, that with the right picture and a
-little play, the formulas and rules would have come out of your own
-exploration.
+\begin{exercise}
+Find the area under $y = 3x + 1$ from $x = 0$ to $x = 2$ in two ways: from
+the shape of the region, and with the fundamental theorem.
+\begin{hint}
+The region is a trapezoid. For the theorem, try $F(x) = \frac32x^2 + x$.
+\end{hint}
+\begin{solution}
+The trapezoid has parallel sides $1$ and $7$ and width $2$, so its area is
+$\frac{1 + 7}{2}\cdot 2 = 8$. With $F(x) = \frac32x^2 + x$, $F'(x) = 3x + 1$
+and $F(2) - F(0) = 6 + 2 = 8$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+A ball is thrown upwards with velocity $v(t) = 20 - 10t$ m/s. How far does
+it rise between $t = 0$ and $t = 2$?
+\begin{solution}
+The region under $v$ is a triangle with base $2$ and height $20$, area $20$
+m. (With $s(t) = 20t - 5t^2$: $s(2) - s(0) = 40 - 20 = 20$.)
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Use the fundamental theorem with $F(x) = x^4/4$ to find $\int_1^3 x^3\,dx$.
+\begin{solution}
+$\frac{81}{4} - \frac14 = 20$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Conceptual}
+
+\begin{exercise}
+The proof of Theorem~\ref{thm:disc} used rings. Cut the disc instead into
+$n$ thin wedges (pizza slices) and rearrange them, alternately pointing up
+and down, into a strip. What shape does the strip approach as $n$ grows,
+and what area does that give?
+\begin{solution}
+Each wedge is nearly a thin isosceles triangle of height $R$ whose base is
+an arc of length $2\pi R/n$. Placed alternately up and down they form a
+shape close to a parallelogram of height $R$ and length half the
+circumference, $\pi R$; as $n \to \infty$ it approaches a rectangle of area
+$\pi R\cdot R = \pi R^2$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+A sphere of radius $r$ has surface area $4\pi r^2$. Cut a ball of radius
+$R$ into thin concentric shells of thickness $dr$, and use the idea of this
+chapter to guess its volume.
+\begin{hint}
+A thin shell has volume about (surface area)$\,\times\,dr$. Which
+function has derivative $4\pi r^2$?
+\end{hint}
+\begin{solution}
+The volume is $\int_0^R 4\pi r^2\,dr$. Since $\frac{d}{dr}\frac43\pi r^3 =
+4\pi r^2$, it equals $\frac43\pi R^3$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Let $f(x) = 2$ for all $x$ and $A(x) = \int_0^x f(t)\,dt$. Find $A(x)$ and
+check Theorem~\ref{thm:ftc1} directly from the definition of the derivative.
+\begin{solution}
+The region is a rectangle, so $A(x) = 2x$. Then
+$\frac{A(x + dx) - A(x)}{dx} = \frac{2\,dx}{dx} = 2$ for every $dx$, so
+$A'(x) = 2 = f(x)$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+The graph of $f$ is above the $x$-axis and decreasing on $[0, 4]$. Which is
+larger, the left or the right Riemann sum? Which of them is larger than
+$\int_0^4 f(x)\,dx$?
+\begin{solution}
+For a decreasing function each left rectangle uses the largest value on its
+piece, so it pokes above the graph: $L_n \ge \int_0^4 f \ge R_n$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Challenge}
+
+\begin{exercise}
+Prove that $1^3 + 2^3 + \cdots + n^3 = \bigl(\frac{n(n + 1)}{2}\bigr)^2$ by
+induction, and use it to show $\int_0^b x^3\,dx = b^4/4$ from right Riemann
+sums, as in Theorem~\ref{thm:parabola}.
+\begin{solution}
+For $n = 1$ both sides are $1$. If it holds for $n$, then adding $(n + 1)^3$
+gives $\frac{(n + 1)^2}{4}\bigl(n^2 + 4n + 4\bigr) = \bigl(\frac{(n + 1)(n +
+2)}{2}\bigr)^2$. The right sum is $R_n = \frac{b^4}{n^4}\sum_{k=1}^n k^3 =
+\frac{b^4}{4}\bigl(1 + \frac1n\bigr)^2 \to \frac{b^4}{4}$, and
+$L_n = R_n - b^3\cdot\frac{b}{n}$ has the same limit.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+In the staircase remark, each step of the staircase approximating the
+diagonal of the unit square has length $2/n$ and replaces a piece of the
+diagonal of length $\sqrt2/n$. Compute the error of one step and the total
+error, and explain why they behave differently from the rings' errors.
+\begin{solution}
+One step errs by $(2 - \sqrt2)/n \approx 0.586/n$: proportional to the step
+size, first order. There are $n$ steps, so the total error is
+$2 - \sqrt2$ for every $n$. The rings' errors were $\pi\,(dr)^2$, second
+order, so the total $\pi R\,dr$ vanished as $dr \to 0$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Let $A(x) = \int_0^x \sqrt{t}\,dt$. Use Theorem~\ref{thm:ftc1} to find
+$A'(4)$, and guess $A(x)$ by finding a power of $x$ whose derivative is
+$\sqrt x$ (assume the power rule $\frac{d}{dx}x^p = px^{p-1}$ holds for
+$p = 3/2$). What is the area under $\sqrt x$ from $0$ to $4$?
+\begin{solution}
+$A'(4) = \sqrt4 = 2$. Since $\frac{d}{dx}\frac23x^{3/2} = x^{1/2}$ and
+both vanish at $0$, $A(x) = \frac23x^{3/2}$ and $A(4) = \frac23\cdot 8 =
+\frac{16}{3} \approx 5.333$.
+\end{solution}
+\end{exercise}
 
 \end{document}
