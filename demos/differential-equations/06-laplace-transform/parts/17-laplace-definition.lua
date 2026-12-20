@@ -16,10 +16,14 @@ return function(scene)
   local F_group, randy = I.F_group, I.randy
   scene:add(I.laplace_word, I.transform_word, I.f_group, I.f_short, I.braces, I.right_arrow, F_group, randy)
   local lt_def = L.row({ '\\int_0^\\infty', 'f({t})', 'e^{-{s}{t}}', 'd{t}' }, { font_size = 48, display = true, buff = 0.08 })
-  lt_def:move_to(F_group[4], m.LEFT)
+  -- manim: at F(s)'s left; the taller integral goes under the mapsto arrow
+  -- (it covered the arrow's tip and the F) and the braces grow around it.
+  lt_def:next_to(F_group[3], m.DOWN, 0.1):align_to(F_group[4], m.LEFT)
+  local interior = m.VGroup(F_group[2], F_group[3], F_group[5], lt_def)
+  local new_braces = m.VGroup(m.Brace(interior, m.LEFT), m.Brace(interior, m.RIGHT))
   local q_marks = m.Tex('???', { color = m.YELLOW }):next_to(randy, m.UP, m.SMALL_BUFF)
   scene:play(m.FadeOut(F_group[4]), m.Write(lt_def), m.FadeIn(q_marks, { shift = 0.1 * m.UP }),
-    m.VGroup(F_group[1], F_group[2], F_group[3], F_group[5]):animate():shift(0.1 * m.UP))
+    m.Transform(F_group[1], new_braces))
   scene:play(m.Blink(randy))
   local rect = m.SurroundingRectangle(lt_def, { color = m.YELLOW, stroke_width = 2 })
   scene:play(m.Create(rect))
@@ -29,8 +33,14 @@ return function(scene)
   scene:play(m.Blink(randy))
   -- F(s) = ...
   local F_lhs = L.tex('F({s}) =', { font_size = 48 })
-  F_lhs:next_to(lt_def, m.LEFT, 0.15)
-  scene:play(m.FadeIn(F_lhs), s_vect:animate():next_to(F_lhs, m.UP, m.SMALL_BUFF))
+  -- manim: F(s) = takes lt_def's place and lt_def moves right (the braces
+  -- follow here, so neither runs into them).
+  F_lhs:move_to(lt_def, m.LEFT)
+  local lt_shift = m.RIGHT * (F_lhs:get_width() + 0.15)
+  local lt_after = lt_def:copy():shift(lt_shift)
+  local inner_after = m.VGroup(F_group[2], F_group[3], F_group[5], F_lhs, lt_after)
+  scene:play(m.FadeIn(F_lhs), lt_def:animate():shift(lt_shift), s_vect:animate():next_to(F_lhs, m.UP, m.SMALL_BUFF),
+    m.Transform(F_group[1], m.VGroup(m.Brace(inner_after, m.LEFT), m.Brace(inner_after, m.RIGHT))))
   scene:wait()
   -- Clear the board, two steps.
   scene:section('Two steps', { source = 452 })

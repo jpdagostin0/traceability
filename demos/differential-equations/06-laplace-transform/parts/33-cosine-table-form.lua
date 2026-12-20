@@ -54,6 +54,10 @@ return function(scene)
   local mobs = {}
   for i, t in ipairs(steps) do
     mobs[i] = L.tex(t, { display = true })
+    -- The first steps run past the zoomed-out frame's left edge (x = -8) in
+    -- MathJax's wider glyphs: shrink just those to fit.
+    local room = lower_arrow:get_left()[1] - m.MED_SMALL_BUFF - (-8 + 0.2)
+    if mobs[i]:get_width() > room then mobs[i]:set_width(room) end
     mobs[i]:next_to(lower_arrow, m.LEFT)
   end
   -- frame.animate.set_height(8.5, about_edge=DR)
