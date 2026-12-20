@@ -3,6 +3,11 @@
 % github.com/3b1b/videos). CC BY-NC-SA 4.0, see demos/LICENSE.
 % The scene (parts/) is a port of that video, rebuilt from its captions, and
 % narration.vtt is the video's captions retimed onto it.
+%
+% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}
+% where a section name repeats), so the reader scrolls it into view while the
+% scene plays that section. Figure times are scene seconds, checked against
+% real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
 \usepackage{amssymb}
@@ -14,119 +19,344 @@
 \begin{document}
 \maketitle
 
-\section{One variable at a time}\label{sec:idea}
-Picture standing on the graph of $f$ at the point $P$ above $(1, 1)$. If
-you step in the positive $x$ direction the ground may rise; if you step in
-the $y$ direction it may fall; in other directions it does something in between. A single
-derivative cannot describe all of that, but two well-chosen ones turn out
-to be enough, as long as the surface is smooth.
+\section{A surface and a question}\label{sec:question}
+\atsection{The graph of a two-variable function}
 
-The trick is the slicing of Chapter~1. Freeze $y$ at $1$ and look only at
-the function $x \mapsto f(x, 1)$. Its graph is the curve cut from the
-surface by the vertical plane $y = 1$, and it is an ordinary one-variable
-function, so it has an ordinary derivative.
+A function with two inputs and one output can be drawn as a surface: above
+each point $(x, y)$ of the input plane we place a point at height $f(x, y)$.
+The surface in the scene is such a graph, and the question of this chapter is
+what a derivative of it should mean. In one variable a derivative answers one
+question, how fast the output changes as the single input moves. With two
+inputs there is a whole circle of directions to move in, and the surface may
+rise in some of them and fall in others. The simplest way to start is to move
+one input at a time.
+
+\atsection{f(x, y) = x squared y + sin y}
+Throughout, the function is
+\begin{equation}\label{eq:video-f}
+  f(x, y) = x^2 y + \sin y,
+\end{equation}
+drawn over the square $-1.6 \le x, y \le 1.6$. It is an odd mixture on
+purpose: one term couples the two inputs, the other depends on $y$ alone, so
+the two partial derivatives below will look quite different from each other.
+
+\atsection{The partial derivative with respect to x}
+The first quantity we want is the \emph{partial derivative of $f$ with
+respect to $x$}, written $\partial f / \partial x$, evaluated at one
+particular input, $(-1, 1)$. The rounded $\partial$ in place of a $d$ is a
+reminder that $f$ has other inputs which are being held still while $x$
+moves.
 
 \begin{quote}
-\textbf{Definition.} The \emph{partial derivative of $f$ with respect to
-$x$} at $(a, b)$ is
-\begin{equation}\label{eq:fx}
+\textbf{Definition.} The partial derivatives of $f$ at $(a, b)$ are
+\begin{align}
   \frac{\partial f}{\partial x}(a, b)
-  = \lim_{h \to 0} \frac{f(a + h, b) - f(a, b)}{h},
-\end{equation}
-and the partial derivative with respect to $y$ is
-\begin{equation}\label{eq:fy}
+  &= \lim_{h \to 0} \frac{f(a + h, b) - f(a, b)}{h}, \label{eq:fx}\\
   \frac{\partial f}{\partial y}(a, b)
-  = \lim_{h \to 0} \frac{f(a, b + h) - f(a, b)}{h},
-\end{equation}
-whenever these limits exist. Other common notations are $f_x$ and $f_y$,
-or $\partial_x f$ and $\partial_y f$.
+  &= \lim_{h \to 0} \frac{f(a, b + h) - f(a, b)}{h}, \label{eq:fy}
+\end{align}
+whenever these limits exist. Other common notations are $f_x$ and $f_y$, or
+$\partial_x f$ and $\partial_y f$.
 \end{quote}
 
-Read \eqref{eq:fx} literally: only the first input is nudged. The
-$\partial$, a rounded $d$, is a reminder that the function has other inputs
-which are being held still.
+\atsection{Where (-1, 1) is}
+Before computing anything it helps to find the input on the picture. On the
+input plane, $(-1, 1)$ is one unit in the negative $x$ direction and one unit
+in the positive $y$ direction. Directly above it sits the point of the graph
+\begin{equation*}
+  P = \bigl(-1,\ 1,\ f(-1, 1)\bigr) = (-1,\ 1,\ 1 + \sin 1) \approx (-1,\ 1,\ 1.84).
+\end{equation*}
+Everything that follows is about how the surface behaves right around $P$.
+(The scene draws heights at half scale so that the corners of the graph,
+where $|f|$ reaches about $5$, stay in view. This halves every slope you see
+on screen; the numbers in the text are the true ones.)
 
-\section{Computing partial derivatives}\label{sec:compute}
-Because the frozen variable is a constant, every rule of one-variable
-calculus applies unchanged. For the saddle
-\begin{equation}\label{eq:saddle}
-  f(x, y) = 1 + \tfrac14 (x^2 - y^2),
+\section{Computing a partial derivative}\label{sec:compute}
+\atsection{Treat y as a constant}
+
+Reading \eqref{eq:fx} literally, only the first input is nudged, so for the
+purpose of this derivative $y$ is just a number. Look at
+\eqref{eq:video-f} with that in mind: $x^2$ is the only part that varies, the
+$y$ multiplying it is a constant coefficient, and $\sin y$ is a constant
+term, no different from $\sin 3$ or $7$.
+
+\atsection{Differentiate with respect to x}
+Every rule of one-variable calculus now applies unchanged. A constant times
+$x^2$ differentiates to the constant times $2x$, and a constant term
+differentiates to zero:
+\begin{equation}\label{eq:fx-formula}
+  \frac{\partial f}{\partial x}(x, y) = 2xy + 0 = 2xy.
 \end{equation}
-treating $y$ as a constant and differentiating in $x$ kills the $y^2$ term,
-and treating $x$ as a constant kills the $x^2$ term:
-\begin{equation}\label{eq:saddle-partials}
-  \frac{\partial f}{\partial x} = \frac{x}{2},
-  \qquad
-  \frac{\partial f}{\partial y} = -\frac{y}{2}.
-\end{equation}
-At $(1, 1)$ these are $\tfrac12$ and $-\tfrac12$.
 
-\textbf{A second example.} For $g(x, y) = e^{-x^2 + \cos 2y}$ the chain
-rule gives
-\begin{align*}
-  \frac{\partial g}{\partial x} &= e^{-x^2 + \cos 2y} \cdot (-2x), \\
-  \frac{\partial g}{\partial y} &= e^{-x^2 + \cos 2y} \cdot (-2 \sin 2y).
-\end{align*}
-At $(0.5, \pi/4)$ we have $\cos 2y = 0$, so $g = e^{-0.25} \approx 0.7788$,
-$\partial g / \partial x \approx -0.7788$ and
-$\partial g / \partial y \approx -1.5576$: from there the ground falls in
-both coordinate directions, twice as fast along $y$.
-
-\section{Partial derivatives on the graph}\label{sec:graph}
-The scene, a port of the video, works with
-\begin{equation}\label{eq:video-f}
-  f(x, y) = x^2 y + \sin y
-\end{equation}
-and the input $(-1, 1)$, above which the graph passes through
-$P = (-1, 1, 1 + \sin 1) \approx (-1, 1, 1.84)$. Heights are drawn at half
-scale so that the whole graph fits in the picture, which halves every slope
-you see on screen; the numbers below are the true ones.
-
-\textbf{Holding $y$ fixed.} With $y$ treated as a constant, $x^2 y$ is a
-constant times $x^2$ and $\sin y$ is a constant, so
-$\partial f / \partial x = 2xy + 0$, which is $2(-1)(1) = -2$ at $(-1, 1)$.
-On the graph, freezing $y = 1$ means slicing it with the vertical plane
-$y = 1$. The slice is the red curve $z = f(x, 1) = x^2 + \sin 1$, a
-parabola, and its slope at $x = -1$ is $2x = -2$. A nudge $\partial x$ in
-the input causes a change $\partial f$ in the height; as the nudge shrinks,
-the rise over run $\partial f / \partial x$ becomes the slope of the tangent
-line (Figure~\ref{fig:fx}).
+\atsection{Evaluate at (-1, 1)}
+\textbf{Worked example.} At the chosen input,
+\begin{equation*}
+  \frac{\partial f}{\partial x}(-1, 1) = 2 \cdot (-1) \cdot 1 = -2.
+\end{equation*}
+The sign is easy to get wrong in the middle of a computation, and it is
+worth checking against intuition: a negative value says that a small step in
+the positive $x$ direction from $(-1, 1)$ lowers the output, by about twice
+the length of the step.
 
 \begin{figure}
   \centering
-  \pview[time=205, width=0.8]
-  \caption{The slice $y = 1$, seen head-on, and its tangent line at $P$:
-    $\partial f / \partial x (-1, 1) = -2$.}
+  \pview[time=96, width=0.8]
+  \caption{The computation of $\partial f / \partial x$: the two copies of
+    $y$ in $f(x, y) = x^2 y + \sin y$ are boxed as constants, giving
+    $2xy + 0 = 2(-1)(1) = -2$ at $(-1, 1)$.}
+  \label{fig:fx-algebra}
+\end{figure}
+
+\section{What the number means on the graph}\label{sec:graph}
+\atsection{What it means for the graph}
+
+The value $-2$ came from symbols. What does it say about the surface? Think
+of $\partial x$ as a small nudge to the input in the $x$ direction and
+$\partial f$ as the nudge it causes in the output; the partial derivative is
+their ratio when the nudges are tiny. To see that ratio we need a picture in
+which only $x$ varies.
+
+\atsection{A plane of constant y}
+Holding $y$ fixed has a direct geometric meaning. All the inputs with $y = 1$
+form a line in the input plane, and above that line stands a vertical plane,
+perpendicular to the $y$-axis. Restricting attention to $y = 1$ is the same
+as looking only at the part of the graph that lies in this plane.
+
+\atsection{Sliding the plane}
+Any other value of $y$ gives another such plane, parallel to the first. You
+can picture sliding it back and forth along the $y$-axis: each position is
+one frozen value of $y$, and the general formula \eqref{eq:fx-formula}
+describes all of them at once. Our point fixes the plane at $y = 1$.
+
+\atsection{The curve where y = 1}
+The plane cuts the surface along a curve, drawn in red: the set of points of
+the graph whose $y$-coordinate is $1$. Its height above $x$ is
+\begin{equation}\label{eq:slice-y}
+  z = f(x, 1) = x^2 + \sin 1,
+\end{equation}
+an ordinary parabola, shifted up by the constant $\sin 1 \approx 0.84$.
+Freezing an input has turned a function of two variables into a function of
+one, and its graph is this slice.
+
+\begin{figure}
+  \centering
+  \pview[time=152, width=0.8]
+  \caption{The vertical plane $y = 1$ cuts the graph along the red curve
+    $z = x^2 + \sin 1$, the set of points of the graph with $y = 1$.}
+  \label{fig:slice-y}
+\end{figure}
+
+\atsection{The partial derivative as a slope}
+Now one-variable calculus takes over. The question ``how does $f$ change as
+we move in the $x$ direction from $P$'' is the question ``what is the slope
+of the red curve at $P$''. Turning the view so that we look at the plane
+$y = 1$ head-on, the slice becomes a familiar picture: a curve in a plane,
+with a tangent line at one point.
+
+\atsection{A small step in x}
+Make it concrete. Start at $P$ and step a distance $\partial x$ to the right
+(the white segment); the graph above the new input is higher or lower by
+$\partial f$ (the yellow segment). The line through the two points of the
+curve, the green secant, has slope $\partial f / \partial x$. The scene
+starts with a deliberately large step so that the segments can be seen.
+
+\atsection{Rise over run}
+\textbf{Worked example.} With a step of length $h$ from $x = -1$ along the
+parabola \eqref{eq:slice-y},
+\begin{equation*}
+  \frac{\partial f}{\partial x} \approx
+  \frac{f(-1 + h, 1) - f(-1, 1)}{h}
+  = \frac{(-1 + h)^2 - 1}{h} = -2 + h.
+\end{equation*}
+The scene's first step is $h = 0.9$, giving a secant slope of $-1.1$; it
+then shrinks the step to $h = 0.25$, where the slope is $-1.75$. As $h \to 0$
+the secant turns into the tangent line and the ratio tends to $-2$, exactly
+the value of the limit \eqref{eq:fx}.
+
+\begin{figure}
+  \centering
+  \pview[time=200, width=0.8]
+  \caption{The slice $y = 1$ seen head-on, with the step $\partial x$, the
+    rise $\partial f$ and the blue tangent line at $P$: its slope is
+    $\partial f / \partial x(-1, 1) = -2$.}
   \label{fig:fx}
 \end{figure}
 
-\textbf{Holding $x$ fixed.} Now $x^2$ is the constant: the derivative of a
-constant times $y$ is that constant, and $\sin y$ gives $\cos y$, so
-$\partial f / \partial y = x^2 + \cos y$, which is $1 + \cos 1 \approx 1.54$
-at $(-1, 1)$. The plane $x = -1$ cuts the graph in $z = f(-1, y) = y + \sin
-y$, whose slope $1 + \cos y$ at $y = 1$ is the same number: a little more
-than one (Figure~\ref{fig:fy}).
+\atsection{A slope of about -2}
+The tangent line in the picture does fall about two units for every unit it
+moves to the right (on the half-scale drawing, about one). The algebra and
+the geometry agree, which is the whole point: the symbol
+$\partial f / \partial x$ is the slope of a slice.
+
+\begin{exercise}
+Without computing a limit, explain why $\partial f / \partial x(0, 1) = 0$
+for the function \eqref{eq:video-f}, and describe what the red curve
+\eqref{eq:slice-y} looks like at $x = 0$. At which inputs $(x, y)$ is
+$\partial f / \partial x$ positive?
+\begin{hint}
+Use \eqref{eq:fx-formula}, $\partial f / \partial x = 2xy$, and think of the
+parabola $x^2 + \sin 1$.
+\end{hint}
+\begin{solution}
+$2xy = 0$ at $x = 0$: the parabola $z = x^2 + \sin 1$ has its lowest point
+there, so its tangent is horizontal. In general $2xy > 0$ exactly when $x$
+and $y$ have the same sign, i.e.\ in the first and third quadrants of the
+input plane.
+\end{solution}
+\end{exercise}
+
+\section{The other partial derivative}\label{sec:fy}
+\atsection{Now the partial derivative in y}
+
+The same story with the roles of the inputs swapped gives
+$\partial f / \partial y$: freeze $x$, move $y$. The slice of constant $y$ is
+put away and the graph turned back to its usual view.
+
+\atsection{A plane of constant x}
+This time the slicing plane is perpendicular to the $x$-axis. The one that
+matters passes through $x = -1$, the first coordinate of our point, and
+contains every point of the graph whose input has $x = -1$.
+
+\atsection{The curve where x = -1}
+Its intersection with the surface is again drawn in red, now the curve
+\begin{equation}\label{eq:slice-x}
+  z = f(-1, y) = (-1)^2 y + \sin y = y + \sin y .
+\end{equation}
+It is a straight line $z = y$ with a sine wave added, so it climbs steadily
+with small wiggles. In this direction the surface is not symmetric at all.
+
+\atsection{Its slope at the point}
+The partial derivative with respect to $y$ is the slope of this curve at
+$P$, drawn as the blue tangent line. From the picture it rises a little more
+steeply than one-to-one.
 
 \begin{figure}
   \centering
-  \pview[time=331, width=0.8]
-  \caption{The slice $x = -1$ and its tangent line:
-    $\partial f / \partial y (-1, 1) = 1 + \cos 1 \approx 1.54$.}
+  \pview[time=263, width=0.8]
+  \caption{The plane $x = -1$ cuts the graph along the red curve
+    $z = y + \sin y$; the blue line is its tangent at $P$, with slope
+    $\partial f / \partial y(-1, 1)$.}
+  \label{fig:slice-x}
+\end{figure}
+
+\atsection{Computing the partial derivative in y}
+Now compute it, to see whether the picture is right.
+
+\atsection{Treat x as a constant}
+In $x^2 y$ the factor $x^2$ is now a constant coefficient and $y$ is the
+variable; in $\sin y$ the variable is $y$ too, so that term no longer
+vanishes.
+
+\atsection{Differentiate with respect to y}
+The derivative of a constant times $y$ is the constant, and the derivative
+of $\sin y$ is $\cos y$:
+\begin{equation}\label{eq:fy-formula}
+  \frac{\partial f}{\partial y}(x, y) = x^2 + \cos y .
+\end{equation}
+
+\at{304}
+\textbf{Worked example.} At $(-1, 1)$,
+\begin{equation*}
+  \frac{\partial f}{\partial y}(-1, 1) = (-1)^2 + \cos 1 = 1 + \cos 1 .
+\end{equation*}
+
+\atsection{One plus something positive}
+One radian is less than $\pi/2$, so $\cos 1$ is positive; numerically
+$\cos 1 \approx 0.54$ and the partial derivative is about $1.54$. Even
+without a calculator the structure of the answer, one plus a positive
+number, already predicts what we should see.
+
+\begin{figure}
+  \centering
+  \pview[time=323, width=0.8]
+  \caption{The computation of $\partial f / \partial y$ with $x^2$ boxed as a
+    constant: $x^2 + \cos y = (-1)^2 + \cos 1 = 1 + \cos 1 \approx 1.54$.}
+  \label{fig:fy-algebra}
+\end{figure}
+
+\atsection{A slope a bit more than one}
+And that is what the tangent line shows: a slope slightly steeper than one.
+It also matches the slice \eqref{eq:slice-x}: differentiating $y + \sin y$
+directly gives $1 + \cos y$, the same expression, as it must, since the
+slice \emph{is} the function with $x$ frozen.
+
+\pgproblem{partials-formula}
+
+\section{Beyond graphs}\label{sec:beyond}
+\atsection{The slope of a slice}
+
+``The partial derivative is the slope of a slice of the graph'' is the
+standard way to picture these numbers, and for a function with two inputs
+and one output it is a good one: the graph is a surface we can draw, and
+each slice is a curve whose slope we can see.
+
+\atsection{When there is no graph}
+Many functions have no such picture. A function whose output is a vector
+(a later chapter treats those) has no single height to draw, and a function
+of a hundred inputs has a graph in a hundred and one dimensions. Partial
+derivatives make perfect sense for both; it is only the slicing picture that
+fails. So it is worth separating the idea from the picture.
+
+\atsection{A tiny step in y}
+The idea is the one behind \eqref{eq:fx} and \eqref{eq:fy}: take a tiny
+step $\partial y$ in one input, measure the change $\partial f$ it causes in
+the output, and look at the ratio as the step shrinks. On the graph this is
+once more a rise over a run along the slice $x = -1$.
+
+\textbf{Worked example.} For a step $h$ in $y$ from $(-1, 1)$,
+\begin{equation*}
+  \frac{f(-1, 1 + h) - f(-1, 1)}{h} = \frac{h + \sin(1 + h) - \sin 1}{h}.
+\end{equation*}
+The scene again starts at $h = 0.9$, where the ratio is about $1.12$, and
+shrinks the step to $h = 0.25$, where it is about $1.43$; at $h = 0.01$ it is
+already $1.536$, closing in on $1 + \cos 1 \approx 1.540$.
+
+\begin{figure}
+  \centering
+  \pview[time=388, width=0.8]
+  \caption{The slice $x = -1$ seen head-on with a step $\partial y$ and the
+    rise $\partial f$ it causes; as the step shrinks, rise over run
+    approaches the slope of the tangent, about $1.54$.}
   \label{fig:fy}
 \end{figure}
 
-Slopes of slices need a graph, and so a function with two inputs and one
-output. The idea behind them does not: a tiny step in one input, the change
-it causes in the output, and the ratio of the two as the step shrinks. That
-ratio still makes sense for functions with a hundred inputs or with vector
-outputs, where there is no graph to look at.
+\atsection{One way to read the ratio}
+The ratio $\partial f / \partial y$ (change in output over the small change
+in input that caused it) is the real definition; the slope of the tangent
+line is one way, among several, to look at it. Later chapters read the same
+ratio through vector fields and through transformations of the plane.
 
-\section{The tangent plane}\label{sec:plane}
-The two tangent lines at a point of the graph both pass through it and point in
-different directions, so together they determine a plane. Direction vectors
-for them are $(1, 0, f_x)$ and $(0, 1, f_y)$: one step in $x$ raises the
-height by $f_x$, one step in $y$ by $f_y$. The plane containing both is the
-graph of a linear function.
+\pgproblem{partial-from-definition}
+
+\atsection{Graphs are useful, not the only way}
+Graphs are a fine tool for functions from the plane to the line, and much of
+this book uses them. But it pays not to become too attached to them: the
+habits of thought that carry over to higher dimensions are ``hold the other
+inputs still'' and ``nudge one input, watch the output'', not ``look at the
+slope''.
+
+\begin{exercise}
+Let $g(x, y, z) = x y^2 z^3$, a function of three inputs with no drawable
+graph. Compute $\partial g / \partial y$ at $(1, 2, -1)$ and say in words
+what the number means.
+\begin{hint}
+Treat $x$ and $z$ as constants.
+\end{hint}
+\begin{solution}
+$\partial g / \partial y = 2 x y z^3$, which is $2 \cdot 1 \cdot 2 \cdot
+(-1) = -4$ at $(1, 2, -1)$. A small step $\partial y$ from that input, with
+$x$ and $z$ held still, changes the output by about $-4\,\partial y$.
+\end{solution}
+\end{exercise}
+
+\section{Going further: the tangent plane}\label{sec:plane}
+\atsection{See you next video}
+
+The two tangent lines at $P$, one in each slicing plane, both pass through
+$P$ and point in different directions, so together they determine a plane.
+Direction vectors for them are $(1, 0, f_x)$ and $(0, 1, f_y)$: one step in
+$x$ raises the height by $f_x$, one step in $y$ by $f_y$. The plane
+containing both is the graph of a linear function.
 
 \begin{quote}
 \textbf{Definition.} If $f$ has continuous partial derivatives near
@@ -138,39 +368,40 @@ The right side, viewed as a function $L(x, y)$, is the \emph{linear
 approximation} of $f$ at $(a, b)$.
 \end{quote}
 
-For the saddle at $(1, 1)$ the tangent plane is
-\begin{equation}\label{eq:saddle-plane}
-  z = 1 + \tfrac12 (x - 1) - \tfrac12 (y - 1),
-\end{equation}
-which contains both of its tangent lines.
+For the chapter's function at $(-1, 1)$ the tangent plane is
+\begin{equation*}
+  z \approx 1.84 - 2\,(x + 1) + 1.54\,(y - 1).
+\end{equation*}
 
+\textbf{Worked example.} For the saddle
+$s(x, y) = 1 + \tfrac14 (x^2 - y^2)$ the partial derivatives are
+$s_x = x/2$ and $s_y = -y/2$, so at $(1, 1)$ the tangent plane is
+\begin{equation}\label{eq:saddle-plane}
+  z = 1 + \tfrac12 (x - 1) - \tfrac12 (y - 1).
+\end{equation}
 How good is the approximation? Here we can compute the error exactly.
 Writing $x = 1 + u$ and $y = 1 + v$,
 \begin{equation*}
-  f(1 + u, 1 + v) = 1 + \tfrac14\bigl(2u + u^2 - 2v - v^2\bigr)
-  = \underbrace{1 + \tfrac12 u - \tfrac12 v}_{L} + \tfrac14 (u^2 - v^2).
+  s(1 + u, 1 + v) = \underbrace{1 + \tfrac12 u - \tfrac12 v}_{L}
+  + \tfrac14 (u^2 - v^2).
 \end{equation*}
-The error $\tfrac14(u^2 - v^2)$ is quadratic in the step: halve the
-distance to $P$ and the error shrinks by a factor of four. At $(1.2, 1.1)$,
-for instance, $f = 1.0575$ and $L = 1.05$, an error of $0.0075$. This is
-the precise sense in which the surface ``looks flat'' close to $P$, and it
-is what you would see zooming in on $P$: the surface hugs the plane,
-separating from it only far away. Notice also that the error vanishes when $u^2 = v^2$, so
-the saddle actually crosses its tangent plane along two lines through
-$P$, a feature no hill top or valley floor has.
+The error $\tfrac14(u^2 - v^2)$ is quadratic in the step: halve the distance
+to the point and the error shrinks by a factor of four. At $(1.2, 1.1)$, for
+instance, $s = 1.0575$ and $L = 1.05$, an error of $0.0075$. This is the
+precise sense in which a smooth surface ``looks flat'' close up. The error
+vanishes when $u^2 = v^2$, so the saddle actually crosses its tangent plane
+along two lines, something no hill top or valley floor does.
 
 A caution: the mere existence of $f_x$ and $f_y$ at a point does not
 guarantee a tangent plane, since they only look along two lines. The
 function equal to $1$ on the coordinate axes and $0$ elsewhere has both
-partial derivatives equal to $0$ at the origin, yet its graph is torn
-there. Requiring the partial derivatives to be continuous, as in the
-definition, rules such examples out; such functions are called
-\emph{differentiable}, and all functions in these chapters are.
+partial derivatives equal to $0$ at the origin, yet its graph is torn there.
+Requiring the partial derivatives to be continuous, as in the definition,
+rules such examples out; such functions are called \emph{differentiable},
+and all functions in these chapters are.
 
-\section*{Exercises}
-\pgproblem{partials-formula}
 \pgproblem{tangent-plane}
+
 \pgproblem{saddle-flat}
-\pgproblem{partial-from-definition}
 
 \end{document}
