@@ -29,12 +29,16 @@ for _, part in ipairs({
   '15-show-dot-product-changing', '16-show-dot-product-changing-away-from-zero', '17-orthonormal-words',
   '18-show-some-orthonormal-transformations', '19-solving-a-system-with-orthonormal-matrix',
   '20-transition-to-parallelogram-idea', '21-transforming-areas-y-coord', '22-transforming-areas-x-coord',
-  '28-transforming-areas-y-transform', '29-transforming-areas-x-transform',
+  '23-three-d-dot-vector-with-k-hat', '24-input-parallelepiped-angled-view',
+  '25-input-parallelepiped-top-view-to-side-view', '26-three-d-coordinates-as-volumes',
+  '27-transforming-areas-y-transform', '28-transforming-areas-x-transform', '29-write-cramers-rule',
+  '30-cramers-x-evaluation', '31-cramers-y-evaluation', '32-introduce-3d-system', '33-transform-parallelepiped',
+  '34-are-you-pausing-and-pondering', '35-think-it-through-yourself',
 }) do
   require('parts.' .. part)(scene, ctx)
 end
 
 -- The narration ends at 11:48 ("...walk you through the same reasoning again.").
-scene:sync(88)
+scene:sync(708)
 
 scene:install()
