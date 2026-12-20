@@ -425,3 +425,54 @@ Do not think of the exponential part as being a solution in and of itself.
 
 16:37.800 --> 16:42.380
 Think of it as something that acts on an initial condition in order to give a solution.
+
+16:46.440 --> 16:54.116
+You see, up in the two-dimensional case, when we have a changing vector whose rate of change is constrained to be some matrix times itself,
+
+16:54.116 --> 17:03.615
+what the solution looks like is also an exponential term acting on a given initial condition, but the exponential part in that case will produce a matrix that changes with
+
+17:03.615 --> 17:06.100
+time, and the initial condition is a vector.
+
+17:06.900 --> 17:13.940
+In fact, you should think of the definition of matrix exponentiation as being heavily motivated by making sure that this fact is true.
+
+17:14.920 --> 17:24.694
+For example, if we look back at the system that popped up with Romeo and Juliet, the claim now is that solutions look like e raised to this 0, negative 1,
+
+17:24.694 --> 17:28.820
+1, 0 matrix all times time multiplied by some initial condition.
+
+17:29.560 --> 17:34.580
+But we've already seen the solution in this case, we know it looks like a rotation matrix times the initial condition.
+
+17:35.260 --> 17:42.680
+So let's take a moment to roll up our sleeves and compute the exponential term using the definition that I mentioned at the start, and see if it lines up.
+
+17:43.260 --> 17:52.080
+Remember, writing e to the power of a matrix is a shorthand, a shorthand for plugging it in to this long infinite polynomial, the Taylor series for e to the x.
+
+17:53.100 --> 17:59.480
+I know it might seem pretty complicated to do this, but trust me, it's very satisfying how this particular one turns out.
+
+18:00.180 --> 18:08.020
+If you actually sit down and you compute successive powers of this matrix, what you'd notice is that they fall into a cycling pattern every four iterations.
+
+18:27.280 --> 18:30.940
+This should make sense given that we know it's a 90 degree rotation matrix.
+
+18:31.620 --> 18:39.815
+So when you add together all infinitely many matrices term by term, each term in the result looks like a polynomial in t with some nice cycling
+
+18:39.815 --> 18:44.400
+pattern in its coefficients, all of them scaled by the relevant factorial term.
+
+18:45.760 --> 18:53.793
+Those of you who are savvy with Taylor series might be able to recognize that each one of these components is the Taylor series for either sine or cosine,
+
+18:53.793 --> 18:57.340
+though in that top right corner's case it's actually negative sine.
+
+18:58.680 --> 19:03.380
+So what we get from the computation is exactly the rotation matrix we had from before.

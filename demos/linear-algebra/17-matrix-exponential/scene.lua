@@ -24,10 +24,11 @@ for _, part in ipairs({
   '16-read-columns-of-rotation-matrix', '17-more-general-system', '18-from-2d-to-1d',
   '19-schroedingers-equation-intro', '20-one-dimensional-case', '21-graph-of-exponential',
   '22-compound-interest-population-and-epidemic', '23-simple-derivative-of-exp', '24-many-solutions',
+  '25-solutions-to-matrix-equation', '26-exp-rot-matrix-computation',
 }) do
   require('parts.' .. part)(scene)
 end
 
-scene:sync(1006)
+scene:sync(1147)
 
 scene:install()
