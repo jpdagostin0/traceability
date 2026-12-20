@@ -163,7 +163,10 @@ return function(scene)
   e[17], e[18] = bar, denom
   local expression = m.VGroup(numer, bar, denom)
   expression:set_width(m.VGroup(lhs, rhs):get_width())
-  expression:next_to(lhs, m.DOWN, m.LARGE_BUFF, m.LEFT)
+  -- Below the taller of the two sides (manim's display-size lhs was as tall
+  -- as rhs; here rhs reaches lower and its dt sat on the expansion).
+  expression:next_to(m.VGroup(lhs, rhs), m.DOWN, m.LARGE_BUFF)
+  expression:align_to(lhs, m.LEFT)
   local terms = { m.VGroup(e[1], e[2]), m.VGroup(e[3], e[4]), m.VGroup(e[5], e[6], e[7], e[8], e[9]),
     m.VGroup(e[10], e[11], e[12], e[13], e[14]), m.VGroup(e[15], e[16]), m.VGroup(e[17]), m.VGroup(e[18]) }
   for _, term in ipairs(terms) do
