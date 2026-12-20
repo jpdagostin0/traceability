@@ -368,7 +368,7 @@ end
 
 local function arrow_leaf(a, b, vc, color, width, opacity)
   local len = sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2)
-  if len < 1e-9 then return nil end
+  if len < (vc.min_length or 1e-9) or opacity <= 0 then return nil end
   local tip = vc.tip_length or 0.35
   local ratio = vc.max_tip_length_to_length_ratio or 0.35
   -- manim thins short vectors (max_stroke_width_to_length_ratio 5).
@@ -379,8 +379,8 @@ local function arrow_leaf(a, b, vc, color, width, opacity)
   })
 end
 
-local function circle_leaf(cx, cy, r, color, width, opacity)
-  if r < 1e-4 then return nil end
+local function circle_leaf(cx, cy, r, color, width, opacity, min_r)
+  if r < (min_r or 1e-4) or opacity <= 0 or width <= 0 then return nil end
   local n = max(12, min(96, floor(r * 64)))
   local pts = {}
   for k = 0, n - 1 do
@@ -403,7 +403,8 @@ end
 --- frequency, chained tip to tail from `center` (the scene's center_point;
 --- a point or a function of nothing). `opts.freqs`, `opts.coefficients`
 --- (complex `{ re, im }` or real numbers) default to `get_freqs()` /
---- `get_coefficients()`. Each vector is a mobject of its own: set its
+--- `get_coefficients()`. `vector_config.min_length` skips shorter vectors
+--- and circles (too small to see). Each vector is a mobject of its own: set its
 --- stroke (`set_stroke`, `set_opacity`, Transform, FadeOut) like any other.
 --- The group has `freqs`, `get_coefficients()`, `set_coefficients(list)`,
 --- `morph_to(list, opts)` (an animation), `set_center(p)`, `get_end()`
@@ -547,7 +548,7 @@ function FC:get_circle(vectors, i, opts)
       x0, y0 = p[1], p[2]
     end
     local col, w, o = style_of(c, s)
-    return built_group(circle_leaf(x0, y0, r, col, w, o))
+    return built_group(circle_leaf(x0, y0, r, col, w, o, vectors.vector_config.min_length))
   end
   c.index = i
   return c
@@ -607,13 +608,16 @@ function FC:get_drawn_path(vectors, opts)
   p.builder = function(s)
     local t = now(fc.scene)
     local cs, key = vectors.coefs:at(t)
+    -- While the vectors morph (transition_to_alt_path) the path stays.
+    if key.morph and key.t1 and t < key.t1 then cs = key.v0 end
     local center = vectors.center_keyed:at(t)
     local pts
-    if key == cache.key and not key.t1 and cache.cx == center[1] and cache.cy == center[2] then
+    if cache.cs == cs and cache.center == center then
       pts = cache.pts
     else
       pts = sum_path(vectors, cs, center, samples)
-      if not key.t1 or t >= key.t1 then cache = { key = key, pts = pts, cx = center[1], cy = center[2] } end
+      local ramping = key.t1 and t < key.t1 and not key.morph
+      if not ramping then cache = { cs = cs, pts = pts, center = center } end
     end
     local alpha = (fc.vector_clock:get_value(t) - (opts.lag or 0)) % 1
     local col, w, o = style_of(p, s)
