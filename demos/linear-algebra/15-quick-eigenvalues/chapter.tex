@@ -3,6 +3,10 @@
 % github.com/3b1b/videos). The scene (parts/) is a port of that file's
 % scenes in the video's order, and narration.vtt is the video's captions
 % retimed onto it. CC BY-NC-SA 4.0, see demos/LICENSE.
+%
+% Each passage starts with \atsection{<timeline section>}, so the reader
+% scrolls it into view while the scene plays that section. Figure times are
+% scene seconds, checked on real-GPU frames.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -13,111 +17,540 @@
 \begin{document}
 \maketitle
 
-\section{Two facts read off the matrix}\label{sec:facts}
-Let $A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$ have eigenvalues
-$\lambda_1$ and $\lambda_2$, real or complex. Two of their combinations are
-visible in $A$ without any solving.
+\atsection{This video assumes you know eigenvalues}
+This chapter is a short coda to the previous one. It assumes you already know
+what eigenvectors and eigenvalues are, and it offers a faster way to find the
+eigenvalues of a $2 \times 2$ matrix, fast enough to do while looking at the
+matrix.
 
-\paragraph{Fact 1 (the trace).} The sum of the eigenvalues equals the sum of
-the diagonal entries: $\lambda_1 + \lambda_2 = a + d$. Equivalently, the
-\emph{mean} of the eigenvalues is the mean of the diagonal,
+\atsection{The introduction to eigenvalues}
+If the words are new, read the chapter on eigenvectors and eigenvalues first;
+everything below builds on it.
+
+\atsection{Examples start at 4:53}
+The worked examples of the trick come in Section~\ref{sec:examples}.
+
+\atsection{The goal is rediscovery}
+Skipping ahead to them is possible, but the trick is more memorable, and the
+facts behind it more useful, if you try to find it yourself from the three
+facts below before reading the formula.
+
+\section{Review: where eigenvalues come from}\label{sec:review}
+\atsection{An eigenvector is only scaled}
+
+A nonzero vector $\mathbf{v}$ is an \emph{eigenvector} of a transformation
+$A$ if $A$ only scales it, and the scale factor $\lambda$ is the
+corresponding \emph{eigenvalue}:
+\begin{equation}\label{eq:def}
+  A\mathbf{v} = \lambda\mathbf{v}.
+\end{equation}
+
+\atsection{Rearranging the eigenvalue equation}
+Writing the right side as $(\lambda I)\mathbf{v}$ and subtracting gives
+$(A - \lambda I)\mathbf{v} = \mathbf{0}$.
+
+\atsection{A minus lambda I sends v to zero}
+So if $\lambda$ is an eigenvalue, the modified matrix $A - \lambda I$ sends a
+nonzero vector, the eigenvector, to the zero vector.
+
+\atsection{So the determinant is zero}
+A matrix that sends a nonzero vector to zero cannot be invertible, so
+\begin{equation}\label{eq:det}
+  \det(A - \lambda I) = 0.
+\end{equation}
+
+\atsection{A minus lambda I squishes space}
+Geometrically, $A - \lambda I$ squashes the plane onto a line (or a point).
+For the matrix $\begin{bmatrix} 3 & 1 \\ 0 & 2 \end{bmatrix}$ of the previous
+chapter and $\lambda = 2$, for example, $A - 2I = \begin{bmatrix} 1 & 1 \\ 0 &
+0 \end{bmatrix}$ has determinant $0$.
+
+\section{The usual computation}\label{sec:usual}
+\atsection{The usual computation}
+
+The method most courses teach is to subtract an unknown $\lambda$ from the
+diagonal and set the determinant equal to zero. Take
+\begin{equation}\label{eq:B}
+  B = \begin{bmatrix} 3 & 1 \\ 4 & 1 \end{bmatrix}.
+\end{equation}
+
+\atsection{The characteristic polynomial}
+Expanding the determinant takes a few lines of algebra:
+\[
+  \det\begin{bmatrix} 3 - \lambda & 1 \\ 4 & 1 - \lambda \end{bmatrix}
+  = (3 - \lambda)(1 - \lambda) - 4
+  = \lambda^2 - 4\lambda + 3 - 4
+  = \lambda^2 - 4\lambda - 1.
+\]
+This quadratic is the \emph{characteristic polynomial} of $B$, and the
+eigenvalues are its roots.
+
+\begin{figure}
+  \centering
+  \pview[time=98, width=0.8]
+  \caption{The usual route for the matrix with rows $(3, 1)$ and $(4, 1)$:
+    expand $\det(B - \lambda I)$ to the characteristic polynomial $\lambda^2 -
+    4\lambda - 1$ and set it to zero; the eigenvalues are its roots.}
+  \label{fig:usual}
+\end{figure}
+
+\atsection{The quadratic formula}
+Then comes the quadratic formula, with its own round of simplification:
+\[
+  \lambda = \frac{4 \pm \sqrt{4^2 - 4(1)(-1)}}{2}
+  = \frac{4 \pm \sqrt{20}}{2} = 2 \pm \sqrt5.
+\]
+
+\atsection{A much more direct way}
+None of this is hard, but for $2 \times 2$ matrices every step after looking
+at the matrix can be skipped.
+
+\section{Three facts}\label{sec:facts}
+\atsection{Three facts for a quick trick}
+
+Three facts are all it takes, and each is worth knowing on its own.
+
+\atsection{Fact 1: the trace is the sum of the eigenvalues}
+\paragraph{Fact 1.} The \emph{trace} of a matrix, the sum of its diagonal
+entries, equals the sum of its eigenvalues. For $A = \begin{bmatrix} a & b \\
+c & d \end{bmatrix}$ with eigenvalues $\lambda_1$, $\lambda_2$,
+\[
+  a + d = \lambda_1 + \lambda_2.
+\]
+
+\atsection{The mean of the eigenvalues}
+For the trick it is better to divide by two.
+
+\atsection{The means match}
+The mean of the eigenvalues is the mean of the diagonal entries:
 \begin{equation}\label{eq:mean}
   m = \frac{a + d}{2} = \frac{\lambda_1 + \lambda_2}{2}.
 \end{equation}
 
-\paragraph{Fact 2 (the determinant).} The product of the eigenvalues is the
-determinant: $\lambda_1\lambda_2 = ad - bc =: p$.
+\pgproblem{triangular-fact1}
 
-Both come from comparing coefficients. The characteristic polynomial is
-\begin{equation}\label{eq:char}
-  \begin{aligned}
-  \det(A - \lambda I) &= (a - \lambda)(d - \lambda) - bc \\
-  &= \lambda^2 - (a + d)\lambda + (ad - bc),
-  \end{aligned}
+\atsection{Fact 2: the determinant is the product}
+\paragraph{Fact 2.} The determinant, $ad - bc$, equals the product of the
+eigenvalues:
+\begin{equation}\label{eq:prod}
+  p = ad - bc = \lambda_1\lambda_2.
 \end{equation}
-and a monic quadratic with roots $\lambda_1, \lambda_2$ is
-$(\lambda - \lambda_1)(\lambda - \lambda_2) = \lambda^2 - (\lambda_1 +
-\lambda_2)\lambda + \lambda_1\lambda_2$. Matching the two expressions gives
-both facts at once. Fact 2 also has a geometric reading: in an eigenbasis the
-transformation scales one direction by $\lambda_1$ and the other by
-$\lambda_2$, so areas scale by $\lambda_1\lambda_2$, which is what the
-determinant measures.
 
-For the running example
+\atsection{Eigenvalues stretch, determinants scale area}
+This one has a picture behind it. When a matrix has two independent
+eigenvectors, it stretches the plane by $\lambda_1$ along one and by
+$\lambda_2$ along the other, so a parallelogram spanned by the two
+eigenvectors has its area multiplied by $\lambda_1\lambda_2$. The determinant
+is, by definition, that area factor. The scene shows it for $\begin{bmatrix} 2
+& 2 \\ 1 & 2 \end{bmatrix}$, whose eigenvalues are $2 \pm \sqrt2$ and whose
+determinant is $4 - 2 = 2 = (2 + \sqrt2)(2 - \sqrt2)$.
+
+\atsection{Mean m and product p}
+Both numbers can be read off the matrix with almost no writing: $m$ is the
+average of the two diagonal entries, $p$ is the determinant.
+
+\atsection{Example: the mean is 7}
+\textbf{Worked example.} For
 \begin{equation}\label{eq:A}
   A = \begin{bmatrix} 8 & 4 \\ 2 & 6 \end{bmatrix},
-  \qquad m = \frac{8 + 6}{2} = 7, \qquad p = 8\cdot 6 - 4 \cdot 2 = 40.
 \end{equation}
-
-\section{From mean and product to the eigenvalues}\label{sec:from}
-Knowing the mean, write the two eigenvalues as equally far from it on either
-side: $\lambda_1 = m - d$ and $\lambda_2 = m + d$ for some distance $d$ (not to be confused
-with the matrix entry; we will not need the entry again). Then the product
-is a difference of squares:
-\begin{equation}\label{eq:dos}
-  p = \lambda_1\lambda_2 = (m - d)(m + d) = m^2 - d^2,
-  \qquad\text{so}\qquad d^2 = m^2 - p.
-\end{equation}
-In the example $d^2 = 49 - 40 = 9$, $d = 3$, and the eigenvalues are $7 - 3
-= 4$ and $7 + 3 = 10$ (Figure~\ref{fig:line}).
+the mean of the eigenvalues is the mean of $8$ and $6$, so $m = 7$.
 
 \begin{figure}
   \centering
-  \pview[time=243, width=0.85]
-  \caption{The eigenvalues sit symmetrically about their mean $m = 7$, at
-    distance $d = 3$ on each side.}
+  \pview[time=178, width=0.8]
+  \caption{Facts 1 and 2: half the trace is the mean $m$ of the eigenvalues,
+    the determinant is their product $p$. For the matrix with rows $(8, 4)$ and
+    $(2, 6)$, $m = 7$.}
+  \label{fig:facts}
+\end{figure}
+
+\atsection{Example: the product is 40}
+The determinant is $8 \cdot 6 - 4 \cdot 2 = 48 - 8 = 40$, so the eigenvalues
+multiply to $p = 40$.
+
+\section{Two numbers from their mean and product}\label{sec:mp}
+\atsection{Can you find two numbers from their mean and product?}
+
+The third fact answers a question that has nothing to do with matrices: if you
+know the mean and the product of two numbers, what are the numbers? Try it
+with mean $7$ and product $40$ before reading on.
+
+\atsection{Two numbers evenly spaced around 7}
+A mean of $7$ means the numbers sit symmetrically about $7$ on the number
+line, one as far below it as the other is above.
+
+\atsection{Call the distance d}
+Call that distance $d$, so the numbers are $7 - d$ and $7 + d$.
+
+\atsection{Their product is 40}
+Their product is a difference of squares:
+\[
+  40 = (7 - d)(7 + d) = 7^2 - d^2,
+  \qquad\text{so}\qquad d^2 = 49 - 40 = 9, \quad d = 3.
+\]
+
+\atsection{So the values are 4 and 10}
+The two numbers are $7 - 3 = 4$ and $7 + 3 = 10$, and these are the
+eigenvalues of \eqref{eq:A}. Check: $4 + 10 = 14 = 8 + 6$ and $4 \cdot 10 =
+40$.
+
+\begin{figure}
+  \centering
+  \pview[time=242, width=0.8]
+  \caption{The eigenvalues $\lambda_1 = 4$ and $\lambda_2 = 10$ on a number
+    line, each $d = 3$ from the mean $7$, and the difference of squares that
+    gives $d$.}
   \label{fig:line}
 \end{figure}
 
-\paragraph{The quick formula.} The eigenvalues of a $2 \times 2$ matrix with
-diagonal mean $m$ and determinant $p$ are
-\begin{equation}\label{eq:quick}
-  \lambda_{1,2} = m \pm \sqrt{m^2 - p}.
+\atsection{In general, d squared is m squared minus p}
+Nothing about $7$ and $40$ mattered. For mean $m$ and product $p$ the numbers
+are $m \pm d$ and
+\begin{equation}\label{eq:dos}
+  p = (m - d)(m + d) = m^2 - d^2,
+  \qquad\text{so}\qquad d^2 = m^2 - p.
 \end{equation}
 
-This is the quadratic formula applied to \eqref{eq:char}, but in a form
-compact enough to use mentally: the halving, the minus signs and the factor
-of $4$ are already absorbed into $m$ and $p$.
+\begin{exercise}
+Equation \eqref{eq:dos} says $m^2 = p + d^2$. Draw a square of side $m$ and
+explain the identity by cutting and moving pieces of it.
+\begin{hint}
+Cut a $d \times d$ square from one corner of the $m \times m$ square.
+\end{hint}
+\begin{solution}
+Removing the $d \times d$ corner leaves an L shape: an $m \times (m - d)$ block
+and a $d \times (m - d)$ strip beside it. Move the strip to the end of the
+block and the L becomes a rectangle of sides $m + d$ and $m - d$, whose area
+is $(m + d)(m - d) = p$. So the square of area $m^2$ is the rectangle of area
+$p$ plus the corner of area $d^2$. With $m = 7$, $d = 3$: $49 = 10 \cdot 4 +
+9$.
+\end{solution}
+\end{exercise}
 
-\section{A picture of $m^2 = p + d^2$}\label{sec:square}
-The identity \eqref{eq:dos} has a classical picture. Draw a square of side
-$m$. Cut a $d \times d$ square from one corner. What remains is an L shape
-made of an $m \times (m - d)$ block and an $(m - d) \times d$ strip. Move the
-strip to the side of the block, turned a quarter turn, and the L becomes a
-rectangle of width $m + d$ and height $m - d$, whose area is
-$\lambda_1\lambda_2 = p$. The original square is
-therefore $p$ plus the small corner square: $m^2 = p + d^2$. With our
-numbers, $49 = 40 + 9$, the rectangle being $10 \times 4$ and the corner $3
-\times 3$.
+\atsection{Fact 3: m plus or minus the root of m squared minus p}
+\paragraph{Fact 3.} Two numbers with mean $m$ and product $p$ are
+\begin{equation}\label{eq:quick}
+  m \pm \sqrt{m^2 - p}.
+\end{equation}
+For a $2 \times 2$ matrix, $m$ is half the trace and $p$ the determinant, so
+\eqref{eq:quick} gives the eigenvalues directly.
+
+\begin{figure}
+  \centering
+  \pview[time=270, width=0.8]
+  \caption{The three facts side by side: $m$ from the trace, $p$ from the
+    determinant, and the eigenvalues $m \pm \sqrt{m^2 - p}$.}
+  \label{fig:three}
+\end{figure}
+
+\pgproblem{trace-det}
+
+\atsection{Is that better?}
+It is little more than the difference of squares said backwards, and easy to
+rebuild on the spot. Still, it pays to have it memorised, so that the
+eigenvalues can be written down without stopping to think.
+
+\atsection{An outstanding channel}
+To help with the memorising, the musician Tim Blais of A Capella Science set
+the formula to a short tune.
+
+\atsection{The jingle}
+The jingle is simply the formula sung: ``$m$ plus or minus the square root of
+$m$ squared minus $p$''.
 
 \section{Examples}\label{sec:examples}
-\begin{itemize}
-  \item $\begin{bmatrix} 3 & 1 \\ 4 & 1 \end{bmatrix}$: $m = 2$, $p = 3 - 4
-    = -1$, so $\lambda = 2 \pm \sqrt{4 + 1} = 2 \pm \sqrt 5$.
-  \item $\begin{bmatrix} 2 & 7 \\ 1 & 8 \end{bmatrix}$: $m = 5$, $p = 16 - 7 =
-    9$, so $\lambda = 5 \pm \sqrt{25 - 9} = 5 \pm 4$, that is $1$ and $9$.
-  \item $\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$ (a quarter turn):
-    $m = 0$, $p = 1$, so $\lambda = \pm\sqrt{-1} = \pm i$. A negative
-    $m^2 - p$ means complex eigenvalues, and here it confirms that a rotation
-    leaves no real direction in place.
-  \item $\begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}$ and the other two
-    Pauli matrices of quantum mechanics, $\begin{bmatrix} 0 & 1 \\ 1 & 0
-    \end{bmatrix}$ and $\begin{bmatrix} 0 & -i \\ i & 0 \end{bmatrix}$: each
-    has $m = 0$ and $p = -1$, so each has eigenvalues $\pm 1$, the two
-    possible outcomes of a spin measurement.
-\end{itemize}
+\atsection{Example: [[3, 1], [4, 1]]}
 
-The shortcut is specific to the $2 \times 2$ case. For larger matrices the
-trace still gives the sum of the eigenvalues and the determinant still gives
-their product, but these two numbers no longer pin the eigenvalues down.
-Even so, the habit of checking a computed set of eigenvalues against the
-trace and the determinant catches many arithmetic slips.
+Return to the matrix $B$ of \eqref{eq:B}, which took several lines the usual
+way.
 
-\section*{Exercises}
+\atsection{Start writing the formula}
+Start writing \eqref{eq:quick} and fill in the numbers as they come, rather
+than computing $m$ and $p$ on the side.
+
+\atsection{The mean is 2}
+The diagonal entries are $3$ and $1$, so $m = 2$, and what goes on the page is
+$2 \pm \sqrt{2^2 - \ldots}$.
+
+\atsection{The product is 3 - 4 = -1}
+The determinant is $3 \cdot 1 - 1 \cdot 4 = -1$, the last thing to fill in. A
+negative product means the eigenvalues have opposite signs, so one of them is
+negative even though every entry of $B$ is positive.
+
+
+\begin{figure}
+  \centering
+  \pview[time=339, width=0.8]
+  \caption{The quick formula for the matrix with rows $(3, 1)$ and $(4, 1)$:
+    $m = 2$ and $p = 3 - 4 = -1$ go straight into $2 \pm \sqrt{2^2 - (-1)}$.}
+  \label{fig:ex1}
+\end{figure}
+
+\atsection{2 plus or minus the root of 5}
+So the eigenvalues are $2 \pm \sqrt{4 + 1} = 2 \pm \sqrt5$, about $4.24$ and
+$-0.24$. A quick sanity check: they add to $4$, the trace, and multiply to
+$4 - 5 = -1$, the determinant.
+
+
+\atsection{Same example from before}
+That is the same answer as Section~\ref{sec:usual}, reached without the
+characteristic polynomial or the quadratic formula.
+
+\atsection{Example: [[2, 7], [1, 8]]}
+\textbf{Worked example.} For $\begin{bmatrix} 2 & 7 \\ 1 & 8 \end{bmatrix}$ the
+mean of $2$ and $8$ is $m = 5$, and the determinant is $2 \cdot 8 - 7 \cdot 1
+= 9$. So the eigenvalues are
+\[
+  5 \pm \sqrt{25 - 9} = 5 \pm \sqrt{16} = 5 \pm 4,
+\]
+that is $9$ and $1$. In practice you are writing the answer while still
+reading the matrix; only the last simplification takes a moment.
+
+\begin{figure}
+  \centering
+  \pview[time=384, width=0.8]
+  \caption{The matrix with rows $(2, 7)$ and $(1, 8)$: $m = 5$, $p = 16 - 7 =
+    9$, eigenvalues $5 \pm \sqrt{16} = 9, 1$.}
+  \label{fig:ex2}
+\end{figure}
+
 \pgproblem{quick-formula}
+
+\atsection{Example: [[3, 11], [1, 11]]}
+\textbf{Worked example.} For $\begin{bmatrix} 3 & 11 \\ 1 & 11 \end{bmatrix}$,
+$m = 7$ and $p = 33 - 11 = 22$, so the eigenvalues are $7 \pm \sqrt{49 - 22}
+= 7 \pm \sqrt{27} = 7 \pm 3\sqrt3$. A trick like this earns its keep in
+longer arguments (matrix exponentials, in a later chapter, are full of small
+eigenvalue computations), where a side calculation should not break the main
+line of thought.
+
+\begin{figure}
+  \centering
+  \pview[time=414, width=0.8]
+  \caption{The matrix with rows $(3, 11)$ and $(1, 11)$: $m = 7$, $p = 33 -
+    11 = 22$, eigenvalues $7 \pm \sqrt{27}$.}
+  \label{fig:ex3}
+\end{figure}
+
 \pgproblem{rotation-scaling}
+
+\section{The Pauli spin matrices}\label{sec:pauli}
+\atsection{The Pauli spin matrices}
+
+A set of $2 \times 2$ matrices that matters well outside the classroom is the
+\emph{Pauli spin matrices} of quantum mechanics:
+\begin{equation}\label{eq:pauli}
+  \sigma_x = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}, \quad
+  \sigma_y = \begin{bmatrix} 0 & -i \\ i & 0 \end{bmatrix}, \quad
+  \sigma_z = \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix}.
+\end{equation}
+In quantum mechanics the eigenvalues of such matrices are the physically
+meaningful quantities.
+
+\atsection{Every mean is zero}
+The diagonal of each one averages to $0$, so in every case $m = 0$ and the
+formula reduces to $\pm\sqrt{-p}$.
+
+\atsection{Every determinant is -1}
+The determinants: $0 - 1 = -1$ for $\sigma_x$; $0 - (-i)(i) = 0 - 1 = -1$
+for $\sigma_y$, where $(-i)(i) = -i^2 = 1$; and $-1 - 0 = -1$ for
+$\sigma_z$. So each has eigenvalues $\pm\sqrt{1} = \pm 1$. With a mean of $0$
+and a product of $-1$ the answer hardly needs a formula.
+
+\begin{figure}
+  \centering
+  \pview[time=475, width=0.8]
+  \caption{The three Pauli matrices: each has $m = 0$ and $p = -1$, so each
+    has eigenvalues $\pm\sqrt{-p} = \pm 1$.}
+  \label{fig:pauli}
+\end{figure}
+
+\atsection{Spin along x, y and z}
+Physically, $\sigma_x$, $\sigma_y$ and $\sigma_z$ describe measuring a
+particle's spin along the $x$, $y$ and $z$ directions.
+
+\atsection{Spins about x, y and z}
+Each matrix goes with one axis of space.
+
+\atsection{Spin measurements are +1 or -1}
+That the eigenvalues are exactly $+1$ and $-1$ matches what is observed: a
+spin measurement along an axis gives one of two opposite values, never
+anything in between. Why $2 \times 2$ complex matrices describe spin in three
+dimensions is a longer story, outside this chapter.
+
+\atsection{Wait, why? Here's the thing}
+There is a catch in this example.
+
+\atsection{Here's the thing}
+For these particular matrices the trick is not really faster.
+
+\atsection{The traditional way is just as fast here}
+The characteristic polynomials are so simple that the usual method is just as
+quick.
+
+\atsection{Take a look at the first one}
+For $\sigma_x$, $\det\begin{bmatrix} -\lambda & 1 \\ 1 & -\lambda
+\end{bmatrix} = \lambda^2 - 1$.
+
+\atsection{Roots plus and minus 1}
+Its roots, $\pm 1$, are visible at once.
+
+\atsection{The same for the second}
+$\sigma_y$ gives $\lambda^2 - (-i)(i) = \lambda^2 - 1$ as well.
+
+\atsection{Already diagonal}
+And $\sigma_z$ needs no computation of any kind: it is diagonal, so its
+eigenvalues are its diagonal entries $1$ and $-1$.
+
+\atsection{There is still a good example here}
+Where the trick does save work is one step further.
+
+\atsection{A combination of the three}
+Take a combination of the three matrices,
+\[
+  a\sigma_x + b\sigma_y + c\sigma_z
+  = \begin{bmatrix} c & a - bi \\ a + bi & -c \end{bmatrix}.
+\]
+
+\atsection{A general direction (a, b, c)}
+In quantum mechanics this matrix describes a spin measurement along the
+direction of the vector $(a, b, c)$, taken to be a unit vector: $a^2 + b^2 +
+c^2 = 1$.
+
+\atsection{Mean 0, product -1}
+The two numbers needed are again in plain sight.
+
+\atsection{The mean of the eigenvalues is still 0}
+The diagonal is $c$ and $-c$, so $m = 0$.
+
+\atsection{The product is still -1}
+The determinant is $-c^2 - (a - bi)(a + bi)$, worked out in the exercise below.
+
+\begin{figure}
+  \centering
+  \pview[time=627, width=0.8]
+  \caption{The combination $a\sigma_x + b\sigma_y + c\sigma_z$ with $(a, b, c)$
+    a unit vector: its mean is $m = 0$ and its determinant $p = -1$.}
+  \label{fig:combo}
+\end{figure}
+
+\begin{exercise}
+Show that $\det(a\sigma_x + b\sigma_y + c\sigma_z) = -1$ when $a^2 + b^2 +
+c^2 = 1$, and conclude what the eigenvalues are.
+\begin{hint}
+$(a - bi)(a + bi)$ is a difference of squares.
+\end{hint}
+\begin{solution}
+$\det = (c)(-c) - (a - bi)(a + bi) = -c^2 - (a^2 - b^2 i^2) = -c^2 - a^2 -
+b^2 = -1$. With $m = 0$ and $p = -1$ the eigenvalues are $0 \pm \sqrt{0 + 1}
+= \pm 1$: a spin measurement along any direction also gives $\pm 1$.
+\end{solution}
+\end{exercise}
+
+\atsection{Evenly spaced around zero, product -1}
+Two numbers centred on $0$ with product $-1$ must be $1$ and $-1$.
+
+\atsection{The characteristic polynomial would be cumbersome}
+The usual method would mean expanding $(c - \lambda)(-c - \lambda) - (a -
+bi)(a + bi)$ and simplifying, which is a lot to do in one's head.
+
+\section{Any quadratic}\label{sec:quadratic}
+\atsection{The same problem as the characteristic polynomial}
+
+The trick is not a different method from the characteristic polynomial; both
+find the same two numbers. In fact the mean-product formula solves any
+quadratic.
+
+\atsection{Solving any quadratic}
+Finding the roots of a quadratic from its coefficients is the same kind of
+problem: the coefficients tell you the sum and the product of the two roots,
+and you want the roots back.
+
+\atsection{Sum and product of the roots}
+If the leading coefficient is $1$, then
+\[
+  x^2 + bx + c = (x - \lambda_1)(x - \lambda_2)
+  = x^2 - (\lambda_1 + \lambda_2)x + \lambda_1\lambda_2,
+\]
+so the sum of the roots is $-b$ and their product is $c$.
+
+\atsection{The mean of the roots is 5}
+\textbf{Worked example.} For $x^2 - 10x + 9$, the mean of the roots is
+$-\tfrac12 \cdot (-10) = 5$.
+
+\atsection{The product is the constant term}
+Their product is simply the constant term, $9$.
+
+\begin{figure}
+  \centering
+  \pview[time=696, width=0.8]
+  \caption{The parabola $x^2 - 10x + 9$ with its roots $\lambda_1$,
+    $\lambda_2$: the mean of the roots is $-\tfrac12$ times the linear
+    coefficient, $5$, and their product is the constant term, $9$.}
+  \label{fig:quadratic}
+\end{figure}
+
+\atsection{So the roots are 5 plus or minus the root of 25 - 9}
+So the roots are $5 \pm \sqrt{25 - 9} = 5 \pm 4$, that is $1$ and $9$.
+
+\atsection{Less to remember than the quadratic formula}
+Seen this way \eqref{eq:quick} is a lighter version of the quadratic formula
+$\frac{-b \pm \sqrt{b^2 - 4ac}}{2a}$. Fewer symbols is the smaller gain; the
+larger one is that each symbol means something.
+
+\atsection{Skip the middle step}
+That meaning is what makes the shortcut possible. The usual path runs from
+the matrix to the characteristic polynomial to the eigenvalues.
+
+\atsection{Read the mean and product off the matrix}
+Because $m$ and $p$ can be read straight off the matrix, the middle step can
+be skipped.
+
+\atsection{Jump straight to the roots}
+You go from the matrix to its eigenvalues without ever writing the polynomial
+down.
+
+\atsection{The quadratic formula never could have worked}
+The standard quadratic formula cannot be used like that, since its $a$, $b$,
+$c$ are coefficients of the polynomial you were trying to avoid. Only a form
+whose terms have a meaning in the matrix allows the jump.
+
+\begin{figure}
+  \centering
+  \pview[time=742, width=0.8]
+  \caption{Matrix, characteristic polynomial, eigenvalues: the quick formula
+    goes straight from the first to the third, which the crossed-out quadratic
+    formula, written in terms of the polynomial, cannot do.}
+  \label{fig:skip}
+\end{figure}
+
+\atsection{A very specific trick}
+This is a narrow trick for a narrow purpose, but it also keeps two
+facts in view that are worth knowing for their own sake: the trace is the sum
+of the eigenvalues and the determinant is their product. For larger matrices
+both facts still hold, but these two numbers no longer pin the eigenvalues
+down; checking a computed set of eigenvalues against them still catches many
+slips.
+
 \pgproblem{repeated-eigenvalue}
-\pgproblem{trace-det}
-\pgproblem{triangular-fact1}
+
+\atsection{Prove it: the general characteristic polynomial}
+\begin{exercise}
+Prove Facts 1 and 2 for $A = \begin{bmatrix} a & b \\ c & d \end{bmatrix}$ by
+expanding $\det(A - \lambda I)$ and comparing it with $(\lambda -
+\lambda_1)(\lambda - \lambda_2)$.
+\begin{solution}
+$\det(A - \lambda I) = (a - \lambda)(d - \lambda) - bc = \lambda^2 - (a +
+d)\lambda + (ad - bc)$. Its roots are the eigenvalues, so it equals
+$(\lambda - \lambda_1)(\lambda - \lambda_2) = \lambda^2 - (\lambda_1 +
+\lambda_2)\lambda + \lambda_1\lambda_2$. Comparing coefficients gives
+$\lambda_1 + \lambda_2 = a + d$ (Fact 1) and $\lambda_1\lambda_2 = ad - bc$
+(Fact 2).
+\end{solution}
+\end{exercise}
+
+\atsection{The jingle, once more}
+One last time, the whole trick in one line: $m \pm \sqrt{m^2 - p}$.
 
 \end{document}

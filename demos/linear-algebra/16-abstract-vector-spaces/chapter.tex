@@ -2,6 +2,12 @@
 % Algebra, chapter 16; scenes in _2016/eola/chapter11.py of
 % github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes,
 % narrated with the video's captions. CC BY-NC-SA 4.0, see demos/LICENSE.
+%
+% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}),
+% so the reader scrolls it into view while the scene plays that section. Two
+% section names occur twice on the timeline ("Another coordinate system",
+% "Scaling"); their second occurrences are anchored with \at{130} and
+% \at{443}. Figure times are scene seconds, checked on real-GPU frames.
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -12,140 +18,583 @@
 \begin{document}
 \maketitle
 
-\section{Functions add and scale like vectors}\label{sec:functions}
-Given two real functions $f$ and $g$, their sum is the function whose value
-at each input is the sum of the values, and a multiple of $f$ scales every
-value:
-\begin{equation}\label{eq:ops}
-  (f + g)(x) = f(x) + g(x), \qquad (c f)(x) = c\, f(x).
-\end{equation}
-This is the same recipe as adding vectors coordinate by coordinate, with
-one coordinate for every input $x$. A function is like a vector with
-infinitely many coordinates, indexed by the real numbers instead of by $1,
-2, \ldots, n$. In the scene the red and yellow lines are the outputs of $f$
-and $g$; stacking each yellow line on the tip of the red one at the same
-input lands on the pink graph of $f + g$ (Figure~\ref{fig:sum}).
+\atsection{Opening quote}
+The last chapter opens with a complaint from Vladimir Arnold: axioms handed
+out without motivation, he wrote, mostly serve to keep newcomers out of a
+subject and to make it look more imposing. The chapter takes the complaint
+seriously. It ends with the axioms of a vector space, but only after showing
+the problem they solve.
+
+\section{What is a vector?}\label{sec:what}
+\atsection{What are vectors?}
+
+The very first chapter asked what a vector is, and the answer then was
+deliberately double: an arrow in space, or a list of numbers, with
+coordinates as the bridge between the two. Now that the whole series is
+behind us, the question deserves another look.
+
+\atsection{Arrow or list of numbers?}
+Is a two-dimensional vector fundamentally an arrow in the plane that happens
+to be described by a pair of numbers? Or is it fundamentally the pair of
+numbers, which happens to be drawn as an arrow? Or are both just faces of
+something else?
+
+\atsection{Lists of numbers in any dimension}
+The list view has clear advantages. It is precise, and it makes higher
+dimensions concrete: a four-dimensional vector is just four numbers, and a
+vector in $100$ dimensions is a list of $100$ numbers you can add and scale
+like any other.
 
 \begin{figure}
   \centering
-  \pview[time=216, width=0.85]
-  \caption{The sum $f + g$ (pink) is built output by output: each value of
-    $g$ (yellow) is stacked on the value of $f$ (red) at the same input.}
+  \pview[time=54, width=0.8]
+  \caption{Vectors as lists: a 4D vector is four numbers, a 5D vector five,
+    a 100D vector a hundred.}
+  \label{fig:lists}
+\end{figure}
+
+\atsection{Four dimensions, vaguely}
+Without lists, ``four-dimensional space'' is a hazy geometric idea that is
+hard to talk about without gesturing; with them, it is simply the set of all
+quadruples of numbers.
+
+\atsection{Many coordinate systems}
+And yet anyone who uses linear algebra for long, especially after getting
+used to changing bases, comes to feel that the space is there first and the
+coordinates come after. A choice of basis vectors is a choice of language, and
+there are many languages; the same arrow has different coordinates in each.
+
+\atsection{Determinant and eigenvectors}
+The central notions of the subject do not care which language is spoken. The
+determinant is the factor by which a transformation scales areas. Eigenvectors
+are the vectors that stay on their own span.
+
+\begin{figure}
+  \centering
+  \pview[time=116, width=0.8]
+  \caption{A transformation's determinant (the scaled yellow area) and its
+    eigenvectors (pink lines) are properties of the transformation itself,
+    not of a coordinate system.}
+  \label{fig:invariant}
+\end{figure}
+
+\atsection{Another coordinate system}
+Both are statements about space. Describe the same transformation in another
+coordinate system and the matrix changes, but the area factor and the lines
+that stay put do not.
+
+\at{130}
+Change the grid once more and the same is true. The determinant and the
+eigenvalues come out identical every time, because they belong to the
+transformation and not to the grid used to describe it.
+
+\atsection{What is space?}
+So if vectors are not fundamentally lists of numbers, and their real nature
+is something spatial, we have to ask what ``space'' means here. The answer
+will not be a picture. It will be a description of what can be done with
+vectors, and the rest of the chapter builds up to it through an example far
+from arrows.
+
+\section{Functions are vectors too}\label{sec:functions}
+\atsection{Other vector-ish things}
+
+The way in is through an example that is neither an arrow nor a list of
+numbers but still behaves like a vector: functions.
+
+\atsection{Many functions}
+Consider real functions $f(x)$, $g(x)$, and so on, graphs of any shape.
+
+\atsection{Adding two functions}
+Two functions can be added, and the result is another function, $f + g$.
+
+\atsection{Output by output}
+Its value at any input, say $x = -4$, is the sum of the values of $f$ and $g$
+at that same input: $(f + g)(-4) = f(-4) + g(-4)$.
+
+\atsection{At every input x}
+Stated for every input at once,
+\begin{equation}\label{eq:add}
+  (f + g)(x) = f(x) + g(x).
+\end{equation}
+In the picture, each value of $g$ is stacked on top of the value of $f$ at
+the same input, and the tops trace out the graph of $f + g$.
+
+\begin{figure}
+  \centering
+  \pview[time=219, width=0.8]
+  \caption{The sum $f + g$ (pink) built input by input: at each $x$ the
+    output of $g$ is stacked on the output of $f$, giving $(f + g)(x) = f(x)
+    + g(x)$.}
   \label{fig:sum}
 \end{figure}
 
-\section{Linear transformations of functions}\label{sec:linear}
-Once functions are vectors, it makes sense to transform them. A
-transformation $L$ that takes functions to functions (often called an
-\emph{operator}) is \emph{linear} if it respects the two operations:
+\atsection{Coordinate by coordinate}
+This is the rule for adding vectors coordinate by coordinate, $(x_1, y_1,
+z_1) + (x_2, y_2, z_2) = (x_1 + x_2, y_1 + y_2, z_1 + z_2)$, with one
+``coordinate'' for every input $x$, so infinitely many of them.
 
-\paragraph{Definition.} $L$ is linear if, for all $f, g$ and every number
-$c$,
-\begin{equation}\label{eq:linear}
-  L(f + g) = L(f) + L(g), \qquad L(c f) = c\, L(f).
+\atsection{Scaling a function}
+A function can also be scaled by a number $c$: scale every output,
+\begin{equation}\label{eq:scale}
+  (cf)(x) = c\,f(x).
 \end{equation}
 
-These are exactly the properties that, for arrows, forced grid lines to stay
-parallel and evenly spaced. The derivative is the standard example. The
-rules ``the derivative of a sum is the sum of the derivatives'' and ``constants
-factor out'' are precisely additivity and scaling, so $\tfrac{d}{dx}$ is a
-linear operator. So is integration over an interval, and so is ``evaluate at
-$x = 2$'', which takes a function to a single number.
+\begin{figure}
+  \centering
+  \pview[time=239, width=0.8]
+  \caption{Scaling a function: every output of $f$ (red) is doubled, giving
+    the graph of $2f$ (yellow).}
+  \label{fig:scale}
+\end{figure}
+
+\atsection{Scaling coordinate by coordinate}
+Again this is the coordinate-by-coordinate rule for scaling a vector, with
+infinitely many coordinates.
+
+\begin{exercise}
+Let $f(x) = x^2$ and $g(x) = 1 - x$. Compute $(f + g)(-4)$ and $(3f)(-4)$,
+and give a formula for the function $2f - 3g$.
+\begin{solution}
+$(f + g)(-4) = 16 + 5 = 21$ and $(3f)(-4) = 3 \cdot 16 = 48$. The function
+$2f - 3g$ sends $x$ to $2x^2 - 3(1 - x) = 2x^2 + 3x - 3$.
+\end{solution}
+\end{exercise}
+
+\atsection{Adding and scaling}
+Adding and scaling are the only things vectors really do. So the tools of
+linear algebra, first built for arrows in space (linear transformations, null
+spaces, dot products, eigenvectors), should make sense for functions as well.
+
+\atsection{Functions too}
+In particular there should be linear transformations of functions: rules
+that take in one function and give back another.
+
+\atsection{The derivative}
+The most familiar one comes from calculus. The derivative takes a function
+and returns a function; for example it sends $\tfrac19 x^3 - x$ to
+$\tfrac13 x^2 - 1$.
+
+\begin{figure}
+  \centering
+  \pview[time=287, width=0.8]
+  \caption{The derivative as a transformation of functions: it takes
+    $\tfrac19 x^3 - x$ (pink) to $\tfrac13 x^2 - 1$ (yellow).}
+  \label{fig:derivative}
+\end{figure}
+
+\atsection{Operators}
+A transformation of functions is often called an \emph{operator}. The word is
+different; the meaning is the same.
+
+\section{What linear means}\label{sec:linear}
+\atsection{What does linear mean?}
+
+For arrows in the plane, a transformation was called linear if grid lines
+stayed parallel and evenly spaced. That description has no meaning for
+functions, so it needs replacing.
+
+\atsection{Formal definition of linearity}
+The replacement is more abstract and more symbolic than the pictures of
+Chapter~3. What it buys is generality: it applies to functions just as well
+as to arrows.
+
+\paragraph{Definition.} A transformation $L$ is \emph{linear} if, for all
+vectors $\mathbf{v}$, $\mathbf{w}$ and every number $c$,
+\begin{equation}\label{eq:linear}
+  L(\mathbf{v} + \mathbf{w}) = L(\mathbf{v}) + L(\mathbf{w})
+  \quad\text{(additivity)},\qquad
+  L(c\mathbf{v}) = c\,L(\mathbf{v})
+  \quad\text{(scaling)}.
+\end{equation}
+
+\atsection{Additivity}
+\emph{Additivity} says: adding two vectors and then transforming the sum gives
+the same result as transforming each and adding the results.
+
+\atsection{Scaling}
+The \emph{scaling} property says the same for multiples: scaling and then
+transforming agrees with transforming and then scaling by the same number.
+
+\begin{figure}
+  \centering
+  \pview[time=361, width=0.8]
+  \caption{The formal definition of linearity, additivity and scaling, over
+    a transformed plane.}
+  \label{fig:linear}
+\end{figure}
+
+\atsection{Preserving addition and scaling}
+In short, linear transformations \emph{preserve} vector addition and scalar
+multiplication.
+
+\pgproblem{which-linear}
+
+\atsection{Grid lines parallel and evenly spaced}
+The old picture is this definition seen in the special case of the plane:
+additivity and scaling are exactly what keeps grid lines parallel and evenly
+spaced.
+
+\atsection{Determined by the basis vectors}
+The most important consequence is the one that makes matrix-vector
+multiplication work: a linear transformation is completely determined by
+where it sends the basis vectors.
+
+\atsection{Scale and add the moved basis vectors}
+Every vector is some combination of the basis vectors, and by
+\eqref{eq:linear} its image is the same combination of their images.
+\textbf{Worked example.} The matrix $\begin{bmatrix} 3 & 1 \\ 1 & 2
+\end{bmatrix}$ sends $\hat\imath$ to $(3, 1)$ and $\hat\jmath$ to $(1, 2)$, so
+it sends $(-1, 2) = -\hat\imath + 2\hat\jmath$ to $-(3, 1) + 2(1, 2) = (-1,
+3)$.
+
+\begin{figure}
+  \centering
+  \pview[time=417, width=0.8]
+  \caption{The matrix with columns $(3, 1)$ and $(1, 2)$ applied to $(-1, 2)$:
+    the result is $-1$ times the moved $\hat\imath$ plus $2$ times the moved
+    $\hat\jmath$.}
+  \label{fig:combination}
+\end{figure}
+
+\atsection{The derivative is linear}
+This is as true for functions as for arrows. Calculus students use the
+linearity of the derivative constantly, usually without calling it that.
+
+\atsection{Derivative is linear}
+``The derivative of a sum is the sum of the derivatives'' is additivity:
+$\tfrac{d}{dx}(x^3 + x^2) = \tfrac{d}{dx}x^3 + \tfrac{d}{dx}x^2$. Either way
+the answer is $3x^2 + 2x$: differentiating the sum directly agrees with
+differentiating the two pieces and adding. Nothing about this is special to
+these two functions, which is exactly what it means for an operator to be
+additive.
+
+\at{443}
+``Constants come out of a derivative'' is scaling: $\tfrac{d}{dx}(4x^3) =
+4\tfrac{d}{dx}x^3$.
+
+\begin{figure}
+  \centering
+  \pview[time=450, width=0.8]
+  \caption{The derivative is linear: additivity, and the scaling property
+    $\tfrac{d}{dx}(4x^3) = 4\tfrac{d}{dx}(x^3)$.}
+  \label{fig:dlinear}
+\end{figure}
 
 \section{The derivative as a matrix}\label{sec:matrix}
-To write an operator as a matrix we need coordinates, and for coordinates we
-need a basis. Restrict attention to polynomials of degree at most $3$. Every
-such polynomial is a unique combination of
+\atsection{The derivative as a matrix?}
+
+To press the parallel home, describe the derivative by a matrix. Spaces of
+functions tend to be infinite-dimensional, which makes this a little
+delicate, but it works.
+
+\atsection{All polynomials}
+Restrict attention to polynomials, such as $x^2 + 3x + 5$ or $4x^7 - 5x^2$.
+Each one has finitely many terms, but the space contains polynomials of every
+degree.
+
+\atsection{Choosing a basis}
+Coordinates need a basis. Polynomials are already written as sums of scaled
+powers of $x$, so the powers of $x$ are the natural choice.
+
+\atsection{Basis functions}
+The basis functions are
 \begin{equation}\label{eq:basis}
-  b_0 = 1, \quad b_1 = x, \quad b_2 = x^2, \quad b_3 = x^3,
+  b_0(x) = 1, \quad b_1(x) = x, \quad b_2(x) = x^2, \quad b_3(x) = x^3,
+  \quad \ldots
 \end{equation}
-so it is described by four coefficients. For example
-\begin{equation}\label{eq:p}
-  p(x) = 2 + x + 3x^2 - x^3
-  \quad\longleftrightarrow\quad
-  \begin{bmatrix} 2 \\ 1 \\ 3 \\ -1 \end{bmatrix}.
+They play the part that $\hat\imath$, $\hat\jmath$ and $\hat k$ played for
+arrows.
+
+\begin{figure}
+  \centering
+  \pview[time=522, width=0.8]
+  \caption{The space of all polynomials with its basis functions $b_0 = 1$,
+    $b_1 = x$, $b_2 = x^2$, $b_3 = x^3$, \ldots; $x^2 + 3x + 5$ is already a
+    combination of them.}
+  \label{fig:basis}
+\end{figure}
+
+\atsection{Arbitrarily large degree}
+Since degrees are unbounded, there are infinitely many basis functions, and a
+polynomial treated as a vector has infinitely many coordinates.
+
+\atsection{Coordinates of a polynomial}
+The polynomial $x^2 + 3x + 5$ is $5b_0 + 3b_1 + 1b_2$, so its coordinates
+are $(5, 3, 1, 0, 0, \ldots)$, followed by zeros forever.
+
+\begin{figure}
+  \centering
+  \pview[time=560, width=0.8]
+  \caption{The coordinates of $x^2 + 3x + 5$ in the basis of powers: $(5, 3,
+    1, 0, 0, \ldots)$.}
+  \label{fig:coords}
+\end{figure}
+
+\atsection{4x^7 - 5x^2}
+Likewise $4x^7 - 5x^2$ has coordinates $(0, 0, -5, 0, 0, 0, 0, 4, 0,
+\ldots)$.
+
+\atsection{Finitely many nonzero coordinates}
+Every polynomial has finitely many terms, so its coordinates are a finite
+string of numbers followed by an infinite tail of zeros.
+
+\atsection{The derivative matrix}
+In this basis the derivative is an infinite matrix, zero everywhere except
+for the positive integers $1, 2, 3, \ldots$ running along the diagonal just
+above the main one:
+\begin{equation}\label{eq:Dinf}
+  \frac{d}{dx} = \begin{bmatrix}
+    0 & 1 & 0 & 0 & \cdots \\
+    0 & 0 & 2 & 0 & \cdots \\
+    0 & 0 & 0 & 3 & \cdots \\
+    0 & 0 & 0 & 0 & \cdots \\
+    \vdots & \vdots & \vdots & \vdots & \ddots
+  \end{bmatrix}.
 \end{equation}
-As in Chapter~3, a matrix is determined by where the basis vectors go, and
-its $j$-th column holds the coordinates of the image of the $j$-th basis
-vector. The derivative sends $1 \mapsto 0$, $x \mapsto 1$, $x^2 \mapsto 2x$
-and $x^3 \mapsto 3x^2$, so
+
+\begin{figure}
+  \centering
+  \pview[time=598, width=0.8]
+  \caption{The derivative's matrix in the basis $1, x, x^2, \ldots$: zeros
+    everywhere except $1, 2, 3, \ldots$ on the diagonal just above the main
+    one.}
+  \label{fig:dmatrix}
+\end{figure}
+
+\atsection{Watch it in action}
+The quickest way to believe it is to use it.
+
+\atsection{x^3 + 5x^2 + 4x + 5}
+Take $x^3 + 5x^2 + 4x + 5$, with coordinates $(5, 4, 5, 1, 0, \ldots)$, and
+multiply the matrix by that column.
+
+\atsection{Coordinate 1 of the result}
+The first row meets the column in only one nonzero product, $1 \cdot 4$, so
+the constant term of the result is $4$: the derivative of $4x$.
+
+\atsection{Coordinate 2 of the result}
+The second row gives $2 \cdot 5 = 10$, the coefficient of $x$: the
+derivative of $5x^2$ is $10x$.
+
+\atsection{Coordinate 3 of the result}
+The third row gives $3 \cdot 1 = 3$, from $x^3 \mapsto 3x^2$, and every later
+row gives $0$. The product is $(4, 10, 3, 0, \ldots)$, the coordinates of
+$3x^2 + 10x + 4$, which is indeed the derivative.
+
+\begin{figure}
+  \centering
+  \pview[time=665, width=0.8]
+  \caption{The derivative matrix times $(5, 4, 5, 1, 0, \ldots)$, the
+    coordinates of $x^3 + 5x^2 + 4x + 5$, gives $(1 \cdot 4, 2 \cdot 5, 3 \cdot
+    1, 0, \ldots)$, the coordinates of $3x^2 + 10x + 4$.}
+  \label{fig:product}
+\end{figure}
+
+\atsection{Pause and ponder}
+Linearity is what makes this possible, and it also says how to build the
+matrix: differentiate each basis function and write the coordinates of the
+result as a column. Since $\tfrac{d}{dx}x^k = kx^{k-1}$, column $k$ has the
+single entry $k$ in row $k - 1$.
+
+\textbf{Worked example.} On polynomials of degree at most $3$ this gives a
+$4 \times 4$ matrix:
 \begin{equation}\label{eq:D}
   D = \begin{bmatrix}
     0 & 1 & 0 & 0 \\
     0 & 0 & 2 & 0 \\
     0 & 0 & 0 & 3 \\
     0 & 0 & 0 & 0
-  \end{bmatrix}.
-\end{equation}
-The third column, for instance, is $(0, 2, 0, 0)$ because $\tfrac{d}{dx}x^2
-= 0\cdot 1 + 2\cdot x + 0\cdot x^2 + 0\cdot x^3$. Now differentiating $p$ is
-a matrix-vector product:
-\begin{equation}\label{eq:Dp}
+  \end{bmatrix},
+  \qquad
   D\begin{bmatrix} 2 \\ 1 \\ 3 \\ -1 \end{bmatrix}
-  = \begin{bmatrix} 1 \\ 6 \\ -3 \\ 0 \end{bmatrix}
-  \quad\longleftrightarrow\quad
-  p'(x) = 1 + 6x - 3x^2,
+  = \begin{bmatrix} 1 \\ 6 \\ -3 \\ 0 \end{bmatrix},
 \end{equation}
-which agrees with differentiating term by term. The scene does the same
-with the infinite matrix and $x^3 + 5x^2 + 4x + 5$ (Figure~\ref{fig:matrix}).
-For polynomials of every degree the same pattern continues in an infinite
-matrix with $1, 2, 3, \ldots$ just above the diagonal.
+which says that $p(x) = 2 + x + 3x^2 - x^3$ has derivative $1 + 6x - 3x^2$.
+Matrix facts become calculus facts: the column of zeros means the constants
+are sent to zero, which is why antiderivatives are only defined up to a
+constant, and $D^4 = 0$ says that the fourth derivative of a cubic vanishes.
+
+\pgproblem{derivative-matrix}
+
+\atsection{Members of the same family}
+So multiplying a matrix by a vector and differentiating a function, which
+look like entirely different operations, are two members of one family. Even
+composition carries over: differentiating twice is multiplying by the matrix
+twice, so the second derivative has the matrix $D^2$.
+
+\pgproblem{second-derivative-matrix}
+
+\atsection{Inner products, eigenfunctions}
+Most ideas of the series carry over to functions, sometimes under a new name.
+Linear transformations become \emph{linear operators}, the dot product
+becomes an \emph{inner product}, and eigenvectors become
+\emph{eigenfunctions}: functions that an operator only scales.
 
 \begin{figure}
   \centering
-  \pview[time=666, width=0.85]
-  \caption{The matrix of $\tfrac{d}{dx}$ in the basis $1, x, x^2, x^3,
-    \ldots$ times the coordinates $(5, 4, 5, 1, 0, \ldots)$ of
-    $x^3 + 5x^2 + 4x + 5$ gives $(4, 10, 3, 0, \ldots)$, the coordinates of
-    $3x^2 + 10x + 4$.}
-  \label{fig:matrix}
+  \pview[time=728, width=0.8]
+  \caption{Linear algebra concepts and their names for functions: linear
+    operators, inner products, eigenfunctions.}
+  \label{fig:names}
 \end{figure}
 
-Matrix facts now become facts about calculus. $D$ has a column of zeros, so
-it is not invertible: the constants are its null space, which is why an
-antiderivative is only determined up to a constant. Its column space is the
-polynomials of degree at most $2$, since differentiating lowers the degree.
-And $D^4 = 0$, the matrix form of ``the fourth derivative of a cubic
-vanishes''.
+\begin{exercise}
+Show that $f(x) = e^{3x}$ is an eigenfunction of $\tfrac{d}{dx}$, and find its
+eigenvalue. Which polynomials are eigenfunctions of the derivative?
+\begin{hint}
+An eigenfunction satisfies $\tfrac{d}{dx}f = \lambda f$. Compare the degrees
+of $f'$ and $f$ for a polynomial $f$.
+\end{hint}
+\begin{solution}
+$\tfrac{d}{dx}e^{3x} = 3e^{3x}$, so $e^{3x}$ is an eigenfunction with
+eigenvalue $3$; in general $e^{\lambda x}$ has eigenvalue $\lambda$. For a
+nonzero polynomial $f$ of degree $n \ge 1$, $f'$ has degree $n - 1$, so
+$f' = \lambda f$ forces $\lambda = 0$ and then $f' = 0$, a contradiction. So
+the only polynomial eigenfunctions are the nonzero constants, with eigenvalue
+$0$: in \eqref{eq:D} only the first basis vector is sent to a multiple of
+itself.
+\end{solution}
+\end{exercise}
 
-\section{What a vector space is}\label{sec:axioms}
-Arrows, lists of numbers, functions and polynomials are different objects,
-but the reasoning of the previous chapters used only addition and scaling
-and a handful of their properties. Mathematicians collect those properties
-into a definition, so that every result proved from them holds in every
-setting at once.
+\section{Vector spaces and their axioms}\label{sec:axioms}
+\atsection{Back to the question}
+
+Back to the question of what a vector is.
+
+\atsection{Vector spaces}
+Mathematics is full of vector-ish things: arrows, lists of numbers,
+functions, and whatever else someone defines with a reasonable notion of
+adding and scaling. Collections like these are called \emph{vector spaces}.
+
+\atsection{The tools of linear algebra}
+For any of them, all the tools of linear algebra (linear transformations,
+null spaces, eigenvectors, dot products) should apply. A few examples beyond
+arrows: the polynomials of degree at most $3$, a four-dimensional space with
+basis $1, x, x^2, x^3$; all real functions, an infinite-dimensional one; and
+the solutions of the differential equation $y'' + y = 0$, which add and scale
+into other solutions and form a two-dimensional space with basis $\sin x$,
+$\cos x$.
+
+\pgproblem{shift-matrix}
+
+\atsection{You as a mathematician}
+Imagine developing linear algebra yourself. You want every definition and
+theorem to apply to all vector-ish things at once, not just to the one
+example you had in mind; does $A\mathbf{v} = \lambda\mathbf{v}$, or $\det(A
+- \lambda I) = 0$, make sense for functions too?
+
+\atsection{Y'all's crazy vector spaces}
+But you cannot think in advance about every strange kind of vector space
+other people might invent.
+
+\atsection{Rules for addition and scaling}
+Instead you write down a list of rules that vector addition and scaling must
+obey.
+
+\atsection{Axioms}
+These rules are the \emph{axioms} of a vector space. The modern theory uses
+eight:
 
 \paragraph{Definition.} A \emph{vector space} is a set $V$ with an addition
-$\mathbf{u} + \mathbf{v}$ and a scaling $c\mathbf{v}$ by numbers, such that
+$\mathbf{u} + \mathbf{v}$ and a scaling $a\mathbf{v}$ by numbers, such that
 for all $\mathbf{u}, \mathbf{v}, \mathbf{w}$ in $V$ and numbers $a, b$:
 \begin{enumerate}
   \item $\mathbf{u} + (\mathbf{v} + \mathbf{w}) = (\mathbf{u} + \mathbf{v}) +
     \mathbf{w}$;
   \item $\mathbf{v} + \mathbf{w} = \mathbf{w} + \mathbf{v}$;
   \item there is a zero vector $\mathbf{0}$ with $\mathbf{0} + \mathbf{v} =
-    \mathbf{v}$;
-  \item every $\mathbf{v}$ has a negative $-\mathbf{v}$ with $\mathbf{v} +
+    \mathbf{v}$ for all $\mathbf{v}$;
+  \item every $\mathbf{v}$ has a vector $-\mathbf{v}$ with $\mathbf{v} +
     (-\mathbf{v}) = \mathbf{0}$;
   \item $a(b\mathbf{v}) = (ab)\mathbf{v}$;
   \item $1\mathbf{v} = \mathbf{v}$;
   \item $a(\mathbf{v} + \mathbf{w}) = a\mathbf{v} + a\mathbf{w}$;
   \item $(a + b)\mathbf{v} = a\mathbf{v} + b\mathbf{v}$.
 \end{enumerate}
+Read them as a checklist that addition and scaling behave the way you would
+expect.
 
-The axioms work like an interface between the theory and its uses: whoever
-proves a theorem about vector spaces may use only these rules, and whoever
-has a new kind of object only has to check these rules to inherit every
-theorem. Span, basis, linear transformation, determinant, eigenvector are
-all phrased in terms of addition and scaling, so they all make sense here.
-An \emph{eigenfunction} of the derivative, for example, is a function with
-$\tfrac{d}{dx}f = \lambda f$, and the exponentials $e^{\lambda x}$ are
-exactly those. The next chapter makes heavy use of that.
+\begin{figure}
+  \centering
+  \pview[time=815, width=0.8]
+  \caption{The eight rules for vector addition and scaling, the axioms of a
+    vector space.}
+  \label{fig:axioms}
+\end{figure}
 
-\section*{Exercises}
-\pgproblem{derivative-matrix}
-\pgproblem{which-linear}
-\pgproblem{shift-matrix}
-\pgproblem{second-derivative-matrix}
+\begin{exercise}
+Do the functions $f$ with $f(0) = 1$ form a vector space under the usual
+addition and scaling? Do the functions with $f(0) = 0$?
+\begin{solution}
+The first set does not: if $f(0) = g(0) = 1$ then $(f + g)(0) = 2$, so sums
+leave the set, and the zero function is not in it. The second set does: sums
+and multiples of functions vanishing at $0$ still vanish there, the zero
+function belongs to it, and the eight rules hold because they hold for all
+functions.
+\end{solution}
+\end{exercise}
+
+\atsection{An interface}
+The axioms are not laws of nature. They are an interface between the person
+proving theorems and everyone who wants to use them in a new kind of vector
+space.
+
+\begin{figure}
+  \centering
+  \pview[time=830, width=0.8]
+  \caption{Axioms as an interface between the mathematician who proves
+    results and the many people who apply them to their own vector spaces.}
+  \label{fig:interface}
+\end{figure}
+
+\atsection{A vector space of pi creatures}
+Someone who defines a strange vector space (say, of pi creatures, with some
+rule for adding and scaling them) only has to check the eight rules before
+using every result of linear algebra.
+
 \pgproblem{degree-exactly-three}
+
+\atsection{Working abstractly}
+And the person proving results never has to think about pi creatures. It is
+enough to prove each result from the axioms alone; then it applies to any
+vector space, including ones nobody had imagined. This is why results are
+stated abstractly, in terms of the axioms, rather than for arrows or for
+functions.
+
+\atsection{Textbooks are abstract}
+It is also why nearly every textbook defines a linear transformation by
+additivity and scaling instead of by grid lines staying parallel and evenly
+spaced. The grid picture is more intuitive and, for a first encounter,
+more helpful, but it only describes one kind of vector space.
+
+\atsection{So what are vectors?}
+So the mathematician's answer to ``what is a vector?'' is to decline the
+question. In the modern theory the form vectors take does not matter. Arrows,
+lists of numbers, functions, pi creatures: anything will do, as long as
+adding and scaling follow the rules.
+
+\atsection{What is 3?}
+Compare the question ``what is the number $3$?'' Whenever $3$ shows up
+concretely, it counts some triple of things, but mathematics treats it as an
+abstraction of all triples, so that one idea covers them all. Vectors have
+many embodiments too, and the notion of a vector space abstracts them into a
+single idea.
+
+\atsection{Think concretely}
+Still, the best way to begin is concrete: arrows in the plane, rooted at the
+origin, that you can see and move.
+
+\atsection{The price of generality}
+Abstractness is the price of generality. The tools learned on arrows apply
+far more widely, and that is the reason textbooks and lectures phrase them,
+well, abstractly.
+
+\atsection{That's a wrap}
+That ends the series. If the chapters made sense, you have the intuitions on
+which the rest of linear algebra is built. Fluency comes only from working
+problems, but with the right pictures in mind that work goes much faster.
+
+\atsection{Good luck}
+Good luck with your further study.
 
 \end{document}

@@ -3,6 +3,10 @@
 % github.com/3b1b/videos). CC BY-NC-SA 4.0, see demos/LICENSE. The scene
 % (parts/) is a port of that video, built from its captions where no scene
 % code exists, and narration.vtt is the video's captions retimed onto it.
+%
+% Each passage starts with \atsection{<timeline section>}, so the reader
+% scrolls it into view while the scene plays that section. Figure times are
+% scene seconds, checked on real-GPU frames.
 \documentclass{article}
 \usepackage{amsmath}
 \usepackage{amssymb}
@@ -15,56 +19,104 @@
 \maketitle
 
 \section{Two inputs, one output}\label{sec:inputs}
-The temperature in a room depends on where you stand; the cost of a
-shipment depends on its weight and on the distance it travels; the height of
-a landscape depends on the latitude and the longitude. Each of these is a
-\emph{function of several variables}: a rule that takes a list of numbers
-and returns one number.
+\atsection{Three-dimensional graphs}
+
+The first picture of multivariable calculus is the three-dimensional graph.
+It shows one particular kind of function, and it is worth being clear from
+the start which kind.
+
+\begin{figure}
+  \centering
+  \pview[time=5, width=0.8]
+  \caption{The graph of $f(x, y) = x^2 + y^2$, a surface over the $xy$-plane.}
+  \label{fig:bowl}
+\end{figure}
+
+\atsection{Multiple inputs, single output}
+A three-dimensional graph shows a function with a two-dimensional input and
+a one-dimensional output: it takes a pair of numbers and returns one number.
+The temperature on a metal plate depends on the point where you measure it;
+the height of a landscape depends on latitude and longitude.
 
 \begin{quote}
-\textbf{Definition.} A function of two variables $f$ assigns to every point
-$(x, y)$ of a region $D$ of the plane, its \emph{domain}, a single real
+\textbf{Definition.} A \emph{function of two variables} $f$ assigns to every
+point $(x, y)$ of a region $D$ of the plane, its \emph{domain}, a single real
 number $f(x, y)$. More generally, a function of $n$ variables takes points
-$(x_1, \ldots, x_n)$ of $\mathbb{R}^n$ to real numbers.
+$(x_1, \ldots, x_n)$ of $\mathbb{R}^n$ to numbers.
 \end{quote}
 
-Throughout this chapter we use
+\atsection{f(x, y) = x squared plus y squared}
+The example throughout is
 \begin{equation}\label{eq:f}
-  f(x, y) = \sin x \, \cos y, \qquad -3 \le x \le 3, \quad -3 \le y \le 3.
+  f(x, y) = x^2 + y^2,
 \end{equation}
-To evaluate it, plug in both numbers. At the point $(1, 0.5)$,
-\begin{equation*}
-  f(1, 0.5) = \sin 1 \cdot \cos 0.5 \approx 0.8415 \times 0.8776 \approx 0.74 .
-\end{equation*}
-At $(\pi/2, 0)$ both factors are as large as they can be and
-$f(\pi/2, 0) = 1$, the largest value $f$ ever takes; at $(-\pi/2, 0)$ it
-reaches its smallest, $-1$. Notice the asymmetry with one-variable
-functions: the input is now a point of a plane, a two-dimensional object,
-and the output is still a single number.
+whose graph is shown at the start of the scene. Before looking at it closely,
+it helps to recall how ordinary graphs work, because the three-dimensional
+version is the same idea with one more dimension to picture.
 
-\section{The graph is a surface}\label{sec:graph}
-For a function of one variable we draw the input on a horizontal axis and
-the output vertically. With two inputs the inputs fill a horizontal
-\emph{plane}, the $xy$-plane, and the output becomes a third coordinate $z$
-measured straight up from it. Each input point $(x, y)$ is lifted to the
-height $z = f(x, y)$, or lowered when the value is negative.
+\section{Graphs of one-variable functions}\label{sec:oned}
+\atsection{Two-dimensional graphs}
 
-\begin{quote}
-\textbf{Definition.} The \emph{graph} of $f$ is the set of points
-\begin{equation*}
-  \{\, (x, y, z) \in \mathbb{R}^3 : (x, y) \in D,\ z = f(x, y) \,\}.
-\end{equation*}
-For a reasonable (continuous) $f$ it is a surface lying over the domain.
-\end{quote}
+A graph is a way to see, all at once, the relationship between a function's
+inputs and its outputs.
 
-Figure~\ref{fig:lift} shows the video's example, $f(x, y) = x^2 + y^2$: the
-input $(1, 2)$ and the point $(1, 2, 5)$ above it, reached by going $1$
-along $x$, $2$ along $y$ and $5$ up. The scene then plots many such points
-and lets the surface fill in between them, a bowl. For $\sin x \cos y$ the
-same construction lifts $(1, 0.5)$ to height $\sin 1 \cos 0.5 \approx 0.74$,
-and the surface is an
-``egg crate'': a hill over $(\pi/2, 0)$, a pit over $(-\pi/2, 0)$, and
-their echoes near the edges of the square.
+\atsection{f(x) = x squared}
+Take $g(x) = x^2$.
+
+\atsection{Inputs and outputs}
+Here input and output are both single numbers: the input $2$ gives the output
+$4$, and the input $-1$ gives $1$. Understanding the function means
+understanding all such input-output pairs at once, and it is remarkable that
+a single picture can give a feel for every one of them.
+
+\atsection{Plotting the pairs}
+The graph does it by plotting the pairs themselves, each pair $(x, g(x))$ as a
+point of the plane.
+
+\atsection{The point (2, 4)}
+The pair $(2, 4)$ is the point two units right and four units up.
+
+\atsection{The point (-1, 1)}
+The pair $(-1, 1)$ is one unit left and one up.
+
+\atsection{A smooth curve}
+Plotting every pair gives a smooth curve, the parabola $y = x^2$.
+
+\begin{figure}
+  \centering
+  \pview[time=118, width=0.8]
+  \caption{The graph of $g(x) = x^2$: plotting every input-output pair, such
+    as $2 \to 4$ and $-1 \to 1$, gives a smooth curve.}
+  \label{fig:parabola}
+\end{figure}
+
+\atsection{Inputs on the x-axis}
+A consequence of plotting pairs is that the inputs live on the horizontal
+axis: the input $1$ is the point $1$ on the $x$-axis, the input $2$ the point
+$2$, and so on.
+
+\atsection{Outputs as heights}
+The output is then the height of the graph above each input (or its depth
+below, for negative outputs). That is a consequence of listing pairs, not an
+extra convention.
+
+\section{Graphs of two-variable functions}\label{sec:graph}
+\atsection{Three-dimensional space}
+
+For a function of two variables, set the graph aside for a moment and take
+all of three-dimensional space to work with. The goal is the same:
+understand how inputs relate to outputs.
+
+\atsection{A pair of inputs}
+Now an input is a pair of numbers, such as $(1, 2)$.
+
+\atsection{The triplet (1, 2, 5)}
+The output there is $f(1, 2) = 1^2 + 2^2 = 5$. The natural way to keep input
+and output together is a triplet, $(1, 2, 5)$.
+
+\atsection{Plotting (1, 2, 5)}
+A triplet is a point in space: go $1$ in the $x$ direction, then $2$ in the
+$y$ direction, then $5$ up.
 
 \begin{figure}
   \centering
@@ -74,100 +126,206 @@ their echoes near the edges of the square.
   \label{fig:lift}
 \end{figure}
 
-A graph is the most faithful picture of a two-variable function, but it is
-also the hardest to read: a flat page shows a surface only through
-perspective and shading, and parts of it hide other parts. That is why the
-scene keeps turning the camera; with the Render view you can orbit it
-yourself. The next two sections give ways to extract exact information.
+\atsection{Many input-output pairs}
+Each point plotted this way is one input-output pair. Plotting a few more,
+$f(0, 0) = 0$, $f(1, 0) = 1$, $f(-1, 1) = 2$, $f(2, 1) = 5$, already
+suggests a shape.
 
-\section{Vertical slices}\label{sec:slices}
-Fix one input and let the other vary. Holding $y$ at a constant $c$ leaves
-a function of $x$ alone,
-\begin{equation}\label{eq:slice}
-  x \mapsto f(x, c) = (\cos c) \, \sin x ,
-\end{equation}
-and its graph is exactly the curve in which the vertical plane $y = c$ cuts
-the surface. For our $f$ every such slice is a sine wave whose amplitude is
-$\lvert \cos c \rvert$: at $c = 0$ it is the full wave $\sin x$; at
-$c = \pi/3$ it is $\tfrac12 \sin x$; at $c = \pm \pi/2$ it is flat; and for
-$c > \pi/2$ it is flipped upside down, since $\cos c < 0$. Holding $x$
-fixed instead gives the slices $y \mapsto (\sin c) \cos y$ in the planes
-$x = c$.
+\atsection{All the infinitely many pairs}
+Drawing them one at a time would never end, since there are infinitely many
+inputs.
 
-Slicing reduces a question about a surface to many questions about ordinary
-curves. This is the idea behind the partial derivatives of the next
-chapter, which are nothing but slopes of such slices.
+\atsection{A surface}
+But if you imagine all of them plotted at once, they form a \emph{surface}.
+For $x^2 + y^2$ it looks like a three-dimensional parabola, a bowl, and that
+is no accident: every slice through it is a parabola, as the next passages
+show.
 
 \begin{figure}
   \centering
-  \pview[time=119, width=0.8]
-  \caption{The graph of $f(x) = x^2$ from the scene: it is also the slice
-    $y = 0$ of the scene's surface $z = x^2 + y^2$.}
-  \label{fig:slice}
+  \pview[time=262, width=0.8]
+  \caption{All the input-output pairs of $x^2 + y^2$ together form a surface, a ``3D parabola''.}
+  \label{fig:surface}
 \end{figure}
 
-\section{Level curves and contour maps}\label{sec:level}
-Now slice horizontally. The plane $z = h$ meets the surface where
-$f(x, y) = h$; dropping that intersection straight down onto the
-$xy$-plane gives a curve in the plane of inputs.
+\begin{quote}
+\textbf{Definition.} The \emph{graph} of $f$ is the set of points
+\begin{equation*}
+  \{\, (x, y, z) \in \mathbb{R}^3 : (x, y) \in D,\ z = f(x, y) \,\}.
+\end{equation*}
+For a reasonable (continuous) $f$ it is a surface lying over the domain.
+\end{quote}
+
+\atsection{Inputs on the xy-plane}
+The inputs, like $(1, 2)$, live on the horizontal $xy$-plane, just as the
+inputs of a one-variable function live on the $x$-axis.
+
+\atsection{Output as height}
+The output is the height of the surface above each input point. It is the
+two-dimensional picture again: input along the base, output as height.
+
+\textbf{Slicing the surface.} A surface is harder to read than a curve, but
+it can be reduced to curves. Hold $y$ at a constant $c$ and let $x$ vary:
+\begin{equation}\label{eq:slice}
+  x \mapsto f(x, c) = x^2 + c^2 .
+\end{equation}
+Its graph is the curve in which the vertical plane $y = c$ cuts the surface,
+a parabola lifted by $c^2$. The slice $y = 0$ is exactly the graph of $x^2$
+from Section~\ref{sec:oned}. For the function $h(x, y) = \sin x\,\cos y$, the
+slices $y = c$ are sine waves $x \mapsto (\cos c)\sin x$ whose size is
+$\lvert\cos c\rvert$: the full wave at $c = 0$, half a wave at $c = \pi/3$,
+flat at $c = \pm\pi/2$, and flipped once $\cos c < 0$. Partial derivatives, in
+the next chapter, are the slopes of such slices.
+
+\pgproblem{sin-cos-values}
+
+\pgproblem{zero-slices}
+
+\section{Changing the function}\label{sec:change}
+\atsection{Changing the function}
+
+A good test of whether the picture is understood: predict how the graph
+changes when the function does.
+
+\atsection{One half of x squared plus y squared}
+Take
+\begin{equation}\label{eq:half}
+  f_{1/2}(x, y) = \tfrac12\,(x^2 + y^2).
+\end{equation}
+What does its graph look like?
+
+\atsection{Every height cut in half}
+The height above every input point is cut in half, so the bowl sags down to
+half its height: it is still a bowl, only shallower. Above $(1, 2)$ the
+height is now $2.5$ instead of $5$.
+
+\begin{figure}
+  \centering
+  \pview[time=330, width=0.8]
+  \caption{The graph of $\tfrac12(x^2 + y^2)$: every height of the bowl $x^2 +
+    y^2$ is cut in half.}
+  \label{fig:half}
+\end{figure}
+
+\atsection{One twelfth}
+With a factor of $\tfrac1{12}$ instead, the height above $(1, 2)$ is
+$\tfrac5{12} \approx 0.42$ and the whole graph lies flat, close to the
+$xy$-plane. A graph hugging the $xy$-plane means small outputs; a graph far
+above or below it means large ones.
+
+\begin{figure}
+  \centering
+  \pview[time=352, width=0.8]
+  \caption{The graph of $\tfrac1{12}(x^2 + y^2)$ lies close to the
+    $xy$-plane: small outputs everywhere.}
+  \label{fig:twelfth}
+\end{figure}
+
+\begin{exercise}
+Describe, without plotting, the graphs of $2(x^2 + y^2)$, of $x^2 + y^2 + 1$
+and of $-(x^2 + y^2)$, compared with the graph of $x^2 + y^2$. What is the
+height of each above the point $(1, 2)$?
+\begin{solution}
+$2(x^2 + y^2)$ doubles every height: a steeper bowl, height $10$ over $(1,
+2)$. $x^2 + y^2 + 1$ lifts the whole bowl one unit, so its lowest point is
+$(0, 0, 1)$ and the height over $(1, 2)$ is $6$. $-(x^2 + y^2)$ reflects the
+bowl through the $xy$-plane into an upside-down bowl, a dome opening
+downwards, with height $-5$ over $(1, 2)$.
+\end{solution}
+\end{exercise}
+
+\section{When graphs stop working}\label{sec:limits}
+\atsection{Not every function is a graph}
+
+Graphs are so familiar that it is tempting to picture every multivariable
+function as one. That only works in special cases.
+
+\atsection{Two inputs and one output fit in three dimensions}
+A graph needs one dimension for every input and every output. A function
+with a two-dimensional input and a one-dimensional output needs $2 + 1 = 3$,
+which is exactly the space we can draw.
+
+\atsection{A five-dimensional graph}
+A function with a three-dimensional input and a two-dimensional output would
+need a five-dimensional graph, and nobody can picture that. Even the
+temperature $T(x, y, z)$ in a room, three inputs and one output, would need
+four.
+
+\begin{figure}
+  \centering
+  \pview[time=398, width=0.8]
+  \caption{Counting dimensions: input $2$ plus output $1$ makes a graph in $3$ dimensions, which we can draw; input $3$ plus output $2$ would need $5$.}
+  \label{fig:dims}
+\end{figure}
+
+\begin{exercise}
+For each function, count the input and output dimensions and the dimension a
+graph of it would need: $f(x, y) = x^2 + y^2$; the helix $\mathbf r(t) =
+(\cos t, \sin t, t)$; the temperature $T(x, y, z)$; the plane field $\mathbf
+v(x, y) = (-y, x)$. Which of them can be drawn as a graph?
+\begin{solution}
+$f$: $2 + 1 = 3$. The helix: $1 + 3 = 4$. $T$: $3 + 1 = 4$. $\mathbf v$: $2 + 2
+= 4$. Only $f$ has a graph we can draw; the others need the pictures of the
+next section (the helix is drawn as a path in its output space, $T$ by level
+surfaces, $\mathbf v$ as arrows in its input plane).
+\end{solution}
+\end{exercise}
+
+\section{Other pictures}\label{sec:other}
+\atsection{Other ways to visualize}
+
+So it pays to keep other pictures in mind. The next chapters introduce
+several, each looking only at part of the function.
+
+\atsection{Contour maps}
+A \emph{contour map} draws the graph's information in the input plane alone.
+Slice the surface horizontally: the plane $z = h$ meets it where $f(x, y) =
+h$, and dropping that curve straight down gives a curve in the $xy$-plane.
 
 \begin{quote}
 \textbf{Definition.} The \emph{level set} of $f$ at height $h$ is
-$\{(x, y) \in D : f(x, y) = h\}$. For two variables it is usually a curve,
-a \emph{level curve}. A \emph{contour map} of $f$ draws the level curves
-for a list of equally spaced heights $h$, often labelled or coloured by
-their height.
+$\{(x, y) \in D : f(x, y) = h\}$; for two variables it is usually a curve, a
+\emph{level curve}. A contour map draws the level curves for equally spaced
+heights.
 \end{quote}
 
-Every point of the plane lies on exactly one level set, the one of its own
-value, so level sets never cross. For $\sin x \cos y$ the level set at
-$h = 0$ is where one factor vanishes: the line $x = 0$ and the lines
-$y = \pm \pi/2$. They cut the square into cells, each containing one hill
-or one pit. Near the top of the hill at $(\pi/2, 0)$ both factors are close
-to $1$, and with $u = x - \pi/2$,
+For $x^2 + y^2$ the level curve at height $h > 0$ is the circle of radius
+$\sqrt h$; at heights $1, 2, 3, 4$ the radii are $1, 1.41, 1.73, 2$, so the
+circles crowd together farther out, where the bowl is steeper. Level sets
+never cross, since each point lies on the level set of its own value, and
+they survive where graphs do not: for $T(x, y, z)$ the set $\{T = 20\}$ is a
+level surface in the room.
+
+\textbf{Worked example.} For $h(x, y) = \sin x \cos y$, near the hilltop at
+$(\pi/2, 0)$ put $u = x - \pi/2$; then
 \begin{equation}\label{eq:near-peak}
-  f(x, y) = \cos u \cos y \approx \Bigl(1 - \frac{u^2}{2}\Bigr)
+  h = \cos u \cos y \approx \Bigl(1 - \frac{u^2}{2}\Bigr)
     \Bigl(1 - \frac{y^2}{2}\Bigr) \approx 1 - \frac{u^2 + y^2}{2},
 \end{equation}
-so the level curves there are nearly circles of radius
-$r = \sqrt{2(1 - h)}$ around the peak; for $h = 0.8$ the radius is about
-$0.63$. Farther from the peak they turn into rounded squares. For the
-scene's $x^2 + y^2$ every level curve is a circle, $x^2 + y^2 = h$ of radius
-$\sqrt h$ (Figure~\ref{fig:map}).
+so the level curve $h = c$ near the peak is nearly a circle of radius
+$\sqrt{2(1 - c)}$, about $0.63$ for $c = 0.8$.
 
-A contour map turns the surface into a flat picture without losing
-information about heights. Two habits make it readable:
-\begin{itemize}
-  \item \textbf{Closed rings around a point} mark a hill top or a pit
-    bottom; the colours (yellow high, blue low in the scene) tell which.
-  \item \textbf{Spacing is steepness.} Since neighbouring curves differ by
-    the same height, curves packed close together mean the height changes
-    quickly with distance: the surface is steep there. Widely spaced curves
-    mean gentle ground.
-\end{itemize}
-The second rule is the bridge to the gradient of Chapter~3, which measures
-exactly how tightly the level curves are packed and in which direction.
+\pgproblem{level-curves}
+
+\pgproblem{peak-radii}
+
+\atsection{Parametric functions}
+A \emph{parametric function}, with one input and several outputs, is drawn
+in its output space: the input is time and the picture is the path traced.
+
+\atsection{Vector fields}
+A \emph{vector field}, with as many outputs as inputs, is drawn in its input
+space, with the output at each point shown as an arrow attached there.
 
 \begin{figure}
   \centering
-  \pview[time=410, width=0.8]
-  \caption{The video's preview of contour maps: the level curves of
-    $x^2 + y^2$ are circles, coloured by their height.}
-  \label{fig:map}
+  \pview[time=422, width=0.8]
+  \caption{Other ways to see functions: contour maps (input space), parametric functions (output space) and vector fields (input space, every output).}
+  \label{fig:other}
 \end{figure}
 
-\section{More than two variables}\label{sec:more}
-For three inputs, such as the temperature $T(x, y, z)$ at a point of a room,
-a graph would need four dimensions and cannot be drawn. Level sets survive:
-$\{T = 20\}$ is a \emph{level surface} in space, and a stack of them plays
-the role of the contour map. This is the main reason level sets matter as
-much as graphs do: they live in the space of inputs, which we can always
-draw when there are at most three of them.
-
-\section*{Exercises}
-\pgproblem{sin-cos-values}
-\pgproblem{level-curves}
-\pgproblem{zero-slices}
-\pgproblem{peak-radii}
+\atsection{That's three-dimensional graphs}
+Each of these gets its own chapter. The three-dimensional graph comes first
+because it is the most direct generalisation of the graphs you already know.
 
 \end{document}
