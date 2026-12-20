@@ -50,7 +50,7 @@ describe('latexToHast', () => {
       '\\newtheorem{theorem}{Theorem}[section]\n\\section{A}\n\\begin{definition}[Derivative]\\label{def:d}\nText.\\end{definition}\n\\begin{theorem}\nBody.\\end{theorem}\n\\section{B}\n\\begin{example}\nEx.\\end{example}\n\\begin{proof}\nDone.\\end{proof}\n\\begin{remark}R.\\end{remark}\nSee \\ref{def:d}.',
     );
     const blocks = elements(tree).filter((e) => (e.properties.className as string[] | undefined)?.includes('tex-thm'));
-    const textOf = (e: Element | RootContent): string =>
+    const textOf = (e: Root | RootContent): string =>
       e.type === 'text' ? e.value : 'children' in e ? e.children.map(textOf).join('') : '';
     const heads = blocks.map((b) => textOf(elements(b).find((e) => (e.properties.className as string[] | undefined)?.includes('tex-thm-head'))!));
     expect(heads).toEqual(['Definition 1.1 (Derivative).', 'Theorem 1.2.', 'Example 2.1.', 'Proof.', 'Remark.']);
