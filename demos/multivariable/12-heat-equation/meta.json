@@ -3,12 +3,41 @@
   "series": "multivariable",
   "order": 12,
   "summary": "Temperature in a rod is a function of place and time; its partial derivatives are tied by the heat equation, solved by decaying cosine waves, in a rod and on a plate.",
-  "description": "A temperature graph along a rod, hot on the left and cold on the right, evens out over time with arrows showing its rate; then it is shown as a surface over position and time, and a square plate cools.",
+  "description": "Two rods and a plate whose temperatures even out, temperature as a surface over position and time, partial derivatives, a row of points tending to their neighbours' average, and the second derivative and Laplacian.",
   "level": "intermediate",
+  "narration": "video",
   "sources": [
     {
       "file": "_2019/diffyq/part2/heat_equation.py",
       "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part2/heat_equation.py"
+    },
+    {
+      "file": "_2019/diffyq/part2/wordy_scenes.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part2/wordy_scenes.py"
+    },
+    {
+      "file": "_2019/diffyq/part2/staging.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part2/staging.py"
+    },
+    {
+      "file": "_2019/diffyq/part2/pi_scenes.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part2/pi_scenes.py"
+    },
+    {
+      "file": "_2019/diffyq/part2/fourier_series.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part2/fourier_series.py"
+    },
+    {
+      "file": "_2019/diffyq/part2/shared_constructs.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part2/shared_constructs.py"
+    },
+    {
+      "file": "_2019/diffyq/part1/staging.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part1/staging.py"
+    },
+    {
+      "file": "_2019/diffyq/part1/pendulum.py",
+      "url": "https://github.com/3b1b/videos/blob/master/_2019/diffyq/part1/pendulum.py"
     }
   ],
   "video": {
@@ -16,6 +45,6 @@
     "url": "https://www.youtube.com/watch?v=ly4S0oi3Yz8"
   },
   "thumbnail": {
-    "time": 22
+    "time": 258
   }
 }

@@ -1,37 +1,412 @@
 WEBVTT
 
-00:00.200 --> 00:03.000
-A rod: left half hot, right half cold.
+00:03.900 --> 00:12.520
+After seeing how we think about ordinary differential equations in chapter 1, we turn now to an example of a partial differential equation, the heat equation.
 
-00:03.200 --> 00:06.400
-Heat flows across, and the step softens.
+00:13.400 --> 00:20.241
+To set things up, imagine you have some object, like a piece of metal, and you know how the heat is distributed across it at any one moment,
 
-00:06.600 --> 00:09.800
-Each arrow shows how fast the temperature changes there.
+00:20.241 --> 00:23.880
+that is, what's the temperature of every individual point along this plate.
 
-00:10.000 --> 00:13.400
-That rate is the graph's curvature, times alpha.
+00:24.640 --> 00:30.920
+The question is, how will this distribution change over time, as the heat flows from warmer spots to cooler ones?
 
-00:13.600 --> 00:16.800
-Now lay time out as a new direction.
+00:31.700 --> 00:38.340
+The image on the left shows the temperature of an example plate using color, with the graph of that temperature being shown on the right.
 
-00:17.000 --> 00:20.400
-Temperature over x and t becomes a surface.
+00:39.120 --> 00:46.580
+To take a concrete one-dimensional example, let's say you have two different rods at different temperatures, where that temperature is uniform along each one.
 
-00:20.800 --> 00:24.400
-A yellow slice sweeps forward through time.
+00:47.160 --> 00:54.220
+You know that when you bring them into contact, the temperature will flow from the hot one to the cool one, tending to make the whole thing equal over time.
 
-00:24.600 --> 00:28.000
-Sharp bends smooth out first; gentle ones linger.
+00:54.600 --> 00:56.160
+But how exactly?
 
-00:29.600 --> 00:32.200
-Now a square plate, in two dimensions.
+00:56.160 --> 01:00.040
+What will the temperature distribution be at each point in time?
 
-00:32.400 --> 00:35.800
-Curvature in y now adds to curvature in x.
+01:01.260 --> 01:11.000
+As is typical with differential equations, the idea is that it's easier to describe how this setup changes from moment to moment than it is to jump straight to a description of the full evolution.
 
-00:36.200 --> 00:40.000
-Hot spots cool and cold spots warm.
+01:11.820 --> 01:19.580
+We write this rule of change in the language of derivatives, though as you'll see, we'll need to expand our vocabulary a bit beyond ordinary derivatives.
 
-00:40.400 --> 00:45.000
-The plate flattens toward one even temperature.
+01:20.160 --> 01:23.987
+And don't worry, we'll learn how to read the equations you're seeing now in just a minute.
+
+01:24.540 --> 01:31.818
+Variations of the heat equation show up in many other parts of math and physics, like Brownian motion, the black-Scholes equations from finance,
+
+01:31.818 --> 01:37.340
+and all sorts of diffusion, so there are many dividends to be had from a deep understanding of this one setup.
+
+01:38.240 --> 01:46.120
+In the last video we looked at ways of building understanding while acknowledging the truth that most differential equations are simply too difficult to actually solve.
+
+01:46.740 --> 01:54.620
+And indeed, PDEs tend to be even harder than ODEs, largely because they involve modeling infinitely many values changing in concert.
+
+01:55.100 --> 01:58.920
+But our main character for today is an equation we can actually solve.
+
+01:59.480 --> 02:05.859
+In fact, if you've ever heard of Fourier series, you may be interested to know that this is the physical problem which Babyface
+
+02:05.859 --> 02:11.740
+Fourier over here was trying to solve when he stumbled across the corner of math that is now so replete with his name.
+
+02:12.440 --> 02:19.601
+We'll dig into Fourier series much more deeply in the next chapter, but I would like to give you at least a little hint of the beautiful connection which is to come.
+
+02:22.260 --> 02:30.700
+This animation you're seeing right now shows how lots of little rotating vectors, each rotating at some constant integer frequency, can trace out an arbitrary shape.
+
+02:31.860 --> 02:41.172
+To be clear, what's happening is that these vectors are being added together, tip to tail, at each moment, and you might imagine that the last one
+
+02:41.172 --> 02:45.100
+has some sort of pencil at its tip, tracing a path as it goes.
+
+02:45.880 --> 02:55.760
+For finitely many vectors, this tracing usually won't be a perfect replica of the target shape, which in this animation is a lowercase f, but the more circles you include, the closer it gets.
+
+02:56.260 --> 03:02.340
+What you're seeing now uses only 100 circles, and I think you'd agree that the deviations from the real shape are negligible.
+
+03:03.400 --> 03:11.500
+What's mind-blowing is that just by tweaking the initial size and angle of each vector, that gives you enough control to approximate any curve you want.
+
+03:15.080 --> 03:20.160
+At first, this might seem like an idle curiosity, a neat art project, but little more.
+
+03:20.800 --> 03:26.340
+In fact, the math that makes this possible is the same as the math describing the physics of heat flow.
+
+03:29.840 --> 03:31.620
+But we're getting ahead of ourselves.
+
+03:32.020 --> 03:39.820
+Step one is simply to build up the heat equation, and for that, let's start by being clear about what the function we're analyzing is exactly.
+
+03:40.459 --> 03:49.303
+We have a rod in one dimension, and we're thinking of it as sitting on an x-axis, so each point of that rod is labeled with a unique number, x.
+
+03:51.384 --> 03:57.914
+The temperature is some function of that position, t of x, shown here as a graph above it.
+
+03:59.330 --> 04:05.250
+But really, since the value changes over time, we should think of this function as having one more input, t, for time.
+
+04:05.990 --> 04:14.910
+You could, if you wanted, think of this input space as being two-dimensional, representing space and time together, with the temperature being graphed as a surface
+
+04:14.910 --> 04:20.349
+above it, each slice across time, showing you what that distribution looks like at any given moment.
+
+04:23.130 --> 04:26.570
+Or you could simply think of this graph of temperature changing with time.
+
+04:26.950 --> 04:27.870
+Both are equivalent.
+
+04:30.970 --> 04:36.450
+This surface is not to be confused with what I was showing earlier, the temperature graph of a two-dimensional body.
+
+04:36.810 --> 04:46.510
+Be mindful when you're studying equations like these of whether time is being represented with its own axis, or if it's being represented with literal changes over time, say in an animation.
+
+04:47.530 --> 04:57.450
+Last chapter, we looked at some systems where just a handful of numbers changed over time, like the angle and angular velocity of a pendulum, describing that change in the language of derivatives.
+
+04:58.050 --> 05:03.550
+But when we have an entire function changing with time, the mathematical tools become slightly more intricate.
+
+05:03.550 --> 05:14.010
+Because we're thinking of this temperature function with multiple dimensions to its input space, in this case one for space and one for time, there are multiple different rates of change at play.
+
+05:15.250 --> 05:20.950
+There's the derivative with respect to x, how rapidly the temperature changes as you move along the rod.
+
+05:21.450 --> 05:28.987
+You might think of this as the slope of our surface when you slice it parallel to the x-axis, or given a tiny step in the x-direction and the
+
+05:28.987 --> 05:32.810
+tiny change to temperature caused by it, giving a ratio between the two.
+
+05:34.490 --> 05:44.410
+But there's also the rate at which a single point on the rod changes with time, what you might think of as the slope of the surface when you slice it in the other direction, parallel to the time axis.
+
+05:45.030 --> 05:51.410
+Each one of these derivatives tells only part of the story for how this temperature function changes, so we call them partial derivatives.
+
+05:51.990 --> 05:58.730
+To emphasize this point, the notation changes a little, replacing the letter D with a special curly D, sometimes called del.
+
+05:59.510 --> 06:04.570
+Personally, I think it's a little silly to change the notation for this since it's essentially the same operation.
+
+06:05.130 --> 06:15.090
+I would rather see notation that emphasizes that the delT terms up in the numerators refer to different changes, one is a small change to temperature after a small change
+
+06:15.090 --> 06:19.750
+in time, the other is a small change to temperature after a small step in space.
+
+06:22.650 --> 06:29.200
+To reiterate a point I made in the calculus series, I do think it's healthy to initially read derivatives like this as a literal
+
+06:29.200 --> 06:34.430
+ratio between a small change to the function's output and the small change to the input that caused it.
+
+06:34.850 --> 06:42.079
+Just keep in mind that what this notation is meant to encode is the limit of that ratio for smaller and smaller nudges to the input,
+
+06:42.079 --> 06:45.830
+rather than a specific value of the ratio for a finitely small nudge.
+
+06:46.070 --> 06:49.890
+This goes for partial derivatives just as much as it does for ordinary derivatives.
+
+06:53.430 --> 06:57.030
+The heat equation is written in terms of these partial derivatives.
+
+06:57.530 --> 07:03.630
+It tells us that the way this function changes with respect to time depends on how it changes with respect to space.
+
+07:04.070 --> 07:09.170
+More specifically, it's proportional to the second partial derivative with respect to x.
+
+07:09.830 --> 07:18.130
+At a high level, the intuition is that at points where the temperature distribution curves, it tends to change more quickly in the direction of that curvature.
+
+07:18.710 --> 07:23.750
+Since a rule like this is written using partial derivatives, we call it a partial differential equation.
+
+07:24.450 --> 07:30.244
+This has the funny result that to an outsider, the name sounds like a tamer version of ordinary differential equations,
+
+07:30.244 --> 07:37.150
+when quite to the contrary, partial differential equations tend to tell a much richer story than ODEs, and are much harder to solve in general.
+
+07:37.790 --> 07:43.450
+The general heat equation applies to bodies in any number of dimensions, which would mean more inputs to our temperature function,
+
+07:44.105 --> 07:48.010
+but it'll be easiest for us to stay focused on the one-dimensional case of a rod.
+
+07:48.550 --> 07:54.190
+As it is, graphing this in a way which gives time its own axis already pushes our visuals into the third dimension.
+
+07:55.770 --> 07:58.770
+So I threw out this equation, but where does this come from?
+
+07:59.010 --> 08:01.060
+How could you think up something like this yourself?
+
+08:01.930 --> 08:09.250
+Well, for that let's simplify things by describing a discrete version of the setup, where you have only finitely many points x in a row.
+
+08:09.770 --> 08:16.750
+This is sort of like working in a pixelated universe where instead of having a continuum of temperatures, we have a finite set of separate values.
+
+08:17.510 --> 08:18.710
+The intuition here is simple.
+
+08:19.010 --> 08:25.710
+For a particular point, if its two neighbors on either side are on average hotter than it is, it will heat up.
+
+08:26.470 --> 08:29.110
+If they're cooler on average, it'll cool down.
+
+08:29.870 --> 08:37.710
+Here, specifically focus on these three neighboring points x1, x2, and x3, with corresponding temperatures T1, T2, and T3.
+
+08:37.980 --> 08:44.109
+What we want to compare is the average of T1 and T3 with the value of T2.
+
+08:45.450 --> 08:49.630
+When this difference is greater than zero, T2 will tend to heat up.
+
+08:50.990 --> 08:53.910
+And the bigger the difference, the faster it heats up.
+
+08:56.310 --> 09:01.690
+Likewise, if it's negative, T2 will tend to cool down, at a rate proportional to that difference.
+
+09:03.390 --> 09:12.550
+More formally, we write that the derivative of T2 with respect to time is proportional to the difference between its neighbors and its own value.
+
+09:13.190 --> 09:15.830
+Alpha here is simply a proportionality constant.
+
+09:16.890 --> 09:24.310
+To write this in a way which will ultimately explain the second derivative in the heat equation, let me rearrange this right hand a bit in terms of
+
+09:24.310 --> 09:27.870
+the difference between T1 and T2, and the difference between T2 and T3.
+
+09:28.476 --> 09:31.050
+You can quickly check that these two are the same.
+
+09:31.050 --> 09:40.370
+The top has half of T1, and in the bottom there are two minus signs in front of T1, so it's positive, and the half has been factored out.
+
+09:41.550 --> 09:44.050
+Likewise, both have half of T3.
+
+09:45.650 --> 09:54.350
+Then on the bottom we have a negative T2 that's effectively written twice, so when you take half of that it's the same as the single negative T2 written up top.
+
+09:56.490 --> 10:01.250
+Like I said, the reason to rewrite it is that it takes us a step closer to the language of derivatives.
+
+10:02.270 --> 10:06.550
+In fact, let's write these as delta T1 and delta T2.
+
+10:06.950 --> 10:11.670
+It's the same value on the right hand side, but we're adding a new perspective to how to think about it.
+
+10:12.110 --> 10:17.430
+Instead of comparing the average of the neighbors to T2, we're thinking about the difference of the differences.
+
+10:18.190 --> 10:20.684
+Here, take a moment to gut check that this makes sense.
+
+10:20.750 --> 10:28.750
+If those two differences are the same, then the average of T1 and T3 is the same as T2, so T2 will not tend to change.
+
+10:29.389 --> 10:42.170
+If delta T2 is bigger than delta T1, meaning the difference of the differences is positive, notice how the average of T1 and T3 is bigger than T2, so T2 tends to increase.
+
+10:43.590 --> 10:55.050
+And on the flip side, if the difference of the differences is negative, which means delta T2 is smaller than delta T1, it corresponds to an average of these neighbors being less than T2.
+
+10:55.610 --> 11:03.070
+We could be especially compact with our notation and write this whole term, the difference between the differences, as delta delta T1.
+
+11:04.070 --> 11:06.342
+This is known in the lingo as a second difference.
+
+11:06.930 --> 11:14.170
+If it feels a little weird to think about, keep in mind, it's essentially a compact way of writing the idea of how much T2 differs from the average of its neighbors.
+
+11:14.730 --> 11:17.224
+It just has this extra factor of one half, is all.
+
+11:17.610 --> 11:22.570
+And that factor doesn't really matter, because either way we're writing this equation in terms of some proportionality constant.
+
+11:23.130 --> 11:29.310
+The upshot is that the rate of change for the temperature of a point is proportional to the second difference around it.
+
+11:30.170 --> 11:37.070
+As we go from this finite context to the infinite continuous case, the analog of a second difference is the second derivative.
+
+11:39.630 --> 11:48.870
+Instead of looking at the difference between the temperature values at points some fixed distance apart, you instead consider what happens as you shrink the size of that step towards zero.
+
+11:49.430 --> 11:56.310
+And in calculus, instead of talking about absolute differences, which would also approach zero, you think in terms of the rate of change.
+
+11:56.850 --> 12:00.470
+In this case, what's the rate of change in temperature per unit distance?
+
+12:01.190 --> 12:03.684
+And remember, there are two separate rates of change at play.
+
+12:03.910 --> 12:09.250
+How does that temperature change as time progresses, and how does the temperature change as you move along the rod?
+
+12:10.010 --> 12:13.171
+The core intuition remains the same as what we had in the discrete case.
+
+12:13.250 --> 12:21.310
+To know how a point differs from its neighbors, look not just at how the function changes from one point to the next, but at how the rate of change itself changes.
+
+12:23.810 --> 12:32.490
+Now in calculus land, we write this as del-squared t over del x-squared, the second partial derivative of our function with respect to x.
+
+12:33.230 --> 12:40.830
+Notice how this slope increases at points where the graph curves upwards, meaning the rate of change of the rate of change is positive.
+
+12:41.630 --> 12:49.510
+Similarly, that slope decreases at points where the graph curves downwards, where the rate of change of this rate of change is negative.
+
+12:50.770 --> 12:54.470
+Tuck that away as a meaningful intuition for problems well beyond the heat equation.
+
+12:54.930 --> 12:59.370
+Second derivatives give a measure of how a value compares to the average of its neighbors.
+
+13:00.430 --> 13:03.490
+Hopefully that gives some satisfying added color to the equation.
+
+13:03.970 --> 13:11.240
+It's already pretty intuitive when you read it as saying that curved points tend to flatten out, but I think there's something even more satisfying about seeing
+
+13:11.240 --> 13:18.330
+a partial differential equation like this arise almost mechanistically from thinking about each point as simply tending towards the average of its neighbors.
+
+13:19.950 --> 13:24.130
+Take a moment to compare what this feels like to the case of ordinary differential equations.
+
+13:24.590 --> 13:34.550
+For example, if we have multiple bodies in space tugging at each other with gravity, what we're analyzing is a handful of changing numbers, in this case the coordinates of each object.
+
+13:35.150 --> 13:42.930
+The rate of change for any one of these values depends on the values of the other numbers, and we often write this down as a system of equations.
+
+13:42.930 --> 13:50.270
+On the left, we have the derivative of each value with respect to time, and on the right there's some combination of all the other values.
+
+13:51.830 --> 13:59.172
+In our partial differential equation, the difference is that we have infinitely many values changing from a continuum, and again,
+
+13:59.172 --> 14:09.790
+the way that any one of these values changes depends on the other values, but quite helpfully, each one only depends on its immediate neighbors in some limiting sense of the word neighbor.
+
+14:10.350 --> 14:21.050
+So here, the relation on the right hand side is not a sum or product of the other numbers, it's instead a kind of derivative, just a derivative with respect to space instead of with respect to time.
+
+14:21.930 --> 14:30.290
+In a sense, when you think about it, this one partial differential equation is like a system of infinitely many equations, one for each point on the rod.
+
+14:32.890 --> 14:37.990
+You might wonder about objects which are spread out in more than one dimension, like a plate, or something three dimensional.
+
+14:37.990 --> 14:45.310
+In that case the equation looks quite similar, but you include the second derivative with respect to the other spatial directions as well.
+
+14:46.710 --> 14:56.730
+And adding up all of these second spatial derivatives like this is common enough as an operation that it has its own special name, the Laplacian, often written as this upside down triangle squared.
+
+14:57.430 --> 15:04.270
+It's essentially a multivariable version of the second derivative, and the intuition for this equation is no different from the one dimensional case.
+
+15:04.690 --> 15:14.450
+This Laplacian can still be thought of as measuring how different is a point from the average of its neighbors, but now these neighbors aren't just left and right of it, they're all around.
+
+15:16.722 --> 15:23.050
+For the curious among you, I did a couple of videos during my time at Khan Academy on this operator if you want to go check them out.
+
+15:24.010 --> 15:29.070
+For those of you with multivariable calculus under your belt, it's nice to think about as the divergence of the gradient.
+
+15:29.750 --> 15:34.050
+But you don't have to worry about that, for our purposes let's stay focused on the one dimensional case.
+
+15:34.710 --> 15:38.270
+If you feel like you understand all of this, pat yourself on the back.
+
+15:38.730 --> 15:45.410
+Being able to read a PDE is no joke, and it's a powerful addition to have to your vocabulary for describing the world around you.
+
+15:46.090 --> 15:52.050
+But after all of this time spent interpreting the equations, I say it's high time we start solving them, don't you?
+
+15:52.636 --> 15:59.299
+And trust me, there are few pieces of math quite as satisfying as what Poodlehaired Fourier over here developed to solve this problem.
+
+15:59.970 --> 16:02.002
+All this and more in the next chapter.
