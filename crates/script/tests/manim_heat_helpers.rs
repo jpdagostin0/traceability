@@ -1,5 +1,6 @@
 //! Heat-video helpers: temperature_to_color, ShowIncreasingSubsets,
-//! DashedVMobject, ShowCreationThenFadeAround and frame_time.
+//! DashedVMobject, ShowCreationThenFadeAround, frame_time, and billboard
+//! text lifted off coplanar fills in a ThreeDScene.
 
 use pipeline_script::Runtime;
 
@@ -85,4 +86,23 @@ fn frame_time_follows_the_drawn_frame() {
     let x1 = runtime.frame(1.0).unwrap().drawing.positions[0][0];
     let x3 = runtime.frame(3.0).unwrap().drawing.positions[0][0];
     assert!(x3 > x1, "{x1} {x3}");
+}
+
+#[test]
+fn billboard_text_lifts_towards_the_eye() {
+    let (_, logs) = run(r#"
+        local scene = m.ThreeDScene()
+        scene:set_camera_orientation({ phi = 0, theta = -90 * m.DEGREES })
+        scene:add(m.Rectangle({ fill_opacity = 1 }), m.Tex('x'))
+        scene:wait()
+        local zs = {}
+        local fake = setmetatable({}, { __index = function(_, k)
+            if k == 'text' then return function(_, x, y, z) zs[#zs + 1] = z end end
+            return function() end
+        end })
+        scene:draw(fake, 0.5)
+        print(#zs, zs[1] > 0.01, zs[1] < 0.05)
+        function pipeline.draw() end
+    "#);
+    assert_eq!(logs[0], "1\ttrue\ttrue");
 }

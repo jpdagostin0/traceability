@@ -8,6 +8,8 @@ local count, partial_path, point_at = I.count, I.partial_path, I.point_at
 
 -- The sRGB transfer curve as one exponent.
 local BLEND_GAMMA = 2.2
+-- How far billboarded text sits in front of its anchor, towards the eye.
+local TEXT_LIFT = 0.02
 
 --- Stroke widths are in manim's units at zoom 1; `ctx.stroke_scale` keeps
 --- them the same on screen as the camera zooms, as manim's pixel widths do.
@@ -125,6 +127,15 @@ local function draw_state(pl, s, ctx)
     if ctx.three_d and (s.billboard ~= false) then
       opts.size = h
       opts.billboard = true
+      -- A billboard facing the camera lies in the plane of any flat fill
+      -- under it when the camera looks straight at that fill (2D shots in
+      -- a ThreeDScene): lift it a little towards the eye so it never
+      -- z-fights with the backing (glyphs came out half hidden).
+      if ctx.eye then
+        local d = ctx.eye - center
+        local len = norm(d)
+        if len > 1e-9 then center = center + d * (TEXT_LIFT / len) end
+      end
       pl:text(center[1], center[2], center[3], s.text, opts)
       return
     end
