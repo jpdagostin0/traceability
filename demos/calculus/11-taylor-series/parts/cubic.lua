@@ -230,8 +230,9 @@ function C.solve_for_c4(scene, p)
     local a = 0.5 * (i - 1) / 3
     anims[i] = m.Transform(c4, fraction, { run_time = 3, rate_func = m.squish_rate_func(m.smooth, a, a + 2 / 3) })
   end
-  anims[#anims + 1] = m.ApplyMethod(p.plus_quartic_term[4], function(x) x:shift(m.MED_SMALL_BUFF * m.RIGHT) end,
-    { run_time = 2 })
+  -- manim moves x^4 as one piece; here x and ^4 are two parts.
+  local x_to_4 = m.VGroup(p.plus_quartic_term[3], p.plus_quartic_term[4])
+  anims[#anims + 1] = m.ApplyMethod(x_to_4, function(x) x:shift(m.MED_SMALL_BUFF * m.RIGHT) end, { run_time = 2 })
   scene:play(unpack(anims))
   scene:wait(3)
 end

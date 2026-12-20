@@ -153,8 +153,13 @@ return function(scene)
   local target = group:copy()
   target:arrange(m.RIGHT, m.SMALL_BUFF)
   target:to_corner(m.UR)
-  local exp_2 = m.Tex('2'):scale(0.8 * tex_scale_factor)
-  exp_2:next_to(target[3], m.UR, 0)
+  -- manim puts a 2 at the UR of the height's (x - a). Tex parts carry the
+  -- whole expression's box, so typeset the height with ^{2} and take that
+  -- part, lined up on the (x - a) in the target.
+  local squared = m.Tex('\\text{Height} = ', '\\frac{d^2 f_{\\text{area}}}{dx^2}(a)', '(x-a)', '^{2}')
+  squared:scale(tex_scale_factor)
+  squared:shift(target[3][2]:get_center() - squared[3]:get_center())
+  local exp_2 = squared[4]
   equals_half:scale(0.1)
   equals_half:move_to(tri)
   equals_half:set_fill(nil, 0)
