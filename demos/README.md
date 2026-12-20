@@ -347,6 +347,11 @@ Translating the Python:
 | `OpeningQuote`, `VideoSeries`, `Car`/`MoveCar` | `m.play_opening_quote`, `m.VideoSeries`, `m.Car`/`m.MoveCar` |
 | `UpdateFromAlphaFunc`, `Homotopy`, `ApplyWave` | same names under `m.` |
 | `VectorField`, `PhaseFlow`, `ApplyToCenters(PhaseFlow, mob, ...)`, `SurfaceMesh`, `ShowCreationThenDestruction` | `m.VectorField`, `m.PhaseFlow`, `m.ApplyToCentersPhaseFlow`, `m.SurfaceMesh`, `m.ShowCreationThenDestruction` |
+| `ShowPassingFlash`, `VShowPassingFlash`, `FlashAround`, `FlashUnder`, `ShowCreationThenFadeOut`, `VFadeIn`/`VFadeOut`/`VFadeInThenOut` | same names under `m.` |
+| `Arrow(a, b, path_arc=t)`, `CurvedArrow(a, b, angle=t)` | `m.CurvedArrow(a, b, { angle = t, buff = 0.25 })`, `m.CurvedArrow(a, b, { angle = t })` |
+| `Cross(mob)`, `FullScreenFadeRectangle()`, `Cylinder(...)` | `m.Cross(mob)`, `m.FullScreenFadeRectangle()`, `m.Cylinder({ radius, height })` |
+| `mob.match_x(other)`, `match_y`/`match_z`/`match_color`/`set_depth`/`match_depth` | `mob:match_x(other)`, ... |
+| `Anim(mob, remover=True)` | `m.Anim(mob, { remover = true })` |
 | `mob.become(other)` | `mob:become(other)` |
 
 When the original uses something the Lua manim lacks, add it to
