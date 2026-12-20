@@ -278,6 +278,11 @@ const MODULES: &[(&str, &str, &str)] = &[
         "manim/change_decimal_to_value.lua",
         include_str!("../../lua/manim/change_decimal_to_value.lua"),
     ),
+    (
+        "manim.fourier_circles_scene",
+        "manim/fourier_circles_scene.lua",
+        include_str!("../../lua/manim/fourier_circles_scene.lua"),
+    ),
 ];
 
 /// The path and source of built-in module `name`.

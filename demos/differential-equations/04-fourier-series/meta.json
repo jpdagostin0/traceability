@@ -3,8 +3,9 @@
   "series": "differential-equations",
   "order": 4,
   "summary": "Sums of rotating vectors c_n e^{2πint} can draw any closed curve; the coefficients come from one integral, c_n = ∫ f(t)e^{−2πint} dt, and for a real function the vectors pair up into the cosine series that solved the heat equation.",
-  "description": "A step is built from cosine waves; then chains of rotating arrows trace a pi symbol, the outline is wound around the origin to find each arrow, and arrows in pairs trace the step.",
+  "description": "Rotating vectors draw an eighth note and an intricate doodle; the heat equation's step is built from cosine waves; the integral trick finds each vector's coefficient; and pairs of vectors trace the step.",
   "level": "intermediate",
+  "narration": "video",
   "sources": [
     {
       "file": "_2019/diffyq/part4/fourier_series_scenes.py",

@@ -1,6 +1,8 @@
 % Adapted from 3Blue1Brown's "But what is a Fourier series? From heat flow
 % to drawing with circles | DE4" (scenes in _2019/diffyq/part4/ of
-% github.com/3b1b/videos). CC BY-NC-SA 4.0, see demos/LICENSE.
+% github.com/3b1b/videos). The scene (parts/) is a port of the video's
+% scenes and narration.vtt is the video's captions retimed onto it.
+% CC BY-NC-SA 4.0, see demos/LICENSE.
 \documentclass{article}
 \usepackage{amsmath}
 \usepackage{amssymb}
@@ -37,10 +39,10 @@ step ($f = 1$ on the left half, $-1$ on the right) Chapter~3 used
   f(x) = \frac{4}{\pi}\Big(\cos x - \frac{\cos 3x}{3} + \frac{\cos 5x}{5}
   - \frac{\cos 7x}{7} + \cdots\Big).
 \]
-Figure~\ref{fig:waves} breaks it into its first four waves. Each is a smooth
-wave, yet their running sum flattens out on each half and steepens at
-$x = \pi/2$, and with $25$ terms it is close to the step everywhere except
-in a thin band around the jump.
+Figure~\ref{fig:waves} builds it up one wave at a time. Each is a smooth
+wave, yet their running sum flattens out on each half and steepens at the
+jump, and with many terms it is close to the step everywhere except in a
+thin band around the jump.
 
 It is surprising that smooth waves can add up to a discontinuous
 function, and Fourier's contemporaries doubted it. Two things need
@@ -49,9 +51,10 @@ clearer in a more general setting.
 
 \begin{figure}
   \centering
-  \pview[time=10.5, width=0.7]
-  \caption{The first four nonzero terms of the cosine series of the step
-    (below) and the sum of $25$ terms (yellow, above).}
+  \pview[time=322, width=0.7]
+  \caption{Two rods at $1$ and $-1$ degrees make a step (on $[0, 1]$ in the
+    scene); partial sums of its cosine series build it up, one wave at a
+    time.}
   \label{fig:waves}
 \end{figure}
 
@@ -81,16 +84,17 @@ $c_1 e^{2\pi i t}$ from its tip, then $c_{-1} e^{-2\pi i t}$, and so on. As
 $t$ runs from $0$ to $1$ every arrow turns a whole number of times, so the
 last tip comes back to where it started and traces a closed curve. With the
 right constants that curve can be any reasonable closed curve. In
-Figure~\ref{fig:drawing} the target is an outline of the letter $\pi$; with
-$N = 1$ the three arrows draw an ellipse, with $N = 4$ a lumpy sketch, and
-with $N = 20$ (41 arrows) a recognisable $\pi$ with slightly rounded
-corners.
+Figure~\ref{fig:drawing} the target is an outline of the letter $\pi$, drawn
+by $101$ arrows ($N = 50$). Later the scene lets the number of arrows grow
+from $2$ to $250$ on a more intricate drawing, and the traced curve closes
+in on it.
 
 \begin{figure}
   \centering
-  \pview[time=28.5, width=0.7]
-  \caption{The partial sum of order $N = 20$: $41$ rotating arrows, chained
-    tip to tail, trace the outline of $\pi$ (grey).}
+  \pview[time=685, width=0.7]
+  \caption{The partial sum of order $N = 50$: $101$ rotating arrows, chained
+    tip to tail, trace the outline of $\pi$. Along the top, the first few
+    arrows turn on their own.}
   \label{fig:drawing}
 \end{figure}
 
@@ -126,20 +130,18 @@ mass of the curve it traces.
 The formula also makes sense when we start from a curve rather than a
 series: \eqref{eq:coefficient} defines $c_n$ for any integrable $f$, and the
 question becomes whether the series with those coefficients gives back
-$f$. Figure~\ref{fig:winding} shows the computation as the scene performs
-it. The outline $f(t)$ is multiplied by $e^{-2\pi i n t}$, which winds it
-around the origin $n$ times in the opposite direction, and the red dot
-marks the average of the wound curve. For $n = 0$ it is the outline's
-centre; for $n = 1, -1, 2$ the dot lands exactly on the tip of the yellow
-arrow $c_n$, the arrow that the drawing of Section~\ref{sec:vectors} used.
-(The scene evaluates the integral as an average over $1024$ points of the
-outline.)
+$f$. Figure~\ref{fig:winding} shows the case $n = 0$ as the scene draws
+it: $f$ sampled at evenly spaced times, and the centre of mass of the
+samples, which settles on $c_0$ as the samples get finer. The scene then
+multiplies $f$ by $e^{-2 \cdot 2\pi i t}$ to make the $c_2$ arrow hold still
+and averages again. (Every drawing in the scene is made this way: its
+$c_n$ are averages over $2000$ points of the outline.)
 
 \begin{figure}
   \centering
-  \pview[time=37, width=0.7]
-  \caption{The outline of $\pi$ multiplied by $e^{-2\pi i t}$ (teal). Its
-    average (red dot) is the coefficient $c_1$ (yellow arrow).}
+  \pview[time=1036, width=0.7]
+  \caption{Samples of $f(t)$ at evenly spaced $t$ (pink) and their centre
+    of mass (red): the constant term $c_0 = \int_0^1 f(t)\,dt$.}
   \label{fig:winding}
 \end{figure}
 
@@ -177,9 +179,11 @@ $2\,\mathrm{Re}(c_n e^{2\pi i n t})$.
 
 \begin{figure}
   \centering
-  \pview[time=52, width=0.7]
-  \caption{Pairs of arrows for the step ($|n| \le 15$) keep the tip on the
-    real axis; below, its position over time traces the partial sum.}
+  \pview[time=1380, width=0.7]
+  \caption{Pairs of arrows for the scene's step ($1$, then $-1$; odd $n$,
+    $|n| \le 101$) keep the tip on the real axis; the green trace falling
+    below is the position of the first pair over time. The scene's step is
+    the one above shifted by a quarter period, so its pairs give sines.}
   \label{fig:step}
 \end{figure}
 
