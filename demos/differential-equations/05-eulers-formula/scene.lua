@@ -22,7 +22,8 @@ for _, part in ipairs({
   '03-defining-property-of-exp', '04-introduce-physical-model', '05-imaginary-constant',
   '06-multiplication-by-i', '07-imaginary-circle', '08-taylor-series', '09-s-plane',
   '10-odes-to-exp', '11-basic-spring', '12-spring-equation', '13-damping-force-demo',
-  '14-solution-graph', '15-rearrange', '16-set-of-initial-conditions',
+  '14-solution-graph', '15-rearrange', '16-set-of-initial-conditions', '17-reference-guessing-exp',
+  '18-from-guess-to-laplace', '19-solve-for-s',
 }) do
   require('parts.' .. part)(scene)
 end
