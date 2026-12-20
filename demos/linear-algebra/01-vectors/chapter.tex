@@ -30,16 +30,16 @@ descriptions agree. Everything later in the subject, from systems of
 equations to eigenvalues, uses these two languages side by side, and much of
 its power comes from translating between them.
 
-Hermann Weyl once described the introduction of numbers as coordinates as an
-act of violence: the geometry of space exists before anyone lays a grid on
-it. Coordinates are indispensable for computing, but they are a choice. Keep
-that in mind; later chapters return to it when they change coordinates.
+Hermann Weyl called the introduction of numbers as coordinates an act of
+violence: the geometry of space exists before anyone lays a grid on it.
+Coordinates are indispensable for computing, but they are a choice, and
+Chapter~13 returns to that choice when it changes coordinates.
 
 \section{What is a vector?}\label{sec:what}
 \atsection{What is a vector?}
 
-The word \emph{vector} is used in three related ways, which it helps to keep
-apart at first and to merge afterwards.
+The word \emph{vector} is used in three related ways. It helps to keep them
+apart at first and to merge them afterwards.
 
 \subsection{Arrows}\label{sec:arrows}
 \atsection{The physics student}
@@ -88,10 +88,10 @@ The mathematician's view generalises both: a vector is anything for which
 there are sensible notions of adding two of them and of multiplying one by
 a number, obeying a short list of rules (Section~\ref{sec:rules} states
 them). Arrows qualify and lists qualify, and so do polynomials, functions
-and many other objects. This abstract view is the subject of the last
-chapter of the book. Until then we work concretely, with arrows and lists,
-but the lesson is already visible: everything in linear algebra turns around
-addition and scaling.
+and many other objects. This abstract view is the subject of
+Chapter~16. Until then we work concretely, with arrows and lists, but the
+lesson is already visible: everything in linear algebra turns on addition
+and scaling.
 
 \section{Vectors in coordinates}\label{sec:coordinates}
 
@@ -189,8 +189,9 @@ point three right and one down.
 \paragraph{Notation.} A vector is written as a column in square brackets,
 $\bigl[\begin{smallmatrix}x\\y\end{smallmatrix}\bigr]$, to keep it apart from
 the point $(x, y)$; in running text we also write $(x, y)$ for the vector
-when no confusion can arise. Vectors are named with arrows ($\vec v$) or in
-bold ($\mathbf v$); the entries are also called \emph{components}. The
+when no confusion can arise. This book names vectors with arrows, $\vec v$
+(many texts use bold, $\mathbf v$); the entries are also called
+\emph{components}. The
 vector $\vec 0 = \bigl[\begin{smallmatrix}0\\0\end{smallmatrix}\bigr]$, an
 arrow of length zero, is the \emph{zero vector}.
 
@@ -318,7 +319,7 @@ For $\vec v = (1, 2)$ and $\vec w = (3, -1)$ (Figure~\ref{fig:four-step}),
   = \begin{bmatrix} 1 + 3 \\ 2 + (-1) \end{bmatrix}
   = \begin{bmatrix} 4 \\ 1 \end{bmatrix} .
 \end{equation*}
-In space the rule is the same, one more entry:
+In space the rule is the same, with one more entry:
 $(2, 1, 3) + (-1, 4, 0) = (1, 5, 3)$.
 \end{example}
 
@@ -335,10 +336,11 @@ number of components can be added.
 \subsection{The parallelogram rule, negatives and differences}\label{sec:parallelogram}
 
 Adding in the other order, $\vec w + \vec v$, slides $\vec v$ onto the tip of
-$\vec w$ instead. The two paths are the two pairs of sides of a
-parallelogram with corners $\vec 0$, $\vec v$, $\vec w$ and its fourth
-corner, and they meet at that corner: $\vec v + \vec w = \vec w + \vec v$,
-the diagonal of the parallelogram. The numbers say the same thing, since
+$\vec w$ instead. When $\vec v$ and $\vec w$ do not lie on one line, the two
+paths are the two pairs of opposite sides of a parallelogram with corners
+$\vec 0$, $\vec v$ and $\vec w$, and both end at its fourth corner:
+$\vec v + \vec w = \vec w + \vec v$ is the diagonal of the parallelogram
+from the origin. The numbers say the same thing, since
 $x_1 + x_2 = x_2 + x_1$.
 
 \begin{definition}[Negative, difference]\label{def:difference}
@@ -392,7 +394,8 @@ stretches it by a factor of $1.8$ (Figure~\ref{fig:scale}).
 For a real number $c$ and a vector $\vec v$, the \emph{scalar multiple}
 $c\vec v$ is the vector on the line through the origin and $\vec v$ that is
 $|c|$ times as long as $\vec v$, pointing the same way as $\vec v$ if $c > 0$
-and the opposite way if $c < 0$; $0\vec v = \vec 0$. Numbers used this way
+and the opposite way if $c < 0$; $0\vec v = \vec 0$ and $c\vec 0 = \vec 0$.
+Numbers used this way
 are called \emph{scalars}, and the operation \emph{scaling}.
 \end{definition}
 
@@ -427,8 +430,8 @@ Its tip is $(cx, cy)$.
   \qquad
   -1.8\begin{bmatrix} 3 \\ 1 \end{bmatrix} = \begin{bmatrix} -5.4 \\ -1.8 \end{bmatrix}.
 \end{equation*}
-Both coordinates change by the same factor, so their ratio, which fixes the
-line, does not change (Figure~\ref{fig:scale-numbers}). In $\mathbb{R}^n$,
+Both coordinates change by the same factor, so the line through the origin
+on which the vector lies does not change (Figure~\ref{fig:scale-numbers}). In $\mathbb{R}^n$,
 $c(v_1, \dots, v_n) = (cv_1, \dots, cv_n)$.
 \end{example}
 
@@ -474,8 +477,9 @@ Two vectors are \emph{parallel} if one is a scalar multiple of the other.
 \end{definition}
 
 By this definition $\vec 0$ is parallel to every vector, since
-$\vec 0 = 0\vec v$. In the plane, nonzero $(a, b)$ and $(c, d)$ are parallel
-exactly when $ad - bc = 0$; that number will reappear as the determinant.
+$\vec 0 = 0\vec v$. In the plane, $(a, b)$ and $(c, d)$ are parallel
+exactly when $ad - bc = 0$ (an exercise at the end proves it); that number
+reappears in Chapter~6 as the determinant.
 
 \begin{example}\label{ex:parallel}
 $(3, 4)$ has length $5$, and its unit vector is $(0.6, 0.8)$. The vector
@@ -517,7 +521,7 @@ place however they are grouped. Rule 5 says that scaling the tip-to-tail
 triangle of Figure~\ref{fig:sum} by $a$ scales each of its sides by $a$: a
 similar triangle. These eight rules are exactly the list the mathematician's
 view (Section~\ref{sec:abstract}) asks of anything that wants to be called a
-vector; the last chapter takes them as the definition of a vector space.
+vector; Chapter~16 takes them as the definition of a vector space.
 
 \begin{definition}[Linear combination]\label{def:combination}
 A \emph{linear combination} of vectors $\vec v_1, \dots, \vec v_k$ is any
@@ -609,8 +613,9 @@ $\frac13(\vec A + \vec B + \vec C)$. For the triangle $(0, 0)$, $(4, 0)$,
 $(2, 6)$ the centroid is $(2, 2)$.
 
 \paragraph{Mixing.} A colour on a screen is a vector of red, green and blue
-intensities between $0$ and $1$. Blending two colours, $t\vec c_1 + (1 -
-t)\vec c_2$ for $0 \le t \le 1$, is a linear combination: half red
+intensities between $0$ and $1$. Blending two colours,
+$t\vec c_1 + (1 - t)\vec c_2$ for $0 \le t \le 1$, is a linear combination:
+half red
 $(1, 0, 0)$ and half blue $(0, 0, 1)$ is the purple $(0.5, 0, 0.5)$.
 
 \section{Summary}\label{sec:summary}
@@ -716,6 +721,21 @@ $\vec v + \vec w$ form a triangle, and a side of a triangle is no longer
 than the sum of the other two. Equality holds when the triangle is flat with
 both pieces pointing the same way, that is when one vector is a nonnegative
 multiple of the other.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Show that $(a, b)$ and $(c, d)$ are parallel exactly when $ad - bc = 0$.
+\begin{hint}
+If $(c, d) = t(a, b)$, compute $ad - bc$. For the converse, treat $(a, b) = \vec 0$
+separately, and otherwise try $t = c/a$ or $t = d/b$.
+\end{hint}
+\begin{solution}
+If $(c, d) = t(a, b)$ then $ad - bc = a(tb) - b(ta) = 0$, and likewise if
+$(a, b) = t(c, d)$. Conversely, suppose $ad - bc = 0$. If $(a, b) = \vec 0$
+the vectors are parallel. If $a \ne 0$, put $t = c/a$: then $ta = c$ and
+$tb = bc/a = ad/a = d$, so $(c, d) = t(a, b)$. If $a = 0$ then $b \ne 0$,
+and $ad - bc = -bc = 0$ forces $c = 0$, so $(c, d) = (0, d) = \tfrac{d}{b}(0, b)$.
 \end{solution}
 \end{exercise}
 
