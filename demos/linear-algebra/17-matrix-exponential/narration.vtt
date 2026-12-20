@@ -182,3 +182,93 @@ As to what sorts of specific examples might motivate matrix exponents, two come 
 
 06:34.460 --> 06:37.500
 One involving relationships, and the other quantum mechanics.
+
+06:38.180 --> 06:39.240
+Let's start with relationships.
+
+06:43.080 --> 06:54.504
+Suppose we have two lovers, let's call them Romeo and Juliet, and let's let x represent Juliet's love for Romeo, and y represent his love for her, both of which are going to be values
+
+06:54.504 --> 06:55.940
+that change with time.
+
+06:56.900 --> 07:03.000
+This is an example we actually touched on in chapter 1, based on a Steven Strogatz article, but it's okay if you didn't see that.
+
+07:03.580 --> 07:13.780
+The way their relationship works is that the rate at Juliet's love for Romeo changes, the derivative of this value, is equal to negative one times Romeo's love for her.
+
+07:14.560 --> 07:24.800
+So in other words, when Romeo is expressing cool disinterest, that's when Juliet's feelings actually increase, whereas if he becomes too infatuated, her interest will start to fade.
+
+07:27.100 --> 07:28.927
+Romeo, on the other hand, is the opposite.
+
+07:29.060 --> 07:41.700
+The rate of change of his love is equal to the of Juliet's love, so while Juliet is mad at him, his affections tend to decrease, whereas if she loves him, that's when his feelings grow.
+
+07:42.580 --> 07:45.240
+Of course, neither one of these numbers is holding still.
+
+07:45.680 --> 07:52.360
+As Romeo's love increases in response to Juliet, her equation continues to apply and drives her love down.
+
+07:53.360 --> 08:03.320
+Both of these equations always apply, from each infinitesimal point in time to the next, so every slight change to one value immediately influences the rate of change of the other.
+
+08:04.120 --> 08:06.560
+This is a system of differential equations.
+
+08:06.820 --> 08:14.520
+It's a puzzle, where your challenge is to find explicit functions for x of t and y of t that make both of these expressions true.
+
+08:15.640 --> 08:23.740
+Now, as systems of differential equations go, this one is on the simpler side, enough so that many calculus students could probably just guess at an answer.
+
+08:24.300 --> 08:28.500
+But keep in mind, it's not enough to find some pair of functions that makes this true.
+
+08:29.000 --> 08:38.840
+If you want to actually predict where Romeo and Juliet end up after some starting point, you have to make sure that your functions match the initial set of conditions at time t equals 0.
+
+08:39.740 --> 08:49.540
+More to the point, our actual goal today is to systematically solve more general versions of this equation, without guessing and checking, and it's that question that leads us to matrix exponents.
+
+08:50.680 --> 08:58.000
+Very often when you have multiple changing values like this, it's helpful to package them together as coordinates of a single point in a higher dimensional space.
+
+08:58.800 --> 09:10.920
+So for Romeo and Juliet, think of their relationship as a point in a 2D space, the x-coordinate capturing Juliet's feelings, and the y-coordinate capturing Romeo's.
+
+09:13.200 --> 09:18.240
+Sometimes it's helpful to picture this as an arrow from the origin, other times just as a point.
+
+09:18.700 --> 09:24.680
+All that really matters is that it encodes two numbers, and moving forward we'll be writing that as a column vector.
+
+09:25.300 --> 09:27.572
+And of course, this is all a function of time.
+
+09:28.500 --> 09:37.486
+You might picture the rate of change of this state, the thing that packages together the derivative of x and the derivative of y, as a kind of velocity vector in this state space,
+
+09:37.486 --> 09:43.360
+something that tugs at our point in some direction and with some magnitude that indicates how quickly it's changing.
+
+09:45.560 --> 09:52.420
+Remember, the rule here is that the rate of change of x is negative y, and the rate of change of y is x.
+
+09:53.300 --> 10:01.440
+Set up as vectors like this, we could rewrite the right hand side of this equation as a product of this matrix with the original vector xy.
+
+10:02.080 --> 10:06.940
+The top row encodes Juliet's rule, and the bottom row encodes Romeo's rule.
+
+10:07.800 --> 10:15.880
+So what we have here is a differential equation telling us that the rate of change of some vector is equal to a certain matrix times itself.
+
+10:19.120 --> 10:27.657
+In a moment we'll talk about how matrix exponentiation solves this kind of equation, but before that let me show you a simpler way that we can solve this particular system,
+
+10:27.657 --> 10:32.720
+one that uses pure geometry, and it helps set the stage for visualizing matrix exponents a bit later.

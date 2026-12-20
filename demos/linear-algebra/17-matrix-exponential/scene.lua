@@ -18,10 +18,11 @@ scene:describe('A port of the video: the Taylor series that defines e to a matri
 for _, part in ipairs({
   '00-zoom-in-on-problem', '01-lead-to-physics-and-qm', '02-plan-for-this-video', '03-introduce-the-computation',
   '04-why-torture-matrices', '05-definition-first-vs-last',
+  '06-romeo-and-juliet', '07-discuss-system', '08-how-example-leads-to-matrix-exponents', '09-romeo-juliet-vector-space',
 }) do
   require('parts.' .. part)(scene)
 end
 
-scene:sync(398)
+scene:sync(634)
 
 scene:install()
