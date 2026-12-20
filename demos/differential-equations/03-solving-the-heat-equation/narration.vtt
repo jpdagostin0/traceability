@@ -59,3 +59,72 @@ If you know multiple solutions, the sum of these functions is also a solution.
 
 01:42.580 --> 01:47.380
 And number three, Most surprisingly, any function can be expressed as a sum of sine waves.
+
+01:48.060 --> 01:57.094
+A pedantic mathematician might point out that there are some pathological exceptions, but basically any distribution you would come across in practice,
+
+01:57.094 --> 02:02.860
+including discontinuous ones, can be written as a sum of sine waves, potentially infinitely many.
+
+02:03.740 --> 02:07.740
+And if you've ever heard of Fourier series, you've at least heard of this last idea.
+
+02:08.280 --> 02:13.680
+And if so, maybe you've wondered, why on earth would anyone care about breaking down a function as a sum of sine waves?
+
+02:14.380 --> 02:23.440
+Well, in many applications, sine waves are nicer to deal with than anything else, and differential equations offer us a really nice context where you can see how that plays out.
+
+02:23.760 --> 02:31.906
+For our heat equation, when you write a function as a sum of these waves, the relatively clean second derivatives make it easy to solve the heat equation
+
+02:31.906 --> 02:39.841
+for each one of them, and as you'll see, a sum of solutions to this equation gives us another solution, and so in turn that will give us a recipe for
+
+02:39.841 --> 02:44.000
+solving the heat equation for any complicated distribution as an initial state.
+
+02:44.860 --> 02:46.420
+Here, let's dig into that first step.
+
+02:46.420 --> 02:49.720
+Why exactly would sine waves play nicely with the heat equation?
+
+02:50.460 --> 02:59.020
+To avoid messy constants, let's start simple and say that the temperature function at time t equals 0 is simply sine of x, where x describes the point on the rod.
+
+03:00.500 --> 03:07.975
+Yes, the idea of a rod's temperature just happening to look like sine of x, varying around whatever temperature our conventions arbitrarily label as 0,
+
+03:07.975 --> 03:15.549
+is clearly absurd, but in math you should always be happy to play with examples that are idealized, potentially well beyond the point of being realistic,
+
+03:15.549 --> 03:20.960
+because they can offer a good first step in the direction of something more general, and hence more realistic.
+
+03:22.980 --> 03:30.680
+The right-hand side of this heat equation asks about the second derivative of our function, how much our temperature distribution curves as you move along space.
+
+03:31.600 --> 03:35.872
+The derivative of sine of x is cosine of x, whose derivative in turn is negative sine of x.
+
+03:37.540 --> 03:42.620
+The amount the wave curves is, in a sense, equal and opposite to its height at each point.
+
+03:45.456 --> 03:53.211
+So at least at time t equals 0, this has the peculiar effect that each point changes its temperature at a rate proportional to the temperature
+
+03:53.211 --> 03:57.440
+of the point itself, with the same proportionality constant across all points.
+
+03:58.680 --> 04:07.128
+So after some tiny time step, everything scales down by the same factor, and after that, it's still the same sine curve shape, just scaled down a bit,
+
+04:07.128 --> 04:11.940
+so the same logic applies, and the next time step would scale it down uniformly again.
+
+04:12.420 --> 04:16.820
+This applies just as well in the limit, as the size of these time steps approaches 0.
+
+04:17.399 --> 04:27.020
+So unlike other temperature distributions, sine waves are peculiar in that they'll get scaled down uniformly, looking like some constant times sine of x for all times t.

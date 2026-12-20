@@ -20,10 +20,13 @@ scene:describe('A port of 3Blue1Brown\'s Solving the heat equation: the three co
 
 for _, part in ipairs({
   '00-last-chapter-wrapper', '01-three-constraints', '02-ocean-of-possibilities', '03-three-main-observations',
+  '04-fourier-series-illustration', '05-simple-cos-exp-graph', '06-add-multiple-solutions',
+  '07-break-down-a-function', '08-analyze-sine-curve', '09-sine-curve-is-unrealistic',
+  '10-analyze-sine-curve-continued',
 }) do
   require('parts.' .. part)(scene)
 end
 
-scene:sync(108)
+scene:sync(269)
 
 scene:install()

@@ -190,11 +190,15 @@ function TG.get_surface(axes, func, opts)
 end
 
 --- The rotation that stands an (x, y) mobject up for the 3D camera
---- (orient_three_d_mobject: phi 85, theta -80 degrees).
-function TG.orient_three_d_mobject(mob, phi, theta)
+--- (orient_three_d_mobject: phi 85, theta -80 degrees). The scenes using it
+--- look through manim's flat camera from distance 100, nearly
+--- orthographic: depth is squashed too (`flatten`, default true), or the
+--- perspective camera here would blow up the near end.
+function TG.orient_three_d_mobject(mob, phi, theta, flatten)
   phi, theta = phi or 85 * m.DEGREES, theta or -80 * m.DEGREES
   mob:rotate(-90 * m.DEGREES - theta, { axis = m.OUT })
   mob:rotate(phi, { axis = m.LEFT })
+  if flatten ~= false then mob:stretch(0.02, 3) end
   return mob
 end
 
