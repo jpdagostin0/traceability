@@ -3,6 +3,10 @@
 % The scene (parts/) is a port of that file's scenes and narration.vtt is the
 % video's captions retimed onto it (the same port as linear-algebra/17).
 % CC BY-NC-SA 4.0, see demos/LICENSE.
+%
+% Each passage starts with \atsection{<timeline section>}, so the reader
+% scrolls it into view while the scene plays that section. Figure times are
+% scene seconds, checked against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -13,215 +17,885 @@
 \begin{document}
 \maketitle
 
-\section{A coupled system}\label{sec:romeo}
-A whimsical model makes a good first example. Let $x(t)$ be Juliet's
-affection for Romeo and $y(t)$ his for her, positive for love and negative
-for dislike. Juliet is drawn to Romeo when he is cool towards her and put off
-when he is eager; Romeo simply mirrors her feelings. In the simplest version,
-\begin{equation}\label{eq:rj}
-  \frac{dx}{dt} = -y, \qquad \frac{dy}{dt} = x.
-\end{equation}
-Neither equation can be solved alone: each rate depends on the other
-variable. Stacking the two into a state vector $\vec v = (x, y)$ turns the
-pair into one equation,
-\begin{equation}\label{eq:matrix-form}
-  \frac{d\vec v}{dt} = J\vec v, \qquad
-  J = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}.
-\end{equation}
-Every system of linear, constant-coefficient equations has this form
-$\vec v\,' = A\vec v$; the same shape describes coupled springs, electrical
-circuits, compartment models in pharmacology and, with complex entries and
-infinitely many dimensions, Schr\"odinger's equation
-$i\hbar\,\psi' = H\psi$.
+\atsection{A textbook exercise}
+Old differential equations textbooks contain an exercise that looks like a
+misprint.
 
-Geometrically, the state is a point in the plane and $J\vec v$ is $\vec v$
-turned a quarter turn. The velocity is always perpendicular to the
-position, so the distance to the origin never changes: the state circles
-the origin, and the two feelings rise and fall a quarter period apart
-(Figure~\ref{fig:romeo}). Guessing from the picture, $x = r\cos t$ and
-$y = r\sin t$, and indeed $x' = -r\sin t = -y$ and $y' = r\cos t = x$.
+\atsection{Compute e to the At}
+It asks for $e^{At}$, where $A$ is a matrix, and it plainly expects the answer
+to be a matrix too.
+
+\atsection{Matrices to plug in}
+Then it lists matrices to try: $\begin{bmatrix} 1 & 0 \\ 0 & 2
+\end{bmatrix}$, $\begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}$,
+$\begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix}$ and a $3 \times 3$ one. Out of
+context, a matrix in an exponent seems meaningless. In fact it names a
+beautiful operation, and it is in the textbook because it is useful.
 
 \begin{figure}
   \centering
-  \pview[time=580, width=0.85]
-  \caption{Juliet's and Romeo's feelings as one point in the state plane.
-    The velocity (red) is the position turned by $90^\circ$, so the point
-    moves on a circle.}
-  \label{fig:romeo}
+  \pview[time=31, width=0.85]
+  \caption{The textbook exercise: compute $e^{At}$ for several given
+    matrices $A$.}
+  \label{fig:exercise}
 \end{figure}
 
-For one variable, $x' = rx$ is solved by $x(t) = e^{rt}x(0)$. It is tempting
-to write the solution of \eqref{eq:matrix-form} as $\vec v(t) =
-e^{Jt}\vec v(0)$. To make that more than notation we need to say what $e$ to
-the power of a matrix is.
+\section{Why bother}\label{sec:why}
+\atsection{Differential equations and physics}
 
-\section{Defining $e^{M}$}\label{sec:series}
-Repeated multiplication cannot define $e^M$: there is no way to multiply $e$
-by itself ``a matrix number of times''. The power series can:
+The matrix exponential solves an important class of differential equations,
+and since much of physics is written in differential equations, it turns up
+there constantly.
+
+\atsection{Quantum mechanics}
+It is especially common in quantum mechanics, where Schr\"odinger's equation
+puts it at the centre: the state of a quantum system at time $t$ is a matrix
+exponential, $e^{-iHt/\hbar}$, applied to its initial state. It may even help with romantic relationships, as a
+whimsical example will show.
+
+\atsection{But what is e to the M?}
+There is also a lovely way to picture what a matrix exponential does, as a
+\emph{flow}, which the end of the chapter develops. First, what the operation
+is and what problems it solves.
+
+\section{The definition}\label{sec:definition}
+\atsection{A matrix in the exponent}
+
+The first thing to be clear about: $e^{M}$ does not mean multiplying the
+number $e$ by itself some ``matrix number of times''. That really would be
+nonsense.
+
+\atsection{The Taylor series of e to the x}
+The definition goes through the infinite polynomial for real powers of $e$,
+its Taylor series:
 \begin{equation}\label{eq:series}
-  e^{x} = \sum_{k=0}^{\infty} \frac{x^k}{k!}
+  e^{x} = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots
+  = \sum_{k=0}^{\infty} \frac{x^k}{k!}.
 \end{equation}
-uses only powers, scaling and sums, and all three exist for square
-matrices.
+
+\atsection{Plugging in 2}
+Put in $x = 2$. The terms are $1, 2, 2, 1.333, 0.667, 0.267, 0.089, \dots$
+(each is the previous one times $2/k$), and the partial sums
+$1, 3, 5, 6.333, 7, 7.267, 7.356, \dots$ approach $7.389\ldots$, which is
+exactly $e \cdot e = e^2$.
+
+\atsection{Plugging in 3}
+Increase the input by $1$, to $3$, and the sum becomes $20.09 = e^3$: one more
+factor of $e$. Whatever the starting input, adding $1$ to it multiplies the
+output by $e$. That is the property $e^{x + y} = e^xe^y$, hidden in a series
+that looks nothing like repeated multiplication.
+
+\begin{figure}
+  \centering
+  \pview[time=130, width=0.85]
+  \caption{The Taylor series of $e^x$ at $x = 3$: the partial sums approach
+    $e^3 \approx 20.09$, one factor of $e$ more than at $x = 2$.}
+  \label{fig:taylor}
+\end{figure}
+
+\atsection{Other inputs}
+Mathematicians became interested in feeding all sorts of things into this
+polynomial: complex numbers, and for us, matrices, even where they make no
+sense as exponents.
+
+\atsection{exp of other things}
+Some authors call the series $\exp$ when the input is exotic, a gentle nod to
+its connection with exponentials of real numbers.
+
+\atsection{Abbreviated as e to the X}
+Just as common is a less gentle nod: write the series as $e$ raised to
+whatever goes in, complex number, matrix or something stranger.
+
+\atsection{Theorem and definition}
+So $e^{x} = \sum x^k/k!$ is a \emph{theorem} for real $x$ and a
+\emph{definition} for other inputs.
+
+\atsection{Discovery and invention}
+One can call that an abuse of notation, or, more kindly, an instance of the
+back and forth between discovery and invention in mathematics.
+
+\atsection{Powers of a matrix}
+What does it mean to put a matrix into a polynomial? The matrix must be
+square, so that it can be multiplied by itself by the usual rule of matrix
+multiplication; that product is its square, $M^2 = MM$.
+
+\atsection{Cubing the matrix}
+Multiply by $M$ once more for the cube, $M^3 = M^2M$, and so on: every whole
+number power is defined, and it means repeated multiplication, as for
+numbers. The zeroth power is the identity matrix $I$.
+
+\textbf{Worked example.} For $M = \begin{bmatrix} 1 & 1 \\ 0 & 1
+\end{bmatrix}$, $M^2 = \begin{bmatrix} 1 & 2 \\ 0 & 1 \end{bmatrix}$ and
+$M^3 = \begin{bmatrix} 1 & 3 \\ 0 & 1 \end{bmatrix}$; in general
+$M^k = \begin{bmatrix} 1 & k \\ 0 & 1 \end{bmatrix}$.
+
+\begin{figure}
+  \centering
+  \pview[time=231, width=0.85]
+  \caption{Powers of a square matrix: the cube is the square multiplied by
+    the matrix once more.}
+  \label{fig:powers}
+\end{figure}
+
+\atsection{Scaling a matrix}
+Each term of the series is divided by a factorial; for a matrix that means
+multiplying every entry by that number.
+
+\atsection{Adding matrices}
+And matrices are added entry by entry, so every partial sum of the series
+is again a square matrix of the same size, and the series makes sense term by
+term.
 
 \begin{quote}
 \textbf{Definition.} For a square matrix $M$,
-\[
+\begin{equation}\label{eq:def}
   e^{M} = I + M + \frac{M^2}{2!} + \frac{M^3}{3!} + \cdots
   = \sum_{k=0}^{\infty} \frac{M^k}{k!}.
-\]
+\end{equation}
 \end{quote}
 
-The series always converges. For any matrix norm with
-$\|XY\| \le \|X\|\,\|Y\|$, the $k$-th term has norm at most
-$\|M\|^k/k!$, and these numbers sum to $e^{\|M\|}$, so every entry of the
-partial sums converges.
+\atsection{Going to infinity?}
+Is an infinite sum of matrices sensible? The full answer comes later; here is
+an example first.
 
-It is worth computing one case by hand. Take $M = \pi J$. The powers of $J$
-cycle: $J^2 = -I$, $J^3 = -J$, $J^4 = I$. So every partial sum $S_N =
-\sum_{k \le N} (\pi J)^k/k!$ has the form $c_N I + s_N J$, where $c_N$ and
-$s_N$ are partial sums of the cosine and sine series at $\pi$. The first
-few are
+\atsection{The matrix with pi off the diagonal}
+Take the $2 \times 2$ matrix with $-\pi$ and $\pi$ off the diagonal,
+$M = \begin{bmatrix} 0 & -\pi \\ \pi & 0 \end{bmatrix}$.
+
+\atsection{Partial sums}
+The sum starts with $I$, adds $M$ (the $\pm\pi$ off the diagonal), then
+$M^2/2$, and so on, one more matrix product per term. The first partial sums
+are
 \[
   S_1 = \begin{bmatrix} 1 & -3.14 \\ 3.14 & 1 \end{bmatrix},\quad
   S_2 = \begin{bmatrix} -3.93 & -3.14 \\ 3.14 & -3.93 \end{bmatrix},\quad
   S_4 = \begin{bmatrix} 0.12 & 2.03 \\ -2.03 & 0.12 \end{bmatrix}.
 \]
-The terms overshoot wildly at first, because $\pi^k$ beats $k!$ for small
-$k$, and then the factorials win: $S_{11}$ already agrees with the limit to
-two decimals. Following where the partial sums send the vector $\vec v =
-(1, 0)$, the path zigzags out and spirals back in, and the partial sums
-themselves settle (Figure~\ref{fig:sums}) on
-\begin{equation}\label{eq:minus-i}
-  e^{\pi J} = \cos(\pi) I + \sin(\pi) J = -I,
-\end{equation}
-the matrix analogue of $e^{i\pi} = -1$.
+They overshoot wildly at first, because $\pi^k$ beats $k!$ for small $k$; then
+the factorials win, and the partial sums settle down near $-I$, the negative
+of the identity. In that sense the infinite sum is $-I$. The pattern behind
+the numbers: with $J = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$ our
+matrix is $\pi J$, and since $J^2 = -I$ every partial sum has the form
+$c_NI + s_NJ$, where $c_N = 1 - \pi^2/2! + \cdots$ and $s_N = \pi - \pi^3/3! +
+\cdots$ are partial sums of the cosine and sine series at $\pi$. They tend to
+$\cos\pi = -1$ and $\sin\pi = 0$.
 
 \begin{figure}
   \centering
-  \pview[time=300, width=0.85]
-  \caption{Partial sums of the series for $\pi J$, the matrix with $-\pi$
-    and $\pi$ off the diagonal: after the first terms overshoot, they settle
-    on $-I$.}
+  \pview[time=301, width=0.85]
+  \caption{Partial sums of the series for the matrix with $-\pi$ and $\pi$
+    off the diagonal: after the first terms overshoot, they settle on
+    $-I$.}
   \label{fig:sums}
 \end{figure}
 
-\section{Why it solves the system}\label{sec:solves}
-Replace $M$ by $At$ and differentiate the series term by term (legitimate
-because it converges uniformly for $t$ in any bounded interval):
-\begin{equation}\label{eq:deriv}
-  \frac{d}{dt} e^{At}
-  = \frac{d}{dt}\sum_{k=0}^{\infty}\frac{t^k A^k}{k!}
-  = \sum_{k=1}^{\infty}\frac{t^{k-1}A^k}{(k-1)!}
-  = A\,e^{At}.
-\end{equation}
-Each term becomes $A$ times the term before it, exactly as with
-$\frac{d}{dt}e^{rt} = re^{rt}$.
+\atsection{Why negative identity?}
+By the end of the chapter this should look obvious. It is the matrix
+version of Euler's identity $e^{i\pi} = -1$.
 
-\begin{quote}
-\textbf{Theorem.} For any square matrix $A$ and initial state
-$\vec v_0$, the unique solution of $\vec v\,' = A\vec v$ with
-$\vec v(0) = \vec v_0$ is
-\[
-  \vec v(t) = e^{At}\vec v_0.
-\]
-\end{quote}
+\atsection{Every matrix settles down}
+In general, for every square matrix the partial sums approach a fixed
+matrix, though it can take a while. The reason: for any matrix norm with
+$\|XY\| \le \|X\|\,\|Y\|$, the $k$-th term has norm at most $\|M\|^k/k!$, and
+those numbers add up to the finite $e^{\|M\|}$.
 
-By \eqref{eq:deriv}, $\frac{d}{dt}(e^{At}\vec v_0) = A(e^{At}\vec v_0)$,
-and at $t = 0$ the series is $I$. Uniqueness follows from the standard
-existence and uniqueness theorem for linear systems.
+\pgproblem{partial-sum}
 
-So $e^{At}$ is the matrix that carries every starting state to its state
-time $t$ later. Its columns are particularly meaningful: the first column
-is $e^{At}\vec e_1$, the solution that starts at $(1, 0)$, and the second
-starts at $(0, 1)$. For Romeo and Juliet those solutions are $(\cos t,
-\sin t)$ and $(-\sin t, \cos t)$, hence
-\begin{equation}\label{eq:rotation}
-  e^{Jt} = \begin{bmatrix} \cos t & -\sin t \\ \sin t & \cos t \end{bmatrix},
-\end{equation}
-the rotation by angle $t$ (Figure~\ref{fig:rotation}). The same follows
-from the series by grouping even and odd powers. More generally, a real
-skew-symmetric matrix ($A^{\mathsf T} = -A$) always exponentiates to a
-rotation: $(e^{A})^{\mathsf T} e^{A} = e^{-A}e^{A} = I$, and in three
-dimensions
-$A\vec v = \vec\omega \times \vec v$ turns space about the axis
-$\vec\omega$ at angular speed $|\vec\omega|$.
+\atsection{Why torture matrices?}
+The definition alone raises questions. Why would anyone torture matrices like
+this, and what problem is being solved? A new operation is only satisfying
+once you can predict roughly what it will give before computing it. How could
+anyone have predicted that the matrix with $\pi$ off the diagonal gives $-I$?
+
+\atsection{Definitions come last}
+Often a definition is best seen not as a starting point but as a target.
+Textbooks state definitions first, then theorems, proofs and examples.
+
+\atsection{The discovery progression}
+Discovery usually runs the other way: chew on specific problems, generalise
+them, invent constructs that help in the general case, and only then write a
+definition, or extend an old one. The matrix exponential is a clean example.
+Nobody needed $\sum M^k/k!$ for its own sake; people needed to solve systems
+like the one below, noticed that the answer behaved like an exponential, and
+then found the series that makes the word ``exponential'' literally true.
+
+\atsection{Love and quantum mechanics}
+Two examples motivate matrix exponentials: one about a relationship, one from
+quantum mechanics. The relationship comes first.
+
+\section{Romeo and Juliet}\label{sec:romeo}
+\atsection{Romeo and Juliet}
+
+Two lovers, Romeo and Juliet. Let $x(t)$ be Juliet's love for Romeo and
+$y(t)$ his love for her; both change over time.
+
+\atsection{Love scales}
+Positive values are love and negative values dislike. (The example follows
+an article by Steven Strogatz and appeared in the first chapter of this
+book.)
+
+\atsection{Juliet's rule}
+Juliet's feelings change at a rate equal to minus Romeo's: $x' = -y$. When he
+is coolly indifferent her love grows, and when he is besotted it fades.
+
+\atsection{Romeo's rule}
+Romeo is the opposite: his feelings change at a rate equal to Juliet's,
+$y' = x$. While she is angry with him his affection drops, and while she
+loves him it grows.
 
 \begin{figure}
   \centering
-  \pview[time=768, width=0.85]
-  \caption{The grid turned by $t = 50^\circ$. The green and red arrows, the
-    images of the basis vectors, are the columns of the rotation matrix.}
-  \label{fig:rotation}
+  \pview[time=460, width=0.85]
+  \caption{The two rules: Juliet's love changes at minus Romeo's,
+    $x' = -y$, and Romeo's changes at plus Juliet's, $y' = x$.}
+  \label{fig:rules}
 \end{figure}
 
-\section{Rules of the game}\label{sec:rules}
-Some familiar laws survive and one does not.
-\begin{itemize}
-  \item $e^{A(s + t)} = e^{As}e^{At}$: flowing for time $s$ and then $t$ is
-    flowing for $s + t$. In particular $e^{At}$ is always invertible, with
-    inverse $e^{-At}$.
-  \item $e^{A + B} = e^{A}e^{B}$ holds when $AB = BA$ (the binomial theorem
-    then applies to $(A + B)^k$), but can fail otherwise.
-  \item $\det e^{A} = e^{\operatorname{tr}A}$. The trace is the rate at
-    which the flow expands area, so a flow with negative trace shrinks
-    every region.
-  \item If $A = PDP^{-1}$, then $A^k = PD^kP^{-1}$ and so $e^{At} =
-    P\,e^{Dt}P^{-1}$, with $e^{Dt}$ diagonal with entries $e^{\lambda_i t}$.
-\end{itemize}
+\atsection{Both always changing}
+Neither number holds still. As Romeo warms to Juliet, her rule pushes her
+love down, which then cools him, and so on, every instant. Each feeling is
+chasing the other, and neither can be predicted without the other: that is
+what makes the system \emph{coupled}.
 
-\section{Eigenvalues sort the flows}\label{sec:eigen}
-If $A\vec w = \lambda\vec w$, every power acts as $\lambda^k$ on $\vec w$,
-and the series collapses:
-\begin{equation}\label{eq:eigen}
-  e^{At}\vec w = e^{\lambda t}\,\vec w.
+\atsection{A system of differential equations}
+That is a \emph{system of differential equations}:
+\begin{equation}\label{eq:rj}
+  \frac{dx}{dt} = -y, \qquad \frac{dy}{dt} = x .
 \end{equation}
-Along an eigenvector the system is one-dimensional. Writing a starting
-state in an eigenbasis splits the motion into independent exponentials, so
-the eigenvalues decide the qualitative behaviour. For $2 \times 2$ real
-matrices four pictures cover the main cases (Figure~\ref{fig:saddle} shows
-the saddle):
-\begin{itemize}
-  \item \emph{Real eigenvalues of opposite signs (saddle).} For
-    $A = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$, $\lambda = \pm 1$
-    with eigenvectors $(1, 1)$ and $(1, -1)$, and
-    $e^{At} = \begin{bmatrix} \cosh t & \sinh t \\ \sinh t & \cosh t
-    \end{bmatrix}$. States stretch along $(1, 1)$ and shrink along
-    $(1, -1)$.
-  \item \emph{A repeated eigenvalue without an eigenbasis (shear).} For
-    $A = \begin{bmatrix} 0 & 1 \\ 0 & 0 \end{bmatrix}$, $A^2 = 0$, so the
-    series stops: $e^{At} = I + At$, which slides each row sideways in
-    proportion to its height.
-  \item \emph{Complex eigenvalues $\alpha \pm i\beta$ (spirals).} Then
-    $e^{At}$ behaves like $e^{\alpha t}$ times a rotation at rate $\beta$:
-    for $A = -0.3I + J$, $\lambda = -0.3 \pm i$ and $e^{At} =
-    e^{-0.3t}R(t)$, an inward spiral; $\alpha = 0.15$ spirals out.
-    Romeo and Juliet are the boundary case $\alpha = 0$: pure circles.
-\end{itemize}
+
+\atsection{Explicit solutions}
+The puzzle is to find explicit functions $x(t)$ and $y(t)$ that make both
+equations true.
+
+\atsection{A guess}
+This system is simple enough that a calculus student might guess an answer:
+sines and cosines. Indeed $x = \cos t$, $y = \sin t$ works, since
+$x' = -\sin t = -y$ and $y' = \cos t = x$.
+
+\atsection{Initial conditions}
+But a solution must also match the initial feelings at $t = 0$, to predict
+where the pair will be later.
+
+\atsection{The example leads to matrix exponents}
+The real goal is to solve general versions of the system systematically,
+without guessing, and that is the path to matrix exponentials.
+
+\begin{exercise}
+At $t = 0$ Juliet's love is $x = 2$ and Romeo is indifferent, $y = 0$. In
+which direction does each feeling start to change, and how fast?
+\begin{solution}
+$x' = -y = 0$ and $y' = x = 2$: Juliet's love is momentarily steady while
+Romeo's grows at rate $2$. (So in the next moment $y > 0$, and Juliet's love
+starts to fall.)
+\end{solution}
+\end{exercise}
+
+\section{The state space}\label{sec:state}
+\atsection{A state space}
+
+When several quantities change together, it helps to treat them as the
+coordinates of one point in a higher-dimensional space.
+
+\atsection{Axes for the two loves}
+Here the relationship is a point in the plane: the $x$-coordinate is
+Juliet's love, the $y$-coordinate Romeo's. With $n$ changing quantities the
+state is a point of $n$-dimensional space; nothing below depends on $n = 2$
+except the pictures.
+
+\atsection{Coordinates as a column vector}
+The two numbers are written as a column vector $\vec v = \begin{bmatrix} x
+\\ y \end{bmatrix}$.
+
+\atsection{An arrow or a point}
+It can be pictured as an arrow from the origin or just as its tip; all that
+matters is that it holds two numbers.
+
+\atsection{A function of time}
+And it changes with time: $\vec v(t)$.
+
+\atsection{The rate of change}
+Its rate of change $\vec v\,' = (x', y')$ is a velocity vector in this state
+space, pulling the point in some direction with a size that says how quickly
+the state changes.
 
 \begin{figure}
   \centering
-  \pview[time=1492, width=0.85]
-  \caption{The saddle $v' = Av$ with $A = \begin{bmatrix} 0 & 1 \\ 1 & 0
-    \end{bmatrix}$ (slowed by a factor $4$). The unit square carried by the
-    flow is the parallelogram spanned by the columns of $e^{At}$.}
+  \pview[time=583, width=0.85]
+  \caption{The state of the relationship as one point (Juliet's love across,
+    Romeo's up) and its velocity vector, the rate of change of both feelings
+    together.}
+  \label{fig:state}
+\end{figure}
+
+\atsection{The rule as a matrix}
+The rule says $x' = -y$ and $y' = x$.
+
+\atsection{Written with a matrix}
+In vector form the right-hand side is a matrix times the state vector:
+\begin{equation}\label{eq:matrix-form}
+  \frac{d}{dt}\begin{bmatrix} x \\ y \end{bmatrix}
+  = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}
+    \begin{bmatrix} x \\ y \end{bmatrix}.
+\end{equation}
+The top row holds Juliet's rule and the bottom row Romeo's.
+
+\atsection{The general form}
+So the equation says the rate of change of a vector equals a fixed matrix
+times the vector itself, $\vec v\,' = M\vec v$. Every system of linear
+constant-coefficient equations has this shape: coupled springs, electrical
+circuits, drug concentrations in the body's compartments and, with complex
+entries and infinitely many dimensions, Schr\"odinger's equation. Even a
+single second-order equation fits. The spring $x'' = -x$ of Chapter~5 is the
+system $x' = v$, $v' = -x$ for position and velocity:
+\[
+  \frac{d}{dt}\begin{bmatrix} x \\ v \end{bmatrix}
+  = \begin{bmatrix} 0 & 1 \\ -1 & 0 \end{bmatrix}
+    \begin{bmatrix} x \\ v \end{bmatrix},
+\]
+another quarter-turn matrix (turning the other way), which is why springs
+oscillate.
+
+\section{Solving it with geometry}\label{sec:geometry}
+\atsection{A 90 degree rotation matrix}
+
+Before the matrix exponential, a purely geometric solution of this particular
+system, which also prepares the picture used later. The matrix in
+\eqref{eq:matrix-form} is a $90^\circ$ rotation.
+
+\atsection{Matrices as linear transformations}
+Recall how to read a matrix as a transformation of the plane.
+
+\atsection{Basis vectors pull out columns}
+Multiplying a matrix by $(1, 0)$ picks out its first column, and multiplying
+by $(0, 1)$ picks out its second.
+
+\begin{figure}
+  \centering
+  \pview[time=657, width=0.85]
+  \caption{A matrix times $(1, 0)$ is its first column $(a, c)$, and times $(0, 1)$
+    its second column $(b, d)$: the columns are where the basis vectors
+    land.}
+  \label{fig:columns}
+\end{figure}
+
+\atsection{Columns are where basis vectors land}
+So the columns say where the two basis vectors go. Any other vector $(a, b)$
+goes to $a$ times the first column plus $b$ times the second. For example
+$\begin{bmatrix} 1 & 2 \\ 3 & 4 \end{bmatrix}\begin{bmatrix} 5 \\ 6
+\end{bmatrix} = 5\begin{bmatrix} 1 \\ 3 \end{bmatrix} + 6\begin{bmatrix} 2
+\\ 4 \end{bmatrix} = \begin{bmatrix} 17 \\ 39 \end{bmatrix}$.
+
+\atsection{Reading the rotation column by column}
+For $\begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$ the first basis vector goes
+to $(0, 1)$ and the second to $(-1, 0)$: each turns a quarter turn
+counterclockwise, so the matrix is the $90^\circ$ rotation.
+
+\atsection{Velocity perpendicular to position}
+For the equation that means: wherever Romeo and Juliet are in the state space,
+their velocity is their position vector rotated by $90^\circ$.
+
+\atsection{Circular motion}
+A velocity always perpendicular to the position has no component towards or
+away from the origin, so the distance to the origin never changes: the state
+moves around a circle about the origin.
+
+\atsection{Speed equals the radius}
+More precisely, the velocity is exactly as long as the position vector, so in
+each unit of time the point covers an arc as long as the radius.
+
+\atsection{One radian per unit time}
+It turns at one radian per unit time,
+
+\atsection{Two pi for a full turn}
+and a full revolution takes $2\pi$ units of time. The feelings rise and fall
+a quarter period apart.
+
+\begin{figure}
+  \centering
+  \pview[time=740, width=0.85]
+  \caption{Romeo and Juliet's state circles the origin: the velocity is the
+    position turned $90^\circ$ and just as long, one radian per unit time.}
+  \label{fig:circle}
+\end{figure}
+
+\atsection{The general rotation matrix}
+The rotation by angle $t$ has a formula:
+\begin{equation}\label{eq:rotation}
+  R(t) = \begin{bmatrix} \cos t & -\sin t \\ \sin t & \cos t \end{bmatrix}.
+\end{equation}
+Read it by columns again. The first says $(1, 0)$ goes to $(\cos t, \sin t)$,
+
+\atsection{The second column}
+and the second says $(0, 1)$ goes to $(-\sin t, \cos t)$: both are turned by
+$t$ radians.
+
+\atsection{Applied to the initial state}
+So to know where Romeo and Juliet are after time $t$, multiply this matrix by
+their initial state:
+\begin{equation}\label{eq:rj-solution}
+  \begin{bmatrix} x(t) \\ y(t) \end{bmatrix}
+  = \begin{bmatrix} \cos t & -\sin t \\ \sin t & \cos t \end{bmatrix}
+    \begin{bmatrix} x_0 \\ y_0 \end{bmatrix}.
+\end{equation}
+
+\atsection{Explicit solution}
+Written out, $x(t) = x_0\cos t - y_0\sin t$ and $y(t) = x_0\sin t + y_0\cos
+t$. Check: $x' = -x_0\sin t - y_0\cos t = -y$ and $y' = x_0\cos t - y_0\sin t
+= x$.
+
+\textbf{Worked example.} From $x_0 = 2$, $y_0 = 0$ (the exercise above),
+$x = 2\cos t$ and $y = 2\sin t$. At $t = \pi/2 \approx 1.57$ the state is
+$(0, 2)$: Juliet indifferent, Romeo at his most devoted. At $t = \pi$ it is
+$(-2, 0)$.
+
+\pgproblem{romeo-juliet-solve}
+
+\section{The general question}\label{sec:general}
+\atsection{Any coefficients}
+
+The mathematician's question: can every system like this be solved, whatever
+the matrix's entries?
+
+\atsection{A vector changing with time}
+Asking it means rediscovering matrix exponentials. The equation concerns a
+vector $\vec v(t)$ changing with time
+
+\atsection{Its rate of change}
+whose rate of change is a fixed matrix $M$ times itself.
+
+\atsection{Drawn as a vector field}
+The aim is to see how $\vec v\,' = M\vec v$ lets you picture $e$ to a matrix,
+
+\atsection{The equation and e to a matrix}
+and, the other way round, how computing matrix exponentials solves the
+equation.
+
+\atsection{Schrodinger's equation}
+A much less whimsical example is Schr\"odinger's equation, the basic law of
+how quantum systems change with time:
+\begin{equation}\label{eq:schrodinger}
+  i\hbar\,\frac{\partial}{\partial t}\lvert\psi\rangle = H\lvert\psi\rangle .
+\end{equation}
+It looks intimidating, but it is not so far from Romeo and Juliet.
+
+\atsection{The state vector}
+The symbol $\lvert\psi\rangle$ is a vector holding all the information about
+a system, like the 2D vector holding both lovers' feelings.
+
+\atsection{A matrix times the state}
+The equation says its rate of change is a certain matrix ($H/(i\hbar)$, built
+from the energy operator $H$) times itself.
+
+\atsection{Complicating factors}
+Several things make it harder (the vector can be infinite-dimensional, the
+entries complex), but it is a destination the simpler examples lead to. Its
+solution has exactly the form this chapter builds:
+$\lvert\psi(t)\rangle = e^{-iHt/\hbar}\lvert\psi(0)\rangle$.
+
+\section{The one-dimensional case}\label{sec:oned}
+\atsection{The one-dimensional case}
+
+The simplest version is one-dimensional: a single value whose rate of change
+is a constant times itself, $x' = rx$.
+
+\atsection{Faster as it grows}
+The bigger the value, the faster it grows.
+
+\atsection{The graph of exponential growth}
+On a graph, the higher the curve the steeper it is,
+
+\begin{figure}
+  \centering
+  \pview[time=903, width=0.85]
+  \caption{The one-dimensional case $\tfrac{d}{dt}x(t) = r\,x(t)$ as a graph: the
+    higher the curve, the steeper it climbs.}
+  \label{fig:oned}
+\end{figure}
+
+\atsection{Ever steeper}
+and the result is an ever-steepening upward curve. In more dimensions graphs
+help much less, which is why the state-space picture matters. (For negative
+$r$ the same equation describes decay: the smaller the value, the more
+slowly it shrinks, as in radioactive decay or a cooling cup of coffee.)
+
+\atsection{Interest, populations, epidemics}
+The equation is important in its own right. A rate proportional to the
+amount describes compound interest, the early growth of a population before
+resources run short, and the early phase of an epidemic while most people are
+still susceptible.
+
+\atsection{The derivative of e to the rt}
+The derivative of $e^{rt}$ is $re^{rt}$: self-reinforcing growth is
+exponential growth, and $e^{rt}$ solves the equation. Compound interest shows
+where the exponential comes from: interest at rate $r$ paid $n$ times a year
+multiplies the balance by $(1 + r/n)^{nt}$ over $t$ years, and as the
+payments become continuous this tends to $e^{rt}$.
+
+\atsection{One solution per initial condition}
+Better: the equation has many solutions,
+
+\atsection{One out of many}
+one for each initial condition,
+
+\at{961}
+such as the size of an investment or a starting population, $x_0$. A larger
+$x_0$ gives a steeper start, as the equation demands.
+
+\atsection{The general solution}
+$e^{rt}$ is the solution that starts at $1$. Multiply it by any $x_0$ and
+$x(t) = e^{rt}x_0$ still has derivative $r$ times itself, and starts at $x_0$
+since $e^0 = 1$.
+
+\textbf{Worked example.} Money at $5\%$ continuous interest, $x' = 0.05x$,
+starting from $x_0 = 1000$: $x(t) = 1000\,e^{0.05t}$, which doubles after
+$\ln 2/0.05 \approx 13.9$ years.
+
+\atsection{It acts on an initial condition}
+The lesson to carry into higher dimensions: the exponential is not itself the
+solution. It is something that \emph{acts on} an initial condition to produce
+the solution.
+
+\begin{figure}
+  \centering
+  \pview[time=1004, width=0.85]
+  \caption{The general solution of $x' = 0.3x$ is $x(t) = e^{0.3t}x_0$, one
+    curve for each starting value: the exponential acts on the initial
+    condition.}
+  \label{fig:acts}
+\end{figure}
+
+\section{The matrix exponential solves the system}\label{sec:solves}
+\atsection{Solutions to the matrix equation}
+
+The same holds in two dimensions. For a vector whose rate of change is a
+matrix times itself, the solution is an exponential acting on the initial
+condition,
+\begin{equation}\label{eq:solution}
+  \vec v(t) = e^{Mt}\,\vec v_0,
+\end{equation}
+only now $e^{Mt}$ is a matrix that changes with time and $\vec v_0$ is a
+vector. The definition of the matrix exponential is shaped precisely so that
+this is true.
+
+\pgproblem{nilpotent-flow}
+
+\atsection{The solution for Romeo and Juliet}
+For Romeo and Juliet, the claim is that solutions are $e^{Jt}\vec v_0$ with
+$J = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}$. But the solution is
+already known: the rotation matrix $R(t)$ times the initial state.
+
+\atsection{Computing e to the Mt}
+So compute $e^{Jt}$ from the definition and compare. It looks like a lot of
+work, but this one comes out beautifully.
+
+\atsection{Powers of the rotation matrix}
+The powers of $J$ cycle with period four:
+\[
+  J^0 = I,\quad J^1 = J,\quad J^2 = -I,\quad J^3 = -J,\quad J^4 = I,\ \dots
+\]
+which is no surprise: four quarter turns make a full turn.
+
+\atsection{Adding term by term}
+Adding the series $\sum (Jt)^k/k!$ entry by entry, each entry is a power
+series in $t$ whose coefficients follow that four-step cycle, divided by the
+factorials.
+
+\atsection{Sines and cosines}
+Those are familiar series: the diagonal entries are
+$1 - t^2/2! + t^4/4! - \cdots = \cos t$, the lower left is
+$t - t^3/3! + \cdots = \sin t$, and the upper right is $-\sin t$.
+
+\atsection{The rotation matrix again}
+So
+\begin{equation}\label{eq:eJt}
+  e^{Jt} = \begin{bmatrix} \cos t & -\sin t \\ \sin t & \cos t \end{bmatrix}
+  = R(t),
+\end{equation}
+exactly the rotation matrix found from the geometry.
+
+\begin{figure}
+  \centering
+  \pview[time=1145, width=0.85]
+  \caption{Summing the series for $e^{Jt}$ entry by entry gives the series of
+    $\cos t$ and $\sin t$: $e^{Jt}$ is the rotation matrix.}
+  \label{fig:eJt}
+\end{figure}
+
+\atsection{Two different views}
+Two very different lines of reasoning, one grinding through a series and one
+reasoning about a velocity perpendicular to a position, give the same answer.
+That should build some confidence that matrix exponentials really do solve
+such systems. One is bookkeeping with infinitely many terms; the other is a
+single picture. The rest of the chapter leans on the picture.
+
+\atsection{Rotating by pi}
+It also explains the opening computation. The matrix with $\mp\pi$ off the
+diagonal is $\pi J$, so its exponential is where the Romeo and Juliet flow
+takes everything after $\pi$ units of time.
+
+\atsection{Half a turn is negative one}
+That is half a turn, $180^\circ$ about the origin, which sends every vector
+to its negative: $e^{\pi J} = R(\pi) = -I$.
+
+\section{Rotations everywhere}\label{sec:rotations}
+\atsection{Imaginary exponents}
+
+The parallel with imaginary exponents is exact.
+
+\atsection{A complex number for both loves}
+Pack the two feelings into one complex number $z = x + iy$. Then
+$z' = x' + iy' = -y + ix = i(x + iy) = iz$. The complex number $i$ and the
+matrix $J$ are two descriptions of the same quarter turn, and $a + bi$
+corresponds to the matrix $aI + bJ$; products match products.
+
+\atsection{i is a 90 degree rotation}
+Multiplying by $i$ is a $90^\circ$ rotation, just like $J$,
+
+\atsection{e to the it}
+and the same reasoning, analytic and geometric, shows that $e^{it}$ is
+rotation: $z(t) = e^{it}z_0$, and $e^{i\pi} = -1$ is $e^{\pi J} = -I$ in other
+clothing.
+
+\atsection{Exponentials of 90 degree rotations}
+These are two of many cases in mathematics and physics where one exponentiates
+something that acts as a $90^\circ$ rotation, times time: quaternions, many of
+the matrices of quantum mechanics.
+
+\atsection{Rotation in a plane of 3D space}
+The general idea: take an operation that rotates by $90^\circ$ in some plane,
+perhaps a plane inside a space of many dimensions that cannot be pictured,
+and its exponential times $t$ produces all the other rotations in that plane.
+In three dimensions, the matrix of $\vec v \mapsto \vec\omega \times \vec v$
+exponentiates to the rotation about the axis $\vec\omega$, at angular speed
+$|\vec\omega|$. More generally, any real matrix with $A^{\mathsf T} = -A$
+(skew-symmetric) exponentiates to a rotation: $(e^{A})^{\mathsf T}e^{A} =
+e^{-A}e^{A} = I$, so $e^{A}$ preserves lengths.
+
+\begin{figure}
+  \centering
+  \pview[time=1267, width=0.85]
+  \caption{A quarter-turn operation in a plane of 3D space: its exponential
+    times $t$ generates every rotation in that plane.}
+  \label{fig:plane3d}
+\end{figure}
+
+\atsection{Rotations in function space}
+Schr\"odinger's equation is a more complicated version of the same theme. Its
+matrix is such that the equation also describes a rotation, often in a space
+of functions,
+
+\atsection{A sum of rotations}
+and usually a combination of many rotations at once. Each energy level of
+the system turns at its own rate, $E/\hbar$, in its own plane, and what one
+observes is the combination of all those rotations.
+
+\atsection{The role of i}
+The imaginary unit sitting in that fundamental equation plays the same role
+as the matrix in the Romeo and Juliet example: it says the rate of change of
+the state is, in a sense, perpendicular to the state, so the state must
+oscillate.
+
+\section{Matrix exponentials as flows}\label{sec:flow}
+\atsection{Picturing the equation as a vector field}
+
+Matrix exponentials can do much more than rotate. Any equation of this kind
+can be drawn as a \emph{vector field}.
+
+\atsection{A vector at every point}
+The equation says that a state's velocity depends only on its position. So go
+to every point of the space and draw the velocity a state passing through
+that point must have.
+
+\atsection{M v attached to v}
+For $\vec v\,' = M\vec v$, that means attaching the vector $M\vec v$ to each
+point $\vec v$. For the rotation matrix $J$, the arrow at $(2, 1)$ is
+$J(2, 1) = (-1, 2)$: perpendicular to the position and just as long.
+
+\begin{figure}
+  \centering
+  \pview[time=1372, width=0.85]
+  \caption{The equation as a vector field: at each point $\vec v$ the arrow
+    $M\vec v$ is the velocity a state there must have.}
+  \label{fig:field}
+\end{figure}
+
+\atsection{Flowing along the field}
+To see how a given initial condition evolves, let it flow along the field,
+always moving with the velocity of the arrow it is on. A computer does this
+in small steps: over a short time $\Delta t$ the state moves from $\vec v$ to
+$\vec v + \Delta t\,M\vec v = (I + M\Delta t)\vec v$. Taking $n$ steps of
+size $t/n$ applies the matrix $(I + Mt/n)^n$, and as the steps shrink this
+tends to $e^{Mt}$, exactly as $(1 + rt/n)^n$ tends to $e^{rt}$ for compound
+interest. The matrix exponential is continuously compounded change.
+
+\atsection{Every initial condition flows}
+Now let every possible initial condition flow at once for $t$ units of time.
+
+\atsection{The flow is e to the Mt}
+Since solutions are $e^{Mt}\vec v_0$, the matrix $e^{Mt}$ is that whole
+transformation: the map taking each starting point to where the flow carries
+it after time $t$. Flowing for time $s$ and then for $t$ is flowing for
+$s + t$, so $e^{M(s + t)} = e^{Ms}e^{Mt}$, and $e^{Mt}$ is always invertible,
+with inverse $e^{-Mt}$ (flow backwards).
+
+\atsection{The rotation field}
+For the $90^\circ$ rotation matrix the field circles the origin, and flowing
+along it rotates the plane, matching $e^{Jt} = R(t)$.
+
+\begin{figure}
+  \centering
+  \pview[time=1423, width=0.85]
+  \caption{The rotation field $J\vec v$: flowing along it turns the whole
+    plane (the unit square, after $t = 2.5$, has turned by $2.5$ radians), and
+    $e^{2.5J} \approx \begin{bmatrix} -0.8 & -0.6 \\ 0.6 & -0.8
+    \end{bmatrix}$.}
+  \label{fig:rotation-field}
+\end{figure}
+
+\atsection{A more Shakespearean pair}
+A more Shakespearean Romeo and Juliet might obey
+$x' = y$, $y' = x$:
+
+\atsection{Each feeds the other}
+Juliet's rule is now symmetric with Romeo's, and each gets carried away by
+the other's feelings.
+
+\atsection{The field is M times v}
+The field is again $M\vec v$, now with
+$M = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$: the pictorial way of
+saying the state's rate of change is $M$ times itself.
+
+\atsection{Off to infinity together}
+The flow looks completely different. Starting anywhere in the upper right
+half of the plane ($x + y > 0$), their feelings feed off each other and both
+run off to $+\infty$.
+
+\atsection{The other half}
+Starting in the other half, they run off to $-\infty$ together, true to the
+feud between their families. Exactly on the dividing line $x + y = 0$, where
+one loves as much as the other hates, both feelings shrink towards $0$: the
+only starts that end in calm indifference.
+
+\atsection{Squish one diagonal, stretch the other}
+So before computing anything we can predict $e^{Mt}$: it describes the change
+from time $0$ to time $t$, and the field says it stretches along one diagonal
+and squeezes along the other, more and more as $t$ grows. Indeed
+$M(1, 1) = (1, 1)$ and $M(1, -1) = -(1, -1)$: eigenvectors with eigenvalues
+$1$ and $-1$. Along an eigenvector $\vec w$ with eigenvalue $\lambda$, every
+power acts as $\lambda^k$, so the series collapses to
+$e^{Mt}\vec w = e^{\lambda t}\vec w$, and
+\begin{equation}\label{eq:cosh}
+  e^{Mt} = \begin{bmatrix} \cosh t & \sinh t \\ \sinh t & \cosh t
+  \end{bmatrix}:
+\end{equation}
+stretch by $e^{t}$ along $(1, 1)$, squeeze by $e^{-t}$ along $(1, -1)$.
+The series confirms it: $M^2 = I$, so the even powers are $I$ and the odd ones
+$M$, and $e^{Mt} = (1 + t^2/2! + \cdots)I + (t + t^3/3! + \cdots)M = \cosh(t)
+I + \sinh(t)M$. Stretching by $e^t$ one way and squeezing by $e^{-t}$ the other
+leaves areas unchanged, and indeed $\det e^{Mt} = \cosh^2t - \sinh^2t = 1$.
+
+\begin{figure}
+  \centering
+  \pview[time=1498, width=0.85]
+  \caption{The flow of $x' = y$, $y' = x$: it stretches along one diagonal
+    and squeezes along the other. By $t \approx 5$ every entry of $e^{Mt}$ is
+    about $73$: for large $t$, $\cosh t \approx \sinh t \approx \tfrac12e^{t}$.}
   \label{fig:saddle}
 \end{figure}
 
+\begin{exercise}
+Romeo and Juliet start from $x_0 = 3$, $y_0 = 1$ under $x' = y$, $y' = x$.
+Write the start as a combination of the eigenvectors $(1, 1)$ and $(1, -1)$
+and find $x(t)$, $y(t)$. What happens to $x - y$?
+\begin{solution}
+$(3, 1) = 2(1, 1) + 1(1, -1)$, so $\vec v(t) = 2e^{t}(1, 1) + e^{-t}(1, -1)$:
+$x = 2e^t + e^{-t}$, $y = 2e^t - e^{-t}$. The difference $x - y = 2e^{-t}$
+dies away while both feelings grow together.
+\end{solution}
+\end{exercise}
 
-This gives the basic stability test for linear systems: every solution
-tends to $0$ exactly when every eigenvalue has negative real part, and
-some solution grows without bound as soon as one eigenvalue has positive
-real part. Real parts measure growth or decay; imaginary parts measure
-oscillation. The same reading of $\lambda$ as ``rate plus frequency'' is
-what the Laplace transform of the previous chapters does with the poles of
-$F(s)$.
-
-\section*{Exercises}
-\pgproblem{partial-sum}
-\pgproblem{nilpotent-flow}
-\pgproblem{romeo-juliet-solve}
-\pgproblem{trace-det}
 \pgproblem{stability}
+
+\section{Why $e^{Mt}\vec v_0$ solves the equation}\label{sec:proof}
+\atsection{From time 0 to time t}
+
+All of this assumes that $e^{Mt}$ times an initial condition really solves the
+system.
+
+\atsection{Does it solve the equation?}
+It is easiest to believe after working it out; here is a quick sketch.
+
+\atsection{Multiply by the initial condition}
+Write out the series for $e^{Mt}$ and multiply by an initial vector $\vec v_0$
+on the right:
+\[
+  e^{Mt}\vec v_0 = \vec v_0 + tM\vec v_0 + \frac{t^2}{2!}M^2\vec v_0 +
+  \frac{t^3}{3!}M^3\vec v_0 + \cdots .
+\]
+
+\atsection{The power rule}
+Differentiate with respect to $t$. $M$ is constant, so this is the power rule
+on each term: $\tfrac{d}{dt}\tfrac{t^k}{k!} = \tfrac{k\,t^{k-1}}{k!}$.
+
+\atsection{Cancelling the factorials}
+The power rule cancels neatly against the factorials, $\tfrac{k}{k!} =
+\tfrac{1}{(k - 1)!}$:
+\[
+  \frac{d}{dt}e^{Mt}\vec v_0 = M\vec v_0 + tM^2\vec v_0 +
+  \frac{t^2}{2!}M^3\vec v_0 + \cdots .
+\]
+
+\atsection{Factoring out M}
+That is the original series again with one extra $M$ on each term, which
+factors out to the left.
+
+\atsection{M times the expression itself}
+So the derivative is $M$ times the expression itself,
+\begin{equation}\label{eq:deriv}
+  \frac{d}{dt}\bigl(e^{Mt}\vec v_0\bigr) = M\bigl(e^{Mt}\vec v_0\bigr),
+\end{equation}
+and at $t = 0$ the series is $I$, so it starts at $\vec v_0$: it solves the
+equation with the right initial condition.
+
+\begin{figure}
+  \centering
+  \pview[time=1570, width=0.85]
+  \caption{Differentiating the series term by term: the power rule cancels
+    the factorials and leaves $M$ times the same series.}
+  \label{fig:proof}
+\end{figure}
+
+\atsection{Details for rigor}
+This sketch skips the details rigour needs, mainly that the series converges
+and may be differentiated term by term (it converges uniformly for $t$ in any
+bounded interval, by the norm bound above). Uniqueness of the solution comes
+from the standard existence and uniqueness theorem for linear systems.
+
+\begin{exercise}
+Compute $e^{At}$ for the textbook's $A = \begin{bmatrix} 0 & 1 \\ 0 & 0
+\end{bmatrix}$ and describe the flow of $\vec v\,' = A\vec v$.
+\begin{hint}
+Compute $A^2$.
+\end{hint}
+\begin{solution}
+$A^2 = 0$, so the series stops after two terms: $e^{At} = I + At =
+\begin{bmatrix} 1 & t \\ 0 & 1 \end{bmatrix}$. The flow is a shear: $y$ stays
+fixed and $x$ grows by $y\,t$, so each horizontal line slides sideways at a
+speed proportional to its height.
+\end{solution}
+\end{exercise}
+
+\pgproblem{trace-det}
+
+\atsection{Next time}
+Natural next steps are the operation's properties, above all its relation
+to eigenvectors and eigenvalues, which turn the computation of $e^{Mt}$ from
+an infinite series into something practical, as in \eqref{eq:cosh}. If $M = PDP^{-1}$ with $D$ diagonal, then $M^k = PD^kP^{-1}$ for
+every $k$, so $e^{Mt} = P\,e^{Dt}P^{-1}$, and $e^{Dt}$ is just the diagonal
+matrix of the numbers $e^{\lambda_i t}$. Two rules
+to keep in mind: $e^{A + B} = e^Ae^B$ holds when $AB = BA$ but can fail
+otherwise, and $\det e^{A} = e^{\operatorname{tr}A}$, so the trace is the rate
+at which the flow expands area. And the same reading of eigenvalues as ``rate
+plus frequency'' is what the Laplace transform does with the poles of $F(s)$.
 
 \end{document}

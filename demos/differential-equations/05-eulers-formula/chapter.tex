@@ -4,6 +4,11 @@
 % github.com/3b1b/videos). The scene (parts/) is a port of the video's
 % scenes and narration.vtt is the video's captions retimed onto it.
 % CC BY-NC-SA 4.0, see demos/LICENSE.
+%
+% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}),
+% so the reader scrolls it into view while the scene plays that section; an
+% anchor right after a \section heading shows in the heading. Figure times are
+% scene seconds, checked against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
 \usepackage{amssymb}
@@ -15,260 +20,880 @@
 \begin{document}
 \maketitle
 
-\section{Exponentials as dynamics}\label{sec:dynamics}
-The usual definition of $2^t$ (multiply $2$ by itself $t$ times) stops
-making sense once $t$ is not a whole number, and it says nothing at all when
-the exponent is complex. A definition that survives both is dynamical: it
-describes how the quantity changes rather than what it equals.
+\atsection{The Laplace transform}
+This chapter opens a three-part study of the \emph{Laplace transform}, one of
+the most effective tools for solving differential equations. The transform
+itself waits until the next chapter. What comes first is the vocabulary it is
+written in: exponential functions, read as motion, and the plane of complex
+numbers that labels them.
 
-\begin{quote}
-\textbf{Definition.} For a number $s$, the function $x(t) = e^{st}$ is the
-solution of
-\begin{equation}\label{eq:def}
-  x'(t) = s\,x(t), \qquad x(0) = 1.
+\section{Where we are going}\label{sec:trilogy}
+\atsection{A trilogy}
+
+The three chapters build on each other. This one sets up a way of seeing
+exponentials and an example, the mass on a spring, that will be solved again
+and again. The next one defines the transform and shows what it does to a
+function. The third uses it to solve equations that the methods of this
+chapter cannot reach.
+
+\atsection{What and why}
+Even on its own this chapter carries a real result. It explains what it means
+to raise $e$ to an imaginary power, and then shows that this strange-looking
+operation is exactly what the physics of oscillation asks for: the most common
+equation in physics is solved by guessing a complex exponential.
+
+\atsection{The exponentials e^{st}}
+The main characters are the functions
+\begin{equation}\label{eq:est}
+  x(t) = e^{st},
 \end{equation}
-\end{quote}
+where $t$ is time and $s$ is a constant that picks out one particular
+exponential from the whole family. A central aim is to see why $s$ should be
+allowed to be a complex number and not only a real one.
 
-Think of $x(t)$ as the position of a point moving on a line (later, in the
-plane). Equation \eqref{eq:def} says that at every moment the velocity is
-the position multiplied by the fixed number $s$. With $s = 1$ the point
-starts at $1$ with velocity $1$; as it moves away from $0$ its velocity
-grows in proportion, so it runs off faster and faster
-(Figure~\ref{fig:growth}). That runaway is $e^{t}$. With $s = -1$ the
-velocity always points back toward $0$ and shrinks as the point gets closer:
-exponential decay.
+\atsection{Why, and what does it mean}
+That raises an obvious objection. An exponent is supposed to count repeated
+multiplications. What could it mean to multiply a number by itself $i$ times,
+or $-0.5 + i$ times? Before the physics can make use of $e^{st}$ for complex
+$s$, the expression needs a meaning.
 
-Every exponential with a positive base fits this pattern. Since
-$2^t = e^{(\ln 2)t}$,
-\begin{equation}\label{eq:twos}
-  \frac{d}{dt}\,2^t = (\ln 2)\,2^t \approx 0.693\cdot 2^t,
+\atsection{Euler's formula}
+The most famous instance is Euler's identity $e^{i\pi} = -1$. It is often
+quoted as a curiosity, and many students meet it as a riddle with no
+explanation. Because everything that follows rests on it, it is worth building
+it from the ground up, in a way that also serves as practice for reading
+differential equations as descriptions of motion.
+
+\section{Exponentials as motion}\label{sec:motion}
+\atsection{Visualizing complex exponents}
+
+The plan is to stop thinking of $e^{st}$ as a computation and think of it as
+the answer to a question about how something moves. That question still makes
+sense when $s$ is complex, and its answer will be the meaning we are after.
+
+\atsection{e^t is its own derivative}
+The starting point is the property
+\begin{equation}\label{eq:own-derivative}
+  \frac{d}{dt}e^{t} = e^{t}.
 \end{equation}
-and likewise $\tfrac{d}{dt}3^t \approx 1.099\cdot 3^t$. The base $e$ is the
-one whose proportionality constant is exactly $1$, and that is the only
-thing special about it. Writing exponentials as $e^{st}$ puts the constant
-that matters in plain sight.
+It is best taken as the definition of the number $e$. Any exponential $b^t$ has
+a derivative proportional to itself: $\tfrac{d}{dt}2^t = (\ln 2)\,2^t \approx
+0.693\cdot 2^t$ and $\tfrac{d}{dt}3^t \approx 1.099\cdot 3^t$. The base $e$ is
+the one base for which the proportionality constant is exactly $1$, and
+nothing else about it is special.
 
-Differentiating \eqref{eq:def} again gives $x'' = s x' = s^2 x$, and in
-general $x^{(n)}(0) = s^n$. Taylor's formula then recovers the familiar
-series
-\begin{equation}\label{eq:series}
-  e^{st} = 1 + st + \frac{(st)^2}{2!} + \frac{(st)^3}{3!} + \cdots,
+\atsection{Slopes of graphs}
+Calculus courses usually draw a derivative as the slope of a graph, and
+\eqref{eq:own-derivative} then says that the graph of $e^t$ is as steep at
+each point as it is high. That picture is correct, but it is not the only one,
+and for complex exponents it is not the useful one.
+
+\atsection{e^t as position on a number line}
+Instead, read $e^t$ as the \emph{position} of a point on a number line at time
+$t$. Its derivative is the point's \emph{velocity}, and
+\eqref{eq:own-derivative} says that at every moment the velocity vector is the
+same as the position vector. Together with $e^0 = 1$ this is a complete
+description of a motion: start at $1$, and always move with velocity equal to
+where you are. At first the point moves right at speed $1$; the further right
+it gets, the faster it must go, so it accelerates without end. Without any
+formula for $e^t$, the rule alone says that the value grows, and grows ever
+faster. By $t = 3$ it is near $20$ and moving at speed $20$.
+
+\atsection{e^{2t}}
+Put a constant in the exponent. By the chain rule
+\begin{equation}\label{eq:e2t}
+  \frac{d}{dt}e^{2t} = 2\,e^{2t},
 \end{equation}
-which uses only multiplication and addition and so makes sense for any
-complex $s$. The two descriptions agree; the dynamical one is the one that
-gives intuition.
+so now the velocity is always \emph{twice} the position. The point still runs
+off to the right, but the runaway is more violent: the position doubles in
+$\ln 2/2 \approx 0.35$ time units instead of $\ln 2 \approx 0.69$.
 
 \begin{figure}
   \centering
-  \pview[time=158.5, width=0.8]
-  \caption{The rule $x' = x$: the point sits at $e^{t}$ on the number line,
-    and its velocity (green) is an arrow as long as its position vector
-    (blue).}
-  \label{fig:growth}
+  \pview[time=208, width=0.8]
+  \caption{The rule $\tfrac{d}{dt}e^{2t} = 2e^{2t}$: the velocity is the
+    position doubled, so the point on the number line, already past $100$,
+    runs away faster and faster.}
+  \label{fig:e2t}
 \end{figure}
 
-\section{Multiplying by $i$ is a quarter turn}\label{sec:euler}
-Complex numbers are points of the plane: $a + bi$ is the point $(a, b)$.
-Multiplying by $i$ gives
-\begin{equation}\label{eq:times-i}
-  i\,(a + bi) = -b + ai,
+\atsection{e^{-0.5t}}
+With a negative constant the picture changes character:
+\begin{equation}\label{eq:decay}
+  \frac{d}{dt}e^{-0.5t} = -0.5\,e^{-0.5t}.
 \end{equation}
-which is the point $(a, b)$ rotated by $90^\circ$ counterclockwise about the
-origin. Now take $s = i$ in \eqref{eq:def}: the velocity of the point is
-its position vector turned a quarter turn.
-
-Follow the motion from $x(0) = 1$. The velocity is always perpendicular to
-the position vector, so the point never moves toward or away from the
-origin; precisely,
-$\tfrac{d}{dt}|x|^2 = 2\operatorname{Re}\bigl(\bar x\,x'\bigr)
-= 2\operatorname{Re}\bigl(i\,|x|^2\bigr) = 0$. It stays on the unit circle.
-Its speed is $|x'| = |i\,x| = |x| = 1$, so after time $t$ it has walked an
-arc of length $t$ around a circle of radius $1$, which is an angle of $t$
-radians (Figure~\ref{fig:circle}). The point at angle $t$ on the unit circle
-has coordinates $(\cos t, \sin t)$.
-
-\begin{quote}
-\textbf{Euler's formula.} For every real $t$,
-\begin{equation}\label{eq:euler}
-  e^{it} = \cos t + i\sin t.
-\end{equation}
-\end{quote}
-
-The series \eqref{eq:series} confirms it: with $s = i$ the powers
-$i^n$ cycle through $1, i, -1, -i$, the real terms collect into
-$1 - t^2/2! + t^4/4! - \cdots = \cos t$ and the imaginary ones into
-$t - t^3/3! + \cdots = \sin t$. But the motion explains what the series only
-verifies. In particular, half a turn takes time $\pi$, so $e^{i\pi} = -1$,
-and a full turn takes $2\pi$, so $e^{2\pi i} = 1$.
+The velocity is the position turned around ($180^\circ$) and squashed to half
+its length. The point starts at $1$ moving left at speed $0.5$, and as it
+approaches $0$ its velocity shrinks in proportion, so it never arrives. This is
+\emph{exponential decay}: the distance to $0$ halves every
+$\ln 2 / 0.5 \approx 1.39$ time units.
 
 \begin{figure}
   \centering
-  \pview[time=357, width=0.8]
-  \caption{The rule $x' = i\,x$: the velocity (green) is the position
-    (blue) turned $90^\circ$. The point walks the unit circle at unit
-    speed, so after time $\pi$ it is at $-1$.}
+  \pview[time=242, width=0.8]
+  \caption{The rule for $e^{-0.5t}$: ``flip and squish''. The velocity points
+    back towards $0$ at half the length of the position, so the point creeps
+    towards $0$ ever more slowly (here at $0.16$).}
+  \label{fig:decay}
+\end{figure}
+
+\begin{exercise}
+The point $x(t) = e^{-0.5t}$ starts at $1$. Where is it, and how fast is it
+moving, at $t = 2$? How long does it take to get from $1$ to $0.1$?
+\begin{hint}
+Its velocity is $-0.5$ times its position. Solve $e^{-0.5t} = 0.1$ with a
+logarithm.
+\end{hint}
+\begin{solution}
+At $t = 2$ it is at $e^{-1} \approx 0.368$, moving left with speed
+$0.5 \cdot 0.368 \approx 0.184$. It reaches $0.1$ when $-0.5t = \ln 0.1$, that
+is $t = 2\ln 10 \approx 4.61$.
+\end{solution}
+\end{exercise}
+
+\section{Multiplying by $i$ is a quarter turn}\label{sec:euler}
+\atsection{e^{it}}
+
+Now the case we came for: put the imaginary unit $i = \sqrt{-1}$ in the
+exponent. Insisting that the chain rule still hold gives
+\begin{equation}\label{eq:eit}
+  \frac{d}{dt}e^{it} = i\,e^{it}.
+\end{equation}
+The velocity is $i$ times the position. To read that as motion we need to know
+what multiplying by $i$ does geometrically.
+
+\atsection{Multiplying by i}
+Draw the complex number $a + bi$ as the point $(a, b)$ of the plane. Multiply
+the two parts separately. The real part $a$ becomes $ai$, which lies on the
+vertical (imaginary) axis. The imaginary part becomes $bi\cdot i = b\,i^2 =
+-b$, and this is the one place where the defining property $i^2 = -1$ is used.
+Each part has been turned $90^\circ$ counterclockwise, so their sum is turned
+the same way:
+\begin{equation}\label{eq:times-i}
+  i\,(a + bi) = -b + ai .
+\end{equation}
+
+\begin{figure}
+  \centering
+  \pview[time=300, width=0.8]
+  \caption{Multiplying $a + bi$ by $i$, part by part: $a$ goes to $ai$ on the
+    imaginary axis, $bi$ goes to $bi\cdot i = -b$, and the whole vector turns
+    $90^\circ$.}
+  \label{fig:times-i}
+\end{figure}
+
+\atsection{The complex plane}
+For \eqref{eq:eit} to mean anything, the moving point must live in the
+complex plane, not on a line. And now the equation can be read without knowing
+any formula for $e^{it}$: the point moves so that its velocity is always its
+position vector turned a quarter turn.
+
+\begin{exercise}
+Compute $i(3 + 2i)$ and $i^2(3 + 2i)$, and check that the first is $3 + 2i$
+turned $90^\circ$ and the second is it turned $180^\circ$.
+\begin{solution}
+$i(3 + 2i) = 3i + 2i^2 = -2 + 3i$; the vectors $(3, 2)$ and $(-2, 3)$ are
+perpendicular (dot product $-6 + 6 = 0$) and have the same length
+$\sqrt{13}$. Then $i^2(3 + 2i) = -(3 + 2i) = -3 - 2i$, the opposite vector.
+\end{solution}
+\end{exercise}
+
+\atsection{Rotation around a circle}
+A velocity perpendicular to the position never moves the point towards or away
+from the origin, so the only motion that obeys the rule is travel around a
+circle about $0$. Starting at $1$, the circle is the unit circle. The speed is
+fixed too: $|x'| = |i\,x| = |x| = 1$. The point covers one unit of arc per
+unit of time, so after time $t$ it has turned through an angle of $t$ radians
+and sits at $(\cos t, \sin t)$:
+\begin{equation}\label{eq:euler-formula}
+  e^{it} = \cos t + i\sin t .
+\end{equation}
+This is \emph{Euler's formula}, read off from the motion.
+
+\atsection{e^{i pi} = -1}
+Half a turn of the unit circle is an arc of length $\pi$. Wait $\pi$ units of
+time and the point is exactly opposite its start:
+\begin{equation}\label{eq:eipi}
+  e^{i\pi} = -1 .
+\end{equation}
+A full turn takes $2\pi$, so $e^{2\pi i} = 1$, and $e^{i\pi/2} = i$ after a
+quarter turn.
+
+\begin{figure}
+  \centering
+  \pview[time=360, width=0.8]
+  \caption{The rule $\tfrac{d}{dt}e^{it} = i\,e^{it}$: the velocity is the
+    position turned $90^\circ$ (the field of little arrows shows that rule at
+    every point). The point circles at unit speed and reaches $-1$ at
+    $t = \pi$.}
   \label{fig:circle}
 \end{figure}
 
-\paragraph{General complex $s$.} For $s = a + bi$, the exponent splits and
-\begin{equation}\label{eq:general}
-  e^{(a + bi)t} = e^{at}\,e^{ibt} = e^{at}\bigl(\cos bt + i\sin bt\bigr).
-\end{equation}
-The imaginary part $b$ sets how fast the point turns ($b$ radians per unit
-time), and the real part $a$ sets how fast its distance from the origin
-grows ($a > 0$) or shrinks ($a < 0$). So every point $s$ of the complex
-plane names one kind of behaviour: real axis, pure growth or decay;
-imaginary axis, steady rotation; left half-plane, a spiral into the
-origin. Viewed this way the complex plane is called the
-\emph{$s$-plane}.
+\section{What the notation hides}\label{sec:series}
+\atsection{The Taylor series of e^x}
 
-To see a rotation as an oscillation, add time as a third direction. The
-point $e^{it}$ traced out over time is a helix; seen from the side, so
-that only the real part shows, the helix is the wave $\cos t$. With
-$s = -0.2 + i$ the helix narrows as it rises and the side view is the
-decaying wave $e^{-0.2t}\cos t$; the scene graphs this real part beside
-the $s$-plane (Figure~\ref{fig:splane}). Oscillation and decay are the imaginary and real parts
-of one complex rate.
+The notation $e^{i\pi}$ is misleading. With a complex input it has almost
+nothing to do with repeated multiplication, and not much to do with the
+number $e$ either. What it actually refers to is the Taylor series
+\begin{equation}\label{eq:series}
+  e^{x} = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots
+  + \frac{x^n}{n!} + \cdots,
+\end{equation}
+an ``infinite polynomial'' that uses only multiplication and addition and so
+accepts any complex $x$.
+
+\textbf{Worked example.} Put $x = \pi i$. Each term is the previous one
+multiplied by $\pi i / n$, so each step turns $90^\circ$ and changes length by
+the factor $\pi/n$. The lengths $\pi^n/n!$ are
+$1,\ 3.14,\ 4.93,\ 5.17,\ 4.06,\ 2.55,\ 1.34,\ 0.60,\ \dots$: they grow while
+$n < \pi$ and then shrink fast as the factorial takes over. Laid tip to tail,
+the terms form a spiral that closes in on $-1$.
 
 \begin{figure}
   \centering
-  \pview[time=545, width=0.8]
-  \caption{The $s$-plane (left) with $s = -0.5 + i$: $e^{st}$ spirals in
-    towards $0$ (lower right) and its real part is a decaying wave (top).}
-  \label{fig:splane}
+  \pview[time=405, width=0.8]
+  \caption{The series for $e^{\pi i}$ drawn as a path: each term turns
+    $90^\circ$ from the last, the terms $(\pi i)^n/n!$ first grow, then
+    shrink, and the path spirals in to $-1$.}
+  \label{fig:series}
 \end{figure}
 
-\section{The harmonic oscillator}\label{sec:oscillator}
-A mass $m$ on a spring of stiffness $k$, displaced by $x$ from rest, feels
-the restoring force $-kx$ (Hooke's law). Newton's second law gives
+\atsection{e^{it} from the series}
+The series confirms Euler's formula: the powers of $i$ cycle through
+$1, i, -1, -i$, the real terms collect into $1 - t^2/2! + t^4/4! - \cdots =
+\cos t$ and the imaginary ones into $t - t^3/3! + \cdots = \sin t$. But staring
+at the series, nobody would guess that changing $t$ walks the sum around a
+circle. The property ``its own derivative'' explains that; the series only
+computes it. In practice people treat $e^{x}$ for complex $x$ as shorthand for
+the series and stop worrying about it.
+
+\section{The $s$-plane}\label{sec:splane}
+\atsection{The s-plane}
+
+From here on a complex plane of possible values of $s$ will often be on
+screen, and every point of it should call to mind one function $e^{st}$. For
+$s = i$ the output $e^{it}$ circles the unit circle; its real part, graphed
+against time, is the wave $\cos t$. Graphing only the real part is a
+convenient way to fit a complex-valued function on the page.
+
+\atsection{s = 2i}
+For $s = 2i$ the point turns twice as fast. That is obvious from the formula
+($e^{2it}$ reaches angle $2t$ at time $t$), but the dynamical reading is worth
+practising: $\tfrac{d}{dt}e^{2it} = 2i\,e^{2it}$ says the velocity is the
+position turned $90^\circ$ and stretched to length $2$.
+
+\begin{figure}
+  \centering
+  \pview[time=494, width=0.8]
+  \caption{$s = 2i$ on the $s$-plane (left). The output $e^{2it}$ (lower
+    right) turns at two radians per unit time, its velocity twice as long as
+    its position; its real part (top) is $\cos 2t$.}
+  \label{fig:s2i}
+\end{figure}
+
+\atsection{Angular frequency omega}
+For a purely imaginary $s = i\omega$, the number $\omega$ is the
+\emph{angular frequency}: the number of radians of arc the point covers per
+unit time. One full turn takes $2\pi/\omega$. Points on the imaginary axis of
+the $s$-plane are exactly the steady rotations.
+
+\atsection{s = -0.5 + i}
+Off the axis, $s$ has a real and an imaginary part, for instance
+$s = -0.5 + i$. The exponential splits as
+\begin{equation}\label{eq:split}
+  e^{(-0.5 + i)t} = e^{-0.5t}\,e^{it}:
+\end{equation}
+the first factor shrinks the size and the second turns. The point spirals
+inwards towards $0$, and its real part is a wave inside a decaying envelope.
+
+\textbf{Worked example.} At $t = 2$: $|e^{st}| = e^{-1} \approx 0.368$ and the
+angle is $2$ radians, so
+$e^{2s} \approx 0.368(\cos 2 + i\sin 2) \approx -0.153 + 0.335i$.
+
+\begin{figure}
+  \centering
+  \pview[time=533, width=0.8]
+  \caption{$s = -0.5 + i$: the factor $e^{-0.5t}$ shrinks and $e^{it}$
+    rotates, so the output spirals into $0$ (lower right) and its real part
+    is a decaying wave (top).}
+  \label{fig:spiral}
+\end{figure}
+
+\atsection{Multiplication by s}
+The dynamical reading works here too. Multiplying by a complex number $s$ is
+the rotation and stretch that carries $1$ to $s$. For $s = -0.5 + i$ that is a
+turn by about $116.6^\circ$, a little more than a right angle, and a stretch by
+$|s| = \sqrt{1.25} \approx 1.118$. The equation $x' = s x$ says the velocity is
+always the position transformed that way. Since the velocity points a bit
+\emph{backwards} of perpendicular, every step pulls the point slightly
+inwards: that is why the motion spirals in.
+
+\at{564}
+Engineers call this plane the \emph{$s$-plane} and think of each point as
+standing for the entire function $e^{st}$. Its two coordinates have clean
+meanings:
+\begin{itemize}
+  \item the imaginary part of $s$ says how fast the function oscillates, and
+    in which direction it turns;
+  \item the real part of $s$ says whether the size grows (positive) or decays
+    (negative), and how quickly.
+\end{itemize}
+The real axis holds pure growth and decay, the imaginary axis pure rotation,
+and the left half-plane every kind of decaying oscillation.
+
+\pgproblem{euler-value}
+
+\section{The mass on a spring}\label{sec:spring}
+\atsection{Differential equations and e^{st}}
+
+The rule $x' = sx$ is itself a differential equation, and reading it
+dynamically is what gave complex exponents their meaning (if $e^{x}$ is to keep
+its defining property). Now turn the logic around: a different differential
+equation, from physics, will show why anyone would \emph{want} complex
+exponents.
+
+\atsection{A mass on a spring}
+The example is the most widely used model in physics: a mass attached to a
+spring. Let $x(t)$ be the mass's position, with $x = 0$ the equilibrium where
+the spring is relaxed.
+
+\atsection{Velocity and acceleration}
+The derivative $x'(t)$ is its velocity and the second derivative $x''(t)$, the
+rate of change of velocity, is its acceleration.
+
+\atsection{The force law}
+The spring's defining feature is that the further it is pulled from
+equilibrium, the harder it pulls back. In the simplest model the force is
+proportional to the displacement and opposite to it: $F = -kx$, where $k > 0$
+measures the spring's stiffness (\emph{Hooke's law}).
+
+\atsection{Force is mass times acceleration}
+Newton's second law says the force is also mass times acceleration, so
 \begin{equation}\label{eq:shm}
   m\,x''(t) = -k\,x(t).
 \end{equation}
-Guess a solution of the form $x = e^{st}$. Each derivative brings down a
-factor $s$, so the equation becomes $m s^2 e^{st} = -k e^{st}$, and since
-$e^{st}$ is never zero,
-\begin{equation}\label{eq:shm-roots}
-  m s^2 + k = 0, \qquad s = \pm i\omega, \qquad \omega = \sqrt{k/m}.
-\end{equation}
-The spring equation is solved by $e^{i\omega t}$ and $e^{-i\omega t}$: points
-circling in opposite directions at $\omega$ radians per second.
+Force proportional to offset is rarely exactly true, but it is the first-order
+approximation to almost any restoring force near an equilibrium (a pendulum, a
+molecule's bond, a charge held in a crystal), which is why this one equation
+turns up everywhere.
 
-A real spring has a real position, and the way to get one is
-\emph{linearity}.
+\begin{figure}
+  \centering
+  \pview[time=690, width=0.8]
+  \caption{Newton's law for the spring, $m x''(t) = -k x(t)$: the spring force
+    is proportional to the displacement $x$ of the mass (here
+    $x = -1.27$) and points back towards equilibrium.}
+  \label{fig:spring}
+\end{figure}
 
-\begin{quote}
-\textbf{Linearity.} If $x_1$ and $x_2$ solve \eqref{eq:shm}, so does
-$c_1 x_1 + c_2 x_2$ for any constants $c_1, c_2$, because derivatives
-respect sums and constant multiples.
-\end{quote}
-
-Adding the two rotations cancels their imaginary parts:
-\begin{equation}\label{eq:cos}
-  \cos\omega t = \frac{e^{i\omega t} + e^{-i\omega t}}{2}, \qquad
-  \sin\omega t = \frac{e^{i\omega t} - e^{-i\omega t}}{2i},
-\end{equation}
-so every combination $x(t) = c_1\cos\omega t + c_2\sin\omega t$ is a
-solution, and the two constants match any initial position and velocity.
-
-\paragraph{Example.} Take $m = 1$, $k = 4$, released from $x(0) = 1$ at
-rest. Then $\omega = 2$, $x(t) = \cos 2t$, and one full oscillation takes
-$2\pi/\omega = \pi \approx 3.14$ seconds. The scene's rotating exponentials show
-this motion: $e^{i\omega t}$ and $e^{-i\omega t}$ turn opposite ways and
-add up to $2\cos\omega t$, which stays on the real line.
-
-\section{Damping and the roots of the characteristic equation}\label{sec:damping}
-Friction proportional to velocity adds a force $-\mu x'$:
+\atsection{A damping term}
+It is common to add a force proportional to the velocity, a \emph{damping
+term}:
 \begin{equation}\label{eq:damped}
-  m\,x'' + \mu\,x' + k\,x = 0.
+  m\,x'' = -k\,x - \mu\,x'.
 \end{equation}
-The same guess $x = e^{st}$ turns it into
-$e^{st}\bigl(m s^2 + \mu s + k\bigr) = 0$, so $e^{st}$ is a solution exactly
-when $s$ is a root of the \emph{characteristic equation}
+The coefficient $\mu$ is another positive constant.
+
+\atsection{The damping force}
+The minus sign makes the damping force oppose the motion, and it is stronger
+the faster the mass moves. It stands for friction or air resistance, though
+neither of those really is proportional to velocity. Like Hooke's law it is a
+first-order approximation of whatever slows the mass down.
+
+\atsection{What the solution looks like}
+Now there is a differential equation: $x(t)$ is unknown, but it must obey
+\eqref{eq:damped} at every moment. Physical intuition already predicts the
+answer's shape: the mass swings back and forth, and as damping drains its
+energy the swings shrink.
+
+\atsection{Everything on one side}
+Move all the terms to one side:
+\begin{equation}\label{eq:damped0}
+  m\,x''(t) + \mu\,x'(t) + k\,x(t) = 0 .
+\end{equation}
+
+\atsection{A family of solutions}
+A differential equation like this has no single solution. Release the mass
+from a different starting position and it follows a different motion, and
+each of these motions solves \eqref{eq:damped0}.
+
+\atsection{Initial velocities}
+The starting position is only one of two free parameters. Each motion so far
+started at rest, but the mass could also be launched with any initial
+velocity, and every pair (initial position, initial velocity) gives its own
+solution. So solving \eqref{eq:damped0} means finding a whole two-parameter
+family of functions, together with a way to pick out the member that matches
+given initial conditions.
+
+\begin{figure}
+  \centering
+  \pview[time=798, width=0.8]
+  \caption{The family of solutions: one graph for each initial position
+    $x_0$ (columns, $-2$ to $2$) and initial velocity $v_0$ (rows, $2$ to
+    $-2$). Every one is a decaying oscillation.}
+  \label{fig:family}
+\end{figure}
+
+\section{Guessing an exponential}\label{sec:guess}
+\atsection{So how do you solve it?}
+
+The standard method is a trick that feels like cheating the first time: guess
+that the solution has the form $x(t) = e^{st}$ for some constant $s$, and solve
+for $s$. It is fair to object that guessing presupposes the answer, and that a
+mass on a spring obviously does not move like an exponential.
+
+\atsection{A strategy}
+The objection is fair: the guess is unsystematic. But the wish to make this
+exact trick systematic, and to make it work in more situations, is one of the
+roads that lead to the Laplace transform. So follow it and see where it goes.
+
+\atsection{Guess e^{st}}
+Suppose then that $x(t) = e^{st}$.
+
+\atsection{Plug it in}
+Each derivative brings down one factor of $s$ (the chain rule):
+$x' = s\,e^{st}$ and $x'' = s^2 e^{st}$. The constants $m$, $\mu$, $k$ come
+along unchanged, and \eqref{eq:damped0} becomes
+\begin{equation}\label{eq:plugged}
+  m s^2 e^{st} + \mu s\,e^{st} + k\,e^{st} = 0 .
+\end{equation}
+
+\atsection{Factor out e^{st}}
+Every term contains $e^{st}$, and it holds everything that depends on time:
+\begin{equation}\label{eq:factored}
+  e^{st}\bigl(m s^2 + \mu s + k\bigr) = 0 .
+\end{equation}
+An exponential is never zero, so the bracket must be:
 \begin{equation}\label{eq:char}
-  m s^2 + \mu s + k = 0, \qquad
+  m s^2 + \mu s + k = 0 .
+\end{equation}
+The differential equation has become algebra. Equation \eqref{eq:char}, the
+\emph{characteristic equation}, mirrors \eqref{eq:damped0} with each
+derivative replaced by a power of $s$.
+
+\atsection{Without damping}
+Take the simplest case first, $\mu = 0$. Then $m s^2 = -k$ and
+\begin{equation}\label{eq:pm-omega}
+  s = \pm\sqrt{-k/m} = \pm i\,\omega, \qquad \omega = \sqrt{k/m}.
+\end{equation}
+Since $k$ and $m$ are positive, the square root of a negative number is
+unavoidable: $i$ has entered whether we wanted it or not.
+
+\begin{figure}
+  \centering
+  \pview[time=925, width=0.8]
+  \caption{The guess $x = e^{st}$ step by step: factor out $e^{st}$, keep the
+    quadratic $m s^2 + \mu s + k = 0$, and without damping its roots are
+    $s = \pm i\sqrt{k/m} = \pm i\omega$.}
+  \label{fig:guess}
+\end{figure}
+
+\atsection{Imaginary s means oscillation}
+Recall what $s$ stood for. From the first half of the chapter, a purely
+imaginary $s = i\omega$ means rotation around a circle at angular frequency
+$\omega$: an oscillation, in the complex plane.
+
+\atsection{But springs are real}
+That is strange, since the mass on a spring has a real position. Yet
+oscillation is exactly the behaviour we expected, so the answer is
+pointing the right way.
+
+\atsection{A stiffer spring}
+It even agrees in numbers. A stiffer spring (larger $k$) gives a larger
+$\omega = \sqrt{k/m}$, so faster oscillation, and a heavier mass gives slower
+oscillation. Both match intuition. With the scene's $m = 1$, $k = 3$:
+$\omega = \sqrt 3 \approx 1.73$ radians per second, a period of
+$2\pi/\sqrt 3 \approx 3.63$ seconds.
+
+\atsection{A pure math equation}
+Step back from the physics. What we found is that the bare mathematical
+equation $m x'' + k x = 0$ has the complex-valued solution $e^{i\omega t}$ (and
+$e^{-i\omega t}$). To answer the physical question, a real-valued solution must
+be extracted from these.
+
+\section{From complex solutions to real ones}\label{sec:real}
+\atsection{Rotating exponentials}
+
+One way is to keep only the real part, $\cos\omega t$, which does solve the
+equation. A better way, which fits where the story is going, is to combine
+the two complex solutions $e^{i\omega t}$ and $e^{-i\omega t}$: two vectors
+turning at the same rate in opposite directions.
+
+\atsection{Adding the two}
+Add them tip to tail. Their imaginary parts are always opposite, so the sum
+stays on the real line, and it oscillates there as
+\begin{equation}\label{eq:cos}
+  e^{i\omega t} + e^{-i\omega t} = 2\cos(\omega t).
+\end{equation}
+
+\begin{figure}
+  \centering
+  \pview[time=1032, width=0.8]
+  \caption{$e^{+i\omega t} + e^{-i\omega t} = 2\cos(\omega t)$: the two
+    counter-rotating vectors added tip to tail stay on the real axis, and the
+    sum moves the mass on the spring.}
+  \label{fig:add}
+\end{figure}
+
+\atsection{Linearity}
+Adding two solutions to get a third works because \eqref{eq:damped0} is
+\emph{linear}: if $x_1$ and $x_2$ solve it, so does $c_1x_1 + c_2x_2$ for any
+constants. The reason is that derivatives respect sums and constant multiples:
+\[
+  m(c_1x_1 + c_2x_2)'' + \mu(c_1x_1 + c_2x_2)' + k(c_1x_1 + c_2x_2)
+  = c_1\cdot 0 + c_2\cdot 0 = 0 .
+\]
+
+\atsection{The family of complex solutions}
+We are after a family of solutions, one per initial condition. The guess
+produced two particular functions; linearity turns them into the family
+\begin{equation}\label{eq:complex-family}
+  x(t) = c_1 e^{i\omega t} + c_2 e^{-i\omega t}.
+\end{equation}
+
+\atsection{Scaled and added}
+The constants may be complex. A complex $c_1$ both scales $e^{i\omega t}$ and
+sets the starting angle of its rotating vector. Varying $c_1$ and $c_2$ over
+all complex numbers gives every solution of the equation; most of them are
+complex-valued, and the real ones are a special case.
+
+\begin{figure}
+  \centering
+  \pview[time=1112, width=0.8]
+  \caption{A general member of the family $c_1e^{i\omega t} + c_2e^{-i\omega
+    t}$ with complex weights ($c_1 = -1.03 + 0.50i$, $c_2 = 1.50 + 0.35i$):
+    the sum (yellow path) leaves the real line.}
+  \label{fig:complex-family}
+\end{figure}
+
+\atsection{Real-valued solutions}
+Which member you want depends on the initial conditions. For $x(0) = 2$ and
+$x'(0) = 0$, take $c_1 = c_2 = 1$: that is the sum \eqref{eq:cos}. For another
+starting position $x_0$ at rest, scale both weights to $x_0/2$.
+
+\textbf{Worked example.} The general rule: $x(0) = c_1 + c_2$ and $x'(0) =
+i\omega(c_1 - c_2)$. Solving, $c_1 = \tfrac12(x_0 - i v_0/\omega)$ and
+$c_2 = \tfrac12(x_0 + i v_0/\omega)$, complex conjugates of each other, which
+is exactly the condition for the sum to be real. With $\omega = 2$, $x_0 = 1$,
+$v_0 = 4$: $c_1 = \tfrac12 - i$, $c_2 = \tfrac12 + i$, and the solution is
+$x(t) = \cos 2t + 2\sin 2t$.
+
+\begin{exercise}
+For $x'' + 4x = 0$ with $x(0) = 3$, $x'(0) = 0$, find $c_1, c_2$ in
+$x = c_1e^{2it} + c_2e^{-2it}$ and simplify $x(t)$.
+\begin{solution}
+$c_1 + c_2 = 3$ and $2i(c_1 - c_2) = 0$, so $c_1 = c_2 = \tfrac32$ and
+$x(t) = \tfrac32(e^{2it} + e^{-2it}) = 3\cos 2t$.
+\end{solution}
+\end{exercise}
+
+\atsection{Needlessly complicated}
+A fair complaint at this point: this is all far more complicated than it
+needs to be. If the method is to guess a function with a free parameter, why
+not guess the obvious thing?
+
+\atsection{Guess a sine or cosine}
+Try $x = \cos(\omega t)$ with $\omega$ unknown. Then $x'' = -\omega^2 x$ and
+$m x'' + k x = (k - m\omega^2)\cos\omega t$, which vanishes when
+$\omega = \sqrt{k/m}$. The same works for $\sin\omega t$. By linearity,
+\begin{equation}\label{eq:real-family}
+  x(t) = c_1\cos(\omega t) + c_2\sin(\omega t)
+\end{equation}
+is a family of solutions too.
+
+\atsection{The family of real solutions}
+It is the same family as \eqref{eq:complex-family}, described in different
+coordinates (by \eqref{eq:cos} and its partner $e^{i\omega t} - e^{-i\omega t} =
+2i\sin\omega t$). For real solutions these coordinates are arguably better: the
+real solutions are just the ones with real $c_1, c_2$, namely $c_1 = x_0$ and
+$c_2 = v_0/\omega$. So why bring in complex numbers at all?
+
+\begin{figure}
+  \centering
+  \pview[time=1204, width=0.8]
+  \caption{The real family: $\cos(\omega t)$ and $\sin(\omega t)$ (top),
+    and one combination, $-2.70\cos(\omega t) + 0.18\sin(\omega t)$, driving
+    the spring.}
+  \label{fig:real-family}
+\end{figure}
+
+\pgproblem{oscillator-release}
+
+\section{Damping and the roots in the $s$-plane}\label{sec:damping}
+\atsection{Let's generalize}
+
+The advantage of putting exponentials first shows as soon as the problem is
+generalised.
+
+\atsection{Roots on the s-plane}
+Without damping, the roots $s = \pm i\sqrt{k/m}$ lie on the imaginary axis of
+the $s$-plane. Changing $k$ and $m$ slides them along it, and each position
+means a different frequency of oscillation.
+
+\atsection{Adding damping}
+Now put the damping back, $\mu > 0$. The characteristic equation
+\eqref{eq:char} is a full quadratic, and the quadratic formula gives
+\begin{equation}\label{eq:quadratic}
   s = \frac{-\mu \pm \sqrt{\mu^2 - 4mk}}{2m}.
 \end{equation}
-A differential equation has become a quadratic. What the roots look like in
-the $s$-plane says what the mass does.
+As $\mu$ grows from $0$, the two roots leave the imaginary axis and move into
+the left half-plane.
 
-\begin{itemize}
-  \item \textbf{Underdamped}, $\mu^2 < 4mk$: two conjugate roots
-    $s = -\tfrac{\mu}{2m} \pm i\omega_d$ with
-    $\omega_d = \sqrt{4mk - \mu^2}/(2m)$, and
-    $x(t) = e^{-\mu t/(2m)}\bigl(c_1\cos\omega_d t + c_2\sin\omega_d t\bigr)$:
-    an oscillation inside a decaying envelope. The product of the roots is
-    $k/m$, so both lie on the circle $|s| = \sqrt{k/m}$; as $\mu$ grows they
-    slide around it toward the negative real axis.
-  \item \textbf{Critically damped}, $\mu^2 = 4mk$: a double root
-    $s = -\mu/(2m)$, and the solutions are $(c_1 + c_2 t)\,e^{st}$.
-  \item \textbf{Overdamped}, $\mu^2 > 4mk$: two negative real roots, and
-    $x(t) = c_1 e^{s_1 t} + c_2 e^{s_2 t}$ creeps back without
-    oscillating.
-\end{itemize}
+\atsection{Decay and oscillation}
+While $\mu^2 < 4mk$ the roots are $s = -\tfrac{\mu}{2m} \pm i\omega_d$ with
+$\omega_d = \sqrt{4mk - \mu^2}/(2m)$. They have a negative real part and a
+nonzero imaginary part, and from the $s$-plane we know what such an
+exponential does: the real part sets the decay, the imaginary part the
+oscillation. The real part of $e^{st}$ is a wave in a shrinking envelope,
+which is what a damped spring does. Because the product of the roots is $k/m$,
+both stay on the circle $|s| = \sqrt{k/m}$.
 
-\paragraph{Example.} Keep $m = 1$, $k = 4$ and add friction $\mu = 1$. The
-roots are $s = -\tfrac12 \pm \tfrac{\sqrt{15}}{2}i \approx -0.5 \pm 1.936i$,
-on the circle $|s| = 2$. Released from $x(0) = 1$ at rest,
+\textbf{Worked example.} With $m = 1$, $k = 4$, $\mu = 1$: the roots are
+$s = -\tfrac12 \pm \tfrac{\sqrt{15}}{2}i \approx -0.5 \pm 1.936i$, on the
+circle $|s| = 2$. Released from $x(0) = 1$ at rest,
 \begin{equation}\label{eq:example-under}
   x(t) = e^{-t/2}\Bigl(\cos\tfrac{\sqrt{15}}{2}t
     + \tfrac{1}{\sqrt{15}}\sin\tfrac{\sqrt{15}}{2}t\Bigr),
 \end{equation}
-which oscillates a little more slowly than before (period
-$4\pi/\sqrt{15} \approx 3.24$) while the envelope $e^{-t/2}$ halves every
-$2\ln 2 \approx 1.39$ seconds (Figure~\ref{fig:under}). At $\mu = 4$ the two
-roots meet at $s = -2$. At $\mu = 5$ they are $s = -1$ and $s = -4$, and
-the same release gives
-\begin{equation}\label{eq:example-over}
-  x(t) = \tfrac{4}{3}e^{-t} - \tfrac{1}{3}e^{-4t},
-\end{equation}
-which never crosses zero (Figure~\ref{fig:over}). The fast root $-4$ dies
-out almost at once; the slow root $-1$ sets how long the return takes.
+which swings with period $4\pi/\sqrt{15} \approx 3.24$ while the envelope
+$e^{-t/2}$ halves every $2\ln 2 \approx 1.39$ seconds.
 
 \begin{figure}
   \centering
-  \pview[time=1263, width=0.8]
-  \caption{Underdamped: the roots (glowing) of $m s^2 + \mu s + k$ have a
-    negative real part, which gives the decaying envelope (white), and an
-    imaginary part, which gives the frequency.}
+  \pview[time=1282, width=0.8]
+  \caption{Underdamped ($m \approx 1.77$, $\mu \approx 2.34$, $k = 5$): the
+    roots of $m s^2 + \mu s + k$ (glowing, near $-0.66 \pm 1.5i$) have
+    negative real part and nonzero imaginary part, and
+    $\operatorname{Re}[e^{st}]$ is a decaying oscillation.}
   \label{fig:under}
 \end{figure}
 
-\begin{figure}
-  \centering
-  \pview[time=1298, width=0.8]
-  \caption{Overdamped: with enough damping both roots are real and
-    negative, and the solution decays without oscillating.}
-  \label{fig:over}
-\end{figure}
+\pgproblem{damped-roots}
+
+\atsection{Overdamped}
+Increase $\mu$ enough, past $\mu = 2\sqrt{mk}$, and the roots meet on the
+negative real axis and then split along it: no imaginary part is left, and
+the solution decays without ever swinging. Such a spring is
+\emph{overdamped}. At exactly $\mu = 2\sqrt{mk}$ it is \emph{critically
+damped}, with a double root and solutions $(c_1 + c_2t)e^{st}$. In the example
+above, $\mu = 5$ gives roots $-1$ and $-4$, and the release from $1$ at rest is
+$x(t) = \tfrac43e^{-t} - \tfrac13e^{-4t}$, which never crosses zero. The whole
+model is the \emph{damped harmonic oscillator}, and understanding it is worth
+the effort for its own sake.
+
+\pgproblem{overdamped-release}
 
 \section{Exponentials as atoms}\label{sec:atoms}
-Nothing above depended on the equation having order two. For any linear
-equation with constant coefficients,
+\atsection{Any linear equation}
+
+How far does the trick go? It works unchanged for any equation of the form
 \begin{equation}\label{eq:general-ode}
-  a_n x^{(n)} + \cdots + a_2 x'' + a_1 x' + a_0 x = 0,
+  a_n x^{(n)}(t) + \cdots + a_2 x''(t) + a_1 x'(t) + a_0 x(t) = 0,
 \end{equation}
-the guess $x = e^{st}$ turns each derivative into a factor $s$ and the whole
-equation into $p(s)\,e^{st} = 0$ with the polynomial
-$p(s) = a_n s^n + \cdots + a_1 s + a_0$. If its roots $s_1, \dots, s_n$ are
-distinct, every solution is a combination
+a sum of derivatives of $x$, each times a constant, set to zero.
+
+\atsection{Plug in e^{st}}
+Substituting $x = e^{st}$ turns the $j$-th derivative into $s^j e^{st}$.
+Factoring out the exponential leaves the polynomial
+\begin{equation}\label{eq:poly}
+  p(s) = a_n s^n + \cdots + a_2 s^2 + a_1 s + a_0 = 0 .
+\end{equation}
+
+\atsection{Factored into roots}
+The \emph{fundamental theorem of algebra} says that $p$ always factors into
+linear pieces,
+\begin{equation}\label{eq:roots}
+  p(s) = a_n (s - s_1)(s - s_2)\cdots(s - s_n),
+\end{equation}
+exposing $n$ roots, provided the roots may be complex. A degree-five equation,
+for instance, has five roots somewhere in the $s$-plane.
+
+\begin{figure}
+  \centering
+  \pview[time=1361, width=0.8]
+  \caption{A general linear equation, its polynomial
+    $a_n s^n + \cdots + a_1 s + a_0$ and the factored form
+    $a_n(s - s_1)\cdots(s - s_n)$, above the complex plane $\mathbb{C}$
+    where the roots will appear.}
+  \label{fig:poly}
+\end{figure}
+
+\atsection{One exponential per root}
+As with the spring, each root $s_k$ makes $e^{s_kt}$ a solution, and by
+linearity every combination
 \begin{equation}\label{eq:atoms}
-  x(t) = c_1 e^{s_1 t} + c_2 e^{s_2 t} + \cdots + c_n e^{s_n t},
+  x(t) = c_1 e^{s_1 t} + c_2 e^{s_2 t} + \cdots + c_n e^{s_n t}
 \end{equation}
-with the $n$ constants fixed by $n$ initial conditions (repeated roots add
-factors of $t$, as in the critical case). The exponentials $e^{st}$ are the
-atoms these solutions are built from, and the $s$-plane is a map of them.
+is one too. Each root's position in the $s$-plane tells you its term's
+behaviour at a glance.
 
-The guess-and-check method leaves two questions open. What if the equation
-has a forcing term, a spring pushed by an outside force? And is there a
-systematic way, rather than a lucky guess, to find which exponentials a
-function is made of and with what weights? Both answers lead to the Laplace
-transform, which takes a function of time and produces a function on the
-$s$-plane whose behaviour reveals those atoms.
+\begin{figure}
+  \centering
+  \pview[time=1386, width=0.8]
+  \caption{A fifth-degree example: five roots in the $s$-plane (glowing) and,
+    on the right, the real part of the exponential $e^{s_kt}$ belonging to
+    each.}
+  \label{fig:five}
+\end{figure}
 
-\section*{Exercises}
-\pgproblem{euler-value}
-\pgproblem{oscillator-release}
-\pgproblem{damped-roots}
-\pgproblem{overdamped-release}
+\atsection{Knobs and dials}
+The constants $c_k$ are knobs to tune freely. They may be complex, setting
+both the amplitude and the phase of each term, and the initial conditions
+($n$ of them for an equation of order $n$) fix their values. Repeated roots
+need extra terms $t\,e^{st}, t^2e^{st}, \dots$, as in critical damping, but
+that is the only exception.
+
+\begin{exercise}
+Find all solutions of $x''' - x' = 0$, and the one with $x(0) = 0$,
+$x'(0) = 0$, $x''(0) = 2$.
+\begin{hint}
+The characteristic polynomial is $s^3 - s = s(s - 1)(s + 1)$.
+\end{hint}
+\begin{solution}
+The roots are $0, 1, -1$, so $x = c_1 + c_2e^{t} + c_3e^{-t}$. The conditions
+give $c_1 + c_2 + c_3 = 0$, $c_2 - c_3 = 0$, $c_2 + c_3 = 2$, so $c_2 = c_3 =
+1$, $c_1 = -2$ and $x(t) = e^t + e^{-t} - 2 = 2\cosh t - 2$.
+\end{solution}
+\end{exercise}
+
+\section{A forced oscillator}\label{sec:forced}
+\atsection{A forced oscillator}
+
+Most equations from the real world are not of the form \eqref{eq:general-ode}.
+A good example is the model behind the refraction of light in glass, and why
+it depends on colour (the reason a prism splits white light). There the charges
+in the material are treated as damped harmonic oscillators, and each is pushed
+by an outside force: the passing light wave, which oscillates as a cosine at a
+frequency $\omega_l$ that has nothing to do with the oscillator's own natural
+frequency.
+
+\atsection{Two components}
+So the equation is the damped oscillator with one more term:
+\begin{equation}\label{eq:forced}
+  m\,x''(t) + \mu\,x'(t) + k\,x(t) = F_0\cos(\omega_l t).
+\end{equation}
+Its solutions are not a free combination of exponentials whose weights can be
+set at will, and guessing a single $e^{st}$ fails: the right side is not zero,
+and no one exponential balances a cosine.
+
+\atsection{Four specific exponentials}
+Still, the ideas above get surprisingly close. The solutions of
+\eqref{eq:forced} are combinations of exactly four exponentials: the two
+$e^{st}$ with $s$ a root of $m s^2 + \mu s + k$ (the oscillator's own
+behaviour) and $e^{\pm i\omega_l t}$ (the frequency of the light, since
+$\cos\omega_l t = \tfrac12 e^{i\omega_lt} + \tfrac12 e^{-i\omega_lt}$).
+
+\atsection{Only specific constants}
+The difference from the free case is in the weights. Those on the oscillator's
+own roots can still be tuned to the initial conditions, but the weights on
+$e^{\pm i\omega_l t}$ are fixed by the equation. Working out how large they are
+as a function of the incoming frequency $\omega_l$ is the whole substance of
+the prism example. This pattern, a solution built from particular exponentials
+with particular coefficients, is very common.
+
+\begin{figure}
+  \centering
+  \pview[time=1515, width=0.8]
+  \caption{The forced oscillator's solution as four exponentials,
+    $x(t) = c_1e^{s_1t} + c_2e^{s_2t} + c_3e^{s_3t} + c_4e^{s_4t}$, with
+    their exponents shown as four points of the $s$-plane.}
+  \label{fig:four}
+\end{figure}
+
+\begin{exercise}
+Take $x'' + x = \cos(2t)$ (so $m = k = 1$, $\mu = 0$, $\omega_l = 2$). Try
+$x = A\cos 2t$ and find $A$. Which four exponents $s$ appear in the general
+solution?
+\begin{solution}
+$x'' + x = (-4A + A)\cos 2t = -3A\cos 2t$, so $A = -\tfrac13$. The general
+solution adds the free oscillation: $x = -\tfrac13\cos 2t + c_1\cos t +
+c_2\sin t$, built from $e^{st}$ with $s = \pm 2i$ (fixed weights $-\tfrac16$
+each) and $s = \pm i$ (free weights).
+\end{solution}
+\end{exercise}
+
+\atsection{The s-plane, a map of exponentials}
+That ubiquity is why engineers cultivate a feel for points of the $s$-plane
+and the growth, decay and oscillation they encode.
+
+\atsection{The atoms of calculus}
+The functions $e^{st}$ are like the \emph{atoms of calculus}.
+
+\atsection{Functions as sums of exponentials}
+Complicated functions that describe the world can often be broken into such
+pieces, $x(t) = \sum_n c_n e^{s_nt}$, provided $s$ may be complex, and in that
+form they become far easier to understand and to compute with.
+
+\begin{figure}
+  \centering
+  \pview[time=1548, width=0.8]
+  \caption{The $s$-plane as a map: decay to the left, growth to the right,
+    and a function written as a sum of its exponential atoms,
+    $x(t) = \sum_{n=1}^{N} c_ne^{s_nt}$.}
+  \label{fig:atoms}
+\end{figure}
+
+\atsection{A continuum of exponentials}
+The idea becomes most powerful when the sum is allowed to be infinite, even
+spread over a continuum of values of $s$ instead of a discrete list.
+
+\atsection{How do you find the parts?}
+Which leaves the key question. Given an unknown function and the differential
+equation it satisfies, and even granting that it is built from exponentials,
+how do you find the pieces? For the forced oscillator: how would you know that
+four exponentials are involved, which values of $s$ they have, and what their
+coefficients are for given initial conditions? The tool for that job is the
+\emph{Laplace transform}.
+
+\section{Looking ahead}\label{sec:ahead}
+\atsection{Fourier series ring a bell}
+
+Readers who know Fourier series will recognise the themes: imaginary
+exponentials as rotations, and general functions decomposed into sums of them.
+The connection is real. The Laplace transform extends Fourier series and the
+Fourier transform to a much wider class of functions, by letting the
+exponents leave the imaginary axis. The simplest instance is
+$\cos t = \tfrac12e^{it} + \tfrac12e^{-it}$, two atoms with $s = \pm i$.
+
+\begin{figure}
+  \centering
+  \pview[time=1626, width=0.8]
+  \caption{$\cos(t) = \tfrac12 e^{+it} + \tfrac12 e^{-it}$: the cosine as two
+    counter-rotating exponentials, each at half size.}
+  \label{fig:cosine}
+\end{figure}
+
+\atsection{Dumb trick and Laplace transform}
+Solving an equation with the Laplace transform looks remarkably like the
+guess $x = e^{st}$.
+
+\atsection{Derivatives become multiplication}
+With the guess, the differential equation became algebra because, for
+$e^{st}$, taking a derivative is the same as multiplying by $s$. The Laplace
+transform turns derivatives into multiplication by $s$ for the same reason.
+
+\atsection{A new language}
+The transform translates a function into a new language whose basic units are
+the atoms $e^{st}$. In that language, differentiation in time becomes
+multiplication by $s$, so differential equations turn into algebraic ones. As
+a preview, transforming the forced oscillator \eqref{eq:forced} (starting at
+rest) gives
+\begin{equation}\label{eq:preview}
+  X(s)\bigl(m s^2 + \mu s + k\bigr) = \frac{F_0\,s}{s^2 + \omega_l^2},
+  \qquad
+  X(s) = \frac{F_0\,s}{s^2 + \omega_l^2}\cdot\frac{1}{m s^2 + \mu s + k},
+\end{equation}
+whose four poles are exactly the four exponents found above. How the transform
+is defined, how to picture it, and how to use it on real problems is the
+subject of the next chapter.
+
+\begin{figure}
+  \centering
+  \pview[time=1690, width=0.8]
+  \caption{A preview: the Laplace transform turns the forced oscillator
+    into algebra, $X(s)(m s^2 + \mu s + k) = F_0s/(s^2 + \omega_l^2)$, solved
+    by dividing.}
+  \label{fig:preview}
+\end{figure}
 
 \end{document}

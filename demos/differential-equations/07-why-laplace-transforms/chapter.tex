@@ -4,6 +4,10 @@
 % github.com/3b1b/videos). The scene (parts/) is a port of the video's scenes
 % and narration.vtt is the video's captions retimed onto it.
 % CC BY-NC-SA 4.0, see demos/LICENSE.
+%
+% Each passage starts with \atsection{<timeline section>}, so the reader
+% scrolls it into view while the scene plays that section. Figure times are
+% scene seconds, checked against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
 
@@ -14,190 +18,579 @@
 \begin{document}
 \maketitle
 
-\section{A driven, damped oscillator}\label{sec:oscillator}
-A mass $m$ on a spring of stiffness $k$, slowed by friction proportional to
-its velocity with constant $\mu$ and pushed by an external force
-$F_0\cos(\omega t)$, moves according to
-\begin{equation}\label{eq:ode}
-  m\,x''(t) + \mu\,x'(t) + k\,x(t) = F_0 \cos(\omega t).
-\end{equation}
-Here $x(t)$ is the displacement from the spring's rest position. Three
-forces act on the mass: the spring pulls back ($-kx$), friction opposes
-the motion ($-\mu x'$), and the driver pushes with its own rhythm $\omega$,
-which need not match the spring's.
+\atsection{A spring in the wind}
+A block on a spring is pushed by an outside force that swings back and forth,
+like a wind gusting left and right. Left alone, the spring would oscillate at
+its own natural frequency. With the wind it ends up oscillating at the
+wind's frequency, which has nothing to do with the spring's. The start is
+the interesting part: the swings grow, shrink and grow again, irregularly,
+before the motion settles into a steady rhythm. What is that start-up
+wobble, how long does it last, and once the rhythm sets in, how large are
+the swings?
 
-Throughout the chapter we use the numbers
-\begin{equation}\label{eq:example}
-  x'' + 2x' + 2x = \cos 2t, \qquad x(0) = 0,\quad x'(0) = 0,
-\end{equation}
-so $m = 1$, $\mu = 2$, $k = 2$, $F_0 = 1$ and $\omega = 2$, with the mass
-starting at rest at its equilibrium. Figure~\ref{fig:oscillator} shows the
-motion and its graph. At first the motion is irregular; after a few seconds
-it settles into an oscillation at the driver's frequency. We want a formula
-that explains both phases. The usual textbook route is to guess a particular
-solution and add the general solution of the unforced equation, then fit
-constants to the initial conditions. The Laplace transform does all three
-steps in one sweep.
+In the simulation the block has mass $m = 1$, stiffness $k = 3$ and a
+little friction, $\mu = 0.25$, and the wind pushes with
+$F_0\cos(\omega t)$, $F_0 = 1$, $\omega = 2.5$. The whole chapter's method
+will answer each question for it: the wobble fades like $e^{-0.125t}$, to
+$5\%$ of its size after about $24$ seconds, and the final swings have
+amplitude about $0.30$. The irregularity itself has a simple cause. Two
+oscillations are present at once, the spring's own at about $1.73$ radians
+per second and the wind's at $2.5$, and they drift in and out of step,
+reinforcing and then cancelling each other: a \emph{beat}, repeating every
+$2\pi/(2.5 - 1.73) \approx 8$ seconds while the spring's own part lasts.
 
 \begin{figure}
   \centering
-  \pview[time=40, width=0.85]
-  \caption{The block, pulled by the spring and pushed by a wind that blows
-    back and forth as $F_0 \cos \omega t$, and its displacement over time.
-    It starts at rest, wobbles irregularly, then settles into a steady
-    rhythm.}
-  \label{fig:oscillator}
+  \pview[time=45, width=0.85]
+  \caption{The spring in the wind: the block (bottom) and the graph of its
+    position (top). The start is irregular; the swings later settle into
+    the wind's rhythm.}
+  \label{fig:wind}
 \end{figure}
 
-\section{Derivatives become multiplication}\label{sec:rule}
-\begin{quote}
-\textbf{Theorem (derivative rule).} If $f$ has Laplace transform $F(s)$
-and $f(t)\,e^{-st} \to 0$ as $t \to \infty$, then
-\[
-  \mathcal{L}\{f'(t)\} = s\,F(s) - f(0).
-\]
-\end{quote}
+\atsection{Laplace transform}
+The Laplace transform is one of the strongest tools for systems like this.
+This chapter shows how it is used, to solve differential equations and to
+understand dynamic systems.
 
-\paragraph{Proof.} Integrate by parts, with $u = e^{-st}$ and $dv = f'(t)\,dt$:
-\begin{equation}\label{eq:parts}
-  \int_0^\infty f'(t)\,e^{-st}\,dt
-  = \Big[f(t)\,e^{-st}\Big]_0^\infty + s\int_0^\infty f(t)\,e^{-st}\,dt
-  = -f(0) + s\,F(s).
+\section{What we already know}\label{sec:recap}
+\atsection{Quick recap}
+
+This is the third chapter on the transform; a short recap first.
+
+\atsection{Recap: the s-plane}
+The functions $e^{st}$, with $s$ complex, have outputs that spiral through
+the complex plane. The \emph{$s$-plane} is the plane of all possible values
+of $s$, and each point of it stands for the whole function $e^{st}$. With
+$s = a + bi$, $e^{st} = e^{at}(\cos bt + i\sin bt)$: the real part $a$ sets
+growth or decay, the imaginary part $b$ the rate of turning.
+
+\atsection{Oscillation, decay and growth}
+Larger imaginary parts of $s$ mean faster oscillation, negative real parts
+mean decay and positive real parts mean growth. Many functions in nature
+break into exponential pieces like these, and the transform is the machine
+that exposes the pieces.
+
+\atsection{Poles of a transform}
+The transform turns a function of time $f(t)$ into a function $F(s)$ of the
+complex number $s$. The main conclusion of the last chapter: if $f$ is made
+of exponential pieces, $F$ plotted over the $s$-plane has \emph{poles}
+exactly above the exponents of those pieces. For $\cos t = \tfrac12e^{it} +
+\tfrac12e^{-it}$, for instance, the transform has poles above $i$ and $-i$.
+
+\atsection{Key properties}
+In symbols that rests on two properties. The first is the transform of one
+exponential,
+\begin{equation}\label{eq:exp}
+  \mathcal{L}\{e^{at}\} = \frac{1}{s - a},
 \end{equation}
-The boundary term at infinity vanishes by assumption, which for the
-functions in this chapter holds whenever $\operatorname{Re}(s)$ is large
-enough.
+a function with a pole above $s = a$.
 
-It helps to check the rule on the function the transform was designed
-around. For $f(t) = e^{at}$ we know $F(s) = 1/(s - a)$, and the derivative
-is $a\,e^{at}$, whose transform is $a/(s - a)$. The rule claims
-\begin{equation}\label{eq:check}
-  \frac{a}{s - a} = s\cdot\frac{1}{s - a} - 1,
-\end{equation}
-and indeed $\frac{s}{s - a} - \frac{s - a}{s - a} = \frac{a}{s - a}$
-(Figure~\ref{fig:rule}). Since transforms are linear, the rule then holds
-for every finite sum of exponentials $\sum c_n e^{a_n t}$, which is exactly
-the kind of function that solves the equations below.
+\atsection{Linearity}
+The second is \emph{linearity}: the transform of a scaled sum is the same
+scaled sum of the transforms,
+$\mathcal{L}\{\alpha f + \beta g\} = \alpha F + \beta G$.
 
-So the transform trades the operation $d/dt$ for multiplication by $s$. The
-correction $-f(0)$ is where the initial condition enters; nothing else in
-the method needs to be told about it. Applying the rule twice handles the
-second derivative:
-\begin{equation}\label{eq:second}
-  \mathcal{L}\{x''\} = s\,\mathcal{L}\{x'\} - x'(0)
-  = s^2 X(s) - s\,x(0) - x'(0).
+\atsection{A combination of exponentials}
+Together, a combination of exponentials becomes a sum of fractions, one pole
+per piece:
+\begin{equation}\label{eq:sum}
+  f(t) = \sum_n c_n e^{a_nt}
+  \quad\Longrightarrow\quad
+  F(s) = \sum_n \frac{c_n}{s - a_n}.
 \end{equation}
 
 \begin{figure}
   \centering
-  \pview[time=314, width=0.85]
-  \caption{The derivative rule as a square: differentiating in time and
-    transforming gives the same result as transforming and then multiplying
-    by $s$ and subtracting $f(0)$. Later in the scene, the check on
-    $e^{at}$.}
+  \pview[time=207, width=0.85]
+  \caption{A combination of exponentials $\sum_n c_ne^{a_nt}$ transforms
+    into the sum of fractions $\sum_n c_n/(s - a_n)$: one pole for each
+    piece.}
+  \label{fig:sum}
+\end{figure}
+
+\atsection{Moving the poles}
+These two properties already make the transform a tool for reading the
+behaviour of a system at a glance. If you can find the transform of whatever
+evolves, the positions of its poles describe it:
+\begin{itemize}
+  \item poles off the real axis (nonzero imaginary part) mean oscillation;
+  \item poles with negative real part mean decay towards zero;
+  \item any pole with positive real part means \emph{instability}: a term
+    that grows exponentially.
+\end{itemize}
+
+\begin{exercise}
+A system's transform is $F(s) = \dfrac{2}{s + 3} + \dfrac{1}{s - 0.5}$. What
+are its poles, what is $f(t)$, and is the system stable?
+\begin{solution}
+Poles at $-3$ and $0.5$, and $f(t) = 2e^{-3t} + e^{0.5t}$. The pole in the
+right half-plane makes it unstable: whatever the first term does, the second
+grows without bound.
+\end{solution}
+\end{exercise}
+
+\atsection{From an equation to algebra}
+In physics the function is usually unknown; what is known is a differential
+equation it obeys. The useful fact is that one can go straight from such an
+equation to the transform of its solution.
+
+\begin{figure}
+  \centering
+  \pview[time=256, width=0.85]
+  \caption{From the time domain to the $s$ domain: the transform takes the
+    differential equation straight to $X(s)$, found by algebra.}
+  \label{fig:domains}
+\end{figure}
+
+\atsection{Inverting}
+That transform is a step towards an explicit solution, recovered by running
+the transform backwards. It is also a representation of the system worth
+having in its own right, because its poles already tell the story, often
+before any explicit solution is written down.
+
+\section{Derivatives become multiplication}\label{sec:rule}
+\atsection{A third key property}
+
+All of this rests on a third property, the one that turns differential
+equations into algebra.
+
+\atsection{The derivative rule}
+Here it is.
+
+\atsection{Differentiate, then transform}
+Differentiate a function $f(t)$ in time and then transform the derivative.
+The result is the same as transforming $f$ first and multiplying by $s$,
+
+\atsection{Almost: minus f(0)}
+almost. There is one more term, which subtracts the initial value of $f$:
+\begin{quote}
+\textbf{Derivative rule.}
+\begin{equation}\label{eq:rule}
+  \mathcal{L}\{f'(t)\} = s\,F(s) - f(0).
+\end{equation}
+\end{quote}
+
+\atsection{Differentiation becomes multiplication}
+Differentiation in the time domain becomes multiplication by $s$ in the
+$s$-domain. A quick check on $f(t) = \sin\omega t$: $F(s) = \omega/(s^2 +
+\omega^2)$ and $f(0) = 0$, so the rule predicts $\mathcal{L}\{\omega\cos\omega
+t\} = \omega s/(s^2 + \omega^2)$, which is $\omega$ times the known transform
+of the cosine. That should sound familiar: for an exponential, differentiating
+in time is multiplying by $s$, and that is no coincidence. The two facts
+have the same root.
+
+\begin{figure}
+  \centering
+  \pview[time=332, width=0.85]
+  \caption{The derivative rule: differentiating in time and then
+    transforming gives $s\,F(s) - f(0)$, multiplication by $s$ in the
+    $s$-domain, corrected by the initial value.}
   \label{fig:rule}
 \end{figure}
 
-\section{Translating the equation}\label{sec:translate}
-Write $X(s) = \mathcal{L}\{x(t)\}$, $x_0 = x(0)$ and $v_0 = x'(0)$.
-Transforming every term of \eqref{eq:ode} with \eqref{eq:second} and the
-derivative rule gives
-\begin{equation}\label{eq:lhs}
-  m\big(s^2X - s\,x_0 - v_0\big) + \mu\big(sX - x_0\big) + kX
-  = \mathcal{L}\{F_0\cos\omega t\}.
+\atsection{A built-in initial condition}
+The $-f(0)$ looks like an annoying blemish on a clean rule, but it is a
+feature. When the rule is applied to a differential equation, this term
+carries the initial conditions into the calculation automatically. The
+classical method finds a general solution with free constants first and
+fits them to the initial conditions at the end; here the initial values are
+part of the algebra from the first line.
+
+\atsection{Why?}
+Why is the rule true, what does it have to do with differentiating
+exponentials, and where does $-f(0)$ come from? There are three good
+explanations; they come at the end of the chapter. First, the rule in use.
+
+\textbf{Worked example.} The rule computes transforms with no integral at
+all. Take $f(t) = t$: then $f' = 1$ and $f(0) = 0$, so
+$\mathcal{L}\{1\} = s\,\mathcal{L}\{t\}$, that is $\tfrac1s = s\,\mathcal{L}\{t\}$
+and $\mathcal{L}\{t\} = 1/s^2$.
+
+\pgproblem{transform-of-power}
+
+\section{The forced, damped oscillator}\label{sec:oscillator}
+\atsection{The damped oscillator}
+
+The example builds on the harmonic oscillator of Chapter~5, a mass on a
+spring.
+
+\atsection{The spring force}
+One force pulls the mass towards the middle with strength proportional to
+its distance from it: $-kx$.
+
+\atsection{Damping}
+A damping force slows the mass with strength proportional to its velocity:
+$-\mu x'$.
+
+\atsection{All on one side}
+With everything on one side, Newton's law reads
+\begin{equation}\label{eq:free}
+  m\,x''(t) + \mu\,x'(t) + k\,x(t) = 0 .
 \end{equation}
-For the right side, write the cosine through Euler's formula as
-$\tfrac12 e^{i\omega t} + \tfrac12 e^{-i\omega t}$ and transform each
-exponential:
+
+\atsection{Substituting e^{st}}
+This is a friendly linear equation, solved in Chapter~5 by substituting
+$e^{st}$: either an unmotivated guess, or simply the known fact that such
+equations always have exponential solutions.
+
+\begin{figure}
+  \centering
+  \pview[time=435, width=0.85]
+  \caption{The damped oscillator $m x'' + \mu x' + k x = 0$, solved in
+    Chapter~5 by substituting $e^{st}$.}
+  \label{fig:free}
+\end{figure}
+
+\atsection{A third, external force}
+Now add a third, external force that oscillates like a cosine, the wind with
+its periodic gusts:
+\begin{equation}\label{eq:ode}
+  m\,x''(t) + \mu\,x'(t) + k\,x(t) = F_0 \cos(\omega t).
+\end{equation}
+
+\atsection{Its own frequency}
+The driving frequency $\omega$ generally has nothing to do with the spring's
+natural frequency.
+
+\atsection{Light in glass}
+The example is not arbitrary. The same equation is the model for why light
+slows down in glass: each charge in the material is a damped oscillator and
+the incoming light wave is the driving force. How strongly the charges
+respond depends on how close the light's frequency is to their natural one,
+and that dependence on frequency is why a prism separates colours.
+
+\atsection{The strategy}
+With the forcing term the equation is no longer of the form \eqref{eq:free},
+and the guess $e^{st}$ no longer works by itself. The strategy instead:
+\begin{enumerate}
+  \item transform every term of the equation;
+  \item solve the result, an algebraic equation, for the transform of the
+    solution;
+  \item invert, to get the solution back in the time domain.
+\end{enumerate}
+It is the same detour as computing a product with logarithms: translate the
+hard problem into a language where it becomes easy, solve it there, and
+translate back.
+
+\begin{figure}
+  \centering
+  \pview[time=499, width=0.85]
+  \caption{The strategy: transform the equation, solve for the transformed
+    solution, and invert back to the time domain.}
+  \label{fig:strategy}
+\end{figure}
+
+\section{Translating the equation}\label{sec:translate}
+\atsection{Transforming the equation}
+
+Now step by step. As usual, write $X(s)$ for the transform of $x(t)$.
+
+\atsection{The first derivative}
+By the derivative rule, the transform of $x'$ is $sX(s) - x_0$, with
+$x_0 = x(0)$ the initial position.
+
+\atsection{The second derivative}
+What about the second derivative?
+
+\atsection{Try it as an exercise}
+It is worth trying before reading on: apply the rule twice.
+
+\atsection{Applying the rule once}
+Applied once, with $x'$ in the role of $f$, the rule gives
+$\mathcal{L}\{x''\} = s\,\mathcal{L}\{x'\} - x'(0)$. The value $x'(0) = v_0$
+is the initial velocity: the second initial condition enters here, without
+being asked for.
+
+\atsection{Applying the rule twice}
+Then substitute $\mathcal{L}\{x'\} = sX - x_0$:
+\begin{equation}\label{eq:second}
+  \mathcal{L}\{x''\} = s\bigl(sX - x_0\bigr) - v_0
+  = s^2X(s) - s\,x_0 - v_0 .
+\end{equation}
+
+\begin{exercise}
+Use the rule a third time to find $\mathcal{L}\{x'''\}$ in terms of $X(s)$,
+$x_0$, $v_0$ and $a_0 = x''(0)$.
+\begin{solution}
+$\mathcal{L}\{x'''\} = s\,\mathcal{L}\{x''\} - x''(0) = s^3X - s^2x_0 - s\,v_0
+- a_0$. Each derivative adds a power of $s$ and one more initial value.
+\end{solution}
+\end{exercise}
+
+\atsection{Bringing the constants along}
+Multiply out, and bring the constants $m$, $\mu$, $k$ along. The left side of
+\eqref{eq:ode} transforms into
+\begin{equation}\label{eq:lhs}
+  m\bigl(s^2X - s\,x_0 - v_0\bigr) + \mu\bigl(sX - x_0\bigr) + kX,
+\end{equation}
+large but not unreasonable.
+
+\atsection{Factoring out X(s)}
+Three of its terms contain $X(s)$. Collect them and factor $X$ out, and a
+quadratic appears:
+\begin{equation}\label{eq:quad}
+  \bigl(ms^2 + \mu s + k\bigr)X(s) - (ms + \mu)\,x_0 - m\,v_0 .
+\end{equation}
+
+\begin{figure}
+  \centering
+  \pview[time=589, width=0.85]
+  \caption{The transformed left side, with the three terms holding $X(s)$
+    collected into $(ms^2 + \mu s + k)X(s)$.}
+  \label{fig:algebra}
+\end{figure}
+
+\atsection{Initial conditions}
+The terms with $x_0$ and $v_0$ spoil the elegance of that line. But it is
+precisely this built-in handling of initial conditions that saves a separate
+step later.
+
+\textbf{Worked example.} Without wind, release the spring $x'' + 2x' + 2x =
+0$ from $x_0 = 1$ at rest. Setting \eqref{eq:quad} to zero gives
+$(s^2 + 2s + 2)X = s + 2$, so
+\[
+  X(s) = \frac{s + 2}{(s + 1)^2 + 1} = \frac{s + 1}{(s + 1)^2 + 1} +
+  \frac{1}{(s + 1)^2 + 1},
+\]
+which is the transform of $x(t) = e^{-t}(\cos t + \sin t)$. Indeed
+$x(0) = 1$ and $x'(0) = -1 + 1 = 0$.
+
+\atsection{Starting at rest}
+For a clean first example, start the mass at rest at equilibrium:
+$x_0 = v_0 = 0$. (For a general solution, keep those terms.)
+
+\atsection{A mirror image}
+That exposes the characteristic pattern of the method. The left side of the
+differential equation turns into a polynomial that mirrors it: the same
+constants, with each derivative replaced by a power of $s$ ($x''$ by $s^2$,
+$x'$ by $s$). Differential expressions become polynomials, and polynomials
+can be handled with algebra. That is the whole reason the tool works. The
+polynomial $ms^2 + \mu s + k$ is the \emph{characteristic polynomial} of
+Chapter~5.
+
+\pgproblem{first-order-transform}
+
+\atsection{The cosine on the right}
+What makes this example interesting is the oscillating force on the right.
+
+\atsection{The transform of a cosine}
+Its transform was found in the last chapter (in practice one remembers it or
+looks it up):
 \begin{equation}\label{eq:cos}
   \mathcal{L}\{\cos\omega t\} = \frac12\cdot\frac{1}{s - i\omega}
   + \frac12\cdot\frac{1}{s + i\omega} = \frac{s}{s^2 + \omega^2}.
 \end{equation}
-Everything is now algebra. Collect the terms with $X$:
-\begin{equation}\label{eq:solved}
-  X(s) = \frac{1}{ms^2 + \mu s + k}\left(\frac{F_0\,s}{s^2 + \omega^2}
-    + m\,v_0 + (ms + \mu)\,x_0\right).
-\end{equation}
-The polynomial $ms^2 + \mu s + k$ is the equation's left side with each
-derivative replaced by a power of $s$: the \emph{characteristic polynomial}.
-For the example \eqref{eq:example}, where $x_0 = v_0 = 0$,
-\begin{equation}\label{eq:Xexample}
-  X(s) = \frac{s}{(s^2 + 4)(s^2 + 2s + 2)}
-\end{equation}
-(Figure~\ref{fig:algebra}). This is the transform of the solution; what
-remains is to recognise which function of time it belongs to.
 
 \begin{figure}
   \centering
-  \pview[time=585, width=0.85]
-  \caption{The transformed equation (with the general oscillator's $m$,
-    $\mu$, $k$ and initial conditions $x_0$, $v_0$), and below it the
-    terms holding $X(s)$ collected into a quadratic.}
-  \label{fig:algebra}
+  \pview[time=678, width=0.85]
+  \caption{The cosine on the right transforms into $F_0s/(s^2 + \omega^2)$, since
+    $\mathcal{L}\{\cos\omega t\} = \tfrac12\mathcal{L}\{e^{i\omega t}\} +
+    \tfrac12\mathcal{L}\{e^{-i\omega t}\}$.}
+  \label{fig:cos}
 \end{figure}
 
+\atsection{Two poles at plus and minus omega i}
+It has two poles, at $\omega i$ and $-\omega i$, the zeros of the denominator
+$s^2 + \omega^2$. Seen on the $s$-plane, two poles on the imaginary axis
+should feel like oscillation at frequency $\omega$.
+
+\atsection{Dividing out}
+Now divide by the quadratic. With $x_0 = v_0 = 0$,
+\begin{equation}\label{eq:X}
+  X(s) = \frac{F_0\,s}{s^2 + \omega^2}\cdot\frac{1}{ms^2 + \mu s + k}.
+\end{equation}
+
+\atsection{The transform of the solution}
+This is an exact expression describing the system completely; not the
+solution itself, but its Laplace transform. With initial conditions kept,
+the same steps give
+\begin{equation}\label{eq:Xgeneral}
+  X(s) = \frac{1}{ms^2 + \mu s + k}\left(\frac{F_0\,s}{s^2 + \omega^2}
+    + m\,v_0 + (ms + \mu)\,x_0\right).
+\end{equation}
+
+\begin{figure}
+  \centering
+  \pview[time=721, width=0.85]
+  \caption{The transform of the solution, $X(s) = \dfrac{F_0\,s}{s^2 +
+    \omega^2}\cdot\dfrac{1}{ms^2 + \mu s + k}$.}
+  \label{fig:X}
+\end{figure}
+
+\atsection{Inverting comes later}
+Turning it back into a function of time comes later. Already now, the
+transformed version says a great deal about the dynamics. Every feature of the motion, its frequencies, its decay
+rates and its long-run behaviour, is already encoded in where the denominator
+of $X(s)$ vanishes.
+
+\pgproblem{undamped-free}
+
 \section{Poles tell the story}\label{sec:poles}
-Treat $s$ as a complex number and plot $|X(s)|$ as a height over the
-$s$-plane (Figure~\ref{fig:surface}, coloured by the phase of $X(s)$). The
-surface is low almost everywhere and shoots up at four points, the zeros of
-the denominator:
+\atsection{Where are the poles?}
+
+The question to ask in the $s$-domain is where the poles are. $X(s)$ has a
+pole wherever its denominator is zero, and here there are four such values
+of $s$.
+
+\atsection{The quadratic formula}
+Two are the roots of the quadratic $ms^2 + \mu s + k$, the mirror image of
+the oscillator equation, found by the quadratic formula:
+$s = \bigl(-\mu \pm \sqrt{\mu^2 - 4mk}\bigr)/(2m)$.
+
+\atsection{The four poles}
+As $k$, $\mu$ and $m$ change, these two roots move around the $s$-plane. They
+always have a negative real part, and unless the damping is large they have
+an imaginary part as well.
+
+\textbf{Worked example.} The scene's surface uses $m = 1$, $\mu = 2$,
+$k = 2$, $F_0 = 1$, $\omega = 2$, the equation
+$x'' + 2x' + 2x = \cos 2t$ from rest. Then
+\begin{equation}\label{eq:Xexample}
+  X(s) = \frac{s}{(s^2 + 4)(s^2 + 2s + 2)},
+\end{equation}
+and its four poles are
 \begin{equation}\label{eq:roots}
   s^2 + 4 = 0 \;\Rightarrow\; s = \pm 2i, \qquad
   s^2 + 2s + 2 = 0 \;\Rightarrow\; s = -1 \pm i.
 \end{equation}
-These are the \emph{poles} of $X$. Recall what a pole means: $1/(s - r)$ is
-the transform of $e^{rt}$. A pole at $r$ therefore signals a term $c\,e^{rt}$
-in the solution, and its position says how that term behaves. The real part
-of $r$ is a growth rate (negative means decay); the imaginary part is an
-angular frequency. Seen from above (Figure~\ref{fig:poles}):
-\begin{itemize}
-  \item the poles $\pm 2i$ come from the driver. They sit on the imaginary
-    axis, so they contribute an oscillation at frequency $2$ that never
-    decays;
-  \item the poles $-1 \pm i$ are the roots of the characteristic
-    polynomial, the spring's own modes. Their real part $-1$ makes the
-    corresponding term die out like $e^{-t}$ while it oscillates at
-    frequency $1$.
-\end{itemize}
-Before computing anything else we already know the shape of the answer:
-a transient that fades like $e^{-t}$ plus a steady oscillation at the
-driving frequency. That is what the graph in Figure~\ref{fig:oscillator}
-showed.
 
 \begin{figure}
   \centering
-  \pview[time=772, width=0.85]
-  \caption{$|X(s)|$ for $m = 1$, $\mu = 2$, $k = 2$, $\omega = 2$ as a
-    surface over the complex $s$-plane, coloured by the phase of $X(s)$.
-    Its four spikes are the poles.}
+  \pview[time=782, width=0.85]
+  \caption{$X(s)$ for $m = 1$, $\mu = 2$, $k = 2$, $\omega = 2$ seen from
+    above the $s$-plane, coloured by the direction of $X(s)$: every colour
+    meets at each of the four labelled poles.}
   \label{fig:surface}
 \end{figure}
 
+\atsection{Decaying oscillation, still inside}
+A pole with negative real part and nonzero imaginary part means oscillation
+with decay. So even with the outside force added, the motion the oscillator
+would make on its own is still hidden in the solution: an oscillation at the
+spring's natural frequency, dying away. In the example the pair $-1 \pm i$
+means a term that oscillates at frequency $1$ while fading like $e^{-t}$.
+
 \begin{figure}
   \centering
-  \pview[time=790, width=0.85]
-  \caption{From above: every colour meets at each pole. The boxed pair
-    $-1 \pm i$ comes from the oscillator itself, the pair $\pm 2i$ from the
+  \pview[time=803, width=0.85]
+  \caption{The boxed pair of poles, with negative real part, comes from the
+    oscillator itself; the other pair, on the imaginary axis, from the
     driving force.}
   \label{fig:poles}
 \end{figure}
 
-\section{Back to time: partial fractions}\label{sec:partial}
-A rational function whose denominator has distinct roots $r_1, \dots, r_n$
-(and a numerator of lower degree) splits into simple poles,
+\atsection{The forcing poles at plus and minus omega i}
+The other two poles come from $s^2 + \omega^2$: they are $\pm\omega i$ and
+belong to the cosine force. They say that another component of the motion,
+in fact the dominant one in the long run, oscillates in step with the outside
+force and never decays, since the poles lie on the imaginary axis.
+
+\atsection{Pushing a swing}
+That matches experience. Push a child on a swing at a rhythm that is not
+the swing's own, and the swing ends up moving at your rhythm, not its
+natural one. Its own swinging does not vanish at once; it
+dies away because of friction, at a rate set by the real part of its poles.
+Without any friction those poles would sit on the imaginary axis too, the
+natural oscillation would never fade, and the motion would be a permanent
+mixture of the two rhythms. Damping is what lets the driver win in the
+end.
+
+\section{The two components}\label{sec:components}
+\atsection{Back to the spring}
+
+Return to the simulation from the start. Its graph had the irregular
+start-up period before settling into a steady wave in step with the wind.
+
+\atsection{A sum of two components}
+The solution is a sum of two components.
+
+\atsection{What the spring does on its own}
+One belongs to the poles in the left half-plane. It solves the unforced
+equation \eqref{eq:free}: it is what the spring would do with no wind at all.
+The other belongs to the two poles on the imaginary axis: a pure cosine at
+the wind's frequency, with no growth or decay.
+
+\atsection{The start-up wobble}
+The start-up wobble is the time when the first component still matters: two
+different frequencies compete, beating against each other, while the
+spring's own oscillation has not yet decayed.
+
+\begin{figure}
+  \centering
+  \pview[time=905, width=0.85]
+  \caption{The spring's graph (top) as a sum: a decaying oscillation at the
+    spring's own frequency and a steady cosine at the wind's frequency.}
+  \label{fig:split}
+\end{figure}
+
+\atsection{Only the cosine remains}
+Eventually it does decay, and only the cosine remains. The steady
+oscillation even has its own phase: in the worked example below it is
+$(2\sin 2t - \cos 2t)/10$, which lags behind the force $\cos 2t$ by about
+$117^\circ$, more than a quarter period, as a system driven faster than its
+natural frequency ($\sqrt 2 \approx 1.41$ here) does. For the simulation's
+numbers ($k = 3$, $\mu = 0.25$) the left poles are
+$-0.125 \pm 1.73i$, so the wobble shrinks like $e^{-0.125t}$: to half in
+about $5.5$ seconds and to $5\%$ in about $24$. That is the answer to ``how
+long until it finds its stride''.
+
+\section{The exact answer: partial fractions}\label{sec:partial}
+\atsection{But what is the actual answer?}
+
+For an exact formula, the next part is not exactly fun, but it is
+straightforward.
+
+\atsection{Partial fractions}
+Take a fraction like $X(s)$ whose denominator has known roots, here the four
+poles.
+
+\atsection{Four simple fractions}
+It can be split into four simple fractions, each with denominator $s$ minus
+one root:
 \begin{equation}\label{eq:pfd}
-  X(s) = \sum_{j} \frac{c_j}{s - r_j}, \qquad
-  c_j = \lim_{s \to r_j} (s - r_j)\,X(s),
+  X(s) = \frac{c_1}{s - r_1} + \frac{c_2}{s - r_2} + \frac{c_3}{s - r_3}
+  + \frac{c_4}{s - r_4}.
 \end{equation}
-and so, term by term, $x(t) = \sum_j c_j\,e^{r_j t}$. For
-\eqref{eq:Xexample} the coefficients are
-\[
-  c_{\pm 2i} = -\tfrac{1}{20} \mp \tfrac{1}{10}\,i, \qquad
-  c_{-1 \pm i} = \tfrac{1}{20} \pm \tfrac{3}{20}\,i.
-\]
-Conjugate poles carry conjugate coefficients, so each pair adds up to a
-real function, $2\operatorname{Re}\big(c\,e^{rt}\big)$. Grouping the pairs
-in real form from the start is often quicker:
+
+\atsection{Solving for the constants}
+The work goes into the numerators $c_j$.
+
+\atsection{Partial fraction decomposition}
+The procedure is \emph{partial fraction decomposition}. One way: multiply
+by $(s - r_j)$ and let $s \to r_j$; every other term vanishes and
+$c_j = \lim_{s \to r_j}(s - r_j)X(s)$. For the pole $2i$ of
+\eqref{eq:Xexample}, cancelling $(s - 2i)$ and setting $s = 2i$ gives
+$c = \dfrac{2i}{4i\,(-4 + 4i + 2)} = \dfrac{1}{-4 + 8i} = -0.05 - 0.1i$.
+
+\begin{figure}
+  \centering
+  \pview[time=963, width=0.85]
+  \caption{Partial fraction decomposition: $X(s)$ split into four simple
+    fractions, one for each pole.}
+  \label{fig:pfd}
+\end{figure}
+
+\atsection{Inverting each fraction}
+With the constants found, inverting is easy, because each piece is the
+transform of an exponential, \eqref{eq:exp} read backwards:
+$c_j/(s - r_j)$ comes from $c_j e^{r_jt}$.
+
+\atsection{Poles become exponents}
+The location of each pole becomes the number multiplying $t$ in an exponent,
+
+\atsection{Constants stay constants}
+and each constant stays as the coefficient in front:
+\begin{equation}\label{eq:sol}
+  x(t) = c_1e^{r_1t} + c_2e^{r_2t} + c_3e^{r_3t} + c_4e^{r_4t}.
+\end{equation}
+
+\textbf{Worked example.} For \eqref{eq:Xexample} the coefficients are
+$c_{\pm 2i} = -\tfrac{1}{20} \mp \tfrac{1}{10}i$ and
+$c_{-1 \pm i} = \tfrac{1}{20} \pm \tfrac{3}{20}i$. Conjugate poles carry
+conjugate coefficients, so each pair adds up to a real function. Grouping the
+pairs in real form from the start is often quicker:
 \begin{equation}\label{eq:real}
   X(s) = \frac{1}{10}\left(\frac{4 - s}{s^2 + 4}
     + \frac{(s + 1) - 3}{(s + 1)^2 + 1}\right),
@@ -210,47 +603,222 @@ $s \mapsto s + 1$ for a factor $e^{-t}$,
   + \underbrace{e^{-t}\,\frac{\cos t - 3\sin t}{10}}_{\text{transient}}.
 \end{equation}
 At $t = 0$ both $x$ and $x'$ vanish, as required. The transient is below
-$0.003$ after $t = 5$, after which the mass follows the steady oscillation
-of amplitude $\sqrt5/10 \approx 0.224$ (Figure~\ref{fig:split}).
+$0.003$ after $t = 5$; after that the mass follows the steady oscillation of
+amplitude $\sqrt5/10 \approx 0.224$.
 
-In general the steady state is driven at frequency $\omega$ with amplitude
+\pgproblem{partial-fractions}
+
+\atsection{The forcing pair}
+One conclusion of that calculation deserves attention. Look at the two terms
+for the poles $+\omega i$ and $-\omega i$.
+
+\atsection{Two imaginary exponentials}
+Their two constants are not quite equal.
+
+\atsection{If mu is small}
+But when $\mu$ is close to zero, each is approximately the same expression,
+$\dfrac{F_0}{2m(\omega_0^2 - \omega^2)}$ with $\omega_0 = \sqrt{k/m}$, which
+can be factored out.
+
+\atsection{A cosine}
+Two imaginary exponentials $e^{\pm i\omega t}$ with equal weights make a
+cosine, so this part is the steady cosine rhythm the mass falls into.
+
+\atsection{Its amplitude}
+In general (any $\mu$) the steady oscillation has amplitude
 \begin{equation}\label{eq:amplitude}
-  A(\omega) = \frac{F_0}{\sqrt{(k - m\omega^2)^2 + (\mu\omega)^2}},
+  A(\omega) = \frac{F_0}{\sqrt{(k - m\omega^2)^2 + (\mu\omega)^2}}.
 \end{equation}
-which for small friction is large when $\omega^2$ is close to $k/m$:
-resonance, read off from how near the driver's poles come to the
-oscillator's own.
+For the simulation, $A = 1/\sqrt{(3 - 6.25)^2 + 0.625^2} \approx 0.302$.
 
 \begin{figure}
   \centering
-  \pview[time=916, width=0.85]
-  \caption{The spring's graph (top) as the sum of a decaying oscillation,
-    the unforced oscillator's own motion (green), and a cosine at the wind's
-    frequency (yellow); the highlighted start-up stretch is where the first
-    has not yet died away.}
-  \label{fig:split}
+  \pview[time=1042, width=0.85]
+  \caption{For small $\mu$ the two forcing terms combine into the steady cosine
+    $\dfrac{F_0}{m(k/m - \omega^2)}\cos(\omega t)$.}
+  \label{fig:steady}
 \end{figure}
 
-\section{The round trip}\label{sec:summary}
-The method has four steps, two of them in the $s$-domain:
-\begin{enumerate}
-  \item transform the differential equation, using
-    $\mathcal{L}\{f'\} = sF - f(0)$ for every derivative;
-  \item solve the resulting linear equation for $X(s)$;
-  \item factor the denominator and split $X$ into partial fractions;
-  \item invert each simple piece, $\frac{c}{s - r} \mapsto c\,e^{rt}$.
-\end{enumerate}
-Initial conditions are built in, a forcing term is handled like any other
-function, and the poles show the qualitative behaviour before any
-coefficient is computed. The price is that the forcing must have a
-transform we can recognise, and the method is limited to linear equations,
-where the transform of a sum is the sum of the transforms.
+\atsection{Close to resonance}
+How does the amplitude depend on the gap between the spring's natural
+frequency and the driving frequency? As the two approach each other,
+$k - m\omega^2 \to 0$ and only the small damping term keeps the denominator
+away from zero, so the amplitude becomes huge. This is \emph{resonance}, and
+it is why engineers check the natural frequencies of a bridge against the
+rhythms of wind and footsteps. In the $s$-plane it is visible as the
+driver's poles $\pm i\omega$ coming close to the oscillator's own poles.
 
-\section*{Exercises}
-\pgproblem{transform-of-power}
-\pgproblem{first-order-transform}
-\pgproblem{undamped-free}
-\pgproblem{partial-fractions}
 \pgproblem{steady-amplitude}
+
+\section{Why the derivative rule holds}\label{sec:why}
+\atsection{Differential equations become algebra}
+
+Step back and look at the whole method: the transform turned a differential
+equation into algebra, and everything rested on the third property, a
+derivative in time becoming multiplication by $s$.
+
+\atsection{Three explanations}
+So why is it true? There are three explanations: one elementary but limited,
+one general but opaque, and one that shows the real reason but needs more
+theory.
+
+\begin{figure}
+  \centering
+  \pview[time=1093, width=0.85]
+  \caption{Three explanations of $\mathcal{L}\{f'(t)\} = sF(s) - f(0)$: elementary
+    but limited, general but opaque, and theoretical.}
+  \label{fig:three}
+\end{figure}
+
+\atsection{Explanation one: try it on e^{at}}
+The first is not a full explanation. Faced with a new formula, it is always
+worth trying it on an example you know well.
+
+\atsection{Explanation one: e^{at}}
+The example to try is the exponential, $f(t) = e^{at}$.
+
+\atsection{Its transform}
+Its transform is $F(s) = 1/(s - a)$, \eqref{eq:exp}.
+
+\atsection{Its derivative}
+Its derivative is $f'(t) = a\,e^{at}$: differentiating just multiplies by
+$a$.
+
+\atsection{Linearity carries the a along}
+By linearity the transform picks up the same factor:
+$\mathcal{L}\{f'\} = \dfrac{a}{s - a}$.
+
+\atsection{Multiplication by a?}
+At first this looks wrong. The rule promised multiplication by $s$, the
+input of the new function,
+
+\atsection{Not multiplication by s}
+and here we multiplied by $a$, a constant belonging to the particular
+exponential we chose.
+
+\atsection{A little algebra}
+A little algebra fixes it. Add $\dfrac{s - a}{s - a}$, which is $1$, and
+subtract $1$ to compensate:
+\begin{equation}\label{eq:massage}
+  \frac{a}{s - a} = \frac{a}{s - a} + \frac{s - a}{s - a} - 1 .
+\end{equation}
+
+\atsection{Combining the fractions}
+Combining the two fractions, the $a$'s cancel in the numerator:
+
+\atsection{s times F(s)}
+\begin{equation}\label{eq:check}
+  \frac{a}{s - a} = \frac{s}{s - a} - 1 = s\cdot F(s) - 1 .
+\end{equation}
+
+\atsection{Minus the initial condition}
+And the $1$ being subtracted is $f(0) = e^{0} = 1$, the initial value. So the
+exponential obeys the rule exactly, $-f(0)$ included.
+
+\begin{figure}
+  \centering
+  \pview[time=1188, width=0.85]
+  \caption{The rule checked on $e^{at}$: the transform of $a\,e^{at}$ is
+    $\tfrac{a}{s - a} = s\cdot\tfrac{1}{s - a} - 1$, and the $1$ is the
+    initial value $e^{0}$.}
+  \label{fig:check}
+\end{figure}
+
+\atsection{Just one example?}
+One function is not a proof, but it contains the seed of a more general one.
+
+\atsection{Any combination of exponentials}
+The rule holds for any combination of exponentials as well.
+
+\atsection{Linearity, twice}
+The argument is linearity, used twice: the derivative of a sum is the sum of
+the derivatives, and the transform of a sum is the sum of the transforms.
+That still covers only combinations of exponentials, but those include every
+example so far, and a theme of this series is how much can be written in
+exponentials from the right point of view.
+
+\begin{exercise}
+Let $f(t) = c_1e^{a_1t} + c_2e^{a_2t}$. Compute $\mathcal{L}\{f'\}$ and
+$sF(s) - f(0)$ separately and check that they agree.
+\begin{solution}
+$f' = c_1a_1e^{a_1t} + c_2a_2e^{a_2t}$, so $\mathcal{L}\{f'\} =
+\tfrac{c_1a_1}{s - a_1} + \tfrac{c_2a_2}{s - a_2}$. By \eqref{eq:check} each
+term equals $c_j\bigl(\tfrac{s}{s - a_j} - 1\bigr)$, and the sum is
+$s\bigl(\tfrac{c_1}{s - a_1} + \tfrac{c_2}{s - a_2}\bigr) - (c_1 + c_2) =
+sF(s) - f(0)$.
+\end{solution}
+\end{exercise}
+
+\atsection{Explanation two: integration by parts}
+The second explanation, the textbook one, goes back to the definition
+$F(s) = \int_0^\infty f(t)e^{-st}dt$ and integrates by parts.
+
+\atsection{A short derivation}
+With $u = e^{-st}$ and $dv = f'(t)\,dt$:
+\begin{equation}\label{eq:parts}
+  \int_0^\infty f'(t)\,e^{-st}\,dt
+  = \Big[f(t)\,e^{-st}\Big]_0^\infty + s\int_0^\infty f(t)\,e^{-st}\,dt
+  = -f(0) + s\,F(s),
+\end{equation}
+as long as $f(t)e^{-st} \to 0$ as $t \to \infty$ (true when
+$\operatorname{Re}s$ is large enough for the functions here).
+
+\begin{figure}
+  \centering
+  \pview[time=1255, width=0.85]
+  \caption{The textbook derivation by integration by parts, ending in
+    $\mathcal{L}\{f'(t)\} = s\mathcal{L}\{f(t)\} - f(0)$.}
+  \label{fig:parts}
+\end{figure}
+
+\atsection{Intuition evaporating}
+The derivation is short and correct, but it explains little.
+
+\atsection{Where did they come from?}
+Ask where the factor $s$ came from, or why an initial value is subtracted,
+and the answer is only that they fell out of the calculation.
+
+\atsection{The inverse transform}
+The third explanation shows that the rule is built into what the transform
+was made to do, but it needs the \emph{inverse Laplace transform}. It also
+answers a question raised by the last step above: how do you invert a
+transform that does not split into neat fractions, and what does the
+transform mean for a function that is not a discrete sum of exponentials?
+
+\atsection{A contour integral}
+The inverse transform involves a new idea, a \emph{contour integral} in the
+complex plane: an integral of $F(s)e^{st}$ along a vertical line in the
+$s$-plane, which adds up exponentials $e^{st}$ weighted by $F(s)$ and so
+rebuilds $f$ from a continuum of exponential pieces.
+
+\atsection{Reinventing the transform}
+The next chapter reinvents the transform from scratch, starting from the
+wish for an operation that turns derivatives into multiplication.
+
+\atsection{A transform and its inverse}
+Following that thread leads to the transform and its inversion formula
+together,
+
+\atsection{One unified pair}
+as one pair, and along the way to their relation with Fourier transforms and
+Fourier inversion.
+
+To sum up the method of this chapter: transform the differential equation,
+using $\mathcal{L}\{f'\} = sF - f(0)$ for every derivative; solve the
+resulting algebraic equation for $X(s)$; factor its denominator and split it
+into partial fractions; and invert each piece, $c/(s - r) \mapsto c\,e^{rt}$.
+Initial conditions are built in, a forcing term is handled like any other
+function, and the poles show the qualitative behaviour before any coefficient
+is computed. The method works because the equation is linear: the transform
+of a sum is the sum of the transforms.
+
+\begin{figure}
+  \centering
+  \pview[time=1369, width=0.85]
+  \caption{The goal, derivatives becoming multiplication by $s$, and the pair it
+    leads to: $F(s) = \int_0^\infty f(t)e^{-st}dt$ and the inverse
+    $f(t) = \frac{1}{2\pi i}\int_{a - i\infty}^{a + i\infty} F(s)e^{st}ds$.}
+  \label{fig:pair}
+\end{figure}
 
 \end{document}

@@ -1,5 +1,10 @@
 % Written for Traceability: a parametric quadcopter with its bill of
 % materials and assembly instructions. CC BY-NC-SA 4.0, see demos/LICENSE.
+%
+% Passages start with \at{<scene seconds>} (the scene has no named sections),
+% so the reader scrolls them into view while the model plays that stretch:
+% overview 0-4 s, eight assembly steps of 4.5 s from 4 s, spin-up and hover
+% 40-46 s, exploded view 46-52 s. Figure times are checked on the real GPU.
 \documentclass{article}
 \usepackage{amsmath}
 \usepackage{booktabs}
@@ -12,6 +17,8 @@
 \maketitle
 
 \section{The design is a program}\label{sec:design}
+\at{0}
+
 Mechanical CAD programs such as FreeCAD or SolidWorks are \emph{parametric}:
 a part is a recipe of sketches and features driven by named dimensions, and
 changing a dimension rebuilds everything that depends on it. Code-CAD tools
@@ -31,7 +38,9 @@ The parameters that shape the frame are in Table~\ref{tab:params}. Everything
 else is derived. The arms reach half the wheelbase from the centre, so the
 motors sit on the corners of a square whose diagonal is the wheelbase; the
 standoffs set the gap between the plates, and the stack posts follow the
-standard 30.5~mm mounting pattern of the electronics.
+standard 30.5~mm mounting pattern of the electronics. Change the wheelbase
+and the arms, the motor positions, the propeller clearance, the centre of
+mass and every mass below follow on the next run.
 
 \begin{table}
 \caption{The main design parameters in \texttt{params.lua}.}\label{tab:params}
@@ -51,7 +60,13 @@ Parameter & Meaning & Value \\
 \end{tabular}
 \end{table}
 
-\pview[time=2]
+\begin{figure}
+  \centering
+  \pview[time=2]
+  \caption{The finished quadcopter in the overview: frame, motors,
+    electronics, battery on top and the four propellers.}
+  \label{fig:overview}
+\end{figure}
 
 A part is a list of placed solids (boxes, cylinders, cones, spheres) and
 either a \emph{density}, for parts cut from stock, or a catalogue
@@ -67,13 +82,26 @@ round motor pad; the bar stops exactly where the pad's circle is as wide as
 the arm, so the two solids touch without overlapping and no volume is counted
 twice.
 
+\begin{exercise}
+The bottom plate is the part most likely to break in a crash. How much
+heavier does it get if you make it 3~mm thick instead of 2.5~mm, and by what
+fraction does that change the all-up mass of about 492~g?
+\begin{solution}
+$42 \times 120 \times 3~\text{mm} = 15.12~\text{cm}^3$, so $1.6 \cdot 15.12 =
+24.2$~g, $4.0$~g more. That is $4.0/492 \approx 0.8\%$ of the all-up mass: a
+cheap change for a stiffer, tougher frame.
+\end{solution}
+\end{exercise}
+
 \section{Bill of materials}\label{sec:bom}
+\at{3}
+
 The bill of materials is not written by hand: \texttt{asm:bom()} walks the
 assembly, counts the instances of each part and multiplies by the unit mass.
 The scene prints it to the Console when it loads, and the masses in
 Table~\ref{tab:bom} are read from the scene. Items are numbered in the order
-the build first uses them; the same numbers label the exploded view in
-Section~\ref{sec:exploded}.
+the build first uses them; the same numbers label the parts as they arrive in
+the assembly and the exploded view in Section~\ref{sec:exploded}.
 
 \begin{table}
 \caption{Bill of materials. Masses in grams for the whole line.}\label{tab:bom}
@@ -112,12 +140,164 @@ Section~\ref{sec:exploded}.
 
 The battery and the four motors are two thirds of the mass; the whole carbon
 frame is about a fifth. That is typical of the class, and it is why the
-battery's position matters more than anything else for the balance.
+battery's position matters more than anything else for the balance. The
+specifications also fit together electrically. ``2207'' is the motor's stator
+size (22~mm across, 7~mm tall) and ``1950~KV'' its speed constant: unloaded,
+it turns 1950~rpm per volt, so on a six-cell battery
+($6 \times 3.7 = 22.2$~V nominal) about $43\,000$~rpm. The ESC is rated for
+45~A per motor, comfortably above what these propellers draw at full
+throttle.
 
-\section{Design checks}\label{sec:checks}
+\section{Assembly}\label{sec:assembly}
+\at{4}
+
+Tools: 2 and 2.5~mm hex drivers, an 8~mm nut driver for the propeller nuts,
+blue threadlocker. Each step below shows the parts it adds, numbered as in
+Table~\ref{tab:bom}, and the model plays the step while you read it: the
+parts fly in along the same directions they leave by in the exploded view.
+
+\at{5}
+\textbf{Step 1: frame.} Lay the four arms (2) on the bottom plate (1), motor
+pads outwards, and fix each with two M3~x~8 screws (3) from below. Tighten
+them crosswise so the arms seat flat. Separate arms bolted between plates are
+the usual design for this class: a broken arm is replaced alone, without a
+new frame.
+
+\begin{figure}
+  \centering
+  \pview[time=7.5]
+  \caption{Step 1: the four arms (2) on the bottom plate (1), fixed with
+    M3~x~8 screws (3).}
+  \label{fig:step1}
+\end{figure}
+
+\at{8.5}
+\textbf{Step 2: standoffs and stack posts.} Screw the four aluminium
+standoffs (4) onto the plate and the four nylon stack posts (5) through the
+arms on the 30.5~mm pattern. Fit the two camera side plates (6) at the front.
+The posts are nylon so that they break, not the frame or the electronics, in
+a hard crash.
+
+\begin{figure}
+  \centering
+  \pview[time=12]
+  \caption{Step 2: standoffs (4), nylon stack posts (5) on the 30.5~mm
+    pattern, and the camera side plates (6) at the front.}
+  \label{fig:step2}
+\end{figure}
+
+\at{13}
+\textbf{Step 3: motors.} Seat each motor (7) on its arm pad with the wires
+facing the centre and fix it with four M3~x~6 screws (8) from below, with
+threadlocker. Use screws no longer than 6~mm: the arm is 5~mm thick, and
+longer ones reach the motor windings and short them.
+
+\begin{figure}
+  \centering
+  \pview[time=16.5]
+  \caption{Step 3: a motor (7) on each arm pad, held by four M3~x~6
+    screws (8) from below.}
+  \label{fig:step3}
+\end{figure}
+
+\at{17.5}
+\textbf{Step 4: electronics stack.} Solder the motor wires to the ESC (9),
+then mount it on the stack posts with its soft grommets, and the flight
+controller (10) above it, arrow forwards. The receiver (11) goes behind the
+stack. The grommets isolate the flight controller's gyroscope from motor
+vibration, which it would otherwise read as rotation.
+
+\begin{figure}
+  \centering
+  \pview[time=21]
+  \caption{Step 4: the electronics stack, ESC (9) and flight controller
+    (10) on the posts, with the receiver (11) behind.}
+  \label{fig:step4}
+\end{figure}
+
+\at{22}
+\textbf{Step 5: camera and video.} Clamp the camera (12) between the side
+plates, tilted up 25 degrees: the faster you fly, the more the quadcopter
+leans forwards, and the tilt keeps the horizon in view. The video
+transmitter (13) sits at the back under the top plate, and the antenna (14)
+leaves the frame at 45 degrees, away from the propellers.
+
+\begin{figure}
+  \centering
+  \pview[time=25.5]
+  \caption{Step 5: the camera (12) between the side plates at the front, the
+    video transmitter (13) and its antenna (14) at the back.}
+  \label{fig:step5}
+\end{figure}
+
+\at{26.5}
+\textbf{Step 6: top plate.} Close the frame with the top plate (15) and four
+more M3~x~8 screws (3) into the standoffs. The two plates and the standoffs
+form a box, which is much stiffer than either plate alone.
+
+\begin{figure}
+  \centering
+  \pview[time=30]
+  \caption{Step 6: the top plate (15) closes the frame on the standoffs.}
+  \label{fig:step6}
+\end{figure}
+
+\at{31}
+\textbf{Step 7: battery.} Stick the rubber pad (16) on the top plate, set the
+battery (17) on it centred over the motors, and pull the strap (18) tight.
+Check the balance on two fingertips under the arms.
+
+\begin{figure}
+  \centering
+  \pview[time=34.5]
+  \caption{Step 7: the battery (17) on its pad (16), held by the strap (18),
+    centred over the motors.}
+  \label{fig:step7}
+\end{figure}
+
+\at{35.5}
+\textbf{Step 8: propellers.} Last, and only after the motor directions are
+set in the ESC: the propellers spin \emph{outwards} at the front, so the
+front right and back left motors take clockwise propellers (19, blue) and the
+other two counter-clockwise ones (20, pink). Tighten each M5 nut (21) firmly;
+the arrows over the motors show the directions.
+
+Why two directions? Each spinning propeller pushes back on its motor with a
+torque about the vertical axis. With two turning each way, diagonally opposite,
+the four torques cancel and the frame does not spin. Flying is done by
+upsetting that balance on purpose: speed up the clockwise pair and slow the
+other, and the frame turns (yaws) the other way while the total thrust stays
+the same.
+
+\begin{figure}
+  \centering
+  \pview[time=39]
+  \caption{Step 8: the propellers, clockwise (blue arrows) at front right and
+    back left, counter-clockwise (pink) on the other two motors.}
+  \label{fig:step8}
+\end{figure}
+
+\begin{exercise}
+In a hover, the flight controller wants to tilt the nose down to fly
+forwards. Which motors must it speed up, and which slow down? What must it do
+to the clockwise and counter-clockwise pairs to turn on the spot instead?
+\begin{solution}
+To pitch the nose down it speeds up the two back motors and slows the two
+front ones: more thrust behind lifts the tail. Each pair (one back, one front)
+contains one clockwise and one counter-clockwise propeller, so the torques
+still cancel. To yaw, it speeds up one diagonal pair and slows the other by
+the same amount: total thrust stays, but the torques no longer cancel, and
+the frame turns opposite to the faster pair's rotation.
+\end{solution}
+\end{exercise}
+
+\section{Design checks in flight}\label{sec:checks}
+\at{40}
+
 A parametric model is worth having because it can be checked every time it
 changes. The scene computes four numbers on load and prints a warning to the
-Console when one of them is out of bounds.
+Console when one of them is out of bounds. The finished model spins its
+propellers up and lifts into a hover: the moment to check that it can fly.
 
 \paragraph{Propeller clearance.} Neighbouring motors are one side of the
 square apart, $s = w/\sqrt{2}$ for wheelbase $w$, and their propellers reach
@@ -129,6 +309,9 @@ Here $s = \ptrack{spacing}$~mm and $D = 5.1 \cdot 25.4 = 129.5$~mm, so
 $c = \ptrack{clearance}$~mm. Below about 5~mm the props hit each other as the
 frame flexes; the scene warns.
 
+\pgproblem{prop-clearance}
+
+\at{41.5}
 \paragraph{Centre of mass.} The quadcopter balances when its centre of mass
 lies on the vertical line through the middle of the four motors. The model
 places every part, so the centre of mass is the mass-weighted mean of the part
@@ -136,17 +319,36 @@ centres,
 \begin{equation}\label{eq:cg}
   \mathbf{r}_{\text{cm}} = \frac{\sum_k m_k \mathbf{r}_k}{\sum_k m_k} .
 \end{equation}
-It is the yellow dot in the overview: $\ptrack{cgz}$~mm forwards and
-$\ptrack{cgy}$~mm above the bottom plate. The camera at the front and the
-transmitter and antenna at the back nearly cancel, so the battery belongs in
-the middle; moving its 185~g by 10~mm would move the centre of mass by
-$185 \cdot 10 / \ptrack{auw} \approx 3.8$~mm.
+It is the yellow dot in the overview and the hover: $\ptrack{cgz}$~mm
+forwards and $\ptrack{cgy}$~mm above the bottom plate. The camera at the front
+and the transmitter and antenna at the back nearly cancel, so the battery
+belongs in the middle; moving its 185~g by 10~mm would move the centre of mass
+by $185 \cdot 10 / \ptrack{auw} \approx 3.8$~mm. An off-centre mass is not
+fatal (the flight controller trims it out by running the motors on one side
+harder) but those motors then work harder all the time, and the quadcopter
+flies differently in each direction.
 
+\pgproblem{battery-balance}
+
+\at{42.5}
 \paragraph{Thrust to weight.} The motor's thrust table gives 1400~g per motor
 at full throttle with these propellers on 6 cells, so the ratio is
 $4 \cdot 1400 / \ptrack{auw} = \ptrack{tw}$. Racing and freestyle
-quadcopters fly at 8 to 12.
+quadcopters fly at 8 to 12. To hover, each motor carries a quarter of the
+weight, about $492/4 = 123$~g, less than a tenth of its maximum: the rest is
+the margin for climbing, turning and recovering.
 
+\pgproblem{thrust-to-weight}
+
+\begin{figure}
+  \centering
+  \pview[time=43.5]
+  \caption{The finished quadcopter hovering 60~mm above the grid, its
+    propellers turning in the directions of the arrows.}
+  \label{fig:hover}
+\end{figure}
+
+\at{44}
 \paragraph{Hover time.} Momentum theory gives the least power a rotor of disc
 area $A$ needs to hold up a thrust $T$ in air of density $\rho$:
 \begin{equation}\label{eq:hover}
@@ -161,80 +363,39 @@ of it gives a hover time of $\ptrack{minutes}$ minutes. Flying fast uses
 several times the hover power, which is why real flights of this class last
 three to five minutes.
 
-\pview[time=43.5]
+\textbf{Worked example.} One rotor lifts $T = 0.4924 \cdot 9.81/4 = 1.21$~N
+with a disc of area $A = \pi(0.1295/2)^2 = 0.0132~\text{m}^2$. Then
+$P_{\text{ideal}} = 1.21^{1.5}/\sqrt{2 \cdot 1.225 \cdot 0.0132} \approx
+7.4$~W per rotor, $29.5$~W for four, and $29.5/(0.45 \cdot 0.7) \approx 94$~W
+from the battery, about $94/22.2 \approx 4.2$~A. The formula also says why big
+propellers are efficient: for the same thrust, doubling the disc area cuts the
+ideal power by a factor $\sqrt 2$.
 
-\section{Assembly}\label{sec:assembly}
-Tools: 2 and 2.5~mm hex drivers, an 8~mm nut driver for the propeller nuts,
-blue threadlocker. Each step below shows the parts it adds, numbered as in
-Table~\ref{tab:bom}; click a figure to play the step in the model.
-
-\begin{enumerate}
-\item \textbf{Frame.} Lay the four arms (2) on the bottom plate (1), motor
-  pads outwards, and fix each with two M3~x~8 screws (3) from below. Tighten
-  them crosswise so the arms seat flat.
-
-  \pview[time=7.5]
-
-\item \textbf{Standoffs and stack posts.} Screw the four aluminium standoffs
-  (4) onto the plate and the four nylon stack posts (5) through the arms on the
-  30.5~mm pattern. Fit the two camera side plates (6) at the front.
-
-  \pview[time=12]
-
-\item \textbf{Motors.} Seat each motor (7) on its arm pad with the wires
-  facing the centre and fix it with four M3~x~6 screws (8) from below, with
-  threadlocker. Use screws no longer than 6~mm: longer ones reach the motor
-  windings and short them.
-
-  \pview[time=16.5]
-
-\item \textbf{Electronics stack.} Solder the motor wires to the ESC (9), then
-  mount it on the stack posts with its soft grommets, and the flight controller
-  (10) above it, arrow forwards. The receiver (11) goes behind the stack.
-
-  \pview[time=21]
-
-\item \textbf{Camera and video.} Clamp the camera (12) between the side
-  plates, tilted up 25 degrees: the faster you fly, the more the quadcopter
-  leans forwards, and the tilt keeps the horizon in view. The video
-  transmitter (13) sits at the back under the top plate, and the antenna (14)
-  leaves the frame at 45 degrees, away from the propellers.
-
-  \pview[time=25.5]
-
-\item \textbf{Top plate.} Close the frame with the top plate (15) and four
-  more M3~x~8 screws (3) into the standoffs.
-
-  \pview[time=30]
-
-\item \textbf{Battery.} Stick the rubber pad (16) on the top plate, set the
-  battery (17) on it centred over the motors, and pull the strap (18) tight.
-  Check the balance on two fingertips under the arms.
-
-  \pview[time=34.5]
-
-\item \textbf{Propellers.} Last, and only after the motor directions are set
-  in the ESC: the propellers spin \emph{outwards} at the front, so the front
-  right and back left motors take clockwise propellers (19, blue) and the
-  other two counter-clockwise ones (20, pink). Tighten each M5 nut (21) firmly; the arrows over
-  the motors show the directions.
-
-  \pview[time=39]
-\end{enumerate}
+\pgproblem{hover-time}
 
 \section{Exploded view}\label{sec:exploded}
+\at{46}
+
 An exploded view separates the parts along the directions they were
 assembled in, so each one can be seen and matched to its item number in
 Table~\ref{tab:bom}. In the model every part instance carries its own
 explosion vector, set in \texttt{drone.lua} next to its position; the same
-vectors make the parts fly in during the assembly steps.
+vectors make the parts fly in during the assembly steps, so the explosion is
+the assembly run backwards. Each label is the item number of the part's line
+in the bill of materials.
 
-\pview[time=49]
+\begin{figure}
+  \centering
+  \pview[time=49]
+  \caption{The exploded view: every part moved out along its own explosion
+    vector and labelled with its item number from the bill of materials.}
+  \label{fig:exploded}
+\end{figure}
 
-\section*{Exercises}
-\pgproblem{thrust-to-weight}
-\pgproblem{prop-clearance}
-\pgproblem{battery-balance}
-\pgproblem{hover-time}
+\at{52}
+Then the parts return along the same vectors and the quadcopter is whole
+again. Because the explosion vectors, the masses and the checks all come from
+the same program, a change in \texttt{params.lua} updates the drawing, the
+bill of materials, the assembly steps and the flight checks together.
 
 \end{document}
