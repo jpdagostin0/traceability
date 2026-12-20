@@ -553,10 +553,6 @@
   color: var(--mk-green-text);
 }
 
-.tex-at:focus-visible {
-  outline: var(--focus-ring);
-}
-
 .tex-at.is-unknown {
   color: var(--mk-red-text);
   cursor: default;

@@ -112,11 +112,6 @@
   font-variant-ligatures: none;
 }
 
-.pg-input:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: 1px;
-}
-
 .pg-blank.is-correct .pg-input {
   border-color: var(--mk-green);
 }
@@ -194,11 +189,6 @@
 
 .pg-button:hover {
   background: color-mix(in srgb, var(--tex-ink) 8%, transparent);
-}
-
-.pg-button:focus-visible {
-  outline: var(--focus-ring);
-  outline-offset: 1px;
 }
 
 .pg-check {
