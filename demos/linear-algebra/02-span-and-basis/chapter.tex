@@ -371,12 +371,12 @@ the plane $z = y/2$. Both vectors satisfy it: $0.5 = 1/2$ and $1 = 2/2$.
 Add a third vector $\vec u$ and consider all combinations
 $a\vec v + b\vec w + c\vec u$. There are two cases.
 
-\emph{Case 1: $\vec u$ lies on the sheet.} The scene first takes
+\emph{Case 1: $\vec u$ lies on the sheet.} Take first
 $\vec u = 0.6\vec v - 0.7\vec w = (1.9, -0.8, -0.4)$, which satisfies
 $z = y/2$. By Proposition~\ref{prop:redundant} the span does not grow: the
 third vector adds nothing.
 
-\emph{Case 2: $\vec u$ is off the sheet.} The scene's second choice is
+\emph{Case 2: $\vec u$ is off the sheet.} Take instead
 $\vec u = (0.5, -1.5, 2)$, with $z = 2 \ne -0.75 = y/2$. Each value of $c$
 shifts the whole sheet by $c\vec u$, and as $c$ runs over the real numbers the
 shifted sheets sweep through every point of space
@@ -450,8 +450,9 @@ means.
 
 \begin{example}\label{ex:dependence}
 $(2, 1)$ and $(-1, -\tfrac12)$ are dependent:
-$1\cdot(2, 1) + 2\cdot(-1, -\tfrac12) = \vec 0$. The scene's
-$\vec u = 0.6\vec v - 0.7\vec w$ makes $\vec v, \vec w, \vec u$ dependent,
+$1\cdot(2, 1) + 2\cdot(-1, -\tfrac12) = \vec 0$. The vector
+$\vec u = 0.6\vec v - 0.7\vec w$ of Case~1 makes $\vec v, \vec w, \vec u$
+dependent,
 via $0.6\vec v - 0.7\vec w - \vec u = \vec 0$. On the other hand $(2, 1)$ and
 $(-1, 1)$ are independent: $a(2, 1) + b(-1, 1) = \vec 0$ means $2a = b$ and
 $a = -b$, hence $a = b = 0$.
@@ -493,8 +494,8 @@ In space, three vectors are independent exactly when none lies in the plane
 (or line) spanned by the other two, as in Case~2. Chapter~6 gives a
 one-number test: the determinant of the $3\times 3$ matrix they form is not
 zero. In $\mathbb{R}^n$, more than $n$ vectors are always dependent, the
-general form of item~(4); a proof for every $n$ uses row reduction and is
-left to a full course.
+general form of item~(4); the proof for every $n$ uses row reduction and is
+beyond this chapter.
 
 \begin{remark}[Common mistakes]
 Independence is a property of the whole list, not of pairs: $(1, 0, 0)$,
@@ -572,10 +573,11 @@ the span of the coefficient columns, and the solution is unique exactly when
 the columns are independent. This is the column picture of linear
 equations, and Chapter~7 builds on it.
 
-\paragraph{Mixing.} A paint shop holds three base colours with RGB vectors
-$\vec r$, $\vec g$, $\vec b$. The colours it can mix (allowing any amounts,
-even negative ones in theory) are their span; if the three are independent,
-every RGB vector is reachable, and in exactly one way.
+\paragraph{Mixing light.} Three coloured lamps have RGB vectors $\vec r$,
+$\vec g$, $\vec b$, and light from several lamps adds. The colours they can
+make (allowing any intensities, even negative ones in theory) are the span;
+if the three vectors are independent, every RGB vector is reachable, and in
+exactly one way.
 
 \paragraph{Redundant data.} If one column of a data table is a combination of
 others (a total that is the sum of its parts), the columns are dependent and
@@ -701,7 +703,8 @@ $2\vec v + \vec w = (5, 3)$.
 \begin{exercise}
 Let $\vec v_1, \dots, \vec v_k$ be independent and $\vec u$ not in their
 span. Prove that $\vec v_1, \dots, \vec v_k, \vec u$ are independent. Use it
-to explain why the scene's Case~2 gives a basis of space.
+to explain why the three vectors of Case~2 in Section~\ref{sec:three-3d} form
+a basis of space.
 \begin{solution}
 Suppose $\sum c_i\vec v_i + c\,\vec u = \vec 0$. If $c \ne 0$, then
 $\vec u = -\sum (c_i/c)\vec v_i$ is in the span, a contradiction; so $c = 0$,
