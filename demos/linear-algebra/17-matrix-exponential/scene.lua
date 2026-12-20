@@ -19,10 +19,13 @@ for _, part in ipairs({
   '00-zoom-in-on-problem', '01-lead-to-physics-and-qm', '02-plan-for-this-video', '03-introduce-the-computation',
   '04-why-torture-matrices', '05-definition-first-vs-last',
   '06-romeo-and-juliet', '07-discuss-system', '08-how-example-leads-to-matrix-exponents', '09-romeo-juliet-vector-space',
+  '10-show-90-degree-rotation', '11-linear-algebra-wrapper', '12-basis-vectors-pull-out-columns',
+  '13-columns-to-basis-vectors', '14-show-90-degree-rotation-column-by-column', '15-geometric-reasoning',
+  '16-read-columns-of-rotation-matrix',
 }) do
   require('parts.' .. part)(scene)
 end
 
-scene:sync(634)
+scene:sync(797)
 
 scene:install()
