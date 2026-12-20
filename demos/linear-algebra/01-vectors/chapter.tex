@@ -1,15 +1,19 @@
-% Adapted from 3Blue1Brown's "Vectors" (Essence of Linear Algebra,
-% chapter 1, by Grant Sanderson; scenes in _2016/eola/chapter1.py of
-% github.com/3b1b/videos). The scene (parts/) is a port of that file's scenes
-% and narration.vtt is the video's captions retimed onto it.
-% CC BY-NC-SA 4.0, see demos/LICENSE.
+% Chapter text: a textbook chapter on vectors, vector addition and scalar
+% multiplication, read beside a port of 3Blue1Brown's "Vectors" (Essence of
+% Linear Algebra, chapter 1; scenes in _2016/eola/chapter1.py of
+% github.com/3b1b/videos). The scene (parts/) ports that file's scenes and
+% narration.vtt is the video's captions retimed onto it. The text, proofs,
+% examples and exercises are our own. CC BY-NC-SA 4.0, see demos/LICENSE.
 %
-% Each passage starts with \atsection{<timeline section>} (or \at{<seconds>}),
-% so the reader scrolls it into view while the scene plays that section; an
-% anchor right after a \section heading shows in the heading. Figure times are
-% scene seconds, checked against real-GPU frames (`just chapter-check`).
+% Coarse video anchors: each (sub)section the video covers starts with
+% \atsection{<timeline section>}; sections the video does not cover (the
+% parallelogram rule and subtraction, length and direction, the rules of
+% vector arithmetic, applications, the exercise set) have none, and the
+% reader skips them while it follows the video. Figure times are scene
+% seconds, checked against real-GPU frames (`just chapter-check`).
 \documentclass{article}
 \usepackage{amsmath}
+\usepackage{amsthm}
 
 \title{Vectors}
 \author{Essence of Linear Algebra, Chapter 1}
@@ -18,35 +22,35 @@
 \begin{document}
 \maketitle
 
-\atsection{Opening quote}
-Hermann Weyl called the introduction of numbers as coordinates an act of
-violence. Coordinates are indispensable for computing, but they are imposed
-on space from outside, and the geometry they describe exists without them.
-Linear algebra lives on exactly that tension, and this first chapter sets up
-both sides of it.
+Linear algebra is built from two ingredients: vectors, and the two
+operations that combine them, addition and multiplication by numbers. This
+chapter introduces both twice, once as geometry (arrows in the plane and in
+space) and once as arithmetic (lists of numbers), and proves that the two
+descriptions agree. Everything later in the subject, from systems of
+equations to eigenvalues, uses these two languages side by side, and much of
+its power comes from translating between them.
 
-\section{Three ways to look at a vector}\label{sec:views}
+Hermann Weyl once described the introduction of numbers as coordinates as an
+act of violence: the geometry of space exists before anyone lays a grid on
+it. Coordinates are indispensable for computing, but they are a choice. Keep
+that in mind; later chapters return to it when they change coordinates.
+
+\section{What is a vector?}\label{sec:what}
 \atsection{What is a vector?}
 
-The basic building block of linear algebra, the thing everything else is
-made of, is the \emph{vector}. So it is worth agreeing at the start on what a
-vector is.
+The word \emph{vector} is used in three related ways, which it helps to keep
+apart at first and to merge afterwards.
 
-\atsection{Three ideas about vectors}
-Broadly, there are three related but distinct ideas in use, which we can
-attach to three people: a physics student, a computer science student, and a
-mathematician.
-
+\subsection{Arrows}\label{sec:arrows}
 \atsection{The physics student}
-To the physics student, a vector is an arrow pointing in space. What defines
-it is its length and the direction it points. As long as those two stay the
-same, the arrow can be moved anywhere and it is still the same vector: a
-velocity of $3$\,m/s to the north is the same velocity wherever the moving
-object happens to be.
 
-\atsection{Two and three dimensions}
-Arrows that lie in a flat plane are two-dimensional vectors; arrows in the
-space we live in are three-dimensional.
+In physics a vector is an arrow: a quantity with a \emph{length} (or
+magnitude) and a \emph{direction}. Velocity, force and displacement are
+vectors in this sense. Two arrows with the same length and direction are the
+same vector, wherever they are drawn: a velocity of $3$\,m/s due north is
+the same velocity for a car in Paris and a car in Lima. Arrows in a flat
+plane are two-dimensional vectors; arrows in the space around us are
+three-dimensional (Figure~\ref{fig:physics}).
 
 \begin{figure}
   \centering
@@ -56,21 +60,17 @@ space we live in are three-dimensional.
   \label{fig:physics}
 \end{figure}
 
+\subsection{Lists of numbers}\label{sec:lists}
 \atsection{The CS student}
-To the computer science student, a vector is an ordered list of numbers.
 
-\atsection{House prices}
-Suppose you are analysing house prices, and the only features you track are
-the floor area and the price.
-
-\atsection{A pair of numbers}
-Each house can then be modelled by a pair of numbers: first the floor area,
-then the price. A house of $2{,}600$ square feet costing $300{,}000$ dollars is
-the list $(2600, 300000)$.
-
-\atsection{Order matters}
-The order matters. $(300000, 2600)$ would describe an enormous house at a
-bargain price.
+In computing and statistics a vector is an ordered list of numbers. A
+dataset of houses that records only floor area and price describes each
+house by a pair, area first and price second: a house of $2{,}600$ square
+feet costing $300{,}000$ dollars is the vector $(2600, 300000)$
+(Figure~\ref{fig:house}). The order matters, since $(300000, 2600)$ would
+be an enormous house at a bargain price. The \emph{dimension} of such a
+vector is the length of the list; recording the number of bedrooms as well
+would make each house a three-dimensional vector.
 
 \begin{figure}
   \centering
@@ -81,46 +81,30 @@ bargain price.
   \label{fig:house}
 \end{figure}
 
-\atsection{Two-dimensional lists}
-In this language each house is a \emph{two-dimensional vector}. Here
-``vector'' is little more than a fancy word for ``list'', and what makes it
-two-dimensional is that the list has length two. Adding the number of
-bedrooms would make houses three-dimensional vectors.
-
+\subsection{Anything that can be added and scaled}\label{sec:abstract}
 \atsection{The mathematician}
-The mathematician generalises both views. A vector, in this view, can be
-anything for which there is a sensible notion of adding two vectors and of
-multiplying a vector by a number, the two operations described below.
 
-\atsection{Ignore him for now}
-That view is abstract, and it is healthy to set it aside until the last
-chapter of the series and work in a concrete setting until then.
+The mathematician's view generalises both: a vector is anything for which
+there are sensible notions of adding two of them and of multiplying one by
+a number, obeying a short list of rules (Section~\ref{sec:rules} states
+them). Arrows qualify and lists qualify, and so do polynomials, functions
+and many other objects. This abstract view is the subject of the last
+chapter of the book. Until then we work concretely, with arrows and lists,
+but the lesson is already visible: everything in linear algebra turns around
+addition and scaling.
 
-\atsection{Addition and scaling}
-What it does tell us already is that addition of vectors and multiplication
-by numbers will be central to everything in linear algebra.
+\section{Vectors in coordinates}\label{sec:coordinates}
 
-\section{One picture to keep in mind}\label{sec:picture}
+\subsection{Arrows rooted at the origin}\label{sec:rooted}
 \atsection{One thought for "vector"}
 
-Before defining those operations, let us settle on one concrete image to
-call up whenever the word ``vector'' appears.
-
-\atsection{Arrows rooted at the origin}
-The geometric image is this: an arrow inside a coordinate system, such as the
-$xy$-plane,
-
-\atsection{Tail at the origin}
-with its tail sitting at the origin.
-
-\atsection{Free arrows}
-That differs slightly from the physics view, where a vector may sit anywhere
-in space.
-
-\atsection{Every vector from the origin}
-In linear algebra a vector almost always starts at the origin. Fixing the
-tail means that each vector is determined by where its tip is, which is what
-makes the translation into numbers possible.
+In linear algebra we draw every vector as an arrow inside a coordinate
+system with its tail at the \emph{origin} (Figure~\ref{fig:rooted}). This
+differs from the physicist's free arrows, which can sit anywhere, but it
+loses nothing: a free arrow can always be slid, without turning, until its
+tail is at the origin. The gain is that a vector rooted at the origin is
+determined by the position of its tip, and a position can be described by
+numbers.
 
 \begin{figure}
   \centering
@@ -130,33 +114,15 @@ makes the translation into numbers possible.
   \label{fig:rooted}
 \end{figure}
 
-\atsection{Lists of numbers}
-Once a new idea is understood for arrows, we translate it into the
-language of lists of numbers, by way of the vector's coordinates.
-
-\section{Coordinates}\label{sec:coordinates}
+\subsection{The coordinate plane}\label{sec:plane}
 \atsection{The coordinate system}
 
-The coordinate system is familiar, but it is worth going through slowly,
-since it is the place where the two views of linear algebra meet.
-
-\atsection{The x-axis}
-In two dimensions there is a horizontal line, the \emph{$x$-axis},
-
-\atsection{The y-axis}
-and a vertical line, the \emph{$y$-axis}.
-
-\atsection{The origin}
-They cross at the \emph{origin}, which should be thought of as the centre of
-space and the root of every vector.
-
-\atsection{Unit tick marks}
-Choose some length, arbitrarily, to stand for $1$, and mark that distance
-repeatedly along each axis.
-
-\atsection{Grid lines}
-To convey the plane as a whole, which later chapters do constantly, the tick
-marks can be extended into a grid of lines.
+A coordinate system for the plane consists of a horizontal line, the
+\emph{$x$-axis}; a vertical line, the \emph{$y$-axis}; their crossing point,
+the \emph{origin}; and a unit of length, marked off repeatedly along both
+axes as tick marks. Extending the tick marks into lines gives the
+coordinate \emph{grid} (Figure~\ref{fig:grid}). The choice of unit is
+arbitrary, and so, as later chapters show, is the choice of axes.
 
 \begin{figure}
   \centering
@@ -166,25 +132,23 @@ marks can be extended into a grid of lines.
   \label{fig:grid}
 \end{figure}
 
-\atsection{In the way}
-For now, though, the grid would only get in the way.
-
+\subsection{Coordinates of a vector}\label{sec:coords}
 \atsection{Coordinates of a vector}
-The \emph{coordinates} of a vector are a pair of numbers that give
-instructions for getting from the tail of the vector, at the origin, to its
-tip.
 
-\atsection{Walk along the x-axis}
-The first number says how far to walk along the $x$-axis: positive numbers
-mean to the right, negative numbers to the left.
+\begin{definition}[Coordinates]\label{def:coords}
+The \emph{coordinates} of a vector $\vec v$ in the plane are the two numbers
+$x, y$ such that the walk ``$x$ units along the $x$-axis, then $y$ units
+parallel to the $y$-axis'' leads from the origin to the tip of $\vec v$.
+Positive $x$ means right and negative left; positive $y$ means up and
+negative down. We write
+\begin{equation*}
+  \vec v = \begin{bmatrix} x \\ y \end{bmatrix}.
+\end{equation*}
+\end{definition}
 
-\atsection{Then parallel to the y-axis}
-The second number says how far to walk after that, parallel to the
-$y$-axis: positive means up, negative down. For example,
-\begin{equation}\label{eq:coords}
-  \vec v = \begin{bmatrix} -2 \\ 3 \end{bmatrix}:
-  \quad \text{walk $2$ units left, then $3$ units up.}
-\end{equation}
+For example, $\vec v = \bigl[\begin{smallmatrix}-2\\3\end{smallmatrix}\bigr]$
+is reached by walking $2$ units left and then $3$ units up
+(Figure~\ref{fig:coords}).
 
 \begin{figure}
   \centering
@@ -194,18 +158,25 @@ $y$-axis: positive means up, negative down. For example,
   \label{fig:coords}
 \end{figure}
 
-\atsection{Vectors are not points}
-To keep vectors apart from points, the convention is to write the pair
-vertically, in square brackets, as in \eqref{eq:coords}. A point $(-2, 3)$
-and the vector $\bigl[\begin{smallmatrix}-2\\3\end{smallmatrix}\bigr]$ carry
-the same information, but they play different roles.
+\begin{proposition}[One pair, one vector]\label{prop:bijection}
+Every pair of real numbers is the coordinate pair of exactly one vector of
+the plane, and every vector of the plane has exactly one coordinate pair.
+\end{proposition}
 
-\atsection{One pair, one vector}
-Every pair of numbers gives exactly one vector, and every vector has exactly
-one pair of numbers. The pair $(3, -1)$ is the arrow to the point three
-right and one down; the arrow whose tip is at $(-2, -1.5)$ has coordinates
-$-2$ and $-1.5$. That one-to-one correspondence is what lets us move freely
-between arrows and lists.
+\begin{proof}
+Given $(x, y)$, the walk of Definition~\ref{def:coords} ends at one
+definite point, the tip of one definite vector. Conversely, from the tip of
+a vector draw the line parallel to the $y$-axis; it meets the $x$-axis at
+exactly one point, whose signed distance from the origin is $x$, and the
+signed length of the vertical segment from there to the tip is $y$. Any
+walk of the required form must pass through that point of the $x$-axis, so
+the pair is unique.
+\end{proof}
+
+This correspondence is what lets us move freely between arrows and lists:
+the arrow whose tip is at $(-2, -1.5)$ has coordinates $-2$ and $-1.5$
+(Figure~\ref{fig:one-pair}), and the pair $(3, -1)$ is the arrow to the
+point three right and one down.
 
 \begin{figure}
   \centering
@@ -214,6 +185,14 @@ between arrows and lists.
     $(-2, -1.5)$ has coordinates $-2$ and $-1.5$.}
   \label{fig:one-pair}
 \end{figure}
+
+\paragraph{Notation.} A vector is written as a column in square brackets,
+$\bigl[\begin{smallmatrix}x\\y\end{smallmatrix}\bigr]$, to keep it apart from
+the point $(x, y)$; in running text we also write $(x, y)$ for the vector
+when no confusion can arise. Vectors are named with arrows ($\vec v$) or in
+bold ($\mathbf v$); the entries are also called \emph{components}. The
+vector $\vec 0 = \bigl[\begin{smallmatrix}0\\0\end{smallmatrix}\bigr]$, an
+arrow of length zero, is the \emph{zero vector}.
 
 \begin{exercise}
 Write down the coordinates of the vector that goes from the origin to a point
@@ -227,33 +206,17 @@ $y$-axis.
 \end{solution}
 \end{exercise}
 
-\section{Three dimensions}\label{sec:three-d}
+\subsection{Three dimensions and beyond}\label{sec:three-d}
 \atsection{Three dimensions}
 
-In three dimensions,
-
-\atsection{The z-axis}
-a third axis is added, the \emph{$z$-axis}, perpendicular to both the
-$x$- and $y$-axes.
-
-\atsection{Triplets of numbers}
-Each vector now has an ordered triple of numbers.
-
-\atsection{Move along x}
-The first says how far to move along the $x$-axis,
-
-\atsection{Move parallel to y}
-the second how far to move parallel to the $y$-axis,
-
-\atsection{Move parallel to z}
-and the third how far to move, finally, parallel to the new $z$-axis. The
-vector in the scene is $\bigl[\begin{smallmatrix}2\\1\\3\end{smallmatrix}\bigr]$:
-two steps along $x$, one parallel to $y$, three parallel to $z$.
-
-\atsection{One triplet, one vector}
-Every triple of numbers gives one vector in space, and every vector in space
-gives exactly one triple. Everything below works in three dimensions in the
-same way, with one more entry.
+In space a third axis is added, the \emph{$z$-axis}, perpendicular to the
+other two. A vector now has three coordinates: how far to move along the
+$x$-axis, then parallel to the $y$-axis, then parallel to the $z$-axis. The
+vector $\bigl[\begin{smallmatrix}2\\1\\3\end{smallmatrix}\bigr]$ takes two
+steps along $x$, one parallel to $y$ and three parallel to $z$
+(Figure~\ref{fig:three-d}), and the argument of
+Proposition~\ref{prop:bijection} shows again that triples and vectors in
+space correspond one to one.
 
 \begin{figure}
   \centering
@@ -263,33 +226,33 @@ same way, with one more entry.
   \label{fig:three-d}
 \end{figure}
 
+\begin{definition}[The space $\mathbb{R}^n$]\label{def:rn}
+For a positive integer $n$, $\mathbb{R}^n$ is the set of all ordered lists
+$(v_1, v_2, \dots, v_n)$ of $n$ real numbers, written as columns. Its
+elements are \emph{vectors} with $n$ \emph{components}; $n$ is the
+\emph{dimension}.
+\end{definition}
+
+$\mathbb{R}^2$ is the plane and $\mathbb{R}^3$ is space. For $n \ge 4$
+there is no picture, but the definitions below make sense for every $n$,
+and the pictures in two and three dimensions guide intuition about the rest.
+The houses dataset lives in $\mathbb{R}^2$; a colour on a screen, with red,
+green and blue intensities, is a vector of $\mathbb{R}^3$; a grey-scale
+image of $100\times 100$ pixels is a vector of $\mathbb{R}^{10000}$.
+
 \section{Adding vectors}\label{sec:addition}
+
+\subsection{Tip to tail}\label{sec:tip-to-tail}
 \atsection{Vector addition}
 
-Back to the two operations. Every topic in linear algebra turns around
-vector addition and multiplication by numbers, and fortunately both are
-simple to define.
+\begin{definition}[Vector sum, geometrically]\label{def:sum-geo}
+To add $\vec w$ to $\vec v$, slide $\vec w$ without turning or stretching it
+until its tail sits on the tip of $\vec v$. The arrow from the origin to the
+new position of the tip of $\vec w$ is the \emph{sum} $\vec v + \vec w$.
+\end{definition}
 
-\atsection{Two vectors}
-Take two vectors, one pointing up and a little to the right, the other
-pointing right and a little down.
-
-\atsection{Tip to tail}
-To add them, move the second one, without turning or stretching it, until
-its tail sits at the tip of the first.
-
-\atsection{The sum}
-Then draw a new arrow from the tail of the first to where the tip of the
-second now is. That arrow is the sum.
-
-\begin{quote}
-\textbf{Definition (vector sum).} To add $\vec w$ to $\vec v$, move
-$\vec w$ without turning it so that its tail sits on the tip of $\vec v$. The
-arrow from the origin to the new tip of $\vec w$ is $\vec v + \vec w$.
-\end{quote}
-
-This is about the only place in linear algebra where vectors are allowed to
-leave the origin, and only for a moment, to define the sum.
+This is almost the only place where a vector leaves the origin, and only for
+a moment, to build the sum (Figure~\ref{fig:sum}).
 
 \begin{figure}
   \centering
@@ -299,27 +262,16 @@ leave the origin, and only for a moment, to define the sum.
   \label{fig:sum}
 \end{figure}
 
-\pgproblem{vector-sum}
-
+\subsection{Why tip to tail}\label{sec:why}
 \atsection{Why this definition?}
-Why define addition this way, and not some other way?
 
-\atsection{Vectors as movements}
-Think of each vector as a movement: a step of a certain length in a certain
-direction.
-
-\atsection{Step along v, then w}
-Taking the step $\vec v$ and then the step $\vec w$ ends in the same place
-as taking the single step $\vec v + \vec w$. The sum is the combined effect
-of the two movements.
-
-\atsection{Adding numbers on a number line}
-This extends the way children learn to add numbers on a number line.
-
-\atsection{2 + 5}
-To picture $2 + 5$, take two steps to the right and then five more; the
-overall effect is the same as taking seven steps. Vectors on a line are just
-numbers, and vector addition on a line is ordinary addition.
+Think of each vector as a \emph{movement}: a step of a certain length in a
+certain direction. Taking the step $\vec v$ and then the step $\vec w$ ends
+in the same place as the single step $\vec v + \vec w$; the sum is the
+combined effect of two movements. On a number line this is how addition of
+numbers is first taught: $2 + 5$ is two steps to the right followed by five
+more, which ends where seven steps would (Figure~\ref{fig:number-line}).
+Vectors on a line are numbers, and their sum is ordinary addition.
 
 \begin{figure}
   \centering
@@ -329,18 +281,27 @@ numbers, and vector addition on a line is ordinary addition.
   \label{fig:number-line}
 \end{figure}
 
+\subsection{Addition in coordinates}\label{sec:sum-coords}
 \atsection{Addition, numerically}
-Now in coordinates. In the scene the first vector is $(1, 2)$ and the second
-is $(3, -1)$.
 
-\atsection{A four-step path}
-The tip-to-tail sum can be read as a path of four steps from the origin to
-the tip of the second vector: $1$ right, $2$ up, $3$ right, $1$ down.
+\begin{theorem}[Coordinates of a sum]\label{thm:sum}
+If $\vec v = \bigl[\begin{smallmatrix}x_1\\y_1\end{smallmatrix}\bigr]$ and
+$\vec w = \bigl[\begin{smallmatrix}x_2\\y_2\end{smallmatrix}\bigr]$, then
+\begin{equation}\label{eq:sum}
+  \vec v + \vec w = \begin{bmatrix} x_1 + x_2 \\ y_1 + y_2 \end{bmatrix}.
+\end{equation}
+\end{theorem}
 
-\atsection{Rightward first, then vertical}
-Reorder the steps so that all the horizontal motion comes first and all the
-vertical motion after it: $1 + 3$ to the right, then $2 - 1$ up. Steps in
-different directions can be reordered without changing where they end.
+\begin{proof}
+By Definition~\ref{def:coords}, the tip of $\vec v$ is reached from the
+origin by $x_1$ horizontal and $y_1$ vertical units. Sliding $\vec w$ to
+start there, its tip is reached by $x_2$ more horizontal and $y_2$ more
+vertical units. The whole path from the origin to the tip of the sum is
+therefore four steps: $x_1$ across, $y_1$ up, $x_2$ across, $y_2$ up.
+Horizontal and vertical steps can be reordered without changing where they
+end, so the same point is reached by $x_1 + x_2$ across and then $y_1 + y_2$
+up. Those are the coordinates of the sum.
+\end{proof}
 
 \begin{figure}
   \centering
@@ -350,46 +311,74 @@ different directions can be reordered without changing where they end.
   \label{fig:four-step}
 \end{figure}
 
-\atsection{The sum, numerically}
-So the sum has coordinates $1 + 3 = 4$ and $2 + (-1) = 1$:
+\begin{example}\label{ex:sum}
+For $\vec v = (1, 2)$ and $\vec w = (3, -1)$ (Figure~\ref{fig:four-step}),
 \begin{equation*}
   \begin{bmatrix} 1 \\ 2 \end{bmatrix} + \begin{bmatrix} 3 \\ -1 \end{bmatrix}
   = \begin{bmatrix} 1 + 3 \\ 2 + (-1) \end{bmatrix}
   = \begin{bmatrix} 4 \\ 1 \end{bmatrix} .
 \end{equation*}
+In space the rule is the same, one more entry:
+$(2, 1, 3) + (-1, 4, 0) = (1, 5, 3)$.
+\end{example}
 
-\atsection{Add matching terms}
-In general, adding vectors as lists of numbers means matching up their
-entries and adding each pair:
-\begin{equation}\label{eq:sum}
-  \begin{bmatrix} x_1 \\ y_1 \end{bmatrix} +
-  \begin{bmatrix} x_2 \\ y_2 \end{bmatrix} =
-  \begin{bmatrix} x_1 + x_2 \\ y_1 + y_2 \end{bmatrix}.
-\end{equation}
-Adding in the other order, $\vec w + \vec v$, follows the other two sides of
-a parallelogram to the same corner, so the order does not matter. The
-numbers say the same: $x_1 + x_2 = x_2 + x_1$.
+So for lists, addition is defined entry by entry: in $\mathbb{R}^n$,
+$(v_1, \dots, v_n) + (w_1, \dots, w_n) = (v_1 + w_1, \dots, v_n + w_n)$.
+Theorem~\ref{thm:sum} says that this numerical rule and the geometric
+tip-to-tail rule describe the same operation. Only vectors with the same
+number of components can be added.
 
-\pgproblem{vector-difference}
+\pgproblem{vector-sum}
 
 \pgproblem{playground-sum}
 
+\subsection{The parallelogram rule, negatives and differences}\label{sec:parallelogram}
+
+Adding in the other order, $\vec w + \vec v$, slides $\vec v$ onto the tip of
+$\vec w$ instead. The two paths are the two pairs of sides of a
+parallelogram with corners $\vec 0$, $\vec v$, $\vec w$ and its fourth
+corner, and they meet at that corner: $\vec v + \vec w = \vec w + \vec v$,
+the diagonal of the parallelogram. The numbers say the same thing, since
+$x_1 + x_2 = x_2 + x_1$.
+
+\begin{definition}[Negative, difference]\label{def:difference}
+The \emph{negative} $-\vec v$ is the arrow of the same length pointing the
+opposite way; in coordinates, $-(x, y) = (-x, -y)$. The \emph{difference} is
+$\vec v - \vec w = \vec v + (-\vec w)$.
+\end{definition}
+
+The difference $\vec v - \vec w$ is the vector that must be added to
+$\vec w$ to get $\vec v$, since $\vec w + (\vec v - \vec w) = \vec v$.
+Geometrically it is the arrow from the tip of $\vec w$ to the tip of
+$\vec v$, slid back to the origin: the other diagonal of the parallelogram.
+
+\begin{example}[Displacement between points]\label{ex:displacement}
+The displacement from the point $P = (1, 3)$ to $Q = (4, -1)$ is
+$\vec Q - \vec P = (3, -4)$, where $\vec P, \vec Q$ are the vectors to the
+points. Its length is $\sqrt{9 + 16} = 5$, the distance from $P$ to $Q$
+(Section~\ref{sec:length}). The midpoint of $PQ$ is
+$\vec P + \frac12(\vec Q - \vec P) = (2.5, 1)$.
+\end{example}
+
+\pgproblem{vector-difference}
+
+\begin{remark}[Common mistake: points and vectors]
+A point is a location; a vector is a displacement. Adding two points has no
+geometric meaning (the answer would change if the origin were moved), but
+subtracting two points gives the vector between them, and adding a vector to
+a point gives another point. Writing both as pairs of numbers hides this
+difference, which is why the column notation is reserved for vectors.
+\end{remark}
+
 \section{Scaling vectors}\label{sec:scaling}
+
+\subsection{Stretching, squishing and flipping}\label{sec:stretch}
 \atsection{Multiplication by a number}
 
-The other basic operation is multiplying a vector by a number. Examples
-explain it best.
-
-\atsection{Scaling by 2}
-Multiplying a vector by $2$ stretches it to twice its length, along the same
-line and in the same direction.
-
-\atsection{Scaling by one third}
-Multiplying by $\tfrac13$ squishes it to a third of its length.
-
-\atsection{Scaling by -1.8}
-Multiplying by a negative number such as $-1.8$ first flips the vector to
-point the opposite way, then stretches it by a factor of $1.8$.
+Multiplying a vector by $2$ stretches it to twice its length along the same
+line, in the same direction. Multiplying by $\tfrac13$ squishes it to a third
+of its length. Multiplying by $-1.8$ flips it to point the opposite way and
+stretches it by a factor of $1.8$ (Figure~\ref{fig:scale}).
 
 \begin{figure}
   \centering
@@ -399,38 +388,49 @@ point the opposite way, then stretches it by a factor of $1.8$.
   \label{fig:scale}
 \end{figure}
 
-\atsection{Scaling and scalars}
-Stretching, squishing, and possibly reversing a vector is called
-\emph{scaling}, and a number that acts on a vector this way, such as $2$,
-$\tfrac13$ or $-1.8$, is called a \emph{scalar}. Scaling vectors is one of
-the main jobs numbers do in linear algebra, so much so that ``scalar'' is
-used almost interchangeably with ``number''.
+\begin{definition}[Scalar multiple]\label{def:scalar}
+For a real number $c$ and a vector $\vec v$, the \emph{scalar multiple}
+$c\vec v$ is the vector on the line through the origin and $\vec v$ that is
+$|c|$ times as long as $\vec v$, pointing the same way as $\vec v$ if $c > 0$
+and the opposite way if $c < 0$; $0\vec v = \vec 0$. Numbers used this way
+are called \emph{scalars}, and the operation \emph{scaling}.
+\end{definition}
 
-\begin{quote}
-\textbf{Definition (scalar multiple).} For a number $c$, the vector
-$c\,\vec v$ points along the same line as $\vec v$ and is $|c|$ times as
-long; it points the same way when $c > 0$ and the opposite way when $c < 0$.
-\end{quote}
+``Scalar'' is used so often in linear algebra that it is nearly a synonym
+for ``number''. Note that $(-1)\vec v = -\vec v$.
 
 \pgproblem{scalar-multiple}
 
+\subsection{Scaling in coordinates}\label{sec:scale-coords}
 \atsection{Scaling, numerically}
-In coordinates, stretching a vector by a factor of $2$ multiplies each of its
-entries by $2$, and in general multiplying by a scalar multiplies every entry
-by it:
+
+\begin{theorem}[Coordinates of a scalar multiple]\label{thm:scale}
+For every scalar $c$,
 \begin{equation}\label{eq:scale}
-  c \begin{bmatrix} x \\ y \end{bmatrix} =
-  \begin{bmatrix} c\,x \\ c\,y \end{bmatrix},
-  \qquad
-  2 \begin{bmatrix} 3 \\ 1 \end{bmatrix} =
-  \begin{bmatrix} 6 \\ 2 \end{bmatrix},
-  \qquad
-  -1.8 \begin{bmatrix} 3 \\ 1 \end{bmatrix} =
-  \begin{bmatrix} -5.4 \\ -1.8 \end{bmatrix}.
+  c\begin{bmatrix} x \\ y \end{bmatrix} = \begin{bmatrix} c\,x \\ c\,y \end{bmatrix}.
 \end{equation}
-The scaled arrow stays on the line through the origin and $\vec v$ because
-both coordinates change by the same factor, so their ratio, the direction,
-is unchanged.
+\end{theorem}
+
+\begin{proof}
+Consider the right triangle with vertices $\vec 0$, $(x, 0)$ and $(x, y)$:
+the walk to the tip of $\vec v$. Scaling the whole picture by the factor
+$|c|$ about the origin (and, if $c < 0$, turning it half a turn about the
+origin) carries the triangle to a similar one with vertices $\vec 0$,
+$(cx, 0)$ and $(cx, cy)$, and carries the arrow $\vec v$ to an arrow on the
+same line, $|c|$ times as long, pointing the right way: that is $c\vec v$.
+Its tip is $(cx, cy)$.
+\end{proof}
+
+\begin{example}\label{ex:scale}
+\begin{equation*}
+  2\begin{bmatrix} 3 \\ 1 \end{bmatrix} = \begin{bmatrix} 6 \\ 2 \end{bmatrix},
+  \qquad
+  -1.8\begin{bmatrix} 3 \\ 1 \end{bmatrix} = \begin{bmatrix} -5.4 \\ -1.8 \end{bmatrix}.
+\end{equation*}
+Both coordinates change by the same factor, so their ratio, which fixes the
+line, does not change (Figure~\ref{fig:scale-numbers}). In $\mathbb{R}^n$,
+$c(v_1, \dots, v_n) = (cv_1, \dots, cv_n)$.
+\end{example}
 
 \begin{figure}
   \centering
@@ -442,38 +442,140 @@ is unchanged.
 
 \pgproblem{scale-and-subtract}
 
+\subsection{Length, direction and parallel vectors}\label{sec:length}
+
+The definition of scaling used the length of a vector. In coordinates it
+comes from the Pythagorean theorem: the walk to the tip of
+$\vec v = (x, y)$ is the two legs of a right triangle whose hypotenuse is
+the arrow.
+
+\begin{definition}[Length]\label{def:length}
+The \emph{length} (or \emph{norm}) of $\vec v = (v_1, \dots, v_n)$ is
+$\|\vec v\| = \sqrt{v_1^2 + \dots + v_n^2}$. A vector of length $1$ is a
+\emph{unit vector}.
+\end{definition}
+
+In space the formula follows from applying the Pythagorean theorem twice:
+$(2, 1, 3)$ has length $\sqrt{4 + 1 + 9} = \sqrt{14} \approx 3.74$.
+
+\begin{proposition}\label{prop:length-scale}
+$\|c\vec v\| = |c|\,\|\vec v\|$. Consequently, for $\vec v \ne \vec 0$ the
+vector $\vec v/\|\vec v\|$ is the unit vector in the direction of $\vec v$.
+\end{proposition}
+
+\begin{proof}
+$\|c\vec v\| = \sqrt{(cv_1)^2 + \dots + (cv_n)^2} = \sqrt{c^2}\sqrt{v_1^2 +
+\dots + v_n^2} = |c|\,\|\vec v\|$. Taking $c = 1/\|\vec v\|$ gives length
+$1$, and $c > 0$ keeps the direction.
+\end{proof}
+
+\begin{definition}[Parallel]\label{def:parallel}
+Two vectors are \emph{parallel} if one is a scalar multiple of the other.
+\end{definition}
+
+By this definition $\vec 0$ is parallel to every vector, since
+$\vec 0 = 0\vec v$. In the plane, nonzero $(a, b)$ and $(c, d)$ are parallel
+exactly when $ad - bc = 0$; that number will reappear as the determinant.
+
+\begin{example}\label{ex:parallel}
+$(3, 4)$ has length $5$, and its unit vector is $(0.6, 0.8)$. The vector
+$(-6, -8) = -2(3, 4)$ is parallel to it and points the opposite way, with
+length $10$. The vectors $(2, 3)$ and $(4, 5)$ are not parallel:
+$2\cdot 5 - 3\cdot 4 = -2 \ne 0$.
+\end{example}
+
+\section{The rules of vector arithmetic}\label{sec:rules}
+
+Because both operations are done entry by entry, every rule of ordinary
+arithmetic that involves only addition and multiplication by numbers carries
+over to vectors.
+
+\begin{theorem}[Rules of vector arithmetic]\label{thm:rules}
+For all $\vec u, \vec v, \vec w$ in $\mathbb{R}^n$ and scalars $a, b$:
+\begin{enumerate}
+  \item $\vec v + \vec w = \vec w + \vec v$;
+  \item $(\vec u + \vec v) + \vec w = \vec u + (\vec v + \vec w)$;
+  \item $\vec v + \vec 0 = \vec v$;
+  \item $\vec v + (-\vec v) = \vec 0$;
+  \item $a(\vec v + \vec w) = a\vec v + a\vec w$;
+  \item $(a + b)\vec v = a\vec v + b\vec v$;
+  \item $a(b\vec v) = (ab)\vec v$;
+  \item $1\vec v = \vec v$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Each identity holds in every component because it is a rule of real
+numbers. For instance, the $i$-th component of $a(\vec v + \vec w)$ is
+$a(v_i + w_i) = av_i + aw_i$, the $i$-th component of $a\vec v + a\vec w$.
+The others are the same with commutativity, associativity, distributivity,
+$0$, negatives and $1$ of the real numbers.
+\end{proof}
+
+Each rule also has a picture. Rule 2 says that three steps end in the same
+place however they are grouped. Rule 5 says that scaling the tip-to-tail
+triangle of Figure~\ref{fig:sum} by $a$ scales each of its sides by $a$: a
+similar triangle. These eight rules are exactly the list the mathematician's
+view (Section~\ref{sec:abstract}) asks of anything that wants to be called a
+vector; the last chapter takes them as the definition of a vector space.
+
+\begin{definition}[Linear combination]\label{def:combination}
+A \emph{linear combination} of vectors $\vec v_1, \dots, \vec v_k$ is any
+vector $c_1\vec v_1 + \dots + c_k\vec v_k$ with scalars $c_1, \dots, c_k$.
+\end{definition}
+
+Linear combinations use nothing but the two operations of this chapter, and
+the next chapter starts from them.
+
+\begin{example}\label{ex:combination}
+With $\vec v = (1, 2)$ and $\vec w = (3, -1)$,
+$3\vec v - 2\vec w = (3, 6) - (6, -2) = (-3, 8)$. Every vector of the plane
+is a combination $x\,(1, 0) + y\,(0, 1)$ of the two unit vectors along the
+axes, with the coordinates as the scalars: $(-3, 8) = -3(1, 0) + 8(0, 1)$.
+\end{example}
+
+\begin{exercise}
+Check rule 5 on $\vec v = (1, 2)$, $\vec w = (3, -1)$ with $a = -2$, once in
+coordinates and once with a sketch.
+\begin{hint}
+Compute $-2(\vec v + \vec w)$ and $-2\vec v + (-2)\vec w$ separately.
+\end{hint}
+\begin{solution}
+$\vec v + \vec w = (4, 1)$, so $-2(\vec v + \vec w) = (-8, -2)$. Also
+$-2\vec v = (-2, -4)$ and $-2\vec w = (-6, 2)$, which add to $(-8, -2)$. In
+the sketch, the triangle formed by $\vec v$, $\vec w$ and their sum is
+turned through half a turn about the origin and doubled in size; its sides
+are the scaled vectors.
+\end{solution}
+\end{exercise}
+
+\begin{remark}[Common mistakes]
+There is no product of two vectors in this chapter: $(1, 2)(3, 4)$ is not
+defined (the dot and cross products come later and are not entrywise
+products). Vectors of different dimensions cannot be added. And
+$\|\vec v + \vec w\|$ is in general \emph{not} $\|\vec v\| + \|\vec w\|$:
+$(3, 0) + (0, 4)$ has length $5$, not $7$.
+\end{remark}
+
 \section{Arrows and lists, both}\label{sec:both}
 \atsection{The videos ahead}
 
-The chapters ahead show how all of linear algebra turns around these two
-operations, vector addition and scalar multiplication. A combination such as
-$3\vec v - 2\vec w$ uses nothing else, and the rest of the series is, one way
-or another, about such combinations and about the functions that preserve
-them.
+Addition and scalar multiplication are the whole of the structure this
+chapter has introduced, and the rest of the book is about combinations built
+from them and about the functions that preserve them. Whether a vector is
+``really'' an arrow that happens to have a description by numbers, or
+``really'' a list that happens to have a picture, does not matter. What
+matters is that every statement can be translated from one language into the
+other.
 
-\atsection{The last video}
-The last chapter returns to the mathematician's view and to why it cares
-only about these two operations, independently of how vectors are
-represented.
-
-\atsection{Arrows or lists?}
-In the end it does not matter whether you think of vectors as fundamentally
-arrows in space that happen to have a convenient description by numbers,
-
-\atsection{Or lists with a picture}
-or as fundamentally lists of numbers that happen to have a convenient
-geometric picture.
-
-\atsection{Translating back and forth}
-The power of linear algebra comes less from either view than from the
-ability to translate between them.
-
+\subsection{Seeing lists}\label{sec:seeing}
 \atsection{Lists of numbers, seen}
-It gives a data analyst a way to see many lists of numbers at once as a
-picture, which can make patterns in data obvious and show at a glance what
-an operation on the data does. In the scene a cloud of pairs of numbers,
-listed in columns, turns out to be a set of arrows whose tips trace an
-ellipse.
+
+In one direction, the translation gives a way to look at data. A table of
+pairs of numbers is a cloud of arrows, or of points at their tips, and a
+pattern invisible in the table can be obvious in the picture: in
+Figure~\ref{fig:data} the tips lie on an ellipse. An operation on the data
+becomes a motion of the cloud.
 
 \begin{figure}
   \centering
@@ -483,45 +585,185 @@ ellipse.
   \label{fig:data}
 \end{figure}
 
+\subsection{Computing space}\label{sec:computing}
 \atsection{Manipulating space}
-In the other direction, it gives physicists and computer graphics
-programmers a language for describing space, and for moving and deforming
-it, in numbers that a computer can process.
 
-\atsection{Coding mathy animations}
-Making animations of mathematics is a case in point: one first thinks about
-what is happening in space, then has the computer represent it in numbers to
-decide where every pixel goes, and that step relies heavily on linear
-algebra.
+In the other direction, the translation lets a computer handle geometry.
+Physics simulations and computer graphics describe positions, velocities
+and forces as lists of numbers and move or deform space by arithmetic on
+those lists. Animations of mathematics are made the same way: decide what
+should happen in space, then let the computer express it in coordinates to
+decide where every pixel goes.
 
-Two rules follow at once from \eqref{eq:sum} and \eqref{eq:scale}, because
-they hold for each coordinate separately:
-\begin{equation}\label{eq:rules}
-  \vec v + \vec w = \vec w + \vec v,
-  \qquad
-  c\,(\vec v + \vec w) = c\,\vec v + c\,\vec w.
-\end{equation}
-The second says that scaling the whole tip-to-tail triangle of
-Figure~\ref{fig:sum} by $c$ scales each of its sides by $c$.
+\subsection{Applications}\label{sec:applications}
+
+\paragraph{Forces.} Forces acting on one object add as vectors. A sled pulled
+with forces $(3, 4)$~N and $(-5, 1)$~N feels the single force $(-2, 5)$~N,
+of size $\sqrt{29} \approx 5.39$~N; a third force $(2, -5)$~N would balance
+it, since the three sum to $\vec 0$.
+
+\paragraph{Midpoints and centroids.} The midpoint of the segment between
+points with vectors $\vec P$ and $\vec Q$ is $\frac12(\vec P + \vec Q)$, and
+the centroid of a triangle with corners $\vec A, \vec B, \vec C$ is
+$\frac13(\vec A + \vec B + \vec C)$. For the triangle $(0, 0)$, $(4, 0)$,
+$(2, 6)$ the centroid is $(2, 2)$.
+
+\paragraph{Mixing.} A colour on a screen is a vector of red, green and blue
+intensities between $0$ and $1$. Blending two colours, $t\vec c_1 + (1 -
+t)\vec c_2$ for $0 \le t \le 1$, is a linear combination: half red
+$(1, 0, 0)$ and half blue $(0, 0, 1)$ is the purple $(0.5, 0, 0.5)$.
+
+\section{Summary}\label{sec:summary}
+
+\begin{itemize}
+  \item A vector can be seen as an arrow (length and direction), as a list
+    of numbers, or abstractly as anything that can be added and scaled. In
+    linear algebra arrows start at the origin.
+  \item Coordinates turn each arrow into a list and back, one to one:
+    $\mathbb{R}^n$ is the set of lists of $n$ real numbers.
+  \item Addition is tip to tail geometrically and entrywise numerically;
+    scaling by $c$ stretches by $|c|$ (flipping if $c < 0$) and multiplies
+    every entry by $c$. The two descriptions agree (Theorems~\ref{thm:sum}
+    and~\ref{thm:scale}).
+  \item $\|\vec v\| = \sqrt{v_1^2 + \dots + v_n^2}$,
+    $\|c\vec v\| = |c|\,\|\vec v\|$; $\vec v - \vec w$ points from the tip of
+    $\vec w$ to the tip of $\vec v$.
+  \item Vector arithmetic obeys the eight rules of Theorem~\ref{thm:rules};
+    linear combinations $c_1\vec v_1 + \dots + c_k\vec v_k$ are built from
+    them.
+\end{itemize}
+
+\section{Looking ahead}\label{sec:ahead}
+\atsection{Next video}
+
+The next chapter asks which vectors can be reached as linear combinations
+of a given few. The answer leads to span, linear independence and bases,
+and to a second look at what coordinates are.
+
+\section*{Exercises}
+
+\subsection*{Basic}
 
 \begin{exercise}
-Check the second rule in \eqref{eq:rules} on the scene's vectors
-$\vec v = (1, 2)$, $\vec w = (3, -1)$ with $c = -2$, once in coordinates and
-once with a sketch.
-\begin{hint}
-Compute $-2(\vec v + \vec w)$ and $-2\vec v + (-2)\vec w$ separately.
-\end{hint}
+Let $\vec u = (2, -1)$ and $\vec v = (-3, 4)$. Compute $\vec u + \vec v$,
+$\vec u - \vec v$, $3\vec u$ and $2\vec u - \vec v$, and sketch the first
+two.
 \begin{solution}
-$\vec v + \vec w = (4, 1)$, so $-2(\vec v + \vec w) = (-8, -2)$. Also
-$-2\vec v = (-2, -4)$ and $-2\vec w = (-6, 2)$, which add to $(-8, -2)$. In
-the sketch, the triangle formed by $\vec v$, $\vec w$ and their sum is turned
-through half a turn about the origin and doubled in size; its sides are the
-scaled vectors.
+$\vec u + \vec v = (-1, 3)$, $\vec u - \vec v = (5, -5)$,
+$3\vec u = (6, -3)$, $2\vec u - \vec v = (7, -6)$.
 \end{solution}
 \end{exercise}
 
-\atsection{Next video}
-Those are the basics of vectors. The next chapter builds on them with span,
-bases and linear dependence.
+\begin{exercise}
+Find the length of $(1, -2, 2)$ and the unit vector in its direction.
+\begin{solution}
+$\sqrt{1 + 4 + 4} = 3$; the unit vector is
+$\bigl(\tfrac13, -\tfrac23, \tfrac23\bigr)$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Solve for $\vec x$: $3\vec x + (1, 2) = (7, -4)$.
+\begin{solution}
+$3\vec x = (6, -6)$, so $\vec x = (2, -2)$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Which of $(2, -6)$, $(-1, 3)$, $(3, 1)$ and $(0.5, -1.5)$ are parallel to
+$(1, -3)$?
+\begin{solution}
+$(2, -6) = 2(1, -3)$, $(-1, 3) = -1(1, -3)$ and $(0.5, -1.5) = 0.5(1, -3)$
+are parallel; $(3, 1)$ is not, since $1\cdot 1 - (-3)\cdot 3 = 10 \ne 0$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Conceptual}
+
+\begin{exercise}
+Explain with the parallelogram picture why $\vec v - \vec w$ and
+$\vec w - \vec v$ have the same length, and why $\vec v + \vec w$ and
+$\vec v - \vec w$ are the two diagonals of the parallelogram spanned by
+$\vec v$ and $\vec w$.
+\begin{solution}
+$\vec w - \vec v = -(\vec v - \vec w)$ is the same arrow reversed, so its
+length is the same (Proposition~\ref{prop:length-scale} with $c = -1$). The
+sum runs from $\vec 0$ to the far corner $\vec v + \vec w$; the difference is
+the arrow from the corner $\vec w$ to the corner $\vec v$, the other
+diagonal.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Is the set of vectors $(x, y)$ with $x \ge 0$ and $y \ge 0$ (the first
+quadrant) closed under addition? Under scalar multiplication? What about the
+line $y = 2x$, and the line $y = 2x + 1$?
+\begin{solution}
+The quadrant is closed under addition and under multiplication by
+$c \ge 0$, but not by negative scalars ($-1\cdot(1, 1)$ leaves it). The line
+$y = 2x$ is closed under both: $(a, 2a) + (b, 2b) = (a + b, 2(a + b))$ and
+$c(a, 2a) = (ca, 2ca)$. The line $y = 2x + 1$ is closed under neither; it
+does not even contain $\vec 0 = 0\cdot\vec v$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Prove the triangle inequality $\|\vec v + \vec w\| \le \|\vec v\| +
+\|\vec w\|$ from the tip-to-tail picture, and say when equality holds.
+\begin{solution}
+The vectors $\vec v$, $\vec w$ (slid to the tip of $\vec v$) and
+$\vec v + \vec w$ form a triangle, and a side of a triangle is no longer
+than the sum of the other two. Equality holds when the triangle is flat with
+both pieces pointing the same way, that is when one vector is a nonnegative
+multiple of the other.
+\end{solution}
+\end{exercise}
+
+\subsection*{Challenge}
+
+\begin{exercise}
+Show that the segments joining the midpoints of opposite sides of any
+quadrilateral bisect each other. (Use vectors $\vec A, \vec B, \vec C, \vec
+D$ for the corners.)
+\begin{solution}
+The midpoints of $AB$ and $CD$ are $\frac12(\vec A + \vec B)$ and
+$\frac12(\vec C + \vec D)$, and the midpoint of the segment joining them is
+$\frac14(\vec A + \vec B + \vec C + \vec D)$. The midpoints of $BC$ and $DA$
+give the same point by the same computation. Both segments therefore pass
+through $\frac14(\vec A + \vec B + \vec C + \vec D)$ and have it as their
+midpoint.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Show that the three medians of a triangle (from each corner to the midpoint
+of the opposite side) meet at the centroid $\frac13(\vec A + \vec B +
+\vec C)$, two thirds of the way along each.
+\begin{solution}
+The point two thirds of the way from $\vec A$ to the midpoint
+$\frac12(\vec B + \vec C)$ is
+$\vec A + \frac23\bigl(\frac12(\vec B + \vec C) - \vec A\bigr) =
+\frac13(\vec A + \vec B + \vec C)$, which is symmetric in the three corners.
+The same point lies two thirds of the way along the other two medians.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Using only the eight rules of Theorem~\ref{thm:rules}, prove that
+$0\vec v = \vec 0$ and $(-1)\vec v = -\vec v$. (This is how the
+mathematician's view derives facts without coordinates.)
+\begin{hint}
+Expand $0\vec v = (0 + 0)\vec v$ and add $-(0\vec v)$ to both sides.
+\end{hint}
+\begin{solution}
+By rule 6, $0\vec v = (0 + 0)\vec v = 0\vec v + 0\vec v$. Adding
+$-(0\vec v)$ to both sides and using rules 2, 4 and 3 gives
+$\vec 0 = 0\vec v$. Then $\vec v + (-1)\vec v = 1\vec v + (-1)\vec v =
+(1 - 1)\vec v = 0\vec v = \vec 0$ by rules 8 and 6, so $(-1)\vec v$ is a
+vector that adds to $\vec v$ to give $\vec 0$. Adding $-\vec v$ to both sides
+of $\vec v + (-1)\vec v = \vec 0$ (and using rules 1 to 4) shows it equals
+$-\vec v$.
+\end{solution}
+\end{exercise}
 
 \end{document}
