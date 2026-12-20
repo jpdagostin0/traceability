@@ -24,7 +24,7 @@ return function(scene)
     return TG.get_time_slice_graph(axes, function(x) return func(x) end, t_tracker:get_value(), { stroke_width = 3, span = 4 })
   end)
 
-  scene:set_camera_orientation({ phi = 80 * H.DEG, theta = -100 * H.DEG, zoom = 0.6, focus = { 3, 4, 0.5 } })
+  scene:set_camera_orientation({ phi = 80 * H.DEG, theta = -100 * H.DEG, zoom = 0.85, focus = { 3, 5, 1.5 } })
   scene:begin_ambient_camera_rotation(0.02)
   scene:add(axes, initial_graph)
   scene:play(m.FadeTransform(TG.get_initial_state_graph(axes, func, { stroke_width = 3, span = 4 }), surface))

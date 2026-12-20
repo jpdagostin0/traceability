@@ -13,7 +13,7 @@ local MS = require 'parts.manipulate-surface'
 
 local PI, TAU = math.pi, 2 * math.pi
 
-local SIDE = { phi = 90 * m.DEGREES, theta = -90 * m.DEGREES, zoom = 0.8, focus = { 0, 0, -0.3 } }
+local SIDE = { phi = 90 * m.DEGREES, theta = -90 * m.DEGREES, zoom = 1, focus = { 0, 0, -0.3 } }
 local TILT = { phi = 85 * m.DEGREES, theta = -80 * m.DEGREES, zoom = 0.6, focus = { 0, 6, -0.3 } }
 
 local function hud(mob) mob:fix_in_frame() return mob end
@@ -34,7 +34,7 @@ local function heat_equation_frame(scene)
   end
   scene:play(m.FadeIn(bg), m.FadeIn(terms))
   scene:play(flash(terms[4], m.GREEN))
-  scene:wait()
+  scene:wait(0.5)
   scene:play(flash(terms[1]))
   scene:play(m.FadeOut(terms), m.FadeOut(bg))
 end
@@ -48,7 +48,7 @@ return function(scene)
 
   -- add_sine_wave
   local graph = MS.graph(axes, tr)
-  local sin_label = hud(MS.tex('\\sin\\left({x}\\right)'):move_to(m.vec(-2, 2.75, 0)))
+  local sin_label = hud(MS.tex('\\sin\\left({x}\\right)'):move_to(m.vec(-2.6, 2.75, 0)))
   scene:play(m.Create(graph), m.Write(sin_label))
   scene:wait()
 
@@ -135,14 +135,19 @@ return function(scene)
 
   -- HeatEquationFrame
   scene:section('The right-hand side picks up omega squared', { source = 674 })
+  -- The frame's equation takes the top: the formulas there make way.
+  scene:play(m.FadeOut(ddx_omega_group), m.FadeOut(cos_omega), m.FadeOut(brace), m.FadeOut(omega_decimal),
+    { run_time = 0.5 })
   heat_equation_frame(scene)
 
   -- show_rebalanced_exp
   scene:section('Rebalancing the exponential', { source = 681 })
   local cos_exp = hud(MS.tex('\\cos\\left(\\omega \\cdot {x}\\right) e^{-\\alpha \\omega^2 {t}}'))
   cos_exp:move_to(cos_omega, m.LEFT)
-  scene:play(m.FadeOut(cos_omega), m.FadeOut(ddx_omega_group), m.FadeIn(cos_exp))
+  scene:play(m.FadeIn(cos_exp), { run_time = 0.5 })
+  brace:shift(m.RIGHT * 4)
   scene:move_camera({ phi = 80 * m.DEGREES, theta = -80 * m.DEGREES, zoom = TILT.zoom, focus = TILT.focus, run_time = 1,
-    added_anims = { m.FadeIn(surface), m.FadeIn(y_axis), m.VGroup(cos_exp, brace):animate():shift(m.RIGHT * 4) } })
+    added_anims = { m.FadeIn(surface), m.FadeIn(y_axis), cos_exp:animate():shift(m.RIGHT * 4), m.FadeIn(brace),
+      m.FadeIn(omega_decimal) } })
   scene:play(m.ChangeValue(tr.omega, TAU / 10, { run_time = 4 }))
 end

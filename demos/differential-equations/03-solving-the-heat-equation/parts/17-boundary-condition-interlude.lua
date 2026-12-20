@@ -61,7 +61,6 @@ return function(scene)
   -- From the boundary conditions to the next step.
   local rect1 = bc_image[3]:copy():set_stroke(m.YELLOW, 3)
   local rect2 = images[2][3]:copy():set_stroke(m.YELLOW, 3)
-  rect2:shift(v_shift)
   scene:play(m.FadeIn(rect1))
   scene:play(m.Transform(rect1, rect2, { path_arc = 60 * H.DEG }))
   scene:play(m.FadeOut(rect1))

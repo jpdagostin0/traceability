@@ -65,7 +65,7 @@ return function(scene)
   scene:section('Whole multiples of pi over L', { source = 726 })
   local n_sym = m.Integer(2, { color = m.MAROON_B })
   local function place(n) n:next_to(pi_over_L, m.LEFT, 0.05) end
-  scene:play(pi_over_L:animate():shift(m.RIGHT * 0.12), m.FadeInFromDown(n_sym),
+  scene:play(pi_over_L:animate():shift(m.RIGHT * 0.22), m.FadeInFromDown(n_sym),
     m.ChangeValue(omega, 2 * PI / L, { run_time = 2 }))
   place(n_sym)
   scene:wait()

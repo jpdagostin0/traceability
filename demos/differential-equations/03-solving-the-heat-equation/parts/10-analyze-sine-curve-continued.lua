@@ -104,7 +104,7 @@ return function(scene)
   scene:section('At time zero', { source = 225 })
   -- The overlay takes the top of the frame (the video composites it over
   -- this scene): the first derivative makes room.
-  scene:play(m.FadeOut(deriv1), { run_time = 0.5 })
+  scene:play(m.FadeOut(deriv1), m.FadeOut(A.z_label), graph_label:animate():shift(m.DOWN * 0.35), { run_time = 0.5 })
   local eq_group = equation_above(scene)
 
   -- show_time_step_scalings

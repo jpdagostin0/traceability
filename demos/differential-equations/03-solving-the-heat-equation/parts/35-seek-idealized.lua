@@ -13,17 +13,17 @@ return function(scene)
   local function phrase(word, color)
     local g = m.VGroup(m.TexText('Seek'), m.TexText(word, { color = color }), m.TexText('problems'))
     g:arrange(m.RIGHT, 0.25)
-    g:scale(2)
+    g:scale(1.6)
     g:center()
     return g
   end
   local realistic = phrase('realistic', m.GREEN)
   local idealized = phrase('idealized', m.YELLOW)
-  local general = m.TexText('general', { color = m.BLUE }):scale(2)
+  local general = m.TexText('general', { color = m.BLUE }):scale(1.6)
 
   local arrow = m.Vector(m.DOWN, { stroke_width = 6 })
-  local solutions = m.TexText('solutions'):scale(2)
-  local models = m.TexText('models'):scale(2)
+  local solutions = m.TexText('solutions'):scale(1.6)
+  local models = m.TexText('models'):scale(1.6)
 
   scene:add(realistic)
   scene:wait()

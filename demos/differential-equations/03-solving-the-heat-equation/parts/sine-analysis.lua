@@ -53,7 +53,10 @@ function A.setup_axes()
     numbers:add(m.Tex(tostring(z), { font_size = 30 }):next_to(c2p(0, 0, z), m.LEFT))
   end
   axes.x_axis.label, axes.z_axis.label = x_label, z_label
-  axes:add(x_label, z_label, numbers)
+  -- The temperature label stays out of the group: the equation laid over
+  -- the scene later takes its place.
+  axes:add(x_label, numbers)
+  A.z_label = z_label
   A.axes, A.c2p = axes, c2p
   A.amp = m.ValueTracker(1)
   return axes

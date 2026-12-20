@@ -33,7 +33,7 @@ return function(scene)
   graph_label:next_to(A.point(TAU / 4, 1), m.UR, m.SMALL_BUFF)
   local x_tracker = m.ValueTracker(0)
   local v_line = A.v_line(x_tracker, sin)
-  scene:play(m.Write(axes), m.Transform(curve, A.graph_at(1)), m.FadeOut(m.VGroup(question, arrow), { shift = m.UP }))
+  scene:play(m.Write(axes), m.Write(A.z_label), m.Transform(curve, A.graph_at(1)), m.FadeOut(m.VGroup(question, arrow), { shift = m.UP }))
   scene:play(m.FadeInFromDown(graph_label), m.FadeIn(graph))
   scene:remove(curve)
   scene:add(v_line)
@@ -44,5 +44,5 @@ return function(scene)
   scene:wait()
 
   A.graph, A.graph_label = graph, graph_label
-  H.ctx.sine_mobjects = { axes, graph, graph_label }
+  H.ctx.sine_mobjects = { axes, A.z_label, graph, graph_label }
 end
