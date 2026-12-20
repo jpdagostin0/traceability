@@ -1,12 +1,17 @@
-% Written for Traceability: a parametric quadcopter with its bill of
-% materials and assembly instructions. CC BY-NC-SA 4.0, see demos/LICENSE.
+% Written for Traceability: a textbook chapter on designing a 5-inch
+% quadcopter (mass budget, hover physics, power and battery, control basics,
+% bill of materials and assembly), read beside a parametric model of it.
+% CC BY-NC-SA 4.0, see demos/LICENSE.
 %
 % Passages start with \at{<scene seconds>} (the scene has no named sections),
 % so the reader scrolls them into view while the model plays that stretch:
 % overview 0-4 s, eight assembly steps of 4.5 s from 4 s, spin-up and hover
-% 40-46 s, exploded view 46-52 s. Figure times are checked on the real GPU.
+% 40-46 s, exploded view 46-52 s. Sections the model does not show (power and
+% battery, control, the exercise set) have no anchor. Figure times are
+% checked on the real GPU.
 \documentclass{article}
 \usepackage{amsmath}
+\usepackage{amsthm}
 \usepackage{booktabs}
 
 \title{A 5-Inch Quadcopter, Designed in Code}
@@ -19,11 +24,21 @@
 \section{The design is a program}\label{sec:design}
 \at{0}
 
-Mechanical CAD programs such as FreeCAD or SolidWorks are \emph{parametric}:
-a part is a recipe of sketches and features driven by named dimensions, and
-changing a dimension rebuilds everything that depends on it. Code-CAD tools
-such as OpenSCAD and CadQuery write the same recipe as a program. This project
-does it in three Lua files next to the scene:
+A quadcopter is one of the simplest flying machines to build and one of the
+most instructive to design. It has no control surfaces and no moving parts
+besides four motors; everything it does, hovering, climbing, turning, comes
+from varying four thrusts. Its design is a chain of trade-offs that can be
+followed with first-year physics: every gram added must be lifted, lifting
+costs power, power drains the battery, and a heavier battery adds grams. This
+chapter designs a 5-inch racing quadcopter (the size refers to its propeller
+diameter) and follows that chain from the parts list to the flight time.
+
+The design is written as a program. Mechanical CAD programs such as FreeCAD
+or SolidWorks are \emph{parametric}: a part is a recipe of sketches and
+features driven by named dimensions, and changing a dimension rebuilds
+everything that depends on it. Code-CAD tools such as OpenSCAD and CadQuery
+write the same recipe as a program. Here it is three Lua files next to the
+scene:
 
 \begin{description}
 \item[\texttt{params.lua}] the design parameters, a single table;
@@ -34,13 +49,13 @@ does it in three Lua files next to the scene:
   written in terms of the parameters.
 \end{description}
 
-The parameters that shape the frame are in Table~\ref{tab:params}. Everything
+The parameters that shape the frame are in Table~\ref{tab:params}; everything
 else is derived. The arms reach half the wheelbase from the centre, so the
 motors sit on the corners of a square whose diagonal is the wheelbase; the
 standoffs set the gap between the plates, and the stack posts follow the
-standard 30.5~mm mounting pattern of the electronics. Change the wheelbase
-and the arms, the motor positions, the propeller clearance, the centre of
-mass and every mass below follow on the next run.
+standard 30.5~mm mounting pattern of the electronics. Change the wheelbase and
+the arms, the motor positions, the propeller clearance, the centre of mass and
+every mass below follow on the next run.
 
 \begin{table}
 \caption{The main design parameters in \texttt{params.lua}.}\label{tab:params}
@@ -68,6 +83,8 @@ Parameter & Meaning & Value \\
   \label{fig:overview}
 \end{figure}
 
+\subsection{Masses from geometry}\label{sec:masses}
+
 A part is a list of placed solids (boxes, cylinders, cones, spheres) and
 either a \emph{density}, for parts cut from stock, or a catalogue
 \emph{mass}, for parts that are bought. The CAD module knows each solid's
@@ -75,17 +92,20 @@ volume exactly, so the mass of a made part is
 \begin{equation}\label{eq:mass}
   m = \rho \sum_i V_i ,
 \end{equation}
-summed over its solids. The bottom plate, for example, is one box of
-$42 \times 120 \times 2.5~\text{mm} = 12.6~\text{cm}^3$ of carbon fibre
-($\rho = 1.6~\text{g/cm}^3$), which makes $20.2$~g. An arm is a bar and a
-round motor pad; the bar stops exactly where the pad's circle is as wide as
-the arm, so the two solids touch without overlapping and no volume is counted
-twice.
+summed over its solids, provided the solids do not overlap.
+
+\begin{example}[The bottom plate]\label{ex:plate}
+The bottom plate is one box of $42 \times 120 \times 2.5~\text{mm} =
+12.6~\text{cm}^3$ of carbon fibre ($\rho = 1.6~\text{g/cm}^3$), which makes
+$20.2$~g. An arm is a bar and a round motor pad; the bar stops exactly where
+the pad's circle is as wide as the arm, so the two solids touch without
+overlapping and no volume is counted twice.
+\end{example}
 
 \begin{exercise}
-The bottom plate is the part most likely to break in a crash. How much
-heavier does it get if you make it 3~mm thick instead of 2.5~mm, and by what
-fraction does that change the all-up mass of about 492~g?
+The bottom plate is the part most likely to break in a crash. How much heavier
+does it get if you make it 3~mm thick instead of 2.5~mm, and by what fraction
+does that change the all-up mass of about 492~g?
 \begin{solution}
 $42 \times 120 \times 3~\text{mm} = 15.12~\text{cm}^3$, so $1.6 \cdot 15.12 =
 24.2$~g, $4.0$~g more. That is $4.0/492 \approx 0.8\%$ of the all-up mass: a
@@ -93,7 +113,7 @@ cheap change for a stiffer, tougher frame.
 \end{solution}
 \end{exercise}
 
-\section{Bill of materials}\label{sec:bom}
+\section{Bill of materials and mass budget}\label{sec:bom}
 \at{3}
 
 The bill of materials is not written by hand: \texttt{asm:bom()} walks the
@@ -101,7 +121,7 @@ assembly, counts the instances of each part and multiplies by the unit mass.
 The scene prints it to the Console when it loads, and the masses in
 Table~\ref{tab:bom} are read from the scene. Items are numbered in the order
 the build first uses them; the same numbers label the parts as they arrive in
-the assembly and the exploded view in Section~\ref{sec:exploded}.
+the assembly and in the exploded view (Section~\ref{sec:exploded}).
 
 \begin{table}
 \caption{Bill of materials. Masses in grams for the whole line.}\label{tab:bom}
@@ -138,23 +158,39 @@ the assembly and the exploded view in Section~\ref{sec:exploded}.
 \end{tabular}
 \end{table}
 
-The battery and the four motors are two thirds of the mass; the whole carbon
-frame is about a fifth. That is typical of the class, and it is why the
-battery's position matters more than anything else for the balance. The
-specifications also fit together electrically. ``2207'' is the motor's stator
-size (22~mm across, 7~mm tall) and ``1950~KV'' its speed constant: unloaded,
-it turns 1950~rpm per volt, so on a six-cell battery
-($6 \times 3.7 = 22.2$~V nominal) about $43\,000$~rpm. The ESC is rated for
-45~A per motor, comfortably above what these propellers draw at full
-throttle.
+\begin{definition}[All-up mass]\label{def:auw}
+The \emph{all-up mass} (or all-up weight, AUW) of an aircraft is its mass
+ready to fly, battery included. Its \emph{mass budget} lists the share of each
+subsystem.
+\end{definition}
 
-\section{Assembly}\label{sec:assembly}
+Grouping Table~\ref{tab:bom} by subsystem gives the budget: battery $185$~g
+($38\%$), motors $130$~g ($26\%$), made frame parts (plates, arms,
+standoffs) $97$~g ($20\%$), electronics, camera and video $38$~g ($8\%$),
+screws, posts and nuts $20$~g ($4\%$), propellers $18$~g ($4\%$), and $5$~g
+of pad and strap. The battery and motors are two
+thirds of the mass. That is typical of the class, and it is why the battery's
+position matters more than anything else for the balance, and why the
+battery is the first thing to reconsider when the flight time is too short
+(Section~\ref{sec:power}).
+
+The specifications also fit together electrically. ``2207'' is the motor's
+stator size (22~mm across, 7~mm tall) and ``1950~KV'' its speed constant:
+unloaded it turns 1950~rpm per volt, so on a six-cell battery
+($6 \times 3.7 = 22.2$~V nominal) about $43\,000$~rpm. The ESC (electronic
+speed controller) is rated for 45~A per motor, comfortably above what these
+propellers draw at full throttle.
+
+\section{Assembly as a design procedure}\label{sec:assembly}
 \at{4}
 
-Tools: 2 and 2.5~mm hex drivers, an 8~mm nut driver for the propeller nuts,
-blue threadlocker. Each step below shows the parts it adds, numbered as in
-Table~\ref{tab:bom}, and the model plays the step while you read it: the
-parts fly in along the same directions they leave by in the exploded view.
+An assembly sequence is part of the design: each step must leave the next
+part reachable, the screws that hold it accessible, and the most fragile
+parts for last. Tools: 2 and 2.5~mm hex drivers, an 8~mm nut driver for the
+propeller nuts, blue threadlocker. Each step below names the parts it adds,
+numbered as in Table~\ref{tab:bom}, and the model plays the step while you
+read it: the parts fly in along the directions they leave by in the exploded
+view.
 
 \at{5}
 \textbf{Step 1: frame.} Lay the four arms (2) on the bottom plate (1), motor
@@ -176,7 +212,7 @@ new frame.
 standoffs (4) onto the plate and the four nylon stack posts (5) through the
 arms on the 30.5~mm pattern. Fit the two camera side plates (6) at the front.
 The posts are nylon so that they break, not the frame or the electronics, in
-a hard crash.
+a hard crash: a designed weak point.
 
 \begin{figure}
   \centering
@@ -218,9 +254,10 @@ vibration, which it would otherwise read as rotation.
 \at{22}
 \textbf{Step 5: camera and video.} Clamp the camera (12) between the side
 plates, tilted up 25 degrees: the faster you fly, the more the quadcopter
-leans forwards, and the tilt keeps the horizon in view. The video
-transmitter (13) sits at the back under the top plate, and the antenna (14)
-leaves the frame at 45 degrees, away from the propellers.
+leans forwards, and the tilt keeps the horizon in view (see the conceptual
+exercises). The video transmitter (13) sits at the back under the top
+plate, and the antenna (14) leaves the frame at 45 degrees, away from the
+propellers.
 
 \begin{figure}
   \centering
@@ -233,7 +270,9 @@ leaves the frame at 45 degrees, away from the propellers.
 \at{26.5}
 \textbf{Step 6: top plate.} Close the frame with the top plate (15) and four
 more M3~x~8 screws (3) into the standoffs. The two plates and the standoffs
-form a box, which is much stiffer than either plate alone.
+form a box, much stiffer in bending and torsion than either plate alone, for
+the same reason an I-beam is stiffer than a flat bar: material far from the
+middle carries the load.
 
 \begin{figure}
   \centering
@@ -263,11 +302,10 @@ other two counter-clockwise ones (20, pink). Tighten each M5 nut (21) firmly;
 the arrows over the motors show the directions.
 
 Why two directions? Each spinning propeller pushes back on its motor with a
-torque about the vertical axis. With two turning each way, diagonally opposite,
-the four torques cancel and the frame does not spin. Flying is done by
-upsetting that balance on purpose: speed up the clockwise pair and slow the
-other, and the frame turns (yaws) the other way while the total thrust stays
-the same.
+torque about the vertical axis, opposite to its own rotation. With two turning
+each way, diagonally opposite, the four torques cancel and the frame does not
+spin. Flying is done by upsetting that balance on purpose
+(Section~\ref{sec:control}).
 
 \begin{figure}
   \centering
@@ -277,21 +315,7 @@ the same.
   \label{fig:step8}
 \end{figure}
 
-\begin{exercise}
-In a hover, the flight controller wants to tilt the nose down to fly
-forwards. Which motors must it speed up, and which slow down? What must it do
-to the clockwise and counter-clockwise pairs to turn on the spot instead?
-\begin{solution}
-To pitch the nose down it speeds up the two back motors and slows the two
-front ones: more thrust behind lifts the tail. Each pair (one back, one front)
-contains one clockwise and one counter-clockwise propeller, so the torques
-still cancel. To yaw, it speeds up one diagonal pair and slows the other by
-the same amount: total thrust stays, but the torques no longer cancel, and
-the frame turns opposite to the faster pair's rotation.
-\end{solution}
-\end{exercise}
-
-\section{Design checks in flight}\label{sec:checks}
+\section{Design checks: the physics of hover}\label{sec:checks}
 \at{40}
 
 A parametric model is worth having because it can be checked every time it
@@ -299,44 +323,77 @@ changes. The scene computes four numbers on load and prints a warning to the
 Console when one of them is out of bounds. The finished model spins its
 propellers up and lifts into a hover: the moment to check that it can fly.
 
-\paragraph{Propeller clearance.} Neighbouring motors are one side of the
-square apart, $s = w/\sqrt{2}$ for wheelbase $w$, and their propellers reach
-towards each other by half a diameter each, so the tips miss each other by
+\subsection{Propeller clearance}\label{sec:clearance}
+
+\begin{proposition}[Tip clearance]\label{prop:clearance}
+For motors on the corners of a square with diagonal $w$ (the wheelbase) and
+propellers of diameter $D$, neighbouring tips miss each other by
 \begin{equation}\label{eq:clearance}
   c = \frac{w}{\sqrt{2}} - D .
 \end{equation}
+\end{proposition}
+
+\begin{proof}
+A square with diagonal $w$ has side $s = w/\sqrt2$, the distance between
+neighbouring motor axes. Each propeller reaches $D/2$ from its axis, towards
+the other along the side, so the gap is $s - 2\cdot\frac D2$.
+\end{proof}
+
 Here $s = \ptrack{spacing}$~mm and $D = 5.1 \cdot 25.4 = 129.5$~mm, so
 $c = \ptrack{clearance}$~mm. Below about 5~mm the props hit each other as the
-frame flexes; the scene warns.
+frame flexes, and the scene warns.
 
 \pgproblem{prop-clearance}
 
+\subsection{Centre of mass}\label{sec:cg}
 \at{41.5}
-\paragraph{Centre of mass.} The quadcopter balances when its centre of mass
-lies on the vertical line through the middle of the four motors. The model
-places every part, so the centre of mass is the mass-weighted mean of the part
-centres,
+
+The quadcopter balances when its centre of mass lies on the vertical line
+through the middle of the four motors, the \emph{thrust centre}.
+
+\begin{proposition}[Centre of mass of an assembly]\label{prop:cg}
+If part $k$ has mass $m_k$ and centre of mass $\mathbf{r}_k$, the assembly has
+centre of mass
 \begin{equation}\label{eq:cg}
   \mathbf{r}_{\text{cm}} = \frac{\sum_k m_k \mathbf{r}_k}{\sum_k m_k} .
 \end{equation}
-It is the yellow dot in the overview and the hover: $\ptrack{cgz}$~mm
+\end{proposition}
+
+\begin{proof}
+The centre of mass of a body is $\frac1m\int \mathbf{r}\,dm$. Split the
+integral over the parts: $\int_{\text{part }k}\mathbf{r}\,dm = m_k\mathbf{r}_k$
+by the definition of $\mathbf{r}_k$, and $\sum_k m_k = m$.
+\end{proof}
+
+The model places every part, so \eqref{eq:cg} is computed exactly. The centre
+of mass is the yellow dot in the overview and the hover: $\ptrack{cgz}$~mm
 forwards and $\ptrack{cgy}$~mm above the bottom plate. The camera at the front
 and the transmitter and antenna at the back nearly cancel, so the battery
-belongs in the middle; moving its 185~g by 10~mm would move the centre of mass
-by $185 \cdot 10 / \ptrack{auw} \approx 3.8$~mm. An off-centre mass is not
-fatal (the flight controller trims it out by running the motors on one side
-harder) but those motors then work harder all the time, and the quadcopter
-flies differently in each direction.
+belongs in the middle; moving its 185~g by 10~mm moves the centre of mass by
+$185 \cdot 10 / \ptrack{auw} \approx 3.8$~mm. An offset is not fatal (the
+flight controller trims it out by running the motors on one side harder) but
+those motors then work harder all the time, and the quadcopter flies
+differently in each direction.
 
 \pgproblem{battery-balance}
 
+\subsection{Thrust to weight}\label{sec:tw}
 \at{42.5}
-\paragraph{Thrust to weight.} The motor's thrust table gives 1400~g per motor
-at full throttle with these propellers on 6 cells, so the ratio is
-$4 \cdot 1400 / \ptrack{auw} = \ptrack{tw}$. Racing and freestyle
-quadcopters fly at 8 to 12. To hover, each motor carries a quarter of the
+
+\begin{definition}[Thrust-to-weight ratio]\label{def:tw}
+The \emph{thrust-to-weight ratio} is the total maximum thrust divided by the
+weight, $\tau = T_{\max}/(mg)$; with thrust quoted in grams-force it is
+$T_{\max}$ in grams over the mass in grams.
+\end{definition}
+
+The motor's thrust table gives 1400~g per motor at full throttle with these
+propellers on 6 cells, so $\tau = 4 \cdot 1400 / \ptrack{auw} =
+\ptrack{tw}$. Racing and freestyle quadcopters fly at 8 to 12; a camera
+platform is happy at 2 to 3. To hover, each motor carries a quarter of the
 weight, about $492/4 = 123$~g, less than a tenth of its maximum: the rest is
-the margin for climbing, turning and recovering.
+the margin for climbing, turning and recovering. Since thrust grows roughly
+with the square of the rotor speed, hover needs about $\sqrt{0.088} \approx
+30\%$ of full speed.
 
 \pgproblem{thrust-to-weight}
 
@@ -348,30 +405,212 @@ the margin for climbing, turning and recovering.
   \label{fig:hover}
 \end{figure}
 
+\subsection{Hover power: momentum theory}\label{sec:momentum}
 \at{44}
-\paragraph{Hover time.} Momentum theory gives the least power a rotor of disc
-area $A$ needs to hold up a thrust $T$ in air of density $\rho$:
-\begin{equation}\label{eq:hover}
-  P_{\text{ideal}} = \frac{T^{3/2}}{\sqrt{2 \rho A}} .
-\end{equation}
-In a hover each rotor carries a quarter of the weight. The four ideal rotors
-would need $\ptrack{ideal}$~W; a small propeller reaches a figure of merit of
-about 0.45 and the motors and ESC about 70\% efficiency, so the battery
-supplies about $\ptrack{power}$~W. The battery stores
-$6 \cdot 3.7~\text{V} \cdot 1.1~\text{Ah} = \ptrack{energy}$~Wh; using 80\%
-of it gives a hover time of $\ptrack{minutes}$ minutes. Flying fast uses
-several times the hover power, which is why real flights of this class last
-three to five minutes.
 
-\textbf{Worked example.} One rotor lifts $T = 0.4924 \cdot 9.81/4 = 1.21$~N
-with a disc of area $A = \pi(0.1295/2)^2 = 0.0132~\text{m}^2$. Then
-$P_{\text{ideal}} = 1.21^{1.5}/\sqrt{2 \cdot 1.225 \cdot 0.0132} \approx
-7.4$~W per rotor, $29.5$~W for four, and $29.5/(0.45 \cdot 0.7) \approx 94$~W
-from the battery, about $94/22.2 \approx 4.2$~A. The formula also says why big
-propellers are efficient: for the same thrust, doubling the disc area cuts the
-ideal power by a factor $\sqrt 2$.
+How much power does it take to hang in the air? A rotor makes thrust by
+pushing air down; by Newton's third law the air pushes the rotor up. The
+simplest model, \emph{momentum theory}, replaces the rotor by an
+\emph{actuator disc} of area $A$ that the air passes through with a speed
+$v_i$ (the \emph{induced velocity}), and ignores swirl, blade drag and tip
+losses.
+
+\begin{proposition}[Ideal hover power]\label{prop:momentum}
+An actuator disc of area $A$ holding up a thrust $T$ in still air of density
+$\rho$ induces the velocity $v_i = \sqrt{T/(2\rho A)}$ and needs the power
+\begin{equation}\label{eq:hover}
+  P_{\text{ideal}} = T\,v_i = \frac{T^{3/2}}{\sqrt{2 \rho A}} .
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Air arrives from rest far above and leaves far below with speed $w$. The mass
+flow through the disc is $\dot m = \rho A v_i$. Momentum: the thrust equals
+the momentum given to the air per second, $T = \dot m\,w$. Energy: the power
+delivered equals the kinetic energy given to the air per second,
+$P = \frac12\dot m\,w^2$; it is also the force on the air times the speed of
+the air at the disc, $P = T v_i = \dot m\,w\,v_i$. Comparing the two
+expressions for $P$ gives $w = 2v_i$: the slipstream speeds up to twice the
+speed at the disc. Then $T = \rho A v_i\cdot 2v_i = 2\rho A v_i^2$, so
+$v_i = \sqrt{T/(2\rho A)}$ and $P = Tv_i = T^{3/2}/\sqrt{2\rho A}$.
+\end{proof}
+
+The formula says why big propellers are efficient: for the same thrust,
+doubling the disc area cuts the ideal power by the factor $\sqrt2$. It also
+says that power grows like the weight to the power $\frac32$, the root of the
+mass spiral described at the start. The quantity $T/A$ is the \emph{disc
+loading}; here $\ptrack{loading}$~g/cm$^2$.
+
+\begin{definition}[Figure of merit, efficiency]\label{def:fom}
+A real rotor needs more than $P_{\text{ideal}}$. Its \emph{figure of merit}
+$\mathrm{FM} = P_{\text{ideal}}/P_{\text{shaft}}$ is the fraction of the shaft
+power that ideal momentum theory accounts for; the motor and ESC
+\emph{efficiency} $\eta = P_{\text{shaft}}/P_{\text{battery}}$ is the fraction
+of electrical power that reaches the shaft. So
+$P_{\text{battery}} = P_{\text{ideal}}/(\mathrm{FM}\cdot\eta)$.
+\end{definition}
+
+\begin{example}[Hover power]\label{ex:hover}
+One rotor lifts $T = 0.4924 \cdot 9.81/4 = 1.21$~N with a disc of area
+$A = \pi(0.1295/2)^2 = 0.0132~\text{m}^2$. Then $v_i = \sqrt{1.21/(2 \cdot
+1.225 \cdot 0.0132)} \approx 6.1$~m/s and $P_{\text{ideal}} = 1.21 \cdot 6.1
+\approx 7.4$~W per rotor, $29.5$~W for four. A small propeller reaches
+$\mathrm{FM} \approx 0.45$ and the motors with the ESC $\eta \approx 0.7$, so
+the battery supplies $29.5/(0.45 \cdot 0.7) \approx 94$~W, about
+$94/22.2 \approx 4.2$~A. The scene computes the same numbers: $\ptrack{ideal}$~W
+ideal, $\ptrack{power}$~W from the battery.
+\end{example}
+
+\section{Power and battery}\label{sec:power}
+
+\begin{definition}[Battery ratings]\label{def:battery}
+A lithium-polymer battery of $n$ cells in series (``$n$S'') has nominal
+voltage $V = 3.7n$~V. Its \emph{capacity} $Q$ is the charge it delivers, in
+ampere-hours (here $1100$~mAh $= 1.1$~Ah), and its energy is $E = VQ$. A
+current of $I$ amperes is a discharge rate of $I/Q$ ``C'': $1$C empties the
+battery in an hour.
+\end{definition}
+
+The battery stores $6 \cdot 3.7~\text{V} \cdot 1.1~\text{Ah} =
+\ptrack{energy}$~Wh. Discharging a LiPo completely damages it; using about
+80\% of the energy is the usual limit. So the hover time is
+\begin{equation}\label{eq:time}
+  t_{\text{hover}} = \frac{u\,E}{P_{\text{battery}}}
+  = \frac{0.8 \cdot 24.4~\text{Wh}}{94~\text{W}} \approx 0.21~\text{h},
+\end{equation}
+that is $\ptrack{minutes}$ minutes. The hover current of $4.2$~A is a gentle
+$3.8$C. Flying fast takes several times the hover power (full throttle on all
+four motors is a few kilowatts, over $100$~A or about $100$C), which is why real flights of
+this class last three to five minutes, and why the battery must be rated for
+high discharge rates.
 
 \pgproblem{hover-time}
+
+\subsection{The battery trade-off}\label{sec:tradeoff}
+
+A bigger battery stores more energy but adds weight, and by
+\eqref{eq:hover} the power grows like the weight to the $\frac32$.
+
+\begin{example}[A bigger battery]\label{ex:bigger}
+Replace the 1100~mAh battery (185~g) by a 1300~mAh one (215~g). The all-up
+mass becomes $522.4$~g, so the hover power grows by the factor
+$(522.4/492.4)^{3/2} \approx 1.093$, to about $102.5$~W. The usable energy
+grows to $0.8 \cdot 6 \cdot 3.7 \cdot 1.3 \approx 23.1$~Wh, and the hover time
+to $23.1/102.5$~h $\approx 13.5$ minutes. Eighteen percent more capacity buys
+eight percent more hover time.
+\end{example}
+
+The return diminishes as the battery grows: past some battery mass fraction,
+more battery shortens the flight (Challenge exercise). Designers of
+long-endurance multirotors therefore choose large, slow propellers (low disc
+loading) before they choose large batteries.
+
+\section{Control basics}\label{sec:control}
+
+A quadcopter is unstable without its flight controller: a small tilt tilts
+the thrust, which accelerates the frame sideways, and nothing in the
+mechanics brings it back. The controller measures the attitude with its
+gyroscope and accelerometer several thousand times a second and adjusts the
+four thrusts.
+
+\subsection{The mixer}\label{sec:mixer}
+
+Number the motors front right (1, clockwise propeller), back left (2,
+clockwise), front left (3, counter-clockwise) and back right (4,
+counter-clockwise), with thrusts $T_1, \dots, T_4$. The motors sit at
+$a = 110/\sqrt2 \approx 77.8$~mm from the centre lines. Each propeller's
+reaction torque on the frame is $\kappa T_j$, opposite to its rotation, with a
+small constant $\kappa$ (a length) set by the propeller.
+
+\begin{definition}[Mixer]\label{def:mixer}
+The \emph{mixer} is the linear map from the four thrusts to the total thrust
+$T$ and the roll, pitch and yaw torques:
+\begin{align*}
+  T &= T_1 + T_2 + T_3 + T_4, \\
+  \tau_{\text{roll}} &= a\,(T_2 + T_3 - T_1 - T_4), \\
+  \tau_{\text{pitch}} &= a\,(T_2 + T_4 - T_1 - T_3), \\
+  \tau_{\text{yaw}} &= \kappa\,(T_1 + T_2 - T_3 - T_4).
+\end{align*}
+\end{definition}
+
+(Roll is positive when the left side rises, pitch when the back rises, yaw
+counter-clockwise seen from above; the clockwise pair's reaction turns the
+frame counter-clockwise.)
+
+\begin{proposition}\label{prop:mixer}
+The mixer is invertible: any desired total thrust and three torques are
+produced by exactly one set of thrusts,
+\begin{equation*}
+  T_1 = \tfrac14\Bigl(T - \tfrac{\tau_{\text{roll}}}{a}
+    - \tfrac{\tau_{\text{pitch}}}{a} + \tfrac{\tau_{\text{yaw}}}{\kappa}\Bigr),
+\end{equation*}
+and similarly for $T_2$, $T_3$, $T_4$ with the signs of their columns.
+\end{proposition}
+
+\begin{proof}
+Divide the torque rows by $a$, $a$ and $\kappa$. The coefficient vectors
+become $(1,1,1,1)$, $(-1,1,1,-1)$, $(-1,1,-1,1)$, $(1,1,-1,-1)$, which are
+pairwise orthogonal and each of length $2$. A matrix $H$ with such rows
+satisfies $HH^{\mathsf T} = 4I$, so $H^{-1} = \frac14 H^{\mathsf T}$; the first
+column of $H^{\mathsf T}$ gives the formula for $T_1$.
+\end{proof}
+
+So the four motors give independent control of four quantities: height
+through $T$, and the three rotations. Forward flight is pitch: tilting the
+nose down by $\theta$ points part of the thrust forwards, and in level flight
+$T\cos\theta = mg$ while $T\sin\theta$ accelerates the craft or balances drag.
+
+\begin{exercise}
+In a hover, the flight controller wants to tilt the nose down to fly
+forwards. Which motors must it speed up, and which slow down? What must it do
+to the clockwise and counter-clockwise pairs to turn on the spot instead?
+\begin{solution}
+To pitch the nose down it speeds up the two back motors (2 and 4) and slows
+the two front ones (1 and 3): more thrust behind lifts the tail. Each pair
+contains one clockwise and one counter-clockwise propeller, so the yaw torques
+still cancel. To yaw, it speeds up one diagonal pair and slows the other by
+the same amount: total thrust stays, the torques no longer cancel, and the
+frame turns opposite to the faster pair's rotation.
+\end{solution}
+\end{exercise}
+
+\subsection{Holding a height: a damped oscillator}\label{sec:pd}
+
+Vertically, the quadcopter of mass $m$ obeys $m z'' = T - mg$. Let the
+controller command $T = mg + u$ with a correction $u$ depending on the height
+error $e = z - z_{\text{ref}}$:
+\begin{equation}\label{eq:pd}
+  u = -k_p\,e - k_d\,e'
+\end{equation}
+(proportional-derivative, or PD, control). Then
+\begin{equation}\label{eq:pd-ode}
+  m\,e'' + k_d\,e' + k_p\,e = 0,
+\end{equation}
+the damped spring of the differential equations book, with $k_p$ as the
+stiffness and $k_d$ as the friction.
+
+\begin{proposition}[PD stability]\label{prop:pd}
+If $k_p > 0$ and $k_d > 0$, every height error decays to $0$; the response is
+oscillation-free when $k_d^2 \ge 4mk_p$.
+\end{proposition}
+
+\begin{proof}
+The characteristic polynomial $ms^2 + k_ds + k_p$ has positive coefficients,
+so both roots have negative real part (the product of the roots is $k_p/m > 0$
+and their sum $-k_d/m < 0$; complex roots have real part $-k_d/(2m)$). The
+roots are real exactly when the discriminant $k_d^2 - 4mk_p \ge 0$.
+\end{proof}
+
+\begin{example}[Choosing gains]\label{ex:gains}
+Asking for a natural frequency $\omega_n = 4$~rad/s and damping ratio
+$\zeta = 0.7$ means $ms^2 + k_ds + k_p = m(s^2 + 2\zeta\omega_n s +
+\omega_n^2)$, so with $m = 0.4924$~kg, $k_p = m\omega_n^2 \approx 7.9$~N/m and
+$k_d = 2\zeta\omega_n m \approx 2.8$~N\,s/m. A height error of $10$~cm then asks
+for $0.79$~N of extra thrust, about $80$~g. Real flight controllers add an
+integral term (PID) to remove steady errors, for instance from a battery whose
+voltage sags during the flight, and run the same kind of loop on each of the
+three rotation rates.
+\end{example}
 
 \section{Exploded view}\label{sec:exploded}
 \at{46}
@@ -397,5 +636,152 @@ Then the parts return along the same vectors and the quadcopter is whole
 again. Because the explosion vectors, the masses and the checks all come from
 the same program, a change in \texttt{params.lua} updates the drawing, the
 bill of materials, the assembly steps and the flight checks together.
+
+\section{Summary}\label{sec:summary}
+
+\begin{itemize}
+  \item Masses of made parts follow from geometry, $m = \rho\sum V_i$; the
+    centre of mass is the mass-weighted mean of part centres. Battery and
+    motors are two thirds of the mass.
+  \item Neighbouring propellers clear by $c = w/\sqrt2 - D$.
+  \item Thrust-to-weight $\tau = T_{\max}/(mg)$; here about 11.
+  \item Momentum theory: $P_{\text{ideal}} = T^{3/2}/\sqrt{2\rho A}$, and the
+    battery supplies $P_{\text{ideal}}/(\mathrm{FM}\,\eta)$.
+  \item Hover time $t = uE/P$ with $E = 3.7n\,\text{V}\cdot Q$; power grows
+    like weight$^{3/2}$, so bigger batteries pay off less and less.
+  \item The mixer turns four thrusts into thrust, roll, pitch and yaw and is
+    invertible; PD height control is a damped oscillator, stable for positive
+    gains.
+\end{itemize}
+
+\section*{Exercises}
+
+\subsection*{Basic}
+
+\begin{exercise}
+Compute the propeller clearance for this frame with 6-inch propellers. Would
+the scene warn?
+\begin{solution}
+$c = 220/\sqrt2 - 6 \cdot 25.4 = 155.6 - 152.4 = 3.2$~mm, below 5~mm: the
+scene would warn. A 6-inch build needs a wheelbase of at least
+$\sqrt2\,(152.4 + 5) \approx 223$~mm, in practice about 250~mm.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+What is the unloaded top speed of a 1950~KV motor on a 4S battery, and what
+KV would give the same speed as the 6S build?
+\begin{solution}
+$4 \cdot 3.7 = 14.8$~V, so $1950 \cdot 14.8 \approx 28\,900$~rpm. For
+$43\,300$~rpm on 14.8~V one needs about $43\,290/14.8 \approx 2900$~KV.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+The battery is moved 5~mm backwards. Where does the centre of mass move, and
+does the scene warn (limit 3~mm)?
+\begin{solution}
+By $185 \cdot 5/492.4 \approx 1.9$~mm backwards, within the 3~mm limit, so no
+warning.
+\end{solution}
+\end{exercise}
+
+\subsection*{Conceptual}
+
+\begin{exercise}
+The camera is tilted up $25^\circ$. At what forward lean does the horizon sit
+in the middle of the picture, and what drag force does that lean balance in
+level flight at constant speed?
+\begin{solution}
+At a pitch of $25^\circ$ nose down the camera looks level. In level flight
+$T\cos 25^\circ = mg$ and the forward component $T\sin 25^\circ =
+mg\tan 25^\circ \approx 0.47\,mg$ balances the drag: about $2.3$~N for this
+quadcopter.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Momentum theory says $P \propto T^{3/2}/\sqrt A$. Explain in words why a
+larger disc needs less power for the same thrust.
+\begin{solution}
+Thrust is momentum per second, $\dot m\,w$; power is kinetic energy per
+second, $\frac12\dot m w^2$. A larger disc moves more air, so it reaches the
+same momentum flow with a smaller speed $w$, and kinetic energy grows with the
+square of the speed: moving a lot of air slowly is cheaper than moving a
+little air fast.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Why is the thrust-to-weight ratio not the same as the ratio of maximum to
+hover power?
+\begin{solution}
+Thrust and power are not proportional: by \eqref{eq:hover} power grows like
+$T^{3/2}$ (and real propellers are worse). Eleven times the hover thrust needs
+at least $11^{3/2} \approx 36$ times the hover power, which is why full
+throttle draws a few kilowatts.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+In a steep banked turn at constant height, the quadcopter leans by
+$\theta$. Show that the motors must produce $1/\cos\theta$ times the hover
+thrust, and find the largest lean this design can hold.
+\begin{solution}
+Height is constant when the vertical thrust component $T\cos\theta$ equals
+$mg$, so $T = mg/\cos\theta$. With $\tau = 11.37$, $\cos\theta \ge 1/11.37$,
+so $\theta \le 85^\circ$; the sideways acceleration is then
+$g\tan\theta = g\sqrt{\tau^2 - 1} \approx 111~\text{m/s}^2$, over $11g$.
+\end{solution}
+\end{exercise}
+
+\subsection*{Challenge}
+
+\begin{exercise}
+Let the quadcopter without battery have mass $m_0$ and the battery have
+mass $m_b$ with energy $e\,m_b$ (specific energy $e$). Using
+$P = c\,(m_0 + m_b)^{3/2}$, show that the hover time
+$t(m_b) \propto m_b/(m_0 + m_b)^{3/2}$ is largest at $m_b = 2m_0$, a battery
+mass fraction of two thirds.
+\begin{solution}
+$t \propto f(m_b) = m_b(m_0 + m_b)^{-3/2}$.
+$f' = (m_0 + m_b)^{-5/2}\bigl((m_0 + m_b) - \tfrac32 m_b\bigr)$, which is zero
+when $m_0 = \tfrac12 m_b$, that is $m_b = 2m_0$. Here $m_0 \approx 307$~g, so
+the optimum is far beyond what a racer carries: racers trade flight time for
+agility.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+Write out $T_2$, $T_3$, $T_4$ in Proposition~\ref{prop:mixer}, and check that
+a pure yaw command ($T$ at hover, other torques $0$) changes the clockwise
+pair's thrusts by $+\tau_{\text{yaw}}/(4\kappa)$ each and the other pair's by
+$-\tau_{\text{yaw}}/(4\kappa)$.
+\begin{solution}
+Reading the columns of $\frac14 H^{\mathsf T}$:
+$T_2 = \frac14(T + \frac{\tau_r}{a} + \frac{\tau_p}{a} + \frac{\tau_y}{\kappa})$,
+$T_3 = \frac14(T + \frac{\tau_r}{a} - \frac{\tau_p}{a} - \frac{\tau_y}{\kappa})$,
+$T_4 = \frac14(T - \frac{\tau_r}{a} + \frac{\tau_p}{a} - \frac{\tau_y}{\kappa})$.
+With $\tau_r = \tau_p = 0$, motors 1 and 2 (clockwise) get
+$\frac T4 + \frac{\tau_y}{4\kappa}$, motors 3 and 4 get
+$\frac T4 - \frac{\tau_y}{4\kappa}$; the total stays $T$.
+\end{solution}
+\end{exercise}
+
+\begin{exercise}
+The height controller of Example~\ref{ex:gains} has to wait for the motors,
+which reach a commanded thrust with a lag of about $30$~ms. Model the lag as
+$\epsilon T' = T_{\text{cmd}} - T$ and write the third-order equation for the
+height error. Using the Routh--Hurwitz condition for $a_3s^3 + a_2s^2 + a_1s +
+a_0$ (all $a_i > 0$ and $a_2a_1 > a_3a_0$), check that the gains of
+Example~\ref{ex:gains} remain stable with $\epsilon = 0.03$~s.
+\begin{solution}
+With $u$ the thrust correction, $m e'' = u$ and $\epsilon u' = -k_pe - k_de' -
+u$. Eliminating $u$: $\epsilon m e''' + m e'' + k_d e' + k_p e = 0$. With
+$a_3 = 0.03 \cdot 0.4924 = 0.0148$, $a_2 = 0.4924$, $a_1 = 2.76$,
+$a_0 = 7.88$: $a_2a_1 \approx 1.36 > a_3a_0 \approx 0.116$, so the loop stays
+stable. Large gains with a slow motor would break the inequality.
+\end{solution}
+\end{exercise}
 
 \end{document}
