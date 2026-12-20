@@ -154,6 +154,11 @@ Unroll each ring and it is almost a rectangle: its length is two pi r.
   characters per cue (two subtitle lines); cues in order, not overlapping,
   within the scene's duration. Leave silence where the picture should speak.
 - `npm test` checks all of this.
+- Punctuate as spoken: the voice pauses and inflects at commas and full
+  stops. A cue may stop mid-sentence (captions do): a cue that doesn't end
+  with `.`, `?` or `!` is spoken together with the cues finishing its
+  sentence (up to four, at most 1 s apart) as one utterance, while each cue's
+  subtitle still shows in turn; end every finished sentence with its mark.
 
 ### Exercises: `problems/<name>.pg`
 

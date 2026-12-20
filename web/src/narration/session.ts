@@ -37,6 +37,11 @@ class WebAudioOut implements AudioOut<Spoken> {
       },
     };
   }
+
+  wake(at: number, callback: () => void) {
+    const timer = setTimeout(callback, Math.max(0, (at - this.now()) * 1000));
+    return () => clearTimeout(timer);
+  }
 }
 
 /** What narrated views render: the cues and the narrator's and voice's state. */
@@ -62,8 +67,8 @@ export class NarrationSession {
     private readonly engine: Engine,
     private readonly voice: Voice,
   ) {
-    this.narrator = new Narrator<Spoken>(engine, this.out, (text, rate, signal) =>
-      voice.speak(text, voiceChoice(narrationSettings.get()), rate, signal),
+    this.narrator = new Narrator<Spoken>(engine, this.out, (texts, rate, signal) =>
+      voice.speak(texts, voiceChoice(narrationSettings.get()), rate, signal),
     );
     this.view = { cues: [], narrator: this.narrator.getState(), voice: voice.getStatus() };
     engine.subscribe(() => this.follow());

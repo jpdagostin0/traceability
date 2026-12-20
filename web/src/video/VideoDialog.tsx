@@ -168,7 +168,7 @@ export function VideoDialog({ info, onClose }: { info: ScriptInfo; onClose(): vo
       const result = await renderVideo(engine, settings, {
         signal: controller.signal,
         onProgress: (progress) => setPhase({ kind: 'rendering', progress }),
-        narration: narrated ? { cues, speed, speak: (text, rate, signal) => voice.speak(text, choice, rate, signal) } : undefined,
+        narration: narrated ? { cues, speed, speak: (texts, rate, signal) => voice.speak(texts, choice, rate, signal) } : undefined,
       });
       const name = fileName(info.title, settings.format);
       save(result.video, name);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cueAt, fitRate, maxFitRate, Narrator, type AudioOut, type NarrationClock, type Speech } from './narrator';
+import { cueAt, Narrator, partAt, utterancePause, type AudioOut, type NarrationClock, type Speech } from './narrator';
 
 /** The engine's clock: ticks advance `time` unless held, like `createEngine`'s `tick`. */
 class FakeClock implements NarrationClock {
@@ -53,20 +53,45 @@ interface FakeSpeech extends Speech {
 class FakeOut implements AudioOut<FakeSpeech> {
   clock = 0;
   plays: { speech: FakeSpeech; at: number; ended: () => void; stopped: boolean }[] = [];
+  alarms = new Set<{ at: number; callback: () => void }>();
   now = () => this.clock;
   play(speech: FakeSpeech, at: number, ended: () => void) {
     const entry = { speech, at, ended, stopped: false };
     this.plays.push(entry);
     return { stop: () => (entry.stopped = true) };
   }
+  wake(at: number, callback: () => void) {
+    const alarm = { at, callback };
+    this.alarms.add(alarm);
+    return () => this.alarms.delete(alarm);
+  }
+  /** Advances the clock, ringing alarms and ending speech that has finished. */
+  advance(dt: number) {
+    this.clock += dt;
+    for (const alarm of [...this.alarms]) {
+      if (this.clock < alarm.at - 1e-9) continue;
+      this.alarms.delete(alarm);
+      alarm.callback();
+    }
+  }
+  finishSpeech() {
+    for (const play of this.plays) {
+      if (play.stopped || this.clock < play.at + play.speech.duration - 1e-9) continue;
+      play.stopped = true;
+      play.ended();
+    }
+  }
 }
 
-/** Speech lasting `seconds(text)` at rate 1; resolves at once unless `manual`. */
+/** Speech lasting `seconds(text)` per cue text at rate 1, the texts back to back; resolves at once unless `manual`. */
 function fakeVoice(seconds: (text: string) => number, manual = false) {
   const calls: { text: string; rate: number; resolve: () => void; signal: AbortSignal }[] = [];
-  const synth = (text: string, rate: number, signal: AbortSignal) =>
+  const synth = (texts: string[], rate: number, signal: AbortSignal) =>
     new Promise<FakeSpeech>((resolve, reject) => {
-      const done = () => resolve({ text, rate, duration: seconds(text) / rate });
+      const text = texts.join(' ');
+      const lengths = texts.map((t) => seconds(t) / rate);
+      const marks = lengths.map((_, i) => lengths.slice(0, i).reduce((a, b) => a + b, 0));
+      const done = () => resolve({ text, rate, duration: lengths.reduce((a, b) => a + b, 0), marks });
       signal.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
       calls.push({ text, rate, resolve: done, signal });
       if (!manual) done();
@@ -79,24 +104,24 @@ const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 /** Steps both clocks by `dt` seconds, `steps` times, letting promises settle. */
 async function run(clock: FakeClock, out: FakeOut, seconds: number, dt = 0.05) {
   for (let t = 0; t < seconds - 1e-9; t += dt) {
-    out.clock += dt;
+    out.advance(dt);
     clock.tick(dt);
     await flush();
   }
 }
 
 const cues = [
-  { start: 1, end: 3, text: 'one' },
-  { start: 4, end: 6, text: 'two' },
-  { start: 7, end: 9, text: 'three' },
+  { start: 1, end: 3, text: 'one.' },
+  { start: 4, end: 6, text: 'two.' },
+  { start: 7, end: 9, text: 'three.' },
 ];
 
-describe('fitRate', () => {
-  it('speeds speech up to fit its window, at most 1.15 times', () => {
-    expect(fitRate(2, 3, 1)).toBe(1);
-    expect(fitRate(3.3, 3, 1)).toBeCloseTo(1.1);
-    expect(fitRate(6, 3, 1)).toBe(maxFitRate);
-    expect(fitRate(3.3, 3, 1.2)).toBeCloseTo(1.32);
+describe('partAt', () => {
+  it('finds the cue of an utterance the voice is on', () => {
+    expect(partAt([0, 2, 5], -0.1)).toBe(0);
+    expect(partAt([0, 2, 5], 1.9)).toBe(0);
+    expect(partAt([0, 2, 5], 2)).toBe(1);
+    expect(partAt([0, 2, 5], 9)).toBe(2);
   });
 });
 
@@ -121,30 +146,25 @@ describe('Narrator', () => {
     await flush();
     for (let i = 0; i < 400 && clock.time < 9; i++) {
       await run(clock, out, 0.05);
-      const last = out.plays.at(-1);
-      if (last && out.clock >= last.at + last.speech.duration && !last.stopped) {
-        const ended = last.ended;
-        last.stopped = true;
-        ended();
-      }
+      out.finishSpeech();
     }
-    expect(out.plays.map((p) => p.speech.text)).toEqual(['one', 'two', 'three']);
+    expect(out.plays.map((p) => p.speech.text)).toEqual(['one.', 'two.', 'three.']);
     // Audio and engine clocks run together here, so each cue starts at its own time.
     out.plays.forEach((p, i) => expect(p.at).toBeCloseTo(cues[i].start, 5));
     expect(clock.held).toBe(false);
   });
 
-  it('holds the scene at the cue end until the voice finishes', async () => {
+  it('holds the scene at the cue end until the voice finishes, at a steady rate', async () => {
     const clock = new FakeClock();
     const out = new FakeOut();
     const narrator = new Narrator(clock, out, fakeVoice(() => 3).synth);
-    narrator.setCues([{ start: 1, end: 3, text: 'long' }]);
+    narrator.setCues([{ start: 1, end: 3, text: 'long.' }]);
     narrator.setVoice(true, 1);
     clock.play();
     await run(clock, out, 1.1);
     expect(out.plays).toHaveLength(1);
-    // 3 s of speech in a 2 s window: 1.15x gives 2.61 s.
-    expect(out.plays[0].speech.rate).toBe(maxFitRate);
+    // 3 s of speech in a 2 s window: still spoken at the listener's speed.
+    expect(out.plays[0].speech.rate).toBe(1);
     await run(clock, out, 2.5);
     expect(clock.time).toBe(3);
     expect(clock.held).toBe(true);
@@ -194,7 +214,7 @@ describe('Narrator', () => {
     expect(out.plays).toHaveLength(1);
     expect(narrator.getState().active).toBe(1);
     await run(clock, out, 2);
-    expect(out.plays.map((p) => p.speech.text)).toEqual(['one', 'three']);
+    expect(out.plays.map((p) => p.speech.text)).toEqual(['one.', 'three.']);
     clock.pause();
     expect(out.plays[1].stopped).toBe(true);
     expect(clock.holdAt).toBeNull();
@@ -205,14 +225,14 @@ describe('Narrator', () => {
     const out = new FakeOut();
     const voice = fakeVoice(() => 1, true);
     const narrator = new Narrator(clock, out, voice.synth);
-    const many = Array.from({ length: 10 }, (_, i) => ({ start: i * 3 + 1, end: i * 3 + 3, text: `cue ${i}` }));
+    const many = Array.from({ length: 10 }, (_, i) => ({ start: i * 3 + 1, end: i * 3 + 3, text: `cue ${i}.` }));
     narrator.setCues(many);
     narrator.setVoice(true, 1);
     clock.play();
-    expect(voice.calls.map((c) => c.text)).toEqual(['cue 0', 'cue 1', 'cue 2']);
+    expect(voice.calls.map((c) => c.text)).toEqual(['cue 0.', 'cue 1.', 'cue 2.']);
     clock.seek(20);
     expect(voice.calls.slice(0, 3).every((c) => c.signal.aborted)).toBe(true);
-    expect(voice.calls.slice(3).map((c) => c.text)).toEqual(['cue 7', 'cue 8', 'cue 9']);
+    expect(voice.calls.slice(3).map((c) => c.text)).toEqual(['cue 7.', 'cue 8.', 'cue 9.']);
   });
 
   it('only shows subtitles when muted', async () => {
@@ -240,5 +260,55 @@ describe('Narrator', () => {
     await run(clock, out, 5);
     expect(clock.time).toBeCloseTo(5);
     expect(out.plays).toHaveLength(0);
+  });
+
+  it('speaks a sentence split over cues once, the subtitle and holds following the voice', async () => {
+    const clock = new FakeClock();
+    const out = new FakeOut();
+    const voice = fakeVoice((text) => (text.startsWith('if you') ? 3 : 1.5));
+    const narrator = new Narrator(clock, out, voice.synth);
+    narrator.setCues([
+      { start: 1, end: 3, text: 'if you were drawing the right diagrams,' },
+      { start: 3, end: 5, text: 'does it feel reasonable?' },
+      { start: 5, end: 7, text: 'Yes.' },
+    ]);
+    narrator.setVoice(true, 1);
+    clock.play();
+    await flush();
+    expect(voice.calls.map((c) => c.text)).toEqual(['if you were drawing the right diagrams, does it feel reasonable?', 'Yes.']);
+    await run(clock, out, 1.1);
+    expect(out.plays).toHaveLength(1);
+    expect(narrator.getState().active).toBe(0);
+    // The voice is still on the first cue at its end: the scene waits there.
+    await run(clock, out, 2);
+    expect(clock.time).toBe(3);
+    expect(clock.held).toBe(true);
+    expect(narrator.getState().active).toBe(0);
+    // At 4 s on the audio clock the voice reaches the second cue (its alarm, the engine clock is still).
+    await run(clock, out, 1);
+    expect(narrator.getState().active).toBe(1);
+    expect(clock.holdAt).toBe(5);
+    await run(clock, out, 0.2);
+    expect(clock.time).toBeGreaterThan(3);
+  });
+
+  it('pauses between sentences when the next cue follows at once', async () => {
+    const clock = new FakeClock();
+    const out = new FakeOut();
+    const narrator = new Narrator(clock, out, fakeVoice(() => 2.5).synth);
+    narrator.setCues([
+      { start: 1, end: 3, text: 'First.' },
+      { start: 3, end: 5, text: 'Second.' },
+    ]);
+    narrator.setVoice(true, 1);
+    clock.play();
+    for (let i = 0; i < 120 && out.plays.length < 2; i++) {
+      await run(clock, out, 0.05);
+      out.finishSpeech();
+    }
+    expect(out.plays).toHaveLength(2);
+    const [first, second] = out.plays;
+    expect(second.speech.rate).toBe(first.speech.rate);
+    expect(second.at - (first.at + first.speech.duration)).toBeCloseTo(utterancePause, 1);
   });
 });

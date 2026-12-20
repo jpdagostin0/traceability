@@ -1149,11 +1149,13 @@ disabled), quality preset and "Include annotations".
 - The dialog shows the frame count, a progress bar and the time left;
   Cancel stops after the frame in flight and discards the file.
 - With a `narration.vtt` the dialog offers "Narration: voice and
-  subtitles" (on). The voice first speaks every cue in the range
-  (`video/narration.ts`, the same fitting as live), `narration/plan.ts` lays
-  them out: a cue's voice starts at its start time, and where it runs past
-  the cue's end (or the range's end) the scene holds there for the rest, so
-  the video is longer than the range. Frames are taken at `sceneTime(plan, i
+  subtitles" (on). The voice first speaks every utterance in the range
+  (`video/narration.ts`, grouped and paced as live), `narration/plan.ts` lays
+  them out: an utterance's voice starts at its first cue's start (or the
+  utterance pause after the previous voice), each cue's subtitle shows from
+  when the voice says it, and where the voice is still on a cue at its end
+  (or the range's end) the scene holds there until it moves on, so the video
+  is longer than the range. Frames are taken at `sceneTime(plan, i
   / fps)`; held frames reuse the previous still. The voices are mixed in an
   `OfflineAudioContext` at 48 kHz into one mono track, encoded as AAC or
   Opus (the first the browser and container take; Chromium has only Opus)
@@ -1177,7 +1179,16 @@ disabled), quality preset and "Include annotations".
   and the worker joins the parts into the Cache API
   (`traceability-piper-v2`; progress during the first 78 MB download), text becomes phonemes with `phonemizer`
   (Apache-2.0, bundling espeak-ng compiled to wasm, GPL-3.0) and ONNX Runtime
-  Web (MIT) runs the model:
+  Web (MIT) runs the model. The text goes through Piper's own frontend steps
+  (`utterance.ts`): espeak's IPA output drops punctuation, so the worker
+  splits the text at clause marks itself, phonemises each clause and puts its
+  mark (`,` `.` `?` `!` `:` `;`) back as a phoneme, the model's cue for
+  pauses and intonation; each sentence is one model run (BOS, phonemes each
+  followed by the pad, EOS) and sentences are joined with 0.2 s of silence
+  (divided by the speed), as Piper does; with the model's own edges a
+  sentence pause measures about 0.4 s. Inference scales are the
+  voice's own (`noise_scale` 0.333, `length_scale` 1, `noise_w` 0.333, as
+  Piper uses them). The model runs on
   `onnxruntime-web/jspi` with the WebGPU execution provider when the browser
   has JSPI and a WebGPU adapter, else `onnxruntime-web/wasm` on the CPU, one
   thread (the site sends no COOP/COEP headers, so no SharedArrayBuffer).
@@ -1213,21 +1224,33 @@ disabled), quality preset and "Include annotations".
   by the first request, one utterance at a time; queued requests are dropped
   when their `AbortSignal` fires.
 - `narrator.ts` `Narrator` (pure logic over an injected clock, voice and
-  audio output; `narrator.test.ts` runs it on fake clocks): keeps the next
-  cue to speak and synthesises it and the two after it ahead of the
-  playhead, each at the listener's speed, or again up to 1.15 times faster
-  when it overruns its window (`fitRate`). A cue is scheduled on the Web
-  Audio clock when the playhead is within 0.1 s of its start, at
-  `audio.now() + (start - time)`. While a cue speaks the narrator asks the
-  engine to `hold(cue.end)`; when the voice ends it releases the hold. When
-  the next cue's speech is not ready by its start it holds at the start
-  (the first play waits there for the model, with "Loading the voice x%"
-  over the render). A pause, a seek or a jump of more than 0.3 s stops the
-  voice; the cursor moves to the first cue starting at or after the
-  playhead, so skipped cues are not spoken late, and speech prepared for
-  cues outside the new window is aborted. A failed cue is skipped. The
-  subtitle follows the voice: the speaking cue, else the cue the playhead
-  is in (always so with the voice off).
+  audio output; `narrator.test.ts` runs it on fake clocks) speaks
+  utterances, not cues: `utterances(cues)` joins a cue that stops
+  mid-sentence (no `.`, `?` or `!` at its end) with the cues finishing the
+  sentence (at most four, gaps up to 1 s), since a cue spoken on its own ends
+  with sentence-final intonation and the next starts afresh. The worker gets
+  the utterance's cue texts and returns one audio buffer plus `marks`, where
+  each cue's words begin (by phoneme count within its sentence). Every
+  utterance is spoken at the listener's speed: no per-cue speed fitting, so
+  the rate stays steady; the scene absorbs timing differences instead. The
+  narrator synthesises the next utterance and the two after it ahead of the
+  playhead and schedules one on the Web Audio clock when the playhead is
+  within 0.1 s of its first cue's start, at `audio.now() + (start - time)`,
+  but at least `utterancePause` (0.25 s, divided by the speed; about 0.4 s of silence with the model's edges) after the
+  previous voice ended, so sentences keep a pause when a voice ran past its
+  cue. While it speaks, the subtitle is the cue the voice is on (by
+  `marks`; an `AudioOut.wake` alarm advances it while the engine's clock
+  stands still) and the narrator asks the engine to `hold` at that cue's end;
+  when the voice ends it releases the hold. So the scene waits for the voice
+  at every cue it overruns, and within a joined sentence the voice may run
+  ahead of the scene by the slack of the cues before. When the next
+  utterance's speech is not ready by its start it holds at the start (the
+  first play waits there for the model, with "Loading the voice x%" over the
+  render). A pause, a seek or a jump of more than 0.3 s stops the voice; the
+  cursor moves to the first utterance starting at or after the playhead, so
+  skipped cues are not spoken late, and speech prepared for utterances
+  outside the new window is aborted. A failed utterance is skipped. Without
+  a voice the subtitle is the cue the playhead is in.
 - `session.ts` `narrationFor(engine)`: one narrator per engine, following
   `state.narration` and the settings, with a lazily created `AudioContext`
   (created in the click that starts playback). Voiced only when the scene

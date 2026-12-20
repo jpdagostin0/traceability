@@ -16,11 +16,12 @@ export interface VoiceChoice {
   pitch: PitchShape | null;
 }
 
-export type WorkerRequest = { type: 'init' } | { type: 'speak'; id: number; text: string; voice: VoiceChoice; rate: number };
+/** `segments`: the texts of the cues spoken as one utterance, in order. */
+export type WorkerRequest = { type: 'init' } | { type: 'speak'; id: number; segments: string[]; voice: VoiceChoice; rate: number };
 
 export type WorkerReply =
   | { type: 'progress'; loaded: number; total: number }
   | { type: 'ready'; backend: 'webgpu' | 'wasm'; speakers: number; sampleRate: number }
-  /** `ms` is the synthesis time, `pitchMs` the pitch reshaping's (0 when off). */
-  | { type: 'audio'; id: number; audio: Float32Array; sampleRate: number; ms: number; pitchMs: number }
+  /** `marks`: seconds into the audio where each segment's words begin; `ms` is the synthesis time, `pitchMs` the pitch reshaping's (0 when off). */
+  | { type: 'audio'; id: number; audio: Float32Array; sampleRate: number; marks: number[]; ms: number; pitchMs: number }
   | { type: 'error'; id: number | null; message: string };
