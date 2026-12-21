@@ -4,6 +4,7 @@
 -- calculus" (_2017/eoc/chapter8.py of github.com/3b1b/videos). CC BY-NC-SA
 -- 4.0, see demos/LICENSE.
 local m = require 'manim'
+local W = require 'parts.wrapper'
 
 return function(scene)
   scene:section('Back to chapter 1', { source = 563 })
@@ -15,5 +16,7 @@ return function(scene)
   rect:next_to(title, m.DOWN)
   scene:add(title)
   scene:play(m.Create(rect))
-  scene:wait(3)
+  -- The video shows chapter 1's closing picture in the screen.
+  scene:play(m.FadeIn(W.into(W.chapter1_still(), rect)))
+  scene:wait(2)
 end

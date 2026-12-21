@@ -8,13 +8,15 @@
 local m = require 'manim'
 local V = require 'parts.velocity'
 
-local point_A, point_B = m.LEFT * 5 + m.DOWN * 2, m.RIGHT * 5 + m.DOWN * 2
+-- IntroduceCar's points (chapter 2); the 2017 Car.move_to put the car up
+-- and left of a point (its lower right corner on it).
+local point_A, point_B = m.LEFT * 4 + m.DOWN, m.RIGHT * 5 + m.DOWN
 
 return function(scene)
   scene:section('Only the speedometer', { source = 55 })
   scene:clear()
   local car = m.Car()
-  car:move_to(point_A)
+  car:next_to(point_A, m.UL, 0)
   local randy = m.Randolph({ height = 1.2 })
   randy:next_to(car, m.RIGHT, m.MED_LARGE_BUFF)
   randy:look_at(car)
@@ -68,7 +70,8 @@ return function(scene)
   scene:section('Eight seconds of driving', { source = 62 })
   local cargo = m.VGroup(car, window, randy)
   scene:play(m.FadeIn(time_label))
-  scene:play(m.MoveCar(cargo, point_B + m.UP * (cargo:get_center()[2] - car:get_center()[2]), { rate_func = V.s_rate_func }),
+  local to_B = point_B + (car:get_center() - car:get_corner(m.DR)) + (cargo:get_center() - car:get_center())
+  scene:play(m.MoveCar(cargo, to_B, { rate_func = V.s_rate_func }),
     m.IncrementNumber(time_label[2], { run_time = 8 }),
     m.RotateNeedle(speedometer, -(16 / 70) * 4 * math.pi / 3, { rate_func = V.v_rate_func }),
     { run_time = 8 })

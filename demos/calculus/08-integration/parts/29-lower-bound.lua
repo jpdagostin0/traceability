@@ -23,7 +23,8 @@ local function get_antiderivative_difference(lower_bound, upper_bound, integral)
   local parts = {}
   for k, bound in ipairs({ upper_bound, lower_bound }) do
     local s = tonumber(bound) and ('(' .. bound .. ')') or bound
-    local part = m.Tex('(', '4', s, '^2', '-', '\\frac{1}{3}', s, '^3', ')')
+    -- \left( ... \right) in the source: parentheses as tall as the 1/3.
+    local part = m.Tex('\\bigg(', '4', s, '^2', '-', '\\frac{1}{3}', s, '^3', '\\bigg)')
     part:set_color_by_tex(s, m.YELLOW, { substring = false })
     parts[k] = part
   end

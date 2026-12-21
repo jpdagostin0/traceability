@@ -18,8 +18,8 @@ return function(scene)
   })
   scene:add(axes)
   local graph = axes:get_graph(V.s_func, { color = V.DISTANCE_COLOR, x_range = { 0, 8 } })
-  local tangent = axes:get_secant_slope_group(6, graph, { dx = 0.01, secant_line_color = m.YELLOW,
-    secant_line_length = 4 }).secant_line
+  -- GraphScene's default secant line: GREEN, 10 long.
+  local tangent = axes:get_secant_slope_group(6, graph, { dx = 0.01 }).secant_line
   local v_line = axes:get_vertical_line_to_graph(6, graph, { line_class = m.DashedLine, color = m.WHITE, stroke_width = 2 })
   v_line:scale(2)
   local full_label = m.Tex('s(t) = 4t^2 - \\frac{1}{3}t^3', '+C')

@@ -28,7 +28,8 @@ return function(scene)
     author = 'Alexander Grothendieck',
     run_time = 5,
   })
-  local pi_creature = m.Randolph({ height = 2.2 }):to_corner(m.DL)
+  -- The video's PiCreatureScene creature: Mortimer in the lower right.
+  local pi_creature = m.Mortimer({ height = 2.7 }):to_corner(m.DR)
   local words_copy = quote:get_part_by_tex('obvious'):copy()
   author:save_state()
   local formula = get_formula()
@@ -41,7 +42,7 @@ return function(scene)
     pi_creature:animate():change_mode('raise_right_hand'))
   scene:wait(3)
   scene:play(m.Restore(author), pi_creature:animate():change_mode('plain'))
-  scene:play(words_copy:animate():next_to(pi_creature, m.RIGHT, m.MED_SMALL_BUFF, m.UP),
+  scene:play(words_copy:animate():next_to(pi_creature, m.LEFT, m.MED_SMALL_BUFF, m.UP),
     pi_creature:animate():change('thinking', words_copy))
   scene:wait(2)
   scene:section('Formulas before intuition', { source = 18 })

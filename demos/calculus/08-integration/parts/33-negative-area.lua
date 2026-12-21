@@ -28,12 +28,16 @@ return function(scene)
     { x_range = { 0, 8 }, color = V.VELOCITY_COLOR })
   local area = axes:get_riemann_rectangles(graph, { x_min = 0, x_max = 8, dx = CONFIG.small_dx,
     start_color = m.BLUE_D, end_color = m.BLUE_D, fill_opacity = 0.75, stroke_width = 0 })
+  -- The video's render colours the area below the axis red.
+  for _, rect in ipairs(area.submobjects) do
+    if rect:get_center()[2] < axes:c2p(0, 0)[2] then rect:set_fill(m.RED_E) end
+  end
   scene:play(m.Create(graph), m.FadeIn(area, { run_time = 2, lag_ratio = 0.5 }))
 
   -- write_negative_area
   local words = m.TexText('Negative area'):set_color(m.RED)
   words:next_to(axes:c2p(7, -2), m.RIGHT)
-  local arrow = m.Arrow(words:get_left(), axes:c2p(CONFIG.sample_input, -1))
+  local arrow = m.Arrow(words:get_left(), axes:c2p(CONFIG.sample_input, -1), { color = m.YELLOW_C })
   scene:play(m.Write(words, { run_time = 2 }), m.Create(arrow))
   scene:wait(2)
   scene:play(m.FadeOut(area), m.FadeOut(arrow))
@@ -48,19 +52,19 @@ return function(scene)
   local car = m.Car()
   local start_point = m.RIGHT * 3 + m.UP * 2
   local end_point = start_point + m.LEFT
-  car:move_to(start_point)
+  car:move_to(V.car_spot(car, start_point))
   local back_arrow = m.Arrow(m.RIGHT, m.LEFT, { color = m.RED })
   back_arrow:next_to(car, m.UL)
   back_arrow:shift(m.RIGHT * m.MED_LARGE_BUFF)
   scene:play(m.FadeIn(car))
   scene:play(m.Create(back_arrow))
-  scene:play(m.MoveCar(car, end_point, { run_time = 3 }))
+  scene:play(m.MoveCar(car, V.car_spot(car, end_point), { run_time = 3 }))
   scene:wait()
   local ghost_car = car:copy():fade()
   local right_nose_line = get_car_nose_line(car)
   scene:play(m.Create(right_nose_line))
   scene:add(ghost_car, car)
-  scene:play(m.MoveCar(car, end_point + m.LEFT * m.MED_SMALL_BUFF))
+  scene:play(m.MoveCar(car, V.car_spot(car, end_point + m.LEFT * m.MED_SMALL_BUFF)))
   local left_nose_line = get_car_nose_line(car)
   scene:play(m.Create(left_nose_line))
   local nose_lines = m.VGroup(left_nose_line, right_nose_line)
@@ -73,11 +77,9 @@ return function(scene)
   equation:set_color_by_tex('ds', V.DISTANCE_COLOR)
   equation:set_color_by_tex('dt', V.TIME_COLOR)
   local negative = m.TexText('Negative'):set_color(m.RED)
-  -- Below and left of the equation rather than above it: above, it ran into
-  -- the car and off the right edge of the frame.
-  negative:next_to(equation, m.DOWN, 0.6):shift(m.LEFT * 1.5)
-  local ds_arrow = m.Arrow(negative:get_top(), equation[1]:get_bottom(), { color = m.RED })
-  local v_arrow = m.Arrow(negative:get_top(), equation[3]:get_bottom(), { color = m.RED })
+  negative:next_to(equation:get_corner(m.UR), m.UP, m.LARGE_BUFF)
+  local ds_arrow = m.Arrow(negative:get_bottom(), equation[1]:get_top(), { color = m.RED })
+  local v_arrow = m.Arrow(negative:get_bottom(), equation[3]:get_top(), { color = m.RED })
   scene:play(m.GrowFromCenter(brace), m.Write(equation))
   scene:wait()
   scene:play(m.FadeIn(negative))
@@ -90,6 +92,13 @@ return function(scene)
   scene:section('A rectangle below the axis', { source = 1096 })
   local rect_list = axes:get_riemann_rectangles_list(graph, 6, { x_min = 0, x_max = 8,
     start_color = m.BLUE_D, end_color = m.BLUE_D, fill_opacity = 0.75 })
+  -- As the area: the video's render colours rectangles below the axis red.
+  local zero_y = axes:c2p(0, 0)[2]
+  for _, list in ipairs(rect_list) do
+    for _, r in ipairs(list.submobjects) do
+      if r:get_center()[2] < zero_y then r:set_fill(m.RED_E) end
+    end
+  end
   local rects = rect_list[1]
   local rect = rects[math.floor(rects:len() * CONFIG.sample_input / 8) + 1]
   local dt_brace, v_brace = m.Brace(rect, m.UP), m.Brace(rect, m.LEFT)

@@ -144,14 +144,24 @@ function D.show_rectangle_approximation(scene)
     m.ReplacementTransform(ds_arrow, formula1[2], { run_time = 2 }),
     m.ReplacementTransform(l.v_T_label:copy(), formula1[3], { run_time = 2 }),
     m.ReplacementTransform(l.dT_label:copy(), formula1[4], { run_time = 2 }))
-  scene:wait()
-  -- transition_to_alt_config(dT = dT / 5)
+  -- The video holds ds = v(T) dT about 15 s before ds/dT = v(T).
+  scene:wait(3)
+  -- transition_to_alt_config(dT = dT / 5), which returns to the original
+  -- configuration afterwards (ReconfigurableScene's default).
   local small = nudge_layout(D.dT / 5)
+  local movers = { l.rect, p.A.area, p.A.right_v_line, l.dT_brace, l.dT_label, l.v_brace, l.v_T_label }
+  local saved = {}
+  for i, mob in ipairs(movers) do saved[i] = mob:copy() end
   scene:play(m.Transform(l.rect, small.rect), m.Transform(p.A.area, small.area),
     m.Transform(p.A.right_v_line, small.v_line), m.Transform(l.dT_brace, small.dT_brace),
     m.Transform(l.dT_label, small.dT_label), m.Transform(l.v_brace, small.v_brace),
     m.Transform(l.v_T_label, small.v_T_label), { run_time = 2 })
   scene:wait()
+  local back = {}
+  for i, mob in ipairs(movers) do back[i] = m.Transform(mob, saved[i]) end
+  back[#back + 1] = { run_time = 2 }
+  scene:play(unpack(back))
+  scene:wait(5)
   scene:play(m.ReplacementTransform(formula1[1], formula2[1]), m.ReplacementTransform(formula1[2], formula2[4]),
     m.ReplacementTransform(formula1[3], formula2[5]), m.ReplacementTransform(formula1[4], formula2[3]),
     m.Write(formula2[2]))
