@@ -10,12 +10,13 @@ return function(scene)
   scene:section('Practice', { source = 888 })
   scene:clear()
   local laptop = m.Laptop()
-  laptop:scale(2)
-  laptop:to_corner(m.UR)
+  -- The video's 3D laptop fills the right half; the flat stand-in is sized
+  -- to match, with the creature at its lower left, clear of the screen.
+  laptop:scale(3.2)
+  laptop:to_corner(m.UR, m.MED_SMALL_BUFF):shift(m.DOWN * 0.4)
   local randy = m.Randolph():shift(m.DOWN + m.RIGHT)
-  -- At the laptop's lower left, in front of the stand-in's flat screen.
   randy:move_to(laptop, m.DL)
-  randy:shift(m.UP * m.MED_SMALL_BUFF + m.LEFT * 1.5)
+  randy:shift(m.UP * m.MED_SMALL_BUFF + m.LEFT * 2.2)
   randy:look_at(laptop.screen)
   local formulas = m.VGroup()
   for _, s in ipairs({
