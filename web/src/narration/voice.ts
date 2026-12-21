@@ -1,12 +1,13 @@
 // The page's side of the Piper worker: one shared worker, started on the
 // first request, that speaks one utterance at a time.
+import { gpuPowerPreference } from '../engine/gpu';
 import type { VoiceChoice, WorkerReply, WorkerRequest } from './protocol';
 
 /** Where the voice is: not started, downloading or loading the model, ready, or failed. */
 export type VoiceStatus =
   | { state: 'off' }
   | { state: 'loading'; loaded: number; total: number }
-  | { state: 'ready'; backend: 'webgpu' | 'wasm' }
+  | { state: 'ready'; backend: 'webgpu' | 'wasm'; gpu?: string }
   | { state: 'failed'; message: string };
 
 /** A synthesised utterance: mono samples at `sampleRate`. */
@@ -65,7 +66,7 @@ export class Voice {
     this.worker.addEventListener('message', (event: MessageEvent<WorkerReply>) => this.onReply(event.data));
     this.worker.addEventListener('error', (event) => this.fail(event.message || 'The voice worker failed to start.'));
     this.setStatus({ state: 'loading', loaded: 0, total: 0 });
-    this.post({ type: 'init' });
+    this.post({ type: 'init', powerPreference: gpuPowerPreference() });
   }
 
   /** Speaks `segments` (one utterance, e.g. the cues of one sentence) in `voice`; `rate` > 1 is faster. */
@@ -109,7 +110,7 @@ export class Voice {
     if (reply.type === 'progress') {
       if (this.status.state === 'loading') this.setStatus({ state: 'loading', loaded: reply.loaded, total: reply.total });
     } else if (reply.type === 'ready') {
-      this.setStatus({ state: 'ready', backend: reply.backend });
+      this.setStatus({ state: 'ready', backend: reply.backend, gpu: reply.gpu });
     } else if (reply.type === 'error' && reply.id === null) {
       this.fail(reply.message);
       return;

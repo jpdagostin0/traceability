@@ -127,18 +127,32 @@ pub fn orthographic_distance() -> f32 {
 }
 
 pub fn plugin(app: &mut App) {
-    app.init_resource::<Style>().add_systems(
-        Update,
-        (
-            apply
-                .after(crate::model::show_frame)
-                .after(crate::commands::apply)
-                .run_if(|style: Res<Style>, theme: Res<Theme>| {
-                    style.is_changed() || theme.is_changed()
-                }),
-            fit_frame.after(apply),
-        ),
-    );
+    app.init_resource::<Style>()
+        .insert_resource(RenderScale(1.0))
+        .add_systems(
+            Update,
+            (
+                read_render_scale.before(apply),
+                apply
+                    .after(crate::model::show_frame)
+                    .after(crate::commands::apply)
+                    .run_if(
+                        |style: Res<Style>, theme: Res<Theme>, scale: Res<RenderScale>| {
+                            style.is_changed() || theme.is_changed() || scale.is_changed()
+                        },
+                    ),
+                fit_frame.after(apply),
+            ),
+        );
+}
+
+/// The page's render scale (see [`crate::render_scale`]): the canvas is
+/// that much smaller than it looks, so its pixels are that much wider.
+#[derive(Resource, PartialEq)]
+struct RenderScale(f32);
+
+fn read_render_scale(mut scale: ResMut<RenderScale>) {
+    scale.set_if_neq(RenderScale(crate::bridge::render_scale()));
 }
 
 /// The vertical field of view `projection` shows, as the page's overlay
@@ -183,6 +197,7 @@ fn fit_frame(
 fn apply(
     style: Res<Style>,
     theme: Res<Theme>,
+    scale: Res<RenderScale>,
     model: Res<Model>,
     mut clear: ResMut<ClearColor>,
     mut materials: ResMut<Assets<StandardMaterial>>,
@@ -203,7 +218,10 @@ fn apply(
     }
     **tonemapping = style.tonemapping();
     **dither = style.deband_dither();
-    orbit.orbit_sensitivity = if style.orbit { 1.0 } else { 0.0 };
+    // Mouse moves arrive in screen pixels but are measured against the
+    // window's size, which the render scale shrinks: slow them down to match.
+    orbit.orbit_sensitivity = if style.orbit { scale.0 } else { 0.0 };
+    orbit.pan_sensitivity = scale.0;
     for kind in Kind::ALL {
         if let Some(mut material) = materials.get_mut(model.material(kind)) {
             material.unlit = style.flat_shading || kind.unlit();

@@ -1,7 +1,8 @@
 // The Bevy view: owns the one canvas it renders into for the whole page
 // lifetime and moves it between panels without restarting the app.
 import viewWasm from '../wasm/view/pipeline_view_bg.wasm?url';
-import { presentByReadback, wantsReadback } from './readback';
+import { gpuPowerPreference, renderScale } from './gpu';
+import { preferRgba, presentByReadback, wantsReadback, type Presenter } from './readback';
 import type { ViewProgress } from './types';
 
 /**
@@ -92,11 +93,20 @@ export class ViewHost {
   dragging = false;
 
   private readonly canvas = document.createElement('canvas');
+  /**
+   * Holds the canvas: smaller than the stage by the render scale and
+   * stretched back over it, so the view renders fewer pixels.
+   */
+  private readonly sizer = document.createElement('div');
+  private scale = 1;
   /** Shows the frames when they are read back instead of presented (see readback.ts). */
   private readonly screen = document.createElement('canvas');
+  private presenter: Presenter | null = null;
   private readonly parking = document.createElement('div');
   private module: ViewModule | null = null;
   private pendingFrame: Uint8Array | null = null;
+  /** Whether the stage is on screen; frames for a hidden stage wait in `pendingFrame`. */
+  private onScreen = false;
   /** Commands sent before the view started, by kind: only the latest of each matters. */
   private pendingCommands = new Map<string, Uint8Array>();
 
@@ -128,7 +138,15 @@ export class ViewHost {
     this.stage.addEventListener('pointermove', (event) => (this.pointer = onStage(event)), { capture: true });
     Object.assign(this.stage.style, { position: 'relative', width: '100%', height: '100%', overflow: 'hidden' });
     Object.assign(this.overlay.style, { position: 'absolute', inset: '0', pointerEvents: 'none' });
-    this.stage.append(this.canvas, this.overlay);
+    Object.assign(this.sizer.style, { position: 'absolute', left: '0', top: '0', width: '100%', height: '100%', transformOrigin: '0 0' });
+    this.sizer.append(this.canvas);
+    this.stage.append(this.sizer, this.overlay);
+    // The canvas is sized from its parent in device pixels (Bevy, winit), so
+    // shrinking the sizer and scaling it back up lowers the render resolution.
+    // Device pixels: also fires when the page moves to a screen of another pixel ratio.
+    new ResizeObserver(() => this.fitScale()).observe(this.stage, { box: 'device-pixel-content-box' });
+    new IntersectionObserver((entries) => this.setOnScreen(entries.at(-1)!.isIntersecting)).observe(this.stage);
+    document.addEventListener('visibilitychange', () => this.setOnScreen(this.onScreen));
 
     // Bevy sizes the canvas from its parent, so the parked stage keeps a real size.
     Object.assign(this.parking.style, {
@@ -143,6 +161,43 @@ export class ViewHost {
     this.parking.setAttribute('aria-hidden', 'true');
     this.parking.append(this.stage);
     document.body.append(this.parking);
+  }
+
+  /** Renders the view at `renderScale` of the stage's device pixels. */
+  private fitScale() {
+    const scale = renderScale(this.stage.clientWidth, this.stage.clientHeight, devicePixelRatio || 1);
+    if (Math.abs(scale - this.scale) < 1e-3) return;
+    this.scale = scale;
+    const size = `${scale * 100}%`;
+    Object.assign(this.sizer.style, { width: size, height: size, transform: scale === 1 ? '' : `scale(${1 / scale})` });
+    this.module?.render_scale(scale);
+  }
+
+  /** Whether the stage is visible; frames held while it was not are shown on its return. */
+  private setOnScreen(intersecting: boolean) {
+    this.onScreen = intersecting;
+    if (this.visible && this.pendingFrame && this.module) {
+      this.module.frame(this.pendingFrame);
+      this.pendingFrame = null;
+    }
+  }
+
+  private get visible() {
+    return this.onScreen && document.visibilityState === 'visible';
+  }
+
+  /**
+   * True while the frame rendered last still waits to be shown: a new frame
+   * now would be rendered and dropped unseen. `onDrain` says when it clears.
+   */
+  get backlogged(): boolean {
+    return this.presenter?.backlogged ?? false;
+  }
+
+  /** Calls `listener` once the view can take another frame (see `backlogged`). */
+  onDrain(listener: () => void) {
+    if (!this.presenter) listener();
+    else this.presenter.onDrain(listener);
   }
 
   /** Moves the stage into `host`; the returned function parks it again. */
@@ -169,8 +224,9 @@ export class ViewHost {
     };
     const loading = Promise.all([import('../wasm/view/pipeline_view.js'), compileView(download.signal, report)]);
     loading.catch(() => undefined);
-    // The adapter Bevy will pick too (it asks for high performance).
-    const adapter = await gpu.requestAdapter({ powerPreference: 'high-performance' }).catch(() => null);
+    // The adapter Bevy will pick too (it is told the same preference).
+    const powerPreference = gpuPowerPreference();
+    const adapter = await gpu.requestAdapter({ powerPreference }).catch(() => null);
     if (!adapter) {
       download.abort();
       this.onStatus({
@@ -182,8 +238,9 @@ export class ViewHost {
 
     if (wantsReadback(adapter)) {
       Object.assign(this.screen.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', pointerEvents: 'none' });
-      this.canvas.after(this.screen);
-      presentByReadback(this.canvas, this.screen);
+      this.sizer.after(this.screen);
+      this.presenter = presentByReadback(this.canvas, this.screen);
+      preferRgba(gpu);
     }
 
     window.addEventListener(panicEvent, (event) => {
@@ -195,7 +252,8 @@ export class ViewHost {
       const [module, compiled] = await loading;
       report({ stage: 'gpu', loaded: 0, total: null });
       await module.default(compiled && { module_or_path: compiled });
-      module.run(`#${this.canvas.id}`, (bytes: Uint8Array) => this.onEvent(bytes));
+      module.run(`#${this.canvas.id}`, (bytes: Uint8Array) => this.onEvent(bytes), powerPreference === 'low-power');
+      module.render_scale(this.scale);
       this.module = module;
     } catch (error) {
       this.onStatus({ status: 'failed', message: `The 3D view could not start: ${String(error)}` });
@@ -203,13 +261,15 @@ export class ViewHost {
     }
     for (const command of this.pendingCommands.values()) this.module.command(command);
     this.pendingCommands.clear();
-    if (this.pendingFrame) this.module.frame(this.pendingFrame);
-    this.pendingFrame = null;
+    if (this.pendingFrame && this.visible) {
+      this.module.frame(this.pendingFrame);
+      this.pendingFrame = null;
+    }
   }
 
-  /** Shows a `ScriptResponse` holding a `Frame`. */
+  /** Shows a `ScriptResponse` holding a `Frame`; while the stage is hidden only the newest is kept for later. */
   frame(bytes: Uint8Array) {
-    if (this.module) this.module.frame(bytes);
+    if (this.module && this.visible) this.module.frame(bytes);
     else this.pendingFrame = bytes;
   }
 

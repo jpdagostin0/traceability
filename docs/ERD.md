@@ -398,10 +398,24 @@ test`) there is no renderer: text measures by an estimate and draws nothing.
 wasm-bindgen surface:
 
 ```ts
-function run(canvas: string, onEvent: (event: Uint8Array) => void): void;
+function run(canvas: string, onEvent: (event: Uint8Array) => void, lowPower: boolean): void;
 function frame(response: Uint8Array): void;  // ScriptResponse holding a Frame
 function command(command: Uint8Array): void; // ViewCommand
+function render_scale(scale: number): void;  // canvas pixels / host device pixels (<= 1)
 ```
+
+GPU use (`web/src/engine/gpu.ts`): the view and the narration voice ask for
+the `low-power` adapter (the integrated GPU on hybrid laptops; `?gpu=high-performance`
+or localStorage `traceability.gpu` switch). The view renders at most 1.5
+device pixels per CSS pixel and 3 Mpx (`?dpr=<n>` overrides): `ViewHost`
+puts the canvas in a box shrunk by that scale and CSS-scaled back up, and
+the view scales mouse orbit/pan sensitivity by it. Playback asks for at most
+60 frames a second, 30 on battery (`?fps=<n>`). A frame showing the same
+picture as the one before (same meshes, view options and keyframed camera)
+does not wake the view. With readback presentation, a frame is not sent
+while the one rendered before still waits for its copy (`Presenter.backlogged`),
+and frames for a stage that is off screen or in a hidden tab wait until it
+shows again.
 
 - `SetCamera` moves the interactive camera, at once or, with `smooth`,
   easing there the short way round (keyboard moves); the view answers every settled
