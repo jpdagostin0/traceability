@@ -1,5 +1,7 @@
--- Goals: goal 1, the formal definition of derivatives, gives way to goal 2,
--- the epsilon-delta definition of a limit.
+-- GoalsListed's highlights: the list of the three goals comes back with
+-- goal 1, the formal definition of a derivative, in yellow, which passes to
+-- goal 2, the epsilon-delta definition of limits. (The video uses this
+-- part of GoalsListed here; the Goals cards appear in part 03's preview.)
 --
 -- Adapted from 3Blue1Brown's "Limits, L'Hopital's rule, and epsilon delta
 -- definitions" (_2017/eoc/chapter7.py of github.com/3b1b/videos).
@@ -9,21 +11,20 @@ local m = require 'manim'
 return function(scene)
   scene:section('Goal 2: what approach means', { source = 293 })
   scene:clear()
-  local goals = {}
+  local goals = m.VGroup()
   for d, s in ipairs({
-    'Formal definition of derivatives',
-    '$(\\epsilon, \\delta)$ definition of a limit',
+    'Formal definition of a derivative',
+    '$(\\epsilon, \\delta)$ definition of limits',
     "L'H$\\hat{\\text{o}}$pital's rule",
   }) do
-    local goal = m.TexText(string.format('Goal %d:', d), s, { arg_separator = ' ' })
-    goal:scale(1.3)
-    goal:shift(m.DOWN * 3):to_edge(m.LEFT)
-    goals[d] = goal
+    goals:add(m.TexText(string.format('Goal %d: %s', d, s)))
   end
-  -- The video shows the first two goals; the third is the subject of part 17.
-  local curr_goal = goals[1]
-  scene:play(m.FadeIn(curr_goal))
-  scene:wait(2)
-  scene:play(m.Transform(curr_goal, goals[2]))
-  scene:wait(2)
+  goals:arrange(m.DOWN, m.LARGE_BUFF, { aligned_edge = m.LEFT })
+  goals[1]:set_color(m.YELLOW)
+
+  scene:wait(1.5)
+  scene:play(m.FadeIn(goals, { run_time = 0.5 }))
+  scene:wait()
+  scene:play(goals[2]:animate():set_color(m.YELLOW), goals[1]:animate():set_color(m.WHITE))
+  scene:wait(3)
 end

@@ -12,13 +12,14 @@ return function(scene)
   scene:clear()
   local staging = m.TeacherStudents(scene)
   scene:add(staging:get_pi_creatures())
-  local deriv = m.Tex('{d(e^x)', '\\over \\,', 'dx}', '(', 'x', ')', '=',
-    '\\lim', '_{h', '\\to 0}', '{e^{', 'x', '+', 'h}', '-', 'e^', 'x', '\\over \\,', 'h}')
+  -- The video was rendered with sine where the source now has e^x.
+  local deriv = m.Tex('{d(\\sin)', '\\over \\,', 'dx}', '(', 'x', ')', '=',
+    '\\lim', '_{h', '\\to 0}', '{\\sin(', 'x', '+', 'h', ')', '-', '\\sin(', 'x', ')', '\\over \\,', 'h}')
   deriv:to_edge(m.UP)
   deriv:set_color_by_tex('x', m.RED)
   deriv:set_color_by_tex('dx', m.GREEN)
   deriv:set_color_by_tex('h', m.GREEN)
-  deriv:set_color_by_tex('e^', m.YELLOW)
+  deriv:set_color_by_tex('sin', m.YELLOW)
 
   local anims = { m.Write(deriv) }
   for _, pi in ipairs(staging:get_pi_creatures():get_family()) do
@@ -28,9 +29,12 @@ return function(scene)
   scene:wait()
   staging:student_says("Use L'H$\\hat{\\text{o}}$pital's rule!", { target_mode = 'hooray' })
   scene:wait()
-  local answer = m.Tex('\\text{That requires knowing }', '{d(e^x)', '\\over \\,', 'dx}')
-  answer:set_color_by_tex('e^', m.YELLOW)
+  local answer = m.Tex('\\text{That requires knowing }', '{d(\\sin)', '\\over \\,', 'dx}')
+  answer:set_color_by_tex('sin', m.YELLOW)
   answer:set_color_by_tex('dx', m.GREEN)
+  -- manim fitted the content to a 2.5-high bubble, which stays clear of
+  -- the formula above.
+  answer:scale(0.8)
   staging:teacher_says(answer, { target_mode = 'hesitant' })
   staging:play_student_changes({ 'confused', 'confused', 'confused' })
   scene:wait(3)

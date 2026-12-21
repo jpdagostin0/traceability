@@ -66,7 +66,7 @@ return function(scene)
   local a_dot = m.Dot(G.c2p(s, a, 0))
   local a_label = m.Tex('x = a')
   a_label:next_to(a_dot, m.UP, m.LARGE_BUFF)
-  local a_arrow = m.Arrow(a_label:get_bottom(), a_dot:get_center(), { buff = m.SMALL_BUFF })
+  local a_arrow = m.Arrow(a_label:get_bottom(), a_dot:get_center(), { buff = m.SMALL_BUFF, color = m.YELLOW_C })
   m.VGroup(a_dot, a_label, a_arrow):set_color(s.x_color)
 
   scene:play(m.Create(f_graph), m.Write(f_label))
@@ -143,15 +143,22 @@ return function(scene)
   scene:wait()
   scene:play(m.FadeOut(circles), dxs:animate():fade(0.75))
   scene:wait(2)
-  -- transition_to_alt_config(dx = dx / 10)
+  -- transition_to_alt_config(dx = dx / 10), which returns to the original
+  -- configuration afterwards (as the video shows).
   local new = { nudges(s, s.dx / 10, f_graph, g_graph) }
-  local anims = {}
-  for i, mob in ipairs({ dx_arrow, dx_label, df_arrow, dg_arrow, df_label, dg_label }) do
+  local mobs = { dx_arrow, dx_label, df_arrow, dg_arrow, df_label, dg_label }
+  local anims, saved = {}, {}
+  for i, mob in ipairs(mobs) do
     anims[#anims + 1] = m.Transform(mob, new[i])
+    saved[i] = mob:copy()
   end
   anims[#anims + 1] = { run_time = 2 }
   scene:play(unpack(anims))
   scene:wait()
+  local back = {}
+  for i, mob in ipairs(mobs) do back[i] = m.Transform(mob, saved[i]) end
+  back[#back + 1] = { run_time = 2 }
+  scene:play(unpack(back))
 
   -- show_example
   scene:section('Example: sin(x) / x', { source = 955 })

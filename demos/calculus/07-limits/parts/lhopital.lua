@@ -388,8 +388,13 @@ function L.second_half(scene, s)
   scene:wait()
 
   -- Shrink dx (ReconfigurableScene's transition to dx / 10): the nudges
-  -- and their labels shrink with it.
+  -- and their labels shrink with it, then return (its default
+  -- return_to_original_configuration, as the video shows).
   scene:section('Smaller and smaller dx', { source = 835 })
+  local originals = {}
+  for i, mob in ipairs({ dx_arrow, d_sine_arrow, d_parabola_arrow, dx_label, neg_pi_dx, two_x_dx }) do
+    originals[i] = { mob, mob:copy() }
+  end
   local small = L.nudge_arrows(s, 1, s.dx / 10, { sine_graph, parabola })
   local shrink = math.min(0.75 / z, 1.5 * s.dx / 10) / zs
   local anims = {
@@ -403,6 +408,10 @@ function L.second_half(scene, s)
   anims[#anims + 1] = { run_time = 2 }
   scene:play(unpack(anims))
   scene:wait()
+  local back = {}
+  for i, pair in ipairs(originals) do back[i] = m.Transform(pair[1], pair[2]) end
+  back[#back + 1] = { run_time = 2 }
+  scene:play(unpack(back))
   scene:play(m.Transform(approx, equals))
   scene:play(m.Indicate(approx))
   scene:wait()
