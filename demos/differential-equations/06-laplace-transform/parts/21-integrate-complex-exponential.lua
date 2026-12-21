@@ -363,11 +363,17 @@ return function(scene)
   local extended = m.get_complex_graph(s_plane:copy():move_to(s_center), function(a, b) return L.cdiv(1, 0, a, b) end,
     { resolution = { 81, 81 }, max_height = cap, mesh_resolution = { 21, 21 } })
   scene:section('The plot of 1/s', { source = 1209 })
-  L.reorient(scene, -17, 62, { 3.29, -1.4, 3.75 }, 13.87, 5, { m.FadeOut(colored), m.FadeIn(extended), m.FadeOut(erect) })
+  -- A student asks about s = 0 (the video's overlay).
+  local randy = m.Randolph({ height = 1.6 }):move_to(m.vec(1.4, -2.3, 0))
+  local bubble = randy:get_bubble('$s = 0$?', {})
+  local asker = m.VGroup(randy, bubble.shape, bubble.content):fix_in_frame()
+  L.reorient(scene, -17, 62, { 3.29, -1.4, 3.75 }, 13.87, 5, { m.FadeOut(colored), m.FadeIn(extended), m.FadeOut(erect),
+    m.FadeIn(asker, { rate_func = function(t) return m.smooth(math.min(1, 5 * t)) end }) })
   scene:section('The integral diverges on the left', { source = 1217 })
   local red = m.Rectangle({ width = 3, height = 6, fill_color = m.RED, fill_opacity = 0.5, stroke_width = 0 })
   red:move_to(s_center + m.vec(-1.5, 0, 0)):shift(0.01 * m.OUT)
-  L.reorient(scene, -36, 79, { 4.71, 0.4, 1.86 }, 15.36, 3, { m.FadeIn(red) })
+  L.reorient(scene, -36, 79, { 4.71, 0.4, 1.86 }, 15.36, 3, { m.FadeIn(red),
+    m.FadeOut(asker, { rate_func = function(t) return m.smooth(math.min(1, 3 * t)) end }) })
   scene:wait(3)
   ctx.complex = { scene_mobjects = scene.mobjects, ct = ct, red = red, extended = extended, eq = eq }
 

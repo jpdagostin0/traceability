@@ -18,8 +18,8 @@ return function(scene)
 
   -- WriteLaplace.
   scene:section('The Laplace transform', { source = 12 })
-  local title = m.Text('Laplace Transform', { font_size = 72 }):to_edge(m.UP):add_background_rectangle()
-  title:fix_in_frame()
-  scene:play(m.Write(title))
+  -- The video frames the machine in a screen on a grey card, its title above.
+  local card = require('parts.opening').card_over_3d('Laplace Transform')
+  scene:play(m.FadeIn(card))
   scene:wait(4)
 end

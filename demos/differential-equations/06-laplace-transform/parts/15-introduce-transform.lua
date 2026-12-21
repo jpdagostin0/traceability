@@ -20,8 +20,28 @@ return function(scene)
   randy:next_to(m.VGroup(laplace_word, transform_word), m.DR)
   randy:shift_onto_screen()
   local q_marks = m.Tex('???', { font_size = 72, color = m.YELLOW }):next_to(rect, m.UP)
-  scene:add(laplace_word, transform_word)
-  scene:wait(8)
+  -- The video recalls the machine first (x(t), the equation, the box, the
+  -- exponential pieces), then names it.
+  local mach = L.machine()
+  local fancy_L = m.Tex('\\mathcal{L}', { font_size = 120 }):move_to(mach)
+  local x_in = L.tex('x({t})', { font_size = 60 })
+  local ode = L.tex("m x''({t}) + \\mu x'({t}) + k x({t}) = F_0 \\cos({w}{t})", { font_size = 40 })
+  local y, a = L.hex(m.YELLOW), L.hex(m.GREY_A)
+  local texs = { 'x({t}) =' }
+  for n = 1, 4 do
+    if n > 1 then texs[#texs + 1] = '+' end
+    texs[#texs + 1] = '\\textcolor{' .. a .. '}{c_' .. n .. '}'
+    texs[#texs + 1] = 'e^{\\textcolor{' .. y .. '}{s_' .. n .. '} {t}}'
+  end
+  local out = L.row(texs, { font_size = 48 })
+  local recall = m.VGroup(x_in, ode, m.VGroup(mach, fancy_L), out):arrange(m.DOWN, 0.35)
+  recall:set_height(7)
+  x_in:set_opacity(0.5)
+  ode:set_opacity(0.5)
+  scene:add(recall)
+  scene:wait(4)
+  scene:play(m.FadeOut(recall), m.FadeIn(m.VGroup(laplace_word, transform_word)))
+  scene:wait(3)
   scene:section('A funny word', { source = 353 })
   scene:play(m.FadeIn(randy), randy:animate():look_at(transform_word), m.Create(rect),
     laplace_word:animate():set_opacity(0.5), m.FadeIn(q_marks, { shift = 0.5 * m.UP }))

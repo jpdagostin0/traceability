@@ -49,7 +49,23 @@ return function(scene)
   scene:play(m.ReplacementTransform(int_rect, body_rect), arrow:animate():rotate(math.pi):next_to(body_rect, m.UP),
     morty:animate():look_at(plane))
   scene:add(path)
-  scene:play(m.FadeIn(plane), m.ChangeValue(T, 20, { rate_func = m.linear }), { run_time = 10 })
+  scene:play(m.FadeIn(plane), m.ChangeValue(T, 10, { rate_func = m.linear }), { run_time = 5 })
+  -- "Where we're going": the video cuts to the finished machine on a grey
+  -- card for a moment, then comes back.
+  local saved = {}
+  for i, mob in ipairs(scene.mobjects) do saved[i] = mob end
+  scene:clear()
+  local B = require 'parts.breakdown'
+  local st = B.core({ F = L.COS, func_tex = '\\cos({t})', s0 = { 0.2, 1 }, places = 2, t_max = 60 })
+  B.add(scene, st)
+  L.reorient(scene, 28, 69, { -0.42, 0.29, 1.36 }, 7.45)
+  local card = require('parts.opening').card_over_3d("Where we're going")
+  scene:add(card)
+  L.reorient(scene, -38, 81, { -0.24, 0.38, 1.05 }, 8.77, 11, { st.ct.to(0.02, -1, { run_time = 11 }) })
+  scene:clear()
+  L.flat(scene)
+  for _, mob in ipairs(saved) do scene:add(mob) end
+  scene:play(m.ChangeValue(T, 20, { rate_func = m.linear }), { run_time = 3 })
   scene:section('Start easy', { source = 675 })
   scene:remove(path)
   scene:play(m.FadeOut(body_rect), m.FadeOut(arrow), m.FadeOut(plane), lt_def:animate():move_to(2 * m.UP),
