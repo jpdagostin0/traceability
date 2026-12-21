@@ -13,7 +13,7 @@ local R = {}
 --- Sets up the axes and a box (`body`) carrying the basis vectors.
 function R.setup(scene)
   scene:clear()
-  S.three_d_camera(scene, { zoom = 1.6 })
+  S.three_d_camera(scene, { zoom = 0.9 })
   local axes = S.axes()
   local box = m.Prism({ dimensions = { 1.6, 1, 0.6 }, fill_color = m.BLUE_E, fill_opacity = 0.35,
     stroke_color = m.WHITE, stroke_width = 1 })

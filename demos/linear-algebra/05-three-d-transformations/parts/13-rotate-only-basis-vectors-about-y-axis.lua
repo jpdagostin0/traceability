@@ -18,7 +18,7 @@ end
 return function(scene, ctx)
   scene:section('Following the basis vectors', { source = 144 })
   scene:clear()
-  S.three_d_camera(scene, { zoom = 1.8 })
+  S.three_d_camera(scene, { zoom = 0.9 })
   local axes = S.axes()
   local basis = S.basis()
   local labels = S.basis_labels()
