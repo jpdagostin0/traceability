@@ -19,7 +19,7 @@ return function(scene)
 
   scene:section('s stays at pi', { source = 161 })
   local s_fixed = S.note(s('s') .. ' = ' .. s('\\pi'), '\\ \\text{(constant)}')
-  s_fixed:to_corner(m.UR, 0.4)
+  s_fixed:to_corner(m.DR, 0.4):shift(m.UP * 0.7)
   scene:play(m.Write(s_fixed))
   scene:wait(1.5)
 
@@ -30,14 +30,14 @@ return function(scene)
   scene:wait(2)
 
   -- Rebuild the column for F(t, pi), row by row as on the board.
-  local lhs = '\\vec F(' .. t() .. ', ' .. s('\\pi') .. ')'
+  local lhs = 'f(' .. t() .. ', ' .. s('\\pi') .. ')'
   local rows = {
     '3\\cos ' .. t() .. ' + \\cos ' .. t() .. '\\cdot(' .. v('-1') .. ')',
     '3\\sin ' .. t() .. ' + \\sin ' .. t() .. '\\cdot(' .. v('-1') .. ')',
     v('0'),
   }
   local function column(entries)
-    return S.under(S.column(lhs, entries, { scale = 0.67 }), st.formula)
+    return S.under(S.column(lhs, entries, { scale = 0.8 }), st.formula)
   end
 
   scene:section('Keep the values of s', { source = 180 })
@@ -68,13 +68,13 @@ return function(scene)
   local tt = m.ValueTracker(0)
   local circle = S.t_curve(math.pi)
   local mover = m.always_redraw(function()
-    return m.Dot(S.F(tt:get_value(), math.pi), { color = m.YELLOW, radius = 0.1 })
+    return m.Dot(S.F(tt:get_value(), math.pi), { color = m.BLUE_A, radius = 0.2 })
   end)
   scene:remove(st.dot)
   scene:add(mover)
   scene:play(m.Create(circle), m.ChangeValue(tt, 2 * math.pi), { run_time = 4, rate_func = m.linear })
   local radius = m.Line({ 0, 0, 0 }, { 0, 2, 0 }, { color = m.WHITE, stroke_width = 3 })
-  local radius_label = m.Tex('2', { font_size = 48 }):move_to({ -0.35, 1, 0.3 })
+  local radius_label = m.Tex('2', { font_size = 48, color = m.YELLOW }):move_to({ -0.6, 1, 0.5 })
   scene:play(m.Create(radius), m.FadeIn(radius_label))
   scene:wait(5.5)
   scene:play(m.Flash(S.F(0, math.pi), { color = m.YELLOW }))
