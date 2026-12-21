@@ -15,7 +15,7 @@ local C = {}
 C.ctx = {}
 
 C.U_COLOR = m.ORANGE
-C.V_COLOR = m.YELLOW
+C.V_COLOR = m.ORANGE -- the video renders v orange (chapter8.py had YELLOW)
 C.W_COLOR = m.MAROON_B
 C.P_COLOR = m.RED
 

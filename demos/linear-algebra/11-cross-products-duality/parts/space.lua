@@ -2,7 +2,7 @@
 -- ThreeDMovingVariableVector, ThreeDDotProductProjection, ... are empty
 -- classes in the source: the video shows footage rendered elsewhere). Drawn
 -- here in the 2D scene by projecting a slowly turning 3D camera view by
--- hand: the xy plane's grid, the fixed vectors v and w with their
+-- hand: yellow axes, the fixed vectors v and w with their
 -- parallelogram, a variable vector u = (x, y, z) with the parallelepiped
 -- on u, v, w, and the dual vector p = v x w with the projection of u onto
 -- its line.
@@ -99,12 +99,21 @@ function Space:build()
   local n = mul(P, 1 / plen)
 
   if s.grid > 0.01 then
-    for k = -4, 4 do
-      local c = k == 0 and m.GREY_B or m.BLUE_D
-      g:add(m.Line(self:project({ k, -4, 0 }), self:project({ k, 4, 0 }), { color = c, stroke_width = 1.2, stroke_opacity = 0.6 * s.grid }))
-      g:add(m.Line(self:project({ -4, k, 0 }), self:project({ 4, k, 0 }), { color = c, stroke_width = 1.2, stroke_opacity = 0.6 * s.grid }))
+    -- The video's renders: yellow axes with unit ticks, no floor grid.
+    local axis_style = { color = m.YELLOW, stroke_width = 1.5, stroke_opacity = s.grid }
+    for _, ax in ipairs({ { { -4, 0, 0 }, { 4, 0, 0 } }, { { 0, -4, 0 }, { 0, 4, 0 } }, { { 0, 0, -2.5 }, { 0, 0, 3.5 } } }) do
+      g:add(m.Line(self:project(ax[1]), self:project(ax[2]), axis_style))
+      local d = sub(ax[2], ax[1])
+      local len = sqrt(dot(d, d))
+      local dir = mul(d, 1 / len)
+      local side = math.abs(dir[3]) > 0.5 and { 0.08, 0, 0 } or { 0, 0, 0.08 }
+      for k = math.ceil(-len), math.floor(len) do
+        local c = mul(dir, k)
+        if k ~= 0 and dot(sub(c, ax[1]), dir) > 0 and dot(sub(ax[2], c), dir) > 0 then
+          g:add(m.Line(self:project(sub(c, side)), self:project(add(c, side)), axis_style))
+        end
+      end
     end
-    g:add(m.Line(self:project({ 0, 0, -2.5 }), self:project({ 0, 0, 3.5 }), { color = m.GREY_B, stroke_width = 1.2, stroke_opacity = 0.6 * s.grid }))
   end
   if s.line > 0.01 then
     g:add(m.DashedLine(self:project(mul(n, -3)), self:project(mul(n, 4.2)), { color = m.WHITE, stroke_width = 2, stroke_opacity = s.line }))
@@ -116,7 +125,7 @@ function Space:build()
   end
   if s.box > 0.01 then
     local det = dot(u, P)
-    local color = det >= 0 and m.YELLOW_E or m.RED_E
+    local color = det >= 0 and m.BLUE_C or m.RED_E
     local corners = {
       { O, V, add(V, W), W }, { u, add(u, V), add(add(u, V), W), add(u, W) },
       { O, V, add(u, V), u }, { W, add(V, W), add(add(u, V), W), add(u, W) },
