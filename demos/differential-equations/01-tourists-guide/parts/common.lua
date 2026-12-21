@@ -72,9 +72,17 @@ end
 
 --- get_heart_var_deriv(i): d(heart_i)/dt.
 function C.get_heart_var_deriv(index)
-  local heart = C.get_heart_var(index)
-  local frac = m.Tex('{d \\phantom{MM} \\over dt}'):scale(2)
-  heart:move_to(frac):shift(m.UP * 0.3 + m.RIGHT * 0.2)
+  -- d and a heart as tall as it over dt, the bar as wide as d and the heart
+  -- (the video's d<heart>/dt).
+  local heart = C.get_heart_var(index):scale(1.6)
+  local d = m.Tex('d'):scale(2)
+  local num = m.VGroup(d, heart):arrange(m.RIGHT, 0.06)
+  heart:align_to(d, m.DOWN)
+  local bar = m.Line(m.LEFT, m.RIGHT, { stroke_width = 3 })
+  bar:set_width(num:get_width() + 0.1)
+  local dt = m.Tex('dt'):scale(2)
+  m.VGroup(num, bar, dt):arrange(m.DOWN, 0.12)
+  local frac = m.VGroup(d, bar, dt)
   local g = m.VGroup(frac, heart)
   g.heart = heart
   return g

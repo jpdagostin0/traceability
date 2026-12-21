@@ -27,9 +27,37 @@ return function(scene)
   local pendulum = m.Pendulum({ top_point = m.ORIGIN, initial_theta = 150 * DEG, damping = 0.5 })
   scene:add(ode, pendulum)
   pendulum:start_swinging(scene)
-  scene:wait(8)
+  scene:wait(5.5)
+
+  -- ComingUp (wordy_scenes.py): a GREY_E card with a framed screen, which
+  -- the video fills with the phase-space flow of later on (a still of the
+  -- pendulum's field here).
+  local card = m.VGroup(C.grey_background())
+  local title = m.TexText('Coming up'):scale(1.5):to_edge(m.UP)
+  local screen = m.Screen({ height = 6, color = m.BLUE_D, content = function()
+    local field = m.VectorField(C.pendulum_field(0.3, 9.8, 3), { x_min = -7, x_max = 7, y_min = -4, y_max = 4,
+      delta_x = 0.5, delta_y = 0.5, max_magnitude = 4 })
+    local g = m.VGroup(field, m.Line(m.vec(-7, 0, 0), m.vec(7, 0, 0), { stroke_width = 2 }),
+      m.Line(m.vec(0, -4, 0), m.vec(0, 4, 0), { stroke_width = 2 }))
+    g:set_width(7, true):set_height(4, true)
+    -- The pendulum's own panel in the lower left corner, as in the clip.
+    local panel = m.Rectangle({ width = 1.8, height = 1.8, stroke_color = m.WHITE, stroke_width = 2,
+      fill_color = m.GREY_E, fill_opacity = 1 })
+    panel:move_to(g:get_corner(m.DL) + m.vec(0.95, 0.95, 0))
+    local top = panel:get_center() + m.vec(0, 0.2, 0)
+    local bob = top + m.vec(0.7 * math.sin(2.2), -0.7 * math.cos(2.2), 0)
+    g:add(panel, m.DashedLine(top, top + m.DOWN * 0.8, { stroke_width = 1 }), m.Line(top, bob, { stroke_width = 2 }),
+      m.Dot(bob, { radius = 0.08, color = m.GREY_B }))
+    return g
+  end })
+  screen:next_to(title, m.DOWN)
+  card:add(title, screen)
+  card:set_z_index(500)
+  scene:add(card)
+  scene:wait(2.5)
 
   scene:section('Sine in the equation', { source = 546 })
+  scene:remove(card)
   pendulum:end_swinging(scene)
   local solution = m.Tex(C.THETA .. '(t) = \\theta_0 \\cos\\left(\\sqrt{\\,' .. C.L .. ' / ' .. C.G ..
     '} \\cdot t\\right)')
