@@ -322,7 +322,8 @@ function D.expand_dot_product(scene)
     scene:wait(0.5)
     local anims = {}
     for q, c in ipairs(row.copies) do
-      row.targets[q]:set_color(m.YELLOW)
+      -- MoveToTarget to the copy made before the yellow flash: the entries
+      -- land in their own colours again (as in the video).
       anims[#anims + 1] = m.ReplacementTransform(c, row.targets[q])
       anims[#anims + 1] = m.Write(row.syms[q])
     end
@@ -383,7 +384,7 @@ function D.ask_question(scene)
   local S = D.state
   local everything = S.everything
   local p_tex = '$' .. C.vect_tex('p') .. '$'
-  local question = m.TexText('What vector', p_tex, 'has the property that', { arg_separator = ' ' })
+  local question = m.TexText('What vector', p_tex, 'has \\\\ the property that', { arg_separator = ' ' })
   question:to_edge(m.UP)
   question:set_color(m.YELLOW)
   question[2]:set_color(C.P_COLOR)

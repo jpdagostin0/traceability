@@ -10,8 +10,8 @@ local Space = require 'parts.space'
 
 return function(scene)
   scene:section('A parallelepiped', { source = 278 })
-  C.cutaway(scene, function()
-    local view = Space.new(scene)
+  C.beside(scene, function()
+    local view = Space.new(scene, { center = C.RIGHT_HALF, scale = 1 })
     view:play({ uvec = 1 }, 1)
     view:play({ box = 1 }, 2)
     view:wait(4)
