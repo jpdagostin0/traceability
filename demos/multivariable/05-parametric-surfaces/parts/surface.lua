@@ -91,7 +91,7 @@ end
 S.PANEL_X = -3.3 -- where the 3D origin sits on screen
 S.DIVIDER_X = -1.55
 S.FORMULA_AT = { 1.75, 3.4, 0 }
-S.GRAPH_VIEW = { phi = 72 * m.DEGREES, theta = -62 * m.DEGREES, zoom = 0.42, focus = { 0, 0, 0 } }
+S.GRAPH_VIEW = { phi = 72 * m.DEGREES, theta = -62 * m.DEGREES, zoom = 0.38, focus = { 0, 0, 0 } }
 -- The 2D (top-down) view.
 S.FLAT_VIEW = { phi = 0, theta = -90 * m.DEGREES, zoom = 1, focus = { 0, 0, 0 } }
 
