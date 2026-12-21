@@ -12,7 +12,8 @@
 -- (m.AnimatedStreamLines), as the original's AnimatedStreamLines do.
 local m = require 'manim'
 
-local scene = m.Scene({ title = 'Divergence and curl', fit = 'contain' })
+-- A ZoomedScene only for the insets of parts/maxwell.lua (`X.inset`).
+local scene = m.ZoomedScene({ title = 'Divergence and curl', fit = 'contain' })
 local ctx = {}
 
 for _, part in ipairs({

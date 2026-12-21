@@ -32,7 +32,12 @@ return function(scene, ctx)
   local rho_label = m.TexText('Charge density')
   rho_label:set_color(m.RED)
   rho_label:next_to(sub_rect, m.RIGHT)
-  scene:play(m.ReplacementTransform(rect, sub_rect), m.FadeOut(gauss_law), m.FadeIn(rho_label))
+  -- rho.match_color(sub_rect): the charge density turns red for good.
+  local red = m.Tex(X.colored('\\text{div} \\, \\textbf{E} = {\\textcolor{' .. string.format('#%06X', m.RED)
+    .. '}{\\rho} \\over \\varepsilon_0}'))
+  red:move_to(equation)
+  scene:play(m.ReplacementTransform(rect, sub_rect), m.FadeOut(gauss_law), m.FadeIn(rho_label),
+    m.Transform(equation, red))
   scene:wait()
   local shift = m.vec(-m.FRAME_WIDTH / 2 + m.MED_LARGE_BUFF - equations:get_left()[1], 0, 0)
   scene:play(equations:animate():shift(shift), m.FadeOut(rho_label, { shift = shift }),

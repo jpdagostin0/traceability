@@ -42,9 +42,12 @@ return function(scene)
   local colors = { m.BLUE, m.YELLOW }
   local lhs_groups, rhs_groups = {}, {}
   for i, op in ipairs({ '\\cdot', '\\times' }) do
-    local nabla = m.Tex('\\begin{bmatrix} \\partial / \\partial x \\\\ \\partial / \\partial y \\end{bmatrix}')
-    local F = m.Tex('\\begin{bmatrix} \\textbf{F}_x \\\\ \\textbf{F}_y \\end{bmatrix}')
-    nabla:set_color(colors[i])
+    -- Matrix([[\partial \over \partial x], ...], v_buff=1.5) and the F column
+    -- (v_buff 1.2) matched in height; only the nabla's brackets are coloured.
+    local nabla = m.Matrix({ { '\\partial \\over \\partial x' }, { '\\partial \\over \\partial y' } }, { v_buff = 1.5 })
+    local F = m.Matrix({ { '\\textbf{F}_x' }, { '\\textbf{F}_y' } }, { v_buff = 1.2 })
+    nabla:match_height(F)
+    nabla:get_brackets():set_color(colors[i])
     local lhs = m.VGroup(nabla, m.Tex(op):scale(1.5):set_color(colors[i]), F, m.Tex('='))
     lhs:arrange(m.RIGHT, m.MED_SMALL_BUFF)
     lhs_groups[i] = lhs

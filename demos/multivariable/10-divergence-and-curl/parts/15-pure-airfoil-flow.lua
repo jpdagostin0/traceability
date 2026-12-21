@@ -15,7 +15,7 @@ local function modify(x, y, z)
   return w[1], w[2], z
 end
 
-return function(scene)
+return function(scene, ctx)
   scene:section('Flow around a wing', { source = 262 })
   scene:clear()
   local field = m.VectorField(D.airfoil_flow_vector_field, { delta_y = 0.33 })
@@ -40,5 +40,6 @@ return function(scene)
   local wing = m.Circle({ radius = 1, stroke_color = m.YELLOW, fill_color = m.BLACK, fill_opacity = 1 })
   wing:apply_points(modify)
   scene:add_foreground_mobjects(wing)
+  if ctx.div_zero then scene:add_foreground_mobjects(ctx.div_zero[1], ctx.div_zero[2]) end
   scene:wait(5)
 end
