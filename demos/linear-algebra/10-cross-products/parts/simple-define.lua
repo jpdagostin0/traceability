@@ -51,16 +51,17 @@ function S.write_area_words(st)
   local times = m.Tex('\\times')
   local v_target, w_target = v.label:copy(), w.label:copy()
   local cross = m.VGroup(v_target, times, w_target)
-  cross:arrange(m.RIGHT, nil, { aligned_edge = m.DOWN })
+  -- 2016 TeX boxes sat tight: v x w close together, the equals sign spaced.
+  cross:arrange(m.RIGHT, 0.08, { aligned_edge = m.DOWN })
   cross:scale(1.5)
   cross:shift(m.UP * 2.5):to_edge(m.LEFT)
   local cross_rect = m.BackgroundRectangle(cross)
   local equals = m.Tex('=')
   equals:add_background_rectangle()
-  equals:next_to(cross, m.RIGHT, m.MED_SMALL_BUFF / 2)
+  equals:next_to(cross, m.RIGHT, m.MED_SMALL_BUFF)
   local words = m.TexText('Area of parallelogram')
   words:add_background_rectangle()
-  words:next_to(equals, m.RIGHT, m.MED_SMALL_BUFF / 2)
+  words:next_to(equals, m.RIGHT, m.MED_SMALL_BUFF)
   local arrow = m.Arrow(words:get_bottom(), st.square:get_center(), { color = m.WHITE })
 
   scene:play(m.FadeIn(cross_rect), m.Write(times),
@@ -135,7 +136,7 @@ end
 function S.swap_v_and_w(st)
   local scene, v, w, square = st.scene, st.v, st.w, st.square
   local new_cross = st.cross:copy()
-  new_cross:arrange(m.LEFT, nil, { aligned_edge = m.DOWN })
+  new_cross:arrange(m.LEFT, 0.08, { aligned_edge = m.DOWN })
   new_cross:move_to(st.area_words, m.LEFT)
   local new_rect = m.BackgroundRectangle(new_cross)
   scene:play(m.FadeOut(st.area_words), m.FadeIn(new_rect),
