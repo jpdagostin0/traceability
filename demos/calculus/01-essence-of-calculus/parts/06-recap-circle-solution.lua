@@ -135,7 +135,7 @@ return function(scene)
 
   -- show_riemann_sum
   scene:section('Rectangles under 2 pi r', { source = 472 })
-  local graph = axes:get_graph(function(r) return 2 * math.pi * r end)
+  local graph = axes:get_graph(function(r) return 2 * math.pi * r end, { color = m.BLUE })
   local graph_label = axes:get_graph_label(graph, '2\\pi r', { x_val = 2.5, direction = m.UL })
   local rects = axes:get_riemann_rectangles(graph, { x_min = 0, x_max = 3, dx = dR })
   scene:play(m.Write(axes.y_axis, { run_time = 2 }), m.FadeOut(approximations), m.FadeOut(area_label),

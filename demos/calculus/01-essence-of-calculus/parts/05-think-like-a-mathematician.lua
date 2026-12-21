@@ -4,6 +4,7 @@
 -- Adapted from 3Blue1Brown's "The essence of calculus" (_2017/eoc/chapter1.py
 -- of github.com/3b1b/videos). CC BY-NC-SA 4.0, see demos/LICENSE.
 local m = require 'manim'
+local T = require 'parts.thumbs'
 
 return function(scene)
   scene:section('Think like a mathematician', { source = 402 })
@@ -19,7 +20,9 @@ return function(scene)
   scene:wait(2)
   staging:teacher_says('But why did \\\\ that work?')
   staging:play_student_changes({ 'pondering', 'pondering', 'pondering' })
-  scene:play(m.FadeOut(pi_R_squared))
+  -- The video cuts in a screen of the unwrapped circle where they look.
+  local screen = m.Screen({ height = 3.2, content = T.circle_graph }):to_corner(m.UL, m.MED_SMALL_BUFF)
+  scene:play(m.FadeOut(pi_R_squared), m.FadeIn(screen))
   staging:look_at(m.UP * 2 + m.LEFT * 4)
   scene:wait(5)
 end

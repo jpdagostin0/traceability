@@ -13,7 +13,7 @@ local m = require 'manim'
 local scene = m.Scene({ title = 'The essence of calculus' })
 
 for _, part in ipairs({
-  '00-opening-quote', '01-introduction', '02-introduce-circle', '03-approximate-one-ring',
+  '00-opening-quote', '01-introduction', '01b-preview-frame', '02-introduce-circle', '03-approximate-one-ring',
   '04-graph-rectangles', '05-think-like-a-mathematician', '06-recap-circle-solution',
   '07-example-integral-problems', '08-mathematician-pondering', '09-area-under-parabola',
   '10-who-cares-about-area', '11-play-with-this-idea', '12-playing-towards-dadx',

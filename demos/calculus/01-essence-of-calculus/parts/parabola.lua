@@ -36,7 +36,7 @@ function P.setup_axes(scene, p)
 end
 
 function P.show_graph(scene, p)
-  p.graph = p.axes:get_graph(p.func, { x_range = { p.axes.x_axis.x_min, p.x_max } })
+  p.graph = p.axes:get_graph(p.func, { x_range = { p.axes.x_axis.x_min, p.x_max }, color = m.BLUE })
   p.graph_label = p.axes:get_graph_label(p.graph, p.graph_label_tex,
     { direction = m.LEFT, x_val = p.graph_label_x_val })
   scene:play(m.Create(p.graph))
@@ -74,7 +74,7 @@ function P.ask_about_area(scene, p)
   local question = m.TexText('Area?')
   question:move_to(rects:get_top(), m.DOWN)
   local mid_rect = rects[math.floor(2 * rects:len() / 3) + 1]
-  local arrow = m.Arrow(question:get_bottom(), mid_rect:get_center())
+  local arrow = m.Arrow(question:get_bottom(), mid_rect:get_center(), { color = m.YELLOW })
   local v_lines = m.VGroup()
   for _, x in ipairs({ 0, p.default_right_x }) do
     v_lines:add(m.DashedLine(m.UP * m.FRAME_HEIGHT, m.ORIGIN, { color = m.RED }):move_to(p.axes:c2p(x, 0), m.DOWN))
@@ -124,7 +124,10 @@ function P.show_variable_endpoint(scene, p)
   local x_label = m.Tex('x'):next_to(triangle, m.DOWN)
   p.right_point_slider = m.VGroup(triangle, x_label)
   local A_func = m.Tex('A(x)'):move_to(p.question, m.DOWN)
-  if p.axes.x_axis.numbers then scene:play(m.FadeOut(p.axes.x_axis.numbers)) end
+  if p.axes.x_axis.numbers then
+    scene:play(m.FadeOut(p.axes.x_axis.numbers))
+    p.axes.x_axis:remove(p.axes.x_axis.numbers)
+  end
   scene:play(m.DrawBorderThenFill(p.right_point_slider))
   P.move_right_point_to(scene, p, 2)
   scene:wait()
