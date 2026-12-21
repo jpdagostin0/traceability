@@ -5,17 +5,18 @@
 local m = require 'manim'
 local C = require 'parts.common'
 
-return function(scene)
-  scene:section('Determinant -3', { source = 283 })
+local W = {}
+
+--- WriteNegativeDeterminant.construct for `t_matrix` (transposed).
+function W.show(scene, t_matrix)
   scene:setup_linear_transformation()
   scene:add_unit_square()
-  local t_matrix = { { 1, 1 }, { 2, -1 } }
   local matrix = C.matrix_of(t_matrix)
   matrix:next_to(m.ORIGIN, m.LEFT)
   matrix:to_edge(m.UP)
-  local det_text = m.get_det_text(matrix, C.det2(t_matrix))
+  local det_text = m.get_det_text(matrix, C.num(C.det2(t_matrix), true)) -- np.linalg.det: -3.0
   -- The 3 of the -3: the factor areas scale by.
-  local three = m.Tex('3')
+  local three = m.Tex(C.num(math.abs(C.det2(t_matrix)), true))
   three:move_to(det_text.result, m.RIGHT)
   for _, mob in ipairs({ det_text.det, det_text.eq, det_text.result }) do mob:add_background_rectangle() end
   local matrix_background = m.BackgroundRectangle(matrix)
@@ -26,3 +27,10 @@ return function(scene)
   scene:play(three:copy():animate():move_to(scene.square))
   scene:wait()
 end
+
+function W.run(scene)
+  scene:section('Determinant -3', { source = 283 })
+  W.show(scene, { { 1, 1 }, { 2, -1 } })
+end
+
+return W

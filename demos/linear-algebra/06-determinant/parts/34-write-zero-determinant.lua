@@ -7,7 +7,7 @@ local C = require 'parts.common'
 
 return function(scene)
   scene:section('Linearly dependent columns', { source = 403 })
-  scene:clear()
+  -- Composited small in the upper left over the squished 3D footage.
   local matrix = m.Matrix({ { 1, 0, 1 }, { 0.5, 1, 1.5 }, { 1, 0, 1 } })
   matrix:shift(m.LEFT * 2)
   matrix:set_column_colors(m.X_COLOR, m.Y_COLOR, m.Z_COLOR)
@@ -15,6 +15,7 @@ return function(scene)
   local brace = m.Brace(matrix, m.DOWN)
   local words = m.TexText('Columns must be \\\\ linearly dependent', { color = m.YELLOW })
   words:next_to(brace, m.DOWN)
+  m.VGroup(matrix, det_text, brace, words):scale(0.6):to_corner(m.UL)
   scene:play(m.Write(matrix))
   scene:wait()
   scene:play(m.Write(det_text))

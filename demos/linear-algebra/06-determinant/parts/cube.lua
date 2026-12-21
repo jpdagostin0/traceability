@@ -61,7 +61,7 @@ function Cube.new(scene, opts)
   end
   local self = setmetatable({
     scene = scene, entries = entries,
-    theta = m.ValueTracker(opts.theta or -115 * m.DEGREES),
+    theta = m.ValueTracker(opts.theta or -10 * m.DEGREES),
     shown = m.ValueTracker(opts.shown or 0),
   }, Cube)
   self.mob = m.always_redraw(function() return self:build() end)
@@ -78,9 +78,43 @@ function Cube:build()
   local theta = self.theta:get_value()
   local function P(p) return (project(apply(mat, p), theta)) end
   local g = m.VGroup()
-  for k = -3, 3 do
-    g:add(m.Line(P({ k, -3, 0 }), P({ k, 3, 0 }), { color = m.BLUE_D, stroke_width = 1.5 }))
-    g:add(m.Line(P({ -3, k, 0 }), P({ 3, k, 0 }), { color = m.BLUE_D, stroke_width = 1.5 }))
+  -- The video's 3D tool: a fixed grey wireframe box, yellow axes with
+  -- tips, and a lattice of grid lines through space coloured by position.
+  local function Q(p) return (project(p, theta)) end
+  local R, H = 3.0, 2.2
+  local box = { color = m.GREY_B, stroke_width = 1, stroke_opacity = 0.6 }
+  for _, sx in ipairs({ -R, R }) do
+    for _, sy in ipairs({ -1, 1 }) do
+      g:add(m.Line(Q({ sx, sy * R, -H }), Q({ sx, sy * R, H }), box))
+      g:add(m.Line(Q({ sx, -R, sy * H }), Q({ sx, R, sy * H }), box))
+      g:add(m.Line(Q({ -R, sx, sy * H }), Q({ R, sx, sy * H }), box))
+    end
+  end
+  local n = 2
+  local function color_at(x, z)
+    local u, w = (x + n) / (2 * n), (z + n) / (2 * n)
+    return m.interpolate_color(m.interpolate_color(m.YELLOW, m.PINK, u), m.interpolate_color(m.GREEN, m.BLUE, u), w)
+  end
+  local lattice_opacity = self.lattice and self.lattice:get_value() or 0.45
+  if lattice_opacity > 0.01 then
+    for a = -n, n do
+      for b = -n, n do
+        local st = function(x, z) return { color = color_at(x, z), stroke_width = 1.2, stroke_opacity = lattice_opacity } end
+        g:add(m.Line(P({ -n, a, b }), P({ n, a, b }), st(0, b)))
+        g:add(m.Line(P({ a, -n, b }), P({ a, n, b }), st(a, b)))
+        g:add(m.Line(P({ a, b, -n }), P({ a, b, n }), st(a, 0)))
+      end
+    end
+  end
+  for k = 1, 3 do
+    local e = { 0, 0, 0 }
+    e[k] = 2.8
+    local ne = { -e[1], -e[2], -e[3] }
+    g:add(m.Line(P(ne), P(e), { color = m.YELLOW, stroke_width = 2 }))
+    local d = P(e) - P({ 0, 0, 0 })
+    if d[1] * d[1] + d[2] * d[2] > 1e-4 then
+      g:add(m.Arrow(P({ e[1] * 0.9, e[2] * 0.9, e[3] * 0.9 }), P(e), { buff = 0, color = m.YELLOW, stroke_width = 2, tip_length = 0.18 }))
+    end
   end
   local shown = self.shown:get_value()
   if shown > 0.01 then
@@ -98,8 +132,8 @@ function Cube:build()
     table.sort(faces, function(a, b) return a.near < b.near end)
     for _, f in ipairs(faces) do
       g:add(m.Polygon(f.pts[1], f.pts[2], f.pts[3], f.pts[4], {
-        color = m.YELLOW, stroke_width = 1.5, stroke_opacity = shown,
-        fill_color = m.YELLOW, fill_opacity = 0.3 * shown,
+        color = m.GREY_A, stroke_width = 1.5, stroke_opacity = shown,
+        fill_color = m.GREY_B, fill_opacity = 0.55 * shown,
       }))
     end
   end
