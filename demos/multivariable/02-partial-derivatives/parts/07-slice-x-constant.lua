@@ -15,7 +15,7 @@ return function(scene)
   -- Turned so the slice x = -1 faces the camera more.
   scene:move_camera(G.camera({
     theta = -30 * G.DEG, run_time = 3,
-    added_anims = { G.surf:animate():set_opacity(0.22), G.mesh:animate():set_opacity(G.MESH_OPACITY),
+    added_anims = { G.surf:animate():set_opacity(0.6), G.mesh:animate():set_opacity(G.MESH_OPACITY),
       m.FadeOut(G.y_plane), m.FadeOut(G.y_plane_label) },
   }))
 

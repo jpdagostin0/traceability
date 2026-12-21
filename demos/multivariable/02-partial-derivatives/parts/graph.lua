@@ -19,7 +19,7 @@ G.R = 1.6
 G.Z_UNIT = 1
 G.X0, G.Y0 = -1, 1
 G.CURVE_COLOR = m.RED
-G.TANGENT_COLOR = m.BLUE
+G.TANGENT_COLOR = 0x3050F8 -- the video's deep blue
 G.X_COLOR, G.Y_COLOR = m.BLUE_C, m.RED_C
 -- The video's colours: light blue graph, yellow axes, white formula, the
 -- x work in green and the y work in yellow.
@@ -61,9 +61,9 @@ function G.camera_right(dx, over)
 end
 
 --- Facing the plane x = -1 a little from the side (y to the right), the
---- graph left of centre, room on the right for the y work.
+--- graph between the x work on the left and the y work on the right.
 function G.face_x(over)
-  local c = { phi = 80 * G.DEG, theta = -12 * G.DEG, zoom = 0.85, focus = m.vec(G.X0, 0.9, 0.6) }
+  local c = { phi = 80 * G.DEG, theta = -12 * G.DEG, zoom = 0.6, focus = m.vec(G.X0, 0.05, 0.6) }
   for k, v in pairs(over or {}) do c[k] = v end
   return c
 end

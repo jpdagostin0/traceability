@@ -12,7 +12,7 @@ return function(scene)
   scene:section('The partial derivative as a slope', { source = 154 })
   -- Look along the y axis: the slice becomes an ordinary graph of x.
   scene:move_camera({
-    phi = 86 * G.DEG, theta = -90 * G.DEG, zoom = 1.0, focus = G.p(-0.4, G.Y0, 1.6), run_time = 3,
+    phi = 86 * G.DEG, theta = -90 * G.DEG, zoom = 0.75, focus = G.p(-2.1, G.Y0, 1.6), run_time = 3,
     added_anims = { G.surf:animate():set_opacity(0.25), G.mesh:animate():set_opacity(0.05),
       G.y_plane:animate():set_opacity(0.35) },
   })
