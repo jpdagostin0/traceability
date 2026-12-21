@@ -5,13 +5,14 @@
 -- calculus" (_2017/eoc/chapter8.py of github.com/3b1b/videos). CC BY-NC-SA
 -- 4.0, see demos/LICENSE.
 local m = require 'manim'
+local V = require 'parts.velocity'
 
 return function(scene)
   scene:section('Jumps in speed', { source = 228 })
   scene:clear()
   local car = m.Car()
   local start_point = m.LEFT * 5
-  car:move_to(start_point)
+  car:move_to(V.car_spot(car, start_point))
   local randy = m.Randolph({ height = 0.5 }):move_to(car[2])
   local cargo = m.VGroup(car, randy)
   scene:add(cargo)

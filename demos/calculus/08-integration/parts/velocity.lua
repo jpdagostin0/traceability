@@ -133,4 +133,13 @@ function Area:change_area_bounds(new_t_min, new_t_max, opts)
   if #self.foreground > 0 then self.scene:add(unpack(self.foreground)) end
 end
 
+--- Where the 2017 Car.move_to(point) put a car: up and to the left of
+--- `point` (its lower right corner on it). Returns the centre for `car`
+--- (or for `group`, which carries the car) to move to.
+function V.car_spot(car, point, group)
+  local spot = point + (car:get_center() - car:get_corner(m.DR))
+  if group then spot = spot + (group:get_center() - car:get_center()) end
+  return spot
+end
+
 return V

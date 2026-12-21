@@ -75,10 +75,12 @@ return function(scene)
       dx:animate():shift(new_bottom:get_center() - bottom_brace:get_center()))
     scene:wait()
   end
-  scene:play(m.Restore(rects), m.FadeOut(sin_x), m.FadeOut(dx), m.FadeOut(side_brace), m.FadeOut(bottom_brace))
+  -- The video keeps the braces up into the next stretch of narration.
+  scene:wait()
 
   -- let_dx_approach_zero
   scene:section('dx approaches 0', { source = 208 })
+  scene:play(m.Restore(rects), m.FadeOut(sin_x), m.FadeOut(dx), m.FadeOut(side_brace), m.FadeOut(bottom_brace))
   local start_state = rects:copy()
   scene:play(m.Transform(rects, thin_rects:copy(), { run_time = 3, lag_ratio = 0.5 }))
   scene:wait(2)
@@ -88,7 +90,6 @@ return function(scene)
   rects:set_fill(nil, 1)
   scene:add(rects)
   scene:play(rects:animate():set_fill(nil, s.rect_opacity))
-  scene:wait()
 
   -- bring_back_average
   scene:section('Back to the average', { source = 225 })
@@ -175,7 +176,7 @@ return function(scene)
   integral.target:next_to(bar, m.UP, m.SMALL_BUFF)
   local integral_over_pi = m.VGroup(integral.target, over_pi)
   integral_over_pi:to_corner(m.UR)
-  local arrow = m.Arrow(m.LEFT, m.RIGHT)
+  local arrow = m.Arrow(m.LEFT, m.RIGHT, { color = m.YELLOW_C })
   arrow:next_to(integral.target, m.LEFT)
   local average_moved = average:copy():scale(0.9)
   -- The 31 summed lines are wider than the room left of the arrow here.

@@ -42,9 +42,10 @@ function A.get_arc_labels(arcs)
   return m.VGroup(derivative, antiderivative)
 end
 
---- The pi creature of a PiCreatureScene, lower left.
+--- The pi creature of a PiCreatureScene: Mortimer in the lower right, as
+--- the video shows it.
 function A.pi_creature()
-  return m.Randolph({ height = 2.2 }):to_corner(m.DL)
+  return m.Mortimer({ height = 2.8 }):to_corner(m.DR)
 end
 
 return A

@@ -23,7 +23,8 @@ return function(scene)
   integral:to_edge(m.UP)
   integral:set_color_by_tex('a', c.lower_bound_color)
   integral:set_color_by_tex('b', c.upper_bound_color)
-  local graph = axes:get_graph(function(x) return -0.01 * x * (x - 3) * (x - 6) * (x - 12) + 3 end)
+  -- GraphScene's first default graph colour: BLUE.
+  local graph = axes:get_graph(function(x) return -0.01 * x * (x - 3) * (x - 6) * (x - 12) + 3 end, { color = m.BLUE })
   scene:add(integral, graph)
   local bound_labels, v_lines = m.VGroup(), m.VGroup()
   for _, pair in ipairs({ { c.lower_bound, 3 }, { c.upper_bound, 2 } }) do

@@ -26,7 +26,7 @@ return function(scene)
   scene:play(m.Write(ds_dt, { run_time = 2 }), m.Create(arrow))
   scene:wait()
   -- write_antiderivative
-  local randy = m.Randolph({ height = 2 })
+  local randy = m.Randolph({ height = 2.8 })
   randy:to_corner(m.DL)
   randy:shift(m.RIGHT * 2)
   local words = m.Tex('{d(', '???', ') \\over \\,', 'dt}', '=', 't(8-t)')

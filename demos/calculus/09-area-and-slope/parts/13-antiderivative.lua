@@ -217,6 +217,8 @@ return function(scene)
   -- bring_back_derivative
   scene:section('Sine is the slope of minus cosine', { source = 470 })
   local deriv_corner = deriv:copy():scale(1.7):to_corner(m.UL, m.MED_LARGE_BUFF):shift(m.DOWN * m.MED_SMALL_BUFF)
+  -- manim's play brings deriv to the front, over the equation's background.
+  scene:add(deriv)
   scene:play(m.FadeOut(integral_fraction), m.Transform(deriv, deriv_corner))
   scene:wait()
 

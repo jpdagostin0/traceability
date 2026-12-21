@@ -7,32 +7,9 @@
 -- of github.com/3b1b/videos). CC BY-NC-SA 4.0, see demos/LICENSE.
 local m = require 'manim'
 
-local CAR_RUN_TIME = 6
-
---- n-th derivative of `f` by nested central differences (manim's
---- `derivative` from chapter10.py).
-local function derivative(f, n)
-  local h = 1e-2
-  if n == 0 then return f end
-  local g = derivative(f, n - 1)
-  return function(x) return (g(x + h) - g(x - h)) / (2 * h) end
-end
-
---- 10 * bezier([0, 0, 0, 1, 1, 1])(t / 10).
-local function s_func(t)
-  local u = t / 10
-  return 10 * (10 * u ^ 3 * (1 - u) ^ 2 + 5 * u ^ 4 * (1 - u) + u ^ 5)
-end
-
---- TrajectoryGraphScene: axes over t in [0, 10] and the graph of `func`.
-local function trajectory_graph(config)
-  local axes = m.GraphAxes({
-    x_min = 0, x_max = 10, x_axis_label = '$t$', y_axis_label = '$' .. (config.y_axis_label or 's') .. '$',
-    y_min = config.y_min, y_max = config.y_max,
-  })
-  local graph = axes:get_graph(config.func or s_func, { x_range = { 0, 10 }, color = config.color or m.BLUE })
-  return { axes = axes, graph = graph, group = m.VGroup(axes, graph) }
-end
+local A = require 'parts.acceleration'
+local CAR_RUN_TIME = A.CAR_RUN_TIME
+local derivative, trajectory_graph = A.derivative, A.trajectory_graph
 
 return function(scene)
   scene:section('The second derivative as acceleration', { source = 237 })
@@ -42,7 +19,9 @@ return function(scene)
   local line = m.Line(m.LEFT * 5.5, m.RIGHT * 4.5)
   line:shift(m.DOWN * 2)
   local car = m.Car()
-  car:move_to(line:get_left())
+  -- The 2017 Car.move_to: the car sits up and left of the point.
+  local function spot(point) return A.car_spot(car, point) end
+  car:move_to(spot(line:get_left()))
   scene:add(line, car)
   local start_center = car:get_center()
 
@@ -52,10 +31,10 @@ return function(scene)
     local distance = math.sqrt(d[1] ^ 2 + d[2] ^ 2 + d[3] ^ 2)
     if distance > 1 then
       scene:play(m.FadeOut(car))
-      car:move_to(line:get_left())
+      car:move_to(spot(line:get_left()))
       scene:play(m.FadeIn(car))
     end
-    local anims = { m.MoveCar(car, line:get_right(), { run_time = opts.run_time or CAR_RUN_TIME,
+    local anims = { m.MoveCar(car, spot(line:get_right()), { run_time = opts.run_time or CAR_RUN_TIME,
       rate_func = opts.rate_func }) }
     for _, a in ipairs(added_anims or {}) do anims[#anims + 1] = a end
     scene:play(unpack(anims))
@@ -129,7 +108,7 @@ return function(scene)
   scene:section('Slowing down', { source = 287 })
   scene:play(m.FadeIn(negative_rect))
   scene:wait()
-  scene:play(m.MoveCar(car, line:get_end(), { run_time = 3,
+  scene:play(m.MoveCar(car, spot(line:get_end()), { run_time = 3,
     rate_func = function(t) return 2 * m.smooth((t + 1) / 2) - 1 end }))
   scene:wait()
   scene:section('Jerk', { source = 294 })
@@ -139,7 +118,7 @@ return function(scene)
   scene:play(m.FadeOut(car), m.FadeIn(j_words), m.FadeIn(j_graph),
     line:animate():scale(0.5, { about_point = left }):shift(m.LEFT))
   car:scale(0.5)
-  car:move_to(line:get_start())
+  car:move_to(spot(line:get_start()))
   scene:play(m.FadeIn(car))
   show_car_movement()
   scene:wait(2)

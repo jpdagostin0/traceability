@@ -304,9 +304,11 @@ return function(scene)
 
   -- write_final_solution
   scene:section('dx/dt = 4/3', { source = 424.5 })
+  -- dx and the 3 green, the 4 red (as the source colours the glyphs).
   local solution = m.Tex('{dx', '\\over', 'dt}', '=', '{4', '\\over', '3}')
   solution[1]:set_color(m.GREEN)
-  solution[3]:set_color(m.GREEN)
+  solution[5]:set_color(m.RED)
+  solution[7]:set_color(m.GREEN)
   solution:next_to(new_lhs_derivative, m.DOWN, m.MED_LARGE_BUFF, m.RIGHT)
   local box = m.Rectangle({ color = m.YELLOW })
   box:replace(solution, nil, true)

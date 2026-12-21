@@ -43,7 +43,7 @@ return function(scene)
   distance:to_edge(m.RIGHT)
   local arrows = m.VGroup()
   for _, label in ipairs(epsilon_group.labels.submobjects) do
-    arrows:add(m.Arrow(distance:get_top(), label:get_right()))
+    arrows:add(m.Arrow(distance:get_top(), label:get_right(), { color = m.YELLOW_C }))
   end
 
   scene:play(m.Create(twelve_line))

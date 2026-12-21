@@ -49,14 +49,42 @@ function C.backed(mob, opts)
   return group
 end
 
+--- The 2017 `Mobject.fade`: colours darken halfway to black (opaque), so a
+--- dimming rectangle drawn later covers the grid as it did in the video.
+function C.fade_plane(plane, darkness)
+  darkness = darkness or 0.5
+  for _, leaf in ipairs(plane:family_leaves()) do
+    if leaf.stroke_color then
+      local keep = (1 - darkness) * (leaf.stroke_opacity or 1)
+      leaf:set_stroke(m.interpolate_color(leaf.stroke_color, m.BLACK, 1 - keep), nil, 1)
+    end
+  end
+  return plane
+end
+
+--- The 2017 NumberPlane.get_axis_labels: full-size x and y on background
+--- rectangles, x above the right end of the x axis and y right of the top
+--- of the y axis, pushed to the frame's edge.
+function C.get_axis_labels(plane)
+  local labels = m.VGroup()
+  for _, q in ipairs({ { plane.x_axis, 'x', m.UP, m.RIGHT }, { plane.y_axis, 'y', m.RIGHT, m.UP } }) do
+    local label = C.backed(m.Tex(q[2]))
+    local axis = q[1]
+    label:next_to(q[4][1] ~= 0 and axis:get_right() or axis:get_top(), q[3])
+    label:to_edge(q[4], m.SMALL_BUFF)
+    labels:add(label)
+  end
+  return labels
+end
+
 function C.setup_plane(scene, s)
   local u = C.SPACE_UNIT_TO_PLANE_UNIT
   local plane = m.NumberPlane({
     x_range = { -s.x_radius, s.x_radius, 1 }, y_range = { -s.y_radius, s.y_radius, 1 },
     x_length = 2 * s.x_radius * u, y_length = 2 * s.y_radius * u,
   })
-  plane:fade()
-  plane.axis_labels = plane:get_axis_labels()
+  C.fade_plane(plane)
+  plane.axis_labels = C.get_axis_labels(plane)
   plane:add(plane.axis_labels)
   plane:add_coordinates()
   scene:add(plane)
@@ -88,6 +116,10 @@ function C.talk_through_pythagorean_theorem(scene, s)
   local lines = m.VGroup(radial_line, x_line, y_line)
   local labels = m.VGroup()
 
+  -- `s.hold` stretches the waits to the video's pauses (its edit holds the
+  -- coloured equation for a few seconds before the lines fade).
+  local hold = s.hold or { 0, 0 }
+  if hold[1] > 0 then scene:wait(hold[1]) end
   scene:play(m.ShowCreation(dot))
   for i, tex in ipairs({ '5', 'x', 'y' }) do
     local line = lines[i]
@@ -126,7 +158,7 @@ function C.talk_through_pythagorean_theorem(scene, s)
     anims[i] = m.ApplyMethod(pair[1], function(mob) mob:replace(pair[2]) end)
   end
   scene:play(unpack(anims))
-  scene:wait()
+  scene:wait(1 + hold[2])
 
   scene:play(m.FadeOut(lines), m.FadeOut(labels), m.FadeOut(movers))
   scene:remove(full_group)
@@ -314,6 +346,8 @@ function C.perform_implicit_derivative(scene, s)
 
   scene:play(m.FadeIn(rect), m.FadeIn(morty),
     equation:animate():next_to(m.ORIGIN, m.DOWN, m.MED_LARGE_BUFF):shift(m.RIGHT * (m.FRAME_WIDTH / 4)))
+  -- The moved equation drew above the dimming rectangle in the video.
+  scene:add(equation)
   scene:play(morty:animate():change('confused', equation))
   scene:play(m.Blink(morty))
   derivative:next_to(equation, m.DOWN)

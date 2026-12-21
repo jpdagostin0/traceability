@@ -18,7 +18,7 @@ return function(scene)
   local half_period_graph = S.graph_portion(s)
   local question = m.TexText('Average height?')
   question:to_edge(m.UP)
-  local arrow = m.Arrow(question:get_bottom(), half_period_graph:get_top())
+  local arrow = m.Arrow(question:get_bottom(), half_period_graph:get_top(), { color = m.YELLOW_C })
   local midpoint = (s.bounds[1] + s.bounds[2]) / 2
   local v_line = S.v_line(s, midpoint, s.graph, { line_class = m.DashedLine, color = m.WHITE })
   scene:play(m.FadeIn(half_period_graph))

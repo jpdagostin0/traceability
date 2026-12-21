@@ -7,6 +7,7 @@
 -- 4.0, see demos/LICENSE.
 local m = require 'manim'
 local D = require 'parts.variable-area'
+local W = require 'parts.wrapper'
 
 return function(scene)
   scene:section('A nudge dT', { source = 614 })
@@ -16,5 +17,12 @@ return function(scene)
   D.show_rectangle_approximation(scene)
   scene:section('A super general argument', { source = 666 })
   scene:play(m.Indicate(D.state.formula))
-  scene:wait(2)
+  scene:wait(3)
+  -- The video cuts to chapter 1's general picture: dA = f(x) dx.
+  local still = W.chapter1_still()
+  local anims = { m.FadeIn(still) }
+  for _, mob in ipairs(scene.mobjects) do anims[#anims + 1] = m.FadeOut(mob) end
+  anims[#anims + 1] = { run_time = 0.5 }
+  scene:play(unpack(anims))
+  scene:wait(7)
 end

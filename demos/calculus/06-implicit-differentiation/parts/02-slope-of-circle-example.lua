@@ -11,7 +11,8 @@ local C = require 'parts.circle'
 return function(scene)
   scene:section('A circle of radius 5', { source = 16.8 })
   scene:clear()
-  local s = C.new()
+  -- The video pauses before the dot and holds the coloured equation.
+  local s = C.new({ hold = { 0.5, 3.5 } })
   C.setup_plane(scene, s)
   C.introduce_circle(scene, s)
   C.talk_through_pythagorean_theorem(scene, s)

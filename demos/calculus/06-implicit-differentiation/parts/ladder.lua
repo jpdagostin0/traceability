@@ -108,6 +108,9 @@ function L.introduce_ladder(scene, st)
   wall:rotate(PI / 12, { axis = m.UP })
   wall:sort_faces_back_to_front()
   wall:shift(st.wall_center)
+  -- The 2017 3D camera sorted by depth: the ladder, leaning in front of the
+  -- wall, drew over it.
+  wall:set_z_index(-1)
 
   local target = ladder:copy()
   local fallen = ladder:copy()

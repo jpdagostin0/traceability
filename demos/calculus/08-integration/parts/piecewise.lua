@@ -59,14 +59,15 @@ end
 
 function P.always_changing(scene)
   local axes, graph = p.axes, p.v_graph
-  local group = m.VGroup(m.Dot(), m.Arrow(m.LEFT, m.RIGHT), m.TexText('Always changing'))
+  local group = m.VGroup(m.Dot(), m.Arrow(m.LEFT, m.RIGHT, { color = m.YELLOW_C }), m.TexText('Always changing'))
   local function update_group(g, alpha)
     local t = 8 * (P.min_graph_proportion + (P.max_graph_proportion - P.min_graph_proportion) * alpha)
     local point = axes:i2gp(t, graph)
     g[1]:move_to(point)
     local angle = axes:angle_of_tangent(t, graph) + math.pi / 2
     local vect = m.vec(math.cos(angle), math.sin(angle), 0)
-    g[2]:become(m.Arrow(point + vect * (m.MED_SMALL_BUFF + 1.4), point + vect * m.MED_SMALL_BUFF))
+    g[2]:become(m.Arrow(point + vect * (m.MED_SMALL_BUFF + 1.4), point + vect * m.MED_SMALL_BUFF,
+      { color = m.YELLOW_C }))
     g[3]:next_to(g[2]:get_start(), m.UP)
     return g
   end
@@ -384,7 +385,7 @@ end
 function P.label_integral(scene)
   local words = m.TexText("``Integral of $v(t)$''")
   words:to_edge(m.UP)
-  local arrow = m.Arrow(words:get_right(), p.integral:get_left())
+  local arrow = m.Arrow(words:get_right(), p.integral:get_left(), { color = m.YELLOW_C })
   scene:play(m.Indicate(p.integral))
   scene:play(m.Write(words, { run_time = 2 }))
   scene:play(m.Create(arrow))

@@ -32,6 +32,7 @@ return function(scene)
   local v_part1, v_part2 = expanded_rhs[1], expanded_rhs[2]
   v_part1:save_state()
   v_part2:save_state()
+  local v_part2_home = v_part2:get_center()
   local arcs = A.get_arcs(fs)
   local words = A.get_arc_labels(arcs)
   scene:add(fs)
@@ -81,7 +82,8 @@ return function(scene)
   local three, t_sq = three_t_squared[1], three_t_squared[2]
   scene:play(part1_group:animate():scale(0.5):to_corner(m.UL), pi_creature:animate():change_mode('plain'))
   scene:add(arcs, words)
-  scene:play(v_part2:animate():move_to(v_part1:copy():restore(), m.LEFT):shift(m.LEFT))
+  -- v_part2.restore, then a step left (its saved place, after 8t).
+  scene:play(v_part2:animate():move_to(v_part2_home):shift(m.LEFT))
   scene:play(m.FadeIn(q_marks))
   scene:wait()
   scene:play(m.FadeOut(q_marks), m.FadeIn(t_cubed), v_part2:animate():shift(m.DOWN + m.RIGHT))
