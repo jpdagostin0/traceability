@@ -39,8 +39,11 @@ return function(scene)
   local dot = m.Dot(m.ORIGIN, { color = example_color })
   local label = backed(m.Tex('(', 'x', ',', 'y', ')', { color = example_color }))
   local function place(d, l, alpha)
+    -- The 2017 graph's proportion ran along its 100 equal x steps, not
+    -- along its arc length (which the steep start near 0 would eat).
     local prop = 0.1 + (0.7 - 0.1) * alpha
-    local point = graph:point_from_proportion(prop)
+    local x = 0.02 + prop * (X - 0.02)
+    local point = m.vec(x, log(x), 0)
     d:move_to(point)
     local vect = point - (m.DOWN + m.RIGHT) * (m.FRAME_HEIGHT / 2)
     vect = vect * (1 / C.norm(vect))
