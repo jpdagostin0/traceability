@@ -19,9 +19,22 @@ return function(scene)
   scene:play(m.ShowCreation(rect))
   scene:wait()
   scene:section('What about nonsquare matrices?', { source = 711 })
+  -- The video plays this TeacherStudentsScene inside the next-video screen.
   local staging = C.teacher_students(scene)
-  staging:student_says('What about \\\\ nonsquare matrices?', { index = 1, target_mode = 'raise_right_hand' })
-  scene:play(m.ApplyMethod(staging:get_students()[1], function(p) p:change_mode('confused') end))
+  scene:add(title, rect)
+  local pis = staging:get_pi_creatures()
+  pis:scale(0.42)
+  pis:move_to(rect)
+  pis:align_to(rect, m.DOWN)
+  pis:shift(m.UP * 0.25)
+  local student = staging:get_students()[1]
+  local words = m.TexText('What about \\\\ nonsquare matrices?')
+  words:scale(0.45)
+  local bubble = m.SpeechBubble(words, { at = student:get_corner(m.UR) + m.vec(-0.1, 0.05, 0) })
+  bubble:scale(1, { about_point = student:get_corner(m.UR) })
+  scene:play(m.GrowFromCenter(bubble.shape), m.Write(bubble.content),
+    m.ApplyMethod(student, function(p) p:change_mode('raise_right_hand') end), { run_time = 1.5 })
+  scene:play(m.ApplyMethod(student, function(p) p:change_mode('confused') end))
   for _ = 1, 3 do staging:blink() end
   scene:wait(2)
 end

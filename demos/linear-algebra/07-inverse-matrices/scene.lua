@@ -12,6 +12,10 @@
 -- apart) are drawn by parts/space.lua.
 local m = require 'manim'
 
+-- 2016 manim's TeX is ~1.18x manimgl's size in these videos (measured on
+-- titles against the video frames).
+m.config.font_size_for_unit_height = 122
+
 local scene = m.Scene({ title = 'Inverse matrices, column space and null space', fit = 'contain' })
 
 for _, part in ipairs({
