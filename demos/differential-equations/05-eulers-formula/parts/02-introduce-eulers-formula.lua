@@ -8,17 +8,26 @@
 -- demos/LICENSE. The other channels' thumbnails are titled cards.
 local m = require 'manim'
 local C = require 'parts.common'
+local I = require 'parts.intro'
 
 return function(scene)
-  -- WhyToWhat
+  -- WhyToWhat, laid over a screen showing the s-plane and e^{st}.
   scene:section('Why, and what does it mean', { source = 52 })
   C.fresh(scene)
-  local exp_st = m.Tex(C.est(), { font_size = 90 }):move_to(m.vec(2.5, 1.2, 0))
-  scene:add(exp_st)
+  local planes, exp_st = I.why_planes()
+  planes:set_width(m.FRAME_WIDTH - 1)
+  scene:add(planes)
+  scene:wait(4.5)
+  local bg = m.FullScreenRectangle():set_fill(m.GREY_E, 1):set_stroke(nil, 0):scale(3)
+  local screen = m.ScreenRectangle({ height = 5.2 }):set_fill(m.BLACK, 1):set_stroke(m.WHITE, 2)
+  screen:move_to(m.DOWN * 0.9)
+  scene:remove(planes)
+  scene:add(bg, screen, planes)
+  scene:play(m.FadeIn(bg), m.FadeIn(screen), planes:animate():set_width(screen:get_width() - 0.6):move_to(screen))
   local why = m.Text('Why', { font_size = 90 }):to_edge(m.UP)
   local what = m.Text('Wait, what does this even mean?', { font_size = 72 }):to_edge(m.UP)
   scene:play(m.FadeIn(why, { shift = m.UP }))
-  scene:wait(8)
+  scene:wait(2.5)
   scene:play(m.ReplacementTransform(why, what))
   local arrow = m.Arrow(what:get_bottom() + m.RIGHT * 2, exp_st:get_top(), { color = m.YELLOW })
   scene:play(m.GrowArrow(arrow), m.Indicate(exp_st))
