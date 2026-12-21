@@ -8,7 +8,9 @@ local m = require 'manim'
 local H = require 'parts.heat'
 
 return function(scene)
-  H.begin(scene, 'Derivatives of a straight line', 444)
+  -- The video writes these over the 3D straight-line graph of part 20,
+  -- which stays (camera included), the formulas in the frame's top part.
+  scene:section('Derivatives of a straight line', { source = 444 })
   local func = H.tex('T({x}, {t}) = c \\cdot {x}'):scale(1.5)
   local dx_T = m.Tex('c'):scale(1.5)
   local ddx_T = m.Tex('0'):scale(1.5)
@@ -30,6 +32,11 @@ return function(scene)
   dt_arrow:shift(tail - dt_arrow[1]:get_start())
   dt_T:next_to(dt_arrow[1]:get_end(), m.DOWN)
   local cx = m.VGroup(m.VectorizedPoint(target:get_corner(m.DR) + m.LEFT * 0.6))
+  local up = m.UP * (m.FRAME_HEIGHT / 2 - 0.9 - dx_group:get_center()[2])
+  for _, mob in ipairs({ func, dx_group, dt_arrow, dt_T, cx }) do
+    mob:shift(up)
+    mob:fix_in_frame()
+  end
 
   scene:play(m.FadeInFromDown(func))
   scene:wait()
