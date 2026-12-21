@@ -54,9 +54,10 @@ return function(scene)
   scene:wait()
   scene:section('The volume of a slice', { source = 676 })
   scene:play(m.Transform(area_rect, volume_rect), m.Transform(arrow1, arrow2), m.Transform(area_word, volume_word))
-  scene:wait()
+  -- The video holds the volume label until C's meaning comes in.
+  scene:wait(4)
   scene:play(m.FadeOut(area_rect), m.FadeOut(arrow1), m.FadeOut(area_word))
-  scene:wait()
+  scene:wait(0.5)
 
   -- Show meaning of C
   scene:section('C is the mystery constant', { source = 683 })
