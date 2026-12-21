@@ -63,10 +63,10 @@ end
 --- axes left in the background.
 function S.axes(opts)
   opts = opts or {}
-  local axes = m.ThreeDAxes({ x_range = { -4, 4, 1 }, y_range = { -4, 4, 1 }, z_range = { -3, 3, 1 },
+  local axes = m.ThreeDAxes({ x_range = { -3, 3, 1 }, y_range = { -3, 3, 1 }, z_range = { -2.5, 2.5, 1 },
     axis_config = { color = opts.color or m.YELLOW } })
   axes:set_stroke(nil, nil, 0.8)
-  local r, h = 4.2, 3.2
+  local r, h = 3.6, 3
   local box = m.VGroup()
   local style = { color = m.GREY_B, stroke_width = 1, stroke_opacity = 0.6 }
   for _, sx in ipairs({ -r, r }) do
