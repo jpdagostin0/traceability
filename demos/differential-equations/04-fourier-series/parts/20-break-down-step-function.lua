@@ -8,7 +8,11 @@
 local m = require 'manim'
 local R = require 'parts.rods'
 
-local ALPHA = 0.1
+-- alpha 0.1 acts on screen units (x unit_size 8): 0.1 / 64 per unit of x.
+-- The mini graphs step with scale_factor * alpha on their own (narrower)
+-- axes, so they decay 1 / scale_factor times faster.
+local ALPHA = 0.1 / 64
+local MINI_SCALE = 1
 
 return function(scene)
   scene:section('Each wave decays on its own', { source = 568 })
@@ -32,6 +36,7 @@ return function(scene)
   mini_group:arrange(m.DOWN, 0.45)
   mini_group:set_height(m.FRAME_HEIGHT - 1.5)
   mini_group:to_corner(m.UR)
+  MINI_SCALE = mini[1].x_axis:get_width() / axes.x_axis:get_width()
   local dots = m.Tex('\\vdots'):next_to(mini_group, m.DOWN)
   dots:shift_onto_screen()
   scene:add(axes, mini_group, dots)
@@ -42,7 +47,7 @@ return function(scene)
   for j = 1, 4 do
     local n = 2 * j - 1
     scene:add(m.always_redraw(function()
-      local decay = math.exp(-ALPHA * (math.pi * n) ^ 2 * time:get_value())
+      local decay = math.exp(-ALPHA / MINI_SCALE * (math.pi * n) ^ 2 * time:get_value())
       -- Each mini graph shows its wave scaled up by n (the axes' labels).
       return mini[j]:plot(function(x) return R.nth(n, x) * n * decay end, { samples = 80 }):set_stroke(m.WHITE, 2)
     end))
@@ -52,7 +57,8 @@ return function(scene)
   clock:move_to(m.RIGHT * 3):to_edge(m.UP)
   scene:add(clock, time_label)
   scene:add(m.always_redraw(function() return R.rod(axes, 0, 1, temp, 20) end))
-  scene:wait()
-  scene:play(m.ClockPassesTime(clock, { run_time = 8, hours_passed = 8 }), m.ChangeValue(time, 8, { rate_func = m.linear }),
-    { run_time = 8 })
+  -- wait_time 30 in the video (cut where the formula takes over): run the
+  -- clock up to the next section.
+  scene:play(m.ClockPassesTime(clock, { run_time = 9.5, hours_passed = 9.5 }),
+    m.ChangeValue(time, 9.5, { rate_func = m.linear }), { run_time = 9.5 })
 end

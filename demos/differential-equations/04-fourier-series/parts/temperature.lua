@@ -180,8 +180,8 @@ end
 
 --- `get_d1_equation`: dT/dt (x, t) = alpha d^2T/dx^2 (x, t), t yellow, x green.
 function T.d1_equation(opts)
-  local Y = m.interpolate_color(m.YELLOW, m.YELLOW, 0)
-  local G = m.interpolate_color(m.GREEN, m.GREEN, 0)
+  local Y = string.format('#%06X', m.YELLOW)
+  local G = string.format('#%06X', m.GREEN)
   local x, t = '{\\textcolor{' .. G .. '}{x}}', '{\\textcolor{' .. Y .. '}{t}}'
   return m.Tex('{\\partial T \\over \\partial ' .. t .. '}(' .. x .. ', ' .. t .. ') = \\alpha \\cdot '
     .. '{\\partial^2 T \\over \\partial ' .. x .. '^2}(' .. x .. ', ' .. t .. ')')

@@ -1,3 +1,6 @@
+-- The heat equation recap the video cuts in here (clips of parts 2 and 3:
+-- a temperature graph evolving on a rod, other equations of the same form,
+-- a cosine wave decaying), rebuilt with the chapter's helpers, then
 -- ShowLinearity (_2019/diffyq/part4/three_d_graphs.py).
 --
 -- Adapted from 3Blue1Brown's "But what is a Fourier series?" (DE4,
@@ -8,9 +11,83 @@
 -- graphs are projected by hand (parts/temperature.lua).
 local m = require 'manim'
 local T = require 'parts.temperature'
+local R = require 'parts.rods'
+local cos, exp, PI = math.cos, math.exp, math.pi
+
+--- A temperature graph on a rod evolving under the heat equation, with
+--- the equation above it and a clock.
+local function heat_recap(scene)
+  scene:section('The heat equation', { source = 152 })
+  scene:clear()
+  local equation = T.d1_equation()
+  equation:to_edge(m.UP)
+  local axes = R.axes({ x_length = 9, y_length = 4.5, center = m.vec(-0.6, -1.2, 0) })
+  local time = m.ValueTracker(0)
+  local terms = { { 0, 0.2 }, { 2, 0.6 }, { 3, -0.35 }, { 7, 0.25 }, { 12, 0.15 } }
+  local function temp(x)
+    local t, s = time:get_value(), 0
+    for _, c in ipairs(terms) do s = s + c[2] * cos(c[1] * PI * x) * exp(-0.004 * (c[1] * PI) ^ 2 * t) end
+    return s
+  end
+  local clock, label = R.clock(time)
+  scene:add(equation, axes, m.always_redraw(function() return R.temp_graph(axes, temp) end),
+    m.always_redraw(function() return R.rod(axes, 0, 1, temp, 30) end), clock, label)
+  scene:play(m.ClockPassesTime(clock, { run_time = 8, hours_passed = 8 }),
+    m.ChangeValue(time, 8, { rate_func = m.linear }), { run_time = 8 })
+
+  -- The same equation describes other things.
+  scene:section('Not only heat', { source = 160 })
+  scene:clear()
+  local title = m.TexText('The Heat Equation'):scale(1.2):to_edge(m.UP)
+  local short = m.Tex('{\\partial T \\over \\partial t} = \\alpha \\nabla^2 T'):next_to(title, m.DOWN)
+  local box = m.Square({ side_length = 2.6, color = m.WHITE, stroke_width = 2 })
+  box:move_to(m.vec(-4.4, -1.4, 0))
+  local dots = m.VGroup()
+  local seed = 7
+  local function rand()
+    seed = (seed * 16807) % 2147483647
+    return seed / 2147483647
+  end
+  for _ = 1, 70 do
+    dots:add(m.Dot(box:get_center() + m.vec((rand() - 0.5) * 2.4, (rand() - 0.5) * 2.4, 0),
+      { radius = 0.025, color = m.GREY_A }))
+  end
+  local particle = m.Dot(box:get_center() + m.vec(0.2, -0.1, 0), { radius = 0.18, color = m.YELLOW })
+  local brownian = m.TexText('Brownian motion'):next_to(box, m.UP)
+  local bs_title = m.TexText('Black-Scholes equations'):move_to(m.vec(1.8, 0.4, 0))
+  local bs = m.Tex('{\\partial V \\over \\partial t} + \\tfrac{1}{2}\\sigma^2 S^2 {\\partial^2 V \\over \\partial S^2}'
+    .. ' + rS {\\partial V \\over \\partial S} - rV = 0'):scale(0.5):next_to(bs_title, m.DOWN)
+  local bs_axes = m.Axes({ x_range = { 0, 10, 1 }, y_range = { 0, 3, 1 }, x_length = 4.5, y_length = 2,
+    axis_config = { include_tip = true, stroke_width = 2 } })
+  bs_axes:next_to(bs, m.DOWN, 0.3)
+  local walk = bs_axes:plot(function(x) return 1.4 + 0.5 * math.sin(1.7 * x) + 0.25 * math.sin(5.3 * x) end,
+    { x_range = { 0.3, 6 } }):set_stroke(m.BLUE, 2)
+  scene:play(m.FadeIn(title), m.FadeIn(short))
+  scene:play(m.FadeIn(m.VGroup(brownian, box, dots, particle)), m.FadeIn(m.VGroup(bs_title, bs, bs_axes)),
+    m.Create(walk, { run_time = 2 }))
+  scene:play(particle:animate():shift(m.vec(0.5, 0.4, 0)), { run_time = 2, rate_func = m.linear })
+end
+
+--- The simple solution: a cosine wave, flat at both ends, shrinking
+--- exponentially; a higher frequency shrinks faster.
+local function cosine_solution(scene)
+  scene:section('A simple solution: decaying cosine waves', { source = 165 })
+  scene:clear()
+  local ax = T.axes({ width = 7, y_max = 10, z_min = -1.5, z_max = 1.5, z_unit = 1.3, depth = { 3, 2.2 } })
+  ax:move_to(m.vec(-0.5, -0.4, 0))
+  local trackers = { m.ValueTracker(1), m.ValueTracker(0) }
+  local graph = T.graph(ax, T.graph_func(ax, { 2, 3 }, trackers), { resolution = { 20, 24 } })
+  scene:play(m.FadeIn(ax.group))
+  scene:play(m.FadeIn(graph))
+  scene:wait(15)
+  scene:play(m.ChangeValue(trackers[1], 0), m.ChangeValue(trackers[2], 1), { run_time = 2 })
+end
 
 return function(scene)
-  scene:section('A simple solution: decaying cosine waves', { source = 152 })
+  heat_recap(scene)
+  cosine_solution(scene)
+
+  scene:section('The heat equation is linear', { source = 189 })
   scene:clear()
   local freqs = { 2, 5 }
   -- get_axes_group: three side-by-side axes along the bottom.
@@ -44,7 +121,6 @@ return function(scene)
   local group = m.VGroup(equation, name)
   group:to_edge(m.UP)
   scene:add(group)
-  scene:section('The heat equation is linear', { source = 189 })
   local arrow = m.Vector(m.RIGHT * 1.5)
   arrow:move_to(group):shift(m.RIGHT * 0.5)
   local linear_word = m.TexText('“Linear”'):scale(2)

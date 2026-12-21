@@ -9,7 +9,9 @@
 local m = require 'manim'
 local R = require 'parts.rods'
 
-local ALPHA = 0.25
+-- StepFunctionExample's alpha 0.25 acts on screen units (update_graph's dx
+-- is in scene units, x unit_size 8), so per unit of x it is 0.25 / 64.
+local ALPHA = 0.25 / 64
 
 return function(scene)
   scene:section('Two rods brought together', { source = 274 })
