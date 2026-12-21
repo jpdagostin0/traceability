@@ -89,7 +89,7 @@ local function show_dfs(scene, s)
     df_label:scale(0.8)
     df_label:next_to(df_line:get_center(), m.UL, m.MED_LARGE_BUFF)
     df_line.label = df_label
-    df_line.arrow = m.Arrow(df_label:get_bottom(), df_line:get_center(), { buff = m.SMALL_BUFF })
+    df_line.arrow = m.Arrow(df_label:get_bottom(), df_line:get_center(), { buff = m.SMALL_BUFF, color = m.YELLOW_C })
     df_labels:add(df_label)
     df_dx_groups:add(m.VGroup(df_line, dx_line))
   end
