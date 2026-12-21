@@ -16,8 +16,8 @@ U.CONFIG = { randomize_dots = true, animate_setup = true, zoom_factor = 1, u_hat
   tilt_angle = math.pi / 6 }
 
 local function tilted_line(angle, unit)
-  local number_line = m.NumberLine({ x_range = { -9, 9, 1 }, unit_size = unit or 1, color = m.WHITE })
-  local numbers = number_line:add_numbers(nil, { include_zero = true })
+  local number_line = m.NumberLine({ x_range = { -9, 9, 1 }, unit_size = unit or 1, color = m.BLUE })
+  local numbers = number_line:add_numbers(nil, { include_zero = true, font_size = 36 })
   number_line:remove(numbers)
   number_line:rotate(angle, { about_point = m.ORIGIN })
   numbers:rotate(angle, { about_point = m.ORIGIN })

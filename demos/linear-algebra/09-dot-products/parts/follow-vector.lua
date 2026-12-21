@@ -47,7 +47,7 @@ function F.run(scene, cfg)
   for k, v in pairs(F.CONFIG) do s[k] = v end
   for k, v in pairs(cfg or {}) do s[k] = v end
   local lts, number_line = P.setup(scene, { t_matrix = s.t_matrix })
-  local v = m.Vector(s.v_coords)
+  local v = m.Vector(s.v_coords, { color = m.YELLOW })
   local array = m.Matrix(s.concrete and s.v_coords or s.written_v_coords)
   array:get_entries():set_color_by_gradient(m.X_COLOR, m.Y_COLOR)
   array:add_background_rectangle()
