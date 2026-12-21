@@ -9,7 +9,7 @@ local m = require 'manim'
 local R = require 'parts.rods'
 
 return function(scene)
-  scene:section('Who cares?', { source = 144 })
+  scene:sync(144)
   scene:clear()
   local s = m.TeacherStudents(scene)
   scene:add(s.creatures)

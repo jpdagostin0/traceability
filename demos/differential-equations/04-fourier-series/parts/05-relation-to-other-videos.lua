@@ -62,15 +62,17 @@ local function illustration(scene)
     end
     scene:remove(curr)
     curr = psum
+    if k == 5 then scene:section('Fourier thinking', { source = 122 }) end
   end
 end
 
 return function(scene)
-  scene:section('Fourier thinking', { source = 112 })
+  scene:section('Where this video sits', { source = 112 })
   scene:clear()
   illustration(scene)
 
-  scene:section('Where this video sits', { source = 131 })
+  scene:section('This one is about Fourier series', { source = 130 })
+  scene:sync(131)
   scene:clear()
   local bg = m.FullScreenRectangle():set_fill(m.GREY_D, 1):set_stroke(nil, 0)
   bg:scale(3)
@@ -93,7 +95,7 @@ return function(scene)
   local group = m.VGroup(text, brace, videos)
 
   -- Show Fourier thinking
-  scene:section("Fourier's idea", { source = 135 })
+  scene:sync(135)
   local fourier = m.ImageMobject('Joseph Fourier', { height = 4, aspect = 0.8 })
   fourier:to_edge(m.RIGHT)
   group:generate_target()
@@ -106,7 +108,9 @@ return function(scene)
   scene:play(m.Write(bubble, { run_time = 1 }))
 
   -- Discount first two
-  scene:section('This one is about Fourier series', { source = 139 })
+  scene:sync(138)
+  scene:section('Who cares?', { source = 138 })
+  scene:sync(139)
   local first_two = m.VGroup(videos[1], videos[2])
   first_two:generate_target()
   first_two.target:scale(0.5)

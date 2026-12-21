@@ -17,7 +17,7 @@ local cos, exp, PI = math.cos, math.exp, math.pi
 --- A temperature graph on a rod evolving under the heat equation, with
 --- the equation above it and a clock.
 local function heat_recap(scene)
-  scene:section('The heat equation', { source = 152 })
+  scene:section('A simple solution: decaying cosine waves', { source = 152 })
   scene:clear()
   local equation = T.d1_equation()
   equation:to_edge(m.UP)
@@ -36,7 +36,7 @@ local function heat_recap(scene)
     m.ChangeValue(time, 8, { rate_func = m.linear }), { run_time = 8 })
 
   -- The same equation describes other things.
-  scene:section('Not only heat', { source = 160 })
+  scene:sync(160)
   scene:clear()
   local title = m.TexText('The Heat Equation'):scale(1.2):to_edge(m.UP)
   local short = m.Tex('{\\partial T \\over \\partial t} = \\alpha \\nabla^2 T'):next_to(title, m.DOWN)
@@ -71,7 +71,7 @@ end
 --- The simple solution: a cosine wave, flat at both ends, shrinking
 --- exponentially; a higher frequency shrinks faster.
 local function cosine_solution(scene)
-  scene:section('A simple solution: decaying cosine waves', { source = 165 })
+  scene:sync(165)
   scene:clear()
   local ax = T.axes({ width = 7, y_max = 10, z_min = -1.5, z_max = 1.5, z_unit = 1.3, depth = { 3, 2.2 } })
   ax:move_to(m.vec(-0.5, -0.4, 0))

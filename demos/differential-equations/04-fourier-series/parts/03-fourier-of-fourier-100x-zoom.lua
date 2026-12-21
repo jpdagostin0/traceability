@@ -12,7 +12,8 @@ local m = require 'manim'
 local Z = require 'parts.zoom'
 
 return function(scene)
-  scene:section('Zoomed in a hundred times', { source = 66 })
+  -- The zoom starts at 1:06 in the video; the section keeps its time.
+  scene:sync(66)
   local fc = Z.setup(scene, {
     n_vectors = 300, max_circle_stroke_width = 0.3, slow_factor = 0.001, rect_scale_factor = 0.01,
     vector_config = { max_tip_length_to_length_ratio = 0.15 * 0.4, tip_length = 0.05 * 0.2, stroke_width = 3,
@@ -27,7 +28,9 @@ return function(scene)
   scene:play(m.GrowFromCenter(label))
   scene:wait(3.5)
   scene:play(m.FadeOut(label))
-  scene:wait(10)
+  scene:sync(72)
+  scene:section('Zoomed in a hundred times', { source = 72 })
+  scene:wait(9.5)
   Z.reset_camera(scene)
 
   -- Back to the composite: the drawing resumed where FourierOfFourier left
