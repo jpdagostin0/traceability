@@ -13,7 +13,7 @@ return function(scene)
   local axes = m.GraphAxes({ x_min = -3, x_max = 3, x_tick_frequency = 1, x_axis_label = '$t$',
     x_labeled_nums = { -3, -2, -1, 0, 1, 2, 3 }, x_axis_width = 11, graph_origin = m.DOWN * 2 + m.LEFT })
   scene:add(axes)
-  local graph = axes:get_graph(math.exp, { x_range = { -3, math.log(10.5) } })
+  local graph = axes:get_graph(math.exp, { x_range = { -3, math.log(10.5) }, color = m.BLUE })
   local graph_label = axes:get_graph_label(graph, 'e^t', { direction = m.LEFT })
   graph_label:shift(m.LEFT * m.MED_SMALL_BUFF)
   local ss_group = axes:get_secant_slope_group(example_inputs[1], graph, { dx = 0.01, dx_label = 'dt',
