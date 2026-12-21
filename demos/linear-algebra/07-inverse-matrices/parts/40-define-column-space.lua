@@ -11,7 +11,7 @@ return function(scene)
   scene:clear()
   local left_words = m.TexText('Set of all possible\\\\', 'outputs', '$A' .. C.vec('v') .. '$', { arg_separator = ' ' })
   left_words[2]:set_color(m.TEAL)
-  local arrow = m.DoubleArrow(m.LEFT, m.RIGHT)
+  local arrow = m.DoubleArrow(m.LEFT, m.RIGHT):set_color(m.YELLOW_C) -- 2016 default
   local right_words = m.TexText('“Column space”', 'of $A$', { arg_separator = ' ' })
   right_words[1]:set_color(m.TEAL)
   local everyone = m.VGroup(left_words, arrow, right_words)

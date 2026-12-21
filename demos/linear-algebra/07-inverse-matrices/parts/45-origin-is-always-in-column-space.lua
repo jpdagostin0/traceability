@@ -16,7 +16,7 @@ return function(scene)
   vector:add_background_rectangle()
   words:add_background_rectangle()
   m.VGroup(vector, words):center():to_edge(m.UP)
-  local arrow = m.Arrow(vector:get_bottom(), m.ORIGIN)
+  local arrow = m.Arrow(vector:get_bottom(), m.ORIGIN, { color = m.YELLOW_C })  -- 2016 Arrow default
   local dot = m.Dot(m.ORIGIN, { color = m.YELLOW })
   scene:play(m.Write(vector), m.Write(words))
   scene:play(m.ShowCreation(arrow))

@@ -12,6 +12,10 @@
 -- Parts that later parts build on return a table with `run`.
 local m = require 'manim'
 
+-- 2016 manim's TeX is ~1.18x manimgl's size in this video (measured: the
+-- "Associativity:" title and f(g(x)) are 1.18-1.21x wider than at 144).
+m.config.font_size_for_unit_height = 122
+
 local scene = m.Scene({ title = 'Matrix multiplication as composition' })
 
 for _, name in ipairs({

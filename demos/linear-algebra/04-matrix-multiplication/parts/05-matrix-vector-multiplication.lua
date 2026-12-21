@@ -61,8 +61,8 @@ local function label_matrix(scene, matrix)
   local j_message = m.TexText('Where $\\hat{\\jmath}$ lands', { color = m.Y_COLOR })
   i_message:next_to(circles[1], m.DOWN, 2, m.RIGHT)
   j_message:next_to(circles[2], m.DOWN, 2, m.LEFT)
-  local i_arrow = m.Arrow(i_message:get_top(), circles[1]:get_bottom())
-  local j_arrow = m.Arrow(j_message:get_top(), circles[2]:get_bottom())
+  local i_arrow = m.Arrow(i_message:get_top(), circles[1]:get_bottom(), { color = m.YELLOW_C })  -- 2016 Arrow default
+  local j_arrow = m.Arrow(j_message:get_top(), circles[2]:get_bottom(), { color = m.YELLOW_C })  -- 2016 Arrow default
 
   scene:play(m.Write(title))
   scene:wait()
@@ -145,8 +145,14 @@ end
 return function(scene)
   scene:section('Matrix-vector multiplication', { source = 93 })
   local lt = C.lt(scene)
+  -- The video cuts in once the matrix sits at the top (“2x2 Matrix”).
+  scene:force_skipping()
   local matrix = build_to_matrix(lt)
+  scene:revert_to_original_skipping_status()
   label_matrix(scene, matrix)
   local vector, formula = multiply_by_vector(scene, matrix)
   reposition_matrix_and_vector(scene, matrix, vector, formula)
+  -- Then a clip of chapter 3's ColumnsToBasisVectors, from i-hat's landing.
+  require('parts.columns').columns_to_basis_vectors(scene, { { 3, 1 }, { 1, 2 } }, { -1, 2 }, { skip_first = true })
+  scene:wait(2)
 end

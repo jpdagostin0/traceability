@@ -15,7 +15,7 @@ return function(scene)
   local words = m.TexText('How can you scale area \\\\ by a negative number?', { color = m.YELLOW })
   words:to_corner(m.UR)
   local det_num = det_text.result
-  local arrow = m.Arrow(words:get_bottom(), det_num:get_top())
+  local arrow = m.Arrow(words:get_bottom(), det_num:get_top(), { color = m.YELLOW_C })  -- 2016 Arrow default
 
   scene:add(matrix)
   scene:play(m.Write(det_text))

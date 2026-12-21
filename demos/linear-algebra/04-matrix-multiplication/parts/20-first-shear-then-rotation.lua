@@ -8,7 +8,7 @@ local C = require 'parts.common'
 
 local F = {}
 
-function F.show(scene, title_text, t_matrix1, t_matrix2)
+function F.show(scene, title_text, t_matrix1, t_matrix2, opts)
   local lt = C.lt(scene, { foreground_plane_kwargs = C.WIDE })
   local words = {}
   for w in title_text:gmatch('%S+') do words[#words + 1] = w end
@@ -24,6 +24,7 @@ function F.show(scene, title_text, t_matrix1, t_matrix2)
   lt:apply_transposed_matrix(t_matrix2)
   lt.i_hat:rotate(-0.01, { about_point = m.ORIGIN }) -- Laziness (the original's)
   scene:wait()
+  if opts and opts.no_coordinates then return end
   lt:write_vector_coordinates(lt.i_hat, { color = m.X_COLOR })
   scene:wait()
   lt:write_vector_coordinates(lt.j_hat, { color = m.Y_COLOR })

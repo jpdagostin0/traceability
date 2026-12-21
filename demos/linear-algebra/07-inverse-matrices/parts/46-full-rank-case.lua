@@ -15,7 +15,7 @@ return function(scene)
   title:arrange(m.RIGHT, 0.2)
   title:to_edge(m.UP)
   for _, mob in ipairs(title.submobjects) do mob:add_background_rectangle() end
-  local arrow = m.Arrow(vector:get_bottom(), m.ORIGIN)
+  local arrow = m.Arrow(vector:get_bottom(), m.ORIGIN, { color = m.YELLOW_C })  -- 2016 Arrow default
   local dot = m.Dot(m.ORIGIN, { color = m.YELLOW })
   local words_on = false
   for _, t_matrix in ipairs(t_matrices) do

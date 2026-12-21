@@ -12,7 +12,7 @@ return function(scene)
   text:shift(m.UP * 2)
   local A_inv = m.TexText('$A^{-1}$ exists')
   A_inv:shift(m.DOWN)
-  local arrow = m.Arrow(text:get_bottom(), A_inv:get_top())
+  local arrow = m.Arrow(text:get_bottom(), A_inv:get_top(), { color = m.YELLOW_C })  -- 2016 Arrow default
   scene:play(m.Write(text))
   scene:wait()
   scene:play(m.ShowCreation(arrow))
