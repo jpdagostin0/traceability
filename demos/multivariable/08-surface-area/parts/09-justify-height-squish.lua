@@ -140,8 +140,8 @@ function H.show_tangent_to_radius(scene, st)
 
   scene:play(m.GrowFromPoint(tangent, circle_point))
   -- ProTipTangentRadii, laid over the picture.
+  -- The video keeps the tip up while the radius turns and the triangle fills.
   local tip = C.pro_tip(scene, 'Pro tip:', "A circle's tangent is perpendicular to its radius", 4)
-  scene:play(m.FadeOut(tip))
   local R_label_target = st.R_label:copy():next_to(0.5 * circle_point, m.DR, 0)
   scene:play(
     m.Rotate(st.R_line, 90 * DEG - phi, { about_point = m.ORIGIN }),
@@ -153,6 +153,7 @@ function H.show_tangent_to_radius(scene, st)
   scene:add(big_tri, st.d_label, st.R_line, elbow)
   scene:play(m.DrawBorderThenFill(big_tri))
   scene:wait()
+  scene:play(m.FadeOut(tip))
   st.tangent, st.elbow = tangent, elbow
 end
 
@@ -165,10 +166,10 @@ function H.tweak_parameter(scene, st)
   local rad_tangent = m.VGroup(R_line, st.tangent, st.elbow)
 
   -- ProTipTweakParameters, laid over the picture.
-  local tip = C.pro_tip(scene, 'Pro tip:', 'Tweak parameters $\\rightarrow$ make guesses', 2)
-  scene:play(m.FadeOut(tip))
+  local tip = C.pro_tip(scene, 'Pro tip:', 'Tweak parameters $\\rightarrow$ make guesses', 3)
   local top = d_label:get_top() + m.SMALL_BUFF * m.DOWN
   scene:move_camera({ phi = 0, theta = -90 * DEG, zoom = 1 / 0.6, focus = m.vec(1, 1, 0), added_anims = {
+    m.FadeOut(tip),
     R_label:animate():scale(0.6, { about_edge = m.UL }),
     d_label:animate():scale(0.6, { about_point = top }),
     m.FadeOut(to_fade),
@@ -341,9 +342,11 @@ function H.run(scene)
   scene:section('Height squished by R over d', { source = 478 })
   -- HeightSquishLabel, laid over the picture.
   local label = m.Tex('\\text{Height squish factor} =', '{R \\over d}')
-  label:to_edge(m.DOWN)
+  -- Where the video lays it: upper right, over the whole circle again.
+  label:move_to({ 3.7, 2.65, 0 })
   C.overlay(label)
-  scene:wait(8)
+  scene:move_camera({ phi = 0, theta = -90 * DEG, zoom = 1, focus = m.ORIGIN, run_time = 2 })
+  scene:wait(6)
   scene:play(m.Write(label))
   scene:wait(18)
   scene:play(m.FadeOut(label))
