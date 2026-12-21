@@ -12,9 +12,18 @@ local P = {}
 
 P.T_MATRIX = { { 2, 0 }, { 1, 0 } }
 
---- manim's NumberLine() for the scene.
+--- manim's NumberLine() for the scene: 2016 manim drew it BLUE with
+--- numbers at 0.75 scale (font 36), zero included.
 function P.number_line()
-  return m.NumberLine({ x_range = { -8, 8, 1 }, color = m.WHITE })
+  local line = m.NumberLine({ x_range = { -8, 8, 1 }, color = m.BLUE })
+  local add_numbers = line.add_numbers
+  function line:add_numbers(numbers, o)
+    o = o or {}
+    o.font_size = o.font_size or 36
+    if o.include_zero == nil then o.include_zero = true end
+    return add_numbers(self, numbers, o)
+  end
+  return line
 end
 
 --- Sets the scene up as a TwoDToOneDScene (`opts` for the LTS, e.g.

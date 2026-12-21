@@ -6,6 +6,7 @@
 -- demos/LICENSE.
 local m = require 'manim'
 local C = require 'parts.common'
+local P = require 'parts.preview'
 
 return function(scene)
   scene:section('Prerequisites', { source = 39 })
@@ -17,11 +18,11 @@ return function(scene)
   title:to_edge(m.UP)
   local h_line = m.Line(m.LEFT, m.RIGHT):scale(5)
   h_line:next_to(title, m.DOWN)
-  local images = m.VGroup(
-    m.ImageMobject('Determinants', { height = 2, aspect = 16 / 9, caption = 'Chapter 6' }),
-    m.ImageMobject('Dot products', { height = 2, aspect = 16 / 9, caption = 'Chapter 9' }),
-    m.ImageMobject('Linear systems', { height = 2, aspect = 16 / 9, caption = 'Chapter 7' })
-  )
+  -- manim showed the eola 5, 7 and 6 thumbnails: library-drawn stand-ins.
+  local images = m.VGroup()
+  for _, still in ipairs({ P.determinant_thumbnail, P.dot_product_thumbnail, P.inverse_thumbnail }) do
+    images:add(m.Screen({ height = 2, color = m.BLUE, content = still, buff = 0 }))
+  end
   images:arrange(m.RIGHT, m.LARGE_BUFF)
   images:set_width(m.FRAME_WIDTH - 1)
   images:next_to(h_line, m.DOWN, m.MED_LARGE_BUFF)
@@ -30,10 +31,8 @@ return function(scene)
   scene:play(m.ShowCreation(h_line))
   scene:wait()
   for _, image in ipairs(images.submobjects) do
-    local rect = m.SurroundingRectangle(image, { color = m.BLUE })
     randy:change_mode('pondering')
-    scene:play(m.FadeInFromDown(image), m.FadeInFromDown(rect),
-      randy:animate():look_at(image))
+    scene:play(m.FadeInFromDown(image), randy:animate():look_at(image))
     scene:wait()
   end
 end

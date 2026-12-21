@@ -8,7 +8,8 @@ local m = require 'manim'
 return function(scene)
   scene:section('Traditional ordering', { source = 20 })
   scene:clear()
-  local randy = m.Randolph():to_corner(m.DL)
+  -- RandolphScene's Randolph is about 2.2 tall in the video (measured).
+  local randy = m.Randolph({ height = 2.2 }):to_corner(m.DL)
   local title = m.TexText('Traditional ordering:')
   title:set_color(m.YELLOW)
   title:scale(1.2)

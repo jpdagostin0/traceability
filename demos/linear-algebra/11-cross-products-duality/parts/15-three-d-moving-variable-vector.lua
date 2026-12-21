@@ -11,8 +11,8 @@ local Space = require 'parts.space'
 
 return function(scene)
   scene:section('The volume as a function of u', { source = 340 })
-  C.cutaway(scene, function()
-    local view = Space.new(scene, { u_label = '(x, y, z)', show = { uvec = 1, box = 1 } })
+  C.beside(scene, function()
+    local view = Space.new(scene, { center = C.RIGHT_HALF, scale = 1, u_label = '(x, y, z)', show = { uvec = 1, box = 1 } })
     view:wait(1)
     for _, u in ipairs({ { -1.2, 0.2, 1.4 }, { 1.4, 0.8, 2.2 }, { 0.8, -1.4, 0.9 }, { 0.4, -1.0, 1.7 } }) do
       view:play({ u = u }, 3)

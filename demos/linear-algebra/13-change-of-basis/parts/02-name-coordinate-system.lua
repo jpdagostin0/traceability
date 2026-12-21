@@ -7,7 +7,7 @@ local m = require 'manim'
 return function(scene)
   scene:section('Coordinate system and basis vectors', { source = 77 })
   scene:clear()
-  local vector = m.Vector({ 3, 2 })
+  local vector = m.Vector({ 3, 2 }, { color = m.YELLOW }) -- 2016 Vector() was YELLOW
   local coords = m.Matrix({ 3, 2 })
   local arrow = m.Tex('\\Rightarrow')
   vector:next_to(arrow, m.RIGHT, 0)

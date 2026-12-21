@@ -15,7 +15,7 @@ local C = {}
 C.ctx = {}
 
 C.U_COLOR = m.ORANGE
-C.V_COLOR = m.YELLOW
+C.V_COLOR = m.ORANGE -- the video renders v orange (chapter8.py had YELLOW)
 C.W_COLOR = m.MAROON_B
 C.P_COLOR = m.RED
 
@@ -65,6 +65,25 @@ function C.cutaway(scene, cut)
   scene:clear()
   for _, mob in ipairs(saved) do scene.mobjects[#scene.mobjects + 1] = mob end
   scene:add()
+end
+
+--- The video's side-by-side cut: what is on screen moves to the left half
+--- (a cut, no animation) while `cut` plays a 3D render on the right half
+--- (`Space.new(scene, { center = C.RIGHT_HALF })`); then the render goes and
+--- the screen moves back.
+C.RIGHT_HALF = m.vec(3.6, -0.6, 0)
+function C.beside(scene, cut)
+  local saved, keep = {}, {}
+  for i, mob in ipairs(scene.mobjects) do saved[i] = mob; keep[mob] = true end
+  local group = m.VGroup(unpack(saved))
+  group:shift(m.LEFT * m.FRAME_X_RADIUS / 2)
+  cut(scene)
+  local added = {}
+  for _, mob in ipairs(scene.mobjects) do
+    if not keep[mob] then added[#added + 1] = mob end
+  end
+  if #added > 0 then scene:remove(unpack(added)) end
+  group:shift(m.RIGHT * m.FRAME_X_RADIUS / 2)
 end
 
 --- A 16:9 rectangle (the screen frames of NextVideo and Prerequisites).

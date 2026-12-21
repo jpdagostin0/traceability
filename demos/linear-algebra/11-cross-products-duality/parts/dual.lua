@@ -64,9 +64,9 @@ function D.show_triple_cross_product(scene)
   local final_mobs = m.VGroup(triple_cross, det_group)
   final_mobs:arrange(m.RIGHT, 0.3)
   local natural_height = matrix:get_height()
-  final_mobs:set_width(m.FRAME_WIDTH * 0.62)
+  final_mobs:set_width(m.FRAME_X_RADIUS - 1)
   final_mobs:next_to(S.title, m.DOWN, m.MED_LARGE_BUFF)
-  definitions:set_width(m.FRAME_WIDTH * 0.62)
+  definitions:set_width(m.FRAME_X_RADIUS - 1)
 
   scene:play(m.FadeIn(definitions, { run_time = 2, lag_ratio = 0.5 }))
   scene:wait(2)
@@ -322,7 +322,8 @@ function D.expand_dot_product(scene)
     scene:wait(0.5)
     local anims = {}
     for q, c in ipairs(row.copies) do
-      row.targets[q]:set_color(m.YELLOW)
+      -- MoveToTarget to the copy made before the yellow flash: the entries
+      -- land in their own colours again (as in the video).
       anims[#anims + 1] = m.ReplacementTransform(c, row.targets[q])
       anims[#anims + 1] = m.Write(row.syms[q])
     end
@@ -383,7 +384,7 @@ function D.ask_question(scene)
   local S = D.state
   local everything = S.everything
   local p_tex = '$' .. C.vect_tex('p') .. '$'
-  local question = m.TexText('What vector', p_tex, 'has the property that', { arg_separator = ' ' })
+  local question = m.TexText('What vector', p_tex, 'has \\\\ the property that', { arg_separator = ' ' })
   question:to_edge(m.UP)
   question:set_color(m.YELLOW)
   question[2]:set_color(C.P_COLOR)
