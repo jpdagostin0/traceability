@@ -9,23 +9,74 @@ local m = require 'manim'
 local H = require 'parts.heat'
 
 -- get_labeled_image: a 16:9 card with its title at the top.
-local function labeled_image(text, caption)
+-- Thumbnails drawn with the library where the video shows stills of the
+-- earlier scenes (a sine graph, two graphs adding, a square wave's cosine
+-- sum, a graph with flat ends).
+local function curve(f, x0, x1, color)
+  local pts = {}
+  for i = 0, 60 do local x = x0 + (x1 - x0) * i / 60 pts[#pts + 1] = m.vec(x, f(x), 0) end
+  return m.VMobject(pts, { color = color or m.YELLOW, stroke_width = 3 })
+end
+
+local function axes_box(w)
+  return m.VGroup(m.Line(m.vec(0, 0, 0), m.vec(w, 0, 0), { stroke_width = 1.5, color = m.GREY_B }),
+    m.Line(m.vec(0, -0.6, 0), m.vec(0, 0.6, 0), { stroke_width = 1.5, color = m.GREY_B }))
+end
+
+local THUMBS = {
+  sine = function()
+    return m.VGroup(axes_box(3), curve(function(x) return 0.5 * math.sin(x * 2 * math.pi / 3) end, 0, 3))
+  end,
+  linearity = function()
+    local g = m.VGroup()
+    for k, freq in ipairs({ 1, 3 }) do
+      local part = m.VGroup(axes_box(1), curve(function(x) return 0.4 * math.sin(freq * x * math.pi) end, 0, 1))
+      part:shift(m.RIGHT * (k - 1) * 1.6)
+      g:add(part)
+    end
+    g:add(m.Tex('+'):move_to(m.vec(1.3, 0, 0)), m.Tex('='):move_to(m.vec(2.9, 0, 0)))
+    local sum = m.VGroup(axes_box(1), curve(function(x) return 0.4 * (math.sin(x * math.pi) + math.sin(3 * x * math.pi)) end, 0, 1))
+    sum:shift(m.RIGHT * 3.2)
+    g:add(sum)
+    return g
+  end,
+  fourier = function()
+    local function sq(x)
+      local s = 0
+      for n = 1, 9, 2 do s = s + math.cos(n * math.pi * x) * (n % 4 == 1 and 1 or -1) / n end
+      return 0.5 * 4 / math.pi * s
+    end
+    return m.VGroup(axes_box(3), curve(function(x) return sq(x / 3) end, 0, 3))
+  end,
+  boundary = function()
+    return m.VGroup(axes_box(3), curve(function(x) return 0.5 * math.cos(x * math.pi / 3) end, 0, 3),
+      m.Line(m.vec(-0.25, 0.5, 0), m.vec(0.25, 0.5, 0), { color = m.RED, stroke_width = 3 }),
+      m.Line(m.vec(2.75, -0.5, 0), m.vec(3.25, -0.5, 0), { color = m.RED, stroke_width = 3 }))
+  end,
+}
+
+local function labeled_image(text, thumb)
   local rect = m.ScreenRectangle({ height = 2, fill_color = m.BLACK, fill_opacity = 1, stroke_width = 0 })
   local border = m.ScreenRectangle({ height = 2, stroke_width = 2, color = m.WHITE })
   local text_mob = m.TexText(text)
   text_mob:next_to(rect:get_top(), m.DOWN, m.SMALL_BUFF)
-  local image = m.TexText(caption, { color = m.GREY_B }):scale(0.6)
-  image:move_to(rect:get_center() + m.DOWN * 0.3)
+  -- The thumbnail fills the space under the title.
+  local image = THUMBS[thumb]()
+  local room = text_mob:get_bottom()[2] - rect:get_bottom()[2] - 0.25
+  image:set_width(2.8)
+  if image:get_height() > room then image:set_height(room) end
+  image:move_to(m.vec(rect:get_center()[1], (text_mob:get_bottom()[2] + rect:get_bottom()[2]) / 2, 0))
   return m.VGroup(rect, image, border, text_mob)
 end
 
 return function(scene)
   H.begin(scene, 'A detour through boundary conditions', 404)
   local background = m.FullScreenFadeRectangle({ fill_color = m.GREY_D, fill_opacity = 1 })
+  background:shift(m.IN * 0.06)
   local images = m.VGroup(
-    labeled_image('Sine curves', '(sine curve temperature graph)'),
-    labeled_image('Linearity', '(adding solutions)'),
-    labeled_image('Fourier series', '(a sum of cosines)')
+    labeled_image('Sine curves', 'sine'),
+    labeled_image('Linearity', 'linearity'),
+    labeled_image('Fourier series', 'fourier')
   )
   for _, im in ipairs(images.submobjects) do im:set_height(3) end
   images:arrange(m.RIGHT, 1)
@@ -39,8 +90,8 @@ return function(scene)
   end
 
   local v_shift = m.DOWN * 2
-  local bc_image = labeled_image('Boundary\\\\conditions', '(the rod\'s ends)')
-  bc_image:set_height(3)
+  local bc_image = labeled_image('Boundary\\\\conditions', 'boundary')
+  bc_image:set_height(images[1]:get_height())
   bc_image:next_to(images[2], m.UP)
   local new_arrow0 = m.CurvedArrow(arrows[1]:get_start() + v_shift, bc_image:get_left() + m.LEFT * 0.1,
     { angle = -90 * H.DEG, color = m.WHITE })
