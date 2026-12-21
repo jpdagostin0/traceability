@@ -27,6 +27,8 @@ let ort: Ort | null = null;
 let session: InferenceSession | null = null;
 let config: VoiceConfig | null = null;
 let backend: 'webgpu' | 'wasm' = 'wasm';
+/** The adapter the WebGPU session runs on. */
+let adapter: GPUAdapter | null = null;
 
 const post = (reply: WorkerReply, transfer: Transferable[] = []) => (self as unknown as Worker).postMessage(reply, transfer);
 
@@ -62,10 +64,12 @@ async function loadModel(): Promise<Uint8Array> {
 }
 
 /** The WebGPU-capable runtime where the browser has JSPI, else the plain WebAssembly one. */
-async function loadRuntime(): Promise<Ort> {
+async function loadRuntime(powerPreference: GPUPowerPreference | undefined): Promise<Ort> {
   const jspi = typeof (WebAssembly as unknown as { Suspending?: unknown }).Suspending === 'function';
-  const gpu = 'gpu' in navigator && (await (navigator as Navigator & { gpu: GPU }).gpu.requestAdapter()) !== null;
-  if (jspi && gpu) {
+  if ('gpu' in navigator) {
+    adapter = await (navigator as Navigator & { gpu: GPU }).gpu.requestAdapter({ powerPreference }).catch(() => null);
+  }
+  if (jspi && adapter) {
     backend = 'webgpu';
     return (await import('onnxruntime-web/jspi')) as unknown as Ort;
   }
@@ -73,9 +77,11 @@ async function loadRuntime(): Promise<Ort> {
   return (await import('onnxruntime-web/wasm')) as unknown as Ort;
 }
 
-async function init() {
-  ort = await loadRuntime();
+async function init(powerPreference?: GPUPowerPreference) {
+  ort = await loadRuntime(powerPreference);
   ort.env.wasm.numThreads = 1;
+  // Without it ONNX Runtime asks for an adapter of its own, the browser's default.
+  if (backend === 'webgpu' && adapter) ort.env.webgpu.adapter = adapter;
   const [model, configResponse] = await Promise.all([loadModel(), fetchOk(VOICE + 'config.json')]);
   config = (await configResponse.json()) as VoiceConfig;
   try {
@@ -86,7 +92,8 @@ async function init() {
     backend = 'wasm';
     session = await ort.InferenceSession.create(model, { executionProviders: ['wasm'] });
   }
-  post({ type: 'ready', backend, speakers: config.num_speakers, sampleRate: config.audio.sample_rate });
+  const gpu = backend === 'webgpu' ? adapter?.info.vendor : undefined;
+  post({ type: 'ready', backend, gpu, speakers: config.num_speakers, sampleRate: config.audio.sample_rate });
 }
 
 type Reshape = typeof import('../wasm/voice/pipeline_voice.js').reshape_pitch;
@@ -195,6 +202,6 @@ async function speak(id: number, segments: string[], voice: VoiceChoice, rate: n
 
 self.addEventListener('message', (event: MessageEvent<WorkerRequest>) => {
   const request = event.data;
-  const run = request.type === 'init' ? init() : speak(request.id, request.segments, request.voice, request.rate);
+  const run = request.type === 'init' ? init(request.powerPreference) : speak(request.id, request.segments, request.voice, request.rate);
   run.catch((error: unknown) => post({ type: 'error', id: request.type === 'speak' ? request.id : null, message: String(error) }));
 });
