@@ -86,9 +86,11 @@ return function(scene)
   end
   local nonzero_size = m.TexText('Nonzero size...for now'):set_color(G.TIME_COLOR)
   nonzero_size:next_to(lhs[3], m.DOWN + m.RIGHT * 2, m.LARGE_BUFF)
-  local arrow = m.Arrow(nonzero_size:get_top(), lhs[3]:get_center())
+  local arrow = m.Arrow(nonzero_size:get_top(), lhs[3]:get_center(), { color = m.YELLOW })
   local rhs = m.Tex('{', 's', '(2+', 'dt', ')', '-', 's', '(2', ')', '\\over', 'dt}')
   rhs:next_to(lhs, m.RIGHT)
+  -- On the line of the left side's fraction bar, as manim's whole-Tex boxes put it.
+  rhs:shift(m.UP * (lhs[2]:get_center()[2] - rhs[10]:get_center()[2]))
   rhs[4]:set_color(G.TIME_COLOR)
   rhs[11]:set_color(G.TIME_COLOR)
   local numerator = m.VGroup(rhs[1], rhs[2], rhs[3], rhs[4], rhs[5], rhs[6], rhs[7], rhs[8], rhs[9])

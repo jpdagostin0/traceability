@@ -54,6 +54,8 @@ return function(scene)
   local dashed_h = m.DashedLine(h_line:get_start(), h_line:get_end(), { color = TIME_COLOR })
   local brace = m.Brace(dashed_h, m.RIGHT)
   local brace_text = brace:get_text('Distance traveled')
+  -- The video holds the plain graph a few seconds first (the brace is up at 1:46).
+  scene:wait(4)
   scene:play(m.Restore(t_dot))
   scene:wait()
   scene:play(m.Create(dashed_h))
