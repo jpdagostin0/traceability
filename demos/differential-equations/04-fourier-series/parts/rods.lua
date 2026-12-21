@@ -102,17 +102,15 @@ function R.rod(axes, x0, x1, f, pieces)
   return g
 end
 
---- `setup_clock`: a clock in the upper right with "Time:" and a number under it.
+--- `setup_clock`: a clock in the upper right with the time under it (the
+--- step scenes add only the number, not the "Time:" in front of it).
 function R.clock(time)
   local clock = m.Clock()
   clock:set_height(1)
   clock:to_corner(m.UR)
   clock:shift(m.LEFT * 0.4)
   local label = m.always_redraw(function()
-    local g = m.VGroup(m.TexText('Time: '), m.DecimalNumber(time:get_value()))
-    g:arrange(m.RIGHT, 0.15)
-    g:next_to(clock, m.DOWN)
-    return g
+    return m.DecimalNumber(time:get_value()):next_to(clock, m.DOWN)
   end)
   return clock, label
 end

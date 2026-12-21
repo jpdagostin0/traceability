@@ -12,9 +12,14 @@ return function(scene)
   local colors = m.color_gradient({ m.TEAL, m.RED }, 3)
   local c = {}
   for i = 1, 3 do c[i] = L.hex(colors[i]) end
-  local eq = m.Tex(string.format('m {\\textcolor{%s}{x\'\'(t)}} + \\mu {\\textcolor{%s}{x\'(t)}} + k {\\textcolor{%s}{x(t)}}'
-    .. ' = F_0 \\cos({\\textcolor{%s}{\\omega}} t)', c[3], c[2], c[1], L.hex(m.PINK)), { font_size = 48 })
-  scene:play(m.FadeIn(eq, { lag_ratio = 0.1 }))
-  scene:wait(14)
-  scene:play(m.FadeOut(eq))
+  L.flat(scene)
+  -- The equation, the transform's arrow and the algebraic answer X(s), as
+  -- the video shows them (the machine at work).
+  local machine = require('parts.opening').machine()
+  local col = machine[1]
+  scene:play(m.FadeIn(col[1], { lag_ratio = 0.1 }))
+  scene:play(m.GrowArrow(col[2]), m.FadeIn(machine[2]))
+  scene:play(m.Write(col[3]))
+  scene:wait(11)
+  scene:play(m.FadeOut(machine))
 end

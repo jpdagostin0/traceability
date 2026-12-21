@@ -25,10 +25,16 @@ function B.odes_to_exp(scene)
   local low_words = m.TexText('Solves', { font_size = 36 }):next_to(low, m.DOWN, m.SMALL_BUFF)
   exp:shift(m.UP * 0.25 + m.LEFT * 0.05)
   scene:add(words)
-  scene:wait()
-  scene:play(m.Write(top), m.Write(top_words))
   scene:wait(8)
+  scene:play(m.Write(top), m.Write(top_words))
+  scene:wait(2)
   scene:play(m.TransformFromCopy(top, low, { path_arc = -C.PI }), m.Write(low_words))
+  scene:wait(5)
+  -- The general linear equation with constant coefficients, written under
+  -- the cycle in the video.
+  local general = m.Tex('a_n x^{(n)}(t) + \\cdots + a_2 x\'\'(t) + a_1 x\'(t) + a_0 x(t) = 0', { font_size = 40 })
+  general:next_to(words, m.DOWN, 2.2)
+  scene:play(m.Write(general, { run_time = 3 }))
   scene:wait()
 end
 
@@ -151,7 +157,8 @@ function B.damping_force_demo(scene)
     local mid = S.mass_point(st, x) + m.vec(-0.25 * v, -0.5, 0)
     return m.Tex('-\\mu v', { font_size = 24, color = m.RED }):next_to(mid, m.DOWN, m.SMALL_BUFF)
   end)
-  scene:add(mass, velocity, v_label, damping, d_label)
+  -- The video keeps the equation and the x, x', x'' column on screen.
+  scene:add(B.state.equation, B.state.column, mass, velocity, v_label, damping, d_label)
   S.run(scene, st, 15)
 end
 
@@ -161,7 +168,7 @@ function B.solution_graph(scene)
   local s = B.state
   local st = s.st
   st.mu = 0.25
-  scene:add(s.spring, s.number_line, s.marker, s.equation)
+  scene:add(s.spring, s.number_line, s.marker, s.equation, s.column)
   local axes = m.Axes({ x_range = { 0, 20, 1 }, y_range = { -2, 2, 1 }, width = 12, height = 3,
     axis_config = { color = m.GREY } })
   axes:next_to(m.vec(0, 0.5, 0), m.UP, m.LARGE_BUFF)

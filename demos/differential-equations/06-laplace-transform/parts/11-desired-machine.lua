@@ -7,18 +7,7 @@
 local m = require 'manim'
 local L = require 'parts.laplace'
 
-local function machine()
-  local square = m.Rectangle({ width = 1.5, height = 2, fill_color = m.GREY_D, fill_opacity = 1, stroke_color = m.WHITE,
-    stroke_width = 2 })
-  local tri_in = m.Polygon(m.vec(-0.25, 0.5, 0), m.vec(0.25, 0, 0), m.vec(-0.25, -0.5, 0),
-    { fill_color = m.GREY_D, fill_opacity = 1, stroke_color = m.WHITE, stroke_width = 2 })
-  tri_in:move_to(square:get_left())
-  local tri_out = tri_in:copy():move_to(square:get_right())
-  local g = m.VGroup(tri_in, tri_out, square)
-  g:rotate(-math.pi / 2)
-  g:center()
-  return g
-end
+local machine = L.machine
 
 return function(scene)
   scene:section('The machine we want', { source = 236 })

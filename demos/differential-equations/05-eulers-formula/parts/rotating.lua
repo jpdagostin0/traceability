@@ -161,6 +161,8 @@ end
 function R.linearity_definition(scene)
   scene:section('Linearity', { source = 999 })
   C.fresh(scene)
+  local title = m.Text('Linearity', { font_size = 72 }):to_edge(m.UP)
+  scene:add(title)
   local x1, x2 = C.c(m.TEAL, 'x_1'), C.c(m.RED, 'x_2')
   local function eq(x) return "m " .. x .. "''(t) + k " .. x .. '(t) = 0' end
   local eqs = m.VGroup(m.Tex(eq(x1)), m.Tex(eq(x2)),
