@@ -52,7 +52,7 @@ return function(scene)
   local taylor_series = words:get_part_by_tex('Taylor'):copy()
   staging:play_student_changes({ 'happy', 'happy', 'happy' })
   -- The video keeps the bubble up until just before the next section.
-  scene:wait(2)
+  scene:wait(3.5)
   -- RemovePiCreatureBubble: the bubble goes, Taylor series stays and
   -- rises above the screen.
   scene:add(taylor_series)
