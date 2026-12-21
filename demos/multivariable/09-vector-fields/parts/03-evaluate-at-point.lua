@@ -1,76 +1,74 @@
--- EvaluateAtOnePoint: f(1, 2) = (-10, -8), drawn from the origin (far off
--- the screen) and then moved to start at the input point (1, 2).
+-- EvaluateAtOnePoint: the input point (1, 2) in red, f(1, 2) = (-10, -8)
+-- worked out in red in the lower right of the board, the vector drawn from
+-- the origin, then erased and drawn again starting at (1, 2).
 --
--- Built from the captions of the Khan Academy video "Vector fields,
--- introduction" (blackboard, no 3b1b/videos scene). CC BY-NC-SA 4.0, see
+-- Built from the Khan Academy video "Vector fields, introduction" (Grant
+-- Sanderson; blackboard, no 3b1b/videos scene). CC BY-NC-SA 4.0, see
 -- demos/LICENSE.
 local m = require 'manim'
-
-local function column(a, b)
-  return m.Matrix({ { a }, { b } }, { v_buff = 0.8, h_buff = 2 })
-end
+local B = require 'parts.board'
 
 return function(scene, ctx)
   scene:section('The input point (1, 2)', { source = 80 })
-  local axes = ctx.axes
-  local p = axes:c2p(1, 2)
-  local dot = m.Dot(p, { color = m.YELLOW })
-  local guides = m.VGroup(
-    m.DashedLine(axes:c2p(1, 0), p, { color = m.GREY_B }),
-    m.DashedLine(axes:c2p(0, 2), p, { color = m.GREY_B }))
-  local point_label = m.Tex('(1, 2)', { font_size = 36 })
-  point_label:next_to(dot, m.DR, m.SMALL_BUFF)
-  point_label:add_background_rectangle()
-  scene:play(m.Create(guides), m.FadeIn(dot))
-  scene:play(m.Write(point_label))
-  scene:wait(3)
+  local p = B.c2p(1, 2)
+  local dot = m.Dot(p, { color = B.RED, radius = 0.05 })
+  local point_label = m.Tex('(1, 2)', { color = B.RED, font_size = 40 })
+  point_label:next_to(dot, m.RIGHT, 0.12)
+  point_label:shift(m.UP * 0.1)
+  B.at(scene, 81)
+  scene:play(m.FadeIn(dot), { run_time = 0.5 })
+  B.write(scene, 3, point_label)
 
   scene:section('Evaluate f(1, 2)', { source = 88 })
-  local lhs = m.Tex('\\vec{\\textbf{f}}(1, 2)', '=')
-  lhs[1]:set_color(m.YELLOW)
-  local steps = {
-    column('2^3 - 9 \\cdot 2', '1^3 - 9 \\cdot 1'),
-    column('8 - 18', '1 - 9'),
-    column('-10', '-8'),
-  }
-  lhs:scale(0.8)
-  lhs:move_to(m.vec(1.9, 2.9, 0))
-  for _, s in ipairs(steps) do
-    s:scale(0.8)
-    s:next_to(lhs, m.RIGHT, m.MED_SMALL_BUFF)
-  end
-  local backing = m.BackgroundRectangle(m.VGroup(lhs, steps[1]), { opacity = 0.9, buff = 0.2 })
-  scene:play(m.FadeIn(backing), m.Write(lhs))
-  scene:wait(4)
-  scene:play(m.Write(steps[1]), { run_time = 3 })
-  scene:wait(8)
+  local lhs = m.Tex('f(1, 2) =', { color = B.RED })
+  lhs:set_width(1.74)
+  lhs:move_to({ 3.86, -1.18, 0 })
+  local column = B.column({ '2^3 - 9 \\cdot 2', '1^3 - 9 \\cdot 1' }, B.RED, 0.75)
+  column:set_width(1.9)
+  column:move_to({ 4.85, -1.46, 0 }, m.LEFT)
+  local result = m.VGroup(m.Tex('=', { color = B.RED }), B.column({ '-10', '-8' }, B.RED, 0.75))
+  result:arrange(m.RIGHT, 0.15)
+  result:set_width(1.75)
+  result:move_to({ 5.5, -3.05, 0 })
+  local brackets, entries = column:get_brackets(), column:get_entries()
+  B.at(scene, 94)
+  B.write(scene, 3, lhs)
+  B.at(scene, 98)
+  B.write(scene, 1, brackets[1])
+  B.at(scene, 100)
+  B.write(scene, 7, entries[1])
+  B.at(scene, 110)
+  B.write(scene, 7, entries[2])
 
   scene:section('Simplify', { source = 120 })
-  local current = steps[1]
-  for k = 2, 3 do
-    scene:play(m.ReplacementTransform(current, steps[k]), { run_time = 1.5 })
-    current = steps[k]
-    scene:wait(5)
-  end
+  B.at(scene, 122)
+  B.write(scene, 1, brackets[2])
+  B.at(scene, 127)
+  B.write(scene, 1, result[1])
+  B.at(scene, 130)
+  B.write(scene, 6, result[2])
 
   scene:section('Drawn from the origin', { source = 137 })
-  local from_origin = m.Arrow(axes:c2p(0, 0), axes:c2p(-10, -8), { buff = 0, color = m.YELLOW, stroke_width = 5 })
-  local ticks = m.VGroup()
-  for k = 1, 7 do
-    ticks:add(m.Dot(axes:c2p(-k, 0), { radius = 0.06, color = m.RED }))
+  local marks = m.VGroup()
+  for _, xy in ipairs({ { -10, 0 }, { 0, -8 } }) do
+    local q = B.c2p(xy[1], xy[2])
+    local d = xy[1] ~= 0 and m.UP or m.RIGHT
+    marks:add(m.Line(q - d * 0.12, q + d * 0.12, { color = B.YELLOW, stroke_width = 4 }))
   end
-  for k = 1, 4 do
-    ticks:add(m.Dot(axes:c2p(0, -k), { radius = 0.06, color = m.GREEN }))
-  end
-  scene:play(m.LaggedStartMap(m.FadeIn, ticks, { run_time = 4, lag_ratio = 0.5 }))
-  scene:play(m.GrowArrow(from_origin), { run_time = 2 })
-  scene:wait(6)
+  local from_origin = m.Arrow(B.c2p(0, 0), B.c2p(-10, -8), { buff = 0, color = B.YELLOW, stroke_width = 4 })
+  B.at(scene, 145)
+  scene:play(m.ShowCreation(marks[1]), { run_time = 0.5 })
+  B.at(scene, 150)
+  scene:play(m.ShowCreation(marks[2]), { run_time = 0.5 })
+  B.at(scene, 155)
+  scene:play(m.GrowArrow(from_origin), { run_time = 3.5 })
 
   scene:section('Start it at the point', { source = 162 })
-  scene:play(m.FadeOut(ticks))
-  local attached = m.Arrow(p, axes:c2p(1 - 10, 2 - 8), { buff = 0, color = m.YELLOW, stroke_width = 5 })
-  scene:play(m.Transform(from_origin, attached), { run_time = 3 })
-  scene:wait(10)
-  ctx.dot, ctx.guides, ctx.point_label = dot, guides, point_label
-  ctx.big_vector, ctx.evaluation = from_origin, m.VGroup(backing, lhs, current)
+  local attached = m.Arrow(p, B.c2p(1 - 10, 2 - 8), { buff = 0, color = B.YELLOW, stroke_width = 4 })
+  B.at(scene, 166)
+  scene:play(m.FadeOut(from_origin), m.FadeOut(marks), { run_time = 0.5 })
+  B.at(scene, 167)
+  scene:play(m.GrowArrow(attached), { run_time = 6 })
+  ctx.dot, ctx.point_label = dot, point_label
+  ctx.big_vector, ctx.evaluation = attached, m.VGroup(lhs, column, result)
 end

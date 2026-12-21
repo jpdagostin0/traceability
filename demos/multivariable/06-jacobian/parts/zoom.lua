@@ -11,14 +11,15 @@ local lts = require 'parts.lts'
 
 local Z = {}
 
---- The scene up to the transformation: returns the state for `play`.
+--- The scene up to the transformation, as the video cuts to it (the dense
+--- lines already drawn): returns the state for `play`.
 function Z.setup(scene, point)
   local st = lts.setup(scene, { show_coordinates = true, show_basis_vectors = false,
     x_radius = 10, y_radius = 7 })
   local frame = scene.zoomed_camera.frame
-  scene:activate_zooming()
   frame:set_color(m.YELLOW)
   frame:move_to(point)
+  scene:activate_zooming()
   local dense_lines = lts.get_dense_lines(point, frame:get_height())
 
   local square = lts.add_unit_square(st)
@@ -29,7 +30,6 @@ function Z.setup(scene, point)
   square:shift(point)
   st.square, st.point, st.dense_lines = square, point, dense_lines
 
-  scene:play(m.ShowCreation(dense_lines))
   scene:add_transformable_mobject(dense_lines)
   -- apply_nonlinear_transformation's subdivision, done once so the rewind
   -- restores the same points: the dense lines finely enough to stay smooth
@@ -50,14 +50,9 @@ function Z.play(st)
   })
 end
 
---- Back to the untransformed plane (the video plays the animation again).
+--- Cuts back to the untransformed plane (the video plays the animation again).
 function Z.rewind(st)
-  lts.restore(st, { run_time = 2 }, st.scene.zoomed_camera.frame)
-end
-
---- Leaves zooming before the blackboard comes back.
-function Z.finish(st)
-  st.scene:deactivate_zooming()
+  lts.restore(st, nil, st.scene.zoomed_camera.frame)
 end
 
 return Z

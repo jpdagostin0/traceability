@@ -15,6 +15,7 @@ local C = require 'parts.common'
 local G = require 'parts.gauss'
 
 local exp = math.exp
+local unpack = unpack or table.unpack
 
 return function(scene)
   C.start(scene, 'Slicing the other way', 571)
@@ -126,21 +127,38 @@ return function(scene)
   scene:play(m.FadeIn(first_area, { run_time = 3, rate_func = m.there_and_back_with_pause }))
   scene:remove(first_area)
 
-  -- MysteryConstant, the overlay naming C.
+  -- MysteryConstant, the overlay naming C, over the inset the video keeps in
+  -- the upper left from here to the end of the slices: the bell curve and
+  -- its integral (an earlier scene's frame, drawn with the library).
   scene:section('The mystery constant', { source = 620 })
-  -- The video's overlay sits on the frame's top edge; here the slice's
-  -- label is there, so the overlay goes to the bottom edge, on backings.
-  local eq_C = C.ctex('= C', { font_size = 24 }, { C = '#FC6255' })
-  eq_C:to_edge(m.DOWN):shift(3 * m.LEFT)
+  local inset = m.Screen({ height = 2.9, aspect_ratio = 5.2 / 2.9, color = m.GREY_B, stroke_width = 1,
+    content = function()
+      local plane = m.NumberPlane({ x_range = { -4, 4, 1 }, y_range = { 0, 1.5, 0.5 }, width = 7.6, height = 2.4,
+        background_line_style = { stroke_color = m.GREY_C, stroke_width = 1, stroke_opacity = 0.6 } })
+      plane:shift(m.DOWN * 0.55)
+      local pts = { plane:c2p(-4, 0) }
+      for i = 0, 100 do
+        local x = -4 + 8 * i / 100
+        pts[#pts + 1] = plane:c2p(x, exp(-x * x))
+      end
+      pts[#pts + 1] = plane:c2p(4, 0)
+      local bell = m.Polygon(unpack(pts))
+      bell:set_fill(m.BLUE_D, 0.8):set_stroke(m.BLUE_B, 2)
+      local fx = C.ctex('e^{-{x}^2}', { font_size = 36 })
+      fx:move_to(plane:c2p(1.0, 1.0))
+      local integral = C.ctex('\\int_{-\\infty}^\\infty e^{-{x}^2}\\,d{x} = C', { font_size = 36 }, { C = '#FC6255' })
+      integral:move_to(m.UP * 1.45)
+      return m.VGroup(m.Rectangle({ width = 7.4, height = 4.1 }):set_stroke(m.BLACK, 0), plane, bell, fx, integral)
+    end })
+  inset:to_corner(m.UL, 0.15)
+  inset:fix_in_frame()
   local words = m.Text('Mystery Constant', { font_size = 56, color = m.RED })
-  words:next_to(m.ORIGIN, m.RIGHT):to_edge(m.DOWN)
-  eq_C:add_background_rectangle()
-  words:add_background_rectangle()
-  local mc_arrow = m.Arrow(words:get_left(), eq_C:get_right(), { color = m.RED })
-  local overlay = m.VGroup(eq_C, words, mc_arrow):fix_in_frame()
-  scene:play(m.Write(words), m.FadeIn(eq_C, { shift = m.LEFT }), m.GrowArrow(mc_arrow))
-  scene:wait(2)
-  scene:play(m.FadeOut(overlay))
+  -- Right of the slice's label, which sits higher here than in the video.
+  words:move_to(m.vec(4.55, 3.45, 0))
+  local mc_arrow = m.Arrow(words:get_left(), inset:get_corner(m.UR) + m.vec(-0.7, -0.32, 0), { color = m.RED, buff = 0.15 })
+  local overlay = m.VGroup(words, mc_arrow):fix_in_frame()
+  scene:play(m.FadeIn(inset), m.Write(words), m.GrowArrow(mc_arrow))
+  scene:wait(3)
 
   -- Move the slice
   scene:section('Other slices', { source = 623 })
@@ -162,7 +180,11 @@ return function(scene)
     scene:play(m.Transform(copy, squished))
     scene:remove(copy)
     scene:wait()
-    scene:play(m.FadeOut(area_label))
+    if value == -0.75 then
+      scene:play(m.FadeOut(area_label), m.FadeOut(overlay))
+    else
+      scene:play(m.FadeOut(area_label))
+    end
   end
 
   -- Go back to finer slices
@@ -183,6 +205,6 @@ return function(scene)
   local top = G.func(0, y_a) + 0.05
   local dy_line = m.Line(axes:c2p(0, y_a, top), axes:c2p(0, y_b, top), { color = m.WHITE, stroke_width = 3 })
   local dy_label = m.Tex('dy', { font_size = 30 }):move_to(dy_line:get_center() + 0.3 * m.OUT)
-  scene:play(m.FadeIn(m.VGroup(dy_line, dy_label)))
+  scene:play(m.FadeIn(m.VGroup(dy_line, dy_label)), m.FadeOut(inset))
   scene:wait()
 end

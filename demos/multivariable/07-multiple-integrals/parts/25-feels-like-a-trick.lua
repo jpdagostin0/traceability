@@ -16,7 +16,8 @@ return function(scene)
   C.start(scene, 'It feels like a trick', 730)
   local words = { lines('This feels', 'like a trick'), lines('How could you have', 'discovered this?') }
   for _, w in ipairs(words) do w:to_corner(m.UL) end
-  local screen = m.ScreenRectangle({ height = 5 })
+  -- The screen shows the three integrals of CompareThreeIntegrals (video).
+  local screen = m.Screen({ height = 5, fill_color = m.GREY_E, content = C.three_integrals, buff = 0.3 })
   screen:to_corner(m.DR)
   scene:add(screen)
   local arrows = {}

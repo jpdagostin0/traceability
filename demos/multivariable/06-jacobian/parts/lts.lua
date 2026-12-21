@@ -21,14 +21,26 @@ function L.example_function(p)
   return m.vec(x + sin(y), y + sin(x), 0)
 end
 
---- Clears the scene and makes it a LinearTransformationScene. Options:
+--- Takes the animation (everything not on the board) off the scene.
+function L.clear_animation(scene)
+  local gone = {}
+  for _, mob in ipairs(scene.mobjects) do
+    if not mob.on_board then gone[#gone + 1] = mob end
+  end
+  if #gone > 0 then scene:remove(unpack(gone)) end
+end
+
+--- Clears the animation (the board stays) and makes the scene a
+--- LinearTransformationScene. Options:
 --- `show_coordinates`, `show_basis_vectors` (true), `unit_square`, and the
 --- planes' half extents `x_radius` (16), `y_radius` (9). Returns the state
 --- `{ scene, plane, square, background_plane }`.
 function L.setup(scene, opts)
   opts = opts or {}
   local xr, yr = opts.x_radius or 16, opts.y_radius or 9
+  L.clear_animation(scene)
   scene:setup_linear_transformation({
+    clear = false,
     show_basis_vectors = opts.show_basis_vectors,
     background_plane_kwargs = { x_radius = xr, y_radius = yr },
     foreground_plane_kwargs = { x_radius = xr, y_radius = yr, faded_line_ratio = 0 },
@@ -67,12 +79,13 @@ function L.save(st, ...)
   for _, mob in ipairs({ ... }) do mob:save_state() end
 end
 
---- Animates everything back to the state `save` remembered.
+--- Puts everything back to the state `save` remembered: the video cuts
+--- back to the start of the animation (`opts.run_time` animates it).
 function L.restore(st, opts, ...)
   local anims = {}
   for _, mob in ipairs(moved(st)) do anims[#anims + 1] = m.Restore(mob) end
   for _, mob in ipairs({ ... }) do anims[#anims + 1] = m.Restore(mob) end
-  anims[#anims + 1] = opts or { run_time = 2 }
+  anims[#anims + 1] = opts or { run_time = 1 / 15 }
   st.scene:play(unpack(anims))
 end
 

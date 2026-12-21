@@ -170,7 +170,8 @@ function J.show_similar_triangles(scene, st)
 
   -- WidthScaleLabel, laid over the picture.
   local width_label = m.Tex('\\text{Width scale factor} =', '{R \\over d}')
-  width_label:to_edge(m.DOWN)
+  -- Where the video lays WidthScaleLabel over the picture: upper right.
+  width_label:move_to({ 3.7, 2.65, 0 })
   C.overlay(width_label)
 
   scene:move_camera({ phi = 70 * DEG, theta = -70 * DEG, added_anims = {
