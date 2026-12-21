@@ -10,13 +10,17 @@ local m = require 'manim'
 local C = require 'parts.common'
 
 local exp, sqrt, PI = math.exp, math.sqrt, math.pi
+local unpack = unpack or table.unpack
 
 local function gauss_func(x, mu, sigma)
   return 1 / (sigma * sqrt(2 * PI)) * exp(-0.5 * ((x - mu) / sigma) ^ 2)
 end
 
 return function(scene)
-  C.start(scene, 'The bell curve\'s formula', 137)
+  -- The clip plays in parts/09's screen, under its title.
+  scene:section('The bell curve\'s formula', { source = 137 })
+  scene:clear()
+  C.last_video_screen(scene, C.last_video_frame)
   -- get_axes: a plane over the frame, (0, -1) at the bottom edge.
   local axes = m.NumberPlane({ x_range = { -4, 4, 1 }, y_range = { -1, 2, 1 }, width = m.FRAME_WIDTH, height = 6,
     background_line_style = { stroke_color = m.GREY_A, stroke_width = 2, stroke_opacity = 0.5 } })
@@ -91,7 +95,43 @@ return function(scene)
   local smooth_graph = axes:plot(function(x) return exp(-x * x) end, { color = m.YELLOW, stroke_width = 3 })
   scene:play(m.TransformMatchingTex(abs_formula, top[3]), m.Transform(graph, smooth_graph))
   scene:wait()
-  -- The area under it is root pi, divided out to make a distribution.
+  -- The area under it is root pi, divided out to make a distribution (the
+  -- clip's next beat, as the video shows it).
   scene:section('Dividing out root pi', { source = 156 })
-  scene:wait(28)
+  local function area_under(f)
+    local pts = { axes:c2p(-4, 0) }
+    for i = 0, 160 do
+      local x = -4 + 8 * i / 160
+      pts[#pts + 1] = axes:c2p(x, f(x))
+    end
+    pts[#pts + 1] = axes:c2p(4, 0)
+    local area = m.Polygon(unpack(pts))
+    area:set_fill(m.YELLOW, 0.5):set_stroke(m.YELLOW, 0)
+    return area
+  end
+  local function area_label(tex)
+    local label = m.Tex(tex, { font_size = 60 })
+    label:move_to(axes:c2p(1.9, 1.35))
+    local arrow = m.Arrow(label:get_corner(m.DL), axes:c2p(0.3, 0.35), { buff = 0.1 })
+    return m.VGroup(label, arrow)
+  end
+  local area = area_under(function(x) return exp(-x * x) end)
+  local root_pi = area_label('\\text{Area} = \\sqrt{\\pi}')
+  scene:play(m.FadeIn(area), m.FadeIn(root_pi))
+  scene:wait(2)
+  local scaled = m.Tex('{1 \\over \\sqrt{\\pi}} e^{-x^2}', kw):to_edge(m.UP)
+  local f1 = function(x) return exp(-x * x) / sqrt(PI) end
+  local one = area_label('\\text{Area} = 1')
+  scene:play(m.TransformMatchingTex(top[3], scaled),
+    m.Transform(graph, axes:plot(f1, { color = m.YELLOW, stroke_width = 3 })),
+    m.Transform(area, area_under(f1)), m.ReplacementTransform(root_pi, one), { run_time = 2 })
+  scene:wait(8)
+  local general = C.ctex('{1 \\over \\sigma \\sqrt{2\\pi}} e^{-{1 \\over 2} \\left({x \\over \\sigma}\\right)^2}',
+    { font_size = kw.font_size }, hex)
+  general:to_edge(m.UP)
+  local f2 = function(x) return gauss_func(x, 0, 0.98) end
+  scene:play(m.FadeOut(scaled), m.FadeIn(general),
+    m.Transform(graph, axes:plot(f2, { color = m.YELLOW, stroke_width = 3 })),
+    m.Transform(area, area_under(f2)), { run_time = 2 })
+  scene:wait(13)
 end
