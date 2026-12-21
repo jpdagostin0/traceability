@@ -154,7 +154,11 @@ function G.point(p, x, graph) return p.axes:i2gp(x, graph) end
 --- ExampleApproximation.construct: the function's graph, then its
 --- approximations of the orders in `order_sequence` morphing one into the
 --- next while their terms light up in the equation.
-function G.example_approximation(scene, p)
+--- `pace` (optional) speeds a replay up: `{ run_time, wait, final_wait }`
+--- for the graph animations and the waits (2, 1, 2 in the source).
+function G.example_approximation(scene, p, pace)
+  pace = pace or {}
+  local run_time, step_wait = pace.run_time or 2, pace.wait or 1
   G.setup_axes(scene, p, p.with_pi_labels)
   local func_graph = G.graph(p, p.func, p.function_color)
   local near_text = m.TexText(string.format('Near %s $= %d$', p.x_axis_label or '$x$', p.center_point))
@@ -176,20 +180,20 @@ function G.example_approximation(scene, p)
   equation:add_background_rectangle()
   local approx_graph = nil
   scene:add(equation, near_text)
-  scene:play(m.Create(func_graph, { run_time = 2 }))
+  scene:play(m.Create(func_graph, { run_time = run_time }))
   for i, n in ipairs(p.order_sequence) do
     local graph = G.graph(p, G.taylor_approximation(p.func, n, p.center_point, p.derivs), p.approximation_color)
     local light = terms[i]:animate():set_fill(p.approximation_color, 1)
     if approx_graph then
-      scene:play(m.Transform(approx_graph, graph, { run_time = 2 }), light)
+      scene:play(m.Transform(approx_graph, graph, { run_time = run_time }), light)
     else
       approx_graph = graph
-      scene:play(m.GrowFromPoint(approx_graph, G.point(p, p.center_point, func_graph), { run_time = 2 }), light)
+      scene:play(m.GrowFromPoint(approx_graph, G.point(p, p.center_point, func_graph), { run_time = run_time }), light)
     end
     scene:add(equation, near_text)
-    scene:wait()
+    scene:wait(step_wait)
   end
-  scene:wait(2)
+  scene:wait(pace.final_wait or 2)
   p.graph, p.approx_graph = func_graph, approx_graph
 end
 

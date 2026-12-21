@@ -133,13 +133,16 @@ function T.show_derivative_pattern(scene, p)
   scene:wait()
   for i = 1, 5 do scene:play(m.Indicate(rhs_group[i][2], { color = m.WHITE })) end
   scene:wait()
-  local flies = {}
+  local flies, landed = {}, {}
   for i = 1, 5 do
     local a = 0.6 * (i - 1) / 4
-    flies[i] = m.ReplacementTransform(derivs_at_zero[i][3]:copy(), p.dot:copy(),
+    landed[i] = p.dot:copy()
+    flies[i] = m.ReplacementTransform(derivs_at_zero[i][3]:copy(), landed[i],
       { run_time = 3, rate_func = m.squish_rate_func(m.smooth, a, a + 0.4) })
   end
   scene:play(unpack(flies))
+  -- The copies land on the dot; only the dot itself stays (it moves later).
+  scene:remove(unpack(landed))
   scene:add(p.dot)
   scene:wait()
   p.cosine_derivative_group = m.VGroup(derivs_at_zero, arrows, vdots, rhs_group)

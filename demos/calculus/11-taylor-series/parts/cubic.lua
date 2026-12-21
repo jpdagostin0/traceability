@@ -179,9 +179,11 @@ function C.show_cubic_curves(scene, p)
     scene:wait()
   end
   scene:play(m.Transform(graph, saved, { run_time = 2 }))
+  -- The real graph stays under the dimming rectangle; the bright copy fades
+  -- out with the cubic term (manim's own FadeOut(graph) play, merged so the
+  -- timing stays).
   real_graph:set_stroke(nil, 4)
-  scene:remove(graph)
-  scene:add(real_graph)
+  p.cubic_ghost = graph
 end
 
 function C.add_quartic_term(scene, p)
@@ -189,7 +191,7 @@ function C.add_quartic_term(scene, p)
   plus_quartic_term:next_to(p.polynomial, m.RIGHT)
   plus_quartic_term[2]:set_color(p.colors[5])
   scene:play(m.FadeOut(p.plus_cubic_term), m.FadeOut(p.polynomial_third_derivative),
-    m.FadeOut(p.polynomial_third_derivative_brace))
+    m.FadeOut(p.polynomial_third_derivative_brace), p.cubic_ghost and m.FadeOut(p.cubic_ghost) or nil)
   scene:play(m.Write(plus_quartic_term))
   scene:wait()
   p.plus_quartic_term = plus_quartic_term
@@ -224,7 +226,7 @@ function C.solve_for_c4(scene, p)
   local c4s = { p.fourth_deriv_alt_rhs[3], p.fourth_deriv_rhs.coef, p.plus_quartic_term[2] }
   local anims = {}
   for i, c4 in ipairs(c4s) do
-    local fraction = m.Tex('\\tfrac{1}{24}'):set_color(p.colors[5])
+    local fraction = m.Tex('\\frac{1}{24}'):set_color(p.colors[5])
     fraction:move_to(c4, m.LEFT)
     fraction:shift(m.SMALL_BUFF * m.UP)
     local a = 0.5 * (i - 1) / 3

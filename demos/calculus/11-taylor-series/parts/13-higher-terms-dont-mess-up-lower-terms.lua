@@ -25,7 +25,7 @@ return function(scene)
   scene:section('Higher terms leave lower ones alone', { source = 549 })
   scene:clear()
   local colors = { C.new().colors[1], C.new().colors[3], C.new().colors[5] }
-  local c2_tex = '\\left(-\\tfrac{1}{2}\\right)'
+  local c2_tex = '\\left(-\\frac{1}{2}\\right)'
   local polynomial = m.Tex('P(x) = ', '1', '+', c2_tex, 'x^2', '+', 'c_4', 'x^4')
   polynomial:shift(2 * m.LEFT + m.UP)
   local c0, c2, c4 = polynomial[2], polynomial[4], polynomial[7]

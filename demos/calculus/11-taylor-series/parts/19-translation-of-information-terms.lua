@@ -11,7 +11,7 @@ return function(scene)
   scene:section('One term at a time', { source = 752 })
   scene:clear()
   local p = T.last
-  scene:add(p.axes, p.graph, p.v_line, p.dot, p.derivs_at_zero, p.polynomial)
+  scene:add(p.axes, p.x_axis_labels, p.graph, p.v_line, p.dot, p.derivs_at_zero, p.polynomial)
   T.walk_through_terms(scene, p)
   scene:section('Around any input a', { source = 782 })
   T.show_polynomial_around_a(scene, p)

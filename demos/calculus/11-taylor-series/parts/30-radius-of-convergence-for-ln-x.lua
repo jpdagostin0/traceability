@@ -41,8 +41,23 @@ return function(scene)
   local center_v_line = m.VGroup(v_lines[2], v_lines[2]:copy())
   scene:play(dot:animate():move_to(p.axes:c2p(1, 0)):set_fill(m.YELLOW, 1))
   scene:wait()
-  scene:play(m.GrowFromCenter(center_v_line))
+  -- ln's derivatives, shown beside the series in the video (an edit).
+  local derivs = m.VGroup()
+  for n, rhs in ipairs({ '\\frac{1}{x}', '\\frac{-1}{x^2}', '\\frac{1 \\cdot 2}{x^3}',
+    '\\frac{-1 \\cdot 2 \\cdot 3}{x^4}' }) do
+    local d = n == 1 and 'd' or ('d^' .. n)
+    local dx = n == 1 and 'dx' or ('dx^' .. n)
+    derivs:add(m.Tex(string.format('\\frac{%s(\\ln)}{%s}(x) = %s', d, dx, rhs))
+      :set_color(({ m.YELLOW, m.GREEN, m.RED, m.PURPLE })[n]))
+  end
+  derivs:scale(0.8)
+  derivs:arrange(m.DOWN, m.MED_SMALL_BUFF, { aligned_edge = m.LEFT })
+  derivs:next_to(series, m.DOWN, m.MED_LARGE_BUFF, m.LEFT)
+  for _, d in ipairs(derivs.submobjects) do d:add_background_rectangle() end
+  scene:play(m.GrowFromCenter(center_v_line), m.FadeIn(derivs, { lag_ratio = 0.3 }))
   scene:play(m.Transform(center_v_line, outer_v_lines))
+  scene:wait(4)
+  scene:play(m.FadeOut(derivs))
   scene:section('Converging at 1.5', { source = 1196 })
   -- show_converging_point
   local colors = { p.colors[2], p.colors[3], p.colors[4], p.colors[5], p.colors[6], m.GREEN, m.MAROON_B }
