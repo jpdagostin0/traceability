@@ -6,7 +6,7 @@ use bevy::prelude::*;
 use bevy::render::render_resource::{Extent3d, Face, TextureDimension, TextureFormat};
 use bevy_panorbit_camera::PanOrbitCamera;
 use pipeline_proto as proto;
-use pipeline_proto::flatbuffers::root;
+use pipeline_proto::flatbuffers::{Vector, root};
 
 use crate::bridge;
 use crate::camera::{self, CameraReport, FrameModel, Pose};
@@ -170,6 +170,42 @@ pub fn decode(bytes: &[u8]) -> Result<Decoded, &'static str> {
         drawing_colors,
         style: Style::of(&frame),
     })
+}
+
+/// Whether two `ScriptResponse` frame buffers look the same in the view:
+/// the same meshes, view options and keyframed camera. Their times, measures
+/// and annotations (drawn by the page) may differ.
+pub fn same_picture(a: &[u8], b: &[u8]) -> bool {
+    let frame = |bytes| {
+        root::<proto::ScriptResponse>(bytes)
+            .ok()
+            .and_then(|r| r.body_as_frame())
+    };
+    let (Some(a), Some(b)) = (frame(a), frame(b)) else {
+        return false;
+    };
+    a.camera() == b.camera()
+        && Style::of(&a) == Style::of(&b)
+        && same_mesh(a.mesh(), b.mesh())
+        && same_mesh(a.drawing(), b.drawing())
+}
+
+fn same_mesh(a: Option<proto::Mesh>, b: Option<proto::Mesh>) -> bool {
+    fn bytes<T>(vector: Option<Vector<'_, T>>) -> &[u8] {
+        vector.map_or(&[], |v| v.bytes())
+    }
+    match (a, b) {
+        (None, None) => true,
+        (Some(a), Some(b)) => {
+            bytes(a.indices()) == bytes(b.indices())
+                && bytes(a.positions()) == bytes(b.positions())
+                && bytes(a.colors()) == bytes(b.colors())
+                && bytes(a.normals()) == bytes(b.normals())
+                && bytes(a.uvs()) == bytes(b.uvs())
+                && bytes(a.unlit()) == bytes(b.unlit())
+        }
+        _ => false,
+    }
 }
 
 /// The frame's time and the camera `t.camera` gives for it, if the script has keyframes.

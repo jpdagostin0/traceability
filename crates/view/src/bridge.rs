@@ -3,7 +3,8 @@
 //! JavaScript calls arrive outside the schedule, so they are queued here and
 //! the event loop is woken to let systems pick them up.
 
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
+use std::rc::Rc;
 
 use bevy::winit::EventLoopProxy;
 use bevy::winit::WinitUserEvent;
@@ -17,13 +18,16 @@ struct Link {
 
 #[derive(Default)]
 struct Inbox {
-    frame: Option<Vec<u8>>,
+    frame: Option<Rc<[u8]>>,
+    /// The frame pushed last, queued or already shown.
+    last: Option<Rc<[u8]>>,
     commands: Vec<Vec<u8>>,
 }
 
 thread_local! {
     static LINK: RefCell<Option<Link>> = const { RefCell::new(None) };
     static INBOX: RefCell<Inbox> = RefCell::new(Inbox::default());
+    static RENDER_SCALE: Cell<f32> = const { Cell::new(1.0) };
 }
 
 /// Whether `connect` has run.
@@ -45,9 +49,25 @@ pub fn wake() {
     });
 }
 
-/// Queues a frame. Only the newest one is kept: older frames are already stale.
+/// Queues a frame. Only the newest one is kept: older frames are already
+/// stale. A frame showing the same picture as the one before it (a scene
+/// holding still while its clock runs) is dropped without waking the app,
+/// so nothing is rendered for it.
 pub fn push_frame(bytes: &[u8]) {
-    INBOX.with_borrow_mut(|inbox| inbox.frame = Some(bytes.to_vec()));
+    let same = INBOX.with_borrow(|inbox| {
+        inbox
+            .last
+            .as_deref()
+            .is_some_and(|last| crate::model::same_picture(last, bytes))
+    });
+    if same {
+        return;
+    }
+    let frame: Rc<[u8]> = bytes.into();
+    INBOX.with_borrow_mut(|inbox| {
+        inbox.frame = Some(frame.clone());
+        inbox.last = Some(frame);
+    });
     wake();
 }
 
@@ -58,13 +78,30 @@ pub fn push_command(bytes: &[u8]) {
 }
 
 /// The newest queued frame, if any.
-pub fn take_frame() -> Option<Vec<u8>> {
+pub fn take_frame() -> Option<Rc<[u8]>> {
     INBOX.with_borrow_mut(|inbox| inbox.frame.take())
 }
 
 /// The commands queued since the last call.
 pub fn take_commands() -> Vec<Vec<u8>> {
     INBOX.with_borrow_mut(|inbox| std::mem::take(&mut inbox.commands))
+}
+
+/// See [`crate::render_scale`].
+pub fn set_render_scale(scale: f32) {
+    let scale = if scale.is_finite() && scale > 0.0 {
+        scale.min(1.0)
+    } else {
+        1.0
+    };
+    if RENDER_SCALE.replace(scale) != scale {
+        wake();
+    }
+}
+
+/// The share of the host's device pixels the canvas has (1 = all of them).
+pub fn render_scale() -> f32 {
+    RENDER_SCALE.get()
 }
 
 /// Hands a `ViewEvent` buffer to the JavaScript callback.
