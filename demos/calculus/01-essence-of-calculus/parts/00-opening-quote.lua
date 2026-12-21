@@ -7,7 +7,8 @@ local m = require 'manim'
 return function(scene)
   scene:section('Opening quote', { source = 0 })
   m.play_opening_quote(scene, {
-    quote = { 'The art of doing mathematics is finding \\\\ that', 'special case', '\\\\ that contains all the germs of generality.' },
+    quote = { "``The art of doing mathematics is finding \\\\ that", 'special case',
+      "that contains all the \\\\ germs of generality.''" },
     highlighted_quote_terms = { ['special case'] = m.BLUE },
     author = 'David Hilbert',
     run_time = 4,
