@@ -11,7 +11,20 @@ local C = require 'parts.common'
 
 return function(scene)
   C.start(scene, 'Neighbours all around', 896, true)
-  scene:set_camera_orientation({ phi = 70 * C.DEG, theta = -110 * C.DEG, zoom = 0.9, focus = m.vec(0, 0, 1) })
+  -- The video keeps ShowLaplacian's formula on top and shows this surface
+  -- small in the lower half.
+  local eq = C.d3_equation()
+  eq:to_edge(m.UP, m.MED_SMALL_BUFF)
+  local group = m.VGroup(eq[4], eq[5], eq[6], eq[7], eq[8])
+  local brace = m.Brace(group, m.DOWN)
+  local laplacian = m.Tex('\\nabla^2 T', { font_size = 60 })
+  laplacian:next_to(brace, m.DOWN)
+  local name = m.TexText('“Laplacian”')
+  name:next_to(laplacian, m.DOWN)
+  local hud = m.VGroup(eq, brace, laplacian, name)
+  hud:fix_in_frame()
+  scene:add(hud)
+  scene:set_camera_orientation({ phi = 70 * C.DEG, theta = -110 * C.DEG, zoom = 0.55, focus = m.vec(0, 0, 4.5) })
   scene:begin_ambient_camera_rotation(0.02)
   local axes = m.ThreeDAxes({ x_range = { -5, 5, 1 }, y_range = { -5, 5, 1 }, z_range = { -4, 4, 1 },
     x_length = 5, y_length = 5, z_length = 4 })
@@ -45,8 +58,9 @@ return function(scene)
   scene:play(m.FadeIn(dot, { scale = 5 }))
   scene:play(m.Create(line))
   scene:play(m.FadeIn(circle))
-  scene:play(m.TransformFromCopy(ring(false), ring(true)))
-  scene:add(surface_circle)
+  -- Lift the ring onto the surface (a transformed copy of a one-off ring
+  -- stayed behind as a stray circle once the point moved on).
+  scene:play(m.FadeIn(surface_circle, { shift = m.OUT }))
   for _, v in ipairs({ { -4, 0 }, { 0, -1 }, { 4, 0 }, { 0, 1 } }) do
     scene:play(m.ChangeValue(px, px:get_value() + v[1], { run_time = 3 }),
       m.ChangeValue(py, py:get_value() + v[2], { run_time = 3 }))
