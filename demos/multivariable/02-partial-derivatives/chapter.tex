@@ -110,9 +110,9 @@ $(-1, 1)$ lowers the output, by about twice the length of the step
 \begin{figure}
   \centering
   \pview[time=96, width=0.8]
-  \caption{The computation of $\partial f / \partial x$: the two copies of
-    $y$ in $f(x, y) = x^2 y + \sin y$ are boxed as constants, giving
-    $2xy + 0 = 2(-1)(1) = -2$ at $(-1, 1)$.}
+  \caption{The computation of $\partial f / \partial x$: with $y$ held
+    constant only $x^2$ in $f(x, y) = x^2 y + \sin y$ varies (underlined),
+    giving $2xy = 2(-1)(1) = -2$ at $(-1, 1)$.}
   \label{fig:fx-algebra}
 \end{figure}
 
@@ -263,8 +263,9 @@ expression, as Proposition~\ref{prop:ordinary} says it must.
 \begin{figure}
   \centering
   \pview[time=323, width=0.8]
-  \caption{The computation of $\partial f / \partial y$ with $x^2$ boxed as a
-    constant: $x^2 + \cos y = (-1)^2 + \cos 1 = 1 + \cos 1 \approx 1.54$.}
+  \caption{The computation of $\partial f / \partial y$ with $x^2$ held
+    constant: $x^2 + \cos y$, which at $(-1, 1)$ is $(-1)^2 + \cos 1$, one plus
+    a positive number ($1 + \cos 1 \approx 1.54$).}
   \label{fig:fy-algebra}
 \end{figure}
 

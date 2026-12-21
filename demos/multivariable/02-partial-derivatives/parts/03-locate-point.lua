@@ -12,7 +12,7 @@ return function(scene)
   -- From above the x axis runs right and the y axis up the screen.
   scene:move_camera({
     phi = 0, theta = -90 * G.DEG, zoom = 0.8, focus = { -0.4, 0.3, 0 }, run_time = 2.5,
-    added_anims = { G.surf:animate():set_opacity(0.25), G.mesh:animate():set_opacity(0.15) },
+    added_anims = { G.surf:animate():set_opacity(0.25), G.mesh:animate():set_opacity(0.05) },
   })
   local o, a, b = G.p(0, 0), G.p(G.X0, 0), G.p(G.X0, G.Y0)
   local step_x = m.Arrow(o, a, { buff = 0, color = G.X_COLOR, stroke_width = 5, tip_length = 0.2 })
@@ -28,7 +28,7 @@ return function(scene)
   G.dot = m.Dot(G.P, { color = m.YELLOW, radius = 0.09 })
   scene:move_camera(G.camera_right(1.6, {
     run_time = 3,
-    added_anims = { G.surf:animate():set_opacity(0.82), G.mesh:animate():set_opacity(0.5),
+    added_anims = { G.surf:animate():set_opacity(0.9), G.mesh:animate():set_opacity(G.MESH_OPACITY),
       m.FadeOut(step_x), m.FadeOut(step_y), m.FadeOut(coords) },
   }))
   scene:play(m.Create(G.drop), m.GrowFromCenter(G.dot))

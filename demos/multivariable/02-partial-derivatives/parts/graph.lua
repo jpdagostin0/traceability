@@ -14,12 +14,20 @@ local G = {}
 
 G.DEG = m.DEGREES
 G.R = 1.6
--- z is drawn at half scale, or the corners (|f| ~ 5) leave the frame.
-G.Z_UNIT = 0.5
+-- z at full scale, as the video's grapher: the graph is a tall, steep
+-- valley that runs past the top and bottom of the frame.
+G.Z_UNIT = 1
 G.X0, G.Y0 = -1, 1
 G.CURVE_COLOR = m.RED
 G.TANGENT_COLOR = m.BLUE
 G.X_COLOR, G.Y_COLOR = m.BLUE_C, m.RED_C
+-- The video's colours: light blue graph, yellow axes, white formula, the
+-- x work in green and the y work in yellow.
+G.SURFACE_COLOR = m.BLUE_B
+G.MESH_OPACITY = 0.12
+G.AXES_COLOR = m.YELLOW
+G.X_WORK, G.Y_WORK = 0x66E04F, m.YELLOW
+G.WORK_SIZE = 34
 
 function G.f(x, y) return x * x * y + math.sin(y) end
 function G.fx(x, y) return 2 * x * y end
@@ -34,7 +42,7 @@ function G.on_graph(x, y) return G.p(x, y, G.f(x, y)) end
 G.P = G.on_graph(G.X0, G.Y0)
 
 -- The camera the video mostly looks from.
-G.HOME = { phi = 68 * G.DEG, theta = -60 * G.DEG, zoom = 0.8, focus = { 0, 0, 0.2 } }
+G.HOME = { phi = 76 * G.DEG, theta = -70 * G.DEG, zoom = 0.8, focus = { 0, 0, 0.4 } }
 
 function G.camera(over)
   local c = {}
@@ -52,31 +60,37 @@ function G.camera_right(dx, over)
   return c
 end
 
+--- Facing the plane x = -1 a little from the side (y to the right), the
+--- graph left of centre, room on the right for the y work.
+function G.face_x(over)
+  local c = { phi = 80 * G.DEG, theta = -12 * G.DEG, zoom = 0.85, focus = m.vec(G.X0, 0.9, 0.6) }
+  for k, v in pairs(over or {}) do c[k] = v end
+  return c
+end
+
 --- Axes with x, y labels.
 function G.axes()
   local R = G.R
   local axes = m.ThreeDAxes({
     x_range = { -R - 0.5, R + 0.5, 1 }, y_range = { -R - 0.5, R + 0.5, 1 }, z_range = { -6, 6, 2 },
     x_length = 2 * R + 1, y_length = 2 * R + 1, z_length = 12 * G.Z_UNIT,
+    axis_config = { color = G.AXES_COLOR },
   })
   local labels = m.VGroup(
-    m.Tex('x', { font_size = 40, color = G.X_COLOR }):move_to({ R + 0.85, 0, 0 }),
-    m.Tex('y', { font_size = 40, color = G.Y_COLOR }):move_to({ 0, R + 0.85, 0 }),
-    m.Tex('z', { font_size = 40 }):move_to({ 0, 0, 6 * G.Z_UNIT + 0.35 })
+    m.Tex('x', { font_size = 36, color = G.AXES_COLOR }):move_to({ R + 0.85, 0, 0 }),
+    m.Tex('y', { font_size = 36, color = G.AXES_COLOR }):move_to({ 0, R + 0.85, 0 }),
+    m.Tex('z', { font_size = 36, color = G.AXES_COLOR }):move_to({ 0, 0, 6 * G.Z_UNIT + 0.35 })
   )
   return axes, labels
 end
 
---- The graph: a surface shaded by height and a mesh of x and y lines.
+--- The graph: a smooth light blue surface (the video's grapher draws no
+--- grid lines; the mesh stays faint).
 function G.surface()
   local R = G.R
   local surface = m.Surface(function(u, v) return G.on_graph(u, v) end, {
-    u_range = { -R, R }, v_range = { -R, R }, resolution = { 40, 40 }, color = m.BLUE_D, opacity = 0.8,
+    u_range = { -R, R }, v_range = { -R, R }, resolution = { 40, 40 }, color = G.SURFACE_COLOR, opacity = 0.9,
   })
-  surface:set_color_by_function(function(p)
-    local a = math.max(0, math.min(1, (p[3] / G.Z_UNIT + 5) / 10))
-    return m.interpolate_color(m.GREEN_E, m.TEAL_C, a)
-  end)
   local mesh = m.VGroup()
   for k = 0, 8 do
     local c = -R + 2 * R * k / 8
@@ -86,8 +100,8 @@ function G.surface()
       a[#a + 1] = G.on_graph(t, c)
       b[#b + 1] = G.on_graph(c, t)
     end
-    mesh:add(m.VMobject(a, { color = m.GREEN_A, stroke_width = 1, stroke_opacity = 0.5 }))
-    mesh:add(m.VMobject(b, { color = m.GREEN_A, stroke_width = 1, stroke_opacity = 0.5 }))
+    mesh:add(m.VMobject(a, { color = m.BLUE_A, stroke_width = 1, stroke_opacity = G.MESH_OPACITY }))
+    mesh:add(m.VMobject(b, { color = m.BLUE_A, stroke_width = 1, stroke_opacity = G.MESH_OPACITY }))
   end
   return surface, mesh
 end
@@ -100,8 +114,8 @@ function G.plane(along_x, c, opts)
   return m.Surface(function(u, v)
     if along_x then return G.p(u, c, v) end
     return G.p(c, u, v)
-  end, { u_range = { -R, R }, v_range = { -6, 6 }, resolution = { 1, 1 },
-    color = opts.color or m.GREY_C, opacity = opts.opacity or 0.2 })
+  end, { u_range = { -R, R }, v_range = { -3, 3.2 }, resolution = { 1, 1 },
+    color = opts.color or m.GREY_A, opacity = opts.opacity or 0.45 })
 end
 
 --- The curve the plane `G.plane(along_x, c)` cuts from the graph.
@@ -118,7 +132,7 @@ end
 --- The tangent line at P along x (`along_x`) or y, of graph slope `slope`.
 function G.tangent(along_x, slope, opts)
   opts = opts or {}
-  local h = opts.half_length or 1.1
+  local h = opts.half_length or 2
   local d = along_x and G.p(1, 0, slope) or G.p(0, 1, slope)
   d = d * (h / math.sqrt(d[1] * d[1] + d[2] * d[2] + d[3] * d[3]))
   return m.Line(G.P - d, G.P + d, { color = opts.color or G.TANGENT_COLOR, stroke_width = opts.stroke_width or 7 })
@@ -143,13 +157,6 @@ function G.nudge(along_x, h)
   return m.VGroup(run, rise, secant, run_label, rise_label)
 end
 
---- Where the corner card with a result goes: under the formula, left.
-function G.card_place(card)
-  card:to_corner(m.UL, 0.3)
-  card:shift(m.DOWN * 1.1)
-  return card
-end
-
 --- A HUD expression, fixed in frame.
 function G.hud(...)
   local t = m.Tex(...)
@@ -157,40 +164,24 @@ function G.hud(...)
   return t
 end
 
---- The function's formula, coloured as the video writes it.
+--- The function's formula, white in the top left corner as the video
+--- writes it.
 function G.formula()
-  local t = m.Tex('f(', 'x', ',', 'y', ')', '=', 'x', '^2', 'y', '+', '\\sin(', 'y', ')', { font_size = 40 })
-  for _, i in ipairs({ 2, 7 }) do t[i]:set_color(G.X_COLOR) end
-  for _, i in ipairs({ 4, 9, 12 }) do t[i]:set_color(G.Y_COLOR) end
-  t:move_to({ 0, 3.4, 0 })
+  local t = m.Tex('f(', 'x', ',', 'y', ')', '=', 'x', '^2', 'y', '+', '\\sin(', 'y', ')', { font_size = 38 })
+  t:to_corner(m.UL, 0.3)
   t:fix_in_frame()
   return t
 end
 
---- A small box around a Tex part (parts carry the whole expression's box,
---- so the size is given, centred on the part's ink).
-function G.box(part, w, h, color)
-  local r = m.Rectangle({ width = w or 0.45, height = h or 0.6, color = color or m.YELLOW, stroke_width = 3 })
-  r:move_to(part:get_center())
-  r:fix_in_frame()
-  return r
-end
-
---- A short arrow pointing up at a Tex part from below.
-function G.arrow_to(part, color)
+--- The video's hand-drawn underline (a small bracket) under a Tex part.
+function G.underline(part, color, width)
   local c = part:get_center()
-  local a = m.Arrow(c - m.vec(0, 1.0, 0), c - m.vec(0, 0.4, 0), { buff = 0, color = color or m.YELLOW, stroke_width = 4 })
-  a:fix_in_frame()
-  return a
-end
-
---- "Treat as a constant" under the arrows `arrows`.
-function G.constant_label(arrows, color)
-  local t = m.TexText('Treat as a constant', { font_size = 30, color = color or m.YELLOW })
-  t:next_to(arrows, m.DOWN, 0.1)
-  t:add_background_rectangle()
-  t:fix_in_frame()
-  return t
+  local w = (width or 0.4) / 2
+  local y = c[2] - 0.3
+  local u = m.VMobject({ m.vec(c[1] - w, y + 0.1, 0), m.vec(c[1] - w, y, 0), m.vec(c[1] + w, y, 0), m.vec(c[1] + w, y + 0.1, 0) },
+    { color = color or G.X_WORK, stroke_width = 3 })
+  u:fix_in_frame()
+  return u
 end
 
 return G
