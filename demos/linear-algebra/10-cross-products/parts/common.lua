@@ -39,11 +39,11 @@ function C.space(scene, opts)
   scene:set_camera_orientation(o)
 end
 
---- The x, y and z axes of the 3D shots.
+--- The x, y and z axes of the 3D shots (yellow in the video's renders).
 function C.axes(extent)
   extent = extent or 4
   return m.ThreeDAxes({ x_range = { -extent, extent, 1 }, y_range = { -extent, extent, 1 },
-    z_range = { -extent + 1, extent - 1, 1 }, axis_config = { color = m.GREY_B } })
+    z_range = { -extent + 1, extent - 1, 1 }, axis_config = { color = m.YELLOW } })
 end
 
 --- A faded grid of the xy plane for the 3D shots.

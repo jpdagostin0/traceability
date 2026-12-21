@@ -2,7 +2,7 @@
 -- ThreeDTwoPossiblePerpendicularVectors and ThreeDCrossProductExample are
 -- empty classes in chapter8.py: the video shows footage rendered
 -- elsewhere). Redrawn here from the narration in the chapter's
--- ThreeDScene: axes, a faint floor grid and vectors seen from above and in
+-- ThreeDScene: yellow axes and vectors seen from above and in
 -- front, the camera turning slowly, with the 2D overlay scenes
 -- (WriteAreaOfParallelogram, WriteCrossProductProperties,
 -- LabelingExampleVectors) fixed in the frame over the top.
@@ -29,7 +29,8 @@ function T.space(scene, opts)
   T.camera(scene, opts)
   local axes = C.axes(4)
   local floor = C.floor(4)
-  scene:add(floor, axes)
+  -- The video's renders show the axes alone, no floor grid.
+  scene:add(axes)
   return axes, floor
 end
 

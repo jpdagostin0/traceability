@@ -19,7 +19,7 @@ return function(scene)
   local c0 = T.cross(v, w0)
   local k = 2.5 / m.norm(m.vec(c0[1], c0[2], c0[3]))
   local w = { w0[1] * k, w0[2] * k, w0[3] * k }
-  local v_arrow, v_label = T.vector(v, C.V_COLOR, V_TEX)
+  local v_arrow, v_label = T.vector(v, C.U_COLOR, V_TEX)
   local w_arrow, w_label = T.vector(w, C.W_COLOR, W_TEX)
   local parallelogram = C.parallelogram(v, w, { color = m.BLUE, opacity = 0.45 })
   scene:begin_ambient_camera_rotation(0.06)
