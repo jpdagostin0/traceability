@@ -20,7 +20,7 @@ return function(scene)
   -- manim's ThoughtBubble(width = 5, height = 4) shrinks what it holds to fit.
   if bubble:get_width() > 5 then bubble:set_width(5) end
   bubble:next_to(randy:get_corner(m.UR), m.RIGHT)
-  local vector = m.Vector({ 1, 2 })
+  local vector = m.Vector({ 1, 2 }, { color = m.YELLOW }) -- 2016 Vector() was YELLOW
   vector:move_to(randy:get_corner(m.UL), m.DL)
   local dual_words = m.TexText('Dual vector')
   dual_words:set_color_by_gradient(m.BLUE, m.YELLOW)

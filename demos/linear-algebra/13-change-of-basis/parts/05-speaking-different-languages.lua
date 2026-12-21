@@ -13,7 +13,7 @@ return function(scene)
   local title = m.TexText('Different languages')
   title:to_edge(m.UP)
 
-  local vector = m.Vector({ 3, 2 })
+  local vector = m.Vector({ 3, 2 }, { color = m.YELLOW }) -- 2016 Vector() was YELLOW
   vector:center():shift(m.DOWN)
   you.coords = m.Matrix({ 3, 2 })
   you.text = m.TexText('Looks to be')
