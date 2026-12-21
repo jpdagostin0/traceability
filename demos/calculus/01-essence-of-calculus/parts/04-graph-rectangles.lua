@@ -26,7 +26,11 @@ return function(scene)
   local arrows = m.VGroup()
   for _, ring in ipairs(rings.submobjects) do
     if (ring.target.fill_opacity or 0) > 0 then
-      arrows:add(m.Arrow(arrow_start, ring.target:get_center(), { color = ring:get_color() }))
+      local c = ring.target:get_center()
+      local dir = arrow_start - c
+      dir = dir / math.sqrt(dir[1] ^ 2 + dir[2] ^ 2)
+      local edge = c + dir * (ring.target:get_width() / 2)
+      arrows:add(m.Arrow(arrow_start, edge, { color = ring:copy():set_stroke(nil, 0):get_color() }))
     end
   end
   scene:add(rings, s.radius_group)
@@ -69,7 +73,7 @@ return function(scene)
 
   -- unwrap_rings_onto_graph
   scene:section('Rectangles on the r axis', { source = 282 })
-  local graph = axes:get_graph(function(r) return 2 * math.pi * r end)
+  local graph = axes:get_graph(function(r) return 2 * math.pi * r end, { color = m.BLUE })
   local rects = G.rects(axes, graph, 0.1, rings)
   local transformed, ghosts = G.ring_targets(scene, axes, rings, rects)
   scene:play(m.MoveToTarget(transformed[3], { path_arc = -math.pi / 2, run_time = 2 }))

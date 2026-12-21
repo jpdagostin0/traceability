@@ -29,7 +29,7 @@ return function(scene)
   local _ = ticks
 
   -- draw_sine_graph: the wave, and a dashed height following its end.
-  local graph = axes:get_graph(math.sin, { x_range = { 0, X_MAX } })
+  local graph = axes:get_graph(math.sin, { x_range = { 0, X_MAX }, color = m.BLUE })
   local progress = m.ValueTracker(0)
   local v_line = m.always_redraw(function()
     local x = progress:get_value()
@@ -43,13 +43,15 @@ return function(scene)
 
   -- DerivativeOfSineIsSlope, laid over the graph.
   scene:section('The derivative is the slope', { source = 816 })
-  local tex = m.Tex('\\frac{d(\\sin(\\theta))}{d\\theta} = ', '\\text{Slope of this graph}')
-  tex:set_width(m.FRAME_WIDTH - 1)
-  tex:to_edge(m.DOWN)
-  tex:set_color(m.BLUE)
+  -- The video lays the class's equation over the graph's top, smaller, with
+  -- sin(theta) and "this graph" blue (tex[0][2:8], tex[1][-9:]).
+  local blue = string.format('#%06X', m.BLUE)
+  local tex = m.Tex('\\frac{d({\\textcolor{' .. blue .. '}{\\sin(\\theta)}})}{d\\theta} = ',
+    '\\text{Slope of }{\\textcolor{' .. blue .. '}{\\text{this graph}}}')
+  tex:set_width(7.8)
+  tex:to_edge(m.UP, 0.3):to_edge(m.RIGHT, 0.45)
   scene:play(m.Write(tex, { run_time = 2 }))
   scene:wait()
-  scene:play(m.FadeOut(tex))
 
   -- draw_derivative_from_slopes
   scene:section('Drawing the slopes', { source = 824 })
@@ -70,8 +72,11 @@ return function(scene)
   scene:wait()
   local last_theta, next_theta = 0, math.pi / 2
   while last_theta < X_MAX - 1e-9 do
-    scene:play(m.SecantSlopeGroupChange(ss_group, { target_x = next_theta }),
-      m.ChangeValue(deriv, next_theta, { run_time = 3 }))
+    local anims = { m.SecantSlopeGroupChange(ss_group, { target_x = next_theta }),
+      m.ChangeValue(deriv, next_theta, { run_time = 3 }) }
+    -- The equation stays up through the first slope, as in the video.
+    if last_theta == 0 then anims[#anims + 1] = m.FadeOut(tex) end
+    scene:play(unpack(anims))
     scene:wait()
     if math.abs(next_theta - 2 * math.pi) < 1e-9 then
       local words = m.TexText('Looks a lot like $\\cos(\\theta)$')

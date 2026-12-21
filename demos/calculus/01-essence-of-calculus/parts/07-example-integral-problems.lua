@@ -51,7 +51,13 @@ return function(scene)
   local axes = m.GraphAxes({ x_max = 8, y_axis_height = 5.5, x_axis_label = '$t$', y_axis_label = '',
     graph_origin = m.DOWN * 3 + m.LEFT * 4.5 })
   local y_max = 10
-  local s_graph = axes:get_graph(function(t) return 1.8 * y_max * m.smooth(t / T_MAX) end, { x_range = { 0, 8 } })
+  -- 2017 manim's smooth was an unclamped sigmoid, so v(t) is a bell with tails.
+  local function smooth(t)
+    local function sigmoid(x) return 1 / (1 + math.exp(-x)) end
+    local err = sigmoid(-5)
+    return (sigmoid(10 * (t - 0.5)) - err) / (1 - 2 * err)
+  end
+  local s_graph = axes:get_graph(function(t) return 1.8 * y_max * smooth(t / T_MAX) end)
   local v_graph = axes:get_derivative_graph(s_graph)
   local rects = axes:get_riemann_rectangles(v_graph, { x_min = 0, x_max = T_MAX, dx = DT })
   rects:set_fill(nil, 0.5)

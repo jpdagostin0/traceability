@@ -364,6 +364,7 @@ function P.ignore_corner(s)
   words:shift(m.DOWN * m.MED_SMALL_BUFF)
   local arrow = m.Arrow(words:get_right(), corner_copy:get_left(), { buff = m.SMALL_BUFF, color = m.RED })
   scene:play(corner:animate():set_color(m.RED), corner_copy:animate():set_color(m.RED))
+  s.corner_ignored = true
   scene:wait()
   scene:play(m.Write(words), m.Create(arrow))
   scene:wait()
@@ -384,6 +385,9 @@ local function alt_parts(s, changes)
   local df_boxes = P.get_df_boxes(alt)
   alt.box_label_group[2][2]:shift(m.RIGHT * df_boxes[3]:get_width())
   alt.df_boxes = placed_df_boxes(alt)
+  -- ReconfigurableScene replays the alternative scene up to here, so a
+  -- corner already marked to ignore stays red.
+  if s.corner_ignored then alt.df_boxes[2]:set_color(m.RED) end
   alt.df_box_labels = P.get_df_box_labels(alt, alt.df_boxes)
   alt.nudge_label_group = P.get_nudge_label_group(alt)
   return alt

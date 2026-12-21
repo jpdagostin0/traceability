@@ -59,13 +59,16 @@ return function(scene)
 
   -- ask_question
   scene:section('The question', { source = 879 })
-  local question = m.TexText('At time $t=0$,', ' is \\\\ the car moving?', { arg_separator = '' })
+  local question = m.TexText('At time ', '$t=0$', ',', ' is \\\\ the car ', 'moving', '?', { arg_separator = '' })
+  question[2]:set_color(m.RED)
   question:next_to(axes:c2p(0, 10), m.RIGHT)
-  local arrow = m.Arrow(question:get_bottom(), origin)
-  scene:play(m.Write(question[1], { run_time = 1 }))
+  -- 2017 manim's Arrow was yellow by default.
+  local arrow = m.Arrow(question:get_bottom(), origin, { color = m.YELLOW })
+  local first, rest = m.VGroup(question[1], question[2], question[3]), m.VGroup(question[4], question[5], question[6])
+  scene:play(m.Write(first, { run_time = 1 }))
   scene:play(m.MoveCar(car, origin))
   scene:wait()
-  scene:play(m.Write(question[2]))
+  scene:play(m.Write(rest))
   scene:play(m.Create(arrow))
   scene:wait(2)
 
@@ -119,8 +122,8 @@ return function(scene)
 
   -- single_out_question
   scene:section('The question makes no sense', { source = 922 })
-  local moving_word = question[2]
-  local moment_word = question[1]
+  local moving_word = question[5]
+  local moment_word = first
   local brace = m.Brace(m.VGroup(derivative[5], derivative[6], derivative[7], derivative[8], derivative[9]))
   local brace_text = m.TexText('Best constant \\\\ approximation'):next_to(brace, m.DOWN)
   local everything = m.VGroup(axes, graph, label, car, arrow, derivative, line, dot)

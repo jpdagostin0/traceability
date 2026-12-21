@@ -8,8 +8,8 @@ local m = require 'manim'
 return function(scene)
   scene:section('Opening quote', { source = 0 })
   m.play_opening_quote(scene, {
-    quote = { 'Who has not been amazed to learn that the function', '$y = e^x$,',
-      'like a phoenix rising again from its own', 'ashes, is its own derivative?' },
+    quote = { "``Who has not been amazed to learn that the function \\\\", '$y = e^x$,',
+      'like a phoenix rising again from its own ashes, is its \\\\', "own derivative?''" },
     highlighted_quote_terms = { ['$y = e^x$,'] = m.MAROON_B },
     author = 'Francois le Lionnais',
     run_time = 4,

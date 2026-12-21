@@ -13,8 +13,9 @@ local P = require 'parts.parabola'
 return function(scene)
   scene:section('The fundamental theorem', { source = 920 })
   scene:clear()
-  -- The area picture as AreaUnderParabola leaves it, without playing it.
-  local p = P.new({ graph_origin = m.DOWN * 3 + m.LEFT * 5.4, x_axis_width = 5.2, y_axis_height = 4.4 })
+  -- The area picture as PlayingTowardsDADX starts, without playing it,
+  -- shrunk to half size on the left as the video composites it.
+  local p = P.new({ graph_origin = m.DOWN * 2.5 + m.LEFT * 6 })
   scene:force_skipping()
   P.setup_axes(scene, p)
   P.show_graph(scene, p)
@@ -23,9 +24,20 @@ return function(scene)
   P.show_variable_endpoint(scene, p)
   P.name_integral(scene, p)
   scene:revert_to_original_skipping_status()
+  local K = 0.5
+  -- Every leaf once (a mobject can sit in several of the scene's groups).
+  local seen = {}
+  for _, mob in ipairs(scene.mobjects) do
+    for _, leaf in ipairs(mob:family_leaves()) do
+      if not seen[leaf] then
+        seen[leaf] = true
+        leaf:scale(K, { about_point = m.ORIGIN }):shift(m.LEFT * 3.4 + m.UP * 0.1)
+      end
+    end
+  end
 
   local words = m.TexText('Fundamental theorem of calculus'):to_edge(m.UP)
-  local arrow = m.DoubleArrow(m.LEFT, m.RIGHT):shift(m.RIGHT * 2)
+  local arrow = m.DoubleArrow(m.LEFT, m.RIGHT):set_color(m.YELLOW):shift(m.RIGHT * 2)
   local deriv = m.Tex('{dA', '\\over \\,', 'dx}', '=', 'x^2')
   deriv:set_color_by_tex('dA', m.GREEN)
   deriv:next_to(arrow, m.RIGHT)
@@ -42,6 +54,12 @@ return function(scene)
   P.move_right_point_to(scene, p, p.default_right_x, { run_time = 2 })
   P.nudge_x(scene, p)
   local l = P.sliver(p, p.deriv_dx)
+  -- The sliver's labels at the picture's scale.
+  l.dx_label:scale(K):next_to(l.dx_brace, m.DOWN, K * m.SMALL_BUFF)
+  l.dA_label:scale(K):next_to(l.dA_rect, m.RIGHT, K * m.MED_LARGE_BUFF, m.UP)
+  l.dA_arrow = m.Arrow(l.dA_label:get_bottom() + m.DOWN * K * m.MED_SMALL_BUFF, l.dA_rect:get_center(),
+    { buff = 0, color = m.WHITE, tip_length = 0.12 })
+  l.label_copy:next_to(l.side_brace, m.LEFT, K * m.SMALL_BUFF)
   scene:play(m.FadeOut(p.right_point_slider), m.FadeIn(m.VGroup(l.dx_brace, l.dx_label)))
   scene:play(m.FadeIn(l.dA_rect), m.GrowFromCenter(l.side_brace), m.FadeIn(l.label_copy))
   scene:play(m.Write(l.dA_label), m.Create(l.dA_arrow))

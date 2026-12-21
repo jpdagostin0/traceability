@@ -8,10 +8,10 @@ local m = require 'manim'
 return function(scene)
   scene:section('Opening quote', { source = 0 })
   m.play_opening_quote(scene, {
-    quote = { 'So far as the theories of mathematics are about', 'reality,', 'they are not', 'certain;',
-      '\\\\ so far as they are', 'certain,', 'they are not about', 'reality.' },
+    quote = { "``So far as the theories of mathematics are about", 'reality,', '\\\\ they are not', 'certain;',
+      'so far as they are', 'certain,', 'they are not \\\\ about', "reality.''" },
     highlighted_quote_terms = { ['reality,'] = m.BLUE, ['certain;'] = m.GREEN, ['certain,'] = m.GREEN,
-      ['reality.'] = m.BLUE },
+      ["reality.''"] = m.BLUE },
     author = 'Albert Einstein',
     run_time = 5,
   })

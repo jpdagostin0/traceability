@@ -47,6 +47,29 @@ local function introduce_expression(scene, p)
   p.mass_function, p.mass_brace = M_t, mass_brace
 end
 
+-- The video cuts in small GraphOfTwoToT renders at the lower left (an edit
+-- over this scene): the plain graph while the mass doubles, then the
+-- one-day secant from t = 3 while asking about day 3 to 4.
+local function small_graph(with_secant)
+  local axes = m.GraphAxes({
+    x_axis_label = with_secant and '$t$' or '', y_axis_label = '', x_labeled_nums = { 1, 2, 3, 4, 5, 6 },
+    y_labeled_nums = with_secant and { 8, 16, 24 } or { 8, 16, 24, 32 }, x_max = 6, y_min = 0,
+    y_max = with_secant and 24 or 32, y_tick_frequency = 2, graph_origin = m.DOWN * 2.5 + m.LEFT * 5,
+  })
+  local graph = axes:get_graph(function(t) return 2 ^ t end,
+    { color = m.BLUE_C, x_range = { -1, with_secant and 4.6 or 5 } })
+  local group = m.VGroup(axes, graph)
+  local ss
+  if with_secant then
+    ss = axes:get_secant_slope_group(3, graph, { dx = 1, df_label = 'dM', dx_label = 'dt',
+      dx_line_color = GREEN, df_line_color = m.BLUE_C, secant_line_color = m.RED, secant_line_length = 6 })
+    group:add(ss)
+  end
+  group:set_width(with_secant and 4.4 or 3.6)
+  group:to_corner(m.DL, m.MED_LARGE_BUFF)
+  return group, axes, graph, ss
+end
+
 local function introduce_pi_creatures(scene, p)
   local num_start_days = 4
   P.reset(scene, p)
@@ -55,6 +78,8 @@ local function introduce_pi_creatures(scene, p)
   scene:play(m.Transform(p.func, p.mass_function), m.Transform(p.pop_brace, p.mass_brace),
     m.Transform(p.pop_brace.label, p.mass_brace.label))
   scene:wait()
+  local inset, inset_axes, inset_graph = small_graph(false)
+  scene:play(m.FadeIn(inset_axes), m.Create(inset_graph, { run_time = 2 }))
   for _ = 1, p.num_days - num_start_days do
     P.let_one_day_pass(scene, p)
     scene:wait()
@@ -63,6 +88,7 @@ local function introduce_pi_creatures(scene, p)
   for i = 1, p.n_on do blinks[#blinks + 1] = m.Blink(p.creatures[i]) end
   scene:play(unpack(blinks))
   scene:wait()
+  scene:play(m.FadeOut(inset))
 end
 
 local function count_through_days(scene, p)
@@ -121,6 +147,11 @@ end
 local function growth_per_day(scene, p)
   local day_to_day, frac = from_day_to_day_label(p)
   scene:play(m.FadeOut(p.dM_dt_question), m.FadeOut(p.population_size_descriptor), m.FadeIn(day_to_day))
+  local inset, inset_axes, inset_graph, ss = small_graph(true)
+  scene:play(m.FadeIn(inset_axes), m.Create(inset_graph, { run_time = 2 }))
+  scene:play(m.Create(ss))
+  scene:wait(2)
+  scene:play(m.FadeOut(inset))
   local rect = let_day_pass_and_highlight(scene, p, frac)
   for _ = 1, 2 do
     local new_day_to_day, new_frac = from_day_to_day_label(p)

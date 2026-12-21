@@ -19,8 +19,10 @@ return function(scene)
   local colors = m.color_gradient({ m.BLUE_D, m.YELLOW }, NUM_EXPONENTS)
   local derivatives = m.VGroup()
   for exponent = 1, NUM_EXPONENTS do
-    local d = m.Tex('\\frac{d(x^' .. exponent .. ')}{dx} = ', string.format('%d x^{%d}', exponent, exponent - 1))
-    d[1]:set_color(colors[exponent])
+    -- Only x^n is coloured (manim's derivative[0][2:4]).
+    local hex = string.format('#%06X', colors[exponent])
+    local d = m.Tex('\\frac{d({\\textcolor{' .. hex .. '}{x^' .. exponent .. '}})}{dx} = ',
+      string.format('%d x^{%d}', exponent, exponent - 1))
     derivatives:add(d)
   end
   derivatives:arrange(m.DOWN, m.MED_LARGE_BUFF, { aligned_edge = m.LEFT })

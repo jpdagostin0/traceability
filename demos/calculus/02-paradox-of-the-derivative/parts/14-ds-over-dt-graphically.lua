@@ -42,8 +42,9 @@ return function(scene)
     grp[1]:become(i[1])
     grp[2]:become(fr)
   end, { run_time = 3 }))
+  local old_frame = frame
   inset, frame = Z.ds_dt_inset(display, axes, f, START_TIME, DT, final_zoom)
-  scene:remove(mid)
+  scene:remove(mid, old_frame)
   scene:add(inset[1], frame)
   for k = 2, 3 do
     local line, brace, text = inset[k][1], inset[k][2], inset[k][3]

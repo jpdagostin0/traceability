@@ -9,9 +9,9 @@ return function(scene)
   scene:section('Opening quote', { source = 0 })
   m.play_opening_quote(scene, {
     quote = {
-      'Using the chain rule is like peeling an onion: \\\\',
-      'you have to deal with each layer at a time, and \\\\',
-      'if it is too big you will start crying.',
+      "``Using the chain rule is like peeling an onion: you have to \\\\",
+      'deal with each layer at a time, and if it is too big you will \\\\',
+      "start crying.''",
     },
     author = '(Anonymous professor)',
   })

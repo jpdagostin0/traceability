@@ -80,7 +80,7 @@ return function(scene)
   local target_calculus = m.TexText('calculus')
   local invent_calculus = m.VGroup(invent, target_calculus):arrange(m.RIGHT, m.MED_SMALL_BUFF)
   invent_calculus:next_to(student, m.UP, 1.5 * m.LARGE_BUFF):shift(m.RIGHT)
-  local arrow = m.Arrow(invent_calculus:get_bottom(), student:get_top())
+  local arrow = m.Arrow(invent_calculus:get_bottom(), student:get_top(), { color = m.YELLOW })
   local fader = m.Rectangle({ width = m.FRAME_WIDTH, height = m.FRAME_HEIGHT, stroke_width = 0,
     fill_color = m.BLACK, fill_opacity = 0.5 })
   scene:play(m.FadeIn(fader))
