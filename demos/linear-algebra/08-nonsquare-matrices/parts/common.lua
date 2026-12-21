@@ -75,21 +75,26 @@ end
 
 --- A grid of the plane over [-n, n]^2 for 3D views (its image under a 3x2
 --- matrix is the column space).
+--- The video's 3D tool drew that plane as a grey-teal sheet with bright
+--- cyan grid lines: the sheet is the group's first member.
 function C.grid(n, step)
   local plane = m.NumberPlane({ x_range = { -n, n, step or 1 }, y_range = { -n, n, step or 1 },
-    background_line_style = { stroke_color = m.BLUE_D, stroke_width = 2, stroke_opacity = 0.8 },
+    background_line_style = { stroke_color = m.BLUE_B, stroke_width = 3, stroke_opacity = 0.95 },
     faded_line_ratio = 0 })
-  return plane
+  local sheet = m.Polygon({ -n, -n, 0 }, { n, -n, 0 }, { n, n, 0 }, { -n, n, 0 },
+    { stroke_width = 0, fill_color = 0x5A8288, fill_opacity = 0.75 })
+  return m.VGroup(sheet, plane)
 end
 
 --- A small copy of the input plane fixed in the frame (for the
 --- side-by-side views): grid, i-hat and j-hat around `center`, `unit`
 --- frame units per unit. Returns the group and a map from plane
 --- coordinates to frame points.
-function C.input_panel(center, unit, extent)
+function C.input_panel(center, unit, extent, y_extent)
   center = m.tovec(center)
-  local plane = m.NumberPlane({ x_range = { -extent, extent, 1 }, y_range = { -extent, extent, 1 },
-    x_length = 2 * extent * unit, y_length = 2 * extent * unit,
+  y_extent = y_extent or extent
+  local plane = m.NumberPlane({ x_range = { -extent, extent, 1 }, y_range = { -y_extent, y_extent, 1 },
+    x_length = 2 * extent * unit, y_length = 2 * y_extent * unit,
     background_line_style = { stroke_color = m.BLUE_D, stroke_width = 2, stroke_opacity = 0.8 },
     faded_line_ratio = 0 })
   plane:move_to(center)
@@ -115,7 +120,7 @@ end
 --- A title fixed in the frame, with a backing.
 function C.hud_title(text, opts)
   opts = opts or {}
-  local title = m.TexText(text, { font_size = opts.font_size or 40, color = opts.color })
+  local title = m.TexText(text, { font_size = opts.font_size or 56, color = opts.color })
   title:add_background_rectangle()
   title:fix_in_frame()
   return title

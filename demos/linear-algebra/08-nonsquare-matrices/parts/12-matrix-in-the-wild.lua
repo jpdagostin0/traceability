@@ -18,7 +18,18 @@ return function(scene)
   randy:to_corner(m.DL)
   local matrix = m.Matrix({ { 3, 1 }, { 4, 1 }, { 5, 9 } })
   matrix:next_to(randy, m.RIGHT, m.LARGE_BUFF, m.DOWN)
-  local inside = m.Tex('\\mathbb{R}^2 \\to \\mathbb{R}^3', { color = m.YELLOW })
+  -- The green screen showed the output plane in 3D: a tilted teal sheet
+  -- with bright grid lines and the moved i-hat and j-hat.
+  local function P(x, y) return m.vec(1.0 * x - 0.45 * y, 0.35 * x + 0.55 * y, 0) end
+  local inside = m.VGroup(m.Polygon(P(-2, -2), P(2, -2), P(2, 2), P(-2, 2),
+    { stroke_width = 0, fill_color = 0x5A8288, fill_opacity = 0.85 }))
+  for k = -2, 2 do
+    inside:add(m.Line(P(k, -2), P(k, 2), { color = m.BLUE_B, stroke_width = 2 }))
+    inside:add(m.Line(P(-2, k), P(2, k), { color = m.BLUE_B, stroke_width = 2 }))
+  end
+  inside:add(m.Arrow(P(0, 0), P(1, 0), { buff = 0, color = m.X_COLOR, stroke_width = 4 }))
+  inside:add(m.Arrow(P(0, 0), P(0, 1), { buff = 0, color = m.Y_COLOR, stroke_width = 4 }))
+  inside:set_height(1.1)
   inside:scale(1.5)
   -- The stand-in's bubble opens up and to the left, so the group sits
   -- lower left instead of manim's upper left.

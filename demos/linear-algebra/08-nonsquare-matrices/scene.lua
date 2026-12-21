@@ -14,6 +14,10 @@
 -- the whole chapter is one ThreeDScene whose 2D scenes look straight down.
 local m = require 'manim'
 
+-- 2016 manim's TeX is ~1.18x manimgl's size in these videos (measured on
+-- titles against the video frames).
+m.config.font_size_for_unit_height = 122
+
 local scene = m.ThreeDScene({ title = 'Nonsquare matrices', fit = 'contain' })
 scene:describe('A 3 by 2 matrix lifts the flat plane onto a tilted plane in space, a 2 by 3 matrix presses '
   .. 'space onto the plane, and a 1 by 2 matrix sends the plane onto a number line with dots staying evenly spaced.')
