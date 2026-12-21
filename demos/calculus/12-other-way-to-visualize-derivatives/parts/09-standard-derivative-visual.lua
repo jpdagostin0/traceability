@@ -28,7 +28,8 @@ return function(scene)
   -- show_function_graph
   local axes = m.GraphAxes({ y_max = 8, y_axis_height = 5 })
   scene:add(axes)
-  local graph = axes:get_graph(func, { samples = 160 })
+  -- GraphScene's first graph colour (default_graph_colors) was BLUE.
+  local graph = axes:get_graph(func, { samples = 160, color = m.BLUE })
   local graph_label = axes:get_graph_label(graph, 'f(x)', { x_val = 9.5 })
   local input_tracker = m.ValueTracker(4)
   local deriv_input_tracker = m.ValueTracker(4)

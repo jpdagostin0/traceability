@@ -41,10 +41,11 @@ function P.ask_question(s)
   local rhs = m.Tex(string.format('%.5f', PHI_BRO) .. '\\dots', { color = m.YELLOW }):scale(1.5)
   local equals = m.Tex('='):scale(1.5)
   -- MathJax sets the nested fraction larger than manim did: keep it to
-  -- the right half of the frame, as in the video.
-  if frac:get_width() > 4.6 then
-    frac.scale_factor = frac.scale_factor * 4.6 / frac:get_width()
-    frac:set_width(4.6)
+  -- the width measured on the video (7.9, from the left edge to past the
+  -- middle).
+  if frac:get_width() > 7.9 then
+    frac.scale_factor = frac.scale_factor * 7.9 / frac:get_width()
+    frac:set_width(7.9)
   end
   local group = m.VGroup(frac, equals, rhs)
   equals:next_to(frac, m.RIGHT)
@@ -54,8 +55,18 @@ function P.ask_question(s)
 
   friend:change_mode('confused')
   morty:change_mode('pondering')
+  -- The video's bubble sits to the friend's left, under the fraction, its
+  -- words smaller (measured).
+  local get_bubble = friend.get_bubble
+  function friend.get_bubble(self, content, opts)
+    local b = m.SpeechBubble(content, { at = self:get_corner(m.UL) + m.vec(0.2, 0.1, 0), direction = m.RIGHT,
+      kind = opts and opts.kind })
+    self.get_bubble = get_bubble
+    return b
+  end
+  local question = m.TexText('Would this be valid? \\\\ If not, why not?', { font_size = 30 })
   scene:play(m.Write(frac, { run_time = 15 }), m.FadeInFromDown(equals), m.FadeInFromDown(rhs),
-    m.PiCreatureSays(friend, 'Would this be valid? \\\\ If not, why not?', { look_at = frac }),
+    m.PiCreatureSays(friend, question, { look_at = frac }),
     morty:animate():look_at(frac))
   scene:wait()
   local anims = { m.RemovePiCreatureBubble(friend, { target_mode = 'pondering', look_at = frac }) }
