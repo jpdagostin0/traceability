@@ -17,7 +17,7 @@ function S.build(time)
   local p = P.new(m.vec(-3.6, -0.3, 0), 5)
   local plate = m.always_redraw(function() return P.plate(p, time:get_value(), 30) end)
   local graph = m.always_redraw(function()
-    return P.graph(p, time:get_value(), m.vec(3.3, -0.9, 0), { size = 4.6, resolution = 28 })
+    return P.graph(p, time:get_value(), m.vec(3.3, -0.9, 0), { size = 4.6, resolution = 28, z_scale = 2.4 })
   end)
   return m.VGroup(plate, graph)
 end
@@ -27,7 +27,9 @@ function S.run(scene, name, source, duration)
   local time = m.ValueTracker(0)
   local group = S.build(time)
   scene:play(m.FadeIn(group))
-  scene:play(m.ChangeValue(time, 0.25 * duration, { run_time = duration - 1, rate_func = m.linear }))
+  -- Slowly: the video's plate and graph are still clearly uneven at the end
+  -- (the sin 3x and sin 2y terms barely decayed: time runs to ~0.15).
+  scene:play(m.ChangeValue(time, 0.02 * duration, { run_time = duration - 1, rate_func = m.linear }))
 end
 
 return setmetatable(S, { __call = function(_, scene) S.run(scene, 'Colour and graph', 31, 8) end })
