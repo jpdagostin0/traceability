@@ -10349,7 +10349,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/bridge.rs",
-                "line": 30
+                "line": 34
               }
             },
             {
@@ -10363,7 +10363,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/bridge.rs",
-                "line": 35
+                "line": 39
               }
             },
             {
@@ -10377,7 +10377,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/bridge.rs",
-                "line": 40
+                "line": 44
               }
             },
             {
@@ -10386,12 +10386,12 @@
               "kind": "function",
               "signature": "pub fn push_frame(bytes: &[u8])",
               "brief": "Queues a frame.",
-              "description": "Only the newest one is kept: older frames are already stale.",
+              "description": "Only the newest one is kept: older frames are already\nstale. A frame showing the same picture as the one before it (a scene\nholding still while its clock runs) is dropped without waking the app,\nso nothing is rendered for it.",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/view/src/bridge.rs",
-                "line": 49
+                "line": 56
               }
             },
             {
@@ -10405,21 +10405,21 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/bridge.rs",
-                "line": 55
+                "line": 75
               }
             },
             {
               "id": "pipeline_view.take_frame",
               "name": "take_frame",
               "kind": "function",
-              "signature": "pub fn take_frame() -> Option<Vec<u8>>",
+              "signature": "pub fn take_frame() -> Option<Rc<[u8]>>",
               "brief": "The newest queued frame, if any.",
               "description": "",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/view/src/bridge.rs",
-                "line": 61
+                "line": 81
               }
             },
             {
@@ -10433,7 +10433,35 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/bridge.rs",
-                "line": 66
+                "line": 86
+              }
+            },
+            {
+              "id": "pipeline_view.set_render_scale",
+              "name": "set_render_scale",
+              "kind": "function",
+              "signature": "pub fn set_render_scale(scale: f32)",
+              "brief": "See crate::render_scale.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/bridge.rs",
+                "line": 91
+              }
+            },
+            {
+              "id": "pipeline_view.render_scale",
+              "name": "render_scale",
+              "kind": "function",
+              "signature": "pub fn render_scale() -> f32",
+              "brief": "The share of the host's device pixels the canvas has (1 = all of them).",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/bridge.rs",
+                "line": 103
               }
             },
             {
@@ -10447,7 +10475,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/bridge.rs",
-                "line": 71
+                "line": 108
               }
             },
             {
@@ -10790,14 +10818,14 @@
               "id": "pipeline_view.run",
               "name": "run",
               "kind": "function",
-              "signature": "pub fn run(canvas: &str, on_event: js_sys::Function)",
+              "signature": "pub fn run(canvas: &str, on_event: js_sys::Function, low_power: bool)",
               "brief": "Starts the view on the canvas matched by canvas (a CSS selector).",
-              "description": "`on_event` receives every `ViewEvent` buffer as a `Uint8Array`.",
+              "description": "`on_event` receives every `ViewEvent` buffer as a `Uint8Array`.\n`low_power` asks for the integrated GPU on machines with two.",
               "params": [],
               "returns": [],
               "source": {
                 "file": "crates/view/src/lib.rs",
-                "line": 27
+                "line": 30
               }
             },
             {
@@ -10811,7 +10839,21 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/lib.rs",
-                "line": 79
+                "line": 93
+              }
+            },
+            {
+              "id": "pipeline_view.render_scale-2",
+              "name": "render_scale",
+              "kind": "function",
+              "signature": "pub fn render_scale(scale: f32)",
+              "brief": "Tells the view it renders at scale (at most 1) of the canvas host's device pixels: the page shrinks the canvas and stretches it back.",
+              "description": "",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/lib.rs",
+                "line": 100
               }
             },
             {
@@ -10825,7 +10867,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/lib.rs",
-                "line": 85
+                "line": 106
               }
             },
             {
@@ -10913,6 +10955,20 @@
               }
             },
             {
+              "id": "pipeline_view.same_picture",
+              "name": "same_picture",
+              "kind": "function",
+              "signature": "pub fn same_picture(a: &[u8], b: &[u8]) -> bool",
+              "brief": "Whether two ScriptResponse frame buffers look the same in the view: the same meshes, view options and keyframed camera.",
+              "description": "Their times, measures\nand annotations (drawn by the page) may differ.",
+              "params": [],
+              "returns": [],
+              "source": {
+                "file": "crates/view/src/model.rs",
+                "line": 178
+              }
+            },
+            {
               "id": "pipeline_view.show_frame",
               "name": "show_frame",
               "kind": "function",
@@ -10923,7 +10979,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 241
+                "line": 277
               }
             },
             {
@@ -10937,7 +10993,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 341
+                "line": 377
               }
             },
             {
@@ -10951,7 +11007,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 347
+                "line": 383
               }
             },
             {
@@ -10965,7 +11021,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/model.rs",
-                "line": 352
+                "line": 388
               }
             },
             {
@@ -11469,7 +11525,7 @@
               "returns": [],
               "source": {
                 "file": "crates/view/src/style.rs",
-                "line": 146
+                "line": 160
               }
             }
           ]
