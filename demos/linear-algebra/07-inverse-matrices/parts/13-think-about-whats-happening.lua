@@ -7,6 +7,10 @@ local m = require 'manim'
 
 return function(scene)
   scene:section('Think about what is happening', { source = 179 })
+  -- The video zooms into the bubble onto the A x = v plane of LookForX
+  -- (its green screen): keep that scene to bring it back after the zoom.
+  local saved = {}
+  for i, mob in ipairs(scene.mobjects) do saved[i] = mob end
   scene:clear()
   local randy = m.Randolph():to_corner(m.DL)
   local content = m.VGroup(m.Tex('3x + 1y + 4z = 1'), m.Tex('5x + 9y + 2z = 6'), m.Tex('5x + 3y + 5z = 8'))
@@ -21,5 +25,8 @@ return function(scene)
   local everything = m.VGroup(randy, bubble)
   scene:play(m.ApplyMethod(everything, function(e) e:shift(m.DOWN * 2):scale(5) end),
     m.ApplyMethod(bubble.content, function(c) c:set_color(m.BLACK) end), { run_time = 2 })
-  scene:wait(8)
+  local fades = { m.FadeOut(everything) }
+  for _, mob in ipairs(saved) do fades[#fades + 1] = m.FadeIn(mob) end
+  scene:play(unpack(fades))
+  scene:wait(7)
 end

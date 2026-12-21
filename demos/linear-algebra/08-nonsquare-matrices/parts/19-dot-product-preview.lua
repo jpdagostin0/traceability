@@ -15,6 +15,28 @@ return function(scene)
   scene:section('A preview of the dot product', { source = 242 })
   scene:clear()
   C.flat(scene)
+  -- The video plays this preview inside NextVideo's screen: the camera
+  -- shrinks the frame into the screen, and black panels (in front, fixed in
+  -- the frame) mask everything outside it.
+  local title = m.TexText('Next video: Dot products and duality')
+  title:set_width(m.FRAME_WIDTH - 2)
+  title:to_edge(m.UP)
+  local rect = m.Rectangle({ width = 16, height = 9, color = m.BLUE })
+  rect:set_height(6)
+  rect:next_to(title, m.DOWN)
+  local zoom = rect:get_height() / m.FRAME_HEIGHT
+  local c = rect:get_center()
+  scene:set_camera_orientation({ phi = 0, theta = -90 * m.DEGREES, zoom = zoom, focus = { -c[1] / zoom, -c[2] / zoom, 0 } })
+  local big = 3 * m.FRAME_WIDTH
+  local l, r, t, b = rect:get_left()[1], rect:get_right()[1], rect:get_top()[2], rect:get_bottom()[2]
+  local function mask(x0, x1, y0, y1)
+    return m.Rectangle({ width = x1 - x0, height = y1 - y0, stroke_width = 0, fill_color = m.BLACK, fill_opacity = 1 })
+      :move_to({ (x0 + x1) / 2, (y0 + y1) / 2, 0 })
+  end
+  local frame = m.VGroup(mask(-big, l, -big, big), mask(r, big, -big, big), mask(l, r, t, big), mask(l, r, -big, b),
+    rect, title)
+  frame:fix_in_frame()
+  scene:add(frame)
   local vs = scene:setup_vector_scene()
   vs:lock_in_faded_grid()
 

@@ -34,12 +34,13 @@ function space.new(scene, opts)
   opts = opts or {}
   local s = setmetatable({ scene = scene, vectors = {} }, Space)
   s.phi = opts.phi or 70 * m.DEGREES
-  s.theta0 = opts.theta or -35 * m.DEGREES
+  s.theta0 = opts.theta or -10 * m.DEGREES
   s.rate = opts.rate or 0.04
   s.t0 = scene.time
   s.scale = opts.scale or 1.35
   s.center = m.vec(unpack(opts.center or { 0, -0.6, 0 }))
   s.n = opts.n or 2
+  s.box = opts.box ~= false
   s.entries = {}
   for i = 1, 9 do s.entries[i] = m.ValueTracker((i == 1 or i == 5 or i == 9) and 1 or 0) end
   s.lattice_opacity = m.ValueTracker(opts.lattice_opacity or 0.45)
@@ -88,16 +89,57 @@ function Space:build()
   local n = self.n
   local op = self.lattice_opacity:get_value()
   local function P(p) return self:project(apply(a, p), t) end
+  -- The video's 3D tool: a fixed grey wireframe box, yellow axes with
+  -- tips, and grid lines through space coloured by where they sit.
+  if self.box then
+    local function Q(p) return self:project(p, t) end
+    local R, H = n + 0.9, n + 0.4
+    local box = { color = m.GREY_B, stroke_width = 1, stroke_opacity = 0.6 }
+    for _, sx in ipairs({ -R, R }) do
+      for _, sy in ipairs({ -1, 1 }) do
+        g:add(m.Line(Q({ sx, sy * R, -H }), Q({ sx, sy * R, H }), box))
+        g:add(m.Line(Q({ sx, -R, sy * H }), Q({ sx, R, sy * H }), box))
+        g:add(m.Line(Q({ -R, sx, sy * H }), Q({ R, sx, sy * H }), box))
+      end
+    end
+  end
+  local function color_at(x, z)
+    local u, w = (x + n) / (2 * n), (z + n) / (2 * n)
+    return m.interpolate_color(m.interpolate_color(m.YELLOW, m.PINK, u), m.interpolate_color(m.GREEN, m.BLUE, u), w)
+  end
   if op > 0.01 then
     for u = -n, n do
       for w = -n, n do
-        local axis = (u == 0 and w == 0)
-        local style = { color = axis and m.WHITE or m.BLUE_D, stroke_width = axis and 2 or 1.5,
-          stroke_opacity = axis and math.min(1, op * 2) or op }
-        g:add(m.Line(P({ -n, u, w }), P({ n, u, w }), style))
-        g:add(m.Line(P({ u, -n, w }), P({ u, n, w }), style))
-        g:add(m.Line(P({ u, w, -n }), P({ u, w, n }), style))
+        local function st(x, z) return { color = color_at(x, z), stroke_width = 1.5, stroke_opacity = op } end
+        if not (u == 0 and w == 0) then
+          g:add(m.Line(P({ -n, u, w }), P({ n, u, w }), st(0, w)))
+          g:add(m.Line(P({ u, -n, w }), P({ u, n, w }), st(u, w)))
+          g:add(m.Line(P({ u, w, -n }), P({ u, w, n }), st(u, 0)))
+        end
       end
+    end
+  end
+  local reach = n + 0.6
+  for k = 1, 3 do
+    local e = { 0, 0, 0 }
+    e[k] = reach
+    local ne = { -e[1], -e[2], -e[3] }
+    g:add(m.Line(P(ne), P(e), { color = m.YELLOW, stroke_width = 2, stroke_opacity = math.min(1, op * 2) }))
+    local d = P(e) - P({ 0, 0, 0 })
+    if d[1] * d[1] + d[2] * d[2] > 1e-4 then
+      g:add(m.Arrow(P({ e[1] * 0.9, e[2] * 0.9, e[3] * 0.9 }), P(e), { buff = 0, color = m.YELLOW,
+        stroke_width = 2, tip_length = 0.18 }))
+    end
+  end
+  for _, shape in ipairs(self.shapes or {}) do
+    local pts = {}
+    for k, q in ipairs(shape.pts) do pts[k] = P(q) end
+    if #pts == 2 then
+      g:add(m.Line(pts[1], pts[2], { color = shape.color, stroke_width = shape.stroke_width or 4 }))
+    else
+      pts[#pts + 1] = { color = shape.color, stroke_width = 1, fill_color = shape.color,
+        fill_opacity = shape.opacity or 0.7 }
+      g:add(m.Polygon(unpack(pts)))
     end
   end
   local o = self:project({ 0, 0, 0 }, t)
@@ -111,6 +153,15 @@ function Space:build()
     end
   end
   return g
+end
+
+--- Adds a segment (two points) or a filled polygon (more), in input
+--- coordinates, moved with space: the video's pink null-space line/plane.
+function Space:add_shape(pts, opts)
+  opts = opts or {}
+  self.shapes = self.shapes or {}
+  self.shapes[#self.shapes + 1] = { pts = pts, color = opts.color or m.PINK, opacity = opts.opacity,
+    stroke_width = opts.stroke_width }
 end
 
 --- Adds a vector (in input coordinates; `fixed` ones do not move) and
@@ -190,10 +241,10 @@ end
 --- A titled HUD card on a backing in the top left (the video's overlays on
 --- its 3D footage).
 function space.caption(...)
-  local t = m.TexText(...)
-  t:to_corner(m.UL)
-  t:add_background_rectangle()
-  return t
+  -- The video shows these 3D shots without captions ("Onto a plane", ...
+  -- are not in chapter6.py), so the card is empty.
+  local _ = { ... }
+  return m.VGroup()
 end
 
 local RANK_COLORS = { [0] = m.GREY, m.GREEN, m.RED, m.BLUE }
@@ -202,7 +253,8 @@ local RANK_COLORS = { [0] = m.GREY, m.GREEN, m.RED, m.BLUE }
 function space.rank_card(n)
   local words = m.TexText('Rank', tostring(n), { arg_separator = ' ' })
   words[2]:set_color(RANK_COLORS[n])
-  words:scale(1.5)
+  -- RankNumber composited large over the 3D footage (measured on the video).
+  words:scale(1.75)
   words:to_corner(m.UL)
   words:add_background_rectangle()
   return words

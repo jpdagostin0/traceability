@@ -11,6 +11,26 @@ return function(scene)
   scene:add_unit_square()
   local a, b, c, d = 3, 2, 3.5, 2
 
+  -- The video composites TwoDDeterminantFormula's states in the upper left:
+  -- det([a 0; 0 d]) = ad - 0*0, then b, then c come back.
+  local function formula(bs, cs, rhs_b, rhs_c)
+    local matrix = m.Matrix({ { 'a', bs }, { cs, 'd' } })
+    matrix:set_column_colors(m.X_COLOR, m.Y_COLOR)
+    local det_text = m.get_det_text(matrix)
+    local rhs = m.Tex('=', 'a', 'd', '-', rhs_b, rhs_c)
+    rhs[2]:set_color(m.X_COLOR)
+    rhs[3]:set_color(m.Y_COLOR)
+    rhs[5]:set_color(m.Y_COLOR)
+    rhs[6]:set_color(m.X_COLOR)
+    local group = m.VGroup(m.VGroup(det_text, matrix), rhs)
+    group:arrange(m.RIGHT, 0.15)
+    group:to_corner(m.UL, 0.3)
+    group = m.VGroup(m.BackgroundRectangle(group, { fill_opacity = 1 }), group)
+    return group
+  end
+  local hud = formula('0', '0', '0', '\\cdot 0')
+  scene:add_foreground_mobject(hud)
+
   scene:wait()
   scene:apply_transposed_matrix({ { a, 0 }, { 0, 1 } })
   local i_brace = m.Brace(scene.i_hat, m.DOWN)
@@ -31,6 +51,7 @@ return function(scene)
   scene:section('A parallelogram with base a, height d', { source = 495 })
   scene:apply_transposed_matrix({ { 1, 0 }, { b / d, 1 } }, {
     added_anims = {
+      m.Transform(hud, formula('b', '0', 'b', '\\cdot 0')),
       side_brace:animate():shift(m.RIGHT * b),
       height:animate():shift(m.RIGHT * b),
     },
@@ -41,7 +62,7 @@ return function(scene)
   -- manim's matrices are transposed; these are the same maps rows first.
   local matrix1 = C.mul2({ { a, b }, { c, d } }, C.inv2({ { a, b }, { 0, d } }))
   local matrix2 = C.mul2({ { a, b }, { -c, d } }, C.inv2({ { a, b }, { c, d } }))
-  scene:apply_matrix(matrix1, { path_arc = 0 })
+  scene:apply_matrix(matrix1, { path_arc = 0, added_anims = { m.Transform(hud, formula('b', 'c', 'b', 'c')) } })
   scene:wait()
   scene:apply_matrix(matrix2, { path_arc = 0 })
   scene:wait()

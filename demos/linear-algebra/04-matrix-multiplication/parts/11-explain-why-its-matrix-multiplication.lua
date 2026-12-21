@@ -64,7 +64,7 @@ return function(scene)
   scene:wait(17)
 
   scene:section('Read right to left', { source = 245 })
-  local arrow = m.Arrow(rot_matrix[1]:get_right(), shear_matrix[1]:get_left())
+  local arrow = m.Arrow(rot_matrix[1]:get_right(), shear_matrix[1]:get_left(), { color = m.YELLOW_C })  -- 2016 Arrow default
   local lift = matrices:get_top()[2] + 0.2
   arrow:shift(m.UP * (lift - arrow:get_center()[2] + 0.2))
   local words = m.TexText('Read right to left')

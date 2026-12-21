@@ -23,39 +23,61 @@ function S.flat_camera(scene)
   scene:set_camera_orientation({ phi = 0, theta = -90 * m.DEGREES, zoom = 1, focus = m.ORIGIN })
 end
 
---- The 3D look: tilted, turned a little about z, zoomed out to hold the
+--- The 3D look of the video's 3D tool: x towards the viewer, y to the right, zoomed out to hold the
 --- transformed lattice.
 function S.three_d_camera(scene, opts)
   opts = opts or {}
   scene:stop_ambient_camera_rotation()
-  scene:set_camera_orientation({ phi = opts.phi or 70 * m.DEGREES, theta = opts.theta or -115 * m.DEGREES,
+  scene:set_camera_orientation({ phi = opts.phi or 70 * m.DEGREES, theta = opts.theta or -10 * m.DEGREES,
     zoom = opts.zoom or 0.8, focus = m.ORIGIN })
 end
 
 --- Grid lines parallel to each axis through the integer points of the cube
---- [-n, n]^3 (2): the "grid representing all points of space".
+--- [-n, n]^3 (2): the "grid representing all points of space". The video's
+--- 3D tool coloured each line by where it sits (green to blue across x at the
+--- top, yellow to pink at the bottom); `opts.color` gives one colour.
 function S.lattice(opts)
   opts = opts or {}
   local n = opts.n or 2
   local g = m.VGroup()
-  local style = { color = opts.color or m.BLUE_D, stroke_width = opts.stroke_width or 1.5,
-    stroke_opacity = opts.opacity or 0.55 }
+  local function color_at(x, z)
+    if opts.color then return opts.color end
+    local u, w = (x + n) / (2 * n), (z + n) / (2 * n)
+    return m.interpolate_color(m.interpolate_color(m.YELLOW, m.PINK, u), m.interpolate_color(m.GREEN, m.BLUE, u), w)
+  end
+  local function style(x, z)
+    return { color = color_at(x, z), stroke_width = opts.stroke_width or 1.5, stroke_opacity = opts.opacity or 0.55 }
+  end
   for a = -n, n do
     for b = -n, n do
-      g:add(m.Line({ -n, a, b }, { n, a, b }, style))
-      g:add(m.Line({ a, -n, b }, { a, n, b }, style))
-      g:add(m.Line({ a, b, -n }, { a, b, n }, style))
+      g:add(m.Line({ -n, a, b }, { n, a, b }, style(0, b)))
+      g:add(m.Line({ a, -n, b }, { a, n, b }, style(a, b)))
+      g:add(m.Line({ a, b, -n }, { a, b, n }, style(a, 0)))
     end
   end
   return g
 end
 
---- The x, y and z axes, grey: the copy of the original axes left in the
---- background.
+--- The x, y and z axes as the video's 3D tool drew them (yellow, with
+--- ticks and tips) inside its grey wireframe box: the copy of the original
+--- axes left in the background.
 function S.axes(opts)
   opts = opts or {}
-  return m.ThreeDAxes({ x_range = { -4, 4, 1 }, y_range = { -4, 4, 1 }, z_range = { -3, 3, 1 },
-    axis_config = { color = opts.color or m.GREY } })
+  local axes = m.ThreeDAxes({ x_range = { -3, 3, 1 }, y_range = { -3, 3, 1 }, z_range = { -2.5, 2.5, 1 },
+    axis_config = { color = opts.color or m.YELLOW } })
+  axes:set_stroke(nil, nil, 0.8)
+  local r, h = 3.6, 3
+  local box = m.VGroup()
+  local style = { color = m.GREY_B, stroke_width = 1, stroke_opacity = 0.6 }
+  for _, sx in ipairs({ -r, r }) do
+    for _, sy in ipairs({ -r, r }) do
+      box:add(m.Line({ sx, sy, -h }, { sx, sy, h }, style))
+      box:add(m.Line({ sx, -r, sy * h / r }, { sx, r, sy * h / r }, style))
+      box:add(m.Line({ -r, sx, sy * h / r }, { r, sx, sy * h / r }, style))
+    end
+  end
+  axes:add(box)
+  return axes
 end
 
 --- i-hat, j-hat and k-hat as 3D arrows (a VGroup of three).

@@ -99,11 +99,17 @@ function C.diagonal_example(scene, cfg)
   equation:next_to(scene.square, m.UP, m.MED_SMALL_BUFF, m.LEFT)
   equation:shift(m.RIGHT * 0.5)
   local background_rect = m.BackgroundRectangle(equation)
+  -- The numbers fly from the braced labels (which carry backings) into the
+  -- equation. Transforming fresh copies into targets that were never on
+  -- screen drew nothing ("New area = x = 1"): move the targets instead.
+  local width_pos, height_pos = width_target:get_center(), height_target:get_center()
+  width_target:move_to(width)
+  height_target:move_to(height)
+  scene:add(background_rect, width_target, height_target)
   scene:play(
     m.Create(background_rect),
-    -- From plain copies: the braced labels carry backings.
-    m.Transform(m.Tex(C.num(t[1][1])):move_to(width), width_target),
-    m.Transform(m.Tex(C.num(t[2][2])):move_to(height), height_target),
+    width_target:animate():move_to(width_pos),
+    height_target:animate():move_to(height_pos),
     m.Write(words), m.Write(times), m.Write(eq_det)
   )
   scene:wait()

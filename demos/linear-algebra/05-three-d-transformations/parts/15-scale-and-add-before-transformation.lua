@@ -16,7 +16,7 @@ local COORDS = { 1, 2, 1 }
 return function(scene, ctx)
   scene:section('Scale and add', { source = 169 })
   scene:clear()
-  S.three_d_camera(scene, { zoom = 1, theta = -125 * m.DEGREES })
+  S.three_d_camera(scene, { zoom = 1, theta = -20 * m.DEGREES })
   local axes = S.axes()
   local lattice = S.lattice({ opacity = 0.2 })
   local basis = S.basis()

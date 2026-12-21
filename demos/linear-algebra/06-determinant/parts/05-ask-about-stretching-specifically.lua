@@ -23,7 +23,7 @@ return function(scene)
   scene:add_moving_mobject(label, target_label)
   scene:wait()
   scene:apply_transposed_matrix({ { 2, -1 }, { 1, 1 } })
-  local arrow = m.Arrow(scaled:get_bottom(), target_label[1]:get_top())
+  local arrow = m.Arrow(scaled:get_bottom(), target_label[1]:get_top(), { color = m.YELLOW_C })  -- 2016 Arrow default
   scene:play(m.Create(arrow))
   scene:wait()
 end

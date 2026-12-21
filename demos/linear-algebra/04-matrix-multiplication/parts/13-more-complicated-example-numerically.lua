@@ -7,6 +7,7 @@
 local m = require 'manim'
 local C = require 'parts.common'
 local V = require 'parts.12-more-complicated-example-visually'
+local S = require 'parts.stills'
 
 local N = {}
 
@@ -26,7 +27,7 @@ local SOURCES = {
 
 --- The original's construct, shared with GeneralMultiplication:
 --- `get_matrices(scene)` builds and shows the matrices, `result` the entries.
-function N.construct(scene, get_matrices, result, sources)
+function N.construct(scene, get_matrices, result, sources, t_matrices)
   local m1_mob, m2_mob, comp = get_matrices(scene)
   scene:add(m1_mob, m2_mob, m1_mob.label, m2_mob.label, comp)
   local colors = { m.X_COLOR, m.Y_COLOR }
@@ -48,6 +49,9 @@ function N.construct(scene, get_matrices, result, sources)
     if sources and sources[i] then scene:section('Where ' .. char .. '-hat goes', { source = sources[i][1] }) end
     local start_state = {}
     for _, mob in ipairs(scene.mobjects) do start_state[mob] = true end
+    -- The columns are M1's own entries (a play adds their groups to the
+    -- scene): fading them out at the end emptied M1, which the video keeps.
+    start_state[cols[1]], start_state[cols[2]] = true, true
     local question = m.TexText('Where does', '$\\hat{\\' .. char .. 'math}$', 'go?', { arg_separator = ' ' })
     question[2]:set_color(color)
     question:scale(1.2)
@@ -84,21 +88,27 @@ function N.construct(scene, get_matrices, result, sources)
     product:next_to(intermediate, m.RIGHT)
     local comp_col = column(comp.matrix, i)
 
+    -- The video cuts in MoreComplicatedExampleWithJustIHat/JHat at the lower
+    -- right while "First here" is up: the one basis vector through M1, then M2.
+    local tracker = m.ValueTracker(0)
+    local inset = S.inset(tracker, t_matrices[1], t_matrices[2], i == 1 and { 1, 0 } or { 0, 1 }, color,
+      { width = 4.6, height = 2.6, unit = 0.45 })
     scene:play(m.Write(question, { run_time = 1 }))
     scene:wait()
     scene:play(m.Transform(question, first), m.Create(first_arrow), m.Create(col.circle),
-      m.ApplyMethod(col, function(c) c:set_color(col.target_color) end))
-    scene:wait()
+      m.ApplyMethod(col, function(c) c:set_color(col.target_color) end), m.FadeIn(inset))
+    scene:play(m.ChangeValue(tracker, 1, { run_time = 1, rate_func = m.linear }))
     local col_copy = col:copy()
     scene:play(
       m.Transform(m2_copy, m2_target, { run_time = 2 }),
       m.ApplyMethod(col_copy, function(c) c:move_to(col_vect:get_entries()) end, { run_time = 2 }),
       m.Write(col_vect:get_brackets()),
       m.Transform(first_arrow, second_arrow),
-      m.Transform(question, second))
+      m.Transform(question, second),
+      m.ChangeValue(tracker, 2, { run_time = 2, rate_func = m.linear }))
     scene:wait()
     if sources and sources[i] then scene:section('Multiply it out', { source = sources[i][2] }) end
-    scene:play(m.FadeOut(question), m.FadeOut(first_arrow))
+    scene:play(m.FadeOut(question), m.FadeOut(first_arrow), m.FadeOut(inset))
     scene:play(m.Write(intermediate))
     scene:wait()
     scene:play(m.Write(product))
@@ -122,7 +132,7 @@ end
 function N.run(scene)
   scene:section('Without the animations', { source = 294 })
   scene:clear()
-  N.construct(scene, function() return V.get_matrices() end, numbers_result(), SOURCES)
+  N.construct(scene, function() return V.get_matrices() end, numbers_result(), SOURCES, { V.t_matrix1, V.t_matrix2 })
 end
 
 return N

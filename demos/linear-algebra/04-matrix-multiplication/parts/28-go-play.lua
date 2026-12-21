@@ -14,10 +14,13 @@ return function(scene)
   staging:play_student_changes({ 'happy', 'happy', 'happy' })
   C.random_blink(staging)
   local student = staging:get_students()[3]
-  local content = m.Rectangle({ width = 4, height = 2.6, stroke_width = 0 })
-  local bubble = m.ThoughtBubble(content, { kind = 'thought' })
-  bubble:next_to(student, m.UP, 0.1, m.LEFT)
-  bubble:shift(m.LEFT * 1.5)
+  -- ThoughtBubble(direction = RIGHT, width = 6, height = 5) pinned to the
+  -- last student, up and to its left; its green screen showed a transformed
+  -- grid in the video.
+  local content = require('parts.stills').transformed_grid(4.4, 1.8, { 1, 0.4 }, { -0.5, 1 }, 0.8)
+  local bubble = m.ThoughtBubble(content, { kind = 'thought', direction = m.RIGHT,
+    at = student:get_corner(m.UL) + m.LEFT * 0.1 })
+  bubble:shift_onto_screen()
   scene:play(m.GrowFromCenter(bubble), m.ApplyMethod(student, function(c) c:look(m.UL) end))
   scene:play(m.ApplyMethod(student, function(c) c:change_mode('pondering') end))
   for _ = 1, 3 do

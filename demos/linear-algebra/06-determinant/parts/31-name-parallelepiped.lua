@@ -7,7 +7,8 @@ local C = require 'parts.common'
 
 return function(scene)
   scene:section('Parallelepiped', { source = 370 })
-  scene:clear()
+  -- Composited over the 3D footage in the video: the cube view stays and
+  -- the word sits in the upper left.
   local letters = {}
   local word = '“Parallelepiped”'
   for _, ch in ipairs({ '“', 'P', 'a', 'r', 'a', 'l', 'l', 'e', 'l', 'e', 'p', 'i', 'p', 'e', 'd', '”' }) do
@@ -15,7 +16,8 @@ return function(scene)
   end
   letters[#letters + 1] = { arg_separator = '' }
   local mob = m.TexText(unpack(letters))
-  mob:scale(2)
+  mob.letters_word = true
+  mob:to_corner(m.UL)
   local n = #letters - 1
   local half = math.floor(n / 2)
   local first = m.color_gradient({ m.X_COLOR, m.Y_COLOR }, half)

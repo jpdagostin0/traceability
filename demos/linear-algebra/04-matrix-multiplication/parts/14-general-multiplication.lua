@@ -43,7 +43,8 @@ local function get_matrices(scene, result)
   scene:play(m.Transform(m2_entries, letters(m2.matrix, 'abcd'), { lag_ratio = 0.5 }))
   scene:wait()
 
-  local new_comp = m.MobjectMatrix({ { result[1][1]:copy(), result[1][2]:copy() }, { result[2][1]:copy(), result[2][2]:copy() } })
+  local new_comp = m.MobjectMatrix({ { result[1][1]:copy(), result[1][2]:copy() }, { result[2][1]:copy(), result[2][2]:copy() } },
+    { h_buff = 2.7 }) -- 2016's h_buff 1 between entries' edges
   new_comp:next_to(comp.equals, m.RIGHT)
   new_comp:get_entries():set_color(m.BLACK)
   local anims = { m.Transform(comp.matrix:get_brackets(), new_comp:get_brackets()) }
@@ -61,5 +62,6 @@ return function(scene)
   scene:section('With variable entries', { source = 356 })
   scene:clear()
   local result = get_result()
-  N.construct(scene, function(s) return get_matrices(s, result) end, result, { { 374, 382 }, { 402, 408 } })
+  N.construct(scene, function(s) return get_matrices(s, result) end, result, { { 374, 382 }, { 402, 408 } },
+    { V.t_matrix1, V.t_matrix2 })
 end

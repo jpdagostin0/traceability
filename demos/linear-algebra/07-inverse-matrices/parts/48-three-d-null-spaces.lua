@@ -12,9 +12,8 @@ return function(scene)
   local view = space.new(scene)
   view:add_basis()
   -- PLANE sends (1, 1, 1) to zero.
-  for k = -4, 4 do
-    if k ~= 0 then view:add_vector({ 0.5 * k, 0.5 * k, 0.5 * k }, { color = m.YELLOW, stroke_width = 3 }) end
-  end
+  -- The video draws that line pink.
+  view:add_shape({ { -2.2, -2.2, -2.2 }, { 2.2, 2.2, 2.2 } })
   scene:add(view.mob, space.caption('Onto a plane'))
   scene:wait()
   view:apply_matrix(space.PLANE)
@@ -25,13 +24,8 @@ return function(scene)
   view = space.new(scene)
   view:add_basis()
   -- LINE sends the plane x + y = 0 to zero.
-  for a = -2, 2 do
-    for c = -2, 2 do
-      if a ~= 0 or c ~= 0 then
-        view:add_vector({ 0.6 * a, -0.6 * a, 0.6 * c }, { color = m.YELLOW, stroke_width = 3 })
-      end
-    end
-  end
+  -- The video draws that plane as a pink sheet.
+  view:add_shape({ { 2, -2, -2 }, { 2, -2, 2 }, { -2, 2, 2 }, { -2, 2, -2 } }, { opacity = 0.75 })
   scene:add(view.mob, space.caption('Onto a line'))
   scene:wait()
   view:apply_matrix(space.LINE)

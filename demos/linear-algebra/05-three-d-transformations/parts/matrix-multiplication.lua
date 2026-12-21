@@ -9,8 +9,9 @@ local m = require 'manim'
 local P = {}
 
 P.RIGHT = { { 0, 1, 2 }, { 3, 4, 5 }, { 6, 7, 8 } }
--- One draw of the original's np.random.random_integers(-5, 5, (3, 3)).
-P.LEFT = { { 2, -3, 1 }, { -1, 4, 0 }, { 5, -2, -4 } }
+-- The original draws np.random.random_integers(-5, 5, (3, 3)); the video's
+-- draw was this one.
+P.LEFT = { { 0, -2, 2 }, { 5, 1, 5 }, { 1, 4, -1 } }
 
 --- Builds the two matrices and their braces (not added): `left`, `right`,
 --- `left_brace`, `right_brace` and `group` holding all four.

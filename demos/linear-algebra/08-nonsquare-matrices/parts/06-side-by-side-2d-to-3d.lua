@@ -14,15 +14,20 @@ local THETA, ZOOM = -60 * m.DEGREES, 0.75
 
 return function(scene)
   scene:section('Input space beside output space', { source = 60 })
-  local panel, at = C.input_panel({ -4.4, -0.6, 0 }, 0.6, 3)
+  -- The video splits the frame: the input plane fills the left half (on
+  -- black, over the 3D view) and the 3D output the right half.
+  local panel, at = C.input_panel({ -3.6, 0, 0 }, 0.75, 4.6, 6)
+  local backing = m.Rectangle({ width = 7.2, height = 3 * m.FRAME_HEIGHT, stroke_width = 0,
+    fill_color = m.BLACK, fill_opacity = 1 }):move_to({ -3.6, 0, 0 })
+  panel:add_to_back(backing)
   panel:fix_in_frame()
-  local title = C.hud_title('Input space'):move_to({ -4.4, 3.4, 0 })
-  local out_title = C.hud_title('Output in 3d'):move_to({ 3.2, 3.4, 0 })
+  local title = C.hud_title('Input space'):move_to({ -3.6, 3.4, 0 })
+  local out_title = C.hud_title('Output in 3d'):move_to({ 3.6, 3.4, 0 })
   local labels = m.VGroup(
     m.Tex('\\hat{\\imath}', { color = m.X_COLOR, font_size = 36 }):next_to(panel.i_hat, m.DOWN, 0.1),
     m.Tex('\\hat{\\jmath}', { color = m.Y_COLOR, font_size = 36 }):next_to(panel.j_hat, m.LEFT, 0.1)
   ):fix_in_frame()
-  scene:move_camera({ theta = THETA, zoom = ZOOM, focus = C.focus_right_of(3.2, THETA, ZOOM), run_time = 1.5,
+  scene:move_camera({ theta = THETA, zoom = ZOOM, focus = C.focus_right_of(3.6, THETA, ZOOM), run_time = 1.5,
     added_anims = { m.FadeIn(panel), m.FadeIn(title), m.FadeIn(out_title) } })
   scene:play(m.Write(labels))
   scene:wait()

@@ -48,4 +48,8 @@ return function(scene)
   title:add_background_rectangle()
   scene:play(m.Write(title, { run_time = 1 }))
   scene:wait()
+  -- The video holds this longer, then plays AltWriteNegativeDeterminant
+  -- (det = -5.0) before the -3 example.
+  scene:wait(7)
+  require('parts.26-write-negative-determinant').show(scene, { { 2, -1 }, { 1, -3 } })
 end

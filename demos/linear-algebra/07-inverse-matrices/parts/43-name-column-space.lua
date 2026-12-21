@@ -54,7 +54,7 @@ return function(scene)
   local cols = {}
   for j = 1, 3 do cols[j] = column(values[j], { ({ C.X, C.Y, C.Z })[j] }) end
   local span = span_text(cols)
-  local arrow = m.DoubleArrow(m.LEFT, m.RIGHT)
+  local arrow = m.DoubleArrow(m.LEFT, m.RIGHT):set_color(m.YELLOW_C) -- 2016 default
   local column_space = m.TexText('“Column space”')
   arrow:set_color(m.TEAL)
   column_space:set_color(m.TEAL)

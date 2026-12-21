@@ -10,6 +10,10 @@
 -- pace and the narration (the video's captions) stays with the pictures.
 local m = require 'manim'
 
+-- 2016 manim's TeX is ~1.18x manimgl's size in these videos (measured on
+-- titles against the video frames).
+m.config.font_size_for_unit_height = 122
+
 local scene = m.Scene({ title = 'The determinant', fit = 'contain' })
 scene:describe('A port of the video: linear transformations stretch and squish the unit square, '
   .. 'its area factor is the determinant, negative when space flips over, a volume factor in 3D, '
@@ -64,7 +68,8 @@ for _, part in ipairs({
   '45-product-property',
   '46-next-video',
 }) do
-  require('parts.' .. part)(scene)
+  local p = require('parts.' .. part)
+  if type(p) == 'table' then p.run(scene) else p(scene) end
 end
 
 -- The narration ends at 9:52 with the video; the end screen is not ported.

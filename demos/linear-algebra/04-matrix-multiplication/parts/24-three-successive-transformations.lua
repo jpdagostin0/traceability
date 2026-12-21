@@ -49,7 +49,8 @@ end
 
 function T.run(scene)
   scene:section('Can you see why?', { source = 535 })
-  T.show(scene, 'ABC')
+  -- The video plays the class's own A(BC) first, then (AB)C, then ABC.
+  T.show(scene, 'A(BC)')
 end
 
 return T
