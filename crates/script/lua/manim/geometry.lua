@@ -139,6 +139,9 @@ function M.DashedLine(start, end_, opts)
 end
 
 --- A line ending in a tip; `buff` (0.25) keeps it off its end points.
+--- Without `color` it is `M.config.arrow_color` or WHITE: manim before 2019
+--- drew arrows YELLOW_C by default, so 2016-2018 scenes set
+--- `m.config.arrow_color = m.YELLOW_C` once at the top.
 function M.Arrow(start, end_, opts)
   opts = opts or {}
   local a, b = tovec(start or M.LEFT), tovec(end_ or M.RIGHT)
@@ -147,7 +150,7 @@ function M.Arrow(start, end_, opts)
     local d = normalize(b - a)
     a, b = a + d * buff, b - d * buff
   end
-  local color = rgb(opts.color or M.WHITE)
+  local color = rgb(opts.color or (M.config and M.config.arrow_color) or M.WHITE)
   return new_mobject('arrow', {
     points = { a[1], a[2], a[3], b[1], b[2], b[3] },
     stroke_color = color,

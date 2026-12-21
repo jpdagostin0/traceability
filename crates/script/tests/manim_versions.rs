@@ -2,7 +2,7 @@
 //! port reproduces it: `Tex` in display style (every version's `align*`),
 //! matrix numbers as numpy's `str()` printed them, TeacherStudentsScene's
 //! grey frame since 2020, text transforms that show one formula at a time,
-//! and framed screens with something in them.
+//! framed screens with something in them, and pre-2019 yellow arrows.
 
 use pipeline_script::Runtime;
 
@@ -111,4 +111,15 @@ fn a_screen_holds_its_content_or_a_title_card() {
         logs,
         ["10.667 6.000\t0.000\t3\ttrue\ttrue", "6.111 1.000", "2.000"]
     );
+}
+
+#[test]
+fn arrows_are_yellow_when_configured() {
+    let logs = run(r#"
+        local function hex(mob) return string.format('%06X', mob:get_color()) end
+        print(hex(m.Arrow(m.LEFT, m.RIGHT)), hex(m.Vector(m.RIGHT)))
+        m.config.arrow_color = m.YELLOW_C
+        print(hex(m.Arrow(m.LEFT, m.RIGHT)), hex(m.Vector(m.RIGHT)), hex(m.Arrow(m.LEFT, m.RIGHT, { color = m.BLUE })))
+    "#);
+    assert_eq!(logs, ["FFFFFF\tFFFFFF", "FFFF00\tFFFF00\t58C4DD"]);
 }

@@ -39,4 +39,18 @@ function C.top_view(scene)
   scene:set_camera_orientation({ phi = 0, theta = -90 * m.DEGREES, zoom = 1, focus = { 0, 0, 0 } })
 end
 
+--- Shrinks `group` (laid out full frame) to half size into the upper left
+--- quarter over a black box, as the video lays its word scenes over the
+--- footage; both stay fixed in frame (for 3D cameras). Returns the box.
+function C.into_quarter(group)
+  local corner = m.vec(-m.FRAME_WIDTH / 2, m.FRAME_HEIGHT / 2, 0)
+  group:scale(0.5, { about_point = corner })
+  local box = m.Rectangle({ width = m.FRAME_WIDTH / 2, height = m.FRAME_HEIGHT / 2, stroke_width = 0,
+    fill_color = m.BLACK, fill_opacity = 1 })
+  box:move_to(corner, m.UL)
+  box:fix_in_frame()
+  group:fix_in_frame()
+  return box
+end
+
 return C

@@ -45,22 +45,37 @@ local function restore_creatures(scene, creatures)
   scene:play(unpack(anims))
 end
 
---- ThreeDVectorField (a separate 3D clip in the video): arrows on a 3D grid
---- seen from the side.
+--- ThreeDVectorField (a separate 3D clip in the video): a 7 x 7 x 7 grid
+--- of arrows pointing away from the centre, coloured by length (blue,
+--- green, yellow, red), seen in perspective from above.
 local function three_d_vector_field()
   local field = m.VGroup()
-  for x = -1, 1 do
-    for y = -2, 2, 2 do
-      for z = -1, 1 do
-        local p = m.vec(x, y, z)
-        local v = m.vec(-y, x, 0.6) * 0.35
-        local a, b = C.project(p[1], p[2], p[3]), C.project(p[1] + v[1], p[2] + v[2], p[3] + v[3])
-        local color = m.interpolate_color(m.BLUE, m.YELLOW, (z + 1) / 2)
-        field:add(m.Arrow(a, b, { buff = 0, color = color, stroke_width = 3 }))
+  local az, el, dist = math.rad(-70), math.rad(25), 18
+  local sa, ca, se, ce = math.sin(az), math.cos(az), math.sin(el), math.cos(el)
+  local function project(x, y, z)
+    -- Camera on the far side of -y, raised by `el`; nearer points spread.
+    local sx = -sa * x + ca * y
+    local sy = -ca * se * x - sa * se * y + ce * z
+    local depth = ca * ce * x + sa * ce * y + se * z
+    local f = dist / (dist - depth)
+    return m.vec(sx * f, sy * f, 0)
+  end
+  for x = -3, 3 do
+    for y = -3, 3 do
+      for z = -3, 3 do
+        local v = m.vec(x, y, z) * 0.11
+        local len = math.sqrt(x * x + y * y + z * z) * 0.11
+        local a, b = project(x, y, z), project(x + v[1], y + v[2], z + v[3])
+        local color = m.color_by_magnitude(len, 0, 0.85)
+        if len < 0.05 then
+          field:add(m.Dot(a, { radius = 0.04, color = color }))
+        else
+          field:add(m.Arrow(a, b, { buff = 0, color = color, stroke_width = 2, tip_length = 0.1 }))
+        end
       end
     end
   end
-  field:scale(1.2):move_to(m.RIGHT * 2 + m.UP * 0.5)
+  field:set_height(6.2):move_to(m.RIGHT * 2.9 + m.DOWN * 0.4)
   return field
 end
 
@@ -263,10 +278,10 @@ local function handle_mathy(scene, creatures)
 
   local statement = m.TexText("We'll ignore him \\\\ for now")
   statement:set_color(m.PINK)
-  -- Narrower than the source's (the arrays' width), so it clears our
-  -- larger Mathematician.
-  statement:set_width(arrays:get_width() * 0.7)
-  statement:next_to(arrays, m.DOWN, 2.2, m.RIGHT)
+  statement:set_width(arrays:get_width())
+  -- The source's buff is 1.5; our scaled arrays below the sums are a little
+  -- taller than 2016's, so the statement sits lower to clear them.
+  statement:next_to(arrays, m.DOWN, 2)
   local circle = m.Circle()
   circle:shift(syms:get_bottom())
 

@@ -8,11 +8,8 @@ local T = require 'parts.three-d'
 
 return function(scene)
   scene:section('The z-axis', { source = 246 })
-  local z = m.Tex('z', { color = m.Z_COLOR })
-  z:set_height(4)
-  z:move_to(m.RIGHT * 4)
-  scene:play(m.Write(z, { run_time = 2 }), m.ShowCreation(T.z_axis, { run_time = 2 }))
-  scene:play(m.Write(T.z_label))
-  scene:wait(2)
-  scene:play(m.FadeOut(z))
+  -- WriteZ's big z is laid over the render at the top of the z axis in
+  -- the video, the size of a label.
+  scene:play(m.Write(T.z_label, { run_time = 2 }), m.ShowCreation(T.z_axis, { run_time = 2 }))
+  scene:wait(4)
 end

@@ -9,6 +9,8 @@ local lincomb = require 'parts.lincomb'
 return function(scene)
   scene:section('The span of most pairs', { source = 254 })
   scene:clear()
+  -- DefineSpan stays in the lower right quarter (see 12-define-span).
+  scene:add(unpack(scene.span_overlay))
   lincomb.construct(scene, {
     scalar_pairs = {
       { 1.5, 0.6 }, { 0.7, 1.3 }, { -1, -1.5 }, { 1.25, 0.5 }, { 0.8, 1.3 }, { 0.93, -1.4 }, { -2, -0.5 },

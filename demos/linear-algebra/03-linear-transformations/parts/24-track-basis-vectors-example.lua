@@ -19,6 +19,7 @@ local function show_linear_combination(scene, lt, clean_up)
   scene:play(j_hat_copy:animate():shift(i_hat_copy:get_end()))
   scene:wait(2)
   if clean_up then scene:play(m.FadeOut(i_hat_copy), m.FadeOut(j_hat_copy)) end
+  return i_hat_copy, j_hat_copy
 end
 
 local function colored_tex(parts, colors)
@@ -54,13 +55,16 @@ return function(scene)
   scene:remove(pre_def)
   lt:add_foreground_mobject(v_def)
   scene:wait()
-  show_linear_combination(scene, lt, true)
-  scene:remove(coords)
+  -- The video keeps the scaled copies and the coordinates up into the
+  -- next section and clears them just before the transformation, about
+  -- five seconds in.
+  local i_copy, j_copy = show_linear_combination(scene, lt, false)
+  scene:wait()
 
   scene:section('Play a transformation', { source = 245 })
-  scene:wait()
+  scene:wait(4)
+  scene:play(m.FadeOut(i_copy), m.FadeOut(j_copy), m.FadeOut(coords))
   lt:apply_transposed_matrix(TRANSPOSED_MATRIX)
-  scene:wait()
   scene:section('The same combination', { source = 259 })
   show_linear_combination(scene, lt, false)
 

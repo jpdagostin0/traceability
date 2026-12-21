@@ -99,8 +99,38 @@ local function show_vector_coordinates(scene)
   scene:add(unpack(starting))
 end
 
+--- The video's cut between the vectors and the coordinate system: the
+--- physics and CS students either side of [2, 1] <=> its arrow (an edit
+--- reusing DifferentConceptions' creatures).
+local function students_cutaway()
+  local physy, compy = C.Physicist(), C.ComputerScientist()
+  physy.title = m.TexText('Physics student'):to_corner(m.DL)
+  compy.title = m.TexText('CS student'):to_corner(m.DR)
+  physy:next_to(physy.title, m.UP)
+  compy:next_to(compy.title, m.UP)
+  local array = m.Matrix({ '2', '1' })
+  local iff = m.Tex('\\Leftrightarrow')
+  local start = m.vec(-0.2, -0.4, 0)
+  local arrow = m.Vector({ 2, 1 }, { color = m.YELLOW, stroke_width = 3 }):shift(start)
+  local x_leg = m.Line(start, start + m.RIGHT * 2, { color = m.X_COLOR, stroke_width = 3 })
+  local y_leg = m.Line(start + m.RIGHT * 2, start + m.vec(2, 1, 0), { color = m.Y_COLOR, stroke_width = 3 })
+  local two = m.Tex('2'):next_to(x_leg, m.DOWN, m.SMALL_BUFF)
+  local one = m.Tex('1'):next_to(y_leg, m.RIGHT, m.SMALL_BUFF)
+  iff:next_to(m.VGroup(x_leg, arrow), m.LEFT)
+  array:next_to(iff, m.LEFT)
+  return m.VGroup(physy, physy.title, compy, compy.title, array, iff, x_leg, y_leg, arrow, two, one)
+end
+
 return function(scene)
   scene:section('The coordinate system', { source = 161 })
+  -- HowIWantYouToThinkAboutVectors' picture (with the lists of numbers)
+  -- stays, then the students' cutaway, then all but the x-axis goes.
+  scene:wait(3)
+  local everything = m.VGroup(unpack(scene.mobjects))
+  local cutaway = students_cutaway()
+  scene:play(m.FadeOut(everything), m.FadeIn(cutaway), { run_time = 1.5 })
+  scene:wait(5)
+  scene:play(m.FadeOut(cutaway))
   scene:clear()
   introduce_coordinate_plane(scene)
   scene:section('Coordinates of a vector', { source = 202 })

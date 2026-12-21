@@ -1,32 +1,24 @@
--- SpanCasesWords, first half: Case 1, u is in the span of v and w.
+-- SpanCasesWords, first half: Case 1, u is in the span of v and w. The
+-- video never cuts to these words: it stays on the 3D footage, where u
+-- grows on the sheet of v and w (TheeDVectorsOnSheet, continued in 27).
 --
 -- Adapted from 3Blue1Brown's "Linear combinations, span, and basis vectors"
 -- (_2016/eola/chapter2.py of github.com/3b1b/videos). CC BY-NC-SA 4.0, see
 -- demos/LICENSE.
-local m = require 'manim'
 local C = require 'parts.common'
 local span3d = require 'parts.span3d'
 
 local W = {}
 
---- The two captions (the source's second "u" is a typo for w).
-function W.words(case2)
-  local words = m.TexText(case2 and 'Case 2:' or 'Case 1:', ' $' .. C.u .. '$', ' is', case2 and ' not' or '',
-    ' in the span of', ' $' .. C.v .. '$', ' and', ' $' .. C.w .. '$')
-  words[2]:set_color(C.U_COLOR)
-  words[6]:set_color(C.V_COLOR)
-  words[8]:set_color(C.W_COLOR)
-  if case2 then words[4]:set_color(m.RED) end
-  words:set_width(m.FRAME_WIDTH - 1)
-  return words
-end
-
 W.run = function(scene)
   scene:section('Two cases', { source = 444 })
-  span3d.cut_to_words(scene)
-  local words1 = W.words(false)
-  scene:play(m.Write(words1))
+  local st = span3d.setup(scene)
+  scene:add(span3d.sheet(span3d.V, span3d.W))
+  span3d.grow(st, span3d.V, C.V_COLOR)
+  span3d.grow(st, span3d.W, C.W_COLOR)
+  span3d.grow(st, span3d.U_ON, C.U_COLOR)
   scene:wait()
+  scene.span3d_state = st
 end
 
 return setmetatable(W, { __call = function(self, scene) return self.run(scene) end })

@@ -16,14 +16,15 @@ return function(scene)
   local ellipse_points = {}
   for i = 0, 19 do ellipse_points[#ellipse_points + 1] = ellipse_point(2 * math.pi * i / 20) end
 
-  local rows = {}
-  for i, ep in ipairs(ellipse_points) do
-    local r = math.floor((i - 1) / 5) + 1
-    rows[r] = rows[r] or {}
-    rows[r][#rows[r] + 1] = m.Matrix({ string.format('%.02f', ep[1]), string.format('%.02f', ep[2]) })
+  -- manim's 4 x 5 Matrix of the lists, filling the frame's width.
+  local string_vects = m.VGroup()
+  for _, ep in ipairs(ellipse_points) do
+    string_vects:add(m.Matrix({ string.format('%.02f', ep[1]), string.format('%.02f', ep[2]) }))
   end
-  local string_vects_matrix = m.MobjectMatrix(rows)
-  local string_vects = string_vects_matrix:get_entries()
+  string_vects:arrange_in_grid({ rows = 4, cols = 5, h_buff = 0.6, v_buff = 0.3 })
+  string_vects:set_width(m.FRAME_WIDTH - 0.3)
+  if string_vects:get_height() > m.FRAME_HEIGHT - 0.3 then string_vects:set_height(m.FRAME_HEIGHT - 0.3) end
+  string_vects:center()
 
   local vects = m.VGroup()
   for _, ep in ipairs(ellipse_points) do vects:add(m.Vector(ep, { color = m.YELLOW })) end

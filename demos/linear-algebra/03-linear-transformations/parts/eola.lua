@@ -43,7 +43,9 @@ function E.many_vectors()
     end
   end
   local vectors = m.VGroup(unpack(list))
-  vectors:set_color_by_gradient(m.PINK, m.YELLOW)
+  -- The source says PINK to YELLOW; the video's vectors run violet, cyan,
+  -- green from left to right (colours measured on it).
+  vectors:set_color_by_gradient('#6247D0', '#30C8CF', '#36D231')
   return vectors
 end
 

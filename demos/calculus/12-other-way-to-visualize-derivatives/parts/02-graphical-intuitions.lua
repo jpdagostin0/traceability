@@ -11,7 +11,8 @@ return function(scene)
   scene:clear()
   local axes = m.GraphAxes({ x_labeled_nums = { 1, 2, 3, 4, 5, 6, 7, 8, 9 } })
   local func = function(x) return 0.1 * (x - 2) * (x - 5) * (x - 7) + 4 end
-  local graph = axes:get_graph(func, { clip = true, samples = 160 })
+  -- GraphScene's first graph colour (default_graph_colors) was BLUE.
+  local graph = axes:get_graph(func, { clip = true, samples = 160, color = m.BLUE })
   local ss_group = axes:get_secant_slope_group(8, graph, { dx = 0.01, secant_line_length = 6,
     secant_line_color = m.RED })
   local rects = axes:get_riemann_rectangles(graph, { x_range = { 2, 8 }, dx = 0.05, stroke_width = 0 })

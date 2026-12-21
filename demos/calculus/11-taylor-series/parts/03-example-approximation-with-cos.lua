@@ -31,4 +31,11 @@ return function(scene)
   scene:play(m.Blink(randy))
   scene:wait()
   scene:section('Why polynomials', { source = 101 })
+  -- The video replays ExampleApproximationWithExp and ...WithSine here
+  -- (an edit), quicker than the originals.
+  scene:wait(1)
+  for _, name in ipairs({ 'ExampleApproximationWithExp', 'ExampleApproximationWithSine' }) do
+    scene:clear()
+    G.example_approximation(scene, G.new(name), { run_time = 1.5, wait = 0.5, final_wait = 0.3 })
+  end
 end

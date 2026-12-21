@@ -29,8 +29,13 @@ return function(scene)
   local equals = m.Tex('=')
   local everything = m.VGroup(left, right, equals, result)
   everything:arrange(m.RIGHT)
-  everything:set_width(m.FRAME_WIDTH - 1)
-  scene:add(everything)
+  -- The video plays this under the Introduction's title, smaller than
+  -- FRAME_WIDTH - 1 (width and height measured on it).
+  everything:set_width(11.1)
+  everything:shift(m.DOWN * 0.45)
+  local title = m.TexText('Linear transformations', { color = m.YELLOW })
+  title:to_edge(m.UP)
+  scene:add(title, everything)
 
   -- animate_product
   local l_matrix, r_matrix, result_matrix = left:get_mob_matrix(), right:get_mob_matrix(), result:get_mob_matrix()

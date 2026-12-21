@@ -89,7 +89,8 @@ function NT.setup(scene, config)
   local frame = scene.zoomed_camera.frame
   frame:stretch_to_fit_width(cfg.zoomed_display_width * cfg.zoom_factor)
   frame:stretch_to_fit_height(cfg.zoomed_display_height * cfg.zoom_factor)
-  frame:set_stroke(m.YELLOW, 3)
+  -- The video's zoomed-camera frame is a thin white box.
+  frame:set_stroke(m.WHITE, 2)
   s.frame, s.display = frame, display
 
   s.input_line = NT.number_line(cfg.input_line_config, cfg.input_line_zero_point, cfg.line_stroke_width)

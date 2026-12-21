@@ -29,13 +29,14 @@ function S.setup(scene, opts)
   scene:clear()
   if not opts.keep_camera then scene:set_camera_orientation(S.CAMERA) end
   local axes = m.ThreeDAxes({ x_range = { -5, 5, 1 }, y_range = { -5, 5, 1 }, z_range = { -3, 4, 1 } })
-  axes:set_stroke(m.GREY_B, 2)
+  -- The video's 3D footage draws yellow axes.
+  axes:set_stroke(m.YELLOW, 2)
   scene:add(axes)
   return { scene = scene, axes = axes, vectors = {}, colors = {}, arrows = {} }
 end
 
 --- The plane through the origin spanned by `p` and `q` (`opts.extent`
---- of each either way, 2.5), translucent.
+--- of each either way, 2.5), translucent grey like the video's sheet.
 function S.sheet(p, q, opts)
   opts = opts or {}
   local e = opts.extent or 2.5
@@ -43,7 +44,7 @@ function S.sheet(p, q, opts)
     local r = p * s + q * t
     return { r[1], r[2], r[3] }
   end, { u_range = { -e, e }, v_range = { -e, e }, resolution = { 8, 8 },
-    color = opts.color or m.BLUE_E, opacity = opts.opacity or 0.45 })
+    color = opts.color or m.GREY, opacity = opts.opacity or 0.55 })
   if opts.shift then sheet:shift(opts.shift) end
   return sheet
 end
@@ -58,7 +59,8 @@ function S.grow(st, coords, color)
   return arrow
 end
 
---- The scaled vectors tip to tail, the sum (pink) and the scalar readouts.
+--- The scaled vectors tip to tail, the sum (green, as in the video's 3D
+--- footage) and the scalar readouts.
 local function shapes(st, scalars)
   local out, tail = {}, m.vec(0, 0, 0)
   for i, base in ipairs(st.vectors) do
@@ -66,7 +68,7 @@ local function shapes(st, scalars)
     out[#out + 1] = m.Arrow(tail, head, { buff = 0, color = st.colors[i] })
     tail = head
   end
-  out[#out + 1] = m.Vector(tail, { color = m.PINK })
+  out[#out + 1] = m.Vector(tail, { color = m.GREEN })
   local names = { 'a', 'b', 'c' }
   local lines = m.VGroup()
   for i = 1, #st.vectors do
@@ -78,6 +80,16 @@ local function shapes(st, scalars)
   lines:fix_in_frame()
   out[#out + 1] = lines
   return out, tail
+end
+
+--- Adds vector `coords` (colour `color`) at once, as `S.grow` would.
+function S.place(st, coords, color)
+  local arrow = m.Vector(coords, { color = color })
+  st.vectors[#st.vectors + 1] = m.vec(coords[1], coords[2], coords[3])
+  st.colors[#st.colors + 1] = color
+  st.arrows[#st.arrows + 1] = arrow
+  st.scene:add(arrow)
+  return arrow
 end
 
 --- The vectors move tip to tail and the sum and the readouts appear.
@@ -115,7 +127,7 @@ function S.move(st, scalars, opts)
   st.scalars = scalars
   if opts.trail then
     local _, tip = shapes(st, scalars)
-    st.scene:add(m.Dot(tip, { color = m.PINK, radius = 0.06 }))
+    st.scene:add(m.Dot(tip, { color = m.GREEN, radius = 0.06 }))
   end
   if opts.wait ~= 0 then st.scene:wait(opts.wait or 0.5) end
 end

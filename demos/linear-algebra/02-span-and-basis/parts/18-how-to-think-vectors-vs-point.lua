@@ -9,8 +9,10 @@ local m = require 'manim'
 return function(scene)
   scene:section('Arrows or points?', { source = 336 })
   scene:clear()
-  local randy = m.Randolph():to_corner(m.DL)
-  local room = m.Rectangle({ width = 3.2, height = 1.3, stroke_width = 0 })
+  -- Sizes measured on the video: Randy about 2 units tall, the cloud
+  -- about 7.8 x 2.7.
+  local randy = m.Randolph({ height = 2 }):to_corner(m.DL)
+  local room = m.Rectangle({ width = 5.5, height = 1.3, stroke_width = 0 })
   local bubble = randy:get_bubble(room, { kind = 'thought' })
   local text1 = m.TexText('Think of individual vectors as arrows')
   local text2 = m.TexText('Think of sets of vectors as points')

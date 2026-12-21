@@ -82,6 +82,59 @@ function P.label_matrix(scene, matrix)
   return title
 end
 
+--- The abstract case's label_matrix as the video shows it: instead of the
+--- circles, a 16:9 inset of the concrete example's footage (i-hat landing
+--- on (3, -2), j-hat on (2, 1)) under the matrix, its landing spots
+--- labelled, at the video's pace.
+function P.label_matrix_with_inset(scene, matrix)
+  local title = m.TexText('“2x2 Matrix”')
+  title:to_corner(m.UL)
+  local faint = m.NumberPlane({ x_range = { -8, 8, 1 }, y_range = { -5, 5, 1 },
+    background_line_style = { stroke_color = m.GREY, stroke_width = 1, stroke_opacity = 0.6 } })
+  faint:get_axes():set_stroke(m.GREY, 1, 0.6)
+  local plane = m.NumberPlane({ x_range = { -10, 10, 1 }, y_range = { -8, 8, 1 } })
+  plane:get_axes():set_stroke(m.WHITE, 2)
+  plane:apply_matrix({ { 3, 2 }, { -2, 1 } })
+  local i_hat = m.Vector({ 3, -2, 0 }, { color = m.X_COLOR })
+  local j_hat = m.Vector({ 2, 1, 0 }, { color = m.Y_COLOR })
+  local i_coords = m.vector_coordinate_label(i_hat)
+  local j_coords = m.vector_coordinate_label(j_hat)
+  i_coords:set_color(m.X_COLOR)
+  j_coords:set_color(m.Y_COLOR)
+  -- Measured on the video: 8.9 x 5 units, centred at (0, -1.05).
+  local scale, center = 5 / m.FRAME_HEIGHT, m.vec(0, -1.05, 0)
+  local footage = m.VGroup(faint, plane, i_hat, j_hat)
+  local labels = m.VGroup(i_coords, j_coords)
+  for _, mob in ipairs({ footage, labels }) do
+    mob:scale(scale, { about_point = m.ORIGIN })
+    mob:shift(center)
+  end
+  local half_w, half_h = 8.9 / 2, 2.5
+  local function mask(w, h, at)
+    local r = m.Rectangle({ width = w, height = h, stroke_width = 0, fill_color = m.BLACK, fill_opacity = 1 })
+    return r:move_to(at)
+  end
+  local masks = m.VGroup(
+    mask(m.FRAME_WIDTH, 4, center + m.vec(0, half_h + 2, 0)), mask(m.FRAME_WIDTH, 4, center - m.vec(0, half_h + 2, 0)),
+    mask(4, m.FRAME_HEIGHT, center - m.vec(half_w + 2, 0, 0)), mask(4, m.FRAME_HEIGHT, center + m.vec(half_w + 2, 0, 0)))
+  masks:set_z_index(5)
+  labels:set_z_index(6)
+  -- The matrix and title stay over the margins.
+  matrix:set_z_index(7)
+  title:set_z_index(7)
+
+  scene:play(m.Write(title))
+  scene:wait(1.5)
+  scene:play(m.FadeIn(footage), m.FadeIn(masks), { run_time = 0.5 })
+  scene:wait(6.5)
+  scene:play(m.Write(i_coords))
+  scene:wait(1.5)
+  scene:play(m.Write(j_coords))
+  scene:wait()
+  scene:remove(footage, masks, labels)
+  return title
+end
+
 function P.show_result(scene, formula, abstract)
   local row1, row2
   if abstract then
@@ -162,7 +215,7 @@ function P.play(scene, abstract, s)
   local lt = scene:setup_linear_transformation({ clear = false })
   local matrix = P.build_to_matrix(scene, lt, abstract)
   scene:section(abstract and 'Columns are where the basis lands' or 'A 2x2 matrix', { source = s.label })
-  P.label_matrix(scene, matrix)
+  if abstract then P.label_matrix_with_inset(scene, matrix) else P.label_matrix(scene, matrix) end
   scene:section(abstract and 'Apply it to (x, y)' or 'Apply it to a vector', { source = s.multiply })
   local vector, formula = P.multiply_by_vector(scene, matrix, abstract)
   scene:section(abstract and '(ax + by, cx + dy)' or 'Scale the columns and add', { source = s.result })

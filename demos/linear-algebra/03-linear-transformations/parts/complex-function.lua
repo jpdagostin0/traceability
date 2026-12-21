@@ -37,9 +37,11 @@ function C.play(scene, f)
   })
   lt.plane:prepare_for_nonlinear_transform(100)
   scene:wait()
+  -- The source says run_time 5; the video's morph takes about 3 seconds
+  -- (the scene's length is unchanged: the hold after it is longer).
   scene:play(m.ApplyMethod(lt.plane, function(p) p:apply_complex_function(f) end,
-    { run_time = 5, path_arc = math.pi / 2 }))
-  scene:wait()
+    { run_time = 3, path_arc = math.pi / 2 }))
+  scene:wait(3)
 end
 
 return C
