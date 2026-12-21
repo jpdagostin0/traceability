@@ -8,6 +8,8 @@ local lincomb = require 'parts.lincomb'
 return function(scene)
   scene:section('When they line up: a line', { source = 262 })
   scene:clear()
+  -- DefineSpan stays in the lower right quarter (see 12-define-span).
+  scene:add(unpack(scene.span_overlay))
   lincomb.construct(scene, {
     vector1 = { 1, 2 }, vector2 = { 0.5, 1 },
     scalar_pairs = {

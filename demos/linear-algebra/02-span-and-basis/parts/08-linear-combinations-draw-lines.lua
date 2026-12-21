@@ -9,6 +9,8 @@ local lincomb = require 'parts.lincomb'
 return function(scene)
   scene:section('Why "linear"?', { source = 191 })
   scene:clear()
+  -- NameLinearCombinations stays in the corner (see 07).
+  scene:add(unpack(scene.name_overlay))
   lincomb.construct(scene, {
     scalar_pairs = { { 1.5, 0.6 }, { 0.7, 1.3 }, { 1, 1 } },
     start_with_non_sum_scaling = false,

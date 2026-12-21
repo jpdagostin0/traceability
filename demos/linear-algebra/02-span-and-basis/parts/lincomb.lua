@@ -183,7 +183,8 @@ function L.standard_basis_comparison(st)
     everything[#everything + 1] = mob
   end
   for _, mob in ipairs(scene.mobjects) do collect(mob) end
-  local array = m.Matrix({ { st.a }, { st.b } })
+  -- The entries are the scalar readouts (DecimalNumbers, two decimals).
+  local array = m.Matrix({ { string.format('%.2f', st.a) }, { string.format('%.2f', st.b) } })
   local entries = array:get_mob_matrix()
   entries[1][1]:set_color(st.cfg.vector1_color)
   entries[2][1]:set_color(st.cfg.vector2_color)

@@ -12,6 +12,8 @@
 -- One VectorScene serves every part: seen from above it is the 2D plane,
 -- and the camera tilts for the three-dimensional spans.
 local m = require 'manim'
+-- Arrows were YELLOW_C by default in the manim of the video.
+m.config.arrow_color = m.YELLOW_C
 
 local scene = m.VectorScene({ three_d = true, fit = 'contain', title = 'Linear combinations, span, and basis vectors' })
 scene:set_camera_orientation({ phi = 0, theta = -90 * m.DEGREES })
