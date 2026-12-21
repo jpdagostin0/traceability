@@ -21,7 +21,9 @@ return function(scene)
   lamb_text:next_to(lamb_brace, m.UP, m.SMALL_BUFF, m.LEFT)
   local v_text = m.TexText('Eigenvector', { color = Y })
   v_text:next_to(m.VGroup(v1, v2), m.DOWN, 1.5 * m.LARGE_BUFF)
-  local v_arrows = m.VGroup(m.Arrow(v_text:get_top(), v1:get_bottom()), m.Arrow(v_text:get_top(), v2:get_bottom()))
+  -- 2016 manim's Arrow was YELLOW_C by default.
+  local v_arrows = m.VGroup(m.Arrow(v_text:get_top(), v1:get_bottom(), { color = m.YELLOW_C }),
+    m.Arrow(v_text:get_top(), v2:get_bottom(), { color = m.YELLOW_C }))
   scene:play(m.Write(expr))
   scene:wait()
   scene:play(m.GrowFromCenter(A_brace), m.Write(A_text))
@@ -38,26 +40,30 @@ return function(scene)
   local left = m.VGroup(A, v1)
   local left_brace = m.Brace(left, m.UP)
   local left_text = left_brace:get_text('Matrix-vector multiplication')
-  left_text:scale(0.8):next_to(left_brace, m.UP, m.SMALL_BUFF):shift_onto_screen()
+  left_text:set_width(7.3):next_to(left_brace, m.UP, m.SMALL_BUFF):shift_onto_screen()
   local right = m.VGroup(lamb, v2)
   local right_brace = m.Brace(right, m.DOWN)
   local right_text = right_brace:get_text('Scalar multiplication', { color = L })
-  right_text:scale(0.8):next_to(right_brace, m.DOWN, m.SMALL_BUFF)
+  right_text:set_width(5.3):next_to(right_brace, m.DOWN, m.SMALL_BUFF)
   for _, g in ipairs({ { left, left_brace, left_text }, { right, right_brace, right_text } }) do
     scene:play(m.GrowFromCenter(g[2]), m.Write(g[3], { run_time = 2 }))
     scene:play(g[1]:animate():scale(1.2), { rate_func = m.there_and_back })
     scene:wait()
   end
-  local morty = m.Mortimer({ height = 2.2 }):to_corner(m.DR, 0.4)
-  local solve = m.TexText('Solve for \\\\ $\\lambda$ and $\\vec{\\textbf{v}}$'):scale(0.6)
-  local fix = m.TexText('Fix different \\\\ multiplication types'):scale(0.6)
-  -- One bubble for both texts, sized for the longer (manim's width 5).
-  local bubble = morty:get_bubble(fix).shape
+  -- Mortimer().to_edge(DOWN), a width-5 bubble, both to_edge(RIGHT).
+  local morty = m.Mortimer({ height = 2.8 }):to_edge(m.DOWN)
+  morty:change_mode('speaking')
+  local solve = m.TexText('Solve for \\\\ $\\lambda$ and $\\vec{\\textbf{v}}$')
+  local fix = m.TexText('Fix different \\\\ multiplication types'):scale(0.8)
+  -- One bubble for both texts (manim's width 5, direction LEFT: up and to the
+  -- right of Morty, tail down to him).
+  local bubble = m.SpeechBubble(fix, { at = morty:get_corner(m.UR) + m.vec(-0.3, 0.1, 0), direction = m.LEFT }).shape
+  m.VGroup(morty, bubble, fix):to_edge(m.RIGHT)
   solve:move_to(fix)
   scene:play(m.FadeIn(morty), m.FadeIn(bubble), m.FadeIn(solve))
   scene:play(m.Blink(morty))
   scene:wait(2)
-  scene:play(m.Transform(solve, fix))
+  scene:play(m.Transform(solve, fix), morty:animate():change_mode('sassy'))
   scene:play(m.Blink(morty))
   scene:wait()
   scene:play(m.FadeOut(left_brace), m.FadeOut(left_text), m.FadeOut(right_brace), m.FadeOut(right_text),
@@ -122,7 +128,8 @@ return function(scene)
   local brace_text = C.text('This matrix looks \\\\ something like')
   brace_text:next_to(brace, m.DOWN)
   brace_text:to_edge(m.LEFT)
-  local big = m.Matrix({ { '3-\\lambda', '1', '4' }, { '1', '5-\\lambda', '9' }, { '2', '6', '5-\\lambda' } }, { h_buff = 2.6 })
+  local lam = '\\textcolor{' .. string.format('#%06X', L) .. '}{\\lambda}'
+  local big = m.Matrix({ { '3-' .. lam, '1', '4' }, { '1', '5-' .. lam, '9' }, { '2', '6', '5-' .. lam } }, { h_buff = 2.6 })
   big:scale(0.7)
   big:next_to(brace_text, m.DOWN)
   big:shift_onto_screen()
@@ -130,20 +137,22 @@ return function(scene)
   scene:wait()
   local vect_words = m.VGroup(m.TexText('We want a nonzero solution for'), m.Tex(V, { color = Y })):arrange(m.RIGHT, 0.2)
   vect_words:to_corner(m.UL)
-  local arrow2 = m.Arrow(vect_words:get_bottom(), expr4[7]:get_top())
+  local arrow2 = m.Arrow(vect_words:get_bottom(), expr4[7]:get_top(), { color = m.YELLOW_C })
   scene:play(m.Write(vect_words), m.Create(arrow2))
   scene:wait()
 
   -- bring_in_determinant
   scene:section('We need a zero determinant', { source = 434 })
-  local randy = m.Randolph({ height = 2.2 }):to_corner(m.DR, 0.4)
+  -- Randolph(mode = 'speaking').to_edge(DOWN), flipped, a width-5 bubble.
+  local randy = m.Randolph({ height = 3, color = m.BLUE_E }):to_edge(m.DOWN)
+  randy:change_mode('speaking')
   randy:look_at(expr4)
   local words = m.VGroup(m.TexText('We need'), C.row({ '\\det(A-', '\\lambda', 'I)', '=0' }, { colors = { nil, L }, buff = 0.05 }))
   words:arrange(m.DOWN, 0.2)
   local bubble2 = randy:get_bubble(words)
   scene:play(m.FadeIn(randy), m.Create(bubble2.shape), m.Write(words))
   scene:play(m.Blink(randy))
-  scene:wait()
+  scene:sync(441.5)
   local equation = words[2]:copy()
   local fades = {}
   for _, mob in ipairs(scene.mobjects) do fades[#fades + 1] = m.FadeOut(mob) end
@@ -151,4 +160,7 @@ return function(scene)
   scene:add(equation)
   scene:play(equation:animate():center():scale(1.5))
   scene:wait()
+  -- The video cuts to NonZeroSolutionsVisually here (its equation at the top).
+  scene:sync(445)
+  C.nonzero_solutions(scene, { top = true, lead = 0.5 })
 end

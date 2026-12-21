@@ -7,7 +7,8 @@
 local m = require 'manim'
 local C = require 'parts.common'
 
-return function(scene, matrix, final_simplification)
+return function(scene, matrix, final_simplification, opts)
+  opts = opts or {}
   local mat = m.IntegerMatrix(matrix)
   mat:move_to(2 * m.LEFT)
   mat:set_column_colors(C.COL_COLORS[1], C.COL_COLORS[2])
@@ -18,6 +19,10 @@ return function(scene, matrix, final_simplification)
   local mean_tex = C.tc(C.MEAN_COLOR, mean_s)
   local prod_tex = C.tc(C.PROD_COLOR, prod < 0 and ('(' .. prod .. ')') or tostring(prod))
   scene:add(mat)
+  -- The video's Example2 opens with "Try another!" under the matrix (editing).
+  local try = m.Text('Try another!')
+  try:next_to(mat, m.DOWN, m.LARGE_BUFF)
+  if opts.try_another then scene:add(try) end
   scene:wait()
 
   local mean_eq = C.row({ C.M, '=', mean_tex })
@@ -26,7 +31,11 @@ return function(scene, matrix, final_simplification)
   scene:play(m.FadeIn(m.VGroup(mean_eq[1], mean_eq[2]), { shift = 0.25 * m.UP }))
   scene:play(m.LaggedStartMap(m.ShowCreation, diag_rects, { lag_ratio = 0.3, run_time = 1 }))
   scene:play(m.FadeTransform(diag_rects[1]:copy(), mean_eq[3]), m.FadeTransform(diag_rects[2]:copy(), mean_eq[3]))
-  scene:play(m.FadeOut(diag_rects))
+  if opts.try_another then
+    scene:play(m.FadeOut(diag_rects), m.FadeOut(try))
+  else
+    scene:play(m.FadeOut(diag_rects))
+  end
 
   local formula = C.mp_formula(mean_tex, prod_tex, { font_size = 60 })
   formula:next_to(mat, m.RIGHT, 1.5)

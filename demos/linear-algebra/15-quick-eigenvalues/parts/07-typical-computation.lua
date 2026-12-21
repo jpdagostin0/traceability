@@ -13,13 +13,33 @@ return function(scene)
   local words = m.TexText('Find the ' .. '\\textcolor{' .. C.hex(m.TEAL) .. '}{eigenvalues}' .. ' of ')
   local mat = m.IntegerMatrix({ { 3, 1 }, { 4, 1 } })
   mat:set_height(1)
+  -- Text in the source: manimgl's Text is ~1.3x our TexText at 48.
+  words:scale(1.3)
   local task = m.VGroup(words, mat)
   task:arrange(m.RIGHT, m.MED_LARGE_BUFF)
   task:to_edge(m.UP)
   scene:add(task)
+  -- The video keeps the recap's four equations in a box at the lower left.
+  local v = C.tc(m.YELLOW, '\\vec{\\textbf{v}}')
+  local A, lam = C.tc(m.BLUE, 'A'), C.LAMBDA
+  local recap = m.VGroup()
+  for k, parts in ipairs({
+    { A, v, '=', lam, 'I', v },
+    { A, v, '-', lam, 'I', v, '=', '\\vec{\\textbf{0}}' },
+    { '(', A, '-', lam, 'I)', v, '=', '\\vec{\\textbf{0}}' },
+    { '\\text{det}', '(', A, '-', lam, 'I)', '=', '0' },
+  }) do
+    local t = m.Tex(unpack(parts))
+    t:shift(m.vec(-3.1, -0.7 - 0.75 * (k - 1), 0) - t:get_part_by_tex('=', { substring = false }):get_center())
+    recap:add(t)
+  end
+  local box = m.Rectangle({ width = 7.4, height = 4.3, color = m.WHITE, stroke_width = 2 })
+  box:move_to(m.vec(-3.6, -2.05, 0))
+  scene:add(box, recap)
+  scene:wait(3)
 
   -- Top line: det of the modified matrix = (3 - l)(1 - l) - (1)(4)
-  local mod = m.Matrix({ { '3 - ' .. T('\\lambda'), '1' }, { '4', '1 - ' .. T('\\lambda') } }, { h_buff = 2.0 })
+  local mod = m.Matrix({ { '3 - ' .. T('\\lambda'), '1' }, { '4', '1 - ' .. T('\\lambda') } }, { h_buff = 1.7 })
   local det_expression = C.get_det_mod_mat(mod)
   local eq = m.Tex('=')
   local rhs = C.row({ '(3 - ' .. T('\\lambda') .. ')', '(1 - ' .. T('\\lambda') .. ')', '-', '(1)', '(4)' })

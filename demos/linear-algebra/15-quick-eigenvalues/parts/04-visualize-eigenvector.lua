@@ -32,11 +32,18 @@ return function(scene)
   mat_mob:add_background_rectangle()
 
   local bases = m.VGroup(m.Vector(m.RIGHT, { color = m.GREEN_E }), m.Vector(m.UP, { color = m.RED_E }))
-  local title = m.Text('Quick review')
-  title:to_edge(m.UP, 0.25):to_edge(m.LEFT)
-  title:add_background_rectangle()
+  -- Labels the video added in editing.
+  local lt_label = m.Text('Linear transformation'):set_width(4.5)
+  lt_label:next_to(mat_mob, m.DOWN, m.SMALL_BUFF)
+  local ev_label = m.Text('Eigenvector', { color = m.YELLOW }):set_width(2.4)
+  ev_label:next_to(array.target, m.DOWN, m.SMALL_BUFF)
+  local eval_label = m.VGroup(m.Text('Eigenvalue'), m.Tex('\\lambda'):scale(1.3)):arrange(m.DOWN, 0.1)
+  eval_label[1]:set_width(2.4)
+  eval_label:next_to(two_times, m.LEFT, 0.35)
+  eval_label:shift(m.DOWN * 0.25)
 
-  scene:add(faint_plane, plane, bases, vector, mat_mob, title)
+  scene:add(faint_plane, plane, bases, vector, mat_mob, lt_label)
+  C.recap_wrapper(scene)
   scene:play(m.Write(array))
   scene:add(span_line)
   scene:remove(vector, array)
@@ -51,6 +58,9 @@ return function(scene)
     m.MoveToTarget(array),
     m.GrowFromPoint(two_times, array:get_left() + m.SMALL_BUFF * m.LEFT),
     { run_time = 3 })
+  scene:wait(2)
+  scene:play(m.FadeIn(ev_label))
+  scene:wait(3.5)
+  scene:play(m.FadeIn(eval_label))
   scene:wait()
-  scene:remove(mat_mob, array, two_times)
 end

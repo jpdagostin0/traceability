@@ -9,7 +9,7 @@ return function(scene)
   scene:section('Diagonal matrices', { source = 818 })
   scene:clear()
   -- The source draws the diagonal at random from -9..9.
-  local d = { 4, -7, 2, -3 }
+  local d = { -5, -2, -4, 4 } -- random.randint(-9, 9) in the source: the video's draw
   local rows = {}
   for i = 1, 4 do
     rows[i] = {}

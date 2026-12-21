@@ -10,6 +10,10 @@
 -- pace and the narration (the video's captions) stays with the pictures.
 local m = require 'manim'
 
+-- This video's TeX is ~1.16x manimgl's default size (measured on its
+-- formulas against the video).
+m.config.font_size_for_unit_height = 124
+
 local scene = m.Scene({ title = 'Eigenvectors and eigenvalues', fit = 'contain' })
 scene:describe('A port of the video: most vectors are knocked off their span by a transformation, '
   .. 'eigenvectors stay on it and are only scaled by their eigenvalue; a 3D rotation axis is one; '

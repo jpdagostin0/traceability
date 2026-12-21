@@ -6,8 +6,10 @@
 local m = require 'manim'
 local C = require 'parts.common'
 
-return function(scene)
-  C.start(scene, 'The means match', 134)
+return function(scene, ctx)
+  -- The video composites this scene's mean line into OutlineThreeFacts,
+  -- between facts 1 and 2 (parts/10 resumes the outline without it).
+  scene:section('The means match', { source = 134 })
   local A, B = C.COL_COLORS[1], C.COL_COLORS[2]
   local lhs = m.Tex('{' .. C.tc(A, 'a') .. ' + ' .. C.tc(B, 'd') .. ' \\over 2}')
   local eq = m.Tex('=')
@@ -17,10 +19,11 @@ return function(scene)
   local meq = m.Tex('=')
   local mrhs = m.Tex('\\text{mean}(' .. C.L1 .. ', ' .. C.L2 .. ')')
   local mean_eq = m.VGroup(mlhs, meq, mrhs):arrange(m.RIGHT)
-  mean_eq:next_to(equation, m.DOWN, m.LARGE_BUFF)
-  scene:add(equation)
-  scene:play(m.TransformFromCopy(rhs, mrhs))
-  scene:wait()
-  scene:play(m.TransformFromCopy(m.VGroup(lhs, eq), m.VGroup(mlhs, meq)))
+  mean_eq:move_to(m.vec(0.15, 1.0, 0))
+  local o = ctx.otf
+  scene:wait(1.5)
+  scene:play(m.TransformFromCopy(o.tr_rhs, mrhs))
+  scene:wait(1.5)
+  scene:play(m.FadeIn(m.VGroup(mlhs, meq), { shift = 0.25 * m.DOWN }))
   scene:wait()
 end

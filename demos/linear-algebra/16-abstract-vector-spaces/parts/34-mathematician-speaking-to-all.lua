@@ -6,8 +6,6 @@
 local m = require 'manim'
 local C = require 'parts.common'
 
-local unpack = unpack or table.unpack
-
 return function(scene)
   scene:section("Y'all's crazy vector spaces", { source = 740 })
   scene:clear()
@@ -25,22 +23,7 @@ return function(scene)
   scene:play(m.Create(bubble.shape), m.Write(bubble.content))
   scene:play(m.Blink(others[4]))
   scene:wait()
-  local holder = m.Rectangle({ width = 2.5, height = 1.2, stroke_width = 0 })
-  local thought = mathy:get_bubble(holder)
-  local anims = { m.FadeOut(bubble.content), m.Transform(bubble.shape, thought.shape) }
-  for _, pi in ipairs(others.submobjects) do anims[#anims + 1] = pi:animate():look_at(thought.shape) end
-  mathy:change_mode('speaking')
-  scene:play(unpack(anims))
-
-  -- Everything is flung out of the frame from the bubble's centre.
-  local center = thought.shape:get_center()
-  local function func(p)
-    local d = p - center
-    local n = math.sqrt(d[1] * d[1] + d[2] * d[2]) + 1e-6
-    return d * (10 / n)
-  end
-  local pushes = {}
-  for _, mob in ipairs(scene.mobjects) do pushes[#pushes + 1] = m.ApplyPointwiseFunction(func, mob) end
-  scene:play(unpack(pushes))
-  scene:clear()
+  -- The source then turns the bubble into a thought and flings everything
+  -- out of frame; the video cuts that and holds the bubble to the next scene.
+  scene:wait(5)
 end

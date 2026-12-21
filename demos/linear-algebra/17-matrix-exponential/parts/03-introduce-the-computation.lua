@@ -308,7 +308,10 @@ return function(scene)
     m.Cross(mat_lhs[1], { stroke_width = 3 }):scale(1.3))
   local new_defs = {}
   for k, lhs_k in ipairs({ pii_lhs, mat_lhs }) do
-    local power = lhs_k[2]:copy()
+    -- The exponent is the part inside exp's parentheses (pii_lhs_pi_part,
+    -- mat_lhs_mat_part in the source): no parentheses on e's power.
+    local power = m.Tex(k == 1 and '\\pi i' or mat_tex, { color = k == 1 and m.BLUE or m.TEAL })
+    power:set_height(lhs_k[2]:get_height() * (k == 1 and 0.62 or 0.9))
     local e = m.Tex('e', { font_size = 60 })
     local equal = m.Tex(':=')
     if power:get_height() > 0.7 then power:set_height(0.7) end
@@ -316,6 +319,7 @@ return function(scene)
     local group = m.VGroup(e, power, equal)
     equal:next_to(m.VGroup(e, power), m.RIGHT, m.MED_SMALL_BUFF)
     equal:set_y(e:get_y())
+    if k == 2 then equal:shift(0.1 * m.UP) end
     group:shift(lhs_k:get_right() - equal:get_right())
     new_defs[k] = group
   end
@@ -345,6 +349,8 @@ return function(scene)
   scene:play(m.ShowCreation(real_rect), m.FadeIn(theorem_label, { shift = m.UP * 0.5 }))
   scene:wait()
   scene:play(m.ShowCreation(def_rect), m.FadeIn(def_label, { shift = m.UP * 0.5 }))
+  -- A still of this frame fills parts/04's screen, as in the video.
+  scene.theorem_still = m.VGroup(theorem_label, real_rect, real_part, def_label, def_rect, def_parts):copy()
   scene:wait()
 
   -- Abuse?  Or the beauty of discovery...

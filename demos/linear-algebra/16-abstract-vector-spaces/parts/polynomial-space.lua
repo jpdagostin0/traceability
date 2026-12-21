@@ -216,10 +216,8 @@ function P.derivative_as_matrix(scene)
   equals:next_to(matrix, m.LEFT)
   deriv:next_to(equals, m.LEFT)
 
-  -- The basis column fades to make room for the product (port change: at
-  -- this Tex size the product row would run over it).
-  local column = m.VGroup(P.basis_title, P.h_line, P.basis, P.dots, unpack(P.basis_functions))
-  scene:play(m.FadeIn(deriv), m.FadeIn(equals), m.FadeOut(column))
+  -- The basis column stays on screen, as in the video.
+  scene:play(m.FadeIn(deriv), m.FadeIn(equals))
   scene:play(m.Write(matrix))
   scene:wait()
   local saved = diag_entries:copy()
@@ -234,10 +232,10 @@ function P.derivative_as_matrix(scene)
   deriv_target:next_to(matrix_target, m.UP, m.MED_SMALL_BUFF, m.LEFT)
   deriv_target:shift(m.RIGHT * 0.25)
   scene:section('Watch it in action', { source = 558 })
+  -- The video moves the matrix down just before the example (0:09:22).
+  scene:wait(4)
   scene:play(m.FadeOut(equals), m.Transform(matrix, matrix_target), m.Transform(deriv, deriv_target))
-  -- The narration here is faster than 4.5 words per second: this stretch
-  -- runs a little longer than the video's.
-  scene:wait(5.5)
+  scene:wait(1.5)
 
   scene:section('x^3 + 5x^2 + 4x + 5', { source = 564 })
   local poly = m.Tex('(', '1', 'x^3', '+', '5', 'x^2', '+', '4', 'x', '+', '5', ')')

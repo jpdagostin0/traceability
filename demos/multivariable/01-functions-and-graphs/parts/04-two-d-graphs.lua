@@ -51,6 +51,10 @@ return function(scene, ctx)
     x_range = { -3, 3, 1 }, y_range = { -1, 9, 1 }, x_length = 6, y_length = 7,
   }))
   axes:shift(m.RIGHT * 3.2 + m.DOWN * 0.1)
+  -- The video draws the input axis green and the output axis red, the
+  -- colours of the inputs and outputs written beside it.
+  axes.x_axis:set_color(m.GREEN)
+  axes.y_axis:set_color(m.RED)
   local x_numbers = hud(axes.x_axis:add_numbers({ -2, -1, 1, 2 }, { font_size = 34 }))
   local y_numbers = m.VGroup()
   for k = 1, 4 do

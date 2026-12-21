@@ -13,8 +13,9 @@ return function(scene)
   staging:teacher_says(expression)
   C.random_blink(scene, staging, 1)
   local student = staging:get_students()[1]
-  local bubble = student:get_bubble(m.TexText('Wait...why?'))
-  bubble:scale(0.7, { about_point = student:get_corner(m.UR) })
+  -- get_small_bubble(student): a small thought bubble right above the student.
+  local bubble = m.ThoughtBubble(m.TexText('Wait...why?'):scale(0.8), { at = student:get_top() + m.UP * 0.15 })
+  bubble:shift_onto_screen()
   student:change_mode('confused')
   scene:play(m.Create(bubble.shape), m.Write(bubble.content))
   C.random_blink(scene, staging, 4)

@@ -37,6 +37,38 @@ function C.flat(scene)
   scene:set_camera_orientation({ phi = 0, theta = -90 * m.DEGREES, zoom = 1, focus = { 0, 0, 0 } })
 end
 
+--- RecapWrapper: the video shows VisualizeEigenvector and
+--- EigenvalueEquationRearranging inside a screen (height 6.75, BLUE_B,
+--- to_edge(DOWN, 0.25)) under the title "Quick review", on GREY_E. The scenes
+--- draw full-frame in world space; the camera zooms out so their frame fills
+--- the screen, and a HUD frame (grey surround, outline, title) covers the rest.
+function C.recap_wrapper(scene)
+  local h = 6.75
+  local w = h * 16 / 9
+  local cy = -4 + 0.25 + h / 2
+  local z = h / 8
+  scene:set_camera_orientation({ phi = 0, theta = -90 * m.DEGREES, zoom = z, focus = { 0, -cy / z, 0 } })
+  local hud = m.VGroup()
+  local big = 40
+  local function grey(x0, y0, x1, y1)
+    local r = m.Rectangle({ width = x1 - x0, height = y1 - y0, stroke_width = 0, fill_color = m.GREY_E, fill_opacity = 1 })
+    r:move_to(m.vec((x0 + x1) / 2, (y0 + y1) / 2, 0))
+    hud:add(r)
+  end
+  grey(-big, cy + h / 2, big, big)
+  grey(-big, -big, big, cy - h / 2)
+  grey(-big, cy - h / 2, -w / 2, cy + h / 2)
+  grey(w / 2, cy - h / 2, big, cy + h / 2)
+  local outline = m.Rectangle({ width = w, height = h, color = m.BLUE_B, stroke_width = 2 })
+  outline:move_to(m.vec(0, cy, 0))
+  local title = m.Text('Quick review'):set_width(3.8)
+  title:to_edge(m.UP, 0.25)
+  hud:add(outline, title)
+  hud:fix_in_frame()
+  scene:add(hud)
+  return hud
+end
+
 --- Starts a Scene class: a section at video second `source`, a clean
 --- screen and the flat camera.
 function C.start(scene, name, source)
@@ -106,7 +138,7 @@ function C.get_det_mod_mat(mod_mat)
   lp:next_to(mod_mat, m.LEFT, m.SMALL_BUFF)
   rp:next_to(mod_mat, m.RIGHT, m.SMALL_BUFF)
   local parens = m.VGroup(lp, rp)
-  local det = m.Text('det')
+  local det = m.Tex('\\text{det}')
   det:next_to(parens, m.LEFT, m.MED_SMALL_BUFF)
   return m.VGroup(det, parens, mod_mat)
 end

@@ -34,6 +34,8 @@ function G.axes()
   local axes = m.ThreeDAxes({
     x_range = { -3, 3, 1 }, y_range = { -3, 3, 1 }, z_range = { -1, 7, 1 },
     x_length = 6, y_length = 6, z_length = 8 * G.Z_UNIT,
+    -- The video's 3D axes are drawn in a dim yellow.
+    axis_config = { color = m.YELLOW_E },
   })
   local labels = m.VGroup(
     m.Tex('x', { font_size = 40 }):move_to(axes:c2p(3.5, 0, 0)),
@@ -65,7 +67,8 @@ function G.plotted_point(axes, x, y, z, opts)
   local lines = m.VGroup(
     m.Line(axes:c2p(0, 0, 0), axes:c2p(x, 0, 0), { color = opts.x_color or m.GREEN, stroke_width = width }),
     m.Line(axes:c2p(x, 0, 0), axes:c2p(x, y, 0), { color = opts.y_color or m.RED, stroke_width = width }),
-    m.Line(axes:c2p(x, y, 0), axes:c2p(x, y, z), { color = opts.z_color or m.YELLOW, stroke_width = width })
+    -- Heights (outputs) are red, as on the video's 2D graph.
+    m.Line(axes:c2p(x, y, 0), axes:c2p(x, y, z), { color = opts.z_color or m.RED, stroke_width = width })
   )
   local dot = m.Dot(axes:c2p(x, y, z), { color = opts.color or m.YELLOW, radius = opts.radius or 0.08 })
   return lines, dot

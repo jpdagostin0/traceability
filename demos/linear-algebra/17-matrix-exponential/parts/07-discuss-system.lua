@@ -46,9 +46,14 @@ return function(scene)
   scene:section('A guess', { source = 495 })
   local guesses = m.VGroup(m.Tex('\\cos(t)', { color = m.GREY_B }), m.Tex('\\sin(t)', { color = m.GREY_B }))
   for i, g in ipairs(guesses.submobjects) do g:move_to(solutions[i][3], m.LEFT) end
-  local bubble = m.ThoughtBubble(m.VGroup(), { fill_opacity = 0 })
-  bubble:set_width(4)
-  bubble:next_to(solutions, m.LEFT, 0.2)
+  -- A cloud around the guesses, its puffs off to the lower right (the
+  -- source's flipped ThoughtBubble with the cloud's left 0.7 left of them).
+  -- Sized as measured on the video: a cloud 5.1 wide and 3.1 tall.
+  local holder = m.Rectangle({ width = (5.1 - 0.6) / 1.3, height = (3.1 - 0.6) / 1.6 })
+  holder:move_to(solutions)
+  local tb = m.ThoughtBubble(holder, { fill_opacity = 0, direction = m.RIGHT })
+  tb:shift(solutions:get_center() - holder:get_center())
+  local bubble = tb.shape
   local saved = m.VGroup(solutions[1][3], solutions[2][3]):copy()
   scene:play(m.ShowCreation(bubble), m.FadeOut(solutions[1][3]), m.FadeOut(solutions[2][3]),
     m.FadeIn(guesses))
@@ -56,7 +61,7 @@ return function(scene)
 
   -- Not enough!
   local not_enough = m.Text('Not enough!', { font_size = 40, color = m.RED })
-  not_enough:next_to(solutions, m.DOWN)
+  not_enough:next_to(bubble[1]:get_corner(m.UR), m.DR)
   scene:play(m.FadeIn(not_enough, { run_time = 1 }))
   scene:wait()
   scene:play(m.FadeOut(bubble), m.FadeOut(not_enough), m.FadeOut(guesses), m.FadeIn(saved))

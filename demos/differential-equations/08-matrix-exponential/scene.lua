@@ -11,6 +11,15 @@
 local m = require 'manim'
 -- Made with 2020+ manim: TeacherStudentsScene's frame is GREY_E.
 m.config.teacher_students_background = m.GREY_E
+-- manimgl's Text (Pango) comes out ~1.3x the size of our m.Text at the same
+-- font_size (measured on the video: "Real number", "Later...").
+local text = m.Text
+function m.Text(str, opts)
+  local o = {}
+  for k, v in pairs(opts or {}) do o[k] = v end
+  o.font_size = (o.font_size or 48) * 1.3
+  return text(str, o)
+end
 
 local scene = m.Scene({ title = 'How (and why) to raise e to the power of a matrix', fit = 'contain' })
 scene:describe('A port of the video: the Taylor series that defines e to a matrix, its partial sums, ' ..

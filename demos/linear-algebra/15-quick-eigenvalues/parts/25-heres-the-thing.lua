@@ -12,7 +12,8 @@ return function(scene)
   local staging = m.TeacherStudents(scene)
   local teacher, students = staging.teacher, staging:get_students()
   local screen = staging:get_screen()
-  scene:add(staging:get_pi_creatures(), screen)
+  -- TeacherStudentsScene's screen is only a place to look at (not drawn).
+  scene:add(staging:get_pi_creatures())
   staging:student_says('Wait, why?', { target_mode = 'raise_right_hand', index = 3,
     added_anims = { students[3]:animate():look_at(screen) } })
   C.play(scene, C.change_students(staging, { 'maybe', 'confused', 'raise_right_hand' }, screen),
