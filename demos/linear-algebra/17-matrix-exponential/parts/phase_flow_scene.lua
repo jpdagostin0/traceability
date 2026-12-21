@@ -13,13 +13,17 @@ local F = {}
 
 --- Plays `run_time` seconds of the flow of `matrix` on `scene` (cleared
 --- first). `opts.magnitude_range` ({ 0.5, 5 }) colours the field,
---- `opts.slow_factor` (0.25).
+--- `opts.slow_factor` (0.25), `opts.time_offset` (0) starts the flow that
+--- many seconds in. `opts.inset`: the video's preview layout (editing) — the
+--- flow in a framed screen (`opts.x_range`/`opts.y_range` set the plane) on GREY_E with e^{Mt} above it; the camera is
+--- left zoomed out (`F.reset_camera` undoes it).
 function F.play(scene, matrix, run_time, opts)
   opts = opts or {}
   local slow = opts.slow_factor or 0.25
   local mr = opts.magnitude_range or { 0.5, 5 }
   scene:clear()
-  local plane = m.NumberPlane({ x_range = { -4, 4 }, y_range = { -2, 2 }, height = 8, width = 16 })
+  local plane = m.NumberPlane({ x_range = opts.x_range or { -4, 4 }, y_range = opts.y_range or { -2, 2 },
+    height = 8, width = 16 })
   plane:add_coordinate_labels()
   local unit = plane.x_axis:get_unit_size()
   local function func(p)
@@ -32,7 +36,7 @@ function F.play(scene, matrix, run_time, opts)
   local lines = m.StreamLines(func, { x_range = { -8, 8, 1 }, y_range = { -4, 4, 1 }, step_multiple = 0.5,
     color_by_magnitude = false, stroke_color = m.GREY_A, stroke_width = 2, stroke_opacity = 0.75, arc_len = 5,
     n_samples_per_line = 10, seed = 3 })
-  local t0 = scene.time
+  local t0 = scene.time - (opts.time_offset or 0)
   local animated = m.AnimatedStreamLines(lines, { time_width = 0.3, start_time = t0 })
   local function E()
     local s = slow * (m.frame_time(t0) - t0)
@@ -59,6 +63,34 @@ function F.play(scene, matrix, run_time, opts)
   label:set_height(1.1)
   label:to_corner(m.UL, 0.2)
   local backing = m.BackgroundRectangle(label, { buff = 0.15, fill_opacity = 0.85 })
+  local hud
+  if opts.inset then
+    -- Measured on the video: a 16:9 screen 5.6 tall, centred 0.75 below the
+    -- middle, the evaluation above it.
+    local h, cy = 5.6, -0.75
+    local w = h * 16 / 9
+    local z = h / 8
+    scene:set_camera_orientation({ phi = 0, theta = -90 * m.DEGREES, zoom = z, focus = { 0, -cy / z, 0 } })
+    hud = m.VGroup()
+    local big = 40
+    local function grey(x0, y0, x1, y1)
+      local r = m.Rectangle({ width = x1 - x0, height = y1 - y0, stroke_width = 0, fill_color = m.GREY_E, fill_opacity = 1 })
+      r:move_to(m.vec((x0 + x1) / 2, (y0 + y1) / 2, 0))
+      hud:add(r)
+    end
+    grey(-big, cy + h / 2, big, big)
+    grey(-big, -big, big, cy - h / 2)
+    grey(-big, cy - h / 2, -w / 2, cy + h / 2)
+    grey(w / 2, cy - h / 2, big, cy + h / 2)
+    local outline = m.Rectangle({ width = w, height = h, color = m.WHITE, stroke_width = 2 })
+    outline:move_to(m.vec(0, cy, 0))
+    hud:add(outline)
+    exponential[2]:set_color(m.WHITE)
+    label:set_width(8)
+    label:move_to(m.vec(0, cy + h / 2 + 0.85, 0))
+    hud:add(exponential, label[2], label[4], brackets:get_brackets())
+    hud:fix_in_frame()
+  end
   local values = m.always_redraw(function()
     local e = E()
     local g = m.VGroup()
@@ -68,10 +100,20 @@ function F.play(scene, matrix, run_time, opts)
     for i, v in ipairs(flat) do
       g:add(m.DecimalNumber(v, { num_decimal_places = 2 }):match_height(brackets:get_entries()[i]):move_to(brackets:get_entries()[i]))
     end
+    if hud then g:fix_in_frame() end
     return g
   end)
-  scene:add(plane, field, animated, box, backing, exponential, label[2], label[4], brackets:get_brackets(), values)
+  if hud then
+    scene:add(plane, field, animated, box, hud, values)
+  else
+    scene:add(plane, field, animated, box, backing, exponential, label[2], label[4], brackets:get_brackets(), values)
+  end
   scene:wait(run_time)
+end
+
+--- Back to the plain camera after an inset flow.
+function F.reset_camera(scene)
+  scene:set_camera_orientation({ phi = 0, theta = -90 * m.DEGREES, zoom = 1, focus = { 0, 0, 0 } })
 end
 
 return F

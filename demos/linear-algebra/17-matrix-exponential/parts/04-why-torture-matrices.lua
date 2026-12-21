@@ -13,7 +13,17 @@ return function(scene)
   local students = staging:get_students()
   scene:add(staging:get_pi_creatures())
   local screen = m.ScreenRectangle({ height = 3.5 }):to_corner(m.UL)
-  scene:add(screen)
+  -- The video's screen shows the Theorem / Definition frame (2:59).
+  local backing = m.BackgroundRectangle(screen, { fill_color = m.BLACK, fill_opacity = 1, buff = 0 })
+  scene:add(backing, screen)
+  local still = scene.theorem_still
+  if still then
+    still = still:copy()
+    still:set_height(screen:get_height() - 0.3)
+    if still:get_width() > screen:get_width() - 0.3 then still:set_width(screen:get_width() - 0.3) end
+    still:move_to(screen)
+    scene:add(still)
+  end
   staging:play_student_changes({ 'maybe', 'confused', 'erm' }, { look_at = screen })
   local q_marks = m.VGroup()
   for _, student in ipairs(students) do

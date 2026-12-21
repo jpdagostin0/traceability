@@ -8,6 +8,9 @@
 local m = require 'manim'
 local C = require 'parts.common'
 
+local F = require 'parts.phase_flow_scene'
+local FLOW = { { -1, -1 }, { 1, 0 } }
+
 return function(scene)
   scene:section('A textbook exercise', { source = 0 })
   scene:clear()
@@ -69,4 +72,8 @@ return function(scene)
     scene:play(m.FadeTransform(matrices[i], matrices[i + 1]))
     scene:wait()
   end
+  -- The video then previews a later scene (editing): the flow of
+  -- [[-1, -1], [1, 0]] with e^{Mt} above it, from 0:27.6 to 0:37.
+  scene:sync(27.6)
+  F.play(scene, FLOW, 33 - 27.6, { inset = true })
 end
