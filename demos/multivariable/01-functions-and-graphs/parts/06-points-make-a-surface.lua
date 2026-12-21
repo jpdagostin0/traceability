@@ -62,7 +62,7 @@ return function(scene, ctx)
   scene:stop_ambient_camera_rotation()
   scene:move_camera({ theta = G.VIEW.theta, run_time = 1.5, added_anims = { m.FadeOut(name) } })
   local plane = m.Surface(function(u, v) return axes:c2p(u, v, 0) end, {
-    u_range = { -3, 3 }, v_range = { -3, 3 }, resolution = { 1, 1 }, color = m.GREEN, opacity = 0.3,
+    u_range = { -3, 3 }, v_range = { -3, 3 }, resolution = { 1, 1 }, color = m.GREY_B, opacity = 0.5,
   })
   local input_dot = m.Dot(axes:c2p(1, 2, 0), { color = m.GREEN })
   local input_label = m.Tex('(1, 2)', { font_size = 48, color = m.GREEN })
@@ -74,7 +74,8 @@ return function(scene, ctx)
   scene:wait(3)
 
   scene:section('Output as height', { source = 271 })
-  local height = m.Line(axes:c2p(1, 2, 0), axes:c2p(1, 2, 5), { color = m.YELLOW, stroke_width = 5 })
+  -- The video's height line is red (outputs are red throughout).
+  local height = m.Line(axes:c2p(1, 2, 0), axes:c2p(1, 2, 5), { color = m.RED, stroke_width = 5 })
   local output_dot = m.Dot(axes:c2p(1, 2, 5), { color = m.YELLOW })
   local height_label = hud(m.Text('output: the height', { font_size = 46, color = m.YELLOW }))
   height_label:next_to(plane_label, m.UP, m.MED_SMALL_BUFF):align_to(plane_label, m.LEFT)
