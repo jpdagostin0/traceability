@@ -12,7 +12,7 @@ local View = require 'parts.space'
 return function(scene, ctx)
   scene:section('Coordinates as volumes', { source = 444 })
   scene:clear()
-  local view = View.new(scene, { center = { 3.2, -1.2, 0 }, scale = 1.15 })
+  local view = View.new(scene, { center = { -3.6, -1.2, 0 }, scale = 1.15 })
   view.pp[3]:set_value(1)
 
   local colors = { C.X_COLOR, C.Y_COLOR, C.Z_COLOR }
@@ -32,7 +32,9 @@ return function(scene, ctx)
   local x, y, z = coords[1], coords[2], coords[3]
   for _, c in ipairs({ x, y, z }) do c:next_to(equals, m.LEFT) end
   local group = m.VGroup(x, y, z, equals, det_text, matrix, coord_column)
-  group:to_corner(m.UL)
+  -- The video: the render on the left, the determinant on the right.
+  group:to_edge(m.RIGHT)
+  group:set_y(0)
 
   scene:play(m.LaggedStart(
     m.FadeIn(z), m.FadeIn(equals), m.FadeIn(det_text), m.FadeIn(matrix.brackets),

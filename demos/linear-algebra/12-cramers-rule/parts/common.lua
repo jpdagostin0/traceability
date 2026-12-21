@@ -101,25 +101,29 @@ function C.get_system(matrix, output)
   local system = m.VGroup()
   system.matrix_elements, system.unknowns, system.output_vect_elements = m.VGroup(), m.VGroup(), m.VGroup()
   for r, row in ipairs(matrix) do
-    local line = m.VGroup()
+    -- One Tex per row in parts, as cramer.py's OldTex(*args): TeX spaces
+    -- the operators and keeps every term on the baseline.
+    local args = {}
     for i, a in ipairs(row) do
       local sign
       if i == #row then sign = '=' elseif row[i + 1] < 0 then sign = '-' else sign = '+' end
       -- Later terms carry their sign in the operator before them; the
       -- first keeps its own (cramer.py's abs() drops it: "1x + 2y = -2").
-      local coef = m.Tex(tostring(i == 1 and a or math.abs(a)))
-      local var = m.Tex(chars[i]):set_color(palette[(i - 1) % #palette + 1])
-      local s = m.Tex(sign)
-      line:add(coef, var, s)
-      system.matrix_elements:add(coef)
+      args[#args + 1] = tostring(i == 1 and a or math.abs(a))
+      args[#args + 1] = chars[i]
+      args[#args + 1] = sign
+    end
+    args[#args + 1] = tostring(output[r])
+    local line = m.Tex(unpack(args))
+    for i = 1, #row do
+      local var = line[3 * i - 1]
+      var:set_color(palette[(i - 1) % #palette + 1])
+      system.matrix_elements:add(line[3 * i - 2])
       system.unknowns:add(var)
     end
-    local rhs = m.Tex(tostring(output[r])):set_color(C.OUTPUT_COLOR)
-    line:add(rhs)
+    local rhs = line[#args]
+    rhs:set_color(C.OUTPUT_COLOR)
     system.output_vect_elements:add(rhs)
-    line:arrange(m.RIGHT, 0.12, { aligned_edge = m.DOWN })
-    -- Signs sit on the maths axis, subscripted unknowns on the baseline.
-    for k = 3, #line.submobjects - 1, 3 do line[k]:shift(m.UP * 0.07) end
     system:add(line)
   end
   -- Rows stacked 0.75 apart with their `=` signs lined up.

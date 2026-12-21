@@ -83,7 +83,8 @@ local function parallelepiped_faces(a, b, c)
   }
 end
 
-local PP_COLORS = { C.X_COLOR, C.Y_COLOR, C.Z_COLOR }
+-- The video's renders: a translucent grey parallelepiped, yellow axes.
+local PP_COLORS = { m.GREY_B, m.GREY_B, m.GREY_B }
 
 function View:build()
   local mat = {}
@@ -108,7 +109,17 @@ function View:build()
       a[d], b[d] = -3, 3
       -- Axes stay put (the frame of reference), only space moves.
       g:add(m.Line((self:project(a, theta, phi)), (self:project(b, theta, phi)),
-        { color = m.GREY_B, stroke_width = 2, stroke_opacity = axes }))
+        { color = m.YELLOW, stroke_width = 2, stroke_opacity = axes }))
+      for t = -3, 3 do
+        if t ~= 0 then
+          local c, e = { 0, 0, 0 }, { 0, 0, 0 }
+          c[d] = t
+          e[d % 3 + 1] = 0.08
+          g:add(m.Line((self:project({ c[1] - e[1], c[2] - e[2], c[3] - e[3] }, theta, phi)),
+            (self:project({ c[1] + e[1], c[2] + e[2], c[3] + e[3] }, theta, phi)),
+            { color = m.YELLOW, stroke_width = 2, stroke_opacity = axes }))
+        end
+      end
     end
   end
   local basis = { { 1, 0, 0 }, { 0, 1, 0 }, { 0, 0, 1 } }
