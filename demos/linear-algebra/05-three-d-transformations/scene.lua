@@ -15,6 +15,10 @@
 -- same 3D scene.
 local m = require 'manim'
 
+-- 2016 manim's TeX is ~1.18x manimgl's size in these videos (measured on
+-- titles against the video frames).
+m.config.font_size_for_unit_height = 122
+
 local scene = m.ThreeDScene({ title = 'Three-dimensional linear transformations', fit = 'contain' })
 scene:describe('A port of the 3Blue1Brown video: a grid filling space is moved by a 3 by 3 matrix, '
   .. 'whose columns record where i-hat, j-hat and k-hat land; a quarter turn about the y axis, '

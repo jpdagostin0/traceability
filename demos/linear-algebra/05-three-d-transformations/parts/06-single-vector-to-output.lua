@@ -21,5 +21,5 @@ return function(scene)
   scene:play(m.GrowArrow(v), m.FadeOut(dot))
   scene:wait()
   S.apply(scene, S.EXAMPLE, { lattice, v }, { run_time = 4 })
-  scene:move_camera({ theta = -70 * m.DEGREES, run_time = 2 })
+  scene:move_camera({ theta = 35 * m.DEGREES, run_time = 2 })
 end
