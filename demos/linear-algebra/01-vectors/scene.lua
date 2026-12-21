@@ -9,6 +9,8 @@
 -- its scene starts in the video (`source`), so the scene keeps the video's
 -- pace and the narration (the video's captions) stays with the pictures.
 local m = require 'manim'
+-- Arrows were YELLOW_C by default in the manim of the video.
+m.config.arrow_color = m.YELLOW_C
 
 local scene = m.VectorScene({ title = 'Vectors' })
 

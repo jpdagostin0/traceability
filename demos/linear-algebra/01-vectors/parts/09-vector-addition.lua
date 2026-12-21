@@ -11,8 +11,13 @@ local function define_addition(scene)
   scene:section('Two vectors', { source = 288 })
   local v1 = scene:add_vector({ 1, 2 })
   local v2 = scene:add_vector({ 3, -1 }, { color = m.MAROON_B })
-  scene:label_vector(v1, 'v')
-  scene:label_vector(v2, 'w')
+  -- In the video each label travels with its vector (it is part of it).
+  local function attach(v, label)
+    scene:remove(label)
+    v:add(label)
+  end
+  attach(v1, scene:label_vector(v1, 'v'))
+  attach(v2, scene:label_vector(v2, 'w'))
   -- One more second than the source, so the narration keeps its pace.
   scene:wait(2)
   scene:section('Tip to tail', { source = 293 })
@@ -20,7 +25,7 @@ local function define_addition(scene)
   scene:wait()
   scene:section('The sum', { source = 300 })
   local v_sum = scene:add_vector(v2:get_end(), { color = m.PINK })
-  scene:label_vector(v_sum, C.VEC('v') .. ' + ' .. C.VEC('w'), { rotate = true })
+  attach(v_sum, scene:label_vector(v_sum, C.VEC('v') .. ' + ' .. C.VEC('w'), { rotate = true }))
   scene:wait(3)
   return v1, v2, v_sum
 end
@@ -29,8 +34,15 @@ local function ask_why(scene, v1, v2, v_sum)
   local why = m.TexText('Why?')
   local why_not_this = m.TexText('Why not \\\\ this?')
   local new_v2 = v2:copy():shift(-v2:get_start())
-  -- From v's tip to the tip of w moved back to the origin.
-  local new_v_sum = m.Arrow(v1:get_end(), new_v2:get_end(), { buff = 0, color = m.PINK })
+  -- The sum turned and stretched (label and all) to run from v's tip to
+  -- the tip of w moved back to the origin.
+  local alt = new_v2:get_end() - v1:get_end()
+  local cur = v_sum:get_end() - v_sum:get_start()
+  local new_v_sum = v_sum:copy()
+  new_v_sum:shift(-v_sum:get_start())
+  new_v_sum:rotate(math.atan2(alt[2], alt[1]) - math.atan2(cur[2], cur[1]), { about_point = m.ORIGIN })
+  new_v_sum:scale(math.sqrt(alt[1] ^ 2 + alt[2] ^ 2) / math.sqrt(cur[1] ^ 2 + cur[2] ^ 2), { about_point = m.ORIGIN })
+  new_v_sum:shift(v1:get_end())
   local original_v_sum = v_sum:copy()
 
   why:next_to(v2, m.RIGHT)

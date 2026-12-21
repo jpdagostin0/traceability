@@ -17,8 +17,7 @@ return function(scene)
   y:set_color(m.Y_COLOR)
   z:set_color(m.Z_COLOR)
 
-  scene:add(brackets)
-  scene:play(m.GrowArrow(T.vector))
+  scene:play(m.Write(brackets))
   for i, step in ipairs({ { x, 256, 'along x' }, { y, 259, 'parallel to y' }, { z, 263, 'parallel to z' } }) do
     scene:section('Move ' .. step[3], { source = step[2] })
     scene:play(m.Write(step[1]), m.ShowCreation(T.steps[i]), { run_time = 2 })

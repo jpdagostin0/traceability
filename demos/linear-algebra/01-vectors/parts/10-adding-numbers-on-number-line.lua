@@ -8,7 +8,7 @@ local m = require 'manim'
 return function(scene)
   scene:section('Adding numbers on a number line', { source = 345 })
   scene:clear()
-  local number_line = m.NumberLine({ x_range = { -7, 7, 1 }, color = m.WHITE })
+  local number_line = m.NumberLine({ x_range = { -7, 7, 1 }, color = m.BLUE })  -- 2016 NumberLine's default colour
   number_line:add_numbers()
   local two_vect = m.Vector({ 2, 0 }, { color = m.YELLOW })
   local five_vect = m.Vector({ 5, 0 }, { color = m.MAROON_B })

@@ -11,6 +11,6 @@ return function(scene)
   scene:section('Three dimensions', { source = 244 })
   scene:clear()
   T.build()
-  scene:play(m.ShowCreation(T.grid, { lag_ratio = 0.1 }), m.ShowCreation(T.x_axis), m.ShowCreation(T.y_axis),
-    m.Write(T.x_label), m.Write(T.y_label), { run_time = 2 })
+  scene:play(m.ShowCreation(T.x_axis), m.ShowCreation(T.y_axis), m.Write(T.x_label), m.Write(T.y_label),
+    m.ShowCreation(T.vector), m.ShowCreation(T.shadow), { run_time = 2 })
 end
