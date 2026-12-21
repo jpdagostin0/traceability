@@ -7,10 +7,14 @@
 local m = require 'manim'
 local C = require 'parts.common'
 
-return function(scene)
+return function(scene, ctx)
   C.start(scene, 'Two numbers evenly spaced around 7', 202)
+  -- The video keeps Example1's Randolph with the matrix, m and p at the
+  -- bottom (composited from OutlineThreeFacts, parts/12).
+  local o = ctx.otf
+  scene:add(o.randy, o.ex)
   local nl = m.NumberLine({ x_range = { 0, 14, 1 } })
-  nl:add_numbers()
+  nl:add_numbers(nil, { include_zero = true })
   nl:set_width(m.FRAME_WIDTH - 1)
   nl:to_edge(m.UP, 1.5)
   local mean = 7
@@ -117,6 +121,11 @@ return function(scene)
   scene:play(m.LaggedStartMap(m.FadeOut, rects, { lag_ratio = 0.3 }))
 
   scene:section('In general, d squared is m squared minus p', { source = 242 })
+  -- AskIfThatsBetter's bubble, which the video shows over this scene.
+  scene:wait(3)
+  scene:play(m.PiCreatureSays(o.randy, 'Is that better?', { target_mode = 'sassy', look_at = m.UL }))
+  scene:wait(1.5)
+  scene:play(m.RemovePiCreatureBubble(o.randy, { target_mode = 'pondering', look_at = m.UL }))
   -- Replace 7 by m and 40 by p.
   local general = {
     C.row({ '(' .. C.M .. ' + ' .. D('d') .. ')(' .. C.M .. ' - ' .. D('d') .. ')' }),
@@ -145,4 +154,10 @@ return function(scene)
   scene:play(m.TransformFromCopy(pre, minus_form), m.TransformFromCopy(pre, plus_form),
     m.FadeOut(m.VGroup(minus_3, plus_3), { shift = 0.25 * m.UP }))
   scene:wait()
+  -- The number line and equations stay over the outline until parts/15.
+  local top = {}
+  for _, mob in ipairs(scene.mobjects) do
+    if mob ~= o.randy and mob ~= o.ex then top[#top + 1] = mob end
+  end
+  ctx.mpe_top = top
 end

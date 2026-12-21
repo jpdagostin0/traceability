@@ -15,6 +15,22 @@
 local m = require 'manim'
 -- Made with 2020+ manim: TeacherStudentsScene's frame is GREY_E.
 m.config.teacher_students_background = m.GREY_E
+-- ... and its students are BLUE_D, BLUE_E, BLUE_C from the left (manimgl).
+-- manimgl's Text (Pango) comes out ~1.3x the size of our m.Text at the same
+-- font_size (measured on the video: "Find the eigenvalues of", "Quick review").
+local text = m.Text
+function m.Text(str, opts)
+  local o = {}
+  for k, v in pairs(opts or {}) do o[k] = v end
+  o.font_size = (o.font_size or 48) * 1.3
+  return text(str, o)
+end
+local teacher_students = m.TeacherStudents
+function m.TeacherStudents(scene, opts)
+  opts = opts or {}
+  opts.student_colors = opts.student_colors or { m.BLUE_D, m.BLUE_E, m.BLUE_C }
+  return teacher_students(scene, opts)
+end
 
 local scene = m.ThreeDScene({ title = 'A quick trick for computing eigenvalues', fit = 'contain' })
 scene:describe('The eigenvalues of a 2 by 2 matrix read straight off it: their mean m is the mean of the '

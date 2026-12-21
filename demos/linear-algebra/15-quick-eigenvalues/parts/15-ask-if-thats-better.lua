@@ -1,23 +1,23 @@
--- AskIfThatsBetter: "Is that better?"
+-- AskIfThatsBetter: its "Is that better?" bubble plays over MeanProductExample
+-- in the video (parts/13). Here the video holds OutlineThreeFacts' third fact
+-- under the number line with "Quick to re-derive" (added in editing), then
+-- brings back the whole outline.
 --
 -- Adapted from 3Blue1Brown's "A quick trick for computing eigenvalues"
 -- (_2021/quick_eigen.py of github.com/3b1b/videos). CC BY-NC-SA 4.0, see
 -- demos/LICENSE.
 local m = require 'manim'
-local C = require 'parts.common'
 
-return function(scene)
-  C.start(scene, 'Is that better?', 270)
-  local randy = m.Randolph({ height = 2 })
-  randy:to_edge(m.DOWN)
-  randy:change('pondering', m.UL)
-  scene:add(m.BackgroundRectangle(randy, { fill_opacity = 1 }), randy)
-  scene:play(m.PiCreatureSays(randy, 'Is that better?', { target_mode = 'sassy', look_at = m.UL }))
-  scene:play(m.Blink(randy))
+return function(scene, ctx)
+  scene:section('Is that better?', { source = 270 })
+  local o = ctx.otf
+  local words = m.Text('Quick to re-derive')
+  words:next_to(o.rect, m.UP, m.SMALL_BUFF)
   scene:wait()
-  scene:play(m.RemovePiCreatureBubble(randy, { target_mode = 'thinking' }))
-  scene:wait(2)
-  scene:play(randy:animate():change('pondering', m.UL))
-  scene:play(m.Blink(randy))
-  scene:wait(7)
+  scene:play(m.FadeIn(words, { shift = 0.25 * m.UP }))
+  scene:wait(3.5)
+  local fades = { m.FadeOut(o.full_rect), m.FadeOut(words) }
+  for _, mob in ipairs(ctx.mpe_top) do fades[#fades + 1] = m.FadeOut(mob) end
+  scene:play(unpack(fades))
+  scene:wait(7.8)
 end

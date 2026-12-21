@@ -22,7 +22,7 @@ return function(scene, ctx)
   for i = 1, 3 do
     local mat = matrices[i]
     mat:set_height(1.0, { about_edge = m.LEFT })
-    local new_mat = m.Matrix(rows[i], { v_buff = 0.7, h_buff = 2.0 })
+    local new_mat = m.Matrix(rows[i], { v_buff = 0.7, h_buff = i == 3 and 1.7 or 1.3 })
     new_mat:set_height(mat:get_height())
     new_mat:move_to(mat)
     new_mat:shift(3.75 * m.RIGHT)

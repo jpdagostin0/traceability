@@ -21,7 +21,10 @@ return function(scene, ctx)
   scene:add(ex_rect)
   scene:remove(o.ex)
   scene:add(o.ex)
-  scene:play(m.FadeOut(o.full_rect), m.FadeOut(o.randy), m.MoveToTarget(ex_group))
+  -- The video composites MeanProductExample's number line and equations
+  -- (top) over the outline's black cover; the outline shows in parts/15.
+  scene:add(unpack(ctx.mpe_top))
+  scene:play(m.FadeOut(o.randy), m.MoveToTarget(ex_group))
   scene:play(m.FadeIn(o.form_lhs, { shift = 0.25 * m.UP }), m.FadeOut(o.placeholder, { shift = 0.25 * m.UP }))
   scene:play(m.TransformFromCopy(m.VGroup(o.m_eq[1], o.p_eq2[1]), o.form_rhs))
   scene:play(m.ShowCreation(o.rect))

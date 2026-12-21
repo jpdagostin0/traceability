@@ -10,5 +10,5 @@ local general = require 'parts.general_example'
 
 return function(scene)
   C.start(scene, 'Example: [[2, 7], [1, 8]]', 348)
-  general(scene, { { 2, 7 }, { 1, 8 } }, '5 \\pm 4 = 9,\\,1')
+  general(scene, { { 2, 7 }, { 1, 8 } }, '5 \\pm 4 = 9,\\,1', { try_another = true })
 end

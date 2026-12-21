@@ -8,7 +8,8 @@ local m = require 'manim'
 local C = require 'parts.common'
 
 return function(scene)
-  C.start(scene, 'Rearranging the eigenvalue equation', 39)
+  -- Still inside RecapWrapper's screen, over VisualizeEigenvector (parts/04).
+  scene:section('Rearranging the eigenvalue equation', { source = 39 })
   local v = C.tc(m.YELLOW, '\\vec{\\textbf{v}}')
   local zero = '\\vec{\\textbf{0}}'
   local A = C.tc(m.BLUE, 'A')
@@ -17,6 +18,8 @@ return function(scene)
     local t = m.Tex(...)
     local eq = t:get_part_by_tex('=', { substring = false })
     t:shift(-eq:get_center())
+    -- Composited in the screen's lower left, as in the video.
+    t:shift(m.vec(-3, -0.75, 0))
     return t
   end
   local lines = {
