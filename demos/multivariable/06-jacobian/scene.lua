@@ -23,6 +23,9 @@ local B = require 'parts.board'
 -- strokes as wide as outside it (2015's zoomed camera drew in its own pixels).
 local scene = m.ZoomedScene({
   title = 'Transformations and the Jacobian',
+  -- The camera below frames the split screen; the whole frame stays in
+  -- sight on any canvas.
+  fit = 'contain',
   zoom_factor = 1 / 20,
   zoomed_display_corner_buff = 0.25,
   zoomed_camera_config = { magnify_strokes = false },
