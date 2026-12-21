@@ -1,8 +1,7 @@
 % Chapter text: a textbook chapter on the multivariable chain rule, read
 % beside a port of 3Blue1Brown (Grant Sanderson)'s Khan Academy lesson
 % "Multivariable chain rule intuition" (a blackboard video rebuilt in
-% manim's style from its captions; the network at the end follows
-% ComputationalNetwork in _2018/mvcr.py of github.com/3b1b/videos). The
+% manim's style from the video and its captions). The
 % scene (parts/) is that port and narration.vtt is the video's captions
 % retimed onto it. The text, proofs, examples and exercises are our own.
 % CC BY-NC-SA 4.0, see demos/LICENSE.
@@ -80,8 +79,8 @@ ordinary derivative.
   \centering
   \pview[time=73, width=0.8]
   \caption{The number line of $t$, the $xy$-plane with the curve
-    $(x(t), y(t))$, and the number line of outputs; the long arrow below is
-    the composite $t \mapsto f(x(t), y(t))$.}
+    $(x(t), y(t))$, and the number line of outputs; the long arrow on the left
+    is the composite $t \mapsto f(x(t), y(t))$.}
   \label{fig:picture}
 \end{figure}
 
@@ -115,8 +114,8 @@ bookkeeping of these two contributions.
 \begin{figure}
   \centering
   \pview[time=145, width=0.8]
-  \caption{A nudge $dt$ (yellow) moves the point in the plane by $dx$
-    (green) and $dy$ (red), and the output by $df$ (blue).}
+  \caption{A nudge $dt$ moves the point in the plane by $dx$ and $dy$, and
+    the output by $df$.}
   \label{fig:nudges}
 \end{figure}
 
@@ -148,7 +147,7 @@ $\tfrac12(dt)^2 = 0.00005$, an error that shrinks much faster than $dt$.
   \centering
   \pview[time=217, width=0.8]
   \caption{The two components of the step written as caused by $dt$:
-    $dx = \tfrac{dx}{dt}\,dt$ (green) and $dy = \tfrac{dy}{dt}\,dt$ (red).}
+    $dx = \tfrac{dx}{dt}\,dt$ and $dy = \tfrac{dy}{dt}\,dt$.}
   \label{fig:dxdy}
 \end{figure}
 
@@ -388,9 +387,10 @@ wins.
 
 The bookkeeping fits in a small diagram: $t$ on the left, $x$ and $y$ in
 the middle, $f$ on the right, and on each edge the derivative of the later
-quantity with respect to the earlier one (Figure~\ref{fig:network}). Each
-term of \eqref{eq:chain} is the product of the derivatives along one route
-from $t$ to $f$; in each product the intermediate variable ``cancels''.
+quantity with respect to the earlier one. Each term of \eqref{eq:chain} is
+the product of the derivatives along one route from $t$ to $f$
+(Figure~\ref{fig:network} traces both routes on the picture); in each
+product the intermediate variable ``cancels''.
 
 \subsection{Sum over paths}\label{sec:paths}
 \atsection{Two paths from t to f}
@@ -402,8 +402,9 @@ The same holds in any network of differentiable functions.
 \begin{figure}
   \centering
   \pview[time=457, width=0.8]
-  \caption{The network $t \to x, y \to f$ with the derivative on each edge,
-    and the boxed chain rule: each term is the product along one route.}
+  \caption{The boxed chain rule with the two routes from $dt$ to $df$ traced
+    on the picture ($dt \to dx \to df$ and $dt \to dy \to df$): each term is
+    the product along one route.}
   \label{fig:network}
 \end{figure}
 

@@ -1,8 +1,9 @@
 -- The multivariable chain rule: intuition
 --
 -- Adapted from 3Blue1Brown's (Grant Sanderson's) "Multivariable chain rule
--- intuition" for Khan Academy, a blackboard video; its last part follows
--- ComputationalNetwork in _2018/mvcr.py of github.com/3b1b/videos.
+-- intuition" for Khan Academy, a blackboard video with no manim source
+-- (_2018/mvcr.py's ComputationalNetwork is from a different lesson; this
+-- video ends on its board).
 -- CC BY-NC-SA 4.0, see demos/LICENSE.
 --
 -- A port of the video in its order, one module per step under parts/, on one
@@ -16,6 +17,8 @@ local m = require 'manim'
 
 local scene = m.Scene({
   title = 'The multivariable chain rule', fit = 'contain', frame_width = 10.5, frame_height = 11,
+  -- The video's dark grey blackboard.
+  background = 0x121212,
 })
 
 local board = {}

@@ -13,7 +13,12 @@ local m = require 'manim'
 
 local B = {}
 
-B.T_COLOR, B.X_COLOR, B.Y_COLOR, B.F_COLOR = m.YELLOW, m.GREEN, m.RED, m.BLUE
+-- The video's chalk colours: nudges dt, dx, dy, df in yellow and gold,
+-- derivatives dx/dt, dy/dt in blue, partial derivatives in pink, the
+-- function and its picture in teal, on a dark grey board.
+B.T_COLOR, B.X_COLOR, B.Y_COLOR, B.F_COLOR = m.YELLOW, m.GOLD, m.GOLD, m.TEAL
+B.D_COLOR, B.P_COLOR, B.LINE_COLOR = m.BLUE, m.PINK, m.BLUE_B
+B.BACKGROUND = 0x121212
 
 B.T0, B.DT = 0.8, 0.5
 function B.x(t) return t end
@@ -48,8 +53,9 @@ B.FX_TEX, B.FY_TEX = frac('\\partial f', '\\partial x'), frac('\\partial f', '\\
 --- The multivariable chain rule, as the video's opening shows it.
 function B.chain_rule(font_size)
   return B.row({
-    { '\\frac{d}{dt} f(x(t), y(t))', B.F_COLOR }, '=',
-    B.FX_TEX, { B.DXDT_TEX, B.X_COLOR }, '+', B.FY_TEX, { B.DYDT_TEX, B.Y_COLOR },
+    { '\\frac{d}{dt} f(x(t), y(t))', B.F_COLOR }, { '=', B.F_COLOR },
+    { B.FX_TEX, B.P_COLOR }, { B.DXDT_TEX, B.D_COLOR }, { '+', B.F_COLOR }, { B.FY_TEX, B.P_COLOR },
+    { B.DYDT_TEX, B.D_COLOR },
   }, { font_size = font_size })
 end
 
@@ -66,45 +72,53 @@ end
 --- Builds the picture: number line t, the xy plane with the path, the
 --- number line of outputs f, and their labels. Fields go into `b`.
 function B.build(b)
-  b.formula = B.chain_rule(48)
-  b.formula:move_to({ 0, 4.4, 0 })
+  -- The chain rule boxed across the top; the picture down the right (t on
+  -- top, the xy plane, f at the bottom, curved arrows on the right) and the
+  -- algebra on the left, as the video's board.
+  b.formula = B.chain_rule(44)
+  b.formula:move_to({ 0, 4.7, 0 })
+  b.formula_box = m.SurroundingRectangle(b.formula, { color = m.TEAL, buff = 0.2, stroke_width = 3 })
 
-  b.t_line = m.NumberLine({ x_range = { 0, 1.6, 0.4 }, length = 2.0, color = m.GREY_B })
-  b.t_line:move_to({ -3.9, 1.4, 0 })
-  b.t_label = m.Tex('t', { color = B.T_COLOR, font_size = 53 }):next_to(b.t_line, m.UP, 0.2, m.LEFT)
+  local cx = 2.1
+  b.t_line = m.NumberLine({ x_range = { 0, 1.6, 0.4 }, length = 2.4, color = B.LINE_COLOR })
+  b.t_line:move_to({ cx, 2.9, 0 })
+  b.t_label = m.Tex('t', { color = B.LINE_COLOR, font_size = 48 }):next_to(b.t_line, m.RIGHT, 0.15)
 
   b.plane = m.NumberPlane({
     x_range = { -0.5, 2, 0.5 }, y_range = { -0.5, 1.5, 0.5 }, x_length = 2.75, y_length = 2.2,
-    background_line_style = { stroke_color = m.BLUE_D, stroke_width = 1, stroke_opacity = 0.6 },
-    axis_config = { stroke_width = 2, color = m.GREY_A },
+    background_line_style = { stroke_color = m.BLUE_E, stroke_width = 1, stroke_opacity = 0.4 },
+    axis_config = { stroke_width = 2, color = B.LINE_COLOR },
   })
-  b.plane:move_to({ 0, 2.1, 0 })
-  b.plane_label = m.Tex('xy', { font_size = 40, color = m.GREY_A }):next_to(b.plane, m.UP, 0.1)
-    :align_to(b.plane, m.RIGHT)
+  b.plane:move_to({ cx, 0.45, 0 })
+  b.plane_label = m.VGroup(
+    m.Tex('x', { font_size = 36, color = B.LINE_COLOR }):next_to(b.plane:c2p(2, 0), m.RIGHT, 0.08),
+    m.Tex('y', { font_size = 36, color = B.LINE_COLOR }):next_to(b.plane:c2p(0, 1.5), m.LEFT, 0.12)
+  )
   local pts = {}
   for k = 0, 64 do
     local t = 1.6 * k / 64
     pts[#pts + 1] = b.plane:c2p(B.x(t), B.y(t))
   end
-  b.path = m.VMobject(pts, { color = m.WHITE, stroke_width = 2.5, stroke_opacity = 0.7 })
+  b.path = m.VMobject(pts, { color = m.TEAL, stroke_width = 2.5, stroke_opacity = 0.8 })
 
-  b.f_line = m.NumberLine({ x_range = { -0.2, 1.4, 0.2 }, length = 2.0, color = m.GREY_B })
-  b.f_line:move_to({ 3.9, 1.4, 0 })
-  b.f_label = m.Tex('f', { color = B.F_COLOR, font_size = 53 }):next_to(b.f_line, m.UP, 0.2, m.RIGHT)
+  b.f_line = m.NumberLine({ x_range = { -0.2, 1.4, 0.2 }, length = 2.4, color = B.LINE_COLOR })
+  b.f_line:move_to({ cx, -2.0, 0 })
+  b.f_label = m.Tex('f', { color = B.LINE_COLOR, font_size = 48 }):next_to(b.f_line, m.RIGHT, 0.15)
 
-  b.xy_arrow = m.CurvedArrow(b.t_line:get_right() + m.vec(0, 0.35, 0), b.plane:get_left() + m.vec(-0.1, 0.4, 0),
-    { angle = -math.pi / 3, color = m.GREY_A, stroke_width = 3, tip_length = 0.2 })
+  b.xy_arrow = m.CurvedArrow(b.t_line:get_right() + m.vec(0.15, -0.25, 0), b.plane:get_right() + m.vec(0.25, 0.7, 0),
+    { angle = -math.pi / 2, color = B.LINE_COLOR, stroke_width = 3, tip_length = 0.2 })
   b.xy_labels = m.VGroup(
-    m.Tex('x(t)', { font_size = 40, color = B.X_COLOR }),
-    m.Tex('y(t)', { font_size = 40, color = B.Y_COLOR })
-  ):arrange(m.DOWN, 0.08):next_to(b.xy_arrow, m.UP, 0.1)
-  b.f_arrow = m.CurvedArrow(b.plane:get_right() + m.vec(0.1, 0.4, 0), b.f_line:get_left() + m.vec(0, 0.35, 0),
-    { angle = -math.pi / 3, color = m.GREY_A, stroke_width = 3, tip_length = 0.2 })
-  b.f_arrow_label = m.Tex('f(x, y)', { font_size = 40, color = B.F_COLOR }):next_to(b.f_arrow, m.UP, 0.1)
+    m.Tex('x(t)', { font_size = 36, color = B.D_COLOR }),
+    m.Tex('y(t)', { font_size = 36, color = B.D_COLOR })
+  ):arrange(m.DOWN, 0.08):next_to(b.xy_arrow, m.RIGHT, 0.1)
+  b.f_arrow = m.CurvedArrow(b.plane:get_right() + m.vec(0.25, -0.5, 0), b.f_label:get_top() + m.vec(0.1, 0.15, 0),
+    { angle = -math.pi / 2, color = B.LINE_COLOR, stroke_width = 3, tip_length = 0.2 })
+  b.f_arrow_label = m.Tex('f(x, y)', { font_size = 36, color = B.F_COLOR }):next_to(b.f_arrow, m.RIGHT, 0.05)
+  b.f_arrow_label:shift_onto_screen(0.1)
 
   b.t_dot = m.Dot(b.t_line:n2p(B.T0), { color = B.T_COLOR })
   b.xy_dot = m.Dot(b.plane:c2p(B.X0, B.Y0), { color = m.WHITE })
-  b.f_dot = m.Dot(b.f_line:n2p(B.F0), { color = B.F_COLOR })
+  b.f_dot = m.Dot(b.f_line:n2p(B.F0), { color = B.T_COLOR })
 end
 
 return B
