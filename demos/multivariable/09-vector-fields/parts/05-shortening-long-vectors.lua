@@ -5,6 +5,9 @@
 -- Adapted from 3Blue1Brown's _2018/div_curl.py (github.com/3b1b/videos).
 -- CC BY-NC-SA 4.0, see demos/LICENSE.
 --
+-- The video shows a vector field grapher here (footage, not manim); this
+-- div_curl field stands in for it, without the scene's title.
+--
 -- Change: the original contrasts the coloured field with arrows at their
 -- true length in white; the video at this point scales them "roughly
 -- proportional" and capped, so the target here is that field.
@@ -15,7 +18,6 @@ return function(scene)
   scene:section('Colour shows length', { source = 251 })
   scene:clear()
   D.add_plane(scene)
-  D.add_title(scene)
   local func = D.four_swirls_function
   local adjusted = m.VectorField(func)
   local proportional = m.VectorField(func, { length_func = function(n) return 0.45 * math.min(1, n / 2) end })
