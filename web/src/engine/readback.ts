@@ -19,6 +19,18 @@ interface Staging {
   bytesPerRow: number;
   width: number;
   height: number;
+  image: ImageData;
+}
+
+/** Tells the renderer when frames pile up faster than they can be shown. */
+export interface Presenter {
+  /**
+   * A rendered frame waits for the copy before it: rendering another now
+   * would only replace it unseen, so the caller should wait for `onDrain`.
+   */
+  readonly backlogged: boolean;
+  /** Calls `listener` once, as soon as `backlogged` is false. */
+  onDrain(listener: () => void): void;
 }
 
 /**
@@ -26,7 +38,7 @@ interface Staging {
  * an offscreen texture and draws every finished frame into `target`.
  * Call before anything asks `source` for a context.
  */
-export function presentByReadback(source: HTMLCanvasElement, target: HTMLCanvasElement): void {
+export function presentByReadback(source: HTMLCanvasElement, target: HTMLCanvasElement): Presenter {
   const output = target.getContext('2d', { alpha: false })!;
   let config: GPUCanvasConfiguration | null = null;
   let texture: GPUTexture | null = null;
@@ -35,6 +47,12 @@ export function presentByReadback(source: HTMLCanvasElement, target: HTMLCanvasE
   let scheduled = false;
   // A frame finished while the previous one was still being copied.
   let missed = false;
+  let drainListeners: (() => void)[] = [];
+  const drained = () => {
+    const due = drainListeners;
+    drainListeners = [];
+    due.forEach((listener) => listener());
+  };
 
   const ensureTexture = () => {
     const width = Math.max(1, source.width);
@@ -59,6 +77,8 @@ export function presentByReadback(source: HTMLCanvasElement, target: HTMLCanvasE
       bytesPerRow,
       width,
       height,
+      // Reused: a new one per frame is megabytes of garbage at 60 fps.
+      image: new ImageData(width, height),
     };
     return staging;
   };
@@ -83,19 +103,26 @@ export function presentByReadback(source: HTMLCanvasElement, target: HTMLCanvasE
       ]);
       device.queue.submit([encoder.finish()]);
       await stage.buffer.mapAsync(mapRead);
-      const rows = new Uint8Array(stage.buffer.getMappedRange());
-      const image = new ImageData(stage.width, stage.height);
-      const pixels = new Uint32Array(image.data.buffer);
-      for (let y = 0; y < stage.height; y++) {
-        const row = new Uint32Array(rows.buffer, rows.byteOffset + y * stage.bytesPerRow, stage.width);
-        const out = y * stage.width;
-        if (swapRedBlue) {
+      const mapped = stage.buffer.getMappedRange();
+      const { image } = stage;
+      const rowBytes = stage.width * 4;
+      if (swapRedBlue) {
+        const pixels = new Uint32Array(image.data.buffer);
+        for (let y = 0; y < stage.height; y++) {
+          const row = new Uint32Array(mapped, y * stage.bytesPerRow, stage.width);
+          const out = y * stage.width;
           for (let x = 0; x < stage.width; x++) {
             const p = row[x]!;
             pixels[out + x] = (p & 0xff00ff00) | ((p >>> 16) & 0xff) | ((p & 0xff) << 16) | 0xff000000;
           }
-        } else {
-          for (let x = 0; x < stage.width; x++) pixels[out + x] = row[x]! | 0xff000000;
+        }
+      } else if (rowBytes === stage.bytesPerRow) {
+        // RGBA frames are opaque already (the view clears to an opaque colour
+        // and blends keep alpha at 1): copied as they are.
+        image.data.set(new Uint8Array(mapped));
+      } else {
+        for (let y = 0; y < stage.height; y++) {
+          image.data.set(new Uint8Array(mapped, y * stage.bytesPerRow, rowBytes), y * rowBytes);
         }
       }
       stage.buffer.unmap();
@@ -114,6 +141,7 @@ export function presentByReadback(source: HTMLCanvasElement, target: HTMLCanvasE
         missed = false;
         void copyOut();
       }
+      drained();
     }
   };
 
@@ -145,6 +173,24 @@ export function presentByReadback(source: HTMLCanvasElement, target: HTMLCanvasE
   const getContext = source.getContext.bind(source);
   source.getContext = ((kind: string, options?: unknown) =>
     kind === 'webgpu' ? context : getContext(kind as '2d', options as CanvasRenderingContext2DSettings)) as typeof source.getContext;
+
+  return {
+    get backlogged() {
+      return missed;
+    },
+    onDrain(listener) {
+      if (missed) drainListeners.push(listener);
+      else listener();
+    },
+  };
+}
+
+/**
+ * Makes the renderer pick RGBA for its surface, so read-back rows copy
+ * straight into ImageData instead of being swizzled pixel by pixel.
+ */
+export function preferRgba(gpu: GPU): void {
+  gpu.getPreferredCanvasFormat = () => 'rgba8unorm';
 }
 
 /**
