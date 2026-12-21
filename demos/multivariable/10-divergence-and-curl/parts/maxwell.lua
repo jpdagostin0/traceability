@@ -46,4 +46,32 @@ function X.build()
   return { title = title, defs = defs, equations = equations }
 end
 
+-- The video shows IllustrateGaussLaw and IllustrateGaussMagnetic in a framed
+-- inset beside the equations (an edit; the source renders them full screen).
+-- Their pictures are built around X.INSET_ORIGIN, far above the screen, and a
+-- zoomed camera whose frame is `frame_width` wide there shows them in the
+-- inset (16:9, right of the equations, where the video has it).
+X.INSET_ORIGIN = m.vec(0, 60, 0)
+
+function X.inset(scene, frame_width)
+  local width = 7
+  local camera, display = scene:add_zoomed_camera({
+    zoomed_display_width = width, zoomed_display_height = width * 9 / 16,
+    zoomed_display_center = m.vec(2.1, 0.15, 0),
+    zoom_factor = frame_width / width,
+    zoomed_camera_frame_starting_position = X.INSET_ORIGIN,
+    zoomed_camera_config = { magnify_strokes = false },
+    image_frame_stroke_width = 3,
+  })
+  return camera, display
+end
+
+-- A point `p` of the inset's picture, given in its own frame coordinates.
+function X.at(p) return X.INSET_ORIGIN + p end
+
+-- Field functions written around the origin, moved to the inset's picture.
+function X.shifted(func)
+  return function(p) return func(p - X.INSET_ORIGIN) end
+end
+
 return X

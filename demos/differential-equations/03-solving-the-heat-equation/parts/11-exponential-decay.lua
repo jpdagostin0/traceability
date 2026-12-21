@@ -103,10 +103,25 @@ return function(scene)
 
   -- ExpVideoWrapper: "Need a refresher?" the video on e.
   scene:section('A refresher on e', { source = 283 })
+  -- The veil and screen sit in front of the graph (coplanar fills in the
+  -- chapter's ThreeDScene drew the graph through them). The screen shows a
+  -- still of the e video: "What is e?", a^t and d(a^t)/dt = a^t ln(a).
   local veil = m.FullScreenFadeRectangle({ fill_color = m.GREY_E, fill_opacity = 1 })
-  local screen = m.ImageMobject('Derivatives of exponentials', { height = 6, aspect = 16 / 9,
-    caption = 'Essence of calculus, chapter 5' })
+  veil:shift(m.OUT * 0.5)
+  local screen = m.Screen({ height = 6, content = function()
+    local g = m.VGroup()
+    local axes = m.Axes({ x_range = { -1, 4, 1 }, y_range = { 0, 8, 2 }, x_length = 6, y_length = 3.4,
+      axis_config = { stroke_opacity = 0.5 } })
+    g:add(axes, axes:plot(function(t) return 2 ^ t end, { x_range = { -1, 3 }, color = m.YELLOW }))
+    local q = m.TexText('What is $e$?'):scale(1.5)
+    q:move_to(m.vec(0, 1.3, 0))
+    local d = m.Tex('{d(a^t) \\over dt} = a^t \\ln(a)')
+    d:move_to(m.vec(1.2, -1.2, 0))
+    g:add(q, d)
+    return g
+  end })
   screen:center()
+  screen:shift(m.OUT * 0.6)
   scene:play(m.FadeIn(veil), m.FadeIn(screen, { shift = m.DOWN }))
   scene:wait(1.5)
   scene:play(m.FadeOut(veil), m.FadeOut(screen), { run_time = 0.5 })

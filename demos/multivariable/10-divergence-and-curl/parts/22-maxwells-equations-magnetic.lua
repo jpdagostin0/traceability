@@ -17,5 +17,6 @@ return function(scene, ctx)
   local rect = m.SurroundingRectangle(equations[2])
   scene:play(m.Create(rect))
   scene:wait(3)
-  scene:play(m.FadeOut(rect))
+  -- The video keeps the box through the inset that follows (part 23).
+  ctx.div_b_rect = rect
 end

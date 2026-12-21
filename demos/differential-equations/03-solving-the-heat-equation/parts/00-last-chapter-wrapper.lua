@@ -19,6 +19,9 @@ return function(scene)
   title:scale(2)
   title:to_edge(m.UP)
   rect:next_to(title, m.DOWN)
+  -- Coplanar fills z-fight in the chapter's ThreeDScene (a black triangle
+  -- cut across the grey): push the grey background behind the screen.
+  full_rect:shift(m.IN * 0.06)
 
   -- Last chapter's scene, shrunk into the screen.
   local sim = E.new(scene, {})
@@ -29,7 +32,14 @@ return function(scene)
   for i = 1, 20 do sim.arrow_xs[i] = 10 * i / 21 end
   local center = rect:get_center()
   local s = rect:get_height() / m.FRAME_HEIGHT * 0.95
-  local static = m.VGroup(sim.axes, sim.clock)
+  -- Last chapter's screen shows the boxed heat equation over the graph.
+  local heading = m.VGroup(m.TexText('The Heat Equation'), H.d1_equation())
+  heading:arrange(m.DOWN, m.SMALL_BUFF)
+  heading:add(m.SurroundingRectangle(heading[2][1], { color = m.YELLOW, stroke_width = 2 }),
+    m.SurroundingRectangle(heading[2][4], { color = m.YELLOW, stroke_width = 2 }))
+  heading:scale(0.85)
+  heading:to_edge(m.UP, 0.3):shift(m.RIGHT * 1.2)
+  local static = m.VGroup(sim.axes, sim.clock, heading)
   static:scale(s, { about_point = m.ORIGIN }):shift(center)
   local inside = m.always_redraw(function()
     local t = sim.time:get_value()

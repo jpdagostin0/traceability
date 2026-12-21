@@ -17,7 +17,7 @@ return function(scene)
   scene:clear()
   local angle = m.ValueTracker(-0.6)
   local phi = 1.1
-  local center = m.vec(-2.5, 0, 0)
+  local center = m.vec(-2, 0, 0)
   local function project(x, y, z, a)
     local c, s = math.cos(a), math.sin(a)
     local rx, ry = c * x - s * y, s * x + c * y
@@ -27,20 +27,22 @@ return function(scene)
     local a = angle:get_value()
     local g = m.VGroup()
     local items = {}
-    for x = -2, 2 do
-      for y = -2, 2 do
-        for z = -2, 2 do
+    -- The video's (externally rendered) field fills the left two thirds of
+    -- the frame with a dense lattice: 7^3 arrows here.
+    for x = -3, 3 do
+      for y = -3, 3 do
+        for z = -3, 3 do
           local u, v, w = field_func(x / 2, y / 2, z / 2)
           local n = math.sqrt(u * u + v * v + w * w)
           if n > 1e-6 then
-            local k = 0.45 * m.sigmoid(n) / n
-            local p0 = project(0.9 * x, 0.9 * y, 0.9 * z, a)
-            local p1 = project(0.9 * x + k * u, 0.9 * y + k * v, 0.9 * z + k * w, a)
+            local k = 0.55 * m.sigmoid(n) / n
+            local p0 = project(0.95 * x, 0.95 * y, 0.95 * z, a)
+            local p1 = project(0.95 * x + k * u, 0.95 * y + k * v, 0.95 * z + k * w, a)
             -- Depth for sorting: towards the viewer is -y after the turn.
             local c, s = math.cos(a), math.sin(a)
             items[#items + 1] = { depth = s * x + c * y, arrow = m.Arrow(p0, p1, { buff = 0, stroke_width = 3,
               tip_length = 0.15, max_tip_length_to_length_ratio = 0.35,
-              color = m.color_by_magnitude(n, 0, 1, m.DEFAULT_SCALAR_FIELD_COLORS) }) }
+              color = m.color_by_magnitude(n, 0, 3, m.DEFAULT_SCALAR_FIELD_COLORS) }) }
           end
         end
       end
@@ -51,7 +53,7 @@ return function(scene)
   end)
   local vector = m.Matrix({ { 'yz' }, { 'xz' }, { 'xy' } })
   vector:set_height(4)
-  vector:move_to(m.vec(4, 0, 0))
+  vector:move_to(m.vec(4.6, 0, 0))
   scene:add(field)
   scene:play(m.FadeIn(vector), m.ChangeValue(angle, -0.3, { run_time = 1, rate_func = m.linear }))
   scene:play(m.ChangeValue(angle, 1.1, { run_time = 11, rate_func = m.linear }))

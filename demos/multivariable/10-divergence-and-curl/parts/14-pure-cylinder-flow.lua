@@ -44,6 +44,8 @@ return function(scene, ctx)
   scene:wait(2)
   scene:play(m.FadeIn(title), m.FadeIn(equation))
   scene:wait(5)
-  scene:play(m.FadeOut(title), m.FadeOut(equation))
+  -- The video keeps the condition on screen over the airfoil (part 15).
+  scene:wait(1)
   ctx.cylinder = { field = field, lines = lines, flow = flow, circle = circle }
+  ctx.div_zero = { title, equation }
 end

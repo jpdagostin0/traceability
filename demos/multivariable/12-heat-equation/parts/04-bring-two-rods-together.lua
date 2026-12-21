@@ -23,7 +23,10 @@ return function(scene)
   end
   local rod1, rod2 = solid_rod(0, 5, 90), solid_rod(5, 10, 10)
   local rods = m.VGroup(rod1, rod2)
-  rods:save_state()
+  -- Their places on the axis, apart and together (built fresh: a copy of a
+  -- group does not carry save_state, so restoring copies left the rods
+  -- floating mid-screen).
+  local function home() return m.VGroup(solid_rod(0, 5, 90), solid_rod(5, 10, 10)) end
   rods:space_out_submobjects(1.5)
   rods:center()
   local label1, label2 = m.Tex('90^\\circ'), m.Tex('10^\\circ')
@@ -34,8 +37,7 @@ return function(scene)
   scene:wait()
 
   -- show_equilibration: the rods take their places, a little apart.
-  local spaced = rods:copy()
-  spaced:restore()
+  local spaced = home()
   spaced:space_out_submobjects(1.1)
   scene:play(m.Write(h.axes_group), m.Transform(rods, spaced), m.FadeIn(h.clock), m.FadeIn(h.time_label),
     label1:animate():next_to(spaced[1], m.DOWN), label2:animate():next_to(spaced[2], m.DOWN))
@@ -44,8 +46,7 @@ return function(scene)
   scene:play(m.Create(graph),
     label1:animate():move_to(m.vec(label1:get_x(), axes:c2p(0, 87)[2] - 0.25, 0)),
     label2:animate():move_to(m.vec(label2:get_x(), axes:c2p(0, 13)[2] + 0.25, 0)))
-  local together = rods:copy()
-  together:restore()
+  local together = home()
   scene:play(m.Transform(rods, together, { rate_func = m.rush_into }))
   local rod = h:live_rod(0, 10)
   scene:remove(rods)

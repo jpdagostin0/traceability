@@ -54,8 +54,9 @@ return function(scene)
   -- add_axes
   local axes = m.Axes({ x_range = { 0, 55, 10 }, y_range = { 0, 55, 10 }, x_length = 55 * 0.15, y_length = 55 * 0.09 })
   axes:shift(ORIGIN - axes:coords_to_point(0, 0))
-  axes.x_axis:add_numbers({ 10, 20, 30, 40, 50 })
-  axes.y_axis:add_numbers({ 10, 20, 30, 40, 50 }, { direction = m.LEFT })
+  -- 2018 add_numbers: font 48 at number_scale_val 0.75, as the video's.
+  axes.x_axis:add_numbers({ 10, 20, 30, 40, 50 }, { font_size = 36 })
+  axes.y_axis:add_numbers({ 10, 20, 30, 40, 50 }, { direction = m.LEFT, font_size = 36 })
   local labels = m.VGroup()
   for i, make in ipairs({ P.rabbit, P.fox }) do
     local label = m.VGroup(make(0.75), m.TexText('Population'))
@@ -189,9 +190,12 @@ return function(scene)
   scene:play(m.Write(words))
   scene:wait()
   scene:play(m.FadeOut(words))
-  scene:wait(4)
+  -- The source flows for flow_time (10 s) before the zoom: the zoom starts
+  -- 3 s later than that would allow here and runs 7 s, so the next section
+  -- stays where it was.
+  scene:wait(7)
   -- camera_frame.scale(1.5, about_point=origin)
-  scene:move_camera({ zoom = 1 / 1.5, focus = ORIGIN * (1 - 1.5), run_time = 10 })
+  scene:move_camera({ zoom = 1 / 1.5, focus = ORIGIN * (1 - 1.5), run_time = 7 })
 
   -- PhaseFlowQuestions, overlays
   scene:section('Questions about the flow', { source = 589 })

@@ -16,8 +16,26 @@ return function(scene)
   local s = C.build()
   scene:add(s.title, s.items, s.pde, s.bc_paren)
 
-  -- add_ic: a picture of an initial condition (a titled card here).
-  local ic = m.ImageMobject('Initial temperatures', { height = 1.7, aspect = 1.6 })
+  -- add_ic: a picture of an initial condition, as the video's still of the
+  -- rod simulation (a rising temperature line over the rod, a clock).
+  local ic = m.Screen({ height = 1.7, content = function()
+    local g = m.VGroup(
+      m.Line(m.vec(-3, -1.5, 0), m.vec(-3, 1.6, 0), { stroke_width = 2, color = m.GREY_B }),
+      m.Line(m.vec(-3.2, -1.3, 0), m.vec(3, -1.3, 0), { stroke_width = 2, color = m.GREY_B }))
+    -- Coloured from cold to hot along the rod, piece by piece.
+    local n = 20
+    for i = 0, n - 1 do
+      local a, b = i / n, (i + 1) / n
+      local color = m.interpolate_color(m.interpolate_color(m.BLUE, m.YELLOW, math.min(1, 2 * a)), m.RED,
+        math.max(0, 2 * a - 1))
+      g:add(m.Line(m.vec(-3 + 5.5 * a, -1.1 + 2.2 * a, 0), m.vec(-3 + 5.5 * b, -1.1 + 2.2 * b, 0),
+        { stroke_width = 3, color = color }))
+      g:add(m.Rectangle({ width = 5.5 / n, height = 0.12, stroke_width = 0, fill_opacity = 1, fill_color = color })
+        :move_to(m.vec(-3 + 5.5 * (a + b) / 2, -1.3, 0)))
+    end
+    g:add(m.Clock():scale(0.3):move_to(m.vec(2.6, 1.3, 0)))
+    return g
+  end })
   ic:next_to(s.items[3], m.DOWN)
   scene:add(ic)
 

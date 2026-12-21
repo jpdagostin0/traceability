@@ -50,7 +50,10 @@ return function(scene)
     local label = C.get_heart_var(index):move_to(x * m.RIGHT):to_edge(m.UP)
     local eq = m.Tex('='):next_to(label, m.RIGHT, m.SMALL_BUFF):shift(m.SMALL_BUFF * m.UP)
     local d = m.always_redraw(function()
-      return m.DecimalNumber(tracker:get_value(), { include_sign = true }):next_to(eq, m.RIGHT, m.SMALL_BUFF)
+      -- No "-0.00" as the value passes zero.
+      local v = tracker:get_value()
+      if math.abs(v) < 0.005 then v = 0 end
+      return m.DecimalNumber(v, { include_sign = true }):next_to(eq, m.RIGHT, m.SMALL_BUFF)
     end)
     scene:add(label, eq, d)
     return m.VGroup(label, eq), d
