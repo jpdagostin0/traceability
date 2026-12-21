@@ -29,16 +29,18 @@ return function(scene)
     run_time = 5,
   })
   -- The video's PiCreatureScene creature: Mortimer in the lower right.
-  local pi_creature = m.Mortimer({ height = 2.7 }):to_corner(m.DR)
+  local pi_creature = m.Mortimer({ height = 2.5 }):to_corner(m.DR)
   local words_copy = quote:get_part_by_tex('obvious'):copy()
   author:save_state()
   local formula = get_formula()
-  formula:next_to(author, m.DOWN, m.MED_LARGE_BUFF)
+  -- MED_LARGE_BUFF in the source, whose smaller quote sat higher: closer
+  -- here, so the formula stays clear of the words by the creature.
+  formula:next_to(author, m.DOWN, m.SMALL_BUFF)
   formula:to_edge(m.LEFT)
 
   scene:section('Almost obvious', { source = 12 })
   scene:play(m.FadeIn(pi_creature))
-  scene:play(author:animate():next_to(pi_creature:get_corner(m.UL), m.UP),
+  scene:play(author:animate():next_to(pi_creature:get_corner(m.UL), m.UP):shift_onto_screen(),
     pi_creature:animate():change_mode('raise_right_hand'))
   scene:wait(3)
   scene:play(m.Restore(author), pi_creature:animate():change_mode('plain'))

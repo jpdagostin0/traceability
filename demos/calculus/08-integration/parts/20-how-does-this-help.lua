@@ -17,7 +17,7 @@ local function screen(content)
   rect:to_corner(m.UL, m.SMALL_BUFF)
   content:scale(rect:get_height() / m.FRAME_HEIGHT)
   content:move_to(rect)
-  return m.VGroup(m.BackgroundRectangle(rect, { fill_opacity = 1 }), content, rect)
+  return m.VGroup(content, rect)
 end
 
 local function trip()
