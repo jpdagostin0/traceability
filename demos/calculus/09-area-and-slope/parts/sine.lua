@@ -124,7 +124,7 @@ function S.show_finite_sample(scene, s)
       numerator:add(plus)
     end
   end
-  numerator:arrange(m.RIGHT, m.SMALL_BUFF, m.DOWN)
+  numerator:arrange(m.RIGHT, m.SMALL_BUFF, { aligned_edge = m.DOWN })
   numerator:scale(0.5)
   -- The 0.05 sample is wider than the frame in the original; keep it in sight.
   if numerator:get_width() > m.FRAME_WIDTH - 1 then numerator:set_width(m.FRAME_WIDTH - 1) end

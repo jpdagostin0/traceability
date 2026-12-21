@@ -14,7 +14,8 @@ return function(scene)
   for _, l in ipairs(lengths) do total = total + l end
   local lines = m.VGroup()
   for _, l in ipairs(lengths) do lines:add(m.Line(m.ORIGIN, m.RIGHT * l)) end
-  lines:set_color_by_gradient(m.BLUE, m.RED)
+  -- Color(BLUE).range_to(RED, 4): HSL steps, blue, green, yellow, red.
+  for i, color in ipairs({ '#58C4DD', '#56E86C', '#E1F355', '#FC6255' }) do lines[i]:set_color(color) end
   lines:arrange(m.RIGHT)
   lines:generate_target()
   lines.target:arrange(m.RIGHT, 0)
