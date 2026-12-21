@@ -9,9 +9,9 @@ return function(scene)
   scene:section('Opening quote', { source = 0 })
   m.play_opening_quote(scene, {
     quote = {
-      'You know, for a mathematician, he did not have \\\\ enough',
+      "``You know, for a mathematician, he did not have \\\\ enough",
       'imagination.',
-      'But he has become a poet and \\\\ now he is fine.',
+      "But he has become a poet and \\\\ now he is fine.''",
     },
     highlighted_quote_terms = { ['imagination.'] = m.BLUE },
     author = 'David Hilbert',

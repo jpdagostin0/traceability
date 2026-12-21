@@ -271,9 +271,10 @@ local function run(scene, cfg, stop_at)
 
   if stop_at == 'write_out_derivative' then return screen_copies(scene) end
   if recursing then return screen_copies(scene) end
-  -- ChangeInAreaOverChangeInX, a cutaway.
+  -- ChangeInAreaOverChangeInX: the video lays it over the square scene,
+  -- below df/dx = 2(3), then takes it away again.
   section('Change in area over change in x', 264)
-  require('parts.common').cutaway(scene, function()
+  do
     local fractions = {}
     for k, pair in ipairs({ { 'Change in area', 'Change in $x$' }, { '$d(x^2)$', '$dx$' } }) do
       local top, bottom = m.TexText(pair[1]), m.TexText(pair[2])
@@ -283,7 +284,7 @@ local function run(scene, cfg, stop_at)
       line:stretch_to_fit_width(top:get_width())
       top:next_to(line, m.UP, m.SMALL_BUFF)
       bottom:next_to(line, m.DOWN, m.SMALL_BUFF)
-      fractions[k] = m.VGroup(top, line, bottom)
+      fractions[k] = m.VGroup(top, line, bottom):move_to(m.RIGHT * 1.06 + m.DOWN * 0.2)
     end
     local words, symbols = fractions[1], fractions[2]
     scene:play(m.Write(words[1], { run_time = 1 }))
@@ -291,7 +292,8 @@ local function run(scene, cfg, stop_at)
     scene:wait()
     scene:play(m.Transform(words, symbols))
     scene:wait()
-  end)
+    scene:remove(words)
+  end
 
   -- The same with a wider square (x = 5).
   section('At x = 5', 269)

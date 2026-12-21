@@ -22,7 +22,7 @@ return function(scene)
   })
   scene:add(axes)
   local f = function(x) return x ^ 3 end
-  local graph = axes:get_graph(f, { clip = true })
+  local graph = axes:get_graph(f, { clip = true, color = m.BLUE })
   local label = axes:get_graph_label(graph, 'f(x) = x^3', { x_val = 35 ^ (1 / 3), direction = m.LEFT })
   local deriv_graph = axes:plot(function(x) return 3 * x * x end,
     { x_range = { c.deriv_x_min, c.deriv_x_max }, color = C.DERIVATIVE_COLOR, clip = true })

@@ -27,7 +27,7 @@ return function(scene)
 
   -- draw_graph
   scene:play(m.Write(axes))
-  local graph = axes:get_graph(function(x) return x * x end, { clip = true })
+  local graph = axes:get_graph(function(x) return x * x end, { clip = true, color = m.BLUE })
   local label = axes:get_graph_label(graph, 'f(x) = x^2', { x_val = math.sqrt(10) })
   scene:play(m.Create(graph))
   scene:play(m.Write(label))
@@ -35,15 +35,16 @@ return function(scene)
 
   -- ask_about_df_dx
   local ss_group = axes:get_secant_slope_group(c.start_x, graph, { dx = c.dx, dx_label = 'dx', df_label = 'df',
-    dx_line_color = m.YELLOW, df_line_color = m.GREEN, secant_line_color = m.GREEN })
+    dx_line_color = m.YELLOW, df_line_color = m.BLUE, secant_line_color = m.GREEN })
   local v_line, nudged_v_line = nil, nil
   local lines = {}
   for i, x in ipairs({ c.start_x, c.start_x + c.dx }) do
     lines[i] = m.DashedLine(axes:c2p(x, 0), axes:i2gp(x, graph), { color = m.RED, dash_length = 0.025 })
   end
   v_line, nudged_v_line = lines[1], lines[2]
-  local df_dx = m.Tex('\\frac{df}{dx}', '?')
-  df_dx[1]:set_color(m.GREEN)
+  local df_dx = m.Tex('{df', '\\over', 'dx}', '?')
+  df_dx[1]:set_color(m.BLUE)
+  df_dx[3]:set_color(m.YELLOW)
   df_dx:next_to(axes:i2gp(c.start_x, graph), m.DR, m.MED_SMALL_BUFF)
   local derivative_q = m.TexText('Derivative?')
   derivative_q:next_to(pi:get_corner(m.UL), m.UP)

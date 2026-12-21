@@ -78,7 +78,7 @@ end
 --- AskRecipriocalQuestion: (what number?) times x = 1.
 local function ask_reciprocal_question(scene)
   local tex = m.Tex('(\\text{What number?})', '\\cdot x = 1')
-  local arrow = m.Arrow(m.DL, m.UR)
+  local arrow = m.Arrow(m.DL, m.UR, { color = m.YELLOW })
   arrow:move_to(tex[1]:get_top(), m.DL)
   scene:play(m.Write(tex))
   scene:play(m.Create(arrow))
@@ -150,7 +150,7 @@ return function(scene)
   local graph = axes:plot_parametric_curve(function(t)
     local x = x_max - (x_max - 1 / y_max) * t
     return { x, 1 / x, 0 }
-  end, { t_range = { 0, 1 }, samples = 200 })
+  end, { t_range = { 0, 1 }, samples = 200, color = m.BLUE })
   graph.underlying_function = function(x) return 1 / x end
   -- The rectangle's corner rides the graph down to x = 0.01; the corner
   -- leaves the screen, as in the video.

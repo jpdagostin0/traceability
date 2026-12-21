@@ -33,7 +33,7 @@ return function(scene)
   scene:section('Nudging x to the n', { source = 478 })
   scene:clear()
   local x_to_n = m.Tex('x^n')
-  local down_arrow = m.Arrow(m.UP, m.DOWN, { buff = m.MED_LARGE_BUFF })
+  local down_arrow = m.Arrow(m.UP, m.DOWN, { buff = m.MED_LARGE_BUFF, color = m.YELLOW })
   local paren = { '(', 'x', '+', 'dx', ')' }
   local x_dx_to_n = m.Tex('(', 'x', '+', 'dx', ')', '^n')
   local strings = {}
