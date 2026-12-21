@@ -10,6 +10,18 @@
 -- pace and the narration (the video's captions) stays with the pictures.
 -- The narration ends at 10:48; FinalSlide (the formal definition) closes it.
 local m = require 'manim'
+-- Arrows were YELLOW_C by default in the manim of the video.
+m.config.arrow_color = m.YELLOW_C
+-- Text set at its default size is 1.16 times manimgl's in this video
+-- (titles, labels and formulas measured on it).
+m.config.font_size_for_unit_height = 124
+-- Words in speech and thought bubbles were smaller (measured: 0.81 of the
+-- other text).
+local speech_bubble = m.SpeechBubble
+function m.SpeechBubble(content, opts)
+  if type(content) == 'string' then content = m.TexText(content, { font_size = 39 }) end
+  return speech_bubble(content, opts)
+end
 
 local scene = m.Scene({ title = 'Linear transformations and matrices' })
 
