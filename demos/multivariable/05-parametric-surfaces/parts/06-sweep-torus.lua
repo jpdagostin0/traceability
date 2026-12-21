@@ -10,7 +10,7 @@ local m = require 'manim'
 local S = require 'parts.surface'
 
 local TAU = 2 * math.pi
-local SURFACE = m.interpolate_color(m.BLUE_E, m.BLACK, 0.2)
+local SURFACE = m.BLUE_D
 
 --- The part of the torus with t in [0, upto] (manim's Torus has v from the
 --- inner equator; the video's F has s from the outer one, the same surface).
@@ -26,7 +26,7 @@ return function(scene)
   local st = scene.state
   scene:section('Both inputs run freely', { source = 319 })
   local both = S.note('\\text{both } ' .. S.t() .. '\\text{ and }' .. S.s() .. '\\text{ run freely}')
-  S.under(both, st.formula)
+  both:move_to(st.t_fixed, m.LEFT)
   scene:play(m.FadeOut(st.t_fixed), m.FadeOut(st.s_free), m.FadeIn(both))
   scene:wait(2)
 
@@ -44,16 +44,16 @@ return function(scene)
     added_anims = { m.ChangeValue(tt, TAU, { run_time = 9, rate_func = m.linear }) } }))
 
   scene:section('A donut: the torus', { source = 340 })
-  local torus = m.Torus({ r1 = 3, r2 = 1, resolution = { 64, 32 }, color = SURFACE, opacity = 0.85 })
-  local mesh = m.SurfaceMesh(torus, { resolution = { 25, 13 }, stroke_color = m.BLUE_B, stroke_width = 1,
-    stroke_opacity = 0.6 })
+  -- The grapher's blue checkerboard torus.
+  local torus = S.checker_torus()
+  local smooth = swept(TAU)
   scene:remove(sweep)
-  scene:add(torus, st.t_circle, S.s_curve(TAU))
+  scene:add(smooth, st.t_circle, S.s_curve(TAU))
   local word = S.note('\\text{torus}'):scale(1.3)
   word:set_color(m.YELLOW)
   word:to_corner(m.DR, 0.4)
-  scene:play(m.Create(mesh, { lag_ratio = 0.02, run_time = 2 }), m.Write(word))
+  scene:play(m.FadeOut(smooth), m.FadeIn(torus), m.Write(word), { run_time = 2 })
   scene:wait(2)
 
-  st.torus, st.mesh, st.word, st.both = torus, mesh, word, both
+  st.torus, st.word, st.both = torus, word, both
 end

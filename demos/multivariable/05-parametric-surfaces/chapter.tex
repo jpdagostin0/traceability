@@ -1,7 +1,7 @@
 % Chapter text: a textbook chapter on parametric curves and surfaces, read
 % beside a port of 3Blue1Brown (Grant Sanderson)'s Khan Academy lesson
-% "Parametric surfaces" (scenes after _2015/ka_playgrounds/parametric_curves.py
-% and _2020/surface_play.py of github.com/3b1b/videos). The scene (parts/)
+% "Parametric surfaces" (a board and 3D grapher video, rebuilt in manim
+% style from the video and its captions). The scene (parts/)
 % is that port and narration.vtt is the video's captions retimed onto it.
 % The text, proofs, examples and exercises are our own. CC BY-NC-SA 4.0, see
 % demos/LICENSE.
@@ -56,8 +56,7 @@ $\vec r(t) = \bigl(x(t), y(t), z(t)\bigr)$. The variable $t$ is the
 
 Instead of plotting inputs against outputs, draw only the output: think of
 $t$ as time and of $\vec r(t)$ as a vector from the origin whose tip moves.
-The path the tip leaves behind is the picture of the function
-(Figure~\ref{fig:spiral}). The picture forgets how fast the tip moved and
+The path the tip leaves behind is the picture of the function. The picture forgets how fast the tip moved and
 which $t$ belongs to which point; the function keeps that information.
 
 \begin{example}[A spiral]\label{ex:spiral}
@@ -74,8 +73,8 @@ later and twice as far out.
 \begin{figure}
   \centering
   \pview[time=30, width=0.8]
-  \caption{A parametric curve: the vector $\vec r(t)$ of \eqref{eq:spiral}
-    from the origin, and the spiral its tip traces as $t$ runs.}
+  \caption{Last lesson's kind of function, $f(t)$: one input, a column of
+    outputs, written under this lesson's two-input formula.}
   \label{fig:spiral}
 \end{figure}
 
@@ -297,7 +296,7 @@ plane $y = 0$. At $s = \pi$ it too passes through $(2, 0, 0)$
   \centering
   \pview[time=320, width=0.8]
   \caption{With $t = 0$ held fixed, $\vec F(0, s) = (3 + \cos s, 0, \sin s)$
-    traces the red circle of radius $1$ around $(3, 0, 0)$, crossing the blue
+    traces the blue circle of radius $1$ around $(3, 0, 0)$, crossing the red
     circle at $(2, 0, 0)$.}
   \label{fig:red}
 \end{figure}
@@ -331,7 +330,7 @@ $xy$-plane. As $t$ runs from $0$ to $2\pi$ the circle sweeps out a surface
 \begin{figure}
   \centering
   \pview[time=340, width=0.8]
-  \caption{Both inputs free: the red circle ($t$ fixed, $s$ running), swept
+  \caption{Both inputs free: the blue circle ($t$ fixed, $s$ running), swept
     once around the $z$-axis as $t$ runs, has left the whole torus behind.}
   \label{fig:sweep}
 \end{figure}
@@ -375,16 +374,17 @@ tube, and $t$ turns that point about the $z$-axis.
 \atsection{The red circle and the blue circle}
 
 The two circles found above are the two families of coordinate curves.
-Curves like the blue one ($s$ fixed, $t$ running) go around the hole, with
+Curves like the red one ($s$ fixed, $t$ running) go around the hole, with
 radius $R + r\cos s$, from $R - r = 2$ on the inside to $R + r = 4$ on the
-outside; curves like the red one ($t$ fixed) go around the tube, all of
+outside; curves like the blue one ($t$ fixed) go around the tube, all of
 radius $r = 1$. Every point of the torus lies on one curve of each family,
-and the mesh drawn on it is that grid (Figure~\ref{fig:mesh}).
+and the checkerboard drawn on it is that grid (Figure~\ref{fig:mesh}).
 
 \begin{figure}
   \centering
   \pview[time=370, width=0.8]
-  \caption{The finished torus with its mesh: circles around the hole ($s$
+  \caption{The finished torus as a checkerboard of parameter squares, bounded by
+    circles around the hole ($s$
     fixed, $t$ running) and circles around the tube ($t$ fixed, $s$
     running).}
   \label{fig:mesh}
@@ -405,14 +405,14 @@ grid lines becoming the coordinate circles.
 Different surfaces can be images of the same rectangle. A globe with its
 map is a parametric surface too (latitude and longitude are its
 parameters), and deforming one parametrization into the other carries the
-map along (Figure~\ref{fig:morph}).
+map along. The torus is the image of a rectangle in the same way
+(Figure~\ref{fig:morph}).
 
 \begin{figure}
   \centering
   \pview[time=390, width=0.8]
-  \caption{The end of the globe's morph: the torus with radii $3$ and $1$
-    that $\vec F$ draws, still painted with the globe's map, since both
-    surfaces are images of the same rectangle of parameters.}
+  \caption{The torus with radii $3$ and $1$ that $\vec F$ draws, each
+    checkerboard square the image of a small rectangle of parameters.}
   \label{fig:morph}
 \end{figure}
 

@@ -9,9 +9,9 @@ local G = require 'parts.graph'
 
 return function(scene)
   scene:section('The partial derivative with respect to x', { source = 20 })
-  G.question = G.hud('{\\partial f \\over \\partial x}', '(-1, 1)', { font_size = 40 })
-  G.question[1]:set_color(G.X_COLOR)
-  G.question:move_to({ -3.3, 1.6, 0 })
+  -- Green, under the formula on the left, as the video writes it.
+  G.question = G.hud('{\\partial f \\over \\partial x}', '(-1, 1)', { font_size = G.WORK_SIZE, color = G.X_WORK })
+  G.question:next_to(G.formula_mob, m.DOWN, 0.35, m.LEFT)
   scene:move_camera(G.camera_right(1.6, { run_time = 2, added_anims = { m.Write(G.question[1], { run_time = 1.5 }) } }))
   scene:wait(5)
   scene:play(m.Write(G.question[2]))

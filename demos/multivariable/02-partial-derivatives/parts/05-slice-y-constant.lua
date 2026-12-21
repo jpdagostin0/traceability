@@ -10,13 +10,9 @@ local G = require 'parts.graph'
 
 return function(scene)
   scene:section('What it means for the graph', { source = 98 })
-  -- The work shrinks to its result in the corner.
-  local result = G.hud('{\\partial f \\over \\partial x}(-1, 1) = -2', { font_size = 34 })
-  G.card_place(result)
-  result:add_background_rectangle()
-  scene:play(m.FadeOut(G.px_work), m.ReplacementTransform(m.VGroup(G.question, G.px_result), result),
-    { run_time = 1.5 })
-  G.px_card = result
+  -- The work stays on the board (as in the video) for the rest of it.
+  scene:play(m.Indicate(G.px_result, { run_time = 1.5 }))
+  G.px_card = G.px_result
   scene:move_camera(G.camera({ theta = -70 * G.DEG, run_time = 3 }))
 
   scene:section('A plane of constant y', { source = 107 })
@@ -24,7 +20,7 @@ return function(scene)
   scene:play(m.ShowCreation(y_axis_line), { run_time = 1.5 })
   scene:play(m.FadeOut(y_axis_line))
   G.y_plane = G.plane(true, G.Y0)
-  G.y_plane_label = m.Tex('y = 1', { font_size = 40, color = G.Y_COLOR }):move_to(G.p(G.R - 0.1, G.Y0, 5.2))
+  G.y_plane_label = m.Tex('y = 1', { font_size = 40, color = G.Y_WORK }):move_to(G.p(G.R - 0.1, G.Y0, 3.6))
   scene:play(m.FadeIn(G.y_plane), m.Write(G.y_plane_label), G.surf:animate():set_opacity(0.55), { run_time = 2 })
   scene:wait(3)
 
@@ -33,8 +29,8 @@ return function(scene)
   local c = m.ValueTracker(G.Y0)
   local moving = m.always_redraw(function() return G.plane(true, c:get_value()) end)
   local moving_label = m.always_redraw(function()
-    return m.Tex(string.format('y = %.1f', c:get_value()), { font_size = 40, color = G.Y_COLOR })
-      :move_to(G.p(G.R - 0.1, c:get_value(), 5.2))
+    return m.Tex(string.format('y = %.1f', c:get_value()), { font_size = 40, color = G.Y_WORK })
+      :move_to(G.p(G.R - 0.1, c:get_value(), 3.6))
   end)
   scene:remove(G.y_plane, G.y_plane_label)
   scene:add(moving, moving_label)

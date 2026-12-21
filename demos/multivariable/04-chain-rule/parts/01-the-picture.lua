@@ -13,7 +13,8 @@ return function(scene, b)
   scene:section('The chain rule', { source = 0 })
   B.build(b)
   scene:play(m.Write(b.formula, { run_time = 3 }))
-  scene:wait(2)
+  scene:play(m.Create(b.formula_box), { run_time = 1 })
+  scene:wait(1)
   scene:play(m.Indicate(b.formula[1], { color = B.F_COLOR }))
   scene:wait(2)
 
@@ -51,9 +52,9 @@ return function(scene, b)
   scene:wait(1)
 
   scene:section('A single variable function', { source = 66 })
-  b.long_arrow = m.CurvedArrow(b.t_line:get_bottom() + m.vec(0, -0.2, 0), b.f_line:get_bottom() + m.vec(0, -0.2, 0),
-    { angle = math.pi / 5, color = m.GREY_A, stroke_width = 3, tip_length = 0.2 })
-  b.long_label = m.Tex('f(x(t), y(t))', { font_size = 40, color = B.F_COLOR }):next_to(b.long_arrow, m.DOWN, 0.1)
+  b.long_arrow = m.CurvedArrow(b.t_line:get_left() + m.vec(-0.2, 0, 0), b.f_line:get_left() + m.vec(-0.2, 0, 0),
+    { angle = math.pi / 2, color = B.LINE_COLOR, stroke_width = 3, tip_length = 0.2 })
+  b.long_label = m.Tex('f(x(t), y(t))', { font_size = 36, color = B.F_COLOR }):next_to(b.long_arrow, m.LEFT, 0.1)
   scene:play(m.Create(b.long_arrow, { run_time = 1.5 }), m.Write(b.long_label))
   scene:wait(2)
   scene:play(m.Indicate(b.plane, { color = m.WHITE, scale_factor = 1.05 }))

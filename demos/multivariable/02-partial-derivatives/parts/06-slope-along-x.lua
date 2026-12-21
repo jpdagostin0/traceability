@@ -12,9 +12,9 @@ return function(scene)
   scene:section('The partial derivative as a slope', { source = 154 })
   -- Look along the y axis: the slice becomes an ordinary graph of x.
   scene:move_camera({
-    phi = 86 * G.DEG, theta = -90 * G.DEG, zoom = 1.0, focus = G.p(-0.4, G.Y0, 1.6), run_time = 3,
-    added_anims = { G.surf:animate():set_opacity(0.25), G.mesh:animate():set_opacity(0.15),
-      G.y_plane:animate():set_opacity(0.12) },
+    phi = 86 * G.DEG, theta = -90 * G.DEG, zoom = 0.75, focus = G.p(-2.1, G.Y0, 1.6), run_time = 3,
+    added_anims = { G.surf:animate():set_opacity(0.25), G.mesh:animate():set_opacity(0.05),
+      G.y_plane:animate():set_opacity(0.35) },
   })
   scene:wait(2)
   scene:play(m.Indicate(G.dot, { scale_factor = 1.8, run_time = 1.5 }))
@@ -45,6 +45,10 @@ return function(scene)
 
   scene:section('A slope of about -2', { source = 202 })
   scene:play(m.Indicate(G.x_tangent, { color = m.YELLOW, run_time = 1.5 }))
-  scene:play(m.Indicate(G.px_card, { run_time = 1.5 }))
+  -- The video circles the -2 on the board in blue.
+  G.px_circle = m.Circle({ radius = 0.3, color = m.BLUE, stroke_width = 3 })
+  G.px_circle:move_to(G.px_result[2]:get_center())
+  G.px_circle:fix_in_frame()
+  scene:play(m.Create(G.px_circle, { run_time = 1.5 }))
   G.x_nudge = live
 end

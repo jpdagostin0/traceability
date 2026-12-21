@@ -11,8 +11,10 @@ local S = {}
 
 -- The video's colours: t runs the blue circle, s the red one, values are
 -- written in green.
-S.T_COLOR, S.S_COLOR, S.VALUE_COLOR = m.BLUE, m.RED, m.GREEN
-local HEX = { t = '#58C4DD', s = '#FC6255', v = '#83C167' }
+-- The video's colours: formula and inputs white, values written in green,
+-- the circle with s held constant dark red, the one with t held light blue.
+S.T_COLOR, S.S_COLOR, S.VALUE_COLOR = m.RED_E, m.BLUE_A, m.GREEN
+local HEX = { t = '#FFFFFF', s = '#FFFFFF', v = '#83C167' }
 
 local function colored(hex, x) return '\\textcolor{' .. hex .. '}{' .. x .. '}' end
 --- `t` (or a value standing for it) in the t colour.
@@ -55,12 +57,12 @@ end
 
 --- The formula as the video writes it first: F(t, s) = (...).
 function S.formula(opts)
-  return S.column('\\vec F(' .. S.t() .. ', ' .. S.s() .. ')', S.entries(S.t(), S.s()), opts)
+  return S.column('f(' .. S.t() .. ', ' .. S.s() .. ')', S.entries(S.t(), S.s()), opts)
 end
 
 -- The formula's scale once the 3D graph is on screen (in the top-left
 -- corner, with worked columns under it and notes in the top-right corner).
-S.TOP_SCALE = 0.73
+S.TOP_SCALE = 0.9
 
 --- Puts fixed-in-frame `col` under the corner formula, left-aligned.
 function S.under(col, formula)
@@ -73,27 +75,53 @@ end
 function S.axes()
   local axes = m.ThreeDAxes({
     x_range = { -5, 5, 1 }, y_range = { -5, 5, 1 }, z_range = { -2.5, 2.5, 1 },
-    axis_config = { color = m.GREY_B },
+    axis_config = { color = m.YELLOW },
   })
   local labels = m.VGroup(
-    m.Tex('x', { font_size = 48 }):move_to({ 5.5, 0, 0 }),
-    m.Tex('y', { font_size = 48 }):move_to({ 0, 5.5, 0 }),
-    m.Tex('z', { font_size = 48 }):move_to({ 0.45, 0, 2.6 }) -- beside the tip, clear of the corner columns
+    m.Tex('x', { font_size = 40, color = m.YELLOW }):move_to({ 5.5, 0, 0 }),
+    m.Tex('y', { font_size = 40, color = m.YELLOW }):move_to({ 0, 5.5, 0 }),
+    m.Tex('z', { font_size = 40, color = m.YELLOW }):move_to({ 0.45, 0, 2.6 })
   )
   return axes, labels
 end
 
 -- The 3D view of the graph, below the formula.
-S.GRAPH_VIEW = { phi = 68 * m.DEGREES, theta = -70 * m.DEGREES, zoom = 0.82, focus = { 0, 0, 2.0 } }
+-- The video splits the screen: its grapher's 3D view in the left third, a
+-- vertical rule, and the formula and the written work on the right.
+S.PANEL_X = -3.3 -- where the 3D origin sits on screen
+S.DIVIDER_X = -1.55
+S.FORMULA_AT = { 1.75, 3.4, 0 }
+S.GRAPH_VIEW = { phi = 72 * m.DEGREES, theta = -62 * m.DEGREES, zoom = 0.38, focus = { 0, 0, 0 } }
 -- The 2D (top-down) view.
 S.FLAT_VIEW = { phi = 0, theta = -90 * m.DEGREES, zoom = 1, focus = { 0, 0, 0 } }
 
 --- A copy of view `v` with `run_time` and extra fields.
+--- `v` with `extra` on top; graph views keep the 3D origin in the left
+--- panel (the focus shifted right along the screen's x).
 function S.view(v, extra)
   local c = {}
   for k, x in pairs(v) do c[k] = x end
   for k, x in pairs(extra or {}) do c[k] = x end
+  if c.phi ~= 0 then
+    local right = m.vec(-math.sin(c.theta), math.cos(c.theta), 0)
+    c.focus = m.vec(c.focus[1], c.focus[2], c.focus[3]) - right * (S.PANEL_X / c.zoom)
+  end
   return c
+end
+
+--- The vertical rule between the 3D panel and the board.
+function S.divider()
+  local line = m.Line({ S.DIVIDER_X, -6, 0 }, { S.DIVIDER_X, 6, 0 }, { color = m.WHITE, stroke_width = 2 })
+  line:fix_in_frame()
+  return line
+end
+
+--- The torus as the video's grapher draws it: a blue checkerboard.
+function S.checker_torus(res)
+  return m.FacetedSurface(function(t, s) return S.F(t, s) end, {
+    u_range = { 0, 2 * math.pi }, v_range = { 0, 2 * math.pi }, resolution = res or { 40, 20 },
+    checkerboard_colors = { m.BLUE_C, m.BLUE_E }, stroke_width = 0,
+  })
 end
 
 --- The curve of F with s held at `s0` (t from 0 to 2 pi), or t at `t0`.

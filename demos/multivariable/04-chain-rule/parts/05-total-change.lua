@@ -18,10 +18,10 @@ return function(scene, b)
 
   scene:section('The total change in f', { source = 361 })
   local row = B.row({
-    { 'df', B.F_COLOR }, '=', B.FX_TEX, { B.DXDT_TEX, B.X_COLOR }, { 'dt', B.T_COLOR },
-    '+', B.FY_TEX, { B.DYDT_TEX, B.Y_COLOR }, { 'dt', B.T_COLOR },
+    { 'df', B.T_COLOR }, '=', { B.FX_TEX, B.P_COLOR }, { B.DXDT_TEX, B.D_COLOR }, { 'dt', B.T_COLOR },
+    '+', { B.FY_TEX, B.P_COLOR }, { B.DYDT_TEX, B.D_COLOR }, { 'dt', B.T_COLOR },
   })
-  row:move_to({ 0, -4.0, 0 })
+  row:move_to({ 0, -3.9, 0 })
   b.total_row = row
   scene:play(m.TransformFromCopy(b.df_label, row[1]), m.Write(row[2]))
   scene:wait(4)
@@ -57,8 +57,8 @@ return function(scene, b)
 
   scene:section('Divide by dt', { source = 419 })
   local rule = B.row({
-    { B.frac('df', 'dt'), B.F_COLOR }, '=', B.FX_TEX, { B.DXDT_TEX, B.X_COLOR },
-    '+', B.FY_TEX, { B.DYDT_TEX, B.Y_COLOR },
+    { B.frac('df', 'dt'), B.T_COLOR }, '=', { B.FX_TEX, B.P_COLOR }, { B.DXDT_TEX, B.D_COLOR },
+    '+', { B.FY_TEX, B.P_COLOR }, { B.DYDT_TEX, B.D_COLOR },
   })
   rule:move_to(row)
   scene:play(row[5]:animate():move_to(row[9]):set_opacity(0), { run_time = 1.5 })
