@@ -16,7 +16,7 @@ return function(scene)
   words:next_to(matrix, m.RIGHT)
   scene:add_foreground_mobject(matrix, words)
   for k, coords in ipairs({ { 2, 1 }, { -2.5, -1 }, { 1, -1 } }) do
-    scene:add_vector(coords, { color = ({ m.TEAL, m.GOLD, m.PINK })[k] })
+    scene:add_vector(coords, { color = ({ m.RED_C, m.MAROON_E, m.YELLOW_A })[k] }) -- random_color() in the source: the video's draws
   end
   scene:wait()
   scene:apply_transposed_matrix(t)

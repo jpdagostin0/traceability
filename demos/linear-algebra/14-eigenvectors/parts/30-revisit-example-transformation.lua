@@ -26,12 +26,15 @@ return function(scene)
 
   -- show_diagonally_altered_transform
   scene:section('Plug in lambda = 2', { source = 609 })
+  -- Waits pace the steps to the video's narration.
+  scene:wait()
   for _, entry in ipairs(scene.diag_entries) do
     local l = entry[3]
     local two = m.Tex('2', { color = C.LAMBDA }):move_to(l):set_z_index(100)
     scene:play(m.Transform(l, two))
   end
   scene:play(m.Restore(scene.plane), m.Restore(scene.i_hat), m.Restore(scene.j_hat))
+  scene:wait(4)
   local xy = m.Matrix({ 'x', 'y' })
   xy:set_color(m.YELLOW)
   local zero = m.Matrix({ 0, 0 })
@@ -44,12 +47,12 @@ return function(scene)
   zero:next_to(equals, m.RIGHT)
   scene:play(m.Write(xy), m.Write(equals), m.Write(zero))
   scene:add_foreground_mobject(xy, equals, zero)
-  scene:wait()
+  scene:wait(6)
   local vectors = C.fan(scene, { -1, 1 }, { 4, 3, 2, 1 }, m.MAROON_B, m.YELLOW)
   scene:remove(vectors)
   for _, v in ipairs(vectors.submobjects) do v:save_state() end
   scene:play(m.Create(vectors, { lag_ratio = 0.5, run_time = 2 }))
-  scene:wait()
+  scene:wait(3)
   scene:apply_transposed_matrix(C.minus_lambda(scene.t_matrix, 2))
   scene:wait()
   local restores = { m.Restore(scene.plane), m.Restore(scene.i_hat), m.Restore(scene.j_hat),

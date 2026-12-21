@@ -20,14 +20,16 @@ return function(scene)
   local equals = m.Tex('='):next_to(det_text, m.RIGHT)
   scene:play(m.Write(det_text), m.Write(equals))
   scene:wait()
-  local line = C.row({ '(', '-\\lambda', ')', '(', '-\\lambda', ')', '-', '(', '1', ')', '(', '-1', ')' },
-    { colors = { nil, C.LAMBDA, nil, nil, C.LAMBDA }, buff = 0.06 })
+  -- Off-diagonal entries in the source's order: (-1)(1), in their column colours.
+  local line = C.row({ '(', '-\\lambda', ')', '(', '-\\lambda', ')', '-', '(', '-1', ')', '(', '1', ')' },
+    { colors = { nil, C.LAMBDA, nil, nil, C.LAMBDA, nil, nil, nil, m.Y_COLOR, nil, nil, m.X_COLOR } })
   line:next_to(equals, m.RIGHT)
-  line:scale(0.75, { about_edge = m.LEFT })
+  local room = m.FRAME_X_RADIUS - 0.2 - line:get_left()[1]
+  if line:get_width() > room then line:scale(room / line:get_width(), { about_edge = m.LEFT }) end
   local back = m.BackgroundRectangle(line)
   local groups = {
     { parens = { 1, 3, 4, 6 }, entries = { { mm[1][1], 2 }, { mm[2][2], 5 } } },
-    { parens = { 8, 10, 11, 13 }, entries = { { mm[2][1], 9 }, { mm[1][2], 12 } } },
+    { parens = { 8, 10, 11, 13 }, entries = { { mm[1][2], 9 }, { mm[2][1], 12 } } },
   }
   scene:play(m.FadeIn(back, { run_time = 0.5 }))
   for k, g in ipairs(groups) do
@@ -48,18 +50,8 @@ return function(scene)
   result:next_to(polynomial, m.DOWN, m.MED_LARGE_BUFF, m.LEFT)
   scene:play(m.Write(result))
   scene:wait()
-  local tidbit = C.boxed(m.VGroup(
-    m.TexText('Interestingly, though, the fact that multiplication by i'),
-    m.TexText('in the complex plane looks like a 90 degree rotation is'),
-    m.TexText('related to the fact that i is an eigenvalue of this'),
-    m.TexText('transformation of 2d real vectors. The specifics of this'),
-    m.TexText('are a little beyond what I want to talk about today, but'),
-    m.TexText('note that eigenvalues which are complex numbers'),
-    m.TexText('generally correspond to some kind of rotation in the'),
-    m.TexText('transformation.')
-  ):arrange(m.DOWN, 0.1, { aligned_edge = m.LEFT }))
-  tidbit:set_height(m.FRAME_Y_RADIUS - 0.5)
-  tidbit:to_corner(m.DR)
-  scene:play(m.FadeIn(tidbit))
+  -- The source fades in an "Interestingly, though..." paragraph here; the
+  -- video cut it (the narration says it instead).
+  scene:wait()
   scene:wait()
 end

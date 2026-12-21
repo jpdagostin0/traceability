@@ -46,17 +46,15 @@ function C.boxed(mob, color)
   return mob
 end
 
---- A row of separate Tex terms (each one its own mobject, so braces, moves
---- and colours address the term itself), `colors` by index.
+--- A Tex in parts, one per term (so braces, moves and colours address the
+--- term itself), `colors` by index.
 function C.row(terms, opts)
   opts = opts or {}
-  local g = m.VGroup()
-  for i, t in ipairs(terms) do
-    local term = m.Tex(t)
-    if opts.colors and opts.colors[i] then term:set_color(opts.colors[i]) end
-    g:add(term)
+  -- One Tex in parts (manim's OldTex(*terms)): TeX's own spacing and baseline.
+  local g = m.Tex(unpack(terms))
+  for i = 1, #terms do
+    if opts.colors and opts.colors[i] then g[i]:set_color(opts.colors[i]) end
   end
-  g:arrange(m.RIGHT, opts.buff or 0.12)
   if opts.scale then g:scale(opts.scale) end
   return g
 end
@@ -250,13 +248,15 @@ function C.show_determinant(scene, opts)
     scene:wait()
     return
   end
+  -- The video lingers on each step (paced to its narration).
+  scene:wait(4)
   scene:play(m.Transform(brace, brace2), m.Transform(brace_text, brace_text2),
     m.FadeOut(b), m.FadeOut(c), m.FadeOut(minus), m.FadeOut(cdot), m.FadeOut(new_rect))
-  scene:wait()
+  scene:wait(3)
   scene:play(m.Write(equals_0))
-  scene:wait()
+  scene:wait(3)
   scene:play(m.Transform(brace, final_brace), m.Transform(brace_text, final_text))
-  scene:wait()
+  scene:wait(4)
   local lambda_equals_two = C.boxed(C.row({ '\\lambda', '=2' }, { colors = { C.LAMBDA }, buff = 0.08 }))
   lambda_equals_two:move_to(final_text)
   local target = lambda_equals_two:copy():scale(1.3):next_to(mx, m.DOWN)
@@ -413,6 +413,38 @@ function C.repeated_multiplication(scene, matrix, diagonal)
     scene:play(m.Blink(randy))
     scene:wait()
     scene:play(m.Blink(randy))
+    scene:wait()
+  end
+end
+
+--- NonZeroSolutionsVisually: A - I squishes the plane onto a line, sending
+--- (2, -1) to zero. The video shows it twice: after "We need det = 0" with the
+--- equation at the top (`opts.top`), and as a short flashback during TweakLambda
+--- without the Squishification line (`opts.det = false`).
+function C.nonzero_solutions(scene, opts)
+  opts = opts or {}
+  local t = { { 1, 1 }, { 2, 2 } }
+  scene:setup_linear_transformation({ t_matrix = t })
+  local equation = C.boxed(C.row({ '(A-', '\\lambda', 'I)', C.V, '= \\vec{\\textbf{0}}' },
+    { colors = { nil, C.LAMBDA, nil, m.YELLOW } }))
+  if opts.top then
+    equation:to_edge(m.UP, m.SMALL_BUFF)
+  else
+    equation:next_to(m.ORIGIN, m.DOWN, m.MED_SMALL_BUFF)
+    equation:to_edge(m.LEFT)
+  end
+  local det_equation = C.boxed(C.row({ '\\text{Squishification} \\Rightarrow', '\\det', '(A-', '\\lambda', 'I', ')', '=0' },
+    { colors = { nil, nil, nil, C.LAMBDA } }))
+  det_equation:next_to(equation, m.DOWN, m.MED_SMALL_BUFF)
+  det_equation:to_edge(m.LEFT)
+  scene:add_foreground_mobject(equation)
+  scene:add_vector({ 2, -1 })
+  scene:wait(opts.lead or 1)
+  scene:apply_transposed_matrix(t)
+  scene:wait()
+  if opts.det ~= false then
+    scene:play(m.Write(det_equation))
+    scene:add_foreground_mobject(det_equation)
     scene:wait()
   end
 end
