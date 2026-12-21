@@ -49,6 +49,8 @@ local function write_properties(scene)
   for _, words in ipairs(properties.submobjects) do scene:play(m.Write(words)) end
   scene:wait()
   scene:add_foreground_mobject(title, h_line, properties[1], properties[2])
+  -- parts/18 replays the header over the transformed grid, as the video does.
+  scene.linearity_header = m.VGroup(title, h_line, properties[1], properties[2])
 end
 
 local function label_copy(label)

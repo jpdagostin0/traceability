@@ -37,8 +37,11 @@ local function bring_in_functions(scene)
   local axes = m.Axes({ x_range = { -7, 7, 1 }, y_range = { -4, 4, 1 }, x_length = 14, y_length = 8,
     axis_config = { include_tip = false } })
   axes:shift(m.LEFT * m.FRAME_WIDTH)
-  local graph = m.FunctionGraph(C.DEFAULT_FUNCTIONS[1], { x_range = { -5, 5 }, color = m.MAROON_B, samples = 160 })
-  graph.func = C.DEFAULT_FUNCTIONS[1]
+  -- The video plots the labelled 1/9 x^3 - x (its derivative, 1/3 x^2 - 1,
+  -- follows), not fg_scene_config's (x^3 - 9x)/20.
+  local function cubic(x) return x ^ 3 / 9 - x end
+  local graph = m.FunctionGraph(cubic, { x_range = { -5, 5 }, color = m.MAROON_B, samples = 160 })
+  graph.func = cubic
   local func_tex = m.Tex('\\frac{1}{9}x^3 - x', { color = m.MAROON_B })
   func_tex:shift(m.RIGHT * 5.5 + m.UP * 2)
 

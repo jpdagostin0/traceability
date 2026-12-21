@@ -10,8 +10,22 @@ local unpack = unpack or table.unpack
 
 local V_COORDS = { 1, 2 }
 
+--- get_small_bubble (chapter9.py): a thought bubble (cloud and puffs) above
+--- the student, kept in the frame; its content goes in the cloud's middle.
+local function small_bubble(student, content)
+  local holder = m.Rectangle({ width = 2.6, height = 1.2 })
+  local left = student:get_center()[1] < 0
+  local b = m.SpeechBubble(holder, { kind = 'thought', fill_opacity = 0.8,
+    direction = left and m.RIGHT or m.LEFT })
+  b:next_to(student, m.UP, m.MED_SMALL_BUFF)
+  b:shift_onto_screen()
+  content:move_to(holder:get_center())
+  return m.VGroup(b.shape, content), b.shape
+end
+
 local function introduce_vector_and_space(scene)
-  local v = m.Vector(V_COORDS)
+  -- The 2016 Vector default colour is yellow.
+  local v = m.Vector(V_COORDS, { color = m.YELLOW })
   local coords = m.Matrix(V_COORDS)
   coords:add_background_rectangle()
   coords:next_to(v:get_end(), m.RIGHT)
@@ -44,14 +58,15 @@ local function bring_in_students(scene, v, coords, everything)
     local vt, ct = v:copy():scale(0.7), coords:copy():scale(0.7)
     local group = m.VGroup(vt, arrow, ct)
     group:arrange(vect)
-    local bubble = student:get_bubble(group)
-    student.bubble, student.arrow = bubble, arrow
+    local bubble, shape = small_bubble(student, group)
+    bubble.shape = shape
+    student.bubble, student.arrow = bubble.shape, arrow
     student.v, student.coords = v:copy(), coords:copy()
     student:change_mode('pondering')
     scene:play(m.Create(bubble.shape), m.Write(arrow),
       m.Transform(student.v, vt), m.Transform(student.coords, ct))
     scene:play(m.Blink(student))
-    scene:wait()
+    scene:wait(k == 1 and 1 or 0.5)
   end
   local anims = {}
   for _, student in ipairs(students) do
@@ -72,7 +87,8 @@ local function bring_in_students(scene, v, coords, everything)
   local v_saved, c_saved = cs_student.v:copy(), cs_student.coords:copy()
   scene:play(unpack(anims))
   for _, student in ipairs(students) do scene:play(m.Blink(student)) end
-  scene:wait()
+  -- Paced to the video (the fade comes at 0:43).
+  scene:wait(3)
   local fades = {}
   for _, mob in ipairs(everything) do fades[#fades + 1] = m.FadeOut(mob) end
   for _, mob in ipairs({ physics_student.bubble, physics_student.v, physics_student.coords,

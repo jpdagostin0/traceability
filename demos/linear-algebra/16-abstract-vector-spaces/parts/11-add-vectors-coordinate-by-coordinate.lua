@@ -10,7 +10,8 @@ local unpack = unpack or table.unpack
 
 return function(scene)
   scene:section('Coordinate by coordinate', { source = 180 })
-  scene:clear()
+  -- The video composites this over AddTwoFunctions' final frame, the sum
+  -- large at the bottom right of the graph.
   local v1 = m.Matrix({ 'x_1', 'y_1', 'z_1' })
   local v2 = m.Matrix({ 'x_2', 'y_2', 'z_2' })
   local v_sum = m.Matrix({ 'x_1 + x_2', 'y_1 + y_2', 'z_1 + z_2' })
@@ -20,7 +21,9 @@ return function(scene)
     v:get_entries()[3]:set_color(m.Z_COLOR)
   end
   local plus, equals = m.Tex('+'), m.Tex('=')
-  m.VGroup(v1, plus, v2, equals, v_sum):arrange(m.RIGHT)
+  local eq = m.VGroup(v1, plus, v2, equals, v_sum):arrange(m.RIGHT)
+  eq:set_width(6.5)
+  eq:move_to(m.vec(0.45 + 3.25, -2.1, 0))
 
   scene:add(v1, plus, v2)
   scene:wait()

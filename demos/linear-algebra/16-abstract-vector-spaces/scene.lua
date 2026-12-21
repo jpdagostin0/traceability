@@ -10,6 +10,10 @@
 -- pace and the narration (the video's captions) stays with the pictures.
 local m = require 'manim'
 
+-- This video's TeX is ~1.16x manimgl's default size (measured on titles,
+-- formulas and bubble text against the video).
+m.config.font_size_for_unit_height = 124
+
 local scene = m.Scene({ title = 'Abstract vector spaces', fit = 'contain' })
 scene:describe('A port of the video: vectors as arrows or lists of numbers, functions that add and scale '
   .. 'like vectors, the derivative as a linear operator and as a matrix on polynomials, and the axioms '
