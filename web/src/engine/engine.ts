@@ -4,6 +4,7 @@ import { getColorMode } from '../theme/colorMode';
 import { palettes } from '../theme/monokai';
 import { calloutCode, calloutPlaceholder, labelCode, strokeCode } from '../viewport/annotations/code';
 import { cameraAt } from './cameraPath';
+import { maxFrameRate, watchBattery } from './gpu';
 import { resolveParams, sameParams } from './params';
 import { AnnotationLayer } from '../viewport/annotations/layer';
 import { LabelInput } from '../viewport/annotations/labelInput';
@@ -177,6 +178,12 @@ export function createEngine(options: EngineOptions = {}): Engine {
   let evaluating = false;
   let raf = 0;
   let lastTick = 0;
+  /** When playback last asked for a frame, and how far apart it asks (see `maxFrameRate`). */
+  let lastFrameAt = 0;
+  let frameInterval = 1000 / maxFrameRate(false);
+  watchBattery((onBattery) => (frameInterval = 1000 / maxFrameRate(onBattery)));
+  /** A frame waits for the view to show the one before (see `ViewHost.backlogged`). */
+  let awaitingView = false;
   /** Where the playing clock stops until `hold(null)`; see `Engine.hold`. */
   let holdAt: number | null = null;
   /** Set by embeds; null lets the script's `looping` decide. */
@@ -226,6 +233,18 @@ export function createEngine(options: EngineOptions = {}): Engine {
 
   const pumpFrame = async () => {
     if (evaluating || loading || !loaded || wantTime === null) return;
+    // Rendering a frame the view cannot show yet wastes the GPU; the newest
+    // time is asked for once it can.
+    if (view.backlogged) {
+      if (!awaitingView) {
+        awaitingView = true;
+        view.onDrain(() => {
+          awaitingView = false;
+          void pumpFrame();
+        });
+      }
+      return;
+    }
     const call: ScriptCall = { kind: 'evaluate', time: wantTime, params: state.params };
     const ofGeneration = generation;
     wantTime = null;
@@ -259,8 +278,11 @@ export function createEngine(options: EngineOptions = {}): Engine {
   };
 
   /** Asks for the frame at `time`; a newer time replaces one not yet sent. */
+  /** The time of the newest frame asked for. */
+  let requestedTime: number | null = null;
   const requestFrame = (time: number) => {
     wantTime = time;
+    requestedTime = time;
     void pumpFrame();
   };
 
@@ -341,13 +363,19 @@ export function createEngine(options: EngineOptions = {}): Engine {
       time %= info.duration;
     }
     set({ time, held: false });
-    requestFrame(time);
+    // Faster displays tick more often than scenes need frames.
+    if (now - lastFrameAt >= frameInterval - 1) {
+      lastFrameAt = now;
+      requestFrame(time);
+    }
     // A listener may have paused on this tick (the reader's "Pause at questions").
     if (state.playing) raf = requestAnimationFrame(tick);
   };
 
   function pause() {
     cancelAnimationFrame(raf);
+    // The last ticks may have skipped their frames; show where the clock stopped.
+    if (state.playing && requestedTime !== state.time) requestFrame(state.time);
     holdAt = null;
     set({ playing: false, held: false });
   }
